@@ -1,0 +1,74 @@
+{
+  "schema": "regelsuche.ai-knowledge.baseline-promotion/v1",
+  "acceptedMain": {
+    "commit": "874401335d86975cd737e1c8a30a4efe25a5aaf8",
+    "tree": "69e3b7e1158959a96dccc25e5fcdca27c43c3b8e",
+    "firstParent": "5639e1af7c7e857b0c439cc3ab821d6c4c579714",
+    "pullRequest": 1436
+  },
+  "acceptedCI": {
+    "runId": 46166007063,
+    "event": "push",
+    "conclusion": "success",
+    "head": "874401335d86975cd737e1c8a30a4efe25a5aaf8",
+    "successfulAuthorities": {
+      "Fast build and workflow contracts": 141046634674,
+      "Isolated SymPy runtime authority": 141046910691,
+      "Maven pinned polynomial pilot": 141046910696,
+      "Fresh Maven Student SDK archive qualification": 141046910701,
+      "Maven pinned native polynomial study": 141046910704,
+      "Complete Maven product and Docker authority": 141046910711,
+      "Complete Git-free Maven lifecycle": 141046910714,
+      "Maven pinned typed polynomial study": 141046910717,
+      "Checkout-local Gradle authority": 141046910720,
+      "Checked Lean and SMT proof authority": 141046910729,
+      "Isolated JMH authority": 141046910732,
+      "Maven pinned checked-schema polynomial study": 141046910748,
+      "Independent clean and pinned scalar reproduction": 141046910807,
+      "Typed source-only learning comparison": 141049295655,
+      "Checkout-local ciCheck": 141061323864,
+      "Publish generated reports": 141061835904
+    }
+  },
+  "originalQualityEvidence": {
+    "id": 15274385088,
+    "name": "quality-acceptance-evidence",
+    "size_in_bytes": 29214206,
+    "digest": "sha256:f3014676a540fd2e98fea8ddc7aba082d6cd88382360f0e132bc0ffa8453c7c7",
+    "indexSha256": "b13e54cf0690fdfb8b97fdd5208205f1e1f7382f40109b708d084edb14ab7138",
+    "indexedFilesVerified": 294,
+    "trackedSourceBlobsVerified": 64,
+    "generatedFilesVerified": 230
+  },
+  "rejectedCI": {
+    "pullRequest": 1435,
+    "head": "3f87225f4f06ebe2c6e99d7f9b0d1efcd11583d2",
+    "tree": "761e319245d023eda61618b0b570743566697d39",
+    "runId": 46171817731,
+    "jobId": 141061925105,
+    "artifact": {
+      "id": 15273882500,
+      "name": "repository-verification",
+      "digest": "sha256:2c1732420f49a346f83d39897ee61e0710a73551f1b135902573236bcfcc6abe",
+      "size_in_bytes": 2310112
+    }
+  },
+  "estimates": {
+    "priorBaseline": 932950,
+    "acceptedMainMeasured": 942670,
+    "prMeasured": 948010,
+    "acceptedMainVsPrior": 9720,
+    "prVsPrior": 15060,
+    "prVsAcceptedMain": 5340,
+    "unchangedThreshold": 15000
+  },
+  "nativeProjection": {
+    "tag": "v0.1.10",
+    "releaseCommit": "b409bed957c31d63ce7b6ef37205890f0f0ebd9a",
+    "driver": "ai-knowledge/baseline-history/2026-11-24-main-f183aedd/ProjectionDriver.java",
+    "rejectedTrendAgainstPriorMatchesOriginalBytes": true,
+    "acceptedTrendAgainstPriorPassed": true,
+    "rejectedTrendAgainstAcceptedPassed": true
+  },
+  "evidenceBoundary": "Only the successful main push supplies the baseline. Original accepted check and complexity reports come from its indexed quality archive. The failed PR reports show the prior rejection. Their replay applies the unchanged trend thresholds to the accepted-main baseline."
+}
