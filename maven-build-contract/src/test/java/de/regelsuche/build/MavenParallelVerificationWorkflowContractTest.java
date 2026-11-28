@@ -600,22 +600,48 @@ class MavenParallelVerificationWorkflowContractTest {
     var steps = job.required("steps");
     assertEquals("${{ github.event.pull_request.head.sha || github.sha }}", steps.get(0).required("with").required("ref").asText());
     assertEquals("false", steps.get(0).required("with").required("persist-credentials").asText());
-    String commands = steps.get(2).required("run").asText();
+    String commands = steps.get(3).required("run").asText();
     int stage = commands.indexOf("-Psdk-release");
     int packageArchive = commands.indexOf("#packageConfiguredRepository");
     int qualify = commands.indexOf("#qualifyConfiguredArchive");
     assertTrue(stage >= 0 && packageArchive > stage && qualify > packageArchive);
     assertTrue(commands.substring(stage, packageArchive).contains("-DskipTests clean install"));
-    int seed = commands.indexOf("java \"$source_path/StudentSdkStageCache.java\" \"$HOME/.m2/repository\" \"$repository\"");
+    int seed = commands.indexOf("java \"$source_path/StudentSdkStageCache.java\" \"$cache_source\" \"$repository\"");
     assertTrue(seed >= 0 && seed < stage, "only external cached dependencies may seed the fresh stage before install");
     assertTrue(commands.substring(stage, packageArchive).contains("\"-Dmaven.repo.local=$repository\""));
     assertTrue(commands.contains("tee \"$evidence/stage-cache.log\""));
     assertTrue(commands.contains("work=$(mktemp -d \"$RUNNER_TEMP/student-sdk-archive/work.XXXXXXXX\")"));
     assertTrue(commands.contains("-Dregelsuche.studentSdk.qualify=true"));
     assertFalse(commands.contains("git tag") || commands.contains("gh release") || commands.contains("git push"));
-    var artifact = steps.get(3).required("with");
+    var artifact = steps.get(4).required("with");
     assertEquals("${{ runner.temp }}/student-sdk-archive/evidence", artifact.required("path").asText());
     assertEquals("error", artifact.required("if-no-files-found").asText());
+  }
+
+  @Test
+  void studentArchiveRetainsOnlyQualifiedExternalStageDependencies() throws IOException {
+    var jobs = YAML.readTree(repositoryRoot().resolve(".github/workflows/gradle.yml").toFile()).required("jobs");
+    var steps = jobs.required("maven-student-sdk-archive-qualification").required("steps");
+    var cache = steps.get(2);
+    assertEquals("actions/cache@5a3ec84eff668545956fd18022155c47e93e2684", cache.required("uses").asText());
+    var inputs = cache.required("with");
+    assertEquals("${{ runner.temp }}/student-sdk-dependencies", inputs.required("path").asText());
+    assertEquals("student-sdk-external-v1-${{ runner.os }}-${{ runner.arch }}-${{ "
+        + "hashFiles('**/pom.xml', '.mvn/maven.config', "
+        + "'maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java') }}",
+        inputs.required("key").asText());
+    assertFalse(inputs.has("restore-keys") || inputs.has("save-always"));
+    String commands = steps.get(3).required("run").asText();
+    assertTrue(commands.contains("dependency_cache=\"$RUNNER_TEMP/student-sdk-dependencies\""));
+    assertTrue(commands.contains("cache_source=\"$HOME/.m2/repository\"\n"
+        + "if [[ -d \"$dependency_cache\" ]]; then\n"
+        + "  cache_source=\"$dependency_cache\"\nfi"));
+    int qualify = commands.indexOf("#qualifyConfiguredArchive");
+    int snapshot = commands.indexOf("java \"$source_path/StudentSdkStageCache.java\" \"$repository\" \"$dependency_cache\"");
+    assertTrue(qualify >= 0 && snapshot > qualify, "cache only a successfully qualified fresh stage");
+    assertTrue(commands.contains("if [[ ! -e \"$dependency_cache\" ]]; then"));
+    assertTrue(commands.contains("tee \"$evidence/dependency-cache-save.log\""));
+    assertFalse(steps.get(3).has("continue-on-error") || steps.get(3).has("if"));
   }
 
   @Test
