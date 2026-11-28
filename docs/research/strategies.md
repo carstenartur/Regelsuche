@@ -458,6 +458,20 @@ Lerner und Strategieauswahl im aktuellen Checkout
 - [`LocalTacticSearchTest.java`](../../regelsuche-learning/src/test/java/de/regelsuche/evolution/LocalTacticSearchTest.java#L15) <!-- strategy-code: regelsuche-learning/src/test/java/de/regelsuche/evolution/LocalTacticSearchTest.java | class LocalTacticSearchTest { -->
 - [`PrimitiveOrderingStudyTest.java`](../../regelsuche-learning/src/test/java/de/regelsuche/evolution/PrimitiveOrderingStudyTest.java#L26) <!-- strategy-code: regelsuche-learning/src/test/java/de/regelsuche/evolution/PrimitiveOrderingStudyTest.java | class PrimitiveOrderingStudyTest { -->
 
+## Aus Sucherfolgen und Fehlschlägen das Verfahren wählen
+
+- **Hypothese.** Frühere Suchversuche können zeigen, wann verzweigte primitive Suche verlässlichere Beweise findet und wann die aus früheren Beweisen gelernte Regelreihenfolge Aufwand spart.
+- **Umsetzungsstand.** Der optionale Selektor probiert beide Verfahren auf Kalibrieraufgaben aus. Er lernt einen kleinen Entscheidungsbaum aus Arbeitsbudget und Operatoren am Anfang des Ausdrucks. Erzwungene Verfahren bezahlen dieselbe Auswahl. Eine Zusatzvariante erzeugt knappere Arbeitsbudgets aus tatsächlich bezahlten Beweisen. Native Zustandsbewertung und Zielprüfung können eine unmittelbar zuvor bezahlte Knotenzahl weitergeben. [Vorab festgelegter Versuch](prospective-method-selection/protocol.md) · [Zusatzvergleiche](prospective-method-selection/supplements.md)
+- **Befund.** Unter den 32 ursprünglichen Kalibrierpaaren gab es 23 gemeinsame Erfolge, zwei ausschließliche Erfolge der gelernten Reihenfolge und sieben gemeinsame Fehlschläge. Der Hauptselektor wählte daraufhin durchgehend die gelernte Reihenfolge. Acht selbst erzeugte Budgetproben ergaben auch einen ausschließlichen nativen Erfolg.
+- **Folgerung.** Ein Modell, das in der Kalibrierung zwei Verfahren unterscheiden kann, muss den zusätzlichen Erwerb auf einer neuen Aufgabenfamilie durch eingesparte Arbeit oder zusätzliche rechtzeitige Lösungen decken.
+
+- [`PrimitiveMethodSelector.java`](../../regelsuche-learning/src/main/java/de/regelsuche/evolution/PrimitiveMethodSelector.java#L19) <!-- strategy-code: regelsuche-learning/src/main/java/de/regelsuche/evolution/PrimitiveMethodSelector.java | public final class PrimitiveMethodSelector { -->
+- [`SharedNodeCountReceipt.java`](../../regelsuche-learning/src/main/java/de/regelsuche/evolution/SharedNodeCountReceipt.java#L9) <!-- strategy-code: regelsuche-learning/src/main/java/de/regelsuche/evolution/SharedNodeCountReceipt.java | final class SharedNodeCountReceipt implements TypedSourceOnlySearch.Objective { -->
+- [`PrimitiveMethodStudyTest.java`](../../regelsuche-learning/src/test/java/de/regelsuche/evolution/PrimitiveMethodStudyTest.java#L29) <!-- strategy-code: regelsuche-learning/src/test/java/de/regelsuche/evolution/PrimitiveMethodStudyTest.java | class PrimitiveMethodStudyTest { -->
+- [`PrimitiveMethodSelectorTest.java`](../../regelsuche-learning/src/test/java/de/regelsuche/evolution/PrimitiveMethodSelectorTest.java#L13) <!-- strategy-code: regelsuche-learning/src/test/java/de/regelsuche/evolution/PrimitiveMethodSelectorTest.java | class PrimitiveMethodSelectorTest { -->
+- [`ProofSupportedOrdering.java`](../../regelsuche-learning/src/main/java/de/regelsuche/evolution/ProofSupportedOrdering.java#L24) <!-- strategy-code: regelsuche-learning/src/main/java/de/regelsuche/evolution/ProofSupportedOrdering.java | public final class ProofSupportedOrdering { -->
+- [`ProofSupportedOrderingTest.java`](../../regelsuche-learning/src/test/java/de/regelsuche/evolution/ProofSupportedOrderingTest.java#L13) <!-- strategy-code: regelsuche-learning/src/test/java/de/regelsuche/evolution/ProofSupportedOrderingTest.java | class ProofSupportedOrderingTest { -->
+
 ## Vorbereitetes Aufgabenwissen über mehrere Anfragen
 
 - **Hypothese.** Vorbereitetes und geprüftes Wissen reduziert Wiederherstellungs- und Prüfarbeit und amortisiert eine neue Wissensgeneration.

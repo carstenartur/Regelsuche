@@ -27,9 +27,9 @@ class PrimitiveOrderingStudyTest {
     enum Arm { ORDERED, DROP_ORDER, GREEDY, SUBTREE }
     private static final String PRIOR = "27bb13a8c861578912ef968ab73b2d06cb95fce7";
     private static final EvolutionGenome INVENTORY = TraceStrategyTransferExample.inventory();
-    private record Corpus(List<CheckedSchemaTaskSolver.Task> tasks, long readWork) {}
+    record Corpus(List<CheckedSchemaTaskSolver.Task> tasks, long readWork) {}
 
-    private static Corpus corpus(Path research) throws Exception {
+    static Corpus corpus(Path research) throws Exception {
         var tasks = new ArrayList<>(PairedTacticTraining.lessons());
         long read = 0;
         for (var task : tasks) read += 2L + ExpressionFormatter.formatStructure(task.source()).length();

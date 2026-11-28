@@ -274,6 +274,11 @@ public final class CheckedSchemaTaskSolver {
         return preparation == null ? solveWithAdmission(task, java.util.Set.of()) : solve(task);
     }
 
+    /** Pass the scheduler's just-computed native count directly to the quality check. */
+    public Solution solveWithSharedNodeReceipts(Task task) {
+        return preparation == null ? solveWithAdmission(task, java.util.Set.of(), SharedNodeCountReceipt::new) : solve(task);
+    }
+
     /** Share native occurrence counts for unchanged subexpressions within one primitive query. */
     public Solution solveWithSubtreeNodeCounts(Task task) {
         return preparation == null ? solveWithAdmission(task, java.util.Set.of(), SubtreeNodeCounts::new) : solve(task);
@@ -291,11 +296,13 @@ public final class CheckedSchemaTaskSolver {
             if (preparation == null && scoped.objective() == NativeNodeCountObjective.INSTANCE
                     && !de.regelsuche.retention.RetainedOperation.isObserved()) {
                 var count = counter.get();
+                TypedSourceOnlySearch.Objective assessment = count instanceof SharedNodeCountReceipt receipt
+                    ? receipt::assess : count;
                 var original = scoped.problem();
                 var problem = new TypedMoveSearch.Problem(original.source(), original.context(), original.providers(),
                     original.policy(), original.verifier(), original.stateScore(), original.mode(), original.scheduling(),
                     original.budget(), (state, context) -> {
-                        var size = count.evaluate(state);
+                        var size = assessment.evaluate(state);
                         double priority = breadthFirstPriority ? -state.searchDepth() : -size.value();
                         return new StateValue.Assessment(Math.toIntExact(size.value()), priority, size.work(), 0, Map.of());
                     });
