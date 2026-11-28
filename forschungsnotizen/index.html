@@ -12,7 +12,7 @@
   <main>
     <h1>Forschungsnotizen und Preprints</h1>
     <p class="intro">Manuskripte aus Primachsenraum und Regelsuche mit Beweisen, Rechenbelegen und offenen Fragen. Carsten Hammer hat das Projekt initiiert. Generative KI war an Herleitungen, Prüfprogrammen und Texten erheblich beteiligt. Eine unabhängige fachliche Begutachtung steht aus.</p>
-    <nav aria-label="Arbeiten auf dieser Seite"><a href="#november">Neue Forschungsnotizen</a> · <a href="#golomb-keller">Golomb–Keller</a> · <a href="#greedy">Primteiler</a> · <a href="#begleitnotizen">Begleitnotizen</a> · <a href="#methoden">Regelsuche-Methoden</a></nav>
+    <nav aria-label="Arbeiten auf dieser Seite"><a href="#november">Neue Forschungsnotizen</a> · <a href="#einordnung">Physik und Kryptographie</a> · <a href="#golomb-keller">Golomb–Keller</a> · <a href="#greedy">Primteiler</a> · <a href="#begleitnotizen">Begleitnotizen</a> · <a href="#methoden">Regelsuche-Methoden</a></nav>
 
     <section class="entry" id="november">
       <p class="meta">28. November 2026 · Deutsche Arbeitsfassungen</p>
@@ -32,6 +32,13 @@
         <dd>Ein quantitatives Siebresultat des OpenAI-Preprints liefert eine zusätzliche Potenz von log&nbsp;<i>k</i> im Nenner der formulierten Jacobsthal-Schranke. Die Notiz legt die Herleitung und den Stand der Prioritätsfrage offen.</dd>
       </dl>
     </section>
+
+    <article class="entry" id="einordnung">
+      <p class="meta">Fachliche Einordnung · 28. November 2026</p>
+      <h2>Von Greedy-Offsets zu Gitterwinkeln und modularen Fouriertransformationen</h2>
+      <p>Der Offset 242 führt auf den Drehwinkel einer veröffentlichten Bandstrukturrechnung. Der Offset 32 liefert eine umkehrbare Fouriertransformation modulo 65. Die Notiz erklärt die gemeinsame zahlentheoretische Voraussetzung, ihren bewiesenen Geltungsbereich und den Bezug zu den gesonderten Laufzeitmessungen an Bouncy Castle.</p>
+      <p><a href="einordnung/">Einordnung lesen</a> · <a href="einordnung/einordnung-v1.pdf">PDF-Fassung</a> · <a href="einordnung/pruefen.py">Beispiele nachrechnen</a></p>
+    </article>
 
     <article class="entry" id="golomb-keller">
       <p class="meta">Review-Entwurf v6 · 20. November 2026 · Englisch</p>
@@ -82,7 +89,7 @@
       <p>Wie gewinnt Regelsuche aus eigenen Suchläufen neue Rechenregeln, und welche helfen bei späteren Aufgaben? Die Belegübersicht führt die Versuche und ausstehenden Prüfungen zu den einzelnen Aussagen auf.</p>
       <p><a href="https://github.com/carstenartur/Regelsuche/blob/main/paper/manuscript.md">Methodenmanuskript lesen</a> · <a href="https://github.com/carstenartur/Regelsuche/blob/main/paper/claims-and-evidence.md">Aussagen und Belege</a></p>
       <h3>Zwei Versuche aus dem November</h3>
-      <p>Bei gekoppelten Wurzelprogrammen für ein 381-Bit-Feld sank der Strukturwert von 1.855 auf 1.235. Die Suche nach dem günstigeren Programm erforderte mehr Arbeit. Ein Laufzeitvorteil gegenüber Bouncy Castle ist offen. <a href="https://github.com/carstenartur/Regelsuche/blob/5639e1af7c7e857b0c439cc3ab821d6c4c579714/docs/research/quadratic-root-programs.md">Versuchsaufbau und Reproduktion</a></p>
+      <p>Bei gekoppelten Wurzelprogrammen für ein 381-Bit-Feld sank der Strukturwert von 1.855 auf 1.235. Die Suche nach dem günstigeren Programm erforderte mehr Arbeit. Dieser Modellwert ist von den Messungen für konkrete Java-Varianten zu unterscheiden. <a href="einordnung/#messungen">Laufzeiten und Allokationen der Bouncy-Castle-Versuche</a>. <a href="https://github.com/carstenartur/Regelsuche/blob/5639e1af7c7e857b0c439cc3ab821d6c4c579714/docs/research/quadratic-root-programs.md">Versuchsaufbau und Reproduktion</a></p>
       <p>Gelernte Taktiken sparten auf 1.024 bekannten Aufgaben mit verbessertem Prüfer 21.948 logische Arbeitseinheiten gegenüber der Ausführung ohne diese Vorschläge. Mit dem früheren Prüfer waren es 8.648. Auf zwei neuen Aufgabenfamilien passte keines der sechs neuen Muster. Innerhalb des Budgets löste die gelernte Auswahl 256 bzw. 192 Fälle, die primitive Suche 352 bzw. 320. <a href="https://github.com/carstenartur/Regelsuche/blob/5639e1af7c7e857b0c439cc3ab821d6c4c579714/docs/research/prospective-tactic-transfer/README.md">Vergleich, Rohdaten und Auswertung</a></p>
     </article>
   </main>
