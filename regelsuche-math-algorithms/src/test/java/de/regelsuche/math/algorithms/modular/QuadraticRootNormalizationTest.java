@@ -100,6 +100,83 @@ class QuadraticRootNormalizationTest {
         assertTrue(differentRaw > 0);
     }
 
+    @Test void opaqueConsumersMayUseOnlyTheCommonCompleteObservationForThisExecution() {
+        int inputs = 0;
+        int reversed = 0;
+        for (int p : new int[]{3, 7, 11, 19}) {
+            var root = certificate(p);
+            var cert = new QuadraticRootObservation.Certificate(root, "opaque");
+            var plan = QuadraticRootObservation.prepare(root.contract(), "opaque", cert, LIMITS, () -> false)
+                    .plan().orElseThrow();
+            assertEquals("opaque", plan.observerIdentity());
+            assertEquals(root.program(), plan.program());
+            for (var in : nonrealNormInputs(p)) {
+                var orbit = plan.evaluate(BigInteger.valueOf(in.a()), BigInteger.valueOf(in.b()), BigInteger.valueOf(in.g()),
+                        LIMITS, () -> false).representatives().orElseThrow();
+                var plus = small(orbit.candidate());
+                var minus = small(orbit.opposite());
+                var exact = in.sourceRoot(p);
+                assertEquals(plus.negate(p), minus);
+                assertTrue(exact.equals(plus) || exact.equals(minus));
+                if (!exact.equals(plus)) reversed++;
+                // A deterministic opaque observer may transform both coordinates before normalizing.
+                var factor = new Pair(in.a(), in.g());
+                var original = bytes(exact.times(factor, p).normalizeFirst(false, 1, p));
+                var first = bytes(plus.times(factor, p).normalizeFirst(false, 1, p));
+                var second = bytes(minus.times(factor, p).normalizeFirst(false, 1, p));
+                assertTrue(orbit.agree(first, second, LIMITS, () -> false));
+                assertArrayEquals(original, first);
+                // Observing the raw representative, even as one extra byte, may distinguish the source.
+                assertFalse(orbit.agree(new byte[]{first[0], first[1], (byte) plus.real()},
+                        new byte[]{second[0], second[1], (byte) minus.real()}, LIMITS, () -> false));
+                inputs++;
+            }
+        }
+        assertEquals(464, inputs);
+        assertTrue(reversed > 0);
+    }
+
+    private static Pair small(QuadraticRootEvaluation.Pair pair) {
+        return new Pair(pair.real().intValueExact(), pair.imaginary().intValueExact());
+    }
+
+    private static byte[] bytes(Pair pair) {
+        return new byte[]{(byte) pair.real(), (byte) pair.imaginary()};
+    }
+
+    @Test void opaqueGuardDeclinesMissingBindingsInvalidInputsAndIncompleteEvidence() {
+        var root = certificate(7);
+        var c = root.contract();
+        var cert = new QuadraticRootObservation.Certificate(root, "observer");
+        assertThrows(IllegalArgumentException.class, () -> new QuadraticRootObservation.Certificate(root, " "));
+        assertEquals("OBSERVER_MISMATCH", QuadraticRootObservation.prepare(c, "another", cert, LIMITS, () -> false).reason());
+        var exact = new QuadraticRootContract(c.sourceIdentity(), c.modulus(), c.primeEvidence(), c.original(), EXACT_PAIR);
+        assertTrue(QuadraticRootObservation.prepare(exact, "observer", cert, LIMITS, () -> false).plan().isEmpty());
+        var changed = new QuadraticRootContract("other-root", c.modulus(), c.primeEvidence(), c.original(), c.observation());
+        assertTrue(QuadraticRootObservation.prepare(changed, "observer", cert, LIMITS, () -> false).plan().isEmpty());
+        var result = QuadraticRootObservation.prepare(c, "observer", cert, LIMITS, () -> false);
+        assertTrue(QuadraticRootObservation.prepare(c, "observer", cert, LIMITS.withMaximumWork(result.work() - 1),
+                () -> false).plan().isEmpty());
+        assertEquals("CANCELLED", QuadraticRootObservation.prepare(null, null, null, LIMITS, () -> true).reason());
+
+        var plan = result.plan().orElseThrow();
+        assertTrue(plan.evaluate(BigInteger.ZERO, BigInteger.ZERO, BigInteger.ZERO, LIMITS, () -> false).representatives().isEmpty());
+        var in = nonrealNormInputs(7).getFirst();
+        var a = BigInteger.valueOf(in.a());
+        var b = BigInteger.valueOf(in.b());
+        var g = BigInteger.valueOf(in.g());
+        var value = plan.evaluate(a, b, g, LIMITS, () -> false);
+        assertEquals("WORK_LIMIT", plan.evaluate(a, b, g, LIMITS.withMaximumWork(value.work() - 1), () -> false).reason());
+        assertTrue(plan.evaluate(a, b, g, LIMITS, () -> true).representatives().isEmpty());
+        var orbit = value.representatives().orElseThrow();
+        var observed = new byte[]{0, 1};
+        assertFalse(orbit.agree(observed, observed, LIMITS, () -> false));
+        assertFalse(orbit.agree(observed, null, LIMITS, () -> false));
+        assertFalse(orbit.agree(observed, new byte[]{0}, LIMITS, () -> false));
+        assertFalse(orbit.agree(observed, observed.clone(), LIMITS.withMaximumWork(2), () -> false));
+        assertFalse(orbit.agree(observed, observed.clone(), LIMITS, () -> true));
+    }
+
     private static List<Pair> canonicalPairs(int p) {
         var pairs = new ArrayList<Pair>();
         for (int x = 0; x < p; x++) for (int y = 0; y < p; y++) pairs.add(new Pair(x, y));

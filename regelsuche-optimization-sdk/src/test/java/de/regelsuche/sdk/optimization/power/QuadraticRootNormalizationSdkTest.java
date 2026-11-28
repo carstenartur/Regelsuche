@@ -25,6 +25,11 @@ class QuadraticRootNormalizationSdkTest {
         var normalizer = new QuadraticRootNormalization.Contract("observer", p, QuadraticRootNormalization.ParitySelector.imaginaryFirst());
         var cert = new QuadraticRootNormalization.Certificate(root, normalizer);
         var limits = new IterationLimits(budget.maximumWork(), budget.maximumStates(), budget.timeoutMillis());
+        var opaque = new QuadraticRootObservation.Certificate(root, "opaque");
+        var guarded = QuadraticRootSdk.prepareObservation(c, "opaque", opaque, budget, () -> false);
+        assertEquals(root.program(), guarded.plan().orElseThrow().program());
+        assertEquals("CANCELLED", QuadraticRootSdk.prepareObservation(c, "opaque", opaque, budget, () -> true).reason());
+        assertEquals("OBSERVER_MISMATCH", QuadraticRootSdk.prepareObservation(c, "elsewhere", opaque, budget, () -> false).reason());
         var replay = QuadraticRootNormalization.verifyNormalized(c, normalizer, cert, limits, () -> false);
         assertTrue(replay.valid(), replay.reason());
         assertEquals(replay, QuadraticRootSdk.verifyNormalized(c, normalizer, cert, budget, () -> false));
