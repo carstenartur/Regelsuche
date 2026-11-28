@@ -9,6 +9,10 @@ Die Manuskripte aus Primachsenraum und Regelsuche dokumentieren ihre Beweise, Re
 | [Welche Primzahlen teilen 2g + 1? (PDF)](a135311/primteiler-a135311-v1.pdf) | Deutschsprachiger Einstieg vom 28. November 2026. Das Restklassenargument lässt sich für die 18 ungeraden Primzahlen bis 67 direkt nachrechnen. | [Prüfskript für A135311](a135311/pruefen.py) |
 | [Regelsuche-Methodenmanuskript](../../paper/manuscript.md) | Englische Arbeitsfassung zur Entdeckung und Wiederverwendung symbolischer Regeln. | [Aussagen und Belege](../../paper/claims-and-evidence.md) |
 
+## Einordnung in Physik, Zahlentheorie und Kryptographie
+
+Gemeinsame quadratische Gitterzellen, kleine Divisoren, additive Primzahlmuster, das Tupel von Ford–Luca–Moree und die Vierpunkttransformation modulo 65. Die gesonderten Bouncy-Castle-Messungen dokumentieren Laufzeit und Allokation konkreter Java-Varianten. [Einordnung](einordnung/index.html) · [PDF](einordnung/einordnung-v1.pdf) · [Prüfprogramm](einordnung/pruefen.py)
+
 ## Begleitnotizen
 
 - [Zählfunktion der Greedy-Folge (PDF)](begleitnotizen/zaehlfunktion.pdf)
