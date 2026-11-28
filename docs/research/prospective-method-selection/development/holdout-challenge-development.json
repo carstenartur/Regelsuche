@@ -1,0 +1,927 @@
+{
+  "pairsPerTrainingStream": 8,
+  "registeredPrimaryCohort": false,
+  "budgetChallenges": true,
+  "training": {
+    "calibrationCases": 32,
+    "addedBudgetChallenges": [
+      {
+        "index": 32,
+        "sourceTrial": 26,
+        "cap": 144,
+        "shared": {
+          "solved": true,
+          "work": 139,
+          "searchWork": 132,
+          "replayWork": 7,
+          "score": 17,
+          "outcome": "QUALITY_REACHED"
+        },
+        "ordered": {
+          "solved": false,
+          "work": 140,
+          "searchWork": 133,
+          "replayWork": 7,
+          "score": 17,
+          "outcome": "QUALITY_REACHED"
+        }
+      },
+      {
+        "index": 33,
+        "sourceTrial": 0,
+        "cap": 444,
+        "shared": {
+          "solved": false,
+          "work": 501,
+          "searchWork": 472,
+          "replayWork": 29,
+          "score": 7,
+          "outcome": "WORK_EXHAUSTED"
+        },
+        "ordered": {
+          "solved": true,
+          "work": 439,
+          "searchWork": 404,
+          "replayWork": 35,
+          "score": 3,
+          "outcome": "QUALITY_REACHED"
+        }
+      },
+      {
+        "index": 34,
+        "sourceTrial": 3,
+        "cap": 245,
+        "shared": {
+          "solved": false,
+          "work": 287,
+          "searchWork": 270,
+          "replayWork": 17,
+          "score": 5,
+          "outcome": "WORK_EXHAUSTED"
+        },
+        "ordered": {
+          "solved": true,
+          "work": 240,
+          "searchWork": 220,
+          "replayWork": 20,
+          "score": 3,
+          "outcome": "QUALITY_REACHED"
+        }
+      },
+      {
+        "index": 35,
+        "sourceTrial": 17,
+        "cap": 612,
+        "shared": {
+          "solved": false,
+          "work": 666,
+          "searchWork": 636,
+          "replayWork": 30,
+          "score": 25,
+          "outcome": "WORK_EXHAUSTED"
+        },
+        "ordered": {
+          "solved": true,
+          "work": 607,
+          "searchWork": 565,
+          "replayWork": 42,
+          "score": 13,
+          "outcome": "QUALITY_REACHED"
+        }
+      },
+      {
+        "index": 36,
+        "sourceTrial": 2,
+        "cap": 269,
+        "shared": {
+          "solved": false,
+          "work": 283,
+          "searchWork": 269,
+          "replayWork": 14,
+          "score": 7,
+          "outcome": "WORK_EXHAUSTED"
+        },
+        "ordered": {
+          "solved": true,
+          "work": 264,
+          "searchWork": 244,
+          "replayWork": 20,
+          "score": 3,
+          "outcome": "QUALITY_REACHED"
+        }
+      },
+      {
+        "index": 37,
+        "sourceTrial": 18,
+        "cap": 174,
+        "shared": {
+          "solved": false,
+          "work": 188,
+          "searchWork": 178,
+          "replayWork": 10,
+          "score": 13,
+          "outcome": "WORK_EXHAUSTED"
+        },
+        "ordered": {
+          "solved": true,
+          "work": 169,
+          "searchWork": 156,
+          "replayWork": 13,
+          "score": 9,
+          "outcome": "QUALITY_REACHED"
+        }
+      },
+      {
+        "index": 38,
+        "sourceTrial": 23,
+        "cap": 612,
+        "shared": {
+          "solved": false,
+          "work": 666,
+          "searchWork": 636,
+          "replayWork": 30,
+          "score": 25,
+          "outcome": "WORK_EXHAUSTED"
+        },
+        "ordered": {
+          "solved": true,
+          "work": 607,
+          "searchWork": 565,
+          "replayWork": 42,
+          "score": 13,
+          "outcome": "QUALITY_REACHED"
+        }
+      },
+      {
+        "index": 39,
+        "sourceTrial": 4,
+        "cap": 504,
+        "shared": {
+          "solved": false,
+          "work": 538,
+          "searchWork": 512,
+          "replayWork": 26,
+          "score": 9,
+          "outcome": "WORK_EXHAUSTED"
+        },
+        "ordered": {
+          "solved": true,
+          "work": 499,
+          "searchWork": 464,
+          "replayWork": 35,
+          "score": 3,
+          "outcome": "QUALITY_REACHED"
+        }
+      }
+    ],
+    "calibrationPrefixRead": 19274,
+    "orderingSetup": 13080,
+    "setup": {
+      "CHALLENGED": {
+        "acquisition": 11118,
+        "calibration": 52472,
+        "load": 529,
+        "preparation": 1450
+      }
+    },
+    "decisions": {
+      "CHALLENGED": {
+        "method": null,
+        "feature": "ROOT",
+        "value": 5,
+        "yes": {
+          "method": null,
+          "feature": "BUDGET",
+          "value": 7,
+          "yes": {
+            "method": "SHARED",
+            "feature": null,
+            "value": 0,
+            "yes": null,
+            "no": null
+          },
+          "no": {
+            "method": "ORDERED",
+            "feature": null,
+            "value": 0,
+            "yes": null,
+            "no": null
+          }
+        },
+        "no": {
+          "method": "ORDERED",
+          "feature": null,
+          "value": 0,
+          "yes": null,
+          "no": null
+        }
+      }
+    },
+    "panels": {
+      "MIXED": {
+        "choices": {
+          "CHALLENGED": {
+            "ORDERED": 1024
+          },
+          "CHALLENGE_NATIVE": {
+            "SHARED": 1024
+          },
+          "CHALLENGE_ORDERED": {
+            "ORDERED": 1024
+          }
+        },
+        "paidDecisionWork": {
+          "CHALLENGED": 2048,
+          "CHALLENGE_NATIVE": 2048,
+          "CHALLENGE_ORDERED": 2048
+        }
+      },
+      "E": {
+        "choices": {
+          "CHALLENGED": {
+            "ORDERED": 256
+          },
+          "CHALLENGE_NATIVE": {
+            "SHARED": 256
+          },
+          "CHALLENGE_ORDERED": {
+            "ORDERED": 256
+          }
+        },
+        "paidDecisionWork": {
+          "CHALLENGED": 512,
+          "CHALLENGE_NATIVE": 512,
+          "CHALLENGE_ORDERED": 512
+        }
+      }
+    },
+    "distinctEvaluationFeatureVectors": 7,
+    "effectOnDistinctEvaluationFeatureVectors": {
+      "jointSuccess": 23,
+      "sharedOnly": 1,
+      "orderedOnly": 9,
+      "bothFailed": 7,
+      "successOnlyTree": {
+        "method": "ORDERED",
+        "feature": null,
+        "value": 0,
+        "yes": null,
+        "no": null
+      },
+      "choicesChangedAfterKeepingJointSuccess": 0,
+      "influentialLeaveOneOutTrialIndices": []
+    }
+  },
+  "panels": {
+    "MIXED": {
+      "cases": 1024,
+      "distinctPrimitivePaths": 1024,
+      "arms": {
+        "CHALLENGED": {
+          "byDeadline": 902,
+          "totalSolved": 1024,
+          "fullCost": 585447,
+          "setup": {
+            "acquisition": 11118,
+            "calibration": 52472,
+            "load": 529,
+            "preparation": 1450
+          },
+          "selection": 2048,
+          "query": 323324,
+          "verificationWithinQuery": 21248,
+          "replay": 21248,
+          "audit": 173258,
+          "caps": {
+            "8192": {
+              "cases": 1024,
+              "solved": 1024,
+              "byDeadline": 902,
+              "outsideIndividualCap": 0,
+              "failedWithinCap": 0,
+              "selection": 2048
+            }
+          }
+        },
+        "CHALLENGE_NATIVE": {
+          "byDeadline": 763,
+          "totalSolved": 1024,
+          "fullCost": 681403,
+          "setup": {
+            "acquisition": 11118,
+            "calibration": 52472,
+            "load": 529,
+            "preparation": 1450
+          },
+          "selection": 2048,
+          "query": 419280,
+          "verificationWithinQuery": 21248,
+          "replay": 21248,
+          "audit": 173258,
+          "caps": {
+            "8192": {
+              "cases": 1024,
+              "solved": 1024,
+              "byDeadline": 763,
+              "outsideIndividualCap": 0,
+              "failedWithinCap": 0,
+              "selection": 2048
+            }
+          }
+        },
+        "CHALLENGE_ORDERED": {
+          "byDeadline": 902,
+          "totalSolved": 1024,
+          "fullCost": 585447,
+          "setup": {
+            "acquisition": 11118,
+            "calibration": 52472,
+            "load": 529,
+            "preparation": 1450
+          },
+          "selection": 2048,
+          "query": 323324,
+          "verificationWithinQuery": 21248,
+          "replay": 21248,
+          "audit": 173258,
+          "caps": {
+            "8192": {
+              "cases": 1024,
+              "solved": 1024,
+              "byDeadline": 902,
+              "outsideIndividualCap": 0,
+              "failedWithinCap": 0,
+              "selection": 2048
+            }
+          }
+        }
+      },
+      "decisions": {
+        "bestControls": [
+          "CHALLENGE_ORDERED"
+        ],
+        "coverageWin": false,
+        "workWinAtBestCoverage": false,
+        "usedBothMethods": false,
+        "beatsBothForced": false,
+        "withinComparisonWin": false,
+        "primaryWin": null,
+        "learnedChoiceWin": null
+      },
+      "choices": {
+        "ORDERED": 1024
+      },
+      "paired": {
+        "CHALLENGE_NATIVE": {
+          "counts": {
+            "caseBoth": 1024,
+            "caseRoutedOnly": 0,
+            "caseControlOnly": 0,
+            "caseNeither": 0,
+            "deadlineBoth": 763,
+            "deadlineRoutedOnly": 139,
+            "deadlineControlOnly": 0,
+            "deadlineNeither": 122,
+            "extraRoutedWork": -95956
+          },
+          "exampleIndices": {
+            "routedCheaper": 0,
+            "controlCheaper": 7,
+            "deadlineRoutedOnly": 763
+          }
+        },
+        "CHALLENGE_ORDERED": {
+          "counts": {
+            "caseBoth": 1024,
+            "caseRoutedOnly": 0,
+            "caseControlOnly": 0,
+            "caseNeither": 0,
+            "deadlineBoth": 902,
+            "deadlineRoutedOnly": 0,
+            "deadlineControlOnly": 0,
+            "deadlineNeither": 122,
+            "extraRoutedWork": 0
+          },
+          "exampleIndices": {}
+        }
+      },
+      "pairedByExactCap": {
+        "8192": {
+          "CHALLENGE_NATIVE": {
+            "counts": {
+              "caseBoth": 1024,
+              "caseRoutedOnly": 0,
+              "caseControlOnly": 0,
+              "caseNeither": 0,
+              "deadlineBoth": 763,
+              "deadlineRoutedOnly": 139,
+              "deadlineControlOnly": 0,
+              "deadlineNeither": 122,
+              "extraRoutedWork": -95956
+            },
+            "exampleIndices": {
+              "routedCheaper": 0,
+              "controlCheaper": 7,
+              "deadlineRoutedOnly": 763
+            }
+          },
+          "CHALLENGE_ORDERED": {
+            "counts": {
+              "caseBoth": 1024,
+              "caseRoutedOnly": 0,
+              "caseControlOnly": 0,
+              "caseNeither": 0,
+              "deadlineBoth": 902,
+              "deadlineRoutedOnly": 0,
+              "deadlineControlOnly": 0,
+              "deadlineNeither": 122,
+              "extraRoutedWork": 0
+            },
+            "exampleIndices": {}
+          }
+        }
+      },
+      "selectedMethodVersusOpposite": {
+        "SHARED": {
+          "counts": {
+            "caseBoth": 0,
+            "caseRoutedOnly": 0,
+            "caseControlOnly": 0,
+            "caseNeither": 0,
+            "deadlineBoth": 0,
+            "deadlineRoutedOnly": 0,
+            "deadlineControlOnly": 0,
+            "deadlineNeither": 0,
+            "extraRoutedWork": 0
+          },
+          "exampleIndices": {}
+        },
+        "ORDERED": {
+          "counts": {
+            "caseBoth": 1024,
+            "caseRoutedOnly": 0,
+            "caseControlOnly": 0,
+            "caseNeither": 0,
+            "deadlineBoth": 763,
+            "deadlineRoutedOnly": 139,
+            "deadlineControlOnly": 0,
+            "deadlineNeither": 122,
+            "extraRoutedWork": -95956
+          },
+          "exampleIndices": {
+            "routedCheaper": 0,
+            "controlCheaper": 7,
+            "deadlineRoutedOnly": 763
+          }
+        }
+      },
+      "examples": {
+        "0": {
+          "source": "(((a+10001)*b)*r+((e*((f-g)-h)+e*h)+e*g)*s)+((i*((j-k)-l)+i*l)+i*k)*t",
+          "cap": 8192,
+          "target": 19,
+          "choice": "ORDERED"
+        },
+        "7": {
+          "source": "((((a+10008)*b)+0)*r+(e*f)*s)+(i*j)*t",
+          "cap": 8192,
+          "target": 19,
+          "choice": "ORDERED"
+        },
+        "763": {
+          "source": "(((a+10764)*b)*r+((e*((f-g)-h)+e*h)+e*g)*s)+(i*j)*t",
+          "cap": 8192,
+          "target": 19,
+          "choice": "ORDERED"
+        }
+      }
+    },
+    "E": {
+      "cases": 256,
+      "distinctPrimitivePaths": 400,
+      "arms": {
+        "CHALLENGED": {
+          "byDeadline": 208,
+          "totalSolved": 208,
+          "fullCost": 236241,
+          "setup": {
+            "acquisition": 11118,
+            "calibration": 52472,
+            "load": 529,
+            "preparation": 1450
+          },
+          "selection": 512,
+          "query": 64256,
+          "verificationWithinQuery": 2896,
+          "replay": 2848,
+          "audit": 103056,
+          "caps": {
+            "256": {
+              "cases": 64,
+              "solved": 16,
+              "byDeadline": 16,
+              "outsideIndividualCap": 48,
+              "failedWithinCap": 0,
+              "selection": 128
+            },
+            "768": {
+              "cases": 64,
+              "solved": 64,
+              "byDeadline": 64,
+              "outsideIndividualCap": 0,
+              "failedWithinCap": 0,
+              "selection": 128
+            },
+            "2048": {
+              "cases": 64,
+              "solved": 64,
+              "byDeadline": 64,
+              "outsideIndividualCap": 0,
+              "failedWithinCap": 0,
+              "selection": 128
+            },
+            "8192": {
+              "cases": 64,
+              "solved": 64,
+              "byDeadline": 64,
+              "outsideIndividualCap": 0,
+              "failedWithinCap": 0,
+              "selection": 128
+            }
+          }
+        },
+        "CHALLENGE_NATIVE": {
+          "byDeadline": 224,
+          "totalSolved": 224,
+          "fullCost": 234753,
+          "setup": {
+            "acquisition": 11118,
+            "calibration": 52472,
+            "load": 529,
+            "preparation": 1450
+          },
+          "selection": 512,
+          "query": 62512,
+          "verificationWithinQuery": 2912,
+          "replay": 2912,
+          "audit": 103248,
+          "caps": {
+            "256": {
+              "cases": 64,
+              "solved": 32,
+              "byDeadline": 32,
+              "outsideIndividualCap": 32,
+              "failedWithinCap": 0,
+              "selection": 128
+            },
+            "768": {
+              "cases": 64,
+              "solved": 64,
+              "byDeadline": 64,
+              "outsideIndividualCap": 0,
+              "failedWithinCap": 0,
+              "selection": 128
+            },
+            "2048": {
+              "cases": 64,
+              "solved": 64,
+              "byDeadline": 64,
+              "outsideIndividualCap": 0,
+              "failedWithinCap": 0,
+              "selection": 128
+            },
+            "8192": {
+              "cases": 64,
+              "solved": 64,
+              "byDeadline": 64,
+              "outsideIndividualCap": 0,
+              "failedWithinCap": 0,
+              "selection": 128
+            }
+          }
+        },
+        "CHALLENGE_ORDERED": {
+          "byDeadline": 208,
+          "totalSolved": 208,
+          "fullCost": 236241,
+          "setup": {
+            "acquisition": 11118,
+            "calibration": 52472,
+            "load": 529,
+            "preparation": 1450
+          },
+          "selection": 512,
+          "query": 64256,
+          "verificationWithinQuery": 2896,
+          "replay": 2848,
+          "audit": 103056,
+          "caps": {
+            "256": {
+              "cases": 64,
+              "solved": 16,
+              "byDeadline": 16,
+              "outsideIndividualCap": 48,
+              "failedWithinCap": 0,
+              "selection": 128
+            },
+            "768": {
+              "cases": 64,
+              "solved": 64,
+              "byDeadline": 64,
+              "outsideIndividualCap": 0,
+              "failedWithinCap": 0,
+              "selection": 128
+            },
+            "2048": {
+              "cases": 64,
+              "solved": 64,
+              "byDeadline": 64,
+              "outsideIndividualCap": 0,
+              "failedWithinCap": 0,
+              "selection": 128
+            },
+            "8192": {
+              "cases": 64,
+              "solved": 64,
+              "byDeadline": 64,
+              "outsideIndividualCap": 0,
+              "failedWithinCap": 0,
+              "selection": 128
+            }
+          }
+        }
+      },
+      "decisions": {
+        "bestControls": [
+          "CHALLENGE_NATIVE"
+        ],
+        "coverageWin": false,
+        "workWinAtBestCoverage": false,
+        "usedBothMethods": false,
+        "beatsBothForced": false,
+        "withinComparisonWin": false,
+        "primaryWin": null,
+        "learnedChoiceWin": null
+      },
+      "choices": {
+        "ORDERED": 256
+      },
+      "paired": {
+        "CHALLENGE_NATIVE": {
+          "counts": {
+            "caseBoth": 208,
+            "caseRoutedOnly": 0,
+            "caseControlOnly": 16,
+            "caseNeither": 32,
+            "deadlineBoth": 208,
+            "deadlineRoutedOnly": 0,
+            "deadlineControlOnly": 16,
+            "deadlineNeither": 32,
+            "extraRoutedWork": 1488
+          },
+          "exampleIndices": {
+            "routedCheaper": 0,
+            "controlCheaper": 2,
+            "caseControlOnly": 9,
+            "deadlineControlOnly": 9
+          }
+        },
+        "CHALLENGE_ORDERED": {
+          "counts": {
+            "caseBoth": 208,
+            "caseRoutedOnly": 0,
+            "caseControlOnly": 0,
+            "caseNeither": 48,
+            "deadlineBoth": 208,
+            "deadlineRoutedOnly": 0,
+            "deadlineControlOnly": 0,
+            "deadlineNeither": 48,
+            "extraRoutedWork": 0
+          },
+          "exampleIndices": {}
+        }
+      },
+      "pairedByExactCap": {
+        "256": {
+          "CHALLENGE_NATIVE": {
+            "counts": {
+              "caseBoth": 16,
+              "caseRoutedOnly": 0,
+              "caseControlOnly": 16,
+              "caseNeither": 32,
+              "deadlineBoth": 16,
+              "deadlineRoutedOnly": 0,
+              "deadlineControlOnly": 16,
+              "deadlineNeither": 32,
+              "extraRoutedWork": 0
+            },
+            "exampleIndices": {
+              "routedCheaper": 4,
+              "caseControlOnly": 9,
+              "deadlineControlOnly": 9,
+              "controlCheaper": 9
+            }
+          },
+          "CHALLENGE_ORDERED": {
+            "counts": {
+              "caseBoth": 16,
+              "caseRoutedOnly": 0,
+              "caseControlOnly": 0,
+              "caseNeither": 48,
+              "deadlineBoth": 16,
+              "deadlineRoutedOnly": 0,
+              "deadlineControlOnly": 0,
+              "deadlineNeither": 48,
+              "extraRoutedWork": 0
+            },
+            "exampleIndices": {}
+          }
+        },
+        "768": {
+          "CHALLENGE_NATIVE": {
+            "counts": {
+              "caseBoth": 64,
+              "caseRoutedOnly": 0,
+              "caseControlOnly": 0,
+              "caseNeither": 0,
+              "deadlineBoth": 64,
+              "deadlineRoutedOnly": 0,
+              "deadlineControlOnly": 0,
+              "deadlineNeither": 0,
+              "extraRoutedWork": 496
+            },
+            "exampleIndices": {
+              "routedCheaper": 1,
+              "controlCheaper": 3
+            }
+          },
+          "CHALLENGE_ORDERED": {
+            "counts": {
+              "caseBoth": 64,
+              "caseRoutedOnly": 0,
+              "caseControlOnly": 0,
+              "caseNeither": 0,
+              "deadlineBoth": 64,
+              "deadlineRoutedOnly": 0,
+              "deadlineControlOnly": 0,
+              "deadlineNeither": 0,
+              "extraRoutedWork": 0
+            },
+            "exampleIndices": {}
+          }
+        },
+        "2048": {
+          "CHALLENGE_NATIVE": {
+            "counts": {
+              "caseBoth": 64,
+              "caseRoutedOnly": 0,
+              "caseControlOnly": 0,
+              "caseNeither": 0,
+              "deadlineBoth": 64,
+              "deadlineRoutedOnly": 0,
+              "deadlineControlOnly": 0,
+              "deadlineNeither": 0,
+              "extraRoutedWork": 496
+            },
+            "exampleIndices": {
+              "routedCheaper": 6,
+              "controlCheaper": 11
+            }
+          },
+          "CHALLENGE_ORDERED": {
+            "counts": {
+              "caseBoth": 64,
+              "caseRoutedOnly": 0,
+              "caseControlOnly": 0,
+              "caseNeither": 0,
+              "deadlineBoth": 64,
+              "deadlineRoutedOnly": 0,
+              "deadlineControlOnly": 0,
+              "deadlineNeither": 0,
+              "extraRoutedWork": 0
+            },
+            "exampleIndices": {}
+          }
+        },
+        "8192": {
+          "CHALLENGE_NATIVE": {
+            "counts": {
+              "caseBoth": 64,
+              "caseRoutedOnly": 0,
+              "caseControlOnly": 0,
+              "caseNeither": 0,
+              "deadlineBoth": 64,
+              "deadlineRoutedOnly": 0,
+              "deadlineControlOnly": 0,
+              "deadlineNeither": 0,
+              "extraRoutedWork": 496
+            },
+            "exampleIndices": {
+              "routedCheaper": 0,
+              "controlCheaper": 2
+            }
+          },
+          "CHALLENGE_ORDERED": {
+            "counts": {
+              "caseBoth": 64,
+              "caseRoutedOnly": 0,
+              "caseControlOnly": 0,
+              "caseNeither": 0,
+              "deadlineBoth": 64,
+              "deadlineRoutedOnly": 0,
+              "deadlineControlOnly": 0,
+              "deadlineNeither": 0,
+              "extraRoutedWork": 0
+            },
+            "exampleIndices": {}
+          }
+        }
+      },
+      "selectedMethodVersusOpposite": {
+        "SHARED": {
+          "counts": {
+            "caseBoth": 0,
+            "caseRoutedOnly": 0,
+            "caseControlOnly": 0,
+            "caseNeither": 0,
+            "deadlineBoth": 0,
+            "deadlineRoutedOnly": 0,
+            "deadlineControlOnly": 0,
+            "deadlineNeither": 0,
+            "extraRoutedWork": 0
+          },
+          "exampleIndices": {}
+        },
+        "ORDERED": {
+          "counts": {
+            "caseBoth": 208,
+            "caseRoutedOnly": 0,
+            "caseControlOnly": 16,
+            "caseNeither": 32,
+            "deadlineBoth": 208,
+            "deadlineRoutedOnly": 0,
+            "deadlineControlOnly": 16,
+            "deadlineNeither": 32,
+            "extraRoutedWork": 1488
+          },
+          "exampleIndices": {
+            "routedCheaper": 0,
+            "controlCheaper": 2,
+            "caseControlOnly": 9,
+            "deadlineControlOnly": 9
+          }
+        }
+      },
+      "examples": {
+        "0": {
+          "source": "((h+110001)-(b*((q+t)*(q-t)+t*t)+c*(g*r+l*r)+a*(e*p+j*p)))^2",
+          "cap": 8192,
+          "target": 27,
+          "choice": "ORDERED"
+        },
+        "1": {
+          "source": "((h+110002)-(b*((q+t)*(q-t)+t*t)+c*(g*r+l*r)+a*(e*p+j*p)))^2",
+          "cap": 768,
+          "target": 27,
+          "choice": "ORDERED"
+        },
+        "2": {
+          "source": "((h+110003)-(a*(e*p+j*p)+c*(g*r+l*r)+b*(f*q+k*q)))^2",
+          "cap": 8192,
+          "target": 29,
+          "choice": "ORDERED"
+        },
+        "3": {
+          "source": "((h+110004)-(a*(e*p+j*p)+b*(f*q+k*q)))^2",
+          "cap": 768,
+          "target": 21,
+          "choice": "ORDERED"
+        },
+        "4": {
+          "source": "((h+110005)-(a*((p+s)*(p-s)+s*s)+b*(f*q+k*q)+c*(g*r+l*r)))^2",
+          "cap": 256,
+          "target": 27,
+          "choice": "ORDERED"
+        },
+        "6": {
+          "source": "((h+110007)-(b*((q+t)*(q-t)+t*t)+a*(e*p+j*p)))^2",
+          "cap": 2048,
+          "target": 19,
+          "choice": "ORDERED"
+        },
+        "9": {
+          "source": "((h+110010)-(b*(f*q+k*q)+a*(e*p+j*p)+c*(g*r+l*r)))^2",
+          "cap": 256,
+          "target": 29,
+          "choice": "ORDERED"
+        },
+        "11": {
+          "source": "((h+110012)-(a*(e*p+j*p)+b*(f*q+k*q)))^2",
+          "cap": 2048,
+          "target": 21,
+          "choice": "ORDERED"
+        }
+      }
+    }
+  }
+}

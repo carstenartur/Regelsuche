@@ -1,0 +1,58 @@
+{
+  "primary": {
+    "MIXED": {
+      "family": "MIXED",
+      "candidate": "ROUTED",
+      "cases": 1024,
+      "actualSetup": 56048,
+      "actualByDeadline": 924,
+      "hindsightWithoutSetupOrDispatch": 1024,
+      "hindsightWithActualSetupAndFreeDispatch": 927,
+      "hindsightIndividualCompletions": 1024,
+      "hindsightWorkAtMaximumIndividualCompletionsExcludingSetup": 516674,
+      "individuallySolvedExclusivelyByNative": 0,
+      "individuallySolvedExclusivelyByOrder": 0
+    },
+    "E": {
+      "family": "E",
+      "candidate": "ROUTED",
+      "cases": 256,
+      "actualSetup": 56048,
+      "actualByDeadline": 208,
+      "hindsightWithoutSetupOrDispatch": 224,
+      "hindsightWithActualSetupAndFreeDispatch": 224,
+      "hindsightIndividualCompletions": 224,
+      "hindsightWorkAtMaximumIndividualCompletionsExcludingSetup": 167952,
+      "individuallySolvedExclusivelyByNative": 16,
+      "individuallySolvedExclusivelyByOrder": 0
+    }
+  },
+  "smaller": {
+    "MIXED": {
+      "family": "MIXED",
+      "candidate": "ROUTED",
+      "cases": 1024,
+      "actualSetup": 27378,
+      "actualByDeadline": 980,
+      "hindsightWithoutSetupOrDispatch": 1024,
+      "hindsightWithActualSetupAndFreeDispatch": 985,
+      "hindsightIndividualCompletions": 1024,
+      "hindsightWorkAtMaximumIndividualCompletionsExcludingSetup": 516674,
+      "individuallySolvedExclusivelyByNative": 0,
+      "individuallySolvedExclusivelyByOrder": 0
+    },
+    "E": {
+      "family": "E",
+      "candidate": "ROUTED",
+      "cases": 256,
+      "actualSetup": 27378,
+      "actualByDeadline": 208,
+      "hindsightWithoutSetupOrDispatch": 224,
+      "hindsightWithActualSetupAndFreeDispatch": 224,
+      "hindsightIndividualCompletions": 224,
+      "hindsightWorkAtMaximumIndividualCompletionsExcludingSetup": 167952,
+      "individuallySolvedExclusivelyByNative": 16,
+      "individuallySolvedExclusivelyByOrder": 0
+    }
+  }
+}
