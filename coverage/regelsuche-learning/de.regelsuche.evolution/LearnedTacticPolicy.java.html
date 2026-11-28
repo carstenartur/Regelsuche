@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>LearnedTacticPolicy.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-learning</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.evolution</a> &gt; <span class="el_source">LearnedTacticPolicy.java</span></div><h1>LearnedTacticPolicy.java</h1><pre class="source lang-java linenums">package de.regelsuche.evolution;
+
+import de.regelsuche.ast.BinaryExpr;
+import de.regelsuche.ast.Expr;
+import de.regelsuche.ast.FunctionExpr;
+import de.regelsuche.ast.NumberExpr;
+import de.regelsuche.retention.RetainedGraph;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+
+/** Cost-sensitive choice of a previously proved schema for the current search expression. */
+public final class LearnedTacticPolicy implements RetainedGraph.View {
+    @Override public void retainedReferences(RetainedGraph.Visitor v) {
+<span class="nc" id="L19">        v.reference(modelId); v.reference(roots); v.reference(support); v.reference(fingerprint);</span>
+<span class="nc" id="L20">    }</span>
+    static final String PRIMITIVE = &quot;&quot;;
+    static final String ALL = &quot;all-proved-schemata&quot;;
+    private static final int POSITIONS = 7;
+    private static final int MAX_TREE_DEPTH = 2;
+    private static final int MIN_SUPPORT = 2;
+    private static final int MAX_SUFFIXES = 2;
+    private final String modelId;
+    private final Map&lt;String, Node&gt; roots;
+    private final Map&lt;String,Set&lt;Long&gt;&gt; support;
+    private final String fingerprint;
+
+<span class="fc" id="L32">    private LearnedTacticPolicy(String modelId, Map&lt;String,Node&gt; roots, Map&lt;String,Set&lt;Long&gt;&gt; support, CheckedSchemaSupport.Work work) {</span>
+<span class="fc" id="L33">        this.modelId = modelId;</span>
+<span class="fc" id="L34">        this.roots = Map.copyOf(roots);</span>
+<span class="fc" id="L35">        this.support = Map.copyOf(support);</span>
+<span class="fc" id="L36">        var config = CheckedSchemaSupport.JSON.createObjectNode().put(&quot;revision&quot;,&quot;state-tactic-policy/v1&quot;).put(&quot;model&quot;,modelId);</span>
+<span class="fc" id="L37">        var goals = config.putObject(&quot;goals&quot;);</span>
+<span class="fc" id="L38">        new TreeMap&lt;&gt;(roots).forEach((key,root) -&gt; {</span>
+<span class="fc" id="L39">            var goal = goals.putObject(key);</span>
+<span class="fc" id="L40">            writeTree(goal.putObject(&quot;tree&quot;),root);</span>
+<span class="fc" id="L41">            var shapes = goal.putArray(&quot;support&quot;);</span>
+<span class="fc" id="L42">            support.get(key).stream().sorted().forEach(shapes::add);</span>
+<span class="fc" id="L43">        });</span>
+<span class="fc" id="L44">        String canonical = CheckedSchemaSupport.write(config);</span>
+<span class="fc" id="L45">        work.add(canonical.length() + 1L);</span>
+<span class="fc" id="L46">        fingerprint = SchematicProofPlan.hash(canonical);</span>
+<span class="fc" id="L47">    }</span>
+
+    private static void writeTree(com.fasterxml.jackson.databind.node.ObjectNode value, Node node) {
+<span class="fc" id="L50">        value.put(&quot;position&quot;,node.position()).put(&quot;action&quot;,node.action());</span>
+<span class="fc" id="L51">        var children = value.putObject(&quot;children&quot;);</span>
+<span class="fc" id="L52">        new TreeMap&lt;&gt;(node.children()).forEach((key,child) -&gt; writeTree(children.putObject(Integer.toString(key)),child));</span>
+<span class="fc" id="L53">    }</span>
+
+<span class="fc" id="L55">    public String fingerprint() { return fingerprint; }</span>
+
+<span class="fc" id="L57">    public record Trial(int lesson, int suffix, String schemaId, boolean baselineSolved, long baselineWork,</span>
+            boolean candidateSolved, long candidateWork, long learnedSteps) {}
+    public record Fit(LearnedTacticPolicy policy, long work, List&lt;Trial&gt; trials) {
+<span class="fc" id="L60">        public Fit { trials = List.copyOf(trials); }</span>
+    }
+<span class="fc" id="L62">    private record Row(int lesson, int[] features, Score[] scores) {}</span>
+<span class="fc" id="L63">    private record Score(int solved, long paid) {</span>
+<span class="fc" id="L64">        static final Score ZERO = new Score(0, 0);</span>
+<span class="fc" id="L65">        Score plus(Score other) { return new Score(Math.addExact(solved, other.solved), Math.addExact(paid, other.paid)); }</span>
+<span class="fc bfc" id="L66" title="All 6 branches covered.">        boolean betterThan(Score other) { return solved &gt; other.solved || solved == other.solved &amp;&amp; paid &lt; other.paid; }</span>
+    }
+<span class="fc" id="L68">    private record Node(int position, String action, Map&lt;Integer, Node&gt; children) implements RetainedGraph.View {</span>
+<span class="nc" id="L69">        @Override public void retainedReferences(RetainedGraph.Visitor v) { v.reference(action); v.reference(children); }</span>
+    }
+<span class="fc" id="L71">    private record Choice(int index, Score score) {}</span>
+
+    /** Solve every calibration source against the same primitive solver and each individual checked schema. */
+    public static Fit fit(EvolutionGenome genome, CheckedLearnedSchemaModel model,
+            List&lt;CheckedSchemaTaskSolver.Task&gt; calibration) {
+<span class="fc" id="L76">        var inventory = TypedLearnedMoveInventory.primitives(genome);</span>
+<span class="pc bpc" id="L77" title="1 of 2 branches missed.">        if (!genome.contentHash().equals(model.inventoryHash())) throw new IllegalArgumentException(&quot;model inventory mismatch&quot;);</span>
+<span class="fc" id="L78">        var base = inventory.newTaskSolver();</span>
+<span class="fc" id="L79">        var work = new CheckedSchemaSupport.Work();</span>
+<span class="fc" id="L80">        var solvers = new ArrayList&lt;CheckedSchemaTaskSolver&gt;();</span>
+<span class="fc" id="L81">        var actions = new ArrayList&lt;String&gt;();</span>
+<span class="fc" id="L82">        solvers.add(base);</span>
+<span class="fc" id="L83">        actions.add(PRIMITIVE);</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">        for (var schema : model.schemas()) {</span>
+<span class="fc" id="L85">            var probe = inventory.solverForSchema(model, schema.id());</span>
+<span class="fc" id="L86">            work.add(probe.preparationWork() + 2);</span>
+<span class="fc" id="L87">            solvers.add(probe);</span>
+<span class="fc" id="L88">            actions.add(schema.id());</span>
+<span class="fc" id="L89">        }</span>
+<span class="fc" id="L90">        var all = inventory.newTaskSolverWithDomainReceipts(model);</span>
+<span class="fc" id="L91">        work.add(all.preparationWork() + 2);</span>
+<span class="fc" id="L92">        solvers.add(all);</span>
+<span class="fc" id="L93">        actions.add(ALL);</span>
+<span class="fc" id="L94">        var groups = new TreeMap&lt;String,List&lt;Row&gt;&gt;();</span>
+<span class="fc" id="L95">        var trials = new ArrayList&lt;Trial&gt;();</span>
+<span class="fc bfc" id="L96" title="All 2 branches covered.">        for (int i = 0; i &lt; calibration.size(); i++) {</span>
+<span class="fc" id="L97">            var task = calibration.get(i);</span>
+<span class="fc" id="L98">            var family = TaskKnowledgeProfile.objectiveKey(task);</span>
+<span class="pc bpc" id="L99" title="1 of 2 branches missed.">            if (family == null) throw new IllegalArgumentException(&quot;unidentified training objective&quot;);</span>
+<span class="fc" id="L100">            var rows = groups.computeIfAbsent(family, ignored -&gt; new ArrayList&lt;&gt;());</span>
+<span class="fc" id="L101">            var baseline = base.solve(task);</span>
+<span class="fc" id="L102">            observe(i, 0, task, baseline, solvers, actions, rows, trials, work);</span>
+<span class="fc" id="L103">            var witness = baseline.evidence().witness();</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">            for (int j = 0; j &lt; Math.min(MAX_SUFFIXES, witness.size() - 1); j++) {</span>
+<span class="fc" id="L105">                var sub = new CheckedSchemaTaskSolver.Task(witness.get(j).target().expression(),</span>
+<span class="fc" id="L106">                    task.assumptions(), task.goal(), task.budget());</span>
+<span class="fc" id="L107">                observe(i, j + 1, sub, base.solve(sub), solvers, actions, rows, trials, work);</span>
+            }
+        }
+<span class="fc" id="L110">        var roots = new TreeMap&lt;String,Node&gt;();</span>
+<span class="fc" id="L111">        groups.forEach((name, rows) -&gt; roots.put(name, fitTree(rows, actions, MAX_TREE_DEPTH, work)));</span>
+<span class="fc" id="L112">        var support = new TreeMap&lt;String,Set&lt;Long&gt;&gt;();</span>
+<span class="fc" id="L113">        groups.forEach((goal,rows) -&gt; {</span>
+<span class="fc" id="L114">            var observed = new java.util.TreeSet&lt;Long&gt;();</span>
+<span class="fc bfc" id="L115" title="All 2 branches covered.">            for (Row row : rows) {</span>
+<span class="fc" id="L116">                observed.add(shapeKey(row.features()));</span>
+<span class="fc" id="L117">                work.add(POSITIONS + 1);</span>
+<span class="fc" id="L118">            }</span>
+<span class="fc" id="L119">            support.put(goal,Collections.unmodifiableSortedSet(observed));</span>
+<span class="fc" id="L120">        });</span>
+<span class="fc" id="L121">        var policy = new LearnedTacticPolicy(model.identity(), roots, support, work);</span>
+<span class="fc" id="L122">        return new Fit(policy, work.units, trials);</span>
+    }
+
+    private static void observe(int lesson, int suffix, CheckedSchemaTaskSolver.Task task,
+            CheckedSchemaTaskSolver.Solution base, List&lt;CheckedSchemaTaskSolver&gt; solvers, List&lt;String&gt; actions,
+            List&lt;Row&gt; rows, List&lt;Trial&gt; trials, CheckedSchemaSupport.Work work) {
+<span class="fc" id="L128">        var costs = new Score[solvers.size()];</span>
+<span class="pc bpc" id="L129" title="1 of 2 branches missed.">        if (!base.evidence().accountingComplete()) throw new IllegalStateException(&quot;incomplete primitive calibration&quot;);</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">        costs[0] = new Score(base.solved() ? 1 : 0, base.evidence().totalWork());</span>
+<span class="fc" id="L131">        work.add(costs[0].paid() + 1);</span>
+<span class="fc bfc" id="L132" title="All 2 branches covered.">        for (int i = 1; i &lt; solvers.size(); i++) {</span>
+<span class="fc" id="L133">            var candidate = solvers.get(i).solve(task);</span>
+<span class="pc bpc" id="L134" title="1 of 2 branches missed.">            if (!candidate.evidence().accountingComplete()) throw new IllegalStateException(&quot;incomplete tactic calibration&quot;);</span>
+<span class="fc" id="L135">            long paid = candidate.evidence().totalWork();</span>
+<span class="fc" id="L136">            long used = candidate.learnedApplications();</span>
+<span class="fc" id="L137">            trials.add(new Trial(lesson,suffix,actions.get(i),base.solved(),costs[0].paid(),</span>
+<span class="fc" id="L138">                candidate.solved(),paid,used));</span>
+<span class="fc bfc" id="L139" title="All 2 branches covered.">            var score = new Score(candidate.solved() ? 1 : 0, paid);</span>
+            // A cheaper primitive-only witness gives no positive evidence for this tactic.
+<span class="fc bfc" id="L141" title="All 4 branches covered.">            costs[i] = used == 0 &amp;&amp; score.betterThan(costs[0]) ? costs[0] : score;</span>
+<span class="fc" id="L142">            work.add(paid + candidate.evidence().witness().size() + 5);</span>
+        }
+<span class="fc" id="L144">        int[] features = new int[POSITIONS];</span>
+<span class="fc bfc" id="L145" title="All 2 branches covered.">        for (int p = 0; p &lt; POSITIONS; p++) features[p] = feature(task.source(), p, work);</span>
+<span class="fc" id="L146">        rows.add(new Row(lesson,features,costs));</span>
+<span class="fc" id="L147">    }</span>
+
+    private static Choice cheapest(List&lt;Row&gt; rows, int actions, CheckedSchemaSupport.Work work) {
+<span class="fc" id="L150">        var sums = new Score[actions];</span>
+<span class="fc" id="L151">        java.util.Arrays.fill(sums, Score.ZERO);</span>
+<span class="fc" id="L152">        var support = new HashSet&lt;Integer&gt;();</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">        for (var row : rows) {</span>
+<span class="fc" id="L154">            support.add(row.lesson());</span>
+<span class="fc bfc" id="L155" title="All 2 branches covered.">            for (int i = 0; i &lt; actions; i++) sums[i] = sums[i].plus(row.scores()[i]);</span>
+<span class="fc" id="L156">        }</span>
+<span class="fc" id="L157">        int best = 0;</span>
+<span class="fc bfc" id="L158" title="All 2 branches covered.">        if (support.size() &gt;= MIN_SUPPORT) {</span>
+<span class="fc bfc" id="L159" title="All 4 branches covered.">            for (int i = 1; i &lt; actions; i++) if (sums[i].betterThan(sums[best])) best = i;</span>
+        }
+<span class="fc" id="L161">        work.add((long) rows.size() * (actions + 1) + 2L * actions + 1);</span>
+<span class="fc" id="L162">        return new Choice(best,sums[best]);</span>
+    }
+
+    private static Node fitTree(List&lt;Row&gt; rows, List&lt;String&gt; actions, int depth, CheckedSchemaSupport.Work work) {
+<span class="fc" id="L166">        Choice leaf = cheapest(rows, actions.size(), work);</span>
+<span class="fc" id="L167">        Score best = leaf.score();</span>
+<span class="fc" id="L168">        Map&lt;Integer,List&lt;Row&gt;&gt; winning = Map.of();</span>
+<span class="fc" id="L169">        int bestPosition = -1;</span>
+<span class="fc bfc" id="L170" title="All 2 branches covered.">        if (depth &gt; 0) {</span>
+<span class="fc bfc" id="L171" title="All 2 branches covered.">            for (int pos = 0; pos &lt; POSITIONS; pos++) {</span>
+<span class="fc" id="L172">                var split = new TreeMap&lt;Integer,List&lt;Row&gt;&gt;();</span>
+<span class="fc bfc" id="L173" title="All 2 branches covered.">                for (Row row : rows) split.computeIfAbsent(row.features()[pos], k -&gt; new ArrayList&lt;&gt;()).add(row);</span>
+<span class="fc" id="L174">                work.add(rows.size() + 1L);</span>
+<span class="fc bfc" id="L175" title="All 2 branches covered.">                if (split.size() &lt; 2) continue;</span>
+<span class="fc" id="L176">                var score = Score.ZERO;</span>
+<span class="fc bfc" id="L177" title="All 2 branches covered.">                for (var group : split.values()) score = score.plus(cheapest(group, actions.size(), work).score());</span>
+                // Pay for consulting this feature on every training state when comparing alternatives.
+<span class="fc" id="L179">                score = score.plus(new Score(0, (long)rows.size() * featurePrice(pos)));</span>
+<span class="fc bfc" id="L180" title="All 2 branches covered.">                if (score.betterThan(best)) {</span>
+<span class="fc" id="L181">                    best = score;</span>
+<span class="fc" id="L182">                    bestPosition = pos;</span>
+<span class="fc" id="L183">                    winning = split;</span>
+                }
+            }
+        }
+<span class="fc bfc" id="L187" title="All 2 branches covered.">        if (bestPosition &lt; 0) return new Node(-1,actions.get(leaf.index()),Map.of());</span>
+<span class="fc" id="L188">        var children = new TreeMap&lt;Integer,Node&gt;();</span>
+<span class="fc" id="L189">        winning.forEach((value, group) -&gt; children.put(value,fitTree(group, actions, depth-1, work)));</span>
+<span class="fc" id="L190">        return new Node(bestPosition,PRIMITIVE,Collections.unmodifiableMap(children));</span>
+    }
+
+    private static int featurePrice(int position) {
+<span class="fc" id="L194">        return 3 + Integer.numberOfTrailingZeros(Integer.highestOneBit(position + 1));</span>
+    }
+
+    // Binary heap positions address at most two edges. Variables, constants and function names
+    // are anonymous. Neither the absolute size goal nor a benchmark/task identifier is a feature.
+    private static int feature(Expr source, int position, CheckedSchemaSupport.Work work) {
+<span class="fc" id="L200">        int index = position + 1;</span>
+<span class="fc" id="L201">        work.add(featurePrice(position));</span>
+<span class="fc bfc" id="L202" title="All 2 branches covered.">        for (int bit = Integer.highestOneBit(index) &gt;&gt;&gt; 1; bit != 0; bit &gt;&gt;&gt;= 1) {</span>
+<span class="fc bfc" id="L203" title="All 2 branches covered.">            if (!(source instanceof BinaryExpr b)) return 0;</span>
+<span class="fc bfc" id="L204" title="All 2 branches covered.">            source = (index &amp; bit) == 0 ? b.left() : b.right();</span>
+        }
+<span class="fc bfc" id="L206" title="All 2 branches covered.">        if (source instanceof BinaryExpr b) return 4 + b.operator().ordinal();</span>
+<span class="fc bfc" id="L207" title="All 2 branches covered.">        if (source instanceof NumberExpr) return 1;</span>
+<span class="pc bpc" id="L208" title="1 of 2 branches missed.">        if (source instanceof FunctionExpr) return 2;</span>
+<span class="fc" id="L209">        return 3;</span>
+    }
+
+<span class="fc" id="L212">    private static final int[] PREORDER = {0,1,3,4,2,5,6};</span>
+
+    private static long shapeKey(int[] features) {
+<span class="fc" id="L215">        long key = 0;</span>
+<span class="fc bfc" id="L216" title="All 2 branches covered.">        for (int pos : PREORDER) key = (key &lt;&lt; 8) | features[pos];</span>
+<span class="fc" id="L217">        return key;</span>
+    }
+
+    private static long shapeKey(Expr source, int level, CheckedSchemaSupport.Work work) {
+        // Store a preorder depth-two fingerprint directly from the immutable tree.
+        int value;
+<span class="fc bfc" id="L223" title="All 2 branches covered.">        if (source == null) value = 0;</span>
+<span class="fc bfc" id="L224" title="All 2 branches covered.">        else if (source instanceof BinaryExpr binary) value = 4 + binary.operator().ordinal();</span>
+<span class="fc bfc" id="L225" title="All 2 branches covered.">        else if (source instanceof NumberExpr) value = 1;</span>
+<span class="pc bpc" id="L226" title="1 of 2 branches missed.">        else if (source instanceof FunctionExpr) value = 2;</span>
+<span class="fc" id="L227">        else value = 3;</span>
+<span class="fc" id="L228">        work.add(1);</span>
+<span class="fc bfc" id="L229" title="All 2 branches covered.">        if (level == 0) return value;</span>
+<span class="fc bfc" id="L230" title="All 2 branches covered.">        BinaryExpr b = source instanceof BinaryExpr binary ? binary : null;</span>
+<span class="fc bfc" id="L231" title="All 2 branches covered.">        int childBytes = level == 2 ? 3 : 1;</span>
+<span class="fc" id="L232">        return (long)value &lt;&lt; (16 * childBytes)</span>
+<span class="fc bfc" id="L233" title="All 2 branches covered.">            | shapeKey(b == null ? null : b.left(),level - 1,work) &lt;&lt; (8 * childBytes)</span>
+<span class="fc bfc" id="L234" title="All 2 branches covered.">            | shapeKey(b == null ? null : b.right(),level - 1,work);</span>
+    }
+
+    String select(Expr source, String goal, CheckedSchemaSupport.Work work) {
+<span class="fc" id="L238">        work.add(2);</span>
+<span class="pc bpc" id="L239" title="1 of 2 branches missed.">        Node n = goal == null ? null : roots.get(goal);</span>
+<span class="pc bpc" id="L240" title="1 of 2 branches missed.">        if (n == null) return PRIMITIVE;</span>
+<span class="fc bfc" id="L241" title="All 2 branches covered.">        if (!support.get(goal).contains(shapeKey(source,2,work))) return ALL;</span>
+<span class="pc bpc" id="L242" title="1 of 4 branches missed.">        while (n != null &amp;&amp; n.position() &gt;= 0) n = n.children().get(feature(source,n.position(),work));</span>
+<span class="pc bpc" id="L243" title="1 of 2 branches missed.">        return n == null ? ALL : n.action();</span>
+    }
+
+    void requireModel(CheckedLearnedSchemaModel model) {
+<span class="pc bpc" id="L247" title="1 of 2 branches missed.">        if (!modelId.equals(model.identity())) throw new IllegalArgumentException(&quot;policy belongs to a different schema model&quot;);</span>
+<span class="fc" id="L248">    }</span>
+
+<span class="fc" id="L250">    record Dispatch(LearnedTacticPolicy policy, Map&lt;String,CheckedSchemaMatcherPlan&gt; plans,</span>
+            Set&lt;String&gt; disabled) implements RetainedGraph.View {
+<span class="nc" id="L252">        @Override public void retainedReferences(RetainedGraph.Visitor v) { v.reference(plans); v.reference(disabled); v.reference(policy); }</span>
+        CheckedSchemaMatcherPlan choose(Expr expression, String goal, CheckedSchemaMatcherPlan all, CheckedSchemaSupport.Work work) {
+<span class="fc" id="L254">            String id = policy.select(expression,goal,work);</span>
+<span class="fc" id="L255">            work.add(2);</span>
+<span class="fc bfc" id="L256" title="All 2 branches covered.">            return ALL.equals(id) ? all : plans.get(id);</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

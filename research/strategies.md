@@ -388,7 +388,7 @@ Lerner und Strategieauswahl im aktuellen Checkout
 
 - [`CheckedSchemaMatcherPlan.java`](../../regelsuche-learning/src/main/java/de/regelsuche/evolution/CheckedSchemaMatcherPlan.java#L36) <!-- strategy-code: regelsuche-learning/src/main/java/de/regelsuche/evolution/CheckedSchemaMatcherPlan.java | public final class CheckedSchemaMatcherPlan implements RetainedGraph.View { -->
 - [`PrimitiveSchemaReachability.java`](../../regelsuche-learning/src/main/java/de/regelsuche/evolution/PrimitiveSchemaReachability.java#L15) <!-- strategy-code: regelsuche-learning/src/main/java/de/regelsuche/evolution/PrimitiveSchemaReachability.java | final class PrimitiveSchemaReachability { -->
-- [`CheckedSchemaSelectionDifferentialTest.java`](../../regelsuche-learning/src/test/java/de/regelsuche/evolution/CheckedSchemaSelectionDifferentialTest.java#L30) <!-- strategy-code: regelsuche-learning/src/test/java/de/regelsuche/evolution/CheckedSchemaSelectionDifferentialTest.java | class CheckedSchemaSelectionDifferentialTest { -->
+- [`CheckedSchemaSelectionDifferentialTest.java`](../../regelsuche-learning/src/test/java/de/regelsuche/evolution/CheckedSchemaSelectionDifferentialTest.java#L34) <!-- strategy-code: regelsuche-learning/src/test/java/de/regelsuche/evolution/CheckedSchemaSelectionDifferentialTest.java | class CheckedSchemaSelectionDifferentialTest { -->
 
 ## Distributive Teilableitungen bei gleicher Budgetgrenze
 
@@ -409,7 +409,39 @@ Lerner und Strategieauswahl im aktuellen Checkout
 - **Folgerung.** Für diese Aufgaben spart das vorbereitete Modell 3.443 Arbeitseinheiten gegenüber der primitiven Suche. Der anfängliche Erwerbs- und Vorbereitungsaufwand von 12.828 Einheiten ist nach 128 Aufgaben noch nicht gedeckt.
 - **Vorab festgelegter Folgeversuch.** Auf 1.024 neuen Horner- und Skalarproduktaufgaben erreichte der neue Lernsolver bei 524.288 Gesamteinheiten 646 Lösungen, die primitive Suche 642, der frühere Lernsolver 635 und der neue Solver ohne Lernregeln 541. Der vollständige Durchlauf kostete 823.252 gegenüber 834.410 Einheiten primitiv. Alle vier Arme lösten am Ende alle Aufgaben. Der Vorteil von 1,34 Prozent gilt für diesen synthetischen Aufgabenstrom einschließlich Erwerb, Vorbereitung, Suche und unabhängiger Prüfungen. [Protokoll, Rohdaten und unabhängige Prüfung](prospective-amortization/README.md)
 
-- [`HornerTransferStudyTest.java`](../../regelsuche-learning/src/test/java/de/regelsuche/evolution/HornerTransferStudyTest.java#L32) <!-- strategy-code: regelsuche-learning/src/test/java/de/regelsuche/evolution/HornerTransferStudyTest.java | class HornerTransferStudyTest { -->
+- [`HornerTransferStudyTest.java`](../../regelsuche-learning/src/test/java/de/regelsuche/evolution/HornerTransferStudyTest.java#L34) <!-- strategy-code: regelsuche-learning/src/test/java/de/regelsuche/evolution/HornerTransferStudyTest.java | class HornerTransferStudyTest { -->
+
+## Geprüfte Knotenzahlen für das Suchziel wiederverwenden
+
+- **Hypothese.** Ein während der Suche bereits geprüfter, unveränderlicher Ausdruck kann seine Knotenzahl an die Zielbewertung derselben Aufgabe weitergeben. Der Versuch prüft, ob dadurch insgesamt mehr Aufgaben gelöst werden und ob die sieben gelernten Regeln auf Summen benachbarter Rechteckflächen übertragen werden.
+- **Umsetzungsstand.** Der optionale Modus `DOMAIN_RECEIPTS_WITH_ROUTING` verwendet bei identischem Ausdruck die bezahlte Knotenzahl. Eine erfolglose Abfrage bezahlt zusätzlich die gewöhnliche Zählung. Die beiden mathematischen Prüfungen bleiben aktiv.
+- **Befund.** Auf dem bekannten Horner-/Skalarproduktstrom löste der neue Modus 708 Aufgaben, die bisherige Lernsuche 646, die primitive Suche 642 und derselbe neue Modus ohne Lernregeln 699. Auf der prospektiven dritten Familie lagen die entsprechenden Zahlen bei 678, 615, 1.024 und 959. Der unabhängige Prüfer bestätigte 5.120 Ergebniszeilen. [Versuchsplan, Rohdaten und Reproduktion](prospective-interval-transfer/README.md)
+- **Folgerung.** Die gemeinsame Knotenzählung spart Arbeit. Bei den Rechtecksummen gelangten ausschließlich primitive Faktorisierungsschritte in die Beweise. Dort kostete das Bereithalten der Lernregeln im optimierten Solver 109.568 zusätzliche Einheiten.
+
+- [`TypedLearnedMoveInventory.java`](../../regelsuche-learning/src/main/java/de/regelsuche/evolution/TypedLearnedMoveInventory.java#L142) <!-- strategy-code: regelsuche-learning/src/main/java/de/regelsuche/evolution/TypedLearnedMoveInventory.java | public CheckedSchemaTaskSolver newTaskSolverWithDomainReceipts(CheckedLearnedSchemaModel model) { -->
+- [`IntervalTransferStudyTest.java`](../../regelsuche-learning/src/test/java/de/regelsuche/evolution/IntervalTransferStudyTest.java#L25) <!-- strategy-code: regelsuche-learning/src/test/java/de/regelsuche/evolution/IntervalTransferStudyTest.java | class IntervalTransferStudyTest { -->
+
+## Aus eigenen Beweisen lernen, welche Taktik sich im nächsten Suchzustand lohnt
+
+- **Hypothese.** Eine Suche kann aus selbst gefundenen Beweisen wiederverwendbare Schritte gewinnen, ihre Kosten an anderen Fällen messen und pro Zwischenzustand eine geeignete Regel wählen. Wenn eine Regel trifft, könnte ein günstigerer unabhängiger Prüfer die eingesparte Suche stärker ins Gewicht fallen lassen.
+- **Umsetzungsstand.** Der Versuch vergleicht die zustandsabhängige Taktikwahl und die unabhängige Prüfung konkreter Substitutionen mit der primitiven Suche, den historischen Verfahren und Kontrollen derselben frischen Regelbibliothek. [Vorab festgelegte Familien, Kontrollen und Abnahmekriterien](prospective-tactic-transfer/protocol.md)
+- **Befund.** Mit den bisherigen sieben Schemata erhöhte der neue Prüfer die Zahl der rechtzeitigen Lösungen auf dem öffentlichen Entwicklungsstrom von 708 auf 720. Nach Abschalten der Vorschläge bei identischem Startaufwand wurden 698 Fälle rechtzeitig gelöst. Die aktiven Lernregeln sparten 21.948 Einheiten. Die neue Auswahl mit demselben Modell erreichte 510. Auf zwei zurückgehaltenen Familien lag die frisch trainierte Auswahl mit 256 und 192 hinter der primitiven Suche mit 352 und 320. Keiner der neuen Belege enthielt eine der sechs frisch erlernten Taktiken. [Kontrollen, Kosten und Ablation](prospective-tactic-transfer/README.md)
+- **Folgerung.** Die Prüfung gemeinsamen Kontexts spart bei tieferen Beweisschritten Arbeit. Vor einer Standardaktivierung der Taktikwahl müssen auch die Kosten eines erfolglosen Regelversuchs durch eingesparte primitive Suche gedeckt sein. Den nächsten Transfertest auf neuen Familien durchführen.
+
+- [`LearnedTacticPolicy.java`](../../regelsuche-learning/src/main/java/de/regelsuche/evolution/LearnedTacticPolicy.java#L17) <!-- strategy-code: regelsuche-learning/src/main/java/de/regelsuche/evolution/LearnedTacticPolicy.java | public final class LearnedTacticPolicy implements RetainedGraph.View { -->
+- [`CheckedSubstitutionReplay.java`](../../regelsuche-learning/src/main/java/de/regelsuche/evolution/CheckedSubstitutionReplay.java#L14) <!-- strategy-code: regelsuche-learning/src/main/java/de/regelsuche/evolution/CheckedSubstitutionReplay.java | final class CheckedSubstitutionReplay { -->
+- [`PairedTacticStudyTest.java`](../../regelsuche-learning/src/test/java/de/regelsuche/evolution/PairedTacticStudyTest.java#L30) <!-- strategy-code: regelsuche-learning/src/test/java/de/regelsuche/evolution/PairedTacticStudyTest.java | class PairedTacticStudyTest { -->
+
+## Bewährte Regeln behalten und Suchaufwand vor der Anwendung vergleichen
+
+- **Hypothese.** Frühere und neu erworbene, separat geprüfte Schemata ergänzen sich. Eine auf gemessene Kosten und Erfolge trainierte Auswahl könnte zu teure Regelversuche vermeiden.
+- **Umsetzungsstand.** Unabhängig geprüfte Bibliotheken lassen sich zusammenführen. Der Versuch nutzt zusätzlich primitive Beweise früherer Aufgaben als Unterricht. Er erfasst erfolglose Versuche, den Erwerb und jede Entscheidung zwischen Lernregeln und primitiver Suche. [Vorab festgelegte Familien und Kontrollen](prospective-retained-tactics/protocol.md)
+- **Befund.** Die 14 aus sechs früheren primitiven Beweisen erworbenen Regeln blieben bei engerer Tiefenprüfung bytegleich. Ihr Erwerb kostete 75.408 statt 129.515 Einheiten. Im unabhängigen Test mit 512 Stufenprodukten und 512 Flächendeterminanten löste der Lernsolver 379 und 480 Fälle. Die besten registrierten Kontrollen erreichten 384 und 480. In beiden Familien unterblieb jeder Versuch mit dem Regelmatcher. Die allein verfügbare gemeinsame Knotenzählung steigerte die primitive Abdeckung von 352 auf 384 und von 448 auf 480. [Messung, Belegpfade und Einzelablation](prospective-retained-tactics/README.md)
+- **Folgerung.** Die günstigere native Zählung und das am Referenzbeweis begrenzte Erwerbsbudget sind unabhängig verwendbar. Für zukünftigen Lerntransfer muss die Prüfung eines eventuell nützlichen Teilbaums in neuer Umgebung ihren eigenen Preis gegenüber der optimierten primitiven Suche rechtfertigen.
+
+- [`CostAwareTacticRouter.java`](../../regelsuche-learning/src/main/java/de/regelsuche/evolution/CostAwareTacticRouter.java#L27) <!-- strategy-code: regelsuche-learning/src/main/java/de/regelsuche/evolution/CostAwareTacticRouter.java | public final class CostAwareTacticRouter { -->
+- [`CheckedLearnedSchemaModel.java`](../../regelsuche-learning/src/main/java/de/regelsuche/evolution/CheckedLearnedSchemaModel.java#L409) <!-- strategy-code: regelsuche-learning/src/main/java/de/regelsuche/evolution/CheckedLearnedSchemaModel.java | public Retention retainWith(CheckedLearnedSchemaModel additional) { -->
+- [`RetainedTacticStudyTest.java`](../../regelsuche-learning/src/test/java/de/regelsuche/evolution/RetainedTacticStudyTest.java#L31) <!-- strategy-code: regelsuche-learning/src/test/java/de/regelsuche/evolution/RetainedTacticStudyTest.java | class RetainedTacticStudyTest { -->
 
 ## Vorbereitetes Aufgabenwissen über mehrere Anfragen
 

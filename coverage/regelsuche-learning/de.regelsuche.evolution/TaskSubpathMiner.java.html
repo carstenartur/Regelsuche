@@ -67,7 +67,7 @@ final class TaskSubpathMiner {
 
     private static boolean projectIndependentStep(Step step, List&lt;Step&gt; left, List&lt;Step&gt; right) {
 <span class="fc bfc" id="L69" title="All 4 branches covered.">        if (!(step.before() instanceof BinaryExpr before) || !(step.after() instanceof BinaryExpr after)</span>
-<span class="pc bpc" id="L70" title="1 of 2 branches missed.">                || before.operator() != after.operator()) return false;</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">                || before.operator() != after.operator()) return false;</span>
 <span class="fc" id="L71">        boolean sameLeft = before.left().equals(after.left());</span>
 <span class="fc" id="L72">        boolean sameRight = before.right().equals(after.right());</span>
 <span class="pc bpc" id="L73" title="1 of 2 branches missed.">        if (sameLeft == sameRight) return false;</span>
@@ -96,7 +96,7 @@ final class TaskSubpathMiner {
 <span class="fc" id="L96">                work.add(1);</span>
 <span class="fc bfc" id="L97" title="All 2 branches covered.">                if (width &gt;= trace.steps().size()) continue;</span>
 <span class="fc bfc" id="L98" title="All 2 branches covered.">                for (int start = 0; start &lt;= trace.steps().size() - width; start++) {</span>
-<span class="pc bpc" id="L99" title="1 of 2 branches missed.">                    if (allowance-- == 0) return false;</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">                    if (allowance-- == 0) return false;</span>
 <span class="fc" id="L100">                    observe(trace, start, start + width, work, sink);</span>
                 }
 <span class="fc" id="L102">            }</span>

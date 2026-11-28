@@ -1,0 +1,372 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>CostAwareTacticRouter.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-learning</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.evolution</a> &gt; <span class="el_source">CostAwareTacticRouter.java</span></div><h1>CostAwareTacticRouter.java</h1><pre class="source lang-java linenums">package de.regelsuche.evolution;
+
+import de.regelsuche.ast.BinaryExpr;
+import de.regelsuche.ast.Expr;
+import de.regelsuche.ast.FunctionExpr;
+import de.regelsuche.ast.NumberExpr;
+import de.regelsuche.parse.ExpressionFormatter;
+import de.regelsuche.retention.RetainedGraph;
+import de.regelsuche.search.moves.MoveSearch;
+import de.regelsuche.search.moves.NativeNodeCountObjective;
+import de.regelsuche.search.moves.SearchMove;
+import de.regelsuche.transform.TransformationProvenance;
+import de.regelsuche.search.moves.TypedMoveSearch;
+import de.regelsuche.search.moves.TypedSourceOnlySearch;
+import java.util.AbstractSet;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.IdentityHashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+
+/** Paid task-level admission to a checked matcher. An unseen input shape uses the primitive scheduler. */
+public final class CostAwareTacticRouter {
+<span class="fc" id="L28">    public record Trial(int index, boolean primitiveSolved, long primitiveWork, boolean learnedSolved,</span>
+            long learnedWork, long learnedSteps) {}
+<span class="fc" id="L30">    public enum Refinement { OUTSIDE_SUPPORT, PILOT_REUSED, MEASURED }</span>
+    public record SparseTrial(int index, List&lt;String&gt; pilotSchemas, int primitivePathLength, int fullPathLength,
+            boolean compressedOrCheaper, Refinement status, boolean solved, long work, long learnedSteps,
+            List&lt;String&gt; usedSchemas) {
+<span class="fc" id="L34">        public SparseTrial { pilotSchemas = List.copyOf(pilotSchemas); usedSchemas = List.copyOf(usedSchemas); }</span>
+    }
+    public record Fit(Admission admission, long work, List&lt;Trial&gt; trials, List&lt;SparseTrial&gt; sparseTrials) {
+<span class="nc" id="L37">        public Fit(Admission admission, long work, List&lt;Trial&gt; trials) { this(admission,work,trials,List.of()); }</span>
+<span class="fc" id="L38">        public Fit { trials = List.copyOf(trials); sparseTrials = List.copyOf(sparseTrials); }</span>
+    }
+<span class="fc" id="L40">    public record Result(long selectionWork, boolean admitted, TypedSourceOnlySearch.Result evidence, long originalBudget, boolean laneSolved) {</span>
+<span class="fc" id="L41">        public long totalWork() { return Math.addExact(selectionWork, evidence.totalWork()); }</span>
+<span class="pc bpc" id="L42" title="1 of 4 branches missed.">        public boolean withinBudget() { return evidence.withinBudget() &amp;&amp; totalWork() &lt;= originalBudget; }</span>
+<span class="pc bpc" id="L43" title="1 of 4 branches missed.">        public boolean solved() { return withinBudget() &amp;&amp; laneSolved; }</span>
+    }
+
+    public static final class Admission implements RetainedGraph.View {
+        private final String model;
+        private final Set&lt;Key&gt; accepted;
+        private final String fingerprint;
+
+        private final List&lt;String&gt; selectedSchemas;
+        private final boolean sparse;
+
+<span class="fc" id="L54">        private Admission(String model, Set&lt;Key&gt; accepted, Set&lt;String&gt; selected, CheckedSchemaSupport.Work work) {</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">            sparse = selected != null;</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">            selectedSchemas = sparse ? List.copyOf(new TreeSet&lt;&gt;(selected)) : List.of();</span>
+<span class="fc" id="L57">            this.model = model;</span>
+<span class="fc" id="L58">            this.accepted = Set.copyOf(accepted);</span>
+<span class="fc" id="L59">            var canonical = new TreeSet&lt;String&gt;();</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">            for (var key : accepted) canonical.add(key.toString());</span>
+<span class="fc" id="L61">            String serialized = &quot;checked-tactic-admission/v1|&quot; + model + &quot;|&quot; + String.join(&quot;|&quot;, canonical);</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">            if (sparse) {</span>
+<span class="fc" id="L63">                serialized = &quot;checked-sparse-matcher/v1|&quot; + serialized + &quot;|&quot; + String.join(&quot;|&quot;,selectedSchemas);</span>
+<span class="fc" id="L64">                work.add(2L * selectedSchemas.size() + 1);</span>
+            }
+<span class="fc" id="L66">            work.add(serialized.length() + 2L * accepted.size() + 1);</span>
+<span class="fc" id="L67">            fingerprint = SchematicProofPlan.hash(serialized);</span>
+<span class="fc" id="L68">        }</span>
+<span class="nc" id="L69">        public String fingerprint() { return fingerprint; }</span>
+<span class="fc" id="L70">        public int acceptedShapes() { return accepted.size(); }</span>
+        /** Empty for a dense fit. Sparse fits publish the exact retained proof IDs installed in the matcher. */
+<span class="fc" id="L72">        public List&lt;String&gt; selectedSchemas() { return selectedSchemas; }</span>
+<span class="fc" id="L73">        public boolean sparse() { return sparse; }</span>
+        @Override public void retainedReferences(RetainedGraph.Visitor visitor) {
+<span class="nc" id="L75">            visitor.reference(model); visitor.reference(accepted); visitor.reference(fingerprint); visitor.reference(selectedSchemas);</span>
+<span class="nc" id="L76">        }</span>
+    }
+
+<span class="fc" id="L79">    private record Key(String goal, int depth, int shape) implements RetainedGraph.View {</span>
+<span class="nc" id="L80">        @Override public void retainedReferences(RetainedGraph.Visitor visitor) { visitor.reference(goal); }</span>
+<span class="fc" id="L81">        Key anyDepth() { return new Key(goal, -1, shape); }</span>
+    }
+
+    private static final class Benefits {
+        String firstSource;
+        boolean distinctSources;
+        long netSaved;
+        long additionalSolutions;
+        boolean lostSolution;
+        boolean usedProof;
+
+        void observe(String source, Trial trial) {
+<span class="fc bfc" id="L93" title="All 2 branches covered.">            if (firstSource == null) firstSource = source;</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">            else distinctSources |= !firstSource.equals(source);</span>
+<span class="pc bpc" id="L95" title="1 of 4 branches missed.">            usedProof |= trial.learnedSteps() &gt; 0 &amp;&amp; trial.learnedSolved();</span>
+<span class="pc bpc" id="L96" title="3 of 4 branches missed.">            lostSolution |= trial.primitiveSolved() &amp;&amp; !trial.learnedSolved();</span>
+<span class="fc" id="L97">            additionalSolutions += Boolean.compare(trial.learnedSolved(), trial.primitiveSolved());</span>
+<span class="fc" id="L98">            netSaved = Math.addExact(netSaved, trial.primitiveWork() - trial.learnedWork());</span>
+<span class="fc" id="L99">        }</span>
+
+        boolean worthTrying(boolean depthSpecific) {
+<span class="pc bpc" id="L102" title="2 of 6 branches missed.">            if (!distinctSources || !usedProof || lostSolution) return false;</span>
+<span class="pc bpc" id="L103" title="3 of 4 branches missed.">            return additionalSolutions == 0 ? netSaved &gt; 0 : depthSpecific;</span>
+        }
+    }
+
+    /** Materialize one flag per schema even in an ablation, so every configuration pays the same preparation. */
+    private static final class KnockoutMask extends AbstractSet&lt;String&gt; implements RetainedGraph.View {
+        private final Map&lt;String,Boolean&gt; flags;
+        private final int disabledCount;
+<span class="fc" id="L111">        KnockoutMask(CheckedLearnedSchemaModel model, Set&lt;String&gt; disabled) {</span>
+<span class="fc" id="L112">            var entries = new HashMap&lt;String,Boolean&gt;();</span>
+<span class="fc" id="L113">            int count = 0;</span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">            for (var schema : model.schemas()) {</span>
+<span class="fc" id="L115">                boolean exclude = disabled.contains(schema.id());</span>
+<span class="fc" id="L116">                entries.put(schema.id(), exclude);</span>
+<span class="fc bfc" id="L117" title="All 2 branches covered.">                if (exclude) count++;</span>
+<span class="fc" id="L118">            }</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">            if (count != disabled.size()) throw new IllegalArgumentException(&quot;unknown disabled schema&quot;);</span>
+<span class="fc" id="L120">            flags = Map.copyOf(entries);</span>
+<span class="fc" id="L121">            disabledCount = count;</span>
+<span class="fc" id="L122">        }</span>
+<span class="nc" id="L123">        @Override public int size() { return disabledCount; }</span>
+<span class="fc" id="L124">        @Override public boolean contains(Object id) { return Boolean.TRUE.equals(flags.get(id)); }</span>
+        @Override public Iterator&lt;String&gt; iterator() {
+<span class="nc" id="L126">            return flags.entrySet().stream().filter(Map.Entry::getValue).map(Map.Entry::getKey).iterator();</span>
+        }
+<span class="nc" id="L128">        @Override public void retainedReferences(RetainedGraph.Visitor visitor) { visitor.reference(flags); }</span>
+    }
+
+    private final Admission admission;
+    private final CheckedSchemaTaskSolver primitive;
+    private final CheckedSchemaTaskSolver learned;
+    private final Set&lt;String&gt; disabled;
+    private final long preparation;
+
+    private CostAwareTacticRouter(TypedLearnedMoveInventory inventory, CheckedLearnedSchemaModel model,
+<span class="fc" id="L138">            Admission admission, Set&lt;String&gt; disabled) {</span>
+<span class="pc bpc" id="L139" title="1 of 2 branches missed.">        if (!model.identity().equals(admission.model)) throw new IllegalArgumentException(&quot;admission belongs to a different model&quot;);</span>
+<span class="fc" id="L140">        this.admission = admission;</span>
+<span class="fc" id="L141">        this.primitive = inventory.newTaskSolver().asHeuristicPrimitiveFallback();</span>
+<span class="fc bfc" id="L142" title="All 2 branches covered.">        if (!admission.sparse) learned = inventory.newTaskSolverWithSharedContext(model);</span>
+<span class="pc bpc" id="L143" title="1 of 2 branches missed.">        else if (admission.accepted.isEmpty()) learned = null;</span>
+<span class="fc" id="L144">        else learned = inventory.selectedSolver(model, true, Set.copyOf(admission.selectedSchemas));</span>
+<span class="fc" id="L145">        this.disabled = new KnockoutMask(model, disabled);</span>
+<span class="pc bpc" id="L146" title="1 of 2 branches missed.">        preparation = Math.addExact(learned == null ? 0 : learned.preparationWork(), 3L * model.schemas().size() + inventory.primitiveProviders().size() + 6</span>
+<span class="pc bpc" id="L147" title="1 of 4 branches missed.">            + (admission.sparse &amp;&amp; learned != null ? admission.selectedSchemas.size() + 1L : 0));</span>
+<span class="fc" id="L148">    }</span>
+
+    public static CostAwareTacticRouter prepare(EvolutionGenome genome, CheckedLearnedSchemaModel model,
+            Admission admission, Set&lt;String&gt; disabled) {
+<span class="fc" id="L152">        requireInventory(genome, model);</span>
+<span class="fc" id="L153">        return new CostAwareTacticRouter(TypedLearnedMoveInventory.primitives(genome), model, admission, disabled);</span>
+    }
+
+<span class="fc" id="L156">    public long preparationWork() { return preparation; }</span>
+
+    /** Charge both attempts, independent replays and the statistical fit for every calibration case. */
+    public static Fit fit(EvolutionGenome genome, CheckedLearnedSchemaModel model,
+            List&lt;CheckedSchemaTaskSolver.Task&gt; tasks) {
+<span class="fc" id="L161">        return fit(genome,model,tasks,false);</span>
+    }
+
+    /**
+     * Mine proposal IDs from actual verified full-matcher paths and measure the restricted
+     * matcher with the same primitive counterfactual and task caps before admitting a shape.
+     * Shape selection sees no constants, input IDs, family labels or required output.
+     */
+    public static Fit fitSparse(EvolutionGenome genome, CheckedLearnedSchemaModel model,
+            List&lt;CheckedSchemaTaskSolver.Task&gt; tasks) {
+<span class="fc" id="L171">        return fit(genome,model,tasks,true);</span>
+    }
+
+<span class="fc" id="L174">    private record Pilot(Key key, String source, CheckedSchemaTaskSolver.Task charged, Trial trial,</span>
+            int primitiveLength, int fullLength, List&lt;String&gt; used, boolean eligible) {
+        boolean qualifies() {
+<span class="pc bpc" id="L177" title="2 of 6 branches missed.">            return trial.learnedSolved() &amp;&amp; !used.isEmpty() &amp;&amp; (!trial.primitiveSolved()</span>
+<span class="pc bnc" id="L178" title="All 4 branches missed.">                || trial.learnedWork() &lt; trial.primitiveWork() || fullLength &lt; primitiveLength);</span>
+        }
+    }
+
+    private static Fit fit(EvolutionGenome genome, CheckedLearnedSchemaModel model,
+            List&lt;CheckedSchemaTaskSolver.Task&gt; tasks, boolean sparse) {
+<span class="fc" id="L184">        requireInventory(genome, model);</span>
+<span class="fc" id="L185">        var inventory = TypedLearnedMoveInventory.primitives(genome);</span>
+<span class="fc" id="L186">        var primitive = inventory.newTaskSolver().asHeuristicPrimitiveFallback();</span>
+<span class="fc" id="L187">        var learned = inventory.newTaskSolverWithSharedContext(model);</span>
+<span class="fc" id="L188">        var work = new CheckedSchemaSupport.Work();</span>
+<span class="fc" id="L189">        work.add(learned.preparationWork() + inventory.primitiveProviders().size() + 6);</span>
+<span class="fc" id="L190">        var groups = new HashMap&lt;Key, Benefits&gt;();</span>
+<span class="fc" id="L191">        var trials = new ArrayList&lt;Trial&gt;();</span>
+<span class="fc" id="L192">        var pilots = new ArrayList&lt;Pilot&gt;();</span>
+<span class="fc bfc" id="L193" title="All 2 branches covered.">        for (var task : tasks) {</span>
+<span class="fc" id="L194">            var routing = new CheckedSchemaSupport.Work();</span>
+<span class="fc" id="L195">            var key = key(task, routing);</span>
+<span class="pc bpc" id="L196" title="1 of 2 branches missed.">            if (key == null) throw new IllegalArgumentException(&quot;unidentified calibration objective&quot;);</span>
+<span class="fc" id="L197">            routing.add(3);</span>
+<span class="fc" id="L198">            work.add(routing.units);</span>
+<span class="fc" id="L199">            var charged = remaining(task, routing.units);</span>
+<span class="fc" id="L200">            var baseline = primitive.solveWithAdmission(charged, Set.of());</span>
+<span class="fc" id="L201">            var candidate = learned.solveWithAdmission(charged, Set.of());</span>
+<span class="pc bpc" id="L202" title="2 of 4 branches missed.">            if (!baseline.evidence().accountingComplete() || !candidate.evidence().accountingComplete())</span>
+<span class="nc" id="L203">                throw new IllegalStateException(&quot;incomplete tactic admission calibration&quot;);</span>
+<span class="fc" id="L204">            long baseWork = baseline.evidence().totalWork(), candidateWork = candidate.evidence().totalWork();</span>
+<span class="fc" id="L205">            long steps = candidate.learnedApplications();</span>
+<span class="pc bpc" id="L206" title="1 of 2 branches missed.">            boolean eligible = task.budget().totalWork() &gt; routing.units;</span>
+<span class="pc bpc" id="L207" title="3 of 6 branches missed.">            var trial = new Trial(trials.size(), eligible &amp;&amp; baseline.solved(), baseWork,</span>
+<span class="fc bfc" id="L208" title="All 2 branches covered.">                eligible &amp;&amp; candidate.solved(), candidateWork, steps);</span>
+<span class="fc" id="L209">            trials.add(trial);</span>
+<span class="fc" id="L210">            String source = ExpressionFormatter.formatStructure(task.source());</span>
+            // A solution gained at one depth cap only supports that depth cap. A measured
+            // saving with equal coverage can support the same shape at other depths.
+<span class="fc bfc" id="L213" title="All 2 branches covered.">            if (sparse) {</span>
+<span class="fc" id="L214">                var used = usedSchemas(candidate, work);</span>
+<span class="fc" id="L215">                pilots.add(new Pilot(key, source, charged, trial, baseline.evidence().witness().size(),</span>
+<span class="fc" id="L216">                    candidate.evidence().witness().size(), used, eligible));</span>
+<span class="fc" id="L217">                work.add(6);</span>
+<span class="fc" id="L218">            } else {</span>
+<span class="fc" id="L219">                observe(groups,key,source,trial);</span>
+            }
+<span class="fc" id="L221">            work.add(Math.addExact(baseWork, candidateWork));</span>
+<span class="fc bfc" id="L222" title="All 2 branches covered.">            work.add((sparse ? 1L : 3L) * source.length() + candidate.evidence().witness().size() + 15);</span>
+<span class="fc" id="L223">        }</span>
+<span class="fc bfc" id="L224" title="All 2 branches covered.">        if (sparse) return refine(inventory,model,pilots,trials,work);</span>
+<span class="fc" id="L225">        return finish(model,groups,null,trials,List.of(),work);</span>
+    }
+
+    private static void observe(Map&lt;Key,Benefits&gt; groups, Key key, String source, Trial trial) {
+<span class="fc" id="L229">        groups.computeIfAbsent(key, ignored -&gt; new Benefits()).observe(source, trial);</span>
+<span class="fc" id="L230">        groups.computeIfAbsent(key.anyDepth(), ignored -&gt; new Benefits()).observe(source, trial);</span>
+<span class="fc" id="L231">    }</span>
+
+    private static List&lt;String&gt; usedSchemas(CheckedSchemaTaskSolver.Solution result, CheckedSchemaSupport.Work work) {
+<span class="fc" id="L234">        var ids = new TreeSet&lt;String&gt;();</span>
+<span class="fc bfc" id="L235" title="All 2 branches covered.">        for (var step : result.evidence().witness()) {</span>
+<span class="fc" id="L236">            work.add(1);</span>
+<span class="pc bpc" id="L237" title="1 of 2 branches missed.">            if (step.move().sourceKind() == SearchMove.SourceKind.LEARNED) {</span>
+<span class="fc" id="L238">                var proof = (TransformationProvenance.ExactTheoryStep) step.move().provenance();</span>
+<span class="fc" id="L239">                String id = proof.evidence().binding().theoryStepId();</span>
+<span class="fc" id="L240">                ids.add(id);</span>
+<span class="fc" id="L241">                work.add(id.length() + 2L);</span>
+            }
+<span class="fc" id="L243">        }</span>
+<span class="fc" id="L244">        return List.copyOf(ids);</span>
+    }
+
+    private static Fit refine(TypedLearnedMoveInventory inventory, CheckedLearnedSchemaModel model, List&lt;Pilot&gt; pilots,
+            List&lt;Trial&gt; trials, CheckedSchemaSupport.Work work) {
+<span class="fc" id="L249">        var selected = new HashSet&lt;String&gt;();</span>
+<span class="fc" id="L250">        var support = new HashSet&lt;Key&gt;();</span>
+<span class="fc bfc" id="L251" title="All 2 branches covered.">        for (var pilot : pilots) {</span>
+<span class="fc" id="L252">            work.add(4);</span>
+<span class="fc bfc" id="L253" title="All 2 branches covered.">            if (pilot.qualifies()) {</span>
+<span class="fc" id="L254">                selected.addAll(pilot.used());</span>
+<span class="fc" id="L255">                support.add(pilot.key().anyDepth());</span>
+<span class="fc" id="L256">                work.add(pilot.used().size() + 2L);</span>
+            }
+<span class="fc" id="L258">        }</span>
+<span class="fc" id="L259">        var receipts = new ArrayList&lt;SparseTrial&gt;();</span>
+<span class="fc" id="L260">        var groups = new HashMap&lt;Key,Benefits&gt;();</span>
+<span class="pc bpc" id="L261" title="1 of 2 branches missed.">        boolean sameMatcher = selected.size() == model.schemas().size();</span>
+<span class="pc bpc" id="L262" title="2 of 4 branches missed.">        var matcher = sameMatcher || selected.isEmpty() ? null : inventory.selectedSolver(model,true,selected);</span>
+<span class="pc bpc" id="L263" title="1 of 2 branches missed.">        if (matcher != null) work.add(matcher.preparationWork());</span>
+<span class="fc bfc" id="L264" title="All 2 branches covered.">        for (var pilot : pilots) {</span>
+<span class="fc" id="L265">            var base = pilot.trial();</span>
+<span class="fc" id="L266">            var status = Refinement.OUTSIDE_SUPPORT;</span>
+<span class="fc" id="L267">            boolean solved = false;</span>
+<span class="fc" id="L268">            long extra = 0, steps = 0;</span>
+<span class="fc" id="L269">            List&lt;String&gt; used = List.of();</span>
+<span class="fc" id="L270">            work.add(5);</span>
+            // Include every negative observation with that same shallow shape, at all depths.
+<span class="fc bfc" id="L272" title="All 2 branches covered.">            if (support.contains(pilot.key().anyDepth())) {</span>
+<span class="fc" id="L273">                Trial effective = base;</span>
+<span class="pc bpc" id="L274" title="1 of 2 branches missed.">                if (sameMatcher) {</span>
+<span class="nc" id="L275">                    status = Refinement.PILOT_REUSED;</span>
+<span class="nc" id="L276">                    solved = base.learnedSolved();</span>
+<span class="nc" id="L277">                    steps = base.learnedSteps();</span>
+<span class="nc" id="L278">                    used = pilot.used();</span>
+                } else {
+<span class="fc" id="L280">                    status = Refinement.MEASURED;</span>
+<span class="fc" id="L281">                    var result = matcher.solveWithAdmission(pilot.charged(),Set.of());</span>
+<span class="pc bpc" id="L282" title="1 of 2 branches missed.">                    if (!result.evidence().accountingComplete()) throw new IllegalStateException(&quot;incomplete sparse calibration&quot;);</span>
+<span class="pc bpc" id="L283" title="2 of 4 branches missed.">                    solved = result.solved() &amp;&amp; pilot.eligible();</span>
+<span class="fc" id="L284">                    extra = result.evidence().totalWork();</span>
+<span class="fc" id="L285">                    steps = result.learnedApplications();</span>
+<span class="fc" id="L286">                    used = usedSchemas(result,work);</span>
+<span class="fc" id="L287">                    work.add(extra + result.evidence().witness().size());</span>
+<span class="fc" id="L288">                    effective = new Trial(base.index(),base.primitiveSolved(),base.primitiveWork(),solved,extra,steps);</span>
+                }
+<span class="fc" id="L290">                observe(groups,pilot.key(),pilot.source(),effective);</span>
+<span class="fc" id="L291">                work.add(2L * pilot.source().length() + 5);</span>
+            }
+<span class="fc" id="L293">            receipts.add(new SparseTrial(base.index(),pilot.used(),pilot.primitiveLength(),pilot.fullLength(),</span>
+<span class="fc" id="L294">                pilot.qualifies(),status,solved,extra,steps,used));</span>
+<span class="fc" id="L295">        }</span>
+<span class="fc" id="L296">        return finish(model,groups,selected,trials,receipts,work);</span>
+    }
+
+    private static Fit finish(CheckedLearnedSchemaModel model, Map&lt;Key,Benefits&gt; groups, Set&lt;String&gt; selected,
+            List&lt;Trial&gt; trials, List&lt;SparseTrial&gt; receipts, CheckedSchemaSupport.Work work) {
+<span class="fc" id="L301">        var accepted = new HashSet&lt;Key&gt;();</span>
+<span class="fc bfc" id="L302" title="All 2 branches covered.">        for (var entry : groups.entrySet()) {</span>
+<span class="fc bfc" id="L303" title="All 4 branches covered.">            if (entry.getValue().worthTrying(entry.getKey().depth() &gt;= 0)) accepted.add(entry.getKey());</span>
+<span class="fc" id="L304">        }</span>
+<span class="fc" id="L305">        work.add(5L * groups.size() + 1);</span>
+<span class="fc" id="L306">        var admission = new Admission(model.identity(), accepted, selected, work);</span>
+<span class="fc" id="L307">        return new Fit(admission, work.units, trials, receipts);</span>
+    }
+
+    private static void requireInventory(EvolutionGenome genome, CheckedLearnedSchemaModel model) {
+<span class="pc bpc" id="L311" title="1 of 2 branches missed.">        if (!genome.contentHash().equals(model.inventoryHash())) throw new IllegalArgumentException(&quot;schema inventory mismatch&quot;);</span>
+<span class="fc" id="L312">    }</span>
+
+    public Result solve(CheckedSchemaTaskSolver.Task task) {
+<span class="fc" id="L315">        var work = new CheckedSchemaSupport.Work();</span>
+<span class="fc" id="L316">        work.add(1);</span>
+<span class="fc" id="L317">        boolean admit = false;</span>
+<span class="pc bpc" id="L318" title="1 of 2 branches missed.">        if (!admission.accepted.isEmpty()) {</span>
+<span class="fc" id="L319">            var input = key(task, work);</span>
+<span class="fc" id="L320">            work.add(2);</span>
+<span class="pc bpc" id="L321" title="2 of 6 branches missed.">            admit = input != null &amp;&amp; (admission.accepted.contains(input) || admission.accepted.contains(input.anyDepth()));</span>
+        }
+<span class="fc bfc" id="L323" title="All 2 branches covered.">        var answer = (admit ? learned : primitive).solveWithAdmission(remaining(task, work.units), disabled);</span>
+<span class="fc" id="L324">        return new Result(work.units, admit, answer.evidence(), task.budget().totalWork(), answer.solved());</span>
+    }
+
+    private static CheckedSchemaTaskSolver.Task remaining(CheckedSchemaTaskSolver.Task task, long spent) {
+<span class="fc" id="L328">        var original = task.budget();</span>
+<span class="fc" id="L329">        var budget = new MoveSearch.Budget(original.maxPrimitiveSteps(), original.maxSearchDepth(), original.maxTheoryWork(),</span>
+<span class="fc" id="L330">            original.maxStates(), Math.max(1, original.totalWork() - spent), original.maxComplexityDebt());</span>
+<span class="fc" id="L331">        return new CheckedSchemaTaskSolver.Task(task.source(), task.assumptions(), task.goal(), budget);</span>
+    }
+
+    private static Key key(CheckedSchemaTaskSolver.Task task, CheckedSchemaSupport.Work work) {
+<span class="fc" id="L335">        String goal = TaskKnowledgeProfile.objectiveKey(task);</span>
+<span class="fc" id="L336">        work.add(2);</span>
+<span class="pc bpc" id="L337" title="1 of 2 branches missed.">        if (goal == null) return null;</span>
+<span class="fc" id="L338">        Expr source = task.source();</span>
+<span class="fc" id="L339">        int root = symbol(source);</span>
+<span class="fc bfc" id="L340" title="All 2 branches covered.">        if (source instanceof BinaryExpr binary) {</span>
+<span class="fc" id="L341">            root = (root * 256 + symbol(binary.left())) * 256 + symbol(binary.right());</span>
+<span class="fc" id="L342">            work.add(2);</span>
+        }
+<span class="fc" id="L344">        return new Key(goal, task.budget().maxSearchDepth(), root);</span>
+    }
+
+    /** Variables, function names and constant values are anonymous. */
+    private static int symbol(Expr expression) {
+<span class="fc bfc" id="L349" title="All 2 branches covered.">        if (expression instanceof BinaryExpr binary) return 4 + binary.operator().ordinal();</span>
+<span class="pc bpc" id="L350" title="1 of 2 branches missed.">        if (expression instanceof FunctionExpr) return 3;</span>
+<span class="pc bpc" id="L351" title="1 of 2 branches missed.">        if (expression instanceof NumberExpr) return 2;</span>
+<span class="fc" id="L352">        return 1;</span>
+    }
+
+    /** Share the native objective's result between scoring and the quality check during one solve. */
+<span class="fc" id="L356">    static final class QueryNodeCount implements TypedSourceOnlySearch.Objective {</span>
+<span class="fc" id="L357">        private final Map&lt;Expr, Long&gt; sizes = new IdentityHashMap&lt;&gt;();</span>
+        @Override public TypedSourceOnlySearch.Score evaluate(TypedMoveSearch.State state) {
+<span class="fc" id="L359">            var value = sizes.get(state.expression());</span>
+<span class="fc bfc" id="L360" title="All 2 branches covered.">            if (value != null) return new TypedSourceOnlySearch.Score(value, 1);</span>
+<span class="fc" id="L361">            var result = NativeNodeCountObjective.INSTANCE.evaluate(state);</span>
+<span class="fc bfc" id="L362" title="All 2 branches covered.">            long work = Math.addExact(result.work(), sizes.isEmpty() ? 4 : 2);</span>
+<span class="pc bpc" id="L363" title="1 of 2 branches missed.">            if (sizes.size() == 64) {</span>
+<span class="nc" id="L364">                work = Math.addExact(work, sizes.size());</span>
+<span class="nc" id="L365">                sizes.clear();</span>
+            }
+<span class="fc" id="L367">            sizes.put(state.expression(), result.value());</span>
+<span class="fc" id="L368">            return new TypedSourceOnlySearch.Score(result.value(), work);</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
