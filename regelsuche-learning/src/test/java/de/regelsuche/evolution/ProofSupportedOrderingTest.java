@@ -107,6 +107,26 @@ class ProofSupportedOrderingTest {
         assertTrue(sawSkippedProof);
     }
 
+    @Test void formationChargesAndReceiptsRemainExactForSingleRows() {
+        var proved = ProofSupportedOrdering.fit(GENOME, List.of(task("x+0", 1)));
+        assertEquals(37L, proved.formationWork());
+        assertEquals(new ProofSupportedOrdering.Support(1, 0, true), proved.model().support().get("ADD"));
+        assertEquals(new ProofSupportedOrdering.Lesson(0, "ADD", true, true, true, 0, 7L),
+            proved.lessons().getFirst());
+
+        var failed = ProofSupportedOrdering.fit(GENOME, List.of(task("x+y", 1)));
+        assertEquals(37L, failed.formationWork());
+        assertEquals(new ProofSupportedOrdering.Support(0, 1, true), failed.model().support().get("ADD"));
+        assertEquals(new ProofSupportedOrdering.Lesson(0, "ADD", false, false, true, 0, 7L),
+            failed.lessons().getFirst());
+
+        var trivial = ProofSupportedOrdering.fit(GENOME, List.of(task("z+w", 3)));
+        assertEquals(14L, trivial.formationWork());
+        assertTrue(trivial.model().support().isEmpty());
+        assertEquals(new ProofSupportedOrdering.Lesson(0, "ADD", true, false, false, -1, 0L),
+            trivial.lessons().getFirst());
+    }
+
     private static CheckedSchemaTaskSolver.Task task(String expression, int target) {
         return task(expression, target, 8192);
     }

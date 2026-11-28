@@ -117,7 +117,26 @@ public final class ProofSupportedOrdering {
                 throw new IllegalArgumentException("native node-count lessons required");
         }
         var ordering = LearnedPrimitiveOrdering.fit(genome, snapshot);
+        var training = groupRows(snapshot, ordering);
         var identities = new IdentityCost();
+        var support = new TreeMap<String,Support>();
+        long work = training.work();
+        for (var entry : training.groups().entrySet()) {
+            var counted = countSupport(entry.getValue(), identities, work);
+            var bounds = counted.support();
+            support.put(entry.getKey(), bounds);
+            work = Math.addExact(counted.work(), (bounds.exact() ? 8L : 7L) + entry.getKey().length());
+        }
+        var lessons = training.rows().stream().map(TrainingRow::receipt).toList();
+        return new Fit(new Model(ordering.model(), support), ordering,
+            Math.addExact(work + 2L * training.rows().size(), identities.units), lessons);
+    }
+
+    private record TrainingGroups(List<TrainingRow> rows, Map<String,Group> groups, long work) {}
+    private record CountedSupport(Support support, long work) {}
+
+    private static TrainingGroups groupRows(List<CheckedSchemaTaskSolver.Task> snapshot,
+            LearnedPrimitiveOrdering.Fit ordering) {
         var rows = new ArrayList<TrainingRow>();
         var groups = new TreeMap<String,Group>();
         long work = 4L + 2L * snapshot.size();
@@ -133,33 +152,29 @@ public final class ProofSupportedOrdering {
                 work = Math.addExact(work, 3);
             }
         }
-        var support = new TreeMap<String,Support>();
-        for (var entry : groups.entrySet()) {
-            var group = entry.getValue();
-            var successes = new HashMap<Shape,List<TrainingRow>>();
-            int proved = 0;
-            // The number of failed rows bounds the number of different failed sources.
+        return new TrainingGroups(rows, groups, work);
+    }
+
+    private static CountedSupport countSupport(Group group, IdentityCost identities, long work) {
+        var successes = new HashMap<Shape,List<TrainingRow>>();
+        int proved = 0;
+        // The number of failed rows bounds the number of different failed sources.
+        for (var row : group.rows) {
+            work = Math.addExact(work, 1);
+            if (row.proved && firstSource(row, successes, identities)) proved++;
+            if (proved >= 2 && proved > group.failureRows) break;
+        }
+        boolean exact = proved < 2 || proved <= group.failureRows;
+        int failures = group.failureRows;
+        if (exact) {
+            failures = 0;
+            var failed = new HashMap<Shape,List<TrainingRow>>();
             for (var row : group.rows) {
                 work = Math.addExact(work, 1);
-                if (row.proved && firstSource(row, successes, identities)) proved++;
-                if (proved >= 2 && proved > group.failureRows) break;
+                if (!row.solved && firstSource(row, failed, identities)) failures++;
             }
-            boolean exact = proved < 2 || proved <= group.failureRows;
-            int failures = group.failureRows;
-            if (exact) {
-                failures = 0;
-                var failed = new HashMap<Shape,List<TrainingRow>>();
-                for (var row : group.rows) {
-                    work = Math.addExact(work, 1);
-                    if (!row.solved && firstSource(row, failed, identities)) failures++;
-                }
-            }
-            support.put(entry.getKey(), new Support(proved, failures, exact));
-            work = Math.addExact(work, (exact ? 8L : 7L) + entry.getKey().length());
         }
-        var lessons = rows.stream().map(TrainingRow::receipt).toList();
-        return new Fit(new Model(ordering.model(), support), ordering,
-            Math.addExact(work + 2L * rows.size(), identities.units), lessons);
+        return new CountedSupport(new Support(proved, failures, exact), work);
     }
 
     /** The native equality test runs only in the sub-bucket with compatible immediate children. */
