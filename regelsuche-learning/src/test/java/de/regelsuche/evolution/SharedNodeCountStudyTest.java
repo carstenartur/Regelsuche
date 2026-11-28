@@ -20,7 +20,7 @@ import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 /** Supplementary primitive-only technical control, outside the original ten-arm study. */
 @EnabledIfSystemProperty(named = "shared.counts.output", matches = ".+")
 class SharedNodeCountStudyTest {
-    enum Arm { BASE, SHARED, SUBTREE }
+    enum Arm { BASE, SHARED, SUBTREE, NATIVE }
     record Summary(long setup, int totalSolved, int byDeadline, long fullCost, long query,
             long verificationInSearch, long replay, long audit, int proofPaths, String rowSha256) {}
 
@@ -81,6 +81,7 @@ class SharedNodeCountStudyTest {
                 case BASE -> solver.solve(task);
                 case SHARED -> solver.solveWithSharedNodeCounts(task);
                 case SUBTREE -> solver.solveWithSubtreeNodeCounts(task);
+                case NATIVE -> solver.solveWithSharedNodeReceipts(task);
             };
             return new PairedTacticStudyTest.Sample(0, result.evidence());
         }, setup);

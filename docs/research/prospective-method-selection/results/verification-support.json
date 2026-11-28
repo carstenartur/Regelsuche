@@ -1,0 +1,292 @@
+{
+  "training": {
+    "orderingSetup": 13080,
+    "setup": {
+      "acquisition": 11118,
+      "preparation": 1838,
+      "calibration": 0,
+      "load": 533
+    },
+    "fullSupport": {
+      "ADD": {
+        "successful": 25,
+        "failed": 0
+      },
+      "SUB": {
+        "successful": 1,
+        "failed": 0
+      }
+    },
+    "recordedBounds": {
+      "ADD": {
+        "provenSuccessful": 2,
+        "maximumFailed": 0,
+        "exact": false
+      },
+      "SUB": {
+        "provenSuccessful": 1,
+        "maximumFailed": 0,
+        "exact": true
+      }
+    },
+    "inspectedLessons": [
+      0,
+      1,
+      2
+    ],
+    "eligible": [
+      "ADD"
+    ],
+    "panels": {
+      "F": {
+        "choices": {
+          "SUPPORT": {
+            "SHARED": 512
+          },
+          "SUPPORT_NATIVE": {
+            "SHARED": 512
+          },
+          "SUPPORT_ORDERED": {
+            "ORDERED": 512
+          }
+        },
+        "paidDecisionWork": {
+          "SUPPORT": 1536,
+          "SUPPORT_NATIVE": 1536,
+          "SUPPORT_ORDERED": 1536
+        }
+      }
+    },
+    "sourceIdentityWork": 21
+  },
+  "panels": {
+    "F": {
+      "cases": 512,
+      "distinctPrimitivePaths": 594,
+      "arms": {
+        "SUPPORT": {
+          "byDeadline": 341,
+          "local": 341,
+          "fullCost": 484794,
+          "setup": {
+            "acquisition": 11118,
+            "calibration": 0,
+            "load": 533,
+            "preparation": 1838
+          },
+          "selection": 1536,
+          "query": 220419,
+          "verificationWithinQuery": 8201,
+          "replay": 8201,
+          "audit": 241149
+        },
+        "SUPPORT_NATIVE": {
+          "byDeadline": 341,
+          "local": 341,
+          "fullCost": 484794,
+          "setup": {
+            "acquisition": 11118,
+            "calibration": 0,
+            "load": 533,
+            "preparation": 1838
+          },
+          "selection": 1536,
+          "query": 220419,
+          "verificationWithinQuery": 8201,
+          "replay": 8201,
+          "audit": 241149
+        },
+        "SUPPORT_ORDERED": {
+          "byDeadline": 352,
+          "local": 352,
+          "fullCost": 451125,
+          "setup": {
+            "acquisition": 11118,
+            "calibration": 0,
+            "load": 533,
+            "preparation": 1838
+          },
+          "selection": 1536,
+          "query": 189739,
+          "verificationWithinQuery": 9139,
+          "replay": 9064,
+          "audit": 237297
+        }
+      },
+      "choices": {
+        "SHARED": 512
+      },
+      "paired": {
+        "SUPPORT_NATIVE": {
+          "counts": {
+            "caseBoth": 341,
+            "caseRoutedOnly": 0,
+            "caseControlOnly": 0,
+            "caseNeither": 171,
+            "deadlineBoth": 341,
+            "deadlineRoutedOnly": 0,
+            "deadlineControlOnly": 0,
+            "deadlineNeither": 171,
+            "extraRoutedWork": 0
+          },
+          "exampleIndices": {}
+        },
+        "SUPPORT_ORDERED": {
+          "counts": {
+            "caseBoth": 341,
+            "caseRoutedOnly": 0,
+            "caseControlOnly": 11,
+            "caseNeither": 160,
+            "deadlineBoth": 341,
+            "deadlineRoutedOnly": 0,
+            "deadlineControlOnly": 11,
+            "deadlineNeither": 160,
+            "extraRoutedWork": 33669
+          },
+          "exampleIndices": {
+            "controlCheaper": 0,
+            "routedCheaper": 6,
+            "caseControlOnly": 39,
+            "deadlineControlOnly": 39
+          }
+        }
+      },
+      "pairedByExactCap": {
+        "256": {
+          "SUPPORT_NATIVE": {
+            "counts": {
+              "caseBoth": 32,
+              "caseRoutedOnly": 0,
+              "caseControlOnly": 0,
+              "caseNeither": 96,
+              "deadlineBoth": 32,
+              "deadlineRoutedOnly": 0,
+              "deadlineControlOnly": 0,
+              "deadlineNeither": 96,
+              "extraRoutedWork": 0
+            },
+            "exampleIndices": {}
+          },
+          "SUPPORT_ORDERED": {
+            "counts": {
+              "caseBoth": 32,
+              "caseRoutedOnly": 0,
+              "caseControlOnly": 0,
+              "caseNeither": 96,
+              "deadlineBoth": 32,
+              "deadlineRoutedOnly": 0,
+              "deadlineControlOnly": 0,
+              "deadlineNeither": 96,
+              "extraRoutedWork": 2494
+            },
+            "exampleIndices": {
+              "controlCheaper": 2,
+              "routedCheaper": 22
+            }
+          }
+        },
+        "512": {
+          "SUPPORT_NATIVE": {
+            "counts": {
+              "caseBoth": 85,
+              "caseRoutedOnly": 0,
+              "caseControlOnly": 0,
+              "caseNeither": 43,
+              "deadlineBoth": 85,
+              "deadlineRoutedOnly": 0,
+              "deadlineControlOnly": 0,
+              "deadlineNeither": 43,
+              "extraRoutedWork": 0
+            },
+            "exampleIndices": {}
+          },
+          "SUPPORT_ORDERED": {
+            "counts": {
+              "caseBoth": 85,
+              "caseRoutedOnly": 0,
+              "caseControlOnly": 11,
+              "caseNeither": 32,
+              "deadlineBoth": 85,
+              "deadlineRoutedOnly": 0,
+              "deadlineControlOnly": 11,
+              "deadlineNeither": 32,
+              "extraRoutedWork": 4519
+            },
+            "exampleIndices": {
+              "controlCheaper": 0,
+              "routedCheaper": 6,
+              "caseControlOnly": 39,
+              "deadlineControlOnly": 39
+            }
+          }
+        },
+        "1024": {
+          "SUPPORT_NATIVE": {
+            "counts": {
+              "caseBoth": 96,
+              "caseRoutedOnly": 0,
+              "caseControlOnly": 0,
+              "caseNeither": 32,
+              "deadlineBoth": 96,
+              "deadlineRoutedOnly": 0,
+              "deadlineControlOnly": 0,
+              "deadlineNeither": 32,
+              "extraRoutedWork": 0
+            },
+            "exampleIndices": {}
+          },
+          "SUPPORT_ORDERED": {
+            "counts": {
+              "caseBoth": 96,
+              "caseRoutedOnly": 0,
+              "caseControlOnly": 0,
+              "caseNeither": 32,
+              "deadlineBoth": 96,
+              "deadlineRoutedOnly": 0,
+              "deadlineControlOnly": 0,
+              "deadlineNeither": 32,
+              "extraRoutedWork": 7986
+            },
+            "exampleIndices": {
+              "controlCheaper": 1,
+              "routedCheaper": 7
+            }
+          }
+        },
+        "4096": {
+          "SUPPORT_NATIVE": {
+            "counts": {
+              "caseBoth": 128,
+              "caseRoutedOnly": 0,
+              "caseControlOnly": 0,
+              "caseNeither": 0,
+              "deadlineBoth": 128,
+              "deadlineRoutedOnly": 0,
+              "deadlineControlOnly": 0,
+              "deadlineNeither": 0,
+              "extraRoutedWork": 0
+            },
+            "exampleIndices": {}
+          },
+          "SUPPORT_ORDERED": {
+            "counts": {
+              "caseBoth": 128,
+              "caseRoutedOnly": 0,
+              "caseControlOnly": 0,
+              "caseNeither": 0,
+              "deadlineBoth": 128,
+              "deadlineRoutedOnly": 0,
+              "deadlineControlOnly": 0,
+              "deadlineNeither": 0,
+              "extraRoutedWork": 18670
+            },
+            "exampleIndices": {
+              "controlCheaper": 4,
+              "routedCheaper": 12
+            }
+          }
+        }
+      }
+    }
+  }
+}

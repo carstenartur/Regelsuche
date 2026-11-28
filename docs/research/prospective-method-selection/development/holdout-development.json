@@ -1,0 +1,129 @@
+{
+  "pairsPerTrainingStream": 8,
+  "registeredPrimaryCohort": true,
+  "budgetChallenges": false,
+  "fullReport": "holdout-development-full.json.gz",
+  "fullReportSha256": "4aa2b35365f9417585aa5d8b5b48c4898d9c665a2a303bc9fe156e7efe10e7f6",
+  "panels": {
+    "MIXED": {
+      "cases": 1024,
+      "distinctPrimitivePaths": 1024,
+      "arms": {
+        "SHARED": {
+          "byDeadline": 861,
+          "individuallySolved": 1024,
+          "fullCost": 622234,
+          "coldSetup": 0
+        },
+        "NATIVE": {
+          "byDeadline": 874,
+          "individuallySolved": 1024,
+          "fullCost": 613786,
+          "coldSetup": 0
+        },
+        "GREEDY": {
+          "byDeadline": 965,
+          "individuallySolved": 1024,
+          "fullCost": 556742,
+          "coldSetup": 0
+        },
+        "ORDERED": {
+          "byDeadline": 1011,
+          "individuallySolved": 1024,
+          "fullCost": 530910,
+          "coldSetup": 13080
+        },
+        "ROUTED": {
+          "byDeadline": 924,
+          "individuallySolved": 1024,
+          "fullCost": 574902,
+          "coldSetup": 56048
+        },
+        "FORCE_NATIVE": {
+          "byDeadline": 779,
+          "individuallySolved": 1024,
+          "fullCost": 670858,
+          "coldSetup": 56048
+        },
+        "FORCE_ORDERED": {
+          "byDeadline": 924,
+          "individuallySolved": 1024,
+          "fullCost": 574902,
+          "coldSetup": 56048
+        },
+        "BUDGET_ONLY": {
+          "byDeadline": 926,
+          "individuallySolved": 1024,
+          "fullCost": 573508,
+          "coldSetup": 54654
+        },
+        "NO_FAILURES": {
+          "byDeadline": 924,
+          "individuallySolved": 1024,
+          "fullCost": 574427,
+          "coldSetup": 55573
+        }
+      }
+    },
+    "E": {
+      "cases": 256,
+      "distinctPrimitivePaths": 400,
+      "arms": {
+        "SHARED": {
+          "byDeadline": 224,
+          "individuallySolved": 224,
+          "fullCost": 170048,
+          "coldSetup": 0
+        },
+        "NATIVE": {
+          "byDeadline": 224,
+          "individuallySolved": 224,
+          "fullCost": 168672,
+          "coldSetup": 0
+        },
+        "GREEDY": {
+          "byDeadline": 208,
+          "individuallySolved": 208,
+          "fullCost": 171840,
+          "coldSetup": 0
+        },
+        "ORDERED": {
+          "byDeadline": 208,
+          "individuallySolved": 208,
+          "fullCost": 183272,
+          "coldSetup": 13080
+        },
+        "ROUTED": {
+          "byDeadline": 208,
+          "individuallySolved": 208,
+          "fullCost": 226496,
+          "coldSetup": 56048
+        },
+        "FORCE_NATIVE": {
+          "byDeadline": 224,
+          "individuallySolved": 224,
+          "fullCost": 224976,
+          "coldSetup": 56048
+        },
+        "FORCE_ORDERED": {
+          "byDeadline": 208,
+          "individuallySolved": 208,
+          "fullCost": 226496,
+          "coldSetup": 56048
+        },
+        "BUDGET_ONLY": {
+          "byDeadline": 208,
+          "individuallySolved": 208,
+          "fullCost": 225102,
+          "coldSetup": 54654
+        },
+        "NO_FAILURES": {
+          "byDeadline": 208,
+          "individuallySolved": 208,
+          "fullCost": 226021,
+          "coldSetup": 55573
+        }
+      }
+    }
+  }
+}

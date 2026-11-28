@@ -1,0 +1,57 @@
+{
+  "pairsPerTrainingStream": 8,
+  "registeredPrimaryCohort": false,
+  "budgetChallenges": true,
+  "fullReport": "holdout-challenge-development-full.json.gz",
+  "fullReportSha256": "8e1858ef081979627a3f552926085ad98b9e979173ceab3a16ed4121b5dfa46a",
+  "panels": {
+    "MIXED": {
+      "cases": 1024,
+      "distinctPrimitivePaths": 1024,
+      "arms": {
+        "CHALLENGED": {
+          "byDeadline": 902,
+          "individuallySolved": 1024,
+          "fullCost": 585447,
+          "coldSetup": 65569
+        },
+        "CHALLENGE_NATIVE": {
+          "byDeadline": 763,
+          "individuallySolved": 1024,
+          "fullCost": 681403,
+          "coldSetup": 65569
+        },
+        "CHALLENGE_ORDERED": {
+          "byDeadline": 902,
+          "individuallySolved": 1024,
+          "fullCost": 585447,
+          "coldSetup": 65569
+        }
+      }
+    },
+    "E": {
+      "cases": 256,
+      "distinctPrimitivePaths": 400,
+      "arms": {
+        "CHALLENGED": {
+          "byDeadline": 208,
+          "individuallySolved": 208,
+          "fullCost": 236241,
+          "coldSetup": 65569
+        },
+        "CHALLENGE_NATIVE": {
+          "byDeadline": 224,
+          "individuallySolved": 224,
+          "fullCost": 234753,
+          "coldSetup": 65569
+        },
+        "CHALLENGE_ORDERED": {
+          "byDeadline": 208,
+          "individuallySolved": 208,
+          "fullCost": 236241,
+          "coldSetup": 65569
+        }
+      }
+    }
+  }
+}

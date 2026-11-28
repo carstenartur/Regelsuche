@@ -301,6 +301,17 @@ lokale Lernregelmatcher erreicht ebenfalls **208** und lässt auf diesen
 Aufgaben keine Lernregel zu.
 [Prospektiver Test, Amortisation und vollständige Beweise](docs/research/prospective-local-tactics/README.md)
 
+Eine zusätzliche **Verfahrenswahl** nutzt die bereits bezahlten Trainingsbeweise.
+Mit 409 Einheiten Zusatzaufwand für den Erwerb erreicht sie **1.003 von 1.024**
+auf dem gemischten Strom und **224 von 256** auf den quadrierten Residuen.
+Die durchgehend benutzte gelernte Reihenfolge erreicht **1.011 und 208**.
+Auf **512 neuen dreistufigen Determinanten** löst die feste gelernte
+Reihenfolge **352** Aufgaben, die Suche mit ungelernter Reihenfolge **341**.
+Die günstigere Verfahrenswahl erreicht dort ebenfalls 341. Ein auf 32 Paaren
+trainierter Selektor kommt mit höherem Aufwand auf dieselben 352 wie die
+feste gelernte Reihenfolge.
+[Auswahlregel, Kosten und einzelne Beweise](docs/research/prospective-method-selection/README.md)
+
 Der qualifizierte autonome Walkthrough bildet aus targetfreien Beobachtungen
 einen parametrisierten Kandidaten, trennt Kandidatenbildung und Prüfung und
 misst anschließend die Wiederverwendung auf zurückgehaltenen Aufgaben. Im hier
