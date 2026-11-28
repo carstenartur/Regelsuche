@@ -4,6 +4,7 @@ import de.regelsuche.math.algorithms.iteration.IterationLimits;
 import de.regelsuche.math.algorithms.modular.QuadraticRootContract;
 import de.regelsuche.math.algorithms.modular.QuadraticRootEvaluation;
 import de.regelsuche.math.algorithms.modular.QuadraticRootNormalization;
+import de.regelsuche.math.algorithms.modular.QuadraticRootObservation;
 import de.regelsuche.math.algorithms.modular.QuadraticRootSearch;
 import de.regelsuche.math.algorithms.modular.QuadraticRootVerifier;
 import de.regelsuche.math.algorithms.modular.SharedPowerPlan;
@@ -36,6 +37,14 @@ public final class QuadraticRootSdk {
             QuadraticRootNormalization.Contract expectedNormalizer, QuadraticRootNormalization.Certificate supplied,
             OptimizationBudget budget, CancellationToken cancellation) {
         return QuadraticRootNormalization.verifyNormalized(expectedRoot, expectedNormalizer, supplied, limits(budget),
+                cancellation::isCancelled);
+    }
+
+    /** Prepare the runtime agreement guard for a source-bound opaque continuation. */
+    public static QuadraticRootObservation.Preparation prepareObservation(QuadraticRootContract expectedRoot,
+            String expectedObserver, QuadraticRootObservation.Certificate supplied,
+            OptimizationBudget budget, CancellationToken cancellation) {
+        return QuadraticRootObservation.prepare(expectedRoot, expectedObserver, supplied, limits(budget),
                 cancellation::isCancelled);
     }
 

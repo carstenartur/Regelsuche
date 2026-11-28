@@ -17,9 +17,9 @@ public final class TableXorLoopInterchange {
         TOTAL_BOUNDED_ACCESSES,
         /** Bounds, base addresses, coefficients, inputs and lookup values stay stable throughout execution. */
         STABLE_READS_AND_BOUNDS,
-        /** Distinct output/position pairs name distinct bytes, disjoint from every source read. */
+        /** Distinct output/position pairs name distinct bytes, disjoint from the inputs, coefficients, table and control data. */
         DISJOINT_OUTPUT_STORAGE,
-        /** Only the declared contraction is observable; no intermediate writes, callbacks or volatile accesses. */
+        /** Only the declared contraction is observable; no observation of intermediate writes, callbacks or volatile accesses. */
         NO_OTHER_OBSERVABLE_EFFECTS
     }
 
