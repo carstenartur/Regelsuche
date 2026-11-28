@@ -1,82 +1,6 @@
 {
-  "training": {
-    "orderingSetup": 13080,
-    "setup": {
-      "acquisition": 11118,
-      "preparation": 1838,
-      "calibration": 0,
-      "load": 533
-    },
-    "fullSupport": {
-      "ADD": {
-        "successful": 25,
-        "failed": 0
-      },
-      "SUB": {
-        "successful": 1,
-        "failed": 0
-      }
-    },
-    "recordedBounds": {
-      "ADD": {
-        "provenSuccessful": 2,
-        "maximumFailed": 0,
-        "exact": false
-      },
-      "SUB": {
-        "provenSuccessful": 1,
-        "maximumFailed": 0,
-        "exact": true
-      }
-    },
-    "inspectedLessons": [
-      0,
-      1,
-      2
-    ],
-    "eligible": [
-      "ADD"
-    ],
-    "panels": {
-      "MIXED": {
-        "choices": {
-          "SUPPORT": {
-            "ORDERED": 1024
-          },
-          "SUPPORT_NATIVE": {
-            "SHARED": 1024
-          },
-          "SUPPORT_ORDERED": {
-            "ORDERED": 1024
-          }
-        },
-        "paidDecisionWork": {
-          "SUPPORT": 3072,
-          "SUPPORT_NATIVE": 3072,
-          "SUPPORT_ORDERED": 3072
-        }
-      },
-      "E": {
-        "choices": {
-          "SUPPORT": {
-            "SHARED": 256
-          },
-          "SUPPORT_NATIVE": {
-            "SHARED": 256
-          },
-          "SUPPORT_ORDERED": {
-            "ORDERED": 256
-          }
-        },
-        "paidDecisionWork": {
-          "SUPPORT": 768,
-          "SUPPORT_NATIVE": 768,
-          "SUPPORT_ORDERED": 768
-        }
-      }
-    },
-    "sourceIdentityWork": 21
-  },
+  "fullReport": "holdout-support-development-full.json.gz",
+  "fullReportSha256": "0a3378db517ae78b768019c990a04dfd823e787ff3f5c3042b346099b088a986",
   "panels": {
     "MIXED": {
       "cases": 1024,
@@ -84,124 +8,21 @@
       "arms": {
         "SUPPORT": {
           "byDeadline": 1003,
-          "local": 1024,
+          "individuallySolved": 1024,
           "fullCost": 534391,
-          "setup": {
-            "acquisition": 11118,
-            "calibration": 0,
-            "load": 533,
-            "preparation": 1838
-          },
-          "selection": 3072,
-          "query": 323324,
-          "verificationWithinQuery": 21248,
-          "replay": 21248,
-          "audit": 173258
+          "coldSetup": 13489
         },
         "SUPPORT_NATIVE": {
           "byDeadline": 847,
-          "local": 1024,
+          "individuallySolved": 1024,
           "fullCost": 630347,
-          "setup": {
-            "acquisition": 11118,
-            "calibration": 0,
-            "load": 533,
-            "preparation": 1838
-          },
-          "selection": 3072,
-          "query": 419280,
-          "verificationWithinQuery": 21248,
-          "replay": 21248,
-          "audit": 173258
+          "coldSetup": 13489
         },
         "SUPPORT_ORDERED": {
           "byDeadline": 1003,
-          "local": 1024,
+          "individuallySolved": 1024,
           "fullCost": 534391,
-          "setup": {
-            "acquisition": 11118,
-            "calibration": 0,
-            "load": 533,
-            "preparation": 1838
-          },
-          "selection": 3072,
-          "query": 323324,
-          "verificationWithinQuery": 21248,
-          "replay": 21248,
-          "audit": 173258
-        }
-      },
-      "choices": {
-        "ORDERED": 1024
-      },
-      "paired": {
-        "SUPPORT_NATIVE": {
-          "counts": {
-            "caseBoth": 1024,
-            "caseRoutedOnly": 0,
-            "caseControlOnly": 0,
-            "caseNeither": 0,
-            "deadlineBoth": 847,
-            "deadlineRoutedOnly": 156,
-            "deadlineControlOnly": 0,
-            "deadlineNeither": 21,
-            "extraRoutedWork": -95956
-          },
-          "exampleIndices": {
-            "routedCheaper": 0,
-            "controlCheaper": 7,
-            "deadlineRoutedOnly": 847
-          }
-        },
-        "SUPPORT_ORDERED": {
-          "counts": {
-            "caseBoth": 1024,
-            "caseRoutedOnly": 0,
-            "caseControlOnly": 0,
-            "caseNeither": 0,
-            "deadlineBoth": 1003,
-            "deadlineRoutedOnly": 0,
-            "deadlineControlOnly": 0,
-            "deadlineNeither": 21,
-            "extraRoutedWork": 0
-          },
-          "exampleIndices": {}
-        }
-      },
-      "pairedByExactCap": {
-        "8192": {
-          "SUPPORT_NATIVE": {
-            "counts": {
-              "caseBoth": 1024,
-              "caseRoutedOnly": 0,
-              "caseControlOnly": 0,
-              "caseNeither": 0,
-              "deadlineBoth": 847,
-              "deadlineRoutedOnly": 156,
-              "deadlineControlOnly": 0,
-              "deadlineNeither": 21,
-              "extraRoutedWork": -95956
-            },
-            "exampleIndices": {
-              "routedCheaper": 0,
-              "controlCheaper": 7,
-              "deadlineRoutedOnly": 847
-            }
-          },
-          "SUPPORT_ORDERED": {
-            "counts": {
-              "caseBoth": 1024,
-              "caseRoutedOnly": 0,
-              "caseControlOnly": 0,
-              "caseNeither": 0,
-              "deadlineBoth": 1003,
-              "deadlineRoutedOnly": 0,
-              "deadlineControlOnly": 0,
-              "deadlineNeither": 21,
-              "extraRoutedWork": 0
-            },
-            "exampleIndices": {}
-          }
+          "coldSetup": 13489
         }
       }
     },
@@ -211,225 +32,21 @@
       "arms": {
         "SUPPORT": {
           "byDeadline": 224,
-          "local": 224,
+          "individuallySolved": 224,
           "fullCost": 182929,
-          "setup": {
-            "acquisition": 11118,
-            "calibration": 0,
-            "load": 533,
-            "preparation": 1838
-          },
-          "selection": 768,
-          "query": 62512,
-          "verificationWithinQuery": 2912,
-          "replay": 2912,
-          "audit": 103248
+          "coldSetup": 13489
         },
         "SUPPORT_NATIVE": {
           "byDeadline": 224,
-          "local": 224,
+          "individuallySolved": 224,
           "fullCost": 182929,
-          "setup": {
-            "acquisition": 11118,
-            "calibration": 0,
-            "load": 533,
-            "preparation": 1838
-          },
-          "selection": 768,
-          "query": 62512,
-          "verificationWithinQuery": 2912,
-          "replay": 2912,
-          "audit": 103248
+          "coldSetup": 13489
         },
         "SUPPORT_ORDERED": {
           "byDeadline": 208,
-          "local": 208,
+          "individuallySolved": 208,
           "fullCost": 184417,
-          "setup": {
-            "acquisition": 11118,
-            "calibration": 0,
-            "load": 533,
-            "preparation": 1838
-          },
-          "selection": 768,
-          "query": 64256,
-          "verificationWithinQuery": 2896,
-          "replay": 2848,
-          "audit": 103056
-        }
-      },
-      "choices": {
-        "SHARED": 256
-      },
-      "paired": {
-        "SUPPORT_NATIVE": {
-          "counts": {
-            "caseBoth": 224,
-            "caseRoutedOnly": 0,
-            "caseControlOnly": 0,
-            "caseNeither": 32,
-            "deadlineBoth": 224,
-            "deadlineRoutedOnly": 0,
-            "deadlineControlOnly": 0,
-            "deadlineNeither": 32,
-            "extraRoutedWork": 0
-          },
-          "exampleIndices": {}
-        },
-        "SUPPORT_ORDERED": {
-          "counts": {
-            "caseBoth": 208,
-            "caseRoutedOnly": 16,
-            "caseControlOnly": 0,
-            "caseNeither": 32,
-            "deadlineBoth": 208,
-            "deadlineRoutedOnly": 16,
-            "deadlineControlOnly": 0,
-            "deadlineNeither": 32,
-            "extraRoutedWork": -1488
-          },
-          "exampleIndices": {
-            "controlCheaper": 0,
-            "routedCheaper": 2,
-            "caseRoutedOnly": 9,
-            "deadlineRoutedOnly": 9
-          }
-        }
-      },
-      "pairedByExactCap": {
-        "256": {
-          "SUPPORT_NATIVE": {
-            "counts": {
-              "caseBoth": 32,
-              "caseRoutedOnly": 0,
-              "caseControlOnly": 0,
-              "caseNeither": 32,
-              "deadlineBoth": 32,
-              "deadlineRoutedOnly": 0,
-              "deadlineControlOnly": 0,
-              "deadlineNeither": 32,
-              "extraRoutedWork": 0
-            },
-            "exampleIndices": {}
-          },
-          "SUPPORT_ORDERED": {
-            "counts": {
-              "caseBoth": 16,
-              "caseRoutedOnly": 16,
-              "caseControlOnly": 0,
-              "caseNeither": 32,
-              "deadlineBoth": 16,
-              "deadlineRoutedOnly": 16,
-              "deadlineControlOnly": 0,
-              "deadlineNeither": 32,
-              "extraRoutedWork": 0
-            },
-            "exampleIndices": {
-              "controlCheaper": 4,
-              "caseRoutedOnly": 9,
-              "deadlineRoutedOnly": 9,
-              "routedCheaper": 9
-            }
-          }
-        },
-        "768": {
-          "SUPPORT_NATIVE": {
-            "counts": {
-              "caseBoth": 64,
-              "caseRoutedOnly": 0,
-              "caseControlOnly": 0,
-              "caseNeither": 0,
-              "deadlineBoth": 64,
-              "deadlineRoutedOnly": 0,
-              "deadlineControlOnly": 0,
-              "deadlineNeither": 0,
-              "extraRoutedWork": 0
-            },
-            "exampleIndices": {}
-          },
-          "SUPPORT_ORDERED": {
-            "counts": {
-              "caseBoth": 64,
-              "caseRoutedOnly": 0,
-              "caseControlOnly": 0,
-              "caseNeither": 0,
-              "deadlineBoth": 64,
-              "deadlineRoutedOnly": 0,
-              "deadlineControlOnly": 0,
-              "deadlineNeither": 0,
-              "extraRoutedWork": -496
-            },
-            "exampleIndices": {
-              "controlCheaper": 1,
-              "routedCheaper": 3
-            }
-          }
-        },
-        "2048": {
-          "SUPPORT_NATIVE": {
-            "counts": {
-              "caseBoth": 64,
-              "caseRoutedOnly": 0,
-              "caseControlOnly": 0,
-              "caseNeither": 0,
-              "deadlineBoth": 64,
-              "deadlineRoutedOnly": 0,
-              "deadlineControlOnly": 0,
-              "deadlineNeither": 0,
-              "extraRoutedWork": 0
-            },
-            "exampleIndices": {}
-          },
-          "SUPPORT_ORDERED": {
-            "counts": {
-              "caseBoth": 64,
-              "caseRoutedOnly": 0,
-              "caseControlOnly": 0,
-              "caseNeither": 0,
-              "deadlineBoth": 64,
-              "deadlineRoutedOnly": 0,
-              "deadlineControlOnly": 0,
-              "deadlineNeither": 0,
-              "extraRoutedWork": -496
-            },
-            "exampleIndices": {
-              "controlCheaper": 6,
-              "routedCheaper": 11
-            }
-          }
-        },
-        "8192": {
-          "SUPPORT_NATIVE": {
-            "counts": {
-              "caseBoth": 64,
-              "caseRoutedOnly": 0,
-              "caseControlOnly": 0,
-              "caseNeither": 0,
-              "deadlineBoth": 64,
-              "deadlineRoutedOnly": 0,
-              "deadlineControlOnly": 0,
-              "deadlineNeither": 0,
-              "extraRoutedWork": 0
-            },
-            "exampleIndices": {}
-          },
-          "SUPPORT_ORDERED": {
-            "counts": {
-              "caseBoth": 64,
-              "caseRoutedOnly": 0,
-              "caseControlOnly": 0,
-              "caseNeither": 0,
-              "deadlineBoth": 64,
-              "deadlineRoutedOnly": 0,
-              "deadlineControlOnly": 0,
-              "deadlineNeither": 0,
-              "extraRoutedWork": -496
-            },
-            "exampleIndices": {
-              "controlCheaper": 0,
-              "routedCheaper": 2
-            }
-          }
+          "coldSetup": 13489
         }
       }
     }

@@ -84,4 +84,4 @@ python3 "$study/verify_support_rows.py" "$work/support0" "$work/support1" F --fr
 python3 "$study/selection_ceiling.py" "$work/primary0/F"
 ```
 
-Each archive contains one panel's mathematical ledgers and its proof paths, with the panel name as the top directory. Extract `F.tar.gz` next to the corresponding `training.json.gz` to compare the archive against a fresh JVM run with the same checker. The manifest gives SHA-256 hashes for the uncompressed bytes from both opposite rotations. [Development archives](development/) · [Frozen F archives and reconciliations](results/)
+The short development verification summaries link to the complete compressed verifier output and its digest. Each panel archive contains its mathematical ledgers and its proof paths, with the panel name as the top directory. Extract `F.tar.gz` next to the corresponding `training.json.gz` to compare the archive against a fresh JVM run with the same checker. The manifest gives SHA-256 hashes for the uncompressed bytes from both opposite rotations. [Development archives](development/) · [Frozen F archives and reconciliations](results/)
