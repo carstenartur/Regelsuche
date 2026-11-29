@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Three reproducible calculations on atomic registry in twisted SrTiO₃, level crossings in a finite Riemann gas and exact certificates for metabolic flux models.">
+  <title>Atomic registry, level crossings and flux certificates · Regelsuche</title>
+  <link rel="stylesheet" href="../stil.css">
+  <style>
+    figure { margin: 1rem 0; }
+    figure img { display: block; max-width: 100%; height: auto; }
+    figcaption { margin-top: .4rem; }
+    @media print { figure { break-inside: avoid; } figure img { max-height: 85mm; } }
+  </style>
+</head>
+<body>
+  <header class="screen-only"><a href="../" hreflang="de">Regelsuche research notes</a> · <a href="index.html" lang="de" hreflang="de">Deutsche Langfassung</a></header>
+  <main><article>
+    <p class="meta">Primachsenraum and Regelsuche · Research note · 29 November 2026</p>
+    <h1>Atomic registry, level crossings and flux certificates</h1>
+    <nav aria-label="Sections">
+      <ul>
+        <li><a href="#registry">Atomic registry in twisted SrTiO₃</a></li>
+        <li><a href="#riemann-gas">The first level crossing in a finite Riemann gas</a></li>
+        <li><a href="#flux-certificates">Flux certificates for two MONGOOSE models</a></li>
+      </ul>
+    </nav>
+
+    <section aria-labelledby="registry">
+      <h2 id="registry">Atomic registry in twisted SrTiO₃</h2>
+      <p>Kim and colleagues studied a SrTiO₃ bilayer with a twist of about 10.4°. Their Figure 1 distinguishes local alignments of like ions within one moiré cell. We reconstructed the corresponding ideal square-lattice cell using rational coordinates. The offset <i>g</i> = 30 in the greedy sequence of prime offsets gives the coincidence index Σ = 2<i>g</i> + 1 = 61. The positive rotation by 2 arctan(1/11) ≈ 10.38886° gives the common lattice a primitive basis (6, −5), (5, 6) in units of the lattice constant. <a href="https://doi.org/10.1021/acsnano.5c11685">Kim et al., <cite>ACS Nano</cite> (2025)</a> · <a href="https://arxiv.org/pdf/2502.20738v1">Authors' preprint, Fig. 1</a> · <a href="../greedy-prime-offsets/Moree-2088-note.pdf">Definition of the greedy sequence</a></p>
+      <figure>
+        <a href="physics/registry.svg"><img src="physics/registry.svg" width="700" height="560" alt="Projected Σ61 cell. Markers identify a Sr/Sr site, a Ti/Ti site, a planar O/O site and a lower-layer Ti site with no upper-layer ion directly above it."></a>
+        <figcaption>Filled dots mark the lower layer and rings mark its rotated copy. The starred site is an example chosen in the ideal cell. Apical oxygen projects onto the Ti position from a different height. <a href="physics/registry.tsv">Exact coordinates and inverse images</a></figcaption>
+      </figure>
+      <p>The calculation tests vertical alignment in two rigid layers. A comparison with layer-resolved, relaxed coordinates for the same Σ61 cell would show how far the projected sites move when the atoms are allowed to relax. That comparison remains open.</p>
+    </section>
+
+    <section aria-labelledby="riemann-gas">
+      <h2 id="riemann-gas">The first level crossing in a finite Riemann gas</h2>
+      <p>In Julia's Riemann gas, a bosonic mode indexed by a prime <i>p</i> has energy <i>E</i><sub>0</sub> ln <i>p</i>. We keep three modes, with primes 2, 127 and 191. An occupation vector <i>a</i> labels the integer <i>n</i> = ∏ <i>p</i><sup><i>a</i><sub><i>p</i></sub></sup> and has energy <i>E</i><sub>0</sub> ln <i>n</i>. We retain the 706 states with <i>n</i> ≤ 191<sup>7</sup> and keep that set fixed while the three dimensionless mode energies vary independently. <a href="https://doi.org/10.1016/0378-4371(94)90008-6">B. L. Julia, <cite>Physica A</cite> 203 (1994), 425–436</a></p>
+      <p>For two states whose occupation vectors differ by <i>d</i>, the Euclidean distance from ω = (ln 2, ln 127, ln 191) to equal energy is |<i>d</i> · ω| / ‖<i>d</i>‖₂. Minimizing this distance over all 248,865 unordered pairs gives a unique first tie, between <strong>2<sup>53</sup> and 191<sup>7</sup></strong>. The radius is approximately <strong>0.00054458065841027</strong>. Rational bounds separate this pair from every competitor. Every smaller perturbation preserves the ordering. At the radius, a perturbation in the direction normal to the equal-energy plane produces the tie. <a href="physics/results.json">Certified interval and perturbation vector</a> · <a href="physics/riemann_states.tsv">List of states</a></p>
+      <p>The radius depends on which changes to the mode energies are allowed. A physical interpretation would require specifying how those energies can vary together in a particular model.</p>
+    </section>
+
+    <section aria-labelledby="flux-certificates">
+      <h2 id="flux-certificates">Flux certificates for two MONGOOSE models</h2>
+      <p>Chindelevitch and colleagues developed MONGOOSE for exact arithmetic in metabolic network analysis. We used their two published teaching networks to test whether an independent program can verify the evidence returned by Regelsuche's linear-programming solver. We fixed the uptake bound at 10 and maximized biomass export under steady-state balance and nonnegative fluxes. <a href="https://cb.csail.mit.edu/mongoose/">MONGOOSE teaching networks</a> · <a href="https://doi.org/10.1038/ncomms5893">Chindelevitch et al., <cite>Nature Communications</cite> (2014)</a></p>
+      <table>
+        <caption>Biomass export under the chosen constraints</caption>
+        <thead><tr><th scope="col">Network and biomass coefficients</th><th scope="col">Exact result</th></tr></thead>
+        <tbody>
+          <tr><td>Toy 1, <i>d</i> = <i>f</i> = 1</td><td>Maximum 5</td></tr>
+          <tr><td>Toy 2, (<i>d</i>, <i>e</i>, <i>f</i>) = (1, 2, 1)</td><td>Maximum 10</td></tr>
+          <tr><td>Toy 2, (<i>d</i>, <i>e</i>, <i>f</i>) = (1, 2, 11/10)</td><td>Maximum 0, with zero flux feasible</td></tr>
+          <tr><td>Same coefficients, export required to be at least 1</td><td>Infeasible</td></tr>
+        </tbody>
+      </table>
+      <p>For each maximum, the checker verifies that a feasible flux reaches the bound given by a dual certificate. For the last case, write the constraints as <i>Av</i> ≤ <i>b</i>. The solver returns rational weights <i>y</i> ≥ 0 with <i>A</i><sup>T</sup><i>y</i> = 0 and <i>b</i><sup>T</sup><i>y</i> = −1. Weighting the original inequalities therefore gives the contradiction 0 ≤ −1. The checker reconstructs the constraints from the source model and checks these identities with exact fractions. SciPy/HiGHS agreed in all four cases. <a href="biology/models.json">Models and scenarios</a> · <a href="biology/results.json">Certificate vectors</a> · <a href="biology/verify_biology.py">Independent checker</a> · <a href="biology/scipy-baseline.json">HiGHS results</a></p>
+    </section>
+
+    <footer>
+      <p>Carsten Hammer initiated the project. Source checks, derivations, code, internal verification and writing used substantial AI assistance. These results have undergone internal checks. External peer review is pending.</p>
+      <p><a href="index.html" hreflang="de">Full research note in German</a> · <a href="anwendungen-nachweis.zip">Reproduction files</a></p>
+    </footer>
+  </article></main>
+</body>
+</html>
