@@ -159,6 +159,15 @@ class RetainedRunWorkbenchBrowserTest {
             review.getByLabel("Prämissen").fill(input.getValue());
             review.getByText("Voraussetzung prüfen", new com.microsoft.playwright.Locator.GetByTextOptions().setExact(true)).click();
             page.waitForSelector("[data-review-guard='" + input.getKey() + "']");
+            var originalPremises = review.locator("[data-review-premises='run']");
+            var supplementalPremises = review.locator("[data-review-premises='supplemental']");
+            assertTrue(originalPremises.isVisible());
+            assertTrue(supplementalPremises.isVisible());
+            assertEquals(input.getValue().isEmpty() ? List.of() : List.of(input.getValue().split("\\n")),
+                supplementalPremises.locator("li").allTextContents());
+            if (input.getValue().isEmpty()) {
+                assertTrue(supplementalPremises.textContent().contains("Keine Prämissen"));
+            }
         }
         page.locator("#workbenchToolGroups summary").click();
         page.locator("#workbenchToolChoice").selectOption("review/PROOF_OBLIGATIONS");
