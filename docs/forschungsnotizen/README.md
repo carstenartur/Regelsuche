@@ -15,7 +15,7 @@ Gemeinsame quadratische Gitterzellen, kleine Divisoren, additive Primzahlmuster,
 
 ## Geprüfte Anwendungen in fünf Fachgebieten
 
-Die Ergänzung vom 29. November 2026 enthält vollständige Gittervergleiche, die ideale Σ61-Geometrie mit chemischer Basis, den zertifizierten Riemann-Gas-Robustheitsradius, chemische Unsicherheitsintervalle und tatsächlich ausgeführte biologische Modelle. Das korrigierte Mimulus-Modell besitzt eine exakt geprüfte Rekurrenz zweiter Ordnung; die direkte Rechnung ist im Vergleich günstiger. Zwei veröffentlichte Stoffwechsel-Lehrnetze liefern unabhängig geprüfte LP-Zeugen. Eine interne mathematische Gegenprüfung präzisiert die Definition erster Exponenten; externe Begutachtung steht weiterhin aus. [Lesefassung](anwendungen/index.html) · [PDF](anwendungen/anwendungen-v1.pdf) · [Programme und Ergebnisdateien](anwendungen/README.md) · [Reproduktionspaket](anwendungen/anwendungen-nachweis.zip)
+Die Ergänzung vom 29. November 2026 enthält vollständige Gittervergleiche, die ideale Σ61-Geometrie mit chemischer Basis, den zertifizierten Riemann-Gas-Robustheitsradius, chemische Unsicherheitsintervalle und tatsächlich ausgeführte biologische Modelle. Das korrigierte Mimulus-Modell besitzt eine exakt geprüfte Rekurrenz zweiter Ordnung; die direkte Rechnung ist im Vergleich günstiger. Zwei veröffentlichte Stoffwechsel-Lehrnetze liefern unabhängig geprüfte LP-Zeugen. Eine interne mathematische Gegenprüfung präzisiert die Definition erster Exponenten; externe Begutachtung steht weiterhin aus. [Lesefassung](anwendungen/index.html) · [Three applications in English](anwendungen/english.html) · [PDF](anwendungen/anwendungen-v1.pdf) · [Programme und Ergebnisdateien](anwendungen/README.md) · [Reproduktionspaket](anwendungen/anwendungen-nachweis.zip)
 
 ## Begleitnotizen
 
@@ -32,7 +32,7 @@ Die Ergänzung vom 29. November 2026 enthält vollständige Gittervergleiche, di
 | Wie schnell wächst die Folge, und wie früh sind fast alle Restklassen besetzt? | [Wachstum und Belegung](wachstum/index.html) | [Wachstum v1](wachstum/wachstum-v1.pdf) |
 | Welche Entscheidungen erzwingen schon Regeln für kleinere Primzahlen? | [Chronologische Zertifikate](chronologie/index.html) | [Chronologie v1](chronologie/chronologie-v1.pdf) |
 | Wie klein ist der mögliche Überschuss bei Verschiebung um drei? | [Datierter Nachtrag zu Golomb–Keller v6](verschiebung-drei/index.html) | [Verschiebung um drei v1](verschiebung-drei/verschiebung-drei-v1.pdf) |
-| Was folgt aus dem quantitativen Siebsatz des OpenAI-Preprints für die Jacobsthal-Funktion? | [Herleitung und Literaturstand](jacobsthal/index.html) | [Jacobsthal v1](jacobsthal/jacobsthal-v1.pdf) |
+| Was folgt aus dem quantitativen Siebsatz des OpenAI-Preprints für die Jacobsthal-Funktion? | [Herleitung und Literaturstand](jacobsthal/index.html) · [English proof sketch](jacobsthal/english.html) | [Jacobsthal v1](jacobsthal/jacobsthal-v1.pdf) |
 
 Die Softwareversuche dokumentieren den [Strukturwert gekoppelter Wurzelprogramme im 381-Bit-Feld](https://github.com/carstenartur/Regelsuche/blob/5639e1af7c7e857b0c439cc3ab821d6c4c579714/docs/research/quadratic-root-programs.md) und den [prospektiven Transfer gelernter Taktiken auf zwei neue Aufgabenfamilien](https://github.com/carstenartur/Regelsuche/blob/5639e1af7c7e857b0c439cc3ab821d6c4c579714/docs/research/prospective-tactic-transfer/README.md).
 
