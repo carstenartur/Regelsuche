@@ -135,7 +135,9 @@
         return step && {candidateId: selected.candidate.stateHash, edge: step.sequence, generation: '',
             rule: step.ruleId, target: step.transformedExpression, application: step.applicationKey};
     }
-    function acceptReview(run, artifact, selection, data, response) {
+    const sameList = (actual, expected) => Array.isArray(actual) && actual.length === expected.length
+        && actual.every((value, index) => value === expected[index]);
+    function acceptReview(run, artifact, selection, data, response, guard = '', premises = []) {
         if (data.schema !== 'regelsuche.retained-candidate-occurrence-review/v1' || data.runId !== run.runId
                 || response.headers.get('X-Regelsuche-Run-Id') !== run.runId || data.candidateId !== selection.candidateId
                 || data.artifactHash !== artifact.contentHash || data.edgeSequence !== selection.edge
@@ -144,6 +146,12 @@
                 || data.ruleInventoryHash !== run.plan.ruleInventoryHash || data.informationBoundaryHash !== run.plan.informationBoundaryHash
                 || !/^sha256:[a-f0-9]{64}$/.test(data.contentHash) || response.headers.get('ETag') !== '"' + data.contentHash.slice(7) + '"') {
             fail('Prüfbeleg gehört nicht zur ausgewählten Ausführung.');
+        }
+        const context = data.supplementalGuardReview;
+        if (!sameList(data.selectedStep.premises, run.input.assumptions)
+            || (guard === '' ? context !== undefined : !context || context.requirement !== guard
+                || !sameList(context.runPremises, run.input.assumptions) || !sameList(context.reviewPremises, premises))) {
+            fail('Prüfbeleg gehört nicht zum angeforderten Annahmekontext.');
         }
         return freeze(data);
     }
