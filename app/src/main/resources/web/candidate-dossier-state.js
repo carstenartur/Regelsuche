@@ -120,7 +120,11 @@
         if (edge && !selectedEdge) fail('Graphkante gehört nicht zum ausgewählten Kandidaten.');
         const source = search.states[0];
         const bridge = data.discoveredBridge.stateHash === candidateId ? data.discoveredBridge : null;
-        return freeze({candidate, source, edges, selectedEdge, bridge,
+        const reviewEdge = selectedEdge || edges.find(e => e.fromStateHash === candidate.parentStateHash
+            && e.applicationKey === candidate.incomingApplicationKey);
+        const reviewSource = reviewEdge && search.states.find(s => s.stateHash === reviewEdge.fromStateHash);
+        if (reviewEdge && (!reviewSource || typeof reviewSource.expression !== 'string')) fail('Quellzustand der Graphkante fehlt.');
+        return freeze({candidate, source, edges, selectedEdge, bridge, reviewEdge, reviewSource,
             capabilityChange: capabilityChange(data, source, candidate, bridge)});
     }
     function occurrenceSelection(selected) {
@@ -130,10 +134,9 @@
                 generation: String(step.generation.sequence), rule: step.generation.ruleId, source: step.generation.sourceExpression,
                 target: step.generation.transformedExpression, application: step.generation.applicationKey};
         }
-        const step = selected.selectedEdge || selected.edges.find(e => e.fromStateHash === selected.candidate.parentStateHash
-            && e.applicationKey === selected.candidate.incomingApplicationKey);
+        const step = selected.reviewEdge;
         return step && {candidateId: selected.candidate.stateHash, edge: step.sequence, generation: '',
-            rule: step.ruleId, target: step.transformedExpression, application: step.applicationKey};
+            rule: step.ruleId, source: selected.reviewSource.expression, target: step.transformedExpression, application: step.applicationKey};
     }
     const sameList = (actual, expected) => Array.isArray(actual) && actual.length === expected.length
         && actual.every((value, index) => value === expected[index]);
@@ -142,7 +145,7 @@
                 || response.headers.get('X-Regelsuche-Run-Id') !== run.runId || data.candidateId !== selection.candidateId
                 || data.artifactHash !== artifact.contentHash || data.edgeSequence !== selection.edge
                 || data.selectedStep.rule !== selection.rule || data.selectedStep.application !== selection.application
-                || data.selectedStep.target !== selection.target || selection.source && data.selectedStep.source !== selection.source
+                || data.selectedStep.target !== selection.target || typeof selection.source !== 'string' || data.selectedStep.source !== selection.source
                 || data.ruleInventoryHash !== run.plan.ruleInventoryHash || data.informationBoundaryHash !== run.plan.informationBoundaryHash
                 || !/^sha256:[a-f0-9]{64}$/.test(data.contentHash) || response.headers.get('ETag') !== '"' + data.contentHash.slice(7) + '"') {
             fail('Prüfbeleg gehört nicht zur ausgewählten Ausführung.');
