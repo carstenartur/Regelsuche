@@ -23,6 +23,17 @@
             }
         }
     }
+    function reviewPremises(parent, kind, label, values) {
+        const group = add(parent, 'div');
+        group.dataset.reviewPremises = kind;
+        add(group, 'h5', label);
+        if (!values.length) {
+            add(group, 'p', 'Keine Prämissen');
+            return;
+        }
+        const list = add(group, 'ul');
+        values.forEach(value => add(list, 'li', value));
+    }
     function show(parent, data, role, raw) {
         const step = data.selectedStep, move = data.radar;
         add(parent, 'h4', labels[role] + ' · ' + step.rule);
@@ -63,6 +74,8 @@
         }
         if (data.supplementalGuardReview) {
             add(parent, 'h4', 'Ergänzender Prüfkontext');
+            reviewPremises(parent, 'run', 'Ursprüngliche Run-Prämissen', data.supplementalGuardReview.runPremises);
+            reviewPremises(parent, 'supplemental', 'Zusätzliche Prüfprämissen', data.supplementalGuardReview.reviewPremises);
             guards(parent, [data.supplementalGuardReview]);
         }
         const more = add(parent, 'details');
@@ -103,6 +116,7 @@
         let epoch = 0;
         async function review(guard = '', premises = []) {
             const token = ++epoch;
+            status.textContent = 'Quellgebundenen Prüfbeleg laden …';
             body.replaceChildren();
             try {
                 const response = await fetch('/api/discovery-runs/' + active.digest + '/candidate-evidence', {method: 'POST',
@@ -114,7 +128,10 @@
                 status.textContent = 'Prüfbeleg ' + data.contentHash;
                 show(body, data, active.role, raw);
             } catch (error) {
-                if (token === epoch && panel.isConnected) status.textContent = 'Prüfung fehlgeschlagen · ' + error.message;
+                if (token === epoch && panel.isConnected) {
+                    body.replaceChildren();
+                    status.textContent = 'Prüfung fehlgeschlagen · ' + error.message;
+                }
             }
         }
         review();
