@@ -169,6 +169,7 @@ class RetainedRunWorkbenchBrowserTest {
                 assertTrue(supplementalPremises.textContent().contains("Keine Prämissen"));
             }
         }
+        verifiesCandidateReviewRepositoryFailureAndRecovery(review);
         page.locator("#workbenchToolGroups summary").click();
         page.locator("#workbenchToolChoice").selectOption("review/PROOF_OBLIGATIONS");
         page.waitForFunction("document.querySelector('#candidateOccurrenceReview')?.textContent.includes('Gleichheitsprüfung · CONFIRMED')");
@@ -189,6 +190,37 @@ class RetainedRunWorkbenchBrowserTest {
         assertEquals(exactUrl,page.url());
         assertTrue((Boolean) page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"),
             () -> String.valueOf(page.evaluate("[document.documentElement.scrollWidth, innerWidth, ...Array.from(document.querySelectorAll('body *')).filter(e => e.getBoundingClientRect().right > innerWidth + 1 || e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX === 'visible').slice(0,24).map(e => [e.tagName,e.id,e.className,Math.round(e.getBoundingClientRect().right),e.scrollWidth,e.clientWidth])]")));
+    }
+
+    private void verifiesCandidateReviewRepositoryFailureAndRecovery(com.microsoft.playwright.Locator review) throws Exception {
+        String runId = page.locator("#retainedRunId").textContent();
+        Path blocker = temporary.resolve("runs-candidate-reviews").resolve(runId.substring(7)).resolve("invalid-entry");
+        String earlier = review.locator("pre").textContent();
+        String earlierHref = review.locator("a[href*='/candidate-evidence/']").getAttribute("href");
+        var action = review.getByText("Voraussetzung prüfen", new com.microsoft.playwright.Locator.GetByTextOptions().setExact(true));
+        review.getByLabel("Zu prüfende Voraussetzung").fill("y != 0");
+        review.getByLabel("Prämissen").fill("y != 0");
+        Files.writeString(blocker, "deliberately invalid repository entry");
+        try {
+            var failed = page.waitForResponse(response -> response.url().endsWith("/candidate-evidence")
+                && response.request().method().equals("POST"), () -> action.click());
+            assertEquals(500, failed.status());
+            var error = new com.fasterxml.jackson.databind.json.JsonMapper().readTree(failed.text());
+            assertEquals("RUN_REPOSITORY_FAILURE", error.path("code").asText());
+            page.waitForFunction("document.querySelector('#candidateOccurrenceReview [role=status]')?.textContent.includes('HTTP 500 · RUN_REPOSITORY_FAILURE')");
+            assertEquals(0, review.locator("pre, [data-review-guard], a[href*='/candidate-evidence/']").count());
+        } finally {
+            Files.deleteIfExists(blocker);
+        }
+        action.click();
+        review.locator("[data-review-guard='TRUE']").waitFor();
+        assertEquals("y != 0", review.locator("[data-review-premises='supplemental'] li").textContent());
+        try (var client = HttpClient.newHttpClient()) {
+            var reopened = client.send(HttpRequest.newBuilder(URI.create(url(earlierHref))).GET().build(),
+                HttpResponse.BodyHandlers.ofString());
+            assertEquals(200, reopened.statusCode(), reopened.body());
+            assertEquals(earlier, reopened.body());
+        }
     }
 
     @Test void reviewsTheFullExtendedGraphBudgetOnANarrowScreen() throws Exception {
