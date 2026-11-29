@@ -93,6 +93,7 @@
     ];
     const contextual = [
         ['Erkunden', 'Gespeicherte Graphkante', 'SEARCH_GRAPH'], ['Erkunden', 'Gespeicherter Schritt', 'PATH_REPLAY'],
+        ['Entdecken', 'Kandidatendossier', 'CANDIDATE_DOSSIERS'],
         ['Entdecken', 'Regel am gespeicherten Vorkommen', 'RULE_RADAR'], ['Prüfen', 'Gebundene Gleichheitsprüfung', 'PROOF_OBLIGATIONS']
     ];
     function updateToolChoices() {

@@ -112,7 +112,8 @@
         add(panel, 'p', 'Eine neue Prüfung verwendet den gespeicherten Schritt und die gebundene Regelrevision.');
         const navigation = add(panel, 'div');
         navigation.className = 'native-replay-controls';
-        for (const [role, label] of Object.entries(labels)) {
+        // The dossier is a navigation destination, not a request for new evidence.
+        for (const [role, label] of Object.entries({CANDIDATE_DOSSIERS: 'Kandidatendossier', ...labels})) {
             const control = button(navigation, label, () => {
                 select(selection.candidateId, String(selection.edge), role, selection.generation);
                 document.querySelector('#candidateOccurrenceReview button[data-review-role="' + role + '"]')?.focus();

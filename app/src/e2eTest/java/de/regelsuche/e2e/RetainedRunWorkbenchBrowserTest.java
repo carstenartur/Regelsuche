@@ -188,6 +188,24 @@ class RetainedRunWorkbenchBrowserTest {
         page.reload();
         page.waitForSelector("#candidateOccurrenceReview [data-review-role='PROOF_OBLIGATIONS'][aria-pressed='true']");
         assertEquals(exactUrl,page.url());
+        review.locator("[data-verification-status='CONFIRMED']").waitFor();
+        // The contextual menu returns to the dossier without dropping the bound occurrence.
+        page.locator("#workbenchToolGroups summary").click();
+        page.locator("#workbenchToolChoice").selectOption("review/CANDIDATE_DOSSIERS");
+        String dossierUrl = exactUrl.replace("artifact=PROOF_OBLIGATIONS", "artifact=CANDIDATE_DOSSIERS");
+        assertEquals(dossierUrl, page.url());
+        assertEquals(candidate, page.locator("#candidateDossierDetail").getAttribute("data-candidate-id"));
+        assertEquals(0, review.locator("pre, [role=status]").count());
+        assertTrue((Boolean) review.locator("[data-review-role='CANDIDATE_DOSSIERS']").evaluate("e => e === document.activeElement"));
+        page.reload();
+        review.locator("[data-review-role='CANDIDATE_DOSSIERS'][aria-pressed='true']").waitFor();
+        assertEquals(dossierUrl, page.url());
+        assertEquals(0, review.locator("pre, [role=status]").count());
+        review.locator("[data-review-role='PROOF_OBLIGATIONS']").focus();
+        page.keyboard().press("Enter");
+        review.locator("[data-verification-status='CONFIRMED']").waitFor();
+        assertEquals(exactUrl, page.url());
+        assertEquals(candidate, page.locator("#candidateDossierDetail").getAttribute("data-candidate-id"));
         assertTrue((Boolean) page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"),
             () -> String.valueOf(page.evaluate("[document.documentElement.scrollWidth, innerWidth, ...Array.from(document.querySelectorAll('body *')).filter(e => e.getBoundingClientRect().right > innerWidth + 1 || e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX === 'visible').slice(0,24).map(e => [e.tagName,e.id,e.className,Math.round(e.getBoundingClientRect().right),e.scrollWidth,e.clientWidth])]")));
     }
@@ -256,6 +274,17 @@ class RetainedRunWorkbenchBrowserTest {
         page.keyboard().press("Enter");
         page.waitForSelector("#nativeReplaySelection");
         assertEquals(id, page.locator("#candidateDossierDetail").getAttribute("data-candidate-id"));
+        String replayUrl = page.url();
+        String generation = page.locator("#nativeReplaySelection").getAttribute("data-generation-sequence");
+        page.locator("[data-review-role='CANDIDATE_DOSSIERS']").focus();
+        page.keyboard().press("Enter");
+        assertEquals(replayUrl.replace("artifact=PATH_REPLAY", "artifact=CANDIDATE_DOSSIERS"), page.url());
+        assertEquals(generation, page.locator("#nativeReplaySelection").getAttribute("data-generation-sequence"));
+        assertEquals(id, page.locator("#candidateDossierDetail").getAttribute("data-candidate-id"));
+        page.locator("[data-review-role='PATH_REPLAY']").focus();
+        page.keyboard().press("Enter");
+        assertEquals(replayUrl, page.url());
+        assertEquals(generation, page.locator("#nativeReplaySelection").getAttribute("data-generation-sequence"));
         assertTrue((Boolean) page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"));
     }
 
