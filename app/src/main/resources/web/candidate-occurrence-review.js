@@ -110,7 +110,7 @@
                 const raw = await response.text();
                 if (token !== epoch || !panel.isConnected) return;
                 if (!response.ok) throw new Error('HTTP ' + response.status + ' · ' + JSON.parse(raw).message);
-                const data = window.RegelsucheCandidateDossierState.acceptReview(active.workspace, artifact, selection, JSON.parse(raw), response);
+                const data = window.RegelsucheCandidateDossierState.acceptReview(active.workspace, artifact, selection, JSON.parse(raw), response, guard, premises);
                 status.textContent = 'Prüfbeleg ' + data.contentHash;
                 show(body, data, active.role, raw);
             } catch (error) {
