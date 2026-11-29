@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Reproduzierbare Anwendungen in Physik, Chemie, Mathematik, Biologie und Informatik: vollständige Gittervergleiche, Robustheit, Populationsrekurrenzen und exakte Stoffwechselzertifikate.">
+  <title>Fünf Fachgebiete: geprüfte Anwendungen und ihre Grenzen · Regelsuche</title>
+  <link rel="stylesheet" href="../stil.css">
+  <style>
+    .equation { padding: .5rem .9rem; background: #edf4f2; overflow-wrap: anywhere; }
+    figure { margin: 1.2rem 0; }
+    figure img { width: 100%; height: auto; }
+    figcaption { font-size: .9em; color: #4b6065; }
+    .compact { font-size: .92em; }
+    @media print {
+      .page-break { break-before: auto; }
+      .meta { font-size: 8.5pt; }
+      .equation { padding: 2mm 3mm; }
+      table { font-size: 9pt; }
+      figure { break-inside: avoid; }
+      figure img { max-height: 74mm; }
+      figcaption { font-size: 9pt; }
+    }
+    @page { @bottom-center { content: counter(page); font-size: 9pt; color: #4b6065; } }
+  </style>
+</head>
+<body>
+<header class="screen-only"><a href="../">Regelsuche · Forschungsnotizen und Preprints</a></header>
+<main><article>
+<p class="meta">Primachsenraum und Regelsuche · Anwendungsprüfung · Fassung 1 vom 29. November 2026</p>
+<h1>Fünf Fachgebiete: geprüfte Anwendungen und ihre Grenzen</h1>
+<p class="screen-only"><a href="english.html" lang="en" hreflang="en">Three applications in English</a> · <a href="anwendungen-v1.pdf">PDF lesen</a> · <a href="anwendungen-nachweis.zip">Quellen und Reproduktion herunterladen</a> · <a href="README.md">Ausführungsanleitung</a></p>
+<p>Die Verbindungen zu anderen Fachgebieten lassen sich an konkreten Modellen prüfen. Diese Notiz ergänzt die <a href="../einordnung/">bisherige fachliche Einordnung</a> um vollständige Vergleichslisten, eine zertifizierte Robustheitsrechnung, veröffentlichte biologische Modelle und eine erneute Prüfung der mathematischen Herleitungen. Alle Zahlen unten stammen aus den beigefügten Programmen oder den jeweils angegebenen Primärquellen.</p>
+<table>
+<caption>Was die neuen Prüfungen leisten</caption>
+<thead><tr><th>Fachgebiet</th><th>Geprüfter Bezug</th><th>Ergebnis und Grenze</th></tr></thead>
+<tbody>
+<tr><td>Physik</td><td>Quadratische Koinzidenzgitter; Riemann-Gas</td><td>Greedy liefert verwendbare Gitterindizes, aber keine bessere vollständige Winkelsuche. Der Kehrwert von κ ist ein exakt definierter Störabstand.</td></tr>
+<tr><td>Chemie</td><td>SrTiO₃-Geometrie; Reaktionsrichtung</td><td>Ideale atomare Koinzidenzen und Unsicherheitsintervalle sind nachgerechnet. Elektronische Eigenschaften und gemessene Flüsse folgen daraus nicht.</td></tr>
+<tr><td>Mathematik</td><td>Jacobsthal, Greedy-Wachstum, erste Exponenten</td><td>Die interne Gegenprüfung findet keinen tragenden Fehler im geprüften Umfang. Eine Definition wird präzisiert; externe Begutachtung steht aus.</td></tr>
+<tr><td>Biologie</td><td>Korrigiertes Mimulus-Modell; Stoffwechselnetze</td><td>Rekurrenz und LP-Zertifikate sind exakt geprüft. Die Parameter und Netzwerke behalten ihren veröffentlichten Modellstatus.</td></tr>
+<tr><td>Informatik</td><td>Unabhängige Prüfung und Wiederverwendung</td><td>Quellengebundene Belege bestehen die Gegenprüfung. Für die beiden Mimulus-Profile ist die direkte Rechnung günstiger.</td></tr>
+</tbody></table>
+
+<h2 id="mathematik">1. Mathematische Gegenprüfung</h2>
+<p>Die Prüfung verfolgt den quantitativen Satz 1.2 des OpenAI-Preprints, die zusätzlichen oberen Siebe, die Inversion zur Jacobsthal-Schranke, die Greedy-Sperrargumente und die Großsieb-Exponenten. Die Ableitungen tragen im geprüften Rahmen weiterhin</p>
+<p class="equation"><i>h</i>(<i>k</i>) ≪ <i>k</i>² / [(log <i>k</i>)<sup>ε</sup>(log log <i>k</i>)²], &nbsp; ε &gt; 0,<br><i>K</i><sub><i>J</i></sub>(<i>X</i>) ≫ √<i>X</i> (log <i>X</i>)<sup>1+δ</sup>, &nbsp; δ &gt; 0.</p>
+<p>Konkrete Werte von ε, δ und den Anfangsschwellen werden damit nicht bestimmt. Der importierte Siebsatz wurde auf seinen genauen Wortlaut und seine Anwendbarkeit geprüft; sein gesamter Beweis und der Lean-Abhängigkeitsbaum wurden nicht neu verifiziert. Eine Dichte-eins-Aussage über Primmoduln bleibt eine solche und wird nicht zu einer Behauptung über jede einzelne Primzahl.</p>
+<p>Beim Kettenbruchkriterium ist nun festgelegt, dass an der ersten Verbesserungsgrenze <em>alle</em> Exponentendifferenzen gewinnender Paare berücksichtigt werden. Bleibt eine Verbesserung aus, ist diese Menge leer. Die <a href="../primachsenrekord/">Fassung 2 der Primachsenrekord-Notiz</a> behebt diese Definitionslücke. Ein zweiter rationaler Logarithmusansatz bestätigt den Konvergenten mit Index 351 und die Ungleichungen für Exponent 31. Der <a href="mathematik/review.md">vollständige interne Prüfbericht</a> nennt Voraussetzungen, Quantoren, Quellen und verbleibende Grenzen; <a href="mathematik/check_review.py">sein zusätzlicher Prüfer</a> ist ausführbar.</p>
+
+<section class="page-break">
+<h2 id="gitter">2. Physik und Materialchemie: Gitter vollständig vergleichen</h2>
+<p>Primitive Darstellungen Σ = <i>a</i>² + <i>b</i>² mit teilerfremden Koordinaten entgegengesetzter Parität beschreiben die klassischen ungeraden Koinzidenzindizes des Quadratgitters. Verschiedene Darstellungen desselben Index können verschiedene Winkel liefern. Der Vergleich zählt deshalb Indizes und Winkel getrennt. Die vollständige Liste wird mit der Teilmenge Σ = 2<i>g</i> + 1 aus der Greedy-Folge verglichen. Das allgemeine Greedy-Faktorgesetz bleibt eine Vermutung; für die hier erzeugten endlichen Listen wird es geprüft. <a href="https://arxiv.org/abs/math/0605222">Baake, Abschnitt 3</a></p>
+<p>Vor der Kandidatensuche wurden die veröffentlichten Zielwerte 5,21° und 10,4° sowie das gleichmäßig festgelegte Raster 1°, 2°, …, 44° definiert. Die Tabelle betrifft dieses Raster und gleiche maximale Zellindizes. Der triviale Index 1 ist ausgeschlossen.</p>
+<table>
+<caption>Gleiche Zellgrenze, mittlerer absoluter Winkelfehler</caption>
+<thead><tr><th>Σ maximal</th><th>Indizes vollständig / Greedy</th><th>Winkel vollständig / Greedy</th><th>Fehler vollständig</th><th>Fehler Greedy</th></tr></thead>
+<tbody>
+<tr><td>61</td><td>9 / 8</td><td>9 / 8</td><td>1,983069°</td><td>2,376587°</td></tr>
+<tr><td>485</td><td>63 / 48</td><td>78 / 61</td><td>0,271320°</td><td>0,360888°</td></tr>
+<tr><td>1.000</td><td>122 / 87</td><td>158 / 116</td><td>0,134824°</td><td>0,199366°</td></tr>
+<tr><td>2.001</td><td>235 / 156</td><td>319 / 218</td><td>0,061389°</td><td>0,108306°</td></tr>
+</tbody></table>
+<p>Weniger Greedy-Kandidaten bedeuten weniger Winkelbewertungen, aber auch ausgelassene Annäherungen. Schon Σ = 29 ist klassisch zulässig, während <i>g</i> = 14 fehlt. Bei gleichem Zellbudget kann die vollständige Menge als Obermenge stets mindestens dieselbe beste Annäherung liefern. Zusätzlich wird ein vorab festgelegtes klassisches Indexpräfix mit gleicher Kandidatenzahl verglichen; auch dort zeigt sich kein durchgängiger Greedy-Vorteil. Die <a href="physics/csl_comparison.tsv">Einzelfälle</a>, <a href="physics/csl_candidates.tsv">Kandidaten</a> und <a href="physics/timings.json">diagnostischen Erzeugungszeiten</a> sind getrennt dokumentiert. Kandidatenzahlen sind keine gemessene Laufzeitersparnis.</p>
+<p>Zwei Bezüge zu publizierten Modellen bleiben konkret: <i>g</i> = 242 liefert Σ = 485 und 2 arctan(1/22) ≈ 5,205124405°, die kommensurable Näherung aus Meng et al. Die Zellseite ist √485 <i>a</i><sub>0</sub>, die Fläche 485 <i>a</i><sub>0</sub>². <i>g</i> = 30 liefert Σ = 61 und 2 arctan(1/11) ≈ 10,388857815°, passend zum in der SrTiO₃-Arbeit verwendeten Σ61-Modell. <a href="https://doi.org/10.1038/s41586-023-05695-4">Meng et al., Nature 615 (2023)</a> · <a href="https://doi.org/10.1021/acsnano.5c11685">Kim et al., ACS Nano 19 (2025)</a></p>
+<p>Für die positive Drehmatrix <i>R</i> = ((60, −11), (11, 60))/61 ist ((6, −5), (5, 6)) eine Basis des gemeinsamen Gitters. Ihre Determinante ist 61; die rational berechneten Urbilder sind ganzzahlig. Die chemische Basis berücksichtigt Sr, Ti und die beiden seitlichen O-Positionen; ein projiziertes apikales O ist geometrisch nicht von Ti zu unterscheiden und wird deshalb nicht als Ti-Atom behandelt. Die Quelle beschreibt Sr-, Ti- und O-CSL als lokale Ausrichtung gleicher Ionen innerhalb einer Moiré-Zelle. Sie gibt keine Tabelle von vier globalen Translationen vor. <a href="https://arxiv.org/abs/2502.20738">Autorenfassung, Fig. 1 und Erläuterung</a></p>
+<figure><img src="physics/registry.svg" alt="Exakt rekonstruierte ideale Sigma61-Zelle mit den projizierten chemischen Positionen und lokalen Koinzidenzen"><figcaption>Eigene ideale Geometrierekonstruktion. <a href="physics/registry.tsv">Rationale Koordinaten</a> und Urbilder werden geprüft. Der gekennzeichnete Punkt ohne Koinzidenz ist ein gewähltes Beispiel. Dreidimensionale Relaxation, Koordinationszahlen, Ladungszustände und Bandstruktur werden nicht aus dieser Zeichnung abgeleitet.</figcaption></figure>
+</section>
+
+<section class="page-break">
+<h2 id="robustheit">3. Physik und Chemie: Was der Kehrwert von κ misst</h2>
+<h3>Riemann-Gas: Abstand zur ersten Entartung</h3>
+<p>Im Riemann-Gas besitzen bosonische Moden die Energien <i>E</i><sub>0</sub> ln <i>p</i>. Ein Besetzungsvektor <i>a</i> hat Energie <i>E</i><sub>0</sub> ln <i>n</i> für <i>n</i> = ∏ <i>p</i><sup><i>a</i><sub><i>p</i></sub></sup>. Die Gesamtteilchenzahl ist variabel. Für eine <em>festgehaltene</em> endliche Zustandsmenge <i>n</i> ≤ <i>X</i> und unabhängig veränderbare dimensionslose Modenenergien ω = (ln <i>p</i>) ergibt sich für eine Paardifferenz <i>d</i>:</p>
+<p class="equation">τ(<i>d</i>) = |<i>d</i> · ω| / ‖<i>d</i>‖₂ = 1/κ(<i>d</i>),<br>δ<sup>∗</sup> = −(<i>d</i> · ω)<i>d</i> / ‖<i>d</i>‖₂²,<br>τ<sub>min</sub> = min τ(<i>d</i>) = 1/<i>K</i><sub><i>P</i></sub>(<i>X</i>).</p>
+<p>Dies folgt durch Projektion auf die Ebene gleicher Paarenergien und Cauchy–Schwarz. Bei jeder Störung unterhalb dieses Radius bleibt die gesamte Energieordnung erhalten. Eine geeignet gerichtete Störung mit genau diesem Radius macht mindestens zwei Zustände entartet; eine weitere Bewegung in derselben Richtung kehrt deren Ordnung um. Ein gemeinsamer positiver Skalierungsfaktor ändert die Ordnung nicht. Andere zulässige Störrichtungen oder gewichtete Normen ergeben andere Abstände. <a href="https://doi.org/10.1016/0378-4371(94)90008-6">Julia, Physica A 203 (1994), Modellgrundlage</a></p>
+<p>Für <i>P</i> = {2, 127, 191} und <i>X</i> = 191⁷ werden alle 248.865 Paare der 706 Zustände mit rationalen Logarithmusschranken geprüft. Das Paar (2⁵³, 191⁷) ist strikt von allen anderen Paaren getrennt. Sein Radius liegt in</p>
+<p class="equation">[0,00054458065841026962807093704461264;<br> 0,00054458065841026962807093704461265].</p>
+<p>Dies ist ein zertifiziertes Ergebnis des angegebenen Modells. Es behauptet weder einen experimentellen Übergang noch eine Übergangswahrscheinlichkeit. Die Zustandsmenge bleibt auch während der Störung die ursprüngliche Menge. <a href="physics/results.json">Intervallzertifikate</a> · <a href="physics/riemann_states.tsv">Alle Zustände</a></p>
+<h3>Chemie: Reaktionsrichtung mit unsicherem Gleichgewicht</h3>
+<p>Bei fester Temperatur und positivem, dimensionslosem Aktivitätenvektor ist <i>D</i> = Δ<sub>r</sub><i>G</i>/(<i>RT</i>) = ν · ln <i>a</i> − ln <i>K</i>. Für eine euklidische Störung ‖δ ln <i>a</i>‖₂ ≤ ρ kann sich <i>D</i> um höchstens ρ‖ν‖₂ verändern. Ein Intervall für <i>K</i> wird zusätzlich durch seine logarithmischen Endpunkte berücksichtigt. Eine sichere Richtung erfordert, dass das gesamte resultierende Intervall dasselbe strikte Vorzeichen hat.</p>
+<p>Tewari, Steckler und Goldberg berichten bei 298,15 K für G6P²⁻ → F6P²⁻ <i>K</i> = 0,285 ± 0,004 und für M6P²⁻ → F6P²⁻ <i>K</i> = 0,99 ± 0,05. Hier wird die angegebene ±-Spanne als <em>Intervallszenario</em> verwendet, ohne sie als garantierte Schranke oder ein bestimmtes Konfidenzniveau umzudeuten. Die nachstehenden Aktivitätsquotienten <i>Q</i> sind ausdrücklich gewählte Beispiele, keine Messdaten. <a href="https://pubmed.ncbi.nlm.nih.gov/3346215/">Primärveröffentlichung, J. Biol. Chem. 263 (1988), 3664–3669</a></p>
+<table>
+<thead><tr><th>Beispiel</th><th>ρ</th><th>Intervall für <i>D</i>, nach außen gerundet</th><th>Folgerung im Szenario</th></tr></thead>
+<tbody>
+<tr><td>G6P, <i>Q</i> = 0,300</td><td>0</td><td>[0,0373557; 0,0654279]</td><td>Rückrichtung begünstigt</td></tr>
+<tr><td>G6P, <i>Q</i> = 0,300</td><td>0,02</td><td>[0,0090715; 0,0937121]</td><td>Rückrichtung weiterhin sicher</td></tr>
+<tr><td>G6P, <i>Q</i> = 0,300</td><td>0,03</td><td>[−0,0050707; 0,1078543]</td><td>Vorzeichen nicht gesichert</td></tr>
+<tr><td>M6P, <i>Q</i> = 1</td><td>0</td><td>[−0,0392208; 0,0618755]</td><td>Bereits ohne Aktivitätsstörung offen</td></tr>
+</tbody></table>
+<p>Im G6P-Beispiel verschiebt die Unsicherheit von <i>K</i> die Gleichgewichtsschwelle von nominal ungefähr 0,03626984 auf ρ<sub>∗</sub> = ln(0,300/0,289)/√2 ≈ 0,02641453. Die Rückrichtung bleibt für <strong>ρ &lt; ρ<sub>∗</sub></strong> durchgängig strikt begünstigt; am exakten Grenzwert ist Gleichgewicht möglich. Die gerundeten Zahlen sind Näherungswerte, keine nach unten gesicherten Störradien. Eine Flussmessung oder ein kinetisches Modell wird dadurch nicht ersetzt. <a href="physics/chemical_scenarios.tsv">Ungerundete Intervallszenarien</a></p>
+</section>
+
+<section class="page-break">
+<h2 id="biologie">4. Biologie: veröffentlichte Modelle tatsächlich ausführen</h2>
+<h3>Mimulus guttatus mit korrigierten Populationsdaten</h3>
+<p>Die Dreizustandsmatrix für Samen, Sämlinge und Rosetten stammt aus DeMarche, Kay und Angert. Für Eagle Meadows 2012 werden die korrigierten Werte <i>G</i> = 0,469, <i>O</i> = 614, <i>F</i> = 0,64, <i>S</i> = 0,179 und <i>R</i> = 8,71 zusammen mit <i>D</i> = 0,534 und <i>A</i> = 0,00067 verwendet. Das Corrigendum berichtigt Fehler bei den mittleren vitalen Raten. <a href="https://doi.org/10.1111/nph.13971">Originalarbeit (2016)</a> · <a href="https://doi.org/10.1111/nph.14768">Corrigendum (2017), Tabelle 1</a></p>
+<p>Die bestehende öffentliche Schnittstelle <code>RecurrenceObservationKrylov</code> ermittelt für die Gesamtpopulation <i>y</i><sub><i>n</i></sub> die universell minimale Rekurrenz</p>
+<p class="equation"><i>y</i><sub><i>n</i>+2</sub> = (307206847/156250000) <i>y</i><sub><i>n</i>+1</sub><br> − (22104310293/50000000000) <i>y</i><sub><i>n</i></sub>.</p>
+<p>Ein unabhängiger Bruchrechner prüft die Matrixidentität <i>wM</i>² = <i>t wM</i> − <i>d w</i> sowie die lineare Unabhängigkeit von <i>w</i> und <i>wM</i>. Damit ist die Ordnung zwei für beliebige rationale Anfangszustände belegt. Alle 80 abgefragten Werte aus vier Starts und zwei Indexprofilen stimmen mit unmittelbarer rationaler Matrixiteration überein. Die größte betrachtete Stufe ist 256. Die als rationale Zahlen dargestellten Dezimalparameter bleiben gerundete biologische Schätzungen; die Rechnung extrapoliert ausdrücklich eine feste Jahresmatrix.</p>
+<h3>Stoffwechsel: exakte Optima und Unzulässigkeit</h3>
+<p>Die beiden veröffentlichten Lehrnetzwerke auf der MONGOOSE-Autorenseite erlauben einen kleinen, vollständig kontrollierbaren Vergleich. Ihre Reaktionen, internen und externen Stoffe und Richtungen sind übernommen; die Aufnahmegrenze <i>v</i><sub>R0</sub> ≤ 10 und die unten genannten Varianten sind festgelegte Versuchsbedingungen. Es handelt sich um Lehrnetzwerke, nicht um die Rekonstruktion eines bestimmten Organismus. Exakte rationale Stoffwechselanalyse besitzt mit MONGOOSE einen etablierten Vorläufer. <a href="https://cb.csail.mit.edu/mongoose/">Modelle und Erläuterungen</a> · <a href="https://doi.org/10.1038/ncomms5893">Chindelevitch et al., Nature Communications 5 (2014)</a></p>
+<p>Aus <i>Sv</i> = 0 und den endlichen Flussgrenzen entsteht das rationale Problem <i>Av</i> ≤ <i>b</i>. <code>LinearProgramSdk.search</code> liefert die tatsächlichen primal-dualen oder Farkas-Zertifikate. Ein zweites Programm prüft sie nur durch exakte Skalarprodukte auf der ursprünglichen Quelle; SciPy/HiGHS dient als zusätzlicher numerischer Vergleich.</p>
+<table>
+<thead><tr><th>Festgelegter Fall</th><th>Exaktes Ergebnis</th><th>HiGHS</th></tr></thead>
+<tbody>
+<tr><td>Netzwerk 1, Biomassekoeffizienten <i>d</i> = <i>f</i> = 1</td><td>Maximum 5, primal-dual belegt</td><td>5</td></tr>
+<tr><td>Netzwerk 2, (<i>d</i>, <i>e</i>, <i>f</i>) = (1, 2, 1)</td><td>Maximum 10, primal-dual belegt</td><td>10</td></tr>
+<tr><td>Netzwerk 2, <i>f</i> = 11/10</td><td>Maximum 0, blockierte Biomasse</td><td>0</td></tr>
+<tr><td>Derselbe Fall mit Biomassefluss ≥ 1</td><td>Unzulässig, Farkas-Beleg</td><td>Unzulässig</td></tr>
+</tbody></table>
+<p>Für den letzten Fall gilt exakt <i>y</i> ≥ 0, <i>A</i>ᵀ<i>y</i> = 0 und <i>b</i>ᵀ<i>y</i> = −1. Ein blockiertes Wachstumsziel und eine unzulässige gesamte Nebenbedingungsmenge werden damit getrennt. Manipulierte Multiplikatoren und geänderte Quellen werden abgewiesen. Ein erschöpftes Suchbudget liefert <code>UNAVAILABLE</code> ohne Zertifikat und keine Behauptung mathematischer Unzulässigkeit. <a href="biology/models.json">Modelle</a> · <a href="biology/results.json">Vollständige Quellen und Zertifikate</a></p>
+</section>
+
+<section class="page-break">
+<h2 id="informatik">5. Informatik: Belege sind nützlich, ein Geschwindigkeitsgewinn ist zu messen</h2>
+<p>Die mathematischen Verfahren bleiben im vorhandenen Regelsuche-Kern. Das LP-Beispiel verwendet die dünne SDK-Schnittstelle; die Rekurrenz verwendet die bereits öffentliche Kern-API. Anwendungsspezifische Parameter, Programme und unabhängige Prüfer liegen bei dieser Forschungsnotiz. Es wurde kein allgemeiner Algorithmus für diese Studie ersetzt.</p>
+<p>Der Mimulus-Vergleich belastet jeden Pfad mit Vorbereitung, Prüfung, vorbereiteten Indizes und sämtlichen Abfragen für vier Anfangszustände. Auch das direkte Verfahren teilt seine vorbereiteten Matrixprojektionen über die Starts. Die Summen lauten:</p>
+<table>
+<thead><tr><th>Abfrageprofil je Start</th><th>Rekurrenz, Gesamtarbeit</th><th>Direkt, Gesamtarbeit</th><th>Gleiche Werte</th></tr></thead>
+<tbody>
+<tr><td>0, 1, …, 10</td><td>2.129</td><td>1.173</td><td>44 von 44</td></tr>
+<tr><td>0, 1, 2, 5, 16, 32, 64, 128, 256</td><td>2.031</td><td>1.726</td><td>36 von 36</td></tr>
+</tbody></table>
+<p>Die direkte Rechnung benötigt in beiden Profilen weniger modellierte Arbeit. Die minimale Rekurrenz ist eine korrekte wiederverwendbare Beschreibung, aber auf diesen Aufgaben kein Effizienzerfolg. Die Arbeitszähler sind keine Bitkomplexitäts- oder Laufzeitmaße. Die separat aufgezeichneten Zeiten sind einzelne Diagnoseläufe; unterschiedliche Arithmetik, Aufwärmung, Imports und Prozessstarts erlauben daraus keinen belastbaren Java/HiGHS-Geschwindigkeitsfaktor. <a href="biology/README.md">Verfahren, Compilerprüfung und Kostengrenzen</a> · <a href="biology/scipy-baseline.json">Numerischer Vergleich</a></p>
+<h3>Reproduktion und Prüfgrenzen</h3>
+<p>Für Gitter, Robustheit und den zusätzlichen Kettenbruchcheck genügt die Python-Standardbibliothek. Das biologische Beispiel benötigt den vollständigen Regelsuche-Checkout, JDK 25, die in seiner Anleitung genannten Jackson-Dateien und für den numerischen Gegencheck SciPy. Die archivierten Ergebnisdateien lassen sich auch unabhängig von der Java-Neuberechnung prüfen.</p>
+<pre><code>python3 docs/forschungsnotizen/anwendungen/physics/reproduce.py
+python3 docs/forschungsnotizen/anwendungen/physics/test_reproduce.py
+python3 docs/forschungsnotizen/anwendungen/mathematik/check_review.py
+python3 docs/forschungsnotizen/anwendungen/biology/verify_biology.py
+bash docs/forschungsnotizen/anwendungen/biology/run.sh</code></pre>
+<p>Die ausführbare Prüfanleitung, genaue Parameter, Ergebnisdateien, Negativkontrollen und Quellen stehen im <a href="README.md">Reproduktionsverzeichnis</a>. Die Datierung und Prüfsummen binden die veröffentlichte Fassung. Die älteren PDF-Versionen bleiben erhalten.</p>
+<p class="meta">Carsten Hammer initiierte das Projekt. Quellenprüfung, Herleitungen, Programme, interne Gegenprüfungen und Redaktion entstanden mit erheblicher KI-Unterstützung. Die analytischen Entwürfe sind nicht durch diesen Prüflauf extern begutachtet. Experimentelle Material- und Populationsvalidierung, eine vollständige organismusspezifische Stoffwechselrekonstruktion und eine allgemeine Überlegenheit der Suchverfahren werden nicht behauptet.</p>
+</section>
+</article></main>
+</body>
+</html>

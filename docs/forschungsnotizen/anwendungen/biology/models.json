@@ -1,0 +1,57 @@
+{
+  "schema": "regelsuche-biology-models-v1",
+  "mimulus": {
+    "id": "eagle-meadows-2012-corrected",
+    "source": "https://doi.org/10.1111/nph.13971",
+    "correction": "https://doi.org/10.1111/nph.14768",
+    "parameter_source": "2017 corrigendum Table 1, Eagle Meadows 2012; D and A from 2016 Methods",
+    "stage_order": ["seed", "seedling", "rosette"],
+    "parameters": {"D": "0.534", "A": "0.00067", "G": "0.469", "O": "614", "F": "0.64", "S": "0.179", "R": "8.71"},
+    "observation": ["1", "1", "1"],
+    "initial_states": [["1", "0", "0"], ["0", "1", "0"], ["0", "0", "1"], ["100", "20", "5"]],
+    "workloads": [
+      {"id": "consecutive", "indices": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]},
+      {"id": "scattered", "indices": [0, 1, 2, 5, 16, 32, 64, 128, 256]}
+    ],
+    "interpretation": "Exact arithmetic on published rounded inputs. Repeating the 2012 matrix is a fixed-environment mathematical extrapolation, not a new biological forecast."
+  },
+  "metabolism": {
+    "source": "https://cb.csail.mit.edu/mongoose/",
+    "paper": "https://doi.org/10.1038/ncomms5893",
+    "scope": "Published illustrative networks Toy model 1 and Toy model 2 from the authors' commentary; not organism reconstructions. Biomass coefficients and bounds below instantiate the published parametric examples for this experiment.",
+    "external_metabolites": ["A[e]", "Biomass[e]"],
+    "networks": [
+      {
+        "id": "toy1",
+        "metabolites": ["A", "B", "C", "D", "F", "Biomass"],
+        "reactions": [
+          {"id": "R0", "equation": "A[e] -> A", "stoichiometry": {"A": "1"}, "lower": "0", "upper": "10"},
+          {"id": "R1", "equation": "A -> B", "stoichiometry": {"A": "-1", "B": "1"}, "lower": "0", "upper": null},
+          {"id": "R2", "equation": "A -> C", "stoichiometry": {"A": "-1", "C": "1"}, "lower": "0", "upper": null},
+          {"id": "R3", "equation": "B -> D", "stoichiometry": {"B": "-1", "D": "1"}, "lower": "0", "upper": null},
+          {"id": "R4", "equation": "C -> F", "stoichiometry": {"C": "-1", "F": "1"}, "lower": "0", "upper": null},
+          {"id": "R5", "equation": "D + F -> Biomass", "stoichiometry": {"D": "-1", "F": "-1", "Biomass": "1"}, "lower": "0", "upper": null},
+          {"id": "ObjR", "equation": "Biomass -> Biomass[e]", "stoichiometry": {"Biomass": "-1"}, "lower": "0", "upper": null}
+        ]
+      },
+      {
+        "id": "toy2",
+        "metabolites": ["A", "B", "C", "D", "E", "F", "Biomass"],
+        "reactions": [
+          {"id": "R0", "equation": "A[e] -> A", "stoichiometry": {"A": "1"}, "lower": "0", "upper": "10"},
+          {"id": "R1", "equation": "A -> B + C", "stoichiometry": {"A": "-1", "B": "1", "C": "1"}, "lower": "0", "upper": null},
+          {"id": "R2", "equation": "B -> D + E", "stoichiometry": {"B": "-1", "D": "1", "E": "1"}, "lower": "0", "upper": null},
+          {"id": "R3", "equation": "C -> E + F", "stoichiometry": {"C": "-1", "E": "1", "F": "1"}, "lower": "0", "upper": null},
+          {"id": "R4", "equation": "D + 2 E + F -> Biomass", "stoichiometry": {"D": "-1", "E": "-2", "F": "-1", "Biomass": "1"}, "lower": "0", "upper": null},
+          {"id": "ObjR", "equation": "Biomass -> Biomass[e]", "stoichiometry": {"Biomass": "-1"}, "lower": "0", "upper": null}
+        ]
+      }
+    ],
+    "scenarios": [
+      {"id": "toy1_growth", "network": "toy1", "objective": "ObjR", "changes": []},
+      {"id": "toy2_growth", "network": "toy2", "objective": "ObjR", "changes": []},
+      {"id": "toy2_blocked", "network": "toy2", "objective": "ObjR", "changes": [{"reaction": "R4", "metabolite": "F", "coefficient": "-11/10"}]},
+      {"id": "toy2_requested_growth", "network": "toy2", "objective": "ObjR", "changes": [{"reaction": "R4", "metabolite": "F", "coefficient": "-11/10"}, {"reaction": "ObjR", "lower": "1"}]}
+    ]
+  }
+}

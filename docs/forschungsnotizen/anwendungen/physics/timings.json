@@ -1,0 +1,168 @@
+{
+  "diagnostic_only": true,
+  "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "repeats": 5,
+  "rows": [
+    {
+      "budget": 61,
+      "strategy": "classical_all",
+      "median_generation_ns": 9864,
+      "median_scoring_46_targets_ns": 83646,
+      "generation_samples_ns": [
+        22404,
+        11537,
+        9835,
+        9374,
+        9864
+      ],
+      "scoring_samples_ns": [
+        98799,
+        100171,
+        83646,
+        83015,
+        83425
+      ]
+    },
+    {
+      "budget": 61,
+      "strategy": "greedy_subset",
+      "median_generation_ns": 28733,
+      "median_scoring_46_targets_ns": 75804,
+      "generation_samples_ns": [
+        43705,
+        33932,
+        28654,
+        28733,
+        28272
+      ],
+      "scoring_samples_ns": [
+        76395,
+        75804,
+        75804,
+        75834,
+        74993
+      ]
+    },
+    {
+      "budget": 485,
+      "strategy": "classical_all",
+      "median_generation_ns": 84738,
+      "median_scoring_46_targets_ns": 674306,
+      "generation_samples_ns": [
+        95894,
+        84738,
+        83987,
+        81803,
+        87001
+      ],
+      "scoring_samples_ns": [
+        674306,
+        676108,
+        670980,
+        670119,
+        903160
+      ]
+    },
+    {
+      "budget": 485,
+      "strategy": "greedy_subset",
+      "median_generation_ns": 704671,
+      "median_scoring_46_targets_ns": 515667,
+      "generation_samples_ns": [
+        736479,
+        691151,
+        704671,
+        684661,
+        842739
+      ],
+      "scoring_samples_ns": [
+        512753,
+        515667,
+        514625,
+        599592,
+        548156
+      ]
+    },
+    {
+      "budget": 1000,
+      "strategy": "classical_all",
+      "median_generation_ns": 183236,
+      "median_scoring_46_targets_ns": 1387869,
+      "generation_samples_ns": [
+        239451,
+        183236,
+        226180,
+        175114,
+        173511
+      ],
+      "scoring_samples_ns": [
+        1460720,
+        1565337,
+        1356562,
+        1356934,
+        1387869
+      ]
+    },
+    {
+      "budget": 1000,
+      "strategy": "greedy_subset",
+      "median_generation_ns": 2716761,
+      "median_scoring_46_targets_ns": 994348,
+      "generation_samples_ns": [
+        2812725,
+        2717171,
+        2669089,
+        2638153,
+        2716761
+      ],
+      "scoring_samples_ns": [
+        1049490,
+        1074107,
+        991263,
+        985093,
+        994348
+      ]
+    },
+    {
+      "budget": 2001,
+      "strategy": "classical_all",
+      "median_generation_ns": 393582,
+      "median_scoring_46_targets_ns": 2725614,
+      "generation_samples_ns": [
+        396527,
+        381224,
+        372040,
+        393582,
+        412210
+      ],
+      "scoring_samples_ns": [
+        2827678,
+        2721218,
+        2725614,
+        2716771,
+        2796902
+      ]
+    },
+    {
+      "budget": 2001,
+      "strategy": "greedy_subset",
+      "median_generation_ns": 11265814,
+      "median_scoring_46_targets_ns": 1903547,
+      "generation_samples_ns": [
+        11002217,
+        11330592,
+        11265814,
+        11110269,
+        11378414
+      ],
+      "scoring_samples_ns": [
+        1903547,
+        1901233,
+        1883546,
+        1961444,
+        1952850
+      ]
+    }
+  ]
+}
