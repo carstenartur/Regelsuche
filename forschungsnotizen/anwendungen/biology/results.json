@@ -1,0 +1,288 @@
+{
+  "schema" : "regelsuche-biology-results-v1",
+  "source_commit" : "2f50f20afea42e0a8a2f7555d52b9ed18f3cd8df",
+  "fixture_sha256" : "5232902d4255585000018fc17745f62827d285f511fbe1c20282c33f497c4f29",
+  "java" : "25.0.5.1+2-LTS",
+  "jackson_databind" : "2.22.4",
+  "input_parse_ns" : 162369216,
+  "mimulus" : {
+    "id" : "eagle-meadows-2012-corrected",
+    "api" : "public math core: RecurrenceObservationKrylov",
+    "source" : {
+      "matrix" : [ [ "141777/500000", "10922139/78125000", "10922139/78125000" ], [ "125223/500000", "9646861/78125000", "9646861/78125000" ], [ "0", "155909/100000", "155909/100000" ] ],
+      "observation" : [ "1", "1", "1" ]
+    },
+    "model_formation_ns" : 18949766,
+    "certificate" : {
+      "source" : {
+        "matrix" : [ [ "141777/500000", "10922139/78125000", "10922139/78125000" ], [ "125223/500000", "9646861/78125000", "9646861/78125000" ], [ "0", "155909/100000", "155909/100000" ] ],
+        "observation" : [ "1", "1", "1" ]
+      },
+      "kind" : "UNIVERSAL_MINIMAL_RECURRENCE",
+      "order" : 2,
+      "coefficients" : [ "-22104310293/50000000000", "307206847/156250000" ],
+      "wM" : [ "267/500", "4555933/2500000", "4555933/2500000" ],
+      "wM2" : [ "759779893059/1250000000000", "2453847775818377/781250000000000", "2453847775818377/781250000000000" ],
+      "minimality_minor_columns" : [ 0, 1 ],
+      "minimality_minor" : "3220933/2500000"
+    },
+    "budget_stop" : {
+      "status" : "BUDGET_INCONCLUSIVE",
+      "has_value" : false
+    },
+    "workloads" : [ {
+      "id" : "consecutive",
+      "indices" : [ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 ],
+      "order" : 2,
+      "starts" : [ {
+        "initial" : [ "1", "0", "0" ],
+        "values_sha256" : "0546bd8e7be4beb9b0991de2d0e8919445e5b5b6c30ed0d2d0139fe5c6807ffa",
+        "direct_equal" : true,
+        "maximum_value_bits" : 272,
+        "recurrence_work" : 127,
+        "direct_work" : 102
+      }, {
+        "initial" : [ "0", "1", "0" ],
+        "values_sha256" : "eceee3961ac685487868397d867f5d47140e646ea5e74fb83795be2d1e602859",
+        "direct_equal" : true,
+        "maximum_value_bits" : 284,
+        "recurrence_work" : 127,
+        "direct_work" : 102
+      }, {
+        "initial" : [ "0", "0", "1" ],
+        "values_sha256" : "eceee3961ac685487868397d867f5d47140e646ea5e74fb83795be2d1e602859",
+        "direct_equal" : true,
+        "maximum_value_bits" : 284,
+        "recurrence_work" : 127,
+        "direct_work" : 102
+      }, {
+        "initial" : [ "100", "20", "5" ],
+        "values_sha256" : "d1920e68650ec12503af9c3d06ec413972c701ec361f61a045805d18836b951f",
+        "direct_equal" : true,
+        "maximum_value_bits" : 284,
+        "recurrence_work" : 127,
+        "direct_work" : 146
+      } ],
+      "recurrence_cost" : {
+        "prepare_and_proof" : 910,
+        "prepare_indices_and_proof" : 711,
+        "total" : 2129,
+        "prepare_ns" : 38351051,
+        "prepare_indices_ns" : 4914501,
+        "queries_ns" : 2902391,
+        "total_ns" : 46167943
+      },
+      "direct_cost" : {
+        "prepare_indices" : 721,
+        "selected_strategy" : "DIRECT",
+        "total" : 1173,
+        "prepare_ns" : 5718140,
+        "queries_ns" : 753394,
+        "total_ns" : 6471534
+      }
+    }, {
+      "id" : "scattered",
+      "indices" : [ 0, 1, 2, 5, 16, 32, 64, 128, 256 ],
+      "order" : 2,
+      "starts" : [ {
+        "initial" : [ "1", "0", "0" ],
+        "values_sha256" : "f7a68066c1e81390e2a71b2daf4f1cf9d27742315093e6b1dc6f954effeb9af7",
+        "direct_equal" : true,
+        "maximum_value_bits" : 7404,
+        "recurrence_work" : 109,
+        "direct_work" : 86
+      }, {
+        "initial" : [ "0", "1", "0" ],
+        "values_sha256" : "ba237775e963f9c97e06ee6e3d625c0e191c73273003b1814977dd13b639b69d",
+        "direct_equal" : true,
+        "maximum_value_bits" : 7415,
+        "recurrence_work" : 109,
+        "direct_work" : 86
+      }, {
+        "initial" : [ "0", "0", "1" ],
+        "values_sha256" : "ba237775e963f9c97e06ee6e3d625c0e191c73273003b1814977dd13b639b69d",
+        "direct_equal" : true,
+        "maximum_value_bits" : 7415,
+        "recurrence_work" : 109,
+        "direct_work" : 86
+      }, {
+        "initial" : [ "100", "20", "5" ],
+        "values_sha256" : "2be7a3c6afed1228a9679dab4f537f61fa066f6ab3a0e90c30f05802c8123127",
+        "direct_equal" : true,
+        "maximum_value_bits" : 7416,
+        "recurrence_work" : 109,
+        "direct_work" : 122
+      } ],
+      "recurrence_cost" : {
+        "prepare_and_proof" : 910,
+        "prepare_indices_and_proof" : 685,
+        "total" : 2031,
+        "prepare_ns" : 3515914,
+        "prepare_indices_ns" : 36403699,
+        "queries_ns" : 34941538,
+        "total_ns" : 74861151
+      },
+      "direct_cost" : {
+        "prepare_indices" : 1346,
+        "selected_strategy" : "DIRECT",
+        "total" : 1726,
+        "prepare_ns" : 4023449,
+        "queries_ns" : 4212743,
+        "total_ns" : 8236192
+      }
+    } ]
+  },
+  "metabolism" : [ {
+    "id" : "toy1_growth",
+    "api" : "LinearProgramSdk.search",
+    "source" : {
+      "A" : [ [ "1", "-1", "-1", "0", "0", "0", "0" ], [ "-1", "1", "1", "0", "0", "0", "0" ], [ "0", "1", "0", "-1", "0", "0", "0" ], [ "0", "-1", "0", "1", "0", "0", "0" ], [ "0", "0", "1", "0", "-1", "0", "0" ], [ "0", "0", "-1", "0", "1", "0", "0" ], [ "0", "0", "0", "1", "0", "-1", "0" ], [ "0", "0", "0", "-1", "0", "1", "0" ], [ "0", "0", "0", "0", "1", "-1", "0" ], [ "0", "0", "0", "0", "-1", "1", "0" ], [ "0", "0", "0", "0", "0", "1", "-1" ], [ "0", "0", "0", "0", "0", "-1", "1" ], [ "-1", "0", "0", "0", "0", "0", "0" ], [ "1", "0", "0", "0", "0", "0", "0" ], [ "0", "-1", "0", "0", "0", "0", "0" ], [ "0", "0", "-1", "0", "0", "0", "0" ], [ "0", "0", "0", "-1", "0", "0", "0" ], [ "0", "0", "0", "0", "-1", "0", "0" ], [ "0", "0", "0", "0", "0", "-1", "0" ], [ "0", "0", "0", "0", "0", "0", "-1" ] ],
+      "b" : [ "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "10", "0", "0", "0", "0", "0", "0" ],
+      "c" : [ "0", "0", "0", "0", "0", "0", "1" ]
+    },
+    "reaction_order" : [ "R0", "R1", "R2", "R3", "R4", "R5", "ObjR" ],
+    "constraint_order" : [ "balance:A:+", "balance:A:-", "balance:B:+", "balance:B:-", "balance:C:+", "balance:C:-", "balance:D:+", "balance:D:-", "balance:F:+", "balance:F:-", "balance:Biomass:+", "balance:Biomass:-", "bound:R0:lower", "bound:R0:upper", "bound:R1:lower", "bound:R2:lower", "bound:R3:lower", "bound:R4:lower", "bound:R5:lower", "bound:ObjR:lower" ],
+    "status" : "VERIFIED",
+    "reason" : "VERIFIED",
+    "model_formation_ns" : 2493705,
+    "search_and_internal_verification_work" : 272798,
+    "search_and_internal_verification_ns" : 36741909,
+    "certificate" : {
+      "kind" : "OPTIMAL",
+      "source" : {
+        "A" : [ [ "1", "-1", "-1", "0", "0", "0", "0" ], [ "-1", "1", "1", "0", "0", "0", "0" ], [ "0", "1", "0", "-1", "0", "0", "0" ], [ "0", "-1", "0", "1", "0", "0", "0" ], [ "0", "0", "1", "0", "-1", "0", "0" ], [ "0", "0", "-1", "0", "1", "0", "0" ], [ "0", "0", "0", "1", "0", "-1", "0" ], [ "0", "0", "0", "-1", "0", "1", "0" ], [ "0", "0", "0", "0", "1", "-1", "0" ], [ "0", "0", "0", "0", "-1", "1", "0" ], [ "0", "0", "0", "0", "0", "1", "-1" ], [ "0", "0", "0", "0", "0", "-1", "1" ], [ "-1", "0", "0", "0", "0", "0", "0" ], [ "1", "0", "0", "0", "0", "0", "0" ], [ "0", "-1", "0", "0", "0", "0", "0" ], [ "0", "0", "-1", "0", "0", "0", "0" ], [ "0", "0", "0", "-1", "0", "0", "0" ], [ "0", "0", "0", "0", "-1", "0", "0" ], [ "0", "0", "0", "0", "0", "-1", "0" ], [ "0", "0", "0", "0", "0", "0", "-1" ] ],
+        "b" : [ "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "10", "0", "0", "0", "0", "0", "0" ],
+        "c" : [ "0", "0", "0", "0", "0", "0", "1" ]
+      },
+      "x" : [ "10", "5", "5", "5", "5", "5", "5" ],
+      "y" : [ "0", "1/2", "0", "1/2", "0", "1/2", "0", "1/2", "0", "1/2", "0", "1", "0", "1/2", "0", "0", "0", "0", "0", "0" ]
+    },
+    "reverification_status" : "VERIFIED",
+    "reverification_work" : 2771,
+    "reverification_ns" : 1706339,
+    "total_formation_search_reverification_ns" : 40941953,
+    "total_search_reverification_work" : 275569,
+    "corrupt_witness_status" : "INVALID",
+    "changed_source_status" : "INVALID",
+    "budget_stop" : {
+      "status" : "UNAVAILABLE",
+      "reason" : "WORK_LIMIT",
+      "work" : 0,
+      "has_certificate" : false
+    }
+  }, {
+    "id" : "toy2_growth",
+    "api" : "LinearProgramSdk.search",
+    "source" : {
+      "A" : [ [ "1", "-1", "0", "0", "0", "0" ], [ "-1", "1", "0", "0", "0", "0" ], [ "0", "1", "-1", "0", "0", "0" ], [ "0", "-1", "1", "0", "0", "0" ], [ "0", "1", "0", "-1", "0", "0" ], [ "0", "-1", "0", "1", "0", "0" ], [ "0", "0", "1", "0", "-1", "0" ], [ "0", "0", "-1", "0", "1", "0" ], [ "0", "0", "1", "1", "-2", "0" ], [ "0", "0", "-1", "-1", "2", "0" ], [ "0", "0", "0", "1", "-1", "0" ], [ "0", "0", "0", "-1", "1", "0" ], [ "0", "0", "0", "0", "1", "-1" ], [ "0", "0", "0", "0", "-1", "1" ], [ "-1", "0", "0", "0", "0", "0" ], [ "1", "0", "0", "0", "0", "0" ], [ "0", "-1", "0", "0", "0", "0" ], [ "0", "0", "-1", "0", "0", "0" ], [ "0", "0", "0", "-1", "0", "0" ], [ "0", "0", "0", "0", "-1", "0" ], [ "0", "0", "0", "0", "0", "-1" ] ],
+      "b" : [ "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "10", "0", "0", "0", "0", "0" ],
+      "c" : [ "0", "0", "0", "0", "0", "1" ]
+    },
+    "reaction_order" : [ "R0", "R1", "R2", "R3", "R4", "ObjR" ],
+    "constraint_order" : [ "balance:A:+", "balance:A:-", "balance:B:+", "balance:B:-", "balance:C:+", "balance:C:-", "balance:D:+", "balance:D:-", "balance:E:+", "balance:E:-", "balance:F:+", "balance:F:-", "balance:Biomass:+", "balance:Biomass:-", "bound:R0:lower", "bound:R0:upper", "bound:R1:lower", "bound:R2:lower", "bound:R3:lower", "bound:R4:lower", "bound:ObjR:lower" ],
+    "status" : "VERIFIED",
+    "reason" : "VERIFIED",
+    "model_formation_ns" : 321434,
+    "search_and_internal_verification_work" : 118081,
+    "search_and_internal_verification_ns" : 14019531,
+    "certificate" : {
+      "kind" : "OPTIMAL",
+      "source" : {
+        "A" : [ [ "1", "-1", "0", "0", "0", "0" ], [ "-1", "1", "0", "0", "0", "0" ], [ "0", "1", "-1", "0", "0", "0" ], [ "0", "-1", "1", "0", "0", "0" ], [ "0", "1", "0", "-1", "0", "0" ], [ "0", "-1", "0", "1", "0", "0" ], [ "0", "0", "1", "0", "-1", "0" ], [ "0", "0", "-1", "0", "1", "0" ], [ "0", "0", "1", "1", "-2", "0" ], [ "0", "0", "-1", "-1", "2", "0" ], [ "0", "0", "0", "1", "-1", "0" ], [ "0", "0", "0", "-1", "1", "0" ], [ "0", "0", "0", "0", "1", "-1" ], [ "0", "0", "0", "0", "-1", "1" ], [ "-1", "0", "0", "0", "0", "0" ], [ "1", "0", "0", "0", "0", "0" ], [ "0", "-1", "0", "0", "0", "0" ], [ "0", "0", "-1", "0", "0", "0" ], [ "0", "0", "0", "-1", "0", "0" ], [ "0", "0", "0", "0", "-1", "0" ], [ "0", "0", "0", "0", "0", "-1" ] ],
+        "b" : [ "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "10", "0", "0", "0", "0", "0" ],
+        "c" : [ "0", "0", "0", "0", "0", "1" ]
+      },
+      "x" : [ "10", "10", "10", "10", "10", "10" ],
+      "y" : [ "0", "1", "0", "1", "0", "0", "0", "1", "0", "0", "0", "0", "0", "1", "0", "1", "0", "0", "0", "0", "0" ]
+    },
+    "reverification_status" : "VERIFIED",
+    "reverification_work" : 2539,
+    "reverification_ns" : 553473,
+    "total_formation_search_reverification_ns" : 14894438,
+    "total_search_reverification_work" : 120620,
+    "corrupt_witness_status" : "INVALID",
+    "changed_source_status" : "INVALID",
+    "budget_stop" : {
+      "status" : "UNAVAILABLE",
+      "reason" : "WORK_LIMIT",
+      "work" : 0,
+      "has_certificate" : false
+    }
+  }, {
+    "id" : "toy2_blocked",
+    "api" : "LinearProgramSdk.search",
+    "source" : {
+      "A" : [ [ "1", "-1", "0", "0", "0", "0" ], [ "-1", "1", "0", "0", "0", "0" ], [ "0", "1", "-1", "0", "0", "0" ], [ "0", "-1", "1", "0", "0", "0" ], [ "0", "1", "0", "-1", "0", "0" ], [ "0", "-1", "0", "1", "0", "0" ], [ "0", "0", "1", "0", "-1", "0" ], [ "0", "0", "-1", "0", "1", "0" ], [ "0", "0", "1", "1", "-2", "0" ], [ "0", "0", "-1", "-1", "2", "0" ], [ "0", "0", "0", "1", "-11/10", "0" ], [ "0", "0", "0", "-1", "11/10", "0" ], [ "0", "0", "0", "0", "1", "-1" ], [ "0", "0", "0", "0", "-1", "1" ], [ "-1", "0", "0", "0", "0", "0" ], [ "1", "0", "0", "0", "0", "0" ], [ "0", "-1", "0", "0", "0", "0" ], [ "0", "0", "-1", "0", "0", "0" ], [ "0", "0", "0", "-1", "0", "0" ], [ "0", "0", "0", "0", "-1", "0" ], [ "0", "0", "0", "0", "0", "-1" ] ],
+      "b" : [ "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "10", "0", "0", "0", "0", "0" ],
+      "c" : [ "0", "0", "0", "0", "0", "1" ]
+    },
+    "reaction_order" : [ "R0", "R1", "R2", "R3", "R4", "ObjR" ],
+    "constraint_order" : [ "balance:A:+", "balance:A:-", "balance:B:+", "balance:B:-", "balance:C:+", "balance:C:-", "balance:D:+", "balance:D:-", "balance:E:+", "balance:E:-", "balance:F:+", "balance:F:-", "balance:Biomass:+", "balance:Biomass:-", "bound:R0:lower", "bound:R0:upper", "bound:R1:lower", "bound:R2:lower", "bound:R3:lower", "bound:R4:lower", "bound:ObjR:lower" ],
+    "status" : "VERIFIED",
+    "reason" : "VERIFIED",
+    "model_formation_ns" : 2797552,
+    "search_and_internal_verification_work" : 127067,
+    "search_and_internal_verification_ns" : 15540261,
+    "certificate" : {
+      "kind" : "OPTIMAL",
+      "source" : {
+        "A" : [ [ "1", "-1", "0", "0", "0", "0" ], [ "-1", "1", "0", "0", "0", "0" ], [ "0", "1", "-1", "0", "0", "0" ], [ "0", "-1", "1", "0", "0", "0" ], [ "0", "1", "0", "-1", "0", "0" ], [ "0", "-1", "0", "1", "0", "0" ], [ "0", "0", "1", "0", "-1", "0" ], [ "0", "0", "-1", "0", "1", "0" ], [ "0", "0", "1", "1", "-2", "0" ], [ "0", "0", "-1", "-1", "2", "0" ], [ "0", "0", "0", "1", "-11/10", "0" ], [ "0", "0", "0", "-1", "11/10", "0" ], [ "0", "0", "0", "0", "1", "-1" ], [ "0", "0", "0", "0", "-1", "1" ], [ "-1", "0", "0", "0", "0", "0" ], [ "1", "0", "0", "0", "0", "0" ], [ "0", "-1", "0", "0", "0", "0" ], [ "0", "0", "-1", "0", "0", "0" ], [ "0", "0", "0", "-1", "0", "0" ], [ "0", "0", "0", "0", "-1", "0" ], [ "0", "0", "0", "0", "0", "-1" ] ],
+        "b" : [ "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "10", "0", "0", "0", "0", "0" ],
+        "c" : [ "0", "0", "0", "0", "0", "1" ]
+      },
+      "x" : [ "0", "0", "0", "0", "0", "0" ],
+      "y" : [ "0", "0", "10", "0", "0", "10", "10", "0", "0", "0", "0", "10", "0", "1", "0", "0", "0", "0", "0", "0", "0" ]
+    },
+    "reverification_status" : "VERIFIED",
+    "reverification_work" : 2539,
+    "reverification_ns" : 443798,
+    "total_formation_search_reverification_ns" : 18781611,
+    "total_search_reverification_work" : 129606,
+    "corrupt_witness_status" : "INVALID",
+    "changed_source_status" : "INVALID",
+    "budget_stop" : {
+      "status" : "UNAVAILABLE",
+      "reason" : "WORK_LIMIT",
+      "work" : 0,
+      "has_certificate" : false
+    }
+  }, {
+    "id" : "toy2_requested_growth",
+    "api" : "LinearProgramSdk.search",
+    "source" : {
+      "A" : [ [ "1", "-1", "0", "0", "0", "0" ], [ "-1", "1", "0", "0", "0", "0" ], [ "0", "1", "-1", "0", "0", "0" ], [ "0", "-1", "1", "0", "0", "0" ], [ "0", "1", "0", "-1", "0", "0" ], [ "0", "-1", "0", "1", "0", "0" ], [ "0", "0", "1", "0", "-1", "0" ], [ "0", "0", "-1", "0", "1", "0" ], [ "0", "0", "1", "1", "-2", "0" ], [ "0", "0", "-1", "-1", "2", "0" ], [ "0", "0", "0", "1", "-11/10", "0" ], [ "0", "0", "0", "-1", "11/10", "0" ], [ "0", "0", "0", "0", "1", "-1" ], [ "0", "0", "0", "0", "-1", "1" ], [ "-1", "0", "0", "0", "0", "0" ], [ "1", "0", "0", "0", "0", "0" ], [ "0", "-1", "0", "0", "0", "0" ], [ "0", "0", "-1", "0", "0", "0" ], [ "0", "0", "0", "-1", "0", "0" ], [ "0", "0", "0", "0", "-1", "0" ], [ "0", "0", "0", "0", "0", "-1" ] ],
+      "b" : [ "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "10", "0", "0", "0", "0", "-1" ],
+      "c" : [ "0", "0", "0", "0", "0", "1" ]
+    },
+    "reaction_order" : [ "R0", "R1", "R2", "R3", "R4", "ObjR" ],
+    "constraint_order" : [ "balance:A:+", "balance:A:-", "balance:B:+", "balance:B:-", "balance:C:+", "balance:C:-", "balance:D:+", "balance:D:-", "balance:E:+", "balance:E:-", "balance:F:+", "balance:F:-", "balance:Biomass:+", "balance:Biomass:-", "bound:R0:lower", "bound:R0:upper", "bound:R1:lower", "bound:R2:lower", "bound:R3:lower", "bound:R4:lower", "bound:ObjR:lower" ],
+    "status" : "VERIFIED",
+    "reason" : "VERIFIED",
+    "model_formation_ns" : 573634,
+    "search_and_internal_verification_work" : 129383,
+    "search_and_internal_verification_ns" : 11733038,
+    "certificate" : {
+      "kind" : "INFEASIBLE",
+      "source" : {
+        "A" : [ [ "1", "-1", "0", "0", "0", "0" ], [ "-1", "1", "0", "0", "0", "0" ], [ "0", "1", "-1", "0", "0", "0" ], [ "0", "-1", "1", "0", "0", "0" ], [ "0", "1", "0", "-1", "0", "0" ], [ "0", "-1", "0", "1", "0", "0" ], [ "0", "0", "1", "0", "-1", "0" ], [ "0", "0", "-1", "0", "1", "0" ], [ "0", "0", "1", "1", "-2", "0" ], [ "0", "0", "-1", "-1", "2", "0" ], [ "0", "0", "0", "1", "-11/10", "0" ], [ "0", "0", "0", "-1", "11/10", "0" ], [ "0", "0", "0", "0", "1", "-1" ], [ "0", "0", "0", "0", "-1", "1" ], [ "-1", "0", "0", "0", "0", "0" ], [ "1", "0", "0", "0", "0", "0" ], [ "0", "-1", "0", "0", "0", "0" ], [ "0", "0", "-1", "0", "0", "0" ], [ "0", "0", "0", "-1", "0", "0" ], [ "0", "0", "0", "0", "-1", "0" ], [ "0", "0", "0", "0", "0", "-1" ] ],
+        "b" : [ "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "10", "0", "0", "0", "0", "-1" ],
+        "c" : [ "0", "0", "0", "0", "0", "1" ]
+      },
+      "y" : [ "0", "0", "10", "0", "0", "10", "10", "0", "0", "0", "0", "10", "0", "1", "0", "0", "0", "0", "0", "0", "1" ]
+    },
+    "reverification_status" : "VERIFIED",
+    "reverification_work" : 1393,
+    "reverification_ns" : 193922,
+    "total_formation_search_reverification_ns" : 12500594,
+    "total_search_reverification_work" : 130776,
+    "corrupt_witness_status" : "INVALID",
+    "changed_source_status" : "INVALID",
+    "budget_stop" : {
+      "status" : "UNAVAILABLE",
+      "reason" : "WORK_LIMIT",
+      "work" : 0,
+      "has_certificate" : false
+    }
+  } ],
+  "consumer_total_before_serialization_ns" : 439056992
+}

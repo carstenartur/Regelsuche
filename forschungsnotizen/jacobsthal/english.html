@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An English proof sketch of a uniform logarithmic saving for Jacobsthal’s function, deduced from a quantitative sieve estimate.">
+  <title>A logarithmic saving for Jacobsthal’s function · Regelsuche</title>
+  <link rel="stylesheet" href="../stil.css">
+  <link rel="alternate" hreflang="de" href="index.html">
+</head>
+<body>
+  <header class="screen-only"><a href="../">Regelsuche research notes</a> · <a href="index.html" hreflang="de">Full German note</a></header>
+  <main>
+    <article>
+      <p class="meta">Primachsenraum · Working draft · English proof sketch, 29 November 2026</p>
+      <h1>A logarithmic saving for Jacobsthal’s function</h1>
+      <p>Let <i>h</i>(<i>k</i>) be the least length such that every interval of that many consecutive integers contains an integer coprime to <i>m</i>, for every positive integer <i>m</i> with at most <i>k</i> distinct prime divisors. The draft deduces from Theorem 1.2 of OpenAI’s preprint that, for some absolute constants <i>C</i>, <i>ε</i> &gt; 0 and all sufficiently large <i>k</i>,</p>
+      <p><strong><i>h</i>(<i>k</i>) ≤ <i>C k</i>² / [(log <i>k</i>)<sup><i>ε</i></sup> (log log <i>k</i>)²].</strong></p>
+      <p>Theorem 1.1 of the preprint gives <i>h</i>(<i>k</i>) ≪ <i>k</i>²/(log log(3<i>k</i>))². The extra power of log <i>k</i> comes from moving the cutoff beyond the range of Theorem 1.2. All logarithms are natural.</p>
+
+      <h2 id="proof">Derivation of the logarithmic saving</h2>
+      <p><strong>Initial count.</strong> Translate an interval of length <i>Y</i> to {1,…,<i>Y</i>}. Each prime divisor of <i>m</i> forbids one residue class. Choose <i>z</i> &gt; e so that (<i>z</i>/log <i>z</i>)² = <i>Y</i>. Prescribe one class at every prime up to <i>z</i>, choosing freely for primes not dividing <i>m</i>. Theorem 1.2 and Mertens’ product estimate leave at least <i>c</i><sub>0</sub><i>D</i> positions, where <i>D</i> = <i>Y</i> log log <i>Y</i> / (log <i>Y</i>)² and <i>c</i><sub>0</sub> &gt; 0 is absolute.</p>
+
+      <p><strong>Raise the cutoff.</strong> Put <i>W</i> = <i>z</i>(log <i>Y</i>)<sup><i>δ</i></sup>, with 0 &lt; <i>δ</i> ≤ 1. For a prime <i>z</i> &lt; <i>q</i> ≤ <i>W</i>, write its forbidden class as <i>n</i> = <i>a</i> + <i>qt</i>. The parameter <i>t</i> ranges over <i>H</i> = <i>Y</i>/<i>q</i> + O(1) consecutive integers. For every prime <i>r</i> ≤ <i>H</i><sup>1/32</sup> we have <i>r</i> &lt; <i>z</i>, so survivors avoid one class modulo <i>r</i> in this parameter. The one-dimensional upper sieve bounds their number by O(<i>H</i>/log <i>H</i>). Indeed, the Chinese remainder theorem gives a count <i>H</i>/<i>d</i> + O(1) for each squarefree intersection. Summing the errors up to √<i>H</i> costs O(√<i>H</i>), and Theorem 18.11(a) of Koukoulopoulos with sieve parameter 16 gives the bound.</p>
+      <p>Thus a class at <i>q</i> removes at most O(<i>Y</i>/(<i>q</i> log <i>Y</i>)) positions. By Chebyshev’s bound, the reciprocal primes in each dyadic interval (<i>v</i>, 2<i>v</i>] with <i>v</i> ≥ <i>z</i> sum to O(1/log <i>Y</i>). Summing over the intervals up to <i>W</i>, the total loss is at most <i>C</i><sub>1</sub><i>Y</i>(1 + <i>δ</i> log log <i>Y</i>)/(log <i>Y</i>)², with <i>C</i><sub>1</sub> independent of <i>δ</i>. Fix <i>δ</i> &lt; min(1, <i>c</i><sub>0</sub>/(4<i>C</i><sub>1</sub>)). At least <i>c</i><sub>0</sub><i>D</i>/2 positions remain for large <i>Y</i>.</p>
+
+      <p><strong>Count the remaining prime divisors.</strong> For each <i>q</i> &gt; <i>W</i> dividing <i>m</i>, enlarge its parameter interval to ⌈<i>Y</i>/<i>W</i>⌉ + 2 integers. The same upper sieve bounds the loss by O(<i>Y</i>/(<i>W</i> log <i>Y</i>)), uniformly even for <i>q</i> &gt; <i>Y</i>. Since <i>z</i> ∼ ½√<i>Y</i> log <i>Y</i>, the total for at most <i>k</i> divisors is below <i>c</i><sub>0</sub><i>D</i>/2 whenever <i>k</i> ≤ <i>c</i>√<i>Y</i> (log <i>Y</i>)<sup><i>δ</i></sup> log log <i>Y</i> for sufficiently small absolute <i>c</i> &gt; 0. Some position is therefore coprime to <i>m</i>. Taking <i>Y</i> = ⌈<i>A k</i>² / [(log <i>k</i>)<sup>2<i>δ</i></sup> (log log <i>k</i>)²]⌉ with sufficiently large fixed <i>A</i> gives <i>ε</i> = 2<i>δ</i>.</p>
+
+      <h2>Sources and open question</h2>
+      <p>Is this uniform extra power of log <i>k</i> already in the literature? The exponent here is unspecified. The derivation and writing used substantial AI assistance. Independent mathematical review and formal verification of this additional factor remain open.</p>
+      <ul>
+        <li>OpenAI, <cite>A quadratic bound for Jacobsthal’s function</cite> (2026). <a href="https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/A-quadratic-bound-for-Jacobsthals-function-September-25-2026/build/sections/introduction.tex">Theorems 1.1 and 1.2 and the definition of their parameters</a>.</li>
+        <li>D. Koukoulopoulos, <cite>The Distribution of Prime Numbers</cite>, Graduate Studies in Mathematics 203. <a href="https://dms.umontreal.ca/~koukoulo/documents/publications/primes.pdf#page=201">Theorem 18.11 in the author’s copy</a>.</li>
+      </ul>
+    </article>
+  </main>
+</body>
+</html>
