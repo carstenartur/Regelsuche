@@ -35,6 +35,38 @@ window.candidateDossierStateControls = async function (run, artifact) {
     const foreignEdge = decoded.content.search.transitions.find(edge => edge.toStateHash !== bridgeId);
     reject(() => api.selection(decoded, bridgeId, String(foreignEdge.sequence)), 'edge from another candidate accepted');
 
+    // Correlation fixtures only: a receipt must name the exact edge source, not the run root.
+    const occurrence = api.occurrenceSelection(initial);
+    const edge = initial.edges.find(e => e.sequence === occurrence.edge);
+    const edgeSource = decoded.content.search.states.find(s => s.stateHash === edge.fromStateHash);
+    check(occurrence.source === edgeSource.expression, 'default frozen occurrence lost its source');
+    check(api.occurrenceSelection(api.selection(decoded, bridgeId, String(edge.sequence))).source === edgeSource.expression,
+        'explicit frozen occurrence lost its source');
+    const hash = 'sha256:' + 'a'.repeat(64);
+    const response = {headers: {get: name => name === 'ETag' ? '"' + hash.slice(7) + '"' : run.runId}};
+    const receipt = {schema: 'regelsuche.retained-candidate-occurrence-review/v1', runId: run.runId,
+        candidateId: occurrence.candidateId, artifactHash: decoded.contentHash, edgeSequence: occurrence.edge,
+        selectedStep: {rule: occurrence.rule, application: occurrence.application, target: occurrence.target,
+            source: edgeSource.expression, premises: run.input.assumptions},
+        ruleInventoryHash: run.plan.ruleInventoryHash, informationBoundaryHash: run.plan.informationBoundaryHash,
+        contentHash: hash};
+    check(api.acceptReview(run, decoded, occurrence, receipt, response) === receipt, 'exact frozen source rejected');
+    reject(() => api.acceptReview(run, decoded, occurrence, {...receipt,
+        selectedStep: {...receipt.selectedStep, source: 'foreign source'}}, response), 'foreign frozen source accepted');
+    reject(() => api.acceptReview(run, decoded, {...occurrence, source: undefined}, receipt, response), 'unbound source accepted');
+
+    // Two-step fixture distinguishes the immediate predecessor from the overall source.
+    const deep = {content: {schema: api.schema, discoveredBridge: {stateHash: 'other'},
+        search: {states: [{stateHash: 'root', depth: 0, expression: 'x+0+0'},
+            {stateHash: 'middle', depth: 1, expression: 'x+0'},
+            {stateHash: 'end', depth: 2, expression: 'x', parentStateHash: 'middle', incomingApplicationKey: 'app'}],
+        transitions: [{sequence: 2, fromStateHash: 'middle', toStateHash: 'end',
+            ruleId: 'rule', applicationKey: 'app', transformedExpression: 'x'}]}}};
+    check(api.occurrenceSelection(api.selection(deep, 'end')).source === 'x+0', 'deep occurrence used the run root');
+    check(api.occurrenceSelection(api.selection(deep, 'end', '2')).source === 'x+0', 'explicit deep occurrence used the run root');
+    reject(() => api.selection({...deep, content: {...deep.content, search: {...deep.content.search,
+        states: deep.content.search.states.filter(s => s.stateHash !== 'middle')}}}, 'end'), 'missing edge source accepted');
+
     let finishSlow, failSlow;
     const store = api.createStore(() => new Promise(resolve => { finishSlow = resolve; }));
     const slow = store.open(run);
