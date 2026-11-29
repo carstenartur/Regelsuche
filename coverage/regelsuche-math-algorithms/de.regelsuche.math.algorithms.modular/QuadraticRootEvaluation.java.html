@@ -62,7 +62,7 @@ public final class QuadraticRootEvaluation {
 <span class="fc" id="L62">        return execute(contract.modulus(), program, a, b, g, new CertificateWork(limits, cancellation));</span>
     }
 
-    private static Result execute(BigInteger p, QuadraticRootProgram program, BigInteger a, BigInteger b,
+    static Result execute(BigInteger p, QuadraticRootProgram program, BigInteger a, BigInteger b,
             BigInteger g, CertificateWork work) {
 <span class="fc" id="L67">        long words = SharedPowerVerifier.words(p);</span>
 <span class="fc" id="L68">        work.charge(1L + 4 * words * words);</span>

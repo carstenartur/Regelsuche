@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ProofSupportedOrdering.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-learning</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.evolution</a> &gt; <span class="el_source">ProofSupportedOrdering.java</span></div><h1>ProofSupportedOrdering.java</h1><pre class="source lang-java linenums">package de.regelsuche.evolution;
+
+import de.regelsuche.ast.BinaryExpr;
+import de.regelsuche.ast.Expr;
+import de.regelsuche.ast.ExpressionIdentity;
+import de.regelsuche.ast.FunctionExpr;
+import de.regelsuche.ast.NumberExpr;
+import de.regelsuche.ast.VariableExpr;
+import de.regelsuche.evolution.PrimitiveMethodSelector.Method;
+import de.regelsuche.retention.RetainedGraph;
+import de.regelsuche.retention.RetainedOperation;
+import de.regelsuche.search.moves.NativeNodeCountObjective;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.TreeMap;
+
+/** Admit learned primitive ordering when training proofs support the input's outer operator. */
+public final class ProofSupportedOrdering {
+    public record Support(int provenSuccessful, int maximumFailed, boolean exact) {
+<span class="fc" id="L26">        public Support {</span>
+<span class="pc bpc" id="L27" title="4 of 14 branches missed.">            if (provenSuccessful &lt; 0 || maximumFailed &lt; 0 || (provenSuccessful == 0 &amp;&amp; maximumFailed == 0)</span>
+                    || (!exact &amp;&amp; (provenSuccessful &lt; 2 || provenSuccessful &lt;= maximumFailed)))
+<span class="fc" id="L29">                throw new IllegalArgumentException(&quot;invalid proof-support bounds&quot;);</span>
+<span class="fc" id="L30">        }</span>
+<span class="fc bfc" id="L31" title="All 4 branches covered.">        boolean qualifies() { return provenSuccessful &gt;= 2 &amp;&amp; provenSuccessful &gt; maximumFailed; }</span>
+    }
+
+    public record Model(LearnedPrimitiveOrdering.Model ordering, Map&lt;String,Support&gt; support) {
+<span class="fc" id="L35">        public Model {</span>
+<span class="fc" id="L36">            Objects.requireNonNull(ordering);</span>
+<span class="fc" id="L37">            var sorted = new TreeMap&lt;String,Support&gt;();</span>
+<span class="fc" id="L38">            support.forEach((root, row) -&gt; {</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">                if (!validRoot(root)) throw new IllegalArgumentException(&quot;unknown root category&quot;);</span>
+<span class="fc" id="L40">                sorted.put(root, Objects.requireNonNull(row));</span>
+<span class="fc" id="L41">            });</span>
+<span class="fc" id="L42">            support = Collections.unmodifiableMap(sorted);</span>
+<span class="fc" id="L43">        }</span>
+    }
+
+<span class="fc" id="L46">    public record Lesson(int index, String root, boolean solved, boolean primitiveProof, boolean inspected, int representative,</span>
+            long identityWork) {}
+    public record Fit(Model model, LearnedPrimitiveOrdering.Fit ordering, long formationWork, List&lt;Lesson&gt; lessons) {
+<span class="fc" id="L49">        public Fit { lessons = List.copyOf(lessons); }</span>
+    }
+
+    // Equal sources always share this shallow key. A bucket of similarly shaped sources can still
+    // require pairwise comparisons; only the final native equality check establishes a duplicate.
+<span class="fc" id="L54">    private record Shape(String root, String left, String right) {}</span>
+
+    private static final class TrainingRow {
+        final int index;
+        final Expr source;
+        final String root;
+        final boolean solved, proved;
+<span class="fc" id="L61">        int representative = -1;</span>
+        long identityWork;
+
+<span class="fc" id="L64">        TrainingRow(int index, Expr source, String root, LearnedPrimitiveOrdering.Lesson lesson) {</span>
+<span class="fc" id="L65">            this.index = index;</span>
+<span class="fc" id="L66">            this.source = source;</span>
+<span class="fc" id="L67">            this.root = root;</span>
+<span class="fc" id="L68">            solved = lesson.solved();</span>
+<span class="fc bfc" id="L69" title="All 4 branches covered.">            proved = solved &amp;&amp; !lesson.rules().isEmpty();</span>
+<span class="fc" id="L70">        }</span>
+        Lesson receipt() {
+<span class="fc bfc" id="L72" title="All 2 branches covered.">            return new Lesson(index, root, solved, proved, representative &gt;= 0, representative, identityWork);</span>
+        }
+    }
+
+<span class="fc" id="L76">    private static final class Group {</span>
+<span class="fc" id="L77">        final List&lt;TrainingRow&gt; rows = new ArrayList&lt;&gt;();</span>
+        int failureRows;
+    }
+
+    private static final class IdentityCost implements ExpressionIdentity.Work {
+        long units;
+<span class="fc" id="L83">        public void chargeIdentity(long work) { units = Math.addExact(units, work); }</span>
+<span class="fc" id="L84">        public void checkIdentityScratch(long references, long characters) {}</span>
+<span class="nc" id="L85">        public void retainedReferences(RetainedGraph.Visitor visitor) {}</span>
+    }
+
+    private final CheckedSchemaTaskSolver nativeSolver;
+    private final LearnedPrimitiveOrdering ordered;
+    private final Set&lt;String&gt; supported;
+    private final long loadWork;
+
+<span class="fc" id="L93">    private ProofSupportedOrdering(EvolutionGenome genome, Model model) {</span>
+<span class="fc" id="L94">        ordered = LearnedPrimitiveOrdering.load(genome, model.ordering());</span>
+<span class="fc" id="L95">        nativeSolver = TypedLearnedMoveInventory.primitives(genome).newTaskSolver();</span>
+<span class="fc" id="L96">        var admitted = new HashSet&lt;String&gt;();</span>
+<span class="fc" id="L97">        long work = 2;</span>
+<span class="fc bfc" id="L98" title="All 2 branches covered.">        for (var entry : model.support().entrySet()) {</span>
+            // Read and validate the class and its counters, compare the two bounds, build the decision set.
+<span class="fc" id="L100">            work = Math.addExact(work, entry.getKey().length() + 6L);</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">            if (entry.getValue().qualifies()) admitted.add(entry.getKey());</span>
+<span class="fc" id="L102">        }</span>
+<span class="fc" id="L103">        supported = Set.copyOf(admitted);</span>
+<span class="fc" id="L104">        loadWork = Math.addExact(ordered.loadWork() + nativeSolver.preparationWork(), work + admitted.size());</span>
+<span class="fc" id="L105">    }</span>
+
+    public static ProofSupportedOrdering load(EvolutionGenome genome, Model model) {
+<span class="fc" id="L108">        return new ProofSupportedOrdering(genome, model);</span>
+    }
+<span class="fc" id="L110">    public long loadWork() { return loadWork; }</span>
+<span class="fc" id="L111">    public long orderingLoadWork() { return ordered.loadWork(); }</span>
+
+    public static Fit fit(EvolutionGenome genome, List&lt;CheckedSchemaTaskSolver.Task&gt; tasks) {
+<span class="fc" id="L114">        var snapshot = List.copyOf(tasks);</span>
+<span class="fc bfc" id="L115" title="All 2 branches covered.">        for (var task : snapshot) {</span>
+<span class="pc bpc" id="L116" title="1 of 2 branches missed.">            if (task.goal().objective() != NativeNodeCountObjective.INSTANCE)</span>
+<span class="nc" id="L117">                throw new IllegalArgumentException(&quot;native node-count lessons required&quot;);</span>
+<span class="fc" id="L118">        }</span>
+<span class="fc" id="L119">        var ordering = LearnedPrimitiveOrdering.fit(genome, snapshot);</span>
+<span class="fc" id="L120">        var training = groupRows(snapshot, ordering);</span>
+<span class="fc" id="L121">        var identities = new IdentityCost();</span>
+<span class="fc" id="L122">        var support = new TreeMap&lt;String,Support&gt;();</span>
+<span class="fc" id="L123">        long work = training.work();</span>
+<span class="fc bfc" id="L124" title="All 2 branches covered.">        for (var entry : training.groups().entrySet()) {</span>
+<span class="fc" id="L125">            var counted = countSupport(entry.getValue(), identities, work);</span>
+<span class="fc" id="L126">            var bounds = counted.support();</span>
+<span class="fc" id="L127">            support.put(entry.getKey(), bounds);</span>
+<span class="fc bfc" id="L128" title="All 2 branches covered.">            work = Math.addExact(counted.work(), (bounds.exact() ? 8L : 7L) + entry.getKey().length());</span>
+<span class="fc" id="L129">        }</span>
+<span class="fc" id="L130">        var lessons = training.rows().stream().map(TrainingRow::receipt).toList();</span>
+<span class="fc" id="L131">        return new Fit(new Model(ordering.model(), support), ordering,</span>
+<span class="fc" id="L132">            Math.addExact(work + 2L * training.rows().size(), identities.units), lessons);</span>
+    }
+
+<span class="fc" id="L135">    private record TrainingGroups(List&lt;TrainingRow&gt; rows, Map&lt;String,Group&gt; groups, long work) {}</span>
+<span class="fc" id="L136">    private record CountedSupport(Support support, long work) {}</span>
+
+    private static TrainingGroups groupRows(List&lt;CheckedSchemaTaskSolver.Task&gt; snapshot,
+            LearnedPrimitiveOrdering.Fit ordering) {
+<span class="fc" id="L140">        var rows = new ArrayList&lt;TrainingRow&gt;();</span>
+<span class="fc" id="L141">        var groups = new TreeMap&lt;String,Group&gt;();</span>
+<span class="fc" id="L142">        long work = 4L + 2L * snapshot.size();</span>
+<span class="fc bfc" id="L143" title="All 2 branches covered.">        for (int i = 0; i &lt; snapshot.size(); i++) {</span>
+<span class="fc" id="L144">            var source = snapshot.get(i).source();</span>
+<span class="fc" id="L145">            var row = new TrainingRow(i, source, root(source), ordering.lessons().get(i));</span>
+<span class="fc" id="L146">            rows.add(row);</span>
+<span class="fc" id="L147">            work = Math.addExact(work, 6 + keyWork(source));</span>
+<span class="fc bfc" id="L148" title="All 4 branches covered.">            if (row.proved || !row.solved) {</span>
+<span class="fc" id="L149">                var group = groups.computeIfAbsent(row.root, key -&gt; new Group());</span>
+<span class="fc" id="L150">                group.rows.add(row);</span>
+<span class="fc bfc" id="L151" title="All 2 branches covered.">                if (!row.solved) group.failureRows = Math.incrementExact(group.failureRows);</span>
+<span class="fc" id="L152">                work = Math.addExact(work, 3);</span>
+            }
+        }
+<span class="fc" id="L155">        return new TrainingGroups(rows, groups, work);</span>
+    }
+
+    private static CountedSupport countSupport(Group group, IdentityCost identities, long work) {
+<span class="fc" id="L159">        var successes = new HashMap&lt;Shape,List&lt;TrainingRow&gt;&gt;();</span>
+<span class="fc" id="L160">        int proved = 0;</span>
+        // The number of failed rows bounds the number of different failed sources.
+<span class="fc bfc" id="L162" title="All 2 branches covered.">        for (var row : group.rows) {</span>
+<span class="fc" id="L163">            work = Math.addExact(work, 1);</span>
+<span class="fc bfc" id="L164" title="All 4 branches covered.">            if (row.proved &amp;&amp; firstSource(row, successes, identities)) proved++;</span>
+<span class="fc bfc" id="L165" title="All 4 branches covered.">            if (proved &gt;= 2 &amp;&amp; proved &gt; group.failureRows) break;</span>
+<span class="fc" id="L166">        }</span>
+<span class="fc bfc" id="L167" title="All 4 branches covered.">        boolean exact = proved &lt; 2 || proved &lt;= group.failureRows;</span>
+<span class="fc" id="L168">        int failures = group.failureRows;</span>
+<span class="fc bfc" id="L169" title="All 2 branches covered.">        if (exact) {</span>
+<span class="fc" id="L170">            failures = 0;</span>
+<span class="fc" id="L171">            var failed = new HashMap&lt;Shape,List&lt;TrainingRow&gt;&gt;();</span>
+<span class="fc bfc" id="L172" title="All 2 branches covered.">            for (var row : group.rows) {</span>
+<span class="fc" id="L173">                work = Math.addExact(work, 1);</span>
+<span class="fc bfc" id="L174" title="All 4 branches covered.">                if (!row.solved &amp;&amp; firstSource(row, failed, identities)) failures++;</span>
+<span class="fc" id="L175">            }</span>
+        }
+<span class="fc" id="L177">        return new CountedSupport(new Support(proved, failures, exact), work);</span>
+    }
+
+    /** The native equality test runs only in the sub-bucket with compatible immediate children. */
+    private static boolean firstSource(TrainingRow row, Map&lt;Shape,List&lt;TrainingRow&gt;&gt; seen, IdentityCost cost) {
+<span class="fc" id="L182">        long before = cost.units;</span>
+        Shape shape;
+<span class="pc bpc" id="L184" title="1 of 2 branches missed.">        if (row.source instanceof BinaryExpr binary) {</span>
+<span class="fc" id="L185">            shape = new Shape(row.root, root(binary.left()), root(binary.right()));</span>
+<span class="fc" id="L186">            cost.chargeIdentity(3 + keyWork(binary.left()) + keyWork(binary.right()));</span>
+        } else {
+<span class="nc" id="L188">            shape = new Shape(row.root, null, null);</span>
+<span class="nc" id="L189">            cost.chargeIdentity(1);</span>
+        }
+<span class="fc" id="L191">        cost.chargeIdentity(2);</span>
+<span class="fc" id="L192">        var bucket = seen.computeIfAbsent(shape, key -&gt; new ArrayList&lt;&gt;());</span>
+<span class="fc bfc" id="L193" title="All 2 branches covered.">        for (var earlier : bucket) {</span>
+<span class="fc" id="L194">            cost.chargeIdentity(1);</span>
+<span class="fc bfc" id="L195" title="All 2 branches covered.">            if (ExpressionIdentity.same(cost, row.source, earlier.source)) {</span>
+<span class="fc" id="L196">                row.representative = earlier.index;</span>
+<span class="fc" id="L197">                row.identityWork = cost.units - before;</span>
+<span class="fc" id="L198">                return false;</span>
+            }
+<span class="fc" id="L200">        }</span>
+<span class="fc" id="L201">        cost.chargeIdentity(2);</span>
+<span class="fc" id="L202">        bucket.add(row);</span>
+<span class="fc" id="L203">        row.representative = row.index;</span>
+<span class="fc" id="L204">        row.identityWork = cost.units - before;</span>
+<span class="fc" id="L205">        return true;</span>
+    }
+
+    private static boolean validRoot(String root) {
+<span class="fc bfc" id="L209" title="All 2 branches covered.">        return switch (root) {</span>
+<span class="fc" id="L210">            case &quot;ADD&quot;, &quot;SUB&quot;, &quot;MUL&quot;, &quot;DIV&quot;, &quot;POW&quot;, &quot;VARIABLE&quot;, &quot;NUMBER&quot; -&gt; true;</span>
+<span class="pc bpc" id="L211" title="3 of 4 branches missed.">            default -&gt; root.startsWith(&quot;FUNCTION:&quot;) &amp;&amp; !root.substring(&quot;FUNCTION:&quot;.length()).isBlank();</span>
+        };
+    }
+
+    private static String root(Expr expression) {
+<span class="pc bpc" id="L216" title="1 of 4 branches missed.">        return switch (expression) {</span>
+<span class="fc" id="L217">            case BinaryExpr binary -&gt; binary.operator().name();</span>
+<span class="nc" id="L218">            case FunctionExpr function -&gt; &quot;FUNCTION:&quot; + function.name();</span>
+<span class="fc" id="L219">            case NumberExpr ignored -&gt; &quot;NUMBER&quot;;</span>
+<span class="fc" id="L220">            case VariableExpr ignored -&gt; &quot;VARIABLE&quot;;</span>
+        };
+    }
+
+    private static long keyWork(Expr expression) {
+        // Binary and leaf keys are fixed symbols. Named functions also pay for constructing and hashing the text.
+<span class="pc bpc" id="L226" title="1 of 2 branches missed.">        return expression instanceof FunctionExpr f ? 2L * (&quot;FUNCTION:&quot;.length() + f.name().length()) : 0;</span>
+    }
+
+<span class="fc" id="L229">    public PrimitiveMethodSelector.Result solve(CheckedSchemaTaskSolver.Task task) { return run(task, null); }</span>
+
+    public PrimitiveMethodSelector.Result solveForced(CheckedSchemaTaskSolver.Task task, Method method) {
+<span class="fc" id="L232">        return run(task, Objects.requireNonNull(method));</span>
+    }
+
+    private PrimitiveMethodSelector.Result run(CheckedSchemaTaskSolver.Task task, Method forced) {
+<span class="fc" id="L236">        long work = 1;</span>
+<span class="fc" id="L237">        Method method = Method.SHARED;</span>
+<span class="pc bpc" id="L238" title="2 of 4 branches missed.">        if (task.goal().objective() == NativeNodeCountObjective.INSTANCE &amp;&amp; !RetainedOperation.isObserved()) {</span>
+<span class="fc" id="L239">            work += 2 + keyWork(task.source());</span>
+<span class="fc" id="L240">            boolean admit = supported.contains(root(task.source()));</span>
+<span class="fc bfc" id="L241" title="All 4 branches covered.">            method = forced == null ? (admit ? Method.ORDERED : Method.SHARED) : forced;</span>
+        }
+<span class="fc" id="L243">        var remaining = CostAwareTacticRouter.remaining(task, work);</span>
+<span class="fc bfc" id="L244" title="All 2 branches covered.">        var answer = method == Method.ORDERED ? ordered.solve(remaining) : nativeSolver.solveWithSharedNodeReceipts(remaining).evidence();</span>
+<span class="fc" id="L245">        return new PrimitiveMethodSelector.Result(work, method, answer, task.budget().totalWork(), task.goal().maximumOutputScore());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

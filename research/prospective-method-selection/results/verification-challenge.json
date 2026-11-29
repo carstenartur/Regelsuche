@@ -1,0 +1,733 @@
+{
+  "pairsPerTrainingStream": 8,
+  "registeredPrimaryCohort": false,
+  "budgetChallenges": true,
+  "training": {
+    "calibrationCases": 32,
+    "addedBudgetChallenges": [
+      {
+        "index": 32,
+        "sourceTrial": 26,
+        "cap": 144,
+        "shared": {
+          "solved": true,
+          "work": 139,
+          "searchWork": 132,
+          "replayWork": 7,
+          "score": 17,
+          "outcome": "QUALITY_REACHED"
+        },
+        "ordered": {
+          "solved": false,
+          "work": 140,
+          "searchWork": 133,
+          "replayWork": 7,
+          "score": 17,
+          "outcome": "QUALITY_REACHED"
+        }
+      },
+      {
+        "index": 33,
+        "sourceTrial": 0,
+        "cap": 444,
+        "shared": {
+          "solved": false,
+          "work": 501,
+          "searchWork": 472,
+          "replayWork": 29,
+          "score": 7,
+          "outcome": "WORK_EXHAUSTED"
+        },
+        "ordered": {
+          "solved": true,
+          "work": 439,
+          "searchWork": 404,
+          "replayWork": 35,
+          "score": 3,
+          "outcome": "QUALITY_REACHED"
+        }
+      },
+      {
+        "index": 34,
+        "sourceTrial": 3,
+        "cap": 245,
+        "shared": {
+          "solved": false,
+          "work": 287,
+          "searchWork": 270,
+          "replayWork": 17,
+          "score": 5,
+          "outcome": "WORK_EXHAUSTED"
+        },
+        "ordered": {
+          "solved": true,
+          "work": 240,
+          "searchWork": 220,
+          "replayWork": 20,
+          "score": 3,
+          "outcome": "QUALITY_REACHED"
+        }
+      },
+      {
+        "index": 35,
+        "sourceTrial": 17,
+        "cap": 612,
+        "shared": {
+          "solved": false,
+          "work": 666,
+          "searchWork": 636,
+          "replayWork": 30,
+          "score": 25,
+          "outcome": "WORK_EXHAUSTED"
+        },
+        "ordered": {
+          "solved": true,
+          "work": 607,
+          "searchWork": 565,
+          "replayWork": 42,
+          "score": 13,
+          "outcome": "QUALITY_REACHED"
+        }
+      },
+      {
+        "index": 36,
+        "sourceTrial": 2,
+        "cap": 269,
+        "shared": {
+          "solved": false,
+          "work": 283,
+          "searchWork": 269,
+          "replayWork": 14,
+          "score": 7,
+          "outcome": "WORK_EXHAUSTED"
+        },
+        "ordered": {
+          "solved": true,
+          "work": 264,
+          "searchWork": 244,
+          "replayWork": 20,
+          "score": 3,
+          "outcome": "QUALITY_REACHED"
+        }
+      },
+      {
+        "index": 37,
+        "sourceTrial": 18,
+        "cap": 174,
+        "shared": {
+          "solved": false,
+          "work": 188,
+          "searchWork": 178,
+          "replayWork": 10,
+          "score": 13,
+          "outcome": "WORK_EXHAUSTED"
+        },
+        "ordered": {
+          "solved": true,
+          "work": 169,
+          "searchWork": 156,
+          "replayWork": 13,
+          "score": 9,
+          "outcome": "QUALITY_REACHED"
+        }
+      },
+      {
+        "index": 38,
+        "sourceTrial": 23,
+        "cap": 612,
+        "shared": {
+          "solved": false,
+          "work": 666,
+          "searchWork": 636,
+          "replayWork": 30,
+          "score": 25,
+          "outcome": "WORK_EXHAUSTED"
+        },
+        "ordered": {
+          "solved": true,
+          "work": 607,
+          "searchWork": 565,
+          "replayWork": 42,
+          "score": 13,
+          "outcome": "QUALITY_REACHED"
+        }
+      },
+      {
+        "index": 39,
+        "sourceTrial": 4,
+        "cap": 504,
+        "shared": {
+          "solved": false,
+          "work": 538,
+          "searchWork": 512,
+          "replayWork": 26,
+          "score": 9,
+          "outcome": "WORK_EXHAUSTED"
+        },
+        "ordered": {
+          "solved": true,
+          "work": 499,
+          "searchWork": 464,
+          "replayWork": 35,
+          "score": 3,
+          "outcome": "QUALITY_REACHED"
+        }
+      }
+    ],
+    "calibrationPrefixRead": 19274,
+    "orderingSetup": 13080,
+    "setup": {
+      "CHALLENGED": {
+        "acquisition": 11118,
+        "calibration": 52472,
+        "load": 529,
+        "preparation": 1450
+      }
+    },
+    "decisions": {
+      "CHALLENGED": {
+        "method": null,
+        "feature": "ROOT",
+        "value": 5,
+        "yes": {
+          "method": null,
+          "feature": "BUDGET",
+          "value": 7,
+          "yes": {
+            "method": "SHARED",
+            "feature": null,
+            "value": 0,
+            "yes": null,
+            "no": null
+          },
+          "no": {
+            "method": "ORDERED",
+            "feature": null,
+            "value": 0,
+            "yes": null,
+            "no": null
+          }
+        },
+        "no": {
+          "method": "ORDERED",
+          "feature": null,
+          "value": 0,
+          "yes": null,
+          "no": null
+        }
+      }
+    },
+    "panels": {
+      "F": {
+        "choices": {
+          "CHALLENGED": {
+            "ORDERED": 512
+          },
+          "CHALLENGE_NATIVE": {
+            "SHARED": 512
+          },
+          "CHALLENGE_ORDERED": {
+            "ORDERED": 512
+          }
+        },
+        "paidDecisionWork": {
+          "CHALLENGED": 1536,
+          "CHALLENGE_NATIVE": 1536,
+          "CHALLENGE_ORDERED": 1536
+        }
+      }
+    },
+    "distinctEvaluationFeatureVectors": 4,
+    "effectOnDistinctEvaluationFeatureVectors": {
+      "jointSuccess": 23,
+      "sharedOnly": 1,
+      "orderedOnly": 9,
+      "bothFailed": 7,
+      "successOnlyTree": {
+        "method": "ORDERED",
+        "feature": null,
+        "value": 0,
+        "yes": null,
+        "no": null
+      },
+      "choicesChangedAfterKeepingJointSuccess": 0,
+      "influentialLeaveOneOutTrialIndices": []
+    },
+    "distinctTrainingFeatureVectors": 22,
+    "effectOnDistinctTrainingFeatureVectors": {
+      "jointSuccess": 23,
+      "sharedOnly": 1,
+      "orderedOnly": 9,
+      "bothFailed": 7,
+      "successOnlyTree": {
+        "method": "ORDERED",
+        "feature": null,
+        "value": 0,
+        "yes": null,
+        "no": null
+      },
+      "choicesChangedAfterKeepingJointSuccess": 1,
+      "influentialLeaveOneOutTrialIndices": [
+        32,
+        34,
+        37
+      ]
+    }
+  },
+  "panels": {
+    "F": {
+      "cases": 512,
+      "distinctPrimitivePaths": 594,
+      "arms": {
+        "CHALLENGED": {
+          "byDeadline": 352,
+          "totalSolved": 352,
+          "fullCost": 503205,
+          "setup": {
+            "acquisition": 11118,
+            "calibration": 52472,
+            "load": 529,
+            "preparation": 1450
+          },
+          "selection": 1536,
+          "query": 189739,
+          "verificationWithinQuery": 9139,
+          "replay": 9064,
+          "audit": 237297,
+          "caps": {
+            "256": {
+              "cases": 128,
+              "solved": 32,
+              "byDeadline": 32,
+              "outsideIndividualCap": 96,
+              "failedWithinCap": 0,
+              "selection": 384
+            },
+            "512": {
+              "cases": 128,
+              "solved": 96,
+              "byDeadline": 96,
+              "outsideIndividualCap": 32,
+              "failedWithinCap": 0,
+              "selection": 384
+            },
+            "1024": {
+              "cases": 128,
+              "solved": 96,
+              "byDeadline": 96,
+              "outsideIndividualCap": 32,
+              "failedWithinCap": 0,
+              "selection": 384
+            },
+            "4096": {
+              "cases": 128,
+              "solved": 128,
+              "byDeadline": 128,
+              "outsideIndividualCap": 0,
+              "failedWithinCap": 0,
+              "selection": 384
+            }
+          }
+        },
+        "CHALLENGE_NATIVE": {
+          "byDeadline": 332,
+          "totalSolved": 341,
+          "fullCost": 536874,
+          "setup": {
+            "acquisition": 11118,
+            "calibration": 52472,
+            "load": 529,
+            "preparation": 1450
+          },
+          "selection": 1536,
+          "query": 220419,
+          "verificationWithinQuery": 8201,
+          "replay": 8201,
+          "audit": 241149,
+          "caps": {
+            "256": {
+              "cases": 128,
+              "solved": 32,
+              "byDeadline": 31,
+              "outsideIndividualCap": 96,
+              "failedWithinCap": 0,
+              "selection": 384
+            },
+            "512": {
+              "cases": 128,
+              "solved": 85,
+              "byDeadline": 83,
+              "outsideIndividualCap": 43,
+              "failedWithinCap": 0,
+              "selection": 384
+            },
+            "1024": {
+              "cases": 128,
+              "solved": 96,
+              "byDeadline": 94,
+              "outsideIndividualCap": 32,
+              "failedWithinCap": 0,
+              "selection": 384
+            },
+            "4096": {
+              "cases": 128,
+              "solved": 128,
+              "byDeadline": 124,
+              "outsideIndividualCap": 0,
+              "failedWithinCap": 0,
+              "selection": 384
+            }
+          }
+        },
+        "CHALLENGE_ORDERED": {
+          "byDeadline": 352,
+          "totalSolved": 352,
+          "fullCost": 503205,
+          "setup": {
+            "acquisition": 11118,
+            "calibration": 52472,
+            "load": 529,
+            "preparation": 1450
+          },
+          "selection": 1536,
+          "query": 189739,
+          "verificationWithinQuery": 9139,
+          "replay": 9064,
+          "audit": 237297,
+          "caps": {
+            "256": {
+              "cases": 128,
+              "solved": 32,
+              "byDeadline": 32,
+              "outsideIndividualCap": 96,
+              "failedWithinCap": 0,
+              "selection": 384
+            },
+            "512": {
+              "cases": 128,
+              "solved": 96,
+              "byDeadline": 96,
+              "outsideIndividualCap": 32,
+              "failedWithinCap": 0,
+              "selection": 384
+            },
+            "1024": {
+              "cases": 128,
+              "solved": 96,
+              "byDeadline": 96,
+              "outsideIndividualCap": 32,
+              "failedWithinCap": 0,
+              "selection": 384
+            },
+            "4096": {
+              "cases": 128,
+              "solved": 128,
+              "byDeadline": 128,
+              "outsideIndividualCap": 0,
+              "failedWithinCap": 0,
+              "selection": 384
+            }
+          }
+        }
+      },
+      "decisions": {
+        "bestControls": [
+          "CHALLENGE_ORDERED"
+        ],
+        "coverageWin": false,
+        "workWinAtBestCoverage": false,
+        "usedBothMethods": false,
+        "beatsBothForced": false,
+        "withinComparisonWin": false,
+        "primaryWin": null,
+        "learnedChoiceWin": null
+      },
+      "choices": {
+        "ORDERED": 512
+      },
+      "paired": {
+        "CHALLENGE_NATIVE": {
+          "counts": {
+            "caseBoth": 341,
+            "caseRoutedOnly": 11,
+            "caseControlOnly": 0,
+            "caseNeither": 160,
+            "deadlineBoth": 332,
+            "deadlineRoutedOnly": 20,
+            "deadlineControlOnly": 0,
+            "deadlineNeither": 160,
+            "extraRoutedWork": -33669
+          },
+          "exampleIndices": {
+            "routedCheaper": 0,
+            "controlCheaper": 6,
+            "caseRoutedOnly": 39,
+            "deadlineRoutedOnly": 39
+          }
+        },
+        "CHALLENGE_ORDERED": {
+          "counts": {
+            "caseBoth": 352,
+            "caseRoutedOnly": 0,
+            "caseControlOnly": 0,
+            "caseNeither": 160,
+            "deadlineBoth": 352,
+            "deadlineRoutedOnly": 0,
+            "deadlineControlOnly": 0,
+            "deadlineNeither": 160,
+            "extraRoutedWork": 0
+          },
+          "exampleIndices": {}
+        }
+      },
+      "pairedByExactCap": {
+        "256": {
+          "CHALLENGE_NATIVE": {
+            "counts": {
+              "caseBoth": 32,
+              "caseRoutedOnly": 0,
+              "caseControlOnly": 0,
+              "caseNeither": 96,
+              "deadlineBoth": 31,
+              "deadlineRoutedOnly": 1,
+              "deadlineControlOnly": 0,
+              "deadlineNeither": 96,
+              "extraRoutedWork": -2494
+            },
+            "exampleIndices": {
+              "routedCheaper": 2,
+              "controlCheaper": 22,
+              "deadlineRoutedOnly": 499
+            }
+          },
+          "CHALLENGE_ORDERED": {
+            "counts": {
+              "caseBoth": 32,
+              "caseRoutedOnly": 0,
+              "caseControlOnly": 0,
+              "caseNeither": 96,
+              "deadlineBoth": 32,
+              "deadlineRoutedOnly": 0,
+              "deadlineControlOnly": 0,
+              "deadlineNeither": 96,
+              "extraRoutedWork": 0
+            },
+            "exampleIndices": {}
+          }
+        },
+        "512": {
+          "CHALLENGE_NATIVE": {
+            "counts": {
+              "caseBoth": 85,
+              "caseRoutedOnly": 11,
+              "caseControlOnly": 0,
+              "caseNeither": 32,
+              "deadlineBoth": 83,
+              "deadlineRoutedOnly": 13,
+              "deadlineControlOnly": 0,
+              "deadlineNeither": 32,
+              "extraRoutedWork": -4519
+            },
+            "exampleIndices": {
+              "routedCheaper": 0,
+              "controlCheaper": 6,
+              "caseRoutedOnly": 39,
+              "deadlineRoutedOnly": 39
+            }
+          },
+          "CHALLENGE_ORDERED": {
+            "counts": {
+              "caseBoth": 96,
+              "caseRoutedOnly": 0,
+              "caseControlOnly": 0,
+              "caseNeither": 32,
+              "deadlineBoth": 96,
+              "deadlineRoutedOnly": 0,
+              "deadlineControlOnly": 0,
+              "deadlineNeither": 32,
+              "extraRoutedWork": 0
+            },
+            "exampleIndices": {}
+          }
+        },
+        "1024": {
+          "CHALLENGE_NATIVE": {
+            "counts": {
+              "caseBoth": 96,
+              "caseRoutedOnly": 0,
+              "caseControlOnly": 0,
+              "caseNeither": 32,
+              "deadlineBoth": 94,
+              "deadlineRoutedOnly": 2,
+              "deadlineControlOnly": 0,
+              "deadlineNeither": 32,
+              "extraRoutedWork": -7986
+            },
+            "exampleIndices": {
+              "routedCheaper": 1,
+              "controlCheaper": 7,
+              "deadlineRoutedOnly": 504
+            }
+          },
+          "CHALLENGE_ORDERED": {
+            "counts": {
+              "caseBoth": 96,
+              "caseRoutedOnly": 0,
+              "caseControlOnly": 0,
+              "caseNeither": 32,
+              "deadlineBoth": 96,
+              "deadlineRoutedOnly": 0,
+              "deadlineControlOnly": 0,
+              "deadlineNeither": 32,
+              "extraRoutedWork": 0
+            },
+            "exampleIndices": {}
+          }
+        },
+        "4096": {
+          "CHALLENGE_NATIVE": {
+            "counts": {
+              "caseBoth": 128,
+              "caseRoutedOnly": 0,
+              "caseControlOnly": 0,
+              "caseNeither": 0,
+              "deadlineBoth": 124,
+              "deadlineRoutedOnly": 4,
+              "deadlineControlOnly": 0,
+              "deadlineNeither": 0,
+              "extraRoutedWork": -18670
+            },
+            "exampleIndices": {
+              "routedCheaper": 4,
+              "controlCheaper": 12,
+              "deadlineRoutedOnly": 502
+            }
+          },
+          "CHALLENGE_ORDERED": {
+            "counts": {
+              "caseBoth": 128,
+              "caseRoutedOnly": 0,
+              "caseControlOnly": 0,
+              "caseNeither": 0,
+              "deadlineBoth": 128,
+              "deadlineRoutedOnly": 0,
+              "deadlineControlOnly": 0,
+              "deadlineNeither": 0,
+              "extraRoutedWork": 0
+            },
+            "exampleIndices": {}
+          }
+        }
+      },
+      "selectedMethodVersusOpposite": {
+        "SHARED": {
+          "counts": {
+            "caseBoth": 0,
+            "caseRoutedOnly": 0,
+            "caseControlOnly": 0,
+            "caseNeither": 0,
+            "deadlineBoth": 0,
+            "deadlineRoutedOnly": 0,
+            "deadlineControlOnly": 0,
+            "deadlineNeither": 0,
+            "extraRoutedWork": 0
+          },
+          "exampleIndices": {}
+        },
+        "ORDERED": {
+          "counts": {
+            "caseBoth": 341,
+            "caseRoutedOnly": 11,
+            "caseControlOnly": 0,
+            "caseNeither": 160,
+            "deadlineBoth": 332,
+            "deadlineRoutedOnly": 20,
+            "deadlineControlOnly": 0,
+            "deadlineNeither": 160,
+            "extraRoutedWork": -33669
+          },
+          "exampleIndices": {
+            "routedCheaper": 0,
+            "controlCheaper": 6,
+            "caseRoutedOnly": 39,
+            "deadlineRoutedOnly": 39
+          }
+        }
+      },
+      "examples": {
+        "0": {
+          "source": "(g*c+l*c)*((f*b+k*b)*(e*(a+140001)+j*(a+140001))-p)-q*(e*(a+140001)+j*(a+140001))",
+          "cap": 512,
+          "target": 31,
+          "choice": "ORDERED"
+        },
+        "1": {
+          "source": "(g*c+l*c)*((f*b+k*b)*(e*(a+140002)+j*(a+140002))-p)-q*(e*(a+140002)+j*(a+140002))",
+          "cap": 1024,
+          "target": 31,
+          "choice": "ORDERED"
+        },
+        "2": {
+          "source": "(((g+l)*((c-u)-x)+(g+l)*x)+(g+l)*u)*(((f+k)*b)*((e+j)*(a+140003))-p)-q*((e+j)*(a+140003))",
+          "cap": 256,
+          "target": 31,
+          "choice": "ORDERED"
+        },
+        "4": {
+          "source": "(g*c+l*c)*((f*b+k*b)*(e*(a+140005)+j*(a+140005))-p)-q*(e*(a+140005)+j*(a+140005))",
+          "cap": 4096,
+          "target": 31,
+          "choice": "ORDERED"
+        },
+        "6": {
+          "source": "((g+l)*c)*((f*b+k*b)*((e+j)*(a+140007))-p)-q*((e+j)*(a+140007))",
+          "cap": 512,
+          "target": 31,
+          "choice": "ORDERED"
+        },
+        "7": {
+          "source": "((g+l)*c)*((f*b+k*b)*((e+j)*(a+140008))-p)-q*((e+j)*(a+140008))",
+          "cap": 1024,
+          "target": 31,
+          "choice": "ORDERED"
+        },
+        "12": {
+          "source": "((g+l)*c)*((f*b+k*b)*((e+j)*(a+140013))-p)-q*((e+j)*(a+140013))",
+          "cap": 4096,
+          "target": 31,
+          "choice": "ORDERED"
+        },
+        "22": {
+          "source": "(g*c+l*c)*(((f+k)*b)*((e+j)*(a+140023))-p)-q*((e+j)*(a+140023))",
+          "cap": 256,
+          "target": 31,
+          "choice": "ORDERED"
+        },
+        "39": {
+          "source": "((g+l)*c)*(((f+k)*b)*(((e+j)*(((a+140040)-s)-v)+(e+j)*v)+(e+j)*s)-p)-q*(((e+j)*(((a+140040)-s)-v)+(e+j)*v)+(e+j)*s)",
+          "cap": 512,
+          "target": 31,
+          "choice": "ORDERED"
+        },
+        "499": {
+          "source": "((g+l)*c)*(((f+k)*b)*(e*(a+140500)+j*(a+140500))-p)-q*(e*(a+140500)+j*(a+140500))",
+          "cap": 256,
+          "target": 31,
+          "choice": "ORDERED"
+        },
+        "502": {
+          "source": "(((g+l)*((c-u)-x)+(g+l)*x)+(g+l)*u)*((((f+k)*((b-t)-w)+(f+k)*w)+(f+k)*t)*(((e+j)*(((a+140503)-s)-v)+(e+j)*v)+(e+j)*s)-p)-q*(((e+j)*(((a+140503)-s)-v)+(e+j)*v)+(e+j)*s)",
+          "cap": 4096,
+          "target": 31,
+          "choice": "ORDERED"
+        },
+        "504": {
+          "source": "(g*c+l*c)*((f*b+k*b)*(e*(a+140505)+j*(a+140505))-p)-q*(e*(a+140505)+j*(a+140505))",
+          "cap": 1024,
+          "target": 31,
+          "choice": "ORDERED"
+        }
+      }
+    }
+  }
+}

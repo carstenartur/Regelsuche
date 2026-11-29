@@ -1,0 +1,303 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>PrimitiveMethodSelector.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-learning</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.evolution</a> &gt; <span class="el_source">PrimitiveMethodSelector.java</span></div><h1>PrimitiveMethodSelector.java</h1><pre class="source lang-java linenums">package de.regelsuche.evolution;
+
+import de.regelsuche.ast.BinaryExpr;
+import de.regelsuche.ast.Expr;
+import de.regelsuche.ast.FunctionExpr;
+import de.regelsuche.ast.NumberExpr;
+import de.regelsuche.retention.RetainedOperation;
+import de.regelsuche.search.moves.MoveSearch;
+import de.regelsuche.search.moves.NativeNodeCountObjective;
+import de.regelsuche.search.moves.TypedSourceOnlySearch;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Objects;
+import java.util.TreeSet;
+
+/** Choose a checked primitive search method using paired, replayed calibration trials. */
+public final class PrimitiveMethodSelector {
+<span class="fc" id="L20">    public enum Method { SHARED, ORDERED }</span>
+<span class="fc" id="L21">    public enum Feature {</span>
+<span class="fc" id="L22">        BUDGET(1), ROOT(1), LEFT(2), RIGHT(2);</span>
+        final int work;
+<span class="fc" id="L24">        Feature(int work) { this.work = work; }</span>
+
+        boolean matches(int input, int threshold) {
+<span class="fc bfc" id="L27" title="All 6 branches covered.">            return this == BUDGET ? input &lt;= threshold : input == threshold;</span>
+        }
+    }
+    private static final int MAX_DEPTH = 2;
+
+<span class="fc" id="L32">    public record Observation(boolean solved, long work, long searchWork, long replayWork, long score, String outcome) {}</span>
+<span class="fc" id="L33">    public record Features(int root, int left, int right, int budgetExponent) {</span>
+        int value(Feature feature) {
+<span class="fc bfc" id="L35" title="All 4 branches covered.">            return switch (feature) {</span>
+<span class="fc" id="L36">                case ROOT -&gt; root;</span>
+<span class="fc" id="L37">                case LEFT -&gt; left;</span>
+<span class="fc" id="L38">                case RIGHT -&gt; right;</span>
+<span class="fc" id="L39">                case BUDGET -&gt; budgetExponent;</span>
+            };
+        }
+    }
+<span class="fc" id="L43">    public record Trial(int index, int sourceTrial, Features features, long cap, long routingReserve, Observation shared, Observation ordered) {}</span>
+    /** A leaf has a method; an internal node has a feature and two successors. */
+    public record Decision(Method method, Feature feature, int value, Decision yes, Decision no) {
+<span class="fc" id="L46">        public Decision {</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">            if (method != null) {</span>
+<span class="pc bpc" id="L48" title="4 of 8 branches missed.">                if (feature != null || value != 0 || yes != null || no != null) throw new IllegalArgumentException(&quot;invalid method leaf&quot;);</span>
+<span class="pc bpc" id="L49" title="4 of 8 branches missed.">            } else if (feature == null || yes == null || no == null || value &lt; 0)</span>
+<span class="nc" id="L50">                throw new IllegalArgumentException(&quot;incomplete method split&quot;);</span>
+<span class="fc" id="L51">        }</span>
+<span class="fc" id="L52">        private static Decision leaf(Method method) { return new Decision(method,null,0,null,null); }</span>
+    }
+    public record Model(LearnedPrimitiveOrdering.Model ordering, Decision decision) {
+<span class="fc" id="L55">        public Model { Objects.requireNonNull(ordering); Objects.requireNonNull(decision); }</span>
+    }
+    public record Fit(Model model, long work, List&lt;Trial&gt; trials) {
+<span class="fc" id="L58">        public Fit { trials = List.copyOf(trials); }</span>
+    }
+<span class="fc" id="L60">    public record Result(long selectionWork, Method method, TypedSourceOnlySearch.Result evidence, long cap,</span>
+            long maximumOutputScore) {
+<span class="fc" id="L62">        public long totalWork() { return Math.addExact(selectionWork,evidence.totalWork()); }</span>
+<span class="fc" id="L63">        public boolean solved() { return qualifies(evidence,selectionWork,cap,maximumOutputScore); }</span>
+    }
+
+    private final Decision decision;
+    private final CheckedSchemaTaskSolver shared;
+    private final LearnedPrimitiveOrdering ordered;
+    private final long loadWork;
+
+<span class="fc" id="L71">    private PrimitiveMethodSelector(EvolutionGenome genome, Model model) {</span>
+<span class="fc" id="L72">        decision = model.decision();</span>
+<span class="fc" id="L73">        int nodes = validate(decision,0);</span>
+<span class="fc" id="L74">        ordered = LearnedPrimitiveOrdering.load(genome,model.ordering());</span>
+<span class="fc" id="L75">        shared = TypedLearnedMoveInventory.primitives(genome).newTaskSolver();</span>
+<span class="fc" id="L76">        loadWork = Math.addExact(ordered.loadWork() + shared.preparationWork(), 2L + 3L * nodes);</span>
+<span class="fc" id="L77">    }</span>
+
+    private static int validate(Decision node, int depth) {
+<span class="fc bfc" id="L80" title="All 2 branches covered.">        if (depth &gt; MAX_DEPTH) throw new IllegalArgumentException(&quot;method selector depth exceeded&quot;);</span>
+<span class="fc bfc" id="L81" title="All 2 branches covered.">        return node.method() != null ? 1 : 1 + validate(node.yes(),depth + 1) + validate(node.no(),depth + 1);</span>
+    }
+
+    public static PrimitiveMethodSelector load(EvolutionGenome genome, Model model) {
+<span class="fc" id="L85">        return new PrimitiveMethodSelector(genome,model);</span>
+    }
+
+<span class="nc" id="L88">    public long loadWork() { return loadWork; }</span>
+
+    public static Fit fit(EvolutionGenome genome, LearnedPrimitiveOrdering.Model ordering,
+            List&lt;CheckedSchemaTaskSolver.Task&gt; calibration) {
+<span class="fc" id="L92">        return fit(genome,ordering,calibration,List.of(Feature.BUDGET,Feature.ROOT,Feature.LEFT,Feature.RIGHT),false,0);</span>
+    }
+
+    public static Fit fitBudgetOnly(EvolutionGenome genome, LearnedPrimitiveOrdering.Model ordering,
+            List&lt;CheckedSchemaTaskSolver.Task&gt; calibration) {
+<span class="fc" id="L97">        return fit(genome,ordering,calibration,List.of(Feature.BUDGET),false,0);</span>
+    }
+
+    /** Observe and pay every trial, then withhold pairs containing a failure from tree formation. */
+    public static Fit fitSuccessfulOnly(EvolutionGenome genome, LearnedPrimitiveOrdering.Model ordering,
+            List&lt;CheckedSchemaTaskSolver.Task&gt; calibration) {
+<span class="fc" id="L103">        return fit(genome,ordering,calibration,List.of(Feature.BUDGET,Feature.ROOT,Feature.LEFT,Feature.RIGHT),true,0);</span>
+    }
+
+    public static Fit fitWithBudgetChallenges(EvolutionGenome genome, LearnedPrimitiveOrdering.Model ordering,
+            List&lt;CheckedSchemaTaskSolver.Task&gt; calibration) {
+<span class="nc" id="L108">        return fitWithBudgetChallenges(genome,ordering,calibration,8);</span>
+    }
+
+    /** Derive tighter limits from paid calibration witnesses and rerun both methods at each new limit. */
+    public static Fit fitWithBudgetChallenges(EvolutionGenome genome, LearnedPrimitiveOrdering.Model ordering,
+            List&lt;CheckedSchemaTaskSolver.Task&gt; calibration, int maximumChallenges) {
+<span class="pc bpc" id="L114" title="1 of 2 branches missed.">        if (maximumChallenges &lt; 0) throw new IllegalArgumentException(&quot;negative challenge limit&quot;);</span>
+<span class="fc" id="L115">        return fit(genome,ordering,calibration,List.of(Feature.BUDGET,Feature.ROOT,Feature.LEFT,Feature.RIGHT),</span>
+            false,maximumChallenges);
+    }
+
+    private static Fit fit(EvolutionGenome genome, LearnedPrimitiveOrdering.Model ordering,
+            List&lt;CheckedSchemaTaskSolver.Task&gt; calibration, List&lt;Feature&gt; features, boolean successfulOnly, int maximumChallenges) {
+<span class="fc" id="L121">        var ordered = LearnedPrimitiveOrdering.load(genome,ordering);</span>
+<span class="fc" id="L122">        var shared = TypedLearnedMoveInventory.primitives(genome).newTaskSolver();</span>
+<span class="fc" id="L123">        var work = new CheckedSchemaSupport.Work();</span>
+<span class="fc" id="L124">        work.add(ordered.loadWork() + shared.preparationWork() + 1);</span>
+<span class="fc" id="L125">        var trials = new ArrayList&lt;Trial&gt;(calibration.size());</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">        boolean shape = features.size() &gt; 1;</span>
+        // Trials reserve the most expensive path of the allowed tree. Deployment bills only its actual path.
+<span class="fc bfc" id="L128" title="All 2 branches covered.">        long reserve = 1L + MAX_DEPTH * (shape ? Feature.LEFT.work : Feature.BUDGET.work);</span>
+<span class="fc bfc" id="L129" title="All 2 branches covered.">        for (var task : calibration) {</span>
+<span class="fc" id="L130">            trials.add(measure(trials.size(),-1,task,shape,reserve,shared,ordered,work));</span>
+<span class="fc" id="L131">        }</span>
+<span class="fc bfc" id="L132" title="All 2 branches covered.">        if (maximumChallenges &gt; 0) {</span>
+<span class="fc bfc" id="L133" title="All 2 branches covered.">            for (var original : challengeSources(trials,reserve,maximumChallenges,work)) {</span>
+<span class="fc" id="L134">                long newCap = Math.addExact(Math.min(original.shared().work(),original.ordered().work()),reserve);</span>
+<span class="fc" id="L135">                var task = calibration.get(original.index());</span>
+<span class="fc" id="L136">                var challenge = CostAwareTacticRouter.remaining(task,original.cap() - newCap);</span>
+<span class="fc" id="L137">                trials.add(measure(trials.size(),original.index(),challenge,shape,reserve,shared,ordered,work));</span>
+<span class="fc" id="L138">            }</span>
+        }
+<span class="fc" id="L140">        List&lt;Trial&gt; observations = trials;</span>
+<span class="fc bfc" id="L141" title="All 2 branches covered.">        if (successfulOnly) {</span>
+<span class="pc bpc" id="L142" title="1 of 4 branches missed.">            observations = trials.stream().filter(t -&gt; t.shared().solved() &amp;&amp; t.ordered().solved()).toList();</span>
+<span class="fc" id="L143">            work.add(1L + trials.size() + observations.size());</span>
+        }
+<span class="fc" id="L145">        var decision = choose(observations,features,MAX_DEPTH,work);</span>
+<span class="fc" id="L146">        return new Fit(new Model(ordering,decision),work.units,trials);</span>
+    }
+
+    private static Trial measure(int index, int sourceTrial, CheckedSchemaTaskSolver.Task task, boolean shape, long reserve,
+            CheckedSchemaTaskSolver shared, LearnedPrimitiveOrdering ordered, CheckedSchemaSupport.Work work) {
+<span class="pc bpc" id="L151" title="1 of 2 branches missed.">        if (task.goal().objective() != NativeNodeCountObjective.INSTANCE)</span>
+<span class="nc" id="L152">            throw new IllegalArgumentException(&quot;node-count goals required for method calibration&quot;);</span>
+<span class="fc bfc" id="L153" title="All 4 branches covered.">        var vector = new Features(shape ? feature(task,Feature.ROOT) : 0,shape ? feature(task,Feature.LEFT) : 0,</span>
+<span class="fc bfc" id="L154" title="All 2 branches covered.">            shape ? feature(task,Feature.RIGHT) : 0,feature(task,Feature.BUDGET));</span>
+<span class="fc bfc" id="L155" title="All 2 branches covered.">        work.add(shape ? 7 : 2);</span>
+<span class="fc" id="L156">        var charged = CostAwareTacticRouter.remaining(task,reserve);</span>
+<span class="fc" id="L157">        var first = observe(shared.solveWithSharedNodeReceipts(charged).evidence(),task,reserve);</span>
+<span class="fc" id="L158">        var second = observe(ordered.solve(charged),task,reserve);</span>
+<span class="fc" id="L159">        work.add(Math.addExact(first.work(),second.work()));</span>
+<span class="fc" id="L160">        work.add(5);</span>
+<span class="fc" id="L161">        return new Trial(index,sourceTrial,vector,task.budget().totalWork(),reserve,first,second);</span>
+    }
+
+    private static List&lt;Trial&gt; challengeSources(List&lt;Trial&gt; trials, long reserve, int limit, CheckedSchemaSupport.Work work) {
+<span class="fc" id="L165">        var nativeWins = new LinkedHashMap&lt;Integer,ArrayDeque&lt;Trial&gt;&gt;();</span>
+<span class="fc" id="L166">        var orderWins = new LinkedHashMap&lt;Integer,ArrayDeque&lt;Trial&gt;&gt;();</span>
+<span class="fc" id="L167">        work.add(2);</span>
+<span class="fc bfc" id="L168" title="All 2 branches covered.">        for (var row : trials) {</span>
+<span class="fc" id="L169">            long first = row.shared().work(), second = row.ordered().work();</span>
+<span class="fc" id="L170">            long cheaper = Math.min(first,second);</span>
+<span class="fc" id="L171">            work.add(4);</span>
+<span class="pc bpc" id="L172" title="2 of 8 branches missed.">            if (!row.shared().solved() || !row.ordered().solved() || first == second || cheaper &gt;= row.cap() - reserve) continue;</span>
+<span class="fc bfc" id="L173" title="All 2 branches covered.">            var target = first &lt; second ? nativeWins : orderWins;</span>
+<span class="fc" id="L174">            int exponent = Long.SIZE - 1 - Long.numberOfLeadingZeros(cheaper + reserve);</span>
+<span class="fc" id="L175">            target.computeIfAbsent(exponent,k -&gt; new ArrayDeque&lt;&gt;()).addLast(row);</span>
+<span class="fc" id="L176">            work.add(3);</span>
+<span class="fc" id="L177">        }</span>
+<span class="fc" id="L178">        var queues = List.of(new ArrayDeque&lt;&gt;(nativeWins.values()),new ArrayDeque&lt;&gt;(orderWins.values()));</span>
+<span class="fc" id="L179">        var selected = new ArrayList&lt;Trial&gt;();</span>
+<span class="fc" id="L180">        work.add(3L + nativeWins.size() + orderWins.size());</span>
+<span class="pc bpc" id="L181" title="3 of 6 branches missed.">        while (selected.size() &lt; limit &amp;&amp; (!queues.getFirst().isEmpty() || !queues.getLast().isEmpty())) {</span>
+<span class="fc bfc" id="L182" title="All 2 branches covered.">            for (var groups : queues) {</span>
+<span class="fc" id="L183">                work.add(1);</span>
+<span class="pc bpc" id="L184" title="2 of 4 branches missed.">                if (groups.isEmpty() || selected.size() == limit) continue;</span>
+<span class="fc" id="L185">                var group = groups.removeFirst();</span>
+<span class="fc" id="L186">                selected.add(group.removeFirst());</span>
+<span class="pc bpc" id="L187" title="1 of 2 branches missed.">                if (!group.isEmpty()) groups.addLast(group);</span>
+<span class="fc" id="L188">                work.add(5);</span>
+<span class="fc" id="L189">            }</span>
+        }
+<span class="fc" id="L191">        return selected;</span>
+    }
+
+    private static Observation observe(TypedSourceOnlySearch.Result evidence, CheckedSchemaTaskSolver.Task task, long reserve) {
+<span class="pc bpc" id="L195" title="1 of 2 branches missed.">        if (!evidence.accountingComplete()) throw new IllegalStateException(&quot;incomplete method calibration&quot;);</span>
+<span class="fc" id="L196">        return new Observation(qualifies(evidence,reserve,task.budget().totalWork(),task.goal().maximumOutputScore()),</span>
+<span class="fc" id="L197">            evidence.totalWork(),evidence.queryWork(),evidence.replayWork(),evidence.outputScore(),evidence.search().outcome().name());</span>
+    }
+
+    private static boolean qualifies(TypedSourceOnlySearch.Result evidence, long selection, long cap, long target) {
+<span class="pc bpc" id="L201" title="2 of 6 branches missed.">        return evidence.withinBudget() &amp;&amp; selection &lt;= cap &amp;&amp; evidence.totalWork() &lt;= cap - selection</span>
+<span class="pc bpc" id="L202" title="1 of 4 branches missed.">            &amp;&amp; evidence.search().outcome() == MoveSearch.Outcome.QUALITY_REACHED &amp;&amp; evidence.outputScore() &lt;= target;</span>
+    }
+
+<span class="fc" id="L205">    private record Leaf(Method method, int solved, long work) {}</span>
+    private static Leaf leaf(List&lt;Trial&gt; rows, CheckedSchemaSupport.Work work) {
+<span class="fc" id="L207">        int firstSolved = 0, secondSolved = 0;</span>
+<span class="fc" id="L208">        long firstWork = 0, secondWork = 0;</span>
+<span class="fc" id="L209">        boolean lost = false;</span>
+<span class="fc bfc" id="L210" title="All 2 branches covered.">        for (var row : rows) {</span>
+<span class="fc" id="L211">            var first = row.shared();</span>
+<span class="fc" id="L212">            var second = row.ordered();</span>
+<span class="fc bfc" id="L213" title="All 2 branches covered.">            if (first.solved()) firstSolved++;</span>
+<span class="fc bfc" id="L214" title="All 2 branches covered.">            if (second.solved()) secondSolved++;</span>
+<span class="fc bfc" id="L215" title="All 4 branches covered.">            lost |= first.solved() &amp;&amp; !second.solved();</span>
+<span class="fc" id="L216">            firstWork = Math.addExact(firstWork,first.work());</span>
+<span class="fc" id="L217">            secondWork = Math.addExact(secondWork,second.work());</span>
+<span class="fc" id="L218">            work.add(3);</span>
+<span class="fc" id="L219">        }</span>
+<span class="fc bfc" id="L220" title="All 8 branches covered.">        if (!lost &amp;&amp; secondSolved &gt;= 2 &amp;&amp; (secondSolved &gt; firstSolved || secondWork &lt; firstWork))</span>
+<span class="fc" id="L221">            return new Leaf(Method.ORDERED,secondSolved,secondWork);</span>
+<span class="fc" id="L222">        return new Leaf(Method.SHARED,firstSolved,firstWork);</span>
+    }
+
+    /** Fit one split at a time. A split must improve paid work at equal coverage, or gain a solution. */
+    private static Decision choose(List&lt;Trial&gt; rows, List&lt;Feature&gt; features, int depth, CheckedSchemaSupport.Work work) {
+<span class="fc" id="L227">        var best = leaf(rows,work);</span>
+<span class="fc" id="L228">        int solved = best.solved();</span>
+<span class="fc" id="L229">        long cost = best.work();</span>
+<span class="fc" id="L230">        Feature selected = null;</span>
+<span class="fc" id="L231">        int threshold = 0;</span>
+<span class="fc" id="L232">        List&lt;Trial&gt; selectedYes = List.of(), selectedNo = List.of();</span>
+<span class="pc bpc" id="L233" title="1 of 4 branches missed.">        if (depth != 0 &amp;&amp; rows.size() &gt;= 3) {</span>
+<span class="fc bfc" id="L234" title="All 2 branches covered.">            for (var feature : features) {</span>
+<span class="fc" id="L235">                var values = new TreeSet&lt;Integer&gt;();</span>
+<span class="fc bfc" id="L236" title="All 2 branches covered.">                for (var row : rows) values.add(row.features().value(feature));</span>
+<span class="fc" id="L237">                work.add(1L + rows.size());</span>
+<span class="fc bfc" id="L238" title="All 2 branches covered.">                for (int value : values) {</span>
+<span class="fc" id="L239">                    var yes = new ArrayList&lt;Trial&gt;();</span>
+<span class="fc" id="L240">                    var no = new ArrayList&lt;Trial&gt;();</span>
+<span class="fc bfc" id="L241" title="All 2 branches covered.">                    for (var row : rows) {</span>
+<span class="fc bfc" id="L242" title="All 2 branches covered.">                        (feature.matches(row.features().value(feature),value) ? yes : no).add(row);</span>
+<span class="fc" id="L243">                    }</span>
+<span class="fc" id="L244">                    work.add(1L + 2L * rows.size());</span>
+<span class="pc bpc" id="L245" title="1 of 4 branches missed.">                    if (yes.isEmpty() || no.isEmpty()) continue;</span>
+<span class="fc" id="L246">                    var a = leaf(yes,work);</span>
+<span class="fc" id="L247">                    var b = leaf(no,work);</span>
+<span class="fc" id="L248">                    int covered = a.solved() + b.solved();</span>
+<span class="fc" id="L249">                    long paid = Math.addExact(Math.addExact(a.work(),b.work()), (long) feature.work * rows.size());</span>
+<span class="fc" id="L250">                    work.add(3);</span>
+<span class="fc bfc" id="L251" title="All 6 branches covered.">                    if (covered &gt; solved || (covered == solved &amp;&amp; paid &lt; cost)) {</span>
+<span class="fc" id="L252">                        solved = covered;</span>
+<span class="fc" id="L253">                        cost = paid;</span>
+<span class="fc" id="L254">                        selected = feature;</span>
+<span class="fc" id="L255">                        threshold = value;</span>
+<span class="fc" id="L256">                        selectedYes = yes;</span>
+<span class="fc" id="L257">                        selectedNo = no;</span>
+                    }
+<span class="fc" id="L259">                }</span>
+<span class="fc" id="L260">            }</span>
+        }
+<span class="fc" id="L262">        work.add(1);</span>
+<span class="fc bfc" id="L263" title="All 2 branches covered.">        if (selected == null) return Decision.leaf(best.method());</span>
+<span class="fc" id="L264">        return new Decision(null,selected,threshold,choose(selectedYes,features,depth - 1,work),</span>
+<span class="fc" id="L265">            choose(selectedNo,features,depth - 1,work));</span>
+    }
+
+    private static int feature(CheckedSchemaTaskSolver.Task task, Feature feature) {
+<span class="fc bfc" id="L269" title="All 4 branches covered.">        return switch (feature) {</span>
+<span class="fc" id="L270">            case BUDGET -&gt; Long.SIZE - 1 - Long.numberOfLeadingZeros(task.budget().totalWork());</span>
+<span class="fc" id="L271">            case ROOT -&gt; symbol(task.source());</span>
+<span class="pc bpc" id="L272" title="1 of 2 branches missed.">            case LEFT -&gt; task.source() instanceof BinaryExpr binary ? symbol(binary.left()) : 0;</span>
+<span class="pc bpc" id="L273" title="1 of 2 branches missed.">            case RIGHT -&gt; task.source() instanceof BinaryExpr binary ? symbol(binary.right()) : 0;</span>
+        };
+    }
+
+    private static int symbol(Expr expression) {
+<span class="fc bfc" id="L278" title="All 2 branches covered.">        if (expression instanceof BinaryExpr binary) return 4 + binary.operator().ordinal();</span>
+<span class="fc bfc" id="L279" title="All 2 branches covered.">        if (expression instanceof NumberExpr) return 2;</span>
+<span class="pc bpc" id="L280" title="1 of 2 branches missed.">        return expression instanceof FunctionExpr ? 3 : 1;</span>
+    }
+
+<span class="fc" id="L283">    public Result solve(CheckedSchemaTaskSolver.Task task) { return run(task,null); }</span>
+<span class="fc" id="L284">    public Result solveForced(CheckedSchemaTaskSolver.Task task, Method method) { return run(task,Objects.requireNonNull(method)); }</span>
+
+    private Result run(CheckedSchemaTaskSolver.Task task, Method forced) {
+<span class="fc" id="L287">        long cost = 1;</span>
+<span class="fc" id="L288">        Method selected = Method.SHARED;</span>
+<span class="pc bpc" id="L289" title="1 of 4 branches missed.">        if (task.goal().objective() == NativeNodeCountObjective.INSTANCE &amp;&amp; !RetainedOperation.isObserved()) {</span>
+<span class="fc" id="L290">            var node = decision;</span>
+<span class="fc bfc" id="L291" title="All 2 branches covered.">            while (node.method() == null) {</span>
+<span class="fc" id="L292">                cost += node.feature().work;</span>
+<span class="fc" id="L293">                int observed = feature(task,node.feature());</span>
+<span class="pc bpc" id="L294" title="1 of 2 branches missed.">                node = node.feature().matches(observed,node.value()) ? node.yes() : node.no();</span>
+<span class="fc" id="L295">            }</span>
+<span class="fc bfc" id="L296" title="All 2 branches covered.">            selected = forced == null ? node.method() : forced;</span>
+        }
+<span class="fc" id="L298">        var remaining = CostAwareTacticRouter.remaining(task,cost);</span>
+<span class="fc bfc" id="L299" title="All 2 branches covered.">        var result = selected == Method.SHARED ? shared.solveWithSharedNodeReceipts(remaining).evidence() : ordered.solve(remaining);</span>
+<span class="fc" id="L300">        return new Result(cost,selected,result,task.budget().totalWork(),task.goal().maximumOutputScore());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -152,6 +152,36 @@ Java-Programme oder Additionsketten. Ein Abbruch liefert keine geprüfte
 Ersetzung. Das gemeldete Modell für Potenzen ist von der tatsächlichen
 Laufzeit des Consumers zu unterscheiden.
 
+## Laufzeitprüfung für einen opaken Beobachter
+
+Ein verifizierter Wurzelplan mit dem Vertrag `UP_TO_JOINT_SIGN` begrenzt das
+Ergebnis des exakten Originalprogramms auf zwei Repräsentanten. Bezeichnet
+`(x,y)` den berechneten Kandidaten modulo `p`, sind es `(x,y)` und
+`(−x mod p,−y mod p)`. Die beiden Koordinaten wechseln das Vorzeichen gemeinsam.
+`QuadraticRootSdk.prepareObservation` prüft den Wurzelbeleg gegen das
+unabhängig extrahierte Original und bindet die Identität der Beobachtungsstelle.
+Der zurückgegebene Plan kann die beiden Repräsentanten für eine konkrete
+zulässige Eingabe auswerten.
+
+Ein Quelladapter kann für ein und denselben Aufruf die gesamte verbleibende
+Beobachtung für jeden der beiden Repräsentanten berechnen. Stimmen beide
+Ergebnisse vollständig überein, muss das Ergebnis des Originals dazugehören.
+Bei abweichenden Ergebnissen, ungültiger Eingabe, verbrauchtem Budget oder
+fehlendem Beleg gilt der exakte Originalpfad. Die Prüfung ist für jede
+Ausführung erforderlich. Die Rohschnittstelle des Erzeugers behält ihren
+exakten Vertrag.
+
+Der Quelladapter muss die vollständige Beobachtung aus dem echten Consumer
+rekonstruieren, insbesondere beobachtbare Seiteneffekte, Ausnahmen,
+Verzweigungen, Ausgabepuffer und Aliaszugriffe. Die zusätzliche Auswertung
+muss isoliert, deterministisch und auf diesem Pfad total sein. Vergleiche
+anhand eines Hashes, einzelner Vorzeichenbits oder eines komprimierten
+Punkts können Unterschiede verdecken. Die konkrete Referenzfunktion
+`Representatives.agree` vergleicht zwei getrennte verlustfreie Byteabbilder
+unter einem Ressourcenlimit. Die 464 Eingabetripel über 3, 7, 11 und 19
+prüfen sowohl eine normalisierende als auch eine rohwertsensitive Fortsetzung.
+Zeit und Allokationen eines Java-Consumers sind separat zu messen.
+
 ## Exakte Vorzeichenwahl
 
 Das übliche ursprüngliche Verfahren wählt den quadratischen Rest unter

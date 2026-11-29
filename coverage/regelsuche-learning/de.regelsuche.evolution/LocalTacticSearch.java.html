@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>LocalTacticSearch.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-learning</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.evolution</a> &gt; <span class="el_source">LocalTacticSearch.java</span></div><h1>LocalTacticSearch.java</h1><pre class="source lang-java linenums">package de.regelsuche.evolution;
+
+import de.regelsuche.assumption.AssumptionSignature;
+import de.regelsuche.ast.BinaryExpr;
+import de.regelsuche.ast.BinaryOperator;
+import de.regelsuche.ast.Expr;
+import de.regelsuche.ast.NumberExpr;
+import de.regelsuche.retention.RetainedOperation;
+import de.regelsuche.search.moves.MoveContext;
+import de.regelsuche.search.moves.MoveProvider;
+import de.regelsuche.search.moves.MoveState;
+import de.regelsuche.search.moves.NativeNodeCountObjective;
+import de.regelsuche.search.moves.SearchMove;
+import de.regelsuche.search.moves.TypedMoveSearch;
+import de.regelsuche.search.program.CompiledAstReplayCodec;
+import de.regelsuche.transform.ExprMatcher;
+import de.regelsuche.transform.PatternExpr;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+
+import static de.regelsuche.evolution.CheckedSchemaSupport.Work;
+
+/** Bounded local admission of verified schemata under arbitrary binary contexts. */
+public final class LocalTacticSearch {
+    private static final int MAX_SITES = 24;
+    private static final int MAX_DEPTH = 12;
+    private static final long PRIMITIVE_PILOT_FLOOR = 1_024;
+    private static final int ANY = 0;
+    private static final int NUMBER = 1;
+    private static final int OTHER = 2;
+    private static final int BINARY = 3;
+<span class="fc" id="L36">    private static final int SYMBOLS = BINARY + BinaryOperator.values().length;</span>
+<span class="fc" id="L37">    private static final CompiledAstReplayCodec CODEC = new CompiledAstReplayCodec();</span>
+
+<span class="fc" id="L39">    private record Entry(CheckedLearnedSchemaModel.Schema schema, ExprMatcher matcher) {}</span>
+
+    /** Only the matching traversal can bind a schema, path and substitutions to this immutable root. */
+    static final class Site {
+        private final CheckedLearnedSchemaModel.Schema schema;
+        private final Expr source;
+        private final List&lt;Integer&gt; path;
+        private final Map&lt;String, Expr&gt; bindings;
+
+<span class="fc" id="L48">        private Site(CheckedLearnedSchemaModel.Schema schema, Expr source, List&lt;Integer&gt; path, Map&lt;String, Expr&gt; bindings) {</span>
+<span class="fc" id="L49">            this.schema = schema;</span>
+<span class="fc" id="L50">            this.source = source;</span>
+<span class="fc" id="L51">            this.path = List.copyOf(path);</span>
+<span class="fc" id="L52">            this.bindings = bindings;</span>
+<span class="fc" id="L53">        }</span>
+
+<span class="fc" id="L55">        CheckedLearnedSchemaModel.Schema schema() { return schema; }</span>
+<span class="fc" id="L56">        Expr source() { return source; }</span>
+<span class="fc" id="L57">        List&lt;Integer&gt; path() { return path; }</span>
+<span class="fc" id="L58">        Map&lt;String, Expr&gt; bindings() { return bindings; }</span>
+    }
+
+    private final Map&lt;Integer, List&lt;Entry&gt;&gt; buckets;
+    private final CheckedLearnedSchemaModel model;
+    private final CheckedSchemaTaskSolver fallback;
+    private final List&lt;MoveProvider&gt; primitives;
+    private final TypedMoveSearch.Verifier verifier;
+    private final ExprMatcher.MatchOptions matchLimits;
+    private final long preparation;
+
+    public static LocalTacticSearch prepare(EvolutionGenome genome, CheckedLearnedSchemaModel model) {
+<span class="fc" id="L70">        return new LocalTacticSearch(genome, model);</span>
+    }
+
+<span class="fc" id="L73">    private LocalTacticSearch(EvolutionGenome genome, CheckedLearnedSchemaModel model) {</span>
+<span class="pc bpc" id="L74" title="1 of 2 branches missed.">        if (!genome.contentHash().equals(model.inventoryHash())) throw new IllegalArgumentException(&quot;different primitive inventory&quot;);</span>
+<span class="fc" id="L75">        this.model = model;</span>
+<span class="fc" id="L76">        var inventory = TypedLearnedMoveInventory.primitives(genome);</span>
+<span class="fc" id="L77">        primitives = inventory.primitiveProviders();</span>
+<span class="fc" id="L78">        fallback = inventory.newTaskSolver().asHeuristicPrimitiveFallback();</span>
+<span class="fc" id="L79">        var primitiveCheck = inventory.verifier();</span>
+<span class="fc" id="L80">        var learnedCheck = model.verifierWithSharedContext();</span>
+<span class="pc bpc" id="L81" title="1 of 2 branches missed.">        verifier = (state, move, context) -&gt; move.sourceKind() == SearchMove.SourceKind.PRIMITIVE</span>
+<span class="pc" id="L82">            ? primitiveCheck.verify(state, move, context) : learnedCheck.verify(state, move, context);</span>
+
+<span class="fc" id="L84">        int limit = model.bounds().maximumExpressionNodes() * 4;</span>
+<span class="fc" id="L85">        matchLimits = new ExprMatcher.MatchOptions(null, 1, limit, limit);</span>
+
+<span class="fc" id="L87">        var work = new Work();</span>
+<span class="fc" id="L88">        work.add(primitives.size() + 8L);</span>
+<span class="fc" id="L89">        var table = new HashMap&lt;Integer, List&lt;Entry&gt;&gt;();</span>
+<span class="fc bfc" id="L90" title="All 2 branches covered.">        for (var schema : model.schemas()) {</span>
+<span class="fc" id="L91">            work.add(1);</span>
+<span class="pc bpc" id="L92" title="1 of 2 branches missed.">            if (!(schema.source() instanceof PatternExpr.Operation root)) continue;</span>
+<span class="fc" id="L93">            var entry = new Entry(schema, ExprMatcher.pattern(schema.source()));</span>
+<span class="fc" id="L94">            int left = symbol(root.left());</span>
+<span class="fc" id="L95">            int right = symbol(root.right());</span>
+<span class="fc" id="L96">            work.add(4);</span>
+<span class="fc bfc" id="L97" title="All 2 branches covered.">            for (int l = firstKind(left); l &lt;= lastKind(left); l++) {</span>
+<span class="fc bfc" id="L98" title="All 2 branches covered.">                for (int r = firstKind(right); r &lt;= lastKind(right); r++) {</span>
+<span class="fc" id="L99">                    table.computeIfAbsent(key(root.operator(), l, r), ignored -&gt; new ArrayList&lt;&gt;()).add(entry);</span>
+<span class="fc" id="L100">                    work.add(3);</span>
+                }
+            }
+<span class="fc" id="L103">        }</span>
+<span class="fc" id="L104">        table.replaceAll((key, entries) -&gt; {</span>
+<span class="fc" id="L105">            entries.sort((a, b) -&gt; {</span>
+<span class="fc" id="L106">                work.add(1);</span>
+<span class="fc" id="L107">                return Integer.compare(b.schema().structuralReduction(), a.schema().structuralReduction());</span>
+            });
+<span class="fc" id="L109">            work.add(entries.size() + 2L);</span>
+<span class="fc" id="L110">            return List.copyOf(entries);</span>
+        });
+<span class="fc" id="L112">        buckets = Map.copyOf(table);</span>
+<span class="fc" id="L113">        work.add(table.size() + 1L);</span>
+<span class="fc" id="L114">        preparation = work.units;</span>
+<span class="fc" id="L115">    }</span>
+
+<span class="fc" id="L117">    public long preparationWork() { return preparation; }</span>
+
+    /** Both single-schema and whole-model knockouts take effect after the same root admission. */
+    public CostAwareTacticRouter.Result solve(CheckedSchemaTaskSolver.Task task, Set&lt;String&gt; disabled) {
+<span class="fc" id="L121">        Objects.requireNonNull(disabled);</span>
+<span class="fc" id="L122">        var work = new Work();</span>
+<span class="fc" id="L123">        work.add(2);</span>
+<span class="fc" id="L124">        long budget = task.budget().totalWork();</span>
+<span class="pc bpc" id="L125" title="1 of 4 branches missed.">        boolean eligible = !RetainedOperation.isObserved() &amp;&amp; task.goal().objective() == NativeNodeCountObjective.INSTANCE;</span>
+<span class="fc bfc" id="L126" title="All 4 branches covered.">        if (!eligible || !assumptionsAvailable(task, work)) {</span>
+<span class="fc" id="L127">            var answer = fallback.solveWithSharedNodeCounts(CostAwareTacticRouter.remaining(task, work.units));</span>
+<span class="fc" id="L128">            return result(work.units, false, answer, budget);</span>
+        }
+
+<span class="fc" id="L131">        CheckedSchemaTaskSolver.Solution pilot = null;</span>
+<span class="fc" id="L132">        long pilotWork = 0;</span>
+<span class="fc bfc" id="L133" title="All 2 branches covered.">        if (task.budget().maxPrimitiveSteps() &gt; 0) {</span>
+<span class="fc" id="L134">            long pilotCap = Math.min(budget, Math.max(PRIMITIVE_PILOT_FLOOR, budget / 2));</span>
+<span class="fc" id="L135">            pilot = fallback.solveWithSharedNodeCounts(CostAwareTacticRouter.remaining(task, budget - pilotCap + work.units));</span>
+<span class="fc" id="L136">            pilotWork = pilot.evidence().totalWork();</span>
+<span class="pc bpc" id="L137" title="2 of 4 branches missed.">            if (pilot.solved() || pilotWork &gt;= budget - work.units) return result(work.units, false, pilot, budget);</span>
+        }
+
+<span class="fc" id="L140">        Site first = find(task.source(), Set.of(), work, budget - pilotWork);</span>
+<span class="pc bpc" id="L141" title="1 of 4 branches missed.">        if (first == null &amp;&amp; pilot != null) return result(work.units, false, pilot, budget);</span>
+<span class="fc" id="L142">        var solver = fallback;</span>
+<span class="fc bfc" id="L143" title="All 2 branches covered.">        if (first != null) {</span>
+<span class="fc" id="L144">            var providers = new ArrayList&lt;&gt;(primitives);</span>
+<span class="fc" id="L145">            providers.add(new LocalProvider(first, disabled, budget - pilotWork));</span>
+<span class="fc" id="L146">            solver = new CheckedSchemaTaskSolver(new TypedLearnedMoveInventory.SearchSession(providers, List.of(), verifier), null);</span>
+<span class="fc" id="L147">            work.add(2L * providers.size() + 5);</span>
+        }
+<span class="pc bpc" id="L149" title="3 of 6 branches missed.">        if (pilot != null &amp;&amp; pilotWork &gt;= budget - work.units) return result(work.units, first != null, pilot, budget);</span>
+<span class="fc" id="L150">        var answer = solver.solveWithSharedNodeCounts(CostAwareTacticRouter.remaining(task, work.units + pilotWork));</span>
+<span class="pc bpc" id="L151" title="3 of 6 branches missed.">        if (pilot != null &amp;&amp; !answer.solved() &amp;&amp; pilot.evidence().outputScore() &lt; answer.evidence().outputScore())</span>
+<span class="nc bnc" id="L152" title="All 2 branches missed.">            return result(work.units + answer.evidence().totalWork(), first != null, pilot, budget);</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">        return result(work.units + pilotWork, first != null, answer, budget);</span>
+    }
+
+    private static CostAwareTacticRouter.Result result(long selectionWork, boolean admitted, CheckedSchemaTaskSolver.Solution answer,
+            long budget) {
+<span class="fc" id="L158">        return new CostAwareTacticRouter.Result(selectionWork, admitted, answer.evidence(), budget, answer.solved());</span>
+    }
+
+    private boolean assumptionsAvailable(CheckedSchemaTaskSolver.Task task, Work work) {
+<span class="fc" id="L162">        var required = model.requiredAssumptions();</span>
+<span class="fc" id="L163">        work.add(1);</span>
+<span class="fc bfc" id="L164" title="All 2 branches covered.">        if (required.isEmpty()) return true;</span>
+<span class="fc" id="L165">        var available = AssumptionSignature.ofExpressions(task.assumptions()).normalizedAssumptions();</span>
+<span class="fc" id="L166">        work.add(available.size() + (1L + available.size()) * required.size());</span>
+<span class="fc" id="L167">        return available.containsAll(required);</span>
+    }
+
+    private final class LocalProvider implements TypedMoveSearch.TypedProvider {
+        private final Site first;
+        private final Set&lt;String&gt; disabled;
+        private final long budget;
+        private Boolean allDisabled;
+
+<span class="fc" id="L176">        LocalProvider(Site first, Set&lt;String&gt; disabled, long budget) {</span>
+<span class="fc" id="L177">            this.first = first;</span>
+<span class="fc" id="L178">            this.disabled = disabled;</span>
+<span class="fc" id="L179">            this.budget = budget;</span>
+<span class="fc" id="L180">        }</span>
+
+<span class="fc" id="L182">        @Override public Descriptor descriptor() { return model.localDescriptor(); }</span>
+
+        @Override public Batch candidates(MoveState state, MoveContext context) {
+<span class="fc" id="L185">            var work = new Work();</span>
+<span class="fc" id="L186">            work.add(3);</span>
+<span class="pc bpc" id="L187" title="2 of 4 branches missed.">            if (!context.carries(model.requiredAssumptions(), state) || state.expression().length() &gt; 262_144</span>
+<span class="fc bfc" id="L188" title="All 2 branches covered.">                    || allDisabled(work)) return model.localCandidate(null, work);</span>
+<span class="fc" id="L189">            Expr source = CODEC.decodeExpression(state.expression());</span>
+<span class="pc bpc" id="L190" title="1 of 4 branches missed.">            Site site = source == first.source() &amp;&amp; !disabled.contains(first.schema().id())</span>
+<span class="fc" id="L191">                ? first : find(source, disabled, work, budget);</span>
+<span class="fc" id="L192">            return model.localCandidate(site, work);</span>
+        }
+
+        private boolean allDisabled(Work work) {
+<span class="fc bfc" id="L196" title="All 2 branches covered.">            if (disabled.size() &lt; model.schemas().size()) return false;</span>
+<span class="pc bpc" id="L197" title="1 of 2 branches missed.">            if (allDisabled == null) {</span>
+<span class="fc" id="L198">                allDisabled = model.schemas().stream().allMatch(schema -&gt; {</span>
+<span class="fc" id="L199">                    work.add(1);</span>
+<span class="fc" id="L200">                    return disabled.contains(schema.id());</span>
+                });
+            }
+<span class="fc" id="L203">            return allDisabled;</span>
+        }
+    }
+
+    private Site find(Expr source, Set&lt;String&gt; disabled, Work work, long cap) {
+<span class="fc" id="L208">        return new Scan(source, disabled, work, cap).visit(source, 0, 0);</span>
+    }
+
+    private final class Scan {
+        private final Expr source;
+        private final Set&lt;String&gt; disabled;
+        private final Work work;
+        private final long cap;
+        private int visits;
+
+<span class="fc" id="L218">        Scan(Expr source, Set&lt;String&gt; disabled, Work work, long cap) {</span>
+<span class="fc" id="L219">            this.source = source;</span>
+<span class="fc" id="L220">            this.disabled = disabled;</span>
+<span class="fc" id="L221">            this.work = work;</span>
+<span class="fc" id="L222">            this.cap = cap;</span>
+<span class="fc" id="L223">        }</span>
+
+        Site visit(Expr expression, int pathBits, int depth) {
+<span class="fc" id="L226">            work.add(1);</span>
+<span class="pc bpc" id="L227" title="2 of 6 branches missed.">            if (++visits &gt; MAX_SITES || depth &gt; MAX_DEPTH || work.units &gt;= cap) return null;</span>
+<span class="fc bfc" id="L228" title="All 2 branches covered.">            if (!(expression instanceof BinaryExpr binary)) return null;</span>
+<span class="fc" id="L229">            work.add(3);</span>
+<span class="fc" id="L230">            int key = key(binary.operator(), symbol(binary.left()), symbol(binary.right()));</span>
+<span class="fc bfc" id="L231" title="All 2 branches covered.">            for (Entry entry : buckets.getOrDefault(key, List.of())) {</span>
+<span class="fc" id="L232">                work.add(2);</span>
+<span class="fc bfc" id="L233" title="All 2 branches covered.">                if (disabled.contains(entry.schema().id())) continue;</span>
+<span class="fc" id="L234">                var match = entry.matcher().match(expression, matchLimits);</span>
+<span class="fc" id="L235">                work.add((long) match.evaluatedSteps() + match.patternBranches());</span>
+<span class="pc bpc" id="L236" title="1 of 4 branches missed.">                if (match.complete() &amp;&amp; match.matched()) {</span>
+<span class="fc" id="L237">                    var path = new ArrayList&lt;Integer&gt;(depth);</span>
+<span class="fc bfc" id="L238" title="All 2 branches covered.">                    for (int i = depth - 1; i &gt;= 0; i--) path.add((pathBits &gt;&gt; i) &amp; 1);</span>
+<span class="fc" id="L239">                    work.add(2L * depth + 1);</span>
+<span class="fc" id="L240">                    return new Site(entry.schema(), source, path, match.matches().getFirst().bindings());</span>
+                }
+<span class="pc bpc" id="L242" title="1 of 2 branches missed.">                if (work.units &gt;= cap) return null;</span>
+<span class="fc" id="L243">            }</span>
+<span class="fc" id="L244">            Site left = visit(binary.left(), pathBits &lt;&lt; 1, depth + 1);</span>
+<span class="pc bpc" id="L245" title="1 of 2 branches missed.">            return left == null ? visit(binary.right(), (pathBits &lt;&lt; 1) | 1, depth + 1) : left;</span>
+        }
+    }
+
+    private static int key(BinaryOperator root, int left, int right) {
+<span class="fc" id="L250">        return ((BINARY + root.ordinal()) * SYMBOLS + left) * SYMBOLS + right;</span>
+    }
+
+<span class="pc bpc" id="L253" title="1 of 2 branches missed.">    private static int firstKind(int symbol) { return symbol == ANY ? NUMBER : symbol; }</span>
+<span class="pc bpc" id="L254" title="1 of 2 branches missed.">    private static int lastKind(int symbol) { return symbol == ANY ? SYMBOLS - 1 : symbol; }</span>
+
+    private static int symbol(Expr expression) {
+<span class="fc bfc" id="L257" title="All 2 branches covered.">        if (expression instanceof BinaryExpr binary) return BINARY + binary.operator().ordinal();</span>
+<span class="fc bfc" id="L258" title="All 2 branches covered.">        return expression instanceof NumberExpr ? NUMBER : OTHER;</span>
+    }
+
+    private static int symbol(PatternExpr pattern) {
+<span class="pc bpc" id="L262" title="1 of 2 branches missed.">        if (pattern instanceof PatternExpr.Operation operation) return BINARY + operation.operator().ordinal();</span>
+<span class="nc bnc" id="L263" title="All 2 branches missed.">        if (pattern instanceof PatternExpr.Placeholder) return ANY;</span>
+<span class="nc bnc" id="L264" title="All 2 branches missed.">        return pattern instanceof PatternExpr.LiteralNumber ? NUMBER : OTHER;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

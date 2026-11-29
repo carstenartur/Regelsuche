@@ -1,0 +1,54 @@
+{
+  "fullReport": "holdout-support-development-full.json.gz",
+  "fullReportSha256": "0a3378db517ae78b768019c990a04dfd823e787ff3f5c3042b346099b088a986",
+  "panels": {
+    "MIXED": {
+      "cases": 1024,
+      "distinctPrimitivePaths": 1024,
+      "arms": {
+        "SUPPORT": {
+          "byDeadline": 1003,
+          "individuallySolved": 1024,
+          "fullCost": 534391,
+          "coldSetup": 13489
+        },
+        "SUPPORT_NATIVE": {
+          "byDeadline": 847,
+          "individuallySolved": 1024,
+          "fullCost": 630347,
+          "coldSetup": 13489
+        },
+        "SUPPORT_ORDERED": {
+          "byDeadline": 1003,
+          "individuallySolved": 1024,
+          "fullCost": 534391,
+          "coldSetup": 13489
+        }
+      }
+    },
+    "E": {
+      "cases": 256,
+      "distinctPrimitivePaths": 400,
+      "arms": {
+        "SUPPORT": {
+          "byDeadline": 224,
+          "individuallySolved": 224,
+          "fullCost": 182929,
+          "coldSetup": 13489
+        },
+        "SUPPORT_NATIVE": {
+          "byDeadline": 224,
+          "individuallySolved": 224,
+          "fullCost": 182929,
+          "coldSetup": 13489
+        },
+        "SUPPORT_ORDERED": {
+          "byDeadline": 208,
+          "individuallySolved": 208,
+          "fullCost": 184417,
+          "coldSetup": 13489
+        }
+      }
+    }
+  }
+}
