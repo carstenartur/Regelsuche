@@ -149,95 +149,132 @@ public final class BiologyStudy {
     private static List<Map<String, Object>> metabolism(JsonNode fixture) {
         var rows = new ArrayList<Map<String, Object>>();
         for (JsonNode scenario : fixture.get("scenarios")) {
-            long formationStart = System.nanoTime();
-            JsonNode network = null;
-            for (JsonNode candidate : fixture.get("networks")) {
-                if (candidate.get("id").asText().equals(scenario.get("network").asText())) network = candidate.deepCopy();
-            }
-            if (network == null) throw new IllegalArgumentException("unknown network");
-            var reactions = new ArrayList<JsonNode>();
-            network.get("reactions").forEach(reactions::add);
-            for (JsonNode change : scenario.get("changes")) {
-                var reaction = (ObjectNode) reactions.stream()
-                    .filter(candidate -> candidate.get("id").asText().equals(change.get("reaction").asText()))
-                    .findFirst().orElseThrow();
-                if (change.has("metabolite")) {
-                    ((ObjectNode) reaction.get("stoichiometry")).set(change.get("metabolite").asText(), change.get("coefficient"));
-                } else {
-                    reaction.set("lower", change.get("lower"));
-                }
-            }
-            var a = new ArrayList<List<ExactRational>>();
-            var b = new ArrayList<ExactRational>();
-            var labels = new ArrayList<String>();
-            for (JsonNode metabolite : network.get("metabolites")) {
-                var balance = new ArrayList<ExactRational>();
-                for (JsonNode reaction : reactions) {
-                    JsonNode value = reaction.get("stoichiometry").get(metabolite.asText());
-                    balance.add(value == null ? ExactRational.ZERO : rational(value));
-                }
-                a.add(List.copyOf(balance));
-                a.add(balance.stream().map(ExactRational::negate).toList());
-                b.add(ExactRational.ZERO); b.add(ExactRational.ZERO);
-                labels.add("balance:" + metabolite.asText() + ":+");
-                labels.add("balance:" + metabolite.asText() + ":-");
-            }
-            var c = new ArrayList<ExactRational>();
-            for (int i = 0; i < reactions.size(); i++) {
-                var reaction = reactions.get(i);
-                String id = reaction.get("id").asText();
-                c.add(id.equals(scenario.get("objective").asText()) ? ExactRational.ONE : ExactRational.ZERO);
-                for (String key : List.of("lower", "upper")) {
-                    if (reaction.get(key).isNull()) continue;
-                    var bound = new ArrayList<>(Collections.nCopies(reactions.size(), ExactRational.ZERO));
-                    boolean lower = key.equals("lower");
-                    bound.set(i, lower ? ExactRational.NEGATIVE_ONE : ExactRational.ONE);
-                    a.add(List.copyOf(bound));
-                    var value = rational(reaction.get(key));
-                    b.add(lower ? value.negate() : value);
-                    labels.add("bound:" + id + ":" + key);
-                }
-            }
-            var problem = new Problem(a, b, c);
-            long formationNs = System.nanoTime() - formationStart;
-            long searchStart = System.nanoTime();
-            var result = LinearProgramSdk.search(problem, LP_BUDGET, CancellationToken.NONE);
-            long searchNs = System.nanoTime() - searchStart;
-            var row = obj("id", scenario.get("id").asText(), "api", "LinearProgramSdk.search", "source", source(problem),
-                "reaction_order", reactions.stream().map(reaction -> reaction.get("id").asText()).toList(),
-                "constraint_order", labels, "status", result.status().name(), "reason", result.reason(),
-                "model_formation_ns", formationNs, "search_and_internal_verification_work", result.work(),
-                "search_and_internal_verification_ns", searchNs);
-            if (result.certificate().isPresent()) {
-                Certificate certificate = result.certificate().orElseThrow();
-                long verifyStart = System.nanoTime();
-                var verification = LinearProgramSdk.verify(problem, certificate, LP_BUDGET, CancellationToken.NONE);
-                long verifyNs = System.nanoTime() - verifyStart;
-                if (!verification.valid()) {
-                    throw new IllegalStateException("LP reverification failed: " + verification.status() + ": " + verification.reason());
-                }
-                row.put("certificate", certificate(certificate));
-                row.put("reverification_status", verification.status().name());
-                row.put("reverification_work", verification.work());
-                row.put("reverification_ns", verifyNs);
-                row.put("total_formation_search_reverification_ns", formationNs + searchNs + verifyNs);
-                row.put("total_search_reverification_work", result.work() + verification.work());
-                var damagedY = new ArrayList<>(certificate instanceof Optimal optimal ? optimal.y() : ((Infeasible) certificate).y());
-                damagedY.set(0, ExactRational.NEGATIVE_ONE);
-                Certificate damaged = certificate instanceof Optimal optimal
-                    ? new Optimal(problem, optimal.x(), damagedY) : new Infeasible(problem, damagedY);
-                row.put("corrupt_witness_status", LinearProgramSdk.verify(problem, damaged, LP_BUDGET, CancellationToken.NONE).status().name());
-                var changedB = new ArrayList<>(b);
-                changedB.set(0, ExactRational.ONE);
-                var changed = new Problem(a, changedB, c);
-                row.put("changed_source_status", LinearProgramSdk.verify(changed, certificate, LP_BUDGET, CancellationToken.NONE).status().name());
-            }
-            var stopped = LinearProgramSdk.search(problem, new OptimizationBudget(1, 100_000, 32, 60_000), CancellationToken.NONE);
-            row.put("budget_stop", obj("status", stopped.status().name(), "reason", stopped.reason(),
-                "work", stopped.work(), "has_certificate", stopped.certificate().isPresent()));
-            rows.add(row);
+            rows.add(metabolismScenario(fixture, scenario));
         }
         return rows;
+    }
+
+    private static Map<String, Object> metabolismScenario(JsonNode fixture, JsonNode scenario) {
+        long formationStart = System.nanoTime();
+        var model = metabolicProblem(fixture.get("networks"), scenario);
+        var problem = model.problem();
+        long formationNs = System.nanoTime() - formationStart;
+        long searchStart = System.nanoTime();
+        var result = LinearProgramSdk.search(problem, LP_BUDGET, CancellationToken.NONE);
+        long searchNs = System.nanoTime() - searchStart;
+        var row = obj("id", scenario.get("id").asText(), "api", "LinearProgramSdk.search", "source", source(problem),
+            "reaction_order", model.reactions().stream().map(reaction -> reaction.get("id").asText()).toList(),
+            "constraint_order", model.constraintOrder(), "status", result.status().name(), "reason", result.reason(),
+            "model_formation_ns", formationNs, "search_and_internal_verification_work", result.work(),
+            "search_and_internal_verification_ns", searchNs);
+        if (result.certificate().isPresent()) {
+            appendCertificateVerification(row, problem, result.certificate().orElseThrow(), result.work(),
+                formationNs + searchNs);
+        }
+        var stopped = LinearProgramSdk.search(problem, new OptimizationBudget(1, 100_000, 32, 60_000), CancellationToken.NONE);
+        row.put("budget_stop", obj("status", stopped.status().name(), "reason", stopped.reason(),
+            "work", stopped.work(), "has_certificate", stopped.certificate().isPresent()));
+        return row;
+    }
+
+    private record MetabolicProblem(Problem problem, List<JsonNode> reactions, List<String> constraintOrder) { }
+
+    private static MetabolicProblem metabolicProblem(JsonNode networks, JsonNode scenario) {
+        var network = copyNetwork(networks, scenario.get("network").asText());
+        var reactions = new ArrayList<JsonNode>();
+        network.get("reactions").forEach(reactions::add);
+        applyReactionChanges(reactions, scenario.get("changes"));
+
+        var matrix = new ArrayList<List<ExactRational>>();
+        var limits = new ArrayList<ExactRational>();
+        var labels = new ArrayList<String>();
+        addBalanceConstraints(network.get("metabolites"), reactions, matrix, limits, labels);
+
+        var objective = new ArrayList<ExactRational>();
+        for (int i = 0; i < reactions.size(); i++) {
+            var reaction = reactions.get(i);
+            String id = reaction.get("id").asText();
+            objective.add(id.equals(scenario.get("objective").asText()) ? ExactRational.ONE : ExactRational.ZERO);
+            for (String key : List.of("lower", "upper")) {
+                if (reaction.get(key).isNull()) continue;
+                var bound = new ArrayList<>(Collections.nCopies(reactions.size(), ExactRational.ZERO));
+                boolean lower = key.equals("lower");
+                bound.set(i, lower ? ExactRational.NEGATIVE_ONE : ExactRational.ONE);
+                matrix.add(List.copyOf(bound));
+                var value = rational(reaction.get(key));
+                limits.add(lower ? value.negate() : value);
+                labels.add("bound:" + id + ":" + key);
+            }
+        }
+        return new MetabolicProblem(new Problem(matrix, limits, objective), reactions, labels);
+    }
+
+    private static JsonNode copyNetwork(JsonNode networks, String networkId) {
+        JsonNode network = null;
+        for (JsonNode candidate : networks) {
+            if (candidate.get("id").asText().equals(networkId)) network = candidate.deepCopy();
+        }
+        if (network == null) throw new IllegalArgumentException("unknown network");
+        return network;
+    }
+
+    private static void applyReactionChanges(List<JsonNode> reactions, JsonNode changes) {
+        for (JsonNode change : changes) {
+            var reaction = (ObjectNode) reactions.stream()
+                .filter(candidate -> candidate.get("id").asText().equals(change.get("reaction").asText()))
+                .findFirst().orElseThrow();
+            if (change.has("metabolite")) {
+                var stoichiometry = (ObjectNode) reaction.get("stoichiometry");
+                stoichiometry.set(change.get("metabolite").asText(), change.get("coefficient"));
+            } else {
+                reaction.set("lower", change.get("lower"));
+            }
+        }
+    }
+
+    private static void addBalanceConstraints(JsonNode metabolites, List<JsonNode> reactions,
+            List<List<ExactRational>> matrix, List<ExactRational> limits, List<String> labels) {
+        for (JsonNode metabolite : metabolites) {
+            var balance = new ArrayList<ExactRational>();
+            for (JsonNode reaction : reactions) {
+                JsonNode value = reaction.get("stoichiometry").get(metabolite.asText());
+                balance.add(value == null ? ExactRational.ZERO : rational(value));
+            }
+            matrix.add(List.copyOf(balance));
+            matrix.add(balance.stream().map(ExactRational::negate).toList());
+            limits.add(ExactRational.ZERO);
+            limits.add(ExactRational.ZERO);
+            labels.add("balance:" + metabolite.asText() + ":+");
+            labels.add("balance:" + metabolite.asText() + ":-");
+        }
+    }
+
+    private static void appendCertificateVerification(Map<String, Object> row, Problem problem, Certificate certificate,
+            long searchWork, long formationAndSearchNs) {
+        long verifyStart = System.nanoTime();
+        var verification = LinearProgramSdk.verify(problem, certificate, LP_BUDGET, CancellationToken.NONE);
+        long verifyNs = System.nanoTime() - verifyStart;
+        if (!verification.valid()) {
+            throw new IllegalStateException("LP reverification failed: " + verification.status() + ": " + verification.reason());
+        }
+        row.put("certificate", certificate(certificate));
+        row.put("reverification_status", verification.status().name());
+        row.put("reverification_work", verification.work());
+        row.put("reverification_ns", verifyNs);
+        row.put("total_formation_search_reverification_ns", formationAndSearchNs + verifyNs);
+        row.put("total_search_reverification_work", searchWork + verification.work());
+
+        var damagedY = new ArrayList<>(certificate instanceof Optimal optimal ? optimal.y() : ((Infeasible) certificate).y());
+        damagedY.set(0, ExactRational.NEGATIVE_ONE);
+        Certificate damaged = certificate instanceof Optimal optimal
+            ? new Optimal(problem, optimal.x(), damagedY) : new Infeasible(problem, damagedY);
+        var corruptWitness = LinearProgramSdk.verify(problem, damaged, LP_BUDGET, CancellationToken.NONE);
+        row.put("corrupt_witness_status", corruptWitness.status().name());
+        var changedLimits = new ArrayList<>(problem.b());
+        changedLimits.set(0, ExactRational.ONE);
+        var changed = new Problem(problem.a(), changedLimits, problem.c());
+        var changedSource = LinearProgramSdk.verify(changed, certificate, LP_BUDGET, CancellationToken.NONE);
+        row.put("changed_source_status", changedSource.status().name());
     }
 
     private static Map<String, Object> certificate(Certificate certificate) {
