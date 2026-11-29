@@ -198,13 +198,26 @@ class RetainedRunWorkbenchBrowserTest {
         String earlier = review.locator("pre").textContent();
         String earlierHref = review.locator("a[href*='/candidate-evidence/']").getAttribute("href");
         var action = review.getByText("Voraussetzung prüfen", new com.microsoft.playwright.Locator.GetByTextOptions().setExact(true));
+        // A guard outside the selected source must fail before reaching the receipt store.
         review.getByLabel("Zu prüfende Voraussetzung").fill("y != 0");
         review.getByLabel("Prämissen").fill("y != 0");
+        var invalid = page.waitForResponse(response -> response.url().endsWith("/candidate-evidence")
+            && response.request().method().equals("POST"), () -> action.click());
+        assertEquals(400, invalid.status(), invalid::text);
+        var invalidError = new com.fasterxml.jackson.databind.json.JsonMapper().readTree(invalid.text());
+        assertEquals("INVALID_REVIEW", invalidError.path("code").asText());
+        assertEquals("review guard refers to a symbol outside the selected source", invalidError.path("message").asText());
+        page.waitForFunction("document.querySelector('#candidateOccurrenceReview [role=status]')?.textContent.includes('HTTP 400 · INVALID_REVIEW')");
+        assertEquals(0, review.locator("pre, [data-review-guard], a[href*='/candidate-evidence/']").count());
+
+        // Use an admitted but previously unretained guard, so retention must inspect the repository.
+        review.getByLabel("Zu prüfende Voraussetzung").fill("x != 1");
+        review.getByLabel("Prämissen").fill("x != 1");
         Files.writeString(blocker, "deliberately invalid repository entry");
         try {
             var failed = page.waitForResponse(response -> response.url().endsWith("/candidate-evidence")
                 && response.request().method().equals("POST"), () -> action.click());
-            assertEquals(500, failed.status());
+            assertEquals(500, failed.status(), failed::text);
             var error = new com.fasterxml.jackson.databind.json.JsonMapper().readTree(failed.text());
             assertEquals("RUN_REPOSITORY_FAILURE", error.path("code").asText());
             page.waitForFunction("document.querySelector('#candidateOccurrenceReview [role=status]')?.textContent.includes('HTTP 500 · RUN_REPOSITORY_FAILURE')");
@@ -214,7 +227,7 @@ class RetainedRunWorkbenchBrowserTest {
         }
         action.click();
         review.locator("[data-review-guard='TRUE']").waitFor();
-        assertEquals("y != 0", review.locator("[data-review-premises='supplemental'] li").textContent());
+        assertEquals("x != 1", review.locator("[data-review-premises='supplemental'] li").textContent());
         try (var client = HttpClient.newHttpClient()) {
             var reopened = client.send(HttpRequest.newBuilder(URI.create(url(earlierHref))).GET().build(),
                 HttpResponse.BodyHandlers.ofString());
