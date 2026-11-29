@@ -13,6 +13,10 @@ Die Manuskripte aus Primachsenraum und Regelsuche dokumentieren ihre Beweise, Re
 
 Gemeinsame quadratische Gitterzellen, kleine Divisoren, additive Primzahlmuster, das Tupel von Ford–Luca–Moree und die Vierpunkttransformation modulo 65. Die gesonderten Bouncy-Castle-Messungen dokumentieren Laufzeit und Allokation konkreter Java-Varianten. [Einordnung](einordnung/index.html) · [PDF](einordnung/einordnung-v1.pdf) · [Prüfprogramm](einordnung/pruefen.py)
 
+## Geprüfte Anwendungen in fünf Fachgebieten
+
+Die Ergänzung vom 29. November 2026 enthält vollständige Gittervergleiche, die ideale Σ61-Geometrie mit chemischer Basis, den zertifizierten Riemann-Gas-Robustheitsradius, chemische Unsicherheitsintervalle und tatsächlich ausgeführte biologische Modelle. Das korrigierte Mimulus-Modell besitzt eine exakt geprüfte Rekurrenz zweiter Ordnung; die direkte Rechnung ist im Vergleich günstiger. Zwei veröffentlichte Stoffwechsel-Lehrnetze liefern unabhängig geprüfte LP-Zeugen. Eine interne mathematische Gegenprüfung präzisiert die Definition erster Exponenten; externe Begutachtung steht weiterhin aus. [Lesefassung](anwendungen/index.html) · [PDF](anwendungen/anwendungen-v1.pdf) · [Programme und Ergebnisdateien](anwendungen/README.md) · [Reproduktionspaket](anwendungen/anwendungen-nachweis.zip)
+
 ## Begleitnotizen
 
 - [Zählfunktion der Greedy-Folge (PDF)](begleitnotizen/zaehlfunktion.pdf)
@@ -23,7 +27,7 @@ Gemeinsame quadratische Gitterzellen, kleine Divisoren, additive Primzahlmuster,
 
 | Fragestellung | Text | Datierte PDF-Fassung |
 | --- | --- | --- |
-| Wann verbessert eine dritte Primzahl erstmals den Rekord der festen Basis 2 und 127? | [Beweis und rationale Zertifikate](primachsenrekord/index.html) | [Primachsenrekord v1](primachsenrekord/primachsenrekord-v1.pdf) |
+| Wann verbessert eine dritte Primzahl erstmals den Rekord der festen Basis 2 und 127? | [Beweis und rationale Zertifikate](primachsenrekord/index.html), Definition präzisiert am 29. November | [Primachsenrekord v2](primachsenrekord/primachsenrekord-v2.pdf) · [v1 unverändert](primachsenrekord/primachsenrekord-v1.pdf) |
 | Welche Primquadrate und multiplikativen Familien fehlen dauerhaft in der Greedy-Folge? | [Dichteschranke und endliche Faktorzeugen](primquadrate/index.html) | [Primquadrate v1](primquadrate/primquadrate-v1.pdf) |
 | Wie schnell wächst die Folge, und wie früh sind fast alle Restklassen besetzt? | [Wachstum und Belegung](wachstum/index.html) | [Wachstum v1](wachstum/wachstum-v1.pdf) |
 | Welche Entscheidungen erzwingen schon Regeln für kleinere Primzahlen? | [Chronologische Zertifikate](chronologie/index.html) | [Chronologie v1](chronologie/chronologie-v1.pdf) |

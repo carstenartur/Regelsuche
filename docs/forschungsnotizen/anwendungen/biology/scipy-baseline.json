@@ -1,0 +1,48 @@
+{
+  "python": "3.12.14",
+  "scipy": "1.17.0",
+  "method": "highs",
+  "timing_scope": "One diagnostic pass; imports, JVM startup and compilation excluded. Different arithmetic, implementations and warmup: no speed ratio justified.",
+  "cases": [
+    {
+      "id": "toy1_growth",
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "optimum": 5.0,
+      "conversion_ns": 278729,
+      "solve_ns": 893556,
+      "total_ns": 1172285,
+      "nit": 0
+    },
+    {
+      "id": "toy2_growth",
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "optimum": 10.0,
+      "conversion_ns": 286001,
+      "solve_ns": 878313,
+      "total_ns": 1164314,
+      "nit": 0
+    },
+    {
+      "id": "toy2_blocked",
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "optimum": -0.0,
+      "conversion_ns": 253842,
+      "solve_ns": 899164,
+      "total_ns": 1153006,
+      "nit": 0
+    },
+    {
+      "id": "toy2_requested_growth",
+      "status": 2,
+      "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+      "optimum": null,
+      "conversion_ns": 246331,
+      "solve_ns": 759654,
+      "total_ns": 1005985,
+      "nit": 0
+    }
+  ]
+}
