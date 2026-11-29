@@ -93,6 +93,17 @@
             setTimeout(() => URL.revokeObjectURL(url), 1000);
         });
     }
+    function reviewHttpError(status, raw) {
+        let message = 'HTTP ' + status;
+        try {
+            const error = JSON.parse(raw);
+            if (typeof error?.code === 'string' && error.code) message += ' · ' + error.code;
+            if (typeof error?.message === 'string' && error.message && error.message !== error.code) message += ' · ' + error.message;
+        } catch {
+            // A proxy or an unavailable backend may return non-JSON. Preserve the HTTP status.
+        }
+        return new Error(message);
+    }
     function render(host, active, artifact, selection, select) {
         const panel = add(host, 'section');
         panel.id = 'candidateOccurrenceReview';
@@ -123,7 +134,7 @@
                     headers: {'Content-Type': 'application/json'}, body: JSON.stringify({candidateId: selection.candidateId, edge: selection.edge, guard, premises})});
                 const raw = await response.text();
                 if (token !== epoch || !panel.isConnected) return;
-                if (!response.ok) throw new Error('HTTP ' + response.status + ' · ' + JSON.parse(raw).message);
+                if (!response.ok) throw reviewHttpError(response.status, raw);
                 const data = window.RegelsucheCandidateDossierState.acceptReview(active.workspace, artifact, selection, JSON.parse(raw), response, guard, premises);
                 status.textContent = 'Prüfbeleg ' + data.contentHash;
                 show(body, data, active.role, raw);
