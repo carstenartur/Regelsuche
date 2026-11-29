@@ -44,6 +44,31 @@ window.nativeSearchDossierControls = async function (run, artifact) {
     reject(() => api.decode(run, {...reply, runId: 'sha256:' + 'f'.repeat(64)}), 'foreign run accepted');
     const altered = JSON.parse(JSON.stringify(artifact)); altered.content.input.displayText = 'unbound source';
     reject(() => api.decode(run, {...reply, raw: JSON.stringify(altered)}), 'source mismatch accepted');
+    // A correlation-only fixture, not a proof or a server receipt.
+    const occurrence = api.occurrenceSelection(selected);
+    const hash = 'sha256:' + 'a'.repeat(64);
+    const headers = {get: name => name === 'ETag' ? '"' + hash.slice(7) + '"' : run.runId};
+    const receipt = {schema: 'regelsuche.retained-candidate-occurrence-review/v1',
+        runId: run.runId, candidateId: occurrence.candidateId, artifactHash: decoded.contentHash,
+        edgeSequence: occurrence.edge, selectedStep: {rule: occurrence.rule, application: occurrence.application,
+            source: occurrence.source, target: occurrence.target, premises: run.input.assumptions},
+        ruleInventoryHash: run.plan.ruleInventoryHash, informationBoundaryHash: run.plan.informationBoundaryHash,
+        contentHash: hash};
+    const accept = (data, guard = '', premises = []) =>
+        api.acceptReview(run, decoded, occurrence, data, {headers}, guard, premises);
+    check(accept(receipt) === receipt, 'ordinary receipt no longer accepted');
+    const context = {requirement: 'x != 0', runPremises: run.input.assumptions, reviewPremises: ['x > 0']};
+    const supplemental = {...receipt, supplementalGuardReview: context};
+    check(accept(supplemental, context.requirement, context.reviewPremises) === supplemental,
+        'exact supplemental context rejected');
+    reject(() => accept(supplemental), 'unexpected supplemental context accepted');
+    reject(() => accept(receipt, context.requirement, context.reviewPremises), 'missing supplemental context accepted');
+    reject(() => accept(supplemental, 'x == 0', context.reviewPremises), 'different guard accepted');
+    reject(() => accept(supplemental, context.requirement, ['x < 0']), 'different review premises accepted');
+    reject(() => accept({...supplemental, supplementalGuardReview: {...context, runPremises: [...run.input.assumptions, 'foreign']}},
+        context.requirement, context.reviewPremises), 'different historical context accepted');
+    reject(() => accept({...receipt, selectedStep: {...receipt.selectedStep, premises: [...run.input.assumptions, 'foreign']}}),
+        'different step premises accepted');
     let finish;
     const store = api.createStore(() => new Promise(resolve => { finish = resolve; }));
     const slow = store.open(run);
