@@ -159,6 +159,45 @@ class RetainedRunWorkbenchBrowserTest {
         assertEquals(expected, page.locator("#nativeSearchPremises").textContent());
     }
 
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void changedNativePremisesCannotReplaceAdmittedContext(boolean controlResponse) {
+        page.navigate(url("/#runs"));
+        page.locator("[data-tab='runs']").click();
+        page.locator("#nativeSearchSource").fill("x + 0");
+        page.locator("#nativeSearchAssumptions").fill("x != 0");
+        page.locator("#nativeStartPaused").check();
+        page.locator("#startNativeSearch").click();
+        page.waitForSelector("#nativeSearchStatus[data-state='PAUSED']");
+        assertEquals("Gebundene Anfangsprämissen: x != 0", page.locator("#nativeSearchPremises").textContent());
+
+        // Corrupt only the selected real HTTP response at the browser boundary.
+        // The persisted backend record remains unchanged.
+        page.evaluate("""
+            control => {
+                const original = window.fetch.bind(window);
+                const id = new URL(location.href).searchParams.get('operation');
+                const target = '/api/discovery-runs/operations/' + id + (control ? '/resume' : '');
+                window.fetch = async (...args) => {
+                    const response = await original(...args);
+                    if (new URL(args[0], location.href).pathname !== target || !response.ok) return response;
+                    const receipt = await response.json();
+                    receipt.operation.assumptions = ['x = 0'];
+                    return new Response(JSON.stringify(receipt), {
+                        status: response.status, headers: {'Content-Type': 'application/json'}
+                    });
+                };
+            }
+            """, controlResponse);
+        if (controlResponse) page.locator("#pauseNativeSearch").click();
+        page.waitForSelector("#nativeSearchStatus[data-state='ERROR']");
+        assertTrue(page.locator("#nativeSearchStatus").textContent().contains("Annahmenkontext hat sich geändert"));
+        assertEquals("", page.locator("#nativeSearchPremises").textContent());
+        assertTrue(page.locator("#openNativeResult").isHidden());
+        assertTrue(page.locator("#pauseNativeSearch").isDisabled());
+        assertTrue(page.locator("#stopNativeSearch").isDisabled());
+    }
+
     @Test void startsAndReopensAnActualRetainedNativeSearchAtNarrowWidth() throws Exception {
         page.setViewportSize(390, 844);
         page.navigate("http://127.0.0.1:" + server.boundPort() + "/#runs");

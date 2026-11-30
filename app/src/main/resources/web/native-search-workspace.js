@@ -8,15 +8,16 @@
         CANCELLED: 'Abgebrochen', INTERRUPTED: 'Unterbrochen', FAILED: 'Fehlgeschlagen'};
 
     function attach(openRun, responseReply) {
-        let epoch = 0, timer, selected;
+        let epoch = 0, timer, selected, admittedPremises;
         const status = $('nativeSearchStatus'), progress = $('nativeSearchProgress'), premisesView = $('nativeSearchPremises');
         const start = $('startNativeSearch'), stop = $('stopNativeSearch'), pause = $('pauseNativeSearch'), result = $('openNativeResult');
         const historySelect = $('nativeOperationHistory');
         async function request(path, options) {
             return JSON.parse((await responseReply(await fetch(base + path, {cache: 'no-store', ...options}))).raw);
         }
-        function begin() {
+        function begin(preserveBinding = false) {
             clearTimeout(timer);
+            if (!preserveBinding) admittedPremises = undefined;
             result.hidden = true;
             start.disabled = true;
             stop.disabled = pause.disabled = true;
@@ -30,6 +31,12 @@
         }
         function fail(token, error) {
             if (epoch !== token) return;
+            clearTimeout(timer);
+            selected = undefined;
+            result.hidden = true;
+            progress.textContent = '';
+            premisesView.textContent = '';
+            $('nativeSearchMinima').textContent = '';
             status.dataset.state = 'ERROR';
             status.textContent = 'Suchauftrag konnte nicht geladen werden · ' + error.message;
             start.disabled = false;
@@ -52,6 +59,11 @@
                     typeof value !== 'string' || !value.trim() || value.length > 256)) {
                 throw new Error('Ungültiger gebundener Annahmenkontext');
             }
+            const premiseBinding = JSON.stringify(premises);
+            if (admittedPremises !== undefined && admittedPremises !== premiseBinding) {
+                throw new Error('Gebundener Annahmenkontext hat sich geändert');
+            }
+            admittedPremises = premiseBinding;
             premisesView.textContent = 'Gebundene Anfangsprämissen: ' + (premises.join(' · ') || 'Keine');
             selected = op;
             const live = ['RUNNING', 'CANCELLING', 'PAUSING', 'PAUSED'].includes(op.status);
@@ -90,7 +102,7 @@
         });
         async function control(action) {
             if (!selected) return;
-            const id = selected.operationId, token = begin();
+            const id = selected.operationId, token = begin(true);
             try { present(await request('/' + id + '/' + action, {method: 'POST'}), id, token); }
             catch (error) { fail(token, error); }
         }
