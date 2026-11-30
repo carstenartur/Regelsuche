@@ -1,5 +1,6 @@
 package de.regelsuche.web;
 
+import de.regelsuche.discovery.representation.RepresentationDiscoveryRunInput;
 import de.regelsuche.discovery.representation.TargetFreeRepresentationDiscoveryRun;
 import de.regelsuche.discovery.representation.TargetFreeSearchExecution;
 import de.regelsuche.search.SearchHeuristic;
@@ -73,8 +74,12 @@ final class NativeSearchOperations implements AutoCloseable {
             var result=runner.run(started.source(),started.budget(),started.repositoryRevision(),started.assumptions(),this::observe);
             synchronized(this) {
                 awaitReady();
-                if (!started.assumptions().equals(result.workspace().input().assumptions())) {
-                    throw new IllegalStateException("native result differs from the admitted assumption context");
+                var expectedInput = RepresentationDiscoveryRunInput.expression(started.source(), started.assumptions());
+                var content = result.artifact().content();
+                if (!expectedInput.equals(result.workspace().input())
+                        || !started.budget().equals(content.heuristic())
+                        || !started.repositoryRevision().equals(content.revisions().repositoryCommit())) {
+                    throw new IllegalStateException("native result differs from the admitted input, budget or source revision");
                 }
                 result.retain(runs);
                 finish("COMPLETED", termination(result), result.workspace().runId());

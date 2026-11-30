@@ -10,6 +10,8 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class NativeSearchOperationsTest {
     @TempDir Path root;
@@ -58,7 +60,7 @@ class NativeSearchOperationsTest {
                 List.of("x".repeat(252) + "!=0")));
             assertTrue(service.ids().isEmpty());
             assertFalse(Files.exists(root.resolve("runs-operations")));
-            var started = service.start("x + 0", "small", true, List.of("x≠0", "x != 0"));
+            var started = service.start("x+0", "small", true, List.of("x≠0", "x != 0"));
             id = started.operationId();
             assertEquals(List.of("x != 0"), started.assumptions());
             assertEquals(started.assumptions(), service.find(id).orElseThrow().assumptions());
@@ -67,6 +69,7 @@ class NativeSearchOperationsTest {
             assertEquals("COMPLETED", terminal.status(), terminal::toString);
             assertEquals(started.assumptions(), terminal.assumptions());
             var run = RepresentationDiscoveryRunWorkspace.findRetained(runs, terminal.workspaceRunId()).orElseThrow();
+            assertEquals("x + 0", run.input().displayText());
             assertEquals(started.assumptions(), run.input().assumptions());
             var artifact = de.regelsuche.discovery.representation.TargetFreeSearchExecution.fromCanonicalBytes(run,
                 de.regelsuche.discovery.representation.TargetFreeSearchArtifactStore.read(runs, run).orElseThrow()
@@ -92,6 +95,29 @@ class NativeSearchOperationsTest {
             assertEquals(List.of("x != 0"), terminal.assumptions());
             assertNull(terminal.workspaceRunId());
             assertFalse(Files.exists(runs), "a foreign-context result must not create a retained workspace");
+            assertEquals(terminal, service.find(started.operationId()).orElseThrow());
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"source", "budget", "revision"})
+    void foreignExecutionCannotPublishACompletedWorkspace(String changedField) throws Exception {
+        Path runs = root.resolve("runs");
+        try (var service = new NativeSearchOperations(runs, () -> REVISION, (source,budget,revision,assumptions,observer) ->
+                de.regelsuche.discovery.representation.TargetFreeRepresentationDiscoveryRun.runTargetFree(
+                    "source".equals(changedField) ? "y + 0" : source,
+                    "budget".equals(changedField) ? new de.regelsuche.search.SearchHeuristic(2,11,1,1,8,8) : budget,
+                    "revision".equals(changedField) ? "b".repeat(40) : revision, assumptions, observer))) {
+            var started = service.start("x + 0", "small", false, List.of("x != 0"));
+            var terminal = service.await(started.operationId(), 20, TimeUnit.SECONDS);
+            assertEquals("FAILED", terminal.status(), terminal::toString);
+            assertEquals("IllegalStateException", terminal.terminalReason());
+            assertEquals(started.source(), terminal.source());
+            assertEquals(started.budget(), terminal.budget());
+            assertEquals(started.repositoryRevision(), terminal.repositoryRevision());
+            assertEquals(started.assumptions(), terminal.assumptions());
+            assertNull(terminal.workspaceRunId());
+            assertFalse(Files.exists(runs), "a foreign execution must not create a retained workspace");
             assertEquals(terminal, service.find(started.operationId()).orElseThrow());
         }
     }
