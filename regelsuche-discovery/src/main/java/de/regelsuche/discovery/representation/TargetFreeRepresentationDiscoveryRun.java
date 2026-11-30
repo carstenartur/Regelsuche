@@ -71,6 +71,14 @@ public final class TargetFreeRepresentationDiscoveryRun {
             java.util.Objects.requireNonNull(observer, "observer"));
     }
 
+    /** Runs the same native search with explicit, content-bound initial premises, not certified facts. */
+    public static TargetFreeSearchExecution.RunResult runTargetFree(String sourceExpression,
+            de.regelsuche.search.SearchHeuristic heuristic, String repositoryRevision, List<String> assumptions,
+            java.util.function.Consumer<de.regelsuche.search.telemetry.SearchEvent> observer) {
+        return TargetFreeSearchExecution.run(sourceExpression, heuristic, requireRepositoryRevision(repositoryRevision),
+            assumptions, java.util.Objects.requireNonNull(observer, "observer"));
+    }
+
     /** Persists an actual native execution for the existing run and dossier consumers. */
     public static TargetFreeSearchExecution.RunResult writeTargetFree(Path runDirectory, String sourceExpression,
             de.regelsuche.search.SearchHeuristic heuristic, String repositoryRevision) throws IOException {

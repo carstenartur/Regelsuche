@@ -56,6 +56,32 @@ class TargetFreeSearchWorkspaceTest {
         assertEquals(result.artifact(), result.artifact().replay().artifact());
     }
 
+    @Test void retainsInitialPremisesWithoutChangingTheNativeControllerAndReplaysThem() throws Exception {
+        var budget = new SearchHeuristic(2, 8, 1, 1, 8, 8);
+        var baseline = TargetFreeRepresentationDiscoveryRun.runTargetFree("x + 0", budget, REVISION);
+        var conditioned = TargetFreeRepresentationDiscoveryRun.runTargetFree("x + 0", budget, REVISION,
+            List.of("x≠0", "x != 0"), event -> { });
+        var empty = TargetFreeRepresentationDiscoveryRun.runTargetFree("x + 0", budget, REVISION,
+            List.of(), event -> { });
+        assertEquals(baseline.artifact(), empty.artifact());
+        assertEquals(baseline.workspace().plan().searchStrategyId(), conditioned.workspace().plan().searchStrategyId());
+        assertNotEquals(baseline.workspace().runId(), conditioned.workspace().runId());
+        assertEquals(List.of("x != 0"), conditioned.workspace().input().assumptions());
+        assertEquals(List.of("x != 0"), conditioned.searchResult().states().getFirst().assumptions());
+        assertTrue(conditioned.searchResult().states().size() > 1);
+        assertTrue(conditioned.searchResult().states().stream().allMatch(state -> state.assumptions().contains("x != 0")));
+        assertEquals(baseline.artifact().content().generations(), conditioned.artifact().content().generations());
+        var directory = temporary.resolve("conditioned");
+        conditioned.retain(directory);
+        var retained = TargetFreeSearchArtifactStore.read(directory, conditioned.workspace()).orElseThrow();
+        assertEquals(conditioned.artifact(), TargetFreeSearchExecution.fromCanonicalBytes(conditioned.workspace(),
+            retained.getBytes(java.nio.charset.StandardCharsets.UTF_8)).replay().artifact());
+        assertThrows(IllegalArgumentException.class, () -> TargetFreeSearchExecution.fromCanonicalBytes(baseline.workspace(),
+            retained.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+        assertThrows(IllegalArgumentException.class, () -> TargetFreeRepresentationDiscoveryRun.runTargetFree(
+            "x + 0", budget, REVISION, List.of(" "), event -> { }));
+    }
+
     @Test void retainsUntargetedStatusAtAStateLimitAndDoesNotClaimCompleteClosure() throws Exception {
         var result = TargetFreeRepresentationDiscoveryRun.runTargetFree("x + 0", new SearchHeuristic(3, 1, 1, 1, 8, 8), REVISION);
         var content = json.readTree(result.artifact().toCanonicalJson()).path("content");
