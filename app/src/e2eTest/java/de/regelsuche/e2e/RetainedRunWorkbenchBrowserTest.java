@@ -132,6 +132,33 @@ class RetainedRunWorkbenchBrowserTest {
         assertTrue(page.locator("#openNativeResult").isHidden());
     }
 
+    @Test void admittedNativePremisesRemainBoundAcrossControlReloadAndRunOpening() {
+        page.setViewportSize(390, 844);
+        page.navigate(url("/#runs"));
+        page.locator("[data-tab='runs']").click();
+        page.getByLabel("Anfangsprämissen (optional)").fill("x≠0\nx != 0");
+        page.locator("#nativeStartPaused").check();
+        page.locator("#startNativeSearch").click();
+        page.waitForSelector("#nativeSearchStatus[data-state='PAUSED']");
+        String expected = "Gebundene Anfangsprämissen: x != 0";
+        assertEquals(expected, page.locator("#nativeSearchPremises").textContent());
+        String operationUrl = page.url();
+        page.reload();
+        page.waitForSelector("#nativeSearchStatus[data-state='PAUSED']");
+        assertEquals(expected, page.locator("#nativeSearchPremises").textContent());
+        page.locator("#nativeSearchAssumptions").fill("x = 0");
+        page.locator("#pauseNativeSearch").click();
+        page.waitForSelector("#nativeSearchStatus[data-state='COMPLETED']");
+        assertEquals(expected, page.locator("#nativeSearchPremises").textContent());
+        page.locator("#openNativeResult").click();
+        page.waitForSelector("#candidateDossierDetail");
+        assertTrue(page.locator("#retainedRunDetail").textContent().contains("x != 0"));
+        assertTrue((Boolean) page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"));
+        page.navigate(operationUrl);
+        page.waitForSelector("#nativeSearchStatus[data-state='COMPLETED']");
+        assertEquals(expected, page.locator("#nativeSearchPremises").textContent());
+    }
+
     @Test void startsAndReopensAnActualRetainedNativeSearchAtNarrowWidth() throws Exception {
         page.setViewportSize(390, 844);
         page.navigate("http://127.0.0.1:" + server.boundPort() + "/#runs");

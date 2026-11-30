@@ -9,7 +9,7 @@
 
     function attach(openRun, responseReply) {
         let epoch = 0, timer, selected;
-        const status = $('nativeSearchStatus'), progress = $('nativeSearchProgress');
+        const status = $('nativeSearchStatus'), progress = $('nativeSearchProgress'), premisesView = $('nativeSearchPremises');
         const start = $('startNativeSearch'), stop = $('stopNativeSearch'), pause = $('pauseNativeSearch'), result = $('openNativeResult');
         const historySelect = $('nativeOperationHistory');
         async function request(path, options) {
@@ -23,6 +23,7 @@
             status.dataset.state = '';
             status.textContent = 'Suchauftrag laden …';
             progress.textContent = '';
+            premisesView.textContent = '';
             $('nativeSearchMinima').textContent = '';
             selected = undefined;
             return ++epoch;
@@ -46,6 +47,12 @@
                     || (expected && op.operationId !== expected) || !Object.hasOwn(states, op.status)) {
                 throw new Error('Unpassendes Ausführungsprotokoll');
             }
+            const premises = op.assumptions === undefined ? [] : op.assumptions;
+            if (!Array.isArray(premises) || premises.length > 16 || premises.some((value) =>
+                    typeof value !== 'string' || !value.trim() || value.length > 256)) {
+                throw new Error('Ungültiger gebundener Annahmenkontext');
+            }
+            premisesView.textContent = 'Gebundene Anfangsprämissen: ' + (premises.join(' · ') || 'Keine');
             selected = op;
             const live = ['RUNNING', 'CANCELLING', 'PAUSING', 'PAUSED'].includes(op.status);
             start.disabled = live;
@@ -74,8 +81,11 @@
             event.preventDefault();
             const token = begin();
             try {
+                const assumptions = $('nativeSearchAssumptions').value.split(/\r?\n/).map((value) => value.trim()).filter(Boolean);
+                const input = {source: $('nativeSearchSource').value, profile: $('nativeSearchProfile').value, startPaused: $('nativeStartPaused').checked};
+                if (assumptions.length) input.assumptions = assumptions;
                 present(await request('', {method: 'POST', headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({source: $('nativeSearchSource').value, profile: $('nativeSearchProfile').value, startPaused: $('nativeStartPaused').checked})}), '', token);
+                    body: JSON.stringify(input)}), '', token);
             } catch (error) { fail(token, error); }
         });
         async function control(action) {

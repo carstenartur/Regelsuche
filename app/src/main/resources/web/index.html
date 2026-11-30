@@ -74,12 +74,14 @@
             <form id="nativeSearchForm" class="actions">
                 <label class="field"><span>Quellausdruck</span><input id="nativeSearchSource" value="x + 0" required maxlength="256" spellcheck="false"></label>
                 <label class="field"><span>Suchbudget</span><select id="nativeSearchProfile"><option value="small">Klein · 12 Zustände</option><option value="extended">Erweitert · 32 Zustände</option></select></label>
+                <label class="field"><span>Anfangsprämissen (optional)</span><textarea id="nativeSearchAssumptions" rows="2" spellcheck="false" aria-describedby="nativeSearchAssumptionsHelp"></textarea><small id="nativeSearchAssumptionsHelp">Eine Prämisse je Zeile, maximal 16 mit je 256 Zeichen. Keine geprüften Tatsachen.</small></label>
                 <label><input type="checkbox" id="nativeStartPaused"> Pausiert starten</label>
                 <button type="submit" id="startNativeSearch">Suche starten</button>
                 <button type="button" id="pauseNativeSearch" disabled>Pausieren</button>
                 <button type="button" id="stopNativeSearch" disabled>Suche stoppen</button>
             </form>
             <p id="nativeSearchStatus" role="status" aria-live="polite"></p>
+            <p id="nativeSearchPremises"></p>
             <p id="nativeSearchProgress"></p>
             <p id="nativeSearchMinima"></p>
             <button id="openNativeResult" type="button" hidden>Gefundene Kandidaten im Dossier öffnen</button>
