@@ -8,7 +8,7 @@
         CANCELLED: 'Abgebrochen', INTERRUPTED: 'Unterbrochen', FAILED: 'Fehlgeschlagen'};
 
     function attach(openRun, responseReply) {
-        let epoch = 0, timer, selected, admittedPremises;
+        let epoch = 0, timer, selected, admittedPremises, admittedExecution;
         const status = $('nativeSearchStatus'), progress = $('nativeSearchProgress'), premisesView = $('nativeSearchPremises');
         const start = $('startNativeSearch'), stop = $('stopNativeSearch'), pause = $('pauseNativeSearch'), result = $('openNativeResult');
         const historySelect = $('nativeOperationHistory');
@@ -17,7 +17,10 @@
         }
         function begin(preserveBinding = false) {
             clearTimeout(timer);
-            if (!preserveBinding) admittedPremises = undefined;
+            if (!preserveBinding) {
+                admittedPremises = undefined;
+                admittedExecution = undefined;
+            }
             result.hidden = true;
             start.disabled = true;
             stop.disabled = pause.disabled = true;
@@ -47,13 +50,28 @@
                 present(await request('/' + id), id, token);
             } catch (error) { fail(token, error); }
         }
-        function present(envelope, expected, token) {
+        function present(envelope, expected, token, submitted) {
             if (token !== epoch) return;
             const op = envelope.operation;
             if (envelope.schema !== 'regelsuche.native-search-operation/v1' || !uuid.test(op?.operationId)
                     || (expected && op.operationId !== expected) || !Object.hasOwn(states, op.status)) {
                 throw new Error('Unpassendes Ausführungsprotokoll');
             }
+            if (typeof op.source !== 'string' || !op.source.trim() || op.source.length > 256
+                    || !['small', 'extended'].includes(op.profile) || !/^[0-9a-f]{40}$/.test(op.repositoryRevision)
+                    || !op.budget || typeof op.budget !== 'object' || Array.isArray(op.budget)
+                    || !Number.isSafeInteger(op.budget.maxVisitedExpressions) || op.budget.maxVisitedExpressions <= 0) {
+                throw new Error('Ungültige gebundene Ausführungsparameter');
+            }
+            if (submitted && (op.source !== submitted.source || op.profile !== submitted.profile)) {
+                throw new Error('Suchauftrag entspricht nicht der Eingabe');
+            }
+            const executionBinding = JSON.stringify([op.source, op.profile, op.repositoryRevision,
+                Object.entries(op.budget).sort(([a], [b]) => a.localeCompare(b))]);
+            if (admittedExecution !== undefined && admittedExecution !== executionBinding) {
+                throw new Error('Gebundene Ausführungsparameter haben sich geändert');
+            }
+            admittedExecution = executionBinding;
             const premises = op.assumptions === undefined ? [] : op.assumptions;
             if (!Array.isArray(premises) || premises.length > 16 || premises.some((value) =>
                     typeof value !== 'string' || !value.trim() || value.length > 256)) {
@@ -97,7 +115,7 @@
                 const input = {source: $('nativeSearchSource').value, profile: $('nativeSearchProfile').value, startPaused: $('nativeStartPaused').checked};
                 if (assumptions.length) input.assumptions = assumptions;
                 present(await request('', {method: 'POST', headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify(input)}), '', token);
+                    body: JSON.stringify(input)}), '', token, input);
             } catch (error) { fail(token, error); }
         });
         async function control(action) {
