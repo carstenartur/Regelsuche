@@ -30,6 +30,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /** Real immutable HTTP repository and browser; no current global search data. */
@@ -160,38 +161,53 @@ class RetainedRunWorkbenchBrowserTest {
     }
 
     @ParameterizedTest
-    @ValueSource(booleans = {false, true})
-    void changedNativePremisesCannotReplaceAdmittedContext(boolean controlResponse) {
+    @CsvSource({"poll,assumptions", "control,assumptions", "poll,source", "poll,profile",
+        "control,budget", "control,revision", "start,source", "start,profile"})
+    void changedNativeReceiptCannotReplaceAdmittedContext(String mode, String field) {
         page.navigate(url("/#runs"));
         page.locator("[data-tab='runs']").click();
         page.locator("#nativeSearchSource").fill("x + 0");
         page.locator("#nativeSearchAssumptions").fill("x != 0");
         page.locator("#nativeStartPaused").check();
-        page.locator("#startNativeSearch").click();
-        page.waitForSelector("#nativeSearchStatus[data-state='PAUSED']");
-        assertEquals("Gebundene Anfangsprämissen: x != 0", page.locator("#nativeSearchPremises").textContent());
+        if (!"start".equals(mode)) {
+            page.locator("#startNativeSearch").click();
+            page.waitForSelector("#nativeSearchStatus[data-state='PAUSED']");
+            assertEquals("Gebundene Anfangsprämissen: x != 0", page.locator("#nativeSearchPremises").textContent());
+        }
 
         // Corrupt only the selected real HTTP response at the browser boundary.
         // The persisted backend record remains unchanged.
         page.evaluate("""
-            control => {
+            ([mode, field]) => {
                 const original = window.fetch.bind(window);
                 const id = new URL(location.href).searchParams.get('operation');
-                const target = '/api/discovery-runs/operations/' + id + (control ? '/resume' : '');
+                const target = '/api/discovery-runs/operations'
+                    + (mode === 'start' ? '' : '/' + id + (mode === 'control' ? '/resume' : ''));
                 window.fetch = async (...args) => {
                     const response = await original(...args);
                     if (new URL(args[0], location.href).pathname !== target || !response.ok) return response;
                     const receipt = await response.json();
-                    receipt.operation.assumptions = ['x = 0'];
+                    const op = receipt.operation;
+                    switch (field) {
+                        case 'assumptions': op.assumptions = ['x = 0']; break;
+                        case 'source': op.source = 'y + 0'; break;
+                        case 'profile': op.profile = 'extended'; break;
+                        case 'budget': op.budget.maxVisitedExpressions = 32; break;
+                        case 'revision': op.repositoryRevision = (op.repositoryRevision.startsWith('a') ? 'b' : 'a').repeat(40); break;
+                        default: throw new Error('unexpected regression case');
+                    }
                     return new Response(JSON.stringify(receipt), {
                         status: response.status, headers: {'Content-Type': 'application/json'}
                     });
                 };
             }
-            """, controlResponse);
-        if (controlResponse) page.locator("#pauseNativeSearch").click();
+            """, List.of(mode, field));
+        if ("start".equals(mode)) page.locator("#startNativeSearch").click();
+        if ("control".equals(mode)) page.locator("#pauseNativeSearch").click();
         page.waitForSelector("#nativeSearchStatus[data-state='ERROR']");
-        assertTrue(page.locator("#nativeSearchStatus").textContent().contains("Annahmenkontext hat sich geändert"));
+        String expected = "start".equals(mode) ? "Suchauftrag entspricht nicht der Eingabe"
+            : "assumptions".equals(field) ? "Annahmenkontext hat sich geändert" : "Ausführungsparameter haben sich geändert";
+        assertTrue(page.locator("#nativeSearchStatus").textContent().contains(expected));
         assertEquals("", page.locator("#nativeSearchPremises").textContent());
         assertTrue(page.locator("#openNativeResult").isHidden());
         assertTrue(page.locator("#pauseNativeSearch").isDisabled());
