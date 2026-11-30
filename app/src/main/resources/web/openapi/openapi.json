@@ -1772,7 +1772,12 @@
         "x-regelsuche-context": "/api/discovery-runs",
         "responses": {
           "200": {
-            "description": "Gespeicherte Suchvorgänge öffnen"
+            "description": "Gespeicherte Suchvorgänge öffnen",
+            "content": {
+              "application/json": {
+                "schema": {"type":"array","maxItems":256,"items":{"type":"string","format":"uuid"}}
+              }
+            }
           },
           "400": {
             "$ref": "#/components/responses/BadRequestJson"
@@ -1794,7 +1799,12 @@
         "x-regelsuche-context": "/api/discovery-runs",
         "responses": {
           "202": {
-            "description": "Begrenzte native Suche starten"
+            "description": "Begrenzte native Suche starten",
+            "content": {
+              "application/json": {
+                "schema": {"$ref":"#/components/schemas/NativeSearchOperationReceipt"}
+              }
+            }
           },
           "400": {
             "$ref": "#/components/responses/BadRequestJson"
@@ -1862,7 +1872,12 @@
         "x-regelsuche-context": "/api/discovery-runs",
         "responses": {
           "200": {
-            "description": "Gebundenen Fortschritt und Endbeleg laden"
+            "description": "Gebundenen Fortschritt und Endbeleg laden",
+            "content": {
+              "application/json": {
+                "schema": {"$ref":"#/components/schemas/NativeSearchOperationReceipt"}
+              }
+            }
           },
           "400": {
             "$ref": "#/components/responses/BadRequestJson"
@@ -1897,7 +1912,12 @@
         "x-regelsuche-context": "/api/discovery-runs",
         "responses": {
           "200": {
-            "description": "Nativen Suchvorgang stoppen"
+            "description": "Nativen Suchvorgang stoppen",
+            "content": {
+              "application/json": {
+                "schema": {"$ref":"#/components/schemas/NativeSearchOperationReceipt"}
+              }
+            }
           },
           "400": {
             "$ref": "#/components/responses/BadRequestJson"
@@ -2004,7 +2024,12 @@
         "x-regelsuche-context": "/api/discovery-runs",
         "responses": {
           "200": {
-            "description": "Current bound operational receipt"
+            "description": "Current bound operational receipt",
+            "content": {
+              "application/json": {
+                "schema": {"$ref":"#/components/schemas/NativeSearchOperationReceipt"}
+              }
+            }
           },
           "400": {
             "$ref": "#/components/responses/BadRequestJson"
@@ -2039,7 +2064,12 @@
         "x-regelsuche-context": "/api/discovery-runs",
         "responses": {
           "200": {
-            "description": "Current bound operational receipt"
+            "description": "Current bound operational receipt",
+            "content": {
+              "application/json": {
+                "schema": {"$ref":"#/components/schemas/NativeSearchOperationReceipt"}
+              }
+            }
           },
           "400": {
             "$ref": "#/components/responses/BadRequestJson"
@@ -2870,6 +2900,134 @@
       "Unavailable": {"description": "Funktion ist in der aktuellen Konfiguration deaktiviert oder nicht verfügbar"}
     },
     "schemas": {
+      "NativeSearchOperation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "operationId",
+          "source",
+          "profile",
+          "budget",
+          "repositoryRevision",
+          "status",
+          "terminalReason",
+          "workspaceRunId",
+          "progress"
+        ],
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "profile": {
+            "type": "string",
+            "enum": [
+              "small",
+              "extended"
+            ]
+          },
+          "budget": {
+            "type": "object"
+          },
+          "repositoryRevision": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "RUNNING",
+              "PAUSING",
+              "PAUSED",
+              "CANCELLING",
+              "CANCELLED",
+              "INTERRUPTED",
+              "COMPLETED",
+              "FAILED"
+            ]
+          },
+          "terminalReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "workspaceRunId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^sha256:[a-f0-9]{64}$"
+          },
+          "progress": {
+            "type": "object"
+          },
+          "assumptions": {
+            "description": "Kanonisch gebundene Anfangsprämissen; keine zertifizierten Tatsachen. Fehlt das Feld, gilt der leere historische v1-Kontext.",
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 16,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "COMPLETED"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "workspaceRunId": {
+                  "type": "string"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "workspaceRunId": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "NativeSearchOperationReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "operation",
+          "contentHash"
+        ],
+        "properties": {
+          "schema": {
+            "type": "string",
+            "const": "regelsuche.native-search-operation/v1"
+          },
+          "operation": {
+            "$ref": "#/components/schemas/NativeSearchOperation"
+          },
+          "contentHash": {
+            "type": "string",
+            "pattern": "^sha256:[a-f0-9]{64}$"
+          }
+        }
+      },
       "ScopedCandidateReceipt": {
         "type": "object",
         "additionalProperties": false,
