@@ -24,6 +24,9 @@ class RetainedCandidateEvidenceTest {
         assertEquals("UNKNOWN", conflict.required("result").textValue());
         assertTrue(conflict.required("conflicting").booleanValue());
         assertEquals(2, conflict.required("evidence").size());
+        // The existing review receipt must retain its exact historical evaluator profile.
+        assertEquals("sha256:b548b1914a08f13b7034a2a62c333e1aadbc4526a8567387488a542e2a25f545",
+            conflict.required("evaluatorProfileHash").textValue());
     }
 
     @Test void frozenBridgeProducesAnExactLocalRadarAndAnExplicitlyScopedObligation() throws Exception {
