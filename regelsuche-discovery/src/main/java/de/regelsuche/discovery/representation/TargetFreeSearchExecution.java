@@ -362,12 +362,17 @@ public final class TargetFreeSearchExecution {
         return input.assumptions().isEmpty() ? PROFILE : ASSUMPTION_PROFILE;
     }
 
-    private static List<String> normalizeInitialAssumptions(List<String> assumptions) {
+    /** Shared admission and canonicalization for native execution and its operation receipt. */
+    public static List<String> normalizeInitialAssumptions(List<String> assumptions) {
         var supplied = List.copyOf(assumptions);
         if (supplied.size() > 16 || supplied.stream().anyMatch(value -> value.isBlank() || value.length() > 256)) {
             throw new IllegalArgumentException("initial assumptions exceed bounded native trace admission");
         }
-        return AssumptionSignature.ofExpressions(supplied).normalizedAssumptions();
+        var normalized = AssumptionSignature.ofExpressions(supplied).normalizedAssumptions();
+        if (normalized.stream().anyMatch(value -> value.length() > 256)) {
+            throw new IllegalArgumentException("normalized initial assumption exceeds bounded native trace admission");
+        }
+        return normalized;
     }
 
     private static void requireAdmission(String source, SearchHeuristic h) {

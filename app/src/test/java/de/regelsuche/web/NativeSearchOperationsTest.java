@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import de.regelsuche.discovery.representation.RepresentationDiscoveryRunWorkspace;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
@@ -46,6 +47,37 @@ class NativeSearchOperationsTest {
         }
     }
 
+    @Test void rejectsInvalidPremisesBeforeAdmissionAndPreservesCanonicalContextAcrossCompletionAndReload() throws Exception {
+        Path runs = root.resolve("runs");
+        String id;
+        try (var service = new NativeSearchOperations(runs, () -> REVISION)) {
+            assertThrows(IllegalArgumentException.class, () -> service.start("x + 0", "small", false, List.of(" ")));
+            assertThrows(IllegalArgumentException.class, () -> service.start("x + 0", "small", false,
+                java.util.Collections.nCopies(17, "x != 0")));
+            assertThrows(IllegalArgumentException.class, () -> service.start("x + 0", "small", false,
+                List.of("x".repeat(252) + "!=0")));
+            assertTrue(service.ids().isEmpty());
+            assertFalse(Files.exists(root.resolve("runs-operations")));
+            var started = service.start("x + 0", "small", true, List.of("x≠0", "x != 0"));
+            id = started.operationId();
+            assertEquals(List.of("x != 0"), started.assumptions());
+            assertEquals(started.assumptions(), service.find(id).orElseThrow().assumptions());
+            service.control(id, "resume");
+            var terminal = service.await(id, 20, TimeUnit.SECONDS);
+            assertEquals("COMPLETED", terminal.status(), terminal::toString);
+            assertEquals(started.assumptions(), terminal.assumptions());
+            var run = RepresentationDiscoveryRunWorkspace.findRetained(runs, terminal.workspaceRunId()).orElseThrow();
+            assertEquals(started.assumptions(), run.input().assumptions());
+            var artifact = de.regelsuche.discovery.representation.TargetFreeSearchExecution.fromCanonicalBytes(run,
+                de.regelsuche.discovery.representation.TargetFreeSearchArtifactStore.read(runs, run).orElseThrow()
+                    .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            assertEquals(artifact, artifact.replay().artifact());
+        }
+        try (var reopened = new NativeSearchOperations(runs, () -> REVISION)) {
+            assertEquals(List.of("x != 0"), reopened.find(id).orElseThrow().assumptions());
+        }
+    }
+
     @Test void restartRecoversLostWorkerAndRejectsTamperedTerminalRecord() throws Exception {
         var runs = root.resolve("runs");
         var store = new NativeSearchOperationStore(runs);
@@ -55,6 +87,9 @@ class NativeSearchOperationsTest {
         var lease = store.tryLease();
         try {
             store.save(paused);
+            // Empty historical v1 receipts retain their original field set.
+            assertFalse(Files.readString(root.resolve("runs-operations").resolve(id + ".json")).contains("\"assumptions\""));
+            assertEquals(List.of(), store.find(id).orElseThrow().assumptions());
             try (var observer = new NativeSearchOperations(runs, () -> REVISION)) {
                 assertEquals("PAUSED", observer.find(id).orElseThrow().status());
                 assertThrows(IllegalStateException.class, () -> observer.cancel(id));
@@ -83,7 +118,7 @@ class NativeSearchOperationsTest {
         var releasedLease = new NativeSearchOperationStore(runs).tryLease();
         assertNotNull(releasedLease, "terminal await must not return while the old worker owns the file lease");
         NativeSearchOperationStore.release(releasedLease);
-        try (var failed = new NativeSearchOperations(runs, () -> REVISION, (source,budget,revision,events) -> {
+        try (var failed = new NativeSearchOperations(runs, () -> REVISION, (source,budget,revision,assumptions,events) -> {
             throw new java.io.IOException("worker unavailable");
         })) {
             var attempt = failed.start("x", "small");
@@ -97,10 +132,10 @@ class NativeSearchOperationsTest {
     @Test void cancellationRemainsAuditableAndNeverCreatesACompletedCandidateRun() throws Exception {
         var entered = new CountDownLatch(1);
         var release = new CountDownLatch(1);
-        try (var service = new NativeSearchOperations(root.resolve("runs"), () -> REVISION, (source,budget,revision,observer) -> {
+        try (var service = new NativeSearchOperations(root.resolve("runs"), () -> REVISION, (source,budget,revision,assumptions,observer) -> {
             entered.countDown();
             release.await(10,TimeUnit.SECONDS);
-            return de.regelsuche.discovery.representation.TargetFreeRepresentationDiscoveryRun.runTargetFree(source,budget,revision,observer);
+            return de.regelsuche.discovery.representation.TargetFreeRepresentationDiscoveryRun.runTargetFree(source,budget,revision,assumptions,observer);
         })) {
             var started = service.start("(x + 0) * 1", "small");
             assertTrue(entered.await(5,TimeUnit.SECONDS));

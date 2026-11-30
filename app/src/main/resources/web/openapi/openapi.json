@@ -1834,6 +1834,16 @@
                   "startPaused": {
                     "type": "boolean",
                     "default": false
+                  },
+                  "assumptions": {
+                    "description": "Explizite Anfangsprämissen, keine zertifizierten Tatsachen. Kanonische Prämissen werden an den Vorgang und den erzeugten Run gebunden. Der gesamte JSON-Request bleibt auf 4096 Bytes begrenzt.",
+                    "type": "array",
+                    "maxItems": 16,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    }
                   }
                 }
               }

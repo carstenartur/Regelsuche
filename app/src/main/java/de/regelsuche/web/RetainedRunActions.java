@@ -11,6 +11,8 @@ import de.regelsuche.json.JsonWriter;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.net.URISyntaxException;
 import java.nio.file.Files;
@@ -128,11 +130,17 @@ final class RetainedRunActions {
     }
 
     private static NativeSearchOperation start(NativeSearchOperations operations, Map<String, Object> request) throws IOException {
-        if (!Set.of("source", "profile", "startPaused").containsAll(request.keySet()) || !(request.get("source") instanceof String source)
-                || !(request.get("profile") instanceof String profile) || !(request.getOrDefault("startPaused", false) instanceof Boolean paused)) {
-            throw new IllegalArgumentException("expected source, profile and optional boolean startPaused");
+        if (!Set.of("source", "profile", "startPaused", "assumptions").containsAll(request.keySet()) || !(request.get("source") instanceof String source)
+                || !(request.get("profile") instanceof String profile) || !(request.getOrDefault("startPaused", false) instanceof Boolean paused)
+                || !(request.getOrDefault("assumptions", List.of()) instanceof List<?> supplied)) {
+            throw new IllegalArgumentException("expected source, profile, optional boolean startPaused and optional assumptions array");
         }
-        return operations.start(source, profile, paused);
+        var assumptions = new ArrayList<String>(supplied.size());
+        for (Object value : supplied) {
+            if (!(value instanceof String premise)) throw new IllegalArgumentException("assumptions must contain only strings");
+            assumptions.add(premise);
+        }
+        return operations.start(source, profile, paused, assumptions);
     }
 
     static Map<String, Object> readJson(HttpExchange exchange, int maxBytes) throws IOException {

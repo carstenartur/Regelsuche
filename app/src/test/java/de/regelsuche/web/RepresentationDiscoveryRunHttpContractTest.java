@@ -65,6 +65,20 @@ class RepresentationDiscoveryRunHttpContractTest {
     }
 
     @Test
+    void invalidNativeOperationAssumptionFieldsNeverCreateAReceipt() throws IOException {
+        for (String invalid : List.of("null", "\"x != 0\"", "[null]", "[1]", "[{}]", "[\" \"]")) {
+            HttpURLConnection connection = post("/api/discovery-runs/operations",
+                "{\"source\":\"x + 0\",\"profile\":\"small\",\"assumptions\":" + invalid + "}");
+            assertEquals(400, connection.getResponseCode(), invalid);
+            assertTrue(readBody(connection).contains("\"code\":\"INVALID_OPERATION\""), invalid);
+        }
+        HttpURLConnection listing = get("/api/discovery-runs/operations");
+        assertEquals(200, listing.getResponseCode());
+        assertEquals("[]", readBody(listing));
+        assertTrue(Files.notExists(runDirectory.resolveSibling("runs-operations")));
+    }
+
+    @Test
     void invalidRunDigestHasADedicatedJsonErrorCode() throws IOException {
         HttpURLConnection connection = get(
             "/api/discovery-runs/not-a-digest"
