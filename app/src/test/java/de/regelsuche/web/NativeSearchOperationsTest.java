@@ -78,6 +78,24 @@ class NativeSearchOperationsTest {
         }
     }
 
+    @Test void foreignPremiseResultCannotPublishACompletedWorkspace() throws Exception {
+        Path runs = root.resolve("runs");
+        try (var service = new NativeSearchOperations(runs, () -> REVISION, (source,budget,revision,assumptions,observer) -> {
+            assertEquals(List.of("x != 0"), assumptions);
+            return de.regelsuche.discovery.representation.TargetFreeRepresentationDiscoveryRun.runTargetFree(
+                source,budget,revision,List.of("x = 0"),observer);
+        })) {
+            var started = service.start("x + 0", "small", false, List.of("x != 0"));
+            var terminal = service.await(started.operationId(), 20, TimeUnit.SECONDS);
+            assertEquals("FAILED", terminal.status(), terminal::toString);
+            assertEquals("IllegalStateException", terminal.terminalReason());
+            assertEquals(List.of("x != 0"), terminal.assumptions());
+            assertNull(terminal.workspaceRunId());
+            assertFalse(Files.exists(runs), "a foreign-context result must not create a retained workspace");
+            assertEquals(terminal, service.find(started.operationId()).orElseThrow());
+        }
+    }
+
     @Test void restartRecoversLostWorkerAndRejectsTamperedTerminalRecord() throws Exception {
         var runs = root.resolve("runs");
         var store = new NativeSearchOperationStore(runs);
