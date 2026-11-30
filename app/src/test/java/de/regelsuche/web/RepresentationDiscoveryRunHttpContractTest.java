@@ -79,6 +79,56 @@ class RepresentationDiscoveryRunHttpContractTest {
     }
 
     @Test
+    void validNativeOperationAssumptionsReachTheRetainedRunOverHttp() throws Exception {
+        String revisionProperty = "regelsuche.repository.revision";
+        String prior = System.getProperty(revisionProperty);
+        // Exploded local test builds may lack the embedded source-revision resource.
+        if (RetainedRunActions.nativeRevision().isEmpty()) {
+            System.setProperty(revisionProperty, REPOSITORY_COMMIT);
+        }
+        try {
+            var json = com.fasterxml.jackson.databind.json.JsonMapper.builder().build();
+            HttpURLConnection start = post("/api/discovery-runs/operations",
+                "{\"source\":\"x + 0\",\"profile\":\"small\",\"startPaused\":true,"
+                    + "\"assumptions\":[\"x≠0\",\"x != 0\"]}");
+            assertEquals(202, start.getResponseCode());
+            String location = start.getHeaderField("Location");
+            var accepted = json.readTree(readBody(start)).required("operation");
+            assertEquals("PAUSED", accepted.required("status").asText());
+            assertEquals(json.readTree("[\"x != 0\"]"), accepted.required("assumptions"));
+            assertEquals("/api/discovery-runs/operations/" + accepted.required("operationId").asText(), location);
+            HttpURLConnection reopened = get(location);
+            assertEquals(200, reopened.getResponseCode());
+            assertEquals(accepted, json.readTree(readBody(reopened)).required("operation"));
+
+            HttpURLConnection resume = post(location + "/resume", "{}");
+            assertEquals(200, resume.getResponseCode());
+            var current = json.readTree(readBody(resume)).required("operation");
+            long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(20);
+            while (!List.of("COMPLETED", "FAILED", "CANCELLED", "INTERRUPTED").contains(current.required("status").asText())
+                    && System.nanoTime() < deadline) {
+                Thread.sleep(25);
+                HttpURLConnection poll = get(location);
+                assertEquals(200, poll.getResponseCode());
+                current = json.readTree(readBody(poll)).required("operation");
+                assertEquals(accepted.required("assumptions"), current.required("assumptions"));
+            }
+            assertEquals("COMPLETED", current.required("status").asText(), current.toString());
+            assertEquals(accepted.required("assumptions"), current.required("assumptions"));
+            String runId = current.required("workspaceRunId").asText();
+            assertTrue(runId.matches("sha256:[a-f0-9]{64}"));
+            HttpURLConnection run = get("/api/discovery-runs/" + runId.substring(7));
+            assertEquals(200, run.getResponseCode());
+            var workspace = RepresentationDiscoveryRunWorkspace.fromCanonicalJson(readBody(run));
+            assertEquals(runId, workspace.runId());
+            assertEquals(List.of("x != 0"), workspace.input().assumptions());
+        } finally {
+            if (prior == null) System.clearProperty(revisionProperty);
+            else System.setProperty(revisionProperty, prior);
+        }
+    }
+
+    @Test
     void invalidRunDigestHasADedicatedJsonErrorCode() throws IOException {
         HttpURLConnection connection = get(
             "/api/discovery-runs/not-a-digest"
