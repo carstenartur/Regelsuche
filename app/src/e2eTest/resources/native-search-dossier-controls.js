@@ -45,7 +45,12 @@ window.nativeSearchDossierControls = async function (run, artifact) {
     const altered = JSON.parse(JSON.stringify(artifact)); altered.content.input.displayText = 'unbound source';
     reject(() => api.decode(run, {...reply, raw: JSON.stringify(altered)}), 'source mismatch accepted');
     // A correlation-only fixture, not a proof or a server receipt.
-    const occurrence = api.occurrenceSelection(selected);
+    const nestedCandidate = decoded.content.states.find(state => state.generationSequences.length > 0
+        && decoded.content.generations[state.generationSequences.at(-1)].occurrencePath.length > 0);
+    check(nestedCandidate, 'public fixture must retain a non-root occurrence');
+    const occurrence = api.occurrenceSelection(api.selection(decoded, nestedCandidate.stateId));
+    check(occurrence.occurrence.length > 0 && occurrence.occurrence.every(Number.isInteger),
+        'index-type control needs a nonempty integer occurrence');
     const hash = 'sha256:' + 'a'.repeat(64);
     const headers = {get: name => name === 'ETag' ? '"' + hash.slice(7) + '"' : run.runId};
     const receipt = {schema: 'regelsuche.retained-candidate-occurrence-review/v1',
@@ -60,7 +65,7 @@ window.nativeSearchDossierControls = async function (run, artifact) {
     check(accept(receipt) === receipt, 'ordinary receipt no longer accepted');
     const foreignOccurrence = [...occurrence.occurrence, 0];
     for (const [field, value] of [['occurrence', foreignOccurrence], ['occurrence', undefined],
-            ['occurrence', occurrence.occurrence.map(String).concat('0')],
+            ['occurrence', occurrence.occurrence.map(String)],
             ['subtreeBefore', 'foreign subtree'], ['subtreeBefore', undefined],
             ['subtreeAfter', 'foreign replacement'], ['subtreeAfter', undefined]]) {
         reject(() => accept({...receipt, [field]: value}), 'unbound native ' + field + ' accepted');
@@ -69,6 +74,8 @@ window.nativeSearchDossierControls = async function (run, artifact) {
         'different step occurrence accepted');
     reject(() => accept({...receipt, selectedStep: {...receipt.selectedStep, path: undefined}}),
         'missing step occurrence accepted');
+    reject(() => accept({...receipt, selectedStep: {...receipt.selectedStep, path: occurrence.occurrence.map(String)}}),
+        'string step occurrence indices accepted');
     const context = {requirement: 'x != 0', runPremises: run.input.assumptions, reviewPremises: ['x > 0']};
     const supplemental = {...receipt, supplementalGuardReview: context};
     check(accept(supplemental, context.requirement, context.reviewPremises) === supplemental,
