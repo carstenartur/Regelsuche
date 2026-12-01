@@ -93,6 +93,14 @@ public class BestFirstSearchStrategy implements SearchStrategy {
         return searchWithExecutionDiagnostics(problem).search();
     }
 
+    /**
+     * Seeds the existing controller with explicitly supplied initial assumptions.
+     * This does not select the prepared quotient or certify the assumptions.
+     */
+    public GoalSearchResult searchWithDiagnostics(SearchProblem problem, List<String> assumptions) {
+        return execute(problem, null, List.copyOf(assumptions)).execution().search();
+    }
+
     /** Policy-bound diagnostics; the historical GoalSearchResult format is unchanged. */
     public ExecutionDiagnostics searchWithExecutionDiagnostics(SearchProblem problem) {
         return execute(problem, null, List.of()).execution();
