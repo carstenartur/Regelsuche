@@ -133,6 +133,41 @@ class RetainedRunWorkbenchBrowserTest {
         assertTrue(page.locator("#openNativeResult").isHidden());
     }
 
+    @Test void delayedNativeHistoryFailureCannotOverwriteNewlyAdmittedOperation() {
+        page.navigate(url("/#runs"));
+        page.locator("[data-tab='runs']").click();
+        page.evaluate("""
+            () => {
+                const original = window.fetch.bind(window);
+                window.fetch = (...args) => {
+                    if (new URL(args[0], location.href).pathname === '/api/discovery-runs/operations'
+                            && (!args[1]?.method || args[1].method === 'GET')) {
+                        return new Promise((resolve, reject) => {
+                            window.rejectNativeHistory = () => reject(new Error('delayed history failure'));
+                        });
+                    }
+                    return original(...args);
+                };
+            }
+            """);
+        page.locator("#nativeSearchHistory summary").click();
+        page.waitForFunction("typeof window.rejectNativeHistory === 'function'");
+        page.locator("#nativeStartPaused").check();
+        page.locator("#startNativeSearch").click();
+        page.waitForSelector("#nativeSearchStatus[data-state='PAUSED']");
+        String admitted = page.locator("#nativeSearchStatus").textContent();
+        String operationId = (String) page.evaluate("new URL(location.href).searchParams.get('operation')");
+        assertEquals(operationId, page.locator("#nativeOperationHistory").inputValue());
+        page.evaluate("window.rejectNativeHistory()");
+        page.waitForFunction("document.querySelector('#nativeOperationHistoryStatus').textContent.includes('delayed history failure')");
+        assertEquals(admitted, page.locator("#nativeSearchStatus").textContent());
+        assertEquals("PAUSED", page.locator("#nativeSearchStatus").getAttribute("data-state"));
+        assertEquals(operationId, page.locator("#nativeOperationHistory").inputValue());
+        assertFalse(page.locator("#stopNativeSearch").isDisabled());
+        page.locator("#stopNativeSearch").click();
+        page.waitForSelector("#nativeSearchStatus[data-state='CANCELLED']");
+    }
+
     @Test void admittedNativePremisesRemainBoundAcrossControlReloadAndRunOpening() {
         page.setViewportSize(390, 844);
         page.navigate(url("/#runs"));

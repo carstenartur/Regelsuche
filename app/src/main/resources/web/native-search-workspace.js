@@ -11,7 +11,15 @@
         let epoch = 0, timer, selected, admittedPremises, admittedExecution;
         const status = $('nativeSearchStatus'), progress = $('nativeSearchProgress'), premisesView = $('nativeSearchPremises');
         const start = $('startNativeSearch'), stop = $('stopNativeSearch'), pause = $('pauseNativeSearch'), result = $('openNativeResult');
-        const historySelect = $('nativeOperationHistory');
+        const historySelect = $('nativeOperationHistory'), historyDetails = $('nativeSearchHistory');
+        const historyStatus = $('nativeOperationHistoryStatus');
+        let historyEpoch = 0;
+        function selectHistory(id) {
+            if (id && !Array.from(historySelect.options).some((option) => option.value === id)) {
+                historySelect.add(new Option(id, id));
+            }
+            historySelect.value = id || '';
+        }
         async function request(path, options) {
             return JSON.parse((await responseReply(await fetch(base + path, {cache: 'no-store', ...options}))).raw);
         }
@@ -105,6 +113,7 @@
             const url = new URL(location.href);
             url.searchParams.set('operation', op.operationId);
             if (url.href !== location.href) history.replaceState(null, '', url);
+            if (historyDetails.open) selectHistory(op.operationId);
             if (live) timer = setTimeout(() => read(op.operationId, token), 350);
         }
         $('nativeSearchForm').addEventListener('submit', async (event) => {
@@ -129,14 +138,24 @@
         result.addEventListener('click', () => {
             if (selected?.status === 'COMPLETED') openRun(selected.workspaceRunId);
         });
-        $('nativeSearchHistory').addEventListener('toggle', async (event) => {
-            if (!event.target.open) return;
+        historyDetails.addEventListener('toggle', async () => {
+            const requestEpoch = ++historyEpoch;
+            if (!historyDetails.open) return;
+            historyStatus.textContent = 'Protokolle laden …';
             try {
                 const ids = await request('');
-                if (!Array.isArray(ids) || ids.length > 256 || !ids.every((id) => uuid.test(id))) throw new Error('Ungültiges Verzeichnis');
+                if (requestEpoch !== historyEpoch || !historyDetails.open) return;
+                if (!Array.isArray(ids) || ids.length > 256 || !ids.every((id) => typeof id === 'string' && uuid.test(id))) {
+                    throw new Error('Ungültiges Verzeichnis');
+                }
                 historySelect.replaceChildren(new Option('Auftrag wählen', ''), ...ids.map((id) => new Option(id, id)));
-                historySelect.value = selected?.operationId || '';
-            } catch (error) { status.textContent = 'Protokolle konnten nicht geladen werden · ' + error.message; }
+                selectHistory(selected?.operationId);
+                historyStatus.textContent = '';
+            } catch (error) {
+                if (requestEpoch === historyEpoch && historyDetails.open) {
+                    historyStatus.textContent = 'Protokolle konnten nicht geladen werden · ' + error.message;
+                }
+            }
         });
         historySelect.addEventListener('change', () => {
             if (uuid.test(historySelect.value)) read(historySelect.value, begin());
