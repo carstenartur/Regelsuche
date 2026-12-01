@@ -88,11 +88,12 @@ class TargetFreeSearchWorkspaceTest {
             List.of("z != 0"), List.of("x != 0", "x = 0"));
         var truth = List.of("TRUE", "FALSE", "UNKNOWN", "UNKNOWN");
         for (int i = 0; i < contexts.size(); i++) {
-            var result = TargetFreeRepresentationDiscoveryRun.runTargetFree("(a / x) * (b / y)", budget, REVISION,
+            var result = TargetFreeRepresentationDiscoveryRun.runTargetFree("(a * x) / x + (b * y) / y", budget, REVISION,
                 contexts.get(i), event -> { });
             var content = result.artifact().content();
             var receipt = content.originalGuardReceipts().stream()
-                .filter(r -> content.generations().get(r.generationSequence()).ruleId().equals("rational_multiply_fractions"))
+                .filter(r -> content.generations().get(r.generationSequence()).ruleId().equals("ast_cancel_division_factor"))
+                .filter(r -> r.witnesses().stream().anyMatch(w -> w.requirement().equals("x != 0")))
                 .findFirst().orElseThrow();
             var witness = receipt.witnesses().stream().filter(w -> w.requirement().equals("x != 0")).findFirst().orElseThrow();
             assertEquals(truth.get(i), witness.result().name());
@@ -103,8 +104,17 @@ class TargetFreeSearchWorkspaceTest {
             assertEquals(content.states().getFirst().executionHash(), receipt.parentExecutionHash());
             assertEquals(content.generations().get(receipt.generationSequence()).executionHash(), receipt.generationExecutionHash());
             assertTrue(content.transitions().stream().anyMatch(edge -> edge.generationSequence() == receipt.generationSequence()));
-            assertEquals("UNKNOWN", receipt.witnesses().stream().filter(w -> w.requirement().equals("y != 0"))
+            // The CORE inventory has atomic cancellation, not the plugin fraction multiplication rule.
+            // Its two independent conditional occurrences must carry distinct original receipts.
+            var other = content.originalGuardReceipts().stream()
+                .filter(r -> content.generations().get(r.generationSequence()).ruleId().equals("ast_cancel_division_factor"))
+                .filter(r -> r.witnesses().stream().anyMatch(w -> w.requirement().equals("y != 0")))
+                .findFirst().orElseThrow();
+            assertNotEquals(receipt.generationSequence(), other.generationSequence());
+            assertEquals(receipt.parentExecutionHash(), other.parentExecutionHash());
+            assertEquals("UNKNOWN", other.witnesses().stream().filter(w -> w.requirement().equals("y != 0"))
                 .findFirst().orElseThrow().result().name());
+            assertTrue(content.transitions().stream().anyMatch(edge -> edge.generationSequence() == other.generationSequence()));
             assertEquals(result.artifact(), result.artifact().replay().artifact());
         }
     }

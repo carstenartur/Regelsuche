@@ -91,7 +91,7 @@ class NativeReplaySelectionBrowserTest {
         var statuses = List.of("TRUE", "FALSE", "UNKNOWN", "CONFLICT");
         page.setViewportSize(390, 844);
         for (int i = 0; i < contexts.size(); i++) {
-            var conditioned = TargetFreeRepresentationDiscoveryRun.runTargetFree("(a / x) * (b / y)",
+            var conditioned = TargetFreeRepresentationDiscoveryRun.runTargetFree("(a * x) / x + (b * y) / y",
                 new SearchHeuristic(1, 24, 1, 1, 16, 16), DocumentationScreenshots.sourceRevisionOr(REVISION),
                 contexts.get(i), event -> { });
             conditioned.retain(temporary.resolve("runs"));
@@ -100,7 +100,8 @@ class NativeReplaySelectionBrowserTest {
             }
             var content = conditioned.artifact().content();
             var receipt = content.originalGuardReceipts().stream()
-                .filter(r -> content.generations().get(r.generationSequence()).ruleId().equals("rational_multiply_fractions"))
+                .filter(r -> content.generations().get(r.generationSequence()).ruleId().equals("ast_cancel_division_factor"))
+                .filter(r -> r.witnesses().stream().anyMatch(w -> w.requirement().equals("x != 0")))
                 .findFirst().orElseThrow();
             var transition = content.transitions().stream().filter(t -> t.generationSequence() == receipt.generationSequence())
                 .findFirst().orElseThrow();
@@ -110,7 +111,8 @@ class NativeReplaySelectionBrowserTest {
             var panel = page.locator("#nativeOriginalGuard");
             var witness = panel.locator("[data-original-guard-requirement='x != 0']");
             assertEquals(statuses.get(i), witness.getAttribute("data-guard-evidence-status"));
-            assertEquals("UNKNOWN", panel.locator("[data-original-guard-requirement='y != 0']").getAttribute("data-guard-evidence-status"));
+            assertEquals(0, panel.locator("[data-original-guard-requirement='y != 0']").count(),
+                "another occurrence must not be attributed to the selected edge");
             assertEquals(String.valueOf(transition.sequence()), panel.getAttribute("data-edge-sequence"));
             assertEquals(String.valueOf(receipt.generationSequence()), panel.getAttribute("data-generation-sequence"));
             assertTrue(panel.textContent().contains(receipt.parentExecutionHash()));
@@ -130,6 +132,17 @@ class NativeReplaySelectionBrowserTest {
             assertSelection(conditioned, candidate, receipt.generationSequence());
             assertEquals(statuses.get(i), witness.getAttribute("data-guard-evidence-status"));
             assertTrue((Boolean) page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"));
+            var other = content.originalGuardReceipts().stream()
+                .filter(r -> content.generations().get(r.generationSequence()).ruleId().equals("ast_cancel_division_factor"))
+                .filter(r -> r.witnesses().stream().anyMatch(w -> w.requirement().equals("y != 0")))
+                .findFirst().orElseThrow();
+            var otherEdge = content.transitions().stream().filter(t -> t.generationSequence() == other.generationSequence())
+                .findFirst().orElseThrow();
+            var otherCandidate = content.states().stream().filter(s -> s.stateId().equals(otherEdge.toStateId())).findFirst().orElseThrow();
+            open("/", conditioned, otherCandidate, "&generation=" + other.generationSequence() + "&artifact=PATH_REPLAY");
+            assertSelection(conditioned, otherCandidate, other.generationSequence());
+            assertEquals("UNKNOWN", panel.locator("[data-original-guard-requirement='y != 0']").getAttribute("data-guard-evidence-status"));
+            assertEquals(0, panel.locator("[data-original-guard-requirement='x != 0']").count());
         }
     }
 
