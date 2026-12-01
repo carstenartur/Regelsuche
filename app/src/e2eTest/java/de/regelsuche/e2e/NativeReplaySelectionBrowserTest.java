@@ -3,6 +3,7 @@ package de.regelsuche.e2e;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.microsoft.playwright.*;
+import com.microsoft.playwright.options.AriaRole;
 import de.regelsuche.discovery.representation.TargetFreeRepresentationDiscoveryRun;
 import de.regelsuche.discovery.representation.TargetFreeSearchExecution;
 import de.regelsuche.discovery.representation.TargetFreeSearchExecution.RunResult;
@@ -193,6 +194,7 @@ class NativeReplaySelectionBrowserTest {
         var expected = run.artifact().content().generations().get(generation);
         var transition = edge(run, candidate, generation);
         open("/", run, candidate, "&generation=" + generation + "&artifact=PATH_REPLAY");
+        page.waitForFunction("document.querySelector('#candidateOccurrenceReview pre') !== null");
         for (String role : List.of("RULE_RADAR", "PROOF_OBLIGATIONS", "SEARCH_GRAPH", "PATH_REPLAY")) {
             var control = page.locator("#candidateOccurrenceReview [data-review-role='" + role + "']");
             control.focus();
@@ -201,7 +203,14 @@ class NativeReplaySelectionBrowserTest {
             assertSelection(run, candidate, generation);
             assertEquals(String.valueOf(transition.sequence()), parameter("edge"));
             assertEquals(role, page.evaluate("document.activeElement.dataset.reviewRole"));
-            var review = page.locator("#candidateOccurrenceReview");
+            var review = page.getByRole(AriaRole.REGION,
+                new Page.GetByRoleOptions().setName("Ausgewähltes Vorkommen prüfen"));
+            var navigation = review.getByRole(AriaRole.GROUP,
+                new Locator.GetByRoleOptions().setName("Ansicht des ausgewählten Vorkommens"));
+            assertEquals(5, navigation.getByRole(AriaRole.BUTTON).count());
+            assertEquals("true", navigation.locator("[data-review-role='" + role + "']").getAttribute("aria-pressed"));
+            page.waitForFunction("document.querySelector('#candidateOccurrenceReviewResult')?.getAttribute('aria-busy') === 'false'");
+            assertEquals("true", review.getByRole(AriaRole.STATUS).getAttribute("aria-atomic"));
             page.waitForFunction("document.querySelector('#candidateOccurrenceReview pre') !== null");
             var receipt = new com.fasterxml.jackson.databind.json.JsonMapper().readTree(review.locator("pre").textContent());
             assertEquals(run.workspace().runId(), receipt.path("runId").asText());
@@ -212,11 +221,18 @@ class NativeReplaySelectionBrowserTest {
             assertEquals(expected.occurrencePath(), actualOccurrence);
             assertEquals(expected.sourceOccurrenceExpression(), receipt.path("subtreeBefore").asText());
             assertEquals(expected.transformedOccurrenceExpression(), receipt.path("subtreeAfter").asText());
-            if ("RULE_RADAR".equals(role)) assertEquals("REPRODUCED_EXACT_OCCURRENCE", receipt.path("radarStatus").asText());
-            if ("PROOF_OBLIGATIONS".equals(role)) {
+            String announced = review.getByRole(AriaRole.STATUS).textContent();
+            if ("RULE_RADAR".equals(role)) {
+                assertEquals("REPRODUCED_EXACT_OCCURRENCE", receipt.path("radarStatus").asText());
+                assertEquals("Regelradar · REPRODUCED_EXACT_OCCURRENCE", announced);
+            } else if ("PROOF_OBLIGATIONS".equals(role)) {
                 assertEquals("CONFIRMED", receipt.path("verificationStatus").asText());
                 assertTrue(receipt.path("obligation").isObject());
+                assertEquals("Gleichheitsprüfung · CONFIRMED", announced);
+            } else {
+                assertEquals("Quellgebundener Prüfbeleg geladen", announced);
             }
+            assertTrue(review.locator("#candidateOccurrenceReviewResult").textContent().contains(receipt.path("contentHash").asText()));
         }
 
         // Change just the occurrence in a real backend response, keeping the outer receipt IDs.
@@ -235,6 +251,7 @@ class NativeReplaySelectionBrowserTest {
         page.locator("#candidateOccurrenceReview [data-review-role='RULE_RADAR']").click();
         page.waitForFunction("document.querySelector('#candidateOccurrenceReview [role=status]')?.textContent.includes('Prüfbeleg gehört nicht zum ausgewählten Vorkommen')");
         assertEquals(0, page.locator("#candidateOccurrenceReview pre").count());
+        assertEquals("false", page.locator("#candidateOccurrenceReviewResult").getAttribute("aria-busy"));
         assertSelection(run, candidate, generation);
         page.reload();
         ready(candidate);
