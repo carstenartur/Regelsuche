@@ -6,7 +6,10 @@ import static de.regelsuche.discovery.representation.RepresentationDiscoveryArti
 import com.fasterxml.jackson.core.StreamReadFeature;
 import com.fasterxml.jackson.databind.*;
 import com.fasterxml.jackson.databind.json.JsonMapper;
+import de.regelsuche.assumption.Assumption;
+import de.regelsuche.assumption.AssumptionEvaluationEvidence;
 import de.regelsuche.assumption.AssumptionSignature;
+import de.regelsuche.assumption.AssumptionTruthValue;
 import de.regelsuche.canonical.ExpressionCanonicalizer;
 import de.regelsuche.input.*;
 import de.regelsuche.knowledge.KnowledgePackSelection;
@@ -18,6 +21,7 @@ import de.regelsuche.search.SearchHeuristic;
 import de.regelsuche.search.strategy.*;
 import de.regelsuche.search.strategy.BestFirstSearchStrategy.*;
 import de.regelsuche.search.telemetry.*;
+import de.regelsuche.solver.ir.TypedPremiseWitness;
 import de.regelsuche.transform.*;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -35,6 +39,7 @@ public final class TargetFreeSearchExecution {
     private static final String STRATEGY = BestFirstSearchStrategy.class.getName();
     private static final String PROFILE = "CORE_WITH_OBSERVED_OCCURRENCES/v1";
     private static final String ASSUMPTION_PROFILE = "CORE_WITH_OBSERVED_OCCURRENCES_AND_INITIAL_ASSUMPTIONS/v1";
+    private static final String GUARD_PROFILE = "CORE_WITH_OBSERVED_OCCURRENCES_AND_ORIGINAL_GUARDS/v1";
     private static final int MAX_AST_INCREASE = 12;
     private static final JsonMapper JSON = JsonMapper.builder()
         .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
@@ -55,6 +60,11 @@ public final class TargetFreeSearchExecution {
 
     static RunResult run(String source, SearchHeuristic heuristic, String repositoryRevision, List<String> assumptions,
             java.util.function.Consumer<SearchEvent> observer) {
+        return run(source, heuristic, repositoryRevision, assumptions, observer, !assumptions.isEmpty());
+    }
+
+    private static RunResult run(String source, SearchHeuristic heuristic, String repositoryRevision, List<String> assumptions,
+            java.util.function.Consumer<SearchEvent> observer, boolean captureGuards) {
         Objects.requireNonNull(source, "source");
         requireAdmission(source, heuristic);
         var input = RepresentationDiscoveryRunInput.expression(source, normalizeInitialAssumptions(assumptions));
@@ -65,6 +75,7 @@ public final class TargetFreeSearchExecution {
         var generations = new ArrayList<Generation>();
         var byTransformation = new IdentityHashMap<Transformation, Integer>();
         var events = new ArrayList<Event>();
+        var originalGuards = new ArrayList<GuardReceipt>();
         int[] calls = {0};
         TransformationEngine observed = expression -> {
             int call = calls[0]++;
@@ -77,7 +88,14 @@ public final class TargetFreeSearchExecution {
         var problem = new SearchProblem(source, observed, new ExpressionScorer(), new ExpressionCanonicalizer(), heuristic)
             .withObserver(event -> {
                 observer.accept(event);
-                events.add(Event.capture(event));
+                var captured = Event.capture(event);
+                // STATE_EXPANDED is emitted after the engine returns its actual occurrences
+                // but before the search constructs any child or accumulates its requirements.
+                if (captureGuards && event.type() == SearchEventType.STATE_EXPANDED) {
+                    captureExpansionGuards(originalGuards, generations, captured, calls[0] - 1,
+                        generations.size() - captured.generatedCount(), input.assumptions());
+                }
+                events.add(captured);
             });
         var result = new BestFirstSearchStrategy().searchWithDiagnostics(problem, input.assumptions());
         var states = new ArrayList<State>();
@@ -96,13 +114,14 @@ public final class TargetFreeSearchExecution {
             transitions.add(new Transition(transitions.size() + 1, parent, states.get(i).stateId(), states.get(i).generationSequences().getLast()));
         }
         var plan = RepresentationDiscoveryRunPlan.create(boundary.track(), boundary.contentHash(), boundary.candidateFormationRuleInventoryHash(),
-            boundary.candidateFormationSelectionCommitment(), boundary.postFreezeCatalogCommitment(), STRATEGY, profile(input),
+            boundary.candidateFormationSelectionCommitment(), boundary.postFreezeCatalogCommitment(), STRATEGY, profile(input, captureGuards),
             "UNTARGETED_NATIVE_PRIORITY", sha256(canonical(heuristic)), 0, List.of(AstRewriteTransformationEngine.class.getName()));
         var work = new Work(calls[0], generations.size(), generations.stream().map(Generation::work).reduce(ExecutionWork.ZERO, ExecutionWork::plus));
         var content = new Content(SCHEMA, input, plan, heuristic,
             RepresentationDiscoveryRevisionEvidence.create(repositoryRevision, SCHEMA), result.status(), result.bestDistance(),
             result.bestState() == null ? "" : sha256(SearchStateReplay.toCanonicalJson(result.bestState())), result.metrics(),
-            states, transitions, generations, events, work, "NOT_EVALUATED", RECORDING_OVERHEAD, CLAIM_BOUNDARY);
+            states, transitions, generations, events, work, "NOT_EVALUATED", RECORDING_OVERHEAD, CLAIM_BOUNDARY,
+            captureGuards ? originalGuards : null);
         var artifact = new Artifact(content, sha256(canonical(content)));
         if (artifact.toCanonicalJson().getBytes(StandardCharsets.UTF_8).length > MAX_BYTES) {
             throw new IllegalArgumentException(DOSSIER_SIZE_LIMIT);
@@ -141,7 +160,7 @@ public final class TargetFreeSearchExecution {
                 throw new IllegalArgumentException("historical scoring observations are read-only; generate a new native run for executable replay");
             }
             var replayed = run(content.input().displayText(), content.heuristic(), content.revisions().repositoryCommit(),
-                content.input().assumptions(), event -> { });
+                content.input().assumptions(), event -> { }, content.originalGuardReceipts() != null);
             requireReplay(replayed.artifact());
             return replayed;
         }
@@ -184,14 +203,26 @@ public final class TargetFreeSearchExecution {
     public record Content(String schema, RepresentationDiscoveryRunInput input, RepresentationDiscoveryRunPlan plan,
             SearchHeuristic heuristic, RepresentationDiscoveryRevisionEvidence revisions, GoalStatus goalStatus, int bestDistance,
             String bestStateId, GoalMetrics metrics, List<State> states, List<Transition> transitions, List<Generation> generations,
-            List<Event> events, Work work, String stageAssessment, String recordingOverhead, String claimBoundary) {
+            List<Event> events, Work work, String stageAssessment, String recordingOverhead, String claimBoundary,
+            @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+            List<GuardReceipt> originalGuardReceipts) {
         public Content {
             states = List.copyOf(states); transitions = List.copyOf(transitions); generations = List.copyOf(generations); events = List.copyOf(events);
+            originalGuardReceipts = originalGuardReceipts == null ? null : List.copyOf(originalGuardReceipts);
+        }
+
+        /** Historical profile: no original guard evidence is asserted. */
+        public Content(String schema, RepresentationDiscoveryRunInput input, RepresentationDiscoveryRunPlan plan,
+                SearchHeuristic heuristic, RepresentationDiscoveryRevisionEvidence revisions, GoalStatus goalStatus, int bestDistance,
+                String bestStateId, GoalMetrics metrics, List<State> states, List<Transition> transitions, List<Generation> generations,
+                List<Event> events, Work work, String stageAssessment, String recordingOverhead, String claimBoundary) {
+            this(schema, input, plan, heuristic, revisions, goalStatus, bestDistance, bestStateId, metrics, states,
+                transitions, generations, events, work, stageAssessment, recordingOverhead, claimBoundary, null);
         }
         private void validate() {
             if (!SCHEMA.equals(schema) || !CLAIM_BOUNDARY.equals(claimBoundary) || !RECORDING_OVERHEAD.equals(recordingOverhead)
                     || !"NOT_EVALUATED".equals(stageAssessment) || goalStatus != GoalStatus.UNTARGETED || bestDistance != -1
-                    || !STRATEGY.equals(plan.searchStrategyId()) || !profile(input).equals(plan.searchProfileId())
+                    || !STRATEGY.equals(plan.searchStrategyId()) || !profile(input, originalGuardReceipts != null).equals(plan.searchProfileId())
                     || plan.informationTrack() != RepresentationDiscoveryInformationBoundary.Track.R1_TARGET_FREE_COMPRESSION
                     || !"UNTARGETED_NATIVE_PRIORITY".equals(plan.objectiveId()) || plan.deterministicSeed() != 0
                     || !plan.backendIdentities().equals(List.of(AstRewriteTransformationEngine.class.getName()))
@@ -259,6 +290,28 @@ public final class TargetFreeSearchExecution {
                     || events.stream().filter(e -> e.type() == SearchEventType.STATE_EXPANDED).count() != work.engineCalls()
                     || events.stream().filter(e -> e.type() == SearchEventType.STATE_ENQUEUED).count() != metrics.enqueuedStates()) {
                 throw new IllegalArgumentException("native event accounting differs from result metrics");
+            }
+            if (originalGuardReceipts != null) validateOriginalGuards();
+        }
+
+        private void validateOriginalGuards() {
+            if (input.assumptions().isEmpty()) throw new IllegalArgumentException("guard profile requires explicit initial premises");
+            var expected = new ArrayList<GuardReceipt>();
+            int call = 0;
+            int start = 0;
+            for (var event : events) {
+                if (event.type() != SearchEventType.STATE_EXPANDED) continue;
+                String parentHash = RecordedExecution.fromCanonicalJson(event.execution()).contentHash();
+                if (states.stream().noneMatch(state -> state.executionHash().equals(parentHash)
+                        && tree(state.canonicalStateJson()).required("expression").asText().equals(event.expression())
+                        && textList(tree(state.canonicalStateJson()).required("assumptions")).equals(event.assumptions()))) {
+                    throw new IllegalArgumentException("guard expansion lacks its exact parent state and context");
+                }
+                captureExpansionGuards(expected, generations, event, call++, start, input.assumptions());
+                start += event.generatedCount();
+            }
+            if (call != work.engineCalls() || start != generations.size() || !expected.equals(originalGuardReceipts)) {
+                throw new IllegalArgumentException("original guard receipts differ from the bound native expansions");
             }
         }
     }
@@ -355,10 +408,56 @@ public final class TargetFreeSearchExecution {
                 e.pruningReason(), Objects.requireNonNull(e.execution(), "native event lacks retained execution").toCanonicalJson(), e.scoringRevision());
         }
     }
+    /** A typed observation made during expansion, not a proof or a pruning decision. */
+    public record GuardWitness(String requirement, AssumptionTruthValue result, boolean conflicting,
+            String evaluatorProfileHash, List<AssumptionEvaluationEvidence> evidence) {
+        public GuardWitness { evidence = List.copyOf(evidence); }
+
+        private static GuardWitness evaluate(String requirement, List<String> initialPremises) {
+            var evaluation = TypedPremiseWitness.evaluateAgainstPremises(
+                Assumption.customPredicate(requirement, List.of()), initialPremises);
+            return new GuardWitness(requirement, evaluation.result(), evaluation.conflicting(),
+                evaluation.evaluatorProfileHash(), evaluation.evidence());
+        }
+    }
+
+    /** Binds one conditional engine occurrence to the expansion that actually generated it. */
+    public record GuardReceipt(int generationSequence, long expansionEventSequence, String generationExecutionHash,
+            String parentExecutionHash, List<String> initialPremises, List<String> parentAssumptions, List<GuardWitness> witnesses) {
+        public GuardReceipt {
+            initialPremises = List.copyOf(initialPremises);
+            parentAssumptions = List.copyOf(parentAssumptions);
+            witnesses = List.copyOf(witnesses);
+        }
+    }
+
+    private static void captureExpansionGuards(List<GuardReceipt> receipts, List<Generation> generations,
+            Event expansion, int call, int start, List<String> initialPremises) {
+        int count = expansion.generatedCount();
+        if (call < 0 || count < 0 || start < 0 || (long) start + count > generations.size()) {
+            throw new IllegalArgumentException("invalid original guard expansion range");
+        }
+        String parentHash = RecordedExecution.fromCanonicalJson(expansion.execution()).contentHash();
+        for (int i = start; i < start + count; i++) {
+            var generation = generations.get(i);
+            if (generation.engineCall() != call || !generation.sourceExpression().equals(expansion.expression())) {
+                throw new IllegalArgumentException("guard occurrence belongs to another expansion");
+            }
+            var required = RecordedExecution.fromCanonicalJson(generation.execution()).assumptions();
+            if (required.isEmpty()) continue;
+            // Earlier path requirements are retained as context, not silently
+            // promoted to established premises. Evaluate against admitted premises only.
+            var witnesses = required.stream().map(requirement -> GuardWitness.evaluate(requirement, initialPremises)).toList();
+            receipts.add(new GuardReceipt(i, expansion.sequence(), generation.executionHash(), parentHash,
+                initialPremises, expansion.assumptions(), witnesses));
+        }
+    }
+
     /** Returned engine candidates, counted once per generation; never sums shared prefixes of retained state paths. */
     public record Work(int engineCalls, int generatedTransformations, ExecutionWork returnedCandidateWork) { }
 
-    private static String profile(RepresentationDiscoveryRunInput input) {
+    private static String profile(RepresentationDiscoveryRunInput input, boolean captureGuards) {
+        if (captureGuards) return GUARD_PROFILE;
         return input.assumptions().isEmpty() ? PROFILE : ASSUMPTION_PROFILE;
     }
 

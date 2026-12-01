@@ -82,6 +82,33 @@ class TargetFreeSearchWorkspaceTest {
             "x + 0", budget, REVISION, List.of(" "), event -> { }));
     }
 
+    @Test void retainsOriginalConditionalWitnessesBeforeAccumulatingChildRequirements() {
+        var budget = new SearchHeuristic(1, 24, 1, 1, 16, 16);
+        var contexts = List.of(List.of("x != 0"), List.of("x = 0"),
+            List.of("z != 0"), List.of("x != 0", "x = 0"));
+        var truth = List.of("TRUE", "FALSE", "UNKNOWN", "UNKNOWN");
+        for (int i = 0; i < contexts.size(); i++) {
+            var result = TargetFreeRepresentationDiscoveryRun.runTargetFree("(a / x) * (b / y)", budget, REVISION,
+                contexts.get(i), event -> { });
+            var content = result.artifact().content();
+            var receipt = content.originalGuardReceipts().stream()
+                .filter(r -> content.generations().get(r.generationSequence()).ruleId().equals("rational_multiply_fractions"))
+                .findFirst().orElseThrow();
+            var witness = receipt.witnesses().stream().filter(w -> w.requirement().equals("x != 0")).findFirst().orElseThrow();
+            assertEquals(truth.get(i), witness.result().name());
+            assertEquals(i == 3, witness.conflicting());
+            assertEquals(2, witness.evidence().size());
+            assertEquals(result.workspace().input().assumptions(), receipt.initialPremises());
+            assertEquals(receipt.initialPremises(), receipt.parentAssumptions());
+            assertEquals(content.states().getFirst().executionHash(), receipt.parentExecutionHash());
+            assertEquals(content.generations().get(receipt.generationSequence()).executionHash(), receipt.generationExecutionHash());
+            assertTrue(content.transitions().stream().anyMatch(edge -> edge.generationSequence() == receipt.generationSequence()));
+            assertEquals("UNKNOWN", receipt.witnesses().stream().filter(w -> w.requirement().equals("y != 0"))
+                .findFirst().orElseThrow().result().name());
+            assertEquals(result.artifact(), result.artifact().replay().artifact());
+        }
+    }
+
     @Test void retainsUntargetedStatusAtAStateLimitAndDoesNotClaimCompleteClosure() throws Exception {
         var result = TargetFreeRepresentationDiscoveryRun.runTargetFree("x + 0", new SearchHeuristic(3, 1, 1, 1, 8, 8), REVISION);
         var content = json.readTree(result.artifact().toCanonicalJson()).path("content");
