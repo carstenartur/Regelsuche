@@ -7,6 +7,36 @@
     const states = {RUNNING: 'Läuft', CANCELLING: 'Stopp angefordert', PAUSING: 'Pause angefordert', PAUSED: 'Pausiert', COMPLETED: 'Abgeschlossen',
         CANCELLED: 'Abgebrochen', INTERRUPTED: 'Unterbrochen', FAILED: 'Fehlgeschlagen'};
 
+    // Mirror AssumptionSignature.normalizeExpression for admission comparison only.
+    // Java trim and default regex whitespace are intentionally not JS Unicode trim/\s.
+    function canonicalPremises(values) {
+        const trim = (value) => value.replace(/^[\x00-\x20]+|[\x00-\x20]+$/g, '');
+        const strip = (value) => {
+            while (value.length > 1 && value.startsWith('(') && value.endsWith(')')) {
+                value = trim(value.slice(1, -1));
+            }
+            return value;
+        };
+        return [...new Set(values.map((value) => {
+            let text = trim(value).replaceAll('≠', '!=').replace(/[ \t\n\r\f\v]+/g, ' ')
+                .replace(/^not\(([^\u0085\u2028\u2029]*)=0\)$/, '$1 != 0')
+                .replace(/[ \t\n\r\f\v]*!=[ \t\n\r\f\v]*/g, ' != ')
+                .replace(/[ \t\n\r\f\v]*>=[ \t\n\r\f\v]*/g, ' >= ')
+                .replace(/[ \t\n\r\f\v]*<=[ \t\n\r\f\v]*/g, ' <= ')
+                .replace(/[ \t\n\r\f\v]*>(?!=)[ \t\n\r\f\v]*/g, ' > ')
+                .replace(/[ \t\n\r\f\v]*<(?!=)[ \t\n\r\f\v]*/g, ' < ');
+            text = trim(text);
+            const split = text.indexOf(' != ');
+            if (split >= 0) {
+                const left = strip(trim(text.slice(0, split))), right = strip(trim(text.slice(split + 4)));
+                const blank = (operand) => /^[\t-\r\x1c-\x20\u1680\u2000-\u2006\u2008-\u200a\u2028\u2029\u205f\u3000]*$/.test(operand);
+                if (['0', '0.0'].includes(left) && !blank(right)) text = right + ' != 0';
+                else if (['0', '0.0'].includes(right) && !blank(left)) text = left + ' != 0';
+            }
+            return text;
+        }))].sort();
+    }
+
     function attach(openRun, responseReply) {
         let epoch = 0, timer, selected, admittedPremises, admittedExecution;
         const status = $('nativeSearchStatus'), progress = $('nativeSearchProgress'), premisesView = $('nativeSearchPremises');
@@ -91,6 +121,9 @@
                 throw new Error('Ungültiger gebundener Annahmenkontext');
             }
             const premiseBinding = JSON.stringify(premises);
+            if (submitted && JSON.stringify(canonicalPremises(submitted.assumptions || [])) !== premiseBinding) {
+                throw new Error('Suchauftrag entspricht nicht der Eingabe · Anfangsprämissen');
+            }
             if (admittedPremises !== undefined && admittedPremises !== premiseBinding) {
                 throw new Error('Gebundener Annahmenkontext hat sich geändert');
             }

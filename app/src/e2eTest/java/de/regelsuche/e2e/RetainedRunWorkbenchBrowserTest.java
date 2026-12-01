@@ -172,7 +172,7 @@ class RetainedRunWorkbenchBrowserTest {
         page.setViewportSize(390, 844);
         page.navigate(url("/#runs"));
         page.locator("[data-tab='runs']").click();
-        page.getByLabel("Anfangsprämissen (optional)").fill("x≠0\nx != 0");
+        page.getByLabel("Anfangsprämissen (optional)").fill("x≠0\nx != 0\n0.0 != (x)\nnot(x=0)");
         page.locator("#nativeStartPaused").check();
         page.locator("#startNativeSearch").click();
         page.waitForSelector("#nativeSearchStatus[data-state='PAUSED']");
@@ -198,6 +198,7 @@ class RetainedRunWorkbenchBrowserTest {
     @ParameterizedTest
     @CsvSource({"poll,assumptions", "control,assumptions", "poll,source", "poll,profile",
         "control,budget", "control,revision", "start,source", "start,profile",
+        "start,assumptions", "start,missingAssumptions", "start,emptyAssumptions", "start,extraAssumptions",
         "poll,completedMissingResult", "poll,completedMalformedResult", "poll,liveWithResult", "poll,failedWithResult"})
     void changedNativeReceiptCannotReplaceAdmittedContext(String mode, String field) {
         page.navigate(url("/#runs"));
@@ -226,6 +227,9 @@ class RetainedRunWorkbenchBrowserTest {
                     const op = receipt.operation;
                     switch (field) {
                         case 'assumptions': op.assumptions = ['x = 0']; break;
+                        case 'missingAssumptions': delete op.assumptions; break;
+                        case 'emptyAssumptions': op.assumptions = []; break;
+                        case 'extraAssumptions': op.assumptions.push('z > 0'); break;
                         case 'source': op.source = 'y + 0'; break;
                         case 'profile': op.profile = 'extended'; break;
                         case 'budget': op.budget.maxVisitedExpressions = 32; break;
