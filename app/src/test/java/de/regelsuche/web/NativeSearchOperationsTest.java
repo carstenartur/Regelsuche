@@ -154,13 +154,14 @@ class NativeSearchOperationsTest {
         var paused = new NativeSearchOperations(runs, () -> REVISION);
         var started = paused.start("x", "small", true);
         paused.close();
-        var stopped = paused.await(started.operationId(), 10, TimeUnit.SECONDS);
+        // Read storage directly: close itself must provide the durability boundary.
+        var stopped = new NativeSearchOperationStore(runs).find(started.operationId()).orElseThrow();
         assertEquals("INTERRUPTED", stopped.status());
         assertEquals("HOST_STOP", stopped.terminalReason());
         assertNull(stopped.workspaceRunId());
-        // await() is also the synchronization boundary for the old worker's file lease.
+        // No separate await is needed before reopening the workspace.
         var releasedLease = new NativeSearchOperationStore(runs).tryLease();
-        assertNotNull(releasedLease, "terminal await must not return while the old worker owns the file lease");
+        assertNotNull(releasedLease, "close must not return while the old worker owns the file lease");
         NativeSearchOperationStore.release(releasedLease);
         try (var failed = new NativeSearchOperations(runs, () -> REVISION, (source,budget,revision,assumptions,events) -> {
             throw new java.io.IOException("worker unavailable");
@@ -171,6 +172,41 @@ class NativeSearchOperationsTest {
             assertEquals("IOException", terminal.terminalReason());
             assertNull(terminal.workspaceRunId());
         }
+    }
+
+    @Test void closeWaitsForActiveWorkerAndReleasesItsStorageLease() throws Exception {
+        Path runs = root.resolve("runs");
+        var entered = new CountDownLatch(1);
+        var release = new CountDownLatch(1);
+        var closeEntered = new CountDownLatch(1);
+        var service = new NativeSearchOperations(runs, () -> REVISION, (source,budget,revision,assumptions,observer) -> {
+            entered.countDown();
+            release.await(10, TimeUnit.SECONDS);
+            return de.regelsuche.discovery.representation.TargetFreeRepresentationDiscoveryRun.runTargetFree(
+                source,budget,revision,assumptions,observer);
+        });
+        try (var closer = java.util.concurrent.Executors.newSingleThreadExecutor()) {
+            try {
+                var started = service.start("x + 0", "small");
+                assertTrue(entered.await(5, TimeUnit.SECONDS));
+                var closed = closer.submit(() -> {
+                    closeEntered.countDown();
+                    service.close();
+                });
+                assertTrue(closeEntered.await(5, TimeUnit.SECONDS));
+                assertThrows(java.util.concurrent.TimeoutException.class, () -> closed.get(100, TimeUnit.MILLISECONDS),
+                    "close must not return while the runner can still write");
+                release.countDown();
+                closed.get(20, TimeUnit.SECONDS);
+                var store = new NativeSearchOperationStore(runs);
+                var terminal = store.find(started.operationId()).orElseThrow();
+                assertEquals("INTERRUPTED", terminal.status());
+                assertEquals("HOST_STOP", terminal.terminalReason());
+                var lease = store.tryLease();
+                assertNotNull(lease);
+                NativeSearchOperationStore.release(lease);
+            } finally { release.countDown(); }
+        } finally { service.close(); }
     }
 
     @Test void cancellationRemainsAuditableAndNeverCreatesACompletedCandidateRun() throws Exception {

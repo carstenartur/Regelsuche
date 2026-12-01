@@ -195,6 +195,18 @@ final class NativeSearchOperations implements AutoCloseable {
         synchronized(this) { closing=true; notifyAll(); }
         // A queued operation must start even when shutdown immediately follows its creation so it can persist interruption.
         executor.shutdown();
+        // The owner may remove the workspace immediately after close returns.
+        // Wait outside the monitor until terminal persistence and lease release finish.
+        // Do not discard queued work on interruption; it still owes a terminal receipt.
+        boolean interrupted = false;
+        try {
+            while (!executor.isTerminated()) {
+                try { executor.awaitTermination(1, TimeUnit.DAYS); }
+                catch (InterruptedException stopped) { interrupted = true; }
+            }
+        } finally {
+            if (interrupted) Thread.currentThread().interrupt();
+        }
     }
     private static final class Stopped extends RuntimeException { }
 }
