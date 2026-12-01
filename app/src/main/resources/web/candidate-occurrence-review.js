@@ -108,10 +108,14 @@
         const panel = add(host, 'section');
         panel.id = 'candidateOccurrenceReview';
         panel.tabIndex = -1;
-        add(panel, 'h3', 'Ausgewähltes Vorkommen prüfen');
+        const heading = add(panel, 'h3', 'Ausgewähltes Vorkommen prüfen');
+        heading.id = 'candidateOccurrenceReviewHeading';
+        panel.setAttribute('aria-labelledby', heading.id);
         add(panel, 'p', 'Eine neue Prüfung verwendet den gespeicherten Schritt und die gebundene Regelrevision.');
         const navigation = add(panel, 'div');
         navigation.className = 'native-replay-controls';
+        navigation.setAttribute('role', 'group');
+        navigation.setAttribute('aria-label', 'Ansicht des ausgewählten Vorkommens');
         // The dossier is a navigation destination, not a request for new evidence.
         for (const [role, label] of Object.entries({CANDIDATE_DOSSIERS: 'Kandidatendossier', ...labels})) {
             const control = button(navigation, label, () => {
@@ -124,11 +128,14 @@
         if (!Object.hasOwn(labels, active.role) || !active.edge) return;
         const status = add(panel, 'p', 'Quellgebundenen Prüfbeleg laden …');
         status.setAttribute('role', 'status');
+        status.setAttribute('aria-atomic', 'true');
         const body = add(panel, 'div');
+        body.id = 'candidateOccurrenceReviewResult';
         let epoch = 0;
         async function review(guard = '', premises = []) {
             const token = ++epoch;
             status.textContent = 'Quellgebundenen Prüfbeleg laden …';
+            body.setAttribute('aria-busy', 'true');
             body.replaceChildren();
             try {
                 const response = await fetch('/api/discovery-runs/' + active.digest + '/candidate-evidence', {method: 'POST',
@@ -137,11 +144,21 @@
                 if (token !== epoch || !panel.isConnected) return;
                 if (!response.ok) throw reviewHttpError(response.status, raw);
                 const data = window.RegelsucheCandidateDossierState.acceptReview(active.workspace, artifact, selection, JSON.parse(raw), response, guard, premises);
-                status.textContent = 'Prüfbeleg ' + data.contentHash;
+                add(body, 'p', 'Prüfbeleg ' + data.contentHash);
                 show(body, data, active.role, raw);
+                body.setAttribute('aria-busy', 'false');
+                // Announce the actual outcome, not a long opaque content identifier.
+                let result = 'Quellgebundener Prüfbeleg geladen';
+                if (data.supplementalGuardReview) {
+                    const guardResult = data.supplementalGuardReview;
+                    result = 'Zusätzlicher Annahmekontext · ' + guardResult.result + (guardResult.conflicting ? ' · Konflikt' : '');
+                } else if (active.role === 'RULE_RADAR') result = 'Regelradar · ' + data.radarStatus;
+                else if (active.role === 'PROOF_OBLIGATIONS') result = 'Gleichheitsprüfung · ' + data.verificationStatus;
+                status.textContent = result;
             } catch (error) {
                 if (token === epoch && panel.isConnected) {
                     body.replaceChildren();
+                    body.setAttribute('aria-busy', 'false');
                     status.textContent = 'Prüfung fehlgeschlagen · ' + error.message;
                 }
             }
