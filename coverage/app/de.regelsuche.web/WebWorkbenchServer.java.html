@@ -528,7 +528,7 @@ public class WebWorkbenchServer {
     ) throws IOException {
         try {
 <span class="fc" id="L530">            String suffix = representationRunSuffix(exchange);</span>
-<span class="pc bpc" id="L531" title="1 of 4 branches missed.">            if (suffix.equals(&quot;operations&quot;) || suffix.startsWith(&quot;operations/&quot;)) {</span>
+<span class="fc bfc" id="L531" title="All 4 branches covered.">            if (suffix.equals(&quot;operations&quot;) || suffix.startsWith(&quot;operations/&quot;)) {</span>
 <span class="fc" id="L532">                RetainedRunActions.handleOperation(exchange, nativeSearchOperations, suffix, securityConfig.maxRequestBytes());</span>
 <span class="fc bfc" id="L533" title="All 2 branches covered.">            } else if (suffix.contains(&quot;/candidate-evidence&quot;)) {</span>
 <span class="fc" id="L534">                CandidateEvidenceRoute.handle(exchange, representationRunDirectory, suffix, ruleRadarHandler.service(), securityConfig.maxRequestBytes());</span>
