@@ -47,7 +47,8 @@ body.retained-run #demoHero, body.retained-run .tab-panel:not(#tab-runs):not(#ta
 body.retained-run .tabs [disabled] { display: none; }
 #nativeSearchForm .field, #nativeSearchHistory, #nativeSearchHistory select { min-width: 0; max-width: 100%; }
 #nativeSearchForm input[type=checkbox] { width: auto; }
-#nativeSearchStatus, #nativeSearchProgress, #nativeSearchMinima, #candidateOccurrenceReview { overflow-wrap: anywhere; }
+#nativeSearchForm textarea { min-width: 0; width: 100%; max-width: 100%; box-sizing: border-box; }
+#nativeSearchStatus, #nativeSearchPremises, #nativeSearchProgress, #nativeSearchMinima, #candidateOccurrenceReview { overflow-wrap: anywhere; }
 #candidateOccurrenceReview form { display: grid; gap: .75rem; }
 #candidateOccurrenceReview form label { display: grid; gap: .3rem; }
 #candidateOccurrenceReview input, #candidateOccurrenceReview textarea { min-width: 0; max-width: 100%; }

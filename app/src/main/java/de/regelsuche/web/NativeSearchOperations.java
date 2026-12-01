@@ -1,5 +1,6 @@
 package de.regelsuche.web;
 
+import de.regelsuche.discovery.representation.RepresentationDiscoveryRunInput;
 import de.regelsuche.discovery.representation.TargetFreeRepresentationDiscoveryRun;
 import de.regelsuche.discovery.representation.TargetFreeSearchExecution;
 import de.regelsuche.search.SearchHeuristic;
@@ -17,7 +18,7 @@ import java.util.function.Supplier;
 final class NativeSearchOperations implements AutoCloseable {
     interface Runner {
         TargetFreeSearchExecution.RunResult run(String source,SearchHeuristic budget,String revision,
-            Consumer<SearchEvent> observer) throws Exception;
+            List<String> assumptions, Consumer<SearchEvent> observer) throws Exception;
     }
     private final Path runs;
     private final Supplier<String> revision;
@@ -38,6 +39,11 @@ final class NativeSearchOperations implements AutoCloseable {
     }
 
     synchronized NativeSearchOperation start(String source, String profile, boolean startPaused) throws IOException {
+        return start(source, profile, startPaused, List.of());
+    }
+
+    synchronized NativeSearchOperation start(String source, String profile, boolean startPaused, List<String> assumptions) throws IOException {
+        var initialAssumptions = TargetFreeSearchExecution.normalizeInitialAssumptions(assumptions);
         if (source==null || source.isBlank() || source.length()>256) throw new IllegalArgumentException("source must contain 1 to 256 characters");
         new de.regelsuche.parse.ExpressionParser().parseTerm(source);
         SearchHeuristic budget=switch(profile) {
@@ -55,7 +61,7 @@ final class NativeSearchOperations implements AutoCloseable {
             for (String id:ids) recover(id);
             if (ids.size()>=256) throw new IllegalStateException("native operation repository is full");
             var value=new NativeSearchOperation(UUID.randomUUID().toString(),source,profile,budget,sha,startPaused ? "PAUSED" : "RUNNING","",null,
-                NativeSearchOperation.Progress.initial());
+                NativeSearchOperation.Progress.initial(), initialAssumptions);
             store.save(value); active=value;
             executor.execute(()->execute(value));
             return value;
@@ -65,9 +71,16 @@ final class NativeSearchOperations implements AutoCloseable {
     private void execute(NativeSearchOperation started) {
         try {
             synchronized (this) { awaitReady(); }
-            var result=runner.run(started.source(),started.budget(),started.repositoryRevision(),this::observe);
+            var result=runner.run(started.source(),started.budget(),started.repositoryRevision(),started.assumptions(),this::observe);
             synchronized(this) {
                 awaitReady();
+                var expectedInput = RepresentationDiscoveryRunInput.expression(started.source(), started.assumptions());
+                var content = result.artifact().content();
+                if (!expectedInput.equals(result.workspace().input())
+                        || !started.budget().equals(content.heuristic())
+                        || !started.repositoryRevision().equals(content.revisions().repositoryCommit())) {
+                    throw new IllegalStateException("native result differs from the admitted input, budget or source revision");
+                }
                 result.retain(runs);
                 finish("COMPLETED", termination(result), result.workspace().runId());
             }
@@ -182,6 +195,18 @@ final class NativeSearchOperations implements AutoCloseable {
         synchronized(this) { closing=true; notifyAll(); }
         // A queued operation must start even when shutdown immediately follows its creation so it can persist interruption.
         executor.shutdown();
+        // The owner may remove the workspace immediately after close returns.
+        // Wait outside the monitor until terminal persistence and lease release finish.
+        // Do not discard queued work on interruption; it still owes a terminal receipt.
+        boolean interrupted = false;
+        try {
+            while (!executor.isTerminated()) {
+                try { executor.awaitTermination(1, TimeUnit.DAYS); }
+                catch (InterruptedException stopped) { interrupted = true; }
+            }
+        } finally {
+            if (interrupted) Thread.currentThread().interrupt();
+        }
     }
     private static final class Stopped extends RuntimeException { }
 }

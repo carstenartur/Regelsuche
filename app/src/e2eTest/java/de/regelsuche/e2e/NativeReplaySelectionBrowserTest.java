@@ -76,6 +76,7 @@ class NativeReplaySelectionBrowserTest {
         open(entry, zero, candidate, "&generation=0&artifact=PATH_REPLAY");
         assertEquals("0", parameter("generation"), "the current controller silently drops the requested generation");
         assertSelection(zero, candidate, 0);
+        assertEquals("UNKNOWN", page.locator("#nativeOriginalGuard [data-guard-evidence-source='NOT_RETAINED']").getAttribute("data-guard-evidence-status"));
         page.reload();
         ready(candidate);
         assertSelection(zero, candidate, 0);
@@ -83,6 +84,66 @@ class NativeReplaySelectionBrowserTest {
         page.locator("[data-artifact-role='PROOF_OBLIGATIONS'] button").click();
         assertSelection(zero, candidate, 0);
         assertTrue(page.locator("#candidateDossierDetail").textContent().contains("NOT_PRODUCED"));
+    }
+
+    @Test void originalConditionalGuardWitnessesStayBoundThroughGraphReplayAndReload() throws Exception {
+        var contexts = List.of(List.of("x != 0"), List.of("x = 0"), List.of("z != 0"), List.of("x != 0", "x = 0"));
+        var statuses = List.of("TRUE", "FALSE", "UNKNOWN", "CONFLICT");
+        page.setViewportSize(390, 844);
+        for (int i = 0; i < contexts.size(); i++) {
+            var conditioned = TargetFreeRepresentationDiscoveryRun.runTargetFree("(a * x) / x + (b * y) / y",
+                new SearchHeuristic(1, 24, 1, 1, 16, 16), DocumentationScreenshots.sourceRevisionOr(REVISION),
+                contexts.get(i), event -> { });
+            conditioned.retain(temporary.resolve("runs"));
+            try (var paths = Files.walk(temporary.resolve("runs"))) {
+                for (var path : paths.filter(Files::isRegularFile).toList()) originals.putIfAbsent(path, Files.readAllBytes(path));
+            }
+            var content = conditioned.artifact().content();
+            var receipt = content.originalGuardReceipts().stream()
+                .filter(r -> content.generations().get(r.generationSequence()).ruleId().equals("ast_cancel_division_factor"))
+                .filter(r -> r.witnesses().stream().anyMatch(w -> w.requirement().equals("x != 0")))
+                .findFirst().orElseThrow();
+            var transition = content.transitions().stream().filter(t -> t.generationSequence() == receipt.generationSequence())
+                .findFirst().orElseThrow();
+            var candidate = content.states().stream().filter(s -> s.stateId().equals(transition.toStateId())).findFirst().orElseThrow();
+            open("/", conditioned, candidate, "&generation=" + receipt.generationSequence() + "&artifact=PATH_REPLAY");
+            assertSelection(conditioned, candidate, receipt.generationSequence());
+            var panel = page.locator("#nativeOriginalGuard");
+            var witness = panel.locator("[data-original-guard-requirement='x != 0']");
+            assertEquals(statuses.get(i), witness.getAttribute("data-guard-evidence-status"));
+            assertEquals(0, panel.locator("[data-original-guard-requirement='y != 0']").count(),
+                "another occurrence must not be attributed to the selected edge");
+            assertEquals(String.valueOf(transition.sequence()), panel.getAttribute("data-edge-sequence"));
+            assertEquals(String.valueOf(receipt.generationSequence()), panel.getAttribute("data-generation-sequence"));
+            assertTrue(panel.textContent().contains(receipt.parentExecutionHash()));
+            assertTrue(panel.textContent().contains(receipt.generationExecutionHash()));
+            witness.locator("summary").click();
+            assertTrue(witness.locator("pre").isVisible());
+            String evidence = witness.locator("pre").textContent();
+            page.locator("#nativeReplayGraph").click();
+            assertEquals("SEARCH_GRAPH", parameter("artifact"));
+            assertEquals(candidate.stateId(), page.locator("#candidateDossierDetail").getAttribute("data-candidate-id"));
+            assertEquals(statuses.get(i), witness.getAttribute("data-guard-evidence-status"));
+            page.reload();
+            ready(candidate);
+            assertEquals(String.valueOf(transition.sequence()), panel.getAttribute("data-edge-sequence"));
+            assertEquals(evidence, witness.locator("pre").textContent());
+            page.locator("#nativeGraphReplay").click();
+            assertSelection(conditioned, candidate, receipt.generationSequence());
+            assertEquals(statuses.get(i), witness.getAttribute("data-guard-evidence-status"));
+            assertTrue((Boolean) page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"));
+            var other = content.originalGuardReceipts().stream()
+                .filter(r -> content.generations().get(r.generationSequence()).ruleId().equals("ast_cancel_division_factor"))
+                .filter(r -> r.witnesses().stream().anyMatch(w -> w.requirement().equals("y != 0")))
+                .findFirst().orElseThrow();
+            var otherEdge = content.transitions().stream().filter(t -> t.generationSequence() == other.generationSequence())
+                .findFirst().orElseThrow();
+            var otherCandidate = content.states().stream().filter(s -> s.stateId().equals(otherEdge.toStateId())).findFirst().orElseThrow();
+            open("/", conditioned, otherCandidate, "&generation=" + other.generationSequence() + "&artifact=PATH_REPLAY");
+            assertSelection(conditioned, otherCandidate, other.generationSequence());
+            assertEquals("UNKNOWN", panel.locator("[data-original-guard-requirement='y != 0']").getAttribute("data-guard-evidence-status"));
+            assertEquals(0, panel.locator("[data-original-guard-requirement='x != 0']").count());
+        }
     }
 
     @Test void earlierStepAndGraphKeepTheEndCandidateThroughKeyboardReloadAndNarrowViewport() throws Exception {

@@ -30,6 +30,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /** Real immutable HTTP repository and browser; no current global search data. */
@@ -130,6 +131,132 @@ class RetainedRunWorkbenchBrowserTest {
         page.navigate(operationUrl);
         page.waitForSelector("#nativeSearchStatus[data-state='CANCELLED']");
         assertTrue(page.locator("#openNativeResult").isHidden());
+    }
+
+    @Test void delayedNativeHistoryFailureCannotOverwriteNewlyAdmittedOperation() {
+        page.navigate(url("/#runs"));
+        page.locator("[data-tab='runs']").click();
+        page.evaluate("""
+            () => {
+                const original = window.fetch.bind(window);
+                window.fetch = (...args) => {
+                    if (new URL(args[0], location.href).pathname === '/api/discovery-runs/operations'
+                            && (!args[1]?.method || args[1].method === 'GET')) {
+                        return new Promise((resolve, reject) => {
+                            window.rejectNativeHistory = () => reject(new Error('delayed history failure'));
+                        });
+                    }
+                    return original(...args);
+                };
+            }
+            """);
+        page.locator("#nativeSearchHistory summary").click();
+        page.waitForFunction("typeof window.rejectNativeHistory === 'function'");
+        page.locator("#nativeStartPaused").check();
+        page.locator("#startNativeSearch").click();
+        page.waitForSelector("#nativeSearchStatus[data-state='PAUSED']");
+        String admitted = page.locator("#nativeSearchStatus").textContent();
+        String operationId = (String) page.evaluate("new URL(location.href).searchParams.get('operation')");
+        assertEquals(operationId, page.locator("#nativeOperationHistory").inputValue());
+        page.evaluate("window.rejectNativeHistory()");
+        page.waitForFunction("document.querySelector('#nativeOperationHistoryStatus').textContent.includes('delayed history failure')");
+        assertEquals(admitted, page.locator("#nativeSearchStatus").textContent());
+        assertEquals("PAUSED", page.locator("#nativeSearchStatus").getAttribute("data-state"));
+        assertEquals(operationId, page.locator("#nativeOperationHistory").inputValue());
+        assertFalse(page.locator("#stopNativeSearch").isDisabled());
+        page.locator("#stopNativeSearch").click();
+        page.waitForSelector("#nativeSearchStatus[data-state='CANCELLED']");
+    }
+
+    @Test void admittedNativePremisesRemainBoundAcrossControlReloadAndRunOpening() {
+        page.setViewportSize(390, 844);
+        page.navigate(url("/#runs"));
+        page.locator("[data-tab='runs']").click();
+        page.getByLabel("Anfangsprämissen (optional)").fill("x≠0\nx != 0\n0.0 != (x)\nnot(x=0)");
+        page.locator("#nativeStartPaused").check();
+        page.locator("#startNativeSearch").click();
+        page.waitForSelector("#nativeSearchStatus[data-state='PAUSED']");
+        String expected = "Gebundene Anfangsprämissen: x != 0";
+        assertEquals(expected, page.locator("#nativeSearchPremises").textContent());
+        String operationUrl = page.url();
+        page.reload();
+        page.waitForSelector("#nativeSearchStatus[data-state='PAUSED']");
+        assertEquals(expected, page.locator("#nativeSearchPremises").textContent());
+        page.locator("#nativeSearchAssumptions").fill("x = 0");
+        page.locator("#pauseNativeSearch").click();
+        page.waitForSelector("#nativeSearchStatus[data-state='COMPLETED']");
+        assertEquals(expected, page.locator("#nativeSearchPremises").textContent());
+        page.locator("#openNativeResult").click();
+        page.waitForSelector("#candidateDossierDetail");
+        assertTrue(page.locator("#retainedRunDetail").textContent().contains("x != 0"));
+        assertTrue((Boolean) page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"));
+        page.navigate(operationUrl);
+        page.waitForSelector("#nativeSearchStatus[data-state='COMPLETED']");
+        assertEquals(expected, page.locator("#nativeSearchPremises").textContent());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"poll,assumptions", "control,assumptions", "poll,source", "poll,profile",
+        "control,budget", "control,revision", "start,source", "start,profile",
+        "start,assumptions", "start,missingAssumptions", "start,emptyAssumptions", "start,extraAssumptions",
+        "poll,completedMissingResult", "poll,completedMalformedResult", "poll,liveWithResult", "poll,failedWithResult"})
+    void changedNativeReceiptCannotReplaceAdmittedContext(String mode, String field) {
+        page.navigate(url("/#runs"));
+        page.locator("[data-tab='runs']").click();
+        page.locator("#nativeSearchSource").fill("x + 0");
+        page.locator("#nativeSearchAssumptions").fill("x != 0");
+        page.locator("#nativeStartPaused").check();
+        if (!"start".equals(mode)) {
+            page.locator("#startNativeSearch").click();
+            page.waitForSelector("#nativeSearchStatus[data-state='PAUSED']");
+            assertEquals("Gebundene Anfangsprämissen: x != 0", page.locator("#nativeSearchPremises").textContent());
+        }
+
+        // Corrupt only the selected real HTTP response at the browser boundary.
+        // The persisted backend record remains unchanged.
+        page.evaluate("""
+            ([mode, field]) => {
+                const original = window.fetch.bind(window);
+                const id = new URL(location.href).searchParams.get('operation');
+                const target = '/api/discovery-runs/operations'
+                    + (mode === 'start' ? '' : '/' + id + (mode === 'control' ? '/resume' : ''));
+                window.fetch = async (...args) => {
+                    const response = await original(...args);
+                    if (new URL(args[0], location.href).pathname !== target || !response.ok) return response;
+                    const receipt = await response.json();
+                    const op = receipt.operation;
+                    switch (field) {
+                        case 'assumptions': op.assumptions = ['x = 0']; break;
+                        case 'missingAssumptions': delete op.assumptions; break;
+                        case 'emptyAssumptions': op.assumptions = []; break;
+                        case 'extraAssumptions': op.assumptions.push('z > 0'); break;
+                        case 'source': op.source = 'y + 0'; break;
+                        case 'profile': op.profile = 'extended'; break;
+                        case 'budget': op.budget.maxVisitedExpressions = 32; break;
+                        case 'revision': op.repositoryRevision = (op.repositoryRevision.startsWith('a') ? 'b' : 'a').repeat(40); break;
+                        case 'completedMissingResult': op.status = 'COMPLETED'; op.workspaceRunId = null; break;
+                        case 'completedMalformedResult': op.status = 'COMPLETED'; op.workspaceRunId = 'invalid'; break;
+                        case 'liveWithResult': op.workspaceRunId = 'sha256:' + 'b'.repeat(64); break;
+                        case 'failedWithResult': op.status = 'FAILED'; op.workspaceRunId = 'sha256:' + 'b'.repeat(64); break;
+                        default: throw new Error('unexpected regression case');
+                    }
+                    return new Response(JSON.stringify(receipt), {
+                        status: response.status, headers: {'Content-Type': 'application/json'}
+                    });
+                };
+            }
+            """, List.of(mode, field));
+        if ("start".equals(mode)) page.locator("#startNativeSearch").click();
+        if ("control".equals(mode)) page.locator("#pauseNativeSearch").click();
+        page.waitForSelector("#nativeSearchStatus[data-state='ERROR']");
+        String expected = "start".equals(mode) ? "Suchauftrag entspricht nicht der Eingabe"
+            : field.endsWith("Result") ? "Ungültige Ergebnisbindung des Suchauftrags"
+            : "assumptions".equals(field) ? "Annahmenkontext hat sich geändert" : "Ausführungsparameter haben sich geändert";
+        assertTrue(page.locator("#nativeSearchStatus").textContent().contains(expected));
+        assertEquals("", page.locator("#nativeSearchPremises").textContent());
+        assertTrue(page.locator("#openNativeResult").isHidden());
+        assertTrue(page.locator("#pauseNativeSearch").isDisabled());
+        assertTrue(page.locator("#stopNativeSearch").isDisabled());
     }
 
     @Test void startsAndReopensAnActualRetainedNativeSearchAtNarrowWidth() throws Exception {
