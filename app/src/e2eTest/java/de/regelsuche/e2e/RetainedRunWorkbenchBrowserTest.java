@@ -197,7 +197,8 @@ class RetainedRunWorkbenchBrowserTest {
 
     @ParameterizedTest
     @CsvSource({"poll,assumptions", "control,assumptions", "poll,source", "poll,profile",
-        "control,budget", "control,revision", "start,source", "start,profile"})
+        "control,budget", "control,revision", "start,source", "start,profile",
+        "poll,completedMissingResult", "poll,completedMalformedResult", "poll,liveWithResult", "poll,failedWithResult"})
     void changedNativeReceiptCannotReplaceAdmittedContext(String mode, String field) {
         page.navigate(url("/#runs"));
         page.locator("[data-tab='runs']").click();
@@ -229,6 +230,10 @@ class RetainedRunWorkbenchBrowserTest {
                         case 'profile': op.profile = 'extended'; break;
                         case 'budget': op.budget.maxVisitedExpressions = 32; break;
                         case 'revision': op.repositoryRevision = (op.repositoryRevision.startsWith('a') ? 'b' : 'a').repeat(40); break;
+                        case 'completedMissingResult': op.status = 'COMPLETED'; op.workspaceRunId = null; break;
+                        case 'completedMalformedResult': op.status = 'COMPLETED'; op.workspaceRunId = 'invalid'; break;
+                        case 'liveWithResult': op.workspaceRunId = 'sha256:' + 'b'.repeat(64); break;
+                        case 'failedWithResult': op.status = 'FAILED'; op.workspaceRunId = 'sha256:' + 'b'.repeat(64); break;
                         default: throw new Error('unexpected regression case');
                     }
                     return new Response(JSON.stringify(receipt), {
@@ -241,6 +246,7 @@ class RetainedRunWorkbenchBrowserTest {
         if ("control".equals(mode)) page.locator("#pauseNativeSearch").click();
         page.waitForSelector("#nativeSearchStatus[data-state='ERROR']");
         String expected = "start".equals(mode) ? "Suchauftrag entspricht nicht der Eingabe"
+            : field.endsWith("Result") ? "Ungültige Ergebnisbindung des Suchauftrags"
             : "assumptions".equals(field) ? "Annahmenkontext hat sich geändert" : "Ausführungsparameter haben sich geändert";
         assertTrue(page.locator("#nativeSearchStatus").textContent().contains(expected));
         assertEquals("", page.locator("#nativeSearchPremises").textContent());

@@ -74,6 +74,11 @@
             if (submitted && (op.source !== submitted.source || op.profile !== submitted.profile)) {
                 throw new Error('Suchauftrag entspricht nicht der Eingabe');
             }
+            const complete = op.status === 'COMPLETED';
+            if (complete ? typeof op.workspaceRunId !== 'string' || !/^sha256:[0-9a-f]{64}$/.test(op.workspaceRunId)
+                    : op.workspaceRunId != null) {
+                throw new Error('Ungültige Ergebnisbindung des Suchauftrags');
+            }
             const executionBinding = JSON.stringify([op.source, op.profile, op.repositoryRevision,
                 Object.entries(op.budget).sort(([a], [b]) => a.localeCompare(b))]);
             if (admittedExecution !== undefined && admittedExecution !== executionBinding) {
