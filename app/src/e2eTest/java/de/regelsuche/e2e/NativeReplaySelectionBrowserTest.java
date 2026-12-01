@@ -194,7 +194,11 @@ class NativeReplaySelectionBrowserTest {
         var expected = run.artifact().content().generations().get(generation);
         var transition = edge(run, candidate, generation);
         open("/", run, candidate, "&generation=" + generation + "&artifact=PATH_REPLAY");
-        page.waitForFunction("document.querySelector('#candidateOccurrenceReview pre') !== null");
+        // A generation-only deep link selects a replay step, not an explicit review edge.
+        // The review receipt is requested only after selecting a bound navigation destination.
+        page.locator("#candidateOccurrenceReview [data-review-role='RULE_RADAR']").waitFor();
+        assertNull(parameter("edge"));
+        assertEquals(0, page.locator("#candidateOccurrenceReview [role=status]").count());
         for (String role : List.of("RULE_RADAR", "PROOF_OBLIGATIONS", "SEARCH_GRAPH", "PATH_REPLAY")) {
             var control = page.locator("#candidateOccurrenceReview [data-review-role='" + role + "']");
             control.focus();
