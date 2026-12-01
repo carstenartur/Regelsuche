@@ -51,12 +51,24 @@ window.nativeSearchDossierControls = async function (run, artifact) {
     const receipt = {schema: 'regelsuche.retained-candidate-occurrence-review/v1',
         runId: run.runId, candidateId: occurrence.candidateId, artifactHash: decoded.contentHash,
         edgeSequence: occurrence.edge, selectedStep: {rule: occurrence.rule, application: occurrence.application,
-            source: occurrence.source, target: occurrence.target, premises: run.input.assumptions},
+            source: occurrence.source, target: occurrence.target, premises: run.input.assumptions, path: occurrence.occurrence},
+        occurrence: occurrence.occurrence, subtreeBefore: occurrence.subtreeBefore, subtreeAfter: occurrence.subtreeAfter,
         ruleInventoryHash: run.plan.ruleInventoryHash, informationBoundaryHash: run.plan.informationBoundaryHash,
         contentHash: hash};
     const accept = (data, guard = '', premises = []) =>
         api.acceptReview(run, decoded, occurrence, data, {headers}, guard, premises);
     check(accept(receipt) === receipt, 'ordinary receipt no longer accepted');
+    const foreignOccurrence = [...occurrence.occurrence, 0];
+    for (const [field, value] of [['occurrence', foreignOccurrence], ['occurrence', undefined],
+            ['occurrence', occurrence.occurrence.map(String).concat('0')],
+            ['subtreeBefore', 'foreign subtree'], ['subtreeBefore', undefined],
+            ['subtreeAfter', 'foreign replacement'], ['subtreeAfter', undefined]]) {
+        reject(() => accept({...receipt, [field]: value}), 'unbound native ' + field + ' accepted');
+    }
+    reject(() => accept({...receipt, selectedStep: {...receipt.selectedStep, path: foreignOccurrence}}),
+        'different step occurrence accepted');
+    reject(() => accept({...receipt, selectedStep: {...receipt.selectedStep, path: undefined}}),
+        'missing step occurrence accepted');
     const context = {requirement: 'x != 0', runPremises: run.input.assumptions, reviewPremises: ['x > 0']};
     const supplemental = {...receipt, supplementalGuardReview: context};
     check(accept(supplemental, context.requirement, context.reviewPremises) === supplemental,
