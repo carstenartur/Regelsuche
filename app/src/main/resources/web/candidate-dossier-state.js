@@ -132,7 +132,9 @@
             const step = selected.selectedReplay || selected.replaySteps.find(s => s.edge === selected.selectedEdge) || selected.replaySteps.at(-1);
             return step && {candidateId: selected.candidate.stateId, edge: step.edge.sequence,
                 generation: String(step.generation.sequence), rule: step.generation.ruleId, source: step.generation.sourceExpression,
-                target: step.generation.transformedExpression, application: step.generation.applicationKey};
+                target: step.generation.transformedExpression, application: step.generation.applicationKey,
+                occurrence: step.generation.occurrencePath, subtreeBefore: step.generation.sourceOccurrenceExpression,
+                subtreeAfter: step.generation.transformedOccurrenceExpression};
         }
         const step = selected.reviewEdge;
         return step && {candidateId: selected.candidate.stateHash, edge: step.sequence, generation: '',
@@ -149,6 +151,13 @@
                 || data.ruleInventoryHash !== run.plan.ruleInventoryHash || data.informationBoundaryHash !== run.plan.informationBoundaryHash
                 || !/^sha256:[a-f0-9]{64}$/.test(data.contentHash) || response.headers.get('ETag') !== '"' + data.contentHash.slice(7) + '"') {
             fail('Prüfbeleg gehört nicht zur ausgewählten Ausführung.');
+        }
+        // Native replay has an exact archived occurrence, not merely an expression pair.
+        if (artifact.content.schema === NATIVE && (!Array.isArray(selection.occurrence)
+                || !sameList(data.occurrence, selection.occurrence) || !sameList(data.selectedStep.path, selection.occurrence)
+                || typeof selection.subtreeBefore !== 'string' || typeof selection.subtreeAfter !== 'string'
+                || data.subtreeBefore !== selection.subtreeBefore || data.subtreeAfter !== selection.subtreeAfter)) {
+            fail('Prüfbeleg gehört nicht zum ausgewählten Vorkommen.');
         }
         const context = data.supplementalGuardReview;
         if (!sameList(data.selectedStep.premises, run.input.assumptions)

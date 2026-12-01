@@ -187,6 +187,62 @@ class NativeReplaySelectionBrowserTest {
         assertNull(parameter("edge"), "a candidate change must clear the old context edge");
     }
 
+    @Test void exactEarlierOccurrenceSurvivesRadarProofAndRejectsAnAlteredReceipt() throws Exception {
+        var candidate = multiStep(run);
+        int generation = candidate.generationSequences().getFirst();
+        var expected = run.artifact().content().generations().get(generation);
+        var transition = edge(run, candidate, generation);
+        open("/", run, candidate, "&generation=" + generation + "&artifact=PATH_REPLAY");
+        for (String role : List.of("RULE_RADAR", "PROOF_OBLIGATIONS", "SEARCH_GRAPH", "PATH_REPLAY")) {
+            var control = page.locator("#candidateOccurrenceReview [data-review-role='" + role + "']");
+            control.focus();
+            page.keyboard().press("Enter");
+            assertEquals(role, parameter("artifact"));
+            assertSelection(run, candidate, generation);
+            assertEquals(String.valueOf(transition.sequence()), parameter("edge"));
+            assertEquals(role, page.evaluate("document.activeElement.dataset.reviewRole"));
+            var review = page.locator("#candidateOccurrenceReview");
+            page.waitForFunction("document.querySelector('#candidateOccurrenceReview pre') !== null");
+            var receipt = new com.fasterxml.jackson.databind.json.JsonMapper().readTree(review.locator("pre").textContent());
+            assertEquals(run.workspace().runId(), receipt.path("runId").asText());
+            assertEquals(candidate.stateId(), receipt.path("candidateId").asText());
+            assertEquals(transition.sequence(), receipt.path("edgeSequence").asInt());
+            var actualOccurrence = new ArrayList<Integer>();
+            receipt.path("occurrence").forEach(n -> actualOccurrence.add(n.asInt()));
+            assertEquals(expected.occurrencePath(), actualOccurrence);
+            assertEquals(expected.sourceOccurrenceExpression(), receipt.path("subtreeBefore").asText());
+            assertEquals(expected.transformedOccurrenceExpression(), receipt.path("subtreeAfter").asText());
+            if ("RULE_RADAR".equals(role)) assertEquals("REPRODUCED_EXACT_OCCURRENCE", receipt.path("radarStatus").asText());
+            if ("PROOF_OBLIGATIONS".equals(role)) {
+                assertEquals("CONFIRMED", receipt.path("verificationStatus").asText());
+                assertTrue(receipt.path("obligation").isObject());
+            }
+        }
+
+        // Change just the occurrence in a real backend response, keeping the outer receipt IDs.
+        page.evaluate("""
+            () => {
+                const original = window.fetch.bind(window);
+                window.fetch = async (...args) => {
+                    const response = await original(...args);
+                    if (!String(args[0]).endsWith('/candidate-evidence') || !response.ok) return response;
+                    const receipt = await response.json();
+                    receipt.occurrence = [...receipt.occurrence, 99];
+                    return new Response(JSON.stringify(receipt), {status: response.status, headers: response.headers});
+                };
+            }
+            """);
+        page.locator("#candidateOccurrenceReview [data-review-role='RULE_RADAR']").click();
+        page.waitForFunction("document.querySelector('#candidateOccurrenceReview [role=status]')?.textContent.includes('Prüfbeleg gehört nicht zum ausgewählten Vorkommen')");
+        assertEquals(0, page.locator("#candidateOccurrenceReview pre").count());
+        assertSelection(run, candidate, generation);
+        page.reload();
+        ready(candidate);
+        page.waitForFunction("document.querySelector('#candidateOccurrenceReview pre') !== null");
+        assertSelection(run, candidate, generation);
+        assertEquals("RULE_RADAR", parameter("artifact"));
+    }
+
     @Test void repeatedSubtermsKeepTheirDifferentActualOccurrences() {
         var generations = run.artifact().content().generations();
         // The retained path rewrites the right duplicate and then the remaining left occurrence.
