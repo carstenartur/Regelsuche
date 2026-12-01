@@ -207,6 +207,59 @@
         });
     }
 
+    // Use the already correlated replay/graph step; never infer a witness from
+    // the child's accumulated assumptions or from a supplemental review.
+    function renderOriginalGuard(parent, run, data, selected) {
+        const panel = section(parent, 'Ursprünglicher Guard-Befund der Suche');
+        panel.id = 'nativeOriginalGuard';
+        const step = selected.selectedReplay || selected.replaySteps.find(s => s.edge === selected.selectedEdge)
+            || selected.replaySteps.at(-1);
+        const status = text('p', undefined, panel);
+        if (!Array.isArray(data.originalGuardReceipts)) {
+            status.dataset.guardEvidenceSource = 'NOT_RETAINED';
+            status.dataset.guardEvidenceStatus = 'UNKNOWN';
+            status.textContent = 'UNKNOWN · Historischer Lauf ohne ursprüngliche Guard-Auswertung.';
+            return;
+        }
+        if (!step) {
+            status.textContent = 'Startzustand ohne ausgewählte Transformation.';
+            return;
+        }
+        const generation = step.generation;
+        const matches = data.originalGuardReceipts.filter(receipt => receipt.generationSequence === generation.sequence);
+        if (!matches.length) {
+            status.textContent = 'Für diese Erzeugung ist kein ursprünglicher Guard-Befund gespeichert.';
+            return;
+        }
+        const receipt = matches[0];
+        const source = data.states.find(s => s.stateId === step.edge.fromStateId);
+        if (matches.length !== 1 || !source || receipt.generationExecutionHash !== generation.executionHash
+                || receipt.parentExecutionHash !== source.executionHash
+                || JSON.stringify(receipt.initialPremises) !== JSON.stringify(run.input.assumptions)) {
+            status.dataset.guardEvidenceSource = 'INVALID_BINDING';
+            status.textContent = 'Guard-Beleg gehört nicht zur ausgewählten Ausführung.';
+            return;
+        }
+        status.dataset.guardEvidenceSource = 'ORIGINAL_SEARCH';
+        panel.dataset.generationSequence = String(generation.sequence);
+        panel.dataset.edgeSequence = String(step.edge.sequence);
+        status.textContent = 'Während der Suche gespeicherte Auswertung; kein Beweis und keine nachträgliche Kontextprüfung.';
+        table(panel, [['Run-ID', run.runId], ['Endkandidat', selected.candidate.stateId], ['Graphkante', step.edge.sequence],
+            ['Erzeugung', generation.sequence], ['Expansion', receipt.expansionEventSequence],
+            ['Eltern-Ausführungswurzel', receipt.parentExecutionHash], ['Erzeugungs-Ausführungswurzel', receipt.generationExecutionHash],
+            ['Zugelassene Anfangsprämissen', receipt.initialPremises], ['Pfad-Annahmen vor Erzeugung', receipt.parentAssumptions]]);
+        receipt.witnesses.forEach(witness => {
+            const entry = section(panel, witness.requirement);
+            entry.dataset.originalGuardRequirement = witness.requirement;
+            entry.dataset.guardEvidenceStatus = witness.conflicting ? 'CONFLICT' : witness.result;
+            text('p', witness.conflicting ? 'Konflikt · UNKNOWN (widersprüchliche Belege)' : witness.result, entry);
+            table(entry, [['Evaluatorprofil', witness.evaluatorProfileHash]]);
+            const evidence = text('details', undefined, entry);
+            text('summary', 'Ursprüngliche typisierte Zeugen', evidence);
+            text('pre', JSON.stringify(witness.evidence, null, 2), evidence);
+        });
+    }
+
     function renderNative(parent, run, artifact, selected, select, edge) {
         const data = artifact.content, candidate = selected.candidate, state = selected.observation;
         const detail = text('article', undefined, parent);
@@ -227,7 +280,7 @@
         text('p', data.recordingOverhead, work);
         const identity = section(detail, 'Applikationsidentitäten und beobachtete Linie');
         table(identity, [['Kanonische Applikationsidentitätsmenge', state.applicationKeys], ['Aufgezeichneter Ausdruckspfad', state.path],
-            ['Aufgezeichneter Regelpfad', state.appliedRuleIds], ['Guard-/Proof-Validierung', 'NOT_EVALUATED · Konstruktionsmetadaten sind kein formaler Beweis']]);
+            ['Aufgezeichneter Regelpfad', state.appliedRuleIds], ['Proof-Validierung', 'NOT_EVALUATED · Konstruktionsmetadaten sind kein formaler Beweis']]);
         text('p', 'Die Applikationsidentitäten sind eine sortierte Menge. Die folgende Reihenfolge stammt ausschließlich aus der gespeicherten Ausführung.', identity);
         const replay = section(detail, 'Replay-Ansicht der gespeicherten Schritte');
         replay.id = 'nativeExecutionReplay';
@@ -316,6 +369,7 @@
                 back.addEventListener('click', () => chooseReplay(step));
             }
         }
+        renderOriginalGuard(detail, run, data, selected);
         const trace = text('details', undefined, detail);
         text('summary', 'Vollständiger nativer Ereignistrace einschließlich verworfener Erzeugungen', trace);
         text('pre', JSON.stringify(data.events, null, 2), trace);
