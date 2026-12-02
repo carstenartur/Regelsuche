@@ -199,7 +199,11 @@ class RetainedRunWorkbenchBrowserTest {
     @CsvSource({"poll,assumptions", "control,assumptions", "poll,source", "poll,profile",
         "control,budget", "control,revision", "start,source", "start,profile",
         "start,assumptions", "start,missingAssumptions", "start,emptyAssumptions", "start,extraAssumptions",
-        "poll,completedMissingResult", "poll,completedMalformedResult", "poll,liveWithResult", "poll,failedWithResult"})
+        "poll,completedMissingResult", "poll,completedMalformedResult", "poll,liveWithResult", "poll,failedWithResult",
+        "start,progressMissing", "poll,progressNegativeVisited", "control,progressOverBudget",
+        "poll,progressFractionalQueued", "poll,progressStringGenerated", "start,progressUnsafeEvents",
+        "poll,progressMissingEvents", "poll,progressArrayPruned", "poll,progressNegativePrune",
+        "control,progressMalformedMinimum", "poll,progressCorruptCompleted"})
     void changedNativeReceiptCannotReplaceAdmittedContext(String mode, String field) {
         page.navigate(url("/#runs"));
         page.locator("[data-tab='runs']").click();
@@ -238,6 +242,21 @@ class RetainedRunWorkbenchBrowserTest {
                         case 'completedMalformedResult': op.status = 'COMPLETED'; op.workspaceRunId = 'invalid'; break;
                         case 'liveWithResult': op.workspaceRunId = 'sha256:' + 'b'.repeat(64); break;
                         case 'failedWithResult': op.status = 'FAILED'; op.workspaceRunId = 'sha256:' + 'b'.repeat(64); break;
+                        case 'progressMissing': delete op.progress; break;
+                        case 'progressNegativeVisited': op.progress.visited = -1; break;
+                        case 'progressOverBudget': op.progress.visited = op.budget.maxVisitedExpressions + 1; break;
+                        case 'progressFractionalQueued': op.progress.queued = 0.5; break;
+                        case 'progressStringGenerated': op.progress.generated = '0'; break;
+                        case 'progressUnsafeEvents': op.progress.events = Number.MAX_SAFE_INTEGER + 1; break;
+                        case 'progressMissingEvents': delete op.progress.events; break;
+                        case 'progressArrayPruned': op.progress.pruned = []; break;
+                        case 'progressNegativePrune': op.progress.pruned = {DEPTH_LIMIT: -1}; break;
+                        case 'progressMalformedMinimum': op.progress.fewestAstNodes = {value: -1, expression: 'x', stateCanonicalHash: 'x'}; break;
+                        case 'progressCorruptCompleted':
+                            op.status = 'COMPLETED';
+                            op.workspaceRunId = 'sha256:' + 'b'.repeat(64);
+                            op.progress.visited = op.budget.maxVisitedExpressions + 1;
+                            break;
                         default: throw new Error('unexpected regression case');
                     }
                     return new Response(JSON.stringify(receipt), {
@@ -249,11 +268,14 @@ class RetainedRunWorkbenchBrowserTest {
         if ("start".equals(mode)) page.locator("#startNativeSearch").click();
         if ("control".equals(mode)) page.locator("#pauseNativeSearch").click();
         page.waitForSelector("#nativeSearchStatus[data-state='ERROR']");
-        String expected = "start".equals(mode) ? "Suchauftrag entspricht nicht der Eingabe"
+        String expected = field.startsWith("progress") ? "Ungültige Fortschrittsdaten des Suchauftrags"
+            : "start".equals(mode) ? "Suchauftrag entspricht nicht der Eingabe"
             : field.endsWith("Result") ? "Ungültige Ergebnisbindung des Suchauftrags"
             : "assumptions".equals(field) ? "Annahmenkontext hat sich geändert" : "Ausführungsparameter haben sich geändert";
         assertTrue(page.locator("#nativeSearchStatus").textContent().contains(expected));
         assertEquals("", page.locator("#nativeSearchPremises").textContent());
+        assertEquals("", page.locator("#nativeSearchProgress").textContent());
+        assertEquals("", page.locator("#nativeSearchMinima").textContent());
         assertTrue(page.locator("#openNativeResult").isHidden());
         assertTrue(page.locator("#pauseNativeSearch").isDisabled());
         assertTrue(page.locator("#stopNativeSearch").isDisabled());

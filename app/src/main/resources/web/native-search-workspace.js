@@ -37,6 +37,18 @@
         }))].sort();
     }
 
+    function validProgress(work, budget) {
+        const record = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+        const count = (value) => Number.isSafeInteger(value) && value >= 0;
+        const minimum = (value) => value == null || (record(value) && count(value.value)
+            && typeof value.expression === 'string' && value.expression.trim().length > 0
+            && typeof value.stateCanonicalHash === 'string' && value.stateCanonicalHash.trim().length > 0);
+        return record(work) && [work.events, work.visited, work.queued, work.generated].every(count)
+            && work.visited <= budget && record(work.pruned)
+            && Object.entries(work.pruned).every(([reason, value]) => reason.trim().length > 0 && count(value))
+            && minimum(work.fewestTokens) && minimum(work.fewestAstNodes);
+    }
+
     function attach(openRun, responseReply) {
         let epoch = 0, timer, selected, admittedPremises, admittedExecution;
         const status = $('nativeSearchStatus'), progress = $('nativeSearchProgress'), premisesView = $('nativeSearchPremises');
@@ -127,6 +139,9 @@
             if (admittedPremises !== undefined && admittedPremises !== premiseBinding) {
                 throw new Error('Gebundener Annahmenkontext hat sich geändert');
             }
+            if (!validProgress(op.progress, op.budget.maxVisitedExpressions)) {
+                throw new Error('Ungültige Fortschrittsdaten des Suchauftrags');
+            }
             admittedPremises = premiseBinding;
             premisesView.textContent = 'Gebundene Anfangsprämissen: ' + (premises.join(' · ') || 'Keine');
             selected = op;
@@ -141,7 +156,7 @@
             const work = op.progress;
             const pruned = Object.entries(work.pruned).map(([reason, count]) => reason + ' ' + count).join(', ');
             progress.textContent = 'Besucht ' + work.visited + ' von ' + op.budget.maxVisitedExpressions
-                + ' · Restliches Zustandsbudget ' + Math.max(0, op.budget.maxVisitedExpressions - work.visited)
+                + ' · Restliches Zustandsbudget ' + (op.budget.maxVisitedExpressions - work.visited)
                 + ' · Wartend ' + work.queued + ' · Generiert ' + work.generated + ' · Ereignisse ' + work.events
                 + ' · Verworfen ' + (pruned || '0') + (live ? ' · Gesamtarbeit unbekannt' : '');
             const minima = [ ['Token', work.fewestTokens], ['AST-Knoten', work.fewestAstNodes] ]
