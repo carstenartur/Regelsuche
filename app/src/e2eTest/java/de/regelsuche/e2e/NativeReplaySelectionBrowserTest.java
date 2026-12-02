@@ -278,6 +278,40 @@ class NativeReplaySelectionBrowserTest {
         assertEquals("RULE_RADAR", parameter("artifact"));
     }
 
+    @Test void initialStateRemainsSelectableWithoutInventingTransformationEvidence() {
+        var candidate = multiStep(run);
+        var initial = run.artifact().content().states().stream()
+            .filter(state -> state.generationSequences().isEmpty()).findFirst().orElseThrow();
+        int generation = candidate.generationSequences().getFirst();
+        open("/", run, candidate, "&generation=" + generation + "&artifact=PATH_REPLAY");
+        assertSelection(run, candidate, generation);
+        var sourceButton = page.locator("button[data-candidate-id='" + initial.stateId() + "']");
+        assertTrue(sourceButton.textContent().startsWith("Startzustand · "));
+        sourceButton.focus();
+        page.keyboard().press("Enter");
+        ready(initial);
+        assertEquals("true", sourceButton.getAttribute("aria-pressed"));
+        assertTrue(Boolean.TRUE.equals(sourceButton.evaluate("node => document.activeElement === node")));
+        assertNull(parameter("generation"));
+        assertNull(parameter("edge"));
+        assertEquals(0, page.locator("#nativeReplaySelection").count());
+        assertEquals(0, page.locator("#candidateOccurrenceReview").count());
+        assertTrue(page.locator("#nativeExecutionReplay").textContent().contains("Startzustand: keine Transformation im Pfad."));
+        var provenance = page.locator("#nativeRunProvenance");
+        assertTrue(provenance.isVisible());
+        assertTrue(provenance.textContent().contains(run.workspace().plan().informationBoundaryHash()));
+        assertTrue(provenance.textContent().contains(run.workspace().plan().ruleInventoryHash()));
+        page.reload();
+        ready(initial);
+        assertEquals("true", sourceButton.getAttribute("aria-pressed"));
+        assertEquals(run.workspace().runId(), page.locator("#retainedRunId").textContent());
+        assertEquals(0, page.locator("#candidateOccurrenceReview").count());
+        page.locator("button[data-candidate-id='" + candidate.stateId() + "']").click();
+        ready(candidate);
+        assertEquals("false", sourceButton.getAttribute("aria-pressed"));
+        assertTrue(provenance.textContent().contains(run.workspace().plan().informationBoundaryHash()));
+    }
+
     @Test void repeatedSubtermsKeepTheirDifferentActualOccurrences() {
         var generations = run.artifact().content().generations();
         // The retained path rewrites the right duplicate and then the remaining left occurrence.
