@@ -1,0 +1,117 @@
+{
+  "schema": "regelsuche.ai-knowledge.qualified-baseline/v1",
+  "baselineSource": "Complete native complexity report of independently accepted main; no feature-candidate values supply the baseline.",
+  "accepted": {
+    "revision": "d611d4abc06ab825754345870d73ecef6d9de8f2",
+    "tree": "d8b29576f9ad06293b936b07bd863afdb11bea86",
+    "runId": 46899952486,
+    "runAttempt": 2,
+    "event": "push",
+    "branch": "main",
+    "conclusion": "success",
+    "artifactId": 15636021054,
+    "artifactName": "quality-acceptance-evidence",
+    "artifactBytes": 29214760,
+    "artifactSha256": "84c5be7c6006c49536d822244e97a65890e59ac7cad110bcec515c96ec14a3b0",
+    "allIndexedFilesVerified": 294,
+    "trackedSourceFilesVerifiedAgainstGit": 64
+  },
+  "rejectedDiagnostic": {
+    "pullRequest": 1460,
+    "headRevision": "c7cc657823ccf50e7a786ff1c5897dd65e40b2a3",
+    "checkoutRevision": "cf89dbbfe85023b92d7bd810eec7761ba243ed27",
+    "checkoutTree": "3e16afef569f84bf318f4151c88e495d636e8a8b",
+    "checkoutParents": [
+      "d611d4abc06ab825754345870d73ecef6d9de8f2",
+      "c7cc657823ccf50e7a786ff1c5897dd65e40b2a3"
+    ],
+    "headAndTestMergeTreesIdentical": true,
+    "runId": 46970231398,
+    "gradleJobId": 143783455713,
+    "artifactId": 15654319165,
+    "artifactName": "repository-verification",
+    "artifactBytes": 2336066,
+    "artifactSha256": "4f39ce1db9bba53315db2b9eca6728284e1612fe94a6a68eb7ca1b4d3456b963",
+    "baselineInput": false
+  },
+  "projection": {
+    "extractorVersion": "0.1.10",
+    "extractorCommit": "b409bed957c31d63ce7b6ef37205890f0f0ebd9a",
+    "sourceModified": false,
+    "driver": "ai-knowledge/baseline-history/2026-11-24-main-f183aedd/ProjectionDriver.java",
+    "acceptedSnapshotSha256": "1b87c3d695c47e930a1f9a28136ca2d4cdcb348b8f8ba5ed12393bd38d874677",
+    "nativeSerialization": true,
+    "rejectedOriginalSnapshotAndTrendByteIdentical": true,
+    "independentRecompilationAgrees": true
+  },
+  "policies": {
+    "trendThresholdsUnchanged": true,
+    "absoluteThresholdsUnchanged": true,
+    "selectorsUnchanged": true,
+    "hotspotPolicyUnchanged": true,
+    "maxContextTokenIncrease": 15000.0
+  },
+  "claimBoundary": "Historical native report projection and reference comparison. Fresh extraction and complete CI of later source revisions are separate qualifications.",
+  "retainedFiles": [
+    {
+      "path": "accepted-check.json",
+      "bytes": 10188,
+      "sha256": "8fd7269e00969f13415b472465ccda1a1459160368d85e250287192ddfc62bb8"
+    },
+    {
+      "path": "accepted-complexity.json",
+      "bytes": 20779,
+      "sha256": "c3abb16e2f16bb40db90f1d6d90cafc7d2a3066c56b4b6245e407942cb30fac7"
+    },
+    {
+      "path": "accepted-trend-projected.json",
+      "bytes": 2041,
+      "sha256": "c197224aed6c412a53fcc1f619c3def7564ce32f56a4a91a32cdb835e42eaf09"
+    },
+    {
+      "path": "artifact-verification.json",
+      "bytes": 100645,
+      "sha256": "f3924347c1f3a8b20258504052c510707443f43cc01cbef1ab786ec49f3f2238"
+    },
+    {
+      "path": "ci-qualification.json",
+      "bytes": 3419,
+      "sha256": "834736855e4e5b773012e6d4dd98762a2554dee7cb41caa04c7494465945dadf"
+    },
+    {
+      "path": "metrics-snapshot.json",
+      "bytes": 352,
+      "sha256": "1b87c3d695c47e930a1f9a28136ca2d4cdcb348b8f8ba5ed12393bd38d874677"
+    },
+    {
+      "path": "previous-baseline.json",
+      "bytes": 341,
+      "sha256": "0cca731a82fa224682e95037aad3131d9d6aa75de94b77d9c77915a43adfc33e"
+    },
+    {
+      "path": "rejected-pr1460-check.json",
+      "bytes": 10209,
+      "sha256": "c336d465ff629fb3c8dd2be08cc3ef21e7f4509e431a6817cf4053f661fe8ad6"
+    },
+    {
+      "path": "rejected-pr1460-complexity.json",
+      "bytes": 20767,
+      "sha256": "af653a037c3db19b3e888528379aa69fd670e48b5235b137e4884e6c3829d576"
+    },
+    {
+      "path": "rejected-pr1460-metrics-snapshot.json",
+      "bytes": 340,
+      "sha256": "d7bbb1b76a3d0df8e6e95e7fbbf46df705eb6a80adf68d5c289457722ad4cfef"
+    },
+    {
+      "path": "rejected-pr1460-trend.json",
+      "bytes": 2171,
+      "sha256": "4dca8adfe78287a9ac201fd9830e37e588c865108a7c0839676a88941d80a9b3"
+    },
+    {
+      "path": "replayed-pr1460-trend.json",
+      "bytes": 2038,
+      "sha256": "62ac7b8714335d0f1ff3e9a855980432b195611f5ab4d058d7da864d35b9337e"
+    }
+  ]
+}

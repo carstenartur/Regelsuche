@@ -6,7 +6,7 @@ Start with the [current SDK distribution guide](../docs/java-sdk-quickstart.md#m
 The older 0.5.2 ZIPs and their qualification records remain documented in the
 [archive instructions](../docs/java-sdk-quickstart.md#1-archivierter-weg-das-sdk-repository-052).
 
-The following API reference describes this `0.5.4-SNAPSHOT` source checkout.
+The following API reference describes this `0.5.5-SNAPSHOT` source checkout.
 The [availability matrix](../docs/mathematical-capabilities.md) distinguishes
 source APIs, released 0.5.3 binaries, Workbench demonstrations and consumer
 integration. New source methods do not retroactively become part of a release.
@@ -14,7 +14,7 @@ integration. New source methods do not retroactively become part of a release.
 ## Exact finite certificates in current source
 
 The current source also provides three connected checked-plan APIs. They
-require this `0.5.4-SNAPSHOT` source build; release 0.5.3 predates them.
+require this `0.5.5-SNAPSHOT` source build; release 0.5.3 predates them.
 
 | Task | Typed entry point | Contract |
 | --- | --- | --- |
@@ -29,7 +29,23 @@ bilinear subsets remain charged work; they are not additional top-level
 slots. Arithmetic costs include the complete executable stages and use the
 same sparse direct baseline. They are not JVM timing measurements.
 See the [proofs, comparisons and limits](../docs/research/spectral-matrix-composition.md)
-and the [ten standalone examples](../examples/external-consumers/checked-math-java25/README.md).
+and the [fourteen standalone examples](../examples/external-consumers/checked-math-java25/README.md).
+
+Four additional source APIs connect exact certificates to other domains:
+
+| Task | Typed entry point | Checked claim |
+| --- | --- | --- |
+| Parametric reaction realization | `reactions.MassActionSdk.discover`, `search`, `verify` | Equal polynomial vector field, a positive affine rate margin throughout a rational box, directed return paths and equal formal stoichiometric span. |
+| Finite multi-marginal transport | `transport.FiniteTransportSdk.search`, `verify`, `compareDeterministic` | Feasible plan and potentials with equal objectives; optional complete comparison of maps from the first marginal. |
+| Finite Boolean information | `information.FiniteInformationSdk.analyze`, `compare`, `verify` | Exact joint probabilities and rational mutual-information enclosures; overlapping intervals remain undecided. |
+| Finite spectral gap | `positivity.FiniteSpectralGapSdk.certify`, `search`, `verify` | PSD factorizations for H and H²−gamma H, with exact positive/zero eigenvalue counts. |
+
+These methods use `ExactRational` and immutable, source-bound evidence.
+`maximumCandidates` bounds reaction supports, deterministic tuple assignments,
+and spectral bound attempts. Information comparison checks the two explicitly
+supplied observations at the requested series depth; it does not enumerate all
+Boolean functions. An exhausted resource budget carries no mathematical
+classification. See the [contracts, independent controls and limits](../docs/research/cross-domain-certificates.md).
 
 `power.QuadraticRootSdk.search`, `verify` and `evaluate` expose bounded
 source-program search for roots in a quadratic extension over a certified

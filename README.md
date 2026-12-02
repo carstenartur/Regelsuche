@@ -581,9 +581,9 @@ Der [Java-Quickstart](docs/java-sdk-quickstart.md) führt über das vollständig
 geprüften Ergebnis. Seine Standardkonfiguration verwendet den Namespace
 `io.github.carstenartur`; Java-Importe bleiben unter `de.regelsuche`.
 Die API-Revisionen und Grenzen stehen im [API-Vertrag](docs/java-sdk-api-policy.md).
-`main` entwickelt `0.5.4-SNAPSHOT`. Die [Verfügbarkeitsmatrix](docs/mathematical-capabilities.md)
-trennt veröffentlichte APIs von neueren Quellfunktionen. Für sechs neue Verfahren
-gibt es einen [eigenständigen Maven-Consumer](examples/external-consumers/checked-math-java25/)
+`main` entwickelt `0.5.5-SNAPSHOT`. Die [Verfügbarkeitsmatrix](docs/mathematical-capabilities.md)
+trennt veröffentlichte APIs von neueren Quellfunktionen. Für vierzehn geprüfte Berechnungen, einschließlich Reaktionsnetzen, Transport,
+Informationsvergleichen und endlichen Spektrallücken, gibt es einen [eigenständigen Maven-Consumer](examples/external-consumers/checked-math-java25/)
 mit vollständigem Build- und Ausführungspfad. Seine APIs benötigen den Quellbuild
 oder ein späteres SDK-Archiv, das dieses Beispiel enthält.
 

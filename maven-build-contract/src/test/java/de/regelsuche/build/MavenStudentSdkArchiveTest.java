@@ -3,6 +3,8 @@ package de.regelsuche.build;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.io.IOException;
+import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
@@ -28,11 +30,20 @@ class MavenStudentSdkArchiveTest {
             assertNotNull(zip.getEntry(consumer + "pom.xml"), "The delivered examples need their standalone build");
             for (String name : List.of("FiniteConstraintCount", "EnergyCredits", "SosPotential", "BilinearSearch",
                     "RationalMatrixFormula", "DynamicQuotient", "BoundedPlanning", "MatrixCenterIdentity",
-                    "SpectralRepair", "ComposedBilinearPlans", "CheckedMathExamples")) {
+                    "SpectralRepair", "ComposedBilinearPlans", "ReactionRealization", "StochasticTransport",
+                    "InformationComparison", "FiniteGap", "CheckedMathExamples")) {
                 assertNotNull(zip.getEntry(consumer + "src/main/java/example/" + name + ".java"),
                     "Missing executable example: " + name);
             }
-            assertNotNull(zip.getEntry(consumer + "src/test/java/example/CheckedMathExamplesTest.java"));
+            for (String test : List.of("CheckedMathExamplesTest", "CrossDomainExamplesTest")) {
+                assertNotNull(zip.getEntry(consumer + "src/test/java/example/" + test + ".java"));
+            }
+            String contract = "../../../docs/research/cross-domain-certificates.md";
+            try (var input = zip.getInputStream(zip.getEntry(consumer + "README.md"))) {
+                assertTrue(new String(input.readAllBytes(), StandardCharsets.UTF_8).contains("(" + contract + ")"));
+            }
+            assertNotNull(zip.getEntry(URI.create(consumer).resolve(contract).getPath()),
+                "The example's contract link must resolve inside the delivered archive");
         }
     }
 
