@@ -231,13 +231,11 @@ class MavenParallelVerificationWorkflowContractTest {
     String fullCacheInputs = "**/pom.xml\n.mvn/maven.config";
     assertEquals(fullCacheInputs, mavenCacheInputs(jobs.required("maven-product-verification")));
     assertEquals(fullCacheInputs, mavenCacheInputs(jobs.required(GIT_FREE_AUTHORITY)));
-    String polynomialCacheInputs = fullCacheInputs + "\n.mvn/polynomial-study-cache-scope.txt";
     assertTrue(Files.isRegularFile(root.resolve(".mvn/polynomial-study-cache-scope.txt")),
         "the polynomial reactor cache scope must exist in every checkout");
     for (String job : List.of("maven-native-polynomial-study", "maven-typed-polynomial-study",
         "maven-schema-polynomial-study")) {
-      assertEquals(polynomialCacheInputs, mavenCacheInputs(jobs.required(job)),
-          "full polynomial verification must not reuse the short preflight cache: " + job);
+      assertExternalPolynomialCache(jobs.required(job));
     }
     for (String job : List.of("preflight-contracts", "maven-polynomial-qualification")) {
       var setup = jobs.required(job).required("steps").valueStream()
@@ -539,6 +537,52 @@ class MavenParallelVerificationWorkflowContractTest {
     while (!"checked-proofs".equals(needs.get(proofIndex).asText())) proofIndex++;
     needs.remove(proofIndex);
     assertThrows(AssertionError.class, () -> assertRequiredAuthorities(jobs));
+  }
+
+  private static void assertExternalPolynomialCache(JsonNode job) {
+    var steps = job.required("steps");
+    var restore = steps.required(1);
+    var setup = steps.required(2).required("with");
+    var seed = steps.required(3);
+    var producer = steps.required(4);
+    var snapshot = steps.required(5);
+    var save = steps.required(6);
+    String scope = "polynomial-external-v1-${{ runner.os }}-${{ runner.arch }}-jdk25-${{ "
+        + "hashFiles('.mvn/maven.config', '.mvn/polynomial-study-cache-scope.txt', "
+        + "'maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java') }}-";
+    String path = "${{ runner.temp }}/polynomial-external-dependencies";
+    assertEquals("actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684",
+        restore.required("uses").asText());
+    assertEquals("polynomial-cache", restore.required("id").asText());
+    assertEquals(path, restore.required("with").required("path").asText());
+    assertEquals(scope + "${{ hashFiles('**/pom.xml') }}", restore.required("with").required("key").asText());
+    assertEquals(scope, restore.required("with").required("restore-keys").asText(),
+        "only the same external-only scope may seed a changed POM key, including a reactor version change");
+    assertEquals("${{ steps.polynomial-cache.outputs.cache-matched-key == '' && 'maven' || '' }}",
+        setup.required("cache").asText());
+    assertEquals("**/pom.xml\n.mvn/maven.config\n.mvn/polynomial-study-cache-scope.txt",
+        setup.required("cache-dependency-path").asText().strip());
+    assertTrue(seed.required("run").asText().contains(
+        "java maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java \"$cache_source\" \"$work/repository\""));
+    assertTrue(seed.required("run").asText().contains(
+        "mv \"$work/repository\" \"$HOME/.m2/repository\""));
+    assertFalse(seed.has("if") || seed.has("continue-on-error"));
+    assertTrue(producer.required("run").asText().startsWith("mvn --batch-mode --no-transfer-progress"));
+    assertTrue(producer.required("run").asText().strip().endsWith("verify"));
+    assertFalse(producer.has("if") || producer.has("continue-on-error"));
+    assertTrue(snapshot.required("run").asText().contains(
+        "java maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java \"$HOME/.m2/repository\" \"$work/repository\""));
+    assertTrue(snapshot.required("run").asText().contains(
+        "mv \"$work/repository\" \"$dependency_cache\""));
+    String onMiss = "steps.polynomial-cache.outputs.cache-hit != 'true'";
+    assertEquals(onMiss, snapshot.required("if").asText());
+    assertEquals(onMiss, save.required("if").asText());
+    assertFalse(snapshot.has("continue-on-error") || save.has("continue-on-error"));
+    assertEquals("actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684",
+        save.required("uses").asText());
+    assertEquals(path, save.required("with").required("path").asText());
+    assertEquals("${{ steps.polynomial-cache.outputs.cache-primary-key }}",
+        save.required("with").required("key").asText());
   }
 
   private static String mavenCacheInputs(JsonNode job) {
