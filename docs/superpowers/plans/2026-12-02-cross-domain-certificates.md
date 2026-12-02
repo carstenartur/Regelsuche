@@ -79,6 +79,27 @@
 - [x] Run the unchanged baseline core tests before implementation.
 - [x] Integrate all public APIs into examples with assertions against independently derived values and one fresh problem for each method.
 - [x] Document the paper-to-code mapping, inputs/outputs, search scope, measured work and mathematical limits; update strategy entries and their code links.
-- [ ] Run affected Maven module suites, strict warnings for all new main/test classes, and the external Java consumer against freshly installed artifacts.
-- [ ] Review domain diffs and the combined branch independently; fix mathematical, source-binding and budget defects; rerun only checks affected by fixes.
-- [ ] Commit and open a reviewable PR containing code, tests and documentation, with exact verification evidence and remaining limits.
+- [x] Run affected Maven module suites, strict warnings for all new main/test classes, and the external Java consumer against freshly installed artifacts.
+- [x] Review domain diffs and the combined branch independently; fix mathematical, source-binding and budget defects; rerun only checks affected by fixes.
+- [x] Commit and open a reviewable PR containing code, tests and documentation, with exact verification evidence and remaining limits.
+
+## Completion evidence
+
+Implemented and published in [PR #1460](https://github.com/carstenartur/Regelsuche/pull/1460).
+The published implementation tree is identical to the independently reviewed
+and tested local source tree.
+
+- JDK 25 / Maven 3.9.16 SDK dependency reactor: 3,705 tests discovered,
+  3,704 passed, zero failures or errors, one optional observation-metrics test skipped.
+- The 55 new core/SDK tests passed, with strict `-Xlint:all -Werror` compilation
+  for the new main and test classes.
+- External Maven consumer against the freshly installed artifacts: 15 tests
+  passed and all 14 programs executed, including the four new workflows.
+- Targeted Java archive/inventory contracts: 10 passed and three opt-in release
+  checks skipped. Python packaging tests: 10 passed and one optional check skipped.
+- Independent domain and combined reviews approved the implementation after
+  fixes to source snapshots, resource accounting and packaged-consumer qualification.
+- Strategy code references and `git diff --check` passed.
+
+The commands, mathematical limits and measured work are recorded in
+[`docs/research/cross-domain-certificates.md`](../../research/cross-domain-certificates.md).
