@@ -1,6 +1,6 @@
-# Ten checked mathematical calculations
+# Fourteen checked mathematical calculations
 
-This independent Maven project runs ten typed SDK examples. It needs
+This independent Maven project runs fourteen typed SDK examples. It needs
 **JDK 25** and **Maven 3.9.9 or newer in the 3.x line**. The APIs are part of the
 current source SDK and are absent from the published 0.5.3 SDK.
 
@@ -15,7 +15,7 @@ mvn -f examples/external-consumers/checked-math-java25/pom.xml clean verify
 
 The packager binds the example POM to the archive's own SDK version. No version
 override or manually assembled classpath is needed. Maven compiles the programs,
-runs ten result checks, and then executes all ten calculations. Third-party
+runs the result checks, and then executes all fourteen calculations. Third-party
 dependencies and Maven plugins need Central access on first use.
 
 ## From the current source checkout
@@ -50,10 +50,14 @@ Run that Java command inside this project. Windows uses `;` instead of `:`.
 | `MatrixCenterIdentity` | An inverse commutator has no scalar center; a matrix center proves its product with the commutator equals one, and a coincident but different function receives a checked witness. |
 | `SpectralRepair` | Frequency supports `{0}`, `{1}`, `{2}` use two forward and two inverse check rows; exact outputs agree. Repair costs 158 operations versus direct 18, so discovery retains direct. |
 | `ComposedBilinearPlans` | Generically optimized U/V/W stages compute the centered componentwise product in 40 arithmetic operations. The direct stages also reuse scaled inputs and require 152 operations. The example checks all eight outputs and replays the certificate. |
+| `ReactionRealization` | Discovers a reciprocal reaction support from three supplied complexes, with affine rates k and a−b and a uniform margin of one on the supplied box. Replays vector-field, rate, graph and span checks. |
+| `StochasticTransport` | Three binary marginals have exact mixed optimum zero and best deterministic-map cost 1/2; all 16 tuple assignments are checked. |
+| `InformationComparison` | With bit-flip probability 1/10, the coordinate beats majority for the uniform source and majority beats the coordinate for a correlated source. Displayed intervals are rounded outwards from rigorous rational bounds. |
+| `FiniteGap` | The four-cycle Laplacian has verified gap bound two, three positive eigenvalues and one zero eigenvalue; a finite candidate search rejects the excessive bound three. |
 
 The SDK verifies each source-bound certificate within its explicit budgets.
 These finite results have the assumptions in the supplied requests. A stopped
-search is not a mathematical refutation. The programs do not rewrite Java source.
+search is not a mathematical refutation. The programs do not rewrite Java source. The [cross-domain contract](../../../docs/research/cross-domain-certificates.md) explains the source assumptions, proof arguments and boundaries of the four new examples.
 
 ### Integer bilinear schedules
 

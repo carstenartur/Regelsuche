@@ -41,7 +41,7 @@ final class StudentSdkArchive {
         "scripts/create-student-discovery-domain.py", "docs/java-discovery-sdk.md", "docs/java-sdk-quickstart.md",
         "docs/java-sdk-api-policy.md", "docs/java-sdk-domain-tutorial.md", "docs/java-sdk-human-dx.md",
         "docs/generic-extensions.md", "regelsuche-optimization-sdk/README.md",
-        "docs/java-optimization-sdk-qualification.md",
+        "docs/java-optimization-sdk-qualification.md", "docs/research/cross-domain-certificates.md",
         "docs/superpowers/specs/2026-09-11-generic-extension-program-discovery-design.md");
     static final ObjectMapper JSON = new ObjectMapper().enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS);
     private static final DefaultPrettyPrinter PRETTY = new DefaultPrettyPrinter().withSeparators(
@@ -97,7 +97,7 @@ final class StudentSdkArchive {
         files.put("sdk-compatibility.json", canonicalJson(policy));
         addSources(root, version, files);
         files.put("README.md", utf8("# Regelsuche Java SDK " + version + "\n\n"
-            + "Run the [ten checked calculations](examples/external-consumers/checked-math-java25/README.md) with Java 25 and Maven 3.9.9+:\n\n"
+            + "Run the [fourteen checked programs](examples/external-consumers/checked-math-java25/README.md) and their fifteen tests with Java 25 and Maven 3.9.9+:\n\n"
             + "```sh\nmvn -f examples/external-consumers/checked-math-java25/pom.xml clean verify\n```\n\n"
             + "The bundled Maven projects use this archive's SDK version without overrides.\n"
             + "The [SDK guide](docs/java-sdk-quickstart.md) also documents the published Central release and historical archives.\n\n"

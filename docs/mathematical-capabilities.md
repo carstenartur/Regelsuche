@@ -1,16 +1,16 @@
 # Mathematische Funktionen: Quelle, Release und Oberfläche
 
-Stand: 27. November 2026. Diese Seite beschreibt die **Verfügbarkeit** der
+Stand: 2. Dezember 2026. Diese Seite beschreibt die **Verfügbarkeit** der
 genannten Funktionen. Mathematische Verträge und ausgeführte Vergleiche stehen
 in den verlinkten Fachseiten; der [Strategien-Index](research/strategies.md)
 führt Hypothesen, Befunde und Folgerungen.
 
 Der veröffentlichte Maven-Einstieg ist
 `io.github.carstenartur:regelsuche-optimization-sdk:0.5.3`.
-Dieser Checkout entwickelt `0.5.4-SNAPSHOT`. Ein Quellcode-Einstieg, eine
+Dieser Checkout entwickelt `0.5.5-SNAPSHOT`. Ein Quellcode-Einstieg, eine
 vorhandene Demo und ein veröffentlichter Binärstand sind getrennte Aussagen.
 Ein eigener Build dieses Checkouts ist für die neuen APIs erforderlich.
-Die zehn [Mathematikbeispiele als Maven-Projekt](../examples/external-consumers/checked-math-java25/README.md)
+Die vierzehn [Mathematikbeispiele als Maven-Projekt](../examples/external-consumers/checked-math-java25/README.md)
 bieten dafür einen vollständigen Installations- und Ausführungspfad. Das
 SDK-Paket enthält dieses Projekt mit einer an seine Archivversion gebundenen
 Konfiguration; ein erzeugtes Archiv ist noch keine Veröffentlichung.
@@ -47,6 +47,10 @@ Konfiguration; ein erzeugtes Archiv ist noch keine Veröffentlichung.
 | Zusammengesetzte bilineare und lineare Suchpläne | `ComposedBilinearSearch`, `ComposedBilinearVerifier`, `ComposedBilinearPrepared` | `ComposedBilinearSdk` | nein | ausführbare U/V/W-Unterpläne mit gemeinsamem Budget und unabhängigem Gesamtprüfer |
 | Primkörperfaktorisierung mit Vielfachheiten | `PrimeFieldMultiplicity` | `PrimeFieldFactorizationSdk` | nein | Java-/SDK-Aufruf unter der bestehenden Feld- und Arbeitsgrenze |
 | Vollständige Polynomfaktorisierung über großen Primmoduli | `BigPrimeField`, `LargePrimeFactorization`, `LargePrimeFactorizationVerifier` | zusätzliche `PrimeFieldFactorizationSdk.factor`-/`verify`-Überladungen | nein | echter `BigInteger`-Modulus; bei angenommener Primzahleigenschaft ausdrücklich bedingtes Ergebnis |
+| Parametrische schwach reversible Reaktionsnetze | `MassActionRealization`, `MassActionVerifier` | `MassActionSdk.discover`, `search`, `verify` | nein | affine Raten auf geschlossenen Boxen, begrenzte Trägersuche und unabhängige Vektorfeld-/Graphprüfung; Java-Beispiel |
+| Endlicher Mehrmarginaltransport und deterministische Gegenkontrolle | `FiniteTransport`, `FiniteTransportVerifier` | `FiniteTransportSdk.search`, `verify`, `compareDeterministic` | nein | exakte primale/duale Optima auf expliziten Trägern; vollständig begrenzte Zuordnungsenumeration; Java-Beispiel |
+| Garantierte endliche Informationsvergleiche | `FiniteInformation`, `FiniteInformationVerifier` | `FiniteInformationSdk.analyze`, `compare`, `verify` | nein | beliebige rationale Quellen und Kanäle, boolesche Beobachtungen, rationale Logarithmusintervalle; Java-Beispiel |
+| Endliche Spektrallücken mit Rangnachweis | `FiniteSpectralGap`, `FiniteSpectralGapVerifier` | `FiniteSpectralGapSdk.certify`, `search`, `verify` | nein | reelle rationale Matrizen und unabhängige LDL-Prüfung, keine Aussage über unendliche Systemgrößen; Java-Beispiel |
 | Zyklische Energie-/Kreditzertifikate | `EnergyGame`, `EnergyGameVerifier` | `EnergyGameSdk` | nein | ausführbares Java-Beispiel; keine eigene Eingabemaske |
 
 Die bestehenden [Paarsummen-Demos](demo-gallery.md) ergänzen ihre kleine
@@ -56,6 +60,8 @@ Arbeitsmenge des quadratischen Referenzverfahrens; dieser große Referenzlauf
 wird nicht ausgeführt und es wird daraus keine gemessene Zeitersparnis abgeleitet.
 
 ## Verträge und Reproduktion
+
+- [Reaktionen, Transport, Information und endliche Spektrallücken](research/cross-domain-certificates.md): Eingabeverträge, Beweise, Gegenproben und ausführbare SDK-Beispiele.
 
 - [LP-Zertifikate und Farkas-Reduktion](research/linear-program-certificates.md),
   [automatische LP-Suche und affine Implikation](research/linear-program-search.md),
