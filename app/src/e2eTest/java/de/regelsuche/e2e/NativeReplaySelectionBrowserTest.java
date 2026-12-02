@@ -212,7 +212,13 @@ class NativeReplaySelectionBrowserTest {
             var navigation = review.getByRole(AriaRole.GROUP,
                 new Locator.GetByRoleOptions().setName("Ansicht des ausgewählten Vorkommens"));
             assertEquals(5, navigation.getByRole(AriaRole.BUTTON).count());
-            assertEquals("true", navigation.locator("[data-review-role='" + role + "']").getAttribute("aria-pressed"));
+            var selectedControl = navigation.locator("[data-review-role='" + role + "']");
+            assertEquals("true", selectedControl.getAttribute("aria-pressed"));
+            assertEquals(1, navigation.locator("[aria-pressed='true']").count());
+            assertEquals("underline", selectedControl.evaluate("node => getComputedStyle(node).textDecorationLine"),
+                "the selected destination must be distinguishable without colour");
+            assertEquals("none", navigation.locator("[aria-pressed='false']").first()
+                .evaluate("node => getComputedStyle(node).textDecorationLine"));
             page.waitForFunction("document.querySelector('#candidateOccurrenceReviewResult')?.getAttribute('aria-busy') === 'false'");
             assertEquals("true", review.getByRole(AriaRole.STATUS).getAttribute("aria-atomic"));
             page.waitForFunction("document.querySelector('#candidateOccurrenceReview pre') !== null");
@@ -229,6 +235,14 @@ class NativeReplaySelectionBrowserTest {
             if ("RULE_RADAR".equals(role)) {
                 assertEquals("REPRODUCED_EXACT_OCCURRENCE", receipt.path("radarStatus").asText());
                 assertEquals("Regelradar · REPRODUCED_EXACT_OCCURRENCE", announced);
+                var supplemental = review.locator(":scope > details > summary");
+                supplemental.focus();
+                page.keyboard().press("Enter");
+                assertVisibleKeyboardOutline(supplemental);
+                page.keyboard().press("Tab");
+                assertVisibleKeyboardOutline(review.locator("form input"));
+                page.keyboard().press("Tab");
+                assertVisibleKeyboardOutline(review.locator("form textarea"));
             } else if ("PROOF_OBLIGATIONS".equals(role)) {
                 assertEquals("CONFIRMED", receipt.path("verificationStatus").asText());
                 assertTrue(receipt.path("obligation").isObject());
@@ -366,6 +380,12 @@ class NativeReplaySelectionBrowserTest {
         var target = run.artifact().content().states().stream().filter(s -> s.generationSequences().equals(prefix)).findFirst().orElseThrow();
         return run.artifact().content().transitions().stream().filter(t -> t.toStateId().equals(target.stateId())).findFirst().orElseThrow();
     }
+    private static void assertVisibleKeyboardOutline(Locator control) {
+        assertTrue(Boolean.TRUE.equals(control.evaluate("node => document.activeElement === node && node.matches(':focus-visible')")));
+        assertEquals("3px", control.evaluate("node => getComputedStyle(node).outlineWidth"));
+        assertEquals("solid", control.evaluate("node => getComputedStyle(node).outlineStyle"));
+    }
+
     private void assertSelection(RunResult selectedRun, State candidate, int generation) {
         assertEquals(selectedRun.workspace().runId(), page.locator("#retainedRunId").textContent());
         assertEquals(candidate.stateId(), page.locator("#candidateDossierDetail").getAttribute("data-candidate-id"));
