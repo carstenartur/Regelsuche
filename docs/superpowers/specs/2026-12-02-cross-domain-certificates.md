@@ -80,4 +80,3 @@ optimality, full fermionic Fock-space algebra and asymptotic Fourier bounds
 need additional representations and proofs. A finite demonstration of those
 statements would be misleading, so this change documents those boundaries
 instead of presenting a numerical proxy as an implementation of the theorem.
-
