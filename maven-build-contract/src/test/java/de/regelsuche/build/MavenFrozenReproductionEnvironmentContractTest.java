@@ -113,10 +113,18 @@ class MavenFrozenReproductionEnvironmentContractTest {
 
     private static void verifyMavenStudyJob(com.fasterxml.jackson.databind.JsonNode study, String profile, String report) {
         assertEquals("github.event_name != 'create'", study.required("if").asText());
-        var run = study.required("steps").get(2).required("run").asText().strip();
+        var steps = study.required("steps");
+        // The scoped dependency cache brackets the authoritative Maven invocation.
+        var producer = steps.required(4);
+        assertFalse(producer.has("if") || producer.has("continue-on-error"));
+        var run = producer.required("run").asText().strip();
         assertEquals("mvn --batch-mode --no-transfer-progress -P" + profile + " -pl regelsuche-release -am "
             + "-Dregelsuche.skipPolynomialClasspath=false verify", run);
-        var artifact = study.required("steps").get(3).required("with");
+        var retention = steps.required(7);
+        assertTrue(retention.required("uses").asText().startsWith("actions/upload-artifact@"));
+        assertEquals("${{ always() && !cancelled() }}", retention.required("if").asText());
+        assertFalse(retention.has("continue-on-error"));
+        var artifact = retention.required("with");
         assertEquals("error", artifact.required("if-no-files-found").asText());
         assertEquals(Set.of("regelsuche-release/target/reports/" + report + "/**",
             "regelsuche-release/target/failsafe-reports/**", "regelsuche-learning/target/surefire-reports/**",

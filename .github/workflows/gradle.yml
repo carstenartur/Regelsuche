@@ -487,21 +487,62 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with: { fetch-depth: 0, ref: "${{ github.event.pull_request.head.sha || github.sha }}" }
+      - name: Restore scoped external polynomial dependencies
+        id: polynomial-cache
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ runner.temp }}/polynomial-external-dependencies
+          key: polynomial-external-v1-${{ runner.os }}-${{ runner.arch }}-jdk25-${{ hashFiles('.mvn/maven.config', '.mvn/polynomial-study-cache-scope.txt', 'maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java') }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: polynomial-external-v1-${{ runner.os }}-${{ runner.arch }}-jdk25-${{ hashFiles('.mvn/maven.config', '.mvn/polynomial-study-cache-scope.txt', 'maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java') }}-
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with:
           distribution: temurin
           java-version: '25'
           verify-signature: true
-          cache: maven
-          # Share the full polynomial reactor cache, not the short preflight or pilot cache.
+          # Bootstrap from the old exact-key cache only until a scoped external cache exists.
+          cache: ${{ steps.polynomial-cache.outputs.cache-matched-key == '' && 'maven' || '' }}
           cache-dependency-path: |
             **/pom.xml
             .mvn/maven.config
             .mvn/polynomial-study-cache-scope.txt
+      - name: Seed a fresh Maven repository with external dependencies only
+        shell: bash
+        run: |
+          set -euo pipefail
+          dependency_cache="$RUNNER_TEMP/polynomial-external-dependencies"
+          cache_source="$HOME/.m2/repository"
+          if [[ -d "$dependency_cache" ]]; then
+            cache_source="$dependency_cache"
+          fi
+          work=$(mktemp -d "$RUNNER_TEMP/polynomial-cache-stage.XXXXXXXX")
+          java maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java "$cache_source" "$work/repository"
+          mkdir -p "$HOME/.m2"
+          if [[ -e "$HOME/.m2/repository" ]]; then
+            mv "$HOME/.m2/repository" "$work/previous-repository"
+          fi
+          mv "$work/repository" "$HOME/.m2/repository"
       - name: Run full affected test suites and verify all 675 native study rows
         run: >-
           mvn --batch-mode --no-transfer-progress -Pnative-polynomial-comparison -pl regelsuche-release -am
           -Dregelsuche.skipPolynomialClasspath=false verify
+      - name: Snapshot external dependencies after successful verification
+        if: steps.polynomial-cache.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          dependency_cache="$RUNNER_TEMP/polynomial-external-dependencies"
+          work=$(mktemp -d "$RUNNER_TEMP/polynomial-cache-save.XXXXXXXX")
+          java maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java "$HOME/.m2/repository" "$work/repository"
+          if [[ -e "$dependency_cache" ]]; then
+            mv "$dependency_cache" "$work/previous-cache"
+          fi
+          mv "$work/repository" "$dependency_cache"
+      - name: Save qualified external polynomial dependencies
+        if: steps.polynomial-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ runner.temp }}/polynomial-external-dependencies
+          key: ${{ steps.polynomial-cache.outputs.cache-primary-key }}
       - name: Retain native study rows, worker logs and module receipts
         if: ${{ always() && !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -523,21 +564,62 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with: { fetch-depth: 0, ref: "${{ github.event.pull_request.head.sha || github.sha }}" }
+      - name: Restore scoped external polynomial dependencies
+        id: polynomial-cache
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ runner.temp }}/polynomial-external-dependencies
+          key: polynomial-external-v1-${{ runner.os }}-${{ runner.arch }}-jdk25-${{ hashFiles('.mvn/maven.config', '.mvn/polynomial-study-cache-scope.txt', 'maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java') }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: polynomial-external-v1-${{ runner.os }}-${{ runner.arch }}-jdk25-${{ hashFiles('.mvn/maven.config', '.mvn/polynomial-study-cache-scope.txt', 'maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java') }}-
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with:
           distribution: temurin
           java-version: '25'
           verify-signature: true
-          cache: maven
-          # Share the full polynomial reactor cache, not the short preflight or pilot cache.
+          # Bootstrap from the old exact-key cache only until a scoped external cache exists.
+          cache: ${{ steps.polynomial-cache.outputs.cache-matched-key == '' && 'maven' || '' }}
           cache-dependency-path: |
             **/pom.xml
             .mvn/maven.config
             .mvn/polynomial-study-cache-scope.txt
+      - name: Seed a fresh Maven repository with external dependencies only
+        shell: bash
+        run: |
+          set -euo pipefail
+          dependency_cache="$RUNNER_TEMP/polynomial-external-dependencies"
+          cache_source="$HOME/.m2/repository"
+          if [[ -d "$dependency_cache" ]]; then
+            cache_source="$dependency_cache"
+          fi
+          work=$(mktemp -d "$RUNNER_TEMP/polynomial-cache-stage.XXXXXXXX")
+          java maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java "$cache_source" "$work/repository"
+          mkdir -p "$HOME/.m2"
+          if [[ -e "$HOME/.m2/repository" ]]; then
+            mv "$HOME/.m2/repository" "$work/previous-repository"
+          fi
+          mv "$work/repository" "$HOME/.m2/repository"
       - name: Run full affected test suites and verify and audit all 729 typed study rows
         run: >-
           mvn --batch-mode --no-transfer-progress -Ptyped-polynomial-comparison -pl regelsuche-release -am
           -Dregelsuche.skipPolynomialClasspath=false verify
+      - name: Snapshot external dependencies after successful verification
+        if: steps.polynomial-cache.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          dependency_cache="$RUNNER_TEMP/polynomial-external-dependencies"
+          work=$(mktemp -d "$RUNNER_TEMP/polynomial-cache-save.XXXXXXXX")
+          java maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java "$HOME/.m2/repository" "$work/repository"
+          if [[ -e "$dependency_cache" ]]; then
+            mv "$dependency_cache" "$work/previous-cache"
+          fi
+          mv "$work/repository" "$dependency_cache"
+      - name: Save qualified external polynomial dependencies
+        if: steps.polynomial-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ runner.temp }}/polynomial-external-dependencies
+          key: ${{ steps.polynomial-cache.outputs.cache-primary-key }}
       - name: Retain typed study rows, audit, worker logs and module receipts
         if: ${{ always() && !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -559,21 +641,62 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with: { fetch-depth: 0, ref: "${{ github.event.pull_request.head.sha || github.sha }}" }
+      - name: Restore scoped external polynomial dependencies
+        id: polynomial-cache
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ runner.temp }}/polynomial-external-dependencies
+          key: polynomial-external-v1-${{ runner.os }}-${{ runner.arch }}-jdk25-${{ hashFiles('.mvn/maven.config', '.mvn/polynomial-study-cache-scope.txt', 'maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java') }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: polynomial-external-v1-${{ runner.os }}-${{ runner.arch }}-jdk25-${{ hashFiles('.mvn/maven.config', '.mvn/polynomial-study-cache-scope.txt', 'maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java') }}-
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with:
           distribution: temurin
           java-version: '25'
           verify-signature: true
-          cache: maven
-          # Share the full polynomial reactor cache, not the short preflight or pilot cache.
+          # Bootstrap from the old exact-key cache only until a scoped external cache exists.
+          cache: ${{ steps.polynomial-cache.outputs.cache-matched-key == '' && 'maven' || '' }}
           cache-dependency-path: |
             **/pom.xml
             .mvn/maven.config
             .mvn/polynomial-study-cache-scope.txt
+      - name: Seed a fresh Maven repository with external dependencies only
+        shell: bash
+        run: |
+          set -euo pipefail
+          dependency_cache="$RUNNER_TEMP/polynomial-external-dependencies"
+          cache_source="$HOME/.m2/repository"
+          if [[ -d "$dependency_cache" ]]; then
+            cache_source="$dependency_cache"
+          fi
+          work=$(mktemp -d "$RUNNER_TEMP/polynomial-cache-stage.XXXXXXXX")
+          java maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java "$cache_source" "$work/repository"
+          mkdir -p "$HOME/.m2"
+          if [[ -e "$HOME/.m2/repository" ]]; then
+            mv "$HOME/.m2/repository" "$work/previous-repository"
+          fi
+          mv "$work/repository" "$HOME/.m2/repository"
       - name: Run full affected test suites and verify all 492 schema rows in 36 actual sequences
         run: >-
           mvn --batch-mode --no-transfer-progress -Pschema-polynomial-comparison -pl regelsuche-release -am
           -Dregelsuche.skipPolynomialClasspath=false verify
+      - name: Snapshot external dependencies after successful verification
+        if: steps.polynomial-cache.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          dependency_cache="$RUNNER_TEMP/polynomial-external-dependencies"
+          work=$(mktemp -d "$RUNNER_TEMP/polynomial-cache-save.XXXXXXXX")
+          java maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java "$HOME/.m2/repository" "$work/repository"
+          if [[ -e "$dependency_cache" ]]; then
+            mv "$dependency_cache" "$work/previous-cache"
+          fi
+          mv "$work/repository" "$dependency_cache"
+      - name: Save qualified external polynomial dependencies
+        if: steps.polynomial-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ runner.temp }}/polynomial-external-dependencies
+          key: ${{ steps.polynomial-cache.outputs.cache-primary-key }}
       - name: Retain schema rows, original source proof, worker logs and module receipts
         if: ${{ always() && !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
