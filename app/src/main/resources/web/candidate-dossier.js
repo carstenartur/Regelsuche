@@ -264,12 +264,21 @@
         const data = artifact.content, candidate = selected.candidate, state = selected.observation;
         const detail = text('article', undefined, parent);
         detail.id = 'candidateDossierDetail'; detail.dataset.candidateId = candidate.stateId;
-        text('h3', 'Nativer target-free Lauf · Kandidat und Ausführung', detail);
+        text('h3', selected.replaySteps.length ? 'Nativer target-free Lauf · Kandidat und Ausführung'
+            : 'Nativer target-free Lauf · Startzustand (keine Transformation)', detail);
         table(detail, [['Run-ID', run.runId], ['Suchartefakt', artifact.contentHash], ['Zustands-ID', candidate.stateId],
             ['Quelle', run.input.displayText], ['Besuchter Ausdruck', state.expression], ['Tiefe', state.depth],
             ['Nativer Ergebnisstatus', data.goalStatus], ['Restfrontier beim Suchende', data.events[data.events.length - 1].frontierSize],
             ['Ausführungswurzel', candidate.executionHash], ['Annahmen', state.assumptions]]);
         text('p', 'UNTARGETED ist der Status des nativen Runners. Daraus folgt keine vollständige Closure oder Zielerreichung.', detail);
+        const provenance = section(detail, 'Informationsgrenze und Provenienz des gespeicherten Laufs');
+        provenance.id = 'nativeRunProvenance';
+        table(provenance, [['Informationsregime', run.plan.informationTrack],
+            ['Informationsgrenze', run.plan.informationBoundaryHash], ['Regelinventar', run.plan.ruleInventoryHash],
+            ['Knowledge Packs', run.plan.knowledgePackSelectionHash], ['Strukturkatalog', run.plan.knownStructureCatalogHash],
+            ['Backend-Identitäten', run.plan.backendIdentities], ['Repository-Revision', run.revisions.repositoryCommit],
+            ['Anwendungsrevision', run.revisions.applicationRevision]]);
+        text('p', 'Identitäten stammen aus dem gebundenen Run-Manifest, nicht aus der aktuellen Konfiguration.', provenance);
         const work = section(detail, 'Gespeicherte Arbeit und native Diagnose');
         table(work, [['Engine-Aufrufe', data.work.engineCalls], ['Zurückgegebene Transformationskandidaten', data.work.generatedTransformations],
             ['Primitive Rewrites dieser Erzeugungen', data.work.returnedCandidateWork.primitiveRewrites],
@@ -538,12 +547,15 @@
             try { selected = api.selection(state.artifact, candidateId, active.edge || '', active.generation || ''); }
             catch (error) { status.textContent = error.message; status.className = 'run-error'; return; }
             if (!active.candidate) { select(candidateId, '', active.role || 'CANDIDATE_DOSSIERS'); return; }
-            const list = text('div', undefined, host); list.className = 'dossier-candidate-list'; list.setAttribute('aria-label', 'Gespeicherte Kandidaten');
-            const candidates = native ? state.artifact.content.states.filter(s => s.generationSequences.length).map(s => ({stateHash: s.stateId,
-                expression: window.RegelsucheRunWorkspace.parseExactJson(s.canonicalStateJson).expression}))
+            const list = text('div', undefined, host); list.className = 'dossier-candidate-list';
+            list.setAttribute('aria-label', native ? 'Gespeicherte Suchzustände' : 'Gespeicherte Kandidaten');
+            const candidates = native ? state.artifact.content.states.map(s => ({stateHash: s.stateId,
+                expression: window.RegelsucheRunWorkspace.parseExactJson(s.canonicalStateJson).expression,
+                initial: s.generationSequences.length === 0}))
                 : state.artifact.content.search.states.filter(s => s.depth > 0);
             candidates.forEach(candidate => {
-                const button = text('button', candidate.expression, list);
+                const button = text('button', native && candidate.initial ? 'Startzustand · ' + candidate.expression
+                    : candidate.expression, list);
                 button.type = 'button'; button.dataset.candidateId = candidate.stateHash;
                 button.setAttribute('aria-pressed', String(candidate.stateHash === candidateId));
                 button.addEventListener('click', () => {
