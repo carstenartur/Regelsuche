@@ -141,7 +141,7 @@ final class NativeSearchOperations implements AutoCloseable {
 <span class="fc" id="L141">    }</span>
 
     synchronized Optional&lt;NativeSearchOperation&gt; find(String id) throws IOException {
-<span class="pc bpc" id="L144" title="3 of 8 branches missed.">        if (lease != null &amp;&amp; active != null &amp;&amp; !active.terminal() &amp;&amp; active.operationId().equals(id)) return Optional.of(active);</span>
+<span class="pc bpc" id="L144" title="2 of 8 branches missed.">        if (lease != null &amp;&amp; active != null &amp;&amp; !active.terminal() &amp;&amp; active.operationId().equals(id)) return Optional.of(active);</span>
 <span class="fc" id="L145">        var saved=store.find(id);</span>
 <span class="pc bpc" id="L146" title="2 of 6 branches missed.">        if (saved.isEmpty() || saved.get().terminal() || lease!=null) return saved;</span>
 <span class="fc" id="L147">        var recovery=store.tryLease();</span>
