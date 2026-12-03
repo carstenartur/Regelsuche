@@ -303,16 +303,26 @@ def qualify_staged_archive(staged, version, candidate, evidence):
             'javaArchiveSha256': hashlib.sha256(candidate.read_bytes()).hexdigest(),
             'identicalMemberDataAndMetadata': True, 'members': files,
         }, indent=2, sort_keys=True) + '\n')
+        external_cache = workspace / 'external-dependencies'
         with (evidence / 'consumer.log').open('xb') as log:
+            # Reuse the same reviewed filter that seeds the Maven reactor stage.
+            # The consumer still resolves every project artifact from the extracted ZIP.
+            subprocess.run(
+                ['java', str(root / 'maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java'),
+                 str(staged.resolve()), str(external_cache)],
+                cwd=root, stdout=log, stderr=subprocess.STDOUT, check=True)
             subprocess.run(
                 [sys.executable, '-B', str(root / 'scripts/verify-student-java-sdk-consumer.py'),
                  '--repository-root', str(root), '--published-repository', str(consumer_repository),
-                 '--gradle', str(root / 'gradlew'), '--publication-mode', 'MAVEN_STAGED_JAVA_ARCHIVE'],
+                 '--gradle', str(root / 'gradlew'), '--publication-mode', 'MAVEN_STAGED_JAVA_ARCHIVE',
+                 '--external-maven-cache', str(external_cache)],
                 cwd=root, stdout=log, stderr=subprocess.STDOUT, check=True)
         report_path = root / 'build/reports/student-java-sdk/consumer-report.json'
         report = json.loads(report_path.read_bytes())
         if (report['publicationMode'], report['sdkVersion'], report['result']) != ('MAVEN_STAGED_JAVA_ARCHIVE', version, 'success'):
             raise ValueError('consumer report does not identify the Maven-staged archive and version')
+        if report['externalDependencySource'] != 'FILTERED_MAVEN_STAGE':
+            raise ValueError('consumer report does not identify the filtered external dependency source')
         indexed = {file['path'].removeprefix(prefix): file for file in files}
         for artifact in report['artifacts'].values():
             member = indexed[artifact['path']]
