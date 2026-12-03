@@ -393,7 +393,7 @@ jobs:
         with: { distribution: temurin, java-version: '25', verify-signature: true, cache: maven }
       - name: Restore or save qualified external SDK dependencies
         id: student-sdk-cache
-        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/student-sdk-dependencies
           key: student-sdk-external-v2-${{ runner.os }}-${{ runner.arch }}-jdk25-${{ hashFiles('.mvn/maven.config', 'maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java') }}-${{ hashFiles('**/pom.xml') }}
@@ -495,7 +495,7 @@ jobs:
         with: { fetch-depth: 0, ref: "${{ github.event.pull_request.head.sha || github.sha }}" }
       - name: Restore scoped external polynomial dependencies
         id: polynomial-cache
-        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/polynomial-external-dependencies
           key: polynomial-external-v1-${{ runner.os }}-${{ runner.arch }}-jdk25-${{ hashFiles('.mvn/maven.config', '.mvn/polynomial-study-cache-scope.txt', 'maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java') }}-${{ hashFiles('**/pom.xml') }}
@@ -545,7 +545,7 @@ jobs:
           mv "$work/repository" "$dependency_cache"
       - name: Save qualified external polynomial dependencies
         if: steps.polynomial-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/polynomial-external-dependencies
           key: ${{ steps.polynomial-cache.outputs.cache-primary-key }}
@@ -572,7 +572,7 @@ jobs:
         with: { fetch-depth: 0, ref: "${{ github.event.pull_request.head.sha || github.sha }}" }
       - name: Restore scoped external polynomial dependencies
         id: polynomial-cache
-        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/polynomial-external-dependencies
           key: polynomial-external-v1-${{ runner.os }}-${{ runner.arch }}-jdk25-${{ hashFiles('.mvn/maven.config', '.mvn/polynomial-study-cache-scope.txt', 'maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java') }}-${{ hashFiles('**/pom.xml') }}
@@ -622,7 +622,7 @@ jobs:
           mv "$work/repository" "$dependency_cache"
       - name: Save qualified external polynomial dependencies
         if: steps.polynomial-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/polynomial-external-dependencies
           key: ${{ steps.polynomial-cache.outputs.cache-primary-key }}
@@ -649,7 +649,7 @@ jobs:
         with: { fetch-depth: 0, ref: "${{ github.event.pull_request.head.sha || github.sha }}" }
       - name: Restore scoped external polynomial dependencies
         id: polynomial-cache
-        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/polynomial-external-dependencies
           key: polynomial-external-v1-${{ runner.os }}-${{ runner.arch }}-jdk25-${{ hashFiles('.mvn/maven.config', '.mvn/polynomial-study-cache-scope.txt', 'maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java') }}-${{ hashFiles('**/pom.xml') }}
@@ -699,7 +699,7 @@ jobs:
           mv "$work/repository" "$dependency_cache"
       - name: Save qualified external polynomial dependencies
         if: steps.polynomial-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/polynomial-external-dependencies
           key: ${{ steps.polynomial-cache.outputs.cache-primary-key }}
