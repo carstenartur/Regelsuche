@@ -457,22 +457,63 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with: { fetch-depth: 0, ref: "${{ github.event.pull_request.head.sha || github.sha }}" }
+      - name: Restore scoped external polynomial-pilot dependencies
+        id: polynomial-pilot-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/polynomial-pilot-external-dependencies
+          key: polynomial-pilot-external-v1-${{ runner.os }}-${{ runner.arch }}-jdk25-${{ hashFiles('.mvn/maven.config', '.mvn/polynomial-pilot-cache-scope.txt', 'maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java') }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: polynomial-pilot-external-v1-${{ runner.os }}-${{ runner.arch }}-jdk25-${{ hashFiles('.mvn/maven.config', '.mvn/polynomial-pilot-cache-scope.txt', 'maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java') }}-
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with:
           distribution: temurin
           java-version: '25'
           verify-signature: true
-          cache: maven
-          # Keep this authority's dependency cache separate from shorter verification jobs.
+          # Bootstrap from the old exact-key cache only until a scoped external cache exists.
+          cache: ${{ steps.polynomial-pilot-cache.outputs.cache-matched-key == '' && 'maven' || '' }}
           cache-dependency-path: |
             **/pom.xml
             .mvn/maven.config
             .mvn/polynomial-pilot-cache-scope.txt
+      - name: Seed a fresh Maven repository with external dependencies only
+        shell: bash
+        run: |
+          set -euo pipefail
+          dependency_cache="$RUNNER_TEMP/polynomial-pilot-external-dependencies"
+          cache_source="$HOME/.m2/repository"
+          if [[ -d "$dependency_cache" ]]; then
+            cache_source="$dependency_cache"
+          fi
+          work=$(mktemp -d "$RUNNER_TEMP/polynomial-pilot-cache-stage.XXXXXXXX")
+          java maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java "$cache_source" "$work/repository"
+          mkdir -p "$HOME/.m2"
+          if [[ -e "$HOME/.m2/repository" ]]; then
+            mv "$HOME/.m2/repository" "$work/previous-repository"
+          fi
+          mv "$work/repository" "$HOME/.m2/repository"
       - name: Reproduce the original frozen experiment in pinned Java and SymPy workers
         run: >-
           mvn --batch-mode --no-transfer-progress -Ppolynomial-comparison -pl regelsuche-release -am
           -Dtest=ExternalPolynomialComparisonWorkerTest,PolynomialSourceProofTest,PolynomialRuntimeClasspathTest,PolynomialComparisonArchiveTest
           -Dsurefire.failIfNoSpecifiedTests=false verify
+      - name: Snapshot external dependencies after successful verification
+        if: steps.polynomial-pilot-cache.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          dependency_cache="$RUNNER_TEMP/polynomial-pilot-external-dependencies"
+          work=$(mktemp -d "$RUNNER_TEMP/polynomial-pilot-cache-save.XXXXXXXX")
+          java maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java "$HOME/.m2/repository" "$work/repository"
+          if [[ -e "$dependency_cache" ]]; then
+            mv "$dependency_cache" "$work/previous-cache"
+          fi
+          mv "$work/repository" "$dependency_cache"
+      - name: Save qualified external polynomial-pilot dependencies
+        if: steps.polynomial-pilot-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/polynomial-pilot-external-dependencies
+          key: ${{ steps.polynomial-pilot-cache.outputs.cache-primary-key }}
       - name: Retain native Maven rows and independent replay evidence
         if: ${{ always() && !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -765,21 +806,62 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Retain the exact proof-authority source
+        run: git archive --format=zip --output=/tmp/checked-proof-source.zip HEAD
+      - name: Restore scoped external checked-proof dependencies
+        id: checked-proof-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/checked-proof-external-dependencies
+          key: checked-proof-external-v1-${{ runner.os }}-${{ runner.arch }}-jdk25-${{ hashFiles('.mvn/maven.config', '.mvn/checked-proof-cache-scope.txt', 'maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java') }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: checked-proof-external-v1-${{ runner.os }}-${{ runner.arch }}-jdk25-${{ hashFiles('.mvn/maven.config', '.mvn/checked-proof-cache-scope.txt', 'maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java') }}-
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with:
           distribution: temurin
           java-version: '25'
           verify-signature: true
-          cache: maven
-          # Keep this authority's dependency cache separate from shorter verification jobs.
+          # Bootstrap from the old exact-key cache only until a scoped external cache exists.
+          cache: ${{ steps.checked-proof-cache.outputs.cache-matched-key == '' && 'maven' || '' }}
           cache-dependency-path: |
             **/pom.xml
             .mvn/maven.config
             .mvn/checked-proof-cache-scope.txt
-      - name: Retain the exact proof-authority source
-        run: git archive --format=zip --output=/tmp/checked-proof-source.zip HEAD
+      - name: Seed a fresh Maven repository with external dependencies only
+        shell: bash
+        run: |
+          set -euo pipefail
+          dependency_cache="$RUNNER_TEMP/checked-proof-external-dependencies"
+          cache_source="$HOME/.m2/repository"
+          if [[ -d "$dependency_cache" ]]; then
+            cache_source="$dependency_cache"
+          fi
+          work=$(mktemp -d "$RUNNER_TEMP/checked-proof-cache-stage.XXXXXXXX")
+          java maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java "$cache_source" "$work/repository"
+          mkdir -p "$HOME/.m2"
+          if [[ -e "$HOME/.m2/repository" ]]; then
+            mv "$HOME/.m2/repository" "$work/previous-repository"
+          fi
+          mv "$work/repository" "$HOME/.m2/repository"
       - name: Execute every checked proof suite and both independent proof projects inside the worker
         run: mvn --batch-mode --no-transfer-progress -Pchecked-proofs -pl regelsuche-proof-tests -am -DskipTests verify
+      - name: Snapshot external dependencies after successful verification
+        if: steps.checked-proof-cache.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          dependency_cache="$RUNNER_TEMP/checked-proof-external-dependencies"
+          work=$(mktemp -d "$RUNNER_TEMP/checked-proof-cache-save.XXXXXXXX")
+          java maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java "$HOME/.m2/repository" "$work/repository"
+          if [[ -e "$dependency_cache" ]]; then
+            mv "$dependency_cache" "$work/previous-cache"
+          fi
+          mv "$work/repository" "$dependency_cache"
+      - name: Save qualified external checked-proof dependencies
+        if: steps.checked-proof-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/checked-proof-external-dependencies
+          key: ${{ steps.checked-proof-cache.outputs.cache-primary-key }}
       - name: Retain all proof inputs, outputs and failed-attempt evidence
         if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
