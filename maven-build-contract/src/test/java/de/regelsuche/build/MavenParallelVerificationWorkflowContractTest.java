@@ -31,7 +31,7 @@ import org.w3c.dom.Node;
 class MavenParallelVerificationWorkflowContractTest {
   private static final ObjectMapper YAML = new ObjectMapper(YAMLFactory.builder()
       .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION).build());
-  private static final String PLAYWRIGHT_VERSION = "1.65.1";
+  private static final String PLAYWRIGHT_VERSION = "1.65.2";
   private static final String FULL_MAVEN_COMMAND =
       "mvn --batch-mode --no-transfer-progress -Pfull,sdk-release,web-workbench-image verify";
   private static final String GIT_FREE_AUTHORITY = "maven-git-free-verification";
@@ -551,7 +551,7 @@ class MavenParallelVerificationWorkflowContractTest {
         + "hashFiles('.mvn/maven.config', '.mvn/polynomial-study-cache-scope.txt', "
         + "'maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java') }}-";
     String path = "${{ runner.temp }}/polynomial-external-dependencies";
-    assertEquals("actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684",
+    assertEquals("actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
         restore.required("uses").asText());
     assertEquals("polynomial-cache", restore.required("id").asText());
     assertEquals(path, restore.required("with").required("path").asText());
@@ -578,7 +578,7 @@ class MavenParallelVerificationWorkflowContractTest {
     assertEquals(onMiss, snapshot.required("if").asText());
     assertEquals(onMiss, save.required("if").asText());
     assertFalse(snapshot.has("continue-on-error") || save.has("continue-on-error"));
-    assertEquals("actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684",
+    assertEquals("actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
         save.required("uses").asText());
     assertEquals(path, save.required("with").required("path").asText());
     assertEquals("${{ steps.polynomial-cache.outputs.cache-primary-key }}",
@@ -667,23 +667,31 @@ class MavenParallelVerificationWorkflowContractTest {
     var jobs = YAML.readTree(repositoryRoot().resolve(".github/workflows/gradle.yml").toFile()).required("jobs");
     var steps = jobs.required("maven-student-sdk-archive-qualification").required("steps");
     var cache = steps.get(2);
-    assertEquals("actions/cache@5a3ec84eff668545956fd18022155c47e93e2684", cache.required("uses").asText());
+    assertEquals("actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9", cache.required("uses").asText());
     var inputs = cache.required("with");
     assertEquals("${{ runner.temp }}/student-sdk-dependencies", inputs.required("path").asText());
-    assertEquals("student-sdk-external-v1-${{ runner.os }}-${{ runner.arch }}-${{ "
-        + "hashFiles('**/pom.xml', '.mvn/maven.config', "
-        + "'maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java') }}",
-        inputs.required("key").asText());
-    assertFalse(inputs.has("restore-keys") || inputs.has("save-always"));
-    String commands = steps.get(3).required("run").asText();
+    assertEquals("student-sdk-cache", cache.required("id").asText());
+    String scope = "student-sdk-external-v2-${{ runner.os }}-${{ runner.arch }}-jdk25-${{ "
+        + "hashFiles('.mvn/maven.config', "
+        + "'maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java') }}-";
+    assertEquals(scope + "${{ hashFiles('**/pom.xml') }}", inputs.required("key").asText());
+    assertEquals(scope, inputs.required("restore-keys").asText(),
+        "only the qualified external SDK scope may seed a changed POM key");
+    assertFalse(inputs.has("save-always"));
+    var producer = steps.get(3);
+    assertEquals("${{ steps.student-sdk-cache.outputs.cache-hit }}",
+        producer.required("env").required("SDK_DEPENDENCY_CACHE_HIT").asText());
+    String commands = producer.required("run").asText();
     assertTrue(commands.contains("dependency_cache=\"$RUNNER_TEMP/student-sdk-dependencies\""));
     assertTrue(commands.contains("cache_source=\"$HOME/.m2/repository\"\n"
         + "if [[ -d \"$dependency_cache\" ]]; then\n"
         + "  cache_source=\"$dependency_cache\"\nfi"));
     int qualify = commands.indexOf("#qualifyConfiguredArchive");
-    int snapshot = commands.indexOf("java \"$source_path/StudentSdkStageCache.java\" \"$repository\" \"$dependency_cache\"");
-    assertTrue(qualify >= 0 && snapshot > qualify, "cache only a successfully qualified fresh stage");
-    assertTrue(commands.contains("if [[ ! -e \"$dependency_cache\" ]]; then"));
+    int miss = commands.indexOf("if [[ \"$SDK_DEPENDENCY_CACHE_HIT\" != true ]]; then");
+    int snapshot = commands.indexOf("java \"$source_path/StudentSdkStageCache.java\" \"$repository\" \"$work/dependency-snapshot\"");
+    int replace = commands.indexOf("mv \"$work/dependency-snapshot\" \"$dependency_cache\"");
+    assertTrue(qualify >= 0 && miss > qualify && snapshot > miss && replace > snapshot,
+        "cache only a successfully qualified fresh stage on a miss or fallback");
     assertTrue(commands.contains("tee \"$evidence/dependency-cache-save.log\""));
     assertFalse(steps.get(3).has("continue-on-error") || steps.get(3).has("if"));
   }
