@@ -26,6 +26,7 @@ from independent_reproduction_environment import (
     RECEIPT_V1,
     RECEIPT_V2,
     RECEIPT_V3,
+    RECEIPT_V4,
     checked_descriptor,
     environment_contract,
 )
@@ -45,6 +46,7 @@ RECEIPT_SCHEMA_SHA256 = {
     RECEIPT_V1: "sha256:074943b4dfc5882ff88aec976b2f0018231904d8d9f5256611aa18510de976ea",
     RECEIPT_V2: "sha256:b267a2fc555551820163b0e028458532ae2108fff177599bfca3d90c7b2c63cd",
     RECEIPT_V3: "sha256:871e0d4a948b5e96b407ccef6c1a0a7c5217b75b2ec1a63c686ec667efa76048",
+    RECEIPT_V4: "sha256:810b9e604096226f573023db33eb90da59f74ebe9740f8d8ebf9812d7bbfe56f",
 }
 GRADLE_DISTRIBUTION = "gradle-9.7.1-bin.zip"
 GRADLE_DISTRIBUTION_SHA256 = (

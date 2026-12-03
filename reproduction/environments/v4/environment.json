@@ -1,0 +1,30 @@
+{
+  "schema": "regelsuche.independent-reproduction-environment/v4",
+  "artifactSchema": "regelsuche.independent-reproduction-artifact/v4",
+  "artifactSchemaSha256": "sha256:000ac60e2c4d851b387d2b6aa2590ad44b5627f251d5f0ca1de781254ece4458",
+  "receiptSchema": "regelsuche.independent-reproduction-receipt/v4",
+  "receiptSchemaSha256": "sha256:810b9e604096226f573023db33eb90da59f74ebe9740f8d8ebf9812d7bbfe56f",
+  "javaImage": "eclipse-temurin:25.0.3_9-jdk-noble@sha256:3eb81ed94d8c1a34422f19f8188548bdf02cae69c91d0328afdbb7abed90f617",
+  "gradleDistribution": "gradle-9.9.3-bin.zip",
+  "gradleDistributionUrl": "https://services.gradle.org/distributions/gradle-9.9.3-bin.zip",
+  "gradleDistributionSha256": "4f2135b741f272acc88c168a52202a0a63fceee0cd61ee753da79694cd2b1e4b",
+  "gradleWrapperJarSha256": "sha256:621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8",
+  "architectures": [
+    "linux/amd64",
+    "linux/arm64"
+  ],
+  "containerDefinitionSha256": "sha256:067ac4683481a5301d68082c9ba9dcb91600cd8944afea36b11bd564a7eee3d0",
+  "runtimeUser": "reproducer:10001",
+  "evaluatedRunNetworkPolicy": "DISABLED",
+  "buildNetworkPolicy": "DEPENDENCY_RESOLUTION_ONLY",
+  "predecessor": {
+    "sourceRevision": "db151f1d6db4f3521f029a66603d2c99f8713ab2",
+    "environmentSchema": "regelsuche.independent-reproduction-environment/v3",
+    "environmentDescriptorSha256": "sha256:a6694702c8abe3d4ff1ac2008c4b2f6bc8dc806e0dc5cfb849d02ae954a83fba",
+    "artifactSchema": "regelsuche.independent-reproduction-artifact/v3",
+    "artifactSchemaSha256": "sha256:f9babe841151bb0047131ff68fb6947ea0760ba62d3503fc2c4667b80eb85161",
+    "receiptSchema": "regelsuche.independent-reproduction-receipt/v3",
+    "receiptSchemaSha256": "sha256:871e0d4a948b5e96b407ccef6c1a0a7c5217b75b2ec1a63c686ec667efa76048",
+    "containerDefinitionSha256": "sha256:24454356b0b414ce9c26a32fe85d2b4c67e94082353f5cf1ac837abbf82915d0"
+  }
+}

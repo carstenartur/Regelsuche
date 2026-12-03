@@ -45,6 +45,10 @@ def reproductionEnvironmentInputs = files(
     'reproduction/environments/v3/Dockerfile.reproduction',
     'docs/schemas/regelsuche-independent-reproduction-artifact-v3.schema.json',
     'docs/schemas/regelsuche-independent-reproduction-receipt-v3.schema.json',
+    'reproduction/environments/v4/environment.json',
+    'reproduction/environments/v4/Dockerfile.reproduction',
+    'docs/schemas/regelsuche-independent-reproduction-artifact-v4.schema.json',
+    'docs/schemas/regelsuche-independent-reproduction-receipt-v4.schema.json',
     'gradle/wrapper/gradle-wrapper.properties',
     'gradle/wrapper/gradle-wrapper.jar'
 )
