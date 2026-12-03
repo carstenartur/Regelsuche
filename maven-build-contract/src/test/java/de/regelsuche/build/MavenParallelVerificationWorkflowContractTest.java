@@ -551,7 +551,7 @@ class MavenParallelVerificationWorkflowContractTest {
         + "hashFiles('.mvn/maven.config', '.mvn/polynomial-study-cache-scope.txt', "
         + "'maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java') }}-";
     String path = "${{ runner.temp }}/polynomial-external-dependencies";
-    assertEquals("actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684",
+    assertEquals("actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
         restore.required("uses").asText());
     assertEquals("polynomial-cache", restore.required("id").asText());
     assertEquals(path, restore.required("with").required("path").asText());
@@ -578,7 +578,7 @@ class MavenParallelVerificationWorkflowContractTest {
     assertEquals(onMiss, snapshot.required("if").asText());
     assertEquals(onMiss, save.required("if").asText());
     assertFalse(snapshot.has("continue-on-error") || save.has("continue-on-error"));
-    assertEquals("actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684",
+    assertEquals("actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
         save.required("uses").asText());
     assertEquals(path, save.required("with").required("path").asText());
     assertEquals("${{ steps.polynomial-cache.outputs.cache-primary-key }}",
@@ -667,7 +667,7 @@ class MavenParallelVerificationWorkflowContractTest {
     var jobs = YAML.readTree(repositoryRoot().resolve(".github/workflows/gradle.yml").toFile()).required("jobs");
     var steps = jobs.required("maven-student-sdk-archive-qualification").required("steps");
     var cache = steps.get(2);
-    assertEquals("actions/cache@5a3ec84eff668545956fd18022155c47e93e2684", cache.required("uses").asText());
+    assertEquals("actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9", cache.required("uses").asText());
     var inputs = cache.required("with");
     assertEquals("${{ runner.temp }}/student-sdk-dependencies", inputs.required("path").asText());
     assertEquals("student-sdk-cache", cache.required("id").asText());
