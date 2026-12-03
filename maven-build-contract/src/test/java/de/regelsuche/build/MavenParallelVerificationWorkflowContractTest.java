@@ -317,15 +317,14 @@ class MavenParallelVerificationWorkflowContractTest {
   void pilotAndCheckedProofAuthoritiesOwnSeparateMavenCaches() throws IOException {
     Path root = repositoryRoot();
     JsonNode jobs = YAML.readTree(root.resolve(".github/workflows/gradle.yml").toFile()).required("jobs");
-    String fullCacheInputs = "**/pom.xml\n.mvn/maven.config";
     String pilotScope = ".mvn/polynomial-pilot-cache-scope.txt";
     String proofScope = ".mvn/checked-proof-cache-scope.txt";
     assertEquals("polynomial-pilot-cache-v1", Files.readString(root.resolve(pilotScope)).strip());
     assertEquals("checked-proof-cache-v1", Files.readString(root.resolve(proofScope)).strip());
-    assertEquals(fullCacheInputs + "\n" + pilotScope,
-        mavenCacheInputs(jobs.required("maven-polynomial-qualification")));
-    assertEquals(fullCacheInputs + "\n" + proofScope,
-        mavenCacheInputs(jobs.required("checked-proofs")));
+    assertScopedExternalMavenCache(jobs.required("maven-polynomial-qualification"),
+        "polynomial-pilot", pilotScope, 1);
+    assertScopedExternalMavenCache(jobs.required("checked-proofs"),
+        "checked-proof", proofScope, 2);
     for (var entry : jobs.properties()) {
       for (var step : entry.getValue().path("steps")) {
         if (!step.path("uses").asText().startsWith("actions/setup-java@")) {
@@ -540,27 +539,32 @@ class MavenParallelVerificationWorkflowContractTest {
   }
 
   private static void assertExternalPolynomialCache(JsonNode job) {
+    assertScopedExternalMavenCache(job, "polynomial", ".mvn/polynomial-study-cache-scope.txt", 1);
+  }
+
+  private static void assertScopedExternalMavenCache(JsonNode job, String cacheName, String scopeFile,
+      int firstCacheStep) {
     var steps = job.required("steps");
-    var restore = steps.required(1);
-    var setup = steps.required(2).required("with");
-    var seed = steps.required(3);
-    var producer = steps.required(4);
-    var snapshot = steps.required(5);
-    var save = steps.required(6);
-    String scope = "polynomial-external-v1-${{ runner.os }}-${{ runner.arch }}-jdk25-${{ "
-        + "hashFiles('.mvn/maven.config', '.mvn/polynomial-study-cache-scope.txt', "
+    var restore = steps.required(firstCacheStep);
+    var setup = steps.required(firstCacheStep + 1).required("with");
+    var seed = steps.required(firstCacheStep + 2);
+    var producer = steps.required(firstCacheStep + 3);
+    var snapshot = steps.required(firstCacheStep + 4);
+    var save = steps.required(firstCacheStep + 5);
+    String scope = cacheName + "-external-v1-${{ runner.os }}-${{ runner.arch }}-jdk25-${{ "
+        + "hashFiles('.mvn/maven.config', '" + scopeFile + "', "
         + "'maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java') }}-";
-    String path = "${{ runner.temp }}/polynomial-external-dependencies";
+    String path = "${{ runner.temp }}/" + cacheName + "-external-dependencies";
     assertEquals("actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
         restore.required("uses").asText());
-    assertEquals("polynomial-cache", restore.required("id").asText());
+    assertEquals(cacheName + "-cache", restore.required("id").asText());
     assertEquals(path, restore.required("with").required("path").asText());
     assertEquals(scope + "${{ hashFiles('**/pom.xml') }}", restore.required("with").required("key").asText());
     assertEquals(scope, restore.required("with").required("restore-keys").asText(),
         "only the same external-only scope may seed a changed POM key, including a reactor version change");
-    assertEquals("${{ steps.polynomial-cache.outputs.cache-matched-key == '' && 'maven' || '' }}",
+    assertEquals("${{ steps." + cacheName + "-cache.outputs.cache-matched-key == '' && 'maven' || '' }}",
         setup.required("cache").asText());
-    assertEquals("**/pom.xml\n.mvn/maven.config\n.mvn/polynomial-study-cache-scope.txt",
+    assertEquals("**/pom.xml\n.mvn/maven.config\n" + scopeFile,
         setup.required("cache-dependency-path").asText().strip());
     assertTrue(seed.required("run").asText().contains(
         "java maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java \"$cache_source\" \"$work/repository\""));
@@ -574,14 +578,14 @@ class MavenParallelVerificationWorkflowContractTest {
         "java maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java \"$HOME/.m2/repository\" \"$work/repository\""));
     assertTrue(snapshot.required("run").asText().contains(
         "mv \"$work/repository\" \"$dependency_cache\""));
-    String onMiss = "steps.polynomial-cache.outputs.cache-hit != 'true'";
+    String onMiss = "steps." + cacheName + "-cache.outputs.cache-hit != 'true'";
     assertEquals(onMiss, snapshot.required("if").asText());
     assertEquals(onMiss, save.required("if").asText());
     assertFalse(snapshot.has("continue-on-error") || save.has("continue-on-error"));
     assertEquals("actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
         save.required("uses").asText());
     assertEquals(path, save.required("with").required("path").asText());
-    assertEquals("${{ steps.polynomial-cache.outputs.cache-primary-key }}",
+    assertEquals("${{ steps." + cacheName + "-cache.outputs.cache-primary-key }}",
         save.required("with").required("key").asText());
   }
 
@@ -708,7 +712,9 @@ class MavenParallelVerificationWorkflowContractTest {
         "the frozen pilot is now executed only by Maven/Testcontainers");
     assertEquals("${{ github.event.pull_request.head.sha || github.sha }}", checkout.required("ref").asText());
     assertEquals(0, checkout.required("fetch-depth").intValue(), "proof of freeze ancestry needs the actual Git history");
-    var producer = steps.valueStream().filter(step -> step.has("run")).findFirst().orElseThrow();
+    var producers = steps.valueStream().filter(step -> step.path("run").asText().startsWith("mvn ")).toList();
+    assertEquals(1, producers.size());
+    var producer = producers.getFirst();
     assertEquals("mvn --batch-mode --no-transfer-progress -Ppolynomial-comparison -pl regelsuche-release -am "
         + "-Dtest=ExternalPolynomialComparisonWorkerTest,PolynomialSourceProofTest,PolynomialRuntimeClasspathTest,PolynomialComparisonArchiveTest "
         + "-Dsurefire.failIfNoSpecifiedTests=false verify", producer.required("run").asText().strip());
