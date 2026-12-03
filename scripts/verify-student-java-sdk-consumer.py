@@ -153,12 +153,31 @@ def artifact_files(repository: Path, version: str) -> dict[str, Path]:
     return artifacts
 
 
+def external_dependency_arguments(output: Path, cache: Path) -> list[str]:
+    """Use only the explicitly filtered Maven stage, never the host Maven repository."""
+    init = output / "external-dependencies.init.gradle"
+    init.write_text("""gradle.beforeProject { p ->
+    p.repositories.mavenLocal {
+        name = 'qualifiedExternalMavenDependencies'
+        url = p.uri(System.getProperty('regelsuche.externalMavenCache'))
+        content {
+            excludeGroup 'io.github.carstenartur'
+            excludeGroup 'de.regelsuche'
+        }
+    }
+}
+""", encoding="utf-8")
+    return ["--init-script", str(init), f"-Dregelsuche.externalMavenCache={cache}"]
+
+
 def execute_consumer(
     gradle: str,
     consumer: Path,
     repository: Path,
     version: str,
     gradle_user_home: Path,
+    *,
+    external_arguments: tuple[str, ...] = (),
 ) -> tuple[str, str, list[str]]:
     environment = {"GRADLE_USER_HOME": str(gradle_user_home)}
     properties = [
@@ -170,6 +189,7 @@ def execute_consumer(
             gradle,
             "--no-daemon",
             "--refresh-dependencies",
+            *external_arguments,
             "clean",
             "test",
             "run",
@@ -182,6 +202,7 @@ def execute_consumer(
         [
             gradle,
             "--no-daemon",
+            *external_arguments,
             "dependencies",
             "--configuration",
             "runtimeClasspath",
@@ -270,6 +291,7 @@ def main() -> int:
     parser.add_argument("--repository-root", type=Path, default=Path.cwd())
     parser.add_argument("--published-repository", type=Path, required=True)
     parser.add_argument("--gradle", default="gradle")
+    parser.add_argument("--external-maven-cache", type=Path)
     parser.add_argument("--publication-mode", choices=("CHECKOUT_OWNED_TASK_DEPENDENCIES", "MAVEN_STAGED_JAVA_ARCHIVE"),
                         default="CHECKOUT_OWNED_TASK_DEPENDENCIES")
     arguments = parser.parse_args()
@@ -289,9 +311,21 @@ def main() -> int:
         raise RuntimeError("published repository and rebuilt output must be disjoint")
     if overlaps(source, output):
         raise RuntimeError("external consumer source and rebuilt output must be disjoint")
+    external_cache = arguments.external_maven_cache
+    if external_cache is not None:
+        if arguments.publication_mode != "MAVEN_STAGED_JAVA_ARCHIVE":
+            raise RuntimeError("external dependency seed is only valid for Maven archive qualification")
+        if external_cache.is_symlink() or not external_cache.is_dir():
+            raise RuntimeError("external dependency seed must be a real directory")
+        external_cache = external_cache.resolve()
+        if any(overlaps(external_cache, other) for other in (root, repository, output)):
+            raise RuntimeError("external dependency seed must be disjoint from checkout and SDK repository")
+        if (external_cache / "io/github/carstenartur").exists():
+            raise RuntimeError("external dependency seed contains project artifacts")
     if output.exists():
         shutil.rmtree(output)
     output.mkdir(parents=True)
+    external_arguments = tuple(external_dependency_arguments(output, external_cache)) if external_cache else ()
 
     version = read_version(root)
     artifacts = artifact_files(repository, version)
@@ -304,6 +338,7 @@ def main() -> int:
         repository,
         version,
         output / "isolated-gradle-user-home",
+        external_arguments=external_arguments,
     )
     require_output(
         execution,
@@ -345,6 +380,7 @@ def main() -> int:
         repository,
         version,
         output / "generated-gradle-user-home",
+        external_arguments=external_arguments,
     )
     require_output(
         generated_execution,
@@ -383,7 +419,8 @@ def main() -> int:
         else:
             shutil.copytree(root / "examples/external-consumers" / name, project)
         consumer_log, dependency_log, rejected = execute_consumer(
-            arguments.gradle, project, repository, version, output / (name + "-gradle-cache"))
+            arguments.gradle, project, repository, version, output / (name + "-gradle-cache"),
+            external_arguments=external_arguments)
         require_output(consumer_log, expected, name)
         if rejected:
             raise RuntimeError(f"{name} has forbidden runtime dependencies: {rejected}")
@@ -413,6 +450,7 @@ def main() -> int:
         "sdkVersion": version,
         "publicationMode": arguments.publication_mode,
         "dependencyCacheMode": "ISOLATED_EMPTY_GRADLE_USER_HOME_PER_CONSUMER",
+        "externalDependencySource": "FILTERED_MAVEN_STAGE" if external_cache else "DECLARED_REPOSITORIES",
         "javaFeature": java_feature,
         "externalConsumer": "geometric-sequence-domain-java25",
         "provider": "example-geometric-sequence-provider",
@@ -441,6 +479,7 @@ def main() -> int:
         f"- SDK version: `{version}`\n"
         f"- Publication: {publication_description}\n"
         "- Dependency caches: isolated and initially empty per consumer\n"
+        f"- External dependency source: {report['externalDependencySource']}\n"
         "- Java: `25`\n"
         "- External consumer: `geometric-sequence-domain-java25`\n"
         "- Primachsenraum: verified upstream snapshot with documented current-SDK build inventory adaptation; see `number-theory-plan-java25/SDK-ADAPTATION.json`.\n"

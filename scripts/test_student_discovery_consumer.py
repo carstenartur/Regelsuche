@@ -206,6 +206,52 @@ class StudentDiscoveryConsumerTest(unittest.TestCase):
                          (self.output / "extension-runtime-java25.log").read_text())
         self.assert_inputs_survive()
 
+    def test_external_maven_seed_is_explicit_and_shared_only_as_dependency_source(self):
+        cache = self.base / "external cache"
+        self.write(cache / "org/junit/junit-bom/6.1.3/junit-bom-6.1.3.pom", "cached external POM")
+        arguments = [*self.argv(), "--publication-mode", "MAVEN_STAGED_JAVA_ARCHIVE",
+                     "--external-maven-cache", str(cache)]
+        with patch.object(sys, "argv", arguments), \
+                patch.object(verifier, "artifact_files", return_value={}), \
+                patch.object(verifier, "execute_consumer", side_effect=self.consumer_results()) as consumers, \
+                patch.object(verifier, "verify_generated_project_shape", return_value={}), \
+                patch.object(verifier, "run", side_effect=["generated", "java.specification.version = 25\n"]), \
+                redirect_stdout(io.StringIO()):
+            self.assertEqual(0, verifier.main())
+        init = self.output / "external-dependencies.init.gradle"
+        script = init.read_text()
+        self.assertIn("p.repositories.mavenLocal", script)
+        self.assertIn("url = p.uri(System.getProperty('regelsuche.externalMavenCache'))", script)
+        self.assertIn("excludeGroup 'io.github.carstenartur'", script)
+        self.assertIn("excludeGroup 'de.regelsuche'", script)
+        homes = {call.args[4] for call in consumers.call_args_list}
+        self.assertEqual(8, len(homes))
+        expected = ("--init-script", str(init), f"-Dregelsuche.externalMavenCache={cache}")
+        for call in consumers.call_args_list:
+            self.assertEqual(expected, call.kwargs["external_arguments"])
+        report = json.loads((self.output / "consumer-report.json").read_text())
+        self.assertEqual("FILTERED_MAVEN_STAGE", report["externalDependencySource"])
+        with patch.object(verifier, "run", return_value="result") as commands:
+            verifier.execute_consumer("gradle", self.source, self.repository, "0.5.0",
+                                      self.output / "fresh-home", external_arguments=expected)
+        for call in commands.call_args_list:
+            self.assertEqual(list(expected), call.args[0][2:5] if "dependencies" in call.args[0]
+                             else call.args[0][3:6])
+            self.assertEqual({"GRADLE_USER_HOME": str(self.output / "fresh-home")}, call.args[2])
+
+    def test_external_seed_with_project_artifacts_is_rejected_before_cleanup(self):
+        cache = self.base / "contaminated"
+        self.write(cache / "io/github/carstenartur/regelsuche-core/old.jar", "stale")
+        self.write(self.output / "stale.txt", "not yet removable")
+        arguments = [*self.argv(), "--publication-mode", "MAVEN_STAGED_JAVA_ARCHIVE",
+                     "--external-maven-cache", str(cache)]
+        with patch.object(sys, "argv", arguments), \
+                patch.object(verifier.shutil, "rmtree") as cleanup, \
+                self.assertRaisesRegex(RuntimeError, "contains project artifacts"):
+            verifier.main()
+        cleanup.assert_not_called()
+        self.assert_inputs_survive()
+
     @staticmethod
     def consumer_results():
         # Independent expected outputs of all eight consumers; no Java work is simulated
