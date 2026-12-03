@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>MassActionSdk.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-optimization-sdk</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.sdk.optimization.reactions</a> &gt; <span class="el_source">MassActionSdk.java</span></div><h1>MassActionSdk.java</h1><pre class="source lang-java linenums">package de.regelsuche.sdk.optimization.reactions;
+
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.math.algorithms.reactions.MassActionNetwork;
+import de.regelsuche.math.algorithms.reactions.MassActionNetwork.Edge;
+import de.regelsuche.math.algorithms.reactions.MassActionNetwork.Evidence;
+import de.regelsuche.math.algorithms.reactions.MassActionRealization;
+import de.regelsuche.math.algorithms.reactions.MassActionVerifier;
+import de.regelsuche.sdk.optimization.CancellationToken;
+import de.regelsuche.sdk.optimization.OptimizationBudget;
+import java.util.List;
+
+/** Finite, bounded search for weakly reversible mass-action realizations with equal stoichiometric span. */
+public final class MassActionSdk {
+    private MassActionSdk() {}
+
+    public static MassActionRealization.Result discover(MassActionNetwork source, int maxEdges,
+            OptimizationBudget budget, CancellationToken cancellation) {
+<span class="fc" id="L19">        return MassActionRealization.discover(source, maxEdges, budget.maximumCandidates(),</span>
+<span class="fc" id="L20">            limits(budget), cancellation::isCancelled);</span>
+    }
+
+    public static MassActionRealization.Result search(MassActionNetwork source, List&lt;List&lt;Edge&gt;&gt; supports,
+            OptimizationBudget budget, CancellationToken cancellation) {
+<span class="fc" id="L25">        return MassActionRealization.search(source, supports, budget.maximumCandidates(),</span>
+<span class="fc" id="L26">            limits(budget), cancellation::isCancelled);</span>
+    }
+
+    public static MassActionVerifier.Verification verify(MassActionNetwork source, Evidence witness,
+            OptimizationBudget budget, CancellationToken cancellation) {
+<span class="fc" id="L31">        return MassActionVerifier.verify(source, witness, limits(budget), cancellation::isCancelled);</span>
+    }
+
+    private static IterationLimits limits(OptimizationBudget budget) {
+<span class="fc" id="L35">        return new IterationLimits(budget.maximumWork(), budget.maximumStates(), budget.timeoutMillis());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

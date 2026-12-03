@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>MassActionRealization.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.reactions</a> &gt; <span class="el_source">MassActionRealization.java</span></div><h1>MassActionRealization.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.reactions;
+
+import static de.regelsuche.scalar.ExactRational.*;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.math.algorithms.linalg.LinearProgramCertificates.Optimal;
+import de.regelsuche.math.algorithms.linalg.LinearProgramCertificates.Problem;
+import de.regelsuche.math.algorithms.linalg.LinearProgramSearch;
+import de.regelsuche.math.algorithms.linalg.LinearProgramVerifier.Status;
+import de.regelsuche.math.algorithms.reactions.MassActionNetwork.*;
+import de.regelsuche.scalar.ExactRational;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
+
+/** Bounded fixed-topology, affine-rate realization over a finite pool of complexes. */
+public final class MassActionRealization {
+    private MassActionRealization() {}
+
+<span class="fc" id="L24">    public record Result(Status status, String reason, long work, Optional&lt;Evidence&gt; evidence) {}</span>
+
+    /** Try the caller's exact supports in order. */
+    public static Result search(MassActionNetwork source, List&lt;List&lt;Edge&gt;&gt; supports,
+            IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L29">        return search(source, supports, Integer.MAX_VALUE, limits, cancellation);</span>
+    }
+
+    public static Result search(MassActionNetwork source, List&lt;List&lt;Edge&gt;&gt; supports, int maxSupports,
+            IterationLimits limits, BooleanSupplier cancellation) {
+<span class="pc bpc" id="L34" title="1 of 2 branches missed.">        if (maxSupports &lt; 1) throw new IllegalArgumentException(&quot;INVALID_SUPPORT_LIMIT&quot;);</span>
+<span class="fc" id="L35">        var work = new CertificateWork(limits, cancellation);</span>
+        try {
+<span class="fc" id="L37">            int count = supports.size();</span>
+            // The input, its outer snapshot, the row sizes and the final outer list coexist.
+<span class="fc" id="L39">            long retained = source.storageCells() + 4L * count + 4;</span>
+<span class="fc" id="L40">            work.cells(retained + count);</span>
+<span class="fc" id="L41">            work.charge(2L * count);</span>
+<span class="pc bpc" id="L42" title="1 of 2 branches missed.">            if (supports.size() != count) throw new CertificateWork.Stop(&quot;SOURCE_CHANGED&quot;);</span>
+<span class="fc" id="L43">            var rows = List.copyOf(supports);</span>
+<span class="fc" id="L44">            var sizes = new int[count];</span>
+<span class="fc" id="L45">            long edges = 0;</span>
+<span class="fc" id="L46">            int longest = 0;</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">            for (int i = 0; i &lt; count; i++) {</span>
+<span class="fc" id="L48">                work.charge(1);</span>
+<span class="fc" id="L49">                sizes[i] = rows.get(i).size();</span>
+<span class="fc" id="L50">                edges += sizes[i];</span>
+<span class="fc" id="L51">                longest = Math.max(longest, sizes[i]);</span>
+                // Three source cells per edge plus its reference in the copied row.
+<span class="fc" id="L53">                work.cells(retained + 4L * edges);</span>
+            }
+<span class="fc" id="L55">            retained += 4L * edges;</span>
+<span class="fc" id="L56">            work.cells(retained + longest);</span>
+<span class="fc" id="L57">            work.charge(2L * edges + count);</span>
+<span class="fc" id="L58">            var fixed = new ArrayList&lt;List&lt;Edge&gt;&gt;(count);</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">            for (int i = 0; i &lt; count; i++) {</span>
+<span class="fc" id="L60">                var row = rows.get(i);</span>
+<span class="pc bpc" id="L61" title="1 of 2 branches missed.">                if (row.size() != sizes[i]) throw new CertificateWork.Stop(&quot;SOURCE_CHANGED&quot;);</span>
+<span class="fc" id="L62">                fixed.add(List.copyOf(row));</span>
+            }
+<span class="fc" id="L64">            var solver = new Search(source, retained, work, cancellation);</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">            for (int i = 0; i &lt; fixed.size(); i++) {</span>
+<span class="pc bpc" id="L66" title="1 of 2 branches missed.">                if (i == maxSupports) return stopped(&quot;SUPPORT_LIMIT&quot;, work);</span>
+<span class="fc" id="L67">                var support = fixed.get(i);</span>
+<span class="fc" id="L68">                work.cells(solver.retained + 6L * support.size());</span>
+<span class="fc" id="L69">                var unique = new HashSet&lt;Edge&gt;();</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">                for (var e : support) {</span>
+<span class="fc" id="L71">                    work.charge(1);</span>
+<span class="pc bpc" id="L72" title="1 of 6 branches missed.">                    if (e.from() &gt;= source.complexes().size() || e.to() &gt;= source.complexes().size() || !unique.add(e))</span>
+<span class="fc" id="L73">                        throw new IllegalArgumentException(&quot;INVALID_SUPPORT&quot;);</span>
+<span class="fc" id="L74">                }</span>
+<span class="fc" id="L75">                var answer = solver.trySupport(support, 6L * support.size());</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">                if (answer != null) return verified(answer, work);</span>
+            }
+<span class="fc" id="L78">            return stopped(&quot;SUPPORT_POLICY_EXHAUSTED&quot;, work);</span>
+<span class="fc" id="L79">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L80">            return stopped(stop.getMessage(), work);</span>
+        }
+    }
+
+    /** Enumerate loop-free edge subsets in increasing cardinality and then lexical endpoint order. */
+    public static Result discover(MassActionNetwork source, int maxEdges, int maxSupports,
+            IterationLimits limits, BooleanSupplier cancellation) {
+<span class="pc bpc" id="L87" title="2 of 4 branches missed.">        if (maxEdges &lt; 0 || maxSupports &lt; 1) throw new IllegalArgumentException(&quot;INVALID_SUPPORT_LIMIT&quot;);</span>
+<span class="fc" id="L88">        var work = new CertificateWork(limits, cancellation);</span>
+        try {
+<span class="fc" id="L90">            var solver = new Search(source, source.storageCells(), work, cancellation);</span>
+<span class="fc" id="L91">            int n = source.complexes().size();</span>
+<span class="fc" id="L92">            long edges = (long) n * (n - 1);</span>
+<span class="fc" id="L93">            int tried = 0;</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">            for (int size = 0; size &lt;= Math.min((long) maxEdges, edges); size++) {</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">                if (tried == maxSupports) return stopped(&quot;SUPPORT_LIMIT&quot;, work);</span>
+<span class="fc" id="L96">                work.cells(solver.retained + 4L * size);</span>
+<span class="fc" id="L97">                work.charge(size);</span>
+<span class="fc" id="L98">                var indices = new long[size];</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">                for (int i = 0; i &lt; size; i++) indices[i] = i;</span>
+                do {
+<span class="pc bpc" id="L101" title="1 of 2 branches missed.">                    if (tried++ == maxSupports) return stopped(&quot;SUPPORT_LIMIT&quot;, work);</span>
+<span class="fc" id="L102">                    var support = new ArrayList&lt;Edge&gt;(size);</span>
+<span class="fc bfc" id="L103" title="All 2 branches covered.">                    for (long index : indices) {</span>
+<span class="fc" id="L104">                        work.charge(1);</span>
+<span class="fc" id="L105">                        int from = (int) (index / (n - 1));</span>
+<span class="fc" id="L106">                        int to = (int) (index % (n - 1));</span>
+<span class="fc bfc" id="L107" title="All 2 branches covered.">                        support.add(new Edge(from, to &lt; from ? to : to + 1));</span>
+                    }
+<span class="fc" id="L109">                    var answer = solver.trySupport(support, 4L * size);</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">                    if (answer != null) return verified(answer, work);</span>
+<span class="fc bfc" id="L111" title="All 2 branches covered.">                } while (advance(indices, edges, work));</span>
+            }
+<span class="fc" id="L113">            return stopped(&quot;SUPPORT_POLICY_EXHAUSTED&quot;, work);</span>
+<span class="fc" id="L114">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L115">            return stopped(stop.getMessage(), work);</span>
+        }
+    }
+
+    private static boolean advance(long[] indices, long edges, CertificateWork work) {
+<span class="fc bfc" id="L120" title="All 2 branches covered.">        for (int i = indices.length - 1; i &gt;= 0; i--) {</span>
+<span class="fc" id="L121">            work.charge(1);</span>
+<span class="fc bfc" id="L122" title="All 2 branches covered.">            if (indices[i] == edges - indices.length + i) continue;</span>
+<span class="fc" id="L123">            indices[i]++;</span>
+<span class="fc bfc" id="L124" title="All 2 branches covered.">            for (int j = i + 1; j &lt; indices.length; j++) { work.charge(1); indices[j] = indices[j - 1] + 1; }</span>
+<span class="fc" id="L125">            return true;</span>
+        }
+<span class="fc" id="L127">        return false;</span>
+    }
+
+    private static Result stopped(String reason, CertificateWork work) {
+<span class="fc" id="L131">        return new Result(Status.UNAVAILABLE, reason, work.used(), Optional.empty());</span>
+    }
+
+    private static Result verified(Evidence witness, CertificateWork work) {
+<span class="fc" id="L135">        work.charge(0);</span>
+<span class="fc" id="L136">        return new Result(Status.VERIFIED, &quot;VERIFIED&quot;, work.used(), Optional.of(witness));</span>
+    }
+
+    /** Each source monomial constrains only the affine rates leaving that complex. */
+    private static final class Search {
+        private final MassActionNetwork s;
+        private final CertificateWork w;
+        private final BooleanSupplier cancellation;
+        private final ExactRational[][] field;
+        private final long retained;
+
+<span class="fc" id="L147">        Search(MassActionNetwork source, long retained, CertificateWork work, BooleanSupplier cancellation) {</span>
+<span class="fc" id="L148">            s = source;</span>
+<span class="fc" id="L149">            w = work;</span>
+<span class="fc" id="L150">            this.cancellation = cancellation;</span>
+<span class="fc" id="L151">            w.cells(retained);</span>
+<span class="fc" id="L152">            int n = s.complexes().size();</span>
+<span class="fc" id="L153">            long row = (long) s.species() * (s.parameters() + 1L);</span>
+<span class="fc" id="L154">            w.cells(row);</span>
+<span class="fc" id="L155">            this.retained = retained + n * (row + 1);</span>
+<span class="fc" id="L156">            w.cells(this.retained);</span>
+<span class="fc bfc" id="L157" title="All 2 branches covered.">            for (int p = 0; p &lt; s.parameters(); p++) {</span>
+<span class="fc" id="L158">                w.check(s.box().lower().get(p));</span>
+<span class="fc" id="L159">                w.check(s.box().upper().get(p));</span>
+            }
+<span class="fc" id="L161">            w.charge(n * row);</span>
+<span class="fc" id="L162">            field = new ExactRational[n][(int) row];</span>
+<span class="fc bfc" id="L163" title="All 2 branches covered.">            for (var coefficients : field) Arrays.fill(coefficients, ZERO);</span>
+<span class="fc bfc" id="L164" title="All 2 branches covered.">            for (var r : s.reactions()) {</span>
+<span class="pc bpc" id="L165" title="1 of 2 branches missed.">                if (MassActionVerifier.extremum(s.box(), r.rate(), true, w).signum() &lt; 0)</span>
+<span class="nc" id="L166">                    throw new IllegalArgumentException(&quot;SOURCE_RATE&quot;);</span>
+<span class="fc" id="L167">                var coefficients = field[r.edge().from()];</span>
+<span class="fc" id="L168">                int i = 0;</span>
+<span class="fc bfc" id="L169" title="All 4 branches covered.">                for (int j = 0; j &lt; s.species(); j++) for (int p = 0; p &lt;= s.parameters(); p++, i++)</span>
+<span class="fc" id="L170">                    coefficients[i] = w.add(coefficients[i], w.mul(s.displacement(r.edge(), j), r.rate().coefficient(p)));</span>
+<span class="fc" id="L171">            }</span>
+<span class="fc" id="L172">        }</span>
+
+        Evidence trySupport(List&lt;Edge&gt; support, long extra) {
+<span class="fc" id="L175">            w.charge(1);</span>
+<span class="fc" id="L176">            long live = retained + extra + support.size() * (s.parameters() + 12L) + 8;</span>
+<span class="fc" id="L177">            w.cells(live + 2L * s.complexes().size());</span>
+<span class="fc bfc" id="L178" title="All 2 branches covered.">            if (!MassActionVerifier.hasReturnPaths(s.complexes().size(), support, w)) return null;</span>
+<span class="fc" id="L179">            var reactions = new ArrayList&lt;Reaction&gt;(support.size());</span>
+<span class="fc" id="L180">            var margin = ONE;</span>
+<span class="fc bfc" id="L181" title="All 2 branches covered.">            for (int from = 0; from &lt; field.length; from++) {</span>
+<span class="fc" id="L182">                w.charge(1);</span>
+<span class="fc" id="L183">                var outgoing = new ArrayList&lt;Edge&gt;();</span>
+<span class="fc bfc" id="L184" title="All 4 branches covered.">                for (var e : support) { w.charge(1); if (e.from() == from) outgoing.add(e); }</span>
+<span class="fc bfc" id="L185" title="All 2 branches covered.">                if (outgoing.isEmpty()) {</span>
+<span class="fc bfc" id="L186" title="All 4 branches covered.">                    for (var entry : field[from]) if (!w.check(entry).isZero()) return null;</span>
+<span class="fc" id="L187">                    continue;</span>
+                }
+<span class="fc" id="L189">                var optimum = solve(from, outgoing, live);</span>
+<span class="fc bfc" id="L190" title="All 2 branches covered.">                if (optimum == null) return null;</span>
+<span class="fc" id="L191">                var point = optimum.x();</span>
+<span class="fc" id="L192">                var local = point.getLast();</span>
+<span class="fc bfc" id="L193" title="All 2 branches covered.">                if (w.sub(local, margin).signum() &lt; 0) margin = local;</span>
+<span class="fc" id="L194">                int stride = 1 + 2 * s.parameters();</span>
+<span class="fc bfc" id="L195" title="All 2 branches covered.">                for (int e = 0; e &lt; outgoing.size(); e++) {</span>
+<span class="fc" id="L196">                    int start = e * stride;</span>
+<span class="fc" id="L197">                    w.charge(1L + s.parameters());</span>
+<span class="fc" id="L198">                    reactions.add(new Reaction(outgoing.get(e), new AffineRate(point.get(start),</span>
+<span class="fc" id="L199">                        point.subList(start + 1, start + 1 + s.parameters()))));</span>
+                }
+            }
+<span class="fc" id="L202">            w.charge(reactions.size());</span>
+<span class="fc" id="L203">            var proof = new Evidence(s, reactions, margin);</span>
+            // The checker also accounts for the shared source and witness. Reserve other live search data.
+<span class="fc" id="L205">            var result = MassActionVerifier.verify(s, proof, w.remainingLimits(live - s.storageCells()), cancellation);</span>
+<span class="fc" id="L206">            w.chargeCompleted(result.work());</span>
+<span class="fc" id="L207">            w.charge(0);</span>
+<span class="fc bfc" id="L208" title="All 2 branches covered.">            if (result.status() == Status.UNAVAILABLE) throw new CertificateWork.Stop(result.reason());</span>
+<span class="pc bpc" id="L209" title="1 of 2 branches missed.">            return result.valid() ? proof : null;</span>
+        }
+
+        /**
+         * Maximize a common lower bound capped at one. Auxiliary t[e,p] lies below both
+         * endpoint products of slope[e,p], so constant[e] + sum(t[e,p]) bounds the rate on the box.
+         */
+        Optimal solve(int from, List&lt;Edge&gt; outgoing, long live) {
+<span class="fc" id="L217">            int m = outgoing.size(), q = s.parameters();</span>
+<span class="fc" id="L218">            long width = m * (1L + 2L * q) + 1;</span>
+<span class="fc" id="L219">            w.cells(width);</span>
+<span class="fc" id="L220">            int vars = (int) width, stride = 1 + 2 * q;</span>
+<span class="fc" id="L221">            long maxRows = 2L * field[from].length + m * (2L * q + 1) + 1;</span>
+<span class="fc" id="L222">            w.cells(maxRows);</span>
+<span class="fc" id="L223">            long matrixCells = maxRows * (width + 3) + width;</span>
+            // Rows, bounds, objective and their immutable Problem copies coexist at construction.
+<span class="fc" id="L225">            w.cells(live + 2 * matrixCells + 2 * width);</span>
+<span class="fc" id="L226">            var rows = new ArrayList&lt;List&lt;ExactRational&gt;&gt;();</span>
+<span class="fc" id="L227">            var bounds = new ArrayList&lt;ExactRational&gt;();</span>
+<span class="fc bfc" id="L228" title="All 4 branches covered.">            for (int j = 0; j &lt; s.species(); j++) for (int p = 0; p &lt;= q; p++) {</span>
+<span class="fc" id="L229">                var row = zeros(vars);</span>
+<span class="fc" id="L230">                boolean nonzero = false;</span>
+<span class="fc bfc" id="L231" title="All 2 branches covered.">                for (int e = 0; e &lt; m; e++) {</span>
+<span class="fc" id="L232">                    var value = w.check(s.displacement(outgoing.get(e), j));</span>
+<span class="fc" id="L233">                    row[e * stride + p] = value;</span>
+<span class="fc bfc" id="L234" title="All 2 branches covered.">                    nonzero |= !value.isZero();</span>
+                }
+<span class="fc" id="L236">                var rhs = field[from][j * (q + 1) + p];</span>
+<span class="fc bfc" id="L237" title="All 4 branches covered.">                if (!nonzero &amp;&amp; !rhs.isZero()) return null;</span>
+<span class="fc bfc" id="L238" title="All 2 branches covered.">                if (!nonzero) continue;</span>
+<span class="fc" id="L239">                rows.add(Arrays.asList(row));</span>
+<span class="fc" id="L240">                bounds.add(rhs);</span>
+<span class="fc" id="L241">                var opposite = zeros(vars);</span>
+<span class="fc bfc" id="L242" title="All 2 branches covered.">                for (int e = 0; e &lt; m; e++) opposite[e * stride + p] = w.sub(ZERO, row[e * stride + p]);</span>
+<span class="fc" id="L243">                rows.add(Arrays.asList(opposite));</span>
+<span class="fc" id="L244">                bounds.add(w.sub(ZERO, rhs));</span>
+            }
+<span class="fc bfc" id="L246" title="All 2 branches covered.">            for (int e = 0; e &lt; m; e++) {</span>
+<span class="fc" id="L247">                int start = e * stride;</span>
+<span class="fc" id="L248">                var floor = zeros(vars);</span>
+<span class="fc" id="L249">                floor[start] = NEGATIVE_ONE;</span>
+<span class="fc" id="L250">                floor[vars - 1] = ONE;</span>
+<span class="fc bfc" id="L251" title="All 2 branches covered.">                for (int p = 0; p &lt; q; p++) {</span>
+<span class="fc" id="L252">                    int slope = start + 1 + p;</span>
+<span class="fc" id="L253">                    int auxiliary = slope + q;</span>
+<span class="fc" id="L254">                    floor[auxiliary] = NEGATIVE_ONE;</span>
+<span class="fc bfc" id="L255" title="All 2 branches covered.">                    for (var endpoint : List.of(s.box().lower().get(p), s.box().upper().get(p))) {</span>
+<span class="fc" id="L256">                        var row = zeros(vars);</span>
+<span class="fc" id="L257">                        row[auxiliary] = ONE;</span>
+<span class="fc" id="L258">                        row[slope] = w.sub(ZERO, endpoint);</span>
+<span class="fc" id="L259">                        rows.add(Arrays.asList(row));</span>
+<span class="fc" id="L260">                        bounds.add(ZERO);</span>
+<span class="fc" id="L261">                    }</span>
+                }
+<span class="fc" id="L263">                rows.add(Arrays.asList(floor));</span>
+<span class="fc" id="L264">                bounds.add(ZERO);</span>
+            }
+<span class="fc" id="L266">            var cap = zeros(vars);</span>
+<span class="fc" id="L267">            cap[vars - 1] = ONE;</span>
+<span class="fc" id="L268">            rows.add(Arrays.asList(cap));</span>
+<span class="fc" id="L269">            bounds.add(ONE);</span>
+<span class="fc" id="L270">            long actualCells = rows.size() * (width + 3L) + width;</span>
+<span class="fc" id="L271">            w.charge(actualCells);</span>
+<span class="fc" id="L272">            var problem = new Problem(rows, bounds, Arrays.asList(cap));</span>
+<span class="fc" id="L273">            var result = LinearProgramSearch.search(problem, w.remainingLimits(live + actualCells), cancellation);</span>
+<span class="fc" id="L274">            w.chargeCompleted(result.work());</span>
+<span class="fc" id="L275">            w.charge(0);</span>
+<span class="pc bpc" id="L276" title="1 of 2 branches missed.">            if (result.status() == Status.UNAVAILABLE) throw new CertificateWork.Stop(result.reason());</span>
+<span class="pc bpc" id="L277" title="1 of 2 branches missed.">            return result.certificate().orElseThrow() instanceof Optimal optimum</span>
+<span class="pc bpc" id="L278" title="1 of 2 branches missed.">                &amp;&amp; w.check(optimum.x().getLast()).signum() &gt; 0 ? optimum : null;</span>
+        }
+
+        private ExactRational[] zeros(int width) {
+<span class="fc" id="L282">            w.charge(width);</span>
+<span class="fc" id="L283">            var row = new ExactRational[width];</span>
+<span class="fc" id="L284">            Arrays.fill(row, ZERO);</span>
+<span class="fc" id="L285">            return row;</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

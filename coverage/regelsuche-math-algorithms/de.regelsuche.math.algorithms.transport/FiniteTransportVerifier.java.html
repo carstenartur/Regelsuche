@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>FiniteTransportVerifier.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.transport</a> &gt; <span class="el_source">FiniteTransportVerifier.java</span></div><h1>FiniteTransportVerifier.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.transport;
+
+import static de.regelsuche.math.algorithms.transport.FiniteTransport.Status.INVALID;
+import static de.regelsuche.math.algorithms.transport.FiniteTransport.Status.UNAVAILABLE;
+import static de.regelsuche.math.algorithms.transport.FiniteTransport.Status.VERIFIED;
+import static de.regelsuche.scalar.ExactRational.ZERO;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.math.algorithms.transport.FiniteTransport.Certificate;
+import de.regelsuche.math.algorithms.transport.FiniteTransport.Problem;
+import de.regelsuche.math.algorithms.transport.FiniteTransport.Status;
+import de.regelsuche.math.algorithms.transport.FiniteTransport.Tuple;
+import de.regelsuche.scalar.ExactRational;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
+
+/** Direct transport checks and finite map enumeration. Neither operation uses an LP. */
+public final class FiniteTransportVerifier {
+    private FiniteTransportVerifier() {}
+
+<span class="fc" id="L25">    public record Verification(Status status, String reason, long work) {</span>
+<span class="fc bfc" id="L26" title="All 2 branches covered.">        public boolean valid() { return status == VERIFIED; }</span>
+    }
+
+    /**
+     * When verified, minimumCost is the least cost over feasible maps from the first marginal's
+     * positive-mass atoms, or empty if no such map exists. Only complete enumerations report results.
+     */
+<span class="fc" id="L33">    public record DeterministicComparison(Status status, String reason, long work, long assignmentsChecked,</span>
+                                          Optional&lt;ExactRational&gt; minimumCost) {
+<span class="pc bpc" id="L35" title="1 of 2 branches missed.">        public boolean valid() { return status == VERIFIED; }</span>
+    }
+
+    public static Verification verify(Problem p, Certificate c, IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L39">        var work = new CertificateWork(limits, cancellation);</span>
+        try {
+<span class="fc" id="L41">            return check(p, c, work);</span>
+<span class="fc" id="L42">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L43">            return new Verification(UNAVAILABLE, stop.getMessage(), work.used());</span>
+        }
+    }
+
+    static Verification check(Problem p, Certificate c, CertificateWork work) {
+<span class="fc" id="L48">        long sourceCells = p.sourceCells(work);</span>
+<span class="fc bfc" id="L49" title="All 2 branches covered.">        if (c == null) return new Verification(INVALID, &quot;MISSING_CERTIFICATE&quot;, work.used());</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        if (p != c.source()) {</span>
+<span class="fc" id="L51">            work.cells(sourceCells + c.source().sourceCells(work));</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">            if (!sameSource(p, c.source(), work)) return new Verification(INVALID, &quot;SOURCE_MISMATCH&quot;, work.used());</span>
+        }
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        if (!p.hasProbabilityMarginals(work)) return new Verification(INVALID, &quot;INVALID_PROBABILITY&quot;, work.used());</span>
+<span class="fc" id="L55">        int arity = p.marginals().size();</span>
+<span class="fc" id="L56">        int tuples = p.tuples().size();</span>
+<span class="fc bfc" id="L57" title="All 4 branches covered.">        if (c.plan().size() != tuples || c.potentials().size() != arity) {</span>
+<span class="fc" id="L58">            return new Verification(INVALID, &quot;WITNESS_DIMENSION&quot;, work.used());</span>
+        }
+<span class="fc" id="L60">        long marginalCells = arity;</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">        for (int m = 0; m &lt; arity; m++) {</span>
+<span class="fc" id="L62">            work.charge(1);</span>
+<span class="fc" id="L63">            int size = p.marginals().get(m).size();</span>
+<span class="pc bpc" id="L64" title="1 of 2 branches missed.">            if (c.potentials().get(m).size() != size) return new Verification(INVALID, &quot;WITNESS_DIMENSION&quot;, work.used());</span>
+<span class="fc" id="L65">            marginalCells += size;</span>
+        }
+<span class="fc bfc" id="L67" title="All 2 branches covered.">        work.cells((p == c.source() ? sourceCells : 2 * sourceCells) + tuples + 2 * marginalCells + 4);</span>
+<span class="fc" id="L68">        var mass = zeroMass(p, work);</span>
+<span class="fc" id="L69">        var primal = ZERO;</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">        for (int i = 0; i &lt; tuples; i++) {</span>
+<span class="fc" id="L71">            var weight = work.check(c.plan().get(i));</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">            if (weight.signum() &lt; 0) return new Verification(INVALID, &quot;NEGATIVE_PLAN&quot;, work.used());</span>
+<span class="fc" id="L73">            var tuple = p.tuples().get(i);</span>
+<span class="fc" id="L74">            var cost = work.check(tuple.cost());</span>
+<span class="fc" id="L75">            var sum = ZERO;</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">            for (int m = 0; m &lt; arity; m++) {</span>
+<span class="fc" id="L77">                int atom = tuple.atoms().get(m);</span>
+<span class="fc" id="L78">                mass[m][atom] = work.add(mass[m][atom], weight);</span>
+<span class="fc" id="L79">                sum = work.add(sum, c.potentials().get(m).get(atom));</span>
+            }
+<span class="fc bfc" id="L81" title="All 2 branches covered.">            if (work.sub(sum, cost).signum() &gt; 0) return new Verification(INVALID, &quot;DUAL_INEQUALITY&quot;, work.used());</span>
+<span class="fc" id="L82">            primal = work.add(primal, work.mul(cost, weight));</span>
+        }
+<span class="fc" id="L84">        var dual = ZERO;</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">        for (int m = 0; m &lt; arity; m++) {</span>
+<span class="fc" id="L86">            var marginal = p.marginals().get(m);</span>
+<span class="fc bfc" id="L87" title="All 2 branches covered.">            for (int a = 0; a &lt; marginal.size(); a++) {</span>
+<span class="fc" id="L88">                var wanted = marginal.get(a);</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">                if (!work.check(mass[m][a]).equals(wanted)) return new Verification(INVALID, &quot;MARGINAL&quot;, work.used());</span>
+<span class="fc" id="L90">                dual = work.add(dual, work.mul(wanted, c.potentials().get(m).get(a)));</span>
+            }
+        }
+<span class="pc bpc" id="L93" title="1 of 4 branches missed.">        if (!work.check(c.cost()).equals(primal) || !primal.equals(dual)) {</span>
+<span class="fc" id="L94">            return new Verification(INVALID, &quot;OBJECTIVE&quot;, work.used());</span>
+        }
+<span class="fc" id="L96">        work.charge(0);</span>
+<span class="fc" id="L97">        return new Verification(VERIFIED, &quot;VERIFIED&quot;, work.used());</span>
+    }
+
+    private static boolean sameSource(Problem p, Problem q, CertificateWork work) {
+<span class="pc bpc" id="L101" title="1 of 4 branches missed.">        if (p.marginals().size() != q.marginals().size() || p.tuples().size() != q.tuples().size()) return false;</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">        for (int m = 0; m &lt; p.marginals().size(); m++) {</span>
+<span class="fc" id="L103">            var left = p.marginals().get(m);</span>
+<span class="fc" id="L104">            var right = q.marginals().get(m);</span>
+<span class="pc bpc" id="L105" title="1 of 2 branches missed.">            if (left.size() != right.size()) return false;</span>
+<span class="fc bfc" id="L106" title="All 2 branches covered.">            for (int a = 0; a &lt; left.size(); a++) {</span>
+<span class="fc bfc" id="L107" title="All 2 branches covered.">                if (!work.check(left.get(a)).equals(work.check(right.get(a)))) return false;</span>
+            }
+        }
+<span class="fc bfc" id="L110" title="All 2 branches covered.">        for (int i = 0; i &lt; p.tuples().size(); i++) {</span>
+<span class="fc" id="L111">            var left = p.tuples().get(i);</span>
+<span class="fc" id="L112">            var right = q.tuples().get(i);</span>
+<span class="fc" id="L113">            work.charge(left.atoms().size());</span>
+<span class="fc bfc" id="L114" title="All 4 branches covered.">            if (!left.atoms().equals(right.atoms()) || !work.check(left.cost()).equals(work.check(right.cost()))) return false;</span>
+        }
+<span class="fc" id="L116">        return true;</span>
+    }
+
+    private static ExactRational[][] zeroMass(Problem p, CertificateWork work) {
+<span class="fc" id="L120">        var mass = new ExactRational[p.marginals().size()][];</span>
+<span class="fc bfc" id="L121" title="All 2 branches covered.">        for (int m = 0; m &lt; mass.length; m++) {</span>
+<span class="fc" id="L122">            int size = p.marginals().get(m).size();</span>
+<span class="fc" id="L123">            work.charge(size + 1L);</span>
+<span class="fc" id="L124">            mass[m] = new ExactRational[size];</span>
+<span class="fc" id="L125">            Arrays.fill(mass[m], ZERO);</span>
+        }
+<span class="fc" id="L127">        return mass;</span>
+    }
+
+    /** Enumerates allowed tuple choices per positive source atom and checks their exact pushforwards. */
+    public static DeterministicComparison compareDeterministic(Problem p, Certificate c,
+            IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L133">        return compareDeterministic(p, c, Long.MAX_VALUE, limits, cancellation);</span>
+    }
+
+    /** Stops before enumerating if the number of tuple assignments exceeds maximumAssignments. */
+    public static DeterministicComparison compareDeterministic(Problem p, Certificate c, long maximumAssignments,
+            IterationLimits limits, BooleanSupplier cancellation) {
+<span class="pc bpc" id="L139" title="1 of 2 branches missed.">        if (maximumAssignments &lt; 1) throw new IllegalArgumentException(&quot;INVALID_ASSIGNMENT_LIMIT&quot;);</span>
+<span class="fc" id="L140">        var work = new CertificateWork(limits, cancellation);</span>
+        try {
+<span class="fc" id="L142">            var checked = check(p, c, work);</span>
+<span class="fc bfc" id="L143" title="All 2 branches covered.">            if (!checked.valid()) return new DeterministicComparison(checked.status(), checked.reason(),</span>
+<span class="fc" id="L144">                work.used(), 0, Optional.empty());</span>
+<span class="fc" id="L145">            return enumerate(p, c, maximumAssignments, work);</span>
+<span class="fc" id="L146">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L147">            return new DeterministicComparison(UNAVAILABLE, stop.getMessage(), work.used(), 0, Optional.empty());</span>
+        }
+    }
+
+    private static DeterministicComparison enumerate(Problem p, Certificate c, long maximumAssignments, CertificateWork work) {
+<span class="fc" id="L152">        var first = p.marginals().getFirst();</span>
+<span class="fc" id="L153">        long sourceCells = p.sourceCells(work);</span>
+<span class="fc" id="L154">        long marginalCells = p.marginals().size();</span>
+<span class="fc bfc" id="L155" title="All 2 branches covered.">        for (var marginal : p.marginals()) marginalCells += marginal.size();</span>
+        // Source(s), plan, potentials, one marginal accumulator, tuple groups and choice counters.
+<span class="pc bpc" id="L157" title="1 of 2 branches missed.">        work.cells((p == c.source() ? sourceCells : 2 * sourceCells) + 2 * marginalCells</span>
+<span class="fc" id="L158">            + 3L * p.tuples().size() + 6L * first.size() + 8);</span>
+<span class="fc" id="L159">        var bySource = new ArrayList&lt;List&lt;Tuple&gt;&gt;(first.size());</span>
+<span class="fc bfc" id="L160" title="All 2 branches covered.">        for (int a = 0; a &lt; first.size(); a++) {</span>
+<span class="fc" id="L161">            work.charge(1);</span>
+<span class="fc" id="L162">            bySource.add(new ArrayList&lt;&gt;());</span>
+        }
+<span class="fc bfc" id="L164" title="All 2 branches covered.">        for (var tuple : p.tuples()) {</span>
+<span class="fc" id="L165">            work.charge(1);</span>
+<span class="fc" id="L166">            bySource.get(tuple.atoms().getFirst()).add(tuple);</span>
+<span class="fc" id="L167">        }</span>
+<span class="fc" id="L168">        var groups = new ArrayList&lt;List&lt;Tuple&gt;&gt;();</span>
+<span class="fc" id="L169">        long totalAssignments = 1;</span>
+<span class="fc bfc" id="L170" title="All 2 branches covered.">        for (int a = 0; a &lt; first.size(); a++) {</span>
+<span class="fc bfc" id="L171" title="All 2 branches covered.">            if (work.check(first.get(a)).isZero()) continue;</span>
+            // A verified plan supplies at least one tuple at each positive source atom.
+<span class="fc" id="L173">            var group = bySource.get(a);</span>
+<span class="fc bfc" id="L174" title="All 2 branches covered.">            if (totalAssignments &gt; maximumAssignments / group.size()) throw new CertificateWork.Stop(&quot;CANDIDATE_LIMIT&quot;);</span>
+<span class="fc" id="L175">            totalAssignments *= group.size();</span>
+<span class="fc" id="L176">            groups.add(group);</span>
+        }
+<span class="fc" id="L178">        int[] choices = new int[groups.size()];</span>
+<span class="fc" id="L179">        long count = 0;</span>
+<span class="fc" id="L180">        ExactRational best = null;</span>
+        try {
+            do {
+<span class="fc" id="L183">                var cost = mapCost(p, groups, choices, work);</span>
+<span class="fc" id="L184">                count++;</span>
+<span class="pc bpc" id="L185" title="1 of 6 branches missed.">                if (cost != null &amp;&amp; (best == null || work.sub(cost, best).signum() &lt; 0)) best = cost;</span>
+<span class="fc bfc" id="L186" title="All 2 branches covered.">            } while (advance(groups, choices, work));</span>
+<span class="fc" id="L187">            work.charge(0);</span>
+<span class="fc" id="L188">            return new DeterministicComparison(VERIFIED, &quot;VERIFIED&quot;, work.used(), count, Optional.ofNullable(best));</span>
+<span class="fc" id="L189">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L190">            return new DeterministicComparison(UNAVAILABLE, stop.getMessage(), work.used(), count, Optional.empty());</span>
+        }
+    }
+
+    private static boolean advance(List&lt;List&lt;Tuple&gt;&gt; groups, int[] choices, CertificateWork work) {
+<span class="fc bfc" id="L195" title="All 2 branches covered.">        for (int i = choices.length - 1; i &gt;= 0; i--) {</span>
+<span class="fc" id="L196">            work.charge(1);</span>
+<span class="fc bfc" id="L197" title="All 2 branches covered.">            if (++choices[i] &lt; groups.get(i).size()) return true;</span>
+<span class="fc" id="L198">            choices[i] = 0;</span>
+        }
+<span class="fc" id="L200">        return false;</span>
+    }
+
+    /** Null denotes an assignment whose image masses differ from a requested marginal. */
+    private static ExactRational mapCost(Problem p, List&lt;List&lt;Tuple&gt;&gt; groups, int[] choices, CertificateWork work) {
+<span class="fc" id="L205">        var mass = zeroMass(p, work);</span>
+<span class="fc" id="L206">        var cost = ZERO;</span>
+<span class="fc bfc" id="L207" title="All 2 branches covered.">        for (int i = 0; i &lt; choices.length; i++) {</span>
+<span class="fc" id="L208">            var tuple = groups.get(i).get(choices[i]);</span>
+<span class="fc" id="L209">            var weight = p.marginals().getFirst().get(tuple.atoms().getFirst());</span>
+<span class="fc" id="L210">            cost = work.add(cost, work.mul(weight, tuple.cost()));</span>
+<span class="fc bfc" id="L211" title="All 2 branches covered.">            for (int m = 1; m &lt; mass.length; m++) {</span>
+<span class="fc" id="L212">                int atom = tuple.atoms().get(m);</span>
+<span class="fc" id="L213">                mass[m][atom] = work.add(mass[m][atom], weight);</span>
+            }
+        }
+<span class="fc bfc" id="L216" title="All 2 branches covered.">        for (int m = 1; m &lt; mass.length; m++) {</span>
+<span class="fc bfc" id="L217" title="All 2 branches covered.">            for (int a = 0; a &lt; mass[m].length; a++) {</span>
+<span class="fc bfc" id="L218" title="All 2 branches covered.">                if (!work.check(mass[m][a]).equals(p.marginals().get(m).get(a))) return null;</span>
+            }
+        }
+<span class="fc" id="L221">        return cost;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

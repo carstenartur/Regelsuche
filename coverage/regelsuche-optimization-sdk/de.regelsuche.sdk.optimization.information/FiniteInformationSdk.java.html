@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>FiniteInformationSdk.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-optimization-sdk</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.sdk.optimization.information</a> &gt; <span class="el_source">FiniteInformationSdk.java</span></div><h1>FiniteInformationSdk.java</h1><pre class="source lang-java linenums">package de.regelsuche.sdk.optimization.information;
+
+import de.regelsuche.math.algorithms.information.FiniteInformation;
+import de.regelsuche.math.algorithms.information.FiniteInformation.Evidence;
+import de.regelsuche.math.algorithms.information.FiniteInformation.Observation;
+import de.regelsuche.math.algorithms.information.FiniteInformation.Source;
+import de.regelsuche.math.algorithms.information.FiniteInformationVerifier;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.sdk.optimization.CancellationToken;
+import de.regelsuche.sdk.optimization.OptimizationBudget;
+
+/** Bounded, source-bound rational enclosures for Boolean observations of a finite source. */
+public final class FiniteInformationSdk {
+    private FiniteInformationSdk() {}
+
+    public static FiniteInformation.Result analyze(Source source, Observation observation, int terms,
+            OptimizationBudget budget, CancellationToken cancellation) {
+<span class="fc" id="L18">        return FiniteInformation.analyze(source, observation, terms, limits(budget), cancellation::isCancelled);</span>
+    }
+
+    public static FiniteInformation.Comparison compare(Source source, Observation left, Observation right,
+            int terms, OptimizationBudget budget, CancellationToken cancellation) {
+<span class="fc" id="L23">        return FiniteInformation.compare(source, left, right, terms, limits(budget), cancellation::isCancelled);</span>
+    }
+
+    public static FiniteInformationVerifier.Verification verify(Source source, Observation observation,
+            Evidence evidence, OptimizationBudget budget, CancellationToken cancellation) {
+<span class="fc" id="L28">        return FiniteInformationVerifier.verify(source, observation, evidence, limits(budget), cancellation::isCancelled);</span>
+    }
+
+    private static IterationLimits limits(OptimizationBudget budget) {
+<span class="fc" id="L32">        return new IterationLimits(budget.maximumWork(), budget.maximumStates(), budget.timeoutMillis());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

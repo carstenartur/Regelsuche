@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>FiniteSpectralGapVerifier.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.positivity</a> &gt; <span class="el_source">FiniteSpectralGapVerifier.java</span></div><h1>FiniteSpectralGapVerifier.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.positivity;
+
+import static de.regelsuche.scalar.ExactRational.ONE;
+import static de.regelsuche.scalar.ExactRational.ZERO;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.math.algorithms.positivity.FiniteSpectralGap.Certificate;
+import de.regelsuche.math.algorithms.positivity.FiniteSpectralGap.Factorization;
+import de.regelsuche.math.algorithms.positivity.FiniteSpectralGap.Problem;
+import de.regelsuche.math.algorithms.positivity.FiniteSpectralGap.Status;
+import de.regelsuche.scalar.ExactRational;
+import java.util.Objects;
+import java.util.OptionalInt;
+import java.util.function.BooleanSupplier;
+
+/** Reconstructs both supplied Gram factorizations directly, without running LDL search. */
+public final class FiniteSpectralGapVerifier {
+    private FiniteSpectralGapVerifier() {}
+
+<span class="fc" id="L21">    public record Verification(Status status, String reason, long work,</span>
+                               OptionalInt positiveEigenvalues, OptionalInt zeroEigenvalues) {
+<span class="fc bfc" id="L23" title="All 2 branches covered.">        public boolean valid() { return status == Status.VERIFIED; }</span>
+    }
+
+    /**
+     * A verified rank zero result is a vacuous positive-spectrum bound. A full-rank result
+     * has no zero ground state. The claim only concerns the supplied finite matrix.
+     */
+    public static Verification verify(Problem source, Certificate certificate,
+            IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L32">        Objects.requireNonNull(source);</span>
+<span class="fc" id="L33">        var work = new CertificateWork(limits, cancellation);</span>
+        try {
+<span class="fc" id="L35">            work.charge(1);</span>
+<span class="fc bfc" id="L36" title="All 2 branches covered.">            if (certificate == null) return invalid(&quot;MISSING_CERTIFICATE&quot;, work);</span>
+<span class="fc" id="L37">            int n = source.matrix().size();</span>
+<span class="fc" id="L38">            work.cells(n);</span>
+<span class="fc" id="L39">            work.charge(n);</span>
+<span class="pc bpc" id="L40" title="1 of 2 branches missed.">            if (n != certificate.source().matrix().size()) return invalid(&quot;SOURCE_MISMATCH&quot;, work);</span>
+<span class="pc bpc" id="L41" title="1 of 4 branches missed.">            if (!shape(certificate.hamiltonian(), n) || !shape(certificate.residual(), n)) {</span>
+<span class="fc" id="L42">                return invalid(&quot;FACTOR_SHAPE&quot;, work);</span>
+            }
+<span class="fc" id="L44">            long matrixCells = FiniteSpectralGap.matrixCells(n);</span>
+            // Original matrix and gap, two lower matrices and their diagonal vectors.
+<span class="fc" id="L46">            long cells = 3 * matrixCells + 2L * n + 1;</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">            if (source != certificate.source()) cells++; // separate claimed gap</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">            if (source.matrix() != certificate.source().matrix()) cells += matrixCells;</span>
+<span class="fc" id="L49">            work.cells(cells);</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">            if (!work.check(source.gap()).equals(work.check(certificate.source().gap()))) return invalid(&quot;SOURCE_MISMATCH&quot;, work);</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">            for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">                for (int j = 0; j &lt; n; j++) {</span>
+<span class="fc" id="L53">                    var value = work.check(source.matrix().get(i).get(j));</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">                    if (!value.equals(work.check(certificate.source().matrix().get(i).get(j)))) return invalid(&quot;SOURCE_MISMATCH&quot;, work);</span>
+<span class="pc bpc" id="L55" title="1 of 2 branches missed.">                    if (!value.equals(work.check(source.matrix().get(j).get(i)))) return invalid(&quot;ASYMMETRIC_MATRIX&quot;, work);</span>
+                }
+            }
+<span class="fc" id="L58">            int rank = checkFactor(source, certificate.hamiltonian(), false, work);</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">            if (rank &lt; 0) return invalid(&quot;H_FACTORIZATION&quot;, work);</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">            if (checkFactor(source, certificate.residual(), true, work) &lt; 0) return invalid(&quot;GAP_FACTORIZATION&quot;, work);</span>
+<span class="fc" id="L61">            work.charge(0);</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">            return new Verification(Status.VERIFIED, rank == 0 ? &quot;VERIFIED_ZERO_OPERATOR&quot; : &quot;VERIFIED&quot;,</span>
+<span class="fc" id="L63">                work.used(), OptionalInt.of(rank), OptionalInt.of(n - rank));</span>
+<span class="fc" id="L64">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L65">            return new Verification(Status.UNAVAILABLE, stop.getMessage(), work.used(), OptionalInt.empty(), OptionalInt.empty());</span>
+        }
+    }
+
+    private static boolean shape(Factorization factor, int n) {
+<span class="pc bpc" id="L70" title="1 of 4 branches missed.">        if (factor.lower().size() != n || factor.diagonal().size() != n) return false;</span>
+<span class="pc bpc" id="L71" title="1 of 4 branches missed.">        for (var row : factor.lower()) if (row.size() != n) return false;</span>
+<span class="fc" id="L72">        return true;</span>
+    }
+
+    private static int checkFactor(Problem source, Factorization factor, boolean residual, CertificateWork work) {
+<span class="fc" id="L76">        int n = source.matrix().size();</span>
+<span class="fc" id="L77">        int rank = 0;</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L79">            var weight = work.check(factor.diagonal().get(i));</span>
+<span class="pc bpc" id="L80" title="1 of 2 branches missed.">            if (weight.signum() &lt; 0) return -1;</span>
+<span class="fc bfc" id="L81" title="All 2 branches covered.">            if (!weight.isZero()) rank++;</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">            for (int j = 0; j &lt; n; j++) {</span>
+<span class="fc" id="L83">                var value = work.check(factor.lower().get(i).get(j));</span>
+<span class="pc bpc" id="L84" title="1 of 8 branches missed.">                if (j &gt; i &amp;&amp; !value.isZero() || j == i &amp;&amp; !value.equals(ONE)) return -1;</span>
+            }
+        }
+<span class="fc bfc" id="L87" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">            for (int j = i; j &lt; n; j++) {</span>
+<span class="fc" id="L89">                var reconstructed = ZERO;</span>
+<span class="fc bfc" id="L90" title="All 2 branches covered.">                for (int k = 0; k &lt;= i; k++) {</span>
+<span class="fc" id="L91">                    var product = work.mul(factor.lower().get(i).get(k), factor.lower().get(j).get(k));</span>
+<span class="fc" id="L92">                    reconstructed = work.add(reconstructed, work.mul(product, factor.diagonal().get(k)));</span>
+                }
+<span class="fc" id="L94">                ExactRational expected = source.matrix().get(i).get(j);</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">                if (residual) {</span>
+<span class="fc" id="L96">                    var square = ZERO;</span>
+<span class="fc bfc" id="L97" title="All 2 branches covered.">                    for (int k = 0; k &lt; n; k++) {</span>
+<span class="fc" id="L98">                        square = work.add(square, work.mul(source.matrix().get(i).get(k), source.matrix().get(k).get(j)));</span>
+                    }
+<span class="fc" id="L100">                    expected = work.sub(square, work.mul(source.gap(), expected));</span>
+                }
+<span class="fc bfc" id="L102" title="All 2 branches covered.">                if (!reconstructed.equals(expected)) return -1;</span>
+            }
+        }
+<span class="fc" id="L105">        return rank;</span>
+    }
+
+    private static Verification invalid(String reason, CertificateWork work) {
+<span class="fc" id="L109">        work.charge(0);</span>
+<span class="fc" id="L110">        return new Verification(Status.INVALID, reason, work.used(), OptionalInt.empty(), OptionalInt.empty());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

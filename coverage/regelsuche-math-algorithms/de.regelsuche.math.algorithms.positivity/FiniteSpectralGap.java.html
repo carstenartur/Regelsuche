@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>FiniteSpectralGap.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.positivity</a> &gt; <span class="el_source">FiniteSpectralGap.java</span></div><h1>FiniteSpectralGap.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.positivity;
+
+import static de.regelsuche.scalar.ExactRational.ONE;
+import static de.regelsuche.scalar.ExactRational.ZERO;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.scalar.ExactRational;
+import java.util.AbstractList;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.RandomAccess;
+import java.util.function.BooleanSupplier;
+
+/** Exact finite-dimensional positive-spectrum bounds, with independently checked LDL evidence. */
+public final class FiniteSpectralGap {
+    private FiniteSpectralGap() {}
+
+<span class="fc" id="L22">    public enum Status { VERIFIED, INVALID, UNAVAILABLE }</span>
+
+    /** Claims H is PSD and every positive eigenvalue of H is at least {@code gap}. */
+    public record Problem(List&lt;List&lt;ExactRational&gt;&gt; matrix, ExactRational gap) {
+<span class="fc" id="L26">        public Problem {</span>
+<span class="fc" id="L27">            Objects.requireNonNull(matrix);</span>
+<span class="fc" id="L28">            Objects.requireNonNull(gap);</span>
+<span class="fc bfc" id="L29" title="All 4 branches covered.">            if (matrix.isEmpty() || gap.signum() &lt;= 0) throw new IllegalArgumentException(&quot;INVALID_GAP_PROBLEM&quot;);</span>
+<span class="fc bfc" id="L30" title="All 2 branches covered.">            if (!(matrix instanceof SquareMatrix)) matrix = new SquareMatrix(matrix);</span>
+<span class="fc" id="L31">        }</span>
+    }
+
+    /** A unit lower-triangular L and nonnegative diagonal D, asserting A = LDL^T. */
+    public record Factorization(List&lt;List&lt;ExactRational&gt;&gt; lower, List&lt;ExactRational&gt; diagonal) {
+<span class="fc" id="L36">        public Factorization {</span>
+<span class="fc" id="L37">            lower = snapshot(lower);</span>
+<span class="fc" id="L38">            diagonal = List.copyOf(diagonal);</span>
+<span class="fc" id="L39">        }</span>
+    }
+
+    public record Certificate(Problem source, Factorization hamiltonian, Factorization residual) {
+<span class="fc" id="L43">        public Certificate {</span>
+<span class="fc" id="L44">            Objects.requireNonNull(source);</span>
+<span class="fc" id="L45">            Objects.requireNonNull(hamiltonian);</span>
+<span class="fc" id="L46">            Objects.requireNonNull(residual);</span>
+<span class="fc" id="L47">        }</span>
+    }
+
+<span class="fc" id="L50">    public record Result(Status status, String reason, long work, Optional&lt;Certificate&gt; certificate,</span>
+                         int candidatesChecked) {}
+
+    public static Result certify(Problem problem, IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L54">        var work = new CertificateWork(limits, cancellation);</span>
+        try {
+<span class="fc" id="L56">            var certificate = construct(problem, work, cancellation, 0);</span>
+<span class="fc" id="L57">            return new Result(Status.VERIFIED, &quot;VERIFIED&quot;, work.used(), Optional.of(certificate), 1);</span>
+<span class="fc" id="L58">        } catch (InvalidMatrix invalid) {</span>
+<span class="fc" id="L59">            return new Result(Status.INVALID, invalid.getMessage(), work.used(), Optional.empty(), 1);</span>
+<span class="fc" id="L60">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L61">            return new Result(Status.UNAVAILABLE, stop.getMessage(), work.used(), Optional.empty(), 0);</span>
+        }
+    }
+
+    /**
+     * Returns the largest verified bound in the supplied finite list. All attempts are paid.
+     * An interrupted search returns no certificate; an exhausted list is not a no-gap theorem.
+     */
+    public static Result search(List&lt;List&lt;ExactRational&gt;&gt; matrix, List&lt;ExactRational&gt; candidates,
+            IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L71">        return search(matrix, candidates, Math.max(1, candidates.size()), limits, cancellation);</span>
+    }
+
+    /** Limits candidate attempts as well as arithmetic; a cutoff leaves the requested search open. */
+    public static Result search(List&lt;List&lt;ExactRational&gt;&gt; matrix, List&lt;ExactRational&gt; candidates,
+            int maximumCandidates, IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L77">        Objects.requireNonNull(matrix);</span>
+<span class="fc" id="L78">        Objects.requireNonNull(candidates);</span>
+<span class="pc bpc" id="L79" title="1 of 2 branches missed.">        if (maximumCandidates &lt; 1) throw new IllegalArgumentException(&quot;INVALID_CANDIDATE_LIMIT&quot;);</span>
+<span class="fc" id="L80">        var work = new CertificateWork(limits, cancellation);</span>
+<span class="fc" id="L81">        int checked = 0;</span>
+        try {
+<span class="fc" id="L83">            int n = matrix.size();</span>
+<span class="fc" id="L84">            work.cells(n);</span>
+<span class="fc" id="L85">            int candidateCount = candidates.size();</span>
+<span class="fc" id="L86">            long inputCells = matrixCells(n) + candidateCount;</span>
+            // Keep the caller inputs, both snapshots and a transient row/candidate copy.
+<span class="fc" id="L88">            work.cells(2L * inputCells + Math.max(n, candidateCount));</span>
+<span class="fc" id="L89">            work.charge(2L * inputCells);</span>
+<span class="pc bpc" id="L90" title="2 of 4 branches missed.">            if (n != matrix.size() || candidateCount != candidates.size())</span>
+<span class="nc" id="L91">                throw new CertificateWork.Stop(&quot;SOURCE_CHANGED&quot;);</span>
+<span class="fc" id="L92">            var fixedMatrix = new SquareMatrix(matrix);</span>
+<span class="fc" id="L93">            var fixedCandidates = List.copyOf(candidates);</span>
+<span class="fc" id="L94">            Certificate best = null;</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">            for (var gap : fixedCandidates) {</span>
+<span class="fc" id="L96">                work.charge(0);</span>
+<span class="pc bpc" id="L97" title="1 of 2 branches missed.">                if (checked == maximumCandidates) throw new CertificateWork.Stop(&quot;CANDIDATE_LIMIT&quot;);</span>
+<span class="fc" id="L98">                work.check(gap);</span>
+<span class="pc bpc" id="L99" title="1 of 2 branches missed.">                if (gap.signum() &lt;= 0) return new Result(Status.INVALID, &quot;NONPOSITIVE_GAP&quot;, work.used(), Optional.empty(), checked);</span>
+                // construct already counts fixedMatrix in its source. A retained best shares it.
+<span class="fc" id="L101">                long retained = inputCells + candidateCount</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">                    + (best == null ? 0 : 2L * matrixCells(n) + 2L * n + 1);</span>
+<span class="fc" id="L103">                var problem = new Problem(fixedMatrix, gap);</span>
+                try {
+<span class="fc" id="L105">                    var certificate = construct(problem, work, cancellation, retained);</span>
+<span class="pc bpc" id="L106" title="1 of 4 branches missed.">                    if (best == null || work.sub(gap, best.source().gap()).signum() &gt; 0) best = certificate;</span>
+<span class="fc" id="L107">                } catch (InvalidMatrix ignored) {</span>
+                    // The failure concerns this finite candidate; subsequent bounds remain eligible.
+<span class="fc" id="L109">                }</span>
+<span class="fc" id="L110">                checked++;</span>
+<span class="fc" id="L111">            }</span>
+<span class="fc" id="L112">            work.charge(0);</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">            return best == null</span>
+<span class="fc" id="L114">                ? new Result(Status.UNAVAILABLE, &quot;NO_VERIFIED_CANDIDATE&quot;, work.used(), Optional.empty(), checked)</span>
+<span class="fc" id="L115">                : new Result(Status.VERIFIED, &quot;VERIFIED_FINITE_CANDIDATE_MAXIMUM&quot;, work.used(), Optional.of(best), checked);</span>
+<span class="fc" id="L116">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L117">            return new Result(Status.UNAVAILABLE, stop.getMessage(), work.used(), Optional.empty(), checked);</span>
+        }
+    }
+
+    private static Certificate construct(Problem problem, CertificateWork work,
+            BooleanSupplier cancellation, long retained) {
+<span class="fc" id="L123">        Objects.requireNonNull(problem);</span>
+<span class="fc" id="L124">        int n = problem.matrix().size();</span>
+<span class="fc" id="L125">        work.cells(n);</span>
+        // Source, residual, Schur buffers, factors and immutable snapshots can coexist.
+<span class="fc" id="L127">        work.cells(retained + 12L * matrixCells(n) + 6L * n + 1);</span>
+<span class="fc" id="L128">        work.check(problem.gap());</span>
+<span class="fc bfc" id="L129" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">            for (int j = 0; j &lt; n; j++) {</span>
+<span class="fc" id="L131">                var value = work.check(problem.matrix().get(i).get(j));</span>
+<span class="fc bfc" id="L132" title="All 2 branches covered.">                if (!value.equals(work.check(problem.matrix().get(j).get(i)))) throw new InvalidMatrix(&quot;ASYMMETRIC_MATRIX&quot;);</span>
+            }
+        }
+<span class="fc" id="L135">        var h = factor(problem.matrix(), work, &quot;H_NOT_PSD&quot;);</span>
+<span class="fc" id="L136">        var residual = new ArrayList&lt;List&lt;ExactRational&gt;&gt;(n);</span>
+<span class="fc bfc" id="L137" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L138">            var row = new ArrayList&lt;ExactRational&gt;(n);</span>
+<span class="fc bfc" id="L139" title="All 2 branches covered.">            for (int j = 0; j &lt; n; j++) {</span>
+<span class="fc" id="L140">                var entry = ZERO;</span>
+<span class="fc bfc" id="L141" title="All 2 branches covered.">                for (int k = 0; k &lt; n; k++) {</span>
+<span class="fc" id="L142">                    entry = work.add(entry, work.mul(problem.matrix().get(i).get(k), problem.matrix().get(k).get(j)));</span>
+                }
+<span class="fc" id="L144">                row.add(work.sub(entry, work.mul(problem.gap(), problem.matrix().get(i).get(j))));</span>
+            }
+<span class="fc" id="L146">            residual.add(List.copyOf(row));</span>
+        }
+<span class="fc" id="L148">        var certificate = new Certificate(problem, h, factor(residual, work, &quot;GAP_RESIDUAL_NOT_PSD&quot;));</span>
+<span class="fc" id="L149">        var verified = FiniteSpectralGapVerifier.verify(problem, certificate,</span>
+<span class="fc" id="L150">            work.remainingLimits(retained + 8L * matrixCells(n) + 4L * n), cancellation);</span>
+<span class="fc" id="L151">        work.chargeCompleted(verified.work());</span>
+<span class="fc bfc" id="L152" title="All 2 branches covered.">        if (!verified.valid()) throw new CertificateWork.Stop(&quot;OUTPUT_&quot; + verified.reason());</span>
+<span class="fc" id="L153">        work.charge(0);</span>
+<span class="fc" id="L154">        return certificate;</span>
+    }
+
+    private static Factorization factor(List&lt;List&lt;ExactRational&gt;&gt; matrix, CertificateWork work, String failure) {
+<span class="fc" id="L158">        int n = matrix.size();</span>
+<span class="fc" id="L159">        var schur = new ExactRational[n][];</span>
+<span class="fc" id="L160">        var lower = new ExactRational[n][];</span>
+<span class="fc" id="L161">        var diagonal = new ExactRational[n];</span>
+<span class="fc" id="L162">        work.charge(2L * n * n + n);</span>
+<span class="fc bfc" id="L163" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L164">            schur[i] = matrix.get(i).toArray(ExactRational[]::new);</span>
+<span class="fc" id="L165">            lower[i] = new ExactRational[n];</span>
+<span class="fc" id="L166">            Arrays.fill(lower[i], ZERO);</span>
+<span class="fc" id="L167">            lower[i][i] = ONE;</span>
+        }
+<span class="fc bfc" id="L169" title="All 2 branches covered.">        for (int k = 0; k &lt; n; k++) {</span>
+<span class="fc" id="L170">            var pivot = work.check(schur[k][k]);</span>
+<span class="fc bfc" id="L171" title="All 2 branches covered.">            if (pivot.signum() &lt; 0) throw new InvalidMatrix(failure);</span>
+<span class="fc" id="L172">            diagonal[k] = pivot;</span>
+<span class="fc bfc" id="L173" title="All 2 branches covered.">            if (pivot.isZero()) {</span>
+<span class="fc bfc" id="L174" title="All 2 branches covered.">                for (int j = k + 1; j &lt; n; j++) {</span>
+<span class="fc bfc" id="L175" title="All 2 branches covered.">                    if (!work.check(schur[k][j]).isZero()) throw new InvalidMatrix(failure);</span>
+                }
+            } else {
+<span class="fc bfc" id="L178" title="All 2 branches covered.">                for (int i = k + 1; i &lt; n; i++) {</span>
+<span class="fc" id="L179">                    lower[i][k] = work.div(schur[k][i], pivot);</span>
+<span class="fc bfc" id="L180" title="All 2 branches covered.">                    for (int j = i; j &lt; n; j++) {</span>
+<span class="fc" id="L181">                        schur[i][j] = work.sub(schur[i][j], work.mul(lower[i][k], schur[k][j]));</span>
+                    }
+                }
+            }
+        }
+<span class="fc" id="L186">        var rows = new ArrayList&lt;List&lt;ExactRational&gt;&gt;(n);</span>
+<span class="fc bfc" id="L187" title="All 2 branches covered.">        for (var row : lower) rows.add(List.of(row));</span>
+<span class="fc" id="L188">        work.charge((long) n * n + n);</span>
+<span class="fc" id="L189">        return new Factorization(rows, List.of(diagonal));</span>
+    }
+
+<span class="fc" id="L192">    static long matrixCells(int n) { return (long) n * (n + 1L); }</span>
+
+    /** Owned square snapshot shared by all candidate Problems in one search. */
+    private static final class SquareMatrix extends AbstractList&lt;List&lt;ExactRational&gt;&gt; implements RandomAccess {
+        private final List&lt;List&lt;ExactRational&gt;&gt; rows;
+
+<span class="fc" id="L198">        private SquareMatrix(List&lt;List&lt;ExactRational&gt;&gt; matrix) {</span>
+<span class="fc" id="L199">            int n = matrix.size();</span>
+<span class="fc" id="L200">            rows = new ArrayList&lt;&gt;(n);</span>
+<span class="fc bfc" id="L201" title="All 2 branches covered.">            for (var row : matrix) {</span>
+<span class="fc bfc" id="L202" title="All 2 branches covered.">                if (row.size() != n) throw new IllegalArgumentException(&quot;MATRIX_SHAPE&quot;);</span>
+<span class="fc" id="L203">                rows.add(List.copyOf(row));</span>
+<span class="fc" id="L204">            }</span>
+<span class="fc" id="L205">        }</span>
+
+<span class="fc" id="L207">        @Override public int size() { return rows.size(); }</span>
+<span class="fc" id="L208">        @Override public List&lt;ExactRational&gt; get(int index) { return rows.get(index); }</span>
+    }
+
+    private static List&lt;List&lt;ExactRational&gt;&gt; snapshot(List&lt;List&lt;ExactRational&gt;&gt; matrix) {
+<span class="fc" id="L212">        var result = new ArrayList&lt;List&lt;ExactRational&gt;&gt;(matrix.size());</span>
+<span class="fc bfc" id="L213" title="All 2 branches covered.">        for (var row : matrix) result.add(List.copyOf(row));</span>
+<span class="fc" id="L214">        return List.copyOf(result);</span>
+    }
+
+    private static final class InvalidMatrix extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+<span class="fc" id="L219">        private InvalidMatrix(String reason) { super(reason, null, false, false); }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

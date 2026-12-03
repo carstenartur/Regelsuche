@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>FiniteTransport.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.transport</a> &gt; <span class="el_source">FiniteTransport.java</span></div><h1>FiniteTransport.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.transport;
+
+import static de.regelsuche.scalar.ExactRational.ONE;
+import static de.regelsuche.scalar.ExactRational.ZERO;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.math.algorithms.linalg.LinearProgramCertificates;
+import de.regelsuche.math.algorithms.linalg.LinearProgramSearch;
+import de.regelsuche.scalar.ExactRational;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
+
+/** Minimum cost coupling of finite rational probability marginals on an explicit support. */
+public final class FiniteTransport {
+    private FiniteTransport() {}
+
+<span class="fc" id="L23">    public enum Status { VERIFIED, INVALID, UNAVAILABLE }</span>
+
+    /** Zero-based atom indices, one per marginal, in marginal order. */
+    public record Tuple(List&lt;Integer&gt; atoms, ExactRational cost) {
+<span class="fc" id="L27">        public Tuple {</span>
+<span class="fc" id="L28">            atoms = List.copyOf(atoms);</span>
+<span class="fc" id="L29">            Objects.requireNonNull(cost);</span>
+<span class="fc" id="L30">        }</span>
+    }
+
+    /** Each tuple is allowed once. Every omitted tuple has mass zero. */
+    public record Problem(List&lt;List&lt;ExactRational&gt;&gt; marginals, List&lt;Tuple&gt; tuples) {
+<span class="fc" id="L35">        public Problem {</span>
+<span class="fc" id="L36">            marginals = copyRows(marginals);</span>
+<span class="fc" id="L37">            tuples = List.copyOf(tuples);</span>
+<span class="fc bfc" id="L38" title="All 4 branches covered.">            if (marginals.isEmpty() || marginals.stream().anyMatch(List::isEmpty)) {</span>
+<span class="fc" id="L39">                throw new IllegalArgumentException(&quot;EMPTY_MARGINAL&quot;);</span>
+            }
+<span class="fc" id="L41">            var seen = new HashSet&lt;List&lt;Integer&gt;&gt;();</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">            for (var tuple : tuples) {</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">                if (tuple.atoms().size() != marginals.size()) throw new IllegalArgumentException(&quot;TUPLE_DIMENSION&quot;);</span>
+<span class="fc bfc" id="L44" title="All 2 branches covered.">                for (int i = 0; i &lt; marginals.size(); i++) {</span>
+<span class="fc" id="L45">                    int atom = tuple.atoms().get(i);</span>
+<span class="fc bfc" id="L46" title="All 4 branches covered.">                    if (atom &lt; 0 || atom &gt;= marginals.get(i).size()) throw new IllegalArgumentException(&quot;ATOM_INDEX&quot;);</span>
+                }
+<span class="fc bfc" id="L48" title="All 2 branches covered.">                if (!seen.add(tuple.atoms())) throw new IllegalArgumentException(&quot;DUPLICATE_TUPLE&quot;);</span>
+<span class="fc" id="L49">            }</span>
+<span class="fc" id="L50">        }</span>
+
+        long sourceCells(CertificateWork work) {
+<span class="fc" id="L53">            long cells = marginals.size() + (long) tuples.size() * (marginals.size() + 3L);</span>
+<span class="fc" id="L54">            work.cells(cells);</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">            for (var mass : marginals) {</span>
+<span class="fc" id="L56">                work.charge(1);</span>
+<span class="fc" id="L57">                cells += mass.size();</span>
+<span class="fc" id="L58">                work.cells(cells);</span>
+<span class="fc" id="L59">            }</span>
+<span class="fc" id="L60">            return cells;</span>
+        }
+
+        boolean hasProbabilityMarginals(CertificateWork work) {
+<span class="fc bfc" id="L64" title="All 2 branches covered.">            for (var mass : marginals) {</span>
+<span class="fc" id="L65">                ExactRational sum = ZERO;</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">                for (var value : mass) {</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">                    if (work.check(value).signum() &lt; 0) return false;</span>
+<span class="fc" id="L68">                    sum = work.add(sum, value);</span>
+<span class="fc" id="L69">                }</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">                if (!sum.equals(ONE)) return false;</span>
+<span class="fc" id="L71">            }</span>
+<span class="fc" id="L72">            return true;</span>
+        }
+    }
+
+    /** Masses in tuple order and potentials in the original marginal/atom order. */
+    public record Certificate(Problem source, List&lt;ExactRational&gt; plan, List&lt;List&lt;ExactRational&gt;&gt; potentials,
+                              ExactRational cost) {
+<span class="fc" id="L79">        public Certificate {</span>
+<span class="fc" id="L80">            Objects.requireNonNull(source);</span>
+<span class="fc" id="L81">            plan = List.copyOf(plan);</span>
+<span class="fc" id="L82">            potentials = copyRows(potentials);</span>
+<span class="fc" id="L83">            Objects.requireNonNull(cost);</span>
+<span class="fc" id="L84">        }</span>
+    }
+
+    private static List&lt;List&lt;ExactRational&gt;&gt; copyRows(List&lt;List&lt;ExactRational&gt;&gt; rows) {
+<span class="fc" id="L88">        return rows.stream().map(List::copyOf).toList();</span>
+    }
+
+    /** Only VERIFIED carries an optimal plan. */
+<span class="fc" id="L92">    public record Result(Status status, String reason, long work, Optional&lt;Certificate&gt; certificate) {}</span>
+
+    public static Result search(Problem problem, IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L95">        var work = new CertificateWork(limits, cancellation);</span>
+        try {
+<span class="fc" id="L97">            long sourceCells = problem.sourceCells(work);</span>
+<span class="fc bfc" id="L98" title="All 2 branches covered.">            if (!problem.hasProbabilityMarginals(work)) {</span>
+<span class="fc" id="L99">                return new Result(Status.INVALID, &quot;INVALID_PROBABILITY&quot;, work.used(), Optional.empty());</span>
+            }
+<span class="fc bfc" id="L101" title="All 2 branches covered.">            if (problem.tuples().isEmpty()) throw new CertificateWork.Stop(&quot;NO_OPTIMAL_PLAN&quot;);</span>
+<span class="fc" id="L102">            var candidate = findCandidate(problem, sourceCells, work, cancellation);</span>
+<span class="fc" id="L103">            var checked = FiniteTransportVerifier.check(problem, candidate, work);</span>
+<span class="pc bpc" id="L104" title="1 of 2 branches missed.">            if (!checked.valid()) throw new CertificateWork.Stop(&quot;OUTPUT_&quot; + checked.reason());</span>
+<span class="fc" id="L105">            work.charge(0);</span>
+<span class="fc" id="L106">            return new Result(Status.VERIFIED, &quot;VERIFIED&quot;, work.used(), Optional.of(candidate));</span>
+<span class="fc" id="L107">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L108">            return new Result(Status.UNAVAILABLE, stop.getMessage(), work.used(), Optional.empty());</span>
+        }
+    }
+
+    /** Maximize the marginal-weighted potentials, with one sum-of-potentials inequality per allowed tuple. */
+    private static Certificate findCandidate(Problem p, long sourceCells, CertificateWork work,
+                                              BooleanSupplier cancellation) {
+<span class="fc" id="L115">        var lp = dualProblem(p, sourceCells, work);</span>
+<span class="fc" id="L116">        var result = LinearProgramSearch.search(lp, work.remainingLimits(sourceCells), cancellation);</span>
+<span class="fc" id="L117">        work.chargeCompleted(result.work());</span>
+<span class="fc" id="L118">        work.charge(0);</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">        if (result.certificate().isEmpty()) throw new CertificateWork.Stop(result.reason());</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">        if (!(result.certificate().orElseThrow() instanceof LinearProgramCertificates.Optimal optimum)) {</span>
+<span class="fc" id="L121">            throw new CertificateWork.Stop(&quot;NO_OPTIMAL_PLAN&quot;);</span>
+        }
+        // LP row multipliers are transport masses. Its unrestricted variables are the potentials.
+<span class="fc" id="L124">        int atoms = lp.variables();</span>
+<span class="fc" id="L125">        int tuples = lp.constraints();</span>
+<span class="fc" id="L126">        work.cells(sourceCells + (long) tuples * (atoms + 2L) + 4L * atoms + 2L * tuples</span>
+<span class="fc" id="L127">            + 2L * p.marginals().size() + 4);</span>
+<span class="fc" id="L128">        work.charge(2L * atoms + tuples + 2L * p.marginals().size());</span>
+<span class="fc" id="L129">        var potentials = new ArrayList&lt;List&lt;ExactRational&gt;&gt;(p.marginals().size());</span>
+<span class="fc" id="L130">        int offset = 0;</span>
+<span class="fc bfc" id="L131" title="All 2 branches covered.">        for (var marginal : p.marginals()) {</span>
+<span class="fc" id="L132">            potentials.add(optimum.x().subList(offset, offset + marginal.size()));</span>
+<span class="fc" id="L133">            offset += marginal.size();</span>
+<span class="fc" id="L134">        }</span>
+<span class="fc" id="L135">        var cost = ZERO;</span>
+<span class="fc bfc" id="L136" title="All 2 branches covered.">        for (int i = 0; i &lt; tuples; i++) cost = work.add(cost, work.mul(optimum.y().get(i), lp.b().get(i)));</span>
+<span class="fc" id="L137">        return new Certificate(p, optimum.y(), potentials, cost);</span>
+    }
+
+    private static LinearProgramCertificates.Problem dualProblem(Problem p, long sourceCells, CertificateWork work) {
+<span class="fc" id="L141">        int arity = p.marginals().size();</span>
+<span class="fc" id="L142">        int atoms = p.marginals().stream().mapToInt(List::size).sum(); // bounded by sourceCells</span>
+<span class="fc" id="L143">        int tuples = p.tuples().size();</span>
+<span class="fc" id="L144">        long lpCells = (long) tuples * (atoms + 2L) + atoms;</span>
+<span class="fc" id="L145">        work.cells(sourceCells + 2 * lpCells + arity + atoms);</span>
+<span class="fc" id="L146">        work.charge(2 * lpCells + arity);</span>
+<span class="fc" id="L147">        var offsets = new int[arity];</span>
+<span class="fc" id="L148">        var objective = new ArrayList&lt;ExactRational&gt;(atoms);</span>
+<span class="fc bfc" id="L149" title="All 2 branches covered.">        for (int m = 0; m &lt; arity; m++) {</span>
+<span class="fc" id="L150">            offsets[m] = objective.size();</span>
+<span class="fc" id="L151">            objective.addAll(p.marginals().get(m));</span>
+        }
+<span class="fc" id="L153">        var rows = new ArrayList&lt;List&lt;ExactRational&gt;&gt;(tuples);</span>
+<span class="fc" id="L154">        var costs = new ArrayList&lt;ExactRational&gt;(tuples);</span>
+<span class="fc bfc" id="L155" title="All 2 branches covered.">        for (var tuple : p.tuples()) {</span>
+<span class="fc" id="L156">            work.charge(arity + (long) atoms);</span>
+<span class="fc" id="L157">            var row = new ExactRational[atoms];</span>
+<span class="fc" id="L158">            Arrays.fill(row, ZERO);</span>
+<span class="fc bfc" id="L159" title="All 2 branches covered.">            for (int m = 0; m &lt; arity; m++) row[offsets[m] + tuple.atoms().get(m)] = ONE;</span>
+<span class="fc" id="L160">            rows.add(Arrays.asList(row));</span>
+<span class="fc" id="L161">            costs.add(work.check(tuple.cost()));</span>
+<span class="fc" id="L162">        }</span>
+<span class="fc" id="L163">        return new LinearProgramCertificates.Problem(rows, costs, objective);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

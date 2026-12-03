@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>FiniteInformationVerifier.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.information</a> &gt; <span class="el_source">FiniteInformationVerifier.java</span></div><h1>FiniteInformationVerifier.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.information;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.information.FiniteInformation.Evidence;
+import de.regelsuche.math.algorithms.information.FiniteInformation.Interval;
+import de.regelsuche.math.algorithms.information.FiniteInformation.Observation;
+import de.regelsuche.math.algorithms.information.FiniteInformation.Source;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.scalar.ExactRational;
+import java.util.List;
+import java.util.function.BooleanSupplier;
+import static de.regelsuche.scalar.ExactRational.ZERO;
+
+/** Rebuilds each joint column and both marginals from the original law and truth table. */
+public final class FiniteInformationVerifier {
+    private FiniteInformationVerifier() {}
+
+<span class="fc" id="L18">    public enum Status { VERIFIED, INVALID, UNAVAILABLE }</span>
+<span class="fc" id="L19">    public record Verification(Status status, String reason, long work) {</span>
+<span class="fc bfc" id="L20" title="All 2 branches covered.">        public boolean valid() { return status == Status.VERIFIED; }</span>
+    }
+
+    public static Verification verify(Source source, Observation observation, Evidence evidence,
+            IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L25">        var work = new CertificateWork(limits, cancellation);</span>
+        try {
+<span class="fc" id="L27">            return check(source, observation, evidence, 0, work);</span>
+<span class="fc" id="L28">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L29">            return new Verification(Status.UNAVAILABLE, stop.getMessage(), work.used());</span>
+<span class="nc" id="L30">        } catch (IllegalArgumentException invalid) {</span>
+<span class="nc" id="L31">            return invalid(invalid.getMessage(), work);</span>
+        }
+    }
+
+    static Verification check(Source source, Observation observation, Evidence evidence,
+            long retained, CertificateWork work) {
+<span class="fc" id="L37">        work.charge(0);</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        if (evidence == null) return invalid(&quot;MISSING_EVIDENCE&quot;, work);</span>
+<span class="fc" id="L39">        int width = source.channel().getFirst().size();</span>
+<span class="pc bpc" id="L40" title="2 of 4 branches missed.">        if (evidence.joint().size() != 2 || evidence.joint().getFirst().size() != width</span>
+<span class="pc bpc" id="L41" title="1 of 2 branches missed.">                || evidence.joint().getLast().size() != width) return invalid(&quot;JOINT_DIMENSION&quot;, work);</span>
+<span class="fc" id="L42">        long cells = retained + source.cells() + observation.values().size() + FiniteInformation.jointCells(source) + 2;</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">        if (source != evidence.source()) cells += evidence.source().cells();</span>
+<span class="fc bfc" id="L44" title="All 2 branches covered.">        if (observation != evidence.observation()) cells += evidence.observation().values().size();</span>
+        // Both two-entry working arrays are live during the interval computation.
+<span class="fc" id="L46">        work.cells(cells + 4 + RationalLogBounds.INTERVAL_CELLS);</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">        if (!sameSource(source, evidence.source(), work)) return invalid(&quot;SOURCE_MISMATCH&quot;, work);</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        if (!sameObservation(observation, evidence.observation(), work)) return invalid(&quot;OBSERVATION_MISMATCH&quot;, work);</span>
+<span class="fc" id="L49">        FiniteInformation.validate(source, observation, work);</span>
+<span class="fc" id="L50">        work.check(evidence.bits().lower());</span>
+<span class="fc" id="L51">        work.check(evidence.bits().upper());</span>
+
+<span class="fc" id="L53">        ExactRational[] bitMass = {ZERO, ZERO};</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        for (int x = 0; x &lt; source.probabilities().size(); x++) {</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">            int b = observation.values().get(x) ? 1 : 0;</span>
+<span class="fc" id="L56">            bitMass[b] = work.add(bitMass[b], source.probabilities().get(x));</span>
+        }
+
+<span class="fc" id="L59">        var log = new RationalLogBounds(evidence.terms(), work);</span>
+<span class="fc" id="L60">        var total = new Interval(ZERO, ZERO);</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">        for (int y = 0; y &lt; width; y++) {</span>
+<span class="fc" id="L62">            ExactRational[] column = {ZERO, ZERO};</span>
+<span class="fc" id="L63">            var outputMass = ZERO;</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">            for (int x = 0; x &lt; source.probabilities().size(); x++) {</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">                int b = observation.values().get(x) ? 1 : 0;</span>
+<span class="fc" id="L66">                var mass = work.mul(source.probabilities().get(x), source.channel().get(x).get(y));</span>
+<span class="fc" id="L67">                outputMass = work.add(outputMass, mass);</span>
+<span class="fc" id="L68">                column[b] = work.add(column[b], mass);</span>
+            }
+<span class="fc bfc" id="L70" title="All 2 branches covered.">            for (int b = 0; b &lt; 2; b++) {</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">                if (!column[b].equals(work.check(evidence.joint().get(b).get(y))))</span>
+<span class="fc" id="L72">                    return invalid(&quot;JOINT_MISMATCH&quot;, work);</span>
+<span class="fc" id="L73">                total = log.addContribution(total, column[b], bitMass[b], outputMass);</span>
+            }
+        }
+<span class="fc bfc" id="L76" title="All 2 branches covered.">        if (!total.equals(evidence.bits())) return invalid(&quot;INFORMATION_INTERVAL_MISMATCH&quot;, work);</span>
+<span class="fc" id="L77">        work.charge(0);</span>
+<span class="fc" id="L78">        return new Verification(Status.VERIFIED, &quot;VERIFIED&quot;, work.used());</span>
+    }
+
+    private static boolean sameSource(Source source, Source supplied, CertificateWork work) {
+<span class="fc bfc" id="L82" title="All 2 branches covered.">        if (source == supplied) return true;</span>
+<span class="fc bfc" id="L83" title="All 2 branches covered.">        if (!sameRow(source.probabilities(), supplied.probabilities(), work)) return false;</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">        for (int x = 0; x &lt; source.channel().size(); x++) {</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">            if (!sameRow(source.channel().get(x), supplied.channel().get(x), work)) return false;</span>
+        }
+<span class="fc" id="L87">        return true;</span>
+    }
+
+    private static boolean sameRow(List&lt;ExactRational&gt; a, List&lt;ExactRational&gt; b, CertificateWork work) {
+<span class="pc bpc" id="L91" title="1 of 2 branches missed.">        if (a.size() != b.size()) return false;</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">        for (int i = 0; i &lt; a.size(); i++) {</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">            if (!work.check(a.get(i)).equals(work.check(b.get(i)))) return false;</span>
+        }
+<span class="fc" id="L95">        return true;</span>
+    }
+
+    private static boolean sameObservation(Observation a, Observation b, CertificateWork work) {
+<span class="fc bfc" id="L99" title="All 2 branches covered.">        if (a == b) return true;</span>
+<span class="pc bpc" id="L100" title="1 of 2 branches missed.">        if (a.values().size() != b.values().size()) return false;</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">        for (int x = 0; x &lt; a.values().size(); x++) {</span>
+<span class="fc" id="L102">            work.charge(1);</span>
+<span class="fc bfc" id="L103" title="All 2 branches covered.">            if (!a.values().get(x).equals(b.values().get(x))) return false;</span>
+        }
+<span class="fc" id="L105">        return true;</span>
+    }
+
+    private static Verification invalid(String reason, CertificateWork work) {
+<span class="fc" id="L109">        return new Verification(Status.INVALID, reason, work.used());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

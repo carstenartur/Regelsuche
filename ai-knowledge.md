@@ -172,6 +172,29 @@ not change which tasks, assertions or artifact contracts are executed.
 
 ## Context-debt trend baseline
 
+### Accepted main before cross-domain certificates (2026-12-02)
+
+The active reference is accepted main
+`d611d4abc06ab825754345870d73ecef6d9de8f2`. Its
+[complete original CI](https://github.com/carstenartur/Regelsuche/actions/runs/46899952486)
+passed all fourteen source authorities, aggregate `ciCheck` and publication.
+The original native report measured **952,390** estimated context tokens,
+concept radius **130** and normalized context debt **12.99**. Its increase of
+**9,720** tokens passed against the former reference.
+
+All 294 indexed artifact sizes and hashes and all 64 tracked source bindings
+were verified. The unchanged released extractor projects the complete snapshot
+from the original accepted complexity report; two independent native replays
+agree byte for byte. The active baseline copies that snapshot exactly.
+
+PR #1460's original measurement of **958,870** tokens exceeded the former
+reference by **16,200**. The same measurement is **+6,480** against accepted
+main, with identical thresholds. The
+[retained reports, source verification and replay procedure](../ai-knowledge/baseline-history/2026-12-02-main-d611d4a/README.md)
+preserve both the original rejection and the qualified comparison. This is a
+reference update from independently accepted main; fresh candidate extraction
+and CI remain separate qualifications.
+
 ### Accepted main after shared-power schedules (2026-11-26)
 
 The reference is merged main `dea66e6f2955ad18b81f739d21f3674ea07884ab`,
