@@ -95,7 +95,9 @@ are integrated centrally; the resulting branches are verified together and separ
 - Each PR contains fewer than 3,100 added lines. They remain open for review; no main-branch merge or release was performed.
 - The complete combined checkout is branch `integration/cross-domain-discovery`, including merged documentation, all nineteen external consumer tests and the matching qualification inventory. When integrating the separate PRs, preserve that combined inventory and every runner entry.
 - Final affected Maven `install` passed on the combined code: core 1,234; e-graph 181; search 811; validation 45; math 1,124; SDK 399. All have zero failures/errors; math has one existing skipped test.
-- The current `main` change `d8204e00` was merged into the combined checkout and all 244 build contracts passed (eight conditional skips).
+- The current `main` change `d8204e00` was merged into the combined checkout and all 245 build contracts passed (eight conditional skips).
 - The final independent SDK Maven `clean verify` passed all nineteen tests and executed every program against the installed combined artifacts.
-- In total: 4,057 tests, zero failures/errors, nine existing/conditional skips. Math coverage is 93.662% lines and 79.146% branches; SDK is 93.038% and 77.263%.
-- GitHub CI started for all four PRs. At this checkpoint the first fast-contract job had passed and the full remote authorities were still running or queued. Local verification does not imply a green complete remote run.
+- In total: 4,058 tests, zero failures/errors, nine existing/conditional skips. Math coverage is 93.662% lines and 79.146% branches; SDK is 93.038% and 77.263%.
+- GitHub CI started for all four PRs. The initial fast-contract jobs passed for all four PRs. Full archive qualification then detected native/Python README byte drift; the shared wording fix and a new unconditional release/snapshot parity regression are now on all branches, and the renewed remote authorities are still running or queued. Local verification does not imply a green complete remote run.
+
+- The README parity regression reproduced the original 690-versus-673-byte mismatch. After the fix, full fixture archive data and metadata match for release and snapshot; an independent review found no issue. The Python packaging suite passed ten tests, and its opt-in full parity check was executed separately.
