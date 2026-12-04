@@ -53,9 +53,11 @@ Run that Java command inside this project. Windows uses `;` instead of `:`.
 | `ComposedBilinearPlans` | Generically optimized U/V/W stages compute the centered componentwise product in 40 arithmetic operations. The direct stages also reuse scaled inputs and require 152 operations. The example checks all eight outputs and replays the certificate. |
 | `OperatorApproximation` | Discovers 12A−16I as an exact implementation of A³ for the supplied nonnormal matrix; verifies a cheaper polynomial over an entire independent-entry matrix box. |
 | `ReactionRealization` | Discovers a reciprocal reaction support from three supplied complexes, with affine rates k and a−b and a uniform margin of one on the supplied box. Replays vector-field, rate, graph and span checks. |
+| `ObservationDiscovery` | Discovers A² as a stochastic observation when drift alone cannot separate two jump models; exhaustively synthesizes Boolean observations with certified information intervals for three source/channel models. |
 | `StochasticTransport` | Three binary marginals have exact mixed optimum zero and best deterministic-map cost 1/2; all 16 tuple assignments are checked. |
 | `InformationComparison` | With bit-flip probability 1/10, the coordinate beats majority for the uniform source and majority beats the coordinate for a correlated source. Displayed intervals are rounded outwards from rigorous rational bounds. |
 | `FiniteGap` | The four-cycle Laplacian has verified gap bound two, three positive eigenvalues and one zero eigenvalue; a finite candidate search rejects the excessive bound three. |
+| `FamilyCertificates` | Recursive critical tree flow with capacity bound 1/2 for all depths; a certified infinite lattice-energy comparison; a million-spin GHZ norm of 2 and zero energy; and a discovered tensor operator plan costing 78 operations versus direct 120. |
 
 The SDK verifies each source-bound certificate within its explicit budgets.
 These finite results have the assumptions in the supplied requests. A stopped

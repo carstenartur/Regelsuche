@@ -18,8 +18,10 @@ public final class CheckedMathExamples {
         ComposedBilinearPlans.main(args);
         OperatorApproximation.main(args);
         ReactionRealization.main(args);
+        ObservationDiscovery.main(args);
         StochasticTransport.main(args);
         InformationComparison.main(args);
         FiniteGap.main(args);
+        FamilyCertificates.main(args);
     }
 }
