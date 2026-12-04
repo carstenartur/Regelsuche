@@ -1,6 +1,6 @@
 package example;
 
-/** Runs all fourteen checked calculations using only the externally resolved SDK. */
+/** Runs the checked calculations using only the externally resolved SDK. */
 public final class CheckedMathExamples {
     private CheckedMathExamples() {}
 
@@ -8,6 +8,7 @@ public final class CheckedMathExamples {
         FiniteConstraintCount.main(args);
         EnergyCredits.main(args);
         SosPotential.main(args);
+        SignalDesign.main(args);
         BilinearSearch.main(args);
         RationalMatrixFormula.main(args);
         DynamicQuotient.main(args);
@@ -15,6 +16,7 @@ public final class CheckedMathExamples {
         MatrixCenterIdentity.main(args);
         SpectralRepair.main(args);
         ComposedBilinearPlans.main(args);
+        OperatorApproximation.main(args);
         ReactionRealization.main(args);
         StochasticTransport.main(args);
         InformationComparison.main(args);
