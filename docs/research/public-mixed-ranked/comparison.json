@@ -1,0 +1,147 @@
+{
+  "arms": {
+    "FRONTIER_INVENTORY": {
+      "byDeadline": 563,
+      "queryComponents": {
+        "audit": 173258,
+        "query": 751612,
+        "replay": 27648,
+        "selection": 0
+      },
+      "setup": {
+        "acquisition": 0,
+        "formation": 0,
+        "load": 0,
+        "rankPreparation": 87,
+        "read": 0
+      },
+      "solved": 1024,
+      "total": 952605
+    },
+    "FRONTIER_LEARNED": {
+      "byDeadline": 565,
+      "queryComponents": {
+        "audit": 173258,
+        "query": 721404,
+        "replay": 27648,
+        "selection": 0
+      },
+      "setup": {
+        "acquisition": 7145,
+        "formation": 1450,
+        "load": 512,
+        "rankPreparation": 455,
+        "read": 3973
+      },
+      "solved": 1024,
+      "total": 935845
+    },
+    "GREEDY_INVENTORY": {
+      "byDeadline": 965,
+      "queryComponents": {
+        "audit": 173258,
+        "query": 362236,
+        "replay": 21248,
+        "selection": 0
+      },
+      "setup": {
+        "acquisition": 0,
+        "formation": 0,
+        "load": 0,
+        "rankPreparation": 0,
+        "read": 0
+      },
+      "solved": 1024,
+      "total": 556742
+    },
+    "GREEDY_LEARNED": {
+      "byDeadline": 1011,
+      "queryComponents": {
+        "audit": 173258,
+        "query": 323324,
+        "replay": 21248,
+        "selection": 0
+      },
+      "setup": {
+        "acquisition": 7145,
+        "formation": 1450,
+        "load": 512,
+        "rankPreparation": 0,
+        "read": 3973
+      },
+      "solved": 1024,
+      "total": 530910
+    }
+  },
+  "cases": 1024,
+  "comparisons": {
+    "FRONTIER_INVENTORY vs GREEDY_INVENTORY": {
+      "byDeadline": {
+        "both": 563,
+        "leftOnly": 0,
+        "neither": 59,
+        "rightOnly": 402
+      },
+      "solved": {
+        "both": 1024,
+        "leftOnly": 0,
+        "neither": 0,
+        "rightOnly": 0
+      }
+    },
+    "FRONTIER_LEARNED vs FRONTIER_INVENTORY": {
+      "byDeadline": {
+        "both": 563,
+        "leftOnly": 2,
+        "neither": 459,
+        "rightOnly": 0
+      },
+      "solved": {
+        "both": 1024,
+        "leftOnly": 0,
+        "neither": 0,
+        "rightOnly": 0
+      }
+    },
+    "FRONTIER_LEARNED vs GREEDY_LEARNED": {
+      "byDeadline": {
+        "both": 565,
+        "leftOnly": 0,
+        "neither": 13,
+        "rightOnly": 446
+      },
+      "solved": {
+        "both": 1024,
+        "leftOnly": 0,
+        "neither": 0,
+        "rightOnly": 0
+      }
+    },
+    "GREEDY_LEARNED vs GREEDY_INVENTORY": {
+      "byDeadline": {
+        "both": 965,
+        "leftOnly": 46,
+        "neither": 13,
+        "rightOnly": 0
+      },
+      "solved": {
+        "both": 1024,
+        "leftOnly": 0,
+        "neither": 0,
+        "rightOnly": 0
+      }
+    }
+  },
+  "deadline": 524288,
+  "matchedFiles": {
+    "FRONTIER_INVENTORY.jsonl": "5c46394c94e2bea0eb7bf8d8473144757f595c042cc329d6a9ef82670e0c1c16",
+    "FRONTIER_LEARNED.jsonl": "f733ba57f19d87677650f80c8fb1d56740c6be936725f715e62603d4ff99589e",
+    "GREEDY_INVENTORY.jsonl": "038ea1186cd50a83cbe022e4ff2bad922e755448b9140a22d8327bb05ea51ee6",
+    "GREEDY_LEARNED.jsonl": "2f91644e808433de6c64e23fe717a034d824f0e9ae4da064a4abb54b35b75cc6",
+    "paths.json": "59dae5bb58ecceb15e8d85d3bf216598cb35951789d13ca021451d1c2172ee72",
+    "setup.json": "25b0b413b2795fef2145b384409e813e580aadbcb2221d9af1802da4f9dd3ae3",
+    "summary.json": "8256412533aa62916ec2ff5599183c31a734cb3a5e67002bc1e23f7d21ac15da"
+  },
+  "paths": 2048,
+  "stepsAcrossDistinctPaths": 12800
+}
