@@ -140,7 +140,7 @@ public final class PreparedOperator {
     }
 
 <span class="fc" id="L142">    private record Composition(Node left, Node right) implements Node {</span>
-<span class="nc" id="L143">        @Override public int rows() { return left.rows(); }</span>
+<span class="fc" id="L143">        @Override public int rows() { return left.rows(); }</span>
 <span class="fc" id="L144">        @Override public int columns() { return right.columns(); }</span>
 <span class="fc" id="L145">        @Override public Cost cost() { return left.cost().plus(right.cost()); }</span>
         @Override public ExactRational[] apply(ExactRational[] input, OperatorChecks checks) {

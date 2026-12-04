@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>QuantumMatrices.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.quantum</a> &gt; <span class="el_source">QuantumMatrices.java</span></div><h1>QuantumMatrices.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.quantum;
+
+import static de.regelsuche.scalar.ExactRational.*;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.scalar.ExactRational;
+import java.util.ArrayList;
+import java.util.List;
+
+/** Small exact tensor/transfer arithmetic. Callers reserve all simultaneously retained buffers. */
+final class QuantumMatrices {
+    private QuantumMatrices() {}
+    static List&lt;List&lt;ExactRational&gt;&gt; copy(List&lt;List&lt;ExactRational&gt;&gt; matrix) {
+<span class="fc" id="L14">        var rows = new ArrayList&lt;List&lt;ExactRational&gt;&gt;(matrix.size());</span>
+<span class="fc bfc" id="L15" title="All 2 branches covered.">        for (var row : matrix) rows.add(List.copyOf(row));</span>
+<span class="fc" id="L16">        return List.copyOf(rows);</span>
+    }
+<span class="fc" id="L18">    static long cells(int n) { return (long) n * (n + 1L); }</span>
+    static int dimension(int d, int sites, long retained, CertificateWork work) {
+<span class="fc" id="L20">        int n = 1;</span>
+<span class="fc bfc" id="L21" title="All 2 branches covered.">        for (int i = 0; i &lt; sites; i++) {</span>
+<span class="fc" id="L22">            work.charge(1);</span>
+<span class="pc bpc" id="L23" title="1 of 2 branches missed.">            if ((long) n * d &gt; 1_000_000) throw new CertificateWork.Stop(&quot;TERM_LIMIT&quot;);</span>
+<span class="fc" id="L24">            n *= d;</span>
+<span class="fc" id="L25">            work.cells(retained + 32L * cells(n));</span>
+        }
+<span class="fc" id="L27">        return n;</span>
+    }
+    static ExactRational[][] zero(int n, CertificateWork work) {
+<span class="fc" id="L30">        work.charge((long) n * n);</span>
+<span class="fc" id="L31">        var matrix = new ExactRational[n][n];</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">        for (var row : matrix) java.util.Arrays.fill(row, ZERO);</span>
+<span class="fc" id="L33">        return matrix;</span>
+    }
+    static List&lt;List&lt;ExactRational&gt;&gt; freeze(ExactRational[][] matrix, CertificateWork work) {
+<span class="fc" id="L36">        work.charge((long) matrix.length * matrix.length);</span>
+<span class="fc" id="L37">        var rows = new ArrayList&lt;List&lt;ExactRational&gt;&gt;(matrix.length);</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        for (var row : matrix) rows.add(List.of(row));</span>
+<span class="fc" id="L39">        return List.copyOf(rows);</span>
+    }
+    static ExactRational[][] multiply(ExactRational[][] a, ExactRational[][] b, CertificateWork work) {
+<span class="fc" id="L42">        int n = a.length;</span>
+<span class="fc" id="L43">        var product = zero(n, work);</span>
+<span class="fc bfc" id="L44" title="All 6 branches covered.">        for (int i = 0; i &lt; n; i++) for (int k = 0; k &lt; n; k++) for (int j = 0; j &lt; n; j++) {</span>
+<span class="fc" id="L45">            work.charge(1);</span>
+<span class="fc bfc" id="L46" title="All 4 branches covered.">            if (!a[i][k].isZero() &amp;&amp; !b[k][j].isZero()) product[i][j] = work.add(product[i][j], work.mul(a[i][k], b[k][j]));</span>
+        }
+<span class="fc" id="L48">        return product;</span>
+    }
+    static ExactRational[][] power(ExactRational[][] a, int exponent, CertificateWork work) {
+<span class="fc" id="L51">        var result = zero(a.length, work);</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        for (int i = 0; i &lt; a.length; i++) result[i][i] = ONE;</span>
+<span class="fc bfc" id="L53" title="All 2 branches covered.">        while (exponent &gt; 0) {</span>
+<span class="fc" id="L54">            work.charge(1);</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">            if ((exponent &amp; 1) != 0) result = multiply(result, a, work);</span>
+<span class="fc" id="L56">            exponent &gt;&gt;&gt;= 1;</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">            if (exponent &gt; 0) a = multiply(a, a, work);</span>
+        }
+<span class="fc" id="L59">        return result;</span>
+    }
+    static ExactRational trace(ExactRational[][] matrix, CertificateWork work) {
+<span class="fc" id="L62">        var result = ZERO;</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">        for (int i = 0; i &lt; matrix.length; i++) result = work.add(result, matrix[i][i]);</span>
+<span class="fc" id="L64">        return result;</span>
+    }
+    static ExactRational[][] array(List&lt;List&lt;ExactRational&gt;&gt; matrix, CertificateWork work) {
+<span class="fc" id="L67">        work.charge((long) matrix.size() * matrix.size());</span>
+<span class="fc" id="L68">        var result = new ExactRational[matrix.size()][];</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">        for (int i = 0; i &lt; matrix.size(); i++) result[i] = matrix.get(i).toArray(ExactRational[]::new);</span>
+<span class="fc" id="L70">        return result;</span>
+    }
+    static void validateProjector(LocalProjectorChains.Source source, CertificateWork work) {
+<span class="fc" id="L73">        int n = source.localProjector().size();</span>
+<span class="fc" id="L74">        work.cells(3L * cells(n) + 8);</span>
+<span class="fc" id="L75">        work.check(source.lowerCoupling()); work.check(source.upperCoupling());</span>
+<span class="fc bfc" id="L76" title="All 4 branches covered.">        for (int i = 0; i &lt; n; i++) for (int j = 0; j &lt; n; j++) {</span>
+<span class="fc" id="L77">            var value = work.check(source.localProjector().get(i).get(j));</span>
+<span class="pc bpc" id="L78" title="1 of 2 branches missed.">            if (!value.equals(work.check(source.localProjector().get(j).get(i)))) throw new CertificateWork.Stop(&quot;ASYMMETRIC_PROJECTOR&quot;);</span>
+<span class="fc" id="L79">            var square = ZERO;</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">            for (int k = 0; k &lt; n; k++) square = work.add(square,</span>
+<span class="fc" id="L81">                work.mul(source.localProjector().get(i).get(k), source.localProjector().get(k).get(j)));</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">            if (!square.equals(value)) throw new CertificateWork.Stop(&quot;NOT_A_PROJECTOR&quot;);</span>
+        }
+<span class="fc" id="L84">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

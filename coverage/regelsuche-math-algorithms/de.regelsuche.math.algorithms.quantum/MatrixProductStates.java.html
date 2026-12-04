@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>MatrixProductStates.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.quantum</a> &gt; <span class="el_source">MatrixProductStates.java</span></div><h1>MatrixProductStates.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.quantum;
+
+import static de.regelsuche.scalar.ExactRational.*;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.scalar.ExactRational;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
+
+/** Finite rational periodic MPS synthesis, exact transfer contractions and all-length ground-state witnesses. */
+public final class MatrixProductStates {
+    private MatrixProductStates() {}
+    /** Amplitude of word s_1...s_N is trace(A[s_1]...A[s_N]); tensors are real rational. */
+    public record State(List&lt;List&lt;List&lt;ExactRational&gt;&gt;&gt; tensors) {
+<span class="fc" id="L19">        public State {</span>
+<span class="fc" id="L20">            Objects.requireNonNull(tensors);</span>
+<span class="pc bpc" id="L21" title="2 of 4 branches missed.">            if (tensors.isEmpty() || tensors.getFirst().isEmpty()) throw new IllegalArgumentException(&quot;EMPTY_MPS&quot;);</span>
+<span class="fc" id="L22">            int d = tensors.getFirst().size();</span>
+<span class="fc" id="L23">            var owned = new ArrayList&lt;List&lt;List&lt;ExactRational&gt;&gt;&gt;();</span>
+<span class="fc bfc" id="L24" title="All 2 branches covered.">            for (var matrix : tensors) {</span>
+<span class="pc bpc" id="L25" title="1 of 2 branches missed.">                if (matrix.size() != d) throw new IllegalArgumentException(&quot;MPS_SHAPE&quot;);</span>
+<span class="pc bpc" id="L26" title="1 of 4 branches missed.">                for (var row : matrix) if (row.size() != d) throw new IllegalArgumentException(&quot;MPS_SHAPE&quot;);</span>
+<span class="fc" id="L27">                owned.add(QuantumMatrices.copy(matrix));</span>
+<span class="fc" id="L28">            }</span>
+<span class="fc" id="L29">            tensors = List.copyOf(owned);</span>
+<span class="fc" id="L30">        }</span>
+<span class="fc" id="L31">        public int bondDimension() { return tensors.getFirst().size(); }</span>
+    }
+    public record Problem(LocalProjectorChains.Source chain, LocalProjectorChains.Certificate gap, State state, int length) {
+<span class="pc bpc" id="L34" title="1 of 2 branches missed.">        public Problem { Objects.requireNonNull(chain); Objects.requireNonNull(gap); Objects.requireNonNull(state); if (length &lt; 2) throw new IllegalArgumentException(&quot;INVALID_LENGTH&quot;); }</span>
+    }
+    /** GroundWeightLower concerns projection onto the whole zero-energy space, not fidelity with a unique vector. */
+    public record Certificate(Problem source, ExactRational normSquared, ExactRational unweightedEnergy,
+                              ExactRational groundWeightLower) {
+<span class="fc" id="L39">        public Certificate { Objects.requireNonNull(source); Objects.requireNonNull(normSquared); Objects.requireNonNull(unweightedEnergy); Objects.requireNonNull(groundWeightLower); }</span>
+    }
+<span class="fc" id="L41">    public record Result(Optional&lt;Certificate&gt; certificate, String reason, long work) {}</span>
+    public record Request(LocalProjectorChains.Source chain, LocalProjectorChains.Certificate gap, int bondDimension,
+                          List&lt;ExactRational&gt; alphabet, int length, ExactRational requiredGroundWeight) {
+<span class="fc" id="L44">        public Request {</span>
+<span class="fc" id="L45">            Objects.requireNonNull(chain); Objects.requireNonNull(gap); alphabet = List.copyOf(alphabet); Objects.requireNonNull(requiredGroundWeight);</span>
+<span class="pc bpc" id="L46" title="5 of 10 branches missed.">            if (bondDimension &lt; 1 || alphabet.isEmpty() || length &lt; 2 || requiredGroundWeight.signum() &lt; 0 || requiredGroundWeight.compareTo(ONE) &gt; 0)</span>
+<span class="nc" id="L47">                throw new IllegalArgumentException(&quot;INVALID_MPS_SEARCH&quot;);</span>
+<span class="fc" id="L48">        }</span>
+    }
+<span class="fc" id="L50">    public record SearchResult(Optional&lt;Certificate&gt; certificate, boolean complete, String reason, long work, int candidatesChecked) {}</span>
+    /** The word prefix followed by repeatedSymbol has nonzero amplitude at every length &gt;= minimumLength. */
+    public record GroundFamily(LocalProjectorChains.Source chain, State state, List&lt;Integer&gt; prefix,
+                               int repeatedSymbol, ExactRational multiplier, int minimumLength) {
+<span class="fc" id="L54">        public GroundFamily { Objects.requireNonNull(chain); Objects.requireNonNull(state); prefix = List.copyOf(prefix); Objects.requireNonNull(multiplier); }</span>
+    }
+<span class="fc" id="L56">    public record FamilyResult(Optional&lt;GroundFamily&gt; certificate, boolean complete, String reason, long work, int candidatesChecked) {}</span>
+
+    public static Result analyze(Problem problem, IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L59">        Objects.requireNonNull(problem);</span>
+<span class="fc" id="L60">        var work = new CertificateWork(limits, cancellation);</span>
+        try {
+<span class="fc" id="L62">            long retained = inputCells(problem);</span>
+<span class="fc" id="L63">            reserve(problem.state(), retained, work);</span>
+<span class="fc" id="L64">            validate(problem, work, cancellation, retained);</span>
+<span class="fc" id="L65">            var state = problem.state();</span>
+<span class="fc" id="L66">            int n = state.bondDimension() * state.bondDimension();</span>
+<span class="fc" id="L67">            var transfer = normTransfer(state, work);</span>
+<span class="fc" id="L68">            var norm = QuantumMatrices.trace(QuantumMatrices.power(transfer, problem.length(), work), work);</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">            if (norm.signum() &lt;= 0) return new Result(Optional.empty(), &quot;ZERO_STATE&quot;, work.used());</span>
+<span class="fc" id="L70">            var insertion = energyTransfer(problem, work);</span>
+<span class="fc" id="L71">            var energy = work.mul(integer(problem.length()), QuantumMatrices.trace(QuantumMatrices.multiply(insertion,</span>
+<span class="fc" id="L72">                QuantumMatrices.power(transfer, problem.length() - 2, work), work), work));</span>
+<span class="fc" id="L73">            var lower = groundBound(problem, norm, energy, work);</span>
+<span class="fc" id="L74">            var certificate = new Certificate(problem, norm, energy, lower);</span>
+<span class="fc" id="L75">            var checked = MatrixProductStateVerifier.verify(problem, certificate, work.remainingLimits(retained + 10L * QuantumMatrices.cells(n)), cancellation);</span>
+<span class="fc" id="L76">            work.chargeCompleted(checked.work());</span>
+<span class="pc bpc" id="L77" title="1 of 2 branches missed.">            if (!checked.valid()) throw new CertificateWork.Stop(&quot;OUTPUT_&quot; + checked.reason());</span>
+<span class="fc" id="L78">            work.charge(0);</span>
+<span class="fc" id="L79">            return new Result(Optional.of(certificate), &quot;VERIFIED_TRANSFER_AND_GROUND_WEIGHT&quot;, work.used());</span>
+<span class="fc" id="L80">        } catch (CertificateWork.Stop stop) { return new Result(Optional.empty(), stop.getMessage(), work.used()); }</span>
+    }
+
+    private static ExactRational[][] normTransfer(State state, CertificateWork work) {
+<span class="fc" id="L84">        int b = state.bondDimension();</span>
+<span class="fc" id="L85">        var transfer = QuantumMatrices.zero(b * b, work);</span>
+<span class="fc bfc" id="L86" title="All 6 branches covered.">        for (var tensor : state.tensors()) for (int row = 0; row &lt; b * b; row++) for (int col = 0; col &lt; b * b; col++)</span>
+<span class="fc" id="L87">            transfer[row][col] = work.add(transfer[row][col], work.mul(tensor.get(row / b).get(col / b), tensor.get(row % b).get(col % b)));</span>
+<span class="fc" id="L88">        return transfer;</span>
+    }
+
+    private static ExactRational[][] energyTransfer(Problem problem, CertificateWork work) {
+<span class="fc" id="L92">        var state = problem.state(); int b = state.bondDimension(); int d = state.tensors().size();</span>
+<span class="fc" id="L93">        var insertion = QuantumMatrices.zero(b * b, work);</span>
+<span class="fc bfc" id="L94" title="All 4 branches covered.">        for (int s = 0; s &lt; d * d; s++) for (int t = 0; t &lt; d * d; t++) {</span>
+<span class="fc" id="L95">            var weight = work.check(problem.chain().localProjector().get(s).get(t));</span>
+<span class="fc bfc" id="L96" title="All 2 branches covered.">            if (weight.isZero()) continue;</span>
+<span class="fc" id="L97">            var left = pairProduct(state, s, work); var right = pairProduct(state, t, work);</span>
+<span class="fc" id="L98">            addTensorProduct(insertion, left, right, weight, work);</span>
+        }
+<span class="fc" id="L100">        return insertion;</span>
+    }
+
+    private static ExactRational[][] pairProduct(State state, int pair, CertificateWork work) {
+<span class="fc" id="L104">        int d = state.tensors().size();</span>
+<span class="fc" id="L105">        return QuantumMatrices.multiply(QuantumMatrices.array(state.tensors().get(pair / d), work),</span>
+<span class="fc" id="L106">            QuantumMatrices.array(state.tensors().get(pair % d), work), work);</span>
+    }
+
+    private static void addTensorProduct(ExactRational[][] target, ExactRational[][] left, ExactRational[][] right,
+            ExactRational weight, CertificateWork work) {
+<span class="fc" id="L111">        int b = left.length;</span>
+<span class="fc bfc" id="L112" title="All 4 branches covered.">        for (int row = 0; row &lt; b * b; row++) for (int col = 0; col &lt; b * b; col++)</span>
+<span class="fc" id="L113">            target[row][col] = work.add(target[row][col], work.mul(weight, work.mul(left[row / b][col / b], right[row % b][col % b])));</span>
+<span class="fc" id="L114">    }</span>
+
+    public static SearchResult search(Request request, int maximumCandidates, IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L117">        Objects.requireNonNull(request);</span>
+<span class="pc bpc" id="L118" title="1 of 2 branches missed.">        if (maximumCandidates &lt; 1) throw new IllegalArgumentException(&quot;INVALID_CANDIDATE_LIMIT&quot;);</span>
+<span class="fc" id="L119">        var work = new CertificateWork(limits, cancellation);</span>
+<span class="fc" id="L120">        int checked = 0;</span>
+<span class="fc" id="L121">        Certificate best = null;</span>
+        try {
+<span class="pc bpc" id="L123" title="1 of 2 branches missed.">            if (request.bondDimension() &gt; 1000) throw new CertificateWork.Stop(&quot;TERM_LIMIT&quot;);</span>
+<span class="fc" id="L124">            long entries = (long) request.chain().onSiteDimension() * request.bondDimension() * request.bondDimension();</span>
+<span class="fc" id="L125">            long retained = 5 * entries + 2L * request.alphabet().size() + LocalProjectorChains.certificateCells(request.gap()) + 64;</span>
+<span class="fc" id="L126">            work.cells(retained);</span>
+<span class="fc bfc" id="L127" title="All 2 branches covered.">            work.check(request.requiredGroundWeight()); for (var value : request.alphabet()) work.check(value);</span>
+<span class="fc" id="L128">            int[] indices = new int[(int) entries];</span>
+<span class="fc" id="L129">            boolean more = true;</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">            while (more) {</span>
+<span class="fc" id="L131">                work.charge(1);</span>
+<span class="fc bfc" id="L132" title="All 2 branches covered.">                if (checked == maximumCandidates) throw new CertificateWork.Stop(&quot;CANDIDATE_LIMIT&quot;);</span>
+<span class="fc" id="L133">                var tensors = new ArrayList&lt;List&lt;List&lt;ExactRational&gt;&gt;&gt;();</span>
+<span class="fc" id="L134">                int position = 0;</span>
+<span class="fc bfc" id="L135" title="All 2 branches covered.">                for (int s = 0; s &lt; request.chain().onSiteDimension(); s++) {</span>
+<span class="fc" id="L136">                    var matrix = new ArrayList&lt;List&lt;ExactRational&gt;&gt;();</span>
+<span class="fc bfc" id="L137" title="All 2 branches covered.">                    for (int i = 0; i &lt; request.bondDimension(); i++) {</span>
+<span class="fc" id="L138">                        var row = new ArrayList&lt;ExactRational&gt;();</span>
+<span class="fc bfc" id="L139" title="All 2 branches covered.">                        for (int j = 0; j &lt; request.bondDimension(); j++) row.add(request.alphabet().get(indices[position++]));</span>
+<span class="fc" id="L140">                        matrix.add(row);</span>
+                    }
+<span class="fc" id="L142">                    tensors.add(matrix);</span>
+                }
+<span class="fc" id="L144">                var problem = new Problem(request.chain(), request.gap(), new State(tensors), request.length());</span>
+<span class="fc" id="L145">                var result = analyze(problem, work.remainingLimits(retained), cancellation);</span>
+<span class="fc" id="L146">                work.chargeCompleted(result.work());</span>
+<span class="pc bpc" id="L147" title="1 of 4 branches missed.">                if (result.certificate().isEmpty() &amp;&amp; !result.reason().equals(&quot;ZERO_STATE&quot;)) throw new CertificateWork.Stop(result.reason());</span>
+<span class="fc bfc" id="L148" title="All 2 branches covered.">                if (result.certificate().isPresent()) {</span>
+<span class="fc" id="L149">                    var certificate = result.certificate().orElseThrow();</span>
+<span class="fc bfc" id="L150" title="All 4 branches covered.">                    if (certificate.groundWeightLower().compareTo(request.requiredGroundWeight()) &gt;= 0</span>
+<span class="pc bpc" id="L151" title="1 of 2 branches missed.">                            &amp;&amp; (best == null || certificate.groundWeightLower().compareTo(best.groundWeightLower()) &gt; 0)) best = certificate;</span>
+                }
+<span class="fc" id="L153">                checked++;</span>
+<span class="fc" id="L154">                more = advance(indices, request.alphabet().size(), work);</span>
+<span class="fc" id="L155">            }</span>
+<span class="fc" id="L156">            work.charge(0);</span>
+<span class="fc" id="L157">            return new SearchResult(Optional.ofNullable(best), true, &quot;COMPLETE_TENSOR_GRAMMAR&quot;, work.used(), checked);</span>
+<span class="fc" id="L158">        } catch (CertificateWork.Stop stop) { return new SearchResult(Optional.ofNullable(best), false, stop.getMessage(), work.used(), checked); }</span>
+    }
+
+    public static FamilyResult findGroundFamily(LocalProjectorChains.Source chain, State state,
+            int maximumPrefixLength, int maximumCandidates, IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L163">        Objects.requireNonNull(chain); Objects.requireNonNull(state);</span>
+<span class="pc bpc" id="L164" title="2 of 4 branches missed.">        if (maximumPrefixLength &lt; 0 || maximumCandidates &lt; 1) throw new IllegalArgumentException(&quot;INVALID_FAMILY_SEARCH&quot;);</span>
+<span class="fc" id="L165">        var work = new CertificateWork(limits, cancellation);</span>
+<span class="fc" id="L166">        int[] checked = {0};</span>
+        try {
+<span class="fc" id="L168">            long retained = stateCells(state) + QuantumMatrices.cells(chain.localProjector().size()) + maximumPrefixLength + 32L;</span>
+<span class="fc" id="L169">            reserve(state, retained, work);</span>
+<span class="fc" id="L170">            validateState(chain, state, work);</span>
+<span class="fc" id="L171">            QuantumMatrices.validateProjector(chain, work);</span>
+<span class="pc bpc" id="L172" title="1 of 2 branches missed.">            for (int size = 0; size &lt;= maximumPrefixLength; size++) {</span>
+<span class="fc" id="L173">                int[] word = new int[size]; boolean more = true;</span>
+<span class="pc bpc" id="L174" title="1 of 2 branches missed.">                while (more) {</span>
+<span class="fc" id="L175">                    var result = wordWitness(chain, state, word, maximumCandidates, checked, retained, work, cancellation);</span>
+<span class="pc bpc" id="L176" title="1 of 2 branches missed.">                    if (result != null) return result;</span>
+<span class="nc" id="L177">                    more = advance(word, state.tensors().size(), work);</span>
+<span class="nc" id="L178">                }</span>
+            }
+<span class="nc" id="L180">            return new FamilyResult(Optional.empty(), true, &quot;NO_WORD_RECURRENCE_IN_GRAMMAR&quot;, work.used(), checked[0]);</span>
+<span class="nc" id="L181">        } catch (CertificateWork.Stop stop) { return new FamilyResult(Optional.empty(), false, stop.getMessage(), work.used(), checked[0]); }</span>
+    }
+
+    private static FamilyResult wordWitness(LocalProjectorChains.Source chain, State state, int[] word,
+            int maximumCandidates, int[] checked, long retained, CertificateWork work, BooleanSupplier cancellation) {
+<span class="fc" id="L186">        var prefix = new ArrayList&lt;Integer&gt;();</span>
+<span class="fc" id="L187">        var product = QuantumMatrices.zero(state.bondDimension(), work);</span>
+<span class="fc bfc" id="L188" title="All 2 branches covered.">        for (int i = 0; i &lt; product.length; i++) product[i][i] = ONE;</span>
+<span class="pc bpc" id="L189" title="1 of 2 branches missed.">        for (int symbol : word) { prefix.add(symbol); product = QuantumMatrices.multiply(product, QuantumMatrices.array(state.tensors().get(symbol), work), work); }</span>
+<span class="pc bpc" id="L190" title="1 of 2 branches missed.">        for (int symbol = 0; symbol &lt; state.tensors().size(); symbol++) {</span>
+<span class="pc bpc" id="L191" title="1 of 2 branches missed.">            if (checked[0] == maximumCandidates) throw new CertificateWork.Stop(&quot;CANDIDATE_LIMIT&quot;);</span>
+<span class="fc" id="L192">            checked[0]++; work.charge(1);</span>
+<span class="pc bpc" id="L193" title="1 of 2 branches missed.">            if (QuantumMatrices.trace(product, work).isZero()) continue;</span>
+<span class="fc" id="L194">            var extended = QuantumMatrices.multiply(product, QuantumMatrices.array(state.tensors().get(symbol), work), work);</span>
+<span class="fc" id="L195">            var multiplier = proposedMultiplier(product, extended, work);</span>
+<span class="pc bpc" id="L196" title="2 of 4 branches missed.">            if (multiplier == null || multiplier.isZero()) continue;</span>
+<span class="fc" id="L197">            var proposed = new GroundFamily(chain, state, prefix, symbol, multiplier, Math.max(2, word.length));</span>
+<span class="fc" id="L198">            var verified = MatrixProductStateVerifier.verifyGroundFamily(chain, state, proposed, work.remainingLimits(retained), cancellation);</span>
+<span class="fc" id="L199">            work.chargeCompleted(verified.work());</span>
+<span class="pc bpc" id="L200" title="1 of 2 branches missed.">            if (verified.valid()) return new FamilyResult(Optional.of(proposed), false, &quot;VERIFIED_ALL_LENGTHS_WITNESS&quot;, work.used(), checked[0]);</span>
+<span class="nc bnc" id="L201" title="All 2 branches missed.">            if (verified.reason().equals(&quot;LOCAL_ANNIHILATION_FAILED&quot;)) return new FamilyResult(Optional.empty(), true, verified.reason(), work.used(), checked[0]);</span>
+<span class="nc bnc" id="L202" title="All 2 branches missed.">            if (!verified.reason().equals(&quot;INVALID_WORD_RECURRENCE&quot;)) throw new CertificateWork.Stop(verified.reason());</span>
+        }
+<span class="nc" id="L204">        return null;</span>
+    }
+
+    private static ExactRational proposedMultiplier(ExactRational[][] product, ExactRational[][] extended, CertificateWork work) {
+<span class="pc bpc" id="L208" title="2 of 4 branches missed.">        for (int i = 0; i &lt; product.length; i++) for (int j = 0; j &lt; product.length; j++) {</span>
+<span class="fc" id="L209">            work.charge(1);</span>
+<span class="pc bpc" id="L210" title="1 of 2 branches missed.">            if (!product[i][j].isZero()) return work.div(extended[i][j], product[i][j]);</span>
+        }
+<span class="nc" id="L212">        return null;</span>
+    }
+
+<span class="fc" id="L215">    static long stateCells(State state) { return (long) state.tensors().size() * QuantumMatrices.cells(state.bondDimension()); }</span>
+<span class="fc" id="L216">    static long inputCells(Problem problem) { return stateCells(problem.state()) + LocalProjectorChains.certificateCells(problem.gap()) + QuantumMatrices.cells(problem.chain().localProjector().size()) + 32; }</span>
+    static void reserve(State state, long retained, CertificateWork work) {
+<span class="fc" id="L218">        int b = state.bondDimension();</span>
+<span class="pc bpc" id="L219" title="1 of 2 branches missed.">        if ((long) b * b &gt; 1_000_000) throw new CertificateWork.Stop(&quot;TERM_LIMIT&quot;);</span>
+<span class="fc" id="L220">        work.cells(retained + 24L * QuantumMatrices.cells(b * b) + 10L * QuantumMatrices.cells(b));</span>
+<span class="fc" id="L221">    }</span>
+    static void validateState(LocalProjectorChains.Source chain, State state, CertificateWork work) {
+<span class="pc bpc" id="L223" title="1 of 2 branches missed.">        if (state.tensors().size() != chain.onSiteDimension()) throw new CertificateWork.Stop(&quot;PHYSICAL_DIMENSION_MISMATCH&quot;);</span>
+<span class="fc bfc" id="L224" title="All 6 branches covered.">        for (var matrix : state.tensors()) for (var row : matrix) for (var value : row) work.check(value);</span>
+<span class="fc" id="L225">    }</span>
+    static void validate(Problem problem, CertificateWork work, BooleanSupplier cancellation, long retained) {
+<span class="fc" id="L227">        validateState(problem.chain(), problem.state(), work);</span>
+<span class="pc bpc" id="L228" title="1 of 2 branches missed.">        if (problem.length() &lt; problem.gap().minimumLength()) throw new CertificateWork.Stop(&quot;LENGTH_OUTSIDE_GAP_CERTIFICATE&quot;);</span>
+<span class="fc" id="L229">        var checked = LocalProjectorChainVerifier.verify(problem.chain(), problem.gap(), work.remainingLimits(retained), cancellation);</span>
+<span class="fc" id="L230">        work.chargeCompleted(checked.work());</span>
+<span class="pc bpc" id="L231" title="1 of 2 branches missed.">        if (!checked.valid()) throw new CertificateWork.Stop(&quot;GAP_&quot; + checked.reason());</span>
+<span class="fc" id="L232">    }</span>
+    static ExactRational groundBound(Problem problem, ExactRational norm, ExactRational energy, CertificateWork work) {
+<span class="pc bpc" id="L234" title="1 of 2 branches missed.">        if (energy.signum() &lt; 0) throw new CertificateWork.Stop(&quot;NEGATIVE_ENERGY&quot;);</span>
+<span class="fc" id="L235">        var lower = work.sub(ONE, work.div(work.mul(problem.chain().upperCoupling(), energy), work.mul(problem.gap().uniformGap(), norm)));</span>
+<span class="fc bfc" id="L236" title="All 2 branches covered.">        return lower.signum() &lt; 0 ? ZERO : lower;</span>
+    }
+    private static boolean advance(int[] indices, int radix, CertificateWork work) {
+<span class="fc bfc" id="L239" title="All 4 branches covered.">        for (int i = indices.length - 1; i &gt;= 0; i--) { work.charge(1); if (++indices[i] &lt; radix) return true; indices[i] = 0; }</span>
+<span class="fc" id="L240">        return false;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>RecursiveTreeCapacity.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.trees</a> &gt; <span class="el_source">RecursiveTreeCapacity.java</span></div><h1>RecursiveTreeCapacity.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.trees;
+
+import static de.regelsuche.scalar.ExactRational.ONE;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.scalar.ExactRational;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
+
+/** Conserved flows on infinite trees with branching promotions at geometrically spaced depths. */
+public final class RecursiveTreeCapacity {
+    private RecursiveTreeCapacity() {}
+
+    /**
+     * At depth n&gt;=1 there are b^n c^(1+floor(log_q(n))) vertices. Each vertex receives
+     * rootMass divided by that count. At depth q^k its parent has b*c children; otherwise b.
+     * The claim is that every ray has sum (lambda^(-2n) flow(n))^2 &lt;= 1.
+     */
+    public record Family(int baseBranching, int promotion, int spacing,
+                         ExactRational lambda, ExactRational rootMass) {
+<span class="fc" id="L24">        public Family {</span>
+<span class="fc" id="L25">            Objects.requireNonNull(lambda);</span>
+<span class="fc" id="L26">            Objects.requireNonNull(rootMass);</span>
+<span class="pc bpc" id="L27" title="3 of 6 branches missed.">            if (baseBranching &lt; 1 || promotion &lt; 1 || spacing &lt; 2</span>
+<span class="pc bpc" id="L28" title="3 of 6 branches missed.">                    || lambda.signum() &lt;= 0 || lambda.compareTo(ONE) &gt;= 0 || rootMass.signum() &lt;= 0)</span>
+<span class="nc" id="L29">                throw new IllegalArgumentException(&quot;INVALID_TREE_FAMILY&quot;);</span>
+<span class="fc" id="L30">        }</span>
+<span class="fc" id="L31">        public long maximumBranching() { return (long) baseBranching * promotion; }</span>
+    }
+
+<span class="fc" id="L34">    public enum Kind { CRITICAL_GEOMETRIC_BLOCKS, SUPERCRITICAL_GEOMETRIC_MAJORANT }</span>
+    public record Certificate(Family source, Kind kind, ExactRational potentialUpperBound) {
+<span class="fc" id="L36">        public Certificate { Objects.requireNonNull(source); Objects.requireNonNull(kind); Objects.requireNonNull(potentialUpperBound); }</span>
+    }
+    public record Request(List&lt;Integer&gt; baseBranchings, List&lt;Integer&gt; promotions, List&lt;Integer&gt; spacings,
+                          ExactRational lambda, ExactRational rootMass, long maximumBranching) {
+<span class="fc" id="L40">        public Request {</span>
+<span class="fc" id="L41">            baseBranchings = List.copyOf(baseBranchings);</span>
+<span class="fc" id="L42">            promotions = List.copyOf(promotions);</span>
+<span class="fc" id="L43">            spacings = List.copyOf(spacings);</span>
+<span class="fc" id="L44">            Objects.requireNonNull(lambda); Objects.requireNonNull(rootMass);</span>
+<span class="pc bpc" id="L45" title="1 of 2 branches missed.">            if (maximumBranching &lt; 1) throw new IllegalArgumentException(&quot;INVALID_BRANCHING_LIMIT&quot;);</span>
+<span class="pc bpc" id="L46" title="1 of 4 branches missed.">            for (int b : baseBranchings) if (b &lt; 1) throw new IllegalArgumentException(&quot;INVALID_BRANCHING&quot;);</span>
+<span class="pc bpc" id="L47" title="1 of 4 branches missed.">            for (int c : promotions) if (c &lt; 1) throw new IllegalArgumentException(&quot;INVALID_PROMOTION&quot;);</span>
+<span class="pc bpc" id="L48" title="1 of 4 branches missed.">            for (int q : spacings) if (q &lt; 2) throw new IllegalArgumentException(&quot;INVALID_SPACING&quot;);</span>
+<span class="fc" id="L49">            new Family(1, 1, 2, lambda, rootMass);</span>
+<span class="fc" id="L50">        }</span>
+    }
+    /** Complete concerns this finite grammar and these sufficient proof rules, not all infinite trees. */
+<span class="fc" id="L53">    public record Result(Optional&lt;Certificate&gt; certificate, boolean complete, String reason,</span>
+                         long work, int candidatesChecked) {}
+
+    public static Result certify(Family source, IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L57">        var work = new CertificateWork(limits, cancellation);</span>
+        try {
+<span class="fc" id="L59">            var certificate = construct(source, work, cancellation, 0);</span>
+<span class="fc" id="L60">            return new Result(Optional.ofNullable(certificate), true,</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">                certificate == null ? &quot;NO_CAPACITY_CERTIFICATE&quot; : &quot;VERIFIED_ALL_DEPTHS&quot;, work.used(), 1);</span>
+<span class="fc" id="L62">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L63">            return new Result(Optional.empty(), false, stop.getMessage(), work.used(), 0);</span>
+        }
+    }
+
+    /** Chooses the smallest maximum branching among candidates accepted by the declared proof rules. */
+    public static Result search(Request request, int maximumCandidates, IterationLimits limits,
+                                BooleanSupplier cancellation) {
+<span class="fc" id="L70">        Objects.requireNonNull(request);</span>
+<span class="pc bpc" id="L71" title="1 of 2 branches missed.">        if (maximumCandidates &lt; 1) throw new IllegalArgumentException(&quot;INVALID_CANDIDATE_LIMIT&quot;);</span>
+<span class="fc" id="L72">        var work = new CertificateWork(limits, cancellation);</span>
+<span class="fc" id="L73">        Certificate best = null;</span>
+<span class="fc" id="L74">        int checked = 0;</span>
+        try {
+<span class="fc" id="L76">            long retained = (long) request.baseBranchings().size() + request.promotions().size()</span>
+<span class="fc" id="L77">                + request.spacings().size() + 24;</span>
+<span class="fc" id="L78">            work.cells(retained);</span>
+<span class="fc" id="L79">            work.charge(retained);</span>
+<span class="fc bfc" id="L80" title="All 6 branches covered.">            for (int b : request.baseBranchings()) for (int c : request.promotions()) for (int q : request.spacings()) {</span>
+<span class="fc" id="L81">                work.charge(1);</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">                if (checked == maximumCandidates) throw new CertificateWork.Stop(&quot;CANDIDATE_LIMIT&quot;);</span>
+<span class="fc" id="L83">                var family = new Family(b, c, q, request.lambda(), request.rootMass());</span>
+<span class="pc bpc" id="L84" title="1 of 2 branches missed.">                Certificate candidate = family.maximumBranching() &gt; request.maximumBranching() ? null</span>
+<span class="fc" id="L85">                    : construct(family, work, cancellation, retained);</span>
+<span class="fc" id="L86">                checked++;</span>
+<span class="pc bpc" id="L87" title="1 of 6 branches missed.">                if (candidate != null &amp;&amp; (best == null || family.maximumBranching() &lt; best.source().maximumBranching())) best = candidate;</span>
+<span class="fc" id="L88">            }</span>
+<span class="fc" id="L89">            work.charge(0);</span>
+<span class="fc" id="L90">            return new Result(Optional.ofNullable(best), true, &quot;COMPLETE_DECLARED_PROOF_GRAMMAR&quot;, work.used(), checked);</span>
+<span class="fc" id="L91">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L92">            return new Result(Optional.ofNullable(best), false, stop.getMessage(), work.used(), checked);</span>
+        }
+    }
+
+    private static Certificate construct(Family source, CertificateWork work, BooleanSupplier cancellation, long retained) {
+<span class="fc" id="L97">        Objects.requireNonNull(source);</span>
+<span class="fc" id="L98">        work.cells(retained + 32);</span>
+<span class="fc" id="L99">        var bLambdaSquared = work.mul(ExactRational.integer(source.baseBranching()), work.mul(source.lambda(), source.lambda()));</span>
+<span class="fc" id="L100">        var cSquared = work.mul(ExactRational.integer(source.promotion()), ExactRational.integer(source.promotion()));</span>
+<span class="fc" id="L101">        var massSquared = work.mul(source.rootMass(), source.rootMass());</span>
+        ExactRational bound;
+        Kind kind;
+<span class="fc bfc" id="L104" title="All 2 branches covered.">        if (bLambdaSquared.equals(ONE)) {</span>
+<span class="fc" id="L105">            var denominator = work.sub(cSquared, ExactRational.integer(source.spacing()));</span>
+<span class="fc bfc" id="L106" title="All 2 branches covered.">            if (denominator.signum() &lt;= 0) return null;</span>
+<span class="fc" id="L107">            bound = work.div(work.mul(massSquared, ExactRational.integer(source.spacing() - 1L)), denominator);</span>
+<span class="fc" id="L108">            kind = Kind.CRITICAL_GEOMETRIC_BLOCKS;</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">        } else if (bLambdaSquared.compareTo(ONE) &gt; 0) {</span>
+<span class="fc" id="L110">            var ratio = work.div(ONE, work.mul(bLambdaSquared, bLambdaSquared));</span>
+<span class="fc" id="L111">            bound = work.div(work.mul(massSquared, ratio), work.mul(cSquared, work.sub(ONE, ratio)));</span>
+<span class="fc" id="L112">            kind = Kind.SUPERCRITICAL_GEOMETRIC_MAJORANT;</span>
+<span class="fc" id="L113">        } else return null;</span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">        if (bound.compareTo(ONE) &gt; 0) return null;</span>
+<span class="fc" id="L115">        var evidence = new Certificate(source, kind, bound);</span>
+<span class="fc" id="L116">        var verified = RecursiveTreeCapacityVerifier.verify(source, evidence, work.remainingLimits(retained + 16), cancellation);</span>
+<span class="fc" id="L117">        work.chargeCompleted(verified.work());</span>
+<span class="pc bpc" id="L118" title="1 of 2 branches missed.">        if (!verified.valid()) throw new CertificateWork.Stop(&quot;OUTPUT_&quot; + verified.reason());</span>
+<span class="fc" id="L119">        work.charge(0);</span>
+<span class="fc" id="L120">        return evidence;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

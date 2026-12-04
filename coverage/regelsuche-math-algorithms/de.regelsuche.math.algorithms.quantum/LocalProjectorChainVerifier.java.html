@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>LocalProjectorChainVerifier.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.quantum</a> &gt; <span class="el_source">LocalProjectorChainVerifier.java</span></div><h1>LocalProjectorChainVerifier.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.quantum;
+
+import static de.regelsuche.scalar.ExactRational.*;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.math.algorithms.positivity.FiniteSpectralGap;
+import de.regelsuche.math.algorithms.positivity.FiniteSpectralGapVerifier;
+import java.util.Objects;
+import java.util.function.BooleanSupplier;
+
+/** Checks the local matrix, exact gap factors and the symbolic counting proof for all ring lengths. */
+public final class LocalProjectorChainVerifier {
+    private LocalProjectorChainVerifier() {}
+<span class="fc" id="L15">    public record Verification(boolean valid, String reason, long work) {}</span>
+
+    public static Verification verify(LocalProjectorChains.Source source, LocalProjectorChains.Certificate certificate,
+            IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L19">        Objects.requireNonNull(source);</span>
+<span class="fc" id="L20">        var work = new CertificateWork(limits, cancellation);</span>
+        try {
+<span class="fc" id="L22">            work.cells(2L * QuantumMatrices.cells(source.localProjector().size()) + 32);</span>
+<span class="fc" id="L23">            QuantumMatrices.validateProjector(source, work);</span>
+<span class="pc bpc" id="L24" title="1 of 4 branches missed.">            if (certificate == null || !source.equals(certificate.source())) return result(false, &quot;SOURCE_MISMATCH&quot;, work);</span>
+<span class="fc" id="L25">            int sites = certificate.clusterSites();</span>
+<span class="pc bpc" id="L26" title="1 of 4 branches missed.">            if (sites &lt; 3 || certificate.minimumLength() &lt; 2L * sites - 1) return result(false, &quot;INVALID_LENGTH_QUANTIFIER&quot;, work);</span>
+<span class="fc" id="L27">            long retained = LocalProjectorChains.certificateCells(certificate) + QuantumMatrices.cells(source.localProjector().size()) + 32;</span>
+<span class="fc" id="L28">            int n = QuantumMatrices.dimension(source.onSiteDimension(), sites, retained, work);</span>
+<span class="pc bpc" id="L29" title="1 of 2 branches missed.">            if (certificate.localGap().source().matrix().size() != n) return result(false, &quot;CLUSTER_DIMENSION&quot;, work);</span>
+<span class="fc" id="L30">            var matrix = QuantumMatrices.zero(n, work);</span>
+            // Independent entry-wise reconstruction using equality of every untouched digit.
+<span class="fc bfc" id="L32" title="All 4 branches covered.">            for (int row = 0; row &lt; n; row++) for (int column = 0; column &lt; n; column++)</span>
+<span class="fc" id="L33">                matrix[row][column] = clusterEntry(source, sites, row, column, work);</span>
+<span class="fc" id="L34">            var finite = new FiniteSpectralGap.Problem(QuantumMatrices.freeze(matrix, work), certificate.localGap().source().gap());</span>
+<span class="fc" id="L35">            var checked = FiniteSpectralGapVerifier.verify(finite, certificate.localGap(),</span>
+<span class="fc" id="L36">                work.remainingLimits(retained + 3L * QuantumMatrices.cells(n)), cancellation);</span>
+<span class="fc" id="L37">            work.chargeCompleted(checked.work());</span>
+<span class="pc bpc" id="L38" title="1 of 2 branches missed.">            if (!checked.valid()) return result(false, &quot;LOCAL_&quot; + checked.reason(), work);</span>
+<span class="fc" id="L39">            var numerator = work.sub(work.mul(integer(sites - 1L), finite.gap()), ONE);</span>
+<span class="fc" id="L40">            var gap = work.check(certificate.uniformGap());</span>
+<span class="pc bpc" id="L41" title="2 of 4 branches missed.">            if (numerator.signum() &lt;= 0 || gap.signum() &lt;= 0</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">                    || work.mul(gap, integer(sites - 2L)).compareTo(work.mul(source.lowerCoupling(), numerator)) &gt; 0)</span>
+<span class="fc" id="L43">                return result(false, &quot;INVALID_UNIFORM_BOUND&quot;, work);</span>
+            /* With l=sites-1 and N&gt;=2l+1, the sum A of squared length-l translated bond sums satisfies
+             * l*gamma*H &lt;= A &lt;= (l-1)*H^2+H. Adjacent anticommutators cancel in the upper inequality;
+             * all remaining terms are nonnegative products of disjoint projectors. Thus H^2&gt;=Delta*H.
+             * Positive edge couplings preserve ker(H) and H_weighted&gt;=lowerCoupling*H. */
+<span class="fc" id="L48">            return result(true, &quot;VERIFIED_ALL_RING_LENGTHS_AND_COUPLINGS&quot;, work);</span>
+<span class="nc" id="L49">        } catch (CertificateWork.Stop stop) { return new Verification(false, stop.getMessage(), work.used()); }</span>
+    }
+    private static de.regelsuche.scalar.ExactRational clusterEntry(LocalProjectorChains.Source source,
+            int sites, int row, int column, CertificateWork work) {
+<span class="fc" id="L53">        var result = ZERO;</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        for (int bond = 0; bond &lt; sites - 1; bond++) result = work.add(result, embeddedEntry(source, sites, bond, row, column, work));</span>
+<span class="fc" id="L55">        return result;</span>
+    }
+    private static de.regelsuche.scalar.ExactRational embeddedEntry(LocalProjectorChains.Source source,
+            int sites, int bond, int row, int column, CertificateWork work) {
+<span class="fc" id="L59">        int d = source.onSiteDimension(); int a = 0; int b = 0; boolean same = true;</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        for (int digit = 0; digit &lt; sites; digit++) {</span>
+<span class="fc" id="L61">            work.charge(1);</span>
+<span class="fc" id="L62">            int x = row % d; int y = column % d; row /= d; column /= d;</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">            if (digit == bond) { a += x; b += y; }</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">            else if (digit == bond + 1) { a += d * x; b += d * y; }</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">            else if (x != y) same = false;</span>
+        }
+<span class="fc bfc" id="L67" title="All 2 branches covered.">        return same ? source.localProjector().get(a).get(b) : ZERO;</span>
+    }
+    private static Verification result(boolean valid, String reason, CertificateWork work) {
+<span class="fc" id="L70">        work.charge(0); return new Verification(valid, reason, work.used());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

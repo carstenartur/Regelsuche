@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>StructuredOperatorSearch.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.algebra</a> &gt; <span class="el_source">StructuredOperatorSearch.java</span></div><h1>StructuredOperatorSearch.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.algebra;
+
+import static de.regelsuche.math.algorithms.algebra.OperatorResidualPlans.*;
+
+import de.regelsuche.math.algorithms.equivalence.Polynomial;
+import de.regelsuche.math.algorithms.equivalence.Rational;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.math.algorithms.linalg.ExactMatrixAlgebra;
+import de.regelsuche.math.algorithms.linalg.ExactMatrixExpression;
+import de.regelsuche.math.algorithms.linalg.SymbolicLinearSystem.PolynomialMatrix;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
+
+/** Discovers block and tensor-product predictors from the source and repairs every residual exactly. */
+public final class StructuredOperatorSearch {
+    private StructuredOperatorSearch() {}
+<span class="fc" id="L20">    public enum Kind { ZERO, IDENTITY, DIAGONAL, TRIDIAGONAL, CONTIGUOUS_BLOCKS, INTERLEAVED_BLOCKS, KRONECKER }</span>
+    public record Proposal(Kind kind, int width) {
+<span class="fc" id="L22">        public Proposal {</span>
+<span class="fc" id="L23">            Objects.requireNonNull(kind);</span>
+<span class="pc bpc" id="L24" title="2 of 10 branches missed.">            if (width &lt; 0 || (kind == Kind.CONTIGUOUS_BLOCKS || kind == Kind.INTERLEAVED_BLOCKS || kind == Kind.KRONECKER) &amp;&amp; width &lt; 1)</span>
+<span class="nc" id="L25">                throw new IllegalArgumentException(&quot;INVALID_STRUCTURE_WIDTH&quot;);</span>
+<span class="fc" id="L26">        }</span>
+    }
+    public record Policy(List&lt;Proposal&gt; proposals, int maximumResidualRank) {
+<span class="pc bpc" id="L29" title="1 of 2 branches missed.">        public Policy { proposals = List.copyOf(proposals); if (maximumResidualRank &lt; 0) throw new IllegalArgumentException(&quot;INVALID_RESIDUAL_RANK&quot;); }</span>
+        /** A dimension-derived grammar, with no supplied factors, eigenbasis or example-specific answer. */
+        public static Policy defaults(int dimension, int maximumResidualRank) {
+<span class="pc bpc" id="L32" title="2 of 4 branches missed.">            if (dimension &lt; 1 || dimension &gt; ExactMatrixAlgebra.MAX_DIMENSION) throw new IllegalArgumentException(&quot;INVALID_OPERATOR_DIMENSION&quot;);</span>
+<span class="fc" id="L33">            var proposals = new ArrayList&lt;Proposal&gt;();</span>
+<span class="fc" id="L34">            proposals.add(new Proposal(Kind.ZERO,0)); proposals.add(new Proposal(Kind.IDENTITY,0));</span>
+<span class="fc" id="L35">            proposals.add(new Proposal(Kind.DIAGONAL,0)); proposals.add(new Proposal(Kind.TRIDIAGONAL,0));</span>
+<span class="fc bfc" id="L36" title="All 4 branches covered.">            for (int width = 2; width &lt; dimension; width++) if (dimension % width == 0) {</span>
+<span class="fc" id="L37">                proposals.add(new Proposal(Kind.CONTIGUOUS_BLOCKS,width));</span>
+<span class="fc" id="L38">                proposals.add(new Proposal(Kind.INTERLEAVED_BLOCKS,width));</span>
+<span class="fc" id="L39">                proposals.add(new Proposal(Kind.KRONECKER,width));</span>
+            }
+<span class="fc" id="L41">            return new Policy(proposals,maximumResidualRank);</span>
+        }
+    }
+    /** Empty cost means the proposal is inapplicable or its residual exceeds the declared rank bound. */
+<span class="fc" id="L45">    public record Candidate(Proposal proposal, int residualRank, Optional&lt;Cost&gt; cost) {}</span>
+    public record Discovery(PreparedOperator operator, List&lt;Candidate&gt; candidates) {
+<span class="fc" id="L47">        public Discovery { Objects.requireNonNull(operator); candidates = List.copyOf(candidates); }</span>
+    }
+
+    public static Result&lt;Discovery&gt; discover(PolynomialMatrix source, Policy policy, int maximumCandidates,
+            IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L52">        Objects.requireNonNull(policy);</span>
+<span class="pc bpc" id="L53" title="1 of 2 branches missed.">        if (maximumCandidates &lt; 1) throw new IllegalArgumentException(&quot;INVALID_CANDIDATE_LIMIT&quot;);</span>
+<span class="fc" id="L54">        return OperatorChecks.run(limits,cancellation,checks -&gt; {</span>
+<span class="fc" id="L55">            checks.input(source);</span>
+<span class="fc" id="L56">            checks.reserveCells(4L * policy.proposals().size());</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">            if (policy.proposals().size() &gt; maximumCandidates) throw new OperatorChecks.Rejected(Status.STOPPED,&quot;CANDIDATE_LIMIT&quot;);</span>
+<span class="fc" id="L58">            var direct = new Plan(source,new ExactMatrixExpression.Matrix(&quot;source&quot;,source),Optional.empty());</span>
+<span class="fc" id="L59">            var best = PreparedOperator.create(source,direct,OperatorResidualSearch.Predictor.DIRECT,0,null,checks);</span>
+<span class="fc" id="L60">            var candidates = new ArrayList&lt;Candidate&gt;();</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">            for (var proposal : policy.proposals()) {</span>
+<span class="fc" id="L62">                checks.work.charge(1);</span>
+<span class="fc" id="L63">                var predictor = predictor(source,proposal,checks);</span>
+<span class="pc bpc" id="L64" title="1 of 2 branches missed.">                if (predictor == null) { candidates.add(new Candidate(proposal,-1,Optional.empty())); continue; }</span>
+<span class="fc" id="L65">                checks.reserve(source.rows(),source.columns());</span>
+<span class="fc" id="L66">                var expanded = checks.algebra.evaluate(predictor);</span>
+<span class="fc" id="L67">                var factors = OperatorResidualSearch.factorResidual(source,expanded,checks);</span>
+<span class="fc" id="L68">                int rank = factors.map(f -&gt; f.lift().columns()).orElse(0);</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">                if (rank &gt; policy.maximumResidualRank()) { candidates.add(new Candidate(proposal,rank,Optional.empty())); continue; }</span>
+<span class="fc" id="L70">                var prepared = PreparedOperator.create(source,new Plan(source,predictor,factors),</span>
+<span class="fc" id="L71">                    OperatorResidualSearch.Predictor.SUPPLIED,rank,best.directCost(),checks);</span>
+<span class="fc" id="L72">                candidates.add(new Candidate(proposal,rank,Optional.of(prepared.cost())));</span>
+<span class="pc bpc" id="L73" title="1 of 2 branches missed.">                if (prepared.cost().total() &lt; best.cost().total()) best = prepared;</span>
+<span class="fc" id="L74">            }</span>
+<span class="fc" id="L75">            return new Discovery(best,candidates);</span>
+        });
+    }
+
+    private static ExactMatrixExpression predictor(PolynomialMatrix source, Proposal proposal, OperatorChecks checks) {
+<span class="fc bfc" id="L80" title="All 5 branches covered.">        var old = switch (proposal.kind()) {</span>
+<span class="fc" id="L81">            case ZERO -&gt; OperatorResidualSearch.Predictor.ZERO;</span>
+<span class="fc" id="L82">            case IDENTITY -&gt; OperatorResidualSearch.Predictor.IDENTITY;</span>
+<span class="fc" id="L83">            case DIAGONAL -&gt; OperatorResidualSearch.Predictor.DIAGONAL;</span>
+<span class="fc" id="L84">            case TRIDIAGONAL -&gt; OperatorResidualSearch.Predictor.TRIDIAGONAL;</span>
+<span class="fc" id="L85">            default -&gt; null;</span>
+        };
+<span class="fc bfc" id="L87" title="All 2 branches covered.">        if (old != null) {</span>
+<span class="pc bpc" id="L88" title="1 of 4 branches missed.">            if (old == OperatorResidualSearch.Predictor.IDENTITY &amp;&amp; source.rows() != source.columns()) return null;</span>
+<span class="fc" id="L89">            return OperatorResidualSearch.predictor(source,old,checks);</span>
+        }
+<span class="fc bfc" id="L91" title="All 2 branches covered.">        if (proposal.kind() == Kind.KRONECKER) return kronecker(source,proposal.width(),checks);</span>
+<span class="fc" id="L92">        int width = proposal.width();</span>
+<span class="fc" id="L93">        var matrix = checks.matrix(source.rows(),source.columns(),(i,j) -&gt; {</span>
+<span class="fc bfc" id="L94" title="All 6 branches covered.">            boolean sameBlock = proposal.kind() == Kind.CONTIGUOUS_BLOCKS ? i / width == j / width : i % width == j % width;</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">            return sameBlock ? source.get(i,j) : Polynomial.zero();</span>
+        });
+<span class="fc" id="L97">        return new ExactMatrixExpression.Matrix(proposal.kind().name(),matrix);</span>
+    }
+
+    private static ExactMatrixExpression kronecker(PolynomialMatrix source, int width, OperatorChecks checks) {
+<span class="fc" id="L101">        int n = source.rows();</span>
+<span class="pc bpc" id="L102" title="3 of 6 branches missed.">        if (n != source.columns() || width &gt;= n || n % width != 0) return null;</span>
+<span class="fc" id="L103">        int pivotRow = -1; int pivotColumn = -1;</span>
+<span class="pc bpc" id="L104" title="2 of 6 branches missed.">        for (int i = 0; i &lt; n &amp;&amp; pivotRow &lt; 0; i++) for (int j = 0; j &lt; n; j++) {</span>
+<span class="fc" id="L105">            checks.work.charge(1);</span>
+<span class="fc bfc" id="L106" title="All 2 branches covered.">            if (!source.get(i,j).isZero()) { pivotRow=i; pivotColumn=j; break; }</span>
+        }
+<span class="pc bpc" id="L108" title="1 of 2 branches missed.">        if (pivotRow &lt; 0) return null;</span>
+<span class="fc" id="L109">        int innerRow = pivotRow % width; int innerColumn = pivotColumn % width;</span>
+<span class="fc" id="L110">        int originRow = pivotRow - innerRow; int originColumn = pivotColumn - innerColumn;</span>
+<span class="fc" id="L111">        var pivot = OperatorResidualSearch.rational(source.get(pivotRow,pivotColumn),checks);</span>
+<span class="fc" id="L112">        var a = checks.matrix(n / width,n / width,(i,j) -&gt; source.get(i * width + innerRow,j * width + innerColumn));</span>
+<span class="fc" id="L113">        var b = checks.matrix(width,width,(i,j) -&gt; Polynomial.constant(Rational.fromExact(checks.work.div(</span>
+<span class="fc" id="L114">            OperatorResidualSearch.rational(source.get(originRow+i,originColumn+j),checks),pivot))));</span>
+        // (A tensor I)(I tensor B), compiled to two sparse stages. All source expansion and repair costs are paid.
+<span class="fc bfc" id="L116" title="All 2 branches covered.">        var left = checks.matrix(n,n,(i,j) -&gt; i % width == j % width ? a.get(i / width,j / width) : Polynomial.zero());</span>
+<span class="fc bfc" id="L117" title="All 2 branches covered.">        var right = checks.matrix(n,n,(i,j) -&gt; i / width == j / width ? b.get(i % width,j % width) : Polynomial.zero());</span>
+<span class="fc" id="L118">        return new ExactMatrixExpression.Product(new ExactMatrixExpression.Matrix(&quot;A_tensor_I&quot;,left),new ExactMatrixExpression.Matrix(&quot;I_tensor_B&quot;,right));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

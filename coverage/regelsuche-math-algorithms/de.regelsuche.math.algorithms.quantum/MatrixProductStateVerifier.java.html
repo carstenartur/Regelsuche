@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>MatrixProductStateVerifier.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.quantum</a> &gt; <span class="el_source">MatrixProductStateVerifier.java</span></div><h1>MatrixProductStateVerifier.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.quantum;
+
+import static de.regelsuche.scalar.ExactRational.*;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.scalar.ExactRational;
+import java.util.Objects;
+import java.util.function.BooleanSupplier;
+
+/** Reconstructs contractions entry by entry and checks local kernel and word-recurrence identities. */
+public final class MatrixProductStateVerifier {
+    private MatrixProductStateVerifier() {}
+<span class="fc" id="L14">    public record Verification(boolean valid, String reason, long work) {}</span>
+
+    public static Verification verify(MatrixProductStates.Problem source, MatrixProductStates.Certificate certificate,
+            IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L18">        Objects.requireNonNull(source);</span>
+<span class="fc" id="L19">        var work = new CertificateWork(limits, cancellation);</span>
+        try {
+<span class="fc" id="L21">            long retained = 2L * MatrixProductStates.inputCells(source) + 8;</span>
+<span class="fc" id="L22">            MatrixProductStates.reserve(source.state(), retained, work);</span>
+<span class="fc" id="L23">            MatrixProductStates.validate(source, work, cancellation, retained);</span>
+<span class="pc bpc" id="L24" title="2 of 4 branches missed.">            if (certificate == null || !source.equals(certificate.source())) return result(false, &quot;SOURCE_MISMATCH&quot;, work);</span>
+<span class="fc" id="L25">            work.check(certificate.normSquared()); work.check(certificate.unweightedEnergy()); work.check(certificate.groundWeightLower());</span>
+<span class="fc" id="L26">            int b = source.state().bondDimension(); int n = b * b; int d = source.chain().onSiteDimension();</span>
+<span class="fc" id="L27">            var tensors = source.state().tensors();</span>
+<span class="fc" id="L28">            var transfer = QuantumMatrices.zero(n, work);</span>
+<span class="fc" id="L29">            var insertion = QuantumMatrices.zero(n, work);</span>
+<span class="fc bfc" id="L30" title="All 4 branches covered.">            for (int row = 0; row &lt; n; row++) for (int col = 0; col &lt; n; col++) {</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">                for (int s = 0; s &lt; d; s++) transfer[row][col] = work.add(transfer[row][col],</span>
+<span class="fc" id="L32">                    work.mul(tensors.get(s).get(row / b).get(col / b), tensors.get(s).get(row % b).get(col % b)));</span>
+<span class="fc" id="L33">                insertion[row][col] = insertionEntry(source, row, col, work);</span>
+            }
+<span class="fc" id="L35">            var norm = QuantumMatrices.trace(QuantumMatrices.power(transfer, source.length(), work), work);</span>
+<span class="fc" id="L36">            var rest = QuantumMatrices.power(transfer, source.length() - 2, work);</span>
+<span class="fc" id="L37">            var energy = ZERO;</span>
+            // trace(insertion*rest), accumulated without materializing the matrix product.
+<span class="fc bfc" id="L39" title="All 4 branches covered.">            for (int i = 0; i &lt; n; i++) for (int j = 0; j &lt; n; j++) energy = work.add(energy, work.mul(insertion[i][j], rest[j][i]));</span>
+<span class="fc" id="L40">            energy = work.mul(integer(source.length()), energy);</span>
+<span class="pc bpc" id="L41" title="2 of 6 branches missed.">            if (norm.signum() &lt;= 0 || !norm.equals(certificate.normSquared()) || !energy.equals(certificate.unweightedEnergy()))</span>
+<span class="fc" id="L42">                return result(false, &quot;CONTRACTION_MISMATCH&quot;, work);</span>
+<span class="fc" id="L43">            var lower = certificate.groundWeightLower();</span>
+<span class="pc bpc" id="L44" title="3 of 6 branches missed.">            if (lower.signum() &lt; 0 || lower.compareTo(ONE) &gt; 0 || energy.signum() &lt; 0) return result(false, &quot;INVALID_GROUND_WEIGHT&quot;, work);</span>
+            // A zero lower bound is always valid; positive bounds must satisfy the exact gap-energy inequality.
+<span class="fc bfc" id="L46" title="All 2 branches covered.">            if (lower.signum() &gt; 0 &amp;&amp; work.mul(work.sub(ONE, lower), work.mul(source.gap().uniformGap(), norm))</span>
+<span class="pc bpc" id="L47" title="1 of 2 branches missed.">                    .compareTo(work.mul(source.chain().upperCoupling(), energy)) &lt; 0)</span>
+<span class="nc" id="L48">                return result(false, &quot;INVALID_GROUND_WEIGHT&quot;, work);</span>
+<span class="fc" id="L49">            return result(true, &quot;VERIFIED_TRANSFER_AND_GROUND_WEIGHT&quot;, work);</span>
+<span class="nc" id="L50">        } catch (CertificateWork.Stop stop) { return new Verification(false, stop.getMessage(), work.used()); }</span>
+    }
+
+    private static ExactRational insertionEntry(MatrixProductStates.Problem source, int row, int column, CertificateWork work) {
+<span class="fc" id="L54">        int d = source.chain().onSiteDimension();</span>
+<span class="fc" id="L55">        var result = ZERO;</span>
+<span class="fc bfc" id="L56" title="All 4 branches covered.">        for (int ket = 0; ket &lt; d * d; ket++) for (int bra = 0; bra &lt; d * d; bra++) {</span>
+<span class="fc" id="L57">            var h = work.check(source.chain().localProjector().get(ket).get(bra));</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">            if (!h.isZero()) result = work.add(result, work.mul(h, pairContraction(source.state(), ket, bra, row, column, work)));</span>
+        }
+<span class="fc" id="L60">        return result;</span>
+    }
+
+    private static ExactRational pairContraction(MatrixProductStates.State state, int ket, int bra, int row, int column, CertificateWork work) {
+<span class="fc" id="L64">        int b = state.bondDimension(); int d = state.tensors().size(); var tensors = state.tensors();</span>
+<span class="fc" id="L65">        var result = ZERO;</span>
+<span class="fc bfc" id="L66" title="All 4 branches covered.">        for (int x = 0; x &lt; b; x++) for (int y = 0; y &lt; b; y++) {</span>
+<span class="fc" id="L67">            var left = work.mul(tensors.get(ket / d).get(row / b).get(x), tensors.get(ket % d).get(x).get(column / b));</span>
+<span class="fc" id="L68">            var right = work.mul(tensors.get(bra / d).get(row % b).get(y), tensors.get(bra % d).get(y).get(column % b));</span>
+<span class="fc" id="L69">            result = work.add(result, work.mul(left, right));</span>
+        }
+<span class="fc" id="L71">        return result;</span>
+    }
+
+    public static Verification verifyGroundFamily(LocalProjectorChains.Source chain, MatrixProductStates.State state,
+            MatrixProductStates.GroundFamily certificate, IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L76">        Objects.requireNonNull(chain); Objects.requireNonNull(state);</span>
+<span class="fc" id="L77">        var work = new CertificateWork(limits, cancellation);</span>
+        try {
+<span class="fc" id="L79">            long retained = 2L * MatrixProductStates.stateCells(state) + 2L * QuantumMatrices.cells(chain.localProjector().size())</span>
+<span class="pc bpc" id="L80" title="1 of 2 branches missed.">                + (certificate == null ? 0 : certificate.prefix().size()) + 32;</span>
+<span class="fc" id="L81">            MatrixProductStates.reserve(state, retained, work);</span>
+<span class="fc" id="L82">            MatrixProductStates.validateState(chain, state, work);</span>
+<span class="fc" id="L83">            QuantumMatrices.validateProjector(chain, work);</span>
+<span class="pc bpc" id="L84" title="3 of 6 branches missed.">            if (certificate == null || !chain.equals(certificate.chain()) || !state.equals(certificate.state())) return result(false, &quot;SOURCE_MISMATCH&quot;, work);</span>
+<span class="fc" id="L85">            int d = chain.onSiteDimension(); int b = state.bondDimension();</span>
+<span class="pc bpc" id="L86" title="2 of 4 branches missed.">            if (certificate.repeatedSymbol() &lt; 0 || certificate.repeatedSymbol() &gt;= d</span>
+<span class="pc bpc" id="L87" title="1 of 2 branches missed.">                    || certificate.minimumLength() &lt; Math.max(2, certificate.prefix().size())</span>
+<span class="pc bpc" id="L88" title="1 of 2 branches missed.">                    || work.check(certificate.multiplier()).isZero()) return result(false, &quot;INVALID_WORD_RECURRENCE&quot;, work);</span>
+<span class="pc bpc" id="L89" title="1 of 2 branches missed.">            if (!locallyAnnihilated(chain, state, work)) return result(false, &quot;LOCAL_ANNIHILATION_FAILED&quot;, work);</span>
+<span class="fc" id="L90">            var product = prefixProduct(state, certificate, work);</span>
+<span class="pc bpc" id="L91" title="1 of 2 branches missed.">            if (product == null) return result(false, &quot;INVALID_WORD_RECURRENCE&quot;, work);</span>
+<span class="pc bpc" id="L92" title="1 of 2 branches missed.">            if (QuantumMatrices.trace(product, work).isZero()) return result(false, &quot;INVALID_WORD_RECURRENCE&quot;, work);</span>
+<span class="pc bpc" id="L93" title="1 of 2 branches missed.">            if (!validRecurrence(state, certificate, product, work)) return result(false, &quot;INVALID_WORD_RECURRENCE&quot;, work);</span>
+            // trace(B A[s]^r)=lambda^r trace(B)!=0 for every r&gt;=0; every local term annihilates this MPS.
+<span class="fc" id="L95">            return result(true, &quot;VERIFIED_NONZERO_GROUND_STATE_ALL_LENGTHS&quot;, work);</span>
+<span class="nc" id="L96">        } catch (CertificateWork.Stop stop) { return new Verification(false, stop.getMessage(), work.used()); }</span>
+    }
+
+    private static boolean locallyAnnihilated(LocalProjectorChains.Source chain, MatrixProductStates.State state, CertificateWork work) {
+<span class="fc" id="L100">        int d = chain.onSiteDimension(); int b = state.bondDimension(); var tensors = state.tensors();</span>
+<span class="fc bfc" id="L101" title="All 4 branches covered.">        for (int row = 0; row &lt; d * d; row++) for (int index = 0; index &lt; b * b; index++) {</span>
+<span class="fc" id="L102">            var annihilated = ZERO;</span>
+<span class="fc bfc" id="L103" title="All 4 branches covered.">            for (int col = 0; col &lt; d * d; col++) for (int k = 0; k &lt; b; k++) annihilated = work.add(annihilated,</span>
+<span class="fc" id="L104">                work.mul(chain.localProjector().get(row).get(col), work.mul(tensors.get(col / d).get(index / b).get(k), tensors.get(col % d).get(k).get(index % b))));</span>
+<span class="pc bpc" id="L105" title="1 of 2 branches missed.">            if (!annihilated.isZero()) return false;</span>
+        }
+<span class="fc" id="L107">        return true;</span>
+    }
+
+    private static ExactRational[][] prefixProduct(MatrixProductStates.State state, MatrixProductStates.GroundFamily certificate, CertificateWork work) {
+<span class="fc" id="L111">        var product = QuantumMatrices.zero(state.bondDimension(), work);</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">        for (int i = 0; i &lt; product.length; i++) product[i][i] = ONE;</span>
+<span class="pc bpc" id="L113" title="1 of 2 branches missed.">        for (int symbol : certificate.prefix()) {</span>
+<span class="nc" id="L114">            work.charge(1);</span>
+<span class="nc bnc" id="L115" title="All 4 branches missed.">            if (symbol &lt; 0 || symbol &gt;= state.tensors().size()) return null;</span>
+<span class="nc" id="L116">            product = QuantumMatrices.multiply(product, QuantumMatrices.array(state.tensors().get(symbol), work), work);</span>
+<span class="nc" id="L117">        }</span>
+<span class="fc" id="L118">        return product;</span>
+    }
+
+    private static boolean validRecurrence(MatrixProductStates.State state, MatrixProductStates.GroundFamily certificate,
+            ExactRational[][] product, CertificateWork work) {
+<span class="fc" id="L123">        int b = state.bondDimension();</span>
+<span class="fc bfc" id="L124" title="All 4 branches covered.">        for (int i = 0; i &lt; b; i++) for (int j = 0; j &lt; b; j++) {</span>
+<span class="fc" id="L125">            var extended = ZERO;</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">            for (int k = 0; k &lt; b; k++) extended = work.add(extended,</span>
+<span class="fc" id="L127">                work.mul(product[i][k], state.tensors().get(certificate.repeatedSymbol()).get(k).get(j)));</span>
+<span class="pc bpc" id="L128" title="1 of 2 branches missed.">            if (!extended.equals(work.mul(certificate.multiplier(), product[i][j]))) return false;</span>
+        }
+<span class="fc" id="L130">        return true;</span>
+    }
+    private static Verification result(boolean valid, String reason, CertificateWork work) {
+<span class="fc" id="L133">        work.charge(0); return new Verification(valid, reason, work.used());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

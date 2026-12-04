@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>LatticeEnergyVerifier.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.materials</a> &gt; <span class="el_source">LatticeEnergyVerifier.java</span></div><h1>LatticeEnergyVerifier.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.materials;
+
+import static de.regelsuche.scalar.ExactRational.*;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import java.util.Objects;
+import java.util.function.BooleanSupplier;
+
+/** Recomputes by square shells, checks the analytic remainder and binds every comparison to its source. */
+public final class LatticeEnergyVerifier {
+    private LatticeEnergyVerifier() {}
+<span class="fc" id="L13">    public record Verification(boolean valid, String reason, long work) {}</span>
+
+    /** Checks class membership and the explicit dependency; does not establish the external theorem. */
+    public static Verification verifyObstruction(LatticeEnergySearch.Potential source, LatticeEnergySearch.ConditionalObstruction certificate,
+            IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L18">        Objects.requireNonNull(source);</span>
+<span class="fc" id="L19">        var work = new CertificateWork(limits, cancellation);</span>
+        try {
+<span class="fc" id="L21">            work.cells(6L * source.terms().size() + 16);</span>
+<span class="pc bpc" id="L22" title="2 of 4 branches missed.">            if (certificate == null || !source.equals(certificate.source())) return result(false, &quot;SOURCE_MISMATCH&quot;, work);</span>
+<span class="pc bpc" id="L23" title="1 of 4 branches missed.">            if (!certificate.requiresExternalTheorem() || !LatticeEnergySearch.TRIANGULAR_THEOREM.equals(certificate.theorem()))</span>
+<span class="fc" id="L24">                return result(false, &quot;MISSING_EXTERNAL_THEOREM_DEPENDENCY&quot;, work);</span>
+<span class="fc bfc" id="L25" title="All 2 branches covered.">            for (var term : source.terms()) {</span>
+                // Every derivative is the original nonnegative coefficient times a positive rising factorial.
+<span class="pc bpc" id="L27" title="1 of 2 branches missed.">                if (work.check(term.coefficient()).signum() &lt; 0) return result(false, &quot;NOT_A_POSITIVE_MIXTURE&quot;, work);</span>
+<span class="fc" id="L28">            }</span>
+<span class="fc" id="L29">            return result(true, &quot;VERIFIED_CONDITIONAL_CLASS_IMPLICATION&quot;, work);</span>
+<span class="nc" id="L30">        } catch (CertificateWork.Stop stop) { return new Verification(false, stop.getMessage(), work.used()); }</span>
+    }
+
+    public static Verification verify(LatticeEnergySearch.Problem source, LatticeEnergySearch.Certificate certificate,
+            IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L35">        Objects.requireNonNull(source);</span>
+<span class="fc" id="L36">        var work = new CertificateWork(limits, cancellation);</span>
+        try {
+<span class="fc" id="L38">            work.cells(8L * source.potential().terms().size() + 64);</span>
+<span class="pc bpc" id="L39" title="1 of 2 branches missed.">            if (certificate == null) return result(false, &quot;MISSING_CERTIFICATE&quot;, work);</span>
+<span class="fc" id="L40">            LatticeEnergySearch.validate(source.lattice(), work);</span>
+<span class="fc bfc" id="L41" title="All 2 branches covered.">            for (var term : source.potential().terms()) work.check(term.coefficient());</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">            if (!source.equals(certificate.source())) return result(false, &quot;SOURCE_MISMATCH&quot;, work);</span>
+<span class="fc" id="L43">            work.check(certificate.lower()); work.check(certificate.upper());</span>
+<span class="pc bpc" id="L44" title="1 of 2 branches missed.">            if (source.radius() &gt; 1_000_000) throw new CertificateWork.Stop(&quot;PATCH_LIMIT&quot;);</span>
+<span class="fc" id="L45">            var lower = ZERO;</span>
+<span class="fc" id="L46">            var upper = ZERO;</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">            for (var term : source.potential().terms()) {</span>
+<span class="fc" id="L48">                var sum = ZERO;</span>
+<span class="fc bfc" id="L49" title="All 2 branches covered.">                for (int k = 1; k &lt;= source.radius(); k++) {</span>
+<span class="fc bfc" id="L50" title="All 4 branches covered.">                    for (int x = -k; x &lt;= k; x++) for (int y = -k; y &lt;= k; y++) {</span>
+<span class="fc" id="L51">                        work.charge(1);</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">                        if (Math.max(Math.abs(x), Math.abs(y)) != k) continue;</span>
+<span class="fc" id="L53">                        var rx = integer(x); var ry = integer(y);</span>
+<span class="fc" id="L54">                        var q = work.add(work.mul(rx, work.add(work.mul(source.lattice().a(), rx), work.mul(source.lattice().b(), ry))),</span>
+<span class="fc" id="L55">                            work.mul(ry, work.add(work.mul(source.lattice().b(), rx), work.mul(source.lattice().c(), ry))));</span>
+<span class="fc" id="L56">                        sum = work.add(sum, work.div(ONE, LatticeEnergySearch.power(q, term.exponent(), work)));</span>
+                    }
+                }
+<span class="fc" id="L59">                var tail = work.mul(work.div(integer(4), integer(term.exponent() - 1L)),</span>
+<span class="fc" id="L60">                    work.mul(LatticeEnergySearch.power(work.div(ONE, source.lattice().lowerEigenvalue()), term.exponent(), work),</span>
+<span class="fc" id="L61">                        LatticeEnergySearch.power(work.div(ONE, integer(source.radius())), 2L * term.exponent() - 2, work)));</span>
+<span class="fc" id="L62">                var a = work.mul(term.coefficient(), sum);</span>
+<span class="fc" id="L63">                var b = work.mul(term.coefficient(), work.add(sum, tail));</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">                lower = work.add(lower, a.compareTo(b) &lt; 0 ? a : b);</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">                upper = work.add(upper, a.compareTo(b) &gt; 0 ? a : b);</span>
+<span class="fc" id="L66">            }</span>
+<span class="pc bpc" id="L67" title="1 of 4 branches missed.">            boolean valid = certificate.lower().compareTo(lower) &lt;= 0 &amp;&amp; certificate.upper().compareTo(upper) &gt;= 0;</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">            return result(valid, valid ? &quot;VERIFIED_INFINITE_SUM&quot; : &quot;INVALID_ENCLOSURE&quot;, work);</span>
+<span class="nc" id="L69">        } catch (CertificateWork.Stop stop) { return new Verification(false, stop.getMessage(), work.used()); }</span>
+    }
+
+    public static Verification verifyDesign(LatticeEnergySearch.Request source, LatticeEnergySearch.Design design,
+            IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L74">        Objects.requireNonNull(source);</span>
+<span class="fc" id="L75">        var work = new CertificateWork(limits, cancellation);</span>
+        try {
+<span class="fc" id="L77">            long retained = 2L * LatticeEnergySearch.requestCells(source)</span>
+<span class="fc" id="L78">                + 16L * (source.competitors().size() + 1) + 8L * source.exponents().size();</span>
+<span class="fc" id="L79">            work.cells(retained);</span>
+<span class="fc" id="L80">            LatticeEnergySearch.validateRequest(source, work);</span>
+<span class="pc bpc" id="L81" title="2 of 4 branches missed.">            if (design == null || !source.equals(design.source())) return result(false, &quot;SOURCE_MISMATCH&quot;, work);</span>
+<span class="pc bpc" id="L82" title="1 of 2 branches missed.">            if (design.potential().terms().size() != source.exponents().size()</span>
+<span class="pc bpc" id="L83" title="1 of 2 branches missed.">                    || design.competitors().size() != source.competitors().size()) return result(false, &quot;DESIGN_SHAPE&quot;, work);</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">            for (int i = 0; i &lt; source.exponents().size(); i++) {</span>
+<span class="fc" id="L85">                var term = design.potential().terms().get(i);</span>
+<span class="fc" id="L86">                work.check(term.coefficient());</span>
+<span class="fc" id="L87">                boolean member = false;</span>
+<span class="fc bfc" id="L88" title="All 4 branches covered.">                for (var allowed : source.coefficientAlphabet()) { work.charge(1); if (allowed.equals(term.coefficient())) member = true; }</span>
+<span class="pc bpc" id="L89" title="2 of 4 branches missed.">                if (term.exponent() != source.exponents().get(i) || !member) return result(false, &quot;OUTSIDE_COEFFICIENT_GRAMMAR&quot;, work);</span>
+            }
+<span class="fc" id="L91">            var target = verify(new LatticeEnergySearch.Problem(source.target(), design.potential(), source.radius()),</span>
+<span class="fc" id="L92">                design.target(), work.remainingLimits(retained), cancellation);</span>
+<span class="fc" id="L93">            work.chargeCompleted(target.work());</span>
+<span class="pc bpc" id="L94" title="1 of 2 branches missed.">            if (!target.valid()) return result(false, &quot;TARGET_&quot; + target.reason(), work);</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">            for (int i = 0; i &lt; source.competitors().size(); i++) {</span>
+<span class="fc" id="L96">                var certificate = design.competitors().get(i);</span>
+<span class="fc" id="L97">                var checked = verify(new LatticeEnergySearch.Problem(source.competitors().get(i), design.potential(), source.radius()),</span>
+<span class="fc" id="L98">                    certificate, work.remainingLimits(retained), cancellation);</span>
+<span class="fc" id="L99">                work.chargeCompleted(checked.work());</span>
+<span class="pc bpc" id="L100" title="1 of 2 branches missed.">                if (!checked.valid()) return result(false, &quot;COMPETITOR_&quot; + checked.reason(), work);</span>
+<span class="pc bpc" id="L101" title="1 of 2 branches missed.">                if (work.sub(certificate.lower(), design.target().upper()).compareTo(source.requiredMargin()) &lt; 0)</span>
+<span class="nc" id="L102">                    return result(false, &quot;INSUFFICIENT_MARGIN&quot;, work);</span>
+            }
+<span class="fc" id="L104">            return result(true, &quot;VERIFIED_DECLARED_COMPETITORS&quot;, work);</span>
+<span class="nc" id="L105">        } catch (CertificateWork.Stop stop) { return new Verification(false, stop.getMessage(), work.used()); }</span>
+    }
+    private static Verification result(boolean valid, String reason, CertificateWork work) {
+<span class="fc" id="L108">        work.charge(0); return new Verification(valid, reason, work.used());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

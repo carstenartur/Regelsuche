@@ -78,7 +78,7 @@ public final class OperatorResidualSearch {
 <span class="fc" id="L78">            Predictor.SUPPLIED, plan.correction().map(f -&gt; f.lift().columns()).orElse(0), null, checks));</span>
     }
 
-    private static ExactMatrixExpression predictor(PolynomialMatrix source, Predictor kind, OperatorChecks checks) {
+    static ExactMatrixExpression predictor(PolynomialMatrix source, Predictor kind, OperatorChecks checks) {
 <span class="fc bfc" id="L82" title="All 2 branches covered.">        if (kind == Predictor.IDENTITY) return new ExactMatrixExpression.Identity(source.rows());</span>
 <span class="pc bpc" id="L83" title="1 of 4 branches missed.">        var matrix = checks.matrix(source.rows(), source.columns(), (row, column) -&gt; switch (kind) {</span>
 <span class="fc" id="L84">            case ZERO -&gt; Polynomial.zero();</span>
@@ -90,7 +90,7 @@ public final class OperatorResidualSearch {
     }
 
     /** R=C*V: C consists of original pivot columns, V of the nonzero rows of RREF(R). */
-    private static Optional&lt;Factors&gt; factorResidual(PolynomialMatrix source, PolynomialMatrix predictor,
+    static Optional&lt;Factors&gt; factorResidual(PolynomialMatrix source, PolynomialMatrix predictor,
                                                      OperatorChecks checks) {
 <span class="fc" id="L95">        int rows = source.rows();</span>
 <span class="fc" id="L96">        int columns = source.columns();</span>
@@ -137,7 +137,7 @@ public final class OperatorResidualSearch {
 <span class="fc" id="L137">        return Optional.of(new Factors(lift, coordinates));</span>
     }
 
-    private static ExactRational rational(Polynomial value, OperatorChecks checks) {
+    static ExactRational rational(Polynomial value, OperatorChecks checks) {
 <span class="fc" id="L141">        checks.work.charge(1);</span>
 <span class="fc bfc" id="L142" title="All 2 branches covered.">        if (value.isZero()) return ExactRational.ZERO;</span>
 <span class="fc" id="L143">        var coefficient = value.terms().values().iterator().next();</span>

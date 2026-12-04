@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>LocalProjectorChains.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.quantum</a> &gt; <span class="el_source">LocalProjectorChains.java</span></div><h1>LocalProjectorChains.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.quantum;
+
+import static de.regelsuche.scalar.ExactRational.*;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.math.algorithms.positivity.FiniteSpectralGap;
+import de.regelsuche.scalar.ExactRational;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
+
+/** Searches exact finite-size projector criteria and derives positive-spectrum bounds for every large ring. */
+public final class LocalProjectorChains {
+    private LocalProjectorChains() {}
+    /** Every edge coupling may vary independently in [lowerCoupling,upperCoupling]. */
+    public record Source(int onSiteDimension, List&lt;List&lt;ExactRational&gt;&gt; localProjector,
+                         ExactRational lowerCoupling, ExactRational upperCoupling) {
+<span class="fc" id="L20">        public Source {</span>
+<span class="fc" id="L21">            Objects.requireNonNull(localProjector); Objects.requireNonNull(lowerCoupling); Objects.requireNonNull(upperCoupling);</span>
+<span class="pc bpc" id="L22" title="2 of 4 branches missed.">            if (onSiteDimension &lt; 2 || (long) onSiteDimension * onSiteDimension != localProjector.size()</span>
+<span class="pc bpc" id="L23" title="2 of 4 branches missed.">                    || lowerCoupling.signum() &lt;= 0 || lowerCoupling.compareTo(upperCoupling) &gt; 0)</span>
+<span class="nc" id="L24">                throw new IllegalArgumentException(&quot;INVALID_CHAIN_SOURCE&quot;);</span>
+<span class="pc bpc" id="L25" title="1 of 4 branches missed.">            for (var row : localProjector) if (row.size() != localProjector.size()) throw new IllegalArgumentException(&quot;LOCAL_MATRIX_SHAPE&quot;);</span>
+<span class="fc" id="L26">            localProjector = QuantumMatrices.copy(localProjector);</span>
+<span class="fc" id="L27">        }</span>
+    }
+    /** Does not assert a nonzero ground space; that needs a separately checked state witness. */
+    public record Certificate(Source source, int clusterSites, FiniteSpectralGap.Certificate localGap,
+                              ExactRational uniformGap, int minimumLength) {
+<span class="fc" id="L32">        public Certificate { Objects.requireNonNull(source); Objects.requireNonNull(localGap); Objects.requireNonNull(uniformGap); }</span>
+    }
+<span class="fc" id="L34">    public record Result(Optional&lt;Certificate&gt; certificate, boolean complete, String reason, long work, int candidatesChecked) {}</span>
+
+    public static Result search(Source source, List&lt;Integer&gt; clusterSizes, List&lt;ExactRational&gt; candidateGaps,
+            int maximumCandidates, IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L38">        Objects.requireNonNull(source); Objects.requireNonNull(clusterSizes); Objects.requireNonNull(candidateGaps);</span>
+<span class="pc bpc" id="L39" title="1 of 2 branches missed.">        if (maximumCandidates &lt; 1) throw new IllegalArgumentException(&quot;INVALID_CANDIDATE_LIMIT&quot;);</span>
+<span class="fc" id="L40">        var work = new CertificateWork(limits, cancellation);</span>
+<span class="fc" id="L41">        int checked = 0;</span>
+<span class="fc" id="L42">        Certificate best = null;</span>
+        try {
+<span class="fc" id="L44">            long sourceCells = QuantumMatrices.cells(source.localProjector().size()) + 8;</span>
+<span class="fc" id="L45">            long inputs = sourceCells + 3L * (clusterSizes.size() + candidateGaps.size());</span>
+<span class="fc" id="L46">            work.cells(inputs);</span>
+<span class="fc" id="L47">            work.charge(inputs);</span>
+<span class="fc" id="L48">            var sizes = List.copyOf(clusterSizes); var gaps = List.copyOf(candidateGaps);</span>
+<span class="fc" id="L49">            QuantumMatrices.validateProjector(source, work);</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">            for (int sites : sizes) {</span>
+<span class="pc bpc" id="L51" title="1 of 2 branches missed.">                if (sites &lt; 3) throw new IllegalArgumentException(&quot;CLUSTER_TOO_SHORT&quot;);</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">                for (var gap : gaps) {</span>
+<span class="fc" id="L53">                    work.charge(1); work.check(gap);</span>
+<span class="pc bpc" id="L54" title="1 of 2 branches missed.">                    if (gap.signum() &lt;= 0) throw new IllegalArgumentException(&quot;NONPOSITIVE_LOCAL_GAP&quot;);</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">                    if (checked == maximumCandidates) throw new CertificateWork.Stop(&quot;CANDIDATE_LIMIT&quot;);</span>
+<span class="fc" id="L56">                    checked++;</span>
+<span class="fc" id="L57">                    var numerator = work.sub(work.mul(integer(sites - 1L), gap), ONE);</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">                    if (numerator.signum() &lt;= 0) continue;</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">                    long retained = inputs + (best == null ? 0 : certificateCells(best));</span>
+<span class="fc" id="L60">                    int n = QuantumMatrices.dimension(source.onSiteDimension(), sites, retained, work);</span>
+<span class="fc" id="L61">                    var matrix = cluster(source, sites, n, work);</span>
+<span class="fc" id="L62">                    var finite = FiniteSpectralGap.certify(new FiniteSpectralGap.Problem(matrix, gap),</span>
+<span class="fc" id="L63">                        work.remainingLimits(retained + 3L * QuantumMatrices.cells(n)), cancellation);</span>
+<span class="fc" id="L64">                    work.chargeCompleted(finite.work());</span>
+<span class="pc bpc" id="L65" title="1 of 2 branches missed.">                    if (finite.status() == FiniteSpectralGap.Status.UNAVAILABLE) throw new CertificateWork.Stop(finite.reason());</span>
+<span class="pc bpc" id="L66" title="1 of 2 branches missed.">                    if (finite.certificate().isEmpty()) continue;</span>
+<span class="fc" id="L67">                    var uniform = work.mul(source.lowerCoupling(), work.div(numerator, integer(sites - 2L)));</span>
+<span class="fc" id="L68">                    var certificate = new Certificate(source, sites, finite.certificate().orElseThrow(), uniform, 2 * sites - 1);</span>
+<span class="fc" id="L69">                    var verified = LocalProjectorChainVerifier.verify(source, certificate,</span>
+<span class="fc" id="L70">                        work.remainingLimits(retained + 6L * QuantumMatrices.cells(n)), cancellation);</span>
+<span class="fc" id="L71">                    work.chargeCompleted(verified.work());</span>
+<span class="pc bpc" id="L72" title="1 of 2 branches missed.">                    if (!verified.valid()) throw new CertificateWork.Stop(&quot;OUTPUT_&quot; + verified.reason());</span>
+<span class="pc bpc" id="L73" title="1 of 4 branches missed.">                    if (best == null || uniform.compareTo(best.uniformGap()) &gt; 0) best = certificate;</span>
+<span class="fc" id="L74">                }</span>
+<span class="fc" id="L75">            }</span>
+<span class="fc" id="L76">            work.charge(0);</span>
+<span class="fc" id="L77">            return new Result(Optional.ofNullable(best), true, &quot;COMPLETE_FINITE_CRITERION_SEARCH&quot;, work.used(), checked);</span>
+<span class="fc" id="L78">        } catch (CertificateWork.Stop stop) { return new Result(Optional.ofNullable(best), false, stop.getMessage(), work.used(), checked); }</span>
+    }
+    static long certificateCells(Certificate certificate) {
+<span class="fc" id="L81">        int n = certificate.localGap().source().matrix().size();</span>
+<span class="fc" id="L82">        return 3L * QuantumMatrices.cells(n) + 2L * n + QuantumMatrices.cells(certificate.source().localProjector().size()) + 16;</span>
+    }
+    private static List&lt;List&lt;ExactRational&gt;&gt; cluster(Source source, int sites, int n, CertificateWork work) {
+<span class="fc" id="L85">        var matrix = QuantumMatrices.zero(n, work);</span>
+<span class="fc" id="L86">        int d = source.onSiteDimension();</span>
+<span class="fc" id="L87">        int suffix = n / (d * d);</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">        for (int bond = 0; bond &lt; sites - 1; bond++) {</span>
+<span class="fc" id="L89">            int prefixCount = n / (d * d * suffix);</span>
+<span class="fc bfc" id="L90" title="All 4 branches covered.">            for (int prefix = 0; prefix &lt; prefixCount; prefix++) for (int rest = 0; rest &lt; suffix; rest++)</span>
+<span class="fc bfc" id="L91" title="All 4 branches covered.">                for (int a = 0; a &lt; d * d; a++) for (int b = 0; b &lt; d * d; b++) {</span>
+<span class="fc" id="L92">                    int row = (prefix * d * d + a) * suffix + rest;</span>
+<span class="fc" id="L93">                    int col = (prefix * d * d + b) * suffix + rest;</span>
+<span class="fc" id="L94">                    matrix[row][col] = work.add(matrix[row][col], source.localProjector().get(a).get(b));</span>
+                }
+<span class="fc" id="L96">            suffix /= d;</span>
+        }
+<span class="fc" id="L98">        return QuantumMatrices.freeze(matrix, work);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
