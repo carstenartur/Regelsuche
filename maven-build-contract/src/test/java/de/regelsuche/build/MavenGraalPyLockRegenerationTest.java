@@ -1,9 +1,13 @@
 package de.regelsuche.build;
 
+import static de.regelsuche.build.MavenPomTestSupport.directChild;
+import static de.regelsuche.build.MavenPomTestSupport.directChildText;
+import static de.regelsuche.build.MavenPomTestSupport.parse;
 import static de.regelsuche.build.MavenPomTestSupport.repositoryRoot;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -14,6 +18,10 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
+import javax.xml.XMLConstants;
+import javax.xml.transform.TransformerFactory;
+import javax.xml.transform.dom.DOMSource;
+import javax.xml.transform.stream.StreamResult;
 import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.lib.ObjectId;
 import org.eclipse.jgit.lib.Repository;
@@ -23,6 +31,8 @@ import org.eclipse.jgit.treewalk.TreeWalk;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.junit.jupiter.api.io.TempDir;
+import org.w3c.dom.Element;
+import org.w3c.dom.Node;
 
 /** Keeps lock regeneration and byte-exact acceptance in the checkout, not CI shell code. */
 class MavenGraalPyLockRegenerationTest {
@@ -61,6 +71,25 @@ class MavenGraalPyLockRegenerationTest {
     }
 
     @Test
+    void isolatesOnlyTheUnbuiltJavaCoreDependency() throws Exception {
+        Path source = repositoryRoot().resolve(MODULE + "/pom.xml");
+        Path candidate = temporary.resolve("pom.xml");
+        writeLockProjectPom(source, candidate);
+
+        Element original = parse(source).getDocumentElement();
+        Element isolated = parse(candidate).getDocumentElement();
+        Element dependencies = directChild(original, "dependencies");
+        Element core = findCoreDependency(dependencies);
+        dependencies.removeChild(core);
+        // All other declarations, including the parent, plugin and package pins,
+        // are copied from the real module rather than maintained as a second configuration.
+        assertTrue(original.isEqualNode(isolated),
+            "only the unbuilt Java core dependency may be removed");
+        assertThrows(AssertionError.class, () -> writeLockProjectPom(candidate,
+            temporary.resolve("invalid.xml")));
+    }
+
+    @Test
     @EnabledIfSystemProperty(named = "regelsuche.graalpy.verifyLock", matches = "true")
     void regeneratesChangedLockFromFreshMavenProject() throws Exception {
         Path root = repositoryRoot();
@@ -70,12 +99,15 @@ class MavenGraalPyLockRegenerationTest {
             return;
         }
 
-        // Copy the actual build descriptors without the lock or any previous virtual environment.
+        // The plugin resolves compile dependencies before locking Python packages.
+        // The isolated authority runs before the project's Java core is installed.
         Files.createDirectories(temporary.resolve(MODULE));
         Files.createDirectories(temporary.resolve(".mvn"));
-        for (String file : List.of("pom.xml", MODULE + "/pom.xml", ".mvn/maven.config")) {
+        for (String file : List.of("pom.xml", ".mvn/maven.config")) {
             Files.copy(root.resolve(file), temporary.resolve(file));
         }
+        writeLockProjectPom(root.resolve(MODULE + "/pom.xml"),
+            temporary.resolve(MODULE + "/pom.xml"));
         Path candidate = temporary.resolve(LOCK);
         assertFalse(Files.exists(candidate), "regeneration must start without a lock");
 
@@ -107,6 +139,34 @@ class MavenGraalPyLockRegenerationTest {
         }
         assertArrayEquals(expected, Files.readAllBytes(root.resolve(LOCK)),
             "the checkout lock must not be modified");
+    }
+
+    private static void writeLockProjectPom(Path source, Path target) throws Exception {
+        var document = parse(source);
+        Element dependencies = directChild(document.getDocumentElement(), "dependencies");
+        dependencies.removeChild(findCoreDependency(dependencies));
+        TransformerFactory factory = TransformerFactory.newInstance();
+        factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+        factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
+        factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_STYLESHEET, "");
+        factory.newTransformer().transform(new DOMSource(document),
+            new StreamResult(target.toFile()));
+    }
+
+    private static Element findCoreDependency(Element dependencies) {
+        assertNotNull(dependencies, "module dependencies");
+        Element core = null;
+        for (Node node = dependencies.getFirstChild(); node != null; node = node.getNextSibling()) {
+            if (node instanceof Element dependency
+                    && "dependency".equals(dependency.getLocalName())
+                    && "io.github.carstenartur".equals(directChildText(dependency, "groupId"))
+                    && "regelsuche-core".equals(directChildText(dependency, "artifactId"))) {
+                assertTrue(core == null, "duplicate core dependency");
+                core = dependency;
+            }
+        }
+        assertNotNull(core, "expected exactly one unbuilt core dependency");
+        return core;
     }
 
     private static boolean changedSinceBase(Path root, String base, byte[] current)
