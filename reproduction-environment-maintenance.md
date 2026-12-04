@@ -11,7 +11,7 @@ it cannot change the meaning of existing artifacts or receipts.
 | --- | --- |
 | `Dockerfile`, `Dockerfile.autopilot`, `Dockerfile.comparative-benchmarks`, `Dockerfile.external-polynomial`, `Dockerfile.external-proofs`, `Dockerfile.external-python`, `Dockerfile.proof`, `Dockerfile.release-readiness` | Routine Dependabot Docker updates, with the existing Java-major restriction and exact image-policy review |
 | `Dockerfile.visual-regression` | Routine Docker updates, with the existing Playwright dependency/image equality contract |
-| `Dockerfile.target-free-held-out-reproduction`, `reproduction/Dockerfile.reproduction`, `reproduction/environments/v2/Dockerfile.reproduction`, `reproduction/environments/v3/Dockerfile.reproduction` | Explicit versioned reproduction-environment migration |
+| `Dockerfile.target-free-held-out-reproduction`, `reproduction/Dockerfile.reproduction`, `reproduction/environments/v2/Dockerfile.reproduction`, `reproduction/environments/v3/Dockerfile.reproduction`, `reproduction/environments/v4/Dockerfile.reproduction` | Explicit versioned reproduction-environment migration |
 | `Dockerfile.safe-runtime-qualification` | Explicit versioned public runtime reproduction migration; same pinned base image, separate public qualification authority |
 
 The current v1 reproduction image is
@@ -25,7 +25,7 @@ schema byte identities from `fc55f6cffe5d69bd2e517d0e36bdb0d5f5de4812`. This add
 two identities without editing any of the five earlier retained files. It does
 not reopen the historical experiments or change the fixed public case manifest.
 
-`.github/dependabot.yml` excludes the five frozen definitions through literal
+`.github/dependabot.yml` excludes the six frozen definitions through literal
 `exclude-paths` entries on the root Docker job. GitHub documents these as file
 or directory exclusions relative to the update entry's directory, distinct
 from dependency-name `ignore` rules. Its Docker fetcher reads matching files
@@ -48,7 +48,7 @@ entries in `config/quality/container-image-policy.json` before qualification.
 
 `MavenFrozenReproductionEnvironmentContractTest` verifies the actual parsed
 Dependabot configuration and the declared Docker inventory. The current contract
-deliberately accepts one root Docker job and five literal exclusions. Additional
+deliberately accepts one root Docker job and six literal exclusions. Additional
 jobs, broader exclusions, dependency allow-lists, redirected targets or disabled
 routine Temurin updates require an explicit ownership review. The nine ordinary
 Dockerfiles remain eligible for maintenance.
@@ -61,7 +61,7 @@ formatting change fails. These byte identities are part of the historical
 environment contract; a migration adds identities instead of updating these
 expected hashes.
 
-The seven v1 files and the four files for each of v2 and v3 also have explicit
+The seven v1 files and the four files for each of v2, v3 and v4 also have explicit
 `text eol=lf` attributes. Their
 content-addressed bytes therefore survive a checkout with `core.autocrlf=true`.
 
@@ -84,17 +84,35 @@ inputs. They do not execute Dependabot's hosted service or regenerate scientific
 evidence. Full Gradle/`ciCheck`, Maven/product/Docker, JMH and SymPy qualification
 remain separate required authorities.
 
-## Current Gradle 9.9.2 toolchain transition
+## Current Gradle 9.9.3 toolchain transition
 
-New independent-reproduction artifacts use [v3](../reproduction/environments/v3/environment.json).
+New independent-reproduction artifacts use [v4](../reproduction/environments/v4/environment.json).
+The Gradle distribution SHA-256 is `4f2135b741f272acc88c168a52202a0a63fceee0cd61ee753da79694cd2b1e4b`, and the wrapper JAR remains
+`621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8`, both confirmed by the
+[official Gradle 9.9.3 release metadata](https://github.com/gradle/gradle-distributions/releases/tag/v9.9.3).
+The Temurin digest, supported architectures, runtime user and network policies
+remain unchanged. The student starter and external consumer use Gradle 9.9.3.
+
+The new descriptor records the v3 environment, Dockerfile and schema byte
+identities at `db151f1d6db4f3521f029a66603d2c99f8713ab2`. All v1–v3 files remain immutable.
+The verifier dispatches v1–v4 by artifact identity and exact receipt schema,
+including damaged manifests. Its checkout lifecycle tests cover cross-version
+receipt rejection, substituted descriptors and wrapper pins, and current-version
+artifact determinism. A fresh qualification is required before integration;
+no independent replay of historical experiments or new external attestation is
+claimed by the toolchain migration.
+
+## Retained Gradle 9.9.2 toolchain transition
+
+The previous independent-reproduction artifacts use [v3](../reproduction/environments/v3/environment.json).
 The v3 descriptor adds Gradle 9.9.2 while retaining the existing Temurin image,
 architectures, runtime user and network policies. The distribution checksum is
 `971fcd7150ca4ba04852c0b2ca0d2d0ab9468e14b03473eab19528809914c76b`, from the
 [official Gradle 9.9.2 release metadata](https://github.com/gradle/gradle-distributions/releases/tag/v9.9.2).
 The wrapper JAR remains bound to
 `621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8`.
-The active student starter and its external-consumer verifier require the same
-9.9.2 wrapper and copy its distribution checksum unchanged.
+The student starter and external-consumer verifier used the same 9.9.2 wrapper
+and copied its distribution checksum unchanged at that revision.
 
 The v3 descriptor, Dockerfile, artifact schema and receipt schema have new byte
 identities. Every frozen v1 and v2 file retains its original bytes. The v3
@@ -103,7 +121,7 @@ predecessor records the v2 descriptor, Dockerfile and schema identities at
 unavailable historical bundle. Replay still requires the original bundle or
 matching checkout and recorded inputs.
 
-The verifier selects v1, v2 or v3 from the artifact identity. A damaged manifest
+At the v3 revision, the verifier selected v1, v2 or v3 from the artifact identity. A damaged manifest
 uses the exact bundled receipt-schema bytes to retain that version's negative
 receipt. It rejects unknown versions, substituted descriptors, wrapper pins,
 schema bytes and receipts from another version. The existing lifecycle gate

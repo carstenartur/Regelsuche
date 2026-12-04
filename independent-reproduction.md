@@ -63,11 +63,11 @@ By default the checkout tasks create a
 only when the named Git tag resolves to the exact checked-out commit; the
 builder then emits `FROZEN_PUBLIC_RELEASE`.
 
-Current builds use the [v3 environment descriptor](../reproduction/environments/v3/environment.json).
-It binds the Gradle 9.9.2 wrapper, the existing Temurin base digest, the v3
-Dockerfile and both v3 schema hashes. Its predecessor entry identifies the frozen
-v2 descriptor and contracts. Retained v2 artifacts carry Gradle 9.9.1; retained
-v1 artifacts carry Gradle 9.7.1. Both keep their original schema and Dockerfile
+Current builds use the [v4 environment descriptor](../reproduction/environments/v4/environment.json).
+It binds the Gradle 9.9.3 wrapper, the existing Temurin base digest, the v4
+Dockerfile and both v4 schema hashes. Its predecessor entry identifies the frozen
+v3 descriptor and contracts. Retained v3, v2 and v1 artifacts carry Gradle 9.9.2,
+9.9.1 and 9.7.1 respectively; all retain their original schema and Dockerfile
 bytes. Verification selects the environment by artifact version, including the
 original receipt schema when a missing or corrupt manifest requires a negative
 receipt. See [reproduction environment maintenance](reproduction-environment-maintenance.md).
