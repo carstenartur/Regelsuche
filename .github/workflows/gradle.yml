@@ -177,6 +177,11 @@ jobs:
         with: { fetch-depth: 0 }
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with: { distribution: temurin, java-version: '25', verify-signature: true, cache: maven }
+      - name: Regenerate changed GraalPy lock and require exact parity
+        if: github.event_name == 'pull_request'
+        env:
+          LOCK_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: mvn --batch-mode --no-transfer-progress -pl maven-build-contract -Dtest=MavenGraalPyLockRegenerationTest -Dregelsuche.graalpy.verifyLock=true -Dregelsuche.graalpy.baseSha="$LOCK_BASE_SHA" test
       - name: Run the complete SymPy runtime suite with coverage inside the pinned worker
         run: mvn --batch-mode --no-transfer-progress -Pfull -pl regelsuche-math-sympy -am verify
       - name: Retain isolated SymPy runtime evidence
