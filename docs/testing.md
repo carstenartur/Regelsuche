@@ -328,7 +328,7 @@ Mess- und Auswertungsverträge, der zweite führt die frischen Messungen mit
 unveränderten Grenzwerten aus. JDK 25 und Maven 3.9 werden vorausgesetzt.
 
 ```bash
-mvn --batch-mode --no-transfer-progress -pl regelsuche-quality -Dtest=JmhWarmupMigrationTest,JmhRegressionV3VerifierTest,JmhPublicationTest,JmhAllocationReportMainTest,SympyFactorizationReportTest verify
+mvn --batch-mode --no-transfer-progress -pl regelsuche-quality -Dtest=JmhWarmupMigrationTest,JmhRegressionV3VerifierTest,JmhPublicationTest,JmhAllocationReportMainTest,SympyFactorizationReportTest verify &&
 mvn --batch-mode --no-transfer-progress --fail-at-end -Pjmh-qualification -pl regelsuche-jmh,regelsuche-sympy-jmh -am -DskipTests verify
 ```
 

@@ -63,6 +63,8 @@ class MavenSeparatedJmhDependencyGraphContractTest {
       assertTrue(job.contains(command), "CI must execute " + command);
       assertTrue(documentation.contains(command), "Document the direct Maven command: " + command);
     }
+    assertTrue(documentation.replace("\r\n", "\n").contains(replay + " &&\n" + measure),
+        "The second local command must not run when the first fails");
     assertFalse(documentation.contains("./gradlew verifyJmhBenchmark"));
     assertFalse(Files.exists(root.resolve("scripts/run-jmh-benchmark-verification.sh")));
   }
