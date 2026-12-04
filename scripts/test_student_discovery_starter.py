@@ -107,7 +107,7 @@ class StudentDiscoveryStarterTest(unittest.TestCase):
         except SystemExit as error:
             self.fail(f"the maintained checkout cannot generate its own starter: {error}")
         manifest = consumer.verify_generated_project_shape(self.output)
-        self.assertEqual("9.9.2", manifest["gradleWrapperVersion"])
+        self.assertEqual("9.9.3", manifest["gradleWrapperVersion"])
         for relative in starter.WRAPPER_FILES:
             self.assertEqual((repository / relative).read_bytes(),
                              (self.output / relative).read_bytes())

@@ -53,11 +53,11 @@ fi
 
 log "Validate frozen wrapper, container and executable inputs"
 grep -qx \
-  'distributionSha256Sum=971fcd7150ca4ba04852c0b2ca0d2d0ab9468e14b03473eab19528809914c76b' \
+  'distributionSha256Sum=4f2135b741f272acc88c168a52202a0a63fceee0cd61ee753da79694cd2b1e4b' \
   gradle/wrapper/gradle-wrapper.properties
 grep -qx \
   'FROM eclipse-temurin:25.0.3_9-jdk-noble@sha256:3eb81ed94d8c1a34422f19f8188548bdf02cae69c91d0328afdbb7abed90f617 AS build' \
-  reproduction/environments/v3/Dockerfile.reproduction
+  reproduction/environments/v4/Dockerfile.reproduction
 bash -n reproduction/reproduce.sh
 python3 -m py_compile \
   scripts/build-independent-reproduction-artifact.py \
@@ -112,7 +112,7 @@ import tarfile
 root = Path(sys.argv[1])
 archive = Path(sys.argv[2])
 manifest = json.loads((root / "artifact-manifest.json").read_text())
-assert manifest["schema"] == "regelsuche.independent-reproduction-artifact/v3"
+assert manifest["schema"] == "regelsuche.independent-reproduction-artifact/v4"
 assert manifest["artifactStatus"] == "DEVELOPMENT_READY_FOR_INDEPENDENT_EXECUTION"
 assert manifest["source"]["releaseTagStatus"] == "DEVELOPMENT_REVISION"
 assert manifest["externalAttestationStatus"] == "NOT_COLLECTED"
@@ -121,7 +121,7 @@ assert manifest["declaredEnvironment"]["javaImageIndexDigest"] == (
     "sha256:3eb81ed94d8c1a34422f19f8188548bdf02cae69c91d0328afdbb7abed90f617"
 )
 assert manifest["declaredEnvironment"]["gradleDistributionSha256"] == (
-    "971fcd7150ca4ba04852c0b2ca0d2d0ab9468e14b03473eab19528809914c76b"
+    "4f2135b741f272acc88c168a52202a0a63fceee0cd61ee753da79694cd2b1e4b"
 )
 with tarfile.open(archive, "r:gz") as bundle:
     names = [member.name for member in bundle.getmembers()]

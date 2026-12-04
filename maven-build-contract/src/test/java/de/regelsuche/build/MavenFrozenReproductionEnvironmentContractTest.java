@@ -44,12 +44,15 @@ class MavenFrozenReproductionEnvironmentContractTest {
         "reproduction/environments/v2/Dockerfile.reproduction";
     private static final String INDEPENDENT_V3_DOCKERFILE =
         "reproduction/environments/v3/Dockerfile.reproduction";
-    private static final String V3_DESCRIPTOR = "reproduction/environments/v3/environment.json";
+    private static final String INDEPENDENT_V4_DOCKERFILE =
+        "reproduction/environments/v4/Dockerfile.reproduction";
+    private static final String V4_DESCRIPTOR = "reproduction/environments/v4/environment.json";
     private static final String WRAPPER_PROPERTIES = "gradle/wrapper/gradle-wrapper.properties";
     private static final String WRAPPER_JAR = "gradle/wrapper/gradle-wrapper.jar";
     private static final Set<String> FROZEN_DOCKERFILES = Set.of(
         "Dockerfile.target-free-held-out-reproduction", "reproduction/Dockerfile.reproduction",
-        "Dockerfile.safe-runtime-qualification", INDEPENDENT_V2_DOCKERFILE, INDEPENDENT_V3_DOCKERFILE);
+        "Dockerfile.safe-runtime-qualification", INDEPENDENT_V2_DOCKERFILE, INDEPENDENT_V3_DOCKERFILE,
+        INDEPENDENT_V4_DOCKERFILE);
     // Original five v1 identities retained at 8afeda1a538c6726b0f6b8a6c8014dfcced0fbe2.
     // Additive public runtime definition/schema retained at fc55f6cffe5d69bd2e517d0e36bdb0d5f5de4812.
     // Future environments add a new version; they never replace these identities.
@@ -89,6 +92,16 @@ class MavenFrozenReproductionEnvironmentContractTest {
         "docs/schemas/regelsuche-independent-reproduction-receipt-v3.schema.json",
         "871e0d4a948b5e96b407ccef6c1a0a7c5217b75b2ec1a63c686ec667efa76048");
 
+    private static final Map<String, String> V4_SHA256 = Map.of(
+        INDEPENDENT_V4_DOCKERFILE,
+        "067ac4683481a5301d68082c9ba9dcb91600cd8944afea36b11bd564a7eee3d0",
+        "reproduction/environments/v4/environment.json",
+        "faf3a9fef42a182fff15a8ea6f7b2e5beaa7d2fbb3272a62c68e62997047d55b",
+        "docs/schemas/regelsuche-independent-reproduction-artifact-v4.schema.json",
+        "000ac60e2c4d851b387d2b6aa2590ad44b5627f251d5f0ca1de781254ece4458",
+        "docs/schemas/regelsuche-independent-reproduction-receipt-v4.schema.json",
+        "810b9e604096226f573023db33eb90da59f74ebe9740f8d8ebf9812d7bbfe56f");
+
     @Test
     void repositorySeparatesRoutineImagesFromFrozenV1Evidence() throws IOException {
         var result = evaluate(repositoryRoot());
@@ -99,7 +112,7 @@ class MavenFrozenReproductionEnvironmentContractTest {
     }
 
     @Test
-    void activeGradleWrapperMatchesFrozenV3EnvironmentBeforeExpensiveBuilds() throws IOException {
+    void activeGradleWrapperMatchesFrozenV4EnvironmentBeforeExpensiveBuilds() throws IOException {
         var violations = wrapperViolations(repositoryRoot());
         assertTrue(violations.isEmpty(), violations.toString());
     }
@@ -114,14 +127,14 @@ class MavenFrozenReproductionEnvironmentContractTest {
         assertTrue(lines.stream().anyMatch(line -> line.startsWith(key + "=")));
         Files.write(path, lines.stream().map(line -> line.startsWith(key + "=")
             ? key + "=unexpected" : line).toList());
-        assertEquals(List.of("v3 Gradle wrapper pin differs: " + key), wrapperViolations(temporary));
+        assertEquals(List.of("v4 Gradle wrapper pin differs: " + key), wrapperViolations(temporary));
     }
 
     @Test
     void changedGradleWrapperJarFailsPreflight(@TempDir Path temporary) throws IOException {
         wrapperFixture(temporary);
         Files.write(temporary.resolve(WRAPPER_JAR), new byte[] {1, 2, 3});
-        assertEquals(List.of("v3 Gradle wrapper JAR differs"), wrapperViolations(temporary));
+        assertEquals(List.of("v4 Gradle wrapper JAR differs"), wrapperViolations(temporary));
     }
 
     @Test
@@ -138,7 +151,7 @@ class MavenFrozenReproductionEnvironmentContractTest {
 
     private static void wrapperFixture(Path destination) throws IOException {
         Path root = repositoryRoot();
-        for (String relative : List.of(V3_DESCRIPTOR, WRAPPER_PROPERTIES, WRAPPER_JAR)) {
+        for (String relative : List.of(V4_DESCRIPTOR, WRAPPER_PROPERTIES, WRAPPER_JAR)) {
             Path target = destination.resolve(relative);
             Files.createDirectories(target.getParent());
             Files.copy(root.resolve(relative), target);
@@ -148,7 +161,7 @@ class MavenFrozenReproductionEnvironmentContractTest {
 
     private static List<String> wrapperViolations(Path root) throws IOException {
         List<String> violations = new ArrayList<>();
-        JsonNode descriptor = JSON.readTree(root.resolve(V3_DESCRIPTOR).toFile());
+        JsonNode descriptor = JSON.readTree(root.resolve(V4_DESCRIPTOR).toFile());
         Path properties = root.resolve(WRAPPER_PROPERTIES);
         if (!Files.isRegularFile(properties, LinkOption.NOFOLLOW_LINKS)) {
             violations.add("Gradle wrapper properties missing or unsafe");
@@ -173,7 +186,7 @@ class MavenFrozenReproductionEnvironmentContractTest {
                 "distributionSha256Sum", descriptor.required("gradleDistributionSha256").asText());
             for (String key : List.of("distributionUrl", "distributionSha256Sum")) {
                 if (!expected.get(key).equals(values.get(key))) {
-                    violations.add("v3 Gradle wrapper pin differs: " + key);
+                    violations.add("v4 Gradle wrapper pin differs: " + key);
                 }
             }
         }
@@ -181,7 +194,7 @@ class MavenFrozenReproductionEnvironmentContractTest {
         if (!Files.isRegularFile(jar, LinkOption.NOFOLLOW_LINKS)
                 || !descriptor.required("gradleWrapperJarSha256").asText()
                     .equals("sha256:" + sha256(Files.readAllBytes(jar)))) {
-            violations.add("v3 Gradle wrapper JAR differs");
+            violations.add("v4 Gradle wrapper JAR differs");
         }
         return List.copyOf(violations);
     }
@@ -225,7 +238,8 @@ class MavenFrozenReproductionEnvironmentContractTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"Dockerfile.target-free-held-out-reproduction", "reproduction/Dockerfile.reproduction",
-        "Dockerfile.safe-runtime-qualification", INDEPENDENT_V2_DOCKERFILE, INDEPENDENT_V3_DOCKERFILE})
+        "Dockerfile.safe-runtime-qualification", INDEPENDENT_V2_DOCKERFILE, INDEPENDENT_V3_DOCKERFILE,
+        INDEPENDENT_V4_DOCKERFILE})
     void removingAnyFrozenExclusionFailsClosed(String removed, @TempDir Path temporary)
             throws IOException {
         fixture(temporary);
@@ -304,7 +318,21 @@ class MavenFrozenReproductionEnvironmentContractTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"v2", "v3"})
+    @ValueSource(strings = {
+        INDEPENDENT_V4_DOCKERFILE, "reproduction/environments/v4/environment.json",
+        "docs/schemas/regelsuche-independent-reproduction-artifact-v4.schema.json",
+        "docs/schemas/regelsuche-independent-reproduction-receipt-v4.schema.json"})
+    void v4EnvironmentBytesAreFrozen(String relative, @TempDir Path temporary)
+            throws IOException {
+        fixture(temporary);
+        Path path = temporary.resolve(relative);
+        Files.writeString(path, Files.readString(path) + "\n");
+
+        assertViolation(temporary, "v4 bytes changed: " + relative);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"v2", "v3", "v4"})
     void imageAndPolicyUpdateCannotRedefineVersionedEnvironment(
             String version, @TempDir Path temporary) throws IOException {
         fixture(temporary);
@@ -402,7 +430,8 @@ class MavenFrozenReproductionEnvironmentContractTest {
         });
         for (String path : FROZEN_DOCKERFILES) {
             if (!policy.path(path).equals(JSON.createArrayNode().add(V1_IMAGE))) {
-                String version = INDEPENDENT_V3_DOCKERFILE.equals(path) ? "v3"
+                String version = INDEPENDENT_V4_DOCKERFILE.equals(path) ? "v4"
+                    : INDEPENDENT_V3_DOCKERFILE.equals(path) ? "v3"
                     : INDEPENDENT_V2_DOCKERFILE.equals(path) ? "v2" : "v1";
                 violations.add(version + " image policy changed: " + path);
             }
@@ -410,6 +439,7 @@ class MavenFrozenReproductionEnvironmentContractTest {
         checkFrozenBytes(root, V1_SHA256, "v1", violations);
         checkFrozenBytes(root, V2_SHA256, "v2", violations);
         checkFrozenBytes(root, V3_SHA256, "v3", violations);
+        checkFrozenBytes(root, V4_SHA256, "v4", violations);
         return new Evaluation(Set.copyOf(routine), List.copyOf(violations));
     }
 
@@ -430,6 +460,7 @@ class MavenFrozenReproductionEnvironmentContractTest {
         Set<String> paths = new TreeSet<>(V1_SHA256.keySet());
         paths.addAll(V2_SHA256.keySet());
         paths.addAll(V3_SHA256.keySet());
+        paths.addAll(V4_SHA256.keySet());
         paths.addAll(List.of(DEPENDABOT, IMAGE_POLICY, "Dockerfile"));
         for (String relative : paths) {
             Path target = destination.resolve(relative);

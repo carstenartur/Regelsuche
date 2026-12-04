@@ -19,11 +19,11 @@ import tempfile
 from typing import Any
 
 from independent_reproduction_environment import (
-    ARTIFACT_V3,
+    ARTIFACT_V4,
     DESCRIPTOR_SHA256,
-    DOCKERFILE_V3,
+    DOCKERFILE_V4,
     ENVIRONMENT_MODULE,
-    RECEIPT_V3,
+    RECEIPT_V4,
     checked_descriptor,
     repository_descriptor,
 )
@@ -184,13 +184,13 @@ def verify_frozen_sources(repository: Path) -> None:
     )
 
     dockerfile = require_regular_file(
-        repository / DOCKERFILE_V3,
+        repository / DOCKERFILE_V4,
         "reproduction Dockerfile",
     )
     dockerfile_lines = dockerfile.read_text(encoding="utf-8").splitlines()
     require(
         sha256_file(dockerfile) == descriptor["containerDefinitionSha256"],
-        "v3 reproduction Dockerfile bytes differ from the frozen contract",
+        "v4 reproduction Dockerfile bytes differ from the frozen contract",
     )
     require(bool(dockerfile_lines), "reproduction Dockerfile is empty")
     require(
@@ -257,7 +257,7 @@ def verify_artifact(
         "manifest Java image digest differs from frozen contract",
     )
     require(
-        manifest.get("schema") == ARTIFACT_V3
+        manifest.get("schema") == ARTIFACT_V4
         and environment.get("environmentDescriptorSha256") == DESCRIPTOR_SHA256
         and environment.get("gradleDistributionSha256")
         == repository_descriptor(repository)["gradleDistributionSha256"],
@@ -530,7 +530,7 @@ def verify_receipt(repository: Path, artifact: Path, receipt: Path) -> dict[str,
 def verify_receipt_version_dispatch(repository: Path, temporary: Path) -> None:
     """Damaged bundles retain their own version and never accept another version's receipt."""
     fixtures: list[tuple[Path, Path]] = []
-    for version in ("v1", "v2", "v3"):
+    for version in ("v1", "v2", "v3", "v4"):
         artifact = temporary / f"receipt-dispatch-{version}"
         (artifact / "schemas").mkdir(parents=True)
         shutil.copyfile(
@@ -582,6 +582,7 @@ def verify_source_environment_dispatch(repository: Path, temporary: Path) -> Non
         ("v1", "9.7.1", "acd53f1edaf02f1a8ff99879f8a34b302661a057d9b063ae9e35b552f804d20a"),
         ("v2", "9.9.1", "d8a18a7a841dd5df825d35a685fad6f2d7f12ac0c280e57b67c27b4a520ba228"),
         ("v3", "9.9.2", "971fcd7150ca4ba04852c0b2ca0d2d0ab9468e14b03473eab19528809914c76b"),
+        ("v4", "9.9.3", "4f2135b741f272acc88c168a52202a0a63fceee0cd61ee753da79694cd2b1e4b"),
     )
     common = (
         "gradlew", "settings.gradle", "gradle/wrapper/gradle-wrapper.jar",
@@ -608,7 +609,7 @@ def verify_source_environment_dispatch(repository: Path, temporary: Path) -> Non
             ):
                 members[relative] = (repository / relative).read_bytes()
             refs[ENVIRONMENT_MODULE] = {"sha256": sha256_file(repository / ENVIRONMENT_MODULE)}
-            other = "v2" if version == "v3" else "v3"
+            other = "v3" if version == "v4" else "v4"
             wrong_descriptor = (repository / f"reproduction/environments/{other}/environment.json").read_bytes()
             try:
                 checked_descriptor(wrong_descriptor, identity)
@@ -617,7 +618,7 @@ def verify_source_environment_dispatch(repository: Path, temporary: Path) -> Non
             else:
                 fail(f"{version} accepted the {other} descriptor")
 
-        alternate = versions[1] if version == "v3" else versions[2]
+        alternate = versions[2] if version == "v4" else versions[3]
         for wrapper_version, wrapper_checksum in ((gradle, checksum), alternate[1:]):
             members["gradle/wrapper/gradle-wrapper.properties"] = (
                 "distributionUrl=https\\://services.gradle.org/distributions/"
@@ -709,12 +710,12 @@ def verify_environment_negatives(repository: Path, artifact: Path, temporary: Pa
     for relative, verify_command, diagnostic in (
         (
             ENVIRONMENT_MODULE, command,
-            f"manifest v3 environment file is missing: {ENVIRONMENT_MODULE}",
+            f"manifest v4 environment file is missing: {ENVIRONMENT_MODULE}",
         ),
         (
             "source/regelsuche-source.tar.gz",
             [str(negative_root / "reproduce.sh"), "--verify-only"],
-            "v3 source archive is absent from the file inventory",
+            "v4 source archive is absent from the file inventory",
         ),
     ):
         original = artifact / relative
@@ -774,7 +775,7 @@ def verify_receipt_semantics(
     )
     first = verify_receipt(repository, artifact, first_path)
     second = verify_receipt(repository, artifact, second_path)
-    require(first["schema"] == second["schema"] == RECEIPT_V3, "receipt schema is not v3")
+    require(first["schema"] == second["schema"] == RECEIPT_V4, "receipt schema is not v4")
     require(
         first["reproductionStatus"] == "EXACT_BYTE_REPRODUCED",
         "first receipt is not exact",
@@ -852,7 +853,7 @@ def verify_receipt_semantics(
         expect_success=False,
     )
     corrupt = verify_receipt(repository, corrupt_root, corrupt_receipt)
-    require(corrupt["schema"] == RECEIPT_V3, "corrupt artifact lost v3 receipt identity")
+    require(corrupt["schema"] == RECEIPT_V4, "corrupt artifact lost v4 receipt identity")
     require(
         corrupt["reproductionStatus"] == "NOT_REPRODUCED",
         "unreadable manifest did not retain NOT_REPRODUCED",
@@ -877,11 +878,11 @@ def verify_receipt_semantics(
     )
     damaged = verify_receipt(repository, corrupt_root, missing_descriptor_receipt)
     require(
-        damaged["schema"] == RECEIPT_V3 and damaged["reproductionStatus"] == "NOT_REPRODUCED",
-        "missing descriptor must preserve the frozen v3 negative receipt",
+        damaged["schema"] == RECEIPT_V4 and damaged["reproductionStatus"] == "NOT_REPRODUCED",
+        "missing descriptor must preserve the frozen v4 negative receipt",
     )
     require(
-        any(message.startswith("invalid v3 reproduction environment descriptor:")
+        any(message.startswith("invalid v4 reproduction environment descriptor:")
             for message in damaged["semanticComparison"]["inputArtifactFailures"]),
         "missing descriptor diagnostic was lost",
     )
