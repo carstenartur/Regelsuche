@@ -81,6 +81,10 @@ class MavenGraalPyLockRegenerationTest {
         Element dependencies = directChild(original, "dependencies");
         Element core = findCoreDependency(dependencies);
         dependencies.removeChild(core);
+        // Removing the element leaves adjacent whitespace text nodes. The XML
+        // round trip coalesces them; normalize both trees without discarding text.
+        original.normalize();
+        isolated.normalize();
         // All other declarations, including the parent, plugin and package pins,
         // are copied from the real module rather than maintained as a second configuration.
         assertTrue(original.isEqualNode(isolated),
