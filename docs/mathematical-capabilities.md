@@ -1,6 +1,6 @@
 # Mathematische Funktionen: Quelle, Release und Oberfläche
 
-Stand: 2. Dezember 2026. Diese Seite beschreibt die **Verfügbarkeit** der
+Stand: 4. Dezember 2026. Diese Seite beschreibt die **Verfügbarkeit** der
 genannten Funktionen. Mathematische Verträge und ausgeführte Vergleiche stehen
 in den verlinkten Fachseiten; der [Strategien-Index](research/strategies.md)
 führt Hypothesen, Befunde und Folgerungen.
@@ -10,7 +10,7 @@ Der veröffentlichte Maven-Einstieg ist
 Dieser Checkout entwickelt `0.5.5-SNAPSHOT`. Ein Quellcode-Einstieg, eine
 vorhandene Demo und ein veröffentlichter Binärstand sind getrennte Aussagen.
 Ein eigener Build dieses Checkouts ist für die neuen APIs erforderlich.
-Die vierzehn [Mathematikbeispiele als Maven-Projekt](../examples/external-consumers/checked-math-java25/README.md)
+Die [Mathematikbeispiele als Maven-Projekt](../examples/external-consumers/checked-math-java25/README.md)
 bieten dafür einen vollständigen Installations- und Ausführungspfad. Das
 SDK-Paket enthält dieses Projekt mit einer an seine Archivversion gebundenen
 Konfiguration; ein erzeugtes Archiv ist noch keine Veröffentlichung.
@@ -45,12 +45,23 @@ Konfiguration; ein erzeugtes Archiv ist noch keine Veröffentlichung.
 | Rationale nichtkommutative Vergleiche und automatische Skalar-/Matrixzentrumssuche | `RationalFormulaComparison`, `RationalFormulaMatrixComparison`, `RationalFormulaCenterSearch` | `RationalFormulaSdk.compare`, `verifyComparison` | nein | begrenzte generische Zentrumssuche; Gleichheit auf gemeinsamem ursprünglichem Definitionsbereich in allen Matrixordnungen |
 | Exakte spektrale Batch-Reparatur rationaler Involutionen | `SpectralBatchRepair`, `SpectralBatchRepairVerifier`, `PreparedSpectralBatch` | `SpectralBatchSdk` | nein | ausführbares Java-Beispiel mit wechselnden Ausnahmeträgern, vollständigen Kosten und starker direkter Kontrolle |
 | Zusammengesetzte bilineare und lineare Suchpläne | `ComposedBilinearSearch`, `ComposedBilinearVerifier`, `ComposedBilinearPrepared` | `ComposedBilinearSdk` | nein | ausführbare U/V/W-Unterpläne mit gemeinsamem Budget und unabhängigem Gesamtprüfer |
+| Block- und Tensorstruktur mit exakter Residualreparatur entdecken | `StructuredOperatorSearch`, `PreparedOperator` | `StructuredOperatorSdk.discover` | nein | aus Quellkoordinaten gewonnene Faktoren, ganze Identitätsprüfung und ausgeführte Kostenkontrolle; [Vertrag](research/structured-operator-discovery.md) |
 | Primkörperfaktorisierung mit Vielfachheiten | `PrimeFieldMultiplicity` | `PrimeFieldFactorizationSdk` | nein | Java-/SDK-Aufruf unter der bestehenden Feld- und Arbeitsgrenze |
 | Vollständige Polynomfaktorisierung über großen Primmoduli | `BigPrimeField`, `LargePrimeFactorization`, `LargePrimeFactorizationVerifier` | zusätzliche `PrimeFieldFactorizationSdk.factor`-/`verify`-Überladungen | nein | echter `BigInteger`-Modulus; bei angenommener Primzahleigenschaft ausdrücklich bedingtes Ergebnis |
 | Parametrische schwach reversible Reaktionsnetze | `MassActionRealization`, `MassActionVerifier` | `MassActionSdk.discover`, `search`, `verify` | nein | affine Raten auf geschlossenen Boxen, begrenzte Trägersuche und unabhängige Vektorfeld-/Graphprüfung; Java-Beispiel |
 | Endlicher Mehrmarginaltransport und deterministische Gegenkontrolle | `FiniteTransport`, `FiniteTransportVerifier` | `FiniteTransportSdk.search`, `verify`, `compareDeterministic` | nein | exakte primale/duale Optima auf expliziten Trägern; vollständig begrenzte Zuordnungsenumeration; Java-Beispiel |
 | Garantierte endliche Informationsvergleiche | `FiniteInformation`, `FiniteInformationVerifier` | `FiniteInformationSdk.analyze`, `compare`, `verify` | nein | beliebige rationale Quellen und Kanäle, boolesche Beobachtungen, rationale Logarithmusintervalle; Java-Beispiel |
 | Endliche Spektrallücken mit Rangnachweis | `FiniteSpectralGap`, `FiniteSpectralGapVerifier` | `FiniteSpectralGapSdk.certify`, `search`, `verify` | nein | reelle rationale Matrizen und unabhängige LDL-Prüfung, keine Aussage über unendliche Systemgrößen; Java-Beispiel |
+| Rekursive Bäume mit Flussbeleg für alle Tiefen | `RecursiveTreeCapacity`, unabhängiger Prüfer | `RecursiveTreeSdk` | nein | begrenzte Verzweigungsgrammatik und exakte unendliche Reihen; [Beispiel](research/certified-family-design.md) |
+| Potentialentwurf mit unendlichen Gitterenergieschranken | `LatticeEnergySearch`, `LatticeEnergyVerifier` | `LatticeEnergySdk` | nein | exakte Restabschätzung, dichtegleiche Konkurrenten, sichtbare externe Theoremabhängigkeit; [Vertrag](research/certified-family-design.md) |
+| Uniforme Kettenlücken und komprimierte Grundzustände | `LocalProjectorChains`, `MatrixProductStates`, unabhängige Prüfer | `QuantumChainSdk` | nein | alle deklarierten Ringlängen/Kopplungen; rationale MPS-Synthese, Norm, Energie und Grundraumgewicht; [Vertrag](research/certified-family-design.md) |
+| Automatische trennende Polynombeobachtungen für Sprungprozesse | `JumpObservationSearch`, `JumpObservationVerifier` | `JumpObservationSdk.search`, `verify` | nein | gesamte nichtnegative Population; vollständige Gradgleichheit oder konkreter Trennzeuge; [ausführbares Beispiel](research/observation-synthesis.md) |
+| Boolesche Informationsbeobachtungen selbst synthetisieren | `InformationSynthesis`, `InformationSynthesisVerifier` | `InformationSynthesisSdk.search`, `verify` | nein | vollständige kleine Tabellenklasse, garantierte Optimumintervalle und getrennte Epsilon-/Striktheitsaussagen; [Vergleich](research/observation-synthesis.md) |
+| Binäre Signale mit geprüfter Kontinuumsleistung synthetisieren | `BinarySignalSearch`, `BinarySignalVerifier` | `BinarySignalSdk.search`, `verify` | nein | begrenzte vollständige Korrelationssuche und unabhängige Bernstein-Frequenzschranken; [Vertrag](research/certified-signal-design.md) |
+| Günstigere Polynomoperatoren mit garantierter Fehlergrenze | `PolynomialApproximationSearch`, `PolynomialApproximationVerifier`, `RationalHornerPlan` | `PolynomialApproximationSdk` | nein | Einzelmatrix oder ganze Eintragsbox, exakte rationale Anwendung mit Domänenprüfung; [Vertrag](research/certified-signal-design.md) |
+| Bedingte Rangintervalle und geprüfte Stichprobenspuren | `ConditionalCountSampler`, `ConstraintAdapters`, unabhängige Prüfer | `ConditionalCountSdk` | nein | Graphgrade und beschränkte Marginaltabellen; Zielgesetz nur bei fairen Bits und unzensierter Ausführung; [Vertrag](research/constrained-sampling-networks.md) |
+| Selektionsbewusste endliche Nulltests | `SelectionAwareNullTest`, `SelectionAwareNullVerifier` | `SelectionAwareNullSdk` | nein | vollständige Regelwahl auf jeder Nullkonfiguration; exakte rationale Tails, Stichproben nur empirisch; [Beispiel](research/constrained-sampling-networks.md) |
+| Reguläre Netzwerktopologien mit exakten Spektralschranken | `RegularGraphSearch`, `RegularGraphVerifier` | `RegularGraphSdk` | nein | erlaubte Kanten, rationale Kosten, unabhängiger Zulässigkeits- und endlicher Optimalitätsbeleg; [Beispiel](research/constrained-sampling-networks.md) |
 | Zyklische Energie-/Kreditzertifikate | `EnergyGame`, `EnergyGameVerifier` | `EnergyGameSdk` | nein | ausführbares Java-Beispiel; keine eigene Eingabemaske |
 
 Die bestehenden [Paarsummen-Demos](demo-gallery.md) ergänzen ihre kleine
@@ -60,6 +71,12 @@ Arbeitsmenge des quadratischen Referenzverfahrens; dieser große Referenzlauf
 wird nicht ausgeführt und es wird daraus keine gemessene Zeitersparnis abgeleitet.
 
 ## Verträge und Reproduktion
+
+- [Automatische Messgrößen- und Informationssuche](research/observation-synthesis.md).
+
+- [Signalsynthese und geprüfte Operatornäherungen](research/certified-signal-design.md).
+
+- [Rekursive Familien, Gitterenergien und komprimierte Zustände](research/certified-family-design.md), [quellengesteuerte Operatorstruktur](research/structured-operator-discovery.md).
 
 - [Reaktionen, Transport, Information und endliche Spektrallücken](research/cross-domain-certificates.md): Eingabeverträge, Beweise, Gegenproben und ausführbare SDK-Beispiele.
 

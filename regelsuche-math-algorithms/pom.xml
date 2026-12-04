@@ -38,14 +38,51 @@
           <skip>false</skip>
           <compileSourceRoots><compileSourceRoot>${project.build.sourceDirectory}</compileSourceRoot></compileSourceRoots>
           <outputDirectory>${project.build.directory}/strict-classes</outputDirectory>
-          <testIncludes><testInclude>**/SharedPower*.java</testInclude><testInclude>**/PrimeEvidence*.java</testInclude><testInclude>**/Quadratic*.java</testInclude><testInclude>**/ConflictMatching*.java</testInclude><testInclude>**/reactions/*.java</testInclude><testInclude>**/transport/*.java</testInclude><testInclude>**/information/*.java</testInclude><testInclude>**/FiniteSpectralGap*.java</testInclude></testIncludes>
+          <testIncludes>
+            <testInclude>**/SharedPower*.java</testInclude>
+            <testInclude>**/PrimeEvidence*.java</testInclude>
+            <testInclude>**/Quadratic*.java</testInclude>
+            <testInclude>**/ConflictMatching*.java</testInclude>
+            <testInclude>**/reactions/*.java</testInclude>
+            <testInclude>**/transport/*.java</testInclude>
+            <testInclude>**/information/*.java</testInclude>
+            <testInclude>**/FiniteSpectralGap*.java</testInclude>
+            <testInclude>**/signals/*.java</testInclude>
+            <testInclude>**/approximation/*.java</testInclude>
+            <testInclude>**/sampling/*.java</testInclude>
+            <testInclude>**/networks/*.java</testInclude>
+            <testInclude>**/trees/*.java</testInclude>
+            <testInclude>**/materials/*.java</testInclude>
+            <testInclude>**/quantum/*.java</testInclude>
+            <testInclude>**/StructuredOperator*.java</testInclude>
+            <testInclude>**/OperatorResidual*.java</testInclude>
+            <testInclude>**/PreparedOperator.java</testInclude>
+          </testIncludes>
           <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
         </configuration>
       </execution>
       <execution><id>shared-power-strict-tests</id><phase>process-test-classes</phase><goals><goal>testCompile</goal></goals>
         <configuration>
           <outputDirectory>${project.build.directory}/strict-test-classes</outputDirectory>
-          <testIncludes><testInclude>**/SharedPower*Test.java</testInclude><testInclude>**/PrimeEvidence*Test.java</testInclude><testInclude>**/Quadratic*Test.java</testInclude><testInclude>**/ConflictMatching*Test.java</testInclude><testInclude>**/reactions/*Test.java</testInclude><testInclude>**/transport/*Test.java</testInclude><testInclude>**/information/*Test.java</testInclude><testInclude>**/FiniteSpectralGap*Test.java</testInclude></testIncludes>
+          <testIncludes>
+            <testInclude>**/SharedPower*Test.java</testInclude>
+            <testInclude>**/PrimeEvidence*Test.java</testInclude>
+            <testInclude>**/Quadratic*Test.java</testInclude>
+            <testInclude>**/ConflictMatching*Test.java</testInclude>
+            <testInclude>**/reactions/*Test.java</testInclude>
+            <testInclude>**/transport/*Test.java</testInclude>
+            <testInclude>**/information/*Test.java</testInclude>
+            <testInclude>**/FiniteSpectralGap*Test.java</testInclude>
+            <testInclude>**/signals/*Test.java</testInclude>
+            <testInclude>**/approximation/*Test.java</testInclude>
+            <testInclude>**/sampling/*Test.java</testInclude>
+            <testInclude>**/networks/*Test.java</testInclude>
+            <testInclude>**/trees/*Test.java</testInclude>
+            <testInclude>**/materials/*Test.java</testInclude>
+            <testInclude>**/quantum/*Test.java</testInclude>
+            <testInclude>**/StructuredOperator*Test.java</testInclude>
+            <testInclude>**/OperatorResidual*Test.java</testInclude>
+          </testIncludes>
           <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
         </configuration>
       </execution>

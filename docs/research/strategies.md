@@ -80,6 +80,40 @@ lösen beim zusätzlich beobachteten Rohwert den Rückfall aus.
 - [`FiniteConstraintCounterTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/combinatorics/FiniteConstraintCounterTest.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/combinatorics/FiniteConstraintCounterTest.java | class FiniteConstraintCounterTest { -->
 - [`FiniteConstraintSdk.java`](../../regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/combinatorics/FiniteConstraintSdk.java#L15) <!-- strategy-code: regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/combinatorics/FiniteConstraintSdk.java | public final class FiniteConstraintSdk { -->
 
+## Bedingte Anzahlen in geprüfte Rangintervalle übersetzen
+
+- **Hypothese.** Exakte bedingte Anzahlen zerlegen eine endliche gewichtete Quelle in Rangintervalle und ermöglichen daraus eine nachvollziehbare Stichprobenspur.
+- **Umsetzungsstand.** `ConditionalCountSampler` nutzt den vorhandenen Zähler und dessen unabhängigen Prüfer für beide Kinder jedes Präfixes. Der eigene Prüfer bindet Quelle, Intervalle, Endgewicht und Rejektionsspur. Gradgraphen und explizit beschränkte Marginaltabellen werden unabhängig in boolesche Faktoren übersetzt.
+- **Befund.** Vollständige kleine Rang- und Partitionsorakel, achtzehn erzeugte Faktorsysteme, Graphgrade, Tabellen, Mutationen und Ressourcenstopps bestehen. Die 2×2-Tabelle mit allen Randsummen zwei hat drei zulässige Belegungen. Kodierung, Sampling samt interner Prüfung und separates Dekodieren/Prüfen kosten im Consumer 1.394, 107.141 und 40.001 Arbeitseinheiten. [Vertrag und Reproduktion](constrained-sampling-networks.md)
+- **Folgerung.** Der Beleg bestätigt Zulässigkeit und Spur. Das Zielgesetz folgt nur unter fairen unabhängigen Bits und unzensierter vollständiger Ausführung; rangabhängige Ressourcenabbrüche können die erfolgreichen Rückgaben verzerren.
+
+- [`ConditionalCountSampler.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sampling/ConditionalCountSampler.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sampling/ConditionalCountSampler.java | public final class ConditionalCountSampler { -->
+- [`ConditionalCountVerifier.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sampling/ConditionalCountVerifier.java#L16) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sampling/ConditionalCountVerifier.java | public final class ConditionalCountVerifier { -->
+- [`ConditionalCountSamplerTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/sampling/ConditionalCountSamplerTest.java#L20) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/sampling/ConditionalCountSamplerTest.java | class ConditionalCountSamplerTest { -->
+- [`ConstraintAdaptersTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/sampling/ConstraintAdaptersTest.java#L16) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/sampling/ConstraintAdaptersTest.java | class ConstraintAdaptersTest { -->
+
+## Regelwahl in der endlichen Nullverteilung wiederholen
+
+- **Hypothese.** Derselbe vollständige Regelvergleich auf jeder Nullkonfiguration berücksichtigt den Selektionsschritt innerhalb einer deklarierten endlichen Klasse.
+- **Umsetzungsstand.** Signierte ganzzahlige boolesche Monomsummen bilden die feste Regelklasse. Ein unabhängiger Prüfer rekonstruiert die vollständige gewichtete Nullverteilung in umgekehrter Reihenfolge. Unvollständige Läufe geben keinen exakten p-Wert aus; gelieferte Stichproben ergeben nur eine empirische Häufigkeit.
+- **Befund.** Im Zweiregelvergleich steigt der exakte Tail von 1/4 im festen Einzelregel-Kontrolltest auf 7/16 für das erneut gewählte Maximum. Die Arbeit einschließlich unabhängiger Prüfung beträgt 641 beziehungsweise 969 Einheiten. Ties, gewichtete Quellen, negative Koeffizienten und Quellmutationen sind geprüft. [Vertrag und Reproduktion](constrained-sampling-networks.md)
+- **Folgerung.** Korrektheit gilt für die gebundene Klasse und Nullquelle; zusätzliche nicht modellierte Auswahl der Klasse oder zensierte Stichproben bleiben außerhalb.
+
+- [`SelectionAwareNullTest.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sampling/SelectionAwareNullTest.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sampling/SelectionAwareNullTest.java | public final class SelectionAwareNullTest { -->
+- [`SelectionAwareNullVerifier.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sampling/SelectionAwareNullVerifier.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sampling/SelectionAwareNullVerifier.java | public final class SelectionAwareNullVerifier { -->
+- [`SelectionAwareNullTestTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/sampling/SelectionAwareNullTestTest.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/sampling/SelectionAwareNullTestTest.java | class SelectionAwareNullTestTest { -->
+
+## Reguläre Topologien mit exakten Spektralbelegen synthetisieren
+
+- **Hypothese.** Gradbedingungen, erlaubte Kanten, rationale Kosten und eine exakte Spektralrestriktion definieren eine vollständig prüfbare endliche Designklasse.
+- **Umsetzungsstand.** Gradgeprüfte Enumeration, exaktes LDL für `Bᵀ(sI−A²)B`, eigener Adjazenz-/Kosten-/Faktorisierungsprüfer und unabhängige vollständige Optimalitätsenumeration. Abbruch bewahrt nur bereits geprüfte Zulässigkeit.
+- **Befund.** Ein unabhängiges Teilmengen-/Determinantenorakel bestätigt auf sechs Knoten 70 kubische Graphen, 60 strikte Spektralkandidaten und Kostenminimum −1. Suche samt internen Prüfungen kostet 304.678 Arbeitseinheiten, die separate Optimalitätsprüfung 151.241. Weitere Grade, verbotene Kanten, Randfälle und winziger positiver Spielraum sind geprüft. [Vertrag und Reproduktion](constrained-sampling-networks.md)
+- **Folgerung.** Eine endliche Klasse kann vollständig optimiert werden; Größe, Kantenmenge und strikte beziehungsweise inklusive Spektralbedingung bleiben Teil des Vertrags. Kein allgemeiner großer-Netze- oder asymptotischer Anspruch.
+
+- [`RegularGraphSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/networks/RegularGraphSearch.java#L19) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/networks/RegularGraphSearch.java | public final class RegularGraphSearch { -->
+- [`RegularGraphVerifier.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/networks/RegularGraphVerifier.java#L18) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/networks/RegularGraphVerifier.java | public final class RegularGraphVerifier { -->
+- [`RegularGraphSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/networks/RegularGraphSearchTest.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/networks/RegularGraphSearchTest.java | class RegularGraphSearchTest { -->
+
 ## Zyklische Energiespiele durch lokale Kreditinvarianten prüfen
 
 - **Hypothese.** Nichtnegative Kredite und eine positionsabhängige Max-Strategie lassen sich durch lokale Kantenungleichungen für beliebig lange Pfade absichern.
@@ -938,6 +972,38 @@ Aus diesen Einzelfällen lässt sich kein allgemeiner Suchvorteil ableiten.
 - [`PreparedQuotientProductComparisonTest.java`](../../app/src/test/java/de/regelsuche/runtime/PreparedQuotientProductComparisonTest.java#L19) <!-- strategy-code: app/src/test/java/de/regelsuche/runtime/PreparedQuotientProductComparisonTest.java | class PreparedQuotientProductComparisonTest { -->
 
 
+## Binäre Signale mit ganzen Spektralintervallen entwerfen
+
+- **Hypothese.** Eine endliche quellgesteuerte Vorzeichensuche kann Korrelationsenergie minimieren und zugleich unabhängig geprüfte Frequenzschranken liefern.
+- **Umsetzungsstand.** `BinarySignalSearch` enumeriert alle vollständigen +/-1-Belegungen unter signierter Summen- und Wechselvorgabe. `BinarySignalVerifier` rekonstruiert Korrelationen und die Chebyshev-Identität und prüft die vollständige dyadische Bernstein-Überdeckung. Nur eine getrennte vollständige Enumeration bestätigt das endliche Optimum. Das SDK übernimmt Kandidaten- und Ressourcenetats.
+- **Befund.** Unabhängige vollständige Referenzen stimmen für Längen eins bis acht überein. Das Beispiel Länge sieben liefert Energie drei und Potenzintervall [1,787/80] bei 128 Kandidaten, 121947 Such- und 15848 erneuten Prüfeinheiten. Der balancierte Sechserfall mit zwei bis vier Wechseln liefert Energie sieben bei 64 Belegungen, davon 16 zulässig. [Vertrag und Reproduktion](certified-signal-design.md)
+- **Folgerung.** Für begrenzte endliche Signalentwürfe einsetzen. Ein Frequenzraster ersetzt keinen Kontinuumsbeleg; ein Kandidatenstopp beweist keine Minimalität. Die Enumeration bleibt exponentiell, und der Energiegewinn ist keine asymptotische Flachheitsaussage.
+
+- [`BinarySignalSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/signals/BinarySignalSearch.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/signals/BinarySignalSearch.java | public final class BinarySignalSearch { -->
+
+- [`BinarySignalVerifier.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/signals/BinarySignalVerifier.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/signals/BinarySignalVerifier.java | public final class BinarySignalVerifier { -->
+
+- [`BinarySignalSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/signals/BinarySignalSearchTest.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/signals/BinarySignalSearchTest.java | class BinarySignalSearchTest { -->
+
+- [`BinarySignalCertificateTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/signals/BinarySignalCertificateTest.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/signals/BinarySignalCertificateTest.java | class BinarySignalCertificateTest { -->
+
+## Günstigere Polynompläne unter Operatorfehlern suchen
+
+- **Hypothese.** Quellabgeleitete Polynomvorschläge und eine endliche rationale Koeffizientensprache können günstigere ausführbare Matrixpläne liefern, wenn ihr Fehler unabhängig auf der gesamten angegebenen Domäne geprüft wird.
+- **Umsetzungsstand.** `PolynomialApproximationSearch` kombiniert Abschneiden, exakte Interpolation und Koeffizientenwörter. Der eigene Prüfer bestätigt für Einzelmatrizen exakte PSD-Normbelege und für Eintragsboxen numerische Wertebereichseinschließungen samt Bernstein-Positivität mit der sicheren Crouzeix–Palencia-Konstante 5/2. `RationalHornerPlan` prüft die konkrete Matrix und führt den freigegebenen Plan exakt rational aus; das SDK delegiert.
+- **Befund.** Auf einer nichtnormalen Zweiermatrix findet die endliche Sprache für A³ den exakten Plan 12A−16I: die dichten skalaren Kosten fallen von (20 Multiplikationen,12 Additionen) auf (8,4), bei 4020 Such- und 578 Prüfeinheiten. Eine ganze Eintragsbox erlaubt für 1+A+A² bei Fehlergrenze eins den konstanten Plan; die Nullfehlerkontrolle behält das Original. Zwölf weitere dichte nichtnormale Matrizen, unabhängige Identitäten und Belegmutationen kontrollieren die Allgemeinheit. [Vertrag, Domäne und Reproduktion](certified-signal-design.md)
+- **Folgerung.** Die Domäne und der Fehler relativ zum Referenzpolynom gehören zum Beleg. Eine erschöpfte Vorschlagssprache garantiert keine globale Minimalität; exakte rationale Anwendung liefert ohne weiteren Beweis keine Gleitkommaschranke.
+
+- [`PolynomialApproximationSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/approximation/PolynomialApproximationSearch.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/approximation/PolynomialApproximationSearch.java | public final class PolynomialApproximationSearch { -->
+
+- [`PolynomialApproximationVerifier.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/approximation/PolynomialApproximationVerifier.java#L18) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/approximation/PolynomialApproximationVerifier.java | public final class PolynomialApproximationVerifier { -->
+
+- [`RationalHornerPlan.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/approximation/RationalHornerPlan.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/approximation/RationalHornerPlan.java | public final class RationalHornerPlan { -->
+
+- [`PolynomialApproximationSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/approximation/PolynomialApproximationSearchTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/approximation/PolynomialApproximationSearchTest.java | class PolynomialApproximationSearchTest { -->
+
+- [`PolynomialApproximationCertificateTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/approximation/PolynomialApproximationCertificateTest.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/approximation/PolynomialApproximationCertificateTest.java | class PolynomialApproximationCertificateTest { -->
+
 ## LP-Belege erzeugen, auf der Originalquelle prüfen und ihren Träger reduzieren
 
 Diese Grundlage wird auch für [Matching-Schranken mit Kantenkonflikten](conflict-matching.md) genutzt.
@@ -983,6 +1049,16 @@ Diese Grundlage wird auch für [Matching-Schranken mit Kantenkonflikten](conflic
 - [`OperatorResidualSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/algebra/OperatorResidualSearch.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/algebra/OperatorResidualSearch.java | public final class OperatorResidualSearch { -->
 - [`PreparedOperator.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/algebra/PreparedOperator.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/algebra/PreparedOperator.java | public final class PreparedOperator { -->
 - [`OperatorResidualSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/algebra/OperatorResidualSearchTest.java#L23) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/algebra/OperatorResidualSearchTest.java | class OperatorResidualSearchTest { -->
+
+## Block- und Tensorprädiktoren aus der Originalmatrix entdecken
+
+- **Hypothese.** Zusätzliche aus der Quelle gewonnene Block- und Tensorstrukturen können wiederverwendbare Operatorpläne günstiger machen als die bisherigen vier Prädiktoren.
+- **Umsetzungsstand.** `StructuredOperatorSearch` bildet zusammenhängende und verschachtelte Blöcke sowie rationale Tensorfaktoren aus Quellkoordinaten. Die vorhandene exakte Residualfaktorisierung repariert jede Abweichung. Der unabhängige bestehende Planprüfer expandiert die gesamte Identität; die vorbereitete Ausführung verwendet genau die verglichenen sparsamen Stufen.
+- **Befund.** Auf einer dichten Tensorquelle der Ordnung acht fallen die Anwendungskosten von direkt 120 und bisher ausgewählt 100 auf 78. Mit einer einzelnen Quellkorrektur werden aus 120 beziehungsweise 110 nun 87. Die Erwerbsarbeit steigt dabei von 25.049 auf 28.641 beziehungsweise von 25.345 auf 29.388. Acht weitere dichte Zufallsmatrizen, unabhängige Vektorprodukte, Ranggrenzen und Abbrüche bilden Gegenproben. [Vertrag und Reproduktion](structured-operator-discovery.md)
+- **Folgerung.** Die Suche entdeckt zusätzliche ausführbare Struktur ohne gelieferte Faktoren. Endliche Grammatik, höherer Erwerb und ein arithmetisches Kostenmodell begrenzen die Aussage; das asymptotische Fourier-Theorem der Familie 379 folgt daraus nicht.
+
+- [`StructuredOperatorSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/algebra/StructuredOperatorSearch.java#L18) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/algebra/StructuredOperatorSearch.java | public final class StructuredOperatorSearch { -->
+- [`StructuredOperatorSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/algebra/StructuredOperatorSearchTest.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/algebra/StructuredOperatorSearchTest.java | class StructuredOperatorSearchTest { -->
 
 ## Spektrale Batch-Reparatur mit wechselnden Ausnahmeträgern
 
@@ -1057,6 +1133,17 @@ Diese Grundlage wird auch für [Matching-Schranken mit Kantenkonflikten](conflic
 - [`MassActionVerifier.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/reactions/MassActionVerifier.java#L16) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/reactions/MassActionVerifier.java | public final class MassActionVerifier { -->
 - [`MassActionRealizationTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/reactions/MassActionRealizationTest.java#L18) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/reactions/MassActionRealizationTest.java | class MassActionRealizationTest { -->
 
+## Polynombeobachtungen für verschiedene Sprunggeneratoren entdecken
+
+- **Hypothese.** Eine generische Suche durch Monome steigenden Gesamtgrads kann gleiche Drifts von unterschiedlichen stochastischen Generatoren unterscheiden und vollständige Gleichheit in einer vereinbarten endlichen Gradklasse bestätigen.
+- **Umsetzungsstand.** `JumpObservationSearch` expandiert die Generatoren beliebiger gelieferter chemischer Netze mit konstanten nichtnegativen rationalen Raten und Falling-Factorial-Intensitäten. `JumpObservationVerifier` prüft Trennzeugen durch direkte zulässige Sprünge und Gradgleichheit durch unabhängige Enumeration mit vollständigem Interpolationsgitter. Beide Quellen und die gesamte Beobachtungsklasse sind gebunden; alle Ressourcen einschließlich der verschachtelten Prüfung teilen ein Budget.
+- **Befund.** Beim Drei-Reaktions-Paar mit k=1, a=3, b=1 ist Grad eins vollständig gleich; im Grad zwei findet die Suche automatisch A² mit Generatorwerten 8 und 6 bei (1,1). Eine andere Geburtsfamilie liefert X² mit Werten 2 und 4 am Randzustand null. Umbenennung, andere Reaktionslisten desselben Generators, Nullraten, Mutationen und Ressourcenstopps sind geprüft. [Vertrag, genaue Arbeitszähler und Reproduktion](observation-synthesis.md)
+- **Folgerung.** Die endliche Beobachtungsklasse liefert allgemeine quellgebundene Diagnosebelege. Gradgleichheit beweist keine Gleichheit aller Prozessgesetze; der Zustandsraum ist das gesamte nichtnegative Gitter. Sparse Expansion und vollständige Prüfgitter können die Ressourcen überschreiten.
+
+- [`JumpObservationSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/reactions/JumpObservationSearch.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/reactions/JumpObservationSearch.java | public final class JumpObservationSearch { -->
+- [`JumpObservationVerifier.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/reactions/JumpObservationVerifier.java#L22) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/reactions/JumpObservationVerifier.java | public final class JumpObservationVerifier { -->
+- [`JumpObservationSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/reactions/JumpObservationSearchTest.java#L20) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/reactions/JumpObservationSearchTest.java | class JumpObservationSearchTest { -->
+
 ## Gewichtete endliche Pläne gegen deterministische Zuordnungen prüfen
 
 - **Hypothese.** Ein exakter Transportplan und duale Potentiale können einen Vorteil gemischter Zuordnungen belegen, der bei einer Suche ausschließlich nach deterministischen Abbildungen unzugänglich bleibt.
@@ -1079,6 +1166,17 @@ Diese Grundlage wird auch für [Matching-Schranken mit Kantenkonflikten](conflic
 - [`FiniteInformationVerifier.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/information/FiniteInformationVerifier.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/information/FiniteInformationVerifier.java | public final class FiniteInformationVerifier { -->
 - [`FiniteInformationTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/information/FiniteInformationTest.java#L16) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/information/FiniteInformationTest.java | class FiniteInformationTest { -->
 
+## Boolesche Beobachtungen aus rationalen Quellen synthetisieren
+
+- **Hypothese.** Die vollständige Enumeration einer kleinen Booleschen Tabellenklasse kann bei wechselnden Quellen und Kanälen die beste Informationsbeobachtung selbst gewinnen und ihre Epsilon-Optimalität ohne Rundungsentscheidung prüfen.
+- **Umsetzungsstand.** `InformationSynthesis` erzeugt alle Tabellen mit festem erstem Ausgabebit als gerechtfertigte Komplementvertreter, verwendet garantierte rationale Informationsintervalle und bindet Quelle, Kanal, Klasse, Präzision und Epsilon. Der unabhängige Prüfer dekodiert jede erwartete Tabelle, kontrolliert die Einzelbelege und rekonstruiert globale Schranken, Vollständigkeit und strikte Vergleiche. Ein unvollständiges Präfix behält ein Bit als globale Obergrenze.
+- **Befund.** Alle 128 Vertreter der unabhängigen fairen Drei-Bit-Quelle liefern ein Optimum in [0.53100440,0.53100441] Bit; bei der latenten Quelle ergibt sich [0.70868738,0.70868739]. Ein asymmetrischer Drei-Atom-Kanal ergibt [0.42561786,0.42561787]. Eine unabhängige Gleitkommareferenz und vollständige exakte Einzelanalysen aller 256/256/8 Tabellen bestätigen die Werte. Die strikte Aussage bleibt bei Koordinatengleichständen offen. [Klassenvertrag, Vergleichskosten und Reproduktion](observation-synthesis.md)
+- **Folgerung.** Die API erweitert vorgegebene Funktionsvergleiche zur echten endlichen Synthese. Vollständigkeit, Epsilon-Optimalität und striktes Optimum sind getrennte Aussagen. Die Suche ist eine kleine exakte Referenz; weder ein Ressourcenstopp noch eine endliche Dimension begründen einen universellen Optimalitätssatz.
+
+- [`InformationSynthesis.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/information/InformationSynthesis.java#L24) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/information/InformationSynthesis.java | public final class InformationSynthesis { -->
+- [`InformationSynthesisVerifier.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/information/InformationSynthesisVerifier.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/information/InformationSynthesisVerifier.java | public final class InformationSynthesisVerifier { -->
+- [`InformationSynthesisTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/information/InformationSynthesisTest.java#L21) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/information/InformationSynthesisTest.java | class InformationSynthesisTest { -->
+
 ## Endliche positive Spektren durch rationale Faktoren begrenzen
 
 - **Hypothese.** Exakte PSD-Zeugen für H und H²−gamma H können einen spektralen Abstand zu null nachweisen, ohne numerische Eigenwerte als Beleg zu verwenden.
@@ -1089,3 +1187,39 @@ Diese Grundlage wird auch für [Matching-Schranken mit Kantenkonflikten](conflic
 - [`FiniteSpectralGap.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/positivity/FiniteSpectralGap.java#L19) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/positivity/FiniteSpectralGap.java | public final class FiniteSpectralGap { -->
 - [`FiniteSpectralGapVerifier.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/positivity/FiniteSpectralGapVerifier.java#L18) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/positivity/FiniteSpectralGapVerifier.java | public final class FiniteSpectralGapVerifier { -->
 - [`FiniteSpectralGapTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/positivity/FiniteSpectralGapTest.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/positivity/FiniteSpectralGapTest.java | class FiniteSpectralGapTest { -->
+
+## Rekursive Baumflüsse für sämtliche Tiefen synthetisieren
+
+- **Hypothese.** Eine endliche Grammatik geometrisch verteilter Verzweigungen kann positive Flüsse mit einem exakten Beleg der gesamten unendlichen Strahlenergie finden.
+- **Umsetzungsstand.** `RecursiveTreeCapacity` sucht Verzweigung, Verstärkung und Abstände. Der unabhängige Prüfer bestätigt Flusserhaltung und eine geometrische Reihe beziehungsweise eine gültige Majorante. Beide Regeln gelten für jede Tiefe der ausdrücklich beschriebenen Familie.
+- **Befund.** Zwölf Kandidaten bei λ=1/2 liefern Höchstverzweigung acht mit Potentialschranke 1/2; die unabhängige Teilsumme bis Tiefe 127 ist 127/256. Eine zweite kritische und eine überkritische Familie, der erfolglose reguläre kritische Baum, Mutationen und Ressourcenstopps sind geprüft. [Beweis und Reproduktion](certified-family-design.md#1-rekursive-baumkapazität)
+- **Folgerung.** Der Beleg erfasst eine unendliche Familie innerhalb einer begrenzten Strukturgrammatik. Ein zusätzliches Kanalrekonstruktionstheorem wird nicht durch einen endlichen Test ersetzt; eine vollständige Suche über alle Bäume ist nicht implementiert.
+
+- [`RecursiveTreeCapacity.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/trees/RecursiveTreeCapacity.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/trees/RecursiveTreeCapacity.java | public final class RecursiveTreeCapacity { -->
+- [`RecursiveTreeCapacityVerifier.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/trees/RecursiveTreeCapacityVerifier.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/trees/RecursiveTreeCapacityVerifier.java | public final class RecursiveTreeCapacityVerifier { -->
+- [`RecursiveTreeCapacityTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/trees/RecursiveTreeCapacityTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/trees/RecursiveTreeCapacityTest.java | class RecursiveTreeCapacityTest { -->
+
+## Gitterpotentiale mit überprüften unendlichen Energiesummen entwerfen
+
+- **Hypothese.** Eine Koeffizientensuche kann energetische Unterschiede ganzer unendlicher Gitter mit kontrolliertem Rest belegen.
+- **Umsetzungsstand.** `LatticeEnergySearch` sucht inverse Potenzmischungen bei gleicher Gitterdichte. Eine exakte Koerzivitätsprüfung, endliche Quadratsummen und eine analytische Schalenmajorante liefern Energiebänder. Der unabhängige Prüfer rekonstruiert Schalen und alle Vergleichsbedingungen. Eine positive Potentialklassenerkennung macht ihre externe Dreiecksgitter-Theoremabhängigkeit ausdrücklich sichtbar.
+- **Befund.** Die Grammatik {-1,0,1} für t⁻³ belegt zugunsten des Quadratgitters mehr als zehn Energieeinheiten Abstand gegenüber diag(1/2,2), bei Radius vier. Der vertauschte Zielvergleich findet einen negativen Koeffizienten. Größere unabhängige Teilsummen, falsche Reste, geänderte Dichte und versteckte Theoremabhängigkeit sind Gegenkontrollen. [Vertrag und Reproduktion](certified-family-design.md#2-unendliche-gitterenergien-und-wechselwirkungsentwurf)
+- **Folgerung.** Ein gefundener Entwurf gilt für die angegebenen Konkurrenten und Potentiale. Physikalische Stabilität, globale Konfigurationsoptimalität und die externe universelle Optimalität werden nicht als Ergebnis der endlichen Suche ausgegeben.
+
+- [`LatticeEnergySearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/materials/LatticeEnergySearch.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/materials/LatticeEnergySearch.java | public final class LatticeEnergySearch { -->
+- [`LatticeEnergyVerifier.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/materials/LatticeEnergyVerifier.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/materials/LatticeEnergyVerifier.java | public final class LatticeEnergyVerifier { -->
+- [`LatticeEnergySearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/materials/LatticeEnergySearchTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/materials/LatticeEnergySearchTest.java | class LatticeEnergySearchTest { -->
+
+## Lokale Projektorbelege auf alle Ringlängen übertragen und Zustände komprimiert prüfen
+
+- **Hypothese.** Ein kontrollierter lokaler Spektralbeleg kann über ein nachgewiesenes Zählargument eine uniforme Familienschranke liefern; Transfermatrizen können anschließend Norm, Energie und Grundraumfehler eines komprimierten Zustands prüfen.
+- **Umsetzungsstand.** `LocalProjectorChains` sucht exakte lokale Lücken und leitet das Knabe-Kriterium für alle Ringlängen ab 2m−1 her. Positive unabhängig variierende Kopplungen einer Box sind eingeschlossen. `MatrixProductStates` sucht rationale Tensoreneinträge und Wortrekurrenzen; getrennte Prüfer rekonstruieren lokale Quellen, Transfers, Lücken und nichtverschwindende Grundzustandsfamilien.
+- **Befund.** Der nichtkommutierende AKLT-Projektor erhält aus vier Plätzen die Schranke 1/10 für alle Ringe ab sieben Plätzen. Ein rationaler AKLT-MPS mit zwanzig Spins hat Energie null. Ein GHZ-Verbraucher mit einer Million Spins wird bei Bindungsdimension zwei exakt kontrahiert und zusätzlich als nichtverschwindende Familie belegt. Eine unabhängige vollständige Sechs-Spin-Enumeration bestätigt Norm, Energie und eine Grundraumgewichtsschranke von 2/5 für einen angenäherten Zustand. Quellen-, Längen-, Lücken- und Energieänderungen werden abgewiesen. [Beweise und Grenzen](certified-family-design.md#3-lokale-rechnung-mit-einer-aussage-über-alle-ringlängen)
+- **Folgerung.** Innerhalb der beschriebenen eindimensionalen Projektorklasse werden tatsächlich uniforme Aussagen gewonnen. Ein positiver Spektralabstand allein belegt keinen nichtleeren Grundraum; der Zustandsbeleg ist separat. Allgemeine PEPS-Synthese, zweidimensionale Stabilität und ein allgemeiner Quantensimulationsvorteil bleiben offen.
+
+- [`LocalProjectorChains.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/quantum/LocalProjectorChains.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/quantum/LocalProjectorChains.java | public final class LocalProjectorChains { -->
+- [`LocalProjectorChainVerifier.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/quantum/LocalProjectorChainVerifier.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/quantum/LocalProjectorChainVerifier.java | public final class LocalProjectorChainVerifier { -->
+- [`MatrixProductStates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/quantum/MatrixProductStates.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/quantum/MatrixProductStates.java | public final class MatrixProductStates { -->
+- [`MatrixProductStateVerifier.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/quantum/MatrixProductStateVerifier.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/quantum/MatrixProductStateVerifier.java | public final class MatrixProductStateVerifier { -->
+- [`AkltChainCertificateTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/quantum/AkltChainCertificateTest.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/quantum/AkltChainCertificateTest.java | class AkltChainCertificateTest { -->
+- [`QuantumChainSdkTest.java`](../../regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/quantum/QuantumChainSdkTest.java#L12) <!-- strategy-code: regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/quantum/QuantumChainSdkTest.java | class QuantumChainSdkTest { -->
