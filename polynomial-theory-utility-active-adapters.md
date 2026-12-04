@@ -122,7 +122,7 @@ füllen diese Lücke. Der vollständige Start scheitert vor dem ersten Run.
 Der Preflight vergleicht außerdem die GraalPy-Version und alle aufgelösten
 Paketversionen im Checkout-Lock mit der Laufzeitkennung des eingefrorenen
 Studienplans. Für diesen Plan sind GraalPy 25.1.3, SymPy 1.14.0 und mpmath
-1.3.0 festgelegt. Der aktuelle Lock nennt GraalPy 25.5.5.0.3. Der Preflight
+1.3.0 festgelegt. Der aktuelle Lock nennt GraalPy 25.6.5.1. Der Preflight
 meldet dafür zusätzlich `EXTERNAL_RUNTIME_LOCK_MISMATCH`. Diese Prüfung liest
 nur den Lock und startet keine Engine.
 

@@ -42,7 +42,7 @@ Standard noch zur mathematischen Autorität.
 ## Gepinnte Runtime und Abhängigkeiten
 
 ```text
-GraalPy / Polyglot  25.5.5.0.3
+GraalPy / Polyglot  25.6.5.1
 SymPy               1.14.0
 mpmath               1.3.0
 ```
@@ -69,6 +69,17 @@ checkout-eigenen Wege neu erzeugt und im selben Pull Request eingecheckt:
 ```bash
 cd regelsuche-math-sympy
 mvn org.graalvm.python:graalpy-maven-plugin:lock-packages
+```
+
+Bei Pull Requests vergleicht der checkout-eigene Maven/JUnit-Vertrag den Lock
+mit dem Basis-Commit (JGit). Nur bei einer Änderung wird das oben genannte
+Maven-Ziel in einem frischen temporären Projekt aus den unveränderten POMs
+ausgeführt. Der eingecheckte Lock bleibt unangetastet. Der neu erzeugte Lock
+muss bytegenau übereinstimmen, bevor die Runtime-Tests beginnen. Lokal ohne
+Git-Historie lässt sich die Regeneration explizit erzwingen (vom Repository-Root):
+
+```sh
+mvn --batch-mode --no-transfer-progress -pl maven-build-contract -Dtest=MavenGraalPyLockRegenerationTest -Dregelsuche.graalpy.verifyLock=true test
 ```
 
 ## Verpackung und private Runtime-Extraktion
