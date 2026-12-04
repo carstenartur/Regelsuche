@@ -31,11 +31,11 @@ class MavenStudentSdkArchiveTest {
             for (String name : List.of("FiniteConstraintCount", "EnergyCredits", "SosPotential", "BilinearSearch",
                     "RationalMatrixFormula", "DynamicQuotient", "BoundedPlanning", "MatrixCenterIdentity",
                     "SpectralRepair", "ComposedBilinearPlans", "ReactionRealization", "ObservationDiscovery", "StochasticTransport",
-                    "InformationComparison", "FiniteGap", "CheckedMathExamples")) {
+                    "InformationComparison", "FiniteGap", "FamilyCertificates", "CheckedMathExamples")) {
                 assertNotNull(zip.getEntry(consumer + "src/main/java/example/" + name + ".java"),
                     "Missing executable example: " + name);
             }
-            for (String test : List.of("CheckedMathExamplesTest", "CrossDomainExamplesTest", "ObservationDiscoveryTest")) {
+            for (String test : List.of("CheckedMathExamplesTest", "CrossDomainExamplesTest", "FamilyCertificatesTest", "ObservationDiscoveryTest")) {
                 assertNotNull(zip.getEntry(consumer + "src/test/java/example/" + test + ".java"));
             }
             String contract = "../../../docs/research/cross-domain-certificates.md";

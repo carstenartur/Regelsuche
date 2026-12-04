@@ -20,5 +20,6 @@ public final class CheckedMathExamples {
         StochasticTransport.main(args);
         InformationComparison.main(args);
         FiniteGap.main(args);
+        FamilyCertificates.main(args);
     }
 }

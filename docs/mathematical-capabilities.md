@@ -45,6 +45,7 @@ Konfiguration; ein erzeugtes Archiv ist noch keine Veröffentlichung.
 | Rationale nichtkommutative Vergleiche und automatische Skalar-/Matrixzentrumssuche | `RationalFormulaComparison`, `RationalFormulaMatrixComparison`, `RationalFormulaCenterSearch` | `RationalFormulaSdk.compare`, `verifyComparison` | nein | begrenzte generische Zentrumssuche; Gleichheit auf gemeinsamem ursprünglichem Definitionsbereich in allen Matrixordnungen |
 | Exakte spektrale Batch-Reparatur rationaler Involutionen | `SpectralBatchRepair`, `SpectralBatchRepairVerifier`, `PreparedSpectralBatch` | `SpectralBatchSdk` | nein | ausführbares Java-Beispiel mit wechselnden Ausnahmeträgern, vollständigen Kosten und starker direkter Kontrolle |
 | Zusammengesetzte bilineare und lineare Suchpläne | `ComposedBilinearSearch`, `ComposedBilinearVerifier`, `ComposedBilinearPrepared` | `ComposedBilinearSdk` | nein | ausführbare U/V/W-Unterpläne mit gemeinsamem Budget und unabhängigem Gesamtprüfer |
+| Block- und Tensorstruktur mit exakter Residualreparatur entdecken | `StructuredOperatorSearch`, `PreparedOperator` | `StructuredOperatorSdk.discover` | nein | aus Quellkoordinaten gewonnene Faktoren, ganze Identitätsprüfung und ausgeführte Kostenkontrolle; [Vertrag](research/structured-operator-discovery.md) |
 | Primkörperfaktorisierung mit Vielfachheiten | `PrimeFieldMultiplicity` | `PrimeFieldFactorizationSdk` | nein | Java-/SDK-Aufruf unter der bestehenden Feld- und Arbeitsgrenze |
 | Vollständige Polynomfaktorisierung über großen Primmoduli | `BigPrimeField`, `LargePrimeFactorization`, `LargePrimeFactorizationVerifier` | zusätzliche `PrimeFieldFactorizationSdk.factor`-/`verify`-Überladungen | nein | echter `BigInteger`-Modulus; bei angenommener Primzahleigenschaft ausdrücklich bedingtes Ergebnis |
 | Parametrische schwach reversible Reaktionsnetze | `MassActionRealization`, `MassActionVerifier` | `MassActionSdk.discover`, `search`, `verify` | nein | affine Raten auf geschlossenen Boxen, begrenzte Trägersuche und unabhängige Vektorfeld-/Graphprüfung; Java-Beispiel |
@@ -53,6 +54,9 @@ Konfiguration; ein erzeugtes Archiv ist noch keine Veröffentlichung.
 | Garantierte endliche Informationsvergleiche | `FiniteInformation`, `FiniteInformationVerifier` | `FiniteInformationSdk.analyze`, `compare`, `verify` | nein | beliebige rationale Quellen und Kanäle, boolesche Beobachtungen, rationale Logarithmusintervalle; Java-Beispiel |
 | Boolesche Informationsbeobachtungen selbst synthetisieren | `InformationSynthesis`, `InformationSynthesisVerifier` | `InformationSynthesisSdk.search`, `verify` | nein | vollständige kleine Tabellenklasse, garantierte Optimumintervalle und getrennte Epsilon-/Striktheitsaussagen; [Vergleich](research/observation-synthesis.md) |
 | Endliche Spektrallücken mit Rangnachweis | `FiniteSpectralGap`, `FiniteSpectralGapVerifier` | `FiniteSpectralGapSdk.certify`, `search`, `verify` | nein | reelle rationale Matrizen und unabhängige LDL-Prüfung, keine Aussage über unendliche Systemgrößen; Java-Beispiel |
+| Rekursive Bäume mit Flussbeleg für alle Tiefen | `RecursiveTreeCapacity`, unabhängiger Prüfer | `RecursiveTreeSdk` | nein | begrenzte Verzweigungsgrammatik und exakte unendliche Reihen; [Beispiel](research/certified-family-design.md) |
+| Potentialentwurf mit unendlichen Gitterenergieschranken | `LatticeEnergySearch`, `LatticeEnergyVerifier` | `LatticeEnergySdk` | nein | exakte Restabschätzung, dichtegleiche Konkurrenten, sichtbare externe Theoremabhängigkeit; [Vertrag](research/certified-family-design.md) |
+| Uniforme Kettenlücken und komprimierte Grundzustände | `LocalProjectorChains`, `MatrixProductStates`, unabhängige Prüfer | `QuantumChainSdk` | nein | alle deklarierten Ringlängen/Kopplungen; rationale MPS-Synthese, Norm, Energie und Grundraumgewicht; [Vertrag](research/certified-family-design.md) |
 | Zyklische Energie-/Kreditzertifikate | `EnergyGame`, `EnergyGameVerifier` | `EnergyGameSdk` | nein | ausführbares Java-Beispiel; keine eigene Eingabemaske |
 
 Die bestehenden [Paarsummen-Demos](demo-gallery.md) ergänzen ihre kleine
@@ -64,6 +68,8 @@ wird nicht ausgeführt und es wird daraus keine gemessene Zeitersparnis abgeleit
 ## Verträge und Reproduktion
 
 - [Automatische Messgrößen- und Informationssuche](research/observation-synthesis.md).
+
+- [Rekursive Familien, Gitterenergien und komprimierte Zustände](research/certified-family-design.md), [quellengesteuerte Operatorstruktur](research/structured-operator-discovery.md).
 
 - [Reaktionen, Transport, Information und endliche Spektrallücken](research/cross-domain-certificates.md): Eingabeverträge, Beweise, Gegenproben und ausführbare SDK-Beispiele.
 
