@@ -181,14 +181,7 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           LOCK_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: |
-          set -euo pipefail
-          lock=regelsuche-math-sympy/graalpy.lock
-          changed=$(git diff --name-only "$LOCK_BASE_SHA" HEAD -- "$lock")
-          if [[ -z "$changed" ]]; then exit 0; fi
-          rm -- "$lock"
-          mvn --batch-mode --no-transfer-progress -f regelsuche-math-sympy/pom.xml org.graalvm.python:graalpy-maven-plugin:lock-packages
-          git diff --exit-code HEAD -- "$lock"
+        run: mvn --batch-mode --no-transfer-progress -pl maven-build-contract -Dtest=MavenGraalPyLockRegenerationTest -Dregelsuche.graalpy.verifyLock=true -Dregelsuche.graalpy.baseSha="$LOCK_BASE_SHA" test
       - name: Run the complete SymPy runtime suite with coverage inside the pinned worker
         run: mvn --batch-mode --no-transfer-progress -Pfull -pl regelsuche-math-sympy -am verify
       - name: Retain isolated SymPy runtime evidence

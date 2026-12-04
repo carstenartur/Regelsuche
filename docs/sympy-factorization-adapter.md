@@ -71,12 +71,16 @@ cd regelsuche-math-sympy
 mvn org.graalvm.python:graalpy-maven-plugin:lock-packages
 ```
 
-Bei Pull Requests mit geänderter Lockdatei erzeugt die isolierte SymPy-CI den Lock
-mit demselben Maven-Ziel erneut und verlangt bytegenaue Übereinstimmung vor
-Ablauf der Runtime-Tests. Der vorhandene Lock wird dazu zuerst entfernt, damit
-kein No-op als Regeneration gilt. Lokal lässt sich das in einem sauberen
-Checkout mit `rm graalpy.lock`, dem obigen Maven-Aufruf und anschließend
-`git diff --exit-code HEAD -- graalpy.lock` nachvollziehen.
+Bei Pull Requests vergleicht der checkout-eigene Maven/JUnit-Vertrag den Lock
+mit dem Basis-Commit (JGit). Nur bei einer Änderung wird das oben genannte
+Maven-Ziel in einem frischen temporären Projekt aus den unveränderten POMs
+ausgeführt. Der eingecheckte Lock bleibt unangetastet. Der neu erzeugte Lock
+muss bytegenau übereinstimmen, bevor die Runtime-Tests beginnen. Lokal ohne
+Git-Historie lässt sich die Regeneration explizit erzwingen (vom Repository-Root):
+
+```sh
+mvn --batch-mode --no-transfer-progress -pl maven-build-contract -Dtest=MavenGraalPyLockRegenerationTest -Dregelsuche.graalpy.verifyLock=true test
+```
 
 ## Verpackung und private Runtime-Extraktion
 

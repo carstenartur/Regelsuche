@@ -79,17 +79,14 @@ class MavenSeparatedSymPyRuntimeAuthorityContractTest {
         "      - name: Regenerate changed GraalPy lock and require exact parity\n",
         "      - name: Run the complete SymPy runtime suite with coverage inside the pinned worker\n");
     assertTrue(lockCheck.contains("if: github.event_name == 'pull_request'"));
-    assertTrue(lockCheck.contains("set -euo pipefail"));
     assertTrue(lockCheck.contains("LOCK_BASE_SHA: ${{ github.event.pull_request.base.sha }}"));
-    assertTrue(lockCheck.contains("lock=regelsuche-math-sympy/graalpy.lock"));
-    assertTrue(lockCheck.contains("git diff --name-only \"$LOCK_BASE_SHA\" HEAD -- \"$lock\""));
-    assertTrue(lockCheck.contains("if [[ -z \"$changed\" ]]; then exit 0; fi"));
-    String regenerate = "mvn --batch-mode --no-transfer-progress -f "
-        + "regelsuche-math-sympy/pom.xml org.graalvm.python:graalpy-maven-plugin:lock-packages";
-    String compare = "git diff --exit-code HEAD -- \"$lock\"";
-    assertTrue(lockCheck.contains("rm -- \"$lock\"\n          " + regenerate
-        + "\n          " + compare),
-        "the generated lock must be checked byte-for-byte before runtime qualification");
+    assertTrue(lockCheck.contains("run: mvn --batch-mode --no-transfer-progress"
+        + " -pl maven-build-contract -Dtest=MavenGraalPyLockRegenerationTest"
+        + " -Dregelsuche.graalpy.verifyLock=true"
+        + " -Dregelsuche.graalpy.baseSha=\"$LOCK_BASE_SHA\" test"),
+        "lock regeneration and comparison belong to checkout-owned Maven/JUnit");
+    assertFalse(lockCheck.contains("git diff"));
+    assertFalse(lockCheck.contains("rm --"));
     assertFalse(lockCheck.contains("continue-on-error"));
   }
 
