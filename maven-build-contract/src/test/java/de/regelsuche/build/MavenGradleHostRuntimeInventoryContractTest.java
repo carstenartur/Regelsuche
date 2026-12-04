@@ -115,9 +115,6 @@ class MavenGradleHostRuntimeInventoryContractTest {
           "./gradlew \\",
           "\"$PYTHON\" scripts/verify-generic-discovery-domains.py \\"
       )),
-      Map.entry("scripts/run-jmh-benchmark-verification.sh", List.of(
-          "exec ./gradlew --no-daemon verifyJmhBenchmark \"$@\""
-      )),
       Map.entry("scripts/run-release-readiness-verification.sh", List.of(
           "./gradlew \\"
       )),
@@ -188,8 +185,8 @@ class MavenGradleHostRuntimeInventoryContractTest {
 
   @Test
   void rootScriptInventoryRejectsNewDuplicatedAndChangedHostDrivers() {
-    String script = "scripts/run-jmh-benchmark-verification.sh";
-    String retained = "exec ./gradlew --no-daemon verifyJmhBenchmark \"$@\"";
+    String script = "scripts/run-comparative-benchmarks-verification.sh";
+    String retained = "exec ./gradlew --no-daemon verifyComparativeBenchmarks \"$@\"";
     rejectNewRuntimeLines(script, retained, RETAINED_SCRIPT_WRAPPER_LINES);
     assertThrows(AssertionError.class,
         () -> rejectNewRuntimeLines(script, retained + "\n" + retained,

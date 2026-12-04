@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class MavenSeparatedJmhDependencyGraphContractTest {
@@ -43,6 +44,27 @@ class MavenSeparatedJmhDependencyGraphContractTest {
     assertFalse(script.contains("iteration"));
     assertFalse(script.contains("maxParallelForks"));
     assertFalse(script.contains("filter {"));
+  }
+
+  @Test
+  void localJmhInstructionsUseTheSameMavenCommandsAsTheIsolatedJob()
+      throws IOException {
+    Path root = repositoryRoot();
+    String workflow = Files.readString(root.resolve(".github/workflows/gradle.yml"));
+    String job = workflow.substring(workflow.indexOf("  jmh-verification:\n"),
+        workflow.indexOf("  sympy-runtime-verification:\n")).replaceAll("\\s+", " ");
+    String documentation = Files.readString(root.resolve("docs/testing.md"));
+    String replay = "mvn --batch-mode --no-transfer-progress -pl regelsuche-quality "
+        + "-Dtest=JmhWarmupMigrationTest,JmhRegressionV3VerifierTest,JmhPublicationTest,"
+        + "JmhAllocationReportMainTest,SympyFactorizationReportTest verify";
+    String measure = "mvn --batch-mode --no-transfer-progress --fail-at-end "
+        + "-Pjmh-qualification -pl regelsuche-jmh,regelsuche-sympy-jmh -am -DskipTests verify";
+    for (String command : List.of(replay, measure)) {
+      assertTrue(job.contains(command), "CI must execute " + command);
+      assertTrue(documentation.contains(command), "Document the direct Maven command: " + command);
+    }
+    assertFalse(documentation.contains("./gradlew verifyJmhBenchmark"));
+    assertFalse(Files.exists(root.resolve("scripts/run-jmh-benchmark-verification.sh")));
   }
 
   private static int occurrences(String text, String value) {
