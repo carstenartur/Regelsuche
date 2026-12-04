@@ -80,6 +80,40 @@ lösen beim zusätzlich beobachteten Rohwert den Rückfall aus.
 - [`FiniteConstraintCounterTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/combinatorics/FiniteConstraintCounterTest.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/combinatorics/FiniteConstraintCounterTest.java | class FiniteConstraintCounterTest { -->
 - [`FiniteConstraintSdk.java`](../../regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/combinatorics/FiniteConstraintSdk.java#L15) <!-- strategy-code: regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/combinatorics/FiniteConstraintSdk.java | public final class FiniteConstraintSdk { -->
 
+## Bedingte Anzahlen in geprüfte Rangintervalle übersetzen
+
+- **Hypothese.** Exakte bedingte Anzahlen zerlegen eine endliche gewichtete Quelle in Rangintervalle und ermöglichen daraus eine nachvollziehbare Stichprobenspur.
+- **Umsetzungsstand.** `ConditionalCountSampler` nutzt den vorhandenen Zähler und dessen unabhängigen Prüfer für beide Kinder jedes Präfixes. Der eigene Prüfer bindet Quelle, Intervalle, Endgewicht und Rejektionsspur. Gradgraphen und explizit beschränkte Marginaltabellen werden unabhängig in boolesche Faktoren übersetzt.
+- **Befund.** Vollständige kleine Rang- und Partitionsorakel, achtzehn erzeugte Faktorsysteme, Graphgrade, Tabellen, Mutationen und Ressourcenstopps bestehen. Die 2×2-Tabelle mit allen Randsummen zwei hat drei zulässige Belegungen. Kodierung, Sampling samt interner Prüfung und separates Dekodieren/Prüfen kosten im Consumer 1.394, 107.141 und 40.001 Arbeitseinheiten. [Vertrag und Reproduktion](constrained-sampling-networks.md)
+- **Folgerung.** Der Beleg bestätigt Zulässigkeit und Spur. Das Zielgesetz folgt nur unter fairen unabhängigen Bits und unzensierter vollständiger Ausführung; rangabhängige Ressourcenabbrüche können die erfolgreichen Rückgaben verzerren.
+
+- [`ConditionalCountSampler.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sampling/ConditionalCountSampler.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sampling/ConditionalCountSampler.java | public final class ConditionalCountSampler { -->
+- [`ConditionalCountVerifier.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sampling/ConditionalCountVerifier.java#L16) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sampling/ConditionalCountVerifier.java | public final class ConditionalCountVerifier { -->
+- [`ConditionalCountSamplerTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/sampling/ConditionalCountSamplerTest.java#L20) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/sampling/ConditionalCountSamplerTest.java | class ConditionalCountSamplerTest { -->
+- [`ConstraintAdaptersTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/sampling/ConstraintAdaptersTest.java#L16) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/sampling/ConstraintAdaptersTest.java | class ConstraintAdaptersTest { -->
+
+## Regelwahl in der endlichen Nullverteilung wiederholen
+
+- **Hypothese.** Derselbe vollständige Regelvergleich auf jeder Nullkonfiguration berücksichtigt den Selektionsschritt innerhalb einer deklarierten endlichen Klasse.
+- **Umsetzungsstand.** Signierte ganzzahlige boolesche Monomsummen bilden die feste Regelklasse. Ein unabhängiger Prüfer rekonstruiert die vollständige gewichtete Nullverteilung in umgekehrter Reihenfolge. Unvollständige Läufe geben keinen exakten p-Wert aus; gelieferte Stichproben ergeben nur eine empirische Häufigkeit.
+- **Befund.** Im Zweiregelvergleich steigt der exakte Tail von 1/4 im festen Einzelregel-Kontrolltest auf 7/16 für das erneut gewählte Maximum. Die Arbeit einschließlich unabhängiger Prüfung beträgt 641 beziehungsweise 969 Einheiten. Ties, gewichtete Quellen, negative Koeffizienten und Quellmutationen sind geprüft. [Vertrag und Reproduktion](constrained-sampling-networks.md)
+- **Folgerung.** Korrektheit gilt für die gebundene Klasse und Nullquelle; zusätzliche nicht modellierte Auswahl der Klasse oder zensierte Stichproben bleiben außerhalb.
+
+- [`SelectionAwareNullTest.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sampling/SelectionAwareNullTest.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sampling/SelectionAwareNullTest.java | public final class SelectionAwareNullTest { -->
+- [`SelectionAwareNullVerifier.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sampling/SelectionAwareNullVerifier.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sampling/SelectionAwareNullVerifier.java | public final class SelectionAwareNullVerifier { -->
+- [`SelectionAwareNullTestTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/sampling/SelectionAwareNullTestTest.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/sampling/SelectionAwareNullTestTest.java | class SelectionAwareNullTestTest { -->
+
+## Reguläre Topologien mit exakten Spektralbelegen synthetisieren
+
+- **Hypothese.** Gradbedingungen, erlaubte Kanten, rationale Kosten und eine exakte Spektralrestriktion definieren eine vollständig prüfbare endliche Designklasse.
+- **Umsetzungsstand.** Gradgeprüfte Enumeration, exaktes LDL für `Bᵀ(sI−A²)B`, eigener Adjazenz-/Kosten-/Faktorisierungsprüfer und unabhängige vollständige Optimalitätsenumeration. Abbruch bewahrt nur bereits geprüfte Zulässigkeit.
+- **Befund.** Ein unabhängiges Teilmengen-/Determinantenorakel bestätigt auf sechs Knoten 70 kubische Graphen, 60 strikte Spektralkandidaten und Kostenminimum −1. Suche samt internen Prüfungen kostet 304.678 Arbeitseinheiten, die separate Optimalitätsprüfung 151.241. Weitere Grade, verbotene Kanten, Randfälle und winziger positiver Spielraum sind geprüft. [Vertrag und Reproduktion](constrained-sampling-networks.md)
+- **Folgerung.** Eine endliche Klasse kann vollständig optimiert werden; Größe, Kantenmenge und strikte beziehungsweise inklusive Spektralbedingung bleiben Teil des Vertrags. Kein allgemeiner großer-Netze- oder asymptotischer Anspruch.
+
+- [`RegularGraphSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/networks/RegularGraphSearch.java#L19) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/networks/RegularGraphSearch.java | public final class RegularGraphSearch { -->
+- [`RegularGraphVerifier.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/networks/RegularGraphVerifier.java#L18) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/networks/RegularGraphVerifier.java | public final class RegularGraphVerifier { -->
+- [`RegularGraphSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/networks/RegularGraphSearchTest.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/networks/RegularGraphSearchTest.java | class RegularGraphSearchTest { -->
+
 ## Zyklische Energiespiele durch lokale Kreditinvarianten prüfen
 
 - **Hypothese.** Nichtnegative Kredite und eine positionsabhängige Max-Strategie lassen sich durch lokale Kantenungleichungen für beliebig lange Pfade absichern.

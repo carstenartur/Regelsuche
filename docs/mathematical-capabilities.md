@@ -1,6 +1,6 @@
 # Mathematische Funktionen: Quelle, Release und Oberfläche
 
-Stand: 2. Dezember 2026. Diese Seite beschreibt die **Verfügbarkeit** der
+Stand: 4. Dezember 2026. Diese Seite beschreibt die **Verfügbarkeit** der
 genannten Funktionen. Mathematische Verträge und ausgeführte Vergleiche stehen
 in den verlinkten Fachseiten; der [Strategien-Index](research/strategies.md)
 führt Hypothesen, Befunde und Folgerungen.
@@ -10,7 +10,7 @@ Der veröffentlichte Maven-Einstieg ist
 Dieser Checkout entwickelt `0.5.5-SNAPSHOT`. Ein Quellcode-Einstieg, eine
 vorhandene Demo und ein veröffentlichter Binärstand sind getrennte Aussagen.
 Ein eigener Build dieses Checkouts ist für die neuen APIs erforderlich.
-Die vierzehn [Mathematikbeispiele als Maven-Projekt](../examples/external-consumers/checked-math-java25/README.md)
+Die [Mathematikbeispiele als Maven-Projekt](../examples/external-consumers/checked-math-java25/README.md)
 bieten dafür einen vollständigen Installations- und Ausführungspfad. Das
 SDK-Paket enthält dieses Projekt mit einer an seine Archivversion gebundenen
 Konfiguration; ein erzeugtes Archiv ist noch keine Veröffentlichung.
@@ -37,6 +37,9 @@ Konfiguration; ein erzeugtes Archiv ist noch keine Veröffentlichung.
 | Dynamische Auswertung über quadratfreien Primkörperquotienten | `DynamicAlgebraEvaluation`, `DynamicAlgebraVerifier` | `DynamicAlgebraSdk` | nein | Java-Beispiel ohne eigene Eingabemaske |
 | Quellengebundener endlicher Beweis-DAG | `FiniteProofDag` | `FiniteProofDagSdk`, `FiniteProofDagJson` | nein | versionierter JSON-Transport; Java-/SDK-Beispiele |
 | Exakte gewichtete lokale Constraint-Zählung und kompakte CNF | `FiniteConstraintCounter`, `FiniteConstraintCnf`, unabhängige Prüfer | `FiniteConstraintSdk`, einschließlich `countCnf` und `countIndexed` | nein | editierbare CNF mit Fixwerten, Budget, Abbruch und JSON-Beleg |
+| Bedingte Rangintervalle und geprüfte Stichprobenspuren | `ConditionalCountSampler`, `ConstraintAdapters`, unabhängige Prüfer | `ConditionalCountSdk` | nein | Graphgrade und beschränkte Marginaltabellen; Zielgesetz nur bei fairen Bits und unzensierter Ausführung; [Vertrag](research/constrained-sampling-networks.md) |
+| Selektionsbewusste endliche Nulltests | `SelectionAwareNullTest`, `SelectionAwareNullVerifier` | `SelectionAwareNullSdk` | nein | vollständige Regelwahl auf jeder Nullkonfiguration; exakte rationale Tails, Stichproben nur empirisch; [Beispiel](research/constrained-sampling-networks.md) |
+| Reguläre Netzwerktopologien mit exakten Spektralschranken | `RegularGraphSearch`, `RegularGraphVerifier` | `RegularGraphSdk` | nein | erlaubte Kanten, rationale Kosten, unabhängiger Zulässigkeits- und endlicher Optimalitätsbeleg; [Beispiel](research/constrained-sampling-networks.md) |
 | Kostengebundene feste oder gelernte Planwahl | `BoundedPlanSelection` | `FiniteConstraintSdk.countWithPolicy`, `BilinearProgramSdk.selectIntegerWithReuse` | nein | Java-/SDK-Aufruf mit Auswahl- und Kostenprotokoll |
 | Rationalfunktionsvorschläge auf der Originaldomäne | `RationalFunctionPlanner` | `RationalFunctionSdk.simplify`, `verify` | nein | Java-/SDK-Aufruf mit expliziten Nichtnullbedingungen |
 | Rationaler 2×2×2-Rangnachweis und Eingabebasiswechsel | `BilinearRankBound`, `BilinearProductLearning` | `BilinearProgramSdk` | nein | ausführbare, unabhängig geprüfte Studie |

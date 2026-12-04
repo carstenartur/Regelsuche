@@ -1,11 +1,12 @@
 package example;
 
-/** Runs all fourteen checked calculations using only the externally resolved SDK. */
+/** Runs the checked calculations using only the externally resolved SDK. */
 public final class CheckedMathExamples {
     private CheckedMathExamples() {}
 
     public static void main(String[] args) {
         FiniteConstraintCount.main(args);
+        ConstrainedSamplingAndNetworks.main(args);
         EnergyCredits.main(args);
         SosPotential.main(args);
         BilinearSearch.main(args);

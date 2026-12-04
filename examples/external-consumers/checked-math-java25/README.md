@@ -1,6 +1,6 @@
-# Fourteen checked mathematical calculations
+# Checked mathematical calculations
 
-This independent Maven project runs fourteen typed SDK examples. It needs
+This independent Maven project runs typed SDK examples. It needs
 **JDK 25** and **Maven 3.9.9 or newer in the 3.x line**. The APIs are part of the
 current source SDK and are absent from the published 0.5.3 SDK.
 
@@ -15,7 +15,7 @@ mvn -f examples/external-consumers/checked-math-java25/pom.xml clean verify
 
 The packager binds the example POM to the archive's own SDK version. No version
 override or manually assembled classpath is needed. Maven compiles the programs,
-runs the result checks, and then executes all fourteen calculations. Third-party
+runs the result checks, and then executes all calculations. Third-party
 dependencies and Maven plugins need Central access on first use.
 
 ## From the current source checkout
@@ -41,6 +41,7 @@ Run that Java command inside this project. Windows uses `;` instead of `:`.
 | Program | Result checked by the example tests |
 | --- | --- |
 | `FiniteConstraintCount` | Counts `5`, `1`, `4` for all, true-conditioned and false-conditioned assignments. On a 20-leaf star, minimum degree verifies `1,048,577` within the same budget at which ascending order hits the table limit. |
+| `ConstrainedSamplingAndNetworks` | Replays a sample from three bounded 2×2 tables, compares the selection-aware tail 7/16 with the fixed-rule tail 1/4, and proves the constrained six-vertex graph minimum −1. |
 | `EnergyCredits` | Credits `(2,0)` and selected Max edge `0` |
 | `SosPotential` | `V=x²`, minimum decrease `1` on the supplied active domain `x>=1` |
 | `BilinearSearch` | Search with supplied forms and discovery from coefficients alone. Joint replay of the lower and upper bounds proves three rational bilinear products suffice and are necessary. Evaluating the discovered plan gives `[8,22,15]`. The example also selects and executes integer schedules for operands bounded by 8 and 2,048 magnitude bits. Each schedule reports predicted limb work, allocated words and objects. The bounded portfolios select four and three variable products respectively. Both executions agree with direct `BigInteger` convolution, including a signed 2,048-bit input. |
@@ -57,7 +58,7 @@ Run that Java command inside this project. Windows uses `;` instead of `:`.
 
 The SDK verifies each source-bound certificate within its explicit budgets.
 These finite results have the assumptions in the supplied requests. A stopped
-search is not a mathematical refutation. The programs do not rewrite Java source. The [cross-domain contract](../../../docs/research/cross-domain-certificates.md) explains the source assumptions, proof arguments and boundaries of the four new examples.
+search is not a mathematical refutation. The programs do not rewrite Java source. The [cross-domain contract](../../../docs/research/cross-domain-certificates.md) explains the source assumptions, proof arguments and boundaries of the initial cross-domain examples.
 
 ### Integer bilinear schedules
 
