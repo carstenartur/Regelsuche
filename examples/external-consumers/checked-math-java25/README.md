@@ -1,6 +1,6 @@
-# Fourteen checked mathematical calculations
+# Checked mathematical calculations
 
-This independent Maven project runs fourteen typed SDK examples. It needs
+This independent Maven project runs typed SDK examples. It needs
 **JDK 25** and **Maven 3.9.9 or newer in the 3.x line**. The APIs are part of the
 current source SDK and are absent from the published 0.5.3 SDK.
 
@@ -15,7 +15,7 @@ mvn -f examples/external-consumers/checked-math-java25/pom.xml clean verify
 
 The packager binds the example POM to the archive's own SDK version. No version
 override or manually assembled classpath is needed. Maven compiles the programs,
-runs the result checks, and then executes all fourteen calculations. Third-party
+runs the result checks, and then executes all calculations. Third-party
 dependencies and Maven plugins need Central access on first use.
 
 ## From the current source checkout
@@ -54,10 +54,11 @@ Run that Java command inside this project. Windows uses `;` instead of `:`.
 | `StochasticTransport` | Three binary marginals have exact mixed optimum zero and best deterministic-map cost 1/2; all 16 tuple assignments are checked. |
 | `InformationComparison` | With bit-flip probability 1/10, the coordinate beats majority for the uniform source and majority beats the coordinate for a correlated source. Displayed intervals are rounded outwards from rigorous rational bounds. |
 | `FiniteGap` | The four-cycle Laplacian has verified gap bound two, three positive eigenvalues and one zero eigenvalue; a finite candidate search rejects the excessive bound three. |
+| `FamilyCertificates` | Recursive critical tree flow with capacity bound 1/2 for all depths; a certified infinite lattice-energy comparison; a million-spin GHZ norm of 2 and zero energy; and a discovered tensor operator plan costing 78 operations versus direct 120. |
 
 The SDK verifies each source-bound certificate within its explicit budgets.
 These finite results have the assumptions in the supplied requests. A stopped
-search is not a mathematical refutation. The programs do not rewrite Java source. The [cross-domain contract](../../../docs/research/cross-domain-certificates.md) explains the source assumptions, proof arguments and boundaries of the four new examples.
+search is not a mathematical refutation. The programs do not rewrite Java source. The [cross-domain contract](../../../docs/research/cross-domain-certificates.md) explains the source assumptions, proof arguments and boundaries of the initial cross-domain examples.
 
 ### Integer bilinear schedules
 

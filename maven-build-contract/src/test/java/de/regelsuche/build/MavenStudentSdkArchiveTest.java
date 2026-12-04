@@ -31,11 +31,11 @@ class MavenStudentSdkArchiveTest {
             for (String name : List.of("FiniteConstraintCount", "EnergyCredits", "SosPotential", "BilinearSearch",
                     "RationalMatrixFormula", "DynamicQuotient", "BoundedPlanning", "MatrixCenterIdentity",
                     "SpectralRepair", "ComposedBilinearPlans", "ReactionRealization", "StochasticTransport",
-                    "InformationComparison", "FiniteGap", "CheckedMathExamples")) {
+                    "InformationComparison", "FiniteGap", "FamilyCertificates", "CheckedMathExamples")) {
                 assertNotNull(zip.getEntry(consumer + "src/main/java/example/" + name + ".java"),
                     "Missing executable example: " + name);
             }
-            for (String test : List.of("CheckedMathExamplesTest", "CrossDomainExamplesTest")) {
+            for (String test : List.of("CheckedMathExamplesTest", "CrossDomainExamplesTest", "FamilyCertificatesTest")) {
                 assertNotNull(zip.getEntry(consumer + "src/test/java/example/" + test + ".java"));
             }
             String contract = "../../../docs/research/cross-domain-certificates.md";
@@ -263,7 +263,7 @@ class MavenStudentSdkArchiveTest {
         assertTrue(modified.getMessage().contains("pinned Git blob"));
     }
 
-    private static Path fixture(Path root, Path temp, String version) throws Exception {
+    static Path fixture(Path root, Path temp, String version) throws Exception {
         Path repository = temp.resolve("staged");
         var policy = StudentSdkArchive.JSON.readTree(root.resolve("config/sdk/public-api.json").toFile());
         var modules = new ArrayList<>(List.of("regelsuche-parent", "regelsuche-bom"));

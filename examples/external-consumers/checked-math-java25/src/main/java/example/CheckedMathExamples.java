@@ -1,6 +1,6 @@
 package example;
 
-/** Runs all fourteen checked calculations using only the externally resolved SDK. */
+/** Runs the checked calculations using only the externally resolved SDK. */
 public final class CheckedMathExamples {
     private CheckedMathExamples() {}
 
@@ -19,5 +19,6 @@ public final class CheckedMathExamples {
         StochasticTransport.main(args);
         InformationComparison.main(args);
         FiniteGap.main(args);
+        FamilyCertificates.main(args);
     }
 }
