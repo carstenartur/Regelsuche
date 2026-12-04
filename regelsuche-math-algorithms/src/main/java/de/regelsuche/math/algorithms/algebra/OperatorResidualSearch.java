@@ -78,7 +78,7 @@ public final class OperatorResidualSearch {
             Predictor.SUPPLIED, plan.correction().map(f -> f.lift().columns()).orElse(0), null, checks));
     }
 
-    private static ExactMatrixExpression predictor(PolynomialMatrix source, Predictor kind, OperatorChecks checks) {
+    static ExactMatrixExpression predictor(PolynomialMatrix source, Predictor kind, OperatorChecks checks) {
         if (kind == Predictor.IDENTITY) return new ExactMatrixExpression.Identity(source.rows());
         var matrix = checks.matrix(source.rows(), source.columns(), (row, column) -> switch (kind) {
             case ZERO -> Polynomial.zero();
@@ -90,7 +90,7 @@ public final class OperatorResidualSearch {
     }
 
     /** R=C*V: C consists of original pivot columns, V of the nonzero rows of RREF(R). */
-    private static Optional<Factors> factorResidual(PolynomialMatrix source, PolynomialMatrix predictor,
+    static Optional<Factors> factorResidual(PolynomialMatrix source, PolynomialMatrix predictor,
                                                      OperatorChecks checks) {
         int rows = source.rows();
         int columns = source.columns();
@@ -137,7 +137,7 @@ public final class OperatorResidualSearch {
         return Optional.of(new Factors(lift, coordinates));
     }
 
-    private static ExactRational rational(Polynomial value, OperatorChecks checks) {
+    static ExactRational rational(Polynomial value, OperatorChecks checks) {
         checks.work.charge(1);
         if (value.isZero()) return ExactRational.ZERO;
         var coefficient = value.terms().values().iterator().next();
