@@ -19,6 +19,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
@@ -43,6 +44,9 @@ class MavenFrozenReproductionEnvironmentContractTest {
         "reproduction/environments/v2/Dockerfile.reproduction";
     private static final String INDEPENDENT_V3_DOCKERFILE =
         "reproduction/environments/v3/Dockerfile.reproduction";
+    private static final String V3_DESCRIPTOR = "reproduction/environments/v3/environment.json";
+    private static final String WRAPPER_PROPERTIES = "gradle/wrapper/gradle-wrapper.properties";
+    private static final String WRAPPER_JAR = "gradle/wrapper/gradle-wrapper.jar";
     private static final Set<String> FROZEN_DOCKERFILES = Set.of(
         "Dockerfile.target-free-held-out-reproduction", "reproduction/Dockerfile.reproduction",
         "Dockerfile.safe-runtime-qualification", INDEPENDENT_V2_DOCKERFILE, INDEPENDENT_V3_DOCKERFILE);
@@ -92,6 +96,94 @@ class MavenFrozenReproductionEnvironmentContractTest {
         assertEquals(Set.of("Dockerfile", "Dockerfile.autopilot", "Dockerfile.comparative-benchmarks",
             "Dockerfile.external-proofs", "Dockerfile.external-polynomial", "Dockerfile.external-python", "Dockerfile.proof", "Dockerfile.release-readiness", "Dockerfile.visual-regression"),
             result.routineDockerfiles());
+    }
+
+    @Test
+    void activeGradleWrapperMatchesFrozenV3EnvironmentBeforeExpensiveBuilds() throws IOException {
+        var violations = wrapperViolations(repositoryRoot());
+        assertTrue(violations.isEmpty(), violations.toString());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"distributionUrl", "distributionSha256Sum"})
+    void changedGradleWrapperPinFailsPreflight(String key, @TempDir Path temporary)
+            throws IOException {
+        wrapperFixture(temporary);
+        Path path = temporary.resolve(WRAPPER_PROPERTIES);
+        List<String> lines = Files.readAllLines(path);
+        assertTrue(lines.stream().anyMatch(line -> line.startsWith(key + "=")));
+        Files.write(path, lines.stream().map(line -> line.startsWith(key + "=")
+            ? key + "=unexpected" : line).toList());
+        assertEquals(List.of("v3 Gradle wrapper pin differs: " + key), wrapperViolations(temporary));
+    }
+
+    @Test
+    void changedGradleWrapperJarFailsPreflight(@TempDir Path temporary) throws IOException {
+        wrapperFixture(temporary);
+        Files.write(temporary.resolve(WRAPPER_JAR), new byte[] {1, 2, 3});
+        assertEquals(List.of("v3 Gradle wrapper JAR differs"), wrapperViolations(temporary));
+    }
+
+    @Test
+    void duplicateGradleWrapperPinFailsPreflight(@TempDir Path temporary) throws IOException {
+        wrapperFixture(temporary);
+        Path path = temporary.resolve(WRAPPER_PROPERTIES);
+        String original = Files.readString(path);
+        String repeated = original.lines().filter(line -> line.startsWith("distributionUrl="))
+            .findFirst().orElseThrow();
+        Files.writeString(path, original + "\n" + repeated + "\n");
+        assertEquals(List.of("duplicate Gradle wrapper property: distributionUrl"),
+            wrapperViolations(temporary));
+    }
+
+    private static void wrapperFixture(Path destination) throws IOException {
+        Path root = repositoryRoot();
+        for (String relative : List.of(V3_DESCRIPTOR, WRAPPER_PROPERTIES, WRAPPER_JAR)) {
+            Path target = destination.resolve(relative);
+            Files.createDirectories(target.getParent());
+            Files.copy(root.resolve(relative), target);
+        }
+        assertEquals(List.of(), wrapperViolations(destination));
+    }
+
+    private static List<String> wrapperViolations(Path root) throws IOException {
+        List<String> violations = new ArrayList<>();
+        JsonNode descriptor = JSON.readTree(root.resolve(V3_DESCRIPTOR).toFile());
+        Path properties = root.resolve(WRAPPER_PROPERTIES);
+        if (!Files.isRegularFile(properties, LinkOption.NOFOLLOW_LINKS)) {
+            violations.add("Gradle wrapper properties missing or unsafe");
+        } else {
+            // Match the independent artifact builder's strict raw-property parser.
+            // Properties.load would unescape the URL and silently accept duplicate keys.
+            Map<String, String> values = new HashMap<>();
+            for (String raw : Files.readAllLines(properties)) {
+                String line = raw.strip();
+                if (line.isEmpty() || line.startsWith("#")) continue;
+                String[] pair = line.split("=", 2);
+                if (pair.length != 2) {
+                    violations.add("invalid Gradle wrapper property");
+                } else if (values.putIfAbsent(pair[0], pair[1]) != null) {
+                    violations.add("duplicate Gradle wrapper property: " + pair[0]);
+                }
+            }
+            String url = descriptor.required("gradleDistributionUrl").asText();
+            int colon = url.indexOf(':');
+            String escapedUrl = url.substring(0, colon) + "\\:" + url.substring(colon + 1);
+            Map<String, String> expected = Map.of("distributionUrl", escapedUrl,
+                "distributionSha256Sum", descriptor.required("gradleDistributionSha256").asText());
+            for (String key : List.of("distributionUrl", "distributionSha256Sum")) {
+                if (!expected.get(key).equals(values.get(key))) {
+                    violations.add("v3 Gradle wrapper pin differs: " + key);
+                }
+            }
+        }
+        Path jar = root.resolve(WRAPPER_JAR);
+        if (!Files.isRegularFile(jar, LinkOption.NOFOLLOW_LINKS)
+                || !descriptor.required("gradleWrapperJarSha256").asText()
+                    .equals("sha256:" + sha256(Files.readAllBytes(jar)))) {
+            violations.add("v3 Gradle wrapper JAR differs");
+        }
+        return List.copyOf(violations);
     }
 
     @Test

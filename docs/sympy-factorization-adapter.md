@@ -42,7 +42,7 @@ Standard noch zur mathematischen Autorität.
 ## Gepinnte Runtime und Abhängigkeiten
 
 ```text
-GraalPy / Polyglot  25.5.5.0.3
+GraalPy / Polyglot  25.6.5.1
 SymPy               1.14.0
 mpmath               1.3.0
 ```
@@ -70,6 +70,13 @@ checkout-eigenen Wege neu erzeugt und im selben Pull Request eingecheckt:
 cd regelsuche-math-sympy
 mvn org.graalvm.python:graalpy-maven-plugin:lock-packages
 ```
+
+Bei Pull Requests mit geänderter Lockdatei erzeugt die isolierte SymPy-CI den Lock
+mit demselben Maven-Ziel erneut und verlangt bytegenaue Übereinstimmung vor
+Ablauf der Runtime-Tests. Der vorhandene Lock wird dazu zuerst entfernt, damit
+kein No-op als Regeneration gilt. Lokal lässt sich das in einem sauberen
+Checkout mit `rm graalpy.lock`, dem obigen Maven-Aufruf und anschließend
+`git diff --exit-code HEAD -- graalpy.lock` nachvollziehen.
 
 ## Verpackung und private Runtime-Extraktion
 

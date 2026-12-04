@@ -71,6 +71,29 @@ class MavenSeparatedSymPyRuntimeAuthorityContractTest {
   }
 
   @Test
+  void changedGraalpyLockIsRegeneratedBeforeRuntimeQualification() throws IOException {
+    String workflow = Files.readString(repositoryRoot().resolve(".github/workflows/gradle.yml"));
+    String sympy = section(workflow, "  sympy-runtime-verification:\n",
+        "  maven-product-verification:\n");
+    String lockCheck = section(sympy,
+        "      - name: Regenerate changed GraalPy lock and require exact parity\n",
+        "      - name: Run the complete SymPy runtime suite with coverage inside the pinned worker\n");
+    assertTrue(lockCheck.contains("if: github.event_name == 'pull_request'"));
+    assertTrue(lockCheck.contains("set -euo pipefail"));
+    assertTrue(lockCheck.contains("LOCK_BASE_SHA: ${{ github.event.pull_request.base.sha }}"));
+    assertTrue(lockCheck.contains("lock=regelsuche-math-sympy/graalpy.lock"));
+    assertTrue(lockCheck.contains("git diff --name-only \"$LOCK_BASE_SHA\" HEAD -- \"$lock\""));
+    assertTrue(lockCheck.contains("if [[ -z \"$changed\" ]]; then exit 0; fi"));
+    String regenerate = "mvn --batch-mode --no-transfer-progress -f "
+        + "regelsuche-math-sympy/pom.xml org.graalvm.python:graalpy-maven-plugin:lock-packages";
+    String compare = "git diff --exit-code HEAD -- \"$lock\"";
+    assertTrue(lockCheck.contains("rm -- \"$lock\"\n          " + regenerate
+        + "\n          " + compare),
+        "the generated lock must be checked byte-for-byte before runtime qualification");
+    assertFalse(lockCheck.contains("continue-on-error"));
+  }
+
+  @Test
   void moduleBoundaryIsFailClosedAndKeepsLocalCiCheckComplete()
       throws IOException {
     Path root = repositoryRoot();
