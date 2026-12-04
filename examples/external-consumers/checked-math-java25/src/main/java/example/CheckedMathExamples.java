@@ -9,6 +9,7 @@ public final class CheckedMathExamples {
         ConstrainedSamplingAndNetworks.main(args);
         EnergyCredits.main(args);
         SosPotential.main(args);
+        SignalDesign.main(args);
         BilinearSearch.main(args);
         RationalMatrixFormula.main(args);
         DynamicQuotient.main(args);
@@ -16,9 +17,12 @@ public final class CheckedMathExamples {
         MatrixCenterIdentity.main(args);
         SpectralRepair.main(args);
         ComposedBilinearPlans.main(args);
+        OperatorApproximation.main(args);
         ReactionRealization.main(args);
+        ObservationDiscovery.main(args);
         StochasticTransport.main(args);
         InformationComparison.main(args);
         FiniteGap.main(args);
+        FamilyCertificates.main(args);
     }
 }

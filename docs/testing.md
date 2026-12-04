@@ -322,13 +322,28 @@ Repositoryweite JUnit-Tags:
 ./gradlew test -PexcludeTestTags=external-prover,slow
 ```
 
-Wichtige fokussierte Verträge:
+Die JMH-Qualifikation erfolgt direkt über die beiden Maven-Aufrufe des
+isolierten CI-Jobs. Beide Aufrufe müssen erfolgreich sein; der erste prüft die
+Mess- und Auswertungsverträge, der zweite führt die frischen Messungen mit
+unveränderten Grenzwerten aus. JDK 25 und Maven 3.9 werden vorausgesetzt.
+
+```bash
+mvn --batch-mode --no-transfer-progress -pl regelsuche-quality -Dtest=JmhWarmupMigrationTest,JmhRegressionV3VerifierTest,JmhPublicationTest,JmhAllocationReportMainTest,SympyFactorizationReportTest verify &&
+mvn --batch-mode --no-transfer-progress --fail-at-end -Pjmh-qualification -pl regelsuche-jmh,regelsuche-sympy-jmh -am -DskipTests verify
+```
+
+Die Aufrufe sind nacheinander und ohne weitere rechenintensive Prozesse auf
+demselben Rechner auszuführen. Ein lokaler Lauf belegt keine unabhängige
+Reproduktion auf einem separaten Runner. Der bisherige JMH-Shell-Wrapper
+wird nicht mehr benötigt. Der Gradle-Kompatibilitätstask bleibt bis zur
+vollständigen Migration in #749 erhalten.
+
+Weitere fokussierte Verträge (noch Gradle-Kompatibilitätspfade):
 
 ```bash
 ./gradlew verifyPluginArtifactIndexEvidence
 ./gradlew verifyPluginArtifactTrustEvidence
 ./gradlew verifyPluginTrustStoreRevisionEvidence
-./gradlew verifyJmhBenchmark
 ./gradlew verifyComparativeBenchmarks
 ./gradlew verifyDiscoveryChallengeDevelopmentPilots
 ```

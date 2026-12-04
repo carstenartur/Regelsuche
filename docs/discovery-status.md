@@ -9,11 +9,18 @@ und wissenschaftliche Fragen, die weitere Studien benötigen. Die
 [Forschungsmethodik](research-methodology.md) beschreibt diese Trennung und die
 Rolle externer Referenzverfahren.
 
-Für den veröffentlichten Umfang gilt der [Release-Bericht zu Regelsuche 0.5.2](releases/0.5.2.md)
-vom 7. November 2026. Die neueren Befunde dieser Übersicht sind mit dem
+Der damals veröffentlichte Umfang ist im [Release-Bericht zu Regelsuche 0.5.2](releases/0.5.2.md)
+vom 7. November 2026 festgehalten. Die neueren Befunde dieser Übersicht sind mit dem
 [Hauptzweig bei `b7669e2`](https://github.com/carstenartur/Regelsuche/tree/b7669e2ffd9d8b07e75d1215f83d55374f848fe8)
 abgeglichen. Die [Architekturübersicht](architecture.md#suche-lernen-und-geprüfte-rechenpläne)
 zeigt die zugehörigen Aufrufpfade.
+
+**Aktueller Release-Verweis, 4. Dezember 2026:** Veröffentlicht ist inzwischen
+[Regelsuche 0.5.4 vom 2. Dezember 2026](https://github.com/carstenartur/Regelsuche/releases/tag/v0.5.4).
+Die [Verfügbarkeitsmatrix](mathematical-capabilities.md) trennt dessen SDK-APIs
+vom Quellstand 0.5.5-SNAPSHOT. Die Berichtsbasis vom 16. November und die unten
+genannten historischen Versuchsergebnisse bleiben an ihre jeweiligen Quellen
+und Messungen gebunden.
 
 ## Zusammenfassung
 
