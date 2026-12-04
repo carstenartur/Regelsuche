@@ -30,12 +30,12 @@ class MavenStudentSdkArchiveTest {
             assertNotNull(zip.getEntry(consumer + "pom.xml"), "The delivered examples need their standalone build");
             for (String name : List.of("FiniteConstraintCount", "EnergyCredits", "SosPotential", "BilinearSearch",
                     "RationalMatrixFormula", "DynamicQuotient", "BoundedPlanning", "MatrixCenterIdentity",
-                    "SpectralRepair", "ComposedBilinearPlans", "ReactionRealization", "StochasticTransport",
+                    "SpectralRepair", "ComposedBilinearPlans", "ReactionRealization", "ObservationDiscovery", "StochasticTransport",
                     "InformationComparison", "FiniteGap", "CheckedMathExamples")) {
                 assertNotNull(zip.getEntry(consumer + "src/main/java/example/" + name + ".java"),
                     "Missing executable example: " + name);
             }
-            for (String test : List.of("CheckedMathExamplesTest", "CrossDomainExamplesTest")) {
+            for (String test : List.of("CheckedMathExamplesTest", "CrossDomainExamplesTest", "ObservationDiscoveryTest")) {
                 assertNotNull(zip.getEntry(consumer + "src/test/java/example/" + test + ".java"));
             }
             String contract = "../../../docs/research/cross-domain-certificates.md";
