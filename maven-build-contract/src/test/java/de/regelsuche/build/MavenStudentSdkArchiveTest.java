@@ -263,7 +263,7 @@ class MavenStudentSdkArchiveTest {
         assertTrue(modified.getMessage().contains("pinned Git blob"));
     }
 
-    private static Path fixture(Path root, Path temp, String version) throws Exception {
+    static Path fixture(Path root, Path temp, String version) throws Exception {
         Path repository = temp.resolve("staged");
         var policy = StudentSdkArchive.JSON.readTree(root.resolve("config/sdk/public-api.json").toFile());
         var modules = new ArrayList<>(List.of("regelsuche-parent", "regelsuche-bom"));
