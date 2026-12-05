@@ -500,6 +500,16 @@ Lerner und Strategieauswahl im aktuellen Checkout
 - [`LocalTacticSearchTest.java`](../../regelsuche-learning/src/test/java/de/regelsuche/evolution/LocalTacticSearchTest.java#L15) <!-- strategy-code: regelsuche-learning/src/test/java/de/regelsuche/evolution/LocalTacticSearchTest.java | class LocalTacticSearchTest { -->
 - [`PrimitiveOrderingStudyTest.java`](../../regelsuche-learning/src/test/java/de/regelsuche/evolution/PrimitiveOrderingStudyTest.java#L26) <!-- strategy-code: regelsuche-learning/src/test/java/de/regelsuche/evolution/PrimitiveOrderingStudyTest.java | class PrimitiveOrderingStudyTest { -->
 
+## Gelernte primitive Reihenfolge ohne Verlust weiterer Suchwege
+
+- **Hypothese.** Eine aus früheren Beweisen gelernte Reihenfolge kann den ersten Versuch führen, ohne andere Regeln und Fundstellen auszuschließen, die ein neuer Auftrag benötigt.
+- **Umsetzungsstand.** `LearnedPrimitiveOrdering.exploring()` erstellt zusätzlich bezahlte Rangtabellen für die bestehende typisierte Suchwarteschlange. Der gemeinsame Picker erhält alle primitiven Provider und deren begrenzte Kandidaten-Batches. Quellenbindung, konservative Pfadidentität, Arbeitsgrenzen und unabhängiges abschließendes Replay bleiben erhalten; die bisherige Greedy-Suche bleibt unverändert.
+- **Befund.** Zwei explizite Algebra-Kontrollen erreichen bei Tiefe zwei mit einer später gereihten Regel beziehungsweise einer späteren Fundstelle den exakt geprüften Ausdruck null. Die jeweilige Greedy-Kontrolle erreicht das Ziel innerhalb dieser Tiefe nicht. Negative Ausdrücke, Budgetkanten einschließlich Replay, Unterbrechungen und unveränderte Greedy-Ergebnisse sind geprüft. [API, Kosten und Reproduktion](ranked-primitive-exploration.md)
+- **Folgerung.** Zusätzliche Wege sind als optionaler Suchmodus verfügbar. Ein Vorteil durch Lernen oder bei Gesamtkosten folgt aus den Regressionen nicht; er benötigt einen Vergleich mit derselben explorierenden Suche ohne Training. Frühere prospektive Studien bleiben unverändert.
+
+- [`RankedPrimitiveSearch.java`](../../regelsuche-learning/src/main/java/de/regelsuche/evolution/RankedPrimitiveSearch.java#L27) <!-- strategy-code: regelsuche-learning/src/main/java/de/regelsuche/evolution/RankedPrimitiveSearch.java | public final class RankedPrimitiveSearch { -->
+- [`RankedPrimitiveSearchTest.java`](../../regelsuche-learning/src/test/java/de/regelsuche/evolution/RankedPrimitiveSearchTest.java#L20) <!-- strategy-code: regelsuche-learning/src/test/java/de/regelsuche/evolution/RankedPrimitiveSearchTest.java | class RankedPrimitiveSearchTest { -->
+
 ## Aus Sucherfolgen und Fehlschlägen das Verfahren wählen
 
 - **Hypothese.** Frühere Suchversuche können zeigen, wann verzweigte primitive Suche verlässlichere Beweise findet und wann die aus früheren Beweisen gelernte Regelreihenfolge Aufwand spart.
