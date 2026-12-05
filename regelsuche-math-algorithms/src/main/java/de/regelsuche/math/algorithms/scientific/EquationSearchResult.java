@@ -79,6 +79,11 @@ public record EquationSearchResult(int featureCount, int fitRows, int interiorVa
         return Optional.ofNullable(best);
     }
 
+    /** Finite-range signal hypotheses, in validation order, with parameters on the original input scale. */
+    public List<RankedEquation> signalDiagnostics() {
+        return ranked.stream().filter(r -> r.model().signalComponent().isPresent()).toList();
+    }
+
     /** The first hypothesis with usable validation evidence, if any. */
     public Optional<RankedEquation> best() {
         return ranked.stream().findFirst();

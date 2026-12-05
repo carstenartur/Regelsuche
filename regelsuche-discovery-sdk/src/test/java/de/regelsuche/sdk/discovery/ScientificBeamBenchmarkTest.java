@@ -14,8 +14,11 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
@@ -26,6 +29,8 @@ import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 class ScientificBeamBenchmarkTest {
     private record Trial(int width, int outer, List<EquationModel> models, int relative, long nanoseconds) {}
     private record Case(Path data, Task task, Trial before, Trial after) {}
+    private record Signature(String digest, long nanoseconds) {}
+    private record FrozenCase(Path data, Task task, Signature before, Signature after) {}
     private record Outcome(boolean standard, boolean relative, int firstPassing) {}
 
     private record Reports(BufferedWriter tasks, BufferedWriter diagnostic, BufferedWriter examples,
@@ -34,36 +39,106 @@ class ScientificBeamBenchmarkTest {
     @Test
     @EnabledIfSystemProperty(named = "scientificBeamData", matches = ".+")
     void measuresAutomaticSelectionsAndAttainableCoverage() throws IOException {
-        var draws = Arrays.stream(System.getProperty("scientificBeamData").split(Pattern.quote(File.pathSeparator)))
-                .map(Path::of).toList();
-        assertEquals((long) draws.size(), draws.stream().map(Path::getFileName).distinct().count());
-        List<Case> frozen = freeze(draws, Boolean.getBoolean("scientificBeamOuter"));
+        List<Path> draws = draws("scientificBeamData");
+        boolean outer = Boolean.getBoolean("scientificBeamOuter");
+        var before = EquationSearchOptions.standard().withForwardSearch(10, 1e-12, outer ? 3 : 1);
+        var after = EquationSearchOptions.standard().withForwardSearch(10, 1e-12, 3);
+        if (outer) after = after.withOuterFunctions();
+        List<Case> frozen = freeze(draws, before, after);
         Path output = Path.of(System.getProperty("scientificBeamOutput", "target/scientific-beam"));
         evaluate(frozen, output);
     }
 
-    private static List<Case> freeze(List<Path> draws, boolean outer) throws IOException {
-        var before = EquationSearchOptions.standard().withForwardSearch(10, 1e-12, outer ? 3 : 1);
-        var after = EquationSearchOptions.standard().withForwardSearch(10, 1e-12, 3);
-        if (outer) after = after.withOuterFunctions();
+    @Test
+    @EnabledIfSystemProperty(named = "scientificSignalData", matches = ".+")
+    void comparesSignalDiagnosticsAgainstTheSamePortfolio() throws IOException {
+        var before = EquationSearchOptions.standard().withForwardSearch(10, 1e-12, 3).withOuterFunctions();
+        var after = before.withSignalDiagnostics();
+        var frozen = new ArrayList<FrozenCase>();
+        for (Path draw : draws("scientificSignalData")) {
+            for (Task task : ScientificEquationBenchmark.tasks(draw)) {
+                var pair = fitPair(draw, task, before, after, frozen.size() % 2 == 0);
+                frozen.add(new FrozenCase(draw, task, signature(pair.before()), signature(pair.after())));
+            }
+        }
+        Path output = Path.of(System.getProperty("scientificSignalOutput", "target/scientific-signals"));
+        Files.createDirectories(output);
+        try (var rows = Files.newBufferedWriter(output.resolve("tasks.tsv"), StandardCharsets.UTF_8)) {
+            line(rows, "draw", "task", "subset", "signals", "fit_ns", "candidates", "standard", "relative", "pool",
+                    "standard_family", "relative_family", "passing_family");
+            for (FrozenCase entry : frozen) replay(rows, entry, before, after);
+        }
+    }
+
+    private static void replay(BufferedWriter rows, FrozenCase frozen, EquationSearchOptions before,
+                               EquationSearchOptions after) throws IOException {
+        // Reconstruct exactly the frozen rankings one task at a time to bound retained model memory.
+        Case pair = fitPair(frozen.data(), frozen.task(), before, after, true);
+        assertEquals(frozen.before().digest(), signature(pair.before()).digest());
+        assertEquals(frozen.after().digest(), signature(pair.after()).digest());
+        Matrix id = ScientificEquationBenchmark.matrix(pair.data(), pair.task(), "id");
+        Matrix ood = pair.task().ood() ? ScientificEquationBenchmark.matrix(pair.data(), pair.task(), "ood") : null;
+        writeSignalTrial(rows, pair, pair.before(), false, frozen.before().nanoseconds(), id, ood);
+        writeSignalTrial(rows, pair, pair.after(), true, frozen.after().nanoseconds(), id, ood);
+    }
+
+    private static Signature signature(Trial trial) {
+        MessageDigest hash;
+        try {
+            hash = MessageDigest.getInstance("SHA-256");
+        } catch (NoSuchAlgorithmException unavailable) {
+            throw new IllegalStateException(unavailable);
+        }
+        hash.update(Integer.toString(trial.relative()).getBytes(StandardCharsets.UTF_8));
+        for (EquationModel model : trial.models()) {
+            hash.update((byte) 0);
+            hash.update(model.family().getBytes(StandardCharsets.UTF_8));
+            hash.update((byte) 0);
+            hash.update(model.expression().getBytes(StandardCharsets.UTF_8));
+        }
+        return new Signature(HexFormat.of().formatHex(hash.digest()), trial.nanoseconds());
+    }
+
+    private static void writeSignalTrial(BufferedWriter rows, Case entry, Trial trial, boolean enabled,
+                                         long nanoseconds, Matrix id, Matrix ood) throws IOException {
+        Outcome result = score(trial, id, ood);
+        line(rows, entry.data().getFileName(), entry.task().id(), entry.task().subset(), enabled ? 1 : 0,
+                nanoseconds, trial.models().size(), result.standard() ? 1 : 0, result.relative() ? 1 : 0,
+                result.firstPassing() >= 0 ? 1 : 0, family(trial, 0), family(trial, trial.relative()),
+                family(trial, result.firstPassing()));
+    }
+
+    private static String family(Trial trial, int index) {
+        return index >= 0 && index < trial.models().size() ? trial.models().get(index).family() : "NA";
+    }
+
+    private static List<Path> draws(String property) {
+        var draws = Arrays.stream(System.getProperty(property).split(Pattern.quote(File.pathSeparator)))
+                .map(Path::of).toList();
+        assertEquals((long) draws.size(), draws.stream().map(Path::getFileName).distinct().count());
+        return draws;
+    }
+
+    private static List<Case> freeze(List<Path> draws, EquationSearchOptions before,
+                                     EquationSearchOptions after) throws IOException {
         var cases = new ArrayList<Case>();
         for (Path draw : draws) {
             for (Task task : ScientificEquationBenchmark.tasks(draw)) {
-                Matrix training = ScientificEquationBenchmark.training(draw, task);
-                Trial baseline;
-                Trial extended;
-                // Alternate fit order to distribute warm-up and memory effects.
-                if (cases.size() % 2 == 0) {
-                    baseline = fit(training, before);
-                    extended = fit(training, after);
-                } else {
-                    extended = fit(training, after);
-                    baseline = fit(training, before);
-                }
-                cases.add(new Case(draw, task, baseline, extended));
+                cases.add(fitPair(draw, task, before, after, cases.size() % 2 == 0));
             }
         }
         return cases;
+    }
+
+    private static Case fitPair(Path draw, Task task, EquationSearchOptions before, EquationSearchOptions after,
+                                boolean baselineFirst) throws IOException {
+        Matrix training = ScientificEquationBenchmark.training(draw, task);
+        // Alternate initial fit order to distribute warm-up and memory effects.
+        if (baselineFirst) {
+            return new Case(draw, task, fit(training, before), fit(training, after));
+        }
+        Trial extended = fit(training, after);
+        return new Case(draw, task, fit(training, before), extended);
     }
 
     private static void evaluate(List<Case> frozen, Path output) throws IOException {

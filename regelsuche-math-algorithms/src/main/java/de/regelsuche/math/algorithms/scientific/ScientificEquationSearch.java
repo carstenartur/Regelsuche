@@ -102,6 +102,10 @@ public final class ScientificEquationSearch {
         options.prior().flatMap(EquationSearchResult::best).ifPresent(previous ->
                 candidates.addAll(TransferredEquation.fit(previous.model(), fitX, fitY)));
         var forward = addForwardCandidates(fitX, fitY, options, candidates);
+        if (options.signalDiagnostics()) {
+            candidates.addAll(GrowthProfileSearch.fit(fitX, fitY));
+            candidates.addAll(ResidualSpectrumSearch.fit(fitX, fitY));
+        }
         var ranked = ModelValidation.rank(candidates, x, y, folds[1], folds[2]);
         var byModel = new IdentityHashMap<EquationModel, RankedEquation>();
         if (!forward.path().isEmpty()) {
