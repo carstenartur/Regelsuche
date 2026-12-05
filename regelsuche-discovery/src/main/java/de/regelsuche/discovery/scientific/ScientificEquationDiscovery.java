@@ -16,4 +16,15 @@ public final class ScientificEquationDiscovery {
     public static EquationSearchResult discover(double[][] measurements, double[] targets, long[] seriesIds) {
         return ScientificEquationSearch.discover(measurements, targets, seriesIds);
     }
+
+    /** Includes signed roots and squares of additive models as competing hypotheses. */
+    public static EquationSearchResult discoverWithOutputPowers(double[][] measurements, double[] targets) {
+        return ScientificEquationSearch.discoverWithOutputPowers(measurements, targets);
+    }
+
+    /** Includes output powers while holding out complete measurement series. */
+    public static EquationSearchResult discoverWithOutputPowers(double[][] measurements, double[] targets,
+                                                               long[] seriesIds) {
+        return ScientificEquationSearch.discoverWithOutputPowers(measurements, targets, seriesIds);
+    }
 }

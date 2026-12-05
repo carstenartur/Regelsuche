@@ -32,6 +32,21 @@ public final class RegelsucheDiscovery {
         return ScientificEquationDiscovery.discover(measurements, targets, seriesIds);
     }
 
+    /**
+     * Adds competing hypotheses of the form ±sqrt(f) and ±f² for sparse additive f. The nonzero
+     * fit targets must share a sign. At most two additional additive searches are performed.
+     * The same validation folds compare all hypotheses in the original target units.
+     */
+    public static EquationSearchResult discoverEquationsWithOutputPowers(double[][] measurements, double[] targets) {
+        return ScientificEquationDiscovery.discoverWithOutputPowers(measurements, targets);
+    }
+
+    /** Searches the additional output powers with whole-series holdouts. At least three series are required. */
+    public static EquationSearchResult discoverEquationsWithOutputPowers(double[][] measurements, double[] targets,
+                                                                        long[] seriesIds) {
+        return ScientificEquationDiscovery.discoverWithOutputPowers(measurements, targets, seriesIds);
+    }
+
     /** Starts a fluent request for the supplied domain at the serialized seed boundary. */
     public static <S, C, K> Request<S, C, K> forDomain(
             DiscoveryDomain<S, C, K> domain

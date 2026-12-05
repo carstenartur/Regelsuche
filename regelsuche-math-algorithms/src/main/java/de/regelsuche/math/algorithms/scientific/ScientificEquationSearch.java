@@ -21,16 +21,32 @@ public final class ScientificEquationSearch {
      * For larger datasets, deterministic reservoir sampling bounds the fitting and validation cost.
      */
     public static EquationSearchResult discover(double[][] measurements, double[] targets) {
-        return discoverInternal(measurements, targets, null);
+        return discoverInternal(measurements, targets, null, false);
     }
 
     /** Keeps complete measurement series on one side of each validation boundary. */
     public static EquationSearchResult discover(double[][] measurements, double[] targets, long[] seriesIds) {
         Objects.requireNonNull(seriesIds, "seriesIds");
-        return discoverInternal(measurements, targets, seriesIds);
+        return discoverInternal(measurements, targets, seriesIds, false);
     }
 
-    private static EquationSearchResult discoverInternal(double[][] measurements, double[] targets, long[] seriesIds) {
+    /**
+     * Also searches signed square roots and squares of sparse additive functions when all nonzero
+     * fit-fold targets share a sign. Both families compete in the original target units.
+     */
+    public static EquationSearchResult discoverWithOutputPowers(double[][] measurements, double[] targets) {
+        return discoverInternal(measurements, targets, null, true);
+    }
+
+    /** Searches the additional output powers with complete series held together in each fold. */
+    public static EquationSearchResult discoverWithOutputPowers(double[][] measurements, double[] targets,
+                                                                long[] seriesIds) {
+        Objects.requireNonNull(seriesIds, "seriesIds");
+        return discoverInternal(measurements, targets, seriesIds, true);
+    }
+
+    private static EquationSearchResult discoverInternal(double[][] measurements, double[] targets, long[] seriesIds,
+                                                        boolean outputPowers) {
         Objects.requireNonNull(measurements, "measurements");
         Objects.requireNonNull(targets, "targets");
         if (measurements.length != targets.length || targets.length < 8) {
@@ -82,6 +98,7 @@ public final class ScientificEquationSearch {
         BiConsumer<EquationModel, EquationModel> recordPair = (free, restricted) -> unrestricted.put(restricted, free);
         candidates.addAll(SparseAdditiveSearch.fit(fitX, fitY, recordPair));
         candidates.addAll(SparseRationalSearch.fit(fitX, fitY, recordPair));
+        if (outputPowers) candidates.addAll(OutputPowerSearch.fit(fitX, fitY, recordPair));
         var ranked = ModelValidation.rank(candidates, x, y, folds[1], folds[2]);
         return new EquationSearchResult(features, fitX.length, folds[1].length, folds[2].length,
                 ranked, ModelValidation.propose(ranked, x, y, measurements),

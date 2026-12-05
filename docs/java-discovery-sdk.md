@@ -214,6 +214,25 @@ geplanten ab, berücksichtigt `assess(beobachteterWert, tatsaechlicheSchranke)` 
 
 [Koeffizientenverhältnisse und Validierung](research/coefficient-relations.md) · [Datenvertrag und erstes Benchmarkprotokoll](research/scientific-equation-discovery.md) · [Additive, rationale und periodische Gleichungen mit Benchmarkergebnissen](research/sparse-equation-discovery.md)
 
+### Wurzel- und Quadratmodelle zusätzlich prüfen
+
+Bei einer Zielgröße mit fachlich begründetem Vorzeichen können eine Wurzel oder ein Quadrat
+zweier oder mehrerer additiver Terme infrage kommen. Die beiden öffentlichen Aufrufe lassen sich
+mit denselben Trainingsdaten vergleichen.
+
+```java
+var standard = RegelsucheDiscovery.discoverEquations(trainingInputs, trainingTargets);
+var erweitert = RegelsucheDiscovery.discoverEquationsWithOutputPowers(trainingInputs, trainingTargets);
+standard.best().ifPresent(m -> System.out.println(m.model().expression()));
+erweitert.best().ifPresent(m -> System.out.println(m.model().expression()));
+```
+
+Beide Ergebnisse enthalten die Validierungsfehler auf der ursprünglichen Zielskala. Der erweiterte
+Aufruf akzeptiert auch `seriesIds` als drittes Argument, um ganze Messreihen zusammenzuhalten.
+Beim Materialfall `matsci11` reicht der zusätzliche Kandidat in zwei Trainingsziehungen aus,
+um beide Testbereiche zu bestehen. Bei anderen Aufgaben bevorzugte das Verfahren gelegentlich
+eine schlechter extrapolierende Formel. [Kontrollversuch und alle geänderten Benchmarktreffer](research/output-powers.md)
+
 ## Externe Provider
 
 Eine Bibliothek registriert Domänen über `DiscoveryDomainProvider`:

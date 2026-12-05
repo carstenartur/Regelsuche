@@ -20,10 +20,12 @@ import java.util.zip.GZIPOutputStream;
 public final class ScientificEquationBenchmark {
     private ScientificEquationBenchmark() {}
 
-    private record Task(String id, String subset, boolean ood) {}
-    private record Matrix(double[][] x, double[] y) {}
-    private record Choice(String variant, Optional<RankedEquation> hypothesis) {}
-    private record Frozen(Task task, List<Choice> choices) {}
+    record Task(String id, String subset, boolean ood) {}
+    record Matrix(double[][] x, double[] y) {}
+    record Choice(String variant, Optional<RankedEquation> hypothesis) {}
+    record Frozen(Task task, List<Choice> choices) {}
+
+    record Score(String variant, int rows, int finite, boolean pass, double nmse, double worst) {}
 
     public static void main(String[] args) throws IOException {
         if (args.length != 2) {
@@ -45,7 +47,7 @@ public final class ScientificEquationBenchmark {
                     "interior_nmse_before", "interior_nmse_after", "edge_nmse_before", "edge_nmse_after",
                     "within_interior_standard_error", "within_edge_standard_error");
             for (Task task : tasks(data)) {
-                Matrix train = matrix(data, task, "train");
+                Matrix train = training(data, task);
                 EquationSearchResult result = RegelsucheDiscovery.discoverEquations(train.x, train.y);
                 writeComparisons(comparisons, task, result);
                 List<Choice> choices = selections(result);
@@ -146,7 +148,7 @@ public final class ScientificEquationBenchmark {
         };
     }
 
-    private static List<Task> tasks(Path data) throws IOException {
+    static List<Task> tasks(Path data) throws IOException {
         List<String> rows = Files.readAllLines(data.resolve("manifest.tsv"));
         if (rows.size() != 241 || !rows.getFirst().equals("task\tsubset\tood")) {
             throw new IOException("Expected the prepared 240-task release");
@@ -165,6 +167,10 @@ public final class ScientificEquationBenchmark {
             throw new IOException("Inconsistent release task counts");
         }
         return tasks;
+    }
+
+    static Matrix training(Path data, Task task) throws IOException {
+        return matrix(data, task, "train");
     }
 
     private static Matrix matrix(Path data, Task task, String split) throws IOException {
@@ -189,7 +195,15 @@ public final class ScientificEquationBenchmark {
 
     private static void score(Path data, Frozen f, String split, BufferedWriter scores, BufferedWriter points)
             throws IOException {
+        for (Score result : scores(data, f, split, points)) {
+            line(scores, f.task.id, f.task.subset, result.variant, split.equals("id") ? "ID" : "OOD",
+                    result.rows, result.finite, result.pass ? 1 : 0, result.nmse, result.worst);
+        }
+    }
+
+    static List<Score> scores(Path data, Frozen f, String split, BufferedWriter points) throws IOException {
         Matrix test = matrix(data, f.task, split);
+        List<Score> results = new ArrayList<>();
         double mean = 0;
         for (double y : test.y) {
             mean += y / test.y.length;
@@ -208,7 +222,7 @@ public final class ScientificEquationBenchmark {
             for (int i = 0; i < test.y.length; i++) {
                 double y = test.y[i];
                 double pred = model == null ? Double.NaN : model.predict(test.x[i]);
-                if (choice.variant.equals("full")) {
+                if (points != null && choice.variant.equals("full")) {
                     line(points, f.task.id, splitName, i, pred);
                 }
                 if (Double.isFinite(pred)) {
@@ -226,12 +240,12 @@ public final class ScientificEquationBenchmark {
                 pass = false;
             }
             double nmse = variation > 0 ? errorSum / variation : (errorSum == 0 ? 0 : Double.POSITIVE_INFINITY);
-            line(scores, f.task.id, f.task.subset, choice.variant, splitName, test.y.length, finite, pass ? 1 : 0,
-                    nmse, worst);
+            results.add(new Score(choice.variant, test.y.length, finite, pass, nmse, worst));
         }
+        return results;
     }
 
-    private static void line(BufferedWriter writer, Object... cells) throws IOException {
+    static void line(BufferedWriter writer, Object... cells) throws IOException {
         for (int i = 0; i < cells.length; i++) {
             if (i > 0) {
                 writer.write('\t');
