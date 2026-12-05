@@ -304,6 +304,28 @@ derselben Messreihe können gültige Validierungswerte erhalten. Alle Modellfami
 konkurrieren weiter in `best()` und `relativeErrorSelection()`.
 [Verfahren, Gegenbeispiele und Vergleichsmessungen](research/scientific-signal-diagnostics.md)
 
+### Gedämpfte Schwingungen und veränderliche Frequenzen
+
+`withDynamicSignalDiagnostics()` aktiviert die Wachstums- und Frequenzsuche und prüft zusätzlich eine abklingende Amplitude, eine linear veränderliche Frequenz und bei hinreichendem Gewinn deren Kombination. Die Zeit darf unregelmäßig abgetastet sein. Das Ergebnis verwendet die Einheit der übergebenen Koordinate.
+
+```java
+var optionen = EquationSearchOptions.standard().withDynamicSignalDiagnostics();
+var ergebnis = RegelsucheDiscovery.discoverEquationsWithOptions(x, y, optionen);
+for (var kandidat : ergebnis.signalDiagnostics()) {
+    var anteil = kandidat.model().signalComponent().orElseThrow();
+    if (anteil instanceof SignalComponent.DampedChirp welle) {
+        double halbwertszeit = Math.log(2) / welle.decayRate();
+        double periodeInDerMitte = 2 * Math.PI / welle.angularFrequencyAtMidpoint();
+        double frequenzAenderung = welle.angularAcceleration() / (2 * Math.PI);
+        System.out.printf("Halbwertszeit %.6g, Periode in der Mitte %.6g, "
+                + "Frequenzänderung %.6g Zyklen pro Eingabeeinheit²%n",
+                halbwertszeit, periodeInDerMitte, frequenzAenderung);
+    }
+}
+```
+
+`SignalComponent.Damped` liefert Kreisfrequenz und Abklingrate. `SignalComponent.Chirp` liefert die Kreisfrequenz in der Mitte des Anpassungsintervalls und die vorzeichenbehaftete Winkelbeschleunigung. Beide Größen sowie die Dämpfung stehen bei `SignalComponent.DampedChirp` zur Verfügung. `signalDiagnostics()` enthält konkurrierende Kandidaten. `best()` liefert die regulär ausgewählte Formel, `relativeErrorSelection()` die nach relativen Fehlern ausgewählte. [Messversuche und Verfahrensgrenzen](research/scientific-dynamic-harmonics.md)
+
 ### Exakte ganzzahlige Folgen auf einem regelmäßigen Raster
 
 ```java

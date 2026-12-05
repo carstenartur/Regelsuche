@@ -47,6 +47,17 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - [`ResidualSpectrumSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ResidualSpectrumSearch.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ResidualSpectrumSearch.java | final class ResidualSpectrumSearch { -->
 - [`ExactSequenceSpectrum.java`](../../regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/ExactSequenceSpectrum.java#L24) <!-- strategy-code: regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/ExactSequenceSpectrum.java | public final class ExactSequenceSpectrum { -->
 
+## Gedämpfte und frequenzveränderliche Schwingungen in Messreihen
+
+- **Hypothese.** Wenn eine Schwingung im Zeitverlauf leiser oder schneller wird, lässt sich das nächste Formelglied aus den Residuen ableiten. Ein begrenztes gemeinsames Modell kann beide Effekte unterscheiden.
+- **Umsetzungsstand.** Das Discovery-SDK delegiert an die Spektralsuche im mathematischen Kern. Es prüft eine Exponentialhülle und eine quadratische Phase zunächst einzeln. Bei ausreichend kleinerem Fehler werden beide gemeinsam angepasst und mit der besten einfacheren Erklärung verglichen.
+- **Befund.** Bei je acht neu gezogenen gedämpften oder linear frequenzveränderlichen Kontrollgesetzen steigen die erfolgreichen Vorhersagen je Klasse von null auf acht. Bei allen 45 unabhängigen Pendelaufnahmen sinkt der RMSE der regulären Prognose, im Median von 0,15761 auf 0,03566 rad. Auf allen vier LLM-SRBench-Ziehungen bleibt jede numerische Trefferentscheidung gleich. [Kontrolldaten, Laboraufnahmen und LLM-SRBench](scientific-dynamic-harmonics.md)
+- **Folgerung.** Eine vorgeschlagene Modellfamilie lässt sich an einem ganzen späteren Zeitfenster prüfen. Schwebungen enger Frequenzen und stärker gekrümmte Frequenzverläufe liefern Gegenproben.
+
+- [`DynamicHarmonicSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/DynamicHarmonicSearch.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/DynamicHarmonicSearch.java | final class DynamicHarmonicSearch { -->
+- [`ChirpFrequencySeeds.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ChirpFrequencySeeds.java#L7) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ChirpFrequencySeeds.java | final class ChirpFrequencySeeds { -->
+- [`HighFrequencySearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/HighFrequencySearch.java#L7) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/HighFrequencySearch.java | final class HighFrequencySearch { -->
+
 ## Gekoppelte Wurzelprogramme mit exakter Beobachtung
 
 - **Hypothese.** Gemeinsame Potenzen und eine endliche Suche über signierte Koordinatenpermutationen können ein ursprüngliches Wurzelprogramm verbessern, wenn Normrelation, Verzweigung und gemeinsame Vorzeichenwahl unabhängig geprüft werden.

@@ -10,13 +10,12 @@ import java.util.List;
 final class DynamicHarmonicSearch {
     private DynamicHarmonicSearch() {}
 
-    static void extend(Axis axis, double[] y, double scale, Fit trend, Fit stationary, Fit bestStationary,
+    static void extend(Axis axis, double[] y, double scale, Fit trend, Fit stationary, double simpler, Fit bestStationary,
                        List<EquationModel> models) {
         // Exact stationary modes, including two beating frequencies, already explain the data.
         double floor = 1e-22 * trend.sse();
         if (bestStationary.sse() <= floor) return;
         double seed = stationary == null ? Double.NaN : stationary.omega()[0];
-        double simpler = stationary == null ? trend.sse() : stationary.sse();
         // Charge for a frequency scan against the trend and an extra shape parameter against the stationary fit.
         double penalty = Math.exp(-2 * Math.log(y.length) / y.length);
         double ceiling = Math.min(trend.sse() * Math.exp(-(4 * Math.log(y.length) + 2 * Math.log(64)) / y.length),
@@ -57,7 +56,7 @@ final class DynamicHarmonicSearch {
         }
 
         boolean resolved(Axis axis, Parameters p) {
-            return p.omega >= 1.5 * Math.PI && p.omega + Math.abs(p.drift) <= axis.maxOmega()
+            return p.omega >= axis.minOmega() && p.omega + Math.abs(p.drift) <= axis.maxOmega()
                     && p.omega > Math.abs(p.drift) && p.decay >= 0 && p.decay <= 5;
         }
 

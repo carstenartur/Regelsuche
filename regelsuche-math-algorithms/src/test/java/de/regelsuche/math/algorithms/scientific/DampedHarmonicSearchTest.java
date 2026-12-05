@@ -78,6 +78,41 @@ class DampedHarmonicSearchTest {
     }
 
     @Test
+    void fittingMoreResolvedCyclesEnablesTheHigherBandOnlyWithEnoughObservations() {
+        var random = new Random(932111);
+        var dense = jitteredGrid(228, random);
+        var sparse = jitteredGrid(70, random);
+        for (double[][] x : List.of(dense, sparse)) {
+            double[] y = Arrays.stream(x).mapToDouble(row -> fastDecay(row[0])).toArray();
+            var models = ResidualSpectrumSearch.fit(x, y, true).stream()
+                    .filter(m -> m.signalComponent().orElseThrow() instanceof SignalComponent.Damped d
+                            && Math.abs(d.angularFrequency() - 13.47) < 0.01).toList();
+            if (x == sparse) {
+                assertTrue(models.isEmpty());
+            } else {
+                var model = models.getFirst();
+                assertEquals(0.17, ((SignalComponent.Damped) model.signalComponent().orElseThrow()).decayRate(), 1e-9);
+                for (double t : random.doubles(128, 10, 14).toArray()) {
+                    assertEquals(fastDecay(t), model.predict(new double[] {t}), 1e-9);
+                }
+                assertTrue(ResidualSpectrumSearch.fit(x, y).stream().noneMatch(m ->
+                        m.signalComponent().orElseThrow() instanceof SignalComponent.Periodic p
+                                && p.angularFrequencies().stream().anyMatch(omega -> Math.abs(omega - 13.47) < 0.01)));
+            }
+        }
+    }
+
+    private static double[][] jitteredGrid(int size, Random random) {
+        double[][] x = new double[size][1];
+        for (int i = 0; i < size; i++) x[i][0] = -2 + 12.0 * (i + 0.2 * random.nextDouble()) / size;
+        return x;
+    }
+
+    private static double fastDecay(double t) {
+        return 0.46 + 0.04 * t + 1.55 * Math.exp(-0.17 * t) * Math.cos(13.47 * t + 0.93);
+    }
+
+    @Test
     void stationaryWavesAndUncorrelatedNoiseDoNotAcquireDamping() {
         var random = new Random(62891);
         double[][] x = random.doubles(152, 0, 12).mapToObj(t -> new double[] {t}).toArray(double[][]::new);

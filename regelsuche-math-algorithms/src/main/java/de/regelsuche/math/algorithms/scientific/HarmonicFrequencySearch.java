@@ -14,7 +14,21 @@ final class HarmonicFrequencySearch {
 
     /** Returns angular frequency on the original feature scale, or NaN for an unresolved harmonic. */
     static double estimate(double[][] x, double[] y, int axis) {
-        int size = Math.min(SAMPLE_ROWS, x.length);
+        return estimate(x, y, axis, SAMPLE_ROWS, 1, GRID_POINTS, 0.10, false);
+    }
+
+    /** Additional band in cycles over the sampled span, sharing the same nuisance-projected periodogram. */
+    static double estimateHigherBand(double[][] x, double[] y, double maximumCycles) {
+        int last = (int) Math.floor(maximumCycles / GRID_STEP);
+        if (last <= GRID_POINTS) return Double.NaN;
+        int size = Math.min(256, x.length);
+        double gain = -Math.expm1(-(3 * Math.log(size) + 2 * Math.log(last - GRID_POINTS)) / size);
+        return estimate(x, y, 0, size, GRID_POINTS + 1, last, Math.max(0.16, gain), true);
+    }
+
+    private static double estimate(double[][] x, double[] y, int axis, int sampleLimit, int firstGrid, int lastGrid,
+                                   double minimumGain, boolean boundedRefinement) {
+        int size = Math.min(sampleLimit, x.length);
         double[][] sample = new double[size][];
         double[] response = new double[size];
         double magnitude = 0;
@@ -44,16 +58,20 @@ final class HarmonicFrequencySearch {
         var fit = new Periodogram(angle, background, response);
         double bestError = remaining;
         int best = 0;
-        for (int grid = 1; grid <= GRID_POINTS; grid++) {
+        for (int grid = firstGrid; grid <= lastGrid; grid++) {
             double error = fit.error(grid * GRID_STEP);
             if (error < bestError) {
                 bestError = error;
                 best = grid;
             }
         }
-        if (bestError >= remaining * 0.9) return Double.NaN;
+        if (bestError >= remaining * (1 - minimumGain)) return Double.NaN;
         double a = Math.max(GRID_STEP / 2, (best - 1) * GRID_STEP);
         double b = (best + 1) * GRID_STEP;
+        if (boundedRefinement) {
+            a = Math.max(a, (firstGrid - 1) * GRID_STEP);
+            b = Math.min(b, lastGrid * GRID_STEP);
+        }
         double ratio = (Math.sqrt(5) - 1) / 2;
         double left = b - ratio * (b - a);
         double right = a + ratio * (b - a);

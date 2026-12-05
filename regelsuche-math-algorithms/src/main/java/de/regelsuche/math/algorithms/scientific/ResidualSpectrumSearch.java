@@ -26,7 +26,7 @@ final class ResidualSpectrumSearch {
     }
 
     record Axis(int index, double min, double max, double origin, double scale, double[] z, double[][] column,
-                        double maxOmega) {
+                        double minOmega, double maxOmega) {
         static Axis from(double[][] x, int index) {
             double[] values = Arrays.stream(x).mapToDouble(row -> row[index]).toArray();
             double min = Arrays.stream(values).min().orElseThrow();
@@ -38,12 +38,12 @@ final class ResidualSpectrumSearch {
             long distinct = Arrays.stream(z).distinct().count();
             if (distinct < 24) return null;
             double[][] column = Arrays.stream(z).mapToObj(v -> new double[] {v}).toArray(double[][]::new);
-            return new Axis(index, min, max, origin, scale, z, column, Math.PI * Math.min(16, distinct / 4.0));
+            return new Axis(index, min, max, origin, scale, z, column, 1.5 * Math.PI, Math.PI * Math.min(16, distinct / 4.0));
         }
 
         boolean resolved(double[] frequencies) {
             for (double frequency : frequencies) {
-                if (!(frequency >= 1.5 * Math.PI && frequency <= maxOmega)) return false;
+                if (!(frequency >= minOmega && frequency <= maxOmega)) return false;
             }
             return frequencies.length < 2 || Math.abs(frequencies[0] - frequencies[1]) >= Math.PI;
         }
@@ -70,8 +70,27 @@ final class ResidualSpectrumSearch {
             current = next;
         }
         if (dynamics && trend.sse > 1e-22 * variation) {
-            DynamicHarmonicSearch.extend(axis, y, scale, trend, stationary, current, models);
+            DynamicHarmonicSearch.extend(axis, y, scale, trend, stationary, stationary == null ? trend.sse : stationary.sse, current, models);
+            if (current.sse > 1e-22 * trend.sse) searchHigherBand(axis, y, scale, trend, current, models);
         }
+    }
+
+    private static void searchHigherBand(Axis axis, double[] y, double scale, Fit trend, Fit previous,
+                                         List<EquationModel> models) {
+        var peak = HighFrequencySearch.estimate(axis.z, trend.residual);
+        if (peak == null) return;
+        var band = new Axis(axis.index, axis.min, axis.max, axis.origin, axis.scale, axis.z, axis.column,
+                axis.maxOmega, peak.maxOmega());
+        Fit stationary = refine(band, y, new double[] {peak.omega()});
+        // Charge for the additional band before retaining a high stationary wave alongside the lower ones.
+        double scanPenalty = Math.exp(-(3 * Math.log(y.length) + 2 * Math.log(4 * band.maxOmega / Math.PI)) / y.length);
+        if (!(stationary.sse < trend.sse * scanPenalty)) return;
+        if (stationary.sse < previous.sse) {
+            EquationModel candidate = stationary.model(band, scale);
+            if (candidate != null) models.add(candidate);
+        }
+        Fit simpler = stationary.sse < previous.sse ? stationary : previous;
+        DynamicHarmonicSearch.extend(band, y, scale, trend, stationary, simpler.sse, simpler, models);
     }
 
     private static Fit refine(Axis axis, double[] y, double[] frequencies) {
