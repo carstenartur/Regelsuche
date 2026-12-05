@@ -34,39 +34,76 @@ class IntegerMeasurementDesignTest {
     @Test void comparesRankingAndBudgetAgainstAllNumericMasks() {
         var random = new Random(4703);
         for (int t = 0; t < 100; t++) {
-            int width = random.nextInt(8), limit = random.nextInt(width + 2);
-            int[][] rows = new int[random.nextInt(6) + 2][width];
-            for (int[] row : rows) for (int c = 0; c < width; c++) row[c] = random.nextInt(7) - 3;
-            int bestMask = 0, bestGap = -1, bestAliases = 0;
-            long work = 0, candidates = 0;
-            for (int mask = 0; mask < (1 << width); mask++) {
-                int size = Integer.bitCount(mask);
-                if (size > limit) continue;
-                candidates++;
-                int gap = Integer.MAX_VALUE, aliases = 0;
-                for (int i = 0; i < rows.length; i++) for (int j = 0; j < i; j++) {
-                    work += 1 + size;
-                    int distance = 0;
-                    for (int c = 0; c < width; c++) if ((mask & (1 << c)) != 0)
-                        distance = Math.max(distance, Math.abs(rows[i][c] - rows[j][c]));
-                    if (distance == 0) aliases++;
-                    gap = Math.min(gap, distance);
-                }
-                if (gap > bestGap || (gap == bestGap && (aliases < bestAliases
-                        || (aliases == bestAliases && size < Integer.bitCount(bestMask))))) {
-                    bestMask = mask;
-                    bestGap = gap;
-                    bestAliases = aliases;
-                }
+            int width = random.nextInt(8);
+            int limit = random.nextInt(width + 2);
+            int[][] rows = randomReadings(random, width);
+            compareAllMasks(rows, limit);
+        }
+    }
+
+    private static int[][] randomReadings(Random random, int width) {
+        int[][] rows = new int[random.nextInt(6) + 2][width];
+        for (int[] row : rows) {
+            for (int c = 0; c < width; c++) row[c] = random.nextInt(7) - 3;
+        }
+        return rows;
+    }
+
+    private static void compareAllMasks(int[][] rows, int limit) {
+        int width = rows[0].length;
+        long pairs = (long) rows.length * (rows.length - 1) / 2;
+        long work = 0, candidates = 0;
+        MaskScore best = null;
+        for (int mask = 0; mask < (1 << width); mask++) {
+            if (Integer.bitCount(mask) > limit) continue;
+            List<Integer> columns = columnsIn(mask, width);
+            MaskScore candidate = scoreMask(rows, columns);
+            if (best == null || candidate.beats(best)) best = candidate;
+            work += pairs * (1 + columns.size());
+            candidates++;
+        }
+        var found = IntegerMeasurementDesign.search(rows, limit, work);
+        assertNotNull(best);
+        assertEquals(best.columns(), found.selected());
+        assertEquals(best.gap(), found.score().gap());
+        assertEquals(best.aliases(), found.score().aliasedPairs());
+        assertEquals(candidates, found.candidates());
+        assertEquals(work, found.work());
+    }
+
+    private static List<Integer> columnsIn(int mask, int width) {
+        var columns = new ArrayList<Integer>();
+        for (int c = 0; c < width; c++) {
+            if ((mask & (1 << c)) != 0) columns.add(c);
+        }
+        return columns;
+    }
+
+    private static MaskScore scoreMask(int[][] rows, List<Integer> columns) {
+        int gap = Integer.MAX_VALUE, aliases = 0;
+        for (int i = 0; i < rows.length; i++) {
+            for (int j = 0; j < i; j++) {
+                int distance = distance(rows[i], rows[j], columns);
+                if (distance == 0) aliases++;
+                gap = Math.min(gap, distance);
             }
-            var expected = new ArrayList<Integer>();
-            for (int c = 0; c < width; c++) if ((bestMask & (1 << c)) != 0) expected.add(c);
-            var found = IntegerMeasurementDesign.search(rows, limit, work);
-            assertEquals(expected, found.selected());
-            assertEquals(bestGap, found.score().gap());
-            assertEquals(bestAliases, found.score().aliasedPairs());
-            assertEquals(candidates, found.candidates());
-            assertEquals(work, found.work());
+        }
+        return new MaskScore(columns, gap, aliases);
+    }
+
+    private static int distance(int[] a, int[] b, List<Integer> columns) {
+        int distance = 0;
+        for (int column : columns) {
+            distance = Math.max(distance, Math.abs(a[column] - b[column]));
+        }
+        return distance;
+    }
+
+    private record MaskScore(List<Integer> columns, int gap, int aliases) {
+        boolean beats(MaskScore other) {
+            if (gap != other.gap) return gap > other.gap;
+            if (aliases != other.aliases) return aliases < other.aliases;
+            return columns.size() < other.columns.size();
         }
     }
 }
