@@ -41,7 +41,7 @@ class ReplacementDagTraceTest {
             SafetyProfile.PRESERVE_JAVA,OptimizationGoal.LOWER_ESTIMATED_RUNTIME,OptimizationBudget.DEFAULT,CheckedPolicy.NONE);
         var optimizer=new ComputationOptimizer();
         var verification=optimizer.verify(request,plan,CancellationToken.NONE);
-        var result=assertInstanceOf(VerificationResult.Verified.class,verification,verification.toString());
+        var result=assertInstanceOf(VerificationResult.Verified.class,verification,verification::toString);
         assertEquals(17,result.obligations().originalTrace().occurrences().size());
         assertEquals(16,result.obligations().replacementTrace().occurrences().size());
         assertEquals(BigInteger.valueOf(65536),RuntimeChecks.trace(plan,result.obligations().replacementTrace(),Map.of("a",BigInteger.ONE),result.obligations()).get("out"));

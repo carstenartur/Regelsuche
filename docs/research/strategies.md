@@ -1004,6 +1004,15 @@ Aus diesen Einzelfällen lässt sich kein allgemeiner Suchvorteil ableiten.
 
 - [`PolynomialApproximationCertificateTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/approximation/PolynomialApproximationCertificateTest.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/approximation/PolynomialApproximationCertificateTest.java | class PolynomialApproximationCertificateTest { -->
 
+## Numerische LP-Vorschläge in exakte Belege überführen
+
+- **Hypothese.** Ein bereits verfügbarer numerischer Lösungsvorschlag kann die Zeit bis zum exakt geprüften LP-Beleg verkürzen. Falls der Vorschlag erst berechnet werden muss, gehören seine Kosten in den Vergleich.
+- **Umsetzungsstand.** Der SDK-Einstieg rekonstruiert primale und duale Koordinaten für ein Optimum oder einen Farkas-Zeugen für Unzulässigkeit. Jede Nennerstufe prüft einen Kandidaten am rationalen Original.
+- **Befund.** Alle 60 SciPy/HiGHS-Vorschläge aus drei generierten Fallfamilien ergaben unabhängig bestätigte exakte Belege. Im JMH-Mittel dauerten die numerische Vorschlagserzeugung und die exakte Nachprüfung im skalierten SciPy-Beispiel 51,06 µs gegenüber 64,84 µs für den exakten Simplex. Im kleinen Transportfall waren es 153,33 µs gegenüber 2.344,73 µs. Die Tests behandeln auch falsche Multiplikatoren, Restfehler und Budgetabbruch. [Vertrag und Reproduktion](linear-program-search.md#numerische-solver-ergebnisse-über-das-java-sdk-nachprüfen)
+- **Folgerung.** Für Verbraucher mit vorhandenen numerischen Lösungen steht ein eigener Prüfpfad zur Verfügung. Die Wahl des Lösungsverfahrens hängt auch von den Kosten der Vorschlagserzeugung ab.
+
+- [`LinearProgramReconstruction.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/linalg/LinearProgramReconstruction.java#L20) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/linalg/LinearProgramReconstruction.java | public final class LinearProgramReconstruction { -->
+
 ## LP-Belege erzeugen, auf der Originalquelle prüfen und ihren Träger reduzieren
 
 Diese Grundlage wird auch für [Matching-Schranken mit Kantenkonflikten](conflict-matching.md) genutzt.
