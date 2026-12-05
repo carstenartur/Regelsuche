@@ -3,6 +3,7 @@ package de.regelsuche.math.algorithms.scientific;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.function.ToDoubleFunction;
 
@@ -16,17 +17,30 @@ final class PowerProductSearch {
     }
 
     static List<EquationModel> fit(double[][] x, double[] y) {
+        return fit(x, y, false);
+    }
+
+    /** Competes simple rational exponents against continuous fits when observations are rounded. */
+    static List<EquationModel> fitSimplePowers(double[][] x, double[] y) {
+        if (x[0].length > 8) return List.of();
+        var distinct = new LinkedHashMap<String, EquationModel>();
+        for (var model : fit(x, y, true)) distinct.putIfAbsent(model.expression(), model);
+        for (var model : fitElementary(x, y, true)) distinct.putIfAbsent(model.expression(), model);
+        return List.copyOf(distinct.values());
+    }
+
+    private static List<EquationModel> fit(double[][] x, double[] y, boolean rational) {
         List<EquationModel> models = new ArrayList<>();
         List<Column> inputs = rawColumns(x, -1);
         if (inputs.isEmpty()) {
             return List.of();
         }
-        fitConfiguration(inputs, y, false, models);
+        fitConfiguration(inputs, y, false, models, rational);
         int tried = 1;
         for (int i = 0; i < x[0].length && tried + 2 <= MAX_CONFIGURATIONS; i++) {
             int index = i;
-            fitExtra(inputs, new Factor("(x" + i + "+1)", 3, row -> row[index] + 1), x, y, models);
-            fitExtra(inputs, new Factor("(x" + i + "-1)", 3, row -> row[index] - 1), x, y, models);
+            fitExtra(inputs, new Factor("(x" + i + "+1)", 3, row -> row[index] + 1), x, y, models, rational);
+            fitExtra(inputs, new Factor("(x" + i + "-1)", 3, row -> row[index] - 1), x, y, models, rational);
             tried += 2;
         }
         for (int i = 0; i < x[0].length; i++) {
@@ -35,10 +49,10 @@ final class PowerProductSearch {
                 int right = j;
                 String a = "x" + i;
                 String b = "x" + j;
-                fitExtra(inputs, new Factor("(" + a + "+" + b + ")", 3, row -> row[left] + row[right]), x, y, models);
-                fitExtra(inputs, new Factor("(" + a + "-" + b + ")", 3, row -> row[left] - row[right]), x, y, models);
+                fitExtra(inputs, new Factor("(" + a + "+" + b + ")", 3, row -> row[left] + row[right]), x, y, models, rational);
+                fitExtra(inputs, new Factor("(" + a + "-" + b + ")", 3, row -> row[left] - row[right]), x, y, models, rational);
                 fitExtra(inputs, new Factor("(" + a + "**2+" + b + "**2)", 7,
-                        row -> row[left] * row[left] + row[right] * row[right]), x, y, models);
+                        row -> row[left] * row[left] + row[right] * row[right]), x, y, models, rational);
                 tried += 3;
             }
         }
@@ -47,6 +61,10 @@ final class PowerProductSearch {
 
     /** Screens elementary compositions on fitting rows, then refits the shortlisted structures. */
     static List<EquationModel> fitElementary(double[][] x, double[] y) {
+        return fitElementary(x, y, false);
+    }
+
+    private static List<EquationModel> fitElementary(double[][] x, double[] y, boolean rational) {
         if (x[0].length > 8) return List.of();
         int size = Math.min(x.length, 96);
         double[][] screenX = new double[size][];
@@ -63,24 +81,28 @@ final class PowerProductSearch {
         var screened = new ArrayList<ScreenedFactor>();
         for (Factor factor : ElementaryFactors.forFeatures(x[0].length)) {
             var candidate = new ArrayList<EquationModel>(1);
-            fitExtra(raw, factor, screenX, screenY, candidate);
-            if (candidate.isEmpty()) continue;
-            EquationModel model = candidate.getFirst();
-            double loss = 0;
-            for (int i = 0; i < size; i++) {
-                double residual = model.predict(screenX[i]) / scale - screenY[i] / scale;
-                loss += residual * residual;
+            fitExtra(raw, factor, screenX, screenY, candidate, rational);
+            ScreenedFactor best = null;
+            for (var model : candidate) {
+                double loss = 0;
+                for (int i = 0; i < size; i++) {
+                    double residual = model.predict(screenX[i]) / scale - screenY[i] / scale;
+                    loss += residual * residual;
+                }
+                if (Double.isFinite(loss) && (best == null || loss < best.loss())) {
+                    best = new ScreenedFactor(factor, loss, model.complexity());
+                }
             }
-            if (Double.isFinite(loss)) screened.add(new ScreenedFactor(factor, loss, model.complexity()));
+            if (best != null) screened.add(best);
         }
         screened.sort(Comparator.comparingDouble(ScreenedFactor::loss).thenComparingInt(ScreenedFactor::complexity));
         var allRows = rawColumns(x, -1);
         var result = new ArrayList<EquationModel>();
         for (int i = 0; i < Math.min(12, screened.size()); i++) {
             var fitted = new ArrayList<EquationModel>(1);
-            fitExtra(allRows, screened.get(i).factor(), x, y, fitted);
+            fitExtra(allRows, screened.get(i).factor(), x, y, fitted, rational);
             for (EquationModel model : fitted) {
-                result.add(new EquationModel("elementary_power_product", model.expression(),
+                result.add(new EquationModel(rational ? "simple_elementary_power_product" : "elementary_power_product", model.expression(),
                         model.complexity(), model.fittedParameterCount(), model.evaluator()));
             }
         }
@@ -111,7 +133,7 @@ final class PowerProductSearch {
                 ? new Factor("(-" + value + ")", 4, row -> -(row[feature] + shift))
                 : new Factor(value, 3, row -> row[feature] + shift);
         List<EquationModel> result = new ArrayList<>(1);
-        fitExtra(inputs, shifted, x, y, result);
+        fitExtra(inputs, shifted, x, y, result, false);
         if (result.isEmpty()) return List.of();
         EquationModel fitted = result.getFirst();
         return List.of(new EquationModel("learned_shift_power_product", fitted.expression(),
@@ -144,25 +166,45 @@ final class PowerProductSearch {
     }
 
     private static void fitExtra(List<Column> inputs, Factor factor, double[][] x, double[] y,
-                                 List<EquationModel> models) {
+                                 List<EquationModel> models, boolean rational) {
         Column extra = new Column(factor, x);
         if (extra.variesInMagnitude()) {
             inputs.add(extra);
-            fitConfiguration(inputs, y, true, models);
+            fitConfiguration(inputs, y, true, models, rational);
             inputs.removeLast();
         }
     }
 
     private static void fitConfiguration(List<Column> columns, double[] y, boolean composed,
-                                         List<EquationModel> models) {
+                                         List<EquationModel> models, boolean rational) {
         double[] powers = fitPowers(columns, y);
-        if (powers == null || composed && powers[powers.length - 1] == 0
-                || Arrays.stream(powers).allMatch(p -> p == 0)) {
+        if (powers == null) return;
+        if (!rational) {
+            addCandidate(columns, y, powers, composed, false, models);
             return;
         }
-        double coefficient = signedCoefficient(columns, powers, y);
+        double[] previous = null;
+        for (double tolerance : new double[] {0.002, 0.025}) {
+            double[] rounded = Arrays.stream(powers).map(v -> simplePower(v, tolerance)).toArray();
+            if (Arrays.equals(previous, rounded)) continue;
+            previous = rounded;
+            if (Arrays.equals(powers, rounded) && Arrays.stream(rounded).noneMatch(v -> oddDenominator(v) > 1)) continue;
+            addCandidate(columns, y, rounded, composed, true, models);
+        }
+    }
+
+    private static void addCandidate(List<Column> columns, double[] y, double[] powers, boolean composed,
+                                     boolean rational, List<EquationModel> models) {
+        if (composed && powers[powers.length - 1] == 0 || Arrays.stream(powers).allMatch(p -> p == 0)) return;
+        int[] parity = new int[powers.length];
+        for (int i = 0; i < powers.length; i++) {
+            int denominator = rational ? oddDenominator(powers[i]) : 0;
+            if (powers[i] == Math.rint(powers[i])) denominator = 1;
+            parity[i] = denominator == 0 ? -1 : (int) Math.rint(powers[i] * denominator) & 1;
+        }
+        double coefficient = signedCoefficient(columns, powers, parity, y);
         if (Double.isFinite(coefficient) && coefficient != 0) {
-            models.add(model(columns, powers, coefficient, composed));
+            models.add(model(columns, powers, parity, coefficient, composed, rational));
         }
     }
 
@@ -187,7 +229,7 @@ final class PowerProductSearch {
         }
         double[] powers = CenteredLeastSquares.solve(design, target);
         for (int i = 0; i < powers.length; i++) {
-            powers[i] = simplePower(powers[i]);
+            powers[i] = simplePower(powers[i], SIMPLE_POWER_TOLERANCE);
             if (!Double.isFinite(powers[i]) || Math.abs(powers[i]) > MAX_ABS_EXPONENT) {
                 return null;
             }
@@ -208,7 +250,7 @@ final class PowerProductSearch {
     }
 
     private static boolean writeSignedLog(List<Column> columns, double[] powers, int row,
-                                          int[] signs, double[] magnitudes) {
+                                          int[] parity, int[] signs, double[] magnitudes) {
         int sign = 1;
         double log = 0;
         for (int c = 0; c < powers.length; c++) {
@@ -217,11 +259,11 @@ final class PowerProductSearch {
             }
             Column col = columns.get(c);
             double base = col.values[row];
-            if (!Double.isFinite(base) || base < 0 && powers[c] != Math.rint(powers[c])
+            if (!Double.isFinite(base) || base < 0 && parity[c] < 0
                     || base == 0 && powers[c] < 0) {
                 return false;
             }
-            if (base < 0 && ((int) powers[c] & 1) != 0) {
+            if (base < 0 && parity[c] == 1) {
                 sign = -sign;
             }
             log += powers[c] * col.logs[row];
@@ -231,14 +273,14 @@ final class PowerProductSearch {
         return true;
     }
 
-    private static double signedCoefficient(List<Column> columns, double[] powers, double[] y) {
+    private static double signedCoefficient(List<Column> columns, double[] powers, int[] parity, double[] y) {
         // Zeros excluded from the logarithmic fit still participate in the signed coefficient fit.
         double[] magnitudes = new double[y.length];
         int[] signs = new int[y.length];
         double maxLog = Double.NEGATIVE_INFINITY;
         double maxY = 0;
         for (int r = 0; r < y.length; r++) {
-            if (!writeSignedLog(columns, powers, r, signs, magnitudes)) {
+            if (!writeSignedLog(columns, powers, r, parity, signs, magnitudes)) {
                 return Double.NaN;
             }
             maxLog = Math.max(maxLog, magnitudes[r]);
@@ -258,14 +300,22 @@ final class PowerProductSearch {
         return Math.copySign(Math.exp(Math.log(Math.abs(slope)) + Math.log(maxY) - maxLog), slope);
     }
 
-    private static double simplePower(double p) {
+    private static double simplePower(double p, double tolerance) {
         for (int denominator = 1; denominator <= 6; denominator++) {
             double fraction = Math.rint(p * denominator) / denominator;
-            if (Math.abs(p - fraction) <= SIMPLE_POWER_TOLERANCE) {
+            if (Math.abs(p - fraction) <= tolerance) {
                 return fraction;
             }
         }
         return p;
+    }
+
+    /** Only odd reduced denominators have a real extension to negative inputs. */
+    private static int oddDenominator(double power) {
+        for (int denominator = 1; denominator <= 5; denominator += 2) {
+            if (power == Math.rint(power * denominator) / denominator) return denominator;
+        }
+        return 0;
     }
 
     private static boolean isDiscretePower(double power) {
@@ -275,9 +325,10 @@ final class PowerProductSearch {
         return false;
     }
 
-    private record PoweredFactor(Factor base, double exponent) { }
+    private record PoweredFactor(Factor base, double exponent, int parity) { }
 
-    private static EquationModel model(List<Column> columns, double[] powers, double coefficient, boolean composed) {
+    private static EquationModel model(List<Column> columns, double[] powers, int[] parity, double coefficient,
+                                       boolean composed, boolean rational) {
         List<PoweredFactor> factors = new ArrayList<>();
         StringBuilder text = new StringBuilder(Double.toString(coefficient));
         int complexity = 1;
@@ -288,7 +339,18 @@ final class PowerProductSearch {
             }
             if (!isDiscretePower(powers[c])) parameters++;
             Factor factor = columns.get(c).factor;
-            factors.add(new PoweredFactor(factor, powers[c]));
+            factors.add(new PoweredFactor(factor, powers[c], parity[c]));
+            int denominator = rational ? oddDenominator(powers[c]) : 0;
+            if (denominator > 1) {
+                if (parity[c] == 1) {
+                    text.append("*sign(").append(factor.text).append(')');
+                    complexity += 2 + factor.complexity;
+                }
+                text.append("*Abs(").append(factor.text).append(")**(")
+                        .append((int) Math.rint(powers[c] * denominator)).append('/').append(denominator).append(')');
+                complexity += 5 + factor.complexity;
+                continue;
+            }
             text.append('*').append(factor.text);
             complexity += 1 + factor.complexity;
             if (powers[c] != 1) {
@@ -297,7 +359,8 @@ final class PowerProductSearch {
             }
         }
         String family = composed ? "composed_power_product" : "power_product";
-        return new EquationModel(family, text.toString(), complexity, parameters, row -> predict(factors, coefficient, row));
+        return new EquationModel(rational ? "simple_" + family : family, text.toString(), complexity,
+                parameters, row -> predict(factors, coefficient, row));
     }
 
     private static double predict(List<PoweredFactor> factors, double coefficient, double[] row) {
@@ -306,10 +369,10 @@ final class PowerProductSearch {
         for (PoweredFactor factor : factors) {
             double base = factor.base.value.applyAsDouble(row);
             double p = factor.exponent;
-            if (!Double.isFinite(base) || base == 0 && p < 0 || base < 0 && p != Math.rint(p)) {
+            if (!Double.isFinite(base) || base == 0 && p < 0 || base < 0 && factor.parity < 0) {
                 return Double.NaN;
             }
-            if (base < 0 && ((int) p & 1) != 0) {
+            if (base < 0 && factor.parity == 1) {
                 sign = -sign;
             }
             log += p * Math.log(Math.abs(base));

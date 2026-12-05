@@ -9,6 +9,7 @@ import java.util.BitSet;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.function.Supplier;
 
 /** Forward least squares on fit rows. The returned models are in growth order, including the mean. */
 final class ForwardEquationSearch {
@@ -31,10 +32,25 @@ final class ForwardEquationSearch {
     }
 
     static Fit fit(double[][] x, double[] y, double targetNmse, int maxTerms, int beamWidth) {
+        return fit(x, y, targetNmse, maxTerms, beamWidth, FAMILY, () -> dictionary(x));
+    }
+
+    /** Grows a sparse sum from the supplied columns using the same residual and rank tests. */
+    static List<EquationModel> fitDictionary(double[][] x, double[] y, List<Column> columns, String family) {
+        return fitDictionary(x, y, columns, family, MAX_TERMS);
+    }
+
+    static List<EquationModel> fitDictionary(double[][] x, double[] y, List<Column> columns, String family, int maxTerms) {
+        var path = fit(x, y, DEFAULT_TARGET_NMSE, maxTerms, 1, family, () -> columns).path();
+        return path.subList(1, path.size());
+    }
+
+    private static Fit fit(double[][] x, double[] y, double targetNmse, int maxTerms, int beamWidth,
+                           String family, Supplier<List<Column>> dictionary) {
         double magnitude = Arrays.stream(y).map(Math::abs).max().orElseThrow();
         double mean = magnitude == 0 ? 0 : magnitude * Arrays.stream(y).map(v -> v / magnitude).average().orElseThrow();
         var models = new ArrayList<EquationModel>();
-        models.add(new EquationModel(FAMILY, Double.toString(mean), 1, 1, row -> mean));
+        models.add(new EquationModel(family, Double.toString(mean), 1, 1, row -> mean));
         if (magnitude == 0 || maxTerms == 0 || y.length < 12 || x[0].length > 6) return new Fit(models, List.of());
 
         double[] residual = new double[y.length];
@@ -42,7 +58,7 @@ final class ForwardEquationSearch {
         double loss = dot(residual, residual);
         double goal = targetNmse * loss;
         if (loss <= goal) return new Fit(models, List.of());
-        var pool = directions(x);
+        var pool = directions(dictionary.get());
         if (pool.isEmpty()) return new Fit(models, List.of());
         // Gaussian BIC penalty for an extra coefficient and a multiplicity penalty for choosing its column.
         double minFraction = -Math.expm1(-(Math.log(y.length) + 2 * Math.log(pool.size())) / y.length);
@@ -55,7 +71,7 @@ final class ForwardEquationSearch {
             if (best < 0) break;
             var chosen = pool.remove(best);
             support.add(chosen.column);
-            var fitted = refit(support, y, magnitude, FAMILY);
+            var fitted = refit(support, y, magnitude, family);
             double[] updated = new double[y.length];
             double nextLoss = Double.POSITIVE_INFINITY;
             if (fitted != null) {
@@ -152,7 +168,7 @@ final class ForwardEquationSearch {
         return dot(residual, residual);
     }
 
-    private static ArrayList<Direction> directions(double[][] x) {
+    private static List<Column> dictionary(double[][] x) {
         List<Column> columns = SparseAdditiveSearch.fixedDictionary(x);
         var elementary = new ArrayList<Factor>();
         for (int i = 0; i < x[0].length; i++) {
@@ -168,6 +184,10 @@ final class ForwardEquationSearch {
                 SparseAdditiveSearch.add(columns, x, factor.text(), factor.complexity(), factor.value());
             }
         }
+        return columns;
+    }
+
+    private static ArrayList<Direction> directions(List<Column> columns) {
         var result = new ArrayList<Direction>();
         for (var column : columns) {
             var direction = new Direction(result.size(), column);
@@ -197,7 +217,7 @@ final class ForwardEquationSearch {
         return best;
     }
 
-    private static EquationModel refit(List<Column> support, double[] y, double magnitude, String family) {
+    static EquationModel refit(List<Column> support, double[] y, double magnitude, String family) {
         double[][] design = new double[support.size()][];
         for (int i = 0; i < design.length; i++) design[i] = support.get(i).values().clone();
         double[] slopes = CenteredLeastSquares.solve(design, y.clone());

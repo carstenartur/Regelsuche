@@ -106,6 +106,20 @@ public final class ScientificEquationSearch {
             candidates.addAll(GrowthProfileSearch.fit(fitX, fitY));
             candidates.addAll(ResidualSpectrumSearch.fit(fitX, fitY, options.dynamicSignalDiagnostics()));
         }
+        var structures = options.structures();
+        if (structures.contains(EquationSearchOptions.Structure.COUPLED_TERMS)) {
+            candidates.addAll(CoupledTermSearch.fit(fitX, fitY));
+        }
+        if (structures.contains(EquationSearchOptions.Structure.IMPLICIT_POWER_RELATIONS)) {
+            candidates.addAll(ImplicitPowerSearch.fit(fitX, fitY));
+            candidates.addAll(TwoPowerProductSearch.fit(fitX, fitY));
+        }
+        if (structures.contains(EquationSearchOptions.Structure.FACTORED_RESPONSES)) {
+            candidates.addAll(FactoredResponseSearch.fit(fitX, fitY));
+        }
+        if (structures.contains(EquationSearchOptions.Structure.SIMPLE_EXPONENTS)) {
+            candidates.addAll(PowerProductSearch.fitSimplePowers(fitX, fitY));
+        }
         var ranked = ModelValidation.rank(candidates, x, y, folds[1], folds[2]);
         var byModel = new IdentityHashMap<EquationModel, RankedEquation>();
         if (!forward.path().isEmpty()) {

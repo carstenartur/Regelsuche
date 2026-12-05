@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import de.regelsuche.math.algorithms.scientific.EquationModel;
 import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
+import de.regelsuche.math.algorithms.scientific.EquationSearchResult;
 import de.regelsuche.math.algorithms.scientific.RankedEquation;
 import de.regelsuche.sdk.discovery.ScientificEquationBenchmark.Matrix;
 import de.regelsuche.sdk.discovery.ScientificEquationBenchmark.Task;
@@ -53,7 +54,7 @@ class ScientificBeamBenchmarkTest {
     @EnabledIfSystemProperty(named = "scientificSignalData", matches = ".+")
     void comparesSignalDiagnosticsAgainstTheSamePortfolio() throws IOException {
         var before = EquationSearchOptions.standard().withForwardSearch(10, 1e-12, 3).withOuterFunctions();
-        compareFrozenSignals(draws("scientificSignalData"), before, before.withSignalDiagnostics(),
+        compareFrozenPortfolios(draws("scientificSignalData"), before, before.withSignalDiagnostics(),
                 Path.of(System.getProperty("scientificSignalOutput", "target/scientific-signals")), "signals");
     }
 
@@ -62,11 +63,36 @@ class ScientificBeamBenchmarkTest {
     void comparesDynamicSignalsAgainstStationarySignals() throws IOException {
         var before = EquationSearchOptions.standard().withForwardSearch(10, 1e-12, 3)
                 .withOuterFunctions().withSignalDiagnostics();
-        compareFrozenSignals(draws("scientificDynamicData"), before, before.withDynamicSignalDiagnostics(),
+        compareFrozenPortfolios(draws("scientificDynamicData"), before, before.withDynamicSignalDiagnostics(),
                 Path.of(System.getProperty("scientificDynamicOutput", "target/scientific-dynamic")), "dynamics");
     }
 
-    private static void compareFrozenSignals(List<Path> datasets, EquationSearchOptions before,
+    @Test
+    @EnabledIfSystemProperty(named = "scientificCoupledData", matches = ".+")
+    void comparesExtendedEquationPortfolioAgainstDynamicSignals() throws IOException {
+        var before = dynamicPortfolio();
+        compareFrozenPortfolios(draws("scientificCoupledData"), before, EquationSearchOptions.broadSearch(),
+                Path.of(System.getProperty("scientificCoupledOutput", "target/scientific-coupled")), "extended");
+    }
+
+    @Test
+    @EnabledIfSystemProperty(named = "scientificExponentData", matches = ".+")
+    void comparesSimpleExponentsAgainstTheExtendedPortfolio() throws IOException {
+        var before = coupledPortfolio();
+        compareFrozenPortfolios(draws("scientificExponentData"), before, before.withSimpleExponentHypotheses(),
+                Path.of(System.getProperty("scientificExponentOutput", "target/scientific-exponents")), "exponents");
+    }
+
+    private static EquationSearchOptions dynamicPortfolio() {
+        return EquationSearchOptions.standard().withForwardSearch(10, 1e-12, 3)
+                .withOuterFunctions().withDynamicSignalDiagnostics();
+    }
+
+    private static EquationSearchOptions coupledPortfolio() {
+        return dynamicPortfolio().withCoupledTerms().withImplicitPowerRelations().withFactoredResponses();
+    }
+
+    private static void compareFrozenPortfolios(List<Path> datasets, EquationSearchOptions before,
                                              EquationSearchOptions after, Path output, String option) throws IOException {
         var frozen = new ArrayList<FrozenCase>();
         for (Path draw : datasets) {
@@ -96,20 +122,30 @@ class ScientificBeamBenchmarkTest {
     }
 
     private static Signature signature(Trial trial) {
+        return new Signature(fingerprint(trial.models(), trial.relative()), trial.nanoseconds());
+    }
+
+    static String fingerprint(EquationSearchResult result) {
+        var models = result.ranked().stream().map(RankedEquation::model).toList();
+        int relative = result.relativeErrorSelection().map(result.ranked()::indexOf).orElse(-1);
+        return fingerprint(models, relative);
+    }
+
+    private static String fingerprint(List<EquationModel> models, int relative) {
         MessageDigest hash;
         try {
             hash = MessageDigest.getInstance("SHA-256");
         } catch (NoSuchAlgorithmException unavailable) {
             throw new IllegalStateException(unavailable);
         }
-        hash.update(Integer.toString(trial.relative()).getBytes(StandardCharsets.UTF_8));
-        for (EquationModel model : trial.models()) {
+        hash.update(Integer.toString(relative).getBytes(StandardCharsets.UTF_8));
+        for (EquationModel model : models) {
             hash.update((byte) 0);
             hash.update(model.family().getBytes(StandardCharsets.UTF_8));
             hash.update((byte) 0);
             hash.update(model.expression().getBytes(StandardCharsets.UTF_8));
         }
-        return new Signature(HexFormat.of().formatHex(hash.digest()), trial.nanoseconds());
+        return HexFormat.of().formatHex(hash.digest());
     }
 
     private static void writeSignalTrial(BufferedWriter rows, Case entry, Trial trial, boolean enabled,
