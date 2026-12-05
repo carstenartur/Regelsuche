@@ -18,7 +18,7 @@ import sympy as sp
 OPERATIONS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul,
               ast.Div: operator.truediv, ast.Pow: operator.pow}
 FUNCTIONS = {name: getattr(sp, name) for name in
-             ("sin", "cos", "tan", "asin", "acos", "atan", "sqrt", "exp", "log", "Abs")}
+             ("sin", "cos", "tan", "tanh", "asin", "acos", "atan", "sqrt", "exp", "log", "Abs", "sign")}
 
 
 def expression(text, symbols):

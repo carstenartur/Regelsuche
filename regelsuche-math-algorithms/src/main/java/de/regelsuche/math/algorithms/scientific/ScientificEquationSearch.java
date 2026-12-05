@@ -75,6 +75,9 @@ public final class ScientificEquationSearch {
         var candidates = new ArrayList<>(UnivariateEquationSearch.fit(fitX, fitY));
         candidates.addAll(PowerProductSearch.fit(fitX, fitY));
         candidates.addAll(ShiftedPowerSearch.fit(fitX, fitY));
+        candidates.addAll(PowerProductSearch.fitElementary(fitX, fitY));
+        candidates.addAll(SparseAdditiveSearch.fit(fitX, fitY));
+        candidates.addAll(SparseRationalSearch.fit(fitX, fitY));
         var ranked = ModelValidation.rank(candidates, x, y, folds[1], folds[2]);
         return new EquationSearchResult(features, fitX.length, folds[1].length, folds[2].length,
                 ranked, ModelValidation.propose(ranked, x, y, measurements),

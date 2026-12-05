@@ -40,6 +40,34 @@ class PowerProductSearchTest {
     }
 
     @Test
+    void fitsElementaryFunctionsOfPairsWithUnseenInputsAndUnusedCoordinates() {
+        double[][] observations = inputs();
+        List<ToDoubleFunction<double[]>> laws = List.of(
+                x -> 1.7 * x[2] * Math.cos(x[0] / x[1]),
+                x -> -2.4 * Math.log(x[0] + x[2]) / x[1],
+                x -> 5.1 * Math.pow(1 + Math.pow(x[0] / x[2], 2), -0.5));
+        for (ToDoubleFunction<double[]> law : laws) {
+            double[] y = Arrays.stream(observations).mapToDouble(law).toArray();
+            var models = PowerProductSearch.fitElementary(observations, y);
+            var best = models.stream().min(Comparator.comparingDouble(model -> {
+                double error = 0;
+                for (int i = 0; i < y.length; i++) error += Math.abs(y[i] - model.predict(observations[i]));
+                return error;
+            })).orElseThrow();
+            for (double[] point : new double[][]{{0.55, 4.8, 2.7}, {5, 2, 0.7}}) {
+                assertEquals(law.applyAsDouble(point), best.predict(point), 1e-9);
+            }
+        }
+    }
+
+    @Test
+    void aFunctionCannotHideAnUndefinedIntermediateQuotient() {
+        var factor = ElementaryFactors.forFeatures(2).stream()
+                .filter(f -> f.text().equals("exp((x0/x1))")).findFirst().orElseThrow();
+        assertTrue(Double.isNaN(factor.value().applyAsDouble(new double[]{-1, 0})));
+    }
+
+    @Test
     void zeroColumnsAndDependentCoordinatesLeaveAUsableIdentifiableDirection() {
         double[][] observations = inputs();
         for (int i = 0; i < observations.length; i++) {

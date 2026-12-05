@@ -85,11 +85,28 @@ public final class ScientificEquationBenchmark {
         var ranked = result.ranked();
         return List.of(new Choice("full", result.best()),
                 new Choice("parsimonious", result.parsimonious()),
-                new Choice("fixed_grammar", ranked.stream().filter(r -> !r.model().family().equals("learned_shift_power_product")).findFirst()),
+                new Choice("previous_plus_elementary", including(ranked, "elementary_power_product")),
+                new Choice("previous_plus_additive", including(ranked, "sparse_additive")),
+                new Choice("previous_plus_rational", including(ranked, "sparse_rational")),
+                new Choice("previous", ranked.stream().filter(r -> previousFamily(r.model().family())).findFirst()),
+                new Choice("fixed_grammar", ranked.stream().filter(r -> previousFamily(r.model().family())
+                        && !r.model().family().equals("learned_shift_power_product")).findFirst()),
                 new Choice("interior_only", ranked.stream().min(INTERIOR_ORDER)),
                 new Choice("scalar", ranked.stream().filter(r -> isScalar(r.model().family())).findFirst()),
                 new Choice("scalar_power", ranked.stream().filter(r -> isScalar(r.model().family())
                         || r.model().family().equals("power_product")).findFirst()));
+    }
+
+    private static Optional<RankedEquation> including(List<RankedEquation> ranked, String additionalFamily) {
+        return ranked.stream().filter(r -> previousFamily(r.model().family())
+                || r.model().family().equals(additionalFamily)).findFirst();
+    }
+
+    private static boolean previousFamily(String family) {
+        return isScalar(family) || switch (family) {
+            case "power_product", "composed_power_product", "learned_shift_power_product" -> true;
+            default -> false;
+        };
     }
 
     private static boolean isScalar(String family) {

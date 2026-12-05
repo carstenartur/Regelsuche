@@ -2,6 +2,7 @@ package de.regelsuche.math.algorithms.scientific;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.function.ToDoubleFunction;
 
@@ -44,6 +45,50 @@ final class PowerProductSearch {
         return List.copyOf(models);
     }
 
+    /** Screens elementary compositions on fitting rows, then refits the shortlisted structures. */
+    static List<EquationModel> fitElementary(double[][] x, double[] y) {
+        if (x[0].length > 8) return List.of();
+        int size = Math.min(x.length, 96);
+        double[][] screenX = new double[size][];
+        double[] screenY = new double[size];
+        double scale = 0;
+        for (int i = 0; i < size; i++) {
+            int row = i * x.length / size;
+            screenX[i] = x[row];
+            screenY[i] = y[row];
+            scale = Math.max(scale, Math.abs(screenY[i]));
+        }
+        if (scale == 0) return List.of();
+        var raw = rawColumns(screenX, -1);
+        var screened = new ArrayList<ScreenedFactor>();
+        for (Factor factor : ElementaryFactors.forFeatures(x[0].length)) {
+            var candidate = new ArrayList<EquationModel>(1);
+            fitExtra(raw, factor, screenX, screenY, candidate);
+            if (candidate.isEmpty()) continue;
+            EquationModel model = candidate.getFirst();
+            double loss = 0;
+            for (int i = 0; i < size; i++) {
+                double residual = model.predict(screenX[i]) / scale - screenY[i] / scale;
+                loss += residual * residual;
+            }
+            if (Double.isFinite(loss)) screened.add(new ScreenedFactor(factor, loss, model.complexity()));
+        }
+        screened.sort(Comparator.comparingDouble(ScreenedFactor::loss).thenComparingInt(ScreenedFactor::complexity));
+        var allRows = rawColumns(x, -1);
+        var result = new ArrayList<EquationModel>();
+        for (int i = 0; i < Math.min(12, screened.size()); i++) {
+            var fitted = new ArrayList<EquationModel>(1);
+            fitExtra(allRows, screened.get(i).factor(), x, y, fitted);
+            for (EquationModel model : fitted) {
+                result.add(new EquationModel("elementary_power_product", model.expression(),
+                        model.complexity(), model.fittedParameterCount(), model.evaluator()));
+            }
+        }
+        return List.copyOf(result);
+    }
+
+    private record ScreenedFactor(Factor factor, double loss, int complexity) {}
+
     private static List<Column> rawColumns(double[][] x, int excluded) {
         List<Column> inputs = new ArrayList<>();
         for (int i = 0; i < x[0].length; i++) {
@@ -73,7 +118,7 @@ final class PowerProductSearch {
                 fitted.complexity(), fitted.fittedParameterCount() + 1, fitted.evaluator()));
     }
 
-    private record Factor(String text, int complexity, ToDoubleFunction<double[]> value) { }
+    record Factor(String text, int complexity, ToDoubleFunction<double[]> value) { }
 
     private record Column(Factor factor, double[] values, double[] logs) {
         Column(Factor factor, double[][] x) {

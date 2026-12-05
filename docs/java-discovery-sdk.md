@@ -169,7 +169,7 @@ einfache Alternative. Die Suche gibt empirische Hypothesen, zwei Validierungsfeh
 Messung zurück. Wenn mehrere Beobachtungen zu einer Messreihe gehören, hält der Aufruf
 `discoverEquations(trainingInputs, trainingTargets, seriesIds)` ganze Serien zurück.
 Die Beispiele oben verwenden die neue Fassade im Quellstand ab dieser Änderung.
-[Suchraum, Datenvertrag und Benchmark](research/scientific-equation-discovery.md)
+[Datenvertrag und erstes Benchmarkprotokoll](research/scientific-equation-discovery.md) · [Additive, rationale und periodische Gleichungen mit Benchmarkergebnissen](research/sparse-equation-discovery.md)
 
 ## Externe Provider
 

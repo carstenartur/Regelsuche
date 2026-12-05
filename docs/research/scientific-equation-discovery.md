@@ -26,7 +26,9 @@ Die ICML-Veröffentlichung von Shojaee et al. nennt 239 Aufgaben, darunter 43 sy
 
 Pro Aufgabe verwendet der Vergleich die ersten 1.024 Indizes einer NumPy-Permutation der veröffentlichten Trainingsdaten mit Seed 41871. Das sind dieselben Messpunkte wie im vorherigen Prototypversuch. Der Java-Kern teilt diese Punkte selbst in Anpassungs- und Validierungsmengen. Gemessen wird anschließend auf allen 2.103.143 ID-Testpunkten von Transform und den jeweils 500 ID- und 500 OOD-Punkten der einzelnen Synth-Aufgaben. Eine Aufgabe besteht einen Testbereich, wenn jede einzelne Vorhersage einen relativen Fehler von höchstens zehn Prozent hat. Bei Zielwert null ist eine exakt vorhergesagte Null erforderlich. Ein nichtendlicher Wert lässt die Aufgabe durchfallen. Der normierte quadratische Fehler (NMSE) ist im Test die Fehlerquadratsumme geteilt durch die Quadratsumme um den Mittelwert der Testziele.
 
-## Ergebnisse
+## Ergebnisse des ersten Versuchs
+
+Der [Folgeversuch mit additiven und rationalen Gleichungen](sparse-equation-discovery.md) vergleicht diesen Stand mit der erweiterten Suche auf denselben vier Trainingsziehungen.
 
 | Auswahl im Java-Kern | Transform ID / 111 | Synth ID / 129 | Synth OOD / 129 | Synth beide / 129 |
 |---|---:|---:|---:|---:|
