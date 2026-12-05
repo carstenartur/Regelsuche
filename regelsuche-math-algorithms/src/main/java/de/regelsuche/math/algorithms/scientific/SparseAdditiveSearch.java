@@ -73,14 +73,12 @@ final class SparseAdditiveSearch {
         return bounded;
     }
 
-    private static ArrayList<Column> polynomial(double[][] x) {
+    static ArrayList<Column> polynomial(double[][] x) {
         var terms = new ArrayList<Column>();
         int dimensions = x[0].length;
         for (int i = 0; i < dimensions; i++) {
             int a = i;
-            add(terms, x, "x" + i, 1, row -> row[a]);
-            add(terms, x, "x" + i + "**2", 3, row -> row[a] * row[a]);
-            add(terms, x, "x" + i + "**3", 3, row -> row[a] * row[a] * row[a]);
+            addPowers(terms, x, i);
             for (int j = 0; j < dimensions; j++) {
                 int b = j;
                 if (i < j) add(terms, x, "x" + i + "*x" + j, 3, row -> row[a] * row[b]);
@@ -94,6 +92,13 @@ final class SparseAdditiveSearch {
             }
         }
         return terms;
+    }
+
+    static void addPowers(List<Column> terms, double[][] x, int axis) {
+        String variable = "x" + axis;
+        add(terms, x, variable, 1, row -> row[axis]);
+        add(terms, x, variable + "**2", 3, row -> row[axis] * row[axis]);
+        add(terms, x, variable + "**3", 3, row -> row[axis] * row[axis] * row[axis]);
     }
 
     private static void addHarmonics(double[][] x, double[] y, List<Column> polynomial,
@@ -125,19 +130,25 @@ final class SparseAdditiveSearch {
 
     static void add(List<Column> terms, double[][] x, String expression, int complexity,
                     ToDoubleFunction<double[]> evaluate) {
-        add(terms, x, expression, complexity, -1, evaluate);
+        addColumn(terms, x, expression, complexity, evaluate);
     }
 
-    private static void add(List<Column> terms, double[][] x, String expression, int complexity,
+    /** Returns the accepted fit-fold column for reuse by restricted dictionaries. */
+    static Column addColumn(List<Column> terms, double[][] x, String expression, int complexity,
+                            ToDoubleFunction<double[]> evaluate) {
+        return add(terms, x, expression, complexity, -1, evaluate);
+    }
+
+    private static Column add(List<Column> terms, double[][] x, String expression, int complexity,
                             int frequencyAxis, ToDoubleFunction<double[]> evaluate) {
         double[] values = new double[x.length];
         double magnitude = 0;
         for (int i = 0; i < values.length; i++) {
             values[i] = evaluate.applyAsDouble(x[i]);
-            if (!Double.isFinite(values[i])) return;
+            if (!Double.isFinite(values[i])) return null;
             magnitude = Math.max(magnitude, Math.abs(values[i]));
         }
-        if (magnitude == 0) return;
+        if (magnitude == 0) return null;
         double mean = 0;
         for (double v : values) mean += v / magnitude / values.length;
         double variation = 0;
@@ -147,8 +158,11 @@ final class SparseAdditiveSearch {
         }
         double scale = magnitude * Math.sqrt(variation / values.length);
         if (scale > magnitude * 1e-14 && Double.isFinite(scale)) {
-            terms.add(new Column(expression, complexity, frequencyAxis, evaluate, values, scale));
+            var column = new Column(expression, complexity, frequencyAxis, evaluate, values, scale);
+            terms.add(column);
+            return column;
         }
+        return null;
     }
 
     record Weighted(Column column, double slope) {

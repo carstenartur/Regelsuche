@@ -10,19 +10,24 @@ final class CenteredLeastSquares {
      * Constant and numerically dependent directions receive zero slope.
      */
     static double[] solve(double[][] columns, double[] response) {
+        return solve(columns, response, true);
+    }
+
+    /** Fits the same rank-revealing regression with an optional intercept. */
+    static double[] solve(double[][] columns, double[] response, boolean withIntercept) {
         int count = columns.length;
         double[] magnitude = new double[count];
         double[] norms = new double[count];
         int[] order = new int[count];
         for (int c = 0; c < count; c++) {
-            magnitude[c] = centerAndScale(columns[c]);
+            magnitude[c] = scale(columns[c], withIntercept);
             norms[c] = Math.sqrt(dot(columns[c], columns[c]));
             if (norms[c] > 0) {
                 divide(columns[c], norms[c]);
             }
             order[c] = c;
         }
-        double targetScale = centerAndScale(response);
+        double targetScale = scale(response, withIntercept);
         double[] slopes = new double[count];
         if (targetScale == 0) {
             return slopes;
@@ -79,13 +84,17 @@ final class CenteredLeastSquares {
         return slopes;
     }
 
-    private static double centerAndScale(double[] values) {
+    private static double scale(double[] values, boolean center) {
         double magnitude = 0;
         for (double v : values) {
             magnitude = Math.max(magnitude, Math.abs(v));
         }
         if (magnitude == 0) {
             return 0;
+        }
+        if (!center) {
+            divide(values, magnitude);
+            return magnitude;
         }
         // Use an origin to keep exactly constant columns exactly zero after centering.
         double origin = values[0] / magnitude;

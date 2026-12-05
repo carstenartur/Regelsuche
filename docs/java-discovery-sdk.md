@@ -326,6 +326,26 @@ for (var kandidat : ergebnis.signalDiagnostics()) {
 
 `SignalComponent.Damped` liefert Kreisfrequenz und Abklingrate. `SignalComponent.Chirp` liefert die Kreisfrequenz in der Mitte des Anpassungsintervalls und die vorzeichenbehaftete Winkelbeschleunigung. Beide Größen sowie die Dämpfung stehen bei `SignalComponent.DampedChirp` zur Verfügung. `signalDiagnostics()` enthält konkurrierende Kandidaten. `best()` liefert die regulär ausgewählte Formel, `relativeErrorSelection()` die nach relativen Fehlern ausgewählte. [Messversuche und Verfahrensgrenzen](research/scientific-dynamic-harmonics.md)
 
+### Gekoppelte Messgrößen und implizite Potenzbeziehungen
+
+Der wissenschaftliche Suchkern kann die Beschleunigung als Funktion von Ort und Geschwindigkeit oder eine andere Antwort aus mehreren Messgrößen schätzen. Die Spaltenreihenfolge legt die Bedeutung von `x0`, `x1` usw. fest. Jede Zeile von `x` enthält eine Beobachtung, `y` die zugehörigen Zielwerte.
+
+```java
+var optionen = EquationSearchOptions.broadSearch();
+var ergebnis = RegelsucheDiscovery.discoverEquationsWithOptions(x, y, optionen);
+var formel = ergebnis.relativeErrorSelection().orElseThrow().model();
+double prognose = formel.predict(neueMessung);
+```
+
+- `withCoupledTerms()` erprobt bei zwei bis vier Eingängen Produkte einer Messgröße mit einer nichtlinearen Funktion einer weiteren Messgröße. Die Faktoren umfassen beispielsweise Sinus, Kosinus, Bruchpotenzen des Betrags und exponentielle Dämpfung. Die Suche vergleicht kurze Summen, wenn mehrere Terme dasselbe Verhalten erklären könnten.
+- `withImplicitPowerRelations()` erprobt für einheitliches Zielvorzeichen eine Beziehung zwischen dem Quadrat der Zielgröße und Potenzprodukten der Eingänge. Ein zweiter Suchlauf passt bis zu acht Eingänge durch eine Summe zweier Potenzprodukte oder deren Kehrwert an. Beide Modellformen werden in der ursprünglichen Einheit validiert. Division durch null und negative Radikanden können eine Vorhersage außerhalb des reellen Definitionsbereichs ergeben.
+- `withFactoredResponses()` prüft, ob eine Messgröße eine gemeinsame Amplitude bildet. Die Suche untersucht die Abhängigkeit des Quotienten von einer zweiten Messgröße und schätzt Exponenten, Frequenzen oder einen exponentiellen Trend mit überlagerter Schwingung. So kann sie eine unbekannte Frequenz auch dann lernen, wenn die beobachtete Amplitude von Zeile zu Zeile variiert.
+- `withSimpleExponentHypotheses()` vergleicht geschätzte Potenzexponenten mit benachbarten einfachen Brüchen. Auch bei gerundeten Messwerten lassen sich so reelle ungerade Wurzeln über positive und negative Eingaben hinweg auswerten.
+
+Das Profil `broadSearch()` kombiniert diese vier Optionen mit drei konkurrierenden Vorwärtspfaden, äußeren Funktionen und dynamischer Signalanalyse. Für ein kleineres Rechenbudget lassen sich die Optionen einzeln mit `standard()` kombinieren.
+
+Für mehrere Messreihen steht derselbe Aufruf mit `seriesIds` vor den Optionen zur Verfügung. Damit bleiben alle Beobachtungen einer Serie bei der internen Validierung zusammen. `relativeErrorSelection()` und `best()` verwenden unterschiedliche Fehlermaße und wählen jeweils ein Modell aus derselben Kandidatenliste. [Messungen zu Treffern, Extrapolation und Rechenaufwand](research/coupled-equation-discovery.md)
+
 ### Exakte ganzzahlige Folgen auf einem regelmäßigen Raster
 
 ```java
