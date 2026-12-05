@@ -21,6 +21,7 @@
           <outputDirectory>${project.build.directory}/strict-classes</outputDirectory>
           <testIncludes>
             <testInclude>**/SharedPower*.java</testInclude>
+            <testInclude>**/LinearProgramSdk.java</testInclude>
             <testInclude>**/Quadratic*.java</testInclude>
             <testInclude>**/PrimeEvidence*.java</testInclude>
             <testInclude>**/ConflictMatching*.java</testInclude>
@@ -46,6 +47,7 @@
           <outputDirectory>${project.build.directory}/strict-test-classes</outputDirectory>
           <testIncludes>
             <testInclude>**/SharedPower*Test.java</testInclude>
+            <testInclude>**/LinearProgramReconstructionSdkTest.java</testInclude>
             <testInclude>**/Quadratic*Test.java</testInclude>
             <testInclude>**/PrimeEvidence*Test.java</testInclude>
             <testInclude>**/ConflictMatching*Test.java</testInclude>
