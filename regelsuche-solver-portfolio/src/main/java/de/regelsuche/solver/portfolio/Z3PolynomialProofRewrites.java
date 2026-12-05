@@ -56,8 +56,15 @@ final class Z3PolynomialProofRewrites {
     private boolean equivalentRelations(Formula a, Formula b, int depth) {
         if (a instanceof Order firstOrder && b instanceof Order secondOrder) {
             // Only positive rescaling preserves the directed difference's sign.
-            return checkPolynomial(values.difference(firstOrder.upper(), firstOrder.lower()),
-                values.difference(secondOrder.upper(), secondOrder.lower()), Comparison.POSITIVE_SCALE);
+            return firstOrder.strict() == secondOrder.strict()
+                && checkPolynomial(values.difference(firstOrder.upper(), firstOrder.lower()),
+                    values.difference(secondOrder.upper(), secondOrder.lower()), Comparison.POSITIVE_SCALE);
+        }
+        if (a instanceof Order order && b instanceof Negation negation) {
+            return orderDual(order, negation);
+        }
+        if (b instanceof Order order && a instanceof Negation negation) {
+            return orderDual(order, negation);
         }
         if (a instanceof Equality equation && b instanceof Conjunction conjunction) {
             return oppositeOrders(equation, conjunction);
@@ -89,13 +96,20 @@ final class Z3PolynomialProofRewrites {
         return false;
     }
 
+    /** Strict order is exactly the negation of the reversed non-strict order, and conversely. */
+    private static boolean orderDual(Order order, Negation negation) {
+        return negation.operand() instanceof Order other && order.strict() != other.strict()
+            && order.lower().equals(other.upper()) && order.upper().equals(other.lower());
+    }
+
     /** Antisymmetry and reflexivity of the real order, with both directions present. */
     private static boolean oppositeOrders(Equality equation, Conjunction conjunction) {
         if (!(equation.left() instanceof Real left) || !(equation.right() instanceof Real right)
                 || conjunction.operands().size() != 2
                 || !(conjunction.operands().get(0) instanceof Order first)
                 || !(conjunction.operands().get(1) instanceof Order second)) return false;
-        return first.lower().equals(second.upper()) && first.upper().equals(second.lower())
+        return !first.strict() && !second.strict()
+            && first.lower().equals(second.upper()) && first.upper().equals(second.lower())
             && (first.lower().equals(left) && first.upper().equals(right)
                 || first.lower().equals(right) && first.upper().equals(left));
     }
@@ -147,7 +161,8 @@ final class Z3PolynomialProofRewrites {
             case Equality equality -> equalityTruth(equality, depth + 1);
             case Disjunction disjunction -> disjunctionTruth(disjunction, depth + 1);
             case Conjunction conjunction -> conjunctionTruth(conjunction, depth + 1);
-            case Order order -> order.lower().equals(order.upper()) ? Truth.TRUE : null;
+            case Order order -> order.lower().equals(order.upper())
+                ? (order.strict() ? Truth.FALSE : Truth.TRUE) : null;
         };
     }
 

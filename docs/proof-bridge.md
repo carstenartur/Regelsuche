@@ -122,11 +122,14 @@ into the existing binary IR.
 
 The supported proof rules are `asserted`, `refl`, `symm`, ordered `trans`/`trans*`,
 `monotonicity`, `rewrite`, `mp`, `not-or-elim` and bounded `unit-resolution`.
-For real non-strict orders, `>=` is parsed in reversed `<=` orientation;
-normalization checks the exact directed polynomial difference up to a strictly
-positive rational scalar, never a negative or zero scalar. Non-strict order
-premises and goals are accepted through the typed IR, with the same exact
-asserted-leaf and dependency checks as equality premises. An equality can be rewritten as exactly two opposite non-strict
+For real orders, `>=` and `>` are parsed in reversed `<=` and `<`
+orientation respectively; strictness remains part of the operator. Normalization
+checks the exact directed polynomial difference up to a strictly positive
+rational scalar, never a negative or zero scalar, and preserves strictness.
+All four order relations are accepted through the typed IR with the same exact
+asserted-leaf and dependency checks as equality premises. Strict order and the
+negation of the reversed non-strict order (and conversely) are checked as
+explicit rewrites, not silently substituted at asserted leaves. An equality can be rewritten as exactly two opposite non-strict
 orders (antisymmetry), with checked De Morgan and double-negation rewrites.
 Clause resolution removes one actual complementary occurrence per unit and
 requires the exact remaining clause (or `false` for no remaining operands).
@@ -145,7 +148,7 @@ no authority. For real equations, both differences may also be compared
 up to a nonzero rational scalar: their exact monic normal forms must coincide,
 including the distinction between zero and nonzero polynomials. This does not
 permit cancelling a variable factor, equating rescaled expression values, or
-reversing an inequality. For non-strict orders, the leading coefficients of
+reversing an inequality or changing its strictness. For real orders, the leading coefficients of
 both nonzero differences must additionally have the same sign; two zero
 differences are allowed but a zero and a nonzero difference are not.
 Identity, nonzero rescaling and positive rescaling share the existing
@@ -169,7 +172,7 @@ advantage or a complete cost model:
 | --- | --- |
 | Proof object | 131,072 UTF-8 bytes; also at most 131,072 Java characters |
 | Wire syntax | 8,192 nodes, depth 128, atom length 256 |
-| Typed request | 128 real declarations and 128 equality or non-strict order premises |
+| Typed request | 128 real declarations and 128 equality or real order premises |
 | Native arithmetic arguments and scalar literal text | 128 arguments; 256 characters per literal |
 | Expanded term/formula size | 4,096 per value; cumulative admission charge 65,536 |
 | Polynomial expansion estimate | 256 monomials, total degree 32, literal power exponent 1–20 |
