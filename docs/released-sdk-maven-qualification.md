@@ -39,12 +39,43 @@ the 0.5.2 archive URL, hashes or historical expected results.
 The Student SDK archive qualification additionally extracts its actual generated
 archive into a fresh directory and runs `hello-rule-java25` and
 `checked-math-java25` through Maven `clean verify`, without SDK overrides. Each
-gets a fresh Maven cache. The latter runs ten mathematical result checks and all
-ten executable examples. Resolved SDK coordinates must match the archive version,
-and copied runtime JAR hashes must match its compatibility descriptor. The
-`maven-consumers.json` receipt and raw logs accompany the existing archive parity
-and Gradle-consumer evidence. This qualifies local archive consumption, not
-publication or a Sandbox source rewrite.
+gets a fresh, initially empty Maven cache. The latter runs all declared
+mathematical result checks. Resolved SDK coordinates must match the archive
+version, and copied runtime JAR hashes must match its compatibility descriptor.
+The `maven-consumers.json` v2 receipt and raw logs accompany the existing archive
+parity and Gradle-consumer evidence.
+
+The newly assembled archive CI explicitly selects `FILTERED_MAVEN_STAGE`:
+a separate file repository contains only release JARs/POMs marked as Central
+downloads in the fresh staging repository. Both Regelsuche namespaces,
+Regelsuche artifact names, snapshots, local installations, symlinks and
+incomplete downloads are excluded. Resolver provenance accepts the legacy repository-ID
+key and the URL-qualified Resolver 2.x key only for the expected Central URL
+(or its trailing-slash spelling). Locally installed artifacts are excluded even
+when a remote marker remains. Consumer URL-qualified keys must match the actual
+configured file repository URL. Existing checksums are checked; transport
+checksums and a SHA-256 inventory bind the copied bytes. Maven resolves third-party
+dependencies and build plugins from this repository or Central, not from a
+pre-populated consumer cache. It uses no mirror and no SDK overrides. The receipt
+records the selected source, inventory digest and count, and verifies the actual
+resolver-origin markers and byte identity of the external artifacts used by each
+consumer. Zero resolved stage artifacts reject that mode. The default
+`CENTRAL_ONLY` mode (empty user/global settings) remains available without the
+property override. The strict current published Central qualification above
+and historical ZIP qualification are unchanged. This distinction is intentional:
+a filtered-source pass is not a new uncached Central connectivity observation.
+The staging build also invokes the pinned standalone-consumer-only plugin help
+goals (dependency 3.8.1 and exec 3.5.0), which resolve the plugin realms into
+the producer stage before the filtered snapshot. The workflow retains this
+separate Maven log. This is dependency preparation, not consumer acceptance;
+both consumers still start with separate empty local repositories and execute
+their actual Maven lifecycles, tests and CLI. Cache scope v3 keeps the complete
+newly qualified stage on success; v2 is a bootstrap fallback, not proof of
+consumer dependency completeness. The original failure on the prior stage
+contained 493 external release artifacts but neither of these two plugin
+coordinates; the first consumer failed to resolve dependency 3.8.1 from the
+stage and Central returned HTTP 429.
+This qualifies local archive consumption, not publication or a Sandbox source rewrite.
 
 ## Historical 0.5.2 inputs and isolation
 

@@ -35,7 +35,7 @@ final class StudentSdkMavenConsumers {
         require(Runtime.version().feature() == 25, "SDK consumers require Java 25");
         Files.createDirectories(evidence);
         var report = new LinkedHashMap<String, Object>();
-        report.put("schema", "regelsuche.packaged-maven-consumers/v1");
+        report.put("schema", "regelsuche.packaged-maven-consumers/v2");
         report.put("version", version);
         report.put("archiveSha256", StudentSdkArchive.sha256(Files.readAllBytes(archive)));
         report.put("status", "RUNNING");
@@ -44,8 +44,9 @@ final class StudentSdkMavenConsumers {
         try {
             Path extracted = scratch.resolve("sdk");
             JsonNode manifest = extract(archive, version, extracted);
-            Path settings = Files.writeString(scratch.resolve("empty-settings.xml"),
+            Path emptySettings = Files.writeString(scratch.resolve("empty-settings.xml"),
                 "<settings xmlns=\"http://maven.apache.org/SETTINGS/1.2.0\"/>\n");
+            Path settings = dependencySettings(scratch, evidence, report, emptySettings);
             for (var spec : CONSUMERS) {
                 var result = new LinkedHashMap<String, Object>();
                 consumers.put(spec.name(), result);
@@ -58,7 +59,7 @@ final class StudentSdkMavenConsumers {
                 result.put("commands", commands);
                 var arguments = new ArrayList<>(List.of(System.getProperty("regelsuche.mavenExecutable", "mvn"),
                     "--batch-mode", "--no-transfer-progress", "--settings", settings.toString(), "--global-settings",
-                    settings.toString(), "-Dmaven.repo.local=" + cache, "-DskipTests=false", "-Dmaven.test.skip=false"));
+                    emptySettings.toString(), "-Dmaven.repo.local=" + cache, "-DskipTests=false", "-Dmaven.test.skip=false"));
                 transport(arguments);
                 var build = new ArrayList<>(arguments);
                 build.addAll(List.of("clean", "verify"));
@@ -78,6 +79,10 @@ final class StudentSdkMavenConsumers {
                 String java = Path.of(System.getProperty("java.home"), "bin", File.separatorChar == '\\' ? "java.exe" : "java").toString();
                 result.put("stdout", run(List.of(java, "-cp", "target/classes" + File.pathSeparator + "target/dependency/*",
                     spec.main()), project, logs.resolve("cli.log"), commands));
+                if (!settings.equals(emptySettings)) {
+                    result.put("externalStageArtifacts",
+                        StudentSdkExternalMavenRepository.verifyUsed(cache, scratch.resolve("external-dependencies")));
+                }
                 result.put("status", "PASSED");
             }
             report.put("status", "PASSED");
@@ -88,6 +93,22 @@ final class StudentSdkMavenConsumers {
         } finally {
             Files.write(evidence.resolve("maven-consumers.json"), StudentSdkArchive.canonicalJson(report));
         }
+    }
+
+    private static Path dependencySettings(Path scratch, Path evidence, Map<String, Object> report,
+            Path emptySettings) throws Exception {
+        String mode = System.getProperty("regelsuche.studentSdk.externalDependencySource", "CENTRAL_ONLY");
+        report.put("externalDependencySource", mode);
+        if ("CENTRAL_ONLY".equals(mode)) return emptySettings;
+        require("FILTERED_MAVEN_STAGE".equals(mode), "unknown SDK external dependency source: " + mode);
+        String stage = System.getProperty("regelsuche.studentSdk.repository");
+        require(stage != null && !stage.isBlank(), "missing SDK stage repository");
+        Path external = scratch.resolve("external-dependencies");
+        var snapshot = StudentSdkExternalMavenRepository.create(Path.of(stage), external,
+            evidence.resolve("external-dependencies.sha256"));
+        report.put("externalDependencyArtifacts", snapshot.artifacts());
+        report.put("externalDependencyLedgerSha256", snapshot.ledgerSha256());
+        return Files.writeString(scratch.resolve("external-settings.xml"), StudentSdkExternalMavenRepository.settings(external));
     }
 
     static JsonNode extract(Path archive, String version, Path destination) throws Exception {
