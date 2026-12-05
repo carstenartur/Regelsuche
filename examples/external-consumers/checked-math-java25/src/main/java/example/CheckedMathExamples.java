@@ -16,6 +16,7 @@ public final class CheckedMathExamples {
         SpectralRepair.main(args);
         ComposedBilinearPlans.main(args);
         ReactionRealization.main(args);
+        ObservationDiscovery.main(args);
         StochasticTransport.main(args);
         InformationComparison.main(args);
         FiniteGap.main(args);

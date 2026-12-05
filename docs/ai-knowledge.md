@@ -172,9 +172,25 @@ not change which tasks, assertions or artifact contracts are executed.
 
 ## Context-debt trend baseline
 
+### Accepted main before observation synthesis (2026-12-04)
+
+The reference comes from main `d8204e00c4b3b1f741a6f58ab2927d208e50bdd5`.
+Its original push CI passed all fourteen source jobs, aggregate `ciCheck` and
+report publication. The accepted native report measured **959,050** estimated
+context tokens, concept radius **131** and normalized context debt **12.93**.
+The previous reference measured **952,390** tokens. The original failures on
+PRs #1475 and #1476 included this **6,660**-token increase already present on main.
+
+Against accepted main, the two original PR reports increased by **10,040** and
+**14,200** tokens respectively, within the 15,000 allowance. Two independently
+compiled copies of the released extractor reproduced the accepted snapshot. The
+[qualification and native replays](../ai-knowledge/baseline-history/2026-12-04-main-d8204e00/README.md)
+contain the original failing reports, both comparisons, verified archive digests
+and all 294 indexed file checks.
+
 ### Accepted main before cross-domain certificates (2026-12-02)
 
-The active reference is accepted main
+The reference on December 2 was accepted main
 `d611d4abc06ab825754345870d73ecef6d9de8f2`. Its
 [complete original CI](https://github.com/carstenartur/Regelsuche/actions/runs/46899952486)
 passed all fourteen source authorities, aggregate `ciCheck` and publication.
@@ -185,7 +201,7 @@ concept radius **130** and normalized context debt **12.99**. Its increase of
 All 294 indexed artifact sizes and hashes and all 64 tracked source bindings
 were verified. The unchanged released extractor projects the complete snapshot
 from the original accepted complexity report; two independent native replays
-agree byte for byte. The active baseline copies that snapshot exactly.
+agree byte for byte. The December 2 baseline copied that snapshot exactly.
 
 PR #1460's original measurement of **958,870** tokens exceeded the former
 reference by **16,200**. The same measurement is **+6,480** against accepted
