@@ -273,6 +273,56 @@ Die innere Summe verwendet einen einzelnen Vorwärtspfad mit dem konfigurierten 
 und Anpassungsziel. Ohne weitere Konfiguration gelten zehn Glieder und `1e-12`.
 [Messwerte auf unabhängigen Punkten und LLM-SRBench](research/scientific-equation-coverage.md)
 
+### Wachstum und periodische Komponenten untersuchen
+
+Mit `withSignalDiagnostics()` prüft der mathematische Kern auf den Anpassungsdaten
+verschobene Potenz- und Exponentialgesetze sowie einen quadratischen Trend mit einer
+oder zwei Frequenzen. Alle Kandidaten werden auf den inneren und äußeren
+Validierungspunkten in den ursprünglichen Zieleinheiten bewertet.
+
+```java
+var optionen = EquationSearchOptions.standard().withSignalDiagnostics();
+var ergebnis = RegelsucheDiscovery.discoverEquationsWithOptions(x, y, optionen);
+for (var kandidat : ergebnis.signalDiagnostics()) {
+    var anteil = kandidat.model().signalComponent().orElseThrow();
+    System.out.printf("%s, x%d in [%.4g, %.4g], NMSE innen %.3g, Rand %.3g%n",
+            kandidat.model().family(), anteil.coordinate(), anteil.minimum(), anteil.maximum(),
+            kandidat.interiorNmse(), kandidat.edgeNmse());
+    if (anteil instanceof SignalComponent.Periodic p) {
+        for (double omega : p.angularFrequencies()) {
+            System.out.printf("Periode %.6g Eingabeeinheiten%n", 2 * Math.PI / omega);
+        }
+    }
+}
+```
+
+`SignalComponent` und `EquationSearchOptions` liegen im Paket
+`de.regelsuche.math.algorithms.scientific`. Die Varianten `Power.exponent()` und
+`Exponential.rate()` bezeichnen den geschätzten Exponenten bzw. die Rate je Eingabeeinheit.
+Minima und Maxima beziehen sich auf die Anpassungsdaten. Auch konkurrierende Deutungen
+derselben Messreihe können gültige Validierungswerte erhalten. Alle Modellfamilien
+konkurrieren weiter in `best()` und `relativeErrorSelection()`.
+[Verfahren, Gegenbeispiele und Vergleichsmessungen](research/scientific-signal-diagnostics.md)
+
+### Exakte ganzzahlige Folgen auf einem regelmäßigen Raster
+
+```java
+var spektrum = RegelsucheDiscovery.discoverSequenceSpectrum(
+        List.of(2L, 3L, 7L, 17L, 33L, 57L, 99L, 177L, 321L, 593L, 1123L, 2169L), 6)
+        .orElseThrow();
+var rekurrenz = spektrum.recurrence();
+var polynom = spektrum.characteristic();
+var faktorisierung = spektrum.factorization();
+```
+
+Jeder Eintrag bezeichnet den nächsten Schritt derselben Reihe. Die Grenze für die Ordnung
+kann zwischen eins und acht liegen. Das Ergebnis enthält die kleinste innerhalb der Grenze
+eindeutig angepasste homogene lineare Rekurrenz mit rationalen konstanten Koeffizienten.
+Der bestehende native Faktorisierer bearbeitet ihr charakteristisches Polynom über den
+rationalen Zahlen mit begrenztem Arbeitsbudget. Der Prüfbericht enthält den erreichten
+Nachweis. Ein Präfix ohne eindeutig passende Rekurrenz liefert ein leeres Optional.
+[Herleitung und Zahlenbeispiel](research/scientific-signal-diagnostics.md#ein-gemeinsames-prinzip-für-exakt-abgetastete-folgen)
+
 ### Vorwissen aus einer anderen Messreihe prüfen
 
 Mit `EquationSearchOptions.standard().withPrior(frueheresErgebnis)` lässt sich der Sieger
