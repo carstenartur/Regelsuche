@@ -21,6 +21,26 @@ public record EquationSearchResult(int featureCount, int fitRows, int interiorVa
                 parsimonious, List.of());
     }
 
+    /**
+     * Chooses a hypothesis for measurements where proportional error, including small responses,
+     * matters. Minimizes the worse of the two relative tail errors on held-out training rows.
+     * Scores below 32 ulps of one count as numerical ties. Ties retain the existing rank.
+     * An empty result means no candidate supplied both relative errors.
+     */
+    public Optional<RankedEquation> relativeErrorSelection() {
+        RankedEquation best = null;
+        double bestScore = Double.POSITIVE_INFINITY;
+        for (RankedEquation candidate : ranked) {
+            double worst = Math.max(candidate.interiorRelativeTailError(), candidate.edgeRelativeTailError());
+            double score = Math.max(32 * Math.ulp(1.0), worst);
+            if (score < bestScore) {
+                best = candidate;
+                bestScore = score;
+            }
+        }
+        return Optional.ofNullable(best);
+    }
+
     /** The first hypothesis with usable validation evidence, if any. */
     public Optional<RankedEquation> best() {
         return ranked.stream().findFirst();

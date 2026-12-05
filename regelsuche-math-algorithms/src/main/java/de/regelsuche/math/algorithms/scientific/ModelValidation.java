@@ -25,11 +25,14 @@ final class ModelValidation {
         Fold tail = new Fold(edge, y, target);
         var ranked = new ArrayList<RankedEquation>();
         for (EquationModel model : candidates) {
-            double interiorError = ordinary.score(model, x, y);
-            double edgeError = tail.score(model, x, y);
-            double worst = Math.max(interiorError, edgeError);
+            FoldErrors interiorErrors = ordinary.score(model, x, y);
+            FoldErrors edgeErrors = tail.score(model, x, y);
+            double worst = Math.max(interiorErrors.nmse(), edgeErrors.nmse());
             double score = Math.max(ERROR_FLOOR, worst) * (1 + 0.01 * model.complexity());
-            if (Double.isFinite(score)) ranked.add(new RankedEquation(model, interiorError, edgeError, score));
+            if (Double.isFinite(score)) {
+                ranked.add(new RankedEquation(model, interiorErrors.nmse(), edgeErrors.nmse(), score,
+                        interiorErrors.relativeTail(), edgeErrors.relativeTail()));
+            }
         }
         ranked.sort(Comparator.comparingDouble(RankedEquation::selectionScore)
                 .thenComparingInt(r -> r.model().complexity())
@@ -138,14 +141,22 @@ final class ModelValidation {
         }
     }
 
+    private record FoldErrors(double nmse, double relativeTail) {
+        static final FoldErrors UNDEFINED = new FoldErrors(Double.POSITIVE_INFINITY, Double.NaN);
+    }
+
     private static final class Fold {
         private final int[] rows;
         private final double scale;
         private final double denominator;
+        private final double[] relativeErrors;
+        private final int tailCount;
 
         Fold(int[] rows, double[] y, Target target) {
             if (rows.length == 0) throw new IllegalArgumentException("Empty validation fold");
             this.rows = rows;
+            this.relativeErrors = new double[rows.length];
+            this.tailCount = (int) Math.ceil(Math.sqrt(rows.length));
             this.scale = target.scale();
             double reference = y[rows[0]] / scale;
             double sum = 0;
@@ -162,15 +173,22 @@ final class ModelValidation {
             denominator = total == 0 ? rows.length * fallback : total;
         }
 
-        double score(EquationModel model, double[][] x, double[] y) {
+        FoldErrors score(EquationModel model, double[][] x, double[] y) {
             double error = 0;
-            for (int row : rows) {
+            for (int i = 0; i < rows.length; i++) {
+                int row = rows[i];
                 double prediction = model.predict(x[row]);
-                if (!Double.isFinite(prediction)) return Double.POSITIVE_INFINITY;
+                if (!Double.isFinite(prediction)) return FoldErrors.UNDEFINED;
                 double residual = prediction / scale - y[row] / scale;
                 error += residual * residual;
+                // Scale before subtraction to handle opposite signs near Double.MAX_VALUE.
+                double magnitude = Math.max(Math.abs(prediction), Math.abs(y[row]));
+                relativeErrors[i] = magnitude == 0 ? 0 : Math.abs(prediction / magnitude - y[row] / magnitude);
             }
-            return error / denominator;
+            Arrays.sort(relativeErrors);
+            double sum = 0;
+            for (int i = rows.length - tailCount; i < rows.length; i++) sum += relativeErrors[i];
+            return new FoldErrors(error / denominator, sum / tailCount);
         }
     }
 

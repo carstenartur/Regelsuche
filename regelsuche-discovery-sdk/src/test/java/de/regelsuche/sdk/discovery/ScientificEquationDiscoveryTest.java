@@ -24,8 +24,15 @@ class ScientificEquationDiscoveryTest {
         assertEquals(x.length, result.fitRows() + result.interiorValidationRows() + result.edgeValidationRows());
         assertTrue(best.interiorNmse() < 1e-20);
         assertTrue(best.edgeNmse() < 1e-20);
-        assertEquals("power_product", best.model().family());
-        assertEquals(-7.25 * 2.5 * 3 / 4, best.model().predict(new double[] {9, 4, 2.5}), 1e-10);
+        // Both the established power fitter and the selected representation must recover the law.
+        var power = result.ranked().stream()
+                .filter(candidate -> candidate.model().family().equals("power_product")).findFirst().orElseThrow();
+        assertTrue(power.interiorNmse() < 1e-20 && power.edgeNmse() < 1e-20);
+        for (double[] point : new double[][] {{9, 4, 2.5}, {0.04, 5.5, 1.2}, {2.3, 0.1, 12}}) {
+            double expected = -7.25 * point[2] * Math.sqrt(point[0]) / point[1];
+            assertEquals(expected, power.model().predict(point), 1e-10);
+            assertEquals(expected, best.model().predict(point), 1e-10);
+        }
     }
 
     @Test
