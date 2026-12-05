@@ -2,6 +2,8 @@
 
 Die erweiterte Regelsuche besteht im Hauptlauf **128 von 240 Aufgaben** des veröffentlichten LLM-SRBench-Datenstands. Der bisherige Java-Kern bestand 57. Bei Transform zählt der bereitgestellte Testbereich, bei den Synth-Aufgaben müssen beide Testbereiche bestehen. 72 Aufgaben kommen neu hinzu, eine früher gelöste Aufgabe geht verloren. Alle Verfahren laufen über denselben Aufruf `RegelsucheDiscovery.discoverEquations(x, y)` im Java-25-SDK.
 
+Der [Folgeversuch mit gebundenen Koeffizienten](coefficient-relations.md) prüft die mathematische Struktur der Modelle auf denselben Aufgaben.
+
 ## Vergleich mit dem bisherigen Java-Kern
 
 Training, Stichproben, Testpunkte, Auswahlregel und Fehlergrenze entsprechen dem [ersten Versuch](scientific-equation-discovery.md). Die Spalten mit einer einzelnen Ergänzung beginnen jeweils beim gleichen bisherigen Kern. Ein numerischer Treffer setzt an **jedem** Testpunkt höchstens zehn Prozent relativen Fehler voraus. Eine Null muss exakt vorhergesagt werden. Eine nichtendliche Vorhersage lässt den betreffenden Testbereich durchfallen.

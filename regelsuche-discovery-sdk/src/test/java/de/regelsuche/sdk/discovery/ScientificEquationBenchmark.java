@@ -36,13 +36,18 @@ public final class ScientificEquationBenchmark {
         Files.createDirectories(output);
         var frozen = new ArrayList<Frozen>();
         try (var models = Files.newBufferedWriter(output.resolve("models.tsv"));
-             var proposals = Files.newBufferedWriter(output.resolve("proposals.tsv"))) {
+             var proposals = Files.newBufferedWriter(output.resolve("proposals.tsv"));
+             var comparisons = Files.newBufferedWriter(output.resolve("coefficient-comparisons.tsv"))) {
             line(models, "task", "subset", "variant", "family", "expression", "interior_nmse", "edge_nmse",
                     "selection_score", "complexity", "fit_rows", "interior_rows", "edge_rows");
             line(proposals, "task", "inputs", "first_expression", "second_expression", "first_prediction", "second_prediction");
+            line(comparisons, "task", "family", "unrestricted", "restricted", "parameters_before", "parameters_after",
+                    "interior_nmse_before", "interior_nmse_after", "edge_nmse_before", "edge_nmse_after",
+                    "within_interior_standard_error", "within_edge_standard_error");
             for (Task task : tasks(data)) {
                 Matrix train = matrix(data, task, "train");
                 EquationSearchResult result = RegelsucheDiscovery.discoverEquations(train.x, train.y);
+                writeComparisons(comparisons, task, result);
                 List<Choice> choices = selections(result);
                 for (Choice choice : choices) {
                     RankedEquation ranked = choice.hypothesis.orElse(null);
@@ -76,6 +81,18 @@ public final class ScientificEquationBenchmark {
         }
     }
 
+    private static void writeComparisons(BufferedWriter writer, Task task, EquationSearchResult result)
+            throws IOException {
+        for (var comparison : result.coefficientComparisons()) {
+            var before = comparison.unrestricted();
+            var after = comparison.restricted();
+            line(writer, task.id, after.model().family(), before.model().expression(), after.model().expression(),
+                    before.model().fittedParameterCount(), after.model().fittedParameterCount(), before.interiorNmse(),
+                    after.interiorNmse(), before.edgeNmse(), after.edgeNmse(), comparison.withinInteriorStandardError(),
+                    comparison.withinEdgeStandardError());
+        }
+    }
+
     private static final Comparator<RankedEquation> INTERIOR_ORDER = Comparator
             .comparingDouble((RankedEquation r) -> Math.max(1e-15, r.interiorNmse())
                     * (1 + .01 * r.model().complexity()))
@@ -85,6 +102,11 @@ public final class ScientificEquationBenchmark {
         var ranked = result.ranked();
         return List.of(new Choice("full", result.best()),
                 new Choice("parsimonious", result.parsimonious()),
+                new Choice("sparse_unrestricted", ranked.stream().filter(r -> !isRestricted(r)).findFirst()),
+                new Choice("without_linked_additive", ranked.stream()
+                        .filter(r -> !r.model().family().equals("linked_additive")).findFirst()),
+                new Choice("without_linked_rational", ranked.stream()
+                        .filter(r -> !r.model().family().equals("linked_rational")).findFirst()),
                 new Choice("previous_plus_elementary", including(ranked, "elementary_power_product")),
                 new Choice("previous_plus_additive", including(ranked, "sparse_additive")),
                 new Choice("previous_plus_rational", including(ranked, "sparse_rational")),
@@ -95,6 +117,13 @@ public final class ScientificEquationBenchmark {
                 new Choice("scalar", ranked.stream().filter(r -> isScalar(r.model().family())).findFirst()),
                 new Choice("scalar_power", ranked.stream().filter(r -> isScalar(r.model().family())
                         || r.model().family().equals("power_product")).findFirst()));
+    }
+
+    private static boolean isRestricted(RankedEquation fit) {
+        return switch (fit.model().family()) {
+            case "linked_additive", "linked_rational" -> true;
+            default -> false;
+        };
     }
 
     private static Optional<RankedEquation> including(List<RankedEquation> ranked, String additionalFamily) {

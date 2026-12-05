@@ -169,7 +169,29 @@ einfache Alternative. Die Suche gibt empirische Hypothesen, zwei Validierungsfeh
 Messung zurück. Wenn mehrere Beobachtungen zu einer Messreihe gehören, hält der Aufruf
 `discoverEquations(trainingInputs, trainingTargets, seriesIds)` ganze Serien zurück.
 Die Beispiele oben verwenden die neue Fassade im Quellstand ab dieser Änderung.
-[Datenvertrag und erstes Benchmarkprotokoll](research/scientific-equation-discovery.md) · [Additive, rationale und periodische Gleichungen mit Benchmarkergebnissen](research/sparse-equation-discovery.md)
+Mit `result.coefficientComparisons()` lässt sich eine vermutete Beziehung zwischen Koeffizienten prüfen.
+Jeder Eintrag enthält die eingeschränkte Formel und genau die frei angepasste Formel, aus der sie
+abgeleitet wurde. Die Fehler beider Formeln stammen aus denselben zurückgehaltenen Messpunkten.
+Die Liste folgt der Rangfolge der eingeschränkten Formeln. Ein Eintrag bleibt auch dann einsehbar,
+wenn die Bindung auf einer Validierungsmenge zu größeren Fehlern führt.
+
+```java
+for (var vergleich : result.coefficientComparisons()) {
+    var frei = vergleich.unrestricted();
+    var gebunden = vergleich.restricted();
+    System.out.printf("%s -> %s%n", frei.model().expression(), gebunden.model().expression());
+    System.out.printf("Freie Parameter %d -> %d, Rand-NMSE %.4g -> %.4g%n",
+            frei.model().fittedParameterCount(), gebunden.model().fittedParameterCount(),
+            frei.edgeNmse(), gebunden.edgeNmse());
+}
+```
+
+`withinInteriorStandardError()` und `withinEdgeStandardError()` vergleichen die paarweisen
+Fehlerdifferenzen getrennt je Validierungsmenge. `withinOneStandardError()` verlangt beide Kriterien.
+Der Vergleich beschreibt die Vorhersagen auf diesen Daten. Abhängige Messpunkte, die Zahl der
+versuchten Beziehungen und die Wahl der Maßeinheiten beeinflussen seine Interpretation.
+
+[Koeffizientenverhältnisse und Validierung](research/coefficient-relations.md) · [Datenvertrag und erstes Benchmarkprotokoll](research/scientific-equation-discovery.md) · [Additive, rationale und periodische Gleichungen mit Benchmarkergebnissen](research/sparse-equation-discovery.md)
 
 ## Externe Provider
 

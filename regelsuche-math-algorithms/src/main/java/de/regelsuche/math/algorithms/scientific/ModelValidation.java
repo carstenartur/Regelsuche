@@ -3,6 +3,7 @@ package de.regelsuche.math.algorithms.scientific;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -57,6 +58,23 @@ final class ModelValidation {
                     && withinOneError(alternative.model(), winner.model(), x, y, edge)) best = alternative;
         }
         return Optional.of(best);
+    }
+
+    static List<CoefficientComparison> compareCoefficients(List<RankedEquation> ranked,
+            Map<EquationModel, EquationModel> unrestricted, double[][] x, double[] y, int[] interior, int[] edge) {
+        if (unrestricted.isEmpty()) return List.of();
+        var byIdentity = new IdentityHashMap<EquationModel, RankedEquation>();
+        for (RankedEquation fit : ranked) byIdentity.put(fit.model(), fit);
+        var comparisons = new ArrayList<CoefficientComparison>();
+        for (RankedEquation fit : ranked) {
+            RankedEquation free = byIdentity.get(unrestricted.get(fit.model()));
+            if (free != null) {
+                comparisons.add(new CoefficientComparison(free, fit,
+                        withinOneError(fit.model(), free.model(), x, y, interior),
+                        withinOneError(fit.model(), free.model(), x, y, edge)));
+            }
+        }
+        return List.copyOf(comparisons);
     }
 
     private static boolean withinOneError(EquationModel candidate, EquationModel winner,

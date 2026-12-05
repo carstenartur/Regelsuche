@@ -16,7 +16,7 @@ class ScientificEquationBenchmarkTest {
         Path data = Path.of(System.getProperty("scientificEquationData"));
         Path output = Path.of(System.getProperty("scientificEquationOutput", "target/scientific-equation-benchmark"));
         ScientificEquationBenchmark.run(data, output);
-        var variants = List.of("full", "parsimonious", "interior_only", "previous", "previous_plus_elementary",
+        var variants = List.of("sparse_unrestricted", "without_linked_additive", "without_linked_rational", "full", "parsimonious", "interior_only", "previous", "previous_plus_elementary",
                 "previous_plus_additive", "previous_plus_rational", "fixed_grammar", "scalar", "scalar_power");
         var expectedModels = new HashSet<String>();
         var expectedScores = new HashSet<String>();

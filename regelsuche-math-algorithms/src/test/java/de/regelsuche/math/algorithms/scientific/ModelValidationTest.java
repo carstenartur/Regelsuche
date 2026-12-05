@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.function.ToDoubleFunction;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
@@ -116,6 +117,27 @@ class ModelValidationTest {
             assertTrue(Double.isFinite(ranked.getLast().selectionScore()));
             assertTrue(ranked.getLast().selectionScore() > 0);
         }
+    }
+
+    @Test void comparesEachConstraintWithItsOwnFreeFitOnBothValidationSets() {
+        double[][] x = {{1}, {2}, {3}, {4}, {5}, {6}};
+        double[] y = {1, 2, 3, 4, 5, 6};
+        int[] interior = {0, 1, 2};
+        int[] edge = {3, 4, 5};
+        var winner = eq("x0", 1, r -> r[0]);
+        var free = eq("free", 5, r -> r[0] + .25);
+        var linked = eq("restricted", 3, r -> r[0] + (r[0] <= 3 ? .25 : .75));
+        var invalid = eq("undefined", 2, r -> Double.NaN);
+        var ranked = ModelValidation.rank(List.of(winner, free, linked, invalid), x, y, interior, edge);
+        var comparisons = ModelValidation.compareCoefficients(ranked, Map.of(linked, free, winner, invalid),
+                x, y, interior, edge);
+        assertEquals(1, comparisons.size());
+        var comparison = comparisons.getFirst();
+        assertEquals(free, comparison.unrestricted().model());
+        assertEquals(linked, comparison.restricted().model());
+        assertTrue(comparison.withinInteriorStandardError());
+        assertFalse(comparison.withinEdgeStandardError());
+        assertFalse(comparison.withinOneStandardError());
     }
 
     private static EquationModel eq(String expression, int complexity, ToDoubleFunction<double[]> evaluator) {

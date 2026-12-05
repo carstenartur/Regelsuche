@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.function.BiConsumer;
 import java.util.function.ToDoubleFunction;
 
 /** Sequentially refitted sparse linear combinations of nonlinear functions of the observed coordinates. */
@@ -14,14 +15,18 @@ final class SparseAdditiveSearch {
     private SparseAdditiveSearch() {}
 
     static List<EquationModel> fit(double[][] x, double[] y) {
+        return fit(x, y, (free, linked) -> {});
+    }
+
+    static List<EquationModel> fit(double[][] x, double[] y, BiConsumer<EquationModel, EquationModel> link) {
         if (x[0].length > MAX_FEATURES || y.length < 12) return List.of();
         var models = new ArrayList<EquationModel>();
         var polynomial = polynomial(x);
         if (polynomial.size() + 2 >= y.length) {
             var affine = polynomial.stream().filter(term -> term.complexity == 1).toList();
-            path(affine, y, models);
+            path(affine, y, models, link);
         }
-        path(polynomial, y, models);
+        path(polynomial, y, models, link);
         var elementary = new ArrayList<>(polynomial);
         for (int i = 0; i < x[0].length; i++) {
             int k = i;
@@ -30,7 +35,7 @@ final class SparseAdditiveSearch {
             add(elementary, x, "Abs(x" + i + ")", 2, row -> Math.abs(row[k]));
             add(elementary, x, "x" + i + "*Abs(x" + i + ")", 4, row -> row[k] * Math.abs(row[k]));
         }
-        path(elementary, y, models);
+        path(elementary, y, models, link);
         if (x[0].length <= 4) {
             var bounded = new ArrayList<>(elementary);
             for (int i = 0; i < x[0].length; i++) {
@@ -50,9 +55,9 @@ final class SparseAdditiveSearch {
                 add(bounded, x, v + "*exp(-Abs(" + v + "))", 6, row -> row[k] * Math.exp(-Math.abs(row[k])));
                 add(bounded, x, "exp(-Abs(" + v + "))", 4, row -> Math.exp(-Math.abs(row[k])));
             }
-            path(bounded, y, models);
+            path(bounded, y, models, link);
         }
-        addHarmonics(x, y, polynomial, elementary, models);
+        addHarmonics(x, y, polynomial, elementary, models, link);
         return models;
     }
 
@@ -80,7 +85,8 @@ final class SparseAdditiveSearch {
     }
 
     private static void addHarmonics(double[][] x, double[] y, List<Column> polynomial,
-                                     List<Column> elementary, List<EquationModel> models) {
+                                     List<Column> elementary, List<EquationModel> models,
+                                     BiConsumer<EquationModel, EquationModel> link) {
         if (x[0].length > 4 || y.length < 40) return;
         var extended = new ArrayList<>(elementary);
         for (int i = 0; i < x[0].length; i++) {
@@ -97,12 +103,12 @@ final class SparseAdditiveSearch {
             // functions can be nearly parallel to a nearby learned frequency on a short interval.
             var simple = new ArrayList<>(polynomial);
             simple.addAll(extended.subList(elementary.size(), extended.size()));
-            path(simple, y, models);
-            path(extended, y, models);
+            path(simple, y, models, link);
+            path(extended, y, models, link);
         }
     }
 
-    private record Column(String expression, int complexity, int frequencyAxis, ToDoubleFunction<double[]> evaluate,
+    record Column(String expression, int complexity, int frequencyAxis, ToDoubleFunction<double[]> evaluate,
                           double[] values, double scale) {}
 
     private static void add(List<Column> terms, double[][] x, String expression, int complexity,
@@ -133,11 +139,12 @@ final class SparseAdditiveSearch {
         }
     }
 
-    private record Weighted(Column column, double slope) {
+    record Weighted(Column column, double slope) {
         double contribution() { return Math.abs(slope) * column.scale; }
     }
 
-    private static void path(List<Column> dictionary, double[] y, List<EquationModel> models) {
+    private static void path(List<Column> dictionary, double[] y, List<EquationModel> models,
+                             BiConsumer<EquationModel, EquationModel> link) {
         if (dictionary.isEmpty() || dictionary.size() + 2 >= y.length) return;
         var active = new ArrayList<>(dictionary);
         while (!active.isEmpty()) {
@@ -150,7 +157,7 @@ final class SparseAdditiveSearch {
                 if (slopes[i] != 0) fitted.add(new Weighted(active.get(i), slopes[i]));
             }
             if (fitted.isEmpty()) return;
-            if (fitted.size() <= MAX_TERMS) model(fitted, y, models);
+            if (fitted.size() <= MAX_TERMS) model(fitted, y, models, link);
             fitted.sort(Comparator.comparingDouble(Weighted::contribution).reversed());
             int keep = fitted.size() > MAX_TERMS ? Math.max(MAX_TERMS, fitted.size() * 2 / 3) : fitted.size() - 1;
             active.clear();
@@ -160,7 +167,8 @@ final class SparseAdditiveSearch {
 
     private record Summand(double coefficient, ToDoubleFunction<double[]> factor) {}
 
-    private static void model(List<Weighted> terms, double[] y, List<EquationModel> models) {
+    private static void model(List<Weighted> terms, double[] y, List<EquationModel> models,
+                             BiConsumer<EquationModel, EquationModel> link) {
         // Compute the offset from the mean residual, avoiding overflow of a raw sum of target values.
         double intercept = 0;
         double magnitude = 0;
@@ -193,10 +201,15 @@ final class SparseAdditiveSearch {
         }
         int parameters = retained.size() + (intercept == 0 ? 0 : 1) + learnedFrequencies.size();
         double offset = intercept;
-        models.add(new EquationModel("sparse_additive", expression.toString(), complexity, parameters, row -> {
+        var free = new EquationModel("sparse_additive", expression.toString(), complexity, parameters, row -> {
             double result = offset;
             for (Summand term : retained) result += term.coefficient * term.factor.applyAsDouble(row);
             return result;
-        }));
+        });
+        models.add(free);
+        for (EquationModel restricted : LinkedAdditiveSearch.fit(terms, intercept, y, magnitude)) {
+            models.add(restricted);
+            link.accept(free, restricted);
+        }
     }
 }

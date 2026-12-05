@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
+import java.util.function.BiConsumer;
 
 /** Implicit polynomial regression for sparse quotients and their single-valued square roots. */
 final class SparseRationalSearch {
@@ -16,6 +17,10 @@ final class SparseRationalSearch {
     private SparseRationalSearch() {}
 
     static List<EquationModel> fit(double[][] x, double[] y) {
+        return fit(x, y, (free, linked) -> {});
+    }
+
+    static List<EquationModel> fit(double[][] x, double[] y, BiConsumer<EquationModel, EquationModel> link) {
         if (x.length < 12 || x[0].length > 12) return List.of();
         List<Term> terms = dictionary(x);
         if (terms.isEmpty()) return List.of();
@@ -36,15 +41,16 @@ final class SparseRationalSearch {
         var result = new ArrayList<EquationModel>();
         double[] response = new double[y.length];
         for (int i = 0; i < y.length; i++) response[i] = y[i] / scale;
-        search(terms, values, response, scale, 0, result);
+        var sink = new Candidates(x, result, link);
+        search(terms, values, response, scale, 0, sink);
         if (positive || negative) {
             for (int i = 0; i < response.length; i++) response[i] *= response[i];
-            search(terms, values, response, scale, positive ? 1 : -1, result);
+            search(terms, values, response, scale, positive ? 1 : -1, sink);
         }
         return result;
     }
 
-    private record Axis(int index, double origin, double scale) {
+    record Axis(int index, double origin, double scale) {
         double value(double[] x) {
             return (x[index] - origin) / scale;
         }
@@ -56,7 +62,7 @@ final class SparseRationalSearch {
         }
     }
 
-    private record Term(Axis a, Axis b, Axis c) {
+    record Term(Axis a, Axis b, Axis c) {
         int degree() { return c != null ? 3 : b != null ? 2 : 1; }
 
         double value(double[] x) {
@@ -116,7 +122,7 @@ final class SparseRationalSearch {
     private record Regression(double intercept, double[] slopes) {}
 
     private static void search(List<Term> terms, double[][] values, double[] y, double scale, int rootSign,
-                               List<EquationModel> result) {
+                               Candidates sink) {
         var screen = Screen.of(values, y);
         var considered = new HashSet<List<Integer>>();
         for (int[] degree : DEGREES) {
@@ -126,8 +132,8 @@ final class SparseRationalSearch {
             for (List<Integer> support : supports(columns, initial.slopes, rootSign)) {
                 if (considered.add(support)) {
                     Regression fit = refit(values, support, y);
-                    EquationModel fitted = model(terms, values, support, fit, scale, rootSign);
-                    if (fitted != null) result.add(fitted);
+                    Fitted fitted = model(terms, values, support, fit, scale, rootSign);
+                    if (fitted != null) sink.add(fitted, y);
                 }
             }
         }
@@ -214,9 +220,9 @@ final class SparseRationalSearch {
         return new Regression(intercept, slopes);
     }
 
-    private record Part(Term term, double coefficient) {}
+    record Part(Term term, double coefficient) {}
 
-    private static EquationModel model(List<Term> terms, double[][] values, List<Integer> selected,
+    private static Fitted model(List<Term> terms, double[][] values, List<Integer> selected,
                                        Regression fit, double scale, int rootSign) {
         var numerator = new ArrayList<Part>();
         var denominator = new ArrayList<Part>();
@@ -241,11 +247,24 @@ final class SparseRationalSearch {
         if (!Double.isFinite(fit.intercept) || !Double.isFinite(q0) || !Double.isFinite(norm)) return null;
         if (Math.abs(q0) <= 32 * Math.ulp(norm)) q0 = 0;
         if (denominator.isEmpty() && rootSign == 0) return null;
-        return equation(new Polynomial(fit.intercept, numerator), new Polynomial(q0, denominator),
+        return new Fitted(new Polynomial(fit.intercept, numerator), new Polynomial(q0, denominator),
                 scale, rootSign, complexity);
     }
 
-    private record Polynomial(double constant, List<Part> parts) {
+    record Fitted(Polynomial numerator, Polynomial denominator, double scale, int rootSign, int complexity) {}
+
+    private record Candidates(double[][] x, List<EquationModel> models, BiConsumer<EquationModel, EquationModel> link) {
+        void add(Fitted fit, double[] response) {
+            EquationModel free = equation(fit.numerator, fit.denominator, fit.scale, fit.rootSign, fit.complexity);
+            models.add(free);
+            for (var constrained : LinkedRationalSearch.fit(fit, x, response, free)) {
+                models.add(constrained);
+                link.accept(free, constrained);
+            }
+        }
+    }
+
+    record Polynomial(double constant, List<Part> parts) {
         // Summing magnitudes bounds cancellation from rounding at predicted poles.
         double value(double[] x, boolean guardPole) {
             double sum = constant;

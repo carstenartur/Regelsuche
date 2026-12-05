@@ -3,8 +3,10 @@ package de.regelsuche.math.algorithms.scientific;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.Objects;
 import java.util.Random;
+import java.util.function.BiConsumer;
 
 /** Bounded, deterministic equation discovery from feature columns and numeric observations. */
 public final class ScientificEquationSearch {
@@ -76,12 +78,15 @@ public final class ScientificEquationSearch {
         candidates.addAll(PowerProductSearch.fit(fitX, fitY));
         candidates.addAll(ShiftedPowerSearch.fit(fitX, fitY));
         candidates.addAll(PowerProductSearch.fitElementary(fitX, fitY));
-        candidates.addAll(SparseAdditiveSearch.fit(fitX, fitY));
-        candidates.addAll(SparseRationalSearch.fit(fitX, fitY));
+        var unrestricted = new IdentityHashMap<EquationModel, EquationModel>();
+        BiConsumer<EquationModel, EquationModel> recordPair = (free, restricted) -> unrestricted.put(restricted, free);
+        candidates.addAll(SparseAdditiveSearch.fit(fitX, fitY, recordPair));
+        candidates.addAll(SparseRationalSearch.fit(fitX, fitY, recordPair));
         var ranked = ModelValidation.rank(candidates, x, y, folds[1], folds[2]);
         return new EquationSearchResult(features, fitX.length, folds[1].length, folds[2].length,
                 ranked, ModelValidation.propose(ranked, x, y, measurements),
-                ModelValidation.parsimonious(ranked, x, y, folds[1], folds[2]));
+                ModelValidation.parsimonious(ranked, x, y, folds[1], folds[2]),
+                ModelValidation.compareCoefficients(ranked, unrestricted, x, y, folds[1], folds[2]));
     }
     // Include rare trajectories when a plain reservoir missed a complete validation group.
     private static void preserveThreeSeries(int[] sample, long[] seriesIds) {
