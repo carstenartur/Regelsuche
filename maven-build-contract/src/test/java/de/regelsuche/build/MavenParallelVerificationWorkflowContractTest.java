@@ -660,6 +660,8 @@ class MavenParallelVerificationWorkflowContractTest {
     assertTrue(commands.contains("tee \"$evidence/stage-cache.log\""));
     assertTrue(commands.contains("work=$(mktemp -d \"$RUNNER_TEMP/student-sdk-archive/work.XXXXXXXX\")"));
     assertTrue(commands.contains("-Dregelsuche.studentSdk.qualify=true"));
+    assertTrue(commands.contains("-Dregelsuche.studentSdk.externalDependencySource=FILTERED_MAVEN_STAGE"));
+    assertTrue(commands.contains("StudentSdkExternalMavenRepository.java"));
     assertFalse(commands.contains("git tag") || commands.contains("gh release") || commands.contains("git push"));
     var artifact = steps.get(4).required("with");
     assertEquals("${{ runner.temp }}/student-sdk-archive/evidence", artifact.required("path").asText());
@@ -675,12 +677,14 @@ class MavenParallelVerificationWorkflowContractTest {
     var inputs = cache.required("with");
     assertEquals("${{ runner.temp }}/student-sdk-dependencies", inputs.required("path").asText());
     assertEquals("student-sdk-cache", cache.required("id").asText());
-    String scope = "student-sdk-external-v2-${{ runner.os }}-${{ runner.arch }}-jdk25-${{ "
+    String scope = "student-sdk-external-v3-${{ runner.os }}-${{ runner.arch }}-jdk25-${{ "
         + "hashFiles('.mvn/maven.config', "
         + "'maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java') }}-";
     assertEquals(scope + "${{ hashFiles('**/pom.xml') }}", inputs.required("key").asText());
-    assertEquals(scope, inputs.required("restore-keys").asText(),
-        "only the qualified external SDK scope may seed a changed POM key");
+    String priorScope = scope.replace("external-v3", "external-v2");
+    assertEquals(scope + "\n" + priorScope + "${{ hashFiles('**/pom.xml') }}\n" + priorScope,
+        inputs.required("restore-keys").asText().strip(),
+        "only the qualified external SDK scopes may seed a changed POM key");
     assertFalse(inputs.has("save-always"));
     var producer = steps.get(3);
     assertEquals("${{ steps.student-sdk-cache.outputs.cache-hit }}",
@@ -698,6 +702,38 @@ class MavenParallelVerificationWorkflowContractTest {
         "cache only a successfully qualified fresh stage on a miss or fallback");
     assertTrue(commands.contains("tee \"$evidence/dependency-cache-save.log\""));
     assertFalse(steps.get(3).has("continue-on-error") || steps.get(3).has("if"));
+  }
+
+  @Test
+  void studentArchiveStagesThePinnedConsumerOnlyPluginRealmsBeforeQualification() throws Exception {
+    var job = YAML.readTree(repositoryRoot().resolve(".github/workflows/gradle.yml").toFile())
+        .required("jobs").required("maven-student-sdk-archive-qualification");
+    String commands = job.required("steps").get(3).required("run").asText();
+    int stage = commands.indexOf("tee \"$evidence/stage.log\"");
+    int prime = commands.indexOf("mvn --batch-mode --no-transfer-progress -N \"-Dmaven.repo.local=$repository\"");
+    int evidence = commands.indexOf("tee \"$evidence/consumer-plugin-stage.log\"");
+    int qualify = commands.indexOf("#qualifyConfiguredArchive");
+    assertTrue(stage >= 0 && prime > stage && evidence > prime && qualify > evidence);
+    String goals = commands.substring(prime, evidence);
+    for (String consumer : List.of("hello-rule-java25", "checked-math-java25")) {
+      var project = parse(repositoryRoot().resolve("examples/external-consumers/" + consumer + "/pom.xml"))
+          .getDocumentElement();
+      var plugins = directChild(directChild(project, "build"), "plugins");
+      var observed = new HashSet<String>();
+      for (Node node = plugins.getFirstChild(); node != null; node = node.getNextSibling()) {
+        if (node instanceof Element plugin && "plugin".equals(plugin.getLocalName())) {
+          String artifact = directChildText(plugin, "artifactId");
+          if (Set.of("maven-dependency-plugin", "exec-maven-plugin").contains(artifact)) {
+            String goal = directChildText(plugin, "groupId") + ":" + artifact + ":"
+                + directChildText(plugin, "version") + ":help";
+            assertTrue(goals.contains(goal), "missing pinned consumer plugin realm: " + goal);
+            observed.add(artifact);
+          }
+        }
+      }
+      assertEquals("hello-rule-java25".equals(consumer) ? Set.of("maven-dependency-plugin")
+          : Set.of("maven-dependency-plugin", "exec-maven-plugin"), observed);
+    }
   }
 
   @Test

@@ -401,8 +401,11 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/student-sdk-dependencies
-          key: student-sdk-external-v2-${{ runner.os }}-${{ runner.arch }}-jdk25-${{ hashFiles('.mvn/maven.config', 'maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java') }}-${{ hashFiles('**/pom.xml') }}
-          restore-keys: student-sdk-external-v2-${{ runner.os }}-${{ runner.arch }}-jdk25-${{ hashFiles('.mvn/maven.config', 'maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java') }}-
+          key: student-sdk-external-v3-${{ runner.os }}-${{ runner.arch }}-jdk25-${{ hashFiles('.mvn/maven.config', 'maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java') }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            student-sdk-external-v3-${{ runner.os }}-${{ runner.arch }}-jdk25-${{ hashFiles('.mvn/maven.config', 'maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java') }}-
+            student-sdk-external-v2-${{ runner.os }}-${{ runner.arch }}-jdk25-${{ hashFiles('.mvn/maven.config', 'maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java') }}-${{ hashFiles('**/pom.xml') }}
+            student-sdk-external-v2-${{ runner.os }}-${{ runner.arch }}-jdk25-${{ hashFiles('.mvn/maven.config', 'maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java') }}-
       - name: Stage fresh Maven SDK artifacts, package and qualify the native archive
         shell: bash
         env:
@@ -417,7 +420,8 @@ jobs:
           git show -s --format=%ct HEAD > "$evidence/source-epoch.txt"
           source_path=maven-build-contract/src/test/java/de/regelsuche/build
           sha256sum "$source_path/StudentSdkArchive.java" "$source_path/StudentSdkPinnedConsumer.java" \
-            "$source_path/MavenStudentSdkArchiveTest.java" "$source_path/StudentSdkStageCache.java" > "$evidence/native-assembler.sha256"
+            "$source_path/MavenStudentSdkArchiveTest.java" "$source_path/StudentSdkStageCache.java" \
+            "$source_path/StudentSdkMavenConsumers.java" "$source_path/StudentSdkExternalMavenRepository.java" > "$evidence/native-assembler.sha256"
           dependency_cache="$RUNNER_TEMP/student-sdk-dependencies"
           cache_source="$HOME/.m2/repository"
           if [[ -d "$dependency_cache" ]]; then
@@ -430,12 +434,18 @@ jobs:
             -pl regelsuche-discovery-sdk,regelsuche-optimization-sdk,regelsuche-plugin-api,regelsuche-extension-api,regelsuche-extension-runtime,regelsuche-bom -am \
             "-Dproject.build.outputTimestamp=$(cat "$evidence/source-epoch.txt")" \
             "-Dmaven.repo.local=$repository" -DskipTests clean install 2>&1 | tee "$evidence/stage.log"
+          # The standalone SDK consumers use these pinned plugin realms, unlike the producer.
+          # Resolve them once in the stage; do not populate either consumer's local cache.
+          mvn --batch-mode --no-transfer-progress -N "-Dmaven.repo.local=$repository" \
+            org.apache.maven.plugins:maven-dependency-plugin:3.8.1:help \
+            org.codehaus.mojo:exec-maven-plugin:3.5.0:help 2>&1 | tee "$evidence/consumer-plugin-stage.log"
           mvn --batch-mode --no-transfer-progress -pl maven-build-contract -am \
             -Dtest=MavenStudentSdkArchiveTest#packageConfiguredRepository -Dregelsuche.studentSdk.package=true \
             "-Dregelsuche.studentSdk.repository=$repository" "-Dregelsuche.studentSdk.version=$version" \
             "-Dregelsuche.studentSdk.output=$archive" test 2>&1 | tee "$evidence/native-package.log"
           mvn --batch-mode --no-transfer-progress -pl maven-build-contract -am \
             -Dtest=MavenStudentSdkArchiveTest#qualifyConfiguredArchive -Dregelsuche.studentSdk.qualify=true \
+            -Dregelsuche.studentSdk.externalDependencySource=FILTERED_MAVEN_STAGE \
             "-Dregelsuche.studentSdk.repository=$repository" "-Dregelsuche.studentSdk.version=$version" \
             "-Dregelsuche.studentSdk.output=$archive" "-Dregelsuche.studentSdk.evidence=$evidence" test
           # On a miss or prefix restore, save only the successfully qualified fresh stage.
