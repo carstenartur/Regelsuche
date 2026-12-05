@@ -233,6 +233,62 @@ Koeffizienten auf allen Anpassungszeilen an. In `result.ranked()` kennzeichnen
 Die Rangfolge berücksichtigt ihre Fehler auf zurückgehaltenen Messreihen bzw. Punkten.
 [Suchverfahren, Transferaufgaben und Vergleich](research/separable-equation-discovery.md)
 
+### Eine Formel mit neuen Gliedern aufbauen
+
+Die Vorwärtssuche beginnt mit dem Mittelwert. Sie ergänzt in jedem Schritt den Term, der den
+verbliebenen Anpassungsfehler am stärksten senken kann, und schätzt die Koeffizienten der
+gesamten Formel erneut. In diesem Beispiel stehen acht Ergänzungen zur Verfügung. Das
+Anpassungsziel beträgt `1e-12` für den durch die Zielstreuung normierten quadratischen Fehler (NMSE).
+
+```java
+var optionen = EquationSearchOptions.standard().withForwardSearch(8, 1e-12);
+var ergebnis = RegelsucheDiscovery.discoverEquationsWithOptions(x, y, serienIds, optionen);
+for (var stufe : ergebnis.forwardPath()) {
+    var formel = stufe.equation();
+    System.out.printf("%d Glieder, innen %.3g, Rand %.3g, %s%n",
+        stufe.terms(), formel.interiorNmse(), formel.edgeNmse(), formel.model().expression());
+}
+var ersteAusreichende = ergebnis.forwardAtValidationNmse(0.01);
+```
+
+`EquationSearchOptions` liegt im Java-Paket `de.regelsuche.math.algorithms.scientific`.
+`forwardAtValidationNmse` gibt die erste Stufe zurück, die die angegebene Grenze auf **beiden**
+zurückgehaltenen Validierungsmengen erreicht. Bei unerreichtem Ziel ist das Optional leer.
+`best()` bewertet weiterhin alle zugelassenen Formeln. Eine NMSE von 0,01 beschreibt einen
+mittleren quadratischen Fehler im Verhältnis zur Streuung. Einzelne Punkte können größere
+relative Fehler haben. [Kontrollbeispiele und Benchmark](research/forward-equation-discovery.md)
+
+Mit `withForwardSearch(10, 1e-12, 3)` verfolgt die Suche je Stufe drei konkurrierende
+Termmengen. Zulässig sind Breiten von eins bis vier. `forwardPath()` enthält den bisherigen
+verschachtelten Pfad. `forwardAlternatives()` liefert zusätzliche Formeln mit ihrer
+Gliederzahl. `forwardAtValidationNmse(...)` berücksichtigt beide Listen und bevorzugt
+bei gleicher Gliederzahl den ursprünglichen Pfad. Die Methode `best()` bewertet auch
+die übrigen Modellfamilien.
+
+Mit `withOuterFunctions()` kann die Suche eine ganze gefundene Summe in eine
+Exponentialfunktion, einen Logarithmus oder einen Kehrwert einsetzen. Sie passt die Summe
+auf der invers transformierten Zielgröße an und prüft die Vorhersage in den ursprünglichen
+Einheiten. Der Definitionsbereich muss auf sämtlichen Anpassungszeilen gültig sein.
+Die innere Summe verwendet einen einzelnen Vorwärtspfad mit dem konfigurierten Termbudget
+und Anpassungsziel. Ohne weitere Konfiguration gelten zehn Glieder und `1e-12`.
+[Messwerte auf unabhängigen Punkten und LLM-SRBench](research/scientific-equation-coverage.md)
+
+### Vorwissen aus einer anderen Messreihe prüfen
+
+Mit `EquationSearchOptions.standard().withPrior(frueheresErgebnis)` lässt sich der Sieger
+einer unabhängigen Messreihe als zusätzliche Hypothese einsetzen. Eingangsgrößen,
+Spaltenreihenfolge und Einheiten müssen zusammenpassen. Auf dem Anpassungsteil des neuen
+Datensatzes können Skala und Achsenabschnitt der Zielgröße neu geschätzt werden. Die
+Validierung vergleicht die ursprüngliche Formel, ihre Anpassungen und die neu gefundenen
+Modelle. Quelle und Ziel müssen für eine unabhängige Auswertung disjunkte Beobachtungen
+verwenden. Der Aufrufer wählt das frühere Ergebnis aus.
+
+Mit `withSeparableConstraints()` lassen sich zusätzlich für zerlegbare Formeln ein
+Achsenabschnitt von null und Steigungen mit Betrag eins prüfen. Die übrigen Parameter werden
+neu angepasst. Die Gegenüberstellung freier und gebundener Modelle steht im Ergebnis unter
+`coefficientComparisons()`. Mehrere Optionen können bei einem Aufruf kombiniert werden.
+[Ergebnisse zur sparsamen Auswahl und zum Transfer](research/forward-equation-discovery.md)
+
 ### Nach relativen Fehlern auswählen
 
 Wenn auch kleine Zielbeträge zuverlässig vorhergesagt werden müssen, liefert
