@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>OutputPowerSearch.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">OutputPowerSearch.java</span></div><h1>OutputPowerSearch.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.function.Function;
+
+/** Adds a signed square root or square around an additive model fitted in transformed target units. */
+final class OutputPowerSearch {
+    private OutputPowerSearch() {}
+
+    static List&lt;EquationModel&gt; fit(double[][] fitX, double[] fitY, BiConsumer&lt;EquationModel, EquationModel&gt; link) {
+<span class="fc" id="L14">        int sign = 0;</span>
+<span class="fc bfc" id="L15" title="All 2 branches covered.">        for (double value : fitY) {</span>
+<span class="fc bfc" id="L16" title="All 2 branches covered.">            if (value == 0) continue;</span>
+<span class="fc bfc" id="L17" title="All 2 branches covered.">            int nextSign = value &lt; 0 ? -1 : 1;</span>
+<span class="fc bfc" id="L18" title="All 4 branches covered.">            if (sign != 0 &amp;&amp; sign != nextSign) return List.of();</span>
+<span class="fc" id="L19">            sign = nextSign;</span>
+        }
+<span class="fc bfc" id="L21" title="All 2 branches covered.">        if (sign == 0) return List.of();</span>
+<span class="fc" id="L22">        var models = new ArrayList&lt;EquationModel&gt;();</span>
+<span class="fc" id="L23">        add(models, fitX, fitY, sign, true, link);</span>
+<span class="fc" id="L24">        add(models, fitX, fitY, sign, false, link);</span>
+<span class="fc" id="L25">        return models;</span>
+    }
+
+    private static void add(List&lt;EquationModel&gt; models, double[][] x, double[] y, int sign, boolean squareRoot,
+                            BiConsumer&lt;EquationModel, EquationModel&gt; link) {
+<span class="fc" id="L30">        double[] transformed = new double[y.length];</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">        for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">            transformed[i] = squareRoot ? square(y[i]) : Math.sqrt(Math.abs(y[i]));</span>
+<span class="fc bfc" id="L33" title="All 2 branches covered.">            if (!Double.isFinite(transformed[i])) return;</span>
+        }
+<span class="fc" id="L35">        var wrappers = new IdentityHashMap&lt;EquationModel, EquationModel&gt;();</span>
+<span class="fc" id="L36">        Function&lt;EquationModel, EquationModel&gt; wrapped = m -&gt; wrappers.computeIfAbsent(m, inner -&gt; wrap(inner, sign, squareRoot));</span>
+<span class="fc" id="L37">        var fitted = SparseAdditiveSearch.fit(x, transformed,</span>
+<span class="fc" id="L38">                (free, restricted) -&gt; link.accept(wrapped.apply(free), wrapped.apply(restricted)));</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">        for (EquationModel inner : fitted) models.add(wrapped.apply(inner));</span>
+<span class="fc" id="L40">    }</span>
+
+    static EquationModel wrap(EquationModel inner, int sign, boolean squareRoot) {
+<span class="fc bfc" id="L43" title="All 2 branches covered.">        String expression = squareRoot ? &quot;sqrt(&quot; + inner.expression() + &quot;)&quot; : &quot;(&quot; + inner.expression() + &quot;)**2&quot;;</span>
+<span class="fc bfc" id="L44" title="All 2 branches covered.">        int complexity = inner.complexity() + (squareRoot ? 2 : 3);</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">        if (sign &lt; 0) {</span>
+<span class="fc" id="L46">            expression = &quot;-&quot; + expression;</span>
+<span class="fc" id="L47">            complexity++;</span>
+        }
+<span class="fc bfc" id="L49" title="All 2 branches covered.">        return new EquationModel(squareRoot ? &quot;sqrt_additive&quot; : &quot;squared_additive&quot;,</span>
+<span class="fc" id="L50">                expression, complexity, inner.fittedParameterCount(), row -&gt; {</span>
+<span class="fc" id="L51">                    double value = inner.predict(row);</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">                    if (!Double.isFinite(value)) return Double.NaN;</span>
+<span class="fc bfc" id="L53" title="All 2 branches covered.">                    return sign * (squareRoot ? Math.sqrt(value) : square(value));</span>
+                });
+    }
+
+    // Keep exact zeros while marking overflow and a nonzero square that rounds to zero as undefined.
+    private static double square(double value) {
+<span class="fc" id="L59">        double result = value * value;</span>
+<span class="fc bfc" id="L60" title="All 6 branches covered.">        return Double.isFinite(result) &amp;&amp; (result != 0 || value == 0) ? result : Double.NaN;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

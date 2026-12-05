@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>FourLightBasis.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-measurement-core</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.measurement</a> &gt; <span class="el_source">FourLightBasis.java</span></div><h1>FourLightBasis.java</h1><pre class="source lang-java linenums">package de.regelsuche.measurement;
+
+import java.util.Arrays;
+import java.util.List;
+
+/** Fixed-size exact inverse of four irradiance rows, with a separate source-times-inverse residual check. */
+final class FourLightBasis {
+<span class="fc" id="L8">    private final int[] indices = new int[4];</span>
+    final Fraction[][] inverse;
+<span class="fc" id="L10">    FourLightBasis(List&lt;CalibratedLightPlans.Light&gt; lights, long mask, PhotometryWork work) {</span>
+<span class="fc" id="L11">        var source = new Fraction[4][4];</span>
+<span class="fc bfc" id="L12" title="All 2 branches covered.">        for (int i = 0; i &lt; 4; i++) {</span>
+<span class="fc" id="L13">            indices[i] = Long.numberOfTrailingZeros(mask);</span>
+<span class="fc" id="L14">            source[i] = lights.get(indices[i]).row();</span>
+<span class="fc" id="L15">            mask &amp;= mask-1;</span>
+        }
+<span class="fc" id="L17">        inverse = invert(source, work);</span>
+<span class="fc bfc" id="L18" title="All 2 branches covered.">        if (inverse != null) verify(source, inverse, work);</span>
+<span class="fc" id="L19">    }</span>
+
+    private static Fraction[][] invert(Fraction[][] source, PhotometryWork work) {
+<span class="fc" id="L22">        var a = new Fraction[4][8];</span>
+<span class="fc bfc" id="L23" title="All 2 branches covered.">        for (int i = 0; i &lt; 4; i++) {</span>
+<span class="fc" id="L24">            System.arraycopy(source[i], 0, a[i], 0, 4);</span>
+<span class="fc" id="L25">            Arrays.fill(a[i], 4, 8, Fraction.ZERO);</span>
+<span class="fc" id="L26">            a[i][4+i] = Fraction.ONE;</span>
+        }
+<span class="fc bfc" id="L28" title="All 2 branches covered.">        for (int k = 0; k &lt; 4; k++) {</span>
+<span class="fc" id="L29">            int pivot = k;</span>
+<span class="fc bfc" id="L30" title="All 4 branches covered.">            while (pivot &lt; 4 &amp;&amp; a[pivot][k].isZero()) pivot++;</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">            if (pivot == 4) return null;</span>
+<span class="fc" id="L32">            var temp = a[k]; a[k] = a[pivot]; a[pivot] = temp;</span>
+<span class="fc" id="L33">            var diagonal = a[k][k];</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">            for (int j = k; j &lt; 8; j++) a[k][j] = work.div(a[k][j], diagonal);</span>
+<span class="fc bfc" id="L35" title="All 4 branches covered.">            for (int i = 0; i &lt; 4; i++) if (i != k) {</span>
+<span class="fc" id="L36">                var factor = a[i][k];</span>
+<span class="fc bfc" id="L37" title="All 4 branches covered.">                for (int j = k; !factor.isZero() &amp;&amp; j &lt; 8; j++) a[i][j] = work.sub(a[i][j], work.mul(factor, a[k][j]));</span>
+            }
+        }
+<span class="fc" id="L40">        var inverse = new Fraction[4][4];</span>
+<span class="fc bfc" id="L41" title="All 2 branches covered.">        for (int i = 0; i &lt; 4; i++) System.arraycopy(a[i], 4, inverse[i], 0, 4);</span>
+<span class="fc" id="L42">        return inverse;</span>
+    }
+
+    private static void verify(Fraction[][] source, Fraction[][] inverse, PhotometryWork work) {
+<span class="fc bfc" id="L46" title="All 4 branches covered.">        for (int i = 0; i &lt; 4; i++) for (int j = 0; j &lt; 4; j++) {</span>
+<span class="fc" id="L47">            var value = Fraction.ZERO;</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">            for (int k = 0; k &lt; 4; k++) value = work.add(value, work.mul(source[i][k], inverse[k][j]));</span>
+<span class="pc bpc" id="L49" title="1 of 4 branches missed.">            if (!value.equals(i == j ? Fraction.ONE : Fraction.ZERO)) throw new IllegalStateException(&quot;INVALID_LIGHT_INVERSE&quot;);</span>
+        }
+<span class="fc" id="L51">    }</span>
+
+    Fraction norm(PhotometryWork work) {
+<span class="fc" id="L54">        var norm = Fraction.ZERO;</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">        for (var row : inverse) {</span>
+<span class="fc" id="L56">            var sum = Fraction.ZERO;</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">            for (var v : row) sum = work.add(sum, v.abs());</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">            if (sum.compareTo(norm) &gt; 0) norm = sum;</span>
+        }
+<span class="fc" id="L60">        return norm;</span>
+    }
+
+    Fraction[] vertex(int signs, List&lt;Fraction&gt; readings, Fraction error, PhotometryWork work) {
+<span class="fc" id="L64">        var values = new Fraction[4];</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">        for (int i = 0; i &lt; 4; i++) values[i] = work.add(readings.get(indices[i]),</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">            (signs &amp; 1 &lt;&lt; i) == 0 ? error : error.negate());</span>
+<span class="fc" id="L67">        var point = new Fraction[4];</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        for (int i = 0; i &lt; 4; i++) point[i] = dot(inverse[i], values, work);</span>
+<span class="fc" id="L69">        return point;</span>
+    }
+
+    static Fraction dot(Fraction[] a, Fraction[] b, PhotometryWork work) {
+<span class="fc" id="L73">        var value = Fraction.ZERO;</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">        for (int i = 0; i &lt; 4; i++) value = work.add(value, work.mul(a[i], b[i]));</span>
+<span class="fc" id="L75">        return value;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

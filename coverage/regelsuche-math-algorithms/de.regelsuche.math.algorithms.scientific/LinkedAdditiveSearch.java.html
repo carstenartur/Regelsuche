@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>LinkedAdditiveSearch.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">LinkedAdditiveSearch.java</span></div><h1>LinkedAdditiveSearch.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.math.algorithms.scientific.SparseAdditiveSearch.Weighted;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.function.ToDoubleFunction;
+
+/** Refits sparse additive supports after imposing proposed linear relations on their coefficients. */
+final class LinkedAdditiveSearch {
+    private LinkedAdditiveSearch() {}
+
+<span class="fc" id="L13">    private record Term(String text, double coefficient, int cost, ToDoubleFunction&lt;double[]&gt; factor,</span>
+                        double[] observations) {
+<span class="fc bfc" id="L15" title="All 2 branches covered.">        boolean constant() { return observations == null; }</span>
+<span class="fc bfc" id="L16" title="All 2 branches covered.">        double observed(int row) { return constant() ? 1 : observations[row]; }</span>
+    }
+
+    static List&lt;EquationModel&gt; fit(List&lt;Weighted&gt; support, double offset, double[] y, double magnitude) {
+<span class="pc bpc" id="L20" title="1 of 2 branches missed.">        if (magnitude == 0) return List.of();</span>
+<span class="fc" id="L21">        var terms = new ArrayList&lt;Term&gt;();</span>
+<span class="fc bfc" id="L22" title="All 2 branches covered.">        for (Weighted w : support) {</span>
+<span class="fc" id="L23">            var c = w.column();</span>
+<span class="fc" id="L24">            terms.add(new Term(c.expression(), w.slope(), c.complexity(), c.evaluate(), c.values()));</span>
+<span class="fc" id="L25">        }</span>
+<span class="fc" id="L26">        terms.sort(Comparator.comparing(Term::text));</span>
+<span class="fc" id="L27">        int frequencies = (int) support.stream().mapToInt(t -&gt; t.column().frequencyAxis())</span>
+<span class="fc bfc" id="L28" title="All 2 branches covered.">                .filter(axis -&gt; axis &gt;= 0).distinct().count();</span>
+<span class="fc" id="L29">        var result = new ArrayList&lt;EquationModel&gt;();</span>
+<span class="fc" id="L30">        double loss = freeLoss(terms, offset, y, magnitude);</span>
+        // This is a proposal screen. The two untouched validation folds compare predictive loss.
+<span class="fc" id="L32">        double limit = 1.5 * loss + y.length * 1e-6;</span>
+<span class="pc bpc" id="L33" title="1 of 2 branches missed.">        if (!Double.isFinite(limit)) return List.of();</span>
+<span class="fc bfc" id="L34" title="All 4 branches covered.">        if (offset != 0 &amp;&amp; Math.abs(offset / magnitude) &lt;= 0.02) {</span>
+<span class="fc" id="L35">            refit(terms, CoefficientBlocks.independent(terms.size()), y, magnitude, limit, frequencies, result);</span>
+<span class="fc" id="L36">            propose(terms, y, magnitude, limit, frequencies, result);</span>
+        }
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        if (offset != 0) terms.add(new Term(&quot;1&quot;, offset, 1, row -&gt; 1, null));</span>
+<span class="fc" id="L39">        propose(terms, y, magnitude, limit, frequencies, result);</span>
+<span class="fc" id="L40">        return result;</span>
+    }
+
+    private static double freeLoss(List&lt;Term&gt; terms, double intercept, double[] y, double magnitude) {
+<span class="fc" id="L44">        double sum = 0;</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">        for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="fc" id="L46">            double value = intercept;</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">            for (Term term : terms) value += term.coefficient * term.observed(i);</span>
+<span class="fc" id="L48">            double residual = value / magnitude - y[i] / magnitude;</span>
+<span class="fc" id="L49">            sum += residual * residual;</span>
+        }
+<span class="fc" id="L51">        return sum;</span>
+    }
+
+    private static void propose(List&lt;Term&gt; terms, double[] y, double magnitude, double limit, int frequencies,
+                                List&lt;EquationModel&gt; result) {
+<span class="fc" id="L56">        var coefficients = terms.stream().mapToDouble(Term::coefficient).toArray();</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">        for (int[][] partition : CoefficientBlocks.candidates(coefficients)) {</span>
+<span class="fc" id="L58">            refit(terms, partition, y, magnitude, limit, frequencies, result);</span>
+<span class="fc" id="L59">        }</span>
+<span class="fc" id="L60">    }</span>
+
+    private static void refit(List&lt;Term&gt; terms, int[][] partition, double[] y, double magnitude, double limit,
+                              int frequencies, List&lt;EquationModel&gt; result) {
+<span class="fc" id="L64">        int n = y.length;</span>
+<span class="fc" id="L65">        double[][] columns = new double[partition.length][2 * n];</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">        for (int j = 0; j &lt; columns.length; j++) {</span>
+<span class="pc bpc" id="L67" title="1 of 2 branches missed.">            if (!fillColumn(columns[j], terms, partition[j], n)) return;</span>
+        }
+        // Paired rows (x,y),(-x,-y) make the implicit intercept zero, including when a block
+        // contains a constant. Each coefficient therefore minimizes the original constrained loss.
+<span class="fc" id="L71">        double[] response = new double[2 * n];</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L73">            response[i] = y[i];</span>
+<span class="fc" id="L74">            response[n + i] = -y[i];</span>
+        }
+<span class="fc" id="L76">        double[] fitted = CenteredLeastSquares.solve(columns, response);</span>
+<span class="fc" id="L77">        double[] predicted = new double[n];</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">        for (int j = 0; j &lt; fitted.length; j++) {</span>
+<span class="pc bpc" id="L79" title="1 of 4 branches missed.">            if (!Double.isFinite(fitted[j]) || fitted[j] == 0) return;</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">            for (int i = 0; i &lt; n; i++) predicted[i] += fitted[j] * observed(terms, partition[j], i);</span>
+        }
+<span class="fc" id="L82">        double sum = 0;</span>
+<span class="fc bfc" id="L83" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L84">            double residual = predicted[i] / magnitude - y[i] / magnitude;</span>
+<span class="fc" id="L85">            sum += residual * residual;</span>
+        }
+<span class="fc bfc" id="L87" title="All 2 branches covered.">        if (sum &lt;= limit) result.add(model(terms, partition, fitted, frequencies));</span>
+<span class="fc" id="L88">    }</span>
+
+    private static boolean fillColumn(double[] column, List&lt;Term&gt; terms, int[] weights, int n) {
+<span class="fc bfc" id="L91" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L92">            double value = observed(terms, weights, i);</span>
+<span class="pc bpc" id="L93" title="1 of 2 branches missed.">            if (!Double.isFinite(value)) return false;</span>
+<span class="fc" id="L94">            column[i] = value;</span>
+<span class="fc" id="L95">            column[i + n] = -value;</span>
+        }
+<span class="fc" id="L97">        return true;</span>
+    }
+
+    private static double observed(List&lt;Term&gt; terms, int[] weights, int row) {
+<span class="fc" id="L101">        double value = 0;</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">        for (int k = 0; k &lt; weights.length; k++) {</span>
+<span class="fc bfc" id="L103" title="All 2 branches covered.">            if (weights[k] != 0) value += weights[k] * terms.get(k).observed(row);</span>
+        }
+<span class="fc" id="L105">        return value;</span>
+    }
+
+<span class="fc" id="L108">    private record Component(int weight, ToDoubleFunction&lt;double[]&gt; factor) {}</span>
+<span class="fc" id="L109">    private record Block(String expression, int cost, double amplitude, List&lt;Component&gt; terms) {</span>
+        double predict(double[] x) {
+<span class="fc" id="L111">            double sum = 0;</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">            for (Component term : terms) sum += term.weight * term.factor.applyAsDouble(x);</span>
+<span class="fc" id="L113">            return amplitude * sum;</span>
+        }
+    }
+
+    private static Block block(List&lt;Term&gt; terms, int[] weights, double scale) {
+<span class="fc" id="L118">        var components = new ArrayList&lt;Component&gt;();</span>
+<span class="fc" id="L119">        var text = new StringBuilder();</span>
+<span class="fc" id="L120">        int cost = 0;</span>
+<span class="fc bfc" id="L121" title="All 2 branches covered.">        for (int i = 0; i &lt; weights.length; i++) {</span>
+<span class="fc" id="L122">            int weight = weights[i];</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">            if (weight == 0) continue;</span>
+<span class="fc" id="L124">            Term term = terms.get(i);</span>
+<span class="fc" id="L125">            components.add(new Component(weight, term.factor));</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">            if (!text.isEmpty()) {</span>
+<span class="fc bfc" id="L127" title="All 2 branches covered.">                text.append(weight &gt; 0 ? &quot;+&quot; : &quot;-&quot;);</span>
+<span class="fc" id="L128">                cost++;</span>
+            }
+<span class="fc" id="L130">            int magnitude = Math.abs(weight);</span>
+<span class="fc bfc" id="L131" title="All 4 branches covered.">            if (magnitude != 1 &amp;&amp; !term.constant()) {</span>
+<span class="fc" id="L132">                text.append(magnitude).append('*');</span>
+<span class="fc" id="L133">                cost += 2;</span>
+            }
+<span class="fc bfc" id="L135" title="All 2 branches covered.">            text.append(term.constant() ? Integer.toString(magnitude) : term.text);</span>
+<span class="fc" id="L136">            cost += term.cost;</span>
+        }
+        String expression;
+<span class="fc bfc" id="L139" title="All 4 branches covered.">        if (components.size() == 1 &amp;&amp; text.toString().equals(&quot;1&quot;)) {</span>
+<span class="fc" id="L140">            expression = Double.toString(scale);</span>
+        } else {
+<span class="fc" id="L142">            expression = &quot;(&quot; + scale + &quot;)*(&quot; + text + &quot;)&quot;;</span>
+<span class="fc" id="L143">            cost += 2;</span>
+        }
+<span class="fc" id="L145">        return new Block(expression, cost, scale, List.copyOf(components));</span>
+    }
+
+    private static EquationModel model(List&lt;Term&gt; terms, int[][] partition, double[] scales, int frequencies) {
+<span class="fc" id="L149">        var blocks = new ArrayList&lt;Block&gt;();</span>
+<span class="fc" id="L150">        var expression = new StringBuilder();</span>
+<span class="fc" id="L151">        int complexity = partition.length - 1;</span>
+<span class="fc bfc" id="L152" title="All 2 branches covered.">        for (int i = 0; i &lt; partition.length; i++) {</span>
+<span class="fc" id="L153">            Block block = block(terms, partition[i], scales[i]);</span>
+<span class="fc bfc" id="L154" title="All 2 branches covered.">            if (!expression.isEmpty()) expression.append('+');</span>
+<span class="fc" id="L155">            expression.append(block.expression);</span>
+<span class="fc" id="L156">            complexity += block.cost;</span>
+<span class="fc" id="L157">            blocks.add(block);</span>
+        }
+<span class="fc" id="L159">        return new EquationModel(&quot;linked_additive&quot;, expression.toString(), complexity, blocks.size() + frequencies,</span>
+                x -&gt; {
+<span class="fc" id="L161">                    double sum = 0;</span>
+<span class="fc bfc" id="L162" title="All 2 branches covered.">                    for (Block block : blocks) sum += block.predict(x);</span>
+<span class="fc" id="L163">                    return sum;</span>
+                });
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>CalibratedLightPlans.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-measurement-core</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.measurement</a> &gt; <span class="el_source">CalibratedLightPlans.java</span></div><h1>CalibratedLightPlans.java</h1><pre class="source lang-java linenums">package de.regelsuche.measurement;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
+
+/** Six-light Lambertian designs with unknown constant ambient and at most one arbitrary corrupted exposure. */
+public final class CalibratedLightPlans {
+    private CalibratedLightPlans() {}
+
+    /** Effective, irradiance-weighted, calibrated directions in a common coordinate system. */
+    public record Light(String id, Fraction x, Fraction y, Fraction z) {
+<span class="fc" id="L16">        public Light {</span>
+<span class="fc bfc" id="L17" title="All 2 branches covered.">            if (id.isBlank()) throw new IllegalArgumentException(&quot;EMPTY_LIGHT_ID&quot;);</span>
+<span class="fc" id="L18">            Objects.requireNonNull(x); Objects.requireNonNull(y); Objects.requireNonNull(z);</span>
+<span class="fc" id="L19">        }</span>
+        public static Light decimal(String id, java.math.BigDecimal x, java.math.BigDecimal y, java.math.BigDecimal z) {
+<span class="fc" id="L21">            return new Light(id, Fraction.decimal(x), Fraction.decimal(y), Fraction.decimal(z));</span>
+        }
+<span class="fc" id="L23">        Fraction[] row() { return new Fraction[] {Fraction.ONE, x, y, z}; }</span>
+    }
+    public record Plan(List&lt;Light&gt; lights, Fraction worstInverseInfinityNorm) {
+<span class="fc" id="L26">        public Plan { lights = List.copyOf(lights); }</span>
+<span class="fc" id="L27">        public List&lt;String&gt; lightIds() { return lights.stream().map(Light::id).toList(); }</span>
+    }
+<span class="fc" id="L29">    public record Search(long subsets, long robust, Optional&lt;Plan&gt; best) {}</span>
+    /** Order is ambient, g_x, g_y, g_z where g is albedo times normal. */
+    public record Bounds(List&lt;Fraction&gt; lower, List&lt;Fraction&gt; upper) {
+<span class="fc" id="L32">        public Bounds { lower = List.copyOf(lower); upper = List.copyOf(upper); }</span>
+    }
+    /** Empty value denotes a resource stop; a complete empty feasible region is an explicit inner Optional. */
+<span class="fc" id="L35">    public record Result&lt;T&gt;(Optional&lt;T&gt; value, String reason, long work) {}</span>
+
+    public record Limits(long maximumWork, int maximumTerms, long timeoutMillis) {
+<span class="fc" id="L38">        public Limits {</span>
+<span class="fc bfc" id="L39" title="All 6 branches covered.">            if (maximumWork &lt; 1 || maximumTerms &lt; 1 || timeoutMillis &lt; 1)</span>
+<span class="fc" id="L40">                throw new IllegalArgumentException(&quot;INVALID_PHOTOMETRY_LIMITS&quot;);</span>
+<span class="fc" id="L41">        }</span>
+    }
+
+    /** Convenience for calibrated display catalogues. A resource stop is distinct from an empty feasible set. */
+    public static Search search(List&lt;Light&gt; lights) {
+<span class="fc" id="L46">        var calculation = search(lights, 200_000, new Limits(30_000_000L, 1_000_000, 30_000), () -&gt; false);</span>
+<span class="pc" id="L47">        return calculation.value().orElseThrow(() -&gt; new IllegalStateException(calculation.reason()));</span>
+    }
+
+    public static Result&lt;Search&gt; search(List&lt;Light&gt; input, long candidateLimit, Limits limits,
+            BooleanSupplier cancelled) {
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        if (candidateLimit &lt; 1) throw new IllegalArgumentException(&quot;INVALID_CANDIDATE_LIMIT&quot;);</span>
+<span class="fc" id="L53">        var work = new PhotometryWork(limits, cancelled);</span>
+        try {
+<span class="fc" id="L55">            var lights = source(input, work);</span>
+<span class="fc" id="L56">            int n = lights.size();</span>
+<span class="fc" id="L57">            var masks = combinations(n, 6, candidateLimit, 12L*n, work);</span>
+<span class="fc" id="L58">            var quartets = combinations(n, 4, Long.MAX_VALUE, 12L*n + 4L*masks.size(), work);</span>
+<span class="fc" id="L59">            work.cells(12L*n + 4L*masks.size() + 12L*quartets.size() + 160);</span>
+<span class="fc" id="L60">            var norms = new java.util.HashMap&lt;Long,Fraction&gt;();</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">            for (long mask : quartets) {</span>
+<span class="fc" id="L62">                var basis = new FourLightBasis(lights, mask, work);</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">                if (basis.inverse != null) norms.put(mask, basis.norm(work));</span>
+<span class="fc" id="L64">            }</span>
+<span class="fc" id="L65">            long robust = 0;</span>
+<span class="fc" id="L66">            Plan best = null;</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">            for (long mask : masks) {</span>
+<span class="fc" id="L68">                Fraction worst = worst(mask, norms, work);</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">                if (worst == null) continue;</span>
+<span class="fc" id="L70">                robust++;</span>
+<span class="fc bfc" id="L71" title="All 4 branches covered.">                if (best == null || worst.compareTo(best.worstInverseInfinityNorm()) &lt; 0)</span>
+<span class="fc" id="L72">                    best = new Plan(select(lights, mask), worst);</span>
+<span class="fc" id="L73">            }</span>
+<span class="fc" id="L74">            work.charge(0);</span>
+<span class="fc" id="L75">            return new Result&lt;&gt;(Optional.of(new Search(masks.size(), robust, Optional.ofNullable(best))),</span>
+<span class="fc" id="L76">                &quot;COMPLETE&quot;, work.used());</span>
+<span class="fc" id="L77">        } catch (PhotometryWork.Stop stop) {</span>
+<span class="fc" id="L78">            return new Result&lt;&gt;(Optional.empty(), stop.getMessage(), work.used());</span>
+        }
+    }
+
+    private static List&lt;Light&gt; source(List&lt;Light&gt; input, PhotometryWork work) {
+<span class="fc bfc" id="L83" title="All 2 branches covered.">        if (input.size() &lt; 6) throw new IllegalArgumentException(&quot;AT_LEAST_SIX_LIGHTS&quot;);</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">        if (input.size() &gt; 62) throw new PhotometryWork.Stop(&quot;LIGHT_CATALOGUE_LIMIT&quot;);</span>
+<span class="fc" id="L85">        var lights = List.copyOf(input);</span>
+<span class="fc" id="L86">        var names = new HashSet&lt;String&gt;();</span>
+<span class="fc bfc" id="L87" title="All 2 branches covered.">        for (var l : lights) {</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">            if (!names.add(l.id())) throw new IllegalArgumentException(&quot;DUPLICATE_LIGHT_ID&quot;);</span>
+<span class="fc" id="L89">            work.check(l.x()); work.check(l.y()); work.check(l.z());</span>
+<span class="fc" id="L90">        }</span>
+<span class="fc" id="L91">        return lights;</span>
+    }
+
+    private static List&lt;Long&gt; combinations(int n, int k, long maximum, long retained, PhotometryWork work) {
+<span class="fc" id="L95">        long count = 1;</span>
+<span class="fc bfc" id="L96" title="All 2 branches covered.">        for (int i = 0; i &lt; k; i++) count = count * (n-i) / (i+1);</span>
+<span class="fc bfc" id="L97" title="All 2 branches covered.">        if (count &gt; maximum) throw new PhotometryWork.Stop(&quot;CANDIDATE_LIMIT&quot;);</span>
+<span class="fc" id="L98">        work.cells(retained + 4*count + 160);</span>
+<span class="fc" id="L99">        var result = new ArrayList&lt;Long&gt;((int)count);</span>
+<span class="fc" id="L100">        long mask = (1L &lt;&lt; k) - 1;</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">        for (long i = 0; i &lt; count; i++) {</span>
+<span class="fc" id="L102">            work.charge(1);</span>
+<span class="fc" id="L103">            result.add(mask);</span>
+<span class="fc" id="L104">            long bottom = Long.lowestOneBit(mask), carry = mask + bottom;</span>
+<span class="fc" id="L105">            mask = carry | (((mask ^ carry) &gt;&gt;&gt; 2) / bottom);</span>
+        }
+<span class="fc" id="L107">        return result;</span>
+    }
+
+    private static Fraction worst(long mask, java.util.Map&lt;Long,Fraction&gt; norms, PhotometryWork work) {
+<span class="fc" id="L111">        var worst = Fraction.ZERO;</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">        for (long s = mask; s &gt; 0; s = (s-1) &amp; mask) {</span>
+<span class="fc" id="L113">            work.charge(1);</span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">            if (Long.bitCount(s) != 4) continue;</span>
+<span class="fc" id="L115">            var norm = norms.get(s);</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">            if (norm == null) return null;</span>
+<span class="fc bfc" id="L117" title="All 2 branches covered.">            if (norm.compareTo(worst) &gt; 0) worst = norm;</span>
+        }
+<span class="fc" id="L119">        return worst;</span>
+    }
+
+    private static List&lt;Light&gt; select(List&lt;Light&gt; lights, long mask) {
+<span class="fc" id="L123">        var selected = new ArrayList&lt;Light&gt;(6);</span>
+<span class="fc bfc" id="L124" title="All 2 branches covered.">        while (mask != 0) {</span>
+<span class="fc" id="L125">            selected.add(lights.get(Long.numberOfTrailingZeros(mask)));</span>
+<span class="fc" id="L126">            mask &amp;= mask - 1;</span>
+        }
+<span class="fc" id="L128">        return selected;</span>
+    }
+
+    /**
+     * Exact coordinate ranges over the union of six bounded polytopes. Each explanation must fit at least
+     * five closed slabs. Every vertex is the intersection of four active, independent slab faces.
+     */
+    public static Result&lt;Optional&lt;Bounds&gt;&gt; reconstruct(List&lt;Light&gt; selected, List&lt;Fraction&gt; readings,
+            Fraction error, Limits limits, BooleanSupplier cancelled) {
+<span class="pc bpc" id="L137" title="1 of 6 branches missed.">        if (selected.size() != 6 || readings.size() != 6 || error.signum() &lt; 0)</span>
+<span class="fc" id="L138">            throw new IllegalArgumentException(&quot;REQUIRE_SIX_LIGHTS_AND_NONNEGATIVE_ERROR&quot;);</span>
+<span class="fc" id="L139">        var work = new PhotometryWork(limits, cancelled);</span>
+        try {
+<span class="fc" id="L141">            var lights = source(selected, work);</span>
+<span class="fc" id="L142">            var values = List.copyOf(readings);</span>
+<span class="fc" id="L143">            work.check(error);</span>
+<span class="fc" id="L144">            values.forEach(work::check);</span>
+<span class="fc" id="L145">            var extrema = new Extrema();</span>
+<span class="fc bfc" id="L146" title="All 2 branches covered.">            for (long quartet : combinations(6, 4, 15, 96, work)) {</span>
+<span class="fc" id="L147">                var basis = new FourLightBasis(lights, quartet, work);</span>
+<span class="fc bfc" id="L148" title="All 2 branches covered.">                if (basis.inverse == null) throw new IllegalArgumentException(&quot;PLAN_NOT_ONE_ERROR_CORRECTING&quot;);</span>
+<span class="fc bfc" id="L149" title="All 4 branches covered.">                for (int signs = 0; signs &lt; (error.isZero() ? 1 : 16); signs++) {</span>
+<span class="fc" id="L150">                    var point = basis.vertex(signs, values, error, work);</span>
+<span class="fc bfc" id="L151" title="All 2 branches covered.">                    if (fits(lights, values, point, error, work)) extrema.include(point);</span>
+                }
+<span class="fc" id="L153">            }</span>
+<span class="fc" id="L154">            work.charge(0);</span>
+<span class="fc" id="L155">            return new Result&lt;&gt;(Optional.of(extrema.bounds()), &quot;COMPLETE&quot;, work.used());</span>
+<span class="fc" id="L156">        } catch (PhotometryWork.Stop stop) {</span>
+<span class="fc" id="L157">            return new Result&lt;&gt;(Optional.empty(), stop.getMessage(), work.used());</span>
+        }
+    }
+
+    private static boolean fits(List&lt;Light&gt; lights, List&lt;Fraction&gt; values, Fraction[] point,
+            Fraction error, PhotometryWork work) {
+<span class="fc" id="L163">        int missed = 0;</span>
+<span class="fc bfc" id="L164" title="All 2 branches covered.">        for (int i = 0; i &lt; lights.size(); i++) {</span>
+<span class="fc" id="L165">            var row = lights.get(i).row();</span>
+<span class="fc" id="L166">            var predicted = FourLightBasis.dot(row, point, work);</span>
+<span class="fc bfc" id="L167" title="All 4 branches covered.">            if (work.sub(predicted, values.get(i)).abs().compareTo(error) &gt; 0 &amp;&amp; ++missed &gt; 1) return false;</span>
+        }
+<span class="fc" id="L169">        return true;</span>
+    }
+
+    private static final class Extrema {
+        private Fraction[] low, high;
+        void include(Fraction[] point) {
+<span class="fc bfc" id="L175" title="All 2 branches covered.">            if (low == null) { low = point.clone(); high = point.clone(); return; }</span>
+<span class="fc bfc" id="L176" title="All 2 branches covered.">            for (int i = 0; i &lt; 4; i++) {</span>
+<span class="fc bfc" id="L177" title="All 2 branches covered.">                if (point[i].compareTo(low[i]) &lt; 0) low[i] = point[i];</span>
+<span class="fc bfc" id="L178" title="All 2 branches covered.">                if (point[i].compareTo(high[i]) &gt; 0) high[i] = point[i];</span>
+            }
+<span class="fc" id="L180">        }</span>
+        Optional&lt;Bounds&gt; bounds() {
+<span class="fc bfc" id="L182" title="All 2 branches covered.">            return low == null ? Optional.empty() : Optional.of(new Bounds(List.of(low), List.of(high)));</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

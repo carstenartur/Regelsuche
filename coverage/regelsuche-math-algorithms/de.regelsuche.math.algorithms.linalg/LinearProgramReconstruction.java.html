@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>LinearProgramReconstruction.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.linalg</a> &gt; <span class="el_source">LinearProgramReconstruction.java</span></div><h1>LinearProgramReconstruction.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.linalg;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.math.algorithms.linalg.LinearProgramCertificates.Certificate;
+import de.regelsuche.math.algorithms.linalg.LinearProgramCertificates.Infeasible;
+import de.regelsuche.math.algorithms.linalg.LinearProgramCertificates.Optimal;
+import de.regelsuche.math.algorithms.linalg.LinearProgramCertificates.Problem;
+import de.regelsuche.math.algorithms.linalg.LinearProgramSearch.Result;
+import de.regelsuche.math.algorithms.linalg.LinearProgramVerifier.Status;
+import de.regelsuche.scalar.ExactRational;
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
+
+/** Reconstructs candidate LP witnesses from binary64 hints and checks them against the exact source. */
+public final class LinearProgramReconstruction {
+    private LinearProgramReconstruction() {}
+
+    /** Tries increasingly fine bounded-denominator approximations to a primal point and dual multipliers. */
+    public static Result optimal(Problem problem, List&lt;Double&gt; primal, List&lt;Double&gt; dual,
+            int maxDenominator, IterationLimits limits) {
+<span class="fc" id="L26">        return optimal(problem, primal, dual, maxDenominator, limits, () -&gt; false);</span>
+    }
+
+    public static Result optimal(Problem problem, List&lt;Double&gt; primal, List&lt;Double&gt; dual,
+            int maxDenominator, IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L31">        return optimal(problem, primal, dual, maxDenominator, Integer.SIZE, limits, cancellation);</span>
+    }
+
+    /** Each tested pair of simultaneously reconstructed vectors counts as one candidate. */
+    public static Result optimal(Problem problem, List&lt;Double&gt; primal, List&lt;Double&gt; dual,
+            int maxDenominator, int maxCandidates, IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L37">        return reconstruct(problem, primal, dual, true, maxDenominator, maxCandidates, limits, cancellation);</span>
+    }
+
+    /** Tries to reconstruct nonnegative Farkas multipliers. Their scale need not be normalized. */
+    public static Result infeasible(Problem problem, List&lt;Double&gt; dual, int maxDenominator,
+            IterationLimits limits) {
+<span class="fc" id="L43">        return infeasible(problem, dual, maxDenominator, limits, () -&gt; false);</span>
+    }
+
+    public static Result infeasible(Problem problem, List&lt;Double&gt; dual, int maxDenominator,
+            IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L48">        return infeasible(problem, dual, maxDenominator, Integer.SIZE, limits, cancellation);</span>
+    }
+
+    /** Each tested multiplier vector counts as one candidate. */
+    public static Result infeasible(Problem problem, List&lt;Double&gt; dual, int maxDenominator,
+            int maxCandidates, IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L54">        return reconstruct(problem, List.of(), dual, false, maxDenominator, maxCandidates, limits, cancellation);</span>
+    }
+
+    private static Result reconstruct(Problem problem, List&lt;Double&gt; primal, List&lt;Double&gt; dual, boolean optimal,
+            int maxDenominator, int maxCandidates, IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L59">        Objects.requireNonNull(problem);</span>
+<span class="fc" id="L60">        var work = new CertificateWork(limits, cancellation);</span>
+        try {
+<span class="fc" id="L62">            work.charge(1);</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">            if (maxDenominator &lt; 1) return unavailable(&quot;INVALID_DENOMINATOR_LIMIT&quot;, work);</span>
+<span class="pc bpc" id="L64" title="1 of 2 branches missed.">            if (maxCandidates &lt; 1) return unavailable(&quot;CANDIDATE_LIMIT&quot;, work);</span>
+<span class="pc bpc" id="L65" title="1 of 8 branches missed.">            if (primal == null || primal.size() != (optimal ? problem.variables() : 0)</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">                    || dual == null || dual.size() != problem.constraints()) {</span>
+<span class="fc" id="L67">                return unavailable(&quot;HINT_SHAPE&quot;, work);</span>
+            }
+<span class="fc" id="L69">            long coordinates = (long) primal.size() + dual.size();</span>
+            // Original hints, exact inputs, candidate buffers, immutable certificate copies and CF scratch.
+<span class="fc" id="L71">            long retained = 2 * coordinates + 24;</span>
+<span class="fc" id="L72">            work.cells(problem.storageCells() + retained + 2 * coordinates);</span>
+<span class="fc" id="L73">            var pointHints = exactHints(primal, work);</span>
+<span class="fc" id="L74">            var multiplierHints = exactHints(dual, work);</span>
+<span class="fc" id="L75">            int cap = 1;</span>
+<span class="pc bpc" id="L76" title="1 of 2 branches missed.">            for (int attempt = 0; attempt &lt; maxCandidates; attempt++) {</span>
+<span class="fc" id="L77">                var bound = BigInteger.valueOf(cap);</span>
+<span class="fc" id="L78">                var y = approximate(multiplierHints, bound, work);</span>
+<span class="pc bpc" id="L79" title="1 of 2 branches missed.">                Certificate candidate = optimal</span>
+<span class="fc" id="L80">                    ? new Optimal(problem, approximate(pointHints, bound, work), y)</span>
+<span class="pc" id="L81">                    : new Infeasible(problem, y);</span>
+<span class="fc" id="L82">                var verification = LinearProgramVerifier.verify(problem, candidate, false, retained, work);</span>
+<span class="fc" id="L83">                work.charge(0);</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">                if (verification.valid()) {</span>
+<span class="fc" id="L85">                    return new Result(Status.VERIFIED, &quot;VERIFIED&quot;, work.used(), Optional.of(candidate));</span>
+                }
+<span class="fc bfc" id="L87" title="All 2 branches covered.">                if (cap == maxDenominator) return unavailable(&quot;NO_VERIFIED_RECONSTRUCTION&quot;, work);</span>
+<span class="fc" id="L88">                cap = (int) Math.min(maxDenominator, 2L * cap);</span>
+            }
+<span class="nc" id="L90">            return unavailable(&quot;CANDIDATE_LIMIT&quot;, work);</span>
+<span class="fc" id="L91">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L92">            return unavailable(stop.getMessage(), work);</span>
+        }
+    }
+
+    private static Result unavailable(String reason, CertificateWork work) {
+<span class="fc" id="L97">        return new Result(Status.UNAVAILABLE, reason, work.used(), Optional.empty());</span>
+    }
+
+    private static List&lt;ExactRational&gt; exactHints(List&lt;Double&gt; hints, CertificateWork work) {
+<span class="fc" id="L101">        var values = new ArrayList&lt;ExactRational&gt;(hints.size());</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">        for (Double hint : hints) {</span>
+<span class="fc" id="L103">            work.charge(1);</span>
+<span class="fc bfc" id="L104" title="All 4 branches covered.">            if (hint == null || !Double.isFinite(hint)) throw new CertificateWork.Stop(&quot;NONFINITE_HINT&quot;);</span>
+<span class="fc bfc" id="L105" title="All 2 branches covered.">            if (hint == 0.0) {</span>
+<span class="fc" id="L106">                values.add(ExactRational.ZERO);</span>
+<span class="fc" id="L107">                continue;</span>
+            }
+            // Binary64 has 52 fraction bits; subnormal values have the smallest normal's unit of scale.
+<span class="fc" id="L110">            int exponent = Math.max(Math.getExponent(hint), Double.MIN_EXPONENT) - 52;</span>
+<span class="fc" id="L111">            var significand = BigInteger.valueOf((long) Math.scalb(hint, -exponent));</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">            var value = exponent &lt; 0 ? new ExactRational(significand, BigInteger.ONE.shiftLeft(-exponent))</span>
+<span class="fc" id="L113">                : ExactRational.integer(significand.shiftLeft(exponent));</span>
+<span class="fc" id="L114">            values.add(work.check(value));</span>
+<span class="fc" id="L115">        }</span>
+<span class="fc" id="L116">        return values;</span>
+    }
+
+    private static List&lt;ExactRational&gt; approximate(List&lt;ExactRational&gt; hints, BigInteger bound, CertificateWork work) {
+<span class="fc" id="L120">        var values = new ArrayList&lt;ExactRational&gt;(hints.size());</span>
+<span class="fc bfc" id="L121" title="All 2 branches covered.">        for (var hint : hints) values.add(nearest(hint, bound, work));</span>
+<span class="fc" id="L122">        return values;</span>
+    }
+
+    /** The closest fraction is either the last convergent or the boundary semiconvergent. */
+    private static ExactRational nearest(ExactRational hint, BigInteger bound, CertificateWork work) {
+<span class="fc" id="L127">        work.check(hint);</span>
+<span class="fc bfc" id="L128" title="All 2 branches covered.">        if (hint.denominator().compareTo(bound) &lt;= 0) return hint;</span>
+<span class="fc" id="L129">        var target = hint.abs();</span>
+<span class="fc" id="L130">        var numerator = target.numerator();</span>
+<span class="fc" id="L131">        var denominator = target.denominator();</span>
+<span class="fc" id="L132">        var previousTop = BigInteger.ZERO;</span>
+<span class="fc" id="L133">        var previousBottom = BigInteger.ONE;</span>
+<span class="fc" id="L134">        var top = BigInteger.ONE;</span>
+<span class="fc" id="L135">        var bottom = BigInteger.ZERO;</span>
+        while (true) {
+<span class="fc" id="L137">            work.check(numerator);</span>
+<span class="fc" id="L138">            work.check(denominator);</span>
+<span class="fc" id="L139">            var division = numerator.divideAndRemainder(denominator);</span>
+<span class="fc" id="L140">            var nextBottom = work.check(previousBottom.add(division[0].multiply(bottom)));</span>
+<span class="fc bfc" id="L141" title="All 2 branches covered.">            if (nextBottom.compareTo(bound) &gt; 0) break;</span>
+<span class="fc" id="L142">            var nextTop = work.check(previousTop.add(division[0].multiply(top)));</span>
+<span class="fc" id="L143">            previousTop = top;</span>
+<span class="fc" id="L144">            previousBottom = bottom;</span>
+<span class="fc" id="L145">            top = nextTop;</span>
+<span class="fc" id="L146">            bottom = nextBottom;</span>
+<span class="fc" id="L147">            numerator = denominator;</span>
+<span class="fc" id="L148">            denominator = division[1];</span>
+<span class="fc" id="L149">        }</span>
+<span class="fc" id="L150">        var steps = bound.subtract(previousBottom).divide(bottom);</span>
+<span class="fc" id="L151">        var boundary = work.check(new ExactRational(previousTop.add(steps.multiply(top)),</span>
+<span class="fc" id="L152">            previousBottom.add(steps.multiply(bottom))));</span>
+<span class="fc" id="L153">        var last = work.check(new ExactRational(top, bottom));</span>
+<span class="fc" id="L154">        var boundaryError = work.sub(target, boundary).abs();</span>
+<span class="fc" id="L155">        var lastError = work.sub(target, last).abs();</span>
+<span class="fc bfc" id="L156" title="All 2 branches covered.">        var best = lastError.compareTo(boundaryError) &lt;= 0 ? last : boundary;</span>
+<span class="fc bfc" id="L157" title="All 2 branches covered.">        return hint.signum() &lt; 0 ? best.negate() : best;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

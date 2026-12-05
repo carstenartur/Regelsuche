@@ -146,6 +146,93 @@ von `candidateSatisfies(...)` beziehungsweise `certificateSatisfies(...)`.
 Weitere Prüfungen decken Gegenbeispielanzahl, ausgeführte Ressourcen,
 Übergangsannahmen und die content-addressed Evidence ab.
 
+## Wissenschaftliche Gleichungen aus Messreihen suchen
+
+Der aktuelle Quellstand bietet einen numerischen Einstieg für Java 25. Eine Zeile enthält
+alle Eingangsgrößen einer Beobachtung. Der Zielvektor enthält den zugehörigen Messwert.
+
+```java
+var result = RegelsucheDiscovery.discoverEquations(trainingInputs, trainingTargets);
+result.best().ifPresent(best -> {
+    System.out.println(best.model().expression());
+    double prediction = best.model().predict(new double[] {2.5, 4.0});
+    System.out.println(prediction);
+});
+result.measurement().ifPresent(probe ->
+    System.out.println(probe.inputs() + " -> " + probe.firstPrediction()
+                       + " / " + probe.secondPrediction()));
+```
+
+Das Vorhersagebeispiel setzt zwei Eingangsgrößen in derselben Reihenfolge wie im Training voraus.
+Mit `result.parsimonious()` erhält man eine nach dem gepaarten Validierungsvergleich ausgewählte
+einfache Alternative. Die Suche gibt empirische Hypothesen, zwei Validierungsfehler und gegebenenfalls eine zusätzliche
+Messung zurück. Wenn mehrere Beobachtungen zu einer Messreihe gehören, hält der Aufruf
+`discoverEquations(trainingInputs, trainingTargets, seriesIds)` ganze Serien zurück.
+Die Beispiele oben verwenden die neue Fassade im Quellstand ab dieser Änderung.
+Mit `result.coefficientComparisons()` lässt sich eine vermutete Beziehung zwischen Koeffizienten prüfen.
+Jeder Eintrag enthält die eingeschränkte Formel und genau die frei angepasste Formel, aus der sie
+abgeleitet wurde. Die Fehler beider Formeln stammen aus denselben zurückgehaltenen Messpunkten.
+Die Liste folgt der Rangfolge der eingeschränkten Formeln. Ein Eintrag bleibt auch dann einsehbar,
+wenn die Bindung auf einer Validierungsmenge zu größeren Fehlern führt.
+
+```java
+for (var vergleich : result.coefficientComparisons()) {
+    var frei = vergleich.unrestricted();
+    var gebunden = vergleich.restricted();
+    System.out.printf("%s -> %s%n", frei.model().expression(), gebunden.model().expression());
+    System.out.printf("Freie Parameter %d -> %d, Rand-NMSE %.4g -> %.4g%n",
+            frei.model().fittedParameterCount(), gebunden.model().fittedParameterCount(),
+            frei.edgeNmse(), gebunden.edgeNmse());
+}
+```
+
+`withinInteriorStandardError()` und `withinEdgeStandardError()` vergleichen die paarweisen
+Fehlerdifferenzen getrennt je Validierungsmenge. `withinOneStandardError()` verlangt beide Kriterien.
+Der Vergleich beschreibt die Vorhersagen auf diesen Daten. Abhängige Messpunkte, die Zahl der
+versuchten Beziehungen und die Wahl der Maßeinheiten beeinflussen seine Interpretation.
+
+Für einen bestimmten Vergleich kann das SDK einen Messpunkt aus den tatsächlich erreichbaren Einstellungen
+auswählen. `feasibleInputs` enthält dieselben Merkmale in denselben Einheiten wie beim Training.
+Im Beispiel beträgt der maximale absolute Messfehler 0,02 Einheiten der Zielgröße.
+
+```java
+var plan = vergleich.designMeasurement(feasibleInputs, 0.02);
+plan.ifPresent(messung -> {
+    System.out.println(messung.inputs());
+    System.out.println(messung.unrestrictedPrediction());
+    System.out.println(messung.restrictedPrediction());
+    // Nach der Messung am gewählten Punkt:
+    System.out.println(messung.assess(beobachteterWert));
+});
+```
+
+Bleibt `plan` leer, reichen die angebotenen Punkte bei dieser Genauigkeit für eine sichere Trennung
+der Vorhersageintervalle nicht aus. Bei unterschiedlichen Gerätegenauigkeiten akzeptiert derselbe
+Aufruf pro Zeile eine eigene absolute Fehlerschranke. Weicht die tatsächliche Genauigkeit von der
+geplanten ab, berücksichtigt `assess(beobachteterWert, tatsaechlicheSchranke)` diese Änderung.
+[Messplanung, Kontrollversuch und Oszillatorbeispiel](research/coefficient-measurements.md)
+
+[Koeffizientenverhältnisse und Validierung](research/coefficient-relations.md) · [Datenvertrag und erstes Benchmarkprotokoll](research/scientific-equation-discovery.md) · [Additive, rationale und periodische Gleichungen mit Benchmarkergebnissen](research/sparse-equation-discovery.md)
+
+### Wurzel- und Quadratmodelle zusätzlich prüfen
+
+Bei einer Zielgröße mit fachlich begründetem Vorzeichen können eine Wurzel oder ein Quadrat
+zweier oder mehrerer additiver Terme infrage kommen. Die beiden öffentlichen Aufrufe lassen sich
+mit denselben Trainingsdaten vergleichen.
+
+```java
+var standard = RegelsucheDiscovery.discoverEquations(trainingInputs, trainingTargets);
+var erweitert = RegelsucheDiscovery.discoverEquationsWithOutputPowers(trainingInputs, trainingTargets);
+standard.best().ifPresent(m -> System.out.println(m.model().expression()));
+erweitert.best().ifPresent(m -> System.out.println(m.model().expression()));
+```
+
+Beide Ergebnisse enthalten die Validierungsfehler auf der ursprünglichen Zielskala. Der erweiterte
+Aufruf akzeptiert auch `seriesIds` als drittes Argument, um ganze Messreihen zusammenzuhalten.
+Beim Materialfall `matsci11` reicht der zusätzliche Kandidat in zwei Trainingsziehungen aus,
+um beide Testbereiche zu bestehen. Bei anderen Aufgaben bevorzugte das Verfahren gelegentlich
+eine schlechter extrapolierende Formel. [Kontrollversuch und alle geänderten Benchmarktreffer](research/output-powers.md)
+
 ## Externe Provider
 
 Eine Bibliothek registriert Domänen über `DiscoveryDomainProvider`:

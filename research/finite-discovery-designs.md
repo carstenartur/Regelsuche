@@ -88,3 +88,5 @@ mvn -f examples/external-consumers/checked-math-java25/pom.xml verify
 ```
 
 Anwender können die Beispiele auch einzeln als `example.FiniteDiscoveryDesigns` starten. Der SDK-Einstieg ist `de.regelsuche.sdk.optimization.design.ExactDesignSdk`. Der externe SDK-Consumer nutzt wegen der bestehenden Obergrenze von 1.024 Kandidaten einen kleineren Löschkanalkatalog mit 210 Vierer-Codebüchern. Der oben angegebene Kern-Test prüft alle 4.845. Der SDK-Einstieg reicht die Ressourcen- und Abbruchgrenzen des Aufrufers weiter. Die Belege betreffen die jeweils dokumentierten Quellen und Suchräume. Zusätzliche Masken, andere Kanalmodelle oder neue Prüfregeln verändern den Suchraum und damit möglicherweise das Optimum.
+
+Die ausführbaren Anwendungen für Laufzeitmessungen, Fiji-Bilder, gekoppelte Audio-/Lichtmarker und photometrische Beleuchtungspläne stehen in [Messversuche mit Audio Analyzer, Fiji, Photographer und Fresnel](measurement-applications.md).

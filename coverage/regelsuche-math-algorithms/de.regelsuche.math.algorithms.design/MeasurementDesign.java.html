@@ -2,13 +2,16 @@
 
 import de.regelsuche.math.algorithms.certificates.CertificateWork;
 import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.measurement.MinimumCover;
 import de.regelsuche.scalar.ExactRational;
 import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 
@@ -22,166 +25,208 @@ public final class MeasurementDesign {
     }
 
     public record Probe(String name, int cost) {
-<span class="fc" id="L25">        public Probe {</span>
-<span class="pc bpc" id="L26" title="2 of 4 branches missed.">            if (name.isBlank() || cost &lt; 1) throw new IllegalArgumentException(&quot;INVALID_PROBE&quot;);</span>
-<span class="fc" id="L27">        }</span>
+<span class="fc" id="L28">        public Probe {</span>
+<span class="pc bpc" id="L29" title="2 of 4 branches missed.">            if (name.isBlank() || cost &lt; 1) throw new IllegalArgumentException(&quot;INVALID_PROBE&quot;);</span>
+<span class="fc" id="L30">        }</span>
     }
 
     /** Each row is one possible physical state. Only different target classes need separation. */
     public record State(String id, String target, String baseline, List&lt;ExactRational&gt; readings) {
-<span class="fc" id="L32">        public State {</span>
-<span class="pc bpc" id="L33" title="2 of 4 branches missed.">            if (id.isBlank() || target.isBlank()) throw new IllegalArgumentException(&quot;EMPTY_STATE_ID&quot;);</span>
-<span class="fc" id="L34">            Objects.requireNonNull(baseline);</span>
-<span class="fc" id="L35">            readings = List.copyOf(readings);</span>
-<span class="fc" id="L36">        }</span>
+<span class="fc" id="L35">        public State {</span>
+<span class="pc bpc" id="L36" title="2 of 4 branches missed.">            if (id.isBlank() || target.isBlank()) throw new IllegalArgumentException(&quot;EMPTY_STATE_ID&quot;);</span>
+<span class="fc" id="L37">            Objects.requireNonNull(baseline);</span>
+<span class="fc" id="L38">            readings = List.copyOf(readings);</span>
+<span class="fc" id="L39">        }</span>
     }
 
     public record Table(List&lt;Probe&gt; probes, List&lt;State&gt; states) implements Source {
-<span class="fc" id="L40">        public Table {</span>
-<span class="fc" id="L41">            probes = List.copyOf(probes);</span>
-<span class="fc" id="L42">            states = List.copyOf(states);</span>
-<span class="pc bpc" id="L43" title="1 of 2 branches missed.">            if (states.isEmpty()) throw new IllegalArgumentException(&quot;EMPTY_CATALOGUE&quot;);</span>
-<span class="fc" id="L44">            var names = new HashSet&lt;String&gt;();</span>
-<span class="fc bfc" id="L45" title="All 2 branches covered.">            for (var probe : probes) {</span>
-<span class="pc bpc" id="L46" title="1 of 2 branches missed.">                if (!names.add(probe.name())) throw new IllegalArgumentException(&quot;DUPLICATE_PROBE&quot;);</span>
-<span class="fc" id="L47">            }</span>
-<span class="fc" id="L48">            names.clear();</span>
-<span class="fc bfc" id="L49" title="All 2 branches covered.">            for (var state : states) {</span>
-<span class="pc bpc" id="L50" title="2 of 4 branches missed.">                if (!names.add(state.id()) || state.readings().size() != probes.size())</span>
-<span class="nc" id="L51">                    throw new IllegalArgumentException(&quot;INVALID_STATE_ROW&quot;);</span>
-<span class="fc" id="L52">            }</span>
-<span class="fc" id="L53">        }</span>
+<span class="fc" id="L43">        public Table {</span>
+<span class="fc" id="L44">            probes = List.copyOf(probes);</span>
+<span class="fc" id="L45">            states = List.copyOf(states);</span>
+<span class="pc bpc" id="L46" title="1 of 2 branches missed.">            if (states.isEmpty()) throw new IllegalArgumentException(&quot;EMPTY_CATALOGUE&quot;);</span>
+<span class="fc" id="L47">            var names = new HashSet&lt;String&gt;();</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">            for (var probe : probes) {</span>
+<span class="pc bpc" id="L49" title="1 of 2 branches missed.">                if (!names.add(probe.name())) throw new IllegalArgumentException(&quot;DUPLICATE_PROBE&quot;);</span>
+<span class="fc" id="L50">            }</span>
+<span class="fc" id="L51">            names.clear();</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">            for (var state : states) {</span>
+<span class="pc bpc" id="L53" title="2 of 4 branches missed.">                if (!names.add(state.id()) || state.readings().size() != probes.size())</span>
+<span class="nc" id="L54">                    throw new IllegalArgumentException(&quot;INVALID_STATE_ROW&quot;);</span>
+<span class="fc" id="L55">            }</span>
+<span class="fc" id="L56">        }</span>
         @Override public Table prepare(CertificateWork work) {
-<span class="fc" id="L55">            work.cells(cells());</span>
-<span class="fc bfc" id="L56" title="All 2 branches covered.">            for (var state : states) {</span>
-<span class="fc" id="L57">                work.charge(1);</span>
-<span class="fc bfc" id="L58" title="All 2 branches covered.">                for (var value : state.readings()) work.check(value);</span>
-<span class="fc" id="L59">            }</span>
-<span class="fc" id="L60">            return this;</span>
+<span class="fc" id="L58">            work.cells(cells());</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">            for (var state : states) {</span>
+<span class="fc" id="L60">                work.charge(1);</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">                for (var value : state.readings()) work.check(value);</span>
+<span class="fc" id="L62">            }</span>
+<span class="fc" id="L63">            return this;</span>
         }
-<span class="fc" id="L62">        long cells() { return (long) states.size() * (4L + probes.size()) + probes.size(); }</span>
+<span class="fc" id="L65">        long cells() { return (long) states.size() * (4L + probes.size()) + probes.size(); }</span>
     }
 
-<span class="fc" id="L65">    public enum Goal { CHEAPEST_ROBUST, LARGEST_MARGIN }</span>
+<span class="fc" id="L68">    public enum Goal { CHEAPEST_ROBUST, LARGEST_MARGIN }</span>
     public record Request(Goal goal, int maximumCost, ExactRational error) {
-<span class="fc" id="L67">        public Request {</span>
-<span class="fc" id="L68">            Objects.requireNonNull(goal);</span>
-<span class="pc bpc" id="L69" title="2 of 4 branches missed.">            if (maximumCost &lt; 0 || error.signum() &lt; 0) throw new IllegalArgumentException(&quot;INVALID_DESIGN_REQUEST&quot;);</span>
-<span class="fc" id="L70">        }</span>
+<span class="fc" id="L70">        public Request {</span>
+<span class="fc" id="L71">            Objects.requireNonNull(goal);</span>
+<span class="pc bpc" id="L72" title="2 of 4 branches missed.">            if (maximumCost &lt; 0 || error.signum() &lt; 0) throw new IllegalArgumentException(&quot;INVALID_DESIGN_REQUEST&quot;);</span>
+<span class="fc" id="L73">        }</span>
     }
-<span class="fc" id="L72">    public record Pair(String first, String second) {}</span>
+<span class="fc" id="L75">    public record Pair(String first, String second) {}</span>
 
     /** An absent gap means the baseline already distinguishes every required pair. */
     public record Plan(List&lt;Integer&gt; probes, int cost, Optional&lt;ExactRational&gt; gap, Optional&lt;Pair&gt; worstPair) {
-<span class="fc" id="L76">        public Plan {</span>
-<span class="fc" id="L77">            probes = List.copyOf(probes);</span>
-<span class="fc" id="L78">            Objects.requireNonNull(gap);</span>
-<span class="fc" id="L79">            Objects.requireNonNull(worstPair);</span>
-<span class="fc" id="L80">        }</span>
+<span class="fc" id="L79">        public Plan {</span>
+<span class="fc" id="L80">            probes = List.copyOf(probes);</span>
+<span class="fc" id="L81">            Objects.requireNonNull(gap);</span>
+<span class="fc" id="L82">            Objects.requireNonNull(worstPair);</span>
+<span class="fc" id="L83">        }</span>
         public boolean robust(ExactRational error) {
-<span class="pc bpc" id="L82" title="1 of 2 branches missed.">            if (error.signum() &lt; 0) throw new IllegalArgumentException(&quot;NEGATIVE_ERROR&quot;);</span>
-<span class="fc bfc" id="L83" title="All 4 branches covered.">            return gap.isEmpty() || gap.orElseThrow().compareTo(error.add(error)) &gt; 0;</span>
+<span class="pc bpc" id="L85" title="1 of 2 branches missed.">            if (error.signum() &lt; 0) throw new IllegalArgumentException(&quot;NEGATIVE_ERROR&quot;);</span>
+<span class="fc bfc" id="L86" title="All 4 branches covered.">            return gap.isEmpty() || gap.orElseThrow().compareTo(error.add(error)) &gt; 0;</span>
         }
     }
 
-<span class="fc" id="L87">    public enum Status { OPTIMUM, NO_ROBUST_PLAN, UNAVAILABLE }</span>
+<span class="fc" id="L90">    public enum Status { OPTIMUM, NO_ROBUST_PLAN, UNAVAILABLE }</span>
     /** A full-catalogue alias is a single pair that remains confusable even if every probe is used. */
-<span class="fc" id="L89">    public record Report(Status status, Optional&lt;Plan&gt; plan, Optional&lt;Pair&gt; fullCatalogueAlias,</span>
+<span class="fc" id="L92">    public record Report(Status status, Optional&lt;Plan&gt; plan, Optional&lt;Pair&gt; fullCatalogueAlias,</span>
                          long candidates, long work, String reason) {}
 
     /** A complete result covers every subset within the cost bound, including the empty plan. */
     public static Report search(Source source, Request request, long maximumCandidates,
             IterationLimits limits, BooleanSupplier cancellation) {
-<span class="pc bpc" id="L95" title="1 of 2 branches missed.">        if (maximumCandidates &lt; 1) throw new IllegalArgumentException(&quot;INVALID_CANDIDATE_LIMIT&quot;);</span>
-<span class="fc" id="L96">        var work = new CertificateWork(limits, cancellation);</span>
-<span class="fc" id="L97">        long checked = 0;</span>
+<span class="pc bpc" id="L98" title="1 of 2 branches missed.">        if (maximumCandidates &lt; 1) throw new IllegalArgumentException(&quot;INVALID_CANDIDATE_LIMIT&quot;);</span>
+<span class="fc" id="L99">        var work = new CertificateWork(limits, cancellation);</span>
+<span class="fc" id="L100">        long checked = 0;</span>
         try {
-<span class="fc" id="L99">            Table table = source.prepare(work);</span>
-<span class="fc" id="L100">            var pairs = differences(table, work);</span>
-<span class="fc" id="L101">            var threshold = work.add(request.error(), request.error());</span>
-<span class="fc" id="L102">            var alias = permanentAlias(pairs, threshold, work);</span>
-<span class="fc" id="L103">            var it = new Subsets(table.probes(), request.maximumCost());</span>
-<span class="fc" id="L104">            Plan best = null;</span>
+<span class="fc" id="L102">            Table table = source.prepare(work);</span>
+<span class="fc" id="L103">            var pairs = differences(table, work);</span>
+<span class="fc" id="L104">            var threshold = work.add(request.error(), request.error());</span>
+<span class="fc" id="L105">            var alias = permanentAlias(pairs, threshold, work);</span>
+<span class="fc bfc" id="L106" title="All 2 branches covered.">            var minimum = alias.isPresent() ? OptionalInt.empty()</span>
+<span class="fc" id="L107">                : minimumRobustSize(table, pairs, threshold, request, maximumCandidates, work);</span>
+<span class="fc" id="L108">            var it = new Subsets(table.probes(), request.maximumCost());</span>
+<span class="fc" id="L109">            Plan best = null;</span>
             do {
-<span class="fc" id="L106">                work.charge(1);</span>
-<span class="fc bfc" id="L107" title="All 2 branches covered.">                if (checked == maximumCandidates) throw new CertificateWork.Stop(&quot;CANDIDATE_LIMIT&quot;);</span>
-<span class="fc" id="L108">                checked++;</span>
-<span class="fc" id="L109">                var candidate = score(it, pairs, work);</span>
-<span class="fc bfc" id="L110" title="All 4 branches covered.">                if (best == null || better(candidate, best, request)) best = candidate;</span>
-<span class="fc bfc" id="L111" title="All 2 branches covered.">            } while (it.advance(work));</span>
-<span class="fc" id="L112">            work.charge(0);</span>
-<span class="fc bfc" id="L113" title="All 4 branches covered.">            boolean failed = request.goal() == Goal.CHEAPEST_ROBUST &amp;&amp; !best.robust(request.error());</span>
-<span class="fc bfc" id="L114" title="All 2 branches covered.">            return new Report(failed ? Status.NO_ROBUST_PLAN : Status.OPTIMUM, Optional.of(best), alias,</span>
-<span class="fc" id="L115">                checked, work.used(), &quot;EXHAUSTED_COST_BOUNDED_SUBSETS&quot;);</span>
-<span class="fc" id="L116">        } catch (CertificateWork.Stop stop) {</span>
-<span class="fc" id="L117">            return new Report(Status.UNAVAILABLE, Optional.empty(), Optional.empty(), checked, work.used(), stop.getMessage());</span>
+<span class="fc" id="L111">                work.charge(1);</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">                if (checked == maximumCandidates) throw new CertificateWork.Stop(&quot;CANDIDATE_LIMIT&quot;);</span>
+<span class="fc" id="L113">                checked++;</span>
+                // A proven size rules out other costs. Raw gaps still decide between tied covers.
+<span class="fc bfc" id="L115" title="All 4 branches covered.">                if (minimum.isPresent() &amp;&amp; it.size != minimum.getAsInt()) continue;</span>
+<span class="fc" id="L116">                var candidate = score(it, pairs, work);</span>
+<span class="fc bfc" id="L117" title="All 4 branches covered.">                if (best == null || better(candidate, best, request)) best = candidate;</span>
+<span class="fc bfc" id="L118" title="All 2 branches covered.">            } while (it.advance(work));</span>
+<span class="fc" id="L119">            work.charge(0);</span>
+<span class="fc bfc" id="L120" title="All 4 branches covered.">            boolean failed = request.goal() == Goal.CHEAPEST_ROBUST &amp;&amp; !best.robust(request.error());</span>
+<span class="fc bfc" id="L121" title="All 2 branches covered.">            return new Report(failed ? Status.NO_ROBUST_PLAN : Status.OPTIMUM, Optional.of(best), alias,</span>
+<span class="fc" id="L122">                checked, work.used(), &quot;EXHAUSTED_COST_BOUNDED_SUBSETS&quot;);</span>
+<span class="fc" id="L123">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L124">            return new Report(Status.UNAVAILABLE, Optional.empty(), Optional.empty(), checked, work.used(), stop.getMessage());</span>
         }
     }
 
-<span class="fc" id="L121">    private record Difference(Pair pair, List&lt;ExactRational&gt; values) {}</span>
+<span class="fc" id="L128">    private record Difference(Pair pair, List&lt;ExactRational&gt; values) {}</span>
 
     private static List&lt;Difference&gt; differences(Table table, CertificateWork work) {
-<span class="fc" id="L124">        int columns = table.probes().size();</span>
-<span class="fc" id="L125">        long retained = table.cells() + 3L * table.states().size() + 3L * columns + 8;</span>
-<span class="fc" id="L126">        work.cells(retained);</span>
-<span class="fc" id="L127">        var groups = new LinkedHashMap&lt;String, List&lt;State&gt;&gt;();</span>
-<span class="fc" id="L128">        var pairs = new ArrayList&lt;Difference&gt;();</span>
-<span class="fc bfc" id="L129" title="All 2 branches covered.">        for (State state : table.states()) {</span>
-<span class="fc" id="L130">            var previous = groups.computeIfAbsent(state.baseline(), ignored -&gt; new ArrayList&lt;&gt;());</span>
-<span class="fc" id="L131">            work.charge(1);</span>
-<span class="fc bfc" id="L132" title="All 2 branches covered.">            for (State other : previous) {</span>
-<span class="fc" id="L133">                work.charge(1);</span>
-<span class="fc bfc" id="L134" title="All 2 branches covered.">                if (other.target().equals(state.target())) continue;</span>
-<span class="fc" id="L135">                retained += 4L + columns;</span>
-<span class="fc" id="L136">                work.cells(retained);</span>
-<span class="fc" id="L137">                var gap = new ArrayList&lt;ExactRational&gt;(columns);</span>
-<span class="fc bfc" id="L138" title="All 2 branches covered.">                for (int i = 0; i &lt; columns; i++)</span>
-<span class="fc" id="L139">                    gap.add(work.sub(other.readings().get(i), state.readings().get(i)).abs());</span>
-<span class="fc" id="L140">                pairs.add(new Difference(new Pair(other.id(), state.id()), gap));</span>
-<span class="fc" id="L141">            }</span>
-<span class="fc" id="L142">            previous.add(state);</span>
-<span class="fc" id="L143">        }</span>
-<span class="fc" id="L144">        return pairs;</span>
+<span class="fc" id="L131">        int columns = table.probes().size();</span>
+<span class="fc" id="L132">        long retained = table.cells() + 3L * table.states().size() + 3L * columns + 8;</span>
+<span class="fc" id="L133">        work.cells(retained);</span>
+<span class="fc" id="L134">        var groups = new LinkedHashMap&lt;String, List&lt;State&gt;&gt;();</span>
+<span class="fc" id="L135">        var pairs = new ArrayList&lt;Difference&gt;();</span>
+<span class="fc bfc" id="L136" title="All 2 branches covered.">        for (State state : table.states()) {</span>
+<span class="fc" id="L137">            var previous = groups.computeIfAbsent(state.baseline(), ignored -&gt; new ArrayList&lt;&gt;());</span>
+<span class="fc" id="L138">            work.charge(1);</span>
+<span class="fc bfc" id="L139" title="All 2 branches covered.">            for (State other : previous) {</span>
+<span class="fc" id="L140">                work.charge(1);</span>
+<span class="fc bfc" id="L141" title="All 2 branches covered.">                if (other.target().equals(state.target())) continue;</span>
+<span class="fc" id="L142">                retained += 4L + columns;</span>
+<span class="fc" id="L143">                work.cells(retained);</span>
+<span class="fc" id="L144">                var gap = new ArrayList&lt;ExactRational&gt;(columns);</span>
+<span class="fc bfc" id="L145" title="All 2 branches covered.">                for (int i = 0; i &lt; columns; i++)</span>
+<span class="fc" id="L146">                    gap.add(work.sub(other.readings().get(i), state.readings().get(i)).abs());</span>
+<span class="fc" id="L147">                pairs.add(new Difference(new Pair(other.id(), state.id()), gap));</span>
+<span class="fc" id="L148">            }</span>
+<span class="fc" id="L149">            previous.add(state);</span>
+<span class="fc" id="L150">        }</span>
+<span class="fc" id="L151">        return pairs;</span>
+    }
+
+    private static OptionalInt minimumRobustSize(Table table, List&lt;Difference&gt; pairs, ExactRational threshold,
+            Request request, long maximumCandidates, CertificateWork work) {
+<span class="fc" id="L156">        int columns = table.probes().size();</span>
+<span class="fc bfc" id="L157" title="All 6 branches covered.">        if (request.goal() != Goal.CHEAPEST_ROBUST || request.maximumCost() == 0 || pairs.isEmpty()</span>
+<span class="fc bfc" id="L158" title="All 4 branches covered.">                || table.probes().stream().anyMatch(p -&gt; p.cost() != 1))</span>
+<span class="fc" id="L159">            return OptionalInt.empty();</span>
+
+        // Retain the existing exact-gap table throughout the cover search. Inputs, copies, and the
+        // deepest possible branch each own up to one bit vector per column.
+<span class="fc" id="L163">        long words = Math.ceilDiv((long) pairs.size(), Long.SIZE);</span>
+<span class="fc" id="L164">        long retained = table.cells() + 3L * table.states().size() + 3L * columns + 8L</span>
+<span class="fc" id="L165">            + (4L + columns) * pairs.size();</span>
+        try {
+<span class="fc" id="L167">            work.cells(retained + (4L * columns + 8) * (words + 8));</span>
+<span class="nc" id="L168">        } catch (CertificateWork.Stop stop) {</span>
+<span class="nc bnc" id="L169" title="All 2 branches missed.">            if (&quot;TERM_LIMIT&quot;.equals(stop.getMessage())) return OptionalInt.empty();</span>
+<span class="nc" id="L170">            throw stop;</span>
+<span class="fc" id="L171">        }</span>
+
+<span class="fc" id="L173">        var required = new BitSet(pairs.size());</span>
+<span class="fc" id="L174">        required.set(0, pairs.size());</span>
+<span class="fc" id="L175">        var covers = new ArrayList&lt;BitSet&gt;(columns);</span>
+<span class="fc bfc" id="L176" title="All 2 branches covered.">        for (int column = 0; column &lt; columns; column++) {</span>
+<span class="fc" id="L177">            var covered = new BitSet(pairs.size());</span>
+<span class="fc bfc" id="L178" title="All 2 branches covered.">            for (int i = 0; i &lt; pairs.size(); i++) {</span>
+<span class="fc" id="L179">                work.charge(1);</span>
+<span class="fc bfc" id="L180" title="All 2 branches covered.">                if (pairs.get(i).values().get(column).compareTo(threshold) &gt; 0) covered.set(i);</span>
+            }
+<span class="fc" id="L182">            covers.add(covered);</span>
+        }
+<span class="fc" id="L184">        var result = MinimumCover.solve(required, covers, maximumCandidates, false, work::charge);</span>
+<span class="fc" id="L185">        int size = result.selected().size();</span>
+<span class="pc bpc" id="L186" title="1 of 4 branches missed.">        if (result.status() == MinimumCover.Status.MINIMUM &amp;&amp; size &lt;= request.maximumCost())</span>
+<span class="fc" id="L187">            return OptionalInt.of(size);</span>
+        // Over budget or unproven: preserve the original best attainable gap and status.
+<span class="fc" id="L189">        return OptionalInt.empty();</span>
     }
 
     private static Optional&lt;Pair&gt; permanentAlias(List&lt;Difference&gt; pairs, ExactRational threshold, CertificateWork work) {
-<span class="fc bfc" id="L148" title="All 2 branches covered.">        for (var pair : pairs) {</span>
-<span class="fc" id="L149">            work.charge(1L + pair.values().size());</span>
-<span class="fc bfc" id="L150" title="All 4 branches covered.">            if (pair.values().stream().allMatch(value -&gt; value.compareTo(threshold) &lt;= 0))</span>
-<span class="fc" id="L151">                return Optional.of(pair.pair());</span>
-<span class="fc" id="L152">        }</span>
-<span class="fc" id="L153">        return Optional.empty();</span>
+<span class="fc bfc" id="L193" title="All 2 branches covered.">        for (var pair : pairs) {</span>
+<span class="fc" id="L194">            work.charge(1L + pair.values().size());</span>
+<span class="fc bfc" id="L195" title="All 4 branches covered.">            if (pair.values().stream().allMatch(value -&gt; value.compareTo(threshold) &lt;= 0))</span>
+<span class="fc" id="L196">                return Optional.of(pair.pair());</span>
+<span class="fc" id="L197">        }</span>
+<span class="fc" id="L198">        return Optional.empty();</span>
     }
 
     private static Plan score(Subsets subset, List&lt;Difference&gt; pairs, CertificateWork work) {
-<span class="fc" id="L157">        ExactRational minimum = null;</span>
-<span class="fc" id="L158">        Pair witness = null;</span>
-<span class="fc bfc" id="L159" title="All 2 branches covered.">        for (var pair : pairs) {</span>
-<span class="fc" id="L160">            work.charge(1L + subset.size);</span>
-<span class="fc" id="L161">            var gap = ExactRational.ZERO;</span>
-<span class="fc bfc" id="L162" title="All 2 branches covered.">            for (int i = 0; i &lt; subset.size; i++) {</span>
-<span class="fc" id="L163">                var value = pair.values().get(subset.indices[i]);</span>
-<span class="fc bfc" id="L164" title="All 2 branches covered.">                if (value.compareTo(gap) &gt; 0) gap = value;</span>
+<span class="fc" id="L202">        ExactRational minimum = null;</span>
+<span class="fc" id="L203">        Pair witness = null;</span>
+<span class="fc bfc" id="L204" title="All 2 branches covered.">        for (var pair : pairs) {</span>
+<span class="fc" id="L205">            work.charge(1L + subset.size);</span>
+<span class="fc" id="L206">            var gap = ExactRational.ZERO;</span>
+<span class="fc bfc" id="L207" title="All 2 branches covered.">            for (int i = 0; i &lt; subset.size; i++) {</span>
+<span class="fc" id="L208">                var value = pair.values().get(subset.indices[i]);</span>
+<span class="fc bfc" id="L209" title="All 2 branches covered.">                if (value.compareTo(gap) &gt; 0) gap = value;</span>
             }
-<span class="fc bfc" id="L166" title="All 4 branches covered.">            if (minimum == null || gap.compareTo(minimum) &lt; 0) {</span>
-<span class="fc" id="L167">                minimum = gap; witness = pair.pair();</span>
+<span class="fc bfc" id="L211" title="All 4 branches covered.">            if (minimum == null || gap.compareTo(minimum) &lt; 0) {</span>
+<span class="fc" id="L212">                minimum = gap; witness = pair.pair();</span>
             }
-<span class="fc bfc" id="L169" title="All 2 branches covered.">            if (minimum.isZero()) break;</span>
-<span class="fc" id="L170">        }</span>
-<span class="fc" id="L171">        var selected = new ArrayList&lt;Integer&gt;(subset.size);</span>
-<span class="fc bfc" id="L172" title="All 2 branches covered.">        for (int i = 0; i &lt; subset.size; i++) selected.add(subset.indices[i]);</span>
-<span class="fc" id="L173">        return new Plan(selected, subset.cost, Optional.ofNullable(minimum), Optional.ofNullable(witness));</span>
+<span class="fc bfc" id="L214" title="All 2 branches covered.">            if (minimum.isZero()) break;</span>
+<span class="fc" id="L215">        }</span>
+<span class="fc" id="L216">        var selected = new ArrayList&lt;Integer&gt;(subset.size);</span>
+<span class="fc bfc" id="L217" title="All 2 branches covered.">        for (int i = 0; i &lt; subset.size; i++) selected.add(subset.indices[i]);</span>
+<span class="fc" id="L218">        return new Plan(selected, subset.cost, Optional.ofNullable(minimum), Optional.ofNullable(witness));</span>
     }
 
     private static boolean better(Plan candidate, Plan best, Request request) {
-<span class="fc bfc" id="L177" title="All 2 branches covered.">        if (request.goal() == Goal.CHEAPEST_ROBUST) {</span>
-<span class="fc" id="L178">            boolean feasible = candidate.robust(request.error());</span>
-<span class="fc bfc" id="L179" title="All 2 branches covered.">            if (feasible != best.robust(request.error())) return feasible;</span>
-<span class="fc bfc" id="L180" title="All 6 branches covered.">            if (feasible &amp;&amp; candidate.cost() != best.cost()) return candidate.cost() &lt; best.cost();</span>
+<span class="fc bfc" id="L222" title="All 2 branches covered.">        if (request.goal() == Goal.CHEAPEST_ROBUST) {</span>
+<span class="fc" id="L223">            boolean feasible = candidate.robust(request.error());</span>
+<span class="fc bfc" id="L224" title="All 2 branches covered.">            if (feasible != best.robust(request.error())) return feasible;</span>
+<span class="fc bfc" id="L225" title="All 6 branches covered.">            if (feasible &amp;&amp; candidate.cost() != best.cost()) return candidate.cost() &lt; best.cost();</span>
         }
         // Existence of a required pair is a property of the source alone.
-<span class="fc" id="L183">        int gapOrder = candidate.gap().orElse(ExactRational.ZERO).compareTo(best.gap().orElse(ExactRational.ZERO));</span>
-<span class="fc bfc" id="L184" title="All 6 branches covered.">        return gapOrder &gt; 0 || (gapOrder == 0 &amp;&amp; candidate.cost() &lt; best.cost());</span>
+<span class="fc" id="L228">        int gapOrder = candidate.gap().orElse(ExactRational.ZERO).compareTo(best.gap().orElse(ExactRational.ZERO));</span>
+<span class="fc bfc" id="L229" title="All 6 branches covered.">        return gapOrder &gt; 0 || (gapOrder == 0 &amp;&amp; candidate.cost() &lt; best.cost());</span>
     }
 
     /** Iterative depth-first traversal. All probe costs are positive, so an over-budget child can be skipped. */
@@ -191,46 +236,46 @@ public final class MeasurementDesign {
         private final int[] indices;
         private int size;
         private int cost;
-<span class="fc" id="L194">        Subsets(List&lt;Probe&gt; probes, int budget) {</span>
-<span class="fc" id="L195">            this.probes = probes;</span>
-<span class="fc" id="L196">            this.budget = budget;</span>
-<span class="fc" id="L197">            this.indices = new int[probes.size()];</span>
-<span class="fc" id="L198">        }</span>
+<span class="fc" id="L239">        Subsets(List&lt;Probe&gt; probes, int budget) {</span>
+<span class="fc" id="L240">            this.probes = probes;</span>
+<span class="fc" id="L241">            this.budget = budget;</span>
+<span class="fc" id="L242">            this.indices = new int[probes.size()];</span>
+<span class="fc" id="L243">        }</span>
         boolean advance(CertificateWork work) {
-<span class="fc bfc" id="L200" title="All 2 branches covered.">            int next = size == 0 ? 0 : indices[size - 1] + 1;</span>
+<span class="fc bfc" id="L245" title="All 2 branches covered.">            int next = size == 0 ? 0 : indices[size - 1] + 1;</span>
             while (true) {
-<span class="fc bfc" id="L202" title="All 2 branches covered.">                while (next &lt; probes.size()) {</span>
-<span class="fc" id="L203">                    work.charge(1);</span>
-<span class="fc" id="L204">                    int price = probes.get(next).cost();</span>
-<span class="fc bfc" id="L205" title="All 2 branches covered.">                    if (price &lt;= budget - cost) {</span>
-<span class="fc" id="L206">                        cost += price;</span>
-<span class="fc" id="L207">                        indices[size++] = next;</span>
-<span class="fc" id="L208">                        return true;</span>
+<span class="fc bfc" id="L247" title="All 2 branches covered.">                while (next &lt; probes.size()) {</span>
+<span class="fc" id="L248">                    work.charge(1);</span>
+<span class="fc" id="L249">                    int price = probes.get(next).cost();</span>
+<span class="fc bfc" id="L250" title="All 2 branches covered.">                    if (price &lt;= budget - cost) {</span>
+<span class="fc" id="L251">                        cost += price;</span>
+<span class="fc" id="L252">                        indices[size++] = next;</span>
+<span class="fc" id="L253">                        return true;</span>
                     }
-<span class="fc" id="L210">                    next++;</span>
-<span class="fc" id="L211">                }</span>
-<span class="fc bfc" id="L212" title="All 2 branches covered.">                if (size == 0) return false;</span>
-<span class="fc" id="L213">                int last = indices[--size];</span>
-<span class="fc" id="L214">                cost -= probes.get(last).cost();</span>
-<span class="fc" id="L215">                next = last + 1;</span>
-<span class="fc" id="L216">            }</span>
+<span class="fc" id="L255">                    next++;</span>
+<span class="fc" id="L256">                }</span>
+<span class="fc bfc" id="L257" title="All 2 branches covered.">                if (size == 0) return false;</span>
+<span class="fc" id="L258">                int last = indices[--size];</span>
+<span class="fc" id="L259">                cost -= probes.get(last).cost();</span>
+<span class="fc" id="L260">                next = last + 1;</span>
+<span class="fc" id="L261">            }</span>
         }
     }
 
     /** Decode a measured vector against every compatible physical orientation, with closed error intervals. */
     public static Set&lt;String&gt; compatibleClasses(Table table, String baseline, List&lt;Integer&gt; probes,
             List&lt;ExactRational&gt; observed, ExactRational error) {
-<span class="pc bpc" id="L223" title="2 of 4 branches missed.">        if (observed.size() != probes.size() || error.signum() &lt; 0) throw new IllegalArgumentException(&quot;INVALID_OBSERVATION&quot;);</span>
-<span class="fc bfc" id="L224" title="All 2 branches covered.">        for (int probe : probes) Objects.checkIndex(probe, table.probes().size());</span>
-<span class="fc" id="L225">        var targets = new HashSet&lt;String&gt;();</span>
-<span class="fc bfc" id="L226" title="All 2 branches covered.">        for (State state : table.states()) {</span>
-<span class="fc bfc" id="L227" title="All 2 branches covered.">            if (!state.baseline().equals(baseline)) continue;</span>
-<span class="fc" id="L228">            boolean compatible = true;</span>
-<span class="fc bfc" id="L229" title="All 4 branches covered.">            for (int i = 0; i &lt; probes.size() &amp;&amp; compatible; i++)</span>
-<span class="fc bfc" id="L230" title="All 2 branches covered.">                compatible = state.readings().get(probes.get(i)).subtract(observed.get(i)).abs().compareTo(error) &lt;= 0;</span>
-<span class="fc bfc" id="L231" title="All 2 branches covered.">            if (compatible) targets.add(state.target());</span>
-<span class="fc" id="L232">        }</span>
-<span class="fc" id="L233">        return Set.copyOf(targets);</span>
+<span class="pc bpc" id="L268" title="2 of 4 branches missed.">        if (observed.size() != probes.size() || error.signum() &lt; 0) throw new IllegalArgumentException(&quot;INVALID_OBSERVATION&quot;);</span>
+<span class="fc bfc" id="L269" title="All 2 branches covered.">        for (int probe : probes) Objects.checkIndex(probe, table.probes().size());</span>
+<span class="fc" id="L270">        var targets = new HashSet&lt;String&gt;();</span>
+<span class="fc bfc" id="L271" title="All 2 branches covered.">        for (State state : table.states()) {</span>
+<span class="fc bfc" id="L272" title="All 2 branches covered.">            if (!state.baseline().equals(baseline)) continue;</span>
+<span class="fc" id="L273">            boolean compatible = true;</span>
+<span class="fc bfc" id="L274" title="All 4 branches covered.">            for (int i = 0; i &lt; probes.size() &amp;&amp; compatible; i++)</span>
+<span class="fc bfc" id="L275" title="All 2 branches covered.">                compatible = state.readings().get(probes.get(i)).subtract(observed.get(i)).abs().compareTo(error) &lt;= 0;</span>
+<span class="fc bfc" id="L276" title="All 2 branches covered.">            if (compatible) targets.add(state.target());</span>
+<span class="fc" id="L277">        }</span>
+<span class="fc" id="L278">        return Set.copyOf(targets);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

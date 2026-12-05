@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>MeasurementTools.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-optimization-sdk</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.sdk.optimization.design</a> &gt; <span class="el_source">MeasurementTools.java</span></div><h1>MeasurementTools.java</h1><pre class="source lang-java linenums">package de.regelsuche.sdk.optimization.design;
+
+import de.regelsuche.math.algorithms.deletion.CoupledMarkerDesign;
+import de.regelsuche.math.algorithms.design.MeasurementDesign;
+import de.regelsuche.math.algorithms.design.MeasurementDesignVerifier;
+import de.regelsuche.math.algorithms.design.PhotometricDesign;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.scalar.ExactRational;
+import java.io.IOException;
+import java.io.PrintStream;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+
+/** Executable cross-project measurement design and event-block decoding. */
+public final class MeasurementTools {
+    private MeasurementTools() {}
+    private static final long CANDIDATES = 200_000;
+<span class="fc" id="L20">    private static final IterationLimits LIMITS = new IterationLimits(3_000_000_000L, 1_000_000, 120_000);</span>
+    private static final String USAGE = &quot;&quot;&quot;
+        table FILE MAX_COST ERROR [margin]
+        av-design SIZE AUDIO_LOSS LIGHT_LOSS WORD...
+        av-balanced LENGTH SIZE AUDIO_LOSS LIGHT_LOSS
+        av-decode AUDIO_LOSS LIGHT_LOSS AUDIO_TRACE LIGHT_TRACE AUDIOWORD:LIGHTWORD...
+        light-design FILE
+        light-decode FILE ERROR ID=INTENSITY... (six distinct IDs)
+        &quot;&quot;&quot;;
+
+    public static void main(String[] args) {
+<span class="nc" id="L31">        int status = run(args, System.out, System.err);</span>
+<span class="nc bnc" id="L32" title="All 2 branches missed.">        if (status != 0) System.exit(status);</span>
+<span class="nc" id="L33">    }</span>
+
+    static int run(String[] args, PrintStream out, PrintStream err) {
+        try {
+<span class="pc bpc" id="L37" title="1 of 2 branches missed.">            if (args.length == 0) throw new IllegalArgumentException(&quot;COMMAND_REQUIRED&quot;);</span>
+<span class="pc bpc" id="L38" title="2 of 7 branches missed.">            switch (args[0]) {</span>
+<span class="nc" id="L39">                case &quot;--help&quot;, &quot;help&quot; -&gt; out.print(USAGE);</span>
+<span class="fc" id="L40">                case &quot;table&quot; -&gt; table(args, out);</span>
+<span class="fc" id="L41">                case &quot;av-design&quot;, &quot;av-balanced&quot; -&gt; designMarkers(args, out);</span>
+<span class="fc" id="L42">                case &quot;av-decode&quot; -&gt; decodeMarkers(args, out);</span>
+<span class="fc" id="L43">                case &quot;light-design&quot; -&gt; lightDesign(args, out);</span>
+<span class="fc" id="L44">                case &quot;light-decode&quot; -&gt; lightDecode(args, out);</span>
+<span class="nc" id="L45">                default -&gt; throw new IllegalArgumentException(&quot;UNKNOWN_COMMAND&quot;);</span>
+            }
+<span class="fc" id="L47">            return 0;</span>
+<span class="fc" id="L48">        } catch (Incomplete e) {</span>
+<span class="fc" id="L49">            err.println(&quot;UNAVAILABLE\t&quot; + e.getMessage());</span>
+<span class="fc" id="L50">            return 3;</span>
+<span class="fc" id="L51">        } catch (IllegalArgumentException | IOException | ArithmeticException e) {</span>
+<span class="fc" id="L52">            err.println(&quot;INVALID_INPUT\t&quot; + e.getMessage());</span>
+<span class="fc" id="L53">            err.print(USAGE);</span>
+<span class="fc" id="L54">            return 2;</span>
+        }
+    }
+
+    private static void table(String[] args, PrintStream out) throws IOException {
+<span class="pc bpc" id="L59" title="5 of 6 branches missed.">        require(args.length == 4 || (args.length == 5 &amp;&amp; args[4].equals(&quot;margin&quot;)));</span>
+<span class="fc" id="L60">        var table = MeasurementInput.table(args[1]);</span>
+<span class="pc bpc" id="L61" title="1 of 2 branches missed.">        var goal = args.length == 5 ? MeasurementDesign.Goal.LARGEST_MARGIN : MeasurementDesign.Goal.CHEAPEST_ROBUST;</span>
+<span class="fc" id="L62">        var request = new MeasurementDesign.Request(goal, Integer.parseInt(args[2]), ExactRational.parse(args[3]));</span>
+<span class="fc" id="L63">        var report = MeasurementDesign.search(table, request, CANDIDATES, LIMITS, () -&gt; false);</span>
+<span class="fc" id="L64">        var plan = completed(report.plan(), report.reason());</span>
+<span class="fc" id="L65">        var replay = MeasurementDesignVerifier.verify(table, request, report, CANDIDATES, LIMITS, () -&gt; false);</span>
+<span class="pc bpc" id="L66" title="1 of 2 branches missed.">        if (!replay.valid()) throw new Incomplete(replay.reason());</span>
+<span class="fc" id="L67">        out.println(&quot;status\t&quot; + report.status());</span>
+<span class="fc" id="L68">        out.println(&quot;verification\t&quot; + replay.reason());</span>
+<span class="fc" id="L69">        out.println(&quot;subsets\t&quot; + report.candidates());</span>
+<span class="fc" id="L70">        out.println(&quot;cost\t&quot; + plan.cost());</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">        for (int index : plan.probes()) out.println(&quot;probe\t&quot; + table.probes().get(index).name());</span>
+<span class="fc" id="L72">        out.println(&quot;gap\t&quot; + plan.gap().map(ExactRational::canonicalText).orElse(&quot;BASELINE_SUFFICIENT&quot;));</span>
+<span class="fc" id="L73">        plan.worstPair().ifPresent(pair -&gt; out.println(&quot;worstPair\t&quot; + pair.first() + &quot;\t&quot; + pair.second()));</span>
+<span class="fc" id="L74">        report.fullCatalogueAlias().ifPresent(pair -&gt; out.println(&quot;alias\t&quot; + pair.first() + &quot;\t&quot; + pair.second()));</span>
+<span class="fc" id="L75">    }</span>
+
+    private static void designMarkers(String[] args, PrintStream out) {
+        List&lt;String&gt; words;
+        int index;
+<span class="fc bfc" id="L80" title="All 2 branches covered.">        if (args[0].equals(&quot;av-balanced&quot;)) {</span>
+<span class="pc bpc" id="L81" title="1 of 2 branches missed.">            require(args.length == 5);</span>
+<span class="fc" id="L82">            words = balanced(Integer.parseInt(args[1]));</span>
+<span class="fc" id="L83">            index = 2;</span>
+        } else {
+<span class="pc bpc" id="L85" title="1 of 2 branches missed.">            require(args.length &gt;= 6);</span>
+<span class="fc" id="L86">            words = Arrays.asList(args).subList(4, args.length);</span>
+<span class="fc" id="L87">            words.forEach(MeasurementTools::word);</span>
+<span class="fc" id="L88">            index = 1;</span>
+        }
+<span class="fc" id="L90">        var result = CoupledMarkerDesign.search(words, Integer.parseInt(args[index]),</span>
+<span class="fc" id="L91">            ExactRational.parse(args[index + 1]), ExactRational.parse(args[index + 2]), CANDIDATES, LIMITS, () -&gt; false);</span>
+<span class="fc" id="L92">        var plans = completed(result.optimum(), result.reason());</span>
+<span class="fc" id="L93">        out.println(&quot;codebooks\t&quot; + plans.codebooks());</span>
+<span class="fc" id="L94">        out.println(&quot;pairings\t&quot; + plans.pairings());</span>
+<span class="fc" id="L95">        printPlan(out, &quot;best&quot;, plans.best());</span>
+<span class="fc" id="L96">        printPlan(out, &quot;identical&quot;, plans.identical());</span>
+<span class="fc" id="L97">    }</span>
+
+    private static List&lt;String&gt; balanced(int length) {
+<span class="pc bpc" id="L100" title="3 of 6 branches missed.">        if (length &lt; 2 || length &gt; 16 || length % 2 != 0) throw new IllegalArgumentException(&quot;EVEN_LENGTH_2_TO_16_REQUIRED&quot;);</span>
+<span class="fc" id="L101">        var words = new ArrayList&lt;String&gt;();</span>
+<span class="fc bfc" id="L102" title="All 4 branches covered.">        for (int i = 0; i &lt; 1 &lt;&lt; length; i++) if (Integer.bitCount(i) == length / 2)</span>
+<span class="fc" id="L103">            words.add(Integer.toBinaryString((1 &lt;&lt; length) | i).substring(1));</span>
+<span class="fc" id="L104">        return words;</span>
+    }
+
+    private static void printPlan(PrintStream out, String label, CoupledMarkerDesign.Plan plan) {
+<span class="fc" id="L108">        out.println(label + &quot;Success\t&quot; + plan.success());</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">        for (int i = 0; i &lt; plan.events().size(); i++) {</span>
+<span class="fc" id="L110">            var event = plan.events().get(i);</span>
+<span class="fc" id="L111">            out.println(label + &quot;Event\t&quot; + i + &quot;\t&quot; + event.audio() + &quot;:&quot; + event.light());</span>
+        }
+<span class="fc" id="L113">    }</span>
+
+    private static void decodeMarkers(String[] args, PrintStream out) {
+<span class="pc bpc" id="L116" title="1 of 2 branches missed.">        require(args.length &gt;= 7);</span>
+<span class="fc" id="L117">        var events = new ArrayList&lt;CoupledMarkerDesign.Assignment&gt;();</span>
+<span class="fc bfc" id="L118" title="All 2 branches covered.">        for (int i = 5; i &lt; args.length; i++) {</span>
+<span class="fc" id="L119">            var sides = args[i].split(&quot;:&quot;, -1);</span>
+<span class="pc bpc" id="L120" title="1 of 2 branches missed.">            require(sides.length == 2);</span>
+<span class="fc" id="L121">            word(sides[0]); word(sides[1]);</span>
+<span class="fc" id="L122">            events.add(new CoupledMarkerDesign.Assignment(sides[0], sides[1]));</span>
+        }
+<span class="pc bpc" id="L124" title="1 of 4 branches missed.">        if (!args[3].matches(&quot;[01]*&quot;) || !args[4].matches(&quot;[01]*&quot;)) throw new IllegalArgumentException(&quot;NONBINARY_TRACE&quot;);</span>
+<span class="fc" id="L125">        var result = CoupledMarkerDesign.decode(events, args[3], args[4], ExactRational.parse(args[1]),</span>
+<span class="fc" id="L126">            ExactRational.parse(args[2]), LIMITS, () -&gt; false);</span>
+<span class="fc" id="L127">        var decoding = completed(result.optimum(), result.reason());</span>
+<span class="fc bfc" id="L128" title="All 2 branches covered.">        out.println(&quot;status\t&quot; + (decoding.mostLikely().isEmpty() ? &quot;IMPOSSIBLE_OBSERVATION&quot; : &quot;DECODED&quot;));</span>
+<span class="fc bfc" id="L129" title="All 2 branches covered.">        for (int event : decoding.mostLikely()) out.println(&quot;winner\t&quot; + event);</span>
+<span class="fc" id="L130">        decoding.posteriorPerWinner().ifPresent(p -&gt; out.println(&quot;posteriorPerWinner\t&quot; + p));</span>
+<span class="fc" id="L131">    }</span>
+
+    private static void lightDesign(String[] args, PrintStream out) throws IOException {
+<span class="pc bpc" id="L134" title="1 of 2 branches missed.">        require(args.length == 2);</span>
+<span class="fc" id="L135">        var result = PhotometricDesign.search(MeasurementInput.lights(args[1]), CANDIDATES, LIMITS, () -&gt; false);</span>
+<span class="fc" id="L136">        var search = completed(result.value(), result.reason());</span>
+<span class="fc" id="L137">        out.println(&quot;subsets\t&quot; + search.subsets());</span>
+<span class="fc" id="L138">        out.println(&quot;robust\t&quot; + search.robust());</span>
+<span class="pc bpc" id="L139" title="1 of 2 branches missed.">        out.println(&quot;status\t&quot; + (search.best().isEmpty() ? &quot;NO_ROBUST_PLAN&quot; : &quot;OPTIMUM&quot;));</span>
+<span class="fc" id="L140">        search.best().ifPresent(plan -&gt; {</span>
+<span class="fc" id="L141">            out.println(&quot;worstInverseInfinityNorm\t&quot; + plan.worstInverseInfinityNorm());</span>
+<span class="fc bfc" id="L142" title="All 2 branches covered.">            for (var light : plan.lights()) out.println(&quot;light\t&quot; + light.id());</span>
+<span class="fc" id="L143">        });</span>
+<span class="fc" id="L144">    }</span>
+
+    private static void lightDecode(String[] args, PrintStream out) throws IOException {
+<span class="pc bpc" id="L147" title="1 of 2 branches missed.">        require(args.length == 9);</span>
+<span class="fc" id="L148">        var source = MeasurementInput.lights(args[1]);</span>
+<span class="fc" id="L149">        var selected = new ArrayList&lt;PhotometricDesign.Light&gt;();</span>
+<span class="fc" id="L150">        var values = new ArrayList&lt;ExactRational&gt;();</span>
+<span class="fc bfc" id="L151" title="All 2 branches covered.">        for (int i = 3; i &lt; args.length; i++) {</span>
+<span class="fc" id="L152">            var pair = args[i].split(&quot;=&quot;, -1);</span>
+<span class="pc bpc" id="L153" title="1 of 2 branches missed.">            require(pair.length == 2);</span>
+<span class="fc" id="L154">            selected.add(source.stream().filter(l -&gt; l.id().equals(pair[0])).findFirst()</span>
+<span class="pc" id="L155">                .orElseThrow(() -&gt; new IllegalArgumentException(&quot;UNKNOWN_LIGHT &quot; + pair[0])));</span>
+<span class="fc" id="L156">            values.add(ExactRational.parse(pair[1]));</span>
+        }
+<span class="fc" id="L158">        var result = PhotometricDesign.reconstruct(selected, values, ExactRational.parse(args[2]), LIMITS, () -&gt; false);</span>
+<span class="fc" id="L159">        var bounds = completed(result.value(), result.reason());</span>
+<span class="pc bpc" id="L160" title="1 of 2 branches missed.">        out.println(&quot;status\t&quot; + (bounds.isEmpty() ? &quot;INCONSISTENT&quot; : &quot;COMPATIBLE&quot;));</span>
+<span class="fc" id="L161">        bounds.ifPresent(b -&gt; {</span>
+<span class="fc" id="L162">            var labels = List.of(&quot;ambient&quot;, &quot;gx&quot;, &quot;gy&quot;, &quot;gz&quot;);</span>
+<span class="fc bfc" id="L163" title="All 2 branches covered.">            for (int i = 0; i &lt; labels.size(); i++)</span>
+<span class="fc" id="L164">                out.println(labels.get(i) + &quot;\t&quot; + b.lower().get(i) + &quot;\t&quot; + b.upper().get(i));</span>
+<span class="fc" id="L165">        });</span>
+<span class="fc" id="L166">    }</span>
+
+    private static void word(String value) {
+<span class="pc bpc" id="L169" title="1 of 2 branches missed.">        if (!value.matches(&quot;[01]+&quot;)) throw new IllegalArgumentException(&quot;ACTIVE_BINARY_WORD_REQUIRED&quot;);</span>
+<span class="fc" id="L170">    }</span>
+    private static void require(boolean valid) {
+<span class="pc bpc" id="L172" title="1 of 2 branches missed.">        if (!valid) throw new IllegalArgumentException(&quot;INVALID_ARGUMENTS&quot;);</span>
+<span class="fc" id="L173">    }</span>
+    private static &lt;T&gt; T completed(Optional&lt;T&gt; value, String reason) {
+<span class="fc" id="L175">        return value.orElseThrow(() -&gt; new Incomplete(reason));</span>
+    }
+    private static final class Incomplete extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+<span class="fc" id="L179">        Incomplete(String reason) { super(reason); }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

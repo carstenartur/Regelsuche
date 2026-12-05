@@ -135,40 +135,45 @@ public final class LearnedPrimitiveOrdering {
 
 <span class="fc" id="L136">    public long loadWork() { return loadWork; }</span>
 
+    /** Prepare a separate, paid ranking that keeps every primitive alternative in the existing frontier. */
+    public RankedPrimitiveSearch exploring() {
+<span class="fc" id="L140">        return new RankedPrimitiveSearch(solver, provider.initial(), provider.unseen(), provider.following());</span>
+    }
+
     public TypedSourceOnlySearch.Result solve(CheckedSchemaTaskSolver.Task task) {
-<span class="pc bpc" id="L139" title="2 of 4 branches missed.">        if (task.goal().objective() != NativeNodeCountObjective.INSTANCE || RetainedOperation.isObserved())</span>
-<span class="nc" id="L140">            return solver.solve(task).evidence();</span>
-<span class="fc" id="L141">        return CompiledAstReplayCodec.withExpressionCache(256, 2_000_000, () -&gt; {</span>
-<span class="fc" id="L142">            var original = solver.scopedTask(task).problem();</span>
-<span class="fc" id="L143">            var count = new SubtreeNodeCounts();</span>
-<span class="fc" id="L144">            var problem = new TypedMoveSearch.Problem(original.source(), original.context(), List.of(provider),</span>
-<span class="fc" id="L145">                TypedMoveSearch.Policy.INVENTORY_ORDER, original.verifier(), original.stateScore(), original.mode(),</span>
-<span class="fc" id="L146">                MoveSearch.Scheduling.STAGED, original.budget(), (state, context) -&gt; {</span>
-<span class="fc" id="L147">                    var size = count.evaluate(state);</span>
-<span class="fc" id="L148">                    return new StateValue.Assessment(Math.toIntExact(size.value()), -size.value(), size.work(), 0, Map.of());</span>
+<span class="pc bpc" id="L144" title="2 of 4 branches missed.">        if (task.goal().objective() != NativeNodeCountObjective.INSTANCE || RetainedOperation.isObserved())</span>
+<span class="nc" id="L145">            return solver.solve(task).evidence();</span>
+<span class="fc" id="L146">        return CompiledAstReplayCodec.withExpressionCache(256, 2_000_000, () -&gt; {</span>
+<span class="fc" id="L147">            var original = solver.scopedTask(task).problem();</span>
+<span class="fc" id="L148">            var count = new SubtreeNodeCounts();</span>
+<span class="fc" id="L149">            var problem = new TypedMoveSearch.Problem(original.source(), original.context(), List.of(provider),</span>
+<span class="fc" id="L150">                TypedMoveSearch.Policy.INVENTORY_ORDER, original.verifier(), original.stateScore(), original.mode(),</span>
+<span class="fc" id="L151">                MoveSearch.Scheduling.STAGED, original.budget(), (state, context) -&gt; {</span>
+<span class="fc" id="L152">                    var size = count.evaluate(state);</span>
+<span class="fc" id="L153">                    return new StateValue.Assessment(Math.toIntExact(size.value()), -size.value(), size.work(), 0, Map.of());</span>
                 });
-<span class="fc" id="L150">            return new TypedSourceOnlySearch().searchUntil(problem, count, task.goal().maximumOutputScore(),</span>
+<span class="fc" id="L155">            return new TypedSourceOnlySearch().searchUntil(problem, count, task.goal().maximumOutputScore(),</span>
                 SearchContinuationContract.PATH_SENSITIVE);
         });
     }
 
-<span class="fc" id="L155">    private record GreedyProvider(List&lt;MoveProvider&gt; initial, List&lt;MoveProvider&gt; unseen,</span>
+<span class="fc" id="L160">    private record GreedyProvider(List&lt;MoveProvider&gt; initial, List&lt;MoveProvider&gt; unseen,</span>
             Map&lt;String,List&lt;MoveProvider&gt;&gt; following, boolean trained) implements TypedMoveSearch.TypedProvider {
-<span class="fc" id="L157">        private static final Descriptor DESCRIPTOR = new Descriptor(&quot;prior-primitive-order/v1&quot;, &quot;primitive order&quot;,</span>
-<span class="fc" id="L158">            SearchMove.SourceKind.PREPARATION, SearchMove.ProofStrength.REPLAYABLE, List.of(),</span>
+<span class="fc" id="L162">        private static final Descriptor DESCRIPTOR = new Descriptor(&quot;prior-primitive-order/v1&quot;, &quot;primitive order&quot;,</span>
+<span class="fc" id="L163">            SearchMove.SourceKind.PREPARATION, SearchMove.ProofStrength.REPLAYABLE, List.of(),</span>
             SearchMove.ValueEvidence.UNKNOWN, &quot;primitive-training-witnesses&quot;);
 
-<span class="fc" id="L161">        @Override public Descriptor descriptor() { return DESCRIPTOR; }</span>
+<span class="fc" id="L166">        @Override public Descriptor descriptor() { return DESCRIPTOR; }</span>
         @Override public Batch candidates(MoveState state, MoveContext context) {
-<span class="pc bpc" id="L163" title="1 of 4 branches missed.">            var order = !trained || state.searchDepth() == 0 ? initial : following.getOrDefault(state.previousRule(), unseen);</span>
-<span class="pc bpc" id="L164" title="1 of 2 branches missed.">            var work = TransformationWorkMetrics.ZERO.withDelegatedMechanicalWork(trained ? 2 : 1);</span>
-<span class="fc bfc" id="L165" title="All 2 branches covered.">            for (var candidate : order) {</span>
-<span class="fc" id="L166">                var batch = candidate.candidates(state, context);</span>
-<span class="fc" id="L167">                work = work.plus(batch.work());</span>
-<span class="fc" id="L168">                work = work.withDelegatedMechanicalWork(Math.incrementExact(work.delegatedMechanicalWorkUnits()));</span>
-<span class="fc bfc" id="L169" title="All 2 branches covered.">                if (!batch.moves().isEmpty()) return new Batch(List.of(batch.moves().getFirst()), work, false);</span>
-<span class="fc" id="L170">            }</span>
-<span class="fc" id="L171">            return new Batch(List.of(), work, false);</span>
+<span class="fc bfc" id="L168" title="All 4 branches covered.">            var order = !trained || state.searchDepth() == 0 ? initial : following.getOrDefault(state.previousRule(), unseen);</span>
+<span class="fc bfc" id="L169" title="All 2 branches covered.">            var work = TransformationWorkMetrics.ZERO.withDelegatedMechanicalWork(trained ? 2 : 1);</span>
+<span class="fc bfc" id="L170" title="All 2 branches covered.">            for (var candidate : order) {</span>
+<span class="fc" id="L171">                var batch = candidate.candidates(state, context);</span>
+<span class="fc" id="L172">                work = work.plus(batch.work());</span>
+<span class="fc" id="L173">                work = work.withDelegatedMechanicalWork(Math.incrementExact(work.delegatedMechanicalWorkUnits()));</span>
+<span class="fc bfc" id="L174" title="All 2 branches covered.">                if (!batch.moves().isEmpty()) return new Batch(List.of(batch.moves().getFirst()), work, false);</span>
+<span class="fc" id="L175">            }</span>
+<span class="fc" id="L176">            return new Batch(List.of(), work, false);</span>
         }
     }
 }

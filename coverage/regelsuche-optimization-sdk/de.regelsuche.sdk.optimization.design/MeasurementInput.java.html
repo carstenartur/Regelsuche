@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>MeasurementInput.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-optimization-sdk</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.sdk.optimization.design</a> &gt; <span class="el_source">MeasurementInput.java</span></div><h1>MeasurementInput.java</h1><pre class="source lang-java linenums">package de.regelsuche.sdk.optimization.design;
+
+import de.regelsuche.math.algorithms.design.MeasurementDesign;
+import de.regelsuche.math.algorithms.design.PhotometricDesign;
+import de.regelsuche.scalar.ExactRational;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+/** UTF-8 tabular interchange for measurement producers. Empty baseline is a valid common group. */
+final class MeasurementInput {
+    private MeasurementInput() {}
+    private static final int MAX_BYTES = 4 * 1024 * 1024;
+    private static List&lt;String[]&gt; read(String file, String... required) throws IOException {
+        byte[] bytes;
+<span class="fc" id="L20">        try (var input = Files.newInputStream(Path.of(file))) { bytes = input.readNBytes(MAX_BYTES + 1); }</span>
+<span class="pc bpc" id="L21" title="1 of 2 branches missed.">        if (bytes.length &gt; MAX_BYTES) throw new IllegalArgumentException(&quot;INPUT_EXCEEDS_4_MIB&quot;);</span>
+<span class="fc" id="L22">        var data = StandardCharsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(bytes)).toString();</span>
+<span class="fc" id="L23">        var rows = new ArrayList&lt;String[]&gt;();</span>
+<span class="fc" id="L24">        int width = 0;</span>
+<span class="fc" id="L25">        long cells = 0;</span>
+<span class="fc bfc" id="L26" title="All 2 branches covered.">        for (var line : (Iterable&lt;String&gt;) data.lines()::iterator) {</span>
+<span class="pc bpc" id="L27" title="1 of 2 branches missed.">            if (line.isEmpty()) throw new IllegalArgumentException(&quot;EMPTY_TABLE_ROW&quot;);</span>
+<span class="fc" id="L28">            var values = line.split(&quot;\t&quot;, -1);</span>
+<span class="fc bfc" id="L29" title="All 2 branches covered.">            if (rows.isEmpty()) {</span>
+<span class="fc" id="L30">                width = values.length;</span>
+<span class="pc bpc" id="L31" title="2 of 4 branches missed.">                if (width &lt; required.length || !Arrays.equals(required, Arrays.copyOf(values, required.length)))</span>
+<span class="nc" id="L32">                    throw new IllegalArgumentException(&quot;EXPECTED_HEADER &quot; + String.join(&quot; &quot;, required));</span>
+            }
+<span class="fc" id="L34">            cells += width;</span>
+<span class="pc bpc" id="L35" title="1 of 4 branches missed.">            if (values.length != width || cells &gt; 1_000_000) throw new IllegalArgumentException(&quot;INVALID_TABLE_SIZE&quot;);</span>
+<span class="fc" id="L36">            rows.add(values);</span>
+<span class="fc" id="L37">        }</span>
+<span class="pc bpc" id="L38" title="1 of 2 branches missed.">        if (rows.size() &lt; 2) throw new IllegalArgumentException(&quot;NO_DATA_ROWS&quot;);</span>
+<span class="fc" id="L39">        return rows;</span>
+    }
+
+    static MeasurementDesign.Table table(String path) throws IOException {
+<span class="fc" id="L43">        var rows = read(path, &quot;id&quot;, &quot;class&quot;, &quot;baseline&quot;);</span>
+<span class="fc" id="L44">        var probes = Arrays.stream(rows.getFirst()).skip(3).map(v -&gt; new MeasurementDesign.Probe(v, 1)).toList();</span>
+<span class="fc" id="L45">        var states = new ArrayList&lt;MeasurementDesign.State&gt;();</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">        for (var r : rows.subList(1, rows.size())) states.add(new MeasurementDesign.State(r[0], r[1], r[2],</span>
+<span class="fc" id="L47">            Arrays.stream(r).skip(3).map(ExactRational::parse).toList()));</span>
+<span class="fc" id="L48">        return new MeasurementDesign.Table(probes, states);</span>
+    }
+
+    static List&lt;PhotometricDesign.Light&gt; lights(String path) throws IOException {
+<span class="fc" id="L52">        var rows = read(path, &quot;id&quot;, &quot;x&quot;, &quot;y&quot;, &quot;z&quot;);</span>
+<span class="pc bpc" id="L53" title="1 of 2 branches missed.">        if (rows.getFirst().length != 4) throw new IllegalArgumentException(&quot;EXPECTED_FOUR_LIGHT_COLUMNS&quot;);</span>
+<span class="fc" id="L54">        var lights = new ArrayList&lt;PhotometricDesign.Light&gt;();</span>
+<span class="fc" id="L55">        var ids = new java.util.HashSet&lt;String&gt;();</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">        for (var r : rows.subList(1, rows.size())) {</span>
+<span class="pc bpc" id="L57" title="2 of 4 branches missed.">            if (r[0].contains(&quot;=&quot;) || !ids.add(r[0])) throw new IllegalArgumentException(&quot;INVALID_LIGHT_ID&quot;);</span>
+<span class="fc" id="L58">            lights.add(new PhotometricDesign.Light(r[0], ExactRational.parse(r[1]), ExactRational.parse(r[2]), ExactRational.parse(r[3])));</span>
+<span class="fc" id="L59">        }</span>
+<span class="fc" id="L60">        return List.copyOf(lights);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

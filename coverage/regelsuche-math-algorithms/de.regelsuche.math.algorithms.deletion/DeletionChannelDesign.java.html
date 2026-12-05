@@ -88,7 +88,7 @@ public final class DeletionChannelDesign {
 <span class="fc" id="L88">        return work.check(sum);</span>
     }
 
-    private static boolean advance(int[] selected, int population) {
+    static boolean advance(int[] selected, int population) {
 <span class="fc" id="L92">        int i = selected.length - 1;</span>
 <span class="fc bfc" id="L93" title="All 4 branches covered.">        while (i &gt;= 0 &amp;&amp; selected[i] == population - selected.length + i) i--;</span>
 <span class="fc bfc" id="L94" title="All 2 branches covered.">        if (i &lt; 0) return false;</span>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>SmallRatio.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">SmallRatio.java</span></div><h1>SmallRatio.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+/** A nonzero reduced rational relation with a small signed numerator and positive denominator. */
+<span class="fc" id="L4">record SmallRatio(int numerator, int denominator) {</span>
+    private static final int LIMIT = 12;
+
+    /** Returns the closest admissible fraction within the relative tolerance, or null. */
+    static SmallRatio near(double ratio, double tolerance) {
+<span class="pc bpc" id="L9" title="1 of 4 branches missed.">        if (!Double.isFinite(ratio) || ratio == 0) return null;</span>
+<span class="fc" id="L10">        SmallRatio best = null;</span>
+<span class="fc" id="L11">        double bestError = Double.POSITIVE_INFINITY;</span>
+<span class="fc bfc" id="L12" title="All 2 branches covered.">        for (int denominator = 1; denominator &lt;= LIMIT; denominator++) {</span>
+<span class="fc" id="L13">            double rounded = Math.rint(ratio * denominator);</span>
+<span class="fc bfc" id="L14" title="All 4 branches covered.">            if (rounded == 0 || Math.abs(rounded) &gt; LIMIT) continue;</span>
+<span class="fc" id="L15">            double error = Math.abs(rounded / denominator - ratio) / Math.abs(ratio);</span>
+<span class="fc bfc" id="L16" title="All 4 branches covered.">            if (error &lt;= tolerance &amp;&amp; error &lt; bestError) {</span>
+                // Smaller denominators occur first, so ties retain the reduced fraction.
+<span class="fc" id="L18">                best = new SmallRatio((int) rounded, denominator);</span>
+<span class="fc" id="L19">                bestError = error;</span>
+            }
+        }
+<span class="fc" id="L22">        return best;</span>
+    }
+
+    double value() {
+<span class="fc" id="L26">        return (double) numerator / denominator;</span>
+    }
+
+    String expression() {
+<span class="fc bfc" id="L30" title="All 2 branches covered.">        return denominator == 1 ? Integer.toString(numerator) : &quot;(&quot; + numerator + &quot;/&quot; + denominator + &quot;)&quot;;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

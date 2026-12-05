@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>IntegerMeasurementDesign.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-measurement-core</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.measurement</a> &gt; <span class="el_source">IntegerMeasurementDesign.java</span></div><h1>IntegerMeasurementDesign.java</h1><pre class="source lang-java linenums">package de.regelsuche.measurement;
+
+import java.util.Arrays;
+import java.util.BitSet;
+import java.util.List;
+
+/** Exact probe selection for a finite catalogue of integer signatures with one class per row. */
+public final class IntegerMeasurementDesign {
+    private IntegerMeasurementDesign() {}
+
+    /** Minimum Chebyshev distance, number of exactly coincident unordered pairs and first worst pair. */
+<span class="fc" id="L12">    public record Score(long gap, long aliasedPairs, int first, int second) {}</span>
+
+    /** Probe indices in increasing order; candidates and work describe the complete search. */
+    public record Plan(List&lt;Integer&gt; selected, Score score, long candidates, long work) {
+<span class="fc" id="L16">        public Plan { selected = List.copyOf(selected); }</span>
+
+        /** A tie keeps the earlier plan, including when comparing different physical layouts. */
+        public boolean improves(Plan incumbent) {
+<span class="pc bpc" id="L20" title="2 of 4 branches missed.">            return incumbent == null || better(score, selected.size(), incumbent.score(), incumbent.selected.size());</span>
+        }
+    }
+
+    private static boolean better(Score candidate, int size, Score incumbent, int incumbentSize) {
+<span class="fc bfc" id="L25" title="All 4 branches covered.">        if (candidate.gap() != incumbent.gap()) return candidate.gap() &gt; incumbent.gap();</span>
+<span class="fc bfc" id="L26" title="All 4 branches covered.">        if (candidate.aliasedPairs() != incumbent.aliasedPairs()) return candidate.aliasedPairs() &lt; incumbent.aliasedPairs();</span>
+<span class="fc bfc" id="L27" title="All 2 branches covered.">        return size &lt; incumbentSize;</span>
+    }
+
+    /** Score the specified readouts; integers are widened before subtraction. */
+    public static Score score(int[][] rows, int[] selected) {
+<span class="fc" id="L32">        int width = width(rows);</span>
+<span class="fc" id="L33">        var seen = new BitSet();</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">        for (int c : selected) {</span>
+<span class="pc bpc" id="L35" title="2 of 6 branches missed.">            if (c &lt; 0 || c &gt;= width || seen.get(c)) throw new IllegalArgumentException(&quot;Invalid or duplicate column: &quot; + c);</span>
+<span class="fc" id="L36">            seen.set(c);</span>
+        }
+<span class="fc" id="L38">        return scoreColumns(rows, selected);</span>
+    }
+
+    private static int width(int[][] rows) {
+<span class="pc bpc" id="L42" title="1 of 2 branches missed.">        if (rows.length &lt; 2) throw new IllegalArgumentException(&quot;At least two states required&quot;);</span>
+<span class="fc" id="L43">        int width = rows[0].length;</span>
+<span class="fc bfc" id="L44" title="All 4 branches covered.">        for (var row : rows) if (row.length != width) throw new IllegalArgumentException(&quot;Ragged measurement table&quot;);</span>
+<span class="fc" id="L45">        return width;</span>
+    }
+
+    private static Score scoreColumns(int[][] rows, int[] selected) {
+<span class="fc" id="L49">        long minimum = Long.MAX_VALUE, aliases = 0;</span>
+<span class="fc" id="L50">        int first = 0, second = 1;</span>
+<span class="fc bfc" id="L51" title="All 4 branches covered.">        for (int i = 0; i &lt; rows.length; i++) for (int j = i + 1; j &lt; rows.length; j++) {</span>
+<span class="fc" id="L52">            long gap = 0;</span>
+<span class="fc bfc" id="L53" title="All 2 branches covered.">            for (int column : selected)</span>
+<span class="fc" id="L54">                gap = Math.max(gap, Math.abs((long) rows[i][column] - rows[j][column]));</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">            if (gap == 0) aliases++;</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">            if (gap &lt; minimum) {</span>
+<span class="fc" id="L57">                minimum = gap;</span>
+<span class="fc" id="L58">                first = i;</span>
+<span class="fc" id="L59">                second = j;</span>
+            }
+        }
+<span class="fc" id="L62">        return new Score(minimum, aliases, first, second);</span>
+    }
+
+    /**
+     * Maximize the minimum distance, minimize aliases, then minimize probe count. Remaining ties keep
+     * the first subset in increasing binary-mask order (column zero is the low bit). Each examined
+     * set costs one plus its cardinality per unordered pair. Work exhaustion throws before scoring
+     * the next plan, so a partial search never returns an optimum.
+     */
+    public static Plan search(int[][] rows, int maxColumns, long remainingWork) {
+<span class="fc" id="L72">        int width = width(rows);</span>
+<span class="pc bpc" id="L73" title="2 of 4 branches missed.">        if (maxColumns &lt; 0 || remainingWork &lt; 0) throw new IllegalArgumentException(&quot;Invalid measurement search budget&quot;);</span>
+<span class="fc" id="L74">        long pairs = (long) rows.length * (rows.length - 1) / 2;</span>
+<span class="fc" id="L75">        int[] best = new int[0];</span>
+<span class="fc" id="L76">        Score bestScore = null;</span>
+<span class="fc" id="L77">        long candidates = 0, work = 0;</span>
+<span class="fc" id="L78">        var mask = new BitSet();</span>
+        do {
+<span class="fc" id="L80">            int[] columns = mask.stream().toArray();</span>
+<span class="fc" id="L81">            long cost = 1L + columns.length;</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">            if (pairs &gt; (remainingWork - work) / cost) throw new IllegalArgumentException(&quot;Measurement search work limit reached&quot;);</span>
+<span class="fc" id="L83">            work += pairs * cost;</span>
+<span class="fc" id="L84">            candidates++;</span>
+<span class="fc" id="L85">            var score = scoreColumns(rows, columns);</span>
+<span class="fc bfc" id="L86" title="All 4 branches covered.">            if (bestScore == null || better(score, columns.length, bestScore, best.length)) {</span>
+<span class="fc" id="L87">                best = columns;</span>
+<span class="fc" id="L88">                bestScore = score;</span>
+            }
+<span class="fc bfc" id="L90" title="All 2 branches covered.">        } while (advance(mask, width, maxColumns));</span>
+<span class="fc" id="L91">        return new Plan(Arrays.stream(best).boxed().toList(), bestScore, candidates, work);</span>
+    }
+
+    /** Carry the low bit, skipping all over-budget supersets in one step. */
+    private static boolean advance(BitSet mask, int width, int maxColumns) {
+<span class="fc bfc" id="L96" title="All 2 branches covered.">        if (maxColumns == 0) return false;</span>
+<span class="fc bfc" id="L97" title="All 2 branches covered.">        int carry = mask.cardinality() &lt; maxColumns ? 0 : mask.nextSetBit(0);</span>
+<span class="fc" id="L98">        int next = mask.nextClearBit(carry);</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">        if (next &gt;= width) return false;</span>
+<span class="fc" id="L100">        mask.clear(carry, next);</span>
+<span class="fc" id="L101">        mask.set(next);</span>
+<span class="fc" id="L102">        return true;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

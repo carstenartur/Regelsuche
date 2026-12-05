@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ExactDesignSdk.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-optimization-sdk</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.sdk.optimization.design</a> &gt; <span class="el_source">ExactDesignSdk.java</span></div><h1>ExactDesignSdk.java</h1><pre class="source lang-java linenums">package de.regelsuche.sdk.optimization.design;
 
+import de.regelsuche.math.algorithms.deletion.CoupledMarkerDesign;
 import de.regelsuche.math.algorithms.deletion.DeletionChannelDesign;
 import de.regelsuche.math.algorithms.deletion.DeletionChannelReplay;
 import de.regelsuche.math.algorithms.deletion.SynchronizationMarkerSearch;
@@ -7,6 +8,7 @@ import de.regelsuche.math.algorithms.design.BalancedPairMasks;
 import de.regelsuche.math.algorithms.design.MeasurementDesign;
 import de.regelsuche.math.algorithms.design.MeasurementDesignVerifier;
 import de.regelsuche.math.algorithms.design.MeasurementGreedyBaseline;
+import de.regelsuche.math.algorithms.design.PhotometricDesign;
 import de.regelsuche.math.algorithms.editmetric.EditMetricEmbedding;
 import de.regelsuche.math.algorithms.editmetric.EditMetricIndex;
 import de.regelsuche.math.algorithms.editmetric.EditMetricVerifier;
@@ -27,98 +29,119 @@ public final class ExactDesignSdk {
     /** Optimal pair-flip-only plan for even-length balanced words on labeled positions. */
     public static BalancedPairMasks.Result&lt;BalancedPairMasks.Plan&gt; balancedPairPlan(int length,
             OptimizationBudget budget, CancellationToken cancellation) {
-<span class="fc" id="L30">        return BalancedPairMasks.optimalStar(length, limits(budget), cancellation::isCancelled);</span>
+<span class="fc" id="L32">        return BalancedPairMasks.optimalStar(length, limits(budget), cancellation::isCancelled);</span>
     }
 
     public static BalancedPairMasks.Result&lt;BalancedPairMasks.Classification&gt; classifyPairPlan(BalancedPairMasks.Plan plan,
             OptimizationBudget budget, CancellationToken cancellation) {
-<span class="fc" id="L35">        return BalancedPairMasks.classify(plan, limits(budget), cancellation::isCancelled);</span>
+<span class="fc" id="L37">        return BalancedPairMasks.classify(plan, limits(budget), cancellation::isCancelled);</span>
     }
 
     public static BalancedPairMasks.Result&lt;BalancedPairMasks.Decoding&gt; decodePairPlan(BalancedPairMasks.Plan plan,
             List&lt;Integer&gt; powers, OptimizationBudget budget, CancellationToken cancellation) {
-<span class="fc" id="L40">        return BalancedPairMasks.decode(plan, powers, limits(budget), cancellation::isCancelled);</span>
+<span class="fc" id="L42">        return BalancedPairMasks.decode(plan, powers, limits(budget), cancellation::isCancelled);</span>
     }
 
     /** Accepts optical masks, resistor networks or another finite measurement source. */
     public static MeasurementDesign.Report measurements(MeasurementDesign.Source source, MeasurementDesign.Request goal,
             OptimizationBudget budget, CancellationToken cancellation) {
-<span class="fc" id="L46">        return MeasurementDesign.search(source, goal, budget.maximumCandidates(), limits(budget), cancellation::isCancelled);</span>
+<span class="fc" id="L48">        return MeasurementDesign.search(source, goal, budget.maximumCandidates(), limits(budget), cancellation::isCancelled);</span>
     }
 
     /** Greedy coverage per cost on the same physical pairs and closed error intervals. */
     public static MeasurementGreedyBaseline.Result greedyMeasurements(MeasurementDesign.Source source,
             int maximumCost, ExactRational error, OptimizationBudget budget, CancellationToken cancellation) {
-<span class="fc" id="L52">        return MeasurementGreedyBaseline.search(source, maximumCost, error, limits(budget), cancellation::isCancelled);</span>
+<span class="fc" id="L54">        return MeasurementGreedyBaseline.search(source, maximumCost, error, limits(budget), cancellation::isCancelled);</span>
     }
 
     public static MeasurementDesignVerifier.Verification verifyMeasurements(MeasurementDesign.Source source,
             MeasurementDesign.Request goal, MeasurementDesign.Report report,
             OptimizationBudget budget, CancellationToken cancellation) {
-<span class="fc" id="L58">        return MeasurementDesignVerifier.verify(source, goal, report, budget.maximumCandidates(),</span>
-<span class="fc" id="L59">            limits(budget), cancellation::isCancelled);</span>
+<span class="fc" id="L60">        return MeasurementDesignVerifier.verify(source, goal, report, budget.maximumCandidates(),</span>
+<span class="fc" id="L61">            limits(budget), cancellation::isCancelled);</span>
     }
 
     /** Counts one candidate per codebook. Distance ties use the strongest MAP success. */
     public static DeletionChannelDesign.Result&lt;DeletionChannelDesign.Comparison&gt; codebooks(List&lt;String&gt; words,
             int size, ExactRational deletion, OptimizationBudget budget, CancellationToken cancellation) {
-<span class="fc" id="L65">        return DeletionChannelDesign.searchCodebooks(words, size, deletion, budget.maximumCandidates(),</span>
-<span class="fc" id="L66">            limits(budget), cancellation::isCancelled);</span>
+<span class="fc" id="L67">        return DeletionChannelDesign.searchCodebooks(words, size, deletion, budget.maximumCandidates(),</span>
+<span class="fc" id="L68">            limits(budget), cancellation::isCancelled);</span>
     }
 
     /** Counts one candidate per marker position, in addition to the unmarked control. */
     public static DeletionChannelDesign.Result&lt;SynchronizationMarkerSearch.Plan&gt; marker(List&lt;String&gt; words,
             char symbol, ExactRational deletion, OptimizationBudget budget, CancellationToken cancellation) {
-<span class="fc" id="L72">        return SynchronizationMarkerSearch.search(words, symbol, deletion, budget.maximumCandidates(),</span>
-<span class="fc" id="L73">            limits(budget), cancellation::isCancelled);</span>
+<span class="fc" id="L74">        return SynchronizationMarkerSearch.search(words, symbol, deletion, budget.maximumCandidates(),</span>
+<span class="fc" id="L75">            limits(budget), cancellation::isCancelled);</span>
     }
 
     /** Independently recomputes both MAP success and worst-pair total variation of the supplied codebook. */
     public static DeletionChannelDesign.Result&lt;DeletionChannelReplay.Scores&gt; replay(List&lt;String&gt; words,
             ExactRational deletion, OptimizationBudget budget, CancellationToken cancellation) {
-<span class="fc" id="L79">        return DeletionChannelReplay.evaluate(words, deletion, limits(budget), cancellation::isCancelled);</span>
+<span class="fc" id="L81">        return DeletionChannelReplay.evaluate(words, deletion, limits(budget), cancellation::isCancelled);</span>
     }
 
     public static EditMetricEmbedding.Result embedding(List&lt;String&gt; words, OptimizationBudget budget,
             CancellationToken cancellation) {
-<span class="fc" id="L84">        return EditMetricEmbedding.search(words, limits(budget), cancellation::isCancelled);</span>
+<span class="fc" id="L86">        return EditMetricEmbedding.search(words, limits(budget), cancellation::isCancelled);</span>
     }
 
     /** Returns a queryable index only after checking both primal and dual metric certificates. */
     public static EditMetricVerifier.Verification verifyEmbedding(List&lt;String&gt; words, EditMetricEmbedding.Certificate proof,
             OptimizationBudget budget, CancellationToken cancellation) {
-<span class="fc" id="L90">        return EditMetricVerifier.verify(words, proof, limits(budget), cancellation::isCancelled);</span>
+<span class="fc" id="L92">        return EditMetricVerifier.verify(words, proof, limits(budget), cancellation::isCancelled);</span>
     }
 
     /** Counts one candidate per exact subcatalog LP solved in the search for a smallest obstruction. */
     public static EditObstructionSearch.Result smallestObstruction(List&lt;String&gt; words, ExactRational maximumDistortion,
             OptimizationBudget budget, CancellationToken cancellation) {
-<span class="fc" id="L96">        return EditObstructionSearch.smallest(words, maximumDistortion, budget.maximumCandidates(),</span>
-<span class="fc" id="L97">            limits(budget), cancellation::isCancelled);</span>
+<span class="fc" id="L98">        return EditObstructionSearch.smallest(words, maximumDistortion, budget.maximumCandidates(),</span>
+<span class="fc" id="L99">            limits(budget), cancellation::isCancelled);</span>
     }
 
     public static EditObstructionVerifier.Verification verifyObstruction(List&lt;String&gt; words, ExactRational maximumDistortion,
             EditObstructionSearch.Evidence proof, OptimizationBudget budget, CancellationToken cancellation) {
-<span class="fc" id="L102">        return EditObstructionVerifier.verify(words, maximumDistortion, proof, limits(budget), cancellation::isCancelled);</span>
+<span class="fc" id="L104">        return EditObstructionVerifier.verify(words, maximumDistortion, proof, limits(budget), cancellation::isCancelled);</span>
     }
 
     public static EditMetricIndex.Query within(EditMetricIndex index, String query, int radius,
             OptimizationBudget budget, CancellationToken cancellation) {
-<span class="fc" id="L107">        return index.within(query, radius, limits(budget), cancellation::isCancelled);</span>
+<span class="fc" id="L109">        return index.within(query, radius, limits(budget), cancellation::isCancelled);</span>
     }
 
     public static SensorCheckDesign.Result sensorChecks(SensorCheckDesign.Problem source,
             OptimizationBudget budget, CancellationToken cancellation) {
-<span class="fc" id="L112">        return SensorCheckDesign.search(source, budget.maximumCandidates(), limits(budget), cancellation::isCancelled);</span>
+<span class="fc" id="L114">        return SensorCheckDesign.search(source, budget.maximumCandidates(), limits(budget), cancellation::isCancelled);</span>
     }
 
     public static SensorCheckVerifier.Verification verifySensorChecks(SensorCheckDesign.Problem source,
             SensorCheckDesign.Certificate proof, OptimizationBudget budget, CancellationToken cancellation) {
-<span class="fc" id="L117">        return SensorCheckVerifier.verify(source, proof, budget.maximumCandidates(), limits(budget), cancellation::isCancelled);</span>
+<span class="fc" id="L119">        return SensorCheckVerifier.verify(source, proof, budget.maximumCandidates(), limits(budget), cancellation::isCancelled);</span>
+    }
+
+    public static DeletionChannelDesign.Result&lt;CoupledMarkerDesign.Comparison&gt; pairedMarkers(List&lt;String&gt; words,
+            int size, ExactRational audioLoss, ExactRational lightLoss, OptimizationBudget budget, CancellationToken cancel) {
+<span class="nc" id="L124">        return CoupledMarkerDesign.search(words, size, audioLoss, lightLoss, budget.maximumCandidates(), limits(budget), cancel::isCancelled);</span>
+    }
+
+    public static DeletionChannelDesign.Result&lt;CoupledMarkerDesign.Decoding&gt; decodeMarkers(List&lt;CoupledMarkerDesign.Assignment&gt; events,
+            String audio, String light, ExactRational audioLoss, ExactRational lightLoss, OptimizationBudget budget, CancellationToken cancel) {
+<span class="nc" id="L129">        return CoupledMarkerDesign.decode(events, audio, light, audioLoss, lightLoss, limits(budget), cancel::isCancelled);</span>
+    }
+
+    public static PhotometricDesign.Result&lt;PhotometricDesign.Search&gt; lightPlans(List&lt;PhotometricDesign.Light&gt; lights,
+            OptimizationBudget budget, CancellationToken cancel) {
+<span class="nc" id="L134">        return PhotometricDesign.search(lights, budget.maximumCandidates(), limits(budget), cancel::isCancelled);</span>
+    }
+
+    public static PhotometricDesign.Result&lt;java.util.Optional&lt;PhotometricDesign.Bounds&gt;&gt; reconstructPhotometry(
+            List&lt;PhotometricDesign.Light&gt; selected, List&lt;ExactRational&gt; observed, ExactRational error,
+            OptimizationBudget budget, CancellationToken cancel) {
+<span class="nc" id="L140">        return PhotometricDesign.reconstruct(selected, observed, error, limits(budget), cancel::isCancelled);</span>
     }
 
     private static IterationLimits limits(OptimizationBudget budget) {
-<span class="fc" id="L121">        return new IterationLimits(budget.maximumWork(), budget.maximumStates(), budget.timeoutMillis());</span>
+<span class="fc" id="L144">        return new IterationLimits(budget.maximumWork(), budget.maximumStates(), budget.timeoutMillis());</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

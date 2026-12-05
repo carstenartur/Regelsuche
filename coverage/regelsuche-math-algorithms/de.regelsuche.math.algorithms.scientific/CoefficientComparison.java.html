@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>CoefficientComparison.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">CoefficientComparison.java</span></div><h1>CoefficientComparison.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.Objects;
+import java.util.Optional;
+
+/**
+ * Held-out comparison of a proposed coefficient restriction and the fit which generated it.
+ * Both models have predictions on both validation sets. A flag is true if the restricted
+ * fit's mean increase in squared error lies within one estimated standard error of the paired
+ * differences on that set. This descriptive check can also pass for a better restricted fit.
+ */
+public record CoefficientComparison(RankedEquation unrestricted, RankedEquation restricted,
+                                    boolean withinInteriorStandardError, boolean withinEdgeStandardError) {
+<span class="fc" id="L14">    public CoefficientComparison {</span>
+<span class="fc" id="L15">        Objects.requireNonNull(unrestricted, &quot;unrestricted&quot;);</span>
+<span class="fc" id="L16">        Objects.requireNonNull(restricted, &quot;restricted&quot;);</span>
+<span class="fc" id="L17">    }</span>
+
+    /** Whether the restricted fit meets the paired error criterion on both validation sets. */
+    public boolean withinOneStandardError() {
+<span class="fc bfc" id="L21" title="All 4 branches covered.">        return withinInteriorStandardError &amp;&amp; withinEdgeStandardError;</span>
+    }
+
+    /**
+     * Chooses a measurement from the caller's feasible coordinates for this particular model pair.
+     * The nonnegative absolute error is a bound on the discrepancy in target units. It can include
+     * instrument uncertainty and the prediction tolerance allowed for the application. It is not a
+     * standard deviation. Coordinates must have the same columns and units as the discovery input.
+     * The caller controls feasibility, including whether repeated measurements are allowed.
+     *
+     * @return the first feasible point maximizing half the prediction gap minus the bound, or empty
+     *         if the predictions are indistinguishable at every candidate
+     */
+    public Optional&lt;CoefficientMeasurement&gt; designMeasurement(double[][] feasibleInputs, double absoluteError) {
+<span class="fc" id="L35">        CoefficientMeasurement.checkError(absoluteError);</span>
+<span class="fc" id="L36">        return CoefficientMeasurement.choose(this, feasibleInputs, ignored -&gt; absoluteError);</span>
+    }
+
+    /**
+     * Uses an individual absolute error bound for each feasible coordinate, in the same order.
+     * A point is eligible when both forecasts are finite, their gap exceeds the rounding guard
+     * and the two closed error intervals are disjoint. Equal margins retain input order.
+     */
+    public Optional&lt;CoefficientMeasurement&gt; designMeasurement(double[][] feasibleInputs, double[] absoluteErrors) {
+<span class="fc" id="L45">        Objects.requireNonNull(feasibleInputs, &quot;feasibleInputs&quot;);</span>
+<span class="fc" id="L46">        Objects.requireNonNull(absoluteErrors, &quot;absoluteErrors&quot;);</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">        if (feasibleInputs.length != absoluteErrors.length) {</span>
+<span class="fc" id="L48">            throw new IllegalArgumentException(&quot;one absolute error bound is required per feasible point&quot;);</span>
+        }
+<span class="fc" id="L50">        return CoefficientMeasurement.choose(this, feasibleInputs, index -&gt; absoluteErrors[index]);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

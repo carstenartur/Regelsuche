@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>CoefficientBlocks.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">CoefficientBlocks.java</span></div><h1>CoefficientBlocks.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+
+/** Bounded proposals for disjoint groups of coefficients with primitive signed integer ratios. */
+final class CoefficientBlocks {
+    private static final double RATIO_TOLERANCE = 0.005;
+    private static final int MAX_WEIGHT = 12;
+
+    private CoefficientBlocks() {}
+
+<span class="fc" id="L15">    private record Edge(int left, int right, SmallRatio ratio, double deviation) {}</span>
+
+    static List&lt;int[][]&gt; candidates(double[] coefficients) {
+<span class="fc" id="L18">        List&lt;Edge&gt; edges = edges(coefficients);</span>
+<span class="fc bfc" id="L19" title="All 2 branches covered.">        if (edges.isEmpty()) return List.of();</span>
+<span class="fc" id="L20">        List&lt;int[]&gt; blocks = new ArrayList&lt;&gt;(Arrays.asList(independent(coefficients.length)));</span>
+<span class="fc" id="L21">        List&lt;int[][]&gt; path = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L22" title="All 2 branches covered.">        for (Edge edge : edges) {</span>
+<span class="fc" id="L23">            int[] left = containing(blocks, edge.left);</span>
+<span class="fc" id="L24">            int[] right = containing(blocks, edge.right);</span>
+<span class="fc bfc" id="L25" title="All 2 branches covered.">            if (left == right) continue;</span>
+<span class="fc" id="L26">            int[] merged = merge(left, right, edge);</span>
+<span class="fc bfc" id="L27" title="All 4 branches covered.">            if (merged == null || !consistent(merged, coefficients)) continue;</span>
+<span class="fc" id="L28">            blocks.set(blocks.indexOf(left), merged);</span>
+<span class="fc" id="L29">            blocks.remove(right);</span>
+<span class="fc" id="L30">            blocks.sort(Comparator.comparingInt(CoefficientBlocks::firstTerm));</span>
+            // Preserve the closest merges and the most constrained complete partition.
+<span class="fc bfc" id="L32" title="All 2 branches covered.">            if (path.size() == 4) path.removeLast();</span>
+<span class="fc" id="L33">            path.add(blocks.toArray(int[][]::new));</span>
+<span class="fc" id="L34">        }</span>
+<span class="fc" id="L35">        return path;</span>
+    }
+
+    static int[][] independent(int count) {
+<span class="fc" id="L39">        int[][] result = new int[count][count];</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">        for (int i = 0; i &lt; count; i++) result[i][i] = 1;</span>
+<span class="fc" id="L41">        return result;</span>
+    }
+
+    private static List&lt;Edge&gt; edges(double[] coefficients) {
+<span class="fc" id="L45">        List&lt;Edge&gt; edges = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">        for (int i = 0; i &lt; coefficients.length; i++) {</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">            for (int j = i + 1; j &lt; coefficients.length; j++) {</span>
+<span class="fc" id="L48">                double ratio = coefficients[j] / coefficients[i];</span>
+<span class="fc" id="L49">                SmallRatio near = SmallRatio.near(ratio, RATIO_TOLERANCE);</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">                if (near != null) {</span>
+<span class="fc" id="L51">                    double error = Math.abs(near.value() - ratio) / Math.abs(ratio);</span>
+<span class="fc" id="L52">                    edges.add(new Edge(i, j, near, Math.max(1e-12, error)));</span>
+                }
+            }
+        }
+<span class="fc" id="L56">        edges.sort(Comparator.comparingDouble(Edge::deviation)</span>
+<span class="fc" id="L57">                .thenComparingInt(e -&gt; Math.abs(e.ratio.numerator()) + e.ratio.denominator()));</span>
+<span class="fc" id="L58">        return edges;</span>
+    }
+
+    private static int[] containing(List&lt;int[]&gt; blocks, int term) {
+<span class="pc bpc" id="L62" title="1 of 4 branches missed.">        for (int[] block : blocks) if (block[term] != 0) return block;</span>
+<span class="nc" id="L63">        throw new IllegalStateException(&quot;term missing from coefficient partition&quot;);</span>
+    }
+
+    private static int firstTerm(int[] block) {
+<span class="pc bpc" id="L67" title="1 of 4 branches missed.">        for (int i = 0; i &lt; block.length; i++) if (block[i] != 0) return i;</span>
+<span class="nc" id="L68">        throw new IllegalStateException(&quot;empty coefficient block&quot;);</span>
+    }
+
+    private static int[] merge(int[] left, int[] right, Edge edge) {
+<span class="fc" id="L72">        int a = right[edge.right] * edge.ratio.denominator();</span>
+<span class="fc" id="L73">        int b = left[edge.left] * edge.ratio.numerator();</span>
+<span class="fc" id="L74">        int[] result = new int[left.length];</span>
+<span class="fc" id="L75">        int common = 0;</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">        for (int i = 0; i &lt; result.length; i++) {</span>
+<span class="fc" id="L77">            result[i] = a * left[i] + b * right[i];</span>
+<span class="fc" id="L78">            common = gcd(common, Math.abs(result[i]));</span>
+        }
+<span class="fc bfc" id="L80" title="All 2 branches covered.">        int divisor = result[firstTerm(result)] &lt; 0 ? -common : common;</span>
+<span class="fc bfc" id="L81" title="All 2 branches covered.">        for (int i = 0; i &lt; result.length; i++) {</span>
+<span class="fc" id="L82">            result[i] /= divisor;</span>
+<span class="fc bfc" id="L83" title="All 2 branches covered.">            if (Math.abs(result[i]) &gt; MAX_WEIGHT) return null;</span>
+        }
+<span class="fc" id="L85">        return result;</span>
+    }
+
+    private static boolean consistent(int[] weights, double[] coefficients) {
+<span class="fc" id="L89">        int first = firstTerm(weights);</span>
+<span class="fc" id="L90">        double scale = coefficients[first] / weights[first];</span>
+<span class="fc bfc" id="L91" title="All 2 branches covered.">        for (int i = first + 1; i &lt; weights.length; i++) {</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">            if (weights[i] != 0 &amp;&amp; Math.abs(scale * weights[i] - coefficients[i])</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">                    &gt; RATIO_TOLERANCE * Math.abs(coefficients[i])) return false;</span>
+        }
+<span class="fc" id="L95">        return true;</span>
+    }
+
+    private static int gcd(int a, int b) {
+<span class="fc bfc" id="L99" title="All 2 branches covered.">        while (b != 0) {</span>
+<span class="fc" id="L100">            int remainder = a % b;</span>
+<span class="fc" id="L101">            a = b;</span>
+<span class="fc" id="L102">            b = remainder;</span>
+<span class="fc" id="L103">        }</span>
+<span class="fc" id="L104">        return a;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

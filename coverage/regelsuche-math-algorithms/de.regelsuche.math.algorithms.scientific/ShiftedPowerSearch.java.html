@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ShiftedPowerSearch.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ShiftedPowerSearch.java</span></div><h1>ShiftedPowerSearch.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+/** Profiles a single continuous origin in a product of powers using only fitting observations. */
+final class ShiftedPowerSearch {
+    private static final int MAX_FEATURES = 8;
+    private static final int MAX_PROFILE_ROWS = 96;
+    private static final int REFINEMENTS = 35;
+    // Origin relative to the centre and half-range of the measured input, independent of units.
+<span class="fc" id="L13">    private static final double[] GRID = {-64, -12, -3, -1.25, -1.01, -.75, -.5, -.25,</span>
+            0, .25, .5, .75, 1.01, 1.25, 3, 12, 64};
+<span class="fc" id="L15">    private static final double GOLDEN = (Math.sqrt(5) - 1) / 2;</span>
+
+    private ShiftedPowerSearch() {}
+
+    static List&lt;EquationModel&gt; fit(double[][] x, double[] y) {
+<span class="fc bfc" id="L20" title="All 2 branches covered.">        if (x[0].length &gt; MAX_FEATURES) return List.of();</span>
+<span class="fc" id="L21">        var candidates = new ArrayList&lt;EquationModel&gt;();</span>
+<span class="fc bfc" id="L22" title="All 2 branches covered.">        for (int feature = 0; feature &lt; x[0].length; feature++) {</span>
+<span class="fc" id="L23">            Profile profile = Profile.of(x, y, feature);</span>
+<span class="fc bfc" id="L24" title="All 2 branches covered.">            if (profile == null) continue;</span>
+<span class="fc" id="L25">            double origin = profile.bestOrigin();</span>
+<span class="fc" id="L26">            double shift = -(profile.center + profile.halfRange * origin);</span>
+<span class="pc bpc" id="L27" title="2 of 4 branches missed.">            if (!Double.isFinite(shift) || shift == 0) continue;</span>
+<span class="fc" id="L28">            candidates.addAll(PowerProductSearch.fitShifted(x, y, feature, shift));</span>
+        }
+<span class="fc" id="L30">        return List.copyOf(candidates);</span>
+    }
+
+<span class="fc" id="L33">    private record Profile(double center, double halfRange, double[] coordinate, double[][] nuisance, double[] response) {</span>
+        static Profile of(double[][] x, double[] y, int feature) {
+<span class="fc" id="L35">            double minimum = Double.POSITIVE_INFINITY;</span>
+<span class="fc" id="L36">            double maximum = Double.NEGATIVE_INFINITY;</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">            for (double[] row : x) {</span>
+<span class="fc" id="L38">                minimum = Math.min(minimum, row[feature]);</span>
+<span class="fc" id="L39">                maximum = Math.max(maximum, row[feature]);</span>
+            }
+<span class="fc" id="L41">            double half = maximum * .5 - minimum * .5;</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">            if (!(half &gt; 0)) return null;</span>
+<span class="fc" id="L43">            double center = minimum * .5 + maximum * .5;</span>
+<span class="fc" id="L44">            int samples = Math.min(MAX_PROFILE_ROWS, x.length);</span>
+<span class="fc" id="L45">            double[] coords = new double[samples];</span>
+<span class="fc" id="L46">            double[] response = new double[samples];</span>
+<span class="fc" id="L47">            double[][] nuisance = new double[x[0].length - 1][samples];</span>
+<span class="fc" id="L48">            int count = 0;</span>
+<span class="fc bfc" id="L49" title="All 2 branches covered.">            for (int i = 0; i &lt; samples; i++) {</span>
+<span class="fc" id="L50">                int row = (int) ((long) i * (x.length - 1) / (samples - 1));</span>
+<span class="pc bpc" id="L51" title="1 of 2 branches missed.">                if (y[row] == 0) continue;</span>
+<span class="fc" id="L52">                int j = 0;</span>
+<span class="fc bfc" id="L53" title="All 2 branches covered.">                for (int c = 0; c &lt; x[row].length; c++) {</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">                    if (c == feature) continue;</span>
+<span class="pc bpc" id="L55" title="1 of 2 branches missed.">                    if (x[row][c] == 0) break;</span>
+<span class="fc" id="L56">                    nuisance[j++][count] = Math.log(Math.abs(x[row][c]));</span>
+                }
+<span class="pc bpc" id="L58" title="1 of 2 branches missed.">                if (j &lt; nuisance.length) continue;</span>
+<span class="fc" id="L59">                coords[count] = (x[row][feature] - center) / half;</span>
+<span class="fc" id="L60">                response[count] = Math.log(Math.abs(y[row]));</span>
+<span class="fc" id="L61">                count++;</span>
+            }
+<span class="pc bpc" id="L63" title="1 of 2 branches missed.">            if (count &lt; Math.max(8, nuisance.length + 4)) return null;</span>
+<span class="fc" id="L64">            response = Arrays.copyOf(response, count);</span>
+<span class="fc" id="L65">            subtractMean(response);</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">            for (int j = 0; j &lt; nuisance.length; j++) {</span>
+<span class="fc" id="L67">                nuisance[j] = Arrays.copyOf(nuisance[j], count);</span>
+<span class="fc" id="L68">                subtractMean(nuisance[j]);</span>
+            }
+<span class="fc" id="L70">            return new Profile(center, half, Arrays.copyOf(coords, count), nuisance, response);</span>
+        }
+
+        /** Nuisance powers and the response scale are refitted for every trial origin. */
+        double loss(double origin) {
+<span class="fc" id="L75">            double[] shifted = new double[coordinate.length];</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">            for (int r = 0; r &lt; shifted.length; r++) {</span>
+<span class="fc" id="L77">                shifted[r] = Math.log(Math.abs(coordinate[r] - origin));</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">                if (!Double.isFinite(shifted[r])) return Double.POSITIVE_INFINITY;</span>
+            }
+<span class="fc" id="L80">            subtractMean(shifted);</span>
+<span class="fc" id="L81">            double[][] design = new double[nuisance.length + 1][];</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">            for (int j = 0; j &lt; nuisance.length; j++) design[j] = nuisance[j].clone();</span>
+<span class="fc" id="L83">            design[nuisance.length] = shifted.clone();</span>
+<span class="fc" id="L84">            double[] slopes = CenteredLeastSquares.solve(design, response.clone());</span>
+<span class="fc" id="L85">            double loss = 0;</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">            for (int r = 0; r &lt; response.length; r++) {</span>
+<span class="fc" id="L87">                double residual = response[r] - slopes[nuisance.length] * shifted[r];</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">                for (int j = 0; j &lt; nuisance.length; j++) residual -= slopes[j] * nuisance[j][r];</span>
+<span class="fc" id="L89">                loss += residual * residual;</span>
+            }
+<span class="pc bpc" id="L91" title="1 of 2 branches missed.">            return Double.isFinite(loss) ? loss : Double.POSITIVE_INFINITY;</span>
+        }
+
+        double bestOrigin() {
+<span class="fc" id="L95">            int best = 0;</span>
+<span class="fc" id="L96">            double score = Double.POSITIVE_INFINITY;</span>
+<span class="fc bfc" id="L97" title="All 2 branches covered.">            for (int i = 0; i &lt; GRID.length; i++) {</span>
+<span class="fc" id="L98">                double error = loss(GRID[i]);</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">                if (error &lt; score) {</span>
+<span class="fc" id="L100">                    best = i;</span>
+<span class="fc" id="L101">                    score = error;</span>
+                }
+            }
+<span class="pc bpc" id="L104" title="1 of 2 branches missed.">            if (!Double.isFinite(score)) return Double.NaN;</span>
+<span class="fc" id="L105">            double low = GRID[Math.max(0, best - 1)];</span>
+<span class="fc" id="L106">            double high = GRID[Math.min(GRID.length - 1, best + 1)];</span>
+<span class="fc" id="L107">            double a = high - GOLDEN * (high - low);</span>
+<span class="fc" id="L108">            double b = low + GOLDEN * (high - low);</span>
+<span class="fc" id="L109">            double fa = loss(a);</span>
+<span class="fc" id="L110">            double fb = loss(b);</span>
+<span class="fc bfc" id="L111" title="All 2 branches covered.">            for (int i = 0; i &lt; REFINEMENTS; i++) {</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">                if (fa &lt;= fb) {</span>
+<span class="fc" id="L113">                    high = b;</span>
+<span class="fc" id="L114">                    b = a;</span>
+<span class="fc" id="L115">                    fb = fa;</span>
+<span class="fc" id="L116">                    a = high - GOLDEN * (high - low);</span>
+<span class="fc" id="L117">                    fa = loss(a);</span>
+                } else {
+<span class="fc" id="L119">                    low = a;</span>
+<span class="fc" id="L120">                    a = b;</span>
+<span class="fc" id="L121">                    fa = fb;</span>
+<span class="fc" id="L122">                    b = low + GOLDEN * (high - low);</span>
+<span class="fc" id="L123">                    fb = loss(b);</span>
+                }
+            }
+<span class="pc bpc" id="L126" title="1 of 2 branches missed.">            if (score &lt;= Math.min(fa, fb)) return GRID[best];</span>
+<span class="fc bfc" id="L127" title="All 2 branches covered.">            return fa &lt; fb ? a : b;</span>
+        }
+    }
+
+    private static void subtractMean(double[] values) {
+<span class="fc" id="L132">        double origin = values[0];</span>
+<span class="fc" id="L133">        double sum = 0;</span>
+<span class="fc bfc" id="L134" title="All 2 branches covered.">        for (double value : values) sum += value - origin;</span>
+<span class="fc" id="L135">        double centeredMean = sum / values.length;</span>
+<span class="fc bfc" id="L136" title="All 2 branches covered.">        for (int i = 0; i &lt; values.length; i++) values[i] = (values[i] - origin) - centeredMean;</span>
+<span class="fc" id="L137">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

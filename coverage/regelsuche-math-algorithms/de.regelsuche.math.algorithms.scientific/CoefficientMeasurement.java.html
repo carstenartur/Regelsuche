@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>CoefficientMeasurement.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">CoefficientMeasurement.java</span></div><h1>CoefficientMeasurement.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.math.BigDecimal;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.IntToDoubleFunction;
+
+/**
+ * A proposed measurement with two frozen predictions and a bounded-error comparison on the response scale.
+ * Inputs, predictions and the bound are in the caller's units. Compatibility concerns these predictions
+ * at this point; the choice does not assign probabilities to equations or update any model coefficients.
+ */
+public record CoefficientMeasurement(CoefficientComparison comparison, int candidateIndex, List&lt;Double&gt; inputs,
+                                     double unrestrictedPrediction, double restrictedPrediction, double absoluteError) {
+<span class="fc" id="L17">    public CoefficientMeasurement {</span>
+<span class="fc" id="L18">        Objects.requireNonNull(comparison, &quot;comparison&quot;);</span>
+<span class="fc" id="L19">        inputs = List.copyOf(inputs);</span>
+<span class="fc bfc" id="L20" title="All 8 branches covered.">        if (candidateIndex &lt; 0 || inputs.isEmpty() || inputs.stream().anyMatch(v -&gt; !Double.isFinite(v))) {</span>
+<span class="fc" id="L21">            throw new IllegalArgumentException(&quot;a nonnegative candidate index and finite coordinates are required&quot;);</span>
+        }
+<span class="fc" id="L23">        checkError(absoluteError);</span>
+<span class="fc bfc" id="L24" title="All 2 branches covered.">        if (Separation.at(unrestrictedPrediction, restrictedPrediction, absoluteError) == null) {</span>
+<span class="fc" id="L25">            throw new IllegalArgumentException(&quot;the model predictions must resolve two disjoint error intervals&quot;);</span>
+        }
+<span class="fc" id="L27">    }</span>
+
+    /** Compatibility of a reading with the closed error intervals around both predictions. */
+<span class="fc" id="L30">    public enum Agreement {</span>
+<span class="fc" id="L31">        RESTRICTED_ONLY, UNRESTRICTED_ONLY, BOTH, NEITHER</span>
+    }
+
+    /** Classifies the reading using the same absolute bound as the design. */
+    public Agreement assess(double observed) {
+<span class="fc" id="L36">        return assess(observed, absoluteError);</span>
+    }
+
+    /** Classifies the reading using its actual error bound, which may differ from the planned bound. */
+    public Agreement assess(double observed, double actualAbsoluteError) {
+<span class="fc" id="L41">        return assess(unrestrictedPrediction, restrictedPrediction, observed, actualAbsoluteError);</span>
+    }
+
+    /** Compares a reading with any two finite predictions, including at a less discriminating control point. */
+    public static Agreement assess(double unrestricted, double restricted, double observed, double absoluteError) {
+<span class="fc" id="L46">        checkError(absoluteError);</span>
+<span class="fc bfc" id="L47" title="All 6 branches covered.">        if (!Double.isFinite(unrestricted) || !Double.isFinite(restricted) || !Double.isFinite(observed)) {</span>
+<span class="fc" id="L48">            throw new IllegalArgumentException(&quot;both predictions and the reading must be finite&quot;);</span>
+        }
+<span class="fc" id="L50">        boolean free = compatible(unrestricted, observed, absoluteError);</span>
+<span class="fc" id="L51">        boolean linked = compatible(restricted, observed, absoluteError);</span>
+<span class="fc bfc" id="L52" title="All 4 branches covered.">        if (free) return linked ? Agreement.BOTH : Agreement.UNRESTRICTED_ONLY;</span>
+<span class="fc bfc" id="L53" title="All 2 branches covered.">        return linked ? Agreement.RESTRICTED_ONLY : Agreement.NEITHER;</span>
+    }
+
+    private static boolean compatible(double prediction, double observed, double bound) {
+<span class="fc" id="L57">        double difference = Math.abs(prediction - observed);</span>
+<span class="fc bfc" id="L58" title="All 4 branches covered.">        if (difference != bound) return difference &lt; bound;</span>
+        // A rounded subtraction can land exactly on the boundary from either side.
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        return exactGap(prediction, observed).compareTo(new BigDecimal(bound)) &lt;= 0;</span>
+    }
+
+    static Optional&lt;CoefficientMeasurement&gt; choose(CoefficientComparison pair, double[][] points,
+                                                   IntToDoubleFunction errorAt) {
+<span class="fc" id="L65">        Objects.requireNonNull(points, &quot;feasibleInputs&quot;);</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">        if (points.length == 0) return Optional.empty();</span>
+<span class="fc bfc" id="L67" title="All 4 branches covered.">        if (points[0] == null || points[0].length == 0) {</span>
+<span class="fc" id="L68">            throw new IllegalArgumentException(&quot;feasible points must have at least one feature&quot;);</span>
+        }
+<span class="fc" id="L70">        int features = points[0].length;</span>
+<span class="fc" id="L71">        int bestIndex = -1;</span>
+<span class="fc" id="L72">        Separation best = null;</span>
+<span class="fc bfc" id="L73" title="All 2 branches covered.">        for (int i = 0; i &lt; points.length; i++) {</span>
+<span class="fc" id="L74">            double[] point = points[i];</span>
+<span class="fc bfc" id="L75" title="All 6 branches covered.">            if (point == null || point.length != features || !Arrays.stream(point).allMatch(Double::isFinite)) {</span>
+<span class="fc" id="L76">                throw new IllegalArgumentException(&quot;inconsistent or nonfinite feasible point at row &quot; + i);</span>
+            }
+<span class="fc" id="L78">            double error = errorAt.applyAsDouble(i);</span>
+<span class="fc" id="L79">            checkError(error);</span>
+<span class="fc" id="L80">            double free = pair.unrestricted().model().predict(point);</span>
+<span class="fc" id="L81">            double linked = pair.restricted().model().predict(point);</span>
+<span class="fc" id="L82">            Separation separation = Separation.at(free, linked, error);</span>
+<span class="fc bfc" id="L83" title="All 6 branches covered.">            if (separation != null &amp;&amp; (best == null || separation.exceeds(best))) {</span>
+<span class="fc" id="L84">                bestIndex = i;</span>
+<span class="fc" id="L85">                best = separation;</span>
+            }
+        }
+<span class="fc bfc" id="L88" title="All 2 branches covered.">        if (best == null) return Optional.empty();</span>
+<span class="fc" id="L89">        return Optional.of(new CoefficientMeasurement(pair, bestIndex, Arrays.stream(points[bestIndex]).boxed().toList(),</span>
+                best.free, best.linked, best.error));
+    }
+
+    static void checkError(double error) {
+<span class="fc bfc" id="L94" title="All 4 branches covered.">        if (!Double.isFinite(error) || error &lt; 0) {</span>
+<span class="fc" id="L95">            throw new IllegalArgumentException(&quot;absolute error must be finite and nonnegative&quot;);</span>
+        }
+<span class="fc" id="L97">    }</span>
+
+    /** Outward-rounded bounds on |free-linked| - 2*error; exact arithmetic settles ambiguous comparisons. */
+<span class="fc" id="L100">    private record Separation(double free, double linked, double error, double lower, double upper) {</span>
+        static Separation at(double free, double linked, double error) {
+<span class="fc bfc" id="L102" title="All 4 branches covered.">            if (!Double.isFinite(free) || !Double.isFinite(linked)) return null;</span>
+<span class="fc" id="L103">            double gap = Math.abs(free - linked);</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">            if (gap &lt;= 32 * Math.max(Math.ulp(free), Math.ulp(linked))) return null;</span>
+<span class="fc" id="L105">            double twiceError = 2 * error;</span>
+<span class="fc bfc" id="L106" title="All 2 branches covered.">            if (gap &lt; twiceError) return null;</span>
+            // Doubling a finite bound is exact unless it overflows. With opposing large
+            // predictions both gap and twiceError can overflow, requiring exact arithmetic.
+<span class="fc" id="L109">            double lower = Math.nextDown(Math.nextDown(gap) - twiceError);</span>
+<span class="fc" id="L110">            double upper = Math.nextUp(Math.nextUp(gap) - twiceError);</span>
+<span class="fc" id="L111">            var separation = new Separation(free, linked, error, lower, upper);</span>
+<span class="fc bfc" id="L112" title="All 4 branches covered.">            if (lower &gt; 0 || separation.exact().signum() &gt; 0) return separation;</span>
+<span class="fc" id="L113">            return null;</span>
+        }
+
+        boolean exceeds(Separation previous) {
+<span class="fc bfc" id="L117" title="All 2 branches covered.">            if (lower &gt; previous.upper) return true;</span>
+<span class="fc bfc" id="L118" title="All 2 branches covered.">            if (upper &lt;= previous.lower) return false;</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">            return exact().compareTo(previous.exact()) &gt; 0;</span>
+        }
+
+        BigDecimal exact() {
+<span class="fc" id="L123">            return exactGap(free, linked).subtract(new BigDecimal(error).multiply(BigDecimal.TWO));</span>
+        }
+    }
+
+    private static BigDecimal exactGap(double first, double second) {
+<span class="fc" id="L128">        return new BigDecimal(first).subtract(new BigDecimal(second)).abs();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

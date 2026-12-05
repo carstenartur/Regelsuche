@@ -1,0 +1,302 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>SparseRationalSearch.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">SparseRationalSearch.java</span></div><h1>SparseRationalSearch.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.function.BiConsumer;
+
+/** Implicit polynomial regression for sparse quotients and their single-valued square roots. */
+final class SparseRationalSearch {
+    private static final int SCREEN_ROWS = 192;
+    private static final int MAX_COLUMNS = 64;
+    private static final int MAX_TERMS = 10;
+<span class="fc" id="L14">    private static final int[][] DEGREES = {{1, 1}, {2, 1}, {1, 2}, {2, 2}, {3, 1}, {1, 3}, {3, 2}, {2, 3}, {3, 3}};</span>
+<span class="fc" id="L15">    private static final double[] CUTS = {1e-9, 3e-4, 0.015, 0.08};</span>
+
+    private SparseRationalSearch() {}
+
+    static List&lt;EquationModel&gt; fit(double[][] x, double[] y) {
+<span class="fc" id="L20">        return fit(x, y, (free, linked) -&gt; {});</span>
+    }
+
+    static List&lt;EquationModel&gt; fit(double[][] x, double[] y, BiConsumer&lt;EquationModel, EquationModel&gt; link) {
+<span class="pc bpc" id="L24" title="1 of 4 branches missed.">        if (x.length &lt; 12 || x[0].length &gt; 12) return List.of();</span>
+<span class="fc" id="L25">        List&lt;Term&gt; terms = dictionary(x);</span>
+<span class="fc bfc" id="L26" title="All 2 branches covered.">        if (terms.isEmpty()) return List.of();</span>
+<span class="fc" id="L27">        double scale = 0;</span>
+<span class="fc" id="L28">        boolean positive = true;</span>
+<span class="fc" id="L29">        boolean negative = true;</span>
+<span class="fc bfc" id="L30" title="All 2 branches covered.">        for (double value : y) {</span>
+<span class="fc" id="L31">            scale = Math.max(scale, Math.abs(value));</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">            positive &amp;= value &gt;= 0;</span>
+<span class="fc bfc" id="L33" title="All 2 branches covered.">            negative &amp;= value &lt;= 0;</span>
+        }
+<span class="pc bpc" id="L35" title="1 of 2 branches missed.">        if (scale == 0) return List.of();</span>
+
+<span class="fc" id="L37">        double[][] values = new double[terms.size()][x.length];</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        for (int j = 0; j &lt; terms.size(); j++) {</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">            for (int i = 0; i &lt; x.length; i++) values[j][i] = terms.get(j).value(x[i]);</span>
+        }
+<span class="fc" id="L41">        var result = new ArrayList&lt;EquationModel&gt;();</span>
+<span class="fc" id="L42">        double[] response = new double[y.length];</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">        for (int i = 0; i &lt; y.length; i++) response[i] = y[i] / scale;</span>
+<span class="fc" id="L44">        var sink = new Candidates(x, result, link);</span>
+<span class="fc" id="L45">        search(terms, values, response, scale, 0, sink);</span>
+<span class="fc bfc" id="L46" title="All 4 branches covered.">        if (positive || negative) {</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">            for (int i = 0; i &lt; response.length; i++) response[i] *= response[i];</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">            search(terms, values, response, scale, positive ? 1 : -1, sink);</span>
+        }
+<span class="fc" id="L50">        return result;</span>
+    }
+
+<span class="fc" id="L53">    record Axis(int index, double origin, double scale) {</span>
+        double value(double[] x) {
+<span class="fc" id="L55">            return (x[index] - origin) / scale;</span>
+        }
+
+        String expression() {
+<span class="fc" id="L59">            String text = &quot;x&quot; + index;</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">            if (origin != 0) text = &quot;(&quot; + text + &quot;-(&quot; + origin + &quot;))&quot;;</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">            return scale == 1 ? text : &quot;(&quot; + text + &quot;/&quot; + scale + &quot;)&quot;;</span>
+        }
+    }
+
+<span class="fc" id="L65">    record Term(Axis a, Axis b, Axis c) {</span>
+<span class="fc bfc" id="L66" title="All 4 branches covered.">        int degree() { return c != null ? 3 : b != null ? 2 : 1; }</span>
+
+        double value(double[] x) {
+<span class="fc" id="L69">            double v = a.value(x);</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">            if (b != null) v *= b.value(x);</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">            if (c != null) v *= c.value(x);</span>
+<span class="fc" id="L72">            return v;</span>
+        }
+
+        String expression() {
+<span class="fc" id="L76">            String text = a.expression();</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">            if (b != null) text += &quot;*&quot; + b.expression();</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">            if (c != null) text += &quot;*&quot; + c.expression();</span>
+<span class="fc" id="L79">            return text;</span>
+        }
+    }
+
+    private static List&lt;Term&gt; dictionary(double[][] x) {
+<span class="fc" id="L84">        var axes = axes(x);</span>
+<span class="fc" id="L85">        var terms = new ArrayList&lt;Term&gt;();</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">        for (Axis a : axes) terms.add(new Term(a, null, null));</span>
+<span class="fc bfc" id="L87" title="All 2 branches covered.">        for (int i = 0; i &lt; axes.size(); i++) {</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">            for (int j = i; j &lt; axes.size(); j++) terms.add(new Term(axes.get(i), axes.get(j), null));</span>
+        }
+<span class="pc bpc" id="L90" title="1 of 2 branches missed.">        if (terms.size() &lt; MAX_COLUMNS) appendCubics(axes, terms);</span>
+<span class="fc" id="L91">        return terms;</span>
+    }
+
+    private static List&lt;Axis&gt; axes(double[][] x) {
+<span class="fc" id="L95">        var axes = new ArrayList&lt;Axis&gt;();</span>
+<span class="fc bfc" id="L96" title="All 2 branches covered.">        for (int j = 0; j &lt; x[0].length; j++) {</span>
+<span class="fc" id="L97">            double low = x[0][j];</span>
+<span class="fc" id="L98">            double high = low;</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">            for (double[] row : x) {</span>
+<span class="fc" id="L100">                low = Math.min(low, row[j]);</span>
+<span class="fc" id="L101">                high = Math.max(high, row[j]);</span>
+            }
+<span class="fc bfc" id="L103" title="All 2 branches covered.">            if (low == high) continue;</span>
+<span class="fc" id="L104">            double magnitude = Math.max(Math.abs(low), Math.abs(high));</span>
+            // Center strongly translated units before forming powers. The half-sum avoids overflow.
+<span class="fc bfc" id="L106" title="All 2 branches covered.">            double origin = high - low &lt; 0.03 * magnitude ? low * 0.5 + high * 0.5 : 0;</span>
+<span class="fc" id="L107">            magnitude = Math.max(Math.abs(low - origin), Math.abs(high - origin));</span>
+<span class="fc" id="L108">            double unit = Math.scalb(1.0, Math.getExponent(magnitude));</span>
+<span class="fc" id="L109">            axes.add(new Axis(j, origin, unit));</span>
+        }
+<span class="fc" id="L111">        return axes;</span>
+    }
+
+    private static void appendCubics(List&lt;Axis&gt; axes, List&lt;Term&gt; terms) {
+<span class="fc bfc" id="L115" title="All 2 branches covered.">        for (int i = 0; i &lt; axes.size(); i++) {</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">            for (int j = i; j &lt; axes.size(); j++) {</span>
+<span class="fc bfc" id="L117" title="All 2 branches covered.">                for (int k = j; k &lt; axes.size(); k++) terms.add(new Term(axes.get(i), axes.get(j), axes.get(k)));</span>
+            }
+        }
+<span class="fc" id="L120">    }</span>
+
+<span class="fc" id="L122">    private record Regression(double intercept, double[] slopes) {}</span>
+
+    private static void search(List&lt;Term&gt; terms, double[][] values, double[] y, double scale, int rootSign,
+                               Candidates sink) {
+<span class="fc" id="L126">        var screen = Screen.of(values, y);</span>
+<span class="fc" id="L127">        var considered = new HashSet&lt;List&lt;Integer&gt;&gt;();</span>
+<span class="fc bfc" id="L128" title="All 2 branches covered.">        for (int[] degree : DEGREES) {</span>
+<span class="fc" id="L129">            List&lt;Integer&gt; columns = eligible(terms, degree);</span>
+<span class="pc bpc" id="L130" title="1 of 2 branches missed.">            if (columns.size() &gt; Math.min(MAX_COLUMNS, screen.sample.length / 3)) continue;</span>
+<span class="fc" id="L131">            Regression initial = regress(screen.columns, columns, screen.sample);</span>
+<span class="fc bfc" id="L132" title="All 2 branches covered.">            for (List&lt;Integer&gt; support : supports(columns, initial.slopes, rootSign)) {</span>
+<span class="fc bfc" id="L133" title="All 2 branches covered.">                if (considered.add(support)) {</span>
+<span class="fc" id="L134">                    Regression fit = refit(values, support, y);</span>
+<span class="fc" id="L135">                    Fitted fitted = model(terms, values, support, fit, scale, rootSign);</span>
+<span class="pc bpc" id="L136" title="1 of 2 branches missed.">                    if (fitted != null) sink.add(fitted, y);</span>
+                }
+<span class="fc" id="L138">            }</span>
+        }
+<span class="fc" id="L140">    }</span>
+
+<span class="fc" id="L142">    private record Screen(double[][] columns, double[] sample) {</span>
+        static Screen of(double[][] values, double[] y) {
+<span class="fc" id="L144">            int n = Math.min(y.length, SCREEN_ROWS);</span>
+<span class="fc" id="L145">            double[] sample = new double[n];</span>
+<span class="fc" id="L146">            double[][] columns = new double[values.length * 2][n];</span>
+<span class="fc bfc" id="L147" title="All 2 branches covered.">            for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L148">                int row = (int) ((long) i * y.length / n);</span>
+<span class="fc" id="L149">                sample[i] = y[row];</span>
+<span class="fc bfc" id="L150" title="All 2 branches covered.">                for (int j = 0; j &lt; values.length; j++) {</span>
+<span class="fc" id="L151">                    columns[2 * j][i] = values[j][row];</span>
+<span class="fc" id="L152">                    columns[2 * j + 1][i] = denominatorColumn(values[j], row, y[row]);</span>
+                }
+            }
+<span class="fc" id="L155">            return new Screen(columns, sample);</span>
+        }
+    }
+
+    // Q at the first fitting point equals 1. This also permits Q(0) = 0.
+    private static double denominatorColumn(double[] feature, int row, double y) {
+<span class="fc" id="L161">        return -y * (feature[row] - feature[0]);</span>
+    }
+
+    private static List&lt;Integer&gt; eligible(List&lt;Term&gt; terms, int[] degree) {
+<span class="fc" id="L165">        var columns = new ArrayList&lt;Integer&gt;();</span>
+<span class="fc bfc" id="L166" title="All 2 branches covered.">        for (int j = 0; j &lt; terms.size(); j++) {</span>
+<span class="fc bfc" id="L167" title="All 2 branches covered.">            if (terms.get(j).degree() &lt;= degree[0]) columns.add(2 * j);</span>
+<span class="fc bfc" id="L168" title="All 2 branches covered.">            if (terms.get(j).degree() &lt;= degree[1]) columns.add(2 * j + 1);</span>
+        }
+<span class="fc" id="L170">        return columns;</span>
+    }
+
+    private static List&lt;List&lt;Integer&gt;&gt; supports(List&lt;Integer&gt; columns, double[] slopes, int rootSign) {
+<span class="fc" id="L174">        double largest = Arrays.stream(slopes).map(Math::abs).max().orElse(0);</span>
+<span class="pc bpc" id="L175" title="2 of 4 branches missed.">        if (!Double.isFinite(largest) || largest == 0) return List.of();</span>
+<span class="fc" id="L176">        var supports = new ArrayList&lt;List&lt;Integer&gt;&gt;();</span>
+<span class="fc bfc" id="L177" title="All 2 branches covered.">        for (double cut : CUTS) {</span>
+<span class="fc" id="L178">            var selected = new ArrayList&lt;Integer&gt;();</span>
+<span class="fc bfc" id="L179" title="All 2 branches covered.">            for (int k = 0; k &lt; slopes.length; k++) {</span>
+<span class="fc bfc" id="L180" title="All 2 branches covered.">                if (Math.abs(slopes[k]) &gt; cut * largest) selected.add(columns.get(k));</span>
+            }
+<span class="pc bpc" id="L182" title="1 of 6 branches missed.">            if (!selected.isEmpty() &amp;&amp; selected.size() &lt;= MAX_TERMS</span>
+<span class="fc bfc" id="L183" title="All 4 branches covered.">                    &amp;&amp; (rootSign != 0 || selected.stream().anyMatch(c -&gt; c % 2 != 0))) {</span>
+<span class="fc" id="L184">                supports.add(selected);</span>
+            }
+        }
+<span class="fc" id="L187">        return supports;</span>
+    }
+
+    private static Regression refit(double[][] values, List&lt;Integer&gt; support, double[] y) {
+<span class="fc" id="L191">        double[][] full = new double[support.size()][y.length];</span>
+<span class="fc bfc" id="L192" title="All 2 branches covered.">        for (int k = 0; k &lt; support.size(); k++) {</span>
+<span class="fc" id="L193">            int column = support.get(k);</span>
+<span class="fc" id="L194">            double[] feature = values[column / 2];</span>
+<span class="fc bfc" id="L195" title="All 2 branches covered.">            for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="fc bfc" id="L196" title="All 2 branches covered.">                full[k][i] = column % 2 == 0 ? feature[i] : denominatorColumn(feature, i, y[i]);</span>
+            }
+        }
+<span class="fc" id="L199">        return solve(full, y);</span>
+    }
+
+    private static Regression regress(double[][] columns, List&lt;Integer&gt; selected, double[] y) {
+<span class="fc" id="L203">        double[][] copy = new double[selected.size()][];</span>
+<span class="fc bfc" id="L204" title="All 2 branches covered.">        for (int k = 0; k &lt; selected.size(); k++) copy[k] = columns[selected.get(k)].clone();</span>
+<span class="fc" id="L205">        return solve(copy, y);</span>
+    }
+
+    private static Regression solve(double[][] columns, double[] y) {
+<span class="fc" id="L209">        double[] means = new double[columns.length];</span>
+<span class="fc bfc" id="L210" title="All 2 branches covered.">        for (int k = 0; k &lt; columns.length; k++) means[k] = Arrays.stream(columns[k]).average().orElseThrow();</span>
+<span class="fc" id="L211">        double intercept = Arrays.stream(y).average().orElseThrow();</span>
+<span class="fc" id="L212">        double[] slopes = CenteredLeastSquares.solve(columns, y.clone());</span>
+<span class="fc" id="L213">        double magnitude = Math.abs(intercept);</span>
+<span class="fc bfc" id="L214" title="All 2 branches covered.">        for (int k = 0; k &lt; columns.length; k++) {</span>
+<span class="fc" id="L215">            double contribution = means[k] * slopes[k];</span>
+<span class="fc" id="L216">            magnitude += Math.abs(contribution);</span>
+<span class="fc" id="L217">            intercept -= contribution;</span>
+        }
+<span class="fc bfc" id="L219" title="All 2 branches covered.">        if (Math.abs(intercept) &lt;= 32 * Math.ulp(magnitude)) intercept = 0;</span>
+<span class="fc" id="L220">        return new Regression(intercept, slopes);</span>
+    }
+
+<span class="fc" id="L223">    record Part(Term term, double coefficient) {}</span>
+
+    private static Fitted model(List&lt;Term&gt; terms, double[][] values, List&lt;Integer&gt; selected,
+                                       Regression fit, double scale, int rootSign) {
+<span class="fc" id="L227">        var numerator = new ArrayList&lt;Part&gt;();</span>
+<span class="fc" id="L228">        var denominator = new ArrayList&lt;Part&gt;();</span>
+<span class="fc" id="L229">        double q0 = 1;</span>
+<span class="fc" id="L230">        double norm = 1;</span>
+<span class="fc" id="L231">        int complexity = 2;</span>
+<span class="fc bfc" id="L232" title="All 2 branches covered.">        for (int k = 0; k &lt; selected.size(); k++) {</span>
+<span class="fc" id="L233">            int column = selected.get(k);</span>
+<span class="fc" id="L234">            double coefficient = fit.slopes[k];</span>
+<span class="pc bpc" id="L235" title="1 of 2 branches missed.">            if (!Double.isFinite(coefficient)) return null;</span>
+<span class="pc bpc" id="L236" title="1 of 2 branches missed.">            if (coefficient == 0) continue;</span>
+<span class="fc" id="L237">            var part = new Part(terms.get(column / 2), coefficient);</span>
+<span class="fc bfc" id="L238" title="All 2 branches covered.">            if (column % 2 == 0) {</span>
+<span class="fc" id="L239">                numerator.add(part);</span>
+            } else {
+<span class="fc" id="L241">                denominator.add(part);</span>
+<span class="fc" id="L242">                q0 -= coefficient * values[column / 2][0];</span>
+<span class="fc" id="L243">                norm += Math.abs(coefficient * values[column / 2][0]);</span>
+            }
+<span class="fc" id="L245">            complexity += 1 + 2 * part.term.degree();</span>
+        }
+<span class="pc bpc" id="L247" title="3 of 6 branches missed.">        if (!Double.isFinite(fit.intercept) || !Double.isFinite(q0) || !Double.isFinite(norm)) return null;</span>
+<span class="fc bfc" id="L248" title="All 2 branches covered.">        if (Math.abs(q0) &lt;= 32 * Math.ulp(norm)) q0 = 0;</span>
+<span class="pc bpc" id="L249" title="1 of 4 branches missed.">        if (denominator.isEmpty() &amp;&amp; rootSign == 0) return null;</span>
+<span class="fc" id="L250">        return new Fitted(new Polynomial(fit.intercept, numerator), new Polynomial(q0, denominator),</span>
+                scale, rootSign, complexity);
+    }
+
+<span class="fc" id="L254">    record Fitted(Polynomial numerator, Polynomial denominator, double scale, int rootSign, int complexity) {}</span>
+
+<span class="fc" id="L256">    private record Candidates(double[][] x, List&lt;EquationModel&gt; models, BiConsumer&lt;EquationModel, EquationModel&gt; link) {</span>
+        void add(Fitted fit, double[] response) {
+<span class="fc" id="L258">            EquationModel free = equation(fit.numerator, fit.denominator, fit.scale, fit.rootSign, fit.complexity);</span>
+<span class="fc" id="L259">            models.add(free);</span>
+<span class="fc bfc" id="L260" title="All 2 branches covered.">            for (var constrained : LinkedRationalSearch.fit(fit, x, response, free)) {</span>
+<span class="fc" id="L261">                models.add(constrained);</span>
+<span class="fc" id="L262">                link.accept(free, constrained);</span>
+<span class="fc" id="L263">            }</span>
+<span class="fc" id="L264">        }</span>
+    }
+
+<span class="fc" id="L267">    record Polynomial(double constant, List&lt;Part&gt; parts) {</span>
+        // Summing magnitudes bounds cancellation from rounding at predicted poles.
+        double value(double[] x, boolean guardPole) {
+<span class="fc" id="L270">            double sum = constant;</span>
+<span class="fc" id="L271">            double absoluteSum = Math.abs(sum);</span>
+<span class="fc bfc" id="L272" title="All 2 branches covered.">            for (Part part : parts) {</span>
+<span class="fc" id="L273">                double value = part.coefficient * part.term.value(x);</span>
+<span class="fc" id="L274">                sum += value;</span>
+<span class="fc" id="L275">                absoluteSum += Math.abs(value);</span>
+<span class="fc" id="L276">            }</span>
+<span class="pc bpc" id="L277" title="2 of 6 branches missed.">            if (guardPole &amp;&amp; (!Double.isFinite(sum) || Math.abs(sum) &lt;= 32 * Math.ulp(absoluteSum))) {</span>
+<span class="nc" id="L278">                return Double.NaN;</span>
+            }
+<span class="fc" id="L280">            return sum;</span>
+        }
+
+        String expression() {
+<span class="fc" id="L284">            var out = new StringBuilder(&quot;(&quot;).append(constant);</span>
+<span class="fc bfc" id="L285" title="All 2 branches covered.">            for (Part p : parts) out.append(&quot;+(&quot;).append(p.coefficient).append(&quot;)*&quot;).append(p.term.expression());</span>
+<span class="fc" id="L286">            return out.append(')').toString();</span>
+        }
+    }
+
+    private static EquationModel equation(Polynomial numerator, Polynomial denominator, double scale,
+                                          int rootSign, int complexity) {
+<span class="fc" id="L292">        String quotient = &quot;(&quot; + numerator.expression() + &quot;/&quot; + denominator.expression() + &quot;)&quot;;</span>
+<span class="fc bfc" id="L293" title="All 2 branches covered.">        String expression = rootSign == 0 ? scale + &quot;*&quot; + quotient</span>
+<span class="fc" id="L294">                : (scale * rootSign) + &quot;*sqrt(&quot; + quotient + &quot;)&quot;;</span>
+<span class="fc" id="L295">        int parameters = numerator.parts.size() + denominator.parts.size() + 1;</span>
+<span class="fc bfc" id="L296" title="All 2 branches covered.">        return new EquationModel(&quot;sparse_rational&quot;, expression, complexity + (rootSign == 0 ? 0 : 1), parameters, x -&gt; {</span>
+<span class="fc" id="L297">            double value = numerator.value(x, false) / denominator.value(x, true);</span>
+<span class="fc bfc" id="L298" title="All 2 branches covered.">            return rootSign == 0 ? scale * value : (scale * rootSign) * Math.sqrt(value);</span>
+        });
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

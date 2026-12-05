@@ -17,6 +17,26 @@ Bei wiederaufgenommenen Strategien bleiben frühere Befunde über ihre
 Versuchslinks auffindbar. Die [Pflegeanleitung](../documentation-conventions.md#codeverweise-im-strategien-index)
 erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
+## Wissenschaftliche Gleichungen aus mehreren Messgrößen
+
+- **Hypothese.** Die gemeinsame Suche nach Potenzprodukten, kleinen Summen und Quotienten von Funktionen kann Messdaten aus mehreren Disziplinen erklären. Konkurrierende empirische Formeln können eine nächste Messung begründen.
+- **Umsetzungsstand.** Das Discovery-SDK delegiert an den mathematischen Kern. Dieser schätzt Potenzprodukte, additive Wechselwirkungen, Frequenzen und rationale Funktionen. Für gemeinsam oder ganzzahlig gebundene Koeffizienten vergleicht das SDK jede eingeschränkte Formel mit ihrer freien Ausgangsformel auf zwei zurückgehaltenen Trainingsmengen. Für jedes Vergleichspaar kann es aus erreichbaren Einstellungen den Messpunkt mit dem größten Abstand zwischen den Vorhersageintervallen auswählen. Ein eigener SDK-Aufruf erweitert die Suche bei einheitlichem Zielvorzeichen um Wurzeln und Quadrate additiver Modelle.
+- **Befund.** Auf dem Hauptlauf LLM-SRBench bleiben 57 von 111 Transform-Aufgaben numerisch gelöst. Die Zahl algebraisch bestätigter regulärer Formeln steigt von 18 auf 39, darunter 15 Identitäten einschließlich des Faktors. Auf Synth bestehen unverändert 71 von 129 beide Bereiche, mit drei Gewinnen und drei Verlusten. Bei neun unabhängigen positiven Kontrollfunktionen enthält die Kandidatenliste jeweils eine beidseitig kompatible Formel mit den gewünschten Beziehungen. Die Standardauswahl wählt drei davon. In 48 simulierten Kalibrierungen unterscheidet eine gezielte Zusatzmessung jeweils die zutreffende der beiden Formeln, eine gleichverteilte Einzelmessung in rund 57 % der Fälle. Beim Oszillator `po3` reicht selbst die engste vorab festgelegte Fehlerschranke auf keinem der 1.000 angebotenen Punkte zur Trennung aus. [Messplanung und Kontrollversuch](coefficient-measurements.md) · Die zuschaltbare Wurzelsuche löst die Materialaufgabe `matsci11` in zwei von vier Trainingsziehungen, die Standardauswahl in keiner. Über alle vier Ziehungen gewinnt und verliert die zusätzliche Suche jeweils drei Aufgaben-Ziehungs-Paare. [Gewinne, Verluste und Reproduktion](output-powers.md) [Koeffizientenvergleiche und Einzelwerte](coefficient-relations.md) · [Erweiterung auf dynamische Systeme](sparse-equation-discovery.md) · [Erster Versuch und Gegenmessung](scientific-equation-discovery.md)
+- **Folgerung.** Die Wahl zwischen bereits erzeugten, ähnlich gut vorhersagenden Erklärungen ist bei geteilten Parametern entscheidend. Für die Nachprüfung sind unabhängig veränderbare Eingangsgrößen und eine begründete absolute Fehlerschranke entscheidend.
+
+- [`ScientificEquationSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificEquationSearch.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificEquationSearch.java | public final class ScientificEquationSearch { -->
+- [`ModelValidation.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ModelValidation.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ModelValidation.java | final class ModelValidation { -->
+- [`ScientificEquationDiscoveryTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ScientificEquationDiscoveryTest.java#L9) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ScientificEquationDiscoveryTest.java | class ScientificEquationDiscoveryTest { -->
+- [`SparseAdditiveSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SparseAdditiveSearch.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SparseAdditiveSearch.java | final class SparseAdditiveSearch { -->
+- [`SparseRationalSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SparseRationalSearch.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SparseRationalSearch.java | final class SparseRationalSearch { -->
+- [`ScientificEquationTransferTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ScientificEquationTransferTest.java#L12) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ScientificEquationTransferTest.java | class ScientificEquationTransferTest { -->
+- [`LinkedAdditiveSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/LinkedAdditiveSearch.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/LinkedAdditiveSearch.java | final class LinkedAdditiveSearch { -->
+- [`LinkedRationalSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/LinkedRationalSearch.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/LinkedRationalSearch.java | final class LinkedRationalSearch { -->
+- [`CoefficientMeasurement.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CoefficientMeasurement.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CoefficientMeasurement.java | public record CoefficientMeasurement(CoefficientComparison comparison, int candidateIndex, List<Double> inputs, -->
+- [`ScientificMeasurementDesignTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ScientificMeasurementDesignTest.java#L24) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ScientificMeasurementDesignTest.java | class ScientificMeasurementDesignTest { -->
+- [`OutputPowerSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/OutputPowerSearch.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/OutputPowerSearch.java | final class OutputPowerSearch { -->
+- [`ScientificOutputPowerBenchmarkTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ScientificOutputPowerBenchmarkTest.java#L23) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ScientificOutputPowerBenchmarkTest.java | class ScientificOutputPowerBenchmarkTest { -->
+
 ## Gekoppelte Wurzelprogramme mit exakter Beobachtung
 
 - **Hypothese.** Gemeinsame Potenzen und eine endliche Suche über signierte Koordinatenpermutationen können ein ursprüngliches Wurzelprogramm verbessern, wenn Normrelation, Verzweigung und gemeinsame Vorzeichenwahl unabhängig geprüft werden.
@@ -499,6 +519,16 @@ Lerner und Strategieauswahl im aktuellen Checkout
 - [`LearnedPrimitiveOrdering.java`](../../regelsuche-learning/src/main/java/de/regelsuche/evolution/LearnedPrimitiveOrdering.java#L24) <!-- strategy-code: regelsuche-learning/src/main/java/de/regelsuche/evolution/LearnedPrimitiveOrdering.java | public final class LearnedPrimitiveOrdering { -->
 - [`LocalTacticSearchTest.java`](../../regelsuche-learning/src/test/java/de/regelsuche/evolution/LocalTacticSearchTest.java#L15) <!-- strategy-code: regelsuche-learning/src/test/java/de/regelsuche/evolution/LocalTacticSearchTest.java | class LocalTacticSearchTest { -->
 - [`PrimitiveOrderingStudyTest.java`](../../regelsuche-learning/src/test/java/de/regelsuche/evolution/PrimitiveOrderingStudyTest.java#L26) <!-- strategy-code: regelsuche-learning/src/test/java/de/regelsuche/evolution/PrimitiveOrderingStudyTest.java | class PrimitiveOrderingStudyTest { -->
+
+## Gelernte primitive Reihenfolge ohne Verlust weiterer Suchwege
+
+- **Hypothese.** Eine aus früheren Beweisen gelernte Reihenfolge kann den ersten Versuch führen, ohne andere Regeln und Fundstellen auszuschließen, die ein neuer Auftrag benötigt.
+- **Umsetzungsstand.** `LearnedPrimitiveOrdering.exploring()` erstellt zusätzlich bezahlte Rangtabellen für die bestehende typisierte Suchwarteschlange. Der gemeinsame Picker erhält alle primitiven Provider und deren begrenzte Kandidaten-Batches. Quellenbindung, konservative Pfadidentität, Arbeitsgrenzen und unabhängiges abschließendes Replay bleiben erhalten; die bisherige Greedy-Suche bleibt unverändert.
+- **Befund.** Zwei explizite Algebra-Kontrollen erreichen bei Tiefe zwei mit einer später gereihten Regel beziehungsweise einer späteren Fundstelle den exakt geprüften Ausdruck null. Die jeweilige Greedy-Kontrolle erreicht das Ziel innerhalb dieser Tiefe nicht. Negative Ausdrücke, Budgetkanten einschließlich Replay, Unterbrechungen und unveränderte Greedy-Ergebnisse sind geprüft. [API, Kosten und Reproduktion](ranked-primitive-exploration.md)
+- **Folgerung.** Zusätzliche Wege sind als optionaler Suchmodus verfügbar. Ein Vorteil durch Lernen oder bei Gesamtkosten folgt aus den Regressionen nicht; er benötigt einen Vergleich mit derselben explorierenden Suche ohne Training. Frühere prospektive Studien bleiben unverändert.
+
+- [`RankedPrimitiveSearch.java`](../../regelsuche-learning/src/main/java/de/regelsuche/evolution/RankedPrimitiveSearch.java#L27) <!-- strategy-code: regelsuche-learning/src/main/java/de/regelsuche/evolution/RankedPrimitiveSearch.java | public final class RankedPrimitiveSearch { -->
+- [`RankedPrimitiveSearchTest.java`](../../regelsuche-learning/src/test/java/de/regelsuche/evolution/RankedPrimitiveSearchTest.java#L20) <!-- strategy-code: regelsuche-learning/src/test/java/de/regelsuche/evolution/RankedPrimitiveSearchTest.java | class RankedPrimitiveSearchTest { -->
 
 ## Aus Sucherfolgen und Fehlschlägen das Verfahren wählen
 
@@ -1004,6 +1034,15 @@ Aus diesen Einzelfällen lässt sich kein allgemeiner Suchvorteil ableiten.
 
 - [`PolynomialApproximationCertificateTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/approximation/PolynomialApproximationCertificateTest.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/approximation/PolynomialApproximationCertificateTest.java | class PolynomialApproximationCertificateTest { -->
 
+## Numerische LP-Vorschläge in exakte Belege überführen
+
+- **Hypothese.** Ein bereits verfügbarer numerischer Lösungsvorschlag kann die Zeit bis zum exakt geprüften LP-Beleg verkürzen. Falls der Vorschlag erst berechnet werden muss, gehören seine Kosten in den Vergleich.
+- **Umsetzungsstand.** Der SDK-Einstieg rekonstruiert primale und duale Koordinaten für ein Optimum oder einen Farkas-Zeugen für Unzulässigkeit. Jede Nennerstufe prüft einen Kandidaten am rationalen Original.
+- **Befund.** Alle 60 SciPy/HiGHS-Vorschläge aus drei generierten Fallfamilien ergaben unabhängig bestätigte exakte Belege. Im JMH-Mittel dauerten die numerische Vorschlagserzeugung und die exakte Nachprüfung im skalierten SciPy-Beispiel 51,06 µs gegenüber 64,84 µs für den exakten Simplex. Im kleinen Transportfall waren es 153,33 µs gegenüber 2.344,73 µs. Die Tests behandeln auch falsche Multiplikatoren, Restfehler und Budgetabbruch. [Vertrag und Reproduktion](linear-program-search.md#numerische-solver-ergebnisse-über-das-java-sdk-nachprüfen)
+- **Folgerung.** Für Verbraucher mit vorhandenen numerischen Lösungen steht ein eigener Prüfpfad zur Verfügung. Die Wahl des Lösungsverfahrens hängt auch von den Kosten der Vorschlagserzeugung ab.
+
+- [`LinearProgramReconstruction.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/linalg/LinearProgramReconstruction.java#L20) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/linalg/LinearProgramReconstruction.java | public final class LinearProgramReconstruction { -->
+
 ## LP-Belege erzeugen, auf der Originalquelle prüfen und ihren Träger reduzieren
 
 Diese Grundlage wird auch für [Matching-Schranken mit Kantenkonflikten](conflict-matching.md) genutzt.
@@ -1232,7 +1271,7 @@ Diese Grundlage wird auch für [Matching-Schranken mit Kantenkonflikten](conflic
 - **Folgerung.** Ein minimaler Messplan gilt für die deklarierte Maskenfamilie und die angegebenen physisch möglichen Zustände. Ein eigener Gegenvergleich zeigt, dass Greedy drei statt zwei Sonden benötigen kann.
 
 - [`OpticalMaskDesign.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/design/OpticalMaskDesign.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/design/OpticalMaskDesign.java | public final class OpticalMaskDesign implements MeasurementDesign.Source { -->
-- [`MeasurementDesign.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/design/MeasurementDesign.java#L16) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/design/MeasurementDesign.java | public final class MeasurementDesign { -->
+- [`MeasurementDesign.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/design/MeasurementDesign.java#L19) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/design/MeasurementDesign.java | public final class MeasurementDesign { -->
 - [`MeasurementDesignVerifier.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/design/MeasurementDesignVerifier.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/design/MeasurementDesignVerifier.java | public final class MeasurementDesignVerifier { -->
 - [`MeasurementGreedyBaseline.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/design/MeasurementGreedyBaseline.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/design/MeasurementGreedyBaseline.java | public final class MeasurementGreedyBaseline { -->
 - [`OpticalMaskDesignTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/design/OpticalMaskDesignTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/design/OpticalMaskDesignTest.java | class OpticalMaskDesignTest { -->
@@ -1287,3 +1326,36 @@ Diese Grundlage wird auch für [Matching-Schranken mit Kantenkonflikten](conflic
 - [`SensorCheckDesign.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sensors/SensorCheckDesign.java#L18) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sensors/SensorCheckDesign.java | public final class SensorCheckDesign { -->
 - [`SensorCheckVerifier.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sensors/SensorCheckVerifier.java#L16) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sensors/SensorCheckVerifier.java | public final class SensorCheckVerifier { -->
 - [`SensorCheckDesignTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/sensors/SensorCheckDesignTest.java#L18) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/sensors/SensorCheckDesignTest.java | class SensorCheckDesignTest { -->
+
+## Messpläne für Akustik und Bildanalyse unabhängig nachrechnen
+
+- **Hypothese.** Eine gemeinsame Tabelle reicht aus, um aus räumlichen Laufzeitdifferenzen, unsicheren Bildpunkten und diskreten Projektionen die kleinste trennende Messmenge zu bestimmen.
+- **Umsetzungsstand.** MeasurementTools liest Messwerte, Zielklassen und bekannte Beobachtungen aus einer TSV-Datei. Für robuste Pläne mit Kosten eins bestimmt der gemeinsame Java-25-Kern eine minimale Überdeckung der erforderlichen Zustandspaare. Unter gleich großen Plänen entscheidet weiterhin der exakte Abstand. Ein zweiter Algorithmus prüft die Alternativen anhand der Originalzeilen.
+- **Befund.** Beim 9×9-Raumgitter liefern zwei Mikrofonpaare neun Samples Abstand. Für das 9×6-Teilchenphantom reichen zwei Nachmessungen, für 24 mögliche 4×4-Belegungen vier Linien. [Reproduktion und Modelle](measurement-applications.md)
+- **Folgerung.** Messwerte, Fehlergrenze und Hypothesenmenge sind Teil des Resultats. Ein Paar ununterscheidbarer Zeilen belegt die Grenze eines gelieferten Messkatalogs.
+
+- [`MeasurementTools.java`](../../regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/design/MeasurementTools.java#L17) <!-- strategy-code: regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/design/MeasurementTools.java | public final class MeasurementTools { -->
+
+- [`MinimumCover.java`](../../regelsuche-measurement-core/src/main/java/de/regelsuche/measurement/MinimumCover.java#L12) <!-- strategy-code: regelsuche-measurement-core/src/main/java/de/regelsuche/measurement/MinimumCover.java | public final class MinimumCover { -->
+
+## Gemeinsame Audio- und Lichtkennungen auf unabhängigen Löschkanälen
+
+- **Hypothese.** Eine andere Zuordnung derselben vier Wörter zum Lichtkanal verbessert die Wahrscheinlichkeit, ein Ereignis aus beiden Spuren wiederzuerkennen.
+- **Umsetzungsstand.** CoupledMarkerDesign durchsucht bei gleicher Wortmenge alle Permutationen und die Referenz mit identischer Zuordnung. Der Decoder liefert die Posteriorwahrscheinlichkeit je Gewinner und erhält Gleichstände.
+- **Befund.** Für zwei Löschwahrscheinlichkeiten von je 1/2 und vier gleich häufige Ereignisse steigt die Trefferquote unter 116.280 Zuordnungen von 13.249/16.384 auf 13.528/16.384. [Messmodell](measurement-applications.md)
+- **Folgerung.** Die Zuordnung der optischen Wörter hat einen messbaren Wert im definierten Kanalmodell. Gemeinsame Aussetzer und Verwechslungen der Symbole erfordern ein anderes Modell.
+
+- [`CoupledMarkerDesign.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/deletion/CoupledMarkerDesign.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/deletion/CoupledMarkerDesign.java | public final class CoupledMarkerDesign { -->
+- [`CoupledMarkerDesignTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/deletion/CoupledMarkerDesignTest.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/deletion/CoupledMarkerDesignTest.java | class CoupledMarkerDesignTest { -->
+
+## Sechs Lichtaufnahmen mit unbekanntem Umgebungslicht und einer fehlerhaften Messung
+
+- **Hypothese.** Kalibrierte Beleuchtungsrichtungen lassen sich so wählen, dass selbst bei einem beliebig falschen Helligkeitswert die diffuse Oberflächenantwort identifizierbar bleibt.
+- **Umsetzungsstand.** Fresnel und die SDK-Fassade PhotometricDesign verwenden CalibratedLightPlans aus demselben Java-25-Messmodul. Der Kern prüft jede Viererbasis jedes Sechserplans und optimiert die schlechteste inverse Maximumsnorm. Die Rekonstruktion bestimmt exakte Koordinatenschranken für alle mit mindestens fünf Messwerten vereinbaren Lösungen.
+- **Befund.** Im rationalen Zweiringmodell bestehen 16 von 28 Plänen. Die beste schlechteste inverse Norm beträgt 205/3. Der Test verschiebt jede der sechs Messungen einzeln und rekonstruiert jedes Mal denselben Parametervektor. [Versuchsaufbau](measurement-applications.md)
+- **Folgerung.** Das Gütemaß lässt sich für reale Geometrien erneut berechnen. Bei großem Rauschen können trotz eindeutiger rauschfreier Lösung breite Parameterintervalle entstehen.
+
+- [`PhotometricDesign.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/design/PhotometricDesign.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/design/PhotometricDesign.java | public final class PhotometricDesign { -->
+- [`PhotometricDesignTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/design/PhotometricDesignTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/design/PhotometricDesignTest.java | class PhotometricDesignTest { -->
+
+- [`CalibratedLightPlans.java`](../../regelsuche-measurement-core/src/main/java/de/regelsuche/measurement/CalibratedLightPlans.java#L11) <!-- strategy-code: regelsuche-measurement-core/src/main/java/de/regelsuche/measurement/CalibratedLightPlans.java | public final class CalibratedLightPlans { -->

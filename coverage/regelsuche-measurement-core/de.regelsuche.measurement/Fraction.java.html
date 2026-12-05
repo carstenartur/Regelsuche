@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>Fraction.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-measurement-core</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.measurement</a> &gt; <span class="el_source">Fraction.java</span></div><h1>Fraction.java</h1><pre class="source lang-java linenums">package de.regelsuche.measurement;
+
+import java.math.BigDecimal;
+import java.math.BigInteger;
+
+/** An exact measurement or result in lowest terms with a positive denominator. */
+public record Fraction(BigInteger numerator, BigInteger denominator) implements Comparable&lt;Fraction&gt; {
+<span class="fc" id="L8">    public static final Fraction ZERO = new Fraction(BigInteger.ZERO, BigInteger.ONE);</span>
+<span class="fc" id="L9">    public static final Fraction ONE = new Fraction(BigInteger.ONE, BigInteger.ONE);</span>
+
+<span class="fc" id="L11">    public Fraction {</span>
+<span class="fc bfc" id="L12" title="All 2 branches covered.">        if (denominator.signum() == 0) throw new IllegalArgumentException(&quot;ZERO_DENOMINATOR&quot;);</span>
+<span class="fc" id="L13">        BigInteger divisor = numerator.gcd(denominator);</span>
+<span class="fc bfc" id="L14" title="All 2 branches covered.">        if (denominator.signum() &lt; 0) divisor = divisor.negate();</span>
+<span class="fc" id="L15">        numerator = numerator.divide(divisor);</span>
+<span class="fc" id="L16">        denominator = denominator.divide(divisor);</span>
+<span class="fc" id="L17">    }</span>
+
+    /** Exact conversion of finite calibration decimals. The scale is bounded before exponentiation. */
+    public static Fraction decimal(BigDecimal value) {
+<span class="fc bfc" id="L21" title="All 4 branches covered.">        if (Math.abs((long) value.scale()) &gt; 19000 || value.unscaledValue().bitLength() &gt; 65536)</span>
+<span class="fc" id="L22">            throw new IllegalArgumentException(&quot;CALIBRATION_DECIMAL_TOO_LARGE&quot;);</span>
+<span class="fc bfc" id="L23" title="All 2 branches covered.">        return value.scale() &lt; 0</span>
+<span class="fc" id="L24">            ? new Fraction(value.unscaledValue().multiply(BigInteger.TEN.pow(-value.scale())), BigInteger.ONE)</span>
+<span class="fc" id="L25">            : new Fraction(value.unscaledValue(), BigInteger.TEN.pow(value.scale()));</span>
+    }
+
+<span class="fc" id="L28">    Fraction negate() { return new Fraction(numerator.negate(), denominator); }</span>
+<span class="fc bfc" id="L29" title="All 2 branches covered.">    Fraction abs() { return numerator.signum() &lt; 0 ? negate() : this; }</span>
+<span class="fc bfc" id="L30" title="All 2 branches covered.">    boolean isZero() { return numerator.signum() == 0; }</span>
+<span class="fc" id="L31">    int signum() { return numerator.signum(); }</span>
+    Fraction add(Fraction b) {
+<span class="fc" id="L33">        return new Fraction(numerator.multiply(b.denominator).add(b.numerator.multiply(denominator)),</span>
+<span class="fc" id="L34">            denominator.multiply(b.denominator));</span>
+    }
+<span class="fc" id="L36">    Fraction subtract(Fraction b) { return add(b.negate()); }</span>
+<span class="fc" id="L37">    Fraction multiply(Fraction b) { return new Fraction(numerator.multiply(b.numerator), denominator.multiply(b.denominator)); }</span>
+<span class="fc" id="L38">    Fraction divide(Fraction b) { return new Fraction(numerator.multiply(b.denominator), denominator.multiply(b.numerator)); }</span>
+
+    @Override public int compareTo(Fraction b) {
+<span class="fc" id="L41">        return numerator.multiply(b.denominator).compareTo(b.numerator.multiply(denominator));</span>
+    }
+    @Override public String toString() {
+<span class="fc bfc" id="L44" title="All 2 branches covered.">        return denominator.equals(BigInteger.ONE) ? numerator.toString() : numerator + &quot;/&quot; + denominator;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

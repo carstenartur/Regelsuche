@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>EffectiveResistance.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-measurement-core</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.measurement</a> &gt; <span class="el_source">EffectiveResistance.java</span></div><h1>EffectiveResistance.java</h1><pre class="source lang-java linenums">package de.regelsuche.measurement;
+
+import java.math.BigInteger;
+import java.util.Arrays;
+import java.util.Objects;
+
+/** Exact effective resistance between selected vertices of a small undirected conductance network. */
+public final class EffectiveResistance {
+    /** Dense elimination uses quadratic storage and cubic integer-arithmetic work. */
+    public static final int MAX_VERTICES = 64;
+
+    private EffectiveResistance() {}
+
+    /**
+     * Returns the largest pairwise effective resistance between the distinct supplied terminals.
+     * A single terminal gives zero. Other components, including isolated unused vertices, have no effect.
+     * Off-diagonal entries of the Laplacian are minus the integer conductances and each row sums to zero.
+     * Throws IllegalArgumentException for a malformed Laplacian, invalid terminals, or disconnected terminals.
+     */
+    public static Fraction maximum(int[][] laplacian, int[] terminals) {
+<span class="fc" id="L21">        int[][] graph = checkedLaplacian(laplacian);</span>
+<span class="fc" id="L22">        int[] selected = checkedTerminals(terminals, graph.length);</span>
+<span class="fc bfc" id="L23" title="All 2 branches covered.">        if (selected.length == 1) return new Fraction(BigInteger.ZERO, BigInteger.ONE);</span>
+
+<span class="fc" id="L25">        int[] vertices = component(graph, selected[0]);</span>
+<span class="fc" id="L26">        int[] reducedIndex = new int[graph.length];</span>
+<span class="fc" id="L27">        Arrays.fill(reducedIndex, -1);</span>
+        // Ground the first terminal; the remaining component vertices index the grounded inverse.
+<span class="fc bfc" id="L29" title="All 2 branches covered.">        for (int k = 1; k &lt; vertices.length; k++) reducedIndex[vertices[k]] = k - 1;</span>
+<span class="fc bfc" id="L30" title="All 2 branches covered.">        for (int i = 1; i &lt; selected.length; i++) {</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">            if (reducedIndex[selected[i]] &lt; 0) throw new IllegalArgumentException(&quot;Terminals are disconnected&quot;);</span>
+        }
+
+<span class="fc" id="L34">        int dimension = vertices.length - 1;</span>
+<span class="fc" id="L35">        BigInteger[][] augmented = new BigInteger[dimension][2 * dimension];</span>
+<span class="fc bfc" id="L36" title="All 2 branches covered.">        for (int i = 0; i &lt; dimension; i++) {</span>
+<span class="fc" id="L37">            Arrays.fill(augmented[i], BigInteger.ZERO);</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">            for (int j = 0; j &lt; dimension; j++) {</span>
+<span class="fc" id="L39">                augmented[i][j] = BigInteger.valueOf(graph[vertices[i+1]][vertices[j+1]]);</span>
+            }
+<span class="fc" id="L41">            augmented[i][dimension + i] = BigInteger.ONE;</span>
+        }
+<span class="fc" id="L43">        BigInteger determinant = fractionFreeInverse(augmented);</span>
+<span class="fc" id="L44">        BigInteger maximum = BigInteger.ZERO;</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">        for (int a = 1; a &lt; selected.length; a++) {</span>
+<span class="fc" id="L46">            int i = reducedIndex[selected[a]];</span>
+<span class="fc" id="L47">            maximum = maximum.max(augmented[i][dimension + i]); // pair with ground</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">            for (int b = 1; b &lt; a; b++) {</span>
+<span class="fc" id="L49">                int j = reducedIndex[selected[b]];</span>
+<span class="fc" id="L50">                BigInteger contrast = augmented[i][dimension + i].add(augmented[j][dimension + j])</span>
+<span class="fc" id="L51">                        .subtract(augmented[i][dimension + j].shiftLeft(1));</span>
+<span class="fc" id="L52">                maximum = maximum.max(contrast);</span>
+            }
+        }
+<span class="fc" id="L55">        return new Fraction(maximum, determinant);</span>
+    }
+
+    private static int[][] checkedLaplacian(int[][] source) {
+<span class="fc" id="L59">        Objects.requireNonNull(source, &quot;laplacian&quot;);</span>
+<span class="fc" id="L60">        int n = source.length;</span>
+<span class="fc bfc" id="L61" title="All 4 branches covered.">        if (n == 0 || n &gt; MAX_VERTICES) throw new IllegalArgumentException(&quot;Supply 1 to &quot; + MAX_VERTICES + &quot; vertices&quot;);</span>
+<span class="fc" id="L62">        int[][] graph = new int[n][];</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="pc bpc" id="L64" title="1 of 4 branches missed.">            if (source[i] == null || source[i].length != n) throw new IllegalArgumentException(&quot;Laplacian must be square&quot;);</span>
+<span class="fc" id="L65">            graph[i] = source[i].clone();</span>
+        }
+<span class="fc bfc" id="L67" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L68">            long sum = 0;</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">            for (int j = 0; j &lt; n; j++) {</span>
+<span class="fc" id="L70">                int entry = graph[i][j];</span>
+<span class="fc bfc" id="L71" title="All 6 branches covered.">                if (i != j &amp;&amp; (entry &gt; 0 || entry != graph[j][i])) {</span>
+<span class="fc" id="L72">                    throw new IllegalArgumentException(&quot;Expected symmetric nonpositive off-diagonal entries&quot;);</span>
+                }
+<span class="fc" id="L74">                sum += entry;</span>
+            }
+<span class="fc bfc" id="L76" title="All 2 branches covered.">            if (sum != 0) throw new IllegalArgumentException(&quot;Laplacian row sums must be zero&quot;);</span>
+        }
+<span class="fc" id="L78">        return graph;</span>
+    }
+
+    private static int[] checkedTerminals(int[] source, int vertexCount) {
+<span class="fc" id="L82">        Objects.requireNonNull(source, &quot;terminals&quot;);</span>
+<span class="pc bpc" id="L83" title="1 of 4 branches missed.">        if (source.length == 0 || source.length &gt; vertexCount) throw new IllegalArgumentException(&quot;Invalid terminal count&quot;);</span>
+<span class="fc" id="L84">        int[] selected = source.clone();</span>
+<span class="fc" id="L85">        boolean[] seen = new boolean[vertexCount];</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">        for (int v : selected) {</span>
+<span class="fc bfc" id="L87" title="All 6 branches covered.">            if (v &lt; 0 || v &gt;= vertexCount || seen[v]) throw new IllegalArgumentException(&quot;Invalid or repeated terminal&quot;);</span>
+<span class="fc" id="L88">            seen[v] = true;</span>
+        }
+<span class="fc" id="L90">        return selected;</span>
+    }
+
+    private static int[] component(int[][] graph, int ground) {
+<span class="fc" id="L94">        boolean[] seen = new boolean[graph.length];</span>
+<span class="fc" id="L95">        int[] vertices = new int[graph.length];</span>
+<span class="fc" id="L96">        vertices[0] = ground;</span>
+<span class="fc" id="L97">        seen[ground] = true;</span>
+<span class="fc" id="L98">        int count = 1;</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">        for (int i = 0; i &lt; count; i++) {</span>
+<span class="fc bfc" id="L100" title="All 2 branches covered.">            for (int j = 0; j &lt; graph.length; j++) {</span>
+<span class="fc bfc" id="L101" title="All 4 branches covered.">                if (!seen[j] &amp;&amp; graph[vertices[i]][j] &lt; 0) {</span>
+<span class="fc" id="L102">                    seen[j] = true;</span>
+<span class="fc" id="L103">                    vertices[count++] = j;</span>
+                }
+            }
+        }
+<span class="fc" id="L107">        return Arrays.copyOf(vertices, count);</span>
+    }
+
+    /** Fraction-free Gauss-Jordan on [A|I]. The grounded component is SPD and all leading pivots are positive. */
+    private static BigInteger fractionFreeInverse(BigInteger[][] m) {
+<span class="fc" id="L112">        BigInteger previous = BigInteger.ONE;</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">        for (int k = 0; k &lt; m.length; k++) {</span>
+<span class="fc" id="L114">            BigInteger pivot = m[k][k];</span>
+<span class="fc bfc" id="L115" title="All 2 branches covered.">            for (int i = 0; i &lt; m.length; i++) {</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">                if (i == k) continue;</span>
+<span class="fc" id="L117">                BigInteger factor = m[i][k];</span>
+<span class="fc bfc" id="L118" title="All 2 branches covered.">                for (int j = 0; j &lt; m[i].length; j++) {</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">                    if (j != k) m[i][j] = pivot.multiply(m[i][j]).subtract(factor.multiply(m[k][j])).divide(previous);</span>
+                }
+<span class="fc" id="L121">                m[i][k] = BigInteger.ZERO;</span>
+            }
+<span class="fc" id="L123">            previous = pivot;</span>
+        }
+<span class="fc" id="L125">        return previous;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>CoupledMarkerDesign.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.deletion</a> &gt; <span class="el_source">CoupledMarkerDesign.java</span></div><h1>CoupledMarkerDesign.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.deletion;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.scalar.ExactRational;
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
+
+/** Uniform event IDs, independent symbol deletions within and between two known-length blocks. */
+public final class CoupledMarkerDesign {
+    private CoupledMarkerDesign() {}
+
+<span class="fc" id="L17">    public record Assignment(String audio, String light) {}</span>
+    public record Plan(List&lt;Assignment&gt; events, ExactRational success) {
+<span class="fc" id="L19">        public Plan { events = List.copyOf(events); }</span>
+    }
+<span class="fc" id="L21">    public record Comparison(Plan best, Plan identical, long codebooks, long pairings) {}</span>
+    /** Tied event indices are zero based. An observation of zero total mass has no posterior. */
+    public record Decoding(List&lt;Integer&gt; mostLikely, Optional&lt;ExactRational&gt; posteriorPerWinner) {
+<span class="fc" id="L24">        public Decoding { mostLikely = List.copyOf(mostLikely); }</span>
+    }
+
+    public static DeletionChannelDesign.Result&lt;Comparison&gt; search(List&lt;String&gt; input, int size,
+            ExactRational audioLoss, ExactRational lightLoss, long limit, IterationLimits limits,
+            BooleanSupplier cancelled) {
+<span class="pc bpc" id="L30" title="1 of 2 branches missed.">        if (limit &lt; 1) throw new IllegalArgumentException(&quot;INVALID_CANDIDATE_LIMIT&quot;);</span>
+<span class="fc" id="L31">        var work = new CertificateWork(limits, cancelled);</span>
+        try {
+<span class="fc" id="L33">            var words = TraceTable.catalog(input, audioLoss, work);</span>
+<span class="fc" id="L34">            TraceTable.catalog(words, lightLoss, work);</span>
+<span class="pc bpc" id="L35" title="2 of 4 branches missed.">            if (size &lt; 2 || size &gt; words.size()) throw new IllegalArgumentException(&quot;INVALID_CODEBOOK_SIZE&quot;);</span>
+            // Each ordered k-tuple corresponds to exactly one subset/permutation pair.
+<span class="fc" id="L37">            long count = 1;</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">            for (int i = 0; i &lt; size; i++) {</span>
+<span class="fc" id="L39">                work.charge(1);</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">                if (count &gt; limit / (words.size() - i)) throw new CertificateWork.Stop(&quot;CANDIDATE_LIMIT&quot;);</span>
+<span class="fc" id="L41">                count *= words.size() - i;</span>
+            }
+<span class="fc" id="L43">            var audio = TraceTable.build(words, audioLoss, work, 8L * (words.size() + size));</span>
+<span class="fc" id="L44">            var light = TraceTable.build(words, lightLoss, work, audio.retainedCells());</span>
+<span class="fc" id="L45">            var table = new JointTraceTable(audio, light, size, work);</span>
+<span class="fc" id="L46">            return new DeletionChannelDesign.Result&lt;&gt;(Optional.of(enumerate(words, size, table, work)), &quot;COMPLETE&quot;, work.used());</span>
+<span class="fc" id="L47">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L48">            return new DeletionChannelDesign.Result&lt;&gt;(Optional.empty(), stop.getMessage(), work.used());</span>
+        }
+    }
+
+    private static Comparison enumerate(List&lt;String&gt; words, int size, JointTraceTable table, CertificateWork work) {
+<span class="fc" id="L53">        int[] indices = new int[size];</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        for (int i = 0; i &lt; size; i++) indices[i] = i;</span>
+<span class="fc" id="L55">        BigInteger bestMass = BigInteger.valueOf(-1), identicalMass = bestMass;</span>
+<span class="fc" id="L56">        Plan best = null, identical = null;</span>
+<span class="fc" id="L57">        long books = 0, pairings = 0;</span>
+        do {
+<span class="fc" id="L59">            books++;</span>
+<span class="fc" id="L60">            int[] light = indices.clone();</span>
+<span class="fc" id="L61">            boolean first = true;</span>
+            do {
+<span class="fc" id="L63">                BigInteger mass = table.score(indices, light);</span>
+<span class="fc bfc" id="L64" title="All 4 branches covered.">                if (first &amp;&amp; mass.compareTo(identicalMass) &gt; 0) {</span>
+<span class="fc" id="L65">                    identicalMass = mass;</span>
+<span class="fc" id="L66">                    identical = plan(words, indices, light, mass, table.denominator);</span>
+                }
+<span class="fc bfc" id="L68" title="All 2 branches covered.">                if (mass.compareTo(bestMass) &gt; 0) {</span>
+<span class="fc" id="L69">                    bestMass = mass;</span>
+<span class="fc" id="L70">                    best = plan(words, indices, light, mass, table.denominator);</span>
+                }
+<span class="fc" id="L72">                first = false;</span>
+<span class="fc" id="L73">                pairings++;</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">            } while (permute(light));</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">        } while (DeletionChannelDesign.advance(indices, words.size()));</span>
+<span class="fc" id="L76">        work.charge(0);</span>
+<span class="fc" id="L77">        return new Comparison(best, identical, books, pairings);</span>
+    }
+
+    private static Plan plan(List&lt;String&gt; words, int[] a, int[] b, BigInteger mass, BigInteger denominator) {
+<span class="fc" id="L81">        var events = new ArrayList&lt;Assignment&gt;();</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">        for (int i = 0; i &lt; a.length; i++) events.add(new Assignment(words.get(a[i]), words.get(b[i])));</span>
+<span class="fc" id="L83">        return new Plan(events, new ExactRational(mass, denominator));</span>
+    }
+
+    /** Lexicographic permutation, so the first assignment is exactly the repeated-word control. */
+    private static boolean permute(int[] values) {
+<span class="fc" id="L88">        int pivot = values.length - 2;</span>
+<span class="fc bfc" id="L89" title="All 4 branches covered.">        while (pivot &gt;= 0 &amp;&amp; values[pivot] &gt; values[pivot + 1]) pivot--;</span>
+<span class="fc bfc" id="L90" title="All 2 branches covered.">        if (pivot &lt; 0) return false;</span>
+<span class="fc" id="L91">        int last = values.length - 1;</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">        while (values[last] &lt; values[pivot]) last--;</span>
+<span class="fc" id="L93">        swap(values, pivot, last);</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">        for (int left = pivot + 1, right = values.length - 1; left &lt; right; left++, right--) swap(values, left, right);</span>
+<span class="fc" id="L95">        return true;</span>
+    }
+
+    private static void swap(int[] values, int i, int j) {
+<span class="fc" id="L99">        int v = values[i]; values[i] = values[j]; values[j] = v;</span>
+<span class="fc" id="L100">    }</span>
+
+    /** Independent subsequence DP for the observed block only. Losing all symbols is an ordinary observation. */
+    public static DeletionChannelDesign.Result&lt;Decoding&gt; decode(List&lt;Assignment&gt; events,
+            String audioTrace, String lightTrace, ExactRational audioLoss, ExactRational lightLoss,
+            IterationLimits limits, BooleanSupplier cancelled) {
+<span class="fc" id="L106">        var work = new CertificateWork(limits, cancelled);</span>
+        try {
+<span class="fc" id="L108">            work.cells(5L * events.size() + 1);</span>
+<span class="fc" id="L109">            List&lt;Assignment&gt; source = List.copyOf(events);</span>
+<span class="fc" id="L110">            TraceTable.catalog(source.stream().map(Assignment::audio).toList(), audioLoss, work);</span>
+<span class="fc" id="L111">            TraceTable.catalog(source.stream().map(Assignment::light).toList(), lightLoss, work);</span>
+<span class="fc" id="L112">            var winners = new ArrayList&lt;Integer&gt;();</span>
+<span class="fc" id="L113">            BigInteger maximum = BigInteger.ZERO, sum = BigInteger.ZERO;</span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">            for (int i = 0; i &lt; source.size(); i++) {</span>
+<span class="fc" id="L115">                var a = traceMass(source.get(i).audio(), audioTrace, audioLoss, source.size(), work);</span>
+<span class="fc" id="L116">                var b = traceMass(source.get(i).light(), lightTrace, lightLoss, source.size(), work);</span>
+<span class="fc" id="L117">                var mass = work.check(a.multiply(b));</span>
+<span class="fc" id="L118">                sum = work.check(sum.add(mass));</span>
+<span class="fc bfc" id="L119" title="All 4 branches covered.">                if (mass.signum() == 0 || mass.compareTo(maximum) &lt; 0) continue;</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">                if (mass.compareTo(maximum) &gt; 0) { maximum = mass; winners.clear(); }</span>
+<span class="fc" id="L121">                winners.add(i);</span>
+            }
+<span class="fc bfc" id="L123" title="All 2 branches covered.">            var posterior = sum.signum() == 0 ? Optional.&lt;ExactRational&gt;empty() : Optional.of(new ExactRational(maximum, sum));</span>
+<span class="fc" id="L124">            work.charge(0);</span>
+<span class="fc" id="L125">            return new DeletionChannelDesign.Result&lt;&gt;(Optional.of(new Decoding(winners, posterior)), &quot;COMPLETE&quot;, work.used());</span>
+<span class="fc" id="L126">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L127">            return new DeletionChannelDesign.Result&lt;&gt;(Optional.empty(), stop.getMessage(), work.used());</span>
+        }
+    }
+
+    private static BigInteger traceMass(String word, String trace, ExactRational loss, int events, CertificateWork work) {
+<span class="fc bfc" id="L132" title="All 2 branches covered.">        if (trace.length() &gt; word.length()) return BigInteger.ZERO;</span>
+<span class="fc" id="L133">        work.cells(5L * events + trace.length() + 2L);</span>
+<span class="fc" id="L134">        var ways = new BigInteger[trace.length() + 1];</span>
+<span class="fc" id="L135">        Arrays.fill(ways, BigInteger.ZERO);</span>
+<span class="fc" id="L136">        ways[0] = BigInteger.ONE;</span>
+<span class="fc bfc" id="L137" title="All 2 branches covered.">        for (int i = 0; i &lt; word.length(); i++) {</span>
+<span class="fc" id="L138">            int high = Math.min(i + 1, trace.length());</span>
+<span class="fc" id="L139">            work.charge(high + 1L);</span>
+<span class="fc bfc" id="L140" title="All 2 branches covered.">            for (int j = high; j &gt; 0; j--)</span>
+<span class="fc bfc" id="L141" title="All 2 branches covered.">                if (word.charAt(i) == trace.charAt(j - 1)) ways[j] = work.check(ways[j].add(ways[j - 1]));</span>
+        }
+<span class="fc" id="L143">        var result = ways[trace.length()];</span>
+<span class="fc" id="L144">        var keep = loss.denominator().subtract(loss.numerator());</span>
+<span class="fc bfc" id="L145" title="All 2 branches covered.">        for (int i = 0; i &lt; word.length(); i++)</span>
+<span class="fc bfc" id="L146" title="All 2 branches covered.">            result = work.check(result.multiply(i &lt; trace.length() ? keep : loss.numerator()));</span>
+<span class="fc" id="L147">        return result;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

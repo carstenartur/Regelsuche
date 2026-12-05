@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>PhotometricDesign.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.design</a> &gt; <span class="el_source">PhotometricDesign.java</span></div><h1>PhotometricDesign.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.design;
+
+import de.regelsuche.measurement.CalibratedLightPlans;
+import de.regelsuche.measurement.Fraction;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.scalar.ExactRational;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
+
+/** Six-light Lambertian designs with unknown constant ambient and at most one arbitrary corrupted exposure. */
+public final class PhotometricDesign {
+    private PhotometricDesign() {}
+
+    /** Effective, irradiance-weighted, calibrated directions in a common coordinate system. */
+    public record Light(String id, ExactRational x, ExactRational y, ExactRational z) {
+<span class="fc" id="L18">        public Light {</span>
+<span class="pc bpc" id="L19" title="1 of 2 branches missed.">            if (id.isBlank()) throw new IllegalArgumentException(&quot;EMPTY_LIGHT_ID&quot;);</span>
+<span class="fc" id="L20">            Objects.requireNonNull(x); Objects.requireNonNull(y); Objects.requireNonNull(z);</span>
+<span class="fc" id="L21">        }</span>
+        CalibratedLightPlans.Light calibrated() {
+<span class="fc" id="L23">            return new CalibratedLightPlans.Light(id, fraction(x), fraction(y), fraction(z));</span>
+        }
+    }
+    public record Plan(List&lt;Light&gt; lights, ExactRational worstInverseInfinityNorm) {
+<span class="fc" id="L27">        public Plan { lights = List.copyOf(lights); }</span>
+    }
+<span class="fc" id="L29">    public record Search(long subsets, long robust, Optional&lt;Plan&gt; best) {}</span>
+    /** Order is ambient, g_x, g_y, g_z where g is albedo times normal. */
+    public record Bounds(List&lt;ExactRational&gt; lower, List&lt;ExactRational&gt; upper) {
+<span class="fc" id="L32">        public Bounds { lower = List.copyOf(lower); upper = List.copyOf(upper); }</span>
+    }
+    /** Empty value denotes a resource stop; a complete empty feasible region is an explicit inner Optional. */
+<span class="fc" id="L35">    public record Result&lt;T&gt;(Optional&lt;T&gt; value, String reason, long work) {}</span>
+
+    public static Result&lt;Search&gt; search(List&lt;Light&gt; input, long candidateLimit, IterationLimits limits,
+            BooleanSupplier cancelled) {
+<span class="pc bpc" id="L39" title="1 of 2 branches missed.">        if (candidateLimit &lt; 1) throw new IllegalArgumentException(&quot;INVALID_CANDIDATE_LIMIT&quot;);</span>
+<span class="pc bpc" id="L40" title="1 of 2 branches missed.">        if (input.size() &gt; 62) return new Result&lt;&gt;(Optional.empty(), &quot;LIGHT_CATALOGUE_LIMIT&quot;, 0);</span>
+<span class="fc" id="L41">        var lights = List.copyOf(input);</span>
+<span class="fc" id="L42">        var result = CalibratedLightPlans.search(lights.stream().map(Light::calibrated).toList(),</span>
+<span class="fc" id="L43">            candidateLimit, limits(limits), cancelled);</span>
+<span class="fc" id="L44">        var value = result.value().map(search -&gt; new Search(search.subsets(), search.robust(), search.best().map(plan -&gt;</span>
+<span class="fc" id="L45">            new Plan(plan.lights().stream().map(l -&gt; new Light(l.id(), exact(l.x()), exact(l.y()), exact(l.z()))).toList(),</span>
+<span class="fc" id="L46">                exact(plan.worstInverseInfinityNorm())))));</span>
+<span class="fc" id="L47">        return new Result&lt;&gt;(value, result.reason(), result.work());</span>
+    }
+
+    public static Result&lt;Optional&lt;Bounds&gt;&gt; reconstruct(List&lt;Light&gt; selected, List&lt;ExactRational&gt; readings,
+            ExactRational error, IterationLimits limits, BooleanSupplier cancelled) {
+<span class="pc bpc" id="L52" title="3 of 6 branches missed.">        if (selected.size() != 6 || readings.size() != 6 || error.signum() &lt; 0)</span>
+<span class="nc" id="L53">            throw new IllegalArgumentException(&quot;REQUIRE_SIX_LIGHTS_AND_NONNEGATIVE_ERROR&quot;);</span>
+<span class="fc" id="L54">        var result = CalibratedLightPlans.reconstruct(selected.stream().map(Light::calibrated).toList(),</span>
+<span class="fc" id="L55">            readings.stream().map(PhotometricDesign::fraction).toList(), fraction(error), limits(limits), cancelled);</span>
+<span class="fc" id="L56">        var value = result.value().map(region -&gt; region.map(bounds -&gt; new Bounds(</span>
+<span class="fc" id="L57">            bounds.lower().stream().map(PhotometricDesign::exact).toList(),</span>
+<span class="fc" id="L58">            bounds.upper().stream().map(PhotometricDesign::exact).toList())));</span>
+<span class="fc" id="L59">        return new Result&lt;&gt;(value, result.reason(), result.work());</span>
+    }
+
+    private static CalibratedLightPlans.Limits limits(IterationLimits limits) {
+<span class="fc" id="L63">        return new CalibratedLightPlans.Limits(limits.maximumWork(), limits.maximumTerms(), limits.timeoutMillis());</span>
+    }
+<span class="fc" id="L65">    private static Fraction fraction(ExactRational r) { return new Fraction(r.numerator(), r.denominator()); }</span>
+<span class="fc" id="L66">    private static ExactRational exact(Fraction r) { return new ExactRational(r.numerator(), r.denominator()); }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

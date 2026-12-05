@@ -26,6 +26,12 @@ externen Consumer prüfen die konkret benutzten unteren Verträge.
 
 Die neue Optimierungsfassade gehört zu `regelsuche-optimization-sdk`; ihre
 Search-/Math-Abhängigkeiten sind in BOM und Distributionsclosure enthalten.
+Für Messplanung ist `de.regelsuche.sdk.optimization.MeasurementPlanning` der
+öffentliche Einstieg. Das SDK besitzt die Ein- und Ergebnistypen. Der Messkern
+liefert die Implementierung als transitive Abhängigkeit. Der eigenständige
+[Maven-Verbrauchertest](../examples/external-consumers/checked-math-java25/src/test/java/example/MeasurementPlanningConsumerTest.java)
+prüft die vier Anwendungsfälle und die öffentlichen Signaturen im gebauten JAR.
+
 Die eigenständige Consumer-Qualifikation verwendet Java 25 ohne Eclipse oder
 Experiments. Das Paket existierte in 0.4.0 nicht: Der API-Gate prüft stattdessen
 Revision, vollständige öffentliche Typen einschließlich Ergebnisvarianten und

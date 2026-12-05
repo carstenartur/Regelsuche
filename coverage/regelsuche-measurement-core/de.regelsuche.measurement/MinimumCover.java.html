@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>MinimumCover.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-measurement-core</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.measurement</a> &gt; <span class="el_source">MinimumCover.java</span></div><h1>MinimumCover.java</h1><pre class="source lang-java linenums">package de.regelsuche.measurement;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.BitSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.OptionalLong;
+import java.util.function.LongConsumer;
+
+/** Minimum-cardinality cover of a finite set by labeled, unit-cost subsets. */
+public final class MinimumCover {
+    private MinimumCover() {}
+
+<span class="fc" id="L15">    public enum Status { MINIMUM, SEARCH_LIMIT, UNCOVERED }</span>
+
+    /** Indices refer to the input list. A SEARCH_LIMIT result still covers the entire required set. */
+    public record Result(Status status, List&lt;Integer&gt; selected, List&lt;Integer&gt; greedy, long nodes,
+                         OptionalLong optimalCount) {
+<span class="fc" id="L20">        public Result {</span>
+<span class="fc" id="L21">            selected = List.copyOf(selected);</span>
+<span class="fc" id="L22">            greedy = List.copyOf(greedy);</span>
+<span class="fc" id="L23">        }</span>
+    }
+
+    /**
+     * Searches for a smallest cover of required. Bits outside required are ignored. Subsets with
+     * identical contents are distinct choices if their indices differ. The greedy incumbent breaks
+     * gain ties by input order. With countAll false, an equally good greedy incumbent is retained.
+     * With countAll true the first optimum is lexicographic and optimalCount counts every minimum
+     * cover. An incomplete search never supplies a count.
+     *
+     * @param work charges the caller's shared work budget; exceptions raised by the callback propagate
+     * @param maximumNodes maximum number of branch-and-bound nodes after greedy initialization
+     */
+    public static Result solve(BitSet required, List&lt;BitSet&gt; sets, long maximumNodes,
+                               boolean countAll, LongConsumer work) {
+<span class="fc" id="L38">        Objects.requireNonNull(work);</span>
+<span class="fc" id="L39">        Objects.requireNonNull(sets);</span>
+<span class="pc bpc" id="L40" title="1 of 2 branches missed.">        if (maximumNodes &lt; 1) throw new IllegalArgumentException(&quot;maximumNodes must be positive&quot;);</span>
+<span class="fc" id="L41">        BitSet target = (BitSet) required.clone();</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        if (target.isEmpty()) return new Result(Status.MINIMUM, List.of(), List.of(), 0,</span>
+<span class="pc bpc" id="L43" title="1 of 2 branches missed.">                countAll ? OptionalLong.of(1) : OptionalLong.empty());</span>
+<span class="fc" id="L44">        var candidates = new ArrayList&lt;BitSet&gt;(sets.size());</span>
+<span class="fc" id="L45">        var possible = new BitSet();</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">        for (BitSet set : sets) {</span>
+            // Clone the target, so extraneous high bits in an input never inflate retained buffers.
+<span class="fc" id="L48">            BitSet useful = (BitSet) target.clone();</span>
+<span class="fc" id="L49">            charge(work, useful);</span>
+<span class="fc" id="L50">            useful.and(set);</span>
+<span class="fc" id="L51">            candidates.add(useful);</span>
+<span class="fc" id="L52">            possible.or(useful);</span>
+<span class="fc" id="L53">        }</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        if (!possible.equals(target)) return new Result(Status.UNCOVERED, List.of(), List.of(), 0,</span>
+<span class="fc" id="L55">                OptionalLong.empty());</span>
+<span class="fc" id="L56">        var greedy = greedy(target, candidates, work);</span>
+<span class="fc" id="L57">        return new Search(candidates, greedy, maximumNodes, countAll, work).run(target);</span>
+    }
+
+    private static void charge(LongConsumer work, BitSet bits) {
+<span class="fc" id="L61">        work.accept(1L + ((long) bits.length() + Long.SIZE - 1) / Long.SIZE);</span>
+<span class="fc" id="L62">    }</span>
+
+    private static List&lt;Integer&gt; greedy(BitSet target, List&lt;BitSet&gt; candidates, LongConsumer work) {
+<span class="fc" id="L65">        BitSet remaining = (BitSet) target.clone();</span>
+<span class="fc" id="L66">        var chosen = new ArrayList&lt;Integer&gt;();</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">        while (!remaining.isEmpty()) {</span>
+<span class="fc" id="L68">            int winner = -1, largest = 0;</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">            for (int i = 0; i &lt; candidates.size(); i++) {</span>
+<span class="fc" id="L70">                BitSet gain = (BitSet) remaining.clone();</span>
+<span class="fc" id="L71">                charge(work, gain);</span>
+<span class="fc" id="L72">                gain.and(candidates.get(i));</span>
+<span class="fc" id="L73">                int size = gain.cardinality();</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">                if (size &gt; largest) { winner = i; largest = size; }</span>
+            }
+<span class="fc" id="L76">            remaining.andNot(candidates.get(winner));</span>
+<span class="fc" id="L77">            chosen.add(winner);</span>
+<span class="fc" id="L78">        }</span>
+<span class="fc" id="L79">        return List.copyOf(chosen);</span>
+    }
+
+    /** One stack entry represents the increasing prefix chosen on the path to its uncovered bits. */
+    private static final class Node {
+        final BitSet missing;
+        int next;
+<span class="fc" id="L86">        Node(int next, BitSet missing) { this.next = next; this.missing = missing; }</span>
+    }
+
+    private static final class Search {
+        final List&lt;BitSet&gt; sets;
+        final List&lt;Integer&gt; greedy;
+        final long maximumNodes;
+        final boolean countAll;
+        final LongConsumer work;
+        final int largestSet;
+        List&lt;Integer&gt; best;
+        long count;
+        long nodes;
+
+        Search(List&lt;BitSet&gt; sets, List&lt;Integer&gt; greedy, long maximumNodes,
+<span class="fc" id="L101">               boolean countAll, LongConsumer work) {</span>
+<span class="fc" id="L102">            this.sets = sets;</span>
+<span class="fc" id="L103">            this.greedy = greedy;</span>
+<span class="fc" id="L104">            this.best = greedy;</span>
+<span class="fc" id="L105">            this.maximumNodes = maximumNodes;</span>
+<span class="fc" id="L106">            this.countAll = countAll;</span>
+<span class="fc" id="L107">            this.work = work;</span>
+<span class="fc" id="L108">            this.largestSet = sets.stream().mapToInt(BitSet::cardinality).max().orElseThrow();</span>
+<span class="fc" id="L109">        }</span>
+
+        Result run(BitSet target) {
+<span class="fc" id="L112">            var path = new ArrayList&lt;Integer&gt;();</span>
+<span class="fc" id="L113">            var stack = new ArrayDeque&lt;Node&gt;();</span>
+<span class="fc" id="L114">            stack.push(new Node(0, target));</span>
+<span class="fc" id="L115">            nodes = 1;</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">            while (!stack.isEmpty()) {</span>
+<span class="fc" id="L117">                Node node = stack.peek();</span>
+<span class="fc bfc" id="L118" title="All 4 branches covered.">                if (node.next == sets.size() || pruned(path.size(), node.missing)) {</span>
+<span class="fc" id="L119">                    stack.pop();</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">                    if (!path.isEmpty()) path.removeLast();</span>
+                    continue;
+                }
+<span class="fc" id="L123">                int candidate = node.next++;</span>
+<span class="fc" id="L124">                charge(work, node.missing);</span>
+<span class="fc bfc" id="L125" title="All 2 branches covered.">                if (!node.missing.intersects(sets.get(candidate))) continue;</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">                if (nodes &gt;= maximumNodes) return result(Status.SEARCH_LIMIT);</span>
+<span class="fc" id="L127">                nodes++;</span>
+<span class="fc" id="L128">                var remaining = (BitSet) node.missing.clone();</span>
+<span class="fc" id="L129">                remaining.andNot(sets.get(candidate));</span>
+<span class="fc" id="L130">                path.add(candidate);</span>
+<span class="fc bfc" id="L131" title="All 2 branches covered.">                if (remaining.isEmpty()) {</span>
+<span class="fc" id="L132">                    accept(path);</span>
+<span class="fc" id="L133">                    path.removeLast();</span>
+                } else {
+<span class="fc" id="L135">                    stack.push(new Node(candidate + 1, remaining));</span>
+                }
+<span class="fc" id="L137">            }</span>
+<span class="fc" id="L138">            return result(Status.MINIMUM);</span>
+        }
+
+        private boolean pruned(int depth, BitSet remaining) {
+<span class="fc" id="L142">            int lowerBound = Math.ceilDiv(remaining.cardinality(), largestSet);</span>
+<span class="fc" id="L143">            int slots = best.size() - depth;</span>
+<span class="fc bfc" id="L144" title="All 6 branches covered.">            return countAll ? lowerBound &gt; slots : lowerBound &gt;= slots;</span>
+        }
+
+        private void accept(List&lt;Integer&gt; path) {
+<span class="fc bfc" id="L148" title="All 2 branches covered.">            if (path.size() &lt; best.size()) {</span>
+<span class="fc" id="L149">                best = List.copyOf(path);</span>
+<span class="fc" id="L150">                count = 1;</span>
+<span class="pc bpc" id="L151" title="2 of 4 branches missed.">            } else if (countAll &amp;&amp; path.size() == best.size()) {</span>
+<span class="fc bfc" id="L152" title="All 2 branches covered.">                if (count == 0) best = List.copyOf(path);</span>
+<span class="fc" id="L153">                count++;</span>
+            }
+<span class="fc" id="L155">        }</span>
+
+        private Result result(Status status) {
+<span class="fc" id="L158">            return new Result(status, best, greedy, nodes,</span>
+<span class="fc bfc" id="L159" title="All 4 branches covered.">                    countAll &amp;&amp; status == Status.MINIMUM ? OptionalLong.of(count) : OptionalLong.empty());</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
