@@ -4,6 +4,7 @@ java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
 dependencies {
     api project(':regelsuche-search')
     api project(':regelsuche-math-algorithms')
+    implementation project(':regelsuche-measurement-core')
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.23.0'
     testImplementation libs.junit.jupiter
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'

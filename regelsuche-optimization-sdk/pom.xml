@@ -7,6 +7,7 @@
   <dependencies>
     <dependency><groupId>io.github.carstenartur</groupId><artifactId>regelsuche-search</artifactId></dependency>
     <dependency><groupId>io.github.carstenartur</groupId><artifactId>regelsuche-math-algorithms</artifactId></dependency>
+    <dependency><groupId>io.github.carstenartur</groupId><artifactId>regelsuche-measurement-core</artifactId></dependency>
     <dependency><groupId>com.fasterxml.jackson.core</groupId><artifactId>jackson-databind</artifactId></dependency>
   </dependencies>
   <build><plugins><plugin>
@@ -20,6 +21,7 @@
           <compileSourceRoots><compileSourceRoot>${project.build.sourceDirectory}</compileSourceRoot></compileSourceRoots>
           <outputDirectory>${project.build.directory}/strict-classes</outputDirectory>
           <testIncludes>
+            <testInclude>**/MeasurementPlanning.java</testInclude>
             <testInclude>**/SharedPower*.java</testInclude>
             <testInclude>**/Quadratic*.java</testInclude>
             <testInclude>**/PrimeEvidence*.java</testInclude>
@@ -46,6 +48,7 @@
         <configuration>
           <outputDirectory>${project.build.directory}/strict-test-classes</outputDirectory>
           <testIncludes>
+            <testInclude>**/MeasurementPlanningTest.java</testInclude>
             <testInclude>**/SharedPower*Test.java</testInclude>
             <testInclude>**/Quadratic*Test.java</testInclude>
             <testInclude>**/PrimeEvidence*Test.java</testInclude>

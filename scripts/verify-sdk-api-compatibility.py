@@ -52,6 +52,10 @@ REQUIRED_OPTIMIZATION_CLASSES = {'de/regelsuche/sdk/optimization/' + name + '.cl
     'VerificationEvidence', 'VerificationResult', 'VerificationResult$Verified', 'VerificationResult$Refuted',
     'VerificationResult$Inconclusive', 'VerificationResult$Unsupported', 'VerificationResult$Cancelled',
     'VerificationResult$BudgetExceeded',
+    'MeasurementPlanning', 'MeasurementPlanning$CoverStatus', 'MeasurementPlanning$Cover',
+    'MeasurementPlanning$Ratio', 'MeasurementPlanning$ColumnScore', 'MeasurementPlanning$ColumnPlan',
+    'MeasurementPlanning$Light', 'MeasurementPlanning$LightPlan', 'MeasurementPlanning$LightSearch',
+    'MeasurementPlanning$CalculationStatus', 'MeasurementPlanning$Calculation', 'MeasurementPlanning$Bounds',
 )}
 
 

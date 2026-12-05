@@ -2,26 +2,47 @@
 
 Regelsuche prüft endliche Messkataloge, optimiert eine gemeinsame Audio-/Lichtkennung und rekonstruiert einen photometrischen Parametervektor aus sechs Intensitäten. Audio Analyzer und das ImageJ-Plugin von Photographer liefern die Eingangsdaten. Fresnel erzeugt Bildschirmmuster für die manuelle Aufnahme. Die räumliche Fokusabdeckung und die Astro-Ditheranalyse laufen direkt in Photographer.
 
-## Gemeinsame Java-25-Bibliothek
+## Messplanung über das Java-25-Optimierungs-SDK
 
-`io.github.carstenartur:regelsuche-measurement-core` ist ein eigenständig konsumierbares JAR ohne Laufzeitabhängigkeiten. Das Modul gehört zum regulären Regelsuche-Build und zur SDK-Distribution. Die Anwendungen pinnen die Vorabversion `0.5.5-preview.1` und den Git-Commit ihres öffentlichen Maven-Repositorys. Sie laden das JAR beim Build. Der installierte Benutzer benötigt für die Berechnung keine laufende Regelsuche-Instanz.
+Audio Analyzer, Fresnel und Photographer deklarieren dieselbe Maven-Abhängigkeit
+`io.github.carstenartur:regelsuche-optimization-sdk:0.5.5-preview.2`. Ihre POMs
+pinnen das Maven-Repository auf den Git-Commit dieser Vorabversion.
+Die Anwendungen importieren `de.regelsuche.sdk.optimization.MeasurementPlanning`.
+Das SDK liefert seine Laufzeitabhängigkeiten transitiv. Die Berechnung läuft
+lokal in der JVM der Anwendung.
 
-| Verbraucher | Aufruf im Produkt | Verantwortung des Verbrauchers |
+| Verbraucher | SDK-Aufruf | Verantwortung des Verbrauchers |
 |---|---|---|
-| Photographer | `MinimumCover.solve` und `EffectiveResistance.maximum` | Bildregistrierung, Auswahl informativer Kacheln, Aufbau des Kalibriergraphen |
-| Audio Analyzer | `IntegerMeasurementDesign.search` und `score` | Schalllaufzeiten quantisieren, physische Anordnungen vergleichen, zurückgehaltene Positionen prüfen |
-| Fresnel | `CalibratedLightPlans.search` | Beleuchtungsmuster und kalibrierte Koeffizienten erzeugen, den Sechserplan im ZIP ausgeben |
-| Regelsuche-SDK und CLI | Lichtplanung und Rekonstruktion über `CalibratedLightPlans`; robuste Tabellenplanung bei gleichen Einzelkosten über `MinimumCover` | Ressourcenlimits, exakte Trennabstände und unabhängiges Nachrechnen aus den Originaldaten |
+| Photographer, Fokus | `minimumCover` | Bildregistrierung, informative Kacheln und Abdeckung je Aufnahme |
+| Photographer, Astro | `maximumContrast` | Kalibriergraph aus Aufnahmen und Himmelspositionen aufbauen |
+| Audio Analyzer | `selectColumns`, `scoreColumns` | Laufzeiten quantisieren, physische Mikrofonanordnungen vergleichen, zusätzliche Positionen prüfen |
+| Fresnel | `selectLights` | Bildschirmmuster erzeugen, kalibrierte Koeffizienten exportieren und den Sechserplan ins ZIP schreiben |
 
-Die Aufnahmeabdeckung in Photographer kann bei ausgeschöpftem Budget eine gültige Auswahl liefern. Der Tabellensolver in Regelsuche verwendet die minimale Anzahl nur bei nachgewiesener Optimalität und bewertet bei gleicher Anzahl weiterhin den tatsächlichen Trennabstand. Unterschiedlich teure Messungen und das separate Optimierungsziel größter Abstand behalten ihre allgemeine Suche. Die optischen Berechnungen benutzen auch im CLI dieselben exakten Matrixoperationen wie die Bibliothek. Der unabhängige Tabellenprüfer bleibt eine zweite Implementierung für die Verifikation.
+Bei der Fokusabdeckung bezeichnet `MINIMUM` einen bewiesenen Minimalplan.
+`SEARCH_LIMIT` liefert eine gültige Abdeckung bei ausgeschöpftem Suchbudget.
+`UNCOVERED` bedeutet, dass Teile des Ziels selbst mit allen Aufnahmen fehlen.
+Der Astro-Kontrast ist ein gekürzter Bruch. Bei der Lichtplanung unterscheidet
+der budgetierte SDK-Aufruf eine vollständig untersuchte Menge ohne robusten Plan
+von einem Abbruch. `reconstructPhotometry` berechnet aus sechs Messwerten die
+Grenzen für Umgebungslicht und drei Richtungskomponenten.
 
-Das Fiji-Modul von Photographer behält seinen Java-21-Vertrag und seinen Tabellenexport. Java-25-Migrationen betreffen die eigenständigen Anwendungen Audio Analyzer und Fresnel. Zum lokalen Nachbau des Preview-Repositorys aus dem zugehörigen Quellcheckout:
+Die Verfahren für Mengenüberdeckung, effektive Widerstände, Messspalten und
+kalibrierte Beleuchtung liegen intern in `regelsuche-measurement-core`. Der
+externe [Maven-Test](../../examples/external-consumers/checked-math-java25/src/test/java/example/MeasurementPlanningConsumerTest.java)
+prüft die vier Verwendungen und die Typen in den öffentlichen SDK-Signaturen.
+Das Fiji-Modul von Photographer verwendet weiterhin Java 21 und seinen Tabellenexport.
+
+Aus dem zugehörigen Quellcommit lässt sich das Maven-Repository mit Java 25 und Maven erzeugen:
 
 ```sh
-python3 scripts/stage-measurement-preview.py /tmp/measurement-maven 0.5.5-preview.1 --javac "$JAVA_HOME/bin/javac"
+python3 scripts/stage-optimization-preview.py /tmp/optimization-maven 0.5.5-preview.2
 ```
 
-Die Maven-Repositorystruktur enthält das Binär-JAR, Quell-JAR, die eigenständige POM und die Prüfsummen. Gleiche Quellen mit derselben JDK-Version ergeben byteidentische Dateien. Der reguläre Produktbuild richtet die Module über die Regelsuche-BOM auf die Produktversion aus.
+Die Tabellenplanung in Regelsuche nutzt bei gleichen Einzelkosten eine bewiesene
+minimale Überdeckung und bewertet Gleichstände mit dem tatsächlichen Trennabstand.
+Unterschiedliche Messkosten und das Optimierungsziel größter Abstand verwenden
+die allgemeine Suche. Der unabhängige Tabellenprüfer rechnet den Plan aus den
+Originaldaten nach.
 
 ## Regelsuche starten
 
