@@ -227,16 +227,16 @@ public final class FiniteConstraintVerifier {
 <span class="fc" id="L227">        var recordedFixed = supplied.fixed().entrySet().iterator();</span>
 <span class="fc bfc" id="L228" title="All 2 branches covered.">        for (var fixed : expected.fixed().entrySet()) {</span>
 <span class="fc" id="L229">            work.charge(1);</span>
-<span class="pc bpc" id="L230" title="1 of 2 branches missed.">            if (!fixed.equals(recordedFixed.next())) return false;</span>
+<span class="fc bfc" id="L230" title="All 2 branches covered.">            if (!fixed.equals(recordedFixed.next())) return false;</span>
 <span class="fc" id="L231">        }</span>
-<span class="pc bpc" id="L232" title="1 of 2 branches missed.">        for (int id = 0; id &lt; expected.factors().size(); id++) {</span>
-<span class="nc" id="L233">            work.charge(1);</span>
-<span class="nc" id="L234">            Factor a = expected.factors().get(id);</span>
-<span class="nc" id="L235">            Factor b = supplied.factors().get(id);</span>
-<span class="nc" id="L236">            work.charge(a.variables().size());</span>
-<span class="nc bnc" id="L237" title="All 2 branches missed.">            if (!a.variables().equals(b.variables())) return false;</span>
-<span class="nc bnc" id="L238" title="All 2 branches missed.">            for (int row = 0; row &lt; a.values().size(); row++) {</span>
-<span class="nc bnc" id="L239" title="All 2 branches missed.">                if (!work.check(a.values().get(row)).equals(work.check(b.values().get(row)))) return false;</span>
+<span class="fc bfc" id="L232" title="All 2 branches covered.">        for (int id = 0; id &lt; expected.factors().size(); id++) {</span>
+<span class="fc" id="L233">            work.charge(1);</span>
+<span class="fc" id="L234">            Factor a = expected.factors().get(id);</span>
+<span class="fc" id="L235">            Factor b = supplied.factors().get(id);</span>
+<span class="fc" id="L236">            work.charge(a.variables().size());</span>
+<span class="pc bpc" id="L237" title="1 of 2 branches missed.">            if (!a.variables().equals(b.variables())) return false;</span>
+<span class="fc bfc" id="L238" title="All 2 branches covered.">            for (int row = 0; row &lt; a.values().size(); row++) {</span>
+<span class="pc bpc" id="L239" title="1 of 2 branches missed.">                if (!work.check(a.values().get(row)).equals(work.check(b.values().get(row)))) return false;</span>
             }
         }
 <span class="fc" id="L242">        return true;</span>

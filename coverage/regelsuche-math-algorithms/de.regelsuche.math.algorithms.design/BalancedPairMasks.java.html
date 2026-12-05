@@ -1,0 +1,336 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>BalancedPairMasks.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.design</a> &gt; <span class="el_source">BalancedPairMasks.java</span></div><h1>BalancedPairMasks.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.design;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
+import java.util.function.Function;
+
+/**
+ * Pair-flip DC power measurements on labeled, balanced +/-1 words, up to one global sign.
+ * No baseline spectrum is observed. Flipping i,j gives (-2(x_i+x_j))^2, i.e. 16 for equal
+ * signs and 0 for opposite signs. Repeated probes are allowed and provide no extra information.
+ */
+public final class BalancedPairMasks {
+    private BalancedPairMasks() {}
+
+    public record Probe(int first, int second) {
+<span class="fc" id="L22">        public Probe {</span>
+<span class="pc bpc" id="L23" title="2 of 4 branches missed.">            if (first &lt; 0 || first &gt;= second) throw new IllegalArgumentException(&quot;REQUIRE_ORDERED_DISTINCT_POSITIONS&quot;);</span>
+<span class="fc" id="L24">        }</span>
+    }
+    public record Plan(int length, List&lt;Probe&gt; probes) {
+<span class="fc" id="L27">        public Plan {</span>
+<span class="fc" id="L28">            lengthCheck(length);</span>
+<span class="fc" id="L29">            probes = List.copyOf(probes);</span>
+<span class="fc bfc" id="L30" title="All 2 branches covered.">            for (var probe : probes) {</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">                if (probe.second() &gt;= length) throw new IllegalArgumentException(&quot;POSITION_OUT_OF_RANGE&quot;);</span>
+<span class="fc" id="L32">            }</span>
+<span class="fc" id="L33">        }</span>
+    }
+    public record Alias(List&lt;Integer&gt; first, List&lt;Integer&gt; second) {
+<span class="fc" id="L36">        public Alias { first = List.copyOf(first); second = List.copyOf(second); }</span>
+    }
+    /** Sizes are ordered by the smallest vertex of each component. */
+    public record Classification(List&lt;Integer&gt; componentSizes, Optional&lt;Alias&gt; alias) {
+<span class="fc" id="L40">        public Classification {</span>
+<span class="fc" id="L41">            componentSizes = List.copyOf(componentSizes);</span>
+<span class="fc" id="L42">            Objects.requireNonNull(alias);</span>
+<span class="fc" id="L43">        }</span>
+<span class="fc" id="L44">        public boolean universal() { return alias.isEmpty(); }</span>
+    }
+<span class="fc" id="L46">    public enum DecodeStatus { RECOVERED, NONUNIVERSAL_PLAN, INCONSISTENT_READINGS }</span>
+    public record Decoding(DecodeStatus status, Optional&lt;List&lt;Integer&gt;&gt; word) {
+<span class="fc" id="L48">        public Decoding { word = word.map(List::copyOf); }</span>
+    }
+<span class="fc" id="L50">    public record Result&lt;T&gt;(Optional&lt;T&gt; value, String reason, long work) {}</span>
+
+    /**
+     * The n-2 star edges on vertices 0..n-2 leave the final vertex isolated. Both components
+     * have odd size. Fewer edges imply at least three components, so classify can build an alias.
+     */
+    public static Result&lt;Plan&gt; optimalStar(int length, IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L57">        lengthCheck(length);</span>
+<span class="fc" id="L58">        return run(limits, cancellation, work -&gt; {</span>
+<span class="fc" id="L59">            reserve(length, length - 2, work);</span>
+<span class="fc" id="L60">            var probes = new ArrayList&lt;Probe&gt;(length - 2);</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">            for (int i = 1; i &lt; length - 1; i++) probes.add(new Probe(0, i));</span>
+<span class="fc" id="L62">            var plan = new Plan(length, probes);</span>
+<span class="fc" id="L63">            var expected = new Classification(List.of(length - 1, 1), Optional.empty());</span>
+<span class="pc bpc" id="L64" title="1 of 2 branches missed.">            if (!valid(plan, expected, work)) throw new IllegalStateException(&quot;INVALID_STAR_CONSTRUCTION&quot;);</span>
+<span class="fc" id="L65">            return plan;</span>
+        });
+    }
+
+    /**
+     * Two words have identical readings iff they differ by component sign flips. Flipping a
+     * proper union preserves balance of the word iff that union and its complement are each
+     * balanced separately. Such words exist iff the union has positive, proper, even cardinality.
+     */
+    public static Result&lt;Classification&gt; classify(Plan plan, IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L75">        return run(limits, cancellation, work -&gt; {</span>
+<span class="fc" id="L76">            reserve(plan.length(), plan.probes().size(), work);</span>
+<span class="fc" id="L77">            var components = propagate(plan, null, work);</span>
+<span class="fc" id="L78">            var sizes = components.sizes();</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">            var alias = universalSizes(sizes) ? Optional.&lt;Alias&gt;empty() : Optional.of(components.buildAlias(work));</span>
+<span class="fc" id="L80">            var result = new Classification(sizes, alias);</span>
+<span class="pc bpc" id="L81" title="1 of 2 branches missed.">            if (!valid(plan, result, work)) throw new IllegalStateException(&quot;INVALID_PAIR_MASK_CLASSIFICATION&quot;);</span>
+<span class="fc" id="L82">            return result;</span>
+        });
+    }
+
+    /** Independently checks the graph components, the separation criterion and any supplied alias. */
+    public static Result&lt;Boolean&gt; verify(Plan plan, Classification claim, IterationLimits limits,
+                                         BooleanSupplier cancellation) {
+<span class="fc" id="L89">        return run(limits, cancellation, work -&gt; {</span>
+<span class="fc" id="L90">            reserve(plan.length(), plan.probes().size(), work);</span>
+<span class="fc" id="L91">            return valid(plan, claim, work);</span>
+        });
+    }
+
+    /** Apply every pair-flip power readout to a balanced word in probe order. */
+    public static Result&lt;List&lt;Integer&gt;&gt; read(Plan plan, List&lt;Integer&gt; word, IterationLimits limits,
+                                             BooleanSupplier cancellation) {
+<span class="fc" id="L98">        return run(limits, cancellation, work -&gt; {</span>
+<span class="fc" id="L99">            reserve(plan.length(), plan.probes().size(), work);</span>
+<span class="fc" id="L100">            var signs = balancedWord(word, plan.length(), work);</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">            if (signs == null) throw new IllegalArgumentException(&quot;INVALID_BALANCED_WORD&quot;);</span>
+<span class="fc" id="L102">            var powers = new ArrayList&lt;Integer&gt;(plan.probes().size());</span>
+<span class="fc bfc" id="L103" title="All 2 branches covered.">            for (var p : plan.probes()) powers.add(power(signs, p));</span>
+<span class="fc" id="L104">            return List.copyOf(powers);</span>
+        });
+    }
+
+    /**
+     * Recover the representative with position zero positive. An inconsistent cycle or incompatible
+     * component sums reject the data. For nonuniversal plans the caller can obtain an alias via classify.
+     */
+    public static Result&lt;Decoding&gt; decode(Plan plan, List&lt;Integer&gt; readings, IterationLimits limits,
+                                          BooleanSupplier cancellation) {
+<span class="fc" id="L114">        return run(limits, cancellation, work -&gt; {</span>
+<span class="fc" id="L115">            reserve(plan.length(), plan.probes().size(), work);</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">            if (readings.size() != plan.probes().size()) throw new IllegalArgumentException(&quot;WRONG_NUMBER_OF_READINGS&quot;);</span>
+<span class="fc" id="L117">            int[] signs = new int[readings.size()];</span>
+<span class="fc" id="L118">            int next = 0;</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">            for (var reading : readings) {</span>
+<span class="pc bpc" id="L120" title="1 of 6 branches missed.">                if (reading == null || (reading != 0 &amp;&amp; reading != 16))</span>
+<span class="fc" id="L121">                    throw new IllegalArgumentException(&quot;POWER_MUST_BE_ZERO_OR_SIXTEEN&quot;);</span>
+<span class="fc bfc" id="L122" title="All 2 branches covered.">                signs[next++] = reading == 16 ? 1 : -1;</span>
+<span class="fc" id="L123">            }</span>
+<span class="fc" id="L124">            var components = propagate(plan, signs, work);</span>
+<span class="fc bfc" id="L125" title="All 2 branches covered.">            if (!components.consistent) return new Decoding(DecodeStatus.INCONSISTENT_READINGS, Optional.empty());</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">            if (!universalSizes(components.sizes())) return new Decoding(DecodeStatus.NONUNIVERSAL_PLAN, Optional.empty());</span>
+<span class="fc" id="L127">            return components.recover(plan, signs, work);</span>
+        });
+    }
+
+    private static void lengthCheck(int length) {
+<span class="pc bpc" id="L132" title="1 of 4 branches missed.">        if (length &lt; 2 || (length &amp; 1) != 0) throw new IllegalArgumentException(&quot;REQUIRE_POSITIVE_EVEN_LENGTH&quot;);</span>
+<span class="fc" id="L133">    }</span>
+    private static &lt;T&gt; Result&lt;T&gt; run(IterationLimits limits, BooleanSupplier cancellation, Function&lt;CertificateWork, T&gt; task) {
+<span class="fc" id="L135">        var work = new CertificateWork(limits, cancellation);</span>
+        try {
+<span class="fc" id="L137">            work.charge(0);</span>
+<span class="fc" id="L138">            var answer = task.apply(work);</span>
+<span class="fc" id="L139">            work.charge(0);</span>
+<span class="fc" id="L140">            return new Result&lt;&gt;(Optional.of(answer), &quot;COMPLETE&quot;, work.used());</span>
+<span class="fc" id="L141">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L142">            return new Result&lt;&gt;(Optional.empty(), stop.getMessage(), work.used());</span>
+        }
+    }
+    private static void reserve(int n, int m, CertificateWork work) {
+        // Includes live adjacency lists, component labels, DSU replay, and both witness words.
+<span class="fc" id="L147">        work.cells(22L * n + 8L * m + 32);</span>
+<span class="fc" id="L148">        work.charge(4L * n + 4L * m + 1);</span>
+<span class="fc" id="L149">    }</span>
+    private static boolean universalSizes(List&lt;Integer&gt; sizes) {
+<span class="fc bfc" id="L151" title="All 6 branches covered.">        return sizes.size() == 1 || (sizes.size() == 2 &amp;&amp; (sizes.getFirst() &amp; 1) == 1);</span>
+    }
+    private static int[] balancedWord(List&lt;Integer&gt; word, int n, CertificateWork work) {
+<span class="pc bpc" id="L154" title="1 of 2 branches missed.">        if (word.size() != n) return null;</span>
+<span class="fc" id="L155">        work.charge(n);</span>
+<span class="fc" id="L156">        int[] values = new int[n];</span>
+<span class="fc" id="L157">        int i = 0;</span>
+<span class="fc" id="L158">        int sum = 0;</span>
+<span class="fc bfc" id="L159" title="All 2 branches covered.">        for (var v : word) {</span>
+<span class="pc bpc" id="L160" title="2 of 6 branches missed.">            if (v == null || (v != 1 &amp;&amp; v != -1)) return null;</span>
+<span class="fc" id="L161">            sum += v;</span>
+<span class="fc" id="L162">            values[i++] = v;</span>
+<span class="fc" id="L163">        }</span>
+<span class="fc bfc" id="L164" title="All 2 branches covered.">        return sum == 0 ? values : null;</span>
+    }
+<span class="fc bfc" id="L166" title="All 2 branches covered.">    private static int power(int[] signs, Probe p) { return signs[p.first()] == signs[p.second()] ? 16 : 0; }</span>
+
+    private static final class Components {
+        final int[] root;
+        final int[] sign;
+        final int[] size;
+        final int[] sum;
+<span class="fc" id="L173">        boolean consistent = true;</span>
+
+<span class="fc" id="L175">        Components(int n) {</span>
+<span class="fc" id="L176">            root = new int[n];</span>
+<span class="fc" id="L177">            Arrays.fill(root, -1);</span>
+<span class="fc" id="L178">            sign = new int[n];</span>
+<span class="fc" id="L179">            size = new int[n];</span>
+<span class="fc" id="L180">            sum = new int[n];</span>
+<span class="fc" id="L181">        }</span>
+        List&lt;Integer&gt; sizes() {
+<span class="fc" id="L183">            var result = new ArrayList&lt;Integer&gt;();</span>
+<span class="fc bfc" id="L184" title="All 4 branches covered.">            for (int count : size) if (count &gt; 0) result.add(count);</span>
+<span class="fc" id="L185">            return result;</span>
+        }
+        /** A single even component works, otherwise choose two odd components from at least four. */
+        Alias buildAlias(CertificateWork work) {
+<span class="fc" id="L189">            int first = -1;</span>
+<span class="fc" id="L190">            int second = -1;</span>
+<span class="fc bfc" id="L191" title="All 2 branches covered.">            for (int i = 0; i &lt; size.length; i++) {</span>
+<span class="pc bpc" id="L192" title="1 of 2 branches missed.">                if (size[i] == 0) continue;</span>
+<span class="fc bfc" id="L193" title="All 2 branches covered.">                if ((size[i] &amp; 1) == 0) { first = i; second = -1; break; }</span>
+<span class="fc bfc" id="L194" title="All 2 branches covered.">                if (first &lt; 0) first = i;</span>
+<span class="fc bfc" id="L195" title="All 2 branches covered.">                else if (second &lt; 0) second = i;</span>
+            }
+<span class="fc" id="L197">            int inside = 0;</span>
+<span class="fc" id="L198">            int outside = 0;</span>
+<span class="fc" id="L199">            var a = new ArrayList&lt;Integer&gt;(size.length);</span>
+<span class="fc" id="L200">            var b = new ArrayList&lt;Integer&gt;(size.length);</span>
+<span class="fc" id="L201">            work.charge(3L * size.length);</span>
+<span class="fc bfc" id="L202" title="All 2 branches covered.">            for (int group : root) {</span>
+<span class="fc bfc" id="L203" title="All 4 branches covered.">                boolean flip = group == first || group == second;</span>
+<span class="fc bfc" id="L204" title="All 2 branches covered.">                int count = flip ? inside++ : outside++;</span>
+<span class="fc bfc" id="L205" title="All 2 branches covered.">                int value = (count &amp; 1) == 0 ? 1 : -1;</span>
+<span class="fc" id="L206">                a.add(value);</span>
+<span class="fc bfc" id="L207" title="All 2 branches covered.">                b.add(flip ? -value : value);</span>
+            }
+<span class="fc" id="L209">            return new Alias(a, b);</span>
+        }
+        Decoding recover(Plan plan, int[] parity, CertificateWork work) {
+            // Component zero is anchored at +1. The only possible second component has odd sum.
+<span class="fc" id="L213">            int[] recovered = new int[size.length];</span>
+<span class="fc" id="L214">            var word = new ArrayList&lt;Integer&gt;(size.length);</span>
+<span class="fc" id="L215">            int total = 0;</span>
+<span class="fc" id="L216">            work.charge(size.length + (long) parity.length);</span>
+<span class="fc bfc" id="L217" title="All 2 branches covered.">            for (int i = 0; i &lt; size.length; i++) {</span>
+<span class="fc" id="L218">                int r = root[i];</span>
+<span class="fc bfc" id="L219" title="All 4 branches covered.">                recovered[i] = r != 0 &amp;&amp; Integer.signum(sum[r]) == Integer.signum(sum[0]) ? -sign[i] : sign[i];</span>
+<span class="fc" id="L220">                total += recovered[i];</span>
+<span class="fc" id="L221">                word.add(recovered[i]);</span>
+            }
+<span class="fc bfc" id="L223" title="All 2 branches covered.">            if (total != 0) return new Decoding(DecodeStatus.INCONSISTENT_READINGS, Optional.empty());</span>
+<span class="fc bfc" id="L224" title="All 2 branches covered.">            for (int i = 0; i &lt; parity.length; i++) {</span>
+<span class="fc bfc" id="L225" title="All 2 branches covered.">                int expected = parity[i] == 1 ? 16 : 0;</span>
+<span class="pc bpc" id="L226" title="1 of 2 branches missed.">                if (power(recovered, plan.probes().get(i)) != expected)</span>
+<span class="nc" id="L227">                    return new Decoding(DecodeStatus.INCONSISTENT_READINGS, Optional.empty());</span>
+            }
+<span class="fc" id="L229">            return new Decoding(DecodeStatus.RECOVERED, Optional.of(word));</span>
+        }
+    }
+
+    /** Mark components by BFS, carrying the locally propagated relative sign. */
+    private static Components propagate(Plan plan, int[] parity, CertificateWork work) {
+<span class="fc" id="L235">        int[] head = new int[plan.length()];</span>
+<span class="fc" id="L236">        Arrays.fill(head, -1);</span>
+<span class="fc" id="L237">        int[] links = new int[2 * plan.probes().size()];</span>
+<span class="fc bfc" id="L238" title="All 2 branches covered.">        for (int i = 0; i &lt; plan.probes().size(); i++) {</span>
+<span class="fc" id="L239">            var p = plan.probes().get(i);</span>
+<span class="fc" id="L240">            links[2 * i] = head[p.first()];</span>
+<span class="fc" id="L241">            head[p.first()] = 2 * i;</span>
+<span class="fc" id="L242">            links[2 * i + 1] = head[p.second()];</span>
+<span class="fc" id="L243">            head[p.second()] = 2 * i + 1;</span>
+        }
+<span class="fc" id="L245">        var c = new Components(plan.length());</span>
+<span class="fc" id="L246">        int[] queue = new int[plan.length()];</span>
+<span class="fc bfc" id="L247" title="All 2 branches covered.">        for (int r = 0; r &lt; plan.length(); r++) {</span>
+<span class="fc bfc" id="L248" title="All 2 branches covered.">            if (c.root[r] &gt;= 0) continue;</span>
+<span class="fc" id="L249">            fillComponent(r, plan, parity, head, links, queue, c, work);</span>
+        }
+<span class="fc" id="L251">        return c;</span>
+    }
+
+    private static void fillComponent(int root, Plan plan, int[] parity, int[] head, int[] links,
+                                      int[] queue, Components c, CertificateWork work) {
+<span class="fc" id="L256">        c.root[root] = root;</span>
+<span class="fc" id="L257">        c.sign[root] = 1;</span>
+<span class="fc" id="L258">        queue[0] = root;</span>
+<span class="fc" id="L259">        int end = 1;</span>
+<span class="fc bfc" id="L260" title="All 2 branches covered.">        for (int i = 0; i &lt; end; i++) {</span>
+<span class="fc" id="L261">            int v = queue[i];</span>
+<span class="fc" id="L262">            c.sum[root] += c.sign[v];</span>
+<span class="fc" id="L263">            work.charge(1);</span>
+<span class="fc bfc" id="L264" title="All 2 branches covered.">            for (int link = head[v]; link &gt;= 0; link = links[link]) {</span>
+<span class="fc" id="L265">                work.charge(1);</span>
+<span class="fc" id="L266">                int edge = link / 2;</span>
+<span class="fc" id="L267">                var p = plan.probes().get(edge);</span>
+<span class="fc bfc" id="L268" title="All 2 branches covered.">                int other = v == p.first() ? p.second() : p.first();</span>
+<span class="fc bfc" id="L269" title="All 2 branches covered.">                int expected = parity == null ? 1 : c.sign[v] * parity[edge];</span>
+<span class="fc bfc" id="L270" title="All 2 branches covered.">                if (c.root[other] &lt; 0) {</span>
+<span class="fc" id="L271">                    c.root[other] = root;</span>
+<span class="fc" id="L272">                    c.sign[other] = expected;</span>
+<span class="fc" id="L273">                    queue[end++] = other;</span>
+<span class="fc bfc" id="L274" title="All 2 branches covered.">                } else if (c.sign[other] != expected) c.consistent = false;</span>
+            }
+        }
+<span class="fc" id="L277">        c.size[root] = end;</span>
+<span class="fc" id="L278">    }</span>
+
+    private static boolean valid(Plan p, Classification claim, CertificateWork work) {
+<span class="fc" id="L281">        var sizes = independentSizes(p, work);</span>
+<span class="pc bpc" id="L282" title="1 of 4 branches missed.">        if (claim == null || !sizes.equals(claim.componentSizes())) return false;</span>
+<span class="fc bfc" id="L283" title="All 2 branches covered.">        if (universalSizes(sizes)) return claim.alias().isEmpty();</span>
+<span class="fc bfc" id="L284" title="All 2 branches covered.">        if (claim.alias().isEmpty()) return false;</span>
+<span class="fc" id="L285">        var alias = claim.alias().orElseThrow();</span>
+<span class="fc" id="L286">        int[] a = balancedWord(alias.first(), p.length(), work);</span>
+<span class="fc" id="L287">        int[] b = balancedWord(alias.second(), p.length(), work);</span>
+<span class="pc bpc" id="L288" title="2 of 4 branches missed.">        if (a == null || b == null) return false;</span>
+<span class="fc" id="L289">        boolean same = false;</span>
+<span class="fc" id="L290">        boolean different = false;</span>
+<span class="fc" id="L291">        work.charge(p.length() + (long) p.probes().size());</span>
+<span class="fc bfc" id="L292" title="All 2 branches covered.">        for (int i = 0; i &lt; a.length; i++) {</span>
+<span class="fc bfc" id="L293" title="All 2 branches covered.">            if (a[i] == b[i]) same = true;</span>
+<span class="fc" id="L294">            else different = true;</span>
+        }
+<span class="fc bfc" id="L296" title="All 2 branches covered.">        for (var probe : p.probes()) {</span>
+<span class="pc bpc" id="L297" title="1 of 2 branches missed.">            if (power(a, probe) != power(b, probe)) return false;</span>
+<span class="fc" id="L298">        }</span>
+<span class="pc bpc" id="L299" title="1 of 4 branches missed.">        return same &amp;&amp; different;</span>
+    }
+
+    /** Union by size is independent of the signed BFS and preserves logarithmic tree height. */
+    private static List&lt;Integer&gt; independentSizes(Plan p, CertificateWork work) {
+<span class="fc" id="L304">        int[] parent = new int[p.length()];</span>
+<span class="fc" id="L305">        Arrays.setAll(parent, i -&gt; i);</span>
+<span class="fc" id="L306">        int[] sizes = new int[p.length()];</span>
+<span class="fc" id="L307">        Arrays.fill(sizes, 1);</span>
+<span class="fc bfc" id="L308" title="All 2 branches covered.">        for (var probe : p.probes()) {</span>
+<span class="fc" id="L309">            work.charge(1);</span>
+<span class="fc" id="L310">            int a = representative(parent, probe.first(), work);</span>
+<span class="fc" id="L311">            int b = representative(parent, probe.second(), work);</span>
+<span class="fc bfc" id="L312" title="All 2 branches covered.">            if (a == b) continue;</span>
+<span class="fc bfc" id="L313" title="All 2 branches covered.">            if (sizes[a] &lt; sizes[b]) {</span>
+<span class="fc" id="L314">                int tmp = a; a = b; b = tmp;</span>
+            }
+<span class="fc" id="L316">            parent[b] = a;</span>
+<span class="fc" id="L317">            sizes[a] += sizes[b];</span>
+<span class="fc" id="L318">        }</span>
+<span class="fc" id="L319">        var seen = new boolean[p.length()];</span>
+<span class="fc" id="L320">        var components = new ArrayList&lt;Integer&gt;();</span>
+<span class="fc bfc" id="L321" title="All 2 branches covered.">        for (int i = 0; i &lt; p.length(); i++) {</span>
+<span class="fc" id="L322">            int r = representative(parent, i, work);</span>
+<span class="fc bfc" id="L323" title="All 2 branches covered.">            if (!seen[r]) {</span>
+<span class="fc" id="L324">                seen[r] = true;</span>
+<span class="fc" id="L325">                components.add(sizes[r]);</span>
+            }
+        }
+<span class="fc" id="L328">        return components;</span>
+    }
+    private static int representative(int[] parent, int vertex, CertificateWork work) {
+<span class="fc" id="L331">        int v = vertex;</span>
+<span class="fc bfc" id="L332" title="All 2 branches covered.">        while (v != parent[v]) { work.charge(1); v = parent[v]; }</span>
+<span class="fc" id="L333">        return v;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

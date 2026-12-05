@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ConditionalCountSampler.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.sampling</a> &gt; <span class="el_source">ConditionalCountSampler.java</span></div><h1>ConditionalCountSampler.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.sampling;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.combinatorics.FiniteConstraintCounter;
+import de.regelsuche.math.algorithms.combinatorics.FiniteConstraintCounter.Problem;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
+
+/** Exact conditional-count intervals and fair-bit rejection ranks under an explicitly declared target law. */
+public final class ConditionalCountSampler {
+    private ConditionalCountSampler() {}
+
+<span class="fc" id="L20">    public enum Weighting { UNIFORM_FEASIBLE, INTEGER_PRODUCT }</span>
+
+    /** INTEGER_PRODUCT assigns mass equal to the product of the original nonnegative integer factors. */
+    public record Law(Problem problem, Weighting weighting) {
+<span class="fc" id="L24">        public Law { Objects.requireNonNull(problem); Objects.requireNonNull(weighting); }</span>
+    }
+
+    /** Both disjoint children of the current prefix are independently counted. */
+    public record Branch(int variable, FiniteConstraintCounter.Certificate whenFalse,
+                         FiniteConstraintCounter.Certificate whenTrue) {
+<span class="fc" id="L30">        public Branch { Objects.requireNonNull(whenFalse); Objects.requireNonNull(whenTrue); }</span>
+    }
+
+    /** All attempts except the last must lie outside [0,total). Fair independent bits are an external assumption. */
+    public record RankDraw(int width, List&lt;BigInteger&gt; attempts) {
+<span class="fc" id="L35">        public RankDraw { attempts = List.copyOf(attempts); }</span>
+    }
+
+    /** The assignment occupies exactly [firstRank, firstRank+mass) in lexicographic variable order. */
+    public record Certificate(Law source, BigInteger rank, List&lt;Boolean&gt; assignment,
+            BigInteger firstRank, BigInteger mass, FiniteConstraintCounter.Certificate total,
+            List&lt;Branch&gt; branches, Optional&lt;RankDraw&gt; draw) {
+<span class="fc" id="L42">        public Certificate {</span>
+<span class="fc" id="L43">            Objects.requireNonNull(source); Objects.requireNonNull(rank);</span>
+<span class="fc" id="L44">            assignment = List.copyOf(assignment);</span>
+<span class="fc" id="L45">            Objects.requireNonNull(firstRank); Objects.requireNonNull(mass); Objects.requireNonNull(total);</span>
+<span class="fc" id="L46">            branches = List.copyOf(branches); draw = Objects.requireNonNull(draw);</span>
+<span class="fc" id="L47">        }</span>
+    }
+
+    /** VERIFIED means checked feasibility and trace consistency, not a distributional claim about successful bounded returns. */
+<span class="fc" id="L51">    public enum Status { VERIFIED, EMPTY, INVALID, UNAVAILABLE }</span>
+
+<span class="fc" id="L53">    public record Result(Status status, String reason, long work, int countsStarted,</span>
+                         long randomBits, Optional&lt;Certificate&gt; certificate) {}
+
+    public static Result unrank(Law law, BigInteger rank, int maximumCounts,
+            IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L58">        return run(law, Objects.requireNonNull(rank), null, null, maximumCounts, limits, cancellation);</span>
+    }
+
+    public static Result rank(Law law, List&lt;Boolean&gt; assignment, int maximumCounts,
+            IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L63">        return run(law, null, Objects.requireNonNull(assignment), null, maximumCounts, limits, cancellation);</span>
+    }
+
+    /**
+     * Each requested random bit is charged before invoking the caller. Rejection, never remainder reduction, chooses the rank.
+     * With fair independent bits and uncensored completion the assignment has the declared law. Rank-dependent resource
+     * failures can bias the collection of successful returns: a checked trace does not certify RNG fairness or remove that bias.
+     */
+    public static Result sample(Law law, BooleanSupplier randomBit, int maximumCounts,
+            IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L73">        return run(law, null, null, Objects.requireNonNull(randomBit), maximumCounts, limits, cancellation);</span>
+    }
+
+    private static Result run(Law law, BigInteger rank, List&lt;Boolean&gt; requested, BooleanSupplier randomBit,
+            int maximumCounts, IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L78">        Objects.requireNonNull(law);</span>
+<span class="pc bpc" id="L79" title="1 of 2 branches missed.">        if (maximumCounts &lt; 1) throw new IllegalArgumentException(&quot;INVALID_CANDIDATE_LIMIT&quot;);</span>
+<span class="fc" id="L80">        var work = new CertificateWork(limits, cancellation);</span>
+<span class="fc" id="L81">        var session = new Session(maximumCounts, work, cancellation);</span>
+        try {
+<span class="fc" id="L83">            int n = law.problem().variableCount();</span>
+<span class="fc" id="L84">            session.retained = SamplingSupport.inspect(law, work) + 10L * n + 16;</span>
+<span class="fc" id="L85">            work.cells(session.retained);</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">            if (requested != null) {</span>
+<span class="pc bpc" id="L87" title="1 of 2 branches missed.">                if (requested.size() != n) throw new SamplingSupport.Invalid(&quot;ASSIGNMENT_SHAPE&quot;);</span>
+<span class="fc" id="L88">                work.charge(n);</span>
+<span class="fc" id="L89">                requested = List.copyOf(requested);</span>
+<span class="pc bpc" id="L90" title="1 of 2 branches missed.">                if (SamplingSupport.weight(law.problem(), requested, work).signum() == 0)</span>
+<span class="nc" id="L91">                    throw new SamplingSupport.Invalid(&quot;ZERO_WEIGHT_ASSIGNMENT&quot;);</span>
+            }
+<span class="fc" id="L93">            var total = session.count(law.problem());</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">            if (total.total().signum() == 0) return session.result(Status.EMPTY, &quot;ZERO_TOTAL_MASS&quot;, null);</span>
+<span class="fc" id="L95">            Optional&lt;RankDraw&gt; draw = Optional.empty();</span>
+<span class="fc bfc" id="L96" title="All 2 branches covered.">            if (randomBit != null) {</span>
+<span class="fc" id="L97">                var drawn = session.draw(total.total(), randomBit);</span>
+<span class="fc" id="L98">                draw = Optional.of(drawn);</span>
+<span class="fc" id="L99">                rank = drawn.attempts().getLast();</span>
+            }
+<span class="fc bfc" id="L101" title="All 2 branches covered.">            if (rank != null) {</span>
+<span class="fc" id="L102">                work.check(rank);</span>
+<span class="pc bpc" id="L103" title="1 of 4 branches missed.">                if (rank.signum() &lt; 0 || rank.compareTo(total.total()) &gt;= 0)</span>
+<span class="fc" id="L104">                    throw new SamplingSupport.Invalid(&quot;RANK_OUT_OF_RANGE&quot;);</span>
+            }
+<span class="fc" id="L106">            var certificate = path(law, total, rank, requested, draw, session);</span>
+<span class="fc" id="L107">            var verification = ConditionalCountVerifier.verify(law, certificate,</span>
+<span class="fc" id="L108">                work.remainingLimits(session.retained), cancellation);</span>
+<span class="fc" id="L109">            work.chargeCompleted(verification.work());</span>
+<span class="pc bpc" id="L110" title="1 of 2 branches missed.">            if (verification.status() == ConditionalCountVerifier.Status.UNAVAILABLE)</span>
+<span class="nc" id="L111">                throw new CertificateWork.Stop(verification.reason());</span>
+<span class="pc bpc" id="L112" title="1 of 2 branches missed.">            if (!verification.valid()) throw new IllegalStateException(&quot;SAMPLE_CERTIFICATE_REJECTED: &quot; + verification.reason());</span>
+<span class="fc" id="L113">            work.charge(0);</span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">            return session.result(Status.VERIFIED, randomBit == null ? &quot;VERIFIED_RANK_INTERVAL&quot; : &quot;VERIFIED_RANDOM_RANK_TRACE&quot;, certificate);</span>
+<span class="fc" id="L115">        } catch (SamplingSupport.Invalid invalid) {</span>
+<span class="fc" id="L116">            return session.result(Status.INVALID, invalid.getMessage(), null);</span>
+<span class="fc" id="L117">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L118">            return session.result(Status.UNAVAILABLE, stop.getMessage(), null);</span>
+        }
+    }
+
+    private static Certificate path(Law law, FiniteConstraintCounter.Certificate total, BigInteger rank,
+            List&lt;Boolean&gt; requested, Optional&lt;RankDraw&gt; draw, Session session) {
+<span class="fc" id="L124">        int n = law.problem().variableCount();</span>
+<span class="fc" id="L125">        var work = session.work;</span>
+<span class="fc" id="L126">        work.charge(n + law.problem().fixed().size());</span>
+<span class="fc" id="L127">        var assignment = new ArrayList&lt;&gt;(Collections.nCopies(n, false));</span>
+<span class="fc" id="L128">        var prefix = new LinkedHashMap&lt;&gt;(law.problem().fixed());</span>
+<span class="fc bfc" id="L129" title="All 2 branches covered.">        for (var entry : prefix.entrySet()) assignment.set(entry.getKey(), entry.getValue());</span>
+<span class="fc" id="L130">        var branches = new ArrayList&lt;Branch&gt;();</span>
+<span class="fc" id="L131">        BigInteger first = BigInteger.ZERO, mass = total.total();</span>
+<span class="fc bfc" id="L132" title="All 2 branches covered.">        for (int variable = 0; variable &lt; n; variable++) {</span>
+<span class="fc" id="L133">            work.charge(1);</span>
+<span class="fc bfc" id="L134" title="All 2 branches covered.">            if (law.problem().fixed().containsKey(variable)) continue;</span>
+<span class="fc" id="L135">            prefix.put(variable, false); work.charge(prefix.size());</span>
+<span class="fc" id="L136">            var zero = session.count(new Problem(n, law.problem().factors(), prefix));</span>
+<span class="fc" id="L137">            prefix.put(variable, true); work.charge(prefix.size());</span>
+<span class="fc" id="L138">            var one = session.count(new Problem(n, law.problem().factors(), prefix));</span>
+<span class="pc bpc" id="L139" title="1 of 2 branches missed.">            if (!SamplingSupport.add(zero.total(), one.total(), work).equals(mass))</span>
+<span class="nc" id="L140">                throw new IllegalStateException(&quot;CONDITIONAL_PARTITION_MISMATCH&quot;);</span>
+<span class="fc" id="L141">            BigInteger boundary = SamplingSupport.add(first, zero.total(), work);</span>
+<span class="fc bfc" id="L142" title="All 4 branches covered.">            boolean bit = requested != null ? requested.get(variable) : rank.compareTo(boundary) &gt;= 0;</span>
+<span class="fc" id="L143">            assignment.set(variable, bit); prefix.put(variable, bit);</span>
+<span class="fc bfc" id="L144" title="All 2 branches covered.">            if (bit) first = boundary;</span>
+<span class="fc bfc" id="L145" title="All 2 branches covered.">            mass = bit ? one.total() : zero.total();</span>
+<span class="fc" id="L146">            branches.add(new Branch(variable, zero, one));</span>
+<span class="fc" id="L147">            session.retained += 3; work.cells(session.retained);</span>
+        }
+<span class="fc" id="L149">        work.charge(n + branches.size());</span>
+<span class="fc bfc" id="L150" title="All 2 branches covered.">        return new Certificate(law, rank == null ? first : rank, assignment, first, mass, total, branches, draw);</span>
+    }
+
+    private static final class Session {
+        private final int maximumCounts;
+        private final CertificateWork work;
+        private final BooleanSupplier cancellation;
+        private int counts;
+        private long bits;
+        private long retained;
+
+<span class="fc" id="L161">        private Session(int maximumCounts, CertificateWork work, BooleanSupplier cancellation) {</span>
+<span class="fc" id="L162">            this.maximumCounts = maximumCounts; this.work = work; this.cancellation = cancellation;</span>
+<span class="fc" id="L163">        }</span>
+
+        private FiniteConstraintCounter.Certificate count(Problem problem) {
+<span class="fc" id="L166">            work.charge(0);</span>
+<span class="fc bfc" id="L167" title="All 2 branches covered.">            if (counts == maximumCounts) throw new CertificateWork.Stop(&quot;CANDIDATE_LIMIT&quot;);</span>
+<span class="fc" id="L168">            counts++;</span>
+<span class="fc" id="L169">            var result = FiniteConstraintCounter.count(problem, work.remainingLimits(retained), cancellation);</span>
+<span class="fc" id="L170">            work.chargeCompleted(result.work());</span>
+<span class="pc bpc" id="L171" title="1 of 2 branches missed.">            if (result.status() != FiniteConstraintCounter.Status.EXACT) throw new CertificateWork.Stop(result.reason());</span>
+<span class="fc" id="L172">            var certificate = result.certificate().orElseThrow();</span>
+<span class="fc" id="L173">            retained += SamplingSupport.certificateCells(certificate, work);</span>
+<span class="fc" id="L174">            work.cells(retained);</span>
+<span class="fc" id="L175">            return certificate;</span>
+        }
+
+        private RankDraw draw(BigInteger total, BooleanSupplier randomBit) {
+<span class="fc" id="L179">            int width = SamplingSupport.sub(total, BigInteger.ONE, work).bitLength();</span>
+<span class="fc" id="L180">            var attempts = new ArrayList&lt;BigInteger&gt;();</span>
+            while (true) {
+<span class="fc" id="L182">                work.cells(retained + 2L * attempts.size() + 4);</span>
+<span class="fc" id="L183">                BigInteger candidate = BigInteger.ZERO;</span>
+<span class="fc bfc" id="L184" title="All 2 branches covered.">                for (int bit = 0; bit &lt; width; bit++) {</span>
+<span class="fc" id="L185">                    work.charge(1); bits++;</span>
+<span class="fc" id="L186">                    boolean value = randomBit.getAsBoolean();</span>
+<span class="fc" id="L187">                    work.charge(0);</span>
+<span class="fc" id="L188">                    candidate = work.check(candidate.shiftLeft(1));</span>
+<span class="fc bfc" id="L189" title="All 2 branches covered.">                    if (value) candidate = SamplingSupport.add(candidate, BigInteger.ONE, work);</span>
+                }
+<span class="fc" id="L191">                work.charge(1); attempts.add(candidate);</span>
+<span class="fc bfc" id="L192" title="All 2 branches covered.">                if (candidate.compareTo(total) &lt; 0) {</span>
+<span class="fc" id="L193">                    retained += 2L * attempts.size() + 2;</span>
+<span class="fc" id="L194">                    work.cells(retained); work.charge(attempts.size());</span>
+<span class="fc" id="L195">                    return new RankDraw(width, attempts);</span>
+                }
+<span class="fc" id="L197">            }</span>
+        }
+
+        private Result result(Status status, String reason, Certificate certificate) {
+<span class="fc" id="L201">            return new Result(status, reason, work.used(), counts, bits, Optional.ofNullable(certificate));</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

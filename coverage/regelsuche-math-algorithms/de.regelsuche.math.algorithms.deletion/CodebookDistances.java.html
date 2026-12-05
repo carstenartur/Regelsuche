@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>CodebookDistances.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.deletion</a> &gt; <span class="el_source">CodebookDistances.java</span></div><h1>CodebookDistances.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.deletion;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import java.util.List;
+
+/** Both baseline distances on indices of a fixed equal-length source population. */
+<span class="fc" id="L7">record CodebookDistances(int[][] hamming, int[][] insertionDeletion, long retainedCells) {</span>
+    static CodebookDistances build(List&lt;String&gt; words, CertificateWork work, long reserved) {
+<span class="fc" id="L9">        int size = words.size();</span>
+<span class="fc" id="L10">        int length = words.getFirst().length();</span>
+<span class="fc" id="L11">        long retained = reserved + 2L * size * (size + 1L);</span>
+<span class="fc" id="L12">        work.cells(retained + 1L + length);</span>
+<span class="fc" id="L13">        work.charge(2L * size * size);</span>
+<span class="fc" id="L14">        int[][] hamming = new int[size][size];</span>
+<span class="fc" id="L15">        int[][] indel = new int[size][size];</span>
+<span class="fc bfc" id="L16" title="All 2 branches covered.">        for (int high = 1; high &lt; size; high++) {</span>
+<span class="fc bfc" id="L17" title="All 2 branches covered.">            for (int low = 0; low &lt; high; low++) {</span>
+<span class="fc" id="L18">                String left = words.get(low), right = words.get(high);</span>
+<span class="fc" id="L19">                work.charge(length);</span>
+<span class="fc bfc" id="L20" title="All 2 branches covered.">                for (int i = 0; i &lt; length; i++) {</span>
+<span class="fc bfc" id="L21" title="All 2 branches covered.">                    if (left.charAt(i) != right.charAt(i)) hamming[low][high]++;</span>
+                }
+<span class="fc" id="L23">                indel[low][high] = 2 * (length - commonSubsequenceLength(left, right, work));</span>
+            }
+        }
+<span class="fc" id="L26">        return new CodebookDistances(hamming, indel, retained);</span>
+    }
+
+    private static int commonSubsequenceLength(String left, String right, CertificateWork work) {
+<span class="fc" id="L30">        int[] row = new int[right.length() + 1];</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">        for (int i = 0; i &lt; left.length(); i++) {</span>
+<span class="fc" id="L32">            work.charge(row.length);</span>
+<span class="fc" id="L33">            int diagonal = 0;</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">            for (int j = 1; j &lt; row.length; j++) {</span>
+<span class="fc" id="L35">                int old = row[j];</span>
+<span class="fc bfc" id="L36" title="All 2 branches covered.">                row[j] = left.charAt(i) == right.charAt(j - 1)</span>
+<span class="fc" id="L37">                    ? diagonal + 1 : Math.max(row[j], row[j - 1]);</span>
+<span class="fc" id="L38">                diagonal = old;</span>
+            }
+        }
+<span class="fc" id="L41">        return row[right.length()];</span>
+    }
+
+    static int minimum(int[][] distances, int[] selected, CertificateWork work) {
+<span class="fc" id="L45">        int minimum = Integer.MAX_VALUE;</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">        for (int high = 1; high &lt; selected.length; high++) {</span>
+<span class="fc" id="L47">            work.charge(high);</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">            for (int low = 0; low &lt; high; low++) {</span>
+<span class="fc" id="L49">                minimum = Math.min(minimum, distances[selected[low]][selected[high]]);</span>
+            }
+        }
+<span class="fc" id="L52">        return minimum;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

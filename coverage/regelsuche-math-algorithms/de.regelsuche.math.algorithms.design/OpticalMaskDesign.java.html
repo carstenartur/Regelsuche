@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>OpticalMaskDesign.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.design</a> &gt; <span class="el_source">OpticalMaskDesign.java</span></div><h1>OpticalMaskDesign.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.design;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.scalar.ExactRational;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+
+/** Complete aperiodic autocorrelation followed by squared DC readings after specified binary phase masks. */
+public final class OpticalMaskDesign implements MeasurementDesign.Source {
+    private final int length;
+    private final List&lt;Integer&gt; masks;
+    private final Optional&lt;List&lt;Integer&gt;&gt; catalogue;
+
+<span class="fc" id="L16">    private OpticalMaskDesign(int length, List&lt;Integer&gt; masks, Optional&lt;List&lt;Integer&gt;&gt; catalogue) {</span>
+<span class="pc bpc" id="L17" title="2 of 4 branches missed.">        if (length &lt; 1 || length &gt; 30) throw new IllegalArgumentException(&quot;WORD_LENGTH_OUT_OF_RANGE&quot;);</span>
+<span class="fc" id="L18">        this.length = length;</span>
+<span class="fc" id="L19">        this.masks = List.copyOf(masks);</span>
+<span class="fc" id="L20">        this.catalogue = catalogue.map(List::copyOf);</span>
+<span class="pc bpc" id="L21" title="1 of 2 branches missed.">        if (new HashSet&lt;&gt;(masks).size() != masks.size()) throw new IllegalArgumentException(&quot;DUPLICATE_MASK&quot;);</span>
+<span class="fc" id="L22">        this.masks.forEach(this::checkWord);</span>
+<span class="fc" id="L23">        this.catalogue.ifPresent(words -&gt; {</span>
+<span class="pc bpc" id="L24" title="1 of 2 branches missed.">            if (words.isEmpty()) throw new IllegalArgumentException(&quot;EMPTY_OPTICAL_CATALOGUE&quot;);</span>
+<span class="fc" id="L25">            words.forEach(this::checkWord);</span>
+<span class="fc" id="L26">        });</span>
+<span class="fc" id="L27">    }</span>
+
+    /** Bit i denotes position i, starting at zero. A set word bit denotes -1, a set mask bit flips it. */
+    public static OpticalMaskDesign allWords(int length, List&lt;Integer&gt; masks) {
+<span class="fc" id="L31">        return new OpticalMaskDesign(length, masks, Optional.empty());</span>
+    }
+
+    /** Only the supplied physical words are possible. Include their reversals when orientation is unknown. */
+    public static OpticalMaskDesign catalogue(int length, List&lt;Integer&gt; masks, List&lt;Integer&gt; physicalWords) {
+<span class="fc" id="L36">        return new OpticalMaskDesign(length, masks, Optional.of(physicalWords));</span>
+    }
+
+    public static List&lt;Integer&gt; singleFlips(int length) {
+<span class="pc bpc" id="L40" title="2 of 4 branches missed.">        if (length &lt; 1 || length &gt; 30) throw new IllegalArgumentException(&quot;WORD_LENGTH_OUT_OF_RANGE&quot;);</span>
+<span class="fc" id="L41">        var masks = new ArrayList&lt;Integer&gt;(length);</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        for (int i = 0; i &lt; length; i++) masks.add(1 &lt;&lt; i);</span>
+<span class="fc" id="L43">        return List.copyOf(masks);</span>
+    }
+
+    @Override public MeasurementDesign.Table prepare(CertificateWork work) {
+<span class="fc" id="L47">        int universe = 1 &lt;&lt; length;</span>
+<span class="fc" id="L48">        long count = catalogue.map(words -&gt; (long) words.size()).orElse((long) universe / 2);</span>
+<span class="fc" id="L49">        work.cells(count * (7L + length + masks.size()) + 3L * masks.size() + 16);</span>
+<span class="fc" id="L50">        var probes = new ArrayList&lt;MeasurementDesign.Probe&gt;();</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        for (int mask : masks) probes.add(new MeasurementDesign.Probe(&quot;flip-&quot; + mask, 1));</span>
+<span class="fc" id="L52">        var rows = new ArrayList&lt;MeasurementDesign.State&gt;();</span>
+<span class="fc bfc" id="L53" title="All 2 branches covered.">        if (catalogue.isPresent()) {</span>
+<span class="fc" id="L54">            var seen = new HashSet&lt;Integer&gt;();</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">            for (int word : catalogue.orElseThrow()) {</span>
+<span class="fc" id="L56">                work.charge(1);</span>
+<span class="fc" id="L57">                int normalized = fixSign(word);</span>
+<span class="pc bpc" id="L58" title="1 of 2 branches missed.">                if (seen.add(normalized)) rows.add(state(normalized, work));</span>
+<span class="fc" id="L59">            }</span>
+<span class="fc" id="L60">        } else {</span>
+            // Both the baseline and every allowed reading are invariant under a global sign.
+<span class="fc bfc" id="L62" title="All 2 branches covered.">            for (int word = 0; word &lt; universe; word += 2) rows.add(state(word, work));</span>
+        }
+<span class="fc" id="L64">        return new MeasurementDesign.Table(probes, rows);</span>
+    }
+
+    private MeasurementDesign.State state(int word, CertificateWork work) {
+<span class="fc" id="L68">        work.charge(1L + length + masks.size());</span>
+<span class="fc" id="L69">        StringBuilder spectrum = new StringBuilder();</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">        for (int lag = 1; lag &lt; length; lag++) {</span>
+<span class="fc" id="L71">            int different = (word ^ (word &gt;&gt;&gt; lag)) &amp; ((1 &lt;&lt; (length - lag)) - 1);</span>
+<span class="fc" id="L72">            spectrum.append(length - lag - 2 * Integer.bitCount(different)).append(',');</span>
+        }
+<span class="fc" id="L74">        int reversed = Integer.reverse(word) &gt;&gt;&gt; (Integer.SIZE - length);</span>
+<span class="fc" id="L75">        int target = Math.min(word, fixSign(reversed));</span>
+<span class="fc" id="L76">        var readings = new ArrayList&lt;ExactRational&gt;(masks.size());</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">        for (int mask : masks) {</span>
+<span class="fc" id="L78">            int sum = length - 2 * Integer.bitCount(word ^ mask);</span>
+<span class="fc" id="L79">            readings.add(ExactRational.integer((long) sum * sum));</span>
+<span class="fc" id="L80">        }</span>
+<span class="fc" id="L81">        return new MeasurementDesign.State(Integer.toString(word), Integer.toString(target), spectrum.toString(), readings);</span>
+    }
+
+<span class="fc bfc" id="L84" title="All 2 branches covered.">    private int fixSign(int word) { return (word &amp; 1) == 0 ? word : word ^ ((1 &lt;&lt; length) - 1); }</span>
+    private void checkWord(int word) {
+<span class="pc bpc" id="L86" title="2 of 4 branches missed.">        if (word &lt; 0 || word &gt;= (1 &lt;&lt; length)) throw new IllegalArgumentException(&quot;WORD_OUT_OF_RANGE&quot;);</span>
+<span class="fc" id="L87">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

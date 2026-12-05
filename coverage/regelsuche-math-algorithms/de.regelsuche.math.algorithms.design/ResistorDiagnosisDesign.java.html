@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ResistorDiagnosisDesign.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.design</a> &gt; <span class="el_source">ResistorDiagnosisDesign.java</span></div><h1>ResistorDiagnosisDesign.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.design;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.scalar.ExactRational;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+
+/** Effective-resistance readouts for finite connected passive networks of positive rational resistors. */
+public record ResistorDiagnosisDesign(List&lt;Scenario&gt; scenarios, List&lt;Terminals&gt; measurements)
+        implements MeasurementDesign.Source {
+    public record Resistor(String name, int a, int b, ExactRational ohms) {
+<span class="fc" id="L15">        public Resistor {</span>
+<span class="pc bpc" id="L16" title="5 of 10 branches missed.">            if (name.isBlank() || a &lt; 0 || b &lt; 0 || a == b || ohms.signum() &lt;= 0)</span>
+<span class="nc" id="L17">                throw new IllegalArgumentException(&quot;INVALID_RESISTOR&quot;);</span>
+<span class="fc" id="L18">        }</span>
+    }
+    public record Network(int nodes, List&lt;Resistor&gt; resistors) {
+<span class="fc" id="L21">        public Network {</span>
+<span class="fc" id="L22">            resistors = List.copyOf(resistors);</span>
+<span class="pc bpc" id="L23" title="1 of 2 branches missed.">            if (nodes &lt; 2) throw new IllegalArgumentException(&quot;INVALID_NODE_COUNT&quot;);</span>
+<span class="fc" id="L24">            var names = new HashSet&lt;String&gt;();</span>
+<span class="fc bfc" id="L25" title="All 2 branches covered.">            for (var r : resistors)</span>
+<span class="pc bpc" id="L26" title="3 of 6 branches missed.">                if (r.a() &gt;= nodes || r.b() &gt;= nodes || !names.add(r.name()))</span>
+<span class="nc" id="L27">                    throw new IllegalArgumentException(&quot;INVALID_NETWORK_EDGE&quot;);</span>
+<span class="fc" id="L28">        }</span>
+    }
+    public record Scenario(String name, Network network) {
+<span class="fc" id="L31">        public Scenario {</span>
+<span class="pc bpc" id="L32" title="1 of 2 branches missed.">            if (name.isBlank()) throw new IllegalArgumentException(&quot;EMPTY_SCENARIO_NAME&quot;);</span>
+<span class="fc" id="L33">            Objects.requireNonNull(network);</span>
+<span class="fc" id="L34">        }</span>
+    }
+    public record Terminals(int a, int b, int cost) {
+<span class="fc" id="L37">        public Terminals {</span>
+<span class="pc bpc" id="L38" title="3 of 6 branches missed.">            if (a &lt; 0 || b &lt;= a || cost &lt; 1) throw new IllegalArgumentException(&quot;REQUIRE_ORDERED_TERMINALS_AND_POSITIVE_COST&quot;);</span>
+<span class="fc" id="L39">        }</span>
+    }
+
+<span class="fc" id="L42">    public ResistorDiagnosisDesign {</span>
+<span class="fc" id="L43">        scenarios = List.copyOf(scenarios);</span>
+<span class="fc" id="L44">        measurements = List.copyOf(measurements);</span>
+<span class="pc bpc" id="L45" title="1 of 2 branches missed.">        if (scenarios.isEmpty()) throw new IllegalArgumentException(&quot;EMPTY_SCENARIOS&quot;);</span>
+<span class="fc" id="L46">        var probes = new HashSet&lt;String&gt;();</span>
+<span class="fc" id="L47">        int minNodes = scenarios.stream().mapToInt(s -&gt; s.network().nodes()).min().orElseThrow();</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        for (var probe : measurements)</span>
+<span class="pc bpc" id="L49" title="2 of 4 branches missed.">            if (probe.b() &gt;= minNodes || !probes.add(probe.a() + &quot;-&quot; + probe.b()))</span>
+<span class="nc" id="L50">                throw new IllegalArgumentException(&quot;INVALID_TERMINAL_PAIR&quot;);</span>
+<span class="fc" id="L51">        var names = new HashSet&lt;String&gt;();</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        for (var scenario : scenarios)</span>
+<span class="pc bpc" id="L53" title="1 of 2 branches missed.">            if (!names.add(scenario.name())) throw new IllegalArgumentException(&quot;DUPLICATE_SCENARIO&quot;);</span>
+<span class="fc" id="L54">    }</span>
+
+    /** One nominal state and one scenario per component with its resistance multiplied by factor. */
+    public static ResistorDiagnosisDesign singleFaults(Network nominal, ExactRational factor, List&lt;Terminals&gt; probes) {
+<span class="pc bpc" id="L58" title="2 of 4 branches missed.">        if (factor.signum() &lt;= 0 || factor.isOne()) throw new IllegalArgumentException(&quot;INVALID_FAULT_FACTOR&quot;);</span>
+<span class="fc" id="L59">        var states = new ArrayList&lt;Scenario&gt;();</span>
+<span class="fc" id="L60">        states.add(new Scenario(&quot;nominal&quot;, nominal));</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">        for (int i = 0; i &lt; nominal.resistors().size(); i++) {</span>
+<span class="fc" id="L62">            var edges = new ArrayList&lt;&gt;(nominal.resistors());</span>
+<span class="fc" id="L63">            var old = edges.get(i);</span>
+<span class="fc" id="L64">            edges.set(i, new Resistor(old.name(), old.a(), old.b(), old.ohms().multiply(factor)));</span>
+<span class="fc" id="L65">            states.add(new Scenario(&quot;fault:&quot; + old.name(), new Network(nominal.nodes(), edges)));</span>
+        }
+<span class="fc" id="L67">        return new ResistorDiagnosisDesign(states, probes);</span>
+    }
+
+    @Override public MeasurementDesign.Table prepare(CertificateWork work) {
+<span class="fc" id="L71">        long retained = scenarios.size() * (5L + measurements.size()) + measurements.size();</span>
+<span class="fc" id="L72">        work.cells(retained);</span>
+<span class="fc" id="L73">        var probes = measurements.stream().map(t -&gt; new MeasurementDesign.Probe(t.a() + &quot;-&quot; + t.b(), t.cost())).toList();</span>
+<span class="fc" id="L74">        var states = new ArrayList&lt;MeasurementDesign.State&gt;();</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">        for (Scenario scenario : scenarios) {</span>
+<span class="fc" id="L76">            var network = scenario.network();</span>
+<span class="fc" id="L77">            int n = network.nodes() - 1;</span>
+<span class="fc" id="L78">            long square = (long) n * n;</span>
+<span class="fc" id="L79">            work.cells(square);</span>
+<span class="fc" id="L80">            work.cells(retained + 2 * square + 6L * n + network.resistors().size());</span>
+<span class="fc" id="L81">            var inverse = groundedInverse(network, work);</span>
+<span class="fc" id="L82">            checkCurrents(network, inverse, work);</span>
+<span class="fc" id="L83">            var values = new ArrayList&lt;ExactRational&gt;(measurements.size());</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">            for (var t : measurements) {</span>
+<span class="fc" id="L85">                var first = work.sub(entry(inverse, t.a(), t.a()), entry(inverse, t.a(), t.b()));</span>
+<span class="fc" id="L86">                var second = work.sub(entry(inverse, t.b(), t.b()), entry(inverse, t.b(), t.a()));</span>
+<span class="fc" id="L87">                values.add(work.add(first, second));</span>
+<span class="fc" id="L88">            }</span>
+<span class="fc" id="L89">            states.add(new MeasurementDesign.State(scenario.name(), scenario.name(), &quot;&quot;, values));</span>
+<span class="fc" id="L90">        }</span>
+<span class="fc" id="L91">        return new MeasurementDesign.Table(probes, states);</span>
+    }
+
+    /** [L | I] reduces to [I | G] after grounding the final node. L is positive definite on a connected graph. */
+    private static ExactRational[][] groundedInverse(Network network, CertificateWork work) {
+<span class="fc" id="L96">        int n = network.nodes() - 1;</span>
+<span class="fc" id="L97">        var matrix = new ExactRational[n][2 * n];</span>
+<span class="fc" id="L98">        work.charge(2L * n * n);</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L100">            Arrays.fill(matrix[i], ExactRational.ZERO);</span>
+<span class="fc" id="L101">            matrix[i][n + i] = ExactRational.ONE;</span>
+        }
+<span class="fc bfc" id="L103" title="All 2 branches covered.">        for (var edge : network.resistors()) {</span>
+<span class="fc" id="L104">            var g = work.div(ExactRational.ONE, edge.ohms());</span>
+<span class="fc" id="L105">            stamp(matrix, edge.a(), edge.b(), g, work);</span>
+<span class="fc" id="L106">            stamp(matrix, edge.b(), edge.a(), g, work);</span>
+<span class="fc" id="L107">        }</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">        for (int k = 0; k &lt; n; k++) {</span>
+<span class="fc" id="L109">            var pivot = matrix[k][k];</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">            if (pivot.isZero()) throw new IllegalArgumentException(&quot;DISCONNECTED_NETWORK&quot;);</span>
+<span class="fc bfc" id="L111" title="All 2 branches covered.">            for (int j = k; j &lt; 2 * n; j++) matrix[k][j] = work.div(matrix[k][j], pivot);</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">            for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L113">                var factor = matrix[i][k];</span>
+<span class="fc bfc" id="L114" title="All 4 branches covered.">                if (i == k || factor.isZero()) continue;</span>
+<span class="fc bfc" id="L115" title="All 2 branches covered.">                for (int j = k; j &lt; 2 * n; j++)</span>
+<span class="fc" id="L116">                    matrix[i][j] = work.sub(matrix[i][j], work.mul(factor, matrix[k][j]));</span>
+            }
+        }
+<span class="fc" id="L119">        return matrix;</span>
+    }
+
+    private static void stamp(ExactRational[][] m, int a, int b, ExactRational conductance, CertificateWork work) {
+<span class="fc bfc" id="L123" title="All 2 branches covered.">        if (a == m.length) return;</span>
+<span class="fc" id="L124">        m[a][a] = work.add(m[a][a], conductance);</span>
+<span class="fc bfc" id="L125" title="All 2 branches covered.">        if (b &lt; m.length) m[a][b] = work.sub(m[a][b], conductance);</span>
+<span class="fc" id="L126">    }</span>
+
+    private static ExactRational entry(ExactRational[][] m, int row, int column) {
+<span class="fc bfc" id="L129" title="All 4 branches covered.">        return row == m.length || column == m.length ? ExactRational.ZERO : m[row][m.length + column];</span>
+    }
+
+    /** Replay Ohm's law edge by edge, including the grounded terminal, for every unit injection. */
+    private static void checkCurrents(Network net, ExactRational[][] matrix, CertificateWork work) {
+<span class="fc" id="L134">        int ground = matrix.length;</span>
+<span class="fc bfc" id="L135" title="All 2 branches covered.">        for (int drive = 0; drive &lt; ground; drive++) {</span>
+<span class="fc" id="L136">            var balance = new ExactRational[net.nodes()];</span>
+<span class="fc" id="L137">            Arrays.fill(balance, ExactRational.ZERO);</span>
+<span class="fc bfc" id="L138" title="All 2 branches covered.">            for (var r : net.resistors()) {</span>
+<span class="fc" id="L139">                var drop = work.sub(entry(matrix, r.a(), drive), entry(matrix, r.b(), drive));</span>
+<span class="fc" id="L140">                var current = work.div(drop, r.ohms());</span>
+<span class="fc" id="L141">                balance[r.a()] = work.add(balance[r.a()], current);</span>
+<span class="fc" id="L142">                balance[r.b()] = work.sub(balance[r.b()], current);</span>
+<span class="fc" id="L143">            }</span>
+<span class="fc bfc" id="L144" title="All 2 branches covered.">            for (int node = 0; node &lt; net.nodes(); node++) {</span>
+<span class="fc" id="L145">                work.charge(1);</span>
+<span class="fc bfc" id="L146" title="All 4 branches covered.">                int expected = node == drive ? 1 : node == ground ? -1 : 0;</span>
+<span class="pc bpc" id="L147" title="1 of 2 branches missed.">                if (!balance[node].equalsInteger(expected)) throw new IllegalStateException(&quot;CURRENT_BALANCE_MISMATCH&quot;);</span>
+            }
+        }
+<span class="fc" id="L150">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

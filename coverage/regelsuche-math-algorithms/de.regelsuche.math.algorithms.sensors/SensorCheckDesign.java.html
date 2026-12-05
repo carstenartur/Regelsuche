@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>SensorCheckDesign.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.sensors</a> &gt; <span class="el_source">SensorCheckDesign.java</span></div><h1>SensorCheckDesign.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.sensors;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.scalar.ExactRational;
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
+
+/** Designs uniformly sampled triangle parity checks for finite undirected binary sensor networks. */
+public final class SensorCheckDesign {
+    private SensorCheckDesign() {}
+
+    /** Endpoints and triangle vertices are distinct, in increasing order. */
+    public record Edge(int a, int b) {
+<span class="fc" id="L23">        public Edge {</span>
+<span class="pc bpc" id="L24" title="2 of 4 branches missed.">            if (a &lt; 0 || a &gt;= b) throw new IllegalArgumentException(&quot;INVALID_EDGE&quot;);</span>
+<span class="fc" id="L25">        }</span>
+    }
+    public record Triangle(int a, int b, int c) {
+<span class="fc" id="L28">        public Triangle {</span>
+<span class="pc bpc" id="L29" title="3 of 6 branches missed.">            if (a &lt; 0 || a &gt;= b || b &gt;= c) throw new IllegalArgumentException(&quot;INVALID_TRIANGLE&quot;);</span>
+<span class="fc" id="L30">        }</span>
+    }
+
+    /**
+     * Each edge carries one relative bit. A consistent assignment has b_ij = s_i XOR s_j.
+     * Select exactly checkCount distinct allowed triangles. The cap at vertex i limits the
+     * number of selected checks using i. A zero cap excludes that vertex from checking.
+     */
+    public record Problem(int vertices, List&lt;Edge&gt; edges, List&lt;Triangle&gt; allowed,
+                          int checkCount, List&lt;Integer&gt; incidenceCaps) {
+<span class="fc" id="L40">        public Problem {</span>
+<span class="fc" id="L41">            edges = List.copyOf(edges);</span>
+<span class="fc" id="L42">            allowed = List.copyOf(allowed);</span>
+<span class="fc" id="L43">            incidenceCaps = List.copyOf(incidenceCaps);</span>
+<span class="pc bpc" id="L44" title="3 of 6 branches missed.">            if (vertices &lt; 0 || checkCount &lt; 0 || incidenceCaps.size() != vertices</span>
+<span class="pc bpc" id="L45" title="2 of 4 branches missed.">                    || incidenceCaps.stream().anyMatch(cap -&gt; cap &lt; 0))</span>
+<span class="nc" id="L46">                throw new IllegalArgumentException(&quot;INVALID_CHECK_CONSTRAINTS&quot;);</span>
+<span class="fc" id="L47">            var present = new HashSet&lt;&gt;(edges);</span>
+<span class="pc bpc" id="L48" title="3 of 6 branches missed.">            if (present.size() != edges.size() || edges.stream().anyMatch(edge -&gt; edge.b() &gt;= vertices))</span>
+<span class="nc" id="L49">                throw new IllegalArgumentException(&quot;INVALID_EDGE_LIST&quot;);</span>
+<span class="pc bpc" id="L50" title="1 of 2 branches missed.">            if (new HashSet&lt;&gt;(allowed).size() != allowed.size()) throw new IllegalArgumentException(&quot;DUPLICATE_CHECK&quot;);</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">            for (var t : allowed) {</span>
+<span class="pc bpc" id="L52" title="2 of 4 branches missed.">                if (!present.contains(new Edge(t.a(), t.b())) || !present.contains(new Edge(t.b(), t.c()))</span>
+<span class="fc bfc" id="L53" title="All 2 branches covered.">                        || !present.contains(new Edge(t.a(), t.c()))) throw new IllegalArgumentException(&quot;MISSING_EDGE&quot;);</span>
+<span class="fc" id="L54">            }</span>
+<span class="fc" id="L55">        }</span>
+    }
+
+    /**
+     * Worst edge assignment uses bit i for edges().get(i). Soundness is the minimum over
+     * inconsistent assignments of (fraction of checks violated)/(fraction of edges to repair).
+     * With zero selected checks, the rejection probability is defined as zero.
+     */
+    public record Plan(List&lt;Triangle&gt; checks, ExactRational soundness, int worstEdgeAssignment) {
+<span class="fc" id="L64">        public Plan {</span>
+<span class="fc" id="L65">            checks = List.copyOf(checks);</span>
+<span class="fc" id="L66">            Objects.requireNonNull(soundness);</span>
+<span class="fc" id="L67">        }</span>
+    }
+    /** The histogram counts every feasible check set once, including sets with blind spots. */
+    public record Certificate(Problem source, Plan optimum, Map&lt;ExactRational, Long&gt; histogram) {
+<span class="fc" id="L71">        public Certificate {</span>
+<span class="fc" id="L72">            Objects.requireNonNull(source);</span>
+<span class="fc" id="L73">            Objects.requireNonNull(optimum);</span>
+<span class="fc" id="L74">            histogram = Map.copyOf(histogram);</span>
+<span class="fc" id="L75">        }</span>
+    }
+<span class="fc" id="L77">    public record Result(Optional&lt;Certificate&gt; certificate, boolean complete, String reason, long work) {}</span>
+
+    public static Result search(Problem problem, IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L80">        return search(problem, Long.MAX_VALUE, limits, cancellation);</span>
+    }
+
+    /** maximumCandidates counts complete feasible designs, including zero-soundness designs. */
+    public static Result search(Problem problem, long maximumCandidates, IterationLimits limits,
+                                BooleanSupplier cancellation) {
+<span class="fc" id="L86">        Objects.requireNonNull(problem);</span>
+<span class="pc bpc" id="L87" title="1 of 2 branches missed.">        if (maximumCandidates &lt; 1) throw new IllegalArgumentException(&quot;INVALID_CANDIDATE_LIMIT&quot;);</span>
+<span class="fc" id="L88">        var work = new CertificateWork(limits, cancellation);</span>
+        try {
+<span class="fc" id="L90">            work.charge(0);</span>
+<span class="pc bpc" id="L91" title="1 of 2 branches missed.">            if (problem.checkCount() &gt; problem.allowed().size()) return empty(&quot;NO_FEASIBLE_DESIGN&quot;, work);</span>
+<span class="fc" id="L92">            int states = stateCount(problem, work);</span>
+<span class="fc" id="L93">            var distances = cutDistances(problem, states, work);</span>
+<span class="fc bfc" id="L94" title="All 4 branches covered.">            if (Arrays.stream(distances).allMatch(distance -&gt; distance == 0))</span>
+<span class="fc" id="L95">                return empty(&quot;NO_INCONSISTENT_ASSIGNMENT&quot;, work);</span>
+<span class="fc" id="L96">            int[] violations = allViolations(problem, states, work);</span>
+<span class="fc" id="L97">            var totals = new Search(problem, distances, violations, maximumCandidates, work);</span>
+<span class="fc" id="L98">            totals.visit(0, problem.checkCount(), 0);</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">            if (totals.best == null) return empty(&quot;NO_FEASIBLE_DESIGN&quot;, work);</span>
+<span class="fc" id="L100">            var evidence = new Certificate(problem, totals.best, totals.histogram);</span>
+            // The verifier enumerates designs independently and constructs cut distances from vertex labels.
+<span class="fc" id="L102">            long retained = 2L * states + sourceCells(problem) + 4L * totals.histogram.size();</span>
+<span class="fc" id="L103">            var verification = SensorCheckVerifier.verify(problem, evidence, maximumCandidates,</span>
+<span class="fc" id="L104">                work.remainingLimits(retained), cancellation);</span>
+<span class="fc" id="L105">            work.chargeCompleted(verification.work());</span>
+<span class="pc bpc" id="L106" title="1 of 2 branches missed.">            if (!verification.valid()) throw new CertificateWork.Stop(verification.reason());</span>
+<span class="fc" id="L107">            work.charge(0);</span>
+<span class="fc" id="L108">            return new Result(Optional.of(evidence), true, &quot;VERIFIED_OPTIMUM&quot;, work.used());</span>
+<span class="fc" id="L109">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L110">            return new Result(Optional.empty(), false, stop.getMessage(), work.used());</span>
+        }
+    }
+    private static Result empty(String reason, CertificateWork work) {
+<span class="fc" id="L114">        work.charge(0);</span>
+<span class="fc" id="L115">        return new Result(Optional.empty(), true, reason, work.used());</span>
+    }
+
+    static long sourceCells(Problem problem) {
+<span class="fc" id="L119">        return 5L * problem.vertices() + 5L * problem.allowed().size() + 5L * problem.edges().size() + 32;</span>
+    }
+    static int stateCount(Problem problem, CertificateWork work) {
+<span class="pc bpc" id="L122" title="2 of 4 branches missed.">        if (problem.edges().size() &gt;= Integer.SIZE - 1 || problem.allowed().size() &gt;= Integer.SIZE - 1)</span>
+<span class="nc" id="L123">            throw new CertificateWork.Stop(&quot;TERM_LIMIT&quot;);</span>
+<span class="fc" id="L124">        int states = 1 &lt;&lt; problem.edges().size();</span>
+<span class="fc" id="L125">        work.cells(3L * states + sourceCells(problem));</span>
+<span class="fc" id="L126">        work.charge(states + sourceCells(problem));</span>
+<span class="fc" id="L127">        return states;</span>
+    }
+
+    /** Generate the cut space by vertex flips, then run multi-source BFS for edge repair distance. */
+    private static int[] cutDistances(Problem p, int states, CertificateWork work) {
+<span class="fc" id="L132">        int[] stars = new int[p.vertices()];</span>
+<span class="fc bfc" id="L133" title="All 2 branches covered.">        for (int i = 0; i &lt; p.edges().size(); i++) {</span>
+<span class="fc" id="L134">            var edge = p.edges().get(i);</span>
+<span class="fc" id="L135">            stars[edge.a()] |= 1 &lt;&lt; i;</span>
+<span class="fc" id="L136">            stars[edge.b()] |= 1 &lt;&lt; i;</span>
+        }
+<span class="fc" id="L138">        int[] queue = new int[states];</span>
+<span class="fc" id="L139">        int[] distance = new int[states];</span>
+<span class="fc" id="L140">        Arrays.fill(distance, -1);</span>
+<span class="fc" id="L141">        distance[0] = 0;</span>
+<span class="fc" id="L142">        int end = 1;</span>
+<span class="fc bfc" id="L143" title="All 2 branches covered.">        for (int head = 0; head &lt; end; head++) {</span>
+<span class="fc" id="L144">            work.charge(stars.length + 1L);</span>
+<span class="fc bfc" id="L145" title="All 2 branches covered.">            for (int star : stars) {</span>
+<span class="fc" id="L146">                int next = queue[head] ^ star;</span>
+<span class="fc bfc" id="L147" title="All 2 branches covered.">                if (distance[next] &lt; 0) {</span>
+<span class="fc" id="L148">                    distance[next] = 0;</span>
+<span class="fc" id="L149">                    queue[end++] = next;</span>
+                }
+            }
+        }
+<span class="fc bfc" id="L153" title="All 2 branches covered.">        for (int head = 0; head &lt; end; head++) {</span>
+<span class="fc" id="L154">            work.charge(p.edges().size() + 1L);</span>
+<span class="fc bfc" id="L155" title="All 2 branches covered.">            for (int bit = 0; bit &lt; p.edges().size(); bit++) {</span>
+<span class="fc" id="L156">                int next = queue[head] ^ (1 &lt;&lt; bit);</span>
+<span class="fc bfc" id="L157" title="All 2 branches covered.">                if (distance[next] &lt; 0) {</span>
+<span class="fc" id="L158">                    distance[next] = distance[queue[head]] + 1;</span>
+<span class="fc" id="L159">                    queue[end++] = next;</span>
+                }
+            }
+        }
+<span class="fc" id="L163">        return distance;</span>
+    }
+
+    static int checkMask(Problem p, Triangle t) {
+<span class="fc" id="L167">        return (1 &lt;&lt; p.edges().indexOf(new Edge(t.a(), t.b())))</span>
+<span class="fc" id="L168">            | (1 &lt;&lt; p.edges().indexOf(new Edge(t.a(), t.c())))</span>
+<span class="fc" id="L169">            | (1 &lt;&lt; p.edges().indexOf(new Edge(t.b(), t.c())));</span>
+    }
+    private static int[] allViolations(Problem p, int states, CertificateWork work) {
+<span class="fc" id="L172">        int[] violations = new int[states];</span>
+<span class="fc bfc" id="L173" title="All 2 branches covered.">        for (int i = 0; i &lt; p.allowed().size(); i++) {</span>
+<span class="fc" id="L174">            work.charge(states + 3L * p.edges().size());</span>
+<span class="fc" id="L175">            int mask = checkMask(p, p.allowed().get(i));</span>
+<span class="fc bfc" id="L176" title="All 2 branches covered.">            for (int assignment = 0; assignment &lt; states; assignment++) {</span>
+<span class="fc bfc" id="L177" title="All 2 branches covered.">                if ((Integer.bitCount(assignment &amp; mask) &amp; 1) != 0) violations[assignment] |= 1 &lt;&lt; i;</span>
+            }
+        }
+<span class="fc" id="L180">        return violations;</span>
+    }
+    static ExactRational ratio(int failed, int edges, int checks, int repairs) {
+<span class="fc bfc" id="L183" title="All 2 branches covered.">        if (failed == 0) return ExactRational.ZERO;</span>
+<span class="fc" id="L184">        return new ExactRational(BigInteger.valueOf((long) failed * edges),</span>
+<span class="fc" id="L185">            BigInteger.valueOf((long) checks * repairs));</span>
+    }
+
+    private static final class Search {
+        final Problem problem;
+        final int[] distance;
+        final int[] violations;
+        final CertificateWork work;
+        final int[] used;
+<span class="fc" id="L194">        final Map&lt;ExactRational, Long&gt; histogram = new HashMap&lt;&gt;();</span>
+        long remainingCandidates;
+        Plan best;
+
+<span class="fc" id="L198">        Search(Problem problem, int[] distance, int[] violations, long maximumCandidates, CertificateWork work) {</span>
+<span class="fc" id="L199">            this.remainingCandidates = maximumCandidates;</span>
+<span class="fc" id="L200">            this.problem = problem;</span>
+<span class="fc" id="L201">            this.distance = distance;</span>
+<span class="fc" id="L202">            this.violations = violations;</span>
+<span class="fc" id="L203">            this.work = work;</span>
+<span class="fc" id="L204">            this.used = new int[problem.vertices()];</span>
+<span class="fc" id="L205">        }</span>
+        void visit(int start, int remaining, int chosen) {
+<span class="fc" id="L207">            work.charge(1);</span>
+<span class="fc bfc" id="L208" title="All 2 branches covered.">            if (remaining == 0) {</span>
+<span class="fc" id="L209">                score(chosen);</span>
+<span class="fc" id="L210">                return;</span>
+            }
+<span class="fc bfc" id="L212" title="All 2 branches covered.">            for (int i = start; i &lt;= problem.allowed().size() - remaining; i++) {</span>
+<span class="fc" id="L213">                work.charge(1);</span>
+<span class="fc" id="L214">                var t = problem.allowed().get(i);</span>
+<span class="fc bfc" id="L215" title="All 6 branches covered.">                if (full(t.a()) || full(t.b()) || full(t.c())) continue;</span>
+<span class="fc" id="L216">                used[t.a()]++; used[t.b()]++; used[t.c()]++;</span>
+<span class="fc" id="L217">                visit(i + 1, remaining - 1, chosen | (1 &lt;&lt; i));</span>
+<span class="fc" id="L218">                used[t.a()]--; used[t.b()]--; used[t.c()]--;</span>
+            }
+<span class="fc" id="L220">        }</span>
+<span class="fc bfc" id="L221" title="All 2 branches covered.">        boolean full(int vertex) { return used[vertex] == problem.incidenceCaps().get(vertex); }</span>
+
+        void score(int chosen) {
+<span class="pc bpc" id="L224" title="1 of 2 branches missed.">            if (remainingCandidates == 0) throw new CertificateWork.Stop(&quot;CANDIDATE_LIMIT&quot;);</span>
+<span class="fc" id="L225">            remainingCandidates--;</span>
+<span class="fc" id="L226">            work.charge(distance.length + (long) problem.allowed().size());</span>
+<span class="fc" id="L227">            int worst = -1;</span>
+<span class="fc" id="L228">            int fewest = 0;</span>
+<span class="fc bfc" id="L229" title="All 2 branches covered.">            for (int assignment = 0; assignment &lt; distance.length; assignment++) {</span>
+<span class="fc bfc" id="L230" title="All 2 branches covered.">                if (distance[assignment] == 0) continue;</span>
+<span class="fc" id="L231">                int failed = Integer.bitCount(violations[assignment] &amp; chosen);</span>
+<span class="fc bfc" id="L232" title="All 4 branches covered.">                if (worst &lt; 0 || failed * distance[worst] &lt; fewest * distance[assignment]) {</span>
+<span class="fc" id="L233">                    worst = assignment;</span>
+<span class="fc" id="L234">                    fewest = failed;</span>
+<span class="fc bfc" id="L235" title="All 2 branches covered.">                    if (failed == 0) break;</span>
+                }
+            }
+<span class="fc" id="L238">            var value = ratio(fewest, problem.edges().size(), problem.checkCount(), distance[worst]);</span>
+<span class="fc" id="L239">            work.cells(2L * distance.length + sourceCells(problem) + 4L * (histogram.size() + 1));</span>
+<span class="fc" id="L240">            histogram.merge(value, 1L, Long::sum);</span>
+<span class="fc bfc" id="L241" title="All 4 branches covered.">            if (best == null || value.compareTo(best.soundness()) &gt; 0) {</span>
+<span class="fc" id="L242">                var checks = new ArrayList&lt;Triangle&gt;();</span>
+<span class="fc bfc" id="L243" title="All 2 branches covered.">                for (int i = 0; i &lt; problem.allowed().size(); i++) {</span>
+<span class="fc bfc" id="L244" title="All 2 branches covered.">                    if ((chosen &amp; (1 &lt;&lt; i)) != 0) checks.add(problem.allowed().get(i));</span>
+                }
+<span class="fc" id="L246">                best = new Plan(checks, value, worst);</span>
+            }
+<span class="fc" id="L248">        }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

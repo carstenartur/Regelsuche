@@ -1,0 +1,341 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ApproximationArithmetic.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.approximation</a> &gt; <span class="el_source">ApproximationArithmetic.java</span></div><h1>ApproximationArithmetic.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.approximation;
+
+import static de.regelsuche.scalar.ExactRational.ONE;
+import static de.regelsuche.scalar.ExactRational.ZERO;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.positivity.BernsteinPositivity;
+import de.regelsuche.math.algorithms.positivity.SparsePolynomial;
+import de.regelsuche.scalar.ExactRational;
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.TreeMap;
+
+/** Proposal construction and bounded exact arithmetic; no acceptance decision is delegated to search. */
+final class ApproximationArithmetic {
+    private ApproximationArithmetic() {}
+
+    static long sourceCells(PolynomialApproximationSearch.Problem source) {
+<span class="fc" id="L23">        long n = source.domain().dimension();</span>
+<span class="fc" id="L24">        return 3 * n * n + n + source.reference().coefficients().size() + 16;</span>
+    }
+
+    static long certificateCells(PolynomialApproximationSearch.Certificate certificate, CertificateWork work) {
+<span class="fc" id="L28">        long cells = sourceCells(certificate.source()) + certificate.candidate().coefficients().size() + 16;</span>
+<span class="fc bfc" id="L29" title="All 3 branches covered.">        switch (certificate.evidence()) {</span>
+<span class="fc" id="L30">            case PolynomialApproximationSearch.EqualPolynomial ignored -&gt; { }</span>
+<span class="fc" id="L31">            case PolynomialApproximationSearch.FixedMatrix fixed -&gt; {</span>
+<span class="fc" id="L32">                work.cells(cells + fixed.residual().size() + fixed.lower().size() + fixed.diagonal().size());</span>
+<span class="fc" id="L33">                cells += fixed.diagonal().size() + fixed.residual().size() + fixed.lower().size();</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">                for (var row : fixed.residual()) { work.charge(1); cells += row.size(); }</span>
+<span class="fc bfc" id="L35" title="All 2 branches covered.">                for (var row : fixed.lower()) { work.charge(1); cells += row.size(); }</span>
+<span class="fc" id="L36">            }</span>
+<span class="fc" id="L37">            case PolynomialApproximationSearch.NumericalRange range -&gt; {</span>
+<span class="fc" id="L38">                var proof = range.margin();</span>
+<span class="fc" id="L39">                work.cells(cells + proof.steps().size() + 3L * proof.source().polynomial().terms().size());</span>
+<span class="fc" id="L40">                cells += 32 + 3L * proof.source().polynomial().terms().size() + proof.steps().size();</span>
+<span class="fc bfc" id="L41" title="All 2 branches covered.">                for (var step : proof.steps()) {</span>
+<span class="fc" id="L42">                    work.charge(1);</span>
+<span class="pc bpc" id="L43" title="1 of 2 branches missed.">                    if (step instanceof BernsteinPositivity.Leaf leaf)</span>
+<span class="fc" id="L44">                        cells += leaf.coefficients().size() + 4L * leaf.box().size();</span>
+<span class="fc" id="L45">                }</span>
+            }
+        }
+<span class="fc" id="L48">        work.cells(cells);</span>
+<span class="fc" id="L49">        return cells;</span>
+    }
+
+    static void validate(PolynomialApproximationSearch.Problem source, CertificateWork work) {
+<span class="fc" id="L53">        work.cells(sourceCells(source));</span>
+<span class="fc" id="L54">        work.check(source.maximumError());</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">        for (var coefficient : source.reference().coefficients()) work.check(coefficient);</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">        for (var row : source.domain().entries()) {</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">            for (var interval : row) { work.check(interval.lower()); work.check(interval.upper()); }</span>
+<span class="fc" id="L58">        }</span>
+<span class="fc" id="L59">    }</span>
+
+    static PolynomialApproximationSearch.Cost cost(int dimension, int degree) {
+<span class="fc" id="L62">        long n = dimension;</span>
+<span class="fc" id="L63">        long products = Math.multiplyExact(degree, Math.multiplyExact(n, n));</span>
+<span class="fc" id="L64">        return new PolynomialApproximationSearch.Cost(degree,</span>
+<span class="fc" id="L65">            Math.addExact(products, Math.multiplyExact(degree + 1L, n)), products);</span>
+    }
+
+    static boolean fixed(PolynomialApproximationSearch.MatrixBox domain, CertificateWork work) {
+<span class="fc bfc" id="L69" title="All 2 branches covered.">        for (var row : domain.entries()) {</span>
+<span class="fc bfc" id="L70" title="All 4 branches covered.">            for (var interval : row) { work.charge(1); if (!interval.singleton()) return false; }</span>
+<span class="fc" id="L71">        }</span>
+<span class="fc" id="L72">        return true;</span>
+    }
+
+    /** Gershgorin bounds for (A+A^T)/2 and (A-A^T)/(2i), uniformly over independent entry intervals. */
+    static PolynomialApproximationSearch.Rectangle rectangle(PolynomialApproximationSearch.MatrixBox domain,
+            CertificateWork work) {
+<span class="fc" id="L78">        ExactRational lower = null;</span>
+<span class="fc" id="L79">        ExactRational upper = null;</span>
+<span class="fc" id="L80">        var imaginaryRadius = ZERO;</span>
+<span class="fc" id="L81">        var two = ExactRational.integer(2);</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">        for (int i = 0; i &lt; domain.dimension(); i++) {</span>
+<span class="fc" id="L83">            var realRadius = ZERO;</span>
+<span class="fc" id="L84">            var skewRadius = ZERO;</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">            for (int j = 0; j &lt; domain.dimension(); j++) {</span>
+<span class="fc" id="L86">                work.charge(1);</span>
+<span class="fc bfc" id="L87" title="All 2 branches covered.">                if (i == j) continue;</span>
+<span class="fc" id="L88">                var a = domain.entries().get(i).get(j);</span>
+<span class="fc" id="L89">                var b = domain.entries().get(j).get(i);</span>
+<span class="fc" id="L90">                var sumLower = work.div(work.add(a.lower(), b.lower()), two);</span>
+<span class="fc" id="L91">                var sumUpper = work.div(work.add(a.upper(), b.upper()), two);</span>
+<span class="fc" id="L92">                realRadius = work.add(realRadius, maximumAbsolute(sumLower, sumUpper, work));</span>
+<span class="fc" id="L93">                var diffLower = work.div(work.sub(a.lower(), b.upper()), two);</span>
+<span class="fc" id="L94">                var diffUpper = work.div(work.sub(a.upper(), b.lower()), two);</span>
+<span class="fc" id="L95">                skewRadius = work.add(skewRadius, maximumAbsolute(diffLower, diffUpper, work));</span>
+            }
+<span class="fc" id="L97">            var lo = work.sub(domain.entries().get(i).get(i).lower(), realRadius);</span>
+<span class="fc" id="L98">            var hi = work.add(domain.entries().get(i).get(i).upper(), realRadius);</span>
+<span class="fc bfc" id="L99" title="All 4 branches covered.">            if (lower == null || lo.compareTo(lower) &lt; 0) lower = lo;</span>
+<span class="fc bfc" id="L100" title="All 4 branches covered.">            if (upper == null || hi.compareTo(upper) &gt; 0) upper = hi;</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">            if (skewRadius.compareTo(imaginaryRadius) &gt; 0) imaginaryRadius = skewRadius;</span>
+        }
+<span class="fc" id="L103">        return new PolynomialApproximationSearch.Rectangle(new PolynomialApproximationSearch.Interval(lower, upper),</span>
+<span class="fc" id="L104">            new PolynomialApproximationSearch.Interval(work.sub(ZERO, imaginaryRadius), imaginaryRadius));</span>
+    }
+
+    private static ExactRational maximumAbsolute(ExactRational a, ExactRational b, CertificateWork work) {
+<span class="fc" id="L108">        var first = work.check(a.abs());</span>
+<span class="fc" id="L109">        var second = work.check(b.abs());</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">        return first.compareTo(second) &gt;= 0 ? first : second;</span>
+    }
+
+    static PolynomialApproximationSearch.Polynomial truncate(PolynomialApproximationSearch.Polynomial polynomial,
+            int degree, CertificateWork work) {
+<span class="fc" id="L115">        int size = Math.min(polynomial.coefficients().size(), degree + 1);</span>
+<span class="fc" id="L116">        work.charge(size);</span>
+<span class="fc" id="L117">        return new PolynomialApproximationSearch.Polynomial(polynomial.coefficients().subList(0, size));</span>
+    }
+
+    static PolynomialApproximationSearch.Polynomial subtract(PolynomialApproximationSearch.Polynomial a,
+            PolynomialApproximationSearch.Polynomial b, long retained, CertificateWork work) {
+<span class="fc" id="L122">        int size = Math.max(a.coefficients().size(), b.coefficients().size());</span>
+<span class="fc" id="L123">        work.cells(retained + 6L * size + 32);</span>
+<span class="fc" id="L124">        var result = new ArrayList&lt;ExactRational&gt;(size);</span>
+<span class="pc bpc" id="L125" title="1 of 4 branches missed.">        for (int i = 0; i &lt; size; i++) result.add(work.sub(i &lt; a.coefficients().size() ? a.coefficients().get(i) : ZERO,</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">            i &lt; b.coefficients().size() ? b.coefficients().get(i) : ZERO));</span>
+<span class="fc" id="L127">        return new PolynomialApproximationSearch.Polynomial(result);</span>
+    }
+
+    static ExactRational evaluate(PolynomialApproximationSearch.Polynomial polynomial, ExactRational x, CertificateWork work) {
+<span class="fc" id="L131">        var result = polynomial.coefficients().getLast();</span>
+<span class="fc bfc" id="L132" title="All 2 branches covered.">        for (int i = polynomial.degree() - 1; i &gt;= 0; i--) result = work.add(work.mul(result, x), polynomial.coefficients().get(i));</span>
+<span class="fc" id="L133">        return result;</span>
+    }
+
+    /** Newton interpolation at exact equally spaced real nodes; constants use the midpoint. */
+    static PolynomialApproximationSearch.Polynomial interpolate(PolynomialApproximationSearch.Polynomial reference,
+            PolynomialApproximationSearch.Interval interval, int degree, long retained, CertificateWork work) {
+<span class="fc" id="L139">        work.cells(retained + 12L * (degree + 1L) + 32);</span>
+<span class="fc bfc" id="L140" title="All 4 branches covered.">        if (degree == 0 || interval.singleton()) {</span>
+<span class="fc" id="L141">            var middle = work.div(work.add(interval.lower(), interval.upper()), ExactRational.integer(2));</span>
+<span class="fc" id="L142">            return new PolynomialApproximationSearch.Polynomial(List.of(evaluate(reference, middle, work)));</span>
+        }
+<span class="fc" id="L144">        var nodes = new ExactRational[degree + 1];</span>
+<span class="fc" id="L145">        var differences = new ExactRational[degree + 1];</span>
+<span class="fc" id="L146">        var width = work.sub(interval.upper(), interval.lower());</span>
+<span class="fc bfc" id="L147" title="All 2 branches covered.">        for (int i = 0; i &lt;= degree; i++) {</span>
+<span class="fc" id="L148">            nodes[i] = work.add(interval.lower(), work.div(work.mul(width, ExactRational.integer(i)), ExactRational.integer(degree)));</span>
+<span class="fc" id="L149">            differences[i] = evaluate(reference, nodes[i], work);</span>
+        }
+<span class="fc bfc" id="L151" title="All 2 branches covered.">        for (int order = 1; order &lt;= degree; order++) {</span>
+<span class="fc bfc" id="L152" title="All 2 branches covered.">            for (int i = degree; i &gt;= order; i--) differences[i] = work.div(work.sub(differences[i], differences[i - 1]),</span>
+<span class="fc" id="L153">                work.sub(nodes[i], nodes[i - order]));</span>
+        }
+<span class="fc" id="L155">        var coefficients = new ArrayList&lt;ExactRational&gt;();</span>
+<span class="fc" id="L156">        coefficients.add(differences[degree]);</span>
+<span class="fc bfc" id="L157" title="All 2 branches covered.">        for (int k = degree - 1; k &gt;= 0; k--) {</span>
+<span class="fc" id="L158">            var next = new ArrayList&lt;ExactRational&gt;();</span>
+<span class="fc" id="L159">            next.add(work.sub(differences[k], work.mul(nodes[k], coefficients.getFirst())));</span>
+<span class="pc bpc" id="L160" title="1 of 2 branches missed.">            for (int j = 1; j &lt; coefficients.size(); j++)</span>
+<span class="nc" id="L161">                next.add(work.sub(coefficients.get(j - 1), work.mul(nodes[k], coefficients.get(j))));</span>
+<span class="fc" id="L162">            next.add(coefficients.getLast());</span>
+<span class="fc" id="L163">            coefficients = next;</span>
+        }
+<span class="fc" id="L165">        return new PolynomialApproximationSearch.Polynomial(coefficients);</span>
+    }
+
+    /** Expand real/imaginary parts by the binomial theorem, square, and substitute singleton axes. */
+    static BernsteinPositivity.Request margin(ExactRational epsilon, PolynomialApproximationSearch.Polynomial residual,
+            PolynomialApproximationSearch.Rectangle rectangle, long retained, CertificateWork work) {
+<span class="fc" id="L171">        int degree = residual.degree();</span>
+<span class="fc" id="L172">        long width = 2L * degree + 1;</span>
+<span class="fc" id="L173">        work.cells(retained + 16 * width * width + 32);</span>
+<span class="fc" id="L174">        var parts = complexCoefficients(residual, work);</span>
+<span class="fc" id="L175">        var terms = new TreeMap&lt;SparsePolynomial.Exponent, ExactRational&gt;();</span>
+<span class="fc" id="L176">        var target = work.div(work.mul(ExactRational.integer(4), work.mul(epsilon, epsilon)), ExactRational.integer(25));</span>
+<span class="fc" id="L177">        terms.put(new SparsePolynomial.Exponent(0, 0), target);</span>
+<span class="fc" id="L178">        subtractSquare(parts.real(), terms, work);</span>
+<span class="fc" id="L179">        subtractSquare(parts.imaginary(), terms, work);</span>
+<span class="pc bpc" id="L180" title="1 of 2 branches missed.">        boolean x = !rectangle.real().singleton();</span>
+<span class="fc bfc" id="L181" title="All 2 branches covered.">        boolean y = !rectangle.imaginary().singleton();</span>
+<span class="fc" id="L182">        var substituted = substituteAxes(terms, rectangle, work);</span>
+<span class="fc" id="L183">        int boundDegree = 2 * degree;</span>
+<span class="pc bpc" id="L184" title="4 of 8 branches missed.">        var degrees = x &amp;&amp; y ? List.of(boundDegree, boundDegree) : List.of(x || y ? boundDegree : 0);</span>
+<span class="fc" id="L185">        return new BernsteinPositivity.Request(new SparsePolynomial(degrees, substituted), activeBox(rectangle));</span>
+    }
+
+<span class="fc" id="L188">    private record ComplexCoefficients(Map&lt;SparsePolynomial.Exponent, ExactRational&gt; real,</span>
+                                       Map&lt;SparsePolynomial.Exponent, ExactRational&gt; imaginary) {}
+
+    private static ComplexCoefficients complexCoefficients(PolynomialApproximationSearch.Polynomial residual, CertificateWork work) {
+<span class="fc" id="L192">        int degree = residual.degree();</span>
+<span class="fc" id="L193">        var real = new TreeMap&lt;SparsePolynomial.Exponent, ExactRational&gt;();</span>
+<span class="fc" id="L194">        var imaginary = new TreeMap&lt;SparsePolynomial.Exponent, ExactRational&gt;();</span>
+<span class="fc bfc" id="L195" title="All 2 branches covered.">        for (int k = 0; k &lt;= degree; k++) {</span>
+<span class="fc" id="L196">            var binomial = BigInteger.ONE;</span>
+<span class="fc bfc" id="L197" title="All 2 branches covered.">            for (int j = 0; j &lt;= k; j++) {</span>
+<span class="fc" id="L198">                work.charge(1);</span>
+<span class="fc" id="L199">                var coefficient = work.mul(residual.coefficients().get(k), ExactRational.integer(binomial));</span>
+<span class="fc bfc" id="L200" title="All 2 branches covered.">                if (j % 4 &gt;= 2) coefficient = work.sub(ZERO, coefficient);</span>
+<span class="fc bfc" id="L201" title="All 4 branches covered.">                if (!coefficient.isZero()) (j % 2 == 0 ? real : imaginary).put(new SparsePolynomial.Exponent(k - j, j), coefficient);</span>
+<span class="fc bfc" id="L202" title="All 2 branches covered.">                if (j &lt; k) {</span>
+<span class="fc" id="L203">                    work.charge(2);</span>
+<span class="fc" id="L204">                    binomial = work.check(work.check(binomial.multiply(BigInteger.valueOf(k - j))).divide(BigInteger.valueOf(j + 1L)));</span>
+                }
+            }
+        }
+<span class="fc" id="L208">        return new ComplexCoefficients(real, imaginary);</span>
+    }
+
+    private static Map&lt;SparsePolynomial.Exponent, ExactRational&gt; substituteAxes(
+            Map&lt;SparsePolynomial.Exponent, ExactRational&gt; terms, PolynomialApproximationSearch.Rectangle rectangle,
+            CertificateWork work) {
+<span class="pc bpc" id="L214" title="1 of 2 branches missed.">        boolean x = !rectangle.real().singleton();</span>
+<span class="fc bfc" id="L215" title="All 2 branches covered.">        boolean y = !rectangle.imaginary().singleton();</span>
+<span class="fc" id="L216">        var substituted = new TreeMap&lt;SparsePolynomial.Exponent, ExactRational&gt;();</span>
+<span class="fc bfc" id="L217" title="All 2 branches covered.">        for (var term : terms.entrySet()) {</span>
+<span class="fc" id="L218">            work.charge(1);</span>
+<span class="fc" id="L219">            var value = term.getValue();</span>
+<span class="pc bpc" id="L220" title="1 of 2 branches missed.">            if (!x) value = work.mul(value, pow(rectangle.real().lower(), term.getKey().x(), work));</span>
+<span class="fc bfc" id="L221" title="All 2 branches covered.">            if (!y) value = work.mul(value, pow(rectangle.imaginary().lower(), term.getKey().y(), work));</span>
+<span class="pc bpc" id="L222" title="3 of 4 branches missed.">            var exponent = new SparsePolynomial.Exponent(x ? term.getKey().x() : y ? term.getKey().y() : 0,</span>
+<span class="pc bpc" id="L223" title="1 of 4 branches missed.">                x &amp;&amp; y ? term.getKey().y() : 0);</span>
+<span class="fc" id="L224">            substituted.put(exponent, work.add(substituted.getOrDefault(exponent, ZERO), value));</span>
+<span class="fc" id="L225">        }</span>
+<span class="fc" id="L226">        return substituted;</span>
+    }
+
+    static List&lt;BernsteinPositivity.Interval&gt; activeBox(PolynomialApproximationSearch.Rectangle rectangle) {
+<span class="fc" id="L230">        var box = new ArrayList&lt;BernsteinPositivity.Interval&gt;();</span>
+<span class="pc bpc" id="L231" title="1 of 2 branches missed.">        if (!rectangle.real().singleton()) box.add(new BernsteinPositivity.Interval(rectangle.real().lower(), rectangle.real().upper()));</span>
+<span class="fc bfc" id="L232" title="All 2 branches covered.">        if (!rectangle.imaginary().singleton()) box.add(new BernsteinPositivity.Interval(rectangle.imaginary().lower(), rectangle.imaginary().upper()));</span>
+<span class="pc bpc" id="L233" title="1 of 2 branches missed.">        if (box.isEmpty()) box.add(new BernsteinPositivity.Interval(ExactRational.NEGATIVE_ONE, ONE));</span>
+<span class="fc" id="L234">        return List.copyOf(box);</span>
+    }
+
+    private static void subtractSquare(Map&lt;SparsePolynomial.Exponent, ExactRational&gt; part,
+            Map&lt;SparsePolynomial.Exponent, ExactRational&gt; result, CertificateWork work) {
+<span class="fc bfc" id="L239" title="All 2 branches covered.">        for (var a : part.entrySet()) {</span>
+<span class="fc bfc" id="L240" title="All 2 branches covered.">            for (var b : part.entrySet()) {</span>
+<span class="fc" id="L241">                var exponent = new SparsePolynomial.Exponent(a.getKey().x() + b.getKey().x(), a.getKey().y() + b.getKey().y());</span>
+<span class="fc" id="L242">                result.put(exponent, work.sub(result.getOrDefault(exponent, ZERO), work.mul(a.getValue(), b.getValue())));</span>
+<span class="fc" id="L243">            }</span>
+<span class="fc" id="L244">        }</span>
+<span class="fc" id="L245">    }</span>
+
+    static ExactRational pow(ExactRational value, int exponent, CertificateWork work) {
+<span class="fc" id="L248">        var result = ONE;</span>
+<span class="fc bfc" id="L249" title="All 2 branches covered.">        while (exponent &gt; 0) {</span>
+<span class="fc bfc" id="L250" title="All 2 branches covered.">            if ((exponent &amp; 1) != 0) result = work.mul(result, value);</span>
+<span class="fc" id="L251">            exponent &gt;&gt;&gt;= 1;</span>
+<span class="fc bfc" id="L252" title="All 2 branches covered.">            if (exponent != 0) value = work.mul(value, value);</span>
+        }
+<span class="fc" id="L254">        return result;</span>
+    }
+
+    static Optional&lt;PolynomialApproximationSearch.FixedMatrix&gt; fixedEvidence(PolynomialApproximationSearch.Problem source,
+            PolynomialApproximationSearch.Polynomial residual, long retained, CertificateWork work) {
+<span class="fc" id="L259">        int n = source.domain().dimension();</span>
+<span class="fc" id="L260">        work.cells(retained + 20L * n * (n + 1L) + 4L * residual.coefficients().size() + 32);</span>
+<span class="fc" id="L261">        var value = evaluateFixedMatrix(source, residual, work);</span>
+<span class="fc" id="L262">        var schur = normMargin(value, source.maximumError(), work);</span>
+<span class="fc" id="L263">        return factorNormMargin(value, schur, work);</span>
+    }
+
+    private static ExactRational[][] evaluateFixedMatrix(PolynomialApproximationSearch.Problem source,
+            PolynomialApproximationSearch.Polynomial residual, CertificateWork work) {
+<span class="fc" id="L268">        int n = source.domain().dimension();</span>
+<span class="fc" id="L269">        var matrix = new ExactRational[n][n];</span>
+<span class="fc" id="L270">        var value = zeroMatrix(n, work);</span>
+<span class="fc bfc" id="L271" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L272">            value[i][i] = residual.coefficients().getLast();</span>
+<span class="fc bfc" id="L273" title="All 2 branches covered.">            for (int j = 0; j &lt; n; j++) { work.charge(1); matrix[i][j] = source.domain().entries().get(i).get(j).lower(); }</span>
+        }
+<span class="fc bfc" id="L275" title="All 2 branches covered.">        for (int degree = residual.degree() - 1; degree &gt;= 0; degree--) {</span>
+<span class="fc" id="L276">            value = multiply(value, matrix, work);</span>
+<span class="fc bfc" id="L277" title="All 2 branches covered.">            for (int i = 0; i &lt; n; i++) value[i][i] = work.add(value[i][i], residual.coefficients().get(degree));</span>
+        }
+<span class="fc" id="L279">        return value;</span>
+    }
+
+    private static ExactRational[][] normMargin(ExactRational[][] value, ExactRational epsilon, CertificateWork work) {
+<span class="fc" id="L283">        int n = value.length;</span>
+<span class="fc" id="L284">        var schur = zeroMatrix(n, work);</span>
+<span class="fc" id="L285">        var epsilonSquared = work.mul(epsilon, epsilon);</span>
+<span class="fc bfc" id="L286" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc bfc" id="L287" title="All 2 branches covered.">            for (int j = i; j &lt; n; j++) {</span>
+<span class="fc bfc" id="L288" title="All 2 branches covered.">                var entry = i == j ? epsilonSquared : ZERO;</span>
+<span class="fc bfc" id="L289" title="All 2 branches covered.">                for (int k = 0; k &lt; n; k++) entry = work.sub(entry, work.mul(value[k][i], value[k][j]));</span>
+<span class="fc" id="L290">                schur[i][j] = entry;</span>
+            }
+        }
+<span class="fc" id="L293">        return schur;</span>
+    }
+
+    private static Optional&lt;PolynomialApproximationSearch.FixedMatrix&gt; factorNormMargin(
+            ExactRational[][] value, ExactRational[][] schur, CertificateWork work) {
+<span class="fc" id="L298">        int n = value.length;</span>
+<span class="fc" id="L299">        var lower = zeroMatrix(n, work);</span>
+<span class="fc" id="L300">        var diagonal = new ExactRational[n];</span>
+<span class="fc bfc" id="L301" title="All 2 branches covered.">        for (int k = 0; k &lt; n; k++) {</span>
+<span class="fc" id="L302">            lower[k][k] = ONE;</span>
+<span class="fc" id="L303">            var pivot = work.check(schur[k][k]);</span>
+<span class="fc bfc" id="L304" title="All 2 branches covered.">            if (pivot.signum() &lt; 0) return Optional.empty();</span>
+<span class="fc" id="L305">            diagonal[k] = pivot;</span>
+<span class="fc bfc" id="L306" title="All 2 branches covered.">            if (pivot.isZero()) {</span>
+<span class="fc bfc" id="L307" title="All 4 branches covered.">                for (int j = k + 1; j &lt; n; j++) { work.charge(1); if (!schur[k][j].isZero()) return Optional.empty(); }</span>
+            } else {
+<span class="fc bfc" id="L309" title="All 2 branches covered.">                for (int i = k + 1; i &lt; n; i++) {</span>
+<span class="fc" id="L310">                    lower[i][k] = work.div(schur[k][i], pivot);</span>
+<span class="fc bfc" id="L311" title="All 2 branches covered.">                    for (int j = i; j &lt; n; j++) schur[i][j] = work.sub(schur[i][j], work.mul(lower[i][k], schur[k][j]));</span>
+                }
+            }
+        }
+<span class="fc" id="L315">        return Optional.of(new PolynomialApproximationSearch.FixedMatrix(snapshot(value, work), snapshot(lower, work), List.of(diagonal)));</span>
+    }
+
+    private static ExactRational[][] zeroMatrix(int n, CertificateWork work) {
+<span class="fc" id="L319">        work.charge((long) n * n);</span>
+<span class="fc" id="L320">        var result = new ExactRational[n][n];</span>
+<span class="fc bfc" id="L321" title="All 2 branches covered.">        for (var row : result) Arrays.fill(row, ZERO);</span>
+<span class="fc" id="L322">        return result;</span>
+    }
+
+    private static ExactRational[][] multiply(ExactRational[][] a, ExactRational[][] b, CertificateWork work) {
+<span class="fc" id="L326">        var result = zeroMatrix(a.length, work);</span>
+<span class="fc bfc" id="L327" title="All 2 branches covered.">        for (int i = 0; i &lt; a.length; i++) {</span>
+<span class="fc bfc" id="L328" title="All 2 branches covered.">            for (int j = 0; j &lt; a.length; j++) {</span>
+<span class="fc bfc" id="L329" title="All 2 branches covered.">                for (int k = 0; k &lt; a.length; k++) result[i][j] = work.add(result[i][j], work.mul(a[i][k], b[k][j]));</span>
+            }
+        }
+<span class="fc" id="L332">        return result;</span>
+    }
+
+    private static List&lt;List&lt;ExactRational&gt;&gt; snapshot(ExactRational[][] matrix, CertificateWork work) {
+<span class="fc" id="L336">        var result = new ArrayList&lt;List&lt;ExactRational&gt;&gt;();</span>
+<span class="fc bfc" id="L337" title="All 2 branches covered.">        for (var row : matrix) { work.charge(row.length); result.add(List.of(row)); }</span>
+<span class="fc" id="L338">        return List.copyOf(result);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

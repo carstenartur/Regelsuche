@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>JumpPolynomials.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.reactions</a> &gt; <span class="el_source">JumpPolynomials.java</span></div><h1>JumpPolynomials.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.reactions;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.reactions.JumpObservationSearch.Request;
+import de.regelsuche.polynomial.ExactRationalField;
+import de.regelsuche.polynomial.Monomial;
+import de.regelsuche.polynomial.PolynomialRing;
+import de.regelsuche.polynomial.PolynomialVariable;
+import de.regelsuche.polynomial.PolynomialWorkSink;
+import de.regelsuche.polynomial.SparsePolynomial;
+import de.regelsuche.scalar.ExactRational;
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import static de.regelsuche.scalar.ExactRational.ONE;
+import static de.regelsuche.scalar.ExactRational.ZERO;
+
+/** Charged sparse expansion over the existing exact polynomial representation. */
+final class JumpPolynomials {
+    private JumpPolynomials() {}
+
+    static SparsePolynomial&lt;ExactRational&gt; difference(Request request, Monomial observable,
+            long sourceCells, CertificateWork work) {
+<span class="fc" id="L26">        int dimension = observable.arity();</span>
+<span class="fc" id="L27">        long base = sourceCells + 8L * dimension + 16;</span>
+<span class="fc" id="L28">        work.cells(base);</span>
+<span class="fc" id="L29">        work.charge(dimension);</span>
+<span class="fc" id="L30">        var variables = request.left().species().stream().map(PolynomialVariable::new).toList();</span>
+        // Lexicographic order does not need to sum possibly large individual exponents.
+<span class="fc" id="L32">        var ring = new PolynomialRing&lt;&gt;(ExactRationalField.INSTANCE, variables,</span>
+            PolynomialRing.MonomialOrder.LEXICOGRAPHIC);
+<span class="fc" id="L34">        var result = new LinkedHashMap&lt;Monomial, ExactRational&gt;();</span>
+<span class="fc" id="L35">        expand(request.left(), observable, ONE, result, base, work);</span>
+<span class="fc" id="L36">        expand(request.right(), observable, ExactRational.integer(-1), result, base, work);</span>
+<span class="fc" id="L37">        work.cells(base + 2 * mapCells(result, dimension));</span>
+<span class="fc" id="L38">        work.charge((dimension + 1L) * result.size());</span>
+<span class="fc" id="L39">        var checkpoints = new PolynomialWorkSink() {</span>
+<span class="nc" id="L40">            @Override public void consume(String stage, long units) { work.charge(units); }</span>
+<span class="fc" id="L41">            @Override public void checkpoint(String stage) { work.charge(0); }</span>
+        };
+<span class="fc" id="L43">        return new SparsePolynomial&lt;&gt;(ring, result, checkpoints, &quot;jump.generator.canonicalize&quot;);</span>
+    }
+
+    private static void expand(ChemicalJumpProcess process, Monomial observable, ExactRational sign,
+            Map&lt;Monomial, ExactRational&gt; result, long base, CertificateWork work) {
+<span class="fc" id="L48">        int dimension = observable.arity();</span>
+<span class="fc bfc" id="L49" title="All 2 branches covered.">        for (var reaction : process.reactions()) {</span>
+<span class="fc" id="L50">            work.charge(1L + dimension);</span>
+<span class="fc bfc" id="L51" title="All 4 branches covered.">            if (reaction.rate().isZero() || reaction.reactants().equals(reaction.products())) continue;</span>
+<span class="fc" id="L52">            work.cells(base + mapCells(result, dimension) + dimension + 1L);</span>
+<span class="fc" id="L53">            Map&lt;Monomial, ExactRational&gt; term = Map.of(Monomial.one(dimension), ONE);</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">            for (int species = 0; species &lt; dimension; species++) {</span>
+<span class="fc" id="L55">                long displacement = (long) reaction.products().exponent(species) - reaction.reactants().exponent(species);</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">                for (int exponent = 0; exponent &lt; observable.exponent(species); exponent++) {</span>
+<span class="fc" id="L57">                    term = multiplyLinear(term, species, ExactRational.integer(displacement),</span>
+<span class="fc" id="L58">                        base + mapCells(result, dimension), work);</span>
+                }
+            }
+<span class="fc" id="L61">            work.cells(base + mapCells(result, dimension) + 2 * mapCells(term, dimension) + dimension + 1L);</span>
+<span class="fc" id="L62">            work.charge((dimension + 1L) * term.size());</span>
+<span class="fc" id="L63">            var change = new LinkedHashMap&lt;&gt;(term);</span>
+<span class="fc" id="L64">            merge(change, observable, ExactRational.integer(-1),</span>
+<span class="fc" id="L65">                base + mapCells(result, dimension) + mapCells(term, dimension), work);</span>
+<span class="fc" id="L66">            term = change;</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">            if (term.isEmpty()) continue;</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">            for (int species = 0; species &lt; dimension; species++) {</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">                for (int factor = 0; factor &lt; reaction.reactants().exponent(species); factor++) {</span>
+<span class="fc" id="L70">                    term = multiplyLinear(term, species, ExactRational.integer(-(long) factor),</span>
+<span class="fc" id="L71">                        base + mapCells(result, dimension), work);</span>
+                }
+            }
+<span class="fc" id="L74">            var scale = work.mul(sign, reaction.rate());</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">            for (var entry : term.entrySet()) {</span>
+<span class="fc" id="L76">                merge(result, entry.getKey(), work.mul(scale, entry.getValue()),</span>
+<span class="fc" id="L77">                    base + mapCells(term, dimension), work);</span>
+<span class="fc" id="L78">            }</span>
+<span class="fc" id="L79">        }</span>
+<span class="fc" id="L80">    }</span>
+
+    /** Multiply by x_axis + offset while reserving both the old and new sparse maps. */
+    private static Map&lt;Monomial, ExactRational&gt; multiplyLinear(Map&lt;Monomial, ExactRational&gt; polynomial,
+            int axis, ExactRational offset, long retained, CertificateWork work) {
+<span class="fc" id="L85">        work.charge(1);</span>
+<span class="fc" id="L86">        var result = new LinkedHashMap&lt;Monomial, ExactRational&gt;();</span>
+<span class="fc bfc" id="L87" title="All 2 branches covered.">        for (var term : polynomial.entrySet()) {</span>
+<span class="fc" id="L88">            int dimension = term.getKey().arity();</span>
+<span class="fc" id="L89">            long base = retained + mapCells(polynomial, dimension);</span>
+<span class="fc" id="L90">            work.cells(base + mapCells(result, dimension) + 2L * dimension + 2);</span>
+<span class="fc" id="L91">            work.charge(dimension + 1L);</span>
+<span class="pc bpc" id="L92" title="1 of 2 branches missed.">            if (term.getKey().exponent(axis) == Integer.MAX_VALUE) {</span>
+<span class="nc" id="L93">                throw new CertificateWork.Stop(&quot;EXPONENT_LIMIT&quot;);</span>
+            }
+<span class="fc" id="L95">            var powers = new ArrayList&lt;&gt;(term.getKey().exponents());</span>
+<span class="fc" id="L96">            powers.set(axis, powers.get(axis) + 1);</span>
+<span class="fc" id="L97">            merge(result, new Monomial(powers), term.getValue(), base, work);</span>
+<span class="fc bfc" id="L98" title="All 2 branches covered.">            if (!offset.isZero()) merge(result, term.getKey(), work.mul(offset, term.getValue()), base, work);</span>
+<span class="fc" id="L99">        }</span>
+<span class="fc" id="L100">        return result;</span>
+    }
+
+    private static void merge(Map&lt;Monomial, ExactRational&gt; target, Monomial monomial,
+            ExactRational value, long retained, CertificateWork work) {
+<span class="fc" id="L105">        work.charge(1L + monomial.arity());</span>
+<span class="fc" id="L106">        var previous = target.get(monomial);</span>
+<span class="fc bfc" id="L107" title="All 2 branches covered.">        var sum = work.add(previous == null ? ZERO : previous, value);</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">        if (sum.isZero()) target.remove(monomial);</span>
+        else {
+<span class="fc bfc" id="L110" title="All 2 branches covered.">            work.cells(retained + (target.size() + (previous == null ? 1L : 0)) * (monomial.arity() + 1L));</span>
+<span class="fc" id="L111">            target.put(monomial, sum);</span>
+        }
+<span class="fc" id="L113">    }</span>
+
+    static long cells(SparsePolynomial&lt;ExactRational&gt; polynomial) {
+<span class="fc" id="L116">        return (polynomial.ring().variableCount() + 1L) * polynomial.termCount()</span>
+<span class="fc" id="L117">            + 2L * polynomial.ring().variableCount() + 2;</span>
+    }
+
+    private static long mapCells(Map&lt;Monomial, ExactRational&gt; polynomial, int dimension) {
+<span class="fc" id="L121">        return (dimension + 1L) * polynomial.size();</span>
+    }
+
+    /** A nonzero polynomial cannot vanish on every point of the coordinate degree grid. */
+    static List&lt;BigInteger&gt; nonzeroPoint(SparsePolynomial&lt;ExactRational&gt; polynomial,
+            long sourceCells, CertificateWork work) {
+<span class="fc" id="L127">        int dimension = polynomial.ring().variableCount();</span>
+<span class="fc" id="L128">        work.cells(sourceCells + cells(polynomial) + 8L * dimension + 16);</span>
+<span class="fc" id="L129">        var degrees = new int[dimension];</span>
+<span class="fc" id="L130">        var point = new int[dimension];</span>
+<span class="fc bfc" id="L131" title="All 2 branches covered.">        for (var term : polynomial.terms().keySet()) {</span>
+<span class="fc bfc" id="L132" title="All 2 branches covered.">            for (int index = 0; index &lt; dimension; index++) {</span>
+<span class="fc" id="L133">                work.charge(1);</span>
+<span class="fc" id="L134">                degrees[index] = Math.max(degrees[index], term.exponent(index));</span>
+            }
+<span class="fc" id="L136">        }</span>
+        do {
+<span class="fc" id="L138">            var value = ZERO;</span>
+<span class="fc bfc" id="L139" title="All 2 branches covered.">            for (var term : polynomial.terms().entrySet()) {</span>
+<span class="fc" id="L140">                var summand = term.getValue();</span>
+<span class="fc bfc" id="L141" title="All 2 branches covered.">                for (int index = 0; index &lt; dimension; index++) {</span>
+<span class="fc" id="L142">                    summand = work.mul(summand, JumpObservationSupport.power(BigInteger.valueOf(point[index]),</span>
+<span class="fc" id="L143">                        term.getKey().exponent(index), work));</span>
+                }
+<span class="fc" id="L145">                value = work.add(value, summand);</span>
+<span class="fc" id="L146">            }</span>
+<span class="fc bfc" id="L147" title="All 2 branches covered.">            if (!value.isZero()) return JumpObservationSupport.population(point, work);</span>
+<span class="pc bpc" id="L148" title="1 of 2 branches missed.">        } while (JumpObservationSupport.advanceGrid(point, degrees, work));</span>
+<span class="nc" id="L149">        throw new IllegalStateException(&quot;NONZERO_POLYNOMIAL_VANISHED_ON_DEGREE_GRID&quot;);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -83,7 +83,7 @@ public final class BernsteinPositivity {
 <span class="pc bpc" id="L83" title="1 of 2 branches missed.">            if (bounds.coefficients().size() != size) return new Verification(false, &quot;TENSOR_SIZE&quot;, work.used);</span>
 <span class="fc" id="L84">            var extrema = extrema(bounds.coefficients(), work);</span>
 <span class="pc bpc" id="L85" title="1 of 4 branches missed.">            boolean valid = extrema[0].equals(work.check(bounds.lower())) &amp;&amp; extrema[1].equals(work.check(bounds.upper()))</span>
-<span class="pc bpc" id="L86" title="1 of 2 branches missed.">                &amp;&amp; BernsteinReplay.identity(source.polynomial(), new Leaf(source.box(), bounds.coefficients()), work);</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">                &amp;&amp; BernsteinReplay.identity(source.polynomial(), new Leaf(source.box(), bounds.coefficients()), work);</span>
 <span class="fc" id="L87">            work.charge(0);</span>
 <span class="fc bfc" id="L88" title="All 2 branches covered.">            return new Verification(valid, valid ? &quot;VERIFIED&quot; : &quot;BOUNDS_MISMATCH&quot;, work.used);</span>
 <span class="nc" id="L89">        } catch (PositivityWork.Stop stop) {</span>

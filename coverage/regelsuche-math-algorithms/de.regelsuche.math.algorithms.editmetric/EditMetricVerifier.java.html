@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>EditMetricVerifier.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.editmetric</a> &gt; <span class="el_source">EditMetricVerifier.java</span></div><h1>EditMetricVerifier.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.editmetric;
+
+import static de.regelsuche.scalar.ExactRational.ONE;
+import static de.regelsuche.scalar.ExactRational.ZERO;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.editmetric.EditMetricEmbedding.Certificate;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.math.algorithms.linalg.LinearProgramVerifier.Status;
+import de.regelsuche.scalar.ExactRational;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
+
+/** Checks the cut metric and its lower bound against the requested source without an LP or simplex replay. */
+public final class EditMetricVerifier {
+    private EditMetricVerifier() {}
+
+<span class="fc" id="L20">    public record Verification(Status status, String reason, long work, Optional&lt;EditMetricIndex&gt; index) {}</span>
+
+    public static Verification verify(List&lt;String&gt; words, Certificate proof, IterationLimits limits,
+            BooleanSupplier cancelled) {
+<span class="fc" id="L24">        var work = new CertificateWork(limits, cancelled);</span>
+        try {
+<span class="fc" id="L26">            var catalog = EditCatalog.read(words, work);</span>
+<span class="fc" id="L27">            String failure = inspect(catalog, proof, work);</span>
+<span class="fc bfc" id="L28" title="All 2 branches covered.">            if (failure != null) return new Verification(Status.INVALID, failure, work.used(), Optional.empty());</span>
+<span class="fc" id="L29">            var index = new EditMetricIndex(proof, work);</span>
+<span class="fc" id="L30">            work.charge(0);</span>
+<span class="fc" id="L31">            return new Verification(Status.VERIFIED, &quot;VERIFIED&quot;, work.used(), Optional.of(index));</span>
+<span class="fc" id="L32">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L33">            return new Verification(Status.UNAVAILABLE, stop.getMessage(), work.used(), Optional.empty());</span>
+        }
+    }
+
+    static String inspect(EditCatalog catalog, Certificate proof, CertificateWork work) {
+<span class="pc bpc" id="L38" title="1 of 2 branches missed.">        if (proof == null) return &quot;MISSING_CERTIFICATE&quot;;</span>
+<span class="fc" id="L39">        var words = catalog.words();</span>
+<span class="pc bpc" id="L40" title="1 of 2 branches missed.">        if (words.size() != proof.words().size()) return &quot;SOURCE_MISMATCH&quot;;</span>
+<span class="fc bfc" id="L41" title="All 2 branches covered.">        for (int i = 0; i &lt; words.size(); i++) {</span>
+<span class="fc" id="L42">            work.charge(words.get(i).length() + 1L);</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">            if (!words.get(i).equals(proof.words().get(i))) return &quot;SOURCE_MISMATCH&quot;;</span>
+        }
+<span class="pc bpc" id="L45" title="2 of 4 branches missed.">        if (proof.cutWeights().size() != catalog.cuts() || proof.lowerWeights().size() != catalog.pairs()</span>
+<span class="pc bpc" id="L46" title="1 of 2 branches missed.">                || proof.upperWeights().size() != catalog.pairs()) return &quot;WRONG_DIMENSION&quot;;</span>
+<span class="pc bpc" id="L47" title="1 of 2 branches missed.">        if (work.check(proof.distortion()).compareTo(ONE) &lt; 0) return &quot;INVALID_DISTORTION&quot;;</span>
+<span class="fc" id="L48">        long retained = 4L * catalog.cuts() + 2L * catalog.pairs() + 2L * words.size() + 6;</span>
+<span class="fc" id="L49">        work.cells(retained);</span>
+<span class="pc bpc" id="L50" title="1 of 4 branches missed.">        for (var weight : proof.cutWeights()) if (work.check(weight).signum() &lt; 0) return &quot;NEGATIVE_CUT&quot;;</span>
+<span class="fc" id="L51">        return checkPairs(catalog, proof, retained, work);</span>
+    }
+
+    private static String checkPairs(EditCatalog catalog, Certificate proof, long retained, CertificateWork work) {
+<span class="fc" id="L55">        var cutLowerExcess = new ExactRational[catalog.cuts()];</span>
+<span class="fc" id="L56">        Arrays.fill(cutLowerExcess, ZERO);</span>
+<span class="fc" id="L57">        var objective = ZERO;</span>
+<span class="fc" id="L58">        var normalization = ZERO;</span>
+<span class="fc" id="L59">        int pair = 0;</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        for (int i = 0; i &lt; catalog.words().size(); i++) {</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">            for (int j = i + 1; j &lt; catalog.words().size(); j++) {</span>
+<span class="fc" id="L62">                var d = ExactRational.integer(EditCatalog.distance(catalog.words().get(i),</span>
+<span class="fc" id="L63">                    catalog.words().get(j), retained, work));</span>
+<span class="fc" id="L64">                var lower = work.check(proof.lowerWeights().get(pair));</span>
+<span class="fc" id="L65">                var upper = work.check(proof.upperWeights().get(pair++));</span>
+<span class="pc bpc" id="L66" title="2 of 4 branches missed.">                if (lower.signum() &lt; 0 || upper.signum() &lt; 0) return &quot;NEGATIVE_DUAL&quot;;</span>
+<span class="fc" id="L67">                var embedded = accumulateCuts(i, j, proof, work.sub(lower, upper), cutLowerExcess, work);</span>
+<span class="fc bfc" id="L68" title="All 4 branches covered.">                if (embedded.compareTo(d) &lt; 0 || embedded.compareTo(work.mul(d, proof.distortion())) &gt; 0) {</span>
+<span class="fc" id="L69">                    return &quot;DISTANCE_BOUNDS&quot;;</span>
+                }
+<span class="fc" id="L71">                objective = work.add(objective, work.mul(d, lower));</span>
+<span class="fc" id="L72">                normalization = work.add(normalization, work.mul(d, upper));</span>
+            }
+        }
+<span class="pc bpc" id="L75" title="1 of 4 branches missed.">        if (!ONE.equals(normalization) || !objective.equals(proof.distortion())) return &quot;DUAL_GAP&quot;;</span>
+<span class="fc bfc" id="L76" title="All 4 branches covered.">        for (var excess : cutLowerExcess) if (work.check(excess).signum() &gt; 0) return &quot;DUAL_CUT&quot;;</span>
+<span class="fc" id="L77">        return null;</span>
+    }
+
+    private static ExactRational accumulateCuts(int i, int j, Certificate proof, ExactRational excess,
+            ExactRational[] cutLowerExcess, CertificateWork work) {
+<span class="fc" id="L82">        var distance = ZERO;</span>
+<span class="fc bfc" id="L83" title="All 2 branches covered.">        for (int mask = 1; mask &lt;= cutLowerExcess.length; mask++) {</span>
+<span class="fc" id="L84">            work.charge(1);</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">            if (EditCatalog.separates(mask, i, j)) {</span>
+<span class="fc" id="L86">                distance = work.add(distance, proof.cutWeights().get(mask - 1));</span>
+<span class="fc" id="L87">                cutLowerExcess[mask - 1] = work.add(cutLowerExcess[mask - 1], excess);</span>
+            }
+        }
+<span class="fc" id="L90">        return distance;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

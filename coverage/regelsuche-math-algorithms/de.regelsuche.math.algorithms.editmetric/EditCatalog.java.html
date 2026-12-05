@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>EditCatalog.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.editmetric</a> &gt; <span class="el_source">EditCatalog.java</span></div><h1>EditCatalog.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.editmetric;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+
+/** The edit alphabet consists of Unicode code points. Insert, delete and substitute cost one. */
+<span class="fc" id="L9">record EditCatalog(List&lt;String&gt; words, int cuts, int pairs) {</span>
+    static EditCatalog read(List&lt;String&gt; source, CertificateWork work) {
+<span class="fc" id="L11">        int n = source.size();</span>
+<span class="fc" id="L12">        work.charge(1);</span>
+<span class="pc bpc" id="L13" title="1 of 2 branches missed.">        if (n &lt; 2) throw new IllegalArgumentException(&quot;AT_LEAST_TWO_WORDS&quot;);</span>
+        // Even the list of canonical cuts would exceed the global cell budget at 21 vertices.
+<span class="pc bpc" id="L15" title="1 of 2 branches missed.">        if (n &gt; 20) throw new CertificateWork.Stop(&quot;TERM_LIMIT&quot;);</span>
+<span class="fc" id="L16">        int cuts = (1 &lt;&lt; (n - 1)) - 1;</span>
+<span class="fc" id="L17">        int pairs = n * (n - 1) / 2;</span>
+<span class="fc" id="L18">        work.cells(4L * n + cuts + 2L * pairs);</span>
+<span class="fc" id="L19">        var words = List.copyOf(source);</span>
+<span class="fc" id="L20">        var distinct = new HashSet&lt;String&gt;();</span>
+<span class="fc bfc" id="L21" title="All 2 branches covered.">        for (String word : words) {</span>
+<span class="fc" id="L22">            work.charge(word.length() + 1L);</span>
+<span class="fc bfc" id="L23" title="All 2 branches covered.">            if (!distinct.add(word)) throw new IllegalArgumentException(&quot;DUPLICATE_WORD&quot;);</span>
+<span class="fc" id="L24">        }</span>
+<span class="fc" id="L25">        return new EditCatalog(words, cuts, pairs);</span>
+    }
+
+    static boolean separates(int mask, int left, int right) {
+<span class="fc bfc" id="L29" title="All 2 branches covered.">        return ((mask &gt;&gt; left ^ mask &gt;&gt; right) &amp; 1) != 0;</span>
+    }
+
+    static int distance(String left, String right, long retained, CertificateWork work) {
+<span class="fc" id="L33">        Objects.requireNonNull(left);</span>
+<span class="fc" id="L34">        Objects.requireNonNull(right);</span>
+<span class="fc" id="L35">        long units = (long) left.length() + right.length();</span>
+<span class="fc" id="L36">        work.cells(retained + 2 * units + Math.min(left.length(), right.length()) + 4);</span>
+<span class="fc" id="L37">        work.charge(units + 1);</span>
+<span class="fc" id="L38">        int[] a = left.codePoints().toArray();</span>
+<span class="fc" id="L39">        int[] b = right.codePoints().toArray();</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">        return a.length &gt;= b.length ? distance(a, b, work) : distance(b, a, work);</span>
+    }
+
+    private static int distance(int[] rows, int[] columns, CertificateWork work) {
+<span class="fc" id="L44">        int[] costs = new int[columns.length + 1];</span>
+<span class="fc" id="L45">        work.charge(costs.length);</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">        for (int j = 1; j &lt; costs.length; j++) costs[j] = j;</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">        for (int i = 0; i &lt; rows.length; i++) {</span>
+<span class="fc" id="L48">            work.charge(costs.length);</span>
+<span class="fc" id="L49">            int diagonal = costs[0];</span>
+<span class="fc" id="L50">            costs[0] = i + 1;</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">            for (int j = 1; j &lt; costs.length; j++) {</span>
+<span class="fc" id="L52">                int previous = costs[j];</span>
+<span class="fc bfc" id="L53" title="All 2 branches covered.">                int substitution = diagonal + (rows[i] == columns[j - 1] ? 0 : 1);</span>
+<span class="fc" id="L54">                costs[j] = Math.min(substitution, 1 + Math.min(previous, costs[j - 1]));</span>
+<span class="fc" id="L55">                diagonal = previous;</span>
+            }
+        }
+<span class="fc" id="L58">        return costs[columns.length];</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

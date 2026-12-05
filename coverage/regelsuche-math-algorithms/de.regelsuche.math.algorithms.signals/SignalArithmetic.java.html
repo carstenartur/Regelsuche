@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>SignalArithmetic.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.signals</a> &gt; <span class="el_source">SignalArithmetic.java</span></div><h1>SignalArithmetic.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.signals;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.positivity.SparsePolynomial;
+import de.regelsuche.scalar.ExactRational;
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.TreeMap;
+
+/** Search-side arithmetic. The checker recomputes correlations and polynomial identities separately. */
+final class SignalArithmetic {
+    private SignalArithmetic() {}
+
+    static boolean feasible(BinarySignalSearch.Request request, byte[] signs, CertificateWork work) {
+<span class="fc" id="L17">        int sum = 0;</span>
+<span class="fc" id="L18">        int changes = 0;</span>
+<span class="fc bfc" id="L19" title="All 2 branches covered.">        for (int i = 0; i &lt; signs.length; i++) {</span>
+<span class="fc" id="L20">            work.charge(1);</span>
+<span class="fc" id="L21">            sum += signs[i];</span>
+<span class="fc bfc" id="L22" title="All 4 branches covered.">            if (i &gt; 0 &amp;&amp; signs[i] != signs[i - 1]) changes++;</span>
+        }
+<span class="fc bfc" id="L24" title="All 4 branches covered.">        return (request.requiredSum().isEmpty() || request.requiredSum().getAsInt() == sum)</span>
+<span class="fc bfc" id="L25" title="All 4 branches covered.">            &amp;&amp; changes &gt;= request.minimumSignChanges() &amp;&amp; changes &lt;= request.maximumSignChanges();</span>
+    }
+
+    static boolean increment(byte[] signs, CertificateWork work) {
+<span class="fc bfc" id="L29" title="All 2 branches covered.">        for (int i = 0; i &lt; signs.length; i++) {</span>
+<span class="fc" id="L30">            work.charge(1);</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">            if (signs[i] == -1) { signs[i] = 1; return true; }</span>
+<span class="fc" id="L32">            signs[i] = -1;</span>
+        }
+<span class="fc" id="L34">        return false;</span>
+    }
+
+    static List&lt;BigInteger&gt; correlations(byte[] signs, CertificateWork work) {
+<span class="fc" id="L38">        var result = new ArrayList&lt;BigInteger&gt;(Math.max(0, signs.length - 1));</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">        for (int lag = 1; lag &lt; signs.length; lag++) {</span>
+<span class="fc" id="L40">            long sum = 0;</span>
+<span class="fc bfc" id="L41" title="All 2 branches covered.">            for (int i = 0; i &lt; signs.length - lag; i++) {</span>
+<span class="fc" id="L42">                work.charge(1);</span>
+<span class="fc" id="L43">                sum += signs[i] * signs[i + lag];</span>
+            }
+<span class="fc" id="L45">            result.add(work.check(BigInteger.valueOf(sum)));</span>
+        }
+<span class="fc" id="L47">        return List.copyOf(result);</span>
+    }
+
+    static BigInteger energy(List&lt;BigInteger&gt; correlations, CertificateWork work) {
+<span class="fc" id="L51">        BigInteger result = BigInteger.ZERO;</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        for (var correlation : correlations) {</span>
+<span class="fc" id="L53">            work.charge(2);</span>
+<span class="fc" id="L54">            result = work.check(result.add(work.check(correlation.multiply(correlation))));</span>
+<span class="fc" id="L55">        }</span>
+<span class="fc" id="L56">        return result;</span>
+    }
+
+    static SparsePolynomial spectrum(int n, List&lt;BigInteger&gt; correlations, CertificateWork work) {
+<span class="fc" id="L60">        var sum = new BigInteger[n];</span>
+<span class="fc" id="L61">        var previous = new BigInteger[n];</span>
+<span class="fc" id="L62">        var current = new BigInteger[n];</span>
+<span class="fc" id="L63">        work.charge(3L * n);</span>
+<span class="fc" id="L64">        Arrays.fill(sum, BigInteger.ZERO);</span>
+<span class="fc" id="L65">        Arrays.fill(previous, BigInteger.ZERO);</span>
+<span class="fc" id="L66">        Arrays.fill(current, BigInteger.ZERO);</span>
+<span class="fc" id="L67">        sum[0] = BigInteger.valueOf(n);</span>
+<span class="fc" id="L68">        previous[0] = BigInteger.ONE;</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">        if (n &gt; 1) current[1] = BigInteger.ONE;</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">        for (int k = 1; k &lt; n; k++) {</span>
+<span class="fc" id="L71">            var factor = work.check(correlations.get(k - 1).shiftLeft(1));</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">            for (int j = 0; j &lt;= k; j++) {</span>
+<span class="fc" id="L73">                work.charge(2);</span>
+<span class="fc" id="L74">                sum[j] = work.check(sum[j].add(work.check(current[j].multiply(factor))));</span>
+            }
+<span class="fc bfc" id="L76" title="All 2 branches covered.">            if (k + 1 &lt; n) {</span>
+<span class="fc" id="L77">                var next = new BigInteger[n];</span>
+<span class="fc" id="L78">                work.charge(n);</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">                for (int j = 0; j &lt; n; j++) {</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">                    next[j] = work.check((j == 0 ? BigInteger.ZERO : current[j - 1].shiftLeft(1)).subtract(previous[j]));</span>
+                }
+<span class="fc" id="L82">                previous = current;</span>
+<span class="fc" id="L83">                current = next;</span>
+            }
+        }
+<span class="fc" id="L86">        var terms = new TreeMap&lt;SparsePolynomial.Exponent, ExactRational&gt;();</span>
+<span class="fc bfc" id="L87" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L88">            work.charge(1);</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">            if (sum[i].signum() != 0) terms.put(new SparsePolynomial.Exponent(i, 0), work.check(ExactRational.integer(sum[i])));</span>
+        }
+<span class="fc" id="L91">        return new SparsePolynomial(List.of(n - 1), terms);</span>
+    }
+
+    static long cells(BinarySignalSearch.Certificate certificate, CertificateWork work) {
+<span class="fc" id="L95">        work.cells((long) certificate.patches().size() + certificate.sequence().size()</span>
+<span class="fc" id="L96">            + certificate.autocorrelations().size() + 3L * certificate.spectrum().terms().size());</span>
+<span class="fc" id="L97">        long result = 16L + certificate.sequence().size() + certificate.autocorrelations().size()</span>
+<span class="fc" id="L98">            + 3L * certificate.spectrum().terms().size();</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">        for (var patch : certificate.patches()) {</span>
+<span class="fc" id="L100">            work.charge(1);</span>
+<span class="fc" id="L101">            result += 12L + patch.coefficients().size() + 3L * patch.source().polynomial().terms().size();</span>
+<span class="fc" id="L102">        }</span>
+<span class="fc" id="L103">        work.cells(result);</span>
+<span class="fc" id="L104">        return result;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

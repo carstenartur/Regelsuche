@@ -4,13 +4,16 @@ Voraussetzungen: JDK 25 und Maven 3.9.9 oder neuer aus der 3.x-Linie. Die frühe
 15-Minuten-Angabe ist ein Lernziel; eine gemessene Human-DX-Erprobung steht aus.
 Download- und Installationszeiten werden separat erfasst.
 
-## Maven Central ab 0.5.3
+## Maven Central: veröffentlichtes SDK 0.5.4
+
+[Regelsuche 0.5.4](https://github.com/carstenartur/Regelsuche/releases/tag/v0.5.4)
+ist seit dem 2. Dezember 2026 veröffentlicht.
 
 ```xml
 <dependency>
   <groupId>io.github.carstenartur</groupId>
   <artifactId>regelsuche-optimization-sdk</artifactId>
-  <version>0.5.3</version>
+  <version>0.5.4</version>
 </dependency>
 ```
 
@@ -23,7 +26,7 @@ trennt diesen Release von neueren Quellcode-APIs. Java-Importe verwenden weiter
 
 Dieser Central-Pfad verwendet das unveränderte Consumer-Verzeichnis aus dem
 Quellcheckout. Eine fest benannte Quelle ist
-[hello-rule-java25 im Tag v0.5.3](https://github.com/carstenartur/Regelsuche/tree/v0.5.3/examples/external-consumers/hello-rule-java25).
+[hello-rule-java25 im Tag v0.5.4](https://github.com/carstenartur/Regelsuche/tree/v0.5.4/examples/external-consumers/hello-rule-java25).
 Kopiere dieses vollständige Quellverzeichnis an einen beliebigen Ort. Es enthält
 POM, Java-Code, JUnit-Tests und die erforderliche ServiceLoader-Registrierung.
 Wenn du diese Anleitung in einem SDK-ZIP liest, verwende für dessen mitgelieferten
@@ -31,13 +34,14 @@ Consumer den [Archivpfad unten](#mit-einem-vollständigen-sdk-archiv).
 Mit JDK 25 im kopierten Quellverzeichnis:
 
 ```bash
-mvn --batch-mode --no-transfer-progress clean package
+mvn --batch-mode --no-transfer-progress -Dregelsuche.version=0.5.4 clean package
 java -cp "target/classes:target/dependency/*" example.HelloRule
 ```
 
-Unter Windows trennt `;` die beiden Classpath-Einträge. Dieser Quell-POM importiert
-`io.github.carstenartur:regelsuche-bom:0.5.3` und verwendet die Plugin-API derselben
-Version. Maven lädt die veröffentlichten Bibliotheken von Central. Die erste
+Unter Windows trennt `;` die beiden Classpath-Einträge. Der Quell-POM im Tag
+v0.5.4 hat weiterhin den historischen Versionsdefault 0.5.3. Der ausdrückliche
+Parameter wählt `io.github.carstenartur:regelsuche-bom:0.5.4` und die Plugin-API
+derselben Version. Maven lädt die veröffentlichten Bibliotheken von Central. Die erste
 Ausführung braucht Netzwerkzugriff für Plugins und Abhängigkeiten; weder der
 Regelsuche-Reaktor noch ein Webserver werden gebaut oder gestartet.
 
@@ -59,10 +63,11 @@ beliebigen Plugin-Code. Für eine eigene typisierte Erweiterung führt
 in die SPI v2. Das [geometrische Folgenbeispiel](../examples/external-consumers/geometric-sequence-domain-java25/README.md)
 zeigt bestätigte und widerlegte Kandidaten sowie Budgetabbruch.
 
-Die [Consumer-Qualifikation](released-sdk-maven-qualification.md) führt diesen
-aktuellen Default-Pfad mit leerem Maven-Cache und unverändertem POM aus. Sie
-prüft die tatsächlichen Tests, Runtime-Koordinaten, veröffentlichten JAR-Hashes
-und die CLI-Ausgabe zusätzlich zur historischen 0.5.2-Qualifikation.
+Die [Consumer-Qualifikation](released-sdk-maven-qualification.md) dokumentiert
+den bisherigen Default-Pfad mit SDK 0.5.3, leerem Maven-Cache und unverändertem
+POM. Ihre Tests, Runtime-Koordinaten, JAR-Hashes und CLI-Ausgaben bleiben an
+0.5.3 gebunden; sie sind kein Qualifikationsbeleg für den obigen 0.5.4-Aufruf.
+Die historische 0.5.2-Qualifikation bleibt ebenfalls unverändert.
 
 ## Mit einem vollständigen SDK-Archiv
 
@@ -94,8 +99,9 @@ Fremdabhängigkeiten benötigen beim ersten Lauf weiterhin Netzwerkzugriff.
 
 ## Neuere Mathematik aus dem Quell-SDK oder einem neuen Archiv
 
-Die vierzehn [geprüften Mathematikbeispiele](../examples/external-consumers/checked-math-java25/README.md)
-verwenden APIs nach Release 0.5.3. Aus dem aktuellen Checkout:
+Die [geprüften Mathematikbeispiele](../examples/external-consumers/checked-math-java25/README.md)
+enthalten auch APIs nach Release 0.5.4. Für die vollständige Sammlung aus dem
+aktuellen Checkout:
 
 ```bash
 mvn -pl regelsuche-optimization-sdk,regelsuche-bom -am install
@@ -105,9 +111,10 @@ mvn -f examples/external-consumers/checked-math-java25/pom.xml clean verify
 Aus einem entpackten SDK-Archiv, das dieses Projekt enthält, genügt der zweite
 Befehl im Archiv-Wurzelverzeichnis. Das erzeugte Beispiel-POM bindet die
 Archivversion; zusätzliche Versionsparameter und ein handgebautes `lib/`
-sind nicht erforderlich. `verify` führt fünfzehn Tests und anschließend alle
-vierzehn Programme aus. Ein solches lokales Archiv ist kein
-Nachweis einer Veröffentlichung. Das SDK 0.5.3 enthält diese APIs noch nicht.
+sind nicht erforderlich. `verify` führt 20 Tests und anschließend alle
+20 Programme aus. Ein solches lokales Archiv ist kein Nachweis einer
+Veröffentlichung. Welche Einstiege bereits in 0.5.4 enthalten sind und welche
+den neueren Quellstand benötigen, zeigt die [Verfügbarkeitsmatrix](mathematical-capabilities.md).
 
 ## Historische Reproduktion mit SDK 0.5.2
 
@@ -256,10 +263,11 @@ ein vollständiges positives Qualification-Receipt belegt.
 
 ## Release und aktueller Entwicklungsstand
 
-Dieses Dokument beschreibt den heutigen Einstieg. Die unveränderlichen
+Der heutige veröffentlichte Einstieg ist [SDK 0.5.4](https://github.com/carstenartur/Regelsuche/releases/tag/v0.5.4).
+Die unveränderlichen
 [0.5.2-Quellen](https://github.com/carstenartur/Regelsuche/tree/v0.5.2) und ihre
 [Release-Hinweise](releases/0.5.2.md) beschreiben die ausgelieferten Funktionen.
-`main` ist derzeit `0.5.4-SNAPSHOT`: spätere API-Ergänzungen und neue Beispiele
+`main` entwickelt `0.5.5-SNAPSHOT`: spätere API-Ergänzungen und neue Beispiele
 sind nicht automatisch mit 0.5.2 kompatibel. Der exakte `NumberExpr`-AST ist
 allerdings bereits in den tatsächlichen 0.5.2-Core-Binärdateien enthalten und
 wird hier nicht als unveröffentlicht dargestellt. Für eine Integration immer Version, API-Revision und tatsächliche

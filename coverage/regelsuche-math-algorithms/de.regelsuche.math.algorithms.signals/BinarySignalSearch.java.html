@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>BinarySignalSearch.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.signals</a> &gt; <span class="el_source">BinarySignalSearch.java</span></div><h1>BinarySignalSearch.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.signals;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.math.algorithms.positivity.BernsteinPositivity;
+import de.regelsuche.math.algorithms.positivity.SparsePolynomial;
+import de.regelsuche.scalar.ExactRational;
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.function.BooleanSupplier;
+
+/** Finite binary-signal synthesis with exact energy and whole-circle spectral enclosures. */
+public final class BinarySignalSearch {
+    private BinarySignalSearch() {}
+
+    /** A signed sum is optional; the sign-change count concerns adjacent, noncyclic entries. */
+    public record Request(int length, OptionalInt requiredSum, int minimumSignChanges,
+                          int maximumSignChanges, int spectralSubdivisionDepth) {
+<span class="fc" id="L23">        public Request {</span>
+<span class="fc" id="L24">            Objects.requireNonNull(requiredSum);</span>
+<span class="pc bpc" id="L25" title="6 of 12 branches missed.">            if (length &lt; 1 || minimumSignChanges &lt; 0 || maximumSignChanges &lt; minimumSignChanges</span>
+                    || maximumSignChanges &gt;= length || spectralSubdivisionDepth &lt; 0
+<span class="nc" id="L27">                    || spectralSubdivisionDepth &gt; 30) throw new IllegalArgumentException(&quot;INVALID_SIGNAL_REQUEST&quot;);</span>
+<span class="pc bpc" id="L28" title="1 of 4 branches missed.">            if (requiredSum.isPresent() &amp;&amp; Math.abs((long) requiredSum.getAsInt()) &gt; length)</span>
+<span class="nc" id="L29">                throw new IllegalArgumentException(&quot;INVALID_SIGNAL_SUM&quot;);</span>
+<span class="fc" id="L30">        }</span>
+    }
+
+<span class="fc" id="L33">    public enum Status { COMPLETE_OPTIMUM, BEST_SO_FAR, NO_FEASIBLE_SEQUENCE, UNAVAILABLE }</span>
+
+    /**
+     * The energy is sum(C_k^2, k=1..N-1). Power bounds cover every real frequency.
+     * A complete claim is independently replayed over every one of the 2^N sequences.
+     */
+    public record Certificate(Request source, List&lt;Integer&gt; sequence, List&lt;BigInteger&gt; autocorrelations,
+            BigInteger energy, SparsePolynomial spectrum, List&lt;BernsteinPositivity.Bounds&gt; patches,
+            ExactRational lowerPower, ExactRational upperPower, boolean complete) {
+<span class="fc" id="L42">        public Certificate {</span>
+<span class="fc" id="L43">            Objects.requireNonNull(source);</span>
+<span class="fc" id="L44">            sequence = List.copyOf(sequence);</span>
+<span class="fc" id="L45">            autocorrelations = List.copyOf(autocorrelations);</span>
+<span class="fc" id="L46">            Objects.requireNonNull(energy);</span>
+<span class="fc" id="L47">            Objects.requireNonNull(spectrum);</span>
+<span class="fc" id="L48">            patches = List.copyOf(patches);</span>
+<span class="fc" id="L49">            Objects.requireNonNull(lowerPower);</span>
+<span class="fc" id="L50">            Objects.requireNonNull(upperPower);</span>
+<span class="fc" id="L51">        }</span>
+    }
+
+<span class="fc" id="L54">    public record Result(Status status, String reason, long work, long candidatesChecked,</span>
+                         long feasibleCandidates, Optional&lt;Certificate&gt; certificate) {}
+
+    /**
+     * Enumerates all signs, including symmetric copies. Every complete assignment is counted,
+     * including infeasible ones. No catalogue or preselected construction is consulted.
+     */
+    public static Result search(Request source, long maximumCandidates, IterationLimits limits,
+            BooleanSupplier cancellation) {
+<span class="fc" id="L63">        Objects.requireNonNull(source);</span>
+<span class="pc bpc" id="L64" title="1 of 2 branches missed.">        if (maximumCandidates &lt; 1) throw new IllegalArgumentException(&quot;INVALID_CANDIDATE_LIMIT&quot;);</span>
+<span class="fc" id="L65">        var work = new CertificateWork(limits, cancellation);</span>
+<span class="fc" id="L66">        long checked = 0;</span>
+<span class="fc" id="L67">        long feasible = 0;</span>
+<span class="fc" id="L68">        Certificate best = null;</span>
+        try {
+<span class="fc" id="L70">            int n = source.length();</span>
+<span class="fc" id="L71">            work.cells(12L * n + 16);</span>
+<span class="fc" id="L72">            work.charge(n);</span>
+<span class="fc" id="L73">            var signs = new byte[n];</span>
+<span class="fc" id="L74">            java.util.Arrays.fill(signs, (byte) -1);</span>
+<span class="fc" id="L75">            boolean more = true;</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">            while (more) {</span>
+<span class="fc" id="L77">                work.charge(1);</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">                if (checked == maximumCandidates) throw new CertificateWork.Stop(&quot;CANDIDATE_LIMIT&quot;);</span>
+<span class="fc" id="L79">                checked++;</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">                if (SignalArithmetic.feasible(source, signs, work)) {</span>
+<span class="fc" id="L81">                    feasible++;</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">                    long retained = best == null ? 0 : SignalArithmetic.cells(best, work);</span>
+<span class="fc" id="L83">                    work.cells(retained + 12L * n + 16);</span>
+<span class="fc" id="L84">                    var correlations = SignalArithmetic.correlations(signs, work);</span>
+<span class="fc" id="L85">                    BigInteger energy = SignalArithmetic.energy(correlations, work);</span>
+<span class="fc bfc" id="L86" title="All 4 branches covered.">                    if (best == null || energy.compareTo(best.energy()) &lt; 0) {</span>
+<span class="fc" id="L87">                        best = construct(source, signs, correlations, energy, retained, work, cancellation);</span>
+                    }
+                }
+<span class="fc" id="L90">                more = SignalArithmetic.increment(signs, work);</span>
+            }
+<span class="fc bfc" id="L92" title="All 2 branches covered.">            if (best == null) {</span>
+<span class="fc" id="L93">                work.charge(0);</span>
+<span class="fc" id="L94">                return new Result(Status.NO_FEASIBLE_SEQUENCE, &quot;EXHAUSTED_ALL_SIGN_ASSIGNMENTS&quot;,</span>
+<span class="fc" id="L95">                    work.used(), checked, feasible, Optional.empty());</span>
+            }
+<span class="fc" id="L97">            var complete = new Certificate(source, best.sequence(), best.autocorrelations(), best.energy(),</span>
+<span class="fc" id="L98">                best.spectrum(), best.patches(), best.lowerPower(), best.upperPower(), true);</span>
+<span class="fc" id="L99">            var verified = BinarySignalVerifier.verify(source, complete,</span>
+<span class="fc" id="L100">                work.remainingLimits(SignalArithmetic.cells(best, work) + 2L * n + 16), cancellation);</span>
+<span class="fc" id="L101">            work.chargeCompleted(verified.work());</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">            if (!verified.valid()) throw new CertificateWork.Stop(&quot;OUTPUT_&quot; + verified.reason());</span>
+<span class="fc" id="L103">            work.charge(0);</span>
+<span class="fc" id="L104">            return new Result(Status.COMPLETE_OPTIMUM, &quot;EXHAUSTED_AND_VERIFIED_ALL_SIGN_ASSIGNMENTS&quot;,</span>
+<span class="fc" id="L105">                work.used(), checked, feasible, Optional.of(complete));</span>
+<span class="fc" id="L106">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc bfc" id="L107" title="All 2 branches covered.">            return new Result(best == null ? Status.UNAVAILABLE : Status.BEST_SO_FAR,</span>
+<span class="fc" id="L108">                stop.getMessage(), work.used(), checked, feasible, Optional.ofNullable(best));</span>
+        }
+    }
+
+    private static Certificate construct(Request source, byte[] signs, List&lt;BigInteger&gt; correlations,
+            BigInteger energy, long retained, CertificateWork work, BooleanSupplier cancellation) {
+<span class="fc" id="L114">        int n = source.length();</span>
+<span class="fc" id="L115">        long count = 1L &lt;&lt; source.spectralSubdivisionDepth();</span>
+        // The entire output and transient polynomial/net buffers are reserved before allocation.
+<span class="fc" id="L117">        work.cells(retained + count * (3L * n + 16) + 24L * n + 32);</span>
+<span class="fc" id="L118">        var sequence = new ArrayList&lt;Integer&gt;(n);</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">        for (byte sign : signs) { work.charge(1); sequence.add((int) sign); }</span>
+<span class="fc" id="L120">        var spectrum = SignalArithmetic.spectrum(n, correlations, work);</span>
+<span class="fc" id="L121">        var patches = new ArrayList&lt;BernsteinPositivity.Bounds&gt;();</span>
+<span class="fc" id="L122">        ExactRational lower = null;</span>
+<span class="fc" id="L123">        ExactRational upper = null;</span>
+<span class="fc" id="L124">        var width = work.div(ExactRational.integer(2), ExactRational.integer(count));</span>
+<span class="fc" id="L125">        var left = ExactRational.NEGATIVE_ONE;</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">        for (long i = 0; i &lt; count; i++) {</span>
+<span class="fc" id="L127">            var right = work.add(left, width);</span>
+<span class="fc" id="L128">            var request = new BernsteinPositivity.Request(spectrum,</span>
+<span class="fc" id="L129">                List.of(new BernsteinPositivity.Interval(left, right)));</span>
+<span class="fc" id="L130">            long live = retained + 24L * n + 32 + patches.size() * (3L * n + 16);</span>
+<span class="fc" id="L131">            var bounded = BernsteinPositivity.bounds(request, work.remainingLimits(live), cancellation);</span>
+<span class="fc" id="L132">            work.chargeCompleted(bounded.work());</span>
+<span class="fc" id="L133">            work.charge(0);</span>
+<span class="pc" id="L134">            var patch = bounded.bounds().orElseThrow(() -&gt; new CertificateWork.Stop(bounded.reason()));</span>
+<span class="fc" id="L135">            patches.add(patch);</span>
+<span class="fc bfc" id="L136" title="All 4 branches covered.">            if (lower == null || patch.lower().compareTo(lower) &lt; 0) lower = patch.lower();</span>
+<span class="fc bfc" id="L137" title="All 4 branches covered.">            if (upper == null || patch.upper().compareTo(upper) &gt; 0) upper = patch.upper();</span>
+<span class="fc" id="L138">            left = right;</span>
+        }
+<span class="fc bfc" id="L140" title="All 2 branches covered.">        if (Objects.requireNonNull(lower).signum() &lt; 0) lower = ExactRational.ZERO;</span>
+<span class="fc" id="L141">        var certificate = new Certificate(source, sequence, correlations, energy, spectrum, patches,</span>
+<span class="fc" id="L142">            lower, Objects.requireNonNull(upper), false);</span>
+<span class="fc" id="L143">        var verified = BinarySignalVerifier.verify(source, certificate,</span>
+<span class="fc" id="L144">            work.remainingLimits(retained + SignalArithmetic.cells(certificate, work) + 12L * n + 16), cancellation);</span>
+<span class="fc" id="L145">        work.chargeCompleted(verified.work());</span>
+<span class="pc bpc" id="L146" title="1 of 2 branches missed.">        if (!verified.valid()) throw new CertificateWork.Stop(&quot;OUTPUT_&quot; + verified.reason());</span>
+<span class="fc" id="L147">        work.charge(0);</span>
+<span class="fc" id="L148">        return certificate;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

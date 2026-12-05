@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>SamplingSupport.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.sampling</a> &gt; <span class="el_source">SamplingSupport.java</span></div><h1>SamplingSupport.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.sampling;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.combinatorics.FiniteConstraintCounter;
+import java.math.BigInteger;
+import java.util.List;
+
+/** Shared input inspection and charged integer arithmetic, with no sampling decisions. */
+final class SamplingSupport {
+    private SamplingSupport() {}
+
+    static long inspect(ConditionalCountSampler.Law law, CertificateWork work) {
+<span class="fc" id="L13">        var source = law.problem();</span>
+<span class="fc" id="L14">        long cells = source.variableCount() + 2L * source.fixed().size() + source.factors().size() + 1;</span>
+<span class="fc" id="L15">        work.cells(cells);</span>
+<span class="fc" id="L16">        work.charge(1L + source.fixed().size());</span>
+<span class="fc bfc" id="L17" title="All 2 branches covered.">        for (var factor : source.factors()) {</span>
+<span class="fc" id="L18">            cells += factor.variables().size() + factor.values().size();</span>
+<span class="fc" id="L19">            work.cells(cells);</span>
+<span class="fc" id="L20">            work.charge(1L + factor.variables().size());</span>
+<span class="fc bfc" id="L21" title="All 2 branches covered.">            for (var value : factor.values()) {</span>
+<span class="fc" id="L22">                work.check(value);</span>
+<span class="fc bfc" id="L23" title="All 2 branches covered.">                if (law.weighting() == ConditionalCountSampler.Weighting.UNIFORM_FEASIBLE</span>
+<span class="fc bfc" id="L24" title="All 2 branches covered.">                        &amp;&amp; value.compareTo(BigInteger.ONE) &gt; 0) throw new Invalid(&quot;UNIFORM_REQUIRES_BOOLEAN_FACTORS&quot;);</span>
+<span class="fc" id="L25">            }</span>
+<span class="fc" id="L26">        }</span>
+<span class="fc" id="L27">        return cells;</span>
+    }
+
+    static long certificateCells(FiniteConstraintCounter.Certificate certificate, CertificateWork work) {
+<span class="fc" id="L31">        var source = certificate.source();</span>
+<span class="fc" id="L32">        long cells = source.variableCount() + 2L * source.fixed().size() + source.factors().size() + 2;</span>
+<span class="fc" id="L33">        work.cells(cells);</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">        for (var factor : source.factors()) {</span>
+<span class="fc" id="L35">            work.charge(1);</span>
+<span class="fc" id="L36">            cells += factor.variables().size() + factor.values().size();</span>
+<span class="fc" id="L37">            work.cells(cells);</span>
+<span class="fc" id="L38">        }</span>
+<span class="fc" id="L39">        cells += certificate.steps().size() + 2L * certificate.witness().map(java.util.Map::size).orElse(0);</span>
+<span class="fc" id="L40">        work.cells(cells);</span>
+<span class="fc bfc" id="L41" title="All 2 branches covered.">        for (var step : certificate.steps()) {</span>
+<span class="fc" id="L42">            work.charge(1);</span>
+<span class="fc" id="L43">            cells += step.inputs().size() + step.output().variables().size() + step.output().values().size() + 2L;</span>
+<span class="fc" id="L44">            work.cells(cells);</span>
+<span class="fc" id="L45">        }</span>
+<span class="fc" id="L46">        return cells;</span>
+    }
+
+    static long sampleCells(ConditionalCountSampler.Certificate certificate, CertificateWork work) {
+<span class="fc" id="L50">        long cells = inspect(certificate.source(), work) + certificate.assignment().size() + 8L</span>
+<span class="fc" id="L51">            + certificateCells(certificate.total(), work);</span>
+<span class="fc" id="L52">        work.cells(cells);</span>
+<span class="fc bfc" id="L53" title="All 2 branches covered.">        for (var branch : certificate.branches()) {</span>
+<span class="fc" id="L54">            cells += 3L + certificateCells(branch.whenFalse(), work) + certificateCells(branch.whenTrue(), work);</span>
+<span class="fc" id="L55">            work.cells(cells);</span>
+<span class="fc" id="L56">        }</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">        if (certificate.draw().isPresent()) cells += certificate.draw().orElseThrow().attempts().size() + 2L;</span>
+<span class="fc" id="L58">        work.cells(cells);</span>
+<span class="fc" id="L59">        return cells;</span>
+    }
+
+    static boolean sameLaw(ConditionalCountSampler.Law a, ConditionalCountSampler.Law b, CertificateWork work) {
+<span class="fc" id="L63">        long cells = inspect(a, work) + inspect(b, work);</span>
+<span class="fc" id="L64">        work.cells(cells);</span>
+<span class="fc" id="L65">        work.charge(cells);</span>
+<span class="fc" id="L66">        boolean equal = a.equals(b);</span>
+<span class="fc" id="L67">        work.charge(0);</span>
+<span class="fc" id="L68">        return equal;</span>
+    }
+
+    static BigInteger weight(FiniteConstraintCounter.Problem source, List&lt;Boolean&gt; assignment, CertificateWork work) {
+<span class="pc bpc" id="L72" title="1 of 2 branches missed.">        if (assignment.size() != source.variableCount()) throw new Invalid(&quot;ASSIGNMENT_SHAPE&quot;);</span>
+<span class="fc bfc" id="L73" title="All 2 branches covered.">        for (var fixed : source.fixed().entrySet()) {</span>
+<span class="fc" id="L74">            work.charge(1);</span>
+<span class="pc bpc" id="L75" title="1 of 2 branches missed.">            if (!assignment.get(fixed.getKey()).equals(fixed.getValue())) return BigInteger.ZERO;</span>
+<span class="fc" id="L76">        }</span>
+<span class="fc" id="L77">        BigInteger product = BigInteger.ONE;</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">        for (var factor : source.factors()) {</span>
+<span class="fc" id="L79">            int row = 0;</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">            for (int bit = 0; bit &lt; factor.variables().size(); bit++) {</span>
+<span class="fc" id="L81">                work.charge(1);</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">                if (assignment.get(factor.variables().get(bit))) row |= 1 &lt;&lt; bit;</span>
+            }
+<span class="fc" id="L84">            product = mul(product, factor.values().get(row), work);</span>
+<span class="fc" id="L85">        }</span>
+<span class="fc" id="L86">        return product;</span>
+    }
+
+    static BigInteger add(BigInteger a, BigInteger b, CertificateWork work) {
+<span class="fc" id="L90">        work.charge(1); work.check(a); work.check(b); return work.check(a.add(b));</span>
+    }
+
+    static BigInteger sub(BigInteger a, BigInteger b, CertificateWork work) {
+<span class="fc" id="L94">        work.charge(1); work.check(a); work.check(b); return work.check(a.subtract(b));</span>
+    }
+
+    static BigInteger mul(BigInteger a, BigInteger b, CertificateWork work) {
+<span class="fc" id="L98">        work.charge(1); work.check(a); work.check(b); return work.check(a.multiply(b));</span>
+    }
+
+    static final class Invalid extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+<span class="fc" id="L103">        Invalid(String reason) { super(reason, null, false, false); }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>JumpObservationSupport.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.reactions</a> &gt; <span class="el_source">JumpObservationSupport.java</span></div><h1>JumpObservationSupport.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.reactions;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.reactions.JumpObservationSearch.Request;
+import de.regelsuche.polynomial.Monomial;
+import de.regelsuche.scalar.ExactRational;
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
+
+/** Input accounting, exact powers and bounded finite enumeration shared by the public entry points. */
+final class JumpObservationSupport {
+    private JumpObservationSupport() {}
+
+    static long validate(Request request, CertificateWork work) {
+<span class="fc" id="L16">        long cells = storageCells(request.left(), work)</span>
+<span class="fc bfc" id="L17" title="All 2 branches covered.">            + (request.left() == request.right() ? 0 : storageCells(request.right(), work)) + 4;</span>
+<span class="fc" id="L18">        work.cells(cells);</span>
+<span class="fc" id="L19">        validate(request.left(), work);</span>
+<span class="fc bfc" id="L20" title="All 2 branches covered.">        if (request.left() != request.right()) validate(request.right(), work);</span>
+<span class="fc" id="L21">        return cells;</span>
+    }
+
+    /** Account for the source shape before inspecting each species identifier. */
+    private static long storageCells(ChemicalJumpProcess process, CertificateWork work) {
+<span class="fc" id="L26">        work.cells(4L + process.species().size() + process.reactions().size());</span>
+<span class="fc" id="L27">        long cells = 4L + process.species().size() + process.reactions().size() * (2L * process.species().size() + 4);</span>
+<span class="fc" id="L28">        work.cells(cells);</span>
+<span class="fc bfc" id="L29" title="All 2 branches covered.">        for (int index = 0; index &lt; process.species().size(); index++) {</span>
+<span class="fc" id="L30">            work.charge(1);</span>
+<span class="fc" id="L31">            cells += process.species().get(index).length();</span>
+<span class="fc" id="L32">            work.cells(cells);</span>
+        }
+<span class="fc" id="L34">        return cells;</span>
+    }
+
+    private static void validate(ChemicalJumpProcess process, CertificateWork work) {
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        for (var species : process.species()) work.charge(1L + species.length());</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">        for (var reaction : process.reactions()) {</span>
+<span class="fc" id="L40">            work.check(reaction.rate());</span>
+<span class="fc" id="L41">            work.charge(1L + 2L * reaction.reactants().arity());</span>
+<span class="fc" id="L42">        }</span>
+<span class="fc" id="L43">    }</span>
+
+    static ExactRational power(BigInteger base, int exponent, CertificateWork work) {
+<span class="fc" id="L46">        var result = ExactRational.ONE;</span>
+<span class="fc" id="L47">        var factor = ExactRational.integer(work.check(base));</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        for (int remaining = exponent; remaining &gt; 0; remaining &gt;&gt;&gt;= 1) {</span>
+<span class="fc" id="L49">            work.charge(1);</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">            if ((remaining &amp; 1) != 0) result = work.mul(result, factor);</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">            if (remaining &gt; 1) factor = work.mul(factor, factor);</span>
+        }
+<span class="fc" id="L53">        return result;</span>
+    }
+
+    static List&lt;BigInteger&gt; population(int[] digits, CertificateWork work) {
+<span class="fc" id="L57">        work.charge(digits.length);</span>
+<span class="fc" id="L58">        var result = new ArrayList&lt;BigInteger&gt;(digits.length);</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">        for (int digit : digits) result.add(BigInteger.valueOf(digit));</span>
+<span class="fc" id="L60">        return List.copyOf(result);</span>
+    }
+
+    static boolean advanceGrid(int[] point, int[] degrees, CertificateWork work) {
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        for (int index = point.length - 1; index &gt;= 0; index--) {</span>
+<span class="fc" id="L65">            work.charge(1);</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">            if (point[index] &lt; degrees[index]) {</span>
+<span class="fc" id="L67">                point[index]++;</span>
+<span class="fc" id="L68">                return true;</span>
+            }
+<span class="fc" id="L70">            point[index] = 0;</span>
+        }
+<span class="fc" id="L72">        return false;</span>
+    }
+
+    /** Weak compositions, degree first, with the first species' power descending within a degree. */
+    static final class GradedMonomials {
+        private final int[] exponents;
+        private final int maximumDegree;
+        private int degree;
+
+<span class="fc" id="L81">        GradedMonomials(int dimension, int maximumDegree) {</span>
+<span class="fc" id="L82">            exponents = new int[dimension];</span>
+<span class="fc" id="L83">            this.maximumDegree = maximumDegree;</span>
+<span class="fc" id="L84">        }</span>
+
+<span class="fc" id="L86">        Monomial current() { return Monomial.of(exponents); }</span>
+
+        boolean advance(CertificateWork work) {
+<span class="fc" id="L89">            int tail = exponents[exponents.length - 1];</span>
+<span class="fc bfc" id="L90" title="All 2 branches covered.">            for (int index = exponents.length - 2; index &gt;= 0; index--) {</span>
+<span class="fc" id="L91">                work.charge(1);</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">                if (exponents[index] &gt; 0) {</span>
+<span class="fc" id="L93">                    exponents[index]--;</span>
+<span class="fc" id="L94">                    exponents[index + 1] = tail + 1;</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">                    for (int next = index + 2; next &lt; exponents.length; next++) {</span>
+<span class="fc" id="L96">                        work.charge(1);</span>
+<span class="fc" id="L97">                        exponents[next] = 0;</span>
+                    }
+<span class="fc" id="L99">                    return true;</span>
+                }
+<span class="fc" id="L101">                tail += exponents[index];</span>
+            }
+<span class="fc bfc" id="L103" title="All 2 branches covered.">            if (degree == maximumDegree) return false;</span>
+<span class="fc" id="L104">            work.charge(exponents.length);</span>
+<span class="fc" id="L105">            java.util.Arrays.fill(exponents, 0);</span>
+<span class="fc" id="L106">            exponents[0] = ++degree;</span>
+<span class="fc" id="L107">            return true;</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

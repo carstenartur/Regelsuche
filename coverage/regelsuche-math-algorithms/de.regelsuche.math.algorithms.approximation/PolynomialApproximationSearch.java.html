@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>PolynomialApproximationSearch.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.approximation</a> &gt; <span class="el_source">PolynomialApproximationSearch.java</span></div><h1>PolynomialApproximationSearch.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.approximation;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.math.algorithms.positivity.BernsteinPositivity;
+import de.regelsuche.scalar.ExactRational;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
+
+/** Searches rational polynomials whose matrix action has an independently certified operator error. */
+public final class PolynomialApproximationSearch {
+    private PolynomialApproximationSearch() {}
+
+    /** Ascending coefficients; trailing zeroes are removed, with zero represented by a single zero. */
+    public record Polynomial(List&lt;ExactRational&gt; coefficients) {
+<span class="fc" id="L19">        public Polynomial {</span>
+<span class="fc" id="L20">            coefficients = List.copyOf(coefficients);</span>
+<span class="pc bpc" id="L21" title="1 of 2 branches missed.">            if (coefficients.isEmpty()) throw new IllegalArgumentException(&quot;EMPTY_POLYNOMIAL&quot;);</span>
+<span class="fc" id="L22">            int end = coefficients.size();</span>
+<span class="fc bfc" id="L23" title="All 4 branches covered.">            while (end &gt; 1 &amp;&amp; coefficients.get(end - 1).isZero()) end--;</span>
+<span class="fc" id="L24">            coefficients = List.copyOf(coefficients.subList(0, end));</span>
+<span class="fc" id="L25">        }</span>
+<span class="fc" id="L26">        public int degree() { return coefficients.size() - 1; }</span>
+    }
+
+    /** A closed interval, including singletons. */
+    public record Interval(ExactRational lower, ExactRational upper) {
+<span class="fc" id="L31">        public Interval {</span>
+<span class="fc" id="L32">            Objects.requireNonNull(lower);</span>
+<span class="fc" id="L33">            Objects.requireNonNull(upper);</span>
+<span class="pc bpc" id="L34" title="1 of 2 branches missed.">            if (lower.compareTo(upper) &gt; 0) throw new IllegalArgumentException(&quot;REVERSED_INTERVAL&quot;);</span>
+<span class="fc" id="L35">        }</span>
+<span class="fc" id="L36">        public boolean singleton() { return lower.equals(upper); }</span>
+    }
+
+    /** All real matrices with each entry in its stated interval, independently. */
+    public record MatrixBox(List&lt;List&lt;Interval&gt;&gt; entries) {
+<span class="fc" id="L41">        public MatrixBox {</span>
+<span class="fc" id="L42">            entries = entries.stream().map(List::copyOf).toList();</span>
+<span class="pc bpc" id="L43" title="1 of 2 branches missed.">            if (entries.isEmpty()) throw new IllegalArgumentException(&quot;EMPTY_MATRIX_BOX&quot;);</span>
+<span class="pc bpc" id="L44" title="1 of 4 branches missed.">            for (var row : entries) if (row.size() != entries.size()) throw new IllegalArgumentException(&quot;MATRIX_SHAPE&quot;);</span>
+<span class="fc" id="L45">        }</span>
+<span class="fc" id="L46">        public int dimension() { return entries.size(); }</span>
+        public static MatrixBox fixed(List&lt;List&lt;ExactRational&gt;&gt; matrix) {
+<span class="fc" id="L48">            return new MatrixBox(matrix.stream().map(row -&gt; row.stream().map(value -&gt; new Interval(value, value)).toList()).toList());</span>
+        }
+    }
+
+    /** The error is in the Euclidean operator norm, uniformly over the entire entry box. */
+    public record Problem(MatrixBox domain, Polynomial reference, ExactRational maximumError) {
+<span class="fc" id="L54">        public Problem {</span>
+<span class="fc" id="L55">            Objects.requireNonNull(domain);</span>
+<span class="fc" id="L56">            Objects.requireNonNull(reference);</span>
+<span class="fc" id="L57">            Objects.requireNonNull(maximumError);</span>
+<span class="pc bpc" id="L58" title="1 of 2 branches missed.">            if (maximumError.signum() &lt; 0) throw new IllegalArgumentException(&quot;NEGATIVE_ERROR_BUDGET&quot;);</span>
+<span class="fc" id="L59">        }</span>
+    }
+
+    /**
+     * Proposals are truncations, exact real-line interpolation, then all coefficient words over
+     * the finite alphabet, at degrees zero through maximumDegree. Duplicate proposals are counted.
+     */
+    public record SearchSpace(int maximumDegree, List&lt;ExactRational&gt; coefficientAlphabet,
+                              boolean truncations, boolean interpolation, int maximumSubdivisionDepth) {
+<span class="fc" id="L68">        public SearchSpace {</span>
+<span class="fc" id="L69">            coefficientAlphabet = List.copyOf(coefficientAlphabet);</span>
+<span class="pc bpc" id="L70" title="2 of 4 branches missed.">            if (maximumDegree &lt; 0 || maximumSubdivisionDepth &lt; 0)</span>
+<span class="nc" id="L71">                throw new IllegalArgumentException(&quot;INVALID_APPROXIMATION_SEARCH_SPACE&quot;);</span>
+<span class="fc" id="L72">        }</span>
+    }
+
+    public record Rectangle(Interval real, Interval imaginary) {
+<span class="fc" id="L76">        public Rectangle { Objects.requireNonNull(real); Objects.requireNonNull(imaginary); }</span>
+    }
+
+    public sealed interface Evidence permits EqualPolynomial, FixedMatrix, NumericalRange {}
+<span class="fc" id="L80">    public record EqualPolynomial() implements Evidence {}</span>
+    /** Exact residual and LDL^T evidence for epsilon^2 I - residual^T residual &gt;= 0. */
+    public record FixedMatrix(List&lt;List&lt;ExactRational&gt;&gt; residual, List&lt;List&lt;ExactRational&gt;&gt; lower,
+                              List&lt;ExactRational&gt; diagonal) implements Evidence {
+<span class="fc" id="L84">        public FixedMatrix {</span>
+<span class="fc" id="L85">            residual = residual.stream().map(List::copyOf).toList();</span>
+<span class="fc" id="L86">            lower = lower.stream().map(List::copyOf).toList();</span>
+<span class="fc" id="L87">            diagonal = List.copyOf(diagonal);</span>
+<span class="fc" id="L88">        }</span>
+    }
+    /** The Bernstein polynomial proves 4 epsilon^2/25 - |reference-candidate|^2 &gt;= 0 on the rectangle. */
+    public record NumericalRange(Rectangle rectangle, BernsteinPositivity.Certificate margin) implements Evidence {
+<span class="fc" id="L92">        public NumericalRange { Objects.requireNonNull(rectangle); Objects.requireNonNull(margin); }</span>
+    }
+
+    /** Costs of the stated dense rational Horner program; no sparsity or rounding assumptions. */
+<span class="fc" id="L96">    public record Cost(int matrixVectorProducts, long scalarMultiplications, long scalarAdditions) {}</span>
+
+    public record Certificate(Problem source, Polynomial candidate, Evidence evidence, Cost cost) {
+<span class="fc" id="L99">        public Certificate {</span>
+<span class="fc" id="L100">            Objects.requireNonNull(source);</span>
+<span class="fc" id="L101">            Objects.requireNonNull(candidate);</span>
+<span class="fc" id="L102">            Objects.requireNonNull(evidence);</span>
+<span class="fc" id="L103">            Objects.requireNonNull(cost);</span>
+<span class="fc" id="L104">        }</span>
+    }
+
+<span class="fc" id="L107">    public enum Status { SEARCH_COMPLETE, BEST_SO_FAR, UNAVAILABLE }</span>
+<span class="fc" id="L108">    public record Result(Status status, String reason, long work, long candidatesChecked, long verifiedCandidates,</span>
+                         Optional&lt;Certificate&gt; certificate, Cost directCost) {
+        public boolean improved() {
+<span class="pc bpc" id="L111" title="1 of 4 branches missed.">            return certificate.isPresent() &amp;&amp; certificate.get().cost().matrixVectorProducts() &lt; directCost.matrixVectorProducts();</span>
+        }
+    }
+
+    public static Result search(Problem source, SearchSpace space, long maximumCandidates,
+            IterationLimits limits, BooleanSupplier cancellation) {
+<span class="pc bpc" id="L117" title="1 of 2 branches missed.">        if (maximumCandidates &lt; 1) throw new IllegalArgumentException(&quot;INVALID_CANDIDATE_LIMIT&quot;);</span>
+<span class="fc" id="L118">        var state = new Search(source, space, maximumCandidates, limits, cancellation);</span>
+        try {
+<span class="fc" id="L120">            ApproximationArithmetic.validate(source, state.work);</span>
+<span class="fc" id="L121">            state.work.cells(ApproximationArithmetic.sourceCells(source) + 6L * (space.maximumDegree() + 1L)</span>
+<span class="fc" id="L122">                + space.coefficientAlphabet().size());</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">            for (var coefficient : space.coefficientAlphabet()) state.work.check(coefficient);</span>
+<span class="fc" id="L124">            state.consider(source.reference());</span>
+<span class="fc" id="L125">            var rectangle = ApproximationArithmetic.rectangle(source.domain(), state.work);</span>
+<span class="fc" id="L126">            state.generateSourceProposals(rectangle);</span>
+<span class="fc" id="L127">            state.generateAlphabetProposals();</span>
+<span class="fc" id="L128">            state.work.charge(0);</span>
+<span class="fc" id="L129">            return state.result(Status.SEARCH_COMPLETE, &quot;FINITE_PROPOSAL_INVENTORY_EXHAUSTED&quot;);</span>
+<span class="fc" id="L130">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc bfc" id="L131" title="All 2 branches covered.">            return state.result(state.best == null ? Status.UNAVAILABLE : Status.BEST_SO_FAR, stop.getMessage());</span>
+        }
+    }
+
+    private static final class Search {
+        private final Problem source;
+        private final SearchSpace space;
+        private final long maximumCandidates;
+        private final BooleanSupplier cancellation;
+        private final CertificateWork work;
+        private final Cost directCost;
+        private long checked;
+        private long verified;
+        private Certificate best;
+
+        private Search(Problem source, SearchSpace space, long maximumCandidates,
+<span class="fc" id="L147">                IterationLimits limits, BooleanSupplier cancellation) {</span>
+<span class="fc" id="L148">            this.source = Objects.requireNonNull(source);</span>
+<span class="fc" id="L149">            this.space = Objects.requireNonNull(space);</span>
+<span class="fc" id="L150">            this.maximumCandidates = maximumCandidates;</span>
+<span class="fc" id="L151">            this.cancellation = cancellation;</span>
+<span class="fc" id="L152">            work = new CertificateWork(limits, cancellation);</span>
+<span class="fc" id="L153">            directCost = ApproximationArithmetic.cost(source.domain().dimension(), source.reference().degree());</span>
+<span class="fc" id="L154">        }</span>
+
+        private void generateSourceProposals(Rectangle rectangle) {
+<span class="fc bfc" id="L157" title="All 2 branches covered.">            for (int degree = 0; degree &lt;= space.maximumDegree(); degree++) {</span>
+<span class="fc" id="L158">                work.charge(1);</span>
+<span class="fc bfc" id="L159" title="All 2 branches covered.">                if (space.truncations()) consider(ApproximationArithmetic.truncate(source.reference(), degree, work));</span>
+<span class="fc bfc" id="L160" title="All 2 branches covered.">                if (space.interpolation()) {</span>
+<span class="fc" id="L161">                    beforeCandidate();</span>
+<span class="fc" id="L162">                    consider(ApproximationArithmetic.interpolate(source.reference(), rectangle.real(), degree, retained(), work));</span>
+                }
+            }
+<span class="fc" id="L165">        }</span>
+
+        private void generateAlphabetProposals() {
+<span class="fc bfc" id="L168" title="All 2 branches covered.">            if (space.coefficientAlphabet().isEmpty()) return;</span>
+<span class="fc bfc" id="L169" title="All 2 branches covered.">            for (int degree = 0; degree &lt;= space.maximumDegree(); degree++) {</span>
+<span class="fc" id="L170">                work.cells(retained() + 4L * (degree + 1L));</span>
+<span class="fc" id="L171">                var digits = new int[degree + 1];</span>
+<span class="fc" id="L172">                boolean more = true;</span>
+<span class="fc bfc" id="L173" title="All 2 branches covered.">                while (more) {</span>
+<span class="fc" id="L174">                    beforeCandidate();</span>
+<span class="fc" id="L175">                    var coefficients = new ArrayList&lt;ExactRational&gt;(digits.length);</span>
+<span class="fc bfc" id="L176" title="All 2 branches covered.">                    for (int digit : digits) { work.charge(1); coefficients.add(space.coefficientAlphabet().get(digit)); }</span>
+<span class="fc" id="L177">                    consider(new Polynomial(coefficients));</span>
+<span class="fc" id="L178">                    more = advance(digits);</span>
+<span class="fc" id="L179">                }</span>
+            }
+<span class="fc" id="L181">        }</span>
+
+        private boolean advance(int[] digits) {
+<span class="fc bfc" id="L184" title="All 2 branches covered.">            for (int i = 0; i &lt; digits.length; i++) {</span>
+<span class="fc" id="L185">                work.charge(1);</span>
+<span class="fc bfc" id="L186" title="All 2 branches covered.">                if (++digits[i] &lt; space.coefficientAlphabet().size()) return true;</span>
+<span class="fc" id="L187">                digits[i] = 0;</span>
+            }
+<span class="fc" id="L189">            return false;</span>
+        }
+
+        private long retained() {
+<span class="fc" id="L193">            return ApproximationArithmetic.sourceCells(source) + space.coefficientAlphabet().size()</span>
+<span class="fc bfc" id="L194" title="All 2 branches covered.">                + (best == null ? 0 : ApproximationArithmetic.certificateCells(best, work));</span>
+        }
+
+        private void beforeCandidate() {
+<span class="fc" id="L198">            work.charge(0);</span>
+<span class="fc bfc" id="L199" title="All 2 branches covered.">            if (checked == maximumCandidates) throw new CertificateWork.Stop(&quot;CANDIDATE_LIMIT&quot;);</span>
+<span class="fc" id="L200">        }</span>
+
+        private void consider(Polynomial candidate) {
+<span class="fc" id="L203">            beforeCandidate();</span>
+<span class="fc" id="L204">            checked++;</span>
+<span class="fc bfc" id="L205" title="All 2 branches covered.">            for (var coefficient : candidate.coefficients()) work.check(coefficient);</span>
+<span class="fc" id="L206">            var cost = ApproximationArithmetic.cost(source.domain().dimension(), candidate.degree());</span>
+            // A same-or-higher degree cannot improve this explicit dense Horner operation model.
+<span class="fc bfc" id="L208" title="All 4 branches covered.">            if (best != null &amp;&amp; cost.matrixVectorProducts() &gt;= best.cost().matrixVectorProducts()) return;</span>
+<span class="fc" id="L209">            long retained = retained() + 4L * (space.maximumDegree() + 1L) + candidate.coefficients().size();</span>
+<span class="fc" id="L210">            var residual = ApproximationArithmetic.subtract(source.reference(), candidate, retained, work);</span>
+<span class="fc" id="L211">            retained += residual.coefficients().size();</span>
+            Evidence evidence;
+<span class="pc bpc" id="L213" title="1 of 4 branches missed.">            if (residual.degree() == 0 &amp;&amp; residual.coefficients().getFirst().isZero()) {</span>
+<span class="fc" id="L214">                evidence = new EqualPolynomial();</span>
+<span class="fc bfc" id="L215" title="All 2 branches covered.">            } else if (ApproximationArithmetic.fixed(source.domain(), work)) {</span>
+<span class="fc" id="L216">                var fixed = ApproximationArithmetic.fixedEvidence(source, residual, retained, work);</span>
+<span class="fc bfc" id="L217" title="All 2 branches covered.">                if (fixed.isEmpty()) return;</span>
+<span class="fc" id="L218">                evidence = fixed.get();</span>
+<span class="fc" id="L219">            } else {</span>
+<span class="fc" id="L220">                var rectangle = ApproximationArithmetic.rectangle(source.domain(), work);</span>
+<span class="fc" id="L221">                var margin = ApproximationArithmetic.margin(source.maximumError(), residual, rectangle, retained, work);</span>
+<span class="fc" id="L222">                var proof = BernsteinPositivity.prove(margin, space.maximumSubdivisionDepth(),</span>
+<span class="fc" id="L223">                    work.remainingLimits(retained + 6L * margin.polynomial().terms().size() + 4L * residual.coefficients().size() + 64),</span>
+                    cancellation);
+<span class="fc" id="L225">                work.chargeCompleted(proof.work());</span>
+<span class="fc" id="L226">                work.charge(0);</span>
+<span class="pc bpc" id="L227" title="1 of 2 branches missed.">                if (proof.status() == BernsteinPositivity.Status.UNAVAILABLE) throw new CertificateWork.Stop(proof.reason());</span>
+<span class="fc bfc" id="L228" title="All 2 branches covered.">                if (proof.certificate().isEmpty()) return;</span>
+<span class="fc" id="L229">                evidence = new NumericalRange(rectangle, proof.certificate().get());</span>
+            }
+<span class="fc" id="L231">            var certificate = new Certificate(source, candidate, evidence, cost);</span>
+<span class="fc" id="L232">            var result = PolynomialApproximationVerifier.verify(source, certificate,</span>
+<span class="fc" id="L233">                work.remainingLimits(retained + ApproximationArithmetic.certificateCells(certificate, work)</span>
+<span class="fc" id="L234">                    + 4L * residual.coefficients().size() + 64), cancellation);</span>
+<span class="fc" id="L235">            work.chargeCompleted(result.work());</span>
+<span class="pc bpc" id="L236" title="1 of 2 branches missed.">            if (!result.valid()) throw new CertificateWork.Stop(&quot;OUTPUT_&quot; + result.reason());</span>
+<span class="fc" id="L237">            work.charge(0);</span>
+<span class="fc" id="L238">            verified++;</span>
+<span class="fc" id="L239">            best = certificate;</span>
+<span class="fc" id="L240">        }</span>
+
+        private Result result(Status status, String reason) {
+<span class="fc" id="L243">            return new Result(status, reason, work.used(), checked, verified, Optional.ofNullable(best), directCost);</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

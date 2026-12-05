@@ -1,0 +1,316 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>PolynomialApproximationVerifier.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.approximation</a> &gt; <span class="el_source">PolynomialApproximationVerifier.java</span></div><h1>PolynomialApproximationVerifier.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.approximation;
+
+import static de.regelsuche.scalar.ExactRational.ONE;
+import static de.regelsuche.scalar.ExactRational.ZERO;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.math.algorithms.positivity.BernsteinPositivity;
+import de.regelsuche.math.algorithms.positivity.SparsePolynomial;
+import de.regelsuche.scalar.ExactRational;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
+
+/** Independently checks the original operator domain, polynomial error, evidence and executable cost. */
+public final class PolynomialApproximationVerifier {
+    private PolynomialApproximationVerifier() {}
+
+<span class="fc" id="L21">    public record Verification(boolean valid, String reason, long work) {}</span>
+<span class="fc" id="L22">    public record Preparation(boolean valid, String reason, long work, Optional&lt;RationalHornerPlan&gt; plan) {}</span>
+
+    public static Verification verify(PolynomialApproximationSearch.Problem source,
+            PolynomialApproximationSearch.Certificate certificate, IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L26">        var work = new CertificateWork(limits, cancellation);</span>
+        try {
+<span class="fc" id="L28">            ApproximationArithmetic.validate(source, work);</span>
+<span class="fc" id="L29">            long retained = ApproximationArithmetic.sourceCells(source) + ApproximationArithmetic.certificateCells(certificate, work);</span>
+<span class="fc" id="L30">            work.cells(retained + 32);</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">            if (!sameSource(source, certificate.source(), work)) return rejected(&quot;SOURCE_MISMATCH&quot;, work);</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">            for (var coefficient : certificate.candidate().coefficients()) work.check(coefficient);</span>
+<span class="fc" id="L33">            int n = source.domain().dimension();</span>
+<span class="fc" id="L34">            int degree = certificate.candidate().degree();</span>
+<span class="fc" id="L35">            long expectedAdditions = (long) degree * n * n;</span>
+<span class="fc" id="L36">            long expectedProducts = (long) n * (degree * (long) n + degree + 1L);</span>
+<span class="fc" id="L37">            var cost = certificate.cost();</span>
+<span class="pc bpc" id="L38" title="1 of 4 branches missed.">            if (cost.matrixVectorProducts() != degree || cost.scalarMultiplications() != expectedProducts</span>
+<span class="pc bpc" id="L39" title="1 of 2 branches missed.">                    || cost.scalarAdditions() != expectedAdditions) return rejected(&quot;COST_MISMATCH&quot;, work);</span>
+<span class="fc" id="L40">            var residual = difference(source.reference(), certificate.candidate(), retained, work);</span>
+<span class="fc" id="L41">            retained += residual.coefficients().size();</span>
+            boolean accepted;
+<span class="pc bpc" id="L43" title="1 of 4 branches missed.">            switch (certificate.evidence()) {</span>
+<span class="fc" id="L44">                case PolynomialApproximationSearch.EqualPolynomial ignored -&gt;</span>
+<span class="pc bpc" id="L45" title="2 of 4 branches missed.">                    accepted = residual.degree() == 0 &amp;&amp; residual.coefficients().getFirst().isZero();</span>
+<span class="fc" id="L46">                case PolynomialApproximationSearch.FixedMatrix fixed -&gt;</span>
+<span class="fc" id="L47">                    accepted = fixedMatrix(source, residual, fixed, retained, work);</span>
+<span class="fc" id="L48">                case PolynomialApproximationSearch.NumericalRange range -&gt; {</span>
+<span class="fc" id="L49">                    var rectangle = replayRectangle(source.domain(), work);</span>
+<span class="pc bpc" id="L50" title="1 of 2 branches missed.">                    if (!sameRectangle(rectangle, range.rectangle(), work)) return rejected(&quot;NUMERICAL_RANGE_MISMATCH&quot;, work);</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">                    if (!marginIdentity(source.maximumError(), residual, rectangle, range.margin().source(), retained, work))</span>
+<span class="fc" id="L52">                        return rejected(&quot;RESIDUAL_POLYNOMIAL_IDENTITY&quot;, work);</span>
+<span class="fc" id="L53">                    var replay = BernsteinPositivity.verify(range.margin().source(), range.margin(),</span>
+<span class="fc" id="L54">                        work.remainingLimits(retained + 4L * residual.coefficients().size() + 64), cancellation);</span>
+<span class="fc" id="L55">                    work.chargeCompleted(replay.work());</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">                    if (!replay.valid()) return rejected(&quot;CONTINUUM_&quot; + replay.reason(), work);</span>
+<span class="fc" id="L57">                    accepted = true;</span>
+<span class="fc" id="L58">                }</span>
+<span class="nc" id="L59">                default -&gt; throw new IllegalStateException(&quot;UNKNOWN_EVIDENCE&quot;);</span>
+            }
+<span class="fc" id="L61">            work.charge(0);</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">            return new Verification(accepted, accepted ? &quot;VERIFIED_OPERATOR_ERROR&quot; : &quot;ERROR_EVIDENCE_MISMATCH&quot;, work.used());</span>
+<span class="fc" id="L63">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L64">            return rejected(stop.getMessage(), work);</span>
+        }
+    }
+
+    /** A plan is created only after the entire certificate has been independently accepted. */
+    public static Preparation prepare(PolynomialApproximationSearch.Problem source,
+            PolynomialApproximationSearch.Certificate certificate, IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L71">        var verified = verify(source, certificate, limits, cancellation);</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">        return new Preparation(verified.valid(), verified.reason(), verified.work(), verified.valid()</span>
+<span class="fc" id="L73">            ? Optional.of(new RationalHornerPlan(source, certificate.candidate(), certificate.cost())) : Optional.empty());</span>
+    }
+
+    private static boolean sameSource(PolynomialApproximationSearch.Problem a,
+            PolynomialApproximationSearch.Problem b, CertificateWork work) {
+<span class="fc" id="L78">        ApproximationArithmetic.validate(b, work);</span>
+<span class="pc bpc" id="L79" title="1 of 4 branches missed.">        if (!a.maximumError().equals(b.maximumError()) || a.domain().dimension() != b.domain().dimension()</span>
+<span class="pc bpc" id="L80" title="1 of 2 branches missed.">                || a.reference().coefficients().size() != b.reference().coefficients().size()) return false;</span>
+<span class="fc bfc" id="L81" title="All 2 branches covered.">        for (int i = 0; i &lt; a.reference().coefficients().size(); i++) {</span>
+<span class="fc" id="L82">            work.charge(1);</span>
+<span class="fc bfc" id="L83" title="All 2 branches covered.">            if (!a.reference().coefficients().get(i).equals(b.reference().coefficients().get(i))) return false;</span>
+        }
+<span class="fc bfc" id="L85" title="All 2 branches covered.">        for (int i = 0; i &lt; a.domain().dimension(); i++) {</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">            for (int j = 0; j &lt; a.domain().dimension(); j++) {</span>
+<span class="fc" id="L87">                work.charge(1);</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">                if (!a.domain().entries().get(i).get(j).equals(b.domain().entries().get(i).get(j))) return false;</span>
+            }
+        }
+<span class="fc" id="L91">        return true;</span>
+    }
+
+    private static PolynomialApproximationSearch.Polynomial difference(PolynomialApproximationSearch.Polynomial a,
+            PolynomialApproximationSearch.Polynomial b, long retained, CertificateWork work) {
+<span class="fc" id="L96">        int size = Math.max(a.coefficients().size(), b.coefficients().size());</span>
+        // The builder and immutable snapshots coexist before canonical trailing-zero removal.
+<span class="fc" id="L98">        work.cells(retained + 6L * size + 32);</span>
+<span class="fc" id="L99">        var coefficients = new ArrayList&lt;ExactRational&gt;(size);</span>
+<span class="fc bfc" id="L100" title="All 2 branches covered.">        for (int k = 0; k &lt;= Math.max(a.degree(), b.degree()); k++) {</span>
+<span class="pc bpc" id="L101" title="1 of 2 branches missed.">            var left = k &lt;= a.degree() ? a.coefficients().get(k) : ZERO;</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">            var right = k &lt;= b.degree() ? b.coefficients().get(k) : ZERO;</span>
+<span class="fc" id="L103">            coefficients.add(work.sub(left, right));</span>
+        }
+<span class="fc" id="L105">        return new PolynomialApproximationSearch.Polynomial(coefficients);</span>
+    }
+
+    /** Independent power-sum evaluation, followed by direct LDL product reconstruction. */
+    private static boolean fixedMatrix(PolynomialApproximationSearch.Problem source,
+            PolynomialApproximationSearch.Polynomial residual, PolynomialApproximationSearch.FixedMatrix evidence,
+            long retained, CertificateWork work) {
+<span class="fc" id="L112">        int n = source.domain().dimension();</span>
+<span class="fc" id="L113">        work.cells(retained + 12L * n * (n + 1L) + 32);</span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">        if (!fixedShapeAndSigns(source, evidence, work)) return false;</span>
+<span class="fc" id="L115">        var sum = powerSum(source.domain(), residual, work);</span>
+<span class="fc" id="L116">        return normIdentity(source.maximumError(), sum, evidence, work);</span>
+    }
+
+    private static boolean fixedShapeAndSigns(PolynomialApproximationSearch.Problem source,
+            PolynomialApproximationSearch.FixedMatrix evidence, CertificateWork work) {
+<span class="fc" id="L121">        int n = source.domain().dimension();</span>
+<span class="pc bpc" id="L122" title="3 of 6 branches missed.">        if (evidence.residual().size() != n || evidence.lower().size() != n || evidence.diagonal().size() != n) return false;</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="pc bpc" id="L124" title="2 of 4 branches missed.">            if (evidence.residual().get(i).size() != n || evidence.lower().get(i).size() != n) return false;</span>
+<span class="fc bfc" id="L125" title="All 2 branches covered.">            if (work.check(evidence.diagonal().get(i)).signum() &lt; 0) return false;</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">            for (int j = 0; j &lt; n; j++) {</span>
+<span class="fc" id="L127">                work.charge(1);</span>
+<span class="fc bfc" id="L128" title="All 2 branches covered.">                if (!source.domain().entries().get(i).get(j).singleton()) return false;</span>
+<span class="fc" id="L129">                var value = work.check(evidence.lower().get(i).get(j));</span>
+<span class="fc" id="L130">                work.check(evidence.residual().get(i).get(j));</span>
+<span class="pc bpc" id="L131" title="2 of 8 branches missed.">                if (j &gt; i &amp;&amp; !value.isZero() || i == j &amp;&amp; !value.isOne()) return false;</span>
+            }
+        }
+<span class="fc" id="L134">        return true;</span>
+    }
+
+    private static ExactRational[][] powerSum(PolynomialApproximationSearch.MatrixBox domain,
+            PolynomialApproximationSearch.Polynomial residual, CertificateWork work) {
+<span class="fc" id="L139">        int n = domain.dimension();</span>
+<span class="fc" id="L140">        var sum = zeros(n, work);</span>
+<span class="fc" id="L141">        var power = zeros(n, work);</span>
+<span class="fc bfc" id="L142" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) power[i][i] = ONE;</span>
+<span class="fc bfc" id="L143" title="All 2 branches covered.">        for (int exponent = 0; exponent &lt;= residual.degree(); exponent++) {</span>
+<span class="fc" id="L144">            var coefficient = residual.coefficients().get(exponent);</span>
+<span class="fc bfc" id="L145" title="All 2 branches covered.">            for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc bfc" id="L146" title="All 2 branches covered.">                for (int j = 0; j &lt; n; j++) sum[i][j] = work.add(sum[i][j], work.mul(coefficient, power[i][j]));</span>
+            }
+<span class="fc bfc" id="L148" title="All 2 branches covered.">            if (exponent != residual.degree()) {</span>
+<span class="fc" id="L149">                power = nextPower(domain, power, work);</span>
+            }
+        }
+<span class="fc" id="L152">        return sum;</span>
+    }
+
+    private static ExactRational[][] nextPower(PolynomialApproximationSearch.MatrixBox domain,
+            ExactRational[][] power, CertificateWork work) {
+<span class="fc" id="L157">        int n = domain.dimension();</span>
+<span class="fc" id="L158">        var next = zeros(n, work);</span>
+<span class="fc bfc" id="L159" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc bfc" id="L160" title="All 2 branches covered.">            for (int j = 0; j &lt; n; j++) {</span>
+<span class="fc bfc" id="L161" title="All 2 branches covered.">                for (int k = 0; k &lt; n; k++) next[i][j] = work.add(next[i][j],</span>
+<span class="fc" id="L162">                    work.mul(domain.entries().get(i).get(k).lower(), power[k][j]));</span>
+            }
+        }
+<span class="fc" id="L165">        return next;</span>
+    }
+
+    private static boolean normIdentity(ExactRational epsilon, ExactRational[][] sum,
+            PolynomialApproximationSearch.FixedMatrix evidence, CertificateWork work) {
+<span class="fc" id="L170">        int n = sum.length;</span>
+<span class="fc bfc" id="L171" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc bfc" id="L172" title="All 2 branches covered.">            for (int j = 0; j &lt; n; j++) {</span>
+<span class="fc" id="L173">                work.charge(1);</span>
+<span class="fc bfc" id="L174" title="All 2 branches covered.">                if (!sum[i][j].equals(evidence.residual().get(i).get(j))) return false;</span>
+            }
+        }
+<span class="fc" id="L177">        var epsilonSquared = work.mul(epsilon, epsilon);</span>
+<span class="fc bfc" id="L178" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc bfc" id="L179" title="All 2 branches covered.">            for (int j = 0; j &lt; n; j++) {</span>
+<span class="fc bfc" id="L180" title="All 2 branches covered.">                var expected = i == j ? epsilonSquared : ZERO;</span>
+<span class="fc" id="L181">                var reconstructed = ZERO;</span>
+<span class="fc bfc" id="L182" title="All 2 branches covered.">                for (int k = 0; k &lt; n; k++) {</span>
+<span class="fc" id="L183">                    expected = work.sub(expected, work.mul(sum[k][i], sum[k][j]));</span>
+<span class="fc" id="L184">                    reconstructed = work.add(reconstructed, work.mul(work.mul(evidence.lower().get(i).get(k),</span>
+<span class="fc" id="L185">                        evidence.diagonal().get(k)), evidence.lower().get(j).get(k)));</span>
+                }
+<span class="pc bpc" id="L187" title="1 of 2 branches missed.">                if (!expected.equals(reconstructed)) return false;</span>
+            }
+        }
+<span class="fc" id="L190">        return true;</span>
+    }
+
+    /** Replays twice the Hermitian row bounds, dividing only after each row is accumulated. */
+    private static PolynomialApproximationSearch.Rectangle replayRectangle(PolynomialApproximationSearch.MatrixBox domain,
+            CertificateWork work) {
+<span class="fc" id="L196">        var two = ExactRational.integer(2);</span>
+<span class="fc" id="L197">        ExactRational left = null;</span>
+<span class="fc" id="L198">        ExactRational right = null;</span>
+<span class="fc" id="L199">        var radius = ZERO;</span>
+<span class="fc bfc" id="L200" title="All 2 branches covered.">        for (int row = domain.dimension() - 1; row &gt;= 0; row--) {</span>
+<span class="fc" id="L201">            var lo = work.mul(two, domain.entries().get(row).get(row).lower());</span>
+<span class="fc" id="L202">            var hi = work.mul(two, domain.entries().get(row).get(row).upper());</span>
+<span class="fc" id="L203">            var skew = ZERO;</span>
+<span class="fc bfc" id="L204" title="All 2 branches covered.">            for (int column = domain.dimension() - 1; column &gt;= 0; column--) {</span>
+<span class="fc bfc" id="L205" title="All 2 branches covered.">                if (row == column) continue;</span>
+<span class="fc" id="L206">                var a = domain.entries().get(row).get(column);</span>
+<span class="fc" id="L207">                var b = domain.entries().get(column).get(row);</span>
+<span class="fc" id="L208">                var first = work.check(work.add(a.lower(), b.lower()).abs());</span>
+<span class="fc" id="L209">                var second = work.check(work.add(a.upper(), b.upper()).abs());</span>
+<span class="pc bpc" id="L210" title="1 of 2 branches missed.">                var sumRadius = first.compareTo(second) &gt;= 0 ? first : second;</span>
+<span class="fc" id="L211">                lo = work.sub(lo, sumRadius);</span>
+<span class="fc" id="L212">                hi = work.add(hi, sumRadius);</span>
+<span class="fc" id="L213">                first = work.check(work.sub(a.lower(), b.upper()).abs());</span>
+<span class="fc" id="L214">                second = work.check(work.sub(a.upper(), b.lower()).abs());</span>
+<span class="fc bfc" id="L215" title="All 2 branches covered.">                skew = work.add(skew, first.compareTo(second) &gt;= 0 ? first : second);</span>
+            }
+<span class="fc" id="L217">            lo = work.div(lo, two);</span>
+<span class="fc" id="L218">            hi = work.div(hi, two);</span>
+<span class="fc" id="L219">            skew = work.div(skew, two);</span>
+<span class="pc bpc" id="L220" title="1 of 4 branches missed.">            if (left == null || lo.compareTo(left) &lt; 0) left = lo;</span>
+<span class="pc bpc" id="L221" title="1 of 4 branches missed.">            if (right == null || hi.compareTo(right) &gt; 0) right = hi;</span>
+<span class="fc bfc" id="L222" title="All 2 branches covered.">            if (skew.compareTo(radius) &gt; 0) radius = skew;</span>
+        }
+<span class="fc" id="L224">        return new PolynomialApproximationSearch.Rectangle(new PolynomialApproximationSearch.Interval(left, right),</span>
+<span class="fc" id="L225">            new PolynomialApproximationSearch.Interval(work.sub(ZERO, radius), radius));</span>
+    }
+
+    private static boolean sameRectangle(PolynomialApproximationSearch.Rectangle a,
+            PolynomialApproximationSearch.Rectangle b, CertificateWork work) {
+<span class="fc" id="L230">        work.check(b.real().lower()); work.check(b.real().upper());</span>
+<span class="fc" id="L231">        work.check(b.imaginary().lower()); work.check(b.imaginary().upper());</span>
+<span class="fc" id="L232">        return a.equals(b);</span>
+    }
+
+    /**
+     * A full rational interpolation grid proves the bounded-degree identity. This grid is only
+     * an algebraic identity check; the separate Bernstein replay supplies the continuum inequality.
+     */
+    private static boolean marginIdentity(ExactRational epsilon, PolynomialApproximationSearch.Polynomial residual,
+            PolynomialApproximationSearch.Rectangle rectangle, BernsteinPositivity.Request margin,
+            long retained, CertificateWork work) {
+<span class="pc bpc" id="L242" title="1 of 2 branches missed.">        boolean realActive = !rectangle.real().singleton();</span>
+<span class="fc bfc" id="L243" title="All 2 branches covered.">        boolean imaginaryActive = !rectangle.imaginary().singleton();</span>
+<span class="fc" id="L244">        long twiceDegree = 2L * residual.degree();</span>
+<span class="fc" id="L245">        work.cells(retained + 4L * (twiceDegree + 1) * (twiceDegree + 1) + 32);</span>
+<span class="pc bpc" id="L246" title="3 of 4 branches missed.">        int dx = realActive || imaginaryActive ? (int) twiceDegree : 0;</span>
+<span class="pc bpc" id="L247" title="1 of 4 branches missed.">        int dy = realActive &amp;&amp; imaginaryActive ? (int) twiceDegree : 0;</span>
+<span class="pc bpc" id="L248" title="1 of 4 branches missed.">        var expectedDegrees = realActive &amp;&amp; imaginaryActive ? List.of(dx, dy) : List.of(dx);</span>
+<span class="pc bpc" id="L249" title="1 of 2 branches missed.">        if (!margin.polynomial().degrees().equals(expectedDegrees)) return false;</span>
+<span class="fc" id="L250">        var expectedBox = new ArrayList&lt;BernsteinPositivity.Interval&gt;();</span>
+<span class="pc bpc" id="L251" title="1 of 2 branches missed.">        if (realActive) expectedBox.add(new BernsteinPositivity.Interval(rectangle.real().lower(), rectangle.real().upper()));</span>
+<span class="fc bfc" id="L252" title="All 2 branches covered.">        if (imaginaryActive) expectedBox.add(new BernsteinPositivity.Interval(rectangle.imaginary().lower(), rectangle.imaginary().upper()));</span>
+<span class="pc bpc" id="L253" title="1 of 2 branches missed.">        if (expectedBox.isEmpty()) expectedBox.add(new BernsteinPositivity.Interval(ExactRational.NEGATIVE_ONE, ONE));</span>
+<span class="pc bpc" id="L254" title="1 of 2 branches missed.">        if (!margin.box().equals(expectedBox)) return false;</span>
+<span class="fc" id="L255">        var threshold = work.div(work.mul(work.mul(epsilon, epsilon), ExactRational.integer(4)), ExactRational.integer(25));</span>
+<span class="fc bfc" id="L256" title="All 2 branches covered.">        for (int i = 0; i &lt;= dx; i++) {</span>
+<span class="fc" id="L257">            var x = point(expectedBox.getFirst(), i, dx, work);</span>
+<span class="fc bfc" id="L258" title="All 2 branches covered.">            for (int j = 0; j &lt;= dy; j++) {</span>
+<span class="fc bfc" id="L259" title="All 2 branches covered.">                var y = dy == 0 ? ZERO : point(expectedBox.getLast(), j, dy, work);</span>
+<span class="fc" id="L260">                var point = complexPoint(rectangle, x, y, realActive, imaginaryActive);</span>
+<span class="fc" id="L261">                var expected = scalarMargin(residual, point.real(), point.imaginary(), threshold, work);</span>
+<span class="fc" id="L262">                var actual = sparseValue(margin.polynomial(), x, y, work);</span>
+<span class="fc bfc" id="L263" title="All 2 branches covered.">                if (!expected.equals(actual)) return false;</span>
+            }
+        }
+<span class="fc" id="L266">        return true;</span>
+    }
+
+<span class="fc" id="L269">    private record ComplexPoint(ExactRational real, ExactRational imaginary) {}</span>
+
+    private static ComplexPoint complexPoint(PolynomialApproximationSearch.Rectangle rectangle,
+            ExactRational x, ExactRational y, boolean realActive, boolean imaginaryActive) {
+<span class="pc bpc" id="L273" title="1 of 2 branches missed.">        var real = realActive ? x : rectangle.real().lower();</span>
+<span class="pc bpc" id="L274" title="1 of 4 branches missed.">        var imaginary = imaginaryActive ? realActive ? y : x : rectangle.imaginary().lower();</span>
+<span class="fc" id="L275">        return new ComplexPoint(real, imaginary);</span>
+    }
+
+    private static ExactRational scalarMargin(PolynomialApproximationSearch.Polynomial residual,
+            ExactRational real, ExactRational imaginary, ExactRational threshold, CertificateWork work) {
+<span class="fc" id="L280">        var re = residual.coefficients().getLast();</span>
+<span class="fc" id="L281">        var im = ZERO;</span>
+<span class="fc bfc" id="L282" title="All 2 branches covered.">        for (int k = residual.degree() - 1; k &gt;= 0; k--) {</span>
+<span class="fc" id="L283">            var nextReal = work.add(work.sub(work.mul(re, real), work.mul(im, imaginary)), residual.coefficients().get(k));</span>
+<span class="fc" id="L284">            im = work.add(work.mul(re, imaginary), work.mul(im, real));</span>
+<span class="fc" id="L285">            re = nextReal;</span>
+        }
+<span class="fc" id="L287">        return work.sub(work.sub(threshold, work.mul(re, re)), work.mul(im, im));</span>
+    }
+
+    private static ExactRational sparseValue(SparsePolynomial polynomial, ExactRational x, ExactRational y, CertificateWork work) {
+<span class="fc" id="L291">        var result = ZERO;</span>
+<span class="fc bfc" id="L292" title="All 2 branches covered.">        for (var term : polynomial.terms().entrySet()) {</span>
+<span class="fc" id="L293">            result = work.add(result, work.mul(work.check(term.getValue()), work.mul(</span>
+<span class="fc" id="L294">                ApproximationArithmetic.pow(x, term.getKey().x(), work),</span>
+<span class="fc" id="L295">                ApproximationArithmetic.pow(y, term.getKey().y(), work))));</span>
+<span class="fc" id="L296">        }</span>
+<span class="fc" id="L297">        return result;</span>
+    }
+
+    private static ExactRational point(BernsteinPositivity.Interval interval, int index, int degree, CertificateWork work) {
+<span class="pc bpc" id="L301" title="1 of 2 branches missed.">        return degree == 0 ? interval.lower() : work.add(interval.lower(), work.div(</span>
+<span class="fc" id="L302">            work.mul(work.sub(interval.upper(), interval.lower()), ExactRational.integer(index)), ExactRational.integer(degree)));</span>
+    }
+
+    private static ExactRational[][] zeros(int n, CertificateWork work) {
+<span class="fc" id="L306">        work.charge((long) n * n);</span>
+<span class="fc" id="L307">        var matrix = new ExactRational[n][n];</span>
+<span class="fc bfc" id="L308" title="All 2 branches covered.">        for (var row : matrix) Arrays.fill(row, ZERO);</span>
+<span class="fc" id="L309">        return matrix;</span>
+    }
+
+    private static Verification rejected(String reason, CertificateWork work) {
+<span class="fc" id="L313">        return new Verification(false, reason, work.used());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

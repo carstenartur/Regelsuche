@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>InformationSynthesisSupport.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.information</a> &gt; <span class="el_source">InformationSynthesisSupport.java</span></div><h1>InformationSynthesisSupport.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.information;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.information.FiniteInformation.Source;
+import de.regelsuche.math.algorithms.information.InformationSynthesis.Request;
+
+/** Retained source/proof accounting and exact request binding, without search or ranking logic. */
+final class InformationSynthesisSupport {
+    private InformationSynthesisSupport() {}
+
+    static long proofCells(Source source, int count) {
+<span class="fc" id="L12">        return (long) count * (source.probabilities().size() + FiniteInformation.jointCells(source) + 8L);</span>
+    }
+
+    static boolean sameRequest(Request expected, Request supplied, CertificateWork work) {
+<span class="fc" id="L16">        work.check(expected.epsilon());</span>
+<span class="fc" id="L17">        work.check(supplied.epsilon());</span>
+<span class="fc bfc" id="L18" title="All 2 branches covered.">        if (expected == supplied) return true;</span>
+<span class="fc" id="L19">        var a = expected.source();</span>
+<span class="fc" id="L20">        var b = supplied.source();</span>
+<span class="fc" id="L21">        work.cells(a.cells() + b.cells());</span>
+<span class="pc bpc" id="L22" title="1 of 2 branches missed.">        if (expected.observations() != supplied.observations()</span>
+<span class="fc bfc" id="L23" title="All 2 branches covered.">                || expected.logarithmTerms() != supplied.logarithmTerms()</span>
+<span class="fc bfc" id="L24" title="All 2 branches covered.">                || !expected.epsilon().equals(supplied.epsilon())</span>
+<span class="pc bpc" id="L25" title="1 of 2 branches missed.">                || a.probabilities().size() != b.probabilities().size()</span>
+<span class="pc bpc" id="L26" title="1 of 2 branches missed.">                || a.channel().getFirst().size() != b.channel().getFirst().size()) return false;</span>
+<span class="pc bpc" id="L27" title="1 of 2 branches missed.">        for (int x = 0; x &lt; a.probabilities().size(); x++) {</span>
+<span class="pc bpc" id="L28" title="1 of 2 branches missed.">            if (!work.check(a.probabilities().get(x)).equals(work.check(b.probabilities().get(x)))) return false;</span>
+<span class="nc bnc" id="L29" title="All 2 branches missed.">            for (int y = 0; y &lt; a.channel().get(x).size(); y++) {</span>
+<span class="nc bnc" id="L30" title="All 2 branches missed.">                if (!work.check(a.channel().get(x).get(y)).equals(work.check(b.channel().get(x).get(y)))) return false;</span>
+            }
+        }
+<span class="nc" id="L33">        return true;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

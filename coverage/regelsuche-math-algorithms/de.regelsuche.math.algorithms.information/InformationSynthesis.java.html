@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>InformationSynthesis.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.information</a> &gt; <span class="el_source">InformationSynthesis.java</span></div><h1>InformationSynthesis.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.information;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.information.FiniteInformation.Evidence;
+import de.regelsuche.math.algorithms.information.FiniteInformation.Interval;
+import de.regelsuche.math.algorithms.information.FiniteInformation.Observation;
+import de.regelsuche.math.algorithms.information.FiniteInformation.Source;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.scalar.ExactRational;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
+import static de.regelsuche.scalar.ExactRational.ONE;
+import static de.regelsuche.scalar.ExactRational.ZERO;
+
+/**
+ * Constructs Boolean truth tables maximizing I(f(X);Y) for a supplied finite rational law.
+ * The exact finite class contains every truth table on the source alphabet. Enumerating
+ * f(0)=false covers one representative of each complement pair, since relabeling the two
+ * rows of a joint distribution leaves mutual information unchanged.
+ */
+public final class InformationSynthesis {
+    private InformationSynthesis() {}
+
+<span class="fc" id="L27">    public enum ObservationClass { ALL_BOOLEAN_TRUTH_TABLES }</span>
+<span class="fc" id="L28">    public enum Status { COMPLETE, INCOMPLETE }</span>
+
+    public record Request(Source source, ObservationClass observations, int logarithmTerms,
+            ExactRational epsilon) {
+<span class="fc" id="L32">        public Request {</span>
+<span class="fc" id="L33">            Objects.requireNonNull(source);</span>
+<span class="fc" id="L34">            Objects.requireNonNull(observations);</span>
+<span class="fc" id="L35">            Objects.requireNonNull(epsilon);</span>
+<span class="fc bfc" id="L36" title="All 2 branches covered.">            if (logarithmTerms &lt; 1) throw new IllegalArgumentException(&quot;NONPOSITIVE_LOG_TERMS&quot;);</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">            if (epsilon.signum() &lt; 0) throw new IllegalArgumentException(&quot;NEGATIVE_EPSILON&quot;);</span>
+<span class="fc" id="L38">        }</span>
+
+        public Request(Source source, int logarithmTerms, ExactRational epsilon) {
+<span class="fc" id="L41">            this(source, ObservationClass.ALL_BOOLEAN_TRUTH_TABLES, logarithmTerms, epsilon);</span>
+<span class="fc" id="L42">        }</span>
+    }
+
+    /**
+     * candidates is a canonical prefix of the complement representatives. The interval
+     * encloses the best value over the entire requested class: an unfinished prefix uses
+     * the universal upper bound one bit. epsilonOptimal refers to that full-class bound.
+     * Strict optimality is stated only modulo complement and only for a complete class.
+     */
+    public record Certificate(Request source, List&lt;Evidence&gt; candidates, int bestIndex,
+            Interval optimum, boolean classComplete, boolean epsilonOptimal,
+            boolean strictlyBestModuloComplement) {
+<span class="fc" id="L54">        public Certificate {</span>
+<span class="fc" id="L55">            Objects.requireNonNull(source);</span>
+<span class="fc" id="L56">            candidates = List.copyOf(candidates);</span>
+<span class="fc" id="L57">            Objects.requireNonNull(optimum);</span>
+<span class="fc" id="L58">        }</span>
+
+<span class="fc" id="L60">        public Evidence best() { return candidates.get(bestIndex); }</span>
+    }
+
+<span class="fc" id="L63">    public record Result(Status status, Optional&lt;Certificate&gt; certificate,</span>
+            int evaluatedCandidates, String reason, long work) {}
+
+    /** Candidate, arithmetic, retained-cell, deadline and cancellation limits are all separate. */
+    public static Result search(Request request, int maximumCandidates,
+            IterationLimits limits, BooleanSupplier cancellation) {
+<span class="pc bpc" id="L69" title="1 of 2 branches missed.">        if (maximumCandidates &lt; 1) throw new IllegalArgumentException(&quot;NONPOSITIVE_CANDIDATE_LIMIT&quot;);</span>
+<span class="fc" id="L70">        Objects.requireNonNull(request);</span>
+<span class="fc" id="L71">        var work = new CertificateWork(limits, cancellation);</span>
+<span class="fc" id="L72">        var candidates = new ArrayList&lt;Evidence&gt;();</span>
+        try {
+<span class="fc" id="L74">            int size = request.source().probabilities().size();</span>
+<span class="fc" id="L75">            work.cells(request.source().cells() + 3L * size + 16);</span>
+<span class="fc" id="L76">            work.check(request.epsilon());</span>
+<span class="fc" id="L77">            var bits = new boolean[size];</span>
+            boolean complete;
+            do {
+<span class="fc" id="L80">                long retained = InformationSynthesisSupport.proofCells(request.source(), candidates.size())</span>
+                    + 3L * size + 16;
+<span class="fc" id="L82">                work.cells(request.source().cells() + retained);</span>
+<span class="fc" id="L83">                work.charge(size + 1L);</span>
+<span class="fc" id="L84">                var values = new ArrayList&lt;Boolean&gt;(size);</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">                for (boolean bit : bits) values.add(bit);</span>
+<span class="fc" id="L86">                var observation = new Observation(values);</span>
+<span class="fc" id="L87">                var evaluated = FiniteInformation.analyze(request.source(), observation,</span>
+<span class="fc" id="L88">                    request.logarithmTerms(), work.remainingLimits(retained), cancellation);</span>
+<span class="fc" id="L89">                work.chargeCompleted(evaluated.work());</span>
+<span class="fc" id="L90">                work.charge(0);</span>
+<span class="fc bfc" id="L91" title="All 2 branches covered.">                if (evaluated.evidence().isEmpty()) throw new CertificateWork.Stop(evaluated.reason());</span>
+<span class="fc" id="L92">                work.cells(request.source().cells()</span>
+<span class="fc" id="L93">                    + InformationSynthesisSupport.proofCells(request.source(), candidates.size() + 1)</span>
+                    + 3L * size + 16);
+<span class="fc" id="L95">                candidates.add(evaluated.evidence().orElseThrow());</span>
+<span class="fc bfc" id="L96" title="All 2 branches covered.">                complete = !advance(bits, work);</span>
+<span class="fc bfc" id="L97" title="All 4 branches covered.">            } while (!complete &amp;&amp; candidates.size() &lt; maximumCandidates);</span>
+
+<span class="fc" id="L99">            var certificate = summarize(request, candidates, complete, work);</span>
+<span class="fc" id="L100">            long retained = 3L * size + candidates.size() + 16;</span>
+<span class="fc" id="L101">            var checked = InformationSynthesisVerifier.verify(request, certificate,</span>
+<span class="fc" id="L102">                work.remainingLimits(retained), cancellation);</span>
+<span class="fc" id="L103">            work.chargeCompleted(checked.work());</span>
+<span class="fc" id="L104">            work.charge(0);</span>
+<span class="fc bfc" id="L105" title="All 2 branches covered.">            if (checked.status() == InformationSynthesisVerifier.Status.UNAVAILABLE) {</span>
+<span class="fc" id="L106">                throw new CertificateWork.Stop(checked.reason());</span>
+            }
+<span class="pc bpc" id="L108" title="1 of 2 branches missed.">            if (!checked.valid()) throw new IllegalStateException(&quot;SYNTHESIS_CERTIFICATE_REJECTED: &quot; + checked.reason());</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">            return new Result(complete ? Status.COMPLETE : Status.INCOMPLETE, Optional.of(certificate),</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">                candidates.size(), complete ? &quot;VERIFIED_FULL_CLASS&quot; : &quot;CANDIDATE_LIMIT&quot;, work.used());</span>
+<span class="fc" id="L111">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L112">            return new Result(Status.INCOMPLETE, Optional.empty(), candidates.size(), stop.getMessage(), work.used());</span>
+        }
+    }
+
+    private static Certificate summarize(Request request, List&lt;Evidence&gt; candidates,
+            boolean complete, CertificateWork work) {
+<span class="fc" id="L118">        int best = 0;</span>
+<span class="fc" id="L119">        var lower = ZERO;</span>
+<span class="fc" id="L120">        var upper = ZERO;</span>
+<span class="fc bfc" id="L121" title="All 2 branches covered.">        for (int index = 0; index &lt; candidates.size(); index++) {</span>
+<span class="fc" id="L122">            var interval = candidates.get(index).bits();</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">            if (work.sub(interval.lower(), lower).signum() &gt; 0) {</span>
+<span class="fc" id="L124">                lower = interval.lower();</span>
+<span class="fc" id="L125">                best = index;</span>
+            }
+<span class="fc bfc" id="L127" title="All 2 branches covered.">            if (work.sub(interval.upper(), upper).signum() &gt; 0) upper = interval.upper();</span>
+        }
+<span class="pc bpc" id="L129" title="1 of 4 branches missed.">        if (!complete || work.sub(upper, ONE).signum() &gt; 0) upper = ONE;</span>
+<span class="fc" id="L130">        boolean strict = complete;</span>
+<span class="fc bfc" id="L131" title="All 2 branches covered.">        for (int index = 0; index &lt; candidates.size(); index++) {</span>
+<span class="fc bfc" id="L132" title="All 4 branches covered.">            if (index != best &amp;&amp; work.sub(lower, candidates.get(index).bits().upper()).signum() &lt;= 0) strict = false;</span>
+        }
+<span class="fc bfc" id="L134" title="All 2 branches covered.">        boolean epsilonOptimal = work.sub(upper, lower).compareTo(request.epsilon()) &lt;= 0;</span>
+<span class="fc" id="L135">        return new Certificate(request, candidates, best, new Interval(lower, upper), complete, epsilonOptimal, strict);</span>
+    }
+
+    /** Binary increment with the first output fixed false; no candidate functions are preselected. */
+    private static boolean advance(boolean[] bits, CertificateWork work) {
+<span class="fc bfc" id="L140" title="All 2 branches covered.">        for (int index = 1; index &lt; bits.length; index++) {</span>
+<span class="fc" id="L141">            work.charge(1);</span>
+<span class="fc bfc" id="L142" title="All 2 branches covered.">            bits[index] = !bits[index];</span>
+<span class="fc bfc" id="L143" title="All 2 branches covered.">            if (bits[index]) return true;</span>
+        }
+<span class="fc" id="L145">        return false;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

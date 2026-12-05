@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>EditMetricIndex.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.editmetric</a> &gt; <span class="el_source">EditMetricIndex.java</span></div><h1>EditMetricIndex.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.editmetric;
+
+import static de.regelsuche.scalar.ExactRational.ZERO;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.editmetric.EditMetricEmbedding.Certificate;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.math.algorithms.linalg.LinearProgramVerifier.Status;
+import de.regelsuche.scalar.ExactRational;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
+
+/** A verified finite index returning exact closed edit balls, with full edit scans for external queries. */
+public final class EditMetricIndex {
+<span class="fc" id="L18">    private record Cut(int mask, ExactRational weight) {}</span>
+
+    public record Matches(List&lt;String&gt; words, int acceptedByBound, int rejectedByBound, int exactComparisons) {
+<span class="fc" id="L21">        public Matches { words = List.copyOf(words); }</span>
+    }
+
+<span class="fc" id="L24">    public record Query(Status status, String reason, long work, Optional&lt;Matches&gt; matches) {}</span>
+
+    private final List&lt;String&gt; words;
+    private final List&lt;Cut&gt; cuts;
+    private final ExactRational distortion;
+
+<span class="fc" id="L30">    EditMetricIndex(Certificate proof, CertificateWork work) {</span>
+<span class="fc" id="L31">        words = proof.words();</span>
+<span class="fc" id="L32">        distortion = proof.distortion();</span>
+<span class="fc" id="L33">        var nonzero = new ArrayList&lt;Cut&gt;();</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">        for (int i = 0; i &lt; proof.cutWeights().size(); i++) {</span>
+<span class="fc" id="L35">            var weight = work.check(proof.cutWeights().get(i));</span>
+<span class="fc bfc" id="L36" title="All 2 branches covered.">            if (!weight.isZero()) nonzero.add(new Cut(i + 1, weight));</span>
+        }
+<span class="fc" id="L38">        cuts = List.copyOf(nonzero);</span>
+<span class="fc" id="L39">    }</span>
+
+    public Query within(String query, int radius, IterationLimits limits, BooleanSupplier cancelled) {
+<span class="fc" id="L42">        Objects.requireNonNull(query);</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">        if (radius &lt; 0) throw new IllegalArgumentException(&quot;NEGATIVE_RADIUS&quot;);</span>
+<span class="fc" id="L44">        var work = new CertificateWork(limits, cancelled);</span>
+        try {
+<span class="fc" id="L46">            var matches = scan(query, radius, work);</span>
+<span class="fc" id="L47">            work.charge(0);</span>
+<span class="fc" id="L48">            return new Query(Status.VERIFIED, &quot;VERIFIED&quot;, work.used(), Optional.of(matches));</span>
+<span class="fc" id="L49">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L50">            return new Query(Status.UNAVAILABLE, stop.getMessage(), work.used(), Optional.empty());</span>
+        }
+    }
+
+    private Matches scan(String query, int radius, CertificateWork work) {
+<span class="fc" id="L55">        long retained = 4L * cuts.size() + 3L * words.size() + 8;</span>
+<span class="fc" id="L56">        work.cells(retained);</span>
+<span class="fc" id="L57">        work.charge((query.length() + 1L) * words.size());</span>
+<span class="fc" id="L58">        int source = words.indexOf(query);</span>
+<span class="fc" id="L59">        var acceptBelow = ExactRational.integer(radius + 1L);</span>
+<span class="fc" id="L60">        var rejectAbove = work.mul(distortion, ExactRational.integer(radius));</span>
+<span class="fc" id="L61">        var hits = new ArrayList&lt;String&gt;();</span>
+<span class="fc" id="L62">        int accepted = 0;</span>
+<span class="fc" id="L63">        int rejected = 0;</span>
+<span class="fc" id="L64">        int exact = 0;</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">        for (int i = 0; i &lt; words.size(); i++) {</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">            if (source &gt;= 0) {</span>
+<span class="fc" id="L67">                var distance = cutDistance(source, i, work);</span>
+                // Edit distance is integral and lies in [distance / distortion, distance].
+<span class="fc bfc" id="L69" title="All 2 branches covered.">                if (distance.compareTo(acceptBelow) &lt; 0) {</span>
+<span class="fc" id="L70">                    hits.add(words.get(i));</span>
+<span class="fc" id="L71">                    accepted++;</span>
+<span class="fc" id="L72">                    continue;</span>
+                }
+<span class="pc bpc" id="L74" title="1 of 2 branches missed.">                if (distance.compareTo(rejectAbove) &gt; 0) {</span>
+<span class="fc" id="L75">                    rejected++;</span>
+<span class="fc" id="L76">                    continue;</span>
+                }
+            }
+<span class="fc" id="L79">            exact++;</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">            if (EditCatalog.distance(query, words.get(i), retained, work) &lt;= radius) hits.add(words.get(i));</span>
+        }
+<span class="fc" id="L82">        return new Matches(hits, accepted, rejected, exact);</span>
+    }
+
+    private ExactRational cutDistance(int left, int right, CertificateWork work) {
+<span class="fc" id="L86">        var distance = ZERO;</span>
+<span class="fc bfc" id="L87" title="All 2 branches covered.">        for (Cut cut : cuts) {</span>
+<span class="fc" id="L88">            work.charge(1);</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">            if (EditCatalog.separates(cut.mask(), left, right)) distance = work.add(distance, cut.weight());</span>
+<span class="fc" id="L90">        }</span>
+<span class="fc" id="L91">        return distance;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

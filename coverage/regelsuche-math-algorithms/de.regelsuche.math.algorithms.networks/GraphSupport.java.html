@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>GraphSupport.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.networks</a> &gt; <span class="el_source">GraphSupport.java</span></div><h1>GraphSupport.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.networks;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+
+/** Shared accounting and immutable-source comparison; no enumeration or positivity decisions. */
+final class GraphSupport {
+    private GraphSupport() {}
+
+    static long inspect(RegularGraphSearch.Problem source, CertificateWork work) {
+<span class="fc" id="L10">        work.cells(source.vertexCount());</span>
+<span class="fc" id="L11">        long cells = source.vertexCount() + 4L * source.permittedEdges().size() + 4;</span>
+<span class="fc" id="L12">        work.cells(cells); work.check(source.squaredBound());</span>
+<span class="fc bfc" id="L13" title="All 2 branches covered.">        for (var edge : source.permittedEdges()) { work.charge(2); work.check(edge.cost()); }</span>
+<span class="fc" id="L14">        return cells;</span>
+    }
+
+    static boolean sameSource(RegularGraphSearch.Problem expected, RegularGraphSearch.Problem supplied, CertificateWork work) {
+<span class="fc" id="L18">        long cells = inspect(expected, work) + inspect(supplied, work);</span>
+<span class="fc" id="L19">        work.cells(cells); work.charge(cells);</span>
+<span class="fc" id="L20">        boolean matches = expected.equals(supplied);</span>
+<span class="fc" id="L21">        work.charge(0);</span>
+<span class="fc" id="L22">        return matches;</span>
+    }
+
+<span class="fc" id="L25">    static long matrixCells(int n) { return (long) n * (n + 1L); }</span>
+
+    static final class Invalid extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+<span class="fc" id="L29">        Invalid(String reason) { super(reason, null, false, false); }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

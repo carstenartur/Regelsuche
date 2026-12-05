@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>JumpObservationSearch.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.reactions</a> &gt; <span class="el_source">JumpObservationSearch.java</span></div><h1>JumpObservationSearch.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.reactions;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.polynomial.Monomial;
+import de.regelsuche.scalar.ExactRational;
+import java.math.BigInteger;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
+
+/** Source-driven search for polynomial observations separating two chemical jump generators. */
+public final class JumpObservationSearch {
+    private JumpObservationSearch() {}
+
+    /** All coordinate monomials of total degree at most maximumDegree, including 1. */
+    public record ObservationClass(int maximumDegree) {
+<span class="fc" id="L19">        public ObservationClass {</span>
+<span class="fc bfc" id="L20" title="All 2 branches covered.">            if (maximumDegree &lt; 0) throw new IllegalArgumentException(&quot;NEGATIVE_OBSERVATION_DEGREE&quot;);</span>
+<span class="fc" id="L21">        }</span>
+    }
+
+    public record Request(ChemicalJumpProcess left, ChemicalJumpProcess right,
+            ObservationClass observations) {
+<span class="fc" id="L26">        public Request {</span>
+<span class="fc" id="L27">            Objects.requireNonNull(left);</span>
+<span class="fc" id="L28">            Objects.requireNonNull(right);</span>
+<span class="fc" id="L29">            Objects.requireNonNull(observations);</span>
+<span class="pc bpc" id="L30" title="1 of 2 branches missed.">            if (!left.species().equals(right.species())) {</span>
+<span class="nc" id="L31">                throw new IllegalArgumentException(&quot;SPECIES_ORDER_MISMATCH&quot;);</span>
+            }
+<span class="fc" id="L33">        }</span>
+    }
+
+<span class="fc" id="L36">    public enum Outcome { SEPARATING_OBSERVABLE, EQUAL_THROUGH_DEGREE, INCOMPLETE }</span>
+
+    /** The two values are generator values, not the value of the observable itself. */
+    public record Witness(Monomial observable, List&lt;BigInteger&gt; population,
+            ExactRational leftValue, ExactRational rightValue) {
+<span class="fc" id="L41">        public Witness {</span>
+<span class="fc" id="L42">            Objects.requireNonNull(observable);</span>
+<span class="fc" id="L43">            population = List.copyOf(population);</span>
+<span class="fc" id="L44">            Objects.requireNonNull(leftValue);</span>
+<span class="fc" id="L45">            Objects.requireNonNull(rightValue);</span>
+<span class="fc" id="L46">        }</span>
+    }
+
+    /** Equality concerns this finite-degree observation class, never all stochastic laws. */
+    public record Certificate(Request source, Outcome conclusion, Optional&lt;Witness&gt; witness) {
+<span class="fc" id="L51">        public Certificate {</span>
+<span class="fc" id="L52">            Objects.requireNonNull(source);</span>
+<span class="fc" id="L53">            Objects.requireNonNull(conclusion);</span>
+<span class="fc" id="L54">            Objects.requireNonNull(witness);</span>
+<span class="fc" id="L55">        }</span>
+    }
+
+<span class="fc" id="L58">    public record Result(Outcome outcome, Optional&lt;Certificate&gt; certificate,</span>
+            long candidates, String reason, long work) {}
+
+    /** Search in increasing total degree; maximumCandidates counts the constant monomial too. */
+    public static Result search(Request request, int maximumCandidates,
+            IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        if (maximumCandidates &lt; 1) throw new IllegalArgumentException(&quot;NONPOSITIVE_CANDIDATE_LIMIT&quot;);</span>
+<span class="fc" id="L65">        Objects.requireNonNull(request);</span>
+<span class="fc" id="L66">        var work = new CertificateWork(limits, cancellation);</span>
+<span class="fc" id="L67">        long candidates = 0;</span>
+        try {
+<span class="fc" id="L69">            long sourceCells = JumpObservationSupport.validate(request, work);</span>
+<span class="fc" id="L70">            int dimension = request.left().species().size();</span>
+<span class="fc" id="L71">            work.cells(sourceCells + 6L * dimension + 12);</span>
+<span class="fc" id="L72">            var cursor = new JumpObservationSupport.GradedMonomials(dimension,</span>
+<span class="fc" id="L73">                request.observations().maximumDegree());</span>
+            do {
+<span class="fc bfc" id="L75" title="All 2 branches covered.">                if (candidates == maximumCandidates) {</span>
+<span class="fc" id="L76">                    return new Result(Outcome.INCOMPLETE, Optional.empty(), candidates,</span>
+<span class="fc" id="L77">                        &quot;CANDIDATE_LIMIT&quot;, work.used());</span>
+                }
+<span class="fc" id="L79">                work.charge(1L + dimension);</span>
+<span class="fc" id="L80">                var observable = cursor.current();</span>
+<span class="fc" id="L81">                candidates++;</span>
+<span class="fc" id="L82">                var difference = JumpPolynomials.difference(request, observable, sourceCells, work);</span>
+<span class="fc bfc" id="L83" title="All 2 branches covered.">                if (!difference.isZero()) {</span>
+<span class="fc" id="L84">                    var population = JumpPolynomials.nonzeroPoint(difference, sourceCells, work);</span>
+<span class="fc" id="L85">                    var left = JumpObservationVerifier.generator(request.left(), observable, population,</span>
+<span class="fc" id="L86">                        sourceCells + 6L * dimension + JumpPolynomials.cells(difference), work);</span>
+<span class="fc" id="L87">                    var right = JumpObservationVerifier.generator(request.right(), observable, population,</span>
+<span class="fc" id="L88">                        sourceCells + 6L * dimension + JumpPolynomials.cells(difference), work);</span>
+<span class="fc" id="L89">                    var witness = new Witness(observable, population, left, right);</span>
+<span class="fc" id="L90">                    var certificate = new Certificate(request, Outcome.SEPARATING_OBSERVABLE,</span>
+<span class="fc" id="L91">                        Optional.of(witness));</span>
+                    // The expansion can remain live during the independent direct checker.
+<span class="fc" id="L93">                    verify(request, certificate, 2L * dimension + JumpPolynomials.cells(difference),</span>
+                        work, cancellation);
+<span class="fc" id="L95">                    return new Result(Outcome.SEPARATING_OBSERVABLE, Optional.of(certificate),</span>
+<span class="fc" id="L96">                        candidates, &quot;VERIFIED_SEPARATION&quot;, work.used());</span>
+                }
+<span class="fc bfc" id="L98" title="All 2 branches covered.">            } while (cursor.advance(work));</span>
+<span class="fc" id="L99">            var certificate = new Certificate(request, Outcome.EQUAL_THROUGH_DEGREE, Optional.empty());</span>
+<span class="fc" id="L100">            verify(request, certificate, 2L * dimension, work, cancellation);</span>
+<span class="fc" id="L101">            return new Result(Outcome.EQUAL_THROUGH_DEGREE, Optional.of(certificate),</span>
+<span class="fc" id="L102">                candidates, &quot;VERIFIED_FINITE_DEGREE_EQUALITY&quot;, work.used());</span>
+<span class="fc" id="L103">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L104">            return new Result(Outcome.INCOMPLETE, Optional.empty(), candidates, stop.getMessage(), work.used());</span>
+        }
+    }
+
+    private static void verify(Request request, Certificate certificate, long retained,
+            CertificateWork work, BooleanSupplier cancellation) {
+<span class="fc" id="L110">        var checked = JumpObservationVerifier.verify(request, certificate,</span>
+<span class="fc" id="L111">            work.remainingLimits(retained), cancellation);</span>
+<span class="fc" id="L112">        work.chargeCompleted(checked.work());</span>
+<span class="fc" id="L113">        work.charge(0);</span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">        if (checked.status() == JumpObservationVerifier.Status.UNAVAILABLE) {</span>
+<span class="fc" id="L115">            throw new CertificateWork.Stop(checked.reason());</span>
+        }
+<span class="pc bpc" id="L117" title="1 of 2 branches missed.">        if (!checked.valid()) throw new IllegalStateException(&quot;JUMP_CERTIFICATE_REJECTED: &quot; + checked.reason());</span>
+<span class="fc" id="L118">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

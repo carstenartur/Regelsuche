@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>SelectionAwareNullTest.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.sampling</a> &gt; <span class="el_source">SelectionAwareNullTest.java</span></div><h1>SelectionAwareNullTest.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.sampling;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.scalar.ExactRational;
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
+
+/** Complete finite null comparison using the maximum over the same declared rule class at every configuration. */
+public final class SelectionAwareNullTest {
+    private SelectionAwareNullTest() {}
+
+    /** A signed integer coefficient times the product of the listed Boolean coordinates; the empty product is one. */
+    public record Monomial(BigInteger coefficient, List&lt;Integer&gt; variables) {
+<span class="fc" id="L20">        public Monomial {</span>
+<span class="fc" id="L21">            Objects.requireNonNull(coefficient); variables = List.copyOf(variables);</span>
+<span class="fc" id="L22">            int previous = -1;</span>
+<span class="fc bfc" id="L23" title="All 2 branches covered.">            for (int variable : variables) {</span>
+<span class="pc bpc" id="L24" title="1 of 2 branches missed.">                if (variable &lt;= previous) throw new IllegalArgumentException(&quot;UNSORTED_MONOMIAL_VARIABLES&quot;);</span>
+<span class="fc" id="L25">                previous = variable;</span>
+<span class="fc" id="L26">            }</span>
+<span class="fc" id="L27">        }</span>
+    }
+
+<span class="fc" id="L30">    public record Rule(List&lt;Monomial&gt; terms) { public Rule { terms = List.copyOf(terms); } }</span>
+
+    /** The observation, full ordered family and complete null law are all part of the source. */
+    public record Problem(ConditionalCountSampler.Law nullLaw, List&lt;Boolean&gt; observation, List&lt;Rule&gt; rules) {
+<span class="fc" id="L34">        public Problem {</span>
+<span class="fc" id="L35">            Objects.requireNonNull(nullLaw); observation = List.copyOf(observation); rules = List.copyOf(rules);</span>
+<span class="pc bpc" id="L36" title="1 of 2 branches missed.">            if (rules.isEmpty()) throw new IllegalArgumentException(&quot;EMPTY_RULE_FAMILY&quot;);</span>
+<span class="fc" id="L37">        }</span>
+    }
+
+    public record Score(BigInteger maximum, List&lt;Integer&gt; maximizers) {
+<span class="fc" id="L41">        public Score { Objects.requireNonNull(maximum); maximizers = List.copyOf(maximizers); }</span>
+    }
+
+    public record Certificate(Problem source, Score observed, BigInteger totalMass,
+            BigInteger tailMass, ExactRational tailProbability, long configurationsVisited) {
+<span class="fc" id="L46">        public Certificate {</span>
+<span class="fc" id="L47">            Objects.requireNonNull(source); Objects.requireNonNull(observed); Objects.requireNonNull(totalMass);</span>
+<span class="fc" id="L48">            Objects.requireNonNull(tailMass); Objects.requireNonNull(tailProbability);</span>
+<span class="fc" id="L49">        }</span>
+    }
+
+<span class="fc" id="L52">    public enum Status { EXACT, EMPTY, INVALID, UNAVAILABLE }</span>
+<span class="fc" id="L53">    public record Result(Status status, String reason, long work, long configurationsVisited,</span>
+                         Optional&lt;Certificate&gt; certificate) {}
+
+    /** This record deliberately has no exact-null-probability field. Supplied samples may be dependent or hand selected. */
+<span class="fc" id="L57">    public record EmpiricalResult(boolean verified, String reason, long work, int observations,</span>
+                                  Optional&lt;ExactRational&gt; tailFrequency) {}
+
+    public static Result compare(Problem source, int maximumCandidates, IterationLimits limits,
+            BooleanSupplier cancellation) {
+<span class="fc" id="L62">        Objects.requireNonNull(source);</span>
+<span class="pc bpc" id="L63" title="1 of 2 branches missed.">        if (maximumCandidates &lt; 1) throw new IllegalArgumentException(&quot;INVALID_CANDIDATE_LIMIT&quot;);</span>
+<span class="fc" id="L64">        var work = new CertificateWork(limits, cancellation);</span>
+<span class="fc" id="L65">        long visited = 0;</span>
+        try {
+<span class="fc" id="L67">            long retained = inspect(source, work);</span>
+<span class="fc" id="L68">            int n = source.nullLaw().problem().variableCount();</span>
+<span class="fc" id="L69">            retained += 4L * n + 4L * source.rules().size() + 16;</span>
+<span class="fc" id="L70">            work.cells(retained);</span>
+<span class="fc" id="L71">            Score observed = score(source.rules(), source.observation(), work);</span>
+<span class="fc" id="L72">            BigInteger observedMass = SamplingSupport.weight(source.nullLaw().problem(), source.observation(), work);</span>
+<span class="fc" id="L73">            work.charge(n);</span>
+<span class="fc" id="L74">            var assignment = new ArrayList&lt;&gt;(Collections.nCopies(n, false));</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">            for (var fixed : source.nullLaw().problem().fixed().entrySet()) {</span>
+<span class="fc" id="L76">                work.charge(1); assignment.set(fixed.getKey(), fixed.getValue());</span>
+<span class="fc" id="L77">            }</span>
+<span class="fc" id="L78">            BigInteger total = BigInteger.ZERO, tail = BigInteger.ZERO;</span>
+            boolean more;
+            do {
+<span class="fc" id="L81">                work.charge(1);</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">                if (visited == maximumCandidates) throw new CertificateWork.Stop(&quot;CANDIDATE_LIMIT&quot;);</span>
+<span class="fc" id="L83">                visited++;</span>
+<span class="fc" id="L84">                var mass = SamplingSupport.weight(source.nullLaw().problem(), assignment, work);</span>
+<span class="fc" id="L85">                total = SamplingSupport.add(total, mass, work);</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">                if (mass.signum() &gt; 0) {</span>
+                    // This is the identical full rule search used for the observation.
+<span class="fc" id="L88">                    Score nullMaximum = score(source.rules(), assignment, work);</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">                    if (nullMaximum.maximum().compareTo(observed.maximum()) &gt;= 0)</span>
+<span class="fc" id="L90">                        tail = SamplingSupport.add(tail, mass, work);</span>
+                }
+<span class="fc" id="L92">                more = next(source, assignment, work);</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">            } while (more);</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">            if (total.signum() == 0) return new Result(Status.EMPTY, &quot;ZERO_TOTAL_MASS&quot;, work.used(), visited, Optional.empty());</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">            if (observedMass.signum() == 0) throw new SamplingSupport.Invalid(&quot;OBSERVATION_OUTSIDE_NULL_SUPPORT&quot;);</span>
+<span class="fc" id="L96">            var probability = work.check(new ExactRational(tail, total));</span>
+<span class="fc" id="L97">            var certificate = new Certificate(source, observed, total, tail, probability, visited);</span>
+<span class="fc" id="L98">            var check = SelectionAwareNullVerifier.verify(source, certificate, maximumCandidates,</span>
+<span class="fc" id="L99">                work.remainingLimits(retained), cancellation);</span>
+<span class="fc" id="L100">            work.chargeCompleted(check.work());</span>
+<span class="pc bpc" id="L101" title="1 of 2 branches missed.">            if (check.status() == SelectionAwareNullVerifier.Status.UNAVAILABLE) throw new CertificateWork.Stop(check.reason());</span>
+<span class="pc bpc" id="L102" title="1 of 2 branches missed.">            if (!check.valid()) throw new IllegalStateException(&quot;NULL_CERTIFICATE_REJECTED: &quot; + check.reason());</span>
+<span class="fc" id="L103">            work.charge(0);</span>
+<span class="fc" id="L104">            return new Result(Status.EXACT, &quot;EXACT_SELECTION_AWARE_TAIL&quot;, work.used(), visited, Optional.of(certificate));</span>
+<span class="fc" id="L105">        } catch (SamplingSupport.Invalid invalid) {</span>
+<span class="fc" id="L106">            return new Result(Status.INVALID, invalid.getMessage(), work.used(), visited, Optional.empty());</span>
+<span class="fc" id="L107">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L108">            return new Result(Status.UNAVAILABLE, stop.getMessage(), work.used(), visited, Optional.empty());</span>
+        }
+    }
+
+    /** Check sample feasibility and score the fixed family; report only a frequency, without a Monte Carlo or exact p-value claim. */
+    public static EmpiricalResult summarizeSamples(Problem source, List&lt;ConditionalCountSampler.Certificate&gt; samples,
+            int maximumSamples, IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L115">        Objects.requireNonNull(samples);</span>
+<span class="pc bpc" id="L116" title="1 of 2 branches missed.">        if (maximumSamples &lt; 1) throw new IllegalArgumentException(&quot;INVALID_CANDIDATE_LIMIT&quot;);</span>
+<span class="fc" id="L117">        var work = new CertificateWork(limits, cancellation);</span>
+<span class="fc" id="L118">        int visited = 0;</span>
+        try {
+<span class="fc" id="L120">            long retained = inspect(source, work) + 2L * samples.size() + 4L * source.rules().size() + 16;</span>
+<span class="fc" id="L121">            work.cells(retained);</span>
+<span class="pc bpc" id="L122" title="1 of 2 branches missed.">            if (samples.isEmpty()) throw new SamplingSupport.Invalid(&quot;EMPTY_SAMPLE&quot;);</span>
+<span class="fc" id="L123">            work.charge(samples.size());</span>
+<span class="fc" id="L124">            samples = List.copyOf(samples);</span>
+            // Every supplied certificate remains live while another is verified.
+<span class="fc bfc" id="L126" title="All 2 branches covered.">            for (var sample : samples) {</span>
+<span class="fc" id="L127">                retained += SamplingSupport.sampleCells(sample, work);</span>
+<span class="fc" id="L128">                work.cells(retained);</span>
+<span class="fc" id="L129">            }</span>
+<span class="fc" id="L130">            var observed = score(source.rules(), source.observation(), work);</span>
+<span class="pc bpc" id="L131" title="1 of 2 branches missed.">            if (SamplingSupport.weight(source.nullLaw().problem(), source.observation(), work).signum() == 0)</span>
+<span class="nc" id="L132">                throw new SamplingSupport.Invalid(&quot;OBSERVATION_OUTSIDE_NULL_SUPPORT&quot;);</span>
+<span class="fc" id="L133">            int tail = 0;</span>
+<span class="fc bfc" id="L134" title="All 2 branches covered.">            for (var sample : samples) {</span>
+<span class="pc bpc" id="L135" title="1 of 2 branches missed.">                if (visited == maximumSamples) throw new CertificateWork.Stop(&quot;CANDIDATE_LIMIT&quot;);</span>
+<span class="fc" id="L136">                var checked = ConditionalCountVerifier.verify(source.nullLaw(), sample, work.remainingLimits(retained), cancellation);</span>
+<span class="fc" id="L137">                work.chargeCompleted(checked.work());</span>
+<span class="pc bpc" id="L138" title="1 of 2 branches missed.">                if (checked.status() == ConditionalCountVerifier.Status.UNAVAILABLE) throw new CertificateWork.Stop(checked.reason());</span>
+<span class="pc bpc" id="L139" title="1 of 2 branches missed.">                if (!checked.valid()) throw new SamplingSupport.Invalid(&quot;SAMPLE_&quot; + checked.reason());</span>
+<span class="pc bpc" id="L140" title="1 of 2 branches missed.">                if (score(source.rules(), sample.assignment(), work).maximum().compareTo(observed.maximum()) &gt;= 0) tail++;</span>
+<span class="fc" id="L141">                visited++;</span>
+<span class="fc" id="L142">            }</span>
+<span class="fc" id="L143">            var frequency = work.check(new ExactRational(BigInteger.valueOf(tail), BigInteger.valueOf(visited)));</span>
+<span class="fc" id="L144">            work.charge(0);</span>
+<span class="fc" id="L145">            return new EmpiricalResult(true, &quot;EMPIRICAL_FREQUENCY_ONLY&quot;, work.used(), visited, Optional.of(frequency));</span>
+<span class="nc" id="L146">        } catch (SamplingSupport.Invalid | CertificateWork.Stop failure) {</span>
+<span class="nc" id="L147">            return new EmpiricalResult(false, failure.getMessage(), work.used(), visited, Optional.empty());</span>
+        }
+    }
+
+    static long inspect(Problem source, CertificateWork work) {
+<span class="fc" id="L152">        int n = source.nullLaw().problem().variableCount();</span>
+<span class="pc bpc" id="L153" title="1 of 2 branches missed.">        if (source.observation().size() != n) throw new SamplingSupport.Invalid(&quot;OBSERVATION_SHAPE&quot;);</span>
+<span class="fc" id="L154">        long retained = SamplingSupport.inspect(source.nullLaw(), work) + n + source.rules().size() + 1L;</span>
+<span class="fc" id="L155">        work.cells(retained); work.charge(n + source.rules().size());</span>
+<span class="fc bfc" id="L156" title="All 2 branches covered.">        for (var rule : source.rules()) {</span>
+<span class="fc" id="L157">            retained += rule.terms().size(); work.cells(retained);</span>
+<span class="fc bfc" id="L158" title="All 2 branches covered.">            for (var term : rule.terms()) {</span>
+<span class="fc" id="L159">                retained += 1L + term.variables().size(); work.cells(retained); work.check(term.coefficient());</span>
+<span class="fc bfc" id="L160" title="All 2 branches covered.">                for (int variable : term.variables()) {</span>
+<span class="fc" id="L161">                    work.charge(1);</span>
+<span class="pc bpc" id="L162" title="1 of 2 branches missed.">                    if (variable &gt;= n) throw new SamplingSupport.Invalid(&quot;RULE_VARIABLE_OUT_OF_RANGE&quot;);</span>
+<span class="fc" id="L163">                }</span>
+<span class="fc" id="L164">            }</span>
+<span class="fc" id="L165">        }</span>
+<span class="fc" id="L166">        return retained;</span>
+    }
+
+    private static Score score(List&lt;Rule&gt; rules, List&lt;Boolean&gt; assignment, CertificateWork work) {
+<span class="fc" id="L170">        BigInteger maximum = null;</span>
+<span class="fc" id="L171">        var winners = new ArrayList&lt;Integer&gt;();</span>
+<span class="fc bfc" id="L172" title="All 2 branches covered.">        for (int id = 0; id &lt; rules.size(); id++) {</span>
+<span class="fc" id="L173">            work.charge(1);</span>
+<span class="fc" id="L174">            BigInteger value = BigInteger.ZERO;</span>
+<span class="fc bfc" id="L175" title="All 2 branches covered.">            for (var term : rules.get(id).terms()) {</span>
+<span class="fc" id="L176">                boolean active = true;</span>
+<span class="fc bfc" id="L177" title="All 2 branches covered.">                for (int variable : term.variables()) {</span>
+<span class="fc" id="L178">                    work.charge(1);</span>
+<span class="fc bfc" id="L179" title="All 2 branches covered.">                    if (!assignment.get(variable)) { active = false; break; }</span>
+<span class="fc" id="L180">                }</span>
+<span class="fc bfc" id="L181" title="All 2 branches covered.">                if (active) value = SamplingSupport.add(value, term.coefficient(), work);</span>
+<span class="fc" id="L182">            }</span>
+<span class="fc bfc" id="L183" title="All 4 branches covered.">            if (maximum == null || value.compareTo(maximum) &gt; 0) {</span>
+<span class="fc" id="L184">                maximum = value; winners.clear(); winners.add(id);</span>
+<span class="fc bfc" id="L185" title="All 2 branches covered.">            } else if (value.equals(maximum)) winners.add(id);</span>
+        }
+<span class="fc" id="L187">        work.charge(winners.size());</span>
+<span class="fc" id="L188">        return new Score(Objects.requireNonNull(maximum), winners);</span>
+    }
+
+    private static boolean next(Problem source, List&lt;Boolean&gt; assignment, CertificateWork work) {
+<span class="fc bfc" id="L192" title="All 2 branches covered.">        for (int variable = assignment.size() - 1; variable &gt;= 0; variable--) {</span>
+<span class="fc" id="L193">            work.charge(1);</span>
+<span class="fc bfc" id="L194" title="All 2 branches covered.">            if (source.nullLaw().problem().fixed().containsKey(variable)) continue;</span>
+<span class="fc bfc" id="L195" title="All 2 branches covered.">            if (!assignment.get(variable)) { assignment.set(variable, true); return true; }</span>
+<span class="fc" id="L196">            assignment.set(variable, false);</span>
+        }
+<span class="fc" id="L198">        return false;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

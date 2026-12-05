@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ChemicalJumpProcess.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.reactions</a> &gt; <span class="el_source">ChemicalJumpProcess.java</span></div><h1>ChemicalJumpProcess.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.reactions;
+
+import de.regelsuche.polynomial.Monomial;
+import de.regelsuche.scalar.ExactRational;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * A chemical jump generator on all nonnegative integer populations in species order.
+ * A reaction a -&gt; b has intensity k product_i (x_i)_(a_i), with falling factorials
+ * and no factorial divisor. Rates are constant nonnegative rationals. A reaction
+ * with insufficient reactants has intensity zero, so every enabled successor is
+ * nonnegative. Parallel, null and zero-rate reactions are permitted.
+ */
+public record ChemicalJumpProcess(List&lt;String&gt; species, List&lt;Reaction&gt; reactions) {
+<span class="fc" id="L17">    public ChemicalJumpProcess {</span>
+<span class="fc" id="L18">        species = List.copyOf(species);</span>
+<span class="fc" id="L19">        reactions = List.copyOf(reactions);</span>
+<span class="pc bpc" id="L20" title="2 of 4 branches missed.">        if (species.isEmpty() || species.stream().anyMatch(String::isBlank)</span>
+<span class="fc bfc" id="L21" title="All 2 branches covered.">                || new HashSet&lt;&gt;(species).size() != species.size()) {</span>
+<span class="fc" id="L22">            throw new IllegalArgumentException(&quot;INVALID_SPECIES&quot;);</span>
+        }
+<span class="fc bfc" id="L24" title="All 2 branches covered.">        for (var reaction : reactions) {</span>
+<span class="pc bpc" id="L25" title="1 of 2 branches missed.">            if (reaction.reactants().arity() != species.size()) {</span>
+<span class="nc" id="L26">                throw new IllegalArgumentException(&quot;REACTION_DIMENSION&quot;);</span>
+            }
+<span class="fc" id="L28">        }</span>
+<span class="fc" id="L29">    }</span>
+
+    public record Reaction(Monomial reactants, Monomial products, ExactRational rate) {
+<span class="fc" id="L32">        public Reaction {</span>
+<span class="fc" id="L33">            Objects.requireNonNull(reactants);</span>
+<span class="fc" id="L34">            Objects.requireNonNull(products);</span>
+<span class="fc" id="L35">            Objects.requireNonNull(rate);</span>
+<span class="pc bpc" id="L36" title="1 of 4 branches missed.">            if (reactants.arity() == 0 || reactants.arity() != products.arity()) {</span>
+<span class="fc" id="L37">                throw new IllegalArgumentException(&quot;REACTION_DIMENSION&quot;);</span>
+            }
+<span class="fc bfc" id="L39" title="All 2 branches covered.">            if (rate.signum() &lt; 0) throw new IllegalArgumentException(&quot;NEGATIVE_RATE&quot;);</span>
+<span class="fc" id="L40">        }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

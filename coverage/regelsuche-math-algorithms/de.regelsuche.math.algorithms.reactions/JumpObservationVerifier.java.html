@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>JumpObservationVerifier.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.reactions</a> &gt; <span class="el_source">JumpObservationVerifier.java</span></div><h1>JumpObservationVerifier.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.reactions;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.math.algorithms.reactions.JumpObservationSearch.Certificate;
+import de.regelsuche.math.algorithms.reactions.JumpObservationSearch.Outcome;
+import de.regelsuche.math.algorithms.reactions.JumpObservationSearch.Request;
+import de.regelsuche.polynomial.Monomial;
+import de.regelsuche.scalar.ExactRational;
+import java.math.BigInteger;
+import java.util.List;
+import java.util.function.BooleanSupplier;
+import static de.regelsuche.scalar.ExactRational.ONE;
+import static de.regelsuche.scalar.ExactRational.ZERO;
+
+/**
+ * Directly evaluates the original enabled jumps without using the search expansion.
+ * Finite-degree equality is checked on a tensor grid whose coordinate degree bounds
+ * follow from the original reactants and observation. Polynomial interpolation then
+ * implies equality on every nonnegative integer population for this declared class.
+ */
+public final class JumpObservationVerifier {
+    private JumpObservationVerifier() {}
+
+<span class="fc" id="L25">    public enum Status { VERIFIED, INVALID, UNAVAILABLE }</span>
+<span class="fc" id="L26">    public record Verification(Status status, String reason, long work) {</span>
+<span class="fc bfc" id="L27" title="All 2 branches covered.">        public boolean valid() { return status == Status.VERIFIED; }</span>
+    }
+
+    public static Verification verify(Request request, Certificate certificate,
+            IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L32">        var work = new CertificateWork(limits, cancellation);</span>
+        try {
+<span class="fc bfc" id="L34" title="All 2 branches covered.">            if (certificate == null) return invalid(&quot;MISSING_CERTIFICATE&quot;, work);</span>
+<span class="fc" id="L35">            long base = JumpObservationSupport.validate(request, work);</span>
+<span class="fc" id="L36">            int dimension = request.left().species().size();</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">            if (request != certificate.source()) {</span>
+<span class="fc" id="L38">                long supplied = JumpObservationSupport.validate(certificate.source(), work);</span>
+<span class="fc" id="L39">                work.cells(base + supplied);</span>
+<span class="fc" id="L40">                work.charge(base + supplied);</span>
+<span class="pc bpc" id="L41" title="1 of 2 branches missed.">                if (!request.equals(certificate.source())) return invalid(&quot;SOURCE_OR_CLASS_MISMATCH&quot;, work);</span>
+<span class="nc" id="L42">                base += supplied;</span>
+            }
+<span class="fc" id="L44">            work.cells(base + 10L * dimension + 24);</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">            if (certificate.conclusion() == Outcome.SEPARATING_OBSERVABLE) {</span>
+<span class="fc" id="L46">                verifyWitness(request, certificate, base, work);</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">            } else if (certificate.conclusion() == Outcome.EQUAL_THROUGH_DEGREE) {</span>
+<span class="fc" id="L48">                verifyEquality(request, certificate, base, work);</span>
+<span class="fc" id="L49">            } else return invalid(&quot;INCOMPLETE_IS_NOT_A_CERTIFICATE&quot;, work);</span>
+<span class="fc" id="L50">            work.charge(0);</span>
+<span class="fc" id="L51">            return new Verification(Status.VERIFIED, &quot;VERIFIED&quot;, work.used());</span>
+<span class="fc" id="L52">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L53">            return new Verification(Status.UNAVAILABLE, stop.getMessage(), work.used());</span>
+<span class="fc" id="L54">        } catch (IllegalArgumentException invalid) {</span>
+<span class="fc" id="L55">            return invalid(invalid.getMessage(), work);</span>
+        }
+    }
+
+    private static void verifyWitness(Request request, Certificate certificate, long base, CertificateWork work) {
+<span class="pc bpc" id="L60" title="1 of 2 branches missed.">        if (certificate.witness().isEmpty()) throw new IllegalArgumentException(&quot;MISSING_WITNESS&quot;);</span>
+<span class="fc" id="L61">        var witness = certificate.witness().orElseThrow();</span>
+<span class="fc" id="L62">        int dimension = request.left().species().size();</span>
+<span class="fc" id="L63">        work.cells(base + 10L * dimension + witness.population().size() + witness.observable().arity() + 24);</span>
+<span class="pc bpc" id="L64" title="2 of 4 branches missed.">        if (witness.observable().arity() != dimension || witness.population().size() != dimension) {</span>
+<span class="nc" id="L65">            throw new IllegalArgumentException(&quot;WITNESS_DIMENSION&quot;);</span>
+        }
+<span class="fc" id="L67">        long degree = 0;</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        for (int index = 0; index &lt; dimension; index++) {</span>
+<span class="fc" id="L69">            work.charge(1);</span>
+<span class="fc" id="L70">            degree += witness.observable().exponent(index);</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">            if (work.check(witness.population().get(index)).signum() &lt; 0) {</span>
+<span class="fc" id="L72">                throw new IllegalArgumentException(&quot;NEGATIVE_POPULATION&quot;);</span>
+            }
+        }
+<span class="fc bfc" id="L75" title="All 2 branches covered.">        if (degree &gt; request.observations().maximumDegree()) throw new IllegalArgumentException(&quot;OBSERVATION_OUTSIDE_CLASS&quot;);</span>
+<span class="fc" id="L76">        work.check(witness.leftValue());</span>
+<span class="fc" id="L77">        work.check(witness.rightValue());</span>
+<span class="fc" id="L78">        var left = generator(request.left(), witness.observable(), witness.population(), base + 6L * dimension, work);</span>
+<span class="fc" id="L79">        var right = generator(request.right(), witness.observable(), witness.population(), base + 6L * dimension, work);</span>
+<span class="pc bpc" id="L80" title="1 of 4 branches missed.">        if (!left.equals(witness.leftValue()) || !right.equals(witness.rightValue())) {</span>
+<span class="fc" id="L81">            throw new IllegalArgumentException(&quot;GENERATOR_VALUE_MISMATCH&quot;);</span>
+        }
+<span class="fc bfc" id="L83" title="All 2 branches covered.">        if (left.equals(right)) throw new IllegalArgumentException(&quot;NO_SEPARATION&quot;);</span>
+<span class="fc" id="L84">    }</span>
+
+    private static void verifyEquality(Request request, Certificate certificate, long base, CertificateWork work) {
+<span class="pc bpc" id="L87" title="1 of 2 branches missed.">        if (certificate.witness().isPresent()) throw new IllegalArgumentException(&quot;UNEXPECTED_WITNESS&quot;);</span>
+        // This lexicographic bounded-sum enumeration is independent of the graded search cursor.
+<span class="fc" id="L89">        int dimension = request.left().species().size();</span>
+<span class="fc" id="L90">        var powers = new int[dimension];</span>
+        do {
+<span class="fc" id="L92">            work.charge(dimension + 1L);</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">            if (!equalOnGrid(request, Monomial.of(powers), base, work)) {</span>
+<span class="fc" id="L94">                throw new IllegalArgumentException(&quot;GENERATORS_DIFFER_IN_CLASS&quot;);</span>
+            }
+<span class="fc bfc" id="L96" title="All 2 branches covered.">        } while (advanceObservations(powers, request.observations().maximumDegree(), work));</span>
+<span class="fc" id="L97">    }</span>
+
+    private static boolean equalOnGrid(Request request, Monomial observation, long base, CertificateWork work) {
+<span class="fc" id="L100">        int dimension = observation.arity();</span>
+<span class="fc" id="L101">        boolean constant = true;</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">        for (int exponent : observation.exponents()) {</span>
+<span class="fc" id="L103">            work.charge(1);</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">            if (exponent != 0) constant = false;</span>
+<span class="fc" id="L105">        }</span>
+<span class="fc bfc" id="L106" title="All 2 branches covered.">        if (constant) return true; // Every jump annihilates the constant function exactly.</span>
+<span class="fc" id="L107">        work.cells(base + 10L * dimension + 24);</span>
+<span class="fc" id="L108">        var bounds = new int[dimension];</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">        for (var process : List.of(request.left(), request.right())) {</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">            for (var reaction : process.reactions()) {</span>
+<span class="fc" id="L111">                work.charge(dimension + 1L);</span>
+<span class="fc bfc" id="L112" title="All 4 branches covered.">                if (reaction.rate().isZero() || reaction.reactants().equals(reaction.products())) continue;</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">                for (int index = 0; index &lt; dimension; index++) {</span>
+<span class="fc" id="L114">                    work.charge(1);</span>
+<span class="fc" id="L115">                    long bound = (long) reaction.reactants().exponent(index) + observation.exponent(index);</span>
+<span class="pc bpc" id="L116" title="1 of 2 branches missed.">                    if (bound &gt; Integer.MAX_VALUE) throw new CertificateWork.Stop(&quot;EXPONENT_LIMIT&quot;);</span>
+<span class="fc" id="L117">                    bounds[index] = Math.max(bounds[index], (int) bound);</span>
+                }
+<span class="fc" id="L119">            }</span>
+<span class="fc" id="L120">        }</span>
+<span class="fc" id="L121">        var point = new int[dimension];</span>
+        do {
+<span class="fc" id="L123">            var population = JumpObservationSupport.population(point, work);</span>
+<span class="fc" id="L124">            var left = generator(request.left(), observation, population, base + 6L * dimension, work);</span>
+<span class="fc" id="L125">            var right = generator(request.right(), observation, population, base + 6L * dimension, work);</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">            if (!left.equals(right)) return false;</span>
+<span class="fc bfc" id="L127" title="All 2 branches covered.">        } while (JumpObservationSupport.advanceGrid(point, bounds, work));</span>
+<span class="fc" id="L128">        return true;</span>
+    }
+
+    /** Evaluates only feasible successors; falling factorial intensities vanish at the boundary. */
+    static ExactRational generator(ChemicalJumpProcess process, Monomial observation,
+            List&lt;BigInteger&gt; population, long retained, CertificateWork work) {
+<span class="fc" id="L134">        int dimension = process.species().size();</span>
+<span class="fc" id="L135">        work.cells(retained + 4L * dimension + 12);</span>
+<span class="fc" id="L136">        var before = ONE;</span>
+<span class="fc bfc" id="L137" title="All 2 branches covered.">        for (int index = 0; index &lt; dimension; index++) {</span>
+<span class="fc" id="L138">            before = work.mul(before, JumpObservationSupport.power(population.get(index), observation.exponent(index), work));</span>
+        }
+<span class="fc" id="L140">        var total = ZERO;</span>
+<span class="fc bfc" id="L141" title="All 2 branches covered.">        for (var reaction : process.reactions()) {</span>
+<span class="fc" id="L142">            work.charge(1);</span>
+<span class="fc bfc" id="L143" title="All 2 branches covered.">            if (reaction.rate().isZero()) continue;</span>
+<span class="fc" id="L144">            boolean enabled = true;</span>
+<span class="fc bfc" id="L145" title="All 2 branches covered.">            for (int index = 0; index &lt; dimension; index++) {</span>
+<span class="fc" id="L146">                work.charge(1);</span>
+<span class="fc bfc" id="L147" title="All 2 branches covered.">                if (population.get(index).compareTo(BigInteger.valueOf(reaction.reactants().exponent(index))) &lt; 0) {</span>
+<span class="fc" id="L148">                    enabled = false;</span>
+<span class="fc" id="L149">                    break;</span>
+                }
+            }
+<span class="fc bfc" id="L152" title="All 2 branches covered.">            if (!enabled) continue;</span>
+<span class="fc" id="L153">            var propensity = reaction.rate();</span>
+<span class="fc" id="L154">            var after = ONE;</span>
+<span class="fc bfc" id="L155" title="All 2 branches covered.">            for (int index = 0; index &lt; dimension; index++) {</span>
+<span class="fc" id="L156">                var count = population.get(index);</span>
+<span class="fc bfc" id="L157" title="All 2 branches covered.">                for (int factor = 0; factor &lt; reaction.reactants().exponent(index); factor++) {</span>
+<span class="fc" id="L158">                    work.charge(1);</span>
+<span class="fc" id="L159">                    var value = work.check(count.subtract(BigInteger.valueOf(factor)));</span>
+<span class="fc" id="L160">                    propensity = work.mul(propensity, ExactRational.integer(value));</span>
+                }
+<span class="fc" id="L162">                var next = work.check(count.add(BigInteger.valueOf(</span>
+<span class="fc" id="L163">                    (long) reaction.products().exponent(index) - reaction.reactants().exponent(index))));</span>
+<span class="pc bpc" id="L164" title="1 of 2 branches missed.">                if (next.signum() &lt; 0) throw new IllegalArgumentException(&quot;NEGATIVE_ENABLED_SUCCESSOR&quot;);</span>
+<span class="fc" id="L165">                after = work.mul(after, JumpObservationSupport.power(next, observation.exponent(index), work));</span>
+            }
+<span class="fc" id="L167">            total = work.add(total, work.mul(propensity, work.sub(after, before)));</span>
+<span class="fc" id="L168">        }</span>
+<span class="fc" id="L169">        return total;</span>
+    }
+
+    private static boolean advanceObservations(int[] powers, int maximum, CertificateWork work) {
+<span class="fc" id="L173">        int total = 0;</span>
+<span class="fc bfc" id="L174" title="All 2 branches covered.">        for (int power : powers) {</span>
+<span class="fc" id="L175">            work.charge(1);</span>
+<span class="fc" id="L176">            total += power;</span>
+        }
+<span class="fc bfc" id="L178" title="All 2 branches covered.">        for (int index = powers.length - 1; index &gt;= 0; index--) {</span>
+<span class="fc" id="L179">            work.charge(1);</span>
+<span class="fc bfc" id="L180" title="All 2 branches covered.">            if (total &lt; maximum) {</span>
+<span class="fc" id="L181">                powers[index]++;</span>
+<span class="fc" id="L182">                return true;</span>
+            }
+<span class="fc" id="L184">            total -= powers[index];</span>
+<span class="fc" id="L185">            powers[index] = 0;</span>
+        }
+<span class="fc" id="L187">        return false;</span>
+    }
+
+    private static Verification invalid(String reason, CertificateWork work) {
+<span class="fc" id="L191">        return new Verification(Status.INVALID, reason, work.used());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

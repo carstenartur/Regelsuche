@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ConstraintAdapterVerifier.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.sampling</a> &gt; <span class="el_source">ConstraintAdapterVerifier.java</span></div><h1>ConstraintAdapterVerifier.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.sampling;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.combinatorics.FiniteConstraintCounter.Factor;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.math.algorithms.sampling.ConstraintAdapters.DegreeEncoding;
+import de.regelsuche.math.algorithms.sampling.ConstraintAdapters.DegreeSource;
+import de.regelsuche.math.algorithms.sampling.ConstraintAdapters.TableEncoding;
+import de.regelsuche.math.algorithms.sampling.ConstraintAdapters.TableSource;
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.function.BooleanSupplier;
+
+/** Checks original graph incidences, integer cells, all margins, and every encoded truth-table entry. */
+public final class ConstraintAdapterVerifier {
+    private ConstraintAdapterVerifier() {}
+<span class="fc" id="L19">    public enum Status { VERIFIED, INVALID, UNAVAILABLE }</span>
+<span class="fc" id="L20">    public record Verification(Status status, String reason, long work) {</span>
+<span class="fc bfc" id="L21" title="All 2 branches covered.">        public boolean valid() { return status == Status.VERIFIED; }</span>
+    }
+
+    public static Verification verifyDegrees(DegreeSource source, DegreeEncoding encoding,
+            IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L26">        Objects.requireNonNull(source); Objects.requireNonNull(encoding);</span>
+<span class="fc" id="L27">        var work = new CertificateWork(limits, cancellation);</span>
+        try {
+<span class="fc" id="L29">            long cells = 5L * (source.permittedEdges().size() + encoding.source().permittedEdges().size())</span>
+<span class="fc" id="L30">                + 4L * (source.vertices() + encoding.source().vertices()) + SamplingSupport.inspect(encoding.law(), work) + 8;</span>
+<span class="fc" id="L31">            work.cells(cells); work.charge(cells);</span>
+<span class="pc bpc" id="L32" title="1 of 2 branches missed.">            if (!source.equals(encoding.source())) throw new SamplingSupport.Invalid(&quot;SOURCE_MISMATCH&quot;);</span>
+<span class="fc" id="L33">            var law = encoding.law(); var problem = law.problem();</span>
+<span class="pc bpc" id="L34" title="2 of 4 branches missed.">            if (law.weighting() != ConditionalCountSampler.Weighting.UNIFORM_FEASIBLE || !problem.fixed().isEmpty()</span>
+<span class="pc bpc" id="L35" title="2 of 4 branches missed.">                    || problem.variableCount() != source.permittedEdges().size() || problem.factors().size() != source.vertices())</span>
+<span class="nc" id="L36">                throw new SamplingSupport.Invalid(&quot;ENCODING_SHAPE&quot;);</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">            for (int vertex = 0; vertex &lt; source.vertices(); vertex++) {</span>
+<span class="fc" id="L38">                checkDegree(source, problem.factors().get(vertex), vertex, work);</span>
+            }
+<span class="fc" id="L40">            work.charge(0);</span>
+<span class="fc" id="L41">            return new Verification(Status.VERIFIED, &quot;VERIFIED_DEGREE_ENCODING&quot;, work.used());</span>
+<span class="nc" id="L42">        } catch (SamplingSupport.Invalid invalid) {</span>
+<span class="nc" id="L43">            return new Verification(Status.INVALID, invalid.getMessage(), work.used());</span>
+<span class="nc" id="L44">        } catch (CertificateWork.Stop stop) {</span>
+<span class="nc" id="L45">            return new Verification(Status.UNAVAILABLE, stop.getMessage(), work.used());</span>
+        }
+    }
+
+    private static void checkDegree(DegreeSource source, Factor factor, int vertex, CertificateWork work) {
+<span class="fc" id="L50">        int index = 0;</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        for (int e = 0; e &lt; source.permittedEdges().size(); e++) {</span>
+<span class="fc" id="L52">            work.charge(1); var edge = source.permittedEdges().get(e);</span>
+<span class="fc bfc" id="L53" title="All 4 branches covered.">            if (edge.u() == vertex || edge.v() == vertex) {</span>
+<span class="pc bpc" id="L54" title="2 of 4 branches missed.">                if (index &gt;= factor.variables().size() || factor.variables().get(index++) != e)</span>
+<span class="nc" id="L55">                    throw new SamplingSupport.Invalid(&quot;INCIDENCE_SCOPE&quot;);</span>
+            }
+        }
+<span class="pc bpc" id="L58" title="1 of 2 branches missed.">        if (index != factor.variables().size()) throw new SamplingSupport.Invalid(&quot;INCIDENCE_SCOPE&quot;);</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">        for (int mask = 0; mask &lt; factor.values().size(); mask++) {</span>
+<span class="fc" id="L60">            work.charge(1);</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">            var expected = Integer.bitCount(mask) == source.degrees().get(vertex) ? BigInteger.ONE : BigInteger.ZERO;</span>
+<span class="pc bpc" id="L62" title="1 of 2 branches missed.">            if (!work.check(factor.values().get(mask)).equals(expected)) throw new SamplingSupport.Invalid(&quot;DEGREE_TABLE&quot;);</span>
+        }
+<span class="fc" id="L64">    }</span>
+
+    public static Verification verifyTable(TableSource source, TableEncoding encoding,
+            IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L68">        Objects.requireNonNull(source); Objects.requireNonNull(encoding);</span>
+<span class="fc" id="L69">        var work = new CertificateWork(limits, cancellation);</span>
+        try {
+<span class="fc" id="L71">            int rows = source.rowTotals().size(), columns = source.columnTotals().size();</span>
+<span class="fc" id="L72">            long cells = 12L * rows * columns + 4L * (rows + columns) + 8</span>
+<span class="fc" id="L73">                + 4L * encoding.source().rowTotals().size() * encoding.source().columnTotals().size()</span>
+<span class="fc" id="L74">                + SamplingSupport.inspect(encoding.law(), work);</span>
+<span class="fc" id="L75">            work.cells(cells); work.charge(cells);</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">            if (!source.equals(encoding.source())) throw new SamplingSupport.Invalid(&quot;SOURCE_MISMATCH&quot;);</span>
+<span class="fc" id="L77">            var problem = encoding.law().problem();</span>
+<span class="pc bpc" id="L78" title="2 of 4 branches missed.">            if (encoding.law().weighting() != ConditionalCountSampler.Weighting.UNIFORM_FEASIBLE || !problem.fixed().isEmpty()</span>
+<span class="pc bpc" id="L79" title="1 of 2 branches missed.">                    || encoding.cells().size() != (long) rows * columns</span>
+<span class="pc bpc" id="L80" title="1 of 2 branches missed.">                    || problem.factors().size() != (long) rows * columns + rows + columns)</span>
+<span class="nc" id="L81">                throw new SamplingSupport.Invalid(&quot;ENCODING_SHAPE&quot;);</span>
+<span class="fc" id="L82">            checkCells(source, encoding, work);</span>
+<span class="fc" id="L83">            checkMargins(source, encoding, work);</span>
+<span class="fc" id="L84">            work.charge(0);</span>
+<span class="fc" id="L85">            return new Verification(Status.VERIFIED, &quot;VERIFIED_BOUNDED_MARGIN_ENCODING&quot;, work.used());</span>
+<span class="fc" id="L86">        } catch (SamplingSupport.Invalid invalid) {</span>
+<span class="fc" id="L87">            return new Verification(Status.INVALID, invalid.getMessage(), work.used());</span>
+<span class="nc" id="L88">        } catch (CertificateWork.Stop stop) {</span>
+<span class="nc" id="L89">            return new Verification(Status.UNAVAILABLE, stop.getMessage(), work.used());</span>
+        }
+    }
+
+    private static void checkCells(TableSource source, TableEncoding encoding, CertificateWork work) {
+<span class="fc" id="L94">        int next = 0, columns = source.columnTotals().size();</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">        for (int cell = 0; cell &lt; encoding.cells().size(); cell++) {</span>
+<span class="fc" id="L96">            work.charge(1);</span>
+<span class="fc" id="L97">            int upper = source.bounds().get(cell / columns).get(cell % columns).upper();</span>
+<span class="fc" id="L98">            int width = 0;</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">            for (long span = 1; span &lt;= upper; span *= 2) { work.charge(1); width++; }</span>
+<span class="fc" id="L100">            var recorded = encoding.cells().get(cell);</span>
+<span class="pc bpc" id="L101" title="1 of 4 branches missed.">            if (recorded.firstVariable() != next || recorded.width() != width) throw new SamplingSupport.Invalid(&quot;CELL_BIT_ENCODING&quot;);</span>
+<span class="fc" id="L102">            next += width;</span>
+        }
+<span class="pc bpc" id="L104" title="1 of 2 branches missed.">        if (next != encoding.law().problem().variableCount()) throw new SamplingSupport.Invalid(&quot;VARIABLE_COUNT&quot;);</span>
+<span class="fc" id="L105">    }</span>
+
+    private static void checkMargins(TableSource source, TableEncoding encoding, CertificateWork work) {
+<span class="fc" id="L108">        int rows = source.rowTotals().size(), columns = source.columnTotals().size();</span>
+<span class="fc" id="L109">        var factors = encoding.law().problem().factors();</span>
+<span class="fc" id="L110">        int factorIndex = 0;</span>
+<span class="fc bfc" id="L111" title="All 2 branches covered.">        for (int cell = 0; cell &lt; encoding.cells().size(); cell++) {</span>
+<span class="fc" id="L112">            var bounds = source.bounds().get(cell / columns).get(cell % columns);</span>
+<span class="fc" id="L113">            checkTable(factors.get(factorIndex++), List.of(cell), encoding, bounds.lower(), bounds.upper(), work);</span>
+        }
+<span class="fc bfc" id="L115" title="All 2 branches covered.">        for (int row = 0; row &lt; rows; row++) {</span>
+<span class="fc" id="L116">            var members = new ArrayList&lt;Integer&gt;();</span>
+<span class="fc bfc" id="L117" title="All 2 branches covered.">            for (int column = 0; column &lt; columns; column++) { work.charge(1); members.add(row * columns + column); }</span>
+<span class="fc" id="L118">            checkTable(factors.get(factorIndex++), members, encoding, source.rowTotals().get(row), source.rowTotals().get(row), work);</span>
+        }
+<span class="fc bfc" id="L120" title="All 2 branches covered.">        for (int column = 0; column &lt; columns; column++) {</span>
+<span class="fc" id="L121">            var members = new ArrayList&lt;Integer&gt;();</span>
+<span class="fc bfc" id="L122" title="All 2 branches covered.">            for (int row = 0; row &lt; rows; row++) { work.charge(1); members.add(row * columns + column); }</span>
+<span class="fc" id="L123">            checkTable(factors.get(factorIndex++), members, encoding, source.columnTotals().get(column), source.columnTotals().get(column), work);</span>
+        }
+<span class="fc" id="L125">    }</span>
+
+    private static void checkTable(Factor factor, List&lt;Integer&gt; cells, TableEncoding encoding,
+            long lower, long upper, CertificateWork work) {
+<span class="fc" id="L129">        int position = 0;</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">        for (int cell : cells) {</span>
+<span class="fc" id="L131">            var bits = encoding.cells().get(cell);</span>
+<span class="fc bfc" id="L132" title="All 2 branches covered.">            for (int bit = 0; bit &lt; bits.width(); bit++) {</span>
+<span class="fc" id="L133">                work.charge(1);</span>
+<span class="pc bpc" id="L134" title="2 of 4 branches missed.">                if (position &gt;= factor.variables().size() || factor.variables().get(position++) != bits.firstVariable() + bit)</span>
+<span class="nc" id="L135">                    throw new SamplingSupport.Invalid(&quot;MARGIN_SCOPE&quot;);</span>
+            }
+<span class="fc" id="L137">        }</span>
+<span class="pc bpc" id="L138" title="1 of 2 branches missed.">        if (position != factor.variables().size()) throw new SamplingSupport.Invalid(&quot;MARGIN_SCOPE&quot;);</span>
+<span class="fc bfc" id="L139" title="All 2 branches covered.">        for (int mask = 0; mask &lt; factor.values().size(); mask++) {</span>
+<span class="fc" id="L140">            int cursor = 0;</span>
+<span class="fc" id="L141">            long total = 0;</span>
+<span class="fc bfc" id="L142" title="All 2 branches covered.">            for (int cell : cells) {</span>
+<span class="fc" id="L143">                var bits = encoding.cells().get(cell);</span>
+<span class="fc" id="L144">                long value = 0;</span>
+<span class="fc bfc" id="L145" title="All 2 branches covered.">                for (int bit = 0; bit &lt; bits.width(); bit++) {</span>
+<span class="fc" id="L146">                    work.charge(1); value += ((mask &gt;&gt;&gt; cursor++) &amp; 1) * (1L &lt;&lt; bit);</span>
+                }
+<span class="fc" id="L148">                total += value;</span>
+<span class="fc" id="L149">            }</span>
+<span class="fc bfc" id="L150" title="All 4 branches covered.">            var expected = total &gt;= lower &amp;&amp; total &lt;= upper ? BigInteger.ONE : BigInteger.ZERO;</span>
+<span class="pc bpc" id="L151" title="1 of 2 branches missed.">            if (!work.check(factor.values().get(mask)).equals(expected)) throw new SamplingSupport.Invalid(&quot;MARGIN_OR_BOUND_TABLE&quot;);</span>
+        }
+<span class="fc" id="L153">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

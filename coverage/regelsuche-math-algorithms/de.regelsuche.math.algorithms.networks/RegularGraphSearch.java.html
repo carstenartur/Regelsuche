@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>RegularGraphSearch.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.networks</a> &gt; <span class="el_source">RegularGraphSearch.java</span></div><h1>RegularGraphSearch.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.networks;
+
+import static de.regelsuche.scalar.ExactRational.ONE;
+import static de.regelsuche.scalar.ExactRational.ZERO;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.math.algorithms.positivity.FiniteSpectralGap.Factorization;
+import de.regelsuche.scalar.ExactRational;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
+
+/** Bounded synthesis of allowed simple regular graphs, with exact spectral and finite-class optimality checks. */
+public final class RegularGraphSearch {
+    private RegularGraphSearch() {}
+
+    public record Edge(int u, int v, ExactRational cost) {
+<span class="fc" id="L23">        public Edge {</span>
+<span class="fc" id="L24">            Objects.requireNonNull(cost);</span>
+<span class="pc bpc" id="L25" title="2 of 4 branches missed.">            if (u &lt; 0 || u &gt;= v) throw new IllegalArgumentException(&quot;EDGE_REQUIRES_U_LESS_THAN_V&quot;);</span>
+<span class="fc" id="L26">        }</span>
+    }
+
+<span class="fc" id="L29">    public enum Positivity { SEMIDEFINITE, DEFINITE }</span>
+
+    /** The spectral class is B^T(s I-A^2)B PSD or PD, B=[e_i-e_last]; all vertices are labeled. */
+    public record Problem(int vertexCount, int degree, List&lt;Edge&gt; permittedEdges,
+                          ExactRational squaredBound, Positivity positivity) {
+<span class="fc" id="L34">        public Problem {</span>
+<span class="pc bpc" id="L35" title="2 of 4 branches missed.">            if (degree &lt; 3 || vertexCount &lt;= degree) throw new IllegalArgumentException(&quot;REGULAR_GRAPH_DOMAIN&quot;);</span>
+<span class="fc" id="L36">            permittedEdges = List.copyOf(permittedEdges);</span>
+<span class="fc" id="L37">            Objects.requireNonNull(squaredBound); Objects.requireNonNull(positivity);</span>
+<span class="pc bpc" id="L38" title="1 of 2 branches missed.">            if (squaredBound.signum() &lt; 0) throw new IllegalArgumentException(&quot;NEGATIVE_SQUARED_BOUND&quot;);</span>
+<span class="fc" id="L39">            var seen = new HashSet&lt;Long&gt;();</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">            for (var edge : permittedEdges) {</span>
+<span class="pc bpc" id="L41" title="1 of 2 branches missed.">                if (edge.v() &gt;= vertexCount) throw new IllegalArgumentException(&quot;EDGE_OUT_OF_RANGE&quot;);</span>
+<span class="pc bpc" id="L42" title="1 of 2 branches missed.">                if (!seen.add(((long) edge.u() &lt;&lt; 32) | edge.v())) throw new IllegalArgumentException(&quot;DUPLICATE_EDGE&quot;);</span>
+<span class="fc" id="L43">            }</span>
+<span class="fc" id="L44">        }</span>
+
+        /** Strictly |lambda| &lt; 2 sqrt(d-1) on 1-perp; this also excludes disconnected and bipartite regular graphs. */
+        public static Problem strictRamanujan(int vertices, int degree, List&lt;Edge&gt; permittedEdges) {
+<span class="fc" id="L48">            return new Problem(vertices, degree, permittedEdges, ExactRational.integer(4L * (degree - 1)), Positivity.DEFINITE);</span>
+        }
+    }
+
+    /** A feasible graph and an exact LDL^T factorization of the specified restriction. */
+    public record Certificate(Problem source, List&lt;List&lt;Integer&gt;&gt; adjacency, ExactRational cost, Factorization restriction) {
+<span class="fc" id="L54">        public Certificate {</span>
+<span class="fc" id="L55">            Objects.requireNonNull(source); Objects.requireNonNull(cost); Objects.requireNonNull(restriction);</span>
+<span class="fc" id="L56">            var rows = new ArrayList&lt;List&lt;Integer&gt;&gt;(adjacency.size());</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">            for (var row : adjacency) rows.add(List.copyOf(row));</span>
+<span class="fc" id="L58">            adjacency = List.copyOf(rows);</span>
+<span class="fc" id="L59">        }</span>
+    }
+
+    /** A compact assertion of exhaustive finite-class optimization, independently re-enumerated before release. */
+    public record EnumerationCertificate(Problem source, Optional&lt;Certificate&gt; optimum,
+                                         long regularCandidates, long admissibleCandidates) {
+<span class="fc" id="L65">        public EnumerationCertificate { Objects.requireNonNull(source); optimum = Objects.requireNonNull(optimum); }</span>
+    }
+
+<span class="fc" id="L68">    public enum Status { OPTIMAL, FEASIBLE, EMPTY, INVALID, UNAVAILABLE }</span>
+<span class="fc" id="L69">    public record Result(Status status, String reason, long work, long candidatesChecked,</span>
+                         Optional&lt;Certificate&gt; graph, Optional&lt;EnumerationCertificate&gt; enumeration) {}
+
+    public static Result certify(Problem source, List&lt;List&lt;Integer&gt;&gt; adjacency,
+            IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L74">        Objects.requireNonNull(source); Objects.requireNonNull(adjacency);</span>
+<span class="fc" id="L75">        var work = new CertificateWork(limits, cancellation);</span>
+        try {
+<span class="fc" id="L77">            long retained = GraphSupport.inspect(source, work);</span>
+<span class="fc" id="L78">            var certificate = construct(source, adjacency, retained, work, cancellation);</span>
+<span class="fc" id="L79">            work.charge(0);</span>
+<span class="fc" id="L80">            return new Result(Status.FEASIBLE, &quot;VERIFIED_GRAPH&quot;, work.used(), 1, Optional.of(certificate), Optional.empty());</span>
+<span class="fc" id="L81">        } catch (GraphSupport.Invalid invalid) {</span>
+<span class="fc" id="L82">            return new Result(Status.INVALID, invalid.getMessage(), work.used(), 1, Optional.empty(), Optional.empty());</span>
+<span class="nc" id="L83">        } catch (CertificateWork.Stop stop) {</span>
+<span class="nc" id="L84">            return new Result(Status.UNAVAILABLE, stop.getMessage(), work.used(), 0, Optional.empty(), Optional.empty());</span>
+        }
+    }
+
+    public static Result search(Problem source, int maximumCandidates, IterationLimits limits,
+            BooleanSupplier cancellation) {
+<span class="fc" id="L90">        Objects.requireNonNull(source);</span>
+<span class="pc bpc" id="L91" title="1 of 2 branches missed.">        if (maximumCandidates &lt; 1) throw new IllegalArgumentException(&quot;INVALID_CANDIDATE_LIMIT&quot;);</span>
+<span class="fc" id="L92">        var work = new CertificateWork(limits, cancellation);</span>
+<span class="fc" id="L93">        var session = new Search(source, maximumCandidates, work, cancellation);</span>
+        try {
+<span class="fc" id="L95">            session.retained = GraphSupport.inspect(source, work) + 10L * source.permittedEdges().size()</span>
+<span class="fc" id="L96">                + 6L * source.vertexCount() + 16;</span>
+<span class="fc" id="L97">            work.cells(session.retained + 24L * GraphSupport.matrixCells(source.vertexCount()));</span>
+<span class="fc" id="L98">            session.enumerate();</span>
+<span class="fc" id="L99">            var enumeration = new EnumerationCertificate(source, Optional.ofNullable(session.best), session.checked, session.admissible);</span>
+<span class="fc" id="L100">            var check = RegularGraphVerifier.verifyOptimality(source, enumeration, maximumCandidates,</span>
+<span class="fc" id="L101">                work.remainingLimits(session.retained + 6L * GraphSupport.matrixCells(source.vertexCount())), cancellation);</span>
+<span class="fc" id="L102">            work.chargeCompleted(check.work());</span>
+<span class="pc bpc" id="L103" title="1 of 2 branches missed.">            if (check.status() == RegularGraphVerifier.Status.UNAVAILABLE) throw new CertificateWork.Stop(check.reason());</span>
+<span class="pc bpc" id="L104" title="1 of 2 branches missed.">            if (!check.valid()) throw new IllegalStateException(&quot;GRAPH_ENUMERATION_REJECTED: &quot; + check.reason());</span>
+<span class="fc" id="L105">            work.charge(0);</span>
+<span class="fc bfc" id="L106" title="All 2 branches covered.">            return new Result(session.best == null ? Status.EMPTY : Status.OPTIMAL,</span>
+<span class="fc bfc" id="L107" title="All 2 branches covered.">                session.best == null ? &quot;VERIFIED_EMPTY_DECLARED_CLASS&quot; : &quot;VERIFIED_FINITE_CLASS_MINIMUM&quot;,</span>
+<span class="fc" id="L108">                work.used(), session.checked, Optional.ofNullable(session.best), Optional.of(enumeration));</span>
+<span class="fc" id="L109">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">            return new Result(session.best == null ? Status.UNAVAILABLE : Status.FEASIBLE, stop.getMessage(), work.used(),</span>
+<span class="fc" id="L111">                session.checked, Optional.ofNullable(session.best), Optional.empty());</span>
+        }
+    }
+
+    private static Certificate construct(Problem source, List&lt;List&lt;Integer&gt;&gt; adjacency, long retained,
+            CertificateWork work, BooleanSupplier cancellation) {
+<span class="fc" id="L117">        int n = source.vertexCount();</span>
+<span class="fc" id="L118">        work.cells(retained + 18L * GraphSupport.matrixCells(n) + 8L * n);</span>
+<span class="fc" id="L119">        var a = inspectAdjacency(source, adjacency, work);</span>
+<span class="fc" id="L120">        var cost = ZERO;</span>
+<span class="fc bfc" id="L121" title="All 2 branches covered.">        for (var edge : source.permittedEdges()) {</span>
+<span class="fc" id="L122">            work.charge(1);</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">            if (a[edge.u()][edge.v()] == 1) cost = work.add(cost, edge.cost());</span>
+<span class="fc" id="L124">        }</span>
+<span class="fc" id="L125">        var factor = factor(restriction(source, a, work), source.positivity(), work);</span>
+<span class="fc" id="L126">        var certificate = new Certificate(source, snapshot(a, work), cost, factor);</span>
+<span class="fc" id="L127">        var check = RegularGraphVerifier.verify(source, certificate,</span>
+<span class="fc" id="L128">            work.remainingLimits(retained + 12L * GraphSupport.matrixCells(n)), cancellation);</span>
+<span class="fc" id="L129">        work.chargeCompleted(check.work());</span>
+<span class="pc bpc" id="L130" title="1 of 2 branches missed.">        if (check.status() == RegularGraphVerifier.Status.UNAVAILABLE) throw new CertificateWork.Stop(check.reason());</span>
+<span class="pc bpc" id="L131" title="1 of 2 branches missed.">        if (!check.valid()) throw new IllegalStateException(&quot;GRAPH_CERTIFICATE_REJECTED: &quot; + check.reason());</span>
+<span class="fc" id="L132">        work.charge(0);</span>
+<span class="fc" id="L133">        return certificate;</span>
+    }
+
+    private static int[][] inspectAdjacency(Problem source, List&lt;List&lt;Integer&gt;&gt; adjacency, CertificateWork work) {
+<span class="fc" id="L137">        int n = source.vertexCount();</span>
+<span class="pc bpc" id="L138" title="1 of 2 branches missed.">        if (adjacency.size() != n) throw new GraphSupport.Invalid(&quot;ADJACENCY_SHAPE&quot;);</span>
+<span class="pc bpc" id="L139" title="1 of 4 branches missed.">        for (var row : adjacency) { work.charge(1); if (row.size() != n) throw new GraphSupport.Invalid(&quot;ADJACENCY_SHAPE&quot;); }</span>
+<span class="fc" id="L140">        var allowed = new boolean[n][n];</span>
+<span class="fc" id="L141">        work.charge((long) n * n);</span>
+<span class="fc bfc" id="L142" title="All 2 branches covered.">        for (var edge : source.permittedEdges()) { work.charge(1); allowed[edge.u()][edge.v()] = allowed[edge.v()][edge.u()] = true; }</span>
+<span class="fc" id="L143">        var a = new int[n][n];</span>
+<span class="fc bfc" id="L144" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L145">            int degree = 0;</span>
+<span class="fc bfc" id="L146" title="All 2 branches covered.">            for (int j = 0; j &lt; n; j++) {</span>
+<span class="fc" id="L147">                work.charge(1);</span>
+<span class="fc" id="L148">                int entry = adjacency.get(i).get(j);</span>
+<span class="pc bpc" id="L149" title="3 of 6 branches missed.">                if (entry &lt; 0 || entry &gt; 1 || entry != adjacency.get(j).get(i)) throw new GraphSupport.Invalid(&quot;NOT_SIMPLE_SYMMETRIC&quot;);</span>
+<span class="pc bpc" id="L150" title="2 of 6 branches missed.">                if (entry == 1 &amp;&amp; (i == j || !allowed[i][j])) throw new GraphSupport.Invalid(&quot;FORBIDDEN_EDGE&quot;);</span>
+<span class="fc" id="L151">                degree += entry; a[i][j] = entry;</span>
+            }
+<span class="pc bpc" id="L153" title="1 of 2 branches missed.">            if (degree != source.degree()) throw new GraphSupport.Invalid(&quot;DEGREE_MISMATCH&quot;);</span>
+        }
+<span class="fc" id="L155">        return a;</span>
+    }
+
+    private static ExactRational[][] restriction(Problem source, int[][] a, CertificateWork work) {
+<span class="fc" id="L159">        int n = source.vertexCount();</span>
+<span class="fc" id="L160">        var square = new int[n][n];</span>
+<span class="fc bfc" id="L161" title="All 6 branches covered.">        for (int i = 0; i &lt; n; i++) for (int j = 0; j &lt; n; j++) for (int k = 0; k &lt; n; k++) {</span>
+<span class="fc" id="L162">            work.charge(1); square[i][j] += a[i][k] * a[k][j];</span>
+        }
+<span class="fc" id="L164">        var q = new ExactRational[n - 1][n - 1];</span>
+<span class="fc bfc" id="L165" title="All 4 branches covered.">        for (int i = 0; i &lt; n - 1; i++) for (int j = 0; j &lt; n - 1; j++) {</span>
+<span class="fc" id="L166">            long projectedSquare = (long) square[i][j] - square[i][n - 1] - square[n - 1][j] + square[n - 1][n - 1];</span>
+<span class="fc bfc" id="L167" title="All 2 branches covered.">            q[i][j] = work.sub(work.mul(source.squaredBound(), ExactRational.integer(i == j ? 2 : 1)), ExactRational.integer(projectedSquare));</span>
+        }
+<span class="fc" id="L169">        return q;</span>
+    }
+
+    private static List&lt;List&lt;Integer&gt;&gt; snapshot(int[][] matrix, CertificateWork work) {
+<span class="fc" id="L173">        var rows = new ArrayList&lt;List&lt;Integer&gt;&gt;(matrix.length);</span>
+<span class="fc bfc" id="L174" title="All 2 branches covered.">        for (var row : matrix) {</span>
+<span class="fc" id="L175">            var values = new ArrayList&lt;Integer&gt;(row.length);</span>
+<span class="fc bfc" id="L176" title="All 2 branches covered.">            for (int value : row) { work.charge(1); values.add(value); }</span>
+<span class="fc" id="L177">            rows.add(values);</span>
+        }
+<span class="fc" id="L179">        work.charge(GraphSupport.matrixCells(matrix.length));</span>
+<span class="fc" id="L180">        return rows;</span>
+    }
+
+    /** Exact unpivoted PSD LDL: a zero pivot is permitted precisely when its remaining row vanishes. */
+    private static Factorization factor(ExactRational[][] q, Positivity positivity, CertificateWork work) {
+<span class="fc" id="L185">        int n = q.length;</span>
+<span class="fc" id="L186">        var lower = new ExactRational[n][n];</span>
+<span class="fc" id="L187">        var diagonal = new ExactRational[n];</span>
+<span class="fc" id="L188">        work.charge((long) n * n + n);</span>
+<span class="fc bfc" id="L189" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) { Arrays.fill(lower[i], ZERO); lower[i][i] = ONE; }</span>
+<span class="fc bfc" id="L190" title="All 2 branches covered.">        for (int k = 0; k &lt; n; k++) {</span>
+<span class="fc" id="L191">            var pivot = work.check(q[k][k]);</span>
+<span class="fc bfc" id="L192" title="All 6 branches covered.">            if (pivot.signum() &lt; 0 || pivot.isZero() &amp;&amp; positivity == Positivity.DEFINITE)</span>
+<span class="fc" id="L193">                throw new GraphSupport.Invalid(&quot;SPECTRAL_RESTRICTION_NOT_POSITIVE&quot;);</span>
+<span class="fc" id="L194">            diagonal[k] = pivot;</span>
+<span class="fc" id="L195">            eliminateColumn(q, lower, k, pivot, work);</span>
+        }
+<span class="fc" id="L197">        var rows = new ArrayList&lt;List&lt;ExactRational&gt;&gt;(n);</span>
+<span class="fc bfc" id="L198" title="All 2 branches covered.">        for (var row : lower) rows.add(List.of(row));</span>
+<span class="fc" id="L199">        work.charge((long) n * n + n);</span>
+<span class="fc" id="L200">        return new Factorization(rows, List.of(diagonal));</span>
+    }
+
+    private static void eliminateColumn(ExactRational[][] q, ExactRational[][] lower, int k,
+            ExactRational pivot, CertificateWork work) {
+<span class="fc bfc" id="L205" title="All 2 branches covered.">        if (pivot.isZero()) {</span>
+<span class="fc bfc" id="L206" title="All 4 branches covered.">            for (int j = k + 1; j &lt; q.length; j++) if (!work.check(q[k][j]).isZero())</span>
+<span class="fc" id="L207">                throw new GraphSupport.Invalid(&quot;SPECTRAL_RESTRICTION_NOT_POSITIVE&quot;);</span>
+<span class="fc" id="L208">            return;</span>
+        }
+<span class="fc bfc" id="L210" title="All 2 branches covered.">        for (int i = k + 1; i &lt; q.length; i++) {</span>
+<span class="fc" id="L211">            lower[i][k] = work.div(q[k][i], pivot);</span>
+<span class="fc bfc" id="L212" title="All 2 branches covered.">            for (int j = i; j &lt; q.length; j++) q[i][j] = work.sub(q[i][j], work.mul(lower[i][k], q[k][j]));</span>
+        }
+<span class="fc" id="L214">    }</span>
+
+    private static final class Search {
+        private final Problem source;
+        private final int maximumCandidates;
+        private final CertificateWork work;
+        private final BooleanSupplier cancellation;
+        private long retained;
+        private long checked;
+        private long admissible;
+        private Certificate best;
+
+<span class="fc" id="L226">        private Search(Problem source, int maximumCandidates, CertificateWork work, BooleanSupplier cancellation) {</span>
+<span class="fc" id="L227">            this.source = source; this.maximumCandidates = maximumCandidates; this.work = work; this.cancellation = cancellation;</span>
+<span class="fc" id="L228">        }</span>
+
+        /** Explicit stack avoids Java call-stack growth; only mathematically impossible degree prefixes are pruned. */
+        private void enumerate() {
+<span class="fc" id="L232">            int n = source.vertexCount(), m = source.permittedEdges().size();</span>
+<span class="fc bfc" id="L233" title="All 2 branches covered.">            if (((long) n * source.degree() &amp; 1) != 0) return;</span>
+<span class="fc" id="L234">            int[] degrees = new int[n], remaining = new int[n], state = new int[m + 1];</span>
+<span class="fc" id="L235">            boolean[] chosen = new boolean[m];</span>
+<span class="fc" id="L236">            work.charge(2L * n + 2L * m + 1);</span>
+<span class="fc bfc" id="L237" title="All 2 branches covered.">            for (var edge : source.permittedEdges()) { work.charge(1); remaining[edge.u()]++; remaining[edge.v()]++; }</span>
+<span class="fc" id="L238">            int depth = 0;</span>
+<span class="fc bfc" id="L239" title="All 2 branches covered.">            while (depth &gt;= 0) {</span>
+<span class="fc" id="L240">                work.charge(1);</span>
+<span class="fc bfc" id="L241" title="All 2 branches covered.">                if (state[depth] == 0) {</span>
+<span class="fc bfc" id="L242" title="All 2 branches covered.">                    if (!possible(degrees, remaining)) { depth--; continue; }</span>
+<span class="fc bfc" id="L243" title="All 2 branches covered.">                    if (depth == m) { candidate(chosen); depth--; continue; }</span>
+<span class="fc" id="L244">                    var edge = source.permittedEdges().get(depth);</span>
+<span class="fc" id="L245">                    remaining[edge.u()]--; remaining[edge.v()]--;</span>
+<span class="fc" id="L246">                    state[depth] = 1; chosen[depth] = false;</span>
+<span class="fc" id="L247">                    depth++; state[depth] = 0;</span>
+<span class="fc bfc" id="L248" title="All 2 branches covered.">                } else if (state[depth] == 1) {</span>
+<span class="fc" id="L249">                    var edge = source.permittedEdges().get(depth);</span>
+<span class="fc" id="L250">                    degrees[edge.u()]++; degrees[edge.v()]++; chosen[depth] = true;</span>
+<span class="fc" id="L251">                    state[depth] = 2; depth++; state[depth] = 0;</span>
+<span class="fc" id="L252">                } else {</span>
+<span class="fc" id="L253">                    var edge = source.permittedEdges().get(depth);</span>
+<span class="fc" id="L254">                    degrees[edge.u()]--; degrees[edge.v()]--;</span>
+<span class="fc" id="L255">                    remaining[edge.u()]++; remaining[edge.v()]++; chosen[depth] = false;</span>
+<span class="fc" id="L256">                    state[depth] = 0; depth--;</span>
+<span class="fc" id="L257">                }</span>
+            }
+<span class="fc" id="L259">        }</span>
+
+        private boolean possible(int[] degrees, int[] remaining) {
+<span class="fc bfc" id="L262" title="All 2 branches covered.">            for (int vertex = 0; vertex &lt; degrees.length; vertex++) {</span>
+<span class="fc" id="L263">                work.charge(1);</span>
+<span class="fc bfc" id="L264" title="All 4 branches covered.">                if (degrees[vertex] &gt; source.degree() || degrees[vertex] + remaining[vertex] &lt; source.degree()) return false;</span>
+            }
+<span class="fc" id="L266">            return true;</span>
+        }
+
+        private void candidate(boolean[] chosen) {
+<span class="fc bfc" id="L270" title="All 2 branches covered.">            if (checked == maximumCandidates) throw new CertificateWork.Stop(&quot;CANDIDATE_LIMIT&quot;);</span>
+<span class="fc" id="L271">            checked++;</span>
+<span class="fc" id="L272">            int n = source.vertexCount();</span>
+<span class="fc" id="L273">            var matrix = new int[n][n];</span>
+<span class="fc" id="L274">            work.charge((long) n * n + chosen.length);</span>
+<span class="fc bfc" id="L275" title="All 4 branches covered.">            for (int i = 0; i &lt; chosen.length; i++) if (chosen[i]) {</span>
+<span class="fc" id="L276">                var edge = source.permittedEdges().get(i); matrix[edge.u()][edge.v()] = matrix[edge.v()][edge.u()] = 1;</span>
+            }
+            try {
+<span class="fc" id="L279">                var candidate = construct(source, snapshot(matrix, work), retained + 6L * GraphSupport.matrixCells(n), work, cancellation);</span>
+<span class="fc" id="L280">                admissible++;</span>
+<span class="fc bfc" id="L281" title="All 4 branches covered.">                if (best == null || work.sub(candidate.cost(), best.cost()).signum() &lt; 0) best = candidate;</span>
+<span class="fc" id="L282">            } catch (GraphSupport.Invalid ignored) {</span>
+                // Exact rejection concerns this graph; no budget stop is mistaken for infeasibility.
+<span class="fc" id="L284">            }</span>
+<span class="fc" id="L285">        }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

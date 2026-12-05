@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>RationalHornerPlan.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.approximation</a> &gt; <span class="el_source">RationalHornerPlan.java</span></div><h1>RationalHornerPlan.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.approximation;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.scalar.ExactRational;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
+
+/** A verified, reusable exact-rational matrix-vector Horner plan. This is not a floating-point contract. */
+public final class RationalHornerPlan {
+    private final PolynomialApproximationSearch.Problem source;
+    private final PolynomialApproximationSearch.Polynomial polynomial;
+    private final PolynomialApproximationSearch.Cost cost;
+
+    RationalHornerPlan(PolynomialApproximationSearch.Problem source,
+<span class="fc" id="L19">            PolynomialApproximationSearch.Polynomial polynomial, PolynomialApproximationSearch.Cost cost) {</span>
+<span class="fc" id="L20">        this.source = source;</span>
+<span class="fc" id="L21">        this.polynomial = polynomial;</span>
+<span class="fc" id="L22">        this.cost = cost;</span>
+<span class="fc" id="L23">    }</span>
+
+<span class="nc" id="L25">    public PolynomialApproximationSearch.Problem source() { return source; }</span>
+<span class="nc" id="L26">    public PolynomialApproximationSearch.Polynomial polynomial() { return polynomial; }</span>
+<span class="fc" id="L27">    public PolynomialApproximationSearch.Cost cost() { return cost; }</span>
+
+<span class="fc" id="L29">    public enum Status { APPLIED, OUTSIDE_DOMAIN, UNAVAILABLE }</span>
+<span class="fc" id="L30">    public record Application(Status status, String reason, long work, Optional&lt;List&lt;ExactRational&gt;&gt; value) {}</span>
+
+    /** Snapshots inputs, checks every matrix entry against the certified box, then executes p(A)v exactly. */
+    public Application apply(List&lt;List&lt;ExactRational&gt;&gt; matrix, List&lt;ExactRational&gt; vector,
+            IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L35">        Objects.requireNonNull(matrix);</span>
+<span class="fc" id="L36">        Objects.requireNonNull(vector);</span>
+<span class="fc" id="L37">        var work = new CertificateWork(limits, cancellation);</span>
+        try {
+<span class="fc" id="L39">            int n = source.domain().dimension();</span>
+<span class="fc" id="L40">            work.cells(ApproximationArithmetic.sourceCells(source) + polynomial.coefficients().size()</span>
+                + 4L * n * (n + 1L) + 8L * n + 32);
+<span class="fc" id="L42">            work.charge(1);</span>
+<span class="pc bpc" id="L43" title="2 of 4 branches missed.">            if (matrix.size() != n || vector.size() != n) return outside(&quot;INPUT_SHAPE&quot;, work);</span>
+<span class="fc" id="L44">            var ownedMatrix = new ArrayList&lt;List&lt;ExactRational&gt;&gt;(n);</span>
+<span class="fc" id="L45">            var ownedVector = new ArrayList&lt;ExactRational&gt;(n);</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">            for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L47">                var row = matrix.get(i);</span>
+<span class="pc bpc" id="L48" title="1 of 2 branches missed.">                if (row.size() != n) return outside(&quot;INPUT_SHAPE&quot;, work);</span>
+<span class="fc" id="L49">                var ownedRow = new ArrayList&lt;ExactRational&gt;(n);</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">                for (int j = 0; j &lt; n; j++) {</span>
+<span class="fc" id="L51">                    var value = work.check(row.get(j));</span>
+<span class="fc" id="L52">                    var interval = source.domain().entries().get(i).get(j);</span>
+<span class="fc" id="L53">                    work.check(interval.lower()); work.check(interval.upper());</span>
+<span class="pc bpc" id="L54" title="1 of 4 branches missed.">                    if (value.compareTo(interval.lower()) &lt; 0 || value.compareTo(interval.upper()) &gt; 0)</span>
+<span class="fc" id="L55">                        return outside(&quot;MATRIX_OUTSIDE_CERTIFIED_BOX&quot;, work);</span>
+<span class="fc" id="L56">                    ownedRow.add(value);</span>
+                }
+<span class="fc" id="L58">                ownedMatrix.add(List.copyOf(ownedRow));</span>
+<span class="fc" id="L59">                ownedVector.add(work.check(vector.get(i)));</span>
+            }
+<span class="fc" id="L61">            var accumulator = new ArrayList&lt;ExactRational&gt;(n);</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">            for (var value : ownedVector) accumulator.add(work.mul(polynomial.coefficients().getLast(), value));</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">            for (int degree = polynomial.degree() - 1; degree &gt;= 0; degree--) {</span>
+<span class="fc" id="L64">                var next = new ArrayList&lt;ExactRational&gt;(n);</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">                for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L66">                    var sum = work.mul(ownedMatrix.get(i).getFirst(), accumulator.getFirst());</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">                    for (int j = 1; j &lt; n; j++) sum = work.add(sum, work.mul(ownedMatrix.get(i).get(j), accumulator.get(j)));</span>
+<span class="fc" id="L68">                    next.add(work.add(sum, work.mul(polynomial.coefficients().get(degree), ownedVector.get(i))));</span>
+                }
+<span class="fc" id="L70">                accumulator = next;</span>
+            }
+<span class="fc" id="L72">            work.charge(n);</span>
+<span class="fc" id="L73">            return new Application(Status.APPLIED, &quot;EXACT_RATIONAL_APPLICATION&quot;, work.used(), Optional.of(List.copyOf(accumulator)));</span>
+<span class="fc" id="L74">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L75">            return new Application(Status.UNAVAILABLE, stop.getMessage(), work.used(), Optional.empty());</span>
+        }
+    }
+
+    private static Application outside(String reason, CertificateWork work) {
+<span class="fc" id="L80">        return new Application(Status.OUTSIDE_DOMAIN, reason, work.used(), Optional.empty());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

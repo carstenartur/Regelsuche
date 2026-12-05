@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ConditionalCountVerifier.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.sampling</a> &gt; <span class="el_source">ConditionalCountVerifier.java</span></div><h1>ConditionalCountVerifier.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.sampling;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.combinatorics.FiniteConstraintCounter;
+import de.regelsuche.math.algorithms.combinatorics.FiniteConstraintCounter.Problem;
+import de.regelsuche.math.algorithms.combinatorics.FiniteConstraintVerifier;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.math.algorithms.sampling.ConditionalCountSampler.Certificate;
+import de.regelsuche.math.algorithms.sampling.ConditionalCountSampler.Law;
+import java.math.BigInteger;
+import java.util.LinkedHashMap;
+import java.util.Objects;
+import java.util.function.BooleanSupplier;
+
+/** Independently checks each source-conditioned partition and the resulting rank interval; it does not certify RNG fairness. */
+public final class ConditionalCountVerifier {
+    private ConditionalCountVerifier() {}
+<span class="fc" id="L18">    public enum Status { VERIFIED, INVALID, UNAVAILABLE }</span>
+<span class="fc" id="L19">    public record Verification(Status status, String reason, long work) {</span>
+<span class="fc bfc" id="L20" title="All 2 branches covered.">        public boolean valid() { return status == Status.VERIFIED; }</span>
+    }
+
+    public static Verification verify(Law source, Certificate certificate, IterationLimits limits,
+            BooleanSupplier cancellation) {
+<span class="fc" id="L25">        Objects.requireNonNull(source); Objects.requireNonNull(certificate);</span>
+<span class="fc" id="L26">        var work = new CertificateWork(limits, cancellation);</span>
+        try {
+<span class="fc bfc" id="L28" title="All 2 branches covered.">            if (!SamplingSupport.sameLaw(source, certificate.source(), work)) throw new SamplingSupport.Invalid(&quot;SOURCE_MISMATCH&quot;);</span>
+<span class="fc" id="L29">            int n = source.problem().variableCount();</span>
+<span class="pc bpc" id="L30" title="1 of 2 branches missed.">            if (certificate.assignment().size() != n) throw new SamplingSupport.Invalid(&quot;ASSIGNMENT_SHAPE&quot;);</span>
+<span class="pc bpc" id="L31" title="1 of 2 branches missed.">            if (certificate.branches().size() != n - source.problem().fixed().size())</span>
+<span class="nc" id="L32">                throw new SamplingSupport.Invalid(&quot;BRANCH_COUNT&quot;);</span>
+<span class="fc" id="L33">            long retained = SamplingSupport.inspect(source, work) + 10L * n + 16</span>
+<span class="fc" id="L34">                + SamplingSupport.sampleCells(certificate, work);</span>
+<span class="fc" id="L35">            work.cells(retained);</span>
+<span class="fc" id="L36">            checkCount(source.problem(), certificate.total(), retained, work, cancellation);</span>
+<span class="fc" id="L37">            BigInteger parent = certificate.total().total();</span>
+<span class="pc bpc" id="L38" title="1 of 2 branches missed.">            if (parent.signum() &lt;= 0) throw new SamplingSupport.Invalid(&quot;NONPOSITIVE_TOTAL&quot;);</span>
+<span class="fc" id="L39">            work.check(certificate.rank()); work.check(certificate.firstRank()); work.check(certificate.mass());</span>
+<span class="pc bpc" id="L40" title="2 of 4 branches missed.">            if (certificate.rank().signum() &lt; 0 || certificate.rank().compareTo(parent) &gt;= 0)</span>
+<span class="nc" id="L41">                throw new SamplingSupport.Invalid(&quot;RANK_OUT_OF_RANGE&quot;);</span>
+<span class="fc" id="L42">            checkPath(source, certificate, retained, work, cancellation);</span>
+<span class="fc" id="L43">            var weight = SamplingSupport.weight(source.problem(), certificate.assignment(), work);</span>
+<span class="pc bpc" id="L44" title="2 of 4 branches missed.">            if (weight.signum() &lt;= 0 || !weight.equals(certificate.mass())) throw new SamplingSupport.Invalid(&quot;LEAF_WEIGHT&quot;);</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">            if (certificate.draw().isPresent()) checkDraw(certificate, work);</span>
+<span class="fc" id="L46">            work.charge(0);</span>
+<span class="fc" id="L47">            return new Verification(Status.VERIFIED, &quot;VERIFIED_INTERVAL_AND_PARTITIONS&quot;, work.used());</span>
+<span class="fc" id="L48">        } catch (SamplingSupport.Invalid invalid) {</span>
+<span class="fc" id="L49">            return new Verification(Status.INVALID, invalid.getMessage(), work.used());</span>
+<span class="fc" id="L50">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L51">            return new Verification(Status.UNAVAILABLE, stop.getMessage(), work.used());</span>
+        }
+    }
+
+    private static void checkPath(Law source, Certificate certificate, long retained, CertificateWork work,
+            BooleanSupplier cancellation) {
+<span class="fc" id="L57">        int n = source.problem().variableCount();</span>
+<span class="fc" id="L58">        var prefix = new LinkedHashMap&lt;&gt;(source.problem().fixed());</span>
+<span class="fc" id="L59">        work.charge(prefix.size());</span>
+<span class="fc" id="L60">        BigInteger first = BigInteger.ZERO, parent = certificate.total().total();</span>
+<span class="fc" id="L61">        int branchIndex = 0;</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">        for (int variable = 0; variable &lt; n; variable++) {</span>
+<span class="fc" id="L63">            work.charge(1);</span>
+<span class="fc" id="L64">            boolean bit = certificate.assignment().get(variable);</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">            if (source.problem().fixed().containsKey(variable)) {</span>
+<span class="pc bpc" id="L66" title="1 of 2 branches missed.">                if (bit != source.problem().fixed().get(variable)) throw new SamplingSupport.Invalid(&quot;FIXED_ASSIGNMENT_MISMATCH&quot;);</span>
+                continue;
+            }
+<span class="fc" id="L69">            var branch = certificate.branches().get(branchIndex++);</span>
+<span class="pc bpc" id="L70" title="1 of 2 branches missed.">            if (branch.variable() != variable) throw new SamplingSupport.Invalid(&quot;BRANCH_VARIABLE&quot;);</span>
+<span class="fc" id="L71">            prefix.put(variable, false); work.charge(prefix.size());</span>
+<span class="fc" id="L72">            checkCount(new Problem(n, source.problem().factors(), prefix), branch.whenFalse(), retained, work, cancellation);</span>
+<span class="fc" id="L73">            prefix.put(variable, true); work.charge(prefix.size());</span>
+<span class="fc" id="L74">            checkCount(new Problem(n, source.problem().factors(), prefix), branch.whenTrue(), retained, work, cancellation);</span>
+<span class="fc" id="L75">            var left = branch.whenFalse().total();</span>
+<span class="fc" id="L76">            var right = branch.whenTrue().total();</span>
+<span class="pc bpc" id="L77" title="1 of 2 branches missed.">            if (!SamplingSupport.add(left, right, work).equals(parent)) throw new SamplingSupport.Invalid(&quot;PARTITION_MASS&quot;);</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">            if (bit) first = SamplingSupport.add(first, left, work);</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">            parent = bit ? right : left;</span>
+<span class="fc" id="L80">            prefix.put(variable, bit);</span>
+<span class="fc" id="L81">            var end = SamplingSupport.add(first, parent, work);</span>
+<span class="pc bpc" id="L82" title="2 of 4 branches missed.">            if (certificate.rank().compareTo(first) &lt; 0 || certificate.rank().compareTo(end) &gt;= 0)</span>
+<span class="nc" id="L83">                throw new SamplingSupport.Invalid(&quot;RANK_BRANCH_MISMATCH&quot;);</span>
+        }
+<span class="pc bpc" id="L85" title="1 of 4 branches missed.">        if (!first.equals(certificate.firstRank()) || !parent.equals(certificate.mass()))</span>
+<span class="fc" id="L86">            throw new SamplingSupport.Invalid(&quot;INTERVAL_MISMATCH&quot;);</span>
+<span class="fc" id="L87">    }</span>
+
+    private static void checkCount(Problem source, FiniteConstraintCounter.Certificate certificate,
+            long retained, CertificateWork work, BooleanSupplier cancellation) {
+<span class="fc" id="L91">        var check = FiniteConstraintVerifier.verify(source, certificate, work.remainingLimits(retained), cancellation);</span>
+<span class="fc" id="L92">        work.chargeCompleted(check.work());</span>
+<span class="pc bpc" id="L93" title="1 of 2 branches missed.">        if (check.status() == FiniteConstraintVerifier.Status.UNAVAILABLE) throw new CertificateWork.Stop(check.reason());</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">        if (!check.valid()) throw new SamplingSupport.Invalid(&quot;COUNT_&quot; + check.reason());</span>
+<span class="fc" id="L95">    }</span>
+
+    private static void checkDraw(Certificate certificate, CertificateWork work) {
+<span class="fc" id="L98">        var draw = certificate.draw().orElseThrow();</span>
+<span class="fc" id="L99">        var total = certificate.total().total();</span>
+<span class="fc" id="L100">        int width = SamplingSupport.sub(total, BigInteger.ONE, work).bitLength();</span>
+<span class="pc bpc" id="L101" title="2 of 4 branches missed.">        if (draw.width() != width || draw.attempts().isEmpty()) throw new SamplingSupport.Invalid(&quot;RANDOM_DRAW_SHAPE&quot;);</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">        for (int i = 0; i &lt; draw.attempts().size(); i++) {</span>
+<span class="fc" id="L103">            var attempt = work.check(draw.attempts().get(i));</span>
+<span class="pc bpc" id="L104" title="2 of 4 branches missed.">            if (attempt.signum() &lt; 0 || attempt.bitLength() &gt; width) throw new SamplingSupport.Invalid(&quot;RANDOM_DRAW_BITS&quot;);</span>
+<span class="fc bfc" id="L105" title="All 2 branches covered.">            boolean accepted = attempt.compareTo(total) &lt; 0;</span>
+<span class="pc bpc" id="L106" title="1 of 4 branches missed.">            if (accepted != (i == draw.attempts().size() - 1)) throw new SamplingSupport.Invalid(&quot;RANDOM_REJECTION_TRACE&quot;);</span>
+        }
+<span class="fc bfc" id="L108" title="All 2 branches covered.">        if (!draw.attempts().getLast().equals(certificate.rank())) throw new SamplingSupport.Invalid(&quot;RANDOM_RANK_MISMATCH&quot;);</span>
+<span class="fc" id="L109">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

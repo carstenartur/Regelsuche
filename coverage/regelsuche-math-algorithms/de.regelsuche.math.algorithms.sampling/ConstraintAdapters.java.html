@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ConstraintAdapters.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.sampling</a> &gt; <span class="el_source">ConstraintAdapters.java</span></div><h1>ConstraintAdapters.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.sampling;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.combinatorics.FiniteConstraintCounter.Factor;
+import de.regelsuche.math.algorithms.combinatorics.FiniteConstraintCounter.Problem;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.math.algorithms.sampling.ConditionalCountSampler.Law;
+import de.regelsuche.math.algorithms.sampling.ConditionalCountSampler.Weighting;
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
+
+/** Checked Boolean encodings for prescribed-degree simple graphs and explicitly bounded integer margin tables. */
+public final class ConstraintAdapters {
+    private ConstraintAdapters() {}
+
+    public record Edge(int u, int v) {
+<span class="pc bpc" id="L23" title="2 of 4 branches missed.">        public Edge { if (u &lt; 0 || u &gt;= v) throw new IllegalArgumentException(&quot;EDGE_REQUIRES_U_LESS_THAN_V&quot;); }</span>
+    }
+
+    public record DegreeSource(int vertices, List&lt;Edge&gt; permittedEdges, List&lt;Integer&gt; degrees) {
+<span class="fc" id="L27">        public DegreeSource {</span>
+<span class="fc" id="L28">            permittedEdges = List.copyOf(permittedEdges); degrees = List.copyOf(degrees);</span>
+<span class="pc bpc" id="L29" title="2 of 4 branches missed.">            if (vertices &lt; 1 || degrees.size() != vertices) throw new IllegalArgumentException(&quot;DEGREE_SOURCE_SHAPE&quot;);</span>
+<span class="pc bpc" id="L30" title="2 of 6 branches missed.">            for (int degree : degrees) if (degree &lt; 0 || degree &gt;= vertices) throw new IllegalArgumentException(&quot;DEGREE_DOMAIN&quot;);</span>
+<span class="fc" id="L31">            var seen = new HashSet&lt;Edge&gt;();</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">            for (var edge : permittedEdges)</span>
+<span class="pc bpc" id="L33" title="2 of 4 branches missed.">                if (edge.v() &gt;= vertices || !seen.add(edge)) throw new IllegalArgumentException(&quot;INVALID_PERMITTED_EDGES&quot;);</span>
+<span class="fc" id="L34">        }</span>
+    }
+
+    public record DegreeEncoding(DegreeSource source, Law law) {
+<span class="fc" id="L38">        public DegreeEncoding { Objects.requireNonNull(source); Objects.requireNonNull(law); }</span>
+    }
+
+    /** A structural zero is explicitly [0,0]; upper bounds are part of the null law. */
+    public record CellBounds(int lower, int upper) {
+<span class="pc bpc" id="L43" title="2 of 4 branches missed.">        public CellBounds { if (lower &lt; 0 || upper &lt; lower) throw new IllegalArgumentException(&quot;CELL_BOUNDS&quot;); }</span>
+    }
+
+    public record TableSource(List&lt;Integer&gt; rowTotals, List&lt;Integer&gt; columnTotals, List&lt;List&lt;CellBounds&gt;&gt; bounds) {
+<span class="fc" id="L47">        public TableSource {</span>
+<span class="fc" id="L48">            rowTotals = List.copyOf(rowTotals); columnTotals = List.copyOf(columnTotals);</span>
+<span class="pc bpc" id="L49" title="3 of 6 branches missed.">            if (rowTotals.isEmpty() || columnTotals.isEmpty() || bounds.size() != rowTotals.size())</span>
+<span class="nc" id="L50">                throw new IllegalArgumentException(&quot;TABLE_SHAPE&quot;);</span>
+<span class="pc bpc" id="L51" title="1 of 4 branches missed.">            for (int total : rowTotals) if (total &lt; 0) throw new IllegalArgumentException(&quot;NEGATIVE_MARGIN&quot;);</span>
+<span class="pc bpc" id="L52" title="1 of 4 branches missed.">            for (int total : columnTotals) if (total &lt; 0) throw new IllegalArgumentException(&quot;NEGATIVE_MARGIN&quot;);</span>
+<span class="fc" id="L53">            var rows = new ArrayList&lt;List&lt;CellBounds&gt;&gt;();</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">            for (var row : bounds) {</span>
+<span class="pc bpc" id="L55" title="1 of 2 branches missed.">                if (row.size() != columnTotals.size()) throw new IllegalArgumentException(&quot;TABLE_SHAPE&quot;);</span>
+<span class="fc" id="L56">                rows.add(List.copyOf(row));</span>
+<span class="fc" id="L57">            }</span>
+<span class="fc" id="L58">            bounds = List.copyOf(rows);</span>
+<span class="fc" id="L59">        }</span>
+    }
+
+    /** Binary value is sum(2^k x[firstVariable+k]); cells are ordered by row, then column. */
+<span class="fc" id="L63">    public record BitCell(int firstVariable, int width) {}</span>
+    public record TableEncoding(TableSource source, Law law, List&lt;BitCell&gt; cells) {
+<span class="fc" id="L65">        public TableEncoding { Objects.requireNonNull(source); Objects.requireNonNull(law); cells = List.copyOf(cells); }</span>
+    }
+
+<span class="fc" id="L68">    public record Result&lt;T&gt;(boolean verified, String reason, long work, Optional&lt;T&gt; encoding) {}</span>
+
+    public static Result&lt;DegreeEncoding&gt; degrees(DegreeSource source, IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L71">        Objects.requireNonNull(source);</span>
+<span class="fc" id="L72">        var work = new CertificateWork(limits, cancellation);</span>
+        try {
+<span class="fc" id="L74">            long retained = 5L * source.permittedEdges().size() + 4L * source.vertices() + 8;</span>
+<span class="fc" id="L75">            work.cells(retained); work.charge(retained);</span>
+<span class="fc" id="L76">            var factors = new ArrayList&lt;Factor&gt;();</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">            for (int vertex = 0; vertex &lt; source.vertices(); vertex++) {</span>
+<span class="fc" id="L78">                var scope = new ArrayList&lt;Integer&gt;();</span>
+<span class="fc" id="L79">                var coefficients = new ArrayList&lt;Long&gt;();</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">                for (int edge = 0; edge &lt; source.permittedEdges().size(); edge++) {</span>
+<span class="fc" id="L81">                    work.charge(1); var endpoints = source.permittedEdges().get(edge);</span>
+<span class="fc bfc" id="L82" title="All 4 branches covered.">                    if (endpoints.u() == vertex || endpoints.v() == vertex) {</span>
+<span class="fc" id="L83">                        work.cells(retained + 2L * scope.size() + 2); scope.add(edge); coefficients.add(1L);</span>
+                    }
+                }
+<span class="fc" id="L86">                var factor = factor(scope, coefficients, source.degrees().get(vertex), source.degrees().get(vertex), retained, work);</span>
+<span class="fc" id="L87">                factors.add(factor); retained += 2L * factor.values().size() + 3L * scope.size() + 2;</span>
+<span class="fc" id="L88">                work.cells(retained);</span>
+            }
+<span class="fc" id="L90">            work.charge(factors.size());</span>
+<span class="fc" id="L91">            var encoding = new DegreeEncoding(source, new Law(new Problem(source.permittedEdges().size(), factors, Map.of()), Weighting.UNIFORM_FEASIBLE));</span>
+<span class="fc" id="L92">            var checked = ConstraintAdapterVerifier.verifyDegrees(source, encoding, work.remainingLimits(retained), cancellation);</span>
+<span class="fc" id="L93">            work.chargeCompleted(checked.work());</span>
+<span class="fc" id="L94">            require(checked);</span>
+<span class="fc" id="L95">            work.charge(0);</span>
+<span class="fc" id="L96">            return new Result&lt;&gt;(true, &quot;VERIFIED_DEGREE_ENCODING&quot;, work.used(), Optional.of(encoding));</span>
+<span class="nc" id="L97">        } catch (CertificateWork.Stop stop) {</span>
+<span class="nc" id="L98">            return new Result&lt;&gt;(false, stop.getMessage(), work.used(), Optional.empty());</span>
+        }
+    }
+
+    public static Result&lt;TableEncoding&gt; fixedMargins(TableSource source, IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L103">        Objects.requireNonNull(source);</span>
+<span class="fc" id="L104">        var work = new CertificateWork(limits, cancellation);</span>
+        try {
+<span class="fc" id="L106">            int rows = source.rowTotals().size(), columns = source.columnTotals().size();</span>
+<span class="fc" id="L107">            long retained = 12L * rows * columns + 4L * (rows + columns) + 8;</span>
+<span class="fc" id="L108">            work.cells(retained); work.charge(retained);</span>
+<span class="fc" id="L109">            var cells = new ArrayList&lt;BitCell&gt;();</span>
+<span class="fc" id="L110">            int variables = 0;</span>
+<span class="fc bfc" id="L111" title="All 4 branches covered.">            for (var row : source.bounds()) for (var bounds : row) {</span>
+<span class="fc" id="L112">                int width = Integer.SIZE - Integer.numberOfLeadingZeros(bounds.upper());</span>
+<span class="fc" id="L113">                work.cells(retained + variables + width);</span>
+<span class="fc" id="L114">                cells.add(new BitCell(variables, width)); variables += width;</span>
+<span class="fc" id="L115">            }</span>
+<span class="fc" id="L116">            retained += 4L * variables;</span>
+<span class="fc" id="L117">            work.cells(retained);</span>
+<span class="fc" id="L118">            var factors = new ArrayList&lt;Factor&gt;();</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">            for (int cell = 0; cell &lt; cells.size(); cell++) {</span>
+<span class="fc" id="L120">                var scope = new ArrayList&lt;Integer&gt;(); var coefficients = new ArrayList&lt;Long&gt;();</span>
+<span class="fc" id="L121">                append(cells.get(cell), scope, coefficients, work);</span>
+<span class="fc" id="L122">                var bounds = source.bounds().get(cell / columns).get(cell % columns);</span>
+<span class="fc" id="L123">                var factor = factor(scope, coefficients, bounds.lower(), bounds.upper(), retained, work);</span>
+<span class="fc" id="L124">                factors.add(factor); retained += 2L * factor.values().size() + 3L * scope.size() + 2; work.cells(retained);</span>
+            }
+<span class="fc bfc" id="L126" title="All 2 branches covered.">            for (int row = 0; row &lt; rows; row++) {</span>
+<span class="fc" id="L127">                var scope = new ArrayList&lt;Integer&gt;(); var coefficients = new ArrayList&lt;Long&gt;();</span>
+<span class="fc bfc" id="L128" title="All 2 branches covered.">                for (int column = 0; column &lt; columns; column++) append(cells.get(row * columns + column), scope, coefficients, work);</span>
+<span class="fc" id="L129">                var factor = factor(scope, coefficients, source.rowTotals().get(row), source.rowTotals().get(row), retained, work);</span>
+<span class="fc" id="L130">                factors.add(factor); retained += 2L * factor.values().size() + 3L * scope.size() + 2; work.cells(retained);</span>
+            }
+<span class="fc bfc" id="L132" title="All 2 branches covered.">            for (int column = 0; column &lt; columns; column++) {</span>
+<span class="fc" id="L133">                var scope = new ArrayList&lt;Integer&gt;(); var coefficients = new ArrayList&lt;Long&gt;();</span>
+<span class="fc bfc" id="L134" title="All 2 branches covered.">                for (int row = 0; row &lt; rows; row++) append(cells.get(row * columns + column), scope, coefficients, work);</span>
+<span class="fc" id="L135">                var factor = factor(scope, coefficients, source.columnTotals().get(column), source.columnTotals().get(column), retained, work);</span>
+<span class="fc" id="L136">                factors.add(factor); retained += 2L * factor.values().size() + 3L * scope.size() + 2; work.cells(retained);</span>
+            }
+<span class="fc" id="L138">            work.charge(factors.size() + cells.size());</span>
+<span class="fc" id="L139">            var encoding = new TableEncoding(source, new Law(new Problem(variables, factors, Map.of()), Weighting.UNIFORM_FEASIBLE), cells);</span>
+<span class="fc" id="L140">            var checked = ConstraintAdapterVerifier.verifyTable(source, encoding, work.remainingLimits(retained), cancellation);</span>
+<span class="fc" id="L141">            work.chargeCompleted(checked.work()); require(checked); work.charge(0);</span>
+<span class="fc" id="L142">            return new Result&lt;&gt;(true, &quot;VERIFIED_BOUNDED_MARGIN_ENCODING&quot;, work.used(), Optional.of(encoding));</span>
+<span class="fc" id="L143">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L144">            return new Result&lt;&gt;(false, stop.getMessage(), work.used(), Optional.empty());</span>
+        }
+    }
+
+    /** Bounded representation conversion, after independent source-to-factor and sample verification. */
+    public static Result&lt;List&lt;List&lt;Integer&gt;&gt;&gt; decodeTable(TableEncoding encoding, ConditionalCountSampler.Certificate sample,
+            IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L151">        var work = new CertificateWork(limits, cancellation);</span>
+        try {
+<span class="fc" id="L153">            long retained = SamplingSupport.inspect(encoding.law(), work) + 8L * encoding.cells().size() + 8</span>
+<span class="fc" id="L154">                + SamplingSupport.sampleCells(sample, work);</span>
+<span class="fc" id="L155">            work.cells(retained);</span>
+<span class="fc" id="L156">            var adapter = ConstraintAdapterVerifier.verifyTable(encoding.source(), encoding, work.remainingLimits(retained), cancellation);</span>
+<span class="fc" id="L157">            work.chargeCompleted(adapter.work());</span>
+<span class="pc bpc" id="L158" title="1 of 2 branches missed.">            if (!adapter.valid()) return new Result&lt;&gt;(false, adapter.reason(), work.used(), Optional.empty());</span>
+<span class="fc" id="L159">            var checked = ConditionalCountVerifier.verify(encoding.law(), sample, work.remainingLimits(retained), cancellation);</span>
+<span class="fc" id="L160">            work.chargeCompleted(checked.work());</span>
+<span class="pc bpc" id="L161" title="1 of 2 branches missed.">            if (!checked.valid()) return new Result&lt;&gt;(false, checked.reason(), work.used(), Optional.empty());</span>
+<span class="fc" id="L162">            var decoded = decodeCells(encoding, sample.assignment(), retained, work);</span>
+<span class="fc" id="L163">            return new Result&lt;&gt;(true, &quot;VERIFIED_DECODED_TABLE&quot;, work.used(), Optional.of(decoded));</span>
+<span class="nc" id="L164">        } catch (SamplingSupport.Invalid | CertificateWork.Stop stop) {</span>
+<span class="nc" id="L165">            return new Result&lt;&gt;(false, stop.getMessage(), work.used(), Optional.empty());</span>
+        }
+    }
+
+    private static List&lt;List&lt;Integer&gt;&gt; decodeCells(TableEncoding encoding, List&lt;Boolean&gt; assignment,
+            long retained, CertificateWork work) {
+<span class="fc" id="L171">        int rows = encoding.source().rowTotals().size(), columns = encoding.source().columnTotals().size();</span>
+<span class="fc" id="L172">        var decoded = new ArrayList&lt;List&lt;Integer&gt;&gt;(rows);</span>
+<span class="fc" id="L173">        var totals = new long[columns];</span>
+<span class="fc" id="L174">        work.cells(retained + columns + 2L * rows * columns);</span>
+<span class="fc bfc" id="L175" title="All 2 branches covered.">        for (int row = 0; row &lt; rows; row++) decoded.add(decodeRow(encoding, assignment, row, totals, work));</span>
+<span class="fc bfc" id="L176" title="All 2 branches covered.">        for (int column = 0; column &lt; columns; column++) {</span>
+<span class="fc" id="L177">            work.charge(1);</span>
+<span class="pc bpc" id="L178" title="1 of 2 branches missed.">            if (totals[column] != encoding.source().columnTotals().get(column)) throw new IllegalStateException(&quot;DECODED_COLUMN_MARGIN&quot;);</span>
+        }
+<span class="fc" id="L180">        work.charge(rows);</span>
+<span class="fc" id="L181">        return List.copyOf(decoded);</span>
+    }
+
+    private static List&lt;Integer&gt; decodeRow(TableEncoding encoding, List&lt;Boolean&gt; assignment, int row,
+            long[] totals, CertificateWork work) {
+<span class="fc" id="L186">        int columns = totals.length;</span>
+<span class="fc" id="L187">        var values = new ArrayList&lt;Integer&gt;(columns);</span>
+<span class="fc" id="L188">        long total = 0;</span>
+<span class="fc bfc" id="L189" title="All 2 branches covered.">        for (int column = 0; column &lt; columns; column++) {</span>
+<span class="fc" id="L190">            var cell = encoding.cells().get(row * columns + column);</span>
+<span class="fc" id="L191">            int value = 0;</span>
+<span class="fc bfc" id="L192" title="All 2 branches covered.">            for (int bit = 0; bit &lt; cell.width(); bit++) {</span>
+<span class="fc bfc" id="L193" title="All 2 branches covered.">                work.charge(1); if (assignment.get(cell.firstVariable() + bit)) value |= 1 &lt;&lt; bit;</span>
+            }
+<span class="fc" id="L195">            var bounds = encoding.source().bounds().get(row).get(column);</span>
+<span class="pc bpc" id="L196" title="2 of 4 branches missed.">            if (value &lt; bounds.lower() || value &gt; bounds.upper()) throw new IllegalStateException(&quot;DECODED_CELL_BOUNDS&quot;);</span>
+<span class="fc" id="L197">            values.add(value); total += value; totals[column] += value;</span>
+        }
+<span class="pc bpc" id="L199" title="1 of 2 branches missed.">        if (total != encoding.source().rowTotals().get(row)) throw new IllegalStateException(&quot;DECODED_ROW_MARGIN&quot;);</span>
+<span class="fc" id="L200">        work.charge(columns);</span>
+<span class="fc" id="L201">        return List.copyOf(values);</span>
+    }
+
+    private static void append(BitCell cell, List&lt;Integer&gt; scope, List&lt;Long&gt; coefficients, CertificateWork work) {
+<span class="fc bfc" id="L205" title="All 2 branches covered.">        if (scope.size() + cell.width() &gt; 20) throw new CertificateWork.Stop(&quot;WIDTH_LIMIT&quot;);</span>
+<span class="fc bfc" id="L206" title="All 2 branches covered.">        for (int bit = 0; bit &lt; cell.width(); bit++) { work.charge(1); scope.add(cell.firstVariable() + bit); coefficients.add(1L &lt;&lt; bit); }</span>
+<span class="fc" id="L207">    }</span>
+
+    private static Factor factor(List&lt;Integer&gt; scope, List&lt;Long&gt; coefficients, long lower, long upper,
+            long retained, CertificateWork work) {
+<span class="pc bpc" id="L211" title="1 of 2 branches missed.">        if (scope.size() &gt; 20) throw new CertificateWork.Stop(&quot;WIDTH_LIMIT&quot;);</span>
+<span class="fc" id="L212">        int size = 1 &lt;&lt; scope.size();</span>
+<span class="fc" id="L213">        work.cells(retained + 2L * size + 4L * scope.size() + 2);</span>
+<span class="fc" id="L214">        var values = new ArrayList&lt;BigInteger&gt;(size);</span>
+<span class="fc bfc" id="L215" title="All 2 branches covered.">        for (int mask = 0; mask &lt; size; mask++) {</span>
+<span class="fc" id="L216">            long value = 0;</span>
+<span class="fc bfc" id="L217" title="All 2 branches covered.">            for (int bit = 0; bit &lt; scope.size(); bit++) {</span>
+<span class="fc bfc" id="L218" title="All 2 branches covered.">                work.charge(1); if ((mask &amp; (1 &lt;&lt; bit)) != 0) value += coefficients.get(bit);</span>
+            }
+<span class="fc bfc" id="L220" title="All 4 branches covered.">            work.charge(1); values.add(value &gt;= lower &amp;&amp; value &lt;= upper ? BigInteger.ONE : BigInteger.ZERO);</span>
+        }
+<span class="fc" id="L222">        work.charge(2L * size + scope.size());</span>
+<span class="fc" id="L223">        return new Factor(scope, values);</span>
+    }
+
+    private static void require(ConstraintAdapterVerifier.Verification checked) {
+<span class="pc bpc" id="L227" title="1 of 2 branches missed.">        if (checked.status() == ConstraintAdapterVerifier.Status.UNAVAILABLE) throw new CertificateWork.Stop(checked.reason());</span>
+<span class="pc bpc" id="L228" title="1 of 2 branches missed.">        if (!checked.valid()) throw new IllegalStateException(&quot;ADAPTER_REJECTED: &quot; + checked.reason());</span>
+<span class="fc" id="L229">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

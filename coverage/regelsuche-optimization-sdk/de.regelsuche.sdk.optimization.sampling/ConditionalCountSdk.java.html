@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ConditionalCountSdk.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-optimization-sdk</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.sdk.optimization.sampling</a> &gt; <span class="el_source">ConditionalCountSdk.java</span></div><h1>ConditionalCountSdk.java</h1><pre class="source lang-java linenums">package de.regelsuche.sdk.optimization.sampling;
+
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.math.algorithms.sampling.ConditionalCountSampler;
+import de.regelsuche.math.algorithms.sampling.ConditionalCountVerifier;
+import de.regelsuche.math.algorithms.sampling.ConstraintAdapterVerifier;
+import de.regelsuche.math.algorithms.sampling.ConstraintAdapters;
+import de.regelsuche.sdk.optimization.CancellationToken;
+import de.regelsuche.sdk.optimization.OptimizationBudget;
+import java.math.BigInteger;
+import java.util.List;
+import java.util.function.BooleanSupplier;
+
+/** Typed finite-law rank, sample, and checked adapter entry points. Candidate budget counts conditional-counter invocations. */
+public final class ConditionalCountSdk {
+    private ConditionalCountSdk() {}
+
+    public static ConditionalCountSampler.Result sample(ConditionalCountSampler.Law law, BooleanSupplier randomBit,
+            OptimizationBudget budget, CancellationToken cancellation) {
+<span class="fc" id="L20">        return ConditionalCountSampler.sample(law, randomBit, budget.maximumCandidates(), limits(budget), cancellation::isCancelled);</span>
+    }
+
+    public static ConditionalCountSampler.Result unrank(ConditionalCountSampler.Law law, BigInteger rank,
+            OptimizationBudget budget, CancellationToken cancellation) {
+<span class="fc" id="L25">        return ConditionalCountSampler.unrank(law, rank, budget.maximumCandidates(), limits(budget), cancellation::isCancelled);</span>
+    }
+
+    public static ConditionalCountSampler.Result rank(ConditionalCountSampler.Law law, List&lt;Boolean&gt; assignment,
+            OptimizationBudget budget, CancellationToken cancellation) {
+<span class="fc" id="L30">        return ConditionalCountSampler.rank(law, assignment, budget.maximumCandidates(), limits(budget), cancellation::isCancelled);</span>
+    }
+
+    public static ConditionalCountVerifier.Verification verify(ConditionalCountSampler.Law law,
+            ConditionalCountSampler.Certificate certificate, OptimizationBudget budget, CancellationToken cancellation) {
+<span class="fc" id="L35">        return ConditionalCountVerifier.verify(law, certificate, limits(budget), cancellation::isCancelled);</span>
+    }
+
+    public static ConstraintAdapters.Result&lt;ConstraintAdapters.DegreeEncoding&gt; degrees(ConstraintAdapters.DegreeSource source,
+            OptimizationBudget budget, CancellationToken cancellation) {
+<span class="fc" id="L40">        return ConstraintAdapters.degrees(source, limits(budget), cancellation::isCancelled);</span>
+    }
+
+    public static ConstraintAdapters.Result&lt;ConstraintAdapters.TableEncoding&gt; fixedMargins(ConstraintAdapters.TableSource source,
+            OptimizationBudget budget, CancellationToken cancellation) {
+<span class="fc" id="L45">        return ConstraintAdapters.fixedMargins(source, limits(budget), cancellation::isCancelled);</span>
+    }
+
+    public static ConstraintAdapterVerifier.Verification verifyDegrees(ConstraintAdapters.DegreeSource source,
+            ConstraintAdapters.DegreeEncoding encoding, OptimizationBudget budget, CancellationToken cancellation) {
+<span class="fc" id="L50">        return ConstraintAdapterVerifier.verifyDegrees(source, encoding, limits(budget), cancellation::isCancelled);</span>
+    }
+
+    public static ConstraintAdapterVerifier.Verification verifyTable(ConstraintAdapters.TableSource source,
+            ConstraintAdapters.TableEncoding encoding, OptimizationBudget budget, CancellationToken cancellation) {
+<span class="fc" id="L55">        return ConstraintAdapterVerifier.verifyTable(source, encoding, limits(budget), cancellation::isCancelled);</span>
+    }
+
+    public static ConstraintAdapters.Result&lt;List&lt;List&lt;Integer&gt;&gt;&gt; decodeTable(ConstraintAdapters.TableEncoding encoding,
+            ConditionalCountSampler.Certificate sample, OptimizationBudget budget, CancellationToken cancellation) {
+<span class="fc" id="L60">        return ConstraintAdapters.decodeTable(encoding, sample, limits(budget), cancellation::isCancelled);</span>
+    }
+
+    private static IterationLimits limits(OptimizationBudget budget) {
+<span class="fc" id="L64">        return new IterationLimits(budget.maximumWork(), budget.maximumStates(), budget.timeoutMillis());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
