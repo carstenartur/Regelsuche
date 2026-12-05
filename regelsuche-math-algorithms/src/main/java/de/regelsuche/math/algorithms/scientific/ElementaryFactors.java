@@ -23,24 +23,30 @@ final class ElementaryFactors {
     static List<Factor> forFeatures(int features) {
         var result = new ArrayList<Factor>();
         for (int i = 0; i < features; i++) {
-            int index = i;
-            transform(result, new Factor("x" + i, 1, row -> row[index]), OPERATIONS);
-            for (int j = i + 1; j < features; j++) {
-                pair(result, i, j, "+", (a, b) -> a + b);
-                pair(result, i, j, "-", (a, b) -> a - b);
-                pair(result, i, j, "*", (a, b) -> a * b);
-                pair(result, i, j, "/", (a, b) -> a / b);
-                pair(result, j, i, "/", (a, b) -> a / b);
-            }
+            addAxis(result, i);
+            for (int j = i + 1; j < features; j++) addPair(result, i, j, false);
         }
         return result;
     }
 
-    private static void pair(List<Factor> result, int i, int j, String operator, DoubleBinaryOperator value) {
-        Factor argument = new Factor("(x" + i + operator + "x" + j + ")", 3,
+    static void addAxis(List<Factor> result, int i) {
+        transform(result, new Factor("x" + i, 1, row -> row[i]), OPERATIONS);
+    }
+
+    static void addPair(List<Factor> result, int i, int j, boolean includeArguments) {
+        var arguments = List.of(pair(i, j, "+", (a, b) -> a + b),
+                pair(i, j, "-", (a, b) -> a - b), pair(i, j, "*", (a, b) -> a * b),
+                pair(i, j, "/", (a, b) -> a / b), pair(j, i, "/", (a, b) -> a / b));
+        if (includeArguments) result.addAll(arguments);
+        for (Factor argument : arguments) {
+            transform(result, argument, OPERATIONS);
+            transform(result, argument, PAIR_SHIFTS);
+        }
+    }
+
+    private static Factor pair(int i, int j, String operator, DoubleBinaryOperator value) {
+        return new Factor("(x" + i + operator + "x" + j + ")", 3,
                 row -> value.applyAsDouble(row[i], row[j]));
-        transform(result, argument, OPERATIONS);
-        transform(result, argument, PAIR_SHIFTS);
     }
 
     private static void transform(List<Factor> result, Factor argument, List<Operation> operations) {

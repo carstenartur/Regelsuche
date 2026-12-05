@@ -18,6 +18,7 @@ strukturellen Aufgaben, kumulativem Lernen und geprüften Rechenoptimierungen.
 [Demo starten](#schnellstart) ·
 [Sophie-Germain faktorisieren](#sophie-germain-in-der-workbench-faktorisieren) ·
 [Paarsummen optimieren](#einen-ein-pass-algorithmus-aus-einer-paarsumme-herleiten) ·
+[Wissenschaftliche Gleichungen aus Messreihen suchen](docs/java-discovery-sdk.md#wissenschaftliche-gleichungen-aus-messreihen-suchen) ·
 [Ergebnisse ansehen](docs/demo-gallery.md) ·
 [Ersten Rechenweg untersuchen](#erster-ablauf-einen-rechenweg-verstehen) ·
 [Forschungsverfahren und Ergebnisse](#lernen-muss-sich-auf-unbekannten-fällen-auszahlen) ·
@@ -34,6 +35,7 @@ trennt Quellcode, Release, Workbench und Consumer-Stand.
 | Zielgruppe | Unterstützter Einstieg | Ergebnis |
 | --- | --- | --- |
 | Lernende und Lehrende | Ausdruck eingeben, Herleitungen vergleichen, einen Weg im Replay prüfen | nachvollziehbare Zwischenschritte mit Annahmen; Markdown- oder LaTeX-Export |
+| Forschende mit numerischen Messreihen | Aus Eingangsgrößen und Zielwerten Formeln bestimmen, Vorhersagen auf zurückgehaltenen Reihen vergleichen und eine unterscheidende Zusatzmessung planen | [Java-25-SDK im Quellstand](docs/java-discovery-sdk.md#wissenschaftliche-gleichungen-aus-messreihen-suchen) · [LLM-SRBench, Ergebnisse und Grenzen](docs/research/strategies.md#wissenschaftliche-gleichungen-aus-mehreren-messgrößen) |
 | Forschende zu symbolischer Suche und Regelwiederverwendung | Suchverfahren und gelernte Strategien auf getrennten Aufgaben unter vergleichbaren Budgets untersuchen | prüfbare Suchpfade, Arbeitsbilanzen und auch negative Ergebnisse |
 | Java-Entwicklerinnen und -Entwickler | Regeln, Suchprogramme oder eigene Discovery-Domänen über das SDK einbinden | headless ausführbare Erweiterungen mit expliziten Budgets und Evidence |
 | Entwickelnde von Quellcodeanalysen und Refactorings | typisierte Rechenmodelle an das Optimierungs-SDK übergeben | mathematisch geprüfte Kandidaten und Rechenpläne für einen Quelladapter |

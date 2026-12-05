@@ -64,6 +64,17 @@ consumer. Zero resolved stage artifacts reject that mode. The default
 property override. The strict current published Central qualification above
 and historical ZIP qualification are unchanged. This distinction is intentional:
 a filtered-source pass is not a new uncached Central connectivity observation.
+The staging build also invokes the pinned standalone-consumer-only plugin help
+goals (dependency 3.8.1 and exec 3.5.0), which resolve the plugin realms into
+the producer stage before the filtered snapshot. The workflow retains this
+separate Maven log. This is dependency preparation, not consumer acceptance;
+both consumers still start with separate empty local repositories and execute
+their actual Maven lifecycles, tests and CLI. Cache scope v3 keeps the complete
+newly qualified stage on success; v2 is a bootstrap fallback, not proof of
+consumer dependency completeness. The original failure on the prior stage
+contained 493 external release artifacts but neither of these two plugin
+coordinates; the first consumer failed to resolve dependency 3.8.1 from the
+stage and Central returned HTTP 429.
 This qualifies local archive consumption, not publication or a Sandbox source rewrite.
 
 ## Historical 0.5.2 inputs and isolation

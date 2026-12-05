@@ -1,12 +1,13 @@
 # Java Discovery SDK
 
-Das Discovery SDK richtet sich an Mathematikstudierende und Entwickler, die
-eine eigene endliche oder budgetierte Suchdomäne formulieren möchten, ohne
-Webanwendung, Spring oder Persistenz zu übernehmen.
+Das Java-SDK lässt sich ohne Webanwendung, Spring oder Persistenz verwenden.
+Es bietet einen Builder für eigene Suchdomänen. Wer zu gemessenen Eingangsgrößen und
+Zielwerten eine Formel sucht, kann direkt die Gleichungssuche aufrufen.
+[Wissenschaftliche Gleichungen aus Messreihen suchen](#wissenschaftliche-gleichungen-aus-messreihen-suchen)
 
 ## Verantwortungsgrenze
 
-Regelsuche übernimmt:
+Für eine mit dem Builder definierte Domäne übernimmt Regelsuche:
 
 - deterministische Best-First-Ausführung und kanonische Deduplizierung;
 - harte Such- und Gegenbeispielbudgets;
@@ -22,24 +23,30 @@ Weiterführend: [15-Minuten-Quickstart](java-sdk-quickstart.md), [Domain-Tutoria
 
 ## Abhängigkeit
 
-Der bevorzugte externe Einstieg verwendet das veröffentlichte
-[SDK-ZIP 0.5.2 und einen eigenständigen Maven-Consumer](java-sdk-quickstart.md).
-Das ZIP enthält das Maven-Repository; ein Regelsuche-Source-Build ist nicht nötig.
-Die Koordinate der Discovery-Fassade lautet:
+Für veröffentlichte Discovery-Funktionen ist die Maven-Central-Koordinate
+`io.github.carstenartur:regelsuche-discovery-sdk:0.5.4`. Die Java-Pakete beginnen mit
+`de.regelsuche`. Der [SDK-Quickstart](java-sdk-quickstart.md) beschreibt die BOM und
+den Betrieb aus einem vollständigen SDK-Archiv. Bei einem älteren Archiv gelten die
+mitgelieferten Koordinaten, Javadocs und API-Revisionen.
 
-```text
-de.regelsuche:regelsuche-discovery-sdk:0.5.2
+Für die hier beschriebene wissenschaftliche Gleichungssuche benötigt ein Consumer
+den Quellstand `0.5.5-SNAPSHOT`. Im Regelsuche-Hauptverzeichnis installiert der folgende
+Befehl mit JDK 25 und Maven 3.9.9 oder neuer aus der 3.x-Linie das SDK und seine
+Regelsuche-Abhängigkeiten im lokalen Maven-Repository.
+
+```bash
+mvn -pl regelsuche-discovery-sdk -am install
 ```
 
-Die Produktversion wird über `de.regelsuche:regelsuche-bom:0.5.2` fixiert.
-Für eigene Regeln ergänzt der Consumer `regelsuche-plugin-api`. Die vollständige
-Maven-Konfiguration steht im [ausführbaren Beispiel](../examples/external-consumers/hello-rule-java25/).
-Für Gradle enthalten die veröffentlichten Beispiele exklusive Repositoryregeln
-für `de.regelsuche`; Fremdabhängigkeiten kommen weiterhin aus Central.
+Das externe Maven-Projekt bindet die Fassade über diese Abhängigkeit ein.
 
-Die folgenden Builder-/SPI-Beschreibungen gelten für den aktuellen Quellstand.
-Für 0.5.2 sind dessen mitgelieferte Javadocs und API-Revisionen verbindlich;
-neuere `0.5.3-SNAPSHOT`-Funktionen sind nicht rückwirkend veröffentlicht.
+```xml
+<dependency>
+  <groupId>io.github.carstenartur</groupId>
+  <artifactId>regelsuche-discovery-sdk</artifactId>
+  <version>0.5.5-SNAPSHOT</version>
+</dependency>
+```
 
 Die Checkout-Prüfung baut das Beispiel aus einer frischen Kopie außerhalb des
 Multi-Projekts und mit einem leeren eigenen `GRADLE_USER_HOME`. Interne
@@ -148,8 +155,9 @@ Weitere Prüfungen decken Gegenbeispielanzahl, ausgeführte Ressourcen,
 
 ## Wissenschaftliche Gleichungen aus Messreihen suchen
 
-Der aktuelle Quellstand bietet einen numerischen Einstieg für Java 25. Eine Zeile enthält
-alle Eingangsgrößen einer Beobachtung. Der Zielvektor enthält den zugehörigen Messwert.
+Der Aufruf ist im oben beschriebenen Java-25-Quellstand verfügbar. Jede Zeile enthält
+die Eingangsgrößen einer Beobachtung. Der Zielvektor enthält pro Zeile einen Messwert.
+Das Beispiel verwendet die Fassade `de.regelsuche.sdk.discovery.RegelsucheDiscovery`.
 
 ```java
 var result = RegelsucheDiscovery.discoverEquations(trainingInputs, trainingTargets);
@@ -168,7 +176,6 @@ Mit `result.parsimonious()` erhält man eine nach dem gepaarten Validierungsverg
 einfache Alternative. Die Suche gibt empirische Hypothesen, zwei Validierungsfehler und gegebenenfalls eine zusätzliche
 Messung zurück. Wenn mehrere Beobachtungen zu einer Messreihe gehören, hält der Aufruf
 `discoverEquations(trainingInputs, trainingTargets, seriesIds)` ganze Serien zurück.
-Die Beispiele oben verwenden die neue Fassade im Quellstand ab dieser Änderung.
 Mit `result.coefficientComparisons()` lässt sich eine vermutete Beziehung zwischen Koeffizienten prüfen.
 Jeder Eintrag enthält die eingeschränkte Formel und genau die frei angepasste Formel, aus der sie
 abgeleitet wurde. Die Fehler beider Formeln stammen aus denselben zurückgehaltenen Messpunkten.
@@ -213,6 +220,62 @@ geplanten ab, berücksichtigt `assess(beobachteterWert, tatsaechlicheSchranke)` 
 [Messplanung, Kontrollversuch und Oszillatorbeispiel](research/coefficient-measurements.md)
 
 [Koeffizientenverhältnisse und Validierung](research/coefficient-relations.md) · [Datenvertrag und erstes Benchmarkprotokoll](research/scientific-equation-discovery.md) · [Additive, rationale und periodische Gleichungen mit Benchmarkergebnissen](research/sparse-equation-discovery.md)
+
+### Zerlegbare Abhängigkeiten erkennen
+
+Der normale SDK-Aufruf prüft auch Summen und Produkte zweier Teilfunktionen, die
+verschiedene Messspalten verwenden. Eine Teilfunktion kann selbst zwei Spalten
+verbinden. So lässt sich etwa $x_0^2+\sin(x_1+x_2)$ aus drei Messgrößen bestimmen.
+Bei zwei bis sechs Eingangsgrößen und mindestens 24 Anpassungszeilen prüft der Kern
+zunächst höchstens 48 dieser Zeilen. Für die aussichtsreichsten Formen passt er die
+Koeffizienten auf allen Anpassungszeilen an. In `result.ranked()` kennzeichnen
+`separable_additive` und `separable_product` die zurückgegebenen Modelle.
+Die Rangfolge berücksichtigt ihre Fehler auf zurückgehaltenen Messreihen bzw. Punkten.
+[Suchverfahren, Transferaufgaben und Vergleich](research/separable-equation-discovery.md)
+
+### Nach relativen Fehlern auswählen
+
+Wenn auch kleine Zielbeträge zuverlässig vorhergesagt werden müssen, liefert
+`result.relativeErrorSelection()` eine zusätzliche Wahl aus denselben angepassten
+Modellen. Für jedes Modell geben `interiorRelativeTailError()` und
+`edgeRelativeTailError()` an, wie es an den schwierigsten Punkten der inneren
+bzw. randnahen Validierungsmenge abschneidet. Beide Mengen stammen aus den
+übergebenen Trainingsdaten. Bei der Variante mit `seriesIds` bleiben die
+Beobachtungen einer Messreihe auf derselben Seite jeder Validierungsgrenze.
+
+Die Punktabweichung ist der absolute Vorhersagefehler geteilt durch den
+größeren Betrag von Vorhersage und Messwert. Sind beide null, ist sie null.
+Bei jeweils $n$ Validierungspunkten wird der Mittelwert der größten
+$\lceil\sqrt{n}\rceil$ Abweichungen gebildet. Die Auswahl minimiert den größeren
+der beiden Mittelwerte. Der normale Sieger ist weiterhin über `best()` abrufbar.
+[Transferprüfungen und LLM-SRBench-Vergleich](research/separable-equation-discovery.md)
+
+### Welche Teile andere Verfahren mitverwenden
+
+Der Benchmark und ein externes Java-Projekt rufen beide `RegelsucheDiscovery.discoverEquations`
+auf. Die Fassade delegiert über `ScientificEquationDiscovery` im Modul `regelsuche-discovery`
+an `ScientificEquationSearch` in `regelsuche-math-algorithms`. Dort werden die Formeln
+angepasst, auf zurückgehaltenen Beobachtungen verglichen und für zusätzliche Messungen
+ausgewertet. So verwendet die Zerlegung in Teilfunktionen dieselben elementaren
+Faktoren wie die Potenzproduktsuche und denselben Kleinste-Quadrate-Löser wie die
+rationale und additive Regression. Änderungen an diesen gemeinsamen Routinen erreichen
+die betreffenden Suchfamilien bei der nächsten Nutzung des aktualisierten SDK.
+[SDK-Fassade](../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java) ·
+[Mathematischer Kern](../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificEquationSearch.java) ·
+[Externer Aufruf für Änderungsraten](../examples/external-consumers/finite-difference-domain-java25/src/test/java/example/MeasurementRateTest.java) ·
+[Benchmark-Aufruf](../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ScientificEquationBenchmark.java)
+
+Eine direkte Verbindung zum Lernmodul besteht bei Formeln in einer Variablen.
+`UnivariateEquationSearch` verwendet für jede Messspalte dieselbe `ScalarTemplateRegression.fit`
+wie das Lernmodul für Zahlenpaare aus erfolgreichen Umformungspfaden. Eine verbesserte
+Anpassung einer gemeinsamen Formelvorlage wie `a*x+b` kommt so beiden Anwendungen zugute.
+Für mehrdimensionale Formeln und ihre Rangfolge ruft die Gleichungssuche eigene
+Verfahren auf. Sie arbeitet pro Datensatz auf den übergebenen Zahlen und lädt dabei
+keine Regelbestände aus früheren Läufen. Das Lernen neuer Umformungsregeln oder eine
+verbesserte E-Graph-Suche allein ändern deshalb die Gleichungsvorschläge dieses SDK-Aufrufs nicht.
+[Skalare Vorlagen](../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScalarTemplateRegression.java) ·
+[Verwendung je Messspalte](../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/UnivariateEquationSearch.java) ·
+[Verwendung im Lernmodul](../regelsuche-learning/src/main/java/de/regelsuche/mining/DefaultTemplateSymbolicRegressionBackend.java)
 
 ### Wurzel- und Quadratmodelle zusätzlich prüfen
 
