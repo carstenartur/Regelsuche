@@ -37,6 +37,7 @@ class MavenBuildContractTest {
         "regelsuche-egraph",
         "regelsuche-search",
         "regelsuche-validation",
+        "regelsuche-measurement-core",
         "regelsuche-math-algorithms",
         "regelsuche-optimization-sdk",
         "regelsuche-math-jas",

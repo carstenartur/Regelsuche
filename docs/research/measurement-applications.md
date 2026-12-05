@@ -2,18 +2,39 @@
 
 Regelsuche prüft endliche Messkataloge, optimiert eine gemeinsame Audio-/Lichtkennung und rekonstruiert einen photometrischen Parametervektor aus sechs Intensitäten. Audio Analyzer und das ImageJ-Plugin von Photographer liefern die Eingangsdaten. Fresnel erzeugt Bildschirmmuster für die manuelle Aufnahme. Die räumliche Fokusabdeckung und die Astro-Ditheranalyse laufen direkt in Photographer.
 
+## Gemeinsame Java-25-Bibliothek
+
+`io.github.carstenartur:regelsuche-measurement-core` ist ein eigenständig konsumierbares JAR ohne Laufzeitabhängigkeiten. Das Modul gehört zum regulären Regelsuche-Build und zur SDK-Distribution. Die Anwendungen pinnen die Vorabversion `0.5.5-preview.1` und den Git-Commit ihres öffentlichen Maven-Repositorys. Sie laden das JAR beim Build. Der installierte Benutzer benötigt für die Berechnung keine laufende Regelsuche-Instanz.
+
+| Verbraucher | Aufruf im Produkt | Verantwortung des Verbrauchers |
+|---|---|---|
+| Photographer | `MinimumCover.solve` und `EffectiveResistance.maximum` | Bildregistrierung, Auswahl informativer Kacheln, Aufbau des Kalibriergraphen |
+| Audio Analyzer | `IntegerMeasurementDesign.search` und `score` | Schalllaufzeiten quantisieren, physische Anordnungen vergleichen, zurückgehaltene Positionen prüfen |
+| Fresnel | `CalibratedLightPlans.search` | Beleuchtungsmuster und kalibrierte Koeffizienten erzeugen, den Sechserplan im ZIP ausgeben |
+| Regelsuche-SDK und CLI | Lichtplanung und Rekonstruktion über `CalibratedLightPlans`; robuste Tabellenplanung bei gleichen Einzelkosten über `MinimumCover` | Ressourcenlimits, exakte Trennabstände und unabhängiges Nachrechnen aus den Originaldaten |
+
+Die Aufnahmeabdeckung in Photographer kann bei ausgeschöpftem Budget eine gültige Auswahl liefern. Der Tabellensolver in Regelsuche verwendet die minimale Anzahl nur bei nachgewiesener Optimalität und bewertet bei gleicher Anzahl weiterhin den tatsächlichen Trennabstand. Unterschiedlich teure Messungen und das separate Optimierungsziel größter Abstand behalten ihre allgemeine Suche. Die optischen Berechnungen benutzen auch im CLI dieselben exakten Matrixoperationen wie die Bibliothek. Der unabhängige Tabellenprüfer bleibt eine zweite Implementierung für die Verifikation.
+
+Das Fiji-Modul von Photographer behält seinen Java-21-Vertrag und seinen Tabellenexport. Java-25-Migrationen betreffen die eigenständigen Anwendungen Audio Analyzer und Fresnel. Zum lokalen Nachbau des Preview-Repositorys aus dem zugehörigen Quellcheckout:
+
+```sh
+python3 scripts/stage-measurement-preview.py /tmp/measurement-maven 0.5.5-preview.1 --javac "$JAVA_HOME/bin/javac"
+```
+
+Die Maven-Repositorystruktur enthält das Binär-JAR, Quell-JAR, die eigenständige POM und die Prüfsummen. Gleiche Quellen mit derselben JDK-Version ergeben byteidentische Dateien. Der reguläre Produktbuild richtet die Module über die Regelsuche-BOM auf die Produktversion aus.
+
 ## Regelsuche starten
 
 Aus dem Regelsuche-Quellverzeichnis unter Linux/macOS mit Java 25 und Maven:
 
 ```sh
 mvn -pl regelsuche-optimization-sdk -am compile
-cp_measure='regelsuche-core/target/classes:regelsuche-math-algorithms/target/classes:regelsuche-optimization-sdk/target/classes'
+cp_measure='regelsuche-measurement-core/target/classes:regelsuche-core/target/classes:regelsuche-math-algorithms/target/classes:regelsuche-optimization-sdk/target/classes'
 measure() { java -cp "$cp_measure" de.regelsuche.sdk.optimization.design.MeasurementTools "$@"; }
 measure --help
 ```
 
-Unter Windows trennt das Semikolon die drei Klassenpfade. Java-Anwendungen können die Methoden von `ExactDesignSdk` mit eigenem `OptimizationBudget` aufrufen. Die CLI erlaubt pro Suche 200.000 Kandidaten, eine Million Speicherzellen, drei Milliarden Arbeitseinheiten und 120 Sekunden. Die unabhängige Tabellenprüfung erhält dasselbe Budget. Ungültige Eingaben liefern Exitcode 2, ein Ressourcenstopp Exitcode 3. Ein vollständig berechnetes negatives Ergebnis wie `NO_ROBUST_PLAN` hat Exitcode 0.
+Unter Windows trennt das Semikolon die Klassenpfade. Java-Anwendungen können die Methoden von `ExactDesignSdk` mit eigenem `OptimizationBudget` aufrufen. Die CLI erlaubt pro Suche 200.000 Kandidaten, eine Million Speicherzellen, drei Milliarden Arbeitseinheiten und 120 Sekunden. Die unabhängige Tabellenprüfung erhält dasselbe Budget. Ungültige Eingaben liefern Exitcode 2, ein Ressourcenstopp Exitcode 3. Ein vollständig berechnetes negatives Ergebnis wie `NO_ROBUST_PLAN` hat Exitcode 0.
 
 ## Laufzeitdifferenzen, Teilchenzahlen und Projektionen
 

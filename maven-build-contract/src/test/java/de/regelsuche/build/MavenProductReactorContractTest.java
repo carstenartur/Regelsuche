@@ -28,6 +28,7 @@ class MavenProductReactorContractTest {
           "regelsuche-egraph",
           "regelsuche-search",
           "regelsuche-validation",
+          "regelsuche-measurement-core",
           "regelsuche-math-algorithms",
           "regelsuche-math-jas",
           "regelsuche-math-sympy",

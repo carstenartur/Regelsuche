@@ -47,6 +47,22 @@ class MeasurementDesignTest {
             List.of(ZERO, ExactRational.integer(2)), ZERO));
     }
 
+    @Test void unitCostCoverRetainsExactMarginTieBreakAndBudgetWitness() {
+        var probes = List.of(new MeasurementDesign.Probe("first", 1), new MeasurementDesign.Probe("second", 1));
+        var two = new MeasurementDesign.Table(probes, List.of(row("a","a","",0,0), row("b","b","",1,5)));
+        var strongest = search(two, CHEAPEST_ROBUST, 1, ZERO);
+        assertEquals(List.of(1), strongest.plan().orElseThrow().probes());
+        assertEquals(Optional.of(ExactRational.integer(5)), strongest.plan().orElseThrow().gap());
+        assertEquals(3, strongest.candidates());
+
+        var grid = new MeasurementDesign.Table(probes, List.of(
+            row("a","a","",0,0), row("b","b","",0,1), row("c","c","",1,0), row("d","d","",1,1)));
+        var tight = search(grid, CHEAPEST_ROBUST, 1, ZERO);
+        assertEquals(MeasurementDesign.Status.NO_ROBUST_PLAN, tight.status());
+        assertTrue(tight.fullCatalogueAlias().isEmpty());
+        assertEquals(2, search(grid, CHEAPEST_ROBUST, 2, ZERO).plan().orElseThrow().cost());
+    }
+
     @Test void rejectedForgedOptimaAndIncompleteRuns() {
         var source = new MeasurementDesign.Table(List.of(new MeasurementDesign.Probe("only", 2)),
             List.of(row("a", "a", "", 1), row("b", "b", "", 9)));

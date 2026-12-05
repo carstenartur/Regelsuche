@@ -1232,7 +1232,7 @@ Diese Grundlage wird auch für [Matching-Schranken mit Kantenkonflikten](conflic
 - **Folgerung.** Ein minimaler Messplan gilt für die deklarierte Maskenfamilie und die angegebenen physisch möglichen Zustände. Ein eigener Gegenvergleich zeigt, dass Greedy drei statt zwei Sonden benötigen kann.
 
 - [`OpticalMaskDesign.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/design/OpticalMaskDesign.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/design/OpticalMaskDesign.java | public final class OpticalMaskDesign implements MeasurementDesign.Source { -->
-- [`MeasurementDesign.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/design/MeasurementDesign.java#L16) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/design/MeasurementDesign.java | public final class MeasurementDesign { -->
+- [`MeasurementDesign.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/design/MeasurementDesign.java#L19) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/design/MeasurementDesign.java | public final class MeasurementDesign { -->
 - [`MeasurementDesignVerifier.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/design/MeasurementDesignVerifier.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/design/MeasurementDesignVerifier.java | public final class MeasurementDesignVerifier { -->
 - [`MeasurementGreedyBaseline.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/design/MeasurementGreedyBaseline.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/design/MeasurementGreedyBaseline.java | public final class MeasurementGreedyBaseline { -->
 - [`OpticalMaskDesignTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/design/OpticalMaskDesignTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/design/OpticalMaskDesignTest.java | class OpticalMaskDesignTest { -->
@@ -1291,11 +1291,13 @@ Diese Grundlage wird auch für [Matching-Schranken mit Kantenkonflikten](conflic
 ## Messpläne für Akustik und Bildanalyse unabhängig nachrechnen
 
 - **Hypothese.** Eine gemeinsame Tabelle reicht aus, um aus räumlichen Laufzeitdifferenzen, unsicheren Bildpunkten und diskreten Projektionen die kleinste trennende Messmenge zu bestimmen.
-- **Umsetzungsstand.** MeasurementTools liest Messwerte, Zielklassen und bekannte Beobachtungen aus einer TSV-Datei. Ein zweiter Algorithmus prüft den Plan und alle zugelassenen Alternativen anhand der Originalzeilen.
+- **Umsetzungsstand.** MeasurementTools liest Messwerte, Zielklassen und bekannte Beobachtungen aus einer TSV-Datei. Für robuste Pläne mit Kosten eins bestimmt der gemeinsame Java-25-Kern eine minimale Überdeckung der erforderlichen Zustandspaare. Unter gleich großen Plänen entscheidet weiterhin der exakte Abstand. Ein zweiter Algorithmus prüft die Alternativen anhand der Originalzeilen.
 - **Befund.** Beim 9×9-Raumgitter liefern zwei Mikrofonpaare neun Samples Abstand. Für das 9×6-Teilchenphantom reichen zwei Nachmessungen, für 24 mögliche 4×4-Belegungen vier Linien. [Reproduktion und Modelle](measurement-applications.md)
 - **Folgerung.** Messwerte, Fehlergrenze und Hypothesenmenge sind Teil des Resultats. Ein Paar ununterscheidbarer Zeilen belegt die Grenze eines gelieferten Messkatalogs.
 
 - [`MeasurementTools.java`](../../regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/design/MeasurementTools.java#L17) <!-- strategy-code: regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/design/MeasurementTools.java | public final class MeasurementTools { -->
+
+- [`MinimumCover.java`](../../regelsuche-measurement-core/src/main/java/de/regelsuche/measurement/MinimumCover.java#L12) <!-- strategy-code: regelsuche-measurement-core/src/main/java/de/regelsuche/measurement/MinimumCover.java | public final class MinimumCover { -->
 
 ## Gemeinsame Audio- und Lichtkennungen auf unabhängigen Löschkanälen
 
@@ -1310,9 +1312,11 @@ Diese Grundlage wird auch für [Matching-Schranken mit Kantenkonflikten](conflic
 ## Sechs Lichtaufnahmen mit unbekanntem Umgebungslicht und einer fehlerhaften Messung
 
 - **Hypothese.** Kalibrierte Beleuchtungsrichtungen lassen sich so wählen, dass selbst bei einem beliebig falschen Helligkeitswert die diffuse Oberflächenantwort identifizierbar bleibt.
-- **Umsetzungsstand.** PhotometricDesign prüft jede Viererbasis jedes Sechserplans und optimiert die schlechteste inverse Maximumsnorm. Die Rekonstruktion bestimmt exakte Koordinatenschranken für alle mit mindestens fünf Messwerten vereinbaren Lösungen.
+- **Umsetzungsstand.** Fresnel und die SDK-Fassade PhotometricDesign verwenden CalibratedLightPlans aus demselben Java-25-Messmodul. Der Kern prüft jede Viererbasis jedes Sechserplans und optimiert die schlechteste inverse Maximumsnorm. Die Rekonstruktion bestimmt exakte Koordinatenschranken für alle mit mindestens fünf Messwerten vereinbaren Lösungen.
 - **Befund.** Im rationalen Zweiringmodell bestehen 16 von 28 Plänen. Die beste schlechteste inverse Norm beträgt 205/3. Der Test verschiebt jede der sechs Messungen einzeln und rekonstruiert jedes Mal denselben Parametervektor. [Versuchsaufbau](measurement-applications.md)
 - **Folgerung.** Das Gütemaß lässt sich für reale Geometrien erneut berechnen. Bei großem Rauschen können trotz eindeutiger rauschfreier Lösung breite Parameterintervalle entstehen.
 
-- [`PhotometricDesign.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/design/PhotometricDesign.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/design/PhotometricDesign.java | public final class PhotometricDesign { -->
+- [`PhotometricDesign.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/design/PhotometricDesign.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/design/PhotometricDesign.java | public final class PhotometricDesign { -->
 - [`PhotometricDesignTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/design/PhotometricDesignTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/design/PhotometricDesignTest.java | class PhotometricDesignTest { -->
+
+- [`CalibratedLightPlans.java`](../../regelsuche-measurement-core/src/main/java/de/regelsuche/measurement/CalibratedLightPlans.java#L11) <!-- strategy-code: regelsuche-measurement-core/src/main/java/de/regelsuche/measurement/CalibratedLightPlans.java | public final class CalibratedLightPlans { -->

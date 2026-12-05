@@ -16,6 +16,7 @@ COPY regelsuche-search/build.gradle ./regelsuche-search/build.gradle
 COPY regelsuche-validation/build.gradle ./regelsuche-validation/build.gradle
 COPY regelsuche-solver-ir/build.gradle ./regelsuche-solver-ir/build.gradle
 COPY regelsuche-solver-portfolio/build.gradle ./regelsuche-solver-portfolio/build.gradle
+COPY regelsuche-measurement-core/build.gradle ./regelsuche-measurement-core/build.gradle
 COPY regelsuche-math-algorithms/build.gradle ./regelsuche-math-algorithms/build.gradle
 COPY regelsuche-optimization-sdk/build.gradle ./regelsuche-optimization-sdk/build.gradle
 COPY regelsuche-math-jas/build.gradle ./regelsuche-math-jas/build.gradle
@@ -47,6 +48,7 @@ COPY regelsuche-search ./regelsuche-search
 COPY regelsuche-validation ./regelsuche-validation
 COPY regelsuche-solver-ir ./regelsuche-solver-ir
 COPY regelsuche-solver-portfolio ./regelsuche-solver-portfolio
+COPY regelsuche-measurement-core ./regelsuche-measurement-core
 COPY regelsuche-math-algorithms ./regelsuche-math-algorithms
 COPY regelsuche-optimization-sdk ./regelsuche-optimization-sdk
 COPY regelsuche-math-jas ./regelsuche-math-jas

@@ -36,6 +36,7 @@
     <module>regelsuche-egraph</module>
     <module>regelsuche-search</module>
     <module>regelsuche-validation</module>
+    <module>regelsuche-measurement-core</module>
     <module>regelsuche-math-algorithms</module>
     <module>regelsuche-optimization-sdk</module>
     <module>regelsuche-math-jas</module>
@@ -159,6 +160,7 @@
       <dependency><groupId>io.github.carstenartur</groupId><artifactId>regelsuche-egraph</artifactId><version>${project.version}</version></dependency>
       <dependency><groupId>io.github.carstenartur</groupId><artifactId>regelsuche-search</artifactId><version>${project.version}</version></dependency>
       <dependency><groupId>io.github.carstenartur</groupId><artifactId>regelsuche-validation</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>io.github.carstenartur</groupId><artifactId>regelsuche-measurement-core</artifactId><version>${project.version}</version></dependency>
       <dependency><groupId>io.github.carstenartur</groupId><artifactId>regelsuche-math-algorithms</artifactId><version>${project.version}</version></dependency>
       <dependency><groupId>io.github.carstenartur</groupId><artifactId>regelsuche-optimization-sdk</artifactId><version>${project.version}</version></dependency>
       <dependency><groupId>io.github.carstenartur</groupId><artifactId>regelsuche-math-jas</artifactId><version>${project.version}</version></dependency>
