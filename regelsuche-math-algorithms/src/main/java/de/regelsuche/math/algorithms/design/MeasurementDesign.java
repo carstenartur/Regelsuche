@@ -2,13 +2,16 @@ package de.regelsuche.math.algorithms.design;
 
 import de.regelsuche.math.algorithms.certificates.CertificateWork;
 import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.measurement.MinimumCover;
 import de.regelsuche.scalar.ExactRational;
 import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 
@@ -100,12 +103,16 @@ public final class MeasurementDesign {
             var pairs = differences(table, work);
             var threshold = work.add(request.error(), request.error());
             var alias = permanentAlias(pairs, threshold, work);
+            var minimum = alias.isPresent() ? OptionalInt.empty()
+                : minimumRobustSize(table, pairs, threshold, request, maximumCandidates, work);
             var it = new Subsets(table.probes(), request.maximumCost());
             Plan best = null;
             do {
                 work.charge(1);
                 if (checked == maximumCandidates) throw new CertificateWork.Stop("CANDIDATE_LIMIT");
                 checked++;
+                // A proven size rules out other costs. Raw gaps still decide between tied covers.
+                if (minimum.isPresent() && it.size != minimum.getAsInt()) continue;
                 var candidate = score(it, pairs, work);
                 if (best == null || better(candidate, best, request)) best = candidate;
             } while (it.advance(work));
@@ -142,6 +149,44 @@ public final class MeasurementDesign {
             previous.add(state);
         }
         return pairs;
+    }
+
+    private static OptionalInt minimumRobustSize(Table table, List<Difference> pairs, ExactRational threshold,
+            Request request, long maximumCandidates, CertificateWork work) {
+        int columns = table.probes().size();
+        if (request.goal() != Goal.CHEAPEST_ROBUST || request.maximumCost() == 0 || pairs.isEmpty()
+                || table.probes().stream().anyMatch(p -> p.cost() != 1))
+            return OptionalInt.empty();
+
+        // Retain the existing exact-gap table throughout the cover search. Inputs, copies, and the
+        // deepest possible branch each own up to one bit vector per column.
+        long words = Math.ceilDiv((long) pairs.size(), Long.SIZE);
+        long retained = table.cells() + 3L * table.states().size() + 3L * columns + 8L
+            + (4L + columns) * pairs.size();
+        try {
+            work.cells(retained + (4L * columns + 8) * (words + 8));
+        } catch (CertificateWork.Stop stop) {
+            if ("TERM_LIMIT".equals(stop.getMessage())) return OptionalInt.empty();
+            throw stop;
+        }
+
+        var required = new BitSet(pairs.size());
+        required.set(0, pairs.size());
+        var covers = new ArrayList<BitSet>(columns);
+        for (int column = 0; column < columns; column++) {
+            var covered = new BitSet(pairs.size());
+            for (int i = 0; i < pairs.size(); i++) {
+                work.charge(1);
+                if (pairs.get(i).values().get(column).compareTo(threshold) > 0) covered.set(i);
+            }
+            covers.add(covered);
+        }
+        var result = MinimumCover.solve(required, covers, maximumCandidates, false, work::charge);
+        int size = result.selected().size();
+        if (result.status() == MinimumCover.Status.MINIMUM && size <= request.maximumCost())
+            return OptionalInt.of(size);
+        // Over budget or unproven: preserve the original best attainable gap and status.
+        return OptionalInt.empty();
     }
 
     private static Optional<Pair> permanentAlias(List<Difference> pairs, ExactRational threshold, CertificateWork work) {

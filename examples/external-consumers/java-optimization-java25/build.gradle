@@ -19,7 +19,7 @@ tasks.register('verifyRegelsucheRuntimeModules') {
             .collect { it.id }.findAll { it instanceof org.gradle.api.artifacts.component.ModuleComponentIdentifier && it.group == 'io.github.carstenartur' }
             .collect { it.module }.findAll { it != 'regelsuche-bom' }.toSet()
         def expected = ['regelsuche-core','regelsuche-egraph','regelsuche-search','regelsuche-validation',
-                        'regelsuche-math-algorithms','regelsuche-optimization-sdk'] as Set
+                        'regelsuche-measurement-core', 'regelsuche-math-algorithms','regelsuche-optimization-sdk'] as Set
         if (modules != expected) throw new GradleException("Unexpected optimizer runtime closure: ${modules}")
     }
 }

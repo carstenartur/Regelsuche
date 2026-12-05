@@ -16,7 +16,7 @@ import zipfile
 import xml.etree.ElementTree as ET
 
 MODULES = ('regelsuche-core', 'regelsuche-egraph', 'regelsuche-search',
-           'regelsuche-validation', 'regelsuche-math-algorithms', 'regelsuche-optimization-sdk')
+           'regelsuche-validation', 'regelsuche-measurement-core', 'regelsuche-math-algorithms', 'regelsuche-optimization-sdk')
 FORBIDDEN = ('org/eclipse/', 'de/regelsuche/example/', 'org/springframework/', 'org/hibernate/')
 
 
