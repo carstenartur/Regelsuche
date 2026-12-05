@@ -258,6 +258,21 @@ zurückgehaltenen Validierungsmengen erreicht. Bei unerreichtem Ziel ist das Opt
 mittleren quadratischen Fehler im Verhältnis zur Streuung. Einzelne Punkte können größere
 relative Fehler haben. [Kontrollbeispiele und Benchmark](research/forward-equation-discovery.md)
 
+Mit `withForwardSearch(10, 1e-12, 3)` verfolgt die Suche je Stufe drei konkurrierende
+Termmengen. Zulässig sind Breiten von eins bis vier. `forwardPath()` enthält den bisherigen
+verschachtelten Pfad. `forwardAlternatives()` liefert zusätzliche Formeln mit ihrer
+Gliederzahl. `forwardAtValidationNmse(...)` berücksichtigt beide Listen und bevorzugt
+bei gleicher Gliederzahl den ursprünglichen Pfad. Die Methode `best()` bewertet auch
+die übrigen Modellfamilien.
+
+Mit `withOuterFunctions()` kann die Suche eine ganze gefundene Summe in eine
+Exponentialfunktion, einen Logarithmus oder einen Kehrwert einsetzen. Sie passt die Summe
+auf der invers transformierten Zielgröße an und prüft die Vorhersage in den ursprünglichen
+Einheiten. Der Definitionsbereich muss auf sämtlichen Anpassungszeilen gültig sein.
+Die innere Summe verwendet einen einzelnen Vorwärtspfad mit dem konfigurierten Termbudget
+und Anpassungsziel. Ohne weitere Konfiguration gelten zehn Glieder und `1e-12`.
+[Messwerte auf unabhängigen Punkten und LLM-SRBench](research/scientific-equation-coverage.md)
+
 ### Vorwissen aus einer anderen Messreihe prüfen
 
 Mit `EquationSearchOptions.standard().withPrior(frueheresErgebnis)` lässt sich der Sieger

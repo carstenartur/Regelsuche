@@ -173,7 +173,7 @@ public final class ScientificEquationBenchmark {
         return matrix(data, task, "train");
     }
 
-    private static Matrix matrix(Path data, Task task, String split) throws IOException {
+    static Matrix matrix(Path data, Task task, String split) throws IOException {
         Path file = data.resolve(split).resolve(task.id + ".bin");
         try (var input = new DataInputStream(new BufferedInputStream(Files.newInputStream(file)))) {
             int rows = input.readInt();
@@ -229,7 +229,7 @@ public final class ScientificEquationBenchmark {
                     finite++;
                     double error = Math.abs(pred - y);
                     double relative = y == 0 ? (error == 0 ? 0 : Double.POSITIVE_INFINITY) : error / Math.abs(y);
-                    pass &= error <= 0.1 * Math.abs(y);
+                    pass &= withinTenPercent(y, pred);
                     worst = Math.max(relative, worst);
                     errorSum += error * error;
                 }
@@ -243,6 +243,10 @@ public final class ScientificEquationBenchmark {
             results.add(new Score(choice.variant, test.y.length, finite, pass, nmse, worst));
         }
         return results;
+    }
+
+    static boolean withinTenPercent(double target, double prediction) {
+        return Double.isFinite(prediction) && Math.abs(prediction - target) <= 0.1 * Math.abs(target);
     }
 
     static void line(BufferedWriter writer, Object... cells) throws IOException {

@@ -76,27 +76,8 @@ public final class ScientificEquationSearch {
         if (options.prior().isPresent() && options.prior().get().featureCount() != features) {
             throw new IllegalArgumentException("prior and new measurements need the same feature columns");
         }
-        int sampleSize = Math.min(MAX_SAMPLED_ROWS, targets.length);
-        int[] sampled = new int[sampleSize];
-        Random random = new Random(SAMPLE_SEED);
-        for (int i = 0; i < targets.length; i++) {
-            double[] row = measurements[i];
-            if (row == null || row.length != features || !Double.isFinite(targets[i])) {
-                throw new IllegalArgumentException("inconsistent or nonfinite observation at row " + i);
-            }
-            for (double value : row) {
-                if (!Double.isFinite(value)) {
-                    throw new IllegalArgumentException("nonfinite feature at row " + i);
-                }
-            }
-            int slot = i < sampleSize ? i : random.nextInt(i + 1);
-            if (slot < sampleSize) {
-                sampled[slot] = i;
-            }
-        }
-        if (seriesIds != null && sampleSize < targets.length) {
-            preserveThreeSeries(sampled, seriesIds);
-        }
+        int[] sampled = sampleRows(measurements, targets, seriesIds, features);
+        int sampleSize = sampled.length;
         double[][] x = new double[sampleSize][];
         double[] y = new double[sampleSize];
         for (int i = 0; i < sampleSize; i++) {
@@ -120,27 +101,67 @@ public final class ScientificEquationSearch {
         if (options.outputPowers()) candidates.addAll(OutputPowerSearch.fit(fitX, fitY, recordPair));
         options.prior().flatMap(EquationSearchResult::best).ifPresent(previous ->
                 candidates.addAll(TransferredEquation.fit(previous.model(), fitX, fitY)));
-        var forward = options.forwardSearch().map(config -> ForwardEquationSearch.fit(fitX, fitY,
-                config.targetNmse(), config.maxTerms())).orElse(List.of());
-        candidates.addAll(forward);
+        var forward = addForwardCandidates(fitX, fitY, options, candidates);
         var ranked = ModelValidation.rank(candidates, x, y, folds[1], folds[2]);
+        var byModel = new IdentityHashMap<EquationModel, RankedEquation>();
+        if (!forward.path().isEmpty()) {
+            for (var candidate : ranked) byModel.put(candidate.model(), candidate);
+        }
+        var path = new ArrayList<EquationSearchResult.ForwardStep>();
+        for (int terms = 0; terms < forward.path().size(); terms++) {
+            addStep(path, terms, byModel.get(forward.path().get(terms)));
+        }
+        var alternatives = new ArrayList<EquationSearchResult.ForwardStep>();
+        for (var stage : forward.alternatives()) addStep(alternatives, stage.terms(), byModel.get(stage.model()));
         return new EquationSearchResult(features, fitX.length, folds[1].length, folds[2].length,
                 ranked, ModelValidation.propose(ranked, x, y, measurements),
                 ModelValidation.parsimonious(ranked, x, y, folds[1], folds[2]),
                 ModelValidation.compareCoefficients(ranked, unrestricted, x, y, folds[1], folds[2]),
-                forwardPath(forward, ranked));
+                path, alternatives);
     }
-    private static List<EquationSearchResult.ForwardStep> forwardPath(List<EquationModel> models,
-                                                                       List<RankedEquation> ranked) {
-        if (models.isEmpty()) return List.of();
-        var byModel = new IdentityHashMap<EquationModel, RankedEquation>();
-        for (var candidate : ranked) byModel.put(candidate.model(), candidate);
-        var stages = new ArrayList<EquationSearchResult.ForwardStep>();
-        for (int terms = 0; terms < models.size(); terms++) {
-            var evidence = byModel.get(models.get(terms));
-            if (evidence != null) stages.add(new EquationSearchResult.ForwardStep(terms, evidence));
+
+    private static int[] sampleRows(double[][] measurements, double[] targets, long[] seriesIds, int features) {
+        int sampleSize = Math.min(MAX_SAMPLED_ROWS, targets.length);
+        int[] sampled = new int[sampleSize];
+        Random random = new Random(SAMPLE_SEED);
+        for (int i = 0; i < targets.length; i++) {
+            double[] row = measurements[i];
+            if (row == null || row.length != features || !Double.isFinite(targets[i])) {
+                throw new IllegalArgumentException("inconsistent or nonfinite observation at row " + i);
+            }
+            for (double value : row) {
+                if (!Double.isFinite(value)) {
+                    throw new IllegalArgumentException("nonfinite feature at row " + i);
+                }
+            }
+            int slot = i < sampleSize ? i : random.nextInt(i + 1);
+            if (slot < sampleSize) {
+                sampled[slot] = i;
+            }
         }
-        return stages;
+        if (seriesIds != null && sampleSize < targets.length) {
+            preserveThreeSeries(sampled, seriesIds);
+        }
+        return sampled;
+    }
+
+    private static ForwardEquationSearch.Fit addForwardCandidates(double[][] fitX, double[] fitY,
+            EquationSearchOptions options, List<EquationModel> candidates) {
+        var forward = options.forwardSearch().map(config -> ForwardEquationSearch.fit(fitX, fitY,
+                config.targetNmse(), config.maxTerms(), config.beamWidth()))
+                .orElseGet(() -> new ForwardEquationSearch.Fit(List.of(), List.of()));
+        candidates.addAll(forward.path());
+        for (var stage : forward.alternatives()) candidates.add(stage.model());
+        if (options.outerFunctions()) {
+            var config = options.forwardSearch().orElseGet(() -> new EquationSearchOptions.ForwardSearch(
+                    ForwardEquationSearch.MAX_TERMS, ForwardEquationSearch.DEFAULT_TARGET_NMSE));
+            candidates.addAll(OuterFunctionSearch.fit(fitX, fitY, config));
+        }
+        return forward;
+    }
+
+    private static void addStep(List<EquationSearchResult.ForwardStep> stages, int terms, RankedEquation evidence) {
+        if (evidence != null) stages.add(new EquationSearchResult.ForwardStep(terms, evidence));
     }
 
     // Include rare trajectories when a plain reservoir missed a complete validation group.

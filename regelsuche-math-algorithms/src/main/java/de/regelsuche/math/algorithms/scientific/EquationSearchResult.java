@@ -7,15 +7,26 @@ import java.util.Optional;
 public record EquationSearchResult(int featureCount, int fitRows, int interiorValidationRows,
                                   int edgeValidationRows, List<RankedEquation> ranked,
                                   Optional<MeasurementProposal> measurement, Optional<RankedEquation> parsimonious,
-                                  List<CoefficientComparison> coefficientComparisons, List<ForwardStep> forwardPath) {
+                                  List<CoefficientComparison> coefficientComparisons, List<ForwardStep> forwardPath,
+                                  List<ForwardStep> forwardAlternatives) {
     public EquationSearchResult {
         ranked = List.copyOf(ranked);
         coefficientComparisons = List.copyOf(coefficientComparisons);
         forwardPath = List.copyOf(forwardPath);
+        forwardAlternatives = List.copyOf(forwardAlternatives);
     }
 
     /** A stage with finite validation evidence; zero terms denotes the intercept alone. */
     public record ForwardStep(int terms, RankedEquation equation) {}
+
+    /** Constructs a result with a single nested forward path. */
+    public EquationSearchResult(int featureCount, int fitRows, int interiorValidationRows, int edgeValidationRows,
+                                List<RankedEquation> ranked, Optional<MeasurementProposal> measurement,
+                                Optional<RankedEquation> parsimonious, List<CoefficientComparison> coefficientComparisons,
+                                List<ForwardStep> forwardPath) {
+        this(featureCount, fitRows, interiorValidationRows, edgeValidationRows, ranked, measurement, parsimonious,
+                coefficientComparisons, forwardPath, List.of());
+    }
 
     /** Constructs a result without a forward path. */
     public EquationSearchResult(int featureCount, int fitRows, int interiorValidationRows, int edgeValidationRows,
@@ -25,13 +36,19 @@ public record EquationSearchResult(int featureCount, int fitRows, int interiorVa
                 coefficientComparisons, List.of());
     }
 
-    /** The first stage meeting the requested NMSE separately on both internal validation folds. */
+    /** A shortest retained stage meeting the NMSE on both folds, preferring the original path at equal depth. */
     public Optional<ForwardStep> forwardAtValidationNmse(double maxNmse) {
         if (!Double.isFinite(maxNmse) || maxNmse < 0) {
             throw new IllegalArgumentException("maxNmse must be finite and nonnegative");
         }
-        return forwardPath.stream().filter(step -> step.equation().interiorNmse() <= maxNmse
-                && step.equation().edgeNmse() <= maxNmse).findFirst();
+        ForwardStep best = null;
+        for (var stages : List.of(forwardPath, forwardAlternatives)) {
+            for (var step : stages) {
+                if ((best == null || step.terms() < best.terms()) && step.equation().interiorNmse() <= maxNmse
+                        && step.equation().edgeNmse() <= maxNmse) best = step;
+            }
+        }
+        return Optional.ofNullable(best);
     }
 
     /** Constructs a result without comparisons of constrained and unrestricted fits. */
