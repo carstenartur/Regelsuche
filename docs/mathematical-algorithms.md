@@ -371,6 +371,11 @@ Die Template-Quelle nutzt die stabile Backend-Schnittstelle
 `SymbolicRegressionBackend`, sodass spätere PySR-, Operon- oder GP-Adapter ohne
 Proof-Semantik angeschlossen werden können.
 
+Für Messreihen mit mehreren Eingangsgrößen verwendet das Discovery-SDK den mathematischen
+Kern direkt. Er prüft Produkte von Potenzen und zusammengesetzte Faktoren auf getrennten
+Trainingsbereichen und kann eine Messung zum Vergleich konkurrierender Hypothesen vorschlagen.
+[SDK-Einstieg und Vergleich auf LLM-SRBench](research/scientific-equation-discovery.md)
+
 `DeterministicCounterexampleSearchService` greift Hypothesen mit festen
 Boundary-Integer-Samples, optionalen rationalen Samples, seed-gebundenen
 Zufallssamples, Domain-/Division-Kanten, komplexen Samples und kleinen

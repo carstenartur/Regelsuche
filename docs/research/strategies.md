@@ -17,6 +17,17 @@ Bei wiederaufgenommenen Strategien bleiben frühere Befunde über ihre
 Versuchslinks auffindbar. Die [Pflegeanleitung](../documentation-conventions.md#codeverweise-im-strategien-index)
 erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
+## Wissenschaftliche Gleichungen aus mehreren Messgrößen
+
+- **Hypothese.** Durch gemeinsame Suche nach Potenzen und zusammengesetzten Faktoren lassen sich Gesetze finden, deren Einzelgrößen allein zu wenig Information liefern. Konkurrierende empirische Formeln können eine nächste Messung begründen.
+- **Umsetzungsstand.** Der mathematische Kern schätzt Potenzen und Verschiebungen, vergleicht Formeln auf zwei zurückgehaltenen Trainingsbereichen und sucht Messpunkte mit unterschiedlichen Vorhersagen. Das Discovery-SDK stellt den Zugang für Messreihen mit und ohne Serienkennung bereit.
+- **Befund.** Im festen Hauptlauf bestanden 41 von 111 Transform-Aufgaben den 10-%-Test. Mit denselben Daten und demselben Auswahlverfahren bestanden die einvariablen Kandidaten 0, mit einfachen Potenzprodukten 27. Auf Synth bestanden 16 von 129 Formeln beide Testbereiche. Bei gekoppelten Eingangsspalten schlug die Suche selbst einen Messpunkt vor, an dem zwei gut validierte Gesetze stark voneinander abweichen. [Versuchsprotokoll und Einzelwerte](scientific-equation-discovery.md)
+- **Folgerung.** Veränderte Wertebereiche, gruppierte Messreihen und kontrollierte Gegenmessungen liefern zusätzliche Informationen über die Bedeutung einer Vorhersage. Die exakte Struktur und empirische Vorhersagegüte werden getrennt geprüft.
+
+- [`ScientificEquationSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificEquationSearch.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificEquationSearch.java | public final class ScientificEquationSearch { -->
+- [`ModelValidation.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ModelValidation.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ModelValidation.java | final class ModelValidation { -->
+- [`ScientificEquationDiscoveryTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ScientificEquationDiscoveryTest.java#L9) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ScientificEquationDiscoveryTest.java | class ScientificEquationDiscoveryTest { -->
+
 ## Gekoppelte Wurzelprogramme mit exakter Beobachtung
 
 - **Hypothese.** Gemeinsame Potenzen und eine endliche Suche über signierte Koordinatenpermutationen können ein ursprüngliches Wurzelprogramm verbessern, wenn Normrelation, Verzweigung und gemeinsame Vorzeichenwahl unabhängig geprüft werden.

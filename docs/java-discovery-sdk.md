@@ -146,6 +146,31 @@ von `candidateSatisfies(...)` beziehungsweise `certificateSatisfies(...)`.
 Weitere Prüfungen decken Gegenbeispielanzahl, ausgeführte Ressourcen,
 Übergangsannahmen und die content-addressed Evidence ab.
 
+## Wissenschaftliche Gleichungen aus Messreihen suchen
+
+Der aktuelle Quellstand bietet einen numerischen Einstieg für Java 25. Eine Zeile enthält
+alle Eingangsgrößen einer Beobachtung. Der Zielvektor enthält den zugehörigen Messwert.
+
+```java
+var result = RegelsucheDiscovery.discoverEquations(trainingInputs, trainingTargets);
+result.best().ifPresent(best -> {
+    System.out.println(best.model().expression());
+    double prediction = best.model().predict(new double[] {2.5, 4.0});
+    System.out.println(prediction);
+});
+result.measurement().ifPresent(probe ->
+    System.out.println(probe.inputs() + " -> " + probe.firstPrediction()
+                       + " / " + probe.secondPrediction()));
+```
+
+Das Vorhersagebeispiel setzt zwei Eingangsgrößen in derselben Reihenfolge wie im Training voraus.
+Mit `result.parsimonious()` erhält man eine nach dem gepaarten Validierungsvergleich ausgewählte
+einfache Alternative. Die Suche gibt empirische Hypothesen, zwei Validierungsfehler und gegebenenfalls eine zusätzliche
+Messung zurück. Wenn mehrere Beobachtungen zu einer Messreihe gehören, hält der Aufruf
+`discoverEquations(trainingInputs, trainingTargets, seriesIds)` ganze Serien zurück.
+Die Beispiele oben verwenden die neue Fassade im Quellstand ab dieser Änderung.
+[Suchraum, Datenvertrag und Benchmark](research/scientific-equation-discovery.md)
+
 ## Externe Provider
 
 Eine Bibliothek registriert Domänen über `DiscoveryDomainProvider`:
