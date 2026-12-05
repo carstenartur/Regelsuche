@@ -27,6 +27,9 @@ body.retained-run #demoHero, body.retained-run .tab-panel:not(#tab-runs):not(#ta
 #tab-runs .native-replay-controls button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 #tab-runs #candidateOccurrenceReview [data-review-role][aria-pressed="true"] { font-weight: 700; text-decoration: underline; text-underline-offset: .15em; }
 #tab-runs [data-replay-generation][aria-current="step"] { border: 3px solid #466ca2; font-weight: 700; }
+#tab-runs .dossier-candidate-list [aria-pressed="true"],
+#tab-runs [data-replay-generation][aria-current="step"],
+#tab-runs [data-dossier-edge][aria-current="true"] { font-weight: 700; text-decoration: underline; text-underline-offset: .15em; }
 #tab-runs #nativeReplaySelection { padding: .75rem; border-left: 5px solid #466ca2; background: #f5f8fc; }
 #tab-runs .native-replay-expressions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .75rem; margin: 1rem 0; }
 #tab-runs .native-replay-expressions figure { margin: 0; padding: 1rem; min-width: 0; border: 1px solid #c5cedb; border-radius: 6px; background: #fff; }
