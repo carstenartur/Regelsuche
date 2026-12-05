@@ -1,0 +1,174 @@
+{
+  "schema": "regelsuche.ai-knowledge.qualified-baseline/v1",
+  "baselineSource": "Complete native complexity report of independently accepted main.",
+  "accepted": {
+    "revision": "d8204e00c4b3b1f741a6f58ab2927d208e50bdd5",
+    "tree": "cd40b076cfa206f831aba664f65992ed9c40be27",
+    "runId": 47420171530,
+    "runAttempt": 1,
+    "event": "push",
+    "branch": "main",
+    "conclusion": "success",
+    "artifactId": 15893626364,
+    "artifactName": "quality-acceptance-evidence",
+    "artifactBytes": 29215599,
+    "artifactSha256": "9f054584110706d80870a00da4133ab0eb9862a44ff8db1ccb04812118a6f59e",
+    "allIndexedFilesVerified": 294,
+    "trackedSourceFilesVerifiedAgainstGit": 64
+  },
+  "rejectedDiagnostics": [
+    {
+      "pullRequest": 1475,
+      "headRevision": "0b5f3dbce15b4ac78af04e916c0a99a52e3c9ce7",
+      "checkoutRevision": "645915d8aedc4ceae9a040d1b6252e7d0aa083f6",
+      "checkoutTree": "09055b6a0af0e1a0d1b19f251986484c95a1a7e4",
+      "checkoutParents": [
+        "c275ac770cf99e8b9c01d6f3d0bf16987181c412",
+        "0b5f3dbce15b4ac78af04e916c0a99a52e3c9ce7"
+      ],
+      "headAndTestMergeTreesIdentical": true,
+      "runId": 47434721099,
+      "runAttempt": 1,
+      "gradleJobId": 145397804891,
+      "artifactId": 15893832239,
+      "artifactName": "repository-verification",
+      "artifactBytes": 2353058,
+      "artifactSha256": "378b8cbb7f77293b7e010e92d050185840439ab91bd1d63186c713b266771034",
+      "baselineInput": false
+    },
+    {
+      "pullRequest": 1476,
+      "headRevision": "dfc37bc20a0c22e3257003929c089eef98d895db",
+      "checkoutRevision": "b33fb20d43edfddb79cc785189beb049f81c5919",
+      "checkoutTree": "1c4666de1867f2770f7a83af9d4898b7fba73c30",
+      "checkoutParents": [
+        "c275ac770cf99e8b9c01d6f3d0bf16987181c412",
+        "dfc37bc20a0c22e3257003929c089eef98d895db"
+      ],
+      "headAndTestMergeTreesIdentical": true,
+      "runId": 47434779924,
+      "runAttempt": 1,
+      "gradleJobId": 145397926410,
+      "artifactId": 15894619241,
+      "artifactName": "repository-verification",
+      "artifactBytes": 2360951,
+      "artifactSha256": "d0f81c4f9eed6465a78e489e093f4ab8c4b9528513a5275425ff2ee6d4ae4b1f",
+      "baselineInput": false
+    }
+  ],
+  "projection": {
+    "extractorVersion": "0.1.10",
+    "extractorCommit": "b409bed957c31d63ce7b6ef37205890f0f0ebd9a",
+    "sourceModified": false,
+    "driver": "ai-knowledge/baseline-history/2026-11-24-main-f183aedd/ProjectionDriver.java",
+    "acceptedSnapshotSha256": "9463b4b752dd6209dcefbdc70ea15662483b76ab999dc4d2dbac4a1c21b9cfc1",
+    "nativeSerialization": true,
+    "rejectedOriginalSnapshotsAndTrendsByteIdentical": true,
+    "independentRecompilationAgrees": true
+  },
+  "policies": {
+    "trendThresholdsUnchanged": true,
+    "absoluteThresholdsUnchanged": true,
+    "selectorsUnchanged": true,
+    "hotspotPolicyUnchanged": true,
+    "maxContextTokenIncrease": 15000.0
+  },
+  "claimBoundary": "Historical native report projection and reference comparison. Fresh extraction and complete CI qualify later source revisions.",
+  "retainedFiles": [
+    {
+      "path": "accepted-check.json",
+      "bytes": 10186,
+      "sha256": "e7dec9c6441952f7eb290b78694f752544dc4b34bb91f89955c025afcc573f33"
+    },
+    {
+      "path": "accepted-complexity.json",
+      "bytes": 20766,
+      "sha256": "9a74581358ccee27eeb74d052d82a6a04c1fe3f6f6aa51a798a67802f54a6524"
+    },
+    {
+      "path": "accepted-trend-projected.json",
+      "bytes": 2036,
+      "sha256": "90f00e07e780b56b654fe4993db6df1963f5bfe68d61b51b6045689822c4b7d8"
+    },
+    {
+      "path": "artifact-verification.json",
+      "bytes": 101069,
+      "sha256": "a08b0692cd2fbdff230bdbeac16087ba68cce55aa5de0b375e4eff44f4f3cc97"
+    },
+    {
+      "path": "ci-qualification.json",
+      "bytes": 3419,
+      "sha256": "121e31ce597c56aecb55fc6311bfe61a0c77350e054c8c9cd52fe4eb354ca13e"
+    },
+    {
+      "path": "metrics-snapshot.json",
+      "bytes": 340,
+      "sha256": "9463b4b752dd6209dcefbdc70ea15662483b76ab999dc4d2dbac4a1c21b9cfc1"
+    },
+    {
+      "path": "previous-baseline.json",
+      "bytes": 352,
+      "sha256": "1b87c3d695c47e930a1f9a28136ca2d4cdcb348b8f8ba5ed12393bd38d874677"
+    },
+    {
+      "path": "rejected-pr1475-check.json",
+      "bytes": 10207,
+      "sha256": "b9b6b787fc5a9e79dd0931e02a21bce54c266320e4f4a2b4258ff1fa5a963c97"
+    },
+    {
+      "path": "rejected-pr1475-checkout.txt",
+      "bytes": 306,
+      "sha256": "26be869076b079c99ace4b2382880a356800d26b1cfbef6a67347ca9b5dc051a"
+    },
+    {
+      "path": "rejected-pr1475-complexity.json",
+      "bytes": 20776,
+      "sha256": "9370dbd82f4bae6a9af9ad3f4c5a587cf452fbf51027fe364caac78d3473ad56"
+    },
+    {
+      "path": "rejected-pr1475-metrics-snapshot.json",
+      "bytes": 350,
+      "sha256": "377dd4a9893189a05b81c7b90c1f7320392b18ce30b57bf7fe98ff62a5deffab"
+    },
+    {
+      "path": "rejected-pr1475-trend.json",
+      "bytes": 2213,
+      "sha256": "a3acae02d95d9e534814d6bcc124a0ee5f2df0fee96b04eaaade54bf91cfe218"
+    },
+    {
+      "path": "rejected-pr1476-check.json",
+      "bytes": 10209,
+      "sha256": "b06332b759814420d1b636690893c965b39b81264dee6a59f3794cf2fa611b51"
+    },
+    {
+      "path": "rejected-pr1476-checkout.txt",
+      "bytes": 306,
+      "sha256": "3dd9cfdd673b4ed63cdf9e9a343b405a4a9da48182ffbd7c3eb323290afd9248"
+    },
+    {
+      "path": "rejected-pr1476-complexity.json",
+      "bytes": 20768,
+      "sha256": "04b5ac82e1e870fa5a2ffc6ee046d62159935cba196bff844e9e6d28021f0add"
+    },
+    {
+      "path": "rejected-pr1476-metrics-snapshot.json",
+      "bytes": 341,
+      "sha256": "0fd272d8bca8cd9fb7591ce8b9c4d10f6de18473b3a1a885d593027c10d3f92e"
+    },
+    {
+      "path": "rejected-pr1476-trend.json",
+      "bytes": 2197,
+      "sha256": "a141be34892f717fc3013bf85448cce53cb18c0244ebcad4cde7af0cef2b0035"
+    },
+    {
+      "path": "replayed-pr1475-trend.json",
+      "bytes": 2037,
+      "sha256": "0b4816947a6d040aa66ab61dbd518c413fd39375538efd26571fa15e098e446e"
+    },
+    {
+      "path": "replayed-pr1476-trend.json",
+      "bytes": 2002,
+      "sha256": "4cb81d1b8232972e614f4191e0cbd762e7d33b9185fcd8ba609921fd8ddc1775"
+    }
+  ]
+}
