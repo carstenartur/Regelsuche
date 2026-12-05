@@ -41,6 +41,7 @@ Run that Java command inside this project. Windows uses `;` instead of `:`.
 | Program | Result checked by the example tests |
 | --- | --- |
 | `FiniteConstraintCount` | Counts `5`, `1`, `4` for all, true-conditioned and false-conditioned assignments. On a 20-leaf star, minimum degree verifies `1,048,577` within the same budget at which ascending order hits the table limit. |
+| `ConstrainedSamplingAndNetworks` | Replays a sample from three bounded 2×2 tables, compares the selection-aware tail 7/16 with the fixed-rule tail 1/4, and proves the constrained six-vertex graph minimum −1. |
 | `EnergyCredits` | Credits `(2,0)` and selected Max edge `0` |
 | `SosPotential` | `V=x²`, minimum decrease `1` on the supplied active domain `x>=1` |
 | `SignalDesign` | Finds a length-seven binary signal with exact correlation energy 3 and a power bound over every real frequency. |

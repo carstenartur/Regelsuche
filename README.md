@@ -25,7 +25,7 @@ strukturellen Aufgaben, kumulativem Lernen und geprüften Rechenoptimierungen.
 [Erweitern und integrieren](#in-wenigen-zeilen-erweitern)
 
 **English:** [Start here](docs/start-here.md) · [recorded browser demo](docs/demos/recorded-discovery.html)
-(no installation) · [released Java SDK 0.5.3](docs/java-sdk-quickstart.md).
+(no installation) · [released Java SDK 0.5.4](docs/java-sdk-quickstart.md).
 [Verfügbarkeit der mathematischen Funktionen](docs/mathematical-capabilities.md)
 trennt Quellcode, Release, Workbench und Consumer-Stand.
 
@@ -574,18 +574,20 @@ allgemeinen Aussage über unendliche Folgen. Das vollständige Beispiel testet
 auch `REFUTED`, `BUDGET_EXHAUSTED` und das Laden über `ServiceLoader`.
 
 [Java Discovery SDK](docs/java-discovery-sdk.md) erklärt Builder, Budgets,
-Assertions und Provider-SPI. Das **SDK 0.5.3 ist auf Maven Central veröffentlicht**:
-[GitHub Release vom 17. November 2026](https://github.com/carstenartur/Regelsuche/releases/tag/v0.5.3).
+Assertions und Provider-SPI. Das **SDK 0.5.4 ist auf Maven Central veröffentlicht**:
+[GitHub Release vom 2. Dezember 2026](https://github.com/carstenartur/Regelsuche/releases/tag/v0.5.4).
 Der [Java-Quickstart](docs/java-sdk-quickstart.md) führt über das vollständige
 [Maven-Beispiel](examples/external-consumers/hello-rule-java25/) zum ersten
 geprüften Ergebnis. Seine Standardkonfiguration verwendet den Namespace
 `io.github.carstenartur`; Java-Importe bleiben unter `de.regelsuche`.
 Die API-Revisionen und Grenzen stehen im [API-Vertrag](docs/java-sdk-api-policy.md).
 `main` entwickelt `0.5.5-SNAPSHOT`. Die [Verfügbarkeitsmatrix](docs/mathematical-capabilities.md)
-trennt veröffentlichte APIs von neueren Quellfunktionen. Für vierzehn geprüfte Berechnungen, einschließlich Reaktionsnetzen, Transport,
-Informationsvergleichen und endlichen Spektrallücken, gibt es einen [eigenständigen Maven-Consumer](examples/external-consumers/checked-math-java25/)
-mit vollständigem Build- und Ausführungspfad. Seine APIs benötigen den Quellbuild
-oder ein späteres SDK-Archiv, das dieses Beispiel enthält.
+trennt veröffentlichte APIs von neueren Quellfunktionen. Der [eigenständige
+Maven-Consumer](examples/external-consumers/checked-math-java25/) enthält
+19 geprüfte Programme und 19 Tests, unter anderem zu Reaktionsnetzen,
+Informationsmessungen, Signalen, Quantenzuständen und Netzwerktopologien.
+Die vollständige Sammlung verwendet zusätzlich APIs nach 0.5.4 und benötigt
+den Quellbuild oder ein späteres SDK-Archiv mit diesen APIs und Beispielen.
 
 ### Zusammenspiel mit Sandbox
 

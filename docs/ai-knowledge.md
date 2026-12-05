@@ -895,3 +895,7 @@ The original archive stays with GitHub Actions. No failing feature branch or
 unqualified local measurement was promoted. In particular, this does **not**
 qualify the pending Maven study/quality collector, which still requires its
 own full exact-head CI and review.
+
+### Accepted main c275ac77 reference
+
+For the stacked sampling and network discovery PR #1477, the active reference advances only to independently qualified main c275ac77: 965,350 estimated context tokens, concept radius 132 and normalized context debt 12.94. The [native replay and provenance](../ai-knowledge/baseline-history/2026-12-04-main-c275ac77/README.md) record the original successful main push, the original rejected PR archive and byte-identical native rejection replay. The existing d8204e00 history is retained; no candidate values or threshold changes establish this reference. The integrated PR must pass a fresh full CI.

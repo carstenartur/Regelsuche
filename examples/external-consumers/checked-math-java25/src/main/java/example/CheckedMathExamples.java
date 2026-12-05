@@ -6,6 +6,7 @@ public final class CheckedMathExamples {
 
     public static void main(String[] args) {
         FiniteConstraintCount.main(args);
+        ConstrainedSamplingAndNetworks.main(args);
         EnergyCredits.main(args);
         SosPotential.main(args);
         SignalDesign.main(args);

@@ -6,7 +6,8 @@ in den verlinkten Fachseiten; der [Strategien-Index](research/strategies.md)
 führt Hypothesen, Befunde und Folgerungen.
 
 Der veröffentlichte Maven-Einstieg ist
-`io.github.carstenartur:regelsuche-optimization-sdk:0.5.3`.
+`io.github.carstenartur:regelsuche-optimization-sdk:0.5.4`
+([Release vom 2. Dezember 2026](https://github.com/carstenartur/Regelsuche/releases/tag/v0.5.4)).
 Dieser Checkout entwickelt `0.5.5-SNAPSHOT`. Ein Quellcode-Einstieg, eine
 vorhandene Demo und ein veröffentlichter Binärstand sind getrennte Aussagen.
 Ein eigener Build dieses Checkouts ist für die neuen APIs erforderlich.
@@ -15,41 +16,49 @@ bieten dafür einen vollständigen Installations- und Ausführungspfad. Das
 SDK-Paket enthält dieses Projekt mit einer an seine Archivversion gebundenen
 Konfiguration; ein erzeugtes Archiv ist noch keine Veröffentlichung.
 
-## Neuere Verfahren in diesem Checkout
+Die Release-Spalte ist mit den öffentlichen Kern- und SDK-Einstiegen im
+[Tag v0.5.4, Commit `40b39131`](https://github.com/carstenartur/Regelsuche/tree/40b391317f441f7b60292b67210e35767d81479c)
+abgeglichen. „Ja“ bezeichnet die dort enthaltene Fähigkeit; die Oberflächenspalte
+beschreibt gesondert den aktuellen Checkout.
 
-| Fähigkeit | Java-Kern | Typisierter SDK-Zugang | In Release 0.5.3 | Workbench in diesem Checkout |
+## Verfahren im Release und in diesem Checkout
+
+| Fähigkeit | Java-Kern | Typisierter SDK-Zugang | In Release 0.5.4 | Workbench in diesem Checkout |
 | --- | --- | --- | --- | --- |
-| Aktivierte Kongruenzen, CRT, exakte Überdeckung und Bonferroni | `CongruenceCoverage` | `CongruenceCoverageSdk` | nein | Java-/SDK-Beispiele; keine eigene Eingabemaske |
-| Hunter-Survivor-Untergrenze | `HunterCoverage` | `HunterCoverageSdk` | nein | ausführbares Java-Beispiel |
-| Maximales bipartites Matching und Hall-Zeuge | `BipartiteMatching` | `BipartiteMatchingSdk` | nein | Live-Zertifikatsdemo |
-| Matching-Schranken mit unvereinbaren Kanten | `ConflictMatching`, `ConflictMatchingVerifier` | `ConflictMatchingSdk` | nein | [exakte gewichtete Belege](research/conflict-matching.md); keine eigene Eingabemaske |
-| Endliche Polynomkongruenzen | `PolynomialCongruence` | `PolynomialCongruenceSdk` | nein | Java-/SDK-Beispiele |
-| Modulare Kernsubstitution mit exakter Prüfung | `ModularKernel`, `ModularKernelVerifier` | `ModularKernelSdk` | nein | Java-/SDK-Beispiele |
-| Beschränkte nichtkommutative Identitätsprüfung | `NoncommutativeIdentity` | `NoncommutativeIdentitySdk` | nein | experimenteller Java-Einstieg |
-| Endliche Montgomery-Pläne | `MontgomerySchedule`, `MontgomeryReductionPlanner` | `MontgomeryScheduleSdk` | nein | Live-Zertifikatsdemo |
-| Gemeinsame Potenzen unter exakten oder gelockerten Ausgabebeobachtungen | `SharedPowerSearch`, `SharedPowerVerifier`, `SharedPowerEvaluation` | `SharedPowerSdk` | nein | quellengetriebene Suche mit unabhängiger Exponentenprüfung; sechs reproduzierbare Vergleichsfälle |
-| Gekoppelte Wurzelprogramme in quadratischen Erweiterungen | `QuadraticRootSearch`, `QuadraticRootVerifier`, `QuadraticRootNormalization`, `PrimeEvidenceVerifier` | `QuadraticRootSdk` | nein | ausführbares Original, exakte Primzahlbelege und getrennte Beobachtungen für exakte Paare und gemeinsame Negation sowie exakte Ausgabe nach quellgebundener Vorzeichenwahl; Java-Quellprüfung bleibt Consumer-Aufgabe |
-| Rationale Bernstein-Schranken und Positivitätsbeweise | `BernsteinPositivity` | `PolynomialPositivitySdk` | nein | Java-/SDK-Beispiele |
+| Aktivierte Kongruenzen, CRT, exakte Überdeckung und Bonferroni | `CongruenceCoverage` | `CongruenceCoverageSdk` | ja | Java-/SDK-Beispiele; keine eigene Eingabemaske |
+| Hunter-Survivor-Untergrenze | `HunterCoverage` | `HunterCoverageSdk` | ja | ausführbares Java-Beispiel |
+| Maximales bipartites Matching und Hall-Zeuge | `BipartiteMatching` | `BipartiteMatchingSdk` | ja | Live-Zertifikatsdemo |
+| Matching-Schranken mit unvereinbaren Kanten | `ConflictMatching`, `ConflictMatchingVerifier` | `ConflictMatchingSdk` | ja | [exakte gewichtete Belege](research/conflict-matching.md); keine eigene Eingabemaske |
+| Endliche Polynomkongruenzen | `PolynomialCongruence` | `PolynomialCongruenceSdk` | ja | Java-/SDK-Beispiele |
+| Modulare Kernsubstitution mit exakter Prüfung | `ModularKernel`, `ModularKernelVerifier` | `ModularKernelSdk` | ja | Java-/SDK-Beispiele |
+| Beschränkte nichtkommutative Identitätsprüfung | `NoncommutativeIdentity` | `NoncommutativeIdentitySdk` | ja | experimenteller Java-Einstieg |
+| Endliche Montgomery-Pläne | `MontgomerySchedule`, `MontgomeryReductionPlanner` | `MontgomeryScheduleSdk` | ja | Live-Zertifikatsdemo |
+| Gemeinsame Potenzen unter exakten oder gelockerten Ausgabebeobachtungen | `SharedPowerSearch`, `SharedPowerVerifier`, `SharedPowerEvaluation` | `SharedPowerSdk` | ja | quellengetriebene Suche mit unabhängiger Exponentenprüfung; sechs reproduzierbare Vergleichsfälle |
+| Gekoppelte Wurzelprogramme in quadratischen Erweiterungen | `QuadraticRootSearch`, `QuadraticRootVerifier`, `QuadraticRootNormalization`, `PrimeEvidenceVerifier` | `QuadraticRootSdk` | ja | ausführbares Original, exakte Primzahlbelege und getrennte Beobachtungen für exakte Paare und gemeinsame Negation sowie exakte Ausgabe nach quellgebundener Vorzeichenwahl; Java-Quellprüfung bleibt Consumer-Aufgabe |
+| Rationale Bernstein-Schranken und Positivitätsbeweise | `BernsteinPositivity` | `PolynomialPositivitySdk` | ja | Java-/SDK-Beispiele |
 | Binäre Signale mit geprüfter Kontinuumsleistung synthetisieren | `BinarySignalSearch`, `BinarySignalVerifier` | `BinarySignalSdk.search`, `verify` | nein | begrenzte vollständige Korrelationssuche und unabhängige Bernstein-Frequenzschranken; [Vertrag](research/certified-signal-design.md) |
 | Günstigere Polynomoperatoren mit garantierter Fehlergrenze | `PolynomialApproximationSearch`, `PolynomialApproximationVerifier`, `RationalHornerPlan` | `PolynomialApproximationSdk` | nein | Einzelmatrix oder ganze Eintragsbox, exakte rationale Anwendung mit Domänenprüfung; [Vertrag](research/certified-signal-design.md) |
-| Exakte Gram-Matrix und Polynomidentität | `GramPositivity` | `PolynomialPositivitySdk` | nein | Java-/SDK-Beispiele |
-| Begrenzte SOS- und polynomielle Potentialsuche | `SosSynthesis`, `SosVerifier`, `PolynomialPotential` | `SosSynthesisSdk` | nein | ausführbares Java-Beispiel; keine eigene Eingabemaske |
-| Gemeinsame bilineare Programme aus Formenkatalogen | `BilinearProgramSearch`, `BilinearProgramVerifier` | `BilinearProgramSdk` | nein | ausführbares Java-Beispiel; keine eigene Eingabemaske |
-| Rationale nichtkommutative Formeln auf gegebenen Matrizen | `RationalFormulaRealization`, `RationalFormulaVerifier` | `RationalFormulaSdk` | nein | Java-Beispiel ohne eigene Eingabemaske |
-| Dynamische Auswertung über quadratfreien Primkörperquotienten | `DynamicAlgebraEvaluation`, `DynamicAlgebraVerifier` | `DynamicAlgebraSdk` | nein | Java-Beispiel ohne eigene Eingabemaske |
-| Quellengebundener endlicher Beweis-DAG | `FiniteProofDag` | `FiniteProofDagSdk`, `FiniteProofDagJson` | nein | versionierter JSON-Transport; Java-/SDK-Beispiele |
-| Exakte gewichtete lokale Constraint-Zählung und kompakte CNF | `FiniteConstraintCounter`, `FiniteConstraintCnf`, unabhängige Prüfer | `FiniteConstraintSdk`, einschließlich `countCnf` und `countIndexed` | nein | editierbare CNF mit Fixwerten, Budget, Abbruch und JSON-Beleg |
-| Kostengebundene feste oder gelernte Planwahl | `BoundedPlanSelection` | `FiniteConstraintSdk.countWithPolicy`, `BilinearProgramSdk.selectIntegerWithReuse` | nein | Java-/SDK-Aufruf mit Auswahl- und Kostenprotokoll |
-| Rationalfunktionsvorschläge auf der Originaldomäne | `RationalFunctionPlanner` | `RationalFunctionSdk.simplify`, `verify` | nein | Java-/SDK-Aufruf mit expliziten Nichtnullbedingungen |
-| Rationaler 2×2×2-Rangnachweis und Eingabebasiswechsel | `BilinearRankBound`, `BilinearProductLearning` | `BilinearProgramSdk` | nein | ausführbare, unabhängig geprüfte Studie |
-| Exakte LP-Suche, affine Implikation und Farkas-Trägerreduktion | `LinearProgramSearch`, `AffineImplication`, unabhängige Prüfer, `FarkasSparsifier` | `LinearProgramSdk.search`, `imply`, `verifyImplication`, `sparsify` | nein | begrenzter klassischer rationaler Simplex; Java-/SDK-Aufruf |
-| Automatische rationale Operatorreparatur, vorbereitete Ausführung und belegte Hilfsregister | `OperatorResidualSearch`, `PreparedOperator`, `OperatorResidualPlans`, `OccupiedWorkspace` | `OperatorPlanSdk.discover`, `prepare`, `apply` und Prüfeinstiege | nein | Java-/SDK-Aufruf mit starker direkter Vergleichsrechnung und getrennten Erwerbskosten |
-| Rationale nichtkommutative Vergleiche und automatische Skalar-/Matrixzentrumssuche | `RationalFormulaComparison`, `RationalFormulaMatrixComparison`, `RationalFormulaCenterSearch` | `RationalFormulaSdk.compare`, `verifyComparison` | nein | begrenzte generische Zentrumssuche; Gleichheit auf gemeinsamem ursprünglichem Definitionsbereich in allen Matrixordnungen |
-| Exakte spektrale Batch-Reparatur rationaler Involutionen | `SpectralBatchRepair`, `SpectralBatchRepairVerifier`, `PreparedSpectralBatch` | `SpectralBatchSdk` | nein | ausführbares Java-Beispiel mit wechselnden Ausnahmeträgern, vollständigen Kosten und starker direkter Kontrolle |
-| Zusammengesetzte bilineare und lineare Suchpläne | `ComposedBilinearSearch`, `ComposedBilinearVerifier`, `ComposedBilinearPrepared` | `ComposedBilinearSdk` | nein | ausführbare U/V/W-Unterpläne mit gemeinsamem Budget und unabhängigem Gesamtprüfer |
+| Exakte Gram-Matrix und Polynomidentität | `GramPositivity` | `PolynomialPositivitySdk` | ja | Java-/SDK-Beispiele |
+| Begrenzte SOS- und polynomielle Potentialsuche | `SosSynthesis`, `SosVerifier`, `PolynomialPotential` | `SosSynthesisSdk` | ja | ausführbares Java-Beispiel; keine eigene Eingabemaske |
+| Gemeinsame bilineare Programme aus Formenkatalogen | `BilinearProgramSearch`, `BilinearProgramVerifier` | `BilinearProgramSdk` | ja | ausführbares Java-Beispiel; keine eigene Eingabemaske |
+| Rationale nichtkommutative Formeln auf gegebenen Matrizen | `RationalFormulaRealization`, `RationalFormulaVerifier` | `RationalFormulaSdk` | ja | Java-Beispiel ohne eigene Eingabemaske |
+| Dynamische Auswertung über quadratfreien Primkörperquotienten | `DynamicAlgebraEvaluation`, `DynamicAlgebraVerifier` | `DynamicAlgebraSdk` | ja | Java-Beispiel ohne eigene Eingabemaske |
+| Quellengebundener endlicher Beweis-DAG | `FiniteProofDag` | `FiniteProofDagSdk`, `FiniteProofDagJson` | ja | versionierter JSON-Transport; Java-/SDK-Beispiele |
+| Exakte gewichtete lokale Constraint-Zählung und kompakte CNF | `FiniteConstraintCounter`, `FiniteConstraintCnf`, unabhängige Prüfer | `FiniteConstraintSdk`, einschließlich `countCnf` und `countIndexed` | ja | editierbare CNF mit Fixwerten, Budget, Abbruch und JSON-Beleg |
+| Bedingte Rangintervalle und geprüfte Stichprobenspuren | `ConditionalCountSampler`, `ConstraintAdapters`, unabhängige Prüfer | `ConditionalCountSdk` | nein | Graphgrade und beschränkte Marginaltabellen; Zielgesetz nur bei fairen Bits und unzensierter Ausführung; [Vertrag](research/constrained-sampling-networks.md) |
+| Selektionsbewusste endliche Nulltests | `SelectionAwareNullTest`, `SelectionAwareNullVerifier` | `SelectionAwareNullSdk` | nein | vollständige Regelwahl auf jeder Nullkonfiguration; exakte rationale Tails, Stichproben nur empirisch; [Beispiel](research/constrained-sampling-networks.md) |
+| Reguläre Netzwerktopologien mit exakten Spektralschranken | `RegularGraphSearch`, `RegularGraphVerifier` | `RegularGraphSdk` | nein | erlaubte Kanten, rationale Kosten, unabhängiger Zulässigkeits- und endlicher Optimalitätsbeleg; [Beispiel](research/constrained-sampling-networks.md) |
+| Kostengebundene feste oder gelernte Planwahl | `BoundedPlanSelection` | `FiniteConstraintSdk.countWithPolicy`, `BilinearProgramSdk.selectIntegerWithReuse` | ja | Java-/SDK-Aufruf mit Auswahl- und Kostenprotokoll |
+| Rationalfunktionsvorschläge auf der Originaldomäne | `RationalFunctionPlanner` | `RationalFunctionSdk.simplify`, `verify` | ja | Java-/SDK-Aufruf mit expliziten Nichtnullbedingungen |
+| Rationaler 2×2×2-Rangnachweis und Eingabebasiswechsel | `BilinearRankBound`, `BilinearProductLearning` | `BilinearProgramSdk` | ja | ausführbare, unabhängig geprüfte Studie |
+| Exakte LP-Suche, affine Implikation und Farkas-Trägerreduktion | `LinearProgramSearch`, `AffineImplication`, unabhängige Prüfer, `FarkasSparsifier` | `LinearProgramSdk.search`, `imply`, `verifyImplication`, `sparsify` | ja | begrenzter klassischer rationaler Simplex; Java-/SDK-Aufruf |
+| Automatische rationale Operatorreparatur, vorbereitete Ausführung und belegte Hilfsregister | `OperatorResidualSearch`, `PreparedOperator`, `OperatorResidualPlans`, `OccupiedWorkspace` | `OperatorPlanSdk.discover`, `prepare`, `apply` und Prüfeinstiege | ja | Java-/SDK-Aufruf mit starker direkter Vergleichsrechnung und getrennten Erwerbskosten |
+| Rationale nichtkommutative Vergleiche und automatische Skalar-/Matrixzentrumssuche | `RationalFormulaComparison`, `RationalFormulaMatrixComparison`, `RationalFormulaCenterSearch` | `RationalFormulaSdk.compare`, `verifyComparison` | ja | begrenzte generische Zentrumssuche; Gleichheit auf gemeinsamem ursprünglichem Definitionsbereich in allen Matrixordnungen |
+| Exakte spektrale Batch-Reparatur rationaler Involutionen | `SpectralBatchRepair`, `SpectralBatchRepairVerifier`, `PreparedSpectralBatch` | `SpectralBatchSdk` | ja | ausführbares Java-Beispiel mit wechselnden Ausnahmeträgern, vollständigen Kosten und starker direkter Kontrolle |
+| Zusammengesetzte bilineare und lineare Suchpläne | `ComposedBilinearSearch`, `ComposedBilinearVerifier`, `ComposedBilinearPrepared` | `ComposedBilinearSdk` | ja | ausführbare U/V/W-Unterpläne mit gemeinsamem Budget und unabhängigem Gesamtprüfer |
 | Block- und Tensorstruktur mit exakter Residualreparatur entdecken | `StructuredOperatorSearch`, `PreparedOperator` | `StructuredOperatorSdk.discover` | nein | aus Quellkoordinaten gewonnene Faktoren, ganze Identitätsprüfung und ausgeführte Kostenkontrolle; [Vertrag](research/structured-operator-discovery.md) |
-| Primkörperfaktorisierung mit Vielfachheiten | `PrimeFieldMultiplicity` | `PrimeFieldFactorizationSdk` | nein | Java-/SDK-Aufruf unter der bestehenden Feld- und Arbeitsgrenze |
-| Vollständige Polynomfaktorisierung über großen Primmoduli | `BigPrimeField`, `LargePrimeFactorization`, `LargePrimeFactorizationVerifier` | zusätzliche `PrimeFieldFactorizationSdk.factor`-/`verify`-Überladungen | nein | echter `BigInteger`-Modulus; bei angenommener Primzahleigenschaft ausdrücklich bedingtes Ergebnis |
+| Primkörperfaktorisierung mit Vielfachheiten | `PrimeFieldMultiplicity` | `PrimeFieldFactorizationSdk` | ja | Java-/SDK-Aufruf unter der bestehenden Feld- und Arbeitsgrenze |
+| Vollständige Polynomfaktorisierung über großen Primmoduli | `BigPrimeField`, `LargePrimeFactorization`, `LargePrimeFactorizationVerifier` | zusätzliche `PrimeFieldFactorizationSdk.factor`-/`verify`-Überladungen | ja | echter `BigInteger`-Modulus; bei angenommener Primzahleigenschaft ausdrücklich bedingtes Ergebnis |
 | Parametrische schwach reversible Reaktionsnetze | `MassActionRealization`, `MassActionVerifier` | `MassActionSdk.discover`, `search`, `verify` | nein | affine Raten auf geschlossenen Boxen, begrenzte Trägersuche und unabhängige Vektorfeld-/Graphprüfung; Java-Beispiel |
 | Automatische trennende Polynombeobachtungen für Sprungprozesse | `JumpObservationSearch`, `JumpObservationVerifier` | `JumpObservationSdk.search`, `verify` | nein | gesamte nichtnegative Population; vollständige Gradgleichheit oder konkreter Trennzeuge; [ausführbares Beispiel](research/observation-synthesis.md) |
 | Endlicher Mehrmarginaltransport und deterministische Gegenkontrolle | `FiniteTransport`, `FiniteTransportVerifier` | `FiniteTransportSdk.search`, `verify`, `compareDeterministic` | nein | exakte primale/duale Optima auf expliziten Trägern; vollständig begrenzte Zuordnungsenumeration; Java-Beispiel |
@@ -59,7 +68,7 @@ Konfiguration; ein erzeugtes Archiv ist noch keine Veröffentlichung.
 | Rekursive Bäume mit Flussbeleg für alle Tiefen | `RecursiveTreeCapacity`, unabhängiger Prüfer | `RecursiveTreeSdk` | nein | begrenzte Verzweigungsgrammatik und exakte unendliche Reihen; [Beispiel](research/certified-family-design.md) |
 | Potentialentwurf mit unendlichen Gitterenergieschranken | `LatticeEnergySearch`, `LatticeEnergyVerifier` | `LatticeEnergySdk` | nein | exakte Restabschätzung, dichtegleiche Konkurrenten, sichtbare externe Theoremabhängigkeit; [Vertrag](research/certified-family-design.md) |
 | Uniforme Kettenlücken und komprimierte Grundzustände | `LocalProjectorChains`, `MatrixProductStates`, unabhängige Prüfer | `QuantumChainSdk` | nein | alle deklarierten Ringlängen/Kopplungen; rationale MPS-Synthese, Norm, Energie und Grundraumgewicht; [Vertrag](research/certified-family-design.md) |
-| Zyklische Energie-/Kreditzertifikate | `EnergyGame`, `EnergyGameVerifier` | `EnergyGameSdk` | nein | ausführbares Java-Beispiel; keine eigene Eingabemaske |
+| Zyklische Energie-/Kreditzertifikate | `EnergyGame`, `EnergyGameVerifier` | `EnergyGameSdk` | ja | ausführbares Java-Beispiel; keine eigene Eingabemaske |
 
 Die bestehenden [Paarsummen-Demos](demo-gallery.md) ergänzen ihre kleine
 direkte Gegenrechnung nun um eine tatsächlich ausgeführte Reduktion über
@@ -112,11 +121,12 @@ wird nicht ausgeführt und es wird daraus keine gemessene Zeitersparnis abgeleit
 
 ## Verbraucherstand
 
-Sandbox bindet derzeit den veröffentlichten SDK-Stand 0.5.3 ein; die
-[Qualifikationsdatei](https://github.com/carstenartur/sandbox/blob/18694d92537c1008fcb35f7cddb63b565da3d601/sandbox_math_cleanup/lib/qualification.json)
-bindet den ausgelieferten JAR-Stand. Die neuen Funktionen in der Tabelle sind
-damit noch keine gelieferten Sandbox-Refactorings. Eine neue SDK-Version und
-deren Consumer-Qualifikation sind eigene Integrationsschritte.
+Der [geprüfte Sandbox-Quellstand `201afa27`](https://github.com/carstenartur/sandbox/tree/201afa278c5dcaf65357fed1b0fd98d34ff9433a)
+bindet den veröffentlichten SDK-Stand 0.5.4 ein. Die mit „nein“ markierten
+Funktionen sind darin noch nicht enthalten. Auch ein vorhandener SDK-Einstieg
+belegt erst zusammen mit einem qualifizierten Quelladapter eine gelieferte
+Sandbox-Refaktorierung. Neue SDK-Versionen und ihre Consumer-Qualifikation
+bleiben eigene Integrationsschritte.
 
 Die Bouncy-Castle-Optimierungen besitzen eigene Quellpatches und Messungen.
 Die Montgomery-Demo prüft den endlichen mathematischen Plan. Sie ersetzt
