@@ -141,7 +141,7 @@ final class HarmonicFrequencySearch {
 <span class="fc" id="L141">            projectOut(sine, background);</span>
 <span class="fc" id="L142">            projectOut(cosine, background);</span>
 <span class="fc" id="L143">            double ss = dot(sine, sine);</span>
-<span class="pc bpc" id="L144" title="1 of 2 branches missed.">            if (ss &lt; 1e-16) return Double.POSITIVE_INFINITY;</span>
+<span class="fc bfc" id="L144" title="All 2 branches covered.">            if (ss &lt; 1e-16) return Double.POSITIVE_INFINITY;</span>
 <span class="fc" id="L145">            double projection = dot(sine, cosine) / ss;</span>
 <span class="fc bfc" id="L146" title="All 2 branches covered.">            for (int i = 0; i &lt; sine.length; i++) cosine[i] -= projection * sine[i];</span>
 <span class="fc" id="L147">            double cc = dot(cosine, cosine);</span>

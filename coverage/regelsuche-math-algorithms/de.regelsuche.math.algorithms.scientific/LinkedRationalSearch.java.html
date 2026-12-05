@@ -135,14 +135,14 @@ final class LinkedRationalSearch {
 <span class="fc" id="L135">                expression = &quot;(&quot; + expression + &quot;/(&quot; + denominator.expression() + &quot;))&quot;;</span>
 <span class="fc" id="L136">                complexity += 1 + denominator.complexity();</span>
             }
-<span class="pc bpc" id="L138" title="1 of 2 branches missed.">            if (negateQuotient) expression = &quot;(-(&quot; + expression + &quot;))&quot;;</span>
+<span class="fc bfc" id="L138" title="All 2 branches covered.">            if (negateQuotient) expression = &quot;(-(&quot; + expression + &quot;))&quot;;</span>
 <span class="fc bfc" id="L139" title="All 2 branches covered.">            if (root) expression = &quot;sqrt(&quot; + expression + &quot;)&quot;;</span>
 <span class="fc bfc" id="L140" title="All 2 branches covered.">            if (amplitude != 1) expression = scaleText + &quot;*(&quot; + expression + &quot;)&quot;;</span>
 <span class="fc bfc" id="L141" title="All 2 branches covered.">            int parameters = numerator.groups.size() + denominator.groups.size() - 2 + (freeScale ? 1 : 0);</span>
-<span class="pc bpc" id="L142" title="1 of 6 branches missed.">            complexity += (negateQuotient ? 1 : 0) + (root ? 1 : 0) + (amplitude == 1 ? 0 : 2);</span>
+<span class="fc bfc" id="L142" title="All 6 branches covered.">            complexity += (negateQuotient ? 1 : 0) + (root ? 1 : 0) + (amplitude == 1 ? 0 : 2);</span>
 <span class="fc" id="L143">            return new EquationModel(&quot;linked_rational&quot;, expression, complexity, parameters, row -&gt; {</span>
 <span class="fc" id="L144">                double fraction = numerator.value(row, false) / denominator.value(row, true);</span>
-<span class="pc bpc" id="L145" title="1 of 2 branches missed.">                if (negateQuotient) fraction = -fraction;</span>
+<span class="fc bfc" id="L145" title="All 2 branches covered.">                if (negateQuotient) fraction = -fraction;</span>
 <span class="fc bfc" id="L146" title="All 2 branches covered.">                return amplitude * (root ? Math.sqrt(fraction) : fraction);</span>
             });
         }

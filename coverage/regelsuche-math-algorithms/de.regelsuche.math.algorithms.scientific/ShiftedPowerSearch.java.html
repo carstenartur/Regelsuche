@@ -52,10 +52,10 @@ final class ShiftedPowerSearch {
 <span class="fc" id="L52">                int j = 0;</span>
 <span class="fc bfc" id="L53" title="All 2 branches covered.">                for (int c = 0; c &lt; x[row].length; c++) {</span>
 <span class="fc bfc" id="L54" title="All 2 branches covered.">                    if (c == feature) continue;</span>
-<span class="pc bpc" id="L55" title="1 of 2 branches missed.">                    if (x[row][c] == 0) break;</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">                    if (x[row][c] == 0) break;</span>
 <span class="fc" id="L56">                    nuisance[j++][count] = Math.log(Math.abs(x[row][c]));</span>
                 }
-<span class="pc bpc" id="L58" title="1 of 2 branches missed.">                if (j &lt; nuisance.length) continue;</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">                if (j &lt; nuisance.length) continue;</span>
 <span class="fc" id="L59">                coords[count] = (x[row][feature] - center) / half;</span>
 <span class="fc" id="L60">                response[count] = Math.log(Math.abs(y[row]));</span>
 <span class="fc" id="L61">                count++;</span>

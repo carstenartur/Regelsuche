@@ -5,7 +5,7 @@ genannten Funktionen. Mathematische Verträge und ausgeführte Vergleiche stehen
 in den verlinkten Fachseiten; der [Strategien-Index](research/strategies.md)
 führt Hypothesen, Befunde und Folgerungen.
 
-Der veröffentlichte Maven-Einstieg ist
+Der veröffentlichte Maven-Einstieg für die Optimierung ist
 `io.github.carstenartur:regelsuche-optimization-sdk:0.5.4`
 ([Release vom 2. Dezember 2026](https://github.com/carstenartur/Regelsuche/releases/tag/v0.5.4)).
 Dieser Checkout entwickelt `0.5.5-SNAPSHOT`. Ein Quellcode-Einstieg, eine
@@ -25,6 +25,7 @@ beschreibt gesondert den aktuellen Checkout.
 
 | Fähigkeit | Java-Kern | Typisierter SDK-Zugang | In Release 0.5.4 | Workbench in diesem Checkout |
 | --- | --- | --- | --- | --- |
+| Wissenschaftliche Gleichungen aus Messreihen ableiten, Formeln vergleichen und eine Zusatzmessung planen | `ScientificEquationSearch` | `RegelsucheDiscovery.discoverEquations` im Discovery-SDK | nein | [Headless-Java-Beispiel und Versionsangabe](java-discovery-sdk.md#wissenschaftliche-gleichungen-aus-messreihen-suchen) · [LLM-SRBench und Kontrollversuche](research/strategies.md#wissenschaftliche-gleichungen-aus-mehreren-messgrößen) |
 | Aktivierte Kongruenzen, CRT, exakte Überdeckung und Bonferroni | `CongruenceCoverage` | `CongruenceCoverageSdk` | ja | Java-/SDK-Beispiele; keine eigene Eingabemaske |
 | Hunter-Survivor-Untergrenze | `HunterCoverage` | `HunterCoverageSdk` | ja | ausführbares Java-Beispiel |
 | Maximales bipartites Matching und Hall-Zeuge | `BipartiteMatching` | `BipartiteMatchingSdk` | ja | Live-Zertifikatsdemo |

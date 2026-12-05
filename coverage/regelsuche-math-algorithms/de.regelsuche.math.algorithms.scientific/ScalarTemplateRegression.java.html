@@ -179,8 +179,8 @@ public final class ScalarTemplateRegression {
                 }
 <span class="fc" id="L180">                double b = (second.y() * second.x() - first.y() * first.x()) / (first.y() - second.y());</span>
 <span class="fc" id="L181">                double a = first.y() * (first.x() + b);</span>
-<span class="pc bpc" id="L182" title="3 of 6 branches missed.">                if (!Double.isFinite(a) || !Double.isFinite(b) || Math.abs(a) &lt;= EPSILON) {</span>
-<span class="nc" id="L183">                    return java.util.Optional.empty();</span>
+<span class="pc bpc" id="L182" title="2 of 6 branches missed.">                if (!Double.isFinite(a) || !Double.isFinite(b) || Math.abs(a) &lt;= EPSILON) {</span>
+<span class="fc" id="L183">                    return java.util.Optional.empty();</span>
                 }
 <span class="fc" id="L185">                return supportedWithResidual(</span>
                     samples,

@@ -17,13 +17,33 @@ public record EquationSearchResult(int featureCount, int fitRows, int interiorVa
     public EquationSearchResult(int featureCount, int fitRows, int interiorValidationRows, int edgeValidationRows,
                                 List&lt;RankedEquation&gt; ranked, Optional&lt;MeasurementProposal&gt; measurement,
                                 Optional&lt;RankedEquation&gt; parsimonious) {
-<span class="nc" id="L20">        this(featureCount, fitRows, interiorValidationRows, edgeValidationRows, ranked, measurement,</span>
-<span class="nc" id="L21">                parsimonious, List.of());</span>
-<span class="nc" id="L22">    }</span>
+<span class="fc" id="L20">        this(featureCount, fitRows, interiorValidationRows, edgeValidationRows, ranked, measurement,</span>
+<span class="fc" id="L21">                parsimonious, List.of());</span>
+<span class="fc" id="L22">    }</span>
+
+    /**
+     * Chooses a hypothesis for measurements where proportional error, including small responses,
+     * matters. Minimizes the worse of the two relative tail errors on held-out training rows.
+     * Scores below 32 ulps of one count as numerical ties. Ties retain the existing rank.
+     * An empty result means no candidate supplied both relative errors.
+     */
+    public Optional&lt;RankedEquation&gt; relativeErrorSelection() {
+<span class="fc" id="L31">        RankedEquation best = null;</span>
+<span class="fc" id="L32">        double bestScore = Double.POSITIVE_INFINITY;</span>
+<span class="fc bfc" id="L33" title="All 2 branches covered.">        for (RankedEquation candidate : ranked) {</span>
+<span class="fc" id="L34">            double worst = Math.max(candidate.interiorRelativeTailError(), candidate.edgeRelativeTailError());</span>
+<span class="fc" id="L35">            double score = Math.max(32 * Math.ulp(1.0), worst);</span>
+<span class="fc bfc" id="L36" title="All 2 branches covered.">            if (score &lt; bestScore) {</span>
+<span class="fc" id="L37">                best = candidate;</span>
+<span class="fc" id="L38">                bestScore = score;</span>
+            }
+<span class="fc" id="L40">        }</span>
+<span class="fc" id="L41">        return Optional.ofNullable(best);</span>
+    }
 
     /** The first hypothesis with usable validation evidence, if any. */
     public Optional&lt;RankedEquation&gt; best() {
-<span class="fc" id="L26">        return ranked.stream().findFirst();</span>
+<span class="fc" id="L46">        return ranked.stream().findFirst();</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

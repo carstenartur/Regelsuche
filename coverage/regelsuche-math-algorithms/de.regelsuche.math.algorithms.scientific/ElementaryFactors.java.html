@@ -23,36 +23,42 @@ final class ElementaryFactors {
     static List&lt;Factor&gt; forFeatures(int features) {
 <span class="fc" id="L24">        var result = new ArrayList&lt;Factor&gt;();</span>
 <span class="fc bfc" id="L25" title="All 2 branches covered.">        for (int i = 0; i &lt; features; i++) {</span>
-<span class="fc" id="L26">            int index = i;</span>
-<span class="fc" id="L27">            transform(result, new Factor(&quot;x&quot; + i, 1, row -&gt; row[index]), OPERATIONS);</span>
-<span class="fc bfc" id="L28" title="All 2 branches covered.">            for (int j = i + 1; j &lt; features; j++) {</span>
-<span class="fc" id="L29">                pair(result, i, j, &quot;+&quot;, (a, b) -&gt; a + b);</span>
-<span class="fc" id="L30">                pair(result, i, j, &quot;-&quot;, (a, b) -&gt; a - b);</span>
-<span class="fc" id="L31">                pair(result, i, j, &quot;*&quot;, (a, b) -&gt; a * b);</span>
-<span class="fc" id="L32">                pair(result, i, j, &quot;/&quot;, (a, b) -&gt; a / b);</span>
-<span class="fc" id="L33">                pair(result, j, i, &quot;/&quot;, (a, b) -&gt; a / b);</span>
-            }
+<span class="fc" id="L26">            addAxis(result, i);</span>
+<span class="fc bfc" id="L27" title="All 2 branches covered.">            for (int j = i + 1; j &lt; features; j++) addPair(result, i, j, false);</span>
         }
-<span class="fc" id="L36">        return result;</span>
+<span class="fc" id="L29">        return result;</span>
     }
 
-    private static void pair(List&lt;Factor&gt; result, int i, int j, String operator, DoubleBinaryOperator value) {
-<span class="fc" id="L40">        Factor argument = new Factor(&quot;(x&quot; + i + operator + &quot;x&quot; + j + &quot;)&quot;, 3,</span>
-<span class="fc" id="L41">                row -&gt; value.applyAsDouble(row[i], row[j]));</span>
-<span class="fc" id="L42">        transform(result, argument, OPERATIONS);</span>
-<span class="fc" id="L43">        transform(result, argument, PAIR_SHIFTS);</span>
-<span class="fc" id="L44">    }</span>
+    static void addAxis(List&lt;Factor&gt; result, int i) {
+<span class="fc" id="L33">        transform(result, new Factor(&quot;x&quot; + i, 1, row -&gt; row[i]), OPERATIONS);</span>
+<span class="fc" id="L34">    }</span>
+
+    static void addPair(List&lt;Factor&gt; result, int i, int j, boolean includeArguments) {
+<span class="fc" id="L37">        var arguments = List.of(pair(i, j, &quot;+&quot;, (a, b) -&gt; a + b),</span>
+<span class="fc" id="L38">                pair(i, j, &quot;-&quot;, (a, b) -&gt; a - b), pair(i, j, &quot;*&quot;, (a, b) -&gt; a * b),</span>
+<span class="fc" id="L39">                pair(i, j, &quot;/&quot;, (a, b) -&gt; a / b), pair(j, i, &quot;/&quot;, (a, b) -&gt; a / b));</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">        if (includeArguments) result.addAll(arguments);</span>
+<span class="fc bfc" id="L41" title="All 2 branches covered.">        for (Factor argument : arguments) {</span>
+<span class="fc" id="L42">            transform(result, argument, OPERATIONS);</span>
+<span class="fc" id="L43">            transform(result, argument, PAIR_SHIFTS);</span>
+<span class="fc" id="L44">        }</span>
+<span class="fc" id="L45">    }</span>
+
+    private static Factor pair(int i, int j, String operator, DoubleBinaryOperator value) {
+<span class="fc" id="L48">        return new Factor(&quot;(x&quot; + i + operator + &quot;x&quot; + j + &quot;)&quot;, 3,</span>
+<span class="fc" id="L49">                row -&gt; value.applyAsDouble(row[i], row[j]));</span>
+    }
 
     private static void transform(List&lt;Factor&gt; result, Factor argument, List&lt;Operation&gt; operations) {
-<span class="fc bfc" id="L47" title="All 2 branches covered.">        for (Operation op : operations) {</span>
-<span class="fc" id="L48">            result.add(new Factor(op.pattern.replace(&quot;$&quot;, argument.text()), argument.complexity() + op.cost,</span>
+<span class="fc bfc" id="L53" title="All 2 branches covered.">        for (Operation op : operations) {</span>
+<span class="fc" id="L54">            result.add(new Factor(op.pattern.replace(&quot;$&quot;, argument.text()), argument.complexity() + op.cost,</span>
                     row -&gt; {
-<span class="fc" id="L50">                        double value = argument.value().applyAsDouble(row);</span>
-<span class="fc bfc" id="L51" title="All 2 branches covered.">                        return Double.isFinite(value) ? op.function.applyAsDouble(value) : Double.NaN;</span>
+<span class="fc" id="L56">                        double value = argument.value().applyAsDouble(row);</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">                        return Double.isFinite(value) ? op.function.applyAsDouble(value) : Double.NaN;</span>
                     }));
-<span class="fc" id="L53">        }</span>
-<span class="fc" id="L54">    }</span>
+<span class="fc" id="L59">        }</span>
+<span class="fc" id="L60">    }</span>
 
-<span class="fc" id="L56">    private record Operation(String pattern, int cost, DoubleUnaryOperator function) {}</span>
+<span class="fc" id="L62">    private record Operation(String pattern, int cost, DoubleUnaryOperator function) {}</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

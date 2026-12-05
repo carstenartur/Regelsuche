@@ -127,7 +127,7 @@ final class SparseRationalSearch {
 <span class="fc" id="L127">        var considered = new HashSet&lt;List&lt;Integer&gt;&gt;();</span>
 <span class="fc bfc" id="L128" title="All 2 branches covered.">        for (int[] degree : DEGREES) {</span>
 <span class="fc" id="L129">            List&lt;Integer&gt; columns = eligible(terms, degree);</span>
-<span class="pc bpc" id="L130" title="1 of 2 branches missed.">            if (columns.size() &gt; Math.min(MAX_COLUMNS, screen.sample.length / 3)) continue;</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">            if (columns.size() &gt; Math.min(MAX_COLUMNS, screen.sample.length / 3)) continue;</span>
 <span class="fc" id="L131">            Regression initial = regress(screen.columns, columns, screen.sample);</span>
 <span class="fc bfc" id="L132" title="All 2 branches covered.">            for (List&lt;Integer&gt; support : supports(columns, initial.slopes, rootSign)) {</span>
 <span class="fc bfc" id="L133" title="All 2 branches covered.">                if (considered.add(support)) {</span>
