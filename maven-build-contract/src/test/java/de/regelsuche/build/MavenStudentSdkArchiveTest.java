@@ -31,19 +31,22 @@ class MavenStudentSdkArchiveTest {
             for (String name : List.of("FiniteConstraintCount", "ConstrainedSamplingAndNetworks", "EnergyCredits", "SosPotential", "SignalDesign", "BilinearSearch",
                     "RationalMatrixFormula", "DynamicQuotient", "BoundedPlanning", "MatrixCenterIdentity",
                     "SpectralRepair", "ComposedBilinearPlans", "OperatorApproximation", "ReactionRealization", "ObservationDiscovery", "StochasticTransport",
-                    "InformationComparison", "FiniteGap", "FamilyCertificates", "CheckedMathExamples")) {
+                    "InformationComparison", "FiniteGap", "FamilyCertificates", "FiniteDiscoveryDesigns", "CheckedMathExamples")) {
                 assertNotNull(zip.getEntry(consumer + "src/main/java/example/" + name + ".java"),
                     "Missing executable example: " + name);
             }
             for (String test : List.of("CheckedMathExamplesTest", "CrossDomainExamplesTest", "FamilyCertificatesTest", "ObservationDiscoveryTest", "SignalApproximationExamplesTest", "ConstrainedSamplingAndNetworksTest")) {
                 assertNotNull(zip.getEntry(consumer + "src/test/java/example/" + test + ".java"));
             }
-            String contract = "../../../docs/research/cross-domain-certificates.md";
             try (var input = zip.getInputStream(zip.getEntry(consumer + "README.md"))) {
-                assertTrue(new String(input.readAllBytes(), StandardCharsets.UTF_8).contains("(" + contract + ")"));
+                var readme = new String(input.readAllBytes(), StandardCharsets.UTF_8);
+                for (String name : List.of("cross-domain-certificates", "finite-discovery-designs")) {
+                    String contract = "../../../docs/research/" + name + ".md";
+                    assertTrue(readme.contains("(" + contract + ")"));
+                    assertNotNull(zip.getEntry(URI.create(consumer).resolve(contract).getPath()),
+                        "The example's contract link must resolve inside the delivered archive: " + contract);
+                }
             }
-            assertNotNull(zip.getEntry(URI.create(consumer).resolve(contract).getPath()),
-                "The example's contract link must resolve inside the delivered archive");
         }
     }
 

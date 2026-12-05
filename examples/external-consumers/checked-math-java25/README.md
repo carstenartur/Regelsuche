@@ -58,6 +58,7 @@ Run that Java command inside this project. Windows uses `;` instead of `:`.
 | `StochasticTransport` | Three binary marginals have exact mixed optimum zero and best deterministic-map cost 1/2; all 16 tuple assignments are checked. |
 | `InformationComparison` | With bit-flip probability 1/10, the coordinate beats majority for the uniform source and majority beats the coordinate for a correlated source. Displayed intervals are rounded outwards from rigorous rational bounds. |
 | `FiniteGap` | The four-cycle Laplacian has verified gap bound two, three positive eigenvalues and one zero eigenvalue; a finite candidate search rejects the excessive bound three. |
+| [`FiniteDiscoveryDesigns`](../../../docs/research/finite-discovery-designs.md) | Synthesizes a one-mask optical readout and a three-measurement resistance diagnosis, searches deletion-channel codebooks, uses a certified edit-distance index, and selects six local checks on a five-sensor network. |
 | `FamilyCertificates` | Recursive critical tree flow with capacity bound 1/2 for all depths; a certified infinite lattice-energy comparison; a million-spin GHZ norm of 2 and zero energy; and a discovered tensor operator plan costing 78 operations versus direct 120. |
 
 The SDK verifies each source-bound certificate within its explicit budgets.

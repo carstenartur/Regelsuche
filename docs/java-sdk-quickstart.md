@@ -111,8 +111,8 @@ mvn -f examples/external-consumers/checked-math-java25/pom.xml clean verify
 Aus einem entpackten SDK-Archiv, das dieses Projekt enthält, genügt der zweite
 Befehl im Archiv-Wurzelverzeichnis. Das erzeugte Beispiel-POM bindet die
 Archivversion; zusätzliche Versionsparameter und ein handgebautes `lib/`
-sind nicht erforderlich. `verify` führt 19 Tests und anschließend alle
-19 Programme aus. Ein solches lokales Archiv ist kein Nachweis einer
+sind nicht erforderlich. `verify` führt 20 Tests und anschließend alle
+20 Programme aus. Ein solches lokales Archiv ist kein Nachweis einer
 Veröffentlichung. Welche Einstiege bereits in 0.5.4 enthalten sind und welche
 den neueren Quellstand benötigen, zeigt die [Verfügbarkeitsmatrix](mathematical-capabilities.md).
 

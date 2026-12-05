@@ -79,6 +79,16 @@ class CheckedMathExamplesTest {
             output(() -> ComposedBilinearPlans.main(new String[0])).lines().toList());
     }
 
+    @Test void runsEveryFiniteDiscoveryDesignFromExternalArtifacts() {
+        assertEquals(List.of(
+            "Optical masks for length nine: 1",
+            "Resistance probes at error 3/100 ohm: 3, gap 1/11 ohm",
+            "Deletion channel on 210 codebooks: 67/128, strongest indel baseline 33/64",
+            "Edit catalog: smallest obstruction 5/6 words, distortion 4/3, radius-one neighbors of 0 [0, 01, 10]",
+            "Sensor network: 6 checks, soundness 5/3, 85 blind designs"),
+            output(() -> FiniteDiscoveryDesigns.main(new String[0])).lines().toList());
+    }
+
     private static String output(Runnable program) {
         var original = System.out;
         var bytes = new ByteArrayOutputStream();

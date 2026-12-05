@@ -125,6 +125,7 @@ def package(root, repository, version, output):
               'docs/generic-extensions.md',
               'regelsuche-optimization-sdk/README.md',
               'docs/java-optimization-sdk-qualification.md', 'docs/research/cross-domain-certificates.md',
+              'docs/research/finite-discovery-designs.md',
               'docs/superpowers/specs/2026-09-11-generic-extension-program-discovery-design.md']
     for name in inputs:
         data = (root / name).read_bytes()

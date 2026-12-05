@@ -81,6 +81,7 @@ class SdkPackageTest(unittest.TestCase):
                      'docs/generic-extensions.md',
                      'regelsuche-optimization-sdk/README.md',
                      'docs/java-optimization-sdk-qualification.md', 'docs/research/cross-domain-certificates.md',
+                     'docs/research/finite-discovery-designs.md',
                      'docs/superpowers/specs/2026-09-11-generic-extension-program-discovery-design.md'):
             self.write(path, 'fixture')
         for example in package.EXAMPLES:
@@ -115,7 +116,8 @@ class SdkPackageTest(unittest.TestCase):
             self.assertIn(prefix + 'sdk-compatibility.json', archive.namelist())
             self.assertIn(prefix + 'javadoc/regelsuche-discovery-sdk/index.html', archive.namelist())
             self.assertIn(prefix + 'SHA256SUMS.txt', archive.namelist())
-            self.assertEqual(b'fixture', archive.read(prefix + 'docs/research/cross-domain-certificates.md'))
+            for name in ('cross-domain-certificates', 'finite-discovery-designs'):
+                self.assertEqual(b'fixture', archive.read(prefix + f'docs/research/{name}.md'))
             for example in package.EXAMPLES:
                 if example == 'number-theory-plan-java25':
                     derived = package.current_sdk_consumer_files(self.root / 'examples/external-consumers' / example)

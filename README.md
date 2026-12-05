@@ -584,8 +584,10 @@ Die API-Revisionen und Grenzen stehen im [API-Vertrag](docs/java-sdk-api-policy.
 `main` entwickelt `0.5.5-SNAPSHOT`. Die [Verfügbarkeitsmatrix](docs/mathematical-capabilities.md)
 trennt veröffentlichte APIs von neueren Quellfunktionen. Der [eigenständige
 Maven-Consumer](examples/external-consumers/checked-math-java25/) enthält
-19 geprüfte Programme und 19 Tests, unter anderem zu Reaktionsnetzen,
+20 geprüfte Programme und 20 Tests, unter anderem zu Reaktionsnetzen,
 Informationsmessungen, Signalen, Quantenzuständen und Netzwerktopologien.
+Ein weiteres Beispiel führt Messplanung, Codebuchsuche, Edit-Indizes und lokale
+Sensortests aus. [Modelle und Messwerte](docs/research/finite-discovery-designs.md)
 Die vollständige Sammlung verwendet zusätzlich APIs nach 0.5.4 und benötigt
 den Quellbuild oder ein späteres SDK-Archiv mit diesen APIs und Beispielen.
 
