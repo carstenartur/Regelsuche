@@ -42,6 +42,7 @@ final class StudentSdkArchive {
         "docs/java-sdk-api-policy.md", "docs/java-sdk-domain-tutorial.md", "docs/java-sdk-human-dx.md",
         "docs/generic-extensions.md", "regelsuche-optimization-sdk/README.md",
         "docs/java-optimization-sdk-qualification.md", "docs/research/cross-domain-certificates.md",
+        "docs/research/finite-discovery-designs.md",
         "docs/superpowers/specs/2026-09-11-generic-extension-program-discovery-design.md");
     static final ObjectMapper JSON = new ObjectMapper().enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS);
     private static final DefaultPrettyPrinter PRETTY = new DefaultPrettyPrinter().withSeparators(
