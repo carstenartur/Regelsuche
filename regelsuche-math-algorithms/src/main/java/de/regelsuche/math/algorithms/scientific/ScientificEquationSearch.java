@@ -1,0 +1,126 @@
+package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.IdentityHashMap;
+import java.util.Objects;
+import java.util.Random;
+import java.util.function.BiConsumer;
+
+/** Bounded, deterministic equation discovery from feature columns and numeric observations. */
+public final class ScientificEquationSearch {
+    public static final int MAX_SAMPLED_ROWS = 1_024;
+    private static final long SAMPLE_SEED = 41_871L;
+
+    private ScientificEquationSearch() {}
+
+    /**
+     * Fits hypotheses and selects them using two disjoint holdouts taken from the supplied training data.
+     * At least eight finite, rectangular observations are required. Targets have the same row order.
+     * For larger datasets, deterministic reservoir sampling bounds the fitting and validation cost.
+     */
+    public static EquationSearchResult discover(double[][] measurements, double[] targets) {
+        return discoverInternal(measurements, targets, null, false);
+    }
+
+    /** Keeps complete measurement series on one side of each validation boundary. */
+    public static EquationSearchResult discover(double[][] measurements, double[] targets, long[] seriesIds) {
+        Objects.requireNonNull(seriesIds, "seriesIds");
+        return discoverInternal(measurements, targets, seriesIds, false);
+    }
+
+    /**
+     * Also searches signed square roots and squares of sparse additive functions when all nonzero
+     * fit-fold targets share a sign. Both families compete in the original target units.
+     */
+    public static EquationSearchResult discoverWithOutputPowers(double[][] measurements, double[] targets) {
+        return discoverInternal(measurements, targets, null, true);
+    }
+
+    /** Searches the additional output powers with complete series held together in each fold. */
+    public static EquationSearchResult discoverWithOutputPowers(double[][] measurements, double[] targets,
+                                                                long[] seriesIds) {
+        Objects.requireNonNull(seriesIds, "seriesIds");
+        return discoverInternal(measurements, targets, seriesIds, true);
+    }
+
+    private static EquationSearchResult discoverInternal(double[][] measurements, double[] targets, long[] seriesIds,
+                                                        boolean outputPowers) {
+        Objects.requireNonNull(measurements, "measurements");
+        Objects.requireNonNull(targets, "targets");
+        if (measurements.length != targets.length || targets.length < 8) {
+            throw new IllegalArgumentException("at least eight measurements with one target per row are required");
+        }
+        if (seriesIds != null && seriesIds.length != targets.length) {
+            throw new IllegalArgumentException("one series ID per observation is required");
+        }
+        if (measurements[0] == null || measurements[0].length == 0) {
+            throw new IllegalArgumentException("each measurement must have at least one feature");
+        }
+        int features = measurements[0].length;
+        int sampleSize = Math.min(MAX_SAMPLED_ROWS, targets.length);
+        int[] sampled = new int[sampleSize];
+        Random random = new Random(SAMPLE_SEED);
+        for (int i = 0; i < targets.length; i++) {
+            double[] row = measurements[i];
+            if (row == null || row.length != features || !Double.isFinite(targets[i])) {
+                throw new IllegalArgumentException("inconsistent or nonfinite observation at row " + i);
+            }
+            for (double value : row) {
+                if (!Double.isFinite(value)) {
+                    throw new IllegalArgumentException("nonfinite feature at row " + i);
+                }
+            }
+            int slot = i < sampleSize ? i : random.nextInt(i + 1);
+            if (slot < sampleSize) {
+                sampled[slot] = i;
+            }
+        }
+        if (seriesIds != null && sampleSize < targets.length) {
+            preserveThreeSeries(sampled, seriesIds);
+        }
+        double[][] x = new double[sampleSize][];
+        double[] y = new double[sampleSize];
+        for (int i = 0; i < sampleSize; i++) {
+            x[i] = measurements[sampled[i]].clone();
+            y[i] = targets[sampled[i]];
+        }
+        int[][] folds = seriesIds == null ? ValidationDesign.split(x)
+                : ValidationDesign.split(x, Arrays.stream(sampled).mapToLong(i -> seriesIds[i]).toArray());
+        double[][] fitX = Arrays.stream(folds[0]).mapToObj(i -> x[i]).toArray(double[][]::new);
+        double[] fitY = Arrays.stream(folds[0]).mapToDouble(i -> y[i]).toArray();
+        var candidates = new ArrayList<>(UnivariateEquationSearch.fit(fitX, fitY));
+        candidates.addAll(PowerProductSearch.fit(fitX, fitY));
+        candidates.addAll(ShiftedPowerSearch.fit(fitX, fitY));
+        candidates.addAll(PowerProductSearch.fitElementary(fitX, fitY));
+        var unrestricted = new IdentityHashMap<EquationModel, EquationModel>();
+        BiConsumer<EquationModel, EquationModel> recordPair = (free, restricted) -> unrestricted.put(restricted, free);
+        candidates.addAll(SparseAdditiveSearch.fit(fitX, fitY, recordPair));
+        candidates.addAll(SparseRationalSearch.fit(fitX, fitY, recordPair));
+        if (outputPowers) candidates.addAll(OutputPowerSearch.fit(fitX, fitY, recordPair));
+        var ranked = ModelValidation.rank(candidates, x, y, folds[1], folds[2]);
+        return new EquationSearchResult(features, fitX.length, folds[1].length, folds[2].length,
+                ranked, ModelValidation.propose(ranked, x, y, measurements),
+                ModelValidation.parsimonious(ranked, x, y, folds[1], folds[2]),
+                ModelValidation.compareCoefficients(ranked, unrestricted, x, y, folds[1], folds[2]));
+    }
+    // Include rare trajectories when a plain reservoir missed a complete validation group.
+    private static void preserveThreeSeries(int[] sample, long[] seriesIds) {
+        var counts = new HashMap<Long, Integer>();
+        for (int row : sample) {
+            counts.merge(seriesIds[row], 1, Integer::sum);
+            if (counts.size() >= 3) return;
+        }
+        int slot = 0;
+        for (int i = 0; i < seriesIds.length && counts.size() < 3; i++) {
+            if (!counts.containsKey(seriesIds[i])) {
+                while (counts.get(seriesIds[sample[slot]]) == 1) slot++;
+                counts.merge(seriesIds[sample[slot]], -1, Integer::sum);
+                sample[slot++] = i;
+                counts.put(seriesIds[i], 1);
+            }
+        }
+    }
+
+}

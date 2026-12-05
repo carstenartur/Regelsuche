@@ -140,6 +140,8 @@ Details stehen unter
   nach `:regelsuche-solver-portfolio`, nie als direkte Discovery-Runtime-Abhängigkeit.
 - `:regelsuche-discovery-sdk` darf ausschließlich die portable Discovery-
   Schicht und deren innere Abhängigkeiten als äußere Java-Fassade exportieren.
+  Die wissenschaftliche Gleichungsfindung wird über die Discovery-Fassade
+  delegiert; ihre mathematischen Ergebnistypen werden über deren API exportiert.
   Als einzige weitere direkte Kante darf es `:regelsuche-extension-api` für
   typisierte Provider-Kataloge und Herkunftsmetadaten verwenden. Die generische
   Extension-API und ihre Runtime bleiben unabhängig vom Discovery-SDK.

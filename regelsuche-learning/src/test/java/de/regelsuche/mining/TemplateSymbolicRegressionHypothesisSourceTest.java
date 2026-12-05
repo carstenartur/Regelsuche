@@ -123,6 +123,19 @@ class TemplateSymbolicRegressionHypothesisSourceTest {
         assertTrue(hypothesis.expressionPlaceholders().get("symbolicRegression").contains("confidence=1"));
     }
 
+    @Test
+    void keepsOriginalSupportPositionsWithDuplicatePathIds() {
+        var first = new SymbolicRegressionSample("duplicate", 1, 3);
+        var outlier = new SymbolicRegressionSample("duplicate", 7, -1);
+        var third = new SymbolicRegressionSample("duplicate", 2, 6);
+        var backend = new DefaultTemplateSymbolicRegressionBackend();
+        var fit = backend.fit(List.of(first, outlier, third), 2).stream()
+            .filter(candidate -> candidate.templateName().equals("scale"))
+            .findFirst().orElseThrow();
+        assertEquals("3 * x", fit.expression());
+        assertEquals(List.of(first, third), fit.supportingSamples());
+    }
+
     private static SuccessfulTransformationPath path(String id, String left, String right) {
         return new SuccessfulTransformationPath(
             id,

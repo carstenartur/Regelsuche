@@ -1,0 +1,291 @@
+package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+/** Scores fitted laws on unseen training folds and designs follow-up measurements by disagreement. */
+final class ModelValidation {
+    private static final double ERROR_FLOOR = 1e-15;
+    private static final double MAX_PROBE_NMSE = 0.05;
+    private static final int ANCHOR_COUNT = 8;
+    private static final int[] PROBE_PERCENTILES = {10, 30, 50, 70, 90};
+
+    private ModelValidation() {}
+
+    static List<RankedEquation> rank(List<EquationModel> candidates, double[][] x, double[] y,
+                                      int[] interior, int[] edge) {
+        Target target = Target.of(y);
+        Fold ordinary = new Fold(interior, y, target);
+        Fold tail = new Fold(edge, y, target);
+        var ranked = new ArrayList<RankedEquation>();
+        for (EquationModel model : candidates) {
+            double interiorError = ordinary.score(model, x, y);
+            double edgeError = tail.score(model, x, y);
+            double worst = Math.max(interiorError, edgeError);
+            double score = Math.max(ERROR_FLOOR, worst) * (1 + 0.01 * model.complexity());
+            if (Double.isFinite(score)) ranked.add(new RankedEquation(model, interiorError, edgeError, score));
+        }
+        ranked.sort(Comparator.comparingDouble(RankedEquation::selectionScore)
+                .thenComparingInt(r -> r.model().complexity())
+                .thenComparing(r -> r.model().expression()));
+        return List.copyOf(ranked);
+    }
+
+    /**
+     * Paired one-standard-error simplicity heuristic applied separately on the two validation folds.
+     * The estimate is across rows. Rows in a shared trajectory need not be statistically independent.
+     */
+    static Optional<RankedEquation> parsimonious(List<RankedEquation> ranked, double[][] x, double[] y,
+                                                  int[] interior, int[] edge) {
+        if (ranked.isEmpty()) return Optional.empty();
+        var winner = ranked.getFirst();
+        Comparator<RankedEquation> simplicity = Comparator
+                .comparingInt((RankedEquation r) -> r.model().complexity())
+                .thenComparingInt(r -> {
+                    int count = r.model().fittedParameterCount();
+                    return count == -1 ? Integer.MAX_VALUE : count;
+                });
+        var best = winner;
+        for (RankedEquation alternative : ranked) {
+            if (simplicity.compare(alternative, best) >= 0) continue;
+            if (withinOneError(alternative.model(), winner.model(), x, y, interior)
+                    && withinOneError(alternative.model(), winner.model(), x, y, edge)) best = alternative;
+        }
+        return Optional.of(best);
+    }
+
+    static List<CoefficientComparison> compareCoefficients(List<RankedEquation> ranked,
+            Map<EquationModel, EquationModel> unrestricted, double[][] x, double[] y, int[] interior, int[] edge) {
+        if (unrestricted.isEmpty()) return List.of();
+        var byIdentity = new IdentityHashMap<EquationModel, RankedEquation>();
+        for (RankedEquation fit : ranked) byIdentity.put(fit.model(), fit);
+        var comparisons = new ArrayList<CoefficientComparison>();
+        for (RankedEquation fit : ranked) {
+            RankedEquation free = byIdentity.get(unrestricted.get(fit.model()));
+            if (free != null) {
+                comparisons.add(new CoefficientComparison(free, fit,
+                        withinOneError(fit.model(), free.model(), x, y, interior),
+                        withinOneError(fit.model(), free.model(), x, y, edge)));
+            }
+        }
+        return List.copyOf(comparisons);
+    }
+
+    private static boolean withinOneError(EquationModel candidate, EquationModel winner,
+                                          double[][] x, double[] y, int[] rows) {
+        if (rows.length == 0) throw new IllegalArgumentException("Empty validation fold");
+        double[] a = new double[rows.length];
+        double[] b = new double[rows.length];
+        double magnitude = 0;
+        for (int i = 0; i < rows.length; i++) {
+            int row = rows[i];
+            a[i] = candidate.predict(x[row]);
+            b[i] = winner.predict(x[row]);
+            if (!Double.isFinite(a[i]) || !Double.isFinite(b[i])) return false;
+            magnitude = Math.max(magnitude, Math.max(Math.abs(y[row]), Math.max(Math.abs(a[i]), Math.abs(b[i]))));
+            // Suppress differences at representation precision before subtracting the measured value.
+            if (Math.abs(a[i] - b[i]) <= 4 * Math.max(Math.ulp(a[i]), Math.ulp(b[i]))) a[i] = b[i];
+        }
+        if (magnitude == 0) return true;
+        double largestResidual = 0;
+        for (int i = 0; i < rows.length; i++) {
+            double target = y[rows[i]] / magnitude;
+            a[i] = a[i] / magnitude - target;
+            b[i] = b[i] / magnitude - target;
+            largestResidual = Math.max(largestResidual, Math.max(Math.abs(a[i]), Math.abs(b[i])));
+        }
+        if (largestResidual == 0) return true;
+        // A common rescaling within the fold preserves mean difference / standard error.
+        double meanDifference = 0;
+        double sumSquares = 0;
+        double meanLoss = 0;
+        for (int i = 0; i < rows.length; i++) {
+            double r = a[i] / largestResidual;
+            double s = b[i] / largestResidual;
+            double difference = (r - s) * (r + s);
+            double delta = difference - meanDifference;
+            meanDifference += delta / (i + 1);
+            sumSquares += delta * (difference - meanDifference);
+            meanLoss += Math.max(r * r, s * s);
+        }
+        double standardError = rows.length == 1 ? 0
+                : Math.sqrt(Math.max(0, sumSquares) / rows.length / (rows.length - 1));
+        return meanDifference <= standardError + 8 * Math.ulp(meanLoss / rows.length);
+    }
+
+    /** Magnitudes, mean and variance on a common numerical scale before squaring residuals. */
+    private record Target(double scale, double mean, double variance) {
+        static Target of(double[] y) {
+            double magnitude = 0;
+            for (double value : y) magnitude = Math.max(magnitude, Math.abs(value));
+            double scale = magnitude == 0 ? 1 : magnitude;
+            double reference = y[0] / scale;
+            double sum = 0;
+            for (double value : y) sum += value / scale - reference;
+            double mean = reference + sum / y.length;
+            double variance = 0;
+            for (double value : y) {
+                double delta = value / scale - mean;
+                variance += delta * delta;
+            }
+            return new Target(scale, mean, variance / y.length);
+        }
+    }
+
+    private static final class Fold {
+        private final int[] rows;
+        private final double scale;
+        private final double denominator;
+
+        Fold(int[] rows, double[] y, Target target) {
+            if (rows.length == 0) throw new IllegalArgumentException("Empty validation fold");
+            this.rows = rows;
+            this.scale = target.scale();
+            double reference = y[rows[0]] / scale;
+            double sum = 0;
+            for (int row : rows) sum += y[row] / scale - reference;
+            double mean = reference + sum / rows.length;
+            double total = 0;
+            for (int row : rows) {
+                double delta = y[row] / scale - mean;
+                total += delta * delta;
+            }
+            // Fall back to the training variance on a constant fold and to the squared
+            // output scale if the whole response is constant.
+            double fallback = target.variance() == 0 ? 1 : target.variance();
+            denominator = total == 0 ? rows.length * fallback : total;
+        }
+
+        double score(EquationModel model, double[][] x, double[] y) {
+            double error = 0;
+            for (int row : rows) {
+                double prediction = model.predict(x[row]);
+                if (!Double.isFinite(prediction)) return Double.POSITIVE_INFINITY;
+                double residual = prediction / scale - y[row] / scale;
+                error += residual * residual;
+            }
+            return error / denominator;
+        }
+    }
+
+    static Optional<MeasurementProposal> propose(List<RankedEquation> ranked, double[][] x, double[] y) {
+        return propose(ranked, x, y, x);
+    }
+
+    static Optional<MeasurementProposal> propose(List<RankedEquation> ranked, double[][] x, double[] y,
+                                                double[][] allObservedInputs) {
+        if (ranked.size() < 2) return Optional.empty();
+        RankedEquation first = ranked.getFirst();
+        double bestError = Math.max(first.interiorNmse(), first.edgeNmse());
+        double cutoff = Math.min(MAX_PROBE_NMSE, Math.max(1e-8, 4 * bestError));
+        if (bestError > cutoff) return Optional.empty();
+        List<RankedEquation> alternatives = ranked.stream().skip(1)
+                .filter(r -> Math.max(r.interiorNmse(), r.edgeNmse()) <= cutoff)
+                .filter(r -> !r.model().expression().equals(first.model().expression())).toList();
+        if (alternatives.isEmpty()) return Optional.empty();
+
+        var search = new ProbeSearch(first, alternatives, Target.of(y));
+        for (int column = 0; column < x[0].length; column++) {
+            int feature = column;
+            double[] marginal = Arrays.stream(x).mapToDouble(p -> p[feature]).sorted().toArray();
+            if (marginal[0] == marginal[marginal.length - 1]) continue;
+            for (int anchor = 0; anchor < Math.min(x.length, ANCHOR_COUNT); anchor++) {
+                double[] observed = x[anchor * x.length / Math.min(x.length, ANCHOR_COUNT)];
+                for (int percent : PROBE_PERCENTILES) {
+                    double[] proposal = observed.clone();
+                    int index = (marginal.length - 1) * percent / 100;
+                    proposal[column] = marginal[index];
+                    if (x[0].length == 1) {
+                        // Interpolate for continuous scalar inputs. Reusing a
+                        // marginal value here would repeat an existing measurement.
+                        proposal[column] = marginal[index] * 0.5 + marginal[index + 1] * 0.5;
+                    }
+                    search.consider(proposal);
+                }
+            }
+        }
+        return search.bestUnobserved(allObservedInputs);
+    }
+
+    private static final class ProbeSearch {
+        private final RankedEquation first;
+        private final List<RankedEquation> alternatives;
+        private final Target target;
+        private final Map<Coordinates, Disagreement> candidates = new LinkedHashMap<>();
+
+        ProbeSearch(RankedEquation first, List<RankedEquation> alternatives, Target target) {
+            this.first = first;
+            this.alternatives = alternatives;
+            this.target = target;
+        }
+
+        Optional<MeasurementProposal> bestUnobserved(double[][] observed) {
+            if (candidates.isEmpty()) return Optional.empty();
+            // One lookup per supplied row, including those outside the fit/validation sample.
+            // Only the bounded set of prospective measurements is stored.
+            for (double[] row : observed) {
+                candidates.remove(new Coordinates(row));
+                if (candidates.isEmpty()) return Optional.empty();
+            }
+            return candidates.values().stream().max(Comparator.comparingDouble(Disagreement::merit))
+                    .map(Disagreement::proposal);
+        }
+
+        void consider(double[] point) {
+            double firstPrediction = first.model().predict(point);
+            if (!Double.isFinite(firstPrediction)) return;
+            Coordinates key = new Coordinates(point);
+            Disagreement previous = candidates.get(key);
+            for (RankedEquation alternative : alternatives) {
+                double secondPrediction = alternative.model().predict(point);
+                if (!Double.isFinite(secondPrediction)) continue;
+                // Compare disagreement with both validation noise and target spread.
+                // Scaling before subtraction also handles large opposing predictions.
+                double magnitude = Math.max(target.scale(), Math.max(Math.abs(firstPrediction), Math.abs(secondPrediction)));
+                double a = firstPrediction / magnitude;
+                double b = secondPrediction / magnitude;
+                double factor = target.scale() / magnitude;
+                double deviation = Math.sqrt(target.variance()) * factor;
+                double center = target.mean() * factor;
+                double gap = Math.abs(a - b);
+                double worstError = Math.max(Math.max(first.interiorNmse(), first.edgeNmse()),
+                        Math.max(alternative.interiorNmse(), alternative.edgeNmse()));
+                double noise = 3 * Math.sqrt(worstError) * deviation;
+                if (gap <= Math.max(32 * Math.max(Math.ulp(a), Math.ulp(b)), noise)) continue;
+                double spread = Math.max(deviation, Math.max(Math.abs(a - center), Math.abs(b - center)));
+                double merit = gap / spread;
+                if (merit <= 1e-8 || (previous != null && merit <= previous.merit())) continue;
+                var proposal = new MeasurementProposal(Arrays.stream(point).boxed().toList(),
+                        first.model().expression(), alternative.model().expression(), firstPrediction, secondPrediction);
+                previous = new Disagreement(merit, proposal);
+                candidates.put(key, previous);
+            }
+        }
+
+    }
+
+    private record Disagreement(double merit, MeasurementProposal proposal) {}
+
+    private record Coordinates(double[] point) {
+        @Override public boolean equals(Object object) {
+            if (!(object instanceof Coordinates other) || point.length != other.point.length) return false;
+            for (int i = 0; i < point.length; i++) {
+                if (point[i] != other.point[i]) return false;
+            }
+            return true;
+        }
+
+        @Override public int hashCode() {
+            int hash = 1;
+            // Signed zeros designate the same physical coordinate.
+            for (double value : point) hash = 31 * hash + Double.hashCode(value == 0 ? 0 : value);
+            return hash;
+        }
+    }
+}
