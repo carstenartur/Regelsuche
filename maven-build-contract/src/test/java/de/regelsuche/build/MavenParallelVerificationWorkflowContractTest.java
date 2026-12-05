@@ -660,6 +660,8 @@ class MavenParallelVerificationWorkflowContractTest {
     assertTrue(commands.contains("tee \"$evidence/stage-cache.log\""));
     assertTrue(commands.contains("work=$(mktemp -d \"$RUNNER_TEMP/student-sdk-archive/work.XXXXXXXX\")"));
     assertTrue(commands.contains("-Dregelsuche.studentSdk.qualify=true"));
+    assertTrue(commands.contains("-Dregelsuche.studentSdk.externalDependencySource=FILTERED_MAVEN_STAGE"));
+    assertTrue(commands.contains("StudentSdkExternalMavenRepository.java"));
     assertFalse(commands.contains("git tag") || commands.contains("gh release") || commands.contains("git push"));
     var artifact = steps.get(4).required("with");
     assertEquals("${{ runner.temp }}/student-sdk-archive/evidence", artifact.required("path").asText());

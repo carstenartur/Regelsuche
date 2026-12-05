@@ -39,12 +39,28 @@ the 0.5.2 archive URL, hashes or historical expected results.
 The Student SDK archive qualification additionally extracts its actual generated
 archive into a fresh directory and runs `hello-rule-java25` and
 `checked-math-java25` through Maven `clean verify`, without SDK overrides. Each
-gets a fresh Maven cache. The latter runs ten mathematical result checks and all
-ten executable examples. Resolved SDK coordinates must match the archive version,
-and copied runtime JAR hashes must match its compatibility descriptor. The
-`maven-consumers.json` receipt and raw logs accompany the existing archive parity
-and Gradle-consumer evidence. This qualifies local archive consumption, not
-publication or a Sandbox source rewrite.
+gets a fresh, initially empty Maven cache. The latter runs all declared
+mathematical result checks. Resolved SDK coordinates must match the archive
+version, and copied runtime JAR hashes must match its compatibility descriptor.
+The `maven-consumers.json` v2 receipt and raw logs accompany the existing archive
+parity and Gradle-consumer evidence.
+
+The newly assembled archive CI explicitly selects `FILTERED_MAVEN_STAGE`:
+a separate file repository contains only release JARs/POMs marked as Central
+downloads in the fresh staging repository. Both Regelsuche namespaces,
+Regelsuche artifact names, snapshots, local installations, symlinks and
+incomplete downloads are excluded. Existing checksums are checked; transport
+checksums and a SHA-256 inventory bind the copied bytes. Maven resolves third-party
+dependencies and build plugins from this repository or Central, not from a
+pre-populated consumer cache. It uses no mirror and no SDK overrides. The receipt
+records the selected source, inventory digest and count, and verifies the actual
+resolver-origin markers and byte identity of the external artifacts used by each
+consumer. Zero resolved stage artifacts reject that mode. The default
+`CENTRAL_ONLY` mode (empty user/global settings) remains available without the
+property override. The strict current published Central qualification above
+and historical ZIP qualification are unchanged. This distinction is intentional:
+a filtered-source pass is not a new uncached Central connectivity observation.
+This qualifies local archive consumption, not publication or a Sandbox source rewrite.
 
 ## Historical 0.5.2 inputs and isolation
 

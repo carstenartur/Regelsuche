@@ -417,7 +417,8 @@ jobs:
           git show -s --format=%ct HEAD > "$evidence/source-epoch.txt"
           source_path=maven-build-contract/src/test/java/de/regelsuche/build
           sha256sum "$source_path/StudentSdkArchive.java" "$source_path/StudentSdkPinnedConsumer.java" \
-            "$source_path/MavenStudentSdkArchiveTest.java" "$source_path/StudentSdkStageCache.java" > "$evidence/native-assembler.sha256"
+            "$source_path/MavenStudentSdkArchiveTest.java" "$source_path/StudentSdkStageCache.java" \
+            "$source_path/StudentSdkMavenConsumers.java" "$source_path/StudentSdkExternalMavenRepository.java" > "$evidence/native-assembler.sha256"
           dependency_cache="$RUNNER_TEMP/student-sdk-dependencies"
           cache_source="$HOME/.m2/repository"
           if [[ -d "$dependency_cache" ]]; then
@@ -436,6 +437,7 @@ jobs:
             "-Dregelsuche.studentSdk.output=$archive" test 2>&1 | tee "$evidence/native-package.log"
           mvn --batch-mode --no-transfer-progress -pl maven-build-contract -am \
             -Dtest=MavenStudentSdkArchiveTest#qualifyConfiguredArchive -Dregelsuche.studentSdk.qualify=true \
+            -Dregelsuche.studentSdk.externalDependencySource=FILTERED_MAVEN_STAGE \
             "-Dregelsuche.studentSdk.repository=$repository" "-Dregelsuche.studentSdk.version=$version" \
             "-Dregelsuche.studentSdk.output=$archive" "-Dregelsuche.studentSdk.evidence=$evidence" test
           # On a miss or prefix restore, save only the successfully qualified fresh stage.
