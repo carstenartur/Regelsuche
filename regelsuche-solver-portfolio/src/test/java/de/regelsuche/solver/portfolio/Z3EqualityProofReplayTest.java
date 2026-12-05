@@ -484,16 +484,90 @@ class Z3EqualityProofReplayTest {
             "(= (<= (* 0.0 x) 0.0) (<= x 0.0))")));
     }
 
+    @Test
+    void replaysNativeStrictOrderAndRejectsChangedSourceStrictness() {
+        // Captured from Z3 4.13.3.0: 2*x > 2 implies x > 1.
+        String proof = """
+            ((set-logic ALL)
+            (proof
+            (let (($x45 (<= x 1.0)))
+            (let ((@x61 (monotonicity (rewrite (= (to_real 1) 1.0)) (= (> x (to_real 1)) (> x 1.0)))))
+            (let ((@x65 (trans @x61 (rewrite (= (> x 1.0) (not $x45))) (= (> x (to_real 1)) (not $x45)))))
+            (let ((@x68 (monotonicity @x65 (= (not (> x (to_real 1))) (not (not $x45))))))
+            (let ((@x72 (trans @x68 (rewrite (= (not (not $x45)) $x45)) (= (not (> x (to_real 1))) $x45))))
+            (let ((@x73 (mp (asserted (not (> x (to_real 1)))) @x72 $x45)))
+            (let (($x48 (not $x45)))
+            (let ((@x51 (rewrite (= (not (<= (* 2.0 x) 2.0)) $x48))))
+            (let (($x39 (not (<= (* 2.0 x) 2.0))))
+            (let ((?x25 (to_real 2)))
+            (let ((?x26 (* ?x25 x)))
+            (let (($x27 (> ?x26 ?x25)))
+            (let ((@x31 (rewrite (= ?x25 2.0))))
+            (let ((@x37 (monotonicity (rewrite (= ?x26 (* 2.0 x))) @x31 (= $x27 (> (* 2.0 x) 2.0)))))
+            (let ((@x43 (trans @x37 (rewrite (= (> (* 2.0 x) 2.0) $x39)) (= $x27 $x39))))
+            (let ((@x50 (mp (asserted $x27) (trans @x43 @x51 (= $x27 $x48)) $x48)))
+            (unit-resolution @x50 @x73 false)))))))))))))))))))
+            """;
+        var strict = SolverIr.Relation.GREATER_THAN;
+        var nonStrict = SolverIr.Relation.GREATER_OR_EQUAL;
+        assertTrue(Z3EqualityProofReplay.verifies(orderStatement("x", "1", "2*x = 2", strict, strict), proof));
+        assertFalse(Z3EqualityProofReplay.verifies(orderStatement("x", "1", "2*x = 2", nonStrict, strict), proof));
+        assertFalse(Z3EqualityProofReplay.verifies(orderStatement("x", "1", "2*x = 2", strict, nonStrict), proof));
+        assertFalse(Z3EqualityProofReplay.verifies(orderStatement("x", "1", "2*x = 2", strict, strict),
+            proof.replace("(<= x 1.0)", "(<= 1.0 x)")));
+    }
+
+    @Test
+    void strictOrderScaleAndNegationDoNotWeakenExactBinding() {
+        var strict = SolverIr.Relation.LESS_THAN;
+        var nonStrict = SolverIr.Relation.LESS_OR_EQUAL;
+        String target = "(< x 0.0)";
+        assertTrue(Z3EqualityProofReplay.verifies(orderStatement("x", "0", "2*x = 0", strict, strict),
+            equationRewrite("(< (* 2.0 x) 0.0)", target)));
+        assertFalse(Z3EqualityProofReplay.verifies(orderStatement("x", "0", "2*x = 0", nonStrict, strict),
+            equationRewrite("(<= (* 2.0 x) 0.0)", target)));
+        assertFalse(Z3EqualityProofReplay.verifies(orderStatement("x", "0", "-2*x = 0", strict, strict),
+            equationRewrite("(< (* (- 2.0) x) 0.0)", target)));
+        assertFalse(Z3EqualityProofReplay.verifies(orderStatement("x", "0", "0*x = 0", strict, strict),
+            equationRewrite("(< (* 0.0 x) 0.0)", target)));
+        assertFalse(Z3EqualityProofReplay.verifies(orderStatement("x", "0", "x*y = 0", strict, strict),
+            equationRewrite("(< (* x y) 0.0)", target)));
+        assertFalse(Z3EqualityProofReplay.verifies(orderStatement("x", "0", "2*x = 0", strict, strict),
+            equationRewrite("(not (>= (* 2.0 x) 0.0))", target)));
+    }
+
+    @Test
+    void strictOrderDualityAndCongruencePreserveBoundary() {
+        var values = new Z3ProofValues(java.util.Set.of("x", "y"));
+        var rewrites = new Z3PolynomialProofRewrites(statement("x", "y"), values);
+        assertTrue(rewrites.verifies(rewrite(values, "(= (< x y) (not (>= x y)))")));
+        assertTrue(rewrites.verifies(rewrite(values, "(= (<= x y) (not (> x y)))")));
+        assertTrue(rewrites.verifies(rewrite(values, "(= (< x x) false)")));
+        assertFalse(rewrites.verifies(rewrite(values, "(= (< x x) true)")));
+        assertFalse(rewrites.verifies(rewrite(values, "(= (< x y) (not (<= x y)))")));
+        assertFalse(rewrites.verifies(rewrite(values, "(= (< x y) (not (> x y)))")));
+        assertFalse(rewrites.verifies(rewrite(values, "(= (= x y) (and (< x y) (< y x)))")));
+        assertFalse(rewrites.verifies(rewrite(values, "(= (= x y) (and (<= x y) (< y x)))")));
+        assertFalse(Z3ProofValues.sameOperator(values.formula(Z3ProofSyntax.parse("(< x y)")),
+            values.formula(Z3ProofSyntax.parse("(<= x y)"))));
+        assertTrue(Z3ProofValues.sameOperator(values.formula(Z3ProofSyntax.parse("(< x y)")),
+            values.formula(Z3ProofSyntax.parse("(> y x)"))));
+    }
+
     private static Z3ProofValues.Equality rewrite(Z3ProofValues values, String formula) {
         return (Z3ProofValues.Equality) values.formula(Z3ProofSyntax.parse(formula));
     }
 
     private static Obligation orderStatement(String left, String right, String premise,
                                               SolverIr.Relation goalRelation) {
+        return orderStatement(left, right, premise, SolverIr.Relation.LESS_OR_EQUAL, goalRelation);
+    }
+
+    private static Obligation orderStatement(String left, String right, String premise,
+                                              SolverIr.Relation premiseRelation, SolverIr.Relation goalRelation) {
         var template = statement(left, right, premise);
         var source = template.assumptions().getFirst();
-        var predicate = new SolverIr.Predicate(source.id(), SolverIr.Relation.LESS_OR_EQUAL,
-            source.left(), source.right());
+        var predicate = new SolverIr.Predicate(source.id(), premiseRelation, source.left(), source.right());
         var goal = new SolverIr.Goal(goalRelation, template.goal().left(), template.goal().right());
         return Obligation.create(template.obligationId(), template.declarations(), template.theories(),
             List.of(predicate), goal, template.requestedEvidence(), template.provenance());
