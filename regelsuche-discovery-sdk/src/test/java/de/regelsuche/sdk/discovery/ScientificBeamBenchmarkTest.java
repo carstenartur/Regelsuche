@@ -53,18 +53,31 @@ class ScientificBeamBenchmarkTest {
     @EnabledIfSystemProperty(named = "scientificSignalData", matches = ".+")
     void comparesSignalDiagnosticsAgainstTheSamePortfolio() throws IOException {
         var before = EquationSearchOptions.standard().withForwardSearch(10, 1e-12, 3).withOuterFunctions();
-        var after = before.withSignalDiagnostics();
+        compareFrozenSignals(draws("scientificSignalData"), before, before.withSignalDiagnostics(),
+                Path.of(System.getProperty("scientificSignalOutput", "target/scientific-signals")), "signals");
+    }
+
+    @Test
+    @EnabledIfSystemProperty(named = "scientificDynamicData", matches = ".+")
+    void comparesDynamicSignalsAgainstStationarySignals() throws IOException {
+        var before = EquationSearchOptions.standard().withForwardSearch(10, 1e-12, 3)
+                .withOuterFunctions().withSignalDiagnostics();
+        compareFrozenSignals(draws("scientificDynamicData"), before, before.withDynamicSignalDiagnostics(),
+                Path.of(System.getProperty("scientificDynamicOutput", "target/scientific-dynamic")), "dynamics");
+    }
+
+    private static void compareFrozenSignals(List<Path> datasets, EquationSearchOptions before,
+                                             EquationSearchOptions after, Path output, String option) throws IOException {
         var frozen = new ArrayList<FrozenCase>();
-        for (Path draw : draws("scientificSignalData")) {
+        for (Path draw : datasets) {
             for (Task task : ScientificEquationBenchmark.tasks(draw)) {
                 var pair = fitPair(draw, task, before, after, frozen.size() % 2 == 0);
                 frozen.add(new FrozenCase(draw, task, signature(pair.before()), signature(pair.after())));
             }
         }
-        Path output = Path.of(System.getProperty("scientificSignalOutput", "target/scientific-signals"));
         Files.createDirectories(output);
         try (var rows = Files.newBufferedWriter(output.resolve("tasks.tsv"), StandardCharsets.UTF_8)) {
-            line(rows, "draw", "task", "subset", "signals", "fit_ns", "candidates", "standard", "relative", "pool",
+            line(rows, "draw", "task", "subset", option, "fit_ns", "candidates", "standard", "relative", "pool",
                     "standard_family", "relative_family", "passing_family");
             for (FrozenCase entry : frozen) replay(rows, entry, before, after);
         }

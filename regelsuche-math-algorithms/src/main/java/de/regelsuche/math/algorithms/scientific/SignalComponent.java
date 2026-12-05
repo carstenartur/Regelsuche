@@ -36,6 +36,45 @@ public sealed interface SignalComponent {
         }
     }
 
+    /** Exponential decay exp(-decayRate * t) and positive angular frequency in the original coordinate units. */
+    record Damped(int coordinate, double minimum, double maximum, double angularFrequency,
+                  double decayRate) implements SignalComponent {
+        public Damped {
+            requireRange(coordinate, minimum, maximum);
+            requirePositive(angularFrequency);
+            requirePositive(decayRate);
+        }
+    }
+
+    /** Angular frequency at the midpoint of the fit interval and its signed change per input unit squared. */
+    record Chirp(int coordinate, double minimum, double maximum, double angularFrequencyAtMidpoint,
+                 double angularAcceleration) implements SignalComponent {
+        public Chirp {
+            requireRange(coordinate, minimum, maximum);
+            requirePositive(angularFrequencyAtMidpoint);
+            requireFiniteAcceleration(angularAcceleration);
+        }
+    }
+
+    /** Exponential decay and signed linear frequency drift estimated together on the same coordinate. */
+    record DampedChirp(int coordinate, double minimum, double maximum, double angularFrequencyAtMidpoint,
+                       double angularAcceleration, double decayRate) implements SignalComponent {
+        public DampedChirp {
+            requireRange(coordinate, minimum, maximum);
+            requirePositive(angularFrequencyAtMidpoint);
+            requireFiniteAcceleration(angularAcceleration);
+            requirePositive(decayRate);
+        }
+    }
+
+    private static void requirePositive(double value) {
+        if (!(value > 0) || !Double.isFinite(value)) throw new IllegalArgumentException("expected a finite positive rate");
+    }
+
+    private static void requireFiniteAcceleration(double value) {
+        if (!Double.isFinite(value)) throw new IllegalArgumentException("expected finite angular acceleration");
+    }
+
     private static void requireRange(int coordinate, double minimum, double maximum) {
         if (coordinate < 0 || !Double.isFinite(minimum) || !Double.isFinite(maximum) || !(minimum < maximum)) {
             throw new IllegalArgumentException("invalid fitted coordinate or interval");

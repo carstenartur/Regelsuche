@@ -9,6 +9,10 @@ final class ResidualSpectrumSearch {
     private ResidualSpectrumSearch() {}
 
     static List<EquationModel> fit(double[][] x, double[] y) {
+        return fit(x, y, false);
+    }
+
+    static List<EquationModel> fit(double[][] x, double[] y, boolean dynamics) {
         if (y.length < 48 || x[0].length > 4) return List.of();
         double scale = Arrays.stream(y).map(Math::abs).max().orElseThrow();
         if (scale == 0) return List.of();
@@ -16,12 +20,12 @@ final class ResidualSpectrumSearch {
         var models = new ArrayList<EquationModel>();
         for (int axis = 0; axis < x[0].length; axis++) {
             Axis coordinate = Axis.from(x, axis);
-            if (coordinate != null) search(coordinate, response, scale, models);
+            if (coordinate != null) search(coordinate, response, scale, models, dynamics);
         }
         return List.copyOf(models);
     }
 
-    private record Axis(int index, double min, double max, double origin, double scale, double[] z, double[][] column,
+    record Axis(int index, double min, double max, double origin, double scale, double[] z, double[][] column,
                         double maxOmega) {
         static Axis from(double[][] x, int index) {
             double[] values = Arrays.stream(x).mapToDouble(row -> row[index]).toArray();
@@ -45,8 +49,10 @@ final class ResidualSpectrumSearch {
         }
     }
 
-    private static void search(Axis axis, double[] y, double scale, List<EquationModel> models) {
+    private static void search(Axis axis, double[] y, double scale, List<EquationModel> models, boolean dynamics) {
         Fit current = fitAt(axis.z, y, new double[0]);
+        Fit trend = current;
+        Fit stationary = null;
         double mean = Arrays.stream(y).average().orElseThrow();
         double variation = Arrays.stream(y).map(v -> (v - mean) * (v - mean)).sum();
         // Charge for a frequency, two amplitudes, and the scan over 64 possible peaks.
@@ -60,7 +66,11 @@ final class ResidualSpectrumSearch {
             EquationModel candidate = next.model(axis, scale);
             if (candidate == null) break;
             models.add(candidate);
+            if (count == 1) stationary = next;
             current = next;
+        }
+        if (dynamics && trend.sse > 1e-22 * variation) {
+            DynamicHarmonicSearch.extend(axis, y, scale, trend, stationary, current, models);
         }
     }
 
@@ -93,7 +103,7 @@ final class ResidualSpectrumSearch {
         return terms;
     }
 
-    private record Fit(double[] omega, double[] slopes, double intercept, double[] residual, double sse) {
+    record Fit(double[] omega, double[] slopes, double intercept, double[] residual, double sse) {
         double[] frequencyStep(double[] z) {
             double[][] terms = columns(z, omega);
             int linear = terms.length;
@@ -142,7 +152,10 @@ final class ResidualSpectrumSearch {
     }
 
     private static Fit fitAt(double[] z, double[] y, double[] frequencies) {
-        double[][] terms = columns(z, frequencies);
+        return profile(columns(z, frequencies), y, frequencies);
+    }
+
+    static Fit profile(double[][] terms, double[] y, double[] frequencies) {
         double[][] work = Arrays.stream(terms).map(double[]::clone).toArray(double[][]::new);
         double[] slopes = CenteredLeastSquares.solve(work, y.clone());
         double[] residual = y.clone();

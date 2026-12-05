@@ -104,7 +104,7 @@ public final class ScientificEquationSearch {
         var forward = addForwardCandidates(fitX, fitY, options, candidates);
         if (options.signalDiagnostics()) {
             candidates.addAll(GrowthProfileSearch.fit(fitX, fitY));
-            candidates.addAll(ResidualSpectrumSearch.fit(fitX, fitY));
+            candidates.addAll(ResidualSpectrumSearch.fit(fitX, fitY, options.dynamicSignalDiagnostics()));
         }
         var ranked = ModelValidation.rank(candidates, x, y, folds[1], folds[2]);
         var byModel = new IdentityHashMap<EquationModel, RankedEquation>();

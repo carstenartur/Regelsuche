@@ -27,11 +27,24 @@ class ScientificSignalTransferTest {
     @EnabledIfSystemProperty(named = "scientificSignalTransfer", matches = ".+")
     void measuresTransferAndMisspecification() throws IOException {
         var before = EquationSearchOptions.standard().withForwardSearch(10, 1e-12, 3).withOuterFunctions();
-        var strategies = List.of(before, before.withSignalDiagnostics());
-        Path directory = Path.of(System.getProperty("scientificSignalTransfer"));
+        compareTransfer(before, before.withSignalDiagnostics(), "scientificSignalTransfer", "signals");
+    }
+
+    @Test
+    @EnabledIfSystemProperty(named = "scientificDynamicTransfer", matches = ".+")
+    void measuresDynamicTransferAgainstStationarySignals() throws IOException {
+        var before = EquationSearchOptions.standard().withForwardSearch(10, 1e-12, 3)
+                .withOuterFunctions().withSignalDiagnostics();
+        compareTransfer(before, before.withDynamicSignalDiagnostics(), "scientificDynamicTransfer", "dynamics");
+    }
+
+    private static void compareTransfer(EquationSearchOptions before, EquationSearchOptions after,
+                                        String property, String option) throws IOException {
+        var strategies = List.of(before, after);
+        Path directory = Path.of(System.getProperty(property));
         Files.createDirectories(directory);
         try (var out = Files.newBufferedWriter(directory.resolve("controls.tsv"), StandardCharsets.UTF_8)) {
-            line(out, "law", "seed", "signals", "standard_family", "relative_family", "standard_inside",
+            line(out, "law", "seed", option, "standard_family", "relative_family", "standard_inside",
                     "standard_outside", "relative_inside", "relative_outside", "diagnostic_candidates");
             for (Law law : Law.values()) {
                 for (int seed = 0; seed < 8; seed++) {
@@ -45,7 +58,7 @@ class ScientificSignalTransferTest {
                         var fit = RegelsucheDiscovery.discoverEquationsWithOptions(train.x(), train.y(), options);
                         var standard = fit.best().orElseThrow().model();
                         var relative = fit.relativeErrorSelection().orElseThrow().model();
-                        line(out, law, seed, options.signalDiagnostics() ? 1 : 0, standard.family(), relative.family(),
+                        line(out, law, seed, options == after ? 1 : 0, standard.family(), relative.family(),
                                 error(standard, inside), error(standard, outside), error(relative, inside), error(relative, outside),
                                 fit.signalDiagnostics().size());
                     }

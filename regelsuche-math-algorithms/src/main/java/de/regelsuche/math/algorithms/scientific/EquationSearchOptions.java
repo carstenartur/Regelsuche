@@ -6,7 +6,7 @@ import java.util.Optional;
 /** Independent optional hypothesis sources for one scientific search. */
 public record EquationSearchOptions(boolean outputPowers, boolean separableConstraints,
                                     Optional<EquationSearchResult> prior, Optional<ForwardSearch> forwardSearch,
-                                    boolean outerFunctions, boolean signalDiagnostics) {
+                                    boolean outerFunctions, boolean signalDiagnostics, boolean dynamicSignalDiagnostics) {
     private static final EquationSearchOptions STANDARD = new EquationSearchOptions(false, false, Optional.empty(), Optional.empty());
 
     public EquationSearchOptions(boolean outputPowers, boolean separableConstraints,
@@ -20,9 +20,16 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
         this(outputPowers, separableConstraints, prior, forwardSearch, outerFunctions, false);
     }
 
+    public EquationSearchOptions(boolean outputPowers, boolean separableConstraints,
+                                 Optional<EquationSearchResult> prior, Optional<ForwardSearch> forwardSearch,
+                                 boolean outerFunctions, boolean signalDiagnostics) {
+        this(outputPowers, separableConstraints, prior, forwardSearch, outerFunctions, signalDiagnostics, false);
+    }
+
     public EquationSearchOptions {
         Objects.requireNonNull(prior, "prior");
         Objects.requireNonNull(forwardSearch, "forwardSearch");
+        signalDiagnostics = signalDiagnostics || dynamicSignalDiagnostics;
     }
 
     public static EquationSearchOptions standard() {
@@ -31,22 +38,27 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
 
     /** Includes signed square roots and squares of fitted additive functions. */
     public EquationSearchOptions withOutputPowers() {
-        return new EquationSearchOptions(true, separableConstraints, prior, forwardSearch, outerFunctions, signalDiagnostics);
+        return new EquationSearchOptions(true, separableConstraints, prior, forwardSearch, outerFunctions, signalDiagnostics, dynamicSignalDiagnostics);
     }
 
     /** Fits an exponent, logarithm or reciprocal around a sum discovered on the fit rows. */
     public EquationSearchOptions withOuterFunctions() {
-        return new EquationSearchOptions(outputPowers, separableConstraints, prior, forwardSearch, true, signalDiagnostics);
+        return new EquationSearchOptions(outputPowers, separableConstraints, prior, forwardSearch, true, signalDiagnostics, dynamicSignalDiagnostics);
     }
 
     /** Adds finite-range growth and spectral hypotheses with interpretable coordinate and parameter estimates. */
     public EquationSearchOptions withSignalDiagnostics() {
-        return new EquationSearchOptions(outputPowers, separableConstraints, prior, forwardSearch, outerFunctions, true);
+        return new EquationSearchOptions(outputPowers, separableConstraints, prior, forwardSearch, outerFunctions, true, dynamicSignalDiagnostics);
+    }
+
+    /** Also tests exponential damping and linear frequency drift of an oscillation on the observed coordinate. */
+    public EquationSearchOptions withDynamicSignalDiagnostics() {
+        return new EquationSearchOptions(outputPowers, separableConstraints, prior, forwardSearch, outerFunctions, true, true);
     }
 
     /** Tests nested hypotheses with an absent intercept or signed unit slopes inside separable formulas. */
     public EquationSearchOptions withSeparableConstraints() {
-        return new EquationSearchOptions(outputPowers, true, prior, forwardSearch, outerFunctions, signalDiagnostics);
+        return new EquationSearchOptions(outputPowers, true, prior, forwardSearch, outerFunctions, signalDiagnostics, dynamicSignalDiagnostics);
     }
 
     /**
@@ -55,7 +67,7 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
      * only the target dataset. An empty source ranking adds no candidate.
      */
     public EquationSearchOptions withPrior(EquationSearchResult source) {
-        return new EquationSearchOptions(outputPowers, separableConstraints, Optional.of(source), forwardSearch, outerFunctions, signalDiagnostics);
+        return new EquationSearchOptions(outputPowers, separableConstraints, Optional.of(source), forwardSearch, outerFunctions, signalDiagnostics, dynamicSignalDiagnostics);
     }
 
     /** Fit-fold NMSE is residual sum of squares divided by the centered sum of squares of the target. */
@@ -86,6 +98,6 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
     /** Widths two to four additionally retain competing term sets at each depth using fit rows only. */
     public EquationSearchOptions withForwardSearch(int maxTerms, double targetNmse, int beamWidth) {
         return new EquationSearchOptions(outputPowers, separableConstraints, prior,
-                Optional.of(new ForwardSearch(maxTerms, targetNmse, beamWidth)), outerFunctions, signalDiagnostics);
+                Optional.of(new ForwardSearch(maxTerms, targetNmse, beamWidth)), outerFunctions, signalDiagnostics, dynamicSignalDiagnostics);
     }
 }
