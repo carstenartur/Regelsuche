@@ -98,6 +98,7 @@ public final class ScientificEquationSearch {
         BiConsumer<EquationModel, EquationModel> recordPair = (free, restricted) -> unrestricted.put(restricted, free);
         candidates.addAll(SparseAdditiveSearch.fit(fitX, fitY, recordPair));
         candidates.addAll(SparseRationalSearch.fit(fitX, fitY, recordPair));
+        candidates.addAll(SeparableEquationSearch.fit(fitX, fitY));
         if (outputPowers) candidates.addAll(OutputPowerSearch.fit(fitX, fitY, recordPair));
         var ranked = ModelValidation.rank(candidates, x, y, folds[1], folds[2]);
         return new EquationSearchResult(features, fitX.length, folds[1].length, folds[2].length,
