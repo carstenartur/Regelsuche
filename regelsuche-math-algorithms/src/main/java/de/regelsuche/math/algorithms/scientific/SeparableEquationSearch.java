@@ -6,6 +6,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.PriorityQueue;
+import java.util.function.BiConsumer;
 
 /** Regression on disjoint groups of measured coordinates, using only the fitting fold. */
 final class SeparableEquationSearch {
@@ -15,7 +16,13 @@ final class SeparableEquationSearch {
 
     private SeparableEquationSearch() {}
 
+    /** Retains the established unconstrained candidates and their fitting cost. */
     static List<EquationModel> fit(double[][] x, double[] y) {
+        return fit(x, y, null);
+    }
+
+    /** A pair recorder enables nested restrictions and their comparison to the originating fit. */
+    static List<EquationModel> fit(double[][] x, double[] y, BiConsumer<EquationModel, EquationModel> recordPair) {
         int width = x[0].length;
         if (width < 2 || width > 6 || y.length < 24) return List.of();
         int n = Math.min(y.length, SCREEN_ROWS);
@@ -47,7 +54,7 @@ final class SeparableEquationSearch {
             double[] full = Arrays.stream(y).map(link::forward).toArray();
             if (Arrays.stream(full).allMatch(Double::isFinite)) {
                 for (Shortlist shortlist : List.of(additive, product)) {
-                    shortlist.best.stream().sorted(ORDER).forEach(p -> p.refit(x, full, link, models));
+                    shortlist.best.stream().sorted(ORDER).forEach(p -> p.refit(x, full, link, models, recordPair));
                 }
             }
         }
@@ -191,7 +198,8 @@ final class SeparableEquationSearch {
     }
 
     private record Proposal(Factor left, Factor right, Shape shape, double score, int complexity) {
-        void refit(double[][] x, double[] y, Link link, List<EquationModel> output) {
+        void refit(double[][] x, double[] y, Link link, List<EquationModel> output,
+                   BiConsumer<EquationModel, EquationModel> recordPair) {
             boolean single = shape == Shape.PRODUCT;
             double[][] original = new double[single ? 1 : 2][y.length];
             for (int i = 0; i < y.length; i++) {
@@ -217,20 +225,35 @@ final class SeparableEquationSearch {
             }
             if (!Double.isFinite(offset)) return;
             double intercept = Math.abs(offset) <= 64 * Math.ulp(magnitude) ? 0 : snap(offset);
+            int parameters = slopes.length + (intercept == 0 ? 0 : 1);
+            EquationModel free = model(slopes, intercept, link, parameters, false);
+            output.add(free);
+            if (recordPair == null) return;
+            for (var fit : NestedSeparableFits.fit(original, y, magnitude, intercept, slopes)) {
+                EquationModel restricted = model(fit.slopes(), fit.offset(), link, fit.parameters(), true);
+                output.add(restricted);
+                recordPair.accept(free, restricted);
+            }
+        }
+
+        private EquationModel model(double[] slopes, double intercept, Link link, int parameters, boolean restricted) {
+            boolean single = shape == Shape.PRODUCT;
             double a = slopes[0];
             double b = single ? 0 : slopes[1];
             String u = left.text(), v = right.text();
             String inner = switch (shape) {
-                case SUM -> scaled(a, u) + "+" + scaled(b, v);
-                case PRODUCT -> scaled(a, "(" + u + "*" + v + ")");
-                case SHIFTED_PRODUCT -> u + "*(" + scaled(a, v) + "+(" + b + "))";
+                case SUM -> scaled(a, u, restricted) + "+" + scaled(b, v, restricted);
+                case PRODUCT -> scaled(a, "(" + u + "*" + v + ")", restricted);
+                case SHIFTED_PRODUCT -> u + "*(" + scaled(a, v, restricted) + "+(" + b + "))";
             };
             if (intercept != 0) inner = intercept + "+(" + inner + ")";
             String family = shape == Shape.SUM ? "separable_additive" : "separable_product";
-            int parameters = slopes.length + (intercept == 0 ? 0 : 1);
+            if (restricted) family = "constrained_" + family;
             int cost = complexity + (intercept == 0 ? 0 : 2) + (a == 1 ? 0 : 2)
                     + (shape == Shape.SUM && b != 1 ? 2 : 0) + (link == Link.DIRECT ? 0 : 2);
-            output.add(new EquationModel(family, link.expression(inner), cost, parameters, row -> {
+            if (restricted && a == -1) cost--;
+            if (restricted && shape == Shape.SUM && b == -1) cost--;
+            return new EquationModel(family, link.expression(inner), cost, parameters, row -> {
                 double l = left.value().applyAsDouble(row);
                 double r = right.value().applyAsDouble(row);
                 double value = switch (shape) {
@@ -239,11 +262,12 @@ final class SeparableEquationSearch {
                     case SHIFTED_PRODUCT -> l * (a * r + b);
                 };
                 return link.inverse(intercept + value);
-            }));
+            });
         }
     }
 
-    private static String scaled(double factor, String term) {
+    private static String scaled(double factor, String term, boolean restricted) {
+        if (restricted && factor == -1) return "-(" + term + ")";
         return factor == 1 ? term : "(" + factor + ")*" + term;
     }
 

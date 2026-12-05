@@ -1,0 +1,83 @@
+package de.regelsuche.math.algorithms.scientific;
+
+import java.util.List;
+
+/** Parameters of a fitted component on one coordinate and its observed fit interval. */
+public sealed interface SignalComponent {
+    int coordinate();
+    double minimum();
+    double maximum();
+
+    /** Exponent p of an offset power law b + a x^p for positive inputs. */
+    record Power(int coordinate, double minimum, double maximum, double exponent) implements SignalComponent {
+        public Power {
+            requireRange(coordinate, minimum, maximum);
+            if (!(minimum > 0) || !Double.isFinite(exponent)) throw new IllegalArgumentException("invalid power");
+        }
+    }
+
+    /** Exponential rate k per unit of the input in b + a exp(k x). */
+    record Exponential(int coordinate, double minimum, double maximum, double rate) implements SignalComponent {
+        public Exponential {
+            requireRange(coordinate, minimum, maximum);
+            if (!Double.isFinite(rate)) throw new IllegalArgumentException("invalid rate");
+        }
+    }
+
+    /** Positive angular frequencies in radians per unit of the input. A period is 2 pi / omega. */
+    record Periodic(int coordinate, double minimum, double maximum,
+                    List<Double> angularFrequencies) implements SignalComponent {
+        public Periodic {
+            requireRange(coordinate, minimum, maximum);
+            angularFrequencies = List.copyOf(angularFrequencies);
+            if (angularFrequencies.isEmpty() || angularFrequencies.stream().anyMatch(w -> !(w > 0) || !Double.isFinite(w))) {
+                throw new IllegalArgumentException("expected finite positive angular frequencies");
+            }
+        }
+    }
+
+    /** Exponential decay exp(-decayRate * t) and positive angular frequency in the original coordinate units. */
+    record Damped(int coordinate, double minimum, double maximum, double angularFrequency,
+                  double decayRate) implements SignalComponent {
+        public Damped {
+            requireRange(coordinate, minimum, maximum);
+            requirePositive(angularFrequency);
+            requirePositive(decayRate);
+        }
+    }
+
+    /** Angular frequency at the midpoint of the fit interval and its signed change per input unit squared. */
+    record Chirp(int coordinate, double minimum, double maximum, double angularFrequencyAtMidpoint,
+                 double angularAcceleration) implements SignalComponent {
+        public Chirp {
+            requireRange(coordinate, minimum, maximum);
+            requirePositive(angularFrequencyAtMidpoint);
+            requireFiniteAcceleration(angularAcceleration);
+        }
+    }
+
+    /** Exponential decay and signed linear frequency drift estimated together on the same coordinate. */
+    record DampedChirp(int coordinate, double minimum, double maximum, double angularFrequencyAtMidpoint,
+                       double angularAcceleration, double decayRate) implements SignalComponent {
+        public DampedChirp {
+            requireRange(coordinate, minimum, maximum);
+            requirePositive(angularFrequencyAtMidpoint);
+            requireFiniteAcceleration(angularAcceleration);
+            requirePositive(decayRate);
+        }
+    }
+
+    private static void requirePositive(double value) {
+        if (!(value > 0) || !Double.isFinite(value)) throw new IllegalArgumentException("expected a finite positive rate");
+    }
+
+    private static void requireFiniteAcceleration(double value) {
+        if (!Double.isFinite(value)) throw new IllegalArgumentException("expected finite angular acceleration");
+    }
+
+    private static void requireRange(int coordinate, double minimum, double maximum) {
+        if (coordinate < 0 || !Double.isFinite(minimum) || !Double.isFinite(maximum) || !(minimum < maximum)) {
+            throw new IllegalArgumentException("invalid fitted coordinate or interval");
+        }
+    }
+}

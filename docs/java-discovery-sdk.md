@@ -233,6 +233,134 @@ Koeffizienten auf allen Anpassungszeilen an. In `result.ranked()` kennzeichnen
 Die Rangfolge berücksichtigt ihre Fehler auf zurückgehaltenen Messreihen bzw. Punkten.
 [Suchverfahren, Transferaufgaben und Vergleich](research/separable-equation-discovery.md)
 
+### Eine Formel mit neuen Gliedern aufbauen
+
+Die Vorwärtssuche beginnt mit dem Mittelwert. Sie ergänzt in jedem Schritt den Term, der den
+verbliebenen Anpassungsfehler am stärksten senken kann, und schätzt die Koeffizienten der
+gesamten Formel erneut. In diesem Beispiel stehen acht Ergänzungen zur Verfügung. Das
+Anpassungsziel beträgt `1e-12` für den durch die Zielstreuung normierten quadratischen Fehler (NMSE).
+
+```java
+var optionen = EquationSearchOptions.standard().withForwardSearch(8, 1e-12);
+var ergebnis = RegelsucheDiscovery.discoverEquationsWithOptions(x, y, serienIds, optionen);
+for (var stufe : ergebnis.forwardPath()) {
+    var formel = stufe.equation();
+    System.out.printf("%d Glieder, innen %.3g, Rand %.3g, %s%n",
+        stufe.terms(), formel.interiorNmse(), formel.edgeNmse(), formel.model().expression());
+}
+var ersteAusreichende = ergebnis.forwardAtValidationNmse(0.01);
+```
+
+`EquationSearchOptions` liegt im Java-Paket `de.regelsuche.math.algorithms.scientific`.
+`forwardAtValidationNmse` gibt die erste Stufe zurück, die die angegebene Grenze auf **beiden**
+zurückgehaltenen Validierungsmengen erreicht. Bei unerreichtem Ziel ist das Optional leer.
+`best()` bewertet weiterhin alle zugelassenen Formeln. Eine NMSE von 0,01 beschreibt einen
+mittleren quadratischen Fehler im Verhältnis zur Streuung. Einzelne Punkte können größere
+relative Fehler haben. [Kontrollbeispiele und Benchmark](research/forward-equation-discovery.md)
+
+Mit `withForwardSearch(10, 1e-12, 3)` verfolgt die Suche je Stufe drei konkurrierende
+Termmengen. Zulässig sind Breiten von eins bis vier. `forwardPath()` enthält den bisherigen
+verschachtelten Pfad. `forwardAlternatives()` liefert zusätzliche Formeln mit ihrer
+Gliederzahl. `forwardAtValidationNmse(...)` berücksichtigt beide Listen und bevorzugt
+bei gleicher Gliederzahl den ursprünglichen Pfad. Die Methode `best()` bewertet auch
+die übrigen Modellfamilien.
+
+Mit `withOuterFunctions()` kann die Suche eine ganze gefundene Summe in eine
+Exponentialfunktion, einen Logarithmus oder einen Kehrwert einsetzen. Sie passt die Summe
+auf der invers transformierten Zielgröße an und prüft die Vorhersage in den ursprünglichen
+Einheiten. Der Definitionsbereich muss auf sämtlichen Anpassungszeilen gültig sein.
+Die innere Summe verwendet einen einzelnen Vorwärtspfad mit dem konfigurierten Termbudget
+und Anpassungsziel. Ohne weitere Konfiguration gelten zehn Glieder und `1e-12`.
+[Messwerte auf unabhängigen Punkten und LLM-SRBench](research/scientific-equation-coverage.md)
+
+### Wachstum und periodische Komponenten untersuchen
+
+Mit `withSignalDiagnostics()` prüft der mathematische Kern auf den Anpassungsdaten
+verschobene Potenz- und Exponentialgesetze sowie einen quadratischen Trend mit einer
+oder zwei Frequenzen. Alle Kandidaten werden auf den inneren und äußeren
+Validierungspunkten in den ursprünglichen Zieleinheiten bewertet.
+
+```java
+var optionen = EquationSearchOptions.standard().withSignalDiagnostics();
+var ergebnis = RegelsucheDiscovery.discoverEquationsWithOptions(x, y, optionen);
+for (var kandidat : ergebnis.signalDiagnostics()) {
+    var anteil = kandidat.model().signalComponent().orElseThrow();
+    System.out.printf("%s, x%d in [%.4g, %.4g], NMSE innen %.3g, Rand %.3g%n",
+            kandidat.model().family(), anteil.coordinate(), anteil.minimum(), anteil.maximum(),
+            kandidat.interiorNmse(), kandidat.edgeNmse());
+    if (anteil instanceof SignalComponent.Periodic p) {
+        for (double omega : p.angularFrequencies()) {
+            System.out.printf("Periode %.6g Eingabeeinheiten%n", 2 * Math.PI / omega);
+        }
+    }
+}
+```
+
+`SignalComponent` und `EquationSearchOptions` liegen im Paket
+`de.regelsuche.math.algorithms.scientific`. Die Varianten `Power.exponent()` und
+`Exponential.rate()` bezeichnen den geschätzten Exponenten bzw. die Rate je Eingabeeinheit.
+Minima und Maxima beziehen sich auf die Anpassungsdaten. Auch konkurrierende Deutungen
+derselben Messreihe können gültige Validierungswerte erhalten. Alle Modellfamilien
+konkurrieren weiter in `best()` und `relativeErrorSelection()`.
+[Verfahren, Gegenbeispiele und Vergleichsmessungen](research/scientific-signal-diagnostics.md)
+
+### Gedämpfte Schwingungen und veränderliche Frequenzen
+
+`withDynamicSignalDiagnostics()` aktiviert die Wachstums- und Frequenzsuche und prüft zusätzlich eine abklingende Amplitude, eine linear veränderliche Frequenz und bei hinreichendem Gewinn deren Kombination. Die Zeit darf unregelmäßig abgetastet sein. Das Ergebnis verwendet die Einheit der übergebenen Koordinate.
+
+```java
+var optionen = EquationSearchOptions.standard().withDynamicSignalDiagnostics();
+var ergebnis = RegelsucheDiscovery.discoverEquationsWithOptions(x, y, optionen);
+for (var kandidat : ergebnis.signalDiagnostics()) {
+    var anteil = kandidat.model().signalComponent().orElseThrow();
+    if (anteil instanceof SignalComponent.DampedChirp welle) {
+        double halbwertszeit = Math.log(2) / welle.decayRate();
+        double periodeInDerMitte = 2 * Math.PI / welle.angularFrequencyAtMidpoint();
+        double frequenzAenderung = welle.angularAcceleration() / (2 * Math.PI);
+        System.out.printf("Halbwertszeit %.6g, Periode in der Mitte %.6g, "
+                + "Frequenzänderung %.6g Zyklen pro Eingabeeinheit²%n",
+                halbwertszeit, periodeInDerMitte, frequenzAenderung);
+    }
+}
+```
+
+`SignalComponent.Damped` liefert Kreisfrequenz und Abklingrate. `SignalComponent.Chirp` liefert die Kreisfrequenz in der Mitte des Anpassungsintervalls und die vorzeichenbehaftete Winkelbeschleunigung. Beide Größen sowie die Dämpfung stehen bei `SignalComponent.DampedChirp` zur Verfügung. `signalDiagnostics()` enthält konkurrierende Kandidaten. `best()` liefert die regulär ausgewählte Formel, `relativeErrorSelection()` die nach relativen Fehlern ausgewählte. [Messversuche und Verfahrensgrenzen](research/scientific-dynamic-harmonics.md)
+
+### Exakte ganzzahlige Folgen auf einem regelmäßigen Raster
+
+```java
+var spektrum = RegelsucheDiscovery.discoverSequenceSpectrum(
+        List.of(2L, 3L, 7L, 17L, 33L, 57L, 99L, 177L, 321L, 593L, 1123L, 2169L), 6)
+        .orElseThrow();
+var rekurrenz = spektrum.recurrence();
+var polynom = spektrum.characteristic();
+var faktorisierung = spektrum.factorization();
+```
+
+Jeder Eintrag bezeichnet den nächsten Schritt derselben Reihe. Die Grenze für die Ordnung
+kann zwischen eins und acht liegen. Das Ergebnis enthält die kleinste innerhalb der Grenze
+eindeutig angepasste homogene lineare Rekurrenz mit rationalen konstanten Koeffizienten.
+Der bestehende native Faktorisierer bearbeitet ihr charakteristisches Polynom über den
+rationalen Zahlen mit begrenztem Arbeitsbudget. Der Prüfbericht enthält den erreichten
+Nachweis. Ein Präfix ohne eindeutig passende Rekurrenz liefert ein leeres Optional.
+[Herleitung und Zahlenbeispiel](research/scientific-signal-diagnostics.md#ein-gemeinsames-prinzip-für-exakt-abgetastete-folgen)
+
+### Vorwissen aus einer anderen Messreihe prüfen
+
+Mit `EquationSearchOptions.standard().withPrior(frueheresErgebnis)` lässt sich der Sieger
+einer unabhängigen Messreihe als zusätzliche Hypothese einsetzen. Eingangsgrößen,
+Spaltenreihenfolge und Einheiten müssen zusammenpassen. Auf dem Anpassungsteil des neuen
+Datensatzes können Skala und Achsenabschnitt der Zielgröße neu geschätzt werden. Die
+Validierung vergleicht die ursprüngliche Formel, ihre Anpassungen und die neu gefundenen
+Modelle. Quelle und Ziel müssen für eine unabhängige Auswertung disjunkte Beobachtungen
+verwenden. Der Aufrufer wählt das frühere Ergebnis aus.
+
+Mit `withSeparableConstraints()` lassen sich zusätzlich für zerlegbare Formeln ein
+Achsenabschnitt von null und Steigungen mit Betrag eins prüfen. Die übrigen Parameter werden
+neu angepasst. Die Gegenüberstellung freier und gebundener Modelle steht im Ergebnis unter
+`coefficientComparisons()`. Mehrere Optionen können bei einem Aufruf kombiniert werden.
+[Ergebnisse zur sparsamen Auswahl und zum Transfer](research/forward-equation-discovery.md)
+
 ### Nach relativen Fehlern auswählen
 
 Wenn auch kleine Zielbeträge zuverlässig vorhergesagt werden müssen, liefert

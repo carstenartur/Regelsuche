@@ -172,9 +172,18 @@ not change which tasks, assertions or artifact contracts are executed.
 
 ## Context-debt trend baseline
 
+### Accepted scientific equation search before incremental expansion (2026-12-05)
+
+The independently qualified head of merged PR #1483 supplied the current
+reference of **1,002,755** estimated context tokens. Its original check passed
+the preceding **990,470**-token reference with an increase of **12,285**.
+The projected reference and the original CI artifact share the accepted source
+tree. The [archive and native replay](../ai-knowledge/baseline-history/2026-12-05-scientific-predecessor-8c8d17e2/README.md)
+record the exact revisions, reports, policies and reproduction procedure.
+
 ### Qualified measurement branch before scientific integration (2026-12-05)
 
-The independently green head of merged PR #1480 supplied the current reference.
+The independently green head of merged PR #1480 supplied the reference for PR #1483.
 Its native check measured **990,470** estimated context tokens, concept radius
 **136** and normalized context debt **12.84**. The original PR #1483 failure
 measured **994,250** against the historical **978,290** reference. Replaying the

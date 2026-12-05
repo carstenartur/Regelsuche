@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Objects;
 import java.util.Random;
 import java.util.function.BiConsumer;
@@ -21,13 +22,13 @@ public final class ScientificEquationSearch {
      * For larger datasets, deterministic reservoir sampling bounds the fitting and validation cost.
      */
     public static EquationSearchResult discover(double[][] measurements, double[] targets) {
-        return discoverInternal(measurements, targets, null, false);
+        return discoverInternal(measurements, targets, null, EquationSearchOptions.standard());
     }
 
     /** Keeps complete measurement series on one side of each validation boundary. */
     public static EquationSearchResult discover(double[][] measurements, double[] targets, long[] seriesIds) {
         Objects.requireNonNull(seriesIds, "seriesIds");
-        return discoverInternal(measurements, targets, seriesIds, false);
+        return discoverInternal(measurements, targets, seriesIds, EquationSearchOptions.standard());
     }
 
     /**
@@ -35,18 +36,31 @@ public final class ScientificEquationSearch {
      * fit-fold targets share a sign. Both families compete in the original target units.
      */
     public static EquationSearchResult discoverWithOutputPowers(double[][] measurements, double[] targets) {
-        return discoverInternal(measurements, targets, null, true);
+        return discoverInternal(measurements, targets, null, EquationSearchOptions.standard().withOutputPowers());
     }
 
     /** Searches the additional output powers with complete series held together in each fold. */
     public static EquationSearchResult discoverWithOutputPowers(double[][] measurements, double[] targets,
                                                                 long[] seriesIds) {
         Objects.requireNonNull(seriesIds, "seriesIds");
-        return discoverInternal(measurements, targets, seriesIds, true);
+        return discoverInternal(measurements, targets, seriesIds, EquationSearchOptions.standard().withOutputPowers());
+    }
+
+    /** Uses additional candidate sources and the same two target-data holdouts. */
+    public static EquationSearchResult discoverWithOptions(double[][] measurements, double[] targets,
+                                                           EquationSearchOptions options) {
+        return discoverInternal(measurements, targets, null, options);
+    }
+
+    /** Uses additional candidate sources and holds out complete target measurement series. */
+    public static EquationSearchResult discoverWithOptions(double[][] measurements, double[] targets,
+                                                           long[] seriesIds, EquationSearchOptions options) {
+        return discoverInternal(measurements, targets, Objects.requireNonNull(seriesIds, "seriesIds"), options);
     }
 
     private static EquationSearchResult discoverInternal(double[][] measurements, double[] targets, long[] seriesIds,
-                                                        boolean outputPowers) {
+                                                         EquationSearchOptions options) {
+        Objects.requireNonNull(options, "options");
         Objects.requireNonNull(measurements, "measurements");
         Objects.requireNonNull(targets, "targets");
         if (measurements.length != targets.length || targets.length < 8) {
@@ -59,6 +73,58 @@ public final class ScientificEquationSearch {
             throw new IllegalArgumentException("each measurement must have at least one feature");
         }
         int features = measurements[0].length;
+        if (options.prior().isPresent() && options.prior().get().featureCount() != features) {
+            throw new IllegalArgumentException("prior and new measurements need the same feature columns");
+        }
+        int[] sampled = sampleRows(measurements, targets, seriesIds, features);
+        int sampleSize = sampled.length;
+        double[][] x = new double[sampleSize][];
+        double[] y = new double[sampleSize];
+        for (int i = 0; i < sampleSize; i++) {
+            x[i] = measurements[sampled[i]].clone();
+            y[i] = targets[sampled[i]];
+        }
+        int[][] folds = seriesIds == null ? ValidationDesign.split(x)
+                : ValidationDesign.split(x, Arrays.stream(sampled).mapToLong(i -> seriesIds[i]).toArray());
+        double[][] fitX = Arrays.stream(folds[0]).mapToObj(i -> x[i]).toArray(double[][]::new);
+        double[] fitY = Arrays.stream(folds[0]).mapToDouble(i -> y[i]).toArray();
+        var candidates = new ArrayList<>(UnivariateEquationSearch.fit(fitX, fitY));
+        candidates.addAll(PowerProductSearch.fit(fitX, fitY));
+        candidates.addAll(ShiftedPowerSearch.fit(fitX, fitY));
+        candidates.addAll(PowerProductSearch.fitElementary(fitX, fitY));
+        var unrestricted = new IdentityHashMap<EquationModel, EquationModel>();
+        BiConsumer<EquationModel, EquationModel> recordPair = (free, restricted) -> unrestricted.put(restricted, free);
+        candidates.addAll(SparseAdditiveSearch.fit(fitX, fitY, recordPair));
+        candidates.addAll(SparseRationalSearch.fit(fitX, fitY, recordPair));
+        candidates.addAll(options.separableConstraints()
+                ? SeparableEquationSearch.fit(fitX, fitY, recordPair) : SeparableEquationSearch.fit(fitX, fitY));
+        if (options.outputPowers()) candidates.addAll(OutputPowerSearch.fit(fitX, fitY, recordPair));
+        options.prior().flatMap(EquationSearchResult::best).ifPresent(previous ->
+                candidates.addAll(TransferredEquation.fit(previous.model(), fitX, fitY)));
+        var forward = addForwardCandidates(fitX, fitY, options, candidates);
+        if (options.signalDiagnostics()) {
+            candidates.addAll(GrowthProfileSearch.fit(fitX, fitY));
+            candidates.addAll(ResidualSpectrumSearch.fit(fitX, fitY, options.dynamicSignalDiagnostics()));
+        }
+        var ranked = ModelValidation.rank(candidates, x, y, folds[1], folds[2]);
+        var byModel = new IdentityHashMap<EquationModel, RankedEquation>();
+        if (!forward.path().isEmpty()) {
+            for (var candidate : ranked) byModel.put(candidate.model(), candidate);
+        }
+        var path = new ArrayList<EquationSearchResult.ForwardStep>();
+        for (int terms = 0; terms < forward.path().size(); terms++) {
+            addStep(path, terms, byModel.get(forward.path().get(terms)));
+        }
+        var alternatives = new ArrayList<EquationSearchResult.ForwardStep>();
+        for (var stage : forward.alternatives()) addStep(alternatives, stage.terms(), byModel.get(stage.model()));
+        return new EquationSearchResult(features, fitX.length, folds[1].length, folds[2].length,
+                ranked, ModelValidation.propose(ranked, x, y, measurements),
+                ModelValidation.parsimonious(ranked, x, y, folds[1], folds[2]),
+                ModelValidation.compareCoefficients(ranked, unrestricted, x, y, folds[1], folds[2]),
+                path, alternatives);
+    }
+
+    private static int[] sampleRows(double[][] measurements, double[] targets, long[] seriesIds, int features) {
         int sampleSize = Math.min(MAX_SAMPLED_ROWS, targets.length);
         int[] sampled = new int[sampleSize];
         Random random = new Random(SAMPLE_SEED);
@@ -80,32 +146,28 @@ public final class ScientificEquationSearch {
         if (seriesIds != null && sampleSize < targets.length) {
             preserveThreeSeries(sampled, seriesIds);
         }
-        double[][] x = new double[sampleSize][];
-        double[] y = new double[sampleSize];
-        for (int i = 0; i < sampleSize; i++) {
-            x[i] = measurements[sampled[i]].clone();
-            y[i] = targets[sampled[i]];
-        }
-        int[][] folds = seriesIds == null ? ValidationDesign.split(x)
-                : ValidationDesign.split(x, Arrays.stream(sampled).mapToLong(i -> seriesIds[i]).toArray());
-        double[][] fitX = Arrays.stream(folds[0]).mapToObj(i -> x[i]).toArray(double[][]::new);
-        double[] fitY = Arrays.stream(folds[0]).mapToDouble(i -> y[i]).toArray();
-        var candidates = new ArrayList<>(UnivariateEquationSearch.fit(fitX, fitY));
-        candidates.addAll(PowerProductSearch.fit(fitX, fitY));
-        candidates.addAll(ShiftedPowerSearch.fit(fitX, fitY));
-        candidates.addAll(PowerProductSearch.fitElementary(fitX, fitY));
-        var unrestricted = new IdentityHashMap<EquationModel, EquationModel>();
-        BiConsumer<EquationModel, EquationModel> recordPair = (free, restricted) -> unrestricted.put(restricted, free);
-        candidates.addAll(SparseAdditiveSearch.fit(fitX, fitY, recordPair));
-        candidates.addAll(SparseRationalSearch.fit(fitX, fitY, recordPair));
-        candidates.addAll(SeparableEquationSearch.fit(fitX, fitY));
-        if (outputPowers) candidates.addAll(OutputPowerSearch.fit(fitX, fitY, recordPair));
-        var ranked = ModelValidation.rank(candidates, x, y, folds[1], folds[2]);
-        return new EquationSearchResult(features, fitX.length, folds[1].length, folds[2].length,
-                ranked, ModelValidation.propose(ranked, x, y, measurements),
-                ModelValidation.parsimonious(ranked, x, y, folds[1], folds[2]),
-                ModelValidation.compareCoefficients(ranked, unrestricted, x, y, folds[1], folds[2]));
+        return sampled;
     }
+
+    private static ForwardEquationSearch.Fit addForwardCandidates(double[][] fitX, double[] fitY,
+            EquationSearchOptions options, List<EquationModel> candidates) {
+        var forward = options.forwardSearch().map(config -> ForwardEquationSearch.fit(fitX, fitY,
+                config.targetNmse(), config.maxTerms(), config.beamWidth()))
+                .orElseGet(() -> new ForwardEquationSearch.Fit(List.of(), List.of()));
+        candidates.addAll(forward.path());
+        for (var stage : forward.alternatives()) candidates.add(stage.model());
+        if (options.outerFunctions()) {
+            var config = options.forwardSearch().orElseGet(() -> new EquationSearchOptions.ForwardSearch(
+                    ForwardEquationSearch.MAX_TERMS, ForwardEquationSearch.DEFAULT_TARGET_NMSE));
+            candidates.addAll(OuterFunctionSearch.fit(fitX, fitY, config));
+        }
+        return forward;
+    }
+
+    private static void addStep(List<EquationSearchResult.ForwardStep> stages, int terms, RankedEquation evidence) {
+        if (evidence != null) stages.add(new EquationSearchResult.ForwardStep(terms, evidence));
+    }
+
     // Include rare trajectories when a plain reservoir missed a complete validation group.
     private static void preserveThreeSeries(int[] sample, long[] seriesIds) {
         var counts = new HashMap<Long, Integer>();

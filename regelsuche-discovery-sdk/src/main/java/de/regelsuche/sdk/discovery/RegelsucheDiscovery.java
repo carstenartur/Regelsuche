@@ -4,9 +4,13 @@ import de.regelsuche.discovery.domain.DiscoveryDomain;
 import de.regelsuche.discovery.domain.DiscoveryDomain.DiscoveryBudget;
 import de.regelsuche.discovery.domain.DiscoveryDomain.DiscoverySeed;
 import de.regelsuche.discovery.domain.DomainDiscoveryRunner;
+import de.regelsuche.discovery.scientific.ExactSequenceSpectrum;
 import de.regelsuche.discovery.scientific.ScientificEquationDiscovery;
+import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
 import de.regelsuche.math.algorithms.scientific.EquationSearchResult;
+import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * Headless entry point for one bounded discovery run.
@@ -20,6 +24,15 @@ public final class RegelsucheDiscovery {
     }
 
     /**
+     * Infers a minimal constant-coefficient recurrence up to the given order from consecutive
+     * integer samples, then factors its characteristic polynomial over the rationals.
+     * A result describes that finite-data hypothesis. The factorization carries its own verification report.
+     */
+    public static Optional<ExactSequenceSpectrum> discoverSequenceSpectrum(List<Long> prefix, int maximumOrder) {
+        return ExactSequenceSpectrum.infer(prefix, maximumOrder);
+    }
+
+    /**
      * Finds empirical formulas using numeric feature columns and a separate target vector.
      * Test data and known equations belong outside this training-only entry point.
      */
@@ -30,6 +43,18 @@ public final class RegelsucheDiscovery {
     /** Searches with whole-series training holdouts. At least three distinct series are required. */
     public static EquationSearchResult discoverEquations(double[][] measurements, double[] targets, long[] seriesIds) {
         return ScientificEquationDiscovery.discover(measurements, targets, seriesIds);
+    }
+
+    /** Adds the candidate sources selected by the caller and validates them on target measurements. */
+    public static EquationSearchResult discoverEquationsWithOptions(double[][] measurements, double[] targets,
+            EquationSearchOptions options) {
+        return ScientificEquationDiscovery.discoverWithOptions(measurements, targets, options);
+    }
+
+    /** Uses the selected candidate sources and holds out complete target measurement series. */
+    public static EquationSearchResult discoverEquationsWithOptions(double[][] measurements, double[] targets,
+            long[] seriesIds, EquationSearchOptions options) {
+        return ScientificEquationDiscovery.discoverWithOptions(measurements, targets, seriesIds, options);
     }
 
     /**

@@ -27,6 +27,19 @@ final class SparseAdditiveSearch {
             path(affine, y, models, link);
         }
         path(polynomial, y, models, link);
+        var elementary = withElementary(x, polynomial);
+        path(elementary, y, models, link);
+        if (x[0].length <= 4) path(withBounded(x, elementary), y, models, link);
+        addHarmonics(x, y, polynomial, elementary, models, link);
+        return models;
+    }
+
+    static List<Column> fixedDictionary(double[][] x) {
+        var elementary = withElementary(x, polynomial(x));
+        return x[0].length <= 4 ? withBounded(x, elementary) : elementary;
+    }
+
+    private static List<Column> withElementary(double[][] x, List<Column> polynomial) {
         var elementary = new ArrayList<>(polynomial);
         for (int i = 0; i < x[0].length; i++) {
             int k = i;
@@ -35,30 +48,29 @@ final class SparseAdditiveSearch {
             add(elementary, x, "Abs(x" + i + ")", 2, row -> Math.abs(row[k]));
             add(elementary, x, "x" + i + "*Abs(x" + i + ")", 4, row -> row[k] * Math.abs(row[k]));
         }
-        path(elementary, y, models, link);
-        if (x[0].length <= 4) {
-            var bounded = new ArrayList<>(elementary);
-            for (int i = 0; i < x[0].length; i++) {
-                int k = i;
-                String v = "x" + i;
-                add(bounded, x, v + "**4", 3, row -> Math.pow(row[k], 4));
-                add(bounded, x, v + "**5", 3, row -> Math.pow(row[k], 5));
-                add(bounded, x, v + "*sqrt(Abs(" + v + "))", 5, row -> row[k] * Math.sqrt(Math.abs(row[k])));
-                add(bounded, x, "exp(-" + v + ")", 3, row -> Math.exp(-row[k]));
-                add(bounded, x, "tanh(" + v + ")", 2, row -> Math.tanh(row[k]));
-                add(bounded, x, "atan(" + v + ")", 2, row -> Math.atan(row[k]));
-                add(bounded, x, "sign(" + v + ")", 2, row -> Math.signum(row[k]));
-                add(bounded, x, v + "/(1+Abs(" + v + "))", 6, row -> row[k] / (1 + Math.abs(row[k])));
-                add(bounded, x, v + "/(1+" + v + "**2)", 7, row -> row[k] / (1 + row[k] * row[k]));
-                add(bounded, x, "exp(-" + v + "**2)", 5, row -> Math.exp(-row[k] * row[k]));
-                add(bounded, x, v + "*exp(-" + v + "**2)", 7, row -> row[k] * Math.exp(-row[k] * row[k]));
-                add(bounded, x, v + "*exp(-Abs(" + v + "))", 6, row -> row[k] * Math.exp(-Math.abs(row[k])));
-                add(bounded, x, "exp(-Abs(" + v + "))", 4, row -> Math.exp(-Math.abs(row[k])));
-            }
-            path(bounded, y, models, link);
+        return elementary;
+    }
+
+    private static List<Column> withBounded(double[][] x, List<Column> elementary) {
+        var bounded = new ArrayList<>(elementary);
+        for (int i = 0; i < x[0].length; i++) {
+            int k = i;
+            String v = "x" + i;
+            add(bounded, x, v + "**4", 3, row -> Math.pow(row[k], 4));
+            add(bounded, x, v + "**5", 3, row -> Math.pow(row[k], 5));
+            add(bounded, x, v + "*sqrt(Abs(" + v + "))", 5, row -> row[k] * Math.sqrt(Math.abs(row[k])));
+            add(bounded, x, "exp(-" + v + ")", 3, row -> Math.exp(-row[k]));
+            add(bounded, x, "tanh(" + v + ")", 2, row -> Math.tanh(row[k]));
+            add(bounded, x, "atan(" + v + ")", 2, row -> Math.atan(row[k]));
+            add(bounded, x, "sign(" + v + ")", 2, row -> Math.signum(row[k]));
+            add(bounded, x, v + "/(1+Abs(" + v + "))", 6, row -> row[k] / (1 + Math.abs(row[k])));
+            add(bounded, x, v + "/(1+" + v + "**2)", 7, row -> row[k] / (1 + row[k] * row[k]));
+            add(bounded, x, "exp(-" + v + "**2)", 5, row -> Math.exp(-row[k] * row[k]));
+            add(bounded, x, v + "*exp(-" + v + "**2)", 7, row -> row[k] * Math.exp(-row[k] * row[k]));
+            add(bounded, x, v + "*exp(-Abs(" + v + "))", 6, row -> row[k] * Math.exp(-Math.abs(row[k])));
+            add(bounded, x, "exp(-Abs(" + v + "))", 4, row -> Math.exp(-Math.abs(row[k])));
         }
-        addHarmonics(x, y, polynomial, elementary, models, link);
-        return models;
+        return bounded;
     }
 
     private static ArrayList<Column> polynomial(double[][] x) {
@@ -111,8 +123,8 @@ final class SparseAdditiveSearch {
     record Column(String expression, int complexity, int frequencyAxis, ToDoubleFunction<double[]> evaluate,
                           double[] values, double scale) {}
 
-    private static void add(List<Column> terms, double[][] x, String expression, int complexity,
-                            ToDoubleFunction<double[]> evaluate) {
+    static void add(List<Column> terms, double[][] x, String expression, int complexity,
+                    ToDoubleFunction<double[]> evaluate) {
         add(terms, x, expression, complexity, -1, evaluate);
     }
 
@@ -169,17 +181,30 @@ final class SparseAdditiveSearch {
 
     private static void model(List<Weighted> terms, double[] y, List<EquationModel> models,
                              BiConsumer<EquationModel, EquationModel> link) {
-        // Compute the offset from the mean residual, avoiding overflow of a raw sum of target values.
-        double intercept = 0;
         double magnitude = 0;
+        for (double value : y) magnitude = Math.max(magnitude, Math.abs(value));
+        double offset = intercept(terms, y, magnitude);
+        if (!Double.isFinite(offset)) return;
+        var free = render(terms, offset, "sparse_additive");
+        models.add(free);
+        for (EquationModel restricted : LinkedAdditiveSearch.fit(terms, offset, y, magnitude)) {
+            models.add(restricted);
+            link.accept(free, restricted);
+        }
+    }
+
+    static double intercept(List<Weighted> terms, double[] y, double magnitude) {
+        // Mean residual, avoiding overflow of a raw sum of target values.
+        double intercept = 0;
         for (int r = 0; r < y.length; r++) {
             double residual = y[r];
             for (Weighted term : terms) residual -= term.slope * term.column.values[r];
             intercept += residual / y.length;
-            magnitude = Math.max(magnitude, Math.abs(y[r]));
         }
-        if (!Double.isFinite(intercept)) return;
-        if (Math.abs(intercept) <= magnitude * 1e-13) intercept = 0;
+        return Math.abs(intercept) <= magnitude * 1e-13 ? 0 : intercept;
+    }
+
+    static EquationModel render(List<Weighted> terms, double intercept, String family) {
         var expression = new StringBuilder();
         int complexity = 0;
         if (intercept != 0) {
@@ -201,15 +226,10 @@ final class SparseAdditiveSearch {
         }
         int parameters = retained.size() + (intercept == 0 ? 0 : 1) + learnedFrequencies.size();
         double offset = intercept;
-        var free = new EquationModel("sparse_additive", expression.toString(), complexity, parameters, row -> {
+        return new EquationModel(family, expression.toString(), complexity, parameters, row -> {
             double result = offset;
             for (Summand term : retained) result += term.coefficient * term.factor.applyAsDouble(row);
             return result;
         });
-        models.add(free);
-        for (EquationModel restricted : LinkedAdditiveSearch.fit(terms, intercept, y, magnitude)) {
-            models.add(restricted);
-            link.accept(free, restricted);
-        }
     }
 }
