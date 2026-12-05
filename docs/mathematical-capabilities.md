@@ -1,6 +1,6 @@
 # Mathematische Funktionen: Quelle, Release und Oberfläche
 
-Stand: 4. Dezember 2026. Diese Seite beschreibt die **Verfügbarkeit** der
+Stand: 5. Dezember 2026. Diese Seite beschreibt die **Verfügbarkeit** der
 genannten Funktionen. Mathematische Verträge und ausgeführte Vergleiche stehen
 in den verlinkten Fachseiten; der [Strategien-Index](research/strategies.md)
 führt Hypothesen, Befunde und Folgerungen.
@@ -68,6 +68,10 @@ beschreibt gesondert den aktuellen Checkout.
 | Rekursive Bäume mit Flussbeleg für alle Tiefen | `RecursiveTreeCapacity`, unabhängiger Prüfer | `RecursiveTreeSdk` | nein | begrenzte Verzweigungsgrammatik und exakte unendliche Reihen; [Beispiel](research/certified-family-design.md) |
 | Potentialentwurf mit unendlichen Gitterenergieschranken | `LatticeEnergySearch`, `LatticeEnergyVerifier` | `LatticeEnergySdk` | nein | exakte Restabschätzung, dichtegleiche Konkurrenten, sichtbare externe Theoremabhängigkeit; [Vertrag](research/certified-family-design.md) |
 | Uniforme Kettenlücken und komprimierte Grundzustände | `LocalProjectorChains`, `MatrixProductStates`, unabhängige Prüfer | `QuantumChainSdk` | nein | alle deklarierten Ringlängen/Kopplungen; rationale MPS-Synthese, Norm, Energie und Grundraumgewicht; [Vertrag](research/certified-family-design.md) |
+| Optische Masken und elektrische Klemmenmessungen entwerfen | `MeasurementDesign`, `OpticalMaskDesign`, `ResistorDiagnosisDesign` | `ExactDesignSdk.measurements`, `verifyMeasurements` | nein | exakte Kosten, Fehlerschranken, Aliase und Vergleich mit Greedy. [Modelle](research/finite-discovery-designs.md) |
+| Codes und gemeinsame Marker bei unabhängigen Löschungen | `DeletionChannelDesign`, `SynchronizationMarkerSearch` | `ExactDesignSdk.codebooks`, `marker`, `replay` | nein | Einspur-Decodiergüte und paarweise Totalvariationsdistanz |
+| Optimale Edit-Einbettungen und kleinste Hindernisse | `EditMetricEmbedding`, `EditObstructionSearch` | `ExactDesignSdk.embedding`, `smallestObstruction`, `within` | nein | exakte Schnitt- und Dualbelege für den Eingabekatalog. Radiusabfragen mit exaktem Rückfall |
+| Lokale XOR-Prüfungen mit begrenzter Sensorlast | `SensorCheckDesign`, `SensorCheckVerifier` | `ExactDesignSdk.sensorChecks`, `verifySensorChecks` | nein | Histogramm aller zulässigen Testmengen und schlechteste Kantenbelegung |
 | Zyklische Energie-/Kreditzertifikate | `EnergyGame`, `EnergyGameVerifier` | `EnergyGameSdk` | ja | ausführbares Java-Beispiel; keine eigene Eingabemaske |
 
 Die bestehenden [Paarsummen-Demos](demo-gallery.md) ergänzen ihre kleine

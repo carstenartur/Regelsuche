@@ -29,7 +29,7 @@ bilinear subsets remain charged work; they are not additional top-level
 slots. Arithmetic costs include the complete executable stages and use the
 same sparse direct baseline. They are not JVM timing measurements.
 See the [proofs, comparisons and limits](../docs/research/spectral-matrix-composition.md)
-and the [fourteen standalone examples](../examples/external-consumers/checked-math-java25/README.md).
+and the [standalone examples](../examples/external-consumers/checked-math-java25/README.md).
 
 Four additional source APIs connect exact certificates to other domains:
 
@@ -564,3 +564,12 @@ word observation and reconstruct high/low words joined by addition. Wrong masks,
 widths, signs and overlapping carry bits remain unproved. There are no source-name
 or cryptography-specific recognizers.
 
+
+
+## Finite measurement, codebook and consistency designs
+
+`de.regelsuche.sdk.optimization.design.ExactDesignSdk` exposes cost-bounded optical
+and circuit measurement plans, deletion codebooks and marker positions, verified
+edit-distance embeddings and minimum obstructions, and local parity checks for
+sensor networks. The finite examples include a measurement alias that survives
+every available probe. [Models, limits and Java 25 reproduction](../docs/research/finite-discovery-designs.md)

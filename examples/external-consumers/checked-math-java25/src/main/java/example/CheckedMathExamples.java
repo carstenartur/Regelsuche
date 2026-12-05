@@ -24,5 +24,6 @@ public final class CheckedMathExamples {
         InformationComparison.main(args);
         FiniteGap.main(args);
         FamilyCertificates.main(args);
+        FiniteDiscoveryDesigns.main(args);
     }
 }
