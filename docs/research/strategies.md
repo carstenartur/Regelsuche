@@ -1287,3 +1287,32 @@ Diese Grundlage wird auch für [Matching-Schranken mit Kantenkonflikten](conflic
 - [`SensorCheckDesign.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sensors/SensorCheckDesign.java#L18) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sensors/SensorCheckDesign.java | public final class SensorCheckDesign { -->
 - [`SensorCheckVerifier.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sensors/SensorCheckVerifier.java#L16) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sensors/SensorCheckVerifier.java | public final class SensorCheckVerifier { -->
 - [`SensorCheckDesignTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/sensors/SensorCheckDesignTest.java#L18) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/sensors/SensorCheckDesignTest.java | class SensorCheckDesignTest { -->
+
+## Messpläne für Akustik und Bildanalyse unabhängig nachrechnen
+
+- **Hypothese.** Eine gemeinsame Tabelle reicht aus, um aus räumlichen Laufzeitdifferenzen, unsicheren Bildpunkten und diskreten Projektionen die kleinste trennende Messmenge zu bestimmen.
+- **Umsetzungsstand.** MeasurementTools liest Messwerte, Zielklassen und bekannte Beobachtungen aus einer TSV-Datei. Ein zweiter Algorithmus prüft den Plan und alle zugelassenen Alternativen anhand der Originalzeilen.
+- **Befund.** Beim 9×9-Raumgitter liefern zwei Mikrofonpaare neun Samples Abstand. Für das 9×6-Teilchenphantom reichen zwei Nachmessungen, für 24 mögliche 4×4-Belegungen vier Linien. [Reproduktion und Modelle](measurement-applications.md)
+- **Folgerung.** Messwerte, Fehlergrenze und Hypothesenmenge sind Teil des Resultats. Ein Paar ununterscheidbarer Zeilen belegt die Grenze eines gelieferten Messkatalogs.
+
+- [`MeasurementTools.java`](../../regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/design/MeasurementTools.java#L17) <!-- strategy-code: regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/design/MeasurementTools.java | public final class MeasurementTools { -->
+
+## Gemeinsame Audio- und Lichtkennungen auf unabhängigen Löschkanälen
+
+- **Hypothese.** Eine andere Zuordnung derselben vier Wörter zum Lichtkanal verbessert die Wahrscheinlichkeit, ein Ereignis aus beiden Spuren wiederzuerkennen.
+- **Umsetzungsstand.** CoupledMarkerDesign durchsucht bei gleicher Wortmenge alle Permutationen und die Referenz mit identischer Zuordnung. Der Decoder liefert die Posteriorwahrscheinlichkeit je Gewinner und erhält Gleichstände.
+- **Befund.** Für zwei Löschwahrscheinlichkeiten von je 1/2 und vier gleich häufige Ereignisse steigt die Trefferquote unter 116.280 Zuordnungen von 13.249/16.384 auf 13.528/16.384. [Messmodell](measurement-applications.md)
+- **Folgerung.** Die Zuordnung der optischen Wörter hat einen messbaren Wert im definierten Kanalmodell. Gemeinsame Aussetzer und Verwechslungen der Symbole erfordern ein anderes Modell.
+
+- [`CoupledMarkerDesign.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/deletion/CoupledMarkerDesign.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/deletion/CoupledMarkerDesign.java | public final class CoupledMarkerDesign { -->
+- [`CoupledMarkerDesignTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/deletion/CoupledMarkerDesignTest.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/deletion/CoupledMarkerDesignTest.java | class CoupledMarkerDesignTest { -->
+
+## Sechs Lichtaufnahmen mit unbekanntem Umgebungslicht und einer fehlerhaften Messung
+
+- **Hypothese.** Kalibrierte Beleuchtungsrichtungen lassen sich so wählen, dass selbst bei einem beliebig falschen Helligkeitswert die diffuse Oberflächenantwort identifizierbar bleibt.
+- **Umsetzungsstand.** PhotometricDesign prüft jede Viererbasis jedes Sechserplans und optimiert die schlechteste inverse Maximumsnorm. Die Rekonstruktion bestimmt exakte Koordinatenschranken für alle mit mindestens fünf Messwerten vereinbaren Lösungen.
+- **Befund.** Im rationalen Zweiringmodell bestehen 16 von 28 Plänen. Die beste schlechteste inverse Norm beträgt 205/3. Der Test verschiebt jede der sechs Messungen einzeln und rekonstruiert jedes Mal denselben Parametervektor. [Versuchsaufbau](measurement-applications.md)
+- **Folgerung.** Das Gütemaß lässt sich für reale Geometrien erneut berechnen. Bei großem Rauschen können trotz eindeutiger rauschfreier Lösung breite Parameterintervalle entstehen.
+
+- [`PhotometricDesign.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/design/PhotometricDesign.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/design/PhotometricDesign.java | public final class PhotometricDesign { -->
+- [`PhotometricDesignTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/design/PhotometricDesignTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/design/PhotometricDesignTest.java | class PhotometricDesignTest { -->
