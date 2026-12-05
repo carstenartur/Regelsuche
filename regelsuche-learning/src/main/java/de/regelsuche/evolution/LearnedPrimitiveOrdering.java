@@ -135,6 +135,11 @@ public final class LearnedPrimitiveOrdering {
 
     public long loadWork() { return loadWork; }
 
+    /** Prepare a separate, paid ranking that keeps every primitive alternative in the existing frontier. */
+    public RankedPrimitiveSearch exploring() {
+        return new RankedPrimitiveSearch(solver, provider.initial(), provider.unseen(), provider.following());
+    }
+
     public TypedSourceOnlySearch.Result solve(CheckedSchemaTaskSolver.Task task) {
         if (task.goal().objective() != NativeNodeCountObjective.INSTANCE || RetainedOperation.isObserved())
             return solver.solve(task).evidence();

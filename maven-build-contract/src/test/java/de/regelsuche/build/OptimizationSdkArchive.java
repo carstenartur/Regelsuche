@@ -32,7 +32,7 @@ import org.apache.commons.compress.archivers.zip.ZipArchiveOutputStream;
 
 final class OptimizationSdkArchive {
     private static final List<String> MODULES = List.of("regelsuche-core", "regelsuche-egraph", "regelsuche-search",
-        "regelsuche-validation", "regelsuche-math-algorithms", "regelsuche-optimization-sdk");
+        "regelsuche-validation", "regelsuche-measurement-core", "regelsuche-math-algorithms", "regelsuche-optimization-sdk");
     private static final List<String> FORBIDDEN =
         List.of("org/eclipse/", "de/regelsuche/example/", "org/springframework/", "org/hibernate/");
     private static final Set<String> SIGNATURE_SUFFIXES = Set.of(".SF", ".RSA", ".DSA", ".EC");

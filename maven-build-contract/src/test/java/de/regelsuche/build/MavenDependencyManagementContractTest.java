@@ -50,6 +50,7 @@ class MavenDependencyManagementContractTest {
           "io.github.carstenartur:regelsuche-egraph",
           "io.github.carstenartur:regelsuche-search",
           "io.github.carstenartur:regelsuche-validation",
+          "io.github.carstenartur:regelsuche-measurement-core",
           "io.github.carstenartur:regelsuche-math-algorithms",
           "io.github.carstenartur:regelsuche-math-jas",
           "io.github.carstenartur:regelsuche-math-sympy",

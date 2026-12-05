@@ -52,6 +52,26 @@
         <skip>${regelsuche.skipPolynomialClasspath}</skip>
         <outputFile>${project.build.directory}/polynomial-runtime-classpath.txt</outputFile>
       </configuration></execution></executions>
+  </plugin><plugin>
+    <groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId>
+    <executions>
+      <execution><id>primitive-ranking-strict-main</id><phase>process-classes</phase><goals><goal>testCompile</goal></goals>
+        <configuration>
+          <skip>false</skip>
+          <compileSourceRoots><compileSourceRoot>${project.build.sourceDirectory}</compileSourceRoot></compileSourceRoots>
+          <outputDirectory>${project.build.directory}/strict-classes</outputDirectory>
+          <testIncludes><testInclude>**/LearnedPrimitiveOrdering.java</testInclude><testInclude>**/RankedPrimitiveSearch.java</testInclude></testIncludes>
+          <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
+        </configuration>
+      </execution>
+      <execution><id>primitive-ranking-strict-tests</id><phase>process-test-classes</phase><goals><goal>testCompile</goal></goals>
+        <configuration>
+          <outputDirectory>${project.build.directory}/strict-test-classes</outputDirectory>
+          <testIncludes><testInclude>**/LearnedPrimitiveOrderingTest.java</testInclude><testInclude>**/RankedPrimitiveSearchTest.java</testInclude></testIncludes>
+          <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
+        </configuration>
+      </execution>
+    </executions>
   </plugin></plugins></build>
   <profiles>
     <profile><id>polynomial-comparison</id><properties><regelsuche.skipPolynomialClasspath>false</regelsuche.skipPolynomialClasspath></properties></profile>

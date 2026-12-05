@@ -36,6 +36,93 @@ der Zielfunktion. `VERIFIED` bezeichnet ausschließlich eine erfolgreich
 nachgerechnete Ausgabe. `UNAVAILABLE` enthält kein Zertifikat und lässt die
 mathematische Klassifikation offen.
 
+## Numerische Solver-Ergebnisse über das Java-SDK nachprüfen
+
+Wenn ein externer Solver bereits einen primalen Punkt und duale Multiplikatoren
+liefert, kann der Verbraucher daraus einen exakten Optimalitätsbeleg gewinnen.
+Das SDK erwartet die ursprüngliche Spalten- und Zeilenreihenfolge der Form
+`max cᵀx` unter `Ax ≤ b` mit freien Variablen. Schranken an einzelnen Variablen
+gehören als eigene Zeilen ins Originalproblem. Hat der Solver `min −cᵀx`
+gerechnet, brauchen die zugehörigen Marginalwerte für obere Ungleichungen
+beim Wechsel zu diesem Maximierungsproblem das umgekehrte Vorzeichen.
+
+```java
+// Das Beispiel aus scipy.optimize.linprog mit den letzten beiden Zeilen
+// um 3 bzw. 7 skaliert. Das verändert den optimalen Punkt und Wert nicht.
+var problem = new LinearProgramCertificates.Problem(
+    List.of(List.of(integer(-3), ONE), List.of(integer(3), integer(6)), List.of(ZERO, integer(-7))),
+    List.of(integer(6), integer(12), integer(21)), List.of(ONE, integer(-4)));
+var result = LinearProgramSdk.reconstructOptimal(problem,
+    List.of(10.0, -3.0), List.of(0.0, 0.3333333333333333, 0.8571428571428571),
+    10, OptimizationBudget.DEFAULT, CancellationToken.NONE);
+```
+
+Der rekonstruierte Punkt ist `(10, −3)`, die Multiplikatoren sind
+`(0, 1/3, 6/7)`. Beide Seiten der Dualitätsgleichung ergeben exakt 22.
+Bei einer vermuteten Unzulässigkeit akzeptiert `reconstructInfeasible`
+einen Vektor von Farkas-Multiplikatoren. Eine gültige Skalierung genügt.
+[Originalbeispiel und Vorzeichenkonvention bei SciPy](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.linprog.html#examples)
+
+Der gemeinsame Mathematikkern liest jeden endlichen binary64-Wert exakt ein.
+Für die Nennergrenzen 1, 2, 4, … und abschließend die angegebene Obergrenze
+bestimmt er je Koordinate einen nächstgelegenen Bruch über Kettenbrüche.
+Jede Stufe erzeugt einen Kandidaten. Der bestehende Prüfer rechnet alle
+Bedingungen am rationalen Originalproblem nach. Bei Erfolg enthält das
+Ergebnis wie bei der exakten Suche einen Beleg vom Typ `Optimal` oder `Infeasible`.
+`UNAVAILABLE` enthält den Abbruchgrund und lässt die Klassifikation des LPs offen.
+Der Aufrufer kann anschließend die exakte Suche mit einem eigenen Budget verwenden.
+Eine kleine numerische Abweichung allein berechtigt zu keiner Aussage über
+Zulässigkeit oder Optimalität.
+
+Der Aufrufer begrenzt den Nenner jeder Komponente und die Zahl der Kandidaten.
+Rekonstruktion und Prüfung teilen sich die Grenzen für Arbeit, gleichzeitig
+gehaltene Zellen, Zeit und Abbruch. Stufenweise komponentenweise Rundung ist
+unvollständig. Ein mathematisch gültiger Zeuge kann andere Koordinaten
+erfordern als die so erzeugten Kandidaten.
+
+Die Idee der gestuften Rationalisierung stammt aus Stefan Szeiders Arbeit
+über VIPR-Zertifikate für ganzzahlige Optimierung. Dieser SDK-Einstieg
+behandelt rationale lineare Programme und verwendet den vorhandenen LP-Prüfer.
+[Publikation bei Dagstuhl, CP 2026](https://doi.org/10.4230/LIPIcs.CP.2026.52)
+
+### Messung und unabhängig erzeugte Lösungsvorschläge
+
+Für den JMH-Vergleich starteten beide vollständigen Verfahren beim gleichen
+rationalen Problem. Apache Commons Math 3.6.1 berechnete den primalen Punkt
+und die Dualmultiplikatoren in zwei Gleitkomma-Simplexläufen. Die Gesamtzeit
+umfasst Konvertierung, beide Läufe, Rekonstruktion und exakte Prüfung.
+Der dritte Messpfad beginnt mit vorberechneten Vorschlägen.
+
+| Fall | Exakter Simplex mit Prüfung | Numerischer Gesamtweg mit Prüfung | Prüfung ab vorhandenen Vorschlägen |
+| --- | ---: | ---: | ---: |
+| Skaliertes SciPy-Beispiel, Optimum 22 | 64,84 ± 2,48 µs | 51,06 ± 1,27 µs | 48,01 ± 1,64 µs |
+| Transport mit zwei Quellen und drei Zielen, Mindestkosten 9 | 2.344,73 ± 52,39 µs | 153,33 ± 4,32 µs | 146,59 ± 9,93 µs |
+
+JMH 1.36, OpenJDK 25.0.5, ein Messthread, zwei JVM-Forks je Verfahren und
+Fall, je drei Aufwärm- und fünf Messintervalle zu 500 ms. Angegeben sind der
+Mittelwert pro Aufruf und die von JMH ausgewiesene 99,9-Prozent-Fehlerspanne.
+Gemessen wurden zwei kleine, erfolgreich rekonstruierte Optima. Die Kosten
+eines zusätzlichen exakten Suchlaufs nach einem Fehlschlag sind offen.
+[Rohmessungen und JVM-Parameter](../../research/benchmarks/lp-reconstruction/observations.json)
+
+Separat lieferte SciPy 1.17.0 mit HiGHS (`highs-ds`, ein Thread) numerische
+Vorschläge für je 20 generierte Produktionsplanungs-, Transport- und
+Unzulässigkeitsfälle (Zufallsstartwert 17071). Für die Unzulässigkeitsfälle
+lieferte ein numerisches Hilfs-LP einen Zeugen mit `Aᵀy = 0`, `bᵀy = −1`,
+`y ≥ 0`. Das SDK rekonstruierte bei maximalem Nenner 4096 alle 60 Belege.
+Eine unabhängige Python-Prüfung mit `Fraction` bestätigte die Bedingungen
+an den ursprünglichen Daten. Die gespeicherten Solver-Ausgaben ermöglichen
+eine Wiederholung der SDK-Prüfung allein mit Java und Maven.
+[Alle 60 Eingaben und Vergleichswerte](../../research/benchmarks/lp-reconstruction/src/test/resources/scipy-highs-hints.jsonl)
+
+Die folgenden Maven-Aufrufe starten im Repository-Stamm mit Java 25.
+
+```sh
+mvn -B -pl regelsuche-bom,regelsuche-optimization-sdk -am \
+  '-Dtest=LinearProgram*,AffineImplication*' -Dsurefire.failIfNoSpecifiedTests=false install
+mvn -B -f research/benchmarks/lp-reconstruction/pom.xml -Djacoco.skip=true test
+```
+
 ## Zweiphasen-Simplex und Rückübersetzung
 
 Jede freie Variable wird als `x_j = z_j - z_(n+j)` mit zwei nichtnegativen

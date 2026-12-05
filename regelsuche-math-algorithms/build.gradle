@@ -14,6 +14,7 @@ java {
 }
 
 dependencies {
+    implementation project(':regelsuche-measurement-core')
     api project(':regelsuche-core')
     api project(':regelsuche-validation')
     api project(':regelsuche-search')

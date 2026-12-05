@@ -88,7 +88,7 @@ public final class DeletionChannelDesign {
         return work.check(sum);
     }
 
-    private static boolean advance(int[] selected, int population) {
+    static boolean advance(int[] selected, int population) {
         int i = selected.length - 1;
         while (i >= 0 && selected[i] == population - selected.length + i) i--;
         if (i < 0) return false;

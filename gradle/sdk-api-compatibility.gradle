@@ -8,7 +8,7 @@ def sdkApiModules = [
     'regelsuche-core', 'regelsuche-egraph', 'regelsuche-search', 'regelsuche-validation',
     'regelsuche-solver-ir',
     'regelsuche-discovery', 'regelsuche-discovery-sdk', 'regelsuche-plugin-api',
-    'regelsuche-math-algorithms', 'regelsuche-optimization-sdk',
+    'regelsuche-measurement-core', 'regelsuche-math-algorithms', 'regelsuche-optimization-sdk',
     'regelsuche-extension-api', 'regelsuche-extension-runtime'
 ]
 def verifySdkApiCompatibility = tasks.register('verifySdkApiCompatibility', Exec) {

@@ -20,14 +20,15 @@ Diese Seite erklärt die beabsichtigte Verantwortung und darf keine abweichende 
 | `:regelsuche-egraph` | E-Graph, Equality Saturation und E-Matching | Core |
 | `:regelsuche-search` | Suchprobleme, Strategien, Budgets, Scoring und Search Memory | Core, E-Graph |
 | `:regelsuche-validation` | Äquivalenz-, Validation- und Counterexample-Verträge | Core |
-| `:regelsuche-math-algorithms` | reine mathematische Algorithmen und interne Referenzverfahren | Core, Validation |
+| `:regelsuche-measurement-core` | interne Algorithmen für Abdeckung, Messkanalauswahl, Graphkontrast und Lichtplanung | keine Projektabhängigkeit |
+| `:regelsuche-math-algorithms` | reine mathematische Algorithmen und interne Referenzverfahren | Core, Validation, Search, Measurement Core |
 | `:regelsuche-math-jas` | optional isolierte JAS-nahe Adapter | Validation |
 | `:regelsuche-math-sympy` | optionaler typisierter SymPy-Faktorisierungsadapter, eingebettete GraalPy-Runtime und CPython-Kontrolltransport | Core |
 | `:regelsuche-solver-ir` | solver-neutrale Obligationen, Übersetzungen, Ergebnisse und Executions | Core, Search, Validation, Math Algorithms |
 | `:regelsuche-solver-portfolio` | capability-aware Backend-Auswahl, Budgets, Cache und Konflikte | Solver IR |
 | `:regelsuche-learning` | Mining, Anti-Unification, Kandidaten, schematische Beweispläne und Rewrite-Program-Lernen | Core, Search, Validation, Math Algorithms, Solver IR |
 | `:regelsuche-discovery` | domänenneutrale Discovery-Typen, Profile und Lifecycle-Handoff sowie solverneutrale Beweisdomänen | Core, Search, Validation, Solver IR, Math Algorithms |
-| `:regelsuche-optimization-sdk` | externe Fassade für typisierte numerische Rechenpläne und unabhängige Java-Semantikprüfung | Search, Math Algorithms |
+| `:regelsuche-optimization-sdk` | externe Fassade für typisierte numerische Rechenpläne, Messplanung und unabhängige Java-Semantikprüfung | Search, Math Algorithms, Measurement Core |
 | `:regelsuche-discovery-sdk` | kleine externe Java-25-Fassade, Domain-Builder und ServiceLoader-SPI | Discovery |
 | `:regelsuche-experiments` | Experiment-, Corpus-, Budget- und Evidence-DAG-Verträge | Search, Validation, Discovery, Math Algorithms |
 | `:regelsuche-benchmarks` | track-spezifische Vergleiche und Informationsparität | Search, Solver IR, Solver Portfolio |

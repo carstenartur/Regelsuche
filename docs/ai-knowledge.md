@@ -172,6 +172,17 @@ not change which tasks, assertions or artifact contracts are executed.
 
 ## Context-debt trend baseline
 
+### Qualified measurement branch before scientific integration (2026-12-05)
+
+The independently green head of merged PR #1480 supplied the current reference.
+Its native check measured **990,470** estimated context tokens, concept radius
+**136** and normalized context debt **12.84**. The original PR #1483 failure
+measured **994,250** against the historical **978,290** reference. Replaying the
+original reports against their own accepted main at **985,370** gave an increase
+of **8,880**. The [original reports and native replays](../ai-knowledge/baseline-history/2026-12-05-scientific-integration-cf143974/README.md)
+identify both predecessor trees, the original failing check and the acceptance
+evidence used for the merged branch.
+
 ### Accepted main before observation synthesis (2026-12-04)
 
 The reference comes from main `d8204e00c4b3b1f741a6f58ab2927d208e50bdd5`.

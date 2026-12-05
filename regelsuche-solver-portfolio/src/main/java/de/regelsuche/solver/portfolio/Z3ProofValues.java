@@ -41,8 +41,8 @@ final class Z3ProofValues {
     record Negation(Formula operand, int size) implements Formula { }
     record Disjunction(List<Formula> operands, int size) implements Formula { }
     record Conjunction(List<Formula> operands, int size) implements Formula { }
-    /** Normalized non-strict real order: lower <= upper. */
-    record Order(Real lower, Real upper, int size) implements Formula { }
+    /** Normalized real order; strictness is part of the checked operator. */
+    record Order(Real lower, Real upper, boolean strict, int size) implements Formula { }
     enum Truth implements Formula {
         TRUE, FALSE;
         @Override public int size() { return 1; }
@@ -79,10 +79,11 @@ final class Z3ProofValues {
             }
             case "not" -> negate(formula(node.items(2).get(1)));
             case "or", "and" -> connective(node);
-            case "<=", ">=" -> {
+            case "<=", ">=", "<", ">" -> {
                 var args = node.items(3);
                 Real a = asReal(value(args.get(1))), b = asReal(value(args.get(2)));
-                yield node.head("<=") ? order(a, b) : order(b, a);
+                boolean strict = node.head("<") || node.head(">");
+                yield node.head("<=") || node.head("<") ? order(a, b, strict) : order(b, a, strict);
             }
             case "to_real" -> integerCoercion(node);
             case "/" -> {
@@ -113,8 +114,8 @@ final class Z3ProofValues {
         int size = admit(1L + left.size() + right.size());
         return new Equality(left, right, size);
     }
-    Order order(Real lower, Real upper) {
-        return new Order(lower, upper, admit(1L + lower.size() + upper.size()));
+    Order order(Real lower, Real upper, boolean strict) {
+        return new Order(lower, upper, strict, admit(1L + lower.size() + upper.size()));
     }
 
     Negation negate(Formula value) { return new Negation(value, admit(1L + value.size())); }
@@ -291,6 +292,6 @@ final class Z3ProofValues {
             || left instanceof Negation && right instanceof Negation
             || left instanceof Disjunction && right instanceof Disjunction
             || left instanceof Conjunction && right instanceof Conjunction
-            || left instanceof Order && right instanceof Order;
+            || left instanceof Order a && right instanceof Order b && a.strict() == b.strict();
     }
 }

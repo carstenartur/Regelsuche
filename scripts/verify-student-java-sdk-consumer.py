@@ -23,6 +23,7 @@ SDK_MODULES = (
     "regelsuche-solver-ir",
     "regelsuche-discovery",
     "regelsuche-discovery-sdk",
+    "regelsuche-measurement-core",
     "regelsuche-math-algorithms",
     "regelsuche-optimization-sdk",
     "regelsuche-extension-api",

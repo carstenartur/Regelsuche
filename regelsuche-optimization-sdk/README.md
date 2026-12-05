@@ -11,6 +11,23 @@ The [availability matrix](../docs/mathematical-capabilities.md) distinguishes
 source APIs, released 0.5.3 binaries, Workbench demonstrations and consumer
 integration. New source methods do not retroactively become part of a release.
 
+## Measurement planning
+
+Java 25 applications declare `io.github.carstenartur:regelsuche-optimization-sdk`
+and import `de.regelsuche.sdk.optimization.MeasurementPlanning`. The SDK returns
+indices into the caller's inputs and represents graph contrasts and optical
+bounds as exact ratios. The implementation runs in the application's JVM.
+
+| Measurement | SDK method | Result |
+| --- | --- | --- |
+| Focus coverage | `minimumCover` | Selected frames, greedy baseline, visited nodes and whether minimality was proved |
+| Microphone pairs | `selectColumns`, `scoreColumns` | Selected channels, worst separation, aliased pairs and a closest pair |
+| Dither calibration | `maximumContrast` | Largest effective resistance between requested terminals |
+| Calibrated lighting | `selectLights`, `reconstructPhotometry` | Best six exposures or bounds for ambient light and three directional components |
+
+See the [application and Maven instructions](../docs/research/measurement-applications.md)
+and the [executable Java consumer](../examples/external-consumers/checked-math-java25/src/test/java/example/MeasurementPlanningConsumerTest.java).
+
 ## Exact finite certificates in current source
 
 The current source also provides three connected checked-plan APIs. They

@@ -1,5 +1,6 @@
 package de.regelsuche.sdk.optimization.design;
 
+import de.regelsuche.math.algorithms.deletion.CoupledMarkerDesign;
 import de.regelsuche.math.algorithms.deletion.DeletionChannelDesign;
 import de.regelsuche.math.algorithms.deletion.DeletionChannelReplay;
 import de.regelsuche.math.algorithms.deletion.SynchronizationMarkerSearch;
@@ -7,6 +8,7 @@ import de.regelsuche.math.algorithms.design.BalancedPairMasks;
 import de.regelsuche.math.algorithms.design.MeasurementDesign;
 import de.regelsuche.math.algorithms.design.MeasurementDesignVerifier;
 import de.regelsuche.math.algorithms.design.MeasurementGreedyBaseline;
+import de.regelsuche.math.algorithms.design.PhotometricDesign;
 import de.regelsuche.math.algorithms.editmetric.EditMetricEmbedding;
 import de.regelsuche.math.algorithms.editmetric.EditMetricIndex;
 import de.regelsuche.math.algorithms.editmetric.EditMetricVerifier;
@@ -115,6 +117,27 @@ public final class ExactDesignSdk {
     public static SensorCheckVerifier.Verification verifySensorChecks(SensorCheckDesign.Problem source,
             SensorCheckDesign.Certificate proof, OptimizationBudget budget, CancellationToken cancellation) {
         return SensorCheckVerifier.verify(source, proof, budget.maximumCandidates(), limits(budget), cancellation::isCancelled);
+    }
+
+    public static DeletionChannelDesign.Result<CoupledMarkerDesign.Comparison> pairedMarkers(List<String> words,
+            int size, ExactRational audioLoss, ExactRational lightLoss, OptimizationBudget budget, CancellationToken cancel) {
+        return CoupledMarkerDesign.search(words, size, audioLoss, lightLoss, budget.maximumCandidates(), limits(budget), cancel::isCancelled);
+    }
+
+    public static DeletionChannelDesign.Result<CoupledMarkerDesign.Decoding> decodeMarkers(List<CoupledMarkerDesign.Assignment> events,
+            String audio, String light, ExactRational audioLoss, ExactRational lightLoss, OptimizationBudget budget, CancellationToken cancel) {
+        return CoupledMarkerDesign.decode(events, audio, light, audioLoss, lightLoss, limits(budget), cancel::isCancelled);
+    }
+
+    public static PhotometricDesign.Result<PhotometricDesign.Search> lightPlans(List<PhotometricDesign.Light> lights,
+            OptimizationBudget budget, CancellationToken cancel) {
+        return PhotometricDesign.search(lights, budget.maximumCandidates(), limits(budget), cancel::isCancelled);
+    }
+
+    public static PhotometricDesign.Result<java.util.Optional<PhotometricDesign.Bounds>> reconstructPhotometry(
+            List<PhotometricDesign.Light> selected, List<ExactRational> observed, ExactRational error,
+            OptimizationBudget budget, CancellationToken cancel) {
+        return PhotometricDesign.reconstruct(selected, observed, error, limits(budget), cancel::isCancelled);
     }
 
     private static IterationLimits limits(OptimizationBudget budget) {

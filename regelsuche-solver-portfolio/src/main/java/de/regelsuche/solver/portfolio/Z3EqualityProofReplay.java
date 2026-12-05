@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-/** Checks bounded native equality and non-strict real-order proofs without an external solver. */
+/** Checks bounded native equality and real-order proofs without an external solver. */
 public final class Z3EqualityProofReplay {
     static final int MAX_BYTES = 131_072;
     private Z3EqualityProofReplay() { }
@@ -60,8 +60,10 @@ public final class Z3EqualityProofReplay {
             Real a = values.expression(left), b = values.expression(right);
             return switch (relation) {
                 case EQUALS -> values.equality(a, b);
-                case LESS_OR_EQUAL -> values.order(a, b);
-                case GREATER_OR_EQUAL -> values.order(b, a);
+                case LESS_OR_EQUAL -> values.order(a, b, false);
+                case GREATER_OR_EQUAL -> values.order(b, a, false);
+                case LESS_THAN -> values.order(a, b, true);
+                case GREATER_THAN -> values.order(b, a, true);
                 default -> throw new Invalid();
             };
         }

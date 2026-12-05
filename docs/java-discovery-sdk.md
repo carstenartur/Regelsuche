@@ -191,6 +191,27 @@ Fehlerdifferenzen getrennt je Validierungsmenge. `withinOneStandardError()` verl
 Der Vergleich beschreibt die Vorhersagen auf diesen Daten. Abhängige Messpunkte, die Zahl der
 versuchten Beziehungen und die Wahl der Maßeinheiten beeinflussen seine Interpretation.
 
+Für einen bestimmten Vergleich kann das SDK einen Messpunkt aus den tatsächlich erreichbaren Einstellungen
+auswählen. `feasibleInputs` enthält dieselben Merkmale in denselben Einheiten wie beim Training.
+Im Beispiel beträgt der maximale absolute Messfehler 0,02 Einheiten der Zielgröße.
+
+```java
+var plan = vergleich.designMeasurement(feasibleInputs, 0.02);
+plan.ifPresent(messung -> {
+    System.out.println(messung.inputs());
+    System.out.println(messung.unrestrictedPrediction());
+    System.out.println(messung.restrictedPrediction());
+    // Nach der Messung am gewählten Punkt:
+    System.out.println(messung.assess(beobachteterWert));
+});
+```
+
+Bleibt `plan` leer, reichen die angebotenen Punkte bei dieser Genauigkeit für eine sichere Trennung
+der Vorhersageintervalle nicht aus. Bei unterschiedlichen Gerätegenauigkeiten akzeptiert derselbe
+Aufruf pro Zeile eine eigene absolute Fehlerschranke. Weicht die tatsächliche Genauigkeit von der
+geplanten ab, berücksichtigt `assess(beobachteterWert, tatsaechlicheSchranke)` diese Änderung.
+[Messplanung, Kontrollversuch und Oszillatorbeispiel](research/coefficient-measurements.md)
+
 [Koeffizientenverhältnisse und Validierung](research/coefficient-relations.md) · [Datenvertrag und erstes Benchmarkprotokoll](research/scientific-equation-discovery.md) · [Additive, rationale und periodische Gleichungen mit Benchmarkergebnissen](research/sparse-equation-discovery.md)
 
 ## Externe Provider
