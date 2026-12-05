@@ -938,6 +938,38 @@ Aus diesen Einzelfällen lässt sich kein allgemeiner Suchvorteil ableiten.
 - [`PreparedQuotientProductComparisonTest.java`](../../app/src/test/java/de/regelsuche/runtime/PreparedQuotientProductComparisonTest.java#L19) <!-- strategy-code: app/src/test/java/de/regelsuche/runtime/PreparedQuotientProductComparisonTest.java | class PreparedQuotientProductComparisonTest { -->
 
 
+## Binäre Signale mit ganzen Spektralintervallen entwerfen
+
+- **Hypothese.** Eine endliche quellgesteuerte Vorzeichensuche kann Korrelationsenergie minimieren und zugleich unabhängig geprüfte Frequenzschranken liefern.
+- **Umsetzungsstand.** `BinarySignalSearch` enumeriert alle vollständigen +/-1-Belegungen unter signierter Summen- und Wechselvorgabe. `BinarySignalVerifier` rekonstruiert Korrelationen und die Chebyshev-Identität und prüft die vollständige dyadische Bernstein-Überdeckung. Nur eine getrennte vollständige Enumeration bestätigt das endliche Optimum. Das SDK übernimmt Kandidaten- und Ressourcenetats.
+- **Befund.** Unabhängige vollständige Referenzen stimmen für Längen eins bis acht überein. Das Beispiel Länge sieben liefert Energie drei und Potenzintervall [1,787/80] bei 128 Kandidaten, 121947 Such- und 15848 erneuten Prüfeinheiten. Der balancierte Sechserfall mit zwei bis vier Wechseln liefert Energie sieben bei 64 Belegungen, davon 16 zulässig. [Vertrag und Reproduktion](certified-signal-design.md)
+- **Folgerung.** Für begrenzte endliche Signalentwürfe einsetzen. Ein Frequenzraster ersetzt keinen Kontinuumsbeleg; ein Kandidatenstopp beweist keine Minimalität. Die Enumeration bleibt exponentiell, und der Energiegewinn ist keine asymptotische Flachheitsaussage.
+
+- [`BinarySignalSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/signals/BinarySignalSearch.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/signals/BinarySignalSearch.java | public final class BinarySignalSearch { -->
+
+- [`BinarySignalVerifier.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/signals/BinarySignalVerifier.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/signals/BinarySignalVerifier.java | public final class BinarySignalVerifier { -->
+
+- [`BinarySignalSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/signals/BinarySignalSearchTest.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/signals/BinarySignalSearchTest.java | class BinarySignalSearchTest { -->
+
+- [`BinarySignalCertificateTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/signals/BinarySignalCertificateTest.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/signals/BinarySignalCertificateTest.java | class BinarySignalCertificateTest { -->
+
+## Günstigere Polynompläne unter Operatorfehlern suchen
+
+- **Hypothese.** Quellabgeleitete Polynomvorschläge und eine endliche rationale Koeffizientensprache können günstigere ausführbare Matrixpläne liefern, wenn ihr Fehler unabhängig auf der gesamten angegebenen Domäne geprüft wird.
+- **Umsetzungsstand.** `PolynomialApproximationSearch` kombiniert Abschneiden, exakte Interpolation und Koeffizientenwörter. Der eigene Prüfer bestätigt für Einzelmatrizen exakte PSD-Normbelege und für Eintragsboxen numerische Wertebereichseinschließungen samt Bernstein-Positivität mit der sicheren Crouzeix–Palencia-Konstante 5/2. `RationalHornerPlan` prüft die konkrete Matrix und führt den freigegebenen Plan exakt rational aus; das SDK delegiert.
+- **Befund.** Auf einer nichtnormalen Zweiermatrix findet die endliche Sprache für A³ den exakten Plan 12A−16I: die dichten skalaren Kosten fallen von (20 Multiplikationen,12 Additionen) auf (8,4), bei 4020 Such- und 578 Prüfeinheiten. Eine ganze Eintragsbox erlaubt für 1+A+A² bei Fehlergrenze eins den konstanten Plan; die Nullfehlerkontrolle behält das Original. Zwölf weitere dichte nichtnormale Matrizen, unabhängige Identitäten und Belegmutationen kontrollieren die Allgemeinheit. [Vertrag, Domäne und Reproduktion](certified-signal-design.md)
+- **Folgerung.** Die Domäne und der Fehler relativ zum Referenzpolynom gehören zum Beleg. Eine erschöpfte Vorschlagssprache garantiert keine globale Minimalität; exakte rationale Anwendung liefert ohne weiteren Beweis keine Gleitkommaschranke.
+
+- [`PolynomialApproximationSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/approximation/PolynomialApproximationSearch.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/approximation/PolynomialApproximationSearch.java | public final class PolynomialApproximationSearch { -->
+
+- [`PolynomialApproximationVerifier.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/approximation/PolynomialApproximationVerifier.java#L18) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/approximation/PolynomialApproximationVerifier.java | public final class PolynomialApproximationVerifier { -->
+
+- [`RationalHornerPlan.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/approximation/RationalHornerPlan.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/approximation/RationalHornerPlan.java | public final class RationalHornerPlan { -->
+
+- [`PolynomialApproximationSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/approximation/PolynomialApproximationSearchTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/approximation/PolynomialApproximationSearchTest.java | class PolynomialApproximationSearchTest { -->
+
+- [`PolynomialApproximationCertificateTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/approximation/PolynomialApproximationCertificateTest.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/approximation/PolynomialApproximationCertificateTest.java | class PolynomialApproximationCertificateTest { -->
+
 ## LP-Belege erzeugen, auf der Originalquelle prüfen und ihren Träger reduzieren
 
 Diese Grundlage wird auch für [Matching-Schranken mit Kantenkonflikten](conflict-matching.md) genutzt.

@@ -30,6 +30,8 @@ Konfiguration; ein erzeugtes Archiv ist noch keine Veröffentlichung.
 | Gemeinsame Potenzen unter exakten oder gelockerten Ausgabebeobachtungen | `SharedPowerSearch`, `SharedPowerVerifier`, `SharedPowerEvaluation` | `SharedPowerSdk` | nein | quellengetriebene Suche mit unabhängiger Exponentenprüfung; sechs reproduzierbare Vergleichsfälle |
 | Gekoppelte Wurzelprogramme in quadratischen Erweiterungen | `QuadraticRootSearch`, `QuadraticRootVerifier`, `QuadraticRootNormalization`, `PrimeEvidenceVerifier` | `QuadraticRootSdk` | nein | ausführbares Original, exakte Primzahlbelege und getrennte Beobachtungen für exakte Paare und gemeinsame Negation sowie exakte Ausgabe nach quellgebundener Vorzeichenwahl; Java-Quellprüfung bleibt Consumer-Aufgabe |
 | Rationale Bernstein-Schranken und Positivitätsbeweise | `BernsteinPositivity` | `PolynomialPositivitySdk` | nein | Java-/SDK-Beispiele |
+| Binäre Signale mit geprüfter Kontinuumsleistung synthetisieren | `BinarySignalSearch`, `BinarySignalVerifier` | `BinarySignalSdk.search`, `verify` | nein | begrenzte vollständige Korrelationssuche und unabhängige Bernstein-Frequenzschranken; [Vertrag](research/certified-signal-design.md) |
+| Günstigere Polynomoperatoren mit garantierter Fehlergrenze | `PolynomialApproximationSearch`, `PolynomialApproximationVerifier`, `RationalHornerPlan` | `PolynomialApproximationSdk` | nein | Einzelmatrix oder ganze Eintragsbox, exakte rationale Anwendung mit Domänenprüfung; [Vertrag](research/certified-signal-design.md) |
 | Exakte Gram-Matrix und Polynomidentität | `GramPositivity` | `PolynomialPositivitySdk` | nein | Java-/SDK-Beispiele |
 | Begrenzte SOS- und polynomielle Potentialsuche | `SosSynthesis`, `SosVerifier`, `PolynomialPotential` | `SosSynthesisSdk` | nein | ausführbares Java-Beispiel; keine eigene Eingabemaske |
 | Gemeinsame bilineare Programme aus Formenkatalogen | `BilinearProgramSearch`, `BilinearProgramVerifier` | `BilinearProgramSdk` | nein | ausführbares Java-Beispiel; keine eigene Eingabemaske |
@@ -68,6 +70,8 @@ wird nicht ausgeführt und es wird daraus keine gemessene Zeitersparnis abgeleit
 ## Verträge und Reproduktion
 
 - [Automatische Messgrößen- und Informationssuche](research/observation-synthesis.md).
+
+- [Signalsynthese und geprüfte Operatornäherungen](research/certified-signal-design.md).
 
 - [Rekursive Familien, Gitterenergien und komprimierte Zustände](research/certified-family-design.md), [quellengesteuerte Operatorstruktur](research/structured-operator-discovery.md).
 
