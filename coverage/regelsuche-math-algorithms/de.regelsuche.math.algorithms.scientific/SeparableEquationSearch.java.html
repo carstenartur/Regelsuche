@@ -6,6 +6,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.PriorityQueue;
+import java.util.function.BiConsumer;
 
 /** Regression on disjoint groups of measured coordinates, using only the fitting fold. */
 final class SeparableEquationSearch {
@@ -15,242 +16,265 @@ final class SeparableEquationSearch {
 
     private SeparableEquationSearch() {}
 
+    /** Retains the established unconstrained candidates and their fitting cost. */
     static List&lt;EquationModel&gt; fit(double[][] x, double[] y) {
-<span class="fc" id="L19">        int width = x[0].length;</span>
-<span class="pc bpc" id="L20" title="1 of 6 branches missed.">        if (width &lt; 2 || width &gt; 6 || y.length &lt; 24) return List.of();</span>
-<span class="fc" id="L21">        int n = Math.min(y.length, SCREEN_ROWS);</span>
-<span class="fc" id="L22">        double[][] sample = new double[n][];</span>
-<span class="fc" id="L23">        double[] response = new double[n];</span>
-<span class="fc bfc" id="L24" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
-<span class="fc" id="L25">            int row = i * y.length / n;</span>
-<span class="fc" id="L26">            sample[i] = x[row];</span>
-<span class="fc" id="L27">            response[i] = y[row];</span>
+<span class="fc" id="L21">        return fit(x, y, null);</span>
+    }
+
+    /** A pair recorder enables nested restrictions and their comparison to the originating fit. */
+    static List&lt;EquationModel&gt; fit(double[][] x, double[] y, BiConsumer&lt;EquationModel, EquationModel&gt; recordPair) {
+<span class="fc" id="L26">        int width = x[0].length;</span>
+<span class="fc bfc" id="L27" title="All 6 branches covered.">        if (width &lt; 2 || width &gt; 6 || y.length &lt; 24) return List.of();</span>
+<span class="fc" id="L28">        int n = Math.min(y.length, SCREEN_ROWS);</span>
+<span class="fc" id="L29">        double[][] sample = new double[n][];</span>
+<span class="fc" id="L30">        double[] response = new double[n];</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L32">            int row = i * y.length / n;</span>
+<span class="fc" id="L33">            sample[i] = x[row];</span>
+<span class="fc" id="L34">            response[i] = y[row];</span>
         }
-<span class="fc" id="L29">        List&lt;Block&gt; blocks = blocks(sample);</span>
-<span class="fc" id="L30">        var models = new ArrayList&lt;EquationModel&gt;();</span>
-<span class="fc bfc" id="L31" title="All 2 branches covered.">        for (Link link : Link.values()) {</span>
-<span class="fc" id="L32">            double[] target = Arrays.stream(response).map(link::forward).toArray();</span>
-<span class="fc bfc" id="L33" title="All 4 branches covered.">            if (!normalize(target) || !center(target)) continue;</span>
-<span class="fc" id="L34">            double[] covariances = new double[blocks.size()];</span>
-<span class="fc bfc" id="L35" title="All 2 branches covered.">            for (int i = 0; i &lt; blocks.size(); i++) covariances[i] = dot(blocks.get(i).values, target);</span>
-<span class="fc" id="L36">            var additive = new Shortlist();</span>
-<span class="fc" id="L37">            var product = new Shortlist();</span>
-<span class="fc bfc" id="L38" title="All 2 branches covered.">            for (int i = 0; i &lt; blocks.size(); i++) {</span>
-<span class="fc" id="L39">                Block u = blocks.get(i);</span>
-<span class="fc bfc" id="L40" title="All 2 branches covered.">                for (int j = i + 1; j &lt; blocks.size(); j++) {</span>
-<span class="fc" id="L41">                    Block v = blocks.get(j);</span>
-<span class="fc bfc" id="L42" title="All 2 branches covered.">                    if ((u.axes &amp; v.axes) == 0) {</span>
-<span class="fc" id="L43">                        screen(u, v, target, covariances[i], covariances[j], additive, product);</span>
+<span class="fc" id="L36">        List&lt;Block&gt; blocks = blocks(sample);</span>
+<span class="fc" id="L37">        var models = new ArrayList&lt;EquationModel&gt;();</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        for (Link link : Link.values()) {</span>
+<span class="fc" id="L39">            double[] target = Arrays.stream(response).map(link::forward).toArray();</span>
+<span class="fc bfc" id="L40" title="All 4 branches covered.">            if (!normalize(target) || !center(target)) continue;</span>
+<span class="fc" id="L41">            double[] covariances = new double[blocks.size()];</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">            for (int i = 0; i &lt; blocks.size(); i++) covariances[i] = dot(blocks.get(i).values, target);</span>
+<span class="fc" id="L43">            var additive = new Shortlist();</span>
+<span class="fc" id="L44">            var product = new Shortlist();</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">            for (int i = 0; i &lt; blocks.size(); i++) {</span>
+<span class="fc" id="L46">                Block u = blocks.get(i);</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">                for (int j = i + 1; j &lt; blocks.size(); j++) {</span>
+<span class="fc" id="L48">                    Block v = blocks.get(j);</span>
+<span class="fc bfc" id="L49" title="All 2 branches covered.">                    if ((u.axes &amp; v.axes) == 0) {</span>
+<span class="fc" id="L50">                        screen(u, v, target, covariances[i], covariances[j], additive, product);</span>
                     }
                 }
             }
-<span class="fc" id="L47">            double[] full = Arrays.stream(y).map(link::forward).toArray();</span>
-<span class="pc bpc" id="L48" title="1 of 2 branches missed.">            if (Arrays.stream(full).allMatch(Double::isFinite)) {</span>
-<span class="fc bfc" id="L49" title="All 2 branches covered.">                for (Shortlist shortlist : List.of(additive, product)) {</span>
-<span class="fc" id="L50">                    shortlist.best.stream().sorted(ORDER).forEach(p -&gt; p.refit(x, full, link, models));</span>
-<span class="fc" id="L51">                }</span>
+<span class="fc" id="L54">            double[] full = Arrays.stream(y).map(link::forward).toArray();</span>
+<span class="pc bpc" id="L55" title="1 of 2 branches missed.">            if (Arrays.stream(full).allMatch(Double::isFinite)) {</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">                for (Shortlist shortlist : List.of(additive, product)) {</span>
+<span class="fc" id="L57">                    shortlist.best.stream().sorted(ORDER).forEach(p -&gt; p.refit(x, full, link, models, recordPair));</span>
+<span class="fc" id="L58">                }</span>
             }
         }
-<span class="fc" id="L54">        return models;</span>
+<span class="fc" id="L61">        return models;</span>
     }
 
-<span class="fc" id="L57">    private enum Link {</span>
-<span class="fc" id="L58">        DIRECT {</span>
-<span class="fc" id="L59">            @Override double forward(double value) { return value; }</span>
-<span class="fc" id="L60">            @Override double inverse(double value) { return value; }</span>
-<span class="fc" id="L61">            @Override String expression(String inner) { return inner; }</span>
+<span class="fc" id="L64">    private enum Link {</span>
+<span class="fc" id="L65">        DIRECT {</span>
+<span class="fc" id="L66">            @Override double forward(double value) { return value; }</span>
+<span class="fc" id="L67">            @Override double inverse(double value) { return value; }</span>
+<span class="fc" id="L68">            @Override String expression(String inner) { return inner; }</span>
         },
-<span class="fc" id="L63">        LOG {</span>
-<span class="fc" id="L64">            @Override double forward(double value) { return Math.log(value); }</span>
-<span class="fc" id="L65">            @Override double inverse(double value) { return Math.exp(value); }</span>
-<span class="fc" id="L66">            @Override String expression(String inner) { return &quot;exp(&quot; + inner + &quot;)&quot;; }</span>
+<span class="fc" id="L70">        LOG {</span>
+<span class="fc" id="L71">            @Override double forward(double value) { return Math.log(value); }</span>
+<span class="fc" id="L72">            @Override double inverse(double value) { return Math.exp(value); }</span>
+<span class="fc" id="L73">            @Override String expression(String inner) { return &quot;exp(&quot; + inner + &quot;)&quot;; }</span>
         },
-<span class="fc" id="L68">        RECIPROCAL {</span>
-<span class="fc" id="L69">            @Override double forward(double value) { return 1 / value; }</span>
-<span class="fc" id="L70">            @Override double inverse(double value) { return 1 / value; }</span>
-<span class="fc" id="L71">            @Override String expression(String inner) { return &quot;(1/(&quot; + inner + &quot;))&quot;; }</span>
+<span class="fc" id="L75">        RECIPROCAL {</span>
+<span class="fc" id="L76">            @Override double forward(double value) { return 1 / value; }</span>
+<span class="fc" id="L77">            @Override double inverse(double value) { return 1 / value; }</span>
+<span class="fc" id="L78">            @Override String expression(String inner) { return &quot;(1/(&quot; + inner + &quot;))&quot;; }</span>
         };
         abstract double forward(double value);
         abstract double inverse(double value);
         abstract String expression(String inner);
     }
 
-<span class="fc" id="L78">    private record Block(int axes, Factor factor, double[] values, double mean, double variance) {}</span>
+<span class="fc" id="L85">    private record Block(int axes, Factor factor, double[] values, double mean, double variance) {}</span>
 
     private static List&lt;Block&gt; blocks(double[][] x) {
-<span class="fc" id="L81">        var result = new ArrayList&lt;Block&gt;();</span>
-<span class="fc bfc" id="L82" title="All 2 branches covered.">        for (int i = 0; i &lt; x[0].length; i++) {</span>
-<span class="fc" id="L83">            int a = i;</span>
-<span class="fc" id="L84">            String u = &quot;x&quot; + i;</span>
-<span class="fc" id="L85">            var axis = new ArrayList&lt;Factor&gt;();</span>
-<span class="fc" id="L86">            axis.add(new Factor(u, 1, r -&gt; r[a]));</span>
-<span class="fc" id="L87">            axis.add(new Factor(&quot;(&quot; + u + &quot;**2)&quot;, 3, r -&gt; r[a] * r[a]));</span>
-<span class="fc" id="L88">            axis.add(new Factor(&quot;sqrt(&quot; + u + &quot;)&quot;, 2, r -&gt; Math.sqrt(r[a])));</span>
-<span class="fc" id="L89">            axis.add(new Factor(&quot;(1/&quot; + u + &quot;)&quot;, 3, r -&gt; 1 / r[a]));</span>
-<span class="fc" id="L90">            ElementaryFactors.addAxis(axis, i);</span>
-<span class="fc" id="L91">            addBlocks(result, 1 &lt;&lt; i, axis, x);</span>
-<span class="fc bfc" id="L92" title="All 2 branches covered.">            for (int j = i + 1; j &lt; x[0].length; j++) {</span>
-<span class="fc" id="L93">                var pair = new ArrayList&lt;Factor&gt;();</span>
-<span class="fc" id="L94">                ElementaryFactors.addPair(pair, i, j, true);</span>
-<span class="fc" id="L95">                addBlocks(result, (1 &lt;&lt; i) | (1 &lt;&lt; j), pair, x);</span>
+<span class="fc" id="L88">        var result = new ArrayList&lt;Block&gt;();</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">        for (int i = 0; i &lt; x[0].length; i++) {</span>
+<span class="fc" id="L90">            int a = i;</span>
+<span class="fc" id="L91">            String u = &quot;x&quot; + i;</span>
+<span class="fc" id="L92">            var axis = new ArrayList&lt;Factor&gt;();</span>
+<span class="fc" id="L93">            axis.add(new Factor(u, 1, r -&gt; r[a]));</span>
+<span class="fc" id="L94">            axis.add(new Factor(&quot;(&quot; + u + &quot;**2)&quot;, 3, r -&gt; r[a] * r[a]));</span>
+<span class="fc" id="L95">            axis.add(new Factor(&quot;sqrt(&quot; + u + &quot;)&quot;, 2, r -&gt; Math.sqrt(r[a])));</span>
+<span class="fc" id="L96">            axis.add(new Factor(&quot;(1/&quot; + u + &quot;)&quot;, 3, r -&gt; 1 / r[a]));</span>
+<span class="fc" id="L97">            ElementaryFactors.addAxis(axis, i);</span>
+<span class="fc" id="L98">            addBlocks(result, 1 &lt;&lt; i, axis, x);</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">            for (int j = i + 1; j &lt; x[0].length; j++) {</span>
+<span class="fc" id="L100">                var pair = new ArrayList&lt;Factor&gt;();</span>
+<span class="fc" id="L101">                ElementaryFactors.addPair(pair, i, j, true);</span>
+<span class="fc" id="L102">                addBlocks(result, (1 &lt;&lt; i) | (1 &lt;&lt; j), pair, x);</span>
             }
         }
-<span class="fc" id="L98">        return result;</span>
+<span class="fc" id="L105">        return result;</span>
     }
 
     private static void addBlocks(List&lt;Block&gt; result, int axes, List&lt;Factor&gt; factors, double[][] x) {
-<span class="fc bfc" id="L102" title="All 2 branches covered.">        for (Factor factor : factors) {</span>
-<span class="fc" id="L103">            double[] values = Arrays.stream(x).mapToDouble(factor.value()).toArray();</span>
-<span class="fc bfc" id="L104" title="All 2 branches covered.">            if (!normalize(values)) continue;</span>
-<span class="fc" id="L105">            double mean = Arrays.stream(values).average().orElseThrow();</span>
-<span class="fc" id="L106">            double variance = 0;</span>
-<span class="fc bfc" id="L107" title="All 2 branches covered.">            for (double value : values) variance += (value - mean) * (value - mean);</span>
-<span class="fc bfc" id="L108" title="All 2 branches covered.">            if (variance &gt; MIN_VARIANCE) result.add(new Block(axes, factor, values, mean, variance));</span>
-<span class="fc" id="L109">        }</span>
-<span class="fc" id="L110">    }</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">        for (Factor factor : factors) {</span>
+<span class="fc" id="L110">            double[] values = Arrays.stream(x).mapToDouble(factor.value()).toArray();</span>
+<span class="fc bfc" id="L111" title="All 2 branches covered.">            if (!normalize(values)) continue;</span>
+<span class="fc" id="L112">            double mean = Arrays.stream(values).average().orElseThrow();</span>
+<span class="fc" id="L113">            double variance = 0;</span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">            for (double value : values) variance += (value - mean) * (value - mean);</span>
+<span class="fc bfc" id="L115" title="All 2 branches covered.">            if (variance &gt; MIN_VARIANCE) result.add(new Block(axes, factor, values, mean, variance));</span>
+<span class="fc" id="L116">        }</span>
+<span class="fc" id="L117">    }</span>
 
     private static boolean normalize(double[] values) {
-<span class="fc" id="L113">        double scale = 0;</span>
-<span class="fc bfc" id="L114" title="All 2 branches covered.">        for (double value : values) scale = Math.max(scale, Math.abs(value));</span>
-<span class="fc bfc" id="L115" title="All 4 branches covered.">        if (!(scale &gt; 0) || !Double.isFinite(scale)) return false;</span>
-<span class="fc bfc" id="L116" title="All 2 branches covered.">        for (int i = 0; i &lt; values.length; i++) values[i] /= scale;</span>
-<span class="fc" id="L117">        return true;</span>
+<span class="fc" id="L120">        double scale = 0;</span>
+<span class="fc bfc" id="L121" title="All 2 branches covered.">        for (double value : values) scale = Math.max(scale, Math.abs(value));</span>
+<span class="fc bfc" id="L122" title="All 4 branches covered.">        if (!(scale &gt; 0) || !Double.isFinite(scale)) return false;</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">        for (int i = 0; i &lt; values.length; i++) values[i] /= scale;</span>
+<span class="fc" id="L124">        return true;</span>
     }
 
     private static boolean center(double[] values) {
-<span class="fc" id="L121">        double mean = Arrays.stream(values).average().orElseThrow();</span>
-<span class="fc bfc" id="L122" title="All 2 branches covered.">        for (int i = 0; i &lt; values.length; i++) values[i] -= mean;</span>
-<span class="fc" id="L123">        double norm = Math.sqrt(dot(values, values));</span>
-<span class="fc bfc" id="L124" title="All 2 branches covered.">        if (!(norm &gt; 0)) return false;</span>
-<span class="fc bfc" id="L125" title="All 2 branches covered.">        for (int i = 0; i &lt; values.length; i++) values[i] /= norm;</span>
-<span class="fc" id="L126">        return true;</span>
+<span class="fc" id="L128">        double mean = Arrays.stream(values).average().orElseThrow();</span>
+<span class="fc bfc" id="L129" title="All 2 branches covered.">        for (int i = 0; i &lt; values.length; i++) values[i] -= mean;</span>
+<span class="fc" id="L130">        double norm = Math.sqrt(dot(values, values));</span>
+<span class="fc bfc" id="L131" title="All 2 branches covered.">        if (!(norm &gt; 0)) return false;</span>
+<span class="fc bfc" id="L132" title="All 2 branches covered.">        for (int i = 0; i &lt; values.length; i++) values[i] /= norm;</span>
+<span class="fc" id="L133">        return true;</span>
     }
 
     private static double dot(double[] a, double[] b) {
-<span class="fc" id="L130">        double sum = 0;</span>
-<span class="fc bfc" id="L131" title="All 2 branches covered.">        for (int i = 0; i &lt; a.length; i++) sum += a[i] * b[i];</span>
-<span class="fc" id="L132">        return sum;</span>
+<span class="fc" id="L137">        double sum = 0;</span>
+<span class="fc bfc" id="L138" title="All 2 branches covered.">        for (int i = 0; i &lt; a.length; i++) sum += a[i] * b[i];</span>
+<span class="fc" id="L139">        return sum;</span>
     }
 
     private static void screen(Block u, Block v, double[] y, double uy, double vy,
                                Shortlist additive, Shortlist product) {
-<span class="fc" id="L137">        double sum = 0;</span>
-<span class="fc" id="L138">        double square = 0;</span>
-<span class="fc" id="L139">        double py = 0;</span>
-<span class="fc" id="L140">        double pu = 0;</span>
-<span class="fc" id="L141">        double pv = 0;</span>
-<span class="fc bfc" id="L142" title="All 2 branches covered.">        for (int i = 0; i &lt; y.length; i++) {</span>
-<span class="fc" id="L143">            double p = u.values[i] * v.values[i];</span>
-<span class="fc" id="L144">            sum += p;</span>
-<span class="fc" id="L145">            square += p * p;</span>
-<span class="fc" id="L146">            py += p * y[i];</span>
-<span class="fc" id="L147">            pu += p * u.values[i];</span>
-<span class="fc" id="L148">            pv += p * v.values[i];</span>
+<span class="fc" id="L144">        double sum = 0;</span>
+<span class="fc" id="L145">        double square = 0;</span>
+<span class="fc" id="L146">        double py = 0;</span>
+<span class="fc" id="L147">        double pu = 0;</span>
+<span class="fc" id="L148">        double pv = 0;</span>
+<span class="fc bfc" id="L149" title="All 2 branches covered.">        for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="fc" id="L150">            double p = u.values[i] * v.values[i];</span>
+<span class="fc" id="L151">            sum += p;</span>
+<span class="fc" id="L152">            square += p * p;</span>
+<span class="fc" id="L153">            py += p * y[i];</span>
+<span class="fc" id="L154">            pu += p * u.values[i];</span>
+<span class="fc" id="L155">            pv += p * v.values[i];</span>
         }
-<span class="fc" id="L150">        double uv = sum - y.length * u.mean * v.mean;</span>
-<span class="fc" id="L151">        additive.consider(pairScore(u.variance, v.variance, uv, uy, vy), u.factor, v.factor, Shape.SUM);</span>
-<span class="fc" id="L152">        double variance = square - sum * sum / y.length;</span>
-<span class="fc bfc" id="L153" title="All 2 branches covered.">        if (variance &lt;= MIN_VARIANCE) return;</span>
-<span class="fc" id="L154">        product.consider(py * py / variance, u.factor, v.factor, Shape.PRODUCT);</span>
-<span class="fc" id="L155">        product.consider(pairScore(variance, u.variance, pu - sum * u.mean, py, uy),</span>
+<span class="fc" id="L157">        double uv = sum - y.length * u.mean * v.mean;</span>
+<span class="fc" id="L158">        additive.consider(pairScore(u.variance, v.variance, uv, uy, vy), u.factor, v.factor, Shape.SUM);</span>
+<span class="fc" id="L159">        double variance = square - sum * sum / y.length;</span>
+<span class="fc bfc" id="L160" title="All 2 branches covered.">        if (variance &lt;= MIN_VARIANCE) return;</span>
+<span class="fc" id="L161">        product.consider(py * py / variance, u.factor, v.factor, Shape.PRODUCT);</span>
+<span class="fc" id="L162">        product.consider(pairScore(variance, u.variance, pu - sum * u.mean, py, uy),</span>
                 u.factor, v.factor, Shape.SHIFTED_PRODUCT);
-<span class="fc" id="L157">        product.consider(pairScore(variance, v.variance, pv - sum * v.mean, py, vy),</span>
+<span class="fc" id="L164">        product.consider(pairScore(variance, v.variance, pv - sum * v.mean, py, vy),</span>
                 v.factor, u.factor, Shape.SHIFTED_PRODUCT);
-<span class="fc" id="L159">    }</span>
+<span class="fc" id="L166">    }</span>
 
     // Squared projection onto two centered columns. y has unit norm.
     private static double pairScore(double uu, double vv, double uv, double uy, double vy) {
-<span class="fc" id="L163">        double remaining = vv - uv / uu * uv;</span>
-<span class="fc bfc" id="L164" title="All 2 branches covered.">        if (remaining &lt;= MIN_VARIANCE * vv) return 0;</span>
-<span class="fc" id="L165">        double residual = vy - uv / uu * uy;</span>
-<span class="fc" id="L166">        double score = uy / uu * uy + residual / remaining * residual;</span>
-<span class="fc bfc" id="L167" title="All 2 branches covered.">        return score &gt; Math.max(uy * uy / uu, vy * vy / vv) + MIN_VARIANCE ? score : 0;</span>
+<span class="fc" id="L170">        double remaining = vv - uv / uu * uv;</span>
+<span class="fc bfc" id="L171" title="All 2 branches covered.">        if (remaining &lt;= MIN_VARIANCE * vv) return 0;</span>
+<span class="fc" id="L172">        double residual = vy - uv / uu * uy;</span>
+<span class="fc" id="L173">        double score = uy / uu * uy + residual / remaining * residual;</span>
+<span class="fc bfc" id="L174" title="All 2 branches covered.">        return score &gt; Math.max(uy * uy / uu, vy * vy / vv) + MIN_VARIANCE ? score : 0;</span>
     }
 
-<span class="fc" id="L170">    private enum Shape { SUM, PRODUCT, SHIFTED_PRODUCT }</span>
+<span class="fc" id="L177">    private enum Shape { SUM, PRODUCT, SHIFTED_PRODUCT }</span>
 
-<span class="fc" id="L172">    private static final Comparator&lt;Proposal&gt; ORDER = Comparator.comparingDouble(Proposal::score).reversed()</span>
-<span class="fc" id="L173">            .thenComparingInt(Proposal::complexity).thenComparing(p -&gt; p.left.text())</span>
-<span class="fc" id="L174">            .thenComparing(p -&gt; p.right.text()).thenComparing(Proposal::shape);</span>
+<span class="fc" id="L179">    private static final Comparator&lt;Proposal&gt; ORDER = Comparator.comparingDouble(Proposal::score).reversed()</span>
+<span class="fc" id="L180">            .thenComparingInt(Proposal::complexity).thenComparing(p -&gt; p.left.text())</span>
+<span class="fc" id="L181">            .thenComparing(p -&gt; p.right.text()).thenComparing(Proposal::shape);</span>
 
-<span class="fc" id="L176">    private static final class Shortlist {</span>
-<span class="fc" id="L177">        final PriorityQueue&lt;Proposal&gt; best = new PriorityQueue&lt;&gt;(ORDER.reversed());</span>
+<span class="fc" id="L183">    private static final class Shortlist {</span>
+<span class="fc" id="L184">        final PriorityQueue&lt;Proposal&gt; best = new PriorityQueue&lt;&gt;(ORDER.reversed());</span>
         void consider(double score, Factor left, Factor right, Shape shape) {
-<span class="fc bfc" id="L179" title="All 2 branches covered.">            if (!(score &gt;= 0.90)) return;</span>
+<span class="fc bfc" id="L186" title="All 2 branches covered.">            if (!(score &gt;= 0.90)) return;</span>
             // Treat fits indistinguishable at screening precision equally and prefer a simpler form.
-<span class="fc" id="L181">            score = Math.min(score, 1 - 1e-10);</span>
-<span class="fc bfc" id="L182" title="All 4 branches covered.">            if (best.size() == SHORTLIST &amp;&amp; score &lt; best.element().score) return;</span>
-<span class="fc bfc" id="L183" title="All 2 branches covered.">            int complexity = left.complexity() + right.complexity() + (shape == Shape.SHIFTED_PRODUCT ? 3 : 1);</span>
-<span class="fc" id="L184">            var proposal = new Proposal(left, right, shape, score, complexity);</span>
-<span class="fc bfc" id="L185" title="All 2 branches covered.">            if (best.size() == SHORTLIST) {</span>
-<span class="fc bfc" id="L186" title="All 2 branches covered.">                if (ORDER.compare(proposal, best.element()) &gt;= 0) return;</span>
-<span class="fc" id="L187">                best.remove();</span>
+<span class="fc" id="L188">            score = Math.min(score, 1 - 1e-10);</span>
+<span class="fc bfc" id="L189" title="All 4 branches covered.">            if (best.size() == SHORTLIST &amp;&amp; score &lt; best.element().score) return;</span>
+<span class="fc bfc" id="L190" title="All 2 branches covered.">            int complexity = left.complexity() + right.complexity() + (shape == Shape.SHIFTED_PRODUCT ? 3 : 1);</span>
+<span class="fc" id="L191">            var proposal = new Proposal(left, right, shape, score, complexity);</span>
+<span class="fc bfc" id="L192" title="All 2 branches covered.">            if (best.size() == SHORTLIST) {</span>
+<span class="fc bfc" id="L193" title="All 2 branches covered.">                if (ORDER.compare(proposal, best.element()) &gt;= 0) return;</span>
+<span class="fc" id="L194">                best.remove();</span>
             }
-<span class="fc" id="L189">            best.add(proposal);</span>
-<span class="fc" id="L190">        }</span>
+<span class="fc" id="L196">            best.add(proposal);</span>
+<span class="fc" id="L197">        }</span>
     }
 
-<span class="fc" id="L193">    private record Proposal(Factor left, Factor right, Shape shape, double score, int complexity) {</span>
-        void refit(double[][] x, double[] y, Link link, List&lt;EquationModel&gt; output) {
-<span class="pc bpc" id="L195" title="1 of 2 branches missed.">            boolean single = shape == Shape.PRODUCT;</span>
-<span class="pc bpc" id="L196" title="1 of 2 branches missed.">            double[][] original = new double[single ? 1 : 2][y.length];</span>
-<span class="fc bfc" id="L197" title="All 2 branches covered.">            for (int i = 0; i &lt; y.length; i++) {</span>
-<span class="fc" id="L198">                double u = left.value().applyAsDouble(x[i]);</span>
-<span class="fc" id="L199">                double v = right.value().applyAsDouble(x[i]);</span>
-<span class="fc bfc" id="L200" title="All 2 branches covered.">                original[0][i] = shape == Shape.SUM ? u : u * v;</span>
-<span class="pc bpc" id="L201" title="1 of 4 branches missed.">                if (!single) original[1][i] = shape == Shape.SUM ? v : u;</span>
-<span class="pc bpc" id="L202" title="3 of 6 branches missed.">                if (!Double.isFinite(original[0][i]) || !single &amp;&amp; !Double.isFinite(original[1][i])) return;</span>
+<span class="fc" id="L200">    private record Proposal(Factor left, Factor right, Shape shape, double score, int complexity) {</span>
+        void refit(double[][] x, double[] y, Link link, List&lt;EquationModel&gt; output,
+                   BiConsumer&lt;EquationModel, EquationModel&gt; recordPair) {
+<span class="fc bfc" id="L203" title="All 2 branches covered.">            boolean single = shape == Shape.PRODUCT;</span>
+<span class="fc bfc" id="L204" title="All 2 branches covered.">            double[][] original = new double[single ? 1 : 2][y.length];</span>
+<span class="fc bfc" id="L205" title="All 2 branches covered.">            for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="fc" id="L206">                double u = left.value().applyAsDouble(x[i]);</span>
+<span class="fc" id="L207">                double v = right.value().applyAsDouble(x[i]);</span>
+<span class="fc bfc" id="L208" title="All 2 branches covered.">                original[0][i] = shape == Shape.SUM ? u : u * v;</span>
+<span class="fc bfc" id="L209" title="All 4 branches covered.">                if (!single) original[1][i] = shape == Shape.SUM ? v : u;</span>
+<span class="pc bpc" id="L210" title="2 of 6 branches missed.">                if (!Double.isFinite(original[0][i]) || !single &amp;&amp; !Double.isFinite(original[1][i])) return;</span>
             }
-<span class="fc" id="L204">            double[][] work = Arrays.stream(original).map(double[]::clone).toArray(double[][]::new);</span>
-<span class="fc" id="L205">            double[] slopes = CenteredLeastSquares.solve(work, y.clone());</span>
-<span class="fc bfc" id="L206" title="All 2 branches covered.">            for (int j = 0; j &lt; slopes.length; j++) {</span>
-<span class="fc" id="L207">                slopes[j] = snap(slopes[j]);</span>
-<span class="pc bpc" id="L208" title="2 of 4 branches missed.">                if (slopes[j] == 0 || !Double.isFinite(slopes[j])) return;</span>
+<span class="fc" id="L212">            double[][] work = Arrays.stream(original).map(double[]::clone).toArray(double[][]::new);</span>
+<span class="fc" id="L213">            double[] slopes = CenteredLeastSquares.solve(work, y.clone());</span>
+<span class="fc bfc" id="L214" title="All 2 branches covered.">            for (int j = 0; j &lt; slopes.length; j++) {</span>
+<span class="fc" id="L215">                slopes[j] = snap(slopes[j]);</span>
+<span class="pc bpc" id="L216" title="2 of 4 branches missed.">                if (slopes[j] == 0 || !Double.isFinite(slopes[j])) return;</span>
             }
-<span class="fc" id="L210">            double magnitude = 0;</span>
-<span class="fc" id="L211">            double offset = 0;</span>
-<span class="fc bfc" id="L212" title="All 2 branches covered.">            for (int i = 0; i &lt; y.length; i++) {</span>
-<span class="fc" id="L213">                double residual = y[i] - slopes[0] * original[0][i];</span>
-<span class="pc bpc" id="L214" title="1 of 2 branches missed.">                if (!single) residual -= slopes[1] * original[1][i];</span>
-<span class="fc" id="L215">                offset += residual / y.length;</span>
-<span class="fc" id="L216">                magnitude = Math.max(magnitude, Math.abs(y[i]));</span>
+<span class="fc" id="L218">            double magnitude = 0;</span>
+<span class="fc" id="L219">            double offset = 0;</span>
+<span class="fc bfc" id="L220" title="All 2 branches covered.">            for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="fc" id="L221">                double residual = y[i] - slopes[0] * original[0][i];</span>
+<span class="fc bfc" id="L222" title="All 2 branches covered.">                if (!single) residual -= slopes[1] * original[1][i];</span>
+<span class="fc" id="L223">                offset += residual / y.length;</span>
+<span class="fc" id="L224">                magnitude = Math.max(magnitude, Math.abs(y[i]));</span>
             }
-<span class="pc bpc" id="L218" title="1 of 2 branches missed.">            if (!Double.isFinite(offset)) return;</span>
-<span class="fc bfc" id="L219" title="All 2 branches covered.">            double intercept = Math.abs(offset) &lt;= 64 * Math.ulp(magnitude) ? 0 : snap(offset);</span>
-<span class="fc" id="L220">            double a = slopes[0];</span>
-<span class="pc bpc" id="L221" title="1 of 2 branches missed.">            double b = single ? 0 : slopes[1];</span>
-<span class="fc" id="L222">            String u = left.text(), v = right.text();</span>
-<span class="pc bpc" id="L223" title="1 of 3 branches missed.">            String inner = switch (shape) {</span>
-<span class="fc" id="L224">                case SUM -&gt; scaled(a, u) + &quot;+&quot; + scaled(b, v);</span>
-<span class="nc" id="L225">                case PRODUCT -&gt; scaled(a, &quot;(&quot; + u + &quot;*&quot; + v + &quot;)&quot;);</span>
-<span class="fc" id="L226">                case SHIFTED_PRODUCT -&gt; u + &quot;*(&quot; + scaled(a, v) + &quot;+(&quot; + b + &quot;))&quot;;</span>
+<span class="pc bpc" id="L226" title="1 of 2 branches missed.">            if (!Double.isFinite(offset)) return;</span>
+<span class="fc bfc" id="L227" title="All 2 branches covered.">            double intercept = Math.abs(offset) &lt;= 64 * Math.ulp(magnitude) ? 0 : snap(offset);</span>
+<span class="fc bfc" id="L228" title="All 2 branches covered.">            int parameters = slopes.length + (intercept == 0 ? 0 : 1);</span>
+<span class="fc" id="L229">            EquationModel free = model(slopes, intercept, link, parameters, false);</span>
+<span class="fc" id="L230">            output.add(free);</span>
+<span class="fc bfc" id="L231" title="All 2 branches covered.">            if (recordPair == null) return;</span>
+<span class="fc bfc" id="L232" title="All 2 branches covered.">            for (var fit : NestedSeparableFits.fit(original, y, magnitude, intercept, slopes)) {</span>
+<span class="fc" id="L233">                EquationModel restricted = model(fit.slopes(), fit.offset(), link, fit.parameters(), true);</span>
+<span class="fc" id="L234">                output.add(restricted);</span>
+<span class="fc" id="L235">                recordPair.accept(free, restricted);</span>
+<span class="fc" id="L236">            }</span>
+<span class="fc" id="L237">        }</span>
+
+        private EquationModel model(double[] slopes, double intercept, Link link, int parameters, boolean restricted) {
+<span class="fc bfc" id="L240" title="All 2 branches covered.">            boolean single = shape == Shape.PRODUCT;</span>
+<span class="fc" id="L241">            double a = slopes[0];</span>
+<span class="fc bfc" id="L242" title="All 2 branches covered.">            double b = single ? 0 : slopes[1];</span>
+<span class="fc" id="L243">            String u = left.text(), v = right.text();</span>
+<span class="fc bfc" id="L244" title="All 3 branches covered.">            String inner = switch (shape) {</span>
+<span class="fc" id="L245">                case SUM -&gt; scaled(a, u, restricted) + &quot;+&quot; + scaled(b, v, restricted);</span>
+<span class="fc" id="L246">                case PRODUCT -&gt; scaled(a, &quot;(&quot; + u + &quot;*&quot; + v + &quot;)&quot;, restricted);</span>
+<span class="fc" id="L247">                case SHIFTED_PRODUCT -&gt; u + &quot;*(&quot; + scaled(a, v, restricted) + &quot;+(&quot; + b + &quot;))&quot;;</span>
             };
-<span class="fc bfc" id="L228" title="All 2 branches covered.">            if (intercept != 0) inner = intercept + &quot;+(&quot; + inner + &quot;)&quot;;</span>
-<span class="fc bfc" id="L229" title="All 2 branches covered.">            String family = shape == Shape.SUM ? &quot;separable_additive&quot; : &quot;separable_product&quot;;</span>
-<span class="fc bfc" id="L230" title="All 2 branches covered.">            int parameters = slopes.length + (intercept == 0 ? 0 : 1);</span>
-<span class="fc bfc" id="L231" title="All 4 branches covered.">            int cost = complexity + (intercept == 0 ? 0 : 2) + (a == 1 ? 0 : 2)</span>
-<span class="fc bfc" id="L232" title="All 6 branches covered.">                    + (shape == Shape.SUM &amp;&amp; b != 1 ? 2 : 0) + (link == Link.DIRECT ? 0 : 2);</span>
-<span class="fc" id="L233">            output.add(new EquationModel(family, link.expression(inner), cost, parameters, row -&gt; {</span>
-<span class="fc" id="L234">                double l = left.value().applyAsDouble(row);</span>
-<span class="fc" id="L235">                double r = right.value().applyAsDouble(row);</span>
-<span class="pc bpc" id="L236" title="1 of 3 branches missed.">                double value = switch (shape) {</span>
-<span class="fc" id="L237">                    case SUM -&gt; a * l + b * r;</span>
-<span class="nc" id="L238">                    case PRODUCT -&gt; a * (l * r);</span>
-<span class="fc" id="L239">                    case SHIFTED_PRODUCT -&gt; l * (a * r + b);</span>
+<span class="fc bfc" id="L249" title="All 2 branches covered.">            if (intercept != 0) inner = intercept + &quot;+(&quot; + inner + &quot;)&quot;;</span>
+<span class="fc bfc" id="L250" title="All 2 branches covered.">            String family = shape == Shape.SUM ? &quot;separable_additive&quot; : &quot;separable_product&quot;;</span>
+<span class="fc bfc" id="L251" title="All 2 branches covered.">            if (restricted) family = &quot;constrained_&quot; + family;</span>
+<span class="fc bfc" id="L252" title="All 4 branches covered.">            int cost = complexity + (intercept == 0 ? 0 : 2) + (a == 1 ? 0 : 2)</span>
+<span class="fc bfc" id="L253" title="All 6 branches covered.">                    + (shape == Shape.SUM &amp;&amp; b != 1 ? 2 : 0) + (link == Link.DIRECT ? 0 : 2);</span>
+<span class="fc bfc" id="L254" title="All 4 branches covered.">            if (restricted &amp;&amp; a == -1) cost--;</span>
+<span class="pc bpc" id="L255" title="3 of 6 branches missed.">            if (restricted &amp;&amp; shape == Shape.SUM &amp;&amp; b == -1) cost--;</span>
+<span class="fc" id="L256">            return new EquationModel(family, link.expression(inner), cost, parameters, row -&gt; {</span>
+<span class="fc" id="L257">                double l = left.value().applyAsDouble(row);</span>
+<span class="fc" id="L258">                double r = right.value().applyAsDouble(row);</span>
+<span class="fc bfc" id="L259" title="All 3 branches covered.">                double value = switch (shape) {</span>
+<span class="fc" id="L260">                    case SUM -&gt; a * l + b * r;</span>
+<span class="fc" id="L261">                    case PRODUCT -&gt; a * (l * r);</span>
+<span class="fc" id="L262">                    case SHIFTED_PRODUCT -&gt; l * (a * r + b);</span>
                 };
-<span class="fc" id="L241">                return link.inverse(intercept + value);</span>
-            }));
-<span class="fc" id="L243">        }</span>
+<span class="fc" id="L264">                return link.inverse(intercept + value);</span>
+            });
+        }
     }
 
-    private static String scaled(double factor, String term) {
-<span class="fc bfc" id="L247" title="All 2 branches covered.">        return factor == 1 ? term : &quot;(&quot; + factor + &quot;)*&quot; + term;</span>
+    private static String scaled(double factor, String term, boolean restricted) {
+<span class="fc bfc" id="L270" title="All 4 branches covered.">        if (restricted &amp;&amp; factor == -1) return &quot;-(&quot; + term + &quot;)&quot;;</span>
+<span class="fc bfc" id="L271" title="All 2 branches covered.">        return factor == 1 ? term : &quot;(&quot; + factor + &quot;)*&quot; + term;</span>
     }
 
     private static double snap(double value) {
-<span class="fc" id="L251">        double nearest = Math.rint(value);</span>
-<span class="pc bpc" id="L252" title="1 of 6 branches missed.">        return nearest != 0 &amp;&amp; Math.abs(nearest) &lt; 1e6 &amp;&amp; Math.abs(value - nearest) &lt;= 32 * Math.ulp(value)</span>
-<span class="fc" id="L253">                ? nearest : value;</span>
+<span class="fc" id="L275">        double nearest = Math.rint(value);</span>
+<span class="pc bpc" id="L276" title="1 of 6 branches missed.">        return nearest != 0 &amp;&amp; Math.abs(nearest) &lt; 1e6 &amp;&amp; Math.abs(value - nearest) &lt;= 32 * Math.ulp(value)</span>
+<span class="fc" id="L277">                ? nearest : value;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

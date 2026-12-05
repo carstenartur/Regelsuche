@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ExactSequenceSpectrum.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-discovery</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.discovery.scientific</a> &gt; <span class="el_source">ExactSequenceSpectrum.java</span></div><h1>ExactSequenceSpectrum.java</h1><pre class="source lang-java linenums">package de.regelsuche.discovery.scientific;
+
+import de.regelsuche.discovery.domain.LinearRecurrenceSequenceDomain;
+import de.regelsuche.discovery.domain.LinearRecurrenceSequenceDomain.RecurrenceModel;
+import de.regelsuche.math.algorithms.polynomial.NativeUnivariateFactorizationEngine;
+import de.regelsuche.polynomial.ExactRationalField;
+import de.regelsuche.polynomial.FactorizationRequest;
+import de.regelsuche.polynomial.FactorizationVerifier;
+import de.regelsuche.polynomial.Monomial;
+import de.regelsuche.polynomial.PolynomialRing;
+import de.regelsuche.polynomial.PolynomialVariable;
+import de.regelsuche.polynomial.SparsePolynomial;
+import de.regelsuche.scalar.ExactRational;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * A homogeneous, constant-coefficient recurrence inferred on an exact, equally spaced integer prefix
+ * and the rational factorization evidence for its characteristic polynomial. A nonzero root r of
+ * multiplicity m admits terms {@code n^j r^n} for {@code 0 &lt;= j &lt; m}. A zero root can encode an initial transient.
+ * These statements concern the inferred recurrence; the prefix alone does not specify its continuation.
+ */
+public final class ExactSequenceSpectrum {
+<span class="nc" id="L25">    private static final PolynomialRing&lt;ExactRational&gt; RING = new PolynomialRing&lt;&gt;(ExactRationalField.INSTANCE,</span>
+<span class="nc" id="L26">            List.of(new PolynomialVariable(&quot;z&quot;)), PolynomialRing.MonomialOrder.LEXICOGRAPHIC);</span>
+<span class="nc" id="L27">    private static final FactorizationRequest.StructuralLimits LIMITS =</span>
+            new FactorizationRequest.StructuralLimits(1, 8, 9, 4096);
+
+    private final RecurrenceModel recurrence;
+    private final SparsePolynomial&lt;ExactRational&gt; characteristic;
+    private final FactorizationVerifier.Report&lt;ExactRational&gt; factorization;
+
+<span class="nc" id="L34">    private ExactSequenceSpectrum(RecurrenceModel recurrence) {</span>
+<span class="nc" id="L35">        this.recurrence = recurrence;</span>
+<span class="nc" id="L36">        var terms = new HashMap&lt;Monomial, ExactRational&gt;();</span>
+<span class="nc" id="L37">        terms.put(Monomial.of(recurrence.order()), ExactRational.ONE);</span>
+<span class="nc bnc" id="L38" title="All 2 branches missed.">        for (int lag = 1; lag &lt;= recurrence.order(); lag++) {</span>
+<span class="nc" id="L39">            var coefficient = recurrence.coefficients().get(lag - 1);</span>
+<span class="nc" id="L40">            terms.put(Monomial.of(recurrence.order() - lag),</span>
+<span class="nc" id="L41">                    new ExactRational(coefficient.numerator().negate(), coefficient.denominator()));</span>
+        }
+<span class="nc" id="L43">        characteristic = new SparsePolynomial&lt;&gt;(RING, terms);</span>
+<span class="nc" id="L44">        var request = FactorizationRequest.independentComplete(characteristic, LIMITS, 4096, 1_000_000);</span>
+<span class="nc" id="L45">        factorization = FactorizationVerifier.execute(NativeUnivariateFactorizationEngine.boundedRationals(), request);</span>
+<span class="nc" id="L46">    }</span>
+
+    /** Infer the lowest uniquely supported order, from one through eight at the caller's bound. */
+    public static Optional&lt;ExactSequenceSpectrum&gt; infer(List&lt;Long&gt; observations, int maximumOrder) {
+<span class="nc" id="L50">        return LinearRecurrenceSequenceDomain.inferUniqueRecurrence(observations, maximumOrder)</span>
+<span class="nc" id="L51">                .map(ExactSequenceSpectrum::new);</span>
+    }
+
+    /** The lowest uniquely fitted order within the supplied bound. */
+<span class="nc" id="L55">    public RecurrenceModel recurrence() { return recurrence; }</span>
+
+    /** Monic z^d - a1 z^(d-1) - ... - ad, with a1 multiplying the most recent term. */
+<span class="nc" id="L58">    public SparsePolynomial&lt;ExactRational&gt; characteristic() { return characteristic; }</span>
+
+    /** The checked product, factor multiplicities, claim strength or bounded failure from the native engine. */
+<span class="nc" id="L61">    public FactorizationVerifier.Report&lt;ExactRational&gt; factorization() { return factorization; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

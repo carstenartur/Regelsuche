@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ResidualSpectrumSearch.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ResidualSpectrumSearch.java</span></div><h1>ResidualSpectrumSearch.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+/** Sequential residual periodograms followed by joint frequency and linear-coefficient refinement. */
+final class ResidualSpectrumSearch {
+    private ResidualSpectrumSearch() {}
+
+    static List&lt;EquationModel&gt; fit(double[][] x, double[] y) {
+<span class="fc" id="L12">        return fit(x, y, false);</span>
+    }
+
+    static List&lt;EquationModel&gt; fit(double[][] x, double[] y, boolean dynamics) {
+<span class="pc bpc" id="L16" title="2 of 4 branches missed.">        if (y.length &lt; 48 || x[0].length &gt; 4) return List.of();</span>
+<span class="fc" id="L17">        double scale = Arrays.stream(y).map(Math::abs).max().orElseThrow();</span>
+<span class="pc bpc" id="L18" title="1 of 2 branches missed.">        if (scale == 0) return List.of();</span>
+<span class="fc" id="L19">        double[] response = Arrays.stream(y).map(v -&gt; v / scale).toArray();</span>
+<span class="fc" id="L20">        var models = new ArrayList&lt;EquationModel&gt;();</span>
+<span class="fc bfc" id="L21" title="All 2 branches covered.">        for (int axis = 0; axis &lt; x[0].length; axis++) {</span>
+<span class="fc" id="L22">            Axis coordinate = Axis.from(x, axis);</span>
+<span class="fc bfc" id="L23" title="All 2 branches covered.">            if (coordinate != null) search(coordinate, response, scale, models, dynamics);</span>
+        }
+<span class="fc" id="L25">        return List.copyOf(models);</span>
+    }
+
+<span class="fc" id="L28">    record Axis(int index, double min, double max, double origin, double scale, double[] z, double[][] column,</span>
+                        double minOmega, double maxOmega) {
+        static Axis from(double[][] x, int index) {
+<span class="fc" id="L31">            double[] values = Arrays.stream(x).mapToDouble(row -&gt; row[index]).toArray();</span>
+<span class="fc" id="L32">            double min = Arrays.stream(values).min().orElseThrow();</span>
+<span class="fc" id="L33">            double max = Arrays.stream(values).max().orElseThrow();</span>
+<span class="fc" id="L34">            double origin = min * 0.5 + max * 0.5;</span>
+<span class="fc" id="L35">            double scale = Math.max(max - origin, origin - min);</span>
+<span class="pc bpc" id="L36" title="1 of 4 branches missed.">            if (!(scale &gt; 0) || !Double.isFinite(scale)) return null;</span>
+<span class="fc" id="L37">            double[] z = Arrays.stream(values).map(v -&gt; (v - origin) / scale).toArray();</span>
+<span class="fc" id="L38">            long distinct = Arrays.stream(z).distinct().count();</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">            if (distinct &lt; 24) return null;</span>
+<span class="fc" id="L40">            double[][] column = Arrays.stream(z).mapToObj(v -&gt; new double[] {v}).toArray(double[][]::new);</span>
+<span class="fc" id="L41">            return new Axis(index, min, max, origin, scale, z, column, 1.5 * Math.PI, Math.PI * Math.min(16, distinct / 4.0));</span>
+        }
+
+        boolean resolved(double[] frequencies) {
+<span class="fc bfc" id="L45" title="All 2 branches covered.">            for (double frequency : frequencies) {</span>
+<span class="pc bpc" id="L46" title="1 of 4 branches missed.">                if (!(frequency &gt;= minOmega &amp;&amp; frequency &lt;= maxOmega)) return false;</span>
+            }
+<span class="fc bfc" id="L48" title="All 4 branches covered.">            return frequencies.length &lt; 2 || Math.abs(frequencies[0] - frequencies[1]) &gt;= Math.PI;</span>
+        }
+    }
+
+    private static void search(Axis axis, double[] y, double scale, List&lt;EquationModel&gt; models, boolean dynamics) {
+<span class="fc" id="L53">        Fit current = fitAt(axis.z, y, new double[0]);</span>
+<span class="fc" id="L54">        Fit trend = current;</span>
+<span class="fc" id="L55">        Fit stationary = null;</span>
+<span class="fc" id="L56">        double mean = Arrays.stream(y).average().orElseThrow();</span>
+<span class="fc" id="L57">        double variation = Arrays.stream(y).map(v -&gt; (v - mean) * (v - mean)).sum();</span>
+        // Charge for a frequency, two amplitudes, and the scan over 64 possible peaks.
+<span class="fc" id="L59">        double minGain = -Math.expm1(-(3 * Math.log(y.length) + 2 * Math.log(64.0)) / y.length);</span>
+<span class="fc bfc" id="L60" title="All 4 branches covered.">        for (int count = 1; count &lt;= 2 &amp;&amp; current.sse &gt; 1e-22 * variation; count++) {</span>
+<span class="fc" id="L61">            double[] frequencies = Arrays.copyOf(current.omega, count);</span>
+<span class="fc" id="L62">            frequencies[count - 1] = HarmonicFrequencySearch.estimate(axis.column, current.residual, 0);</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">            if (!axis.resolved(frequencies)) break;</span>
+<span class="fc" id="L64">            Fit next = refine(axis, y, frequencies);</span>
+<span class="pc bpc" id="L65" title="1 of 2 branches missed.">            if (!(next.sse &lt; (1 - minGain) * current.sse)) break;</span>
+<span class="fc" id="L66">            EquationModel candidate = next.model(axis, scale);</span>
+<span class="pc bpc" id="L67" title="1 of 2 branches missed.">            if (candidate == null) break;</span>
+<span class="fc" id="L68">            models.add(candidate);</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">            if (count == 1) stationary = next;</span>
+<span class="fc" id="L70">            current = next;</span>
+        }
+<span class="pc bpc" id="L72" title="1 of 4 branches missed.">        if (dynamics &amp;&amp; trend.sse &gt; 1e-22 * variation) {</span>
+<span class="fc bfc" id="L73" title="All 2 branches covered.">            DynamicHarmonicSearch.extend(axis, y, scale, trend, stationary, stationary == null ? trend.sse : stationary.sse, current, models);</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">            if (current.sse &gt; 1e-22 * trend.sse) searchHigherBand(axis, y, scale, trend, current, models);</span>
+        }
+<span class="fc" id="L76">    }</span>
+
+    private static void searchHigherBand(Axis axis, double[] y, double scale, Fit trend, Fit previous,
+                                         List&lt;EquationModel&gt; models) {
+<span class="fc" id="L80">        var peak = HighFrequencySearch.estimate(axis.z, trend.residual);</span>
+<span class="fc bfc" id="L81" title="All 2 branches covered.">        if (peak == null) return;</span>
+<span class="fc" id="L82">        var band = new Axis(axis.index, axis.min, axis.max, axis.origin, axis.scale, axis.z, axis.column,</span>
+<span class="fc" id="L83">                axis.maxOmega, peak.maxOmega());</span>
+<span class="fc" id="L84">        Fit stationary = refine(band, y, new double[] {peak.omega()});</span>
+        // Charge for the additional band before retaining a high stationary wave alongside the lower ones.
+<span class="fc" id="L86">        double scanPenalty = Math.exp(-(3 * Math.log(y.length) + 2 * Math.log(4 * band.maxOmega / Math.PI)) / y.length);</span>
+<span class="pc bpc" id="L87" title="1 of 2 branches missed.">        if (!(stationary.sse &lt; trend.sse * scanPenalty)) return;</span>
+<span class="pc bpc" id="L88" title="1 of 2 branches missed.">        if (stationary.sse &lt; previous.sse) {</span>
+<span class="fc" id="L89">            EquationModel candidate = stationary.model(band, scale);</span>
+<span class="pc bpc" id="L90" title="1 of 2 branches missed.">            if (candidate != null) models.add(candidate);</span>
+        }
+<span class="pc bpc" id="L92" title="1 of 2 branches missed.">        Fit simpler = stationary.sse &lt; previous.sse ? stationary : previous;</span>
+<span class="fc" id="L93">        DynamicHarmonicSearch.extend(band, y, scale, trend, stationary, simpler.sse, simpler, models);</span>
+<span class="fc" id="L94">    }</span>
+
+    private static Fit refine(Axis axis, double[] y, double[] frequencies) {
+<span class="fc" id="L97">        Fit best = fitAt(axis.z, y, frequencies);</span>
+<span class="fc bfc" id="L98" title="All 2 branches covered.">        for (int step = 0; step &lt; 12; step++) {</span>
+<span class="fc" id="L99">            double[] delta = best.frequencyStep(axis.z);</span>
+<span class="fc" id="L100">            double[] next = best.omega.clone();</span>
+            // Keep each update inside the neighborhood of its detected peak.
+<span class="fc bfc" id="L102" title="All 2 branches covered.">            for (int j = 0; j &lt; next.length; j++) next[j] += Math.clamp(delta[j], -0.5, 0.5);</span>
+<span class="pc bpc" id="L103" title="1 of 2 branches missed.">            if (!axis.resolved(next)) break;</span>
+<span class="fc" id="L104">            Fit proposal = fitAt(axis.z, y, next);</span>
+<span class="fc bfc" id="L105" title="All 2 branches covered.">            if (!(proposal.sse &lt; best.sse)) break;</span>
+<span class="fc" id="L106">            best = proposal;</span>
+        }
+<span class="fc" id="L108">        return best;</span>
+    }
+
+    private static double[][] columns(double[] z, double[] omega) {
+<span class="fc" id="L112">        double[][] terms = new double[2 + 2 * omega.length][z.length];</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">        for (int i = 0; i &lt; z.length; i++) {</span>
+<span class="fc" id="L114">            terms[0][i] = z[i];</span>
+<span class="fc" id="L115">            terms[1][i] = z[i] * z[i];</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">            for (int j = 0; j &lt; omega.length; j++) {</span>
+<span class="fc" id="L117">                double phase = omega[j] * z[i];</span>
+<span class="fc" id="L118">                terms[2 + 2 * j][i] = Math.sin(phase);</span>
+<span class="fc" id="L119">                terms[3 + 2 * j][i] = Math.cos(phase);</span>
+            }
+        }
+<span class="fc" id="L122">        return terms;</span>
+    }
+
+<span class="fc" id="L125">    record Fit(double[] omega, double[] slopes, double intercept, double[] residual, double sse) {</span>
+        double[] frequencyStep(double[] z) {
+<span class="fc" id="L127">            double[][] terms = columns(z, omega);</span>
+<span class="fc" id="L128">            int linear = terms.length;</span>
+<span class="fc" id="L129">            terms = Arrays.copyOf(terms, linear + omega.length);</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">            for (int j = 0; j &lt; omega.length; j++) {</span>
+<span class="fc" id="L131">                int sine = 2 + 2 * j;</span>
+<span class="fc" id="L132">                double[] derivative = new double[z.length];</span>
+<span class="fc bfc" id="L133" title="All 2 branches covered.">                for (int i = 0; i &lt; z.length; i++) {</span>
+<span class="fc" id="L134">                    derivative[i] = z[i] * (slopes[sine] * terms[sine + 1][i] - slopes[sine + 1] * terms[sine][i]);</span>
+                }
+<span class="fc" id="L136">                terms[linear + j] = derivative;</span>
+            }
+<span class="fc" id="L138">            double[] adjustment = CenteredLeastSquares.solve(terms, residual.clone());</span>
+<span class="fc" id="L139">            return Arrays.copyOfRange(adjustment, linear, adjustment.length);</span>
+        }
+
+        EquationModel model(Axis axis, double responseScale) {
+<span class="fc" id="L143">            double[] b = Arrays.stream(slopes).map(v -&gt; v * responseScale).toArray();</span>
+<span class="fc" id="L144">            double constant = intercept * responseScale;</span>
+<span class="fc" id="L145">            double[] frequencies = omega;</span>
+<span class="fc" id="L146">            int feature = axis.index;</span>
+<span class="fc" id="L147">            double origin = axis.origin;</span>
+<span class="fc" id="L148">            double scale = axis.scale;</span>
+<span class="pc bpc" id="L149" title="2 of 4 branches missed.">            if (!Double.isFinite(constant) || !Arrays.stream(b).allMatch(Double::isFinite)) return null;</span>
+<span class="fc" id="L150">            var angular = Arrays.stream(frequencies).map(v -&gt; v / scale).boxed().toList();</span>
+<span class="pc bpc" id="L151" title="1 of 2 branches missed.">            if (!angular.stream().allMatch(Double::isFinite)) return null;</span>
+<span class="fc" id="L152">            String z = &quot;((x&quot; + axis.index + &quot;-(&quot; + axis.origin + &quot;))/&quot; + axis.scale + &quot;)&quot;;</span>
+<span class="fc" id="L153">            var expression = new StringBuilder().append(constant).append(&quot;+(&quot;).append(b[0]).append(&quot;)*&quot;).append(z)</span>
+<span class="fc" id="L154">                    .append(&quot;+(&quot;).append(b[1]).append(&quot;)*&quot;).append(z).append(&quot;**2&quot;);</span>
+<span class="fc bfc" id="L155" title="All 2 branches covered.">            for (int j = 0; j &lt; omega.length; j++) {</span>
+<span class="fc" id="L156">                String angle = &quot;(&quot; + omega[j] + &quot;*&quot; + z + &quot;)&quot;;</span>
+<span class="fc" id="L157">                expression.append(&quot;+(&quot;).append(b[2 + 2 * j]).append(&quot;)*sin(&quot;).append(angle).append(&quot;)&quot;)</span>
+<span class="fc" id="L158">                        .append(&quot;+(&quot;).append(b[3 + 2 * j]).append(&quot;)*cos(&quot;).append(angle).append(&quot;)&quot;);</span>
+            }
+<span class="fc bfc" id="L160" title="All 2 branches covered.">            return new EquationModel(omega.length == 1 ? &quot;spectral_trend&quot; : &quot;spectral_two_frequency&quot;,</span>
+<span class="fc" id="L161">                    expression.toString(), 10 + 12 * omega.length, 3 + 3 * omega.length, row -&gt; {</span>
+<span class="fc" id="L162">                        double coordinate = (row[feature] - origin) / scale;</span>
+<span class="fc" id="L163">                        double result = constant + b[0] * coordinate + b[1] * coordinate * coordinate;</span>
+<span class="fc bfc" id="L164" title="All 2 branches covered.">                        for (int j = 0; j &lt; frequencies.length; j++) {</span>
+<span class="fc" id="L165">                            double phase = frequencies[j] * coordinate;</span>
+<span class="fc" id="L166">                            result += b[2 + 2 * j] * Math.sin(phase) + b[3 + 2 * j] * Math.cos(phase);</span>
+                        }
+<span class="fc" id="L168">                        return result;</span>
+                    }, new SignalComponent.Periodic(feature, axis.min, axis.max, angular));
+        }
+    }
+
+    private static Fit fitAt(double[] z, double[] y, double[] frequencies) {
+<span class="fc" id="L174">        return profile(columns(z, frequencies), y, frequencies);</span>
+    }
+
+    static Fit profile(double[][] terms, double[] y, double[] frequencies) {
+<span class="fc" id="L178">        double[][] work = Arrays.stream(terms).map(double[]::clone).toArray(double[][]::new);</span>
+<span class="fc" id="L179">        double[] slopes = CenteredLeastSquares.solve(work, y.clone());</span>
+<span class="fc" id="L180">        double[] residual = y.clone();</span>
+<span class="fc bfc" id="L181" title="All 2 branches covered.">        for (int j = 0; j &lt; slopes.length; j++) {</span>
+<span class="fc bfc" id="L182" title="All 2 branches covered.">            for (int i = 0; i &lt; y.length; i++) residual[i] -= slopes[j] * terms[j][i];</span>
+        }
+<span class="fc" id="L184">        double intercept = Arrays.stream(residual).average().orElseThrow();</span>
+<span class="fc bfc" id="L185" title="All 2 branches covered.">        for (int i = 0; i &lt; residual.length; i++) residual[i] -= intercept;</span>
+<span class="fc" id="L186">        return new Fit(frequencies, slopes, intercept, residual, Arrays.stream(residual).map(v -&gt; v * v).sum());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

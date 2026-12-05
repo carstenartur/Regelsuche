@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Objects;
 import java.util.Random;
 import java.util.function.BiConsumer;
@@ -21,13 +22,13 @@ public final class ScientificEquationSearch {
      * For larger datasets, deterministic reservoir sampling bounds the fitting and validation cost.
      */
     public static EquationSearchResult discover(double[][] measurements, double[] targets) {
-<span class="fc" id="L24">        return discoverInternal(measurements, targets, null, false);</span>
+<span class="fc" id="L25">        return discoverInternal(measurements, targets, null, EquationSearchOptions.standard());</span>
     }
 
     /** Keeps complete measurement series on one side of each validation boundary. */
     public static EquationSearchResult discover(double[][] measurements, double[] targets, long[] seriesIds) {
-<span class="fc" id="L29">        Objects.requireNonNull(seriesIds, &quot;seriesIds&quot;);</span>
-<span class="fc" id="L30">        return discoverInternal(measurements, targets, seriesIds, false);</span>
+<span class="fc" id="L30">        Objects.requireNonNull(seriesIds, &quot;seriesIds&quot;);</span>
+<span class="fc" id="L31">        return discoverInternal(measurements, targets, seriesIds, EquationSearchOptions.standard());</span>
     }
 
     /**
@@ -35,94 +36,155 @@ public final class ScientificEquationSearch {
      * fit-fold targets share a sign. Both families compete in the original target units.
      */
     public static EquationSearchResult discoverWithOutputPowers(double[][] measurements, double[] targets) {
-<span class="nc" id="L38">        return discoverInternal(measurements, targets, null, true);</span>
+<span class="nc" id="L39">        return discoverInternal(measurements, targets, null, EquationSearchOptions.standard().withOutputPowers());</span>
     }
 
     /** Searches the additional output powers with complete series held together in each fold. */
     public static EquationSearchResult discoverWithOutputPowers(double[][] measurements, double[] targets,
                                                                 long[] seriesIds) {
-<span class="nc" id="L44">        Objects.requireNonNull(seriesIds, &quot;seriesIds&quot;);</span>
-<span class="nc" id="L45">        return discoverInternal(measurements, targets, seriesIds, true);</span>
+<span class="nc" id="L45">        Objects.requireNonNull(seriesIds, &quot;seriesIds&quot;);</span>
+<span class="nc" id="L46">        return discoverInternal(measurements, targets, seriesIds, EquationSearchOptions.standard().withOutputPowers());</span>
+    }
+
+    /** Uses additional candidate sources and the same two target-data holdouts. */
+    public static EquationSearchResult discoverWithOptions(double[][] measurements, double[] targets,
+                                                           EquationSearchOptions options) {
+<span class="fc" id="L52">        return discoverInternal(measurements, targets, null, options);</span>
+    }
+
+    /** Uses additional candidate sources and holds out complete target measurement series. */
+    public static EquationSearchResult discoverWithOptions(double[][] measurements, double[] targets,
+                                                           long[] seriesIds, EquationSearchOptions options) {
+<span class="nc" id="L58">        return discoverInternal(measurements, targets, Objects.requireNonNull(seriesIds, &quot;seriesIds&quot;), options);</span>
     }
 
     private static EquationSearchResult discoverInternal(double[][] measurements, double[] targets, long[] seriesIds,
-                                                        boolean outputPowers) {
-<span class="fc" id="L50">        Objects.requireNonNull(measurements, &quot;measurements&quot;);</span>
-<span class="fc" id="L51">        Objects.requireNonNull(targets, &quot;targets&quot;);</span>
-<span class="pc bpc" id="L52" title="2 of 4 branches missed.">        if (measurements.length != targets.length || targets.length &lt; 8) {</span>
-<span class="nc" id="L53">            throw new IllegalArgumentException(&quot;at least eight measurements with one target per row are required&quot;);</span>
+                                                         EquationSearchOptions options) {
+<span class="fc" id="L63">        Objects.requireNonNull(options, &quot;options&quot;);</span>
+<span class="fc" id="L64">        Objects.requireNonNull(measurements, &quot;measurements&quot;);</span>
+<span class="fc" id="L65">        Objects.requireNonNull(targets, &quot;targets&quot;);</span>
+<span class="pc bpc" id="L66" title="2 of 4 branches missed.">        if (measurements.length != targets.length || targets.length &lt; 8) {</span>
+<span class="nc" id="L67">            throw new IllegalArgumentException(&quot;at least eight measurements with one target per row are required&quot;);</span>
         }
-<span class="pc bpc" id="L55" title="1 of 4 branches missed.">        if (seriesIds != null &amp;&amp; seriesIds.length != targets.length) {</span>
-<span class="nc" id="L56">            throw new IllegalArgumentException(&quot;one series ID per observation is required&quot;);</span>
+<span class="pc bpc" id="L69" title="1 of 4 branches missed.">        if (seriesIds != null &amp;&amp; seriesIds.length != targets.length) {</span>
+<span class="nc" id="L70">            throw new IllegalArgumentException(&quot;one series ID per observation is required&quot;);</span>
         }
-<span class="pc bpc" id="L58" title="2 of 4 branches missed.">        if (measurements[0] == null || measurements[0].length == 0) {</span>
-<span class="nc" id="L59">            throw new IllegalArgumentException(&quot;each measurement must have at least one feature&quot;);</span>
+<span class="pc bpc" id="L72" title="2 of 4 branches missed.">        if (measurements[0] == null || measurements[0].length == 0) {</span>
+<span class="nc" id="L73">            throw new IllegalArgumentException(&quot;each measurement must have at least one feature&quot;);</span>
         }
-<span class="fc" id="L61">        int features = measurements[0].length;</span>
-<span class="fc" id="L62">        int sampleSize = Math.min(MAX_SAMPLED_ROWS, targets.length);</span>
-<span class="fc" id="L63">        int[] sampled = new int[sampleSize];</span>
-<span class="fc" id="L64">        Random random = new Random(SAMPLE_SEED);</span>
-<span class="fc bfc" id="L65" title="All 2 branches covered.">        for (int i = 0; i &lt; targets.length; i++) {</span>
-<span class="fc" id="L66">            double[] row = measurements[i];</span>
-<span class="pc bpc" id="L67" title="3 of 6 branches missed.">            if (row == null || row.length != features || !Double.isFinite(targets[i])) {</span>
-<span class="nc" id="L68">                throw new IllegalArgumentException(&quot;inconsistent or nonfinite observation at row &quot; + i);</span>
+<span class="fc" id="L75">        int features = measurements[0].length;</span>
+<span class="pc bpc" id="L76" title="3 of 4 branches missed.">        if (options.prior().isPresent() &amp;&amp; options.prior().get().featureCount() != features) {</span>
+<span class="nc" id="L77">            throw new IllegalArgumentException(&quot;prior and new measurements need the same feature columns&quot;);</span>
+        }
+<span class="fc" id="L79">        int[] sampled = sampleRows(measurements, targets, seriesIds, features);</span>
+<span class="fc" id="L80">        int sampleSize = sampled.length;</span>
+<span class="fc" id="L81">        double[][] x = new double[sampleSize][];</span>
+<span class="fc" id="L82">        double[] y = new double[sampleSize];</span>
+<span class="fc bfc" id="L83" title="All 2 branches covered.">        for (int i = 0; i &lt; sampleSize; i++) {</span>
+<span class="fc" id="L84">            x[i] = measurements[sampled[i]].clone();</span>
+<span class="fc" id="L85">            y[i] = targets[sampled[i]];</span>
+        }
+<span class="fc bfc" id="L87" title="All 2 branches covered.">        int[][] folds = seriesIds == null ? ValidationDesign.split(x)</span>
+<span class="fc" id="L88">                : ValidationDesign.split(x, Arrays.stream(sampled).mapToLong(i -&gt; seriesIds[i]).toArray());</span>
+<span class="fc" id="L89">        double[][] fitX = Arrays.stream(folds[0]).mapToObj(i -&gt; x[i]).toArray(double[][]::new);</span>
+<span class="fc" id="L90">        double[] fitY = Arrays.stream(folds[0]).mapToDouble(i -&gt; y[i]).toArray();</span>
+<span class="fc" id="L91">        var candidates = new ArrayList&lt;&gt;(UnivariateEquationSearch.fit(fitX, fitY));</span>
+<span class="fc" id="L92">        candidates.addAll(PowerProductSearch.fit(fitX, fitY));</span>
+<span class="fc" id="L93">        candidates.addAll(ShiftedPowerSearch.fit(fitX, fitY));</span>
+<span class="fc" id="L94">        candidates.addAll(PowerProductSearch.fitElementary(fitX, fitY));</span>
+<span class="fc" id="L95">        var unrestricted = new IdentityHashMap&lt;EquationModel, EquationModel&gt;();</span>
+<span class="fc" id="L96">        BiConsumer&lt;EquationModel, EquationModel&gt; recordPair = (free, restricted) -&gt; unrestricted.put(restricted, free);</span>
+<span class="fc" id="L97">        candidates.addAll(SparseAdditiveSearch.fit(fitX, fitY, recordPair));</span>
+<span class="fc" id="L98">        candidates.addAll(SparseRationalSearch.fit(fitX, fitY, recordPair));</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">        candidates.addAll(options.separableConstraints()</span>
+<span class="fc" id="L100">                ? SeparableEquationSearch.fit(fitX, fitY, recordPair) : SeparableEquationSearch.fit(fitX, fitY));</span>
+<span class="pc bpc" id="L101" title="1 of 2 branches missed.">        if (options.outputPowers()) candidates.addAll(OutputPowerSearch.fit(fitX, fitY, recordPair));</span>
+<span class="fc" id="L102">        options.prior().flatMap(EquationSearchResult::best).ifPresent(previous -&gt;</span>
+<span class="nc" id="L103">                candidates.addAll(TransferredEquation.fit(previous.model(), fitX, fitY)));</span>
+<span class="fc" id="L104">        var forward = addForwardCandidates(fitX, fitY, options, candidates);</span>
+<span class="fc bfc" id="L105" title="All 2 branches covered.">        if (options.signalDiagnostics()) {</span>
+<span class="fc" id="L106">            candidates.addAll(GrowthProfileSearch.fit(fitX, fitY));</span>
+<span class="fc" id="L107">            candidates.addAll(ResidualSpectrumSearch.fit(fitX, fitY, options.dynamicSignalDiagnostics()));</span>
+        }
+<span class="fc" id="L109">        var ranked = ModelValidation.rank(candidates, x, y, folds[1], folds[2]);</span>
+<span class="fc" id="L110">        var byModel = new IdentityHashMap&lt;EquationModel, RankedEquation&gt;();</span>
+<span class="fc bfc" id="L111" title="All 2 branches covered.">        if (!forward.path().isEmpty()) {</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">            for (var candidate : ranked) byModel.put(candidate.model(), candidate);</span>
+        }
+<span class="fc" id="L114">        var path = new ArrayList&lt;EquationSearchResult.ForwardStep&gt;();</span>
+<span class="fc bfc" id="L115" title="All 2 branches covered.">        for (int terms = 0; terms &lt; forward.path().size(); terms++) {</span>
+<span class="fc" id="L116">            addStep(path, terms, byModel.get(forward.path().get(terms)));</span>
+        }
+<span class="fc" id="L118">        var alternatives = new ArrayList&lt;EquationSearchResult.ForwardStep&gt;();</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">        for (var stage : forward.alternatives()) addStep(alternatives, stage.terms(), byModel.get(stage.model()));</span>
+<span class="fc" id="L120">        return new EquationSearchResult(features, fitX.length, folds[1].length, folds[2].length,</span>
+<span class="fc" id="L121">                ranked, ModelValidation.propose(ranked, x, y, measurements),</span>
+<span class="fc" id="L122">                ModelValidation.parsimonious(ranked, x, y, folds[1], folds[2]),</span>
+<span class="fc" id="L123">                ModelValidation.compareCoefficients(ranked, unrestricted, x, y, folds[1], folds[2]),</span>
+                path, alternatives);
+    }
+
+    private static int[] sampleRows(double[][] measurements, double[] targets, long[] seriesIds, int features) {
+<span class="fc" id="L128">        int sampleSize = Math.min(MAX_SAMPLED_ROWS, targets.length);</span>
+<span class="fc" id="L129">        int[] sampled = new int[sampleSize];</span>
+<span class="fc" id="L130">        Random random = new Random(SAMPLE_SEED);</span>
+<span class="fc bfc" id="L131" title="All 2 branches covered.">        for (int i = 0; i &lt; targets.length; i++) {</span>
+<span class="fc" id="L132">            double[] row = measurements[i];</span>
+<span class="pc bpc" id="L133" title="3 of 6 branches missed.">            if (row == null || row.length != features || !Double.isFinite(targets[i])) {</span>
+<span class="nc" id="L134">                throw new IllegalArgumentException(&quot;inconsistent or nonfinite observation at row &quot; + i);</span>
             }
-<span class="fc bfc" id="L70" title="All 2 branches covered.">            for (double value : row) {</span>
-<span class="pc bpc" id="L71" title="1 of 2 branches missed.">                if (!Double.isFinite(value)) {</span>
-<span class="nc" id="L72">                    throw new IllegalArgumentException(&quot;nonfinite feature at row &quot; + i);</span>
+<span class="fc bfc" id="L136" title="All 2 branches covered.">            for (double value : row) {</span>
+<span class="pc bpc" id="L137" title="1 of 2 branches missed.">                if (!Double.isFinite(value)) {</span>
+<span class="nc" id="L138">                    throw new IllegalArgumentException(&quot;nonfinite feature at row &quot; + i);</span>
                 }
             }
-<span class="pc bpc" id="L75" title="1 of 2 branches missed.">            int slot = i &lt; sampleSize ? i : random.nextInt(i + 1);</span>
-<span class="pc bpc" id="L76" title="1 of 2 branches missed.">            if (slot &lt; sampleSize) {</span>
-<span class="fc" id="L77">                sampled[slot] = i;</span>
+<span class="pc bpc" id="L141" title="1 of 2 branches missed.">            int slot = i &lt; sampleSize ? i : random.nextInt(i + 1);</span>
+<span class="pc bpc" id="L142" title="1 of 2 branches missed.">            if (slot &lt; sampleSize) {</span>
+<span class="fc" id="L143">                sampled[slot] = i;</span>
             }
         }
-<span class="pc bpc" id="L80" title="1 of 4 branches missed.">        if (seriesIds != null &amp;&amp; sampleSize &lt; targets.length) {</span>
-<span class="nc" id="L81">            preserveThreeSeries(sampled, seriesIds);</span>
+<span class="pc bpc" id="L146" title="1 of 4 branches missed.">        if (seriesIds != null &amp;&amp; sampleSize &lt; targets.length) {</span>
+<span class="nc" id="L147">            preserveThreeSeries(sampled, seriesIds);</span>
         }
-<span class="fc" id="L83">        double[][] x = new double[sampleSize][];</span>
-<span class="fc" id="L84">        double[] y = new double[sampleSize];</span>
-<span class="fc bfc" id="L85" title="All 2 branches covered.">        for (int i = 0; i &lt; sampleSize; i++) {</span>
-<span class="fc" id="L86">            x[i] = measurements[sampled[i]].clone();</span>
-<span class="fc" id="L87">            y[i] = targets[sampled[i]];</span>
-        }
-<span class="fc bfc" id="L89" title="All 2 branches covered.">        int[][] folds = seriesIds == null ? ValidationDesign.split(x)</span>
-<span class="fc" id="L90">                : ValidationDesign.split(x, Arrays.stream(sampled).mapToLong(i -&gt; seriesIds[i]).toArray());</span>
-<span class="fc" id="L91">        double[][] fitX = Arrays.stream(folds[0]).mapToObj(i -&gt; x[i]).toArray(double[][]::new);</span>
-<span class="fc" id="L92">        double[] fitY = Arrays.stream(folds[0]).mapToDouble(i -&gt; y[i]).toArray();</span>
-<span class="fc" id="L93">        var candidates = new ArrayList&lt;&gt;(UnivariateEquationSearch.fit(fitX, fitY));</span>
-<span class="fc" id="L94">        candidates.addAll(PowerProductSearch.fit(fitX, fitY));</span>
-<span class="fc" id="L95">        candidates.addAll(ShiftedPowerSearch.fit(fitX, fitY));</span>
-<span class="fc" id="L96">        candidates.addAll(PowerProductSearch.fitElementary(fitX, fitY));</span>
-<span class="fc" id="L97">        var unrestricted = new IdentityHashMap&lt;EquationModel, EquationModel&gt;();</span>
-<span class="fc" id="L98">        BiConsumer&lt;EquationModel, EquationModel&gt; recordPair = (free, restricted) -&gt; unrestricted.put(restricted, free);</span>
-<span class="fc" id="L99">        candidates.addAll(SparseAdditiveSearch.fit(fitX, fitY, recordPair));</span>
-<span class="fc" id="L100">        candidates.addAll(SparseRationalSearch.fit(fitX, fitY, recordPair));</span>
-<span class="fc" id="L101">        candidates.addAll(SeparableEquationSearch.fit(fitX, fitY));</span>
-<span class="pc bpc" id="L102" title="1 of 2 branches missed.">        if (outputPowers) candidates.addAll(OutputPowerSearch.fit(fitX, fitY, recordPair));</span>
-<span class="fc" id="L103">        var ranked = ModelValidation.rank(candidates, x, y, folds[1], folds[2]);</span>
-<span class="fc" id="L104">        return new EquationSearchResult(features, fitX.length, folds[1].length, folds[2].length,</span>
-<span class="fc" id="L105">                ranked, ModelValidation.propose(ranked, x, y, measurements),</span>
-<span class="fc" id="L106">                ModelValidation.parsimonious(ranked, x, y, folds[1], folds[2]),</span>
-<span class="fc" id="L107">                ModelValidation.compareCoefficients(ranked, unrestricted, x, y, folds[1], folds[2]));</span>
+<span class="fc" id="L149">        return sampled;</span>
     }
+
+    private static ForwardEquationSearch.Fit addForwardCandidates(double[][] fitX, double[] fitY,
+            EquationSearchOptions options, List&lt;EquationModel&gt; candidates) {
+<span class="fc" id="L154">        var forward = options.forwardSearch().map(config -&gt; ForwardEquationSearch.fit(fitX, fitY,</span>
+<span class="fc" id="L155">                config.targetNmse(), config.maxTerms(), config.beamWidth()))</span>
+<span class="fc" id="L156">                .orElseGet(() -&gt; new ForwardEquationSearch.Fit(List.of(), List.of()));</span>
+<span class="fc" id="L157">        candidates.addAll(forward.path());</span>
+<span class="fc bfc" id="L158" title="All 2 branches covered.">        for (var stage : forward.alternatives()) candidates.add(stage.model());</span>
+<span class="fc bfc" id="L159" title="All 2 branches covered.">        if (options.outerFunctions()) {</span>
+<span class="pc" id="L160">            var config = options.forwardSearch().orElseGet(() -&gt; new EquationSearchOptions.ForwardSearch(</span>
+                    ForwardEquationSearch.MAX_TERMS, ForwardEquationSearch.DEFAULT_TARGET_NMSE));
+<span class="fc" id="L162">            candidates.addAll(OuterFunctionSearch.fit(fitX, fitY, config));</span>
+        }
+<span class="fc" id="L164">        return forward;</span>
+    }
+
+    private static void addStep(List&lt;EquationSearchResult.ForwardStep&gt; stages, int terms, RankedEquation evidence) {
+<span class="pc bpc" id="L168" title="1 of 2 branches missed.">        if (evidence != null) stages.add(new EquationSearchResult.ForwardStep(terms, evidence));</span>
+<span class="fc" id="L169">    }</span>
+
     // Include rare trajectories when a plain reservoir missed a complete validation group.
     private static void preserveThreeSeries(int[] sample, long[] seriesIds) {
-<span class="nc" id="L111">        var counts = new HashMap&lt;Long, Integer&gt;();</span>
-<span class="nc bnc" id="L112" title="All 2 branches missed.">        for (int row : sample) {</span>
-<span class="nc" id="L113">            counts.merge(seriesIds[row], 1, Integer::sum);</span>
-<span class="nc bnc" id="L114" title="All 2 branches missed.">            if (counts.size() &gt;= 3) return;</span>
+<span class="nc" id="L173">        var counts = new HashMap&lt;Long, Integer&gt;();</span>
+<span class="nc bnc" id="L174" title="All 2 branches missed.">        for (int row : sample) {</span>
+<span class="nc" id="L175">            counts.merge(seriesIds[row], 1, Integer::sum);</span>
+<span class="nc bnc" id="L176" title="All 2 branches missed.">            if (counts.size() &gt;= 3) return;</span>
         }
-<span class="nc" id="L116">        int slot = 0;</span>
-<span class="nc bnc" id="L117" title="All 4 branches missed.">        for (int i = 0; i &lt; seriesIds.length &amp;&amp; counts.size() &lt; 3; i++) {</span>
-<span class="nc bnc" id="L118" title="All 2 branches missed.">            if (!counts.containsKey(seriesIds[i])) {</span>
-<span class="nc bnc" id="L119" title="All 2 branches missed.">                while (counts.get(seriesIds[sample[slot]]) == 1) slot++;</span>
-<span class="nc" id="L120">                counts.merge(seriesIds[sample[slot]], -1, Integer::sum);</span>
-<span class="nc" id="L121">                sample[slot++] = i;</span>
-<span class="nc" id="L122">                counts.put(seriesIds[i], 1);</span>
+<span class="nc" id="L178">        int slot = 0;</span>
+<span class="nc bnc" id="L179" title="All 4 branches missed.">        for (int i = 0; i &lt; seriesIds.length &amp;&amp; counts.size() &lt; 3; i++) {</span>
+<span class="nc bnc" id="L180" title="All 2 branches missed.">            if (!counts.containsKey(seriesIds[i])) {</span>
+<span class="nc bnc" id="L181" title="All 2 branches missed.">                while (counts.get(seriesIds[sample[slot]]) == 1) slot++;</span>
+<span class="nc" id="L182">                counts.merge(seriesIds[sample[slot]], -1, Integer::sum);</span>
+<span class="nc" id="L183">                sample[slot++] = i;</span>
+<span class="nc" id="L184">                counts.put(seriesIds[i], 1);</span>
             }
         }
-<span class="nc" id="L125">    }</span>
+<span class="nc" id="L187">    }</span>
 
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

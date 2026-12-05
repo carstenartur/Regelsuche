@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>OuterFunctionSearch.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">OuterFunctionSearch.java</span></div><h1>OuterFunctionSearch.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.function.DoubleUnaryOperator;
+
+/** Fits the inverse link on training responses, then validates in the original response units. */
+final class OuterFunctionSearch {
+    private OuterFunctionSearch() {}
+
+<span class="fc" id="L12">    private enum Link {</span>
+<span class="fc" id="L13">        EXP(&quot;exp_forward&quot;, &quot;exp(&quot;, &quot;)&quot;, 1, Math::log, OuterFunctionSearch::positiveExp),</span>
+<span class="pc" id="L14">        NEGATIVE_EXP(&quot;negative_exp_forward&quot;, &quot;-exp(&quot;, &quot;)&quot;, 2, y -&gt; Math.log(-y), v -&gt; -positiveExp(v)),</span>
+<span class="fc" id="L15">        LOG(&quot;log_forward&quot;, &quot;log(&quot;, &quot;)&quot;, 1, OuterFunctionSearch::positiveExp, Math::log),</span>
+<span class="fc" id="L16">        RECIPROCAL(&quot;reciprocal_forward&quot;, &quot;(1/(&quot;, &quot;))&quot;, 2, v -&gt; 1.0 / v, v -&gt; 1.0 / v);</span>
+
+        final String family;
+        final String prefix;
+        final String suffix;
+        final int operators;
+        final DoubleUnaryOperator inverse;
+        final DoubleUnaryOperator outer;
+
+        Link(String family, String prefix, String suffix, int operators,
+<span class="fc" id="L26">             DoubleUnaryOperator inverse, DoubleUnaryOperator outer) {</span>
+<span class="fc" id="L27">            this.family = family;</span>
+<span class="fc" id="L28">            this.prefix = prefix;</span>
+<span class="fc" id="L29">            this.suffix = suffix;</span>
+<span class="fc" id="L30">            this.operators = operators;</span>
+<span class="fc" id="L31">            this.inverse = inverse;</span>
+<span class="fc" id="L32">            this.outer = outer;</span>
+<span class="fc" id="L33">        }</span>
+    }
+
+    static List&lt;EquationModel&gt; fit(double[][] x, double[] y, EquationSearchOptions.ForwardSearch config) {
+<span class="fc" id="L37">        var candidates = new ArrayList&lt;EquationModel&gt;();</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        for (Link link : Link.values()) {</span>
+<span class="fc" id="L39">            double[] transformed = Arrays.stream(y).map(link.inverse).toArray();</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">            if (!Arrays.stream(transformed).allMatch(Double::isFinite)) continue;</span>
+<span class="fc" id="L41">            var stages = ForwardEquationSearch.fit(x, transformed, config.targetNmse(), config.maxTerms());</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">            for (int stage = 1; stage &lt; stages.size(); stage++) {</span>
+<span class="fc" id="L43">                EquationModel inner = stages.get(stage);</span>
+<span class="fc" id="L44">                candidates.add(new EquationModel(link.family, link.prefix + inner.expression() + link.suffix,</span>
+<span class="fc" id="L45">                        inner.complexity() + link.operators, inner.fittedParameterCount(),</span>
+<span class="fc" id="L46">                        row -&gt; evaluate(link, inner.predict(row))));</span>
+            }
+        }
+<span class="fc" id="L49">        return candidates;</span>
+    }
+
+    private static double positiveExp(double x) {
+<span class="fc" id="L53">        double value = Math.exp(x);</span>
+<span class="pc bpc" id="L54" title="2 of 4 branches missed.">        return value &gt; 0 &amp;&amp; Double.isFinite(value) ? value : Double.NaN;</span>
+    }
+
+    private static double evaluate(Link link, double value) {
+<span class="pc bpc" id="L58" title="1 of 2 branches missed.">        if (!Double.isFinite(value)) return Double.NaN;</span>
+<span class="fc" id="L59">        double result = link.outer.applyAsDouble(value);</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        return Double.isFinite(result) ? result : Double.NaN;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

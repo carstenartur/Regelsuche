@@ -120,12 +120,12 @@ final class NativeSearchOperations implements AutoCloseable {
 <span class="nc" id="L120">            persist(active);</span>
 <span class="nc" id="L121">            notifyAll();</span>
         }
-<span class="fc bfc" id="L123" title="All 4 branches covered.">        while (&quot;PAUSED&quot;.equals(active.status()) &amp;&amp; !closing) {</span>
-<span class="fc" id="L124">            try { wait(); }</span>
+<span class="pc bpc" id="L123" title="1 of 4 branches missed.">        while (&quot;PAUSED&quot;.equals(active.status()) &amp;&amp; !closing) {</span>
+<span class="nc" id="L124">            try { wait(); }</span>
 <span class="nc" id="L125">            catch (InterruptedException stopped) {</span>
 <span class="nc" id="L126">                Thread.currentThread().interrupt();</span>
 <span class="nc" id="L127">                throw new Stopped();</span>
-<span class="fc" id="L128">            }</span>
+<span class="nc" id="L128">            }</span>
         }
 <span class="pc bpc" id="L130" title="1 of 6 branches missed.">        if (closing || active.status().equals(&quot;CANCELLING&quot;) || Thread.currentThread().isInterrupted()) throw new Stopped();</span>
 <span class="fc" id="L131">    }</span>

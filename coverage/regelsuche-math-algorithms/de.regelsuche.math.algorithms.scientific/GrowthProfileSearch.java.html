@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>GrowthProfileSearch.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">GrowthProfileSearch.java</span></div><h1>GrowthProfileSearch.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+
+/** Profiles finite-range exponential and power trends while fitting a signed amplitude and a baseline. */
+final class GrowthProfileSearch {
+<span class="fc" id="L10">    private static final double[] GRID = {-32, -16, -8, -4, -2, -1, -.5, 0, .5, 1, 2, 4, 8, 16, 32};</span>
+<span class="fc" id="L11">    private static final double GOLDEN = (Math.sqrt(5) - 1) / 2;</span>
+
+    private GrowthProfileSearch() {}
+
+    static List&lt;EquationModel&gt; fit(double[][] x, double[] y) {
+<span class="pc bpc" id="L16" title="1 of 2 branches missed.">        if (y.length &lt; 20) return List.of();</span>
+<span class="fc" id="L17">        Range response = Range.of(y);</span>
+<span class="fc bfc" id="L18" title="All 2 branches covered.">        if (!(response.scale &gt; 0)) return List.of();</span>
+<span class="fc" id="L19">        double[] target = Arrays.stream(y).map(response::normalize).toArray();</span>
+<span class="fc" id="L20">        var models = new ArrayList&lt;EquationModel&gt;();</span>
+<span class="fc bfc" id="L21" title="All 2 branches covered.">        for (int feature = 0; feature &lt; x[0].length; feature++) {</span>
+<span class="fc" id="L22">            int index = feature;</span>
+<span class="fc" id="L23">            double[] coordinate = Arrays.stream(x).mapToDouble(row -&gt; row[index]).toArray();</span>
+<span class="fc" id="L24">            Integer[] order = new Integer[y.length];</span>
+<span class="fc" id="L25">            Arrays.setAll(order, i -&gt; i);</span>
+<span class="fc" id="L26">            Arrays.sort(order, Comparator.comparingDouble(i -&gt; coordinate[i]));</span>
+<span class="fc" id="L27">            double minX = coordinate[order[0]], maxX = coordinate[order[y.length - 1]];</span>
+<span class="fc" id="L28">            add(models, coordinate, order, target, response, index, minX, maxX, false);</span>
+<span class="fc bfc" id="L29" title="All 2 branches covered.">            if (minX &gt; 0) {</span>
+<span class="fc" id="L30">                add(models, Arrays.stream(coordinate).map(Math::log).toArray(), order, target, response, index, minX, maxX, true);</span>
+            }
+        }
+<span class="fc" id="L33">        return List.copyOf(models);</span>
+    }
+
+<span class="fc" id="L36">    private record Range(double center, double scale) {</span>
+        static Range of(double[] values) {
+<span class="fc" id="L38">            var summary = Arrays.stream(values).summaryStatistics();</span>
+<span class="fc" id="L39">            double center = .5 * summary.getMin() + .5 * summary.getMax();</span>
+<span class="fc" id="L40">            return new Range(center, Math.max(summary.getMax() - center, center - summary.getMin()));</span>
+        }
+
+        double normalize(double value) {
+<span class="fc" id="L44">            return (value - center) / scale;</span>
+        }
+    }
+
+    private static void add(List&lt;EquationModel&gt; models, double[] coordinate, Integer[] order, double[] y,
+                            Range response, int feature, double minX, double maxX, boolean power) {
+<span class="fc" id="L50">        Range range = Range.of(coordinate);</span>
+<span class="pc bpc" id="L51" title="1 of 4 branches missed.">        if (!(range.scale &gt; 0) || !enoughDistinct(coordinate, order)) return;</span>
+<span class="fc" id="L52">        double[] u = Arrays.stream(coordinate).map(range::normalize).toArray();</span>
+<span class="fc" id="L53">        var profile = new Profile(u, y, new double[y.length], Arrays.stream(y).average().orElseThrow());</span>
+<span class="fc" id="L54">        Fit best = profile.best(localRate(u, y, order));</span>
+<span class="fc" id="L55">        Fit linear = profile.fit(0);</span>
+<span class="fc" id="L56">        double gain = linear.loss - best.loss;</span>
+        // Charge for one nonlinear parameter and prevent roundoff from manufacturing curvature.
+<span class="fc" id="L58">        double floor = Math.max(1e-24 * y.length, -Math.expm1(-Math.log(y.length) / y.length) * linear.loss);</span>
+<span class="pc bpc" id="L59" title="1 of 4 branches missed.">        if (gain &lt;= floor || Math.abs(best.shape) &gt;= GRID[GRID.length - 1]) return;</span>
+<span class="fc" id="L60">        double rate = best.shape / range.scale;</span>
+<span class="fc" id="L61">        double amplitude = response.scale * (best.slope / best.shape);</span>
+<span class="fc" id="L62">        double baseline = response.center + response.scale * best.intercept;</span>
+<span class="pc bpc" id="L63" title="3 of 6 branches missed.">        if (!Double.isFinite(rate) || !Double.isFinite(amplitude) || !Double.isFinite(baseline)) return;</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        String axis = power ? &quot;log(x&quot; + feature + &quot;)&quot; : &quot;x&quot; + feature;</span>
+<span class="fc" id="L65">        String exponent = &quot;(&quot; + rate + &quot;*(&quot; + axis + &quot;-(&quot; + range.center + &quot;)))&quot;;</span>
+<span class="fc" id="L66">        String expression = &quot;(&quot; + baseline + &quot;+(&quot; + amplitude + &quot;)*(exp(&quot; + exponent + &quot;)-1))&quot;;</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">        models.add(new EquationModel(power ? &quot;profiled_power&quot; : &quot;profiled_exponential&quot;, expression,</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">                power ? 10 : 9, 3, row -&gt; {</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">                    double value = power ? Math.log(row[feature]) : row[feature];</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">                    if (!Double.isFinite(value)) return Double.NaN;</span>
+<span class="fc" id="L71">                    return baseline + amplitude * Math.expm1(rate * (value - range.center));</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">                }, power ? new SignalComponent.Power(feature, minX, maxX, rate)</span>
+<span class="fc" id="L73">                        : new SignalComponent.Exponential(feature, minX, maxX, rate)));</span>
+<span class="fc" id="L74">    }</span>
+
+    private static boolean enoughDistinct(double[] values, Integer[] order) {
+<span class="fc" id="L77">        int distinct = 1;</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">        for (int i = 1; i &lt; order.length; i++) {</span>
+<span class="fc bfc" id="L79" title="All 4 branches covered.">            if (values[order[i]] != values[order[i - 1]] &amp;&amp; ++distinct == 4) return true;</span>
+        }
+<span class="fc" id="L81">        return false;</span>
+    }
+
+    /** Log absolute local slopes of c+a exp(q*u) vary linearly with u; offsets cancel. */
+    private static double localRate(double[] u, double[] y, Integer[] order) {
+<span class="fc" id="L86">        int windows = 5;</span>
+<span class="fc" id="L87">        double[] centers = new double[windows];</span>
+<span class="fc" id="L88">        double[] logSlopes = new double[windows];</span>
+<span class="fc" id="L89">        double sign = 0;</span>
+<span class="fc bfc" id="L90" title="All 2 branches covered.">        for (int i = 0; i &lt; windows; i++) {</span>
+<span class="fc" id="L91">            int from = i * u.length / windows;</span>
+<span class="fc" id="L92">            int to = (i + 1) * u.length / windows;</span>
+<span class="fc" id="L93">            double center = 0, mean = 0;</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">            for (int j = from; j &lt; to; j++) {</span>
+<span class="fc" id="L95">                center += u[order[j]] / (to - from);</span>
+<span class="fc" id="L96">                mean += y[order[j]] / (to - from);</span>
+            }
+<span class="fc" id="L98">            double variance = 0, covariance = 0;</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">            for (int j = from; j &lt; to; j++) {</span>
+<span class="fc" id="L100">                double du = u[order[j]] - center;</span>
+<span class="fc" id="L101">                variance += du * du;</span>
+<span class="fc" id="L102">                covariance += du * (y[order[j]] - mean);</span>
+            }
+<span class="fc" id="L104">            double slope = covariance / variance;</span>
+<span class="pc bpc" id="L105" title="2 of 8 branches missed.">            if (!Double.isFinite(slope) || slope == 0 || (i != 0 &amp;&amp; Math.signum(slope) != sign)) return Double.NaN;</span>
+<span class="fc" id="L106">            sign = Math.signum(slope);</span>
+<span class="fc" id="L107">            centers[i] = center;</span>
+<span class="fc" id="L108">            logSlopes[i] = Math.log(Math.abs(slope));</span>
+        }
+<span class="fc" id="L110">        double center = Arrays.stream(centers).average().orElseThrow();</span>
+<span class="fc" id="L111">        double sum = 0, variance = 0;</span>
+<span class="fc" id="L112">        double mean = Arrays.stream(logSlopes).average().orElseThrow();</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">        for (int i = 0; i &lt; windows; i++) {</span>
+<span class="fc" id="L114">            double du = centers[i] - center;</span>
+<span class="fc" id="L115">            sum += du * (logSlopes[i] - mean);</span>
+<span class="fc" id="L116">            variance += du * du;</span>
+        }
+<span class="fc" id="L118">        return sum / variance;</span>
+    }
+
+<span class="fc" id="L121">    private record Fit(double shape, double intercept, double slope, double loss) {}</span>
+
+<span class="fc" id="L123">    private record Profile(double[] u, double[] y, double[] basis, double targetMean) {</span>
+        Fit fit(double shape) {
+<span class="fc" id="L125">            double mean = 0;</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">            for (int i = 0; i &lt; u.length; i++) {</span>
+<span class="fc bfc" id="L127" title="All 2 branches covered.">                basis[i] = shape == 0 ? u[i] : Math.expm1(shape * u[i]) / shape;</span>
+<span class="fc" id="L128">                mean += basis[i] / u.length;</span>
+            }
+<span class="fc" id="L130">            double covariance = 0, variance = 0;</span>
+<span class="fc bfc" id="L131" title="All 2 branches covered.">            for (int i = 0; i &lt; u.length; i++) {</span>
+<span class="fc" id="L132">                double centered = basis[i] - mean;</span>
+<span class="fc" id="L133">                covariance += centered * (y[i] - targetMean);</span>
+<span class="fc" id="L134">                variance += centered * centered;</span>
+            }
+<span class="fc" id="L136">            double slope = covariance / variance;</span>
+<span class="fc" id="L137">            double intercept = targetMean - slope * mean;</span>
+<span class="fc" id="L138">            double loss = 0;</span>
+<span class="fc bfc" id="L139" title="All 2 branches covered.">            for (int i = 0; i &lt; u.length; i++) {</span>
+<span class="fc" id="L140">                double residual = (y[i] - targetMean) - slope * (basis[i] - mean);</span>
+<span class="fc" id="L141">                loss += residual * residual;</span>
+            }
+<span class="fc" id="L143">            return new Fit(shape, intercept, slope, loss);</span>
+        }
+
+        Fit best(double seed) {
+<span class="pc bpc" id="L147" title="1 of 4 branches missed.">            boolean seeded = Double.isFinite(seed) &amp;&amp; Math.abs(seed) &lt; GRID[GRID.length - 1];</span>
+<span class="fc bfc" id="L148" title="All 2 branches covered.">            double[] grid = Arrays.copyOf(GRID, GRID.length + (seeded ? 1 : 0));</span>
+<span class="fc bfc" id="L149" title="All 2 branches covered.">            if (seeded) {</span>
+<span class="fc" id="L150">                grid[GRID.length] = seed;</span>
+<span class="fc" id="L151">                Arrays.sort(grid);</span>
+            }
+<span class="fc" id="L153">            Fit winner = fit(grid[0]);</span>
+<span class="fc" id="L154">            int index = 0;</span>
+<span class="fc bfc" id="L155" title="All 2 branches covered.">            for (int i = 1; i &lt; grid.length; i++) {</span>
+<span class="fc" id="L156">                Fit candidate = fit(grid[i]);</span>
+<span class="fc bfc" id="L157" title="All 2 branches covered.">                if (candidate.loss &lt; winner.loss) {</span>
+<span class="fc" id="L158">                    winner = candidate;</span>
+<span class="fc" id="L159">                    index = i;</span>
+                }
+            }
+<span class="fc" id="L162">            double lo = grid[Math.max(0, index - 1)], hi = grid[Math.min(grid.length - 1, index + 1)];</span>
+<span class="fc" id="L163">            Fit a = fit(hi - GOLDEN * (hi - lo)), b = fit(lo + GOLDEN * (hi - lo));</span>
+<span class="fc bfc" id="L164" title="All 2 branches covered.">            for (int i = 0; i &lt; 68; i++) {</span>
+<span class="fc bfc" id="L165" title="All 2 branches covered.">                if (a.loss &lt;= b.loss) {</span>
+<span class="fc" id="L166">                    hi = b.shape;</span>
+<span class="fc" id="L167">                    b = a;</span>
+<span class="fc" id="L168">                    a = fit(hi - GOLDEN * (hi - lo));</span>
+                } else {
+<span class="fc" id="L170">                    lo = a.shape;</span>
+<span class="fc" id="L171">                    a = b;</span>
+<span class="fc" id="L172">                    b = fit(lo + GOLDEN * (hi - lo));</span>
+                }
+            }
+<span class="fc bfc" id="L175" title="All 2 branches covered.">            Fit refined = a.loss &lt; b.loss ? a : b;</span>
+<span class="fc bfc" id="L176" title="All 2 branches covered.">            return refined.loss &lt; winner.loss ? refined : winner;</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

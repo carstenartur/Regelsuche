@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>DynamicHarmonicSearch.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">DynamicHarmonicSearch.java</span></div><h1>DynamicHarmonicSearch.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.math.algorithms.scientific.ResidualSpectrumSearch.Axis;
+import de.regelsuche.math.algorithms.scientific.ResidualSpectrumSearch.Fit;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+/** Variable projection for a quadratic background plus one harmonic with exponential damping, linear frequency drift, or both. */
+final class DynamicHarmonicSearch {
+    private DynamicHarmonicSearch() {}
+
+    static void extend(Axis axis, double[] y, double scale, Fit trend, Fit stationary, double simpler, Fit bestStationary,
+                       List&lt;EquationModel&gt; models) {
+        // Exact stationary modes, including two beating frequencies, already explain the data.
+<span class="fc" id="L16">        double floor = 1e-22 * trend.sse();</span>
+<span class="fc bfc" id="L17" title="All 2 branches covered.">        if (bestStationary.sse() &lt;= floor) return;</span>
+<span class="fc bfc" id="L18" title="All 2 branches covered.">        double seed = stationary == null ? Double.NaN : stationary.omega()[0];</span>
+        // Charge for a frequency scan against the trend and an extra shape parameter against the stationary fit.
+<span class="fc" id="L20">        double penalty = Math.exp(-2 * Math.log(y.length) / y.length);</span>
+<span class="fc" id="L21">        double ceiling = Math.min(trend.sse() * Math.exp(-(4 * Math.log(y.length) + 2 * Math.log(64)) / y.length),</span>
+                simpler * penalty);
+<span class="fc" id="L23">        State damped = search(Shape.DAMPED, List.of(new Parameters(seed, 0, 0)), axis, y, scale, ceiling, models);</span>
+<span class="fc" id="L24">        var proposed = ChirpFrequencySeeds.estimate(axis.z(), trend.residual(), seed, axis.maxOmega());</span>
+<span class="fc" id="L25">        var chirpSeeds = Arrays.stream(proposed).map(p -&gt; new Parameters(p[0], 0, p[1])).toList();</span>
+<span class="fc" id="L26">        State chirp = search(Shape.CHIRP, chirpSeeds, axis, y, scale, ceiling, models);</span>
+<span class="fc bfc" id="L27" title="All 4 branches covered.">        if (damped == null &amp;&amp; chirp == null) return;</span>
+
+<span class="fc" id="L29">        var jointSeeds = new ArrayList&lt;Parameters&gt;();</span>
+<span class="fc" id="L30">        double best = bestStationary.sse();</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">        if (damped != null) {</span>
+<span class="fc" id="L32">            jointSeeds.add(damped.parameters);</span>
+<span class="fc" id="L33">            best = Math.min(best, damped.fit.sse());</span>
+        }
+<span class="fc bfc" id="L35" title="All 2 branches covered.">        if (chirp != null) {</span>
+<span class="fc" id="L36">            jointSeeds.add(chirp.parameters);</span>
+<span class="fc" id="L37">            best = Math.min(best, chirp.fit.sse());</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">            if (damped != null) {</span>
+<span class="fc" id="L39">                jointSeeds.add(new Parameters(chirp.parameters.omega, damped.parameters.decay, chirp.parameters.drift));</span>
+            }
+        }
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        if (best &gt; floor) search(Shape.COMBINED, jointSeeds, axis, y, scale, best * penalty, models);</span>
+<span class="fc" id="L43">    }</span>
+
+<span class="fc" id="L45">    private enum Shape {</span>
+<span class="fc" id="L46">        DAMPED(true, false, &quot;damped_harmonic&quot;), CHIRP(false, true, &quot;linear_chirp&quot;), COMBINED(true, true, &quot;damped_chirp&quot;);</span>
+
+        final boolean damping;
+        final boolean chirp;
+        final String family;
+
+<span class="fc" id="L52">        Shape(boolean damping, boolean chirp, String family) {</span>
+<span class="fc" id="L53">            this.damping = damping;</span>
+<span class="fc" id="L54">            this.chirp = chirp;</span>
+<span class="fc" id="L55">            this.family = family;</span>
+<span class="fc" id="L56">        }</span>
+
+        boolean resolved(Axis axis, Parameters p) {
+<span class="pc bpc" id="L59" title="1 of 4 branches missed.">            return p.omega &gt;= axis.minOmega() &amp;&amp; p.omega + Math.abs(p.drift) &lt;= axis.maxOmega()</span>
+<span class="pc bpc" id="L60" title="2 of 6 branches missed.">                    &amp;&amp; p.omega &gt; Math.abs(p.drift) &amp;&amp; p.decay &gt;= 0 &amp;&amp; p.decay &lt;= 5;</span>
+        }
+
+        boolean active(Parameters p) {
+<span class="pc bpc" id="L64" title="1 of 8 branches missed.">            return (!damping || p.decay &gt; 1e-6) &amp;&amp; (!chirp || Math.abs(p.drift) &gt; 1e-6);</span>
+        }
+
+        double[][] columns(double[] z, Parameters p) {
+<span class="fc" id="L68">            double[][] columns = new double[4][z.length];</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">            for (int i = 0; i &lt; z.length; i++) {</span>
+<span class="fc" id="L70">                double t = z[i];</span>
+<span class="fc" id="L71">                columns[0][i] = t;</span>
+<span class="fc" id="L72">                columns[1][i] = t * t;</span>
+<span class="fc" id="L73">                double angle = p.omega * t + 0.5 * p.drift * t * t;</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">                double envelope = damping ? Math.exp(-p.decay * t) : 1;</span>
+<span class="fc" id="L75">                columns[2][i] = envelope * Math.sin(angle);</span>
+<span class="fc" id="L76">                columns[3][i] = envelope * Math.cos(angle);</span>
+            }
+<span class="fc" id="L78">            return columns;</span>
+        }
+
+        Parameters step(double[] z, double[][] columns, Fit fit) {
+<span class="fc" id="L82">            int decayColumn = 5;</span>
+<span class="fc bfc" id="L83" title="All 2 branches covered.">            int driftColumn = damping ? 6 : 5;</span>
+<span class="fc bfc" id="L84" title="All 4 branches covered.">            int count = 5 + (damping ? 1 : 0) + (chirp ? 1 : 0);</span>
+<span class="fc" id="L85">            double[][] jacobian = Arrays.copyOf(columns, count);</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">            for (int j = 4; j &lt; count; j++) jacobian[j] = new double[z.length];</span>
+<span class="fc" id="L87">            double a = fit.slopes()[2];</span>
+<span class="fc" id="L88">            double b = fit.slopes()[3];</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">            for (int i = 0; i &lt; z.length; i++) {</span>
+<span class="fc" id="L90">                double t = z[i];</span>
+<span class="fc" id="L91">                double sine = columns[2][i];</span>
+<span class="fc" id="L92">                double cosine = columns[3][i];</span>
+<span class="fc" id="L93">                jacobian[4][i] = t * (a * cosine - b * sine);</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">                if (damping) jacobian[decayColumn][i] = -t * (a * sine + b * cosine);</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">                if (chirp) jacobian[driftColumn][i] = 0.5 * t * jacobian[4][i];</span>
+            }
+            // Solve for linear nuisance directions alongside the two shape derivatives at every step.
+<span class="fc" id="L98">            double[] delta = CenteredLeastSquares.solve(jacobian, fit.residual().clone());</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">            return new Parameters(Math.clamp(delta[4], -1, 1), damping ? Math.clamp(delta[decayColumn], -2, 2) : 0,</span>
+<span class="fc bfc" id="L100" title="All 2 branches covered.">                    chirp ? Math.clamp(delta[driftColumn], -2, 2) : 0);</span>
+        }
+    }
+
+<span class="fc" id="L104">    private record Parameters(double omega, double decay, double drift) {</span>
+        Parameters shifted(Parameters delta, double fraction) {
+<span class="fc" id="L106">            return new Parameters(omega + fraction * delta.omega, decay + fraction * delta.decay, drift + fraction * delta.drift);</span>
+        }
+    }
+
+<span class="fc" id="L110">    private record State(Parameters parameters, double[][] columns, Fit fit) {</span>
+        static State at(Shape shape, Parameters p, double[] z, double[] y) {
+<span class="fc" id="L112">            double[][] columns = shape.columns(z, p);</span>
+<span class="fc" id="L113">            return new State(p, columns, ResidualSpectrumSearch.profile(columns, y, new double[] {p.omega}));</span>
+        }
+    }
+
+    private static State search(Shape shape, List&lt;Parameters&gt; seeds, Axis axis, double[] y, double scale,
+                               double ceiling, List&lt;EquationModel&gt; models) {
+<span class="fc" id="L119">        State best = null;</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">        for (Parameters initial : seeds) {</span>
+<span class="fc bfc" id="L121" title="All 2 branches covered.">            if (!shape.resolved(axis, initial)) continue;</span>
+<span class="fc" id="L122">            State found = refine(shape, axis, y, State.at(shape, initial, axis.z(), y));</span>
+<span class="fc bfc" id="L123" title="All 4 branches covered.">            if (!shape.active(found.parameters) || !(found.fit.sse() &lt; ceiling)) continue;</span>
+<span class="fc bfc" id="L124" title="All 4 branches covered.">            if (best == null || found.fit.sse() &lt; best.fit.sse()) best = found;</span>
+<span class="fc" id="L125">        }</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">        if (best != null) {</span>
+<span class="fc" id="L127">            EquationModel model = model(shape, axis, best, scale);</span>
+<span class="pc bpc" id="L128" title="1 of 2 branches missed.">            if (model == null) return null;</span>
+<span class="fc" id="L129">            models.add(model);</span>
+        }
+<span class="fc" id="L131">        return best;</span>
+    }
+
+    private static State refine(Shape shape, Axis axis, double[] y, State current) {
+<span class="fc bfc" id="L135" title="All 2 branches covered.">        for (int iteration = 0; iteration &lt; 16; iteration++) {</span>
+<span class="fc" id="L136">            Parameters delta = shape.step(axis.z(), current.columns, current.fit);</span>
+<span class="fc" id="L137">            State next = improve(shape, axis, y, current, delta);</span>
+<span class="fc bfc" id="L138" title="All 2 branches covered.">            if (next == current) break;</span>
+<span class="fc" id="L139">            current = next;</span>
+        }
+<span class="fc" id="L141">        return current;</span>
+    }
+
+    private static State improve(Shape shape, Axis axis, double[] y, State current, Parameters delta) {
+<span class="fc bfc" id="L145" title="All 2 branches covered.">        for (double fraction = 1; fraction &gt;= 1.0 / 32; fraction *= 0.5) {</span>
+<span class="fc" id="L146">            Parameters updated = current.parameters.shifted(delta, fraction);</span>
+<span class="fc bfc" id="L147" title="All 4 branches covered.">            if (!shape.resolved(axis, updated) || updated.equals(current.parameters)) continue;</span>
+<span class="fc" id="L148">            State next = State.at(shape, updated, axis.z(), y);</span>
+<span class="fc bfc" id="L149" title="All 2 branches covered.">            if (next.fit.sse() &lt; current.fit.sse()) return next;</span>
+        }
+<span class="fc" id="L151">        return current;</span>
+    }
+
+    private static EquationModel model(Shape shape, Axis axis, State state, double responseScale) {
+<span class="fc" id="L155">        var p = state.parameters;</span>
+<span class="fc" id="L156">        double[] b = Arrays.stream(state.fit.slopes()).map(v -&gt; v * responseScale).toArray();</span>
+<span class="fc" id="L157">        double intercept = state.fit.intercept() * responseScale;</span>
+<span class="fc" id="L158">        double scale = axis.scale();</span>
+<span class="fc" id="L159">        double omega = p.omega / scale;</span>
+<span class="fc" id="L160">        double decay = p.decay / scale;</span>
+<span class="fc" id="L161">        double acceleration = (p.drift / scale) / scale;</span>
+<span class="pc bpc" id="L162" title="3 of 6 branches missed.">        if (!Double.isFinite(intercept) || !Arrays.stream(b).allMatch(Double::isFinite) || !(omega &gt; 0)</span>
+<span class="pc bpc" id="L163" title="5 of 14 branches missed.">                || !Double.isFinite(omega) || !Double.isFinite(decay) || !Double.isFinite(acceleration)</span>
+<span class="nc" id="L164">                || (shape.damping &amp;&amp; decay == 0) || (shape.chirp &amp;&amp; acceleration == 0)) return null;</span>
+<span class="fc" id="L165">        int index = axis.index();</span>
+<span class="fc" id="L166">        double origin = axis.origin();</span>
+<span class="fc" id="L167">        String z = &quot;((x&quot; + index + &quot;-(&quot; + origin + &quot;))/&quot; + scale + &quot;)&quot;;</span>
+<span class="fc bfc" id="L168" title="All 2 branches covered.">        String angle = &quot;(&quot; + p.omega + &quot;*&quot; + z + (shape.chirp ? &quot;+(&quot; + (0.5 * p.drift) + &quot;)*&quot; + z + &quot;**2&quot; : &quot;&quot;) + &quot;)&quot;;</span>
+<span class="fc bfc" id="L169" title="All 2 branches covered.">        String envelope = shape.damping ? &quot;exp(&quot; + (-p.decay) + &quot;*&quot; + z + &quot;)*&quot; : &quot;&quot;;</span>
+<span class="fc" id="L170">        String expression = intercept + &quot;+(&quot; + b[0] + &quot;)*&quot; + z + &quot;+(&quot; + b[1] + &quot;)*&quot; + z + &quot;**2+&quot; + envelope</span>
+                + &quot;((&quot; + b[2] + &quot;)*sin(&quot; + angle + &quot;)+(&quot; + b[3] + &quot;)*cos(&quot; + angle + &quot;))&quot;;
+<span class="fc bfc" id="L172" title="All 3 branches covered.">        SignalComponent component = switch (shape) {</span>
+<span class="fc" id="L173">            case DAMPED -&gt; new SignalComponent.Damped(index, axis.min(), axis.max(), omega, decay);</span>
+<span class="fc" id="L174">            case CHIRP -&gt; new SignalComponent.Chirp(index, axis.min(), axis.max(), omega, acceleration);</span>
+<span class="fc" id="L175">            case COMBINED -&gt; new SignalComponent.DampedChirp(index, axis.min(), axis.max(), omega, acceleration, decay);</span>
+        };
+<span class="fc bfc" id="L177" title="All 2 branches covered.">        return new EquationModel(shape.family, expression, shape == Shape.COMBINED ? 30 : 26,</span>
+<span class="fc bfc" id="L178" title="All 2 branches covered.">                shape == Shape.COMBINED ? 8 : 7, row -&gt; {</span>
+<span class="fc" id="L179">            double t = (row[index] - origin) / scale;</span>
+<span class="fc" id="L180">            double phase = p.omega * t + 0.5 * p.drift * t * t;</span>
+<span class="fc bfc" id="L181" title="All 2 branches covered.">            double amplitude = shape.damping ? Math.exp(-p.decay * t) : 1;</span>
+<span class="fc" id="L182">            return intercept + b[0] * t + b[1] * t * t + amplitude * (b[2] * Math.sin(phase) + b[3] * Math.cos(phase));</span>
+        }, component);
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

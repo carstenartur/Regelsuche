@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>EquationSearchOptions.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">EquationSearchOptions.java</span></div><h1>EquationSearchOptions.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.Objects;
+import java.util.Optional;
+
+/** Independent optional hypothesis sources for one scientific search. */
+public record EquationSearchOptions(boolean outputPowers, boolean separableConstraints,
+                                    Optional&lt;EquationSearchResult&gt; prior, Optional&lt;ForwardSearch&gt; forwardSearch,
+                                    boolean outerFunctions, boolean signalDiagnostics, boolean dynamicSignalDiagnostics) {
+<span class="fc" id="L10">    private static final EquationSearchOptions STANDARD = new EquationSearchOptions(false, false, Optional.empty(), Optional.empty());</span>
+
+    public EquationSearchOptions(boolean outputPowers, boolean separableConstraints,
+                                 Optional&lt;EquationSearchResult&gt; prior, Optional&lt;ForwardSearch&gt; forwardSearch) {
+<span class="fc" id="L14">        this(outputPowers, separableConstraints, prior, forwardSearch, false);</span>
+<span class="fc" id="L15">    }</span>
+
+    public EquationSearchOptions(boolean outputPowers, boolean separableConstraints,
+                                 Optional&lt;EquationSearchResult&gt; prior, Optional&lt;ForwardSearch&gt; forwardSearch,
+                                 boolean outerFunctions) {
+<span class="fc" id="L20">        this(outputPowers, separableConstraints, prior, forwardSearch, outerFunctions, false);</span>
+<span class="fc" id="L21">    }</span>
+
+    public EquationSearchOptions(boolean outputPowers, boolean separableConstraints,
+                                 Optional&lt;EquationSearchResult&gt; prior, Optional&lt;ForwardSearch&gt; forwardSearch,
+                                 boolean outerFunctions, boolean signalDiagnostics) {
+<span class="fc" id="L26">        this(outputPowers, separableConstraints, prior, forwardSearch, outerFunctions, signalDiagnostics, false);</span>
+<span class="fc" id="L27">    }</span>
+
+<span class="fc" id="L29">    public EquationSearchOptions {</span>
+<span class="fc" id="L30">        Objects.requireNonNull(prior, &quot;prior&quot;);</span>
+<span class="fc" id="L31">        Objects.requireNonNull(forwardSearch, &quot;forwardSearch&quot;);</span>
+<span class="pc bpc" id="L32" title="1 of 4 branches missed.">        signalDiagnostics = signalDiagnostics || dynamicSignalDiagnostics;</span>
+<span class="fc" id="L33">    }</span>
+
+    public static EquationSearchOptions standard() {
+<span class="fc" id="L36">        return STANDARD;</span>
+    }
+
+    /** Includes signed square roots and squares of fitted additive functions. */
+    public EquationSearchOptions withOutputPowers() {
+<span class="nc" id="L41">        return new EquationSearchOptions(true, separableConstraints, prior, forwardSearch, outerFunctions, signalDiagnostics, dynamicSignalDiagnostics);</span>
+    }
+
+    /** Fits an exponent, logarithm or reciprocal around a sum discovered on the fit rows. */
+    public EquationSearchOptions withOuterFunctions() {
+<span class="fc" id="L46">        return new EquationSearchOptions(outputPowers, separableConstraints, prior, forwardSearch, true, signalDiagnostics, dynamicSignalDiagnostics);</span>
+    }
+
+    /** Adds finite-range growth and spectral hypotheses with interpretable coordinate and parameter estimates. */
+    public EquationSearchOptions withSignalDiagnostics() {
+<span class="fc" id="L51">        return new EquationSearchOptions(outputPowers, separableConstraints, prior, forwardSearch, outerFunctions, true, dynamicSignalDiagnostics);</span>
+    }
+
+    /** Also tests exponential damping and linear frequency drift of an oscillation on the observed coordinate. */
+    public EquationSearchOptions withDynamicSignalDiagnostics() {
+<span class="nc" id="L56">        return new EquationSearchOptions(outputPowers, separableConstraints, prior, forwardSearch, outerFunctions, true, true);</span>
+    }
+
+    /** Tests nested hypotheses with an absent intercept or signed unit slopes inside separable formulas. */
+    public EquationSearchOptions withSeparableConstraints() {
+<span class="fc" id="L61">        return new EquationSearchOptions(outputPowers, true, prior, forwardSearch, outerFunctions, signalDiagnostics, dynamicSignalDiagnostics);</span>
+    }
+
+    /**
+     * Transfers the winner from independent source measurements with the same ordered inputs and units.
+     * The new fit can adjust output scale and offset. Training and validation of other candidates use
+     * only the target dataset. An empty source ranking adds no candidate.
+     */
+    public EquationSearchOptions withPrior(EquationSearchResult source) {
+<span class="nc" id="L70">        return new EquationSearchOptions(outputPowers, separableConstraints, Optional.of(source), forwardSearch, outerFunctions, signalDiagnostics, dynamicSignalDiagnostics);</span>
+    }
+
+    /** Fit-fold NMSE is residual sum of squares divided by the centered sum of squares of the target. */
+    public record ForwardSearch(int maxTerms, double targetNmse, int beamWidth) {
+        public ForwardSearch(int maxTerms, double targetNmse) {
+<span class="nc" id="L76">            this(maxTerms, targetNmse, 1);</span>
+<span class="nc" id="L77">        }</span>
+
+<span class="fc" id="L79">        public ForwardSearch {</span>
+<span class="fc bfc" id="L80" title="All 4 branches covered.">            if (beamWidth &lt; 1 || beamWidth &gt; 4) throw new IllegalArgumentException(&quot;beamWidth must be 1 to 4&quot;);</span>
+<span class="pc bpc" id="L81" title="2 of 4 branches missed.">            if (maxTerms &lt; 0 || maxTerms &gt; 10) throw new IllegalArgumentException(&quot;maxTerms must be 0 to 10&quot;);</span>
+<span class="pc bpc" id="L82" title="2 of 4 branches missed.">            if (!Double.isFinite(targetNmse) || targetNmse &lt; 0) {</span>
+<span class="nc" id="L83">                throw new IllegalArgumentException(&quot;targetNmse must be finite and nonnegative&quot;);</span>
+            }
+<span class="fc" id="L85">        }</span>
+    }
+
+    /** Starts at the mean and adds at most ten terms, aiming for a fitting NMSE of 1e-12. */
+    public EquationSearchOptions withForwardSearch() {
+<span class="nc" id="L90">        return withForwardSearch(10, 1e-12);</span>
+    }
+
+    /** Competes successive stages with the existing candidates; zero terms budgets just the intercept. */
+    public EquationSearchOptions withForwardSearch(int maxTerms, double targetNmse) {
+<span class="fc" id="L95">        return withForwardSearch(maxTerms, targetNmse, 1);</span>
+    }
+
+    /** Widths two to four additionally retain competing term sets at each depth using fit rows only. */
+    public EquationSearchOptions withForwardSearch(int maxTerms, double targetNmse, int beamWidth) {
+<span class="fc" id="L100">        return new EquationSearchOptions(outputPowers, separableConstraints, prior,</span>
+<span class="fc" id="L101">                Optional.of(new ForwardSearch(maxTerms, targetNmse, beamWidth)), outerFunctions, signalDiagnostics, dynamicSignalDiagnostics);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

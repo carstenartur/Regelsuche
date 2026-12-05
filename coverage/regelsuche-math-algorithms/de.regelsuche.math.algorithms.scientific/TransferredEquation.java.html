@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>TransferredEquation.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">TransferredEquation.java</span></div><h1>TransferredEquation.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Applies an independent fitted shape and competes affine calibrations using the new fitting rows. */
+final class TransferredEquation {
+    private TransferredEquation() {}
+
+    static List&lt;EquationModel&gt; fit(EquationModel source, double[][] x, double[] y) {
+<span class="nc" id="L11">        double[][] predictions = new double[x.length][1];</span>
+<span class="nc bnc" id="L12" title="All 2 branches missed.">        for (int i = 0; i &lt; x.length; i++) {</span>
+<span class="nc" id="L13">            double value = source.predict(x[i]);</span>
+<span class="nc bnc" id="L14" title="All 2 branches missed.">            if (!Double.isFinite(value)) return List.of();</span>
+<span class="nc" id="L15">            predictions[i][0] = value;</span>
+        }
+
+<span class="nc" id="L18">        var candidates = new ArrayList&lt;EquationModel&gt;();</span>
+<span class="nc" id="L19">        candidates.add(new EquationModel(&quot;transferred_equation&quot;, source.expression(), source.complexity(),</span>
+<span class="nc" id="L20">                source.fittedParameterCount(), source.evaluator()));</span>
+<span class="nc bnc" id="L21" title="All 2 branches missed.">        for (EquationModel calibration : UnivariateEquationSearch.fit(predictions, y)) {</span>
+<span class="nc bnc" id="L22" title="All 2 branches missed.">            switch (calibration.family()) {</span>
+                case &quot;shift&quot;, &quot;scale&quot;, &quot;affine&quot;, &quot;least-squares-degree-1&quot; -&gt; {
+<span class="nc" id="L24">                    String expression = calibration.expression().replace(&quot;x0&quot;, &quot;(&quot; + source.expression() + &quot;)&quot;);</span>
+<span class="nc bnc" id="L25" title="All 2 branches missed.">                    int parameters = source.fittedParameterCount() &lt; 0 ? -1</span>
+<span class="nc" id="L26">                            : boundedSum(source.fittedParameterCount(), calibration.fittedParameterCount());</span>
+                    // The calibrated expression replaces the single scalar input by the source expression.
+<span class="nc" id="L28">                    int complexity = boundedSum(source.complexity(), calibration.complexity() - 1);</span>
+<span class="nc" id="L29">                    candidates.add(new EquationModel(&quot;recalibrated_equation&quot;, expression, complexity, parameters,</span>
+<span class="nc" id="L30">                            row -&gt; calibration.predict(new double[] {source.predict(row)})));</span>
+<span class="nc" id="L31">                }</span>
+                default -&gt; { /* Calibration preserves the shape of the source response. */ }
+            }
+<span class="nc" id="L34">        }</span>
+<span class="nc" id="L35">        return candidates;</span>
+    }
+
+    private static int boundedSum(int first, int second) {
+<span class="nc" id="L39">        return (int) Math.min(Integer.MAX_VALUE, (long) first + second);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
