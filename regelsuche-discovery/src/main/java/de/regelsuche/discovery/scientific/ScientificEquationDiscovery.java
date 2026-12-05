@@ -1,5 +1,6 @@
 package de.regelsuche.discovery.scientific;
 
+import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
 import de.regelsuche.math.algorithms.scientific.EquationSearchResult;
 import de.regelsuche.math.algorithms.scientific.ScientificEquationSearch;
 
@@ -15,6 +16,18 @@ public final class ScientificEquationDiscovery {
 
     public static EquationSearchResult discover(double[][] measurements, double[] targets, long[] seriesIds) {
         return ScientificEquationSearch.discover(measurements, targets, seriesIds);
+    }
+
+    /** Adds the candidate sources selected by the caller and validates them on target measurements. */
+    public static EquationSearchResult discoverWithOptions(double[][] measurements, double[] targets,
+            EquationSearchOptions options) {
+        return ScientificEquationSearch.discoverWithOptions(measurements, targets, options);
+    }
+
+    /** Uses the selected candidate sources and holds out complete target measurement series. */
+    public static EquationSearchResult discoverWithOptions(double[][] measurements, double[] targets,
+            long[] seriesIds, EquationSearchOptions options) {
+        return ScientificEquationSearch.discoverWithOptions(measurements, targets, seriesIds, options);
     }
 
     /** Includes signed roots and squares of additive models as competing hypotheses. */

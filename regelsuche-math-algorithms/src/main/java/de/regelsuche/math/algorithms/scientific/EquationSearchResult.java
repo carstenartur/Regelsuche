@@ -7,10 +7,31 @@ import java.util.Optional;
 public record EquationSearchResult(int featureCount, int fitRows, int interiorValidationRows,
                                   int edgeValidationRows, List<RankedEquation> ranked,
                                   Optional<MeasurementProposal> measurement, Optional<RankedEquation> parsimonious,
-                                  List<CoefficientComparison> coefficientComparisons) {
+                                  List<CoefficientComparison> coefficientComparisons, List<ForwardStep> forwardPath) {
     public EquationSearchResult {
         ranked = List.copyOf(ranked);
         coefficientComparisons = List.copyOf(coefficientComparisons);
+        forwardPath = List.copyOf(forwardPath);
+    }
+
+    /** A stage with finite validation evidence; zero terms denotes the intercept alone. */
+    public record ForwardStep(int terms, RankedEquation equation) {}
+
+    /** Constructs a result without a forward path. */
+    public EquationSearchResult(int featureCount, int fitRows, int interiorValidationRows, int edgeValidationRows,
+                                List<RankedEquation> ranked, Optional<MeasurementProposal> measurement,
+                                Optional<RankedEquation> parsimonious, List<CoefficientComparison> coefficientComparisons) {
+        this(featureCount, fitRows, interiorValidationRows, edgeValidationRows, ranked, measurement, parsimonious,
+                coefficientComparisons, List.of());
+    }
+
+    /** The first stage meeting the requested NMSE separately on both internal validation folds. */
+    public Optional<ForwardStep> forwardAtValidationNmse(double maxNmse) {
+        if (!Double.isFinite(maxNmse) || maxNmse < 0) {
+            throw new IllegalArgumentException("maxNmse must be finite and nonnegative");
+        }
+        return forwardPath.stream().filter(step -> step.equation().interiorNmse() <= maxNmse
+                && step.equation().edgeNmse() <= maxNmse).findFirst();
     }
 
     /** Constructs a result without comparisons of constrained and unrestricted fits. */

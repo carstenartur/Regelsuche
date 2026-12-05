@@ -5,6 +5,7 @@ import de.regelsuche.discovery.domain.DiscoveryDomain.DiscoveryBudget;
 import de.regelsuche.discovery.domain.DiscoveryDomain.DiscoverySeed;
 import de.regelsuche.discovery.domain.DomainDiscoveryRunner;
 import de.regelsuche.discovery.scientific.ScientificEquationDiscovery;
+import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
 import de.regelsuche.math.algorithms.scientific.EquationSearchResult;
 import java.util.Objects;
 
@@ -30,6 +31,18 @@ public final class RegelsucheDiscovery {
     /** Searches with whole-series training holdouts. At least three distinct series are required. */
     public static EquationSearchResult discoverEquations(double[][] measurements, double[] targets, long[] seriesIds) {
         return ScientificEquationDiscovery.discover(measurements, targets, seriesIds);
+    }
+
+    /** Adds the candidate sources selected by the caller and validates them on target measurements. */
+    public static EquationSearchResult discoverEquationsWithOptions(double[][] measurements, double[] targets,
+            EquationSearchOptions options) {
+        return ScientificEquationDiscovery.discoverWithOptions(measurements, targets, options);
+    }
+
+    /** Uses the selected candidate sources and holds out complete target measurement series. */
+    public static EquationSearchResult discoverEquationsWithOptions(double[][] measurements, double[] targets,
+            long[] seriesIds, EquationSearchOptions options) {
+        return ScientificEquationDiscovery.discoverWithOptions(measurements, targets, seriesIds, options);
     }
 
     /**
