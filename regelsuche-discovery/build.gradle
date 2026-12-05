@@ -18,7 +18,8 @@ dependencies {
     api project(':regelsuche-search')
     api project(':regelsuche-validation')
     api project(':regelsuche-solver-ir')
-    implementation project(':regelsuche-math-algorithms')
+    // Public equation-discovery results use the mathematical value types.
+    api project(':regelsuche-math-algorithms')
 
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.23.0'
 

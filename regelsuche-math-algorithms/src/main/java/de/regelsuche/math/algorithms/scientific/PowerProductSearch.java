@@ -110,22 +110,27 @@ final class PowerProductSearch {
 
     private static void fitConfiguration(List<Column> columns, double[] y, boolean composed,
                                          List<EquationModel> models) {
+        double[] powers = fitPowers(columns, y);
+        if (powers == null || composed && powers[powers.length - 1] == 0
+                || Arrays.stream(powers).allMatch(p -> p == 0)) {
+            return;
+        }
+        double coefficient = signedCoefficient(columns, powers, y);
+        if (Double.isFinite(coefficient) && coefficient != 0) {
+            models.add(model(columns, powers, coefficient, composed));
+        }
+    }
+
+    private static double[] fitPowers(List<Column> columns, double[] y) {
         int[] rows = new int[y.length];
         int count = 0;
         for (int i = 0; i < y.length; i++) {
-            boolean usable = y[i] != 0;
-            for (Column col : columns) {
-                if (!Double.isFinite(col.logs[i])) {
-                    usable = false;
-                    break;
-                }
-            }
-            if (usable) {
+            if (usableRow(columns, y, i)) {
                 rows[count++] = i;
             }
         }
         if (count < Math.max(4, columns.size() + 2)) {
-            return;
+            return null;
         }
         double[][] design = new double[columns.size()][count];
         double[] target = new double[count];
@@ -139,43 +144,63 @@ final class PowerProductSearch {
         for (int i = 0; i < powers.length; i++) {
             powers[i] = simplePower(powers[i]);
             if (!Double.isFinite(powers[i]) || Math.abs(powers[i]) > MAX_ABS_EXPONENT) {
-                return;
+                return null;
             }
         }
-        if (composed && powers[powers.length - 1] == 0 || Arrays.stream(powers).allMatch(p -> p == 0)) {
-            return;
-        }
+        return powers;
+    }
 
+    private static boolean usableRow(List<Column> columns, double[] y, int row) {
+        if (y[row] == 0) {
+            return false;
+        }
+        for (Column col : columns) {
+            if (!Double.isFinite(col.logs[row])) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean writeSignedLog(List<Column> columns, double[] powers, int row,
+                                          int[] signs, double[] magnitudes) {
+        int sign = 1;
+        double log = 0;
+        for (int c = 0; c < powers.length; c++) {
+            if (powers[c] == 0) {
+                continue;
+            }
+            Column col = columns.get(c);
+            double base = col.values[row];
+            if (!Double.isFinite(base) || base < 0 && powers[c] != Math.rint(powers[c])
+                    || base == 0 && powers[c] < 0) {
+                return false;
+            }
+            if (base < 0 && ((int) powers[c] & 1) != 0) {
+                sign = -sign;
+            }
+            log += powers[c] * col.logs[row];
+        }
+        signs[row] = sign;
+        magnitudes[row] = log;
+        return true;
+    }
+
+    private static double signedCoefficient(List<Column> columns, double[] powers, double[] y) {
         // Zeros excluded from the logarithmic fit still participate in the signed coefficient fit.
         double[] magnitudes = new double[y.length];
         int[] signs = new int[y.length];
         double maxLog = Double.NEGATIVE_INFINITY;
         double maxY = 0;
         for (int r = 0; r < y.length; r++) {
-            int sign = 1;
-            double log = 0;
-            for (int c = 0; c < powers.length; c++) {
-                if (powers[c] == 0) {
-                    continue;
-                }
-                Column col = columns.get(c);
-                double base = col.values[r];
-                if (!Double.isFinite(base) || base < 0 && powers[c] != Math.rint(powers[c])
-                        || base == 0 && powers[c] < 0) {
-                    return;
-                }
-                if (base < 0 && ((int) powers[c] & 1) != 0) {
-                    sign = -sign;
-                }
-                log += powers[c] * col.logs[r];
+            if (!writeSignedLog(columns, powers, r, signs, magnitudes)) {
+                return Double.NaN;
             }
-            signs[r] = sign;
-            magnitudes[r] = log;
-            maxLog = Math.max(maxLog, log);
+            maxLog = Math.max(maxLog, magnitudes[r]);
             maxY = Math.max(maxY, Math.abs(y[r]));
         }
         if (!Double.isFinite(maxLog) || maxY == 0) {
-            return;
+            return Double.NaN;
         }
         double numerator = 0;
         double denominator = 0;
@@ -185,10 +210,7 @@ final class PowerProductSearch {
             denominator += basis * basis;
         }
         double slope = numerator / denominator;
-        double coefficient = Math.copySign(Math.exp(Math.log(Math.abs(slope)) + Math.log(maxY) - maxLog), slope);
-        if (Double.isFinite(coefficient) && coefficient != 0) {
-            models.add(model(columns, powers, coefficient, composed));
-        }
+        return Math.copySign(Math.exp(Math.log(Math.abs(slope)) + Math.log(maxY) - maxLog), slope);
     }
 
     private static double simplePower(double p) {

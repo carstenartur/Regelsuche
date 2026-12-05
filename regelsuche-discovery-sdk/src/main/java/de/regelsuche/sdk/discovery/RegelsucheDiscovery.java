@@ -4,8 +4,8 @@ import de.regelsuche.discovery.domain.DiscoveryDomain;
 import de.regelsuche.discovery.domain.DiscoveryDomain.DiscoveryBudget;
 import de.regelsuche.discovery.domain.DiscoveryDomain.DiscoverySeed;
 import de.regelsuche.discovery.domain.DomainDiscoveryRunner;
+import de.regelsuche.discovery.scientific.ScientificEquationDiscovery;
 import de.regelsuche.math.algorithms.scientific.EquationSearchResult;
-import de.regelsuche.math.algorithms.scientific.ScientificEquationSearch;
 import java.util.Objects;
 
 /**
@@ -24,12 +24,12 @@ public final class RegelsucheDiscovery {
      * Test data and known equations belong outside this training-only entry point.
      */
     public static EquationSearchResult discoverEquations(double[][] measurements, double[] targets) {
-        return ScientificEquationSearch.discover(measurements, targets);
+        return ScientificEquationDiscovery.discover(measurements, targets);
     }
 
     /** Searches with whole-series training holdouts. At least three distinct series are required. */
     public static EquationSearchResult discoverEquations(double[][] measurements, double[] targets, long[] seriesIds) {
-        return ScientificEquationSearch.discover(measurements, targets, seriesIds);
+        return ScientificEquationDiscovery.discover(measurements, targets, seriesIds);
     }
 
     /** Starts a fluent request for the supplied domain at the serialized seed boundary. */
