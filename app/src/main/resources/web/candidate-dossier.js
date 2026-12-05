@@ -307,7 +307,8 @@
         }
         if (!selected.replaySteps.length) text('p', 'Startzustand: keine Transformation im Pfad.', replay);
         else text('p', 'Schritt auswählen: Quellvorkommen und Graphkante gehören zum gespeicherten Pfad. Der Endkandidat bleibt ausgewählt.', replay);
-        const steps = text('div', undefined, replay); steps.className = 'native-replay-controls';
+        const steps = text('div', undefined, selected.replaySteps.length ? replay : null); steps.className = 'native-replay-controls';
+        steps.setAttribute('role', 'group');
         steps.setAttribute('aria-label', 'Gespeicherte Replay-Schritte');
         selected.replaySteps.forEach(step => {
             const button = text('button', 'Schritt ' + step.position + ' · ' + step.generation.ruleId, steps);
@@ -359,9 +360,13 @@
         text('p', 'Diese Ansicht öffnet die gespeicherte Schrittabfolge. Sie führt keinen neuen Lauf und keine neue Beweisprüfung aus.', replay);
         const graph = section(detail, 'Gebundene Graphübergänge');
         text('p', 'Erzeugungen, Enqueues und tatsächlich besuchte Zustände bleiben getrennt. Die Kanten hier führen zu besuchten Zuständen.', graph);
+        const graphSteps = text('div', undefined, selected.replaySteps.length ? graph : null);
+        graphSteps.className = 'native-replay-controls';
+        graphSteps.setAttribute('role', 'group');
+        graphSteps.setAttribute('aria-label', 'Gespeicherte Graphkanten');
         selected.replaySteps.forEach(step => {
             const transition = step.edge;
-            const button = text('button', 'Graphkante ' + transition.sequence + ' · Schritt ' + step.position, graph);
+            const button = text('button', 'Graphkante ' + transition.sequence + ' · Schritt ' + step.position, graphSteps);
             button.type = 'button'; button.dataset.dossierEdge = String(transition.sequence);
             button.setAttribute('aria-current', String(selected.selectedEdge === transition));
             button.addEventListener('click', () => chooseReplay(step, 'SEARCH_GRAPH'));
@@ -548,6 +553,7 @@
             catch (error) { status.textContent = error.message; status.className = 'run-error'; return; }
             if (!active.candidate) { select(candidateId, '', active.role || 'CANDIDATE_DOSSIERS'); return; }
             const list = text('div', undefined, host); list.className = 'dossier-candidate-list';
+            list.setAttribute('role', 'group');
             list.setAttribute('aria-label', native ? 'Gespeicherte Suchzustände' : 'Gespeicherte Kandidaten');
             const candidates = native ? state.artifact.content.states.map(s => ({stateHash: s.stateId,
                 expression: window.RegelsucheRunWorkspace.parseExactJson(s.canonicalStateJson).expression,
