@@ -87,6 +87,50 @@ class MavenStudentSdkExternalRepositoryTest {
         assertThrows(IOException.class, () -> StudentSdkExternalMavenRepository.verifyUsed(cache, repo));
     }
 
+    @Test void acceptsOnlyRecognizedCentralUrlTrackingKeys(@TempDir Path temp) throws Exception {
+        Path stage = Files.createDirectory(temp.resolve("stage"));
+        String canonical = "central-8fac3ebd6edbaca3c794783fa38088af0aa128e7";
+        artifact(stage, BOM, canonical);
+        String slash = "org/example/slash/1/slash-1.pom";
+        artifact(stage, slash, "central-0aeeb43004cebeccad6fdf0fec27084167d5880a");
+        String wrong = "org/example/wrong/1/wrong-1.pom";
+        artifact(stage, wrong, "central-" + "0".repeat(40));
+        String installed = "org/example/installed/1/installed-1.pom";
+        Path installedFile = artifact(stage, installed, canonical);
+        Files.writeString(installedFile.resolveSibling("_remote.repositories"), installedFile.getFileName() + ">=\n",
+            StandardOpenOption.APPEND);
+        Path repo = temp.resolve("external");
+        assertEquals(2, StudentSdkExternalMavenRepository.create(stage, repo, temp.resolve("ledger")).artifacts());
+        assertTrue(Files.isRegularFile(repo.resolve(BOM)));
+        assertTrue(Files.isRegularFile(repo.resolve(slash)));
+        assertFalse(Files.exists(repo.resolve(wrong)));
+        assertFalse(Files.exists(repo.resolve(installed)));
+    }
+
+    @Test void bindsQualifiedConsumerOriginToItsActualRepositoryUrl(@TempDir Path temp) throws Exception {
+        Path stage = Files.createDirectory(temp.resolve("stage"));
+        Path bom = artifact(stage, BOM, "central-8fac3ebd6edbaca3c794783fa38088af0aa128e7");
+        Path repo = temp.resolve("external");
+        StudentSdkExternalMavenRepository.create(stage, repo, temp.resolve("ledger"));
+        Path cache = Files.createDirectory(temp.resolve("cache"));
+        Path local = cache.resolve(BOM);
+        Files.createDirectories(local.getParent());
+        Files.copy(bom, local);
+        Path marker = local.resolveSibling("_remote.repositories");
+        String urlHash = java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-1")
+            .digest(repo.toUri().toASCIIString().getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+        String valid = local.getFileName() + ">sdk-external-stage-" + urlHash + "=\n";
+        Files.writeString(marker, valid);
+        assertEquals(1, StudentSdkExternalMavenRepository.verifyUsed(cache, repo).size());
+        Files.writeString(marker, local.getFileName() + ">sdk-external-stage-" + "0".repeat(40) + "=\n");
+        assertThrows(IOException.class, () -> StudentSdkExternalMavenRepository.verifyUsed(cache, repo));
+        Files.writeString(marker, valid + local.getFileName() + ">=\n");
+        assertThrows(IOException.class, () -> StudentSdkExternalMavenRepository.verifyUsed(cache, repo));
+        Files.writeString(marker, valid);
+        Files.writeString(local, "changed");
+        assertThrows(IOException.class, () -> StudentSdkExternalMavenRepository.verifyUsed(cache, repo));
+    }
+
     private static Path artifact(Path stage, String relative, String origin) throws IOException {
         Path file = stage.resolve(relative);
         Files.createDirectories(file.getParent());

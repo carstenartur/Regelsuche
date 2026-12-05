@@ -10,12 +10,16 @@ import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.Map;
+import java.util.Properties;
+import java.util.Set;
 import java.util.TreeMap;
 
 /** A separate file repository of Central-origin release dependencies; never a consumer local cache. */
 final class StudentSdkExternalMavenRepository {
     private static final Path CURRENT_GROUP = Path.of("io", "github", "carstenartur");
     private static final Path LEGACY_GROUP = Path.of("de", "regelsuche");
+    private static final String CENTRAL_URL = "https://repo.maven.apache.org/maven2";
+    private static final String STAGE_ID = "sdk-external-stage";
 
     private StudentSdkExternalMavenRepository() { }
 
@@ -54,8 +58,36 @@ final class StudentSdkExternalMavenRepository {
 
     private static boolean centralOrigin(Path file) throws IOException {
         Path origin = file.resolveSibling("_remote.repositories");
-        return Files.isRegularFile(origin, LinkOption.NOFOLLOW_LINKS)
-            && Files.readAllLines(origin).contains(file.getFileName() + ">central=");
+        if (!Files.isRegularFile(origin, LinkOption.NOFOLLOW_LINKS)) return false;
+        Properties markers = markers(origin);
+        String prefix = file.getFileName() + ">";
+        return !markers.containsKey(prefix)
+            && (emptyMarker(markers, prefix + "central")
+                || emptyMarker(markers, prefix + qualifiedKey("central", CENTRAL_URL))
+                || emptyMarker(markers, prefix + qualifiedKey("central", CENTRAL_URL + "/")));
+    }
+
+    private static Properties markers(Path origin) throws IOException {
+        var markers = new Properties();
+        try (var stream = Files.newInputStream(origin)) {
+            markers.load(stream);
+        }
+        return markers;
+    }
+
+    private static boolean emptyMarker(Properties markers, String key) {
+        return "".equals(markers.getProperty(key));
+    }
+
+    // Resolver 2.x records the repository ID and SHA-1 of its exact URL.
+    // The digest identifies the URL, not the integrity of the artifact.
+    private static String qualifiedKey(String id, String url) {
+        try {
+            var digest = MessageDigest.getInstance("SHA-1");
+            return id + "-" + HexFormat.of().formatHex(digest.digest(url.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+        } catch (NoSuchAlgorithmException impossible) {
+            throw new IllegalStateException(impossible);
+        }
     }
 
     private static String copyArtifact(Path source, Path target, Path relative) throws IOException {
@@ -93,13 +125,21 @@ final class StudentSdkExternalMavenRepository {
 
     static Map<String, String> verifyUsed(Path cache, Path repository) throws IOException {
         var used = new TreeMap<String, String>();
+        var stageKeys = Set.of(STAGE_ID, qualifiedKey(STAGE_ID, repository.toUri().toASCIIString()));
         try (var paths = Files.walk(cache)) {
             for (Path marker : paths.filter(path -> Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)
                     && path.getFileName().toString().equals("_remote.repositories")).toList()) {
-                for (String line : Files.readAllLines(marker)) {
-                    String suffix = ">sdk-external-stage=";
-                    if (line.endsWith(suffix)) {
-                        String name = line.substring(0, line.length() - suffix.length());
+                Properties origins = markers(marker);
+                for (String key : origins.stringPropertyNames()) {
+                    int separator = key.lastIndexOf('>');
+                    if (separator < 0) continue;
+                    String origin = key.substring(separator + 1);
+                    if (origin.equals(STAGE_ID) || origin.startsWith(STAGE_ID + "-")) {
+                        String name = key.substring(0, separator);
+                        if (!stageKeys.contains(origin) || !emptyMarker(origins, key)
+                                || origins.containsKey(name + ">")) {
+                            throw new IOException("Invalid external dependency origin: " + name);
+                        }
                         verifyUsedArtifact(cache, repository, marker, name, used);
                     }
                 }

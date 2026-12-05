@@ -49,7 +49,11 @@ The newly assembled archive CI explicitly selects `FILTERED_MAVEN_STAGE`:
 a separate file repository contains only release JARs/POMs marked as Central
 downloads in the fresh staging repository. Both Regelsuche namespaces,
 Regelsuche artifact names, snapshots, local installations, symlinks and
-incomplete downloads are excluded. Existing checksums are checked; transport
+incomplete downloads are excluded. Resolver provenance accepts the legacy repository-ID
+key and the URL-qualified Resolver 2.x key only for the expected Central URL
+(or its trailing-slash spelling). Locally installed artifacts are excluded even
+when a remote marker remains. Consumer URL-qualified keys must match the actual
+configured file repository URL. Existing checksums are checked; transport
 checksums and a SHA-256 inventory bind the copied bytes. Maven resolves third-party
 dependencies and build plugins from this repository or Central, not from a
 pre-populated consumer cache. It uses no mirror and no SDK overrides. The receipt
