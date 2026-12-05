@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>FactoredResponseSearch.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">FactoredResponseSearch.java</span></div><h1>FactoredResponseSearch.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+
+/** Searches for a common measured multiplier and profiles the shape of the remaining response. */
+final class FactoredResponseSearch {
+    private FactoredResponseSearch() {}
+
+    static List&lt;EquationModel&gt; fit(double[][] x, double[] y) {
+<span class="nc" id="L13">        int dimensions = x[0].length;</span>
+<span class="nc bnc" id="L14" title="All 6 branches missed.">        if (dimensions &lt; 2 || dimensions &gt; 6 || x.length &lt; 48) return List.of();</span>
+<span class="nc" id="L15">        var pairs = new ArrayList&lt;Pair&gt;();</span>
+<span class="nc bnc" id="L16" title="All 2 branches missed.">        for (int factor = 0; factor &lt; dimensions; factor++) {</span>
+<span class="nc bnc" id="L17" title="All 2 branches missed.">            for (int driver = 0; driver &lt; dimensions; driver++) {</span>
+<span class="nc bnc" id="L18" title="All 2 branches missed.">                if (driver == factor) continue;</span>
+<span class="nc" id="L19">                Pair pair = Pair.of(x, y, factor, driver);</span>
+<span class="nc bnc" id="L20" title="All 2 branches missed.">                if (pair != null) pairs.add(pair);</span>
+            }
+        }
+        // Independent input coordinates will generally produce a rough quotient. Profile only the
+        // two smoothest plausible pairs to bound the number of nonlinear fits.
+<span class="nc" id="L25">        pairs.sort(Comparator.comparingDouble(Pair::roughness));</span>
+<span class="nc" id="L26">        var result = new ArrayList&lt;EquationModel&gt;();</span>
+<span class="nc bnc" id="L27" title="All 2 branches missed.">        for (int i = 0; i &lt; Math.min(2, pairs.size()); i++) pairs.get(i).models(result);</span>
+<span class="nc" id="L28">        return result;</span>
+    }
+
+<span class="nc" id="L31">    private record Pair(int factor, int driver, double[][] coordinate, double[] quotient, double scale, double roughness) {</span>
+        static Pair of(double[][] x, double[] y, int factor, int driver) {
+<span class="nc" id="L33">            double[] response = new double[y.length];</span>
+<span class="nc" id="L34">            double[][] argument = new double[y.length][];</span>
+<span class="nc" id="L35">            int n = 0;</span>
+<span class="nc" id="L36">            double magnitude = 0;</span>
+<span class="nc bnc" id="L37" title="All 2 branches missed.">            for (int i = 0; i &lt; x.length; i++) {</span>
+<span class="nc" id="L38">                double multiplier = x[i][factor];</span>
+<span class="nc bnc" id="L39" title="All 2 branches missed.">                if (multiplier == 0) {</span>
+<span class="nc bnc" id="L40" title="All 2 branches missed.">                    if (y[i] != 0) return null;</span>
+                    continue; // At zero the product is known, but the quotient is undetermined.
+                }
+<span class="nc" id="L43">                double value = y[i] / multiplier;</span>
+<span class="nc bnc" id="L44" title="All 6 branches missed.">                if (!Double.isFinite(value) || (value == 0 &amp;&amp; y[i] != 0)) return null;</span>
+<span class="nc" id="L45">                magnitude = Math.max(magnitude, Math.abs(value));</span>
+<span class="nc" id="L46">                response[n] = value;</span>
+<span class="nc" id="L47">                argument[n++] = new double[] {x[i][driver]};</span>
+            }
+<span class="nc bnc" id="L49" title="All 4 branches missed.">            if (n &lt; 40 || magnitude == 0) return null;</span>
+<span class="nc" id="L50">            Integer[] order = new Integer[n];</span>
+<span class="nc" id="L51">            Arrays.setAll(order, i -&gt; i);</span>
+<span class="nc" id="L52">            Arrays.sort(order, Comparator.comparingDouble(i -&gt; argument[i][0]));</span>
+            // An exact binary rescaling also protects the subsequent losses, which square residuals.
+<span class="nc" id="L54">            double scale = Math.scalb(1.0, Math.getExponent(magnitude));</span>
+<span class="nc bnc" id="L55" title="All 2 branches missed.">            for (int i = 0; i &lt; n; i++) response[i] /= scale;</span>
+<span class="nc" id="L56">            double steps = 0, mean = 0, squares = 0;</span>
+<span class="nc" id="L57">            double origin = response[order[0]];</span>
+<span class="nc bnc" id="L58" title="All 2 branches missed.">            for (int i = 0; i &lt; n; i++) {</span>
+<span class="nc" id="L59">                double value = response[order[i]] - origin;</span>
+<span class="nc" id="L60">                double delta = value - mean;</span>
+<span class="nc" id="L61">                mean += delta / (i + 1);</span>
+<span class="nc" id="L62">                squares += delta * (value - mean);</span>
+<span class="nc bnc" id="L63" title="All 2 branches missed.">                if (i &gt; 0) {</span>
+<span class="nc" id="L64">                    double change = response[order[i]] - response[order[i - 1]];</span>
+<span class="nc" id="L65">                    steps += change * change;</span>
+                }
+            }
+            // Adjacent differences in sorted order estimate the unresolved conditional variation.
+<span class="nc" id="L69">            double roughness = steps / (2 * squares);</span>
+<span class="nc bnc" id="L70" title="All 4 branches missed.">            if (!(roughness &gt;= 0 &amp;&amp; roughness &lt; 0.25)) return null;</span>
+<span class="nc" id="L71">            return new Pair(factor, driver, Arrays.copyOf(argument, n), Arrays.copyOf(response, n), scale, roughness);</span>
+        }
+
+        void models(List&lt;EquationModel&gt; models) {
+<span class="nc bnc" id="L75" title="All 2 branches missed.">            for (var inner : GrowthProfileSearch.fit(coordinate, quotient)) {</span>
+<span class="nc" id="L76">                String formula = &quot;x&quot; + factor + &quot;*(&quot; + scale + &quot;*(&quot; + inner.expression().replace(&quot;x0&quot;, &quot;x&quot; + driver) + &quot;))&quot;;</span>
+<span class="nc" id="L77">                models.add(new EquationModel(&quot;factored_&quot; + inner.family(), formula, inner.complexity() + 2,</span>
+<span class="nc" id="L78">                        inner.fittedParameterCount(), row -&gt; row[factor] * (scale * inner.predict(new double[] {row[driver]}))));</span>
+<span class="nc" id="L79">            }</span>
+<span class="nc" id="L80">            var range = Arrays.stream(coordinate).mapToDouble(row -&gt; row[0]).summaryStatistics();</span>
+<span class="nc" id="L81">            double center = 0.5 * range.getMin() + 0.5 * range.getMax();</span>
+<span class="nc" id="L82">            double span = Math.max(range.getMax() - center, center - range.getMin());</span>
+<span class="nc bnc" id="L83" title="All 4 branches missed.">            if (!(span &gt; 0 &amp;&amp; Double.isFinite(span))) return;</span>
+<span class="nc" id="L84">            double[] u = Arrays.stream(coordinate).mapToDouble(row -&gt; (row[0] - center) / span).toArray();</span>
+<span class="nc" id="L85">            double frequency = HarmonicFrequencySearch.estimate(coordinate, quotient, 0) * span;</span>
+<span class="nc bnc" id="L86" title="All 4 branches missed.">            if (!(frequency &gt; 0 &amp;&amp; Double.isFinite(frequency))) return;</span>
+<span class="nc" id="L87">            Profile wave = Profile.fit(u, quotient, frequency, 0);</span>
+<span class="nc bnc" id="L88" title="All 2 branches missed.">            if (wave == null) return;</span>
+<span class="nc" id="L89">            Profile refinedWave = wave.refine(u, quotient);</span>
+<span class="nc" id="L90">            models.add(refinedWave.model(this, center, span));</span>
+<span class="nc" id="L91">            Profile best = null;</span>
+            // Try both exponential directions with the measured frequency seed. All amplitudes
+            // and the common frequency are re-estimated after adding the new trend.
+<span class="nc bnc" id="L94" title="All 2 branches missed.">            for (double rate : new double[] {-8, -2, -0.5, 0.5, 2, 8}) {</span>
+<span class="nc" id="L95">                Profile proposal = Profile.fit(u, quotient, refinedWave.frequency, rate);</span>
+<span class="nc bnc" id="L96" title="All 6 branches missed.">                if (proposal != null &amp;&amp; (best == null || proposal.loss &lt; best.loss)) best = proposal;</span>
+            }
+<span class="nc bnc" id="L98" title="All 2 branches missed.">            if (best != null) {</span>
+<span class="nc" id="L99">                Profile combined = best.refine(u, quotient);</span>
+<span class="nc bnc" id="L100" title="All 2 branches missed.">                if (combined.loss &lt; refinedWave.loss) models.add(combined.model(this, center, span));</span>
+            }
+<span class="nc" id="L102">        }</span>
+    }
+
+<span class="nc" id="L105">    private record Profile(double frequency, double rate, double[] coefficients, double offset, double loss) {</span>
+        static Profile fit(double[] u, double[] y, double frequency, double rate) {
+<span class="nc" id="L107">            double[][] terms = basis(u, frequency, rate);</span>
+<span class="nc" id="L108">            double[][] work = Arrays.stream(terms).map(double[]::clone).toArray(double[][]::new);</span>
+<span class="nc" id="L109">            double[] coefficients = CenteredLeastSquares.solve(work, y.clone());</span>
+<span class="nc" id="L110">            double offset = Arrays.stream(y).average().orElseThrow();</span>
+<span class="nc bnc" id="L111" title="All 2 branches missed.">            for (int k = 0; k &lt; terms.length; k++) {</span>
+<span class="nc" id="L112">                offset -= coefficients[k] * Arrays.stream(terms[k]).average().orElseThrow();</span>
+            }
+<span class="nc" id="L114">            double loss = 0;</span>
+<span class="nc bnc" id="L115" title="All 2 branches missed.">            for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="nc" id="L116">                double residual = (y[i] - offset) - linear(terms, coefficients, i);</span>
+<span class="nc" id="L117">                loss += residual * residual;</span>
+            }
+<span class="nc bnc" id="L119" title="All 2 branches missed.">            return Double.isFinite(loss) ? new Profile(frequency, rate, coefficients, offset, loss) : null;</span>
+        }
+
+        static double[][] basis(double[] u, double w, double k) {
+<span class="nc bnc" id="L123" title="All 2 branches missed.">            double[][] terms = new double[k == 0 ? 2 : 3][u.length];</span>
+<span class="nc bnc" id="L124" title="All 2 branches missed.">            for (int i = 0; i &lt; u.length; i++) {</span>
+<span class="nc" id="L125">                terms[0][i] = Math.sin(w * u[i]);</span>
+<span class="nc" id="L126">                terms[1][i] = Math.cos(w * u[i]);</span>
+<span class="nc bnc" id="L127" title="All 2 branches missed.">                if (k != 0) terms[2][i] = Math.exp(k * u[i]);</span>
+            }
+<span class="nc" id="L129">            return terms;</span>
+        }
+
+        private static double linear(double[][] terms, double[] coefficients, int i) {
+<span class="nc" id="L133">            double prediction = 0;</span>
+<span class="nc bnc" id="L134" title="All 2 branches missed.">            for (int k = 0; k &lt; coefficients.length; k++) prediction += terms[k][i] * coefficients[k];</span>
+<span class="nc" id="L135">            return prediction;</span>
+        }
+
+        private double[] nonlinearStep(double[] u, double[] y) {
+<span class="nc" id="L139">            double[][] terms = basis(u, frequency, rate);</span>
+<span class="nc" id="L140">            int count = terms.length;</span>
+<span class="nc bnc" id="L141" title="All 2 branches missed.">            double[][] jacobian = Arrays.copyOf(terms, count + (rate == 0 ? 1 : 2));</span>
+<span class="nc" id="L142">            jacobian[count] = new double[u.length];</span>
+<span class="nc bnc" id="L143" title="All 2 branches missed.">            if (rate != 0) jacobian[count + 1] = new double[u.length];</span>
+<span class="nc" id="L144">            double[] residual = new double[y.length];</span>
+<span class="nc bnc" id="L145" title="All 2 branches missed.">            for (int i = 0; i &lt; u.length; i++) {</span>
+<span class="nc" id="L146">                residual[i] = (y[i] - offset) - linear(terms, coefficients, i);</span>
+<span class="nc" id="L147">                jacobian[count][i] = u[i] * (coefficients[0] * terms[1][i] - coefficients[1] * terms[0][i]);</span>
+<span class="nc bnc" id="L148" title="All 2 branches missed.">                if (rate != 0) jacobian[count + 1][i] = u[i] * coefficients[2] * terms[2][i];</span>
+            }
+<span class="nc" id="L150">            double[] step = CenteredLeastSquares.solve(jacobian, residual);</span>
+<span class="nc" id="L151">            return Arrays.copyOfRange(step, count, step.length);</span>
+        }
+
+        Profile refine(double[] u, double[] y) {
+<span class="nc" id="L155">            Profile best = this;</span>
+<span class="nc bnc" id="L156" title="All 2 branches missed.">            for (int step = 0; step &lt; 18; step++) {</span>
+<span class="nc" id="L157">                double[] delta = best.nonlinearStep(u, y);</span>
+<span class="nc" id="L158">                Profile next = null;</span>
+<span class="nc bnc" id="L159" title="All 2 branches missed.">                for (double damping = 1; damping &gt;= 0.125; damping *= 0.5) {</span>
+<span class="nc" id="L160">                    double w = best.frequency + damping * Math.clamp(delta[0], -0.75, 0.75);</span>
+<span class="nc bnc" id="L161" title="All 2 branches missed.">                    double k = rate == 0 ? 0 : best.rate + damping * Math.clamp(delta[1], -2.0, 2.0);</span>
+<span class="nc bnc" id="L162" title="All 8 branches missed.">                    if (!(w &gt; 0 &amp;&amp; Math.abs(k) &lt; 32) || (rate != 0 &amp;&amp; Math.abs(k) &lt; 1e-6)) continue;</span>
+<span class="nc" id="L163">                    Profile attempt = fit(u, y, w, k);</span>
+<span class="nc bnc" id="L164" title="All 4 branches missed.">                    if (attempt != null &amp;&amp; attempt.loss &lt; best.loss) {</span>
+<span class="nc" id="L165">                        next = attempt;</span>
+<span class="nc" id="L166">                        break;</span>
+                    }
+                }
+<span class="nc bnc" id="L169" title="All 2 branches missed.">                if (next == null) break;</span>
+<span class="nc" id="L170">                best = next;</span>
+            }
+<span class="nc" id="L172">            return best;</span>
+        }
+
+        EquationModel model(Pair pair, double center, double span) {
+<span class="nc" id="L176">            int driver = pair.driver, factor = pair.factor;</span>
+<span class="nc" id="L177">            String u = &quot;((x&quot; + driver + &quot;-(&quot; + center + &quot;))/&quot; + span + &quot;)&quot;;</span>
+<span class="nc" id="L178">            String expression = &quot;x&quot; + factor + &quot;*(&quot; + pair.scale + &quot;*(&quot; + offset + &quot;+(&quot; + coefficients[0] + &quot;)*sin(&quot; + frequency + &quot;*&quot; + u</span>
+                    + &quot;)+(&quot; + coefficients[1] + &quot;)*cos(&quot; + frequency + &quot;*&quot; + u + &quot;)&quot;
+<span class="nc bnc" id="L180" title="All 2 branches missed.">                    + (rate == 0 ? &quot;&quot; : &quot;+(&quot; + coefficients[2] + &quot;)*exp(&quot; + rate + &quot;*&quot; + u + &quot;)&quot;) + &quot;))&quot;;</span>
+<span class="nc bnc" id="L181" title="All 2 branches missed.">            return new EquationModel(rate == 0 ? &quot;factored_harmonic&quot; : &quot;factored_harmonic_exponential&quot;,</span>
+<span class="nc bnc" id="L182" title="All 4 branches missed.">                    expression, rate == 0 ? 13 : 18, rate == 0 ? 4 : 6, row -&gt; {</span>
+<span class="nc" id="L183">                        double z = (row[driver] - center) / span;</span>
+<span class="nc" id="L184">                        double value = offset + coefficients[0] * Math.sin(frequency * z) + coefficients[1] * Math.cos(frequency * z);</span>
+<span class="nc bnc" id="L185" title="All 2 branches missed.">                        if (rate != 0) value += coefficients[2] * Math.exp(rate * z);</span>
+<span class="nc" id="L186">                        return row[factor] * (pair.scale * value);</span>
+                    });
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

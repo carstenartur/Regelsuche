@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>CoupledTermSearch.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">CoupledTermSearch.java</span></div><h1>CoupledTermSearch.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.math.algorithms.scientific.SparseAdditiveSearch.Column;
+import de.regelsuche.math.algorithms.scientific.SparseAdditiveSearch.Weighted;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.function.DoubleUnaryOperator;
+
+/** Sparse additive models over polynomials, unary responses and coordinate × response interactions. */
+final class CoupledTermSearch {
+    private static final String FAMILY = &quot;coupled_terms&quot;;
+    private static final int MAX_DIMENSIONS = 4;
+    private static final int MAX_TERMS = 10;
+    private static final int CANDIDATES_PER_SIZE_AND_LOSS = 3;
+
+<span class="nc" id="L20">    private record Response(String pattern, int complexity, DoubleUnaryOperator function) {}</span>
+<span class="nc" id="L21">    private static final List&lt;Response&gt; RESPONSES = List.of(</span>
+            new Response(&quot;sin($)&quot;, 2, Math::sin),
+            new Response(&quot;cos($)&quot;, 2, Math::cos),
+            new Response(&quot;Abs($)&quot;, 2, Math::abs),
+<span class="nc" id="L25">            new Response(&quot;Abs($)**(1/3)&quot;, 4, v -&gt; Math.cbrt(Math.abs(v))),</span>
+<span class="nc" id="L26">            new Response(&quot;sqrt(Abs($))&quot;, 3, v -&gt; Math.sqrt(Math.abs(v))),</span>
+            new Response(&quot;Abs($)**(2/3)&quot;, 4, v -&gt; {
+<span class="nc" id="L28">                double root = Math.cbrt(Math.abs(v));</span>
+<span class="nc" id="L29">                return root * root;</span>
+            }),
+<span class="nc" id="L31">            new Response(&quot;exp(-Abs($))&quot;, 4, v -&gt; Math.exp(-Math.abs(v))),</span>
+<span class="nc" id="L32">            new Response(&quot;log(1+Abs($))&quot;, 5, v -&gt; Math.log1p(Math.abs(v))));</span>
+
+    private CoupledTermSearch() {}
+
+    static List&lt;EquationModel&gt; fit(double[][] x, double[] y) {
+<span class="nc bnc" id="L37" title="All 6 branches missed.">        if (x[0].length &lt; 2 || x[0].length &gt; MAX_DIMENSIONS || y.length &lt; 12) return List.of();</span>
+<span class="nc" id="L38">        double magnitude = Arrays.stream(y).map(Math::abs).max().orElseThrow();</span>
+<span class="nc bnc" id="L39" title="All 2 branches missed.">        if (magnitude == 0) return List.of();</span>
+<span class="nc" id="L40">        var dictionary = dictionary(x);</span>
+<span class="nc" id="L41">        var models = new ArrayList&lt;&gt;(ForwardEquationSearch.fitDictionary(x, y, dictionary.full, FAMILY));</span>
+<span class="nc" id="L42">        var fits = new SparseFits(y, magnitude);</span>
+<span class="nc" id="L43">        fits.search(dictionary.full);</span>
+<span class="nc" id="L44">        fits.search(dictionary.unary);</span>
+        // Isolate one directed interaction at a time. In correlated measurements several different
+        // columns can imitate a single effect and dilute its coefficient in the joint fit.
+<span class="nc bnc" id="L47" title="All 2 branches missed.">        for (var pair : dictionary.pairs) {</span>
+<span class="nc bnc" id="L48" title="All 2 branches missed.">            if (!pair.isEmpty()) {</span>
+<span class="nc" id="L49">                var restricted = new ArrayList&lt;&gt;(dictionary.unary);</span>
+<span class="nc" id="L50">                restricted.addAll(pair);</span>
+<span class="nc" id="L51">                fits.search(restricted);</span>
+            }
+<span class="nc" id="L53">        }</span>
+<span class="nc" id="L54">        models.addAll(fits.candidates());</span>
+<span class="nc" id="L55">        models.addAll(TermExchangeSearch.fit(dictionary.full, y, magnitude, fits.relativeWeights));</span>
+<span class="nc" id="L56">        return models;</span>
+    }
+
+<span class="nc" id="L59">    private record Dictionary(List&lt;Column&gt; full, List&lt;Column&gt; unary, List&lt;List&lt;Column&gt;&gt; pairs) {}</span>
+
+    private static Dictionary dictionary(double[][] x) {
+<span class="nc" id="L62">        var full = SparseAdditiveSearch.polynomial(x);</span>
+<span class="nc" id="L63">        var unary = new ArrayList&lt;Column&gt;();</span>
+<span class="nc" id="L64">        var pairs = new ArrayList&lt;List&lt;Column&gt;&gt;();</span>
+<span class="nc" id="L65">        int dimensions = x[0].length;</span>
+<span class="nc bnc" id="L66" title="All 2 branches missed.">        for (int i = 0; i &lt; dimensions * dimensions; i++) pairs.add(new ArrayList&lt;&gt;());</span>
+<span class="nc bnc" id="L67" title="All 2 branches missed.">        for (int j = 0; j &lt; dimensions; j++) {</span>
+<span class="nc" id="L68">            int axis = j;</span>
+<span class="nc" id="L69">            SparseAdditiveSearch.addPowers(unary, x, axis);</span>
+<span class="nc bnc" id="L70" title="All 2 branches missed.">            for (var response : RESPONSES) {</span>
+<span class="nc" id="L71">                String expression = response.pattern.replace(&quot;$&quot;, &quot;x&quot; + axis);</span>
+<span class="nc" id="L72">                Column transformed = SparseAdditiveSearch.addColumn(full, x, expression, response.complexity,</span>
+<span class="nc" id="L73">                        row -&gt; response.function.applyAsDouble(row[axis]));</span>
+<span class="nc bnc" id="L74" title="All 2 branches missed.">                if (transformed != null) unary.add(transformed);</span>
+<span class="nc bnc" id="L75" title="All 2 branches missed.">                for (int i = 0; i &lt; dimensions; i++) {</span>
+<span class="nc" id="L76">                    int factor = i;</span>
+<span class="nc" id="L77">                    Column product = SparseAdditiveSearch.addColumn(full, x, &quot;x&quot; + i + &quot;*&quot; + expression,</span>
+<span class="nc" id="L78">                            2 + response.complexity, row -&gt; row[factor] * response.function.applyAsDouble(row[axis]));</span>
+<span class="nc bnc" id="L79" title="All 2 branches missed.">                    if (product != null) pairs.get(i * dimensions + j).add(product);</span>
+                }
+<span class="nc" id="L81">            }</span>
+        }
+<span class="nc" id="L83">        return new Dictionary(full, unary, pairs);</span>
+    }
+
+    private static double[] relativeWeights(double[] y, double magnitude) {
+<span class="nc" id="L87">        double[] sorted = Arrays.stream(y).map(Math::abs).sorted().toArray();</span>
+<span class="nc" id="L88">        double floor = Math.max(sorted[y.length / 10], magnitude * 1e-6);</span>
+<span class="nc bnc" id="L89" title="All 2 branches missed.">        if (floor == 0) floor = magnitude;</span>
+<span class="nc" id="L90">        double[] weights = new double[y.length];</span>
+<span class="nc bnc" id="L91" title="All 2 branches missed.">        for (int i = 0; i &lt; y.length; i++) weights[i] = floor / Math.max(floor, Math.abs(y[i]));</span>
+<span class="nc" id="L92">        return weights;</span>
+    }
+
+    /** Fits within the training fold and bounds the shortlist before independent validation. */
+    private static final class SparseFits {
+        private final double[] y;
+        private final double magnitude;
+        private final double[] relativeWeights;
+<span class="nc" id="L100">        private final List&lt;List&lt;Scored&gt;&gt; bySize = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L101">        private record Scored(EquationModel model, double squaredError, double weightedError) {}</span>
+
+<span class="nc" id="L103">        SparseFits(double[] y, double magnitude) {</span>
+<span class="nc" id="L104">            this.y = y;</span>
+<span class="nc" id="L105">            this.magnitude = magnitude;</span>
+<span class="nc" id="L106">            this.relativeWeights = relativeWeights(y, magnitude);</span>
+<span class="nc bnc" id="L107" title="All 2 branches missed.">            for (int i = 0; i &lt;= MAX_TERMS + 1; i++) bySize.add(new ArrayList&lt;&gt;());</span>
+<span class="nc" id="L108">        }</span>
+
+        void search(List&lt;Column&gt; columns) {
+<span class="nc bnc" id="L111" title="All 2 branches missed.">            if (columns.size() + 2 &gt;= y.length) return;</span>
+<span class="nc" id="L112">            prune(columns, null);</span>
+<span class="nc" id="L113">            prune(columns, relativeWeights);</span>
+<span class="nc" id="L114">        }</span>
+
+        /** Backward elimination also finds groups that explain the response collectively. */
+        private void prune(List&lt;Column&gt; active, double[] weights) {
+<span class="nc bnc" id="L118" title="All 2 branches missed.">            while (!active.isEmpty()) {</span>
+<span class="nc bnc" id="L119" title="All 2 branches missed.">                var fitted = regress(active, y, weights == null, weights);</span>
+<span class="nc bnc" id="L120" title="All 2 branches missed.">                if (fitted.isEmpty()) return;</span>
+<span class="nc" id="L121">                fitted.sort(Comparator.comparingDouble(Weighted::contribution).reversed());</span>
+<span class="nc bnc" id="L122" title="All 2 branches missed.">                if (fitted.size() &lt;= MAX_TERMS) {</span>
+<span class="nc bnc" id="L123" title="All 2 branches missed.">                    double offset = weights == null ? SparseAdditiveSearch.intercept(fitted, y, magnitude) : 0;</span>
+<span class="nc bnc" id="L124" title="All 2 branches missed.">                    if (Double.isFinite(offset)) score(fitted, offset);</span>
+                    // Fit the same support without a constant term; removing an estimated offset
+                    // without refitting its slopes would describe a different regression.
+<span class="nc" id="L127">                    var noOffset = regress(fitted.stream().map(Weighted::column).toList(), y, false, null);</span>
+<span class="nc bnc" id="L128" title="All 2 branches missed.">                    if (!noOffset.isEmpty()) score(noOffset, 0);</span>
+                }
+<span class="nc bnc" id="L130" title="All 2 branches missed.">                int keep = fitted.size() &lt;= MAX_TERMS ? fitted.size() - 1 : Math.max(MAX_TERMS, fitted.size() / 2);</span>
+<span class="nc" id="L131">                active = fitted.subList(0, keep).stream().map(Weighted::column).toList();</span>
+<span class="nc" id="L132">            }</span>
+<span class="nc" id="L133">        }</span>
+
+        private void score(List&lt;Weighted&gt; terms, double offset) {
+<span class="nc" id="L136">            double[] predictions = new double[y.length];</span>
+<span class="nc" id="L137">            Arrays.fill(predictions, offset);</span>
+<span class="nc bnc" id="L138" title="All 2 branches missed.">            for (var term : terms) {</span>
+<span class="nc" id="L139">                double[] values = term.column().values();</span>
+<span class="nc bnc" id="L140" title="All 2 branches missed.">                for (int i = 0; i &lt; y.length; i++) predictions[i] += values[i] * term.slope();</span>
+<span class="nc" id="L141">            }</span>
+<span class="nc" id="L142">            double loss = 0;</span>
+<span class="nc" id="L143">            double weightedLoss = 0;</span>
+<span class="nc bnc" id="L144" title="All 2 branches missed.">            for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="nc" id="L145">                double error = predictions[i] / magnitude - y[i] / magnitude;</span>
+<span class="nc" id="L146">                loss += error * error;</span>
+<span class="nc" id="L147">                double weighted = error * relativeWeights[i];</span>
+<span class="nc" id="L148">                weightedLoss += weighted * weighted;</span>
+            }
+<span class="nc bnc" id="L150" title="All 2 branches missed.">            if (!Double.isFinite(loss)) return;</span>
+<span class="nc" id="L151">            var model = SparseAdditiveSearch.render(terms, offset, FAMILY);</span>
+<span class="nc" id="L152">            bySize.get(model.fittedParameterCount()).add(new Scored(model, loss, weightedLoss));</span>
+<span class="nc" id="L153">        }</span>
+
+        List&lt;EquationModel&gt; candidates() {
+<span class="nc" id="L156">            var retained = new LinkedHashMap&lt;String, EquationModel&gt;();</span>
+<span class="nc bnc" id="L157" title="All 2 branches missed.">            for (var group : bySize) {</span>
+<span class="nc" id="L158">                retain(group, Comparator.comparingDouble(Scored::squaredError), retained);</span>
+<span class="nc" id="L159">                retain(group, Comparator.comparingDouble(Scored::weightedError), retained);</span>
+<span class="nc" id="L160">            }</span>
+<span class="nc" id="L161">            return List.copyOf(retained.values());</span>
+        }
+
+        private static void retain(List&lt;Scored&gt; group, Comparator&lt;Scored&gt; order,
+                                   LinkedHashMap&lt;String, EquationModel&gt; retained) {
+<span class="nc" id="L166">            group.sort(order.thenComparingInt(s -&gt; s.model.complexity()).thenComparing(s -&gt; s.model.expression()));</span>
+<span class="nc" id="L167">            var expressions = new HashSet&lt;String&gt;();</span>
+<span class="nc bnc" id="L168" title="All 2 branches missed.">            for (var scored : group) {</span>
+<span class="nc" id="L169">                String expression = scored.model.expression();</span>
+<span class="nc bnc" id="L170" title="All 2 branches missed.">                if (expressions.add(expression)) retained.putIfAbsent(expression, scored.model);</span>
+<span class="nc bnc" id="L171" title="All 2 branches missed.">                if (expressions.size() &gt;= CANDIDATES_PER_SIZE_AND_LOSS) break;</span>
+<span class="nc" id="L172">            }</span>
+<span class="nc" id="L173">        }</span>
+    }
+
+    private static ArrayList&lt;Weighted&gt; regress(List&lt;Column&gt; columns, double[] y, boolean intercept, double[] weights) {
+<span class="nc" id="L177">        double[][] matrix = new double[columns.size()][];</span>
+<span class="nc bnc" id="L178" title="All 2 branches missed.">        for (int i = 0; i &lt; columns.size(); i++) matrix[i] = columns.get(i).values().clone();</span>
+<span class="nc" id="L179">        double[] response = y.clone();</span>
+<span class="nc bnc" id="L180" title="All 2 branches missed.">        if (weights != null) {</span>
+<span class="nc bnc" id="L181" title="All 2 branches missed.">            for (double[] column : matrix) {</span>
+<span class="nc bnc" id="L182" title="All 2 branches missed.">                for (int r = 0; r &lt; response.length; r++) column[r] *= weights[r];</span>
+            }
+<span class="nc bnc" id="L184" title="All 2 branches missed.">            for (int r = 0; r &lt; response.length; r++) response[r] *= weights[r];</span>
+        }
+<span class="nc" id="L186">        double[] slopes = CenteredLeastSquares.solve(matrix, response, intercept);</span>
+<span class="nc" id="L187">        var fitted = new ArrayList&lt;Weighted&gt;();</span>
+<span class="nc bnc" id="L188" title="All 2 branches missed.">        for (int i = 0; i &lt; slopes.length; i++) {</span>
+<span class="nc bnc" id="L189" title="All 2 branches missed.">            if (!Double.isFinite(slopes[i])) return new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L190" title="All 2 branches missed.">            if (slopes[i] != 0) fitted.add(new Weighted(columns.get(i), slopes[i]));</span>
+        }
+<span class="nc" id="L192">        return fitted;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

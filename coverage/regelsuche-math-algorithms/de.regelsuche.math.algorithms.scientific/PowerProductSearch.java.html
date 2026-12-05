@@ -3,6 +3,7 @@
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.function.ToDoubleFunction;
 
@@ -16,305 +17,367 @@ final class PowerProductSearch {
     }
 
     static List&lt;EquationModel&gt; fit(double[][] x, double[] y) {
-<span class="fc" id="L19">        List&lt;EquationModel&gt; models = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L20">        List&lt;Column&gt; inputs = rawColumns(x, -1);</span>
-<span class="pc bpc" id="L21" title="1 of 2 branches missed.">        if (inputs.isEmpty()) {</span>
-<span class="nc" id="L22">            return List.of();</span>
+<span class="fc" id="L20">        return fit(x, y, false);</span>
+    }
+
+    /** Competes simple rational exponents against continuous fits when observations are rounded. */
+    static List&lt;EquationModel&gt; fitSimplePowers(double[][] x, double[] y) {
+<span class="nc bnc" id="L25" title="All 2 branches missed.">        if (x[0].length &gt; 8) return List.of();</span>
+<span class="nc" id="L26">        var distinct = new LinkedHashMap&lt;String, EquationModel&gt;();</span>
+<span class="nc bnc" id="L27" title="All 2 branches missed.">        for (var model : fit(x, y, true)) distinct.putIfAbsent(model.expression(), model);</span>
+<span class="nc bnc" id="L28" title="All 2 branches missed.">        for (var model : fitElementary(x, y, true)) distinct.putIfAbsent(model.expression(), model);</span>
+<span class="nc" id="L29">        return List.copyOf(distinct.values());</span>
+    }
+
+    private static List&lt;EquationModel&gt; fit(double[][] x, double[] y, boolean rational) {
+<span class="fc" id="L33">        List&lt;EquationModel&gt; models = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L34">        List&lt;Column&gt; inputs = rawColumns(x, -1);</span>
+<span class="pc bpc" id="L35" title="1 of 2 branches missed.">        if (inputs.isEmpty()) {</span>
+<span class="nc" id="L36">            return List.of();</span>
         }
-<span class="fc" id="L24">        fitConfiguration(inputs, y, false, models);</span>
-<span class="fc" id="L25">        int tried = 1;</span>
-<span class="pc bpc" id="L26" title="1 of 4 branches missed.">        for (int i = 0; i &lt; x[0].length &amp;&amp; tried + 2 &lt;= MAX_CONFIGURATIONS; i++) {</span>
-<span class="fc" id="L27">            int index = i;</span>
-<span class="fc" id="L28">            fitExtra(inputs, new Factor(&quot;(x&quot; + i + &quot;+1)&quot;, 3, row -&gt; row[index] + 1), x, y, models);</span>
-<span class="fc" id="L29">            fitExtra(inputs, new Factor(&quot;(x&quot; + i + &quot;-1)&quot;, 3, row -&gt; row[index] - 1), x, y, models);</span>
-<span class="fc" id="L30">            tried += 2;</span>
+<span class="fc" id="L38">        fitConfiguration(inputs, y, false, models, rational);</span>
+<span class="fc" id="L39">        int tried = 1;</span>
+<span class="pc bpc" id="L40" title="1 of 4 branches missed.">        for (int i = 0; i &lt; x[0].length &amp;&amp; tried + 2 &lt;= MAX_CONFIGURATIONS; i++) {</span>
+<span class="fc" id="L41">            int index = i;</span>
+<span class="fc" id="L42">            fitExtra(inputs, new Factor(&quot;(x&quot; + i + &quot;+1)&quot;, 3, row -&gt; row[index] + 1), x, y, models, rational);</span>
+<span class="fc" id="L43">            fitExtra(inputs, new Factor(&quot;(x&quot; + i + &quot;-1)&quot;, 3, row -&gt; row[index] - 1), x, y, models, rational);</span>
+<span class="fc" id="L44">            tried += 2;</span>
         }
-<span class="fc bfc" id="L32" title="All 2 branches covered.">        for (int i = 0; i &lt; x[0].length; i++) {</span>
-<span class="pc bpc" id="L33" title="1 of 4 branches missed.">            for (int j = i + 1; j &lt; x[0].length &amp;&amp; tried + 3 &lt;= MAX_CONFIGURATIONS; j++) {</span>
-<span class="fc" id="L34">                int left = i;</span>
-<span class="fc" id="L35">                int right = j;</span>
-<span class="fc" id="L36">                String a = &quot;x&quot; + i;</span>
-<span class="fc" id="L37">                String b = &quot;x&quot; + j;</span>
-<span class="fc" id="L38">                fitExtra(inputs, new Factor(&quot;(&quot; + a + &quot;+&quot; + b + &quot;)&quot;, 3, row -&gt; row[left] + row[right]), x, y, models);</span>
-<span class="fc" id="L39">                fitExtra(inputs, new Factor(&quot;(&quot; + a + &quot;-&quot; + b + &quot;)&quot;, 3, row -&gt; row[left] - row[right]), x, y, models);</span>
-<span class="fc" id="L40">                fitExtra(inputs, new Factor(&quot;(&quot; + a + &quot;**2+&quot; + b + &quot;**2)&quot;, 7,</span>
-<span class="fc" id="L41">                        row -&gt; row[left] * row[left] + row[right] * row[right]), x, y, models);</span>
-<span class="fc" id="L42">                tried += 3;</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">        for (int i = 0; i &lt; x[0].length; i++) {</span>
+<span class="pc bpc" id="L47" title="1 of 4 branches missed.">            for (int j = i + 1; j &lt; x[0].length &amp;&amp; tried + 3 &lt;= MAX_CONFIGURATIONS; j++) {</span>
+<span class="fc" id="L48">                int left = i;</span>
+<span class="fc" id="L49">                int right = j;</span>
+<span class="fc" id="L50">                String a = &quot;x&quot; + i;</span>
+<span class="fc" id="L51">                String b = &quot;x&quot; + j;</span>
+<span class="fc" id="L52">                fitExtra(inputs, new Factor(&quot;(&quot; + a + &quot;+&quot; + b + &quot;)&quot;, 3, row -&gt; row[left] + row[right]), x, y, models, rational);</span>
+<span class="fc" id="L53">                fitExtra(inputs, new Factor(&quot;(&quot; + a + &quot;-&quot; + b + &quot;)&quot;, 3, row -&gt; row[left] - row[right]), x, y, models, rational);</span>
+<span class="fc" id="L54">                fitExtra(inputs, new Factor(&quot;(&quot; + a + &quot;**2+&quot; + b + &quot;**2)&quot;, 7,</span>
+<span class="fc" id="L55">                        row -&gt; row[left] * row[left] + row[right] * row[right]), x, y, models, rational);</span>
+<span class="fc" id="L56">                tried += 3;</span>
             }
         }
-<span class="fc" id="L45">        return List.copyOf(models);</span>
+<span class="fc" id="L59">        return List.copyOf(models);</span>
     }
 
     /** Screens elementary compositions on fitting rows, then refits the shortlisted structures. */
     static List&lt;EquationModel&gt; fitElementary(double[][] x, double[] y) {
-<span class="pc bpc" id="L50" title="1 of 2 branches missed.">        if (x[0].length &gt; 8) return List.of();</span>
-<span class="fc" id="L51">        int size = Math.min(x.length, 96);</span>
-<span class="fc" id="L52">        double[][] screenX = new double[size][];</span>
-<span class="fc" id="L53">        double[] screenY = new double[size];</span>
-<span class="fc" id="L54">        double scale = 0;</span>
-<span class="fc bfc" id="L55" title="All 2 branches covered.">        for (int i = 0; i &lt; size; i++) {</span>
-<span class="fc" id="L56">            int row = i * x.length / size;</span>
-<span class="fc" id="L57">            screenX[i] = x[row];</span>
-<span class="fc" id="L58">            screenY[i] = y[row];</span>
-<span class="fc" id="L59">            scale = Math.max(scale, Math.abs(screenY[i]));</span>
-        }
-<span class="pc bpc" id="L61" title="1 of 2 branches missed.">        if (scale == 0) return List.of();</span>
-<span class="fc" id="L62">        var raw = rawColumns(screenX, -1);</span>
-<span class="fc" id="L63">        var screened = new ArrayList&lt;ScreenedFactor&gt;();</span>
-<span class="fc bfc" id="L64" title="All 2 branches covered.">        for (Factor factor : ElementaryFactors.forFeatures(x[0].length)) {</span>
-<span class="fc" id="L65">            var candidate = new ArrayList&lt;EquationModel&gt;(1);</span>
-<span class="fc" id="L66">            fitExtra(raw, factor, screenX, screenY, candidate);</span>
-<span class="fc bfc" id="L67" title="All 2 branches covered.">            if (candidate.isEmpty()) continue;</span>
-<span class="fc" id="L68">            EquationModel model = candidate.getFirst();</span>
-<span class="fc" id="L69">            double loss = 0;</span>
-<span class="fc bfc" id="L70" title="All 2 branches covered.">            for (int i = 0; i &lt; size; i++) {</span>
-<span class="fc" id="L71">                double residual = model.predict(screenX[i]) / scale - screenY[i] / scale;</span>
-<span class="fc" id="L72">                loss += residual * residual;</span>
-            }
-<span class="pc bpc" id="L74" title="1 of 2 branches missed.">            if (Double.isFinite(loss)) screened.add(new ScreenedFactor(factor, loss, model.complexity()));</span>
-<span class="fc" id="L75">        }</span>
-<span class="fc" id="L76">        screened.sort(Comparator.comparingDouble(ScreenedFactor::loss).thenComparingInt(ScreenedFactor::complexity));</span>
-<span class="fc" id="L77">        var allRows = rawColumns(x, -1);</span>
-<span class="fc" id="L78">        var result = new ArrayList&lt;EquationModel&gt;();</span>
-<span class="fc bfc" id="L79" title="All 2 branches covered.">        for (int i = 0; i &lt; Math.min(12, screened.size()); i++) {</span>
-<span class="fc" id="L80">            var fitted = new ArrayList&lt;EquationModel&gt;(1);</span>
-<span class="fc" id="L81">            fitExtra(allRows, screened.get(i).factor(), x, y, fitted);</span>
-<span class="fc bfc" id="L82" title="All 2 branches covered.">            for (EquationModel model : fitted) {</span>
-<span class="fc" id="L83">                result.add(new EquationModel(&quot;elementary_power_product&quot;, model.expression(),</span>
-<span class="fc" id="L84">                        model.complexity(), model.fittedParameterCount(), model.evaluator()));</span>
-<span class="fc" id="L85">            }</span>
-        }
-<span class="fc" id="L87">        return List.copyOf(result);</span>
+<span class="fc" id="L64">        return fitElementary(x, y, false);</span>
     }
 
-<span class="fc" id="L90">    private record ScreenedFactor(Factor factor, double loss, int complexity) {}</span>
+    private static List&lt;EquationModel&gt; fitElementary(double[][] x, double[] y, boolean rational) {
+<span class="pc bpc" id="L68" title="1 of 2 branches missed.">        if (x[0].length &gt; 8) return List.of();</span>
+<span class="fc" id="L69">        int size = Math.min(x.length, 96);</span>
+<span class="fc" id="L70">        double[][] screenX = new double[size][];</span>
+<span class="fc" id="L71">        double[] screenY = new double[size];</span>
+<span class="fc" id="L72">        double scale = 0;</span>
+<span class="fc bfc" id="L73" title="All 2 branches covered.">        for (int i = 0; i &lt; size; i++) {</span>
+<span class="fc" id="L74">            int row = i * x.length / size;</span>
+<span class="fc" id="L75">            screenX[i] = x[row];</span>
+<span class="fc" id="L76">            screenY[i] = y[row];</span>
+<span class="fc" id="L77">            scale = Math.max(scale, Math.abs(screenY[i]));</span>
+        }
+<span class="pc bpc" id="L79" title="1 of 2 branches missed.">        if (scale == 0) return List.of();</span>
+<span class="fc" id="L80">        var raw = rawColumns(screenX, -1);</span>
+<span class="fc" id="L81">        var screened = new ArrayList&lt;ScreenedFactor&gt;();</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">        for (Factor factor : ElementaryFactors.forFeatures(x[0].length)) {</span>
+<span class="fc" id="L83">            var candidate = new ArrayList&lt;EquationModel&gt;(1);</span>
+<span class="fc" id="L84">            fitExtra(raw, factor, screenX, screenY, candidate, rational);</span>
+<span class="fc" id="L85">            ScreenedFactor best = null;</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">            for (var model : candidate) {</span>
+<span class="fc" id="L87">                double loss = 0;</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">                for (int i = 0; i &lt; size; i++) {</span>
+<span class="fc" id="L89">                    double residual = model.predict(screenX[i]) / scale - screenY[i] / scale;</span>
+<span class="fc" id="L90">                    loss += residual * residual;</span>
+                }
+<span class="pc bpc" id="L92" title="4 of 6 branches missed.">                if (Double.isFinite(loss) &amp;&amp; (best == null || loss &lt; best.loss())) {</span>
+<span class="fc" id="L93">                    best = new ScreenedFactor(factor, loss, model.complexity());</span>
+                }
+<span class="fc" id="L95">            }</span>
+<span class="fc bfc" id="L96" title="All 2 branches covered.">            if (best != null) screened.add(best);</span>
+<span class="fc" id="L97">        }</span>
+<span class="fc" id="L98">        screened.sort(Comparator.comparingDouble(ScreenedFactor::loss).thenComparingInt(ScreenedFactor::complexity));</span>
+<span class="fc" id="L99">        var allRows = rawColumns(x, -1);</span>
+<span class="fc" id="L100">        var result = new ArrayList&lt;EquationModel&gt;();</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">        for (int i = 0; i &lt; Math.min(12, screened.size()); i++) {</span>
+<span class="fc" id="L102">            var fitted = new ArrayList&lt;EquationModel&gt;(1);</span>
+<span class="fc" id="L103">            fitExtra(allRows, screened.get(i).factor(), x, y, fitted, rational);</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">            for (EquationModel model : fitted) {</span>
+<span class="pc bpc" id="L105" title="1 of 2 branches missed.">                result.add(new EquationModel(rational ? &quot;simple_elementary_power_product&quot; : &quot;elementary_power_product&quot;, model.expression(),</span>
+<span class="fc" id="L106">                        model.complexity(), model.fittedParameterCount(), model.evaluator()));</span>
+<span class="fc" id="L107">            }</span>
+        }
+<span class="fc" id="L109">        return List.copyOf(result);</span>
+    }
+
+<span class="fc" id="L112">    private record ScreenedFactor(Factor factor, double loss, int complexity) {}</span>
 
     private static List&lt;Column&gt; rawColumns(double[][] x, int excluded) {
-<span class="fc" id="L93">        List&lt;Column&gt; inputs = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L94" title="All 2 branches covered.">        for (int i = 0; i &lt; x[0].length; i++) {</span>
-<span class="fc bfc" id="L95" title="All 2 branches covered.">            if (i == excluded) continue;</span>
-<span class="fc" id="L96">            int index = i;</span>
-<span class="fc" id="L97">            Column col = new Column(new Factor(&quot;x&quot; + i, 1, row -&gt; row[index]), x);</span>
-<span class="fc bfc" id="L98" title="All 2 branches covered.">            if (col.variesInMagnitude()) {</span>
-<span class="fc" id="L99">                inputs.add(col);</span>
+<span class="fc" id="L115">        List&lt;Column&gt; inputs = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">        for (int i = 0; i &lt; x[0].length; i++) {</span>
+<span class="fc bfc" id="L117" title="All 2 branches covered.">            if (i == excluded) continue;</span>
+<span class="fc" id="L118">            int index = i;</span>
+<span class="fc" id="L119">            Column col = new Column(new Factor(&quot;x&quot; + i, 1, row -&gt; row[index]), x);</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">            if (col.variesInMagnitude()) {</span>
+<span class="fc" id="L121">                inputs.add(col);</span>
             }
         }
-<span class="fc" id="L102">        return inputs;</span>
+<span class="fc" id="L124">        return inputs;</span>
     }
 
     /** Fit a product with one shifted input using all fit rows at a proposed origin. */
     static List&lt;EquationModel&gt; fitShifted(double[][] x, double[] y, int feature, double shift) {
-<span class="fc" id="L107">        List&lt;Column&gt; inputs = rawColumns(x, feature);</span>
-<span class="fc bfc" id="L108" title="All 2 branches covered.">        boolean reflected = Arrays.stream(x).allMatch(row -&gt; row[feature] + shift &lt;= 0);</span>
-<span class="fc bfc" id="L109" title="All 2 branches covered.">        String value = &quot;(x&quot; + feature + (shift &lt; 0 ? &quot;-&quot; : &quot;+&quot;) + Math.abs(shift) + &quot;)&quot;;</span>
-<span class="fc bfc" id="L110" title="All 2 branches covered.">        Factor shifted = reflected</span>
-<span class="fc" id="L111">                ? new Factor(&quot;(-&quot; + value + &quot;)&quot;, 4, row -&gt; -(row[feature] + shift))</span>
-<span class="fc" id="L112">                : new Factor(value, 3, row -&gt; row[feature] + shift);</span>
-<span class="fc" id="L113">        List&lt;EquationModel&gt; result = new ArrayList&lt;&gt;(1);</span>
-<span class="fc" id="L114">        fitExtra(inputs, shifted, x, y, result);</span>
-<span class="fc bfc" id="L115" title="All 2 branches covered.">        if (result.isEmpty()) return List.of();</span>
-<span class="fc" id="L116">        EquationModel fitted = result.getFirst();</span>
-<span class="fc" id="L117">        return List.of(new EquationModel(&quot;learned_shift_power_product&quot;, fitted.expression(),</span>
-<span class="fc" id="L118">                fitted.complexity(), fitted.fittedParameterCount() + 1, fitted.evaluator()));</span>
+<span class="fc" id="L129">        List&lt;Column&gt; inputs = rawColumns(x, feature);</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">        boolean reflected = Arrays.stream(x).allMatch(row -&gt; row[feature] + shift &lt;= 0);</span>
+<span class="fc bfc" id="L131" title="All 2 branches covered.">        String value = &quot;(x&quot; + feature + (shift &lt; 0 ? &quot;-&quot; : &quot;+&quot;) + Math.abs(shift) + &quot;)&quot;;</span>
+<span class="fc bfc" id="L132" title="All 2 branches covered.">        Factor shifted = reflected</span>
+<span class="fc" id="L133">                ? new Factor(&quot;(-&quot; + value + &quot;)&quot;, 4, row -&gt; -(row[feature] + shift))</span>
+<span class="fc" id="L134">                : new Factor(value, 3, row -&gt; row[feature] + shift);</span>
+<span class="fc" id="L135">        List&lt;EquationModel&gt; result = new ArrayList&lt;&gt;(1);</span>
+<span class="fc" id="L136">        fitExtra(inputs, shifted, x, y, result, false);</span>
+<span class="fc bfc" id="L137" title="All 2 branches covered.">        if (result.isEmpty()) return List.of();</span>
+<span class="fc" id="L138">        EquationModel fitted = result.getFirst();</span>
+<span class="fc" id="L139">        return List.of(new EquationModel(&quot;learned_shift_power_product&quot;, fitted.expression(),</span>
+<span class="fc" id="L140">                fitted.complexity(), fitted.fittedParameterCount() + 1, fitted.evaluator()));</span>
     }
 
-<span class="fc" id="L121">    record Factor(String text, int complexity, ToDoubleFunction&lt;double[]&gt; value) { }</span>
+<span class="fc" id="L143">    record Factor(String text, int complexity, ToDoubleFunction&lt;double[]&gt; value) { }</span>
 
-<span class="fc" id="L123">    private record Column(Factor factor, double[] values, double[] logs) {</span>
+<span class="fc" id="L145">    private record Column(Factor factor, double[] values, double[] logs) {</span>
         Column(Factor factor, double[][] x) {
-<span class="fc" id="L125">            this(factor, new double[x.length], new double[x.length]);</span>
-<span class="fc bfc" id="L126" title="All 2 branches covered.">            for (int i = 0; i &lt; x.length; i++) {</span>
-<span class="fc" id="L127">                values[i] = factor.value.applyAsDouble(x[i]);</span>
-<span class="fc" id="L128">                logs[i] = Math.log(Math.abs(values[i]));</span>
+<span class="fc" id="L147">            this(factor, new double[x.length], new double[x.length]);</span>
+<span class="fc bfc" id="L148" title="All 2 branches covered.">            for (int i = 0; i &lt; x.length; i++) {</span>
+<span class="fc" id="L149">                values[i] = factor.value.applyAsDouble(x[i]);</span>
+<span class="fc" id="L150">                logs[i] = Math.log(Math.abs(values[i]));</span>
             }
-<span class="fc" id="L130">        }</span>
+<span class="fc" id="L152">        }</span>
 
         boolean variesInMagnitude() {
-<span class="fc" id="L133">            double first = Double.NaN;</span>
-<span class="fc bfc" id="L134" title="All 2 branches covered.">            for (double value : logs) {</span>
-<span class="fc bfc" id="L135" title="All 2 branches covered.">                if (Double.isFinite(value)) {</span>
-<span class="fc bfc" id="L136" title="All 4 branches covered.">                    if (Double.isFinite(first) &amp;&amp; first != value) {</span>
-<span class="fc" id="L137">                        return true;</span>
+<span class="fc" id="L155">            double first = Double.NaN;</span>
+<span class="fc bfc" id="L156" title="All 2 branches covered.">            for (double value : logs) {</span>
+<span class="fc bfc" id="L157" title="All 2 branches covered.">                if (Double.isFinite(value)) {</span>
+<span class="fc bfc" id="L158" title="All 4 branches covered.">                    if (Double.isFinite(first) &amp;&amp; first != value) {</span>
+<span class="fc" id="L159">                        return true;</span>
                     }
-<span class="fc" id="L139">                    first = value;</span>
+<span class="fc" id="L161">                    first = value;</span>
                 }
             }
-<span class="fc" id="L142">            return false;</span>
+<span class="fc" id="L164">            return false;</span>
         }
     }
 
     private static void fitExtra(List&lt;Column&gt; inputs, Factor factor, double[][] x, double[] y,
-                                 List&lt;EquationModel&gt; models) {
-<span class="fc" id="L148">        Column extra = new Column(factor, x);</span>
-<span class="fc bfc" id="L149" title="All 2 branches covered.">        if (extra.variesInMagnitude()) {</span>
-<span class="fc" id="L150">            inputs.add(extra);</span>
-<span class="fc" id="L151">            fitConfiguration(inputs, y, true, models);</span>
-<span class="fc" id="L152">            inputs.removeLast();</span>
+                                 List&lt;EquationModel&gt; models, boolean rational) {
+<span class="fc" id="L170">        Column extra = new Column(factor, x);</span>
+<span class="fc bfc" id="L171" title="All 2 branches covered.">        if (extra.variesInMagnitude()) {</span>
+<span class="fc" id="L172">            inputs.add(extra);</span>
+<span class="fc" id="L173">            fitConfiguration(inputs, y, true, models, rational);</span>
+<span class="fc" id="L174">            inputs.removeLast();</span>
         }
-<span class="fc" id="L154">    }</span>
+<span class="fc" id="L176">    }</span>
 
     private static void fitConfiguration(List&lt;Column&gt; columns, double[] y, boolean composed,
-                                         List&lt;EquationModel&gt; models) {
-<span class="fc" id="L158">        double[] powers = fitPowers(columns, y);</span>
-<span class="fc bfc" id="L159" title="All 6 branches covered.">        if (powers == null || composed &amp;&amp; powers[powers.length - 1] == 0</span>
-<span class="pc bpc" id="L160" title="1 of 4 branches missed.">                || Arrays.stream(powers).allMatch(p -&gt; p == 0)) {</span>
-<span class="fc" id="L161">            return;</span>
+                                         List&lt;EquationModel&gt; models, boolean rational) {
+<span class="fc" id="L180">        double[] powers = fitPowers(columns, y);</span>
+<span class="fc bfc" id="L181" title="All 2 branches covered.">        if (powers == null) return;</span>
+<span class="pc bpc" id="L182" title="1 of 2 branches missed.">        if (!rational) {</span>
+<span class="fc" id="L183">            addCandidate(columns, y, powers, composed, false, models);</span>
+<span class="fc" id="L184">            return;</span>
         }
-<span class="fc" id="L163">        double coefficient = signedCoefficient(columns, powers, y);</span>
-<span class="pc bpc" id="L164" title="1 of 4 branches missed.">        if (Double.isFinite(coefficient) &amp;&amp; coefficient != 0) {</span>
-<span class="fc" id="L165">            models.add(model(columns, powers, coefficient, composed));</span>
+<span class="nc" id="L186">        double[] previous = null;</span>
+<span class="nc bnc" id="L187" title="All 2 branches missed.">        for (double tolerance : new double[] {0.002, 0.025}) {</span>
+<span class="nc" id="L188">            double[] rounded = Arrays.stream(powers).map(v -&gt; simplePower(v, tolerance)).toArray();</span>
+<span class="nc bnc" id="L189" title="All 2 branches missed.">            if (Arrays.equals(previous, rounded)) continue;</span>
+<span class="nc" id="L190">            previous = rounded;</span>
+<span class="nc bnc" id="L191" title="All 6 branches missed.">            if (Arrays.equals(powers, rounded) &amp;&amp; Arrays.stream(rounded).noneMatch(v -&gt; oddDenominator(v) &gt; 1)) continue;</span>
+<span class="nc" id="L192">            addCandidate(columns, y, rounded, composed, true, models);</span>
         }
-<span class="fc" id="L167">    }</span>
+<span class="nc" id="L194">    }</span>
+
+    private static void addCandidate(List&lt;Column&gt; columns, double[] y, double[] powers, boolean composed,
+                                     boolean rational, List&lt;EquationModel&gt; models) {
+<span class="pc bpc" id="L198" title="1 of 8 branches missed.">        if (composed &amp;&amp; powers[powers.length - 1] == 0 || Arrays.stream(powers).allMatch(p -&gt; p == 0)) return;</span>
+<span class="fc" id="L199">        int[] parity = new int[powers.length];</span>
+<span class="fc bfc" id="L200" title="All 2 branches covered.">        for (int i = 0; i &lt; powers.length; i++) {</span>
+<span class="pc bpc" id="L201" title="1 of 2 branches missed.">            int denominator = rational ? oddDenominator(powers[i]) : 0;</span>
+<span class="fc bfc" id="L202" title="All 2 branches covered.">            if (powers[i] == Math.rint(powers[i])) denominator = 1;</span>
+<span class="fc bfc" id="L203" title="All 2 branches covered.">            parity[i] = denominator == 0 ? -1 : (int) Math.rint(powers[i] * denominator) &amp; 1;</span>
+        }
+<span class="fc" id="L205">        double coefficient = signedCoefficient(columns, powers, parity, y);</span>
+<span class="pc bpc" id="L206" title="1 of 4 branches missed.">        if (Double.isFinite(coefficient) &amp;&amp; coefficient != 0) {</span>
+<span class="fc" id="L207">            models.add(model(columns, powers, parity, coefficient, composed, rational));</span>
+        }
+<span class="fc" id="L209">    }</span>
 
     private static double[] fitPowers(List&lt;Column&gt; columns, double[] y) {
-<span class="fc" id="L170">        int[] rows = new int[y.length];</span>
-<span class="fc" id="L171">        int count = 0;</span>
-<span class="fc bfc" id="L172" title="All 2 branches covered.">        for (int i = 0; i &lt; y.length; i++) {</span>
-<span class="fc bfc" id="L173" title="All 2 branches covered.">            if (usableRow(columns, y, i)) {</span>
-<span class="fc" id="L174">                rows[count++] = i;</span>
+<span class="fc" id="L212">        int[] rows = new int[y.length];</span>
+<span class="fc" id="L213">        int count = 0;</span>
+<span class="fc bfc" id="L214" title="All 2 branches covered.">        for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="fc bfc" id="L215" title="All 2 branches covered.">            if (usableRow(columns, y, i)) {</span>
+<span class="fc" id="L216">                rows[count++] = i;</span>
             }
         }
-<span class="fc bfc" id="L177" title="All 2 branches covered.">        if (count &lt; Math.max(4, columns.size() + 2)) {</span>
-<span class="fc" id="L178">            return null;</span>
+<span class="fc bfc" id="L219" title="All 2 branches covered.">        if (count &lt; Math.max(4, columns.size() + 2)) {</span>
+<span class="fc" id="L220">            return null;</span>
         }
-<span class="fc" id="L180">        double[][] design = new double[columns.size()][count];</span>
-<span class="fc" id="L181">        double[] target = new double[count];</span>
-<span class="fc bfc" id="L182" title="All 2 branches covered.">        for (int r = 0; r &lt; count; r++) {</span>
-<span class="fc" id="L183">            target[r] = Math.log(Math.abs(y[rows[r]]));</span>
-<span class="fc bfc" id="L184" title="All 2 branches covered.">            for (int c = 0; c &lt; columns.size(); c++) {</span>
-<span class="fc" id="L185">                design[c][r] = columns.get(c).logs[rows[r]];</span>
+<span class="fc" id="L222">        double[][] design = new double[columns.size()][count];</span>
+<span class="fc" id="L223">        double[] target = new double[count];</span>
+<span class="fc bfc" id="L224" title="All 2 branches covered.">        for (int r = 0; r &lt; count; r++) {</span>
+<span class="fc" id="L225">            target[r] = Math.log(Math.abs(y[rows[r]]));</span>
+<span class="fc bfc" id="L226" title="All 2 branches covered.">            for (int c = 0; c &lt; columns.size(); c++) {</span>
+<span class="fc" id="L227">                design[c][r] = columns.get(c).logs[rows[r]];</span>
             }
         }
-<span class="fc" id="L188">        double[] powers = CenteredLeastSquares.solve(design, target);</span>
-<span class="fc bfc" id="L189" title="All 2 branches covered.">        for (int i = 0; i &lt; powers.length; i++) {</span>
-<span class="fc" id="L190">            powers[i] = simplePower(powers[i]);</span>
-<span class="pc bpc" id="L191" title="1 of 4 branches missed.">            if (!Double.isFinite(powers[i]) || Math.abs(powers[i]) &gt; MAX_ABS_EXPONENT) {</span>
-<span class="fc" id="L192">                return null;</span>
+<span class="fc" id="L230">        double[] powers = CenteredLeastSquares.solve(design, target);</span>
+<span class="fc bfc" id="L231" title="All 2 branches covered.">        for (int i = 0; i &lt; powers.length; i++) {</span>
+<span class="fc" id="L232">            powers[i] = simplePower(powers[i], SIMPLE_POWER_TOLERANCE);</span>
+<span class="pc bpc" id="L233" title="1 of 4 branches missed.">            if (!Double.isFinite(powers[i]) || Math.abs(powers[i]) &gt; MAX_ABS_EXPONENT) {</span>
+<span class="fc" id="L234">                return null;</span>
             }
         }
-<span class="fc" id="L195">        return powers;</span>
+<span class="fc" id="L237">        return powers;</span>
     }
 
     private static boolean usableRow(List&lt;Column&gt; columns, double[] y, int row) {
-<span class="fc bfc" id="L199" title="All 2 branches covered.">        if (y[row] == 0) {</span>
-<span class="fc" id="L200">            return false;</span>
+<span class="fc bfc" id="L241" title="All 2 branches covered.">        if (y[row] == 0) {</span>
+<span class="fc" id="L242">            return false;</span>
         }
-<span class="fc bfc" id="L202" title="All 2 branches covered.">        for (Column col : columns) {</span>
-<span class="fc bfc" id="L203" title="All 2 branches covered.">            if (!Double.isFinite(col.logs[row])) {</span>
-<span class="fc" id="L204">                return false;</span>
+<span class="fc bfc" id="L244" title="All 2 branches covered.">        for (Column col : columns) {</span>
+<span class="fc bfc" id="L245" title="All 2 branches covered.">            if (!Double.isFinite(col.logs[row])) {</span>
+<span class="fc" id="L246">                return false;</span>
             }
-<span class="fc" id="L206">        }</span>
-<span class="fc" id="L207">        return true;</span>
+<span class="fc" id="L248">        }</span>
+<span class="fc" id="L249">        return true;</span>
     }
 
     private static boolean writeSignedLog(List&lt;Column&gt; columns, double[] powers, int row,
-                                          int[] signs, double[] magnitudes) {
-<span class="fc" id="L212">        int sign = 1;</span>
-<span class="fc" id="L213">        double log = 0;</span>
-<span class="fc bfc" id="L214" title="All 2 branches covered.">        for (int c = 0; c &lt; powers.length; c++) {</span>
-<span class="fc bfc" id="L215" title="All 2 branches covered.">            if (powers[c] == 0) {</span>
-<span class="fc" id="L216">                continue;</span>
+                                          int[] parity, int[] signs, double[] magnitudes) {
+<span class="fc" id="L254">        int sign = 1;</span>
+<span class="fc" id="L255">        double log = 0;</span>
+<span class="fc bfc" id="L256" title="All 2 branches covered.">        for (int c = 0; c &lt; powers.length; c++) {</span>
+<span class="fc bfc" id="L257" title="All 2 branches covered.">            if (powers[c] == 0) {</span>
+<span class="fc" id="L258">                continue;</span>
             }
-<span class="fc" id="L218">            Column col = columns.get(c);</span>
-<span class="fc" id="L219">            double base = col.values[row];</span>
-<span class="pc bpc" id="L220" title="1 of 10 branches missed.">            if (!Double.isFinite(base) || base &lt; 0 &amp;&amp; powers[c] != Math.rint(powers[c])</span>
+<span class="fc" id="L260">            Column col = columns.get(c);</span>
+<span class="fc" id="L261">            double base = col.values[row];</span>
+<span class="pc bpc" id="L262" title="1 of 10 branches missed.">            if (!Double.isFinite(base) || base &lt; 0 &amp;&amp; parity[c] &lt; 0</span>
                     || base == 0 &amp;&amp; powers[c] &lt; 0) {
-<span class="fc" id="L222">                return false;</span>
+<span class="fc" id="L264">                return false;</span>
             }
-<span class="pc bpc" id="L224" title="1 of 4 branches missed.">            if (base &lt; 0 &amp;&amp; ((int) powers[c] &amp; 1) != 0) {</span>
-<span class="fc" id="L225">                sign = -sign;</span>
+<span class="pc bpc" id="L266" title="1 of 4 branches missed.">            if (base &lt; 0 &amp;&amp; parity[c] == 1) {</span>
+<span class="fc" id="L267">                sign = -sign;</span>
             }
-<span class="fc" id="L227">            log += powers[c] * col.logs[row];</span>
+<span class="fc" id="L269">            log += powers[c] * col.logs[row];</span>
         }
-<span class="fc" id="L229">        signs[row] = sign;</span>
-<span class="fc" id="L230">        magnitudes[row] = log;</span>
-<span class="fc" id="L231">        return true;</span>
+<span class="fc" id="L271">        signs[row] = sign;</span>
+<span class="fc" id="L272">        magnitudes[row] = log;</span>
+<span class="fc" id="L273">        return true;</span>
     }
 
-    private static double signedCoefficient(List&lt;Column&gt; columns, double[] powers, double[] y) {
+    private static double signedCoefficient(List&lt;Column&gt; columns, double[] powers, int[] parity, double[] y) {
         // Zeros excluded from the logarithmic fit still participate in the signed coefficient fit.
-<span class="fc" id="L236">        double[] magnitudes = new double[y.length];</span>
-<span class="fc" id="L237">        int[] signs = new int[y.length];</span>
-<span class="fc" id="L238">        double maxLog = Double.NEGATIVE_INFINITY;</span>
-<span class="fc" id="L239">        double maxY = 0;</span>
-<span class="fc bfc" id="L240" title="All 2 branches covered.">        for (int r = 0; r &lt; y.length; r++) {</span>
-<span class="fc bfc" id="L241" title="All 2 branches covered.">            if (!writeSignedLog(columns, powers, r, signs, magnitudes)) {</span>
-<span class="fc" id="L242">                return Double.NaN;</span>
+<span class="fc" id="L278">        double[] magnitudes = new double[y.length];</span>
+<span class="fc" id="L279">        int[] signs = new int[y.length];</span>
+<span class="fc" id="L280">        double maxLog = Double.NEGATIVE_INFINITY;</span>
+<span class="fc" id="L281">        double maxY = 0;</span>
+<span class="fc bfc" id="L282" title="All 2 branches covered.">        for (int r = 0; r &lt; y.length; r++) {</span>
+<span class="fc bfc" id="L283" title="All 2 branches covered.">            if (!writeSignedLog(columns, powers, r, parity, signs, magnitudes)) {</span>
+<span class="fc" id="L284">                return Double.NaN;</span>
             }
-<span class="fc" id="L244">            maxLog = Math.max(maxLog, magnitudes[r]);</span>
-<span class="fc" id="L245">            maxY = Math.max(maxY, Math.abs(y[r]));</span>
+<span class="fc" id="L286">            maxLog = Math.max(maxLog, magnitudes[r]);</span>
+<span class="fc" id="L287">            maxY = Math.max(maxY, Math.abs(y[r]));</span>
         }
-<span class="pc bpc" id="L247" title="2 of 4 branches missed.">        if (!Double.isFinite(maxLog) || maxY == 0) {</span>
-<span class="nc" id="L248">            return Double.NaN;</span>
+<span class="pc bpc" id="L289" title="2 of 4 branches missed.">        if (!Double.isFinite(maxLog) || maxY == 0) {</span>
+<span class="nc" id="L290">            return Double.NaN;</span>
         }
-<span class="fc" id="L250">        double numerator = 0;</span>
-<span class="fc" id="L251">        double denominator = 0;</span>
-<span class="fc bfc" id="L252" title="All 2 branches covered.">        for (int i = 0; i &lt; y.length; i++) {</span>
-<span class="fc" id="L253">            double basis = signs[i] * Math.exp(magnitudes[i] - maxLog);</span>
-<span class="fc" id="L254">            numerator += basis * (y[i] / maxY);</span>
-<span class="fc" id="L255">            denominator += basis * basis;</span>
+<span class="fc" id="L292">        double numerator = 0;</span>
+<span class="fc" id="L293">        double denominator = 0;</span>
+<span class="fc bfc" id="L294" title="All 2 branches covered.">        for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="fc" id="L295">            double basis = signs[i] * Math.exp(magnitudes[i] - maxLog);</span>
+<span class="fc" id="L296">            numerator += basis * (y[i] / maxY);</span>
+<span class="fc" id="L297">            denominator += basis * basis;</span>
         }
-<span class="fc" id="L257">        double slope = numerator / denominator;</span>
-<span class="fc" id="L258">        return Math.copySign(Math.exp(Math.log(Math.abs(slope)) + Math.log(maxY) - maxLog), slope);</span>
+<span class="fc" id="L299">        double slope = numerator / denominator;</span>
+<span class="fc" id="L300">        return Math.copySign(Math.exp(Math.log(Math.abs(slope)) + Math.log(maxY) - maxLog), slope);</span>
     }
 
-    private static double simplePower(double p) {
-<span class="fc bfc" id="L262" title="All 2 branches covered.">        for (int denominator = 1; denominator &lt;= 6; denominator++) {</span>
-<span class="fc" id="L263">            double fraction = Math.rint(p * denominator) / denominator;</span>
-<span class="fc bfc" id="L264" title="All 2 branches covered.">            if (Math.abs(p - fraction) &lt;= SIMPLE_POWER_TOLERANCE) {</span>
-<span class="fc" id="L265">                return fraction;</span>
+    private static double simplePower(double p, double tolerance) {
+<span class="fc bfc" id="L304" title="All 2 branches covered.">        for (int denominator = 1; denominator &lt;= 6; denominator++) {</span>
+<span class="fc" id="L305">            double fraction = Math.rint(p * denominator) / denominator;</span>
+<span class="fc bfc" id="L306" title="All 2 branches covered.">            if (Math.abs(p - fraction) &lt;= tolerance) {</span>
+<span class="fc" id="L307">                return fraction;</span>
             }
         }
-<span class="fc" id="L268">        return p;</span>
+<span class="fc" id="L310">        return p;</span>
+    }
+
+    /** Only odd reduced denominators have a real extension to negative inputs. */
+    private static int oddDenominator(double power) {
+<span class="nc bnc" id="L315" title="All 2 branches missed.">        for (int denominator = 1; denominator &lt;= 5; denominator += 2) {</span>
+<span class="nc bnc" id="L316" title="All 2 branches missed.">            if (power == Math.rint(power * denominator) / denominator) return denominator;</span>
+        }
+<span class="nc" id="L318">        return 0;</span>
     }
 
     private static boolean isDiscretePower(double power) {
-<span class="fc bfc" id="L272" title="All 2 branches covered.">        for (int denominator = 1; denominator &lt;= 6; denominator++) {</span>
-<span class="fc bfc" id="L273" title="All 2 branches covered.">            if (power == Math.rint(power * denominator) / denominator) return true;</span>
+<span class="fc bfc" id="L322" title="All 2 branches covered.">        for (int denominator = 1; denominator &lt;= 6; denominator++) {</span>
+<span class="fc bfc" id="L323" title="All 2 branches covered.">            if (power == Math.rint(power * denominator) / denominator) return true;</span>
         }
-<span class="fc" id="L275">        return false;</span>
+<span class="fc" id="L325">        return false;</span>
     }
 
-<span class="fc" id="L278">    private record PoweredFactor(Factor base, double exponent) { }</span>
+<span class="fc" id="L328">    private record PoweredFactor(Factor base, double exponent, int parity) { }</span>
 
-    private static EquationModel model(List&lt;Column&gt; columns, double[] powers, double coefficient, boolean composed) {
-<span class="fc" id="L281">        List&lt;PoweredFactor&gt; factors = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L282">        StringBuilder text = new StringBuilder(Double.toString(coefficient));</span>
-<span class="fc" id="L283">        int complexity = 1;</span>
-<span class="fc" id="L284">        int parameters = 1; // Multiplicative scale.</span>
-<span class="fc bfc" id="L285" title="All 2 branches covered.">        for (int c = 0; c &lt; columns.size(); c++) {</span>
-<span class="fc bfc" id="L286" title="All 2 branches covered.">            if (powers[c] == 0) {</span>
-<span class="fc" id="L287">                continue;</span>
+    private static EquationModel model(List&lt;Column&gt; columns, double[] powers, int[] parity, double coefficient,
+                                       boolean composed, boolean rational) {
+<span class="fc" id="L332">        List&lt;PoweredFactor&gt; factors = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L333">        StringBuilder text = new StringBuilder(Double.toString(coefficient));</span>
+<span class="fc" id="L334">        int complexity = 1;</span>
+<span class="fc" id="L335">        int parameters = 1; // Multiplicative scale.</span>
+<span class="fc bfc" id="L336" title="All 2 branches covered.">        for (int c = 0; c &lt; columns.size(); c++) {</span>
+<span class="fc bfc" id="L337" title="All 2 branches covered.">            if (powers[c] == 0) {</span>
+<span class="fc" id="L338">                continue;</span>
             }
-<span class="fc bfc" id="L289" title="All 2 branches covered.">            if (!isDiscretePower(powers[c])) parameters++;</span>
-<span class="fc" id="L290">            Factor factor = columns.get(c).factor;</span>
-<span class="fc" id="L291">            factors.add(new PoweredFactor(factor, powers[c]));</span>
-<span class="fc" id="L292">            text.append('*').append(factor.text);</span>
-<span class="fc" id="L293">            complexity += 1 + factor.complexity;</span>
-<span class="fc bfc" id="L294" title="All 2 branches covered.">            if (powers[c] != 1) {</span>
-<span class="fc" id="L295">                text.append(&quot;**(&quot;).append(powers[c]).append(')');</span>
-<span class="fc" id="L296">                complexity += 2;</span>
+<span class="fc bfc" id="L340" title="All 2 branches covered.">            if (!isDiscretePower(powers[c])) parameters++;</span>
+<span class="fc" id="L341">            Factor factor = columns.get(c).factor;</span>
+<span class="fc" id="L342">            factors.add(new PoweredFactor(factor, powers[c], parity[c]));</span>
+<span class="pc bpc" id="L343" title="1 of 2 branches missed.">            int denominator = rational ? oddDenominator(powers[c]) : 0;</span>
+<span class="pc bpc" id="L344" title="1 of 2 branches missed.">            if (denominator &gt; 1) {</span>
+<span class="nc bnc" id="L345" title="All 2 branches missed.">                if (parity[c] == 1) {</span>
+<span class="nc" id="L346">                    text.append(&quot;*sign(&quot;).append(factor.text).append(')');</span>
+<span class="nc" id="L347">                    complexity += 2 + factor.complexity;</span>
+                }
+<span class="nc" id="L349">                text.append(&quot;*Abs(&quot;).append(factor.text).append(&quot;)**(&quot;)</span>
+<span class="nc" id="L350">                        .append((int) Math.rint(powers[c] * denominator)).append('/').append(denominator).append(')');</span>
+<span class="nc" id="L351">                complexity += 5 + factor.complexity;</span>
+<span class="nc" id="L352">                continue;</span>
+            }
+<span class="fc" id="L354">            text.append('*').append(factor.text);</span>
+<span class="fc" id="L355">            complexity += 1 + factor.complexity;</span>
+<span class="fc bfc" id="L356" title="All 2 branches covered.">            if (powers[c] != 1) {</span>
+<span class="fc" id="L357">                text.append(&quot;**(&quot;).append(powers[c]).append(')');</span>
+<span class="fc" id="L358">                complexity += 2;</span>
             }
         }
-<span class="fc bfc" id="L299" title="All 2 branches covered.">        String family = composed ? &quot;composed_power_product&quot; : &quot;power_product&quot;;</span>
-<span class="fc" id="L300">        return new EquationModel(family, text.toString(), complexity, parameters, row -&gt; predict(factors, coefficient, row));</span>
+<span class="fc bfc" id="L361" title="All 2 branches covered.">        String family = composed ? &quot;composed_power_product&quot; : &quot;power_product&quot;;</span>
+<span class="pc bpc" id="L362" title="1 of 2 branches missed.">        return new EquationModel(rational ? &quot;simple_&quot; + family : family, text.toString(), complexity,</span>
+<span class="fc" id="L363">                parameters, row -&gt; predict(factors, coefficient, row));</span>
     }
 
     private static double predict(List&lt;PoweredFactor&gt; factors, double coefficient, double[] row) {
-<span class="fc bfc" id="L304" title="All 2 branches covered.">        int sign = coefficient &lt; 0 ? -1 : 1;</span>
-<span class="fc" id="L305">        double log = Math.log(Math.abs(coefficient));</span>
-<span class="fc bfc" id="L306" title="All 2 branches covered.">        for (PoweredFactor factor : factors) {</span>
-<span class="fc" id="L307">            double base = factor.base.value.applyAsDouble(row);</span>
-<span class="fc" id="L308">            double p = factor.exponent;</span>
-<span class="pc bpc" id="L309" title="1 of 10 branches missed.">            if (!Double.isFinite(base) || base == 0 &amp;&amp; p &lt; 0 || base &lt; 0 &amp;&amp; p != Math.rint(p)) {</span>
-<span class="fc" id="L310">                return Double.NaN;</span>
+<span class="fc bfc" id="L367" title="All 2 branches covered.">        int sign = coefficient &lt; 0 ? -1 : 1;</span>
+<span class="fc" id="L368">        double log = Math.log(Math.abs(coefficient));</span>
+<span class="fc bfc" id="L369" title="All 2 branches covered.">        for (PoweredFactor factor : factors) {</span>
+<span class="fc" id="L370">            double base = factor.base.value.applyAsDouble(row);</span>
+<span class="fc" id="L371">            double p = factor.exponent;</span>
+<span class="pc bpc" id="L372" title="1 of 10 branches missed.">            if (!Double.isFinite(base) || base == 0 &amp;&amp; p &lt; 0 || base &lt; 0 &amp;&amp; factor.parity &lt; 0) {</span>
+<span class="fc" id="L373">                return Double.NaN;</span>
             }
-<span class="pc bpc" id="L312" title="1 of 4 branches missed.">            if (base &lt; 0 &amp;&amp; ((int) p &amp; 1) != 0) {</span>
-<span class="fc" id="L313">                sign = -sign;</span>
+<span class="pc bpc" id="L375" title="1 of 4 branches missed.">            if (base &lt; 0 &amp;&amp; factor.parity == 1) {</span>
+<span class="fc" id="L376">                sign = -sign;</span>
             }
-<span class="fc" id="L315">            log += p * Math.log(Math.abs(base));</span>
-<span class="fc" id="L316">        }</span>
-<span class="fc" id="L317">        return sign * Math.exp(log);</span>
+<span class="fc" id="L378">            log += p * Math.log(Math.abs(base));</span>
+<span class="fc" id="L379">        }</span>
+<span class="fc" id="L380">        return sign * Math.exp(log);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

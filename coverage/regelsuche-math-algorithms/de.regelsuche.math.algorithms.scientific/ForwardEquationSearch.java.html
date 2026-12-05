@@ -9,6 +9,7 @@ import java.util.BitSet;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.function.Supplier;
 
 /** Forward least squares on fit rows. The returned models are in growth order, including the mean. */
 final class ForwardEquationSearch {
@@ -17,197 +18,216 @@ final class ForwardEquationSearch {
     private static final double RANK_TOLERANCE_SQUARED = 1e-20;
     private static final String FAMILY = &quot;forward_additive&quot;;
 
-<span class="fc" id="L20">    record Stage(int terms, EquationModel model) {}</span>
-<span class="fc" id="L21">    record Fit(List&lt;EquationModel&gt; path, List&lt;Stage&gt; alternatives) {}</span>
+<span class="fc" id="L21">    record Stage(int terms, EquationModel model) {}</span>
+<span class="fc" id="L22">    record Fit(List&lt;EquationModel&gt; path, List&lt;Stage&gt; alternatives) {}</span>
 
     private ForwardEquationSearch() {}
 
     static List&lt;EquationModel&gt; fit(double[][] x, double[] y) {
-<span class="fc" id="L26">        return fit(x, y, DEFAULT_TARGET_NMSE, MAX_TERMS);</span>
+<span class="fc" id="L27">        return fit(x, y, DEFAULT_TARGET_NMSE, MAX_TERMS);</span>
     }
 
     static List&lt;EquationModel&gt; fit(double[][] x, double[] y, double targetNmse, int maxTerms) {
-<span class="fc" id="L30">        return fit(x, y, targetNmse, maxTerms, 1).path();</span>
+<span class="fc" id="L31">        return fit(x, y, targetNmse, maxTerms, 1).path();</span>
     }
 
     static Fit fit(double[][] x, double[] y, double targetNmse, int maxTerms, int beamWidth) {
-<span class="fc" id="L34">        double magnitude = Arrays.stream(y).map(Math::abs).max().orElseThrow();</span>
-<span class="pc bpc" id="L35" title="1 of 2 branches missed.">        double mean = magnitude == 0 ? 0 : magnitude * Arrays.stream(y).map(v -&gt; v / magnitude).average().orElseThrow();</span>
-<span class="fc" id="L36">        var models = new ArrayList&lt;EquationModel&gt;();</span>
-<span class="fc" id="L37">        models.add(new EquationModel(FAMILY, Double.toString(mean), 1, 1, row -&gt; mean));</span>
-<span class="pc bpc" id="L38" title="3 of 8 branches missed.">        if (magnitude == 0 || maxTerms == 0 || y.length &lt; 12 || x[0].length &gt; 6) return new Fit(models, List.of());</span>
-
-<span class="fc" id="L40">        double[] residual = new double[y.length];</span>
-<span class="fc bfc" id="L41" title="All 2 branches covered.">        for (int i = 0; i &lt; y.length; i++) residual[i] = y[i] / magnitude - mean / magnitude;</span>
-<span class="fc" id="L42">        double loss = dot(residual, residual);</span>
-<span class="fc" id="L43">        double goal = targetNmse * loss;</span>
-<span class="fc bfc" id="L44" title="All 2 branches covered.">        if (loss &lt;= goal) return new Fit(models, List.of());</span>
-<span class="fc" id="L45">        var pool = directions(x);</span>
-<span class="pc bpc" id="L46" title="1 of 2 branches missed.">        if (pool.isEmpty()) return new Fit(models, List.of());</span>
-        // Gaussian BIC penalty for an extra coefficient and a multiplicity penalty for choosing its column.
-<span class="fc" id="L48">        double minFraction = -Math.expm1(-(Math.log(y.length) + 2 * Math.log(pool.size())) / y.length);</span>
-<span class="fc bfc" id="L49" title="All 2 branches covered.">        var initial = new Branch(new BitSet(), List.of(), beamWidth == 1 ? List.of() : copy(pool), residual, loss);</span>
-<span class="fc" id="L50">        var greedySets = new HashSet&lt;BitSet&gt;();</span>
-<span class="fc" id="L51">        var members = new BitSet();</span>
-<span class="fc" id="L52">        var support = new ArrayList&lt;Column&gt;();</span>
-<span class="fc bfc" id="L53" title="All 4 branches covered.">        while (support.size() &lt; maxTerms &amp;&amp; loss &gt; goal) {</span>
-<span class="fc" id="L54">            int best = next(pool, residual, loss * minFraction);</span>
-<span class="fc bfc" id="L55" title="All 2 branches covered.">            if (best &lt; 0) break;</span>
-<span class="fc" id="L56">            var chosen = pool.remove(best);</span>
-<span class="fc" id="L57">            support.add(chosen.column);</span>
-<span class="fc" id="L58">            var fitted = refit(support, y, magnitude, FAMILY);</span>
-<span class="fc" id="L59">            double[] updated = new double[y.length];</span>
-<span class="fc" id="L60">            double nextLoss = Double.POSITIVE_INFINITY;</span>
-<span class="pc bpc" id="L61" title="1 of 2 branches missed.">            if (fitted != null) {</span>
-<span class="fc" id="L62">                nextLoss = residuals(updated, fitted, x, y, magnitude);</span>
-            }
-<span class="pc bpc" id="L64" title="1 of 2 branches missed.">            if (!(nextLoss &lt; loss * (1 - minFraction))) {</span>
-<span class="nc" id="L65">                support.removeLast();</span>
-<span class="nc" id="L66">                continue;</span>
-            }
-<span class="fc" id="L68">            models.add(fitted);</span>
-<span class="fc bfc" id="L69" title="All 2 branches covered.">            if (beamWidth &gt; 1) {</span>
-<span class="fc" id="L70">                members.set(chosen.index);</span>
-<span class="fc" id="L71">                greedySets.add((BitSet) members.clone());</span>
-            }
-<span class="fc" id="L73">            residual = updated;</span>
-<span class="fc" id="L74">            loss = nextLoss;</span>
-<span class="fc" id="L75">            chosen.normalize();</span>
-<span class="fc bfc" id="L76" title="All 2 branches covered.">            for (var remaining : pool) remaining.projectOut(chosen.values);</span>
-<span class="fc" id="L77">        }</span>
-<span class="fc bfc" id="L78" title="All 2 branches covered.">        var alternatives = beamWidth == 1 ? List.&lt;Stage&gt;of()</span>
-<span class="fc" id="L79">                : alternatives(initial, greedySets, x, y, magnitude, goal, minFraction, maxTerms, beamWidth);</span>
-<span class="fc" id="L80">        return new Fit(models, alternatives);</span>
+<span class="fc" id="L35">        return fit(x, y, targetNmse, maxTerms, beamWidth, FAMILY, () -&gt; dictionary(x));</span>
     }
 
-<span class="fc" id="L83">    private record Branch(BitSet members, List&lt;Column&gt; support, List&lt;Direction&gt; pool, double[] residual, double loss) {}</span>
-<span class="fc" id="L84">    private record Addition(Branch parent, Direction term, double predictedLoss, int complexity) {}</span>
+    /** Grows a sparse sum from the supplied columns using the same residual and rank tests. */
+    static List&lt;EquationModel&gt; fitDictionary(double[][] x, double[] y, List&lt;Column&gt; columns, String family) {
+<span class="nc" id="L40">        return fitDictionary(x, y, columns, family, MAX_TERMS);</span>
+    }
+
+    static List&lt;EquationModel&gt; fitDictionary(double[][] x, double[] y, List&lt;Column&gt; columns, String family, int maxTerms) {
+<span class="fc" id="L44">        var path = fit(x, y, DEFAULT_TARGET_NMSE, maxTerms, 1, family, () -&gt; columns).path();</span>
+<span class="fc" id="L45">        return path.subList(1, path.size());</span>
+    }
+
+    private static Fit fit(double[][] x, double[] y, double targetNmse, int maxTerms, int beamWidth,
+                           String family, Supplier&lt;List&lt;Column&gt;&gt; dictionary) {
+<span class="fc" id="L50">        double magnitude = Arrays.stream(y).map(Math::abs).max().orElseThrow();</span>
+<span class="pc bpc" id="L51" title="1 of 2 branches missed.">        double mean = magnitude == 0 ? 0 : magnitude * Arrays.stream(y).map(v -&gt; v / magnitude).average().orElseThrow();</span>
+<span class="fc" id="L52">        var models = new ArrayList&lt;EquationModel&gt;();</span>
+<span class="fc" id="L53">        models.add(new EquationModel(family, Double.toString(mean), 1, 1, row -&gt; mean));</span>
+<span class="pc bpc" id="L54" title="3 of 8 branches missed.">        if (magnitude == 0 || maxTerms == 0 || y.length &lt; 12 || x[0].length &gt; 6) return new Fit(models, List.of());</span>
+
+<span class="fc" id="L56">        double[] residual = new double[y.length];</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">        for (int i = 0; i &lt; y.length; i++) residual[i] = y[i] / magnitude - mean / magnitude;</span>
+<span class="fc" id="L58">        double loss = dot(residual, residual);</span>
+<span class="fc" id="L59">        double goal = targetNmse * loss;</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        if (loss &lt;= goal) return new Fit(models, List.of());</span>
+<span class="fc" id="L61">        var pool = directions(dictionary.get());</span>
+<span class="pc bpc" id="L62" title="1 of 2 branches missed.">        if (pool.isEmpty()) return new Fit(models, List.of());</span>
+        // Gaussian BIC penalty for an extra coefficient and a multiplicity penalty for choosing its column.
+<span class="fc" id="L64">        double minFraction = -Math.expm1(-(Math.log(y.length) + 2 * Math.log(pool.size())) / y.length);</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">        var initial = new Branch(new BitSet(), List.of(), beamWidth == 1 ? List.of() : copy(pool), residual, loss);</span>
+<span class="fc" id="L66">        var greedySets = new HashSet&lt;BitSet&gt;();</span>
+<span class="fc" id="L67">        var members = new BitSet();</span>
+<span class="fc" id="L68">        var support = new ArrayList&lt;Column&gt;();</span>
+<span class="fc bfc" id="L69" title="All 4 branches covered.">        while (support.size() &lt; maxTerms &amp;&amp; loss &gt; goal) {</span>
+<span class="fc" id="L70">            int best = next(pool, residual, loss * minFraction);</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">            if (best &lt; 0) break;</span>
+<span class="fc" id="L72">            var chosen = pool.remove(best);</span>
+<span class="fc" id="L73">            support.add(chosen.column);</span>
+<span class="fc" id="L74">            var fitted = refit(support, y, magnitude, family);</span>
+<span class="fc" id="L75">            double[] updated = new double[y.length];</span>
+<span class="fc" id="L76">            double nextLoss = Double.POSITIVE_INFINITY;</span>
+<span class="pc bpc" id="L77" title="1 of 2 branches missed.">            if (fitted != null) {</span>
+<span class="fc" id="L78">                nextLoss = residuals(updated, fitted, x, y, magnitude);</span>
+            }
+<span class="pc bpc" id="L80" title="1 of 2 branches missed.">            if (!(nextLoss &lt; loss * (1 - minFraction))) {</span>
+<span class="nc" id="L81">                support.removeLast();</span>
+<span class="nc" id="L82">                continue;</span>
+            }
+<span class="fc" id="L84">            models.add(fitted);</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">            if (beamWidth &gt; 1) {</span>
+<span class="fc" id="L86">                members.set(chosen.index);</span>
+<span class="fc" id="L87">                greedySets.add((BitSet) members.clone());</span>
+            }
+<span class="fc" id="L89">            residual = updated;</span>
+<span class="fc" id="L90">            loss = nextLoss;</span>
+<span class="fc" id="L91">            chosen.normalize();</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">            for (var remaining : pool) remaining.projectOut(chosen.values);</span>
+<span class="fc" id="L93">        }</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">        var alternatives = beamWidth == 1 ? List.&lt;Stage&gt;of()</span>
+<span class="fc" id="L95">                : alternatives(initial, greedySets, x, y, magnitude, goal, minFraction, maxTerms, beamWidth);</span>
+<span class="fc" id="L96">        return new Fit(models, alternatives);</span>
+    }
+
+<span class="fc" id="L99">    private record Branch(BitSet members, List&lt;Column&gt; support, List&lt;Direction&gt; pool, double[] residual, double loss) {}</span>
+<span class="fc" id="L100">    private record Addition(Branch parent, Direction term, double predictedLoss, int complexity) {}</span>
 
     private static List&lt;Stage&gt; alternatives(Branch initial, HashSet&lt;BitSet&gt; greedySets, double[][] x,
             double[] y, double magnitude, double goal, double minFraction, int maxTerms, int width) {
-<span class="fc" id="L88">        var stages = new ArrayList&lt;Stage&gt;();</span>
-<span class="fc" id="L89">        List&lt;Branch&gt; active = List.of(initial);</span>
-<span class="fc bfc" id="L90" title="All 4 branches covered.">        for (int depth = 1; depth &lt;= maxTerms &amp;&amp; !active.isEmpty(); depth++) {</span>
-<span class="fc" id="L91">            var children = new ArrayList&lt;Branch&gt;();</span>
-<span class="fc" id="L92">            var retained = new HashSet&lt;BitSet&gt;();</span>
-<span class="fc bfc" id="L93" title="All 2 branches covered.">            for (var addition : rankedAdditions(active, minFraction)) {</span>
-<span class="fc" id="L94">                var parent = addition.parent;</span>
-<span class="fc" id="L95">                var members = (BitSet) parent.members.clone();</span>
-<span class="fc" id="L96">                members.set(addition.term.index);</span>
-<span class="pc bpc" id="L97" title="1 of 2 branches missed.">                if (retained.contains(members)) continue;</span>
-<span class="fc" id="L98">                var support = new ArrayList&lt;&gt;(parent.support);</span>
-<span class="fc" id="L99">                support.add(addition.term.column);</span>
-<span class="fc" id="L100">                var model = refit(support, y, magnitude, &quot;forward_beam&quot;);</span>
-<span class="pc bpc" id="L101" title="1 of 2 branches missed.">                if (model == null) continue;</span>
-<span class="fc" id="L102">                double[] residual = new double[y.length];</span>
-<span class="fc" id="L103">                double loss = residuals(residual, model, x, y, magnitude);</span>
-<span class="pc bpc" id="L104" title="1 of 2 branches missed.">                if (!(loss &lt; parent.loss * (1 - minFraction))) continue;</span>
-<span class="fc" id="L105">                retained.add(members);</span>
-<span class="fc bfc" id="L106" title="All 2 branches covered.">                if (!greedySets.contains(members)) stages.add(new Stage(depth, model));</span>
-<span class="fc bfc" id="L107" title="All 4 branches covered.">                if (loss &gt; goal &amp;&amp; depth &lt; maxTerms) {</span>
-<span class="fc" id="L108">                    children.add(new Branch(members, support, projectRemaining(addition), residual, loss));</span>
+<span class="fc" id="L104">        var stages = new ArrayList&lt;Stage&gt;();</span>
+<span class="fc" id="L105">        List&lt;Branch&gt; active = List.of(initial);</span>
+<span class="fc bfc" id="L106" title="All 4 branches covered.">        for (int depth = 1; depth &lt;= maxTerms &amp;&amp; !active.isEmpty(); depth++) {</span>
+<span class="fc" id="L107">            var children = new ArrayList&lt;Branch&gt;();</span>
+<span class="fc" id="L108">            var retained = new HashSet&lt;BitSet&gt;();</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">            for (var addition : rankedAdditions(active, minFraction)) {</span>
+<span class="fc" id="L110">                var parent = addition.parent;</span>
+<span class="fc" id="L111">                var members = (BitSet) parent.members.clone();</span>
+<span class="fc" id="L112">                members.set(addition.term.index);</span>
+<span class="pc bpc" id="L113" title="1 of 2 branches missed.">                if (retained.contains(members)) continue;</span>
+<span class="fc" id="L114">                var support = new ArrayList&lt;&gt;(parent.support);</span>
+<span class="fc" id="L115">                support.add(addition.term.column);</span>
+<span class="fc" id="L116">                var model = refit(support, y, magnitude, &quot;forward_beam&quot;);</span>
+<span class="pc bpc" id="L117" title="1 of 2 branches missed.">                if (model == null) continue;</span>
+<span class="fc" id="L118">                double[] residual = new double[y.length];</span>
+<span class="fc" id="L119">                double loss = residuals(residual, model, x, y, magnitude);</span>
+<span class="pc bpc" id="L120" title="1 of 2 branches missed.">                if (!(loss &lt; parent.loss * (1 - minFraction))) continue;</span>
+<span class="fc" id="L121">                retained.add(members);</span>
+<span class="fc bfc" id="L122" title="All 2 branches covered.">                if (!greedySets.contains(members)) stages.add(new Stage(depth, model));</span>
+<span class="fc bfc" id="L123" title="All 4 branches covered.">                if (loss &gt; goal &amp;&amp; depth &lt; maxTerms) {</span>
+<span class="fc" id="L124">                    children.add(new Branch(members, support, projectRemaining(addition), residual, loss));</span>
                 }
-<span class="fc bfc" id="L110" title="All 2 branches covered.">                if (retained.size() == width) break;</span>
-<span class="fc" id="L111">            }</span>
-<span class="fc" id="L112">            active = children;</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">                if (retained.size() == width) break;</span>
+<span class="fc" id="L127">            }</span>
+<span class="fc" id="L128">            active = children;</span>
         }
-<span class="fc" id="L114">        return stages;</span>
+<span class="fc" id="L130">        return stages;</span>
     }
 
     private static List&lt;Addition&gt; rankedAdditions(List&lt;Branch&gt; active, double minFraction) {
-<span class="fc" id="L118">        var proposals = new ArrayList&lt;Addition&gt;();</span>
-<span class="fc bfc" id="L119" title="All 2 branches covered.">        for (var parent : active) {</span>
-<span class="fc" id="L120">            int complexity = parent.support.stream().mapToInt(Column::complexity).sum();</span>
-<span class="fc bfc" id="L121" title="All 2 branches covered.">            for (var term : parent.pool) {</span>
-<span class="fc" id="L122">                double gain = term.gain(parent.residual);</span>
-<span class="fc bfc" id="L123" title="All 2 branches covered.">                if (gain &gt; parent.loss * minFraction) {</span>
-<span class="fc" id="L124">                    proposals.add(new Addition(parent, term, Math.max(0, parent.loss - gain),</span>
-<span class="fc" id="L125">                            complexity + term.column.complexity()));</span>
+<span class="fc" id="L134">        var proposals = new ArrayList&lt;Addition&gt;();</span>
+<span class="fc bfc" id="L135" title="All 2 branches covered.">        for (var parent : active) {</span>
+<span class="fc" id="L136">            int complexity = parent.support.stream().mapToInt(Column::complexity).sum();</span>
+<span class="fc bfc" id="L137" title="All 2 branches covered.">            for (var term : parent.pool) {</span>
+<span class="fc" id="L138">                double gain = term.gain(parent.residual);</span>
+<span class="fc bfc" id="L139" title="All 2 branches covered.">                if (gain &gt; parent.loss * minFraction) {</span>
+<span class="fc" id="L140">                    proposals.add(new Addition(parent, term, Math.max(0, parent.loss - gain),</span>
+<span class="fc" id="L141">                            complexity + term.column.complexity()));</span>
                 }
-<span class="fc" id="L127">            }</span>
-<span class="fc" id="L128">        }</span>
-<span class="fc" id="L129">        proposals.sort(Comparator.comparingDouble(Addition::predictedLoss).thenComparingInt(Addition::complexity));</span>
-<span class="fc" id="L130">        return proposals;</span>
+<span class="fc" id="L143">            }</span>
+<span class="fc" id="L144">        }</span>
+<span class="fc" id="L145">        proposals.sort(Comparator.comparingDouble(Addition::predictedLoss).thenComparingInt(Addition::complexity));</span>
+<span class="fc" id="L146">        return proposals;</span>
     }
 
     private static List&lt;Direction&gt; projectRemaining(Addition addition) {
-<span class="fc" id="L134">        var pivot = new Direction(addition.term);</span>
-<span class="fc" id="L135">        pivot.normalize();</span>
-<span class="fc" id="L136">        var pool = new ArrayList&lt;Direction&gt;();</span>
-<span class="fc bfc" id="L137" title="All 2 branches covered.">        for (var remaining : addition.parent.pool) {</span>
-<span class="fc bfc" id="L138" title="All 2 branches covered.">            if (remaining == addition.term) continue;</span>
-<span class="fc" id="L139">            var projected = new Direction(remaining);</span>
-<span class="fc" id="L140">            projected.projectOut(pivot.values);</span>
-<span class="fc" id="L141">            pool.add(projected);</span>
-<span class="fc" id="L142">        }</span>
-<span class="fc" id="L143">        return pool;</span>
+<span class="fc" id="L150">        var pivot = new Direction(addition.term);</span>
+<span class="fc" id="L151">        pivot.normalize();</span>
+<span class="fc" id="L152">        var pool = new ArrayList&lt;Direction&gt;();</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">        for (var remaining : addition.parent.pool) {</span>
+<span class="fc bfc" id="L154" title="All 2 branches covered.">            if (remaining == addition.term) continue;</span>
+<span class="fc" id="L155">            var projected = new Direction(remaining);</span>
+<span class="fc" id="L156">            projected.projectOut(pivot.values);</span>
+<span class="fc" id="L157">            pool.add(projected);</span>
+<span class="fc" id="L158">        }</span>
+<span class="fc" id="L159">        return pool;</span>
     }
 
     private static List&lt;Direction&gt; copy(List&lt;Direction&gt; pool) {
-<span class="fc" id="L147">        return pool.stream().map(Direction::new).toList();</span>
+<span class="fc" id="L163">        return pool.stream().map(Direction::new).toList();</span>
     }
 
     private static double residuals(double[] residual, EquationModel model, double[][] x, double[] y, double magnitude) {
-<span class="fc bfc" id="L151" title="All 2 branches covered.">        for (int i = 0; i &lt; y.length; i++) residual[i] = y[i] / magnitude - model.predict(x[i]) / magnitude;</span>
-<span class="fc" id="L152">        return dot(residual, residual);</span>
+<span class="fc bfc" id="L167" title="All 2 branches covered.">        for (int i = 0; i &lt; y.length; i++) residual[i] = y[i] / magnitude - model.predict(x[i]) / magnitude;</span>
+<span class="fc" id="L168">        return dot(residual, residual);</span>
     }
 
-    private static ArrayList&lt;Direction&gt; directions(double[][] x) {
-<span class="fc" id="L156">        List&lt;Column&gt; columns = SparseAdditiveSearch.fixedDictionary(x);</span>
-<span class="fc" id="L157">        var elementary = new ArrayList&lt;Factor&gt;();</span>
-<span class="fc bfc" id="L158" title="All 2 branches covered.">        for (int i = 0; i &lt; x[0].length; i++) {</span>
-<span class="fc" id="L159">            ElementaryFactors.addAxis(elementary, i);</span>
-<span class="pc bpc" id="L160" title="1 of 2 branches missed.">            if (x[0].length &lt;= 4) {</span>
-<span class="fc bfc" id="L161" title="All 2 branches covered.">                for (int j = i + 1; j &lt; x[0].length; j++) ElementaryFactors.addPair(elementary, i, j, true);</span>
+    private static List&lt;Column&gt; dictionary(double[][] x) {
+<span class="fc" id="L172">        List&lt;Column&gt; columns = SparseAdditiveSearch.fixedDictionary(x);</span>
+<span class="fc" id="L173">        var elementary = new ArrayList&lt;Factor&gt;();</span>
+<span class="fc bfc" id="L174" title="All 2 branches covered.">        for (int i = 0; i &lt; x[0].length; i++) {</span>
+<span class="fc" id="L175">            ElementaryFactors.addAxis(elementary, i);</span>
+<span class="pc bpc" id="L176" title="1 of 2 branches missed.">            if (x[0].length &lt;= 4) {</span>
+<span class="fc bfc" id="L177" title="All 2 branches covered.">                for (int j = i + 1; j &lt; x[0].length; j++) ElementaryFactors.addPair(elementary, i, j, true);</span>
             }
         }
-<span class="fc" id="L164">        var names = new HashSet&lt;String&gt;();</span>
-<span class="fc bfc" id="L165" title="All 2 branches covered.">        for (var column : columns) names.add(column.expression());</span>
-<span class="fc bfc" id="L166" title="All 2 branches covered.">        for (var factor : elementary) {</span>
-<span class="fc bfc" id="L167" title="All 2 branches covered.">            if (names.add(factor.text())) {</span>
-<span class="fc" id="L168">                SparseAdditiveSearch.add(columns, x, factor.text(), factor.complexity(), factor.value());</span>
+<span class="fc" id="L180">        var names = new HashSet&lt;String&gt;();</span>
+<span class="fc bfc" id="L181" title="All 2 branches covered.">        for (var column : columns) names.add(column.expression());</span>
+<span class="fc bfc" id="L182" title="All 2 branches covered.">        for (var factor : elementary) {</span>
+<span class="fc bfc" id="L183" title="All 2 branches covered.">            if (names.add(factor.text())) {</span>
+<span class="fc" id="L184">                SparseAdditiveSearch.add(columns, x, factor.text(), factor.complexity(), factor.value());</span>
             }
-<span class="fc" id="L170">        }</span>
-<span class="fc" id="L171">        var result = new ArrayList&lt;Direction&gt;();</span>
-<span class="fc bfc" id="L172" title="All 2 branches covered.">        for (var column : columns) {</span>
-<span class="fc" id="L173">            var direction = new Direction(result.size(), column);</span>
-<span class="pc bpc" id="L174" title="1 of 2 branches missed.">            if (direction.squaredNorm &gt; 0) {</span>
-<span class="fc" id="L175">                direction.normalize();</span>
-<span class="fc" id="L176">                result.add(direction);</span>
+<span class="fc" id="L186">        }</span>
+<span class="fc" id="L187">        return columns;</span>
+    }
+
+    private static ArrayList&lt;Direction&gt; directions(List&lt;Column&gt; columns) {
+<span class="fc" id="L191">        var result = new ArrayList&lt;Direction&gt;();</span>
+<span class="fc bfc" id="L192" title="All 2 branches covered.">        for (var column : columns) {</span>
+<span class="fc" id="L193">            var direction = new Direction(result.size(), column);</span>
+<span class="pc bpc" id="L194" title="1 of 2 branches missed.">            if (direction.squaredNorm &gt; 0) {</span>
+<span class="fc" id="L195">                direction.normalize();</span>
+<span class="fc" id="L196">                result.add(direction);</span>
             }
-<span class="fc" id="L178">        }</span>
-<span class="fc" id="L179">        return result;</span>
+<span class="fc" id="L198">        }</span>
+<span class="fc" id="L199">        return result;</span>
     }
 
     /** Exact partial reduction for adding one independent column to the current support. */
     private static int next(List&lt;Direction&gt; pool, double[] residual, double minimumGain) {
-<span class="fc" id="L184">        int best = -1;</span>
-<span class="fc" id="L185">        double bestGain = 0;</span>
-<span class="fc bfc" id="L186" title="All 2 branches covered.">        for (int i = 0; i &lt; pool.size(); i++) {</span>
-<span class="fc" id="L187">            Direction candidate = pool.get(i);</span>
-<span class="fc" id="L188">            double gain = candidate.gain(residual);</span>
-<span class="fc bfc" id="L189" title="All 2 branches covered.">            if (!(gain &gt; minimumGain)) continue;</span>
-<span class="fc" id="L190">            double tolerance = 64 * Math.ulp(Math.max(gain, bestGain));</span>
-<span class="fc bfc" id="L191" title="All 6 branches covered.">            if (best &lt; 0 || gain &gt; bestGain + tolerance || Math.abs(gain - bestGain) &lt;= tolerance</span>
-<span class="pc bpc" id="L192" title="1 of 2 branches missed.">                    &amp;&amp; candidate.column.complexity() &lt; pool.get(best).column.complexity()) {</span>
-<span class="fc" id="L193">                best = i;</span>
-<span class="fc" id="L194">                bestGain = gain;</span>
+<span class="fc" id="L204">        int best = -1;</span>
+<span class="fc" id="L205">        double bestGain = 0;</span>
+<span class="fc bfc" id="L206" title="All 2 branches covered.">        for (int i = 0; i &lt; pool.size(); i++) {</span>
+<span class="fc" id="L207">            Direction candidate = pool.get(i);</span>
+<span class="fc" id="L208">            double gain = candidate.gain(residual);</span>
+<span class="fc bfc" id="L209" title="All 2 branches covered.">            if (!(gain &gt; minimumGain)) continue;</span>
+<span class="fc" id="L210">            double tolerance = 64 * Math.ulp(Math.max(gain, bestGain));</span>
+<span class="fc bfc" id="L211" title="All 6 branches covered.">            if (best &lt; 0 || gain &gt; bestGain + tolerance || Math.abs(gain - bestGain) &lt;= tolerance</span>
+<span class="pc bpc" id="L212" title="1 of 2 branches missed.">                    &amp;&amp; candidate.column.complexity() &lt; pool.get(best).column.complexity()) {</span>
+<span class="fc" id="L213">                best = i;</span>
+<span class="fc" id="L214">                bestGain = gain;</span>
             }
         }
-<span class="fc" id="L197">        return best;</span>
+<span class="fc" id="L217">        return best;</span>
     }
 
-    private static EquationModel refit(List&lt;Column&gt; support, double[] y, double magnitude, String family) {
-<span class="fc" id="L201">        double[][] design = new double[support.size()][];</span>
-<span class="fc bfc" id="L202" title="All 2 branches covered.">        for (int i = 0; i &lt; design.length; i++) design[i] = support.get(i).values().clone();</span>
-<span class="fc" id="L203">        double[] slopes = CenteredLeastSquares.solve(design, y.clone());</span>
-<span class="fc" id="L204">        var terms = new ArrayList&lt;Weighted&gt;();</span>
-<span class="fc bfc" id="L205" title="All 2 branches covered.">        for (int i = 0; i &lt; slopes.length; i++) {</span>
-<span class="pc bpc" id="L206" title="2 of 4 branches missed.">            if (slopes[i] == 0 || !Double.isFinite(slopes[i])) return null;</span>
-<span class="fc" id="L207">            terms.add(new Weighted(support.get(i), slopes[i]));</span>
+    static EquationModel refit(List&lt;Column&gt; support, double[] y, double magnitude, String family) {
+<span class="fc" id="L221">        double[][] design = new double[support.size()][];</span>
+<span class="fc bfc" id="L222" title="All 2 branches covered.">        for (int i = 0; i &lt; design.length; i++) design[i] = support.get(i).values().clone();</span>
+<span class="fc" id="L223">        double[] slopes = CenteredLeastSquares.solve(design, y.clone());</span>
+<span class="fc" id="L224">        var terms = new ArrayList&lt;Weighted&gt;();</span>
+<span class="fc bfc" id="L225" title="All 2 branches covered.">        for (int i = 0; i &lt; slopes.length; i++) {</span>
+<span class="pc bpc" id="L226" title="2 of 4 branches missed.">            if (slopes[i] == 0 || !Double.isFinite(slopes[i])) return null;</span>
+<span class="fc" id="L227">            terms.add(new Weighted(support.get(i), slopes[i]));</span>
         }
-<span class="fc" id="L209">        double intercept = SparseAdditiveSearch.intercept(terms, y, magnitude);</span>
-<span class="pc bpc" id="L210" title="1 of 2 branches missed.">        return Double.isFinite(intercept) ? SparseAdditiveSearch.render(terms, intercept, family) : null;</span>
+<span class="fc" id="L229">        double intercept = SparseAdditiveSearch.intercept(terms, y, magnitude);</span>
+<span class="pc bpc" id="L230" title="1 of 2 branches missed.">        return Double.isFinite(intercept) ? SparseAdditiveSearch.render(terms, intercept, family) : null;</span>
     }
 
     private static final class Direction {
@@ -216,52 +236,52 @@ final class ForwardEquationSearch {
         private final double[] values;
         private double squaredNorm;
 
-<span class="fc" id="L219">        Direction(Direction original) {</span>
-<span class="fc" id="L220">            index = original.index;</span>
-<span class="fc" id="L221">            column = original.column;</span>
-<span class="fc" id="L222">            values = original.values.clone();</span>
-<span class="fc" id="L223">            squaredNorm = original.squaredNorm;</span>
-<span class="fc" id="L224">        }</span>
+<span class="fc" id="L239">        Direction(Direction original) {</span>
+<span class="fc" id="L240">            index = original.index;</span>
+<span class="fc" id="L241">            column = original.column;</span>
+<span class="fc" id="L242">            values = original.values.clone();</span>
+<span class="fc" id="L243">            squaredNorm = original.squaredNorm;</span>
+<span class="fc" id="L244">        }</span>
 
-<span class="fc" id="L226">        Direction(int index, Column column) {</span>
-<span class="fc" id="L227">            this.index = index;</span>
-<span class="fc" id="L228">            this.column = column;</span>
-<span class="fc" id="L229">            values = column.values().clone();</span>
-<span class="fc" id="L230">            double magnitude = Arrays.stream(values).map(Math::abs).max().orElseThrow();</span>
-<span class="fc" id="L231">            double origin = values[0] / magnitude;</span>
-<span class="fc bfc" id="L232" title="All 2 branches covered.">            for (int i = 0; i &lt; values.length; i++) values[i] = values[i] / magnitude - origin;</span>
-<span class="fc" id="L233">            double mean = Arrays.stream(values).average().orElseThrow();</span>
-<span class="fc bfc" id="L234" title="All 2 branches covered.">            for (int i = 0; i &lt; values.length; i++) values[i] -= mean;</span>
-<span class="fc" id="L235">            squaredNorm = dot(values, values);</span>
-<span class="fc" id="L236">        }</span>
+<span class="fc" id="L246">        Direction(int index, Column column) {</span>
+<span class="fc" id="L247">            this.index = index;</span>
+<span class="fc" id="L248">            this.column = column;</span>
+<span class="fc" id="L249">            values = column.values().clone();</span>
+<span class="fc" id="L250">            double magnitude = Arrays.stream(values).map(Math::abs).max().orElseThrow();</span>
+<span class="fc" id="L251">            double origin = values[0] / magnitude;</span>
+<span class="fc bfc" id="L252" title="All 2 branches covered.">            for (int i = 0; i &lt; values.length; i++) values[i] = values[i] / magnitude - origin;</span>
+<span class="fc" id="L253">            double mean = Arrays.stream(values).average().orElseThrow();</span>
+<span class="fc bfc" id="L254" title="All 2 branches covered.">            for (int i = 0; i &lt; values.length; i++) values[i] -= mean;</span>
+<span class="fc" id="L255">            squaredNorm = dot(values, values);</span>
+<span class="fc" id="L256">        }</span>
 
         double gain(double[] residual) {
-<span class="fc bfc" id="L239" title="All 2 branches covered.">            if (squaredNorm &lt;= RANK_TOLERANCE_SQUARED) return 0;</span>
-<span class="fc" id="L240">            double projection = dot(values, residual);</span>
-<span class="fc" id="L241">            return projection * projection / squaredNorm;</span>
+<span class="fc bfc" id="L259" title="All 2 branches covered.">            if (squaredNorm &lt;= RANK_TOLERANCE_SQUARED) return 0;</span>
+<span class="fc" id="L260">            double projection = dot(values, residual);</span>
+<span class="fc" id="L261">            return projection * projection / squaredNorm;</span>
         }
 
         void normalize() {
-<span class="fc" id="L245">            double length = Math.sqrt(squaredNorm);</span>
-<span class="fc bfc" id="L246" title="All 2 branches covered.">            for (int i = 0; i &lt; values.length; i++) values[i] /= length;</span>
-<span class="fc" id="L247">            squaredNorm = 1;</span>
-<span class="fc" id="L248">        }</span>
+<span class="fc" id="L265">            double length = Math.sqrt(squaredNorm);</span>
+<span class="fc bfc" id="L266" title="All 2 branches covered.">            for (int i = 0; i &lt; values.length; i++) values[i] /= length;</span>
+<span class="fc" id="L267">            squaredNorm = 1;</span>
+<span class="fc" id="L268">        }</span>
 
         void projectOut(double[] unitVector) {
-<span class="fc bfc" id="L251" title="All 2 branches covered.">            if (squaredNorm &lt;= RANK_TOLERANCE_SQUARED) return;</span>
+<span class="fc bfc" id="L271" title="All 2 branches covered.">            if (squaredNorm &lt;= RANK_TOLERANCE_SQUARED) return;</span>
             // Reorthogonalize nearly dependent features, as in the common pivoted QR fit.
-<span class="fc bfc" id="L253" title="All 2 branches covered.">            for (int pass = 0; pass &lt; 2; pass++) {</span>
-<span class="fc" id="L254">                double projection = dot(values, unitVector);</span>
-<span class="fc bfc" id="L255" title="All 2 branches covered.">                for (int i = 0; i &lt; values.length; i++) values[i] -= projection * unitVector[i];</span>
+<span class="fc bfc" id="L273" title="All 2 branches covered.">            for (int pass = 0; pass &lt; 2; pass++) {</span>
+<span class="fc" id="L274">                double projection = dot(values, unitVector);</span>
+<span class="fc bfc" id="L275" title="All 2 branches covered.">                for (int i = 0; i &lt; values.length; i++) values[i] -= projection * unitVector[i];</span>
             }
-<span class="fc" id="L257">            squaredNorm = dot(values, values);</span>
-<span class="fc" id="L258">        }</span>
+<span class="fc" id="L277">            squaredNorm = dot(values, values);</span>
+<span class="fc" id="L278">        }</span>
     }
 
     private static double dot(double[] first, double[] second) {
-<span class="fc" id="L262">        double sum = 0;</span>
-<span class="fc bfc" id="L263" title="All 2 branches covered.">        for (int i = 0; i &lt; first.length; i++) sum += first[i] * second[i];</span>
-<span class="fc" id="L264">        return sum;</span>
+<span class="fc" id="L282">        double sum = 0;</span>
+<span class="fc bfc" id="L283" title="All 2 branches covered.">        for (int i = 0; i &lt; first.length; i++) sum += first[i] * second[i];</span>
+<span class="fc" id="L284">        return sum;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

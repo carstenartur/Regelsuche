@@ -106,85 +106,99 @@ public final class ScientificEquationSearch {
 <span class="fc" id="L106">            candidates.addAll(GrowthProfileSearch.fit(fitX, fitY));</span>
 <span class="fc" id="L107">            candidates.addAll(ResidualSpectrumSearch.fit(fitX, fitY, options.dynamicSignalDiagnostics()));</span>
         }
-<span class="fc" id="L109">        var ranked = ModelValidation.rank(candidates, x, y, folds[1], folds[2]);</span>
-<span class="fc" id="L110">        var byModel = new IdentityHashMap&lt;EquationModel, RankedEquation&gt;();</span>
-<span class="fc bfc" id="L111" title="All 2 branches covered.">        if (!forward.path().isEmpty()) {</span>
-<span class="fc bfc" id="L112" title="All 2 branches covered.">            for (var candidate : ranked) byModel.put(candidate.model(), candidate);</span>
+<span class="fc" id="L109">        var structures = options.structures();</span>
+<span class="pc bpc" id="L110" title="1 of 2 branches missed.">        if (structures.contains(EquationSearchOptions.Structure.COUPLED_TERMS)) {</span>
+<span class="nc" id="L111">            candidates.addAll(CoupledTermSearch.fit(fitX, fitY));</span>
         }
-<span class="fc" id="L114">        var path = new ArrayList&lt;EquationSearchResult.ForwardStep&gt;();</span>
-<span class="fc bfc" id="L115" title="All 2 branches covered.">        for (int terms = 0; terms &lt; forward.path().size(); terms++) {</span>
-<span class="fc" id="L116">            addStep(path, terms, byModel.get(forward.path().get(terms)));</span>
+<span class="pc bpc" id="L113" title="1 of 2 branches missed.">        if (structures.contains(EquationSearchOptions.Structure.IMPLICIT_POWER_RELATIONS)) {</span>
+<span class="nc" id="L114">            candidates.addAll(ImplicitPowerSearch.fit(fitX, fitY));</span>
+<span class="nc" id="L115">            candidates.addAll(TwoPowerProductSearch.fit(fitX, fitY));</span>
         }
-<span class="fc" id="L118">        var alternatives = new ArrayList&lt;EquationSearchResult.ForwardStep&gt;();</span>
-<span class="fc bfc" id="L119" title="All 2 branches covered.">        for (var stage : forward.alternatives()) addStep(alternatives, stage.terms(), byModel.get(stage.model()));</span>
-<span class="fc" id="L120">        return new EquationSearchResult(features, fitX.length, folds[1].length, folds[2].length,</span>
-<span class="fc" id="L121">                ranked, ModelValidation.propose(ranked, x, y, measurements),</span>
-<span class="fc" id="L122">                ModelValidation.parsimonious(ranked, x, y, folds[1], folds[2]),</span>
-<span class="fc" id="L123">                ModelValidation.compareCoefficients(ranked, unrestricted, x, y, folds[1], folds[2]),</span>
+<span class="pc bpc" id="L117" title="1 of 2 branches missed.">        if (structures.contains(EquationSearchOptions.Structure.FACTORED_RESPONSES)) {</span>
+<span class="nc" id="L118">            candidates.addAll(FactoredResponseSearch.fit(fitX, fitY));</span>
+        }
+<span class="pc bpc" id="L120" title="1 of 2 branches missed.">        if (structures.contains(EquationSearchOptions.Structure.SIMPLE_EXPONENTS)) {</span>
+<span class="nc" id="L121">            candidates.addAll(PowerProductSearch.fitSimplePowers(fitX, fitY));</span>
+        }
+<span class="fc" id="L123">        var ranked = ModelValidation.rank(candidates, x, y, folds[1], folds[2]);</span>
+<span class="fc" id="L124">        var byModel = new IdentityHashMap&lt;EquationModel, RankedEquation&gt;();</span>
+<span class="fc bfc" id="L125" title="All 2 branches covered.">        if (!forward.path().isEmpty()) {</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">            for (var candidate : ranked) byModel.put(candidate.model(), candidate);</span>
+        }
+<span class="fc" id="L128">        var path = new ArrayList&lt;EquationSearchResult.ForwardStep&gt;();</span>
+<span class="fc bfc" id="L129" title="All 2 branches covered.">        for (int terms = 0; terms &lt; forward.path().size(); terms++) {</span>
+<span class="fc" id="L130">            addStep(path, terms, byModel.get(forward.path().get(terms)));</span>
+        }
+<span class="fc" id="L132">        var alternatives = new ArrayList&lt;EquationSearchResult.ForwardStep&gt;();</span>
+<span class="fc bfc" id="L133" title="All 2 branches covered.">        for (var stage : forward.alternatives()) addStep(alternatives, stage.terms(), byModel.get(stage.model()));</span>
+<span class="fc" id="L134">        return new EquationSearchResult(features, fitX.length, folds[1].length, folds[2].length,</span>
+<span class="fc" id="L135">                ranked, ModelValidation.propose(ranked, x, y, measurements),</span>
+<span class="fc" id="L136">                ModelValidation.parsimonious(ranked, x, y, folds[1], folds[2]),</span>
+<span class="fc" id="L137">                ModelValidation.compareCoefficients(ranked, unrestricted, x, y, folds[1], folds[2]),</span>
                 path, alternatives);
     }
 
     private static int[] sampleRows(double[][] measurements, double[] targets, long[] seriesIds, int features) {
-<span class="fc" id="L128">        int sampleSize = Math.min(MAX_SAMPLED_ROWS, targets.length);</span>
-<span class="fc" id="L129">        int[] sampled = new int[sampleSize];</span>
-<span class="fc" id="L130">        Random random = new Random(SAMPLE_SEED);</span>
-<span class="fc bfc" id="L131" title="All 2 branches covered.">        for (int i = 0; i &lt; targets.length; i++) {</span>
-<span class="fc" id="L132">            double[] row = measurements[i];</span>
-<span class="pc bpc" id="L133" title="3 of 6 branches missed.">            if (row == null || row.length != features || !Double.isFinite(targets[i])) {</span>
-<span class="nc" id="L134">                throw new IllegalArgumentException(&quot;inconsistent or nonfinite observation at row &quot; + i);</span>
+<span class="fc" id="L142">        int sampleSize = Math.min(MAX_SAMPLED_ROWS, targets.length);</span>
+<span class="fc" id="L143">        int[] sampled = new int[sampleSize];</span>
+<span class="fc" id="L144">        Random random = new Random(SAMPLE_SEED);</span>
+<span class="fc bfc" id="L145" title="All 2 branches covered.">        for (int i = 0; i &lt; targets.length; i++) {</span>
+<span class="fc" id="L146">            double[] row = measurements[i];</span>
+<span class="pc bpc" id="L147" title="3 of 6 branches missed.">            if (row == null || row.length != features || !Double.isFinite(targets[i])) {</span>
+<span class="nc" id="L148">                throw new IllegalArgumentException(&quot;inconsistent or nonfinite observation at row &quot; + i);</span>
             }
-<span class="fc bfc" id="L136" title="All 2 branches covered.">            for (double value : row) {</span>
-<span class="pc bpc" id="L137" title="1 of 2 branches missed.">                if (!Double.isFinite(value)) {</span>
-<span class="nc" id="L138">                    throw new IllegalArgumentException(&quot;nonfinite feature at row &quot; + i);</span>
+<span class="fc bfc" id="L150" title="All 2 branches covered.">            for (double value : row) {</span>
+<span class="pc bpc" id="L151" title="1 of 2 branches missed.">                if (!Double.isFinite(value)) {</span>
+<span class="nc" id="L152">                    throw new IllegalArgumentException(&quot;nonfinite feature at row &quot; + i);</span>
                 }
             }
-<span class="pc bpc" id="L141" title="1 of 2 branches missed.">            int slot = i &lt; sampleSize ? i : random.nextInt(i + 1);</span>
-<span class="pc bpc" id="L142" title="1 of 2 branches missed.">            if (slot &lt; sampleSize) {</span>
-<span class="fc" id="L143">                sampled[slot] = i;</span>
+<span class="pc bpc" id="L155" title="1 of 2 branches missed.">            int slot = i &lt; sampleSize ? i : random.nextInt(i + 1);</span>
+<span class="pc bpc" id="L156" title="1 of 2 branches missed.">            if (slot &lt; sampleSize) {</span>
+<span class="fc" id="L157">                sampled[slot] = i;</span>
             }
         }
-<span class="pc bpc" id="L146" title="1 of 4 branches missed.">        if (seriesIds != null &amp;&amp; sampleSize &lt; targets.length) {</span>
-<span class="nc" id="L147">            preserveThreeSeries(sampled, seriesIds);</span>
+<span class="pc bpc" id="L160" title="1 of 4 branches missed.">        if (seriesIds != null &amp;&amp; sampleSize &lt; targets.length) {</span>
+<span class="nc" id="L161">            preserveThreeSeries(sampled, seriesIds);</span>
         }
-<span class="fc" id="L149">        return sampled;</span>
+<span class="fc" id="L163">        return sampled;</span>
     }
 
     private static ForwardEquationSearch.Fit addForwardCandidates(double[][] fitX, double[] fitY,
             EquationSearchOptions options, List&lt;EquationModel&gt; candidates) {
-<span class="fc" id="L154">        var forward = options.forwardSearch().map(config -&gt; ForwardEquationSearch.fit(fitX, fitY,</span>
-<span class="fc" id="L155">                config.targetNmse(), config.maxTerms(), config.beamWidth()))</span>
-<span class="fc" id="L156">                .orElseGet(() -&gt; new ForwardEquationSearch.Fit(List.of(), List.of()));</span>
-<span class="fc" id="L157">        candidates.addAll(forward.path());</span>
-<span class="fc bfc" id="L158" title="All 2 branches covered.">        for (var stage : forward.alternatives()) candidates.add(stage.model());</span>
-<span class="fc bfc" id="L159" title="All 2 branches covered.">        if (options.outerFunctions()) {</span>
-<span class="pc" id="L160">            var config = options.forwardSearch().orElseGet(() -&gt; new EquationSearchOptions.ForwardSearch(</span>
+<span class="fc" id="L168">        var forward = options.forwardSearch().map(config -&gt; ForwardEquationSearch.fit(fitX, fitY,</span>
+<span class="fc" id="L169">                config.targetNmse(), config.maxTerms(), config.beamWidth()))</span>
+<span class="fc" id="L170">                .orElseGet(() -&gt; new ForwardEquationSearch.Fit(List.of(), List.of()));</span>
+<span class="fc" id="L171">        candidates.addAll(forward.path());</span>
+<span class="fc bfc" id="L172" title="All 2 branches covered.">        for (var stage : forward.alternatives()) candidates.add(stage.model());</span>
+<span class="fc bfc" id="L173" title="All 2 branches covered.">        if (options.outerFunctions()) {</span>
+<span class="pc" id="L174">            var config = options.forwardSearch().orElseGet(() -&gt; new EquationSearchOptions.ForwardSearch(</span>
                     ForwardEquationSearch.MAX_TERMS, ForwardEquationSearch.DEFAULT_TARGET_NMSE));
-<span class="fc" id="L162">            candidates.addAll(OuterFunctionSearch.fit(fitX, fitY, config));</span>
+<span class="fc" id="L176">            candidates.addAll(OuterFunctionSearch.fit(fitX, fitY, config));</span>
         }
-<span class="fc" id="L164">        return forward;</span>
+<span class="fc" id="L178">        return forward;</span>
     }
 
     private static void addStep(List&lt;EquationSearchResult.ForwardStep&gt; stages, int terms, RankedEquation evidence) {
-<span class="pc bpc" id="L168" title="1 of 2 branches missed.">        if (evidence != null) stages.add(new EquationSearchResult.ForwardStep(terms, evidence));</span>
-<span class="fc" id="L169">    }</span>
+<span class="pc bpc" id="L182" title="1 of 2 branches missed.">        if (evidence != null) stages.add(new EquationSearchResult.ForwardStep(terms, evidence));</span>
+<span class="fc" id="L183">    }</span>
 
     // Include rare trajectories when a plain reservoir missed a complete validation group.
     private static void preserveThreeSeries(int[] sample, long[] seriesIds) {
-<span class="nc" id="L173">        var counts = new HashMap&lt;Long, Integer&gt;();</span>
-<span class="nc bnc" id="L174" title="All 2 branches missed.">        for (int row : sample) {</span>
-<span class="nc" id="L175">            counts.merge(seriesIds[row], 1, Integer::sum);</span>
-<span class="nc bnc" id="L176" title="All 2 branches missed.">            if (counts.size() &gt;= 3) return;</span>
+<span class="nc" id="L187">        var counts = new HashMap&lt;Long, Integer&gt;();</span>
+<span class="nc bnc" id="L188" title="All 2 branches missed.">        for (int row : sample) {</span>
+<span class="nc" id="L189">            counts.merge(seriesIds[row], 1, Integer::sum);</span>
+<span class="nc bnc" id="L190" title="All 2 branches missed.">            if (counts.size() &gt;= 3) return;</span>
         }
-<span class="nc" id="L178">        int slot = 0;</span>
-<span class="nc bnc" id="L179" title="All 4 branches missed.">        for (int i = 0; i &lt; seriesIds.length &amp;&amp; counts.size() &lt; 3; i++) {</span>
-<span class="nc bnc" id="L180" title="All 2 branches missed.">            if (!counts.containsKey(seriesIds[i])) {</span>
-<span class="nc bnc" id="L181" title="All 2 branches missed.">                while (counts.get(seriesIds[sample[slot]]) == 1) slot++;</span>
-<span class="nc" id="L182">                counts.merge(seriesIds[sample[slot]], -1, Integer::sum);</span>
-<span class="nc" id="L183">                sample[slot++] = i;</span>
-<span class="nc" id="L184">                counts.put(seriesIds[i], 1);</span>
+<span class="nc" id="L192">        int slot = 0;</span>
+<span class="nc bnc" id="L193" title="All 4 branches missed.">        for (int i = 0; i &lt; seriesIds.length &amp;&amp; counts.size() &lt; 3; i++) {</span>
+<span class="nc bnc" id="L194" title="All 2 branches missed.">            if (!counts.containsKey(seriesIds[i])) {</span>
+<span class="nc bnc" id="L195" title="All 2 branches missed.">                while (counts.get(seriesIds[sample[slot]]) == 1) slot++;</span>
+<span class="nc" id="L196">                counts.merge(seriesIds[sample[slot]], -1, Integer::sum);</span>
+<span class="nc" id="L197">                sample[slot++] = i;</span>
+<span class="nc" id="L198">                counts.put(seriesIds[i], 1);</span>
             }
         }
-<span class="nc" id="L187">    }</span>
+<span class="nc" id="L201">    }</span>
 
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

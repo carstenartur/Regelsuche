@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>TermExchangeSearch.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">TermExchangeSearch.java</span></div><h1>TermExchangeSearch.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.math.algorithms.scientific.SparseAdditiveSearch.Column;
+import de.regelsuche.math.algorithms.scientific.SparseAdditiveSearch.Weighted;
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+
+/** Bounded exchanges of one term in competing sparse linear supports, using fit-fold values only. */
+final class TermExchangeSearch {
+    private static final int MAX_COLUMNS = 128;
+    private static final int MAX_TERMS = 8;
+    private static final int WIDTH = 3;
+    private static final int EXCHANGE_PASSES = 2;
+    private static final double MIN_INDEPENDENT_NORM = 1e-10;
+
+    private TermExchangeSearch() {}
+
+    static List&lt;EquationModel&gt; fit(List&lt;Column&gt; columns, double[] y, double magnitude, double[] relativeWeights) {
+<span class="pc bpc" id="L25" title="2 of 4 branches missed.">        if (columns.size() + 1 &gt; MAX_COLUMNS || columns.isEmpty()) return List.of();</span>
+        // An offset competes for a support slot like every other coefficient.
+<span class="fc" id="L27">        var dictionary = new ArrayList&lt;Column&gt;();</span>
+<span class="fc" id="L28">        double[] ones = new double[y.length];</span>
+<span class="fc" id="L29">        Arrays.fill(ones, 1);</span>
+<span class="pc" id="L30">        dictionary.add(new Column(&quot;1&quot;, 1, -1, row -&gt; 1, ones, 1));</span>
+<span class="fc" id="L31">        dictionary.addAll(columns);</span>
+<span class="fc" id="L32">        var models = new ArrayList&lt;EquationModel&gt;();</span>
+<span class="fc" id="L33">        new Pursuit(dictionary, y, magnitude, ones).search(models);</span>
+<span class="fc" id="L34">        new Pursuit(dictionary, y, magnitude, relativeWeights).search(models);</span>
+<span class="fc" id="L35">        return models;</span>
+    }
+
+    private static final class Pursuit {
+        final List&lt;Column&gt; columns;
+        final double[][] design;
+        final double[] response;
+        final double[][] gram;
+        final double[] rhs;
+        final double[] weights;
+        final double[] y;
+<span class="fc" id="L46">        final Map&lt;BigInteger, Fit&gt; fits = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L47">        final Map&lt;BigInteger, List&lt;BigInteger&gt;&gt; additions = new HashMap&lt;&gt;();</span>
+
+<span class="fc" id="L49">        Pursuit(List&lt;Column&gt; columns, double[] y, double magnitude, double[] weights) {</span>
+<span class="fc" id="L50">            this.columns = columns;</span>
+<span class="fc" id="L51">            this.y = y;</span>
+<span class="fc" id="L52">            this.weights = weights;</span>
+<span class="fc" id="L53">            response = new double[y.length];</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">            for (int i = 0; i &lt; y.length; i++) response[i] = weights[i] * (y[i] / magnitude);</span>
+<span class="fc" id="L55">            normalize(response);</span>
+<span class="fc" id="L56">            design = new double[columns.size()][y.length];</span>
+<span class="fc" id="L57">            gram = new double[columns.size()][columns.size()];</span>
+<span class="fc" id="L58">            rhs = new double[columns.size()];</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">            for (int j = 0; j &lt; columns.size(); j++) {</span>
+<span class="fc" id="L60">                double[] raw = columns.get(j).values();</span>
+<span class="fc" id="L61">                double scale = Arrays.stream(raw).map(Math::abs).max().orElseThrow();</span>
+<span class="fc" id="L62">                double[] v = design[j];</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">                for (int i = 0; i &lt; y.length; i++) v[i] = (raw[i] / scale) * weights[i];</span>
+<span class="fc" id="L64">                normalize(v);</span>
+<span class="fc" id="L65">                rhs[j] = dot(response, v);</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">                for (int k = 0; k &lt;= j; k++) gram[j][k] = gram[k][j] = dot(v, design[k]);</span>
+            }
+<span class="fc" id="L68">        }</span>
+
+        void search(List&lt;EquationModel&gt; models) {
+<span class="fc" id="L71">            List&lt;BigInteger&gt; beam = List.of(BigInteger.ZERO);</span>
+<span class="pc bpc" id="L72" title="1 of 2 branches missed.">            for (int depth = 1; depth &lt;= Math.min(MAX_TERMS, y.length - 2); depth++) {</span>
+<span class="fc" id="L73">                var children = new LinkedHashSet&lt;BigInteger&gt;();</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">                for (var parent : beam) children.addAll(extend(parent, WIDTH));</span>
+<span class="fc" id="L75">                beam = best(children);</span>
+<span class="pc bpc" id="L76" title="1 of 2 branches missed.">                if (beam.isEmpty()) break;</span>
+<span class="pc bpc" id="L77" title="1 of 2 branches missed.">                for (int pass = 0; pass &lt; EXCHANGE_PASSES; pass++) {</span>
+<span class="fc" id="L78">                    var exchanged = new LinkedHashSet&lt;&gt;(beam);</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">                    for (var member : beam) {</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">                        for (int term : fit(member).indices) exchanged.addAll(extend(member.clearBit(term), 2));</span>
+<span class="fc" id="L81">                    }</span>
+<span class="fc" id="L82">                    var improved = best(exchanged);</span>
+<span class="fc bfc" id="L83" title="All 2 branches covered.">                    if (improved.equals(beam)) break;</span>
+<span class="fc" id="L84">                    beam = improved;</span>
+                }
+<span class="fc bfc" id="L86" title="All 2 branches covered.">                for (var support : beam) addModel(fit(support).indices, models);</span>
+<span class="fc bfc" id="L87" title="All 2 branches covered.">                if (fit(beam.getFirst()).loss &lt; 1e-24) break;</span>
+            }
+<span class="fc" id="L89">        }</span>
+
+        private List&lt;BigInteger&gt; best(LinkedHashSet&lt;BigInteger&gt; supports) {
+<span class="fc" id="L92">            return supports.stream().filter(s -&gt; Double.isFinite(fit(s).loss))</span>
+<span class="pc" id="L93">                    .sorted(Comparator.&lt;BigInteger&gt;comparingDouble(s -&gt; fit(s).loss).thenComparing(s -&gt; s))</span>
+<span class="fc" id="L94">                    .limit(WIDTH).toList();</span>
+        }
+
+        private List&lt;BigInteger&gt; extend(BigInteger support, int limit) {
+<span class="fc" id="L98">            var choices = additions.computeIfAbsent(support, this::bestAdditions);</span>
+<span class="fc" id="L99">            return choices.subList(0, Math.min(limit, choices.size()));</span>
+        }
+
+        private List&lt;BigInteger&gt; bestAdditions(BigInteger support) {
+<span class="fc" id="L103">            Fit parent = fit(support);</span>
+<span class="pc bpc" id="L104" title="1 of 2 branches missed.">            if (!Double.isFinite(parent.loss)) return List.of();</span>
+            // The residual is formed in observation space. Directly subtracting two fitted
+            // sums of squares would discard the residual of a nearly exact law.
+<span class="fc" id="L107">            double[] residual = residual(parent.indices, parent.coefficients);</span>
+<span class="fc" id="L108">            var best = new ArrayList&lt;Addition&gt;(WIDTH);</span>
+<span class="fc" id="L109">            double[] projection = new double[parent.indices.length];</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">            for (int j = 0; j &lt; design.length; j++) {</span>
+<span class="fc bfc" id="L111" title="All 2 branches covered.">                if (support.testBit(j)) continue;</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">                for (int i = 0; i &lt; projection.length; i++) projection[i] = gram[j][parent.indices[i]];</span>
+<span class="fc" id="L113">                forwardSolve(parent.lower, projection);</span>
+<span class="fc" id="L114">                double remaining = gram[j][j] - dot(projection, projection);</span>
+<span class="pc bpc" id="L115" title="1 of 2 branches missed.">                if (!(remaining &gt; MIN_INDEPENDENT_NORM)) continue;</span>
+<span class="fc" id="L116">                double correlation = dot(residual, design[j]);</span>
+<span class="fc" id="L117">                double gain = correlation * correlation / remaining;</span>
+<span class="pc bpc" id="L118" title="1 of 2 branches missed.">                if (gain &lt;= 1e-27) continue;</span>
+<span class="fc" id="L119">                int pos = 0;</span>
+<span class="fc bfc" id="L120" title="All 4 branches covered.">                while (pos &lt; best.size() &amp;&amp; best.get(pos).gain &gt;= gain) pos++;</span>
+<span class="fc bfc" id="L121" title="All 2 branches covered.">                if (pos &lt; WIDTH) {</span>
+<span class="fc" id="L122">                    best.add(pos, new Addition(j, gain));</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">                    if (best.size() &gt; WIDTH) best.removeLast();</span>
+                }
+            }
+<span class="fc" id="L126">            return best.stream().map(c -&gt; support.setBit(c.term)).toList();</span>
+        }
+
+        private Fit fit(BigInteger support) {
+<span class="fc" id="L130">            return fits.computeIfAbsent(support, this::fitSupport);</span>
+        }
+
+        private Fit fitSupport(BigInteger support) {
+<span class="fc" id="L134">            int[] members = new int[support.bitCount()];</span>
+<span class="fc bfc" id="L135" title="All 2 branches covered.">            for (int i = 0; i &lt; members.length; i++) {</span>
+<span class="fc" id="L136">                members[i] = support.getLowestSetBit();</span>
+<span class="fc" id="L137">                support = support.clearBit(members[i]);</span>
+            }
+<span class="fc" id="L139">            double[][] lower = new double[members.length][members.length];</span>
+<span class="fc" id="L140">            double[] coefficients = new double[members.length];</span>
+<span class="fc bfc" id="L141" title="All 2 branches covered.">            for (int i = 0; i &lt; members.length; i++) {</span>
+<span class="fc" id="L142">                coefficients[i] = rhs[members[i]];</span>
+<span class="fc bfc" id="L143" title="All 2 branches covered.">                for (int j = 0; j &lt;= i; j++) {</span>
+<span class="fc" id="L144">                    double v = gram[members[i]][members[j]];</span>
+<span class="fc bfc" id="L145" title="All 2 branches covered.">                    for (int k = 0; k &lt; j; k++) v -= lower[i][k] * lower[j][k];</span>
+<span class="pc bpc" id="L146" title="1 of 4 branches missed.">                    if (i == j &amp;&amp; !(v &gt; MIN_INDEPENDENT_NORM)) {</span>
+<span class="nc" id="L147">                        return new Fit(members, lower, coefficients, Double.POSITIVE_INFINITY);</span>
+                    }
+<span class="fc bfc" id="L149" title="All 2 branches covered.">                    lower[i][j] = i == j ? Math.sqrt(v) : v / lower[j][j];</span>
+                }
+            }
+<span class="fc" id="L152">            forwardSolve(lower, coefficients);</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">            for (int i = members.length - 1; i &gt;= 0; i--) {</span>
+<span class="fc bfc" id="L154" title="All 2 branches covered.">                for (int j = i + 1; j &lt; members.length; j++) coefficients[i] -= lower[j][i] * coefficients[j];</span>
+<span class="fc" id="L155">                coefficients[i] /= lower[i][i];</span>
+            }
+<span class="fc" id="L157">            double[] residual = residual(members, coefficients);</span>
+<span class="fc" id="L158">            return new Fit(members, lower, coefficients, dot(residual, residual));</span>
+        }
+
+        private double[] residual(int[] indices, double[] coefficients) {
+<span class="fc" id="L162">            double[] residual = response.clone();</span>
+<span class="fc bfc" id="L163" title="All 2 branches covered.">            for (int i = 0; i &lt; indices.length; i++) {</span>
+<span class="fc" id="L164">                double[] term = design[indices[i]];</span>
+<span class="fc bfc" id="L165" title="All 2 branches covered.">                for (int row = 0; row &lt; residual.length; row++) residual[row] -= coefficients[i] * term[row];</span>
+            }
+<span class="fc" id="L167">            return residual;</span>
+        }
+
+        /** Refit the chosen support by pivoted QR on the original observations and weights. */
+        private void addModel(int[] indices, List&lt;EquationModel&gt; models) {
+<span class="fc" id="L172">            double[][] selected = new double[indices.length][y.length];</span>
+<span class="fc bfc" id="L173" title="All 2 branches covered.">            for (int j = 0; j &lt; indices.length; j++) {</span>
+<span class="fc" id="L174">                double[] term = columns.get(indices[j]).values();</span>
+<span class="fc bfc" id="L175" title="All 2 branches covered.">                for (int i = 0; i &lt; y.length; i++) selected[j][i] = weights[i] * term[i];</span>
+            }
+<span class="fc" id="L177">            double[] weightedY = new double[y.length];</span>
+<span class="fc bfc" id="L178" title="All 2 branches covered.">            for (int i = 0; i &lt; y.length; i++) weightedY[i] = weights[i] * y[i];</span>
+<span class="fc" id="L179">            double[] slopes = CenteredLeastSquares.solve(selected, weightedY, false);</span>
+<span class="fc" id="L180">            var terms = new ArrayList&lt;Weighted&gt;();</span>
+<span class="fc" id="L181">            double offset = 0;</span>
+<span class="fc bfc" id="L182" title="All 2 branches covered.">            for (int i = 0; i &lt; slopes.length; i++) {</span>
+<span class="pc bpc" id="L183" title="2 of 4 branches missed.">                if (!Double.isFinite(slopes[i]) || slopes[i] == 0) return;</span>
+<span class="pc bpc" id="L184" title="1 of 2 branches missed.">                if (indices[i] == 0) offset = slopes[i];</span>
+<span class="fc" id="L185">                else terms.add(new Weighted(columns.get(indices[i]), slopes[i]));</span>
+            }
+<span class="fc" id="L187">            models.add(SparseAdditiveSearch.render(terms, offset, &quot;coupled_exchange&quot;));</span>
+<span class="fc" id="L188">        }</span>
+    }
+
+<span class="fc" id="L191">    private record Fit(int[] indices, double[][] lower, double[] coefficients, double loss) {}</span>
+<span class="fc" id="L192">    private record Addition(int term, double gain) {}</span>
+
+    private static void forwardSolve(double[][] lower, double[] rhs) {
+<span class="fc bfc" id="L195" title="All 2 branches covered.">        for (int i = 0; i &lt; rhs.length; i++) {</span>
+<span class="fc bfc" id="L196" title="All 2 branches covered.">            for (int j = 0; j &lt; i; j++) rhs[i] -= lower[i][j] * rhs[j];</span>
+<span class="fc" id="L197">            rhs[i] /= lower[i][i];</span>
+        }
+<span class="fc" id="L199">    }</span>
+
+    private static double dot(double[] left, double[] right) {
+<span class="fc" id="L202">        double result = 0;</span>
+<span class="fc bfc" id="L203" title="All 2 branches covered.">        for (int i = 0; i &lt; left.length; i++) result += left[i] * right[i];</span>
+<span class="fc" id="L204">        return result;</span>
+    }
+
+    private static void normalize(double[] values) {
+<span class="fc" id="L208">        double norm = Math.sqrt(dot(values, values));</span>
+<span class="pc bpc" id="L209" title="1 of 4 branches missed.">        if (norm &gt; 0) for (int i = 0; i &lt; values.length; i++) values[i] /= norm;</span>
+<span class="fc" id="L210">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
