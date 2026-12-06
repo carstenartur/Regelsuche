@@ -8,7 +8,7 @@ gleichen Zielmessungen. Nur der dritte Arm darf seinen aus Messungen erworbenen
 Gewinner übertragen. Die allgemeinen Verfahren und ihre Implementierung stammen
 aus dem [untersuchten Quellstand](https://github.com/carstenartur/Regelsuche/tree/2d05c3144626765734687440f4ec2dc96627635c).
 Das [vorab festgeschriebene Protokoll](protocol.md) hat Commit
-`d59fd02c1c736026f6db03d396b577bfe54a14a1`.
+`8bf0198e7412ae65c7f43c73b7cb64d1fdb8661c`.
 
 | Neue Antwort, je drei Trainingsziehungen | SDK-Standard | Mit Residualsuche | Mit Residualsuche und erworbener Formel |
 |---|---:|---:|---:|
@@ -49,7 +49,7 @@ nicht ableiten.
 
 ## Nachrechnung
 
-Java 25 und Maven genügen. Vom Wurzelverzeichnis des Studienstands [`9029a778`](https://github.com/carstenartur/Regelsuche/tree/9029a778)
+Java 25 und Maven genügen. Vom Wurzelverzeichnis des Studienstands [`2812dd815e829fc5335f18d47d9e4f725b2ac8d6`](https://github.com/carstenartur/Regelsuche/tree/2812dd815e829fc5335f18d47d9e4f725b2ac8d6)
 aus schreibt der folgende Befehl die Einzelwerte und daneben die komprimierten
 Prüfpunkte. Die Tabelle aus einer neuen Ausführung enthält eigene Laufzeiten.
 

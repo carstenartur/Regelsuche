@@ -349,6 +349,8 @@ Die Initialisierung verwendet auf erkannten regelmäßigen Rastern eine FFT und 
 
 ### Eine entdeckte Formel mit neuen Messungen verfeinern
 
+Ein früheres Discovery-Ergebnis lässt sich auch als Ganzes weitergeben. Die Kombination `options.withPrior(frueheresErgebnis).withResidualRefinement()` erprobt seinen früheren Gewinner als Ausgangspunkt für eine Korrektur. Auf den neuen Trainingsdaten konkurriert diese mit den frisch gefundenen Formeln. Der [Transfervergleich](research/learned-residual-transfer/README.md) erfasst den Aufwand für den Erwerb und die spätere Anpassung getrennt.
+
 Die breite Suche kann Summen, Differenzen, Produkte und Quotienten von Messspalten als Argumente elementarer Funktionen erproben. Für das Modell mit dem kleinsten relativen Validierungsfehler prüft sie auch Varianten mit einfachen Konstanten. Bei Modellen unterschiedlicher Komplexität untersucht sie, ob ein zusätzlicher Term das vorzeichenbehaftete Residuum erklärt. Jede vollständige Formel wird wieder in der ursprünglichen Zielgröße bewertet. Die einzelnen Quellen sind über `withNestedArguments()`, `withSimpleConstants()` und `withResidualRefinement()` zuschaltbar.
 
 Eine bereits gefundene Formel lässt sich dem SDK direkt übergeben. Der folgende Aufruf übernimmt die eingefrorene Ausgangsformel und passt Korrekturen auf frischen Kalibrierdaten an. Die Eingabespalten müssen dieselbe Reihenfolge, Bedeutung und Einheit haben wie bei der ursprünglichen Suche.
