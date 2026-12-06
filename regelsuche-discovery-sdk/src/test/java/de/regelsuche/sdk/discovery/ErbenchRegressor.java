@@ -1,11 +1,14 @@
 package de.regelsuche.sdk.discovery;
 
 import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
+import de.regelsuche.math.algorithms.scientific.RankedEquation;
 import java.io.BufferedReader;
 import java.io.DataInputStream;
 import java.io.InputStreamReader;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 /** Fits only the anonymous training matrix. No reference expressions or external test points enter this process. */
 public final class ErbenchRegressor {
@@ -14,7 +17,7 @@ public final class ErbenchRegressor {
     public static void main(String[] args) throws Exception {
         var options = switch (args[0]) {
             case "baseline" -> EquationSearchOptions.broadSearch().withComposedCoordinateLaws();
-            case "multi" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs()
+            case "multi", "observed" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs()
                     .withExactObservedPolynomials().withExactMultivariatePolynomials();
             case "exact" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs().withExactObservedPolynomials();
             case "joint" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs();
@@ -36,13 +39,26 @@ public final class ErbenchRegressor {
                 }
                 var result = RegelsucheDiscovery.discoverEquationsWithOptions(x, y, options);
                 var selected = result.parsimonious().or(result::best);
-                String formula = selected.map(r -> r.model().expression()).orElse("");
-                System.out.println("ERBENCH\t" + formula.replaceAll("\\bx([0-9]+)\\b", "x_$1").replace("^", "**")
-                        .replaceAll("(?<![.\\w])([0-9]+)\\.0(?![.\\w])", "$1"));
+                String prediction = expression(selected);
+                if (args[0].equals("observed")) {
+                    var exact = result.observedPolynomialLaw();
+                    String ranks = result.observedPolynomials().stream()
+                            .map(candidate -> Integer.toString(result.ranked().indexOf(candidate) + 1))
+                            .collect(Collectors.joining(","));
+                    System.out.println("ERBENCH\t" + expression(exact.or(() -> selected)) + "\t" + prediction
+                            + "\t" + result.ranked().size() + "\t" + ranks);
+                } else {
+                    System.out.println("ERBENCH\t" + prediction);
+                }
             } catch (RuntimeException | java.io.IOException invalid) {
                 System.err.println(invalid);
                 System.out.println("ERBENCH\tFIT_ERROR");
             }
         }
+    }
+
+    private static String expression(Optional<RankedEquation> selected) {
+        return selected.map(candidate -> candidate.model().expression().replaceAll("\\bx([0-9]+)\\b", "x_$1")
+                .replace("^", "**").replaceAll("(?<![.\\w])([0-9]+)\\.0(?![.\\w])", "$1")).orElse("");
     }
 }
