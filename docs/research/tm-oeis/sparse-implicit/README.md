@@ -18,6 +18,14 @@ $$a(n)\,a(n-4)=a(n-1)\,a(n-3)+a(n-2).$$
 
 Die nächsten zehn vom SDK berechneten Werte stimmen mit sämtlichen Prüfwerten überein. Die nach der Auswertung eingesehene OEIS-Definition enthält genau diese Rekurrenz und die vier beobachteten Startwerte 1,1,1,1. Positive Anfangswerte und der positive Zähler sichern bei jedem weiteren Schritt einen von null verschiedenen Nenner. Der Vergleich identifiziert hier dieselbe Regel über den Prüfblock hinaus. [Eingefrorener OEIS-Eintrag](https://github.com/oeis/oeisdata/blob/bad7b4f6390ba97a8a74ae5622c6dd7da5606216/seq/A048/A048736.seq)
 
+## Ausführbares Programm für Dana Scotts Folge
+
+`result.lodaProgramForForecast(10)` exportiert das vom SDK ausgewählte Modell. Bei einer Gleichung, die im gesuchten Wert linear ist, erzeugt der Compiler einen laufenden Puffer für die Vorgänger und berechnet Zähler und Nenner aus den gelernten Monomen. Vor jeder verlangten Division prüft das Programm Nenner und Rest. Für eine quadratische Abhängigkeit vom gesuchten Wert bietet das SDK die Java-Fortsetzung mit Wurzelprüfung an. Der LODA-Export liefert in diesem Fall `Optional.empty()`.
+
+Der Katalog enthält bereits ein Programm von loader3229. Beide Programme wurden mit loda-cpp 26.8.1 für die Indizes 0 bis 255 ausgeführt und mit einer zweiten veröffentlichten Formel verglichen. Diese berechnet die Werte über `a(n) = 10a(n−3) − 10a(n−6) + a(n−9)`. In beiden Programmen stimmten alle 256 Werte. Der generische Export enthält 29 Anweisungen und brauchte insgesamt 676.862 Interpreter-Schritte. Das bestehende Katalogprogramm enthält 28 Anweisungen und brauchte 212.273 Schritte. Für eine Ersetzung des vorhandenen Katalogprogramms ergibt sich aus diesem Vergleich kein Vorteil. [Ausführung mit Programmprüfsummen](native-programs.json) · [Katalogprogramm](https://github.com/loda-lang/loda-programs/blob/f1b383b2344ab03ae8f79f41289360a6bd4394bd/oeis/048/A048736.asm)
+
+Der native SDK-Regressionstest prüft 128 Indizes, darunter alle vier Startwerte. Ein erster kombinierter Maven-Lauf mit 1.000 nativen Vergleichswerten wurde durch das Betriebssystem beendet. Für den separat reproduzierten Vergleich wurden 256 Indizes geprüft.
+
 ## Suche und Abbruch
 
 `SequenceGenerators.Limits.withSparseImplicitRecurrences()` schaltet die zusätzliche Familie ein. Aus Index, Ziel und vier Verzögerungen bildet sie Monome bis Grad zwei. Sie prüft Träger aus zwei oder drei Monomen, die einen unbekannten Wert, eine Verzögerung und ein nichtlineares Glied enthalten. Modulare Minoren verwerfen vollrangige Träger. Bei einem verschwundenen modularen Pivot prüft der Sucher die beiden Spalten zusätzlich exakt. Die ganzzahlige Elimination verwendet den vorhandenen `IntegerRowKernel` und das gemeinsame Arbeitsbudget. Die Richtung des eindimensionalen Kerns liefert teilerfremde Koeffizienten mit Betrag höchstens 256.
@@ -65,4 +73,15 @@ python3 "$study/shuffle.py" prepare "$TM" "$OUT/shuffle"
 java -Xmx256m -cp "$CP" "$worker" "$OUT/shuffle/inputs.tsv" "$OUT/shuffle/implicit.tsv" --sparse-implicit
 python3 "$study/shuffle.py" score "$OUT/shuffle" > "$OUT/shuffle.json"
 cmp "$study/shuffle.json" "$OUT/shuffle.json"
+```
+
+
+Die nativen Prüfungen laufen mit installiertem loda-cpp. `LCP` verweist auf dessen ausführbare Datei. Für den Kostenvergleich stammt der gelernte Code aus dem normalen SDK-Aufruf auf den ersten 25 Werten.
+
+```bash
+LODA_BIN="$LCP" mvn -pl regelsuche-discovery-sdk -am test -Dtest=SparseLagCompetitionTest,LodaRecurrencesTest,CertifiedLodaCatalogueTest -Dsurefire.failIfNoSpecifiedTests=false
+java -cp "$CP" de.regelsuche.sdk.discovery.SparseLagCompetitionTest "$OUT/dana-sdk.asm"
+git -C "$LODA" show f1b383b2344ab03ae8f79f41289360a6bd4394bd:oeis/048/A048736.asm > "$OUT/dana-catalogue.asm"
+python3 "$study/native_programs.py" "$LCP" "$OUT/dana-sdk.asm" "$OUT/dana-catalogue.asm" > "$OUT/native-programs.json"
+cmp "$study/native-programs.json" "$OUT/native-programs.json"
 ```
