@@ -4,6 +4,8 @@
 
 The selected OEIS entries and their numeric derivatives in the recurrence tests and supporting analysis are provided under CC BY-SA 4.0 by the OEIS Foundation and its contributors. The source revision, original A-numbers, record hashes, transformations and affected fixture paths are described in the [OEIS panel and attribution](docs/research/oeis-recurrences/README.md). [Official repository and licence](https://github.com/oeis/oeisdata/tree/bad7b4f6390ba97a8a74ae5622c6dd7da5606216)
 
+The [independent sequence panel](docs/research/sequence-generators/protocol.md), its `inputs.tsv`, `answers.tsv` and numeric extracts use the same OEIS revision, contributors and CC BY-SA 4.0 terms. The [entry list](docs/research/sequence-generators/sources.tsv) identifies every A-number, original record hash and offset.
+
 ## Sandbox affine integral domain analysis
 
 `IntegralDomainAnalysis` in the optimization SDK incorporates the affine range

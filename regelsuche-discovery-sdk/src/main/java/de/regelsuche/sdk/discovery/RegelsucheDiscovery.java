@@ -13,6 +13,7 @@ import de.regelsuche.math.algorithms.scientific.FrequencyLawResult;
 import de.regelsuche.math.algorithms.sequence.PolynomialContinuedFraction;
 import de.regelsuche.math.algorithms.sequence.PolynomialRecurrences;
 import de.regelsuche.math.algorithms.sequence.RationalRecurrences;
+import de.regelsuche.math.algorithms.sequence.SequenceGenerators;
 import de.regelsuche.sdk.discovery.reference.RecurrenceReferences;
 import java.io.IOException;
 import java.math.BigInteger;
@@ -29,6 +30,12 @@ import java.util.Optional;
  */
 public final class RegelsucheDiscovery {
     private RegelsucheDiscovery() {
+    }
+
+    /** Compare a polynomial recurrence and independently fitted executable integer generators. */
+    public static SequenceDiscovery.Result discoverSequenceLaws(int firstIndex, List<BigInteger> terms,
+            PolynomialRecurrences.Limits recurrences, SequenceGenerators.Limits generators) {
+        return SequenceDiscovery.discover(firstIndex, terms, recurrences, generators);
     }
 
     /** Infers an exact finite-data relation across consecutive integer samples and independent parameter settings. */
