@@ -13,6 +13,10 @@ final class CoordinateDictionary {
     private final double[][] rows;
 
     CoordinateDictionary(double[][] rows) {
+        this(rows, false);
+    }
+
+    CoordinateDictionary(double[][] rows, boolean nested) {
         this.rows = rows;
         ScientificFormula[] inputs = new ScientificFormula[rows[0].length];
         Arrays.setAll(inputs, ScientificFormula::input);
@@ -35,6 +39,16 @@ final class CoordinateDictionary {
             }
         }
         for (ScientificFormula expression : expressions) add(expression);
+        if (nested) {
+            // Reuse the same inner coordinate in multiple positions, independently of its marginal score.
+            for (ScientificFormula z : expressions.subList(0, Math.min(24, expressions.size()))) {
+                var square = z.multiply(z);
+                add(z.multiply(z.sin()));
+                add(square.sin());
+                add(ScientificFormula.literal(1).add(square).log());
+                add(ScientificFormula.literal(1).divide(ScientificFormula.literal(1).add(square)));
+            }
+        }
         for (var op : List.of(ScientificFormula.Op.POWER, ScientificFormula.Op.SQRT, ScientificFormula.Op.COS,
                 ScientificFormula.Op.SIN, ScientificFormula.Op.LOG, ScientificFormula.Op.EXP)) {
             for (ScientificFormula expression : expressions) {

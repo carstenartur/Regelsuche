@@ -30,7 +30,7 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
     }
 
     /** Additional multivariable structures explored on the same fitting fold as the other candidates. */
-    public enum Structure { COUPLED_TERMS, IMPLICIT_POWER_RELATIONS, FACTORED_RESPONSES, SIMPLE_EXPONENTS, JOINT_FREQUENCIES, CONDITION_FREQUENCY_LAWS, SIMPLE_CONSTANTS, NESTED_ARGUMENTS, RESIDUAL_REFINEMENT, MODULATED_HARMONICS, COMPOSED_COORDINATE_LAWS }
+    public enum Structure { COUPLED_TERMS, IMPLICIT_POWER_RELATIONS, FACTORED_RESPONSES, SIMPLE_EXPONENTS, JOINT_FREQUENCIES, CONDITION_FREQUENCY_LAWS, SIMPLE_CONSTANTS, NESTED_ARGUMENTS, RESIDUAL_REFINEMENT, MODULATED_HARMONICS, COMPOSED_COORDINATE_LAWS, JOINT_COORDINATE_PAIRS }
 
     public EquationSearchOptions(boolean outputPowers, boolean separableConstraints,
                                  Optional<EquationSearchResult> prior, Optional<ForwardSearch> forwardSearch,
@@ -105,6 +105,11 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
     /** Screens bounded compositions of measured coordinates and fits a shared outer response law. */
     public EquationSearchOptions withComposedCoordinateLaws() {
         return withStructure(Structure.COMPOSED_COORDINATE_LAWS);
+    }
+
+    /** Keeps the greedy portfolio and adds bounded joint pairs, reused coordinates and rational refits. */
+    public EquationSearchOptions withJointCoordinatePairs() {
+        return withComposedCoordinateLaws().withStructure(Structure.JOINT_COORDINATE_PAIRS);
     }
 
     /** Jointly fits a varying background and quadrature amplitudes on arithmetic phase coordinates. */

@@ -773,3 +773,7 @@ CPU-/Speicherunterbrechung beliebiger Callbacks. `sdk.provider.authority` bleibt
 `NOT_EVALUATED`; eine Signatur ist kein mathematischer Beweis. Workbench-/HTTP-
 Transformationen, v1-PluginRuntime und reine Regel-/Wissenspakete sind nicht migriert.
 Dies ist eine Quellstand-Funktion, keine nachträgliche Erweiterung des SDK-ZIP 0.5.2.
+
+### Gemeinsame Suche nach zwei inneren Termen
+
+Mit `EquationSearchOptions.broadSearch().withJointCoordinatePairs()` prüft die SDK zusätzlich bis zu 48 feste Startkoordinaten zusammen mit ihren möglichen Partnern. Das hilft, wenn zwei Größen die Antwort erst gemeinsam erklären. Die bisherige Auswahl nach der stärksten Einzelkorrelation läuft parallel als eigenes Kandidatenportfolio. Die Option prüft auf den Anpassungszeilen außerdem innere Ausdrücke mit einer mehrfach verwendeten Teilformel sowie kleine rationale Koeffizienten. Die übrigen Koeffizienten werden bei einer solchen Bindung neu geschätzt. Beide internen Validierungsmengen müssen sie in den ursprünglichen Zieleinheiten stützen. Die [ERBench-Auswertung](research/erbench/README.md) zeigt einen exakten Rückgewinn und die Grenzen des Entwicklungslaufs.
