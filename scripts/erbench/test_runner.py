@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 import sympy as sp
 
-from controls import polynomial
+from controls import exact_affine, least_squares, polynomial
 from external import matrix
 from prepare import shape
 from score import classify, expression, score, submission_expression
@@ -32,6 +32,20 @@ class RunnerTest(unittest.TestCase):
         self.assertEqual(eligibility(x, y), "eligible")
         self.assertEqual(eligibility(np.ones_like(x), y), "no_qualifying_coordinate")
         self.assertEqual(eligibility(x, y + 1 / 131072), "inexact_target")
+
+    def test_multivariate_eligibility_and_independent_affine_controls(self):
+        x = np.asarray([[i % 4, i // 4] for i in range(32)], dtype=float)
+        y = 1 + 2*x[:, 0] - x[:, 1]/2
+        self.assertEqual(eligibility(x, y, True), "eligible")
+        self.assertEqual(eligibility(x[:, :1], y, True), "fewer_than_two_qualifying_coordinates")
+        self.assertEqual(eligibility(x, y+1/131072, True), "inexact_target")
+        model = exact_affine(x, y)
+        self.assertEqual(expression(model, 2, True), expression("1+2*x_0-x_1/2", 2, True))
+        fit = sp.lambdify(sp.symbols("x_0 x_1"), expression(least_squares(x,y), 2), "numpy")
+        np.testing.assert_allclose(fit(*x.T), y, atol=1e-12)
+        y[-1] += .5
+        self.assertEqual(eligibility(x, y, True), "eligible")
+        self.assertEqual(exact_affine(x, y), "")
 
     def test_folds_group_renamings_coefficients_and_commuted_products(self):
         def family(s):

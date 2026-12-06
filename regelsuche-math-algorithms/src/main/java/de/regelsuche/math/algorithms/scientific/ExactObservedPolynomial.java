@@ -55,7 +55,7 @@ final class ExactObservedPolynomial {
     }
 
     /** Bounded exact dyadic conversion. Decimal guesses and rounded integers are never snapped. */
-    private static ExactRational observed(double value) {
+    static ExactRational observed(double value) {
         if (!Double.isFinite(value) || Math.abs(value) > MAX_EXACT_INTEGER) return null;
         for (int bits = 0; bits <= 16; bits++) {
             double scaled = Math.scalb(value, bits);
@@ -93,7 +93,7 @@ final class ExactObservedPolynomial {
         return Arrays.copyOf(polynomial, length);
     }
 
-    private static boolean representable(ExactRational[] coefficients) {
+    static boolean representable(ExactRational[] coefficients) {
         return Arrays.stream(coefficients).allMatch(c -> c.numerator().abs().bitLength() <= 53
                 && c.denominator().bitLength() <= 53);
     }
@@ -127,7 +127,7 @@ final class ExactObservedPolynomial {
         return value;
     }
 
-    private static ScientificFormula fraction(ExactRational coefficient) {
+    static ScientificFormula fraction(ExactRational coefficient) {
         var numerator = ScientificFormula.literal(coefficient.numerator().doubleValue());
         return coefficient.denominator().equals(BigInteger.ONE) ? numerator
                 : numerator.divide(ScientificFormula.literal(coefficient.denominator().doubleValue()));

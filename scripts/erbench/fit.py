@@ -58,7 +58,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("train", type=Path)
     p.add_argument("output", type=Path)
-    p.add_argument("solver", choices=("baseline", "joint", "exact", "pysr", "udfs", "zero", "mean", "median", "interpolation"))
+    p.add_argument("solver", choices=("baseline", "joint", "exact", "multi", "ols", "affine", "pysr", "udfs", "zero", "mean", "median", "interpolation"))
     p.add_argument("--java-classpath", help="include SDK test-classes and reactor classes")
     p.add_argument("--seconds", type=float, default=45)
     p.add_argument("--core", type=int, default=min(os.sched_getaffinity(0)))
@@ -68,7 +68,7 @@ def main():
     os.sched_setaffinity(0, {args.core})
     for name in ["OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "JULIA_NUM_THREADS"]:
         os.environ[name] = "1"
-    if args.solver not in ("baseline", "joint", "exact"):
+    if args.solver not in ("baseline", "joint", "exact", "multi"):
         cmd = [sys.executable, str(Path(__file__).with_name("external.py")), args.solver]
     else:
         if not args.java_classpath:
@@ -94,7 +94,7 @@ def main():
                 if worker is None:
                     worker = Worker(cmd)
                     warmup = worker.solve(Path(warm.name), 300)
-                    if warmup == "FIT_ERROR" or (not warmup and args.solver != "interpolation"):
+                    if warmup == "FIT_ERROR" or (not warmup and args.solver not in ("interpolation", "affine")):
                         raise RuntimeError("solver failed the initialization fit; verify the installation")
                     startup = time.monotonic() - worker.start
                 start = time.monotonic()

@@ -158,6 +158,9 @@ public final class ScientificEquationSearch {
         if (structures.contains(EquationSearchOptions.Structure.EXACT_OBSERVED_POLYNOMIALS)) {
             candidates.addAll(ExactObservedPolynomial.fit(x, y, folds));
         }
+        if (structures.contains(EquationSearchOptions.Structure.EXACT_MULTIVARIATE_POLYNOMIALS)) {
+            candidates.addAll(ExactMultivariateSearch.fit(x, y, folds));
+        }
         var ranked = ModelValidation.rank(candidates, x, y, folds[1], folds[2]);
         var simple = structures.contains(EquationSearchOptions.Structure.SIMPLE_CONSTANTS)
                 ? SimpleConstantSearch.validate(ranked, x, y, folds[1], folds[2]) : Optional.<RankedEquation>empty();

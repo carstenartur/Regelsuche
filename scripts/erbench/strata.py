@@ -18,15 +18,18 @@ def dyadic(values):
     return np.all(scaled == np.rint(scaled))
 
 
-def eligibility(x, y):
+def eligibility(x, y, multivariate=False):
     if not dyadic(y):
         return "inexact_target"
+    if multivariate:
+        count = sum(dyadic(col) and len(np.unique(col)) >= 2 for col in x[:, :16].T)
+        return "eligible" if count >= 2 else "fewer_than_two_qualifying_coordinates"
     if not any(dyadic(col) and len(np.unique(col)) >= 3 for col in x[:, :16].T):
         return "no_qualifying_coordinate"
     return "eligible"
 
 
-def select(train, output):
+def select(train, output, multivariate=False):
     paths = sorted(train.glob("*.bin"))
     if not paths:
         raise ValueError("no anonymous matrices")
@@ -37,7 +40,7 @@ def select(train, output):
         writer = csv.writer(stream, delimiter="\t", lineterminator="\n")
         writer.writerow(["id", "train_sha256", "eligibility"])
         for path in paths:
-            reason = eligibility(*matrix(path))
+            reason = eligibility(*matrix(path), multivariate)
             writer.writerow([path.stem, hashlib.sha256(path.read_bytes()).hexdigest(), reason])
             if reason == "eligible":
                 shutil.copyfile(path, chosen / path.name)
@@ -75,12 +78,13 @@ if __name__ == "__main__":
     train_parser = commands.add_parser("train")
     train_parser.add_argument("train", type=Path)
     train_parser.add_argument("output", type=Path)
+    train_parser.add_argument("--multivariate", action="store_true")
     score_parser = commands.add_parser("score")
     score_parser.add_argument("source_scoring", type=Path)
     score_parser.add_argument("audit", type=Path)
     score_parser.add_argument("output", type=Path)
     args = parser.parse_args()
     if args.command == "train":
-        select(args.train, args.output)
+        select(args.train, args.output, args.multivariate)
     else:
         scoring(args.source_scoring, args.audit, args.output)
