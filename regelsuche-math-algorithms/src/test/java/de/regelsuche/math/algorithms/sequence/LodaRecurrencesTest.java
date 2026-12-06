@@ -126,6 +126,29 @@ class LodaRecurrencesTest {
         assertTrue(LodaRecurrences.export(repeatsLast, 0, BigInteger.ZERO, initial).contains("lpb $0"));
     }
 
+    @Test void implicitLagExportRejectsQuadraticsAndChecksBothUnsafeDivisions() throws Exception {
+        var x = new SparseLagRecurrences.Monomial(-2, 0);
+        var previous = new SparseLagRecurrences.Monomial(-2, 1);
+        var index = new SparseLagRecurrences.Monomial(-2, -1);
+        var one = new SparseLagRecurrences.Monomial(-2, -2);
+        var xPrevious = new SparseLagRecurrences.Monomial(0, 1);
+        var xSquared = new SparseLagRecurrences.Monomial(0, 0);
+        var nonlinear = new SparseLagRecurrences.Relation(List.of(xSquared, previous), List.of(BigInteger.ONE, BigInteger.ONE.negate()));
+        assertTrue(SparseLagLoda.export(nonlinear, 0, List.of(BigInteger.ONE)).isEmpty());
+        var singular = new SparseLagRecurrences.Relation(List.of(xPrevious, one), List.of(BigInteger.ONE, BigInteger.ONE.negate()));
+        assertNotEquals(0, nativeEval(SparseLagLoda.export(singular, 0, List.of(BigInteger.ZERO)).orElseThrow(), 2).status());
+        // x*(previous + 1) = 6 gives 1, 3, then the non-integral value 6/4.
+        var fractional = new SparseLagRecurrences.Relation(List.of(xPrevious, x, one),
+                List.of(BigInteger.ONE, BigInteger.ONE, BigInteger.valueOf(-6)));
+        var code = SparseLagLoda.export(fractional, 0, List.of(BigInteger.ONE)).orElseThrow();
+        assertEquals("1,3", nativeEval(code, 2).output());
+        assertNotEquals(0, nativeEval(code, 3).status());
+        var indexed = new SparseLagRecurrences.Relation(List.of(x, index, previous),
+                List.of(BigInteger.ONE.negate(), BigInteger.ONE, BigInteger.ONE));
+        assertEquals("-3,-4,-4,-3,-1,2", nativeEval(SparseLagLoda.export(indexed, -2,
+                List.of(BigInteger.valueOf(-3))).orElseThrow(), 6).output());
+    }
+
     private record Run(int status, String output) {}
     private Run nativeEval(String code, int length) throws Exception {
         String binary = System.getenv("LODA_BIN");

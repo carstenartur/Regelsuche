@@ -55,6 +55,21 @@ public final class SequenceDiscovery {
                     LodaRecurrences.export(model, firstIndex, BigInteger.ZERO, prefix.subList(0, model.order()), encoding));
         }
 
+        /** Export an executable model that produced the portfolio's actual forecast, when that family has an encoder. */
+        public Optional<String> lodaProgramForForecast(int count) {
+            var chosen = forecast(count);
+            if (chosen.decision() == Decision.RECURRENCE) return lodaProgram();
+            var family = switch (chosen.decision()) {
+                case GENERATOR_AGREEMENT -> SequenceGenerators.Family.INTERLEAVED;
+                case SPARSE_IMPLICIT_RECURRENCE -> SequenceGenerators.Family.SPARSE_IMPLICIT;
+                default -> null;
+            };
+            if (family == null) return Optional.empty();
+            return generators.attempts().stream().filter(a -> a.family() == family)
+                    .flatMap(a -> a.models().stream()).filter(m -> m.forecast(count).values().equals(chosen.values()))
+                    .flatMap(m -> m.lodaProgram().stream()).findFirst();
+        }
+
         private boolean replaysPrefix(PolynomialRecurrences.Model model) {
             for (int i = model.order(); i < prefix.size(); i++) {
                 var prediction = model.next(firstIndex + i - model.order(), BigInteger.ZERO, prefix.subList(i - model.order(), i));
