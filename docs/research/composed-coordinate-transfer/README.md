@@ -13,7 +13,7 @@
 | Quadratische Phase | 0/3 | 0/3 |
 | Eingangsabhängigkeit fehlt, Rauschkontrolle | 0/3 | 0/3 |
 
-Der Fit verwendet 256 Punkte, die beiden externen Bereiche je 256. Derselbe gewählte Ausdruck muss an jedem der 512 Punkte innerhalb der vorab festgelegten Toleranz liegen. Das [Protokoll](protocol.md) (Git-Blob `3f4599237501b8d9f0ae8aedcda92fbb51827cef`) nennt die Gesetze und die Prüfschwelle. Es wurde unabhängig von der Implementierung des Suchers festgeschrieben. Die [Einzelergebnisse](draws.tsv) enthalten auch Verlierer, Formel, Kandidatenzahl und Laufzeit. Mehrere Ziehungen einer Familie variieren Parameter und Daten.
+Der Fit verwendet 256 Punkte, die beiden externen Bereiche je 256. Derselbe gewählte Ausdruck muss an jedem der 512 Punkte innerhalb der vorab festgelegten Toleranz liegen. Das [Protokoll](protocol.md) (Git-Blob `3f4599237501b8d9f0ae8aedcda92fbb51827cef`) nennt die Gesetze und die Prüfschwelle. Es wurde unabhängig von der Implementierung des Suchers festgeschrieben. Nach der Korrektur für kompatible Nullfaktoren wurde das gesamte Panel erneut über Maven ausgeführt. Alle 48 Modellwahlen, Kandidatenzahlen, Fehlerwerte und Bestehensentscheidungen stimmen mit dem ersten Lauf überein. Die [Einzelergebnisse](draws.tsv) enthalten auch Verlierer, Formel, Kandidatenzahl und Laufzeit. Mehrere Ziehungen einer Familie variieren Parameter und Daten.
 
 ```sh
 mvn -pl regelsuche-discovery-sdk -am test -Dtest=ScientificCoordinateTransferTest \
