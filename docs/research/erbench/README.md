@@ -8,12 +8,17 @@ Das breite Java-Profil mit gemeinsamer Koordinatensuche rekonstruiert in beiden 
 | --- | ---: | ---: | ---: | --- |
 | Bisheriges Koordinatenprofil | 0/16 | 0/16 | 4/16 | [baseline.tsv](baseline.tsv) |
 | Gemeinsame Paare und rationale Bindungen | 2/16 | 2/16 | 4/16 | [joint.tsv](joint.tsv) |
-| PySR 1.5.9 mit 12.000 Fitnessauswertungen | 0/16 | 0/16 | 0/16 | [pysr.tsv](pysr.tsv) |
+| PySR 1.5.9 mit 12.000 Fitnessauswertungen, Erstlauf | 0/16 | 0/16 | 0/16 | [pysr.tsv](pysr.tsv) |
+| PySR, vollständiger Wiederholungslauf | 0/16 | 0/16 | 0/16 | [pysr-replay.tsv](pysr-replay.tsv) |
 | UDFS mit drei Rechenknoten | 0/16 | 0/16 | 0/16 | [udfs.tsv](udfs.tsv) |
 
 Die offizielle Recovery akzeptiert auch einen konstanten Offset oder eine von null verschiedene Skalierung. Die Spalte „Exakte Identität“ verlangt Gleichheit auf dem gemeinsamen Definitionsbereich. Die numerische Spalte verlangt endliche Vorhersagen an jedem externen Punkt und verwendet die Fehlerschwelle aus dem Protokoll. Eine Familie kann dadurch numerisch bestanden sein, obwohl ihre Formel nicht exakt wiedergewonnen wurde. Für die zwei Java-Profile gibt es unter der numerischen Regel weder gewonnene noch verlorene Ziehungen.
 
-PySR lieferte für 13 Ziehungen einen Ausdruck. In drei Fällen beendete sich der Fit-Prozess vor der Rückgabe eines Modells. Diese Fälle bleiben als Fehler im Nenner. UDFS lieferte für alle 16 Ziehungen einen Ausdruck. Die Zahlen gelten für die festgelegten Suchbudgets auf diesem öffentlichen Panel.
+Im PySR-Erstlauf beendete sich der Fit-Prozess bei SynEq 4655 (41871), PhyBench 11 (99173) und SynEq 74 (41871) vor der Modellrückgabe. Nach 0,80 s, 0,60 s und 0,35 s meldete der Treiber jeweils einen Prozessfehler. Das Fit-Zeitlimit lag bei 45 s. Die ursprüngliche Protokollierung erfasste den Exitcode nicht. Alle drei Fälle zählen im Erstlauf als Fehlschlag.
+
+Für die Wiederholung wurden alle 16 Trainingsmatrizen in identischer Reihenfolge mit denselben Prüfsummen, Einstellungen und Suchbudgets durchlaufen. Julia 1.10.10 verwendete vorkompilierte Module (`PYTHON_JULIACALL_COMPILED_MODULES=yes`). PySR lieferte 16 Modelle. Die 13 früher ausgegebenen Formeln waren identisch. Auch die drei erstmals ausgegebenen Modelle verfehlten die Recovery und die strenge numerische Extrapolation. Die Fehler des Erstlaufs sind in diesem Lauf nicht aufgetreten. Die getrennten Ergebnistabellen bewahren jeden Fall beider Durchläufe.
+
+UDFS lieferte für alle 16 Ziehungen einen Ausdruck. Die Zahlen gelten für die festgelegten Suchbudgets auf diesem öffentlichen Panel.
 
 ## Übertragung auf die nächsten 24 Strukturgruppen
 
