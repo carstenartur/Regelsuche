@@ -25,8 +25,8 @@ public final class PolynomialContinuedFraction {
      */
     public static Optional<Convergence> proveConvergence(List<BigInteger> partialDenominators,
                                                          List<BigInteger> partialNumerators) {
-        var a = polynomial(partialDenominators);
-        var b = polynomial(partialNumerators);
+        var a = checkedPolynomial(partialDenominators);
+        var b = checkedPolynomial(partialNumerators);
         var aDifferences = differences(a.size() - 1, n -> evaluate(a, n));
         int sign = aDifferences.getFirst().signum();
         if (!positiveOnPositiveIntegers(aDifferences, sign)
@@ -56,7 +56,7 @@ public final class PolynomialContinuedFraction {
                 && coefficients.stream().allMatch(value -> value.signum() * sign >= 0);
     }
 
-    private static List<BigInteger> polynomial(List<BigInteger> values) {
+    static List<BigInteger> checkedPolynomial(List<BigInteger> values) {
         if (values.isEmpty() || values.size() > MAX_DEGREE + 1) {
             throw new IllegalArgumentException("supply between 1 and 17 ascending integer coefficients");
         }
