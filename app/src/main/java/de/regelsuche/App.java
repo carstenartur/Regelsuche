@@ -125,6 +125,7 @@ public class App {
             "  discover [--min N] [--max N] "
                 + "[--export json,markdown,mermaid,latex,inventory] "
                 + "[--dir PATH]");
+        System.out.println("  domains monitor TRAIN.csv [--series] [--window N] [--png FILE] < STREAM.csv");
         System.out.println("  transform <expression>");
         System.out.println("  representations analyze <request.json> | replay <artifact.json>");
         System.out.println(

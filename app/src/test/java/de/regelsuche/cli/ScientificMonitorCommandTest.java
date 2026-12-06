@@ -1,0 +1,87 @@
+package de.regelsuche.cli;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.io.BufferedReader;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.io.StringReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import javax.imageio.ImageIO;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class ScientificMonitorCommandTest {
+    @Test
+    void longFormulaEndsWithAVisibleEllipsisAndShortFormulaStaysComplete() {
+        var image = new java.awt.image.BufferedImage(300, 50, java.awt.image.BufferedImage.TYPE_INT_RGB);
+        var g = image.createGraphics();
+        try {
+            var metrics = g.getFontMetrics();
+            String formula = "Formel   cos(t * (ω − ω0)) + sin(t)";
+            assertEquals(formula, PredictionPlot.fitLabel(formula, metrics, metrics.stringWidth(formula)));
+            int available = metrics.stringWidth("Formel   cos(t…");
+            String compact = PredictionPlot.fitLabel(formula, metrics, available);
+            assertTrue(compact.endsWith("…"));
+            assertTrue(metrics.stringWidth(compact) <= available);
+            assertEquals("", PredictionPlot.fitLabel(formula, metrics, 0));
+        } finally {
+            g.dispose();
+        }
+    }
+
+    @Test
+    void evaluatesEachArrivalOnceAndKeepsGapsAndResidualSign() throws Exception {
+        var trace = new PredictionTrace(3);
+        var calls = new java.util.concurrent.atomic.AtomicInteger();
+        ScientificMonitorCommand.consume(new BufferedReader(new StringReader("0,8\n1,6\n2,8\n3,5\n")), 1, x -> {
+            calls.incrementAndGet();
+            return x[0] == 2 ? Double.NaN : 2 * x[0];
+        }, trace);
+        assertEquals(4, calls.get());
+        assertEquals(4, trace.count());
+        var window = trace.snapshot();
+        assertEquals(3, window.size());
+        assertEquals(2, window.getFirst().number());
+        assertEquals(4, window.getFirst().residual());
+        assertEquals(8, window.get(1).observed());
+        assertTrue(Double.isNaN(window.get(1).residual()));
+        assertEquals(-1, window.getLast().residual());
+        trace.add(0, 0);
+        assertEquals(2, window.getFirst().number());
+    }
+
+    @Test
+    void reportsBadInputAtItsSourceLineBeforeUpdatingTheWindow() {
+        var trace = new PredictionTrace(4);
+        var ex = assertThrows(IllegalArgumentException.class, () ->
+                ScientificMonitorCommand.consume(new BufferedReader(new StringReader("1,1\n\n2,4,8\n")), 1, x -> x[0], trace));
+        assertTrue(ex.getMessage().contains("Zeile 3"));
+        assertEquals(1, trace.count());
+    }
+
+    @Test
+    void exportsAWindowOfHeldOutStreamRowsAfterDiscovery(@TempDir Path directory) throws Exception {
+        Path training = directory.resolve("train.csv");
+        String calibration = IntStream.range(0, 35).mapToObj(i -> i + "," + (2 * i + 3)).collect(Collectors.joining("\n"));
+        Files.writeString(training, calibration, StandardCharsets.UTF_8);
+        Path png = directory.resolve("trace.png");
+        var messages = new ByteArrayOutputStream();
+        try (var out = new PrintStream(messages, true, StandardCharsets.UTF_8)) {
+            var input = new ByteArrayInputStream("36,74\n37,80\n38,79\n".getBytes(StandardCharsets.UTF_8));
+            assertEquals(0, ScientificMonitorCommand.run(new String[] {training.toString(), "--window", "2", "--png",
+                    png.toString()}, input, out), messages.toString(StandardCharsets.UTF_8));
+        }
+        String log = messages.toString(StandardCharsets.UTF_8);
+        assertTrue(log.contains("Modell:"));
+        assertTrue(log.contains("Auswertung:"));
+        assertTrue(log.contains("3 Messpunkte verarbeitet, 2 im Diagramm"));
+        var image = ImageIO.read(png.toFile());
+        assertTrue(image.getWidth() >= 800 && image.getHeight() >= 480);
+    }
+}
