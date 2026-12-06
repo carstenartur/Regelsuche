@@ -150,13 +150,11 @@ final class ModelValidation {
         private final double scale;
         private final double denominator;
         private final double[] relativeErrors;
-        private final int tailCount;
 
         Fold(int[] rows, double[] y, Target target) {
             if (rows.length == 0) throw new IllegalArgumentException("Empty validation fold");
             this.rows = rows;
             this.relativeErrors = new double[rows.length];
-            this.tailCount = (int) Math.ceil(Math.sqrt(rows.length));
             this.scale = target.scale();
             double reference = y[rows[0]] / scale;
             double sum = 0;
@@ -181,15 +179,24 @@ final class ModelValidation {
                 if (!Double.isFinite(prediction)) return FoldErrors.UNDEFINED;
                 double residual = prediction / scale - y[row] / scale;
                 error += residual * residual;
-                // Scale before subtraction to handle opposite signs near Double.MAX_VALUE.
-                double magnitude = Math.max(Math.abs(prediction), Math.abs(y[row]));
-                relativeErrors[i] = magnitude == 0 ? 0 : Math.abs(prediction / magnitude - y[row] / magnitude);
+                relativeErrors[i] = relativeDiscrepancy(prediction, y[row]);
             }
-            Arrays.sort(relativeErrors);
-            double sum = 0;
-            for (int i = rows.length - tailCount; i < rows.length; i++) sum += relativeErrors[i];
-            return new FoldErrors(error / denominator, sum / tailCount);
+            return new FoldErrors(error / denominator, relativeTail(relativeErrors));
         }
+    }
+
+    static double relativeDiscrepancy(double prediction, double target) {
+        // Scale before subtraction to handle opposite signs near Double.MAX_VALUE.
+        double magnitude = Math.max(Math.abs(prediction), Math.abs(target));
+        return magnitude == 0 ? 0 : Math.abs(prediction / magnitude - target / magnitude);
+    }
+
+    static double relativeTail(double[] errors) {
+        Arrays.sort(errors);
+        int count = (int) Math.ceil(Math.sqrt(errors.length));
+        double sum = 0;
+        for (int i = errors.length - count; i < errors.length; i++) sum += errors[i];
+        return sum / count;
     }
 
     static Optional<MeasurementProposal> propose(List<RankedEquation> ranked, double[][] x, double[] y) {

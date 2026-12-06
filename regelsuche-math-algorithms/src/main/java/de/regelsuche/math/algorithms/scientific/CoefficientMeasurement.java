@@ -53,7 +53,7 @@ public record CoefficientMeasurement(CoefficientComparison comparison, int candi
         return linked ? Agreement.RESTRICTED_ONLY : Agreement.NEITHER;
     }
 
-    private static boolean compatible(double prediction, double observed, double bound) {
+    static boolean compatible(double prediction, double observed, double bound) {
         double difference = Math.abs(prediction - observed);
         if (difference != bound) return difference < bound;
         // A rounded subtraction can land exactly on the boundary from either side.
@@ -97,7 +97,7 @@ public record CoefficientMeasurement(CoefficientComparison comparison, int candi
     }
 
     /** Outward-rounded bounds on |free-linked| - 2*error; exact arithmetic settles ambiguous comparisons. */
-    private record Separation(double free, double linked, double error, double lower, double upper) {
+    record Separation(double free, double linked, double error, double lower, double upper) {
         static Separation at(double free, double linked, double error) {
             if (!Double.isFinite(free) || !Double.isFinite(linked)) return null;
             double gap = Math.abs(free - linked);
