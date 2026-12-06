@@ -1,5 +1,7 @@
 # Mehrere Frequenzen, unterscheidende Messungen und Formelvergleich mit PySR
 
+Die Zahlen unten gehören zum beschriebenen Versuch. Den Vergleich des breiten Profils vom 6. Dezember mit der anschließenden zuschaltbaren Sucherweiterung enthält der [Bericht zur Koordinatensuche](composed-coordinate-laws.md).
+
 Regelsuche kann unabhängige Schwingungen gemeinsam suchen und für jede Komponente Frequenz, Amplitude, Phase und Bezugspunkt ausgeben. Bei mehreren gut passenden Formeln kann der Anwender eine weitere Messung planen lassen. Aus erreichbaren Einstellungen wählt der Kern diejenige, bei der im ungünstigsten Fall die wenigsten Formeln mit dem Messwert verträglich bleiben. [Aufrufe im Java-Discovery-SDK](../java-discovery-sdk.md#mehrere-schwingungen-gemeinsam-bestimmen)
 
 ## Gemeinsame Frequenzsuche

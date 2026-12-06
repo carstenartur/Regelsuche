@@ -1,5 +1,7 @@
 # Gemeinsame Suche nach Schwingung, Amplitude und Grundverlauf
 
+Die Zahlen unten gehören zum beschriebenen Versuch. Den Vergleich des breiten Profils vom 6. Dezember mit der anschließenden zuschaltbaren Sucherweiterung enthält der [Bericht zur Koordinatensuche](composed-coordinate-laws.md).
+
 Bei einer Schwingung kann ein Wechsel des Vorzeichens ihrer Amplitude die sichtbare Fourierkomponente abschwächen. Ein Grundverlauf, der von einer anderen Messgröße abhängt, kann die Frequenzsuche zusätzlich erschweren. Die neue Option `withModulatedHarmonics()` schätzt den Grundverlauf und beide Quadraturen bei jedem Frequenzschritt gemeinsam aus anonymen Messspalten. Auf einem zusätzlichen vorab festgelegten Transferexperiment löst die reguläre wie die relative Auswahl damit 11 von 12 Fällen, gegenüber 2 mit dem breiten Profil von PR #1494. Auf LLM-SRBench liegt der numerische Zugewinn bei null. [SDK-Aufruf](../java-discovery-sdk.md#schwingungen-mit-veränderlicher-amplitude-und-grundverlauf)
 
 ## Welche Gesetze werden geprüft?
