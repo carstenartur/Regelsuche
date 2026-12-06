@@ -22,7 +22,7 @@ import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
 /** External comparisons with complete settings withheld before discovery. */
 class ScientificConditionTransferStudyTest {
-    private record Sample(long series, double[] inputs, double target) {}
+    record Sample(long series, double[] inputs, double target) {}
 
     private enum Signal {
         DIFFERENCE, CROSSING_DIFFERENCE, AFFINE, PRODUCT;
@@ -121,7 +121,7 @@ class ScientificConditionTransferStudyTest {
         }
     }
 
-    private static List<List<Sample>> pendulumSamples(Path directory, List<Double> lengths, List<List<Double>> references)
+    static List<List<Sample>> pendulumSamples(Path directory, List<Double> lengths, List<List<Double>> references)
             throws IOException, NoSuchAlgorithmException {
         MessageDigest digest = MessageDigest.getInstance("SHA-256");
         var byLength = new ArrayList<List<Sample>>();
@@ -138,7 +138,7 @@ class ScientificConditionTransferStudyTest {
                     var lines = new String(raw, StandardCharsets.UTF_8).lines().toList();
                     assertEquals("time,angle,angular_velocity,is_peak", lines.getFirst());
                     assertEquals(6001, lines.size());
-                    reference.add(referenceFrequency(lines));
+                    if (references != null) reference.add(referenceFrequency(lines));
                     long series = length * 9L + damping * 3L + repeat;
                     for (int row = 0; row < 1200; row += 15) {
                         String[] values = lines.get(1 + row).split(",");
@@ -149,7 +149,7 @@ class ScientificConditionTransferStudyTest {
                 }
             }
             byLength.add(samples);
-            references.add(reference);
+            if (references != null) references.add(reference);
         }
         assertEquals("63b267650c12100712596ff93e179c4c22054c29071880c4827a398cc902ef55",
                 HexFormat.of().formatHex(digest.digest()));
