@@ -14,6 +14,7 @@ public final class ErbenchRegressor {
     public static void main(String[] args) throws Exception {
         var options = switch (args[0]) {
             case "baseline" -> EquationSearchOptions.broadSearch().withComposedCoordinateLaws();
+            case "exact" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs().withExactObservedPolynomials();
             case "joint" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs();
             default -> throw new IllegalArgumentException("unknown profile");
         };

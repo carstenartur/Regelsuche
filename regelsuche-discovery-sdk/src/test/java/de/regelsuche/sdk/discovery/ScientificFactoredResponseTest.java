@@ -73,12 +73,13 @@ class ScientificFactoredResponseTest {
         assertEquals(1, initial.structures().size());
         var allStructures = EnumSet.allOf(EquationSearchOptions.Structure.class);
         assertFalse(options.structures().contains(EquationSearchOptions.Structure.JOINT_COORDINATE_PAIRS));
-        assertEquals(allStructures, options.withJointCoordinatePairs().structures());
+        assertFalse(options.withJointCoordinatePairs().structures().contains(EquationSearchOptions.Structure.EXACT_OBSERVED_POLYNOMIALS));
+        assertEquals(allStructures, options.withJointCoordinatePairs().withExactObservedPolynomials().structures());
         assertTrue(options.signalDiagnostics() && options.dynamicSignalDiagnostics() && options.outputPowers());
         assertTrue(EquationSearchOptions.standard().structures().isEmpty());
         var broad = EquationSearchOptions.broadSearch();
         assertFalse(broad.structures().contains(EquationSearchOptions.Structure.COMPOSED_COORDINATE_LAWS));
         assertEquals(options.structures(), broad.withComposedCoordinateLaws().structures());
-        assertEquals(allStructures, broad.withJointCoordinatePairs().structures());
+        assertEquals(allStructures, broad.withJointCoordinatePairs().withExactObservedPolynomials().structures());
     }
 }
