@@ -1,0 +1,57 @@
+# Exakte Folgenprognosen auf TM-OEIS und Programme für LODA
+
+## TM-OEIS
+
+Die Auswertung verwendet alle 10.000 Zeilen der [von den Autoren des Diofantos-Vergleichs bereitgestellten Datei](https://github.com/B0Gec/Diofantos/blob/f4811522bf85a2ab841a0424c75d7ab5d201ced9/julia/urb-and-dasco/OEIS_easy.txt). Das Programm prüft deren SHA-256. Der Java-Prozess erhält ausschließlich einen anonymen Schlüssel, den Startindex 0 und 15 oder 25 Werte. Er berechnet die Prognosen für einen und zehn Schritte unabhängig. Erst nachdem er die vollständige Datei geschlossen hat, liest die Auswertung die Antworten. Alle 10.000 Folgen gehen in jede Quote ein. Vier der sichtbaren Werte bleiben bei der Anpassung eines Generators für dessen Binnenprüfung reserviert.
+
+Die polynomiale Rekurrenz behält Vorrang. Ohne ausführbare Rekurrenz müssen die erfolgreich prognostizierenden Generatoren übereinstimmen. Die Vergleichsspalte „Bisher“ wendet diese Auswahl auf denselben Lauf ohne Restklassenmodelle an. „Erweitert“ berücksichtigt zusätzlich Modelle mit zwei bis vier Restklassen. In jeder Zelle stehen richtige, falsche und unterlassene Prognosen.
+
+| Sichtbar → vorhergesagt | Polynomiale Rekurrenz | Bisher | Erweitert |
+| --- | ---: | ---: | ---: |
+| 15 → 1 | 1.405 / 81 / 8.514 | 1.478 / 84 / 8.438 | 1.510 / 84 / 8.406 |
+| 15 → 10 | 1.132 / 349 / 8.519 | 1.196 / 361 / 8.443 | 1.223 / 366 / 8.411 |
+| 25 → 1 | 1.204 / 12 / 8.784 | 1.292 / 14 / 8.694 | 1.862 / 15 / 8.123 |
+| 25 → 10 | 1.125 / 91 / 8.784 | 1.204 / 102 / 8.694 | 1.764 / 112 / 8.124 |
+
+Bei 25 → 10 werden 560 frühere Enthaltungen zu Treffern und elf zu Fehlprognosen. Eine frühere Fehlprognose wird zur Enthaltung. Unter den 1.876 abgegebenen Prognosen sind 112 (5,97 %) falsch. Die vollständige Trefferquote beträgt 17,64 % gegenüber zuvor 12,04 %. Auf derselben Sammlung berichtet die Literatur für symbolische Vorhersagen von MoadeeB 26,8 %, Diofantos 26,2 % und TM-OEIS 21,3 %. Das sind veröffentlichte Vergleichszahlen mit anderen Suchbudgets. [Studie, Tabelle 7](https://doi.org/10.1007/s10994-026-07112-z) · [Ursprünglicher Benchmark](https://proceedings.mlr.press/v162/d-ascoli22a.html)
+
+Der Zufallsversuch erzeugt 10.000 unabhängige Bitfolgen mit Python-Seed 20261206. Beide Präfixlängen verwenden pro Fall dieselben 35 Bits. Bei 15 → 10 verschiebt sich die Zahl falscher Prognosen von 284 auf 294, bei 25 → 10 von eins auf drei. In beiden Situationen erzielen sämtliche Verfahren null vollständige Treffer. [Alle Zähler und Paarwechsel](scores.json)
+
+## LODA-Programme
+
+`SequenceDiscovery.Result.lodaProgram()` übersetzt die gefundene polynomiale Rekurrenz mit minimaler Initialisierung. Das SDK prüft zuerst, ob sie jedes beobachtete Glied aus ihren Vorgängern erzeugen kann. So scheiden Operatoren mit singulären Zwischenindizes aus. `LodaRecurrences.export` unterstützt Laufindex, festen ganzzahligen Parameter und beliebige gefundene Ordnung. Das Programm stoppt bei nichtganzzahliger oder singulärer Division. Ein gelerntes Restklassenmodell stellt seinen Export über `SequenceGenerators.Model.lodaProgram()` bereit. Beide Programme enthalten ausschließlich Koeffizienten, Anfangswerte und ausführbare Operationen.
+
+Der lokale Prüfer liest die Schutz- und Ausschlusslisten sowie bestehende Programme am Git-Stand `f1b383b2344ab03ae8f79f41289360a6bd4394bd` aus [loda-programs](https://github.com/loda-lang/loda-programs/tree/f1b383b2344ab03ae8f79f41289360a6bd4394bd). Das unabhängige `loda-cpp` 26.8.1 führt jedes Programm aus. Der Prüfer vergleicht Indizes und Werte und misst Länge, gezählte Schritte und native Laufzeit. Bei einem vorhandenen Programm vergleicht er dieselben Eingaben. Eine Verbesserung erfordert mindestens einen besseren und keinen schlechteren Wert bei Länge und Schritten. Bei fehlendem Programm meldet er Umfang und Ergebnis der endlichen Referenzprüfung. Als Referenz dient ein b-File mit höchstens 1.000 oder bei `full_check` 100.000 Werten. Das verfügbare Git-Archiv enthält die kürzeren Listen der offiziellen Einträge. [LODA-Interpreter](https://github.com/loda-lang/loda-cpp/releases/tag/v26.8.1) · [OEIS-Snapshot](https://github.com/oeis/oeisdata/tree/bad7b4f6390ba97a8a74ae5622c6dd7da5606216)
+
+Für die bereits besetzten Catalan-Zahlen A000108 liefern beide Programme alle 31 veröffentlichten Werte. Das aus 25 Werten gelernte Programm hat 22 Anweisungen und benötigt 9.052 Schritte. Der vorhandene LODA-Code erreicht dasselbe mit fünf Anweisungen und 155 Schritten.
+
+Unter den 10.000 TM-Folgen waren 2.406 zulässig und ohne vorhandenes Programm. Acht von 25 anonymen Werten gelernte Programme überstanden die Prüfung auf ausführbare Initialisierung. Sechs scheiterten bereits an den folgenden veröffentlichten Gliedern. Zwei bestanden den nativen Prüfer auf allen verfügbaren Werten im Git-Eintrag. Bei A059557 waren das 71 Werte, bei A060981 waren es 49. Beide Programme scheiterten anschließend an der veröffentlichten mathematischen Definition. Für A059557 lieferte das Programm an Index 2.146 erstmals 2.861 statt 2.860, für A060981 an Index 62 erstmals 6.847 statt 7.523. Die zweite Prüfung benutzt die OEIS-Definition erst nach dem Einfrieren der Programme. [Gegenprüfung](check_definitions.py) · [A059557](https://oeis.org/A059557) · [A060981](https://oeis.org/A060981)
+
+## Zwei freie Programme unter neueren OEIS-Einträgen
+
+Ein zweiter Versuch ordnet alle zulässigen, im LODA-Snapshot freien A-Nummern ab A400000 nach dem SHA-256 von `Regelsuche-LODA-20261206/` und der A-Nummer. Die ersten 512 bilden die Stichprobe. Bei 328 stehen mindestens 35 Zahlen im OEIS-Eintrag. Der Sucher erhält jeweils die ersten 25 Werte und den Offset. Sechs Kandidaten lassen sich ausführen. Vier widersprechen den nächsten veröffentlichten Zahlen. Die beiden übrigen erfüllen außerdem die veröffentlichte Formel beziehungsweise Periode.
+
+* **A400618.** Das Programm findet aus den Startwerten 1 und 21 die Rekurrenz `(22n+27) a(n+2) = (10n+9) a(n) + (12n+114) a(n+1)`. Einsetzen des publizierten kubischen Polynoms `(16n³+24n²+20n+3)/3` ergibt auf beiden Seiten dasselbe Polynom. Die Startwerte stimmen und der Leitkoeffizient ist für alle n ≥ 0 positiv. Damit folgt die Gleichheit für jeden Index durch Induktion. [Erzeugtes Programm](A400618.asm) · [OEIS](https://oeis.org/A400618)
+* **A401353.** Das Programm lernt drei Restklassen mit den Anfangswerten 1, 5 und 3. Jeder lokale Schritt bildet x auf 7−x ab. Zwei Schritte ergeben den Ausgangswert. Daraus folgt für alle n ≥ 0 die im Katalog beschriebene Wiederholung von 1, 5, 3, 6, 2, 4. Der Export verwendet die Parität des lokalen Index für diese Involution. [Erzeugtes Programm](A401353.asm) · [OEIS](https://oeis.org/A401353)
+
+Beide Programme bestehen `loda-cpp check` mit jeweils 1.000 unabhängig aus den veröffentlichten Regeln berechneten Werten, davon 975 außerhalb des Lernpräfixes. Die kurzen offiziellen Listen im Git-Eintrag enthalten 39 beziehungsweise 80 Zahlen. Ergebnisse für beide Katalogläufe und die längere Prüfung stehen in den [Messdaten](loda-results.json). Beide Programme sind für lokale Nachprüfung verfügbar. Eine Aufnahme durch LODA erfordert eine gesonderte externe Einreichung und Prüfung.
+
+## Reproduzieren
+
+Java 25 und ein lokaler Checkout von Regelsuche genügen für TM-OEIS. Die LODA-Prüfungen benötigen zusätzlich den Interpreter sowie die oben angegebenen beiden Git-Snapshots mit den verwendeten Git-Objekten. Die abschließende Referenz ist nach dem Lernen austauschbar, etwa gegen längere Original-b-Files. Die lokalen Befehle erzeugen Berichte und Assembly-Dateien im angegebenen Ausgabeverzeichnis.
+
+```sh
+./mvnw -pl regelsuche-discovery-sdk -am test-compile
+CP=$(find "$PWD" \( -path '*/target/classes' -o -path '*/target/test-classes' \) | paste -sd:)
+python3 docs/research/tm-oeis/evaluate.py OEIS_easy.txt /tmp/tm-score --classpath "$CP"
+python3 docs/research/tm-oeis/loda_panel.py --tm OEIS_easy.txt --classpath "$CP" \
+  --oeis /data/oeisdata --programs /data/loda-programs --output /tmp/tm-loda
+python3 docs/research/tm-oeis/check_definitions.py /tmp/tm-loda
+python3 docs/research/tm-oeis/loda_panel.py --classpath "$CP" \
+  --oeis /data/oeisdata --programs /data/loda-programs --output /tmp/current-loda
+python3 docs/research/tm-oeis/check_definitions.py /tmp/current-loda --recent
+python3 scripts/loda_verify.py A123456 /path/candidate.asm /path/b123456.txt \
+  --programs /data/loda-programs --observed 25
+```
+
+`LODA_BIN=/path/to/loda` aktiviert die nativen JUnit-Prüfungen für negative Startindizes, rollierende Fenster, drei verschiedene Restklassen und fehlerhafte Divisionen.

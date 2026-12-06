@@ -1,0 +1,326 @@
+{
+  "counts": [
+    {
+      "group": "tm",
+      "observed": 15,
+      "horizon": 1,
+      "arm": "polynomial",
+      "exact": 1405,
+      "wrong": 81,
+      "abstain": 8514
+    },
+    {
+      "group": "tm",
+      "observed": 15,
+      "horizon": 1,
+      "arm": "previous",
+      "exact": 1478,
+      "wrong": 84,
+      "abstain": 8438
+    },
+    {
+      "group": "tm",
+      "observed": 15,
+      "horizon": 1,
+      "arm": "interleaved",
+      "exact": 1510,
+      "wrong": 84,
+      "abstain": 8406
+    },
+    {
+      "group": "tm",
+      "observed": 15,
+      "horizon": 10,
+      "arm": "polynomial",
+      "exact": 1132,
+      "wrong": 349,
+      "abstain": 8519
+    },
+    {
+      "group": "tm",
+      "observed": 15,
+      "horizon": 10,
+      "arm": "previous",
+      "exact": 1196,
+      "wrong": 361,
+      "abstain": 8443
+    },
+    {
+      "group": "tm",
+      "observed": 15,
+      "horizon": 10,
+      "arm": "interleaved",
+      "exact": 1223,
+      "wrong": 366,
+      "abstain": 8411
+    },
+    {
+      "group": "tm",
+      "observed": 25,
+      "horizon": 1,
+      "arm": "polynomial",
+      "exact": 1204,
+      "wrong": 12,
+      "abstain": 8784
+    },
+    {
+      "group": "tm",
+      "observed": 25,
+      "horizon": 1,
+      "arm": "previous",
+      "exact": 1292,
+      "wrong": 14,
+      "abstain": 8694
+    },
+    {
+      "group": "tm",
+      "observed": 25,
+      "horizon": 1,
+      "arm": "interleaved",
+      "exact": 1862,
+      "wrong": 15,
+      "abstain": 8123
+    },
+    {
+      "group": "tm",
+      "observed": 25,
+      "horizon": 10,
+      "arm": "polynomial",
+      "exact": 1125,
+      "wrong": 91,
+      "abstain": 8784
+    },
+    {
+      "group": "tm",
+      "observed": 25,
+      "horizon": 10,
+      "arm": "previous",
+      "exact": 1204,
+      "wrong": 102,
+      "abstain": 8694
+    },
+    {
+      "group": "tm",
+      "observed": 25,
+      "horizon": 10,
+      "arm": "interleaved",
+      "exact": 1764,
+      "wrong": 112,
+      "abstain": 8124
+    },
+    {
+      "group": "control",
+      "observed": 15,
+      "horizon": 1,
+      "arm": "polynomial",
+      "exact": 136,
+      "wrong": 147,
+      "abstain": 9717
+    },
+    {
+      "group": "control",
+      "observed": 15,
+      "horizon": 1,
+      "arm": "previous",
+      "exact": 138,
+      "wrong": 148,
+      "abstain": 9714
+    },
+    {
+      "group": "control",
+      "observed": 15,
+      "horizon": 1,
+      "arm": "interleaved",
+      "exact": 144,
+      "wrong": 152,
+      "abstain": 9704
+    },
+    {
+      "group": "control",
+      "observed": 15,
+      "horizon": 10,
+      "arm": "polynomial",
+      "exact": 0,
+      "wrong": 281,
+      "abstain": 9719
+    },
+    {
+      "group": "control",
+      "observed": 15,
+      "horizon": 10,
+      "arm": "previous",
+      "exact": 0,
+      "wrong": 284,
+      "abstain": 9716
+    },
+    {
+      "group": "control",
+      "observed": 15,
+      "horizon": 10,
+      "arm": "interleaved",
+      "exact": 0,
+      "wrong": 294,
+      "abstain": 9706
+    },
+    {
+      "group": "control",
+      "observed": 25,
+      "horizon": 1,
+      "arm": "polynomial",
+      "exact": 0,
+      "wrong": 1,
+      "abstain": 9999
+    },
+    {
+      "group": "control",
+      "observed": 25,
+      "horizon": 1,
+      "arm": "previous",
+      "exact": 0,
+      "wrong": 1,
+      "abstain": 9999
+    },
+    {
+      "group": "control",
+      "observed": 25,
+      "horizon": 1,
+      "arm": "interleaved",
+      "exact": 2,
+      "wrong": 1,
+      "abstain": 9997
+    },
+    {
+      "group": "control",
+      "observed": 25,
+      "horizon": 10,
+      "arm": "polynomial",
+      "exact": 0,
+      "wrong": 1,
+      "abstain": 9999
+    },
+    {
+      "group": "control",
+      "observed": 25,
+      "horizon": 10,
+      "arm": "previous",
+      "exact": 0,
+      "wrong": 1,
+      "abstain": 9999
+    },
+    {
+      "group": "control",
+      "observed": 25,
+      "horizon": 10,
+      "arm": "interleaved",
+      "exact": 0,
+      "wrong": 3,
+      "abstain": 9997
+    }
+  ],
+  "paired_changes": [
+    {
+      "group": "control",
+      "observed": 15,
+      "horizon": 1,
+      "previous": "abstain",
+      "interleaved": "exact",
+      "count": 6
+    },
+    {
+      "group": "control",
+      "observed": 15,
+      "horizon": 1,
+      "previous": "abstain",
+      "interleaved": "wrong",
+      "count": 4
+    },
+    {
+      "group": "control",
+      "observed": 15,
+      "horizon": 10,
+      "previous": "abstain",
+      "interleaved": "wrong",
+      "count": 10
+    },
+    {
+      "group": "control",
+      "observed": 25,
+      "horizon": 1,
+      "previous": "abstain",
+      "interleaved": "exact",
+      "count": 2
+    },
+    {
+      "group": "control",
+      "observed": 25,
+      "horizon": 10,
+      "previous": "abstain",
+      "interleaved": "wrong",
+      "count": 2
+    },
+    {
+      "group": "tm",
+      "observed": 15,
+      "horizon": 1,
+      "previous": "abstain",
+      "interleaved": "exact",
+      "count": 32
+    },
+    {
+      "group": "tm",
+      "observed": 15,
+      "horizon": 10,
+      "previous": "abstain",
+      "interleaved": "exact",
+      "count": 27
+    },
+    {
+      "group": "tm",
+      "observed": 15,
+      "horizon": 10,
+      "previous": "abstain",
+      "interleaved": "wrong",
+      "count": 5
+    },
+    {
+      "group": "tm",
+      "observed": 25,
+      "horizon": 1,
+      "previous": "abstain",
+      "interleaved": "exact",
+      "count": 570
+    },
+    {
+      "group": "tm",
+      "observed": 25,
+      "horizon": 1,
+      "previous": "abstain",
+      "interleaved": "wrong",
+      "count": 1
+    },
+    {
+      "group": "tm",
+      "observed": 25,
+      "horizon": 10,
+      "previous": "abstain",
+      "interleaved": "exact",
+      "count": 560
+    },
+    {
+      "group": "tm",
+      "observed": 25,
+      "horizon": 10,
+      "previous": "abstain",
+      "interleaved": "wrong",
+      "count": 11
+    },
+    {
+      "group": "tm",
+      "observed": 25,
+      "horizon": 10,
+      "previous": "wrong",
+      "interleaved": "abstain",
+      "count": 1
+    }
+  ]
+}

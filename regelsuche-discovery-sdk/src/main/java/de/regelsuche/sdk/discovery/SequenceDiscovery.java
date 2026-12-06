@@ -1,11 +1,13 @@
 package de.regelsuche.sdk.discovery;
 
+import de.regelsuche.math.algorithms.sequence.LodaRecurrences;
 import de.regelsuche.math.algorithms.sequence.PolynomialRecurrences;
 import de.regelsuche.math.algorithms.sequence.SequenceGenerators;
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 /** Bounded comparison of polynomial recurrences and executable integer sequence generators. */
 public final class SequenceDiscovery {
@@ -40,6 +42,20 @@ public final class SequenceDiscovery {
         }
 
         public PolynomialRecurrences.Result recurrence() { return recurrence; }
+        /** Standalone integer program from the fitted recurrence and its minimal observed initial window. */
+        public Optional<String> lodaProgram() {
+            return recurrence.model().filter(this::replaysPrefix).map(model ->
+                    LodaRecurrences.export(model, firstIndex, BigInteger.ZERO, prefix.subList(0, model.order())));
+        }
+
+        private boolean replaysPrefix(PolynomialRecurrences.Model model) {
+            for (int i = model.order(); i < prefix.size(); i++) {
+                var prediction = model.next(firstIndex + i - model.order(), BigInteger.ZERO, prefix.subList(i - model.order(), i));
+                if (!prediction.equals(Optional.of(prefix.get(i)))) return false;
+            }
+            return true;
+        }
+
         public SequenceGenerators.Result generators() { return generators; }
 
         /** Independent rollouts. A complete recurrence forecast has priority, then unanimous successful generators. */

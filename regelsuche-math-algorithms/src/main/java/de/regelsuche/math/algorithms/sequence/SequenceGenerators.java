@@ -4,12 +4,13 @@ import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 /** Source-independent discovery of finite automata, formal Euler products and sorted arithmetic sets. */
 public final class SequenceGenerators {
     private SequenceGenerators() {}
 
-    public enum Family { DIGIT_AUTOMATON, EULER_PRODUCT, DIVISOR_FILTER }
+    public enum Family { DIGIT_AUTOMATON, EULER_PRODUCT, DIVISOR_FILTER, INTERLEAVED }
     public enum Status { FOUND, NO_MATCH, LIMIT_REACHED }
 
     /** Each family and each independent forecast receives its own deterministic budget. */
@@ -48,6 +49,9 @@ public final class SequenceGenerators {
             this.limits = limits;
         }
 
+        /** Optional native export for generator families with a standalone LODA encoding. */
+        public Optional<String> lodaProgram() { return law.lodaProgram(observed); }
+
         public Family family() { return law.family(); }
         public String description() { return law.description(); }
         public long nextIndex() { return nextIndex; }
@@ -72,6 +76,7 @@ public final class SequenceGenerators {
     interface Law {
         Family family();
         String description();
+        default Optional<String> lodaProgram(List<BigInteger> observed) { return Optional.empty(); }
         List<BigInteger> generate(long start, int count, BigInteger previous, GeneratorBudget budget);
     }
 
@@ -101,6 +106,7 @@ public final class SequenceGenerators {
                 case DIGIT_AUTOMATON -> DigitSequenceAutomata.learn(firstIndex, training, budget);
                 case EULER_PRODUCT -> EulerProductSequences.learn(firstIndex, training, budget);
                 case DIVISOR_FILTER -> DivisorSequenceFilters.learn(training, budget);
+                case INTERLEAVED -> InterleavedSequences.learn(firstIndex, training, limits.validationTerms(), budget);
             };
             var accepted = new ArrayList<Model>();
             for (Law law : proposals) {
