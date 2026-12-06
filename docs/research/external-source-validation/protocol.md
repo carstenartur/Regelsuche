@@ -1,0 +1,11 @@
+# External source checks, 6 December 2026
+
+The source checkout is 2d05c3144626765734687440f4ec2dc96627635c. The benchmark choices below were set before running either SDK on the external fixtures. The publications, stated damping rate, available witness and scientific context were known in advance. The scope is a new evaluation of a fixed implementation.
+
+## Recorded oscillation
+
+Use Moreno de Souza, Zenodo 10.5281/zenodo.23121777, version 1, published 3 October 2026 (CC BY 4.0). Give the SDK only the original times and displacement of the main damped recording. Split chronologically by elapsed time at 60% of the acquisition. Fit on the prefix. Score every later sample without refitting. Record held-out RMSE in pixels, the automatically selected model and its decay rate if the explicit model provides one. Compare with a least-squares single-frequency damped sinusoid with offset, estimated from the same prefix. Compare the estimated decay rate with the author's 0.0467 per second. Keep the fitted reference files separate from all fitting. Record two phases, 0.3 and 1.7 radians, of a pure 1.4 Hz sinusoid sampled at exactly the observed timestamps as negative controls. Count spurious second or third harmonics with fitted amplitude above 1% of the generating amplitude, measured on the predicted trace by joint sine/cosine regression. Report each error separately. Compare predictions and harmonic amplitudes; no guarantee of true mode count in the experimental trace.
+
+## Polynomial certificate
+
+Use the MathRepo SOS counterexample from arXiv:1909.00081, original rational witness, ordering and original target. As separate checks run the public matrix classifier, multivariate SOS verifier and a corruption control (add one to the first diagonal entry while keeping the source fixed). Verify the full exact coefficient identity. Attempt synthesis from the source and complete homogeneous degree-eight monomial basis only, using free grid 0, 1, -1, one million work units and one million state units. The search must never receive the supplied matrix. Report success, search exhaustion or budget stop as returned. The two verification paths receive larger budgets and their counts are disclosed. A checked supplied witness and an independently found witness are separate outcomes.

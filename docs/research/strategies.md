@@ -115,6 +115,13 @@ Code und Tests
 - [`TermExchangeSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/TermExchangeSearch.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/TermExchangeSearch.java | final class TermExchangeSearch { -->
 - [`TwoPowerProductSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/TwoPowerProductSearch.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/TwoPowerProductSearch.java | final class TwoPowerProductSearch { -->
 
+## Externe Abnahme an Kameraaufnahme und rationalem SOS-Beleg
+
+- **Hypothese.** Derselbe öffentlich aufrufbare Kern kann an einer fremden Kameraaufnahme eine Dämpfung entdecken und ein extern erzeugtes rationales Zertifikat prüfen.
+- **Umsetzungsstand.** Die beiden Maven-Tests lesen fixierte Messwerte und exakte Matrixdaten. Der SOS-Prüfer erhält das unabhängig aus dem Manuskript definierte Polynom.
+- **Befund.** Die Dämpfungsrate liegt in der publizierten Unsicherheit. Beim Zeitblock war der einfache Referenzfit genauer. Der Prüfer erkennt sowohl die gültige Identität als auch die manipulierte, weiterhin positiv semidefinite Matrix. [Messwerte und Reproduktion](external-source-validation/README.md).
+- **Folgerung.** Für die Oszillatorprognose bleibt der einfache Referenzfit ein geeigneter Vergleich. Die eigenständige SOS-Synthese erreichte das vorab festgelegte Arbeitslimit.
+
 ## Gedämpfte und frequenzveränderliche Schwingungen in Messreihen
 
 - **Hypothese.** Wenn eine Schwingung im Zeitverlauf leiser oder schneller wird, lässt sich das nächste Formelglied aus den Residuen ableiten. Ein begrenztes gemeinsames Modell kann beide Effekte unterscheiden.
