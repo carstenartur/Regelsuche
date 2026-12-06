@@ -12,7 +12,7 @@ Die übrigen Modelle konkurrieren weiterhin um dieselbe Auswahl.
 ## Übertragung auf neue Familien
 
 Das [vorher festgeschriebene Protokoll](protocol.md), Git-Commit
-`eb2ce3b1`, bestimmt eine andere Quellfamilie, neue Zielgesetze und neue
+`45a7e17418d6cd364f54375fa11a9883a574cfe4`, bestimmt eine andere Quellfamilie, neue Zielgesetze und neue
 Seeds als im [ersten Versuch](../learned-equation-transfer/README.md).
 Aus 240 numerischen Beobachtungen gewinnt das SDK je Seed selbst die
 Beziehung $g=a x y+\sin(z)$. Die drei Werte von $a$ sind verschieden.
@@ -81,6 +81,6 @@ Mit dem Anschluss bestehen beide Wege auf allen 256 äußeren Punkten.
 
 Um die ursprüngliche Vergleichsseite auch nach späteren SDK-Änderungen
 auszuführen, kann man den Studienläufer aus diesem Commit in einen separaten
-Checkout von `9029a778` übernehmen und dort nur `ScientificLearnedTransferTest`
+Checkout von `2812dd815e829fc5335f18d47d9e4f725b2ac8d6` übernehmen und dort nur `ScientificLearnedTransferTest`
 mit denselben Optionen starten. Der alte Produktcode enthält alle dafür
 erforderlichen öffentlichen SDK-Einstiege.

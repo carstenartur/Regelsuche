@@ -797,6 +797,13 @@ Der [Transfer-Audit zu OpenAI Math](openai-math-transfer-audit.md) ordnet die ü
 - [`CoupledRecurrenceExperimentTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/linalg/CoupledRecurrenceExperimentTest.java#L28) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/linalg/CoupledRecurrenceExperimentTest.java | class CoupledRecurrenceExperimentTest { -->
 - [`CoupledRecurrenceTransferExperimentTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/linalg/CoupledRecurrenceTransferExperimentTest.java#L32) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/linalg/CoupledRecurrenceTransferExperimentTest.java | class CoupledRecurrenceTransferExperimentTest { -->
 
+## Ein gelerntes Messgesetz auf neue Antworten übertragen
+
+- **Hypothese.** Ein aus einer früheren Messreihe gewonnener Term kann bei kleiner Stichprobe helfen, wenn ein neues Gesetz aus diesem Term und einer Korrektur besteht.
+- **Umsetzungsstand.** Die Kombination aus `withPrior(...)` und `withResidualRefinement()` übergibt den früheren Gewinner an die vorhandene Residualsuche. Die Validierung wählt anschließend frei unter allen Hypothesen.
+- **Befund.** Im [ersten Versuch](learned-equation-transfer/README.md) bestehen Standard-, Residual- und Lernarm 3/12, 3/12 und 4/12 Ziehungen. Beim [separaten Folgeversuch](learned-residual-transfer/README.md) bleiben beide festen Verfahren bei 0/12. Der Lernarm steigt nach dem geänderten Anschluss von 0/12 auf 6/12. Die CPU-Rechnung umfasst den Erwerb der früheren Formel.
+- **Folgerung.** Belegt sind der lineare und der quadratische Zusatz in je drei Ziehungen. Rationale Störung und Sättigung bleiben offen.
+
 ## Wiederverwendete Beobachtungspläne bei wechselndem Anfangszustand
 
 - **Hypothese.** Die einmalige geprüfte Herleitung kann sich bei mehreren Anfangszuständen einer festen Beobachtung amortisieren.
