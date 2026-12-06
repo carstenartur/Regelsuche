@@ -68,11 +68,14 @@ class ScientificFactoredResponseTest {
         var options = initial.withSimpleExponentHypotheses().withFactoredResponses().withOutputPowers().withImplicitPowerRelations()
                 .withOuterFunctions().withForwardSearch().withSeparableConstraints().withDynamicSignalDiagnostics()
                 .withJointFrequencies().withConditionFrequencyLaws().withSimpleConstants().withNestedArguments()
-                .withResidualRefinement().withModulatedHarmonics();
+                .withResidualRefinement().withModulatedHarmonics().withComposedCoordinateLaws();
         structures.clear();
         assertEquals(1, initial.structures().size());
         assertEquals(EnumSet.allOf(EquationSearchOptions.Structure.class), options.structures());
         assertTrue(options.signalDiagnostics() && options.dynamicSignalDiagnostics() && options.outputPowers());
         assertTrue(EquationSearchOptions.standard().structures().isEmpty());
+        var broad = EquationSearchOptions.broadSearch();
+        assertFalse(broad.structures().contains(EquationSearchOptions.Structure.COMPOSED_COORDINATE_LAWS));
+        assertEquals(options.structures(), broad.withComposedCoordinateLaws().structures());
     }
 }
