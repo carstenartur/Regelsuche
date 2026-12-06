@@ -63,3 +63,29 @@ bash research/benchmarks/bilinear-integer-selection/footprint.sh
 ```
 
 [Alle Knoten- und Bytezähler](footprint.tsv) · [Unabhängige JMH-Rohdaten](results.json.gz)
+
+
+## Auswahl mit gemessener Java-Allokation
+
+Für eine Anwendung mit wiederholten Aufrufen kann das SDK die beiden geprüften Rechenpläne auf der tatsächlich verwendeten Implementierung vergleichen. `BilinearProgramSdk.chooseByMeasuredAllocation` nimmt eine bestehende Auswahl und einen Messaufruf für einen festen Eingabestapel entgegen. Fünf Paare wechseln die Ausführungsreihenfolge. Der nach Rechenarbeit ausgewählte Plan benötigt vier strikte Siege, sonst bleibt die direkte Rechnung. Bei gleichen Schritten und Ausgaben entstehen keine Messaufrufe. Fehlt die direkte Rechnung oder ein gültiger Messwert, liefert der Einstieg ein leeres Ergebnis. Das reguläre Kostenmodell bleibt unabhängig von JVM-Zählern.
+
+Die Kalibrierung erhielt 64 Operandenpaare mit Seed 79919. Erst nach der Auswahl wurden zwei getrennte Stapel mit je 128 Operandenpaaren erzeugt (Seeds 91283 und 170141). Jede Konfiguration lief in drei frischen JVMs. Beide Rechenwege stammen aus dem SDK-Renderer. Die Faltungen wurden gegen die direkte Summenformel und die Feldoperation zusätzlich gegen Bouncy Castle 1.85.2 geprüft. Die Tabelle zeigt die mittleren, vom ausführenden Thread auf den getrennten Stapeln allokierten Bytes je Aufruf. Bei 381 Bit sind beide modularen Reduktionen enthalten. Die beiden Samen werden in jedem Fork wiederholt.
+
+| Anwendung | Direkt (B) | Nach modellierter Rechenarbeit (B) | Wahl nach Kalibrierung |
+|---|---:|---:|---|
+| Faltung 256 Bit | 660 | 660 | Identische Schritte |
+| Fp2 381 Bit | 1947 | 2107 | Direkt |
+| Faltung 512 Bit | 996 | 1457 | Direkt |
+| Faltung 1024 Bit | 1705 | 2434 | Direkt |
+| Faltung 2048 Bit | 3052 | 4423 | Direkt |
+| Faltung 3072 Bit | 31072 | 25645 | Drei Produkte |
+| Faltung 4096 Bit | 40036 | 33073 | Drei Produkte |
+| Faltung 8192 Bit | 258324 | 199815 | Drei Produkte |
+
+Alle drei JVMs trafen dieselbe Wahl je Profil. Sie entschied bei allen sieben unterschiedlichen Planpaaren auf beiden getrennten Stapeln zugunsten des Arms mit weniger gemessenen Bytes. Das Experiment misst Allokation. Für Latenz und andere JVMs, Operandenverteilungen oder Backends ist eine eigene Messung erforderlich. Die Kosten für Suche, JIT-Aufwärmen und Kalibrierung sind separat zu tragen. Für ein verschiedenes Planpaar wurden nach dem Aufwärmen 640 Kernaufrufe bezahlt, für ein identisches Paar null. Die acht Profile stammen aus zwei Aufgabenfamilien.
+
+Die [Rohmessungen](allocation.tsv) enthalten alle zehn Kalibrierwerte je unterschiedlichem Planpaar und die getrennten Testsummen. Für eine Reproduktion nach der Kompilierung des SDKs und mit dem Bouncy-Castle-Artefakt aus dem Benchmark-POM im Maven-Cache:
+
+```sh
+bash research/benchmarks/bilinear-integer-selection/allocation.sh /tmp/bilinear-allocation
+```
