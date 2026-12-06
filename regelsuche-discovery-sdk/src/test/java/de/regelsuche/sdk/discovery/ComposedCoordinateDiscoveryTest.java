@@ -50,6 +50,25 @@ class ComposedCoordinateDiscoveryTest {
         assertFalse(Double.isFinite(model.predict(new double[]{1, 0})));
     }
 
+    @Test
+    void identifiesAProductFromNonzeroRowsAndKeepsTheCompatibleZeroMeasurements() {
+        var random = new Random(120225);
+        double[][] x = new double[240][];
+        double[] y = new double[x.length];
+        for (int i = 0; i < y.length; i++) {
+            x[i] = new double[]{random.nextDouble(-3, 3), i % 5 == 0 ? 0 : random.nextDouble(-3, 3)};
+            y[i] = x[i][1] * Math.sqrt(2.5 + x[i][0] * x[i][0]);
+        }
+        var result = RegelsucheDiscovery.discoverEquationsWithOptions(x, y,
+                EquationSearchOptions.standard().withComposedCoordinateLaws());
+        for (var selection : java.util.List.of(result.best(), result.relativeErrorSelection())) {
+            var model = selection.orElseThrow().model();
+            assertEquals("composed_coordinate", model.family());
+            assertEquals(0.0, model.predict(new double[]{9, 0}), 0.0);
+            assertEquals(3.5 * Math.sqrt(2.5 + 5.7 * 5.7), model.predict(new double[]{5.7, 3.5}), 1e-12);
+        }
+    }
+
     private static double response(double[] x) {
         return x[2] / Math.sqrt(1.7 + .43 * Math.cos(x[0] + x[1]));
     }
