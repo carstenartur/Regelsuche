@@ -71,7 +71,7 @@ class ScientificCoupledTransferTest {
     void evaluatesUnseenLawsAndExtrapolationAfterFreezingBothPortfolios() throws IOException {
         var before = EquationSearchOptions.standard().withForwardSearch(10, 1e-12, 3)
                 .withOuterFunctions().withDynamicSignalDiagnostics();
-        var options = List.of(before, EquationSearchOptions.broadSearch());
+        var options = List.of(before, ScientificBeamBenchmarkTest.publishedCoupledPortfolio());
         var fitted = new ArrayList<Fitted>();
         for (Law law : Law.values()) {
             for (int repeat = 0; repeat < 4; repeat++) {

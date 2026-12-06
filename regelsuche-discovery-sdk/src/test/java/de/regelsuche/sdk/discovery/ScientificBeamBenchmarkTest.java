@@ -71,7 +71,7 @@ class ScientificBeamBenchmarkTest {
     @EnabledIfSystemProperty(named = "scientificCoupledData", matches = ".+")
     void comparesExtendedEquationPortfolioAgainstDynamicSignals() throws IOException {
         var before = dynamicPortfolio();
-        compareFrozenPortfolios(draws("scientificCoupledData"), before, EquationSearchOptions.broadSearch(),
+        compareFrozenPortfolios(draws("scientificCoupledData"), before, publishedCoupledPortfolio(),
                 Path.of(System.getProperty("scientificCoupledOutput", "target/scientific-coupled")), "extended");
     }
 
@@ -86,6 +86,10 @@ class ScientificBeamBenchmarkTest {
     private static EquationSearchOptions dynamicPortfolio() {
         return EquationSearchOptions.standard().withForwardSearch(10, 1e-12, 3)
                 .withOuterFunctions().withDynamicSignalDiagnostics();
+    }
+
+    static EquationSearchOptions publishedCoupledPortfolio() {
+        return coupledPortfolio().withSimpleExponentHypotheses();
     }
 
     private static EquationSearchOptions coupledPortfolio() {

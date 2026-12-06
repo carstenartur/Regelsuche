@@ -47,6 +47,13 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - [`ResidualSpectrumSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ResidualSpectrumSearch.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ResidualSpectrumSearch.java | final class ResidualSpectrumSearch { -->
 - [`ExactSequenceSpectrum.java`](../../regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/ExactSequenceSpectrum.java#L24) <!-- strategy-code: regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/ExactSequenceSpectrum.java | public final class ExactSequenceSpectrum { -->
 
+### Mehrere Frequenzen und unterscheidende Messungen
+
+- **Hypothese.** Unter einer einzelnen breiten Spektralspitze können zwei unabhängige Frequenzen liegen. Ein gemeinsamer Vorschlag kann die schwächere Schwingung für die Suche erschließen. Eine neue Messung unter einer gezielt gewählten Bedingung kann zuvor gleich gut passende Formeln trennen.
+- **Umsetzungsstand.** Die mathematische Bibliothek schätzt Gruppen von Frequenzen und ihre Quadraturen. Über das Discovery-SDK sind Amplitude, Phase und Bezugszeit einzeln verfügbar. Derselbe SDK-Einstieg liefert Messvorschläge aus zulässigen Einstellungen und wertet eingefrorene Formeln auf neuen Zeit- oder Bedingungsblöcken aus.
+- **Befund.** In den acht bestehenden verrauschten Schwebungsversuchen sagt die reguläre Wahl erstmals bei allen acht die zurückgehaltenen Punkte innerhalb und außerhalb des Trainingsbereichs innerhalb der Schwelle voraus. Neue Zeitblöcke verbessern bei bereits angepassten Chemiemodellen die Auswahl, wenn die bisherige Validierung weiterhin berücksichtigt wird. Der Versuch mit nur einer zusätzlichen Messung zeigt im Mittel über die geprüften Chemieaufgaben keinen Vorteil gegenüber einer zufällig angebotenen Messstelle. [Mehrfrequenzsuche und Benchmark](joint-spectral-discovery.md) · [Messplanung und Blockvalidierung](scientific-model-discrimination.md)
+- **Folgerung.** Das Modellwahlverfahren richtet sich nach dem vorgesehenen Einsatz und den tatsächlich verfügbaren unabhängigen Beobachtungen. Für die Wiederentdeckung der Referenzform ist eine zusätzliche symbolische Prüfung erforderlich.
+
 ### Gekoppelte Terme und gemeinsame Faktoren
 
 - **Hypothese.** Für Wechselwirkungen können wenige Produkte einer Eingangsgröße mit einer Funktion einer anderen Größe genügen. Bei einer gemeinsamen Amplitude kann die Division durch eine Messgröße eine unbekannte Frequenz sichtbar machen. Potenzbeziehungen können nach dem Quadrieren der Zielgröße einfacher werden.
