@@ -1,6 +1,6 @@
 # Ein nachprüfbarer Beweisschritt für die Ramanujan Challenge
 
-Aufgabe 2.1 gibt die Polynome eines unendlichen Kettenbruchs vor. Die SDK kann aus anonymen Zähler- und Nennerfolgen seine Rekurrenz rekonstruieren. Ein separater allgemeiner Prüfer beweist aus den beiden Eingabepolynomen die Konvergenz und liefert rationale Intervalle für den Grenzwert. Die Gleichheit dieses Grenzwerts mit 6/(3−π) ist ein zusätzlicher analytischer Schritt der Originalaufgabe und bleibt im SDK offen. [Aufgabe 2.1](https://arxiv.org/html/2607.09721v1#S2.SS1) · [DLMF §1.12](https://dlmf.nist.gov/1.12) · [Prüfprotokoll](protocol.md)
+Aufgabe 2.1 gibt die Polynome eines unendlichen Kettenbruchs vor. Die SDK kann aus anonymen Zähler- und Nennerfolgen seine Rekurrenz rekonstruieren. Ein separater allgemeiner Prüfer beweist aus den beiden Eingabepolynomen die Konvergenz und liefert rationale Intervalle für den Grenzwert. Der [zusätzliche Identitätsbeweis mit positiven Momenten](../positive-moment-identities/README.md) bestimmt den Grenzwert exakt als 6/(3−π). [Aufgabe 2.1](https://arxiv.org/html/2607.09721v1#S2.SS1) · [DLMF §1.12](https://dlmf.nist.gov/1.12) · [Prüfprotokoll](protocol.md)
 
 ## Rekonstruktion aus endlichen Reihen
 
