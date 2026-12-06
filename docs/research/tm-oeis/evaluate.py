@@ -7,10 +7,11 @@ import json
 from pathlib import Path
 import random
 import subprocess
+import sys
 from collections import Counter
 
 DATA_SHA256 = "77b1a4d202e1e3bd489fbc2b860be4b9b1c1d438e83094ebe1137d153fc0f98e"
-ARMS = ("polynomial", "previous", "interleaved")
+ARMS = ("polynomial", "previous", "interleaved", "delayed")
 MAIN = "de.regelsuche.sdk.discovery.SequenceCompetitionRun"
 
 
@@ -36,7 +37,7 @@ def prepare(path, out):
 def score(out):
     with (out / "answers.tsv").open() as f:
         answers = {r["case"]: r for r in csv.DictReader(f, delimiter="\t")}
-    scores, changes, seen = Counter(), Counter(), set()
+    scores, changes, delayed_changes, seen = Counter(), Counter(), Counter(), set()
     with (out / "predictions.tsv").open() as f:
         for r in csv.DictReader(f, delimiter="\t"):
             n = int(r["horizon"])
@@ -55,12 +56,15 @@ def score(out):
                 scores[a["group"], int(a["observed"]), n, arm, status] += 1
                 row_scores[arm] = status
             changes[a["group"], int(a["observed"]), n, row_scores["previous"], row_scores["interleaved"]] += 1
+            delayed_changes[a["group"], int(a["observed"]), n, row_scores["interleaved"], row_scores["delayed"]] += 1
     if len(seen) != 2 * len(answers):
         raise ValueError("missing predictions")
     totals = [dict(group=g, observed=c, horizon=h, arm=a, **{s: scores[g,c,h,a,s] for s in ("exact","wrong","abstain")})
             for g in ("tm","control") for c in (15,25) for h in (1,10) for a in ARMS]
     return {"counts": totals, "paired_changes": [dict(group=g, observed=c, horizon=h, previous=before, interleaved=after, count=n)
-                     for (g,c,h,before,after),n in sorted(changes.items()) if before != after]}
+                     for (g,c,h,before,after),n in sorted(changes.items()) if before != after],
+            "delayed_changes": [dict(group=g, observed=c, horizon=h, interleaved=before, delayed=after, count=n)
+                     for (g,c,h,before,after),n in sorted(delayed_changes.items()) if before != after]}
 
 
 def main():
@@ -69,11 +73,14 @@ def main():
     p.add_argument("output", type=Path)
     p.add_argument("--classpath", required=True)
     p.add_argument("--java", default="java")
+    p.add_argument("--explore-short-prefixes", action="store_true",
+                   help="enable the optional delayed-law fit with fewer than 20 fitting values")
     args = p.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     prepare(args.data, args.output)
     subprocess.run([args.java, "-Xmx256m", "-XX:ActiveProcessorCount=2", "-cp", args.classpath, MAIN,
-                    args.output / "inputs.tsv", args.output / "predictions.tsv"], check=True)
+                    args.output / "inputs.tsv", args.output / "predictions.tsv",
+                    *(["--explore-short-prefixes"] if args.explore_short_prefixes else [])], check=True, stdout=sys.stderr)
     results = score(args.output)
     print(json.dumps(results, indent=2))
 

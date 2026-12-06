@@ -25,7 +25,7 @@ class SequencePortfolioTest {
         var reportedFamilies = result.alternatives().stream()
                 .map(SequenceDiscovery.Alternative::family)
                 .collect(Collectors.toSet());
-        assertEquals(Set.of("POLYNOMIAL", "DIGIT_AUTOMATON", "EULER_PRODUCT", "DIVISOR_FILTER", "INTERLEAVED"),
+        assertEquals(Set.of("POLYNOMIAL", "DIGIT_AUTOMATON", "EULER_PRODUCT", "DIVISOR_FILTER", "INTERLEAVED", "DELAYED_LINEAR"),
                 reportedFamilies);
         assertEquals(result, fit.forecast(6));
     }

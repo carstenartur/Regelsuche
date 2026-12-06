@@ -45,6 +45,27 @@ class LodaRecurrencesTest {
         assertEquals(terms, Arrays.stream(run.output().split(",")).map(BigInteger::new).toList());
     }
 
+    @Test void certifiesTheSpecializedParameterAndShiftedIndex() throws Exception {
+        var linear = operator(1, 1, 1, -2, 1, -1, 0, 1, -1, 1, 0);
+        var code = LodaRecurrences.export(linear, -3, BigInteger.valueOf(-3), List.of(BigInteger.ONE));
+        assertEquals("#offset -3\nsub $0,-3\nmov $1,1\nmul $1,$0\nadd $1,1\nmov $0,$1\n", code);
+        assertEquals("1,2,3,4,5", nativeEval(code, 5).output());
+    }
+
+    @Test void rejectsAForwardSingularityEvenBeyondTheInterpolationPoints() {
+        var singular = operator(1, 1, 0, 101, -1, -101, 1);
+        assertTrue(LodaRecurrences.export(singular, 0, BigInteger.ZERO, List.of(BigInteger.ONE)).contains("lpb $0"));
+    }
+
+    @Test void rejectsAFalsePolynomialAndChecksEveryInitialCondition() {
+        // This multiplicative recurrence agrees with the constant one through index six only.
+        var changesAtSeven = operator(1, 6, 0, -1, 120, -274, 225, -85, 15, -1, 1, 0, 0, 0, 0, 0, 0);
+        assertTrue(LodaRecurrences.export(changesAtSeven, 0, BigInteger.ZERO, List.of(BigInteger.ONE)).contains("lpb $0"));
+        var repeatsLast = operator(8, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 1);
+        var initial = IntStream.range(0, 8).mapToObj(n -> BigInteger.valueOf(n == 7 ? 100 : n)).toList();
+        assertTrue(LodaRecurrences.export(repeatsLast, 0, BigInteger.ZERO, initial).contains("lpb $0"));
+    }
+
     private record Run(int status, String output) {}
     private Run nativeEval(String code, int length) throws Exception {
         String binary = System.getenv("LODA_BIN");

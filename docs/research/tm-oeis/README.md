@@ -17,6 +17,8 @@ Bei 25 → 10 werden 560 frühere Enthaltungen zu Treffern und elf zu Fehlprogno
 
 Der Zufallsversuch erzeugt 10.000 unabhängige Bitfolgen mit Python-Seed 20261206. Beide Präfixlängen verwenden pro Fall dieselben 35 Bits. Bei 15 → 10 verschiebt sich die Zahl falscher Prognosen von 284 auf 294, bei 25 → 10 von eins auf drei. In beiden Situationen erzielen sämtliche Verfahren null vollständige Treffer. [Alle Zähler und Paarwechsel](scores.json)
 
+Der [Versuch zu verzögert gültigen linearen Rekurrenzen](delayed-recurrences.md) erweitert den regulären SDK-Pfad und vergleicht alle bisherigen Prognosearme auf denselben Daten.
+
 ## LODA-Programme
 
 `SequenceDiscovery.Result.lodaProgram()` übersetzt die gefundene polynomiale Rekurrenz mit minimaler Initialisierung. Das SDK prüft zuerst, ob sie jedes beobachtete Glied aus ihren Vorgängern erzeugen kann. So scheiden Operatoren mit singulären Zwischenindizes aus. `LodaRecurrences.export` unterstützt Laufindex, festen ganzzahligen Parameter und beliebige gefundene Ordnung. Das Programm stoppt bei nichtganzzahliger oder singulärer Division. Ein gelerntes Restklassenmodell stellt seinen Export über `SequenceGenerators.Model.lodaProgram()` bereit. Beide Programme enthalten ausschließlich Koeffizienten, Anfangswerte und ausführbare Operationen.
@@ -36,6 +38,12 @@ Ein zweiter Versuch ordnet alle zulässigen, im LODA-Snapshot freien A-Nummern a
 
 Beide Programme bestehen `loda-cpp check` mit jeweils 1.000 unabhängig aus den veröffentlichten Regeln berechneten Werten, davon 975 außerhalb des Lernpräfixes. Die kurzen offiziellen Listen im Git-Eintrag enthalten 39 beziehungsweise 80 Zahlen. Ergebnisse für beide Katalogläufe und die längere Prüfung stehen in den [Messdaten](loda-results.json). Beide Programme wurden am 6. Dezember 2026 unter dem Namen Regelsuche beim LODA-Projekt eingereicht. Die Entscheidung über die Aufnahme in den Katalog steht aus. [Einreichung bei LODA](https://github.com/loda-lang/loda-programs/pull/417)
 
+## Nachgewiesene Polynomdarstellung beim SDK-Export
+
+Für eine gelernte polynomiale Rekurrenz sucht `LodaRecurrences.export` eine gleichwertige ganzzahlige Polynomfolge bis Grad sechs. Der Export berechnet die Newton-Koeffizienten aus den Anfangswerten und erforderlichenfalls weiteren exakten Rekurrenzschritten. Er prüft alle Anfangswerte. Nach Einsetzen der Polynomfolge in die Rekurrenz hat das Restpolynom höchstens den Grad der Folge plus den Indexgrad des Operators. Für die so ermittelte Gradgrenze d beweisen d+1 verschiedene exakt geprüfte Nullstellen die Identität. Die Vorwärtsdifferenzen des Leitkoeffizienten liefern ein hinreichendes Vorzeichenkriterium für sämtliche ganzzahligen Indizes ab dem Startindex. Damit bleibt die Fortsetzung eindeutig. Wo dieser Nachweis ausbleibt oder das Rechenbudget ausgeschöpft ist, erzeugt das SDK das ursprüngliche Schleifenprogramm.
+
+A400618 liefert aus 25 Beobachtungen die kompakte Horner-Darstellung des kubischen Polynoms. Bei 1.000 Aufrufen für die Indizes 0 bis 999 benötigt sie neun Anweisungen und insgesamt 9.000 native Schritte. Das oben verlinkte eingereichte Programm hat 34 Anweisungen und benötigt 11.998.024 Schritte. Für A401353 verwendet die SDK weiterhin das Restklassenmodell. Die nativen Regressionstests vergleichen beide eingereichten Programme und beide aktuellen Exporte jeweils mit 1.000 Werten aus den veröffentlichten Definitionen. Die hier gemessene Verbesserung betrifft die Ausführung der bereits entdeckten Folge.
+
 ## Reproduzieren
 
 Java 25 und ein lokaler Checkout von Regelsuche genügen für TM-OEIS. Die LODA-Prüfungen benötigen zusätzlich den Interpreter sowie die oben angegebenen beiden Git-Snapshots mit den verwendeten Git-Objekten. Die abschließende Referenz ist nach dem Lernen austauschbar, etwa gegen längere Original-b-Files. Die lokalen Befehle erzeugen Berichte und Assembly-Dateien im angegebenen Ausgabeverzeichnis.
@@ -52,6 +60,14 @@ python3 docs/research/tm-oeis/loda_panel.py --classpath "$CP" \
 python3 docs/research/tm-oeis/check_definitions.py /tmp/current-loda --recent
 python3 scripts/loda_verify.py A123456 /path/candidate.asm /path/b123456.txt \
   --programs /data/loda-programs --observed 25
+```
+
+Der direkte SDK- und Interpretervergleich läuft mit Java 25 und einem lokalen `loda-cpp`:
+
+```sh
+LODA_BIN=/path/to/loda ./mvnw -pl regelsuche-discovery-sdk -am test \
+  -Dtest=CertifiedLodaCatalogueTest,LodaRecurrencesTest,SequenceLodaExportTest \
+  -Dsurefire.failIfNoSpecifiedTests=false
 ```
 
 `LODA_BIN=/path/to/loda` aktiviert die nativen JUnit-Prüfungen für negative Startindizes, rollierende Fenster, drei verschiedene Restklassen und fehlerhafte Divisionen.

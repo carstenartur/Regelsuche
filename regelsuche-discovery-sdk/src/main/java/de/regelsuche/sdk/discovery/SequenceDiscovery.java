@@ -1,5 +1,6 @@
 package de.regelsuche.sdk.discovery;
 
+import de.regelsuche.math.algorithms.sequence.DelayedLinearRecurrences;
 import de.regelsuche.math.algorithms.sequence.LodaRecurrences;
 import de.regelsuche.math.algorithms.sequence.PolynomialRecurrences;
 import de.regelsuche.math.algorithms.sequence.SequenceGenerators;
@@ -13,7 +14,7 @@ import java.util.Optional;
 public final class SequenceDiscovery {
     private SequenceDiscovery() {}
 
-    public enum Decision { RECURRENCE, GENERATOR_AGREEMENT, AMBIGUOUS, NO_FORECAST }
+    public enum Decision { RECURRENCE, GENERATOR_AGREEMENT, AMBIGUOUS, NO_FORECAST, DELAYED_LINEAR_RECURRENCE }
 
     /** A failed rollout keeps its reason and never supplies an incomplete prefix as a forecast. */
     public record Alternative(String family, String model, String status, List<BigInteger> values) {
@@ -58,7 +59,13 @@ public final class SequenceDiscovery {
 
         public SequenceGenerators.Result generators() { return generators; }
 
-        /** Independent rollouts. A complete recurrence forecast has priority, then unanimous successful generators. */
+        /** Hypothesis fitted and replayed on the reserved part of this prefix, with an absolute onset. */
+        public Optional<DelayedLinearRecurrences.Relation> delayedLinearRecurrence() {
+            return generators.attempts().stream().filter(a -> a.family() == SequenceGenerators.Family.DELAYED_LINEAR)
+                    .flatMap(a -> a.models().stream()).flatMap(m -> m.delayedLinearRecurrence().stream()).findFirst();
+        }
+
+        /** Earlier predictors keep priority, including an explicit conflict; the eventual law fills an empty forecast. */
         public Forecast forecast(int count) {
             if (count < 1 || count > 4096 || (long) firstIndex + prefix.size() + count - 1 > Integer.MAX_VALUE) {
                 throw new IllegalArgumentException("forecast requires 1 to 4096 representable indices");
@@ -77,10 +84,14 @@ public final class SequenceDiscovery {
                 }
             }
             if (baseline.values().size() == count) return new Forecast(Decision.RECURRENCE, baseline.values(), all);
-            var distinct = all.stream().map(Alternative::values).filter(values -> values.size() == count)
+            String fallbackFamily = SequenceGenerators.Family.DELAYED_LINEAR.name();
+            var distinct = all.stream().filter(a -> !a.family().equals(fallbackFamily)).map(Alternative::values).filter(values -> values.size() == count)
                     .distinct().toList();
             if (distinct.size() == 1) return new Forecast(Decision.GENERATOR_AGREEMENT, distinct.getFirst(), all);
-            return new Forecast(distinct.isEmpty() ? Decision.NO_FORECAST : Decision.AMBIGUOUS, List.of(), all);
+            if (!distinct.isEmpty()) return new Forecast(Decision.AMBIGUOUS, List.of(), all);
+            return all.stream().filter(a -> a.family().equals(fallbackFamily) && a.values().size() == count)
+                    .findFirst().map(a -> new Forecast(Decision.DELAYED_LINEAR_RECURRENCE, a.values(), all))
+                    .orElseGet(() -> new Forecast(Decision.NO_FORECAST, List.of(), all));
         }
 
     }

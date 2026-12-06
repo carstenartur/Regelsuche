@@ -1536,11 +1536,20 @@ Diese Grundlage wird auch für [Matching-Schranken mit Kantenkonflikten](conflic
 
 - [`SequenceMeasurementPlanning.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/SequenceMeasurementPlanning.java#L21) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/SequenceMeasurementPlanning.java | public final class SequenceMeasurementPlanning { -->
 
+## Lineare Folgengesetze mit endlichem Vorspann
+
+- **Hypothese.** Ein fester linearer Zusammenhang kann erst nach einigen Anfangswerten gelten. Ein verspäteter Beginn lässt sich aus einem Präfix schätzen und an zurückgehaltenen Folgengliedern prüfen.
+- **Umsetzungsstand.** Das Discovery-SDK liefert ganzzahlige Gewichte und den absoluten Beginn der Gültigkeit. Der Produktpfad prüft jede modulare Hypothese exakt und verwendet sie bei fehlender etablierter Prognose. Standardmäßig sind mindestens 20 Anpassungs- und fünf Bestätigungswerte erforderlich.
+- **Befund.** Bei 25 beobachteten und zehn unbekannten Werten steigt die Zahl vollständig richtiger Prognosen unter 10.000 TM-OEIS-Folgen von 1.764 auf 2.414, die Zahl falscher von 112 auf 155. Die 10.000 zufälligen Bitkontrollen bleiben bei null Treffern und drei falschen Prognosen. [Vollständige Zähler, Kontrollversuche und beide Profile](tm-oeis/delayed-recurrences.md).
+- **Folgerung.** Ein endlicher Vorspann erklärt zusätzliche Treffer. Bei kurzer Beobachtung nimmt auch die Fehlerzahl auf Zufallsdaten zu. Das Kurzprofil erfordert eine bewusste Auswahl.
+
+- [`DelayedLinearRecurrences.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/DelayedLinearRecurrences.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/DelayedLinearRecurrences.java | public final class DelayedLinearRecurrences { -->
+
 ## Restklassenprognosen und ausführbare LODA-Programme
 
 - **Hypothese.** Eine Folge, deren Teilfolgen modulo einer kleinen Periode einfache Gesetze haben, lässt sich aus dem Präfix auf neue Indizes fortsetzen.
 - **Umsetzungsstand.** Das SDK prüft Polynome und affine Schritte pro Restklasse. Ausführbare polynomiale Rekurrenzen und Restklassenmodelle lassen sich nach LODA übersetzen und mit dem Originalinterpreter prüfen.
 - **Befund.** Auf allen 10.000 TM-OEIS-Folgen steigt die Zahl exakter Zehnerprognosen aus 25 Beobachtungen von 1.204 auf 1.764, die Zahl falscher von 102 auf 112. Zwei von sechs exportierten Programmen aus einer separaten neueren OEIS-Stichprobe erfüllen die veröffentlichten Identitäten und bestehen jeweils 1.000 unabhängige Werte. [Protokoll, Ergebnisse und Gegenbeispiele](tm-oeis/README.md)
-- **Folgerung.** Mehrstufige Gegenprüfungen sind für LODA entscheidend. Zwei Treffer am kurzen Eintrag aus der älteren Stichprobe scheiterten am 62. beziehungsweise 2.146. Glied.
+- **Folgerung.** Mehrstufige Gegenprüfungen sind für LODA entscheidend. Zwei Treffer am kurzen Eintrag aus der älteren Stichprobe scheiterten am 62. beziehungsweise 2.146. Glied. Ein eigener Äquivalenznachweis beim Export ersetzt die A400618-Rekurrenz durch ein Horner-Programm mit neun statt 34 Anweisungen. Für die ersten 1.000 Indizes sinkt die Summe der nativen Schritte von 11.998.024 auf 9.000. [SDK- und Interpretervergleich](tm-oeis/README.md#nachgewiesene-polynomdarstellung-beim-sdk-export)
 
 - [`InterleavedSequences.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/InterleavedSequences.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/InterleavedSequences.java | final class InterleavedSequences { -->

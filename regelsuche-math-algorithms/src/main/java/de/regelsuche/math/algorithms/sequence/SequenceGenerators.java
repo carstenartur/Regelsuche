@@ -10,13 +10,32 @@ import java.util.Optional;
 public final class SequenceGenerators {
     private SequenceGenerators() {}
 
-    public enum Family { DIGIT_AUTOMATON, EULER_PRODUCT, DIVISOR_FILTER, INTERLEAVED }
+    public enum Family { DIGIT_AUTOMATON, EULER_PRODUCT, DIVISOR_FILTER, INTERLEAVED, DELAYED_LINEAR }
     public enum Status { FOUND, NO_MATCH, LIMIT_REACHED }
 
     /** Each family and each independent forecast receives its own deterministic budget. */
-    public record Limits(long maximumWork, int maximumBits, int validationTerms) {
+    public record Limits(long maximumWork, int maximumBits, int validationTerms,
+                         int maximumLinearComplexity, int maximumLinearCoefficient, int minimumLinearTrainingTerms) {
+        /** Default envelope for a learned constant-coefficient law, including its transient. */
+        public Limits(long maximumWork, int maximumBits, int validationTerms) {
+            this(maximumWork, maximumBits, validationTerms, 8, 256, 20);
+        }
+        public Limits(long maximumWork, int maximumBits, int validationTerms,
+                int maximumLinearComplexity, int maximumLinearCoefficient) {
+            this(maximumWork, maximumBits, validationTerms, maximumLinearComplexity, maximumLinearCoefficient, 20);
+        }
+
+        /** Exploratory shorter prefixes can be enabled explicitly; the independent holdout still applies. */
+        public Limits withMinimumLinearTrainingTerms(int count) {
+            return new Limits(maximumWork, maximumBits, validationTerms, maximumLinearComplexity,
+                    maximumLinearCoefficient, count);
+        }
+
         public Limits {
-            if (maximumWork < 1 || maximumBits < 1 || maximumBits > 65_536 || validationTerms < 1) {
+            if (maximumWork < 1 || maximumBits < 1 || maximumBits > 65_536 || validationTerms < 1
+                    || maximumLinearComplexity < 1 || maximumLinearComplexity > 256
+                    || maximumLinearCoefficient < 0 || maximumLinearCoefficient > 500_000_003
+                    || minimumLinearTrainingTerms < 3 || minimumLinearTrainingTerms > GeneratorBudget.MAX_BUFFER) {
                 throw new IllegalArgumentException("invalid generator limits");
             }
         }
@@ -51,6 +70,12 @@ public final class SequenceGenerators {
 
         /** Optional native export for generator families with a standalone LODA encoding. */
         public Optional<String> lodaProgram() { return law.lodaProgram(observed); }
+
+        /** Typed coefficients and the first predicted absolute index for an eventual linear law. */
+        public Optional<DelayedLinearRecurrences.Relation> delayedLinearRecurrence() {
+            return law instanceof DelayedLinearRecurrences.Candidate candidate
+                    ? Optional.of(candidate.relation()) : Optional.empty();
+        }
 
         public Family family() { return law.family(); }
         public String description() { return law.description(); }
@@ -99,18 +124,21 @@ public final class SequenceGenerators {
         try {
             budget.buffer(terms.size());
             for (BigInteger x : terms) budget.check(x);
-            int cut = terms.size() - limits.validationTerms();
-            if (cut < 3) return new Attempt(family, Status.NO_MATCH, List.of(), budget.used());
+            int holdout = family == Family.DELAYED_LINEAR ? Math.max(5, limits.validationTerms()) : limits.validationTerms();
+            int cut = terms.size() - holdout;
+            int minimumTraining = family == Family.DELAYED_LINEAR ? limits.minimumLinearTrainingTerms() : 3;
+            if (cut < minimumTraining) return new Attempt(family, Status.NO_MATCH, List.of(), budget.used());
             var training = terms.subList(0, cut);
             List<Law> proposals = switch (family) {
                 case DIGIT_AUTOMATON -> DigitSequenceAutomata.learn(firstIndex, training, budget);
                 case EULER_PRODUCT -> EulerProductSequences.learn(firstIndex, training, budget);
                 case DIVISOR_FILTER -> DivisorSequenceFilters.learn(training, budget);
+                case DELAYED_LINEAR -> DelayedLinearRecurrences.learn(firstIndex, training, limits, budget);
                 case INTERLEAVED -> InterleavedSequences.learn(firstIndex, training, limits.validationTerms(), budget);
             };
             var accepted = new ArrayList<Model>();
             for (Law law : proposals) {
-                var predictions = law.generate((long) firstIndex + cut, limits.validationTerms(), training.getLast(), budget);
+                var predictions = law.generate((long) firstIndex + cut, holdout, training.getLast(), budget);
                 if (predictions.equals(terms.subList(cut, terms.size()))) {
                     accepted.add(new Model(law, (long) firstIndex + terms.size(), terms, limits));
                 }
