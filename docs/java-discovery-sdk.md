@@ -432,6 +432,22 @@ law.ifPresent(result -> {
 
 Dieser Aufruf vergleicht die Frequenzprognose auf zwei zurückgehaltenen Gruppen von Einstellungen mit der konstanten mittleren Trainingsfrequenz. Er kann ein leeres Ergebnis liefern. [Versuchsaufbau und Resultate](research/condition-frequency-runtime.md) · [Messdatenmonitor starten](getting-started.md#messdatenmonitor)
 
+Bei einer neuen Aufnahme können die ersten Winkelmessungen ihre Startphase, Amplitude und auf Wunsch einen konstanten Nullpunkt bestimmen. Die zuvor vorhergesagte Frequenz bleibt fest. Das zurückgegebene Modell gilt für diese einzelne Aufnahme. Alle Zeiten verwenden dieselbe Einheit und denselben Zeitursprung wie das Präfix.
+
+```java
+var wave = law.flatMap(result -> RegelsucheDiscovery.conditionWaveform(
+        result.model().predict(nextInputs), prefixTimes, prefixAngles, true));
+wave.ifPresent(fit -> {
+    double nextAngle = fit.predict(nextTime);
+    double initialPhase = fit.tone().phase(); // Radiant am ersten Zeitstempel
+    double amplitude = fit.tone().amplitude();
+});
+```
+
+Wenn die neue Aufnahme ihre eigene Frequenz liefern soll, sucht `RegelsucheDiscovery.fitWaveform(prefixTimes, prefixAngles, true, minimumOmega, maximumOmega, gridIntervals)` in einem vorgegebenen Frequenzband. Der Vergleich über fünf Pendellängen verwendet 0,5 bis 20 rad/s und 195 Rasterintervalle. Die Frequenzanpassung wertet jedes Rasterglied auf dem Präfix aus und verfeinert das beste lokale Minimum. Bei sehr kurzen Präfixen können mehrere Frequenzen ähnlich gut passen.
+
+Mit `fitOffset=false` bleibt der Nullpunkt bei null. Zu wenige Messungen, unauflösbare Phasen oder eine unbestimmte Frequenz ergeben eine leere Auswahl. [Vergleich mit Einzelanpassung und klassischer Pendelform](research/pendulum-prefix/README.md)
+
 ### Eine unterscheidende Messung planen
 
 Sind mehrere Modelle auf beiden internen Validierungsmengen ausreichend genau, kann das SDK zwischen erreichbaren Versuchsbedingungen wählen. Die aufrufende Anwendung gibt zulässige Koordinaten und eine absolute Fehlerschranke in der Zieleinheit vor. Der Vorschlag minimiert die größte Anzahl an Modellen, die nach einem möglichen Messwert noch zusammenpassen. Eine leere Auswahl zeigt an, dass die angebotenen Einstellungen bei der angegebenen Auflösung keine Trennung erlauben.

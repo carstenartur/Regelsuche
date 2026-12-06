@@ -9,6 +9,7 @@ import de.regelsuche.discovery.scientific.ScientificEquationDiscovery;
 import de.regelsuche.math.algorithms.scientific.EquationModel;
 import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
 import de.regelsuche.math.algorithms.scientific.EquationSearchResult;
+import de.regelsuche.math.algorithms.scientific.ConditionedWaveform;
 import de.regelsuche.math.algorithms.scientific.FrequencyLawResult;
 import de.regelsuche.math.algorithms.sequence.BinomialPowerIdentities;
 import de.regelsuche.math.algorithms.sequence.BinomialPowerReplay;
@@ -134,6 +135,23 @@ public final class RegelsucheDiscovery {
     public static Optional<FrequencyLawResult> discoverFrequencyLaw(double[][] measurements, double[] targets,
             long[] seriesIds) {
         return ScientificEquationDiscovery.discoverFrequencyLaw(measurements, targets, seriesIds);
+    }
+
+    /**
+     * Condition a stationary wave on the first observations of a new run. Supply the angular
+     * frequency predicted by a learned frequency law at that setting (or another fixed
+     * frequency), in radians per time unit. The returned tone uses the first timestamp as
+     * its phase reference. The frequency is frozen during calibration and forecasting.
+     */
+    public static Optional<ConditionedWaveform> conditionWaveform(double angularFrequency, double[] times,
+            double[] observations, boolean fitOffset) {
+        return ConditionedWaveform.fit(angularFrequency, times, observations, fitOffset);
+    }
+
+    /** Fits a single run's stationary tone with its frequency in the caller's specified search band. */
+    public static Optional<ConditionedWaveform> fitWaveform(double[] times, double[] observations, boolean fitOffset,
+            double minimumOmega, double maximumOmega, int gridIntervals) {
+        return ConditionedWaveform.fitFrequencyBand(times, observations, fitOffset, minimumOmega, maximumOmega, gridIntervals);
     }
 
     /**
