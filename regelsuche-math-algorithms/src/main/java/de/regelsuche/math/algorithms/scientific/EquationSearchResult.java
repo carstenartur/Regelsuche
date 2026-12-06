@@ -140,6 +140,31 @@ public record EquationSearchResult(int featureCount, int fitRows, int interiorVa
         return ranked.stream().filter(r -> r.model().signalComponent().isPresent()).toList();
     }
 
+    /** The regular prediction and the simplest compatible law, including a measurement for that exact pair. */
+    public record PredictionAndLaw(Optional<RankedEquation> prediction, Optional<RankedEquation> law,
+                                   Optional<DiscriminatingMeasurement> measurement) {
+        public PredictionAndLaw {
+            Objects.requireNonNull(prediction, "prediction");
+            Objects.requireNonNull(law, "law");
+            Objects.requireNonNull(measurement, "measurement");
+        }
+    }
+
+    /**
+     * Compares the regular validation winner with the parsimonious hypothesis from the paired
+     * validation folds. A proposed measurement distinguishes these two models at the caller's
+     * absolute error bound. For identical predictions, undefined values or insufficient
+     * resolution the two models remain visible even if no offered setting separates them.
+     */
+    public PredictionAndLaw comparePredictionAndLaw(double[][] feasibleInputs, double absoluteError) {
+        CoefficientMeasurement.checkError(absoluteError);
+        var prediction = best();
+        List<RankedEquation> pair = prediction.isPresent() && parsimonious.isPresent()
+                && !prediction.equals(parsimonious) ? List.of(prediction.get(), parsimonious.get()) : List.of();
+        var next = DiscriminatingMeasurement.choose(featureCount, pair, feasibleInputs, ignored -> absoluteError);
+        return new PredictionAndLaw(prediction, parsimonious, next);
+    }
+
     /** The first hypothesis with usable validation evidence, if any. */
     public Optional<RankedEquation> best() {
         return ranked.stream().findFirst();

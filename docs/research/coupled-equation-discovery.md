@@ -1,5 +1,7 @@
 # Welche zusätzlichen Gesetze findet die gekoppelte Gleichungssuche?
 
+Die Zahlen unten gehören zum beschriebenen Versuch. Den Vergleich des breiten Profils vom 6. Dezember mit der anschließenden zuschaltbaren Sucherweiterung enthält der [Bericht zur Koordinatensuche](composed-coordinate-laws.md).
+
 `EquationSearchOptions.broadSearch()` aktiviert das breite Suchprofil im Java-Discovery-SDK. Die Vergleichskonfiguration verwendet drei parallele Vorwärtspfade, äußere Funktionen sowie stationäre und dynamische Signalanalyse. Beide erhalten dieselben anonymisierten Zahlenmatrizen. [SDK-Aufruf](../java-discovery-sdk.md#gekoppelte-messgrößen-und-implizite-potenzbeziehungen) · [Vorheriger Messstand](scientific-dynamic-harmonics.md#llm-srbench)
 
 ## Suche im mathematischen Kern

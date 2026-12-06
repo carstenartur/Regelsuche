@@ -61,11 +61,17 @@ public final class DiscriminatingMeasurement {
         var eligible = result.ranked().stream()
                 .filter(r -> r.interiorNmse() <= maxNmse && r.edgeNmse() <= maxNmse)
                 .filter(r -> seen.add(r.model().expression())).limit(maxCandidates).toList();
+        return choose(result.featureCount(), eligible, points, bound);
+    }
+
+    static Optional<DiscriminatingMeasurement> choose(int featureCount, List<RankedEquation> eligible,
+            double[][] points, IntToDoubleFunction bound) {
+        Objects.requireNonNull(points, "feasibleInputs");
         DiscriminatingMeasurement best = null;
         Score bestScore = null;
         for (int i = 0; i < points.length; i++) {
             double[] point = points[i];
-            if (point == null || point.length != result.featureCount() || !Arrays.stream(point).allMatch(Double::isFinite)) {
+            if (point == null || point.length != featureCount || !Arrays.stream(point).allMatch(Double::isFinite)) {
                 throw new IllegalArgumentException("invalid feasible coordinates at index " + i);
             }
             double error = bound.applyAsDouble(i);
