@@ -1516,7 +1516,7 @@ Diese Grundlage wird auch für [Matching-Schranken mit Kantenkonflikten](conflic
 - **Befund.** Auf den 34 neuen 14er-Präfixen steigt die Zahl vollständiger Sechserprognosen von zwei auf neun, mit je einer Fehlprognose. Bei acht längeren Präfixen steigt sie von eins auf vier. [Versuch und SDK-Beispiel](sequence-generators/README.md)
 - **Folgerung.** Die hinzugekommenen Prognosen konzentrieren sich auf arithmetische Mengen und Produktdarstellungen. Bei den 14 auswertbaren zufällig ausgewählten OEIS-Einträgen blieb die Treffermenge gleich.
 
-- [`SequenceGenerators.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/SequenceGenerators.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/SequenceGenerators.java | public final class SequenceGenerators { -->
+- [`SequenceGenerators.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/SequenceGenerators.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/SequenceGenerators.java | public final class SequenceGenerators { -->
 
 ## Die nächste Beobachtung für konkurrierende Folgengesetze wählen
 
@@ -1526,3 +1526,12 @@ Diese Grundlage wird auch für [Matching-Schranken mit Kantenkonflikten](conflic
 - **Folgerung.** Eine Messung mit fehlender Kandidatenprognose erhält keine künstlich günstige Gruppenbewertung.
 
 - [`SequenceMeasurementPlanning.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/SequenceMeasurementPlanning.java#L21) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/SequenceMeasurementPlanning.java | public final class SequenceMeasurementPlanning { -->
+
+## Restklassenprognosen und ausführbare LODA-Programme
+
+- **Hypothese.** Eine Folge, deren Teilfolgen modulo einer kleinen Periode einfache Gesetze haben, lässt sich aus dem Präfix auf neue Indizes fortsetzen.
+- **Umsetzungsstand.** Das SDK prüft Polynome und affine Schritte pro Restklasse. Ausführbare polynomiale Rekurrenzen und Restklassenmodelle lassen sich nach LODA übersetzen und mit dem Originalinterpreter prüfen.
+- **Befund.** Auf allen 10.000 TM-OEIS-Folgen steigt die Zahl exakter Zehnerprognosen aus 25 Beobachtungen von 1.204 auf 1.764, die Zahl falscher von 102 auf 112. Zwei von sechs exportierten Programmen aus einer separaten neueren OEIS-Stichprobe erfüllen die veröffentlichten Identitäten und bestehen jeweils 1.000 unabhängige Werte. [Protokoll, Ergebnisse und Gegenbeispiele](tm-oeis/README.md)
+- **Folgerung.** Mehrstufige Gegenprüfungen sind für LODA entscheidend. Zwei Treffer am kurzen Eintrag aus der älteren Stichprobe scheiterten am 62. beziehungsweise 2.146. Glied.
+
+- [`InterleavedSequences.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/InterleavedSequences.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/InterleavedSequences.java | final class InterleavedSequences { -->

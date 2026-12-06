@@ -53,6 +53,25 @@ class SequenceGeneratorsTest {
         assertEquals(NO_MATCH, attempt(DIVISOR_FILTER, 7, badSuffix, LIMITS).status());
     }
 
+    @Test void independentlyRollsOutResiduePolynomialsAndAffineStepsAcrossPrefixLengths() {
+        var values = IntStream.range(0, 44).mapToObj(i -> {
+            int k = i / 2;
+            return i % 2 == 0 ? BigInteger.valueOf((long) k * k - 7) : BigInteger.TWO.pow(k).subtract(BigInteger.ONE);
+        }).toList();
+        for (int cut : List.of(17, 24, 29)) {
+            var found = attempt(INTERLEAVED, -5, values.subList(0, cut), LIMITS);
+            assertEquals(FOUND, found.status());
+            for (var model : found.models()) {
+                assertEquals(values.subList(cut, 44), model.forecast(44 - cut).values());
+                assertTrue(model.lodaProgram().orElseThrow().startsWith("#offset -5"));
+            }
+        }
+        var changed = new ArrayList<>(values.subList(0, 24));
+        changed.set(22, changed.get(22).add(BigInteger.ONE));
+        assertEquals(NO_MATCH, attempt(INTERLEAVED, -5, changed, LIMITS).status());
+        assertEquals(NO_MATCH, attempt(INTERLEAVED, 0, values.subList(0, 9), LIMITS).status());
+    }
+
     @Test void checksBudgetsAndAbstainsWhenTrainingEvidenceIsMissing() {
         assertEquals(NO_MATCH, attempt(EULER_PRODUCT, 0, List.of(BigInteger.ONE), LIMITS).status());
         var huge = List.of(BigInteger.ONE.shiftLeft(128));
