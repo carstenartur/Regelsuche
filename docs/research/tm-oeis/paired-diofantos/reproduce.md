@@ -4,6 +4,8 @@ Der Lauf verwendet OpenJDK 25.0.1, Python 3.12.16, pandas 2.2.3, SymPy 1.14.0 un
 
 Vorausgesetzt sind die [TM-OEIS-Datei der Autoren](https://github.com/B0Gec/Diofantos/blob/f4811522bf85a2ab841a0424c75d7ab5d201ced9/julia/urb-and-dasco/OEIS_easy.txt), ein lokaler Ordner mit den unveränderten Dateien [exact_ed.py](https://github.com/B0Gec/Diofantos/blob/f4811522bf85a2ab841a0424c75d7ab5d201ced9/exact_ed.py) und [diophantine_solver.py](https://github.com/B0Gec/Diofantos/blob/f4811522bf85a2ab841a0424c75d7ab5d201ced9/diophantine_solver.py) sowie eine Python-Umgebung mit den oben genannten drei Paketen. Die Vorbereitung prüft den Datenhash, der Worker prüft die Hashes beider Quelldateien. Die Vergleichsgrenzen für Diofantos stammen aus dem [archivierten Autorenlauf](https://github.com/B0Gec/Diofantos/blob/f4811522bf85a2ab841a0424c75d7ab5d201ced9/results/good/transfoeis_acc2/00002_A000004.txt).
 
+Der [veröffentlichte Java-Vergleichsstand](https://github.com/carstenartur/Regelsuche/commit/305f4e9585188c28a1160e5a5b81a6bf29a9d078) enthält den gemessenen Suchcode. Für den gesonderten Vergleichsstand liegen die folgenden Studienskripte im aktuellen Studienordner.
+
 Aus der Wurzel des Regelsuche-Checkouts. `TM` bezeichnet die Datendatei, `DIO` den Ordner mit beiden Python-Dateien, `OUT` ein leeres Arbeitsverzeichnis und `CORE` einen für alle drei Prozesse zulässigen logischen CPU-Kern.
 
 ```bash
