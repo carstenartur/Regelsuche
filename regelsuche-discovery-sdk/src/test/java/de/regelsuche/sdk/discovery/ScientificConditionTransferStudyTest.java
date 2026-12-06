@@ -138,21 +138,7 @@ class ScientificConditionTransferStudyTest {
                     var lines = new String(raw, StandardCharsets.UTF_8).lines().toList();
                     assertEquals("time,angle,angular_velocity,is_peak", lines.getFirst());
                     assertEquals(6001, lines.size());
-                    // Positive annotated extrema span full cycles. They are never passed to discovery.
-                    var periods = new ArrayList<Double>();
-                    double previousPeak = Double.NaN;
-                    for (int row = 0; row < 1200; row++) {
-                        String[] fields = lines.get(row + 1).split(",");
-                        if (fields[3].equals("1") && Double.parseDouble(fields[1]) > 0) {
-                            double peak = Double.parseDouble(fields[0]);
-                            if (Double.isFinite(previousPeak)) periods.add(peak - previousPeak);
-                            previousPeak = peak;
-                        }
-                    }
-                    double[] sorted = periods.stream().mapToDouble(Double::doubleValue).sorted().toArray();
-                    assertTrue(sorted.length >= 3);
-                    double median = 0.5 * (sorted[(sorted.length - 1) / 2] + sorted[sorted.length / 2]);
-                    reference.add(2 * Math.PI / median);
+                    reference.add(referenceFrequency(lines));
                     long series = length * 9L + damping * 3L + repeat;
                     for (int row = 0; row < 1200; row += 15) {
                         String[] values = lines.get(1 + row).split(",");
@@ -168,6 +154,24 @@ class ScientificConditionTransferStudyTest {
         assertEquals("63b267650c12100712596ff93e179c4c22054c29071880c4827a398cc902ef55",
                 HexFormat.of().formatHex(digest.digest()));
         return byLength;
+    }
+
+    private static double referenceFrequency(List<String> lines) {
+        // Positive annotated extrema span full cycles. They are never passed to discovery.
+        var periods = new ArrayList<Double>();
+        double previousPeak = Double.NaN;
+        for (int row = 0; row < 1200; row++) {
+            String[] fields = lines.get(row + 1).split(",");
+            if (fields[3].equals("1") && Double.parseDouble(fields[1]) > 0) {
+                double peak = Double.parseDouble(fields[0]);
+                if (Double.isFinite(previousPeak)) periods.add(peak - previousPeak);
+                previousPeak = peak;
+            }
+        }
+        double[] sorted = periods.stream().mapToDouble(Double::doubleValue).sorted().toArray();
+        assertTrue(sorted.length >= 3);
+        double median = 0.5 * (sorted[(sorted.length - 1) / 2] + sorted[sorted.length / 2]);
+        return 2 * Math.PI / median;
     }
 
     private static String cost(OptionalInt operations) {

@@ -45,26 +45,7 @@ final class NestedArgumentSearch {
             if (factors != null) factors = factors.with(logMagnitude(values(axes[i], rows)));
         }
         var screen = new Screen(rows, linear);
-        for (int i = 0; i < width; i++) {
-            for (int j = i + 1; j < width; j++) {
-                var a = axes[i];
-                var b = axes[j];
-                for (var base : List.of(a.add(b), a.subtract(b), b.subtract(a), a.multiply(b), a.divide(b), b.divide(a))) {
-                    var projected = factors == null ? null : factors.with(logMagnitude(values(base, rows)));
-                    screen.test(base, base, projected);
-                    for (int k = 0; k < width; k++) {
-                        if (k == i || k == j) continue;
-                        var c = axes[k];
-                        screen.test(base, base.multiply(c), projected);
-                        screen.test(base, base.divide(c), projected);
-                        screen.test(base, c.divide(base), projected);
-                        screen.test(base, base.add(c), projected);
-                        screen.test(base, base.subtract(c), projected);
-                        screen.test(base, c.subtract(base), projected);
-                    }
-                }
-            }
-        }
+        screen.considerCoordinates(axes, factors);
         var models = new ArrayList<EquationModel>();
         for (var proposal : screen.additive.entries) {
             var formula = proposal.link.bind.apply(proposal.argument);
@@ -120,6 +101,34 @@ final class NestedArgumentSearch {
             phases = new NestedPhaseSearch(target.target);
             linked = new double[rows.length];
             work = new double[rows.length];
+        }
+
+        void considerCoordinates(ScientificFormula[] axes, Projection factors) {
+            for (int i = 0; i < axes.length; i++) {
+                for (int j = i + 1; j < axes.length; j++) {
+                    var a = axes[i];
+                    var b = axes[j];
+                    for (var base : List.of(a.add(b), a.subtract(b), b.subtract(a), a.multiply(b), a.divide(b), b.divide(a))) {
+                        var projected = factors == null ? null : factors.with(logMagnitude(values(base, rows)));
+                        test(base, base, projected);
+                        considerThirdAxis(axes, i, j, base, projected);
+                    }
+                }
+            }
+        }
+
+        private void considerThirdAxis(ScientificFormula[] axes, int first, int second,
+                                       ScientificFormula base, Projection projected) {
+            for (int k = 0; k < axes.length; k++) {
+                if (k == first || k == second) continue;
+                var c = axes[k];
+                test(base, base.multiply(c), projected);
+                test(base, base.divide(c), projected);
+                test(base, c.divide(base), projected);
+                test(base, base.add(c), projected);
+                test(base, base.subtract(c), projected);
+                test(base, c.subtract(base), projected);
+            }
         }
 
         void test(ScientificFormula base, ScientificFormula argument, Projection projected) {

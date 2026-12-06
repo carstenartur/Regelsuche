@@ -58,6 +58,30 @@ class MavenParallelVerificationWorkflowContractTest {
   private static final String REJECTION_STEP = "Reject incomplete verification authority";
 
   @Test
+  void checkoutAuthoritiesKeepPinnedPackagesAndBoundedMirrorFallback() throws IOException {
+    JsonNode jobs = YAML.readTree(repositoryRoot().resolve(
+        ".github/workflows/gradle.yml").toFile()).required("jobs");
+    for (String authority : List.of("gradle-verification", "maven-product-verification",
+        GIT_FREE_AUTHORITY)) {
+      String script = jobs.required(authority).required("steps").valueStream()
+          .map(step -> step.path("run").asText())
+          .filter(run -> run.contains("install_checkout_packages()"))
+          .findFirst().orElseThrow();
+      assertTrue(script.contains("Acquire::http::Timeout=30 -o Acquire::https::Timeout=30"));
+      assertTrue(script.contains("Acquire::Retries=1"));
+      assertTrue(script.contains("patchelf=0.14.3-1"));
+      assertTrue(script.contains("python3-venv"));
+      assertTrue(script.contains("z3=4.8.12-1"));
+      assertTrue(script.contains("if ! install_checkout_packages; then"));
+      assertTrue(script.contains("exit 1\n  fi\n"));
+      assertTrue(script.contains("sudo cp \"$original_mirrorlist\" \"$mirrorlist\"\n"
+          + "  install_checkout_packages\nfi\n"));
+      assertFalse(script.contains("--allow-unauthenticated"));
+      assertFalse(script.contains("AllowInsecureRepositories"));
+    }
+  }
+
+  @Test
   void onlyObsoletePullRequestsCancelRunningVerification() throws IOException {
     JsonNode workflow = YAML.readTree(repositoryRoot().resolve(
         ".github/workflows/gradle.yml").toFile());

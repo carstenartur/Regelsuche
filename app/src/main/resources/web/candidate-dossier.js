@@ -338,6 +338,8 @@
             const position = text('p', 'Tatsächliche Quellposition: ', context);
             text('code', generation.occurrencePath.length ? generation.occurrencePath.join('.') : 'root', position).dataset.replayOccurrence = '';
             const navigation = text('div', undefined, context); navigation.className = 'native-replay-controls';
+            navigation.setAttribute('role', 'group');
+            navigation.setAttribute('aria-label', 'Replay-Navigation');
             for (const [id, label, adjacent] of [['nativeReplayPrevious', 'Vorheriger Schritt', selected.previousReplay],
                 ['nativeReplayNext', 'Nächster Schritt', selected.nextReplay]]) {
                 const button = text('button', label, navigation); button.type = 'button'; button.id = id; button.disabled = !adjacent;
@@ -350,13 +352,15 @@
             text('summary', 'Ausführungsdaten und Zuordnung anzeigen', metadata);
             generationDetails(metadata, generation);
         }
-        const allSteps = text('details', undefined, replay);
-        text('summary', 'Vollständige gespeicherte Schrittabfolge', allSteps);
-        selected.replaySteps.forEach(step => {
-            const entry = section(allSteps, 'Schritt ' + step.position + ' · ' + step.generation.ruleId);
-            entry.dataset.generationSequence = String(step.generation.sequence);
-            generationDetails(entry, step.generation);
-        });
+        if (selected.replaySteps.length) {
+            const allSteps = text('details', undefined, replay);
+            text('summary', 'Vollständige gespeicherte Schrittabfolge', allSteps);
+            selected.replaySteps.forEach(step => {
+                const entry = section(allSteps, 'Schritt ' + step.position + ' · ' + step.generation.ruleId);
+                entry.dataset.generationSequence = String(step.generation.sequence);
+                generationDetails(entry, step.generation);
+            });
+        }
         text('p', 'Diese Ansicht öffnet die gespeicherte Schrittabfolge. Sie führt keinen neuen Lauf und keine neue Beweisprüfung aus.', replay);
         const graph = section(detail, 'Gebundene Graphübergänge');
         text('p', 'Erzeugungen, Enqueues und tatsächlich besuchte Zustände bleiben getrennt. Die Kanten hier führen zu besuchten Zuständen.', graph);
@@ -373,6 +377,7 @@
         });
         if (selected.selectedEdge) {
             const bound = section(graph, 'Exakte gespeicherte Graphkante'); bound.id = 'candidateGraphEvidence'; bound.tabIndex = -1;
+            bound.setAttribute('aria-label', 'Exakte gespeicherte Graphkante');
             const generation = data.generations[selected.selectedEdge.generationSequence];
             table(bound, [['Run-ID', run.runId], ...Object.entries(selected.selectedEdge), ['applicationKey', generation.applicationKey],
                 ['Quellposition', generation.occurrencePath.length ? generation.occurrencePath.join('.') : 'root'],
@@ -474,8 +479,13 @@
         const lineage = section(detail, 'Primitive Lineage und gebundene Navigation');
         table(lineage, [['Elternzustand', candidate.parentStateHash], ['Tiefe', candidate.depth], ['Regelpfad', candidate.pathRuleIds],
             ['Primitive Regel-IDs / Makro-Expansion', candidate.primitiveRuleIds], ['Knowledge Packs im Pfad', candidate.packIds]]);
+        const edges = selected.edges.length ? text('div', undefined, lineage) : null;
+        if (edges) {
+            edges.setAttribute('role', 'group');
+            edges.setAttribute('aria-label', 'Gespeicherte Graphkanten');
+        }
         selected.edges.forEach(transition => {
-            const button = text('button', 'Graphkante ' + transition.sequence + ' · ' + transition.ruleId, lineage);
+            const button = text('button', 'Graphkante ' + transition.sequence + ' · ' + transition.ruleId, edges);
             button.type = 'button'; button.dataset.dossierEdge = String(transition.sequence);
             button.setAttribute('aria-current', String(edge === String(transition.sequence)));
             button.addEventListener('click', () => {
@@ -491,6 +501,7 @@
         if (selected.selectedEdge) {
             const graph = section(lineage, 'Exakte gespeicherte Graphkante');
             graph.id = 'candidateGraphEvidence'; graph.tabIndex = -1;
+            graph.setAttribute('aria-label', 'Exakte gespeicherte Graphkante');
             table(graph, [['Run-ID', run.runId], ['Suchartefakt', data.searchContentHash],
                 ...Object.entries(selected.selectedEdge)]);
             const back = text('button', 'Zur Kandidatenauswahl', graph); back.type = 'button';
