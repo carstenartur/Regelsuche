@@ -6,7 +6,7 @@ Das [vor dem ersten Lauf festgehaltene Protokoll](protocol.md) hat SHA-256 `988f
 
 ## Kameramessung am Federpendel
 
-Marco Polo Moreno de Souza hat eine Smartphone-Kamera auf die schwingende Masse gerichtet und Zeit, Auslenkung und abgeleitete Geschwindigkeit veröffentlicht. Verwendet wurden nur die unveränderten Zeitpunkte in Sekunden und die Auslenkung in Bildpixeln der Hauptaufnahme `fig4_damped_record/record_fig4.txt`. Die 15 Wiederholungsmessungen und die Aufnahme nahe der 2:1-Resonanz sind eigene Datenteile und gehören nicht zu dieser Stichprobe. [Zenodo, Version 1, DOI 10.5281/zenodo.23121777, CC BY 4.0](https://zenodo.org/records/23121777) · [Methoden des Autors](https://zenodo.org/records/23121777/preview/METHODS.md?include_deleted=0)
+Marco Polo Moreno de Souza hat eine Smartphone-Kamera auf die schwingende Masse gerichtet und Zeit, Auslenkung und abgeleitete Geschwindigkeit veröffentlicht. Verwendet wurden nur die unveränderten Zeitpunkte in Sekunden und die Auslenkung in Bildpixeln der Hauptaufnahme `fig4_damped_record/record_fig4.txt`. Die 15 Wiederholungsmessungen und die Aufnahme nahe der 2:1-Resonanz sind eigene Datenteile und gehören nicht zu dieser Stichprobe. [Zenodo, Version 1, DOI 10.5281/zenodo.23121777](https://zenodo.org/records/23121777) · [Lizenz CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [Methoden des Autors](https://zenodo.org/records/23121777/preview/METHODS.md?include_deleted=0)
 
 Die ersten 1.026 Beobachtungen von 0 bis 34,187 s gingen an `RegelsucheDiscovery.discoverEquationsWithOptions` mit `EquationSearchOptions.broadSearch()`. Das Paket führt seine übliche interne Stichprobenwahl und Validierung durch. Ausgewertet wurde seine reguläre Wahl `best()`. Die 680 späteren Beobachtungen von 34,220 bis 56,986 s waren bis zur Prognose gesperrt. Die Vergleichsrechnung passt auf denselben angebotenen frühen Beobachtungen einen Offset und ein einziges exponentiell gedämpftes Paar von Sinus-/Kosinuskoeffizienten an. Startfrequenz und Dämpfung folgen allein aus den Trainingswerten. Der Referenzfit hat Zugriff auf alle 1.026 Trainingszeilen. Das SDK darf seinen eigenen Stichprobenhöchstwert anwenden.
 
@@ -22,7 +22,7 @@ Bei zwei reinen 1,4-Hz-Sinustönen mit Amplitude eins und denselben Kamera-Zeits
 
 ## Exaktes SOS-Zertifikat von Heaton und Shankar
 
-Das MathRepo-Beispiel enthält eine rationale 45 × 45-Gram-Matrix und die Permutation der Monombasis. Das Notebook verwendet das Polynom
+Alexander Heaton und Isabelle Shankar stellen auf MathRepo eine rationale 45 × 45-Gram-Matrix und die Permutation der Monombasis bereit. Die Testtabelle enthält die exakten rationalen Zahlen und Monomexponenten in der publizierten Reihenfolge. Die MathRepo-Projektseite nennt für die Originaldateien keine eigene Lizenz. Das Notebook verwendet das Polynom
 
 \[
   \left(H_{(4,4)}-H_{(5,2,1)}\right)(x^2,y^2,z^2),
