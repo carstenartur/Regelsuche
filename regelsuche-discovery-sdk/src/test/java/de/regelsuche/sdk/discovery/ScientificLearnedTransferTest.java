@@ -32,7 +32,7 @@ class ScientificLearnedTransferTest {
             var train = points(1709, task, 0);
             var interior = points(1709, task, 1);
             var outer = points(1709, task, 2);
-            assertEquals(task == Task.SOURCE ? 240 : 36, train.length);
+            assertEquals(task.isSource() ? 240 : 36, train.length);
             assertEquals(256, interior.length);
             assertEquals(256, outer.length);
             assertTrue(Arrays.stream(train).allMatch(ScientificLearnedTransferStudy::inside));
@@ -51,13 +51,14 @@ class ScientificLearnedTransferTest {
     @EnabledIfSystemProperty(named = "learnedTransferOutput", matches = ".+")
     void scoresOnlyAfterAllArmsFreezeTheirBlindPredictions(@TempDir Path temp)
             throws IOException, InterruptedException, NoSuchAlgorithmException {
+        Panel panel = Panel.valueOf(System.getProperty("learnedTransferPanel", "FIRST"));
         var batches = new ArrayList<Batch>();
         // Rotate launch order; each arm uses a fresh JVM and the same saturation limits.
-        for (int i = 0; i < SEEDS.size(); i++) {
-            int seed = SEEDS.get(i);
+        for (int i = 0; i < panel.seeds.size(); i++) {
+            int seed = panel.seeds.get(i);
             for (int j = 0; j < Arm.values().length; j++) {
                 Arm arm = Arm.values()[(i + j) % Arm.values().length];
-                batches.add(runWorker(seed, arm, Files.createDirectory(temp.resolve(seed + "-" + arm))));
+                batches.add(runWorker(panel, seed, arm, Files.createDirectory(temp.resolve(seed + "-" + arm))));
             }
         }
         var rows = new ArrayList<String>();
@@ -65,24 +66,24 @@ class ScientificLearnedTransferTest {
                 + "\tcumulative_worker_wall_ns\tmodel_family\texpression\tid_worst\tood_worst\tpass_0.1"
                 + "\tpass_1e-6\tpredictions_sha256");
         for (Batch batch : batches) {
-            for (Task task : Task.values()) {
-                if (task != Task.SOURCE || batch.arm() == Arm.LEARNED) rows.add(score(batch, task));
+            for (Task task : panel.tasks) {
+                if (!task.isSource() || batch.arm() == Arm.LEARNED) rows.add(score(batch, task));
             }
         }
         var path = Path.of(System.getProperty("learnedTransferOutput")).toAbsolutePath();
         Files.createDirectories(path.getParent());
         Files.write(path, rows, StandardCharsets.UTF_8);
-        writeObservations(batches, path.resolveSibling(path.getFileName() + ".points.tsv.gz"));
+        writeObservations(panel, batches, path.resolveSibling(path.getFileName() + ".points.tsv.gz"));
         assertEquals(67, rows.size());
     }
 
-    private static void writeObservations(List<Batch> batches, Path output) throws IOException {
+    private static void writeObservations(Panel panel, List<Batch> batches, Path output) throws IOException {
         try (var writer = new BufferedWriter(new OutputStreamWriter(
                 new GZIPOutputStream(Files.newOutputStream(output)), StandardCharsets.UTF_8))) {
             writer.write("seed\ttask\tpartition\tpoint\tx\ty\tz\tobserved\tBASE\tRESIDUAL\tLEARNED\n");
-            for (int seed : SEEDS) {
-                for (Task task : Task.values()) {
-                    if (task == Task.SOURCE) continue;
+            for (int seed : panel.seeds) {
+                for (Task task : panel.tasks) {
+                    if (task.isSource()) continue;
                     var predictions = new ByteBuffer[Arm.values().length];
                     for (Batch batch : batches) {
                         if (batch.seed() != seed || !Files.exists(batch.dir().resolve(task + ".frozen"))) continue;
@@ -109,12 +110,12 @@ class ScientificLearnedTransferTest {
         }
     }
 
-    private static Batch runWorker(int seed, Arm arm, Path dir) throws IOException, InterruptedException {
+    private static Batch runWorker(Panel panel, int seed, Arm arm, Path dir) throws IOException, InterruptedException {
         String classpath = System.getProperty("surefire.test.class.path", System.getProperty("java.class.path"));
         long begin = System.nanoTime();
         var process = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
                 "-Xmx360m", "-XX:ActiveProcessorCount=2", "-cp", classpath,
-                ScientificLearnedTransferStudy.class.getName(), dir.toString(), arm.name(), Integer.toString(seed))
+                ScientificLearnedTransferStudy.class.getName(), dir.toString(), arm.name(), Integer.toString(seed), panel.name())
                 .redirectErrorStream(true).redirectOutput(dir.resolve("worker.log").toFile()).start();
         boolean stopped = false;
         try {
@@ -140,7 +141,7 @@ class ScientificLearnedTransferTest {
         if (!Files.exists(frozen)) {
             assertTrue(batch.stopped() || Files.exists(batch.dir().resolve("budget")), "Missing frozen result");
             // All earlier complete rows remain eligible; the unavailable row cannot pass.
-            fields.addAll(List.of("BUDGET", "", "", "", "", "", "", "", "", "", "0", "0", ""));
+            fields.addAll(List.of("BUDGET", "", "", "", "", "", "", "", "", "", "0", "0", "-"));
             return String.join("\t", fields);
         }
         String[] stored = Files.readString(frozen).split("\t", -1);
@@ -149,8 +150,8 @@ class ScientificLearnedTransferTest {
         fields.addAll(List.of(stored[0], stored[1], stored[2], stored[5], stored[6], stored[3], stored[4]));
         assertTrue(Long.parseLong(stored[5]) <= CPU_LIMIT_NS);
         assertTrue(Long.parseLong(stored[6]) <= WALL_LIMIT_NS);
-        if (task == Task.SOURCE || stored[3].isEmpty()) {
-            fields.addAll(List.of("", "", stored[3].isEmpty() ? "0" : "", stored[3].isEmpty() ? "0" : "", ""));
+        if (task.isSource() || stored[3].isEmpty()) {
+            fields.addAll(List.of("", "", stored[3].isEmpty() ? "0" : "", stored[3].isEmpty() ? "0" : "", "-"));
         } else {
             Path predictions = batch.dir().resolve(task + ".predictions");
             byte[] bytes = Files.readAllBytes(predictions);

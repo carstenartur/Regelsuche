@@ -17,9 +17,31 @@ import java.util.SplittableRandom;
 /** Isolated SDK worker for the preregistered transfer comparison. Writes predictions without final labels. */
 public final class ScientificLearnedTransferStudy {
     enum Arm { BASE, RESIDUAL, LEARNED }
-    enum Task { SOURCE, PRODUCT, COSINE, ENVELOPE, RECIPROCAL, CALIBRATION, INDEPENDENT, NOISE }
+    enum Task {
+        SOURCE(0), PRODUCT(1), COSINE(2), ENVELOPE(3), RECIPROCAL(4), CALIBRATION(5), INDEPENDENT(6), NOISE(7),
+        MIXED_SOURCE(0), LINEAR_DRIFT(1), QUADRATIC_BACKGROUND(2), RATIONAL_NUISANCE(3),
+        SATURATION(4), RESCALE(5), OTHER(6), WHITE_NOISE(7);
 
-    static final List<Integer> SEEDS = List.of(1709, 5749, 9811);
+        final int streamIndex;
+        Task(int streamIndex) { this.streamIndex = streamIndex; }
+        boolean isSource() { return streamIndex == 0; }
+    }
+
+    enum Panel {
+        FIRST(List.of(1709, 5749, 9811), List.of(Task.SOURCE, Task.PRODUCT, Task.COSINE, Task.ENVELOPE,
+                Task.RECIPROCAL, Task.CALIBRATION, Task.INDEPENDENT, Task.NOISE)),
+        FOLLOW_UP(List.of(3583, 8663, 12703), List.of(Task.MIXED_SOURCE, Task.LINEAR_DRIFT,
+                Task.QUADRATIC_BACKGROUND, Task.RATIONAL_NUISANCE, Task.SATURATION, Task.RESCALE,
+                Task.OTHER, Task.WHITE_NOISE));
+
+        final List<Integer> seeds;
+        final List<Task> tasks;
+        Panel(List<Integer> seeds, List<Task> tasks) {
+            this.seeds = seeds;
+            this.tasks = tasks;
+        }
+    }
+
     static final int CHECK_POINTS = 256;
     static final long CPU_LIMIT_NS = 45_000_000_000L;
     static final long WALL_LIMIT_NS = 180_000_000_000L;
@@ -30,11 +52,11 @@ public final class ScientificLearnedTransferStudy {
     private ScientificLearnedTransferStudy() {}
 
     static long streamSeed(int seed, Task task, int partition) {
-        return 100_000L * seed + 100L * task.ordinal() + partition;
+        return 100_000L * seed + 100L * task.streamIndex + partition;
     }
 
     static double[][] points(int seed, Task task, int partition) {
-        int n = partition == 0 ? (task == Task.SOURCE ? SOURCE_ROWS : TARGET_ROWS) : CHECK_POINTS;
+        int n = partition == 0 ? (task.isSource() ? SOURCE_ROWS : TARGET_ROWS) : CHECK_POINTS;
         double[][] rows = new double[n][3];
         var random = new SplittableRandom(streamSeed(seed, task, partition));
         double extent = partition == 2 ? 2.6 : 1.4;
@@ -59,6 +81,7 @@ public final class ScientificLearnedTransferStudy {
             double y = rows[i][1];
             double z = rows[i][2];
             double f = a * z * z + Math.sin(x + y);
+            double g = a * x * y + Math.sin(z);
             targets[i] = switch (task) {
                 case SOURCE -> f;
                 case PRODUCT -> f + 0.65 * x * y;
@@ -67,7 +90,14 @@ public final class ScientificLearnedTransferStudy {
                 case RECIPROCAL -> 1 / (2 + f);
                 case CALIBRATION -> 1.6 * f - 0.45;
                 case INDEPENDENT -> 0.3 + y * y + Math.cos(z - x);
-                case NOISE -> noise.nextDouble(-1, 1);
+                case NOISE, WHITE_NOISE -> noise.nextDouble(-1, 1);
+                case MIXED_SOURCE -> g;
+                case LINEAR_DRIFT -> g + 0.55 * y;
+                case QUADRATIC_BACKGROUND -> g - 0.4 * x * x;
+                case RATIONAL_NUISANCE -> g + 0.25 * z / (2.9 + y);
+                case SATURATION -> Math.tanh(g);
+                case RESCALE -> 1.75 * g + 0.225;
+                case OTHER -> x * y + 0.5 * z * z;
             };
         }
         return targets;
@@ -82,8 +112,8 @@ public final class ScientificLearnedTransferStudy {
         if (!clock.isThreadCpuTimeEnabled()) clock.setThreadCpuTimeEnabled(true);
         EquationSearchOptions options = EquationSearchOptions.standard();
         if (arm != Arm.BASE) options = options.withResidualRefinement();
-        for (Task task : Task.values()) {
-            if (task == Task.SOURCE && arm != Arm.LEARNED) continue;
+        for (Task task : Panel.valueOf(args[3]).tasks) {
+            if (task.isSource() && arm != Arm.LEARNED) continue;
             var x = points(seed, task, 0);
             var y = targets(seed, task, 0, x);
             long cpuStart = clock.getCurrentThreadCpuTime();
@@ -92,8 +122,8 @@ public final class ScientificLearnedTransferStudy {
             long wall = System.nanoTime() - start;
             long cpu = clock.getCurrentThreadCpuTime() - cpuStart;
             var best = fit.best().map(ranked -> ranked.model());
-            if (task == Task.SOURCE) options = options.withPrior(fit);
-            if (task != Task.SOURCE && best.isPresent()) {
+            if (task.isSource()) options = options.withPrior(fit);
+            if (!task.isSource() && best.isPresent()) {
                 writePredictions(dir, seed, task, best.orElseThrow());
             }
             String meta = String.join("\t", Integer.toString(fit.ranked().size()), Long.toString(wall),

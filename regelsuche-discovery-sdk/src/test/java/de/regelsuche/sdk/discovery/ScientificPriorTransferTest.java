@@ -45,6 +45,28 @@ class ScientificPriorTransferTest {
                 new double[16][2], new double[16], options));
     }
 
+    @Test
+    void residualSearchOffersTheSameFrozenWinnerAsExplicitModelRefinement() {
+        int seed = 1709;
+        var sourceTask = ScientificLearnedTransferStudy.Task.SOURCE;
+        var targetTask = ScientificLearnedTransferStudy.Task.COSINE;
+        var x = ScientificLearnedTransferStudy.points(seed, sourceTask, 0);
+        var residuals = EquationSearchOptions.standard().withResidualRefinement();
+        var prior = RegelsucheDiscovery.discoverEquationsWithOptions(x,
+                ScientificLearnedTransferStudy.targets(seed, sourceTask, 0, x), residuals);
+        var next = ScientificLearnedTransferStudy.points(seed, targetTask, 0);
+        var target = ScientificLearnedTransferStudy.targets(seed, targetTask, 0, next);
+        var explicit = RegelsucheDiscovery.refineEquation(prior.best().orElseThrow().model(), next, target);
+        var byPrior = RegelsucheDiscovery.discoverEquationsWithOptions(next, target, residuals.withPrior(prior));
+        var ood = ScientificLearnedTransferStudy.points(seed, targetTask, 2);
+        var expected = ScientificLearnedTransferStudy.targets(seed, targetTask, 2, ood);
+        for (var result : java.util.List.of(explicit, byPrior)) {
+            var winner = result.best().orElseThrow().model();
+            for (int i = 0; i < ood.length; i++) assertEquals(expected[i], winner.predict(ood[i]), 1e-9,
+                    winner::expression);
+        }
+    }
+
     private static double[][] points(long seed, int count, double extent) {
         var random = new SplittableRandom(seed);
         double[][] rows = new double[count][3];

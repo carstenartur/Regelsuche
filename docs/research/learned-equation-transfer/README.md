@@ -49,7 +49,7 @@ nicht ableiten.
 
 ## Nachrechnung
 
-Java 25 und Maven genügen. Vom Wurzelverzeichnis des damaligen Studienstands
+Java 25 und Maven genügen. Vom Wurzelverzeichnis des Studienstands [`9029a778`](https://github.com/carstenartur/Regelsuche/tree/9029a778)
 aus schreibt der folgende Befehl die Einzelwerte und daneben die komprimierten
 Prüfpunkte. Die Tabelle aus einer neuen Ausführung enthält eigene Laufzeiten.
 
@@ -63,3 +63,5 @@ mvn -B -ntp -pl regelsuche-discovery-sdk -am test \
 Ohne Ausgabeeigenschaft laufen die gewöhnlichen Regressionstests zu
 Datenaufteilung und Übertragungsvertrag. Der längere Vergleich startet per
 Ausgabeeigenschaft für jeden Arm und jede Ziehung eine separate JVM.
+
+Der [vorab festgelegte Folgeversuch](../learned-residual-transfer/README.md) bewertet einen veränderten Anschluss des erworbenen Ausdrucks auf neuen Quell- und Zielfamilien.
