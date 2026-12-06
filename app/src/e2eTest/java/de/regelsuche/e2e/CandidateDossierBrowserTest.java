@@ -3,6 +3,7 @@ package de.regelsuche.e2e;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.microsoft.playwright.*;
+import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.FilePayload;
 import de.regelsuche.discovery.representation.TargetFreeRepresentationDiscoveryRun;
 import de.regelsuche.export.DefaultTransformationExportService;
@@ -106,13 +107,26 @@ class CandidateDossierBrowserTest {
         assertTrue(detail.textContent().contains("Statuslegende: TRUE"));
         assertTrue(detail.textContent().contains("Nicht im Artefakt"));
         assertTrue(page.url().contains("candidate="));
-        page.locator("[data-dossier-edge]").first().click();
+        var graphEdges = page.getByRole(AriaRole.GROUP, new Page.GetByRoleOptions().setName("Gespeicherte Graphkanten"));
+        var graphButton = graphEdges.getByRole(AriaRole.BUTTON).first();
+        graphButton.focus(); page.keyboard().press("Enter");
         assertTrue(page.url().contains("edge="));
         assertTrue(page.url().contains("artifact=SEARCH_GRAPH"));
-        assertTrue(page.locator("#candidateGraphEvidence").textContent().contains("applicationKey"));
+        assertEquals(1, graphEdges.locator("[aria-current='true']").count());
+        var graphEvidence = page.getByRole(AriaRole.REGION, new Page.GetByRoleOptions().setName("Exakte gespeicherte Graphkante"));
+        assertEquals("candidateGraphEvidence", graphEvidence.getAttribute("id"));
+        assertTrue(graphEvidence.textContent().contains("applicationKey"));
+        assertTrue(Boolean.TRUE.equals(graphEvidence.evaluate("node => document.activeElement === node")));
         page.reload();
         page.waitForFunction("id => document.querySelector('#candidateDossierDetail')?.textContent.includes(id)", bridgeId);
         assertTrue(page.url().contains("edge="));
+        assertEquals(1, graphEdges.locator("[aria-current='true']").count());
+        graphEvidence.locator("button").click();
+        assertFalse(page.url().contains("edge="));
+        assertEquals(0, graphEvidence.count());
+        assertEquals(0, graphEdges.locator("[aria-current='true']").count());
+        assertTrue(Boolean.TRUE.equals(page.locator("[data-candidate-id='" + bridgeId + "']")
+            .evaluate("node => document.activeElement === node")));
         var other = BUNDLE.scenario().content().search().candidateStates().stream()
             .filter(state -> !state.stateHash().equals(bridgeId)).findFirst().orElseThrow();
         var otherButton = page.locator("[data-candidate-id='" + other.stateHash() + "']");
