@@ -3,6 +3,7 @@ package de.regelsuche.math.algorithms.scientific;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.DoubleUnaryOperator;
+import java.util.function.UnaryOperator;
 
 /** Shared univariate template fits with the original observation indices and a numerical predictor. */
 public final class ScalarTemplateRegression {
@@ -23,9 +24,32 @@ public final class ScalarTemplateRegression {
             java.util.Objects.requireNonNull(evaluator, "evaluator");
         }
 
+        java.util.function.ToDoubleFunction<double[]> bindColumn(int column) {
+            if (evaluator instanceof TemplateExpression structured) {
+                return structured.builder.apply(ScientificFormula.input(column));
+            }
+            return row -> evaluator.applyAsDouble(row[column]);
+        }
+
         private Fit(String name, String expression, List<Sample> samples, DoubleUnaryOperator evaluator) {
             this(name, expression, samples, 0.0, 1.0, evaluator);
         }
+    }
+
+    private record TemplateExpression(UnaryOperator<ScientificFormula> builder, ScientificFormula scalar)
+            implements DoubleUnaryOperator {
+        TemplateExpression(UnaryOperator<ScientificFormula> builder) {
+            this(builder, builder.apply(ScientificFormula.input(0)));
+        }
+        @Override public double applyAsDouble(double x) { return scalar.applyAsDouble(new double[]{x}); }
+    }
+
+    private static ScientificFormula coefficient(double value) {
+        return ScientificFormula.literal(displayed(value));
+    }
+
+    private static ScientificFormula offset(ScientificFormula base, double value) {
+        return value >= 0 ? base.add(coefficient(value)) : base.subtract(coefficient(-value));
     }
 
     private static final double EPSILON = 1e-9;
@@ -50,10 +74,6 @@ public final class ScalarTemplateRegression {
     /** Numerical value of the emitted coefficient after the legacy integer formatting rule. */
     private static double displayed(double value) {
         return displaysAsInteger(value) ? (double) (long) Math.rint(value) : value;
-    }
-
-    private static double addDisplayedOffset(double value, double offset) {
-        return offset >= 0.0 ? value + displayed(offset) : value - displayed(-offset);
     }
 
     private static boolean displaysAsInteger(double value) {
@@ -81,7 +101,7 @@ public final class ScalarTemplateRegression {
             return (samples, minimumSupport) -> {
                 double c = samples.getFirst().y();
                 return supported(samples, sample -> close(sample.y(), c), minimumSupport)
-                    .map(support -> new Fit("constant", format(c), support, x -> displayed(c)));
+                    .map(support -> new Fit("constant", format(c), support, new TemplateExpression(x -> coefficient(c))));
             };
         }
 
@@ -91,7 +111,7 @@ public final class ScalarTemplateRegression {
                 return supported(samples, sample -> close(sample.y(), sample.x() + c), minimumSupport)
                     .map(support -> new Fit("shift", c >= 0
                         ? "x + " + format(c)
-                        : "x - " + format(-c), support, x -> addDisplayedOffset(x, c)));
+                        : "x - " + format(-c), support, new TemplateExpression(x -> offset(x, c))));
             };
         }
 
@@ -103,7 +123,7 @@ public final class ScalarTemplateRegression {
                 }
                 double a = anchor.y() / anchor.x();
                 return supported(samples, sample -> close(sample.y(), a * sample.x()), minimumSupport)
-                    .map(support -> new Fit("scale", format(a) + " * x", support, x -> displayed(a) * x));
+                    .map(support -> new Fit("scale", format(a) + " * x", support, new TemplateExpression(x -> coefficient(a).multiply(x))));
             };
         }
 
@@ -127,13 +147,13 @@ public final class ScalarTemplateRegression {
                 double b = first.y() - a * first.x();
                 return supported(samples, sample -> close(sample.y(), a * sample.x() + b), minimumSupport)
                     .map(support -> new Fit("affine", format(a) + " * x"
-                        + (b >= 0 ? " + " + format(b) : " - " + format(-b)), support, x -> addDisplayedOffset(displayed(a) * x, b)));
+                        + (b >= 0 ? " + " + format(b) : " - " + format(-b)), support, new TemplateExpression(x -> offset(coefficient(a).multiply(x), b))));
             };
         }
 
         static Template square() {
             return (samples, minimumSupport) -> supported(samples, sample -> close(sample.y(), sample.x() * sample.x()), minimumSupport)
-                .map(support -> new Fit("square", "x^2", support, x -> x * x));
+                .map(support -> new Fit("square", "x^2", support, new TemplateExpression(x -> x.multiply(x))));
         }
 
         static Template polynomialDegree(int degree) {
@@ -192,7 +212,7 @@ public final class ScalarTemplateRegression {
                     support.samples(),
                     support.maxResidual(),
                     support.confidence(),
-                    x -> displayed(a) / addDisplayedOffset(x, b)
+                    new TemplateExpression(x -> coefficient(a).divide(offset(x, b)))
                 ));
             };
         }
@@ -224,7 +244,7 @@ public final class ScalarTemplateRegression {
                     support.samples(),
                     support.maxResidual(),
                     support.confidence(),
-                    x -> displayed(a) * Math.pow(displayed(r), x)
+                    new TemplateExpression(x -> coefficient(a).multiply(coefficient(r).pow(x)))
                 ));
             };
         }
@@ -333,20 +353,17 @@ public final class ScalarTemplateRegression {
             double[] emitted = java.util.Arrays.stream(coefficients).map(ScalarTemplateRegression::displayed).toArray();
             // polynomialExpression prints an expanded sum in descending order. Horner's method
             // is algebraically equivalent but can give a different number near cancellation.
-            return x -> {
-                double sum = 0.0;
-                boolean first = true;
+            return new TemplateExpression(x -> {
+                ScientificFormula sum = null;
                 for (int power = emitted.length - 1; power >= 0; power--) {
                     double c = emitted[power];
-                    if (c == 0.0) {
-                        continue;
-                    }
-                    double term = power == 0 ? c : c * (power == 1 ? x : Math.pow(x, power));
-                    sum = first ? term : sum + term;
-                    first = false;
+                    if (c == 0.0) continue;
+                    var term = ScientificFormula.literal(c);
+                    if (power != 0) term = term.multiply(power == 1 ? x : x.pow(ScientificFormula.literal(power)));
+                    sum = sum == null ? term : sum.add(term);
                 }
-                return sum;
-            };
+                return sum == null ? ScientificFormula.literal(0.0) : sum;
+            });
         }
 
         private static String polynomialExpression(double[] coefficients) {

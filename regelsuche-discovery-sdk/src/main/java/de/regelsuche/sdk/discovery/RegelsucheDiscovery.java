@@ -6,8 +6,10 @@ import de.regelsuche.discovery.domain.DiscoveryDomain.DiscoverySeed;
 import de.regelsuche.discovery.domain.DomainDiscoveryRunner;
 import de.regelsuche.discovery.scientific.ExactSequenceSpectrum;
 import de.regelsuche.discovery.scientific.ScientificEquationDiscovery;
+import de.regelsuche.math.algorithms.scientific.EquationModel;
 import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
 import de.regelsuche.math.algorithms.scientific.EquationSearchResult;
+import de.regelsuche.math.algorithms.scientific.FrequencyLawResult;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -21,6 +23,11 @@ import java.util.Optional;
  */
 public final class RegelsucheDiscovery {
     private RegelsucheDiscovery() {
+    }
+
+    /** Searches for a cheaper executable representation of a fitted model once for repeated prediction. */
+    public static PreparedEquation prepareEquation(EquationModel model) {
+        return PreparedEquation.from(model);
     }
 
     /**
@@ -43,6 +50,16 @@ public final class RegelsucheDiscovery {
     /** Searches with whole-series training holdouts. At least three distinct series are required. */
     public static EquationSearchResult discoverEquations(double[][] measurements, double[] targets, long[] seriesIds) {
         return ScientificEquationDiscovery.discover(measurements, targets, seriesIds);
+    }
+
+    /**
+     * Estimates angular frequency as a function of experiment settings. Each series varies
+     * time along one coordinate and holds the other coordinates fixed. Independent settings
+     * validate the law. The predicted frequency is in radians per input time unit.
+     */
+    public static Optional<FrequencyLawResult> discoverFrequencyLaw(double[][] measurements, double[] targets,
+            long[] seriesIds) {
+        return ScientificEquationDiscovery.discoverFrequencyLaw(measurements, targets, seriesIds);
     }
 
     /** Adds the candidate sources selected by the caller and validates them on target measurements. */

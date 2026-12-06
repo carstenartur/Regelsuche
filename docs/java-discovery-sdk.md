@@ -347,6 +347,37 @@ double vorhersageMitHintergrund = modell.predict(neueMessung);
 
 Die Initialisierung verwendet auf erkannten regelmäßigen Rastern eine FFT und behält die ursprünglichen Zeitkoordinaten bei. Fehlende Messungen haben Gewicht null. Für unregelmäßige Messungen verwendet sie die tatsächlichen Zeitpunkte. Frequenzen und Sinus-/Kosinuskoeffizienten werden anschließend gemeinsam auf den Anpassungszeilen geschätzt. Die Modellkandidaten treten in der üblichen Validierung gegen frühere Modelle an. Falls mehrere Aufnahmen vorliegen, hält der SDK-Aufruf mit `seriesIds` ganze Messreihen in den internen Validierungsgruppen zusammen.
 
+### Ein Frequenzgesetz über mehrere Versuchsbedingungen suchen
+
+Jede Trainingszeile enthält die Zeit und die gemessenen oder eingestellten Größen derselben Beobachtung. Eine Serien-ID bezeichnet einen zusammenhängenden Versuch. Innerhalb eines Versuchs variiert die Zeitspalte, die anderen Spalten enthalten konstante Einstellungen. Die Spaltenreihenfolge ist frei. Bei der internen Prüfung bleiben Wiederholungen derselben Einstellung zusammen.
+
+```java
+var options = EquationSearchOptions.standard().withConditionFrequencyLaws();
+var found = RegelsucheDiscovery.discoverEquationsWithOptions(x, y, seriesIds, options);
+var model = found.best().orElseThrow().model();
+var prepared = RegelsucheDiscovery.prepareEquation(model);
+
+// Ein Auswerter pro fortlaufendem Eingang. Der Registerpuffer wird wiederverwendet.
+var predict = prepared.newEvaluator();
+double prediction = predict.applyAsDouble(nextInputs);
+double residual = observedValue - prediction;
+```
+
+`model.predict(row)` kann bereits direkt nach der Suche rechnen. `prepareEquation(model)` übergibt die verfügbare Ausdrucksstruktur an die gemeinsame Plansuche. Sie kann wiederholte Teilausdrücke einmal berechnen, feste Teilausdrücke auswerten und für Java-`double` gültige Identitäten anwenden. Die Auswahl vergleicht die Anzahl skalarer Operationen. `representation()`, `sourceOperations()` und `selectedOperations()` machen die Entscheidung sichtbar. Bei einer reinen Java-Auswertungsfunktion bleiben die Kostenangaben leer und das SDK ruft die vorhandene Funktion auf. Der Formeltext dient zur Anzeige. Das Anwendungsprogramm kann beliebig viele neue Modelle nacheinander verwenden, ohne dafür Java-Quelltext zu erzeugen.
+
+Wenn die einzelnen Aufnahmen mit unterschiedlichen Phasen oder Amplituden beginnen, kann die Frequenz dennoch systematisch von der Einstellung abhängen. Hierfür gibt es einen eigenen Aufruf, dessen Ergebnis die nichtnegative **Kreisfrequenz in Radiant pro Einheit der Zeitspalte** vorhersagt.
+
+```java
+var law = RegelsucheDiscovery.discoverFrequencyLaw(x, y, seriesIds);
+law.ifPresent(result -> {
+    double omega = result.model().predict(nextInputs);
+    System.out.println(omega + " rad pro Zeiteinheit");
+    System.out.println("RMSE an Randbedingungen: " + result.edgeRmse());
+});
+```
+
+Dieser Aufruf vergleicht die Frequenzprognose auf zwei zurückgehaltenen Gruppen von Einstellungen mit der konstanten mittleren Trainingsfrequenz. Er kann ein leeres Ergebnis liefern. [Versuchsaufbau und Resultate](research/condition-frequency-runtime.md) · [Messdatenmonitor starten](getting-started.md#messdatenmonitor)
+
 ### Eine unterscheidende Messung planen
 
 Sind mehrere Modelle auf beiden internen Validierungsmengen ausreichend genau, kann das SDK zwischen erreichbaren Versuchsbedingungen wählen. Die aufrufende Anwendung gibt zulässige Koordinaten und eine absolute Fehlerschranke in der Zieleinheit vor. Der Vorschlag minimiert die größte Anzahl an Modellen, die nach einem möglichen Messwert noch zusammenpassen. Eine leere Auswahl zeigt an, dass die angebotenen Einstellungen bei der angegebenen Auflösung keine Trennung erlauben.

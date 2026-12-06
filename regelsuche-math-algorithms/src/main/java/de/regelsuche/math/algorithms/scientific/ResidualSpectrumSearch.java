@@ -93,7 +93,7 @@ final class ResidualSpectrumSearch {
         DynamicHarmonicSearch.extend(band, y, scale, trend, stationary, simpler.sse, simpler, models);
     }
 
-    private static Fit refine(Axis axis, double[] y, double[] frequencies) {
+    static Fit refine(Axis axis, double[] y, double[] frequencies) {
         Fit best = fitAt(axis.z, y, frequencies);
         for (int step = 0; step < 12; step++) {
             double[] delta = best.frequencyStep(axis.z);
@@ -168,16 +168,26 @@ final class ResidualSpectrumSearch {
                 expression.append("+(").append(b[2 + 2 * j]).append(")*sin(").append(angle).append(")")
                         .append("+(").append(b[3 + 2 * j]).append(")*cos(").append(angle).append(")");
             }
+            var coordinate = ScientificFormula.normalizedInput(feature, origin, scale);
+            var predictor = coordinate.quadraticTrend(constant, b[0], b[1]);
+            for (int j = 0; j < frequencies.length; j++) {
+                var phase = ScientificFormula.literal(frequencies[j]).multiply(coordinate);
+                var sine = ScientificFormula.literal(b[2 + 2 * j]).multiply(phase.sin());
+                var cosine = ScientificFormula.literal(b[3 + 2 * j]).multiply(phase.cos());
+                predictor = predictor.add(sine.add(cosine));
+            }
+            // The existing native loop already shares the coordinate and each tone's phase.
+            predictor = predictor.withDirectEvaluator(row -> {
+                double t = (row[feature] - origin) / scale;
+                double value = constant + b[0] * t + b[1] * t * t;
+                for (int j = 0; j < frequencies.length; j++) {
+                    double phase = frequencies[j] * t;
+                    value += b[2 + 2 * j] * Math.sin(phase) + b[3 + 2 * j] * Math.cos(phase);
+                }
+                return value;
+            }, 7 + 7 * frequencies.length);
             return new EquationModel(family,
-                    expression.toString(), 10 + 12 * omega.length, 3 + 3 * omega.length, row -> {
-                        double coordinate = (row[feature] - origin) / scale;
-                        double result = constant + b[0] * coordinate + b[1] * coordinate * coordinate;
-                        for (int j = 0; j < frequencies.length; j++) {
-                            double phase = frequencies[j] * coordinate;
-                            result += b[2 + 2 * j] * Math.sin(phase) + b[3 + 2 * j] * Math.cos(phase);
-                        }
-                        return result;
-                    }, new SignalComponent.Periodic(feature, axis.min, axis.max, angular), tones);
+                    expression.toString(), 10 + 12 * omega.length, 3 + 3 * omega.length, predictor, new SignalComponent.Periodic(feature, axis.min, axis.max, angular), tones);
         }
     }
 
