@@ -2,6 +2,7 @@ package de.regelsuche.math.algorithms.scientific;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -21,6 +22,23 @@ class ComposedCoordinateDomainTest {
         assertNull(CoordinateResponse.ROOT.transform(targets, new double[]{1, 1, 1}));
         assertNull(CoordinateResponse.LINEAR.transform(targets, new double[]{-1, 1, 0}));
         assertNull(CoordinateResponse.ROOT.transform(new double[]{Double.MAX_VALUE}, new double[]{1}));
+    }
+
+    @Test
+    void rejectsIncompatibleZeroMeasurementsUndefinedFactorsAndInsufficientIdentifyingRows() {
+        double[] y = new double[40];
+        double[] m = new double[y.length];
+        Arrays.fill(m, 0, 24, 1);
+        Arrays.fill(y, 0, 24, 2);
+        assertNotNull(CoordinateFactorRows.from(y, m));
+        y[32] = 1;
+        assertNull(CoordinateFactorRows.from(y, m));
+        y[32] = 0;
+        m[0] = Double.NaN;
+        assertNull(CoordinateFactorRows.from(y, m));
+        m[0] = 0;
+        y[0] = 0;
+        assertNull(CoordinateFactorRows.from(y, m));
     }
 
     @Test

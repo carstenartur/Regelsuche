@@ -15,12 +15,13 @@ final class ComposedCoordinateSearch {
     private static final double ROUND_OFF = 1e-12;
     private final List<Column> columns;
     private final Map<Integer, double[]> correlations = new HashMap<>();
-    private final ArrayList<Hypothesis> shortlist = new ArrayList<>();
+    private final ArrayList<Hypothesis> shortlist;
 
     private record Hypothesis(ScientificFormula factor, CoordinateResponse link, int first, int second, double merit) {}
 
-    private ComposedCoordinateSearch(List<Column> columns) {
+    private ComposedCoordinateSearch(List<Column> columns, ArrayList<Hypothesis> shortlist) {
         this.columns = columns;
+        this.shortlist = shortlist;
     }
 
     static List<EquationModel> fit(double[][] x, double[] y) {
@@ -34,15 +35,10 @@ final class ComposedCoordinateSearch {
             response[i] = y[index];
         }
         var dictionary = new CoordinateDictionary(rows);
-        var search = new ComposedCoordinateSearch(dictionary.columns());
+        var search = new ComposedCoordinateSearch(dictionary.columns(), new ArrayList<>());
         for (var factor : dictionary.factors()) {
             double[] values = CoordinateDictionary.values(factor, rows);
-            for (var link : CoordinateResponse.values()) {
-                var target = link.transform(response, values);
-                if (target != null && CoordinateDictionary.unitDirection(target.values())) {
-                    search.screen(factor, link, target.values());
-                }
-            }
+            search.screenFactor(factor, values, response);
         }
         var models = new ArrayList<EquationModel>();
         for (var hypothesis : search.shortlist) {
@@ -50,6 +46,30 @@ final class ComposedCoordinateSearch {
             if (model != null) models.add(model);
         }
         return models;
+    }
+
+    private void screenFactor(ScientificFormula factor, double[] values, double[] response) {
+        var rows = CoordinateFactorRows.from(response, values);
+        if (rows == null) return;
+        var local = rows.complete() ? this : restrictDirections(rows);
+        double[] observed = rows.select(response);
+        double[] multipliers = rows.select(values);
+        for (var link : CoordinateResponse.values()) {
+            var target = link.transform(observed, multipliers);
+            if (target != null && CoordinateDictionary.unitDirection(target.values())) {
+                local.screen(factor, link, target.values());
+            }
+        }
+    }
+
+    private ComposedCoordinateSearch restrictDirections(CoordinateFactorRows rows) {
+        var restricted = new ArrayList<Column>(columns.size());
+        for (Column column : columns) {
+            double[] direction = rows.select(column.direction());
+            if (!CoordinateDictionary.unitDirection(direction)) java.util.Arrays.fill(direction, 0);
+            restricted.add(new Column(column.formula(), direction));
+        }
+        return new ComposedCoordinateSearch(restricted, shortlist);
     }
 
     private void screen(ScientificFormula factor, CoordinateResponse link, double[] response) {
@@ -103,7 +123,10 @@ final class ComposedCoordinateSearch {
     }
 
     private EquationModel refit(Hypothesis hypothesis, double[][] x, double[] y) {
-        var target = hypothesis.link().transform(y, CoordinateDictionary.values(hypothesis.factor(), x));
+        double[] factor = CoordinateDictionary.values(hypothesis.factor(), x);
+        var rows = CoordinateFactorRows.from(y, factor);
+        if (rows == null) return null;
+        var target = hypothesis.link().transform(rows.select(y), rows.select(factor));
         if (target == null) return null;
         var first = columns.get(hypothesis.first()).formula();
         var terms = hypothesis.second() < 0 ? List.of(first) : List.of(first, columns.get(hypothesis.second()).formula());
@@ -111,6 +134,7 @@ final class ComposedCoordinateSearch {
         for (int i = 0; i < terms.size(); i++) {
             values[i] = CoordinateDictionary.values(terms.get(i), x);
             if (values[i] == null) return null;
+            values[i] = rows.select(values[i]);
         }
         var fit = ResidualSpectrumSearch.profile(values, target.values(), new double[0]);
         if (!Double.isFinite(fit.intercept())) return null;
