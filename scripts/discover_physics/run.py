@@ -1,0 +1,104 @@
+"""Compare active and uniform experiments with public DiscoverPhysics particle executors."""
+import argparse
+import ast
+import json
+from pathlib import Path
+
+import numpy as np
+
+from force_search import discover, intervals, select
+import probe_search
+
+
+def settings(rng, count):
+    menu = []
+    for _ in range(count):
+        radius = rng.uniform(1.8, 5.5)
+        angle = rng.uniform(-np.pi, np.pi)
+        unit = np.array([np.cos(angle), np.sin(angle)])
+        velocity = rng.uniform(.25, .85) * np.array([-unit[1], unit[0]]) + rng.uniform(-.1, .1) * unit
+        menu.append(dict(p1=float(rng.uniform(.5, 2.)), p2=float(rng.uniform(.6, 2.)),
+                         pos2=(radius * unit).tolist(), velocity2=velocity.tolist(), duration=5.,
+                         measurement_times=np.linspace(0., 5., 10).tolist()))
+    return menu
+
+
+def acquire(run, seed, budget, active):
+    """The learner receives only a sampling function. World metadata and evaluator stay with the caller."""
+    rng = np.random.default_rng(seed)
+    initial = settings(rng, 2)
+    menu = settings(rng, 16)
+    choices = np.random.default_rng(seed + 1)
+    tape, observations = [], []
+    for request in initial:
+        response, = run([request])
+        tape.append(dict(request=request, response=response, calibration=True))
+        observations.append(intervals(request, response))
+    for _ in range(budget - len(initial)):
+        models = discover(observations)
+        choice = select(menu, models) if active else choices.integers(len(menu))
+        request = menu.pop(choice)
+        response, = run([request])
+        tape.append(dict(request=request, response=response, forecast_cv_error=models[0].cv_error))
+        observations.append(intervals(request, response))
+    return discover(observations)[0], tape
+
+
+def evaluate(executor, source, cases):
+    from scienceagent.evaluator import Evaluator
+    result = Evaluator(executor, test_cases=cases).evaluate(source, verbose=False)
+    scores = []
+    for trajectory in result["trajectories"]:
+        actual = np.asarray(trajectory["gt"])
+        spread = np.sum(np.var(actual, axis=0))
+        # Normalization uses centered ground-truth motion on this independent trajectory.
+        # Preserve failed/degenerate cases explicitly in strict JSON.
+        error = trajectory["error"]
+        scores.append(dict(mse=float(error) if np.isfinite(error) else None,
+                           centered_nmse=float(error / spread) if np.isfinite(error) and spread > 0 else None))
+    return scores
+
+
+def main():
+    from scienceagent.worlds import get_world
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--world", required=True)
+    parser.add_argument("--seeds", type=int, nargs="+", default=[2141, 9029])
+    parser.add_argument("--budget", type=int, default=5)
+    parser.add_argument("--noise", type=float, default=.002)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    if not 2 <= args.budget <= 18 or not np.isfinite(args.noise) or args.noise < 0 or min(args.seeds) < 0:
+        parser.error("budget must be 2..18, noise and seeds must be nonnegative")
+    args.output.mkdir(exist_ok=True, parents=True)
+    for seed in args.seeds:
+        for policy in ("active", "uniform"):
+            world = get_world(args.world, engine="nbody", noise_std=args.noise, noise_seed=seed)
+            signature = ast.parse(world["law_stub"]).body[0].args
+            expected = ["pos1", "pos2", "p1", "p2", "velocity2", "duration"]
+            args_order = [arg.arg for arg in signature.args]
+            if args_order == expected:
+                learn, grade, conditions = acquire, evaluate, settings
+            elif args_order == ["positions", "velocities", "duration"] and world["instructions"] == "PhysicsSchool/prompts/probes_instructions.md":
+                learn, grade, conditions = probe_search.acquire, probe_search.evaluate, probe_search.settings
+            else:
+                parser.error("supported topologies are fixed source / mobile probe and background / neutral probes")
+            executor = world["executor"]
+            model, tape = learn(executor.run, seed, args.budget, policy == "active")
+            source = model.source()
+            # Independent seeds and observations enter only after the full model and acquisition tape are frozen.
+            with executor.noise_disabled():
+                comparison = grade(executor, source, conditions(np.random.default_rng(seed + 100_000), 4))
+            prefix = args.output / f"{args.world}-{seed}-{policy}"
+            prefix.with_suffix(".py").write_text(source)
+            prefix.with_suffix(".txt").write_text(model.explanation() + "\n")
+            prefix.with_suffix(".json").write_text(json.dumps(dict(
+                world=args.world, seed=seed, policy=policy, budget=args.budget,
+                noise=args.noise, cv_error=model.cv_error, test=comparison, acquisitions=tape
+            ), allow_nan=False, indent=2) + "\n")
+            print(prefix.name, [round(v["centered_nmse"], 6) if v["centered_nmse"] is not None else None
+                                for v in comparison], flush=True)
+
+
+if __name__ == "__main__":
+    main()

@@ -33,6 +33,16 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
 - [`SimpleConstantSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SimpleConstantSearch.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SimpleConstantSearch.java | final class SimpleConstantSearch { -->
 
+## Kostenbegrenzte Versuchsreihen mit erneuter Modellanpassung
+
+- **Hypothese.** Nach einer unterscheidenden Messung können sich Koeffizienten und Kandidaten ändern. Gezielte Folgeversuche können bei gleichem Kostenbudget den Vorhersagefehler auf unabhängigen Einstellungen senken.
+- **Umsetzungsstand.** Das Java-SDK kauft Messungen aus einem vorgegebenen Menü und wiederholt die Gleichungssuche. Der DiscoverPhysics-Adapter passt effektive Teilchenkräfte an verrauschte Bahnen an und exportiert ausführbare Vorhersagen samt Erklärung.
+- **Befund.** In acht kollinearen Sensorkalibrierungen sinkt der unabhängige mittlere absolute Fehler von 1,543207 bei Zufallswahl auf unter 0,000001. Auf vier öffentlichen Teilchenwelten wird bei fünf Trajektorien pro Lauf der Fehler durch gezielte Auswahl in 21 von 32 Testvergleichen kleiner. Beide Strategien erreichen dieselben 24 Trajektorien mit lokal normiertem Fehler unter 0,1. [Protokoll, Einzelwerte und Vergleichsverfahren](active-equation-experiments/README.md).
+- **Folgerung.** Der Nutzen hängt von der Variation im angebotenen Menü und angemessenen Modellklassen ab. In der Welt mit beweglichen unsichtbaren Quellen verfehlen beide Verfahren die lokale Fehlerschwelle.
+
+- [`ActiveEquationExperiments.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/ActiveEquationExperiments.java#L16) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/ActiveEquationExperiments.java | public final class ActiveEquationExperiments { -->
+- [`ActiveEquationExperimentsTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ActiveEquationExperimentsTest.java#L12) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ActiveEquationExperimentsTest.java | class ActiveEquationExperimentsTest { -->
+
 ## Gemeinsame Anpassung von Schwingung und Grundverlauf
 
 - **Hypothese.** Ein veränderlicher Grundverlauf oder eine Amplitude mit wechselndem Vorzeichen kann eine Schwingung in einer Messgröße verdecken. Die gemeinsame Anpassung von Grundverlauf und Quadraturen kann die Frequenz trotzdem sichtbar machen.

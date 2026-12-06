@@ -1,0 +1,65 @@
+# Neue Messungen kaufen, Hypothesen neu anpassen und erneut entscheiden
+
+Zwei anfangs gleich laufende Sensoren lassen offen, welcher die Zielgröße bestimmt. Im SDK kann eine Messung mit getrennt eingestellten Sensoren diese Frage klären. Für längere Versuchsreihen müssen nach der Messung sowohl die Parameter als auch die möglichen Formeln überprüft werden. Die folgende Schleife verwendet nur die bereits gekauften Messwerte.
+
+## SDK für skalare Zielgrößen
+
+`ActiveEquationExperiments.run` nimmt Kalibrierungsdaten, eine Liste erreichbarer Einstellungen, ein ganzzahliges Gesamtbudget, Suchoptionen und eine Messfunktion entgegen. Jede Einstellung hat positive Kosten und eine absolute Auflösung in Einheiten der Zielgröße. Ein Menüeintrag ist einmal verfügbar. Unterschiedliche Einträge mit identischen Koordinaten erlauben Wiederholungen. Für jede bezahlte Messung wird genau einmal die Messfunktion aufgerufen. Ein leeres Menü oder ein aufgebrauchtes Budget liefert das letzte Suchergebnis.
+
+```java
+var options = new ActiveEquationExperiments.Options(EquationSearchOptions.standard(),
+        0.05, 16, 2.0, ActiveEquationExperiments.Policy.DISAGREEMENT_PER_COST, 31);
+var result = ActiveEquationExperiments.run(calibrationX, calibrationY, offers, 12,
+        options, offer -> instrument.measure(offer.inputs()));
+var ranked = result.equations().ranked();
+for (var round : result.rounds()) {
+    round.forecast().ifPresent(plan ->
+            System.out.println(plan.compatibleWith(round.observed()).size()));
+}
+```
+
+Pro Einstellung untersucht die vorhandene SDK-Messplanung die anhand interner Validierung zugelassenen Kandidaten. Der Gewinn ist die Zahl der Kandidaten, die eine einzige Messung im ungünstigsten Fall unterscheiden kann, geteilt durch die Kosten. Die effektive Auflösung ist das Maximum aus vorgegebener absoluter Auflösung und einem Vielfachen der gepoolten, innerhalb wiederholter identischer Einstellungen geschätzten Standardabweichung. Ohne Wiederholungen bestimmt die vorgegebene Auflösung den Vergleich. Die empirische Schätzung liefert keine garantierte Fehlergrenze.
+
+Jede Runde speichert die vor der Messung festgeschriebenen Vorhersagen. Der Messwert kann alle, einige oder keine stützen. Anschließend läuft die konfigurierte numerische Suche auf sämtlichen erworbenen und ursprünglichen Beobachtungen neu. So können alle angepassten Koeffizienten und die angebotenen Formelstrukturen wechseln. Kann keine bezahlbare Einstellung unterscheiden, wird gleichverteilt weiter erkundet. `Policy.UNIFORM` wählt in jeder Runde unter allen noch bezahlbaren Einstellungen gleichverteilt und verwendet denselben Fitter.
+
+Vier feste Ziehungen mit zwei möglichen Sensoren als Ursache ergeben acht Kalibrierungen. Drei Kosteneinheiten stehen zur Verfügung. Die gezielte Strategie kauft in **8/8** Fällen zuerst den für eine Einheit angebotenen trennenden Versuch, die Zufallswahl in **0/8**. Auf je zwei weiteren, erst nach der letzten Anpassung abgefragten Einstellungen beträgt der mittlere absolute Fehler bei gezielter Auswahl **unter 0,000001**, bei einheitlicher Zufallsauswahl **1,543207**. Die Kalibrierungen sind kontrollierte lineare Gesetze. Die beiden Sensorwerte sind anfänglich exakt kollinear. Das Ergebnis darf daher nicht auf beliebige Gesetze übertragen werden.
+
+## Unabhängige Trajektorien im öffentlichen DiscoverPhysics-Simulator
+
+Der Python-Versuch verwendet den öffentlichen N-Body-Simulator von [DiscoverPhysics, Revision 33b7fa9](https://github.com/SampsonML/DiscoverPhysics/tree/33b7fa9df96de9c35744efd181ca7e5a8dd60ad5). Der Lerner erhält eine Messfunktion und das Eingabeformat der Topologie. Weltenname, Quellgleichungen, versteckte Teilchen und Bewertungsrubrik sind keine Eingaben der Modellsuche. Der Adapter ermittelt die Beschleunigungen aus beobachteten Geschwindigkeitsdifferenzen. Radiale Basisfunktionen werden über die Zeitintervalle mit der Trapezregel gemittelt. Jedes Modell wird auf ganzen zurückgehaltenen **Trainingstrajektorien** gegenüber allen anderen bewertet. Nach der Auswahl passt der Fitter seine Koeffizienten an alle bisherigen Trajektorien an.
+
+- Bei einem festen Quellteilchen konkurrieren Abstandspotenzen, exponentielle Abschirmungen und Potenzen der beiden beobachteten Teilcheneigenschaften. Als Alternativen prüft der Lerner eine konstante Zusatzbeschleunigung und ein aus den gemessenen Beschleunigungsrichtungen geschätztes verschobenes Zentrum.
+- Bei einem sichtbaren Hintergrund und fünf neutralen Sonden vergleicht er Wechselwirkungen zwischen den sichtbaren Teilchen, ein glattes effektives Feld um deren Schwerpunkt sowie deren Kombination. Alle sichtbaren Teilchen werden integriert. Ein effektives Feld lässt weder Anzahl noch Bahnen einzelner unsichtbarer Quellen erkennen.
+- Bei gezielter Auswahl entscheidet die Streuung der Beschleunigungsvorhersagen über den nächsten Versuch. Jede Trajektorie hat dieselben Kosten. Gelerntes Modell, ausführbare Funktion `discovered_law`, ihre aus den geschätzten Parametern erzeugte Erklärung sowie die tatsächlich gekauften Versuche lassen sich getrennt ausgeben. Diese an die jeweilige Teilchentopologie angepasste Suche ist ein Python-Benchmarkadapter. Die allgemeine skalare Messplanung ist ein Java-SDK-Einstieg.
+
+Für jeden Seed und jede Strategie stehen **fünf Experimente** zur Verfügung. Dazu gehören zwei gemeinsame Kalibrierungen und drei weitere, aus demselben Menü von 16 Einstellungen gewählte Versuche. Die Simulator- und Zufallsseeds sind 2141 und 9029. Die Positionsmessungen erhalten Gauß-Rauschen mit Standardabweichung 0,002, der Simulator fügt den Geschwindigkeiten das nach Messintervall skalierte Rauschen hinzu. Erst nach dem Festschreiben des Modells werden vier neue Einstellungen pro Seed aus einem getrennten Zufallsstrom gezogen und die sauberen Trajektorien bewertet.
+
+Die lokale Kennzahl dividiert den mittleren quadratischen euklidischen Positionsfehler durch die mittlere zeitliche Positionsvarianz der zu bewertenden Teilchen auf **derselben** Testtrajektorie. Ein Fehlschlag des Integrators wird nicht als endlicher Fehler geführt. Die öffentliche Rangliste verwendet ein eigenes Bewertungsprotokoll und eine zusätzlich beurteilte Erklärung. Hier wurden weder eine LLM-Bewertung noch eine private Welt verwendet. [Wettbewerbsprotokoll](https://sampsonml.github.io/DiscoverPhysicsLeaderboard/)
+
+| Welt | Median lokaler normierter Fehler, gezielt | Median, zufällig | Gezielt kleiner, von 8 gepaarten Testtrajektorien | Unter 0,1, gezielt / zufällig |
+|---|---:|---:|---:|---:|
+| gravity | 0,00000295 | 0,00000508 | 8 | 8 / 8 |
+| fractional | 0,00005264 | 0,00001098 | 2 | 8 / 8 |
+| yukawa | 0,00002519 | 0,00001991 | 5 | 8 / 8 |
+| dark_matter | 0,237865 | 0,245231 | 6 | 0 / 0 |
+
+Alle fünf Käufe je Verfahren und Seed wurden ausgeführt. Gezielt ist der Fehler in **21/32** Paaren kleiner. Die beiden Strategien erreichen beide **24/32** Trajektorien unter 0,1. Die vier Testtrajektorien eines Seeds teilen dasselbe angepasste Modell. Die Stichprobe genügt nicht für einen allgemeinen Vorteil. Besonders bei den verborgenen beweglichen Quellen reichen das sichtbare Paarmodell und das glatte Zusatzfeld für genaue Langzeitvorhersagen nicht aus. [Einzelwerte](trajectories.tsv) · [Geschätzte Modelle und Validierungsfehler](fits.tsv)
+
+## Reproduktion
+
+```bash
+mvn -pl regelsuche-discovery-sdk -am test -Dtest=ActiveEquationExperimentsTest \
+    -Dsurefire.failIfNoSpecifiedTests=false
+python -m unittest discover -s scripts/discover_physics -v
+git clone https://github.com/SampsonML/DiscoverPhysics /tmp/DiscoverPhysics
+git -C /tmp/DiscoverPhysics checkout 33b7fa9df96de9c35744efd181ca7e5a8dd60ad5
+python -m venv /tmp/discoverphysics-env
+/tmp/discoverphysics-env/bin/pip install numpy==2.3.5 scipy==1.17.0 'jax[cpu]==0.12.1' requests==2.34.2 pyyaml==6.0.3
+export PYTHONPATH=/tmp/DiscoverPhysics/ScienceAgent:/tmp/DiscoverPhysics/PhysicsSchool
+for world in gravity fractional yukawa dark_matter; do
+    /tmp/discoverphysics-env/bin/python scripts/discover_physics/run.py --world "$world" \
+        --seeds 2141 9029 --budget 5 --noise 0.002 --output target/discover-physics
+done
+```
+
+Die lokalen Python-Regressionen setzen NumPy und SciPy voraus. Sie prüfen unter anderem die Wiederentdeckung eines verschobenen harmonischen Zentrums mit unbekannter Teilchenkopplung, die exportierte Trajektorienfunktion und die Translationssymmetrie der Mehrteilchenausgabe.
