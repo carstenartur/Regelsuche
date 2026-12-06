@@ -64,6 +64,15 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
 - [`RationalCoordinateFit.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RationalCoordinateFit.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RationalCoordinateFit.java | final class RationalCoordinateFit { -->
 
+## Exakte Polynomkoeffizienten aus Beobachtungen
+
+- **Hypothese.** Ein in rationaler Arithmetik bestimmtes Polynom kann aus numerisch ungenauen Koeffizienten eine überprüfbare Formel machen, wenn die beobachteten Zahlen das zulassen.
+- **Umsetzungsstand.** `withExactObservedPolynomials()` lernt für einzelne Spalten bis Grad sechs. Die Schätzung verwendet die Fit-Gruppe. Beide internen Validierungsgruppen müssen das rationale Gesetz für jede Zeile bestätigen.
+- **Befund.** Im bekannten Folgepanel steigen exakte Identitäten von 4/48 auf 6/48 und strenge Extrapolationen von 17/48 auf 18/48. Die zusätzlichen Identitäten betreffen dieselbe Familie. Auf 48 weiteren Ziehungen wurden identische Formeln ausgewählt. Bei nochmals 192 frischen Ziehungen erfüllten sechs die vorab festgelegten Eingangskriterien. Alle sechs Verfahren erzielten dort null Treffer. [Vergleich, Anwendbarkeit und Kontrollen](erbench/exact-polynomial.md)
+- **Folgerung.** Die zuschaltbare Rekonstruktion ist für exakt beobachtete univariate Polynome qualifiziert. In den vorliegenden frischen Wettbewerbsfamilien ist kein zusätzliches Gesetz nachgewiesen.
+
+- [`ExactObservedPolynomial.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ExactObservedPolynomial.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ExactObservedPolynomial.java | final class ExactObservedPolynomial { -->
+
 ## Budgetierte Suche nach Koordinaten unter Potenzen, Wurzeln und Quotienten
 
 - **Hypothese.** Eine arithmetische Zwischenkoordinate kann gemeinsam mit einer äußeren Funktion und einem messbaren Vorfaktor neue Gesetze erklären.
