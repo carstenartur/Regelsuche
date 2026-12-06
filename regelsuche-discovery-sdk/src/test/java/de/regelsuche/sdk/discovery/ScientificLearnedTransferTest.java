@@ -84,29 +84,36 @@ class ScientificLearnedTransferTest {
             for (int seed : panel.seeds) {
                 for (Task task : panel.tasks) {
                     if (task.isSource()) continue;
-                    var predictions = new ByteBuffer[Arm.values().length];
-                    for (Batch batch : batches) {
-                        if (batch.seed() != seed || !Files.exists(batch.dir().resolve(task + ".frozen"))) continue;
-                        Path file = batch.dir().resolve(task + ".predictions");
-                        if (Files.exists(file)) {
-                            predictions[batch.arm().ordinal()] = ByteBuffer.wrap(Files.readAllBytes(file));
-                        }
-                    }
-                    for (int partition = 1; partition <= 2; partition++) {
-                        var x = points(seed, task, partition);
-                        var y = targets(seed, task, partition, x);
-                        for (int i = 0; i < x.length; i++) {
-                            writer.write(seed + "\t" + task + "\t" + partition + "\t" + i);
-                            for (double coordinate : x[i]) writer.write("\t" + coordinate);
-                            writer.write("\t" + y[i]);
-                            for (ByteBuffer bytes : predictions) {
-                                writer.write(bytes == null ? "\t" : "\t" + bytes.getDouble());
-                            }
-                            writer.write('\n');
-                        }
-                    }
+                    var predictions = frozenPredictions(batches, seed, task);
+                    writePartition(writer, predictions, seed, task, 1);
+                    writePartition(writer, predictions, seed, task, 2);
                 }
             }
+        }
+    }
+
+    private static ByteBuffer[] frozenPredictions(List<Batch> batches, int seed, Task task) throws IOException {
+        var predictions = new ByteBuffer[Arm.values().length];
+        for (Batch batch : batches) {
+            if (batch.seed() != seed || !Files.exists(batch.dir().resolve(task + ".frozen"))) continue;
+            Path file = batch.dir().resolve(task + ".predictions");
+            if (Files.exists(file)) predictions[batch.arm().ordinal()] = ByteBuffer.wrap(Files.readAllBytes(file));
+        }
+        return predictions;
+    }
+
+    private static void writePartition(BufferedWriter writer, ByteBuffer[] predictions,
+                                       int seed, Task task, int partition) throws IOException {
+        var x = points(seed, task, partition);
+        var observed = targets(seed, task, partition, x);
+        for (int i = 0; i < x.length; i++) {
+            writer.write(seed + "\t" + task + "\t" + partition + "\t" + i);
+            for (double coordinate : x[i]) writer.write("\t" + coordinate);
+            writer.write("\t" + observed[i]);
+            for (ByteBuffer bytes : predictions) {
+                writer.write(bytes == null ? "\t" : "\t" + bytes.getDouble());
+            }
+            writer.write('\n');
         }
     }
 
