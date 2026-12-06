@@ -140,6 +140,10 @@ final class ResidualSpectrumSearch {
         }
 
         EquationModel model(Axis axis, double responseScale) {
+            return model(axis, responseScale, omega.length == 1 ? "spectral_trend" : "spectral_two_frequency");
+        }
+
+        EquationModel model(Axis axis, double responseScale, String family) {
             double[] b = Arrays.stream(slopes).map(v -> v * responseScale).toArray();
             double constant = intercept * responseScale;
             double[] frequencies = omega;
@@ -148,7 +152,14 @@ final class ResidualSpectrumSearch {
             double scale = axis.scale;
             if (!Double.isFinite(constant) || !Arrays.stream(b).allMatch(Double::isFinite)) return null;
             var angular = Arrays.stream(frequencies).map(v -> v / scale).boxed().toList();
-            if (!angular.stream().allMatch(Double::isFinite)) return null;
+            if (!angular.stream().allMatch(v -> v > 0 && Double.isFinite(v))) return null;
+            var tones = new ArrayList<SignalComponent.Tone>();
+            for (int j = 0; j < omega.length; j++) {
+                double sine = b[2 + 2 * j], cosine = b[3 + 2 * j];
+                double amplitude = Math.hypot(sine, cosine);
+                if (!Double.isFinite(amplitude)) return null;
+                tones.add(new SignalComponent.Tone(angular.get(j), amplitude, Math.atan2(-sine, cosine), origin));
+            }
             String z = "((x" + axis.index + "-(" + axis.origin + "))/" + axis.scale + ")";
             var expression = new StringBuilder().append(constant).append("+(").append(b[0]).append(")*").append(z)
                     .append("+(").append(b[1]).append(")*").append(z).append("**2");
@@ -157,7 +168,7 @@ final class ResidualSpectrumSearch {
                 expression.append("+(").append(b[2 + 2 * j]).append(")*sin(").append(angle).append(")")
                         .append("+(").append(b[3 + 2 * j]).append(")*cos(").append(angle).append(")");
             }
-            return new EquationModel(omega.length == 1 ? "spectral_trend" : "spectral_two_frequency",
+            return new EquationModel(family,
                     expression.toString(), 10 + 12 * omega.length, 3 + 3 * omega.length, row -> {
                         double coordinate = (row[feature] - origin) / scale;
                         double result = constant + b[0] * coordinate + b[1] * coordinate * coordinate;
@@ -166,11 +177,11 @@ final class ResidualSpectrumSearch {
                             result += b[2 + 2 * j] * Math.sin(phase) + b[3 + 2 * j] * Math.cos(phase);
                         }
                         return result;
-                    }, new SignalComponent.Periodic(feature, axis.min, axis.max, angular));
+                    }, new SignalComponent.Periodic(feature, axis.min, axis.max, angular), tones);
         }
     }
 
-    private static Fit fitAt(double[] z, double[] y, double[] frequencies) {
+    static Fit fitAt(double[] z, double[] y, double[] frequencies) {
         return profile(columns(z, frequencies), y, frequencies);
     }
 

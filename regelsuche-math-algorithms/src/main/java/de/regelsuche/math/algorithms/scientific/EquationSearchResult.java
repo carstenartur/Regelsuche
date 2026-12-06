@@ -1,6 +1,7 @@
 package de.regelsuche.math.algorithms.scientific;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 /** Training-only evidence for competing empirical formulas and a potential next measurement. */
@@ -77,6 +78,42 @@ public record EquationSearchResult(int featureCount, int fitRows, int interiorVa
             }
         }
         return Optional.ofNullable(best);
+    }
+
+    /**
+     * Chooses one of the caller's feasible points to distinguish the leading, adequately validated
+     * expressions. The bound includes permitted model error and measurement uncertainty in target units.
+     * A candidate must meet maxValidationNmse on both training holdouts. At most maxCandidates
+     * distinct expressions are retained in training rank order (at least two must be requested).
+     * Empty means no offered point separates two of these predictions at the stated resolution.
+     */
+    public Optional<DiscriminatingMeasurement> designMeasurement(double[][] feasibleInputs, double absoluteError,
+                                                                 double maxValidationNmse, int maxCandidates) {
+        CoefficientMeasurement.checkError(absoluteError);
+        return DiscriminatingMeasurement.choose(this, feasibleInputs, ignored -> absoluteError,
+                maxValidationNmse, maxCandidates);
+    }
+
+    /** Designs the same comparison with a separate absolute error bound for each feasible point. */
+    public Optional<DiscriminatingMeasurement> designMeasurement(double[][] feasibleInputs, double[] absoluteErrors,
+                                                                 double maxValidationNmse, int maxCandidates) {
+        Objects.requireNonNull(feasibleInputs, "feasibleInputs");
+        Objects.requireNonNull(absoluteErrors, "absoluteErrors");
+        if (feasibleInputs.length != absoluteErrors.length) {
+            throw new IllegalArgumentException("one absolute error bound is required per feasible point");
+        }
+        return DiscriminatingMeasurement.choose(this, feasibleInputs, i -> absoluteErrors[i],
+                maxValidationNmse, maxCandidates);
+    }
+
+    /**
+     * Ranks frozen models on an additional validation set, using their worst relative tail error
+     * across the caller's blocks. A block may be a new measurement series or a future time interval.
+     * Supply only observations set aside from discovery. An independent final test can then assess
+     * the newly selected model. Candidates with undefined predictions in any block are excluded.
+     */
+    public List<BlockValidation> validateOnBlocks(double[][] inputs, double[] targets, long[] blockIds) {
+        return BlockValidation.rank(this, inputs, targets, blockIds);
     }
 
     /** Finite-range signal hypotheses, in validation order, with parameters on the original input scale. */

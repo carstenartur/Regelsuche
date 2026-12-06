@@ -24,6 +24,20 @@ public sealed interface SignalComponent {
         }
     }
 
+    /** A fitted wave amplitude * cos(angularFrequency * (x - reference) + phase). Phase is in radians. */
+    record Tone(double angularFrequency, double amplitude, double phase, double reference) {
+        public Tone {
+            requirePositive(angularFrequency);
+            if (amplitude < 0 || !Double.isFinite(amplitude) || !Double.isFinite(phase) || !Double.isFinite(reference)) {
+                throw new IllegalArgumentException("expected finite tone parameters and nonnegative amplitude");
+            }
+        }
+
+        public double valueAt(double x) {
+            return amplitude * Math.cos(angularFrequency * (x - reference) + phase);
+        }
+    }
+
     /** Positive angular frequencies in radians per unit of the input. A period is 2 pi / omega. */
     record Periodic(int coordinate, double minimum, double maximum,
                     List<Double> angularFrequencies) implements SignalComponent {

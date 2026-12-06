@@ -326,6 +326,43 @@ for (var kandidat : ergebnis.signalDiagnostics()) {
 
 `SignalComponent.Damped` liefert Kreisfrequenz und Abklingrate. `SignalComponent.Chirp` liefert die Kreisfrequenz in der Mitte des Anpassungsintervalls und die vorzeichenbehaftete Winkelbeschleunigung. Beide Größen sowie die Dämpfung stehen bei `SignalComponent.DampedChirp` zur Verfügung. `signalDiagnostics()` enthält konkurrierende Kandidaten. `best()` liefert die regulär ausgewählte Formel, `relativeErrorSelection()` die nach relativen Fehlern ausgewählte. [Messversuche und Verfahrensgrenzen](research/scientific-dynamic-harmonics.md)
 
+### Mehrere Schwingungen gemeinsam bestimmen
+
+`withJointFrequencies()` ergänzt die Kandidatensuche um Gruppen unabhängiger stationärer Schwingungen. `broadSearch()` aktiviert diese Suche. Jede Welle hat eine Amplitude, eine Kreisfrequenz in Radiant je Einheit der Eingangskoordinate und eine Kosinusphase in Radiant an ihrem eigenen angegebenen Bezugspunkt.
+
+```java
+var optionen = EquationSearchOptions.broadSearch();
+var suche = RegelsucheDiscovery.discoverEquationsWithOptions(x, y, optionen);
+var modell = suche.best().orElseThrow().model();
+if (modell.signalComponent().orElse(null) instanceof SignalComponent.Periodic wellen) {
+    for (var ton : modell.tones()) {
+        double frequenz = ton.angularFrequency() / (2 * Math.PI);
+        double einzelbeitrag = ton.valueAt(neueMessung[wellen.coordinate()]);
+        System.out.println(frequenz + " " + ton.amplitude() + " " + ton.phase()
+                + " " + ton.reference() + " " + einzelbeitrag);
+    }
+}
+double vorhersageMitHintergrund = modell.predict(neueMessung);
+```
+
+Die Initialisierung verwendet auf erkannten regelmäßigen Rastern eine FFT und behält die ursprünglichen Zeitkoordinaten bei. Fehlende Messungen haben Gewicht null. Für unregelmäßige Messungen verwendet sie die tatsächlichen Zeitpunkte. Frequenzen und Sinus-/Kosinuskoeffizienten werden anschließend gemeinsam auf den Anpassungszeilen geschätzt. Die Modellkandidaten treten in der üblichen Validierung gegen frühere Modelle an. Falls mehrere Aufnahmen vorliegen, hält der SDK-Aufruf mit `seriesIds` ganze Messreihen in den internen Validierungsgruppen zusammen.
+
+### Eine unterscheidende Messung planen
+
+Sind mehrere Modelle auf beiden internen Validierungsmengen ausreichend genau, kann das SDK zwischen erreichbaren Versuchsbedingungen wählen. Die aufrufende Anwendung gibt zulässige Koordinaten und eine absolute Fehlerschranke in der Zieleinheit vor. Der Vorschlag minimiert die größte Anzahl an Modellen, die nach einem möglichen Messwert noch zusammenpassen. Eine leere Auswahl zeigt an, dass die angebotenen Einstellungen bei der angegebenen Auflösung keine Trennung erlauben.
+
+```java
+var vorschlag = suche.designMeasurement(erreichbarePunkte, absoluteFehlerschranke, 0.01, 8);
+vorschlag.ifPresent(plan -> {
+    System.out.println(plan.inputs());
+    System.out.println(plan.worstCaseRemaining());
+});
+// Nach der Messung am vorgeschlagenen Punkt
+var verbleibend = vorschlag.map(plan -> plan.compatibleWith(gemessenerWert));
+```
+
+`validateOnBlocks(xNeu, yNeu, blockIds)` wertet die schon angepassten Formeln auf zusätzlich erhobenen Beobachtungen aus. Ein Block kann eine Versuchsbedingung, eine vollständige Messreihe oder ein späteres Zeitintervall sein. `BlockValidation.selectIncludingDiscovery(...)` berücksichtigt bei der Auswahl auch die vorherige interne Validierung. Für eine unabhängige Leistungsangabe sind anschließend weitere zurückgehaltene Beobachtungen erforderlich. [Mehrfrequenzversuche, Modellwahl und Vergleich mit PySR](research/joint-spectral-discovery.md)
+
 ### Gekoppelte Messgrößen und implizite Potenzbeziehungen
 
 Der wissenschaftliche Suchkern kann die Beschleunigung als Funktion von Ort und Geschwindigkeit oder eine andere Antwort aus mehreren Messgrößen schätzen. Die Spaltenreihenfolge legt die Bedeutung von `x0`, `x1` usw. fest. Jede Zeile von `x` enthält eine Beobachtung, `y` die zugehörigen Zielwerte.
