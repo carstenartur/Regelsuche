@@ -128,21 +128,27 @@ public final class ScientificEquationSearch {
         }
         var structures = options.structures();
         addStructuralCandidates(fitX, fitY, structures, candidates);
-        if (source != null) {
-            try {
-                source.predict(fitX[0]);
-            } catch (IndexOutOfBoundsException e) {
-                throw new IllegalArgumentException("frozen model cannot evaluate the supplied " + features + " feature columns", e);
-            }
-            candidates.add(source);
+        var validatedRational = new ArrayList<EquationModel>();
+        if (structures.contains(EquationSearchOptions.Structure.JOINT_COORDINATE_PAIRS)) {
+            candidates.addAll(ComposedCoordinateSearch.fit(fitX, fitY, true, (free, candidate) -> {
+                if (RationalCoordinateFit.compatible(free, candidate, x, y, folds[1])
+                        && RationalCoordinateFit.compatible(free, candidate, x, y, folds[2])) {
+                    validatedRational.add(candidate);
+                    recordPair.accept(free, candidate);
+                }
+            }));
         }
-        if (structures.contains(EquationSearchOptions.Structure.RESIDUAL_REFINEMENT)) {
-            // A previously learned shape can explain a new response after a correction,
-            // even when its uncorrected fit ranks behind freshly fitted target models.
-            EquationModel residualSource = source != null ? source
-                    : options.prior().flatMap(EquationSearchResult::best).map(RankedEquation::model).orElse(null);
-            candidates.addAll(ResidualEquationSearch.fit(fitX, fitY, candidates, residualSource));
+        addResidualCandidates(source, options, fitX, fitY, candidates);
+        // Holdout decisions must not seed another round of hypothesis generation.
+        candidates.addAll(validatedRational);
+        var observed = new ArrayList<EquationModel>();
+        if (structures.contains(EquationSearchOptions.Structure.EXACT_OBSERVED_POLYNOMIALS)) {
+            observed.addAll(ExactObservedPolynomial.fit(x, y, folds));
         }
+        if (structures.contains(EquationSearchOptions.Structure.EXACT_MULTIVARIATE_POLYNOMIALS)) {
+            observed.addAll(ExactMultivariateSearch.fit(x, y, folds));
+        }
+        candidates.addAll(observed);
         var ranked = ModelValidation.rank(candidates, x, y, folds[1], folds[2]);
         var simple = structures.contains(EquationSearchOptions.Structure.SIMPLE_CONSTANTS)
                 ? SimpleConstantSearch.validate(ranked, x, y, folds[1], folds[2]) : Optional.<RankedEquation>empty();
@@ -153,7 +159,7 @@ public final class ScientificEquationSearch {
             ranked = expanded;
         }
         var byModel = new IdentityHashMap<EquationModel, RankedEquation>();
-        if (!forward.path().isEmpty()) {
+        if (!forward.path().isEmpty() || !observed.isEmpty()) {
             for (var candidate : ranked) byModel.put(candidate.model(), candidate);
         }
         var path = new ArrayList<EquationSearchResult.ForwardStep>();
@@ -166,7 +172,27 @@ public final class ScientificEquationSearch {
                 ranked, ModelValidation.propose(ranked, x, y, measurements),
                 ModelValidation.parsimonious(ranked, x, y, folds[1], folds[2]),
                 ModelValidation.compareCoefficients(ranked, unrestricted, x, y, folds[1], folds[2]),
-                path, alternatives, simple);
+                path, alternatives, simple, observed.stream().map(byModel::get).filter(Objects::nonNull)
+                        .sorted(ModelValidation.ORDER).toList());
+    }
+
+    private static void addResidualCandidates(EquationModel source, EquationSearchOptions options,
+            double[][] fitX, double[] fitY, List<EquationModel> candidates) {
+        if (source != null) {
+            try {
+                source.predict(fitX[0]);
+            } catch (IndexOutOfBoundsException e) {
+                throw new IllegalArgumentException("frozen model cannot evaluate the supplied " + fitX[0].length + " feature columns", e);
+            }
+            candidates.add(source);
+        }
+        if (options.structures().contains(EquationSearchOptions.Structure.RESIDUAL_REFINEMENT)) {
+            // A previously learned shape can explain a new response after a correction,
+            // even when its uncorrected fit ranks behind freshly fitted target models.
+            EquationModel residualSource = source != null ? source
+                    : options.prior().flatMap(EquationSearchResult::best).map(RankedEquation::model).orElse(null);
+            candidates.addAll(ResidualEquationSearch.fit(fitX, fitY, candidates, residualSource));
+        }
     }
 
     private static void addStructuralCandidates(double[][] fitX, double[] fitY,

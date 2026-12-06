@@ -1,0 +1,64 @@
+package de.regelsuche.sdk.discovery;
+
+import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
+import de.regelsuche.math.algorithms.scientific.RankedEquation;
+import java.io.BufferedReader;
+import java.io.DataInputStream;
+import java.io.InputStreamReader;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+/** Fits only the anonymous training matrix. No reference expressions or external test points enter this process. */
+public final class ErbenchRegressor {
+    private ErbenchRegressor() {}
+
+    public static void main(String[] args) throws Exception {
+        var options = switch (args[0]) {
+            case "baseline" -> EquationSearchOptions.broadSearch().withComposedCoordinateLaws();
+            case "multi", "observed" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs()
+                    .withExactObservedPolynomials().withExactMultivariatePolynomials();
+            case "exact" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs().withExactObservedPolynomials();
+            case "joint" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs();
+            default -> throw new IllegalArgumentException("unknown profile");
+        };
+        var input = new BufferedReader(new InputStreamReader(System.in));
+        System.out.println("ERBENCH\tREADY");
+        for (String line; (line = input.readLine()) != null;) {
+            try (var data = new DataInputStream(Files.newInputStream(Path.of(line)))) {
+                int n = data.readInt(), d = data.readInt();
+                if (n < 8 || d < 1 || Files.size(Path.of(line)) != 8L + 8L * n * (d + 1L)) {
+                    throw new IllegalArgumentException("invalid training matrix");
+                }
+                double[][] x = new double[n][d];
+                double[] y = new double[n];
+                for (int i = 0; i < n; i++) {
+                    for (int j = 0; j < d; j++) x[i][j] = data.readDouble();
+                    y[i] = data.readDouble();
+                }
+                var result = RegelsucheDiscovery.discoverEquationsWithOptions(x, y, options);
+                var selected = result.parsimonious().or(result::best);
+                String prediction = expression(selected);
+                if (args[0].equals("observed")) {
+                    var exact = result.observedPolynomialLaw();
+                    String ranks = result.observedPolynomials().stream()
+                            .map(candidate -> Integer.toString(result.ranked().indexOf(candidate) + 1))
+                            .collect(Collectors.joining(","));
+                    System.out.println("ERBENCH\t" + expression(exact.or(() -> selected)) + "\t" + prediction
+                            + "\t" + result.ranked().size() + "\t" + ranks);
+                } else {
+                    System.out.println("ERBENCH\t" + prediction);
+                }
+            } catch (RuntimeException | java.io.IOException invalid) {
+                System.err.println(invalid);
+                System.out.println("ERBENCH\tFIT_ERROR");
+            }
+        }
+    }
+
+    private static String expression(Optional<RankedEquation> selected) {
+        return selected.map(candidate -> candidate.model().expression().replaceAll("\\bx([0-9]+)\\b", "x_$1")
+                .replace("^", "**").replaceAll("(?<![.\\w])([0-9]+)\\.0(?![.\\w])", "$1")).orElse("");
+    }
+}

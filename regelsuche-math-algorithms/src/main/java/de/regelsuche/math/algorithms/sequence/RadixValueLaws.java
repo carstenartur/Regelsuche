@@ -99,36 +99,46 @@ public final class RadixValueLaws {
             while (power <= first) power *= base;
             if (power + 1 >= (long) first + training.size()) continue;
             for (int exponent = 1; exponent <= 3; exponent++) {
-                var unit = plain(Kind.DIGIT_POWER_SUM, base, exponent);
-                BigInteger x = unit.value(first, budget);
-                for (int i = 1; i < training.size(); i++) {
-                    BigInteger dx = budget.check(unit.value((long) first + i, budget).subtract(x));
-                    if (dx.signum() == 0) continue;
-                    var division = budget.check(training.get(i).subtract(training.getFirst())).divideAndRemainder(dx);
-                    if (division[1].signum() == 0 && division[0].signum() != 0) {
-                        var bias = budget.check(training.getFirst().subtract(budget.check(division[0].multiply(x))));
-                        accept(new Relation(Kind.DIGIT_POWER_SUM, base, exponent, division[0], bias), first, training, budget, candidates);
-                    }
-                    break;
-                }
+                fitPower(first, training, base, exponent, budget, candidates);
             }
-            BigInteger initial = training.getFirst();
-            if (initial.signum() >= 0 && initial.bitLength() <= 31) {
-                long constant = carrylessDifference(initial.intValueExact(), first, base, budget);
-                if (constant > 0 && constant <= Integer.MAX_VALUE) {
-                    accept(plain(Kind.CARRYLESS_ADD, base, (int) constant), first, training, budget, candidates);
-                }
-            }
-            if (first <= base) {
-                var outputBase = training.get(base - first);
-                if (outputBase.compareTo(BigInteger.valueOf(2)) >= 0 && outputBase.compareTo(BigInteger.valueOf(256)) <= 0
-                        && outputBase.intValue() != base) {
-                    accept(plain(Kind.RECODE, base, outputBase.intValue()), first, training, budget, candidates);
-                }
-            }
+            fitDigitArithmetic(first, training, base, budget, candidates);
             accept(plain(Kind.CONCAT_SUCCESSOR, base, 0), first, training, budget, candidates);
         }
         return List.copyOf(candidates);
+    }
+
+    private static void fitPower(int first, List<BigInteger> training, int base, int exponent,
+                                 GeneratorBudget budget, List<SequenceGenerators.Law> candidates) {
+        var unit = plain(Kind.DIGIT_POWER_SUM, base, exponent);
+        BigInteger x = unit.value(first, budget);
+        for (int i = 1; i < training.size(); i++) {
+            BigInteger dx = budget.check(unit.value((long) first + i, budget).subtract(x));
+            if (dx.signum() == 0) continue;
+            var division = budget.check(training.get(i).subtract(training.getFirst())).divideAndRemainder(dx);
+            if (division[1].signum() == 0 && division[0].signum() != 0) {
+                var bias = budget.check(training.getFirst().subtract(budget.check(division[0].multiply(x))));
+                accept(new Relation(Kind.DIGIT_POWER_SUM, base, exponent, division[0], bias), first, training, budget, candidates);
+            }
+            break;
+        }
+    }
+
+    private static void fitDigitArithmetic(int first, List<BigInteger> training, int base, GeneratorBudget budget,
+                                            List<SequenceGenerators.Law> candidates) {
+        BigInteger initial = training.getFirst();
+        if (initial.signum() >= 0 && initial.bitLength() <= 31) {
+            long constant = carrylessDifference(initial.intValueExact(), first, base, budget);
+            if (constant > 0 && constant <= Integer.MAX_VALUE) {
+                accept(plain(Kind.CARRYLESS_ADD, base, (int) constant), first, training, budget, candidates);
+            }
+        }
+        if (first <= base) {
+            var outputBase = training.get(base - first);
+            if (outputBase.compareTo(BigInteger.valueOf(2)) >= 0 && outputBase.compareTo(BigInteger.valueOf(256)) <= 0
+                    && outputBase.intValue() != base) {
+                accept(plain(Kind.RECODE, base, outputBase.intValue()), first, training, budget, candidates);
+            }
+        }
     }
 
     private static Relation plain(Kind kind, int base, int parameter) {

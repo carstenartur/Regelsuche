@@ -14,8 +14,10 @@ import de.regelsuche.scalar.ExactRational;
 import de.regelsuche.sdk.optimization.CancellationToken;
 import de.regelsuche.sdk.optimization.OptimizationBudget;
 import java.math.BigInteger;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.ToLongFunction;
 
 /** SDK entry points for bounded rational tensor-program search, checking and execution. */
 public final class BilinearProgramSdk {
@@ -27,6 +29,44 @@ public final class BilinearProgramSdk {
             OptimizationBudget budget, CancellationToken cancellation) {
         return BilinearIntegerPortfolio.select(tensor, maximumProducts, maximumSubsets, budget.maximumCandidates(),
             profile, limits(budget), cancellation::isCancelled);
+    }
+
+    public record AllocationPair(long directBytes, long selectedBytes) {}
+
+    /** Measured batch totals in execution-pair order. Identical plans need no measurements. */
+    public record AllocationChoice(BilinearIntegerPortfolio.Candidate candidate, List<AllocationPair> samples) {
+        public AllocationChoice { samples = List.copyOf(samples); }
+    }
+
+    /**
+     * Compare the direct and cost-selected plans from selectInteger on the caller's actual backend.
+     * The callback returns allocated bytes for one warmed-up, equivalent batch, or a negative value
+     * when measurement is unavailable. Use the same inputs and batch size for both candidates.
+     * Five pairs alternate execution order. Four strict wins favor the selected plan, otherwise
+     * keep the direct plan. Missing direct plans or measurements yield an empty result.
+     */
+    public static Optional<AllocationChoice> chooseByMeasuredAllocation(BilinearIntegerPortfolio.Selection selection,
+            ToLongFunction<BilinearIntegerPortfolio.Candidate> batchBytes) {
+        if (selection.direct().isEmpty()) return Optional.empty();
+        var direct = selection.direct().orElseThrow();
+        var selected = selection.selected();
+        if (direct.schedule().steps().equals(selected.schedule().steps())
+                && direct.schedule().outputs().equals(selected.schedule().outputs()))
+            return Optional.of(new AllocationChoice(direct, List.of()));
+
+        var samples = new ArrayList<AllocationPair>(5);
+        int wins = 0;
+        for (int pair = 0; pair < 5; pair++) {
+            boolean directFirst = pair % 2 == 0;
+            long first = batchBytes.applyAsLong(directFirst ? direct : selected);
+            if (first < 0) return Optional.empty();
+            long second = batchBytes.applyAsLong(directFirst ? selected : direct);
+            if (second < 0) return Optional.empty();
+            var sample = directFirst ? new AllocationPair(first, second) : new AllocationPair(second, first);
+            samples.add(sample);
+            if (sample.selectedBytes() < sample.directBytes()) wins++;
+        }
+        return Optional.of(new AllocationChoice(wins >= 4 ? selected : direct, samples));
     }
 
     /** Select a directly checked integer plan or replay a supplied acquisition at matching operand widths. */
