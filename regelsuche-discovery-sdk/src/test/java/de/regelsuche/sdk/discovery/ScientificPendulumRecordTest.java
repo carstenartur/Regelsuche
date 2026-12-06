@@ -85,7 +85,11 @@ class ScientificPendulumRecordTest {
 
     private static void evaluate(BufferedWriter out, String name, Trace trace, int split) throws IOException {
         var prior = EquationSearchOptions.standard().withForwardSearch(10, 1e-12, 3).withOuterFunctions().withSignalDiagnostics();
-        for (var options : List.of(prior, prior.withDynamicSignalDiagnostics())) {
+        var dynamic = prior.withDynamicSignalDiagnostics();
+        boolean compareJoint = Boolean.getBoolean("scientificPendulumJoint");
+        var profiles = compareJoint ? List.of(dynamic, dynamic.withJointFrequencies()) : List.of(prior, dynamic);
+        for (var options : profiles) {
+            String profile = options == dynamic ? "dynamic" : compareJoint ? "joint" : "prior";
             var result = RegelsucheDiscovery.discoverEquationsWithOptions(
                     Arrays.copyOf(trace.time(), split), Arrays.copyOf(trace.angle(), split), options);
             for (boolean relative : new boolean[] {false, true}) {
@@ -100,7 +104,7 @@ class ScientificPendulumRecordTest {
                     maximum = Math.max(maximum, Math.abs(error));
                 }
                 int testCount = trace.angle().length - split;
-                line(out, name, split, testCount, trace.time()[split - 1][0], options.dynamicSignalDiagnostics() ? "dynamic" : "prior",
+                line(out, name, split, testCount, trace.time()[split - 1][0], profile,
                         relative ? "relative" : "regular", model.family(), Math.sqrt(sumSquares / testCount), maximum);
             }
         }

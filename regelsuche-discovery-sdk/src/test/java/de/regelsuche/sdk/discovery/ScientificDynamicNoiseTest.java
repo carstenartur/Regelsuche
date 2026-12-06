@@ -31,11 +31,23 @@ class ScientificDynamicNoiseTest {
     void comparesOutOfWindowAccuracyAndTimeUnits() throws IOException {
         var before = EquationSearchOptions.standard().withForwardSearch(10, 1e-12, 3)
                 .withOuterFunctions().withSignalDiagnostics();
-        var after = before.withDynamicSignalDiagnostics();
-        Path output = Path.of(System.getProperty("scientificDynamicNoise"));
+        compareScans(Path.of(System.getProperty("scientificDynamicNoise")), "dynamics", before,
+                before.withDynamicSignalDiagnostics());
+    }
+
+    @Test
+    @EnabledIfSystemProperty(named = "scientificJointNoise", matches = ".+")
+    void comparesJointModesOnTheSameNoisyRecords() throws IOException {
+        var before = EquationSearchOptions.standard().withForwardSearch(10, 1e-12, 3)
+                .withOuterFunctions().withDynamicSignalDiagnostics();
+        compareScans(Path.of(System.getProperty("scientificJointNoise")), "joint", before, before.withJointFrequencies());
+    }
+
+    private static void compareScans(Path output, String variant, EquationSearchOptions before,
+                                     EquationSearchOptions after) throws IOException {
         Files.createDirectories(output);
         try (var writer = Files.newBufferedWriter(output.resolve("noisy.tsv"), StandardCharsets.UTF_8)) {
-            line(writer, "law", "seed", "time_unit", "dynamics", "policy", "family", "dynamic_candidates",
+            line(writer, "law", "seed", "time_unit", variant, "policy", "family", "dynamic_candidates",
                     "inside_max_error_per_amplitude", "outside_max_error_per_amplitude");
             for (Law law : Law.values()) {
                 for (int seed = 0; seed < 8; seed++) {

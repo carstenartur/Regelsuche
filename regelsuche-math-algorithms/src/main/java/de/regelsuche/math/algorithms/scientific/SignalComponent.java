@@ -24,12 +24,34 @@ public sealed interface SignalComponent {
         }
     }
 
-    /** Positive angular frequencies in radians per unit of the input. A period is 2 pi / omega. */
+    /** A fitted wave amplitude * cos(angularFrequency * (x - reference) + phase). Phase is in radians. */
+    record Tone(double angularFrequency, double amplitude, double phase, double reference) {
+        public Tone {
+            requirePositive(angularFrequency);
+            if (amplitude < 0 || !Double.isFinite(amplitude) || !Double.isFinite(phase) || !Double.isFinite(reference)) {
+                throw new IllegalArgumentException("expected finite tone parameters and nonnegative amplitude");
+            }
+        }
+
+        public double valueAt(double x) {
+            return amplitude * Math.cos(angularFrequency * (x - reference) + phase);
+        }
+    }
+
+    /** Frequencies in radians per input unit. Older frequency-only results have an empty list of tones. */
     record Periodic(int coordinate, double minimum, double maximum,
-                    List<Double> angularFrequencies) implements SignalComponent {
+                    List<Double> angularFrequencies, List<Tone> tones) implements SignalComponent {
+        public Periodic(int coordinate, double minimum, double maximum, List<Double> angularFrequencies) {
+            this(coordinate, minimum, maximum, angularFrequencies, List.of());
+        }
+
         public Periodic {
             requireRange(coordinate, minimum, maximum);
             angularFrequencies = List.copyOf(angularFrequencies);
+            tones = tones == null ? List.of() : List.copyOf(tones);
+            if (!tones.isEmpty() && !angularFrequencies.equals(tones.stream().map(Tone::angularFrequency).toList())) {
+                throw new IllegalArgumentException("fitted tones must match the reported frequencies");
+            }
             if (angularFrequencies.isEmpty() || angularFrequencies.stream().anyMatch(w -> !(w > 0) || !Double.isFinite(w))) {
                 throw new IllegalArgumentException("expected finite positive angular frequencies");
             }

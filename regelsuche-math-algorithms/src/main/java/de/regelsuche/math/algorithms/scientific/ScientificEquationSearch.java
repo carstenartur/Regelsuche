@@ -107,6 +107,9 @@ public final class ScientificEquationSearch {
             candidates.addAll(ResidualSpectrumSearch.fit(fitX, fitY, options.dynamicSignalDiagnostics()));
         }
         var structures = options.structures();
+        if (structures.contains(EquationSearchOptions.Structure.JOINT_FREQUENCIES)) {
+            candidates.addAll(JointFrequencySearch.fit(fitX, fitY));
+        }
         if (structures.contains(EquationSearchOptions.Structure.COUPLED_TERMS)) {
             candidates.addAll(CoupledTermSearch.fit(fitX, fitY));
         }
