@@ -19,6 +19,8 @@ Der Zufallsversuch erzeugt 10.000 unabhängige Bitfolgen mit Python-Seed 2026120
 
 Der [Versuch zu verzögert gültigen linearen Rekurrenzen](delayed-recurrences.md) erweitert den regulären SDK-Pfad und vergleicht alle bisherigen Prognosearme auf denselben Daten.
 
+Der [direkte Vergleich mit Diofantos](paired-diofantos/README.md) misst die strenge ganzzahlige Zehnerprognose bei gleichen Zeitlimits und dokumentiert zwei Gegenbeispiele jenseits dieses Horizonts.
+
 ## LODA-Programme
 
 `SequenceDiscovery.Result.lodaProgram()` übersetzt die gefundene polynomiale Rekurrenz mit minimaler Initialisierung. Das SDK prüft zuerst, ob sie jedes beobachtete Glied aus ihren Vorgängern erzeugen kann. So scheiden Operatoren mit singulären Zwischenindizes aus. `LodaRecurrences.export` unterstützt Laufindex, festen ganzzahligen Parameter und beliebige gefundene Ordnung. Das Programm stoppt bei nichtganzzahliger oder singulärer Division. Ein gelerntes Restklassenmodell stellt seinen Export über `SequenceGenerators.Model.lodaProgram()` bereit. Beide Programme enthalten ausschließlich Koeffizienten, Anfangswerte und ausführbare Operationen.
