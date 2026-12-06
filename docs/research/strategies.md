@@ -1508,3 +1508,12 @@ Diese Grundlage wird auch für [Matching-Schranken mit Kantenkonflikten](conflic
 - **Folgerung.** Der Aufrufer kann die beobachteten Brüche ohne familienspezifische Skalierung eingeben.
 
 - [`RationalRecurrences.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/RationalRecurrences.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/RationalRecurrences.java | public final class RationalRecurrences { -->
+
+## Ziffernautomaten, Euler-Produkte und arithmetische Mengen
+
+- **Hypothese.** Eine Verschiebungsrekurrenz, ein Automat oder ein Produkt können bei gleichem Präfix verschiedene Folgenfamilien erklären.
+- **Umsetzungsstand.** Das Discovery-SDK liefert neben dem Vergleichsverfahren alle geprüften Generatorhypothesen und ihre Prognosen.
+- **Befund.** Auf den 34 neuen 14er-Präfixen steigt die Zahl vollständiger Sechserprognosen von zwei auf neun, mit je einer Fehlprognose. Bei acht längeren Präfixen steigt sie von eins auf vier. [Versuch und SDK-Beispiel](sequence-generators/README.md)
+- **Folgerung.** Die hinzugekommenen Prognosen konzentrieren sich auf arithmetische Mengen und Produktdarstellungen. Bei den 14 auswertbaren zufällig ausgewählten OEIS-Einträgen blieb die Treffermenge gleich.
+
+- [`SequenceGenerators.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/SequenceGenerators.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/SequenceGenerators.java | public final class SequenceGenerators { -->

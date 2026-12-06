@@ -499,6 +499,8 @@ Für eine Suche mit Quellen ruft die Anwendung `RegelsucheDiscovery.discoverPoly
 
 Für Kettenbrüche kann ein lokaler LIReC-Export nach benannten Konstanten durchsucht werden, deren Werteintervall mit der berechneten Einschließung überlappt. [LIReC-Abgleich und Genauigkeit](research/ramanujan-recurrences/lirec.md)
 
+Für ganzzahlige Reihen probiert `discoverSequenceLaws` auch Ziffernautomaten, erzeugende Produkte und Teilermengen. Das Ergebnis zeigt alle Vorschläge und deren Folgeprognosen. [Beispiel und Grenzen](research/sequence-generators/README.md)
+
 ### Vorwissen aus einer anderen Messreihe prüfen
 
 Mit `EquationSearchOptions.standard().withPrior(frueheresErgebnis)` lässt sich der Sieger
