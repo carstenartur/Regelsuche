@@ -37,3 +37,37 @@ def confirm(model, request, response):
     except (ArithmeticError, ValueError):
         return None
     return observation_error(predicted, observed)
+
+
+class ConfirmationSeries:
+    """Tracks the same pre-purchase model across consecutive paid confirmation attempts."""
+
+    def __init__(self, threshold, required=1):
+        if required not in (1, 2) or (required == 2 and threshold is None):
+            raise ValueError("two-trajectory confirmation requires a threshold")
+        if threshold is not None and (not np.isfinite(threshold) or threshold < 0):
+            raise ValueError("confirmation threshold must be finite and nonnegative")
+        self.threshold = threshold
+        self.required = required
+        self.frozen = None
+        self.start = None
+        self.passed = 0
+
+    def observe(self, current, record, purchases, budget):
+        if self.threshold is None:
+            return None
+        if self.frozen is None:
+            self.frozen = current
+            self.start = purchases - 1
+        error = confirm(self.frozen, record["request"], record["response"])
+        record["prospective_nmse"] = error
+        record["confirmation_training_buys"] = self.start
+        if error is None or error > self.threshold:
+            self.passed = 0
+            self.frozen = None
+        else:
+            self.passed += 1
+        record["confirmation_count"] = self.passed
+        if self.required == 2 and purchases == budget:
+            return None
+        return self.frozen if self.passed >= self.required else None

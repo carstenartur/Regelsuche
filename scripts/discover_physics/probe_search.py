@@ -5,7 +5,7 @@ from itertools import product
 
 import numpy as np
 
-from confirmation import confirm
+from confirmation import ConfirmationSeries
 
 
 def fields(positions, probes, exponent, length):
@@ -107,12 +107,13 @@ def settings(rng, count):
                  measurement_times=np.linspace(0., 10., 10).tolist()) for _ in range(count)]
 
 
-def acquire(run, seed, budget, active, stop_nmse=None):
+def acquire(run, seed, budget, active, stop_nmse=None, confirmations=1):
     rng = np.random.default_rng(seed)
     initial = settings(rng, 2)
     menu = settings(rng, 16)
     choices = np.random.default_rng(seed + 1)
     tape = [dict(request=request, response=run([request])[0], calibration=True) for request in initial]
+    series = ConfirmationSeries(stop_nmse, confirmations)
     background = np.asarray(tape[0]["response"]["background_initial_positions"])
     for _ in range(budget - 2):
         laws = discover_probes(tape)
@@ -124,11 +125,9 @@ def acquire(run, seed, budget, active, stop_nmse=None):
         index = max(range(len(menu)), key=lambda i: disagreement(menu[i])) if active else choices.integers(len(menu))
         request = menu.pop(index)
         tape.append(dict(request=request, response=run([request])[0], forecast_cv_error=laws[0].cv_error))
-        if stop_nmse is not None:
-            error = confirm(laws[0], request, tape[-1]["response"])
-            tape[-1]["prospective_nmse"] = error
-            if error is not None and error <= stop_nmse:
-                return laws[0], tape
+        confirmed = series.observe(laws[0], tape[-1], len(tape), budget)
+        if confirmed is not None:
+            return confirmed, tape
     return discover_probes(tape)[0], tape
 
 

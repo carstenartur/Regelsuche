@@ -73,6 +73,21 @@ Der DiscoverPhysics-Adapter prüft dagegen eine ganze Trajektorie des eingefrore
 
 Beide verlorenen Treffer stammen von Start 73147 und betreffen jeweils die zweite Testtrajektorie. In *yukawa* stieg der Fehler bei gezielter Wahl von 0,000974 auf 0,380658. In *fractional* stieg er bei zufälliger Wahl von 0,000635 auf 0,237574. Das Modell hat seine gekaufte Bestätigung jeweils bestanden, sein unabhängiger Fehler ist aber gestiegen.
 
+## Abbruch nach zwei bezahlten Bestätigungen
+
+Die Teilchensuche kann ein Modell nach vier Käufen zurückgeben, wenn die dritte und vierte gekaufte Trajektorie jeweils dessen Fehlergrenze 0,01 einhalten. Beide prüfen dieselben, vor dem dritten Kauf festgelegten Modellparameter. Die Auswahl der vierten Einstellung verwendet auch die Daten aus Kauf drei. Bei fünf Käufen erzeugt die Suche ihre endgültige Gleichung aus allen fünf Messungen. Die Qualifikation verwendet den öffentlichen Simulator und die Startpaare aus dem [vor Ausführung eingefrorenen Folgeprotokoll](confirmation-protocol.md#vorab-festgelegte-zweitprüfung-mit-zwei-bestätigungstrajektorien). [Alle 192 Einzelergebnisse](two-confirmations.tsv)
+
+| Starts | Auswahl | Käufe mit zwei Bestätigungen / fest | Extern bestanden mit zwei Bestätigungen / fest, von 32 | Verloren / gewonnen |
+|---|---|---:|---:|---:|
+| 2141, 9029 | gezielt | 36 / 40 | 24 / 24 | 0 / 0 |
+| 2141, 9029 | zufällig | 36 / 40 | 24 / 24 | 0 / 0 |
+| 47623, 73147 | gezielt | 38 / 40 | 25 / 25 | 0 / 0 |
+| 47623, 73147 | zufällig | 35 / 40 | 24 / 25 | 1 / 0 |
+| 38851, 62497 (neu) | gezielt | 38 / 40 | 24 / 24 | 0 / 0 |
+| 38851, 62497 (neu) | zufällig | 36 / 40 | 23 / 24 | 1 / 0 |
+
+Insgesamt endeten 21 von 48 Modellanpassungen nach vier Käufen. Die anderen 27 gaben denselben Programmtext wie die unabhängige Referenzanpassung aus allen fünf Käufen zurück. Gegenüber der Einzelbestätigung besteht jetzt die zweite *yukawa*-Testtrajektorie bei gezielter Auswahl und Start 73147. Bei zufälliger Auswahl geht der zweite *fractional*-Test von Start 73147 weiterhin verloren (Fehler 0,237574 gegenüber 0,000635). Auf den neuen Starts kommt der erste *gravity*-Test von Start 38851 als Verlust hinzu (0,198981 gegenüber 0,000167). Bei gezielter Auswahl gab es über die sechs Starts acht eingesparte Käufe und unverändert 73/96 Treffer. Bei Zufallswahl gingen mit 13 eingesparten Käufen zwei der 73 Referenztreffer verloren. Jede Gruppe von vier Testtrajektorien teilt sich ein angepasstes Modell. Die kleine Zahl unabhängiger Starts begrenzt die Aussage zur Übertragbarkeit.
+
 ## Reproduktion
 
 ```bash
@@ -97,3 +112,19 @@ done
 Die lokalen Python-Regressionen setzen NumPy und SciPy voraus. Sie prüfen unter anderem die Wiederentdeckung eines verschobenen harmonischen Zentrums mit unbekannter Teilchenkopplung, die exportierte Trajektorienfunktion und die Translationssymmetrie der Mehrteilchenausgabe.
 
 Zur Reproduktion der Einzelbestätigung wird `run.py` je Welt einmal ohne und einmal mit `--stop-nmse .01` auf denselben Starts aufgerufen. Die beiden Ausgabeverzeichnisse enthalten je Start und Auswahlverfahren den eingefrorenen Quelltext, die bezahlten Messungen und die separat bewerteten Testtrajektorien. `confirmation_study.py ORIGINAL_FIXED FRESH_FIXED ADAPTIVE OUTPUT.tsv` vergleicht die angeforderten Einstellungen und gemessenen Antworten paarweise.
+
+
+Für die Zweitprüfung dienen sechs Starts und dieselben Einstellungen. Die NumPy-, SciPy-, JAX- und Simulatorumgebung wird wie oben eingerichtet. Die festen Vergleichsverzeichnisse enthalten beide Auswahlverfahren und alle vier Welten für die jeweils angegebenen Starts.
+
+```sh
+for world in gravity fractional yukawa dark_matter; do
+    python scripts/discover_physics/run.py --world "$world" \
+        --seeds 2141 9029 47623 73147 38851 62497 --budget 5 --noise .002 \
+        --stop-nmse .01 --confirmations 2 --output target/physics-two
+    python scripts/discover_physics/run.py --world "$world" --seeds 38851 62497 \
+        --budget 5 --noise .002 --output target/physics-fixed-replication
+done
+python scripts/discover_physics/confirmation_study.py ORIGINAL_FIXED FRESH_FIXED \
+    target/physics-two target/physics-two.tsv \
+    --two-confirmation-replication target/physics-fixed-replication
+```
