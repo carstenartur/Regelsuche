@@ -49,6 +49,14 @@ public final class LodaRecurrences {
             emit(output, "add", 1, "$3");
         }
         coefficient(output, model, order, parameter, false);
+        // loda-cpp evaluates a final loop iteration and rolls it back when the counter stops decreasing.
+        // In that trial $0 is negative after sub. A divisor of one keeps a later undefined term from
+        // rejecting the last requested, defined term. Every committed iteration retains its actual divisor.
+        emit(output, "mov", 4, "$0");
+        emit(output, "geq", 4, 0);
+        emit(output, "mul", 3, "$4");
+        emit(output, "equ", 4, 0);
+        emit(output, "add", 3, "$4");
         // LODA division truncates. Reject singular and non-integral steps before a truncation can propagate.
         emit(output, "mov", 4, "$1");
         emit(output, "mod", 4, "$3");

@@ -34,6 +34,25 @@ class LodaRecurrencesTest {
         assertNotEquals(0, nativeEval(LodaRecurrences.export(singular, 0, BigInteger.ZERO, List.of(BigInteger.ONE)), 2).status());
     }
 
+    @Test void nativeInterpreterKeepsTheLastDefinedTermBeforeAnUnsafeStep() throws Exception {
+        var halves = operator(1, 0, 0, -1, 2);
+        var finite = LodaRecurrences.export(halves, -3, BigInteger.ZERO, List.of(BigInteger.valueOf(-4)));
+        assertEquals(new Run(0, "-4,-2,-1"), nativeEval(finite, 3));
+        assertNotEquals(0, nativeEval(finite, 4).status());
+
+        // At index -1 the leading coefficient n + 1 vanishes. -2 is an admissible update.
+        var singular = operator(1, 1, 0, -1, 0, 1, 1);
+        var shifted = LodaRecurrences.export(singular, -2, BigInteger.ZERO, List.of(BigInteger.valueOf(3)));
+        assertEquals(new Run(0, "3,-3"), nativeEval(shifted, 2));
+        assertNotEquals(0, nativeEval(shifted, 3).status());
+
+        // The very first update is already singular, but both seed indices remain defined.
+        var zeroFirst = operator(2, 1, 0, -1, 0, 0, 0, 0, 1);
+        var seeds = LodaRecurrences.export(zeroFirst, 0, BigInteger.ZERO, List.of(BigInteger.TWO, BigInteger.TEN));
+        assertEquals(new Run(0, "2,10"), nativeEval(seeds, 2));
+        assertNotEquals(0, nativeEval(seeds, 3).status());
+    }
+
     @Test void nativeInterpreterChecksAllResiduesBeforeAndAfterTraining() throws Exception {
         var terms = IntStream.range(0, 48).mapToObj(i -> i % 3 == 0 ? BigInteger.valueOf(i / 3 - 5)
                 : i % 3 == 1 ? BigInteger.valueOf((long)(i / 3) * (i / 3)) : BigInteger.TWO.pow(i / 3)).toList();
