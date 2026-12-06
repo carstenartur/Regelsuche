@@ -1,7 +1,9 @@
 package de.regelsuche.math.algorithms.scientific;
 
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Objects;
+import java.util.OptionalDouble;
 import java.util.Optional;
 import java.util.Set;
 
@@ -9,7 +11,8 @@ import java.util.Set;
 public record EquationSearchOptions(boolean outputPowers, boolean separableConstraints,
                                     Optional<EquationSearchResult> prior, Optional<ForwardSearch> forwardSearch,
                                     boolean outerFunctions, boolean signalDiagnostics, boolean dynamicSignalDiagnostics,
-                                    Set<Structure> structures) {
+                                    Set<Structure> structures, List<EquationSearchResult> transferSources,
+                                    OptionalDouble targetRoundingRadius) {
     private static final EquationSearchOptions STANDARD = new EquationSearchOptions(false, false, Optional.empty(), Optional.empty());
 
     public EquationSearchOptions(boolean outputPowers, boolean separableConstraints,
@@ -39,8 +42,35 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
                 dynamicSignalDiagnostics, Set.of());
     }
 
+    /** Preserves the original constructor for profiles without numerical intervals or a source portfolio. */
+    public EquationSearchOptions(boolean outputPowers, boolean separableConstraints,
+                                 Optional<EquationSearchResult> prior, Optional<ForwardSearch> forwardSearch,
+                                 boolean outerFunctions, boolean signalDiagnostics, boolean dynamicSignalDiagnostics,
+                                 Set<Structure> structures) {
+        this(outputPowers, separableConstraints, prior, forwardSearch, outerFunctions, signalDiagnostics,
+                dynamicSignalDiagnostics, structures, List.of(), OptionalDouble.empty());
+    }
+
+    /** Compares the winners from up to sixteen independent source datasets in the same units and column order. */
+    public EquationSearchOptions withTransferSources(List<EquationSearchResult> sources) {
+        return new EquationSearchOptions(outputPowers, separableConstraints, prior, forwardSearch, outerFunctions,
+                signalDiagnostics, dynamicSignalDiagnostics, structures, sources, targetRoundingRadius);
+    }
+
+    /** Tests small rational laws against measured targets with a known absolute rounding radius (in target units). */
+    public EquationSearchOptions withRoundedRationalLaws(double radius) {
+        return new EquationSearchOptions(outputPowers, separableConstraints, prior, forwardSearch, outerFunctions,
+                signalDiagnostics, dynamicSignalDiagnostics, structures, transferSources, OptionalDouble.of(radius));
+    }
+
     public EquationSearchOptions {
         structures = Set.copyOf(structures);
+        transferSources = List.copyOf(transferSources);
+        if (transferSources.size() > 16) throw new IllegalArgumentException("at most sixteen transfer sources");
+        if (targetRoundingRadius.isPresent()) {
+            double radius = targetRoundingRadius.getAsDouble();
+            if (!Double.isFinite(radius) || radius < 0) throw new IllegalArgumentException("invalid target rounding radius");
+        }
         Objects.requireNonNull(prior, "prior");
         Objects.requireNonNull(forwardSearch, "forwardSearch");
         signalDiagnostics = signalDiagnostics || dynamicSignalDiagnostics;
@@ -136,32 +166,32 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
         var enabled = EnumSet.of(structure);
         enabled.addAll(structures);
         return new EquationSearchOptions(outputPowers, separableConstraints, prior, forwardSearch, outerFunctions,
-                signalDiagnostics, dynamicSignalDiagnostics, enabled);
+                signalDiagnostics, dynamicSignalDiagnostics, enabled, transferSources, targetRoundingRadius);
     }
 
     /** Includes signed square roots and squares of fitted additive functions. */
     public EquationSearchOptions withOutputPowers() {
-        return new EquationSearchOptions(true, separableConstraints, prior, forwardSearch, outerFunctions, signalDiagnostics, dynamicSignalDiagnostics, structures);
+        return new EquationSearchOptions(true, separableConstraints, prior, forwardSearch, outerFunctions, signalDiagnostics, dynamicSignalDiagnostics, structures, transferSources, targetRoundingRadius);
     }
 
     /** Fits an exponent, logarithm or reciprocal around a sum discovered on the fit rows. */
     public EquationSearchOptions withOuterFunctions() {
-        return new EquationSearchOptions(outputPowers, separableConstraints, prior, forwardSearch, true, signalDiagnostics, dynamicSignalDiagnostics, structures);
+        return new EquationSearchOptions(outputPowers, separableConstraints, prior, forwardSearch, true, signalDiagnostics, dynamicSignalDiagnostics, structures, transferSources, targetRoundingRadius);
     }
 
     /** Adds finite-range growth and spectral hypotheses with interpretable coordinate and parameter estimates. */
     public EquationSearchOptions withSignalDiagnostics() {
-        return new EquationSearchOptions(outputPowers, separableConstraints, prior, forwardSearch, outerFunctions, true, dynamicSignalDiagnostics, structures);
+        return new EquationSearchOptions(outputPowers, separableConstraints, prior, forwardSearch, outerFunctions, true, dynamicSignalDiagnostics, structures, transferSources, targetRoundingRadius);
     }
 
     /** Also tests exponential damping and linear frequency drift of an oscillation on the observed coordinate. */
     public EquationSearchOptions withDynamicSignalDiagnostics() {
-        return new EquationSearchOptions(outputPowers, separableConstraints, prior, forwardSearch, outerFunctions, true, true, structures);
+        return new EquationSearchOptions(outputPowers, separableConstraints, prior, forwardSearch, outerFunctions, true, true, structures, transferSources, targetRoundingRadius);
     }
 
     /** Tests nested hypotheses with an absent intercept or signed unit slopes inside separable formulas. */
     public EquationSearchOptions withSeparableConstraints() {
-        return new EquationSearchOptions(outputPowers, true, prior, forwardSearch, outerFunctions, signalDiagnostics, dynamicSignalDiagnostics, structures);
+        return new EquationSearchOptions(outputPowers, true, prior, forwardSearch, outerFunctions, signalDiagnostics, dynamicSignalDiagnostics, structures, transferSources, targetRoundingRadius);
     }
 
     /**
@@ -170,7 +200,7 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
      * only the target dataset. An empty source ranking adds no candidate.
      */
     public EquationSearchOptions withPrior(EquationSearchResult source) {
-        return new EquationSearchOptions(outputPowers, separableConstraints, Optional.of(source), forwardSearch, outerFunctions, signalDiagnostics, dynamicSignalDiagnostics, structures);
+        return new EquationSearchOptions(outputPowers, separableConstraints, Optional.of(source), forwardSearch, outerFunctions, signalDiagnostics, dynamicSignalDiagnostics, structures, transferSources, targetRoundingRadius);
     }
 
     /** Fit-fold NMSE is residual sum of squares divided by the centered sum of squares of the target. */
@@ -201,6 +231,6 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
     /** Widths two to four additionally retain competing term sets at each depth using fit rows only. */
     public EquationSearchOptions withForwardSearch(int maxTerms, double targetNmse, int beamWidth) {
         return new EquationSearchOptions(outputPowers, separableConstraints, prior,
-                Optional.of(new ForwardSearch(maxTerms, targetNmse, beamWidth)), outerFunctions, signalDiagnostics, dynamicSignalDiagnostics, structures);
+                Optional.of(new ForwardSearch(maxTerms, targetNmse, beamWidth)), outerFunctions, signalDiagnostics, dynamicSignalDiagnostics, structures, transferSources, targetRoundingRadius);
     }
 }
