@@ -28,7 +28,7 @@ def read(path):
         return list(csv.DictReader(stream, delimiter="\t"))
 
 
-def prepare(source, directory):
+def prepare(source, directory, count):
     raw = source.read_bytes()
     if hashlib.sha256(raw).hexdigest() != SHA:
         raise ValueError("unknown source")
@@ -41,7 +41,7 @@ def prepare(source, directory):
         records[key] = (identifier, numbers.strip(",").split(","))
     if len(records) != 10_000:
         raise ValueError("incomplete source")
-    keys = sorted(records)[:48]
+    keys = sorted(records)[:count]
     directory.mkdir(parents=True, exist_ok=False)
     write(directory / "inputs.tsv", ["case", "prefix"], ((k[:24], ",".join(records[k][1][:25])) for k in keys))
     write(directory / "answers.tsv", ["case", "identifier", "truth"],
@@ -97,9 +97,9 @@ def run(args):
                     startup = time.monotonic() - start
                 start = time.monotonic()
                 try:
-                    result = send(proc, row["prefix"], 5)
+                    result = send(proc, row["prefix"], args.seconds)
                     elapsed = time.monotonic() - start
-                    if elapsed > 5:
+                    if elapsed > args.seconds:
                         raise TimeoutError()
                     if result != "-" and len(list(map(int, result.split(",")))) != 10:
                         raise ValueError("expected ten integers")
@@ -119,8 +119,8 @@ def run(args):
 def score(answers, files, output):
     truths = read(answers)
     rows = []
-    if len(truths) != 48 or len({t['case'] for t in truths}) != 48:
-        raise ValueError("expected the complete 48-case panel")
+    if len(truths) not in (8, 48) or len({t['case'] for t in truths}) != len(truths):
+        raise ValueError("expected a complete registered panel")
     arms = set()
     for path in files:
         predictions = read(path)
@@ -147,11 +147,13 @@ if __name__ == "__main__":
     prep = actions.add_parser("prepare")
     prep.add_argument("source", type=Path)
     prep.add_argument("directory", type=Path)
+    prep.add_argument("--count", type=int, default=48, choices=(8, 48))
     fit = actions.add_parser("fit")
     fit.add_argument("arm", choices=("sdk", "diofantos", "implicit"))
     fit.add_argument("inputs", type=Path)
     fit.add_argument("output", type=Path)
     fit.add_argument("--core", type=int, required=True)
+    fit.add_argument("--seconds", type=int, default=5, choices=(5, 30))
     fit.add_argument("--source", type=Path)
     fit.add_argument("--java", default="java")
     fit.add_argument("--classpath")
@@ -161,7 +163,7 @@ if __name__ == "__main__":
     evaluate.add_argument("files", nargs="+", type=Path)
     options = parser.parse_args()
     if options.action == "prepare":
-        prepare(options.source, options.directory)
+        prepare(options.source, options.directory, options.count)
     elif options.action == "fit":
         if options.arm in ("sdk", "implicit") and not options.classpath or options.arm == "diofantos" and not options.source:
             parser.error("supply --classpath for the SDK and --source for Diofantos")
