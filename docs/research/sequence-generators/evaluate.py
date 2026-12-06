@@ -63,6 +63,7 @@ def main():
     parser.add_argument("--classpath", required=True, help="compiled SDK test and main classes plus dependencies")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--java", default="java")
+    parser.add_argument("--sage-python", type=Path, help="optional Python with Sage and ore_algebra installed")
     parser.add_argument("--controls", action="store_true", help="use the seeded 10,000 random bit strings")
     parser.add_argument("--regression", action="store_true", help="use the old 15 OEIS and one synthetic prefix")
     args = parser.parse_args()
@@ -83,6 +84,9 @@ def main():
         profile[arm] = run_measured([args.java, "-Xmx192m", "-XX:ActiveProcessorCount=2",
                                     "-cp", args.classpath, MAIN, arm, str(inputs),
                                     str(dest / f"{arm}.tsv"), str(dest / f"{arm}-alternatives.tsv")])
+    if args.sage_python:
+        profile["ore"] = run_measured([str(args.sage_python), str(ROOT / "scripts/sequence_transfer_ore.py"),
+                                       str(inputs), str(dest / "ore.tsv")])
     (dest / "resources.json").write_text(json.dumps(profile, indent=2) + "\n")
     groups = {r["case"]: r["group"] for r in records(HERE / "sources.tsv")}
     for arm in profile:
