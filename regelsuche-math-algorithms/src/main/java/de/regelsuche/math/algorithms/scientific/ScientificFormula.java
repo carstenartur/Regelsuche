@@ -1,0 +1,141 @@
+package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.ast.Expr;
+import de.regelsuche.ast.FunctionExpr;
+import de.regelsuche.ast.VariableExpr;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.function.ToDoubleFunction;
+
+/** A pure expression over measurement columns. Its structure and executable Java double
+ * semantics are constructed together; fitted constants retain their exact binary bits. */
+public final class ScientificFormula implements ToDoubleFunction<double[]> {
+    enum Op {
+        ADD("+"), SUBTRACT("-"), MULTIPLY("*"), DIVIDE("/"), POWER("**"),
+        SIN("sin"), COS("cos"), EXP("exp"), LOG("log"), ABS("abs"), SQRT("sqrt");
+
+        final String symbol;
+        Op(String symbol) { this.symbol = symbol; }
+
+        double evaluate(double x, double y) {
+            return switch (this) {
+                case ADD -> x + y;
+                case SUBTRACT -> x - y;
+                case MULTIPLY -> x * y;
+                case DIVIDE -> x / y;
+                case POWER -> Math.pow(x, y);
+                case SIN -> Math.sin(x);
+                case COS -> Math.cos(x);
+                case EXP -> Math.exp(x);
+                case LOG -> Math.log(x);
+                case ABS -> Math.abs(x);
+                case SQRT -> Math.sqrt(x);
+            };
+        }
+    }
+
+    private static final String LITERAL = "binary64_";
+    private final Expr tree;
+    private final ToDoubleFunction<double[]> evaluate;
+    private final int operations;
+    private final int depth;
+    private final int directOperations;
+
+    private ScientificFormula(Expr tree, ToDoubleFunction<double[]> evaluate, int operations, int depth) {
+        this(tree, evaluate, operations, depth, operations);
+    }
+
+    private ScientificFormula(Expr tree, ToDoubleFunction<double[]> evaluate, int operations, int depth, int directOperations) {
+        this.tree = tree;
+        this.evaluate = evaluate;
+        this.operations = operations;
+        this.depth = depth;
+        this.directOperations = directOperations;
+    }
+
+    public static ScientificFormula input(int column) {
+        if (column < 0) throw new IllegalArgumentException("column must be nonnegative");
+        return new ScientificFormula(new VariableExpr("x" + column), row -> row[column], 0, 0);
+    }
+
+    static ScientificFormula normalizedInput(int column, double origin, double scale) {
+        return input(column).subtract(literal(origin)).divide(literal(scale));
+    }
+
+    ScientificFormula quadraticTrend(double intercept, double linear, double quadratic) {
+        return literal(intercept).add(literal(linear).multiply(this)).add(literal(quadratic).multiply(this).multiply(this));
+    }
+
+    public static ScientificFormula literal(double value) {
+        return new ScientificFormula(literalTree(value), row -> value, 0, 0);
+    }
+
+    public ScientificFormula add(ScientificFormula right) { return binary(Op.ADD, right); }
+    public ScientificFormula subtract(ScientificFormula right) { return binary(Op.SUBTRACT, right); }
+    public ScientificFormula multiply(ScientificFormula right) { return binary(Op.MULTIPLY, right); }
+    public ScientificFormula divide(ScientificFormula right) { return binary(Op.DIVIDE, right); }
+    public ScientificFormula pow(ScientificFormula right) { return binary(Op.POWER, right); }
+    public ScientificFormula sin() { return unary(Op.SIN); }
+    public ScientificFormula cos() { return unary(Op.COS); }
+    public ScientificFormula exp() { return unary(Op.EXP); }
+    public ScientificFormula log() { return unary(Op.LOG); }
+    public ScientificFormula abs() { return unary(Op.ABS); }
+    public ScientificFormula sqrt() { return unary(Op.SQRT); }
+
+    private ScientificFormula unary(Op op) {
+        return new ScientificFormula(new FunctionExpr(op.name().toLowerCase(Locale.ROOT), tree),
+                row -> op.evaluate(applyAsDouble(row), 0), Math.addExact(operations, 1), depth + 1, Math.addExact(directOperations, 1));
+    }
+
+    private ScientificFormula binary(Op op, ScientificFormula right) {
+        Objects.requireNonNull(right, "right");
+        return new ScientificFormula(new FunctionExpr(op.name().toLowerCase(Locale.ROOT), List.of(tree, right.tree)),
+                row -> op.evaluate(applyAsDouble(row), right.applyAsDouble(row)),
+                Math.addExact(Math.addExact(operations, right.operations), 1), Math.max(depth, right.depth) + 1,
+                Math.addExact(Math.addExact(directOperations, right.directOperations), 1));
+    }
+
+    static FunctionExpr literalTree(double value) {
+        return new FunctionExpr(LITERAL + Long.toHexString(Double.doubleToRawLongBits(value)), List.of());
+    }
+
+    static boolean isLiteral(FunctionExpr function) { return function.name().startsWith(LITERAL); }
+    static double literalValue(FunctionExpr function) {
+        return Double.longBitsToDouble(Long.parseUnsignedLong(function.name().substring(LITERAL.length()), 16));
+    }
+    static Op operation(FunctionExpr function) { return Op.valueOf(function.name().toUpperCase(Locale.ROOT)); }
+    int depth() { return depth; }
+    Expr tree() { return tree; }
+
+    /** A built-in family can keep an existing evaluator that names and reuses intermediates.
+     * Its actual operation count is the baseline when choosing whether to replace that evaluator. */
+    ScientificFormula withDirectEvaluator(ToDoubleFunction<double[]> evaluator, int calls) {
+        return new ScientificFormula(tree, evaluator, operations, depth, calls);
+    }
+
+    /** Scalar operations executed by the current predictor, including explicit local reuse. */
+    public int directOperationCount() { return directOperations; }
+
+    /** Number of arithmetic or Math calls if occurrences are evaluated as a tree. */
+    public int operationCount() { return operations; }
+
+    @Override public double applyAsDouble(double[] inputs) { return evaluate.applyAsDouble(inputs); }
+
+    /** Human-readable expression; execution always uses the typed structure. */
+    public String expression() { return display(tree); }
+
+    private static String display(Expr tree) {
+        if (tree instanceof VariableExpr variable) return variable.name();
+        FunctionExpr function = (FunctionExpr) tree;
+        if (isLiteral(function)) {
+            String literal = Double.toString(literalValue(function));
+            // The sign of a negative power base must stay inside the exponentiation.
+            return literal.startsWith("-") ? "(" + literal + ")" : literal;
+        }
+        var op = operation(function);
+        var left = display(function.argument());
+        if (function.arguments().size() == 1) return op.symbol + "(" + left + ")";
+        return "(" + left + op.symbol + display(function.arguments().get(1)) + ")";
+    }
+}

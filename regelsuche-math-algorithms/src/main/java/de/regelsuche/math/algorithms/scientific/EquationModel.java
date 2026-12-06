@@ -60,6 +60,12 @@ public record EquationModel(String family, String expression, int complexity, in
         return evaluator instanceof FittedTones fit ? fit.tones() : List.of();
     }
 
+    /** Executable structure supplied by the discovery family, when available. */
+    public Optional<ScientificFormula> formula() {
+        var prediction = evaluator instanceof FittedTones fit ? fit.prediction() : evaluator;
+        return prediction instanceof ScientificFormula formula ? Optional.of(formula) : Optional.empty();
+    }
+
     /** Constructs a hypothesis whose continuous parameter count is unknown. */
     public EquationModel(String family, String expression, int complexity, ToDoubleFunction<double[]> evaluator) {
         this(family, expression, complexity, -1, evaluator);

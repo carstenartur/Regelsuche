@@ -2,7 +2,9 @@ package de.regelsuche.discovery.scientific;
 
 import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
 import de.regelsuche.math.algorithms.scientific.EquationSearchResult;
+import de.regelsuche.math.algorithms.scientific.FrequencyLawResult;
 import de.regelsuche.math.algorithms.scientific.ScientificEquationSearch;
+import java.util.Optional;
 
 /** Portable entry point for scientific equation discovery. */
 public final class ScientificEquationDiscovery {
@@ -16,6 +18,16 @@ public final class ScientificEquationDiscovery {
 
     public static EquationSearchResult discover(double[][] measurements, double[] targets, long[] seriesIds) {
         return ScientificEquationSearch.discover(measurements, targets, seriesIds);
+    }
+
+    /**
+     * Estimates angular frequency as a function of experiment settings. Each series varies
+     * time along one coordinate and holds the other coordinates fixed. Independent settings
+     * validate the law. The predicted frequency is in radians per input time unit.
+     */
+    public static Optional<FrequencyLawResult> discoverFrequencyLaw(double[][] measurements, double[] targets,
+            long[] seriesIds) {
+        return ScientificEquationSearch.discoverFrequencyLaw(measurements, targets, seriesIds);
     }
 
     /** Adds the candidate sources selected by the caller and validates them on target measurements. */

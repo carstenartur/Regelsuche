@@ -5,7 +5,6 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.DoubleUnaryOperator;
 
 /** Projects measurements onto individual columns, retaining competing laws on correlated columns. */
 final class UnivariateEquationSearch {
@@ -16,7 +15,7 @@ final class UnivariateEquationSearch {
         double targetScale = Arrays.stream(y).map(Math::abs).max().orElseThrow();
         double mean = targetScale == 0 ? 0 : Arrays.stream(y).map(v -> v / targetScale).average().orElseThrow();
         double constant = mean * targetScale;
-        result.put(Double.toString(constant), new EquationModel("mean", Double.toString(constant), 1, 1, row -> constant));
+        result.put(Double.toString(constant), new EquationModel("mean", Double.toString(constant), 1, 1, ScientificFormula.literal(constant)));
         for (int column = 0; column < x[0].length; column++) {
             int feature = column;
             List<ScalarTemplateRegression.Sample> points = new ArrayList<>(x.length);
@@ -25,10 +24,9 @@ final class UnivariateEquationSearch {
             }
             for (var fit : ScalarTemplateRegression.fit(points, 2)) {
                 String expression = fit.expression().replace("x", "x" + column).replace("^", "**");
-                DoubleUnaryOperator evaluator = fit.evaluator();
                 var size = templateSize(fit.templateName());
                 EquationModel model = new EquationModel(fit.templateName(), expression, size.complexity(), size.parameters(),
-                    row -> evaluator.applyAsDouble(row[feature]));
+                    fit.bindColumn(feature));
                 result.putIfAbsent(expression, model);
             }
             if (targetScale != 0) {
@@ -93,20 +91,22 @@ final class UnivariateEquationSearch {
             if (Arrays.stream(coefficients).allMatch(Double::isFinite)) {
                 String z = "((x" + column + "-(" + center + "))/" + scale + ")";
                 String expression = Double.toString(coefficients[degree]);
+                var coordinate = ScientificFormula.normalizedInput(column, center, scale);
+                var polynomial = ScientificFormula.literal(coefficients[degree]);
                 for (int j = degree - 1; j >= 0; j--) {
+                    polynomial = polynomial.multiply(coordinate).add(ScientificFormula.literal(coefficients[j]));
                     expression = "(" + expression + "*" + z + "+(" + coefficients[j] + "))";
                 }
+                polynomial = polynomial.withDirectEvaluator(row -> {
+                    double t = (row[column] - center) / scale;
+                    double value = coefficients[coefficients.length - 1];
+                    for (int j = coefficients.length - 2; j >= 0; j--) value = value * t + coefficients[j];
+                    return value;
+                }, 2 + 2 * degree);
                 result.putIfAbsent(expression, new EquationModel("least-squares-degree-" + degree, expression,
-                    3 * degree + 1, degree + 1, row -> horner(coefficients, (row[column] - center) / scale)));
+                    3 * degree + 1, degree + 1, polynomial));
             }
         }
     }
 
-    private static double horner(double[] coefficients, double z) {
-        double value = coefficients[coefficients.length - 1];
-        for (int j = coefficients.length - 2; j >= 0; j--) {
-            value = value * z + coefficients[j];
-        }
-        return value;
-    }
 }

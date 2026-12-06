@@ -30,7 +30,7 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
     }
 
     /** Additional multivariable structures explored on the same fitting fold as the other candidates. */
-    public enum Structure { COUPLED_TERMS, IMPLICIT_POWER_RELATIONS, FACTORED_RESPONSES, SIMPLE_EXPONENTS, JOINT_FREQUENCIES }
+    public enum Structure { COUPLED_TERMS, IMPLICIT_POWER_RELATIONS, FACTORED_RESPONSES, SIMPLE_EXPONENTS, JOINT_FREQUENCIES, CONDITION_FREQUENCY_LAWS }
 
     public EquationSearchOptions(boolean outputPowers, boolean separableConstraints,
                                  Optional<EquationSearchResult> prior, Optional<ForwardSearch> forwardSearch,
@@ -54,7 +54,7 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
     public static EquationSearchOptions broadSearch() {
         return standard().withForwardSearch(10, 1e-12, 3).withOuterFunctions()
                 .withDynamicSignalDiagnostics().withCoupledTerms().withImplicitPowerRelations()
-                .withFactoredResponses().withSimpleExponentHypotheses().withJointFrequencies();
+                .withFactoredResponses().withSimpleExponentHypotheses().withJointFrequencies().withConditionFrequencyLaws();
     }
 
     /** Fits sparse linear combinations of powers and products of a coordinate with a nonlinear factor. */
@@ -80,6 +80,15 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
     /** Searches groups of independent oscillations together, including two modes under one spectral peak. */
     public EquationSearchOptions withJointFrequencies() {
         return withStructure(Structure.JOINT_FREQUENCIES);
+    }
+
+    /**
+     * With series IDs, searches for a shared oscillation whose frequency depends on the
+     * coordinates held constant within each experiment. Repeats at identical settings are
+     * validated together when one varying coordinate and enough conditions can be identified.
+     */
+    public EquationSearchOptions withConditionFrequencyLaws() {
+        return withStructure(Structure.CONDITION_FREQUENCY_LAWS);
     }
 
     private EquationSearchOptions withStructure(Structure structure) {

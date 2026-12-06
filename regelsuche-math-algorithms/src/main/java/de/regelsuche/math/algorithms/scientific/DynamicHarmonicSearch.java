@@ -174,12 +174,22 @@ final class DynamicHarmonicSearch {
             case CHIRP -> new SignalComponent.Chirp(index, axis.min(), axis.max(), omega, acceleration);
             case COMBINED -> new SignalComponent.DampedChirp(index, axis.min(), axis.max(), omega, acceleration, decay);
         };
+        var t = ScientificFormula.normalizedInput(index, origin, scale);
+        var phase = ScientificFormula.literal(p.omega).multiply(t)
+                .add(ScientificFormula.literal(0.5 * p.drift).multiply(t).multiply(t));
+        var modulation = shape.damping ? ScientificFormula.literal(-p.decay).multiply(t).exp() : ScientificFormula.literal(1);
+        var quadratures = ScientificFormula.literal(b[2]).multiply(phase.sin())
+                .add(ScientificFormula.literal(b[3]).multiply(phase.cos()));
+        var prediction = t.quadraticTrend(intercept, b[0], b[1]).add(modulation.multiply(quadratures));
+        double halfDrift = 0.5 * p.drift;
+        prediction = prediction.withDirectEvaluator(row -> {
+            double coordinate = (row[index] - origin) / scale;
+            double angleValue = p.omega * coordinate + halfDrift * coordinate * coordinate;
+            double amplitude = shape.damping ? Math.exp(-p.decay * coordinate) : 1;
+            return intercept + b[0] * coordinate + b[1] * coordinate * coordinate
+                    + amplitude * (b[2] * Math.sin(angleValue) + b[3] * Math.cos(angleValue));
+        }, shape.damping ? 20 : 18);
         return new EquationModel(shape.family, expression, shape == Shape.COMBINED ? 30 : 26,
-                shape == Shape.COMBINED ? 8 : 7, row -> {
-            double t = (row[index] - origin) / scale;
-            double phase = p.omega * t + 0.5 * p.drift * t * t;
-            double amplitude = shape.damping ? Math.exp(-p.decay * t) : 1;
-            return intercept + b[0] * t + b[1] * t * t + amplitude * (b[2] * Math.sin(phase) + b[3] * Math.cos(phase));
-        }, component);
+                shape == Shape.COMBINED ? 8 : 7, prediction, component);
     }
 }

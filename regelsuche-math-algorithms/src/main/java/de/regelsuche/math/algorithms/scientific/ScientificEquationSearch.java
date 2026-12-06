@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Random;
 import java.util.function.BiConsumer;
 
@@ -58,6 +59,26 @@ public final class ScientificEquationSearch {
         return discoverInternal(measurements, targets, Objects.requireNonNull(seriesIds, "seriesIds"), options);
     }
 
+    /**
+     * Learns a nonnegative angular-frequency law for grouped experiments even when their
+     * amplitudes and phases differ. The held-out unit is a distinct setting of all controls.
+     */
+    public static Optional<FrequencyLawResult> discoverFrequencyLaw(double[][] measurements,
+            double[] targets, long[] seriesIds) {
+        Objects.requireNonNull(measurements, "measurements");
+        Objects.requireNonNull(targets, "targets");
+        Objects.requireNonNull(seriesIds, "seriesIds");
+        if (measurements.length < 8 || targets.length != measurements.length || seriesIds.length != targets.length
+                || measurements[0] == null || measurements[0].length == 0) {
+            throw new IllegalArgumentException("at least eight rows with measurements, targets and series IDs are required");
+        }
+        int width = measurements[0].length;
+        for (int i = 0; i < targets.length; i++) validateRow(measurements[i], targets[i], width, i);
+        var design = ConditionFrequencySearch.design(measurements, seriesIds);
+        return design == null ? Optional.empty()
+                : ConditionFrequencySearch.frequencyLaw(measurements, targets, seriesIds, design);
+    }
+
     private static EquationSearchResult discoverInternal(double[][] measurements, double[] targets, long[] seriesIds,
                                                          EquationSearchOptions options) {
         Objects.requireNonNull(options, "options");
@@ -78,14 +99,20 @@ public final class ScientificEquationSearch {
         }
         int[] sampled = sampleRows(measurements, targets, seriesIds, features);
         int sampleSize = sampled.length;
+        ConditionFrequencySearch.Design experiment = null;
+        if (seriesIds != null && options.structures().contains(EquationSearchOptions.Structure.CONDITION_FREQUENCY_LAWS)) {
+            experiment = ConditionFrequencySearch.design(measurements, seriesIds);
+        }
+        long[] groups = experiment == null ? seriesIds : experiment.conditions();
+        if (experiment != null && sampleSize < targets.length) preserveThreeSeries(sampled, groups);
         double[][] x = new double[sampleSize][];
         double[] y = new double[sampleSize];
         for (int i = 0; i < sampleSize; i++) {
             x[i] = measurements[sampled[i]].clone();
             y[i] = targets[sampled[i]];
         }
-        int[][] folds = seriesIds == null ? ValidationDesign.split(x)
-                : ValidationDesign.split(x, Arrays.stream(sampled).mapToLong(i -> seriesIds[i]).toArray());
+        int[][] folds = groups == null ? ValidationDesign.split(x)
+                : ValidationDesign.split(x, Arrays.stream(sampled).mapToLong(i -> groups[i]).toArray());
         double[][] fitX = Arrays.stream(folds[0]).mapToObj(i -> x[i]).toArray(double[][]::new);
         double[] fitY = Arrays.stream(folds[0]).mapToDouble(i -> y[i]).toArray();
         var candidates = new ArrayList<>(UnivariateEquationSearch.fit(fitX, fitY));
@@ -105,6 +132,11 @@ public final class ScientificEquationSearch {
         if (options.signalDiagnostics()) {
             candidates.addAll(GrowthProfileSearch.fit(fitX, fitY));
             candidates.addAll(ResidualSpectrumSearch.fit(fitX, fitY, options.dynamicSignalDiagnostics()));
+        }
+        if (experiment != null) {
+            candidates.addAll(ConditionFrequencySearch.fit(fitX, fitY, Arrays.stream(folds[0])
+                    .mapToLong(i -> seriesIds[sampled[i]]).toArray(), new ConditionFrequencySearch.Design(experiment.axis(),
+                            Arrays.stream(folds[0]).mapToLong(i -> groups[sampled[i]]).toArray())));
         }
         var structures = options.structures();
         if (structures.contains(EquationSearchOptions.Structure.JOINT_FREQUENCIES)) {
@@ -146,15 +178,7 @@ public final class ScientificEquationSearch {
         int[] sampled = new int[sampleSize];
         Random random = new Random(SAMPLE_SEED);
         for (int i = 0; i < targets.length; i++) {
-            double[] row = measurements[i];
-            if (row == null || row.length != features || !Double.isFinite(targets[i])) {
-                throw new IllegalArgumentException("inconsistent or nonfinite observation at row " + i);
-            }
-            for (double value : row) {
-                if (!Double.isFinite(value)) {
-                    throw new IllegalArgumentException("nonfinite feature at row " + i);
-                }
-            }
+            validateRow(measurements[i], targets[i], features, i);
             int slot = i < sampleSize ? i : random.nextInt(i + 1);
             if (slot < sampleSize) {
                 sampled[slot] = i;
@@ -164,6 +188,15 @@ public final class ScientificEquationSearch {
             preserveThreeSeries(sampled, seriesIds);
         }
         return sampled;
+    }
+
+    private static void validateRow(double[] row, double target, int features, int index) {
+        if (row == null || row.length != features || !Double.isFinite(target)) {
+            throw new IllegalArgumentException("inconsistent or nonfinite observation at row " + index);
+        }
+        for (double value : row) {
+            if (!Double.isFinite(value)) throw new IllegalArgumentException("nonfinite feature at row " + index);
+        }
     }
 
     private static ForwardEquationSearch.Fit addForwardCandidates(double[][] fitX, double[] fitY,
