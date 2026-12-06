@@ -15,6 +15,9 @@ def matrix(path):
 
 
 def fitter(name):
+    if name in ("zero", "mean", "median", "interpolation"):
+        from controls import fitter as control_fitter
+        return control_fitter(name)
     if name == "udfs":
         from DAG_search import dag_search
         source = Path(dag_search.__file__).resolve().parent.parent
