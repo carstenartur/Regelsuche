@@ -90,13 +90,7 @@ public final class ActiveEquationExperiments {
         var targets = new ArrayList<Double>(Arrays.stream(initialTargets).boxed().toList());
         var equations = fit(points, targets, options);
         var offers = List.copyOf(menu);
-        var remaining = new ArrayList<Integer>(offers.size());
-        for (int index = 0; index < offers.size(); index++) {
-            if (offers.get(index).inputs.length != equations.featureCount()) {
-                throw new IllegalArgumentException("menu dimension differs from training data");
-            }
-            remaining.add(index);
-        }
+        var remaining = menuIndices(offers, equations.featureCount());
         var noise = new RepeatNoise();
         for (int i = 0; i < points.size(); i++) noise.add(points.get(i), targets.get(i));
         var rounds = new ArrayList<Round>();
@@ -107,37 +101,13 @@ public final class ActiveEquationExperiments {
             remaining.removeIf(index -> offers.get(index).cost > left);
             if (remaining.isEmpty()) break;
             double sd = noise.sd();
-            int chosen = remaining.get(random.nextInt(remaining.size()));
-            Optional<DiscriminatingMeasurement> forecast = Optional.empty();
-            double bestGain = 0;
-            if (options.policy == Policy.DISAGREEMENT_PER_COST) {
-                for (int index : remaining) {
-                    var offered = offers.get(index);
-                    var proposal = singleForecast(equations, offered, sd, options);
-                    if (proposal.isEmpty()) continue;
-                    var p = proposal.orElseThrow();
-                    double gain = (double) (p.predictions().size() - p.worstCaseRemaining()) / offered.cost;
-                    if (gain > bestGain) {
-                        chosen = index;
-                        forecast = proposal;
-                        bestGain = gain;
-                    }
-                }
-            }
-            Offer offer = offers.get(chosen);
-            if (forecast.isEmpty()) forecast = singleForecast(equations, offer, sd, options);
-            OptionalDouble prediction = OptionalDouble.empty();
-            if (tolerance.isPresent() && !equations.ranked().isEmpty()) {
-                var leader = equations.ranked().getFirst();
-                if (Math.max(leader.interiorNmse(), leader.edgeNmse()) <= options.validationNmse) {
-                    double value = leader.model().predict(offer.inputs());
-                    if (Double.isFinite(value)) prediction = OptionalDouble.of(value);
-                }
-            }
+            var choice = chooseOffer(equations, offers, remaining, sd, options, random);
+            var offer = offers.get(choice.index());
+            var prediction = confirmationForecast(equations, offer, options, tolerance);
             double observed = observe.applyAsDouble(offer);
             if (!Double.isFinite(observed)) throw new IllegalArgumentException("observation must be finite");
-            rounds.add(new Round(chosen, offer.cost, observed, sd, forecast));
-            remaining.remove(Integer.valueOf(chosen));
+            rounds.add(new Round(choice.index(), offer.cost, observed, sd, choice.forecast()));
+            remaining.remove(Integer.valueOf(choice.index()));
             spent += offer.cost;
             if (prediction.isPresent() && Math.abs(observed - prediction.getAsDouble()) <= tolerance.orElseThrow()) {
                 return new ConfirmationResult(new Result(rounds, spent, equations), prediction);
@@ -148,6 +118,52 @@ public final class ActiveEquationExperiments {
             equations = fit(points, targets, options);
         }
         return new ConfirmationResult(new Result(rounds, spent, equations), OptionalDouble.empty());
+    }
+
+    private static ArrayList<Integer> menuIndices(List<Offer> offers, int featureCount) {
+        var indices = new ArrayList<Integer>(offers.size());
+        for (int index = 0; index < offers.size(); index++) {
+            if (offers.get(index).inputs.length != featureCount)
+                throw new IllegalArgumentException("menu dimension differs from training data");
+            indices.add(index);
+        }
+        return indices;
+    }
+
+    private record Choice(int index, Optional<DiscriminatingMeasurement> forecast) {}
+
+    private static Choice chooseOffer(EquationSearchResult equations, List<Offer> offers, List<Integer> remaining,
+                                      double sd, Options options, SplittableRandom random) {
+        // Both policies consume one seeded draw per purchase, including rounds with a separating offer.
+        int fallback = remaining.get(random.nextInt(remaining.size()));
+        if (options.policy == Policy.DISAGREEMENT_PER_COST) {
+            double bestGain = 0;
+            Choice best = null;
+            for (int index : remaining) {
+                var offer = offers.get(index);
+                var forecast = singleForecast(equations, offer, sd, options);
+                if (forecast.isEmpty()) continue;
+                var measurement = forecast.orElseThrow();
+                double gain = (double) (measurement.predictions().size() - measurement.worstCaseRemaining()) / offer.cost;
+                if (gain > bestGain) {
+                    best = new Choice(index, forecast);
+                    bestGain = gain;
+                }
+            }
+            if (best != null) return best;
+        }
+        return new Choice(fallback, singleForecast(equations, offers.get(fallback), sd, options));
+    }
+
+    private static OptionalDouble confirmationForecast(EquationSearchResult equations, Offer offer,
+                                                       Options options, OptionalDouble tolerance) {
+        if (tolerance.isEmpty() || equations.ranked().isEmpty()) return OptionalDouble.empty();
+        var leader = equations.ranked().getFirst();
+        if (Math.max(leader.interiorNmse(), leader.edgeNmse()) <= options.validationNmse) {
+            double value = leader.model().predict(offer.inputs());
+            if (Double.isFinite(value)) return OptionalDouble.of(value);
+        }
+        return OptionalDouble.empty();
     }
 
     private static Optional<DiscriminatingMeasurement> singleForecast(EquationSearchResult equations, Offer offer,
