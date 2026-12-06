@@ -65,8 +65,8 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
 
     public EquationSearchOptions {
         structures = Set.copyOf(structures);
-        transferSources = List.copyOf(transferSources);
         if (transferSources.size() > 16) throw new IllegalArgumentException("at most sixteen transfer sources");
+        transferSources = List.copyOf(transferSources);
         if (targetRoundingRadius.isPresent()) {
             double radius = targetRoundingRadius.getAsDouble();
             if (!Double.isFinite(radius) || radius < 0) throw new IllegalArgumentException("invalid target rounding radius");
