@@ -335,7 +335,7 @@ var optionen = EquationSearchOptions.broadSearch();
 var suche = RegelsucheDiscovery.discoverEquationsWithOptions(x, y, optionen);
 var modell = suche.best().orElseThrow().model();
 if (modell.signalComponent().orElse(null) instanceof SignalComponent.Periodic wellen) {
-    for (var ton : wellen.tones()) {
+    for (var ton : modell.tones()) {
         double frequenz = ton.angularFrequency() / (2 * Math.PI);
         double einzelbeitrag = ton.valueAt(neueMessung[wellen.coordinate()]);
         System.out.println(frequenz + " " + ton.amplitude() + " " + ton.phase()

@@ -54,6 +54,13 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - **Befund.** In den acht bestehenden verrauschten Schwebungsversuchen sagt die reguläre Wahl erstmals bei allen acht die zurückgehaltenen Punkte innerhalb und außerhalb des Trainingsbereichs innerhalb der Schwelle voraus. Neue Zeitblöcke verbessern bei bereits angepassten Chemiemodellen die Auswahl, wenn die bisherige Validierung weiterhin berücksichtigt wird. Der Versuch mit nur einer zusätzlichen Messung zeigt im Mittel über die geprüften Chemieaufgaben keinen Vorteil gegenüber einer zufällig angebotenen Messstelle. [Mehrfrequenzsuche und Benchmark](joint-spectral-discovery.md) · [Messplanung und Blockvalidierung](scientific-model-discrimination.md)
 - **Folgerung.** Das Modellwahlverfahren richtet sich nach dem vorgesehenen Einsatz und den tatsächlich verfügbaren unabhängigen Beobachtungen. Für die Wiederentdeckung der Referenzform ist eine zusätzliche symbolische Prüfung erforderlich.
 
+Code und Tests
+
+- [`JointFrequencySearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/JointFrequencySearch.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/JointFrequencySearch.java | final class JointFrequencySearch { -->
+- [`DiscriminatingMeasurement.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/DiscriminatingMeasurement.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/DiscriminatingMeasurement.java | public final class DiscriminatingMeasurement { -->
+- [`ScientificJointSpectrumTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ScientificJointSpectrumTest.java#L11) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ScientificJointSpectrumTest.java | class ScientificJointSpectrumTest { -->
+- [`ScientificPairedComparisonTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ScientificPairedComparisonTest.java#L22) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ScientificPairedComparisonTest.java | class ScientificPairedComparisonTest { -->
+
 ### Gekoppelte Terme und gemeinsame Faktoren
 
 - **Hypothese.** Für Wechselwirkungen können wenige Produkte einer Eingangsgröße mit einer Funktion einer anderen Größe genügen. Bei einer gemeinsamen Amplitude kann die Division durch eine Messgröße eine unbekannte Frequenz sichtbar machen. Potenzbeziehungen können nach dem Quadrieren der Zielgröße einfacher werden.
