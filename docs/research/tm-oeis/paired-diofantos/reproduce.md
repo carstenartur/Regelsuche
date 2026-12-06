@@ -30,3 +30,10 @@ python "$study/compare.py" fit diofantos "$OUT/eight/inputs.tsv" "$OUT/eight/dio
 python "$study/compare.py" fit implicit "$OUT/eight/inputs.tsv" "$OUT/eight/implicit.tsv" --core "$CORE" --seconds 30 --classpath "$OUT/classes:$cp"
 python "$study/compare.py" score "$OUT/eight/answers.tsv" "$OUT/eight/results.tsv" "$OUT/eight/sdk.tsv" "$OUT/eight/dio.tsv" "$OUT/eight/implicit.tsv"
 ```
+
+Die nach Abschluss des Fünfsekundenvergleichs ausgeführte Diagnose berechnet für die zwei exklusiven Treffer weitere 128 Glieder und vergleicht sie mit der anschließend herangezogenen Katalogdefinition.
+
+```bash
+python "$study/digits.py" "$OUT/panel" "$DIO" "$OUT/digits.tsv" --classpath "$OUT/classes:$cp"
+cmp "$OUT/digits.tsv" "$study/digits.tsv"
+```
