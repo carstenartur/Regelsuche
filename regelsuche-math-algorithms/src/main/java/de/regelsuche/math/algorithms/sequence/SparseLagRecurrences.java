@@ -82,9 +82,13 @@ public final class SparseLagRecurrences {
         return parts[1].signum() == 0 ? Optional.of(budget.check(parts[0])) : Optional.empty();
     }
 
-    record Candidate(Relation relation, long next, List<BigInteger> seeds) implements SequenceGenerators.Law {
+    record Candidate(Relation relation, int first, long next, List<BigInteger> seeds) implements SequenceGenerators.Law {
         public SequenceGenerators.Family family() { return SequenceGenerators.Family.SPARSE_IMPLICIT; }
         public String description() { return relation.toString(); }
+
+        public Optional<String> lodaProgram(List<BigInteger> observed) {
+            return SparseLagLoda.export(relation, first, observed.subList(0, relation.order()));
+        }
 
         public List<BigInteger> generate(long start, int count, BigInteger previous, GeneratorBudget budget) {
             var window = new ArrayList<>(seeds);
@@ -208,6 +212,6 @@ public final class SparseLagRecurrences {
             var next = relation.predict((long) first + i, training.subList(i-order, i), budget);
             if (next.isEmpty() || !next.get().equals(training.get(i))) return;
         }
-        result.add(new Candidate(relation, (long) first + training.size(), List.copyOf(training.subList(training.size()-order, training.size()))));
+        result.add(new Candidate(relation, first, (long) first + training.size(), List.copyOf(training.subList(training.size()-order, training.size()))));
     }
 }

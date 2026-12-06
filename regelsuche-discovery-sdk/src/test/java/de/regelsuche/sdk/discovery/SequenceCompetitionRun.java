@@ -62,13 +62,7 @@ public final class SequenceCompetitionRun {
     }
 
     private static void writeProgram(SequenceDiscovery.Result fit, Path output) throws java.io.IOException {
-        var forecast = fit.forecast(10);
-        var program = fit.lodaProgram().filter(p -> forecast.decision() == SequenceDiscovery.Decision.RECURRENCE);
-        if (forecast.decision() == SequenceDiscovery.Decision.GENERATOR_AGREEMENT) {
-            program = fit.generators().attempts().stream().flatMap(a -> a.models().stream())
-                    .filter(m -> m.forecast(10).values().equals(forecast.values()))
-                    .flatMap(m -> m.lodaProgram().stream()).findFirst();
-        }
+        var program = fit.lodaProgramForForecast(10);
         if (program.isPresent()) Files.writeString(output, program.orElseThrow());
     }
 

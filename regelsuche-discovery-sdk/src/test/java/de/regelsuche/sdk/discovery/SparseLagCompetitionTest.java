@@ -3,9 +3,14 @@ package de.regelsuche.sdk.discovery;
 import de.regelsuche.math.algorithms.sequence.PolynomialRecurrences;
 import de.regelsuche.math.algorithms.sequence.SequenceGenerators;
 import java.math.BigInteger;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.junit.jupiter.api.io.TempDir;
 import static org.junit.jupiter.api.Assertions.*;
 
 class SparseLagCompetitionTest {
@@ -30,6 +35,39 @@ class SparseLagCompetitionTest {
         damaged.set(23, damaged.get(23).add(BigInteger.ONE));
         assertTrue(fit(damaged).generators().attempts().getLast().models().isEmpty());
         assertTrue(fit(damaged.subList(0, 24)).generators().attempts().getLast().models().isEmpty());
+    }
+
+    @Test
+    @EnabledIfEnvironmentVariable(named = "LODA_BIN", matches = ".+")
+    void nativeDanaScottExportMatchesIndependentLinearRecurrence(@TempDir Path directory) throws Exception {
+        var reference = danaScott(128);
+        var code = danaScottExport(reference);
+        var path = Files.writeString(directory.resolve("dana.asm"), code);
+        var process = new ProcessBuilder(System.getenv("LODA_BIN"), "eval", path.toString(), "-b", "-t", Integer.toString(reference.size()),
+                "-l", "error").redirectErrorStream(true).start();
+        var rows = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8).lines().toList();
+        assertEquals(0, process.waitFor(), rows::toString);
+        assertEquals(reference.size(), rows.size());
+        for (int i = 0; i < reference.size(); i++) assertEquals(i + " " + reference.get(i), rows.get(i));
+    }
+
+    // A separate ninth-order linear law recorded in OEIS A048736 supplies the reference values.
+    private static List<BigInteger> danaScott(int count) {
+        var terms = new ArrayList<>(List.of(1,1,1,1,2,3,5,13,22).stream().map(BigInteger::valueOf).toList());
+        for (int i = terms.size(); i < count; i++)
+            terms.add(terms.get(i-3).subtract(terms.get(i-6)).multiply(BigInteger.TEN).add(terms.get(i-9)));
+        return terms;
+    }
+
+    private static String danaScottExport(List<BigInteger> reference) {
+        var fit = SequenceDiscovery.discover(0, reference.subList(0, 25), RECURRENCES, GENERATORS.withSparseImplicitRecurrences());
+        return fit.lodaProgramForForecast(10).orElseThrow();
+    }
+
+    /** Write the learned program for a separate native comparison with the pinned catalogue program. */
+    public static void main(String[] args) throws Exception {
+        if (args.length != 1) throw new IllegalArgumentException("output.asm");
+        Files.writeString(Path.of(args[0]), danaScottExport(danaScott(35)));
     }
 
     private static SequenceDiscovery.Result fit(List<BigInteger> prefix) {
