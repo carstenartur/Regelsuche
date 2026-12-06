@@ -1,5 +1,7 @@
 # Einfache Parameter als konkurrierende Messgesetze
 
+Die Zahlen unten gehören zum beschriebenen Versuch. Den Vergleich des breiten Profils vom 6. Dezember mit der anschließenden zuschaltbaren Sucherweiterung enthält der [Bericht zur Koordinatensuche](composed-coordinate-laws.md).
+
 Eine frei geschätzte Potenz von 0,4999997 kann zu Messungen einer Quadratwurzel passen. Aus demselben Fit kann der mathematische Kern ein zweites Modell mit dem Exponenten 1/2 ableiten. Das Discovery-SDK bietet diese Prüfung über `withSimpleConstants()` an. Sie ist im breiten Suchprofil aktiv. Die Rangliste enthält weiterhin die frei angepasste Hypothese. `result.validatedSimpleConstants()` enthält die neue Formel, wenn sie sich auf beiden zurückgehaltenen Trainingsgruppen bewährt. Dann liefert auch `result.relativeErrorSelection()` diese Variante.
 
 ## Numerischer Vergleich und algebraische Identität

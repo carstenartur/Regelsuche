@@ -54,3 +54,8 @@
 
 # Original JMH captures and producer reports are byte-addressed CI artifacts.
 /regelsuche-quality/src/test/resources/jmh-ci/**/*.json -text
+
+# The external SDK study verifies original fixture and preregistration digests.
+/docs/research/external-source-validation/protocol.md text eol=lf
+/regelsuche-discovery-sdk/src/test/resources/zenodo23121777/time-displacement.tsv text eol=lf
+/regelsuche-optimization-sdk/src/test/resources/mathrepo-sos/gram.tsv text eol=lf

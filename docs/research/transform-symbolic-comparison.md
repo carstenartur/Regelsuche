@@ -1,5 +1,7 @@
 # Symbolischer Vergleich von Regelsuche und PySR auf LSR-Transform
 
+Der [Nachlauf auf denselben 111 Aufgaben](source-qualified-comparison/README.md) verwendet für beide Systeme dieselbe Auswahlregel, berichtet die Rechenzeit und prüft die beiden SDK-Hypothesen getrennt. Die Zahlen unten beziehen sich auf den früheren Suchstand.
+
 Zwei Verfahren erhalten dieselben anonymisierten numerischen Eingangsspalten, Trainingsziele und Validierungszeilen. Für jede der 111 umgestellten Physikgleichungen bestimmt jedes Verfahren genau eine Formel. Danach wird geprüft, wie gut die Formel neue Messwerte vorhersagt und ob sich ihre Beziehung zur veröffentlichten Referenz algebraisch nachweisen lässt.
 
 | Auswahl auf 111 Transform-Aufgaben | Extern numerisch bestanden | Exakte Identität | Zusätzlich proportional | Algebraisch widerlegte Proportionalität | Numerisches Gegenbeispiel | Ungeklärt |
