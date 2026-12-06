@@ -82,6 +82,49 @@ class ExprValueArenaTest {
         }
     }
 
+    @Test void canonicalFootprintExcludesUnreachableAcIntermediatesAndOtherValues() {
+        try (var arena = new ExprValueArena(20); var other = new ExprValueArena(20)) {
+            arena.intern(new VariableExpr("unrelatedBefore"));
+            var root = arena.intern(parser.parseTerm("a+(b+c)"));
+            arena.intern(new VariableExpr("unrelatedAfter"));
+            var reordered = other.intern(parser.parseTerm("(c+a)+b"));
+            var expected = new ExprValueArena.Footprint(4, 78);
+            assertEquals(expected, arena.reachableFootprint(root));
+            assertEquals(expected, other.reachableFootprint(reordered));
+            assertTrue(arena.structuralBytes() > expected.structuralBytes());
+            assertEquals(0, arena.digestComputations());
+            assertEquals(0, other.digestComputations());
+            assertThrows(IllegalArgumentException.class, () -> arena.reachableFootprint(reordered));
+        }
+    }
+
+    @Test void canonicalFootprintRetainsAcMultiplicityAndOrderedEdgesWithoutDoubleCounting() {
+        try (var arena = new ExprValueArena(20)) {
+            assertEquals(new ExprValueArena.Footprint(2, 34),
+                arena.reachableFootprint(arena.intern(parser.parseTerm("x+x+x"))));
+            assertEquals(new ExprValueArena.Footprint(2, 40),
+                arena.reachableFootprint(arena.intern(parser.parseTerm("f(x,x,x)"))));
+            assertEquals(new ExprValueArena.Footprint(2, 34),
+                arena.reachableFootprint(arena.intern(parser.parseTerm("x^x"))));
+            assertEquals(arena.reachableFootprint(arena.intern(parser.parseTerm("1"))),
+                arena.reachableFootprint(arena.intern(parser.parseTerm("4-3"))));
+        }
+    }
+
+    @Test void canonicalFootprintHandlesDeepSharingAndClosedOwners() {
+        Expr expression = new VariableExpr("x");
+        for (int level = 0; level < 4000; level++)
+            expression = new BinaryExpr(expression, BinaryOperator.POW, expression);
+        try (var arena = new ExprValueArena(4001)) {
+            var root = arena.intern(expression);
+            assertEquals(new ExprValueArena.Footprint(4001, 80_014),
+                arena.reachableFootprint(root));
+            assertEquals(0, arena.digestComputations());
+            arena.close();
+            assertThrows(IllegalStateException.class, () -> arena.reachableFootprint(root));
+        }
+    }
+
     @Test void projectedPositionsKeepExactSourceGroupingAndSelectIndependentRewrites() {
         var parsed = parser.parseExactTerm("pair((x + 1.00), (1 + x))");
         var source = (FunctionExpr) parsed.expression();
