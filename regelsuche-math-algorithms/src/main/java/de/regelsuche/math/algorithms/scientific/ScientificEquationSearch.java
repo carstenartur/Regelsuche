@@ -137,7 +137,11 @@ public final class ScientificEquationSearch {
             candidates.add(source);
         }
         if (structures.contains(EquationSearchOptions.Structure.RESIDUAL_REFINEMENT)) {
-            candidates.addAll(ResidualEquationSearch.fit(fitX, fitY, candidates, source));
+            // A previously learned shape can explain a new response after a correction,
+            // even when its uncorrected fit ranks behind freshly fitted target models.
+            EquationModel residualSource = source != null ? source
+                    : options.prior().flatMap(EquationSearchResult::best).map(RankedEquation::model).orElse(null);
+            candidates.addAll(ResidualEquationSearch.fit(fitX, fitY, candidates, residualSource));
         }
         var ranked = ModelValidation.rank(candidates, x, y, folds[1], folds[2]);
         var simple = structures.contains(EquationSearchOptions.Structure.SIMPLE_CONSTANTS)
@@ -167,6 +171,9 @@ public final class ScientificEquationSearch {
 
     private static void addStructuralCandidates(double[][] fitX, double[] fitY,
             Set<EquationSearchOptions.Structure> structures, List<EquationModel> candidates) {
+        if (structures.contains(EquationSearchOptions.Structure.COMPOSED_COORDINATE_LAWS)) {
+            candidates.addAll(ComposedCoordinateSearch.fit(fitX, fitY));
+        }
         if (structures.contains(EquationSearchOptions.Structure.JOINT_FREQUENCIES)) {
             candidates.addAll(JointFrequencySearch.fit(fitX, fitY));
         }

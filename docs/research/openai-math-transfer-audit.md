@@ -7,6 +7,10 @@ Dieser Audit vergleicht den Katalog und gezielt ausgewählte Quellen mit dem
 Er ist keine Einzelprüfung aller Manuskripte und keine Behauptung, alle
 möglichen Anwendungen der Sammlung ausgeschöpft zu haben.
 
+## Nachführung vom 6. Dezember 2026
+
+Der [Quellstand 231fff3d](https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/README.md) umfasst 736 Manuskripte in 376 Familien. Gegenüber dem zuletzt erfassten Stand mit 730 Manuskripten in 375 Familien sind sechs Arbeiten zur [Familie 381 über exotische Vierersphären](https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/history.md) hinzugekommen. Der Katalog weist eine Lean-Formalisierung der Existenzaussage aus. Für einen Transfer dieser Topologiearbeiten ins SDK fehlt bisher ein Verbraucher mit prüfbarem Ein- und Ausgabevertrag. Die Implementierung ist zurückgestellt. Eine neue Anwendung oder ein konkret wiederverwendbarer endlicher Prüfschritt wäre Anlass zur erneuten Prüfung.
+
 ## Referenz und Beweisumfang
 
 Die Referenz des Erstaudits ist
