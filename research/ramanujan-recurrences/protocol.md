@@ -1,0 +1,8 @@
+# Ramanujan Challenge, Aufgabe 2.1
+
+Grundlage ist der [Originaltext, Abschnitt 2.1](https://arxiv.org/html/2607.09721v1#S2.SS1). Die Autoren geben die Teilnenner und Teilzähler des Kettenbruchs und den behaupteten Grenzwert vor.
+
+* Der allgemeine Java-Prüfer erhält ausschließlich die ganzzahligen Koeffizienten von zwei Polynomen. Er sucht eine einheitliche Kontraktionsschranke für den Abstand aufeinanderfolgender Konvergenten. Ein positiver Befund muss rational geschachtelte Intervalle und Konvergenz für beliebige Tiefe begründen. Als zweite Quelle für die mathematischen Begriffe dient [DLMF §1.12](https://dlmf.nist.gov/1.12).
+* Ein separater Test berechnet die endlichen Kettenbrüche rückwärts mit rationaler Division. Er vergleicht die Endpunkte in den Tiefen 1 bis 40. Der exakte Breitenvergleich prüft jede erreichte Verkleinerung. Eine zweite gültige Familie, ein Vorzeichenwechsel und eine Singularität dienen als Kontrollen.
+* Die anonyme Suche erhält nur die ersten 40 ganzzahligen Zähler und Nenner als zwei getrennte Reihen mit Startindex 0. Sie darf Ordnung bis 2 und Indexgrad bis 6 bei höchstens 100 Millionen Arbeitsschritten suchen. Die 8 folgenden Werte jeder Reihe bleiben bis zur Festlegung des Modells zurückgehalten. Die reguläre Suche mit konstanten Koeffizienten dient als Vergleich. Für eine unbeschränkte algebraische Bestätigung der gefundenen Rekurrenz müssen ihre drei Koeffizientenpolynome auch symbolisch zu den beiden vorgegebenen Polynomen passen.
+* Ob der Grenzwert gleich dem behaupteten Ausdruck mit π ist, bleibt eine eigene analytische Beweisaufgabe. Die Zielkonstante ist keine Eingabe des Prüfers oder der Rekurrenzsuche.

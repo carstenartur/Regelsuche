@@ -1,5 +1,7 @@
 # Welche Gesetze gewinnt die Suche über verschachtelte Messgrößen?
 
+Die Zahlen unten gehören zum beschriebenen Versuch. Den Vergleich des breiten Profils vom 6. Dezember mit der anschließenden zuschaltbaren Sucherweiterung enthält der [Bericht zur Koordinatensuche](composed-coordinate-laws.md).
+
 Die breite Suche des Java-SDK baut aus anonymen Messspalten neue Koordinaten. Zunächst prüft sie Funktionen einer Summe, Differenz, eines Produkts oder eines Quotienten. Eine weitere arithmetische Operation kann eine dritte Spalte einbeziehen. Die inneren Ausdrücke müssen für sich genommen die Zielgröße noch nicht vorhersagen. Der mathematische Kern testet eine additive Antwort auf die Koordinate und ein Produkt mit variablen Faktoren. Für eine kleine Zahl von Koordinaten schätzt er eine freie Kreisfrequenz samt Sinus- und Kosinuskomponenten.
 
 Für die Strukturvorauswahl werden höchstens 48 Zeilen des Anpassungsteils verwendet. Je zwölf Vorschläge für additive und multiplikative Formen gehen in den vollständigen Fit. Bis zu drei Koordinaten mit glattem Verlauf nach Sortierung kommen zur Frequenzanpassung. Die Suche unterstützt zwei bis acht Eingänge und benötigt mindestens 20 Anpassungszeilen. Nach der Modellerzeugung entscheiden die beiden zurückgehaltenen Trainingsmengen über die vollständigen Formeln.

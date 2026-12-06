@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ComposedCoordinateSearch.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ComposedCoordinateSearch.java</span></div><h1>ComposedCoordinateSearch.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import de.regelsuche.math.algorithms.scientific.CoordinateDictionary.Column;
+
+/** Fits m(x) L(a + b u(x) + c v(x)) using transformations of anonymous fitting observations. */
+final class ComposedCoordinateSearch {
+    private static final int SCREEN_ROWS = 48;
+    private static final int MAX_REFITS = 16;
+    private static final double MIN_GAIN = .985;
+    private static final double ROUND_OFF = 1e-12;
+    private final List&lt;Column&gt; columns;
+<span class="fc" id="L17">    private final Map&lt;Integer, double[]&gt; correlations = new HashMap&lt;&gt;();</span>
+    private final ArrayList&lt;Hypothesis&gt; shortlist;
+
+<span class="nc" id="L20">    private record Hypothesis(ScientificFormula factor, CoordinateResponse link, int first, int second, double merit) {}</span>
+
+<span class="fc" id="L22">    private ComposedCoordinateSearch(List&lt;Column&gt; columns, ArrayList&lt;Hypothesis&gt; shortlist) {</span>
+<span class="fc" id="L23">        this.columns = columns;</span>
+<span class="fc" id="L24">        this.shortlist = shortlist;</span>
+<span class="fc" id="L25">    }</span>
+
+    static List&lt;EquationModel&gt; fit(double[][] x, double[] y) {
+<span class="pc bpc" id="L28" title="1 of 4 branches missed.">        if (y.length &lt; 36 || x[0].length &gt; 8) return List.of();</span>
+<span class="fc" id="L29">        int count = Math.min(SCREEN_ROWS, x.length);</span>
+<span class="fc" id="L30">        double[][] rows = new double[count][];</span>
+<span class="fc" id="L31">        double[] response = new double[count];</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">        for (int i = 0; i &lt; count; i++) {</span>
+<span class="fc" id="L33">            int index = i * (x.length - 1) / (count - 1);</span>
+<span class="fc" id="L34">            rows[i] = x[index];</span>
+<span class="fc" id="L35">            response[i] = y[index];</span>
+        }
+<span class="fc" id="L37">        var dictionary = new CoordinateDictionary(rows);</span>
+<span class="fc" id="L38">        var search = new ComposedCoordinateSearch(dictionary.columns(), new ArrayList&lt;&gt;());</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">        for (var factor : dictionary.factors()) {</span>
+<span class="fc" id="L40">            double[] values = CoordinateDictionary.values(factor, rows);</span>
+<span class="fc" id="L41">            search.screenFactor(factor, values, response);</span>
+<span class="fc" id="L42">        }</span>
+<span class="fc" id="L43">        var models = new ArrayList&lt;EquationModel&gt;();</span>
+<span class="pc bpc" id="L44" title="1 of 2 branches missed.">        for (var hypothesis : search.shortlist) {</span>
+<span class="nc" id="L45">            var model = search.refit(hypothesis, x, y);</span>
+<span class="nc bnc" id="L46" title="All 2 branches missed.">            if (model != null) models.add(model);</span>
+<span class="nc" id="L47">        }</span>
+<span class="fc" id="L48">        return models;</span>
+    }
+
+    private void screenFactor(ScientificFormula factor, double[] values, double[] response) {
+<span class="fc" id="L52">        var rows = CoordinateFactorRows.from(response, values);</span>
+<span class="fc bfc" id="L53" title="All 2 branches covered.">        if (rows == null) return;</span>
+<span class="pc bpc" id="L54" title="1 of 2 branches missed.">        var local = rows.complete() ? this : restrictDirections(rows);</span>
+<span class="fc" id="L55">        double[] observed = rows.select(response);</span>
+<span class="fc" id="L56">        double[] multipliers = rows.select(values);</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">        for (var link : CoordinateResponse.values()) {</span>
+<span class="fc" id="L58">            var target = link.transform(observed, multipliers);</span>
+<span class="pc bpc" id="L59" title="1 of 4 branches missed.">            if (target != null &amp;&amp; CoordinateDictionary.unitDirection(target.values())) {</span>
+<span class="fc" id="L60">                local.screen(factor, link, target.values());</span>
+            }
+        }
+<span class="fc" id="L63">    }</span>
+
+    private ComposedCoordinateSearch restrictDirections(CoordinateFactorRows rows) {
+<span class="nc" id="L66">        var restricted = new ArrayList&lt;Column&gt;(columns.size());</span>
+<span class="nc bnc" id="L67" title="All 2 branches missed.">        for (Column column : columns) {</span>
+<span class="nc" id="L68">            double[] direction = rows.select(column.direction());</span>
+<span class="nc bnc" id="L69" title="All 2 branches missed.">            if (!CoordinateDictionary.unitDirection(direction)) java.util.Arrays.fill(direction, 0);</span>
+<span class="nc" id="L70">            restricted.add(new Column(column.formula(), direction));</span>
+<span class="nc" id="L71">        }</span>
+<span class="nc" id="L72">        return new ComposedCoordinateSearch(restricted, shortlist);</span>
+    }
+
+    private void screen(ScientificFormula factor, CoordinateResponse link, double[] response) {
+<span class="fc" id="L76">        double[] strength = new double[columns.size()];</span>
+<span class="fc" id="L77">        int first = -1;</span>
+<span class="fc" id="L78">        double best = 0;</span>
+<span class="pc bpc" id="L79" title="1 of 2 branches missed.">        for (int i = 0; i &lt; strength.length; i++) {</span>
+<span class="nc" id="L80">            strength[i] = CoordinateDictionary.dot(columns.get(i).direction(), response);</span>
+<span class="nc" id="L81">            double gain = strength[i] * strength[i];</span>
+<span class="nc bnc" id="L82" title="All 2 branches missed.">            if (gain &gt; best) {</span>
+<span class="nc" id="L83">                best = gain;</span>
+<span class="nc" id="L84">                first = i;</span>
+            }
+        }
+<span class="pc bpc" id="L87" title="1 of 2 branches missed.">        if (first &lt; 0) return;</span>
+<span class="nc" id="L88">        offer(factor, link, first, -1, best);</span>
+<span class="nc bnc" id="L89" title="All 2 branches missed.">        if (best &gt;= 1 - ROUND_OFF) return;</span>
+<span class="nc" id="L90">        double[] correlation = correlations.computeIfAbsent(first, this::columnCorrelations);</span>
+<span class="nc" id="L91">        int second = -1;</span>
+<span class="nc" id="L92">        double pairGain = best;</span>
+<span class="nc bnc" id="L93" title="All 2 branches missed.">        for (int i = 0; i &lt; strength.length; i++) {</span>
+<span class="nc" id="L94">            double remainder = 1 - correlation[i] * correlation[i];</span>
+<span class="nc bnc" id="L95" title="All 2 branches missed.">            if (remainder &lt; 1e-9) continue;</span>
+<span class="nc" id="L96">            double partial = strength[i] - correlation[i] * strength[first];</span>
+<span class="nc" id="L97">            double gain = best + partial * partial / remainder;</span>
+<span class="nc bnc" id="L98" title="All 2 branches missed.">            if (gain &gt; pairGain) {</span>
+<span class="nc" id="L99">                pairGain = gain;</span>
+<span class="nc" id="L100">                second = i;</span>
+            }
+        }
+<span class="nc bnc" id="L103" title="All 2 branches missed.">        if (second &gt;= 0) offer(factor, link, first, second, pairGain);</span>
+<span class="nc" id="L104">    }</span>
+
+    private double[] columnCorrelations(int index) {
+<span class="nc" id="L107">        double[] values = new double[columns.size()];</span>
+<span class="nc bnc" id="L108" title="All 2 branches missed.">        for (int i = 0; i &lt; values.length; i++) {</span>
+<span class="nc" id="L109">            values[i] = CoordinateDictionary.dot(columns.get(index).direction(), columns.get(i).direction());</span>
+        }
+<span class="nc" id="L111">        return values;</span>
+    }
+
+    private void offer(ScientificFormula factor, CoordinateResponse link, int first, int second, double gain) {
+<span class="nc bnc" id="L115" title="All 2 branches missed.">        if (gain &lt; MIN_GAIN) return;</span>
+<span class="nc" id="L116">        int operations = factor.operationCount() + columns.get(first).formula().operationCount();</span>
+<span class="nc bnc" id="L117" title="All 2 branches missed.">        if (second &gt;= 0) operations += 2 + columns.get(second).formula().operationCount();</span>
+<span class="nc" id="L118">        double merit = Math.min(1, gain) - ROUND_OFF * operations;</span>
+<span class="nc bnc" id="L119" title="All 4 branches missed.">        if (shortlist.size() == MAX_REFITS &amp;&amp; merit &lt;= shortlist.getLast().merit()) return;</span>
+<span class="nc" id="L120">        shortlist.add(new Hypothesis(factor, link, first, second, merit));</span>
+<span class="nc" id="L121">        shortlist.sort(Comparator.comparingDouble(Hypothesis::merit).reversed());</span>
+<span class="nc bnc" id="L122" title="All 2 branches missed.">        if (shortlist.size() &gt; MAX_REFITS) shortlist.removeLast();</span>
+<span class="nc" id="L123">    }</span>
+
+    private EquationModel refit(Hypothesis hypothesis, double[][] x, double[] y) {
+<span class="nc" id="L126">        double[] factor = CoordinateDictionary.values(hypothesis.factor(), x);</span>
+<span class="nc" id="L127">        var rows = CoordinateFactorRows.from(y, factor);</span>
+<span class="nc bnc" id="L128" title="All 2 branches missed.">        if (rows == null) return null;</span>
+<span class="nc" id="L129">        var target = hypothesis.link().transform(rows.select(y), rows.select(factor));</span>
+<span class="nc bnc" id="L130" title="All 2 branches missed.">        if (target == null) return null;</span>
+<span class="nc" id="L131">        var first = columns.get(hypothesis.first()).formula();</span>
+<span class="nc bnc" id="L132" title="All 2 branches missed.">        var terms = hypothesis.second() &lt; 0 ? List.of(first) : List.of(first, columns.get(hypothesis.second()).formula());</span>
+<span class="nc" id="L133">        double[][] values = new double[terms.size()][];</span>
+<span class="nc bnc" id="L134" title="All 2 branches missed.">        for (int i = 0; i &lt; terms.size(); i++) {</span>
+<span class="nc" id="L135">            values[i] = CoordinateDictionary.values(terms.get(i), x);</span>
+<span class="nc bnc" id="L136" title="All 2 branches missed.">            if (values[i] == null) return null;</span>
+<span class="nc" id="L137">            values[i] = rows.select(values[i]);</span>
+        }
+<span class="nc" id="L139">        var fit = ResidualSpectrumSearch.profile(values, target.values(), new double[0]);</span>
+<span class="nc bnc" id="L140" title="All 2 branches missed.">        if (!Double.isFinite(fit.intercept())) return null;</span>
+<span class="nc" id="L141">        ScientificFormula inner = ScientificFormula.literal(fit.intercept());</span>
+<span class="nc bnc" id="L142" title="All 2 branches missed.">        for (int i = 0; i &lt; terms.size(); i++) {</span>
+<span class="nc" id="L143">            double weight = fit.slopes()[i];</span>
+<span class="nc bnc" id="L144" title="All 4 branches missed.">            if (!Double.isFinite(weight) || weight == 0) return null;</span>
+<span class="nc" id="L145">            inner = inner.add(ScientificFormula.literal(weight).multiply(terms.get(i)));</span>
+        }
+<span class="nc" id="L147">        var formula = hypothesis.factor().multiply(hypothesis.link().restore(inner, target.sign()));</span>
+<span class="nc bnc" id="L148" title="All 2 branches missed.">        if (CoordinateDictionary.values(formula, x) == null) return null;</span>
+<span class="nc" id="L149">        return new EquationModel(&quot;composed_coordinate&quot;, formula.expression(), formula.operationCount() + 1, terms.size() + 1, formula);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

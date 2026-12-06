@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>PolynomialContinuedFraction.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.sequence</a> &gt; <span class="el_source">PolynomialContinuedFraction.java</span></div><h1>PolynomialContinuedFraction.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.sequence;
+
+import de.regelsuche.scalar.ExactRational;
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.IntFunction;
+
+/** Sufficient exact convergence test for a0 + b1/(a1 + b2/(a2 + ...)). */
+public final class PolynomialContinuedFraction {
+    private static final int MAX_DEGREE = 16;
+    private static final int MAX_COEFFICIENT_BITS = 512;
+    public static final int MAX_ENCLOSURE_DEPTH = 256;
+
+    private PolynomialContinuedFraction() {
+    }
+
+    /**
+     * Both integer polynomials are given in ascending powers of the index. For n &gt;= 1
+     * the partial denominators must have one sign and the partial numerators must be
+     * positive. Nonnegative forward differences certify these inequalities on every
+     * positive integer. An empty result means that this sufficient test did not apply.
+     */
+    public static Optional&lt;Convergence&gt; proveConvergence(List&lt;BigInteger&gt; partialDenominators,
+                                                         List&lt;BigInteger&gt; partialNumerators) {
+<span class="nc" id="L28">        var a = polynomial(partialDenominators);</span>
+<span class="nc" id="L29">        var b = polynomial(partialNumerators);</span>
+<span class="nc" id="L30">        var aDifferences = differences(a.size() - 1, n -&gt; evaluate(a, n));</span>
+<span class="nc" id="L31">        int sign = aDifferences.getFirst().signum();</span>
+<span class="nc bnc" id="L32" title="All 2 branches missed.">        if (!positiveOnPositiveIntegers(aDifferences, sign)</span>
+<span class="nc bnc" id="L33" title="All 2 branches missed.">                || !positiveOnPositiveIntegers(differences(b.size() - 1, n -&gt; evaluate(b, n)), 1)) {</span>
+<span class="nc" id="L34">            return Optional.empty();</span>
+        }
+<span class="nc" id="L36">        int degree = Math.max(2 * (a.size() - 1), b.size() - 1);</span>
+<span class="nc" id="L37">        var products = differences(degree, n -&gt; evaluate(a, n).multiply(evaluate(a, n + 1)));</span>
+<span class="nc" id="L38">        var numerators = differences(degree, n -&gt; evaluate(b, n + 1));</span>
+<span class="nc" id="L39">        BigInteger k = contractionCoefficient(products, numerators);</span>
+<span class="nc bnc" id="L40" title="All 2 branches missed.">        return k.signum() &gt; 0 ? Optional.of(new Convergence(a, b, k)) : Optional.empty();</span>
+    }
+
+    /* In the binomial basis at 1, nonnegative coefficients certify pointwise nonnegativity.
+       The first numerator difference is positive, so an upper bound always exists. */
+    private static BigInteger contractionCoefficient(List&lt;BigInteger&gt; products, List&lt;BigInteger&gt; numerators) {
+<span class="nc" id="L46">        BigInteger k = products.getFirst().divide(numerators.getFirst());</span>
+<span class="nc bnc" id="L47" title="All 2 branches missed.">        for (int i = 1; i &lt; products.size(); i++) {</span>
+<span class="nc bnc" id="L48" title="All 4 branches missed.">            if (products.get(i).signum() &lt; 0 || numerators.get(i).signum() &lt; 0) return BigInteger.ZERO;</span>
+<span class="nc bnc" id="L49" title="All 2 branches missed.">            if (numerators.get(i).signum() &gt; 0) k = k.min(products.get(i).divide(numerators.get(i)));</span>
+        }
+<span class="nc" id="L51">        return k;</span>
+    }
+
+    private static boolean positiveOnPositiveIntegers(List&lt;BigInteger&gt; coefficients, int sign) {
+<span class="nc bnc" id="L55" title="All 2 branches missed.">        return coefficients.getFirst().signum() * sign &gt; 0</span>
+<span class="nc bnc" id="L56" title="All 4 branches missed.">                &amp;&amp; coefficients.stream().allMatch(value -&gt; value.signum() * sign &gt;= 0);</span>
+    }
+
+    private static List&lt;BigInteger&gt; polynomial(List&lt;BigInteger&gt; values) {
+<span class="nc bnc" id="L60" title="All 4 branches missed.">        if (values.isEmpty() || values.size() &gt; MAX_DEGREE + 1) {</span>
+<span class="nc" id="L61">            throw new IllegalArgumentException(&quot;supply between 1 and 17 ascending integer coefficients&quot;);</span>
+        }
+<span class="nc" id="L63">        var copy = List.copyOf(values);</span>
+<span class="nc bnc" id="L64" title="All 4 branches missed.">        if (copy.stream().anyMatch(value -&gt; value.abs().bitLength() &gt; MAX_COEFFICIENT_BITS)) {</span>
+<span class="nc" id="L65">            throw new IllegalArgumentException(&quot;continued fraction coefficient exceeds 512 bits&quot;);</span>
+        }
+<span class="nc" id="L67">        return copy;</span>
+    }
+
+    private static BigInteger evaluate(List&lt;BigInteger&gt; polynomial, int n) {
+<span class="nc" id="L71">        BigInteger x = BigInteger.valueOf(n);</span>
+<span class="nc" id="L72">        BigInteger result = BigInteger.ZERO;</span>
+<span class="nc bnc" id="L73" title="All 2 branches missed.">        for (int i = polynomial.size() - 1; i &gt;= 0; i--) {</span>
+<span class="nc" id="L74">            result = result.multiply(x).add(polynomial.get(i));</span>
+        }
+<span class="nc" id="L76">        return result;</span>
+    }
+
+    /* Δ^j f(1) for all j up to the known polynomial degree, exactly. */
+    private static List&lt;BigInteger&gt; differences(int degree, IntFunction&lt;BigInteger&gt; function) {
+<span class="nc" id="L81">        var row = new BigInteger[degree + 1];</span>
+<span class="nc bnc" id="L82" title="All 2 branches missed.">        for (int i = 0; i &lt; row.length; i++) row[i] = function.apply(i + 1);</span>
+<span class="nc" id="L83">        var result = new ArrayList&lt;BigInteger&gt;(row.length);</span>
+<span class="nc bnc" id="L84" title="All 2 branches missed.">        for (int length = row.length; length &gt; 0; length--) {</span>
+<span class="nc" id="L85">            result.add(row[0]);</span>
+<span class="nc bnc" id="L86" title="All 2 branches missed.">            for (int j = 1; j &lt; length; j++) row[j - 1] = row[j].subtract(row[j - 1]);</span>
+        }
+<span class="nc" id="L88">        return result;</span>
+    }
+
+    /** Closed rational interval containing the infinite continued fraction. */
+    public record Enclosure(ExactRational lower, ExactRational upper) {
+<span class="nc" id="L93">        public Enclosure {</span>
+<span class="nc" id="L94">            Objects.requireNonNull(lower, &quot;lower&quot;);</span>
+<span class="nc bnc" id="L95" title="All 2 branches missed.">            if (lower.compareTo(upper) &gt; 0) throw new IllegalArgumentException(&quot;reversed interval&quot;);</span>
+<span class="nc" id="L96">        }</span>
+
+        public ExactRational width() {
+<span class="nc" id="L99">            return upper.subtract(lower);</span>
+        }
+    }
+
+    /** Bound to the exact source polynomials. Instances are only created by the proof check. */
+    public static final class Convergence {
+        private final List&lt;BigInteger&gt; a;
+        private final List&lt;BigInteger&gt; b;
+        private final BigInteger k;
+
+<span class="nc" id="L109">        private Convergence(List&lt;BigInteger&gt; a, List&lt;BigInteger&gt; b, BigInteger k) {</span>
+<span class="nc" id="L110">            this.a = a;</span>
+<span class="nc" id="L111">            this.b = b;</span>
+<span class="nc" id="L112">            this.k = k;</span>
+<span class="nc" id="L113">        }</span>
+
+        /** Every adjacent-convergent interval shrinks by at least this factor in the denominator. */
+        public BigInteger widthDivisor() {
+<span class="nc" id="L117">            return k.add(BigInteger.ONE);</span>
+        }
+
+        /** The convergents at depth-1 and depth enclose the unique limit; depth starts at one. */
+        public Enclosure enclose(int depth) {
+<span class="nc bnc" id="L122" title="All 4 branches missed.">            if (depth &lt; 1 || depth &gt; MAX_ENCLOSURE_DEPTH) {</span>
+<span class="nc" id="L123">                throw new IllegalArgumentException(&quot;continued fraction enclosure depth must be in [1, 256]&quot;);</span>
+            }
+<span class="nc" id="L125">            BigInteger p0 = BigInteger.ONE;</span>
+<span class="nc" id="L126">            BigInteger q0 = BigInteger.ZERO;</span>
+<span class="nc" id="L127">            BigInteger p1 = a.getFirst();</span>
+<span class="nc" id="L128">            BigInteger q1 = BigInteger.ONE;</span>
+<span class="nc bnc" id="L129" title="All 2 branches missed.">            for (int n = 1; n &lt;= depth; n++) {</span>
+<span class="nc" id="L130">                BigInteger an = evaluate(a, n);</span>
+<span class="nc" id="L131">                BigInteger bn = evaluate(b, n);</span>
+<span class="nc" id="L132">                BigInteger p2 = an.multiply(p1).add(bn.multiply(p0));</span>
+<span class="nc" id="L133">                BigInteger q2 = an.multiply(q1).add(bn.multiply(q0));</span>
+<span class="nc" id="L134">                p0 = p1;</span>
+<span class="nc" id="L135">                q0 = q1;</span>
+<span class="nc" id="L136">                p1 = p2;</span>
+<span class="nc" id="L137">                q1 = q2;</span>
+            }
+<span class="nc" id="L139">            var first = new ExactRational(p0, q0);</span>
+<span class="nc" id="L140">            var second = new ExactRational(p1, q1);</span>
+<span class="nc bnc" id="L141" title="All 2 branches missed.">            return first.compareTo(second) &lt;= 0 ? new Enclosure(first, second) : new Enclosure(second, first);</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

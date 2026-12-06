@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>CoordinateResponse.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">CoordinateResponse.java</span></div><h1>CoordinateResponse.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+/** Fixed inverse links linearize an unknown affine combination. A branch is fixed for the whole fit. */
+<span class="fc" id="L4">enum CoordinateResponse {</span>
+<span class="fc" id="L5">    LINEAR, RECIPROCAL, ROOT, INVERSE_ROOT, EXPONENTIAL;</span>
+<span class="fc" id="L6">    record Target(double[] values, int sign) {}</span>
+
+    Target transform(double[] y, double[] factor) {
+<span class="pc bpc" id="L9" title="1 of 2 branches missed.">        if (factor == null) return null;</span>
+<span class="fc" id="L10">        double[] values = new double[y.length];</span>
+<span class="fc" id="L11">        int sign = 0;</span>
+<span class="fc bfc" id="L12" title="All 2 branches covered.">        for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="fc" id="L13">            double v = y[i] / factor[i];</span>
+<span class="fc bfc" id="L14" title="All 2 branches covered.">            if (!Double.isFinite(v)) return null;</span>
+<span class="fc" id="L15">            int branch = (int) Math.signum(v);</span>
+<span class="fc bfc" id="L16" title="All 4 branches covered.">            if (requiresBranch() &amp;&amp; branch != 0) {</span>
+<span class="fc bfc" id="L17" title="All 4 branches covered.">                if (sign != 0 &amp;&amp; sign != branch) return null;</span>
+<span class="fc" id="L18">                sign = branch;</span>
+            }
+<span class="fc bfc" id="L20" title="All 5 branches covered.">            values[i] = switch (this) {</span>
+<span class="fc" id="L21">                case LINEAR -&gt; v;</span>
+<span class="fc" id="L22">                case RECIPROCAL -&gt; 1 / v;</span>
+<span class="fc" id="L23">                case ROOT -&gt; v * v;</span>
+<span class="fc" id="L24">                case INVERSE_ROOT -&gt; (1 / v) * (1 / v);</span>
+<span class="fc" id="L25">                case EXPONENTIAL -&gt; Math.log(Math.abs(v));</span>
+            };
+<span class="fc bfc" id="L27" title="All 2 branches covered.">            if (!Double.isFinite(values[i])) return null;</span>
+        }
+<span class="fc" id="L29">        return new Target(values, sign);</span>
+    }
+
+    ScientificFormula restore(ScientificFormula coordinate, int sign) {
+<span class="nc bnc" id="L33" title="All 5 branches missed.">        ScientificFormula result = switch (this) {</span>
+<span class="nc" id="L34">            case LINEAR -&gt; coordinate;</span>
+<span class="nc" id="L35">            case RECIPROCAL -&gt; ScientificFormula.literal(1).divide(coordinate);</span>
+<span class="nc" id="L36">            case ROOT -&gt; coordinate.sqrt();</span>
+<span class="nc" id="L37">            case INVERSE_ROOT -&gt; ScientificFormula.literal(1).divide(coordinate.sqrt());</span>
+<span class="nc" id="L38">            case EXPONENTIAL -&gt; coordinate.exp();</span>
+        };
+<span class="nc bnc" id="L40" title="All 4 branches missed.">        return requiresBranch() &amp;&amp; sign &lt; 0 ? ScientificFormula.literal(-1).multiply(result) : result;</span>
+    }
+
+<span class="fc bfc" id="L43" title="All 6 branches covered.">    private boolean requiresBranch() { return this == ROOT || this == INVERSE_ROOT || this == EXPONENTIAL; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

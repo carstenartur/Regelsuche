@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>PolynomialRecurrenceSearch.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.sequence</a> &gt; <span class="el_source">PolynomialRecurrenceSearch.java</span></div><h1>PolynomialRecurrenceSearch.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.sequence;
+
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+import de.regelsuche.math.algorithms.sequence.PolynomialRecurrences.Limits;
+import de.regelsuche.math.algorithms.sequence.PolynomialRecurrences.Model;
+import de.regelsuche.math.algorithms.sequence.PolynomialRecurrences.Sample;
+
+/** Exact bounded search. Each series contributes training windows and reserves its final available window for validation. */
+final class PolynomialRecurrenceSearch {
+    private PolynomialRecurrenceSearch() {}
+
+<span class="fc" id="L16">    private record Shape(int order, int nDegree, int xDegree) {</span>
+<span class="fc" id="L17">        int block() { return (nDegree + 1) * (xDegree + 1); }</span>
+<span class="fc" id="L18">        int width() { return (order + 1) * block(); }</span>
+    }
+
+    static Optional&lt;Model&gt; search(List&lt;Sample&gt; samples, Limits limits, RecurrenceWork work) {
+<span class="fc" id="L22">        int count = limits.maximumOrder() * (limits.maximumIndexDegree() + 1) * (limits.maximumParameterDegree() + 1);</span>
+<span class="fc" id="L23">        work.charge((long) count * (3 + Integer.SIZE - Integer.numberOfLeadingZeros(count)));</span>
+<span class="fc" id="L24">        var shapes = new ArrayList&lt;Shape&gt;(count);</span>
+<span class="fc bfc" id="L25" title="All 2 branches covered.">        for (int order = 1; order &lt;= limits.maximumOrder(); order++) {</span>
+<span class="fc bfc" id="L26" title="All 2 branches covered.">            for (int n = 0; n &lt;= limits.maximumIndexDegree(); n++) {</span>
+<span class="fc bfc" id="L27" title="All 2 branches covered.">                for (int x = 0; x &lt;= limits.maximumParameterDegree(); x++) shapes.add(new Shape(order, n, x));</span>
+            }
+        }
+<span class="fc" id="L30">        shapes.sort(Comparator.comparingInt(Shape::width).thenComparingInt(Shape::order)</span>
+<span class="fc" id="L31">                .thenComparingInt(Shape::nDegree).thenComparingInt(Shape::xDegree));</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">        for (Shape shape : shapes) {</span>
+<span class="fc" id="L33">            var model = fit(samples, shape, limits, work);</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">            if (model != null) return Optional.of(model);</span>
+<span class="fc" id="L35">        }</span>
+<span class="fc" id="L36">        return Optional.empty();</span>
+    }
+
+    private static Model fit(List&lt;Sample&gt; samples, Shape shape, Limits limits, RecurrenceWork work) {
+<span class="fc" id="L40">        work.charge(samples.size());</span>
+<span class="fc" id="L41">        long rows = 0;</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        for (Sample series : samples) rows += Math.max(0, series.terms().size() - shape.order() - 1);</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">        if (rows &lt; shape.width() - 1) return null;</span>
+<span class="fc" id="L44">        var kernel = new IntegerRowKernel(shape.width(), work);</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">        for (Sample series : samples) {</span>
+<span class="pc bpc" id="L46" title="1 of 2 branches missed.">            if (series.terms().size() &lt;= shape.order() + 1) continue;</span>
+<span class="fc" id="L47">            var powers = powers(series.parameter(), shape.xDegree(), work);</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">            for (int start = 0; start &lt; series.terms().size() - shape.order() - 1; start++) {</span>
+<span class="fc" id="L49">                kernel.append(row(series, start, shape, powers, work));</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">                if (kernel.fullRank()) return null;</span>
+            }
+<span class="fc" id="L52">        }</span>
+<span class="fc" id="L53">        BigInteger[] direction = kernel.uniqueDirection();</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        if (direction == null) return null;</span>
+<span class="fc" id="L55">        work.charge(3L * shape.width());</span>
+<span class="pc bpc" id="L56" title="2 of 4 branches missed.">        if (!hasLag(direction, 0, shape.block()) || !hasLag(direction, shape.order(), shape.block())) {</span>
+<span class="nc" id="L57">            return null;</span>
+        }
+<span class="fc" id="L59">        var model = new Model(shape.order(), shape.nDegree(), shape.xDegree(), direction, limits);</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        return validate(samples, model, work) ? model : null;</span>
+    }
+
+    private static BigInteger[] powers(BigInteger base, int degree, RecurrenceWork work) {
+<span class="fc" id="L64">        work.charge(degree + 1L);</span>
+<span class="fc" id="L65">        var powers = new BigInteger[degree + 1];</span>
+<span class="fc" id="L66">        powers[0] = BigInteger.ONE;</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">        for (int i = 1; i &lt;= degree; i++) powers[i] = work.multiply(powers[i - 1], base);</span>
+<span class="fc" id="L68">        return powers;</span>
+    }
+
+    private static BigInteger[] row(Sample series, int start, Shape shape, BigInteger[] parameters, RecurrenceWork work) {
+<span class="fc" id="L72">        work.charge(shape.width());</span>
+<span class="fc" id="L73">        var row = new BigInteger[shape.width()];</span>
+<span class="fc" id="L74">        var n = powers(BigInteger.valueOf(series.firstIndex() + start), shape.nDegree(), work);</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">        for (int i = 0; i &lt; n.length; i++) {</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">            for (int j = 0; j &lt; parameters.length; j++) {</span>
+<span class="fc" id="L77">                var basis = work.multiply(n[i], parameters[j]);</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">                for (int k = 0; k &lt;= shape.order(); k++) {</span>
+<span class="fc" id="L79">                    row[(k * n.length + i) * parameters.length + j] = work.multiply(basis, series.terms().get(start + k));</span>
+                }
+            }
+        }
+<span class="fc" id="L83">        return row;</span>
+    }
+
+    private static boolean hasLag(BigInteger[] direction, int lag, int block) {
+<span class="pc bpc" id="L87" title="2 of 4 branches missed.">        for (int i = 0; i &lt; block; i++) if (direction[lag * block + i].signum() != 0) return true;</span>
+<span class="nc" id="L88">        return false;</span>
+    }
+
+    private static boolean validate(List&lt;Sample&gt; samples, Model model, RecurrenceWork work) {
+<span class="fc" id="L92">        boolean checkedPrediction = false;</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">        for (Sample series : samples) {</span>
+<span class="fc" id="L94">            int last = series.terms().size() - model.order() - 1;</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">            for (int start = 0; start &lt;= last; start++) {</span>
+<span class="fc" id="L96">                BigInteger sum = BigInteger.ZERO;</span>
+<span class="fc bfc" id="L97" title="All 2 branches covered.">                for (int k = 0; k &lt;= model.order(); k++) {</span>
+<span class="fc" id="L98">                    var coefficient = model.polynomial(k, series.firstIndex() + start, series.parameter(), work);</span>
+<span class="fc" id="L99">                    sum = work.add(sum, work.multiply(coefficient, series.terms().get(start + k)));</span>
+<span class="pc bpc" id="L100" title="1 of 6 branches missed.">                    if (start == last &amp;&amp; k == model.order() &amp;&amp; coefficient.signum() != 0) checkedPrediction = true;</span>
+                }
+<span class="fc bfc" id="L102" title="All 2 branches covered.">                if (sum.signum() != 0) return false;</span>
+            }
+<span class="fc" id="L104">        }</span>
+<span class="fc" id="L105">        return checkedPrediction;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -221,6 +221,22 @@ geplanten ab, berücksichtigt `assess(beobachteterWert, tatsaechlicheSchranke)` 
 
 [Koeffizientenverhältnisse und Validierung](research/coefficient-relations.md) · [Datenvertrag und erstes Benchmarkprotokoll](research/scientific-equation-discovery.md) · [Additive, rationale und periodische Gleichungen mit Benchmarkergebnissen](research/sparse-equation-discovery.md)
 
+### Vorhersage und einfaches Gesetz am selben Messpunkt vergleichen
+
+Der Aufruf gibt den regulären Validierungsgewinner und die einfachere, auf beiden Validierungsgruppen verträgliche Hypothese zurück. Der reguläre Rang berücksichtigt den Vorhersagefehler und einen Komplexitätszuschlag. Die einfache Alternative verwendet den gepaarten Ein-Standardfehler-Vergleich. Beide Angaben beschreiben empirische Modelle. Eine exakte Gesetzesidentität erfordert einen separaten Nachweis.
+
+```java
+var paar = result.comparePredictionAndLaw(feasibleInputs, 0.02);
+paar.prediction().ifPresent(fit -> System.out.println("Vorhersage: " + fit.model().expression()));
+paar.law().ifPresent(fit -> System.out.println("Einfache Gesetzeshypothese: " + fit.model().expression()));
+paar.measurement().ifPresent(probe -> {
+    System.out.println(probe.inputs());
+    System.out.println(probe.predictions());
+});
+```
+
+Die optionale Messung unterscheidet genau diese beiden Modelle, sofern ihre Vorhersageintervalle am angebotenen Punkt bei der angegebenen absoluten Fehlerschranke disjunkt sind. Mit einem leeren Menü erhält der Aufrufer beide Formeln ohne Messvorschlag. Gleiche Modelle dürfen in beiden Rollen erscheinen. Nach einer Messung gibt `probe.compatibleWith(messwert)` die noch verträglichen Modelle zurück. [Gemeinsamer Vergleich mit PySR und getrennte symbolische Prüfung](research/source-qualified-comparison/README.md)
+
 ### Zerlegbare Abhängigkeiten erkennen
 
 Der normale SDK-Aufruf prüft auch Summen und Produkte zweier Teilfunktionen, die
@@ -347,7 +363,23 @@ double vorhersageMitHintergrund = modell.predict(neueMessung);
 
 Die Initialisierung verwendet auf erkannten regelmäßigen Rastern eine FFT und behält die ursprünglichen Zeitkoordinaten bei. Fehlende Messungen haben Gewicht null. Für unregelmäßige Messungen verwendet sie die tatsächlichen Zeitpunkte. Frequenzen und Sinus-/Kosinuskoeffizienten werden anschließend gemeinsam auf den Anpassungszeilen geschätzt. Die Modellkandidaten treten in der üblichen Validierung gegen frühere Modelle an. Falls mehrere Aufnahmen vorliegen, hält der SDK-Aufruf mit `seriesIds` ganze Messreihen in den internen Validierungsgruppen zusammen.
 
+### Zusammengesetzte Koordinaten hinter Potenzen und Quotienten
+
+`EquationSearchOptions.broadSearch().withComposedCoordinateLaws()` prüft, ob sich eine gemessene Antwort nach Division durch eine einfache Funktion der Eingänge als Potenz, Kehrwert oder Exponentialfunktion weniger zusammengesetzter Größen beschreiben lässt. Beispielsweise können ein Quotient zweier Messspalten und der Kosinus einer Summe als innere Terme konkurrieren. Das Verfahren schätzt seine Koeffizienten auf den Anpassungszeilen. Die reguläre und die relative Auswahl beurteilen die vollständige Formel auf beiden Validierungsmengen in der ursprünglichen Zielgröße. Auch ein ausgewähltes Wurzelgesetz kann außerhalb seines reellen Definitionsbereichs `NaN` liefern.
+
+```java
+var optionen = EquationSearchOptions.broadSearch().withComposedCoordinateLaws();
+var ergebnis = RegelsucheDiscovery.discoverEquationsWithOptions(eingaenge, zielwerte, optionen);
+var modell = ergebnis.relativeErrorSelection().orElseThrow().model();
+var auswertung = RegelsucheDiscovery.prepareEquation(modell).newEvaluator();
+double vorhersage = auswertung.applyAsDouble(neueMessung);
+```
+
+[Suchraum, Grenzen und externer Vergleich](research/composed-coordinate-laws.md)
+
 ### Eine entdeckte Formel mit neuen Messungen verfeinern
+
+Ein früheres Discovery-Ergebnis lässt sich auch als Ganzes weitergeben. Die Kombination `options.withPrior(frueheresErgebnis).withResidualRefinement()` erprobt seinen früheren Gewinner als Ausgangspunkt für eine Korrektur. Auf den neuen Trainingsdaten konkurriert diese mit den frisch gefundenen Formeln. Der [Transfervergleich](research/learned-residual-transfer/README.md) erfasst den Aufwand für den Erwerb und die spätere Anpassung getrennt.
 
 Die breite Suche kann Summen, Differenzen, Produkte und Quotienten von Messspalten als Argumente elementarer Funktionen erproben. Für das Modell mit dem kleinsten relativen Validierungsfehler prüft sie auch Varianten mit einfachen Konstanten. Bei Modellen unterschiedlicher Komplexität untersucht sie, ob ein zusätzlicher Term das vorzeichenbehaftete Residuum erklärt. Jede vollständige Formel wird wieder in der ursprünglichen Zielgröße bewertet. Die einzelnen Quellen sind über `withNestedArguments()`, `withSimpleConstants()` und `withResidualRefinement()` zuschaltbar.
 
@@ -454,6 +486,12 @@ Der bestehende native Faktorisierer bearbeitet ihr charakteristisches Polynom ü
 rationalen Zahlen mit begrenztem Arbeitsbudget. Der Prüfbericht enthält den erreichten
 Nachweis. Ein Präfix ohne eindeutig passende Rekurrenz liefert ein leeres Optional.
 [Herleitung und Zahlenbeispiel](research/scientific-signal-diagnostics.md#ein-gemeinsames-prinzip-für-exakt-abgetastete-folgen)
+
+### Indexabhängige exakte Rekurrenzen und Kettenbrüche
+
+`RegelsucheDiscovery.discoverPolynomialRecurrence(reihen, grenzen)` bestimmt eine gemeinsame Rekurrenz mit polynomialen Koeffizienten im Folgenindex und einem optionalen ganzzahligen Parameter. Neben dem gewählten Modell gibt das Ergebnis einen Status und die verbrauchte Arbeit an. [API, Catalan-Beispiel und Grenzen](research/index-recurrences/README.md)
+
+`RegelsucheDiscovery.proveContinuedFractionConvergence(a,b)` prüft ein hinreichendes Konvergenzkriterium für ganzzahlige polynomiale Teilnenner und Teilzähler. Ein Beleg liefert rationale Intervalle und einen für alle positiven Indizes gültigen Verkleinerungsfaktor. [Beweis und Anwendung auf die Ramanujan Challenge](research/ramanujan-recurrences/README.md)
 
 ### Vorwissen aus einer anderen Messreihe prüfen
 

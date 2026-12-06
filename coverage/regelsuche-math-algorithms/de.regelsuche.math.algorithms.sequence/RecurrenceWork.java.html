@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>RecurrenceWork.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.sequence</a> &gt; <span class="el_source">RecurrenceWork.java</span></div><h1>RecurrenceWork.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.sequence;
+
+import java.math.BigInteger;
+
+/** Deterministic work counter. An arithmetic operation is charged per 64-bit limb of its largest operand. */
+final class RecurrenceWork {
+    private final long maximum;
+    private final int bits;
+    private long used;
+
+<span class="fc" id="L11">    RecurrenceWork(PolynomialRecurrences.Limits limits) {</span>
+<span class="fc" id="L12">        maximum = limits.maximumWork();</span>
+<span class="fc" id="L13">        bits = limits.maximumBits();</span>
+<span class="fc" id="L14">    }</span>
+
+<span class="fc" id="L16">    long used() { return used; }</span>
+
+    void charge(long amount) {
+<span class="pc bpc" id="L19" title="1 of 4 branches missed.">        if (amount &gt; maximum - used || Thread.currentThread().isInterrupted()) throw new LimitReached();</span>
+<span class="fc" id="L20">        used += amount;</span>
+<span class="fc" id="L21">    }</span>
+
+    BigInteger check(BigInteger value) {
+        // For negative values BigInteger.bitLength omits the sign. The negative powers of two need one more bit.
+<span class="fc" id="L25">        int length = value.bitLength();</span>
+<span class="pc bpc" id="L26" title="3 of 8 branches missed.">        if (length &gt; bits || (length == bits &amp;&amp; value.signum() &lt; 0 &amp;&amp; value.getLowestSetBit() == bits)) {</span>
+<span class="fc" id="L27">            throw new LimitReached();</span>
+        }
+<span class="fc" id="L29">        return value;</span>
+    }
+
+    private void operation(BigInteger a, BigInteger b) {
+<span class="fc" id="L33">        charge(1L + (Math.max(a.bitLength(), b.bitLength()) &gt;&gt;&gt; 6));</span>
+<span class="fc" id="L34">    }</span>
+
+    BigInteger multiply(BigInteger a, BigInteger b) {
+<span class="fc" id="L37">        operation(a, b);</span>
+<span class="fc bfc" id="L38" title="All 4 branches covered.">        if (a.signum() == 0 || b.signum() == 0) return BigInteger.ZERO;</span>
+        // At most two transient guard bits can be allocated before checking the exact signed product.
+<span class="pc bpc" id="L40" title="1 of 2 branches missed.">        if ((long) a.bitLength() + b.bitLength() - 1 &gt; bits) throw new LimitReached();</span>
+<span class="fc" id="L41">        return check(a.multiply(b));</span>
+    }
+
+    BigInteger add(BigInteger a, BigInteger b) {
+<span class="fc" id="L45">        operation(a, b);</span>
+<span class="fc" id="L46">        return check(a.add(b));</span>
+    }
+
+    BigInteger gcd(BigInteger a, BigInteger b) {
+<span class="fc" id="L50">        operation(a, b);</span>
+<span class="fc" id="L51">        return check(a.gcd(b));</span>
+    }
+
+    BigInteger divide(BigInteger a, BigInteger b) {
+<span class="fc" id="L55">        operation(a, b);</span>
+<span class="fc" id="L56">        return a.divide(b);</span>
+    }
+
+    BigInteger[] divideWithRemainder(BigInteger a, BigInteger b) {
+<span class="fc" id="L60">        operation(a, b);</span>
+<span class="fc" id="L61">        return a.divideAndRemainder(b);</span>
+    }
+
+    static final class LimitReached extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+<span class="fc" id="L66">        LimitReached() { super(null, null, false, false); }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

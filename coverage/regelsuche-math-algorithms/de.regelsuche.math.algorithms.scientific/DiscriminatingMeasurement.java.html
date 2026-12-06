@@ -61,53 +61,59 @@ public final class DiscriminatingMeasurement {
 <span class="fc" id="L61">        var eligible = result.ranked().stream()</span>
 <span class="pc bpc" id="L62" title="2 of 4 branches missed.">                .filter(r -&gt; r.interiorNmse() &lt;= maxNmse &amp;&amp; r.edgeNmse() &lt;= maxNmse)</span>
 <span class="fc" id="L63">                .filter(r -&gt; seen.add(r.model().expression())).limit(maxCandidates).toList();</span>
-<span class="fc" id="L64">        DiscriminatingMeasurement best = null;</span>
-<span class="fc" id="L65">        Score bestScore = null;</span>
-<span class="fc bfc" id="L66" title="All 2 branches covered.">        for (int i = 0; i &lt; points.length; i++) {</span>
-<span class="fc" id="L67">            double[] point = points[i];</span>
-<span class="pc bpc" id="L68" title="2 of 6 branches missed.">            if (point == null || point.length != result.featureCount() || !Arrays.stream(point).allMatch(Double::isFinite)) {</span>
-<span class="fc" id="L69">                throw new IllegalArgumentException(&quot;invalid feasible coordinates at index &quot; + i);</span>
-            }
-<span class="fc" id="L71">            double error = bound.applyAsDouble(i);</span>
-<span class="fc" id="L72">            CoefficientMeasurement.checkError(error);</span>
-<span class="pc bpc" id="L73" title="1 of 2 branches missed.">            if (eligible.size() &lt; 2) continue;</span>
-<span class="fc" id="L74">            var predictions = new ArrayList&lt;Prediction&gt;(eligible.size());</span>
-<span class="fc bfc" id="L75" title="All 2 branches covered.">            for (var equation : eligible) {</span>
-<span class="fc" id="L76">                double value = equation.model().predict(point);</span>
-<span class="fc bfc" id="L77" title="All 2 branches covered.">                if (!Double.isFinite(value)) break;</span>
-<span class="fc" id="L78">                predictions.add(new Prediction(equation, value));</span>
-<span class="fc" id="L79">            }</span>
-            // A domain error cannot count as ruling out a competing explanation.
-<span class="fc bfc" id="L81" title="All 2 branches covered.">            if (predictions.size() != eligible.size()) continue;</span>
-<span class="fc" id="L82">            Score score = Score.of(predictions, error);</span>
-<span class="pc bpc" id="L83" title="1 of 4 branches missed.">            if (score != null &amp;&amp; score.betterThan(bestScore)) {</span>
-<span class="fc" id="L84">                best = new DiscriminatingMeasurement(i, point, error, predictions, score.remaining());</span>
-<span class="fc" id="L85">                bestScore = score;</span>
-            }
-        }
-<span class="fc" id="L88">        return Optional.ofNullable(best);</span>
+<span class="fc" id="L64">        return choose(result.featureCount(), eligible, points, bound);</span>
     }
 
-<span class="fc" id="L91">    private record Score(int remaining, long distinguishablePairs, CoefficientMeasurement.Separation separation) {</span>
-        static Score of(List&lt;Prediction&gt; predictions, double error) {
-<span class="fc" id="L93">            double[] values = predictions.stream().mapToDouble(Prediction::value).sorted().toArray();</span>
-<span class="fc" id="L94">            var widest = CoefficientMeasurement.Separation.at(values[0], values[values.length - 1], error);</span>
-<span class="fc bfc" id="L95" title="All 2 branches covered.">            if (widest == null) return null;</span>
-<span class="fc" id="L96">            int worst = 0, left = 0;</span>
-<span class="fc" id="L97">            long pairs = 0;</span>
-            // The largest mutually overlapping group consists of consecutive sorted predictions.
-<span class="fc bfc" id="L99" title="All 2 branches covered.">            for (int right = 0; right &lt; values.length; right++) {</span>
-<span class="fc bfc" id="L100" title="All 2 branches covered.">                while (CoefficientMeasurement.Separation.at(values[left], values[right], error) != null) left++;</span>
-<span class="fc" id="L101">                pairs += left;</span>
-<span class="fc" id="L102">                worst = Math.max(worst, right - left + 1);</span>
+    static Optional&lt;DiscriminatingMeasurement&gt; choose(int featureCount, List&lt;RankedEquation&gt; eligible,
+            double[][] points, IntToDoubleFunction bound) {
+<span class="fc" id="L69">        Objects.requireNonNull(points, &quot;feasibleInputs&quot;);</span>
+<span class="fc" id="L70">        DiscriminatingMeasurement best = null;</span>
+<span class="fc" id="L71">        Score bestScore = null;</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">        for (int i = 0; i &lt; points.length; i++) {</span>
+<span class="fc" id="L73">            double[] point = points[i];</span>
+<span class="pc bpc" id="L74" title="2 of 6 branches missed.">            if (point == null || point.length != featureCount || !Arrays.stream(point).allMatch(Double::isFinite)) {</span>
+<span class="fc" id="L75">                throw new IllegalArgumentException(&quot;invalid feasible coordinates at index &quot; + i);</span>
             }
-<span class="fc" id="L104">            return new Score(worst, pairs, widest);</span>
+<span class="fc" id="L77">            double error = bound.applyAsDouble(i);</span>
+<span class="fc" id="L78">            CoefficientMeasurement.checkError(error);</span>
+<span class="pc bpc" id="L79" title="1 of 2 branches missed.">            if (eligible.size() &lt; 2) continue;</span>
+<span class="fc" id="L80">            var predictions = new ArrayList&lt;Prediction&gt;(eligible.size());</span>
+<span class="fc bfc" id="L81" title="All 2 branches covered.">            for (var equation : eligible) {</span>
+<span class="fc" id="L82">                double value = equation.model().predict(point);</span>
+<span class="fc bfc" id="L83" title="All 2 branches covered.">                if (!Double.isFinite(value)) break;</span>
+<span class="fc" id="L84">                predictions.add(new Prediction(equation, value));</span>
+<span class="fc" id="L85">            }</span>
+            // A domain error cannot count as ruling out a competing explanation.
+<span class="fc bfc" id="L87" title="All 2 branches covered.">            if (predictions.size() != eligible.size()) continue;</span>
+<span class="fc" id="L88">            Score score = Score.of(predictions, error);</span>
+<span class="pc bpc" id="L89" title="1 of 4 branches missed.">            if (score != null &amp;&amp; score.betterThan(bestScore)) {</span>
+<span class="fc" id="L90">                best = new DiscriminatingMeasurement(i, point, error, predictions, score.remaining());</span>
+<span class="fc" id="L91">                bestScore = score;</span>
+            }
+        }
+<span class="fc" id="L94">        return Optional.ofNullable(best);</span>
+    }
+
+<span class="fc" id="L97">    private record Score(int remaining, long distinguishablePairs, CoefficientMeasurement.Separation separation) {</span>
+        static Score of(List&lt;Prediction&gt; predictions, double error) {
+<span class="fc" id="L99">            double[] values = predictions.stream().mapToDouble(Prediction::value).sorted().toArray();</span>
+<span class="fc" id="L100">            var widest = CoefficientMeasurement.Separation.at(values[0], values[values.length - 1], error);</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">            if (widest == null) return null;</span>
+<span class="fc" id="L102">            int worst = 0, left = 0;</span>
+<span class="fc" id="L103">            long pairs = 0;</span>
+            // The largest mutually overlapping group consists of consecutive sorted predictions.
+<span class="fc bfc" id="L105" title="All 2 branches covered.">            for (int right = 0; right &lt; values.length; right++) {</span>
+<span class="fc bfc" id="L106" title="All 2 branches covered.">                while (CoefficientMeasurement.Separation.at(values[left], values[right], error) != null) left++;</span>
+<span class="fc" id="L107">                pairs += left;</span>
+<span class="fc" id="L108">                worst = Math.max(worst, right - left + 1);</span>
+            }
+<span class="fc" id="L110">            return new Score(worst, pairs, widest);</span>
         }
 
         boolean betterThan(Score old) {
-<span class="pc bpc" id="L108" title="2 of 8 branches missed.">            if (old == null || remaining != old.remaining) return old == null || remaining &lt; old.remaining;</span>
-<span class="nc bnc" id="L109" title="All 4 branches missed.">            if (distinguishablePairs != old.distinguishablePairs) return distinguishablePairs &gt; old.distinguishablePairs;</span>
-<span class="nc" id="L110">            return separation.exceeds(old.separation);</span>
+<span class="pc bpc" id="L114" title="2 of 8 branches missed.">            if (old == null || remaining != old.remaining) return old == null || remaining &lt; old.remaining;</span>
+<span class="nc bnc" id="L115" title="All 4 branches missed.">            if (distinguishablePairs != old.distinguishablePairs) return distinguishablePairs &gt; old.distinguishablePairs;</span>
+<span class="nc" id="L116">            return separation.exceeds(old.separation);</span>
         }
     }
 }

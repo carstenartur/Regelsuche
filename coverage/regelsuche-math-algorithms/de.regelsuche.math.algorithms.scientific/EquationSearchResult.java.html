@@ -140,9 +140,34 @@ public record EquationSearchResult(int featureCount, int fitRows, int interiorVa
 <span class="nc" id="L140">        return ranked.stream().filter(r -&gt; r.model().signalComponent().isPresent()).toList();</span>
     }
 
+    /** The regular prediction and the simplest compatible law, including a measurement for that exact pair. */
+    public record PredictionAndLaw(Optional&lt;RankedEquation&gt; prediction, Optional&lt;RankedEquation&gt; law,
+                                   Optional&lt;DiscriminatingMeasurement&gt; measurement) {
+<span class="nc" id="L146">        public PredictionAndLaw {</span>
+<span class="nc" id="L147">            Objects.requireNonNull(prediction, &quot;prediction&quot;);</span>
+<span class="nc" id="L148">            Objects.requireNonNull(law, &quot;law&quot;);</span>
+<span class="nc" id="L149">            Objects.requireNonNull(measurement, &quot;measurement&quot;);</span>
+<span class="nc" id="L150">        }</span>
+    }
+
+    /**
+     * Compares the regular validation winner with the parsimonious hypothesis from the paired
+     * validation folds. A proposed measurement distinguishes these two models at the caller's
+     * absolute error bound. For identical predictions, undefined values or insufficient
+     * resolution the two models remain visible even if no offered setting separates them.
+     */
+    public PredictionAndLaw comparePredictionAndLaw(double[][] feasibleInputs, double absoluteError) {
+<span class="nc" id="L160">        CoefficientMeasurement.checkError(absoluteError);</span>
+<span class="nc" id="L161">        var prediction = best();</span>
+<span class="nc bnc" id="L162" title="All 4 branches missed.">        List&lt;RankedEquation&gt; pair = prediction.isPresent() &amp;&amp; parsimonious.isPresent()</span>
+<span class="nc bnc" id="L163" title="All 2 branches missed.">                &amp;&amp; !prediction.equals(parsimonious) ? List.of(prediction.get(), parsimonious.get()) : List.of();</span>
+<span class="nc" id="L164">        var next = DiscriminatingMeasurement.choose(featureCount, pair, feasibleInputs, ignored -&gt; absoluteError);</span>
+<span class="nc" id="L165">        return new PredictionAndLaw(prediction, parsimonious, next);</span>
+    }
+
     /** The first hypothesis with usable validation evidence, if any. */
     public Optional&lt;RankedEquation&gt; best() {
-<span class="fc" id="L145">        return ranked.stream().findFirst();</span>
+<span class="fc" id="L170">        return ranked.stream().findFirst();</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

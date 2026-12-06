@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>CoordinateFactorRows.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">CoordinateFactorRows.java</span></div><h1>CoordinateFactorRows.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+/** Rows that identify the inverse response y/m(x). Every row still constrains the forward formula. */
+final class CoordinateFactorRows {
+    private static final int MIN_IDENTIFYING_ROWS = 24;
+    private final int[] indices;
+
+<span class="fc" id="L8">    private CoordinateFactorRows(int[] indices) {</span>
+<span class="fc" id="L9">        this.indices = indices;</span>
+<span class="fc" id="L10">    }</span>
+
+    static CoordinateFactorRows from(double[] y, double[] factor) {
+<span class="fc bfc" id="L13" title="All 2 branches covered.">        if (factor == null) return null;</span>
+<span class="fc" id="L14">        int count = 0;</span>
+<span class="fc bfc" id="L15" title="All 2 branches covered.">        for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="fc bfc" id="L16" title="All 2 branches covered.">            if (!Double.isFinite(factor[i])) return null;</span>
+<span class="fc bfc" id="L17" title="All 2 branches covered.">            if (factor[i] != 0) count++;</span>
+<span class="fc bfc" id="L18" title="All 2 branches covered.">            else if (y[i] != 0) return null;</span>
+        }
+<span class="fc bfc" id="L20" title="All 2 branches covered.">        if (count &lt; MIN_IDENTIFYING_ROWS) return null;</span>
+<span class="fc bfc" id="L21" title="All 2 branches covered.">        if (count == y.length) return new CoordinateFactorRows(null);</span>
+<span class="fc" id="L22">        int[] indices = new int[count];</span>
+<span class="fc" id="L23">        int next = 0;</span>
+<span class="fc bfc" id="L24" title="All 4 branches covered.">        for (int i = 0; i &lt; y.length; i++) if (factor[i] != 0) indices[next++] = i;</span>
+<span class="fc" id="L25">        return new CoordinateFactorRows(indices);</span>
+    }
+
+<span class="pc bpc" id="L28" title="1 of 2 branches missed.">    boolean complete() { return indices == null; }</span>
+
+    double[] select(double[] values) {
+<span class="pc bpc" id="L31" title="1 of 2 branches missed.">        if (complete()) return values;</span>
+<span class="nc" id="L32">        double[] selected = new double[indices.length];</span>
+<span class="nc bnc" id="L33" title="All 2 branches missed.">        for (int i = 0; i &lt; indices.length; i++) selected[i] = values[indices[i]];</span>
+<span class="nc" id="L34">        return selected;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
