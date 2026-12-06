@@ -41,9 +41,15 @@ final class ExactObservedPolynomial {
         var points = new TreeMap<ExactRational, ExactRational>();
         for (int row : fit) {
             var value = observed(x[row][col]);
-            if (value == null) { points.clear(); break; }
+            if (value == null) {
+                points.clear();
+                break;
+            }
             var previous = points.putIfAbsent(value, y[row]);
-            if (previous != null && !previous.equals(y[row])) { points.clear(); break; }
+            if (previous != null && !previous.equals(y[row])) {
+                points.clear();
+                break;
+            }
         }
         return points;
     }
@@ -68,7 +74,7 @@ final class ExactObservedPolynomial {
         var differences = Arrays.stream(nodes).map(points::get).toArray(ExactRational[]::new);
         for (int order = 1; order < count; order++) {
             for (int i = count - 1; i >= order; i--) {
-                differences[i] = differences[i].subtract(differences[i-1]).divide(nodes[i].subtract(nodes[i-order]));
+                differences[i] = differences[i].subtract(differences[i - 1]).divide(nodes[i].subtract(nodes[i - order]));
             }
         }
         ExactRational[] polynomial = {differences[count - 1]};
@@ -78,7 +84,7 @@ final class ExactObservedPolynomial {
             expanded[0] = differences[i];
             for (int j = 0; j < polynomial.length; j++) {
                 expanded[j] = expanded[j].subtract(nodes[i].multiply(polynomial[j]));
-                expanded[j+1] = expanded[j+1].add(polynomial[j]);
+                expanded[j + 1] = expanded[j + 1].add(polynomial[j]);
             }
             polynomial = expanded;
         }
@@ -97,7 +103,9 @@ final class ExactObservedPolynomial {
             var value = observed(x[row][col]);
             if (value == null) return false;
             var prediction = coefficients[coefficients.length - 1];
-            for (int i = coefficients.length - 2; i >= 0; i--) prediction = prediction.multiply(value).add(coefficients[i]);
+            for (int i = coefficients.length - 2; i >= 0; i--) {
+                prediction = prediction.multiply(value).add(coefficients[i]);
+            }
             if (!prediction.equals(y[row])) return false;
         }
         return true;

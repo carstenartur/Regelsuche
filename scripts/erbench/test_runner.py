@@ -11,12 +11,28 @@ from pathlib import Path
 import numpy as np
 import sympy as sp
 
+from controls import polynomial
 from external import matrix
 from prepare import shape
 from score import classify, expression, score, submission_expression
+from strata import eligibility
 
 
 class RunnerTest(unittest.TestCase):
+    def test_interpolation_abstains_on_disagreement_and_uses_only_training_coordinates(self):
+        x = np.column_stack((np.arange(10) % 2, np.arange(10)))
+        y = 13 * x[:, 1]**3 - 17
+        self.assertEqual(sp.sympify(polynomial(x, y)), 13 * sp.Symbol("x_1")**3 - 17)
+        self.assertEqual(polynomial(np.vstack((x, x[0])), np.append(y, 0)), "")
+        self.assertEqual(polynomial(x / 3, y), "")
+
+    def test_eligibility_uses_numeric_train_support_without_fitting_a_model(self):
+        x = np.array([[0.5], [1.5], [2.5], [0.5]])
+        y = np.array([1., 13., -9., 7.])
+        self.assertEqual(eligibility(x, y), "eligible")
+        self.assertEqual(eligibility(np.ones_like(x), y), "no_qualifying_coordinate")
+        self.assertEqual(eligibility(x, y + 1 / 131072), "inexact_target")
+
     def test_folds_group_renamings_coefficients_and_commuted_products(self):
         def family(s):
             return shape(ast.parse(s, mode="eval").body)
