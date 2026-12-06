@@ -71,11 +71,14 @@ class ScientificFactoredResponseTest {
                 .withResidualRefinement().withModulatedHarmonics().withComposedCoordinateLaws();
         structures.clear();
         assertEquals(1, initial.structures().size());
-        assertEquals(EnumSet.allOf(EquationSearchOptions.Structure.class), options.structures());
+        var allStructures = EnumSet.allOf(EquationSearchOptions.Structure.class);
+        assertFalse(options.structures().contains(EquationSearchOptions.Structure.JOINT_COORDINATE_PAIRS));
+        assertEquals(allStructures, options.withJointCoordinatePairs().structures());
         assertTrue(options.signalDiagnostics() && options.dynamicSignalDiagnostics() && options.outputPowers());
         assertTrue(EquationSearchOptions.standard().structures().isEmpty());
         var broad = EquationSearchOptions.broadSearch();
         assertFalse(broad.structures().contains(EquationSearchOptions.Structure.COMPOSED_COORDINATE_LAWS));
         assertEquals(options.structures(), broad.withComposedCoordinateLaws().structures());
+        assertEquals(allStructures, broad.withJointCoordinatePairs().structures());
     }
 }
