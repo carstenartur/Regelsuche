@@ -1536,6 +1536,15 @@ Diese Grundlage wird auch für [Matching-Schranken mit Kantenkonflikten](conflic
 
 - [`SequenceMeasurementPlanning.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/SequenceMeasurementPlanning.java#L21) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/SequenceMeasurementPlanning.java | public final class SequenceMeasurementPlanning { -->
 
+## Dünn besetzte implizite Rekurrenzen
+
+- **Hypothese.** Eine kurze Gleichung zwischen Produkten von Folgengliedern kann eine eindeutige ganzzahlige Fortsetzung bestimmen.
+- **Umsetzungsstand.** Das SDK prüft auf Wunsch zwei oder drei Monome bis Grad zwei und Ordnung vier, verlangt eindeutige Wurzeln und prüft mindestens fünf zurückgehaltene Glieder.
+- **Befund.** Auf TM-OEIS steigt das Portfolio mit Differenzenprodukten von 2.617 auf 2.618 richtige Zehnerprognosen bei 204 Fehlern. Die zusätzliche Gleichung entspricht der Definition von Dana Scotts Folge A048736. Auf 128 neuen OEIS-Einträgen bleiben fünf Treffer und null Fehler. [Versuch und Gegenproben](tm-oeis/sparse-implicit/README.md)
+- **Folgerung.** In 219 von 256 untersuchten Enthaltungen fehlte schon nach dem Training eine brauchbare Relation. Die Eingrenzung des Suchraums lässt die beobachtete Transferabdeckung weitgehend unverändert.
+
+- [`SparseLagRecurrences.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/SparseLagRecurrences.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/SparseLagRecurrences.java | public final class SparseLagRecurrences { -->
+
 ## Produkte von Schrittdifferenzen
 
 - **Hypothese.** Mehrere feste Schrittweiten können eine Folge durch wiederholte Differenzen annullieren. Strukturierte Rekurrenzen mit solchen Faktoren können über die bisherige Ordnung acht hinausreichen.

@@ -1,0 +1,56 @@
+{
+  "counts": {
+    "tm": {
+      "products": {
+        "exact": 2617,
+        "wrong": 204,
+        "abstain": 7179
+      },
+      "implicit": {
+        "exact": 2618,
+        "wrong": 204,
+        "abstain": 7178
+      }
+    },
+    "control": {
+      "products": {
+        "exact": 0,
+        "wrong": 5,
+        "abstain": 9995
+      },
+      "implicit": {
+        "exact": 0,
+        "wrong": 5,
+        "abstain": 9995
+      }
+    },
+    "fresh": {
+      "products": {
+        "exact": 5,
+        "wrong": 0,
+        "abstain": 123
+      },
+      "implicit": {
+        "exact": 5,
+        "wrong": 0,
+        "abstain": 123
+      }
+    }
+  },
+  "sha256": {
+    "tm": {
+      "inputs.tsv": "491fbc0db08723ec9b39c6c2cccdc7495aee96877c4a13b3388936df8aa3d67e",
+      "answers.tsv": "0a04d281623d32f3032d56c9849d00202fc5b0d2b0904e38b20c01a4d1ff0add",
+      "manifest.tsv": "e4b4c518675cad2c5a30b7c92406fbd68527ad7c68fb2db49666d77cf33536f7",
+      "product-predictions.tsv": "d440a342442ba3313444f90b19ee4ef26e7ba2d623ce690f875df567199bb5cb",
+      "implicit.tsv": "f7cd45f7819fa9d737c01c170202a4d9f0de9b43d7c4f1df03a6818712b9043d"
+    },
+    "fresh": {
+      "inputs.tsv": "6bca04a46dabef5834c614b44c6a2410a3656bb9701e4e75b87da2b94d06925a",
+      "answers.tsv": "0c3f25c8d4868c71aa451e5ee957bcd5961057da339a64b512c7f849bbd24ae8",
+      "manifest.tsv": "21b719fd820f3aca4c5f7e56e932b1df98bb50d5035cc94d28fa250d096c51e2",
+      "product-predictions.tsv": "91919b7d28763fe480b1ea413d1e33e1aa7c095994413d0705fda4b5765c7643",
+      "implicit.tsv": "72f487db8e7a65b791cec41ff911e242da92b198f3caa5b4f595051c032dbc61"
+    }
+  }
+}
