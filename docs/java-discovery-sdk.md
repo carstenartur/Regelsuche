@@ -461,6 +461,8 @@ Nachweis. Ein Präfix ohne eindeutig passende Rekurrenz liefert ein leeres Optio
 
 `RegelsucheDiscovery.proveContinuedFractionConvergence(a,b)` prüft ein hinreichendes Konvergenzkriterium für ganzzahlige polynomiale Teilnenner und Teilzähler. Ein Beleg liefert rationale Intervalle und einen für alle positiven Indizes gültigen Verkleinerungsfaktor. [Beweis und Anwendung auf die Ramanujan Challenge](research/ramanujan-recurrences/README.md)
 
+Nach der Modellwahl kann die Anwendung über `DlmfRecurrenceReference.matches(modell)` lokal prüfen, ob der Operator einer der drei unterstützten DLMF-Familien entspricht. Ein separater [OEIS-Abgleich](research/oeis-recurrences/README.md) findet zu Zahlenwerten passende A-Nummern und Indizes in einem lokalen OEIS-Export. Beide Zugriffe sind freiwillig. Die [DLMF-Prüfung](research/dlmf-recurrences/README.md) und der [OEIS-Blindversuch](research/oeis-recurrences/protocol.md) halten die Referenz bei der Ermittlung des Operators zurück. Der [lokale LIReC-Intervallabgleich](research/ramanujan-recurrences/lirec.md) ermöglicht nach einem Kettenbruchbefund die Suche nach benannten Konstanten.
+
 ### Vorwissen aus einer anderen Messreihe prüfen
 
 Mit `EquationSearchOptions.standard().withPrior(frueheresErgebnis)` lässt sich der Sieger

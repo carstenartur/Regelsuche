@@ -18,6 +18,8 @@ Für a₀ + b₁/(a₁ + b₂/(a₂ + …)) akzeptiert `RegelsucheDiscovery.prov
 
 Für die Challenge-Polynome erhält der Kern K=118. Jede folgende Intervallbreite ist höchstens 1/119 der vorherigen. In Tiefe 40 beträgt die Breite gerundet 1,264·10⁻⁸². Zur Gegenprüfung wurden alle Konvergenten bis Tiefe 40 durch einfache rationale Rückwärtsdivision neu berechnet und die Endpunkte mit den SDK-Intervallen verglichen. Beim Kettenbruch mit lauter Einsen umfasst das Intervall den goldenen Schnitt. Ein später Vorzeichenwechsel, eine Singularität und ein Wachstum außerhalb des hinreichenden Kriteriums führen zur Enthaltung.
 
+[Lokaler optionaler Abgleich des Intervalls mit benannten Konstanten aus LIReC](lirec.md)
+
 ## Reproduktion
 
 ```sh
