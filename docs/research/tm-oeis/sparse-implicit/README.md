@@ -26,6 +26,8 @@ Der Katalog enthält bereits ein Programm von loader3229. Beide Programme wurden
 
 Der native SDK-Regressionstest prüft 128 Indizes, darunter alle vier Startwerte. Ein erster kombinierter Maven-Lauf mit 1.000 nativen Vergleichswerten wurde durch das Betriebssystem beendet. Für den separat reproduzierten Vergleich wurden 256 Indizes geprüft.
 
+[CPU- und Allokationskosten der modularen Spalten sowie Prüfung der Arbeitsgrenzen](cost/README.md)
+
 ## Suche und Abbruch
 
 `SequenceGenerators.Limits.withSparseImplicitRecurrences()` schaltet die zusätzliche Familie ein. Aus Index, Ziel und vier Verzögerungen bildet sie Monome bis Grad zwei. Sie prüft Träger aus zwei oder drei Monomen, die einen unbekannten Wert, eine Verzögerung und ein nichtlineares Glied enthalten. Modulare Minoren verwerfen vollrangige Träger. Bei einem verschwundenen modularen Pivot prüft der Sucher die beiden Spalten zusätzlich exakt. Die ganzzahlige Elimination verwendet den vorhandenen `IntegerRowKernel` und das gemeinsame Arbeitsbudget. Die Richtung des eindimensionalen Kerns liefert teilerfremde Koeffizienten mit Betrag höchstens 256.
