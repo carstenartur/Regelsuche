@@ -6,6 +6,7 @@ import de.regelsuche.scalar.ExactRational;
 import de.regelsuche.sdk.optimization.CancellationToken;
 import de.regelsuche.sdk.optimization.OptimizationBudget;
 import java.math.BigInteger;
+import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -74,6 +75,35 @@ class BilinearProgramSdkTest {
             new Profile(List.of(2, 2), List.of(3)), budget, token).reason());
         assertEquals("CANCELLED", BilinearProgramSdk.scheduleInteger(found.request(), program,
             profile, budget, () -> true).reason());
+    }
+
+    @Test void pairedAllocationMeasurementKeepsDirectOnTiesAndRequiresFourWins() {
+        var one = ExactRational.ONE;
+        var zero = ExactRational.ZERO;
+        var tensor = new BilinearProgram.Tensor(2, 2, List.of(List.of(one, zero, zero, zero),
+            List.of(zero, one, one, zero), List.of(zero, zero, zero, one)));
+        var bits = List.of(8192, 8192);
+        var selection = BilinearProgramSdk.selectInteger(tensor, 4, 5000, new Profile(bits, bits),
+            new OptimizationBudget(100_000_000, 100_000, 1024, 60_000), CancellationToken.NONE).value().orElseThrow();
+        var direct = selection.direct().orElseThrow();
+        for (int requiredWins : List.of(3, 4)) {
+            var order = new ArrayList<Boolean>();
+            var choice = BilinearProgramSdk.chooseByMeasuredAllocation(selection, candidate -> {
+                int pair = order.size() / 2;
+                order.add(candidate == direct);
+                return candidate == direct || pair >= requiredWins ? 100 : 80;
+            }).orElseThrow();
+            assertEquals(List.of(true,false,false,true,true,false,false,true,true,false), order);
+            assertEquals(5, choice.samples().size());
+            assertEquals(new BilinearProgramSdk.AllocationPair(100, 80), choice.samples().getFirst());
+            assertSame(requiredWins == 4 ? selection.selected() : direct, choice.candidate());
+        }
+        assertTrue(BilinearProgramSdk.chooseByMeasuredAllocation(selection, candidate -> -1).isEmpty());
+        var same = new de.regelsuche.math.algorithms.algebra.BilinearIntegerPortfolio.Selection(direct,
+            selection.direct(), selection.direct(), 0, 1, selection.completion());
+        assertTrue(BilinearProgramSdk.chooseByMeasuredAllocation(same, candidate -> {
+            throw new AssertionError("identical schedule was probed");
+        }).orElseThrow().samples().isEmpty());
     }
 
     @Test void discoversFromSourceAndReplaysBothCertificates() {

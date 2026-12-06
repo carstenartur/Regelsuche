@@ -9,16 +9,38 @@ public record EquationSearchResult(int featureCount, int fitRows, int interiorVa
                                   int edgeValidationRows, List<RankedEquation> ranked,
                                   Optional<MeasurementProposal> measurement, Optional<RankedEquation> parsimonious,
                                   List<CoefficientComparison> coefficientComparisons, List<ForwardStep> forwardPath,
-                                  List<ForwardStep> forwardAlternatives, Optional<RankedEquation> validatedSimpleConstants) {
+                                  List<ForwardStep> forwardAlternatives, Optional<RankedEquation> validatedSimpleConstants,
+                                  List<RankedEquation> observedPolynomials) {
     public EquationSearchResult {
         ranked = List.copyOf(ranked);
         coefficientComparisons = List.copyOf(coefficientComparisons);
         forwardPath = List.copyOf(forwardPath);
         forwardAlternatives = List.copyOf(forwardAlternatives);
+        observedPolynomials = List.copyOf(observedPolynomials);
+        if (!ranked.containsAll(observedPolynomials)) throw new IllegalArgumentException("an observed polynomial must be ranked");
         Objects.requireNonNull(validatedSimpleConstants, "validatedSimpleConstants");
         if (validatedSimpleConstants.isPresent() && !ranked.contains(validatedSimpleConstants.get())) {
             throw new IllegalArgumentException("the validated constant variant must be ranked");
         }
+    }
+
+    /** Retains the previous result constructor for callers without rational replay evidence. */
+    public EquationSearchResult(int featureCount, int fitRows, int interiorValidationRows, int edgeValidationRows,
+                                List<RankedEquation> ranked, Optional<MeasurementProposal> measurement,
+                                Optional<RankedEquation> parsimonious, List<CoefficientComparison> coefficientComparisons,
+                                List<ForwardStep> forwardPath, List<ForwardStep> forwardAlternatives,
+                                Optional<RankedEquation> validatedSimpleConstants) {
+        this(featureCount, fitRows, interiorValidationRows, edgeValidationRows, ranked, measurement, parsimonious,
+                coefficientComparisons, forwardPath, forwardAlternatives, validatedSimpleConstants, List.of());
+    }
+
+    /**
+     * First ranked polynomial whose rational coefficients replayed this search's sampled fitting
+     * rows and both validation folds. Empty when neither exact family supplied a ranked model.
+     * Multiple laws can agree on the sampled data; observedPolynomials exposes every alternative.
+     */
+    public Optional<RankedEquation> observedPolynomialLaw() {
+        return observedPolynomials.stream().findFirst();
     }
 
     /** Constructs a result without a separately validated discrete parameter variant. */

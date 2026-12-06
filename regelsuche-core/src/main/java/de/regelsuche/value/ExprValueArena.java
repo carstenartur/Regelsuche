@@ -13,6 +13,7 @@ import java.security.NoSuchAlgorithmException;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.BitSet;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HexFormat;
@@ -259,8 +260,38 @@ public final class ExprValueArena implements AutoCloseable {
     public synchronized long structuralBytes() {
         requireOpen();
         long bytes = 0;
-        for (var key : entries) bytes = Math.addExact(bytes, 12L + 2L * atomText(key).length() + 4L * key.edges().length);
+        for (var key : entries) bytes = Math.addExact(bytes, nodeStructuralBytes(key));
         return bytes;
+    }
+
+    private static long nodeStructuralBytes(Key key) {
+        return 12L + 2L * atomText(key).length() + 4L * key.edges().length;
+    }
+
+    /** Raw canonical DAG payload, excluding unrelated or intermediate arena entries. */
+    public record Footprint(int entryCount, long structuralBytes) { }
+
+    /**
+     * Count each node reachable from the supplied local root exactly once.
+     * Edges always refer to earlier entries, so a descending sparse bit-set walk
+     * needs neither recursion, expanded AC operands, nor digest computation.
+     * The byte convention is identical to {@link #structuralBytes()}.
+     */
+    public synchronized Footprint reachableFootprint(ValueId root) {
+        requireOpen();
+        if (Objects.requireNonNull(root).owner != owner) throw new IllegalArgumentException("foreign value ID");
+        var reachable = new BitSet();
+        reachable.set(root.index);
+        int count = 0;
+        long bytes = 0;
+        for (int i = root.index; i >= 0; i = reachable.previousSetBit(i - 1)) {
+            Key key = entries.get(i);
+            count++;
+            bytes = Math.addExact(bytes, nodeStructuralBytes(key));
+            int stride = key.unordered() ? 2 : 1;
+            for (int j = 0; j < key.edges().length; j += stride) reachable.set(key.edges()[j]);
+        }
+        return new Footprint(count, bytes);
     }
 
     public synchronized int digestComputations() { requireOpen(); return digests.size(); }
