@@ -31,13 +31,13 @@ Der getrennte Familienversuch enthält sechs vorab festgelegte zusammengesetzte 
 
 ## Reproduktion mit Java 25
 
-Die [Datenaufbereitung](simple-constant-discovery.md#reproduktion-mit-java-25) erzeugt je Trainingsziehung die anonymen Matrizen. Für die beiden Zeilen eines numerischen Profilvergleichs denselben Maven-Aufruf mit `-DscientificPairedProfile=baseline` und `-DscientificPairedProfile=full` ausführen. Die vier Seed-Verzeichnisse heißen im Beispiel wie die Zahlen in der Tabelle.
+Die [Datenaufbereitung](simple-constant-discovery.md#reproduktion-mit-java-25) erzeugt je Trainingsziehung die anonymen Matrizen. Für die beiden Zeilen eines numerischen Profilvergleichs denselben Maven-Aufruf mit `-DscientificPairedProfile=baseline` und `-DscientificPairedProfile=compositional` ausführen. Die vier Seed-Verzeichnisse heißen im Beispiel wie die Zahlen in der Tabelle.
 
 ```bash
 quelle="$PWD/target/llm-srbench-source"
 for seed in 41871 121 2025 777; do
   daten="$PWD/target/scientific-data/$seed"
-  for profil in baseline full; do
+  for profil in baseline compositional; do
     ziel="$PWD/target/expression-study/$seed/$profil"
     mvn -pl regelsuche-discovery-sdk -am test -Dtest=ScientificPairedComparisonTest \
       -Dsurefire.failIfNoSpecifiedTests=false -DscientificPairedProfile="$profil" \

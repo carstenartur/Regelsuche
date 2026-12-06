@@ -363,6 +363,12 @@ double vorhersage = auswerten.applyAsDouble(naechsteMessung);
 
 Bei zusammengehörigen Messreihen akzeptiert `refineEquation` die Serien-IDs als viertes Argument. Das SDK trennt Anpassung und Validierung auf den neuen Kalibrierdaten. Ein weiterer, späterer Datenblock eignet sich für die unabhängige Erfolgskontrolle. Bei einem eingehenden Strom kann derselbe vorbereitete Auswerter bis zur nächsten Modellentscheidung Messwert, Vorhersage und Differenz liefern.
 
+### Schwingungen mit veränderlicher Amplitude und Grundverlauf
+
+Mit `EquationSearchOptions.standard().withModulatedHarmonics()` sucht das SDK nach einer Schwingung, deren Stärke und Grundverlauf sich mit gemessenen Größen ändern. Es kann beispielsweise gleichzeitig bestimmen, wie sich ein Messsignal mit der Last verschiebt und wie stark dessen Schwingung bei dieser Last ausfällt. Die Spalten dürfen auch in jeder Zeile eine neue Versuchseinstellung enthalten.
+
+Die Suche prüft einen linearen Grundverlauf und eine gemeinsame Frequenz. Die Koeffizienten vor Sinus und Kosinus dürfen unabhängig voneinander linear von mehreren Eingängen abhängen. Als weitere Möglichkeit prüft der Kern eine exponentielle Hüllkurve in einer Messgröße. Das Phasenargument kann aus einer Spalte oder einer arithmetischen Kombination mehrerer Spalten bestehen. Zur Auswertung des gefundenen Modells dient derselbe Aufruf `prepareEquation(modell).newEvaluator()` wie bei anderen strukturierten Formeln. [Vergleich, Einsatzgrenzen und Messwerte](research/joint-wave-response.md)
+
 ### Ein Frequenzgesetz über mehrere Versuchsbedingungen suchen
 
 Jede Trainingszeile enthält die Zeit und die gemessenen oder eingestellten Größen derselben Beobachtung. Eine Serien-ID bezeichnet einen zusammenhängenden Versuch. Innerhalb eines Versuchs variiert die Zeitspalte, die anderen Spalten enthalten konstante Einstellungen. Die Spaltenreihenfolge ist frei. Bei der internen Prüfung bleiben Wiederholungen derselben Einstellung zusammen.

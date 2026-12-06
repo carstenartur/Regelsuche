@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Random;
+import java.util.Set;
 import java.util.function.BiConsumer;
 
 /** Bounded, deterministic equation discovery from feature columns and numeric observations. */
@@ -126,25 +127,7 @@ public final class ScientificEquationSearch {
                             Arrays.stream(folds[0]).mapToLong(i -> groups[sampled[i]]).toArray())));
         }
         var structures = options.structures();
-        if (structures.contains(EquationSearchOptions.Structure.JOINT_FREQUENCIES)) {
-            candidates.addAll(JointFrequencySearch.fit(fitX, fitY));
-        }
-        if (structures.contains(EquationSearchOptions.Structure.COUPLED_TERMS)) {
-            candidates.addAll(CoupledTermSearch.fit(fitX, fitY));
-        }
-        if (structures.contains(EquationSearchOptions.Structure.IMPLICIT_POWER_RELATIONS)) {
-            candidates.addAll(ImplicitPowerSearch.fit(fitX, fitY));
-            candidates.addAll(TwoPowerProductSearch.fit(fitX, fitY));
-        }
-        if (structures.contains(EquationSearchOptions.Structure.FACTORED_RESPONSES)) {
-            candidates.addAll(FactoredResponseSearch.fit(fitX, fitY));
-        }
-        if (structures.contains(EquationSearchOptions.Structure.NESTED_ARGUMENTS)) {
-            candidates.addAll(NestedArgumentSearch.fit(fitX, fitY));
-        }
-        if (structures.contains(EquationSearchOptions.Structure.SIMPLE_EXPONENTS)) {
-            candidates.addAll(PowerProductSearch.fitSimplePowers(fitX, fitY));
-        }
+        addStructuralCandidates(fitX, fitY, structures, candidates);
         if (source != null) {
             try {
                 source.predict(fitX[0]);
@@ -180,6 +163,31 @@ public final class ScientificEquationSearch {
                 ModelValidation.parsimonious(ranked, x, y, folds[1], folds[2]),
                 ModelValidation.compareCoefficients(ranked, unrestricted, x, y, folds[1], folds[2]),
                 path, alternatives, simple);
+    }
+
+    private static void addStructuralCandidates(double[][] fitX, double[] fitY,
+            Set<EquationSearchOptions.Structure> structures, List<EquationModel> candidates) {
+        if (structures.contains(EquationSearchOptions.Structure.JOINT_FREQUENCIES)) {
+            candidates.addAll(JointFrequencySearch.fit(fitX, fitY));
+        }
+        if (structures.contains(EquationSearchOptions.Structure.COUPLED_TERMS)) {
+            candidates.addAll(CoupledTermSearch.fit(fitX, fitY));
+        }
+        if (structures.contains(EquationSearchOptions.Structure.IMPLICIT_POWER_RELATIONS)) {
+            candidates.addAll(ImplicitPowerSearch.fit(fitX, fitY));
+            candidates.addAll(TwoPowerProductSearch.fit(fitX, fitY));
+        }
+        if (structures.contains(EquationSearchOptions.Structure.FACTORED_RESPONSES)) {
+            candidates.addAll(FactoredResponseSearch.fit(fitX, fitY));
+        }
+        boolean nested = structures.contains(EquationSearchOptions.Structure.NESTED_ARGUMENTS);
+        boolean modulated = structures.contains(EquationSearchOptions.Structure.MODULATED_HARMONICS);
+        if (nested || modulated) {
+            candidates.addAll(NestedArgumentSearch.fit(fitX, fitY, nested, modulated));
+        }
+        if (structures.contains(EquationSearchOptions.Structure.SIMPLE_EXPONENTS)) {
+            candidates.addAll(PowerProductSearch.fitSimplePowers(fitX, fitY));
+        }
     }
 
     private static int validateMeasurements(double[][] measurements, double[] targets, long[] seriesIds,

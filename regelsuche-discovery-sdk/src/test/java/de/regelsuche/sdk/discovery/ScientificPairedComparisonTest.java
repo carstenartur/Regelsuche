@@ -66,15 +66,18 @@ class ScientificPairedComparisonTest {
         assertTrue(Files.size(output.resolve("java-scores.tsv")) > 0);
     }
 
-    private static EquationSearchOptions profile(String name) {
+    static EquationSearchOptions profile(String name) {
         if (name.equals("full")) return EquationSearchOptions.broadSearch();
         // Freeze the baseline portfolio, so new broad-search options cannot enter the ablation.
         var baseline = EquationSearchOptions.standard().withForwardSearch(10, 1e-12, 3).withOuterFunctions()
                 .withDynamicSignalDiagnostics().withCoupledTerms().withImplicitPowerRelations()
                 .withFactoredResponses().withSimpleExponentHypotheses().withJointFrequencies().withConditionFrequencyLaws();
+        var compositional = baseline.withSimpleConstants().withNestedArguments().withResidualRefinement();
         return switch (name) {
             case "baseline" -> baseline;
             case "simple" -> baseline.withSimpleConstants();
+            case "compositional" -> compositional;
+            case "modulated" -> compositional.withModulatedHarmonics();
             default -> throw new IllegalArgumentException("unknown scientificPairedProfile: " + name);
         };
     }

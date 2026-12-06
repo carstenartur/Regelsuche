@@ -26,8 +26,12 @@ final class NestedArgumentSearch {
     private NestedArgumentSearch() {}
 
     static List<EquationModel> fit(double[][] x, double[] y) {
+        return fit(x, y, true, false);
+    }
+
+    static List<EquationModel> fit(double[][] x, double[] y, boolean nested, boolean modulated) {
         int width = x[0].length;
-        if (width < 2 || width > 8 || y.length < 20) return List.of();
+        if (width > 8 || y.length < 20 || width == 1 && !modulated) return List.of();
         int n = Math.min(SCREEN_ROWS, y.length);
         var rows = new double[n][];
         var sample = new double[n];
@@ -38,13 +42,15 @@ final class NestedArgumentSearch {
         }
         var linear = Projection.target(sample);
         if (linear == null) return List.of();
-        var factors = Projection.target(logMagnitude(sample));
+        var factors = nested ? Projection.target(logMagnitude(sample)) : null;
         var axes = new ScientificFormula[width];
         for (int i = 0; i < width; i++) {
             axes[i] = ScientificFormula.input(i);
             if (factors != null) factors = factors.with(logMagnitude(values(axes[i], rows)));
         }
-        var screen = new Screen(rows, linear);
+        var waves = modulated ? ModulatedHarmonicSearch.screen(rows, sample) : null;
+        var screen = new Screen(rows, linear, waves, nested);
+        if (waves != null) for (var axis : axes) waves.consider(axis, values(axis, rows));
         screen.considerCoordinates(axes, factors);
         var models = new ArrayList<EquationModel>();
         for (var proposal : screen.additive.entries) {
@@ -68,6 +74,7 @@ final class NestedArgumentSearch {
             PowerProductSearch.fitNestedFactor(x, y, proposal.base, factor, models);
         }
         screen.phases.fit(x, y, models);
+        if (waves != null) waves.fit(x, y, models);
         return models;
     }
 
@@ -95,7 +102,12 @@ final class NestedArgumentSearch {
         final double[] linked;
         final double[] work;
 
-        Screen(double[][] rows, Projection target) {
+        final ModulatedHarmonicSearch waves;
+        final boolean nested;
+
+        Screen(double[][] rows, Projection target, ModulatedHarmonicSearch waves, boolean nested) {
+            this.waves = waves;
+            this.nested = nested;
             this.rows = rows;
             this.target = target;
             phases = new NestedPhaseSearch(target.target);
@@ -133,6 +145,8 @@ final class NestedArgumentSearch {
 
         void test(ScientificFormula base, ScientificFormula argument, Projection projected) {
             double[] coordinates = values(argument, rows);
+            if (waves != null) waves.consider(argument, coordinates);
+            if (!nested) return;
             phases.consider(argument, coordinates);
             for (var link : LINKS) {
                 for (int i = 0; i < rows.length; i++) linked[i] = link.value.applyAsDouble(coordinates[i]);

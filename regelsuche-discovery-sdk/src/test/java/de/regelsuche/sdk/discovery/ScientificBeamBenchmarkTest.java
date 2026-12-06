@@ -86,8 +86,9 @@ class ScientificBeamBenchmarkTest {
     @Test
     @EnabledIfSystemProperty(named = "scientificExpressionData", matches = ".+")
     void comparesNestedArgumentsAndResidualsAgainstThePreviousBroadPortfolio() throws IOException {
-        var before = publishedCoupledPortfolio().withJointFrequencies().withConditionFrequencyLaws();
-        compareFrozenPortfolios(draws("scientificExpressionData"), before, EquationSearchOptions.broadSearch(),
+        var before = ScientificPairedComparisonTest.profile(System.getProperty("scientificExpressionBaseline", "baseline"));
+        var after = ScientificPairedComparisonTest.profile(System.getProperty("scientificExpressionProfile", "compositional"));
+        compareFrozenPortfolios(draws("scientificExpressionData"), before, after,
                 Path.of(System.getProperty("scientificExpressionOutput", "target/scientific-expressions")), "composed");
     }
 
