@@ -141,6 +141,17 @@ final class SparseAdditiveSearch {
 
     private static Column add(List<Column> terms, double[][] x, String expression, int complexity,
                             int frequencyAxis, ToDoubleFunction<double[]> evaluate) {
+        Column column = column(x, expression, complexity, frequencyAxis, evaluate);
+        if (column != null) terms.add(column);
+        return column;
+    }
+
+    static Column column(double[][] x, String expression, int complexity, ToDoubleFunction<double[]> evaluate) {
+        return column(x, expression, complexity, -1, evaluate);
+    }
+
+    private static Column column(double[][] x, String expression, int complexity, int frequencyAxis,
+                                 ToDoubleFunction<double[]> evaluate) {
         double[] values = new double[x.length];
         double magnitude = 0;
         for (int i = 0; i < values.length; i++) {
@@ -158,9 +169,7 @@ final class SparseAdditiveSearch {
         }
         double scale = magnitude * Math.sqrt(variation / values.length);
         if (scale > magnitude * 1e-14 && Double.isFinite(scale)) {
-            var column = new Column(expression, complexity, frequencyAxis, evaluate, values, scale);
-            terms.add(column);
-            return column;
+            return new Column(expression, complexity, frequencyAxis, evaluate, values, scale);
         }
         return null;
     }
@@ -239,6 +248,14 @@ final class SparseAdditiveSearch {
             if (term.column.frequencyAxis >= 0) learnedFrequencies.add(term.column.frequencyAxis);
         }
         int parameters = retained.size() + (intercept == 0 ? 0 : 1) + learnedFrequencies.size();
+        if (terms.stream().allMatch(term -> term.column.evaluate instanceof ScientificFormula)) {
+            var formula = ScientificFormula.literal(intercept);
+            for (Weighted term : terms) {
+                formula = formula.add(ScientificFormula.literal(term.slope)
+                        .multiply((ScientificFormula) term.column.evaluate));
+            }
+            return new EquationModel(family, expression.toString(), complexity, parameters, formula);
+        }
         double offset = intercept;
         return new EquationModel(family, expression.toString(), complexity, parameters, row -> {
             double result = offset;

@@ -39,7 +39,7 @@ class ScientificFactoredResponseTest {
                 false, false, false, structures);
         var options = initial.withSimpleExponentHypotheses().withFactoredResponses().withOutputPowers().withImplicitPowerRelations()
                 .withOuterFunctions().withForwardSearch().withSeparableConstraints().withDynamicSignalDiagnostics()
-                .withJointFrequencies().withConditionFrequencyLaws().withSimpleConstants();
+                .withJointFrequencies().withConditionFrequencyLaws().withSimpleConstants().withNestedArguments().withResidualRefinement();
         structures.clear();
         assertEquals(1, initial.structures().size());
         assertEquals(EnumSet.allOf(EquationSearchOptions.Structure.class), options.structures());

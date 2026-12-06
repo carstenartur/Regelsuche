@@ -62,6 +62,22 @@ public final class RegelsucheDiscovery {
         return ScientificEquationDiscovery.discoverFrequencyLaw(measurements, targets, seriesIds);
     }
 
+    /**
+     * Uses a fitted model directly as a competing baseline and searches its signed residuals
+     * on fresh measurements with the same ordered features and units. Both correction fitting
+     * and the subsequent validation in original target units use separate parts of the new data.
+     */
+    public static EquationSearchResult refineEquation(EquationModel source, double[][] measurements, double[] targets) {
+        return ScientificEquationDiscovery.refineEquation(source, measurements, targets, null);
+    }
+
+    /** As above, keeping complete measurement series together in each training or validation fold. */
+    public static EquationSearchResult refineEquation(EquationModel source, double[][] measurements,
+            double[] targets, long[] seriesIds) {
+        return ScientificEquationDiscovery.refineEquation(source, measurements, targets,
+                Objects.requireNonNull(seriesIds, "seriesIds"));
+    }
+
     /** Adds the candidate sources selected by the caller and validates them on target measurements. */
     public static EquationSearchResult discoverEquationsWithOptions(double[][] measurements, double[] targets,
             EquationSearchOptions options) {
