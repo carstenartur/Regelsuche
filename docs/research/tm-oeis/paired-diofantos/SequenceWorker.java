@@ -13,6 +13,7 @@ public final class SequenceWorker {
     public static void main(String[] args) throws Exception {
         var recurrences = new PolynomialRecurrences.Limits(2, 2, 0, 100_000_000, 32768);
         var generators = new SequenceGenerators.Limits(2_000_000, 4096, 4).withStepDifferenceProducts();
+        if (args.length == 1 && args[0].equals("implicit")) generators = generators.withSparseImplicitRecurrences();
         System.out.println("ready");
         try (var input = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8))) {
             String line;
