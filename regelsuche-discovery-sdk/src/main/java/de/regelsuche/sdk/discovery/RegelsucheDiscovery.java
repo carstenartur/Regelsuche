@@ -50,6 +50,19 @@ public final class RegelsucheDiscovery {
         return RationalRecurrences.discover(samples, limits);
     }
 
+    /** Enumerates distinct exact operators surviving the same input and the same validation windows. */
+    public static RationalRecurrences.Alternatives discoverRationalPolynomialRecurrenceAlternatives(
+            List<RationalRecurrences.Sample> samples, PolynomialRecurrences.Limits limits, int maximumModels) {
+        return RationalRecurrences.alternatives(samples, limits, maximumModels);
+    }
+
+    /** Plan an exact observation among sites, indices and costs offered by the caller. */
+    public static SequenceMeasurementPlanning.Result planSequenceMeasurement(List<RationalRecurrences.Sample> sites,
+            SequenceMeasurementPlanning.Candidates candidates, List<SequenceMeasurementPlanning.Query> menu,
+            SequenceMeasurementPlanning.Limits limits) {
+        return SequenceMeasurementPlanning.choose(sites, candidates, menu, limits);
+    }
+
     /** Checks opt-in local sources and returns the ordinary blind result with separate reference evidence. */
     public static RecurrenceReferences.Report discoverPolynomialRecurrenceWithReferences(
             List<PolynomialRecurrences.Sample> samples, PolynomialRecurrences.Limits limits,

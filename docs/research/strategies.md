@@ -1497,7 +1497,7 @@ Diese Grundlage wird auch für [Matching-Schranken mit Kantenkonflikten](conflic
 - **Folgerung.** Die endliche Beobachtung beschränkt die Identifizierbarkeit der Folge. Für eine Aussage für alle Indizes sind ein unabhängiges Modell oder eine symbolische Referenz mit passenden Anfangsbedingungen erforderlich.
 
 - [`OeisBlindRecurrencePanelTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/OeisBlindRecurrencePanelTest.java#L24) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/OeisBlindRecurrencePanelTest.java | class OeisBlindRecurrencePanelTest { -->
-- [`DlmfRecurrenceReference.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/reference/DlmfRecurrenceReference.java#L14) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/reference/DlmfRecurrenceReference.java | public enum DlmfRecurrenceReference { -->
+- [`DlmfRecurrenceReference.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/reference/DlmfRecurrenceReference.java#L17) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/reference/DlmfRecurrenceReference.java | public enum DlmfRecurrenceReference { -->
 - [`RecurrenceReferences.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/reference/RecurrenceReferences.java#L17) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/reference/RecurrenceReferences.java | public final class RecurrenceReferences { -->
 
 ## Exakte Rekurrenzen für Bruchwerte
@@ -1517,3 +1517,12 @@ Diese Grundlage wird auch für [Matching-Schranken mit Kantenkonflikten](conflic
 - **Folgerung.** Die hinzugekommenen Prognosen konzentrieren sich auf arithmetische Mengen und Produktdarstellungen. Bei den 14 auswertbaren zufällig ausgewählten OEIS-Einträgen blieb die Treffermenge gleich.
 
 - [`SequenceGenerators.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/SequenceGenerators.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/SequenceGenerators.java | public final class SequenceGenerators { -->
+
+## Die nächste Beobachtung für konkurrierende Folgengesetze wählen
+
+- **Hypothese.** Eine gemeinsame exakte Messung kann mehrere miteinander vereinbare Erklärungen unterscheiden.
+- **Umsetzungsstand.** Das SDK bildet für jeden erreichbaren Index und Parameter Gruppen mit identischer Prognose. Es wählt die kleinste verbleibende Worst-Case-Gruppe und bei Gleichstand die günstigste Abfrage.
+- **Befund.** Bei x=2 trennt der Index 2 die Werte 22 und 14; in einem Versuch mit drei Familien ist eine Beobachtung bei einem neuen Parameter aussagekräftiger als die nächste Beobachtung an der alten Stelle. [Versuch und SDK-Beispiel](sequence-measurement/README.md)
+- **Folgerung.** Eine Messung mit fehlender Kandidatenprognose erhält keine künstlich günstige Gruppenbewertung.
+
+- [`SequenceMeasurementPlanning.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/SequenceMeasurementPlanning.java#L21) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/SequenceMeasurementPlanning.java | public final class SequenceMeasurementPlanning { -->

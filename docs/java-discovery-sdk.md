@@ -501,6 +501,8 @@ Für Kettenbrüche kann ein lokaler LIReC-Export nach benannten Konstanten durch
 
 Für ganzzahlige Reihen probiert `discoverSequenceLaws` auch Ziffernautomaten, erzeugende Produkte und Teilermengen. Das Ergebnis zeigt alle Vorschläge und deren Folgeprognosen. [Beispiel und Grenzen](research/sequence-generators/README.md)
 
+Mit `planSequenceMeasurement` bestimmt das SDK aus zugelassenen Indizes, Parameterreihen und Kosten die Abfrage, die konkurrierende Wiederholungsregeln am stärksten trennt. [Beispiel und Grenzen](research/sequence-measurement/README.md)
+
 ### Vorwissen aus einer anderen Messreihe prüfen
 
 Mit `EquationSearchOptions.standard().withPrior(frueheresErgebnis)` lässt sich der Sieger

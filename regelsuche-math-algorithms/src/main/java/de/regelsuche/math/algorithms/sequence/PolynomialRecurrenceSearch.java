@@ -3,6 +3,7 @@ package de.regelsuche.math.algorithms.sequence;
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import de.regelsuche.math.algorithms.sequence.PolynomialRecurrences.Limits;
@@ -25,6 +26,14 @@ final class PolynomialRecurrenceSearch {
     record Series(BigInteger parameter, int firstIndex, int length, Window window) {}
 
     static Optional<Model> search(List<Series> samples, Limits limits, RecurrenceWork work) {
+        for (Shape shape : shapes(limits, work)) {
+            var model = fit(samples, shape, limits, work);
+            if (model != null) return Optional.of(model);
+        }
+        return Optional.empty();
+    }
+
+    private static List<Shape> shapes(Limits limits, RecurrenceWork work) {
         int count = limits.maximumOrder() * (limits.maximumIndexDegree() + 1) * (limits.maximumParameterDegree() + 1);
         work.charge((long) count * (3 + Integer.SIZE - Integer.numberOfLeadingZeros(count)));
         var shapes = new ArrayList<Shape>(count);
@@ -35,11 +44,33 @@ final class PolynomialRecurrenceSearch {
         }
         shapes.sort(Comparator.comparingInt(Shape::width).thenComparingInt(Shape::order)
                 .thenComparingInt(Shape::nDegree).thenComparingInt(Shape::xDegree));
-        for (Shape shape : shapes) {
-            var model = fit(samples, shape, limits, work);
-            if (model != null) return Optional.of(model);
+        return shapes;
+    }
+
+    private record Monomial(int lag, int indexPower, int parameterPower, BigInteger value) {}
+
+    /** Distinct primitive operators, including ones with a different shift or polynomial structure. */
+    static RationalRecurrences.Completion alternatives(List<Series> series, Limits limits, RecurrenceWork work,
+                                                        int maximumModels, List<Model> found) {
+        var operators = new HashSet<List<Monomial>>();
+        for (Shape shape : shapes(limits, work)) {
+            var model = fit(series, shape, limits, work);
+            if (model == null) continue;
+            work.charge(shape.width());
+            var key = new ArrayList<Monomial>();
+            for (int lag = 0; lag <= shape.order(); lag++) {
+                for (int n = 0; n <= shape.nDegree(); n++) {
+                    for (int x = 0; x <= shape.xDegree(); x++) {
+                        var value = model.coefficient(lag, n, x);
+                        if (value.signum() != 0) key.add(new Monomial(lag, n, x, value));
+                    }
+                }
+            }
+            if (!operators.add(key)) continue;
+            if (found.size() == maximumModels) return RationalRecurrences.Completion.MODEL_LIMIT;
+            found.add(model);
         }
-        return Optional.empty();
+        return RationalRecurrences.Completion.COMPLETE;
     }
 
     private static Model fit(List<Series> samples, Shape shape, Limits limits, RecurrenceWork work) {
