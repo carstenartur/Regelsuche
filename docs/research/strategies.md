@@ -1498,6 +1498,19 @@ Diese Grundlage wird auch für [Matching-Schranken mit Kantenkonflikten](conflic
 
 - [`PositiveMomentIdentities.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/PositiveMomentIdentities.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/PositiveMomentIdentities.java | public final class PositiveMomentIdentities { -->
 
+## Kettenbrüche durch Binomialpotenzen und Teleskopieren identifizieren
+
+- **Hypothese.** Nach einer Fakultätsnormierung können Binomialsummen die Konvergenten verschiedener polynomialer Kettenbrüche erklären. Ein Polynomzeugnis kann die endliche Beobachtung auf sämtliche Indizes ausdehnen.
+- **Umsetzungsstand.** Die SDK sucht Exponent, Normierung und Zeuge aus den beiden Eingabepolynomen. Der Synthesizer erzeugt die Polynome aus einem Summenexponenten über den bestehenden Rekurrenzsucher. Ein separater Prüfer kontrolliert die Polynomidentität einschließlich ihrer Gradgrenzen.
+- **Befund.** Der bisherige Konvergenztest ergibt rationale Intervalle. Der neue Prüfer bestimmt für die Exponenten drei und vier die bekannten Werte 24/π² und 30/π². Für den vierten Exponenten entstehen beide Eingabepolynome auch durch Synthese. Die unabhängige harmonische Summenauswertung bestätigt jeweils 40 Zähler-Nenner-Paare. Eine Mutation mit gleicher Initialbeobachtung scheitert. [Beweis, Quellen und Reproduktion](franel-binomial-powers.md)
+- **Folgerung.** Der Übergang zu einem anderen Summanden, Fakultätsfaktor und Polynomgrad gelingt innerhalb der zweistufigen Rekurrenzklasse. Der fünfte Exponent mit Gradgrenze drei liefert keinen Beleg.
+
+Der [Replay-Vergleich](franel-binomial-powers.md#aufwand-der-zertifikatsprüfung) misst die vollständige Gitterprüfung mit fortgeschriebenen Newton-Differenzen. Ihre Allokation sank im Median pro Zertifikat von 550.112 auf 137.360 Byte (kubisch) und von 1.378.952 auf 285.048 Byte (quartisch).
+
+- [`BinomialPowerIdentities.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/BinomialPowerIdentities.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/BinomialPowerIdentities.java | public final class BinomialPowerIdentities { -->
+- [`BinomialPowerReplay.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/BinomialPowerReplay.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/BinomialPowerReplay.java | public final class BinomialPowerReplay { -->
+- [`BinomialPowerIdentityTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/BinomialPowerIdentityTest.java#L12) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/BinomialPowerIdentityTest.java | class BinomialPowerIdentityTest { -->
+
 ## Folgen und Formelfamilien mit OEIS und DLMF vergleichen
 
 - **Hypothese.** Eine im Index und Parameter polynomiale Rekurrenz kann neue Werte unterschiedlicher externer Familien mit identischem Suchverfahren exakt vorhersagen.

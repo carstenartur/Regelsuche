@@ -10,6 +10,8 @@ import de.regelsuche.math.algorithms.scientific.EquationModel;
 import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
 import de.regelsuche.math.algorithms.scientific.EquationSearchResult;
 import de.regelsuche.math.algorithms.scientific.FrequencyLawResult;
+import de.regelsuche.math.algorithms.sequence.BinomialPowerIdentities;
+import de.regelsuche.math.algorithms.sequence.BinomialPowerReplay;
 import de.regelsuche.math.algorithms.sequence.PolynomialContinuedFraction;
 import de.regelsuche.math.algorithms.sequence.PolynomialRecurrences;
 import de.regelsuche.math.algorithms.sequence.PositiveMomentIdentities;
@@ -69,6 +71,12 @@ public final class RegelsucheDiscovery {
             List<PolynomialRecurrences.Sample> samples, PolynomialRecurrences.Limits limits,
             RecurrenceReferences.Sources sources) throws IOException {
         return RecurrenceReferences.discover(samples, limits, sources);
+    }
+
+    /** Derive a continued-fraction identity using binomial-power telescoping and the published Apéry-limit theorem. */
+    public static Optional<BinomialPowerReplay.Identity> discoverBinomialPowerIdentity(
+            List<BigInteger> partialDenominators, List<BigInteger> partialNumerators, BinomialPowerIdentities.Bounds bounds) {
+        return BinomialPowerIdentities.discover(partialDenominators, partialNumerators, bounds);
     }
 
     /** Checks convergence of the supplied polynomial continued fraction when the sufficient criteria hold. */
