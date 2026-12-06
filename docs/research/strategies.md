@@ -73,6 +73,15 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
 - [`ExactObservedPolynomial.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ExactObservedPolynomial.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ExactObservedPolynomial.java | final class ExactObservedPolynomial { -->
 
+## Exakte mehrdimensionale Polynome
+
+- **Hypothese.** Rationale lineare Algebra kann exakte Koeffizienten für affine Zusammenhänge, paarweise Interaktionen und Quadrate aus mehreren geeigneten Messgrößen bestimmen.
+- **Umsetzungsstand.** Ein zuschaltbares SDK-Profil prüft höchstens 61 Basisansätze, den eindeutigen rationalen Rang sowie alle internen Fit- und Validierungszeilen.
+- **Befund.** Auf 48 separat generierten Fällen steigt die Zahl strenger Identitäten von 6 auf 29. Alle 187 verglichenen externen ERBench-Ziehungen liefern mit beiden Profilen dieselbe Formel. Die unabhängige affine Referenz löst alle zwölf affinen Kontrollen exakt. [Einzelwerte, Nenner und Vergleichszeiten](erbench/multivariate-exact.md)
+- **Folgerung.** Der nachgewiesene Gewinn betrifft vor allem exakt beobachtete bivariate Produkte und Quadrate im kontrollierten Versuch. Für die zusätzlichen externen Familien ist der Wettbewerbsstand unverändert.
+
+- [`ExactMultivariateSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ExactMultivariateSearch.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ExactMultivariateSearch.java | final class ExactMultivariateSearch { -->
+
 ## Budgetierte Suche nach Koordinaten unter Potenzen, Wurzeln und Quotienten
 
 - **Hypothese.** Eine arithmetische Zwischenkoordinate kann gemeinsam mit einer äußeren Funktion und einem messbaren Vorfaktor neue Gesetze erklären.
