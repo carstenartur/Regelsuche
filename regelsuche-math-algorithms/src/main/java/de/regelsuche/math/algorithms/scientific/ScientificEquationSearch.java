@@ -155,12 +155,14 @@ public final class ScientificEquationSearch {
         }
         // Holdout decisions must not seed another round of hypothesis generation.
         candidates.addAll(validatedRational);
+        var observed = new ArrayList<EquationModel>();
         if (structures.contains(EquationSearchOptions.Structure.EXACT_OBSERVED_POLYNOMIALS)) {
-            candidates.addAll(ExactObservedPolynomial.fit(x, y, folds));
+            observed.addAll(ExactObservedPolynomial.fit(x, y, folds));
         }
         if (structures.contains(EquationSearchOptions.Structure.EXACT_MULTIVARIATE_POLYNOMIALS)) {
-            candidates.addAll(ExactMultivariateSearch.fit(x, y, folds));
+            observed.addAll(ExactMultivariateSearch.fit(x, y, folds));
         }
+        candidates.addAll(observed);
         var ranked = ModelValidation.rank(candidates, x, y, folds[1], folds[2]);
         var simple = structures.contains(EquationSearchOptions.Structure.SIMPLE_CONSTANTS)
                 ? SimpleConstantSearch.validate(ranked, x, y, folds[1], folds[2]) : Optional.<RankedEquation>empty();
@@ -171,7 +173,7 @@ public final class ScientificEquationSearch {
             ranked = expanded;
         }
         var byModel = new IdentityHashMap<EquationModel, RankedEquation>();
-        if (!forward.path().isEmpty()) {
+        if (!forward.path().isEmpty() || !observed.isEmpty()) {
             for (var candidate : ranked) byModel.put(candidate.model(), candidate);
         }
         var path = new ArrayList<EquationSearchResult.ForwardStep>();
@@ -184,7 +186,8 @@ public final class ScientificEquationSearch {
                 ranked, ModelValidation.propose(ranked, x, y, measurements),
                 ModelValidation.parsimonious(ranked, x, y, folds[1], folds[2]),
                 ModelValidation.compareCoefficients(ranked, unrestricted, x, y, folds[1], folds[2]),
-                path, alternatives, simple);
+                path, alternatives, simple, observed.stream().map(byModel::get).filter(Objects::nonNull)
+                        .sorted(ModelValidation.ORDER).toList());
     }
 
     private static void addStructuralCandidates(double[][] fitX, double[] fitY,

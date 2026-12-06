@@ -1,6 +1,7 @@
 """Fit one solver on a directory of anonymous numeric matrices, with a wall limit on one core."""
 import argparse
 import csv
+from contextlib import ExitStack
 import hashlib
 import os
 import queue
@@ -58,17 +59,20 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("train", type=Path)
     p.add_argument("output", type=Path)
-    p.add_argument("solver", choices=("baseline", "joint", "exact", "multi", "ols", "affine", "pysr", "udfs", "zero", "mean", "median", "interpolation"))
+    p.add_argument("solver", choices=("baseline", "joint", "exact", "multi", "observed", "ols", "affine", "pysr", "udfs", "zero", "mean", "median", "interpolation"))
     p.add_argument("--java-classpath", help="include SDK test-classes and reactor classes")
+    p.add_argument("--audit", type=Path, help="save the ordinary choice and all rational replay ranks (observed profile)")
     p.add_argument("--seconds", type=float, default=45)
     p.add_argument("--core", type=int, default=min(os.sched_getaffinity(0)))
     args = p.parse_args()
+    if args.audit and args.solver != "observed":
+        p.error("--audit requires the observed profile")
     if args.seconds <= 0:
         p.error("positive time limit required")
     os.sched_setaffinity(0, {args.core})
     for name in ["OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "JULIA_NUM_THREADS"]:
         os.environ[name] = "1"
-    if args.solver not in ("baseline", "joint", "exact", "multi"):
+    if args.solver not in ("baseline", "joint", "exact", "multi", "observed"):
         cmd = [sys.executable, str(Path(__file__).with_name("external.py")), args.solver]
     else:
         if not args.java_classpath:
@@ -86,7 +90,12 @@ def main():
             a, b = i / 63., ((17 * i) % 64) / 63.
             warm.write(struct.pack(">ddd", a, b, a + b))
     try:
-        with args.output.open("x", newline="") as stream:
+        with ExitStack() as files:
+            stream = files.enter_context(args.output.open("x", newline=""))
+            audit = None
+            if args.audit:
+                audit = csv.writer(files.enter_context(args.audit.open("x", newline="")), delimiter="\t", lineterminator="\n")
+                audit.writerow(["id", "train_sha256", "ordinary", "ranked_count", "observed_ranks"])
             out = csv.writer(stream, delimiter="\t", lineterminator="\n")
             out.writerow(["id", "train_sha256", "solver", "status", "startup_seconds", "fit_seconds", "expression"])
             for path in paths:
@@ -98,8 +107,11 @@ def main():
                         raise RuntimeError("solver failed the initialization fit; verify the installation")
                     startup = time.monotonic() - worker.start
                 start = time.monotonic()
+                ordinary = ranked_count = ranks = ""
                 try:
                     model = worker.solve(path, args.seconds)
+                    if args.solver == "observed" and model != "FIT_ERROR":
+                        model, ordinary, ranked_count, ranks = model.split("\t")
                     status = "ok" if model else "abstain"
                     if model == "FIT_ERROR":
                         status, model = "error", ""
@@ -108,7 +120,10 @@ def main():
                     model = ""
                     worker.close()
                     worker = None
-                out.writerow([path.stem, hashlib.sha256(path.read_bytes()).hexdigest(), args.solver,
+                digest = hashlib.sha256(path.read_bytes()).hexdigest()
+                if audit:
+                    audit.writerow([path.stem, digest, ordinary, ranked_count, ranks])
+                out.writerow([path.stem, digest, args.solver,
                               status, round(startup, 6), round(time.monotonic()-start, 6), model])
                 stream.flush()
     finally:
