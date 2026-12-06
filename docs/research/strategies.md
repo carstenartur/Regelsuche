@@ -188,6 +188,17 @@ Code und Tests
 - [`ChirpFrequencySeeds.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ChirpFrequencySeeds.java#L7) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ChirpFrequencySeeds.java | final class ChirpFrequencySeeds { -->
 - [`HighFrequencySearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/HighFrequencySearch.java#L7) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/HighFrequencySearch.java | final class HighFrequencySearch { -->
 
+## Fensterketten für öffentliche feste Exponenten
+
+- **Hypothese.** Weniger allgemeine Feldmultiplikationen können die Allokation im vollständigen Wurzelaufruf senken.
+- **Umsetzungsstand.** Das Optimization-SDK sucht eine begrenzte Additionskette und prüft sie mit dem vorhandenen Exponentenprüfer. Ein Profil bindet die gemessene Fensterbreite an Backend und Exponenten.
+- **Befund.** Auf drei unabhängigen Stapeln mit je 64 öffentlichen Feldelementen spart Breite fünf gegenüber Bouncy Castle 1.85.2 zwischen 26,58 und 26,61 % Allokation je vollständiger Wurzel. Alle Rückgaben, einschließlich der Wurzelauswahl, stimmen überein. [Rohdaten, Einrichtungskosten und Reproduktion](../../research/benchmarks/bilinear-integer-selection/consumer/public-power/README.md)
+- **Folgerung.** Für die untersuchte Java-25-Ausführung reichen bereits zwei Wurzeln, um die beim Profil-Laden allokierten Bytes einzusparen. Die Schulung selbst erfordert 868–942 Wurzelaufrufe zur Amortisation nach Bytes.
+
+- [`FixedPowerOptimizer.java`](../../regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/power/FixedPowerOptimizer.java#L8) <!-- strategy-code: regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/power/FixedPowerOptimizer.java | public final class FixedPowerOptimizer { -->
+- [`FixedPowerProfile.java`](../../regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/power/FixedPowerProfile.java#L15) <!-- strategy-code: regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/power/FixedPowerProfile.java | public record FixedPowerProfile(String backendDigest, List<BigInteger> exponents, int width) { -->
+- [`WindowedPowerTest.java`](../../regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/power/WindowedPowerTest.java#L11) <!-- strategy-code: regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/power/WindowedPowerTest.java | class WindowedPowerTest { -->
+
 ## Gekoppelte Wurzelprogramme mit exakter Beobachtung
 
 - **Hypothese.** Gemeinsame Potenzen und eine endliche Suche über signierte Koordinatenpermutationen können ein ursprüngliches Wurzelprogramm verbessern, wenn Normrelation, Verzweigung und gemeinsame Vorzeichenwahl unabhängig geprüft werden.
