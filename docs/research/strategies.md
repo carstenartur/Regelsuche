@@ -17,6 +17,13 @@ Bei wiederaufgenommenen Strategien bleiben frühere Befunde über ihre
 Versuchslinks auffindbar. Die [Pflegeanleitung](../documentation-conventions.md#codeverweise-im-strategien-index)
 erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
+## Eine Vorhersage und ihre einfachere Gesetzeshypothese vergleichen
+
+- **Hypothese.** Die reguläre Vorhersage und eine auf beiden Validierungsgruppen verträgliche einfache Alternative können unterschiedliche wissenschaftliche Zwecke erfüllen.
+- **Umsetzungsstand.** Das SDK zeigt beide ausgewählten Modelle an und plant aus den erlaubten Einstellungen eine Messung genau für dieses Paar.
+- **Befund.** Auf 111 Physikumstellungen erreicht das breite SDK-Profil regulär 76 numerische Treffer und 20 exakte Identitäten, die einfache Alternative 73 und 25. Bei gemeinsamer Auswahlregel für die Solver bestehen 77 breite Java-Modelle und eines der 111 PySR-Modelle mit 12.000 Fitnessauswertungen. [Vergleichsregeln, Zeit und Einzelwerte](source-qualified-comparison/README.md).
+- **Folgerung.** Für den vorgesehenen Einsatz sollten Vorhersagefehler und Identität getrennt betrachtet werden. Eine unterscheidende Messung setzt ausreichend weit auseinanderliegende Vorhersagen voraus.
+
 ## Einfache Konstanten in gefundenen Formeln
 
 - **Hypothese.** Ein geschätzter Parameter nahe einem einfachen Bruch kann eine kürzere Gesetzesform ergeben, wenn die Messungen beide Varianten zulassen.

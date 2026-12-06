@@ -125,6 +125,14 @@ wird nicht ausgeführt und es wird daraus keine gemessene Zeitersparnis abgeleit
 - [Demo-Galerie](demo-gallery.md), [SDK-Referenz](../regelsuche-optimization-sdk/README.md)
   und [Release-Einstieg](java-sdk-quickstart.md).
 
+## Vergleiche zur Auswahl und zum Lernen
+
+| Fragestellung und Quelle | Beobachtung | Grenze und verfügbare Version |
+| --- | --- | --- |
+| [Physikalische Referenzgleichungen von LLM-SRBench](https://proceedings.mlr.press/v267/shojaee25a.html) | Bei gleicher Auswahlregel lösen auf 111 Transform-Aufgaben das breite Profil 77, das zusätzliche Koordinatenprofil 79 und PySR im 12.000er-Budget eine Aufgabe. Die einfache SDK-Gesetzeshypothese erreicht am breiten Profil 25 exakte Identitäten. [Rohdaten je Auswahl](research/source-qualified-comparison/README.md) | Ein bekannter Korpus und unterschiedliche interne Suchbudgets. Der gepaarte SDK-Aufruf erfordert den Java-25-Quellstand 0.5.5-SNAPSHOT. |
+| [FPBench-Rosa und Original-Enumo](../research/benchmarks/enumo-horner-v2/README.md) | Bei sechs gemeinsam unterstützten Eingaben benötigen allgemeines Horner-Verfahren, Enumo und gelernter Arm insgesamt 41, 61 und 67 sichtbare Operatoren. | Sechs von 37 Originalprogrammen liegen im gemeinsamen Geltungsbereich. Das Solverprofil `POLYNOMIAL_HORNER_V1` ist ab Quelltag 0.5.4 vorhanden. |
+| [Vorab festgelegter Transfer erworbener Gleichungen](https://github.com/carstenartur/Regelsuche/pull/1497) | Im zweiten Drei-Arm-Versuch lösen die festen Verfahren 0/12, die Residualsuche mit dem erworbenen Gesetz 6/12 Ziehungen. | Zwei von vier Zielfamilien, inklusive Erwerbskosten. Der geänderte SDK-Pfad liegt im dort geprüften 0.5.5-SNAPSHOT. |
+
 ## Verbraucherstand
 
 Der [geprüfte Sandbox-Quellstand `201afa27`](https://github.com/carstenartur/sandbox/tree/201afa278c5dcaf65357fed1b0fd98d34ff9433a)

@@ -221,6 +221,22 @@ geplanten ab, berücksichtigt `assess(beobachteterWert, tatsaechlicheSchranke)` 
 
 [Koeffizientenverhältnisse und Validierung](research/coefficient-relations.md) · [Datenvertrag und erstes Benchmarkprotokoll](research/scientific-equation-discovery.md) · [Additive, rationale und periodische Gleichungen mit Benchmarkergebnissen](research/sparse-equation-discovery.md)
 
+### Vorhersage und einfaches Gesetz am selben Messpunkt vergleichen
+
+Der Aufruf gibt den regulären Validierungsgewinner und die einfachere, auf beiden Validierungsgruppen verträgliche Hypothese zurück. Der reguläre Rang berücksichtigt den Vorhersagefehler und einen Komplexitätszuschlag. Die einfache Alternative verwendet den gepaarten Ein-Standardfehler-Vergleich. Beide Angaben beschreiben empirische Modelle. Eine exakte Gesetzesidentität erfordert einen separaten Nachweis.
+
+```java
+var paar = result.comparePredictionAndLaw(feasibleInputs, 0.02);
+paar.prediction().ifPresent(fit -> System.out.println("Vorhersage: " + fit.model().expression()));
+paar.law().ifPresent(fit -> System.out.println("Einfache Gesetzeshypothese: " + fit.model().expression()));
+paar.measurement().ifPresent(probe -> {
+    System.out.println(probe.inputs());
+    System.out.println(probe.predictions());
+});
+```
+
+Die optionale Messung unterscheidet genau diese beiden Modelle, sofern ihre Vorhersageintervalle am angebotenen Punkt bei der angegebenen absoluten Fehlerschranke disjunkt sind. Mit einem leeren Menü erhält der Aufrufer beide Formeln ohne Messvorschlag. Gleiche Modelle dürfen in beiden Rollen erscheinen. Nach einer Messung gibt `probe.compatibleWith(messwert)` die noch verträglichen Modelle zurück. [Gemeinsamer Vergleich mit PySR und getrennte symbolische Prüfung](research/source-qualified-comparison/README.md)
+
 ### Zerlegbare Abhängigkeiten erkennen
 
 Der normale SDK-Aufruf prüft auch Summen und Produkte zweier Teilfunktionen, die
