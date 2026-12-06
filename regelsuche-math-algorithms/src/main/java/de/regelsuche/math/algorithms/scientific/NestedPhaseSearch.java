@@ -9,12 +9,18 @@ import java.util.List;
 final class NestedPhaseSearch {
     private static final int LIMIT = 3;
     private record Axis(ScientificFormula argument, double roughness, long signature) {}
+    private final double ceiling;
     private final double[] target;
     private final double energy;
     private final Integer[] order;
     private final List<Axis> axes = new ArrayList<>();
 
     NestedPhaseSearch(double[] centered) {
+        this(centered, 0.35);
+    }
+
+    NestedPhaseSearch(double[] centered, double ceiling) {
+        this.ceiling = ceiling;
         target = centered;
         double sum = 0;
         order = new Integer[centered.length];
@@ -38,7 +44,7 @@ final class NestedPhaseSearch {
             sum += step * step;
         }
         double roughness = sum / (2 * energy);
-        if (!(roughness < 0.35) || axes.size() == LIMIT && roughness >= axes.getLast().roughness) return;
+        if (!(roughness < ceiling) || axes.size() == LIMIT && roughness >= axes.getLast().roughness) return;
         // Equivalent up to an offset, sign or unit conversion: the free frequency and phase already cover it.
         long signature = 1;
         double orientation = 1;
@@ -53,6 +59,10 @@ final class NestedPhaseSearch {
         axes.add(new Axis(argument, roughness, signature));
         axes.sort(Comparator.comparingDouble(Axis::roughness));
         if (axes.size() > LIMIT) axes.removeLast();
+    }
+
+    List<ScientificFormula> coordinates() {
+        return axes.stream().map(Axis::argument).toList();
     }
 
     void fit(double[][] x, double[] y, List<EquationModel> models) {

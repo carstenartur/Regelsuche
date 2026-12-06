@@ -33,13 +33,42 @@ class ScientificFactoredResponseTest {
     }
 
     @Test
+    void executesJointlyFittedDriftAndSignedAmplitudeOnIncomingMeasurements() {
+        var random = new SplittableRandom(571327L);
+        double[][] rows = new double[384][2];
+        double[] targets = new double[rows.length];
+        for (int i = 0; i < rows.length; i++) {
+            rows[i][0] = random.nextDouble(-2.0, 2.0);
+            rows[i][1] = random.nextDouble(0.0, 8.0);
+            targets[i] = modulatedValue(rows[i]);
+        }
+        var options = EquationSearchOptions.standard().withModulatedHarmonics();
+        var selected = RegelsucheDiscovery.discoverEquationsWithOptions(rows, targets, options)
+                .relativeErrorSelection().orElseThrow().model();
+        var plan = RegelsucheDiscovery.prepareEquation(selected);
+        assertTrue(plan.sourceOperations().isPresent(), selected::expression);
+        var evaluate = plan.newEvaluator();
+        for (int i = 0; i < 96; i++) {
+            double[] next = {random.nextDouble(-3.5, 3.5), random.nextDouble(8.0, 12.0)};
+            double prediction = evaluate.applyAsDouble(next);
+            assertEquals(modulatedValue(next), prediction, 1e-5, selected::expression);
+            assertEquals(Double.doubleToLongBits(selected.predict(next)), Double.doubleToLongBits(prediction));
+        }
+    }
+
+    private static double modulatedValue(double[] x) {
+        return 4.0 - 0.29 * x[0] + (0.35 + 1.26 * x[0]) * Math.sin(1.73 * x[1] + 0.42);
+    }
+
+    @Test
     void addedStructuresAreImmutableAndCompositionPreservesOptions() {
         var structures = EnumSet.of(EquationSearchOptions.Structure.COUPLED_TERMS);
         var initial = new EquationSearchOptions(false, false, Optional.empty(), Optional.empty(),
                 false, false, false, structures);
         var options = initial.withSimpleExponentHypotheses().withFactoredResponses().withOutputPowers().withImplicitPowerRelations()
                 .withOuterFunctions().withForwardSearch().withSeparableConstraints().withDynamicSignalDiagnostics()
-                .withJointFrequencies().withConditionFrequencyLaws().withSimpleConstants().withNestedArguments().withResidualRefinement();
+                .withJointFrequencies().withConditionFrequencyLaws().withSimpleConstants().withNestedArguments()
+                .withResidualRefinement().withModulatedHarmonics();
         structures.clear();
         assertEquals(1, initial.structures().size());
         assertEquals(EnumSet.allOf(EquationSearchOptions.Structure.class), options.structures());

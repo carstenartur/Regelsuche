@@ -90,24 +90,19 @@ class ScientificHeldOutExpressionStudyTest {
         }
     }
 
-    /** Equivalent to the shipped broad search at cb5b263, including condition and joint frequencies. */
-    private static EquationSearchOptions baseline() {
-        return EquationSearchOptions.standard().withForwardSearch(10, 1e-12, 3).withOuterFunctions()
-                .withDynamicSignalDiagnostics().withCoupledTerms().withImplicitPowerRelations()
-                .withFactoredResponses().withSimpleExponentHypotheses().withJointFrequencies()
-                .withConditionFrequencyLaws();
-    }
-
     @Test
     @EnabledIfSystemProperty(named = "heldOutExpressionOutput", matches = ".+")
     void measuresFrozenModelsOnNewExpressionFamilies() throws IOException {
         var fits = new ArrayList<Fit>();
+        var baseline = ScientificPairedComparisonTest.profile("baseline");
+        var comparison = ScientificPairedComparisonTest.profile(
+                System.getProperty("heldOutExpressionProfile", "compositional"));
         for (Law family : Law.values()) {
             for (int repeat = 0; repeat < 4; repeat++) {
                 Design design = Design.of(family, repeat);
                 Matrix training = design.data(1);
-                fits.add(freeze(design, "baseline", training, baseline()));
-                fits.add(freeze(design, "broad", training, EquationSearchOptions.broadSearch()));
+                fits.add(freeze(design, "baseline", training, baseline));
+                fits.add(freeze(design, "broad", training, comparison));
             }
         }
         Path output = Path.of(System.getProperty("heldOutExpressionOutput"));
