@@ -97,6 +97,25 @@ atom code unit and four per edge integer. It excludes JVM objects, map storage,
 syntax, path labels and digest caches. `encodedSize` counts the actual framed
 transport bytes. Neither quantity is presented as measured heap usage.
 
+### Root-specific description measure (#661)
+
+The owner-wide counter includes intermediate values created while flattening
+AC syntax, and other values interned in the same owner. It must not be used
+as an allocation-history-independent description of a single mathematical
+value. `reachableFootprint(root)` uses the same payload convention but counts
+each canonical DAG node reachable from that root exactly once. It follows
+stored AC child IDs, not their expanded multiplicities; multiplicity integers
+remain part of the structural byte count. It requires a valid local handle and
+does not compute a digest or allocate a snapshot.
+
+For example, both `a+(b+c)` and `(a+b)+c` have four reachable entries and 78
+structural bytes, regardless of earlier allocations. Their owner-wide counters
+also include a binary AC intermediate. `SemanticDescriptionMeasurer.measureCanonicalFootprint`
+exposes this separately for representation diagnostics. The historic syntax
+occurrence counts, rankings, schemas and archived experiments remain unchanged.
+This is a deterministic representation measure, not a measured JVM heap
+footprint, a general algebraic equality test or a proof of compression utility.
+
 ## Verification and reproduction
 
 ```sh

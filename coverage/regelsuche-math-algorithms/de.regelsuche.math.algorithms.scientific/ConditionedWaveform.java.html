@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ConditionedWaveform.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ConditionedWaveform.java</span></div><h1>ConditionedWaveform.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.Arrays;
+import java.util.Objects;
+import java.util.Optional;
+
+/** One run's offset and stationary cosine tone, calibrated at a fixed angular frequency. */
+public record ConditionedWaveform(double offset, SignalComponent.Tone tone) {
+<span class="nc" id="L9">    public ConditionedWaveform {</span>
+<span class="nc" id="L10">        Objects.requireNonNull(tone, &quot;tone&quot;);</span>
+<span class="nc bnc" id="L11" title="All 2 branches missed.">        if (!Double.isFinite(offset)) throw new IllegalArgumentException(&quot;offset must be finite&quot;);</span>
+<span class="nc" id="L12">    }</span>
+
+    public double predict(double time) {
+<span class="nc" id="L15">        return offset + tone.valueAt(time);</span>
+    }
+
+    /**
+     * Fits a single chronological prefix. Returns empty for an unresolved frequency, an
+     * undersampled or rank-deficient phase design, or an unrepresentable fit.
+     */
+    public static Optional&lt;ConditionedWaveform&gt; fit(double angularFrequency, double[] times, double[] values,
+            boolean fitOffset) {
+<span class="nc" id="L24">        validate(times, values);</span>
+<span class="nc" id="L25">        return fitValidated(angularFrequency, times, values, fitOffset);</span>
+    }
+
+    private static void validate(double[] times, double[] values) {
+<span class="nc bnc" id="L29" title="All 2 branches missed.">        if (times.length != values.length) throw new IllegalArgumentException(&quot;one response per time required&quot;);</span>
+<span class="nc bnc" id="L30" title="All 2 branches missed.">        for (int i = 0; i &lt; times.length; i++) {</span>
+<span class="nc bnc" id="L31" title="All 8 branches missed.">            if (!Double.isFinite(times[i]) || !Double.isFinite(values[i]) || (i &gt; 0 &amp;&amp; times[i] &lt;= times[i - 1])) {</span>
+<span class="nc" id="L32">                throw new IllegalArgumentException(&quot;expected increasing finite times and finite responses&quot;);</span>
+            }
+        }
+<span class="nc" id="L35">    }</span>
+
+    private static Optional&lt;ConditionedWaveform&gt; fitValidated(double angularFrequency, double[] times,
+            double[] values, boolean fitOffset) {
+<span class="nc bnc" id="L39" title="All 8 branches missed.">        if (!(angularFrequency &gt; 0) || !Double.isFinite(angularFrequency) || times.length &lt; (fitOffset ? 3 : 2)) {</span>
+<span class="nc" id="L40">            return Optional.empty();</span>
+        }
+
+<span class="nc" id="L43">        double[][] columns = new double[2][times.length];</span>
+<span class="nc bnc" id="L44" title="All 2 branches missed.">        for (int i = 0; i &lt; times.length; i++) {</span>
+<span class="nc" id="L45">            double phase = angularFrequency * (times[i] - times[0]);</span>
+<span class="nc bnc" id="L46" title="All 2 branches missed.">            if (!Double.isFinite(phase)) return Optional.empty();</span>
+<span class="nc" id="L47">            columns[0][i] = Math.cos(phase);</span>
+<span class="nc" id="L48">            columns[1][i] = Math.sin(phase);</span>
+        }
+<span class="nc bnc" id="L50" title="All 2 branches missed.">        double cosineMean = fitOffset ? Arrays.stream(columns[0]).average().orElseThrow() : 0;</span>
+<span class="nc bnc" id="L51" title="All 2 branches missed.">        double sineMean = fitOffset ? Arrays.stream(columns[1]).average().orElseThrow() : 0;</span>
+<span class="nc" id="L52">        double cc = 0;</span>
+<span class="nc" id="L53">        double ss = 0;</span>
+<span class="nc" id="L54">        double cs = 0;</span>
+<span class="nc bnc" id="L55" title="All 2 branches missed.">        for (int i = 0; i &lt; times.length; i++) {</span>
+<span class="nc" id="L56">            double c = columns[0][i] - cosineMean;</span>
+<span class="nc" id="L57">            double s = columns[1][i] - sineMean;</span>
+<span class="nc" id="L58">            cc += c * c;</span>
+<span class="nc" id="L59">            ss += s * s;</span>
+<span class="nc" id="L60">            cs += c * s;</span>
+        }
+        // Even distinct timestamps can sample the same phase once per turn. Bound the
+        // smallest squared singular value relative to the original unit-scale columns.
+<span class="nc bnc" id="L64" title="All 2 branches missed.">        if (cc * ss - cs * cs &lt;= 1e-12 * times.length * (cc + ss)) return Optional.empty();</span>
+<span class="nc" id="L65">        double scale = Arrays.stream(values).map(Math::abs).max().orElseThrow();</span>
+<span class="nc" id="L66">        double[] normalized = values.clone();</span>
+<span class="nc bnc" id="L67" title="All 2 branches missed.">        if (scale &gt; 0) {</span>
+<span class="nc bnc" id="L68" title="All 2 branches missed.">            for (int i = 0; i &lt; normalized.length; i++) normalized[i] /= scale;</span>
+        }
+<span class="nc bnc" id="L70" title="All 2 branches missed.">        double mean = fitOffset ? Arrays.stream(normalized).average().orElseThrow() : 0;</span>
+<span class="nc" id="L71">        double[] slopes = CenteredLeastSquares.solve(columns, normalized, fitOffset);</span>
+<span class="nc bnc" id="L72" title="All 2 branches missed.">        double offset = fitOffset ? (mean - slopes[0] * cosineMean - slopes[1] * sineMean) * scale : 0;</span>
+<span class="nc" id="L73">        double amplitude = Math.hypot(slopes[0], slopes[1]) * scale;</span>
+<span class="nc bnc" id="L74" title="All 4 branches missed.">        if (!Double.isFinite(offset) || !Double.isFinite(amplitude)) return Optional.empty();</span>
+<span class="nc" id="L75">        var tone = new SignalComponent.Tone(angularFrequency, amplitude, Math.atan2(-slopes[1], slopes[0]), times[0]);</span>
+<span class="nc" id="L76">        return Optional.of(new ConditionedWaveform(offset, tone));</span>
+    }
+
+    /**
+     * Fits the frequency from the same run. Both endpoints of the specified angular-frequency
+     * band are included. Local refinement is restricted to the neighbors of the best grid point.
+     * A finer grid can resolve additional narrow minima at a higher computational cost.
+     */
+    public static Optional&lt;ConditionedWaveform&gt; fitFrequencyBand(double[] times, double[] values, boolean fitOffset,
+            double minimumOmega, double maximumOmega, int gridIntervals) {
+<span class="nc bnc" id="L86" title="All 8 branches missed.">        if (!(minimumOmega &gt; 0 &amp;&amp; maximumOmega &gt; minimumOmega) || !Double.isFinite(maximumOmega) || gridIntervals &lt; 1) {</span>
+<span class="nc" id="L87">            throw new IllegalArgumentException(&quot;expected a positive finite frequency band and grid interval count&quot;);</span>
+        }
+<span class="nc" id="L89">        validate(times, values);</span>
+<span class="nc bnc" id="L90" title="All 4 branches missed.">        if (times.length &lt; (fitOffset ? 4 : 3)) return Optional.empty();</span>
+<span class="nc" id="L91">        var range = Arrays.stream(values).summaryStatistics();</span>
+<span class="nc bnc" id="L92" title="All 2 branches missed.">        if (range.getMin() == range.getMax()) return Optional.empty();</span>
+
+        // Scaling before scoring also keeps comparisons defined for very small or large observations.
+<span class="nc" id="L95">        double scale = Math.max(Math.abs(range.getMin()), Math.abs(range.getMax()));</span>
+<span class="nc" id="L96">        double[] scaled = Arrays.stream(values).map(v -&gt; v / scale).toArray();</span>
+<span class="nc" id="L97">        double step = (maximumOmega - minimumOmega) / gridIntervals;</span>
+<span class="nc" id="L98">        double bestOmega = Double.NaN;</span>
+<span class="nc" id="L99">        double bestError = Double.POSITIVE_INFINITY;</span>
+<span class="nc bnc" id="L100" title="All 2 branches missed.">        for (long grid = 0; grid &lt;= gridIntervals; grid++) {</span>
+<span class="nc bnc" id="L101" title="All 2 branches missed.">            double omega = grid == gridIntervals ? maximumOmega : minimumOmega + grid * step;</span>
+<span class="nc" id="L102">            double error = squaredError(omega, times, scaled, fitOffset);</span>
+<span class="nc bnc" id="L103" title="All 2 branches missed.">            if (error &lt; bestError) {</span>
+<span class="nc" id="L104">                bestOmega = omega;</span>
+<span class="nc" id="L105">                bestError = error;</span>
+            }
+        }
+<span class="nc bnc" id="L108" title="All 2 branches missed.">        if (!Double.isFinite(bestOmega)) return Optional.empty();</span>
+<span class="nc" id="L109">        double low = Math.max(minimumOmega, bestOmega - step);</span>
+<span class="nc" id="L110">        double high = Math.min(maximumOmega, bestOmega + step);</span>
+<span class="nc bnc" id="L111" title="All 2 branches missed.">        for (int i = 0; i &lt; 40; i++) {</span>
+<span class="nc" id="L112">            double left = low + (high - low) / 3;</span>
+<span class="nc" id="L113">            double right = high - (high - low) / 3;</span>
+<span class="nc bnc" id="L114" title="All 2 branches missed.">            if (squaredError(left, times, scaled, fitOffset) &lt;= squaredError(right, times, scaled, fitOffset)) high = right;</span>
+<span class="nc" id="L115">            else low = left;</span>
+        }
+<span class="nc" id="L117">        double refined = low + (high - low) / 2;</span>
+<span class="nc bnc" id="L118" title="All 2 branches missed.">        if (squaredError(refined, times, scaled, fitOffset) &lt; bestError) bestOmega = refined;</span>
+<span class="nc" id="L119">        return fitValidated(bestOmega, times, values, fitOffset);</span>
+    }
+
+    private static double squaredError(double omega, double[] times, double[] values, boolean fitOffset) {
+<span class="nc" id="L123">        var model = fitValidated(omega, times, values, fitOffset);</span>
+<span class="nc bnc" id="L124" title="All 2 branches missed.">        if (model.isEmpty()) return Double.POSITIVE_INFINITY;</span>
+<span class="nc" id="L125">        double squared = 0;</span>
+<span class="nc bnc" id="L126" title="All 2 branches missed.">        for (int i = 0; i &lt; times.length; i++) {</span>
+<span class="nc" id="L127">            double residual = model.get().predict(times[i]) - values[i];</span>
+<span class="nc" id="L128">            squared += residual * residual;</span>
+        }
+<span class="nc" id="L130">        return squared;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

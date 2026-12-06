@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>RationalCoordinateFit.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">RationalCoordinateFit.java</span></div><h1>RationalCoordinateFit.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.UnaryOperator;
+
+/** Discrete hypotheses on the transformed fitting fold, validated later in the original response units. */
+final class RationalCoordinateFit {
+    private RationalCoordinateFit() {}
+
+    static void variants(List&lt;ScientificFormula&gt; terms, double[][] values, double[] response,
+                         ResidualSpectrumSearch.Fit free, UnaryOperator&lt;ScientificFormula&gt; restore,
+                         Consumer&lt;EquationModel&gt; accept) {
+<span class="fc" id="L15">        int count = terms.size() + 1;</span>
+<span class="fc" id="L16">        var ratios = new SmallRatio[count];</span>
+<span class="fc" id="L17">        int available = 0;</span>
+<span class="fc bfc" id="L18" title="All 2 branches covered.">        for (int i = 0; i &lt; count; i++) {</span>
+<span class="fc bfc" id="L19" title="All 2 branches covered.">            double coefficient = i == 0 ? free.intercept() : free.slopes()[i - 1];</span>
+<span class="fc bfc" id="L20" title="All 2 branches covered.">            ratios[i] = Math.abs(coefficient) &lt;= 1e-10 ? new SmallRatio(0, 1) : SmallRatio.near(coefficient, 1e-6);</span>
+<span class="fc bfc" id="L21" title="All 2 branches covered.">            if (ratios[i] != null) available |= 1 &lt;&lt; i;</span>
+        }
+<span class="fc bfc" id="L23" title="All 2 branches covered.">        for (int mask = available; mask != 0; mask = (mask - 1) &amp; available) {</span>
+<span class="fc" id="L24">            var formula = restore.apply(refit(terms, values, response, ratios, mask));</span>
+<span class="fc" id="L25">            accept.accept(new EquationModel(&quot;rational_joint_coordinate&quot;, formula.expression(),</span>
+<span class="fc" id="L26">                    formula.operationCount() + 1, count - Integer.bitCount(mask), formula));</span>
+        }
+<span class="fc" id="L28">    }</span>
+
+    private static ScientificFormula refit(List&lt;ScientificFormula&gt; terms, double[][] values,
+                                            double[] response, SmallRatio[] ratios, int mask) {
+<span class="fc" id="L32">        var remaining = response.clone();</span>
+<span class="fc bfc" id="L33" title="All 2 branches covered.">        boolean fitIntercept = (mask &amp; 1) == 0;</span>
+<span class="fc" id="L34">        var slopes = fitFreeSlopes(values, ratios, mask, remaining, fitIntercept);</span>
+<span class="fc" id="L35">        int next = 0;</span>
+<span class="fc" id="L36">        ScientificFormula sum = null;</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">        for (int i = 1; i &lt; ratios.length; i++) {</span>
+            ScientificFormula weight;
+<span class="fc bfc" id="L39" title="All 2 branches covered.">            if ((mask &amp; (1 &lt;&lt; i)) != 0) {</span>
+<span class="fc" id="L40">                weight = fraction(ratios[i]);</span>
+            } else {
+<span class="fc" id="L42">                double slope = slopes[next++];</span>
+<span class="fc" id="L43">                weight = ScientificFormula.literal(slope);</span>
+<span class="fc" id="L44">                subtractColumn(remaining, slope, values[i - 1]);</span>
+            }
+<span class="fc" id="L46">            var term = weight.multiply(terms.get(i - 1));</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">            sum = sum == null ? term : sum.add(term);</span>
+        }
+<span class="fc bfc" id="L49" title="All 2 branches covered.">        double intercept = fitIntercept ? java.util.Arrays.stream(remaining).average().orElseThrow() : ratios[0].value();</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        if (intercept == 0) return sum;</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        var constant = fitIntercept ? ScientificFormula.literal(intercept) : fraction(ratios[0]);</span>
+<span class="fc" id="L52">        return constant.add(sum);</span>
+    }
+
+    /** Remove fixed terms in input order before solving the unrestricted columns on the fitting fold. */
+    private static double[] fitFreeSlopes(double[][] values, SmallRatio[] ratios, int mask,
+                                           double[] remaining, boolean fitIntercept) {
+<span class="fc bfc" id="L58" title="All 2 branches covered.">        if (!fitIntercept) {</span>
+<span class="fc" id="L59">            double intercept = ratios[0].value();</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">            for (int j = 0; j &lt; remaining.length; j++) remaining[j] -= intercept;</span>
+        }
+<span class="fc" id="L62">        var features = new ArrayList&lt;double[]&gt;();</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">        for (int i = 1; i &lt; ratios.length; i++) {</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">            if ((mask &amp; (1 &lt;&lt; i)) != 0) subtractColumn(remaining, ratios[i].value(), values[i - 1]);</span>
+<span class="fc" id="L65">            else features.add(values[i - 1].clone());</span>
+        }
+<span class="fc" id="L67">        return CenteredLeastSquares.solve(features.toArray(double[][]::new), remaining.clone(), fitIntercept);</span>
+    }
+
+    private static void subtractColumn(double[] remaining, double slope, double[] values) {
+<span class="fc bfc" id="L71" title="All 2 branches covered.">        for (int j = 0; j &lt; remaining.length; j++) remaining[j] -= slope * values[j];</span>
+<span class="fc" id="L72">    }</span>
+
+    private static ScientificFormula fraction(SmallRatio r) {
+<span class="fc" id="L75">        var numerator = ScientificFormula.literal(r.numerator());</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">        return r.denominator() == 1 ? numerator : numerator.divide(ScientificFormula.literal(r.denominator()));</span>
+    }
+
+    static boolean compatible(EquationModel free, EquationModel fixed, double[][] x, double[] y, int[] rows) {
+<span class="fc bfc" id="L80" title="All 2 branches covered.">        for (int row : rows) {</span>
+<span class="fc" id="L81">            double a = free.predict(x[row]), b = fixed.predict(x[row]);</span>
+<span class="pc bpc" id="L82" title="1 of 4 branches missed.">            if (!Double.isFinite(a) || !Double.isFinite(b)) return false;</span>
+<span class="fc" id="L83">            double error = Math.abs(a - y[row]);</span>
+<span class="fc" id="L84">            double allowance = Math.min(1e-5 * Math.abs(y[row]), Math.max(64 * Math.ulp(y[row]), error));</span>
+<span class="fc" id="L85">            double fixedError = Math.abs(b - y[row]);</span>
+<span class="pc bpc" id="L86" title="2 of 6 branches missed.">            if (!Double.isFinite(error) || !Double.isFinite(fixedError) || fixedError - error &gt; allowance) return false;</span>
+        }
+<span class="fc" id="L88">        return true;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

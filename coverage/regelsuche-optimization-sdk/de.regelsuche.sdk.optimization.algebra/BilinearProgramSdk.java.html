@@ -14,8 +14,10 @@ import de.regelsuche.scalar.ExactRational;
 import de.regelsuche.sdk.optimization.CancellationToken;
 import de.regelsuche.sdk.optimization.OptimizationBudget;
 import java.math.BigInteger;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.ToLongFunction;
 
 /** SDK entry points for bounded rational tensor-program search, checking and execution. */
 public final class BilinearProgramSdk {
@@ -25,8 +27,46 @@ public final class BilinearProgramSdk {
     public static BilinearProgram.Result&lt;BilinearIntegerPortfolio.Selection&gt; selectInteger(
             BilinearProgram.Tensor tensor, int maximumProducts, int maximumSubsets, BilinearIntegerSchedule.Profile profile,
             OptimizationBudget budget, CancellationToken cancellation) {
-<span class="nc" id="L28">        return BilinearIntegerPortfolio.select(tensor, maximumProducts, maximumSubsets, budget.maximumCandidates(),</span>
-<span class="nc" id="L29">            profile, limits(budget), cancellation::isCancelled);</span>
+<span class="fc" id="L30">        return BilinearIntegerPortfolio.select(tensor, maximumProducts, maximumSubsets, budget.maximumCandidates(),</span>
+<span class="fc" id="L31">            profile, limits(budget), cancellation::isCancelled);</span>
+    }
+
+<span class="fc" id="L34">    public record AllocationPair(long directBytes, long selectedBytes) {}</span>
+
+    /** Measured batch totals in execution-pair order. Identical plans need no measurements. */
+    public record AllocationChoice(BilinearIntegerPortfolio.Candidate candidate, List&lt;AllocationPair&gt; samples) {
+<span class="fc" id="L38">        public AllocationChoice { samples = List.copyOf(samples); }</span>
+    }
+
+    /**
+     * Compare the direct and cost-selected plans from selectInteger on the caller's actual backend.
+     * The callback returns allocated bytes for one warmed-up, equivalent batch, or a negative value
+     * when measurement is unavailable. Use the same inputs and batch size for both candidates.
+     * Five pairs alternate execution order. Four strict wins favor the selected plan, otherwise
+     * keep the direct plan. Missing direct plans or measurements yield an empty result.
+     */
+    public static Optional&lt;AllocationChoice&gt; chooseByMeasuredAllocation(BilinearIntegerPortfolio.Selection selection,
+            ToLongFunction&lt;BilinearIntegerPortfolio.Candidate&gt; batchBytes) {
+<span class="pc bpc" id="L50" title="1 of 2 branches missed.">        if (selection.direct().isEmpty()) return Optional.empty();</span>
+<span class="fc" id="L51">        var direct = selection.direct().orElseThrow();</span>
+<span class="fc" id="L52">        var selected = selection.selected();</span>
+<span class="fc bfc" id="L53" title="All 2 branches covered.">        if (direct.schedule().steps().equals(selected.schedule().steps())</span>
+<span class="pc bpc" id="L54" title="1 of 2 branches missed.">                &amp;&amp; direct.schedule().outputs().equals(selected.schedule().outputs()))</span>
+<span class="fc" id="L55">            return Optional.of(new AllocationChoice(direct, List.of()));</span>
+
+<span class="fc" id="L57">        var samples = new ArrayList&lt;AllocationPair&gt;(5);</span>
+<span class="fc" id="L58">        int wins = 0;</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">        for (int pair = 0; pair &lt; 5; pair++) {</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">            boolean directFirst = pair % 2 == 0;</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">            long first = batchBytes.applyAsLong(directFirst ? direct : selected);</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">            if (first &lt; 0) return Optional.empty();</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">            long second = batchBytes.applyAsLong(directFirst ? selected : direct);</span>
+<span class="pc bpc" id="L64" title="1 of 2 branches missed.">            if (second &lt; 0) return Optional.empty();</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">            var sample = directFirst ? new AllocationPair(first, second) : new AllocationPair(second, first);</span>
+<span class="fc" id="L66">            samples.add(sample);</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">            if (sample.selectedBytes() &lt; sample.directBytes()) wins++;</span>
+        }
+<span class="fc bfc" id="L69" title="All 2 branches covered.">        return Optional.of(new AllocationChoice(wins &gt;= 4 ? selected : direct, samples));</span>
     }
 
     /** Select a directly checked integer plan or replay a supplied acquisition at matching operand widths. */
@@ -34,112 +74,112 @@ public final class BilinearProgramSdk {
             selectIntegerWithReuse(BilinearProgram.Tensor tensor, BilinearIntegerSchedule.Profile profile,
                 BilinearIntegerPortfolio.Objective objective, Optional&lt;BilinearIntegerPortfolio.Reuse&gt; reuse, long maximumProbeWork,
                 OptimizationBudget budget, CancellationToken cancellation) {
-<span class="pc bpc" id="L37" title="1 of 2 branches missed.">        long probe = budget.maximumCandidates() == 1 ? Math.min(0, maximumProbeWork) : maximumProbeWork;</span>
-<span class="fc" id="L38">        return BilinearIntegerPortfolio.selectWithReuse(tensor, profile, objective, reuse, probe,</span>
-<span class="fc" id="L39">            limits(budget), cancellation::isCancelled);</span>
+<span class="pc bpc" id="L77" title="1 of 2 branches missed.">        long probe = budget.maximumCandidates() == 1 ? Math.min(0, maximumProbeWork) : maximumProbeWork;</span>
+<span class="fc" id="L78">        return BilinearIntegerPortfolio.selectWithReuse(tensor, profile, objective, reuse, probe,</span>
+<span class="fc" id="L79">            limits(budget), cancellation::isCancelled);</span>
     }
 
     public static BilinearProgram.Result&lt;BilinearProductLearning.Basis&gt; trainProducts(String sourceId,
             BilinearProgram.Tensor tensor, int maximumProducts, OptimizationBudget budget,
             CancellationToken cancellation) {
-<span class="nc" id="L45">        return BilinearProductLearning.train(sourceId, tensor, maximumProducts, limits(budget),</span>
-<span class="nc" id="L46">            cancellation::isCancelled);</span>
+<span class="nc" id="L85">        return BilinearProductLearning.train(sourceId, tensor, maximumProducts, limits(budget),</span>
+<span class="nc" id="L86">            cancellation::isCancelled);</span>
     }
 
     public static BilinearProgram.Result&lt;BilinearProductLearning.Application&gt; reuseProducts(
             BilinearProductLearning.Basis basis, BilinearProgram.Tensor tensor, int maximumProducts,
             OptimizationBudget budget, CancellationToken cancellation) {
-<span class="nc" id="L52">        return BilinearProductLearning.apply(basis, tensor, maximumProducts, limits(budget),</span>
-<span class="nc" id="L53">            cancellation::isCancelled);</span>
+<span class="nc" id="L92">        return BilinearProductLearning.apply(basis, tensor, maximumProducts, limits(budget),</span>
+<span class="nc" id="L93">            cancellation::isCancelled);</span>
     }
 
     public static BilinearProgram.Result&lt;BilinearFormDiscovery.Discovery&gt; discover(BilinearProgram.Tensor tensor,
             int maximumProducts, OptimizationBudget budget, CancellationToken cancellation) {
-<span class="fc" id="L58">        return BilinearFormDiscovery.discover(tensor, maximumProducts, limits(budget), cancellation::isCancelled);</span>
+<span class="fc" id="L98">        return BilinearFormDiscovery.discover(tensor, maximumProducts, limits(budget), cancellation::isCancelled);</span>
     }
 
     public static BilinearProgram.Result&lt;BilinearRankBound.Certificate&gt; computeRankBound(BilinearProgram.Tensor tensor,
             OptimizationBudget budget, CancellationToken cancellation) {
-<span class="fc" id="L63">        return BilinearRankBound.compute(tensor, limits(budget), cancellation::isCancelled);</span>
+<span class="fc" id="L103">        return BilinearRankBound.compute(tensor, limits(budget), cancellation::isCancelled);</span>
     }
 
     public static BilinearProgram.Result&lt;Integer&gt; verifyRankBound(BilinearProgram.Tensor tensor,
             BilinearRankBound.Certificate certificate, OptimizationBudget budget, CancellationToken cancellation) {
-<span class="fc" id="L68">        return BilinearRankBound.verify(tensor, certificate, limits(budget), cancellation::isCancelled);</span>
+<span class="fc" id="L108">        return BilinearRankBound.verify(tensor, certificate, limits(budget), cancellation::isCancelled);</span>
     }
 
     public static BilinearProgram.Result&lt;BilinearRankBound.Interval&gt; certifyProductBounds(
             BilinearProgram.Request request, BilinearProgram program, BilinearRankBound.Certificate lowerBound,
             OptimizationBudget budget, CancellationToken cancellation) {
-<span class="fc" id="L74">        return BilinearRankBound.certify(request, program, lowerBound, limits(budget), cancellation::isCancelled);</span>
+<span class="fc" id="L114">        return BilinearRankBound.certify(request, program, lowerBound, limits(budget), cancellation::isCancelled);</span>
     }
 
     public static BilinearProgram.Result&lt;BilinearRankBound.RationalCertificate&gt; computeRationalRankBound(
             BilinearProgram.Tensor tensor, OptimizationBudget budget, CancellationToken cancellation) {
-<span class="fc" id="L79">        return BilinearRankBound.computeRational(tensor, limits(budget), cancellation::isCancelled);</span>
+<span class="fc" id="L119">        return BilinearRankBound.computeRational(tensor, limits(budget), cancellation::isCancelled);</span>
     }
 
     public static BilinearProgram.Result&lt;Integer&gt; verifyRationalRankBound(BilinearProgram.Tensor tensor,
             BilinearRankBound.RationalCertificate proof, OptimizationBudget budget, CancellationToken cancellation) {
-<span class="fc" id="L84">        return BilinearRankBound.verifyRational(tensor, proof, limits(budget), cancellation::isCancelled);</span>
+<span class="fc" id="L124">        return BilinearRankBound.verifyRational(tensor, proof, limits(budget), cancellation::isCancelled);</span>
     }
 
     public static BilinearProgram.Result&lt;BilinearRankBound.Interval&gt; certifyRationalProductBounds(
             BilinearProgram.Request request, BilinearProgram program, BilinearRankBound.RationalCertificate proof,
             OptimizationBudget budget, CancellationToken cancellation) {
-<span class="fc" id="L90">        return BilinearRankBound.certifyRational(request, program, proof, limits(budget), cancellation::isCancelled);</span>
+<span class="fc" id="L130">        return BilinearRankBound.certifyRational(request, program, proof, limits(budget), cancellation::isCancelled);</span>
     }
 
     public static BilinearProgram.Result&lt;BilinearProgram.Witness&gt; searchWithRationalBound(BilinearProgram.Request request,
             BilinearRankBound.RationalCertificate proof, OptimizationBudget budget, CancellationToken cancellation) {
-<span class="nc" id="L95">        return BilinearProgramSearch.searchWithRationalBound(request, proof, limits(budget), cancellation::isCancelled);</span>
+<span class="nc" id="L135">        return BilinearProgramSearch.searchWithRationalBound(request, proof, limits(budget), cancellation::isCancelled);</span>
     }
 
     public static BilinearProgram.Result&lt;BilinearProductLearning.Transfer&gt; applyInputBases(BilinearProgram.Request source,
             BilinearProgram program, BilinearProductLearning.InputBases bases, BilinearProgram.Tensor target,
             OptimizationBudget budget, CancellationToken cancellation) {
-<span class="fc" id="L101">        return BilinearProductLearning.applyInputBases(source, program, bases, target, limits(budget), cancellation::isCancelled);</span>
+<span class="fc" id="L141">        return BilinearProductLearning.applyInputBases(source, program, bases, target, limits(budget), cancellation::isCancelled);</span>
     }
 
     public static BilinearProgram.Result&lt;BilinearProgram.Cost&gt; verifyInputBases(BilinearProgram.Request source,
             BilinearProgram program, BilinearProductLearning.InputBases bases, BilinearProgram.Request target,
             BilinearProgram transported, OptimizationBudget budget, CancellationToken cancellation) {
-<span class="fc" id="L107">        return BilinearProgramVerifier.verifyInputBases(source, program, bases, target, transported,</span>
-<span class="fc" id="L108">            limits(budget), cancellation::isCancelled);</span>
+<span class="fc" id="L147">        return BilinearProgramVerifier.verifyInputBases(source, program, bases, target, transported,</span>
+<span class="fc" id="L148">            limits(budget), cancellation::isCancelled);</span>
     }
 
     public static BilinearProgram.Result&lt;BilinearProgram.Witness&gt; search(BilinearProgram.Request request,
             OptimizationBudget budget, CancellationToken cancellation) {
-<span class="fc" id="L113">        return BilinearProgramSearch.search(request, limits(budget), cancellation::isCancelled);</span>
+<span class="fc" id="L153">        return BilinearProgramSearch.search(request, limits(budget), cancellation::isCancelled);</span>
     }
 
     public static BilinearProgram.Result&lt;BilinearProgram.Cost&gt; verify(BilinearProgram.Request request,
             BilinearProgram program, OptimizationBudget budget, CancellationToken cancellation) {
-<span class="fc" id="L118">        return BilinearProgramVerifier.verify(request, program, limits(budget), cancellation::isCancelled);</span>
+<span class="fc" id="L158">        return BilinearProgramVerifier.verify(request, program, limits(budget), cancellation::isCancelled);</span>
     }
 
     public static BilinearProgram.Result&lt;List&lt;ExactRational&gt;&gt; evaluate(BilinearProgram.Request request,
             BilinearProgram program, List&lt;ExactRational&gt; x, List&lt;ExactRational&gt; y,
             OptimizationBudget budget, CancellationToken cancellation) {
-<span class="fc" id="L124">        return BilinearProgramVerifier.evaluate(request, program, x, y, limits(budget), cancellation::isCancelled);</span>
+<span class="fc" id="L164">        return BilinearProgramVerifier.evaluate(request, program, x, y, limits(budget), cancellation::isCancelled);</span>
     }
 
     /** Check an existing witness against its source and lower it for signed integers of the given widths. */
     public static BilinearProgram.Result&lt;BilinearIntegerSchedule.Plan&gt; scheduleInteger(
             BilinearProgram.Request request, BilinearProgram program, BilinearIntegerSchedule.Profile profile,
             OptimizationBudget budget, CancellationToken cancellation) {
-<span class="fc" id="L131">        return BilinearProgramVerifier.scheduleInteger(request, program, profile, limits(budget),</span>
-<span class="fc" id="L132">            cancellation::isCancelled);</span>
+<span class="fc" id="L171">        return BilinearProgramVerifier.scheduleInteger(request, program, profile, limits(budget),</span>
+<span class="fc" id="L172">            cancellation::isCancelled);</span>
     }
 
     /** Execute the selected instructions on values within the schedule's input profile. */
     public static BilinearProgram.Result&lt;List&lt;BigInteger&gt;&gt; evaluateInteger(BilinearIntegerSchedule.Plan plan,
             List&lt;BigInteger&gt; x, List&lt;BigInteger&gt; y, OptimizationBudget budget, CancellationToken cancellation) {
-<span class="fc" id="L138">        return BilinearIntegerSchedule.evaluate(plan, x, y, limits(budget), cancellation::isCancelled);</span>
+<span class="fc" id="L178">        return BilinearIntegerSchedule.evaluate(plan, x, y, limits(budget), cancellation::isCancelled);</span>
     }
 
     private static IterationLimits limits(OptimizationBudget budget) {
-<span class="fc" id="L142">        return new IterationLimits(budget.maximumWork(), budget.maximumStates(), budget.timeoutMillis());</span>
+<span class="fc" id="L182">        return new IterationLimits(budget.maximumWork(), budget.maximumStates(), budget.timeoutMillis());</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

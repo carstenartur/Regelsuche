@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ExactMultivariateSearch.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ExactMultivariateSearch.java</span></div><h1>ExactMultivariateSearch.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.math.algorithms.equivalence.Rational;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.math.algorithms.linalg.ExactLinearSystem.ExactMatrix;
+import de.regelsuche.math.algorithms.linalg.ModularKernel;
+import de.regelsuche.math.algorithms.scientific.ObservedPolynomialBases.Term;
+import de.regelsuche.scalar.ExactRational;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+
+/** Bounded exact regression. A verified one-dimensional kernel determines the coefficients uniquely. */
+final class ExactMultivariateSearch {
+    private static final int SCREEN_ROWS = 24;
+    private static final int WORK_PER_DESIGN = 150_000;
+    private static final int TOTAL_WORK = 5_000_000;
+
+    private ExactMultivariateSearch() {}
+
+    static List&lt;EquationModel&gt; fit(double[][] x, double[] y, int[][] folds) {
+<span class="fc" id="L23">        var targets = new ExactRational[y.length];</span>
+<span class="fc bfc" id="L24" title="All 2 branches covered.">        for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="fc" id="L25">            targets[i] = ExactObservedPolynomial.observed(y[i]);</span>
+<span class="fc bfc" id="L26" title="All 2 branches covered.">            if (targets[i] == null) return List.of();</span>
+        }
+<span class="fc" id="L28">        var models = new LinkedHashMap&lt;String, EquationModel&gt;();</span>
+<span class="fc" id="L29">        long remaining = TOTAL_WORK;</span>
+<span class="fc bfc" id="L30" title="All 2 branches covered.">        for (var terms : ObservedPolynomialBases.designs(x, folds[0])) {</span>
+<span class="pc bpc" id="L31" title="1 of 2 branches missed.">            if (remaining &lt;= 0) break;</span>
+<span class="fc" id="L32">            var matrix = screeningDesign(terms, targets, folds[0]);</span>
+<span class="pc bpc" id="L33" title="1 of 2 branches missed.">            if (matrix == null) continue;</span>
+<span class="fc" id="L34">            var limits = ModularKernel.Limits.defaults(new IterationLimits(Math.min(WORK_PER_DESIGN, remaining), 512, 2000));</span>
+<span class="fc" id="L35">            var result = ModularKernel.search(matrix, ModularKernel.Strength.COMPLETE_KERNEL, limits, () -&gt; false);</span>
+<span class="fc" id="L36">            remaining -= result.work();</span>
+<span class="fc" id="L37">            result.certificate().ifPresent(certificate -&gt; {</span>
+<span class="fc" id="L38">                var model = accepted(terms, targets, certificate, folds);</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">                if (model != null) models.putIfAbsent(model.expression(), model);</span>
+<span class="fc" id="L40">            });</span>
+<span class="fc" id="L41">        }</span>
+<span class="fc" id="L42">        return List.copyOf(models.values());</span>
+    }
+
+    private static ExactMatrix screeningDesign(List&lt;Term&gt; terms, ExactRational[] y, int[] fit) {
+<span class="fc" id="L46">        int count = Math.min(SCREEN_ROWS, fit.length);</span>
+<span class="pc bpc" id="L47" title="1 of 2 branches missed.">        if (count &lt;= terms.size() + 1) return null;</span>
+<span class="fc" id="L48">        var rows = new ArrayList&lt;List&lt;Rational&gt;&gt;(count);</span>
+<span class="fc" id="L49">        var distinct = new HashSet&lt;List&lt;Rational&gt;&gt;();</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        for (int i = 0; i &lt; count; i++) {</span>
+<span class="fc" id="L51">            int index = fit[i * (fit.length - 1) / (count - 1)];</span>
+<span class="fc" id="L52">            var row = new ArrayList&lt;Rational&gt;(terms.size()+2);</span>
+<span class="fc" id="L53">            row.add(Rational.ONE);</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">            for (Term term : terms) row.add(Rational.fromExact(term.values()[index]));</span>
+<span class="fc" id="L55">            distinct.add(List.copyOf(row));</span>
+<span class="fc" id="L56">            row.add(Rational.fromExact(y[index].negate()));</span>
+<span class="fc" id="L57">            rows.add(row);</span>
+        }
+<span class="pc bpc" id="L59" title="1 of 2 branches missed.">        return distinct.size() &gt; terms.size()+1 ? new ExactMatrix(rows) : null;</span>
+    }
+
+    private static EquationModel accepted(List&lt;Term&gt; terms, ExactRational[] y, ModularKernel.Certificate proof, int[][] folds) {
+<span class="fc" id="L63">        int target = terms.size()+1;</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        if (!proof.freeColumns().equals(List.of(target))) return null;</span>
+<span class="fc" id="L65">        var coefficients = new ExactRational[target];</span>
+<span class="fc" id="L66">        int axes = 0;</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">        for (int i = 0; i &lt; coefficients.length; i++) {</span>
+<span class="fc" id="L68">            coefficients[i] = proof.projection().rows().get(i).get(target).exactValue();</span>
+<span class="fc bfc" id="L69" title="All 4 branches covered.">            if (i &gt; 0 &amp;&amp; !coefficients[i].isZero()) axes |= terms.get(i-1).axes();</span>
+        }
+<span class="pc bpc" id="L71" title="1 of 4 branches missed.">        if (Integer.bitCount(axes) &lt; 2 || !ExactObservedPolynomial.representable(coefficients)) return null;</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">        for (int[] rows : folds) {</span>
+<span class="fc bfc" id="L73" title="All 2 branches covered.">            if (!matches(terms, coefficients, y, rows)) return null;</span>
+        }
+<span class="fc" id="L75">        ScientificFormula formula = formula(terms, coefficients);</span>
+<span class="fc" id="L76">        return new EquationModel(&quot;observed_exact_multivariate&quot;, formula.expression(), formula.operationCount()+1, 0, formula);</span>
+    }
+
+    private static boolean matches(List&lt;Term&gt; terms, ExactRational[] coeff, ExactRational[] y, int[] rows) {
+<span class="fc bfc" id="L80" title="All 2 branches covered.">        for (int row : rows) {</span>
+<span class="fc" id="L81">            ExactRational predicted = coeff[0];</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">            for (int i = 0; i &lt; terms.size(); i++) {</span>
+<span class="fc" id="L83">                predicted = predicted.add(coeff[i+1].multiply(terms.get(i).values()[row]));</span>
+            }
+<span class="fc bfc" id="L85" title="All 2 branches covered.">            if (!predicted.equals(y[row])) return false;</span>
+        }
+<span class="fc" id="L87">        return true;</span>
+    }
+
+    private static ScientificFormula formula(List&lt;Term&gt; terms, ExactRational[] coeff) {
+<span class="pc bpc" id="L91" title="1 of 2 branches missed.">        ScientificFormula sum = coeff[0].isZero() ? null : ExactObservedPolynomial.fraction(coeff[0]);</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">        for (int i = 0; i &lt; terms.size(); i++) {</span>
+<span class="fc" id="L93">            var c = coeff[i + 1];</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">            if (c.isZero()) continue;</span>
+<span class="fc" id="L95">            var term = terms.get(i).expression();</span>
+<span class="pc bpc" id="L96" title="1 of 2 branches missed.">            if (!c.equals(ExactRational.ONE)) term = ExactObservedPolynomial.fraction(c).multiply(term);</span>
+<span class="pc bpc" id="L97" title="1 of 2 branches missed.">            sum = sum == null ? term : sum.add(term);</span>
+        }
+<span class="fc" id="L99">        return sum;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

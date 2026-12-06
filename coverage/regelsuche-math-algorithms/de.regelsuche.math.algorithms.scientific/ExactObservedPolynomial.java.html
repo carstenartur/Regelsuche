@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ExactObservedPolynomial.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ExactObservedPolynomial.java</span></div><h1>ExactObservedPolynomial.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.scalar.ExactRational;
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.TreeMap;
+
+/** Infers a polynomial from distinct fit abscissae and replays its rational values on unseen rows. */
+final class ExactObservedPolynomial {
+    private static final int MAX_DEGREE = 6;
+    private static final int MAX_COLUMNS = 16;
+    private static final double MAX_EXACT_INTEGER = 0x1.0p53;
+
+    private ExactObservedPolynomial() {}
+
+    static List&lt;EquationModel&gt; fit(double[][] x, double[] y, int[][] folds) {
+<span class="fc" id="L19">        var targets = new ExactRational[y.length];</span>
+<span class="fc bfc" id="L20" title="All 2 branches covered.">        for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="fc" id="L21">            targets[i] = observed(y[i]);</span>
+<span class="fc bfc" id="L22" title="All 2 branches covered.">            if (targets[i] == null) return List.of();</span>
+        }
+<span class="fc" id="L24">        var models = new ArrayList&lt;EquationModel&gt;();</span>
+<span class="fc bfc" id="L25" title="All 2 branches covered.">        for (int col = 0; col &lt; Math.min(MAX_COLUMNS, x[0].length); col++) {</span>
+<span class="fc" id="L26">            var points = fitPoints(x, targets, folds[0], col);</span>
+<span class="fc bfc" id="L27" title="All 2 branches covered.">            if (points.size() &lt; 3) continue;</span>
+<span class="fc" id="L28">            var coefficients = interpolate(points);</span>
+<span class="pc bpc" id="L29" title="2 of 4 branches missed.">            if (coefficients.length == 1 || !representable(coefficients)) continue;</span>
+<span class="fc bfc" id="L30" title="All 2 branches covered.">            if (!matches(coefficients, x, targets, col, folds[0])</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">                    || !matches(coefficients, x, targets, col, folds[1])</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">                    || !matches(coefficients, x, targets, col, folds[2])) continue;</span>
+<span class="fc" id="L33">            ScientificFormula formula = formula(coefficients, col);</span>
+<span class="fc" id="L34">            models.add(new EquationModel(&quot;observed_exact_polynomial&quot;, formula.expression(),</span>
+<span class="fc" id="L35">                    formula.operationCount() + 1, 0, formula));</span>
+        }
+<span class="fc" id="L37">        return models;</span>
+    }
+
+    private static TreeMap&lt;ExactRational, ExactRational&gt; fitPoints(double[][] x, ExactRational[] y, int[] fit, int col) {
+<span class="fc" id="L41">        var points = new TreeMap&lt;ExactRational, ExactRational&gt;();</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        for (int row : fit) {</span>
+<span class="fc" id="L43">            var value = observed(x[row][col]);</span>
+<span class="pc bpc" id="L44" title="1 of 2 branches missed.">            if (value == null) {</span>
+<span class="nc" id="L45">                points.clear();</span>
+<span class="nc" id="L46">                break;</span>
+            }
+<span class="fc" id="L48">            var previous = points.putIfAbsent(value, y[row]);</span>
+<span class="fc bfc" id="L49" title="All 4 branches covered.">            if (previous != null &amp;&amp; !previous.equals(y[row])) {</span>
+<span class="fc" id="L50">                points.clear();</span>
+<span class="fc" id="L51">                break;</span>
+            }
+        }
+<span class="fc" id="L54">        return points;</span>
+    }
+
+    /** Bounded exact dyadic conversion. Decimal guesses and rounded integers are never snapped. */
+    static ExactRational observed(double value) {
+<span class="pc bpc" id="L59" title="2 of 4 branches missed.">        if (!Double.isFinite(value) || Math.abs(value) &gt; MAX_EXACT_INTEGER) return null;</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        for (int bits = 0; bits &lt;= 16; bits++) {</span>
+<span class="fc" id="L61">            double scaled = Math.scalb(value, bits);</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">            if (scaled == Math.rint(scaled)) {</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">                return bits == 0 ? ExactRational.integer((long) scaled)</span>
+<span class="fc" id="L64">                        : new ExactRational(BigInteger.valueOf((long) scaled), BigInteger.ONE.shiftLeft(bits));</span>
+            }
+        }
+<span class="fc" id="L67">        return null;</span>
+    }
+
+    private static ExactRational[] interpolate(TreeMap&lt;ExactRational, ExactRational&gt; points) {
+        // Reserve at least one distinct fit abscissa to test the interpolant independently.
+<span class="fc" id="L72">        int count = Math.min(MAX_DEGREE + 1, points.size() - 1);</span>
+<span class="fc" id="L73">        var nodes = points.keySet().stream().limit(count).toArray(ExactRational[]::new);</span>
+<span class="fc" id="L74">        var differences = Arrays.stream(nodes).map(points::get).toArray(ExactRational[]::new);</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">        for (int order = 1; order &lt; count; order++) {</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">            for (int i = count - 1; i &gt;= order; i--) {</span>
+<span class="fc" id="L77">                differences[i] = differences[i].subtract(differences[i - 1]).divide(nodes[i].subtract(nodes[i - order]));</span>
+            }
+        }
+<span class="fc" id="L80">        ExactRational[] polynomial = {differences[count - 1]};</span>
+<span class="fc bfc" id="L81" title="All 2 branches covered.">        for (int i = count - 2; i &gt;= 0; i--) {</span>
+<span class="fc" id="L82">            var expanded = new ExactRational[polynomial.length + 1];</span>
+<span class="fc" id="L83">            Arrays.fill(expanded, ExactRational.ZERO);</span>
+<span class="fc" id="L84">            expanded[0] = differences[i];</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">            for (int j = 0; j &lt; polynomial.length; j++) {</span>
+<span class="fc" id="L86">                expanded[j] = expanded[j].subtract(nodes[i].multiply(polynomial[j]));</span>
+<span class="fc" id="L87">                expanded[j + 1] = expanded[j + 1].add(polynomial[j]);</span>
+            }
+<span class="fc" id="L89">            polynomial = expanded;</span>
+        }
+<span class="fc" id="L91">        int length = polynomial.length;</span>
+<span class="pc bpc" id="L92" title="1 of 4 branches missed.">        while (length &gt; 1 &amp;&amp; polynomial[length - 1].isZero()) length--;</span>
+<span class="fc" id="L93">        return Arrays.copyOf(polynomial, length);</span>
+    }
+
+    static boolean representable(ExactRational[] coefficients) {
+<span class="pc bpc" id="L97" title="1 of 2 branches missed.">        return Arrays.stream(coefficients).allMatch(c -&gt; c.numerator().abs().bitLength() &lt;= 53</span>
+<span class="pc bpc" id="L98" title="1 of 2 branches missed.">                &amp;&amp; c.denominator().bitLength() &lt;= 53);</span>
+    }
+
+    private static boolean matches(ExactRational[] coefficients, double[][] x, ExactRational[] y, int col, int[] rows) {
+<span class="fc bfc" id="L102" title="All 2 branches covered.">        for (int row : rows) {</span>
+<span class="fc" id="L103">            var value = observed(x[row][col]);</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">            if (value == null) return false;</span>
+<span class="fc" id="L105">            var prediction = coefficients[coefficients.length - 1];</span>
+<span class="fc bfc" id="L106" title="All 2 branches covered.">            for (int i = coefficients.length - 2; i &gt;= 0; i--) {</span>
+<span class="fc" id="L107">                prediction = prediction.multiply(value).add(coefficients[i]);</span>
+            }
+<span class="fc bfc" id="L109" title="All 2 branches covered.">            if (!prediction.equals(y[row])) return false;</span>
+        }
+<span class="fc" id="L111">        return true;</span>
+    }
+
+    private static ScientificFormula formula(ExactRational[] coefficients, int col) {
+<span class="fc" id="L115">        var input = ScientificFormula.input(col);</span>
+<span class="fc" id="L116">        int degree = coefficients.length - 1;</span>
+<span class="fc" id="L117">        var value = fraction(coefficients[degree]);</span>
+<span class="fc" id="L118">        int previous = degree;</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">        for (int i = degree - 1; i &gt;= 0; i--) {</span>
+<span class="fc bfc" id="L120" title="All 4 branches covered.">            if (i &gt; 0 &amp;&amp; coefficients[i].isZero()) continue;</span>
+<span class="fc" id="L121">            int gap = previous - i;</span>
+<span class="fc bfc" id="L122" title="All 2 branches covered.">            var power = gap == 1 ? input : input.pow(ScientificFormula.literal(gap));</span>
+<span class="pc bpc" id="L123" title="1 of 4 branches missed.">            value = previous == degree &amp;&amp; coefficients[degree].equals(ExactRational.ONE) ? power : value.multiply(power);</span>
+<span class="pc bpc" id="L124" title="1 of 2 branches missed.">            if (!coefficients[i].isZero()) value = value.add(fraction(coefficients[i]));</span>
+<span class="fc" id="L125">            previous = i;</span>
+        }
+<span class="fc" id="L127">        return value;</span>
+    }
+
+    static ScientificFormula fraction(ExactRational coefficient) {
+<span class="fc" id="L131">        var numerator = ScientificFormula.literal(coefficient.numerator().doubleValue());</span>
+<span class="fc bfc" id="L132" title="All 2 branches covered.">        return coefficient.denominator().equals(BigInteger.ONE) ? numerator</span>
+<span class="fc" id="L133">                : numerator.divide(ScientificFormula.literal(coefficient.denominator().doubleValue()));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

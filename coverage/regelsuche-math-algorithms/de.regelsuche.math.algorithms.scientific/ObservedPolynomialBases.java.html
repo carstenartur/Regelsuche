@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ObservedPolynomialBases.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ObservedPolynomialBases.java</span></div><h1>ObservedPolynomialBases.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.scalar.ExactRational;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashSet;
+import java.util.List;
+
+/** The bounded set of bivariate and affine designs tested on exactly observed coordinates. */
+final class ObservedPolynomialBases {
+    private ObservedPolynomialBases() {}
+
+<span class="fc" id="L13">    record Term(ScientificFormula expression, ExactRational[] values, int axes) {</span>
+        Term product(Term other) {
+<span class="fc" id="L15">            var result = new ExactRational[values.length];</span>
+<span class="fc bfc" id="L16" title="All 2 branches covered.">            for (int i = 0; i &lt; result.length; i++) result[i] = values[i].multiply(other.values[i]);</span>
+<span class="fc bfc" id="L17" title="All 2 branches covered.">            var text = this == other ? expression.pow(ScientificFormula.literal(2)) : expression.multiply(other.expression);</span>
+<span class="fc" id="L18">            return new Term(text, result, axes | other.axes);</span>
+        }
+    }
+
+    static List&lt;List&lt;Term&gt;&gt; designs(double[][] x, int[] fit) {
+<span class="fc" id="L23">        var axes = new ArrayList&lt;Term&gt;();</span>
+<span class="pc bpc" id="L24" title="1 of 4 branches missed.">        for (int col = 0; col &lt; Math.min(16, x[0].length) &amp;&amp; axes.size() &lt; 6; col++) {</span>
+<span class="fc" id="L25">            var values = new ExactRational[x.length];</span>
+<span class="fc bfc" id="L26" title="All 2 branches covered.">            for (int i = 0; i &lt; x.length; i++) {</span>
+<span class="fc" id="L27">                values[i] = ExactObservedPolynomial.observed(x[i][col]);</span>
+<span class="pc bpc" id="L28" title="1 of 2 branches missed.">                if (values[i] == null) break;</span>
+            }
+<span class="pc bpc" id="L30" title="2 of 6 branches missed.">            if (values[values.length - 1] != null &amp;&amp; Arrays.stream(fit).anyMatch(i -&gt; !values[i].equals(values[fit[0]]))) {</span>
+<span class="fc" id="L31">                axes.add(new Term(ScientificFormula.input(col), values, 1 &lt;&lt; axes.size()));</span>
+            }
+        }
+<span class="pc bpc" id="L34" title="1 of 2 branches missed.">        if (axes.size() &lt; 2) return List.of();</span>
+<span class="fc" id="L35">        var bases = new LinkedHashSet&lt;List&lt;Term&gt;&gt;();</span>
+<span class="fc" id="L36">        bases.add(List.copyOf(axes));</span>
+<span class="fc" id="L37">        var squares = axes.stream().map(term -&gt; term.product(term)).toList();</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        for (int i = 0; i &lt; axes.size(); i++) {</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">            for (int j = i+1; j &lt; axes.size(); j++) {</span>
+<span class="fc" id="L40">                Term u = axes.get(i), v = axes.get(j);</span>
+<span class="fc bfc" id="L41" title="All 2 branches covered.">                if (!independentlyVaried(u, v, fit)) continue;</span>
+<span class="fc" id="L42">                var mixed = u.product(v);</span>
+<span class="fc" id="L43">                bases.add(List.of(u, v));</span>
+<span class="fc" id="L44">                bases.add(List.of(mixed));</span>
+<span class="fc" id="L45">                bases.add(List.of(u, v, mixed));</span>
+<span class="fc" id="L46">                bases.add(List.of(u, v, squares.get(i), mixed, squares.get(j)));</span>
+            }
+        }
+<span class="fc" id="L49">        return List.copyOf(bases);</span>
+    }
+
+    private static boolean independentlyVaried(Term u, Term v, int[] fit) {
+<span class="fc" id="L53">        var x0 = u.values[fit[0]];</span>
+<span class="fc" id="L54">        var y0 = v.values[fit[0]];</span>
+<span class="fc" id="L55">        ExactRational dx = null, dy = null;</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">        for (int row : fit) {</span>
+<span class="fc" id="L57">            var x = u.values[row].subtract(x0);</span>
+<span class="fc" id="L58">            var y = v.values[row].subtract(y0);</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">            if (dx == null) {</span>
+<span class="pc bpc" id="L60" title="1 of 4 branches missed.">                if (!x.isZero() || !y.isZero()) { dx = x; dy = y; }</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">            } else if (!dx.multiply(y).equals(dy.multiply(x))) {</span>
+<span class="fc" id="L62">                return true;</span>
+            }
+        }
+<span class="fc" id="L65">        return false;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

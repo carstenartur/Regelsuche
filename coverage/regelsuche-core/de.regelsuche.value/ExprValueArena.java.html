@@ -13,6 +13,7 @@ import java.security.NoSuchAlgorithmException;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.BitSet;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HexFormat;
@@ -33,26 +34,26 @@ public final class ExprValueArena implements AutoCloseable {
         private final Object owner;
         private final int index;
 
-<span class="fc" id="L36">        private ValueId(Object owner, int index) {</span>
-<span class="fc" id="L37">            this.owner = owner;</span>
-<span class="fc" id="L38">            this.index = index;</span>
-<span class="fc" id="L39">        }</span>
+<span class="fc" id="L37">        private ValueId(Object owner, int index) {</span>
+<span class="fc" id="L38">            this.owner = owner;</span>
+<span class="fc" id="L39">            this.index = index;</span>
+<span class="fc" id="L40">        }</span>
     }
 
-<span class="fc" id="L42">    public enum Kind { VARIABLE, SCOPED, NUMBER, FUNCTION, ADD, MUL, SUB, DIV, POW }</span>
+<span class="fc" id="L43">    public enum Kind { VARIABLE, SCOPED, NUMBER, FUNCTION, ADD, MUL, SUB, DIV, POW }</span>
 
     // Arrays are privately created and never mutated. A hash match is only a bucket lookup.
-<span class="fc" id="L45">    private record Key(Kind kind, Object atom, int[] edges) {</span>
+<span class="fc" id="L46">    private record Key(Kind kind, Object atom, int[] edges) {</span>
         @Override public int hashCode() {
-<span class="fc" id="L47">            return 31 * (31 * kind.hashCode() + atom.hashCode()) + Arrays.hashCode(edges);</span>
+<span class="fc" id="L48">            return 31 * (31 * kind.hashCode() + atom.hashCode()) + Arrays.hashCode(edges);</span>
         }
 
         @Override public boolean equals(Object other) {
-<span class="fc bfc" id="L51" title="All 4 branches covered.">            return other instanceof Key key &amp;&amp; kind == key.kind &amp;&amp; atom.equals(key.atom)</span>
-<span class="pc bpc" id="L52" title="2 of 4 branches missed.">                &amp;&amp; Arrays.equals(edges, key.edges);</span>
+<span class="fc bfc" id="L52" title="All 4 branches covered.">            return other instanceof Key key &amp;&amp; kind == key.kind &amp;&amp; atom.equals(key.atom)</span>
+<span class="pc bpc" id="L53" title="2 of 4 branches missed.">                &amp;&amp; Arrays.equals(edges, key.edges);</span>
         }
 
-<span class="fc bfc" id="L55" title="All 4 branches covered.">        boolean unordered() { return kind == Kind.ADD || kind == Kind.MUL; }</span>
+<span class="fc bfc" id="L56" title="All 4 branches covered.">        boolean unordered() { return kind == Kind.ADD || kind == Kind.MUL; }</span>
     }
 
     /** Exact immutable source occurrence. TreePosition performs selection and local replacement. */
@@ -62,25 +63,25 @@ public final class ExprValueArena implements AutoCloseable {
         private final Expr syntax;
         private final ValueId value;
 
-<span class="fc" id="L65">        private Occurrence(Expr source, TreePosition position, Expr syntax, ValueId value) {</span>
-<span class="fc" id="L66">            this.source = source;</span>
-<span class="fc" id="L67">            this.position = position;</span>
-<span class="fc" id="L68">            this.syntax = syntax;</span>
-<span class="fc" id="L69">            this.value = value;</span>
-<span class="fc" id="L70">        }</span>
+<span class="fc" id="L66">        private Occurrence(Expr source, TreePosition position, Expr syntax, ValueId value) {</span>
+<span class="fc" id="L67">            this.source = source;</span>
+<span class="fc" id="L68">            this.position = position;</span>
+<span class="fc" id="L69">            this.syntax = syntax;</span>
+<span class="fc" id="L70">            this.value = value;</span>
+<span class="fc" id="L71">        }</span>
 
-<span class="fc" id="L72">        public Expr source() { return source; }</span>
-<span class="fc" id="L73">        public TreePosition position() { return position; }</span>
-<span class="fc" id="L74">        public Expr syntax() { return syntax; }</span>
-<span class="fc" id="L75">        public ValueId value() { return value; }</span>
+<span class="fc" id="L73">        public Expr source() { return source; }</span>
+<span class="fc" id="L74">        public TreePosition position() { return position; }</span>
+<span class="fc" id="L75">        public Expr syntax() { return syntax; }</span>
+<span class="fc" id="L76">        public ValueId value() { return value; }</span>
 
         @Override public boolean equals(Object other) {
-<span class="pc bpc" id="L78" title="2 of 4 branches missed.">            return other instanceof Occurrence occurrence &amp;&amp; source == occurrence.source</span>
-<span class="pc bpc" id="L79" title="1 of 4 branches missed.">                &amp;&amp; value == occurrence.value &amp;&amp; position.path().equals(occurrence.position.path());</span>
+<span class="pc bpc" id="L79" title="2 of 4 branches missed.">            return other instanceof Occurrence occurrence &amp;&amp; source == occurrence.source</span>
+<span class="pc bpc" id="L80" title="1 of 4 branches missed.">                &amp;&amp; value == occurrence.value &amp;&amp; position.path().equals(occurrence.position.path());</span>
         }
 
         @Override public int hashCode() {
-<span class="fc" id="L83">            return 31 * (31 * System.identityHashCode(source) + value.hashCode()) + position.path().hashCode();</span>
+<span class="fc" id="L84">            return 31 * (31 * System.identityHashCode(source) + value.hashCode()) + position.path().hashCode();</span>
         }
     }
 
@@ -89,27 +90,27 @@ public final class ExprValueArena implements AutoCloseable {
         private Expr source;
         private final IdentityHashMap&lt;Expr, ValueId&gt; values;
 
-<span class="fc" id="L92">        private Projection(Expr source, IdentityHashMap&lt;Expr, ValueId&gt; values) {</span>
-<span class="fc" id="L93">            this.source = source;</span>
-<span class="fc" id="L94">            this.values = values;</span>
-<span class="fc" id="L95">        }</span>
+<span class="fc" id="L93">        private Projection(Expr source, IdentityHashMap&lt;Expr, ValueId&gt; values) {</span>
+<span class="fc" id="L94">            this.source = source;</span>
+<span class="fc" id="L95">            this.values = values;</span>
+<span class="fc" id="L96">        }</span>
 
         /** O(1) lookup for a node already obtained by walking this source. */
         public ValueId valueOf(Expr syntax) {
-<span class="fc" id="L99">            synchronized (ExprValueArena.this) {</span>
-<span class="fc" id="L100">                requireOpen();</span>
-<span class="fc" id="L101">                var value = values.get(Objects.requireNonNull(syntax, &quot;syntax&quot;));</span>
-<span class="pc bpc" id="L102" title="1 of 2 branches missed.">                if (value == null) throw new IllegalArgumentException(&quot;syntax is outside this projection&quot;);</span>
-<span class="nc" id="L103">                return value;</span>
+<span class="fc" id="L100">            synchronized (ExprValueArena.this) {</span>
+<span class="fc" id="L101">                requireOpen();</span>
+<span class="fc" id="L102">                var value = values.get(Objects.requireNonNull(syntax, &quot;syntax&quot;));</span>
+<span class="pc bpc" id="L103" title="1 of 2 branches missed.">                if (value == null) throw new IllegalArgumentException(&quot;syntax is outside this projection&quot;);</span>
+<span class="nc" id="L104">                return value;</span>
             }
         }
 
         /** Navigate the original AST by child index. The text remains the caller's display/staleness metadata. */
         public Optional&lt;Occurrence&gt; at(TreePosition position) {
-<span class="fc" id="L109">            synchronized (ExprValueArena.this) {</span>
-<span class="fc" id="L110">                requireOpen();</span>
-<span class="fc" id="L111">                return position.subtreeAt(source).map(syntax -&gt;</span>
-<span class="fc" id="L112">                    new Occurrence(source, position, syntax, values.get(syntax)));</span>
+<span class="fc" id="L110">            synchronized (ExprValueArena.this) {</span>
+<span class="fc" id="L111">                requireOpen();</span>
+<span class="fc" id="L112">                return position.subtreeAt(source).map(syntax -&gt;</span>
+<span class="fc" id="L113">                    new Occurrence(source, position, syntax, values.get(syntax)));</span>
             }
         }
     }
@@ -120,35 +121,35 @@ public final class ExprValueArena implements AutoCloseable {
         final List&lt;Expr&gt; children;
         int nextChild;
 
-<span class="fc" id="L123">        Visit(Expr syntax) {</span>
-<span class="fc" id="L124">            this.syntax = syntax;</span>
-<span class="fc bfc" id="L125" title="All 3 branches covered.">            children = switch (syntax) {</span>
-<span class="fc" id="L126">                case BinaryExpr binary -&gt; List.of(binary.left(), binary.right());</span>
-<span class="fc" id="L127">                case FunctionExpr function -&gt; function.arguments();</span>
-<span class="fc" id="L128">                default -&gt; List.of();</span>
-<span class="fc" id="L129">            };</span>
-<span class="fc" id="L130">        }</span>
+<span class="fc" id="L124">        Visit(Expr syntax) {</span>
+<span class="fc" id="L125">            this.syntax = syntax;</span>
+<span class="fc bfc" id="L126" title="All 3 branches covered.">            children = switch (syntax) {</span>
+<span class="fc" id="L127">                case BinaryExpr binary -&gt; List.of(binary.left(), binary.right());</span>
+<span class="fc" id="L128">                case FunctionExpr function -&gt; function.arguments();</span>
+<span class="fc" id="L129">                default -&gt; List.of();</span>
+<span class="fc" id="L130">            };</span>
+<span class="fc" id="L131">        }</span>
     }
 
-<span class="fc" id="L133">    private record DigestCount(byte[] digest, int count) {}</span>
-<span class="fc" id="L134">    private static final int[] NO_EDGES = {};</span>
-<span class="fc" id="L135">    private final Object owner = new Object();</span>
+<span class="fc" id="L134">    private record DigestCount(byte[] digest, int count) {}</span>
+<span class="fc" id="L135">    private static final int[] NO_EDGES = {};</span>
+<span class="fc" id="L136">    private final Object owner = new Object();</span>
     private final int maximumEntries;
-<span class="fc" id="L137">    private final List&lt;Key&gt; entries = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L138">    private final HashMap&lt;Key, ValueId&gt; index = new HashMap&lt;&gt;();</span>
-<span class="fc" id="L139">    private final List&lt;byte[]&gt; digests = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L138">    private final List&lt;Key&gt; entries = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L139">    private final HashMap&lt;Key, ValueId&gt; index = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L140">    private final List&lt;byte[]&gt; digests = new ArrayList&lt;&gt;();</span>
     // The arena can invalidate live projections on close without retaining abandoned source trees.
-<span class="fc" id="L141">    private final Set&lt;Projection&gt; projections = Collections.newSetFromMap(new WeakHashMap&lt;&gt;());</span>
+<span class="fc" id="L142">    private final Set&lt;Projection&gt; projections = Collections.newSetFromMap(new WeakHashMap&lt;&gt;());</span>
     private boolean closed;
 
-<span class="fc" id="L144">    public ExprValueArena(int maximumEntries) {</span>
-<span class="pc bpc" id="L145" title="1 of 2 branches missed.">        if (maximumEntries &lt; 1) throw new IllegalArgumentException(&quot;maximumEntries must be positive&quot;);</span>
-<span class="fc" id="L146">        this.maximumEntries = maximumEntries;</span>
-<span class="fc" id="L147">    }</span>
+<span class="fc" id="L145">    public ExprValueArena(int maximumEntries) {</span>
+<span class="pc bpc" id="L146" title="1 of 2 branches missed.">        if (maximumEntries &lt; 1) throw new IllegalArgumentException(&quot;maximumEntries must be positive&quot;);</span>
+<span class="fc" id="L147">        this.maximumEntries = maximumEntries;</span>
+<span class="fc" id="L148">    }</span>
 
     /** Each syntax object is visited once per projection, including shared input DAGs. */
     public synchronized ValueId intern(Expr expression) {
-<span class="fc" id="L151">        return resolve(expression, Integer.MAX_VALUE).get(expression);</span>
+<span class="fc" id="L152">        return resolve(expression, Integer.MAX_VALUE).get(expression);</span>
     }
 
     /**
@@ -157,131 +158,161 @@ public final class ExprValueArena implements AutoCloseable {
      * apply before publishing the projection; a failure rolls back all new arena entries.
      */
     public synchronized Projection project(Expr expression, long maximumSyntaxNodes) {
-<span class="fc bfc" id="L160" title="All 2 branches covered.">        if (maximumSyntaxNodes &lt; 1) throw new IllegalArgumentException(&quot;maximumSyntaxNodes must be positive&quot;);</span>
-<span class="fc" id="L161">        var projection = new Projection(expression, resolve(expression, maximumSyntaxNodes));</span>
-<span class="fc" id="L162">        projections.add(projection);</span>
-<span class="fc" id="L163">        return projection;</span>
+<span class="fc bfc" id="L161" title="All 2 branches covered.">        if (maximumSyntaxNodes &lt; 1) throw new IllegalArgumentException(&quot;maximumSyntaxNodes must be positive&quot;);</span>
+<span class="fc" id="L162">        var projection = new Projection(expression, resolve(expression, maximumSyntaxNodes));</span>
+<span class="fc" id="L163">        projections.add(projection);</span>
+<span class="fc" id="L164">        return projection;</span>
     }
 
     private IdentityHashMap&lt;Expr, ValueId&gt; resolve(Expr expression, long maximumSyntaxNodes) {
-<span class="fc" id="L167">        requireOpen();</span>
-<span class="fc" id="L168">        Objects.requireNonNull(expression, &quot;expression&quot;);</span>
-<span class="fc" id="L169">        int startingSize = entries.size();</span>
+<span class="fc" id="L168">        requireOpen();</span>
+<span class="fc" id="L169">        Objects.requireNonNull(expression, &quot;expression&quot;);</span>
+<span class="fc" id="L170">        int startingSize = entries.size();</span>
         try {
-<span class="fc" id="L171">            var resolved = new IdentityHashMap&lt;Expr, ValueId&gt;();</span>
-<span class="fc" id="L172">            var visits = new ArrayDeque&lt;Visit&gt;();</span>
-<span class="fc" id="L173">            visits.push(new Visit(expression));</span>
-<span class="fc bfc" id="L174" title="All 2 branches covered.">            while (!visits.isEmpty()) {</span>
-<span class="fc" id="L175">                var visit = visits.peek();</span>
-<span class="fc bfc" id="L176" title="All 2 branches covered.">                if (visit.nextChild &lt; visit.children.size()) {</span>
-<span class="fc" id="L177">                    Expr child = visit.children.get(visit.nextChild++);</span>
-<span class="fc bfc" id="L178" title="All 2 branches covered.">                    if (!resolved.containsKey(child)) {</span>
-<span class="fc bfc" id="L179" title="All 2 branches covered.">                        if ((long) resolved.size() + visits.size() &gt;= maximumSyntaxNodes)</span>
-<span class="fc" id="L180">                            throw new IllegalStateException(&quot;syntax projection capacity exceeded&quot;);</span>
-<span class="fc" id="L181">                        visits.push(new Visit(child));</span>
+<span class="fc" id="L172">            var resolved = new IdentityHashMap&lt;Expr, ValueId&gt;();</span>
+<span class="fc" id="L173">            var visits = new ArrayDeque&lt;Visit&gt;();</span>
+<span class="fc" id="L174">            visits.push(new Visit(expression));</span>
+<span class="fc bfc" id="L175" title="All 2 branches covered.">            while (!visits.isEmpty()) {</span>
+<span class="fc" id="L176">                var visit = visits.peek();</span>
+<span class="fc bfc" id="L177" title="All 2 branches covered.">                if (visit.nextChild &lt; visit.children.size()) {</span>
+<span class="fc" id="L178">                    Expr child = visit.children.get(visit.nextChild++);</span>
+<span class="fc bfc" id="L179" title="All 2 branches covered.">                    if (!resolved.containsKey(child)) {</span>
+<span class="fc bfc" id="L180" title="All 2 branches covered.">                        if ((long) resolved.size() + visits.size() &gt;= maximumSyntaxNodes)</span>
+<span class="fc" id="L181">                            throw new IllegalStateException(&quot;syntax projection capacity exceeded&quot;);</span>
+<span class="fc" id="L182">                        visits.push(new Visit(child));</span>
                     }
-<span class="fc" id="L183">                } else {</span>
-<span class="fc" id="L184">                    resolved.put(visit.syntax, internNode(visit.syntax, resolved));</span>
-<span class="fc" id="L185">                    visits.pop();</span>
+<span class="fc" id="L184">                } else {</span>
+<span class="fc" id="L185">                    resolved.put(visit.syntax, internNode(visit.syntax, resolved));</span>
+<span class="fc" id="L186">                    visits.pop();</span>
                 }
-<span class="fc" id="L187">            }</span>
-<span class="fc" id="L188">            return resolved;</span>
-<span class="fc" id="L189">        } catch (RuntimeException failure) {</span>
-<span class="fc bfc" id="L190" title="All 2 branches covered.">            while (entries.size() &gt; startingSize) index.remove(entries.removeLast());</span>
-<span class="fc" id="L191">            throw failure;</span>
+<span class="fc" id="L188">            }</span>
+<span class="fc" id="L189">            return resolved;</span>
+<span class="fc" id="L190">        } catch (RuntimeException failure) {</span>
+<span class="fc bfc" id="L191" title="All 2 branches covered.">            while (entries.size() &gt; startingSize) index.remove(entries.removeLast());</span>
+<span class="fc" id="L192">            throw failure;</span>
         }
     }
 
     private ValueId internNode(Expr syntax, IdentityHashMap&lt;Expr, ValueId&gt; resolved) {
-<span class="fc bfc" id="L196" title="All 4 branches covered.">        Key key = switch (syntax) {</span>
-<span class="fc bfc" id="L197" title="All 2 branches covered.">            case VariableExpr variable -&gt; new Key(variable.symbol().isPresent() ? Kind.SCOPED : Kind.VARIABLE,</span>
-<span class="fc" id="L198">                variable.name(), NO_EDGES);</span>
-<span class="fc" id="L199">            case NumberExpr number -&gt; new Key(Kind.NUMBER, number.value(), NO_EDGES);</span>
-<span class="fc" id="L200">            case FunctionExpr function -&gt; new Key(Kind.FUNCTION, function.name().trim(),</span>
-<span class="fc" id="L201">                function.arguments().stream().mapToInt(arg -&gt; resolved.get(arg).index).toArray());</span>
-<span class="fc" id="L202">            case BinaryExpr binary -&gt; binaryKey(binary.operator(), resolved.get(binary.left()).index,</span>
-<span class="fc" id="L203">                resolved.get(binary.right()).index);</span>
-<span class="fc" id="L204">        };</span>
-<span class="fc" id="L205">        ValueId existing = index.get(key);</span>
-<span class="fc bfc" id="L206" title="All 2 branches covered.">        if (existing != null) return existing;</span>
-<span class="fc bfc" id="L207" title="All 2 branches covered.">        if (entries.size() == maximumEntries) throw new IllegalStateException(&quot;semantic value arena capacity exceeded&quot;);</span>
-<span class="fc" id="L208">        var id = new ValueId(owner, entries.size());</span>
-<span class="fc" id="L209">        entries.add(key);</span>
-<span class="fc" id="L210">        index.put(key, id);</span>
-<span class="fc" id="L211">        return id;</span>
+<span class="fc bfc" id="L197" title="All 4 branches covered.">        Key key = switch (syntax) {</span>
+<span class="fc bfc" id="L198" title="All 2 branches covered.">            case VariableExpr variable -&gt; new Key(variable.symbol().isPresent() ? Kind.SCOPED : Kind.VARIABLE,</span>
+<span class="fc" id="L199">                variable.name(), NO_EDGES);</span>
+<span class="fc" id="L200">            case NumberExpr number -&gt; new Key(Kind.NUMBER, number.value(), NO_EDGES);</span>
+<span class="fc" id="L201">            case FunctionExpr function -&gt; new Key(Kind.FUNCTION, function.name().trim(),</span>
+<span class="fc" id="L202">                function.arguments().stream().mapToInt(arg -&gt; resolved.get(arg).index).toArray());</span>
+<span class="fc" id="L203">            case BinaryExpr binary -&gt; binaryKey(binary.operator(), resolved.get(binary.left()).index,</span>
+<span class="fc" id="L204">                resolved.get(binary.right()).index);</span>
+<span class="fc" id="L205">        };</span>
+<span class="fc" id="L206">        ValueId existing = index.get(key);</span>
+<span class="fc bfc" id="L207" title="All 2 branches covered.">        if (existing != null) return existing;</span>
+<span class="fc bfc" id="L208" title="All 2 branches covered.">        if (entries.size() == maximumEntries) throw new IllegalStateException(&quot;semantic value arena capacity exceeded&quot;);</span>
+<span class="fc" id="L209">        var id = new ValueId(owner, entries.size());</span>
+<span class="fc" id="L210">        entries.add(key);</span>
+<span class="fc" id="L211">        index.put(key, id);</span>
+<span class="fc" id="L212">        return id;</span>
     }
 
     private Key binaryKey(BinaryOperator operator, int left, int right) {
-<span class="fc" id="L215">        var a = entries.get(left);</span>
-<span class="fc" id="L216">        var b = entries.get(right);</span>
-<span class="fc bfc" id="L217" title="All 4 branches covered.">        if (a.atom() instanceof ExactRational x &amp;&amp; b.atom() instanceof ExactRational y) {</span>
-<span class="fc" id="L218">            var folded = ExprValueFactory.foldOrderedNumbers(operator, x, y);</span>
-<span class="fc bfc" id="L219" title="All 2 branches covered.">            if (folded != null) return new Key(Kind.NUMBER, folded, NO_EDGES);</span>
+<span class="fc" id="L216">        var a = entries.get(left);</span>
+<span class="fc" id="L217">        var b = entries.get(right);</span>
+<span class="fc bfc" id="L218" title="All 4 branches covered.">        if (a.atom() instanceof ExactRational x &amp;&amp; b.atom() instanceof ExactRational y) {</span>
+<span class="fc" id="L219">            var folded = ExprValueFactory.foldOrderedNumbers(operator, x, y);</span>
+<span class="fc bfc" id="L220" title="All 2 branches covered.">            if (folded != null) return new Key(Kind.NUMBER, folded, NO_EDGES);</span>
         }
-<span class="fc bfc" id="L221" title="All 5 branches covered.">        var kind = switch (operator) {</span>
-<span class="fc" id="L222">            case ADD -&gt; Kind.ADD;</span>
-<span class="fc" id="L223">            case MUL -&gt; Kind.MUL;</span>
-<span class="fc" id="L224">            case SUB -&gt; Kind.SUB;</span>
-<span class="fc" id="L225">            case DIV -&gt; Kind.DIV;</span>
-<span class="fc" id="L226">            case POW -&gt; Kind.POW;</span>
+<span class="fc bfc" id="L222" title="All 5 branches covered.">        var kind = switch (operator) {</span>
+<span class="fc" id="L223">            case ADD -&gt; Kind.ADD;</span>
+<span class="fc" id="L224">            case MUL -&gt; Kind.MUL;</span>
+<span class="fc" id="L225">            case SUB -&gt; Kind.SUB;</span>
+<span class="fc" id="L226">            case DIV -&gt; Kind.DIV;</span>
+<span class="fc" id="L227">            case POW -&gt; Kind.POW;</span>
         };
-<span class="fc bfc" id="L228" title="All 4 branches covered.">        if (kind != Kind.ADD &amp;&amp; kind != Kind.MUL) return new Key(kind, &quot;&quot;, new int[]{left, right});</span>
-<span class="fc" id="L229">        var counts = new TreeMap&lt;Integer, Integer&gt;();</span>
-<span class="fc" id="L230">        addOperands(counts, kind, left);</span>
-<span class="fc" id="L231">        addOperands(counts, kind, right);</span>
-<span class="fc" id="L232">        var edges = new int[Math.multiplyExact(counts.size(), 2)];</span>
-<span class="fc" id="L233">        int position = 0;</span>
-<span class="fc" id="L234">        int total = 0;</span>
-<span class="fc bfc" id="L235" title="All 2 branches covered.">        for (var term : counts.entrySet()) {</span>
-<span class="fc" id="L236">            edges[position++] = term.getKey();</span>
-<span class="fc" id="L237">            edges[position++] = term.getValue();</span>
-<span class="fc" id="L238">            total = Math.addExact(total, term.getValue()); // Match the existing AC operand-count bound.</span>
-<span class="fc" id="L239">        }</span>
-<span class="fc" id="L240">        return new Key(kind, &quot;&quot;, edges);</span>
+<span class="fc bfc" id="L229" title="All 4 branches covered.">        if (kind != Kind.ADD &amp;&amp; kind != Kind.MUL) return new Key(kind, &quot;&quot;, new int[]{left, right});</span>
+<span class="fc" id="L230">        var counts = new TreeMap&lt;Integer, Integer&gt;();</span>
+<span class="fc" id="L231">        addOperands(counts, kind, left);</span>
+<span class="fc" id="L232">        addOperands(counts, kind, right);</span>
+<span class="fc" id="L233">        var edges = new int[Math.multiplyExact(counts.size(), 2)];</span>
+<span class="fc" id="L234">        int position = 0;</span>
+<span class="fc" id="L235">        int total = 0;</span>
+<span class="fc bfc" id="L236" title="All 2 branches covered.">        for (var term : counts.entrySet()) {</span>
+<span class="fc" id="L237">            edges[position++] = term.getKey();</span>
+<span class="fc" id="L238">            edges[position++] = term.getValue();</span>
+<span class="fc" id="L239">            total = Math.addExact(total, term.getValue()); // Match the existing AC operand-count bound.</span>
+<span class="fc" id="L240">        }</span>
+<span class="fc" id="L241">        return new Key(kind, &quot;&quot;, edges);</span>
     }
 
     private void addOperands(TreeMap&lt;Integer, Integer&gt; counts, Kind kind, int child) {
-<span class="fc" id="L244">        Key key = entries.get(child);</span>
-<span class="fc bfc" id="L245" title="All 2 branches covered.">        if (key.kind() != kind) {</span>
-<span class="fc" id="L246">            counts.merge(child, 1, Math::addExact);</span>
+<span class="fc" id="L245">        Key key = entries.get(child);</span>
+<span class="fc bfc" id="L246" title="All 2 branches covered.">        if (key.kind() != kind) {</span>
+<span class="fc" id="L247">            counts.merge(child, 1, Math::addExact);</span>
         } else {
-<span class="fc bfc" id="L248" title="All 2 branches covered.">            for (int i = 0; i &lt; key.edges().length; i += 2)</span>
-<span class="fc" id="L249">                counts.merge(key.edges()[i], key.edges()[i + 1], Math::addExact);</span>
+<span class="fc bfc" id="L249" title="All 2 branches covered.">            for (int i = 0; i &lt; key.edges().length; i += 2)</span>
+<span class="fc" id="L250">                counts.merge(key.edges()[i], key.edges()[i + 1], Math::addExact);</span>
         }
-<span class="fc" id="L251">    }</span>
+<span class="fc" id="L252">    }</span>
 
     public synchronized int size() {
-<span class="fc" id="L254">        requireOpen();</span>
-<span class="fc" id="L255">        return entries.size();</span>
+<span class="fc" id="L255">        requireOpen();</span>
+<span class="fc" id="L256">        return entries.size();</span>
     }
 
     /** Deterministic payload accounting, not an estimate of JVM heap or hash-map overhead. */
     public synchronized long structuralBytes() {
-<span class="fc" id="L260">        requireOpen();</span>
-<span class="fc" id="L261">        long bytes = 0;</span>
-<span class="fc bfc" id="L262" title="All 2 branches covered.">        for (var key : entries) bytes = Math.addExact(bytes, 12L + 2L * atomText(key).length() + 4L * key.edges().length);</span>
-<span class="fc" id="L263">        return bytes;</span>
+<span class="fc" id="L261">        requireOpen();</span>
+<span class="fc" id="L262">        long bytes = 0;</span>
+<span class="fc bfc" id="L263" title="All 2 branches covered.">        for (var key : entries) bytes = Math.addExact(bytes, nodeStructuralBytes(key));</span>
+<span class="fc" id="L264">        return bytes;</span>
     }
 
-<span class="fc" id="L266">    public synchronized int digestComputations() { requireOpen(); return digests.size(); }</span>
+    private static long nodeStructuralBytes(Key key) {
+<span class="fc" id="L268">        return 12L + 2L * atomText(key).length() + 4L * key.edges().length;</span>
+    }
 
-<span class="nc" id="L268">    public record Operand(ValueId value, int multiplicity) { }</span>
+    /** Raw canonical DAG payload, excluding unrelated or intermediate arena entries. */
+<span class="fc" id="L272">    public record Footprint(int entryCount, long structuralBytes) { }</span>
+
+    /**
+     * Count each node reachable from the supplied local root exactly once.
+     * Edges always refer to earlier entries, so a descending sparse bit-set walk
+     * needs neither recursion, expanded AC operands, nor digest computation.
+     * The byte convention is identical to {@link #structuralBytes()}.
+     */
+    public synchronized Footprint reachableFootprint(ValueId root) {
+<span class="fc" id="L281">        requireOpen();</span>
+<span class="fc bfc" id="L282" title="All 2 branches covered.">        if (Objects.requireNonNull(root).owner != owner) throw new IllegalArgumentException(&quot;foreign value ID&quot;);</span>
+<span class="fc" id="L283">        var reachable = new BitSet();</span>
+<span class="fc" id="L284">        reachable.set(root.index);</span>
+<span class="fc" id="L285">        int count = 0;</span>
+<span class="fc" id="L286">        long bytes = 0;</span>
+<span class="fc bfc" id="L287" title="All 2 branches covered.">        for (int i = root.index; i &gt;= 0; i = reachable.previousSetBit(i - 1)) {</span>
+<span class="fc" id="L288">            Key key = entries.get(i);</span>
+<span class="fc" id="L289">            count++;</span>
+<span class="fc" id="L290">            bytes = Math.addExact(bytes, nodeStructuralBytes(key));</span>
+<span class="fc bfc" id="L291" title="All 2 branches covered.">            int stride = key.unordered() ? 2 : 1;</span>
+<span class="fc bfc" id="L292" title="All 2 branches covered.">            for (int j = 0; j &lt; key.edges().length; j += stride) reachable.set(key.edges()[j]);</span>
+        }
+<span class="fc" id="L294">        return new Footprint(count, bytes);</span>
+    }
+
+<span class="fc" id="L297">    public synchronized int digestComputations() { requireOpen(); return digests.size(); }</span>
+
+<span class="nc" id="L299">    public record Operand(ValueId value, int multiplicity) { }</span>
     public record NodeView(Kind kind, String atom, List&lt;Operand&gt; operands) {
-<span class="nc" id="L270">        public NodeView { operands = List.copyOf(operands); }</span>
+<span class="nc" id="L301">        public NodeView { operands = List.copyOf(operands); }</span>
     }
 
     /** Owner-local semantic children, retaining multiplicities without expanding or hashing a value. */
     public synchronized NodeView describe(ValueId id) {
-<span class="nc" id="L275">        requireOpen();</span>
-<span class="nc bnc" id="L276" title="All 2 branches missed.">        if (Objects.requireNonNull(id).owner != owner) throw new IllegalArgumentException(&quot;foreign value ID&quot;);</span>
-<span class="nc" id="L277">        Key node = entries.get(id.index);</span>
-<span class="nc" id="L278">        var children = new ArrayList&lt;Operand&gt;();</span>
-<span class="nc bnc" id="L279" title="All 2 branches missed.">        int stride = node.unordered() ? 2 : 1;</span>
-<span class="nc bnc" id="L280" title="All 2 branches missed.">        for (int i = 0; i &lt; node.edges().length; i += stride) {</span>
-<span class="nc" id="L281">            ValueId child = index.get(entries.get(node.edges()[i]));</span>
-<span class="nc bnc" id="L282" title="All 2 branches missed.">            children.add(new Operand(child, node.unordered() ? node.edges()[i + 1] : 1));</span>
+<span class="nc" id="L306">        requireOpen();</span>
+<span class="nc bnc" id="L307" title="All 2 branches missed.">        if (Objects.requireNonNull(id).owner != owner) throw new IllegalArgumentException(&quot;foreign value ID&quot;);</span>
+<span class="nc" id="L308">        Key node = entries.get(id.index);</span>
+<span class="nc" id="L309">        var children = new ArrayList&lt;Operand&gt;();</span>
+<span class="nc bnc" id="L310" title="All 2 branches missed.">        int stride = node.unordered() ? 2 : 1;</span>
+<span class="nc bnc" id="L311" title="All 2 branches missed.">        for (int i = 0; i &lt; node.edges().length; i += stride) {</span>
+<span class="nc" id="L312">            ValueId child = index.get(entries.get(node.edges()[i]));</span>
+<span class="nc bnc" id="L313" title="All 2 branches missed.">            children.add(new Operand(child, node.unordered() ? node.edges()[i + 1] : 1));</span>
         }
-<span class="nc" id="L284">        return new NodeView(node.kind(), atomText(node), children);</span>
+<span class="nc" id="L315">        return new NodeView(node.kind(), atomText(node), children);</span>
     }
 
     /** One suspended DFS frame per active ancestor, not per unresolved operand. */
@@ -291,85 +322,85 @@ public final class ExprValueArena implements AutoCloseable {
         final int[] edges;
         int next;
 
-<span class="fc" id="L294">        SnapshotVisit(int id, Key key, int[] edges) {</span>
-<span class="fc" id="L295">            this.id = id;</span>
-<span class="fc" id="L296">            this.key = key;</span>
-<span class="fc" id="L297">            this.edges = edges;</span>
-<span class="fc" id="L298">        }</span>
+<span class="fc" id="L325">        SnapshotVisit(int id, Key key, int[] edges) {</span>
+<span class="fc" id="L326">            this.id = id;</span>
+<span class="fc" id="L327">            this.key = key;</span>
+<span class="fc" id="L328">            this.edges = edges;</span>
+<span class="fc" id="L329">        }</span>
     }
 
     private SnapshotVisit snapshotVisit(int id) {
-<span class="fc" id="L302">        Key key = entries.get(id);</span>
-<span class="fc" id="L303">        return new SnapshotVisit(id, key, snapshotEdges(key));</span>
+<span class="fc" id="L333">        Key key = entries.get(id);</span>
+<span class="fc" id="L334">        return new SnapshotVisit(id, key, snapshotEdges(key));</span>
     }
 
     /** Canonical reachable DAG with allocation-independent local numbering. */
     public synchronized ExprValueSnapshot.Snapshot snapshot(ValueId root) {
-<span class="fc" id="L308">        String expected = digest(root); // Validate ownership and populate the bounded Merkle cache.</span>
-<span class="fc" id="L309">        var numbering = new HashMap&lt;Integer, Integer&gt;();</span>
-<span class="fc" id="L310">        var nodes = new ArrayList&lt;ExprValueSnapshot.Node&gt;();</span>
-<span class="fc" id="L311">        var pending = new ArrayDeque&lt;SnapshotVisit&gt;();</span>
-<span class="fc" id="L312">        pending.push(snapshotVisit(root.index));</span>
-<span class="fc bfc" id="L313" title="All 2 branches covered.">        while (!pending.isEmpty()) {</span>
-<span class="fc" id="L314">            var visit = pending.peek();</span>
-<span class="fc" id="L315">            var key = visit.key;</span>
-<span class="fc" id="L316">            int[] edges = visit.edges;</span>
-<span class="fc bfc" id="L317" title="All 2 branches covered.">            if (visit.next &lt; edges.length) {</span>
-<span class="fc" id="L318">                int child = edges[visit.next];</span>
-<span class="fc bfc" id="L319" title="All 2 branches covered.">                visit.next += key.unordered() ? 2 : 1;</span>
-<span class="fc bfc" id="L320" title="All 2 branches covered.">                if (!numbering.containsKey(child)) pending.push(snapshotVisit(child));</span>
+<span class="fc" id="L339">        String expected = digest(root); // Validate ownership and populate the bounded Merkle cache.</span>
+<span class="fc" id="L340">        var numbering = new HashMap&lt;Integer, Integer&gt;();</span>
+<span class="fc" id="L341">        var nodes = new ArrayList&lt;ExprValueSnapshot.Node&gt;();</span>
+<span class="fc" id="L342">        var pending = new ArrayDeque&lt;SnapshotVisit&gt;();</span>
+<span class="fc" id="L343">        pending.push(snapshotVisit(root.index));</span>
+<span class="fc bfc" id="L344" title="All 2 branches covered.">        while (!pending.isEmpty()) {</span>
+<span class="fc" id="L345">            var visit = pending.peek();</span>
+<span class="fc" id="L346">            var key = visit.key;</span>
+<span class="fc" id="L347">            int[] edges = visit.edges;</span>
+<span class="fc bfc" id="L348" title="All 2 branches covered.">            if (visit.next &lt; edges.length) {</span>
+<span class="fc" id="L349">                int child = edges[visit.next];</span>
+<span class="fc bfc" id="L350" title="All 2 branches covered.">                visit.next += key.unordered() ? 2 : 1;</span>
+<span class="fc bfc" id="L351" title="All 2 branches covered.">                if (!numbering.containsKey(child)) pending.push(snapshotVisit(child));</span>
                 continue;
             }
-<span class="fc" id="L323">            var mapped = new ArrayList&lt;Integer&gt;(edges.length);</span>
-<span class="fc bfc" id="L324" title="All 2 branches covered.">            for (int i = 0; i &lt; edges.length; i++)</span>
-<span class="fc bfc" id="L325" title="All 4 branches covered.">                mapped.add(key.unordered() &amp;&amp; i % 2 == 1 ? edges[i] : numbering.get(edges[i]));</span>
-<span class="fc" id="L326">            numbering.put(visit.id, nodes.size());</span>
-<span class="fc" id="L327">            nodes.add(new ExprValueSnapshot.Node(key.kind().name(), atomText(key), mapped));</span>
-<span class="fc" id="L328">            pending.pop();</span>
-<span class="fc" id="L329">        }</span>
-<span class="fc" id="L330">        return new ExprValueSnapshot.Snapshot(ExprValueSnapshot.VERSION, numbering.get(root.index), expected, nodes);</span>
+<span class="fc" id="L354">            var mapped = new ArrayList&lt;Integer&gt;(edges.length);</span>
+<span class="fc bfc" id="L355" title="All 2 branches covered.">            for (int i = 0; i &lt; edges.length; i++)</span>
+<span class="fc bfc" id="L356" title="All 4 branches covered.">                mapped.add(key.unordered() &amp;&amp; i % 2 == 1 ? edges[i] : numbering.get(edges[i]));</span>
+<span class="fc" id="L357">            numbering.put(visit.id, nodes.size());</span>
+<span class="fc" id="L358">            nodes.add(new ExprValueSnapshot.Node(key.kind().name(), atomText(key), mapped));</span>
+<span class="fc" id="L359">            pending.pop();</span>
+<span class="fc" id="L360">        }</span>
+<span class="fc" id="L361">        return new ExprValueSnapshot.Snapshot(ExprValueSnapshot.VERSION, numbering.get(root.index), expected, nodes);</span>
     }
 
     private int[] snapshotEdges(Key key) {
-<span class="fc bfc" id="L334" title="All 2 branches covered.">        if (!key.unordered()) return key.edges();</span>
-<span class="fc" id="L335">        var pairs = new ArrayList&lt;int[]&gt;();</span>
-<span class="fc bfc" id="L336" title="All 2 branches covered.">        for (int i = 0; i &lt; key.edges().length; i += 2) pairs.add(new int[]{key.edges()[i], key.edges()[i + 1]});</span>
-<span class="fc" id="L337">        pairs.sort((a, b) -&gt; Arrays.compareUnsigned(digests.get(a[0]), digests.get(b[0])));</span>
-<span class="fc" id="L338">        int[] result = new int[key.edges().length];</span>
-<span class="fc bfc" id="L339" title="All 2 branches covered.">        for (int i = 0; i &lt; pairs.size(); i++) { result[2 * i] = pairs.get(i)[0]; result[2 * i + 1] = pairs.get(i)[1]; }</span>
-<span class="fc" id="L340">        return result;</span>
+<span class="fc bfc" id="L365" title="All 2 branches covered.">        if (!key.unordered()) return key.edges();</span>
+<span class="fc" id="L366">        var pairs = new ArrayList&lt;int[]&gt;();</span>
+<span class="fc bfc" id="L367" title="All 2 branches covered.">        for (int i = 0; i &lt; key.edges().length; i += 2) pairs.add(new int[]{key.edges()[i], key.edges()[i + 1]});</span>
+<span class="fc" id="L368">        pairs.sort((a, b) -&gt; Arrays.compareUnsigned(digests.get(a[0]), digests.get(b[0])));</span>
+<span class="fc" id="L369">        int[] result = new int[key.edges().length];</span>
+<span class="fc bfc" id="L370" title="All 2 branches covered.">        for (int i = 0; i &lt; pairs.size(); i++) { result[2 * i] = pairs.get(i)[0]; result[2 * i + 1] = pairs.get(i)[1]; }</span>
+<span class="fc" id="L371">        return result;</span>
     }
 
     private static String atomText(Key key) {
-<span class="fc bfc" id="L344" title="All 2 branches covered.">        return key.atom() instanceof ExactRational n ? n.canonicalText() : (String) key.atom();</span>
+<span class="fc bfc" id="L375" title="All 2 branches covered.">        return key.atom() instanceof ExactRational n ? n.canonicalText() : (String) key.atom();</span>
     }
 
     /** Re-intern every node; require the digest supplied by the caller's source binding. Atomic on rejection. */
     public synchronized ValueId restore(ExprValueSnapshot.Snapshot snapshot, String expectedDigest, int maximumBytes) {
-<span class="fc" id="L349">        requireOpen();</span>
-<span class="pc bpc" id="L350" title="1 of 4 branches missed.">        if (!ExprValueSnapshot.VERSION.equals(snapshot.version()) || !snapshot.digest().equals(expectedDigest)</span>
-<span class="pc bpc" id="L351" title="1 of 4 branches missed.">                || snapshot.nodes().isEmpty() || snapshot.nodes().size() &gt; maximumEntries</span>
-<span class="pc bpc" id="L352" title="1 of 4 branches missed.">                || snapshot.root() != snapshot.nodes().size() - 1 || maximumBytes &lt; 1</span>
-<span class="fc bfc" id="L353" title="All 2 branches covered.">                || ExprValueSnapshot.encodedSize(snapshot) &gt; maximumBytes)</span>
-<span class="fc" id="L354">            throw new IllegalArgumentException(&quot;snapshot binding or limit&quot;);</span>
-<span class="fc" id="L355">        int start = entries.size(), digestStart = digests.size();</span>
+<span class="fc" id="L380">        requireOpen();</span>
+<span class="pc bpc" id="L381" title="1 of 4 branches missed.">        if (!ExprValueSnapshot.VERSION.equals(snapshot.version()) || !snapshot.digest().equals(expectedDigest)</span>
+<span class="pc bpc" id="L382" title="1 of 4 branches missed.">                || snapshot.nodes().isEmpty() || snapshot.nodes().size() &gt; maximumEntries</span>
+<span class="pc bpc" id="L383" title="1 of 4 branches missed.">                || snapshot.root() != snapshot.nodes().size() - 1 || maximumBytes &lt; 1</span>
+<span class="fc bfc" id="L384" title="All 2 branches covered.">                || ExprValueSnapshot.encodedSize(snapshot) &gt; maximumBytes)</span>
+<span class="fc" id="L385">            throw new IllegalArgumentException(&quot;snapshot binding or limit&quot;);</span>
+<span class="fc" id="L386">        int start = entries.size(), digestStart = digests.size();</span>
         try {
-<span class="fc" id="L357">            var mapped = new ArrayList&lt;ValueId&gt;(snapshot.nodes().size());</span>
-<span class="fc" id="L358">            var distinct = new java.util.HashSet&lt;ValueId&gt;();</span>
-<span class="fc bfc" id="L359" title="All 2 branches covered.">            for (var node : snapshot.nodes()) {</span>
-<span class="fc" id="L360">                ValueId id = restoreNode(node, mapped);</span>
-<span class="pc bpc" id="L361" title="1 of 2 branches missed.">                if (!distinct.add(id)) throw new IllegalArgumentException(&quot;duplicate snapshot node&quot;);</span>
-<span class="fc" id="L362">                mapped.add(id);</span>
-<span class="fc" id="L363">            }</span>
-<span class="fc" id="L364">            var root = mapped.get(snapshot.root());</span>
-<span class="fc" id="L365">            requireReachableNodes(snapshot);</span>
-<span class="fc bfc" id="L366" title="All 2 branches covered.">            if (!digest(root).equals(expectedDigest))</span>
-<span class="fc" id="L367">                throw new IllegalArgumentException(&quot;snapshot structure differs from binding&quot;);</span>
-<span class="fc" id="L368">            return root;</span>
-<span class="fc" id="L369">        } catch (RuntimeException rejected) {</span>
-<span class="fc bfc" id="L370" title="All 2 branches covered.">            while (entries.size() &gt; start) index.remove(entries.removeLast());</span>
-<span class="fc bfc" id="L371" title="All 2 branches covered.">            while (digests.size() &gt; digestStart) digests.removeLast();</span>
-<span class="fc" id="L372">            throw rejected;</span>
+<span class="fc" id="L388">            var mapped = new ArrayList&lt;ValueId&gt;(snapshot.nodes().size());</span>
+<span class="fc" id="L389">            var distinct = new java.util.HashSet&lt;ValueId&gt;();</span>
+<span class="fc bfc" id="L390" title="All 2 branches covered.">            for (var node : snapshot.nodes()) {</span>
+<span class="fc" id="L391">                ValueId id = restoreNode(node, mapped);</span>
+<span class="pc bpc" id="L392" title="1 of 2 branches missed.">                if (!distinct.add(id)) throw new IllegalArgumentException(&quot;duplicate snapshot node&quot;);</span>
+<span class="fc" id="L393">                mapped.add(id);</span>
+<span class="fc" id="L394">            }</span>
+<span class="fc" id="L395">            var root = mapped.get(snapshot.root());</span>
+<span class="fc" id="L396">            requireReachableNodes(snapshot);</span>
+<span class="fc bfc" id="L397" title="All 2 branches covered.">            if (!digest(root).equals(expectedDigest))</span>
+<span class="fc" id="L398">                throw new IllegalArgumentException(&quot;snapshot structure differs from binding&quot;);</span>
+<span class="fc" id="L399">            return root;</span>
+<span class="fc" id="L400">        } catch (RuntimeException rejected) {</span>
+<span class="fc bfc" id="L401" title="All 2 branches covered.">            while (entries.size() &gt; start) index.remove(entries.removeLast());</span>
+<span class="fc bfc" id="L402" title="All 2 branches covered.">            while (digests.size() &gt; digestStart) digests.removeLast();</span>
+<span class="fc" id="L403">            throw rejected;</span>
         }
     }
 
@@ -378,83 +409,83 @@ public final class ExprValueArena implements AutoCloseable {
      * A reverse pass therefore checks reachability without reconstructing a second snapshot.
      */
     private static void requireReachableNodes(ExprValueSnapshot.Snapshot snapshot) {
-<span class="fc" id="L381">        boolean[] reachable = new boolean[snapshot.nodes().size()];</span>
-<span class="fc" id="L382">        reachable[snapshot.root()] = true;</span>
-<span class="fc bfc" id="L383" title="All 2 branches covered.">        for (int i = snapshot.root(); i &gt;= 0; i--) {</span>
-<span class="fc bfc" id="L384" title="All 2 branches covered.">            if (!reachable[i]) throw new IllegalArgumentException(&quot;unreachable snapshot node&quot;);</span>
-<span class="fc" id="L385">            var node = snapshot.nodes().get(i);</span>
-<span class="pc bpc" id="L386" title="1 of 4 branches missed.">            boolean ac = Kind.ADD.name().equals(node.kind()) || Kind.MUL.name().equals(node.kind());</span>
-<span class="fc bfc" id="L387" title="All 4 branches covered.">            for (int j = 0; j &lt; node.edges().size(); j += ac ? 2 : 1)</span>
-<span class="fc" id="L388">                reachable[node.edges().get(j)] = true;</span>
+<span class="fc" id="L412">        boolean[] reachable = new boolean[snapshot.nodes().size()];</span>
+<span class="fc" id="L413">        reachable[snapshot.root()] = true;</span>
+<span class="fc bfc" id="L414" title="All 2 branches covered.">        for (int i = snapshot.root(); i &gt;= 0; i--) {</span>
+<span class="fc bfc" id="L415" title="All 2 branches covered.">            if (!reachable[i]) throw new IllegalArgumentException(&quot;unreachable snapshot node&quot;);</span>
+<span class="fc" id="L416">            var node = snapshot.nodes().get(i);</span>
+<span class="pc bpc" id="L417" title="1 of 4 branches missed.">            boolean ac = Kind.ADD.name().equals(node.kind()) || Kind.MUL.name().equals(node.kind());</span>
+<span class="fc bfc" id="L418" title="All 4 branches covered.">            for (int j = 0; j &lt; node.edges().size(); j += ac ? 2 : 1)</span>
+<span class="fc" id="L419">                reachable[node.edges().get(j)] = true;</span>
         }
-<span class="fc" id="L390">    }</span>
+<span class="fc" id="L421">    }</span>
 
     private ValueId restoreNode(ExprValueSnapshot.Node node, List&lt;ValueId&gt; mapped) {
-<span class="fc" id="L393">        Kind kind = Kind.valueOf(node.kind());</span>
-<span class="pc bpc" id="L394" title="1 of 4 branches missed.">        boolean ac = kind == Kind.ADD || kind == Kind.MUL;</span>
-<span class="fc" id="L395">        int[] edges = new int[node.edges().size()];</span>
-<span class="fc bfc" id="L396" title="All 2 branches covered.">        for (int i = 0; i &lt; edges.length; i++) {</span>
-<span class="fc" id="L397">            int value = node.edges().get(i);</span>
-<span class="fc bfc" id="L398" title="All 4 branches covered.">            if (ac &amp;&amp; i % 2 == 1) {</span>
-<span class="pc bpc" id="L399" title="1 of 2 branches missed.">                if (value &lt; 1) throw new IllegalArgumentException(&quot;nonpositive multiplicity&quot;);</span>
-<span class="fc" id="L400">                edges[i] = value;</span>
+<span class="fc" id="L424">        Kind kind = Kind.valueOf(node.kind());</span>
+<span class="pc bpc" id="L425" title="1 of 4 branches missed.">        boolean ac = kind == Kind.ADD || kind == Kind.MUL;</span>
+<span class="fc" id="L426">        int[] edges = new int[node.edges().size()];</span>
+<span class="fc bfc" id="L427" title="All 2 branches covered.">        for (int i = 0; i &lt; edges.length; i++) {</span>
+<span class="fc" id="L428">            int value = node.edges().get(i);</span>
+<span class="fc bfc" id="L429" title="All 4 branches covered.">            if (ac &amp;&amp; i % 2 == 1) {</span>
+<span class="pc bpc" id="L430" title="1 of 2 branches missed.">                if (value &lt; 1) throw new IllegalArgumentException(&quot;nonpositive multiplicity&quot;);</span>
+<span class="fc" id="L431">                edges[i] = value;</span>
             } else {
-<span class="pc bpc" id="L402" title="1 of 4 branches missed.">                if (value &lt; 0 || value &gt;= mapped.size()) throw new IllegalArgumentException(&quot;non-topological snapshot&quot;);</span>
-<span class="fc" id="L403">                edges[i] = mapped.get(value).index;</span>
+<span class="pc bpc" id="L433" title="1 of 4 branches missed.">                if (value &lt; 0 || value &gt;= mapped.size()) throw new IllegalArgumentException(&quot;non-topological snapshot&quot;);</span>
+<span class="fc" id="L434">                edges[i] = mapped.get(value).index;</span>
             }
         }
-<span class="fc" id="L406">        Object atom = validateSnapshotNode(kind, node.atom(), edges);</span>
-<span class="fc bfc" id="L407" title="All 2 branches covered.">        if (ac) edges = canonicalAcEdges(kind, edges);</span>
-<span class="fc" id="L408">        var key = new Key(kind, atom, edges);</span>
-<span class="pc bpc" id="L409" title="1 of 4 branches missed.">        if (kind == Kind.SUB || kind == Kind.DIV) {</span>
-<span class="pc bpc" id="L410" title="1 of 2 branches missed.">            var operator = kind == Kind.SUB ? BinaryOperator.SUB : BinaryOperator.DIV;</span>
-<span class="fc bfc" id="L411" title="All 2 branches covered.">            if (!key.equals(binaryKey(operator, edges[0], edges[1])))</span>
-<span class="fc" id="L412">                throw new IllegalArgumentException(&quot;noncanonical numeric operator&quot;);</span>
+<span class="fc" id="L437">        Object atom = validateSnapshotNode(kind, node.atom(), edges);</span>
+<span class="fc bfc" id="L438" title="All 2 branches covered.">        if (ac) edges = canonicalAcEdges(kind, edges);</span>
+<span class="fc" id="L439">        var key = new Key(kind, atom, edges);</span>
+<span class="pc bpc" id="L440" title="1 of 4 branches missed.">        if (kind == Kind.SUB || kind == Kind.DIV) {</span>
+<span class="pc bpc" id="L441" title="1 of 2 branches missed.">            var operator = kind == Kind.SUB ? BinaryOperator.SUB : BinaryOperator.DIV;</span>
+<span class="fc bfc" id="L442" title="All 2 branches covered.">            if (!key.equals(binaryKey(operator, edges[0], edges[1])))</span>
+<span class="fc" id="L443">                throw new IllegalArgumentException(&quot;noncanonical numeric operator&quot;);</span>
         }
-<span class="fc" id="L414">        var existing = index.get(key);</span>
-<span class="fc bfc" id="L415" title="All 2 branches covered.">        if (existing != null) return existing;</span>
-<span class="pc bpc" id="L416" title="1 of 2 branches missed.">        if (entries.size() == maximumEntries) throw new IllegalArgumentException(&quot;snapshot arena capacity&quot;);</span>
-<span class="fc" id="L417">        var id = new ValueId(owner, entries.size());</span>
-<span class="fc" id="L418">        entries.add(key); index.put(key, id);</span>
-<span class="fc" id="L419">        return id;</span>
+<span class="fc" id="L445">        var existing = index.get(key);</span>
+<span class="fc bfc" id="L446" title="All 2 branches covered.">        if (existing != null) return existing;</span>
+<span class="pc bpc" id="L447" title="1 of 2 branches missed.">        if (entries.size() == maximumEntries) throw new IllegalArgumentException(&quot;snapshot arena capacity&quot;);</span>
+<span class="fc" id="L448">        var id = new ValueId(owner, entries.size());</span>
+<span class="fc" id="L449">        entries.add(key); index.put(key, id);</span>
+<span class="fc" id="L450">        return id;</span>
     }
 
     private Object validateSnapshotNode(Kind kind, String atom, int[] edges) {
-<span class="fc bfc" id="L423" title="All 4 branches covered.">        switch (kind) {</span>
+<span class="fc bfc" id="L454" title="All 4 branches covered.">        switch (kind) {</span>
             case NUMBER -&gt; {
-<span class="fc" id="L425">                var number = ExactRational.fromCanonicalText(atom);</span>
-<span class="pc bpc" id="L426" title="2 of 4 branches missed.">                if (edges.length != 0 || !number.canonicalText().equals(atom)) throw new IllegalArgumentException(&quot;noncanonical number&quot;);</span>
-<span class="fc" id="L427">                return number;</span>
+<span class="fc" id="L456">                var number = ExactRational.fromCanonicalText(atom);</span>
+<span class="pc bpc" id="L457" title="2 of 4 branches missed.">                if (edges.length != 0 || !number.canonicalText().equals(atom)) throw new IllegalArgumentException(&quot;noncanonical number&quot;);</span>
+<span class="fc" id="L458">                return number;</span>
             }
             case VARIABLE, SCOPED -&gt; {
-<span class="fc" id="L430">                var variable = new VariableExpr(atom);</span>
-<span class="pc bpc" id="L431" title="3 of 6 branches missed.">                if (edges.length != 0 || variable.symbol().isPresent() != (kind == Kind.SCOPED))</span>
-<span class="nc" id="L432">                    throw new IllegalArgumentException(&quot;invalid variable node&quot;);</span>
-<span class="fc" id="L433">            }</span>
+<span class="fc" id="L461">                var variable = new VariableExpr(atom);</span>
+<span class="pc bpc" id="L462" title="3 of 6 branches missed.">                if (edges.length != 0 || variable.symbol().isPresent() != (kind == Kind.SCOPED))</span>
+<span class="nc" id="L463">                    throw new IllegalArgumentException(&quot;invalid variable node&quot;);</span>
+<span class="fc" id="L464">            }</span>
             case FUNCTION -&gt; {
-<span class="pc bpc" id="L435" title="2 of 4 branches missed.">                if (atom.isBlank() || !atom.trim().equals(atom)) throw new IllegalArgumentException(&quot;invalid function node&quot;);</span>
+<span class="pc bpc" id="L466" title="2 of 4 branches missed.">                if (atom.isBlank() || !atom.trim().equals(atom)) throw new IllegalArgumentException(&quot;invalid function node&quot;);</span>
             }
             default -&gt; {
-<span class="pc bpc" id="L438" title="5 of 12 branches missed.">                if (!atom.isEmpty() || ((kind == Kind.ADD || kind == Kind.MUL)</span>
+<span class="pc bpc" id="L469" title="5 of 12 branches missed.">                if (!atom.isEmpty() || ((kind == Kind.ADD || kind == Kind.MUL)</span>
                         ? edges.length &lt; 2 || edges.length % 2 != 0 : edges.length != 2))
-<span class="nc" id="L440">                    throw new IllegalArgumentException(&quot;invalid operator node&quot;);</span>
+<span class="nc" id="L471">                    throw new IllegalArgumentException(&quot;invalid operator node&quot;);</span>
             }
         }
-<span class="fc" id="L443">        return atom;</span>
+<span class="fc" id="L474">        return atom;</span>
     }
 
     private int[] canonicalAcEdges(Kind kind, int[] edges) {
-<span class="fc" id="L447">        var sorted = new TreeMap&lt;Integer, Integer&gt;();</span>
-<span class="fc" id="L448">        int total = 0;</span>
-<span class="fc bfc" id="L449" title="All 2 branches covered.">        for (int i = 0; i &lt; edges.length; i += 2) {</span>
-<span class="pc bpc" id="L450" title="2 of 4 branches missed.">            if (entries.get(edges[i]).kind() == kind || sorted.put(edges[i], edges[i + 1]) != null)</span>
-<span class="nc" id="L451">                throw new IllegalArgumentException(&quot;noncanonical AC node&quot;);</span>
-<span class="fc" id="L452">            total = Math.addExact(total, edges[i + 1]);</span>
+<span class="fc" id="L478">        var sorted = new TreeMap&lt;Integer, Integer&gt;();</span>
+<span class="fc" id="L479">        int total = 0;</span>
+<span class="fc bfc" id="L480" title="All 2 branches covered.">        for (int i = 0; i &lt; edges.length; i += 2) {</span>
+<span class="pc bpc" id="L481" title="2 of 4 branches missed.">            if (entries.get(edges[i]).kind() == kind || sorted.put(edges[i], edges[i + 1]) != null)</span>
+<span class="nc" id="L482">                throw new IllegalArgumentException(&quot;noncanonical AC node&quot;);</span>
+<span class="fc" id="L483">            total = Math.addExact(total, edges[i + 1]);</span>
         }
-<span class="pc bpc" id="L454" title="1 of 2 branches missed.">        if (total &lt; 2) throw new IllegalArgumentException(&quot;AC node arity&quot;);</span>
-<span class="fc" id="L455">        int at = 0;</span>
-<span class="fc bfc" id="L456" title="All 2 branches covered.">        for (var term : sorted.entrySet()) { edges[at++] = term.getKey(); edges[at++] = term.getValue(); }</span>
-<span class="fc" id="L457">        return edges;</span>
+<span class="pc bpc" id="L485" title="1 of 2 branches missed.">        if (total &lt; 2) throw new IllegalArgumentException(&quot;AC node arity&quot;);</span>
+<span class="fc" id="L486">        int at = 0;</span>
+<span class="fc bfc" id="L487" title="All 2 branches covered.">        for (var term : sorted.entrySet()) { edges[at++] = term.getKey(); edges[at++] = term.getValue(); }</span>
+<span class="fc" id="L488">        return edges;</span>
     }
 
     /**
@@ -463,72 +494,72 @@ public final class ExprValueArena implements AutoCloseable {
      * The digest is evidence for cross-process comparison, never an interning key.
      */
     public synchronized String digest(ValueId id) {
-<span class="fc" id="L466">        requireOpen();</span>
-<span class="fc bfc" id="L467" title="All 2 branches covered.">        if (Objects.requireNonNull(id, &quot;id&quot;).owner != owner) throw new IllegalArgumentException(&quot;foreign value ID&quot;);</span>
-<span class="fc bfc" id="L468" title="All 2 branches covered.">        if (digests.size() &lt;= id.index) {</span>
+<span class="fc" id="L497">        requireOpen();</span>
+<span class="fc bfc" id="L498" title="All 2 branches covered.">        if (Objects.requireNonNull(id, &quot;id&quot;).owner != owner) throw new IllegalArgumentException(&quot;foreign value ID&quot;);</span>
+<span class="fc bfc" id="L499" title="All 2 branches covered.">        if (digests.size() &lt;= id.index) {</span>
             MessageDigest hash;
             try {
-<span class="fc" id="L471">                hash = MessageDigest.getInstance(&quot;SHA-256&quot;);</span>
-<span class="nc" id="L472">            } catch (NoSuchAlgorithmException impossible) {</span>
-<span class="nc" id="L473">                throw new IllegalStateException(impossible);</span>
-<span class="fc" id="L474">            }</span>
+<span class="fc" id="L502">                hash = MessageDigest.getInstance(&quot;SHA-256&quot;);</span>
+<span class="nc" id="L503">            } catch (NoSuchAlgorithmException impossible) {</span>
+<span class="nc" id="L504">                throw new IllegalStateException(impossible);</span>
+<span class="fc" id="L505">            }</span>
             // Children are older than their parents. Each entry is hashed at most once.
-<span class="fc bfc" id="L476" title="All 2 branches covered.">            while (digests.size() &lt;= id.index) digests.add(hashNode(hash, entries.get(digests.size())));</span>
+<span class="fc bfc" id="L507" title="All 2 branches covered.">            while (digests.size() &lt;= id.index) digests.add(hashNode(hash, entries.get(digests.size())));</span>
         }
-<span class="fc" id="L478">        return DIGEST_VERSION + &quot;:&quot; + HexFormat.of().formatHex(digests.get(id.index));</span>
+<span class="fc" id="L509">        return DIGEST_VERSION + &quot;:&quot; + HexFormat.of().formatHex(digests.get(id.index));</span>
     }
 
     private byte[] hashNode(MessageDigest hash, Key key) {
-<span class="fc" id="L482">        text(hash, DIGEST_VERSION);</span>
-<span class="fc" id="L483">        text(hash, key.kind().name());</span>
-<span class="fc bfc" id="L484" title="All 2 branches covered.">        text(hash, key.atom() instanceof ExactRational number ? number.canonicalText() : (String) key.atom());</span>
-<span class="fc" id="L485">        integer(hash, key.edges().length);</span>
-<span class="fc bfc" id="L486" title="All 2 branches covered.">        if (key.unordered()) {</span>
-<span class="fc" id="L487">            var terms = new ArrayList&lt;DigestCount&gt;();</span>
-<span class="fc bfc" id="L488" title="All 2 branches covered.">            for (int i = 0; i &lt; key.edges().length; i += 2)</span>
-<span class="fc" id="L489">                terms.add(new DigestCount(digests.get(key.edges()[i]), key.edges()[i + 1]));</span>
-<span class="fc" id="L490">            terms.sort((a, b) -&gt; {</span>
-<span class="fc" id="L491">                int order = Arrays.compareUnsigned(a.digest(), b.digest());</span>
-<span class="pc bpc" id="L492" title="1 of 2 branches missed.">                return order != 0 ? order : Integer.compare(a.count(), b.count());</span>
+<span class="fc" id="L513">        text(hash, DIGEST_VERSION);</span>
+<span class="fc" id="L514">        text(hash, key.kind().name());</span>
+<span class="fc bfc" id="L515" title="All 2 branches covered.">        text(hash, key.atom() instanceof ExactRational number ? number.canonicalText() : (String) key.atom());</span>
+<span class="fc" id="L516">        integer(hash, key.edges().length);</span>
+<span class="fc bfc" id="L517" title="All 2 branches covered.">        if (key.unordered()) {</span>
+<span class="fc" id="L518">            var terms = new ArrayList&lt;DigestCount&gt;();</span>
+<span class="fc bfc" id="L519" title="All 2 branches covered.">            for (int i = 0; i &lt; key.edges().length; i += 2)</span>
+<span class="fc" id="L520">                terms.add(new DigestCount(digests.get(key.edges()[i]), key.edges()[i + 1]));</span>
+<span class="fc" id="L521">            terms.sort((a, b) -&gt; {</span>
+<span class="fc" id="L522">                int order = Arrays.compareUnsigned(a.digest(), b.digest());</span>
+<span class="pc bpc" id="L523" title="1 of 2 branches missed.">                return order != 0 ? order : Integer.compare(a.count(), b.count());</span>
             });
-<span class="fc bfc" id="L494" title="All 2 branches covered.">            for (var term : terms) {</span>
-<span class="fc" id="L495">                hash.update(term.digest());</span>
-<span class="fc" id="L496">                integer(hash, term.count());</span>
-<span class="fc" id="L497">            }</span>
-<span class="fc" id="L498">        } else {</span>
-<span class="fc bfc" id="L499" title="All 2 branches covered.">            for (int child : key.edges()) hash.update(digests.get(child));</span>
+<span class="fc bfc" id="L525" title="All 2 branches covered.">            for (var term : terms) {</span>
+<span class="fc" id="L526">                hash.update(term.digest());</span>
+<span class="fc" id="L527">                integer(hash, term.count());</span>
+<span class="fc" id="L528">            }</span>
+<span class="fc" id="L529">        } else {</span>
+<span class="fc bfc" id="L530" title="All 2 branches covered.">            for (int child : key.edges()) hash.update(digests.get(child));</span>
         }
-<span class="fc" id="L501">        return hash.digest();</span>
+<span class="fc" id="L532">        return hash.digest();</span>
     }
 
     // Preserve exact Java string identity, including unpaired UTF-16 code units.
     private static void text(MessageDigest hash, String value) {
-<span class="fc" id="L506">        integer(hash, value.length());</span>
-<span class="fc bfc" id="L507" title="All 2 branches covered.">        for (int i = 0; i &lt; value.length(); i++) {</span>
-<span class="fc" id="L508">            char c = value.charAt(i);</span>
-<span class="fc" id="L509">            hash.update((byte) (c &gt;&gt;&gt; 8));</span>
-<span class="fc" id="L510">            hash.update((byte) c);</span>
+<span class="fc" id="L537">        integer(hash, value.length());</span>
+<span class="fc bfc" id="L538" title="All 2 branches covered.">        for (int i = 0; i &lt; value.length(); i++) {</span>
+<span class="fc" id="L539">            char c = value.charAt(i);</span>
+<span class="fc" id="L540">            hash.update((byte) (c &gt;&gt;&gt; 8));</span>
+<span class="fc" id="L541">            hash.update((byte) c);</span>
         }
-<span class="fc" id="L512">    }</span>
+<span class="fc" id="L543">    }</span>
 
     private static void integer(MessageDigest hash, int value) {
-<span class="fc bfc" id="L515" title="All 2 branches covered.">        for (int shift = 24; shift &gt;= 0; shift -= 8) hash.update((byte) (value &gt;&gt;&gt; shift));</span>
-<span class="fc" id="L516">    }</span>
+<span class="fc bfc" id="L546" title="All 2 branches covered.">        for (int shift = 24; shift &gt;= 0; shift -= 8) hash.update((byte) (value &gt;&gt;&gt; shift));</span>
+<span class="fc" id="L547">    }</span>
 
     private void requireOpen() {
-<span class="fc bfc" id="L519" title="All 2 branches covered.">        if (closed) throw new IllegalStateException(&quot;semantic value arena is closed&quot;);</span>
-<span class="fc" id="L520">    }</span>
+<span class="fc bfc" id="L550" title="All 2 branches covered.">        if (closed) throw new IllegalStateException(&quot;semantic value arena is closed&quot;);</span>
+<span class="fc" id="L551">    }</span>
 
     @Override public synchronized void close() {
-<span class="fc bfc" id="L523" title="All 2 branches covered.">        for (var projection : projections) {</span>
-<span class="fc" id="L524">            projection.source = null;</span>
-<span class="fc" id="L525">            projection.values.clear();</span>
-<span class="fc" id="L526">        }</span>
-<span class="fc" id="L527">        projections.clear();</span>
-<span class="fc" id="L528">        entries.clear();</span>
-<span class="fc" id="L529">        index.clear();</span>
-<span class="fc" id="L530">        digests.clear();</span>
-<span class="fc" id="L531">        closed = true;</span>
-<span class="fc" id="L532">    }</span>
+<span class="fc bfc" id="L554" title="All 2 branches covered.">        for (var projection : projections) {</span>
+<span class="fc" id="L555">            projection.source = null;</span>
+<span class="fc" id="L556">            projection.values.clear();</span>
+<span class="fc" id="L557">        }</span>
+<span class="fc" id="L558">        projections.clear();</span>
+<span class="fc" id="L559">        entries.clear();</span>
+<span class="fc" id="L560">        index.clear();</span>
+<span class="fc" id="L561">        digests.clear();</span>
+<span class="fc" id="L562">        closed = true;</span>
+<span class="fc" id="L563">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

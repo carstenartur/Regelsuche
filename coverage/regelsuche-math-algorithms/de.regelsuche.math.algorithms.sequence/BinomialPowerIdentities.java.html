@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>BinomialPowerIdentities.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.sequence</a> &gt; <span class="el_source">BinomialPowerIdentities.java</span></div><h1>BinomialPowerIdentities.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.sequence;
+
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+/** Discovers factorial gauges and finite-sum telescopers for polynomial continued fractions. */
+public final class BinomialPowerIdentities {
+    private BinomialPowerIdentities() {}
+
+    public record Bounds(int maximumPower, int maximumFactorialPower) {
+<span class="nc" id="L13">        public Bounds {</span>
+<span class="nc bnc" id="L14" title="All 8 branches missed.">            if (maximumPower &lt; 3 || maximumPower &gt; 8 || maximumFactorialPower &lt; 0 || maximumFactorialPower &gt; 8) {</span>
+<span class="nc" id="L15">                throw new IllegalArgumentException(&quot;binomial power must be 3..8 and factorial exponent 0..8&quot;);</span>
+            }
+<span class="nc" id="L17">        }</span>
+    }
+
+    /** Rows are differences in N at N=s+3. Columns are differences in k at k=1. */
+    public record Witness(int power, int factorialPower, List&lt;List&lt;BigInteger&gt;&gt; differences) {
+<span class="nc" id="L22">        public Witness {</span>
+<span class="nc" id="L23">            new Bounds(power, factorialPower);</span>
+<span class="nc bnc" id="L24" title="All 4 branches missed.">            if (differences.isEmpty() || differences.size() &gt; 2 * power + 17) {</span>
+<span class="nc" id="L25">                throw new IllegalArgumentException(&quot;invalid certificate height&quot;);</span>
+            }
+<span class="nc" id="L27">            int width = differences.getFirst().size();</span>
+<span class="nc bnc" id="L28" title="All 4 branches missed.">            if (width == 0 || width &gt; power + 2) throw new IllegalArgumentException(&quot;invalid certificate width&quot;);</span>
+<span class="nc" id="L29">            differences = differences.stream().map(List::copyOf).toList();</span>
+<span class="nc bnc" id="L30" title="All 2 branches missed.">            for (var row : differences) {</span>
+<span class="nc bnc" id="L31" title="All 6 branches missed.">                if (row.size() != width || row.stream().anyMatch(c -&gt; c.abs().bitLength() &gt; 4096)) {</span>
+<span class="nc" id="L32">                    throw new IllegalArgumentException(&quot;invalid certificate coefficients&quot;);</span>
+                }
+<span class="nc" id="L34">            }</span>
+<span class="nc" id="L35">        }</span>
+    }
+
+    /** Only the source polynomials and bounds are inputs. The target constant is derived by replay. */
+    public static Optional&lt;BinomialPowerReplay.Identity&gt; discover(List&lt;BigInteger&gt; denominators,
+            List&lt;BigInteger&gt; numerators, Bounds bounds) {
+<span class="nc" id="L41">        var a = List.copyOf(denominators);</span>
+<span class="nc" id="L42">        var b = List.copyOf(numerators);</span>
+<span class="nc bnc" id="L43" title="All 2 branches missed.">        if (PolynomialContinuedFraction.proveConvergence(a, b).isEmpty()) return Optional.empty();</span>
+<span class="nc bnc" id="L44" title="All 4 branches missed.">        for (int d = 0; d &lt;= bounds.maximumFactorialPower() &amp;&amp; d &lt; b.size(); d++) {</span>
+<span class="nc bnc" id="L45" title="All 4 branches missed.">            if (d &gt; 0 &amp;&amp; b.get(d - 1).signum() != 0) break;</span>
+<span class="nc bnc" id="L46" title="All 2 branches missed.">            for (int s = 3; s &lt;= bounds.maximumPower(); s++) {</span>
+                // S(0)=1, S(1)=2 and S(2)=2+2^s eliminate inconsistent gauges cheaply.
+<span class="nc" id="L48">                if (!BigInteger.TWO.pow(d).multiply(BigInteger.TWO.add(BigInteger.TWO.pow(s)))</span>
+<span class="nc bnc" id="L49" title="All 2 branches missed.">                        .equals(evaluate(a, 1).multiply(BigInteger.TWO).add(evaluate(b, 1)))) continue;</span>
+<span class="nc" id="L50">                var candidate = interpolate(a, b.subList(d, b.size()), s, d);</span>
+<span class="nc bnc" id="L51" title="All 2 branches missed.">                if (candidate.isPresent()) {</span>
+<span class="nc" id="L52">                    var proof = BinomialPowerReplay.verify(a, b, candidate.get());</span>
+<span class="nc bnc" id="L53" title="All 2 branches missed.">                    if (proof.isPresent()) return proof;</span>
+                }
+            }
+        }
+<span class="nc" id="L57">        return Optional.empty();</span>
+    }
+
+    /** Synthesize input polynomials from binomial sums with the supplied exponent, then prove the candidate. */
+    public static Optional&lt;Synthesis&gt; synthesize(int power, Bounds bounds) {
+<span class="nc bnc" id="L62" title="All 4 branches missed.">        if (power &lt; 3 || power &gt; bounds.maximumPower()) throw new IllegalArgumentException(&quot;power outside bounds&quot;);</span>
+<span class="nc" id="L63">        var terms = new ArrayList&lt;BigInteger&gt;();</span>
+<span class="nc bnc" id="L64" title="All 2 branches missed.">        for (int n = 0; n &lt; 3 * (bounds.maximumFactorialPower() + 1) + 8; n++) {</span>
+<span class="nc" id="L65">            BigInteger sum = BigInteger.ZERO;</span>
+<span class="nc bnc" id="L66" title="All 2 branches missed.">            for (int k = 0; k &lt;= n; k++) sum = sum.add(choose(n, k).pow(power));</span>
+<span class="nc" id="L67">            terms.add(sum);</span>
+        }
+<span class="nc" id="L69">        var sample = new PolynomialRecurrences.Sample(BigInteger.ZERO, 0, terms);</span>
+<span class="nc" id="L70">        var limits = new PolynomialRecurrences.Limits(2, bounds.maximumFactorialPower(), 0, 20_000_000, 8192);</span>
+<span class="nc" id="L71">        var learned = PolynomialRecurrences.discover(List.of(sample), limits).model();</span>
+<span class="nc bnc" id="L72" title="All 4 branches missed.">        if (learned.isEmpty() || learned.get().order() != 2) return Optional.empty();</span>
+<span class="nc" id="L73">        var model = learned.get();</span>
+<span class="nc" id="L74">        int d = model.indexDegree();</span>
+<span class="nc" id="L75">        var sign = model.coefficient(2, d, 0);</span>
+<span class="nc bnc" id="L76" title="All 2 branches missed.">        if (!sign.abs().equals(BigInteger.ONE)) return Optional.empty();</span>
+<span class="nc bnc" id="L77" title="All 2 branches missed.">        for (int j = 0; j &lt;= d; j++) {</span>
+<span class="nc" id="L78">            var expected = sign.multiply(choose(d, j)).shiftLeft(d - j); // coefficient of (x+2)^d</span>
+<span class="nc bnc" id="L79" title="All 2 branches missed.">            if (!model.coefficient(2, j, 0).equals(expected)) return Optional.empty();</span>
+        }
+<span class="nc" id="L81">        var a = shiftedCoefficient(model, 1, sign.negate());</span>
+<span class="nc" id="L82">        var b = new ArrayList&lt;&gt;(java.util.Collections.nCopies(d, BigInteger.ZERO));</span>
+<span class="nc" id="L83">        b.addAll(shiftedCoefficient(model, 0, sign.negate()));</span>
+<span class="nc bnc" id="L84" title="All 2 branches missed.">        return discover(a, b, bounds).filter(proof -&gt; proof.witness().power() == power)</span>
+<span class="nc" id="L85">                .map(proof -&gt; new Synthesis(a, b, proof));</span>
+    }
+
+    public record Synthesis(List&lt;BigInteger&gt; denominators, List&lt;BigInteger&gt; numerators, BinomialPowerReplay.Identity proof) {
+<span class="nc" id="L89">        public Synthesis {</span>
+<span class="nc" id="L90">            denominators = List.copyOf(denominators);</span>
+<span class="nc" id="L91">            numerators = List.copyOf(numerators);</span>
+<span class="nc" id="L92">        }</span>
+    }
+
+    private static List&lt;BigInteger&gt; shiftedCoefficient(PolynomialRecurrences.Model model, int lag, BigInteger scale) {
+<span class="nc" id="L96">        var coefficients = new ArrayList&lt;BigInteger&gt;();</span>
+<span class="nc bnc" id="L97" title="All 2 branches missed.">        for (int j = 0; j &lt;= model.indexDegree(); j++) {</span>
+<span class="nc" id="L98">            BigInteger sum = BigInteger.ZERO;</span>
+<span class="nc bnc" id="L99" title="All 2 branches missed.">            for (int k = j; k &lt;= model.indexDegree(); k++) {</span>
+<span class="nc" id="L100">                var term = choose(k, j).multiply(model.coefficient(lag, k, 0));</span>
+<span class="nc bnc" id="L101" title="All 2 branches missed.">                sum = (k - j) % 2 == 0 ? sum.add(term) : sum.subtract(term);</span>
+            }
+<span class="nc" id="L103">            coefficients.add(scale.multiply(sum));</span>
+        }
+<span class="nc" id="L105">        return coefficients;</span>
+    }
+
+    private static Optional&lt;Witness&gt; interpolate(List&lt;BigInteger&gt; a, List&lt;BigInteger&gt; beta, int s, int d) {
+<span class="nc" id="L109">        int degreeN = 2 * s + Math.max(d, Math.max(a.size(), beta.size()) - 1);</span>
+<span class="nc" id="L110">        var rows = new ArrayList&lt;List&lt;BigInteger&gt;&gt;();</span>
+<span class="nc bnc" id="L111" title="All 2 branches missed.">        for (int n = s + 3; n &lt;= s + 3 + degreeN; n++) {</span>
+<span class="nc" id="L112">            BigInteger scale = BigInteger.valueOf((long)n * (n - 1)).pow(s);</span>
+<span class="nc" id="L113">            BigInteger next = BigInteger.valueOf(n).pow(d);</span>
+<span class="nc" id="L114">            BigInteger middle = evaluate(a, n - 1);</span>
+<span class="nc" id="L115">            BigInteger previous = evaluate(beta, n - 1);</span>
+<span class="nc" id="L116">            BigInteger sum = BigInteger.ZERO;</span>
+<span class="nc" id="L117">            var row = new ArrayList&lt;BigInteger&gt;();</span>
+<span class="nc bnc" id="L118" title="All 2 branches missed.">            for (int k = 1; k &lt;= s + 2; k++) {</span>
+<span class="nc" id="L119">                sum = sum.add(next.multiply(choose(n, k - 1).pow(s)))</span>
+<span class="nc" id="L120">                        .subtract(middle.multiply(choose(n - 1, k - 1).pow(s)))</span>
+<span class="nc" id="L121">                        .subtract(previous.multiply(choose(n - 2, k - 1).pow(s)));</span>
+<span class="nc" id="L122">                var value = scale.multiply(sum).divideAndRemainder(choose(n, k).multiply(BigInteger.valueOf(k)).pow(s));</span>
+<span class="nc bnc" id="L123" title="All 2 branches missed.">                if (value[1].signum() != 0) return Optional.empty();</span>
+<span class="nc" id="L124">                row.add(value[0]);</span>
+            }
+<span class="nc" id="L126">            rows.add(forwardDifferences(row));</span>
+        }
+<span class="nc" id="L128">        var columns = new ArrayList&lt;List&lt;BigInteger&gt;&gt;();</span>
+<span class="nc bnc" id="L129" title="All 2 branches missed.">        for (int i = 0; i &lt; s + 2; i++) {</span>
+<span class="nc" id="L130">            int column = i;</span>
+<span class="nc" id="L131">            columns.add(forwardDifferences(rows.stream().map(row -&gt; row.get(column)).toList()));</span>
+        }
+<span class="nc" id="L133">        var result = new ArrayList&lt;List&lt;BigInteger&gt;&gt;();</span>
+<span class="nc bnc" id="L134" title="All 2 branches missed.">        for (int i = 0; i &lt;= degreeN; i++) {</span>
+<span class="nc" id="L135">            int row = i;</span>
+<span class="nc" id="L136">            result.add(columns.stream().map(column -&gt; column.get(row)).toList());</span>
+        }
+<span class="nc bnc" id="L138" title="All 6 branches missed.">        while (result.size() &gt; 1 &amp;&amp; result.getLast().stream().allMatch(x -&gt; x.signum() == 0)) result.removeLast();</span>
+<span class="nc" id="L139">        return Optional.of(new Witness(s, d, result));</span>
+    }
+
+    private static List&lt;BigInteger&gt; forwardDifferences(List&lt;BigInteger&gt; samples) {
+<span class="nc" id="L143">        var working = new ArrayList&lt;&gt;(samples);</span>
+<span class="nc" id="L144">        var result = new ArrayList&lt;BigInteger&gt;();</span>
+<span class="nc bnc" id="L145" title="All 2 branches missed.">        for (int length = working.size(); length &gt; 0; length--) {</span>
+<span class="nc" id="L146">            result.add(working.getFirst());</span>
+<span class="nc bnc" id="L147" title="All 2 branches missed.">            for (int i = 1; i &lt; length; i++) working.set(i - 1, working.get(i).subtract(working.get(i - 1)));</span>
+        }
+<span class="nc" id="L149">        return List.copyOf(result);</span>
+    }
+
+    /** Generalized binomial polynomial, including negative integer arguments used in proof replay. */
+    static BigInteger choose(int n, int k) {
+<span class="nc" id="L154">        BigInteger result = BigInteger.ONE;</span>
+<span class="nc bnc" id="L155" title="All 2 branches missed.">        for (int j = 1; j &lt;= k; j++) {</span>
+<span class="nc" id="L156">            result = result.multiply(BigInteger.valueOf(n - j + 1)).divide(BigInteger.valueOf(j));</span>
+        }
+<span class="nc" id="L158">        return result;</span>
+    }
+
+    static BigInteger evaluate(List&lt;BigInteger&gt; coefficients, int x) {
+<span class="nc" id="L162">        BigInteger value = BigInteger.ZERO;</span>
+<span class="nc bnc" id="L163" title="All 2 branches missed.">        for (var c : coefficients.reversed()) value = value.multiply(BigInteger.valueOf(x)).add(c);</span>
+<span class="nc" id="L164">        return value;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

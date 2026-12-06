@@ -25,13 +25,13 @@ final class CoordinateFactorRows {
 <span class="fc" id="L25">        return new CoordinateFactorRows(indices);</span>
     }
 
-<span class="pc bpc" id="L28" title="1 of 2 branches missed.">    boolean complete() { return indices == null; }</span>
+<span class="fc bfc" id="L28" title="All 2 branches covered.">    boolean complete() { return indices == null; }</span>
 
     double[] select(double[] values) {
-<span class="pc bpc" id="L31" title="1 of 2 branches missed.">        if (complete()) return values;</span>
-<span class="nc" id="L32">        double[] selected = new double[indices.length];</span>
-<span class="nc bnc" id="L33" title="All 2 branches missed.">        for (int i = 0; i &lt; indices.length; i++) selected[i] = values[indices[i]];</span>
-<span class="nc" id="L34">        return selected;</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">        if (complete()) return values;</span>
+<span class="fc" id="L32">        double[] selected = new double[indices.length];</span>
+<span class="fc bfc" id="L33" title="All 2 branches covered.">        for (int i = 0; i &lt; indices.length; i++) selected[i] = values[indices[i]];</span>
+<span class="fc" id="L34">        return selected;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

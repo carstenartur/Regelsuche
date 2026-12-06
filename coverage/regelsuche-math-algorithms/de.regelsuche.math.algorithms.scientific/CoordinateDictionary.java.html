@@ -6,84 +6,98 @@ import java.util.List;
 
 /** Bounded, data-independent grammar. Each entry is a real-valued expression on the fitting sample. */
 final class CoordinateDictionary {
-<span class="nc" id="L9">    record Column(ScientificFormula formula, double[] direction) {}</span>
+<span class="fc" id="L9">    record Column(ScientificFormula formula, double[] direction) {}</span>
     private static final int MAX_COLUMNS = 768;
 <span class="fc" id="L11">    private final List&lt;Column&gt; columns = new ArrayList&lt;&gt;();</span>
 <span class="fc" id="L12">    private final List&lt;ScientificFormula&gt; factors = new ArrayList&lt;&gt;();</span>
     private final double[][] rows;
 
-<span class="fc" id="L15">    CoordinateDictionary(double[][] rows) {</span>
-<span class="fc" id="L16">        this.rows = rows;</span>
-<span class="fc" id="L17">        ScientificFormula[] inputs = new ScientificFormula[rows[0].length];</span>
-<span class="fc" id="L18">        Arrays.setAll(inputs, ScientificFormula::input);</span>
-<span class="fc" id="L19">        var expressions = new ArrayList&lt;ScientificFormula&gt;();</span>
-<span class="fc" id="L20">        factors.add(ScientificFormula.literal(1));</span>
-<span class="fc bfc" id="L21" title="All 2 branches covered.">        for (ScientificFormula input : inputs) {</span>
-<span class="fc" id="L22">            expressions.add(input);</span>
-<span class="fc" id="L23">            factors.add(input);</span>
-<span class="fc" id="L24">            factors.add(ScientificFormula.literal(1).divide(input));</span>
+    CoordinateDictionary(double[][] rows) {
+<span class="nc" id="L16">        this(rows, false);</span>
+<span class="nc" id="L17">    }</span>
+
+<span class="fc" id="L19">    CoordinateDictionary(double[][] rows, boolean nested) {</span>
+<span class="fc" id="L20">        this.rows = rows;</span>
+<span class="fc" id="L21">        ScientificFormula[] inputs = new ScientificFormula[rows[0].length];</span>
+<span class="fc" id="L22">        Arrays.setAll(inputs, ScientificFormula::input);</span>
+<span class="fc" id="L23">        var expressions = new ArrayList&lt;ScientificFormula&gt;();</span>
+<span class="fc" id="L24">        factors.add(ScientificFormula.literal(1));</span>
+<span class="fc bfc" id="L25" title="All 2 branches covered.">        for (ScientificFormula input : inputs) {</span>
+<span class="fc" id="L26">            expressions.add(input);</span>
+<span class="fc" id="L27">            factors.add(input);</span>
+<span class="fc" id="L28">            factors.add(ScientificFormula.literal(1).divide(input));</span>
         }
-<span class="fc bfc" id="L26" title="All 2 branches covered.">        for (int i = 0; i &lt; inputs.length; i++) {</span>
-<span class="fc bfc" id="L27" title="All 2 branches covered.">            for (int j = 0; j &lt; i; j++) {</span>
-<span class="fc" id="L28">                var a = inputs[j];</span>
-<span class="fc" id="L29">                var b = inputs[i];</span>
-<span class="fc" id="L30">                var product = a.multiply(b);</span>
-<span class="fc" id="L31">                var ratio = a.divide(b);</span>
-<span class="fc" id="L32">                var inverse = b.divide(a);</span>
-<span class="fc" id="L33">                expressions.addAll(List.of(a.add(b), a.subtract(b), product, ratio, inverse));</span>
-<span class="fc" id="L34">                factors.addAll(List.of(product, ratio, inverse));</span>
+<span class="fc bfc" id="L30" title="All 2 branches covered.">        for (int i = 0; i &lt; inputs.length; i++) {</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">            for (int j = 0; j &lt; i; j++) {</span>
+<span class="fc" id="L32">                var a = inputs[j];</span>
+<span class="fc" id="L33">                var b = inputs[i];</span>
+<span class="fc" id="L34">                var product = a.multiply(b);</span>
+<span class="fc" id="L35">                var ratio = a.divide(b);</span>
+<span class="fc" id="L36">                var inverse = b.divide(a);</span>
+<span class="fc" id="L37">                expressions.addAll(List.of(a.add(b), a.subtract(b), product, ratio, inverse));</span>
+<span class="fc" id="L38">                factors.addAll(List.of(product, ratio, inverse));</span>
             }
         }
-<span class="fc bfc" id="L37" title="All 2 branches covered.">        for (ScientificFormula expression : expressions) add(expression);</span>
-<span class="fc bfc" id="L38" title="All 2 branches covered.">        for (var op : List.of(ScientificFormula.Op.POWER, ScientificFormula.Op.SQRT, ScientificFormula.Op.COS,</span>
+<span class="fc bfc" id="L41" title="All 2 branches covered.">        for (ScientificFormula expression : expressions) add(expression);</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        if (nested) {</span>
+            // Reuse the same inner coordinate in multiple positions, independently of its marginal score.
+<span class="fc bfc" id="L44" title="All 2 branches covered.">            for (ScientificFormula z : expressions.subList(0, Math.min(24, expressions.size()))) {</span>
+<span class="fc" id="L45">                var square = z.multiply(z);</span>
+<span class="fc" id="L46">                add(z.multiply(z.sin()));</span>
+<span class="fc" id="L47">                add(square.sin());</span>
+<span class="fc" id="L48">                add(ScientificFormula.literal(1).add(square).log());</span>
+<span class="fc" id="L49">                add(ScientificFormula.literal(1).divide(ScientificFormula.literal(1).add(square)));</span>
+<span class="fc" id="L50">            }</span>
+        }
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        for (var op : List.of(ScientificFormula.Op.POWER, ScientificFormula.Op.SQRT, ScientificFormula.Op.COS,</span>
                 ScientificFormula.Op.SIN, ScientificFormula.Op.LOG, ScientificFormula.Op.EXP)) {
-<span class="fc bfc" id="L40" title="All 2 branches covered.">            for (ScientificFormula expression : expressions) {</span>
-<span class="pc bpc" id="L41" title="1 of 2 branches missed.">                if (columns.size() == MAX_COLUMNS) return;</span>
-<span class="fc bfc" id="L42" title="All 2 branches covered.">                add(op == ScientificFormula.Op.POWER ? expression.multiply(expression) : expression.unary(op));</span>
-<span class="fc" id="L43">            }</span>
-<span class="fc" id="L44">        }</span>
-<span class="fc" id="L45">    }</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">            for (ScientificFormula expression : expressions) {</span>
+<span class="pc bpc" id="L55" title="1 of 2 branches missed.">                if (columns.size() == MAX_COLUMNS) return;</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">                add(op == ScientificFormula.Op.POWER ? expression.multiply(expression) : expression.unary(op));</span>
+<span class="fc" id="L57">            }</span>
+<span class="fc" id="L58">        }</span>
+<span class="fc" id="L59">    }</span>
 
-<span class="fc" id="L47">    List&lt;Column&gt; columns() { return columns; }</span>
-<span class="fc" id="L48">    List&lt;ScientificFormula&gt; factors() { return factors; }</span>
+<span class="fc" id="L61">    List&lt;Column&gt; columns() { return columns; }</span>
+<span class="fc" id="L62">    List&lt;ScientificFormula&gt; factors() { return factors; }</span>
 
     private void add(ScientificFormula expression) {
-<span class="fc" id="L51">        double[] values = values(expression, rows);</span>
-<span class="pc bpc" id="L52" title="1 of 4 branches missed.">        if (values != null &amp;&amp; unitDirection(values)) columns.add(new Column(expression, values));</span>
-<span class="fc" id="L53">    }</span>
+<span class="fc" id="L65">        double[] values = values(expression, rows);</span>
+<span class="fc bfc" id="L66" title="All 4 branches covered.">        if (values != null &amp;&amp; unitDirection(values)) columns.add(new Column(expression, values));</span>
+<span class="fc" id="L67">    }</span>
 
     static double[] values(ScientificFormula expression, double[][] rows) {
-<span class="fc" id="L56">        double[] values = new double[rows.length];</span>
-<span class="fc bfc" id="L57" title="All 2 branches covered.">        for (int i = 0; i &lt; values.length; i++) {</span>
-<span class="fc" id="L58">            values[i] = expression.applyAsDouble(rows[i]);</span>
-<span class="fc bfc" id="L59" title="All 2 branches covered.">            if (!Double.isFinite(values[i])) return null;</span>
+<span class="fc" id="L70">        double[] values = new double[rows.length];</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">        for (int i = 0; i &lt; values.length; i++) {</span>
+<span class="fc" id="L72">            values[i] = expression.applyAsDouble(rows[i]);</span>
+<span class="fc bfc" id="L73" title="All 2 branches covered.">            if (!Double.isFinite(values[i])) return null;</span>
         }
-<span class="fc" id="L61">        return values;</span>
+<span class="fc" id="L75">        return values;</span>
     }
 
     /** Scale before centering to avoid overflow; exactly constant directions cannot enter the fit. */
     static boolean unitDirection(double[] values) {
-<span class="fc" id="L66">        double scale = 0;</span>
-<span class="fc bfc" id="L67" title="All 2 branches covered.">        for (double value : values) scale = Math.max(scale, Math.abs(value));</span>
-<span class="fc bfc" id="L68" title="All 2 branches covered.">        if (!(scale &gt; 0)) return false;</span>
-<span class="fc" id="L69">        double origin = values[0] / scale;</span>
-<span class="fc" id="L70">        double mean = 0;</span>
-<span class="fc bfc" id="L71" title="All 2 branches covered.">        for (int i = 0; i &lt; values.length; i++) {</span>
-<span class="fc" id="L72">            values[i] = values[i] / scale - origin;</span>
-<span class="fc" id="L73">            mean += values[i];</span>
+<span class="fc" id="L80">        double scale = 0;</span>
+<span class="fc bfc" id="L81" title="All 2 branches covered.">        for (double value : values) scale = Math.max(scale, Math.abs(value));</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">        if (!(scale &gt; 0)) return false;</span>
+<span class="fc" id="L83">        double origin = values[0] / scale;</span>
+<span class="fc" id="L84">        double mean = 0;</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">        for (int i = 0; i &lt; values.length; i++) {</span>
+<span class="fc" id="L86">            values[i] = values[i] / scale - origin;</span>
+<span class="fc" id="L87">            mean += values[i];</span>
         }
-<span class="fc" id="L75">        mean /= values.length;</span>
-<span class="fc bfc" id="L76" title="All 2 branches covered.">        for (int i = 0; i &lt; values.length; i++) values[i] -= mean;</span>
-<span class="fc" id="L77">        double norm = Math.sqrt(dot(values, values));</span>
-<span class="fc bfc" id="L78" title="All 2 branches covered.">        if (!(norm &gt; 0)) return false;</span>
-<span class="fc bfc" id="L79" title="All 2 branches covered.">        for (int i = 0; i &lt; values.length; i++) values[i] /= norm;</span>
-<span class="fc" id="L80">        return true;</span>
+<span class="fc" id="L89">        mean /= values.length;</span>
+<span class="fc bfc" id="L90" title="All 2 branches covered.">        for (int i = 0; i &lt; values.length; i++) values[i] -= mean;</span>
+<span class="fc" id="L91">        double norm = Math.sqrt(dot(values, values));</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">        if (!(norm &gt; 0)) return false;</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">        for (int i = 0; i &lt; values.length; i++) values[i] /= norm;</span>
+<span class="fc" id="L94">        return true;</span>
     }
 
     static double dot(double[] a, double[] b) {
-<span class="fc" id="L84">        double result = 0;</span>
-<span class="fc bfc" id="L85" title="All 2 branches covered.">        for (int i = 0; i &lt; a.length; i++) result += a[i] * b[i];</span>
-<span class="fc" id="L86">        return result;</span>
+<span class="fc" id="L98">        double result = 0;</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">        for (int i = 0; i &lt; a.length; i++) result += a[i] * b[i];</span>
+<span class="fc" id="L100">        return result;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
