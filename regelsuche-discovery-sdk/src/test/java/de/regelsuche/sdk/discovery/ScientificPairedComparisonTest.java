@@ -77,6 +77,7 @@ class ScientificPairedComparisonTest {
             case "baseline" -> baseline;
             case "simple" -> baseline.withSimpleConstants();
             case "compositional" -> compositional;
+            case "coordinate" -> compositional.withModulatedHarmonics().withComposedCoordinateLaws();
             case "modulated" -> compositional.withModulatedHarmonics();
             default -> throw new IllegalArgumentException("unknown scientificPairedProfile: " + name);
         };

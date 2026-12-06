@@ -347,6 +347,20 @@ double vorhersageMitHintergrund = modell.predict(neueMessung);
 
 Die Initialisierung verwendet auf erkannten regelmäßigen Rastern eine FFT und behält die ursprünglichen Zeitkoordinaten bei. Fehlende Messungen haben Gewicht null. Für unregelmäßige Messungen verwendet sie die tatsächlichen Zeitpunkte. Frequenzen und Sinus-/Kosinuskoeffizienten werden anschließend gemeinsam auf den Anpassungszeilen geschätzt. Die Modellkandidaten treten in der üblichen Validierung gegen frühere Modelle an. Falls mehrere Aufnahmen vorliegen, hält der SDK-Aufruf mit `seriesIds` ganze Messreihen in den internen Validierungsgruppen zusammen.
 
+### Zusammengesetzte Koordinaten hinter Potenzen und Quotienten
+
+`EquationSearchOptions.broadSearch().withComposedCoordinateLaws()` prüft, ob sich eine gemessene Antwort nach Division durch eine einfache Funktion der Eingänge als Potenz, Kehrwert oder Exponentialfunktion weniger zusammengesetzter Größen beschreiben lässt. Beispielsweise können ein Quotient zweier Messspalten und der Kosinus einer Summe als innere Terme konkurrieren. Das Verfahren schätzt seine Koeffizienten auf den Anpassungszeilen. Die reguläre und die relative Auswahl beurteilen die vollständige Formel auf beiden Validierungsmengen in der ursprünglichen Zielgröße. Auch ein ausgewähltes Wurzelgesetz kann außerhalb seines reellen Definitionsbereichs `NaN` liefern.
+
+```java
+var optionen = EquationSearchOptions.broadSearch().withComposedCoordinateLaws();
+var ergebnis = RegelsucheDiscovery.discoverEquationsWithOptions(eingaenge, zielwerte, optionen);
+var modell = ergebnis.relativeErrorSelection().orElseThrow().model();
+var auswertung = RegelsucheDiscovery.prepareEquation(modell).newEvaluator();
+double vorhersage = auswertung.applyAsDouble(neueMessung);
+```
+
+[Suchraum, Grenzen und externer Vergleich](research/composed-coordinate-laws.md)
+
 ### Eine entdeckte Formel mit neuen Messungen verfeinern
 
 Die breite Suche kann Summen, Differenzen, Produkte und Quotienten von Messspalten als Argumente elementarer Funktionen erproben. Für das Modell mit dem kleinsten relativen Validierungsfehler prüft sie auch Varianten mit einfachen Konstanten. Bei Modellen unterschiedlicher Komplexität untersucht sie, ob ein zusätzlicher Term das vorzeichenbehaftete Residuum erklärt. Jede vollständige Formel wird wieder in der ursprünglichen Zielgröße bewertet. Die einzelnen Quellen sind über `withNestedArguments()`, `withSimpleConstants()` und `withResidualRefinement()` zuschaltbar.
