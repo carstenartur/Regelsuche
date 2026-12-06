@@ -159,6 +159,9 @@ class NativeReplaySelectionBrowserTest {
         assertEquals(run.artifact().content().states().size(), states.getByRole(AriaRole.BUTTON).count());
         assertEquals(candidate.generationSequences().size(), replay.getByRole(AriaRole.BUTTON).count());
         assertEquals(candidate.generationSequences().size(), graph.getByRole(AriaRole.BUTTON).count());
+        var navigation = page.getByRole(AriaRole.GROUP, new Page.GetByRoleOptions().setName("Replay-Navigation"));
+        assertEquals(3, navigation.getByRole(AriaRole.BUTTON).count());
+        assertEquals(1, page.locator("#nativeExecutionReplay > details").count());
         assertEquals(1, states.locator("[aria-pressed='true']").count());
         assertEquals(candidate.stateId(), states.locator("[aria-pressed='true']").getAttribute("data-candidate-id"));
         assertEquals("underline", states.locator("[aria-pressed='true']").evaluate("node => getComputedStyle(node).textDecorationLine"));
@@ -178,7 +181,10 @@ class NativeReplaySelectionBrowserTest {
         assertEquals("underline", graph.locator("[aria-current='true']").evaluate("node => getComputedStyle(node).textDecorationLine"));
         assertEquals("none", graph.locator("[aria-current='false']").first().evaluate("node => getComputedStyle(node).textDecorationLine"));
         assertEquals(candidate.stateId(), page.locator("#candidateDossierDetail").getAttribute("data-candidate-id"));
-        assertTrue(page.locator("#candidateGraphEvidence").textContent().contains(edge(run, candidate, first).toStateId()));
+        var graphEvidence = page.getByRole(AriaRole.REGION, new Page.GetByRoleOptions().setName("Exakte gespeicherte Graphkante"));
+        assertEquals("candidateGraphEvidence", graphEvidence.getAttribute("id"));
+        assertTrue(Boolean.TRUE.equals(graphEvidence.evaluate("node => document.activeElement === node")));
+        assertTrue(graphEvidence.textContent().contains(edge(run, candidate, first).toStateId()));
         page.locator("#nativeGraphReplay").click();
         assertEquals("PATH_REPLAY", parameter("artifact"));
         assertEquals(String.valueOf(first), page.evaluate("document.activeElement.dataset.replayGeneration"));
@@ -312,6 +318,8 @@ class NativeReplaySelectionBrowserTest {
         assertEquals(0, page.locator("#nativeReplaySelection").count());
         assertEquals(0, page.getByRole(AriaRole.GROUP, new Page.GetByRoleOptions().setName("Gespeicherte Replay-Schritte")).count());
         assertEquals(0, page.getByRole(AriaRole.GROUP, new Page.GetByRoleOptions().setName("Gespeicherte Graphkanten")).count());
+        assertEquals(0, page.getByRole(AriaRole.GROUP, new Page.GetByRoleOptions().setName("Replay-Navigation")).count());
+        assertEquals(0, page.locator("#nativeExecutionReplay > details").count());
         assertEquals(0, page.locator("#candidateOccurrenceReview").count());
         assertTrue(page.locator("#nativeExecutionReplay").textContent().contains("Startzustand: keine Transformation im Pfad."));
         var provenance = page.locator("#nativeRunProvenance");
