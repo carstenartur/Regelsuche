@@ -42,6 +42,11 @@ def replay(args,key):
         definition=catalogue_definition(entry,key,0)
         assert definition is not None
         exact=[definition.term(i) for i in range(256)]
+    selected = 'strided.asm' if key == 'A048736' else '0-SHORTEST.asm'
+    saved = Path(__file__).parent / 'programs' / key
+    assert (out / selected).read_bytes() == saved.with_suffix('.asm').read_bytes()
+    if key == 'A048736':
+        assert proof == json.loads(saved.with_suffix('.json').read_bytes())
     for path in sorted(out.glob('*.asm')):
         source=path.read_bytes()
         rows=[tuple(map(int,line.split())) for line in cmd(args.loda,'eval',path,'-b','-t','256','-l','error').splitlines()]

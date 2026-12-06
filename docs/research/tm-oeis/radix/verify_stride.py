@@ -1,7 +1,10 @@
 """Independently check the polynomial identity, total divisor and the emitted native transition."""
-from collections import Counter
 from math import comb
 import re
+
+
+if not __debug__:
+    raise RuntimeError("Certificate verification requires Python assertions to be enabled")
 
 
 def differences(values):
@@ -14,7 +17,9 @@ def check_certificate(cert, original):
     # Bind both the nonlinear update and its starting conditions to the pinned original entry.
     assertion = "a(n) = (a(n-2) + a(n-1) * a(n-3)) / a(n-4), a(0) = a(1) = a(2) = a(3) = 1."
     assert any(row.startswith('%N ') and row.endswith(assertion) for row in original.splitlines())
-    eq = Counter({tuple(k):c for k,c in zip(cert['monomials'],cert['factors'])})
+    monomials = [tuple(k) for k in cert['monomials']]
+    assert len(set(monomials)) == len(monomials) == len(cert['factors'])
+    eq = dict(zip(monomials, cert['factors'], strict=True))
     source = {(0,4):1, (-2,2):-1, (1,3):-1}
     assert set(eq)==set(source) and all(eq[k]==eq[(0,4)]*v for k,v in source.items()) and eq[(0,4)]!=0
     assert seeds[:4]==[1]*4 and len(seeds)==stride*order
