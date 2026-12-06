@@ -81,22 +81,7 @@ public final class ScientificEquationSearch {
 
     private static EquationSearchResult discoverInternal(double[][] measurements, double[] targets, long[] seriesIds,
                                                          EquationSearchOptions options) {
-        Objects.requireNonNull(options, "options");
-        Objects.requireNonNull(measurements, "measurements");
-        Objects.requireNonNull(targets, "targets");
-        if (measurements.length != targets.length || targets.length < 8) {
-            throw new IllegalArgumentException("at least eight measurements with one target per row are required");
-        }
-        if (seriesIds != null && seriesIds.length != targets.length) {
-            throw new IllegalArgumentException("one series ID per observation is required");
-        }
-        if (measurements[0] == null || measurements[0].length == 0) {
-            throw new IllegalArgumentException("each measurement must have at least one feature");
-        }
-        int features = measurements[0].length;
-        if (options.prior().isPresent() && options.prior().get().featureCount() != features) {
-            throw new IllegalArgumentException("prior and new measurements need the same feature columns");
-        }
+        int features = validateMeasurements(measurements, targets, seriesIds, options);
         int[] sampled = sampleRows(measurements, targets, seriesIds, features);
         int sampleSize = sampled.length;
         ConditionFrequencySearch.Design experiment = null;
@@ -115,19 +100,9 @@ public final class ScientificEquationSearch {
                 : ValidationDesign.split(x, Arrays.stream(sampled).mapToLong(i -> groups[i]).toArray());
         double[][] fitX = Arrays.stream(folds[0]).mapToObj(i -> x[i]).toArray(double[][]::new);
         double[] fitY = Arrays.stream(folds[0]).mapToDouble(i -> y[i]).toArray();
-        var candidates = new ArrayList<>(UnivariateEquationSearch.fit(fitX, fitY));
-        candidates.addAll(PowerProductSearch.fit(fitX, fitY));
-        candidates.addAll(ShiftedPowerSearch.fit(fitX, fitY));
-        candidates.addAll(PowerProductSearch.fitElementary(fitX, fitY));
         var unrestricted = new IdentityHashMap<EquationModel, EquationModel>();
         BiConsumer<EquationModel, EquationModel> recordPair = (free, restricted) -> unrestricted.put(restricted, free);
-        candidates.addAll(SparseAdditiveSearch.fit(fitX, fitY, recordPair));
-        candidates.addAll(SparseRationalSearch.fit(fitX, fitY, recordPair));
-        candidates.addAll(options.separableConstraints()
-                ? SeparableEquationSearch.fit(fitX, fitY, recordPair) : SeparableEquationSearch.fit(fitX, fitY));
-        if (options.outputPowers()) candidates.addAll(OutputPowerSearch.fit(fitX, fitY, recordPair));
-        options.prior().flatMap(EquationSearchResult::best).ifPresent(previous ->
-                candidates.addAll(TransferredEquation.fit(previous.model(), fitX, fitY)));
+        var candidates = initialCandidates(fitX, fitY, options, recordPair);
         var forward = addForwardCandidates(fitX, fitY, options, candidates);
         if (options.signalDiagnostics()) {
             candidates.addAll(GrowthProfileSearch.fit(fitX, fitY));
@@ -171,6 +146,43 @@ public final class ScientificEquationSearch {
                 ModelValidation.parsimonious(ranked, x, y, folds[1], folds[2]),
                 ModelValidation.compareCoefficients(ranked, unrestricted, x, y, folds[1], folds[2]),
                 path, alternatives);
+    }
+
+    private static int validateMeasurements(double[][] measurements, double[] targets, long[] seriesIds,
+                                            EquationSearchOptions options) {
+        Objects.requireNonNull(options, "options");
+        Objects.requireNonNull(measurements, "measurements");
+        Objects.requireNonNull(targets, "targets");
+        if (measurements.length != targets.length || targets.length < 8) {
+            throw new IllegalArgumentException("at least eight measurements with one target per row are required");
+        }
+        if (seriesIds != null && seriesIds.length != targets.length) {
+            throw new IllegalArgumentException("one series ID per observation is required");
+        }
+        if (measurements[0] == null || measurements[0].length == 0) {
+            throw new IllegalArgumentException("each measurement must have at least one feature");
+        }
+        int features = measurements[0].length;
+        if (options.prior().isPresent() && options.prior().get().featureCount() != features) {
+            throw new IllegalArgumentException("prior and new measurements need the same feature columns");
+        }
+        return features;
+    }
+
+    private static ArrayList<EquationModel> initialCandidates(double[][] fitX, double[] fitY,
+            EquationSearchOptions options, BiConsumer<EquationModel, EquationModel> recordPair) {
+        var candidates = new ArrayList<>(UnivariateEquationSearch.fit(fitX, fitY));
+        candidates.addAll(PowerProductSearch.fit(fitX, fitY));
+        candidates.addAll(ShiftedPowerSearch.fit(fitX, fitY));
+        candidates.addAll(PowerProductSearch.fitElementary(fitX, fitY));
+        candidates.addAll(SparseAdditiveSearch.fit(fitX, fitY, recordPair));
+        candidates.addAll(SparseRationalSearch.fit(fitX, fitY, recordPair));
+        candidates.addAll(options.separableConstraints()
+                ? SeparableEquationSearch.fit(fitX, fitY, recordPair) : SeparableEquationSearch.fit(fitX, fitY));
+        if (options.outputPowers()) candidates.addAll(OutputPowerSearch.fit(fitX, fitY, recordPair));
+        options.prior().flatMap(EquationSearchResult::best).ifPresent(previous ->
+                candidates.addAll(TransferredEquation.fit(previous.model(), fitX, fitY)));
+        return candidates;
     }
 
     private static int[] sampleRows(double[][] measurements, double[] targets, long[] seriesIds, int features) {
