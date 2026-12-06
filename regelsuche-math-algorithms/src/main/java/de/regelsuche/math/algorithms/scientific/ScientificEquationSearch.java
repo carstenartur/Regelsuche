@@ -138,21 +138,7 @@ public final class ScientificEquationSearch {
                 }
             }));
         }
-        if (source != null) {
-            try {
-                source.predict(fitX[0]);
-            } catch (IndexOutOfBoundsException e) {
-                throw new IllegalArgumentException("frozen model cannot evaluate the supplied " + features + " feature columns", e);
-            }
-            candidates.add(source);
-        }
-        if (structures.contains(EquationSearchOptions.Structure.RESIDUAL_REFINEMENT)) {
-            // A previously learned shape can explain a new response after a correction,
-            // even when its uncorrected fit ranks behind freshly fitted target models.
-            EquationModel residualSource = source != null ? source
-                    : options.prior().flatMap(EquationSearchResult::best).map(RankedEquation::model).orElse(null);
-            candidates.addAll(ResidualEquationSearch.fit(fitX, fitY, candidates, residualSource));
-        }
+        addResidualCandidates(source, options, fitX, fitY, candidates);
         // Holdout decisions must not seed another round of hypothesis generation.
         candidates.addAll(validatedRational);
         var observed = new ArrayList<EquationModel>();
@@ -188,6 +174,25 @@ public final class ScientificEquationSearch {
                 ModelValidation.compareCoefficients(ranked, unrestricted, x, y, folds[1], folds[2]),
                 path, alternatives, simple, observed.stream().map(byModel::get).filter(Objects::nonNull)
                         .sorted(ModelValidation.ORDER).toList());
+    }
+
+    private static void addResidualCandidates(EquationModel source, EquationSearchOptions options,
+            double[][] fitX, double[] fitY, List<EquationModel> candidates) {
+        if (source != null) {
+            try {
+                source.predict(fitX[0]);
+            } catch (IndexOutOfBoundsException e) {
+                throw new IllegalArgumentException("frozen model cannot evaluate the supplied " + fitX[0].length + " feature columns", e);
+            }
+            candidates.add(source);
+        }
+        if (options.structures().contains(EquationSearchOptions.Structure.RESIDUAL_REFINEMENT)) {
+            // A previously learned shape can explain a new response after a correction,
+            // even when its uncorrected fit ranks behind freshly fitted target models.
+            EquationModel residualSource = source != null ? source
+                    : options.prior().flatMap(EquationSearchResult::best).map(RankedEquation::model).orElse(null);
+            candidates.addAll(ResidualEquationSearch.fit(fitX, fitY, candidates, residualSource));
+        }
     }
 
     private static void addStructuralCandidates(double[][] fitX, double[] fitY,
