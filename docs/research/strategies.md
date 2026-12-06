@@ -1485,7 +1485,7 @@ Diese Grundlage wird auch für [Matching-Schranken mit Kantenkonflikten](conflic
 - **Befund.** In Ramanujan-Aufgabe 2.1 rekonstruiert der Kern aus zwei Präfixen die publizierte Rekurrenz von Ordnung zwei und Grad sechs. Die konstante Vergleichssuche enthält sich. Alle 16 zusätzlichen Werte stimmen. Der analytische Prüfer begrenzt die Intervallbreite ab jeder Stufe durch den Faktor 1/119. [Befund und Beweisumfang](ramanujan-recurrences/README.md)
 - **Folgerung.** Für den behaupteten Wert der Grenzkonstanten ist eine zusätzliche analytische Identität zu belegen.
 
-- [`PolynomialRecurrences.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/PolynomialRecurrences.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/PolynomialRecurrences.java | public final class PolynomialRecurrences { -->
+- [`PolynomialRecurrences.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/PolynomialRecurrences.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/PolynomialRecurrences.java | public final class PolynomialRecurrences { -->
 - [`PolynomialContinuedFraction.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/PolynomialContinuedFraction.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/PolynomialContinuedFraction.java | public final class PolynomialContinuedFraction { -->
 - [`RamanujanRecurrenceDiscoveryTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/RamanujanRecurrenceDiscoveryTest.java#L10) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/RamanujanRecurrenceDiscoveryTest.java | class RamanujanRecurrenceDiscoveryTest { -->
 
@@ -1499,3 +1499,12 @@ Diese Grundlage wird auch für [Matching-Schranken mit Kantenkonflikten](conflic
 - [`OeisBlindRecurrencePanelTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/OeisBlindRecurrencePanelTest.java#L24) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/OeisBlindRecurrencePanelTest.java | class OeisBlindRecurrencePanelTest { -->
 - [`DlmfRecurrenceReference.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/reference/DlmfRecurrenceReference.java#L14) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/reference/DlmfRecurrenceReference.java | public enum DlmfRecurrenceReference { -->
 - [`RecurrenceReferences.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/reference/RecurrenceReferences.java#L17) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/reference/RecurrenceReferences.java | public final class RecurrenceReferences { -->
+
+## Exakte Rekurrenzen für Bruchwerte
+
+- **Hypothese.** Eine polynomiale Rekurrenz kann mehrere Reihen mit unterschiedlichen Nennern erklären.
+- **Umsetzungsstand.** Das SDK beseitigt Nenner je Gleichungsfenster und gibt den prognostizierten Wert als exakten Bruch zurück. Arbeits- und Bitgrenzen gelten auch für die Zwischenwerte.
+- **Befund.** Bei Laguerre-Polynomen trifft das Modell aus den unskalierten Eingangswerten 55 weitere Werte für bekannte Parameter und 63 bei drei neuen Parametern. [Versuch und SDK-Beispiel](rational-recurrences/README.md)
+- **Folgerung.** Der Aufrufer kann die beobachteten Brüche ohne familienspezifische Skalierung eingeben.
+
+- [`RationalRecurrences.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/RationalRecurrences.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/RationalRecurrences.java | public final class RationalRecurrences { -->

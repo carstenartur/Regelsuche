@@ -29,7 +29,7 @@ final class RecurrenceWork {
         return value;
     }
 
-    private void operation(BigInteger a, BigInteger b) {
+    void operation(BigInteger a, BigInteger b) {
         charge(1L + (Math.max(a.bitLength(), b.bitLength()) >>> 6));
     }
 
