@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Compare a frozen LODA export with independent terms and a pinned loda-programs checkout, locally."""
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
 import re
 import subprocess
 import tempfile
+
+from loda_definition import catalogue_definition, compare_definition
 
 IDENTIFIER = re.compile(r"A[0-9]{6}")
 
@@ -18,6 +21,20 @@ def git(repo, *args):
 def listed_ids(repo, revision, name):
     rows = git(repo, "show", f"{revision}:oeis/{name}.txt").splitlines()
     return {line.split(":")[0].strip() for line in rows}
+
+
+def reference_rows(raw, limit):
+    rows = []
+    for line in raw.decode("utf-8").splitlines():
+        fields = line.partition("#")[0].split()
+        if fields:
+            index, value = map(int, fields)
+            if rows and index != rows[-1][0] + 1:
+                raise ValueError("nonconsecutive reference indices")
+            rows.append((index, value))
+            if len(rows) == limit:
+                break
+    return rows
 
 
 def judge(args):
@@ -33,20 +50,26 @@ def judge(args):
     if seq in listed_ids(args.programs, rev, "protect"):
         return dict(report, status="protected")
     cap = 100000 if seq in listed_ids(args.programs, rev, "full_check") else 1000
-    rows = []
-    for line in args.terms.read_text().splitlines():
-        fields = line.partition("#")[0].split()
-        if not fields:
-            continue
-        index, value = map(int, fields)
-        if rows and index != rows[-1][0] + 1:
-            raise ValueError("nonconsecutive reference indices")
-        rows.append((index, value))
-        if len(rows) == cap:
-            break
+    rows = reference_rows(args.terms.read_bytes(), cap)
     if len(rows) <= args.observed:
         raise ValueError("reference must extend beyond the training prefix")
     report.update(incumbent=exists, terms_checked=len(rows), target_cap=cap, held_out=len(rows)-args.observed)
+    definition = None
+    entry = getattr(args, "oeis_entry", None)
+    if entry is not None:
+        definition = catalogue_definition(entry.read_bytes(), seq, rows[0][0])
+        if definition is None:
+            report["definition_check"] = {"status": "unsupported-catalogue-form"}
+    if definition and any(definition.term(n) != value for n, value in rows):
+        raise ValueError("independent definition disagrees with supplied reference terms")
+    extended = []
+    long_path = getattr(args, "extended_reference", None)
+    if long_path:
+        raw = long_path.read_bytes()
+        extended = reference_rows(raw, 100000)
+        if len(extended) <= len(rows) or extended[:len(rows)] != rows:
+            raise ValueError("extended reference must agree with and extend the checked catalogue prefix")
+        report["extended_reference"] = dict(sha256=hashlib.sha256(raw).hexdigest(), terms=len(extended))
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         # Populate a private interpreter cache so 'check' compares the supplied reference under its actual offset.
@@ -63,8 +86,8 @@ def judge(args):
                                   capture_output=True, text=True, check=True)
             return proc.stdout.strip()
 
-        def table(path, steps=False):
-            params = ["-t", str(len(rows)), "-b"]
+        def table(path, steps=False, count=len(rows)):
+            params = ["-t", str(count), "-b"]
             if steps:
                 params.append("-s")
             return [tuple(map(int,line.split())) for line in native("eval", path, *params).splitlines()]
@@ -78,7 +101,8 @@ def judge(args):
                     "steps": sum(v for _,v in steps), "native_time": native("profile", path, "-t", str(len(rows)))}
 
         candidate = tmp / (seq + ".asm")
-        candidate.write_text(f"; {seq}: Regelsuche candidate\n" + args.candidate.read_text())
+        frozen_program = args.candidate.read_bytes().decode("utf-8")
+        candidate.write_text(f"; {seq}: Regelsuche candidate\n" + frozen_program, encoding="utf-8")
         try:
             values = table(candidate)
         except subprocess.CalledProcessError as exc:
@@ -88,6 +112,23 @@ def judge(args):
         if values != rows:
             mismatched = next((expected[0] for expected, actual in zip(rows, values) if expected != actual), None)
             return dict(report, status="mismatch", first_mismatch=mismatched)
+        if extended:
+            try:
+                later = table(candidate, count=len(extended))
+            except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+                return dict(report, status="extended-reference-inconclusive")
+            for expected, actual in zip(extended, later):
+                if expected != actual:
+                    return dict(report, status="extended-reference-mismatch", first_mismatch=expected[0],
+                                expected=expected[1], actual_index=actual[0], actual_value=actual[1])
+            if len(later) != len(extended):
+                return dict(report, status="extended-reference-inconclusive")
+            report["extended_reference"]["status"] = "finite-match"
+        if definition:
+            evidence = compare_definition(definition, frozen_program, later if extended else values)
+            report["definition_check"] = evidence
+            if evidence["status"] == "counterexample":
+                return dict(report, status="definition-mismatch", first_mismatch=evidence["index"])
         official = native("check", candidate)
         report.update(native_check=official, candidate=profile(candidate))
         if official != "ok":
@@ -112,6 +153,8 @@ def main():
     parser.add_argument("terms", type=Path, help="independent OEIS-format b-file, indices and values")
     parser.add_argument("--programs", required=True, type=Path, help="loda-programs git checkout")
     parser.add_argument("--observed", required=True, type=int, help="length of fitting prefix")
+    parser.add_argument("--extended-reference", type=Path, help="independent longer b-file, up to 100,000 terms")
+    parser.add_argument("--oeis-entry", type=Path, help="independent OEIS .seq entry containing a formula or period")
     parser.add_argument("--loda", default="loda")
     parser.add_argument("--timeout", type=int, default=60, help="wall seconds per native command")
     print(json.dumps(judge(parser.parse_args()), indent=2))
