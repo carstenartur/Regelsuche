@@ -177,7 +177,7 @@ final class ResidualSpectrumSearch {
                             result += b[2 + 2 * j] * Math.sin(phase) + b[3 + 2 * j] * Math.cos(phase);
                         }
                         return result;
-                    }, new SignalComponent.Periodic(feature, axis.min, axis.max, angular, tones));
+                    }, new SignalComponent.Periodic(feature, axis.min, axis.max, angular), tones);
         }
     }
 

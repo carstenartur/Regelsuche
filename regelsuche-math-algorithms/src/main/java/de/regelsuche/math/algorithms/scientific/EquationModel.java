@@ -1,5 +1,6 @@
 package de.regelsuche.math.algorithms.scientific;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.ToDoubleFunction;
@@ -30,6 +31,33 @@ public record EquationModel(String family, String expression, int complexity, in
     public EquationModel(String family, String expression, int complexity, int fittedParameterCount,
                          ToDoubleFunction<double[]> evaluator, SignalComponent component) {
         this(family, expression, complexity, fittedParameterCount, evaluator, Optional.of(component));
+    }
+
+    EquationModel(String family, String expression, int complexity, int fittedParameterCount,
+                  ToDoubleFunction<double[]> evaluator, SignalComponent.Periodic component, List<SignalComponent.Tone> tones) {
+        this(family, expression, complexity, fittedParameterCount, new FittedTones(evaluator, tones), component);
+        if (!component.angularFrequencies().equals(tones.stream().map(SignalComponent.Tone::angularFrequency).toList())) {
+            throw new IllegalArgumentException("fitted tones must match the reported frequencies");
+        }
+    }
+
+    private record FittedTones(ToDoubleFunction<double[]> prediction, List<SignalComponent.Tone> tones)
+            implements ToDoubleFunction<double[]> {
+        private FittedTones {
+            Objects.requireNonNull(prediction, "prediction");
+            tones = List.copyOf(tones);
+        }
+
+        @Override
+        public double applyAsDouble(double[] inputs) {
+            return prediction.applyAsDouble(inputs);
+        }
+    }
+
+    /** Stationary tones with their fitted cosine amplitudes, phases and reference coordinates;
+     * empty for models without quadrature estimates. */
+    public List<SignalComponent.Tone> tones() {
+        return evaluator instanceof FittedTones fit ? fit.tones() : List.of();
     }
 
     /** Constructs a hypothesis whose continuous parameter count is unknown. */

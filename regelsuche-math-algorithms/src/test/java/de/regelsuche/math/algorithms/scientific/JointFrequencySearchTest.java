@@ -69,11 +69,18 @@ class JointFrequencySearchTest {
 
     @Test
     void acceptsOlderFrequencyOnlyResultsAndChecksQuadratureMetadata() {
-        assertTrue(new SignalComponent.Periodic(0, 1, 2, List.of(3.)).tones().isEmpty());
+        SignalComponent component = new SignalComponent.Periodic(0, 1, 2, List.of(3.));
+        if (component instanceof SignalComponent.Periodic(int axis, double lo, double hi, var frequencies)) {
+            assertEquals(new SignalComponent.Periodic(axis, lo, hi, frequencies), component);
+        } else {
+            throw new AssertionError("expected a periodic component");
+        }
+        assertTrue(new EquationModel("old", "x0", 1, 0, row -> row[0], component).tones().isEmpty());
         var tone = new SignalComponent.Tone(5, 1, 0, 2);
         assertEquals(1, tone.valueAt(2));
         assertThrows(IllegalArgumentException.class,
-                () -> new SignalComponent.Periodic(0, 1, 2, List.of(3.), List.of(tone)));
+                () -> new EquationModel("wrong", "x0", 1, 0, row -> row[0],
+                        (SignalComponent.Periodic) component, List.of(tone)));
     }
 
     private static void checkDiscovery(double[] times, double[] cycles, double offset, double scale) {
@@ -82,9 +89,10 @@ class JointFrequencySearchTest {
         var model = ScientificEquationSearch.discoverWithOptions(x, y, EquationSearchOptions.broadSearch())
                 .best().orElseThrow().model();
         var spectral = assertInstanceOf(SignalComponent.Periodic.class, model.signalComponent().orElseThrow());
-        assertEquals(3, spectral.tones().size());
+        assertEquals(3, model.tones().size());
+        assertEquals(spectral.angularFrequencies(), model.tones().stream().map(SignalComponent.Tone::angularFrequency).toList());
         for (int j = 0; j < cycles.length; j++) {
-            var tone = spectral.tones().get(j);
+            var tone = model.tones().get(j);
             double omega = 2 * Math.PI * cycles[j] / 8;
             assertEquals(omega / scale, tone.angularFrequency(), 1e-8 / scale);
             assertEquals(AMPLITUDES[j], tone.amplitude(), 1e-8);
@@ -95,7 +103,7 @@ class JointFrequencySearchTest {
             double outside = 8 + (i + .37) / 32;
             double coordinate = offset + scale * outside;
             assertEquals(signal(outside, cycles), model.predict(new double[] {coordinate}), 1e-8);
-            double reconstructed = spectral.tones().stream().mapToDouble(t -> t.valueAt(coordinate)).sum();
+            double reconstructed = model.tones().stream().mapToDouble(t -> t.valueAt(coordinate)).sum();
             assertEquals(signal(outside, cycles), .2 + reconstructed, 1e-8);
         }
     }

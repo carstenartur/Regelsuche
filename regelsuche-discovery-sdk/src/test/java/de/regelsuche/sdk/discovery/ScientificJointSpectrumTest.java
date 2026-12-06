@@ -24,7 +24,8 @@ class ScientificJointSpectrumTest {
                 EquationSearchOptions.standard().withJointFrequencies());
         var model = result.best().orElseThrow().model();
         var component = assertInstanceOf(SignalComponent.Periodic.class, model.signalComponent().orElseThrow());
-        assertEquals(3, component.tones().size());
+        assertEquals(3, model.tones().size());
+        assertEquals(component.angularFrequencies(), model.tones().stream().map(SignalComponent.Tone::angularFrequency).toList());
         for (int i = 0; i < 100; i++) {
             double t = 8 + i / 25.;
             assertEquals(response(t), model.predict(new double[] {t}), 1e-8);
