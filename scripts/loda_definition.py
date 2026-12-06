@@ -132,8 +132,9 @@ def catalogue_definition(raw, identifier, offset):
     source = f"https://oeis.org/{identifier}"
     digest = sha256(raw).hexdigest()
     formula_lines = [line for line in lines if line.startswith(f"%F {identifier} ")]
-    qualified = any(re.search(r"conjectur|empiric|unprov|apparently|presum|hypothes|\?", line, re.I)
-                    for line in formula_lines)
+    qualification = re.compile(r"conjectur|empiric|unprov|apparently|presum|hypothes|\?|"
+                               r"\b(?:for|if|when|unless|provided|valid|assuming|except|where|otherwise)\b", re.I)
+    qualified = any(qualification.search(line) for line in formula_lines)
     for line in lines:
         if line.startswith(f"%N {identifier} "):
             cycle = re.fullmatch(r"Period ([1-9][0-9]*): repeat \[(-?\d+(?:,\s*-?\d+)*)\]\.?", line.split(" ", 2)[2])
