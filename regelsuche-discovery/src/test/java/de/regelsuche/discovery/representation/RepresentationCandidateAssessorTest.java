@@ -196,6 +196,23 @@ class RepresentationCandidateAssessorTest {
     }
 
     @Test
+    void exposesCanonicalFootprintSeparatelyFromHistoricalOccurrenceMeasures() {
+        var left = measurer.measureCanonicalFootprint("a+(b+c)");
+        var right = measurer.measureCanonicalFootprint("(a+b)+c");
+        assertEquals(left, right);
+        assertEquals(4, left.entryCount());
+        assertEquals(78L, left.structuralBytes());
+        assertEquals(5, measurer.measure("a+(b+c)").distinctSemanticValues());
+
+        var shared = new BinaryExpr(new VariableExpr("x"), ADD, new NumberExpr(1));
+        var root = new BinaryExpr(shared, MUL, shared);
+        var footprint = measurer.measureCanonicalFootprint(root);
+        assertEquals(4, footprint.entryCount());
+        assertEquals(76L, footprint.structuralBytes());
+        assertEquals(7, measurer.measure(root).astNodeCount());
+    }
+
+    @Test
     void countsSharedAstObjectAtEverySyntaxPosition() {
         var shared = new BinaryExpr(
             new VariableExpr("x"),

@@ -31,6 +31,20 @@ public final class SemanticDescriptionMeasurer {
         return measure(parser.parseTerm(Objects.requireNonNull(expression, "expression")));
     }
 
+    /**
+     * Additional raw measure of the canonical reachable value DAG. This does not
+     * replace the syntax-occurrence measures or change historical ranking/evidence.
+     */
+    public ExprValueArena.Footprint measureCanonicalFootprint(String expression) {
+        return measureCanonicalFootprint(parser.parseTerm(Objects.requireNonNull(expression, "expression")));
+    }
+
+    public ExprValueArena.Footprint measureCanonicalFootprint(Expr expression) {
+        try (var arena = new ExprValueArena(ExprValueFactory.DEFAULT_MAXIMUM_ENTRIES)) {
+            return arena.reachableFootprint(arena.intern(Objects.requireNonNull(expression, "expression")));
+        }
+    }
+
     public SemanticDescriptionMetrics measure(Expr expression) {
         Objects.requireNonNull(expression, "expression");
         SyntaxStatistics syntax = new SyntaxStatistics();
