@@ -1,6 +1,8 @@
 package de.regelsuche.math.algorithms.sequence;
 
+import de.regelsuche.scalar.ExactRational;
 import java.math.BigInteger;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
@@ -62,12 +64,15 @@ public final class PolynomialRecurrences {
         try {
             work.charge(samples.size());
             var snapshot = List.copyOf(samples);
+            var rows = new ArrayList<PolynomialRecurrenceSearch.Series>(snapshot.size());
             for (Sample sample : snapshot) {
                 work.charge(1L + sample.terms().size());
                 work.check(sample.parameter());
                 for (BigInteger term : sample.terms()) work.check(term);
+                rows.add(new PolynomialRecurrenceSearch.Series(sample.parameter(), sample.firstIndex(),
+                        sample.terms().size(), (start, width, ignored) -> sample.terms().subList(start, start + width)));
             }
-            var model = PolynomialRecurrenceSearch.search(snapshot, limits, work);
+            var model = PolynomialRecurrenceSearch.search(rows, limits, work);
             return new Result(model.isPresent() ? Status.FOUND : Status.NO_MATCH, model, work.used());
         } catch (RecurrenceWork.LimitReached exhausted) {
             return new Result(Status.LIMIT_REACHED, Optional.empty(), work.used());
@@ -139,6 +144,11 @@ public final class PolynomialRecurrences {
             } catch (RecurrenceWork.LimitReached exhausted) {
                 return new Prediction(PredictionStatus.LIMIT_REACHED, Optional.empty());
             }
+        }
+
+        /** Solves the same operator on exact fractions, including nonintegral continuations. */
+        public RationalRecurrences.Prediction predictRational(int index, BigInteger parameter, List<ExactRational> window) {
+            return RationalRecurrences.predict(this, index, parameter, window, limits);
         }
 
         public Optional<BigInteger> next(int index, BigInteger parameter, List<BigInteger> window) {

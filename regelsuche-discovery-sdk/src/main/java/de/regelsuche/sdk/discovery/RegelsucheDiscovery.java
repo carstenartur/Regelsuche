@@ -12,6 +12,7 @@ import de.regelsuche.math.algorithms.scientific.EquationSearchResult;
 import de.regelsuche.math.algorithms.scientific.FrequencyLawResult;
 import de.regelsuche.math.algorithms.sequence.PolynomialContinuedFraction;
 import de.regelsuche.math.algorithms.sequence.PolynomialRecurrences;
+import de.regelsuche.math.algorithms.sequence.RationalRecurrences;
 import de.regelsuche.sdk.discovery.reference.RecurrenceReferences;
 import java.io.IOException;
 import java.math.BigInteger;
@@ -34,6 +35,12 @@ public final class RegelsucheDiscovery {
     public static PolynomialRecurrences.Result discoverPolynomialRecurrence(
             List<PolynomialRecurrences.Sample> samples, PolynomialRecurrences.Limits limits) {
         return PolynomialRecurrences.discover(samples, limits);
+    }
+
+    /** Infers an exact relation from rational observations, using the same operator and search limits. */
+    public static PolynomialRecurrences.Result discoverRationalPolynomialRecurrence(
+            List<RationalRecurrences.Sample> samples, PolynomialRecurrences.Limits limits) {
+        return RationalRecurrences.discover(samples, limits);
     }
 
     /** Checks opt-in local sources and returns the ordinary blind result with separate reference evidence. */
