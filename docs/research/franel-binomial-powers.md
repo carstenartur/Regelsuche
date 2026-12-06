@@ -30,6 +30,19 @@ Die SDK verwendet ganzzahlige Arithmetik. Die Eingabegrenzen des bisherigen Konv
 
 Der Test verändert sowohl eine hohe Zeile des Zeugen als auch das Eingabepolynom. Die Polynomänderung lässt die Werte a(0) und a(1) unverändert. Beide Manipulationen werden abgelehnt. Ein separater Vergleich berechnet je 28 Stufen von unten nach oben. Der numerische Vergleich ist eine Implementierungskontrolle. Ein unabhängiges Python-Programm wertet die endlichen Summen für Zähler und Nenner direkt über rationale harmonische Zahlen aus. Bei beiden Exponenten stimmen alle 40 Paare exakt, insgesamt 160 ganze Werte. Die geänderte Eingabe a(n)=8n²+6n+2 wird beim dritten Paar erkannt.
 
+## Aufwand der Zertifikatsprüfung
+
+Für eine feste Gitterzeile berechnet der Replay-Prüfer die Newton-Gewichte in $N$ einmal. Die Differenzen in $k$ lassen sich von Spalte zu Spalte durch Addition fortschreiben. Bei $k=0$ verschwindet der rückwärtige Term wegen des Faktors $k^s$. Der folgende Schritt verwendet dann den tatsächlich berechneten Vorgänger. Die Gradgrenzen und die geprüften Gitterpunkte folgen derselben Identität. Der Regressionstest addiert an jeder einzelnen Position der beiden Newton-Zertifikate getrennt eins und verlangt jeweils die Ablehnung.
+
+Auf OpenJDK 25 fiel die pro gültigem Replay gemessene Allokation bei der kubischen Identität von 550.112 auf 137.360 Byte und bei der quartischen von 1.378.952 auf 285.048 Byte. Vergleichsbasis war Commit `43df8a46566d232b962811b14461ad10dc9adc74`. Je Fassung und Identität wurden drei JVMs gestartet, jeweils zwei Stapel zu 32 Prüfungen aufgewärmt und fünf weitere gemessen. Die Angaben sind Mediane der 15 Stapelmittel. Im selben Lauf betrugen die Zeitmediane 690 gegen 342 µs und 523 gegen 195 µs je Replay. Die Zeiten hängen vom Aufwärmen und von der Maschinenauslastung ab. Die Methode misst die Zertifikatsprüfung nach abgeschlossener Suche.
+
+Mit kompilierten Maven-Modulen kann das [Messprogramm](../../scripts/MeasureFranelReplay.java) gegen beide Fassungen ausgeführt werden. Die [Einzelmessungen](franel-replay.csv) enthalten Allokation und Zeit pro Stapel.
+
+```sh
+cp=$(find . -type d -path '*/target/classes' | paste -sd: -)
+java -Xms96m -Xmx180m -XX:ActiveProcessorCount=1 -cp "$cp" scripts/MeasureFranelReplay.java
+```
+
 ## Vom Kettenbruch zur Summe
 
 Schreibe den Kettenbruch als $a(0)+b(1)/(a(1)+\cdots)$. Für Probleme mit der geeigneten Vorzeichen- und Wachstumsschranke liefert der vorhandene Prüfer die Existenz aller Konvergenten und ihren gemeinsamen Grenzwert. Ihre Zähler und Nenner folgen der Euler–Wallis-Rekurrenz. Nach Division des Konvergenten mit Index $N-1$ durch $(N!)^d$ erfüllen beide Folgen die Gleichung

@@ -39,11 +39,13 @@ public final class BinomialPowerReplay {
         // A polynomial of these separate degrees vanishing on this full rectangular grid is identically zero.
         for (int n = 2; n <= 2 + degreeN; n++) {
             var coeff = new ArrayList<BigInteger>();
+            var weights = new ArrayList<BigInteger>();
+            for (int i = 0; i < witness.differences().size(); i++)
+                weights.add(BinomialPowerIdentities.choose(n - s - 3, i));
             for (int j = 0; j < witness.differences().getFirst().size(); j++) {
                 BigInteger value = BigInteger.ZERO;
                 for (int i = 0; i < witness.differences().size(); i++) {
-                    value = value.add(BinomialPowerIdentities.choose(n - s - 3, i)
-                            .multiply(witness.differences().get(i).get(j)));
+                    value = value.add(weights.get(i).multiply(witness.differences().get(i).get(j)));
                 }
                 coeff.add(value);
             }
@@ -51,23 +53,22 @@ public final class BinomialPowerReplay {
             BigInteger first = factor.multiply(BigInteger.valueOf(n).pow(d));
             BigInteger second = BinomialPowerIdentities.evaluate(a, n - 1).multiply(BigInteger.valueOf(n - 1).pow(s));
             BigInteger third = BinomialPowerIdentities.evaluate(beta, n - 1);
+            // At k=0 the previous value is multiplied by 0^s. Advance the Newton differences
+            // in ascending order so each entry still sees its neighbour at the previous index.
+            BigInteger previous = BigInteger.ZERO;
             for (int k = 0; k <= degreeK; k++) {
                 BigInteger nk = BigInteger.valueOf(n - k);
-                BigInteger lhs = first.subtract(second.multiply(nk.pow(s)))
+                BigInteger power = nk.pow(s);
+                BigInteger lhs = first.subtract(second.multiply(power))
                         .subtract(third.multiply(nk.multiply(nk.subtract(BigInteger.ONE)).pow(s)));
-                BigInteger rhs = nk.pow(s).multiply(newton(coeff, k))
-                        .subtract(BigInteger.valueOf(k).pow(s).multiply(newton(coeff, k - 1)));
+                BigInteger current = coeff.getFirst();
+                BigInteger rhs = power.multiply(current).subtract(BigInteger.valueOf(k).pow(s).multiply(previous));
                 if (!lhs.equals(rhs)) return Optional.empty();
+                previous = current;
+                for (int j = 0; j + 1 < coeff.size(); j++) coeff.set(j, coeff.get(j).add(coeff.get(j + 1)));
             }
         }
         return Optional.of(new Identity(a.getFirst().subtract(BigInteger.TWO), witness));
     }
 
-    private static BigInteger newton(List<BigInteger> coefficients, int argument) {
-        BigInteger value = BigInteger.ZERO;
-        for (int i = 0; i < coefficients.size(); i++) {
-            value = value.add(BinomialPowerIdentities.choose(argument, i).multiply(coefficients.get(i)));
-        }
-        return value;
-    }
 }

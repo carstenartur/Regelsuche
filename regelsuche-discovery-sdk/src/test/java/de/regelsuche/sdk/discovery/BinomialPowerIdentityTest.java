@@ -46,6 +46,24 @@ class BinomialPowerIdentityTest {
         assertTrue(BinomialPowerReplay.verify(a, b, new BinomialPowerIdentities.Witness(4, 2, witness.differences())).isEmpty());
     }
 
+    @Test void fullGridRejectsAChangeAtEveryNewtonDifferenceInBothCertificates() {
+        for (int power : List.of(3, 4)) {
+            var example = BinomialPowerIdentities.synthesize(power, BOUNDS).orElseThrow();
+            var witness = example.proof().witness();
+            var original = witness.differences();
+            for (int i = 0; i < original.size(); i++) {
+                for (int j = 0; j < original.get(i).size(); j++) {
+                    var grid = new ArrayList<>(original);
+                    var row = new ArrayList<>(grid.get(i));
+                    row.set(j, row.get(j).add(BigInteger.ONE));
+                    grid.set(i, row);
+                    var altered = new BinomialPowerIdentities.Witness(power, witness.factorialPower(), grid);
+                    assertTrue(BinomialPowerReplay.verify(example.denominators(), example.numerators(), altered).isEmpty());
+                }
+            }
+        }
+    }
+
     private static void check(List<BigInteger> a, List<BigInteger> b, int s, int d, int coefficient) {
         var identity = RegelsucheDiscovery.discoverBinomialPowerIdentity(a, b, BOUNDS).orElseThrow();
         assertEquals(s, identity.witness().power());
