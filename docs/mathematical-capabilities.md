@@ -82,6 +82,10 @@ direkte Gegenrechnung nun um eine tatsächlich ausgeführte Reduktion über
 Arbeitsmenge des quadratischen Referenzverfahrens; dieser große Referenzlauf
 wird nicht ausgeführt und es wird daraus keine gemessene Zeitersparnis abgeleitet.
 
+### Zusammengesetzte wissenschaftliche Formeln
+
+Der [Vergleich auf dem gepinnten LLM-SRBench-Export](research/composed-coordinate-laws.md) gibt getrennt an, wie oft das breite und das zusätzliche Profil eine numerisch gültige Formel wählen, ein Kandidat im Bestand vorhanden ist und die exakte Identität geprüft wurde. Das gesonderte [Transferpanel](research/composed-coordinate-transfer/README.md) verwendet dieselbe Modellauswahl auf weiteren Messgesetzen. Der Zugriff erfolgt mit Java 25 über `RegelsucheDiscovery.discoverEquationsWithOptions` und `withComposedCoordinateLaws()` im Quellstand 0.5.5-SNAPSHOT. Das reguläre Release 0.5.4 enthält diesen Einstieg noch nicht.
+
 ## Verträge und Reproduktion
 
 - [Automatische Messgrößen- und Informationssuche](research/observation-synthesis.md).

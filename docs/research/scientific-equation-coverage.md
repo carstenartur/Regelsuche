@@ -1,5 +1,7 @@
 # Wie nahe kommt Regelsuche einer Lösung für jede Aufgabe?
 
+Die Zahlen unten gehören zum beschriebenen Versuch. Den Vergleich des breiten Profils vom 6. Dezember mit der anschließenden zuschaltbaren Sucherweiterung enthält der [Bericht zur Koordinatensuche](composed-coordinate-laws.md).
+
 Im festgelegten Hauptlauf findet Regelsuche für **142 von 240 Aufgaben** automatisch eine Formel, die die numerische Prüfung besteht. Für **150 Aufgaben** enthält die Ergebnisliste mindestens eine erfolgreiche Formel. Damit ergeben sich zwei unterschiedliche Entwicklungsaufgaben. In acht Fällen kann eine bessere Entscheidung zwischen vorhandenen Formeln genügen. Bei 90 Aufgaben muss die Suche eine besser passende Formel erzeugen.
 
 ## Versuch
