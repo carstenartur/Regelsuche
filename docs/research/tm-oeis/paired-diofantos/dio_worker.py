@@ -22,7 +22,7 @@ def load_source(root):
     return exact_ed
 
 
-def forecast(solver, prefix, placeholder=0):
+def forecast(solver, prefix, placeholder=0, horizon=10):
     if len(prefix) != 25:
         raise ValueError("expected 25 terms")
     train = pd.DataFrame({"q": prefix}, dtype=object)
@@ -32,9 +32,9 @@ def forecast(solver, prefix, placeholder=0):
             n_of_terms=25, library="n", start_order=0)
         if not len(coefs):
             return "-"
-        length_only = pd.DataFrame({"q": prefix + [placeholder] * 10}, dtype=object)
-        _, predicted, _ = solver.check_eq_man(coefs, "q", length_only, n_of_terms=35, header=False, solution_ref=terms)
-    if len(predicted) != 35 or any(int(term) != term for term in predicted[25:]):
+        length_only = pd.DataFrame({"q": prefix + [placeholder] * horizon}, dtype=object)
+        _, predicted, _ = solver.check_eq_man(coefs, "q", length_only, n_of_terms=25 + horizon, header=False, solution_ref=terms)
+    if len(predicted) != 25 + horizon or any(int(term) != term for term in predicted[25:]):
         raise ValueError("invalid forecast")
     return ",".join(str(int(term)) for term in predicted[25:])
 
