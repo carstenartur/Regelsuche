@@ -128,6 +128,16 @@ public final class ScientificEquationSearch {
         }
         var structures = options.structures();
         addStructuralCandidates(fitX, fitY, structures, candidates);
+        var validatedRational = new ArrayList<EquationModel>();
+        if (structures.contains(EquationSearchOptions.Structure.JOINT_COORDINATE_PAIRS)) {
+            candidates.addAll(ComposedCoordinateSearch.fit(fitX, fitY, true, (free, candidate) -> {
+                if (RationalCoordinateFit.compatible(free, candidate, x, y, folds[1])
+                        && RationalCoordinateFit.compatible(free, candidate, x, y, folds[2])) {
+                    validatedRational.add(candidate);
+                    recordPair.accept(free, candidate);
+                }
+            }));
+        }
         if (source != null) {
             try {
                 source.predict(fitX[0]);
@@ -143,6 +153,8 @@ public final class ScientificEquationSearch {
                     : options.prior().flatMap(EquationSearchResult::best).map(RankedEquation::model).orElse(null);
             candidates.addAll(ResidualEquationSearch.fit(fitX, fitY, candidates, residualSource));
         }
+        // Holdout decisions must not seed another round of hypothesis generation.
+        candidates.addAll(validatedRational);
         var ranked = ModelValidation.rank(candidates, x, y, folds[1], folds[2]);
         var simple = structures.contains(EquationSearchOptions.Structure.SIMPLE_CONSTANTS)
                 ? SimpleConstantSearch.validate(ranked, x, y, folds[1], folds[2]) : Optional.<RankedEquation>empty();
