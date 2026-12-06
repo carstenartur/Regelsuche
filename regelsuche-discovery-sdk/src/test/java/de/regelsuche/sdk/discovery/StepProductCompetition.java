@@ -13,12 +13,15 @@ public final class StepProductCompetition {
     private StepProductCompetition() {}
 
     public static void main(String[] args) throws Exception {
-        if (args.length != 2) throw new IllegalArgumentException("inputs.tsv predictions.tsv");
+        boolean sparse = args.length == 3 && "--sparse-implicit".equals(args[2]);
+        if (!sparse && args.length != 2) throw new IllegalArgumentException("inputs.tsv predictions.tsv [--sparse-implicit]");
         var recurrences = new PolynomialRecurrences.Limits(2, 2, 0, 100_000_000, 32768);
         var original = new SequenceGenerators.Limits(2_000_000, 4096, 4);
+        var baselineLimits = sparse ? original.withStepDifferenceProducts() : original;
+        var optionLimits = sparse ? baselineLimits.withSparseImplicitRecurrences() : original.withStepDifferenceProducts();
         try (var in = Files.newBufferedReader(Path.of(args[0])); var out = Files.newBufferedWriter(Path.of(args[1]))) {
             if (!"case\tfirst_index\tprefix".equals(in.readLine())) throw new IllegalArgumentException("input header");
-            out.write("case\tbaseline\tproducts\tdecision\n");
+            out.write(sparse ? "case\tproducts\timplicit\tdecision\n" : "case\tbaseline\tproducts\tdecision\n");
             String line;
             while ((line = in.readLine()) != null) {
                 var cells = line.split("\t", -1);
@@ -26,8 +29,8 @@ public final class StepProductCompetition {
                 var terms = Arrays.stream(cells[2].split(",")).map(BigInteger::new).toList();
                 if (terms.size() != 25) throw new IllegalArgumentException("expected 25 visible terms");
                 int first = Integer.parseInt(cells[1]);
-                var baseline = SequenceDiscovery.discover(first, terms, recurrences, original).forecast(10);
-                var option = SequenceDiscovery.discover(first, terms, recurrences, original.withStepDifferenceProducts()).forecast(10);
+                var baseline = SequenceDiscovery.discover(first, terms, recurrences, baselineLimits).forecast(10);
+                var option = SequenceDiscovery.discover(first, terms, recurrences, optionLimits).forecast(10);
                 out.write(String.join("\t", cells[0], csv(baseline), csv(option), option.decision().name()) + "\n");
             }
         }

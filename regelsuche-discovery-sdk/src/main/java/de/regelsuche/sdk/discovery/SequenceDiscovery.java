@@ -14,7 +14,7 @@ import java.util.Optional;
 public final class SequenceDiscovery {
     private SequenceDiscovery() {}
 
-    public enum Decision { RECURRENCE, GENERATOR_AGREEMENT, AMBIGUOUS, NO_FORECAST, DELAYED_LINEAR_RECURRENCE, STEP_DIFFERENCE_PRODUCT }
+    public enum Decision { RECURRENCE, GENERATOR_AGREEMENT, AMBIGUOUS, NO_FORECAST, DELAYED_LINEAR_RECURRENCE, STEP_DIFFERENCE_PRODUCT, SPARSE_IMPLICIT_RECURRENCE }
 
     /** A failed rollout keeps its reason and never supplies an incomplete prefix as a forecast. */
     public record Alternative(String family, String model, String status, List<BigInteger> values) {
@@ -96,13 +96,18 @@ public final class SequenceDiscovery {
         static Forecast chooseGenerators(List<Alternative> all, int count) {
             String delayed = SequenceGenerators.Family.DELAYED_LINEAR.name();
             String product = SequenceGenerators.Family.STEP_DIFFERENCE_PRODUCT.name();
-            var established = all.stream().filter(a -> !a.family().equals(delayed) && !a.family().equals(product)).toList();
+            String implicit = SequenceGenerators.Family.SPARSE_IMPLICIT.name();
+            var established = all.stream().filter(a -> !a.family().equals(delayed) && !a.family().equals(product)
+                    && !a.family().equals(implicit)).toList();
             var preferred = agreement(Decision.GENERATOR_AGREEMENT, all, established, count);
             if (preferred.decision() != Decision.NO_FORECAST) return preferred;
             var linear = all.stream().filter(a -> a.family().equals(delayed) && a.values().size() == count).findFirst();
             if (linear.isPresent()) return new Forecast(Decision.DELAYED_LINEAR_RECURRENCE, linear.get().values(), all);
-            return agreement(Decision.STEP_DIFFERENCE_PRODUCT, all,
+            var differences = agreement(Decision.STEP_DIFFERENCE_PRODUCT, all,
                     all.stream().filter(a -> a.family().equals(product)).toList(), count);
+            if (differences.decision() != Decision.NO_FORECAST) return differences;
+            return agreement(Decision.SPARSE_IMPLICIT_RECURRENCE, all,
+                    all.stream().filter(a -> a.family().equals(implicit)).toList(), count);
         }
 
         private static Forecast agreement(Decision decision, List<Alternative> all, List<Alternative> candidates, int count) {

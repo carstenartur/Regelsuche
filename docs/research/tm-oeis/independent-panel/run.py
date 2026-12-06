@@ -135,6 +135,19 @@ def prepare(args):
             signatures_old.update(signatures(values))
         candidates = candidates[1046:]
         target = 128
+    if args.continue_after_products:
+        if not args.continue_after:
+            raise ValueError("supply the earlier 512-entry panel as well")
+        manifest = args.continue_after_products / "manifest.tsv"
+        if sha(manifest.read_bytes()) != "1e2c609c6c30ec1937c523ce1dbecc9e99ba9b5372f556cf6a48a790d5224bb7":
+            raise ValueError("expected the frozen 128-entry difference-product panel")
+        earlier = [r["identifier"] for r in read_tsv(manifest)]
+        if candidates[258] != earlier[-1]:
+            raise ValueError("unexpected end of the difference-product panel")
+        prefetch(args.oeis, (blobs[k] for k in earlier))
+        for _, _, values in read_entries(args.oeis, earlier, blobs):
+            signatures_old.update(signatures(values))
+        candidates = candidates[259:]
     signatures_panel = set()
     counts = Counter(dict.fromkeys(("examined", "insufficient_or_inactive", "previous_affine_window",
                                     "within_panel_affine_window", "included"), 0))
@@ -222,6 +235,7 @@ def main():
     for flag in ("tm","oeis","loda","sdk","output"):
         first.add_argument("--" + flag, required=True, type=Path)
     first.add_argument("--continue-after", type=Path, help="continue the frozen order after the earlier 512 cases")
+    first.add_argument("--continue-after-products", type=Path, help="also exclude the next 128 published cases")
     fit = sub.add_parser("fit")
     fit.add_argument("--java",default="java")
     fit.add_argument("--classpath",required=True)
