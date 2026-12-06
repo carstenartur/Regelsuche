@@ -1,0 +1,160 @@
+{
+  "main": {
+    "id": 47653828070,
+    "sha": "eb3ba93590ada5f8e1152e462f0fe9f2d63ae302",
+    "status": "completed",
+    "conclusion": "success",
+    "completed": "2026-12-06T15:33:47Z",
+    "run_attempt": 1,
+    "branch": "main"
+  },
+  "mergedPullRequest": 1503,
+  "jobs": [
+    {
+      "id": 146116937503,
+      "name": "Fast build and workflow contracts",
+      "conclusion": "success"
+    },
+    {
+      "id": 146116938513,
+      "name": "Retained JMH precision study v2 analysis",
+      "conclusion": "skipped"
+    },
+    {
+      "id": 146116938613,
+      "name": "Retained JMH precision study analysis",
+      "conclusion": "skipped"
+    },
+    {
+      "id": 146116938812,
+      "name": "JMH precision study v2 replica ${{ matrix.replicate }}",
+      "conclusion": "skipped"
+    },
+    {
+      "id": 146116938819,
+      "name": "JMH precision study replica ${{ matrix.replicate }}",
+      "conclusion": "skipped"
+    },
+    {
+      "id": 146117161493,
+      "name": "Fresh Maven Student SDK archive qualification",
+      "conclusion": "success"
+    },
+    {
+      "id": 146117161510,
+      "name": "Complete Git-free Maven lifecycle",
+      "conclusion": "success"
+    },
+    {
+      "id": 146117161530,
+      "name": "Maven pinned typed polynomial study",
+      "conclusion": "success"
+    },
+    {
+      "id": 146117161559,
+      "name": "Independent clean and pinned scalar reproduction",
+      "conclusion": "success"
+    },
+    {
+      "id": 146117161561,
+      "name": "Maven pinned native polynomial study",
+      "conclusion": "success"
+    },
+    {
+      "id": 146117161565,
+      "name": "Isolated JMH authority",
+      "conclusion": "success"
+    },
+    {
+      "id": 146117161567,
+      "name": "Checkout-local Gradle authority",
+      "conclusion": "success"
+    },
+    {
+      "id": 146117161572,
+      "name": "Maven pinned checked-schema polynomial study",
+      "conclusion": "success"
+    },
+    {
+      "id": 146117161583,
+      "name": "Maven pinned polynomial pilot",
+      "conclusion": "success"
+    },
+    {
+      "id": 146117161586,
+      "name": "Checked Lean and SMT proof authority",
+      "conclusion": "success"
+    },
+    {
+      "id": 146117161590,
+      "name": "Complete Maven product and Docker authority",
+      "conclusion": "success"
+    },
+    {
+      "id": 146117161598,
+      "name": "Isolated SymPy runtime authority",
+      "conclusion": "success"
+    },
+    {
+      "id": 146119685138,
+      "name": "Typed source-only learning comparison",
+      "conclusion": "success"
+    },
+    {
+      "id": 146138250561,
+      "name": "Checkout-local ciCheck",
+      "conclusion": "success"
+    },
+    {
+      "id": 146139090704,
+      "name": "Publish generated reports",
+      "conclusion": "success"
+    }
+  ],
+  "extractor": {
+    "version": "v0.1.10",
+    "revision": "b409bed957c31d63ce7b6ef37205890f0f0ebd9a",
+    "javaProvider": "basic",
+    "nativeEntrypoint": "AiKnowledgeRunner.verify"
+  },
+  "checkout": {
+    "revision": "eb3ba93590ada5f8e1152e462f0fe9f2d63ae302",
+    "tree": "767ef275deca40eb68ea144a17e01040692adf9d",
+    "trackedChangesPresent": false
+  },
+  "acceptanceArchive": {
+    "id": 15995745544,
+    "name": "quality-acceptance-evidence",
+    "bytes": 29215938,
+    "sha256": "5682926945664150f327385454122f6c2b7aa6585f6c3e08bbc313fffc6bb5e3",
+    "indexSha256": "d513f78bed1fdebec8477458a3b709a87c750d54c9bc33dcd9eb981cc71d55c6",
+    "completeness": "COMPLETE",
+    "verifiedEntries": 294,
+    "verifiedGitBlobs": 64
+  },
+  "measurements": {
+    "main1503": 1031335,
+    "binomialFeatureAlone": 1035275,
+    "positiveMomentAndBinomial": 1036815,
+    "binomialBranch": "8ac38f1f33b8d81ede690d0e5baccd4e670fab2a",
+    "positiveMomentHead": "6989177892f05114d857e3c7bdbbe20b39b88afe",
+    "localIntegrationTree": "082a2222260924564730d48583ba0cb8889c66f4",
+    "oldReference": 1021655,
+    "unchangedTokenIncreaseLimit": 15000
+  },
+  "policySha256": {
+    "gradle.properties": "2d0c622ff20ce78d0432c004df2dba7af170bdb50f5ce68faffdc5bcd1f1b285",
+    "ai-knowledge-verification/build.gradle": "d98aab126212c0a594a46faf9b94fc01b3adcbb98c491d6b2aeb5549792b891b",
+    "config/quality/complexity-hotspots.json": "67cfc003891fcb8765a0d9999ce68fe4d65f357d189af21d099d6e3dbb3b50d4",
+    "config/ai-knowledge-capability-coverage.json": "9c1705776a062b5784cd9bad1cdc847878338f1ce32ac1fc66e7769ed98adbed"
+  },
+  "retainedReportSha256": {
+    "accepted-check.json": "a9ed7c53ab8e2c871d0e22fab5f8a0c7fb987615b6d6eaba2b12addb83c3e2a3",
+    "accepted-complexity.json": "133b4a0dac76ea824757eba9d6742010fedcd78f7481c371bfa3758a9c0ab4d7",
+    "accepted-trend.json": "c4c4f6db90e8334f205d863dc8e22fd59f3f87e0c9378bd2b22e0ad177c091c0",
+    "metrics-snapshot.json": "a7d2cce6708255af779888d581046012d9f036faaa15fde4e2846adf3ba3ec79",
+    "original-integration-trend.json": "55e91b6ae852ae94c112eab997c808e970e7c3b130e75827b0b6cf010917de17",
+    "previous-baseline.json": "e1006f730f7ee797334103bea79e35a05b84e519439833a1f4ef28165e714303",
+    "replayed-integration-trend.json": "7a1a813a626298780a5b01bcf3398a68a4c81fee7903923362ac763f4311a24b"
+  }
+}
