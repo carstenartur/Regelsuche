@@ -90,3 +90,11 @@ dokumentiert die eigenständig baubaren Beispiele.
 - [ ] Nach einer ausdrücklich erteilten Freigabe den zugelassenen einmaligen Versuch samt Abbrüchen, Negativbefunden und vollständigen Arbeitszählern unabhängig auditieren lassen. Ohne diese externe Autorität dürfen keine Aussagen über unabhängigen Studienerfolg oder allgemeine Überlegenheit getroffen werden.
 
 **Technik bleibt in den Issues:** Quellen-/Laufzeitfixierung, vollständige öffentliche Kandidaten-Freeze-Belege, fail-closed Freigabegrenzen, synthetische Negativtests, Reproduktionswerkzeuge und öffentliche, zielverdeckte Entwicklungskontrollen können ohne Zugriff auf geschützte Daten umgesetzt und qualifiziert werden. Diese Liste gibt keine Veröffentlichung, Datenöffnung oder Studienausführung frei.
+
+## Rechteklärung für das externe SOS-Referenzbeispiel
+
+**Herkunft:** [PR #1496](https://github.com/carstenartur/Regelsuche/pull/1496), [Drittanbieterhinweise](../THIRD_PARTY_NOTICES.md) und [technischer Prüfbericht](research/external-source-validation/README.md). Für diesen konkreten Rechtepunkt gibt es kein separates Quell-Issue; der allgemeine Publikations- und Rechtevorbehalt ist in [#388](https://github.com/carstenartur/Regelsuche/issues/388) erfasst.
+
+- [ ] Die zuständige Person klärt vor einer weiteren Veröffentlichung oder Distribution des Referenzmaterials die Rechtslage für die MathRepo-Originaldateien und die daraus abgeleitete Testtabelle `mathrepo-sos/gram.tsv`. Die Projektseite nennt laut vorhandenen Drittanbieterhinweisen keine individuelle Lizenz. Falls erforderlich, die nötige Erlaubnis einholen und dokumentieren; andernfalls die Grundlage für die zulässige Nutzung dokumentieren. Keine externe Kontaktaufnahme oder Freigabe durch die Software.
+
+Die exakte Prüfung mathematischer Werte und die Angabe der Herkunft belegen weder eine Weitergabefreigabe noch eine Rechtsverletzung. Die vorhandenen technischen Nachweise bleiben von dieser offenen Frage getrennt.
