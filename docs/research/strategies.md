@@ -1476,3 +1476,15 @@ Diese Grundlage wird auch für [Matching-Schranken mit Kantenkonflikten](conflic
 - [`PhotometricDesignTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/design/PhotometricDesignTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/design/PhotometricDesignTest.java | class PhotometricDesignTest { -->
 
 - [`CalibratedLightPlans.java`](../../regelsuche-measurement-core/src/main/java/de/regelsuche/measurement/CalibratedLightPlans.java#L11) <!-- strategy-code: regelsuche-measurement-core/src/main/java/de/regelsuche/measurement/CalibratedLightPlans.java | public final class CalibratedLightPlans { -->
+
+
+## Indexabhängige Rekurrenzen für Konvergenten und parametrisierte Folgen
+
+- **Hypothese.** Ein für mehrere Reihen gemeinsam bestimmter exakter Operator kann mit wenigen polynomialen Koeffizienten auch Beziehungen abbilden, die außerhalb der Suche mit konstanten Koeffizienten liegen.
+- **Umsetzungsstand.** Das Discovery-SDK lernt innerhalb expliziter Ordnungs-, Grad-, Arbeits- und Bitgrenzen. Ein separater Prüfer belegt über polynomiale Ungleichungen Konvergenz und rationale Einschließung für eine Klasse von Kettenbrüchen. [Vertrag und Beispiel](index-recurrences/README.md)
+- **Befund.** In Ramanujan-Aufgabe 2.1 rekonstruiert der Kern aus zwei Präfixen die publizierte Rekurrenz von Ordnung zwei und Grad sechs. Die konstante Vergleichssuche enthält sich. Alle 16 zusätzlichen Werte stimmen. Der analytische Prüfer begrenzt die Intervallbreite ab jeder Stufe durch den Faktor 1/119. [Befund und Beweisumfang](ramanujan-recurrences/README.md)
+- **Folgerung.** Für den behaupteten Wert der Grenzkonstanten ist eine zusätzliche analytische Identität zu belegen.
+
+- [`PolynomialRecurrences.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/PolynomialRecurrences.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/PolynomialRecurrences.java | public final class PolynomialRecurrences { -->
+- [`PolynomialContinuedFraction.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/PolynomialContinuedFraction.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/PolynomialContinuedFraction.java | public final class PolynomialContinuedFraction { -->
+- [`RamanujanRecurrenceDiscoveryTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/RamanujanRecurrenceDiscoveryTest.java#L10) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/RamanujanRecurrenceDiscoveryTest.java | class RamanujanRecurrenceDiscoveryTest { -->
