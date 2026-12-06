@@ -1,0 +1,121 @@
+"""Fit one solver on a directory of anonymous numeric matrices, with a wall limit on one core."""
+import argparse
+import csv
+import hashlib
+import os
+import queue
+import signal
+import subprocess
+import struct
+import tempfile
+import sys
+import threading
+import time
+from pathlib import Path
+
+
+class Worker:
+    def __init__(self, command):
+        self.start = time.monotonic()
+        self.process = subprocess.Popen(command, text=True, bufsize=1, stdin=subprocess.PIPE,
+                                        stdout=subprocess.PIPE, start_new_session=True)
+        self.messages = queue.Queue()
+        threading.Thread(target=self.read, daemon=True).start()
+        try:
+            if self.next(900) != "READY":
+                raise RuntimeError("worker did not initialize")
+        except BaseException:
+            self.close()
+            raise
+        self.startup = time.monotonic() - self.start
+
+    def read(self):
+        for line in self.process.stdout:
+            if line.startswith("ERBENCH\t"):
+                self.messages.put(line.rstrip("\n").split("\t", 1)[1])
+        self.messages.put(None)
+
+    def next(self, timeout):
+        message = self.messages.get(timeout=timeout)
+        if message is None:
+            raise RuntimeError("worker exited")
+        return message
+
+    def solve(self, path, seconds):
+        self.process.stdin.write(str(path.resolve()) + "\n")
+        self.process.stdin.flush()
+        return self.next(seconds)
+
+    def close(self):
+        if self.process.poll() is None:
+            os.killpg(self.process.pid, signal.SIGKILL)
+        self.process.wait()
+        self.process.stdin.close()
+        self.process.stdout.close()
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("train", type=Path)
+    p.add_argument("output", type=Path)
+    p.add_argument("solver", choices=("baseline", "joint", "pysr", "udfs"))
+    p.add_argument("--java-classpath", help="include SDK test-classes and reactor classes")
+    p.add_argument("--seconds", type=float, default=45)
+    p.add_argument("--core", type=int, default=min(os.sched_getaffinity(0)))
+    args = p.parse_args()
+    if args.seconds <= 0:
+        p.error("positive time limit required")
+    os.sched_setaffinity(0, {args.core})
+    for name in ["OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "JULIA_NUM_THREADS"]:
+        os.environ[name] = "1"
+    if args.solver in ("pysr", "udfs"):
+        cmd = [sys.executable, str(Path(__file__).with_name("external.py")), args.solver]
+    else:
+        if not args.java_classpath:
+            p.error("Java solver requires --java-classpath")
+        cmd = ["java", "-XX:ActiveProcessorCount=1", "-Xmx768m", "-cp", args.java_classpath,
+               "de.regelsuche.sdk.discovery.ErbenchRegressor", args.solver]
+    paths = sorted(args.train.glob("*.bin"))
+    if not paths:
+        p.error("no training matrices")
+    worker = None
+    warm = tempfile.NamedTemporaryFile(prefix="erbench-startup-", suffix=".bin", delete=False)
+    with warm:
+        warm.write(struct.pack(">ii", 64, 2))
+        for i in range(64):
+            a, b = i / 63., ((17 * i) % 64) / 63.
+            warm.write(struct.pack(">ddd", a, b, a + b))
+    try:
+        with args.output.open("x", newline="") as stream:
+            out = csv.writer(stream, delimiter="\t", lineterminator="\n")
+            out.writerow(["id", "train_sha256", "solver", "status", "startup_seconds", "fit_seconds", "expression"])
+            for path in paths:
+                startup = 0
+                if worker is None:
+                    worker = Worker(cmd)
+                    warmup = worker.solve(Path(warm.name), 300)
+                    if not warmup or warmup == "FIT_ERROR":
+                        raise RuntimeError("solver failed the initialization fit; verify the installation")
+                    startup = time.monotonic() - worker.start
+                start = time.monotonic()
+                try:
+                    model = worker.solve(path, args.seconds)
+                    status = "ok" if model else "abstain"
+                    if model == "FIT_ERROR":
+                        status, model = "error", ""
+                except (queue.Empty, BrokenPipeError, RuntimeError) as err:
+                    status = "timeout" if isinstance(err, queue.Empty) else "error"
+                    model = ""
+                    worker.close()
+                    worker = None
+                out.writerow([path.stem, hashlib.sha256(path.read_bytes()).hexdigest(), args.solver,
+                              status, round(startup, 6), round(time.monotonic()-start, 6), model])
+                stream.flush()
+    finally:
+        Path(warm.name).unlink(missing_ok=True)
+        if worker is not None:
+            worker.close()
+
+
+if __name__ == "__main__":
+    main()

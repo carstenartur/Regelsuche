@@ -43,6 +43,15 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - [`ModulatedHarmonicSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ModulatedHarmonicSearch.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ModulatedHarmonicSearch.java | final class ModulatedHarmonicSearch { -->
 - [`ModulatedHarmonicFit.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ModulatedHarmonicFit.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ModulatedHarmonicFit.java | final class ModulatedHarmonicFit { -->
 
+## Gemeinsame Koordinatenpaare und rational angepasste Gesetze
+
+- **Hypothese.** Ein Paar gemeinsam nützlicher Koordinaten kann trotz schwacher Einzelkorrelationen wiedergefunden werden. Kleine Brüche können eine numerisch gute Formel zu einer exakten Identität machen.
+- **Umsetzungsstand.** Die zuschaltbare SDK-Suche behält das gierige Portfolio bei, prüft zusätzliche Paare und gemeinsam verwendete Zwischenterme. Sie bindet kleine rationale Koeffizienten auf dem Anpassungsfold, schätzt verbleibende Parameter neu und prüft beide internen Validierungsgruppen.
+- **Befund.** In acht öffentlichen ERBench-Strukturfamilien mit zwei Ziehungen steigt die offizielle symbolische Recovery gegenüber dem bisherigen Koordinatenprofil von 0/16 auf 2/16. Beide zusätzlichen Identitäten stammen von derselben Familie. Beide Profile bestehen vier numerische Extrapolationen. [Einzelwerte, Vergleichsverfahren und Reproduktion](erbench/README.md).
+- **Folgerung.** Ein Vorteil für eine einzelne Familie rechtfertigt die weitere Erprobung auf zusätzlichen vorab festgelegten Familien. Die Erweiterung bleibt zuschaltbar.
+
+- [`RationalCoordinateFit.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RationalCoordinateFit.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RationalCoordinateFit.java | final class RationalCoordinateFit { -->
+
 ## Budgetierte Suche nach Koordinaten unter Potenzen, Wurzeln und Quotienten
 
 - **Hypothese.** Eine arithmetische Zwischenkoordinate kann gemeinsam mit einer äußeren Funktion und einem messbaren Vorfaktor neue Gesetze erklären.
