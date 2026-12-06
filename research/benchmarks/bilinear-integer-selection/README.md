@@ -41,3 +41,25 @@ Die Tabelle zeigt die JMH-Zeit pro Aufruf in ns (Mittelwert ± 99,9-%-Fehlerhalb
 Bei der Faltung mit 256 Bit stellt die Auswahl die niedrige Allokation des direkten Verfahrens wieder her. Mit 8192 Bit lag ihr Zeitmittel 22 % unter der direkten Formel. Alle drei ausgewählten Fork-Mittel (64.743, 64.151 und 65.153 ns) lagen unter den direkten (88.057, 80.033 und 80.792 ns). Die Fehlerintervalle der ausgewählten und der früheren Drei-Produkt-Fassung überschneiden sich. Die große Faltung zeigt zudem, dass interne temporäre Daten einer JVM-Multiplikation die gemessene Allokation erheblich beeinflussen können.
 
 Für die Feldrechnung wählt das Rechenkostenmodell drei Produkte. Die Wahl spart 88 B/Aufruf gegenüber dem früheren Ersttreffer und verwendet 160 B mehr als die direkte Formel. Ein Laufzeitvorteil gegenüber den vier direkten Produkten ist bei 381 Bit nicht belegt. Eine Änderung an einem Bibliotheksaufrufer würde eine separate End-to-End-Messung erfordern.
+
+## Wählt der kanonische Platzbedarf einen günstigen Java-Rechenweg?
+
+Für jeden Fall vergleichen wir die vom SDK bereitgestellte direkte und die nach Rechenkosten gewählte Ausgabeberechnung. Die Java-Pläne werden über ihre Slots in Ausdrücke übersetzt. Alle Ausgaben bilden gemeinsam einen geordneten Wurzelknoten. Dadurch werden auch zwischen den Ausgaben geteilte Werte einmal gezählt. Die Auswahl verwendet die geringere Anzahl Bytes der kanonischen Darstellung. Gleiche Größen bleiben ein Gleichstand. Der wiedererzeugte Java-Quelltext der vier ausgewählten Pläne stimmt byteweise mit der oben gemessenen JMH-Fassung überein.
+
+| Aufgabe | Kanonische Bytes direkt / Auswahl | Folge der Größenwahl für die gemessene Java-Allokation pro Aufruf |
+|---|---:|---|
+| Faltung 256 Bit | 242 / 242 | Gleicher Plan und 658 B in beiden Armen |
+| Faltung 2048 Bit | 242 / 290 | Direkt spart 1.288 B, sein Zeitmittel liegt höher |
+| Faltung 8192 Bit | 242 / 290 | Direkt allokiert 58.337 B mehr, sein Zeitmittel liegt ebenfalls höher |
+| Bouncy Castle Fp2, 381 Bit | 258 / 306 | Direkt spart 160 B, die Zeitintervalle überlappen |
+
+Damit ist die Darstellungsgröße allein als allgemeine Laufzeit- oder Allokationsregel ungeeignet. Die Ein- und Ausgabebreite entscheidet wesentlich über die Kosten der einzelnen BigInteger-Operationen. Für die beiden großen Faltungen sind sogar die beiden gemessenen Darstellungsgrößen identisch, während die Allokationsentscheidung wechselt. Der Größenvergleich ist neu erhoben. Die Zeit- und Allokationsdaten stammen aus den eingangs beschriebenen JMH-Forks mit identischen Rechenkernen. Die Messung umfasst den Bouncy-Castle-Feldkern und drei Faltungsaufgaben.
+
+JDK 25 und Maven, aus dem Repository-Stamm (bei abweichendem Maven-Cache `MAVEN_REPO_LOCAL` setzen):
+
+```sh
+mvn -pl regelsuche-discovery,regelsuche-optimization-sdk -am compile
+bash research/benchmarks/bilinear-integer-selection/footprint.sh
+```
+
+[Alle Knoten- und Bytezähler](footprint.tsv) · [Unabhängige JMH-Rohdaten](results.json.gz)

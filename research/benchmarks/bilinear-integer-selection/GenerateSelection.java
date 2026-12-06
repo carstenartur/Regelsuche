@@ -1,6 +1,7 @@
 package transfer;
 
 import de.regelsuche.math.algorithms.algebra.BilinearIntegerSchedule;
+import de.regelsuche.math.algorithms.algebra.BilinearIntegerPortfolio;
 import de.regelsuche.math.algorithms.algebra.BilinearProgram;
 import de.regelsuche.scalar.ExactRational;
 import de.regelsuche.sdk.optimization.CancellationToken;
@@ -22,16 +23,21 @@ public final class GenerateSelection {
     private GenerateSelection() {}
 
     public static void main(String[] args) throws Exception {
-        var convolution = new BilinearProgram.Tensor(2, 2,
-            List.of(row(1, 0, 0, 0), row(0, 1, 1, 0), row(0, 0, 0, 1)));
-        var complex = new BilinearProgram.Tensor(2, 2,
-            List.of(row(1, 0, 0, -1), row(0, 1, 1, 0)));
         var source = new StringBuilder("package transfer;\nimport java.math.BigInteger;\nfinal class Selected {\n");
         for (int bits : List.of(256, 2048, 8192)) {
-            append(source, "convolution" + bits, bits, convolution);
+            append(source, "convolution" + bits, bits, convolution());
         }
-        append(source, "fp2", 381, complex);
+        append(source, "fp2", 381, complex());
         Files.writeString(Path.of(args[0]), source.append("}\n"), StandardCharsets.UTF_8);
+    }
+
+    static BilinearProgram.Tensor convolution() {
+        return new BilinearProgram.Tensor(2, 2,
+            List.of(row(1, 0, 0, 0), row(0, 1, 1, 0), row(0, 0, 0, 1)));
+    }
+
+    static BilinearProgram.Tensor complex() {
+        return new BilinearProgram.Tensor(2, 2, List.of(row(1, 0, 0, -1), row(0, 1, 1, 0)));
     }
 
     private static List<ExactRational> row(long... values) {
@@ -39,9 +45,7 @@ public final class GenerateSelection {
     }
 
     private static void append(StringBuilder source, String name, int bits, BilinearProgram.Tensor tensor) {
-        var sizes = List.of(bits, bits);
-        var profile = new BilinearIntegerSchedule.Profile(sizes, sizes);
-        var result = BilinearProgramSdk.selectInteger(tensor, 4, 5000, profile, BUDGET, CancellationToken.NONE);
+        var result = search(bits, tensor);
         var selection = result.value().orElseThrow(() -> new IllegalStateException(name + ": " + result.reason()));
         var plan = selection.selected().schedule();
         System.out.printf("%s work=%d complete=%s subsets=%d verified=%d%nselected=%s%ndirect=%s%n",
@@ -75,6 +79,12 @@ public final class GenerateSelection {
         var outputs = new StringJoiner(", ", "        return new BigInteger[] {", "};\n    }\n");
         for (int output : plan.outputs()) outputs.add(slot(output, tensor));
         source.append(outputs);
+    }
+
+    static BilinearProgram.Result<BilinearIntegerPortfolio.Selection> search(int bits, BilinearProgram.Tensor tensor) {
+        var sizes = List.of(bits, bits);
+        var profile = new BilinearIntegerSchedule.Profile(sizes, sizes);
+        return BilinearProgramSdk.selectInteger(tensor, 4, 5000, profile, BUDGET, CancellationToken.NONE);
     }
 
     private static String slot(int i, BilinearProgram.Tensor tensor) {
