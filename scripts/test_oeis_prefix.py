@@ -44,7 +44,8 @@ class OeisPrefixTest(unittest.TestCase):
             location.mkdir(parents=True)
             entry = location / "A000001.seq"
             entry.write_text("%S A000001 1,-2,\n%T A000001 3,4\n%O A000001 -1,2\n")
-            git("add", "seq")
+            (root / ".gitattributes").write_text("seq/** export-ignore\n")
+            git("add", "seq", ".gitattributes")
             git("-c", "user.name=Local", "-c", "user.email=local@example.invalid", "commit", "-qm", "snapshot")
             revision = git("rev-parse", "HEAD")
             entry.write_text("uncommitted content")

@@ -1,5 +1,9 @@
 # Third Party Notices
 
+## OEIS sequence data
+
+The selected OEIS entries and their numeric derivatives in the recurrence tests and supporting analysis are provided under CC BY-SA 4.0 by the OEIS Foundation and its contributors. The source revision, original A-numbers, record hashes, transformations and affected fixture paths are described in the [OEIS panel and attribution](docs/research/oeis-recurrences/README.md). [Official repository and licence](https://github.com/oeis/oeisdata/tree/bad7b4f6390ba97a8a74ae5622c6dd7da5606216)
+
 ## Sandbox affine integral domain analysis
 
 `IntegralDomainAnalysis` in the optimization SDK incorporates the affine range
@@ -42,7 +46,3 @@ Use: mathematical identities and reimplemented declarative rewrite patterns in t
 - `sympy-rational-basic` — candidate rational expression rules, disabled by default
 
 Original code is not copied into Regelsuche unless a rule is explicitly marked `TRANSLATED_CODE`. The initial SymPy-derived rules are marked `REIMPLEMENTED_RULE`: they are declarative mathematical identities reviewed for this project, not verbatim SymPy source code.
-
-## OEIS sequence data
-
-The selected OEIS entries and their numeric derivatives in the recurrence tests and supporting analysis are provided under CC BY-SA 4.0 by the OEIS Foundation and its contributors. The source revision, original A-numbers, record hashes, transformations and affected fixture paths are described in the [OEIS panel and attribution](docs/research/oeis-recurrences/README.md). [Official repository and licence](https://github.com/oeis/oeisdata/tree/bad7b4f6390ba97a8a74ae5622c6dd7da5606216)

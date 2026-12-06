@@ -60,7 +60,18 @@ The optional command searches every contiguous alignment in the local [catalog](
 python3 scripts/oeis_prefix.py lookup --catalog docs/research/oeis-recurrences/catalog.tsv --at 0 1,1,2
 ```
 
-To regenerate the exact catalog, use a local Git repository containing the following official revision. The command reads the pinned commit directly, streams selected .seq files and writes the TSV atomically. The importer takes the first component of %O for the index and joins %S, %T and %U for the published signed terms. It excludes records tagged dead or allocated. Omit the IDs to process all sequence records and omit `--terms` to keep all listed terms. Lookup and import are separate manual commands; neither is called by the SDK or panel.
+Java SDK callers can read the same catalog through `de.regelsuche.sdk.discovery.reference.OeisSequenceIndex`. The following query reports all six alternatives at index zero. Use `Optional.empty()` to search all alignments, including overlaps.
+
+```java
+var summary = OeisSequenceIndex.find(catalogPath,
+        List.of(BigInteger.ONE, BigInteger.ONE, BigInteger.TWO),
+        Optional.of(BigInteger.ZERO),
+        hit -> System.out.println(hit.id() + " at " + hit.matchIndex() + ", source " + hit.sourceBlob()));
+```
+
+Each match also carries the official sequence offset and the declared Git revision. The return value supplies that revision and totals for rows and matches, including empty results. The reader streams one row at a time and does not store the matches. It validates the header, A-numbers, SHA syntax and exact signed decimal integers. If a later row is malformed, an `IOException` follows any matches already delivered to the callback. Validating the provenance against upstream requires the pinned source objects. The independent discovery panel calls the recurrence finder directly and never opens the lookup catalog.
+
+To regenerate the exact catalog, use a local Git repository containing the following official revision. The command streams selected .seq Git blobs from the pinned tree and writes the TSV atomically. It disables lazy network fetches, so a partial clone needs the requested trees and blobs locally. The published extract was reproduced byte for byte from those objects without the LFS supporting files. The importer takes the first component of %O for the index and joins %S, %T and %U for the published signed terms. It excludes records tagged dead or allocated. Omit the IDs to process all sequence records and omit `--terms` to keep all listed terms. Lookup and import are separate manual commands; neither is called by the SDK or panel.
 
 ```sh
 python3 scripts/oeis_prefix.py import --repo /path/to/oeisdata --revision bad7b4f6390ba97a8a74ae5622c6dd7da5606216 \

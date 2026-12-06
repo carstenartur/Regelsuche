@@ -50,6 +50,22 @@ public enum DlmfRecurrenceReference {
     public URI valueDefinition() { return valueDefinition; }
     public List<Term> terms() { return terms; }
 
+    BigInteger secondValue(BigInteger parameter) {
+        return this == CHEBYSHEV_T ? parameter : parameter.shiftLeft(1);
+    }
+
+    /** Apply the tabulated operator with the two preceding values, for a nonnegative first index. */
+    BigInteger nextValue(long firstIndex, BigInteger parameter, BigInteger first, BigInteger second) {
+        BigInteger[] factors = {BigInteger.ZERO, BigInteger.ZERO, BigInteger.ZERO};
+        var index = BigInteger.valueOf(firstIndex);
+        for (Term term : terms) {
+            BigInteger coefficient = BigInteger.valueOf(term.multiplier())
+                    .multiply(index.pow(term.indexPower())).multiply(parameter.pow(term.parameterPower()));
+            factors[term.lag()] = factors[term.lag()].add(coefficient);
+        }
+        return factors[0].multiply(first).add(factors[1].multiply(second)).negate().divide(factors[2]);
+    }
+
     /**
      * Tests coefficient equality over Z[n,x] in the SDK's primitive, sign-normalized convention.
      * Includes zero coefficients and extra monomials admitted by the candidate's bounds.

@@ -41,3 +41,27 @@ var bekannteOperatoren = Arrays.stream(DlmfRecurrenceReference.values())
 ```
 
 Der [JUnit-Versuch](../../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/DlmfPolynomialRecurrenceTest.java) erzeugt alle Referenzwerte unabhängig von den zum Vergleich verwendeten Rekurrenzzeilen mit BigInteger. Der Aufruf und alle Grenzen stehen im [Protokoll](protocol.md).
+
+## Bekannte Quellenhypothesen vor der blinden Suche prüfen
+
+Der optionale SDK-Einstieg prüft eine andere Frage: Welche benannten Familien erklären bereits die vorliegenden Zahlen und was würden sie als Nächstes vorhersagen? Erst danach führt er die gewöhnliche blinde Suche aus. Die DLMF-Hypothesen erhalten für jede nichtleere Reihe den Parameter x und deren ausdrücklich angegebenen Startindex. Die Prüfung berechnet die Folge ab den **publizierten** Anfangswerten, auch wenn die übergebenen Beobachtungen erst an einem späteren Index einsetzen.
+
+```java
+var daten = List.of(new PolynomialRecurrences.Sample(BigInteger.TWO, 0,
+        List.of(BigInteger.ONE, BigInteger.valueOf(4))));
+var grenzen = new PolynomialRecurrences.Limits(2, 1, 1, 1_000_000, 1024);
+var bericht = RegelsucheDiscovery.discoverPolynomialRecurrenceWithReferences(
+        daten, grenzen, RecurrenceReferences.Sources.dlmfOnly());
+
+var vereinbar = bericht.priorDlmfChecks().stream()
+        .filter(pruefung -> pruefung.status() == RecurrenceReferences.Status.CONSISTENT)
+        .toList();
+```
+
+Bei x=2 erklären sowohl die skalierten Legendre-Polynome als auch die Hermite-Polynome das Präfix 1,4. Für Index 2 sagen sie **22 beziehungsweise 14** voraus. Die API liefert beide Einträge mit Herkunft und Anzahl der verglichenen Werte. Die blinde Suche liefert bei diesen zwei Beobachtungen `NO_MATCH`. Für das ebenso kurze Präfix 1,2 bleibt von den drei benannten Referenzen nur Tschebyscheff übrig. Dessen bedingte Folgeprognose lautet 7.
+
+- `priorDlmfChecks()` liefert für jede aktivierte Familie den Vergleich mit allen gegebenen Reihen. Eine Abweichung genügt für `CONTRADICTED`. `CONSISTENT` erfordert Übereinstimmung mit jeder Beobachtung und eine errechnete nächste Prognose je nichtleerer Reihe. Leere Eingaben, negative Indizes und erschöpfte Rechengrenzen haben eigene Statuswerte. Je Familie gilt eine eigene Obergrenze von `maximumWork` erzeugten Folgengliedern einschließlich der Vorhersage und `maximumBits` für den Betrag des Parameters und der erzeugten Werte.
+- `blind()` enthält das Ergebnis desselben Kernaufrufs wie `discoverPolynomialRecurrence`. Die Suche erhält ausschließlich Beobachtungen und ihre bisherigen Grenzen. `matchingOperators()` vergleicht erst den gewählten Operator exakt gegen den lokalen DLMF-Katalog. Ein Gleichstand zwischen Quellenhypothesen hat keinen Einfluss auf diese Wahl.
+- Für einen OEIS-Abgleich wird ein lokaler TSV-Pfad ausdrücklich übergeben, etwa mit `new RecurrenceReferences.Sources(true, Optional.of(katalogPfad), treffer -> ...)`. Jeder Treffer wird während des Lesens an den Callback gemeldet und der Position der Eingabereihe zugeordnet. Der Vergleich verlangt genau den angegebenen Startindex. `oeisScans()` enthält den gelesenen Katalogstand sowie die Eintrags- und Trefferzahl je nichtleerer Reihe. Ein numerischer Teilfolgentreffer identifiziert eine Quellenhypothese. Die Option `false` im ersten Argument aktiviert nur OEIS. [TSV-Format und Katalog](../oeis-recurrences/README.md)
+
+Der Aufruf greift auf keinerlei Netzquelle zu. DLMF umfasst die drei oben dokumentierten Familien. OEIS umfasst die Einträge und Folgenglieder der ausdrücklich ausgewählten Datei. Der [SDK-Test zum Quellenmodus](../../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/RecurrenceReferenceModeTest.java) vergleicht die blinde Wahl einschließlich Arbeitseinheiten, Modellgraden und sämtlichen Koeffizienten.

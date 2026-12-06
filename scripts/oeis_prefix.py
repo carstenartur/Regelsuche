@@ -9,7 +9,6 @@ from pathlib import Path
 import re
 import subprocess
 import sys
-import tarfile
 import tempfile
 
 ID = re.compile(r"A[0-9]{6}")
@@ -66,7 +65,7 @@ def read_catalog(stream):
         yield row["id"], int(row["offset"]), integers(row["terms"])
 
 
-def import_archive(repo, revision, ids, term_count, stream):
+def import_catalog(repo, revision, ids, term_count, stream):
     if not SHA.fullmatch(revision):
         raise ValueError("pass the full lowercase Git commit SHA")
     if term_count is not None and term_count < 1:
@@ -74,21 +73,36 @@ def import_archive(repo, revision, ids, term_count, stream):
     if any(not ID.fullmatch(identifier) for identifier in ids):
         raise ValueError("invalid OEIS identifier")
     paths = [f"seq/{s[:4]}/{s}.seq" for s in sorted(set(ids))] or ["seq"]
-    command = ["git", "-C", str(repo), "archive", "--format=tar", revision, "--", *paths]
+    git = ["git", "-C", str(repo)]
     writer = header(stream, revision)
-    with subprocess.Popen(command, stdout=subprocess.PIPE) as process:
-        with contextlib.closing(process.stdout), tarfile.open(fileobj=process.stdout, mode="r|") as archive:
-            for member in archive:
-                name = Path(member.name)
-                if member.isfile() and name.suffix == ".seq" and ID.fullmatch(name.stem):
-                    row = published_row(name.stem, archive.extractfile(member).read(), term_count)
-                    if row is not None:
-                        writer.writerow(row)
-                # Streaming archives on Python <3.13 otherwise retain every TarInfo.
-                archive.members.clear()
-        result = process.wait()
-        if result != 0:
-            raise ValueError(f"git archive failed with status {result}")
+    env = dict(os.environ, GIT_NO_LAZY_FETCH="1", GIT_ALLOW_PROTOCOL="")
+    seen = set()
+    with subprocess.Popen([*git, "ls-tree", "-r", revision, "--", *paths], stdout=subprocess.PIPE, env=env) as tree, \
+            subprocess.Popen([*git, "cat-file", "--batch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=env) as objects:
+        with contextlib.closing(tree.stdout), contextlib.closing(objects.stdin), contextlib.closing(objects.stdout):
+            for line in tree.stdout:
+                metadata, raw_path = line.rstrip(b"\n").split(b"\t", 1)
+                name = Path(os.fsdecode(raw_path))
+                if name.suffix != ".seq" or not ID.fullmatch(name.stem):
+                    continue
+                oid = metadata.split()[-1]
+                objects.stdin.write(oid + b"\n")
+                objects.stdin.flush()
+                info = objects.stdout.readline().split()
+                if len(info) != 3 or info[:2] != [oid, b"blob"]:
+                    raise ValueError(f"missing local OEIS blob for {name.stem}")
+                content = objects.stdout.read(int(info[2]))
+                if objects.stdout.read(1) != b"\n":
+                    raise ValueError(f"incomplete Git object for {name.stem}")
+                row = published_row(name.stem, content, term_count)
+                if row is not None:
+                    writer.writerow(row)
+                if ids:
+                    seen.add(name.stem)
+        if tree.wait() != 0 or objects.wait() != 0:
+            raise ValueError("could not read the local OEIS Git revision")
+    if set(ids) != seen:
+        raise ValueError("missing entries: " + ", ".join(sorted(set(ids) - seen)))
 
 
 def matches(rows, query, index):
@@ -124,7 +138,7 @@ def main():
                                      encoding="utf-8", newline="") as output:
         temporary = Path(output.name)
         try:
-            import_archive(args.repo, args.revision, args.ids, args.terms, output)
+            import_catalog(args.repo, args.revision, args.ids, args.terms, output)
             output.close()
             os.replace(temporary, args.output)
         finally:
@@ -134,5 +148,5 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (ValueError, OSError, tarfile.TarError) as error:
+    except (ValueError, OSError) as error:
         sys.exit(str(error))
