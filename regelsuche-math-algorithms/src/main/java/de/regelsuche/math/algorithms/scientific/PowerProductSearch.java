@@ -111,6 +111,55 @@ final class PowerProductSearch {
 
     private record ScreenedFactor(Factor factor, double loss, int complexity) {}
 
+    /** Fits exponents on input coordinates, an inner arithmetic coordinate and the proposed nonlinear
+     * factor. The direct product is an executable formula, so it also participates in plan search. */
+    static void fitNestedFactor(double[][] x, double[] y, ScientificFormula base, ScientificFormula factor,
+                                List<EquationModel> models) {
+        var columns = new ArrayList<Column>();
+        var formulas = new ArrayList<ScientificFormula>();
+        for (int i = 0; i < x[0].length; i++) addFormula(columns, formulas, ScientificFormula.input(i), x);
+        addFormula(columns, formulas, base, x);
+        if (!addFormula(columns, formulas, factor, x)) return;
+        var powers = fitPowers(columns, y);
+        if (powers == null || powers[powers.length - 1] == 0) return;
+        double coefficient = nestedScale(columns, powers, y);
+        if (!Double.isFinite(coefficient)) {
+            // Measurement rounding can put an integer exponent just outside its real domain on
+            // a sign-changing base. Try the existing simple-power restriction as a new hypothesis.
+            powers = Arrays.stream(powers).map(p -> simplePower(p, 0.002)).toArray();
+            if (powers[powers.length - 1] == 0) return;
+            coefficient = nestedScale(columns, powers, y);
+        }
+        if (!Double.isFinite(coefficient) || coefficient == 0) return;
+        var result = ScientificFormula.literal(coefficient);
+        int parameters = 1;
+        for (int i = 0; i < powers.length; i++) {
+            if (powers[i] == 0) continue;
+            var term = formulas.get(i);
+            if (powers[i] != 1) term = term.pow(ScientificFormula.literal(powers[i]));
+            if (!isDiscretePower(powers[i])) parameters++;
+            result = result.multiply(term);
+        }
+        NestedArgumentSearch.add(models, result, parameters);
+    }
+
+    private static double nestedScale(List<Column> columns, double[] powers, double[] y) {
+        int[] parity = new int[powers.length];
+        for (int i = 0; i < parity.length; i++) {
+            parity[i] = powers[i] == Math.rint(powers[i]) ? (int) Math.abs(powers[i]) & 1 : -1;
+        }
+        return signedCoefficient(columns, powers, parity, y);
+    }
+
+    private static boolean addFormula(List<Column> columns, List<ScientificFormula> formulas,
+                                      ScientificFormula formula, double[][] x) {
+        var column = new Column(new Factor(formula.expression(), 1 + formula.operationCount(), formula), x);
+        if (!column.variesInMagnitude()) return false;
+        columns.add(column);
+        formulas.add(formula);
+        return true;
+    }
+
     private static List<Column> rawColumns(double[][] x, int excluded) {
         List<Column> inputs = new ArrayList<>();
         for (int i = 0; i < x[0].length; i++) {

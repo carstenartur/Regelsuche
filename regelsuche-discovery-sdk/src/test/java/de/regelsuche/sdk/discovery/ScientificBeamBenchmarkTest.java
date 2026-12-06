@@ -83,6 +83,14 @@ class ScientificBeamBenchmarkTest {
                 Path.of(System.getProperty("scientificExponentOutput", "target/scientific-exponents")), "exponents");
     }
 
+    @Test
+    @EnabledIfSystemProperty(named = "scientificExpressionData", matches = ".+")
+    void comparesNestedArgumentsAndResidualsAgainstThePreviousBroadPortfolio() throws IOException {
+        var before = publishedCoupledPortfolio().withJointFrequencies().withConditionFrequencyLaws();
+        compareFrozenPortfolios(draws("scientificExpressionData"), before, EquationSearchOptions.broadSearch(),
+                Path.of(System.getProperty("scientificExpressionOutput", "target/scientific-expressions")), "composed");
+    }
+
     private static EquationSearchOptions dynamicPortfolio() {
         return EquationSearchOptions.standard().withForwardSearch(10, 1e-12, 3)
                 .withOuterFunctions().withDynamicSignalDiagnostics();

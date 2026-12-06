@@ -347,6 +347,22 @@ double vorhersageMitHintergrund = modell.predict(neueMessung);
 
 Die Initialisierung verwendet auf erkannten regelmäßigen Rastern eine FFT und behält die ursprünglichen Zeitkoordinaten bei. Fehlende Messungen haben Gewicht null. Für unregelmäßige Messungen verwendet sie die tatsächlichen Zeitpunkte. Frequenzen und Sinus-/Kosinuskoeffizienten werden anschließend gemeinsam auf den Anpassungszeilen geschätzt. Die Modellkandidaten treten in der üblichen Validierung gegen frühere Modelle an. Falls mehrere Aufnahmen vorliegen, hält der SDK-Aufruf mit `seriesIds` ganze Messreihen in den internen Validierungsgruppen zusammen.
 
+### Eine entdeckte Formel mit neuen Messungen verfeinern
+
+Die breite Suche kann Summen, Differenzen, Produkte und Quotienten von Messspalten als Argumente elementarer Funktionen erproben. Für das Modell mit dem kleinsten relativen Validierungsfehler prüft sie auch Varianten mit einfachen Konstanten. Bei Modellen unterschiedlicher Komplexität untersucht sie, ob ein zusätzlicher Term das vorzeichenbehaftete Residuum erklärt. Jede vollständige Formel wird wieder in der ursprünglichen Zielgröße bewertet. Die einzelnen Quellen sind über `withNestedArguments()`, `withSimpleConstants()` und `withResidualRefinement()` zuschaltbar.
+
+Eine bereits gefundene Formel lässt sich dem SDK direkt übergeben. Der folgende Aufruf übernimmt die eingefrorene Ausgangsformel und passt Korrekturen auf frischen Kalibrierdaten an. Die Eingabespalten müssen dieselbe Reihenfolge, Bedeutung und Einheit haben wie bei der ursprünglichen Suche.
+
+```java
+var basis = ersterLauf.relativeErrorSelection().orElseThrow().model();
+var vergleich = RegelsucheDiscovery.refineEquation(basis, kalibrierEingaenge, kalibrierZiele);
+var gewaehlt = vergleich.relativeErrorSelection().orElseThrow().model();
+var auswerten = RegelsucheDiscovery.prepareEquation(gewaehlt).newEvaluator();
+double vorhersage = auswerten.applyAsDouble(naechsteMessung);
+```
+
+Bei zusammengehörigen Messreihen akzeptiert `refineEquation` die Serien-IDs als viertes Argument. Das SDK trennt Anpassung und Validierung auf den neuen Kalibrierdaten. Ein weiterer, späterer Datenblock eignet sich für die unabhängige Erfolgskontrolle. Bei einem eingehenden Strom kann derselbe vorbereitete Auswerter bis zur nächsten Modellentscheidung Messwert, Vorhersage und Differenz liefern.
+
 ### Ein Frequenzgesetz über mehrere Versuchsbedingungen suchen
 
 Jede Trainingszeile enthält die Zeit und die gemessenen oder eingestellten Größen derselben Beobachtung. Eine Serien-ID bezeichnet einen zusammenhängenden Versuch. Innerhalb eines Versuchs variiert die Zeitspalte, die anderen Spalten enthalten konstante Einstellungen. Die Spaltenreihenfolge ist frei. Bei der internen Prüfung bleiben Wiederholungen derselben Einstellung zusammen.

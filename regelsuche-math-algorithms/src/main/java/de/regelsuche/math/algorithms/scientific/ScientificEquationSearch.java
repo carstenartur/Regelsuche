@@ -81,6 +81,18 @@ public final class ScientificEquationSearch {
 
     private static EquationSearchResult discoverInternal(double[][] measurements, double[] targets, long[] seriesIds,
                                                          EquationSearchOptions options) {
+        return discoverInternal(measurements, targets, seriesIds, options, null);
+    }
+
+    /** Tests a frozen source model and its residual corrections on fresh measurements in the same column order. */
+    public static EquationSearchResult refineEquation(EquationModel source, double[][] measurements, double[] targets,
+                                                       long[] seriesIds) {
+        return discoverInternal(measurements, targets, seriesIds, EquationSearchOptions.broadSearch(),
+                Objects.requireNonNull(source, "source"));
+    }
+
+    private static EquationSearchResult discoverInternal(double[][] measurements, double[] targets, long[] seriesIds,
+                                                         EquationSearchOptions options, EquationModel source) {
         int features = validateMeasurements(measurements, targets, seriesIds, options);
         int[] sampled = sampleRows(measurements, targets, seriesIds, features);
         int sampleSize = sampled.length;
@@ -127,8 +139,22 @@ public final class ScientificEquationSearch {
         if (structures.contains(EquationSearchOptions.Structure.FACTORED_RESPONSES)) {
             candidates.addAll(FactoredResponseSearch.fit(fitX, fitY));
         }
+        if (structures.contains(EquationSearchOptions.Structure.NESTED_ARGUMENTS)) {
+            candidates.addAll(NestedArgumentSearch.fit(fitX, fitY));
+        }
         if (structures.contains(EquationSearchOptions.Structure.SIMPLE_EXPONENTS)) {
             candidates.addAll(PowerProductSearch.fitSimplePowers(fitX, fitY));
+        }
+        if (source != null) {
+            try {
+                source.predict(fitX[0]);
+            } catch (IndexOutOfBoundsException e) {
+                throw new IllegalArgumentException("frozen model cannot evaluate the supplied " + features + " feature columns", e);
+            }
+            candidates.add(source);
+        }
+        if (structures.contains(EquationSearchOptions.Structure.RESIDUAL_REFINEMENT)) {
+            candidates.addAll(ResidualEquationSearch.fit(fitX, fitY, candidates, source));
         }
         var ranked = ModelValidation.rank(candidates, x, y, folds[1], folds[2]);
         var simple = structures.contains(EquationSearchOptions.Structure.SIMPLE_CONSTANTS)

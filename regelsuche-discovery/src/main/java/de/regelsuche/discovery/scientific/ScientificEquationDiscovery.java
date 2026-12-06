@@ -1,5 +1,6 @@
 package de.regelsuche.discovery.scientific;
 
+import de.regelsuche.math.algorithms.scientific.EquationModel;
 import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
 import de.regelsuche.math.algorithms.scientific.EquationSearchResult;
 import de.regelsuche.math.algorithms.scientific.FrequencyLawResult;
@@ -40,6 +41,12 @@ public final class ScientificEquationDiscovery {
     public static EquationSearchResult discoverWithOptions(double[][] measurements, double[] targets,
             long[] seriesIds, EquationSearchOptions options) {
         return ScientificEquationSearch.discoverWithOptions(measurements, targets, seriesIds, options);
+    }
+
+    /** Competes a frozen model and its data-fitted residual corrections with fresh hypotheses. */
+    public static EquationSearchResult refineEquation(EquationModel source, double[][] measurements,
+            double[] targets, long[] seriesIds) {
+        return ScientificEquationSearch.refineEquation(source, measurements, targets, seriesIds);
     }
 
     /** Includes signed roots and squares of additive models as competing hypotheses. */

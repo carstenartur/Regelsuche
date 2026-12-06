@@ -30,7 +30,7 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
     }
 
     /** Additional multivariable structures explored on the same fitting fold as the other candidates. */
-    public enum Structure { COUPLED_TERMS, IMPLICIT_POWER_RELATIONS, FACTORED_RESPONSES, SIMPLE_EXPONENTS, JOINT_FREQUENCIES, CONDITION_FREQUENCY_LAWS, SIMPLE_CONSTANTS }
+    public enum Structure { COUPLED_TERMS, IMPLICIT_POWER_RELATIONS, FACTORED_RESPONSES, SIMPLE_EXPONENTS, JOINT_FREQUENCIES, CONDITION_FREQUENCY_LAWS, SIMPLE_CONSTANTS, NESTED_ARGUMENTS, RESIDUAL_REFINEMENT }
 
     public EquationSearchOptions(boolean outputPowers, boolean separableConstraints,
                                  Optional<EquationSearchResult> prior, Optional<ForwardSearch> forwardSearch,
@@ -54,7 +54,8 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
     public static EquationSearchOptions broadSearch() {
         return standard().withForwardSearch(10, 1e-12, 3).withOuterFunctions()
                 .withDynamicSignalDiagnostics().withCoupledTerms().withImplicitPowerRelations()
-                .withFactoredResponses().withSimpleExponentHypotheses().withSimpleConstants().withJointFrequencies().withConditionFrequencyLaws();
+                .withFactoredResponses().withSimpleExponentHypotheses().withSimpleConstants().withJointFrequencies()
+                .withConditionFrequencyLaws().withNestedArguments().withResidualRefinement();
     }
 
     /** Fits sparse linear combinations of powers and products of a coordinate with a nonlinear factor. */
@@ -94,6 +95,16 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
      */
     public EquationSearchOptions withConditionFrequencyLaws() {
         return withStructure(Structure.CONDITION_FREQUENCY_LAWS);
+    }
+
+    /** Builds arithmetic coordinates from multiple input columns and tests nonlinear responses to them. */
+    public EquationSearchOptions withNestedArguments() {
+        return withStructure(Structure.NESTED_ARGUMENTS);
+    }
+
+    /** Fits up to two correction terms to residuals of competing fit-fold predictions. */
+    public EquationSearchOptions withResidualRefinement() {
+        return withStructure(Structure.RESIDUAL_REFINEMENT);
     }
 
     private EquationSearchOptions withStructure(Structure structure) {
