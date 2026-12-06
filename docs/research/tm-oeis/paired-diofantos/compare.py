@@ -80,8 +80,8 @@ def stop(proc):
 def run(args):
     os.sched_setaffinity(0, {args.core})
     env = {**os.environ, "OPENBLAS_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OMP_NUM_THREADS": "1"}
-    cmd = ([args.java, "-XX:ActiveProcessorCount=1", "-Xmx256m", "-cp", args.classpath, "SequenceWorker"]
-           if args.arm == "sdk" else [sys.executable, str(ROOT / "dio_worker.py"), str(args.source)])
+    cmd = ([args.java, "-XX:ActiveProcessorCount=1", "-Xmx256m", "-cp", args.classpath, "SequenceWorker", args.arm]
+           if args.arm in ("sdk", "implicit") else [sys.executable, str(ROOT / "dio_worker.py"), str(args.source)])
     proc = None
     try:
         with args.output.open("x", encoding="utf-8", newline="") as stream:
@@ -121,8 +121,14 @@ def score(answers, files, output):
     rows = []
     if len(truths) != 48 or len({t['case'] for t in truths}) != 48:
         raise ValueError("expected the complete 48-case panel")
+    arms = set()
     for path in files:
-        for trial, truth in zip(read(path), truths, strict=True):
+        predictions = read(path)
+        names = {trial["arm"] for trial in predictions}
+        if len(names) != 1 or arms.intersection(names):
+            raise ValueError("duplicate or mixed arm")
+        arms.update(names)
+        for trial, truth in zip(predictions, truths, strict=True):
             if trial["case"] != truth["case"]:
                 raise ValueError("unpaired prediction")
             state = trial["state"]
@@ -130,6 +136,8 @@ def score(answers, files, output):
                 state = "exact" if truth["truth"] == trial["forecast"] else "wrong"
             rows.append([truth["identifier"], truth["case"], trial["arm"], state, truth["truth"], trial["forecast"],
                          trial["seconds"], trial["startup_seconds"]])
+    if not {"sdk", "diofantos"} <= arms or arms - {"sdk", "diofantos", "implicit"}:
+        raise ValueError("missing or unexpected arm")
     write(output, ["identifier", "case", "arm", "outcome", "truth", "forecast", "seconds", "startup_seconds"], rows)
 
 
@@ -140,7 +148,7 @@ if __name__ == "__main__":
     prep.add_argument("source", type=Path)
     prep.add_argument("directory", type=Path)
     fit = actions.add_parser("fit")
-    fit.add_argument("arm", choices=("sdk", "diofantos"))
+    fit.add_argument("arm", choices=("sdk", "diofantos", "implicit"))
     fit.add_argument("inputs", type=Path)
     fit.add_argument("output", type=Path)
     fit.add_argument("--core", type=int, required=True)
@@ -150,12 +158,12 @@ if __name__ == "__main__":
     evaluate = actions.add_parser("score")
     evaluate.add_argument("answers", type=Path)
     evaluate.add_argument("output", type=Path)
-    evaluate.add_argument("files", nargs=2, type=Path)
+    evaluate.add_argument("files", nargs="+", type=Path)
     options = parser.parse_args()
     if options.action == "prepare":
         prepare(options.source, options.directory)
     elif options.action == "fit":
-        if options.arm == "sdk" and not options.classpath or options.arm == "diofantos" and not options.source:
+        if options.arm in ("sdk", "implicit") and not options.classpath or options.arm == "diofantos" and not options.source:
             parser.error("supply --classpath for the SDK and --source for Diofantos")
         run(options)
     else:
