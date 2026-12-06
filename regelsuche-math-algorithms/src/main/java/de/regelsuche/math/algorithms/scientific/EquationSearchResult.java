@@ -9,12 +9,25 @@ public record EquationSearchResult(int featureCount, int fitRows, int interiorVa
                                   int edgeValidationRows, List<RankedEquation> ranked,
                                   Optional<MeasurementProposal> measurement, Optional<RankedEquation> parsimonious,
                                   List<CoefficientComparison> coefficientComparisons, List<ForwardStep> forwardPath,
-                                  List<ForwardStep> forwardAlternatives) {
+                                  List<ForwardStep> forwardAlternatives, Optional<RankedEquation> validatedSimpleConstants) {
     public EquationSearchResult {
         ranked = List.copyOf(ranked);
         coefficientComparisons = List.copyOf(coefficientComparisons);
         forwardPath = List.copyOf(forwardPath);
         forwardAlternatives = List.copyOf(forwardAlternatives);
+        Objects.requireNonNull(validatedSimpleConstants, "validatedSimpleConstants");
+        if (validatedSimpleConstants.isPresent() && !ranked.contains(validatedSimpleConstants.get())) {
+            throw new IllegalArgumentException("the validated constant variant must be ranked");
+        }
+    }
+
+    /** Constructs a result without a separately validated discrete parameter variant. */
+    public EquationSearchResult(int featureCount, int fitRows, int interiorValidationRows, int edgeValidationRows,
+                                List<RankedEquation> ranked, Optional<MeasurementProposal> measurement,
+                                Optional<RankedEquation> parsimonious, List<CoefficientComparison> coefficientComparisons,
+                                List<ForwardStep> forwardPath, List<ForwardStep> forwardAlternatives) {
+        this(featureCount, fitRows, interiorValidationRows, edgeValidationRows, ranked, measurement, parsimonious,
+                coefficientComparisons, forwardPath, forwardAlternatives, Optional.empty());
     }
 
     /** A stage with finite validation evidence; zero terms denotes the intercept alone. */
@@ -64,9 +77,15 @@ public record EquationSearchResult(int featureCount, int fitRows, int interiorVa
      * Chooses a hypothesis for measurements where proportional error, including small responses,
      * matters. Minimizes the worse of the two relative tail errors on held-out training rows.
      * Scores below 32 ulps of one count as numerical ties. Ties retain the existing rank.
+     * With simple constants enabled, the winner's discrete parameter variant is preferred if
+     * its worst pointwise proportional error remains compatible on each holdout separately.
      * An empty result means no candidate supplied both relative errors.
      */
     public Optional<RankedEquation> relativeErrorSelection() {
+        return validatedSimpleConstants.or(() -> lowestRelativeTail(ranked));
+    }
+
+    static Optional<RankedEquation> lowestRelativeTail(List<RankedEquation> ranked) {
         RankedEquation best = null;
         double bestScore = Double.POSITIVE_INFINITY;
         for (RankedEquation candidate : ranked) {

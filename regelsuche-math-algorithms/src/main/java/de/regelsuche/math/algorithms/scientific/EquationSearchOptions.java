@@ -30,7 +30,7 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
     }
 
     /** Additional multivariable structures explored on the same fitting fold as the other candidates. */
-    public enum Structure { COUPLED_TERMS, IMPLICIT_POWER_RELATIONS, FACTORED_RESPONSES, SIMPLE_EXPONENTS, JOINT_FREQUENCIES, CONDITION_FREQUENCY_LAWS }
+    public enum Structure { COUPLED_TERMS, IMPLICIT_POWER_RELATIONS, FACTORED_RESPONSES, SIMPLE_EXPONENTS, JOINT_FREQUENCIES, CONDITION_FREQUENCY_LAWS, SIMPLE_CONSTANTS }
 
     public EquationSearchOptions(boolean outputPowers, boolean separableConstraints,
                                  Optional<EquationSearchResult> prior, Optional<ForwardSearch> forwardSearch,
@@ -54,7 +54,7 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
     public static EquationSearchOptions broadSearch() {
         return standard().withForwardSearch(10, 1e-12, 3).withOuterFunctions()
                 .withDynamicSignalDiagnostics().withCoupledTerms().withImplicitPowerRelations()
-                .withFactoredResponses().withSimpleExponentHypotheses().withJointFrequencies().withConditionFrequencyLaws();
+                .withFactoredResponses().withSimpleExponentHypotheses().withSimpleConstants().withJointFrequencies().withConditionFrequencyLaws();
     }
 
     /** Fits sparse linear combinations of powers and products of a coordinate with a nonlinear factor. */
@@ -75,6 +75,11 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
     /** Also tests simple rational exponents close to free estimates on rounded measurements. */
     public EquationSearchOptions withSimpleExponentHypotheses() {
         return withStructure(Structure.SIMPLE_EXPONENTS);
+    }
+
+    /** Compares a discrete parameter variant of the relative winner with its freely fitted model. */
+    public EquationSearchOptions withSimpleConstants() {
+        return withStructure(Structure.SIMPLE_CONSTANTS);
     }
 
     /** Searches groups of independent oscillations together, including two modes under one spectral peak. */

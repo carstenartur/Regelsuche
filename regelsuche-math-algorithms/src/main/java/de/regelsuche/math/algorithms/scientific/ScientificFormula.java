@@ -83,12 +83,12 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
     public ScientificFormula abs() { return unary(Op.ABS); }
     public ScientificFormula sqrt() { return unary(Op.SQRT); }
 
-    private ScientificFormula unary(Op op) {
+    ScientificFormula unary(Op op) {
         return new ScientificFormula(new FunctionExpr(op.name().toLowerCase(Locale.ROOT), tree),
                 row -> op.evaluate(applyAsDouble(row), 0), Math.addExact(operations, 1), depth + 1, Math.addExact(directOperations, 1));
     }
 
-    private ScientificFormula binary(Op op, ScientificFormula right) {
+    ScientificFormula binary(Op op, ScientificFormula right) {
         Objects.requireNonNull(right, "right");
         return new ScientificFormula(new FunctionExpr(op.name().toLowerCase(Locale.ROOT), List.of(tree, right.tree)),
                 row -> op.evaluate(applyAsDouble(row), right.applyAsDouble(row)),

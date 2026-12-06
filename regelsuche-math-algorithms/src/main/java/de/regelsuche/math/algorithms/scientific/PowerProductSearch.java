@@ -128,19 +128,34 @@ final class PowerProductSearch {
     static List<EquationModel> fitShifted(double[][] x, double[] y, int feature, double shift) {
         List<Column> inputs = rawColumns(x, feature);
         boolean reflected = Arrays.stream(x).allMatch(row -> row[feature] + shift <= 0);
-        String value = "(x" + feature + (shift < 0 ? "-" : "+") + Math.abs(shift) + ")";
-        Factor shifted = reflected
-                ? new Factor("(-" + value + ")", 4, row -> -(row[feature] + shift))
-                : new Factor(value, 3, row -> row[feature] + shift);
+        Factor shifted = shiftFactor(feature, shift, reflected);
+        double unit = SimpleConstantSearch.unit(shift);
+        if (unit != shift) {
+            shifted = new Factor(shifted.text(), shifted.complexity(), shifted.value(), shiftFactor(feature, unit, reflected));
+        }
         List<EquationModel> result = new ArrayList<>(1);
         fitExtra(inputs, shifted, x, y, result, false);
         if (result.isEmpty()) return List.of();
         EquationModel fitted = result.getFirst();
-        return List.of(new EquationModel("learned_shift_power_product", fitted.expression(),
-                fitted.complexity(), fitted.fittedParameterCount() + 1, fitted.evaluator()));
+        var free = new EquationModel("learned_shift_power_product", fitted.expression(),
+                fitted.complexity(), fitted.fittedParameterCount() + 1, fitted.evaluator());
+        return List.of(SimpleConstantSearch.withVariant(free, () -> {
+            var fixed = SimpleConstantSearch.variant(fitted);
+            if (fixed == null) return null;
+            int parameters = fixed.fittedParameterCount() + (unit == shift ? 1 : 0);
+            return new EquationModel(free.family(), fixed.expression(), fixed.complexity(), parameters, fixed.evaluator());
+        }));
     }
 
-    record Factor(String text, int complexity, ToDoubleFunction<double[]> value) { }
+    private static Factor shiftFactor(int feature, double shift, boolean reflected) {
+        String value = "(x" + feature + (shift < 0 ? "-" : "+") + Math.abs(shift) + ")";
+        return reflected ? new Factor("(-" + value + ")", 4, row -> -(row[feature] + shift))
+                : new Factor(value, 3, row -> row[feature] + shift);
+    }
+
+    record Factor(String text, int complexity, ToDoubleFunction<double[]> value, Factor fixedShift) {
+        Factor(String text, int complexity, ToDoubleFunction<double[]> value) { this(text, complexity, value, null); }
+    }
 
     private record Column(Factor factor, double[] values, double[] logs) {
         Column(Factor factor, double[][] x) {
@@ -330,31 +345,57 @@ final class PowerProductSearch {
     private static EquationModel model(List<Column> columns, double[] powers, int[] parity, double coefficient,
                                        boolean composed, boolean rational) {
         List<PoweredFactor> factors = new ArrayList<>();
+        for (int c = 0; c < columns.size(); c++) {
+            if (powers[c] != 0) factors.add(new PoweredFactor(columns.get(c).factor, powers[c], parity[c]));
+        }
+        var raw = product(factors, coefficient, composed, rational, false);
+        // Keep only compact factors in the returned predictor, never the training columns.
+        return SimpleConstantSearch.withVariant(raw, () -> bind(factors, coefficient, composed, rational));
+    }
+
+    private static EquationModel bind(List<PoweredFactor> factors, double coefficient, boolean composed, boolean rational) {
+        double bound = SimpleConstantSearch.unit(coefficient);
+        boolean changed = bound != coefficient;
+        var fixed = new ArrayList<PoweredFactor>();
+        for (PoweredFactor factor : factors) {
+            SmallRatio ratio = SimpleConstantSearch.exponent(factor.exponent);
+            double exponent = ratio == null ? factor.exponent : ratio.value();
+            Factor base = factor.base.fixedShift == null ? factor.base : factor.base.fixedShift;
+            changed |= exponent != factor.exponent || base != factor.base;
+            if (exponent != 0) {
+                int parity = ratio == null || exponent == factor.exponent ? factor.parity
+                        : (ratio.denominator() & 1) == 1 ? ratio.numerator() & 1 : -1;
+                fixed.add(new PoweredFactor(base, exponent, parity));
+            }
+        }
+        return changed ? product(fixed, bound, composed, rational, true) : null;
+    }
+
+    private static EquationModel product(List<PoweredFactor> factors, double coefficient, boolean composed,
+                                         boolean rational, boolean fixed) {
         StringBuilder text = new StringBuilder(Double.toString(coefficient));
         int complexity = 1;
-        int parameters = 1; // Multiplicative scale.
-        for (int c = 0; c < columns.size(); c++) {
-            if (powers[c] == 0) {
-                continue;
-            }
-            if (!isDiscretePower(powers[c])) parameters++;
-            Factor factor = columns.get(c).factor;
-            factors.add(new PoweredFactor(factor, powers[c], parity[c]));
-            int denominator = rational ? oddDenominator(powers[c]) : 0;
+        int parameters = fixed && Math.abs(coefficient) == 1 ? 0 : 1;
+        for (var power : factors) {
+            double exponent = power.exponent;
+            if (!isDiscretePower(exponent)) parameters++;
+            Factor factor = power.base;
+            int denominator = (rational || fixed && power.parity >= 0) ? oddDenominator(exponent) : 0;
             if (denominator > 1) {
-                if (parity[c] == 1) {
+                if (power.parity == 1) {
                     text.append("*sign(").append(factor.text).append(')');
                     complexity += 2 + factor.complexity;
                 }
                 text.append("*Abs(").append(factor.text).append(")**(")
-                        .append((int) Math.rint(powers[c] * denominator)).append('/').append(denominator).append(')');
+                        .append((int) Math.rint(exponent * denominator)).append('/').append(denominator).append(')');
                 complexity += 5 + factor.complexity;
                 continue;
             }
             text.append('*').append(factor.text);
             complexity += 1 + factor.complexity;
-            if (powers[c] != 1) {
-                text.append("**(").append(powers[c]).append(')');
+            if (exponent != 1) {
+                SmallRatio ratio = fixed ? SimpleConstantSearch.exponent(exponent) : null;
+                text.append("**(").append(ratio == null ? Double.toString(exponent) : ratio.expression()).append(')');
                 complexity += 2;
             }
         }

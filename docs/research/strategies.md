@@ -17,6 +17,15 @@ Bei wiederaufgenommenen Strategien bleiben frühere Befunde über ihre
 Versuchslinks auffindbar. Die [Pflegeanleitung](../documentation-conventions.md#codeverweise-im-strategien-index)
 erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
+## Einfache Konstanten in gefundenen Formeln
+
+- **Hypothese.** Ein geschätzter Parameter nahe einem einfachen Bruch kann eine kürzere Gesetzesform ergeben, wenn die Messungen beide Varianten zulassen.
+- **Umsetzungsstand.** Die breite SDK-Suche vergleicht die gebundene Variante mit der freien Formel auf zwei zurückgehaltenen Teilen der Trainingsdaten. Die freie Formel bleibt als Kandidat verfügbar.
+- **Befund.** Über vier Trainingsziehungen steigen die algebraisch bewiesenen Identitäten auf Transform von 5/6/5/7 auf 25/22/21/31. Alle 2.952 numerischen Bestehensentscheidungen auf den einzelnen Testbereichen für die reguläre und die relative Auswahl bleiben gleich. [Einzelmessungen und Reproduktion](simple-constant-discovery.md)
+- **Folgerung.** Die alternative Bindung verbessert die Gesetzeserkennung bei gleicher numerischer Aufgabenabdeckung im isolierten Versuch. Die Validierung muss messbare Abweichungen von einfachen Parametern schützen.
+
+- [`SimpleConstantSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SimpleConstantSearch.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SimpleConstantSearch.java | final class SimpleConstantSearch { -->
+
 ## Wissenschaftliche Gleichungen aus mehreren Messgrößen
 
 - **Hypothese.** Die gemeinsame Suche nach Potenzprodukten, kleinen Summen und Quotienten von Funktionen kann Messdaten aus mehreren Disziplinen erklären. Konkurrierende empirische Formeln können eine nächste Messung begründen. Zwei getrennte Variablengruppen können zusammengesetzte Modelle erklären. Eine an kleinen Zielbeträgen orientierte Auswahl könnte proportionalen Vorhersagefehler verringern. Auch wenn viele Terme zur Wahl stehen, können wenige schrittweise anhand der Residuen gewählte Glieder genügen. Mehrere konkurrierende Termmengen und eine äußere Funktion um eine gefundene Summe könnten weitere Gesetze darstellen. Wachstumsraten und Frequenzen in den Residuen könnten zusätzliche Termfamilien identifizieren.
