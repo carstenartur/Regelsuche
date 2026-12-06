@@ -10,13 +10,19 @@ import java.util.Optional;
 public final class SequenceGenerators {
     private SequenceGenerators() {}
 
-    public enum Family { DIGIT_AUTOMATON, EULER_PRODUCT, DIVISOR_FILTER, INTERLEAVED, DELAYED_LINEAR, STEP_DIFFERENCE_PRODUCT }
+    public enum Family { DIGIT_AUTOMATON, EULER_PRODUCT, DIVISOR_FILTER, INTERLEAVED, DELAYED_LINEAR, STEP_DIFFERENCE_PRODUCT, SPARSE_IMPLICIT }
     public enum Status { FOUND, NO_MATCH, LIMIT_REACHED }
 
     /** Each family and each independent forecast receives its own deterministic budget. */
     public record Limits(long maximumWork, int maximumBits, int validationTerms,
                          int maximumLinearComplexity, int maximumLinearCoefficient, int minimumLinearTrainingTerms,
-                         boolean stepDifferenceProducts) {
+                         boolean stepDifferenceProducts, boolean sparseImplicit) {
+        public Limits(long maximumWork, int maximumBits, int validationTerms, int maximumLinearComplexity,
+                int maximumLinearCoefficient, int minimumLinearTrainingTerms, boolean stepDifferenceProducts) {
+            this(maximumWork, maximumBits, validationTerms, maximumLinearComplexity, maximumLinearCoefficient,
+                    minimumLinearTrainingTerms, stepDifferenceProducts, false);
+        }
+
         public Limits(long maximumWork, int maximumBits, int validationTerms, int maximumLinearComplexity,
                 int maximumLinearCoefficient, int minimumLinearTrainingTerms) {
             this(maximumWork, maximumBits, validationTerms, maximumLinearComplexity, maximumLinearCoefficient,
@@ -34,13 +40,19 @@ public final class SequenceGenerators {
         /** Exploratory shorter prefixes can be enabled explicitly; the independent holdout still applies. */
         public Limits withMinimumLinearTrainingTerms(int count) {
             return new Limits(maximumWork, maximumBits, validationTerms, maximumLinearComplexity,
-                    maximumLinearCoefficient, count, stepDifferenceProducts);
+                    maximumLinearCoefficient, count, stepDifferenceProducts, sparseImplicit);
         }
 
         /** Search bounded products of lag differences after all existing portfolio decisions. */
         public Limits withStepDifferenceProducts() {
             return new Limits(maximumWork, maximumBits, validationTerms, maximumLinearComplexity,
-                    maximumLinearCoefficient, minimumLinearTrainingTerms, true);
+                    maximumLinearCoefficient, minimumLinearTrainingTerms, true, sparseImplicit);
+        }
+
+        /** Fit sparse quadratic lag equations and admit only unique integer continuations. */
+        public Limits withSparseImplicitRecurrences() {
+            return new Limits(maximumWork, maximumBits, validationTerms, maximumLinearComplexity,
+                    maximumLinearCoefficient, minimumLinearTrainingTerms, stepDifferenceProducts, true);
         }
 
         public Limits {
@@ -94,6 +106,10 @@ public final class SequenceGenerators {
             return law instanceof StepDifferenceProducts.Product product ? Optional.of(product.steps()) : Optional.empty();
         }
 
+        public Optional<SparseLagRecurrences.Relation> sparseImplicitRecurrence() {
+            return law instanceof SparseLagRecurrences.Candidate candidate ? Optional.of(candidate.relation()) : Optional.empty();
+        }
+
         public Family family() { return law.family(); }
         public String description() { return law.description(); }
         public long nextIndex() { return nextIndex; }
@@ -108,7 +124,7 @@ public final class SequenceGenerators {
             try {
                 budget.buffer(count);
                 var values = count == 0 ? List.<BigInteger>of() : law.generate(nextIndex, count, lastObservedValue(), budget);
-                return new Forecast(Status.FOUND, values, budget.used());
+                return new Forecast(values.size() == count ? Status.FOUND : Status.NO_MATCH, values, budget.used());
             } catch (GeneratorBudget.LimitReached limit) {
                 return new Forecast(Status.LIMIT_REACHED, List.of(), budget.used());
             }
@@ -127,6 +143,7 @@ public final class SequenceGenerators {
         Objects.requireNonNull(terms);
         Objects.requireNonNull(limits);
         var families = java.util.Arrays.stream(Family.values())
+                .filter(f -> f != Family.SPARSE_IMPLICIT || limits.sparseImplicit())
                 .filter(f -> f != Family.STEP_DIFFERENCE_PRODUCT || limits.stepDifferenceProducts()).toList();
         if (terms.size() > GeneratorBudget.MAX_BUFFER || terms.size() > limits.maximumWork()) {
             return new Result(families.stream()
@@ -147,7 +164,7 @@ public final class SequenceGenerators {
         try {
             budget.buffer(terms.size());
             for (BigInteger x : terms) budget.check(x);
-            int holdout = family == Family.DELAYED_LINEAR || family == Family.STEP_DIFFERENCE_PRODUCT ? Math.max(5, limits.validationTerms()) : limits.validationTerms();
+            int holdout = family == Family.DELAYED_LINEAR || family == Family.STEP_DIFFERENCE_PRODUCT || family == Family.SPARSE_IMPLICIT ? Math.max(5, limits.validationTerms()) : limits.validationTerms();
             int cut = terms.size() - holdout;
             int minimumTraining = family == Family.DELAYED_LINEAR ? limits.minimumLinearTrainingTerms() : 3;
             if (cut < minimumTraining) return new Attempt(family, Status.NO_MATCH, List.of(), budget.used());
@@ -158,6 +175,7 @@ public final class SequenceGenerators {
                 case DIVISOR_FILTER -> DivisorSequenceFilters.learn(training, budget);
                 case STEP_DIFFERENCE_PRODUCT -> StepDifferenceProducts.learn(firstIndex, training, budget);
                 case DELAYED_LINEAR -> DelayedLinearRecurrences.learn(firstIndex, training, limits, budget);
+                case SPARSE_IMPLICIT -> SparseLagRecurrences.learn(firstIndex, training, limits, budget);
                 case INTERLEAVED -> InterleavedSequences.learn(firstIndex, training, limits.validationTerms(), budget);
             };
             var accepted = new ArrayList<Model>();

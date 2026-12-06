@@ -6,17 +6,26 @@ import java.math.BigInteger;
 final class RecurrenceWork {
     private final long maximum;
     private final int bits;
+    private final GeneratorBudget sharedBudget;
     private long used;
 
     RecurrenceWork(PolynomialRecurrences.Limits limits) {
+        sharedBudget = null;
         maximum = limits.maximumWork();
         bits = limits.maximumBits();
+    }
+
+    RecurrenceWork(GeneratorBudget budget, int maximumBits) {
+        maximum = Long.MAX_VALUE;
+        bits = maximumBits;
+        sharedBudget = budget;
     }
 
     long used() { return used; }
 
     void charge(long amount) {
         if (amount > maximum - used || Thread.currentThread().isInterrupted()) throw new LimitReached();
+        if (sharedBudget != null) sharedBudget.spend(amount);
         used += amount;
     }
 
