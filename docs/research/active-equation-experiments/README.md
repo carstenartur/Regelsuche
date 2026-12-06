@@ -58,6 +58,21 @@ Wir haben beide Verfahren mit zwei, drei, vier und fünf gekauften Experimenten 
 
 Bei beiden Strategien erreichen dieselben 24 Testtrajektorien das Ziel bereits mit den zwei Kalibrierungen. In sechs der acht Welt-Seed-Kombinationen bestehen damit alle vier Testtrajektorien. Beim erneuten Lauf mit Budget fünf stimmen alle 64 Fehlerwerte pro Kennzahl exakt mit dem ursprünglichen Bericht überein. Die acht Trajektorien von `dark_matter` verfehlen es auf jeder Stufe. Für keine der 32 gepaarten Trajektorien erreicht die aktive Strategie das Ziel früher. Zwei ist das kleinste geprüfte Budget. Ohne weitere Messung nach der Kalibrierung erzielen beide Verfahren die gleiche Zahl von Treffern wie nach drei Zusatzexperimenten. Der kleinere Zahlenfehler in 21 Paaren bei Budget fünf reicht damit in diesem Versuch für keine zusätzliche bestandene Trajektorie. Das erste bestandene Budget lässt sich hier nachträglich auf den Testdaten bestimmen. Für eine Einsatzentscheidung zum frühzeitigen Beenden wäre ein Kriterium aus den bis dahin verfügbaren Trainingsmessungen nötig. [Alle 128 gepaarten Einzelwerte über die vier Budgets](budget-curve.tsv)
 
+## Abbruch nach einer bezahlten Bestätigung
+
+`ActiveEquationExperiments.runUntilConfirmed` ist ein optionaler Java-SDK-Aufruf für skalare Messgrößen. Eine vorhergesagte Zahl muss bei einer neu bezahlten Messung innerhalb der gewählten absoluten Toleranz liegen. Der reguläre Aufruf `run` arbeitet weiter mit dem vollständigen Budget.
+
+Der DiscoverPhysics-Adapter prüft dagegen eine ganze Trajektorie des eingefrorenen Modells mit der normierten Fehlerschwelle 0,01. Für zwei Starts, vier Welten und zwei Auswahlverfahren ergeben sich die folgenden Vergleiche mit jeweils 40 Käufen und 32 unabhängigen Testtrajektorien pro Tabellenzeile. Die externe Erfolgsschwelle beträgt 0,1. [Vorab festgelegtes Protokoll](confirmation-protocol.md) · [Alle gepaarten Fehler](confirmation.tsv)
+
+| Starts | Auswahl | Käufe bei Abbruch | Extern bestanden bei Abbruch / bei fünf Käufen | Verloren / gewonnen |
+|---|---|---:|---:|---:|
+| 2141, 9029 | gezielt | 31 | 24 / 24 | 0 / 0 |
+| 2141, 9029 | zufällig | 30 | 24 / 24 | 0 / 0 |
+| 47623, 73147 | gezielt | 32 | 24 / 25 | 1 / 0 |
+| 47623, 73147 | zufällig | 29 | 24 / 25 | 1 / 0 |
+
+Beide verlorenen Treffer stammen von Start 73147 und betreffen jeweils die zweite Testtrajektorie. In *yukawa* stieg der Fehler bei gezielter Wahl von 0,000974 auf 0,380658. In *fractional* stieg er bei zufälliger Wahl von 0,000635 auf 0,237574. Das Modell hat seine gekaufte Bestätigung jeweils bestanden, sein unabhängiger Fehler ist aber gestiegen.
+
 ## Reproduktion
 
 ```bash
@@ -80,3 +95,5 @@ done
 ```
 
 Die lokalen Python-Regressionen setzen NumPy und SciPy voraus. Sie prüfen unter anderem die Wiederentdeckung eines verschobenen harmonischen Zentrums mit unbekannter Teilchenkopplung, die exportierte Trajektorienfunktion und die Translationssymmetrie der Mehrteilchenausgabe.
+
+Zur Reproduktion der Einzelbestätigung wird `run.py` je Welt einmal ohne und einmal mit `--stop-nmse .01` auf denselben Starts aufgerufen. Die beiden Ausgabeverzeichnisse enthalten je Start und Auswahlverfahren den eingefrorenen Quelltext, die bezahlten Messungen und die separat bewerteten Testtrajektorien. `confirmation_study.py ORIGINAL_FIXED FRESH_FIXED ADAPTIVE OUTPUT.tsv` vergleicht die angeforderten Einstellungen und gemessenen Antworten paarweise.

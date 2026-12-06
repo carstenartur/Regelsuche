@@ -9,6 +9,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.OptionalDouble;
 import java.util.SplittableRandom;
 import java.util.function.ToDoubleFunction;
 
@@ -58,6 +59,27 @@ public final class ActiveEquationExperiments {
      */
     public static Result run(double[][] initialInputs, double[] initialTargets, List<Offer> menu, long budget,
                              Options options, ToDoubleFunction<Offer> observe) {
+        return acquire(initialInputs, initialTargets, menu, budget, options, observe, OptionalDouble.empty()).result();
+    }
+
+    /** A confirmed prediction refers to the last paid observation and the returned, pre-observation model. */
+    public record ConfirmationResult(Result result, OptionalDouble confirmedPrediction) {}
+
+    /**
+     * Stop on a new paid reading within the caller's absolute tolerance of a previously fitted prediction.
+     * The leading equation must also pass both training-only validation folds. One agreeing measurement
+     * is empirical evidence at the purchased setting. Unconfirmed readings participate in the next refit.
+     */
+    public static ConfirmationResult runUntilConfirmed(double[][] initialInputs, double[] initialTargets,
+            List<Offer> menu, long budget, Options options, ToDoubleFunction<Offer> observe, double tolerance) {
+        if (!Double.isFinite(tolerance) || tolerance < 0) {
+            throw new IllegalArgumentException("confirmation tolerance must be finite and nonnegative");
+        }
+        return acquire(initialInputs, initialTargets, menu, budget, options, observe, OptionalDouble.of(tolerance));
+    }
+
+    private static ConfirmationResult acquire(double[][] initialInputs, double[] initialTargets,
+            List<Offer> menu, long budget, Options options, ToDoubleFunction<Offer> observe, OptionalDouble tolerance) {
         Objects.requireNonNull(options);
         Objects.requireNonNull(observe);
         if (budget < 0 || initialInputs.length != initialTargets.length) {
@@ -104,17 +126,28 @@ public final class ActiveEquationExperiments {
             }
             Offer offer = offers.get(chosen);
             if (forecast.isEmpty()) forecast = singleForecast(equations, offer, sd, options);
+            OptionalDouble prediction = OptionalDouble.empty();
+            if (tolerance.isPresent() && !equations.ranked().isEmpty()) {
+                var leader = equations.ranked().getFirst();
+                if (Math.max(leader.interiorNmse(), leader.edgeNmse()) <= options.validationNmse) {
+                    double value = leader.model().predict(offer.inputs());
+                    if (Double.isFinite(value)) prediction = OptionalDouble.of(value);
+                }
+            }
             double observed = observe.applyAsDouble(offer);
             if (!Double.isFinite(observed)) throw new IllegalArgumentException("observation must be finite");
             rounds.add(new Round(chosen, offer.cost, observed, sd, forecast));
             remaining.remove(Integer.valueOf(chosen));
             spent += offer.cost;
+            if (prediction.isPresent() && Math.abs(observed - prediction.getAsDouble()) <= tolerance.orElseThrow()) {
+                return new ConfirmationResult(new Result(rounds, spent, equations), prediction);
+            }
             points.add(offer.inputs());
             targets.add(observed);
             noise.add(offer.inputs, observed);
             equations = fit(points, targets, options);
         }
-        return new Result(rounds, spent, equations);
+        return new ConfirmationResult(new Result(rounds, spent, equations), OptionalDouble.empty());
     }
 
     private static Optional<DiscriminatingMeasurement> singleForecast(EquationSearchResult equations, Offer offer,

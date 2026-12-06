@@ -5,6 +5,8 @@ from itertools import product
 
 import numpy as np
 
+from confirmation import confirm
+
 
 def fields(positions, probes, exponent, length):
     """All particles respond, while the last 'probes' particles do not source the field."""
@@ -105,7 +107,7 @@ def settings(rng, count):
                  measurement_times=np.linspace(0., 10., 10).tolist()) for _ in range(count)]
 
 
-def acquire(run, seed, budget, active):
+def acquire(run, seed, budget, active, stop_nmse=None):
     rng = np.random.default_rng(seed)
     initial = settings(rng, 2)
     menu = settings(rng, 16)
@@ -122,6 +124,11 @@ def acquire(run, seed, budget, active):
         index = max(range(len(menu)), key=lambda i: disagreement(menu[i])) if active else choices.integers(len(menu))
         request = menu.pop(index)
         tape.append(dict(request=request, response=run([request])[0], forecast_cv_error=laws[0].cv_error))
+        if stop_nmse is not None:
+            error = confirm(laws[0], request, tape[-1]["response"])
+            tape[-1]["prospective_nmse"] = error
+            if error is not None and error <= stop_nmse:
+                return laws[0], tape
     return discover_probes(tape)[0], tape
 
 

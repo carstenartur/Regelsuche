@@ -6,6 +6,8 @@ from pathlib import Path
 
 import numpy as np
 
+from confirmation import confirm
+
 from force_search import discover, intervals, select
 import probe_search
 
@@ -23,7 +25,7 @@ def settings(rng, count):
     return menu
 
 
-def acquire(run, seed, budget, active):
+def acquire(run, seed, budget, active, stop_nmse=None):
     """The learner receives only a sampling function. World metadata and evaluator stay with the caller."""
     rng = np.random.default_rng(seed)
     initial = settings(rng, 2)
@@ -40,6 +42,11 @@ def acquire(run, seed, budget, active):
         request = menu.pop(choice)
         response, = run([request])
         tape.append(dict(request=request, response=response, forecast_cv_error=models[0].cv_error))
+        if stop_nmse is not None:
+            error = confirm(models[0], request, response)
+            tape[-1]["prospective_nmse"] = error
+            if error is not None and error <= stop_nmse:
+                return models[0], tape
         observations.append(intervals(request, response))
     return discover(observations)[0], tape
 
@@ -67,7 +74,10 @@ def main():
     parser.add_argument("--budget", type=int, default=5)
     parser.add_argument("--noise", type=float, default=.002)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--stop-nmse", type=float, help="return the frozen model when a new paid trajectory confirms it")
     args = parser.parse_args()
+    if args.stop_nmse is not None and (not np.isfinite(args.stop_nmse) or args.stop_nmse < 0):
+        parser.error("the optional confirmation threshold must be finite and nonnegative")
     if not 2 <= args.budget <= 18 or not np.isfinite(args.noise) or args.noise < 0 or min(args.seeds) < 0:
         parser.error("budget must be 2..18, noise and seeds must be nonnegative")
     args.output.mkdir(exist_ok=True, parents=True)
@@ -84,7 +94,7 @@ def main():
             else:
                 parser.error("supported topologies are fixed source / mobile probe and background / neutral probes")
             executor = world["executor"]
-            model, tape = learn(executor.run, seed, args.budget, policy == "active")
+            model, tape = learn(executor.run, seed, args.budget, policy == "active", args.stop_nmse)
             source = model.source()
             # Independent seeds and observations enter only after the full model and acquisition tape are frozen.
             with executor.noise_disabled():
@@ -94,7 +104,7 @@ def main():
             prefix.with_suffix(".txt").write_text(model.explanation() + "\n")
             prefix.with_suffix(".json").write_text(json.dumps(dict(
                 world=args.world, seed=seed, policy=policy, budget=args.budget,
-                noise=args.noise, cv_error=model.cv_error, test=comparison, acquisitions=tape
+                stop_nmse=args.stop_nmse, spent=len(tape), noise=args.noise, cv_error=model.cv_error, test=comparison, acquisitions=tape
             ), allow_nan=False, indent=2) + "\n")
             print(prefix.name, [round(v["centered_nmse"], 6) if v["centered_nmse"] is not None else None
                                 for v in comparison], flush=True)

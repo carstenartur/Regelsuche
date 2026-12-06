@@ -97,4 +97,35 @@ class ActiveEquationExperimentsTest {
         assertThrows(IllegalArgumentException.class, () -> ActiveEquationExperiments.run(x, y, List.of(offer),
                 2, policy, ignored -> Double.NaN));
     }
+    @Test
+    void returnsTheModelThatPredictedThePaidObservationAndAccountsForRejections() {
+        var x = new double[60][1];
+        var y = new double[x.length];
+        for (int i = 0; i < y.length; i++) {
+            x[i][0] = i / 10.;
+            y[i] = 3 * x[i][0] + 2;
+        }
+        var offer = new ActiveEquationExperiments.Offer(new double[] {2.75}, 2, .01);
+        var offers = List.of(offer, offer, offer);
+        var policy = options(ActiveEquationExperiments.Policy.UNIFORM, 17);
+        var reads = new AtomicInteger();
+        var accepted = ActiveEquationExperiments.runUntilConfirmed(x, y, offers, 6, policy, paid -> {
+            reads.incrementAndGet();
+            return 3 * paid.inputs()[0] + 2.005;
+        }, .01);
+        assertEquals(1, reads.get());
+        assertEquals(2, accepted.result().spent());
+        assertEquals(10.25, accepted.confirmedPrediction().orElseThrow(), 1e-8);
+        assertEquals(accepted.confirmedPrediction().orElseThrow(),
+            accepted.result().equations().ranked().getFirst().model().predict(offer.inputs()), 0.0);
+        var rejected = ActiveEquationExperiments.runUntilConfirmed(x, y, offers, 2, policy, ignored -> -77., .01);
+        assertTrue(rejected.confirmedPrediction().isEmpty());
+        assertEquals(2, rejected.result().spent());
+        var noBudget = ActiveEquationExperiments.runUntilConfirmed(x, y, offers, 1, policy,
+            ignored -> { throw new AssertionError("unaffordable observation"); }, .01);
+        assertTrue(noBudget.confirmedPrediction().isEmpty());
+        assertTrue(noBudget.result().rounds().isEmpty());
+        assertThrows(IllegalArgumentException.class, () -> ActiveEquationExperiments.runUntilConfirmed(
+            x, y, offers, 6, policy, ignored -> 0., Double.NaN));
+    }
 }
