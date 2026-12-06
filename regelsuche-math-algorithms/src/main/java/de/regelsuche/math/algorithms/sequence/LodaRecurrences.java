@@ -8,14 +8,23 @@ import java.util.Objects;
 public final class LodaRecurrences {
     private LodaRecurrences() {}
 
+    /** FEWEST_INSTRUCTIONS may use a binomial primitive, whose native timing depends on the interpreter. */
+    public enum PolynomialEncoding { FEWEST_INSTRUCTIONS, HORNER }
+
     public static String export(PolynomialRecurrences.Model model, int first, BigInteger parameter,
                                 List<BigInteger> initial) {
+        return export(model, first, parameter, initial, PolynomialEncoding.FEWEST_INSTRUCTIONS);
+    }
+
+    public static String export(PolynomialRecurrences.Model model, int first, BigInteger parameter,
+                                List<BigInteger> initial, PolynomialEncoding encoding) {
+        Objects.requireNonNull(encoding);
         Objects.requireNonNull(model);
         Objects.requireNonNull(parameter);
         initial = List.copyOf(initial);
         int order = model.order();
         if (initial.size() != order) throw new IllegalArgumentException("one initial value required per lag");
-        var polynomial = LodaPolynomialExport.prove(model, first, parameter, initial);
+        var polynomial = LodaPolynomialExport.prove(model, first, parameter, initial, encoding);
         if (polynomial.isPresent()) return polynomial.orElseThrow();
         var output = new StringBuilder("#offset ").append(first).append('\n');
         // $0 is the requested index, $1 the output, $2 the window index, $3 a coefficient, $4 a scratch cell.

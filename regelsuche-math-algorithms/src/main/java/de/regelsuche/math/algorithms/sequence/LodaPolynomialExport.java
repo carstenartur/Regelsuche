@@ -19,7 +19,7 @@ final class LodaPolynomialExport {
     private LodaPolynomialExport() {}
 
     static Optional<String> prove(PolynomialRecurrences.Model model, int first, BigInteger parameter,
-                                  List<BigInteger> initial) {
+                                  List<BigInteger> initial, LodaRecurrences.PolynomialEncoding encoding) {
         // The residual-degree proof samples this many indices using the model's int-index API.
         if ((long) first + model.order() + model.indexDegree() + MAX_DEGREE > Integer.MAX_VALUE)
             return Optional.empty();
@@ -38,7 +38,11 @@ final class LodaPolynomialExport {
             var newton = differences(sample, work);
             if (!regularForward(model, first, parameter, work)
                     || !satisfiesOperator(model, first, parameter, initial, newton, work)) return Optional.empty();
-            return Optional.of(horner(newton, first, work));
+            var program = horner(newton, first, work);
+            if (encoding == LodaRecurrences.PolynomialEncoding.FEWEST_INSTRUCTIONS) {
+                program = LodaBinomialExport.shorter(first, newton, sample, program);
+            }
+            return Optional.of(program);
         } catch (RecurrenceWork.LimitReached exhausted) {
             return Optional.empty();
         }
@@ -115,16 +119,28 @@ final class LodaPolynomialExport {
         BigInteger common = denominator;
         for (var c : powers) common = work.gcd(common, c);
         var code = new StringBuilder("#offset ").append(first).append('\n');
-        if (first != 0) emit(code, "sub", 0, first);
-        emit(code, "mov", 1, powers.getLast().divide(common));
-        for (int i = powers.size() - 2; i >= 0; i--) {
-            emit(code, "mul", 1, "$0");
-            if (powers.get(i).signum() != 0) emit(code, "add", 1, powers.get(i).divide(common));
+        int degree = powers.size() - 1;
+        var leading = powers.getLast().divide(common);
+        if (degree == 0) {
+            emit(code, "mov", 0, leading);
+            return code.toString();
         }
+        if (first != 0) emit(code, "sub", 0, first);
+        if (degree == 1) {
+            emit(code, "mul", 0, leading);
+        } else {
+            emit(code, "mov", 1, leading);
+            for (int i = degree - 1; i > 0; i--) {
+                emit(code, "mul", 1, "$0");
+                if (powers.get(i).signum() != 0) emit(code, "add", 1, powers.get(i).divide(common));
+            }
+            // This is the last use of the local index: form the product in the output register.
+            emit(code, "mul", 0, "$1");
+        }
+        if (powers.getFirst().signum() != 0) emit(code, "add", 0, powers.getFirst().divide(common));
         // The integer Newton coefficients prove integrality of the final quotient at every local index.
         denominator = denominator.divide(common);
-        if (!denominator.equals(ONE)) emit(code, "div", 1, denominator);
-        code.append("mov $0,$1\n");
+        if (!denominator.equals(ONE)) emit(code, "div", 0, denominator);
         return code.toString();
     }
 }

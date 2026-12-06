@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import de.regelsuche.math.algorithms.sequence.LodaRecurrences;
 import de.regelsuche.math.algorithms.sequence.PolynomialRecurrences;
 import de.regelsuche.math.algorithms.sequence.SequenceGenerators;
 import java.math.BigInteger;
@@ -21,9 +22,13 @@ class CertifiedLodaCatalogueTest {
     @TempDir Path directory;
 
     @Test void sdkCompilesTheCubicRecurrenceToStraightLineIntegerCode() {
-        var code = discover(cubic().subList(0, 25)).lodaProgram().orElseThrow();
+        var fit = discover(cubic().subList(0, 25));
+        var code = fit.lodaProgram().orElseThrow();
+        var horner = fit.lodaProgram(LodaRecurrences.PolynomialEncoding.HORNER).orElseThrow();
         assertFalse(code.contains("lpb"));
-        assertEquals(9, code.lines().filter(line -> !line.startsWith("#")).count());
+        assertTrue(code.contains("bin $0,3"));
+        assertEquals(8, horner.lines().filter(line -> !line.startsWith("#")).count());
+        assertEquals(7, code.lines().filter(line -> !line.startsWith("#")).count());
     }
 
     @Test
@@ -46,7 +51,12 @@ class CertifiedLodaCatalogueTest {
         assertNative(originalCubic, cubic);
         assertNative(originals.resolve("A401353.asm"), periodic);
         assertNative(compiledCubic, cubic);
-        assertTrue(nativeSteps(compiledCubic, cubic.size()) < nativeSteps(originalCubic, cubic.size()));
+        assertEquals(7_000, nativeSteps(compiledCubic, cubic.size()));
+        var hornerCubic = Files.writeString(directory.resolve("horner.asm"),
+                discover(cubic.subList(0, 25)).lodaProgram(LodaRecurrences.PolynomialEncoding.HORNER).orElseThrow());
+        assertNative(hornerCubic, cubic);
+        assertEquals(8_000, nativeSteps(hornerCubic, cubic.size()));
+        assertEquals(11_998_024, nativeSteps(originalCubic, cubic.size()));
         var compiledPeriodic = Files.writeString(directory.resolve("periodic.asm"), model);
         assertNative(compiledPeriodic, periodic);
         assertEquals(6, model.lines().filter(line -> !line.startsWith("#")).count());

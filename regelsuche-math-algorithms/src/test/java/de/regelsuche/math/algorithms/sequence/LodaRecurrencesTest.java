@@ -48,8 +48,49 @@ class LodaRecurrencesTest {
     @Test void certifiesTheSpecializedParameterAndShiftedIndex() throws Exception {
         var linear = operator(1, 1, 1, -2, 1, -1, 0, 1, -1, 1, 0);
         var code = LodaRecurrences.export(linear, -3, BigInteger.valueOf(-3), List.of(BigInteger.ONE));
-        assertEquals("#offset -3\nsub $0,-3\nmov $1,1\nmul $1,$0\nadd $1,1\nmov $0,$1\n", code);
+        assertEquals("#offset -3\nsub $0,-3\nmul $0,1\nadd $0,1\n", code);
         assertEquals("1,2,3,4,5", nativeEval(code, 5).output());
+    }
+
+    @Test void nativeInterpreterChecksBothPolynomialEncodingsAtEverySupportedDegree() throws Exception {
+        int[] offsets = {-17, 5, -3, 11, -29, 7, -6};
+        for (int degree = 0; degree <= 6; degree++) {
+            int order = degree + 1;
+            var differences = new int[order + 1];
+            for (int j = 0; j <= order; j++) {
+                int sign = (order - j) % 2 == 0 ? 1 : -1;
+                differences[j] = sign * binomial(order, j).intValueExact();
+            }
+            var model = operator(order, 0, 0, differences); // (E-1)^(d+1) annihilates every degree-d polynomial.
+            int d = degree;
+            var expected = IntStream.range(0, 1000).mapToObj(t -> independentPolynomial(d, t)).toList();
+            for (var encoding : LodaRecurrences.PolynomialEncoding.values()) {
+                var code = LodaRecurrences.export(model, offsets[d], BigInteger.ZERO, expected.subList(0, order), encoding);
+                var run = nativeEval(code, expected.size());
+                assertEquals(0, run.status(), code);
+                assertEquals(expected, Arrays.stream(run.output().split(",")).map(BigInteger::new).toList());
+                assertFalse(code.contains("lpb"));
+            }
+        }
+    }
+
+    private static BigInteger independentPolynomial(int degree, int t) {
+        if (degree == 0) return BigInteger.valueOf(-17);
+        if (degree == 1) return BigInteger.valueOf(7L - 3L * t);
+        // Negative scales, both signs of the correction, and fractional monomial coefficients.
+        int scale = degree % 2 == 0 ? -3 : 5;
+        return binomial(2 * t + degree - 1, degree).multiply(BigInteger.valueOf(scale))
+                .add(BigInteger.valueOf((degree - 4L) * t - 11));
+    }
+
+    private static BigInteger binomial(int n, int k) {
+        var numerator = BigInteger.ONE;
+        var denominator = BigInteger.ONE;
+        for (int j = 0; j < k; j++) {
+            numerator = numerator.multiply(BigInteger.valueOf(n - j));
+            denominator = denominator.multiply(BigInteger.valueOf(j + 1));
+        }
+        return numerator.divide(denominator);
     }
 
     @Test void rejectsAForwardSingularityEvenBeyondTheInterpolationPoints() {

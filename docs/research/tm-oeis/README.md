@@ -42,7 +42,22 @@ Beide Programme bestehen `loda-cpp check` mit jeweils 1.000 unabhängig aus den 
 
 Für eine gelernte polynomiale Rekurrenz sucht `LodaRecurrences.export` eine gleichwertige ganzzahlige Polynomfolge bis Grad sechs. Der Export berechnet die Newton-Koeffizienten aus den Anfangswerten und erforderlichenfalls weiteren exakten Rekurrenzschritten. Er prüft alle Anfangswerte. Nach Einsetzen der Polynomfolge in die Rekurrenz hat das Restpolynom höchstens den Grad der Folge plus den Indexgrad des Operators. Für die so ermittelte Gradgrenze d beweisen d+1 verschiedene exakt geprüfte Nullstellen die Identität. Die Vorwärtsdifferenzen des Leitkoeffizienten liefern ein hinreichendes Vorzeichenkriterium für sämtliche ganzzahligen Indizes ab dem Startindex. Damit bleibt die Fortsetzung eindeutig. Wo dieser Nachweis ausbleibt oder das Rechenbudget ausgeschöpft ist, erzeugt das SDK das ursprüngliche Schleifenprogramm.
 
-A400618 liefert aus 25 Beobachtungen die kompakte Horner-Darstellung des kubischen Polynoms. Bei 1.000 Aufrufen für die Indizes 0 bis 999 benötigt sie neun Anweisungen und insgesamt 9.000 native Schritte. Das oben verlinkte eingereichte Programm hat 34 Anweisungen und benötigt 11.998.024 Schritte. Für A401353 verwendet das SDK das Restklassenmodell. Die nativen Regressionstests vergleichen beide eingereichten Programme und beide aktuellen Exporte jeweils mit 1.000 Werten aus den veröffentlichten Definitionen. Die hier gemessene Verbesserung betrifft die Ausführung der bereits entdeckten Folge.
+Für A400618 erzeugt das SDK aus 25 Beobachtungen zwei Darstellungen desselben Polynoms. Die Horner-Auswertung verwendet die letzte Multiplikation direkt im Ergebnisregister. So braucht sie acht Anweisungen. Eine Suche prüft zusätzlich Ausdrücke `u·binom(h·t+s,d) + v·t + w` mit dem lokalen Index `t = n−Anfangsindex`, dem Polynomgrad `2 ≤ d ≤ 6`, `1 ≤ h ≤ 4` und `0 ≤ s ≤ d`. Die d-te Vorwärtsdifferenz geteilt durch `h^d` muss das ganzzahlige `u` ergeben. Die Werte bei null und eins bestimmen `w` und `v`. Die Übereinstimmung an allen `d+1` ganzzahligen Stellen von null bis d beweist die Identität beider Polynome. Der Binomialvergleich ist auf betragsmäßig höchstens 256 Bit breite Stützwerte begrenzt. Nur eine strikt kürzere Darstellung ersetzt Horner bei der Standardauswahl.
+
+Für A400618 lautet die gefundene Identität `a(n) = 4·(binom(2n+2,3) + n) + 1`. Hier ist `v = u = 4`, sodass die Addition vor der Multiplikation mit vier erfolgen kann. Die [Binomialfassung](A400618-binomial.asm) braucht sieben Anweisungen und 7.000 native Schritte für 1.000 Indizes. Die [Horner-Fassung](A400618-horner.asm) benötigt acht Anweisungen und 8.000 Schritte, das [ursprüngliche Programm](A400618.asm) 34 Anweisungen und 11.998.024 Schritte. Alle drei stimmen über die Indizes 0 bis 999 mit dem expliziten kubischen Polynom überein. Für A401353 verwendet das SDK das Restklassenmodell.
+
+Auf demselben Rechner wurde jede der beiden kurzen Fassungen fünfmal mit `loda profile DATEI -t 10000 -l error` für die Indizes 0 bis 9.999 gemessen. Die Startreihenfolge wechselt pro Paar. Erfasst ist die vom Interpreter ausgegebene Profilzeit. Mit der Binomialoperation spart das Programm einen gezählten Schritt. Die Horner-Fassung war in vier von fünf Paaren schneller. Für andere Interpreter, Rechner oder Indizes kann sich die Reihenfolge ändern.
+
+| Paar | Zuerst ausgeführt | Horner, ms | Binomial, ms |
+| --- | --- | ---: | ---: |
+| 1 | Horner | 9,117 | 9,500 |
+| 2 | Binomial | 7,913 | 11,883 |
+| 3 | Horner | 12,200 | 9,864 |
+| 4 | Binomial | 8,520 | 10,360 |
+| 5 | Horner | 8,488 | 10,985 |
+| Median | | **8,520** | **10,360** |
+
+`fit.lodaProgram()` wählt unter den geprüften Kandidaten die kleinste Anweisungszahl. `fit.lodaProgram(LodaRecurrences.PolynomialEncoding.HORNER)` fordert die Horner-Darstellung eines nachgewiesenen Polynoms an. Die native Testsuite vergleicht beide Möglichkeiten für direkte Polynomreferenzen der Grade null bis sechs über jeweils 1.000 Werte, auch für negative Startindizes, negative Werte und ganzzahlige Polynome mit gebrochenen Monomkoeffizienten.
 
 ## Reproduzieren
 

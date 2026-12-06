@@ -45,8 +45,14 @@ public final class SequenceDiscovery {
         public PolynomialRecurrences.Result recurrence() { return recurrence; }
         /** Standalone integer program from the fitted recurrence and its minimal observed initial window. */
         public Optional<String> lodaProgram() {
+            return lodaProgram(LodaRecurrences.PolynomialEncoding.FEWEST_INSTRUCTIONS);
+        }
+
+        /** Select a certified polynomial encoding for a fitted recurrence. */
+        public Optional<String> lodaProgram(LodaRecurrences.PolynomialEncoding encoding) {
+            Objects.requireNonNull(encoding);
             return recurrence.model().filter(this::replaysPrefix).map(model ->
-                    LodaRecurrences.export(model, firstIndex, BigInteger.ZERO, prefix.subList(0, model.order())));
+                    LodaRecurrences.export(model, firstIndex, BigInteger.ZERO, prefix.subList(0, model.order()), encoding));
         }
 
         private boolean replaysPrefix(PolynomialRecurrences.Model model) {
