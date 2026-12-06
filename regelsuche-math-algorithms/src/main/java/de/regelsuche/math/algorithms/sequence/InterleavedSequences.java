@@ -62,6 +62,14 @@ final class InterleavedSequences {
             return budget.check(budget.check(value.multiply(multiplier)).add(bias));
         }
 
+        Optional<BigInteger> periodicSuccessor(BigInteger seed) {
+            // Degree zero and integer affine involutions are the only periodic lanes fitted here.
+            if (differences.size() != 1) return Optional.empty();
+            if (multiplier.equals(BigInteger.ONE.negate())) return Optional.of(bias.subtract(seed));
+            if (multiplier.equals(BigInteger.ONE) && bias.signum() == 0) return Optional.of(seed);
+            return Optional.empty();
+        }
+
         void emitSteps(StringBuilder output, BigInteger seed) {
             if (differences.size() == 1 && multiplier.equals(BigInteger.ONE.negate())) {
                 // x -> bias - x is an involution. Select the other value at odd local indices.
@@ -92,6 +100,21 @@ final class InterleavedSequences {
         public String description() { return "period=" + lanes.size() + ", origin=" + first + ", lanes=" + lanes; }
 
         public Optional<String> lodaProgram(List<BigInteger> observed) {
+            var compact = periodicProgram(observed);
+            return compact.isPresent() ? compact : Optional.of(residueProgram(observed));
+        }
+
+        private Optional<String> periodicProgram(List<BigInteger> observed) {
+            var cycle = new ArrayList<>(observed.subList(0, lanes.size()));
+            for (int residue = 0; residue < lanes.size(); residue++) {
+                var next = lanes.get(residue).periodicSuccessor(cycle.get(residue));
+                if (next.isEmpty()) return Optional.empty();
+                cycle.add(next.get());
+            }
+            return PeriodicLodaExport.encode(first, cycle);
+        }
+
+        private String residueProgram(List<BigInteger> observed) {
             var output = new StringBuilder("#offset ").append(first).append('\n');
             if (first != 0) emit(output, "sub", 0, first);
             emit(output, "mov", 1, "$0");
@@ -114,7 +137,7 @@ final class InterleavedSequences {
                 lane.emitSteps(output, observed.get(residue));
                 output.append("lpe\n");
             }
-            return Optional.of(output.append("mov $0,$3\n").toString());
+            return output.append("mov $0,$3\n").toString();
         }
 
         public List<BigInteger> generate(long start, int count, BigInteger previous, GeneratorBudget budget) {

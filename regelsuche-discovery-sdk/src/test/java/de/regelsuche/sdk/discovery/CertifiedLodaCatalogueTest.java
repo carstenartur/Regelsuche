@@ -47,7 +47,35 @@ class CertifiedLodaCatalogueTest {
         assertNative(originals.resolve("A401353.asm"), periodic);
         assertNative(compiledCubic, cubic);
         assertTrue(nativeSteps(compiledCubic, cubic.size()) < nativeSteps(originalCubic, cubic.size()));
-        assertNative(Files.writeString(directory.resolve("periodic.asm"), model), periodic);
+        var compiledPeriodic = Files.writeString(directory.resolve("periodic.asm"), model);
+        assertNative(compiledPeriodic, periodic);
+        assertEquals(6, model.lines().filter(line -> !line.startsWith("#")).count());
+        assertEquals(6_000, nativeSteps(compiledPeriodic, periodic.size()));
+        assertEquals(37_000, nativeSteps(originals.resolve("A401353.asm"), periodic.size()));
+    }
+
+    @Test
+    @EnabledIfEnvironmentVariable(named = "LODA_BIN", matches = ".+")
+    void nativeInterpreterChecksSignedAndShiftedCyclesAcrossAllLocalResidues() throws Exception {
+        var cycles = List.of(List.of(-9, 3, -1, -5), List.of(-8, 11, -3, -8, 2, 7),
+                List.of(-4, 0, 9, 3, 6, 0, 1, -1), List.of(-77),
+                List.of(1, 50000, 2123, 8900, 80123, 13218, 4120, 10323));
+        for (int first : List.of(-13, 11)) {
+            for (var cycle : cycles) {
+                var terms = IntStream.range(0, 1000).mapToObj(i -> BigInteger.valueOf(cycle.get(i % cycle.size()))).toList();
+                var models = SequenceGenerators.discover(first, terms.subList(0, 40), SequenceGenerators.Limits.standard())
+                        .attempts().stream().filter(a -> a.family() == SequenceGenerators.Family.INTERLEAVED)
+                        .flatMap(a -> a.models().stream()).toList();
+                assertFalse(models.isEmpty());
+                for (var model : models) {
+                    var code = model.lodaProgram().orElseThrow();
+                    assertFalse(code.contains("lpb"), code);
+                    var file = Files.writeString(directory.resolve("shifted.asm"), code);
+                    var expected = IntStream.range(0, terms.size()).mapToObj(i -> (first + i) + " " + terms.get(i)).toList();
+                    assertEquals(expected, nativeTable(file, terms.size()));
+                }
+            }
+        }
     }
 
     private static SequenceDiscovery.Result discover(List<BigInteger> observed) {

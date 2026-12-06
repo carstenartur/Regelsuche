@@ -42,7 +42,7 @@ Beide Programme bestehen `loda-cpp check` mit jeweils 1.000 unabhängig aus den 
 
 Für eine gelernte polynomiale Rekurrenz sucht `LodaRecurrences.export` eine gleichwertige ganzzahlige Polynomfolge bis Grad sechs. Der Export berechnet die Newton-Koeffizienten aus den Anfangswerten und erforderlichenfalls weiteren exakten Rekurrenzschritten. Er prüft alle Anfangswerte. Nach Einsetzen der Polynomfolge in die Rekurrenz hat das Restpolynom höchstens den Grad der Folge plus den Indexgrad des Operators. Für die so ermittelte Gradgrenze d beweisen d+1 verschiedene exakt geprüfte Nullstellen die Identität. Die Vorwärtsdifferenzen des Leitkoeffizienten liefern ein hinreichendes Vorzeichenkriterium für sämtliche ganzzahligen Indizes ab dem Startindex. Damit bleibt die Fortsetzung eindeutig. Wo dieser Nachweis ausbleibt oder das Rechenbudget ausgeschöpft ist, erzeugt das SDK das ursprüngliche Schleifenprogramm.
 
-A400618 liefert aus 25 Beobachtungen die kompakte Horner-Darstellung des kubischen Polynoms. Bei 1.000 Aufrufen für die Indizes 0 bis 999 benötigt sie neun Anweisungen und insgesamt 9.000 native Schritte. Das oben verlinkte eingereichte Programm hat 34 Anweisungen und benötigt 11.998.024 Schritte. Für A401353 verwendet die SDK weiterhin das Restklassenmodell. Die nativen Regressionstests vergleichen beide eingereichten Programme und beide aktuellen Exporte jeweils mit 1.000 Werten aus den veröffentlichten Definitionen. Die hier gemessene Verbesserung betrifft die Ausführung der bereits entdeckten Folge.
+A400618 liefert aus 25 Beobachtungen die kompakte Horner-Darstellung des kubischen Polynoms. Bei 1.000 Aufrufen für die Indizes 0 bis 999 benötigt sie neun Anweisungen und insgesamt 9.000 native Schritte. Das oben verlinkte eingereichte Programm hat 34 Anweisungen und benötigt 11.998.024 Schritte. Für A401353 verwendet das SDK das Restklassenmodell. Die nativen Regressionstests vergleichen beide eingereichten Programme und beide aktuellen Exporte jeweils mit 1.000 Werten aus den veröffentlichten Definitionen. Die hier gemessene Verbesserung betrifft die Ausführung der bereits entdeckten Folge.
 
 ## Reproduzieren
 
@@ -71,3 +71,23 @@ LODA_BIN=/path/to/loda ./mvnw -pl regelsuche-discovery-sdk -am test \
 ```
 
 `LODA_BIN=/path/to/loda` aktiviert die nativen JUnit-Prüfungen für negative Startindizes, rollierende Fenster, drei verschiedene Restklassen und fehlerhafte Divisionen.
+
+
+## Vollständige Perioden beim SDK-Export
+
+Aus 25 Werten von A401353 gewinnt das SDK drei Restklassen mit dem Schritt `x ↦ 7−x`. Jede Klasse kehrt nach zwei Schritten zum Startwert zurück. Alle sechs Werte der Periode sind dadurch im gelernten Modell bestimmt. Allgemein lässt der Export für diesen Nachweis konstante Restklassen und affine Involutionen zu. Eine kürzere Periode muss das ganze Wort ohne Rest kacheln.
+
+Der Export versucht die Darstellung `min + g ((s i + b) mod m)` für den lokalen Index `i = n − Anfangsindex`. Dabei ist `g` der größte gemeinsame Teiler aller Abstände zum Minimum. Die Gleichheit an jedem Rest und die Kongruenz `s · Periode ≡ 0 (mod m)` sichern die Fortsetzung auch nach dem Periodenende. Für A401353 erfordert der Übergang 1→5 den Schritt 4 modulo 6. Er würde am vierten Wert 1 ergeben, dort steht 6.
+
+Alternativ kodiert das SDK eine vollständige Periode als Stellen einer positiven Basis. A401353 hat die Basis 7 und das Wort `74271 = 1 + 5·7 + 3·7² + 6·7³ + 2·7⁴ + 4·7⁵`. Der Export begrenzt den Exponenten zuerst auf `i mod 6`, dividiert durch die entsprechende Potenz und liest den Rest modulo 7. Ein gemeinsamer Versatz erlaubt auch negative Werte. Unter den nachgewiesenen Darstellungen wird die mit den wenigsten Anweisungen gewählt, bei Gleichstand die kürzere Textdarstellung. Die Darstellung unterstützt höchstens acht Stellen und begrenzt das gepackte Wort sowie den größten benötigten Teiler auf 256 Bit. Bei einer nichtperiodischen Restklasse oder einer Tabelle außerhalb dieser Grenzen bleibt der bisherige Restklassenexport verfügbar.
+
+| A401353 für Index 0 bis 999 | Anweisungen | Schritte im Originalinterpreter | Übereinstimmende Referenzwerte |
+| --- | ---: | ---: | ---: |
+| Eingereichtes Restklassenprogramm | 31 | 37.000 | 1.000 |
+| SDK-Export mit nachgewiesener Periode | 6 | 6.000 | 1.000 |
+
+Beide Programme werden gegen dieselbe veröffentlichte Periode ausgewertet. 975 Referenzwerte liegen hinter den 25 Lernwerten. Weitere native SDK-Tests vergleichen konstante Folgen, affine modulare Folgen und nichtaffine Perioden mit vier, sechs und acht Stellen an positiven und negativen Startindizes. Dazu gehören negative Folgenglieder und ein 128 Bit breites gepacktes Wort. Die Modulprüfungen decken außerdem eine fehlerhafte Bestätigung, eine am Periodenübergang scheiternde Projektion, eine unbeschränkte Polynomfolge und den Rückfall bei zu breiten Tabellen ab.
+
+**Transfer auf TM-OEIS.** Auf der oben fixierten Datei mit 10.000 Folgen haben 161 Präfixe von 25 Werten eine Periode von höchstens acht, bei mindestens 35 vorhandenen Werten. Die Auswahl verwendet nur das Präfix. Für die Messung erhält `SequenceGenerators.discover(0, prefix, Limits.standard())` diese 25 Werte. Von der Familie `INTERLEAVED` wird jeweils der erste akzeptierte Export genommen. Das ergab 141 Programme. Für die übrigen 20 Präfixe mit Periode fünf oder sieben lieferte diese Familie kein Modell. Für jede Zeile prüfen `loda eval -b` und `loda eval -b -s` beide Programmversionen über alle in der Datei vorhandenen Werte, beginnend beim relativen Index null.
+
+Auf den 11.540 verglichenen Indizes erzeugten die alten und neuen Programme identische Werte. Jeder der 141 Exporte wurde kürzer und benötigte weniger Schritte. Die Gesamtsumme sank von 278.792 auf 38.349 native Schritte. Bei 132 Folgen stimmten alle Katalogwerte, bei neun brach die aus dem Präfix abgeleitete Periode später. Der Export belegt die Gleichheit mit dem gelernten Modell. Die neun Gegenbeispiele begrenzen seine Aussage über die zugrundeliegende Folge. [Einzelwerte, Programmgrößen und Schritte](periodic-export-transfer.tsv)
