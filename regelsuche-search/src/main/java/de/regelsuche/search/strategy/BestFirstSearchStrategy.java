@@ -28,6 +28,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.PriorityQueue;
+import java.util.Queue;
 import java.util.Set;
 import java.util.function.ToIntFunction;
 
@@ -45,6 +46,7 @@ public class BestFirstSearchStrategy implements SearchStrategy {
     public enum TieOrder { HISTORICAL_HASH_V1, SYNTAX_V1 }
     private final TieOrder tieOrder;
     private final boolean preparedQuotient;
+    private final boolean depthScheduling;
 
     public BestFirstSearchStrategy() { this(IdentityPolicy.APPLICATION_HISTORY_V1); }
 
@@ -53,14 +55,21 @@ public class BestFirstSearchStrategy implements SearchStrategy {
     }
 
     public BestFirstSearchStrategy(IdentityPolicy identityPolicy, TieOrder tieOrder) {
-        this(identityPolicy, tieOrder, false);
+        this(identityPolicy, tieOrder, false, false);
     }
 
     public static BestFirstSearchStrategy preparedQuotient() {
-        return new BestFirstSearchStrategy(IdentityPolicy.CONTINUATION_QUOTIENT_V1, TieOrder.SYNTAX_V1, true);
+        return new BestFirstSearchStrategy(IdentityPolicy.CONTINUATION_QUOTIENT_V1, TieOrder.SYNTAX_V1, true, false);
     }
 
-    private BestFirstSearchStrategy(IdentityPolicy identityPolicy, TieOrder tieOrder, boolean preparedQuotient) {
+    /** Spends one dequeue in four on the deepest pending continuation. */
+    public static BestFirstSearchStrategy depthScheduledQuotient() {
+        return new BestFirstSearchStrategy(IdentityPolicy.CONTINUATION_QUOTIENT_V1, TieOrder.SYNTAX_V1, false, true);
+    }
+
+    private BestFirstSearchStrategy(IdentityPolicy identityPolicy, TieOrder tieOrder, boolean preparedQuotient,
+            boolean depthScheduling) {
+        this.depthScheduling = depthScheduling;
         this.identityPolicy = Objects.requireNonNull(identityPolicy, "identityPolicy");
         this.tieOrder = Objects.requireNonNull(tieOrder, "tieOrder");
         this.preparedQuotient = preparedQuotient;
@@ -154,8 +163,10 @@ public class BestFirstSearchStrategy implements SearchStrategy {
         ValueIdentitySession identity,
         TargetSession target
     ) {
+        var order = priorityComparator(problem, target);
+        Queue<SearchState> frontier = depthScheduling ? new DepthScheduledFrontier(order) : new PriorityQueue<>(order);
         return new SearchFrame(
-            new PriorityQueue<>(priorityComparator(problem, target)),
+            frontier,
             new ArrayList<>(),
             new HashSet<>(),
             SearchTelemetry.forProblem(problem),
@@ -504,7 +515,7 @@ public class BestFirstSearchStrategy implements SearchStrategy {
     }
 
     private record SearchFrame(
-        PriorityQueue<SearchState> frontier,
+        Queue<SearchState> frontier,
         List<SearchState> explored,
         Set<VisitedStateKey> visited,
         SearchTelemetry telemetry,
