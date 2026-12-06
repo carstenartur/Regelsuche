@@ -125,8 +125,10 @@ class CandidateDossierBrowserTest {
         assertFalse(page.url().contains("edge="));
         assertEquals(0, graphEvidence.count());
         assertEquals(0, graphEdges.locator("[aria-current='true']").count());
-        assertTrue(Boolean.TRUE.equals(page.locator("[data-candidate-id='" + bridgeId + "']")
-            .evaluate("node => document.activeElement === node")));
+        var selectedCandidateButton = page.locator("button[data-candidate-id='" + bridgeId + "']");
+        assertEquals(1, selectedCandidateButton.count());
+        assertEquals("true", selectedCandidateButton.getAttribute("aria-pressed"));
+        assertTrue(Boolean.TRUE.equals(selectedCandidateButton.evaluate("node => document.activeElement === node")));
         var other = BUNDLE.scenario().content().search().candidateStates().stream()
             .filter(state -> !state.stateHash().equals(bridgeId)).findFirst().orElseThrow();
         var otherButton = page.locator("[data-candidate-id='" + other.stateHash() + "']");
