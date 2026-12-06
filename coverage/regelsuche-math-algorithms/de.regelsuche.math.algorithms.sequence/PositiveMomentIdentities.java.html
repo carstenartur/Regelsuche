@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>PositiveMomentIdentities.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.sequence</a> &gt; <span class="el_source">PositiveMomentIdentities.java</span></div><h1>PositiveMomentIdentities.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.sequence;
+
+import de.regelsuche.scalar.ExactRational;
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+
+/** Exact limits of polynomial continued fractions witnessed by a strictly positive moment solution. */
+public final class PositiveMomentIdentities {
+    private PositiveMomentIdentities() {}
+
+    /** Exponents of y^p (1-y)^q / (1+y)^r, with y=u² and integration over 0..1. */
+    public record Factors(int p, int q, int r) {
+<span class="nc" id="L17">        public Factors {</span>
+<span class="nc bnc" id="L18" title="All 12 branches missed.">            if (p &lt; 0 || q &lt; 0 || r &lt; 0 || p &gt; 4 || q &gt; 4 || r &gt; 4) {</span>
+<span class="nc" id="L19">                throw new IllegalArgumentException(&quot;moment exponents must be between 0 and 4&quot;);</span>
+            }
+<span class="nc" id="L21">        }</span>
+    }
+
+    /** J_m is the integral of weight times step^m. X_(m-1) = S_m J_m with S_0=1. */
+    public record Witness(Factors weight, Factors step, List&lt;BigInteger&gt; scale) {
+<span class="nc" id="L26">        public Witness {</span>
+<span class="nc" id="L27">            Objects.requireNonNull(weight);</span>
+<span class="nc" id="L28">            Objects.requireNonNull(step);</span>
+<span class="nc bnc" id="L29" title="All 4 branches missed.">            if (scale.isEmpty() || scale.size() &gt; 9) {</span>
+<span class="nc" id="L30">                throw new IllegalArgumentException(&quot;scale requires 1..9 coefficients&quot;);</span>
+            }
+<span class="nc" id="L32">            scale = List.copyOf(scale);</span>
+<span class="nc bnc" id="L33" title="All 4 branches missed.">            if (scale.stream().anyMatch(c -&gt; c.abs().bitLength() &gt; 512)) {</span>
+<span class="nc" id="L34">                throw new IllegalArgumentException(&quot;scale coefficient exceeds 512 bits&quot;);</span>
+            }
+<span class="nc" id="L36">        }</span>
+    }
+
+    /** Exact value constant + piCoefficient * π. */
+    public record PiLinear(ExactRational constant, ExactRational piCoefficient) {
+<span class="nc" id="L41">        public PiLinear {</span>
+<span class="nc" id="L42">            Objects.requireNonNull(constant);</span>
+<span class="nc" id="L43">            Objects.requireNonNull(piCoefficient);</span>
+<span class="nc" id="L44">        }</span>
+
+        PiLinear plus(PiLinear other) {
+<span class="nc" id="L47">            return new PiLinear(constant.add(other.constant), piCoefficient.add(other.piCoefficient));</span>
+        }
+
+        PiLinear times(ExactRational scalar) {
+<span class="nc" id="L51">            return new PiLinear(constant.multiply(scalar), piCoefficient.multiply(scalar));</span>
+        }
+
+        ExactRational determinant(PiLinear other) {
+<span class="nc" id="L55">            return constant.multiply(other.piCoefficient).subtract(piCoefficient.multiply(other.constant));</span>
+        }
+    }
+
+    /** Quotient of exact affine forms in π. */
+    public record Value(PiLinear numerator, PiLinear denominator) {
+<span class="nc" id="L61">        public Value {</span>
+<span class="nc" id="L62">            Objects.requireNonNull(numerator);</span>
+<span class="nc" id="L63">            Objects.requireNonNull(denominator);</span>
+<span class="nc bnc" id="L64" title="All 4 branches missed.">            if (denominator.constant.isZero() &amp;&amp; denominator.piCoefficient.isZero()) {</span>
+<span class="nc" id="L65">                throw new IllegalArgumentException(&quot;zero denominator&quot;);</span>
+            }
+<span class="nc" id="L67">        }</span>
+
+        /** Equality by the three exact coefficients of the cross products. */
+        public boolean equalsValue(Value other) {
+<span class="nc" id="L71">            return product(numerator, other.denominator).equals(product(other.numerator, denominator));</span>
+        }
+
+        private static List&lt;ExactRational&gt; product(PiLinear x, PiLinear y) {
+<span class="nc" id="L75">            return List.of(x.constant.multiply(y.constant),</span>
+<span class="nc" id="L76">                    x.constant.multiply(y.piCoefficient).add(x.piCoefficient.multiply(y.constant)),</span>
+<span class="nc" id="L77">                    x.piCoefficient.multiply(y.piCoefficient));</span>
+        }
+    }
+
+    /** Only the proof checker can issue a certificate. Retains its inputs for independent replay. */
+    public static final class Certificate {
+        private final Witness witness;
+        private final Value value;
+        private final PolynomialContinuedFraction.Convergence convergence;
+        private final List&lt;BigInteger&gt; a;
+        private final List&lt;BigInteger&gt; b;
+
+        private Certificate(Witness witness, Value value, PolynomialContinuedFraction.Convergence convergence,
+<span class="nc" id="L90">                            List&lt;BigInteger&gt; a, List&lt;BigInteger&gt; b) {</span>
+<span class="nc" id="L91">            this.witness = witness;</span>
+<span class="nc" id="L92">            this.value = value;</span>
+<span class="nc" id="L93">            this.convergence = convergence;</span>
+<span class="nc" id="L94">            this.a = a;</span>
+<span class="nc" id="L95">            this.b = b;</span>
+<span class="nc" id="L96">        }</span>
+
+<span class="nc" id="L98">        public Witness witness() { return witness; }</span>
+<span class="nc" id="L99">        public Value value() { return value; }</span>
+<span class="nc" id="L100">        public PolynomialContinuedFraction.Convergence convergence() { return convergence; }</span>
+<span class="nc" id="L101">        public List&lt;BigInteger&gt; partialDenominators() { return a; }</span>
+<span class="nc" id="L102">        public List&lt;BigInteger&gt; partialNumerators() { return b; }</span>
+    }
+
+    /** Checks the all-index derivative identity, boundary terms, signs, contraction and both anchors. */
+    public static Optional&lt;Certificate&gt; verify(List&lt;BigInteger&gt; a, List&lt;BigInteger&gt; b, Witness witness) {
+<span class="nc" id="L107">        a = PolynomialContinuedFraction.checkedPolynomial(a);</span>
+<span class="nc" id="L108">        b = PolynomialContinuedFraction.checkedPolynomial(b);</span>
+<span class="nc" id="L109">        Objects.requireNonNull(witness);</span>
+<span class="nc" id="L110">        var contraction = PolynomialContinuedFraction.proveConvergence(a, b);</span>
+<span class="nc bnc" id="L111" title="All 6 branches missed.">        if (contraction.isEmpty() || evaluate(a, 1).signum() &gt;= 0 || !positiveScale(witness.scale)) {</span>
+<span class="nc" id="L112">            return Optional.empty();</span>
+        }
+<span class="nc bnc" id="L114" title="All 2 branches missed.">        if (!MomentTelescoping.proves(a, b, witness)) return Optional.empty();</span>
+<span class="nc" id="L115">        var integrals = new RationalMoments();</span>
+<span class="nc" id="L116">        var previous = integrals.moment(witness.weight, witness.step, 0);</span>
+<span class="nc" id="L117">        var current = integrals.moment(witness.weight, witness.step, 1).times(ExactRational.integer(witness.scale.getFirst()));</span>
+<span class="nc" id="L118">        var top = previous.times(ExactRational.integer(a.getFirst())).plus(current.times(ExactRational.NEGATIVE_ONE));</span>
+<span class="nc" id="L119">        return Optional.of(new Certificate(witness, new Value(top, previous), contraction.orElseThrow(), a, b));</span>
+    }
+
+    public record Bounds(int maximumExponent, int maximumScaleDegree, int maximumFamilies) {
+<span class="nc" id="L123">        public Bounds {</span>
+<span class="nc bnc" id="L124" title="All 12 branches missed.">            if (maximumExponent &lt; 0 || maximumExponent &gt; 4 || maximumScaleDegree &lt; 0 || maximumScaleDegree &gt; 8</span>
+                    || maximumFamilies &lt; 1 || maximumFamilies &gt; 15625) {
+<span class="nc" id="L126">                throw new IllegalArgumentException(&quot;expected exponent 0..4, degree 0..8 and family budget 1..15625&quot;);</span>
+            }
+<span class="nc" id="L128">        }</span>
+    }
+
+<span class="nc" id="L131">    public enum Status { PROVED, FAMILY_BUDGET, NO_MATCH, UNSUPPORTED_CONVERGENCE }</span>
+
+<span class="nc" id="L133">    public record Search(Status status, int examinedFamilies, Optional&lt;Certificate&gt; certificate) {}</span>
+
+    /** Searches a bounded exponent box, infers polynomial scales and submits candidates to the exact checker. */
+    public static Search discover(List&lt;BigInteger&gt; a, List&lt;BigInteger&gt; b, Bounds bounds) {
+<span class="nc" id="L137">        a = PolynomialContinuedFraction.checkedPolynomial(a);</span>
+<span class="nc" id="L138">        b = PolynomialContinuedFraction.checkedPolynomial(b);</span>
+<span class="nc" id="L139">        Objects.requireNonNull(bounds);</span>
+<span class="nc bnc" id="L140" title="All 4 branches missed.">        if (PolynomialContinuedFraction.proveConvergence(a, b).isEmpty() || evaluate(a, 1).signum() &gt;= 0) {</span>
+<span class="nc" id="L141">            return new Search(Status.UNSUPPORTED_CONVERGENCE, 0, Optional.empty());</span>
+        }
+<span class="nc" id="L143">        var integrals = new RationalMoments();</span>
+<span class="nc" id="L144">        var choices = new ArrayList&lt;Factors&gt;();</span>
+<span class="nc bnc" id="L145" title="All 2 branches missed.">        for (int p = 0; p &lt;= bounds.maximumExponent; p++) {</span>
+<span class="nc bnc" id="L146" title="All 2 branches missed.">            for (int q = 0; q &lt;= bounds.maximumExponent; q++) {</span>
+<span class="nc bnc" id="L147" title="All 2 branches missed.">                for (int r = 0; r &lt;= bounds.maximumExponent; r++) choices.add(new Factors(p, q, r));</span>
+            }
+        }
+<span class="nc" id="L150">        int examined = 0;</span>
+<span class="nc bnc" id="L151" title="All 2 branches missed.">        for (var weight : choices) {</span>
+<span class="nc bnc" id="L152" title="All 2 branches missed.">            for (var step : choices) {</span>
+<span class="nc bnc" id="L153" title="All 6 branches missed.">                if (step.p == 0 &amp;&amp; step.q == 0 &amp;&amp; step.r == 0) continue;</span>
+<span class="nc bnc" id="L154" title="All 2 branches missed.">                if (examined == bounds.maximumFamilies) return new Search(Status.FAMILY_BUDGET, examined, Optional.empty());</span>
+<span class="nc" id="L155">                examined++;</span>
+<span class="nc" id="L156">                var scale = MomentScaleSearch.fit(integrals, a, b, weight, step, bounds.maximumScaleDegree);</span>
+<span class="nc bnc" id="L157" title="All 2 branches missed.">                if (scale.isPresent()) {</span>
+<span class="nc" id="L158">                    var proof = verify(a, b, new Witness(weight, step, scale.orElseThrow()));</span>
+<span class="nc bnc" id="L159" title="All 2 branches missed.">                    if (proof.isPresent()) return new Search(Status.PROVED, examined, proof);</span>
+                }
+<span class="nc" id="L161">            }</span>
+<span class="nc" id="L162">        }</span>
+<span class="nc" id="L163">        return new Search(Status.NO_MATCH, examined, Optional.empty());</span>
+    }
+
+    static BigInteger evaluate(List&lt;BigInteger&gt; coefficients, int n) {
+<span class="nc" id="L167">        var result = BigInteger.ZERO;</span>
+<span class="nc bnc" id="L168" title="All 2 branches missed.">        for (int i = coefficients.size() - 1; i &gt;= 0; i--) {</span>
+<span class="nc" id="L169">            result = result.multiply(BigInteger.valueOf(n)).add(coefficients.get(i));</span>
+        }
+<span class="nc" id="L171">        return result;</span>
+    }
+
+    private static boolean positiveScale(List&lt;BigInteger&gt; scale) {
+<span class="nc bnc" id="L175" title="All 2 branches missed.">        if (scale.getFirst().signum() &lt;= 0) return false;</span>
+<span class="nc" id="L176">        var row = new BigInteger[scale.size()];</span>
+<span class="nc" id="L177">        Arrays.setAll(row, i -&gt; evaluate(scale, i + 1));</span>
+<span class="nc bnc" id="L178" title="All 2 branches missed.">        if (row[0].signum() &lt;= 0) return false;</span>
+<span class="nc bnc" id="L179" title="All 2 branches missed.">        for (int width = row.length - 1; width &gt; 0; width--) {</span>
+<span class="nc bnc" id="L180" title="All 2 branches missed.">            for (int i = 0; i &lt; width; i++) row[i] = row[i + 1].subtract(row[i]);</span>
+<span class="nc bnc" id="L181" title="All 2 branches missed.">            if (row[0].signum() &lt; 0) return false;</span>
+        }
+<span class="nc" id="L183">        return true;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

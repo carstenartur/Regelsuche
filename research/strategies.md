@@ -1483,8 +1483,55 @@ Diese Grundlage wird auch für [Matching-Schranken mit Kantenkonflikten](conflic
 - **Hypothese.** Ein für mehrere Reihen gemeinsam bestimmter exakter Operator kann mit wenigen polynomialen Koeffizienten auch Beziehungen abbilden, die außerhalb der Suche mit konstanten Koeffizienten liegen.
 - **Umsetzungsstand.** Das Discovery-SDK lernt innerhalb expliziter Ordnungs-, Grad-, Arbeits- und Bitgrenzen. Ein separater Prüfer belegt über polynomiale Ungleichungen Konvergenz und rationale Einschließung für eine Klasse von Kettenbrüchen. [Vertrag und Beispiel](index-recurrences/README.md)
 - **Befund.** In Ramanujan-Aufgabe 2.1 rekonstruiert der Kern aus zwei Präfixen die publizierte Rekurrenz von Ordnung zwei und Grad sechs. Die konstante Vergleichssuche enthält sich. Alle 16 zusätzlichen Werte stimmen. Der analytische Prüfer begrenzt die Intervallbreite ab jeder Stufe durch den Faktor 1/119. [Befund und Beweisumfang](ramanujan-recurrences/README.md)
-- **Folgerung.** Für den behaupteten Wert der Grenzkonstanten ist eine zusätzliche analytische Identität zu belegen.
+- **Folgerung.** Für den Grenzwert ist eine zusätzliche analytische Identität erforderlich. Der nachfolgende [Beweis durch positive Momente](positive-moment-identities/README.md) liefert sie.
 
-- [`PolynomialRecurrences.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/PolynomialRecurrences.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/PolynomialRecurrences.java | public final class PolynomialRecurrences { -->
+- [`PolynomialRecurrences.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/PolynomialRecurrences.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/PolynomialRecurrences.java | public final class PolynomialRecurrences { -->
 - [`PolynomialContinuedFraction.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/PolynomialContinuedFraction.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/PolynomialContinuedFraction.java | public final class PolynomialContinuedFraction { -->
 - [`RamanujanRecurrenceDiscoveryTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/RamanujanRecurrenceDiscoveryTest.java#L10) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/RamanujanRecurrenceDiscoveryTest.java | class RamanujanRecurrenceDiscoveryTest { -->
+
+## Kettenbruchgrenzwerte über positive Momente bestimmen
+
+- **Hypothese.** Ein positives Integral mit derselben Rekurrenz kann den exakten Wert eines bereits eingeschlossenen Kettenbruchs bestimmen.
+- **Umsetzungsstand.** Das SDK durchsucht einen begrenzten Raum aus rationalen Integranden und positiven polynomialen Skalierungen. Der Prüfer weist die Rekurrenz für alle Indizes nach und wertet die beiden Anfangsintegrale exakt aus.
+- **Befund.** Bei Ramanujan 2.1 ergibt sich 6/(3−π), bei einer verwandten Entwicklungskontrolle 66π/(3π−10) und in einem nach Fixierung des Suchers unabhängig vorgegebenen Transferfall 520π/(5π−16). Das frühere Konvergenzverfahren belegt in diesen Beispielen die Einschließung. [Grenzwerte, Gegenproben und Beweis](positive-moment-identities/README.md)
+- **Folgerung.** Der Suchraum unterstützt einen belegten Transfer zu einer anderen Momentenfamilie. Die Abdeckung weiterer Kettenbruchklassen bleibt zu messen.
+
+- [`PositiveMomentIdentities.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/PositiveMomentIdentities.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/PositiveMomentIdentities.java | public final class PositiveMomentIdentities { -->
+
+## Folgen und Formelfamilien mit OEIS und DLMF vergleichen
+
+- **Hypothese.** Eine im Index und Parameter polynomiale Rekurrenz kann neue Werte unterschiedlicher externer Familien mit identischem Suchverfahren exakt vorhersagen.
+- **Umsetzungsstand.** Aus anonymisierten Reihen werden Kandidaten ohne Zugriff auf die bewertenden Quellen ermittelt. Bei zugeschalteten Quellen prüft das SDK drei DLMF-Familien an den Beobachtungen und gibt die nächste Prognose jeder passenden Familie aus. Es vergleicht außerdem den aus den Daten ermittelten Operator mit den publizierten Koeffizientenpolynomen. Ein lokaler OEIS-Katalog liefert alle passenden A-Nummern mit Index und Quellenstand.
+- **Befund.** In der [OEIS-Prüfung](oeis-recurrences/README.md) lösen der polynomiale Sucher 12/15, die konstante Rekurrenz 2/15 und die Differenzenmethode 1/15 reale Fälle vollständig. Am identischen Präfix mit anders fortgesetzter synthetischer Folge scheitern beide Rekurrenzsucher. Der [DLMF-Versuch](dlmf-recurrences/README.md) reproduziert drei Referenzoperatoren einschließlich 354 zurückgehaltener Werte über bekannte und neue Parameter.
+- **Folgerung.** Die endliche Beobachtung beschränkt die Identifizierbarkeit der Folge. Für eine Aussage für alle Indizes sind ein unabhängiges Modell oder eine symbolische Referenz mit passenden Anfangsbedingungen erforderlich.
+
+- [`OeisBlindRecurrencePanelTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/OeisBlindRecurrencePanelTest.java#L24) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/OeisBlindRecurrencePanelTest.java | class OeisBlindRecurrencePanelTest { -->
+- [`DlmfRecurrenceReference.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/reference/DlmfRecurrenceReference.java#L17) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/reference/DlmfRecurrenceReference.java | public enum DlmfRecurrenceReference { -->
+- [`RecurrenceReferences.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/reference/RecurrenceReferences.java#L17) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/reference/RecurrenceReferences.java | public final class RecurrenceReferences { -->
+
+## Exakte Rekurrenzen für Bruchwerte
+
+- **Hypothese.** Eine polynomiale Rekurrenz kann mehrere Reihen mit unterschiedlichen Nennern erklären.
+- **Umsetzungsstand.** Das SDK beseitigt Nenner je Gleichungsfenster und gibt den prognostizierten Wert als exakten Bruch zurück. Arbeits- und Bitgrenzen gelten auch für die Zwischenwerte.
+- **Befund.** Bei Laguerre-Polynomen trifft das Modell aus den unskalierten Eingangswerten 55 weitere Werte für bekannte Parameter und 63 bei drei neuen Parametern. [Versuch und SDK-Beispiel](rational-recurrences/README.md)
+- **Folgerung.** Der Aufrufer kann die beobachteten Brüche ohne familienspezifische Skalierung eingeben.
+
+- [`RationalRecurrences.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/RationalRecurrences.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/RationalRecurrences.java | public final class RationalRecurrences { -->
+
+## Ziffernautomaten, Euler-Produkte und arithmetische Mengen
+
+- **Hypothese.** Eine Verschiebungsrekurrenz, ein Automat oder ein Produkt können bei gleichem Präfix verschiedene Folgenfamilien erklären.
+- **Umsetzungsstand.** Das Discovery-SDK liefert neben dem Vergleichsverfahren alle geprüften Generatorhypothesen und ihre Prognosen.
+- **Befund.** Auf den 34 neuen 14er-Präfixen steigt die Zahl vollständiger Sechserprognosen von zwei auf neun, mit je einer Fehlprognose. Bei acht längeren Präfixen steigt sie von eins auf vier. [Versuch und SDK-Beispiel](sequence-generators/README.md)
+- **Folgerung.** Die hinzugekommenen Prognosen konzentrieren sich auf arithmetische Mengen und Produktdarstellungen. Bei den 14 auswertbaren zufällig ausgewählten OEIS-Einträgen blieb die Treffermenge gleich.
+
+- [`SequenceGenerators.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/SequenceGenerators.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/SequenceGenerators.java | public final class SequenceGenerators { -->
+
+## Die nächste Beobachtung für konkurrierende Folgengesetze wählen
+
+- **Hypothese.** Eine gemeinsame exakte Messung kann mehrere miteinander vereinbare Erklärungen unterscheiden.
+- **Umsetzungsstand.** Das SDK bildet für jeden erreichbaren Index und Parameter Gruppen mit identischer Prognose. Es wählt die kleinste verbleibende Worst-Case-Gruppe und bei Gleichstand die günstigste Abfrage.
+- **Befund.** Bei x=2 trennt der Index 2 die Werte 22 und 14; in einem Versuch mit drei Familien ist eine Beobachtung bei einem neuen Parameter aussagekräftiger als die nächste Beobachtung an der alten Stelle. [Versuch und SDK-Beispiel](sequence-measurement/README.md)
+- **Folgerung.** Eine Messung mit fehlender Kandidatenprognose erhält keine künstlich günstige Gruppenbewertung.
+
+- [`SequenceMeasurementPlanning.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/SequenceMeasurementPlanning.java#L21) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/SequenceMeasurementPlanning.java | public final class SequenceMeasurementPlanning { -->

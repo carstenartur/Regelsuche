@@ -25,8 +25,8 @@ public final class PolynomialContinuedFraction {
      */
     public static Optional&lt;Convergence&gt; proveConvergence(List&lt;BigInteger&gt; partialDenominators,
                                                          List&lt;BigInteger&gt; partialNumerators) {
-<span class="nc" id="L28">        var a = polynomial(partialDenominators);</span>
-<span class="nc" id="L29">        var b = polynomial(partialNumerators);</span>
+<span class="nc" id="L28">        var a = checkedPolynomial(partialDenominators);</span>
+<span class="nc" id="L29">        var b = checkedPolynomial(partialNumerators);</span>
 <span class="nc" id="L30">        var aDifferences = differences(a.size() - 1, n -&gt; evaluate(a, n));</span>
 <span class="nc" id="L31">        int sign = aDifferences.getFirst().signum();</span>
 <span class="nc bnc" id="L32" title="All 2 branches missed.">        if (!positiveOnPositiveIntegers(aDifferences, sign)</span>
@@ -56,7 +56,7 @@ public final class PolynomialContinuedFraction {
 <span class="nc bnc" id="L56" title="All 4 branches missed.">                &amp;&amp; coefficients.stream().allMatch(value -&gt; value.signum() * sign &gt;= 0);</span>
     }
 
-    private static List&lt;BigInteger&gt; polynomial(List&lt;BigInteger&gt; values) {
+    static List&lt;BigInteger&gt; checkedPolynomial(List&lt;BigInteger&gt; values) {
 <span class="nc bnc" id="L60" title="All 4 branches missed.">        if (values.isEmpty() || values.size() &gt; MAX_DEGREE + 1) {</span>
 <span class="nc" id="L61">            throw new IllegalArgumentException(&quot;supply between 1 and 17 ascending integer coefficients&quot;);</span>
         }

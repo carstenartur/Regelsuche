@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>EulerProductSequences.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.sequence</a> &gt; <span class="el_source">EulerProductSequences.java</span></div><h1>EulerProductSequences.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.sequence;
+
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
+
+/** Inverts an ordinary formal power series into Euler-product exponents and fits a repeated period. */
+final class EulerProductSequences {
+    private EulerProductSequences() {}
+
+    static List&lt;SequenceGenerators.Law&gt; learn(int first, List&lt;BigInteger&gt; terms, GeneratorBudget budget) {
+<span class="fc bfc" id="L12" title="All 4 branches covered.">        if (first != 0 || !terms.getFirst().equals(BigInteger.ONE)) return List.of();</span>
+<span class="fc" id="L13">        int size = terms.size();</span>
+<span class="fc" id="L14">        budget.buffer(size);</span>
+<span class="fc" id="L15">        budget.buffer(size);</span>
+<span class="fc" id="L16">        var sums = new BigInteger[size];</span>
+<span class="fc" id="L17">        var exponents = new BigInteger[size];</span>
+<span class="fc bfc" id="L18" title="All 2 branches covered.">        for (int n = 1; n &lt; size; n++) {</span>
+<span class="fc" id="L19">            BigInteger sum = budget.check(terms.get(n).multiply(BigInteger.valueOf(n)));</span>
+<span class="fc bfc" id="L20" title="All 2 branches covered.">            for (int i = 1; i &lt; n; i++) {</span>
+<span class="fc" id="L21">                var product = budget.check(sums[i].multiply(terms.get(n - i)));</span>
+<span class="fc" id="L22">                sum = budget.check(sum.subtract(product));</span>
+            }
+<span class="fc" id="L24">            sums[n] = sum;</span>
+<span class="fc bfc" id="L25" title="All 2 branches covered.">            for (int d = 1; d &lt;= n / 2; d++) {</span>
+<span class="fc" id="L26">                budget.spend(1);</span>
+<span class="fc bfc" id="L27" title="All 2 branches covered.">                if (n % d == 0) {</span>
+<span class="fc" id="L28">                    var weighted = budget.check(exponents[d].multiply(BigInteger.valueOf(d)));</span>
+<span class="fc" id="L29">                    sum = budget.check(sum.subtract(weighted));</span>
+                }
+            }
+<span class="fc" id="L32">            var quotient = sum.divideAndRemainder(BigInteger.valueOf(n));</span>
+<span class="pc bpc" id="L33" title="1 of 2 branches missed.">            if (quotient[1].signum() != 0) return List.of();</span>
+<span class="fc" id="L34">            exponents[n] = quotient[0];</span>
+        }
+<span class="fc" id="L36">        return period(exponents, budget);</span>
+    }
+
+    private static List&lt;SequenceGenerators.Law&gt; period(BigInteger[] values, GeneratorBudget budget) {
+<span class="pc bpc" id="L40" title="2 of 4 branches missed.">        for (int length = 1; length &lt;= 4 &amp;&amp; 2 * length &lt; values.length; length++) {</span>
+<span class="fc" id="L41">            boolean repeated = true;</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">            for (int n = length + 1; n &lt; values.length; n++) {</span>
+<span class="fc" id="L43">                budget.spend(1);</span>
+<span class="fc bfc" id="L44" title="All 2 branches covered.">                if (!values[n].equals(values[1 + (n - 1) % length])) { repeated = false; break; }</span>
+            }
+<span class="fc bfc" id="L46" title="All 2 branches covered.">            if (repeated) return List.of(new Product(java.util.Arrays.asList(values).subList(1, 1 + length)));</span>
+        }
+<span class="nc" id="L48">        return List.of();</span>
+    }
+
+    private record Product(List&lt;BigInteger&gt; exponents) implements SequenceGenerators.Law {
+<span class="fc" id="L52">        Product { exponents = List.copyOf(exponents); }</span>
+<span class="nc" id="L53">        @Override public SequenceGenerators.Family family() { return SequenceGenerators.Family.EULER_PRODUCT; }</span>
+<span class="nc" id="L54">        @Override public String description() { return &quot;Euler product, b(1..) periodic &quot; + exponents; }</span>
+
+        @Override public List&lt;BigInteger&gt; generate(long start, int count, BigInteger previous, GeneratorBudget budget) {
+<span class="fc" id="L57">            long end = start + count;</span>
+<span class="fc" id="L58">            budget.buffer(end);</span>
+<span class="fc" id="L59">            budget.buffer(end);</span>
+<span class="fc" id="L60">            var values = new ArrayList&lt;BigInteger&gt;((int) end);</span>
+<span class="fc" id="L61">            var sums = new BigInteger[(int) end];</span>
+<span class="fc" id="L62">            values.add(BigInteger.ONE);</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">            for (int n = 1; n &lt; end; n++) {</span>
+<span class="fc" id="L64">                BigInteger sum = BigInteger.ZERO;</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">                for (int d = 1; d &lt;= n; d++) {</span>
+<span class="fc" id="L66">                    budget.spend(1);</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">                    if (n % d == 0) {</span>
+<span class="fc" id="L68">                        var weighted = budget.check(exponents.get((d - 1) % exponents.size()).multiply(BigInteger.valueOf(d)));</span>
+<span class="fc" id="L69">                        sum = budget.check(sum.add(weighted));</span>
+                    }
+                }
+<span class="fc" id="L72">                sums[n] = sum;</span>
+<span class="fc" id="L73">                BigInteger numerator = BigInteger.ZERO;</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">                for (int j = 1; j &lt;= n; j++) {</span>
+<span class="fc" id="L75">                    var term = budget.check(sums[j].multiply(values.get(n - j)));</span>
+<span class="fc" id="L76">                    numerator = budget.check(numerator.add(term));</span>
+                }
+                // Integer exponents in a finite coefficient truncation give an integral formal product.
+<span class="fc" id="L79">                var quotient = numerator.divideAndRemainder(BigInteger.valueOf(n));</span>
+<span class="pc bpc" id="L80" title="1 of 2 branches missed.">                if (quotient[1].signum() != 0) throw new ArithmeticException(&quot;nonintegral formal Euler product&quot;);</span>
+<span class="fc" id="L81">                values.add(quotient[0]);</span>
+            }
+<span class="fc" id="L83">            return List.copyOf(values.subList((int) start, (int) end));</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

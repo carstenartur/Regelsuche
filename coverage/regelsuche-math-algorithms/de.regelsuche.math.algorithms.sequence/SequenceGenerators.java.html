@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>SequenceGenerators.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.sequence</a> &gt; <span class="el_source">SequenceGenerators.java</span></div><h1>SequenceGenerators.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.sequence;
+
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
+/** Source-independent discovery of finite automata, formal Euler products and sorted arithmetic sets. */
+public final class SequenceGenerators {
+    private SequenceGenerators() {}
+
+<span class="fc" id="L12">    public enum Family { DIGIT_AUTOMATON, EULER_PRODUCT, DIVISOR_FILTER }</span>
+<span class="fc" id="L13">    public enum Status { FOUND, NO_MATCH, LIMIT_REACHED }</span>
+
+    /** Each family and each independent forecast receives its own deterministic budget. */
+    public record Limits(long maximumWork, int maximumBits, int validationTerms) {
+<span class="fc" id="L17">        public Limits {</span>
+<span class="pc bpc" id="L18" title="3 of 8 branches missed.">            if (maximumWork &lt; 1 || maximumBits &lt; 1 || maximumBits &gt; 65_536 || validationTerms &lt; 1) {</span>
+<span class="fc" id="L19">                throw new IllegalArgumentException(&quot;invalid generator limits&quot;);</span>
+            }
+<span class="fc" id="L21">        }</span>
+<span class="fc" id="L22">        public static Limits standard() { return new Limits(1_000_000, 4096, 4); }</span>
+    }
+
+    public record Forecast(Status status, List&lt;BigInteger&gt; values, long work) {
+<span class="fc" id="L26">        public Forecast { values = List.copyOf(values); }</span>
+    }
+
+    public record Attempt(Family family, Status status, List&lt;Model&gt; models, long work) {
+<span class="fc" id="L30">        public Attempt { models = List.copyOf(models); }</span>
+    }
+
+    public record Result(List&lt;Attempt&gt; attempts) {
+<span class="fc" id="L34">        public Result { attempts = List.copyOf(attempts); }</span>
+    }
+
+    /** A law with the series position following the last verified observation. */
+    public static final class Model {
+        private final Law law;
+        private final long nextIndex;
+        private final List&lt;BigInteger&gt; observed;
+        private final Limits limits;
+
+<span class="fc" id="L44">        private Model(Law law, long nextIndex, List&lt;BigInteger&gt; observed, Limits limits) {</span>
+<span class="fc" id="L45">            this.law = law;</span>
+<span class="fc" id="L46">            this.nextIndex = nextIndex;</span>
+<span class="fc" id="L47">            this.observed = observed; // Immutable snapshot shared by the models fitted in this call.</span>
+<span class="fc" id="L48">            this.limits = limits;</span>
+<span class="fc" id="L49">        }</span>
+
+<span class="nc" id="L51">        public Family family() { return law.family(); }</span>
+<span class="fc" id="L52">        public String description() { return law.description(); }</span>
+<span class="nc" id="L53">        public long nextIndex() { return nextIndex; }</span>
+<span class="fc" id="L54">        public BigInteger lastObservedValue() { return observed.getLast(); }</span>
+        /** The immutable prefix for checking the scope of a fitted generator at a measurement site. */
+<span class="nc" id="L56">        public List&lt;BigInteger&gt; observedTerms() { return observed; }</span>
+
+        /** Generate consecutive values in a fresh budget, without partial output on exhaustion. */
+        public Forecast forecast(int count) {
+<span class="pc bpc" id="L60" title="1 of 2 branches missed.">            if (count &lt; 0) throw new IllegalArgumentException(&quot;negative forecast length&quot;);</span>
+<span class="fc" id="L61">            var budget = new GeneratorBudget(limits);</span>
+            try {
+<span class="fc" id="L63">                budget.buffer(count);</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">                var values = count == 0 ? List.&lt;BigInteger&gt;of() : law.generate(nextIndex, count, lastObservedValue(), budget);</span>
+<span class="fc" id="L65">                return new Forecast(Status.FOUND, values, budget.used());</span>
+<span class="fc" id="L66">            } catch (GeneratorBudget.LimitReached limit) {</span>
+<span class="fc" id="L67">                return new Forecast(Status.LIMIT_REACHED, List.of(), budget.used());</span>
+            }
+        }
+    }
+
+    interface Law {
+        Family family();
+        String description();
+        List&lt;BigInteger&gt; generate(long start, int count, BigInteger previous, GeneratorBudget budget);
+    }
+
+    /** Reserve the trailing validationTerms observations before proposing any mechanism. */
+    public static Result discover(int firstIndex, List&lt;BigInteger&gt; terms, Limits limits) {
+<span class="fc" id="L80">        Objects.requireNonNull(terms);</span>
+<span class="fc" id="L81">        Objects.requireNonNull(limits);</span>
+<span class="pc bpc" id="L82" title="2 of 4 branches missed.">        if (terms.size() &gt; GeneratorBudget.MAX_BUFFER || terms.size() &gt; limits.maximumWork()) {</span>
+<span class="nc" id="L83">            return new Result(java.util.Arrays.stream(Family.values())</span>
+<span class="nc" id="L84">                    .map(f -&gt; new Attempt(f, Status.LIMIT_REACHED, List.of(), 0)).toList());</span>
+        }
+<span class="fc" id="L86">        var data = List.copyOf(terms);</span>
+<span class="fc" id="L87">        var attempts = new ArrayList&lt;Attempt&gt;();</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">        for (Family family : Family.values()) attempts.add(attempt(family, firstIndex, data, limits));</span>
+<span class="fc" id="L89">        return new Result(attempts);</span>
+    }
+
+    private static Attempt attempt(Family family, int firstIndex, List&lt;BigInteger&gt; terms, Limits limits) {
+<span class="fc" id="L93">        var budget = new GeneratorBudget(limits);</span>
+        try {
+<span class="fc" id="L95">            budget.buffer(terms.size());</span>
+<span class="fc bfc" id="L96" title="All 2 branches covered.">            for (BigInteger x : terms) budget.check(x);</span>
+<span class="fc" id="L97">            int cut = terms.size() - limits.validationTerms();</span>
+<span class="fc bfc" id="L98" title="All 2 branches covered.">            if (cut &lt; 3) return new Attempt(family, Status.NO_MATCH, List.of(), budget.used());</span>
+<span class="fc" id="L99">            var training = terms.subList(0, cut);</span>
+<span class="fc bfc" id="L100" title="All 3 branches covered.">            List&lt;Law&gt; proposals = switch (family) {</span>
+<span class="fc" id="L101">                case DIGIT_AUTOMATON -&gt; DigitSequenceAutomata.learn(firstIndex, training, budget);</span>
+<span class="fc" id="L102">                case EULER_PRODUCT -&gt; EulerProductSequences.learn(firstIndex, training, budget);</span>
+<span class="fc" id="L103">                case DIVISOR_FILTER -&gt; DivisorSequenceFilters.learn(training, budget);</span>
+            };
+<span class="fc" id="L105">            var accepted = new ArrayList&lt;Model&gt;();</span>
+<span class="fc bfc" id="L106" title="All 2 branches covered.">            for (Law law : proposals) {</span>
+<span class="fc" id="L107">                var predictions = law.generate((long) firstIndex + cut, limits.validationTerms(), training.getLast(), budget);</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">                if (predictions.equals(terms.subList(cut, terms.size()))) {</span>
+<span class="fc" id="L109">                    accepted.add(new Model(law, (long) firstIndex + terms.size(), terms, limits));</span>
+                }
+<span class="fc" id="L111">            }</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">            return new Attempt(family, accepted.isEmpty() ? Status.NO_MATCH : Status.FOUND, accepted, budget.used());</span>
+<span class="fc" id="L113">        } catch (GeneratorBudget.LimitReached limit) {</span>
+<span class="fc" id="L114">            return new Attempt(family, Status.LIMIT_REACHED, List.of(), budget.used());</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

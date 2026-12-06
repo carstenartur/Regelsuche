@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>OeisSequenceIndex.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-discovery-sdk</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.sdk.discovery.reference</a> &gt; <span class="el_source">OeisSequenceIndex.java</span></div><h1>OeisSequenceIndex.java</h1><pre class="source lang-java linenums">package de.regelsuche.sdk.discovery.reference;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.math.BigInteger;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.Consumer;
+import java.util.regex.Pattern;
+
+/** Exact, offline identification in a local OEIS-prefix-v1 TSV export. */
+public final class OeisSequenceIndex {
+    private static final String VERSION = &quot;# OEIS-prefix-v1 &quot;;
+    private static final String COLUMNS = &quot;id\toffset\tsource_blob\tterms&quot;;
+<span class="fc" id="L19">    private static final Pattern GIT_SHA = Pattern.compile(&quot;[0-9a-f]{40}&quot;);</span>
+<span class="fc" id="L20">    private static final Pattern IDENTIFIER = Pattern.compile(&quot;A[0-9]{6}&quot;);</span>
+<span class="fc" id="L21">    private static final Pattern DECIMAL = Pattern.compile(&quot;[+-]?[0-9]+&quot;);</span>
+
+    private OeisSequenceIndex() {}
+
+    /** One exact alignment. Indices use the original OEIS coordinate, including negative offsets. */
+<span class="fc" id="L26">    public record Match(String id, BigInteger offset, BigInteger matchIndex, String sourceBlob, String revision) {}</span>
+
+    /** Successful end-of-file summary. A valid catalog retains its revision even with zero matches. */
+<span class="fc" id="L29">    public record Scan(String revision, long entries, long matches) {}</span>
+
+    /**
+     * Reports overlapping matches to the sink in file and index order. An empty index searches every alignment.
+     * Keeps one catalog row and the prefix in memory. The sink may have received earlier rows if a later row is
+     * malformed. Only a successful return certifies that the whole catalog was read. Neither fitting nor online
+     * access occurs. The revision and source blobs are the identities declared by the local catalog.
+     */
+    public static Scan find(Path catalog, List&lt;BigInteger&gt; prefix, Optional&lt;BigInteger&gt; at,
+                            Consumer&lt;Match&gt; sink) throws IOException {
+<span class="fc" id="L39">        var query = List.copyOf(prefix);</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">        if (query.isEmpty()) throw new IllegalArgumentException(&quot;prefix must contain an integer&quot;);</span>
+<span class="fc" id="L41">        Objects.requireNonNull(at, &quot;at&quot;);</span>
+<span class="fc" id="L42">        Objects.requireNonNull(sink, &quot;sink&quot;);</span>
+<span class="fc" id="L43">        try (var input = Files.newBufferedReader(catalog)) {</span>
+<span class="fc" id="L44">            String revision = readHeader(input);</span>
+<span class="fc" id="L45">            long entries = 0;</span>
+<span class="fc" id="L46">            long matches = 0;</span>
+            String line;
+<span class="fc bfc" id="L48" title="All 2 branches covered.">            while ((line = input.readLine()) != null) {</span>
+<span class="fc" id="L49">                var entry = parse(line, entries + 3);</span>
+<span class="fc" id="L50">                matches += entry.report(query, at, revision, sink);</span>
+<span class="fc" id="L51">                entries++;</span>
+<span class="fc" id="L52">            }</span>
+<span class="fc" id="L53">            return new Scan(revision, entries, matches);</span>
+        }
+    }
+
+    private static String readHeader(BufferedReader input) throws IOException {
+<span class="fc" id="L58">        String header = input.readLine();</span>
+<span class="pc bpc" id="L59" title="1 of 4 branches missed.">        if (header == null || !header.startsWith(VERSION)) throw new IOException(&quot;expected OEIS-prefix-v1 header&quot;);</span>
+<span class="fc" id="L60">        String revision = header.substring(VERSION.length());</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">        if (!GIT_SHA.matcher(revision).matches()) throw new IOException(&quot;invalid OEIS Git revision on line 1&quot;);</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">        if (!COLUMNS.equals(input.readLine())) throw new IOException(&quot;unexpected OEIS columns on line 2&quot;);</span>
+<span class="fc" id="L63">        return revision;</span>
+    }
+
+    private static Entry parse(String line, long lineNumber) throws IOException {
+<span class="fc" id="L67">        String[] fields = line.split(&quot;\t&quot;, -1);</span>
+<span class="pc bpc" id="L68" title="1 of 6 branches missed.">        if (fields.length != 4 || !IDENTIFIER.matcher(fields[0]).matches() || !GIT_SHA.matcher(fields[2]).matches()) {</span>
+<span class="fc" id="L69">            throw new IOException(&quot;invalid OEIS fields on line &quot; + lineNumber);</span>
+        }
+<span class="fc" id="L71">        var terms = new ArrayList&lt;BigInteger&gt;();</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">        for (String token : fields[3].split(&quot;,&quot;, -1)) terms.add(integer(token.strip(), lineNumber));</span>
+<span class="fc" id="L73">        return new Entry(fields[0], integer(fields[1], lineNumber), fields[2], terms);</span>
+    }
+
+    private static BigInteger integer(String token, long lineNumber) throws IOException {
+<span class="fc bfc" id="L77" title="All 2 branches covered.">        if (!DECIMAL.matcher(token).matches()) throw new IOException(&quot;invalid integer on line &quot; + lineNumber);</span>
+<span class="fc" id="L78">        return new BigInteger(token);</span>
+    }
+
+<span class="fc" id="L81">    private record Entry(String id, BigInteger offset, String blob, List&lt;BigInteger&gt; terms) {</span>
+        long report(List&lt;BigInteger&gt; query, Optional&lt;BigInteger&gt; at, String revision, Consumer&lt;Match&gt; sink) {
+<span class="fc" id="L83">            int first = 0;</span>
+<span class="fc" id="L84">            int last = terms.size() - query.size();</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">            if (at.isPresent()) {</span>
+<span class="fc" id="L86">                var position = at.orElseThrow().subtract(offset);</span>
+<span class="fc bfc" id="L87" title="All 4 branches covered.">                if (position.signum() &lt; 0 || position.compareTo(BigInteger.valueOf(last)) &gt; 0) return 0;</span>
+<span class="fc" id="L88">                first = position.intValueExact();</span>
+<span class="fc" id="L89">                last = first;</span>
+            }
+<span class="fc" id="L91">            long count = 0;</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">            for (int start = first; start &lt;= last; start++) {</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">                if (terms.subList(start, start + query.size()).equals(query)) {</span>
+<span class="fc" id="L94">                    sink.accept(new Match(id, offset, offset.add(BigInteger.valueOf(start)), blob, revision));</span>
+<span class="fc" id="L95">                    count++;</span>
+                }
+            }
+<span class="fc" id="L98">            return count;</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

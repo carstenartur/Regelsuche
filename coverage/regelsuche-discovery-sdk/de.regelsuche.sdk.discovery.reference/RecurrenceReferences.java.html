@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>RecurrenceReferences.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-discovery-sdk</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.sdk.discovery.reference</a> &gt; <span class="el_source">RecurrenceReferences.java</span></div><h1>RecurrenceReferences.java</h1><pre class="source lang-java linenums">package de.regelsuche.sdk.discovery.reference;
+
+import de.regelsuche.math.algorithms.sequence.PolynomialRecurrences;
+import de.regelsuche.math.algorithms.sequence.PolynomialRecurrences.Limits;
+import de.regelsuche.math.algorithms.sequence.PolynomialRecurrences.Sample;
+import java.io.IOException;
+import java.math.BigInteger;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.Consumer;
+
+/** Optional local reference checks around the unchanged, source-blind polynomial recurrence search. */
+public final class RecurrenceReferences {
+    private RecurrenceReferences() {}
+
+    /** All OEIS matches stream to the supplied callback, labelled with their zero-based sample position. */
+    public record Sources(boolean dlmf, Optional&lt;Path&gt; oeisCatalog, Consumer&lt;OeisCandidate&gt; oeisSink) {
+<span class="fc" id="L22">        public Sources {</span>
+<span class="fc" id="L23">            Objects.requireNonNull(oeisCatalog);</span>
+<span class="fc" id="L24">            Objects.requireNonNull(oeisSink);</span>
+<span class="fc" id="L25">        }</span>
+
+        public static Sources dlmfOnly() {
+<span class="pc" id="L28">            return new Sources(true, Optional.empty(), candidate -&gt; {});</span>
+        }
+    }
+
+<span class="fc" id="L32">    public enum Status { CONSISTENT, CONTRADICTED, NO_OBSERVATIONS, OUTSIDE_DOMAIN, LIMIT_REACHED }</span>
+
+    /** A forecast conditioned on a cited family and its published initial values. */
+<span class="fc" id="L35">    public record Forecast(int samplePosition, long index, BigInteger value) {}</span>
+
+    public record DlmfCheck(DlmfRecurrenceReference reference, Status status, long compared, List&lt;Forecast&gt; forecasts) {
+<span class="fc" id="L38">        public DlmfCheck { forecasts = List.copyOf(forecasts); }</span>
+    }
+
+<span class="fc" id="L41">    public record OeisCandidate(int samplePosition, OeisSequenceIndex.Match match) {}</span>
+<span class="fc" id="L42">    public record OeisScan(int samplePosition, OeisSequenceIndex.Scan scan) {}</span>
+
+    /** Reference checks and blind inference are independent. An operator match need not identify its solution. */
+    public record Report(PolynomialRecurrences.Result blind, List&lt;DlmfCheck&gt; priorDlmfChecks,
+                         List&lt;DlmfRecurrenceReference&gt; matchingOperators, List&lt;OeisScan&gt; oeisScans) {
+<span class="fc" id="L47">        public Report {</span>
+<span class="fc" id="L48">            priorDlmfChecks = List.copyOf(priorDlmfChecks);</span>
+<span class="fc" id="L49">            matchingOperators = List.copyOf(matchingOperators);</span>
+<span class="fc" id="L50">            oeisScans = List.copyOf(oeisScans);</span>
+<span class="fc" id="L51">        }</span>
+    }
+
+    public static Report discover(List&lt;Sample&gt; samples, Limits limits, Sources sources) throws IOException {
+<span class="fc" id="L55">        var series = List.copyOf(samples);</span>
+<span class="fc" id="L56">        Objects.requireNonNull(limits);</span>
+<span class="fc" id="L57">        Objects.requireNonNull(sources);</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">        var families = sources.dlmf() ? Arrays.asList(DlmfRecurrenceReference.values())</span>
+<span class="fc" id="L59">                : List.&lt;DlmfRecurrenceReference&gt;of();</span>
+<span class="fc" id="L60">        var checks = families.stream().map(family -&gt; check(family, series, limits)).toList();</span>
+<span class="fc" id="L61">        var blind = PolynomialRecurrences.discover(series, limits);</span>
+<span class="fc" id="L62">        var operators = blind.model().stream().flatMap(model -&gt; families.stream().filter(family -&gt; family.matches(model)))</span>
+<span class="fc" id="L63">                .toList();</span>
+<span class="fc" id="L64">        var scans = new ArrayList&lt;OeisScan&gt;();</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">        if (sources.oeisCatalog().isPresent()) {</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">            for (int i = 0; i &lt; series.size(); i++) {</span>
+<span class="fc" id="L67">                var sample = series.get(i);</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">                if (sample.terms().isEmpty()) continue;</span>
+<span class="fc" id="L69">                int position = i;</span>
+<span class="fc" id="L70">                var scan = OeisSequenceIndex.find(sources.oeisCatalog().get(), sample.terms(),</span>
+<span class="fc" id="L71">                        Optional.of(BigInteger.valueOf(sample.firstIndex())),</span>
+<span class="fc" id="L72">                        match -&gt; sources.oeisSink().accept(new OeisCandidate(position, match)));</span>
+<span class="fc" id="L73">                scans.add(new OeisScan(i, scan));</span>
+            }
+        }
+<span class="fc" id="L76">        return new Report(blind, checks, operators, scans);</span>
+    }
+
+    /** Each reference starts at its own published initial values. No data from the blind fit enter this check. */
+    private static DlmfCheck check(DlmfRecurrenceReference family, List&lt;Sample&gt; series, Limits limits) {
+<span class="fc" id="L81">        var predictions = new ArrayList&lt;Forecast&gt;();</span>
+<span class="fc" id="L82">        long compared = 0;</span>
+<span class="fc" id="L83">        long remaining = limits.maximumWork();</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">        for (int s = 0; s &lt; series.size(); s++) {</span>
+<span class="fc" id="L85">            var sample = series.get(s);</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">            if (sample.terms().isEmpty()) continue;</span>
+<span class="fc bfc" id="L87" title="All 2 branches covered.">            if (sample.firstIndex() &lt; 0) return new DlmfCheck(family, Status.OUTSIDE_DOMAIN, compared, List.of());</span>
+<span class="fc" id="L88">            long next = (long) sample.firstIndex() + sample.terms().size();</span>
+            // One generated value per step including the next forecast, with a separate allowance per source.
+<span class="pc bpc" id="L90" title="1 of 4 branches missed.">            if (next + 1 &gt; remaining || sample.parameter().abs().bitLength() &gt; limits.maximumBits()) {</span>
+<span class="fc" id="L91">                return new DlmfCheck(family, Status.LIMIT_REACHED, compared, List.of());</span>
+            }
+<span class="fc" id="L93">            remaining -= next + 1;</span>
+<span class="fc" id="L94">            BigInteger older = BigInteger.ZERO;</span>
+<span class="fc" id="L95">            BigInteger previous = BigInteger.ZERO;</span>
+<span class="fc bfc" id="L96" title="All 2 branches covered.">            for (long n = 0; n &lt;= next; n++) {</span>
+                BigInteger value;
+<span class="fc bfc" id="L98" title="All 2 branches covered.">                if (n == 0) value = BigInteger.ONE;</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">                else if (n == 1) value = family.secondValue(sample.parameter());</span>
+<span class="fc" id="L100">                else value = family.nextValue(n - 2, sample.parameter(), older, previous);</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">                if (value.abs().bitLength() &gt; limits.maximumBits()) {</span>
+<span class="fc" id="L102">                    return new DlmfCheck(family, Status.LIMIT_REACHED, compared, List.of());</span>
+                }
+<span class="fc bfc" id="L104" title="All 2 branches covered.">                if (n == next) predictions.add(new Forecast(s, n, value));</span>
+<span class="fc bfc" id="L105" title="All 2 branches covered.">                else if (n &gt;= sample.firstIndex()) {</span>
+<span class="fc" id="L106">                    compared++;</span>
+<span class="fc bfc" id="L107" title="All 2 branches covered.">                    if (!value.equals(sample.terms().get((int) (n - sample.firstIndex())))) {</span>
+<span class="fc" id="L108">                        return new DlmfCheck(family, Status.CONTRADICTED, compared, List.of());</span>
+                    }
+                }
+<span class="fc" id="L111">                older = previous;</span>
+<span class="fc" id="L112">                previous = value;</span>
+            }
+        }
+<span class="fc bfc" id="L115" title="All 2 branches covered.">        return new DlmfCheck(family, compared == 0 ? Status.NO_OBSERVATIONS : Status.CONSISTENT, compared, predictions);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

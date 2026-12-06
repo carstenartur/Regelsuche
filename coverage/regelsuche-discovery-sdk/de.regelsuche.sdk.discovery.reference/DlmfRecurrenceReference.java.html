@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>DlmfRecurrenceReference.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-discovery-sdk</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.sdk.discovery.reference</a> &gt; <span class="el_source">DlmfRecurrenceReference.java</span></div><h1>DlmfRecurrenceReference.java</h1><pre class="source lang-java linenums">package de.regelsuche.sdk.discovery.reference;
+
+import de.regelsuche.math.algorithms.sequence.PolynomialRecurrences.Model;
+import de.regelsuche.math.algorithms.sequence.RationalRecurrences;
+import de.regelsuche.scalar.ExactRational;
+import java.math.BigInteger;
+import java.net.URI;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+
+/**
+ * Local references for three polynomial families in NIST DLMF, version 1.2.8.
+ * Each row represents the primitive operator on terms a(n), a(n+1), a(n+2) for n &gt;= 0.
+ * A match identifies this polynomial operator. Initial conditions identify its solution.
+ */
+<span class="fc" id="L17">public enum DlmfRecurrenceReference {</span>
+    /** T_0 = 1, T_1 = x. */
+<span class="fc" id="L19">    CHEBYSHEV_T(&quot;T_n&quot;, &quot;18.5.E1&quot;, List.of(</span>
+            new Term(0, 0, 0, 1), new Term(1, 0, 1, -2), new Term(2, 0, 0, 1))),
+
+    /** Q_n = 2^n P_n, Q_0 = 1, Q_1 = 2x. The DLMF table gives the unscaled P_n. */
+<span class="fc" id="L23">    LEGENDRE_SCALED(&quot;2^n P_n&quot;, &quot;18.5.E5&quot;, List.of(</span>
+            new Term(0, 0, 0, 4), new Term(0, 1, 0, 4),
+            new Term(1, 0, 1, -6), new Term(1, 1, 1, -4),
+            new Term(2, 0, 0, 2), new Term(2, 1, 0, 1))),
+
+    /** Physicists' Hermite polynomials, H_0 = 1, H_1 = 2x. */
+<span class="fc" id="L29">    HERMITE_H(&quot;H_n&quot;, &quot;18.5.E13&quot;, List.of(</span>
+            new Term(0, 0, 0, 2), new Term(0, 1, 0, 2),
+            new Term(1, 0, 1, -2), new Term(2, 0, 0, 1)));
+
+    /** DLMF release for the cited rows and equations, published 2026-09-15. */
+    public static final String VERSION = &quot;1.2.8&quot;;
+    /** General three-term recurrence. The table supplies the family-specific factors. */
+<span class="fc" id="L36">    public static final URI RECURRENCE = URI.create(&quot;https://dlmf.nist.gov/18.9.E1&quot;);</span>
+<span class="fc" id="L37">    public static final URI RECURRENCE_TABLE = URI.create(&quot;https://dlmf.nist.gov/18.9.T1&quot;);</span>
+
+    /** multiplier * n^indexPower * x^parameterPower times a(n+lag). */
+<span class="fc" id="L40">    public record Term(int lag, int indexPower, int parameterPower, int multiplier) {}</span>
+
+    private final String family;
+    private final URI valueDefinition;
+    private final List&lt;Term&gt; terms;
+
+<span class="fc" id="L46">    DlmfRecurrenceReference(String family, String valueEquation, List&lt;Term&gt; terms) {</span>
+<span class="fc" id="L47">        this.family = family;</span>
+<span class="fc" id="L48">        this.valueDefinition = URI.create(&quot;https://dlmf.nist.gov/&quot; + valueEquation);</span>
+<span class="fc" id="L49">        this.terms = List.copyOf(terms);</span>
+<span class="fc" id="L50">    }</span>
+
+<span class="nc" id="L52">    public String family() { return family; }</span>
+<span class="nc" id="L53">    public URI valueDefinition() { return valueDefinition; }</span>
+<span class="nc" id="L54">    public List&lt;Term&gt; terms() { return terms; }</span>
+
+    /** Evaluate from published initial conditions and check every available observation at the requested site. */
+    public Optional&lt;BigInteger&gt; valueAt(int index, RationalRecurrences.Sample site, int maximumSteps, int maximumBits) {
+<span class="fc" id="L58">        Objects.requireNonNull(site);</span>
+<span class="pc bpc" id="L59" title="4 of 8 branches missed.">        if (maximumSteps &lt; 1 || maximumSteps &gt; 65536 || maximumBits &lt; 1 || maximumBits &gt; 65536) {</span>
+<span class="nc" id="L60">            throw new IllegalArgumentException(&quot;invalid reference limits&quot;);</span>
+        }
+<span class="pc bpc" id="L62" title="4 of 8 branches missed.">        if (index &lt; 0 || site.firstIndex() &lt; 0 || (long) site.firstIndex() + site.terms().size() &gt; index</span>
+<span class="pc bpc" id="L63" title="1 of 2 branches missed.">                || (long) index + 1 &gt; maximumSteps || site.parameter().abs().bitLength() &gt; maximumBits) {</span>
+<span class="nc" id="L64">            return Optional.empty();</span>
+        }
+<span class="fc" id="L66">        BigInteger previous = BigInteger.ZERO;</span>
+<span class="fc" id="L67">        BigInteger current = BigInteger.ONE;</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        for (int n = 0; n &lt; index; n++) {</span>
+<span class="pc bpc" id="L69" title="2 of 4 branches missed.">            if (Thread.currentThread().isInterrupted() || current.abs().bitLength() &gt; maximumBits) return Optional.empty();</span>
+<span class="fc" id="L70">            int offset = n - site.firstIndex();</span>
+<span class="pc bpc" id="L71" title="1 of 4 branches missed.">            if (offset &gt;= 0 &amp;&amp; offset &lt; site.terms().size()</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">                    &amp;&amp; !ExactRational.integer(current).equals(site.terms().get(offset))) return Optional.empty();</span>
+<span class="fc bfc" id="L73" title="All 2 branches covered.">            var next = n == 0 ? secondValue(site.parameter()) : nextValue(n - 1, site.parameter(), previous, current);</span>
+<span class="fc" id="L74">            previous = current;</span>
+<span class="fc" id="L75">            current = next;</span>
+        }
+<span class="pc bpc" id="L77" title="1 of 2 branches missed.">        return current.abs().bitLength() &lt;= maximumBits ? Optional.of(current) : Optional.empty();</span>
+    }
+
+    BigInteger secondValue(BigInteger parameter) {
+<span class="fc bfc" id="L81" title="All 2 branches covered.">        return this == CHEBYSHEV_T ? parameter : parameter.shiftLeft(1);</span>
+    }
+
+    /** Apply the tabulated operator with the two preceding values, for a nonnegative first index. */
+    BigInteger nextValue(long firstIndex, BigInteger parameter, BigInteger first, BigInteger second) {
+<span class="fc" id="L86">        BigInteger[] factors = {BigInteger.ZERO, BigInteger.ZERO, BigInteger.ZERO};</span>
+<span class="fc" id="L87">        var index = BigInteger.valueOf(firstIndex);</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">        for (Term term : terms) {</span>
+<span class="fc" id="L89">            BigInteger coefficient = BigInteger.valueOf(term.multiplier())</span>
+<span class="fc" id="L90">                    .multiply(index.pow(term.indexPower())).multiply(parameter.pow(term.parameterPower()));</span>
+<span class="fc" id="L91">            factors[term.lag()] = factors[term.lag()].add(coefficient);</span>
+<span class="fc" id="L92">        }</span>
+<span class="fc" id="L93">        return factors[0].multiply(first).add(factors[1].multiply(second)).negate().divide(factors[2]);</span>
+    }
+
+    /**
+     * Tests coefficient equality over Z[n,x] in the SDK's primitive, sign-normalized convention.
+     * Includes zero coefficients and extra monomials admitted by the candidate's bounds.
+     */
+    public boolean matches(Model model) {
+<span class="fc" id="L101">        Objects.requireNonNull(model, &quot;model&quot;);</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">        if (model.order() != 2) return false;</span>
+<span class="fc bfc" id="L103" title="All 2 branches covered.">        long nonzeroTerms = model.coefficients().stream().filter(value -&gt; value.signum() != 0).count();</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">        if (nonzeroTerms != terms.size()) return false;</span>
+<span class="fc" id="L105">        return terms.stream().allMatch(term -&gt; model.coefficient(term.lag(), term.indexPower(), term.parameterPower())</span>
+<span class="fc" id="L106">                .equals(BigInteger.valueOf(term.multiplier())));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

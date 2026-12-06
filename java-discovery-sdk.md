@@ -491,7 +491,19 @@ Nachweis. Ein Präfix ohne eindeutig passende Rekurrenz liefert ein leeres Optio
 
 `RegelsucheDiscovery.discoverPolynomialRecurrence(reihen, grenzen)` bestimmt eine gemeinsame Rekurrenz mit polynomialen Koeffizienten im Folgenindex und einem optionalen ganzzahligen Parameter. Neben dem gewählten Modell gibt das Ergebnis einen Status und die verbrauchte Arbeit an. [API, Catalan-Beispiel und Grenzen](research/index-recurrences/README.md)
 
+Für Bruchwerte nimmt `discoverRationalPolynomialRecurrence` Reihen aus `ExactRational` entgegen. Das gefundene Modell prognostiziert mit `predictRational` weitere exakte Brüche. [Laguerre-Beispiel und Ressourcengrenzen](research/rational-recurrences/README.md)
+
 `RegelsucheDiscovery.proveContinuedFractionConvergence(a,b)` prüft ein hinreichendes Konvergenzkriterium für ganzzahlige polynomiale Teilnenner und Teilzähler. Ein Beleg liefert rationale Intervalle und einen für alle positiven Indizes gültigen Verkleinerungsfaktor. [Beweis und Anwendung auf die Ramanujan Challenge](research/ramanujan-recurrences/README.md)
+
+Mit `discoverContinuedFractionIdentity(a,b,grenzen)` kann das SDK zusätzlich nach einem positiven Integral suchen, das dieselbe Rekurrenz erfüllt. Ein Beleg liefert den exakten Grenzwert als Quotienten zweier Ausdrücke der Form A+Bπ und lässt sich mit `verifyContinuedFractionIdentity` erneut prüfen. [Beweisverfahren und unabhängiger Transfer](research/positive-moment-identities/README.md)
+
+Für eine Suche mit Quellen ruft die Anwendung `RegelsucheDiscovery.discoverPolynomialRecurrenceWithReferences(reihen, grenzen, quellen)` auf. Mit `RecurrenceReferences.Sources.dlmfOnly()` prüft das SDK drei bekannte DLMF-Familien an den beobachteten Werten und gibt für jede passende Familie die nächste Prognose aus. Zusätzlich kann der Aufrufer einen lokalen OEIS-Katalog übergeben. Die Treffer enthalten A-Nummer und passenden Index. Der Bericht liefert auch das unabhängig aus den Daten ermittelte Modell und dessen exakte Übereinstimmungen mit DLMF-Operatoren. [Beispiel mit zwei unterschiedlichen Prognosen](research/dlmf-recurrences/README.md#bekannte-quellenhypothesen-vor-der-blinden-suche-prüfen) · [OEIS-Import und Indexsuche](research/oeis-recurrences/README.md)
+
+Für Kettenbrüche kann ein lokaler LIReC-Export nach benannten Konstanten durchsucht werden, deren Werteintervall mit der berechneten Einschließung überlappt. [LIReC-Abgleich und Genauigkeit](research/ramanujan-recurrences/lirec.md)
+
+Für ganzzahlige Reihen probiert `discoverSequenceLaws` auch Ziffernautomaten, erzeugende Produkte und Teilermengen. Das Ergebnis zeigt alle Vorschläge und deren Folgeprognosen. [Beispiel und Grenzen](research/sequence-generators/README.md)
+
+Mit `planSequenceMeasurement` bestimmt das SDK aus zugelassenen Indizes, Parameterreihen und Kosten die Abfrage, die konkurrierende Wiederholungsregeln am stärksten trennt. [Beispiel und Grenzen](research/sequence-measurement/README.md)
 
 ### Vorwissen aus einer anderen Messreihe prüfen
 

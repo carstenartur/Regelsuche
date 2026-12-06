@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>RationalMoments.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.sequence</a> &gt; <span class="el_source">RationalMoments.java</span></div><h1>RationalMoments.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.sequence;
+
+import de.regelsuche.math.algorithms.sequence.PositiveMomentIdentities.Factors;
+import de.regelsuche.math.algorithms.sequence.PositiveMomentIdentities.PiLinear;
+import de.regelsuche.scalar.ExactRational;
+import java.math.BigInteger;
+import java.util.HashMap;
+import java.util.Map;
+
+/** Exact integration of (z-1)^p(2-z)^q z^(-r) with z = 1 + u² on the unit interval. */
+<span class="nc" id="L11">final class RationalMoments {</span>
+<span class="nc" id="L12">    private static final PiLinear ZERO = new PiLinear(ExactRational.ZERO, ExactRational.ZERO);</span>
+<span class="nc" id="L13">    private final Map&lt;Powers, PiLinear&gt; moments = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L14">    private final Map&lt;Integer, PiLinear&gt; powers = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L15">    private record Powers(int p, int q, int r) {}</span>
+
+    PiLinear moment(Factors w, Factors h, int m) {
+<span class="nc" id="L18">        var exponents = new Powers(w.p() + h.p() * m, w.q() + h.q() * m, w.r() + h.r() * m);</span>
+<span class="nc" id="L19">        return moments.computeIfAbsent(exponents, this::integrate);</span>
+    }
+
+    private PiLinear integrate(Powers x) {
+<span class="nc" id="L23">        var shifted = coefficients(x.p, -1, 1, x.q, 2, -1);</span>
+<span class="nc" id="L24">        var result = ZERO;</span>
+<span class="nc bnc" id="L25" title="All 2 branches missed.">        for (int j = 0; j &lt; shifted.length; j++) {</span>
+<span class="nc" id="L26">            result = result.plus(powers.computeIfAbsent(j - x.r, RationalMoments::integralPower)</span>
+<span class="nc" id="L27">                    .times(ExactRational.integer(shifted[j])));</span>
+        }
+<span class="nc" id="L29">        return result;</span>
+    }
+
+    private static PiLinear integralPower(int exponent) {
+<span class="nc bnc" id="L33" title="All 2 branches missed.">        if (exponent &gt;= 0) {</span>
+<span class="nc" id="L34">            var polynomial = coefficients(exponent, 1, 1, 0, 0, 0);</span>
+<span class="nc" id="L35">            var sum = ExactRational.ZERO;</span>
+<span class="nc bnc" id="L36" title="All 2 branches missed.">            for (int j = 0; j &lt; polynomial.length; j++) {</span>
+<span class="nc" id="L37">                sum = sum.add(new ExactRational(polynomial[j], BigInteger.valueOf(2L * j + 1)));</span>
+            }
+<span class="nc" id="L39">            return new PiLinear(sum, ExactRational.ZERO);</span>
+        }
+        // Integral of 1/(1+u²) is π/4. The recurrence follows by differentiating u/(1+u²)^(k-1).
+<span class="nc" id="L42">        var result = new PiLinear(ExactRational.ZERO, new ExactRational(BigInteger.ONE, BigInteger.valueOf(4)));</span>
+<span class="nc bnc" id="L43" title="All 2 branches missed.">        for (int k = 2; k &lt;= -exponent; k++) {</span>
+<span class="nc" id="L44">            var multiplier = new ExactRational(BigInteger.valueOf(2L * k - 3), BigInteger.valueOf(2L * k - 2));</span>
+<span class="nc" id="L45">            var boundary = new ExactRational(BigInteger.ONE, BigInteger.valueOf(k - 1L).shiftLeft(k));</span>
+<span class="nc" id="L46">            result = result.times(multiplier).plus(new PiLinear(boundary, ExactRational.ZERO));</span>
+        }
+<span class="nc" id="L48">        return result;</span>
+    }
+
+    /** Coefficients of (a+b*y)^p (c+d*y)^q, in ascending order. */
+    static BigInteger[] coefficients(int p, int a, int b, int q, int c, int d) {
+<span class="nc" id="L53">        var result = new BigInteger[p + q + 1];</span>
+<span class="nc" id="L54">        java.util.Arrays.fill(result, BigInteger.ZERO);</span>
+<span class="nc" id="L55">        result[0] = BigInteger.ONE;</span>
+<span class="nc bnc" id="L56" title="All 2 branches missed.">        for (int i = 0; i &lt; p + q; i++) {</span>
+<span class="nc bnc" id="L57" title="All 2 branches missed.">            var intercept = BigInteger.valueOf(i &lt; p ? a : c);</span>
+<span class="nc bnc" id="L58" title="All 2 branches missed.">            var slope = BigInteger.valueOf(i &lt; p ? b : d);</span>
+<span class="nc bnc" id="L59" title="All 2 branches missed.">            for (int j = i + 1; j &gt; 0; j--) {</span>
+<span class="nc" id="L60">                result[j] = result[j].multiply(intercept).add(result[j - 1].multiply(slope));</span>
+            }
+<span class="nc" id="L62">            result[0] = result[0].multiply(intercept);</span>
+        }
+<span class="nc" id="L64">        return result;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
