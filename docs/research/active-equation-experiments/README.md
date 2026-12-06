@@ -45,6 +45,19 @@ Die lokale Kennzahl dividiert den mittleren quadratischen euklidischen Positions
 
 Alle fünf Käufe je Verfahren und Seed wurden ausgeführt. Gezielt ist der Fehler in **21/32** Paaren kleiner. Die beiden Strategien erreichen beide **24/32** Trajektorien unter 0,1. Die vier Testtrajektorien eines Seeds teilen dasselbe angepasste Modell. Die Stichprobe genügt nicht für einen allgemeinen Vorteil. Besonders bei den verborgenen beweglichen Quellen reichen das sichtbare Paarmodell und das glatte Zusatzfeld für genaue Langzeitvorhersagen nicht aus. [Einzelwerte](trajectories.tsv) · [Geschätzte Modelle und Validierungsfehler](fits.tsv)
 
+### Wie viele Experimente sind für dasselbe Fehlerziel nötig?
+
+Wir haben beide Verfahren mit zwei, drei, vier und fünf gekauften Experimenten je Welt und Seed erneut ausgeführt. Jedes Budget beginnt mit denselben zwei Kalibrierungen. Die Messdaten eines kürzeren Laufs stimmen mit dem entsprechenden Anfang des längeren Laufs derselben Strategie überein. Die vier unabhängigen Testtrajektorien je Welt und Seed, die Rauschstärke und das Fehlerziel (lokaler normierter Positionsfehler **kleiner als 0,1**) bleiben über alle vier Budgets gleich. Die Testwerte beeinflussen weder die Auswahl der Messungen noch die Anpassung der Modelle.
+
+| Experimente je Lauf | Gezielt unter 0,1 | Zufällig unter 0,1 | Gezielt kleinerer Fehler, von 32 Paaren |
+|---:|---:|---:|---:|
+| 2 | 24/32 | 24/32 | 0 (32 Gleichstände) |
+| 3 | 24/32 | 24/32 | 17 |
+| 4 | 24/32 | 24/32 | 14 |
+| 5 | 24/32 | 24/32 | 21 |
+
+Bei beiden Strategien erreichen dieselben 24 Testtrajektorien das Ziel bereits mit den zwei Kalibrierungen. In sechs der acht Welt-Seed-Kombinationen bestehen damit alle vier Testtrajektorien. Beim erneuten Lauf mit Budget fünf stimmen alle 64 Fehlerwerte pro Kennzahl exakt mit dem ursprünglichen Bericht überein. Die acht Trajektorien von `dark_matter` verfehlen es auf jeder Stufe. Für keine der 32 gepaarten Trajektorien erreicht die aktive Strategie das Ziel früher. Zwei ist das kleinste geprüfte Budget. Ohne weitere Messung nach der Kalibrierung erzielen beide Verfahren die gleiche Zahl von Treffern wie nach drei Zusatzexperimenten. Der kleinere Zahlenfehler in 21 Paaren bei Budget fünf reicht damit in diesem Versuch für keine zusätzliche bestandene Trajektorie. Das erste bestandene Budget lässt sich hier nachträglich auf den Testdaten bestimmen. Für eine Einsatzentscheidung zum frühzeitigen Beenden wäre ein Kriterium aus den bis dahin verfügbaren Trainingsmessungen nötig. [Alle 128 gepaarten Einzelwerte über die vier Budgets](budget-curve.tsv)
+
 ## Reproduktion
 
 ```bash
@@ -56,10 +69,14 @@ git -C /tmp/DiscoverPhysics checkout 33b7fa9df96de9c35744efd181ca7e5a8dd60ad5
 python -m venv /tmp/discoverphysics-env
 /tmp/discoverphysics-env/bin/pip install numpy==2.3.5 scipy==1.17.0 'jax[cpu]==0.12.1' requests==2.34.2 pyyaml==6.0.3
 export PYTHONPATH=/tmp/DiscoverPhysics/ScienceAgent:/tmp/DiscoverPhysics/PhysicsSchool
-for world in gravity fractional yukawa dark_matter; do
-    /tmp/discoverphysics-env/bin/python scripts/discover_physics/run.py --world "$world" \
-        --seeds 2141 9029 --budget 5 --noise 0.002 --output target/discover-physics
+for budget in 2 3 4 5; do
+    for world in gravity fractional yukawa dark_matter; do
+        /tmp/discoverphysics-env/bin/python scripts/discover_physics/run.py --world "$world" \
+            --seeds 2141 9029 --budget "$budget" --noise 0.002 --output "target/discover-physics/$budget"
+    done
 done
+/tmp/discoverphysics-env/bin/python scripts/discover_physics/budget_curve.py target/discover-physics \
+    docs/research/active-equation-experiments/trajectories.tsv target/discover-physics/budget-curve.tsv
 ```
 
 Die lokalen Python-Regressionen setzen NumPy und SciPy voraus. Sie prüfen unter anderem die Wiederentdeckung eines verschobenen harmonischen Zentrums mit unbekannter Teilchenkopplung, die exportierte Trajektorienfunktion und die Translationssymmetrie der Mehrteilchenausgabe.
