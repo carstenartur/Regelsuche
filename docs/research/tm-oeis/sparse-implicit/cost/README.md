@@ -23,7 +23,7 @@ Die separate Budgetprüfung enthält die ersten 24 dieser Präfixe und sechs syn
 
 ## Reproduktion
 
-Zwei getrennte Maven-Checkouts werden benötigt. `BEFORE` bezeichnet den Quellstand `80d9c966c2a5edf9c05f8dc14a0ea7abbefabb48`, `AFTER` den Stand mit der neuen Restberechnung. `TM_INPUT` ist die nach der [Vorschrift der Hauptstudie](../README.md) vorbereitete Präfixdatei mit 20.000 Fällen. `OUT` ist ein leeres Ausgabeverzeichnis und `CORE` ein verfügbarer logischer CPU-Kern.
+Zwei getrennte Maven-Checkouts werden benötigt. Für `BEFORE` ist der [veröffentlichte Vergleichsstand](https://github.com/carstenartur/Regelsuche/commit/305f4e9585188c28a1160e5a5b81a6bf29a9d078) verwendbar. Gegenüber dem ursprünglich gemessenen lokalen Stand `80d9c966` unterscheiden sich nur der LODA-Exporter und sein Test. Beide liegen außerhalb des Messpfads. Für einen byteidentischen Vergleichsbaum kann man nach dem Checkout dieser Revision `git restore --source 6e1e0bd59e80730e19bbb9da33fea403a8243917 -- ':(glob)**/LodaRecurrences.java' ':(glob)**/LodaRecurrencesTest.java'` ausführen. `AFTER` bezeichnet den Checkout mit der neuen Restberechnung. `TM_INPUT` ist die nach der [Vorschrift der Hauptstudie](../README.md) vorbereitete Präfixdatei mit 20.000 Fällen. `OUT` ist ein leeres Ausgabeverzeichnis und `CORE` ein verfügbarer logischer CPU-Kern.
 
 ```bash
 for checkout in "$BEFORE" "$AFTER"; do
