@@ -92,12 +92,14 @@ def main():
     try:
         with ExitStack() as files:
             stream = files.enter_context(args.output.open("x", newline=""))
+            header = ["id", "train_sha256", "solver", "status", "startup_seconds", "fit_seconds", "expression"]
             audit = None
             if args.audit:
+                header.extend(["ranked_count", "observed_ranks"])
                 audit = csv.writer(files.enter_context(args.audit.open("x", newline="")), delimiter="\t", lineterminator="\n")
-                audit.writerow(["id", "train_sha256", "ordinary", "ranked_count", "observed_ranks"])
+                audit.writerow(header)
             out = csv.writer(stream, delimiter="\t", lineterminator="\n")
-            out.writerow(["id", "train_sha256", "solver", "status", "startup_seconds", "fit_seconds", "expression"])
+            out.writerow(header)
             for path in paths:
                 startup = 0
                 if worker is None:
@@ -121,10 +123,11 @@ def main():
                     worker.close()
                     worker = None
                 digest = hashlib.sha256(path.read_bytes()).hexdigest()
+                times = [round(startup, 6), round(time.monotonic() - start, 6)]
+                evidence = [ranked_count, ranks] if audit else []
                 if audit:
-                    audit.writerow([path.stem, digest, ordinary, ranked_count, ranks])
-                out.writerow([path.stem, digest, args.solver,
-                              status, round(startup, 6), round(time.monotonic()-start, 6), model])
+                    audit.writerow([path.stem, digest, "multi", status, *times, ordinary, *evidence])
+                out.writerow([path.stem, digest, args.solver, status, *times, model, *evidence])
                 stream.flush()
     finally:
         Path(warm.name).unlink(missing_ok=True)
