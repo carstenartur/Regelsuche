@@ -17,12 +17,14 @@ The [native projection procedure](../2026-11-24-main-f183aedd/README.md#reproduc
 
 ## Integration after main merged PR #1501
 
-[PR #1501](https://github.com/carstenartur/Regelsuche/pull/1501) landed by squash at `bb3c99b66fffab35f8b2e126a0b6ef407b13052c`. The following native measurements use that main revision plus each successive feature. The first stage measured 1,030,575 tokens, exceeding the original reference of 1,015,035 by 15,540. Each stage now uses the same previously qualified #1495 reference of 1,021,655. The limit for the increase is 15,000.
+[PR #1501](https://github.com/carstenartur/Regelsuche/pull/1501) was squash-merged at `bb3c99b66fffab35f8b2e126a0b6ef407b13052c`. In the initial integration of #1502, the native scan measured 1,030,575 context tokens. The increase of 15,540 over the earlier reference of 1,015,035 exceeded the 15,000 allowance by 540.
 
-| Integration stage | Measured context tokens | Increase over #1495 | Remaining allowance |
+The table reports the final integrated tree at each stage. Each tree includes the complete provenance of the independently qualified #1495 reference of 1,021,655 tokens. Including that provenance from #1502 onward adds 180 tokens to each of the first four measurements. It was already present in the initial #1506 integration.
+
+| Final integration stage | Measured context tokens | Increase over #1495 | Remaining allowance |
 |---|---:|---:|---:|
-| #1502 | 1,030,575 | +8,920 | 6,080 |
-| #1503 | 1,031,155 | +9,500 | 5,500 |
-| #1504 | 1,033,675 | +12,020 | 2,980 |
-| #1505 | 1,034,255 | +12,600 | 2,400 |
+| #1502 | 1,030,755 | +9,100 | 5,900 |
+| #1503 | 1,031,335 | +9,680 | 5,320 |
+| #1504 | 1,033,855 | +12,200 | 2,800 |
+| #1505 | 1,034,435 | +12,780 | 2,220 |
 | #1506 | 1,035,975 | +14,320 | 680 |
