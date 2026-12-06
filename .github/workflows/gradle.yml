@@ -79,18 +79,33 @@ jobs:
         run: |
           # Chrome is preinstalled by the runner; this checkout installs no Google apt packages.
           sudo rm -f /etc/apt/sources.list.d/google-chrome.list /etc/apt/sources.list.d/google-chrome.sources
-          # The 22.04 hosted mirrorlist can stall for an hour on its Azure HTTP entry.
-          # Prefer the same official Ubuntu archive over HTTPS; retain package pins.
-          if test -f /etc/apt/apt-mirrors.txt; then
-            sudo sed -i 's#http://azure.archive.ubuntu.com/ubuntu#https://archive.ubuntu.com/ubuntu#g' /etc/apt/apt-mirrors.txt
-          fi
-          sudo apt-get update
           # GraalPy isolates native modules beside the private extracted tree
           # and invokes patchelf to relocate each context-local ELF copy.
-          sudo apt-get install -y --no-install-recommends \
-            patchelf=0.14.3-1 \
-            python3-venv \
-            z3=4.8.12-1
+          # Prefer the official HTTPS archive, but keep the runner's signed Ubuntu
+          # mirror list as a bounded fallback when archive/security HTTPS fails.
+          mirrorlist=/etc/apt/apt-mirrors.txt
+          original_mirrorlist="$(mktemp)"
+          trap 'rm -f "$original_mirrorlist"' EXIT
+          if test -f "$mirrorlist"; then
+            cp "$mirrorlist" "$original_mirrorlist"
+            sudo sed -i 's#http://azure.archive.ubuntu.com/ubuntu#https://archive.ubuntu.com/ubuntu#g' "$mirrorlist"
+          fi
+          install_checkout_packages() {
+            local -a apt_options=(-o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 -o Acquire::Retries=1)
+            sudo apt-get "${apt_options[@]}" update &&
+              sudo apt-get "${apt_options[@]}" install -y --no-install-recommends \
+                patchelf=0.14.3-1 \
+                python3-venv \
+                z3=4.8.12-1
+          }
+          if ! install_checkout_packages; then
+            if ! grep -Fq 'http://azure.archive.ubuntu.com/ubuntu' "$original_mirrorlist"; then
+              exit 1
+            fi
+            echo 'Official HTTPS mirror failed; retrying with the original signed Ubuntu mirror list.'
+            sudo cp "$original_mirrorlist" "$mirrorlist"
+            install_checkout_packages
+          fi
           # Provision the pinned Playwright CLI from the independent Maven bootstrap;
           # no Gradle reactor configuration or application build is required.
           mvn --batch-mode --no-transfer-progress \
@@ -223,16 +238,31 @@ jobs:
         run: |
           # Chrome is preinstalled by the runner; this checkout installs no Google apt packages.
           sudo rm -f /etc/apt/sources.list.d/google-chrome.list /etc/apt/sources.list.d/google-chrome.sources
-          # The 22.04 hosted mirrorlist can stall for an hour on its Azure HTTP entry.
-          # Prefer the same official Ubuntu archive over HTTPS; retain package pins.
-          if test -f /etc/apt/apt-mirrors.txt; then
-            sudo sed -i 's#http://azure.archive.ubuntu.com/ubuntu#https://archive.ubuntu.com/ubuntu#g' /etc/apt/apt-mirrors.txt
+          # Prefer the official HTTPS archive, but keep the runner's signed Ubuntu
+          # mirror list as a bounded fallback when archive/security HTTPS fails.
+          mirrorlist=/etc/apt/apt-mirrors.txt
+          original_mirrorlist="$(mktemp)"
+          trap 'rm -f "$original_mirrorlist"' EXIT
+          if test -f "$mirrorlist"; then
+            cp "$mirrorlist" "$original_mirrorlist"
+            sudo sed -i 's#http://azure.archive.ubuntu.com/ubuntu#https://archive.ubuntu.com/ubuntu#g' "$mirrorlist"
           fi
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            patchelf=0.14.3-1 \
-            python3-venv \
-            z3=4.8.12-1
+          install_checkout_packages() {
+            local -a apt_options=(-o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 -o Acquire::Retries=1)
+            sudo apt-get "${apt_options[@]}" update &&
+              sudo apt-get "${apt_options[@]}" install -y --no-install-recommends \
+                patchelf=0.14.3-1 \
+                python3-venv \
+                z3=4.8.12-1
+          }
+          if ! install_checkout_packages; then
+            if ! grep -Fq 'http://azure.archive.ubuntu.com/ubuntu' "$original_mirrorlist"; then
+              exit 1
+            fi
+            echo 'Official HTTPS mirror failed; retrying with the original signed Ubuntu mirror list.'
+            sudo cp "$original_mirrorlist" "$mirrorlist"
+            install_checkout_packages
+          fi
           mvn --batch-mode --no-transfer-progress \
             -f playwright-bootstrap/pom.xml \
             org.codehaus.mojo:exec-maven-plugin:3.5.0:java
@@ -320,16 +350,31 @@ jobs:
         run: |
           # Chrome is preinstalled by the runner; this checkout installs no Google apt packages.
           sudo rm -f /etc/apt/sources.list.d/google-chrome.list /etc/apt/sources.list.d/google-chrome.sources
-          # The 22.04 hosted mirrorlist can stall for an hour on its Azure HTTP entry.
-          # Prefer the same official Ubuntu archive over HTTPS; retain package pins.
-          if test -f /etc/apt/apt-mirrors.txt; then
-            sudo sed -i 's#http://azure.archive.ubuntu.com/ubuntu#https://archive.ubuntu.com/ubuntu#g' /etc/apt/apt-mirrors.txt
+          # Prefer the official HTTPS archive, but keep the runner's signed Ubuntu
+          # mirror list as a bounded fallback when archive/security HTTPS fails.
+          mirrorlist=/etc/apt/apt-mirrors.txt
+          original_mirrorlist="$(mktemp)"
+          trap 'rm -f "$original_mirrorlist"' EXIT
+          if test -f "$mirrorlist"; then
+            cp "$mirrorlist" "$original_mirrorlist"
+            sudo sed -i 's#http://azure.archive.ubuntu.com/ubuntu#https://archive.ubuntu.com/ubuntu#g' "$mirrorlist"
           fi
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            patchelf=0.14.3-1 \
-            python3-venv \
-            z3=4.8.12-1
+          install_checkout_packages() {
+            local -a apt_options=(-o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 -o Acquire::Retries=1)
+            sudo apt-get "${apt_options[@]}" update &&
+              sudo apt-get "${apt_options[@]}" install -y --no-install-recommends \
+                patchelf=0.14.3-1 \
+                python3-venv \
+                z3=4.8.12-1
+          }
+          if ! install_checkout_packages; then
+            if ! grep -Fq 'http://azure.archive.ubuntu.com/ubuntu' "$original_mirrorlist"; then
+              exit 1
+            fi
+            echo 'Official HTTPS mirror failed; retrying with the original signed Ubuntu mirror list.'
+            sudo cp "$original_mirrorlist" "$mirrorlist"
+            install_checkout_packages
+          fi
           mvn --batch-mode --no-transfer-progress \
             -f playwright-bootstrap/pom.xml \
             org.codehaus.mojo:exec-maven-plugin:3.5.0:java
