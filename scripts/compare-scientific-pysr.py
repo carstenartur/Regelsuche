@@ -47,13 +47,14 @@ def tail(prediction, target):
     return float(np.mean(np.partition(errors, -count)[-count:]))
 
 
-def fit_one(x, y, f, i, e, work_dir, budget):
+def fit_one(x, y, f, i, e, work_dir, budget, shared_selection=False):
     from pysr import PySRRegressor
     estimator = PySRRegressor(**budget, progress=False, verbosity=0, update=False,
                               output_directory=str(work_dir), run_id="search")
     start = perf_counter()
     estimator.fit(x[f], y[f], variable_names=[f"x{j}" for j in range(x.shape[1])])
     winner = None
+    winner_key = None
     for _, row in estimator.equations_.iterrows():
         with np.errstate(all="ignore"):
             score = max(tail(row.lambda_format(x[i]), y[i]), tail(row.lambda_format(x[e]), y[e]))
@@ -61,7 +62,10 @@ def fit_one(x, y, f, i, e, work_dir, budget):
             continue
         formula = str(row.sympy_format)
         rank = max(32 * np.spacing(1.), score), int(row.complexity), formula, str(row.equation)
-        if winner is None or rank < winner:
+        compact = "".join(formula.split())
+        key = (rank[0], len(compact), compact) if shared_selection else rank
+        if winner_key is None or key < winner_key:
+            winner_key = key
             winner = rank
     if winner is None:
         raise RuntimeError("no finite validation candidate")
@@ -78,6 +82,8 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--sensitivity", action="store_true",
                         help="120,000 evaluations for every tenth task in lexicographic order")
+    parser.add_argument("--shared-selection", action="store_true",
+                        help="break validation ties by printed expression length and text, as in the paired Java run")
     args = parser.parse_args()
     budget = dict(BUDGET)
     if args.sensitivity:
@@ -97,7 +103,10 @@ def main():
         if Path(name).name != name or not name.startswith("lsr_transform_"):
             raise ValueError("invalid task identifier")
         path = args.train / (name + ".bin")
-        key = hashlib.sha256(path.read_bytes() + json.dumps([budget, row], sort_keys=True).encode()).hexdigest()
+        configuration = [budget, row]
+        if args.shared_selection:
+            configuration.append("tail-print-length-v1")
+        key = hashlib.sha256(path.read_bytes() + json.dumps(configuration, sort_keys=True).encode()).hexdigest()
         cache = args.work / (name + ".json")
         if cache.exists():
             cached = json.loads(cache.read_text())
@@ -110,7 +119,7 @@ def main():
             if not np.array_equal(np.sort(np.concatenate(partitions)), np.arange(len(y))):
                 raise ValueError(f"invalid training partition for {name}")
             with tempfile.TemporaryDirectory(dir=args.work) as work:
-                cached = fit_one(x, y, *partitions, Path(work).absolute(), budget)
+                cached = fit_one(x, y, *partitions, Path(work).absolute(), budget, args.shared_selection)
             cached.update(task=name, sha256=key)
             tmp = cache.with_suffix(".tmp")
             tmp.write_text(json.dumps(cached, allow_nan=False))

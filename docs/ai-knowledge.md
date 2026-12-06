@@ -172,6 +172,10 @@ not change which tasks, assertions or artifact contracts are executed.
 
 ## Context-debt trend baseline
 
+### Qualified main before exact limit certificates (2026-12-06)
+
+The baseline is the native snapshot of merged main after PR #1495. The successful main push, original reports, exact source ancestry, independent local scan and before/after comparisons are recorded in the [qualified predecessor evidence](../ai-knowledge/baseline-history/2026-12-06-main-1495/README.md). Its 1,021,655 estimated context tokens include 6,620 tokens already present on accepted main above the earlier reference.
+
 ### Qualified joint spectral discovery before the measurement monitor (2026-12-06)
 
 Merged PR #1491 supplied the active reference of **1,015,035** estimated context tokens.
