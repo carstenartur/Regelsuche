@@ -101,6 +101,14 @@ final class LinkedRationalSearch {
     }
 
     private record Sum(List<Weighted> groups) {
+        int boundWeights() {
+            return (int) groups.stream().skip(1).filter(g -> g.weight != SimpleConstantSearch.unit(g.weight)).count();
+        }
+
+        Sum bind() {
+            return new Sum(groups.stream().map(g -> new Weighted(g.group, SimpleConstantSearch.unit(g.weight))).toList());
+        }
+
         boolean unit() {
             return groups.size() == 1 && groups.getFirst().weight == 1 && groups.getFirst().group.unit();
         }
@@ -129,6 +137,10 @@ final class LinkedRationalSearch {
 
     private record Shape(Sum numerator, Sum denominator, double scale, boolean root, boolean negateQuotient) {
         EquationModel model(String scaleText, double amplitude, boolean freeScale) {
+            return model(scaleText, amplitude, freeScale, numerator.groups.size() + denominator.groups.size() - 2);
+        }
+
+        private EquationModel model(String scaleText, double amplitude, boolean freeScale, int freeWeights) {
             String expression = numerator.expression();
             int complexity = numerator.complexity();
             if (!denominator.unit()) {
@@ -138,12 +150,20 @@ final class LinkedRationalSearch {
             if (negateQuotient) expression = "(-(" + expression + "))";
             if (root) expression = "sqrt(" + expression + ")";
             if (amplitude != 1) expression = scaleText + "*(" + expression + ")";
-            int parameters = numerator.groups.size() + denominator.groups.size() - 2 + (freeScale ? 1 : 0);
+            int parameters = freeWeights + (freeScale ? 1 : 0);
             complexity += (negateQuotient ? 1 : 0) + (root ? 1 : 0) + (amplitude == 1 ? 0 : 2);
-            return new EquationModel("linked_rational", expression, complexity, parameters, row -> {
+            var raw = new EquationModel("linked_rational", expression, complexity, parameters, row -> {
                 double fraction = numerator.value(row, false) / denominator.value(row, true);
                 if (negateQuotient) fraction = -fraction;
                 return amplitude * (root ? Math.sqrt(fraction) : fraction);
+            });
+            return SimpleConstantSearch.withVariant(raw, () -> {
+                Sum p = numerator.bind(), q = denominator.bind();
+                double bound = SimpleConstantSearch.unit(amplitude);
+                if (p.equals(numerator) && q.equals(denominator) && bound == amplitude) return null;
+                return new Shape(p, q, bound, root, negateQuotient)
+                        .model(bound == amplitude ? scaleText : Double.toString(bound), bound, freeScale && bound == amplitude,
+                                freeWeights - numerator.boundWeights() - denominator.boundWeights());
             });
         }
     }

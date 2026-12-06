@@ -156,6 +156,14 @@ public final class ScientificEquationSearch {
             candidates.addAll(PowerProductSearch.fitSimplePowers(fitX, fitY));
         }
         var ranked = ModelValidation.rank(candidates, x, y, folds[1], folds[2]);
+        var simple = structures.contains(EquationSearchOptions.Structure.SIMPLE_CONSTANTS)
+                ? SimpleConstantSearch.validate(ranked, x, y, folds[1], folds[2]) : Optional.<RankedEquation>empty();
+        if (simple.isPresent()) {
+            var expanded = new ArrayList<>(ranked);
+            expanded.add(simple.get());
+            expanded.sort(ModelValidation.ORDER);
+            ranked = expanded;
+        }
         var byModel = new IdentityHashMap<EquationModel, RankedEquation>();
         if (!forward.path().isEmpty()) {
             for (var candidate : ranked) byModel.put(candidate.model(), candidate);
@@ -170,7 +178,7 @@ public final class ScientificEquationSearch {
                 ranked, ModelValidation.propose(ranked, x, y, measurements),
                 ModelValidation.parsimonious(ranked, x, y, folds[1], folds[2]),
                 ModelValidation.compareCoefficients(ranked, unrestricted, x, y, folds[1], folds[2]),
-                path, alternatives);
+                path, alternatives, simple);
     }
 
     private static int[] sampleRows(double[][] measurements, double[] targets, long[] seriesIds, int features) {

@@ -226,7 +226,15 @@ final class SeparableEquationSearch {
             if (!Double.isFinite(offset)) return;
             double intercept = Math.abs(offset) <= 64 * Math.ulp(magnitude) ? 0 : snap(offset);
             int parameters = slopes.length + (intercept == 0 ? 0 : 1);
-            EquationModel free = model(slopes, intercept, link, parameters, false);
+            EquationModel raw = model(slopes, intercept, link, parameters, false);
+            EquationModel free = SimpleConstantSearch.withVariant(raw, () -> {
+                double[] fixed = Arrays.stream(slopes).map(SimpleConstantSearch::unit).toArray();
+                double offsetUnit = SimpleConstantSearch.unit(intercept);
+                if (offsetUnit == intercept && Arrays.equals(slopes, fixed)) return null;
+                int remaining = (int) Arrays.stream(fixed).filter(slope -> Math.abs(slope) != 1).count();
+                if (offsetUnit != 0 && Math.abs(offsetUnit) != 1) remaining++;
+                return model(fixed, offsetUnit, link, remaining, true);
+            });
             output.add(free);
             if (recordPair == null) return;
             for (var fit : NestedSeparableFits.fit(original, y, magnitude, intercept, slopes)) {

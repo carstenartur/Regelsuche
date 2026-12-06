@@ -26,6 +26,7 @@ class ScientificPairedComparisonTest {
         Path data = Path.of(System.getProperty("scientificPairedData"));
         Path output = Path.of(System.getProperty("scientificPairedOutput", "target/paired-scientific"));
         Files.createDirectories(output);
+        var options = profile(System.getProperty("scientificPairedProfile", "full"));
         var frozen = new ArrayList<Frozen>();
         try (var models = Files.newBufferedWriter(output.resolve("java.tsv"));
              var folds = Files.newBufferedWriter(output.resolve("folds.tsv"))) {
@@ -35,7 +36,7 @@ class ScientificPairedComparisonTest {
                 var train = ScientificEquationBenchmark.training(data, task);
                 long start = System.nanoTime();
                 var result = RegelsucheDiscovery.discoverEquationsWithOptions(
-                        train.x(), train.y(), EquationSearchOptions.broadSearch());
+                        train.x(), train.y(), options);
                 double seconds = (System.nanoTime() - start) / 1e9;
                 var relative = result.relativeErrorSelection();
                 frozen.add(new Frozen(task, List.of(new Choice("relative", relative), new Choice("standard", result.best()))));
@@ -63,6 +64,19 @@ class ScientificPairedComparisonTest {
             }
         }
         assertTrue(Files.size(output.resolve("java-scores.tsv")) > 0);
+    }
+
+    private static EquationSearchOptions profile(String name) {
+        if (name.equals("full")) return EquationSearchOptions.broadSearch();
+        // Freeze the baseline portfolio, so new broad-search options cannot enter the ablation.
+        var baseline = EquationSearchOptions.standard().withForwardSearch(10, 1e-12, 3).withOuterFunctions()
+                .withDynamicSignalDiagnostics().withCoupledTerms().withImplicitPowerRelations()
+                .withFactoredResponses().withSimpleExponentHypotheses().withJointFrequencies().withConditionFrequencyLaws();
+        return switch (name) {
+            case "baseline" -> baseline;
+            case "simple" -> baseline.withSimpleConstants();
+            default -> throw new IllegalArgumentException("unknown scientificPairedProfile: " + name);
+        };
     }
 
     private static String indices(int[] rows) {

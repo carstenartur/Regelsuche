@@ -16,6 +16,9 @@ final class ModelValidation {
     private static final int ANCHOR_COUNT = 8;
     private static final int[] PROBE_PERCENTILES = {10, 30, 50, 70, 90};
 
+    static final Comparator<RankedEquation> ORDER = Comparator.comparingDouble(RankedEquation::selectionScore)
+            .thenComparingInt(r -> r.model().complexity()).thenComparing(r -> r.model().expression());
+
     private ModelValidation() {}
 
     static List<RankedEquation> rank(List<EquationModel> candidates, double[][] x, double[] y,
@@ -34,9 +37,7 @@ final class ModelValidation {
                         interiorErrors.relativeTail(), edgeErrors.relativeTail()));
             }
         }
-        ranked.sort(Comparator.comparingDouble(RankedEquation::selectionScore)
-                .thenComparingInt(r -> r.model().complexity())
-                .thenComparing(r -> r.model().expression()));
+        ranked.sort(ORDER);
         return List.copyOf(ranked);
     }
 

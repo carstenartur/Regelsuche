@@ -310,6 +310,16 @@ final class TwoPowerProductSearch {
             co[i] *= unit;
             if (!Double.isFinite(co[i]) || co[i] == 0) return null;
         }
+        var raw = model(inverse, powers, co, 2);
+        return SimpleConstantSearch.withVariant(raw, () -> {
+            double[] bound = {SimpleConstantSearch.unit(co[0]), SimpleConstantSearch.unit(co[1])};
+            if (Arrays.equals(co, bound)) return null;
+            int free = (Math.abs(bound[0]) == 1 ? 0 : 1) + (Math.abs(bound[1]) == 1 ? 0 : 1);
+            return model(inverse, powers, bound, free);
+        });
+    }
+
+    private static EquationModel model(boolean inverse, int[][] powers, double[] co, int parameters) {
         var expression = new StringBuilder();
         int complexity = 3;
         for (int i = 0; i < 2; i++) {
@@ -325,7 +335,7 @@ final class TwoPowerProductSearch {
             }
         }
         return new EquationModel("two_power_products", inverse ? "1/(" + expression + ")" : expression.toString(),
-                inverse ? complexity + 2 : complexity, 2, row -> {
+                inverse ? complexity + 2 : complexity, parameters, row -> {
                     double sum = co[0] * monomial(row, powers[0]) + co[1] * monomial(row, powers[1]);
                     if (!Double.isFinite(sum) || inverse && sum == 0) return Double.NaN;
                     return inverse ? 1 / sum : sum;
