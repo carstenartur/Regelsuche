@@ -455,6 +455,12 @@ rationalen Zahlen mit begrenztem Arbeitsbudget. Der Prüfbericht enthält den er
 Nachweis. Ein Präfix ohne eindeutig passende Rekurrenz liefert ein leeres Optional.
 [Herleitung und Zahlenbeispiel](research/scientific-signal-diagnostics.md#ein-gemeinsames-prinzip-für-exakt-abgetastete-folgen)
 
+### Indexabhängige exakte Rekurrenzen und Kettenbrüche
+
+`RegelsucheDiscovery.discoverPolynomialRecurrence(reihen, grenzen)` bestimmt eine gemeinsame Rekurrenz mit polynomialen Koeffizienten im Folgenindex und einem optionalen ganzzahligen Parameter. Neben dem gewählten Modell gibt das Ergebnis einen Status und die verbrauchte Arbeit an. [API, Catalan-Beispiel und Grenzen](research/index-recurrences/README.md)
+
+`RegelsucheDiscovery.proveContinuedFractionConvergence(a,b)` prüft ein hinreichendes Konvergenzkriterium für ganzzahlige polynomiale Teilnenner und Teilzähler. Ein Beleg liefert rationale Intervalle und einen für alle positiven Indizes gültigen Verkleinerungsfaktor. [Beweis und Anwendung auf die Ramanujan Challenge](research/ramanujan-recurrences/README.md)
+
 ### Vorwissen aus einer anderen Messreihe prüfen
 
 Mit `EquationSearchOptions.standard().withPrior(frueheresErgebnis)` lässt sich der Sieger

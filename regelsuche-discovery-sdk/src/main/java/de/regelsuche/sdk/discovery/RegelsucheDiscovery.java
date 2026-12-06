@@ -10,6 +10,9 @@ import de.regelsuche.math.algorithms.scientific.EquationModel;
 import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
 import de.regelsuche.math.algorithms.scientific.EquationSearchResult;
 import de.regelsuche.math.algorithms.scientific.FrequencyLawResult;
+import de.regelsuche.math.algorithms.sequence.PolynomialContinuedFraction;
+import de.regelsuche.math.algorithms.sequence.PolynomialRecurrences;
+import java.math.BigInteger;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -23,6 +26,18 @@ import java.util.Optional;
  */
 public final class RegelsucheDiscovery {
     private RegelsucheDiscovery() {
+    }
+
+    /** Infers an exact finite-data relation across consecutive integer samples and independent parameter settings. */
+    public static PolynomialRecurrences.Result discoverPolynomialRecurrence(
+            List<PolynomialRecurrences.Sample> samples, PolynomialRecurrences.Limits limits) {
+        return PolynomialRecurrences.discover(samples, limits);
+    }
+
+    /** Checks convergence of the supplied polynomial continued fraction when the sufficient criteria hold. */
+    public static Optional<PolynomialContinuedFraction.Convergence> proveContinuedFractionConvergence(
+            List<BigInteger> partialDenominators, List<BigInteger> partialNumerators) {
+        return PolynomialContinuedFraction.proveConvergence(partialDenominators, partialNumerators);
     }
 
     /** Searches for a cheaper executable representation of a fitted model once for repeated prediction. */
