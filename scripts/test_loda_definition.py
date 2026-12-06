@@ -38,6 +38,7 @@ class DefinitionTest(unittest.TestCase):
         self.assertIsNone(entry("%F A123456 a(n) = 1 2."))
         self.assertIsNone(entry("%F A123456 a(n) = n^1 2."))
         self.assertIsNone(entry("%F A123456 Conjecture:\n%F A123456 a(n) = n^2."))
+        self.assertIsNone(entry("%F A123456 a(n) = n^2.\n%F A123456 for n > 3."))
         with self.assertRaises(ValueError):
             catalogue_definition(b"%N A123456 Period 2: repeat [0, 1].", "A123456", 0)
 
