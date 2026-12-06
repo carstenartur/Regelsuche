@@ -106,6 +106,12 @@ public final class SparseLagRecurrences {
 
     private record Column(Monomial term, BigInteger[] values, int[] residues) {}
 
+    /** Matches BigInteger.mod(PRIME) on the full signed long range, including Long.MIN_VALUE. */
+    static int residue(BigInteger value) {
+        if (value.bitLength() < Long.SIZE) return (int) Math.floorMod(value.longValue(), (long) PRIME);
+        return value.mod(MODULUS).intValue();
+    }
+
     private static List<Column> columns(int first, List<BigInteger> training, GeneratorBudget budget) {
         var columns = new ArrayList<Column>();
         for (int left = ONE; left <= MAX_LAG; left++) {
@@ -116,7 +122,7 @@ public final class SparseLagRecurrences {
                 var residues = new int[training.size()];
                 for (int i = term.order(); i < training.size(); i++) {
                     values[i] = term.value((long) first + i, training, i, budget);
-                    residues[i] = values[i].mod(MODULUS).intValue();
+                    residues[i] = residue(values[i]);
                 }
                 columns.add(new Column(term, values, residues));
             }
