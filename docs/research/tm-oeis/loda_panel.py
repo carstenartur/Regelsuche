@@ -51,6 +51,7 @@ def main():
     p.add_argument("--oeis", required=True, type=Path)
     p.add_argument("--programs", required=True, type=Path)
     p.add_argument("--loda", default="loda")
+    p.add_argument("--catalogue-definitions", action="store_true", help="check supported declarations from the pinned OEIS snapshot")
     p.add_argument("--output", required=True, type=Path)
     p.add_argument("--tm", type=Path, help="TM-OEIS input; otherwise sample from A400000 onwards")
     args = p.parse_args()
@@ -83,8 +84,13 @@ def main():
         if len(values) <= 25:
             rows.append(dict(sequence=key, status="insufficient-reference"))
         else:
+            entry = None
+            if args.catalogue_definitions:
+                entry = dest / (key + ".seq")
+                entry.write_bytes(subprocess.check_output(["git", "-C", args.oeis, "show", f"{OEIS}:seq/{key[:4]}/{key}.seq"]))
             rows.append(judge(SimpleNamespace(identifier=key, candidate=candidate, terms=reference, programs=args.programs,
-                                              loda=args.loda, observed=25, timeout=60)))
+                                              loda=args.loda, observed=25, timeout=60,
+                                              oeis_entry=entry)))
     (dest / "results.json").write_text(json.dumps(rows, indent=2) + "\n")
     print(json.dumps(dict(eligible=len(cases), exported=len(rows), status=Counter(r["status"] for r in rows))))
 
