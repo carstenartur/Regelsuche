@@ -31,6 +31,8 @@ Für die [vor dem Folgelauf festgelegte Prüfung](protocol.md#vorab-festgelegte-
 
 Beide Profile fanden genau dieselben vier Identitäten, jeweils beide Ziehungen für SynEq 2955 und SynEq 501. Der symbolische Gewinn des Piloten wiederholte sich in den 24 weiteren Familien nicht. Bei der numerischen Extrapolation kam ein Treffer für SynEq 766 (Startwert 41871) hinzu. Keine zuvor bestandene Ziehung ging verloren. Die strenge symbolische Zusatzdiagnose erreichte bei je neun Ziehungen ihr Zeitlimit. Die offizielle Recovery-Metrik wurde für alle 48 Ziehungen beider Profile ausgeführt. Der öffentliche Entwicklungslauf liefert keine Rangposition im privaten Wettbewerb.
 
+Eine spätere [Prüfung exakter Polynome](exact-polynomial.md) erfasst den unabhängigen Interpolator, konstante Kontrollen und zwei zusätzliche vorab festgelegte Untersuchungen.
+
 ## Welche Formel den Unterschied macht
 
 Für SynEq 2825 ist die Referenz auf ihrem reellen Definitionsbereich gleich
