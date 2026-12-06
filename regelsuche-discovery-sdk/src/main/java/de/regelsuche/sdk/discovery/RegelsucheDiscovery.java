@@ -12,6 +12,8 @@ import de.regelsuche.math.algorithms.scientific.EquationSearchResult;
 import de.regelsuche.math.algorithms.scientific.FrequencyLawResult;
 import de.regelsuche.math.algorithms.sequence.PolynomialContinuedFraction;
 import de.regelsuche.math.algorithms.sequence.PolynomialRecurrences;
+import de.regelsuche.sdk.discovery.reference.RecurrenceReferences;
+import java.io.IOException;
 import java.math.BigInteger;
 import java.util.List;
 import java.util.Objects;
@@ -32,6 +34,13 @@ public final class RegelsucheDiscovery {
     public static PolynomialRecurrences.Result discoverPolynomialRecurrence(
             List<PolynomialRecurrences.Sample> samples, PolynomialRecurrences.Limits limits) {
         return PolynomialRecurrences.discover(samples, limits);
+    }
+
+    /** Checks opt-in local sources and returns the ordinary blind result with separate reference evidence. */
+    public static RecurrenceReferences.Report discoverPolynomialRecurrenceWithReferences(
+            List<PolynomialRecurrences.Sample> samples, PolynomialRecurrences.Limits limits,
+            RecurrenceReferences.Sources sources) throws IOException {
+        return RecurrenceReferences.discover(samples, limits, sources);
     }
 
     /** Checks convergence of the supplied polynomial continued fraction when the sufficient criteria hold. */
