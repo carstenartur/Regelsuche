@@ -172,9 +172,13 @@ not change which tasks, assertions or artifact contracts are executed.
 
 ## Context-debt trend baseline
 
+### Qualified recurrence input before the competition features (2026-12-06)
+
+The active reference is the complete 1,031,335-token native snapshot of the independently accepted main push for #1503. A local integration of positive-moment and binomial-power identities exceeded the former reference by 15,160 tokens. It measures +5,480 against the accepted predecessor. The [provenance, original CI evidence, native replays and unchanged thresholds](../ai-knowledge/baseline-history/2026-12-06-main-1503/README.md) document the qualification.
+
 ### Qualified main before exact limit certificates (2026-12-06)
 
-The baseline is the native snapshot of merged main after PR #1495. The successful main push, original reports, exact source ancestry, independent local scan and before/after comparisons are recorded in the [qualified predecessor evidence](../ai-knowledge/baseline-history/2026-12-06-main-1495/README.md). Its 1,021,655 estimated context tokens include 6,620 tokens already present on accepted main above the earlier reference.
+The previous reference was the native snapshot of merged main after PR #1495. The successful main push, original reports, exact source ancestry, independent local scan and before/after comparisons are recorded in the [qualified predecessor evidence](../ai-knowledge/baseline-history/2026-12-06-main-1495/README.md). Its 1,021,655 estimated context tokens include 6,620 tokens already present on accepted main above the earlier reference.
 
 ### Qualified joint spectral discovery before the measurement monitor (2026-12-06)
 
