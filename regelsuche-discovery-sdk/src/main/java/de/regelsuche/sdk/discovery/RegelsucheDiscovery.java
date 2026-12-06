@@ -14,6 +14,7 @@ import de.regelsuche.math.algorithms.sequence.BinomialPowerIdentities;
 import de.regelsuche.math.algorithms.sequence.BinomialPowerReplay;
 import de.regelsuche.math.algorithms.sequence.PolynomialContinuedFraction;
 import de.regelsuche.math.algorithms.sequence.PolynomialRecurrences;
+import de.regelsuche.math.algorithms.sequence.PositiveMomentIdentities;
 import de.regelsuche.math.algorithms.sequence.RationalRecurrences;
 import de.regelsuche.math.algorithms.sequence.SequenceGenerators;
 import de.regelsuche.sdk.discovery.reference.RecurrenceReferences;
@@ -82,6 +83,20 @@ public final class RegelsucheDiscovery {
     public static Optional<PolynomialContinuedFraction.Convergence> proveContinuedFractionConvergence(
             List<BigInteger> partialDenominators, List<BigInteger> partialNumerators) {
         return PolynomialContinuedFraction.proveConvergence(partialDenominators, partialNumerators);
+    }
+
+    /** Finds a positive rational-moment solution and proves its exact continued-fraction limit when available. */
+    public static PositiveMomentIdentities.Search discoverContinuedFractionIdentity(
+            List<BigInteger> partialDenominators, List<BigInteger> partialNumerators,
+            PositiveMomentIdentities.Bounds bounds) {
+        return PositiveMomentIdentities.discover(partialDenominators, partialNumerators, bounds);
+    }
+
+    /** Replays the mathematical certificate with the supplied coefficients and derives both symbolic anchors. */
+    public static Optional<PositiveMomentIdentities.Certificate> verifyContinuedFractionIdentity(
+            List<BigInteger> partialDenominators, List<BigInteger> partialNumerators,
+            PositiveMomentIdentities.Witness witness) {
+        return PositiveMomentIdentities.verify(partialDenominators, partialNumerators, witness);
     }
 
     /** Searches for a cheaper executable representation of a fitted model once for repeated prediction. */
@@ -323,4 +338,5 @@ public final class RegelsucheDiscovery {
             return value;
         }
     }
+
 }
