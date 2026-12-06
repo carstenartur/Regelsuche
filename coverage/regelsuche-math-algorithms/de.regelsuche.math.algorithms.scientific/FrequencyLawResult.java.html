@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>FrequencyLawResult.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">FrequencyLawResult.java</span></div><h1>FrequencyLawResult.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.Objects;
+
+/**
+ * Selected angular frequency in radians per time-column unit, with errors against the median
+ * of independently resolved run frequencies at each held-out control setting. The baseline
+ * always predicts the mean fitted-condition frequency. Neither holdout contributes parameters.
+ */
+public record FrequencyLawResult(EquationModel model, int timeColumn, int fittedConditions,
+        int interiorConditions, int edgeConditions, double interiorRmse, double edgeRmse,
+        double interiorBaselineRmse, double edgeBaselineRmse) {
+<span class="nc" id="L13">    public FrequencyLawResult {</span>
+<span class="nc" id="L14">        Objects.requireNonNull(model, &quot;model&quot;);</span>
+<span class="nc bnc" id="L15" title="All 8 branches missed.">        if (timeColumn &lt; 0 || fittedConditions &lt; 1 || interiorConditions &lt; 1 || edgeConditions &lt; 1) {</span>
+<span class="nc" id="L16">            throw new IllegalArgumentException(&quot;missing coordinate or conditions&quot;);</span>
+        }
+<span class="nc bnc" id="L18" title="All 2 branches missed.">        for (double error : new double[]{interiorRmse, edgeRmse, interiorBaselineRmse, edgeBaselineRmse}) {</span>
+<span class="nc bnc" id="L19" title="All 4 branches missed.">            if (!(error &gt;= 0) || !Double.isFinite(error)) throw new IllegalArgumentException(&quot;invalid RMSE&quot;);</span>
+        }
+<span class="nc" id="L21">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

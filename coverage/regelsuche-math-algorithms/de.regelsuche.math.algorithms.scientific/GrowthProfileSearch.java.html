@@ -56,7 +56,7 @@ final class GrowthProfileSearch {
 <span class="fc" id="L56">        double gain = linear.loss - best.loss;</span>
         // Charge for one nonlinear parameter and prevent roundoff from manufacturing curvature.
 <span class="fc" id="L58">        double floor = Math.max(1e-24 * y.length, -Math.expm1(-Math.log(y.length) / y.length) * linear.loss);</span>
-<span class="pc bpc" id="L59" title="1 of 4 branches missed.">        if (gain &lt;= floor || Math.abs(best.shape) &gt;= GRID[GRID.length - 1]) return;</span>
+<span class="fc bfc" id="L59" title="All 4 branches covered.">        if (gain &lt;= floor || Math.abs(best.shape) &gt;= GRID[GRID.length - 1]) return;</span>
 <span class="fc" id="L60">        double rate = best.shape / range.scale;</span>
 <span class="fc" id="L61">        double amplitude = response.scale * (best.slope / best.shape);</span>
 <span class="fc" id="L62">        double baseline = response.center + response.scale * best.intercept;</span>

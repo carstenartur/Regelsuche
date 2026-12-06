@@ -226,55 +226,63 @@ final class SeparableEquationSearch {
 <span class="pc bpc" id="L226" title="1 of 2 branches missed.">            if (!Double.isFinite(offset)) return;</span>
 <span class="fc bfc" id="L227" title="All 2 branches covered.">            double intercept = Math.abs(offset) &lt;= 64 * Math.ulp(magnitude) ? 0 : snap(offset);</span>
 <span class="fc bfc" id="L228" title="All 2 branches covered.">            int parameters = slopes.length + (intercept == 0 ? 0 : 1);</span>
-<span class="fc" id="L229">            EquationModel free = model(slopes, intercept, link, parameters, false);</span>
-<span class="fc" id="L230">            output.add(free);</span>
-<span class="fc bfc" id="L231" title="All 2 branches covered.">            if (recordPair == null) return;</span>
-<span class="fc bfc" id="L232" title="All 2 branches covered.">            for (var fit : NestedSeparableFits.fit(original, y, magnitude, intercept, slopes)) {</span>
-<span class="fc" id="L233">                EquationModel restricted = model(fit.slopes(), fit.offset(), link, fit.parameters(), true);</span>
-<span class="fc" id="L234">                output.add(restricted);</span>
-<span class="fc" id="L235">                recordPair.accept(free, restricted);</span>
-<span class="fc" id="L236">            }</span>
-<span class="fc" id="L237">        }</span>
+<span class="fc" id="L229">            EquationModel raw = model(slopes, intercept, link, parameters, false);</span>
+<span class="fc" id="L230">            EquationModel free = SimpleConstantSearch.withVariant(raw, () -&gt; {</span>
+<span class="nc" id="L231">                double[] fixed = Arrays.stream(slopes).map(SimpleConstantSearch::unit).toArray();</span>
+<span class="nc" id="L232">                double offsetUnit = SimpleConstantSearch.unit(intercept);</span>
+<span class="nc bnc" id="L233" title="All 4 branches missed.">                if (offsetUnit == intercept &amp;&amp; Arrays.equals(slopes, fixed)) return null;</span>
+<span class="nc bnc" id="L234" title="All 2 branches missed.">                int remaining = (int) Arrays.stream(fixed).filter(slope -&gt; Math.abs(slope) != 1).count();</span>
+<span class="nc bnc" id="L235" title="All 4 branches missed.">                if (offsetUnit != 0 &amp;&amp; Math.abs(offsetUnit) != 1) remaining++;</span>
+<span class="nc" id="L236">                return model(fixed, offsetUnit, link, remaining, true);</span>
+            });
+<span class="fc" id="L238">            output.add(free);</span>
+<span class="fc bfc" id="L239" title="All 2 branches covered.">            if (recordPair == null) return;</span>
+<span class="fc bfc" id="L240" title="All 2 branches covered.">            for (var fit : NestedSeparableFits.fit(original, y, magnitude, intercept, slopes)) {</span>
+<span class="fc" id="L241">                EquationModel restricted = model(fit.slopes(), fit.offset(), link, fit.parameters(), true);</span>
+<span class="fc" id="L242">                output.add(restricted);</span>
+<span class="fc" id="L243">                recordPair.accept(free, restricted);</span>
+<span class="fc" id="L244">            }</span>
+<span class="fc" id="L245">        }</span>
 
         private EquationModel model(double[] slopes, double intercept, Link link, int parameters, boolean restricted) {
-<span class="fc bfc" id="L240" title="All 2 branches covered.">            boolean single = shape == Shape.PRODUCT;</span>
-<span class="fc" id="L241">            double a = slopes[0];</span>
-<span class="fc bfc" id="L242" title="All 2 branches covered.">            double b = single ? 0 : slopes[1];</span>
-<span class="fc" id="L243">            String u = left.text(), v = right.text();</span>
-<span class="fc bfc" id="L244" title="All 3 branches covered.">            String inner = switch (shape) {</span>
-<span class="fc" id="L245">                case SUM -&gt; scaled(a, u, restricted) + &quot;+&quot; + scaled(b, v, restricted);</span>
-<span class="fc" id="L246">                case PRODUCT -&gt; scaled(a, &quot;(&quot; + u + &quot;*&quot; + v + &quot;)&quot;, restricted);</span>
-<span class="fc" id="L247">                case SHIFTED_PRODUCT -&gt; u + &quot;*(&quot; + scaled(a, v, restricted) + &quot;+(&quot; + b + &quot;))&quot;;</span>
+<span class="fc bfc" id="L248" title="All 2 branches covered.">            boolean single = shape == Shape.PRODUCT;</span>
+<span class="fc" id="L249">            double a = slopes[0];</span>
+<span class="fc bfc" id="L250" title="All 2 branches covered.">            double b = single ? 0 : slopes[1];</span>
+<span class="fc" id="L251">            String u = left.text(), v = right.text();</span>
+<span class="fc bfc" id="L252" title="All 3 branches covered.">            String inner = switch (shape) {</span>
+<span class="fc" id="L253">                case SUM -&gt; scaled(a, u, restricted) + &quot;+&quot; + scaled(b, v, restricted);</span>
+<span class="fc" id="L254">                case PRODUCT -&gt; scaled(a, &quot;(&quot; + u + &quot;*&quot; + v + &quot;)&quot;, restricted);</span>
+<span class="fc" id="L255">                case SHIFTED_PRODUCT -&gt; u + &quot;*(&quot; + scaled(a, v, restricted) + &quot;+(&quot; + b + &quot;))&quot;;</span>
             };
-<span class="fc bfc" id="L249" title="All 2 branches covered.">            if (intercept != 0) inner = intercept + &quot;+(&quot; + inner + &quot;)&quot;;</span>
-<span class="fc bfc" id="L250" title="All 2 branches covered.">            String family = shape == Shape.SUM ? &quot;separable_additive&quot; : &quot;separable_product&quot;;</span>
-<span class="fc bfc" id="L251" title="All 2 branches covered.">            if (restricted) family = &quot;constrained_&quot; + family;</span>
-<span class="fc bfc" id="L252" title="All 4 branches covered.">            int cost = complexity + (intercept == 0 ? 0 : 2) + (a == 1 ? 0 : 2)</span>
-<span class="fc bfc" id="L253" title="All 6 branches covered.">                    + (shape == Shape.SUM &amp;&amp; b != 1 ? 2 : 0) + (link == Link.DIRECT ? 0 : 2);</span>
-<span class="fc bfc" id="L254" title="All 4 branches covered.">            if (restricted &amp;&amp; a == -1) cost--;</span>
-<span class="pc bpc" id="L255" title="3 of 6 branches missed.">            if (restricted &amp;&amp; shape == Shape.SUM &amp;&amp; b == -1) cost--;</span>
-<span class="fc" id="L256">            return new EquationModel(family, link.expression(inner), cost, parameters, row -&gt; {</span>
-<span class="fc" id="L257">                double l = left.value().applyAsDouble(row);</span>
-<span class="fc" id="L258">                double r = right.value().applyAsDouble(row);</span>
-<span class="fc bfc" id="L259" title="All 3 branches covered.">                double value = switch (shape) {</span>
-<span class="fc" id="L260">                    case SUM -&gt; a * l + b * r;</span>
-<span class="fc" id="L261">                    case PRODUCT -&gt; a * (l * r);</span>
-<span class="fc" id="L262">                    case SHIFTED_PRODUCT -&gt; l * (a * r + b);</span>
+<span class="fc bfc" id="L257" title="All 2 branches covered.">            if (intercept != 0) inner = intercept + &quot;+(&quot; + inner + &quot;)&quot;;</span>
+<span class="fc bfc" id="L258" title="All 2 branches covered.">            String family = shape == Shape.SUM ? &quot;separable_additive&quot; : &quot;separable_product&quot;;</span>
+<span class="fc bfc" id="L259" title="All 2 branches covered.">            if (restricted) family = &quot;constrained_&quot; + family;</span>
+<span class="fc bfc" id="L260" title="All 4 branches covered.">            int cost = complexity + (intercept == 0 ? 0 : 2) + (a == 1 ? 0 : 2)</span>
+<span class="fc bfc" id="L261" title="All 6 branches covered.">                    + (shape == Shape.SUM &amp;&amp; b != 1 ? 2 : 0) + (link == Link.DIRECT ? 0 : 2);</span>
+<span class="fc bfc" id="L262" title="All 4 branches covered.">            if (restricted &amp;&amp; a == -1) cost--;</span>
+<span class="pc bpc" id="L263" title="3 of 6 branches missed.">            if (restricted &amp;&amp; shape == Shape.SUM &amp;&amp; b == -1) cost--;</span>
+<span class="fc" id="L264">            return new EquationModel(family, link.expression(inner), cost, parameters, row -&gt; {</span>
+<span class="fc" id="L265">                double l = left.value().applyAsDouble(row);</span>
+<span class="fc" id="L266">                double r = right.value().applyAsDouble(row);</span>
+<span class="fc bfc" id="L267" title="All 3 branches covered.">                double value = switch (shape) {</span>
+<span class="fc" id="L268">                    case SUM -&gt; a * l + b * r;</span>
+<span class="fc" id="L269">                    case PRODUCT -&gt; a * (l * r);</span>
+<span class="fc" id="L270">                    case SHIFTED_PRODUCT -&gt; l * (a * r + b);</span>
                 };
-<span class="fc" id="L264">                return link.inverse(intercept + value);</span>
+<span class="fc" id="L272">                return link.inverse(intercept + value);</span>
             });
         }
     }
 
     private static String scaled(double factor, String term, boolean restricted) {
-<span class="fc bfc" id="L270" title="All 4 branches covered.">        if (restricted &amp;&amp; factor == -1) return &quot;-(&quot; + term + &quot;)&quot;;</span>
-<span class="fc bfc" id="L271" title="All 2 branches covered.">        return factor == 1 ? term : &quot;(&quot; + factor + &quot;)*&quot; + term;</span>
+<span class="fc bfc" id="L278" title="All 4 branches covered.">        if (restricted &amp;&amp; factor == -1) return &quot;-(&quot; + term + &quot;)&quot;;</span>
+<span class="fc bfc" id="L279" title="All 2 branches covered.">        return factor == 1 ? term : &quot;(&quot; + factor + &quot;)*&quot; + term;</span>
     }
 
     private static double snap(double value) {
-<span class="fc" id="L275">        double nearest = Math.rint(value);</span>
-<span class="pc bpc" id="L276" title="1 of 6 branches missed.">        return nearest != 0 &amp;&amp; Math.abs(nearest) &lt; 1e6 &amp;&amp; Math.abs(value - nearest) &lt;= 32 * Math.ulp(value)</span>
-<span class="fc" id="L277">                ? nearest : value;</span>
+<span class="fc" id="L283">        double nearest = Math.rint(value);</span>
+<span class="pc bpc" id="L284" title="1 of 6 branches missed.">        return nearest != 0 &amp;&amp; Math.abs(nearest) &lt; 1e6 &amp;&amp; Math.abs(value - nearest) &lt;= 32 * Math.ulp(value)</span>
+<span class="fc" id="L285">                ? nearest : value;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

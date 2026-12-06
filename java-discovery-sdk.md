@@ -326,6 +326,96 @@ for (var kandidat : ergebnis.signalDiagnostics()) {
 
 `SignalComponent.Damped` liefert Kreisfrequenz und Abklingrate. `SignalComponent.Chirp` liefert die Kreisfrequenz in der Mitte des Anpassungsintervalls und die vorzeichenbehaftete Winkelbeschleunigung. Beide Größen sowie die Dämpfung stehen bei `SignalComponent.DampedChirp` zur Verfügung. `signalDiagnostics()` enthält konkurrierende Kandidaten. `best()` liefert die regulär ausgewählte Formel, `relativeErrorSelection()` die nach relativen Fehlern ausgewählte. [Messversuche und Verfahrensgrenzen](research/scientific-dynamic-harmonics.md)
 
+### Mehrere Schwingungen gemeinsam bestimmen
+
+`withJointFrequencies()` ergänzt die Kandidatensuche um Gruppen unabhängiger stationärer Schwingungen. `broadSearch()` aktiviert diese Suche. Jede Welle hat eine Amplitude, eine Kreisfrequenz in Radiant je Einheit der Eingangskoordinate und eine Kosinusphase in Radiant an ihrem eigenen angegebenen Bezugspunkt.
+
+```java
+var optionen = EquationSearchOptions.broadSearch();
+var suche = RegelsucheDiscovery.discoverEquationsWithOptions(x, y, optionen);
+var modell = suche.best().orElseThrow().model();
+if (modell.signalComponent().orElse(null) instanceof SignalComponent.Periodic wellen) {
+    for (var ton : modell.tones()) {
+        double frequenz = ton.angularFrequency() / (2 * Math.PI);
+        double einzelbeitrag = ton.valueAt(neueMessung[wellen.coordinate()]);
+        System.out.println(frequenz + " " + ton.amplitude() + " " + ton.phase()
+                + " " + ton.reference() + " " + einzelbeitrag);
+    }
+}
+double vorhersageMitHintergrund = modell.predict(neueMessung);
+```
+
+Die Initialisierung verwendet auf erkannten regelmäßigen Rastern eine FFT und behält die ursprünglichen Zeitkoordinaten bei. Fehlende Messungen haben Gewicht null. Für unregelmäßige Messungen verwendet sie die tatsächlichen Zeitpunkte. Frequenzen und Sinus-/Kosinuskoeffizienten werden anschließend gemeinsam auf den Anpassungszeilen geschätzt. Die Modellkandidaten treten in der üblichen Validierung gegen frühere Modelle an. Falls mehrere Aufnahmen vorliegen, hält der SDK-Aufruf mit `seriesIds` ganze Messreihen in den internen Validierungsgruppen zusammen.
+
+### Eine entdeckte Formel mit neuen Messungen verfeinern
+
+Die breite Suche kann Summen, Differenzen, Produkte und Quotienten von Messspalten als Argumente elementarer Funktionen erproben. Für das Modell mit dem kleinsten relativen Validierungsfehler prüft sie auch Varianten mit einfachen Konstanten. Bei Modellen unterschiedlicher Komplexität untersucht sie, ob ein zusätzlicher Term das vorzeichenbehaftete Residuum erklärt. Jede vollständige Formel wird wieder in der ursprünglichen Zielgröße bewertet. Die einzelnen Quellen sind über `withNestedArguments()`, `withSimpleConstants()` und `withResidualRefinement()` zuschaltbar.
+
+Eine bereits gefundene Formel lässt sich dem SDK direkt übergeben. Der folgende Aufruf übernimmt die eingefrorene Ausgangsformel und passt Korrekturen auf frischen Kalibrierdaten an. Die Eingabespalten müssen dieselbe Reihenfolge, Bedeutung und Einheit haben wie bei der ursprünglichen Suche.
+
+```java
+var basis = ersterLauf.relativeErrorSelection().orElseThrow().model();
+var vergleich = RegelsucheDiscovery.refineEquation(basis, kalibrierEingaenge, kalibrierZiele);
+var gewaehlt = vergleich.relativeErrorSelection().orElseThrow().model();
+var auswerten = RegelsucheDiscovery.prepareEquation(gewaehlt).newEvaluator();
+double vorhersage = auswerten.applyAsDouble(naechsteMessung);
+```
+
+Bei zusammengehörigen Messreihen akzeptiert `refineEquation` die Serien-IDs als viertes Argument. Das SDK trennt Anpassung und Validierung auf den neuen Kalibrierdaten. Ein weiterer, späterer Datenblock eignet sich für die unabhängige Erfolgskontrolle. Bei einem eingehenden Strom kann derselbe vorbereitete Auswerter bis zur nächsten Modellentscheidung Messwert, Vorhersage und Differenz liefern.
+
+### Schwingungen mit veränderlicher Amplitude und Grundverlauf
+
+Mit `EquationSearchOptions.standard().withModulatedHarmonics()` sucht das SDK nach einer Schwingung, deren Stärke und Grundverlauf sich mit gemessenen Größen ändern. Es kann beispielsweise gleichzeitig bestimmen, wie sich ein Messsignal mit der Last verschiebt und wie stark dessen Schwingung bei dieser Last ausfällt. Die Spalten dürfen auch in jeder Zeile eine neue Versuchseinstellung enthalten.
+
+Die Suche prüft einen linearen Grundverlauf und eine gemeinsame Frequenz. Die Koeffizienten vor Sinus und Kosinus dürfen unabhängig voneinander linear von mehreren Eingängen abhängen. Als weitere Möglichkeit prüft der Kern eine exponentielle Hüllkurve in einer Messgröße. Das Phasenargument kann aus einer Spalte oder einer arithmetischen Kombination mehrerer Spalten bestehen. Zur Auswertung des gefundenen Modells dient derselbe Aufruf `prepareEquation(modell).newEvaluator()` wie bei anderen strukturierten Formeln. [Vergleich, Einsatzgrenzen und Messwerte](research/joint-wave-response.md)
+
+### Ein Frequenzgesetz über mehrere Versuchsbedingungen suchen
+
+Jede Trainingszeile enthält die Zeit und die gemessenen oder eingestellten Größen derselben Beobachtung. Eine Serien-ID bezeichnet einen zusammenhängenden Versuch. Innerhalb eines Versuchs variiert die Zeitspalte, die anderen Spalten enthalten konstante Einstellungen. Die Spaltenreihenfolge ist frei. Bei der internen Prüfung bleiben Wiederholungen derselben Einstellung zusammen.
+
+```java
+var options = EquationSearchOptions.standard().withConditionFrequencyLaws();
+var found = RegelsucheDiscovery.discoverEquationsWithOptions(x, y, seriesIds, options);
+var model = found.best().orElseThrow().model();
+var prepared = RegelsucheDiscovery.prepareEquation(model);
+
+// Ein Auswerter pro fortlaufendem Eingang. Der Registerpuffer wird wiederverwendet.
+var predict = prepared.newEvaluator();
+double prediction = predict.applyAsDouble(nextInputs);
+double residual = observedValue - prediction;
+```
+
+`model.predict(row)` kann bereits direkt nach der Suche rechnen. `prepareEquation(model)` übergibt die verfügbare Ausdrucksstruktur an die gemeinsame Plansuche. Sie kann wiederholte Teilausdrücke einmal berechnen, feste Teilausdrücke auswerten und für Java-`double` gültige Identitäten anwenden. Die Auswahl vergleicht die Anzahl skalarer Operationen. `representation()`, `sourceOperations()` und `selectedOperations()` machen die Entscheidung sichtbar. Bei einer reinen Java-Auswertungsfunktion bleiben die Kostenangaben leer und das SDK ruft die vorhandene Funktion auf. Der Formeltext dient zur Anzeige. Das Anwendungsprogramm kann beliebig viele neue Modelle nacheinander verwenden, ohne dafür Java-Quelltext zu erzeugen.
+
+Wenn die einzelnen Aufnahmen mit unterschiedlichen Phasen oder Amplituden beginnen, kann die Frequenz dennoch systematisch von der Einstellung abhängen. Hierfür gibt es einen eigenen Aufruf, dessen Ergebnis die nichtnegative **Kreisfrequenz in Radiant pro Einheit der Zeitspalte** vorhersagt.
+
+```java
+var law = RegelsucheDiscovery.discoverFrequencyLaw(x, y, seriesIds);
+law.ifPresent(result -> {
+    double omega = result.model().predict(nextInputs);
+    System.out.println(omega + " rad pro Zeiteinheit");
+    System.out.println("RMSE an Randbedingungen: " + result.edgeRmse());
+});
+```
+
+Dieser Aufruf vergleicht die Frequenzprognose auf zwei zurückgehaltenen Gruppen von Einstellungen mit der konstanten mittleren Trainingsfrequenz. Er kann ein leeres Ergebnis liefern. [Versuchsaufbau und Resultate](research/condition-frequency-runtime.md) · [Messdatenmonitor starten](getting-started.md#messdatenmonitor)
+
+### Eine unterscheidende Messung planen
+
+Sind mehrere Modelle auf beiden internen Validierungsmengen ausreichend genau, kann das SDK zwischen erreichbaren Versuchsbedingungen wählen. Die aufrufende Anwendung gibt zulässige Koordinaten und eine absolute Fehlerschranke in der Zieleinheit vor. Der Vorschlag minimiert die größte Anzahl an Modellen, die nach einem möglichen Messwert noch zusammenpassen. Eine leere Auswahl zeigt an, dass die angebotenen Einstellungen bei der angegebenen Auflösung keine Trennung erlauben.
+
+```java
+var vorschlag = suche.designMeasurement(erreichbarePunkte, absoluteFehlerschranke, 0.01, 8);
+vorschlag.ifPresent(plan -> {
+    System.out.println(plan.inputs());
+    System.out.println(plan.worstCaseRemaining());
+});
+// Nach der Messung am vorgeschlagenen Punkt
+var verbleibend = vorschlag.map(plan -> plan.compatibleWith(gemessenerWert));
+```
+
+`validateOnBlocks(xNeu, yNeu, blockIds)` wertet die schon angepassten Formeln auf zusätzlich erhobenen Beobachtungen aus. Ein Block kann eine Versuchsbedingung, eine vollständige Messreihe oder ein späteres Zeitintervall sein. `BlockValidation.selectIncludingDiscovery(...)` berücksichtigt bei der Auswahl auch die vorherige interne Validierung. Für eine unabhängige Leistungsangabe sind anschließend weitere zurückgehaltene Beobachtungen erforderlich. [Mehrfrequenzversuche, Modellwahl und Vergleich mit PySR](research/joint-spectral-discovery.md)
+
 ### Gekoppelte Messgrößen und implizite Potenzbeziehungen
 
 Der wissenschaftliche Suchkern kann die Beschleunigung als Funktion von Ort und Geschwindigkeit oder eine andere Antwort aus mehreren Messgrößen schätzen. Die Spaltenreihenfolge legt die Bedeutung von `x0`, `x1` usw. fest. Jede Zeile von `x` enthält eine Beobachtung, `y` die zugehörigen Zielwerte.

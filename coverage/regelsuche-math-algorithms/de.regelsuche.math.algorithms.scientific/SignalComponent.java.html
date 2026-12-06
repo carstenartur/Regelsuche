@@ -24,61 +24,75 @@ public sealed interface SignalComponent {
 <span class="fc" id="L24">        }</span>
     }
 
+    /** A fitted wave amplitude * cos(angularFrequency * (x - reference) + phase). Phase is in radians. */
+    record Tone(double angularFrequency, double amplitude, double phase, double reference) {
+<span class="fc" id="L29">        public Tone {</span>
+<span class="fc" id="L30">            requirePositive(angularFrequency);</span>
+<span class="pc bpc" id="L31" title="4 of 8 branches missed.">            if (amplitude &lt; 0 || !Double.isFinite(amplitude) || !Double.isFinite(phase) || !Double.isFinite(reference)) {</span>
+<span class="nc" id="L32">                throw new IllegalArgumentException(&quot;expected finite tone parameters and nonnegative amplitude&quot;);</span>
+            }
+<span class="fc" id="L34">        }</span>
+
+        public double valueAt(double x) {
+<span class="fc" id="L37">            return amplitude * Math.cos(angularFrequency * (x - reference) + phase);</span>
+        }
+    }
+
     /** Positive angular frequencies in radians per unit of the input. A period is 2 pi / omega. */
     record Periodic(int coordinate, double minimum, double maximum,
                     List&lt;Double&gt; angularFrequencies) implements SignalComponent {
-<span class="fc" id="L30">        public Periodic {</span>
-<span class="fc" id="L31">            requireRange(coordinate, minimum, maximum);</span>
-<span class="fc" id="L32">            angularFrequencies = List.copyOf(angularFrequencies);</span>
-<span class="pc bpc" id="L33" title="4 of 8 branches missed.">            if (angularFrequencies.isEmpty() || angularFrequencies.stream().anyMatch(w -&gt; !(w &gt; 0) || !Double.isFinite(w))) {</span>
-<span class="nc" id="L34">                throw new IllegalArgumentException(&quot;expected finite positive angular frequencies&quot;);</span>
+<span class="fc" id="L44">        public Periodic {</span>
+<span class="fc" id="L45">            requireRange(coordinate, minimum, maximum);</span>
+<span class="fc" id="L46">            angularFrequencies = List.copyOf(angularFrequencies);</span>
+<span class="pc bpc" id="L47" title="4 of 8 branches missed.">            if (angularFrequencies.isEmpty() || angularFrequencies.stream().anyMatch(w -&gt; !(w &gt; 0) || !Double.isFinite(w))) {</span>
+<span class="nc" id="L48">                throw new IllegalArgumentException(&quot;expected finite positive angular frequencies&quot;);</span>
             }
-<span class="fc" id="L36">        }</span>
+<span class="fc" id="L50">        }</span>
     }
 
     /** Exponential decay exp(-decayRate * t) and positive angular frequency in the original coordinate units. */
     record Damped(int coordinate, double minimum, double maximum, double angularFrequency,
                   double decayRate) implements SignalComponent {
-<span class="fc" id="L42">        public Damped {</span>
-<span class="fc" id="L43">            requireRange(coordinate, minimum, maximum);</span>
-<span class="fc" id="L44">            requirePositive(angularFrequency);</span>
-<span class="fc" id="L45">            requirePositive(decayRate);</span>
-<span class="fc" id="L46">        }</span>
+<span class="fc" id="L56">        public Damped {</span>
+<span class="fc" id="L57">            requireRange(coordinate, minimum, maximum);</span>
+<span class="fc" id="L58">            requirePositive(angularFrequency);</span>
+<span class="fc" id="L59">            requirePositive(decayRate);</span>
+<span class="fc" id="L60">        }</span>
     }
 
     /** Angular frequency at the midpoint of the fit interval and its signed change per input unit squared. */
     record Chirp(int coordinate, double minimum, double maximum, double angularFrequencyAtMidpoint,
                  double angularAcceleration) implements SignalComponent {
-<span class="fc" id="L52">        public Chirp {</span>
-<span class="fc" id="L53">            requireRange(coordinate, minimum, maximum);</span>
-<span class="fc" id="L54">            requirePositive(angularFrequencyAtMidpoint);</span>
-<span class="fc" id="L55">            requireFiniteAcceleration(angularAcceleration);</span>
-<span class="fc" id="L56">        }</span>
+<span class="fc" id="L66">        public Chirp {</span>
+<span class="fc" id="L67">            requireRange(coordinate, minimum, maximum);</span>
+<span class="fc" id="L68">            requirePositive(angularFrequencyAtMidpoint);</span>
+<span class="fc" id="L69">            requireFiniteAcceleration(angularAcceleration);</span>
+<span class="fc" id="L70">        }</span>
     }
 
     /** Exponential decay and signed linear frequency drift estimated together on the same coordinate. */
     record DampedChirp(int coordinate, double minimum, double maximum, double angularFrequencyAtMidpoint,
                        double angularAcceleration, double decayRate) implements SignalComponent {
-<span class="fc" id="L62">        public DampedChirp {</span>
-<span class="fc" id="L63">            requireRange(coordinate, minimum, maximum);</span>
-<span class="fc" id="L64">            requirePositive(angularFrequencyAtMidpoint);</span>
-<span class="fc" id="L65">            requireFiniteAcceleration(angularAcceleration);</span>
-<span class="fc" id="L66">            requirePositive(decayRate);</span>
-<span class="fc" id="L67">        }</span>
+<span class="fc" id="L76">        public DampedChirp {</span>
+<span class="fc" id="L77">            requireRange(coordinate, minimum, maximum);</span>
+<span class="fc" id="L78">            requirePositive(angularFrequencyAtMidpoint);</span>
+<span class="fc" id="L79">            requireFiniteAcceleration(angularAcceleration);</span>
+<span class="fc" id="L80">            requirePositive(decayRate);</span>
+<span class="fc" id="L81">        }</span>
     }
 
     private static void requirePositive(double value) {
-<span class="pc bpc" id="L71" title="2 of 4 branches missed.">        if (!(value &gt; 0) || !Double.isFinite(value)) throw new IllegalArgumentException(&quot;expected a finite positive rate&quot;);</span>
-<span class="fc" id="L72">    }</span>
+<span class="pc bpc" id="L85" title="2 of 4 branches missed.">        if (!(value &gt; 0) || !Double.isFinite(value)) throw new IllegalArgumentException(&quot;expected a finite positive rate&quot;);</span>
+<span class="fc" id="L86">    }</span>
 
     private static void requireFiniteAcceleration(double value) {
-<span class="pc bpc" id="L75" title="1 of 2 branches missed.">        if (!Double.isFinite(value)) throw new IllegalArgumentException(&quot;expected finite angular acceleration&quot;);</span>
-<span class="fc" id="L76">    }</span>
+<span class="pc bpc" id="L89" title="1 of 2 branches missed.">        if (!Double.isFinite(value)) throw new IllegalArgumentException(&quot;expected finite angular acceleration&quot;);</span>
+<span class="fc" id="L90">    }</span>
 
     private static void requireRange(int coordinate, double minimum, double maximum) {
-<span class="pc bpc" id="L79" title="4 of 8 branches missed.">        if (coordinate &lt; 0 || !Double.isFinite(minimum) || !Double.isFinite(maximum) || !(minimum &lt; maximum)) {</span>
-<span class="nc" id="L80">            throw new IllegalArgumentException(&quot;invalid fitted coordinate or interval&quot;);</span>
+<span class="pc bpc" id="L93" title="4 of 8 branches missed.">        if (coordinate &lt; 0 || !Double.isFinite(minimum) || !Double.isFinite(maximum) || !(minimum &lt; maximum)) {</span>
+<span class="nc" id="L94">            throw new IllegalArgumentException(&quot;invalid fitted coordinate or interval&quot;);</span>
         }
-<span class="fc" id="L82">    }</span>
+<span class="fc" id="L96">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

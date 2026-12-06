@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>JointFrequencySearch.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">JointFrequencySearch.java</span></div><h1>JointFrequencySearch.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+import de.regelsuche.math.algorithms.scientific.ResidualSpectrumSearch.Axis;
+import de.regelsuche.math.algorithms.scientific.ResidualSpectrumSearch.Fit;
+
+/** Joint multi-tone fits initialized by peak groups, including close pairs beneath a single maximum. */
+final class JointFrequencySearch {
+    private JointFrequencySearch() {}
+
+    static List&lt;EquationModel&gt; fit(double[][] x, double[] y) {
+<span class="pc bpc" id="L15" title="2 of 4 branches missed.">        if (y.length &lt; 48 || x[0].length &gt; 4) return List.of();</span>
+<span class="fc" id="L16">        double scale = Arrays.stream(y).map(Math::abs).max().orElseThrow();</span>
+<span class="fc bfc" id="L17" title="All 2 branches covered.">        if (!(scale &gt; 0)) return List.of();</span>
+<span class="fc" id="L18">        double[] response = Arrays.stream(y).map(v -&gt; v / scale).toArray();</span>
+<span class="fc" id="L19">        var result = new ArrayList&lt;EquationModel&gt;();</span>
+<span class="fc bfc" id="L20" title="All 2 branches covered.">        for (int i = 0; i &lt; x[0].length; i++) {</span>
+<span class="fc" id="L21">            Axis axis = Axis.from(x, i);</span>
+<span class="fc bfc" id="L22" title="All 2 branches covered.">            if (axis != null) search(axis, response, scale, result);</span>
+        }
+<span class="fc" id="L24">        return result;</span>
+    }
+
+    private static void search(Axis axis, double[] y, double scale, List&lt;EquationModel&gt; models) {
+<span class="fc" id="L28">        Fit trend = ResidualSpectrumSearch.fitAt(axis.z(), y, new double[0]);</span>
+<span class="fc" id="L29">        double mean = Arrays.stream(y).average().orElseThrow();</span>
+<span class="fc" id="L30">        double variation = Arrays.stream(y).map(value -&gt; (value - mean) * (value - mean)).sum();</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">        if (!(trend.sse() &gt; 1e-24 * variation)) return;</span>
+<span class="pc bpc" id="L32" title="1 of 2 branches missed.">        if (!JointSpectrum.repeatedOscillation(axis.z(), trend.residual(), trend.sse())) return;</span>
+<span class="fc" id="L33">        int intervals = JointSpectrum.latticeIntervals(axis.z());</span>
+<span class="fc" id="L34">        double maxOmega = JointSpectrum.maximumFrequency(y.length, intervals);</span>
+<span class="fc" id="L35">        var peaks = JointSpectrum.peaks(axis.z(), trend.residual(), intervals);</span>
+<span class="pc bpc" id="L36" title="1 of 2 branches missed.">        if (peaks.isEmpty()) return;</span>
+<span class="fc" id="L37">        Fit[] bySize = new Fit[Math.max(5, peaks.size() + 2)];</span>
+<span class="fc" id="L38">        double[] strongest = peaks.stream().mapToDouble(JointSpectrum.Peak::frequency).toArray();</span>
+<span class="pc bpc" id="L39" title="1 of 2 branches missed.">        for (int size = 1; size &lt;= strongest.length; size++) {</span>
+<span class="fc" id="L40">            fitGroup(axis, y, Arrays.copyOf(strongest, size), bySize, maxOmega);</span>
+<span class="fc bfc" id="L41" title="All 2 branches covered.">            if (exact(bySize, size, trend)) break;</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">            for (int index = 0; index &lt; Math.min(3, size); index++) {</span>
+<span class="fc" id="L43">                double[] pair = Arrays.copyOf(strongest, size + 1);</span>
+<span class="fc" id="L44">                pair[size] = pair[index] + .4 * Math.PI;</span>
+<span class="fc" id="L45">                pair[index] -= .4 * Math.PI;</span>
+<span class="fc" id="L46">                fitGroup(axis, y, pair, bySize, maxOmega);</span>
+            }
+<span class="fc bfc" id="L48" title="All 2 branches covered.">            if (exact(bySize, size + 1, trend)) break;</span>
+        }
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        if (intervals == 0) addMaskedLines(axis, y, trend, bySize, maxOmega);</span>
+<span class="fc" id="L51">        double previous = trend.sse();</span>
+<span class="fc" id="L52">        double minRatio = Math.exp(-3 * Math.log(y.length) / y.length);</span>
+<span class="pc bpc" id="L53" title="1 of 2 branches missed.">        for (Fit best : bySize) {</span>
+<span class="pc bpc" id="L54" title="1 of 4 branches missed.">            if (best == null || !(best.sse() &lt; previous * minRatio)) continue;</span>
+<span class="fc" id="L55">            EquationModel model = best.model(axis, scale, &quot;joint_spectral&quot;);</span>
+<span class="pc bpc" id="L56" title="1 of 2 branches missed.">            if (model != null) models.add(model);</span>
+<span class="fc" id="L57">            previous = best.sse();</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">            if (previous &lt;= trend.sse() * 1e-24) break;</span>
+        }
+<span class="fc" id="L60">    }</span>
+
+    /** Irregular windows can put sampling side lobes of strong lines above real weak lines.
+     * Remove one coherent fitted group, propose a weak group on its residual, then jointly
+     * refit all parameters against the original observations. */
+    private static void addMaskedLines(Axis axis, double[] y, Fit trend, Fit[] bySize, double maxOmega) {
+<span class="pc bpc" id="L66" title="1 of 6 branches missed.">        for (Fit fit : bySize) if (fit != null &amp;&amp; fit.sse() &lt;= 1e-24 * trend.sse()) return;</span>
+<span class="nc" id="L67">        Fit pair = bySize[2];</span>
+<span class="nc bnc" id="L68" title="All 6 branches missed.">        Fit anchor = pair != null &amp;&amp; bySize[1] != null &amp;&amp; pair.sse() &lt; .85 * bySize[1].sse() ? pair : bySize[1];</span>
+<span class="nc bnc" id="L69" title="All 4 branches missed.">        if (anchor == null || anchor.sse() &gt; .5 * trend.sse()) return;</span>
+<span class="nc" id="L70">        var weak = JointSpectrum.peaks(axis.z(), anchor.residual(), 0).stream()</span>
+<span class="nc bnc" id="L71" title="All 2 branches missed.">                .filter(p -&gt; Arrays.stream(anchor.omega()).allMatch(w -&gt; Math.abs(w - p.frequency()) &gt; .5 * Math.PI))</span>
+<span class="nc" id="L72">                .limit(2).toList();</span>
+<span class="nc bnc" id="L73" title="All 2 branches missed.">        for (int count = 1; count &lt;= weak.size(); count++) {</span>
+<span class="nc" id="L74">            double[] group = Arrays.copyOf(anchor.omega(), anchor.omega().length + count);</span>
+<span class="nc bnc" id="L75" title="All 2 branches missed.">            for (int j = 0; j &lt; count; j++) group[anchor.omega().length + j] = weak.get(j).frequency();</span>
+<span class="nc" id="L76">            fitGroup(axis, y, group, bySize, maxOmega);</span>
+<span class="nc bnc" id="L77" title="All 2 branches missed.">            if (exact(bySize, group.length, trend)) return;</span>
+        }
+<span class="nc" id="L79">    }</span>
+
+    private static boolean exact(Fit[] bySize, int size, Fit trend) {
+<span class="pc bpc" id="L82" title="1 of 4 branches missed.">        return bySize[size] != null &amp;&amp; bySize[size].sse() &lt;= trend.sse() * 1e-24;</span>
+    }
+
+    private static void fitGroup(Axis axis, double[] y, double[] seed, Fit[] bySize, double maxOmega) {
+<span class="fc" id="L86">        Arrays.sort(seed);</span>
+<span class="pc bpc" id="L87" title="2 of 4 branches missed.">        if (seed[0] &lt;= 0 || seed[seed.length - 1] &gt;= maxOmega) return;</span>
+<span class="fc" id="L88">        Fit current = ResidualSpectrumSearch.fitAt(axis.z(), y, seed);</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">        for (int step = 0; step &lt; 24; step++) {</span>
+<span class="fc" id="L90">            double[] delta = current.frequencyStep(axis.z());</span>
+<span class="fc" id="L91">            Fit next = improve(axis.z(), y, seed, current, delta, maxOmega);</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">            if (next == null) break;</span>
+<span class="fc" id="L93">            current = next;</span>
+        }
+<span class="fc" id="L95">        int count = seed.length;</span>
+<span class="fc bfc" id="L96" title="All 4 branches covered.">        if (bySize[count] == null || current.sse() &lt; bySize[count].sse()) bySize[count] = current;</span>
+<span class="fc" id="L97">    }</span>
+
+    private static Fit improve(double[] z, double[] y, double[] seed, Fit current, double[] delta, double maxOmega) {
+<span class="fc" id="L100">        double largest = Arrays.stream(delta).map(Math::abs).max().orElse(0);</span>
+<span class="pc bpc" id="L101" title="1 of 4 branches missed.">        if (!(largest &gt; 1e-13) || !Double.isFinite(largest)) return null;</span>
+<span class="fc" id="L102">        double scale = Math.min(1, .5 * Math.PI / largest);</span>
+<span class="fc bfc" id="L103" title="All 2 branches covered.">        for (int line = 0; line &lt; 7; line++, scale *= .5) {</span>
+<span class="fc" id="L104">            double[] next = current.omega().clone();</span>
+<span class="fc" id="L105">            boolean feasible = true;</span>
+<span class="fc bfc" id="L106" title="All 2 branches covered.">            for (int j = 0; j &lt; next.length; j++) {</span>
+<span class="fc" id="L107">                next[j] += scale * delta[j];</span>
+<span class="pc bpc" id="L108" title="3 of 10 branches missed.">                if (next[j] &lt; Math.PI / 4 || next[j] &gt;= maxOmega || Math.abs(next[j] - seed[j]) &gt; Math.PI</span>
+<span class="fc" id="L109">                        || (j &gt; 0 &amp;&amp; next[j] - next[j - 1] &lt; .05 * Math.PI)) feasible = false;</span>
+            }
+<span class="fc bfc" id="L111" title="All 2 branches covered.">            if (!feasible) continue;</span>
+<span class="fc" id="L112">            Fit proposal = ResidualSpectrumSearch.fitAt(z, y, next);</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">            if (proposal.sse() &lt; current.sse()) return proposal;</span>
+        }
+<span class="fc" id="L115">        return null;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

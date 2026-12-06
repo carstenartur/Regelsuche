@@ -5,109 +5,109 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.DoubleUnaryOperator;
 
 /** Projects measurements onto individual columns, retaining competing laws on correlated columns. */
 final class UnivariateEquationSearch {
     private UnivariateEquationSearch() {}
 
     static List&lt;EquationModel&gt; fit(double[][] x, double[] y) {
-<span class="fc" id="L15">        Map&lt;String, EquationModel&gt; result = new LinkedHashMap&lt;&gt;();</span>
-<span class="fc" id="L16">        double targetScale = Arrays.stream(y).map(Math::abs).max().orElseThrow();</span>
-<span class="pc bpc" id="L17" title="1 of 2 branches missed.">        double mean = targetScale == 0 ? 0 : Arrays.stream(y).map(v -&gt; v / targetScale).average().orElseThrow();</span>
-<span class="fc" id="L18">        double constant = mean * targetScale;</span>
-<span class="fc" id="L19">        result.put(Double.toString(constant), new EquationModel(&quot;mean&quot;, Double.toString(constant), 1, 1, row -&gt; constant));</span>
-<span class="fc bfc" id="L20" title="All 2 branches covered.">        for (int column = 0; column &lt; x[0].length; column++) {</span>
-<span class="fc" id="L21">            int feature = column;</span>
-<span class="fc" id="L22">            List&lt;ScalarTemplateRegression.Sample&gt; points = new ArrayList&lt;&gt;(x.length);</span>
-<span class="fc bfc" id="L23" title="All 2 branches covered.">            for (int i = 0; i &lt; x.length; i++) {</span>
-<span class="fc" id="L24">                points.add(new ScalarTemplateRegression.Sample(i, x[i][column], y[i]));</span>
+<span class="fc" id="L14">        Map&lt;String, EquationModel&gt; result = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L15">        double targetScale = Arrays.stream(y).map(Math::abs).max().orElseThrow();</span>
+<span class="pc bpc" id="L16" title="1 of 2 branches missed.">        double mean = targetScale == 0 ? 0 : Arrays.stream(y).map(v -&gt; v / targetScale).average().orElseThrow();</span>
+<span class="fc" id="L17">        double constant = mean * targetScale;</span>
+<span class="fc" id="L18">        result.put(Double.toString(constant), new EquationModel(&quot;mean&quot;, Double.toString(constant), 1, 1, ScientificFormula.literal(constant)));</span>
+<span class="fc bfc" id="L19" title="All 2 branches covered.">        for (int column = 0; column &lt; x[0].length; column++) {</span>
+<span class="fc" id="L20">            int feature = column;</span>
+<span class="fc" id="L21">            List&lt;ScalarTemplateRegression.Sample&gt; points = new ArrayList&lt;&gt;(x.length);</span>
+<span class="fc bfc" id="L22" title="All 2 branches covered.">            for (int i = 0; i &lt; x.length; i++) {</span>
+<span class="fc" id="L23">                points.add(new ScalarTemplateRegression.Sample(i, x[i][column], y[i]));</span>
             }
-<span class="fc bfc" id="L26" title="All 2 branches covered.">            for (var fit : ScalarTemplateRegression.fit(points, 2)) {</span>
-<span class="fc" id="L27">                String expression = fit.expression().replace(&quot;x&quot;, &quot;x&quot; + column).replace(&quot;^&quot;, &quot;**&quot;);</span>
-<span class="fc" id="L28">                DoubleUnaryOperator evaluator = fit.evaluator();</span>
-<span class="fc" id="L29">                var size = templateSize(fit.templateName());</span>
-<span class="fc" id="L30">                EquationModel model = new EquationModel(fit.templateName(), expression, size.complexity(), size.parameters(),</span>
-<span class="fc" id="L31">                    row -&gt; evaluator.applyAsDouble(row[feature]));</span>
-<span class="fc" id="L32">                result.putIfAbsent(expression, model);</span>
-<span class="fc" id="L33">            }</span>
-<span class="pc bpc" id="L34" title="1 of 2 branches missed.">            if (targetScale != 0) {</span>
-<span class="fc" id="L35">                addPolynomials(result, x, y, column, targetScale, mean);</span>
+<span class="fc bfc" id="L25" title="All 2 branches covered.">            for (var fit : ScalarTemplateRegression.fit(points, 2)) {</span>
+<span class="fc" id="L26">                String expression = fit.expression().replace(&quot;x&quot;, &quot;x&quot; + column).replace(&quot;^&quot;, &quot;**&quot;);</span>
+<span class="fc" id="L27">                var size = templateSize(fit.templateName());</span>
+<span class="fc" id="L28">                EquationModel model = new EquationModel(fit.templateName(), expression, size.complexity(), size.parameters(),</span>
+<span class="fc" id="L29">                    fit.bindColumn(feature));</span>
+<span class="fc" id="L30">                result.putIfAbsent(expression, model);</span>
+<span class="fc" id="L31">            }</span>
+<span class="pc bpc" id="L32" title="1 of 2 branches missed.">            if (targetScale != 0) {</span>
+<span class="fc" id="L33">                addPolynomials(result, x, y, column, targetScale, mean);</span>
             }
         }
-<span class="fc" id="L38">        return List.copyOf(result.values());</span>
+<span class="fc" id="L36">        return List.copyOf(result.values());</span>
     }
 
-<span class="fc" id="L41">    private record TemplateSize(int complexity, int parameters) {}</span>
+<span class="fc" id="L39">    private record TemplateSize(int complexity, int parameters) {}</span>
 
     private static TemplateSize templateSize(String templateName) {
-<span class="pc bpc" id="L44" title="2 of 7 branches missed.">        return switch (templateName) {</span>
-<span class="fc" id="L45">            case &quot;constant&quot; -&gt; new TemplateSize(1, 1);</span>
-<span class="fc" id="L46">            case &quot;shift&quot;, &quot;scale&quot; -&gt; new TemplateSize(3, 1);</span>
-<span class="nc" id="L47">            case &quot;square&quot; -&gt; new TemplateSize(3, 0);</span>
-<span class="fc" id="L48">            case &quot;affine&quot;, &quot;rational-reciprocal-shift&quot;, &quot;geometric-sequence&quot; -&gt; new TemplateSize(5, 2);</span>
-<span class="fc" id="L49">            case &quot;polynomial-degree-2&quot; -&gt; new TemplateSize(7, 3);</span>
-<span class="fc" id="L50">            case &quot;polynomial-degree-3&quot; -&gt; new TemplateSize(10, 4);</span>
-<span class="nc" id="L51">            default -&gt; throw new IllegalStateException(&quot;Unknown scalar template: &quot; + templateName);</span>
+<span class="pc bpc" id="L42" title="2 of 7 branches missed.">        return switch (templateName) {</span>
+<span class="fc" id="L43">            case &quot;constant&quot; -&gt; new TemplateSize(1, 1);</span>
+<span class="fc" id="L44">            case &quot;shift&quot;, &quot;scale&quot; -&gt; new TemplateSize(3, 1);</span>
+<span class="nc" id="L45">            case &quot;square&quot; -&gt; new TemplateSize(3, 0);</span>
+<span class="fc" id="L46">            case &quot;affine&quot;, &quot;rational-reciprocal-shift&quot;, &quot;geometric-sequence&quot; -&gt; new TemplateSize(5, 2);</span>
+<span class="fc" id="L47">            case &quot;polynomial-degree-2&quot; -&gt; new TemplateSize(7, 3);</span>
+<span class="fc" id="L48">            case &quot;polynomial-degree-3&quot; -&gt; new TemplateSize(10, 4);</span>
+<span class="nc" id="L49">            default -&gt; throw new IllegalStateException(&quot;Unknown scalar template: &quot; + templateName);</span>
         };
     }
 
     private static void addPolynomials(Map&lt;String, EquationModel&gt; result, double[][] x, double[] y, int column,
             double targetScale, double targetMean) {
-<span class="fc" id="L57">        double min = Double.POSITIVE_INFINITY;</span>
-<span class="fc" id="L58">        double max = Double.NEGATIVE_INFINITY;</span>
-<span class="fc bfc" id="L59" title="All 2 branches covered.">        for (double[] row : x) {</span>
-<span class="fc" id="L60">            min = Math.min(min, row[column]);</span>
-<span class="fc" id="L61">            max = Math.max(max, row[column]);</span>
+<span class="fc" id="L55">        double min = Double.POSITIVE_INFINITY;</span>
+<span class="fc" id="L56">        double max = Double.NEGATIVE_INFINITY;</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">        for (double[] row : x) {</span>
+<span class="fc" id="L58">            min = Math.min(min, row[column]);</span>
+<span class="fc" id="L59">            max = Math.max(max, row[column]);</span>
         }
-<span class="fc bfc" id="L63" title="All 2 branches covered.">        if (max == min) {</span>
-<span class="fc" id="L64">            return;</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">        if (max == min) {</span>
+<span class="fc" id="L62">            return;</span>
         }
-<span class="fc" id="L66">        double center = min * 0.5 + max * 0.5;</span>
-<span class="fc" id="L67">        double scale = Math.max(max - center, center - min);</span>
-<span class="fc" id="L68">        double[][] powers = new double[3][x.length];</span>
-<span class="fc bfc" id="L69" title="All 2 branches covered.">        for (int i = 0; i &lt; x.length; i++) {</span>
-<span class="fc" id="L70">            double z = (x[i][column] - center) / scale;</span>
-<span class="fc" id="L71">            powers[0][i] = z;</span>
-<span class="fc" id="L72">            powers[1][i] = z * z;</span>
-<span class="fc" id="L73">            powers[2][i] = z * z * z;</span>
+<span class="fc" id="L64">        double center = min * 0.5 + max * 0.5;</span>
+<span class="fc" id="L65">        double scale = Math.max(max - center, center - min);</span>
+<span class="fc" id="L66">        double[][] powers = new double[3][x.length];</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">        for (int i = 0; i &lt; x.length; i++) {</span>
+<span class="fc" id="L68">            double z = (x[i][column] - center) / scale;</span>
+<span class="fc" id="L69">            powers[0][i] = z;</span>
+<span class="fc" id="L70">            powers[1][i] = z * z;</span>
+<span class="fc" id="L71">            powers[2][i] = z * z * z;</span>
         }
-<span class="fc" id="L75">        double[] means = Arrays.stream(powers).mapToDouble(power -&gt; Arrays.stream(power).average().orElseThrow()).toArray();</span>
-<span class="pc bpc" id="L76" title="1 of 4 branches missed.">        for (int degree = 1; degree &lt;= 3 &amp;&amp; degree &lt; x.length; degree++) {</span>
-<span class="fc" id="L77">            double[][] columns = new double[degree][];</span>
-<span class="fc bfc" id="L78" title="All 2 branches covered.">            for (int j = 0; j &lt; degree; j++) {</span>
-<span class="fc" id="L79">                columns[j] = powers[j].clone();</span>
+<span class="fc" id="L73">        double[] means = Arrays.stream(powers).mapToDouble(power -&gt; Arrays.stream(power).average().orElseThrow()).toArray();</span>
+<span class="pc bpc" id="L74" title="1 of 4 branches missed.">        for (int degree = 1; degree &lt;= 3 &amp;&amp; degree &lt; x.length; degree++) {</span>
+<span class="fc" id="L75">            double[][] columns = new double[degree][];</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">            for (int j = 0; j &lt; degree; j++) {</span>
+<span class="fc" id="L77">                columns[j] = powers[j].clone();</span>
             }
-<span class="fc" id="L81">            double[] response = Arrays.stream(y).map(v -&gt; v / targetScale).toArray();</span>
-<span class="fc" id="L82">            double[] fitted = CenteredLeastSquares.solve(columns, response);</span>
-<span class="fc bfc" id="L83" title="All 2 branches covered.">            if (fitted[degree - 1] == 0.0) {</span>
-<span class="fc" id="L84">                continue;</span>
+<span class="fc" id="L79">            double[] response = Arrays.stream(y).map(v -&gt; v / targetScale).toArray();</span>
+<span class="fc" id="L80">            double[] fitted = CenteredLeastSquares.solve(columns, response);</span>
+<span class="fc bfc" id="L81" title="All 2 branches covered.">            if (fitted[degree - 1] == 0.0) {</span>
+<span class="fc" id="L82">                continue;</span>
             }
-<span class="fc" id="L86">            double intercept = targetMean;</span>
-<span class="fc" id="L87">            double[] coefficients = new double[degree + 1];</span>
-<span class="fc bfc" id="L88" title="All 2 branches covered.">            for (int j = 0; j &lt; degree; j++) {</span>
-<span class="fc" id="L89">                intercept -= fitted[j] * means[j];</span>
-<span class="fc" id="L90">                coefficients[j + 1] = fitted[j] * targetScale;</span>
+<span class="fc" id="L84">            double intercept = targetMean;</span>
+<span class="fc" id="L85">            double[] coefficients = new double[degree + 1];</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">            for (int j = 0; j &lt; degree; j++) {</span>
+<span class="fc" id="L87">                intercept -= fitted[j] * means[j];</span>
+<span class="fc" id="L88">                coefficients[j + 1] = fitted[j] * targetScale;</span>
             }
-<span class="fc" id="L92">            coefficients[0] = intercept * targetScale;</span>
-<span class="pc bpc" id="L93" title="1 of 2 branches missed.">            if (Arrays.stream(coefficients).allMatch(Double::isFinite)) {</span>
-<span class="fc" id="L94">                String z = &quot;((x&quot; + column + &quot;-(&quot; + center + &quot;))/&quot; + scale + &quot;)&quot;;</span>
-<span class="fc" id="L95">                String expression = Double.toString(coefficients[degree]);</span>
+<span class="fc" id="L90">            coefficients[0] = intercept * targetScale;</span>
+<span class="pc bpc" id="L91" title="1 of 2 branches missed.">            if (Arrays.stream(coefficients).allMatch(Double::isFinite)) {</span>
+<span class="fc" id="L92">                String z = &quot;((x&quot; + column + &quot;-(&quot; + center + &quot;))/&quot; + scale + &quot;)&quot;;</span>
+<span class="fc" id="L93">                String expression = Double.toString(coefficients[degree]);</span>
+<span class="fc" id="L94">                var coordinate = ScientificFormula.normalizedInput(column, center, scale);</span>
+<span class="fc" id="L95">                var polynomial = ScientificFormula.literal(coefficients[degree]);</span>
 <span class="fc bfc" id="L96" title="All 2 branches covered.">                for (int j = degree - 1; j &gt;= 0; j--) {</span>
-<span class="fc" id="L97">                    expression = &quot;(&quot; + expression + &quot;*&quot; + z + &quot;+(&quot; + coefficients[j] + &quot;))&quot;;</span>
+<span class="fc" id="L97">                    polynomial = polynomial.multiply(coordinate).add(ScientificFormula.literal(coefficients[j]));</span>
+<span class="fc" id="L98">                    expression = &quot;(&quot; + expression + &quot;*&quot; + z + &quot;+(&quot; + coefficients[j] + &quot;))&quot;;</span>
                 }
-<span class="fc" id="L99">                result.putIfAbsent(expression, new EquationModel(&quot;least-squares-degree-&quot; + degree, expression,</span>
-<span class="fc" id="L100">                    3 * degree + 1, degree + 1, row -&gt; horner(coefficients, (row[column] - center) / scale)));</span>
+<span class="fc" id="L100">                polynomial = polynomial.withDirectEvaluator(row -&gt; {</span>
+<span class="fc" id="L101">                    double t = (row[column] - center) / scale;</span>
+<span class="fc" id="L102">                    double value = coefficients[coefficients.length - 1];</span>
+<span class="fc bfc" id="L103" title="All 2 branches covered.">                    for (int j = coefficients.length - 2; j &gt;= 0; j--) value = value * t + coefficients[j];</span>
+<span class="fc" id="L104">                    return value;</span>
+                }, 2 + 2 * degree);
+<span class="fc" id="L106">                result.putIfAbsent(expression, new EquationModel(&quot;least-squares-degree-&quot; + degree, expression,</span>
+                    3 * degree + 1, degree + 1, polynomial));
             }
         }
-<span class="fc" id="L103">    }</span>
+<span class="fc" id="L110">    }</span>
 
-    private static double horner(double[] coefficients, double z) {
-<span class="fc" id="L106">        double value = coefficients[coefficients.length - 1];</span>
-<span class="fc bfc" id="L107" title="All 2 branches covered.">        for (int j = coefficients.length - 2; j &gt;= 0; j--) {</span>
-<span class="fc" id="L108">            value = value * z + coefficients[j];</span>
-        }
-<span class="fc" id="L110">        return value;</span>
-    }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

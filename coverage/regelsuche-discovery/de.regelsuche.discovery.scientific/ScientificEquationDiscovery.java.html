@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ScientificEquationDiscovery.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-discovery</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.discovery.scientific</a> &gt; <span class="el_source">ScientificEquationDiscovery.java</span></div><h1>ScientificEquationDiscovery.java</h1><pre class="source lang-java linenums">package de.regelsuche.discovery.scientific;
 
+import de.regelsuche.math.algorithms.scientific.EquationModel;
 import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
 import de.regelsuche.math.algorithms.scientific.EquationSearchResult;
+import de.regelsuche.math.algorithms.scientific.FrequencyLawResult;
 import de.regelsuche.math.algorithms.scientific.ScientificEquationSearch;
+import java.util.Optional;
 
 /** Portable entry point for scientific equation discovery. */
 public final class ScientificEquationDiscovery {
@@ -11,34 +14,50 @@ public final class ScientificEquationDiscovery {
     }
 
     public static EquationSearchResult discover(double[][] measurements, double[] targets) {
-<span class="nc" id="L14">        return ScientificEquationSearch.discover(measurements, targets);</span>
+<span class="nc" id="L17">        return ScientificEquationSearch.discover(measurements, targets);</span>
     }
 
     public static EquationSearchResult discover(double[][] measurements, double[] targets, long[] seriesIds) {
-<span class="nc" id="L18">        return ScientificEquationSearch.discover(measurements, targets, seriesIds);</span>
+<span class="nc" id="L21">        return ScientificEquationSearch.discover(measurements, targets, seriesIds);</span>
+    }
+
+    /**
+     * Estimates angular frequency as a function of experiment settings. Each series varies
+     * time along one coordinate and holds the other coordinates fixed. Independent settings
+     * validate the law. The predicted frequency is in radians per input time unit.
+     */
+    public static Optional&lt;FrequencyLawResult&gt; discoverFrequencyLaw(double[][] measurements, double[] targets,
+            long[] seriesIds) {
+<span class="nc" id="L31">        return ScientificEquationSearch.discoverFrequencyLaw(measurements, targets, seriesIds);</span>
     }
 
     /** Adds the candidate sources selected by the caller and validates them on target measurements. */
     public static EquationSearchResult discoverWithOptions(double[][] measurements, double[] targets,
             EquationSearchOptions options) {
-<span class="nc" id="L24">        return ScientificEquationSearch.discoverWithOptions(measurements, targets, options);</span>
+<span class="nc" id="L37">        return ScientificEquationSearch.discoverWithOptions(measurements, targets, options);</span>
     }
 
     /** Uses the selected candidate sources and holds out complete target measurement series. */
     public static EquationSearchResult discoverWithOptions(double[][] measurements, double[] targets,
             long[] seriesIds, EquationSearchOptions options) {
-<span class="nc" id="L30">        return ScientificEquationSearch.discoverWithOptions(measurements, targets, seriesIds, options);</span>
+<span class="nc" id="L43">        return ScientificEquationSearch.discoverWithOptions(measurements, targets, seriesIds, options);</span>
+    }
+
+    /** Competes a frozen model and its data-fitted residual corrections with fresh hypotheses. */
+    public static EquationSearchResult refineEquation(EquationModel source, double[][] measurements,
+            double[] targets, long[] seriesIds) {
+<span class="nc" id="L49">        return ScientificEquationSearch.refineEquation(source, measurements, targets, seriesIds);</span>
     }
 
     /** Includes signed roots and squares of additive models as competing hypotheses. */
     public static EquationSearchResult discoverWithOutputPowers(double[][] measurements, double[] targets) {
-<span class="nc" id="L35">        return ScientificEquationSearch.discoverWithOutputPowers(measurements, targets);</span>
+<span class="nc" id="L54">        return ScientificEquationSearch.discoverWithOutputPowers(measurements, targets);</span>
     }
 
     /** Includes output powers while holding out complete measurement series. */
     public static EquationSearchResult discoverWithOutputPowers(double[][] measurements, double[] targets,
                                                                long[] seriesIds) {
-<span class="nc" id="L41">        return ScientificEquationSearch.discoverWithOutputPowers(measurements, targets, seriesIds);</span>
+<span class="nc" id="L60">        return ScientificEquationSearch.discoverWithOutputPowers(measurements, targets, seriesIds);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,83 @@
+# Ähnlich gut passende Gleichungen durch neue Beobachtungen unterscheiden
+
+Zwei Sensoren zeigen bei der Kalibrierung immer denselben Wert. Eine Reaktionsgröße folgt einem davon. Auf diesen Daten erklären beide Sensoren die Reaktion gleich gut. Darf man in einem weiteren Versuch den ersten Sensor auf 1 und den zweiten auf 2 setzen, lassen sich die beiden Erklärungen schon mit einer einzigen Messung unterscheiden. Das setzt voraus, dass das Modell und die Messung zusammen eine begründete Fehlerschranke einhalten.
+
+## Eine Messung unter erreichbaren Bedingungen planen
+
+Das Ergebnis von `RegelsucheDiscovery.discoverEquationsWithOptions(...)` bietet dafür `designMeasurement`. Im folgenden Beispiel sind bis zu 16 verschiedene Formelausdrücke zugelassen, die auf beiden internen Validierungsmengen jeweils höchstens 0,05 NMSE erreichen. Die Fehlerschranke beträgt 0,02 Einheiten der Zielgröße.
+
+```java
+var plan = ergebnis.designMeasurement(erreichbareEinstellungen, 0.02, 0.05, 16);
+if (plan.isPresent()) {
+    var messung = plan.orElseThrow();
+    System.out.println(messung.inputs());
+    System.out.println(messung.worstCaseRemaining());
+    // Nach der tatsächlichen Messung: Alle mit dem beobachteten Wert verträglichen Formeln.
+    var passendeGleichungen = messung.compatibleWith(beobachteterWert);
+}
+```
+
+Die Einstellungen werden vom Anwender vorgegeben, einschließlich der erlaubten Kombinationen von Zustandsgrößen. Eine zweite Variante nimmt eine eigene absolute Schranke je Einstellung entgegen. Die ersten ausreichend validierten Kandidaten werden in der ursprünglichen Rangfolge aufgenommen. Jeder abweichende Ausdruck zählt einmal. Algebraisch äquivalente Schreibweisen können weiterhin mehrfach vertreten sein.
+
+Für jede erreichbare Einstellung sortiert der Kern die Vorhersagen. Er minimiert die größte Zahl der Kandidaten, deren Vorhersagen mit einer einzigen Messung verträglich bleiben könnten. Die Rechnung behandelt Unterschiede nahe der Rundungsgenauigkeit konservativ. Bei Gleichstand zählen zunächst die unterscheidbaren Paare und dann der größte Abstand zwischen ihren Vorhersageintervallen. Ein Vorschlag erfordert endliche Vorhersagen aller zugelassenen Kandidaten und mindestens ein unterscheidbares Paar. Ein tatsächlich gemessener Wert kann mehrere oder keine der Formeln stützen. Die Ergebnisse sind an die angegebene Auflösung und die betrachteten Formeln gebunden.
+
+Im SDK-Regressionstest wurden drei vollständige Kalibrierungsserien mit 120 Messungen und identischen Sensorspalten verwendet. Beide infrage kommenden Gesetze sind im Suchergebnis vorhanden. Das SDK wählt aus drei erlaubten Einstellungen einen Versuch mit verschiedenen Sensorwerten. Für jedes der beiden möglichen Erzeugergesetze bleibt genau die richtige der beiden betrachteten Formeln übrig. Sie sagt auch bei einer weiteren, unabhängigen Einstellung (4, 9) den richtigen Wert voraus. Sind nur gleiche Sensorwerte erreichbar oder beträgt die absolute Fehlerschranke zwei Einheiten, enthält sich die Planung.
+
+## Eine spätere Zeitspanne oder eine neue Versuchsbedingung auswerten
+
+Die normale gruppierte Suche hält anhand von `seriesIds` ganze Serien für die interne Validierung zurück. Sind bereits angepasste Gleichungen und zusätzliche, bislang unbenutzte Beobachtungen verfügbar, kann man sie ohne erneute Parameterschätzung vergleichen. Eine Block-ID fasst Beobachtungen desselben Zeitintervalls oder derselben Versuchsbedingung zusammen.
+
+```java
+var bewertungen = ergebnis.validateOnBlocks(neueEingaben, neueZielwerte, blockIds);
+var auswahl = BlockValidation.selectIncludingDiscovery(bewertungen);
+auswahl.ifPresent(wahl -> System.out.println(wahl.equation().model().expression()));
+```
+
+`BlockValidation` liegt in `de.regelsuche.math.algorithms.scientific`. Pro Block gehen die größten `ceil(sqrt(n))` symmetrischen relativen Fehler in den Mittelwert ein. Der Nenner ist das Maximum der Beträge von Vorhersage und Messung. Stimmen beide bei null überein, ist der Fehler null. Die Rangfolge nach `validateOnBlocks` minimiert den schlechtesten Block und bewahrt bei Gleichstand die Trainingsrangfolge. `selectIncludingDiscovery` berücksichtigt zusätzlich die beiden ursprünglichen internen Validierungsfehler. Die neuen Blöcke dienen der Auswahl. Für eine unabhängige Erfolgsmessung sind weitere Testbeobachtungen nötig.
+
+## Zeitlich zurückgehaltene Blöcke auf 36 Chemieaufgaben
+
+Der Versuch verwendet die vier festgelegten Trainingsziehungen der [öffentlichen 240er-Datenrevision](scientific-equation-discovery.md) und das ausdrücklich fixierte Suchprofil aus PR #1489. Der Gesamtumfang beträgt jeweils höchstens 1.024 Trainingszeilen. Die Zeit ist die erste Eingangskoordinate dieser 36 Aufgaben. Alle Aufgaben verwenden dasselbe Verfahren. Die neuesten 25 % je Ziehung werden in zwei aufeinanderfolgende Validierungsblöcke geteilt. Die übrigen 75 % gehen in einen gemeinsamen Suchlauf. Ein separater Vergleichslauf erhält alle Trainingszeilen. Jede Formelwahl eines Durchlaufs steht vor der Prüfung der externen Zielwerte für alle 36 Aufgaben fest. Eine Aufgabe zählt genau dann als Treffer, wenn dieselbe Formel an jedem externen Punkt innerhalb und außerhalb des Trainingsbereichs den maximal zulässigen relativen Fehler von 10 % einhält.
+
+| Trainingsziehung | Relative Auswahl mit allen Zeilen | Relative Auswahl aus dem früheren Abschnitt | Auswahl nur auf den beiden späteren Blöcken | Auswahl mit ursprünglicher und zusätzlicher Validierung |
+|---:|---:|---:|---:|---:|
+| 41871 | 30 | 22 | 19 | 24 |
+| 121 | 30 | 23 | 18 | 23 |
+| 2025 | 30 | 22 | 20 | 26 |
+| 777 | 29 | 20 | 18 | 24 |
+| Summe | 119 | 87 | 75 | 97 |
+
+Zusätzliche Validierungsblöcke verbessern die Auswahl zwischen denselben, bereits angepassten Modellen von 87 auf 97 Treffer bei 144 Aufgaben-Ziehungs-Kombinationen, wenn die beiden bisherigen Validierungsmengen weiter berücksichtigt werden. Die vollständige Suche auf allen Messungen hat den besseren Gesamterfolg. Das gezielte Zurückhalten eines erheblichen Teils knapper Trainingsdaten ist auf diesen Aufgaben also mit einem messbaren Verlust verbunden. Die vier Ziehungen je Aufgabe verwenden dieselben externen Testdaten.
+
+## Gezielte Einzelmessung auf denselben Chemietrajektorien
+
+Ein zweiter Vergleich hält dieselben früher angepassten Modelle fest und erlaubt zusätzlich höchstens **einen** Zielwert aus den etwa 256 späteren Trainingszeilen. Diese bereits verfügbaren Zustands-/Zeitpaare sind die einzigen erreichbaren Einstellungen des Versuchs. Die Planung erhält nur ihre Eingangskoordinaten. Eine gleichverteilte Kontrollwahl verwendet den ersten späteren Punkt in der zuvor zufällig permutierten Zeilenfolge. Beide Verfahren vergleichen höchstens 16 ausreichend validierte Kandidaten (beide NMSE höchstens 0,05). Die für diesen Versuch angenommene absolute Toleranz ist ein Hunderttausendstel des größten Zielbetrags im früheren Abschnitt. Sie bezeichnet eine angenommene Gesamtgenauigkeit, deren Einhaltung durch die Formeln empirisch geprüft wird.
+
+Nach einer empfohlenen Messung gewinnt der erste mit dem neuen Zielwert verträgliche Kandidat in Trainingsrangfolge. Unterbleibt eine Empfehlung oder ist keine Formel verträglich, bleibt die reguläre Wahl aus den früheren Beobachtungen bestehen.
+
+| Trainingsziehung | Regulärer Kandidat aus dem früheren Abschnitt | Ein zufälliger späterer Messpunkt | Ein gezielt ausgewählter späterer Messpunkt |
+|---:|---:|---:|---:|
+| 41871 | 21 | 22 | 22 |
+| 121 | 19 | 20 | 19 |
+| 2025 | 21 | 21 | 21 |
+| 777 | 19 | 20 | 19 |
+| Summe | 80 | 83 | 81 |
+
+Bei 77 gezielten Empfehlungen lagen die Prognosen der betrachteten Modelle weit genug auseinander. In 70 dieser Fälle war der tatsächlich gemessene Zielwert mit keiner der angebotenen Vorhersagen innerhalb der angenommenen Toleranz verträglich. Die Auswahl an physisch zugänglichen Punkten, die strenge absolute Toleranz und die Qualität der extrapolierten Modelle begrenzen hier den Erkenntnisgewinn. Die frei variierbaren Sensorbedingungen des kontrollierten Versuchs unterscheiden sich von diesen Messungen auf bereits aufgezeichneten Trajektorien. Der Modus bleibt eine explizite Messplanung. Unter den vorab gewählten Einstellungen brachte er gegenüber dem zufälligen Vergleichspunkt keinen allgemeinen Vorteil.
+
+Bei `crk9` und `crk27` erfüllt die Auswahl mit der zusätzlichen Blockvalidierung in der Hauptziehung nur den externen Test im bisherigen Bereich. Die Extrapolationsprüfung verfehlt sie bei beiden Aufgaben. Die bisherige relative Auswahl der vollständig trainierten Vergleichsvariante trifft bei `crk27`.
+
+[Alle 144 Aufgaben-Ziehungen](scientific-equation-discovery/discrimination/decisions.tsv) · [Alle Einzelmessungen](scientific-equation-discovery/discrimination/measurements.tsv). Die Entscheidungen enthalten je zwei Bits in der Reihenfolge ID und OOD. Die Einzelmessungen geben den Index im angebotenen Menü, die Zahl geprüfter Formeln und den verbleibenden Kandidatenbestand nach der Messung an. Ein Index von −1 steht für eine Enthaltung.
+
+## Reproduktion
+
+Die [Datenaufbereitung](scientific-equation-discovery.md#reproduktion) erzeugt je Trainingsziehung ein eigenes Verzeichnis. Der folgende Maven-Aufruf erwartet die bereits aufbereiteten Ziehungen 41871, 121, 2025 und 777. Die Dateien `models.tsv`, `measurements.tsv` und `scores.tsv` enthalten die vollständigen Entscheidungen und Einzelwerte je Lauf.
+
+```bash
+for seed in 41871 121 2025 777; do
+  mvn -pl regelsuche-discovery-sdk -am test -Dtest=ScientificBlockedBenchmarkTest \
+      -Dsurefire.failIfNoSpecifiedTests=false \
+      -DscientificBlockedData="$PWD/target/scientific-data/$seed" \
+      -DscientificBlockedOutput="$PWD/target/scientific-blocks/$seed"
+done
+```

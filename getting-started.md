@@ -185,6 +185,19 @@ docker build -f Dockerfile.proof -t regelsuche-proof .
 Konfiguration, Job-Lebenszyklus und Artefakte beschreibt
 [Proof Workbench](proof-workbench.md).
 
+## Messdatenmonitor
+
+Die Anwendung passt einmalig ein Modell auf einer Trainingsdatei an. Jede anschließend über die Standardeingabe gelesene Beobachtung erzeugt eine Vorhersage. Das Desktopfenster zeigt den Messwert und den auf denselben Eingaben berechneten Modellwert in Eingangsreihenfolge. Die dritte Kurve zeigt die Differenz **Messwert minus Modellwert**. Die ersten beiden Kurven teilen sich eine Werteskala. Die dritte hat eine eigene, um null zentrierte Skala. Der vollständige Ausdruck erscheint auf der Konsole.
+
+Aus dem entpackten Distributionsarchiv mit Java 25:
+
+```sh
+bin/regelsuche domains monitor training.csv --series --window 600 < messstrom.csv
+bin/regelsuche domains monitor training.csv --series --window 600 --png vergleich.png < messstrom.csv
+```
+
+Mit `--series` ist jede Trainingszeile `serienID,x0,...,xN,y`. Ohne diese Option beginnt sie direkt mit den Eingaben. Im Strom gilt immer `x0,...,xN,y`. Beide Dateien enthalten endliche Zahlen, ein Komma als Feldtrenner, einen Punkt als Dezimaltrennzeichen und keine Kopfzeile. Ein Sensorprogramm kann die Zeilen über eine Pipe liefern. Das Fenster aktualisiert die letzten `--window` Punkte während der Aufnahme (Standard 512). Der PNG-Modus schreibt das letzte Fenster am Ende der Eingabe. Eine für einen neuen Punkt undefinierte Modellvorhersage erscheint als Lücke. [SDK-Beispiel](java-discovery-sdk.md#ein-frequenzgesetz-über-mehrere-versuchsbedingungen-suchen) · [Beispiel mit Pendelmessungen](research/condition-frequency-runtime.md)
+
 ## Lokale Verifikation
 
 Für einen gewöhnlichen Entwicklungscheck:

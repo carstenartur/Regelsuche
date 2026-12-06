@@ -63,7 +63,7 @@
 </td>
 <td>
 <div class="infoBox duration">
-<div class="counter">14.262s</div>
+<div class="counter">12.298s</div>
 <p>duration</p>
 </div>
 </td>
@@ -88,15 +88,15 @@
 <div class="clipboard-copy-btn-container">
 <button class="clipboard-copy-btn" aria-label="Copy to clipboard" data-copy-element-id="root-0-test-stderr-fullModeBootsWithPostgresWithoutNeo4j()">Copy</button>
 </div>
-<pre id="root-0-test-stderr-fullModeBootsWithPostgresWithoutNeo4j()">Dec 05, 2026 10:12:44 PM org.hibernate.jpa.internal.util.LogHelper logPersistenceUnitInformation
+<pre id="root-0-test-stderr-fullModeBootsWithPostgresWithoutNeo4j()">Dec 06, 2026 7:38:59 AM org.hibernate.jpa.internal.util.LogHelper logPersistenceUnitInformation
 INFO: HHH008540: Processing PersistenceUnitInfo [name: regelsuche-postgresql]
-Dec 05, 2026 10:12:44 PM org.hibernate.Version logVersion
+Dec 06, 2026 7:38:59 AM org.hibernate.Version logVersion
 INFO: HHH000001: Hibernate ORM core version 7.4.17.Final
-Dec 05, 2026 10:12:45 PM org.hibernate.engine.jdbc.connections.internal.DriverManagerConnectionProvider configure
+Dec 06, 2026 7:39:00 AM org.hibernate.engine.jdbc.connections.internal.DriverManagerConnectionProvider configure
 WARN: HHH10001002: Using built-in connection pool (not intended for production use)
-Dec 05, 2026 10:12:45 PM org.hibernate.engine.jdbc.env.internal.JdbcEnvironmentInitiator logConnectionInfo
+Dec 06, 2026 7:39:01 AM org.hibernate.engine.jdbc.env.internal.JdbcEnvironmentInitiator logConnectionInfo
 INFO: HHH10001005: Database info:
-	Database JDBC URL [jdbc:postgresql://localhost:32771/regelsuche]
+	Database JDBC URL [jdbc:postgresql://localhost:32772/regelsuche]
 	Database driver: PostgreSQL JDBC Driver
 	Database dialect: PostgreSQLDialect
 	Database version: 16.14
@@ -107,24 +107,24 @@ INFO: HHH10001005: Database info:
 	Pool: DriverManagerConnectionProvider
 	Minimum pool size: 1
 	Maximum pool size: 20
-Dec 05, 2026 10:12:46 PM org.hibernate.search.mapper.orm.bootstrap.impl.HibernateSearchPreIntegrationService$Initiator initiateService
+Dec 06, 2026 7:39:02 AM org.hibernate.search.mapper.orm.bootstrap.impl.HibernateSearchPreIntegrationService$Initiator initiateService
 INFO: HSEARCH000034: Hibernate Search version 8.4.1.Final
-Dec 05, 2026 10:12:53 PM org.hibernate.engine.transaction.jta.platform.internal.JtaPlatformInitiator initiateService
+Dec 06, 2026 7:39:07 AM org.hibernate.engine.transaction.jta.platform.internal.JtaPlatformInitiator initiateService
 INFO: HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
-Dec 05, 2026 10:12:54 PM org.apache.lucene.internal.vectorization.VectorizationProvider lookup
+Dec 06, 2026 7:39:08 AM org.apache.lucene.internal.vectorization.VectorizationProvider lookup
 WARNING: You are running with Java 23 or later. To make full use of the Vector API, please update Apache Lucene.
-Dec 05, 2026 10:12:54 PM org.hibernate.search.backend.lucene.lowlevel.directory.impl.FileSystemUtils initializeWriteableDirectory
-INFO: HSEARCH000041: Index directory does not exist, creating: '/tmp/junit-2740891146860338993/hibernate-search/BenchmarkResultEntity'
-Dec 05, 2026 10:12:55 PM org.apache.lucene.store.MemorySegmentIndexInputProvider &lt;init&gt;
+Dec 06, 2026 7:39:08 AM org.hibernate.search.backend.lucene.lowlevel.directory.impl.FileSystemUtils initializeWriteableDirectory
+INFO: HSEARCH000041: Index directory does not exist, creating: '/tmp/junit-427156331470884327/hibernate-search/BenchmarkResultEntity'
+Dec 06, 2026 7:39:09 AM org.apache.lucene.store.MemorySegmentIndexInputProvider &lt;init&gt;
 INFO: Using MemorySegmentIndexInput and native madvise support with Java 21 or later; to disable start with -Dorg.apache.lucene.store.MMapDirectory.enableMemorySegments=false
-Dec 05, 2026 10:12:55 PM org.hibernate.search.backend.lucene.lowlevel.directory.impl.FileSystemUtils initializeWriteableDirectory
-INFO: HSEARCH000041: Index directory does not exist, creating: '/tmp/junit-2740891146860338993/hibernate-search/ExportReportEntity'
-Dec 05, 2026 10:12:55 PM org.hibernate.search.backend.lucene.lowlevel.directory.impl.FileSystemUtils initializeWriteableDirectory
-INFO: HSEARCH000041: Index directory does not exist, creating: '/tmp/junit-2740891146860338993/hibernate-search/HypothesisCandidateEntity'
-Dec 05, 2026 10:12:55 PM org.hibernate.search.backend.lucene.lowlevel.directory.impl.FileSystemUtils initializeWriteableDirectory
-INFO: HSEARCH000041: Index directory does not exist, creating: '/tmp/junit-2740891146860338993/hibernate-search/SearchIndexDocument'
-Dec 05, 2026 10:12:55 PM org.hibernate.search.backend.lucene.lowlevel.directory.impl.FileSystemUtils initializeWriteableDirectory
-INFO: HSEARCH000041: Index directory does not exist, creating: '/tmp/junit-2740891146860338993/hibernate-search/SeedExpressionEntity'
+Dec 06, 2026 7:39:09 AM org.hibernate.search.backend.lucene.lowlevel.directory.impl.FileSystemUtils initializeWriteableDirectory
+INFO: HSEARCH000041: Index directory does not exist, creating: '/tmp/junit-427156331470884327/hibernate-search/ExportReportEntity'
+Dec 06, 2026 7:39:09 AM org.hibernate.search.backend.lucene.lowlevel.directory.impl.FileSystemUtils initializeWriteableDirectory
+INFO: HSEARCH000041: Index directory does not exist, creating: '/tmp/junit-427156331470884327/hibernate-search/HypothesisCandidateEntity'
+Dec 06, 2026 7:39:09 AM org.hibernate.search.backend.lucene.lowlevel.directory.impl.FileSystemUtils initializeWriteableDirectory
+INFO: HSEARCH000041: Index directory does not exist, creating: '/tmp/junit-427156331470884327/hibernate-search/SearchIndexDocument'
+Dec 06, 2026 7:39:09 AM org.hibernate.search.backend.lucene.lowlevel.directory.impl.FileSystemUtils initializeWriteableDirectory
+INFO: HSEARCH000041: Index directory does not exist, creating: '/tmp/junit-427156331470884327/hibernate-search/SeedExpressionEntity'
 </pre>
 </span>
 </div>
@@ -138,7 +138,7 @@ INFO: HSEARCH000041: Index directory does not exist, creating: '/tmp/junit-27408
 <input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
 </label>
 </div>Generated by 
-<a href="https://www.gradle.org">Gradle 9.9.3</a> at Dec 5, 2026, 10:23:49 PM</p>
+<a href="https://www.gradle.org">Gradle 9.9.3</a> at Dec 6, 2026, 7:49:39 AM</p>
 </div>
 </div>
 </body>

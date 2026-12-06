@@ -16,8 +16,8 @@ final class TwoPowerProductSearch {
     private TwoPowerProductSearch() {}
 
     static List&lt;EquationModel&gt; fit(double[][] x, double[] y) {
-<span class="nc" id="L19">        int dimensions = x[0].length;</span>
-<span class="nc bnc" id="L20" title="All 6 branches missed.">        if (dimensions &lt; 2 || dimensions &gt; 8 || x.length &lt; 64) return List.of();</span>
+<span class="fc" id="L19">        int dimensions = x[0].length;</span>
+<span class="pc bpc" id="L20" title="5 of 6 branches missed.">        if (dimensions &lt; 2 || dimensions &gt; 8 || x.length &lt; 64) return List.of();</span>
 <span class="nc" id="L21">        int signedAxis = -1;</span>
 <span class="nc bnc" id="L22" title="All 2 branches missed.">        for (int axis = 0; axis &lt; dimensions; axis++) {</span>
 <span class="nc" id="L23">            boolean changesSign = false;</span>
@@ -310,44 +310,54 @@ final class TwoPowerProductSearch {
 <span class="nc" id="L310">            co[i] *= unit;</span>
 <span class="nc bnc" id="L311" title="All 4 branches missed.">            if (!Double.isFinite(co[i]) || co[i] == 0) return null;</span>
         }
-<span class="nc" id="L313">        var expression = new StringBuilder();</span>
-<span class="nc" id="L314">        int complexity = 3;</span>
-<span class="nc bnc" id="L315" title="All 2 branches missed.">        for (int i = 0; i &lt; 2; i++) {</span>
-<span class="nc bnc" id="L316" title="All 2 branches missed.">            if (i &gt; 0) expression.append('+');</span>
-<span class="nc" id="L317">            expression.append('(').append(co[i]).append(')');</span>
-<span class="nc bnc" id="L318" title="All 4 branches missed.">            for (int j = 0; j &lt; powers[i].length; j++) if (powers[i][j] != 0) {</span>
-<span class="nc" id="L319">                expression.append(&quot;*x&quot;).append(j);</span>
-<span class="nc" id="L320">                complexity += 2;</span>
-<span class="nc bnc" id="L321" title="All 2 branches missed.">                if (powers[i][j] != 1) {</span>
-<span class="nc" id="L322">                    expression.append(&quot;**(&quot;).append(powers[i][j]).append(')');</span>
-<span class="nc" id="L323">                    complexity += 2;</span>
+<span class="nc" id="L313">        var raw = model(inverse, powers, co, 2);</span>
+<span class="nc" id="L314">        return SimpleConstantSearch.withVariant(raw, () -&gt; {</span>
+<span class="nc" id="L315">            double[] bound = {SimpleConstantSearch.unit(co[0]), SimpleConstantSearch.unit(co[1])};</span>
+<span class="nc bnc" id="L316" title="All 2 branches missed.">            if (Arrays.equals(co, bound)) return null;</span>
+<span class="nc bnc" id="L317" title="All 4 branches missed.">            int free = (Math.abs(bound[0]) == 1 ? 0 : 1) + (Math.abs(bound[1]) == 1 ? 0 : 1);</span>
+<span class="nc" id="L318">            return model(inverse, powers, bound, free);</span>
+        });
+    }
+
+    private static EquationModel model(boolean inverse, int[][] powers, double[] co, int parameters) {
+<span class="nc" id="L323">        var expression = new StringBuilder();</span>
+<span class="nc" id="L324">        int complexity = 3;</span>
+<span class="nc bnc" id="L325" title="All 2 branches missed.">        for (int i = 0; i &lt; 2; i++) {</span>
+<span class="nc bnc" id="L326" title="All 2 branches missed.">            if (i &gt; 0) expression.append('+');</span>
+<span class="nc" id="L327">            expression.append('(').append(co[i]).append(')');</span>
+<span class="nc bnc" id="L328" title="All 4 branches missed.">            for (int j = 0; j &lt; powers[i].length; j++) if (powers[i][j] != 0) {</span>
+<span class="nc" id="L329">                expression.append(&quot;*x&quot;).append(j);</span>
+<span class="nc" id="L330">                complexity += 2;</span>
+<span class="nc bnc" id="L331" title="All 2 branches missed.">                if (powers[i][j] != 1) {</span>
+<span class="nc" id="L332">                    expression.append(&quot;**(&quot;).append(powers[i][j]).append(')');</span>
+<span class="nc" id="L333">                    complexity += 2;</span>
                 }
             }
         }
-<span class="nc bnc" id="L327" title="All 2 branches missed.">        return new EquationModel(&quot;two_power_products&quot;, inverse ? &quot;1/(&quot; + expression + &quot;)&quot; : expression.toString(),</span>
-<span class="nc bnc" id="L328" title="All 2 branches missed.">                inverse ? complexity + 2 : complexity, 2, row -&gt; {</span>
-<span class="nc" id="L329">                    double sum = co[0] * monomial(row, powers[0]) + co[1] * monomial(row, powers[1]);</span>
-<span class="nc bnc" id="L330" title="All 6 branches missed.">                    if (!Double.isFinite(sum) || inverse &amp;&amp; sum == 0) return Double.NaN;</span>
-<span class="nc bnc" id="L331" title="All 2 branches missed.">                    return inverse ? 1 / sum : sum;</span>
+<span class="nc bnc" id="L337" title="All 2 branches missed.">        return new EquationModel(&quot;two_power_products&quot;, inverse ? &quot;1/(&quot; + expression + &quot;)&quot; : expression.toString(),</span>
+<span class="nc bnc" id="L338" title="All 2 branches missed.">                inverse ? complexity + 2 : complexity, parameters, row -&gt; {</span>
+<span class="nc" id="L339">                    double sum = co[0] * monomial(row, powers[0]) + co[1] * monomial(row, powers[1]);</span>
+<span class="nc bnc" id="L340" title="All 6 branches missed.">                    if (!Double.isFinite(sum) || inverse &amp;&amp; sum == 0) return Double.NaN;</span>
+<span class="nc bnc" id="L341" title="All 2 branches missed.">                    return inverse ? 1 / sum : sum;</span>
                 });
     }
 
     private static double monomial(double[] row, int[] powers) {
-<span class="nc" id="L336">        double log = 0;</span>
-<span class="nc" id="L337">        boolean negative = false, zero = false;</span>
-<span class="nc bnc" id="L338" title="All 2 branches missed.">        for (int i = 0; i &lt; powers.length; i++) {</span>
-<span class="nc" id="L339">            int power = powers[i];</span>
-<span class="nc bnc" id="L340" title="All 2 branches missed.">            if (power == 0) continue;</span>
-<span class="nc" id="L341">            double v = row[i];</span>
-<span class="nc bnc" id="L342" title="All 4 branches missed.">            if (v == 0 &amp;&amp; power &lt; 0) return Double.NaN;</span>
-<span class="nc bnc" id="L343" title="All 2 branches missed.">            if (v == 0) zero = true;</span>
-<span class="nc" id="L344">            else log += power * Math.log(Math.abs(v));</span>
-<span class="nc bnc" id="L345" title="All 6 branches missed.">            if (v &lt; 0 &amp;&amp; (power &amp; 1) != 0) negative = !negative;</span>
+<span class="nc" id="L346">        double log = 0;</span>
+<span class="nc" id="L347">        boolean negative = false, zero = false;</span>
+<span class="nc bnc" id="L348" title="All 2 branches missed.">        for (int i = 0; i &lt; powers.length; i++) {</span>
+<span class="nc" id="L349">            int power = powers[i];</span>
+<span class="nc bnc" id="L350" title="All 2 branches missed.">            if (power == 0) continue;</span>
+<span class="nc" id="L351">            double v = row[i];</span>
+<span class="nc bnc" id="L352" title="All 4 branches missed.">            if (v == 0 &amp;&amp; power &lt; 0) return Double.NaN;</span>
+<span class="nc bnc" id="L353" title="All 2 branches missed.">            if (v == 0) zero = true;</span>
+<span class="nc" id="L354">            else log += power * Math.log(Math.abs(v));</span>
+<span class="nc bnc" id="L355" title="All 6 branches missed.">            if (v &lt; 0 &amp;&amp; (power &amp; 1) != 0) negative = !negative;</span>
         }
-<span class="nc bnc" id="L347" title="All 2 branches missed.">        if (zero) return 0;</span>
-<span class="nc" id="L348">        double magnitude = Math.exp(log);</span>
-<span class="nc bnc" id="L349" title="All 2 branches missed.">        if (magnitude == 0) return Double.NaN;</span>
-<span class="nc bnc" id="L350" title="All 2 branches missed.">        return negative ? -magnitude : magnitude;</span>
+<span class="nc bnc" id="L357" title="All 2 branches missed.">        if (zero) return 0;</span>
+<span class="nc" id="L358">        double magnitude = Math.exp(log);</span>
+<span class="nc bnc" id="L359" title="All 2 branches missed.">        if (magnitude == 0) return Double.NaN;</span>
+<span class="nc bnc" id="L360" title="All 2 branches missed.">        return negative ? -magnitude : magnitude;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

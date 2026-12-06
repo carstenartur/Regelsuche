@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>NestedArgumentSearch.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">NestedArgumentSearch.java</span></div><h1>NestedArgumentSearch.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.function.DoubleUnaryOperator;
+import java.util.function.UnaryOperator;
+
+/** Screens nonlinear responses after constructing inner coordinates. An inner difference or
+ * quotient need not predict the response on its own. All shortlisting uses fitting rows. */
+final class NestedArgumentSearch {
+    private static final int SCREEN_ROWS = 48;
+    private static final int FINALISTS = 12;
+<span class="fc" id="L14">    private static final ScientificFormula ONE = ScientificFormula.literal(1);</span>
+
+<span class="fc" id="L16">    private record Link(DoubleUnaryOperator value, UnaryOperator&lt;ScientificFormula&gt; bind) {}</span>
+<span class="fc" id="L17">    private static final List&lt;Link&gt; LINKS = List.of(</span>
+            new Link(Math::sin, ScientificFormula::sin), new Link(Math::cos, ScientificFormula::cos),
+            new Link(Math::exp, ScientificFormula::exp), new Link(Math::log, ScientificFormula::log),
+            new Link(Math::sqrt, ScientificFormula::sqrt));
+<span class="fc" id="L21">    private static final List&lt;Link&gt; SHIFTED_LINKS = LINKS.stream().flatMap(link -&gt; java.util.stream.Stream.of(</span>
+<span class="fc" id="L22">            new Link(v -&gt; 1 + link.value.applyAsDouble(v), f -&gt; ONE.add(link.bind.apply(f))),</span>
+<span class="fc" id="L23">            new Link(v -&gt; 1 - link.value.applyAsDouble(v), f -&gt; ONE.subtract(link.bind.apply(f))))).toList();</span>
+
+
+    private NestedArgumentSearch() {}
+
+    static List&lt;EquationModel&gt; fit(double[][] x, double[] y) {
+<span class="nc" id="L29">        return fit(x, y, true, false);</span>
+    }
+
+    static List&lt;EquationModel&gt; fit(double[][] x, double[] y, boolean nested, boolean modulated) {
+<span class="fc" id="L33">        int width = x[0].length;</span>
+<span class="pc bpc" id="L34" title="3 of 8 branches missed.">        if (width &gt; 8 || y.length &lt; 20 || width == 1 &amp;&amp; !modulated) return List.of();</span>
+<span class="fc" id="L35">        int n = Math.min(SCREEN_ROWS, y.length);</span>
+<span class="fc" id="L36">        var rows = new double[n][];</span>
+<span class="fc" id="L37">        var sample = new double[n];</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L39">            int index = i * y.length / n;</span>
+<span class="fc" id="L40">            rows[i] = x[index];</span>
+<span class="fc" id="L41">            sample[i] = y[index];</span>
+        }
+<span class="fc" id="L43">        var linear = Projection.target(sample);</span>
+<span class="pc bpc" id="L44" title="1 of 2 branches missed.">        if (linear == null) return List.of();</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">        var factors = nested ? Projection.target(logMagnitude(sample)) : null;</span>
+<span class="fc" id="L46">        var axes = new ScientificFormula[width];</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">        for (int i = 0; i &lt; width; i++) {</span>
+<span class="fc" id="L48">            axes[i] = ScientificFormula.input(i);</span>
+<span class="fc bfc" id="L49" title="All 2 branches covered.">            if (factors != null) factors = factors.with(logMagnitude(values(axes[i], rows)));</span>
+        }
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        var waves = modulated ? ModulatedHarmonicSearch.screen(rows, sample) : null;</span>
+<span class="fc" id="L52">        var screen = new Screen(rows, linear, waves, nested);</span>
+<span class="fc bfc" id="L53" title="All 4 branches covered.">        if (waves != null) for (var axis : axes) waves.consider(axis, values(axis, rows));</span>
+<span class="fc" id="L54">        screen.considerCoordinates(axes, factors);</span>
+<span class="fc" id="L55">        var models = new ArrayList&lt;EquationModel&gt;();</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">        for (var proposal : screen.additive.entries) {</span>
+<span class="fc" id="L57">            var formula = proposal.link.bind.apply(proposal.argument);</span>
+<span class="fc" id="L58">            var column = values(formula, x);</span>
+<span class="pc bpc" id="L59" title="2 of 4 branches missed.">            if (Arrays.stream(column).anyMatch(v -&gt; !Double.isFinite(v))) continue;</span>
+<span class="fc" id="L60">            double slope = CenteredLeastSquares.solve(new double[][] {column.clone()}, y.clone())[0];</span>
+<span class="pc bpc" id="L61" title="2 of 4 branches missed.">            if (!Double.isFinite(slope) || slope == 0) continue;</span>
+<span class="fc" id="L62">            double intercept = 0;</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">            for (int i = 0; i &lt; y.length; i++) intercept += (y[i] - slope * column[i]) / y.length;</span>
+<span class="pc bpc" id="L64" title="1 of 2 branches missed.">            if (!Double.isFinite(intercept)) continue;</span>
+<span class="fc" id="L65">            var term = ScientificFormula.literal(slope).multiply(formula);</span>
+<span class="fc" id="L66">            double originSlope = CenteredLeastSquares.solve(new double[][] {column}, y.clone(), false)[0];</span>
+<span class="pc bpc" id="L67" title="2 of 4 branches missed.">            if (Double.isFinite(originSlope) &amp;&amp; originSlope != 0) {</span>
+<span class="fc" id="L68">                add(models, ScientificFormula.literal(originSlope).multiply(formula), 1);</span>
+            }
+<span class="fc" id="L70">            add(models, ScientificFormula.literal(intercept).add(term), 2);</span>
+<span class="fc" id="L71">        }</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">        for (var proposal : screen.multiplicative.entries) {</span>
+<span class="fc" id="L73">            var factor = proposal.link.bind.apply(proposal.argument);</span>
+<span class="fc" id="L74">            PowerProductSearch.fitNestedFactor(x, y, proposal.base, factor, models);</span>
+<span class="fc" id="L75">        }</span>
+<span class="fc" id="L76">        screen.phases.fit(x, y, models);</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">        if (waves != null) waves.fit(x, y, models);</span>
+<span class="fc" id="L78">        return models;</span>
+    }
+
+    static void add(List&lt;EquationModel&gt; list, ScientificFormula formula, int parameters) {
+<span class="fc" id="L82">        list.add(new EquationModel(&quot;nested_argument&quot;, formula.expression(), 1 + formula.operationCount(),</span>
+                parameters, formula));
+<span class="fc" id="L84">    }</span>
+
+    private static double[] values(ScientificFormula formula, double[][] x) {
+<span class="fc" id="L87">        var result = new double[x.length];</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">        for (int i = 0; i &lt; x.length; i++) result[i] = formula.applyAsDouble(x[i]);</span>
+<span class="fc" id="L89">        return result;</span>
+    }
+
+    private static double[] logMagnitude(double[] values) {
+<span class="fc" id="L93">        return Arrays.stream(values).map(v -&gt; Math.log(Math.abs(v))).toArray();</span>
+    }
+
+    private static final class Screen {
+<span class="fc" id="L97">        final Shortlist additive = new Shortlist();</span>
+<span class="fc" id="L98">        final Shortlist multiplicative = new Shortlist();</span>
+        final double[][] rows;
+        final Projection target;
+        final NestedPhaseSearch phases;
+        final double[] linked;
+        final double[] work;
+
+        final ModulatedHarmonicSearch waves;
+        final boolean nested;
+
+<span class="fc" id="L108">        Screen(double[][] rows, Projection target, ModulatedHarmonicSearch waves, boolean nested) {</span>
+<span class="fc" id="L109">            this.waves = waves;</span>
+<span class="fc" id="L110">            this.nested = nested;</span>
+<span class="fc" id="L111">            this.rows = rows;</span>
+<span class="fc" id="L112">            this.target = target;</span>
+<span class="fc" id="L113">            phases = new NestedPhaseSearch(target.target);</span>
+<span class="fc" id="L114">            linked = new double[rows.length];</span>
+<span class="fc" id="L115">            work = new double[rows.length];</span>
+<span class="fc" id="L116">        }</span>
+
+        void considerCoordinates(ScientificFormula[] axes, Projection factors) {
+<span class="fc bfc" id="L119" title="All 2 branches covered.">            for (int i = 0; i &lt; axes.length; i++) {</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">                for (int j = i + 1; j &lt; axes.length; j++) {</span>
+<span class="fc" id="L121">                    var a = axes[i];</span>
+<span class="fc" id="L122">                    var b = axes[j];</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">                    for (var base : List.of(a.add(b), a.subtract(b), b.subtract(a), a.multiply(b), a.divide(b), b.divide(a))) {</span>
+<span class="fc bfc" id="L124" title="All 2 branches covered.">                        var projected = factors == null ? null : factors.with(logMagnitude(values(base, rows)));</span>
+<span class="fc" id="L125">                        test(base, base, projected);</span>
+<span class="fc" id="L126">                        considerThirdAxis(axes, i, j, base, projected);</span>
+<span class="fc" id="L127">                    }</span>
+                }
+            }
+<span class="fc" id="L130">        }</span>
+
+        private void considerThirdAxis(ScientificFormula[] axes, int first, int second,
+                                       ScientificFormula base, Projection projected) {
+<span class="fc bfc" id="L134" title="All 2 branches covered.">            for (int k = 0; k &lt; axes.length; k++) {</span>
+<span class="fc bfc" id="L135" title="All 4 branches covered.">                if (k == first || k == second) continue;</span>
+<span class="fc" id="L136">                var c = axes[k];</span>
+<span class="fc" id="L137">                test(base, base.multiply(c), projected);</span>
+<span class="fc" id="L138">                test(base, base.divide(c), projected);</span>
+<span class="fc" id="L139">                test(base, c.divide(base), projected);</span>
+<span class="fc" id="L140">                test(base, base.add(c), projected);</span>
+<span class="fc" id="L141">                test(base, base.subtract(c), projected);</span>
+<span class="fc" id="L142">                test(base, c.subtract(base), projected);</span>
+            }
+<span class="fc" id="L144">        }</span>
+
+        void test(ScientificFormula base, ScientificFormula argument, Projection projected) {
+<span class="fc" id="L147">            double[] coordinates = values(argument, rows);</span>
+<span class="fc bfc" id="L148" title="All 2 branches covered.">            if (waves != null) waves.consider(argument, coordinates);</span>
+<span class="fc bfc" id="L149" title="All 2 branches covered.">            if (!nested) return;</span>
+<span class="fc" id="L150">            phases.consider(argument, coordinates);</span>
+<span class="fc bfc" id="L151" title="All 2 branches covered.">            for (var link : LINKS) {</span>
+<span class="fc bfc" id="L152" title="All 2 branches covered.">                for (int i = 0; i &lt; rows.length; i++) linked[i] = link.value.applyAsDouble(coordinates[i]);</span>
+<span class="fc" id="L153">                var loss = target.loss(linked, work);</span>
+<span class="fc" id="L154">                additive.offer(loss, base, argument, link);</span>
+<span class="pc bpc" id="L155" title="1 of 2 branches missed.">                if (projected != null) multiplicative(base, argument, link, projected);</span>
+<span class="fc" id="L156">            }</span>
+<span class="pc bpc" id="L157" title="1 of 2 branches missed.">            if (projected != null) {</span>
+                // A background inside a varying envelope cannot be absorbed by an output intercept.
+<span class="fc bfc" id="L159" title="All 2 branches covered.">                for (var link : SHIFTED_LINKS) {</span>
+<span class="fc bfc" id="L160" title="All 2 branches covered.">                    for (int i = 0; i &lt; rows.length; i++) linked[i] = link.value.applyAsDouble(coordinates[i]);</span>
+<span class="fc" id="L161">                    multiplicative(base, argument, link, projected);</span>
+<span class="fc" id="L162">                }</span>
+            }
+<span class="fc" id="L164">        }</span>
+
+        private void multiplicative(ScientificFormula base, ScientificFormula argument, Link link, Projection projected) {
+<span class="fc bfc" id="L167" title="All 2 branches covered.">            for (int i = 0; i &lt; linked.length; i++) linked[i] = Math.log(Math.abs(linked[i]));</span>
+<span class="fc" id="L168">            multiplicative.offer(projected.loss(linked, work), base, argument, link);</span>
+<span class="fc" id="L169">        }</span>
+    }
+
+<span class="fc" id="L172">    private record Proposal(double loss, ScientificFormula base, ScientificFormula argument, Link link) {}</span>
+<span class="fc" id="L173">    private static final class Shortlist {</span>
+<span class="fc" id="L174">        final List&lt;Proposal&gt; entries = new ArrayList&lt;&gt;();</span>
+
+        void offer(double loss, ScientificFormula base, ScientificFormula argument, Link link) {
+<span class="fc bfc" id="L177" title="All 2 branches covered.">            if (!Double.isFinite(loss)) return;</span>
+<span class="fc" id="L178">            int index = entries.size();</span>
+<span class="fc bfc" id="L179" title="All 4 branches covered.">            while (index &gt; 0 &amp;&amp; loss &lt; entries.get(index - 1).loss) index--;</span>
+<span class="fc bfc" id="L180" title="All 2 branches covered.">            if (index &gt;= FINALISTS) return;</span>
+<span class="fc" id="L181">            entries.add(index, new Proposal(loss, base, argument, link));</span>
+<span class="fc bfc" id="L182" title="All 2 branches covered.">            if (entries.size() &gt; FINALISTS) entries.removeLast();</span>
+<span class="fc" id="L183">        }</span>
+    }
+
+    /** Remove the shared linear directions before screening one additional factor. This
+     * avoids refitting powers of all raw columns separately for every elementary function. */
+<span class="fc" id="L188">    private record Projection(double[] target, List&lt;double[]&gt; basis) {</span>
+        static Projection target(double[] values) {
+<span class="fc" id="L190">            var centered = new double[values.length];</span>
+<span class="pc bpc" id="L191" title="1 of 2 branches missed.">            if (!center(values, centered)) return null;</span>
+<span class="fc" id="L192">            double norm = dot(centered, centered);</span>
+<span class="pc bpc" id="L193" title="1 of 2 branches missed.">            return norm &gt; 0 ? new Projection(centered, List.of()) : null;</span>
+        }
+
+        Projection with(double[] values) {
+<span class="fc" id="L197">            var direction = new double[values.length];</span>
+<span class="fc" id="L198">            double norm = independent(values, direction);</span>
+<span class="fc bfc" id="L199" title="All 2 branches covered.">            if (!(norm &gt; 1e-18)) return this;</span>
+<span class="fc" id="L200">            double length = Math.sqrt(norm);</span>
+<span class="fc bfc" id="L201" title="All 2 branches covered.">            for (int i = 0; i &lt; direction.length; i++) direction[i] /= length;</span>
+<span class="fc" id="L202">            var next = target.clone();</span>
+<span class="fc" id="L203">            remove(next, direction);</span>
+<span class="fc" id="L204">            var expanded = new ArrayList&lt;&gt;(basis);</span>
+<span class="fc" id="L205">            expanded.add(direction);</span>
+<span class="fc" id="L206">            return new Projection(next, expanded);</span>
+        }
+
+        double loss(double[] values, double[] direction) {
+<span class="fc" id="L210">            double norm = independent(values, direction);</span>
+<span class="fc bfc" id="L211" title="All 2 branches covered.">            if (!(norm &gt; 1e-18)) return Double.POSITIVE_INFINITY;</span>
+<span class="fc" id="L212">            double projection = dot(target, direction) / norm;</span>
+            // Explicit residuals distinguish near-exact forms below the cancellation limit of SSE - gain.
+<span class="fc" id="L214">            double error = 0;</span>
+<span class="fc bfc" id="L215" title="All 2 branches covered.">            for (int i = 0; i &lt; target.length; i++) {</span>
+<span class="fc" id="L216">                double residual = target[i] - projection * direction[i];</span>
+<span class="fc" id="L217">                error += residual * residual;</span>
+            }
+<span class="fc" id="L219">            return error;</span>
+        }
+
+        private double independent(double[] values, double[] centered) {
+<span class="fc bfc" id="L223" title="All 2 branches covered.">            if (!center(values, centered)) return 0;</span>
+<span class="fc bfc" id="L224" title="All 2 branches covered.">            for (var direction : basis) remove(centered, direction);</span>
+<span class="fc" id="L225">            return dot(centered, centered);</span>
+        }
+
+        private static boolean center(double[] values, double[] centered) {
+<span class="fc" id="L229">            double scale = 0;</span>
+<span class="fc bfc" id="L230" title="All 2 branches covered.">            for (double v : values) scale = Math.max(scale, Math.abs(v));</span>
+<span class="pc bpc" id="L231" title="1 of 4 branches missed.">            if (!(scale &gt; 0 &amp;&amp; Double.isFinite(scale))) return false;</span>
+<span class="fc" id="L232">            double origin = values[0] / scale;</span>
+<span class="fc" id="L233">            double mean = 0;</span>
+<span class="fc bfc" id="L234" title="All 2 branches covered.">            for (int i = 0; i &lt; values.length; i++) {</span>
+<span class="fc" id="L235">                centered[i] = values[i] / scale - origin;</span>
+<span class="fc" id="L236">                mean += centered[i] / values.length;</span>
+            }
+<span class="fc bfc" id="L238" title="All 2 branches covered.">            for (int i = 0; i &lt; values.length; i++) centered[i] -= mean;</span>
+<span class="fc" id="L239">            return true;</span>
+        }
+
+        private static void remove(double[] values, double[] direction) {
+<span class="fc" id="L243">            double coefficient = dot(values, direction);</span>
+<span class="fc bfc" id="L244" title="All 2 branches covered.">            for (int i = 0; i &lt; values.length; i++) values[i] -= coefficient * direction[i];</span>
+<span class="fc" id="L245">        }</span>
+
+        private static double dot(double[] a, double[] b) {
+<span class="fc" id="L248">            double result = 0;</span>
+<span class="fc bfc" id="L249" title="All 2 branches covered.">            for (int i = 0; i &lt; a.length; i++) result += a[i] * b[i];</span>
+<span class="fc" id="L250">            return result;</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

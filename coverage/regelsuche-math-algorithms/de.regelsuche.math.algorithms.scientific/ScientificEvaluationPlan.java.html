@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ScientificEvaluationPlan.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ScientificEvaluationPlan.java</span></div><h1>ScientificEvaluationPlan.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.ast.Expr;
+import de.regelsuche.ast.FunctionExpr;
+import de.regelsuche.ast.NumberExpr;
+import de.regelsuche.ast.VariableExpr;
+import de.regelsuche.search.moves.MoveSearch;
+import de.regelsuche.search.program.ComputationBackend;
+import de.regelsuche.search.program.JointComputationPlan;
+import de.regelsuche.search.program.JointPlanSearch;
+import de.regelsuche.search.program.PreparedJointComputation;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.ToDoubleFunction;
+
+/** Binary64 domain of the shared typed plan search. A prepared topological schedule runs
+ * on primitive doubles, without parsing, reflection or Java compilation on incoming samples. */
+public final class ScientificEvaluationPlan implements ToDoubleFunction&lt;double[]&gt; {
+<span class="fc" id="L21">    private static final ComputationBackend.Type DOUBLE = new ComputationBackend.Type(&quot;scientific.binary64&quot;, Double.class);</span>
+<span class="fc" id="L22">    private static final Backend BACKEND = new Backend();</span>
+<span class="fc" id="L23">    private static final Domain DOMAIN = new Domain();</span>
+
+<span class="fc" id="L25">    private record Slot(ScientificFormula.Op op, int left, int right, int column, double literal) {</span>
+        double value(double[] row, double[] scratch) {
+<span class="pc bpc" id="L27" title="1 of 4 branches missed.">            if (op != null) return op.evaluate(scratch[left], right &lt; 0 ? 0.0 : scratch[right]);</span>
+<span class="fc bfc" id="L28" title="All 2 branches covered.">            return column &lt; 0 ? literal : row[column];</span>
+        }
+    }
+
+    private final Slot[] schedule;
+    private final int operations;
+    private final int output;
+
+<span class="fc" id="L36">    private ScientificEvaluationPlan(PreparedJointComputation prepared) {</span>
+<span class="fc" id="L37">        var nodes = prepared.nodes();</span>
+<span class="fc" id="L38">        schedule = new Slot[nodes.size()];</span>
+<span class="fc" id="L39">        output = prepared.outputBindings().get(&quot;prediction&quot;);</span>
+<span class="fc" id="L40">        operations = Math.toIntExact(prepared.cost().operationWork());</span>
+<span class="fc bfc" id="L41" title="All 2 branches covered.">        for (int i = 0; i &lt; nodes.size(); i++) {</span>
+<span class="fc" id="L42">            var node = nodes.get(i);</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">            if (node.expression() instanceof VariableExpr variable) {</span>
+<span class="fc" id="L44">                schedule[i] = new Slot(null, -1, -1, Integer.parseInt(variable.name().substring(1)), 0);</span>
+            } else {
+<span class="fc" id="L46">                var function = (FunctionExpr) node.expression();</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">                if (ScientificFormula.isLiteral(function)) {</span>
+<span class="fc" id="L48">                    schedule[i] = new Slot(null, -1, -1, -1, ScientificFormula.literalValue(function));</span>
+                } else {
+<span class="fc" id="L50">                    var arguments = node.arguments();</span>
+<span class="fc" id="L51">                    schedule[i] = new Slot(ScientificFormula.operation(function), arguments.getFirst(),</span>
+<span class="pc bpc" id="L52" title="1 of 2 branches missed.">                            arguments.size() == 2 ? arguments.get(1) : -1, -1, 0);</span>
+                }
+            }
+        }
+<span class="fc" id="L56">    }</span>
+
+    /** Bounded search over binary64 identities and sharing of structurally identical pure subexpressions.
+     * The work measure counts scalar operations, including a Math call as one operation. */
+    public static Optional&lt;ScientificEvaluationPlan&gt; prepare(ScientificFormula formula) {
+        // At most 481 expanded expression nodes plus the plan's output envelope.
+        // This is below both the planner's structural and preparation-work limits.
+<span class="pc bpc" id="L63" title="2 of 4 branches missed.">        if (formula.operationCount() == 0 || formula.operationCount() &gt; 240</span>
+<span class="pc bpc" id="L64" title="1 of 2 branches missed.">                || formula.depth() &gt;= JointComputationPlan.MAX_DEPTH - 2) return Optional.empty();</span>
+<span class="fc" id="L65">        var inputs = new HashMap&lt;String, ComputationBackend.Type&gt;();</span>
+<span class="fc" id="L66">        collectInputs(formula.tree(), inputs);</span>
+<span class="fc" id="L67">        var source = new JointComputationPlan(inputs, Map.of(), List.of(</span>
+<span class="fc" id="L68">                new JointComputationPlan.Output(&quot;prediction&quot;, DOUBLE, formula.tree())));</span>
+<span class="fc" id="L69">        var search = new JointPlanSearch(BACKEND, DOMAIN, new JointPlanSearch.Weights(1, 0, 0, 0), 1);</span>
+<span class="fc" id="L70">        var found = search.optimize(source, new MoveSearch.Budget(2, 2, 200_000, 4, 200_000));</span>
+<span class="fc" id="L71">        return Optional.of(new ScientificEvaluationPlan(found.prepared()));</span>
+    }
+
+<span class="nc" id="L74">    public int operationCount() { return operations; }</span>
+
+    @Override public double applyAsDouble(double[] inputs) {
+<span class="fc" id="L77">        return evaluate(inputs, new double[schedule.length]);</span>
+    }
+
+    /** An independent single-consumer evaluator that reuses its primitive register buffer. */
+    public ToDoubleFunction&lt;double[]&gt; newEvaluator() {
+<span class="nc" id="L82">        double[] scratch = new double[schedule.length];</span>
+<span class="nc" id="L83">        return row -&gt; evaluate(row, scratch);</span>
+    }
+
+    private double evaluate(double[] inputs, double[] scratch) {
+<span class="fc bfc" id="L87" title="All 2 branches covered.">        for (int slot = 0; slot &lt; schedule.length; slot++) scratch[slot] = schedule[slot].value(inputs, scratch);</span>
+<span class="fc" id="L88">        return scratch[output];</span>
+    }
+
+    private static void collectInputs(Expr tree, Map&lt;String, ComputationBackend.Type&gt; inputs) {
+<span class="fc bfc" id="L92" title="All 2 branches covered.">        if (tree instanceof VariableExpr variable) {</span>
+<span class="fc" id="L93">            inputs.put(variable.name(), DOUBLE);</span>
+        } else {
+<span class="fc bfc" id="L95" title="All 2 branches covered.">            for (var child : ((FunctionExpr) tree).arguments()) collectInputs(child, inputs);</span>
+        }
+<span class="fc" id="L97">    }</span>
+
+    private static final class Domain implements JointPlanSearch.Domain {
+<span class="fc" id="L100">        @Override public String revision() { return &quot;scientific-binary64/v1&quot;; }</span>
+
+        @Override public JointPlanSearch.Generation generate(JointComputationPlan source, int maximum) {
+<span class="fc" id="L103">            var original = source.outputs().getFirst().expression();</span>
+<span class="fc" id="L104">            int[] visits = {0};</span>
+<span class="fc" id="L105">            var reduced = reduce(original, visits);</span>
+<span class="fc bfc" id="L106" title="All 2 branches covered.">            var proposals = original.equals(reduced) ? List.&lt;JointPlanSearch.Proposal&gt;of() : List.of(</span>
+<span class="fc" id="L107">                    new JointPlanSearch.Proposal(&quot;binary64-constant-and-identity&quot;, source.withOutputs(List.of(reduced)).expression()));</span>
+<span class="fc" id="L108">            return new JointPlanSearch.Generation(proposals, visits[0], true);</span>
+        }
+
+        @Override public JointPlanSearch.Verification verify(JointComputationPlan source, JointComputationPlan target) {
+<span class="fc" id="L112">            int[] visits = {0};</span>
+<span class="fc" id="L113">            var left = reduce(source.outputs().getFirst().expression(), visits);</span>
+<span class="fc" id="L114">            var right = reduce(target.outputs().getFirst().expression(), visits);</span>
+<span class="fc" id="L115">            return new JointPlanSearch.Verification(left.equals(right), visits[0]);</span>
+        }
+    }
+
+    private static Expr reduce(Expr tree, int[] visits) {
+<span class="fc" id="L120">        visits[0]++;</span>
+<span class="fc bfc" id="L121" title="All 4 branches covered.">        if (!(tree instanceof FunctionExpr function) || ScientificFormula.isLiteral(function)) return tree;</span>
+<span class="fc" id="L122">        var op = ScientificFormula.operation(function);</span>
+<span class="fc" id="L123">        var args = function.arguments().stream().map(child -&gt; reduce(child, visits)).toList();</span>
+<span class="fc" id="L124">        var left = args.getFirst();</span>
+<span class="pc bpc" id="L125" title="1 of 2 branches missed.">        var right = args.size() == 2 ? args.get(1) : null;</span>
+<span class="pc bpc" id="L126" title="2 of 8 branches missed.">        if (left instanceof FunctionExpr l &amp;&amp; ScientificFormula.isLiteral(l) &amp;&amp; (right == null</span>
+<span class="fc bfc" id="L127" title="All 2 branches covered.">                || right instanceof FunctionExpr r &amp;&amp; ScientificFormula.isLiteral(r))) {</span>
+<span class="fc" id="L128">            double value = op.evaluate(ScientificFormula.literalValue(l),</span>
+<span class="pc bpc" id="L129" title="1 of 2 branches missed.">                    right == null ? 0.0 : ScientificFormula.literalValue((FunctionExpr) right));</span>
+<span class="fc" id="L130">            return ScientificFormula.literalTree(value);</span>
+        }
+        // These identities preserve finite values, infinities, signed zeros and the NaN classification.
+<span class="fc bfc" id="L133" title="All 4 branches covered.">        if (op == ScientificFormula.Op.MULTIPLY &amp;&amp; is(left, 1.0)) return right;</span>
+<span class="pc bpc" id="L134" title="2 of 6 branches missed.">        if ((op == ScientificFormula.Op.MULTIPLY || op == ScientificFormula.Op.DIVIDE) &amp;&amp; is(right, 1.0)) return left;</span>
+<span class="pc bpc" id="L135" title="3 of 4 branches missed.">        if (op == ScientificFormula.Op.SUBTRACT &amp;&amp; is(right, 0.0)) return left;</span>
+<span class="pc bpc" id="L136" title="3 of 4 branches missed.">        if (op == ScientificFormula.Op.ADD &amp;&amp; is(right, -0.0)) return left;</span>
+<span class="pc bpc" id="L137" title="3 of 4 branches missed.">        if (op == ScientificFormula.Op.ADD &amp;&amp; is(left, -0.0)) return right;</span>
+<span class="fc" id="L138">        return new FunctionExpr(function.name(), args);</span>
+    }
+
+    private static boolean is(Expr tree, double value) {
+<span class="fc bfc" id="L142" title="All 2 branches covered.">        return tree instanceof FunctionExpr function &amp;&amp; ScientificFormula.isLiteral(function)</span>
+<span class="pc bpc" id="L143" title="2 of 4 branches missed.">                &amp;&amp; Double.doubleToRawLongBits(ScientificFormula.literalValue(function)) == Double.doubleToRawLongBits(value);</span>
+    }
+
+    private static final class Backend implements ComputationBackend {
+<span class="nc" id="L147">        @Override public Type literalType(NumberExpr literal) { throw new IllegalArgumentException(&quot;expected binary64 literal&quot;); }</span>
+<span class="nc" id="L148">        @Override public Object literal(NumberExpr literal) { throw new IllegalArgumentException(&quot;expected binary64 literal&quot;); }</span>
+        @Override public Operation operation(Expr expression) {
+<span class="fc" id="L150">            var function = (FunctionExpr) expression;</span>
+<span class="fc" id="L151">            boolean literal = ScientificFormula.isLiteral(function);</span>
+<span class="fc" id="L152">            return new Operation(function.name(), java.util.Collections.nCopies(function.arguments().size(), DOUBLE),</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">                    DOUBLE, literal ? 0 : 1, 1);</span>
+        }
+        @Override public Object apply(Operation op, List&lt;Object&gt; args) {
+<span class="nc" id="L156">            var function = new FunctionExpr(op.id(), List.of());</span>
+<span class="nc bnc" id="L157" title="All 2 branches missed.">            if (ScientificFormula.isLiteral(function)) return ScientificFormula.literalValue(function);</span>
+<span class="nc bnc" id="L158" title="All 2 branches missed.">            return ScientificFormula.operation(function).evaluate((Double) args.getFirst(), args.size() == 1 ? 0.0 : (Double) args.get(1));</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

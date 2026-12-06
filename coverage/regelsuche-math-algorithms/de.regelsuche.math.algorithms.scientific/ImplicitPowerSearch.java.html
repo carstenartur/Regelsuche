@@ -8,28 +8,28 @@ import java.util.List;
 
 /** Finds same-sign branches of y² = a₀ + Σ aᵢ mᵢ with small signed integer powers of the inputs. */
 final class ImplicitPowerSearch {
-<span class="nc" id="L11">    private static final int[] POWERS = {-2, -1, 1, 2};</span>
+<span class="fc" id="L11">    private static final int[] POWERS = {-2, -1, 1, 2};</span>
     private static final double RANK_TOLERANCE_SQUARED = 1e-10;
 
     private ImplicitPowerSearch() {}
 
     static List&lt;EquationModel&gt; fit(double[][] x, double[] y) {
-<span class="nc bnc" id="L17" title="All 4 branches missed.">        if (y.length &lt; 12 || x[0].length &gt; 6) return List.of();</span>
-<span class="nc" id="L18">        double maximum = Arrays.stream(y).map(Math::abs).max().orElseThrow();</span>
-<span class="nc bnc" id="L19" title="All 2 branches missed.">        if (maximum == 0) return List.of();</span>
+<span class="pc bpc" id="L17" title="2 of 4 branches missed.">        if (y.length &lt; 12 || x[0].length &gt; 6) return List.of();</span>
+<span class="fc" id="L18">        double maximum = Arrays.stream(y).map(Math::abs).max().orElseThrow();</span>
+<span class="pc bpc" id="L19" title="1 of 2 branches missed.">        if (maximum == 0) return List.of();</span>
         // A power of two changes the units exactly before squaring huge or very small targets.
-<span class="nc bnc" id="L21" title="All 2 branches missed.">        double smallest = Arrays.stream(y).map(Math::abs).filter(v -&gt; v &gt; 0).min().orElseThrow();</span>
-<span class="nc bnc" id="L22" title="All 4 branches missed.">        double targetScale = !Double.isFinite(square(maximum)) || square(smallest) &lt; Double.MIN_NORMAL</span>
-<span class="nc" id="L23">                ? Math.scalb(1.0, Math.getExponent(maximum)) : 1;</span>
-<span class="nc" id="L24">        int sign = 0;</span>
-<span class="nc" id="L25">        double[] squares = new double[y.length];</span>
-<span class="nc bnc" id="L26" title="All 2 branches missed.">        for (int i = 0; i &lt; y.length; i++) {</span>
-<span class="nc bnc" id="L27" title="All 2 branches missed.">            if (y[i] == 0) continue;</span>
-<span class="nc bnc" id="L28" title="All 2 branches missed.">            int branch = y[i] &lt; 0 ? -1 : 1;</span>
-<span class="nc bnc" id="L29" title="All 4 branches missed.">            if (sign != 0 &amp;&amp; sign != branch) return List.of();</span>
-<span class="nc" id="L30">            sign = branch;</span>
-<span class="nc" id="L31">            squares[i] = square(y[i] / targetScale);</span>
-<span class="nc bnc" id="L32" title="All 4 branches missed.">            if (!Double.isFinite(squares[i]) || squares[i] == 0) return List.of();</span>
+<span class="pc bpc" id="L21" title="1 of 2 branches missed.">        double smallest = Arrays.stream(y).map(Math::abs).filter(v -&gt; v &gt; 0).min().orElseThrow();</span>
+<span class="pc bpc" id="L22" title="2 of 4 branches missed.">        double targetScale = !Double.isFinite(square(maximum)) || square(smallest) &lt; Double.MIN_NORMAL</span>
+<span class="pc" id="L23">                ? Math.scalb(1.0, Math.getExponent(maximum)) : 1;</span>
+<span class="fc" id="L24">        int sign = 0;</span>
+<span class="fc" id="L25">        double[] squares = new double[y.length];</span>
+<span class="pc bpc" id="L26" title="1 of 2 branches missed.">        for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="pc bpc" id="L27" title="1 of 2 branches missed.">            if (y[i] == 0) continue;</span>
+<span class="fc bfc" id="L28" title="All 2 branches covered.">            int branch = y[i] &lt; 0 ? -1 : 1;</span>
+<span class="fc bfc" id="L29" title="All 4 branches covered.">            if (sign != 0 &amp;&amp; sign != branch) return List.of();</span>
+<span class="fc" id="L30">            sign = branch;</span>
+<span class="fc" id="L31">            squares[i] = square(y[i] / targetScale);</span>
+<span class="pc bpc" id="L32" title="2 of 4 branches missed.">            if (!Double.isFinite(squares[i]) || squares[i] == 0) return List.of();</span>
         }
 <span class="nc" id="L34">        double magnitude = Arrays.stream(squares).max().orElseThrow();</span>
 <span class="nc" id="L35">        var squareColumns = squareColumns(x);</span>
@@ -111,7 +111,7 @@ final class ImplicitPowerSearch {
     }
 
     private static double square(double value) {
-<span class="nc" id="L114">        return value * value;</span>
+<span class="fc" id="L114">        return value * value;</span>
     }
 
     /**

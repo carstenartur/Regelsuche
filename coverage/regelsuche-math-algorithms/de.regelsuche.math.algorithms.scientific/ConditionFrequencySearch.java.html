@@ -1,0 +1,333 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ConditionFrequencySearch.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ConditionFrequencySearch.java</span></div><h1>ConditionFrequencySearch.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.IntStream;
+
+/** Infer a single common oscillator with an unknown frequency law from controlled experiments. */
+final class ConditionFrequencySearch {
+    private static final int MIN_CONDITIONS = 6;
+    private static final int MIN_DISTINCT_TIMES = 24;
+    private static final int MAX_TIMES_PER_RUN = 512;
+
+    private ConditionFrequencySearch() {}
+
+<span class="nc" id="L21">    record Design(int axis, long[] conditions) {}</span>
+
+    private static final class Series {
+        private final double[] first;
+        private int rows;
+
+<span class="nc" id="L27">        Series(double[] first) { this.first = first; }</span>
+    }
+
+    /** Uses only predictors and series membership. Replicate settings must stay in the same fold. */
+    static Design design(double[][] x, long[] series) {
+<span class="nc" id="L32">        int width = x[0].length;</span>
+<span class="nc bnc" id="L33" title="All 4 branches missed.">        if (width &lt; 2 || width &gt; 4) return null;</span>
+<span class="nc" id="L34">        Map&lt;Long, Series&gt; first = new LinkedHashMap&lt;&gt;();</span>
+<span class="nc" id="L35">        int time = -1;</span>
+<span class="nc bnc" id="L36" title="All 2 branches missed.">        for (int i = 0; i &lt; x.length; i++) {</span>
+<span class="nc" id="L37">            var run = first.get(series[i]);</span>
+<span class="nc bnc" id="L38" title="All 2 branches missed.">            if (run == null) {</span>
+<span class="nc" id="L39">                run = new Series(x[i]);</span>
+<span class="nc" id="L40">                first.put(series[i], run);</span>
+            }
+<span class="nc" id="L42">            run.rows++;</span>
+<span class="nc bnc" id="L43" title="All 2 branches missed.">            for (int j = 0; j &lt; width; j++) {</span>
+<span class="nc bnc" id="L44" title="All 2 branches missed.">                if (x[i][j] == run.first[j]) continue;</span>
+<span class="nc bnc" id="L45" title="All 4 branches missed.">                if (time &gt;= 0 &amp;&amp; time != j) return null;</span>
+<span class="nc" id="L46">                time = j;</span>
+            }
+        }
+<span class="nc bnc" id="L49" title="All 4 branches missed.">        if (time &lt; 0 || first.values().stream().filter(run -&gt; run.rows &gt;= MIN_DISTINCT_TIMES)</span>
+<span class="nc bnc" id="L50" title="All 2 branches missed.">                .limit(MIN_CONDITIONS).count() &lt; MIN_CONDITIONS) return null;</span>
+<span class="nc" id="L51">        Map&lt;List&lt;Double&gt;, Long&gt; bySetting = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L52">        Map&lt;Long, Long&gt; bySeries = new HashMap&lt;&gt;();</span>
+<span class="nc bnc" id="L53" title="All 2 branches missed.">        for (var seriesStart : first.entrySet()) {</span>
+<span class="nc" id="L54">            List&lt;Double&gt; controls = new ArrayList&lt;&gt;(width - 1);</span>
+<span class="nc bnc" id="L55" title="All 2 branches missed.">            for (int j = 0; j &lt; width; j++) {</span>
+<span class="nc" id="L56">                double value = seriesStart.getValue().first[j];</span>
+<span class="nc bnc" id="L57" title="All 4 branches missed.">                if (j != time) controls.add(value == 0 ? 0.0 : value);</span>
+            }
+<span class="nc" id="L59">            long condition = bySetting.computeIfAbsent(controls, ignored -&gt; (long) bySetting.size());</span>
+<span class="nc" id="L60">            bySeries.put(seriesStart.getKey(), condition);</span>
+<span class="nc" id="L61">        }</span>
+<span class="nc bnc" id="L62" title="All 2 branches missed.">        if (bySetting.size() &lt; MIN_CONDITIONS) return null;</span>
+<span class="nc" id="L63">        return new Design(time, Arrays.stream(series).map(bySeries::get).toArray());</span>
+    }
+
+<span class="nc" id="L66">    private record Frequencies(double[][] settings, double[] radians) {</span>
+        Frequencies subset(int[] indices) {
+<span class="nc" id="L68">            return new Frequencies(Arrays.stream(indices).mapToObj(i -&gt; settings[i]).toArray(double[][]::new),</span>
+<span class="nc" id="L69">                    Arrays.stream(indices).mapToDouble(i -&gt; radians[i]).toArray());</span>
+        }
+    }
+
+<span class="nc" id="L73">    private record Law(ScientificFormula formula, int terms) {}</span>
+
+    static List&lt;EquationModel&gt; fit(double[][] x, double[] y, long[] series, Design design) {
+<span class="nc" id="L76">        var frequencies = observations(x, y, series, design);</span>
+<span class="nc" id="L77">        List&lt;EquationModel&gt; models = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L78" title="All 2 branches missed.">        for (Law law : laws(frequencies, design.axis())) {</span>
+<span class="nc" id="L79">            var wave = waveform(law, design.axis(), x, y);</span>
+<span class="nc bnc" id="L80" title="All 2 branches missed.">            if (wave != null) models.add(wave);</span>
+<span class="nc" id="L81">        }</span>
+<span class="nc" id="L82">        return models;</span>
+    }
+
+    static Optional&lt;FrequencyLawResult&gt; frequencyLaw(double[][] x, double[] y, long[] series, Design design) {
+<span class="nc" id="L86">        var data = observations(x, y, series, design);</span>
+        // Split using all settings, including ones where a frequency could not be resolved.
+<span class="nc" id="L88">        int[][] folds = ValidationDesign.split(data.settings);</span>
+<span class="nc" id="L89">        var train = data.subset(folds[0]);</span>
+<span class="nc" id="L90">        var interior = data.subset(folds[1]);</span>
+<span class="nc" id="L91">        var edge = data.subset(folds[2]);</span>
+<span class="nc" id="L92">        double baseline = Arrays.stream(train.radians).filter(Double::isFinite).average().orElse(Double.NaN);</span>
+<span class="nc" id="L93">        double baselineInterior = rmse(ScientificFormula.literal(baseline), interior);</span>
+<span class="nc" id="L94">        double baselineEdge = rmse(ScientificFormula.literal(baseline), edge);</span>
+<span class="nc bnc" id="L95" title="All 4 branches missed.">        if (!Double.isFinite(baselineInterior) || !Double.isFinite(baselineEdge)) return Optional.empty();</span>
+<span class="nc" id="L96">        int fitted = (int) Arrays.stream(train.radians).filter(Double::isFinite).count();</span>
+<span class="nc" id="L97">        FrequencyLawResult best = null;</span>
+<span class="nc" id="L98">        double bestError = Double.POSITIVE_INFINITY;</span>
+<span class="nc bnc" id="L99" title="All 2 branches missed.">        for (var law : laws(train, design.axis())) {</span>
+<span class="nc" id="L100">            var frequency = law.formula.abs();</span>
+<span class="nc" id="L101">            double interiorError = rmse(frequency, interior);</span>
+<span class="nc" id="L102">            double edgeError = rmse(frequency, edge);</span>
+<span class="nc" id="L103">            double error = Math.max(interiorError, edgeError);</span>
+<span class="nc bnc" id="L104" title="All 6 branches missed.">            if (interiorError &lt; baselineInterior &amp;&amp; edgeError &lt; baselineEdge &amp;&amp; error &lt; bestError) {</span>
+<span class="nc" id="L105">                var model = new EquationModel(&quot;condition_angular_frequency&quot;, frequency.expression(),</span>
+<span class="nc" id="L106">                        frequency.operationCount() + 1, law.terms + 1, frequency);</span>
+<span class="nc" id="L107">                best = new FrequencyLawResult(model, design.axis(), fitted, interior.radians.length, edge.radians.length,</span>
+                        interiorError, edgeError, baselineInterior, baselineEdge);
+<span class="nc" id="L109">                bestError = error;</span>
+            }
+<span class="nc" id="L111">        }</span>
+<span class="nc" id="L112">        return Optional.ofNullable(best);</span>
+    }
+
+    private static double rmse(ScientificFormula model, Frequencies data) {
+<span class="nc" id="L116">        double squared = 0;</span>
+<span class="nc bnc" id="L117" title="All 2 branches missed.">        for (int i = 0; i &lt; data.radians.length; i++) {</span>
+<span class="nc" id="L118">            double difference = model.applyAsDouble(data.settings[i]) - data.radians[i];</span>
+<span class="nc" id="L119">            squared += difference * difference;</span>
+        }
+<span class="nc" id="L121">        return Math.sqrt(squared / data.radians.length);</span>
+    }
+
+    /** Estimate each run separately so repeating an experiment at a different phase cannot cancel its tone. */
+    private static Frequencies observations(double[][] x, double[] y, long[] series, Design design) {
+<span class="nc" id="L126">        Map&lt;Long, List&lt;Integer&gt;&gt; runs = new LinkedHashMap&lt;&gt;();</span>
+<span class="nc bnc" id="L127" title="All 2 branches missed.">        for (int i = 0; i &lt; series.length; i++) runs.computeIfAbsent(series[i], ignored -&gt; new ArrayList&lt;&gt;()).add(i);</span>
+<span class="nc" id="L128">        Map&lt;Long, double[]&gt; byCondition = new LinkedHashMap&lt;&gt;();</span>
+<span class="nc" id="L129">        Map&lt;Long, List&lt;Double&gt;&gt; resolved = new HashMap&lt;&gt;();</span>
+<span class="nc bnc" id="L130" title="All 2 branches missed.">        for (var rows : runs.values()) {</span>
+<span class="nc" id="L131">            int first = rows.getFirst();</span>
+<span class="nc" id="L132">            long condition = design.conditions[first];</span>
+<span class="nc" id="L133">            byCondition.computeIfAbsent(condition, ignored -&gt; {</span>
+<span class="nc" id="L134">                double[] settings = x[first].clone();</span>
+<span class="nc" id="L135">                settings[design.axis] = 0;</span>
+<span class="nc" id="L136">                return settings;</span>
+            });
+<span class="nc bnc" id="L138" title="All 2 branches missed.">            if (rows.size() &lt; MIN_DISTINCT_TIMES) continue;</span>
+            // Spread the spectral budget across the entire observed time interval of long runs.
+<span class="nc" id="L140">            List&lt;Integer&gt; sample = rows;</span>
+<span class="nc bnc" id="L141" title="All 2 branches missed.">            if (rows.size() &gt; MAX_TIMES_PER_RUN) {</span>
+<span class="nc" id="L142">                rows.sort(Comparator.comparingDouble(i -&gt; x[i][design.axis]));</span>
+<span class="nc" id="L143">                sample = new ArrayList&lt;&gt;(MAX_TIMES_PER_RUN);</span>
+<span class="nc bnc" id="L144" title="All 2 branches missed.">                for (int i = 0; i &lt; MAX_TIMES_PER_RUN; i++) {</span>
+<span class="nc" id="L145">                    int rank = (int) ((long) i * (rows.size() - 1) / (MAX_TIMES_PER_RUN - 1));</span>
+<span class="nc" id="L146">                    sample.add(rows.get(rank));</span>
+                }
+            }
+<span class="nc" id="L149">            double[][] times = sample.stream().map(i -&gt; new double[]{x[i][design.axis]}).toArray(double[][]::new);</span>
+<span class="nc" id="L150">            double[] response = sample.stream().mapToDouble(i -&gt; y[i]).toArray();</span>
+<span class="nc" id="L151">            double frequency = frequency(times, response);</span>
+<span class="nc bnc" id="L152" title="All 2 branches missed.">            if (Double.isFinite(frequency)) resolved.computeIfAbsent(condition, ignored -&gt; new ArrayList&lt;&gt;()).add(frequency);</span>
+<span class="nc" id="L153">        }</span>
+<span class="nc" id="L154">        double[] medians = new double[byCondition.size()];</span>
+<span class="nc" id="L155">        int i = 0;</span>
+<span class="nc bnc" id="L156" title="All 2 branches missed.">        for (long condition : byCondition.keySet()) {</span>
+<span class="nc" id="L157">            List&lt;Double&gt; runsAtSetting = resolved.getOrDefault(condition, List.of());</span>
+<span class="nc" id="L158">            double[] values = runsAtSetting.stream().mapToDouble(Double::doubleValue).sorted().toArray();</span>
+<span class="nc bnc" id="L159" title="All 2 branches missed.">            medians[i++] = values.length == 0 ? Double.NaN</span>
+<span class="nc" id="L160">                    : 0.5 * values[values.length / 2] + 0.5 * values[(values.length - 1) / 2];</span>
+<span class="nc" id="L161">        }</span>
+<span class="nc" id="L162">        return new Frequencies(byCondition.values().toArray(double[][]::new), medians);</span>
+    }
+
+    private static List&lt;Law&gt; laws(Frequencies observations, int axis) {
+<span class="nc" id="L166">        var resolved = IntStream.range(0, observations.radians.length)</span>
+<span class="nc" id="L167">                .filter(i -&gt; Double.isFinite(observations.radians[i])).toArray();</span>
+<span class="nc bnc" id="L168" title="All 4 branches missed.">        if (resolved.length &lt; MIN_CONDITIONS || resolved.length * 2 &lt; observations.radians.length) return List.of();</span>
+<span class="nc" id="L169">        var fit = observations.subset(resolved);</span>
+<span class="nc" id="L170">        var range = Arrays.stream(fit.radians).summaryStatistics();</span>
+        // Independently refined copies of a constant tone may differ by a few binary ulps.
+<span class="nc bnc" id="L172" title="All 2 branches missed.">        if (range.getMax() - range.getMin() &lt;= 128 * Math.ulp(range.getMax())) return List.of();</span>
+<span class="nc" id="L173">        List&lt;ScientificFormula&gt; linear = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L174">        List&lt;Law&gt; result = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L175" title="All 2 branches missed.">        for (int j = 0; j &lt; fit.settings[0].length; j++) {</span>
+<span class="nc bnc" id="L176" title="All 2 branches missed.">            if (j == axis) continue;</span>
+<span class="nc" id="L177">            var a = ScientificFormula.input(j);</span>
+<span class="nc" id="L178">            linear.add(a);</span>
+<span class="nc" id="L179">            candidate(List.of(a), fit.settings, fit.radians, result);</span>
+            // Periods and angular frequencies often depend on inverse powers of a positive control.
+<span class="nc bnc" id="L181" title="All 4 branches missed.">            if (Arrays.stream(fit.settings).allMatch(row -&gt; a.applyAsDouble(row) &gt; 0)) {</span>
+<span class="nc" id="L182">                candidate(List.of(ScientificFormula.literal(1).divide(a.sqrt())), fit.settings, fit.radians, result);</span>
+            }
+<span class="nc bnc" id="L184" title="All 2 branches missed.">            for (int k = j; k &lt; fit.settings[0].length; k++) {</span>
+<span class="nc bnc" id="L185" title="All 2 branches missed.">                if (k != axis) candidate(List.of(a.multiply(ScientificFormula.input(k))), fit.settings, fit.radians, result);</span>
+            }
+        }
+<span class="nc bnc" id="L188" title="All 2 branches missed.">        if (linear.size() == 3) {</span>
+<span class="nc bnc" id="L189" title="All 2 branches missed.">            for (int i = 0; i &lt; linear.size(); i++) {</span>
+<span class="nc bnc" id="L190" title="All 2 branches missed.">                for (int j = i + 1; j &lt; linear.size(); j++) {</span>
+<span class="nc" id="L191">                    candidate(List.of(linear.get(i), linear.get(j)), fit.settings, fit.radians, result);</span>
+                }
+            }
+        }
+<span class="nc bnc" id="L195" title="All 2 branches missed.">        if (linear.size() &gt; 1) candidate(linear, fit.settings, fit.radians, result);</span>
+<span class="nc" id="L196">        return result;</span>
+    }
+
+    private static double frequency(double[][] coordinates, double[] values) {
+<span class="nc" id="L200">        var axis = ResidualSpectrumSearch.Axis.from(coordinates, 0);</span>
+<span class="nc bnc" id="L201" title="All 2 branches missed.">        if (axis == null) return Double.NaN;</span>
+<span class="nc" id="L202">        double scale = Arrays.stream(values).map(Math::abs).max().orElseThrow();</span>
+<span class="nc bnc" id="L203" title="All 2 branches missed.">        if (scale == 0) return Double.NaN;</span>
+<span class="nc" id="L204">        double[] scaled = Arrays.stream(values).map(v -&gt; v / scale).toArray();</span>
+<span class="nc" id="L205">        var background = ResidualSpectrumSearch.fitAt(axis.z(), scaled, new double[0]);</span>
+<span class="nc bnc" id="L206" title="All 2 branches missed.">        if (!JointSpectrum.repeatedOscillation(axis.z(), background.residual(), background.sse())) return Double.NaN;</span>
+<span class="nc" id="L207">        int intervals = JointSpectrum.latticeIntervals(axis.z());</span>
+<span class="nc" id="L208">        var peaks = JointSpectrum.peaks(axis.z(), background.residual(), intervals);</span>
+<span class="nc bnc" id="L209" title="All 2 branches missed.">        if (peaks.isEmpty()) return Double.NaN;</span>
+<span class="nc" id="L210">        double upper = JointSpectrum.maximumFrequency(values.length, intervals);</span>
+<span class="nc" id="L211">        var range = new ResidualSpectrumSearch.Axis(axis.index(), axis.min(), axis.max(), axis.origin(),</span>
+<span class="nc" id="L212">                axis.scale(), axis.z(), axis.column(), 1.25 * Math.PI, upper);</span>
+<span class="nc" id="L213">        var fit = ResidualSpectrumSearch.refine(range, scaled, new double[]{peaks.getFirst().frequency()});</span>
+        // A carrier must account for most residual variation beyond a quadratic trend.
+<span class="nc bnc" id="L215" title="All 2 branches missed.">        if (!(fit.sse() &lt; 0.5 * background.sse())) return Double.NaN;</span>
+<span class="nc" id="L216">        return fit.omega()[0] / axis.scale();</span>
+    }
+
+    private static void candidate(List&lt;ScientificFormula&gt; basis, double[][] settings, double[] measured,
+                                  List&lt;Law&gt; laws) {
+<span class="nc" id="L221">        double[][] columns = new double[basis.size()][settings.length];</span>
+<span class="nc bnc" id="L222" title="All 2 branches missed.">        for (int j = 0; j &lt; basis.size(); j++) {</span>
+<span class="nc bnc" id="L223" title="All 2 branches missed.">            for (int i = 0; i &lt; settings.length; i++) columns[j][i] = basis.get(j).applyAsDouble(settings[i]);</span>
+        }
+<span class="nc" id="L225">        var coefficients = signedFit(columns, measured);</span>
+<span class="nc bnc" id="L226" title="All 2 branches missed.">        if (coefficients == null) return;</span>
+<span class="nc" id="L227">        var law = ScientificFormula.literal(coefficients.intercept());</span>
+<span class="nc bnc" id="L228" title="All 2 branches missed.">        for (int j = 0; j &lt; basis.size(); j++) {</span>
+<span class="nc" id="L229">            law = law.add(ScientificFormula.literal(coefficients.slopes()[j]).multiply(basis.get(j)));</span>
+        }
+<span class="nc" id="L231">        laws.add(new Law(law, basis.size()));</span>
+<span class="nc" id="L232">    }</span>
+
+    private static EquationModel waveform(Law frequency, int axis, double[][] x, double[] y) {
+<span class="nc" id="L235">        var angle = ScientificFormula.input(axis).multiply(frequency.formula);</span>
+<span class="nc" id="L236">        double[][] wave = new double[2][x.length];</span>
+<span class="nc bnc" id="L237" title="All 2 branches missed.">        for (int i = 0; i &lt; x.length; i++) {</span>
+<span class="nc" id="L238">            double argument = angle.applyAsDouble(x[i]);</span>
+<span class="nc" id="L239">            wave[0][i] = Math.cos(argument);</span>
+<span class="nc" id="L240">            wave[1][i] = Math.sin(argument);</span>
+        }
+<span class="nc" id="L242">        double scale = Arrays.stream(y).map(Math::abs).max().orElseThrow();</span>
+<span class="nc bnc" id="L243" title="All 2 branches missed.">        if (scale == 0) return null;</span>
+<span class="nc" id="L244">        double[] scaled = Arrays.stream(y).map(v -&gt; v / scale).toArray();</span>
+<span class="nc" id="L245">        var fit = ResidualSpectrumSearch.profile(wave, scaled, new double[0]);</span>
+<span class="nc" id="L246">        double mean = Arrays.stream(scaled).average().orElseThrow();</span>
+<span class="nc" id="L247">        double variation = Arrays.stream(scaled).map(v -&gt; (v - mean) * (v - mean)).sum();</span>
+<span class="nc bnc" id="L248" title="All 2 branches missed.">        if (!(fit.sse() &lt; 0.25 * variation)) return null;</span>
+<span class="nc" id="L249">        double offset = fit.intercept() * scale;</span>
+<span class="nc" id="L250">        double cosine = fit.slopes()[0] * scale;</span>
+<span class="nc" id="L251">        double sine = fit.slopes()[1] * scale;</span>
+<span class="nc bnc" id="L252" title="All 6 branches missed.">        if (!Double.isFinite(offset) || !Double.isFinite(cosine) || !Double.isFinite(sine)) return null;</span>
+<span class="nc" id="L253">        var expression = ScientificFormula.literal(offset)</span>
+<span class="nc" id="L254">                .add(ScientificFormula.literal(cosine).multiply(angle.cos()))</span>
+<span class="nc" id="L255">                .add(ScientificFormula.literal(sine).multiply(angle.sin()));</span>
+<span class="nc" id="L256">        return new EquationModel(&quot;condition_frequency&quot;, expression.expression(), expression.operationCount() + 1,</span>
+                4 + frequency.terms, expression);
+    }
+
+    /**
+     * A real oscillation reveals the magnitude of its frequency. Fit signed affine laws by
+     * assigning orientations to a spanning set of settings; reversing every sign is equivalent
+     * after the common sine/cosine fit. Refit each orientation using all frequency estimates.
+     */
+    private static ResidualSpectrumSearch.Fit signedFit(double[][] columns, double[] measured) {
+<span class="nc" id="L266">        int[] anchors = spanningRows(columns);</span>
+<span class="nc bnc" id="L267" title="All 2 branches missed.">        if (anchors.length == 0) return null;</span>
+<span class="nc" id="L268">        double mean = Arrays.stream(measured).average().orElseThrow();</span>
+<span class="nc" id="L269">        double variation = Arrays.stream(measured).map(v -&gt; (v - mean) * (v - mean)).sum();</span>
+<span class="nc" id="L270">        double bestLoss = 0.25 * variation;</span>
+<span class="nc" id="L271">        ResidualSpectrumSearch.Fit best = null;</span>
+<span class="nc" id="L272">        double[][] design = Arrays.stream(columns)</span>
+<span class="nc" id="L273">                .map(c -&gt; Arrays.stream(anchors).mapToDouble(i -&gt; c[i]).toArray()).toArray(double[][]::new);</span>
+<span class="nc bnc" id="L274" title="All 2 branches missed.">        for (int signs = 0; signs &lt; 1 &lt;&lt; (anchors.length - 1); signs++) {</span>
+<span class="nc" id="L275">            double[] target = new double[anchors.length];</span>
+<span class="nc bnc" id="L276" title="All 2 branches missed.">            for (int j = 0; j &lt; anchors.length; j++) {</span>
+<span class="nc bnc" id="L277" title="All 2 branches missed.">                target[j] = (signs &amp; (1 &lt;&lt; j)) == 0 ? measured[anchors[j]] : -measured[anchors[j]];</span>
+            }
+<span class="nc" id="L279">            var seed = ResidualSpectrumSearch.profile(design, target, new double[0]);</span>
+<span class="nc" id="L280">            double[] oriented = measured.clone();</span>
+<span class="nc bnc" id="L281" title="All 2 branches missed.">            for (int i = 0; i &lt; measured.length; i++) {</span>
+<span class="nc" id="L282">                double prediction = seed.intercept();</span>
+<span class="nc bnc" id="L283" title="All 2 branches missed.">                for (int j = 0; j &lt; columns.length; j++) prediction += seed.slopes()[j] * columns[j][i];</span>
+<span class="nc" id="L284">                oriented[i] = Math.copySign(measured[i], prediction);</span>
+            }
+<span class="nc" id="L286">            var fit = ResidualSpectrumSearch.profile(columns, oriented, new double[0]);</span>
+<span class="nc bnc" id="L287" title="All 2 branches missed.">            if (fit.sse() &lt; bestLoss) {</span>
+<span class="nc" id="L288">                bestLoss = fit.sse();</span>
+<span class="nc" id="L289">                best = fit;</span>
+            }
+        }
+<span class="nc" id="L292">        return best;</span>
+    }
+
+    /** Pivoted Gram-Schmidt selects independent, separated conditions in scaled coordinates. */
+    private static int[] spanningRows(double[][] columns) {
+<span class="nc" id="L297">        int terms = columns.length + 1;</span>
+<span class="nc" id="L298">        double[][] residual = new double[columns[0].length][terms];</span>
+<span class="nc bnc" id="L299" title="All 2 branches missed.">        for (double[] row : residual) row[0] = 1;</span>
+<span class="nc bnc" id="L300" title="All 2 branches missed.">        for (int j = 0; j &lt; columns.length; j++) {</span>
+<span class="nc" id="L301">            double scale = Arrays.stream(columns[j]).map(Math::abs).max().orElseThrow();</span>
+<span class="nc bnc" id="L302" title="All 4 branches missed.">            if (!(scale &gt; 0) || !Double.isFinite(scale)) return new int[0];</span>
+<span class="nc bnc" id="L303" title="All 2 branches missed.">            for (int i = 0; i &lt; residual.length; i++) residual[i][j + 1] = columns[j][i] / scale;</span>
+        }
+<span class="nc" id="L305">        int[] anchors = new int[terms];</span>
+<span class="nc bnc" id="L306" title="All 2 branches missed.">        for (int j = 0; j &lt; terms; j++) {</span>
+<span class="nc" id="L307">            int pivot = 0;</span>
+<span class="nc" id="L308">            double norm = 0;</span>
+<span class="nc bnc" id="L309" title="All 2 branches missed.">            for (int i = 0; i &lt; residual.length; i++) {</span>
+<span class="nc" id="L310">                double size = dot(residual[i], residual[i]);</span>
+<span class="nc bnc" id="L311" title="All 2 branches missed.">                if (size &gt; norm) {</span>
+<span class="nc" id="L312">                    pivot = i;</span>
+<span class="nc" id="L313">                    norm = size;</span>
+                }
+            }
+<span class="nc bnc" id="L316" title="All 2 branches missed.">            if (!(norm &gt; 1e-20)) return new int[0];</span>
+<span class="nc" id="L317">            anchors[j] = pivot;</span>
+<span class="nc" id="L318">            double[] direction = residual[pivot].clone();</span>
+<span class="nc bnc" id="L319" title="All 2 branches missed.">            for (double[] row : residual) {</span>
+<span class="nc" id="L320">                double projection = dot(row, direction) / norm;</span>
+<span class="nc bnc" id="L321" title="All 2 branches missed.">                for (int k = 0; k &lt; terms; k++) row[k] -= direction[k] * projection;</span>
+            }
+        }
+<span class="nc" id="L324">        return anchors;</span>
+    }
+
+    private static double dot(double[] a, double[] b) {
+<span class="nc" id="L328">        double sum = 0;</span>
+<span class="nc bnc" id="L329" title="All 2 branches missed.">        for (int j = 0; j &lt; a.length; j++) sum += a[j] * b[j];</span>
+<span class="nc" id="L330">        return sum;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

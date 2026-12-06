@@ -174,13 +174,23 @@ final class DynamicHarmonicSearch {
 <span class="fc" id="L174">            case CHIRP -&gt; new SignalComponent.Chirp(index, axis.min(), axis.max(), omega, acceleration);</span>
 <span class="fc" id="L175">            case COMBINED -&gt; new SignalComponent.DampedChirp(index, axis.min(), axis.max(), omega, acceleration, decay);</span>
         };
-<span class="fc bfc" id="L177" title="All 2 branches covered.">        return new EquationModel(shape.family, expression, shape == Shape.COMBINED ? 30 : 26,</span>
-<span class="fc bfc" id="L178" title="All 2 branches covered.">                shape == Shape.COMBINED ? 8 : 7, row -&gt; {</span>
-<span class="fc" id="L179">            double t = (row[index] - origin) / scale;</span>
-<span class="fc" id="L180">            double phase = p.omega * t + 0.5 * p.drift * t * t;</span>
-<span class="fc bfc" id="L181" title="All 2 branches covered.">            double amplitude = shape.damping ? Math.exp(-p.decay * t) : 1;</span>
-<span class="fc" id="L182">            return intercept + b[0] * t + b[1] * t * t + amplitude * (b[2] * Math.sin(phase) + b[3] * Math.cos(phase));</span>
-        }, component);
+<span class="fc" id="L177">        var t = ScientificFormula.normalizedInput(index, origin, scale);</span>
+<span class="fc" id="L178">        var phase = ScientificFormula.literal(p.omega).multiply(t)</span>
+<span class="fc" id="L179">                .add(ScientificFormula.literal(0.5 * p.drift).multiply(t).multiply(t));</span>
+<span class="fc bfc" id="L180" title="All 2 branches covered.">        var modulation = shape.damping ? ScientificFormula.literal(-p.decay).multiply(t).exp() : ScientificFormula.literal(1);</span>
+<span class="fc" id="L181">        var quadratures = ScientificFormula.literal(b[2]).multiply(phase.sin())</span>
+<span class="fc" id="L182">                .add(ScientificFormula.literal(b[3]).multiply(phase.cos()));</span>
+<span class="fc" id="L183">        var prediction = t.quadraticTrend(intercept, b[0], b[1]).add(modulation.multiply(quadratures));</span>
+<span class="fc" id="L184">        double halfDrift = 0.5 * p.drift;</span>
+<span class="fc" id="L185">        prediction = prediction.withDirectEvaluator(row -&gt; {</span>
+<span class="fc" id="L186">            double coordinate = (row[index] - origin) / scale;</span>
+<span class="fc" id="L187">            double angleValue = p.omega * coordinate + halfDrift * coordinate * coordinate;</span>
+<span class="fc bfc" id="L188" title="All 2 branches covered.">            double amplitude = shape.damping ? Math.exp(-p.decay * coordinate) : 1;</span>
+<span class="fc" id="L189">            return intercept + b[0] * coordinate + b[1] * coordinate * coordinate</span>
+<span class="fc" id="L190">                    + amplitude * (b[2] * Math.sin(angleValue) + b[3] * Math.cos(angleValue));</span>
+<span class="fc bfc" id="L191" title="All 2 branches covered.">        }, shape.damping ? 20 : 18);</span>
+<span class="fc bfc" id="L192" title="All 2 branches covered.">        return new EquationModel(shape.family, expression, shape == Shape.COMBINED ? 30 : 26,</span>
+<span class="fc bfc" id="L193" title="All 2 branches covered.">                shape == Shape.COMBINED ? 8 : 7, prediction, component);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

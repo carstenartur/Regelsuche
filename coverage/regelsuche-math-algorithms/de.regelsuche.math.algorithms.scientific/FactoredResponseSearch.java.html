@@ -10,8 +10,8 @@ final class FactoredResponseSearch {
     private FactoredResponseSearch() {}
 
     static List&lt;EquationModel&gt; fit(double[][] x, double[] y) {
-<span class="nc" id="L13">        int dimensions = x[0].length;</span>
-<span class="nc bnc" id="L14" title="All 6 branches missed.">        if (dimensions &lt; 2 || dimensions &gt; 6 || x.length &lt; 48) return List.of();</span>
+<span class="fc" id="L13">        int dimensions = x[0].length;</span>
+<span class="pc bpc" id="L14" title="5 of 6 branches missed.">        if (dimensions &lt; 2 || dimensions &gt; 6 || x.length &lt; 48) return List.of();</span>
 <span class="nc" id="L15">        var pairs = new ArrayList&lt;Pair&gt;();</span>
 <span class="nc bnc" id="L16" title="All 2 branches missed.">        for (int factor = 0; factor &lt; dimensions; factor++) {</span>
 <span class="nc bnc" id="L17" title="All 2 branches missed.">            for (int driver = 0; driver &lt; dimensions; driver++) {</span>

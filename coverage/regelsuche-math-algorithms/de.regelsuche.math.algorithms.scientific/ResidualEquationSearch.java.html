@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ResidualEquationSearch.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ResidualEquationSearch.java</span></div><h1>ResidualEquationSearch.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.math.algorithms.scientific.SparseAdditiveSearch.Column;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.function.ToDoubleFunction;
+
+/** Reuses fitted predictors as executable baselines and searches their signed fit-fold residuals. */
+final class ResidualEquationSearch {
+    private ResidualEquationSearch() {}
+
+    static List&lt;EquationModel&gt; fit(double[][] x, double[] y, List&lt;EquationModel&gt; fitted, EquationModel seed) {
+<span class="pc bpc" id="L15" title="2 of 4 branches missed.">        if (y.length &lt; 12 || x[0].length &gt; 6) return List.of();</span>
+<span class="fc" id="L16">        double magnitude = Arrays.stream(y).map(Math::abs).max().orElseThrow();</span>
+<span class="pc bpc" id="L17" title="1 of 2 branches missed.">        if (magnitude == 0) return List.of();</span>
+<span class="fc" id="L18">        var sources = selectSources(x, y, fitted, seed, magnitude);</span>
+<span class="fc" id="L19">        var result = new ArrayList&lt;EquationModel&gt;();</span>
+<span class="fc" id="L20">        List&lt;Column&gt; dictionary = null;</span>
+<span class="fc bfc" id="L21" title="All 2 branches covered.">        for (EquationModel source : sources) {</span>
+<span class="fc" id="L22">            double[] residual = new double[y.length];</span>
+<span class="fc" id="L23">            double largest = 0;</span>
+<span class="fc bfc" id="L24" title="All 2 branches covered.">            for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="fc" id="L25">                residual[i] = y[i] - source.predict(x[i]);</span>
+<span class="fc" id="L26">                largest = Math.max(largest, Math.abs(residual[i]));</span>
+            }
+            // Differences at working precision are unsuited to a second regression.
+<span class="fc bfc" id="L29" title="All 2 branches covered.">            if (largest &lt;= 32 * Math.ulp(magnitude)) continue;</span>
+<span class="fc" id="L30">            var baseColumn = column(source, x);</span>
+<span class="pc bpc" id="L31" title="2 of 4 branches missed.">            if (baseColumn != null &amp;&amp; source.complexity() &lt; Integer.MAX_VALUE - 4) {</span>
+<span class="fc" id="L32">                var affine = ForwardEquationSearch.refit(List.of(baseColumn), y, magnitude, &quot;residual_recalibration&quot;);</span>
+<span class="pc bpc" id="L33" title="1 of 2 branches missed.">                if (affine != null) result.add(withInheritedParameters(affine, source.fittedParameterCount()));</span>
+            }
+<span class="pc bpc" id="L35" title="1 of 2 branches missed.">            if (!Double.isFinite(largest)) continue;</span>
+<span class="fc bfc" id="L36" title="All 2 branches covered.">            if (dictionary == null) dictionary = dictionary(x);</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">            for (EquationModel correction : fitCorrections(x, residual, dictionary, largest)) {</span>
+<span class="fc" id="L38">                var combined = combine(source, correction);</span>
+<span class="fc" id="L39">                result.add(combined);</span>
+                // The first fit may have absorbed part of the missing term. Once its shape is
+                // known, also let both output scales compete on the original fitting targets.
+<span class="pc bpc" id="L42" title="2 of 4 branches missed.">                if (baseColumn != null &amp;&amp; combined.complexity() &lt;= Integer.MAX_VALUE - 8) {</span>
+<span class="fc" id="L43">                    var correctionColumn = column(correction, x);</span>
+<span class="pc bpc" id="L44" title="1 of 2 branches missed.">                    var joint = correctionColumn == null ? null : ForwardEquationSearch.refit(</span>
+<span class="nc" id="L45">                            List.of(baseColumn, correctionColumn), y, magnitude, &quot;residual_recalibration&quot;);</span>
+<span class="pc bpc" id="L46" title="1 of 2 branches missed.">                    if (joint != null) result.add(withInheritedParameters(joint, combined.fittedParameterCount()));</span>
+                }
+<span class="fc" id="L48">            }</span>
+<span class="fc" id="L49">        }</span>
+<span class="fc" id="L50">        return result;</span>
+    }
+
+    private static LinkedHashSet&lt;EquationModel&gt; selectSources(double[][] x, double[] y, List&lt;EquationModel&gt; fitted,
+                                                              EquationModel seed, double magnitude) {
+<span class="fc" id="L55">        var sources = new LinkedHashSet&lt;EquationModel&gt;();</span>
+<span class="pc bpc" id="L56" title="1 of 2 branches missed.">        if (seed != null) sources.add(seed);</span>
+        // Compete a small expression, an intermediate expression and the most accurate fit.
+        // Only fitting rows take part here; the two holdouts later judge each complete formula.
+<span class="fc" id="L59">        var winners = new EquationModel[3];</span>
+<span class="fc" id="L60">        double[] losses = {Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY};</span>
+<span class="fc" id="L61">        int probes = Math.min(64, y.length);</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">        for (EquationModel model : fitted) {</span>
+<span class="fc" id="L63">            double loss = 0;</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">            for (int i = 0; i &lt; probes; i++) {</span>
+<span class="fc" id="L65">                int row = i * (y.length - 1) / (probes - 1);</span>
+<span class="fc" id="L66">                double error = model.predict(x[row]) / magnitude - y[row] / magnitude;</span>
+<span class="fc" id="L67">                loss += error * error;</span>
+            }
+<span class="fc bfc" id="L69" title="All 4 branches covered.">            int first = model.complexity() &lt;= 6 ? 0 : model.complexity() &lt;= 18 ? 1 : 2;</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">            for (int slot = first; slot &lt; winners.length; slot++) {</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">                if (loss &lt; losses[slot]) {</span>
+<span class="fc" id="L72">                    winners[slot] = model;</span>
+<span class="fc" id="L73">                    losses[slot] = loss;</span>
+                }
+            }
+<span class="fc" id="L76">        }</span>
+<span class="pc bpc" id="L77" title="1 of 4 branches missed.">        for (EquationModel winner : winners) if (winner != null) sources.add(winner);</span>
+<span class="fc" id="L78">        return sources;</span>
+    }
+
+    private static List&lt;EquationModel&gt; fitCorrections(double[][] x, double[] residual, List&lt;Column&gt; dictionary,
+                                                       double largest) {
+<span class="fc" id="L83">        var corrections = new ArrayList&lt;&gt;(ForwardEquationSearch.fitDictionary(x, residual, dictionary,</span>
+                &quot;residual_term&quot;, 2));
+        // A constant residual is already the complete correction. ForwardEquationSearch
+        // returns additions beyond its mean stage, so retain the offset explicitly here.
+<span class="fc" id="L87">        double normalizedOffset = 0;</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">        for (double value : residual) normalizedOffset += value / largest;</span>
+<span class="fc" id="L89">        double offset = (normalizedOffset / residual.length) * largest;</span>
+<span class="pc bpc" id="L90" title="2 of 4 branches missed.">        if (offset != 0 &amp;&amp; Double.isFinite(offset)) {</span>
+<span class="fc" id="L91">            var constant = ScientificFormula.literal(offset);</span>
+<span class="fc" id="L92">            corrections.add(new EquationModel(&quot;residual_offset&quot;, constant.expression(), 1, 1, constant));</span>
+        }
+<span class="fc" id="L94">        return corrections;</span>
+    }
+
+    private static EquationModel combine(EquationModel source, EquationModel correction) {
+<span class="fc" id="L98">        ToDoubleFunction&lt;double[]&gt; predictor = row -&gt; source.predict(row) + correction.predict(row);</span>
+<span class="pc bpc" id="L99" title="1 of 4 branches missed.">        if (source.formula().isPresent() &amp;&amp; correction.formula().isPresent()) {</span>
+<span class="fc" id="L100">            predictor = source.formula().orElseThrow().add(correction.formula().orElseThrow());</span>
+        }
+<span class="fc" id="L102">        int complexity = (int) Math.min(Integer.MAX_VALUE, 1L + source.complexity() + correction.complexity());</span>
+<span class="pc bpc" id="L103" title="1 of 2 branches missed.">        int count = source.fittedParameterCount() &lt; 0 ? -1 : (int) Math.min(Integer.MAX_VALUE,</span>
+<span class="fc" id="L104">                (long) source.fittedParameterCount() + correction.fittedParameterCount());</span>
+<span class="fc" id="L105">        var expression = &quot;(&quot; + source.expression() + &quot;)+(&quot; + correction.expression() + &quot;)&quot;;</span>
+<span class="fc" id="L106">        return new EquationModel(&quot;residual_refinement&quot;, expression, complexity, count, predictor);</span>
+    }
+
+    private static EquationModel withInheritedParameters(EquationModel fitted, int inherited) {
+<span class="pc bpc" id="L110" title="1 of 2 branches missed.">        int count = inherited &lt; 0 ? -1 : (int) Math.min(Integer.MAX_VALUE, (long) inherited + fitted.fittedParameterCount());</span>
+<span class="fc" id="L111">        return new EquationModel(fitted.family(), fitted.expression(), fitted.complexity(), count, fitted.evaluator());</span>
+    }
+
+    private static Column column(EquationModel model, double[][] x) {
+<span class="fc" id="L115">        return SparseAdditiveSearch.column(x, &quot;(&quot; + model.expression() + &quot;)&quot;, model.complexity(), model.evaluator());</span>
+    }
+
+    private static List&lt;Column&gt; dictionary(double[][] x) {
+<span class="fc" id="L119">        var columns = new ArrayList&lt;Column&gt;();</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">        for (int i = 0; i &lt; x[0].length; i++) {</span>
+<span class="fc" id="L121">            var coordinate = ScientificFormula.input(i);</span>
+<span class="fc" id="L122">            add(columns, x, coordinate);</span>
+<span class="fc" id="L123">            add(columns, x, coordinate.sin());</span>
+<span class="fc" id="L124">            add(columns, x, coordinate.cos());</span>
+<span class="fc" id="L125">            add(columns, x, coordinate.multiply(coordinate));</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">            for (int j = 0; j &lt; x[0].length; j++) {</span>
+<span class="pc bpc" id="L127" title="1 of 2 branches missed.">                if (i == j) continue;</span>
+<span class="nc" id="L128">                var other = ScientificFormula.input(j);</span>
+<span class="nc" id="L129">                add(columns, x, coordinate.divide(other));</span>
+<span class="nc bnc" id="L130" title="All 2 branches missed.">                if (i &lt; j) add(columns, x, coordinate.multiply(other));</span>
+            }
+        }
+<span class="fc" id="L133">        return columns;</span>
+    }
+
+    private static void add(List&lt;Column&gt; columns, double[][] x, ScientificFormula formula) {
+<span class="fc" id="L137">        SparseAdditiveSearch.add(columns, x, formula.expression(), 1 + 2 * formula.operationCount(), formula);</span>
+<span class="fc" id="L138">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

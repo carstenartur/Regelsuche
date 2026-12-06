@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>PredictionTrace.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">app</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.cli</a> &gt; <span class="el_source">PredictionTrace.java</span></div><h1>PredictionTrace.java</h1><pre class="source lang-java linenums">package de.regelsuche.cli;
+
+import java.util.ArrayDeque;
+import java.util.List;
+
+/** Arrival-ordered bounded measurements shared by the input reader and the chart. */
+final class PredictionTrace {
+<span class="fc" id="L8">    record Point(long number, double observed, double predicted) {</span>
+<span class="fc" id="L9">        double residual() { return observed - predicted; }</span>
+    }
+
+<span class="fc" id="L12">    private final ArrayDeque&lt;Point&gt; points = new ArrayDeque&lt;&gt;();</span>
+    private final int capacity;
+    private long count;
+
+<span class="fc" id="L16">    PredictionTrace(int capacity) {</span>
+<span class="pc bpc" id="L17" title="2 of 4 branches missed.">        if (capacity &lt; 1 || capacity &gt; 100_000) throw new IllegalArgumentException(&quot;--window muss zwischen 1 und 100000 liegen.&quot;);</span>
+<span class="fc" id="L18">        this.capacity = capacity;</span>
+<span class="fc" id="L19">    }</span>
+
+    synchronized void add(double observed, double predicted) {
+<span class="fc bfc" id="L22" title="All 2 branches covered.">        if (points.size() == capacity) points.removeFirst();</span>
+<span class="fc" id="L23">        points.addLast(new Point(++count, observed, predicted));</span>
+<span class="fc" id="L24">    }</span>
+
+<span class="fc" id="L26">    synchronized List&lt;Point&gt; snapshot() { return List.copyOf(points); }</span>
+<span class="fc" id="L27">    synchronized long count() { return count; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

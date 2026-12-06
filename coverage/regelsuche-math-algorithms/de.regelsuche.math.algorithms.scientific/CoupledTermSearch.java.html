@@ -17,8 +17,8 @@ final class CoupledTermSearch {
     private static final int MAX_TERMS = 10;
     private static final int CANDIDATES_PER_SIZE_AND_LOSS = 3;
 
-<span class="nc" id="L20">    private record Response(String pattern, int complexity, DoubleUnaryOperator function) {}</span>
-<span class="nc" id="L21">    private static final List&lt;Response&gt; RESPONSES = List.of(</span>
+<span class="fc" id="L20">    private record Response(String pattern, int complexity, DoubleUnaryOperator function) {}</span>
+<span class="fc" id="L21">    private static final List&lt;Response&gt; RESPONSES = List.of(</span>
             new Response(&quot;sin($)&quot;, 2, Math::sin),
             new Response(&quot;cos($)&quot;, 2, Math::cos),
             new Response(&quot;Abs($)&quot;, 2, Math::abs),
@@ -34,7 +34,7 @@ final class CoupledTermSearch {
     private CoupledTermSearch() {}
 
     static List&lt;EquationModel&gt; fit(double[][] x, double[] y) {
-<span class="nc bnc" id="L37" title="All 6 branches missed.">        if (x[0].length &lt; 2 || x[0].length &gt; MAX_DIMENSIONS || y.length &lt; 12) return List.of();</span>
+<span class="pc bpc" id="L37" title="5 of 6 branches missed.">        if (x[0].length &lt; 2 || x[0].length &gt; MAX_DIMENSIONS || y.length &lt; 12) return List.of();</span>
 <span class="nc" id="L38">        double magnitude = Arrays.stream(y).map(Math::abs).max().orElseThrow();</span>
 <span class="nc bnc" id="L39" title="All 2 branches missed.">        if (magnitude == 0) return List.of();</span>
 <span class="nc" id="L40">        var dictionary = dictionary(x);</span>

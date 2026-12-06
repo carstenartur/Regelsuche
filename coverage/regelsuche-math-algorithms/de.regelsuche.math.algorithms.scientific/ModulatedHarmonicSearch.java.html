@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ModulatedHarmonicSearch.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ModulatedHarmonicSearch.java</span></div><h1>ModulatedHarmonicSearch.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashSet;
+import java.util.List;
+
+/** Locates arithmetic phase coordinates after an affine detrend. A signed amplitude may cancel a
+ * Fourier peak in the response; the response weighted by the putative envelope can recover it. */
+final class ModulatedHarmonicSearch {
+    private final NestedPhaseSearch detrended;
+    private final NestedPhaseSearch envelopeWeighted;
+
+<span class="fc" id="L14">    private ModulatedHarmonicSearch(double[] residual, double[] weighted) {</span>
+<span class="fc" id="L15">        detrended = new NestedPhaseSearch(residual, 0.65);</span>
+<span class="fc" id="L16">        envelopeWeighted = new NestedPhaseSearch(weighted, 0.65);</span>
+<span class="fc" id="L17">    }</span>
+
+    static ModulatedHarmonicSearch screen(double[][] x, double[] y) {
+<span class="pc bpc" id="L20" title="1 of 2 branches missed.">        if (x.length &lt; 36) return null;</span>
+<span class="fc" id="L21">        Data sample = Data.from(x, y);</span>
+<span class="fc" id="L22">        double[] residual = sample.detrend();</span>
+<span class="fc" id="L23">        double meanSquare = energy(residual) / residual.length;</span>
+<span class="pc bpc" id="L24" title="2 of 4 branches missed.">        if (!(meanSquare &gt; 1e-24 &amp;&amp; Double.isFinite(meanSquare))) return null;</span>
+<span class="fc" id="L25">        double[] weighted = weightedResidual(sample.controls, residual);</span>
+<span class="fc" id="L26">        return new ModulatedHarmonicSearch(residual, weighted);</span>
+    }
+
+    void consider(ScientificFormula argument, double[] coordinates) {
+<span class="fc" id="L30">        detrended.consider(argument, coordinates);</span>
+<span class="fc" id="L31">        envelopeWeighted.consider(argument, coordinates);</span>
+<span class="fc" id="L32">    }</span>
+
+    void fit(double[][] x, double[] y, List&lt;EquationModel&gt; models) {
+<span class="fc" id="L35">        var phases = new LinkedHashSet&lt;&gt;(detrended.coordinates());</span>
+<span class="fc" id="L36">        phases.addAll(envelopeWeighted.coordinates());</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">        if (phases.isEmpty()) return;</span>
+<span class="fc" id="L38">        Data data = Data.from(x, y);</span>
+<span class="fc" id="L39">        double[] residual = data.detrend();</span>
+<span class="fc" id="L40">        double[] weighted = weightedResidual(data.controls, residual);</span>
+<span class="fc" id="L41">        double baseline = energy(residual);</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        for (var formula : phases) {</span>
+<span class="fc" id="L43">            Axis phase = Axis.from(formula, x);</span>
+<span class="pc bpc" id="L44" title="1 of 2 branches missed.">            if (phase == null) continue;</span>
+<span class="fc" id="L45">            double[][] z = Arrays.stream(phase.values).mapToObj(v -&gt; new double[] {v}).toArray(double[][]::new);</span>
+<span class="fc" id="L46">            double omega = HarmonicFrequencySearch.estimate(z, residual, 0);</span>
+<span class="fc" id="L47">            var affine = ModulatedHarmonicFit.start(data, phase, omega, baseline);</span>
+<span class="fc bfc" id="L48" title="All 4 branches covered.">            if (affine == null || affine.error() &gt; baseline * 0.1) {</span>
+<span class="fc" id="L49">                double alternative = HarmonicFrequencySearch.estimate(z, weighted, 0);</span>
+<span class="pc bpc" id="L50" title="1 of 6 branches missed.">                if (Double.isFinite(alternative) &amp;&amp; (!Double.isFinite(omega) || Math.abs(omega - alternative) &gt; 1e-3)) {</span>
+<span class="fc" id="L51">                    var next = ModulatedHarmonicFit.start(data, phase, alternative, baseline);</span>
+<span class="pc bpc" id="L52" title="3 of 6 branches missed.">                    if (next != null &amp;&amp; (affine == null || next.error() &lt; affine.error())) affine = next;</span>
+                }
+            }
+<span class="pc bpc" id="L55" title="1 of 4 branches missed.">            if (affine == null || !(affine.error() &lt; 0.65 * baseline)) continue;</span>
+<span class="fc" id="L56">            affine.addModel(data, phase, models);</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">            if (affine.error() &gt; 1e-24 * baseline) {</span>
+<span class="fc" id="L58">                var exponential = affine.tryExponential(data, phase);</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">                if (exponential != null) exponential.addModel(data, phase, models);</span>
+            }
+<span class="fc" id="L61">        }</span>
+<span class="fc" id="L62">    }</span>
+
+    private static double[] weightedResidual(double[][] controls, double[] residual) {
+<span class="fc" id="L65">        double[] centered = Arrays.stream(residual).map(Math::abs).toArray();</span>
+<span class="fc" id="L66">        center(centered);</span>
+<span class="fc" id="L67">        double best = 0;</span>
+<span class="fc" id="L68">        double[] weight = null;</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">        for (double[] column : controls) {</span>
+<span class="fc" id="L70">            var magnitude = Arrays.stream(column).map(Math::abs).toArray();</span>
+<span class="fc" id="L71">            center(magnitude);</span>
+<span class="fc" id="L72">            double norm = energy(magnitude);</span>
+<span class="pc bpc" id="L73" title="1 of 2 branches missed.">            if (!(norm &gt; 0)) continue;</span>
+<span class="fc" id="L74">            double dot = 0;</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">            for (int i = 0; i &lt; magnitude.length; i++) dot += magnitude[i] * centered[i];</span>
+<span class="fc" id="L76">            double score = dot * dot / norm;</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">            if (score &gt; best) {</span>
+<span class="fc" id="L78">                best = score;</span>
+<span class="fc" id="L79">                weight = column;</span>
+            }
+        }
+<span class="pc bpc" id="L82" title="1 of 4 branches missed.">        if (weight == null || best &lt; 0.08 * energy(centered)) return centered;</span>
+<span class="fc" id="L83">        var weighted = residual.clone();</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">        for (int i = 0; i &lt; weighted.length; i++) weighted[i] *= Math.signum(weight[i]);</span>
+<span class="fc" id="L85">        center(weighted);</span>
+<span class="fc" id="L86">        return weighted;</span>
+    }
+
+    private static void center(double[] values) {
+<span class="fc" id="L90">        double mean = Arrays.stream(values).average().orElseThrow();</span>
+<span class="fc bfc" id="L91" title="All 2 branches covered.">        for (int i = 0; i &lt; values.length; i++) values[i] -= mean;</span>
+<span class="fc" id="L92">    }</span>
+
+    private static double energy(double[] values) {
+<span class="fc" id="L95">        double sum = 0;</span>
+<span class="fc bfc" id="L96" title="All 2 branches covered.">        for (double v : values) sum += v * v;</span>
+<span class="fc" id="L97">        return sum;</span>
+    }
+
+<span class="fc" id="L100">    record Axis(ScientificFormula formula, double[] values) {</span>
+        static Axis from(ScientificFormula raw, double[][] x) {
+<span class="fc" id="L102">            double low = Double.POSITIVE_INFINITY;</span>
+<span class="fc" id="L103">            double high = Double.NEGATIVE_INFINITY;</span>
+<span class="fc" id="L104">            double[] values = new double[x.length];</span>
+<span class="fc bfc" id="L105" title="All 2 branches covered.">            for (int i = 0; i &lt; values.length; i++) {</span>
+<span class="fc" id="L106">                double value = raw.applyAsDouble(x[i]);</span>
+<span class="fc" id="L107">                low = Math.min(low, value);</span>
+<span class="fc" id="L108">                high = Math.max(high, value);</span>
+<span class="fc" id="L109">                values[i] = value;</span>
+            }
+<span class="fc" id="L111">            double origin = low * 0.5 + high * 0.5;</span>
+<span class="fc" id="L112">            double scale = Math.max(high - origin, origin - low);</span>
+<span class="pc bpc" id="L113" title="2 of 4 branches missed.">            if (!(scale &gt; 0 &amp;&amp; Double.isFinite(scale))) return null;</span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">            for (int i = 0; i &lt; values.length; i++) values[i] = (values[i] - origin) / scale;</span>
+<span class="fc" id="L115">            return new Axis(raw.subtract(ScientificFormula.literal(origin)).divide(ScientificFormula.literal(scale)), values);</span>
+        }
+    }
+
+<span class="fc" id="L119">    record Data(double[] y, double scale, double[][] controls, List&lt;ScientificFormula&gt; inputs) {</span>
+        static Data from(double[][] x, double[] y) {
+<span class="fc" id="L121">            var columns = new ArrayList&lt;double[]&gt;();</span>
+<span class="fc" id="L122">            var formulas = new ArrayList&lt;ScientificFormula&gt;();</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">            for (int i = 0; i &lt; x[0].length; i++) {</span>
+<span class="fc" id="L124">                Axis axis = Axis.from(ScientificFormula.input(i), x);</span>
+<span class="pc bpc" id="L125" title="1 of 2 branches missed.">                if (axis != null) {</span>
+<span class="fc" id="L126">                    columns.add(axis.values);</span>
+<span class="fc" id="L127">                    formulas.add(axis.formula);</span>
+                }
+            }
+<span class="fc" id="L130">            double scale = Arrays.stream(y).map(Math::abs).max().orElseThrow();</span>
+<span class="pc bpc" id="L131" title="1 of 2 branches missed.">            double[] scaled = scale &gt; 0 ? Arrays.stream(y).map(v -&gt; v / scale).toArray() : y.clone();</span>
+<span class="fc" id="L132">            return new Data(scaled, scale, columns.toArray(double[][]::new), List.copyOf(formulas));</span>
+        }
+
+        double[] detrend() {
+<span class="fc" id="L136">            return ResidualSpectrumSearch.profile(controls, y, new double[0]).residual();</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

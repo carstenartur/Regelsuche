@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ModulatedHarmonicFit.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ModulatedHarmonicFit.java</span></div><h1>ModulatedHarmonicFit.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.math.algorithms.scientific.ModulatedHarmonicSearch.Axis;
+import de.regelsuche.math.algorithms.scientific.ModulatedHarmonicSearch.Data;
+import java.util.Arrays;
+import java.util.List;
+
+/** Variable projection. At each nonlinear step refit background, sine and cosine in the
+ * original response. In the affine model both quadratures may depend on the controls. */
+final class ModulatedHarmonicFit {
+    private final double omega;
+    private final double rate;
+    private final int envelope;
+    private final double[][] columns;
+    private final ResidualSpectrumSearch.Fit fit;
+
+<span class="fc" id="L17">    private ModulatedHarmonicFit(Data data, Axis phase, double omega, int envelope, double rate) {</span>
+<span class="fc" id="L18">        this.omega = omega;</span>
+<span class="fc" id="L19">        this.rate = rate;</span>
+<span class="fc" id="L20">        this.envelope = envelope;</span>
+<span class="fc" id="L21">        int n = data.controls().length;</span>
+<span class="fc bfc" id="L22" title="All 2 branches covered.">        boolean affine = envelope &lt; 0;</span>
+<span class="fc bfc" id="L23" title="All 2 branches covered.">        columns = Arrays.copyOf(data.controls(), n + 2 + (affine ? 2 * n : 0));</span>
+<span class="fc bfc" id="L24" title="All 2 branches covered.">        for (int j = n; j &lt; columns.length; j++) columns[j] = new double[data.y().length];</span>
+<span class="fc bfc" id="L25" title="All 2 branches covered.">        for (int i = 0; i &lt; data.y().length; i++) {</span>
+<span class="fc" id="L26">            double angle = omega * phase.values()[i];</span>
+<span class="fc bfc" id="L27" title="All 2 branches covered.">            double amplitude = affine ? 1 : Math.exp(rate * data.controls()[envelope][i]);</span>
+<span class="fc" id="L28">            columns[n][i] = Math.sin(angle) * amplitude;</span>
+<span class="fc" id="L29">            columns[n + 1][i] = Math.cos(angle) * amplitude;</span>
+<span class="fc bfc" id="L30" title="All 2 branches covered.">            if (affine) {</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">                for (int j = 0; j &lt; n; j++) {</span>
+<span class="fc" id="L32">                    columns[n + 2 + 2 * j][i] = columns[n][i] * data.controls()[j][i];</span>
+<span class="fc" id="L33">                    columns[n + 3 + 2 * j][i] = columns[n + 1][i] * data.controls()[j][i];</span>
+                }
+            }
+        }
+<span class="fc" id="L37">        fit = ResidualSpectrumSearch.profile(columns, data.y(), new double[0]);</span>
+<span class="fc" id="L38">    }</span>
+
+    static ModulatedHarmonicFit start(Data data, Axis phase, double omega, double baseline) {
+<span class="pc bpc" id="L41" title="1 of 4 branches missed.">        if (!(omega &gt; 0 &amp;&amp; Double.isFinite(omega))) return null;</span>
+<span class="fc" id="L42">        var initial = new ModulatedHarmonicFit(data, phase, omega, -1, 0);</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">        return initial.error() &lt; 0.85 * baseline ? initial.refine(data, phase) : null;</span>
+    }
+
+    double error() {
+<span class="fc" id="L47">        return fit.sse();</span>
+    }
+
+    ModulatedHarmonicFit tryExponential(Data data, Axis phase) {
+<span class="fc" id="L51">        int n = data.controls().length;</span>
+<span class="fc" id="L52">        double[] slopes = fit.slopes();</span>
+<span class="fc" id="L53">        int strongest = -1;</span>
+<span class="fc" id="L54">        double strength = 0;</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">        for (int j = 0; j &lt; n; j++) {</span>
+<span class="fc" id="L56">            double magnitude = Math.hypot(slopes[n + 2 + 2 * j], slopes[n + 3 + 2 * j]);</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">            if (magnitude &gt; strength) {</span>
+<span class="fc" id="L58">                strongest = j;</span>
+<span class="fc" id="L59">                strength = magnitude;</span>
+            }
+        }
+<span class="pc bpc" id="L62" title="1 of 2 branches missed.">        if (strongest &lt; 0) return null;</span>
+<span class="fc" id="L63">        var alternative = new ModulatedHarmonicFit(data, phase, omega, strongest, 0).refine(data, phase);</span>
+<span class="fc bfc" id="L64" title="All 4 branches covered.">        return Math.abs(alternative.rate) &gt; 1e-6 &amp;&amp; alternative.error() &lt; error() ? alternative : null;</span>
+    }
+
+    private ModulatedHarmonicFit refine(Data data, Axis phase) {
+<span class="fc" id="L68">        var current = this;</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">        for (int step = 0; step &lt; 12; step++) {</span>
+<span class="fc" id="L70">            double[] delta = current.adjustment(data, phase);</span>
+<span class="fc" id="L71">            var next = current;</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">            for (double fraction = 1; fraction &gt;= 0.125; fraction *= 0.5) {</span>
+<span class="fc" id="L73">                double w = current.omega + fraction * delta[0];</span>
+<span class="fc" id="L74">                double k = current.rate + fraction * delta[1];</span>
+<span class="pc bpc" id="L75" title="3 of 10 branches missed.">                if (!(w &gt; 0 &amp;&amp; w &lt;= 17 * Math.PI &amp;&amp; Math.abs(k) &lt;= 8) || w == current.omega &amp;&amp; k == current.rate) continue;</span>
+<span class="fc" id="L76">                var candidate = new ModulatedHarmonicFit(data, phase, w, envelope, k);</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">                if (candidate.error() &lt; current.error()) {</span>
+<span class="fc" id="L78">                    next = candidate;</span>
+<span class="fc" id="L79">                    break;</span>
+                }
+            }
+<span class="fc bfc" id="L82" title="All 2 branches covered.">            if (next == current) break;</span>
+<span class="fc" id="L83">            current = next;</span>
+        }
+<span class="fc" id="L85">        return current;</span>
+    }
+
+    private double[] adjustment(Data data, Axis phase) {
+<span class="fc" id="L89">        int n = data.controls().length;</span>
+<span class="fc" id="L90">        double[] b = fit.slopes();</span>
+<span class="fc bfc" id="L91" title="All 2 branches covered.">        int derivatives = envelope &lt; 0 ? 1 : 2;</span>
+<span class="fc" id="L92">        int count = columns.length;</span>
+        // The QR solver mutates its columns, including the linear nuisance directions.
+<span class="fc" id="L94">        double[][] jacobian = new double[count + derivatives][];</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">        for (int j = 0; j &lt; count; j++) jacobian[j] = columns[j].clone();</span>
+<span class="fc bfc" id="L96" title="All 2 branches covered.">        for (int j = count; j &lt; jacobian.length; j++) jacobian[j] = new double[data.y().length];</span>
+<span class="fc bfc" id="L97" title="All 2 branches covered.">        for (int i = 0; i &lt; data.y().length; i++) {</span>
+<span class="fc" id="L98">            double sineScale = b[n];</span>
+<span class="fc" id="L99">            double cosineScale = b[n + 1];</span>
+<span class="fc bfc" id="L100" title="All 2 branches covered.">            if (envelope &lt; 0) {</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">                for (int j = 0; j &lt; n; j++) {</span>
+<span class="fc" id="L102">                    sineScale += b[n + 2 + 2 * j] * data.controls()[j][i];</span>
+<span class="fc" id="L103">                    cosineScale += b[n + 3 + 2 * j] * data.controls()[j][i];</span>
+                }
+            } else {
+<span class="fc" id="L106">                jacobian[count + 1][i] = data.controls()[envelope][i] * (sineScale * columns[n][i] + cosineScale * columns[n + 1][i]);</span>
+            }
+<span class="fc" id="L108">            jacobian[count][i] = phase.values()[i] * (sineScale * columns[n + 1][i] - cosineScale * columns[n][i]);</span>
+        }
+<span class="fc" id="L110">        double[] delta = CenteredLeastSquares.solve(jacobian, fit.residual().clone());</span>
+<span class="fc bfc" id="L111" title="All 2 branches covered.">        return new double[] {Math.clamp(delta[count], -1.5, 1.5), derivatives == 2 ? Math.clamp(delta[count + 1], -2, 2) : 0};</span>
+    }
+
+    void addModel(Data data, Axis phase, List&lt;EquationModel&gt; models) {
+<span class="fc" id="L115">        double[] b = Arrays.stream(fit.slopes()).map(v -&gt; v * data.scale()).toArray();</span>
+<span class="fc" id="L116">        double intercept = fit.intercept() * data.scale();</span>
+<span class="pc bpc" id="L117" title="2 of 4 branches missed.">        if (!Double.isFinite(intercept) || !Arrays.stream(b).allMatch(Double::isFinite)) return;</span>
+<span class="fc" id="L118">        int n = data.controls().length;</span>
+        // Normalized controls have magnitude at most one on the fitting rows. Remove only
+        // roundoff-scale contributions on those rows; the resulting tree is independently scored.
+<span class="fc" id="L121">        double floor = 8 * Math.ulp(data.scale());</span>
+<span class="pc bpc" id="L122" title="1 of 2 branches missed.">        double background = Math.abs(intercept) &lt;= floor ? 0 : intercept;</span>
+<span class="fc" id="L123">        var trend = ScientificFormula.literal(background);</span>
+<span class="pc bpc" id="L124" title="1 of 2 branches missed.">        var sina = ScientificFormula.literal(Math.abs(b[n]) &lt;= floor ? 0 : b[n]);</span>
+<span class="pc bpc" id="L125" title="1 of 2 branches missed.">        var cosa = ScientificFormula.literal(Math.abs(b[n + 1]) &lt;= floor ? 0 : b[n + 1]);</span>
+<span class="fc" id="L126">        int parameters = 4;</span>
+<span class="fc bfc" id="L127" title="All 2 branches covered.">        for (int j = 0; j &lt; n; j++) {</span>
+<span class="fc" id="L128">            var control = data.inputs().get(j);</span>
+<span class="fc bfc" id="L129" title="All 2 branches covered.">            if (Math.abs(b[j]) &gt; floor) {</span>
+<span class="fc" id="L130">                trend = trend.add(ScientificFormula.literal(b[j]).multiply(control));</span>
+<span class="fc" id="L131">                parameters++;</span>
+            }
+<span class="fc bfc" id="L133" title="All 4 branches covered.">            if (envelope &lt; 0 &amp;&amp; Math.abs(b[n + 2 + 2 * j]) &gt; floor) {</span>
+<span class="fc" id="L134">                sina = sina.add(ScientificFormula.literal(b[n + 2 + 2 * j]).multiply(control));</span>
+<span class="fc" id="L135">                parameters++;</span>
+            }
+<span class="fc bfc" id="L137" title="All 4 branches covered.">            if (envelope &lt; 0 &amp;&amp; Math.abs(b[n + 3 + 2 * j]) &gt; floor) {</span>
+<span class="fc" id="L138">                cosa = cosa.add(ScientificFormula.literal(b[n + 3 + 2 * j]).multiply(control));</span>
+<span class="fc" id="L139">                parameters++;</span>
+            }
+        }
+<span class="fc" id="L142">        var angle = ScientificFormula.literal(omega).multiply(phase.formula());</span>
+<span class="fc" id="L143">        var wave = sina.multiply(angle.sin()).add(cosa.multiply(angle.cos()));</span>
+<span class="fc bfc" id="L144" title="All 2 branches covered.">        if (envelope &gt;= 0) {</span>
+<span class="fc" id="L145">            wave = ScientificFormula.literal(rate).multiply(data.inputs().get(envelope)).exp().multiply(wave);</span>
+<span class="fc" id="L146">            parameters++;</span>
+        }
+<span class="fc" id="L148">        var formula = trend.add(wave);</span>
+<span class="fc" id="L149">        models.add(new EquationModel(&quot;modulated_harmonic&quot;, formula.expression(), 1 + formula.operationCount(), parameters, formula));</span>
+<span class="fc" id="L150">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

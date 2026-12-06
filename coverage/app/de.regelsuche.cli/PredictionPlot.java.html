@@ -1,0 +1,264 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>PredictionPlot.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">app</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.cli</a> &gt; <span class="el_source">PredictionPlot.java</span></div><h1>PredictionPlot.java</h1><pre class="source lang-java linenums">package de.regelsuche.cli;
+
+import java.awt.BasicStroke;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.FontMetrics;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.awt.geom.Path2D;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.io.PrintStream;
+import java.lang.reflect.InvocationTargetException;
+import java.nio.file.Path;
+import java.text.NumberFormat;
+import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.ToDoubleFunction;
+import javax.imageio.ImageIO;
+import javax.swing.JFrame;
+import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
+import javax.swing.Timer;
+
+/** Both display modes draw the same arrival-ordered window and keep the residual on its own scale. */
+final class PredictionPlot extends JPanel {
+    private static final long serialVersionUID = 1L;
+    private static final int WIDTH = 1060, HEIGHT = 700;
+<span class="fc" id="L35">    private static final Color INK = new Color(34, 48, 62), MUTED = new Color(81, 96, 110);</span>
+<span class="fc" id="L36">    private static final Color GRID = new Color(214, 223, 229), BACKGROUND = new Color(246, 248, 249);</span>
+<span class="fc" id="L37">    private static final Color MEASURED = new Color(8, 113, 94), MODEL = new Color(38, 82, 164), ERROR = new Color(154, 60, 66);</span>
+    private final String formula;
+<span class="fc" id="L39">    private transient List&lt;PredictionTrace.Point&gt; points = List.of();</span>
+<span class="fc" id="L40">    private String status = &quot;Warte auf Messdaten&quot;;</span>
+
+<span class="fc" id="L42">    private PredictionPlot(String formula) {</span>
+<span class="fc" id="L43">        this.formula = formula;</span>
+<span class="fc" id="L44">        setPreferredSize(new Dimension(WIDTH, HEIGHT));</span>
+<span class="fc" id="L45">        getAccessibleContext().setAccessibleName(&quot;Messwerte, Modellvorhersage und Residuum&quot;);</span>
+<span class="fc" id="L46">        setToolTipText(formula);</span>
+<span class="fc" id="L47">    }</span>
+
+    @FunctionalInterface interface InputTask { void read() throws IOException; }
+
+    static int show(String formula, PredictionTrace trace, InputTask task, PrintStream out) throws IOException {
+<span class="nc" id="L52">        var done = new CountDownLatch(1);</span>
+<span class="nc" id="L53">        var status = new AtomicReference&lt;&gt;(&quot;Live&quot;);</span>
+<span class="nc" id="L54">        var error = new AtomicReference&lt;String&gt;();</span>
+<span class="nc" id="L55">        Thread reader = Thread.ofVirtual().unstarted(() -&gt; {</span>
+            try {
+<span class="nc" id="L57">                task.read();</span>
+<span class="nc" id="L58">                status.set(&quot;Strom beendet&quot;);</span>
+<span class="nc" id="L59">            } catch (IOException | IllegalArgumentException ex) {</span>
+<span class="nc bnc" id="L60" title="All 2 branches missed.">                if (!Thread.currentThread().isInterrupted()) {</span>
+<span class="nc" id="L61">                    error.set(ex.getMessage());</span>
+<span class="nc" id="L62">                    status.set(&quot;Eingabefehler&quot;);</span>
+<span class="nc" id="L63">                    out.println(&quot;Messdatenmonitor: &quot; + ex.getMessage());</span>
+                }
+<span class="nc" id="L65">            }</span>
+<span class="nc" id="L66">        });</span>
+        try {
+<span class="nc" id="L68">            SwingUtilities.invokeAndWait(() -&gt; {</span>
+<span class="nc" id="L69">                var frame = new JFrame(&quot;Messdatenmonitor · Regelsuche&quot;);</span>
+<span class="nc" id="L70">                var panel = new PredictionPlot(formula);</span>
+<span class="nc" id="L71">                frame.setContentPane(panel);</span>
+<span class="nc" id="L72">                frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);</span>
+<span class="nc" id="L73">                frame.pack();</span>
+<span class="nc" id="L74">                frame.setMinimumSize(new Dimension(560, 480));</span>
+<span class="nc" id="L75">                frame.setLocationByPlatform(true);</span>
+<span class="nc" id="L76">                var timer = new Timer(100, event -&gt; {</span>
+<span class="nc bnc" id="L77" title="All 4 branches missed.">                    if (trace.count() != panel.lastNumber() || !status.get().equals(panel.status)) {</span>
+<span class="nc" id="L78">                        panel.updateWindow(trace.snapshot(), status.get());</span>
+<span class="nc" id="L79">                        panel.repaint();</span>
+                    }
+<span class="nc" id="L81">                });</span>
+<span class="nc" id="L82">                frame.addWindowListener(new WindowAdapter() {</span>
+                    @Override public void windowClosed(WindowEvent event) {
+<span class="nc" id="L84">                        timer.stop();</span>
+<span class="nc" id="L85">                        reader.interrupt();</span>
+<span class="nc" id="L86">                        done.countDown();</span>
+<span class="nc" id="L87">                    }</span>
+                });
+<span class="nc" id="L89">                reader.start();</span>
+<span class="nc" id="L90">                timer.start();</span>
+<span class="nc" id="L91">                frame.setVisible(true);</span>
+<span class="nc" id="L92">            });</span>
+<span class="nc" id="L93">            done.await();</span>
+<span class="nc" id="L94">        } catch (InterruptedException ex) {</span>
+<span class="nc" id="L95">            Thread.currentThread().interrupt();</span>
+<span class="nc" id="L96">            throw new IOException(&quot;Fenster unterbrochen.&quot;, ex);</span>
+<span class="nc" id="L97">        } catch (InvocationTargetException ex) {</span>
+<span class="nc" id="L98">            throw new IOException(&quot;Fenster konnte nicht geöffnet werden.&quot;, ex.getCause());</span>
+<span class="nc" id="L99">        }</span>
+<span class="nc bnc" id="L100" title="All 2 branches missed.">        return error.get() == null ? 0 : 1;</span>
+    }
+
+    static void write(Path path, String formula, PredictionTrace trace) throws IOException {
+<span class="fc" id="L104">        var panel = new PredictionPlot(formula);</span>
+<span class="fc" id="L105">        panel.updateWindow(trace.snapshot(), &quot;Strom beendet&quot;);</span>
+<span class="fc" id="L106">        panel.setSize(WIDTH, HEIGHT);</span>
+<span class="fc" id="L107">        var image = new BufferedImage(WIDTH, HEIGHT, BufferedImage.TYPE_INT_RGB);</span>
+<span class="fc" id="L108">        var g = image.createGraphics();</span>
+        try {
+<span class="fc" id="L110">            panel.paint(g);</span>
+        } finally {
+<span class="fc" id="L112">            g.dispose();</span>
+        }
+<span class="fc" id="L114">        try (var output = java.nio.file.Files.newOutputStream(path)) {</span>
+<span class="fc" id="L115">            ImageIO.write(image, &quot;png&quot;, output);</span>
+        }
+<span class="fc" id="L117">    }</span>
+
+<span class="pc bpc" id="L119" title="1 of 2 branches missed.">    private long lastNumber() { return points.isEmpty() ? 0 : points.getLast().number(); }</span>
+
+    private void updateWindow(List&lt;PredictionTrace.Point&gt; snapshot, String state) {
+<span class="fc" id="L122">        points = snapshot;</span>
+<span class="fc" id="L123">        status = state;</span>
+<span class="fc" id="L124">        String description = state + &quot;. &quot; + formula;</span>
+<span class="pc bpc" id="L125" title="1 of 2 branches missed.">        if (!points.isEmpty()) {</span>
+<span class="fc" id="L126">            var p = points.getLast();</span>
+<span class="fc" id="L127">            description += &quot;. Messpunkt &quot; + p.number() + &quot;, Messwert &quot; + p.observed() + &quot;, Modell &quot;</span>
+<span class="fc" id="L128">                    + p.predicted() + &quot;, Residuum &quot; + p.residual();</span>
+        }
+<span class="fc" id="L130">        getAccessibleContext().setAccessibleDescription(description);</span>
+<span class="fc" id="L131">    }</span>
+
+    @Override protected void paintComponent(Graphics graphics) {
+<span class="fc" id="L134">        super.paintComponent(graphics);</span>
+<span class="fc" id="L135">        var g = (Graphics2D) graphics.create();</span>
+        try {
+<span class="fc" id="L137">            int width = getWidth(), height = getHeight();</span>
+<span class="fc" id="L138">            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);</span>
+<span class="fc" id="L139">            g.setColor(BACKGROUND);</span>
+<span class="fc" id="L140">            g.fillRect(0, 0, width, height);</span>
+<span class="fc" id="L141">            g.setColor(INK);</span>
+<span class="fc" id="L142">            font(g, Font.BOLD, 25);</span>
+<span class="fc" id="L143">            g.drawString(&quot;Messung und Modell&quot;, 26, 41);</span>
+<span class="fc" id="L144">            font(g, Font.PLAIN, 13);</span>
+<span class="fc" id="L145">            g.setColor(MUTED);</span>
+<span class="fc" id="L146">            int statusWidth = g.getFontMetrics().stringWidth(status);</span>
+<span class="fc" id="L147">            g.drawString(status, width - 26 - statusWidth, 37);</span>
+<span class="fc" id="L148">            String label = &quot;Formel   &quot; + formula;</span>
+<span class="fc" id="L149">            g.drawString(fitLabel(label, g.getFontMetrics(), width - 52), 26, 64);</span>
+
+<span class="fc" id="L151">            var values = new Range();</span>
+<span class="fc" id="L152">            double errorLimit = 0;</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">            for (var p : points) {</span>
+<span class="fc" id="L154">                values.include(p.observed());</span>
+<span class="fc" id="L155">                values.include(p.predicted());</span>
+<span class="pc bpc" id="L156" title="1 of 2 branches missed.">                if (Double.isFinite(p.residual())) errorLimit = Math.max(errorLimit, Math.abs(p.residual()));</span>
+<span class="fc" id="L157">            }</span>
+<span class="fc" id="L158">            var residual = new Range();</span>
+<span class="fc" id="L159">            residual.include(-errorLimit);</span>
+<span class="fc" id="L160">            residual.include(errorLimit);</span>
+<span class="fc" id="L161">            int row = (height - 120) / 3;</span>
+<span class="fc" id="L162">            band(g, 84, row, width, &quot;Messwerte&quot;, MEASURED, values, PredictionTrace.Point::observed);</span>
+<span class="fc" id="L163">            band(g, 84 + row, row, width, &quot;Modellvorhersage&quot;, MODEL, values, PredictionTrace.Point::predicted);</span>
+<span class="fc" id="L164">            band(g, 84 + 2 * row, row, width, &quot;Residuum  ·  Messwert − Modell&quot;, ERROR, residual, PredictionTrace.Point::residual);</span>
+<span class="fc" id="L165">            font(g, Font.PLAIN, 12);</span>
+<span class="fc" id="L166">            g.setColor(MUTED);</span>
+<span class="fc" id="L167">            String axis = &quot;Messpunkt in Eingangsreihenfolge&quot;;</span>
+<span class="fc" id="L168">            g.drawString(axis, (width - g.getFontMetrics().stringWidth(axis)) / 2, height - 13);</span>
+<span class="pc bpc" id="L169" title="1 of 2 branches missed.">            if (!points.isEmpty()) {</span>
+<span class="fc" id="L170">                g.drawString(Long.toString(points.getFirst().number()), 100, height - 13);</span>
+<span class="fc" id="L171">                String last = Long.toString(lastNumber());</span>
+<span class="fc" id="L172">                g.drawString(last, width - 40 - g.getFontMetrics().stringWidth(last), height - 13);</span>
+            }
+        } finally {
+<span class="fc" id="L175">            g.dispose();</span>
+        }
+<span class="fc" id="L177">    }</span>
+
+    private void band(Graphics2D g, int y, int height, int width, String title, Color color,
+                      Range range, ToDoubleFunction&lt;PredictionTrace.Point&gt; value) {
+<span class="fc" id="L181">        int left = 100, right = width - 40, top = y + 32, bottom = y + height - 14;</span>
+<span class="fc" id="L182">        g.setColor(Color.WHITE);</span>
+<span class="fc" id="L183">        g.fillRoundRect(18, y, width - 36, height - 5, 12, 12);</span>
+<span class="fc" id="L184">        g.setColor(color);</span>
+<span class="fc" id="L185">        font(g, Font.BOLD, 14);</span>
+<span class="fc" id="L186">        g.drawString(title, 31, y + 22);</span>
+<span class="pc bpc" id="L187" title="1 of 2 branches missed.">        if (points.isEmpty()) return;</span>
+<span class="fc" id="L188">        font(g, Font.PLAIN, 11);</span>
+<span class="fc" id="L189">        g.setStroke(new BasicStroke(1f));</span>
+<span class="fc bfc" id="L190" title="All 2 branches covered.">        for (int i = 0; i &lt; 3; i++) {</span>
+<span class="fc" id="L191">            double fraction = i * .5;</span>
+<span class="fc" id="L192">            int level = (int) Math.round(bottom - fraction * (bottom - top));</span>
+<span class="fc" id="L193">            g.setColor(GRID);</span>
+<span class="fc" id="L194">            g.drawLine(left, level, right, level);</span>
+<span class="pc bpc" id="L195" title="3 of 4 branches missed.">            if (range.min != range.max || i == 1) {</span>
+<span class="fc" id="L196">                g.setColor(MUTED);</span>
+<span class="fc" id="L197">                String tick = tick(range.min * (1 - fraction) + range.max * fraction);</span>
+<span class="fc" id="L198">                g.drawString(tick, left - 9 - g.getFontMetrics().stringWidth(tick), level + 4);</span>
+            }
+        }
+<span class="fc" id="L201">        g.setColor(color);</span>
+<span class="fc" id="L202">        g.setStroke(new BasicStroke(1.7f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));</span>
+<span class="fc" id="L203">        var path = new Path2D.Double();</span>
+<span class="fc" id="L204">        boolean connected = false;</span>
+<span class="fc" id="L205">        int size = points.size();</span>
+<span class="fc bfc" id="L206" title="All 2 branches covered.">        for (int i = 0; i &lt; size; i++) {</span>
+<span class="fc" id="L207">            double v = value.applyAsDouble(points.get(i));</span>
+<span class="pc bpc" id="L208" title="1 of 2 branches missed.">            if (!Double.isFinite(v)) {</span>
+<span class="nc" id="L209">                connected = false;</span>
+<span class="nc" id="L210">                continue;</span>
+            }
+<span class="pc bpc" id="L212" title="1 of 2 branches missed.">            double x = size == 1 ? (left + right) * .5 : left + (double) i * (right - left) / (size - 1);</span>
+<span class="fc" id="L213">            double pixel = top + (1 - range.position(v)) * (bottom - top);</span>
+<span class="fc bfc" id="L214" title="All 2 branches covered.">            if (connected) path.lineTo(x, pixel);</span>
+<span class="fc" id="L215">            else path.moveTo(x, pixel);</span>
+<span class="pc bpc" id="L216" title="1 of 4 branches missed.">            if (!connected || size &lt;= 120) g.fillOval((int) Math.round(x) - 2, (int) Math.round(pixel) - 2, 4, 4);</span>
+<span class="fc" id="L217">            connected = true;</span>
+        }
+<span class="fc" id="L219">        g.draw(path);</span>
+<span class="fc" id="L220">    }</span>
+
+    static String fitLabel(String label, FontMetrics metrics, int width) {
+<span class="fc bfc" id="L223" title="All 2 branches covered.">        if (metrics.stringWidth(label) &lt;= width) return label;</span>
+<span class="fc" id="L224">        String ellipsis = &quot;…&quot;;</span>
+<span class="fc" id="L225">        int available = width - metrics.stringWidth(ellipsis);</span>
+<span class="fc bfc" id="L226" title="All 2 branches covered.">        if (available &lt; 0) return &quot;&quot;;</span>
+<span class="fc" id="L227">        int left = 0, right = label.codePointCount(0, label.length());</span>
+<span class="fc bfc" id="L228" title="All 2 branches covered.">        while (left &lt; right) {</span>
+<span class="fc" id="L229">            int middle = (left + right + 1) &gt;&gt;&gt; 1;</span>
+<span class="fc" id="L230">            int end = label.offsetByCodePoints(0, middle);</span>
+<span class="fc bfc" id="L231" title="All 2 branches covered.">            if (metrics.stringWidth(label.substring(0, end)) &lt;= available) left = middle;</span>
+<span class="fc" id="L232">            else right = middle - 1;</span>
+<span class="fc" id="L233">        }</span>
+<span class="fc" id="L234">        return label.substring(0, label.offsetByCodePoints(0, left)).stripTrailing() + ellipsis;</span>
+    }
+
+    private static void font(Graphics2D g, int style, int size) {
+<span class="fc" id="L238">        g.setFont(new Font(Font.SANS_SERIF, style, size));</span>
+<span class="fc" id="L239">    }</span>
+
+    private static String tick(double value) {
+<span class="fc" id="L242">        double abs = Math.abs(value);</span>
+<span class="pc bpc" id="L243" title="2 of 6 branches missed.">        if (abs != 0 &amp;&amp; (abs &lt; .001 || abs &gt;= 100000)) return String.format(Locale.GERMANY, &quot;%.2e&quot;, value);</span>
+<span class="fc" id="L244">        return NumberFormat.getNumberInstance(Locale.GERMANY).format(value);</span>
+    }
+
+<span class="fc" id="L247">    private static final class Range {</span>
+<span class="fc" id="L248">        double min = Double.POSITIVE_INFINITY, max = Double.NEGATIVE_INFINITY;</span>
+
+        void include(double v) {
+<span class="pc bpc" id="L251" title="1 of 2 branches missed.">            if (Double.isFinite(v)) {</span>
+<span class="fc" id="L252">                min = Math.min(min, v);</span>
+<span class="fc" id="L253">                max = Math.max(max, v);</span>
+            }
+<span class="fc" id="L255">        }</span>
+
+        double position(double v) {
+<span class="pc bpc" id="L258" title="1 of 2 branches missed.">            if (min == max) return .5;</span>
+<span class="fc" id="L259">            double span = max - min;</span>
+<span class="pc bpc" id="L260" title="1 of 2 branches missed.">            return Double.isFinite(span) ? (v - min) / span : (v * .5 - min * .5) / (max * .5 - min * .5);</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

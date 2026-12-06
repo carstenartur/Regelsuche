@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>JointSpectrum.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">JointSpectrum.java</span></div><h1>JointSpectrum.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+
+/** Frequency starts from the windowed fit residual. The input coordinate spans [-1, 1]. */
+final class JointSpectrum {
+    private static final int MAX_GRID_INTERVALS = 8192;
+    private static final int MAX_IRREGULAR_CYCLES = 96;
+
+    private JointSpectrum() {}
+
+<span class="fc" id="L15">    private record Spectrum(double[] power, double angularStep) {}</span>
+<span class="fc" id="L16">    record Peak(double frequency, double power) {}</span>
+
+    static double maximumFrequency(int rows, int intervals) {
+<span class="fc bfc" id="L19" title="All 2 branches covered.">        return Math.PI * (intervals &gt; 0 ? intervals * .5 : Math.min(MAX_IRREGULAR_CYCLES, rows * .25));</span>
+    }
+
+    static List&lt;Peak&gt; peaks(double[] z, double[] residual, int intervals) {
+<span class="fc" id="L23">        double[] windowed = new double[z.length];</span>
+<span class="fc" id="L24">        double energy = 0;</span>
+<span class="fc bfc" id="L25" title="All 2 branches covered.">        for (int i = 0; i &lt; z.length; i++) {</span>
+            // The cosine window is zero at -1 and 1 and suppresses distant side lobes.
+<span class="fc" id="L27">            windowed[i] = .5 * (1 + Math.cos(Math.PI * z[i])) * residual[i];</span>
+<span class="fc" id="L28">            energy += windowed[i] * windowed[i];</span>
+        }
+<span class="pc bpc" id="L30" title="1 of 2 branches missed.">        if (!(energy &gt; 0)) return List.of();</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">        Spectrum spectrum = intervals &gt; 0 ? regular(z, windowed, intervals) : irregular(z, windowed);</span>
+<span class="fc" id="L32">        double[] power = spectrum.power;</span>
+<span class="fc" id="L33">        var peaks = new ArrayList&lt;Peak&gt;();</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">        for (int bin = 1; bin + 1 &lt; power.length; bin++) {</span>
+<span class="fc" id="L35">            double frequency = bin * spectrum.angularStep;</span>
+<span class="fc bfc" id="L36" title="All 6 branches covered.">            if (frequency &gt;= 1.25 * Math.PI &amp;&amp; power[bin] &gt; power[bin - 1] &amp;&amp; power[bin] &gt;= power[bin + 1]) {</span>
+<span class="fc" id="L37">                peaks.add(new Peak(frequency, power[bin]));</span>
+            }
+        }
+<span class="fc" id="L40">        peaks.sort(Comparator.comparingDouble(Peak::power).reversed());</span>
+        // Omit a broad scan when even its strongest line is at the scale of periodogram noise.
+<span class="pc bpc" id="L42" title="2 of 4 branches missed.">        if (peaks.isEmpty() || peaks.getFirst().power &lt; 1.5 * Math.log(power.length) * energy) return List.of();</span>
+<span class="fc" id="L43">        double floor = Math.max(energy, .001 * peaks.getFirst().power);</span>
+<span class="fc bfc" id="L44" title="All 2 branches covered.">        return peaks.stream().filter(p -&gt; p.power &gt;= floor).limit(5).toList();</span>
+    }
+
+    /** Ignore small residuals at crossings and average repeat measurements at one coordinate. */
+    static boolean repeatedOscillation(double[] z, double[] residual, double residualSse) {
+<span class="fc" id="L49">        Integer[] order = java.util.stream.IntStream.range(0, z.length).boxed().toArray(Integer[]::new);</span>
+<span class="fc" id="L50">        Arrays.sort(order, Comparator.comparingDouble(i -&gt; z[i]));</span>
+<span class="fc" id="L51">        double threshold = .25 * Math.sqrt(residualSse / z.length);</span>
+<span class="fc" id="L52">        int lastSign = 0, changes = 0;</span>
+<span class="pc bpc" id="L53" title="1 of 2 branches missed.">        for (int i = 0; i &lt; order.length;) {</span>
+<span class="fc" id="L54">            int end = i + 1;</span>
+<span class="fc" id="L55">            double sum = residual[order[i]];</span>
+<span class="pc bpc" id="L56" title="2 of 4 branches missed.">            while (end &lt; order.length &amp;&amp; z[order[end]] == z[order[i]]) sum += residual[order[end++]];</span>
+<span class="fc" id="L57">            double average = sum / (end - i);</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">            if (Math.abs(average) &gt; threshold) {</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">                int sign = average &gt; 0 ? 1 : -1;</span>
+<span class="fc bfc" id="L60" title="All 6 branches covered.">                if (lastSign != 0 &amp;&amp; sign != lastSign &amp;&amp; ++changes &gt;= 4) return true;</span>
+<span class="fc" id="L61">                lastSign = sign;</span>
+            }
+<span class="fc" id="L63">            i = end;</span>
+<span class="fc" id="L64">        }</span>
+<span class="nc" id="L65">        return false;</span>
+    }
+
+    /** Detect integer lattice positions; missing observations need not be consecutive or evenly distributed. */
+    static int latticeIntervals(double[] z) {
+<span class="fc" id="L70">        double[] sorted = z.clone();</span>
+<span class="fc" id="L71">        Arrays.sort(sorted);</span>
+<span class="fc" id="L72">        double gap = Double.POSITIVE_INFINITY;</span>
+<span class="fc bfc" id="L73" title="All 2 branches covered.">        for (int i = 1; i &lt; sorted.length; i++) {</span>
+<span class="fc" id="L74">            double delta = sorted[i] - sorted[i - 1];</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">            if (delta &gt; 0) gap = Math.min(gap, delta);</span>
+        }
+<span class="fc" id="L77">        double span = sorted[sorted.length - 1] - sorted[0];</span>
+<span class="fc" id="L78">        long count = Math.round(span / gap);</span>
+<span class="pc bpc" id="L79" title="1 of 4 branches missed.">        if (count &lt; 2 || count &gt; MAX_GRID_INTERVALS) return 0;</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">        for (double value : sorted) {</span>
+<span class="fc" id="L81">            double index = (value - sorted[0]) / span * count;</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">            if (Math.abs(index - Math.rint(index)) &gt; 1e-6) return 0;</span>
+        }
+<span class="fc" id="L84">        return (int) count;</span>
+    }
+
+    private static Spectrum regular(double[] z, double[] windowed, int intervals) {
+        // Zero padding only interpolates the periodogram for starting estimates. Missing rows
+        // retain their actual grid indices and zero weights. Final fits use observed rows only.
+<span class="fc" id="L90">        int length = Integer.highestOneBit(2 * intervals) &lt;&lt; 1;</span>
+<span class="fc" id="L91">        double[] real = new double[length];</span>
+<span class="fc" id="L92">        double[] imaginary = new double[length];</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">        for (int i = 0; i &lt; z.length; i++) real[(int) Math.round((z[i] + 1) * .5 * intervals)] += windowed[i];</span>
+<span class="fc" id="L94">        transform(real, imaginary);</span>
+<span class="fc" id="L95">        double[] power = new double[length / 2 + 1];</span>
+<span class="fc bfc" id="L96" title="All 2 branches covered.">        for (int i = 0; i &lt; power.length; i++) power[i] = real[i] * real[i] + imaginary[i] * imaginary[i];</span>
+<span class="fc" id="L97">        return new Spectrum(power, Math.PI * intervals / length);</span>
+    }
+
+    /** In-place radix-two forward FFT. */
+    private static void transform(double[] real, double[] imaginary) {
+<span class="fc" id="L102">        int n = real.length;</span>
+<span class="fc bfc" id="L103" title="All 2 branches covered.">        for (int i = 1, j = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L104">            int bit = n &gt;&gt;&gt; 1;</span>
+<span class="fc bfc" id="L105" title="All 2 branches covered.">            while ((j &amp; bit) != 0) {</span>
+<span class="fc" id="L106">                j ^= bit;</span>
+<span class="fc" id="L107">                bit &gt;&gt;&gt;= 1;</span>
+            }
+<span class="fc" id="L109">            j ^= bit;</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">            if (i &lt; j) {</span>
+<span class="fc" id="L111">                double swap = real[i];</span>
+<span class="fc" id="L112">                real[i] = real[j];</span>
+<span class="fc" id="L113">                real[j] = swap;</span>
+            }
+        }
+<span class="fc bfc" id="L116" title="All 2 branches covered.">        for (int size = 2; size &lt;= n; size &lt;&lt;= 1) {</span>
+<span class="fc" id="L117">            int half = size / 2;</span>
+<span class="fc" id="L118">            double rotation = -2 * Math.PI / size;</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">            for (int k = 0; k &lt; half; k++) {</span>
+<span class="fc" id="L120">                double c = Math.cos(rotation * k), s = Math.sin(rotation * k);</span>
+<span class="fc bfc" id="L121" title="All 2 branches covered.">                for (int i = k; i &lt; n; i += size) {</span>
+<span class="fc" id="L122">                    int j = i + half;</span>
+<span class="fc" id="L123">                    double re = c * real[j] - s * imaginary[j], im = s * real[j] + c * imaginary[j];</span>
+<span class="fc" id="L124">                    real[j] = real[i] - re;</span>
+<span class="fc" id="L125">                    imaginary[j] = imaginary[i] - im;</span>
+<span class="fc" id="L126">                    real[i] += re;</span>
+<span class="fc" id="L127">                    imaginary[i] += im;</span>
+                }
+            }
+        }
+<span class="fc" id="L131">    }</span>
+
+    private static Spectrum irregular(double[] z, double[] windowed) {
+        // Nonuniform Fourier projection at the true times. Increment the phasor between
+        // neighboring trial frequencies rather than binning or interpolating the observations.
+<span class="fc" id="L136">        double step = Math.PI / 4;</span>
+<span class="fc" id="L137">        int bins = Math.min(MAX_IRREGULAR_CYCLES * 4, z.length) + 1;</span>
+<span class="fc" id="L138">        double[] re = new double[bins], im = new double[bins];</span>
+<span class="fc bfc" id="L139" title="All 2 branches covered.">        for (int i = 0; i &lt; z.length; i++) {</span>
+<span class="fc" id="L140">            double c = Math.cos(step * z[i]), s = Math.sin(step * z[i]);</span>
+<span class="fc" id="L141">            double wr = windowed[i], wi = 0;</span>
+<span class="fc bfc" id="L142" title="All 2 branches covered.">            for (int k = 1; k &lt; bins; k++) {</span>
+<span class="fc" id="L143">                double next = wr * c - wi * s;</span>
+<span class="fc" id="L144">                wi = wr * s + wi * c;</span>
+<span class="fc" id="L145">                wr = next;</span>
+<span class="fc" id="L146">                re[k] += wr;</span>
+<span class="fc" id="L147">                im[k] += wi;</span>
+            }
+        }
+<span class="fc" id="L150">        double[] power = new double[bins];</span>
+<span class="fc bfc" id="L151" title="All 2 branches covered.">        for (int i = 0; i &lt; bins; i++) power[i] = re[i] * re[i] + im[i] * im[i];</span>
+<span class="fc" id="L152">        return new Spectrum(power, step);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

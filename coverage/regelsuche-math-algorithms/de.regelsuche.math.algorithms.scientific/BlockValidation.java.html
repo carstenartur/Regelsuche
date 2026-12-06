@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>BlockValidation.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">BlockValidation.java</span></div><h1>BlockValidation.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+
+/**
+ * Evidence on complete, caller-specified validation blocks for one frozen equation.
+ * Within each block the score averages the largest ceil(sqrt(n)) symmetric relative errors,
+ * |prediction-target| / max(|prediction|, |target|), with zero error when both are zero.
+ */
+public record BlockValidation(RankedEquation equation, List&lt;BlockError&gt; blocks) {
+<span class="fc" id="L17">    public BlockValidation {</span>
+<span class="fc" id="L18">        Objects.requireNonNull(equation, &quot;equation&quot;);</span>
+<span class="fc" id="L19">        blocks = List.copyOf(blocks);</span>
+<span class="pc bpc" id="L20" title="1 of 2 branches missed.">        if (blocks.isEmpty()) throw new IllegalArgumentException(&quot;at least one validation block is required&quot;);</span>
+<span class="fc" id="L21">    }</span>
+
+    /** Relative tail error in one condition or time interval. */
+<span class="fc" id="L24">    public record BlockError(long blockId, int rows, double relativeTailError) {}</span>
+
+    public double worstRelativeTailError() {
+<span class="fc" id="L27">        return blocks.stream().mapToDouble(BlockError::relativeTailError).max().orElseThrow();</span>
+    }
+
+    /**
+     * Selects by the worst relative tail error across the original two discovery holdouts and all
+     * additional blocks. Entries without the original relative evidence cannot be compared.
+     * For scores equal within the roundoff floor, ties follow the order of the supplied validations.
+     */
+    public static Optional&lt;BlockValidation&gt; selectIncludingDiscovery(List&lt;BlockValidation&gt; validations) {
+<span class="fc" id="L36">        return validations.stream().filter(v -&gt; Double.isFinite(v.combinedError()))</span>
+<span class="fc" id="L37">                .min(Comparator.comparingDouble(v -&gt; Math.max(32 * Math.ulp(1.0), v.combinedError())));</span>
+    }
+
+    private double combinedError() {
+<span class="fc" id="L41">        return Math.max(worstRelativeTailError(), Math.max(equation.interiorRelativeTailError(),</span>
+<span class="fc" id="L42">                equation.edgeRelativeTailError()));</span>
+    }
+
+    static List&lt;BlockValidation&gt; rank(EquationSearchResult result, double[][] inputs, double[] targets, long[] blockIds) {
+<span class="fc" id="L46">        Objects.requireNonNull(inputs, &quot;inputs&quot;);</span>
+<span class="fc" id="L47">        Objects.requireNonNull(targets, &quot;targets&quot;);</span>
+<span class="fc" id="L48">        Objects.requireNonNull(blockIds, &quot;blockIds&quot;);</span>
+<span class="pc bpc" id="L49" title="2 of 6 branches missed.">        if (inputs.length == 0 || inputs.length != targets.length || inputs.length != blockIds.length) {</span>
+<span class="fc" id="L50">            throw new IllegalArgumentException(&quot;one target and block ID per nonempty validation row are required&quot;);</span>
+        }
+<span class="fc" id="L52">        var groups = new LinkedHashMap&lt;Long, List&lt;Integer&gt;&gt;();</span>
+<span class="fc bfc" id="L53" title="All 2 branches covered.">        for (int i = 0; i &lt; inputs.length; i++) {</span>
+<span class="pc bpc" id="L54" title="2 of 4 branches missed.">            if (inputs[i] == null || inputs[i].length != result.featureCount()</span>
+<span class="pc bpc" id="L55" title="2 of 4 branches missed.">                    || !Arrays.stream(inputs[i]).allMatch(Double::isFinite) || !Double.isFinite(targets[i])) {</span>
+<span class="nc" id="L56">                throw new IllegalArgumentException(&quot;invalid validation observation at index &quot; + i);</span>
+            }
+<span class="fc" id="L58">            groups.computeIfAbsent(blockIds[i], ignored -&gt; new ArrayList&lt;&gt;()).add(i);</span>
+        }
+<span class="fc" id="L60">        var ranking = new ArrayList&lt;BlockValidation&gt;();</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">        for (var equation : result.ranked()) {</span>
+<span class="fc" id="L62">            var errors = new ArrayList&lt;BlockError&gt;(groups.size());</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">            for (var group : groups.entrySet()) {</span>
+<span class="fc" id="L64">                double score = scoreBlock(equation.model(), inputs, targets, group.getValue());</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">                if (!Double.isFinite(score)) break;</span>
+<span class="fc" id="L66">                errors.add(new BlockError(group.getKey(), group.getValue().size(), score));</span>
+<span class="fc" id="L67">            }</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">            if (errors.size() == groups.size()) ranking.add(new BlockValidation(equation, errors));</span>
+<span class="fc" id="L69">        }</span>
+        // The stable sort preserves the training ranking in numerical ties.
+<span class="fc" id="L71">        ranking.sort(Comparator.comparingDouble(v -&gt; Math.max(32 * Math.ulp(1.0), v.worstRelativeTailError())));</span>
+<span class="fc" id="L72">        return List.copyOf(ranking);</span>
+    }
+
+    private static double scoreBlock(EquationModel model, double[][] inputs, double[] targets, List&lt;Integer&gt; rows) {
+<span class="fc" id="L76">        double[] errors = new double[rows.size()];</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">        for (int i = 0; i &lt; rows.size(); i++) {</span>
+<span class="fc" id="L78">            int row = rows.get(i);</span>
+<span class="fc" id="L79">            double prediction = model.predict(inputs[row]);</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">            if (!Double.isFinite(prediction)) return Double.NaN;</span>
+<span class="fc" id="L81">            errors[i] = ModelValidation.relativeDiscrepancy(prediction, targets[row]);</span>
+        }
+<span class="fc" id="L83">        return ModelValidation.relativeTail(errors);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -172,9 +172,18 @@ not change which tasks, assertions or artifact contracts are executed.
 
 ## Context-debt trend baseline
 
+### Qualified joint spectral discovery before the measurement monitor (2026-12-06)
+
+Merged PR #1491 supplied the active reference of **1,015,035** estimated context tokens.
+Its original comparison passed with an increase of **12,280**. The original PR #1492
+report measured **1,017,855**. Relative to this independently accepted predecessor the
+increase was **2,820** under the existing **15,000** allowance. The [source identity,
+original reports and native replays](../ai-knowledge/baseline-history/2026-12-06-joint-spectral-06ff8d26/README.md)
+distinguish the qualified PR tree and the subsequent merge into a newer main.
+
 ### Accepted scientific equation search before incremental expansion (2026-12-05)
 
-The independently qualified head of merged PR #1483 supplied the current
+The independently qualified head of merged PR #1483 supplied the
 reference of **1,002,755** estimated context tokens. Its original check passed
 the preceding **990,470**-token reference with an increase of **12,285**.
 The projected reference and the original CI artifact share the accepted source
