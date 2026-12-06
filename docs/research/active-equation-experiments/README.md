@@ -128,3 +128,7 @@ python scripts/discover_physics/confirmation_study.py ORIGINAL_FIXED FRESH_FIXED
     target/physics-two target/physics-two.tsv \
     --two-confirmation-replication target/physics-fixed-replication
 ```
+
+## Form des zusätzlichen Hintergrundfelds
+
+Eine separate Anpassung auf denselben gekauften Bändern prüft, ob die sichtbare Wolkenform das radiale Schwerpunktfeld verbessern kann. Bei sechs historischen und zwei neuen Starts stieg der externe Bahnenfehler in 63 von 64 gepaarten Bewertungen. Beide verlorenen Treffer liegen auf dem neuen Seed 43391. [Hypothese, Kosten, Einzelwerte und Reproduktion](cloud-field/README.md)

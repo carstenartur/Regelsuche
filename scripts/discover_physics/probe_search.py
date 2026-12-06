@@ -46,8 +46,11 @@ class ProbeLaw:
     def acceleration(self, positions):
         return fields(positions, self.probes, self.exponent, self.length) @ self.coefficients
 
+    def field_source(self):
+        return getsource(fields)
+
     def source(self):
-        return ("import numpy as np\n\n" + getsource(fields) + "\n" + getsource(propagate)
+        return ("import numpy as np\n\n" + self.field_source() + "\n" + getsource(propagate)
                 + "\ndef discovered_law(positions, velocities, duration):\n"
                 + f"    return propagate(positions, velocities, duration, {self.probes}, {self.exponent!r}, "
                 + f"{self.length!r}, {self.coefficients!r})\n")
@@ -63,7 +66,7 @@ class ProbeLaw:
                        f"(squared distance + {self.length:.8g} squared)^({(self.exponent - 1) / 2:g}).")
 
 
-def _rows(response, probes, exponent, length):
+def _measurements(response, probes):
     positions = np.asarray(response["positions"], dtype=float)
     velocities = np.asarray(response["velocities"], dtype=float)
     times = np.asarray(response["measurement_times"], dtype=float)
@@ -72,30 +75,58 @@ def _rows(response, probes, exponent, length):
             or positions.shape[1] <= probes or positions.shape[2] != 2
             or not all(np.isfinite(a).all() for a in (times, positions, velocities))):
         raise ValueError("expected a finite multi-particle trajectory with strictly increasing times")
-    phi = fields(positions, probes, exponent, length)
-    basis = .5 * (phi[1:] + phi[:-1])
     acceleration = np.diff(velocities, axis=0) / np.diff(times)[:, None, None]
-    return basis.reshape(-1, 2), acceleration.ravel()
+    return positions, acceleration.ravel()
+
+
+def _radial_basis(positions, probes):
+    # Match the exported fields() formula, sharing only exponent- and length-independent arrays.
+    background = positions[..., :-probes, :]
+    delta = background[..., None, :, :] - positions[..., :, None, :]
+    radius2 = np.sum(delta * delta, axis=-1)
+    to_center = background.mean(axis=-2, keepdims=True) - positions
+    center_radius2 = np.sum(to_center ** 2, axis=-1)
+
+    def basis(exponent, length):
+        power = (exponent - 1.) / 2.
+        weights = (radius2 + length * length) ** power
+        visible = (delta * weights[..., None]).sum(axis=-2)
+        scale = (center_radius2 + length ** 2) ** power
+        return np.stack((visible, scale[..., None] * to_center), axis=-1)
+    return basis
+
+
+def _interval_rows(basis, exponent, length):
+    phi = basis(exponent, length)
+    return (.5 * (phi[1:] + phi[:-1])).reshape(-1, 2)
 
 
 def discover_probes(tape):
+    return _rank_fields(tape, _radial_basis, ProbeLaw)
+
+
+def _rank_fields(tape, prepare_basis, model_type):
     probes = len(tape[0]["request"]["probe_positions"])
+    measurements = [_measurements(entry["response"], probes) for entry in tape]
+    trajectories = [(prepare_basis(positions, probes), target) for positions, target in measurements]
     models = []
     for exponent, length in product((-2., -1.5, -1., -.5, 0., .5, 1.), (.25, 1., 3., 6.)):
-        blocks = [_rows(entry["response"], probes, exponent, length) for entry in tape]
+        blocks = [(_interval_rows(basis, exponent, length), target) for basis, target in trajectories]
         for columns in ((0,), (1,), (0, 1)):
             designs = [x[:, columns] for x, y in blocks]
             # Fit each force on whole experiments, with one complete experiment left out in turn.
             gram = np.stack([x.T @ x for x in designs])
             rhs = np.stack([x.T @ block[1] for x, block in zip(designs, blocks)])
+            total_gram = gram.sum(axis=0)
+            total_rhs = rhs.sum(axis=0)
             error = 0.
             for i, (x, (_, target)) in enumerate(zip(designs, blocks)):
-                coef = np.linalg.lstsq(gram.sum(axis=0) - gram[i], rhs.sum(axis=0) - rhs[i], rcond=1e-12)[0]
+                coef = np.linalg.lstsq(total_gram - gram[i], total_rhs - rhs[i], rcond=1e-12)[0]
                 error += np.mean((x @ coef - target) ** 2) / len(blocks)
             coef = np.zeros(2)
-            coef[list(columns)] = np.linalg.lstsq(gram.sum(axis=0), rhs.sum(axis=0), rcond=1e-12)[0]
+            coef[list(columns)] = np.linalg.lstsq(total_gram, total_rhs, rcond=1e-12)[0]
             if np.isfinite(error):
-                models.append(ProbeLaw(probes, exponent, length, tuple(map(float, coef)), float(error)))
+                models.append(model_type(probes, exponent, length, tuple(map(float, coef)), float(error)))
     if not models:
         raise ValueError("no finite probe-force fit")
     return sorted(models, key=lambda m: m.cv_error)
