@@ -15,7 +15,7 @@ def matrix(path):
 
 
 def fitter(name):
-    if name in ("zero", "mean", "median", "interpolation"):
+    if name in ("zero", "mean", "median", "interpolation", "ols", "affine"):
         from controls import fitter as control_fitter
         return control_fitter(name)
     if name == "udfs":
