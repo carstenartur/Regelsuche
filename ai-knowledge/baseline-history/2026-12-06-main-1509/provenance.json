@@ -1,0 +1,160 @@
+{
+  "source": {
+    "revision": "5626b8f7e34db45ca8745331a312a8147d455bbf",
+    "tree": "2ef1c3a177af6f2937ae7b32a5edeb46c3804d14",
+    "trackedChangesPresent": false
+  },
+  "push": {
+    "id": 47679129166,
+    "event": "push",
+    "branch": "main",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "id": 146192903278,
+        "name": "Fast build and workflow contracts",
+        "conclusion": "success"
+      },
+      {
+        "id": 146192904582,
+        "name": "JMH precision study replica ${{ matrix.replicate }}",
+        "conclusion": "skipped"
+      },
+      {
+        "id": 146192904660,
+        "name": "Retained JMH precision study analysis",
+        "conclusion": "skipped"
+      },
+      {
+        "id": 146192904673,
+        "name": "JMH precision study v2 replica ${{ matrix.replicate }}",
+        "conclusion": "skipped"
+      },
+      {
+        "id": 146192904860,
+        "name": "Retained JMH precision study v2 analysis",
+        "conclusion": "skipped"
+      },
+      {
+        "id": 146193355899,
+        "name": "Complete Git-free Maven lifecycle",
+        "conclusion": "success"
+      },
+      {
+        "id": 146193355913,
+        "name": "Isolated JMH authority",
+        "conclusion": "success"
+      },
+      {
+        "id": 146193355931,
+        "name": "Maven pinned checked-schema polynomial study",
+        "conclusion": "success"
+      },
+      {
+        "id": 146193355933,
+        "name": "Complete Maven product and Docker authority",
+        "conclusion": "success"
+      },
+      {
+        "id": 146193355944,
+        "name": "Maven pinned polynomial pilot",
+        "conclusion": "success"
+      },
+      {
+        "id": 146193355949,
+        "name": "Isolated SymPy runtime authority",
+        "conclusion": "success"
+      },
+      {
+        "id": 146193355952,
+        "name": "Maven pinned native polynomial study",
+        "conclusion": "success"
+      },
+      {
+        "id": 146193355953,
+        "name": "Checkout-local Gradle authority",
+        "conclusion": "success"
+      },
+      {
+        "id": 146193355960,
+        "name": "Checked Lean and SMT proof authority",
+        "conclusion": "success"
+      },
+      {
+        "id": 146193355968,
+        "name": "Fresh Maven Student SDK archive qualification",
+        "conclusion": "success"
+      },
+      {
+        "id": 146193356008,
+        "name": "Maven pinned typed polynomial study",
+        "conclusion": "success"
+      },
+      {
+        "id": 146193356021,
+        "name": "Independent clean and pinned scalar reproduction",
+        "conclusion": "success"
+      },
+      {
+        "id": 146197422247,
+        "name": "Typed source-only learning comparison",
+        "conclusion": "success"
+      },
+      {
+        "id": 146215863227,
+        "name": "Checkout-local ciCheck",
+        "conclusion": "success"
+      },
+      {
+        "id": 146216652457,
+        "name": "Publish generated reports",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "merge": 1509,
+  "originalArchive": {
+    "name": "quality-acceptance-evidence",
+    "id": 16005756040,
+    "bytes": 29216575,
+    "sha256": "691a7aefd6734b8eed49c5364776027acbba7e49f5f100064ead113014baeb2f",
+    "completeness": "COMPLETE",
+    "indexSha256": "b64450fb7a5c920439c8588d0ec1616f6b822308fc2fdfa37ac3a96c4134d093",
+    "verifiedEntries": 294,
+    "verifiedGitBlobs": 64
+  },
+  "extractor": {
+    "revision": "b409bed957c31d63ce7b6ef37205890f0f0ebd9a",
+    "version": "v0.1.10",
+    "nativeEntrypoint": "AiKnowledgeRunner.verify",
+    "javaProvider": "basic"
+  },
+  "policySha256": {
+    "gradle.properties": "2d0c622ff20ce78d0432c004df2dba7af170bdb50f5ce68faffdc5bcd1f1b285",
+    "ai-knowledge-verification/build.gradle": "d98aab126212c0a594a46faf9b94fc01b3adcbb98c491d6b2aeb5549792b891b",
+    "config/quality/complexity-hotspots.json": "67cfc003891fcb8765a0d9999ce68fe4d65f357d189af21d099d6e3dbb3b50d4",
+    "config/ai-knowledge-capability-coverage.json": "9c1705776a062b5784cd9bad1cdc847878338f1ce32ac1fc66e7769ed98adbed"
+  },
+  "candidateWithoutQualification": {
+    "commit": "e41a1ed0dc5cfa3e577bd9994d3ea385f497c5e4",
+    "tree": "65ecbf5b3b5520769524bf4a1e8c80c70702d107",
+    "parts": {
+      "previousCombined": "7c8bfd11840d4280d2b7567a8ef21cc57c85203d",
+      "wave": "c9272e8097b6c4da25ee6acf3beb5706dcce246b",
+      "equations": "9728ff94ee0d8f4abadc2255ce27ee740e8a06b1",
+      "sequences": "80d9c966c2a5edf9c05f8dc14a0ea7abbefabb48",
+      "definitions": "ea01a63da2722ce957ec20d2de9a4cec7bec9226",
+      "consumer": "65c3b5c103ce5117e21aae3fef6e15a6420d915a"
+    }
+  },
+  "acceptedReports": "The retained check and complexity files match the accepted archive byte for byte. Trend and snapshot are native projections reproduced from the unchanged main tree. The candidate reports are local.",
+  "retainedReportSha256": {
+    "accepted-check.json": "69dcd6ab5ec7a323c18efc694b8aaa4c6d55727378fa9fdd9779e05d201c2dda",
+    "accepted-complexity.json": "6f1e3b7ccbc44290cdb5ae48e487063cf318f8f19dbda33896fba4fae937ba67",
+    "accepted-trend.json": "1c163edee4244b829b215f7ace6d1de662c1abb6fc69f412bd2140fd032d97ea",
+    "metrics-snapshot.json": "36a909df6a9499ddad00adc1eb8b356b24cf5fc146be184c9616562ad2db06f0",
+    "original-integration-trend.json": "a5499b4db3fb77f99c17e7b8f532f5ea85c2143bcf13c78d8649984528d37d16",
+    "previous-baseline.json": "a7d2cce6708255af779888d581046012d9f036faaa15fde4e2846adf3ba3ec79",
+    "replayed-integration-trend.json": "76cd1f0120be38f4ad1cc9617372148249d2cbe9070f54ea2af18df30e51073a"
+  }
+}
