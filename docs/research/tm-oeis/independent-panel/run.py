@@ -122,6 +122,19 @@ def prepare(args):
         signatures_old.update(signatures(values))
     for _, _, values in read_entries(args.oeis, prior, blobs):
         signatures_old.update(signatures(values))
+    target = 512
+    if args.continue_after:
+        previous = args.continue_after / "manifest.tsv"
+        if sha(previous.read_bytes()) != "9e42c3231092940840faca2aeb9565b8b1bf16fdee243c2602ca06827ceddc18":
+            raise ValueError("expected the frozen independent 512-entry panel")
+        known = [r["identifier"] for r in read_tsv(previous)]
+        if candidates[1045] != known[-1]:
+            raise ValueError("unexpected cut between catalogue panels")
+        prefetch(args.oeis, (blobs[k] for k in known))
+        for _, _, values in read_entries(args.oeis, known, blobs):
+            signatures_old.update(signatures(values))
+        candidates = candidates[1046:]
+        target = 128
     signatures_panel = set()
     counts = Counter(dict.fromkeys(("examined", "insufficient_or_inactive", "previous_affine_window",
                                     "within_panel_affine_window", "included"), 0))
@@ -147,9 +160,9 @@ def prepare(args):
             answers.append((anonymous, ",".join(map(str, values[25:35]))))
             manifest.append((anonymous, key, blobs[key]))
             counts["included"] += 1
-            if len(inputs) == 512:
+            if len(inputs) == target:
                 break
-        if len(inputs) == 512:
+        if len(inputs) == target:
             break
     args.output.mkdir(parents=True, exist_ok=False)
     write_tsv(args.output / "inputs.tsv", ("case", "first_index", "prefix"), inputs)
@@ -208,6 +221,7 @@ def main():
     first = sub.add_parser("prepare")
     for flag in ("tm","oeis","loda","sdk","output"):
         first.add_argument("--" + flag, required=True, type=Path)
+    first.add_argument("--continue-after", type=Path, help="continue the frozen order after the earlier 512 cases")
     fit = sub.add_parser("fit")
     fit.add_argument("--java",default="java")
     fit.add_argument("--classpath",required=True)

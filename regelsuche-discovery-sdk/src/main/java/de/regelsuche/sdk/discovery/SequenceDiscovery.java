@@ -14,7 +14,7 @@ import java.util.Optional;
 public final class SequenceDiscovery {
     private SequenceDiscovery() {}
 
-    public enum Decision { RECURRENCE, GENERATOR_AGREEMENT, AMBIGUOUS, NO_FORECAST, DELAYED_LINEAR_RECURRENCE }
+    public enum Decision { RECURRENCE, GENERATOR_AGREEMENT, AMBIGUOUS, NO_FORECAST, DELAYED_LINEAR_RECURRENCE, STEP_DIFFERENCE_PRODUCT }
 
     /** A failed rollout keeps its reason and never supplies an incomplete prefix as a forecast. */
     public record Alternative(String family, String model, String status, List<BigInteger> values) {
@@ -84,14 +84,26 @@ public final class SequenceDiscovery {
                 }
             }
             if (baseline.values().size() == count) return new Forecast(Decision.RECURRENCE, baseline.values(), all);
-            String fallbackFamily = SequenceGenerators.Family.DELAYED_LINEAR.name();
-            var distinct = all.stream().filter(a -> !a.family().equals(fallbackFamily)).map(Alternative::values).filter(values -> values.size() == count)
-                    .distinct().toList();
-            if (distinct.size() == 1) return new Forecast(Decision.GENERATOR_AGREEMENT, distinct.getFirst(), all);
-            if (!distinct.isEmpty()) return new Forecast(Decision.AMBIGUOUS, List.of(), all);
-            return all.stream().filter(a -> a.family().equals(fallbackFamily) && a.values().size() == count)
-                    .findFirst().map(a -> new Forecast(Decision.DELAYED_LINEAR_RECURRENCE, a.values(), all))
-                    .orElseGet(() -> new Forecast(Decision.NO_FORECAST, List.of(), all));
+            return chooseGenerators(all, count);
+        }
+
+        static Forecast chooseGenerators(List<Alternative> all, int count) {
+            String delayed = SequenceGenerators.Family.DELAYED_LINEAR.name();
+            String product = SequenceGenerators.Family.STEP_DIFFERENCE_PRODUCT.name();
+            var established = all.stream().filter(a -> !a.family().equals(delayed) && !a.family().equals(product)).toList();
+            var preferred = agreement(Decision.GENERATOR_AGREEMENT, all, established, count);
+            if (preferred.decision() != Decision.NO_FORECAST) return preferred;
+            var linear = all.stream().filter(a -> a.family().equals(delayed) && a.values().size() == count).findFirst();
+            if (linear.isPresent()) return new Forecast(Decision.DELAYED_LINEAR_RECURRENCE, linear.get().values(), all);
+            return agreement(Decision.STEP_DIFFERENCE_PRODUCT, all,
+                    all.stream().filter(a -> a.family().equals(product)).toList(), count);
+        }
+
+        private static Forecast agreement(Decision decision, List<Alternative> all, List<Alternative> candidates, int count) {
+            var distinct = candidates.stream().map(Alternative::values).filter(v -> v.size() == count).distinct().toList();
+            if (distinct.isEmpty()) return new Forecast(Decision.NO_FORECAST, List.of(), all);
+            if (distinct.size() == 1) return new Forecast(decision, distinct.getFirst(), all);
+            return new Forecast(Decision.AMBIGUOUS, List.of(), all);
         }
 
     }

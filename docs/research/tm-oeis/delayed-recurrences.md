@@ -80,6 +80,8 @@ sich auch nach fünf richtigen Bestätigungswerten noch ändern.
 
 Auf einem separat vorab ausgewählten OEIS-Panel mit 512 weiteren Folgen stieg die Zahl richtiger Zehnerprognosen von 13 auf 23. Die Zahl falscher Prognosen stieg von einer auf zwei. [Transferprotokoll, Auswahl und alle Einzelfälle](independent-panel/README.md)
 
+Die zusätzliche SDK-Option für Produkte von Schrittdifferenzen erweitert diesen Stand. [Vergleich auf TM-OEIS, Zufallsbits und zwei weiteren OEIS-Panels](step-products/README.md)
+
 ## Reproduktion
 
 Mit Java 25 die Testklassen erzeugen und die beiden Produktprofile mit demselben

@@ -1536,6 +1536,15 @@ Diese Grundlage wird auch für [Matching-Schranken mit Kantenkonflikten](conflic
 
 - [`SequenceMeasurementPlanning.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/SequenceMeasurementPlanning.java#L21) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/SequenceMeasurementPlanning.java | public final class SequenceMeasurementPlanning { -->
 
+## Produkte von Schrittdifferenzen
+
+- **Hypothese.** Mehrere feste Schrittweiten können eine Folge durch wiederholte Differenzen annullieren. Strukturierte Rekurrenzen mit solchen Faktoren können über die bisherige Ordnung acht hinausreichen.
+- **Umsetzungsstand.** Im Java-SDK prüft `withStepDifferenceProducts()` bis zu vier Faktoren mit exakten ganzzahligen Differenzen und separatem Bestätigungsblock. Ein Konflikt bestehender Kandidaten hat Vorrang. Die zusätzliche Familie darf nur einstimmig prognostizieren.
+- **Befund.** Auf TM-OEIS entstehen 203 zusätzliche vollständige Zehnerprognosen und 49 neue Fehler. Bei 10.000 Zufallsbitfolgen werden zwei weitere Prognosen falsch. Auf dem bekannten 512er-Panel kommen fünf Treffer und zwei Fehler hinzu, auf 128 vorab neu ausgewählten Einträgen ein Treffer bei A226096. [Vergleich, Fehler, Auswahl und Verfahren](tm-oeis/step-products/README.md)
+- **Folgerung.** Die strukturierte Suche erfasst unter anderem reale in Restklassen quadratische Folgen. Wegen der zusätzlichen Fehler und der wenigen neuen Treffer auf frischen Daten ist sie eine ausdrückliche Option.
+
+- [`StepDifferenceProducts.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/StepDifferenceProducts.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/StepDifferenceProducts.java | final class StepDifferenceProducts { -->
+
 ## Lineare Folgengesetze mit endlichem Vorspann
 
 - **Hypothese.** Ein fester linearer Zusammenhang kann erst nach einigen Anfangswerten gelten. Ein verspäteter Beginn lässt sich aus einem Präfix schätzen und an zurückgehaltenen Folgengliedern prüfen.

@@ -10,12 +10,18 @@ import java.util.Optional;
 public final class SequenceGenerators {
     private SequenceGenerators() {}
 
-    public enum Family { DIGIT_AUTOMATON, EULER_PRODUCT, DIVISOR_FILTER, INTERLEAVED, DELAYED_LINEAR }
+    public enum Family { DIGIT_AUTOMATON, EULER_PRODUCT, DIVISOR_FILTER, INTERLEAVED, DELAYED_LINEAR, STEP_DIFFERENCE_PRODUCT }
     public enum Status { FOUND, NO_MATCH, LIMIT_REACHED }
 
     /** Each family and each independent forecast receives its own deterministic budget. */
     public record Limits(long maximumWork, int maximumBits, int validationTerms,
-                         int maximumLinearComplexity, int maximumLinearCoefficient, int minimumLinearTrainingTerms) {
+                         int maximumLinearComplexity, int maximumLinearCoefficient, int minimumLinearTrainingTerms,
+                         boolean stepDifferenceProducts) {
+        public Limits(long maximumWork, int maximumBits, int validationTerms, int maximumLinearComplexity,
+                int maximumLinearCoefficient, int minimumLinearTrainingTerms) {
+            this(maximumWork, maximumBits, validationTerms, maximumLinearComplexity, maximumLinearCoefficient,
+                    minimumLinearTrainingTerms, false);
+        }
         /** Default envelope for a learned constant-coefficient law, including its transient. */
         public Limits(long maximumWork, int maximumBits, int validationTerms) {
             this(maximumWork, maximumBits, validationTerms, 8, 256, 20);
@@ -28,7 +34,13 @@ public final class SequenceGenerators {
         /** Exploratory shorter prefixes can be enabled explicitly; the independent holdout still applies. */
         public Limits withMinimumLinearTrainingTerms(int count) {
             return new Limits(maximumWork, maximumBits, validationTerms, maximumLinearComplexity,
-                    maximumLinearCoefficient, count);
+                    maximumLinearCoefficient, count, stepDifferenceProducts);
+        }
+
+        /** Search bounded products of lag differences after all existing portfolio decisions. */
+        public Limits withStepDifferenceProducts() {
+            return new Limits(maximumWork, maximumBits, validationTerms, maximumLinearComplexity,
+                    maximumLinearCoefficient, minimumLinearTrainingTerms, true);
         }
 
         public Limits {
@@ -77,6 +89,11 @@ public final class SequenceGenerators {
                     ? Optional.of(candidate.relation()) : Optional.empty();
         }
 
+        /** Positive lag sizes, including multiplicities, of a fitted difference product. */
+        public Optional<List<Integer>> stepDifferenceFactors() {
+            return law instanceof StepDifferenceProducts.Product product ? Optional.of(product.steps()) : Optional.empty();
+        }
+
         public Family family() { return law.family(); }
         public String description() { return law.description(); }
         public long nextIndex() { return nextIndex; }
@@ -109,14 +126,20 @@ public final class SequenceGenerators {
     public static Result discover(int firstIndex, List<BigInteger> terms, Limits limits) {
         Objects.requireNonNull(terms);
         Objects.requireNonNull(limits);
+        var families = java.util.Arrays.stream(Family.values())
+                .filter(f -> f != Family.STEP_DIFFERENCE_PRODUCT || limits.stepDifferenceProducts()).toList();
         if (terms.size() > GeneratorBudget.MAX_BUFFER || terms.size() > limits.maximumWork()) {
-            return new Result(java.util.Arrays.stream(Family.values())
+            return new Result(families.stream()
                     .map(f -> new Attempt(f, Status.LIMIT_REACHED, List.of(), 0)).toList());
         }
         var data = List.copyOf(terms);
         var attempts = new ArrayList<Attempt>();
-        for (Family family : Family.values()) attempts.add(attempt(family, firstIndex, data, limits));
+        for (Family family : families) attempts.add(attempt(family, firstIndex, data, limits));
         return new Result(attempts);
+    }
+
+    private static boolean informative(Family family, List<BigInteger> predicted) {
+        return family != Family.STEP_DIFFERENCE_PRODUCT || predicted.stream().anyMatch(n -> n.signum() != 0);
     }
 
     private static Attempt attempt(Family family, int firstIndex, List<BigInteger> terms, Limits limits) {
@@ -124,7 +147,7 @@ public final class SequenceGenerators {
         try {
             budget.buffer(terms.size());
             for (BigInteger x : terms) budget.check(x);
-            int holdout = family == Family.DELAYED_LINEAR ? Math.max(5, limits.validationTerms()) : limits.validationTerms();
+            int holdout = family == Family.DELAYED_LINEAR || family == Family.STEP_DIFFERENCE_PRODUCT ? Math.max(5, limits.validationTerms()) : limits.validationTerms();
             int cut = terms.size() - holdout;
             int minimumTraining = family == Family.DELAYED_LINEAR ? limits.minimumLinearTrainingTerms() : 3;
             if (cut < minimumTraining) return new Attempt(family, Status.NO_MATCH, List.of(), budget.used());
@@ -133,13 +156,14 @@ public final class SequenceGenerators {
                 case DIGIT_AUTOMATON -> DigitSequenceAutomata.learn(firstIndex, training, budget);
                 case EULER_PRODUCT -> EulerProductSequences.learn(firstIndex, training, budget);
                 case DIVISOR_FILTER -> DivisorSequenceFilters.learn(training, budget);
+                case STEP_DIFFERENCE_PRODUCT -> StepDifferenceProducts.learn(firstIndex, training, budget);
                 case DELAYED_LINEAR -> DelayedLinearRecurrences.learn(firstIndex, training, limits, budget);
                 case INTERLEAVED -> InterleavedSequences.learn(firstIndex, training, limits.validationTerms(), budget);
             };
             var accepted = new ArrayList<Model>();
             for (Law law : proposals) {
                 var predictions = law.generate((long) firstIndex + cut, holdout, training.getLast(), budget);
-                if (predictions.equals(terms.subList(cut, terms.size()))) {
+                if (predictions.equals(terms.subList(cut, terms.size())) && informative(family, predictions)) {
                     accepted.add(new Model(law, (long) firstIndex + terms.size(), terms, limits));
                 }
             }
