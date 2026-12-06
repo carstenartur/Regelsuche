@@ -1,0 +1,283 @@
+{
+  "groups": {
+    "squares": {
+      "implicit": [
+        0,
+        1,
+        14
+      ],
+      "radix": [
+        14,
+        1,
+        0
+      ]
+    },
+    "cubes": {
+      "implicit": [
+        0,
+        0,
+        15
+      ],
+      "radix": [
+        15,
+        0,
+        0
+      ]
+    },
+    "carryless": {
+      "implicit": [
+        9,
+        0,
+        6
+      ],
+      "radix": [
+        15,
+        0,
+        0
+      ]
+    },
+    "recode": {
+      "implicit": [
+        6,
+        5,
+        4
+      ],
+      "radix": [
+        9,
+        5,
+        1
+      ]
+    },
+    "concat": {
+      "implicit": [
+        10,
+        0,
+        5
+      ],
+      "radix": [
+        15,
+        0,
+        0
+      ]
+    }
+  },
+  "changes": [
+    {
+      "case": "case0001",
+      "group": "squares",
+      "correct": true
+    },
+    {
+      "case": "case0002",
+      "group": "cubes",
+      "correct": true
+    },
+    {
+      "case": "case0005",
+      "group": "concat",
+      "correct": true
+    },
+    {
+      "case": "case0006",
+      "group": "squares",
+      "correct": true
+    },
+    {
+      "case": "case0007",
+      "group": "cubes",
+      "correct": true
+    },
+    {
+      "case": "case0010",
+      "group": "concat",
+      "correct": true
+    },
+    {
+      "case": "case0011",
+      "group": "squares",
+      "correct": true
+    },
+    {
+      "case": "case0012",
+      "group": "cubes",
+      "correct": true
+    },
+    {
+      "case": "case0015",
+      "group": "concat",
+      "correct": true
+    },
+    {
+      "case": "case0017",
+      "group": "cubes",
+      "correct": true
+    },
+    {
+      "case": "case0018",
+      "group": "carryless",
+      "correct": true
+    },
+    {
+      "case": "case0020",
+      "group": "concat",
+      "correct": true
+    },
+    {
+      "case": "case0021",
+      "group": "squares",
+      "correct": true
+    },
+    {
+      "case": "case0022",
+      "group": "cubes",
+      "correct": true
+    },
+    {
+      "case": "case0023",
+      "group": "carryless",
+      "correct": true
+    },
+    {
+      "case": "case0024",
+      "group": "recode",
+      "correct": true
+    },
+    {
+      "case": "case0025",
+      "group": "concat",
+      "correct": true
+    },
+    {
+      "case": "case0026",
+      "group": "squares",
+      "correct": true
+    },
+    {
+      "case": "case0027",
+      "group": "cubes",
+      "correct": true
+    },
+    {
+      "case": "case0028",
+      "group": "carryless",
+      "correct": true
+    },
+    {
+      "case": "case0029",
+      "group": "recode",
+      "correct": true
+    },
+    {
+      "case": "case0031",
+      "group": "squares",
+      "correct": true
+    },
+    {
+      "case": "case0032",
+      "group": "cubes",
+      "correct": true
+    },
+    {
+      "case": "case0036",
+      "group": "squares",
+      "correct": true
+    },
+    {
+      "case": "case0037",
+      "group": "cubes",
+      "correct": true
+    },
+    {
+      "case": "case0041",
+      "group": "squares",
+      "correct": true
+    },
+    {
+      "case": "case0042",
+      "group": "cubes",
+      "correct": true
+    },
+    {
+      "case": "case0046",
+      "group": "squares",
+      "correct": true
+    },
+    {
+      "case": "case0047",
+      "group": "cubes",
+      "correct": true
+    },
+    {
+      "case": "case0051",
+      "group": "squares",
+      "correct": true
+    },
+    {
+      "case": "case0052",
+      "group": "cubes",
+      "correct": true
+    },
+    {
+      "case": "case0056",
+      "group": "squares",
+      "correct": true
+    },
+    {
+      "case": "case0057",
+      "group": "cubes",
+      "correct": true
+    },
+    {
+      "case": "case0061",
+      "group": "squares",
+      "correct": true
+    },
+    {
+      "case": "case0062",
+      "group": "cubes",
+      "correct": true
+    },
+    {
+      "case": "case0063",
+      "group": "carryless",
+      "correct": true
+    },
+    {
+      "case": "case0066",
+      "group": "squares",
+      "correct": true
+    },
+    {
+      "case": "case0067",
+      "group": "cubes",
+      "correct": true
+    },
+    {
+      "case": "case0068",
+      "group": "carryless",
+      "correct": true
+    },
+    {
+      "case": "case0071",
+      "group": "squares",
+      "correct": true
+    },
+    {
+      "case": "case0072",
+      "group": "cubes",
+      "correct": true
+    },
+    {
+      "case": "case0073",
+      "group": "carryless",
+      "correct": true
+    },
+    {
+      "case": "case0074",
+      "group": "recode",
+      "correct": true
+    }
+  ],
+  "inputs_sha256": "8b7853d2dc6a2a59bbb99c66424c94419fc976361cf1a9b0a94ccb2c5513d18e",
+  "predictions_sha256": "54f688f298608946839626055e72052bb26813baa543ffcab17871291743498e"
+}

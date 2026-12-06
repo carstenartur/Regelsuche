@@ -22,6 +22,26 @@ class Definition:
     statement: str
 
     def term(self, index):
+        if self.kind == "carryless":
+            if index < 0:
+                raise ValueError("carryless law outside its nonnegative domain")
+            base, addend = self.values
+            value, place = 0, 1
+            while index or addend:
+                index, left = divmod(index, base)
+                addend, right = divmod(addend, base)
+                value += place * ((left + right) % base)
+                place *= base
+            return value
+        if self.kind == "digit-recurrence":
+            base, power, initial = self.values
+            if index < 0:
+                raise ValueError("digit recurrence outside its nonnegative domain")
+            value = initial
+            while index:
+                index, residue = divmod(index, base)
+                value += residue ** power
+            return value
         if self.kind == "period":
             return self.values[(index - self.offset) % len(self.values)]
         value = 0
@@ -98,6 +118,12 @@ def compare_definition(ref, program, native_rows):
         expected = ref.term(index)
         if actual != expected:
             return dict(evidence, status="counterexample", index=index, expected=expected, actual=actual)
+    if ref.kind == "carryless" and proves_carryless(ref, program):
+        return dict(evidence, status="proved", method="carryless-digit-induction", domain="n >= 0",
+                    base_value=ref.values[1], divisor=ref.values[0])
+    if ref.kind == "digit-recurrence" and proves_digit_recurrence(ref, program):
+        return dict(evidence, status="proved", method="decreasing-digit-quotient-induction", domain="n >= 0",
+                    base_value=ref.values[2], divisor=ref.values[0], exponent=ref.values[1])
     code = instructions(program, ref.offset)
     if ref.kind == "polynomial" and code:
         result = polynomial_output(code, ref.offset)
@@ -123,6 +149,55 @@ def compare_definition(ref, program, native_rows):
     return dict(evidence, status="finite-match", terms=len(native_rows))
 
 
+def proves_carryless(ref, program):
+    base, addend = ref.values
+    lines = [row.partition(";")[0].strip() for row in program.splitlines()]
+    lines = [row for row in lines if row]
+    if lines and lines[0] == "#offset 0":
+        lines = lines[1:]
+    if base == 2 and lines == [f"bxo $0,{addend}"]:
+        return True
+    # Start from ordinary addition. Each pair of digits removes exactly one carry of
+    # weight b^(i+1) if their sum exceeds b-1. Higher digits of the addend remain in
+    # the initial sum; they cannot produce a carry once the input quotient reaches zero.
+    return lines == ["mov $1,$0", f"add $1,{addend}", f"mov $2,{addend}", f"mov $3,{base}",
+                     "lpb $0", "mov $4,$0", f"mod $4,{base}", "mov $5,$2", f"mod $5,{base}",
+                     "add $4,$5", f"div $4,{base}", "mul $4,$3", "sub $1,$4", f"div $0,{base}",
+                     f"div $2,{base}", f"mul $3,{base}", "lpe", "mov $0,$1"]
+
+
+def proves_digit_recurrence(ref, program):
+    # Check the complete control flow. Every committed step removes one digit, adds r^p and divides
+    # the nonnegative input by the constant b >= 2. Thus induction on the quotient covers all n.
+    lines = [row.partition(";")[0].strip() for row in program.splitlines()]
+    lines = [row for row in lines if row]
+    if lines and lines[0] == "#offset 0":
+        lines = lines[1:]
+    base, power, initial = ref.values
+    expected = ["lpb $0", "mov $2,$0", f"mod $2,{base}"]
+    if power != 1:
+        expected.append(f"pow $2,{power}")
+    expected.extend(["add $1,$2", f"div $0,{base}", "lpe", "mov $0,$1"])
+    if initial:
+        expected.append(f"add $0,{initial}")
+    return ref.offset == 0 and 2 <= base <= 16 and 1 <= power <= 3 and lines == expected
+
+
+def digit_recurrence(lines, identifier, offset, statement):
+    if offset != 0:
+        return None
+    # Accept only a complete residue domain and a simple, attributed formula. A source-specific
+    # exception or conjecture after the formula must not be mistaken for an author attribution.
+    formula = statement.split(" ", 2)[2]
+    match = re.fullmatch(r"a\(([1-9][0-9]?)n\+k\)\s*=\s*a\(n\)\s*\+\s*k(?:\^([1-3]))?,"
+                         r"\s*0\s*<=\s*k\s*<\s*([1-9][0-9]?)\.(?: - _[^_]+_, [A-Z][a-z]{2} [0-9]{1,2} [0-9]{4})?", formula)
+    initial = [line.split(" ", 2)[2].split(",")[0] for line in lines if line.startswith(f"%S {identifier} ")]
+    if (not match or match[1] != match[3] or not 2 <= int(match[1]) <= 16 or len(initial) != 1
+            or not re.fullmatch(r"-?[0-9]{1,80}", initial[0])):
+        return None
+    return int(match[1]), int(match[2] or "1"), int(initial[0])
+
+
 def catalogue_definition(raw, identifier, offset):
     """Read only complete explicit power polynomials and period declarations in an OEIS entry."""
     lines = raw.decode("utf-8").splitlines()
@@ -137,6 +212,10 @@ def catalogue_definition(raw, identifier, offset):
     qualified = any(qualification.search(line) for line in formula_lines)
     for line in lines:
         if line.startswith(f"%N {identifier} "):
+            carryless = re.fullmatch(r"(Nimsum|Tersum) n \+ ([0-9]{1,10})\.", line.split(" ", 2)[2])
+            if carryless and offset == 0:
+                base = 2 if carryless[1] == "Nimsum" else 3
+                return Definition(offset, "carryless", (base, int(carryless[2])), 1, source + " (%N)", digest, line)
             cycle = re.fullmatch(r"Period ([1-9][0-9]*): repeat \[(-?\d+(?:,\s*-?\d+)*)\]\.?", line.split(" ", 2)[2])
             if cycle:
                 values = tuple(map(int, cycle[2].split(",")))
@@ -144,6 +223,9 @@ def catalogue_definition(raw, identifier, offset):
                     return Definition(offset, "period", values, 1, source + " (%N)", digest, line)
         if qualified or not line.startswith(f"%F {identifier} "):
             continue
+        radix = digit_recurrence(lines, identifier, offset, line)
+        if radix is not None:
+            return Definition(offset, "digit-recurrence", radix, 1, source + " (%F, %S)", digest, line)
         statement = re.fullmatch(r"a\(n\)\s*=\s*([^=.]+)\.?", line.split(" ", 2)[2])
         if not statement:
             continue

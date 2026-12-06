@@ -146,6 +146,11 @@ public final class PolynomialRecurrences {
             }
         }
 
+        /** Check a complete observed row as an equation. Future singular windows still have no unique prediction. */
+        public boolean satisfiesObservedWindow(int index, BigInteger parameter, List<ExactRational> row) {
+            return RationalRecurrences.satisfies(this, index, parameter, row, limits);
+        }
+
         /** Solves the same operator on exact fractions, including nonintegral continuations. */
         public RationalRecurrences.Prediction predictRational(int index, BigInteger parameter, List<ExactRational> window) {
             return RationalRecurrences.predict(this, index, parameter, window, limits);
