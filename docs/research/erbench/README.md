@@ -97,3 +97,5 @@ python scripts/erbench/competition.py veranstalter.json /tmp/wettbewerb-train
 python scripts/erbench/fit.py /tmp/wettbewerb-train /tmp/wettbewerb-modelle.tsv joint --java-classpath "$cp"
 python scripts/erbench/competition.py veranstalter.json antworten.json --models /tmp/wettbewerb-modelle.tsv
 ```
+
+Der [mehrdimensionale Vergleich](multivariate-exact.md) prüft die zusätzliche exakte Basis gegen den bisherigen SDK-Stand, gewöhnliche lineare Regression und eine unabhängige rationale affine Lösung.
