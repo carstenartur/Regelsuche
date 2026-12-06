@@ -27,6 +27,29 @@ class ExactObservedPolynomialTest {
     }
 
     @Test
+    void interpolatesDifferentDegreesOnDisjointIntegerAbscissaeWithoutRoundingNoise() {
+        int[][] split = {java.util.stream.IntStream.range(0, 14).toArray(), {14,15,16}, {17,18,19}};
+        for (int degree = 1; degree <= 6; degree++) {
+            for (int denominator : new int[]{3, 5, 7}) {
+                var x = new double[20][1];
+                var y = new double[20];
+                for (int i = 0; i < x.length; i++) {
+                    double value = (i - 8) * denominator;
+                    x[i][0] = value;
+                    y[i] = Math.pow(value, degree) / denominator - 2 * value + degree;
+                }
+                var exact = ExactObservedPolynomial.fit(x, y, split);
+                assertEquals(1, exact.size());
+                double probe = 13 * denominator;
+                assertEquals(Math.pow(probe, degree) / denominator - 2 * probe + degree,
+                        exact.getFirst().predict(new double[]{probe}), 1e-3);
+                y[16] = Math.nextUp(y[16]);
+                assertTrue(ExactObservedPolynomial.fit(x, y, split).isEmpty());
+            }
+        }
+    }
+
+    @Test
     void inconsistentDuplicatesUnresolvedAxesAndNoisyHoldoutsCannotClaimExactness() {
         var x = new double[12][1];
         var y = new double[12];
