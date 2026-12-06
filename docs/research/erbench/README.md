@@ -8,9 +8,23 @@ Das breite Java-Profil mit gemeinsamer Koordinatensuche rekonstruiert in beiden 
 | --- | ---: | ---: | ---: | --- |
 | Bisheriges Koordinatenprofil | 0/16 | 0/16 | 4/16 | [baseline.tsv](baseline.tsv) |
 | Gemeinsame Paare und rationale Bindungen | 2/16 | 2/16 | 4/16 | [joint.tsv](joint.tsv) |
+| PySR 1.5.9 mit 12.000 Fitnessauswertungen | 0/16 | 0/16 | 0/16 | [pysr.tsv](pysr.tsv) |
 | UDFS mit drei Rechenknoten | 0/16 | 0/16 | 0/16 | [udfs.tsv](udfs.tsv) |
 
 Die offizielle Recovery akzeptiert auch einen konstanten Offset oder eine von null verschiedene Skalierung. Die Spalte „Exakte Identität“ verlangt Gleichheit auf dem gemeinsamen Definitionsbereich. Die numerische Spalte verlangt endliche Vorhersagen an jedem externen Punkt und verwendet die Fehlerschwelle aus dem Protokoll. Eine Familie kann dadurch numerisch bestanden sein, obwohl ihre Formel nicht exakt wiedergewonnen wurde. Für die zwei Java-Profile gibt es unter der numerischen Regel weder gewonnene noch verlorene Ziehungen.
+
+PySR lieferte für 13 Ziehungen einen Ausdruck. In drei Fällen beendete sich der Fit-Prozess vor der Rückgabe eines Modells. Diese Fälle bleiben als Fehler im Nenner. UDFS lieferte für alle 16 Ziehungen einen Ausdruck. Die Zahlen gelten für die festgelegten Suchbudgets auf diesem öffentlichen Panel.
+
+## Übertragung auf die nächsten 24 Strukturgruppen
+
+Für die [vor dem Folgelauf festgelegte Prüfung](protocol.md#vorab-festgelegte-übertragungsprüfung-nach-dem-pilot) wurden die acht Pilotgruppen übersprungen. Die nächsten 24 Familien in der eingefrorenen Digest-Reihenfolge lieferten je zwei neue Trainingsmatrizen. Die beiden Java-Profile erhielten in jedem der 48 Paare dieselbe Trainingsmatrix.
+
+| Java-Profil | Symbolische Recovery | Exakte Identität | Strenge numerische Extrapolation | Einzelergebnisse |
+| --- | ---: | ---: | ---: | --- |
+| Bisheriges Koordinatenprofil | 4/48 | 4/48 | 16/48 | [transfer-baseline.tsv](transfer-baseline.tsv) |
+| Gemeinsame Paare und rationale Bindungen | 4/48 | 4/48 | 17/48 | [transfer-joint.tsv](transfer-joint.tsv) |
+
+Beide Profile fanden genau dieselben vier Identitäten, jeweils beide Ziehungen für SynEq 2955 und SynEq 501. Der symbolische Gewinn des Piloten wiederholte sich in den 24 weiteren Familien nicht. Bei der numerischen Extrapolation kam ein Treffer für SynEq 766 (Startwert 41871) hinzu. Keine zuvor bestandene Ziehung ging verloren. Die strenge symbolische Zusatzdiagnose erreichte bei je neun Ziehungen ihr Zeitlimit. Die offizielle Recovery-Metrik wurde für alle 48 Ziehungen beider Profile ausgeführt. Der öffentliche Entwicklungslauf liefert keine Rangposition im privaten Wettbewerb.
 
 ## Welche Formel den Unterschied macht
 
@@ -55,6 +69,16 @@ for solver in baseline joint udfs pysr; do
   python scripts/erbench/score.py /tmp/erbench-source /tmp/erbench-panel/scoring /tmp/erbench-"$solver".tsv /tmp/erbench-score-"$solver".tsv
 done
 python -m unittest discover -s scripts/erbench
+```
+
+Die Übertragungsprüfung verwendet dieselben Fit- und Auswertebefehle mit den folgenden Pfaden. Die Begrenzung auf die zwei Java-Profile war vorab festgelegt.
+
+```sh
+python scripts/erbench/prepare.py /tmp/erbench-source /tmp/erbench-transfer --skip-families 8 --families 24
+for solver in baseline joint; do
+  python scripts/erbench/fit.py /tmp/erbench-transfer/train /tmp/erbench-transfer-"$solver".tsv "$solver" --java-classpath "$cp"
+  python scripts/erbench/score.py /tmp/erbench-source /tmp/erbench-transfer/scoring /tmp/erbench-transfer-"$solver".tsv /tmp/erbench-transfer-score-"$solver".tsv
+done
 ```
 
 Mit `--split development` lässt sich ein disjunkter Entwicklungsfold erzeugen. `--families N` verändert die Anzahl der ausgewählten Strukturgruppen. Numerische Konstanten, Spaltennamen und die Reihenfolge kommutativer Faktoren bestimmen die Gruppenzuteilung nicht. Algebraisch äquivalente, aber anders geschriebene Strukturen können weiterhin verschiedenen Gruppen zugeordnet sein. Für die hier getesteten acht Gruppen ergab die Zusatzkontrolle kein solches Überschneiden mit Entwicklungsfamilien. Die beiden Ziehungen einer Gruppe sind keine unabhängigen mathematischen Aufgaben.
