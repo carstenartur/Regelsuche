@@ -1,6 +1,6 @@
 # Mathematische Funktionen: Quelle, Release und Oberfläche
 
-Stand: 5. Dezember 2026. Diese Seite beschreibt die **Verfügbarkeit** der
+Stand: 6. Dezember 2026. Diese Seite beschreibt die **Verfügbarkeit** der
 genannten Funktionen. Mathematische Verträge und ausgeführte Vergleiche stehen
 in den verlinkten Fachseiten; der [Strategien-Index](research/strategies.md)
 führt Hypothesen, Befunde und Folgerungen.
@@ -20,6 +20,18 @@ Die Release-Spalte ist mit den öffentlichen Kern- und SDK-Einstiegen im
 [Tag v0.5.4, Commit `40b39131`](https://github.com/carstenartur/Regelsuche/tree/40b391317f441f7b60292b67210e35767d81479c)
 abgeglichen. „Ja“ bezeichnet die dort enthaltene Fähigkeit; die Oberflächenspalte
 beschreibt gesondert den aktuellen Checkout.
+
+## Was auf unabhängigen Quellen belegt ist
+
+| Methode und Primärquelle | Befund auf fremden Eingaben | Geltungsgrenze | Erste reguläre SDK-Version |
+| --- | --- | --- | --- |
+| [Gleichungssuche auf LLM-SRBench](https://proceedings.mlr.press/v267/shojaee25a.html) | [Breites Profil, Hauptziehung](research/joint-wave-response.md): 190/240 numerisch gewählt, 198/240 mit geeignetem Kandidaten. 22/111 Transform-Identitäten. | Gepinnter Datenexport mit 240 Aufgaben, vier Ziehungen derselben Aufgaben. | Quellstand 0.5.5-SNAPSHOT |
+| [Kameramessungen am Federpendel](https://doi.org/10.5281/zenodo.23121777) | [Zeitblocktest](research/external-source-validation/README.md): Dämpfung 0,046428 pro Sekunde. Prognosefehler 2,501 Pixel auf 680 späteren Messungen. | Referenzfit 2,253 Pixel. Eine unabhängige Aufnahme und zwei erzeugte Kontrolltöne. | Quellstand 0.5.5-SNAPSHOT |
+| [SOS-Gegenbeispiel auf MathRepo](https://mathrepo.mis.mpg.de/soscounterexample/verifysoscertificate.html) | [Rationale 45×45-Matrix und vollständige Polynomidentität](research/external-source-validation/README.md) geprüft, verfälschte Identität verworfen. | Synthese ohne Referenzmatrix erreichte das Limit von einer Million Arbeitseinheiten. | 0.5.4 für die SDK-Einstiege, Fremdtest im Checkout |
+| [Exakte Substitutionen und LP-Zertifikate, Familien 266 und 380](research/openai-math-transfer-audit.md) | [Zwei veröffentlichte LP-Lehrnetzwerke](forschungsnotizen/anwendungen/README.md): drei Optima und ein unzulässiger Fall mit separatem Gegenrechner. | Der LP-Sucher ist ein begrenzter rationaler Simplex. Der modulare Prüfer bindet die von ihm erfassten Zeilen an die Originalmatrix. | 0.5.4 für die typisierten Einstiege |
+| [Endliche Messplanung in Audio Analyzer, Photographer und Fresnel](research/measurement-applications.md) | Drei Anwendungen benutzen denselben Java-25-Einstieg. Im Audio-Modell trennen zwei Differenzen 81 Rasterpositionen bei maximal vier Samples Fehler je Differenz. | Garantie für das Modell und dessen Fehlergrenze. Die Anwendung liefert die physikalisch erreichbaren Einstellungen. | Vorschau 0.5.5-preview.2 |
+
+Die Versionsangaben betreffen den öffentlichen Aufruf. Die neuen Forschungsabnahmen wurden auf dem Quellstand ausgeführt. Die Release-Tags bis einschließlich [0.5.4](https://github.com/carstenartur/Regelsuche/releases/tag/v0.5.4) wurden auf die genannten SDK-Einstiege abgeglichen.
 
 ## Verfahren im Release und in diesem Checkout
 
