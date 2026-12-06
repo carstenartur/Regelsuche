@@ -10,13 +10,19 @@ import java.util.Optional;
 public final class SequenceGenerators {
     private SequenceGenerators() {}
 
-    public enum Family { DIGIT_AUTOMATON, EULER_PRODUCT, DIVISOR_FILTER, INTERLEAVED, DELAYED_LINEAR, STEP_DIFFERENCE_PRODUCT, SPARSE_IMPLICIT }
+    public enum Family { DIGIT_AUTOMATON, EULER_PRODUCT, DIVISOR_FILTER, INTERLEAVED, DELAYED_LINEAR, STEP_DIFFERENCE_PRODUCT, SPARSE_IMPLICIT, RADIX_VALUE }
     public enum Status { FOUND, NO_MATCH, LIMIT_REACHED }
 
     /** Each family and each independent forecast receives its own deterministic budget. */
     public record Limits(long maximumWork, int maximumBits, int validationTerms,
                          int maximumLinearComplexity, int maximumLinearCoefficient, int minimumLinearTrainingTerms,
-                         boolean stepDifferenceProducts, boolean sparseImplicit) {
+                         boolean stepDifferenceProducts, boolean sparseImplicit, boolean radixValues) {
+        public Limits(long maximumWork, int maximumBits, int validationTerms, int maximumLinearComplexity,
+                int maximumLinearCoefficient, int minimumLinearTrainingTerms, boolean stepDifferenceProducts,
+                boolean sparseImplicit) {
+            this(maximumWork, maximumBits, validationTerms, maximumLinearComplexity, maximumLinearCoefficient,
+                    minimumLinearTrainingTerms, stepDifferenceProducts, sparseImplicit, false);
+        }
         public Limits(long maximumWork, int maximumBits, int validationTerms, int maximumLinearComplexity,
                 int maximumLinearCoefficient, int minimumLinearTrainingTerms, boolean stepDifferenceProducts) {
             this(maximumWork, maximumBits, validationTerms, maximumLinearComplexity, maximumLinearCoefficient,
@@ -40,19 +46,25 @@ public final class SequenceGenerators {
         /** Exploratory shorter prefixes can be enabled explicitly; the independent holdout still applies. */
         public Limits withMinimumLinearTrainingTerms(int count) {
             return new Limits(maximumWork, maximumBits, validationTerms, maximumLinearComplexity,
-                    maximumLinearCoefficient, count, stepDifferenceProducts, sparseImplicit);
+                    maximumLinearCoefficient, count, stepDifferenceProducts, sparseImplicit, radixValues);
         }
 
         /** Search bounded products of lag differences after all existing portfolio decisions. */
         public Limits withStepDifferenceProducts() {
             return new Limits(maximumWork, maximumBits, validationTerms, maximumLinearComplexity,
-                    maximumLinearCoefficient, minimumLinearTrainingTerms, true, sparseImplicit);
+                    maximumLinearCoefficient, minimumLinearTrainingTerms, true, sparseImplicit, radixValues);
         }
 
         /** Fit sparse quadratic lag equations and admit only unique integer continuations. */
         public Limits withSparseImplicitRecurrences() {
             return new Limits(maximumWork, maximumBits, validationTerms, maximumLinearComplexity,
-                    maximumLinearCoefficient, minimumLinearTrainingTerms, stepDifferenceProducts, true);
+                    maximumLinearCoefficient, minimumLinearTrainingTerms, stepDifferenceProducts, true, radixValues);
+        }
+
+        /** Add value-producing digit laws after all existing predictors. */
+        public Limits withRadixValues() {
+            return new Limits(maximumWork, maximumBits, validationTerms, maximumLinearComplexity,
+                    maximumLinearCoefficient, minimumLinearTrainingTerms, stepDifferenceProducts, sparseImplicit, true);
         }
 
         public Limits {
@@ -93,7 +105,24 @@ public final class SequenceGenerators {
         }
 
         /** Optional native export for generator families with a standalone LODA encoding. */
-        public Optional<String> lodaProgram() { return law.lodaProgram(observed); }
+        public Optional<String> lodaProgram() {
+            var generic = genericLodaProgram();
+            if (generic.isEmpty()) return generic;
+            var proof = certifiedStride();
+            if (proof.isEmpty()) return generic;
+            var certificate = proof.orElseThrow();
+            var alternative = certificate.lodaProgram((int) (nextIndex - observed.size()));
+            return StridedRecurrenceExport.cost(alternative, certificate.stride()) < StridedRecurrenceExport.cost(generic.orElseThrow(), 1)
+                    ? Optional.of(alternative) : generic;
+        }
+
+        /** Keep the original exact-division interpreter program for a paired comparison. */
+        public Optional<String> genericLodaProgram() { return law.lodaProgram(observed); }
+
+        /** Fit a strided recurrence and prove its equivalence to the selected implicit equation. */
+        public Optional<CertifiedStridedRecurrences.Certificate> certifiedStride() {
+            return sparseImplicitRecurrence().flatMap(relation -> CertifiedStridedRecurrences.discover(relation, observed, limits));
+        }
 
         /** Typed coefficients and the first predicted absolute index for an eventual linear law. */
         public Optional<DelayedLinearRecurrences.Relation> delayedLinearRecurrence() {
@@ -108,6 +137,11 @@ public final class SequenceGenerators {
 
         public Optional<SparseLagRecurrences.Relation> sparseImplicitRecurrence() {
             return law instanceof SparseLagRecurrences.Candidate candidate ? Optional.of(candidate.relation()) : Optional.empty();
+        }
+
+        /** Digit-law parameters used for native export, boundary queries and independent certificates. */
+        public Optional<RadixValueLaws.Relation> radixRelation() {
+            return law instanceof RadixValueLaws.Candidate candidate ? Optional.of(candidate.relation()) : Optional.empty();
         }
 
         public Family family() { return law.family(); }
@@ -143,6 +177,7 @@ public final class SequenceGenerators {
         Objects.requireNonNull(terms);
         Objects.requireNonNull(limits);
         var families = java.util.Arrays.stream(Family.values())
+                .filter(f -> f != Family.RADIX_VALUE || limits.radixValues())
                 .filter(f -> f != Family.SPARSE_IMPLICIT || limits.sparseImplicit())
                 .filter(f -> f != Family.STEP_DIFFERENCE_PRODUCT || limits.stepDifferenceProducts()).toList();
         if (terms.size() > GeneratorBudget.MAX_BUFFER || terms.size() > limits.maximumWork()) {
@@ -164,12 +199,13 @@ public final class SequenceGenerators {
         try {
             budget.buffer(terms.size());
             for (BigInteger x : terms) budget.check(x);
-            int holdout = family == Family.DELAYED_LINEAR || family == Family.STEP_DIFFERENCE_PRODUCT || family == Family.SPARSE_IMPLICIT ? Math.max(5, limits.validationTerms()) : limits.validationTerms();
+            int holdout = family == Family.DELAYED_LINEAR || family == Family.STEP_DIFFERENCE_PRODUCT || family == Family.SPARSE_IMPLICIT || family == Family.RADIX_VALUE ? Math.max(5, limits.validationTerms()) : limits.validationTerms();
             int cut = terms.size() - holdout;
             int minimumTraining = family == Family.DELAYED_LINEAR ? limits.minimumLinearTrainingTerms() : 3;
             if (cut < minimumTraining) return new Attempt(family, Status.NO_MATCH, List.of(), budget.used());
             var training = terms.subList(0, cut);
             List<Law> proposals = switch (family) {
+                case RADIX_VALUE -> RadixValueLaws.learn(firstIndex, training, budget);
                 case DIGIT_AUTOMATON -> DigitSequenceAutomata.learn(firstIndex, training, budget);
                 case EULER_PRODUCT -> EulerProductSequences.learn(firstIndex, training, budget);
                 case DIVISOR_FILTER -> DivisorSequenceFilters.learn(training, budget);

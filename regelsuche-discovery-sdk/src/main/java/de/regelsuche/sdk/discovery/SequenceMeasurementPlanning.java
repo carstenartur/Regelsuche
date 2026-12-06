@@ -43,6 +43,22 @@ public final class SequenceMeasurementPlanning {
         }
     }
 
+    /** Collect the next digit-length boundaries of fitted laws. Unknown observations are priced by the caller. */
+    public static List<Query> radixBoundaryQueries(List<SiteGenerator> generators, int lastIndex,
+                                                    java.util.function.ToLongBiFunction<Integer, Integer> cost) {
+        Objects.requireNonNull(cost);
+        var sites = new java.util.TreeMap<Integer, java.util.TreeSet<Integer>>();
+        for (var candidate : generators) {
+            candidate.model().radixRelation().ifPresent(law -> sites
+                    .computeIfAbsent(candidate.site(), ignored -> new java.util.TreeSet<>())
+                    .addAll(law.boundaryIndices(candidate.model().nextIndex(), lastIndex)));
+        }
+        var queries = new ArrayList<Query>();
+        sites.forEach((site, indices) -> indices.forEach(index ->
+                queries.add(new Query(site, index, cost.applyAsLong(site, index)))));
+        return List.copyOf(queries);
+    }
+
     /** Model lists are the caller's declared alternatives; the guarantee is conditional on these hypotheses. */
     public record Candidates(List<PolynomialRecurrences.Model> polynomial, List<SiteGenerator> generators,
                              List<DlmfRecurrenceReference> references,
@@ -188,10 +204,8 @@ public final class SequenceMeasurementPlanning {
         if (knownWindows < 0 || !budget.reserve(knownWindows + query.index() - end + 1)) return Optional.empty();
         if (known.stream().anyMatch(value -> !budget.fits(value))) return Optional.empty();
         for (int start = 0; start < knownWindows; start++) {
-            var observed = known.get(start + model.order());
-            var predicted = model.predictRational(site.firstIndex() + start, site.parameter(),
-                    known.subList(start, start + model.order())).value();
-            if (predicted.isEmpty() || !predicted.orElseThrow().equals(observed)) {
+            if (!model.satisfiesObservedWindow(site.firstIndex() + start, site.parameter(),
+                    known.subList(start, start + model.order() + 1))) {
                 return Optional.empty();
             }
         }

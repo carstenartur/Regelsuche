@@ -1,0 +1,96 @@
+{
+  "inputs_sha256": "e6ac6df3079235b70c2ed900a789452cb45f229b76754a498affa00726a92e36",
+  "predictions_sha256": "a294ed9c017f3ff47c6c395b37eab154bd5a803848a85d4605a13a2bdb35388c",
+  "references_sha256": "4866b4eec9cc42a7a8ef92a3b3718ed90ad002246ed520a7f216b67aa8cc49af",
+  "positions": {
+    "64": {
+      "available": 744,
+      "missing_reference": 256,
+      "baseline": {
+        "correct": 49,
+        "wrong": 4,
+        "abstained": 691
+      },
+      "radix": {
+        "correct": 50,
+        "wrong": 4,
+        "abstained": 690
+      },
+      "changes": {
+        "abstained to correct": 1
+      }
+    },
+    "128": {
+      "available": 556,
+      "missing_reference": 444,
+      "baseline": {
+        "correct": 45,
+        "wrong": 2,
+        "abstained": 509
+      },
+      "radix": {
+        "correct": 46,
+        "wrong": 2,
+        "abstained": 508
+      },
+      "changes": {
+        "abstained to correct": 1
+      }
+    },
+    "256": {
+      "available": 526,
+      "missing_reference": 474,
+      "baseline": {
+        "correct": 40,
+        "wrong": 2,
+        "abstained": 484
+      },
+      "radix": {
+        "correct": 41,
+        "wrong": 2,
+        "abstained": 483
+      },
+      "changes": {
+        "abstained to correct": 1
+      }
+    }
+  },
+  "all_three": {
+    "available": 526,
+    "missing_reference": 474,
+    "baseline": {
+      "correct": 39,
+      "wrong": 3,
+      "abstained": 484
+    },
+    "radix": {
+      "correct": 40,
+      "wrong": 3,
+      "abstained": 483
+    },
+    "changes": {
+      "abstained to correct": 1
+    }
+  },
+  "reference_manifest_sha256": "967e5ed5957bc7d1e357e2b5ab67022b829899ed49537081480f4efe10355a7c",
+  "reference_status_counts": {
+    "no-pinned-bfile": 422,
+    "verified": 578
+  },
+  "reference_sources": {
+    "64": {
+      "-": 256,
+      "bfile-lfs": 333,
+      "catalogue": 411
+    },
+    "128": {
+      "-": 444,
+      "bfile-lfs": 553,
+      "catalogue": 3
+    },
+    "256": {
+      "-": 474,
+      "bfile-lfs": 526
+    }
+  }
+}
