@@ -38,20 +38,22 @@ public final class SequenceGenerators {
     public static final class Model {
         private final Law law;
         private final long nextIndex;
-        private final BigInteger previous;
+        private final List<BigInteger> observed;
         private final Limits limits;
 
-        private Model(Law law, long nextIndex, BigInteger previous, Limits limits) {
+        private Model(Law law, long nextIndex, List<BigInteger> observed, Limits limits) {
             this.law = law;
             this.nextIndex = nextIndex;
-            this.previous = previous;
+            this.observed = observed; // Immutable snapshot shared by the models fitted in this call.
             this.limits = limits;
         }
 
         public Family family() { return law.family(); }
         public String description() { return law.description(); }
         public long nextIndex() { return nextIndex; }
-        public BigInteger lastObservedValue() { return previous; }
+        public BigInteger lastObservedValue() { return observed.getLast(); }
+        /** The immutable prefix for checking the scope of a fitted generator at a measurement site. */
+        public List<BigInteger> observedTerms() { return observed; }
 
         /** Generate consecutive values in a fresh budget, without partial output on exhaustion. */
         public Forecast forecast(int count) {
@@ -59,7 +61,7 @@ public final class SequenceGenerators {
             var budget = new GeneratorBudget(limits);
             try {
                 budget.buffer(count);
-                var values = count == 0 ? List.<BigInteger>of() : law.generate(nextIndex, count, previous, budget);
+                var values = count == 0 ? List.<BigInteger>of() : law.generate(nextIndex, count, lastObservedValue(), budget);
                 return new Forecast(Status.FOUND, values, budget.used());
             } catch (GeneratorBudget.LimitReached limit) {
                 return new Forecast(Status.LIMIT_REACHED, List.of(), budget.used());
@@ -104,7 +106,7 @@ public final class SequenceGenerators {
             for (Law law : proposals) {
                 var predictions = law.generate((long) firstIndex + cut, limits.validationTerms(), training.getLast(), budget);
                 if (predictions.equals(terms.subList(cut, terms.size()))) {
-                    accepted.add(new Model(law, (long) firstIndex + terms.size(), terms.getLast(), limits));
+                    accepted.add(new Model(law, (long) firstIndex + terms.size(), terms, limits));
                 }
             }
             return new Attempt(family, accepted.isEmpty() ? Status.NO_MATCH : Status.FOUND, accepted, budget.used());

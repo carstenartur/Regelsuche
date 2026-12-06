@@ -1,10 +1,13 @@
 package de.regelsuche.sdk.discovery.reference;
 
 import de.regelsuche.math.algorithms.sequence.PolynomialRecurrences.Model;
+import de.regelsuche.math.algorithms.sequence.RationalRecurrences;
+import de.regelsuche.scalar.ExactRational;
 import java.math.BigInteger;
 import java.net.URI;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * Local references for three polynomial families in NIST DLMF, version 1.2.8.
@@ -49,6 +52,30 @@ public enum DlmfRecurrenceReference {
     public String family() { return family; }
     public URI valueDefinition() { return valueDefinition; }
     public List<Term> terms() { return terms; }
+
+    /** Evaluate from published initial conditions and check every available observation at the requested site. */
+    public Optional<BigInteger> valueAt(int index, RationalRecurrences.Sample site, int maximumSteps, int maximumBits) {
+        Objects.requireNonNull(site);
+        if (maximumSteps < 1 || maximumSteps > 65536 || maximumBits < 1 || maximumBits > 65536) {
+            throw new IllegalArgumentException("invalid reference limits");
+        }
+        if (index < 0 || site.firstIndex() < 0 || (long) site.firstIndex() + site.terms().size() > index
+                || (long) index + 1 > maximumSteps || site.parameter().abs().bitLength() > maximumBits) {
+            return Optional.empty();
+        }
+        BigInteger previous = BigInteger.ZERO;
+        BigInteger current = BigInteger.ONE;
+        for (int n = 0; n < index; n++) {
+            if (Thread.currentThread().isInterrupted() || current.abs().bitLength() > maximumBits) return Optional.empty();
+            int offset = n - site.firstIndex();
+            if (offset >= 0 && offset < site.terms().size()
+                    && !ExactRational.integer(current).equals(site.terms().get(offset))) return Optional.empty();
+            var next = n == 0 ? secondValue(site.parameter()) : nextValue(n - 1, site.parameter(), previous, current);
+            previous = current;
+            current = next;
+        }
+        return current.abs().bitLength() <= maximumBits ? Optional.of(current) : Optional.empty();
+    }
 
     BigInteger secondValue(BigInteger parameter) {
         return this == CHEBYSHEV_T ? parameter : parameter.shiftLeft(1);

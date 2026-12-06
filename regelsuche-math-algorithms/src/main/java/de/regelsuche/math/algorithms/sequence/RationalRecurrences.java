@@ -42,21 +42,49 @@ public final class RationalRecurrences {
         Objects.requireNonNull(samples);
         var work = new RecurrenceWork(Objects.requireNonNull(limits));
         try {
-            work.charge(samples.size());
-            var snapshot = List.copyOf(samples);
-            var rows = new ArrayList<PolynomialRecurrenceSearch.Series>(snapshot.size());
-            for (var sample : snapshot) {
-                work.charge(1L + sample.terms().size());
-                work.check(sample.parameter());
-                checkTerms(sample.terms(), work);
-                rows.add(new PolynomialRecurrenceSearch.Series(sample.parameter(), sample.firstIndex(), sample.terms().size(),
-                        (start, width, budget) -> clear(sample.terms().subList(start, start + width), budget).integers()));
-            }
+            var rows = prepare(samples, work);
             var model = PolynomialRecurrenceSearch.search(rows, limits, work);
             return new Result(model.isPresent() ? Status.FOUND : Status.NO_MATCH, model, work.used());
         } catch (RecurrenceWork.LimitReached exhausted) {
             return new Result(Status.LIMIT_REACHED, Optional.empty(), work.used());
         }
+    }
+
+    public enum Completion { COMPLETE, MODEL_LIMIT, LIMIT_REACHED }
+    public record Alternatives(Completion completion, List<Model> models, long work) {
+        public Alternatives {
+            Objects.requireNonNull(completion);
+            models = List.copyOf(models);
+        }
+    }
+
+    /** Continue past the first validated model in the same deterministic ordering and shared fitting budget. */
+    public static Alternatives alternatives(List<Sample> samples, Limits limits, int maximumModels) {
+        Objects.requireNonNull(samples);
+        if (maximumModels < 1 || maximumModels > 256) throw new IllegalArgumentException("expected 1 to 256 models");
+        var work = new RecurrenceWork(Objects.requireNonNull(limits));
+        var models = new ArrayList<Model>();
+        try {
+            var series = prepare(samples, work);
+            var completion = PolynomialRecurrenceSearch.alternatives(series, limits, work, maximumModels, models);
+            return new Alternatives(completion, models, work.used());
+        } catch (RecurrenceWork.LimitReached exhausted) {
+            return new Alternatives(Completion.LIMIT_REACHED, models, work.used());
+        }
+    }
+
+    private static List<PolynomialRecurrenceSearch.Series> prepare(List<Sample> samples, RecurrenceWork work) {
+        work.charge(samples.size());
+        var snapshot = List.copyOf(samples);
+        var rows = new ArrayList<PolynomialRecurrenceSearch.Series>(snapshot.size());
+        for (var sample : snapshot) {
+            work.charge(1L + sample.terms().size());
+            work.check(sample.parameter());
+            checkTerms(sample.terms(), work);
+            rows.add(new PolynomialRecurrenceSearch.Series(sample.parameter(), sample.firstIndex(), sample.terms().size(),
+                    (start, width, budget) -> clear(sample.terms().subList(start, start + width), budget).integers()));
+        }
+        return rows;
     }
 
     private static void checkTerms(List<ExactRational> terms, RecurrenceWork work) {
