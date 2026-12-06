@@ -14,3 +14,17 @@ The [acceptance ZIP](https://github.com/carstenartur/Regelsuche/actions/runs/476
 The active reference is the [complete native snapshot of #1495](metrics-snapshot.json). The [previous seed](previous-baseline.json), [accepted comparison](accepted-trend.json), [original integration failure](original-integration-trend.json) and [comparison against the qualified predecessor](replayed-integration-trend.json) retain both outcomes. The feature and its policy files stay identical across the two integration comparisons. Further integration must pass a fresh checkout scan and the regular CI gates.
 
 The [native projection procedure](../2026-11-24-main-f183aedd/README.md#reproduce-the-native-projection) applies directly to this folder with the previous seed and original accepted reports. Its output files are `metrics-snapshot.json` and `accepted-trend.json`. Both were reproduced byte for byte with a fresh compilation of the four projection sources from extractor v0.1.10. [Run, source, artifact and report hashes](provenance.json)
+
+## Integration after main merged PR #1501
+
+[PR #1501](https://github.com/carstenartur/Regelsuche/pull/1501) was squash-merged at `bb3c99b66fffab35f8b2e126a0b6ef407b13052c`. In the initial integration of #1502, the native scan measured 1,030,575 context tokens. The increase of 15,540 over the earlier reference of 1,015,035 exceeded the 15,000 allowance by 540.
+
+The table reports the final integrated tree at each stage. Each tree includes the complete provenance of the independently qualified #1495 reference of 1,021,655 tokens. Including that provenance from #1502 onward adds 180 tokens to each of the first four measurements. It was already present in the initial #1506 integration.
+
+| Final integration stage | Measured context tokens | Increase over #1495 | Remaining allowance |
+|---|---:|---:|---:|
+| #1502 | 1,030,755 | +9,100 | 5,900 |
+| #1503 | 1,031,335 | +9,680 | 5,320 |
+| #1504 | 1,033,855 | +12,200 | 2,800 |
+| #1505 | 1,034,435 | +12,780 | 2,220 |
+| #1506 | 1,035,975 | +14,320 | 680 |
