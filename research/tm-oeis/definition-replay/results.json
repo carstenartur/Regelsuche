@@ -1,0 +1,88 @@
+[
+  {
+    "sequence": "A400618",
+    "catalogue_revision": "f1b383b2344ab03ae8f79f41289360a6bd4394bd",
+    "observed": 25,
+    "incumbent": false,
+    "terms_checked": 39,
+    "target_cap": 1000,
+    "held_out": 14,
+    "definition_check": {
+      "source": "https://oeis.org/A400618 (%F)",
+      "definition_sha256": "54d43192d8c0687cb73dbecdf3eb1ca9277b24e732abcf0b6fd05a9df8c07a2d",
+      "program_sha256": "a032c844ffa4dbc5284313e486437eed2ea8e41715d1d0c867b3bece7364c05b",
+      "kind": "polynomial",
+      "statement": "%F A400618 a(n) = (16*n^3 + 24*n^2 + 20*n + 3)/3.",
+      "status": "proved",
+      "method": "polynomial-identity",
+      "nodes": 4
+    },
+    "native_check": "ok",
+    "candidate": {
+      "instructions": 8,
+      "steps": 312
+    },
+    "status": "vacant-reference-match"
+  },
+  {
+    "sequence": "A401353",
+    "catalogue_revision": "f1b383b2344ab03ae8f79f41289360a6bd4394bd",
+    "observed": 25,
+    "incumbent": false,
+    "terms_checked": 80,
+    "target_cap": 1000,
+    "held_out": 55,
+    "definition_check": {
+      "source": "https://oeis.org/A401353 (%N)",
+      "definition_sha256": "4d724fc528b32dd05d4c35f524cde1abda5f4022b3e46aba7793ef16b1bbbadb",
+      "program_sha256": "9922401d825497601792a4e7a3cc0c4470ad6cdb61d46f86f9d7cd8019c8f325",
+      "kind": "period",
+      "statement": "%N A401353 Period 6: repeat [1, 5, 3, 6, 2, 4].",
+      "status": "proved",
+      "method": "complete-residue-states",
+      "residues": 6
+    },
+    "native_check": "ok",
+    "candidate": {
+      "instructions": 6,
+      "steps": 480
+    },
+    "status": "vacant-reference-match"
+  },
+  {
+    "sequence": "A059557",
+    "catalogue_revision": "f1b383b2344ab03ae8f79f41289360a6bd4394bd",
+    "observed": 25,
+    "incumbent": false,
+    "terms_checked": 71,
+    "target_cap": 1000,
+    "held_out": 46,
+    "extended_reference": {
+      "sha256": "6c9289f02718c7f90cd980b119608f7ad56227cdc0985470233f729ffdce8fad",
+      "terms": 2500
+    },
+    "status": "extended-reference-mismatch",
+    "first_mismatch": 2146,
+    "expected": 2860,
+    "actual_index": 2146,
+    "actual_value": 2861
+  },
+  {
+    "sequence": "A060981",
+    "catalogue_revision": "f1b383b2344ab03ae8f79f41289360a6bd4394bd",
+    "observed": 25,
+    "incumbent": false,
+    "terms_checked": 49,
+    "target_cap": 1000,
+    "held_out": 24,
+    "extended_reference": {
+      "sha256": "c351112054e06e8a0f4bc311be351b5425ecbfaa702cf0223d82536ce923a49b",
+      "terms": 100
+    },
+    "status": "extended-reference-mismatch",
+    "first_mismatch": 62,
+    "expected": 7523,
+    "actual_index": 62,
+    "actual_value": 6847
+  }
+]

@@ -1,0 +1,5 @@
+# Vergleichsprotokoll
+
+Das vorherige Profil nutzt Differenzenprodukte und dünn besetzte implizite Rekurrenzen. Das Vergleichsprofil fügt wertbildende Ziffernregeln als letzte zulässige Familie hinzu. Ein Treffer erfordert zehn richtige Fortsetzungen nach 25 Beobachtungen. Die Eingaben für das SDK enthalten anonymen Schlüssel, Offset und Präfix. Das Scoring erfolgt getrennt. Geprüft werden TM-OEIS, die unabhängige Zufallsbitkontrolle, die drei bereits eingefrorenen Transfergruppen sowie die nächsten 1.000 Fälle in derselben Hash-Reihenfolge unter denselben Ausschlüssen. Die 75 synthetischen Kontrollen kombinieren Basen 3, 5, 7, 10 und 13, Offsets 0, 1 und 4 sowie Ziffernquadratsummen, Ziffernkubiksummen, übertragslose Addition, Umkodierung und Verkettung.
+
+Für die LODA-Fassungen werden Originalprogramme und gleichwertige Alternativen bei den Indizes 0 bis 255 mit loda-cpp 26.8.1 geprüft. Bei A048736 gilt der veröffentlichte Vergleich aus dem Versuch zu impliziten Rekurrenzen. Zielgrößen sind korrekte Werte, Schleifenschritte und Programmgröße.

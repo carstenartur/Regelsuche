@@ -111,43 +111,63 @@ public final class RationalRecurrences {
 <span class="nc" id="L111">        return new Scaled(denominator, integers);</span>
     }
 
-    static Prediction predict(Model model, int index, BigInteger parameter, List&lt;ExactRational&gt; window, Limits limits) {
-<span class="nc" id="L115">        Objects.requireNonNull(parameter);</span>
-<span class="nc" id="L116">        Objects.requireNonNull(window);</span>
-<span class="nc bnc" id="L117" title="All 2 branches missed.">        if (window.size() != model.order()) throw new IllegalArgumentException(&quot;expected one value per preceding lag&quot;);</span>
-<span class="nc bnc" id="L118" title="All 2 branches missed.">        if ((long) index + model.order() &gt; Integer.MAX_VALUE) {</span>
-<span class="nc" id="L119">            throw new IllegalArgumentException(&quot;predicted index exceeds the integer index range&quot;);</span>
-        }
-<span class="nc" id="L121">        var work = new RecurrenceWork(limits);</span>
+    /** Verify a complete observed equation, including zero leading coefficients. */
+    static boolean satisfies(Model model, int index, BigInteger parameter, List&lt;ExactRational&gt; row, Limits limits) {
+<span class="nc bnc" id="L116" title="All 4 branches missed.">        if (row.size() != model.order() + 1 || (long) index + model.order() &gt; Integer.MAX_VALUE)</span>
+<span class="nc" id="L117">            throw new IllegalArgumentException(&quot;invalid observed recurrence window&quot;);</span>
+<span class="nc" id="L118">        var work = new RecurrenceWork(limits);</span>
         try {
-<span class="nc" id="L123">            work.check(parameter);</span>
-<span class="nc" id="L124">            work.charge(model.order());</span>
-<span class="nc" id="L125">            var terms = List.copyOf(window);</span>
-<span class="nc" id="L126">            checkTerms(terms, work);</span>
-<span class="nc" id="L127">            var leading = model.polynomial(model.order(), index, parameter, work);</span>
-<span class="nc bnc" id="L128" title="All 2 branches missed.">            if (leading.signum() == 0) return new Prediction(PredictionStatus.SINGULAR, Optional.empty());</span>
-<span class="nc" id="L129">            var scaled = clear(terms, work);</span>
-<span class="nc" id="L130">            BigInteger sum = BigInteger.ZERO;</span>
-<span class="nc bnc" id="L131" title="All 2 branches missed.">            for (int j = 0; j &lt; model.order(); j++) {</span>
-<span class="nc" id="L132">                var coefficient = model.polynomial(j, index, parameter, work);</span>
-<span class="nc" id="L133">                sum = work.add(sum, work.multiply(coefficient, scaled.integers().get(j)));</span>
+<span class="nc" id="L120">            work.check(parameter);</span>
+<span class="nc" id="L121">            checkTerms(row, work);</span>
+<span class="nc" id="L122">            var scaled = clear(row, work);</span>
+<span class="nc" id="L123">            var residual = BigInteger.ZERO;</span>
+<span class="nc bnc" id="L124" title="All 2 branches missed.">            for (int lag = 0; lag &lt; row.size(); lag++) {</span>
+<span class="nc" id="L125">                residual = work.add(residual, work.multiply(model.polynomial(lag, index, parameter, work),</span>
+<span class="nc" id="L126">                        scaled.integers().get(lag)));</span>
             }
-<span class="nc" id="L135">            var value = quotient(sum.negate(), scaled.denominator(), leading, work);</span>
-<span class="nc" id="L136">            return new Prediction(PredictionStatus.VALUE, Optional.of(value));</span>
-<span class="nc" id="L137">        } catch (RecurrenceWork.LimitReached exhausted) {</span>
-<span class="nc" id="L138">            return new Prediction(PredictionStatus.LIMIT_REACHED, Optional.empty());</span>
+<span class="nc bnc" id="L128" title="All 2 branches missed.">            return residual.signum() == 0;</span>
+<span class="nc" id="L129">        } catch (RecurrenceWork.LimitReached exhausted) {</span>
+<span class="nc" id="L130">            return false;</span>
+        }
+    }
+
+    static Prediction predict(Model model, int index, BigInteger parameter, List&lt;ExactRational&gt; window, Limits limits) {
+<span class="nc" id="L135">        Objects.requireNonNull(parameter);</span>
+<span class="nc" id="L136">        Objects.requireNonNull(window);</span>
+<span class="nc bnc" id="L137" title="All 2 branches missed.">        if (window.size() != model.order()) throw new IllegalArgumentException(&quot;expected one value per preceding lag&quot;);</span>
+<span class="nc bnc" id="L138" title="All 2 branches missed.">        if ((long) index + model.order() &gt; Integer.MAX_VALUE) {</span>
+<span class="nc" id="L139">            throw new IllegalArgumentException(&quot;predicted index exceeds the integer index range&quot;);</span>
+        }
+<span class="nc" id="L141">        var work = new RecurrenceWork(limits);</span>
+        try {
+<span class="nc" id="L143">            work.check(parameter);</span>
+<span class="nc" id="L144">            work.charge(model.order());</span>
+<span class="nc" id="L145">            var terms = List.copyOf(window);</span>
+<span class="nc" id="L146">            checkTerms(terms, work);</span>
+<span class="nc" id="L147">            var leading = model.polynomial(model.order(), index, parameter, work);</span>
+<span class="nc bnc" id="L148" title="All 2 branches missed.">            if (leading.signum() == 0) return new Prediction(PredictionStatus.SINGULAR, Optional.empty());</span>
+<span class="nc" id="L149">            var scaled = clear(terms, work);</span>
+<span class="nc" id="L150">            BigInteger sum = BigInteger.ZERO;</span>
+<span class="nc bnc" id="L151" title="All 2 branches missed.">            for (int j = 0; j &lt; model.order(); j++) {</span>
+<span class="nc" id="L152">                var coefficient = model.polynomial(j, index, parameter, work);</span>
+<span class="nc" id="L153">                sum = work.add(sum, work.multiply(coefficient, scaled.integers().get(j)));</span>
+            }
+<span class="nc" id="L155">            var value = quotient(sum.negate(), scaled.denominator(), leading, work);</span>
+<span class="nc" id="L156">            return new Prediction(PredictionStatus.VALUE, Optional.of(value));</span>
+<span class="nc" id="L157">        } catch (RecurrenceWork.LimitReached exhausted) {</span>
+<span class="nc" id="L158">            return new Prediction(PredictionStatus.LIMIT_REACHED, Optional.empty());</span>
         }
     }
 
     /** Cancel separately before multiplying denominator factors; the canonical result can be much smaller. */
     private static ExactRational quotient(BigInteger top, BigInteger denominator, BigInteger leading, RecurrenceWork work) {
-<span class="nc" id="L144">        var first = work.gcd(top, denominator);</span>
-<span class="nc" id="L145">        var reduced = work.divide(top, first);</span>
-<span class="nc" id="L146">        var second = work.gcd(reduced, leading);</span>
-<span class="nc" id="L147">        var numerator = work.divide(reduced, second);</span>
-<span class="nc" id="L148">        var bottom = work.multiply(work.divide(denominator, first), work.divide(leading, second));</span>
-<span class="nc" id="L149">        work.operation(numerator, bottom); // Account for the canonical ExactRational constructor's gcd.</span>
-<span class="nc" id="L150">        return new ExactRational(numerator, bottom);</span>
+<span class="nc" id="L164">        var first = work.gcd(top, denominator);</span>
+<span class="nc" id="L165">        var reduced = work.divide(top, first);</span>
+<span class="nc" id="L166">        var second = work.gcd(reduced, leading);</span>
+<span class="nc" id="L167">        var numerator = work.divide(reduced, second);</span>
+<span class="nc" id="L168">        var bottom = work.multiply(work.divide(denominator, first), work.divide(leading, second));</span>
+<span class="nc" id="L169">        work.operation(numerator, bottom); // Account for the canonical ExactRational constructor's gcd.</span>
+<span class="nc" id="L170">        return new ExactRational(numerator, bottom);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

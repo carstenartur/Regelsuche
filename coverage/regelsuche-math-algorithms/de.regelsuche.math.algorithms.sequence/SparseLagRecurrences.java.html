@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>SparseLagRecurrences.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.sequence</a> &gt; <span class="el_source">SparseLagRecurrences.java</span></div><h1>SparseLagRecurrences.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.sequence;
+
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+/** Bounded implicit quadratic relations on the current term, the absolute index and up to four previous terms. */
+public final class SparseLagRecurrences {
+    private SparseLagRecurrences() {}
+
+    private static final int MAX_LAG = 4;
+    private static final int PRIME = 65_521;
+<span class="fc" id="L14">    private static final BigInteger MODULUS = BigInteger.valueOf(PRIME);</span>
+    private static final int ONE = -2;
+    private static final int INDEX = -1;
+
+    /** Factors are -2 for one, -1 for the absolute index, zero for the unknown, or a positive lag. */
+    public record Monomial(int left, int right) {
+<span class="fc" id="L20">        public Monomial {</span>
+<span class="pc bpc" id="L21" title="3 of 6 branches missed.">            if (left &lt; ONE || left &gt; right || right &gt; MAX_LAG) throw new IllegalArgumentException(&quot;invalid factors&quot;);</span>
+<span class="fc" id="L22">        }</span>
+
+<span class="fc" id="L24">        int order() { return Math.max(0, right); }</span>
+<span class="fc bfc" id="L25" title="All 4 branches covered.">        int degreeInUnknown() { return (left == 0 ? 1 : 0) + (right == 0 ? 1 : 0); }</span>
+<span class="nc bnc" id="L26" title="All 6 branches missed.">        boolean nonlinear() { return left &gt;= 0 &amp;&amp; (right &gt; 0 || left == 0); }</span>
+
+        BigInteger value(long index, List&lt;BigInteger&gt; terms, int position, GeneratorBudget budget) {
+<span class="fc" id="L29">            return budget.check(factor(left, index, terms, position).multiply(factor(right, index, terms, position)));</span>
+        }
+
+        private static BigInteger factor(int variable, long index, List&lt;BigInteger&gt; terms, int position) {
+<span class="pc bpc" id="L33" title="1 of 2 branches missed.">            if (variable == INDEX) return BigInteger.valueOf(index);</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">            return variable == ONE ? BigInteger.ONE : terms.get(position - variable);</span>
+        }
+    }
+
+    /** Primitive integer coefficients in the same order as the monomials. Their weighted sum is zero. */
+    public record Relation(List&lt;Monomial&gt; monomials, List&lt;BigInteger&gt; coefficients) {
+<span class="fc" id="L40">        public Relation {</span>
+<span class="fc" id="L41">            monomials = List.copyOf(monomials);</span>
+<span class="fc" id="L42">            coefficients = List.copyOf(coefficients);</span>
+<span class="pc bpc" id="L43" title="3 of 6 branches missed.">            if (monomials.size() &lt; 2 || monomials.size() &gt; 3 || coefficients.size() != monomials.size())</span>
+<span class="nc" id="L44">                throw new IllegalArgumentException(&quot;expected two or three coefficients&quot;);</span>
+<span class="fc" id="L45">        }</span>
+
+<span class="fc" id="L47">        int order() { return monomials.stream().mapToInt(Monomial::order).max().orElseThrow(); }</span>
+
+        Optional&lt;BigInteger&gt; predict(long index, List&lt;BigInteger&gt; preceding, GeneratorBudget budget) {
+<span class="nc" id="L50">            var polynomial = new BigInteger[]{BigInteger.ZERO, BigInteger.ZERO, BigInteger.ZERO};</span>
+<span class="nc bnc" id="L51" title="All 2 branches missed.">            for (int j = 0; j &lt; monomials.size(); j++) {</span>
+<span class="nc" id="L52">                var term = monomials.get(j);</span>
+<span class="nc" id="L53">                int degree = term.degreeInUnknown();</span>
+<span class="nc" id="L54">                BigInteger c = coefficients.get(j);</span>
+<span class="nc bnc" id="L55" title="All 2 branches missed.">                for (int variable : new int[]{term.left(), term.right()}) {</span>
+<span class="nc bnc" id="L56" title="All 2 branches missed.">                    if (variable != 0) c = budget.check(c.multiply(Monomial.factor(variable, index, preceding, preceding.size())));</span>
+                }
+<span class="nc" id="L58">                polynomial[degree] = budget.check(polynomial[degree].add(c));</span>
+            }
+<span class="nc" id="L60">            return uniqueRoot(polynomial[2], polynomial[1], polynomial[0], budget);</span>
+        }
+    }
+
+    static Optional&lt;BigInteger&gt; uniqueRoot(BigInteger a, BigInteger b, BigInteger c, GeneratorBudget budget) {
+<span class="fc bfc" id="L65" title="All 2 branches covered.">        if (a.signum() == 0) return quotient(c.negate(), b, budget);</span>
+<span class="fc" id="L66">        var square = budget.check(b.multiply(b));</span>
+<span class="fc" id="L67">        var product = budget.check(a.multiply(c));</span>
+<span class="fc" id="L68">        var discriminant = budget.check(square.subtract(budget.check(product.shiftLeft(2))));</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">        if (discriminant.signum() &lt; 0) return Optional.empty();</span>
+<span class="fc" id="L70">        var root = discriminant.sqrtAndRemainder();</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">        if (root[1].signum() != 0) return Optional.empty();</span>
+<span class="fc" id="L72">        var divisor = budget.check(a.shiftLeft(1));</span>
+<span class="fc" id="L73">        var first = quotient(budget.check(b.negate().add(root[0])), divisor, budget);</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">        if (root[0].signum() == 0) return first;</span>
+<span class="fc" id="L75">        var second = quotient(budget.check(b.negate().subtract(root[0])), divisor, budget);</span>
+<span class="pc bfc" id="L76" title="All 2 branches covered.">        return first.isPresent() == second.isPresent() ? Optional.empty() : first.or(() -&gt; second);</span>
+    }
+
+    private static Optional&lt;BigInteger&gt; quotient(BigInteger numerator, BigInteger denominator, GeneratorBudget budget) {
+<span class="fc bfc" id="L80" title="All 2 branches covered.">        if (denominator.signum() == 0) return Optional.empty();</span>
+<span class="fc" id="L81">        var parts = numerator.divideAndRemainder(denominator);</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">        return parts[1].signum() == 0 ? Optional.of(budget.check(parts[0])) : Optional.empty();</span>
+    }
+
+<span class="nc" id="L85">    record Candidate(Relation relation, int first, long next, List&lt;BigInteger&gt; seeds) implements SequenceGenerators.Law {</span>
+<span class="nc" id="L86">        public SequenceGenerators.Family family() { return SequenceGenerators.Family.SPARSE_IMPLICIT; }</span>
+<span class="nc" id="L87">        public String description() { return relation.toString(); }</span>
+
+        public Optional&lt;String&gt; lodaProgram(List&lt;BigInteger&gt; observed) {
+<span class="nc" id="L90">            return SparseLagLoda.export(relation, first, observed.subList(0, relation.order()));</span>
+        }
+
+        public List&lt;BigInteger&gt; generate(long start, int count, BigInteger previous, GeneratorBudget budget) {
+<span class="nc" id="L94">            var window = new ArrayList&lt;&gt;(seeds);</span>
+<span class="nc" id="L95">            var result = new ArrayList&lt;BigInteger&gt;(count);</span>
+<span class="nc bnc" id="L96" title="All 2 branches missed.">            for (long i = next; i &lt; start + count; i++) {</span>
+<span class="nc" id="L97">                var value = relation.predict(i, window, budget);</span>
+<span class="nc bnc" id="L98" title="All 2 branches missed.">                if (value.isEmpty()) return List.of();</span>
+<span class="nc" id="L99">                window.removeFirst();</span>
+<span class="nc" id="L100">                window.add(value.get());</span>
+<span class="nc bnc" id="L101" title="All 2 branches missed.">                if (i &gt;= start) result.add(value.get());</span>
+            }
+<span class="nc" id="L103">            return result;</span>
+        }
+    }
+
+<span class="nc" id="L107">    private record Column(Monomial term, BigInteger[] values, int[] residues) {}</span>
+
+    /** Matches BigInteger.mod(PRIME) on the full signed long range, including Long.MIN_VALUE. */
+    static int residue(BigInteger value) {
+<span class="fc bfc" id="L111" title="All 2 branches covered.">        if (value.bitLength() &lt; Long.SIZE) return (int) Math.floorMod(value.longValue(), (long) PRIME);</span>
+<span class="fc" id="L112">        return value.mod(MODULUS).intValue();</span>
+    }
+
+    private static List&lt;Column&gt; columns(int first, List&lt;BigInteger&gt; training, GeneratorBudget budget) {
+<span class="nc" id="L116">        var columns = new ArrayList&lt;Column&gt;();</span>
+<span class="nc bnc" id="L117" title="All 2 branches missed.">        for (int left = ONE; left &lt;= MAX_LAG; left++) {</span>
+<span class="nc bnc" id="L118" title="All 2 branches missed.">            for (int right = left; right &lt;= MAX_LAG; right++) {</span>
+<span class="nc" id="L119">                var term = new Monomial(left, right);</span>
+<span class="nc" id="L120">                budget.buffer(2L * training.size());</span>
+<span class="nc" id="L121">                var values = new BigInteger[training.size()];</span>
+<span class="nc" id="L122">                var residues = new int[training.size()];</span>
+<span class="nc bnc" id="L123" title="All 2 branches missed.">                for (int i = term.order(); i &lt; training.size(); i++) {</span>
+<span class="nc" id="L124">                    values[i] = term.value((long) first + i, training, i, budget);</span>
+<span class="nc" id="L125">                    residues[i] = residue(values[i]);</span>
+                }
+<span class="nc" id="L127">                columns.add(new Column(term, values, residues));</span>
+            }
+        }
+<span class="nc" id="L130">        return columns;</span>
+    }
+
+    static List&lt;SequenceGenerators.Law&gt; learn(int first, List&lt;BigInteger&gt; training, SequenceGenerators.Limits limits,
+                                             GeneratorBudget budget) {
+<span class="nc bnc" id="L135" title="All 4 branches missed.">        if (training.size() &lt; 20 || training.stream().distinct().limit(6).count() &lt; 6) return List.of();</span>
+<span class="nc" id="L136">        var columns = columns(first, training, budget);</span>
+<span class="nc" id="L137">        var result = new ArrayList&lt;SequenceGenerators.Law&gt;();</span>
+<span class="nc" id="L138">        var exact = new RecurrenceWork(budget, limits.maximumBits());</span>
+        try {
+<span class="nc bnc" id="L140" title="All 2 branches missed.">            for (int i = 0; i &lt; columns.size(); i++) {</span>
+<span class="nc bnc" id="L141" title="All 2 branches missed.">                for (int j = i + 1; j &lt; columns.size(); j++) {</span>
+<span class="nc" id="L142">                    var a = columns.get(i);</span>
+<span class="nc" id="L143">                    var b = columns.get(j);</span>
+<span class="nc" id="L144">                    var pivot = Pivot.of(a.residues, b.residues, budget);</span>
+<span class="nc bnc" id="L145" title="All 2 branches missed.">                    if (pivot == null) {</span>
+<span class="nc" id="L146">                        consider(List.of(a, b), first, training, budget, exact, result);</span>
+<span class="nc bnc" id="L147" title="All 2 branches missed.">                        if (!independent(a, b, budget)) continue;</span>
+                    }
+<span class="nc bnc" id="L149" title="All 2 branches missed.">                    for (int k = j + 1; k &lt; columns.size(); k++) {</span>
+<span class="nc" id="L150">                        var c = columns.get(k);</span>
+<span class="nc bnc" id="L151" title="All 4 branches missed.">                        if (pivot == null || pivot.contains(c.residues, budget))</span>
+<span class="nc" id="L152">                            consider(List.of(a, b, c), first, training, budget, exact, result);</span>
+                    }
+                }
+            }
+<span class="nc" id="L156">        } catch (RecurrenceWork.LimitReached limit) {</span>
+<span class="nc" id="L157">            throw new GeneratorBudget.LimitReached();</span>
+<span class="nc" id="L158">        }</span>
+<span class="nc" id="L159">        return result;</span>
+    }
+
+    // If the prime erased a pivot, retain all supports that could still have three nonzero coefficients.
+    private static boolean independent(Column a, Column b, GeneratorBudget budget) {
+<span class="nc" id="L164">        int start = Math.max(a.term.order(), b.term.order());</span>
+<span class="nc bnc" id="L165" title="All 6 branches missed.">        while (start &lt; a.values.length &amp;&amp; a.values[start].signum() == 0 &amp;&amp; b.values[start].signum() == 0) start++;</span>
+<span class="nc bnc" id="L166" title="All 2 branches missed.">        for (int i = start + 1; i &lt; a.values.length; i++) {</span>
+<span class="nc" id="L167">            var left = budget.check(a.values[start].multiply(b.values[i]));</span>
+<span class="nc" id="L168">            var right = budget.check(b.values[start].multiply(a.values[i]));</span>
+<span class="nc bnc" id="L169" title="All 2 branches missed.">            if (!left.equals(right)) return true;</span>
+        }
+<span class="nc" id="L171">        return false;</span>
+    }
+
+    /** A rank-two minor over a prime field rejects a full-rank support before expensive integer elimination. */
+<span class="nc" id="L175">    private record Pivot(int[] a, int[] b, int i, int j, long determinant) {</span>
+        static Pivot of(int[] a, int[] b, GeneratorBudget budget) {
+<span class="nc" id="L177">            int i = MAX_LAG;</span>
+<span class="nc bnc" id="L178" title="All 6 branches missed.">            while (i &lt; a.length &amp;&amp; a[i] == 0 &amp;&amp; b[i] == 0) { budget.spend(1); i++; }</span>
+<span class="nc bnc" id="L179" title="All 2 branches missed.">            for (int j = i + 1; j &lt; a.length; j++) {</span>
+<span class="nc" id="L180">                budget.spend(1);</span>
+<span class="nc" id="L181">                long d = minor(a[i], b[i], a[j], b[j]);</span>
+<span class="nc bnc" id="L182" title="All 2 branches missed.">                if (d != 0) return new Pivot(a, b, i, j, d);</span>
+            }
+<span class="nc" id="L184">            return null;</span>
+        }
+
+        boolean contains(int[] c, GeneratorBudget budget) {
+<span class="nc" id="L188">            long x = minor(c[i], b[i], c[j], b[j]);</span>
+<span class="nc" id="L189">            long y = minor(a[i], c[i], a[j], c[j]);</span>
+<span class="nc bnc" id="L190" title="All 2 branches missed.">            for (int k = MAX_LAG; k &lt; c.length; k++) {</span>
+<span class="nc" id="L191">                budget.spend(1);</span>
+<span class="nc bnc" id="L192" title="All 2 branches missed.">                if ((determinant * c[k] - x * a[k] - y * b[k]) % PRIME != 0) return false;</span>
+            }
+<span class="nc" id="L194">            return true;</span>
+        }
+
+<span class="nc" id="L197">        private static long minor(int a, int b, int c, int d) { return ((long) a * d - (long) b * c) % PRIME; }</span>
+    }
+
+    private static void consider(List&lt;Column&gt; columns, int first, List&lt;BigInteger&gt; training, GeneratorBudget budget,
+                                 RecurrenceWork exact, List&lt;SequenceGenerators.Law&gt; result) {
+<span class="nc" id="L202">        var terms = columns.stream().map(Column::term).toList();</span>
+<span class="nc" id="L203">        int order = terms.stream().mapToInt(Monomial::order).max().orElseThrow();</span>
+<span class="nc bnc" id="L204" title="All 6 branches missed.">        if (order == 0 || terms.stream().noneMatch(t -&gt; t.degreeInUnknown() &gt; 0)</span>
+<span class="nc bnc" id="L205" title="All 2 branches missed.">                || terms.stream().noneMatch(Monomial::nonlinear)) return;</span>
+<span class="nc" id="L206">        var kernel = new IntegerRowKernel(terms.size(), exact);</span>
+<span class="nc bnc" id="L207" title="All 2 branches missed.">        for (int i = order; i &lt; training.size(); i++) {</span>
+<span class="nc" id="L208">            var row = new BigInteger[terms.size()];</span>
+<span class="nc bnc" id="L209" title="All 2 branches missed.">            for (int j = 0; j &lt; row.length; j++) row[j] = columns.get(j).values[i];</span>
+<span class="nc" id="L210">            kernel.append(row);</span>
+<span class="nc bnc" id="L211" title="All 2 branches missed.">            if (kernel.fullRank()) return;</span>
+        }
+<span class="nc" id="L213">        var coefficients = kernel.uniqueDirection();</span>
+<span class="nc bnc" id="L214" title="All 2 branches missed.">        if (coefficients == null) return;</span>
+<span class="nc bnc" id="L215" title="All 6 branches missed.">        for (BigInteger c : coefficients) if (c.signum() == 0 || c.abs().compareTo(BigInteger.valueOf(256)) &gt; 0) return;</span>
+<span class="nc" id="L216">        var relation = new Relation(terms, List.of(coefficients));</span>
+<span class="nc bnc" id="L217" title="All 2 branches missed.">        for (int i = order; i &lt; training.size(); i++) {</span>
+<span class="nc" id="L218">            var next = relation.predict((long) first + i, training.subList(i-order, i), budget);</span>
+<span class="nc bnc" id="L219" title="All 4 branches missed.">            if (next.isEmpty() || !next.get().equals(training.get(i))) return;</span>
+        }
+<span class="nc" id="L221">        result.add(new Candidate(relation, first, (long) first + training.size(), List.copyOf(training.subList(training.size()-order, training.size()))));</span>
+<span class="nc" id="L222">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

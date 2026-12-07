@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>RoundedRationalLaws.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">RoundedRationalLaws.java</span></div><h1>RoundedRationalLaws.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
+
+/** Generates rational coefficients on disjoint fit subsets, then checks all sampled response intervals. */
+final class RoundedRationalLaws {
+    static final String FAMILY = &quot;rounded_rational_law&quot;;
+<span class="nc" id="L11">    private static final SmallRatio ZERO = new SmallRatio(0, 1);</span>
+
+    private RoundedRationalLaws() {}
+
+    static List&lt;EquationModel&gt; fit(double[][] x, double[] y, int[][] folds, double radius) {
+<span class="nc bnc" id="L16" title="All 2 branches missed.">        if (folds[0].length &lt; 16) return List.of();</span>
+<span class="nc" id="L17">        var models = new LinkedHashMap&lt;String, EquationModel&gt;();</span>
+<span class="nc" id="L18">        var axes = new ArrayList&lt;ScientificFormula&gt;();</span>
+<span class="nc bnc" id="L19" title="All 2 branches missed.">        for (int i = 0; i &lt; Math.min(6, x[0].length); i++) axes.add(ScientificFormula.input(i));</span>
+<span class="nc" id="L20">        var designs = new ArrayList&lt;List&lt;ScientificFormula&gt;&gt;();</span>
+<span class="nc" id="L21">        designs.add(axes);</span>
+<span class="nc bnc" id="L22" title="All 2 branches missed.">        for (int i = 0; i &lt; axes.size(); i++) {</span>
+<span class="nc" id="L23">            var a = axes.get(i);</span>
+<span class="nc" id="L24">            designs.add(List.of(a));</span>
+<span class="nc" id="L25">            designs.add(List.of(a, a.multiply(a)));</span>
+<span class="nc bnc" id="L26" title="All 2 branches missed.">            for (int j = i+1; j &lt; axes.size(); j++) {</span>
+<span class="nc" id="L27">                var b = axes.get(j);</span>
+<span class="nc" id="L28">                var product = a.multiply(b);</span>
+<span class="nc" id="L29">                designs.add(List.of(product));</span>
+<span class="nc" id="L30">                designs.add(List.of(a, b, product));</span>
+            }
+        }
+<span class="nc bnc" id="L33" title="All 2 branches missed.">        for (var terms : designs) {</span>
+<span class="nc" id="L34">            var a = propose(terms, x, y, folds[0], 0);</span>
+<span class="nc bnc" id="L35" title="All 4 branches missed.">            if (a == null || !Arrays.equals(a, propose(terms, x, y, folds[0], 1))) continue;</span>
+<span class="nc" id="L36">            ScientificFormula formula = formula(terms, a);</span>
+<span class="nc bnc" id="L37" title="All 4 branches missed.">            if (formula != null &amp;&amp; matches(formula, x, y, radius)) {</span>
+<span class="nc" id="L38">                models.putIfAbsent(formula.expression(), new EquationModel(FAMILY, formula.expression(),</span>
+<span class="nc" id="L39">                        formula.operationCount() + 1, 0, formula));</span>
+            }
+<span class="nc" id="L41">        }</span>
+<span class="nc" id="L42">        return List.copyOf(models.values());</span>
+    }
+
+    private static SmallRatio[] propose(List&lt;ScientificFormula&gt; terms, double[][] x, double[] y, int[] fit, int parity) {
+<span class="nc" id="L46">        int n = (fit.length + 1 - parity) / 2;</span>
+<span class="nc bnc" id="L47" title="All 2 branches missed.">        if (n &lt;= terms.size() + 1) return null;</span>
+<span class="nc" id="L48">        double[][] columns = new double[terms.size()][n];</span>
+<span class="nc" id="L49">        double[] response = new double[n];</span>
+<span class="nc bnc" id="L50" title="All 2 branches missed.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="nc" id="L51">            int row = fit[2*i + parity];</span>
+<span class="nc" id="L52">            response[i] = y[row];</span>
+<span class="nc bnc" id="L53" title="All 2 branches missed.">            for (int j = 0; j &lt; terms.size(); j++) {</span>
+<span class="nc" id="L54">                columns[j][i] = terms.get(j).applyAsDouble(x[row]);</span>
+<span class="nc bnc" id="L55" title="All 2 branches missed.">                if (!Double.isFinite(columns[j][i])) return null;</span>
+            }
+        }
+<span class="nc" id="L58">        double[] slopes = CenteredLeastSquares.solveFullRank(columns, response);</span>
+<span class="nc bnc" id="L59" title="All 2 branches missed.">        if (slopes == null) return null;</span>
+<span class="nc" id="L60">        double intercept = 0;</span>
+<span class="nc bnc" id="L61" title="All 2 branches missed.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="nc" id="L62">            int row = fit[2*i + parity];</span>
+<span class="nc" id="L63">            double residual = y[row];</span>
+<span class="nc bnc" id="L64" title="All 2 branches missed.">            for (int j = 0; j &lt; terms.size(); j++) residual -= slopes[j] * terms.get(j).applyAsDouble(x[row]);</span>
+<span class="nc" id="L65">            intercept += residual / n;</span>
+        }
+<span class="nc" id="L67">        var ratios = new SmallRatio[slopes.length + 1];</span>
+<span class="nc bnc" id="L68" title="All 2 branches missed.">        for (int i = 0; i &lt; ratios.length; i++) {</span>
+<span class="nc bnc" id="L69" title="All 2 branches missed.">            double value = i == 0 ? intercept : slopes[i - 1];</span>
+<span class="nc bnc" id="L70" title="All 2 branches missed.">            ratios[i] = Math.abs(value) &lt; 0.002 ? ZERO : SmallRatio.near(value, 0.01);</span>
+<span class="nc bnc" id="L71" title="All 2 branches missed.">            if (ratios[i] == null) return null;</span>
+        }
+<span class="nc" id="L73">        return ratios;</span>
+    }
+
+    private static ScientificFormula formula(List&lt;ScientificFormula&gt; terms, SmallRatio[] ratios) {
+<span class="nc" id="L77">        ScientificFormula sum = null;</span>
+<span class="nc bnc" id="L78" title="All 2 branches missed.">        for (int i = 0; i &lt; terms.size(); i++) {</span>
+<span class="nc" id="L79">            SmallRatio c = ratios[i+1];</span>
+<span class="nc bnc" id="L80" title="All 2 branches missed.">            if (c.numerator() == 0) continue;</span>
+<span class="nc" id="L81">            var term = terms.get(i);</span>
+<span class="nc bnc" id="L82" title="All 4 branches missed.">            if (c.numerator() != 1 || c.denominator() != 1) term = fraction(c).multiply(term);</span>
+<span class="nc bnc" id="L83" title="All 2 branches missed.">            sum = sum == null ? term : sum.add(term);</span>
+        }
+<span class="nc bnc" id="L85" title="All 4 branches missed.">        return sum == null || ratios[0].numerator() == 0 ? sum : fraction(ratios[0]).add(sum);</span>
+    }
+
+    private static ScientificFormula fraction(SmallRatio ratio) {
+<span class="nc" id="L89">        var top = ScientificFormula.literal(ratio.numerator());</span>
+<span class="nc bnc" id="L90" title="All 2 branches missed.">        return ratio.denominator() == 1 ? top : top.divide(ScientificFormula.literal(ratio.denominator()));</span>
+    }
+
+    private static boolean matches(ScientificFormula formula, double[][] x, double[] y, double radius) {
+<span class="nc bnc" id="L94" title="All 2 branches missed.">        for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="nc" id="L95">            double prediction = formula.applyAsDouble(x[i]);</span>
+<span class="nc" id="L96">            double error = Math.abs(prediction - y[i]);</span>
+<span class="nc bnc" id="L97" title="All 4 branches missed.">            if (!Double.isFinite(error) || error - radius &gt; 8 * Math.ulp(y[i])) return false;</span>
+        }
+<span class="nc" id="L99">        return true;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

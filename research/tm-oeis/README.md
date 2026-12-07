@@ -19,6 +19,8 @@ Der Zufallsversuch erzeugt 10.000 unabhängige Bitfolgen mit Python-Seed 2026120
 
 Der [Versuch zu verzögert gültigen linearen Rekurrenzen](delayed-recurrences.md) erweitert den regulären SDK-Pfad und vergleicht alle bisherigen Prognosearme auf denselben Daten.
 
+Der [direkte Vergleich mit Diofantos](paired-diofantos/README.md) misst die strenge ganzzahlige Zehnerprognose bei gleichen Zeitlimits und dokumentiert zwei Gegenbeispiele jenseits dieses Horizonts.
+
 ## LODA-Programme
 
 `SequenceDiscovery.Result.lodaProgram()` übersetzt die gefundene polynomiale Rekurrenz mit minimaler Initialisierung. Das SDK prüft zuerst, ob sie jedes beobachtete Glied aus ihren Vorgängern erzeugen kann. So scheiden Operatoren mit singulären Zwischenindizes aus. `LodaRecurrences.export` unterstützt Laufindex, festen ganzzahligen Parameter und beliebige gefundene Ordnung. Das Programm stoppt bei nichtganzzahliger oder singulärer Division. Ein gelerntes Restklassenmodell stellt seinen Export über `SequenceGenerators.Model.lodaProgram()` bereit. Beide Programme enthalten ausschließlich Koeffizienten, Anfangswerte und ausführbare Operationen.
@@ -106,3 +108,5 @@ Beide Programme werden gegen dieselbe veröffentlichte Periode ausgewertet. 975 
 **Transfer auf TM-OEIS.** Auf der oben fixierten Datei mit 10.000 Folgen haben 161 Präfixe von 25 Werten eine Periode von höchstens acht, bei mindestens 35 vorhandenen Werten. Die Auswahl verwendet nur das Präfix. Für die Messung erhält `SequenceGenerators.discover(0, prefix, Limits.standard())` diese 25 Werte. Von der Familie `INTERLEAVED` wird jeweils der erste akzeptierte Export genommen. Das ergab 141 Programme. Für die übrigen 20 Präfixe mit Periode fünf oder sieben lieferte diese Familie kein Modell. Für jede Zeile prüfen `loda eval -b` und `loda eval -b -s` beide Programmversionen über alle in der Datei vorhandenen Werte, beginnend beim relativen Index null.
 
 Auf den 11.540 verglichenen Indizes erzeugten die alten und neuen Programme identische Werte. Jeder der 141 Exporte wurde kürzer und benötigte weniger Schritte. Die Gesamtsumme sank von 278.792 auf 38.349 native Schritte. Bei 132 Folgen stimmten alle Katalogwerte, bei neun brach die aus dem Präfix abgeleitete Periode später. Der Export belegt die Gleichheit mit dem gelernten Modell. Die neun Gegenbeispiele begrenzen seine Aussage über die zugrundeliegende Folge. [Einzelwerte, Programmgrößen und Schritte](periodic-export-transfer.tsv)
+
+Der [Definitionsvergleich](definition-replay/README.md) prüft unterstützte OEIS-Formeln und Perioden direkt am eingefrorenen Programm.

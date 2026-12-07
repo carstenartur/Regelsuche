@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>DepthScheduledFrontier.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-search</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.search.strategy</a> &gt; <span class="el_source">DepthScheduledFrontier.java</span></div><h1>DepthScheduledFrontier.java</h1><pre class="source lang-java linenums">package de.regelsuche.search.strategy;
+
+import java.util.AbstractQueue;
+import java.util.Comparator;
+import java.util.Iterator;
+import java.util.PriorityQueue;
+import java.util.TreeMap;
+
+/** A pending state occupies one queue only. Empty depth buckets are discarded. */
+final class DepthScheduledFrontier extends AbstractQueue&lt;SearchState&gt; {
+<span class="fc" id="L11">    private final TreeMap&lt;Integer, PriorityQueue&lt;SearchState&gt;&gt; byDepth = new TreeMap&lt;&gt;();</span>
+    private final Comparator&lt;SearchState&gt; order;
+    private int size;
+    private long removals;
+
+<span class="fc" id="L16">    DepthScheduledFrontier(Comparator&lt;SearchState&gt; order) {</span>
+<span class="fc" id="L17">        this.order = order;</span>
+<span class="fc" id="L18">    }</span>
+
+    @Override public boolean offer(SearchState state) {
+<span class="fc" id="L21">        byDepth.computeIfAbsent(state.depth(), ignored -&gt; new PriorityQueue&lt;&gt;(order)).add(state);</span>
+<span class="fc" id="L22">        size++;</span>
+<span class="fc" id="L23">        return true;</span>
+    }
+
+    @Override public SearchState peek() {
+<span class="pc bpc" id="L27" title="1 of 2 branches missed.">        if (size == 0) return null;</span>
+<span class="fc bfc" id="L28" title="All 2 branches covered.">        if ((removals + 1) % 4 == 0) return byDepth.lastEntry().getValue().element();</span>
+<span class="fc" id="L29">        SearchState best = null;</span>
+<span class="fc bfc" id="L30" title="All 2 branches covered.">        for (var bucket : byDepth.values()) {</span>
+<span class="fc" id="L31">            SearchState head = bucket.element();</span>
+<span class="pc bpc" id="L32" title="1 of 4 branches missed.">            if (best == null || order.compare(head, best) &lt; 0) best = head;</span>
+<span class="fc" id="L33">        }</span>
+<span class="fc" id="L34">        return best;</span>
+    }
+
+    @Override public SearchState poll() {
+<span class="fc" id="L38">        SearchState head = peek();</span>
+<span class="pc bpc" id="L39" title="1 of 2 branches missed.">        if (head == null) return null;</span>
+<span class="fc" id="L40">        var bucket = byDepth.get(head.depth());</span>
+<span class="fc" id="L41">        bucket.remove();</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        if (bucket.isEmpty()) byDepth.remove(head.depth());</span>
+<span class="fc" id="L43">        size--;</span>
+<span class="fc" id="L44">        removals++;</span>
+<span class="fc" id="L45">        return head;</span>
+    }
+
+<span class="fc" id="L48">    @Override public int size() { return size; }</span>
+    @Override public Iterator&lt;SearchState&gt; iterator() {
+<span class="nc" id="L50">        return byDepth.values().stream().flatMap(PriorityQueue::stream).iterator();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

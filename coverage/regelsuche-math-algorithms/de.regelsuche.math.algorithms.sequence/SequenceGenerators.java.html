@@ -10,60 +10,84 @@ import java.util.Optional;
 public final class SequenceGenerators {
     private SequenceGenerators() {}
 
-<span class="fc" id="L13">    public enum Family { DIGIT_AUTOMATON, EULER_PRODUCT, DIVISOR_FILTER, INTERLEAVED, DELAYED_LINEAR, STEP_DIFFERENCE_PRODUCT }</span>
+<span class="fc" id="L13">    public enum Family { DIGIT_AUTOMATON, EULER_PRODUCT, DIVISOR_FILTER, INTERLEAVED, DELAYED_LINEAR, STEP_DIFFERENCE_PRODUCT, SPARSE_IMPLICIT, RADIX_VALUE }</span>
 <span class="fc" id="L14">    public enum Status { FOUND, NO_MATCH, LIMIT_REACHED }</span>
 
     /** Each family and each independent forecast receives its own deterministic budget. */
     public record Limits(long maximumWork, int maximumBits, int validationTerms,
                          int maximumLinearComplexity, int maximumLinearCoefficient, int minimumLinearTrainingTerms,
-                         boolean stepDifferenceProducts) {
+                         boolean stepDifferenceProducts, boolean sparseImplicit, boolean radixValues) {
+        public Limits(long maximumWork, int maximumBits, int validationTerms, int maximumLinearComplexity,
+                int maximumLinearCoefficient, int minimumLinearTrainingTerms, boolean stepDifferenceProducts,
+                boolean sparseImplicit) {
+<span class="fc" id="L23">            this(maximumWork, maximumBits, validationTerms, maximumLinearComplexity, maximumLinearCoefficient,</span>
+                    minimumLinearTrainingTerms, stepDifferenceProducts, sparseImplicit, false);
+<span class="fc" id="L25">        }</span>
+        public Limits(long maximumWork, int maximumBits, int validationTerms, int maximumLinearComplexity,
+                int maximumLinearCoefficient, int minimumLinearTrainingTerms, boolean stepDifferenceProducts) {
+<span class="fc" id="L28">            this(maximumWork, maximumBits, validationTerms, maximumLinearComplexity, maximumLinearCoefficient,</span>
+                    minimumLinearTrainingTerms, stepDifferenceProducts, false);
+<span class="fc" id="L30">        }</span>
+
         public Limits(long maximumWork, int maximumBits, int validationTerms, int maximumLinearComplexity,
                 int maximumLinearCoefficient, int minimumLinearTrainingTerms) {
-<span class="fc" id="L22">            this(maximumWork, maximumBits, validationTerms, maximumLinearComplexity, maximumLinearCoefficient,</span>
+<span class="fc" id="L34">            this(maximumWork, maximumBits, validationTerms, maximumLinearComplexity, maximumLinearCoefficient,</span>
                     minimumLinearTrainingTerms, false);
-<span class="fc" id="L24">        }</span>
+<span class="fc" id="L36">        }</span>
         /** Default envelope for a learned constant-coefficient law, including its transient. */
         public Limits(long maximumWork, int maximumBits, int validationTerms) {
-<span class="fc" id="L27">            this(maximumWork, maximumBits, validationTerms, 8, 256, 20);</span>
-<span class="fc" id="L28">        }</span>
+<span class="fc" id="L39">            this(maximumWork, maximumBits, validationTerms, 8, 256, 20);</span>
+<span class="fc" id="L40">        }</span>
         public Limits(long maximumWork, int maximumBits, int validationTerms,
                 int maximumLinearComplexity, int maximumLinearCoefficient) {
-<span class="nc" id="L31">            this(maximumWork, maximumBits, validationTerms, maximumLinearComplexity, maximumLinearCoefficient, 20);</span>
-<span class="nc" id="L32">        }</span>
+<span class="nc" id="L43">            this(maximumWork, maximumBits, validationTerms, maximumLinearComplexity, maximumLinearCoefficient, 20);</span>
+<span class="nc" id="L44">        }</span>
 
         /** Exploratory shorter prefixes can be enabled explicitly; the independent holdout still applies. */
         public Limits withMinimumLinearTrainingTerms(int count) {
-<span class="nc" id="L36">            return new Limits(maximumWork, maximumBits, validationTerms, maximumLinearComplexity,</span>
-                    maximumLinearCoefficient, count, stepDifferenceProducts);
+<span class="nc" id="L48">            return new Limits(maximumWork, maximumBits, validationTerms, maximumLinearComplexity,</span>
+                    maximumLinearCoefficient, count, stepDifferenceProducts, sparseImplicit, radixValues);
         }
 
         /** Search bounded products of lag differences after all existing portfolio decisions. */
         public Limits withStepDifferenceProducts() {
-<span class="nc" id="L42">            return new Limits(maximumWork, maximumBits, validationTerms, maximumLinearComplexity,</span>
-                    maximumLinearCoefficient, minimumLinearTrainingTerms, true);
+<span class="nc" id="L54">            return new Limits(maximumWork, maximumBits, validationTerms, maximumLinearComplexity,</span>
+                    maximumLinearCoefficient, minimumLinearTrainingTerms, true, sparseImplicit, radixValues);
         }
 
-<span class="fc" id="L46">        public Limits {</span>
-<span class="pc bpc" id="L47" title="9 of 20 branches missed.">            if (maximumWork &lt; 1 || maximumBits &lt; 1 || maximumBits &gt; 65_536 || validationTerms &lt; 1</span>
+        /** Fit sparse quadratic lag equations and admit only unique integer continuations. */
+        public Limits withSparseImplicitRecurrences() {
+<span class="nc" id="L60">            return new Limits(maximumWork, maximumBits, validationTerms, maximumLinearComplexity,</span>
+                    maximumLinearCoefficient, minimumLinearTrainingTerms, stepDifferenceProducts, true, radixValues);
+        }
+
+        /** Add value-producing digit laws after all existing predictors. */
+        public Limits withRadixValues() {
+<span class="nc" id="L66">            return new Limits(maximumWork, maximumBits, validationTerms, maximumLinearComplexity,</span>
+                    maximumLinearCoefficient, minimumLinearTrainingTerms, stepDifferenceProducts, sparseImplicit, true);
+        }
+
+<span class="fc" id="L70">        public Limits {</span>
+<span class="pc bpc" id="L71" title="9 of 20 branches missed.">            if (maximumWork &lt; 1 || maximumBits &lt; 1 || maximumBits &gt; 65_536 || validationTerms &lt; 1</span>
                     || maximumLinearComplexity &lt; 1 || maximumLinearComplexity &gt; 256
                     || maximumLinearCoefficient &lt; 0 || maximumLinearCoefficient &gt; 500_000_003
                     || minimumLinearTrainingTerms &lt; 3 || minimumLinearTrainingTerms &gt; GeneratorBudget.MAX_BUFFER) {
-<span class="fc" id="L51">                throw new IllegalArgumentException(&quot;invalid generator limits&quot;);</span>
+<span class="fc" id="L75">                throw new IllegalArgumentException(&quot;invalid generator limits&quot;);</span>
             }
-<span class="fc" id="L53">        }</span>
-<span class="fc" id="L54">        public static Limits standard() { return new Limits(1_000_000, 4096, 4); }</span>
+<span class="fc" id="L77">        }</span>
+<span class="fc" id="L78">        public static Limits standard() { return new Limits(1_000_000, 4096, 4); }</span>
     }
 
     public record Forecast(Status status, List&lt;BigInteger&gt; values, long work) {
-<span class="fc" id="L58">        public Forecast { values = List.copyOf(values); }</span>
+<span class="fc" id="L82">        public Forecast { values = List.copyOf(values); }</span>
     }
 
     public record Attempt(Family family, Status status, List&lt;Model&gt; models, long work) {
-<span class="fc" id="L62">        public Attempt { models = List.copyOf(models); }</span>
+<span class="fc" id="L86">        public Attempt { models = List.copyOf(models); }</span>
     }
 
     public record Result(List&lt;Attempt&gt; attempts) {
-<span class="fc" id="L66">        public Result { attempts = List.copyOf(attempts); }</span>
+<span class="fc" id="L90">        public Result { attempts = List.copyOf(attempts); }</span>
     }
 
     /** A law with the series position following the last verified observation. */
@@ -73,44 +97,70 @@ public final class SequenceGenerators {
         private final List&lt;BigInteger&gt; observed;
         private final Limits limits;
 
-<span class="fc" id="L76">        private Model(Law law, long nextIndex, List&lt;BigInteger&gt; observed, Limits limits) {</span>
-<span class="fc" id="L77">            this.law = law;</span>
-<span class="fc" id="L78">            this.nextIndex = nextIndex;</span>
-<span class="fc" id="L79">            this.observed = observed; // Immutable snapshot shared by the models fitted in this call.</span>
-<span class="fc" id="L80">            this.limits = limits;</span>
-<span class="fc" id="L81">        }</span>
+<span class="fc" id="L100">        private Model(Law law, long nextIndex, List&lt;BigInteger&gt; observed, Limits limits) {</span>
+<span class="fc" id="L101">            this.law = law;</span>
+<span class="fc" id="L102">            this.nextIndex = nextIndex;</span>
+<span class="fc" id="L103">            this.observed = observed; // Immutable snapshot shared by the models fitted in this call.</span>
+<span class="fc" id="L104">            this.limits = limits;</span>
+<span class="fc" id="L105">        }</span>
 
         /** Optional native export for generator families with a standalone LODA encoding. */
-<span class="fc" id="L84">        public Optional&lt;String&gt; lodaProgram() { return law.lodaProgram(observed); }</span>
+        public Optional&lt;String&gt; lodaProgram() {
+<span class="fc" id="L109">            var generic = genericLodaProgram();</span>
+<span class="pc bpc" id="L110" title="1 of 2 branches missed.">            if (generic.isEmpty()) return generic;</span>
+<span class="fc" id="L111">            var proof = certifiedStride();</span>
+<span class="pc bpc" id="L112" title="1 of 2 branches missed.">            if (proof.isEmpty()) return generic;</span>
+<span class="nc" id="L113">            var certificate = proof.orElseThrow();</span>
+<span class="nc" id="L114">            var alternative = certificate.lodaProgram((int) (nextIndex - observed.size()));</span>
+<span class="nc bnc" id="L115" title="All 2 branches missed.">            return StridedRecurrenceExport.cost(alternative, certificate.stride()) &lt; StridedRecurrenceExport.cost(generic.orElseThrow(), 1)</span>
+<span class="nc" id="L116">                    ? Optional.of(alternative) : generic;</span>
+        }
+
+        /** Keep the original exact-division interpreter program for a paired comparison. */
+<span class="fc" id="L120">        public Optional&lt;String&gt; genericLodaProgram() { return law.lodaProgram(observed); }</span>
+
+        /** Fit a strided recurrence and prove its equivalence to the selected implicit equation. */
+        public Optional&lt;CertifiedStridedRecurrences.Certificate&gt; certifiedStride() {
+<span class="pc" id="L124">            return sparseImplicitRecurrence().flatMap(relation -&gt; CertifiedStridedRecurrences.discover(relation, observed, limits));</span>
+        }
 
         /** Typed coefficients and the first predicted absolute index for an eventual linear law. */
         public Optional&lt;DelayedLinearRecurrences.Relation&gt; delayedLinearRecurrence() {
-<span class="nc bnc" id="L88" title="All 2 branches missed.">            return law instanceof DelayedLinearRecurrences.Candidate candidate</span>
-<span class="nc" id="L89">                    ? Optional.of(candidate.relation()) : Optional.empty();</span>
+<span class="nc bnc" id="L129" title="All 2 branches missed.">            return law instanceof DelayedLinearRecurrences.Candidate candidate</span>
+<span class="nc" id="L130">                    ? Optional.of(candidate.relation()) : Optional.empty();</span>
         }
 
         /** Positive lag sizes, including multiplicities, of a fitted difference product. */
         public Optional&lt;List&lt;Integer&gt;&gt; stepDifferenceFactors() {
-<span class="nc bnc" id="L94" title="All 2 branches missed.">            return law instanceof StepDifferenceProducts.Product product ? Optional.of(product.steps()) : Optional.empty();</span>
+<span class="nc bnc" id="L135" title="All 2 branches missed.">            return law instanceof StepDifferenceProducts.Product product ? Optional.of(product.steps()) : Optional.empty();</span>
         }
 
-<span class="nc" id="L97">        public Family family() { return law.family(); }</span>
-<span class="fc" id="L98">        public String description() { return law.description(); }</span>
-<span class="nc" id="L99">        public long nextIndex() { return nextIndex; }</span>
-<span class="fc" id="L100">        public BigInteger lastObservedValue() { return observed.getLast(); }</span>
+        public Optional&lt;SparseLagRecurrences.Relation&gt; sparseImplicitRecurrence() {
+<span class="pc bpc" id="L139" title="1 of 2 branches missed.">            return law instanceof SparseLagRecurrences.Candidate candidate ? Optional.of(candidate.relation()) : Optional.empty();</span>
+        }
+
+        /** Digit-law parameters used for native export, boundary queries and independent certificates. */
+        public Optional&lt;RadixValueLaws.Relation&gt; radixRelation() {
+<span class="nc bnc" id="L144" title="All 2 branches missed.">            return law instanceof RadixValueLaws.Candidate candidate ? Optional.of(candidate.relation()) : Optional.empty();</span>
+        }
+
+<span class="nc" id="L147">        public Family family() { return law.family(); }</span>
+<span class="fc" id="L148">        public String description() { return law.description(); }</span>
+<span class="nc" id="L149">        public long nextIndex() { return nextIndex; }</span>
+<span class="fc" id="L150">        public BigInteger lastObservedValue() { return observed.getLast(); }</span>
         /** The immutable prefix for checking the scope of a fitted generator at a measurement site. */
-<span class="nc" id="L102">        public List&lt;BigInteger&gt; observedTerms() { return observed; }</span>
+<span class="nc" id="L152">        public List&lt;BigInteger&gt; observedTerms() { return observed; }</span>
 
         /** Generate consecutive values in a fresh budget, without partial output on exhaustion. */
         public Forecast forecast(int count) {
-<span class="pc bpc" id="L106" title="1 of 2 branches missed.">            if (count &lt; 0) throw new IllegalArgumentException(&quot;negative forecast length&quot;);</span>
-<span class="fc" id="L107">            var budget = new GeneratorBudget(limits);</span>
+<span class="pc bpc" id="L156" title="1 of 2 branches missed.">            if (count &lt; 0) throw new IllegalArgumentException(&quot;negative forecast length&quot;);</span>
+<span class="fc" id="L157">            var budget = new GeneratorBudget(limits);</span>
             try {
-<span class="fc" id="L109">                budget.buffer(count);</span>
-<span class="fc bfc" id="L110" title="All 2 branches covered.">                var values = count == 0 ? List.&lt;BigInteger&gt;of() : law.generate(nextIndex, count, lastObservedValue(), budget);</span>
-<span class="fc" id="L111">                return new Forecast(Status.FOUND, values, budget.used());</span>
-<span class="fc" id="L112">            } catch (GeneratorBudget.LimitReached limit) {</span>
-<span class="fc" id="L113">                return new Forecast(Status.LIMIT_REACHED, List.of(), budget.used());</span>
+<span class="fc" id="L159">                budget.buffer(count);</span>
+<span class="fc bfc" id="L160" title="All 2 branches covered.">                var values = count == 0 ? List.&lt;BigInteger&gt;of() : law.generate(nextIndex, count, lastObservedValue(), budget);</span>
+<span class="pc bpc" id="L161" title="1 of 2 branches missed.">                return new Forecast(values.size() == count ? Status.FOUND : Status.NO_MATCH, values, budget.used());</span>
+<span class="fc" id="L162">            } catch (GeneratorBudget.LimitReached limit) {</span>
+<span class="fc" id="L163">                return new Forecast(Status.LIMIT_REACHED, List.of(), budget.used());</span>
             }
         }
     }
@@ -118,58 +168,62 @@ public final class SequenceGenerators {
     interface Law {
         Family family();
         String description();
-<span class="nc" id="L121">        default Optional&lt;String&gt; lodaProgram(List&lt;BigInteger&gt; observed) { return Optional.empty(); }</span>
+<span class="nc" id="L171">        default Optional&lt;String&gt; lodaProgram(List&lt;BigInteger&gt; observed) { return Optional.empty(); }</span>
         List&lt;BigInteger&gt; generate(long start, int count, BigInteger previous, GeneratorBudget budget);
     }
 
     /** Reserve the trailing validationTerms observations before proposing any mechanism. */
     public static Result discover(int firstIndex, List&lt;BigInteger&gt; terms, Limits limits) {
-<span class="fc" id="L127">        Objects.requireNonNull(terms);</span>
-<span class="fc" id="L128">        Objects.requireNonNull(limits);</span>
-<span class="fc" id="L129">        var families = java.util.Arrays.stream(Family.values())</span>
-<span class="pc bpc" id="L130" title="1 of 4 branches missed.">                .filter(f -&gt; f != Family.STEP_DIFFERENCE_PRODUCT || limits.stepDifferenceProducts()).toList();</span>
-<span class="pc bpc" id="L131" title="2 of 4 branches missed.">        if (terms.size() &gt; GeneratorBudget.MAX_BUFFER || terms.size() &gt; limits.maximumWork()) {</span>
-<span class="nc" id="L132">            return new Result(families.stream()</span>
-<span class="nc" id="L133">                    .map(f -&gt; new Attempt(f, Status.LIMIT_REACHED, List.of(), 0)).toList());</span>
+<span class="fc" id="L177">        Objects.requireNonNull(terms);</span>
+<span class="fc" id="L178">        Objects.requireNonNull(limits);</span>
+<span class="fc" id="L179">        var families = java.util.Arrays.stream(Family.values())</span>
+<span class="pc bpc" id="L180" title="1 of 4 branches missed.">                .filter(f -&gt; f != Family.RADIX_VALUE || limits.radixValues())</span>
+<span class="pc bpc" id="L181" title="1 of 4 branches missed.">                .filter(f -&gt; f != Family.SPARSE_IMPLICIT || limits.sparseImplicit())</span>
+<span class="pc bpc" id="L182" title="1 of 4 branches missed.">                .filter(f -&gt; f != Family.STEP_DIFFERENCE_PRODUCT || limits.stepDifferenceProducts()).toList();</span>
+<span class="pc bpc" id="L183" title="2 of 4 branches missed.">        if (terms.size() &gt; GeneratorBudget.MAX_BUFFER || terms.size() &gt; limits.maximumWork()) {</span>
+<span class="nc" id="L184">            return new Result(families.stream()</span>
+<span class="nc" id="L185">                    .map(f -&gt; new Attempt(f, Status.LIMIT_REACHED, List.of(), 0)).toList());</span>
         }
-<span class="fc" id="L135">        var data = List.copyOf(terms);</span>
-<span class="fc" id="L136">        var attempts = new ArrayList&lt;Attempt&gt;();</span>
-<span class="fc bfc" id="L137" title="All 2 branches covered.">        for (Family family : families) attempts.add(attempt(family, firstIndex, data, limits));</span>
-<span class="fc" id="L138">        return new Result(attempts);</span>
+<span class="fc" id="L187">        var data = List.copyOf(terms);</span>
+<span class="fc" id="L188">        var attempts = new ArrayList&lt;Attempt&gt;();</span>
+<span class="fc bfc" id="L189" title="All 2 branches covered.">        for (Family family : families) attempts.add(attempt(family, firstIndex, data, limits));</span>
+<span class="fc" id="L190">        return new Result(attempts);</span>
     }
 
     private static boolean informative(Family family, List&lt;BigInteger&gt; predicted) {
-<span class="pc bpc" id="L142" title="5 of 6 branches missed.">        return family != Family.STEP_DIFFERENCE_PRODUCT || predicted.stream().anyMatch(n -&gt; n.signum() != 0);</span>
+<span class="pc bpc" id="L194" title="5 of 6 branches missed.">        return family != Family.STEP_DIFFERENCE_PRODUCT || predicted.stream().anyMatch(n -&gt; n.signum() != 0);</span>
     }
 
     private static Attempt attempt(Family family, int firstIndex, List&lt;BigInteger&gt; terms, Limits limits) {
-<span class="fc" id="L146">        var budget = new GeneratorBudget(limits);</span>
+<span class="fc" id="L198">        var budget = new GeneratorBudget(limits);</span>
         try {
-<span class="fc" id="L148">            budget.buffer(terms.size());</span>
-<span class="fc bfc" id="L149" title="All 2 branches covered.">            for (BigInteger x : terms) budget.check(x);</span>
-<span class="pc bpc" id="L150" title="1 of 4 branches missed.">            int holdout = family == Family.DELAYED_LINEAR || family == Family.STEP_DIFFERENCE_PRODUCT ? Math.max(5, limits.validationTerms()) : limits.validationTerms();</span>
-<span class="fc" id="L151">            int cut = terms.size() - holdout;</span>
-<span class="fc bfc" id="L152" title="All 2 branches covered.">            int minimumTraining = family == Family.DELAYED_LINEAR ? limits.minimumLinearTrainingTerms() : 3;</span>
-<span class="fc bfc" id="L153" title="All 2 branches covered.">            if (cut &lt; minimumTraining) return new Attempt(family, Status.NO_MATCH, List.of(), budget.used());</span>
-<span class="fc" id="L154">            var training = terms.subList(0, cut);</span>
-<span class="pc bpc" id="L155" title="1 of 6 branches missed.">            List&lt;Law&gt; proposals = switch (family) {</span>
-<span class="fc" id="L156">                case DIGIT_AUTOMATON -&gt; DigitSequenceAutomata.learn(firstIndex, training, budget);</span>
-<span class="fc" id="L157">                case EULER_PRODUCT -&gt; EulerProductSequences.learn(firstIndex, training, budget);</span>
-<span class="fc" id="L158">                case DIVISOR_FILTER -&gt; DivisorSequenceFilters.learn(training, budget);</span>
-<span class="nc" id="L159">                case STEP_DIFFERENCE_PRODUCT -&gt; StepDifferenceProducts.learn(firstIndex, training, budget);</span>
-<span class="fc" id="L160">                case DELAYED_LINEAR -&gt; DelayedLinearRecurrences.learn(firstIndex, training, limits, budget);</span>
-<span class="fc" id="L161">                case INTERLEAVED -&gt; InterleavedSequences.learn(firstIndex, training, limits.validationTerms(), budget);</span>
+<span class="fc" id="L200">            budget.buffer(terms.size());</span>
+<span class="fc bfc" id="L201" title="All 2 branches covered.">            for (BigInteger x : terms) budget.check(x);</span>
+<span class="pc bpc" id="L202" title="3 of 8 branches missed.">            int holdout = family == Family.DELAYED_LINEAR || family == Family.STEP_DIFFERENCE_PRODUCT || family == Family.SPARSE_IMPLICIT || family == Family.RADIX_VALUE ? Math.max(5, limits.validationTerms()) : limits.validationTerms();</span>
+<span class="fc" id="L203">            int cut = terms.size() - holdout;</span>
+<span class="fc bfc" id="L204" title="All 2 branches covered.">            int minimumTraining = family == Family.DELAYED_LINEAR ? limits.minimumLinearTrainingTerms() : 3;</span>
+<span class="fc bfc" id="L205" title="All 2 branches covered.">            if (cut &lt; minimumTraining) return new Attempt(family, Status.NO_MATCH, List.of(), budget.used());</span>
+<span class="fc" id="L206">            var training = terms.subList(0, cut);</span>
+<span class="pc bpc" id="L207" title="3 of 8 branches missed.">            List&lt;Law&gt; proposals = switch (family) {</span>
+<span class="nc" id="L208">                case RADIX_VALUE -&gt; RadixValueLaws.learn(firstIndex, training, budget);</span>
+<span class="fc" id="L209">                case DIGIT_AUTOMATON -&gt; DigitSequenceAutomata.learn(firstIndex, training, budget);</span>
+<span class="fc" id="L210">                case EULER_PRODUCT -&gt; EulerProductSequences.learn(firstIndex, training, budget);</span>
+<span class="fc" id="L211">                case DIVISOR_FILTER -&gt; DivisorSequenceFilters.learn(training, budget);</span>
+<span class="nc" id="L212">                case STEP_DIFFERENCE_PRODUCT -&gt; StepDifferenceProducts.learn(firstIndex, training, budget);</span>
+<span class="fc" id="L213">                case DELAYED_LINEAR -&gt; DelayedLinearRecurrences.learn(firstIndex, training, limits, budget);</span>
+<span class="nc" id="L214">                case SPARSE_IMPLICIT -&gt; SparseLagRecurrences.learn(firstIndex, training, limits, budget);</span>
+<span class="fc" id="L215">                case INTERLEAVED -&gt; InterleavedSequences.learn(firstIndex, training, limits.validationTerms(), budget);</span>
             };
-<span class="fc" id="L163">            var accepted = new ArrayList&lt;Model&gt;();</span>
-<span class="fc bfc" id="L164" title="All 2 branches covered.">            for (Law law : proposals) {</span>
-<span class="fc" id="L165">                var predictions = law.generate((long) firstIndex + cut, holdout, training.getLast(), budget);</span>
-<span class="pc bpc" id="L166" title="1 of 4 branches missed.">                if (predictions.equals(terms.subList(cut, terms.size())) &amp;&amp; informative(family, predictions)) {</span>
-<span class="fc" id="L167">                    accepted.add(new Model(law, (long) firstIndex + terms.size(), terms, limits));</span>
+<span class="fc" id="L217">            var accepted = new ArrayList&lt;Model&gt;();</span>
+<span class="fc bfc" id="L218" title="All 2 branches covered.">            for (Law law : proposals) {</span>
+<span class="fc" id="L219">                var predictions = law.generate((long) firstIndex + cut, holdout, training.getLast(), budget);</span>
+<span class="pc bpc" id="L220" title="1 of 4 branches missed.">                if (predictions.equals(terms.subList(cut, terms.size())) &amp;&amp; informative(family, predictions)) {</span>
+<span class="fc" id="L221">                    accepted.add(new Model(law, (long) firstIndex + terms.size(), terms, limits));</span>
                 }
-<span class="fc" id="L169">            }</span>
-<span class="fc bfc" id="L170" title="All 2 branches covered.">            return new Attempt(family, accepted.isEmpty() ? Status.NO_MATCH : Status.FOUND, accepted, budget.used());</span>
-<span class="fc" id="L171">        } catch (GeneratorBudget.LimitReached limit) {</span>
-<span class="fc" id="L172">            return new Attempt(family, Status.LIMIT_REACHED, List.of(), budget.used());</span>
+<span class="fc" id="L223">            }</span>
+<span class="fc bfc" id="L224" title="All 2 branches covered.">            return new Attempt(family, accepted.isEmpty() ? Status.NO_MATCH : Status.FOUND, accepted, budget.used());</span>
+<span class="fc" id="L225">        } catch (GeneratorBudget.LimitReached limit) {</span>
+<span class="fc" id="L226">            return new Attempt(family, Status.LIMIT_REACHED, List.of(), budget.used());</span>
         }
     }
 }

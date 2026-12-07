@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>SparseLagLoda.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.sequence</a> &gt; <span class="el_source">SparseLagLoda.java</span></div><h1>SparseLagLoda.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.sequence;
+
+import java.math.BigInteger;
+import java.util.List;
+import java.util.Optional;
+
+import static de.regelsuche.math.algorithms.sequence.LodaRecurrences.emit;
+
+/** Compile A(n, lags) x + B(n, lags) = 0 with exact division at each step. */
+final class SparseLagLoda {
+    private SparseLagLoda() {}
+
+    static Optional&lt;String&gt; export(SparseLagRecurrences.Relation relation, int first, List&lt;BigInteger&gt; initial) {
+<span class="fc" id="L14">        var monomials = relation.monomials();</span>
+<span class="fc" id="L15">        int target = -1;</span>
+<span class="fc" id="L16">        boolean index = false;</span>
+<span class="fc bfc" id="L17" title="All 2 branches covered.">        for (int i = 0; i &lt; monomials.size(); i++) {</span>
+<span class="fc" id="L18">            var term = monomials.get(i);</span>
+<span class="fc bfc" id="L19" title="All 2 branches covered.">            if (term.degreeInUnknown() == 2) return Optional.empty();</span>
+<span class="pc bpc" id="L20" title="1 of 4 branches missed.">            if (term.degreeInUnknown() == 1 &amp;&amp; target &lt; 0) target = i;</span>
+<span class="pc bpc" id="L21" title="2 of 4 branches missed.">            index |= term.left() == -1 || term.right() == -1;</span>
+        }
+<span class="pc bpc" id="L23" title="3 of 6 branches missed.">        if (target &lt; 0 || initial.isEmpty() || initial.size() != relation.order()) return Optional.empty();</span>
+<span class="pc bpc" id="L24" title="1 of 2 branches missed.">        var out = LodaRecurrences.startWindow(first, initial, index ? (long) first + initial.size() : 0L);</span>
+<span class="fc" id="L25">        int sign = relation.coefficients().get(target).signum();</span>
+<span class="fc" id="L26">        sum(out, relation, initial.size(), 0, 1, -sign);</span>
+<span class="fc" id="L27">        sum(out, relation, initial.size(), 1, 3, sign);</span>
+<span class="fc" id="L28">        LodaRecurrences.exactDivision(out);</span>
+<span class="fc" id="L29">        return Optional.of(LodaRecurrences.endWindow(out, initial.size(), index));</span>
+    }
+
+    private static void sum(StringBuilder out, SparseLagRecurrences.Relation relation, int order,
+                            int degree, int destination, int sign) {
+<span class="fc" id="L34">        boolean initialized = false;</span>
+<span class="fc bfc" id="L35" title="All 2 branches covered.">        for (int i = 0; i &lt; relation.monomials().size(); i++) {</span>
+<span class="fc" id="L36">            var term = relation.monomials().get(i);</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">            if (term.degreeInUnknown() != degree) continue;</span>
+<span class="fc" id="L38">            var coefficient = relation.coefficients().get(i).multiply(BigInteger.valueOf(sign));</span>
+<span class="pc bpc" id="L39" title="1 of 2 branches missed.">            int register = initialized ? 5 + order : destination;</span>
+<span class="pc bpc" id="L40" title="1 of 2 branches missed.">            emitProduct(out, register, term, initialized ? coefficient.abs() : coefficient, order);</span>
+<span class="pc bpc" id="L41" title="3 of 4 branches missed.">            if (initialized) emit(out, coefficient.signum() &lt; 0 ? &quot;sub&quot; : &quot;add&quot;, destination, &quot;$&quot; + register);</span>
+<span class="fc" id="L42">            initialized = true;</span>
+        }
+<span class="pc bpc" id="L44" title="1 of 2 branches missed.">        if (!initialized) emit(out, &quot;mov&quot;, destination, 0);</span>
+<span class="fc" id="L45">    }</span>
+
+    private static void emitProduct(StringBuilder out, int register, SparseLagRecurrences.Monomial term,
+                                    BigInteger coefficient, int order) {
+<span class="pc bpc" id="L49" title="1 of 2 branches missed.">        boolean hasValue = !BigInteger.ONE.equals(coefficient);</span>
+<span class="pc bpc" id="L50" title="1 of 2 branches missed.">        if (hasValue) emit(out, &quot;mov&quot;, register, coefficient);</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        for (int factor : new int[]{term.left(), term.right()}) {</span>
+<span class="fc bfc" id="L52" title="All 4 branches covered.">            if (factor == -2 || factor == 0) continue;</span>
+<span class="pc bpc" id="L53" title="1 of 2 branches missed.">            int source = factor == -1 ? 2 : 5 + order - factor;</span>
+<span class="pc bpc" id="L54" title="1 of 2 branches missed.">            emit(out, hasValue ? &quot;mul&quot; : &quot;mov&quot;, register, &quot;$&quot; + source);</span>
+<span class="fc" id="L55">            hasValue = true;</span>
+        }
+<span class="fc bfc" id="L57" title="All 2 branches covered.">        if (!hasValue) emit(out, &quot;mov&quot;, register, 1);</span>
+<span class="fc" id="L58">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

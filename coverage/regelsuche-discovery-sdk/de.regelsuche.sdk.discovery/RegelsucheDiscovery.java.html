@@ -154,32 +154,40 @@ public final class RegelsucheDiscovery {
 <span class="fc" id="L154">        return ConditionedWaveform.fitFrequencyBand(times, observations, fitOffset, minimumOmega, maximumOmega, gridIntervals);</span>
     }
 
+    /** Re-estimates the frequency of a new run using a prior and its angular-frequency uncertainty. */
+    public static Optional&lt;ConditionedWaveform&gt; fitWaveformWithPrior(double[] times, double[] observations,
+            boolean fitOffset, double minimumOmega, double maximumOmega, int gridIntervals,
+            double priorOmega, double priorDeviation, double observationResolution) {
+<span class="fc" id="L161">        return ConditionedWaveform.fitWithPrior(times, observations, fitOffset, minimumOmega, maximumOmega,</span>
+                gridIntervals, priorOmega, priorDeviation, observationResolution);
+    }
+
     /**
      * Uses a fitted model directly as a competing baseline and searches its signed residuals
      * on fresh measurements with the same ordered features and units. Both correction fitting
      * and the subsequent validation in original target units use separate parts of the new data.
      */
     public static EquationSearchResult refineEquation(EquationModel source, double[][] measurements, double[] targets) {
-<span class="fc" id="L163">        return ScientificEquationDiscovery.refineEquation(source, measurements, targets, null);</span>
+<span class="fc" id="L171">        return ScientificEquationDiscovery.refineEquation(source, measurements, targets, null);</span>
     }
 
     /** As above, keeping complete measurement series together in each training or validation fold. */
     public static EquationSearchResult refineEquation(EquationModel source, double[][] measurements,
             double[] targets, long[] seriesIds) {
-<span class="fc" id="L169">        return ScientificEquationDiscovery.refineEquation(source, measurements, targets,</span>
-<span class="fc" id="L170">                Objects.requireNonNull(seriesIds, &quot;seriesIds&quot;));</span>
+<span class="fc" id="L177">        return ScientificEquationDiscovery.refineEquation(source, measurements, targets,</span>
+<span class="fc" id="L178">                Objects.requireNonNull(seriesIds, &quot;seriesIds&quot;));</span>
     }
 
     /** Adds the candidate sources selected by the caller and validates them on target measurements. */
     public static EquationSearchResult discoverEquationsWithOptions(double[][] measurements, double[] targets,
             EquationSearchOptions options) {
-<span class="fc" id="L176">        return ScientificEquationDiscovery.discoverWithOptions(measurements, targets, options);</span>
+<span class="fc" id="L184">        return ScientificEquationDiscovery.discoverWithOptions(measurements, targets, options);</span>
     }
 
     /** Uses the selected candidate sources and holds out complete target measurement series. */
     public static EquationSearchResult discoverEquationsWithOptions(double[][] measurements, double[] targets,
             long[] seriesIds, EquationSearchOptions options) {
-<span class="fc" id="L182">        return ScientificEquationDiscovery.discoverWithOptions(measurements, targets, seriesIds, options);</span>
+<span class="fc" id="L190">        return ScientificEquationDiscovery.discoverWithOptions(measurements, targets, seriesIds, options);</span>
     }
 
     /**
@@ -188,27 +196,27 @@ public final class RegelsucheDiscovery {
      * The same validation folds compare all hypotheses in the original target units.
      */
     public static EquationSearchResult discoverEquationsWithOutputPowers(double[][] measurements, double[] targets) {
-<span class="fc" id="L191">        return ScientificEquationDiscovery.discoverWithOutputPowers(measurements, targets);</span>
+<span class="fc" id="L199">        return ScientificEquationDiscovery.discoverWithOutputPowers(measurements, targets);</span>
     }
 
     /** Searches the additional output powers with whole-series holdouts. At least three series are required. */
     public static EquationSearchResult discoverEquationsWithOutputPowers(double[][] measurements, double[] targets,
                                                                         long[] seriesIds) {
-<span class="fc" id="L197">        return ScientificEquationDiscovery.discoverWithOutputPowers(measurements, targets, seriesIds);</span>
+<span class="fc" id="L205">        return ScientificEquationDiscovery.discoverWithOutputPowers(measurements, targets, seriesIds);</span>
     }
 
     /** Starts a fluent request for the supplied domain at the serialized seed boundary. */
     public static &lt;S, C, K&gt; Request&lt;S, C, K&gt; forDomain(
             DiscoveryDomain&lt;S, C, K&gt; domain
     ) {
-<span class="fc" id="L204">        return new Request&lt;&gt;(domain);</span>
+<span class="fc" id="L212">        return new Request&lt;&gt;(domain);</span>
     }
 
     /** Starts a Java request whose input type is fixed by the selected domain. */
     public static &lt;I, S, C, K&gt; TypedRequest&lt;I, S, C, K&gt; forDomain(
             TypedDiscoveryDomain&lt;I, S, C, K&gt; domain
     ) {
-<span class="fc" id="L211">        return new TypedRequest&lt;&gt;(Objects.requireNonNull(domain, &quot;domain&quot;));</span>
+<span class="fc" id="L219">        return new TypedRequest&lt;&gt;(Objects.requireNonNull(domain, &quot;domain&quot;));</span>
     }
 
     /**
@@ -217,18 +225,18 @@ public final class RegelsucheDiscovery {
      * degrading the evidence contract.
      */
     public static Request&lt;?, ?, ?&gt; forRegistration(DiscoveryDomainCatalog.Registration registration) {
-<span class="fc" id="L220">        var checked = Objects.requireNonNull(registration, &quot;registration&quot;);</span>
-<span class="fc bfc" id="L221" title="All 2 branches covered.">        if (checked.artifact().isEmpty()) {</span>
-<span class="fc" id="L222">            throw new IllegalArgumentException(</span>
+<span class="fc" id="L228">        var checked = Objects.requireNonNull(registration, &quot;registration&quot;);</span>
+<span class="fc bfc" id="L229" title="All 2 branches covered.">        if (checked.artifact().isEmpty()) {</span>
+<span class="fc" id="L230">            throw new IllegalArgumentException(</span>
                 &quot;registration must carry host-observed provider artifact provenance&quot;
             );
         }
-<span class="fc" id="L226">        return forDomain(checked.domain());</span>
+<span class="fc" id="L234">        return forDomain(checked.domain());</span>
     }
 
     /** Loads discovery-domain providers visible to the context class loader. */
     public static DiscoveryDomainCatalog loadDomains() {
-<span class="nc" id="L231">        return DiscoveryDomainCatalog.load();</span>
+<span class="nc" id="L239">        return DiscoveryDomainCatalog.load();</span>
     }
 
     /**
@@ -239,31 +247,31 @@ public final class RegelsucheDiscovery {
         private final Request&lt;S, C, K&gt; request;
         private final DiscoveryInputCodec&lt;I&gt; inputCodec;
 
-<span class="fc" id="L242">        private TypedRequest(TypedDiscoveryDomain&lt;I, S, C, K&gt; domain) {</span>
-<span class="fc" id="L243">            request = new Request&lt;&gt;(domain.domain());</span>
-<span class="fc" id="L244">            inputCodec = domain.inputCodec();</span>
-<span class="fc" id="L245">        }</span>
+<span class="fc" id="L250">        private TypedRequest(TypedDiscoveryDomain&lt;I, S, C, K&gt; domain) {</span>
+<span class="fc" id="L251">            request = new Request&lt;&gt;(domain.domain());</span>
+<span class="fc" id="L252">            inputCodec = domain.inputCodec();</span>
+<span class="fc" id="L253">        }</span>
 
         public TypedRequest&lt;I, S, C, K&gt; campaign(String value) {
-<span class="fc" id="L248">            request.campaign(value);</span>
-<span class="fc" id="L249">            return this;</span>
+<span class="fc" id="L256">            request.campaign(value);</span>
+<span class="fc" id="L257">            return this;</span>
         }
 
         /** Snapshots the input into the existing content-addressed seed format. */
         public TypedRequest&lt;I, S, C, K&gt; seed(String seedId, I input, String sourceReference) {
-<span class="fc" id="L254">            String payload = Objects.requireNonNull(</span>
-<span class="fc" id="L255">                inputCodec.encode(Objects.requireNonNull(input, &quot;input&quot;)), &quot;encoded payload&quot;);</span>
-<span class="fc" id="L256">            request.seed(seedId, payload, sourceReference);</span>
-<span class="fc" id="L257">            return this;</span>
+<span class="fc" id="L262">            String payload = Objects.requireNonNull(</span>
+<span class="fc" id="L263">                inputCodec.encode(Objects.requireNonNull(input, &quot;input&quot;)), &quot;encoded payload&quot;);</span>
+<span class="fc" id="L264">            request.seed(seedId, payload, sourceReference);</span>
+<span class="fc" id="L265">            return this;</span>
         }
 
         public TypedRequest&lt;I, S, C, K&gt; budget(DiscoveryBudget value) {
-<span class="fc" id="L261">            request.budget(value);</span>
-<span class="fc" id="L262">            return this;</span>
+<span class="fc" id="L269">            request.budget(value);</span>
+<span class="fc" id="L270">            return this;</span>
         }
 
         public DiscoveryRun&lt;C, K&gt; run() {
-<span class="fc" id="L266">            return request.run();</span>
+<span class="fc" id="L274">            return request.run();</span>
         }
     }
 
@@ -272,22 +280,22 @@ public final class RegelsucheDiscovery {
         private final DiscoveryDomain&lt;S, C, K&gt; domain;
         private String campaignId;
         private DiscoverySeed seed;
-<span class="fc" id="L275">        private DiscoveryBudget budget = DiscoveryBudgets.small();</span>
+<span class="fc" id="L283">        private DiscoveryBudget budget = DiscoveryBudgets.small();</span>
 
-<span class="fc" id="L277">        private Request(DiscoveryDomain&lt;S, C, K&gt; domain) {</span>
-<span class="fc" id="L278">            this.domain = Objects.requireNonNull(domain, &quot;domain&quot;);</span>
-<span class="fc" id="L279">        }</span>
+<span class="fc" id="L285">        private Request(DiscoveryDomain&lt;S, C, K&gt; domain) {</span>
+<span class="fc" id="L286">            this.domain = Objects.requireNonNull(domain, &quot;domain&quot;);</span>
+<span class="fc" id="L287">        }</span>
 
         /** Sets the stable run/campaign identity retained in evidence. */
         public Request&lt;S, C, K&gt; campaign(String value) {
-<span class="fc" id="L283">            this.campaignId = requireText(value, &quot;campaignId&quot;);</span>
-<span class="fc" id="L284">            return this;</span>
+<span class="fc" id="L291">            this.campaignId = requireText(value, &quot;campaignId&quot;);</span>
+<span class="fc" id="L292">            return this;</span>
         }
 
         /** Uses a fully constructed seed. */
         public Request&lt;S, C, K&gt; seed(DiscoverySeed value) {
-<span class="fc" id="L289">            this.seed = Objects.requireNonNull(value, &quot;seed&quot;);</span>
-<span class="fc" id="L290">            return this;</span>
+<span class="fc" id="L297">            this.seed = Objects.requireNonNull(value, &quot;seed&quot;);</span>
+<span class="fc" id="L298">            return this;</span>
         }
 
         /**
@@ -299,61 +307,61 @@ public final class RegelsucheDiscovery {
                 String payload,
                 String sourceReference
         ) {
-<span class="fc" id="L302">            this.seed = DiscoverySeed.create(</span>
+<span class="fc" id="L310">            this.seed = DiscoverySeed.create(</span>
                 seedId,
-<span class="fc" id="L304">                domain.domainId(),</span>
+<span class="fc" id="L312">                domain.domainId(),</span>
                 payload,
                 sourceReference
             );
-<span class="fc" id="L308">            return this;</span>
+<span class="fc" id="L316">            return this;</span>
         }
 
         /** Replaces the documented small default budget. */
         public Request&lt;S, C, K&gt; budget(DiscoveryBudget value) {
-<span class="fc" id="L313">            this.budget = Objects.requireNonNull(value, &quot;budget&quot;);</span>
-<span class="fc" id="L314">            return this;</span>
+<span class="fc" id="L321">            this.budget = Objects.requireNonNull(value, &quot;budget&quot;);</span>
+<span class="fc" id="L322">            return this;</span>
         }
 
         /** Executes the request synchronously. */
         public DiscoveryRun&lt;C, K&gt; run() {
-<span class="fc bfc" id="L319" title="All 2 branches covered.">            if (campaignId == null) {</span>
-<span class="fc" id="L320">                throw new IllegalStateException(&quot;campaignId is required&quot;);</span>
+<span class="fc bfc" id="L327" title="All 2 branches covered.">            if (campaignId == null) {</span>
+<span class="fc" id="L328">                throw new IllegalStateException(&quot;campaignId is required&quot;);</span>
             }
-<span class="fc bfc" id="L322" title="All 2 branches covered.">            if (seed == null) {</span>
-<span class="fc" id="L323">                throw new IllegalStateException(&quot;seed is required&quot;);</span>
+<span class="fc bfc" id="L330" title="All 2 branches covered.">            if (seed == null) {</span>
+<span class="fc" id="L331">                throw new IllegalStateException(&quot;seed is required&quot;);</span>
             }
-<span class="pc bpc" id="L325" title="1 of 2 branches missed.">            if (!domain.domainId().equals(seed.domainId())) {</span>
-<span class="nc" id="L326">                throw new IllegalStateException(</span>
+<span class="pc bpc" id="L333" title="1 of 2 branches missed.">            if (!domain.domainId().equals(seed.domainId())) {</span>
+<span class="nc" id="L334">                throw new IllegalStateException(</span>
                     &quot;seed domain does not match the selected domain&quot;
                 );
             }
-<span class="fc bfc" id="L330" title="All 2 branches covered.">            if (domain instanceof ProviderDomain&lt;?, ?, ?&gt; registered) registered.validateArtifact();</span>
-<span class="fc" id="L331">            DomainDiscoveryRunner.RunResult&lt;C, K&gt; result =</span>
-<span class="fc" id="L332">                new DomainDiscoveryRunner().run(</span>
+<span class="fc bfc" id="L338" title="All 2 branches covered.">            if (domain instanceof ProviderDomain&lt;?, ?, ?&gt; registered) registered.validateArtifact();</span>
+<span class="fc" id="L339">            DomainDiscoveryRunner.RunResult&lt;C, K&gt; result =</span>
+<span class="fc" id="L340">                new DomainDiscoveryRunner().run(</span>
                     campaignId,
                     domain,
                     seed,
                     budget
                 );
-<span class="fc" id="L338">            String replayCampaign = campaignId;</span>
-<span class="fc" id="L339">            DiscoverySeed replaySeed = seed;</span>
-<span class="fc" id="L340">            DiscoveryBudget replayBudget = budget;</span>
-<span class="fc" id="L341">            return new DiscoveryRun&lt;&gt;(</span>
-<span class="fc" id="L342">                result.selectedCandidate(),</span>
-<span class="fc" id="L343">                result.selectedCertificate(),</span>
-<span class="fc" id="L344">                result.evidence(),</span>
-<span class="fc" id="L345">                domain.candidateCodec(),</span>
-<span class="fc" id="L346">                domain.certificateCodec(),</span>
-<span class="fc" id="L347">                () -&gt; RegelsucheDiscovery.forDomain(domain).campaign(replayCampaign)</span>
-<span class="fc" id="L348">                    .seed(replaySeed).budget(replayBudget).run()</span>
+<span class="fc" id="L346">            String replayCampaign = campaignId;</span>
+<span class="fc" id="L347">            DiscoverySeed replaySeed = seed;</span>
+<span class="fc" id="L348">            DiscoveryBudget replayBudget = budget;</span>
+<span class="fc" id="L349">            return new DiscoveryRun&lt;&gt;(</span>
+<span class="fc" id="L350">                result.selectedCandidate(),</span>
+<span class="fc" id="L351">                result.selectedCertificate(),</span>
+<span class="fc" id="L352">                result.evidence(),</span>
+<span class="fc" id="L353">                domain.candidateCodec(),</span>
+<span class="fc" id="L354">                domain.certificateCodec(),</span>
+<span class="fc" id="L355">                () -&gt; RegelsucheDiscovery.forDomain(domain).campaign(replayCampaign)</span>
+<span class="fc" id="L356">                    .seed(replaySeed).budget(replayBudget).run()</span>
             );
         }
 
         private static String requireText(String value, String name) {
-<span class="pc bpc" id="L353" title="1 of 4 branches missed.">            if (value == null || value.isBlank()) {</span>
-<span class="fc" id="L354">                throw new IllegalArgumentException(name + &quot; must not be blank&quot;);</span>
+<span class="pc bpc" id="L361" title="1 of 4 branches missed.">            if (value == null || value.isBlank()) {</span>
+<span class="fc" id="L362">                throw new IllegalArgumentException(name + &quot; must not be blank&quot;);</span>
             }
-<span class="fc" id="L356">            return value;</span>
+<span class="fc" id="L364">            return value;</span>
         }
     }
 

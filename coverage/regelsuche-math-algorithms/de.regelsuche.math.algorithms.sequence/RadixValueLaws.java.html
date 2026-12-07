@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>RadixValueLaws.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.sequence</a> &gt; <span class="el_source">RadixValueLaws.java</span></div><h1>RadixValueLaws.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.sequence;
+
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+
+/** Arithmetic functions of the digits of the absolute, nonnegative index. */
+public final class RadixValueLaws {
+    private RadixValueLaws() {}
+
+<span class="nc" id="L13">    public enum Kind { DIGIT_POWER_SUM, CARRYLESS_ADD, RECODE, CONCAT_SUCCESSOR }</span>
+<span class="nc" id="L14">    public enum Encoding { GENERIC, SHORTEST }</span>
+
+    /** For digit sums, exponent selects the power and the result is bias + scale * sum.
+     * For carryless addition parameter is the addend; for recoding it is the output radix. */
+    public record Relation(Kind kind, int base, int parameter, BigInteger scale, BigInteger bias) {
+<span class="nc" id="L19">        public Relation {</span>
+<span class="nc" id="L20">            Objects.requireNonNull(kind);</span>
+<span class="nc" id="L21">            Objects.requireNonNull(scale);</span>
+<span class="nc" id="L22">            Objects.requireNonNull(bias);</span>
+<span class="nc bnc" id="L23" title="All 12 branches missed.">            if (base &lt; 2 || base &gt; 16 || parameter &lt; 0</span>
+<span class="nc bnc" id="L24" title="All 14 branches missed.">                    || kind == Kind.DIGIT_POWER_SUM &amp;&amp; (parameter &lt; 1 || parameter &gt; 3 || scale.signum() == 0)</span>
+                    || kind == Kind.RECODE &amp;&amp; (parameter &lt; 2 || parameter &gt; 256)
+                    || kind == Kind.CONCAT_SUCCESSOR &amp;&amp; parameter != 0
+<span class="nc bnc" id="L27" title="All 4 branches missed.">                    || kind != Kind.DIGIT_POWER_SUM &amp;&amp; (!BigInteger.ONE.equals(scale) || bias.signum() != 0)) {</span>
+<span class="nc" id="L28">                throw new IllegalArgumentException(&quot;invalid digit-law parameters&quot;);</span>
+            }
+<span class="nc" id="L30">        }</span>
+
+        /** Native program for this total law on all indices at and above firstIndex. */
+        public String lodaProgram(int firstIndex, Encoding encoding) {
+<span class="nc bnc" id="L34" title="All 2 branches missed.">            if (firstIndex &lt; 0) throw new IllegalArgumentException(&quot;negative first index&quot;);</span>
+<span class="nc" id="L35">            return RadixValueLoda.export(this, firstIndex, Objects.requireNonNull(encoding));</span>
+        }
+
+        /** Before, at and after the next increase in the number of digits, including the successor in a concatenation. */
+        public List&lt;Integer&gt; boundaryIndices(long firstUnobserved, int last) {
+<span class="nc bnc" id="L40" title="All 2 branches missed.">            if (firstUnobserved &lt; 0) throw new IllegalArgumentException(&quot;negative first unobserved index&quot;);</span>
+<span class="nc" id="L41">            long power = base;</span>
+<span class="nc bnc" id="L42" title="All 2 branches missed.">            long shift = kind == Kind.CONCAT_SUCCESSOR ? 1L : 0L;</span>
+<span class="nc bnc" id="L43" title="All 4 branches missed.">            while (power - shift + 1 &lt; firstUnobserved &amp;&amp; power &lt;= Integer.MAX_VALUE) power *= base;</span>
+<span class="nc" id="L44">            var indices = new ArrayList&lt;Integer&gt;(3);</span>
+<span class="nc bnc" id="L45" title="All 2 branches missed.">            for (long index = power - shift - 1; index &lt;= power - shift + 1; index++) {</span>
+<span class="nc bnc" id="L46" title="All 4 branches missed.">                if (index &gt;= firstUnobserved &amp;&amp; index &lt;= last) indices.add((int) index);</span>
+            }
+<span class="nc" id="L48">            return List.copyOf(indices);</span>
+        }
+
+        BigInteger value(long index, GeneratorBudget budget) {
+<span class="nc bnc" id="L52" title="All 2 branches missed.">            if (kind == Kind.CONCAT_SUCCESSOR) {</span>
+<span class="nc" id="L53">                long power = base;</span>
+<span class="nc bnc" id="L54" title="All 2 branches missed.">                while (power &lt;= index + 1) { budget.spend(1); power *= base; }</span>
+<span class="nc" id="L55">                return budget.check(budget.check(BigInteger.valueOf(index).multiply(BigInteger.valueOf(power)))</span>
+<span class="nc" id="L56">                        .add(BigInteger.valueOf(index + 1)));</span>
+            }
+<span class="nc bnc" id="L58" title="All 2 branches missed.">            int constant = kind == Kind.CARRYLESS_ADD ? parameter : 0;</span>
+<span class="nc" id="L59">            BigInteger value = BigInteger.ZERO;</span>
+<span class="nc" id="L60">            BigInteger place = BigInteger.ONE;</span>
+<span class="nc bnc" id="L61" title="All 4 branches missed.">            while (index &gt; 0 || constant != 0) {</span>
+<span class="nc" id="L62">                budget.spend(1);</span>
+<span class="nc" id="L63">                int digit = (int) (index % base);</span>
+<span class="nc" id="L64">                index /= base;</span>
+<span class="nc bnc" id="L65" title="All 2 branches missed.">                int radix = kind == Kind.RECODE ? parameter : base;</span>
+<span class="nc bnc" id="L66" title="All 2 branches missed.">                if (kind == Kind.DIGIT_POWER_SUM) {</span>
+<span class="nc" id="L67">                    value = budget.check(value.add(BigInteger.valueOf(digit).pow(parameter)));</span>
+                } else {
+<span class="nc" id="L69">                    int output = (digit + constant % base) % base;</span>
+<span class="nc" id="L70">                    constant /= base;</span>
+<span class="nc" id="L71">                    value = budget.check(value.add(budget.check(place.multiply(BigInteger.valueOf(output)))));</span>
+<span class="nc bnc" id="L72" title="All 4 branches missed.">                    if (index != 0 || constant != 0) place = budget.check(place.multiply(BigInteger.valueOf(radix)));</span>
+                }
+<span class="nc" id="L74">            }</span>
+<span class="nc" id="L75">            return budget.check(budget.check(value.multiply(scale)).add(bias));</span>
+        }
+    }
+
+<span class="nc" id="L79">    record Candidate(Relation relation, int firstIndex) implements SequenceGenerators.Law {</span>
+<span class="nc" id="L80">        @Override public SequenceGenerators.Family family() { return SequenceGenerators.Family.RADIX_VALUE; }</span>
+<span class="nc" id="L81">        @Override public String description() { return relation.toString(); }</span>
+        @Override public Optional&lt;String&gt; lodaProgram(List&lt;BigInteger&gt; observed) {
+<span class="nc" id="L83">            return Optional.of(relation.lodaProgram(firstIndex, Encoding.SHORTEST));</span>
+        }
+        @Override public List&lt;BigInteger&gt; generate(long start, int count, BigInteger previous, GeneratorBudget budget) {
+<span class="nc" id="L86">            budget.buffer(count);</span>
+<span class="nc" id="L87">            var result = new ArrayList&lt;BigInteger&gt;(count);</span>
+<span class="nc bnc" id="L88" title="All 2 branches missed.">            for (int i = 0; i &lt; count; i++) result.add(relation.value(start + i, budget));</span>
+<span class="nc" id="L89">            return List.copyOf(result);</span>
+        }
+    }
+
+    static List&lt;SequenceGenerators.Law&gt; learn(int first, List&lt;BigInteger&gt; training, GeneratorBudget budget) {
+<span class="nc bnc" id="L94" title="All 6 branches missed.">        if (first &lt; 0 || training.size() &lt; 20 || training.stream().distinct().limit(4).count() &lt; 4) return List.of();</span>
+<span class="nc" id="L95">        var candidates = new ArrayList&lt;SequenceGenerators.Law&gt;();</span>
+<span class="nc bnc" id="L96" title="All 2 branches missed.">        for (int base = 2; base &lt;= 16; base++) {</span>
+            // Seeing a digit-length transition prevents inferring a radix solely from one-digit observations.
+<span class="nc" id="L98">            long power = base;</span>
+<span class="nc bnc" id="L99" title="All 2 branches missed.">            while (power &lt;= first) power *= base;</span>
+<span class="nc bnc" id="L100" title="All 2 branches missed.">            if (power + 1 &gt;= (long) first + training.size()) continue;</span>
+<span class="nc bnc" id="L101" title="All 2 branches missed.">            for (int exponent = 1; exponent &lt;= 3; exponent++) {</span>
+<span class="nc" id="L102">                fitPower(first, training, base, exponent, budget, candidates);</span>
+            }
+<span class="nc" id="L104">            fitDigitArithmetic(first, training, base, budget, candidates);</span>
+<span class="nc" id="L105">            accept(plain(Kind.CONCAT_SUCCESSOR, base, 0), first, training, budget, candidates);</span>
+        }
+<span class="nc" id="L107">        return List.copyOf(candidates);</span>
+    }
+
+    private static void fitPower(int first, List&lt;BigInteger&gt; training, int base, int exponent,
+                                 GeneratorBudget budget, List&lt;SequenceGenerators.Law&gt; candidates) {
+<span class="nc" id="L112">        var unit = plain(Kind.DIGIT_POWER_SUM, base, exponent);</span>
+<span class="nc" id="L113">        BigInteger x = unit.value(first, budget);</span>
+<span class="nc bnc" id="L114" title="All 2 branches missed.">        for (int i = 1; i &lt; training.size(); i++) {</span>
+<span class="nc" id="L115">            BigInteger dx = budget.check(unit.value((long) first + i, budget).subtract(x));</span>
+<span class="nc bnc" id="L116" title="All 2 branches missed.">            if (dx.signum() == 0) continue;</span>
+<span class="nc" id="L117">            var division = budget.check(training.get(i).subtract(training.getFirst())).divideAndRemainder(dx);</span>
+<span class="nc bnc" id="L118" title="All 4 branches missed.">            if (division[1].signum() == 0 &amp;&amp; division[0].signum() != 0) {</span>
+<span class="nc" id="L119">                var bias = budget.check(training.getFirst().subtract(budget.check(division[0].multiply(x))));</span>
+<span class="nc" id="L120">                accept(new Relation(Kind.DIGIT_POWER_SUM, base, exponent, division[0], bias), first, training, budget, candidates);</span>
+<span class="nc" id="L121">            }</span>
+            break;
+        }
+<span class="nc" id="L124">    }</span>
+
+    private static void fitDigitArithmetic(int first, List&lt;BigInteger&gt; training, int base, GeneratorBudget budget,
+                                            List&lt;SequenceGenerators.Law&gt; candidates) {
+<span class="nc" id="L128">        BigInteger initial = training.getFirst();</span>
+<span class="nc bnc" id="L129" title="All 4 branches missed.">        if (initial.signum() &gt;= 0 &amp;&amp; initial.bitLength() &lt;= 31) {</span>
+<span class="nc" id="L130">            long constant = carrylessDifference(initial.intValueExact(), first, base, budget);</span>
+<span class="nc bnc" id="L131" title="All 4 branches missed.">            if (constant &gt; 0 &amp;&amp; constant &lt;= Integer.MAX_VALUE) {</span>
+<span class="nc" id="L132">                accept(plain(Kind.CARRYLESS_ADD, base, (int) constant), first, training, budget, candidates);</span>
+            }
+        }
+<span class="nc bnc" id="L135" title="All 2 branches missed.">        if (first &lt;= base) {</span>
+<span class="nc" id="L136">            var outputBase = training.get(base - first);</span>
+<span class="nc bnc" id="L137" title="All 4 branches missed.">            if (outputBase.compareTo(BigInteger.valueOf(2)) &gt;= 0 &amp;&amp; outputBase.compareTo(BigInteger.valueOf(256)) &lt;= 0</span>
+<span class="nc bnc" id="L138" title="All 2 branches missed.">                    &amp;&amp; outputBase.intValue() != base) {</span>
+<span class="nc" id="L139">                accept(plain(Kind.RECODE, base, outputBase.intValue()), first, training, budget, candidates);</span>
+            }
+        }
+<span class="nc" id="L142">    }</span>
+
+    private static Relation plain(Kind kind, int base, int parameter) {
+<span class="nc" id="L145">        return new Relation(kind, base, parameter, BigInteger.ONE, BigInteger.ZERO);</span>
+    }
+
+    private static long carrylessDifference(int output, int input, int base, GeneratorBudget budget) {
+<span class="nc" id="L149">        long result = 0;</span>
+<span class="nc" id="L150">        long place = 1;</span>
+<span class="nc bnc" id="L151" title="All 4 branches missed.">        while (input != 0 || output != 0) {</span>
+<span class="nc" id="L152">            budget.spend(1);</span>
+<span class="nc" id="L153">            result += Math.floorMod(output % base - input % base, base) * place;</span>
+<span class="nc" id="L154">            input /= base;</span>
+<span class="nc" id="L155">            output /= base;</span>
+<span class="nc" id="L156">            place *= base;</span>
+        }
+<span class="nc" id="L158">        return result;</span>
+    }
+
+    private static void accept(Relation law, int first, List&lt;BigInteger&gt; training, GeneratorBudget budget,
+                               List&lt;SequenceGenerators.Law&gt; accepted) {
+<span class="nc bnc" id="L163" title="All 2 branches missed.">        for (int i = 0; i &lt; training.size(); i++) {</span>
+<span class="nc bnc" id="L164" title="All 2 branches missed.">            if (!law.value((long) first + i, budget).equals(training.get(i))) return;</span>
+        }
+<span class="nc" id="L166">        accepted.add(new Candidate(law, first));</span>
+<span class="nc" id="L167">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

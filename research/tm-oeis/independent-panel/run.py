@@ -4,6 +4,7 @@ import argparse
 from collections import Counter
 import csv
 import hashlib
+import heapq
 import json
 import math
 from pathlib import Path
@@ -34,11 +35,15 @@ def git(repo, *args, data=None):
 
 def keys(repo):
     blobs = {}
-    for line in git(repo, "ls-tree", "-r", OEIS, "--", "seq").splitlines():
-        meta, path = line.split(b"\t")
-        match = re.fullmatch(rb"seq/A\d{3}/(A\d{6})\.seq", path)
-        if match:
-            blobs[match[1].decode()] = meta.split()[-1].decode()
+    command = ["git", "-C", str(repo), "ls-tree", "-r", OEIS, "--", "seq"]
+    with subprocess.Popen(command, stdout=subprocess.PIPE) as proc:
+        for line in proc.stdout:
+            meta, path = line.rstrip(b"\n").split(b"\t")
+            match = re.fullmatch(rb"seq/A\d{3}/(A\d{6})\.seq", path)
+            if match:
+                blobs[match[1].decode()] = meta.split()[-1].decode()
+        if proc.wait():
+            raise ValueError("could not list the frozen catalogue")
     return blobs
 
 
@@ -113,8 +118,9 @@ def prepare(args):
     research = git(args.sdk, "grep", "-IhoE", r"A[0-9]{6}", SDK_TREE, "--", "docs/research")
     documented = set(research.decode().splitlines())
     excluded = set(old_values).union(prior, documented)
-    candidates = sorted(set(blobs) - excluded,
-                        key=lambda k: (sha(("Regelsuche-OEIS-external-transfer-v1/" + k).encode()), k))[:2048]
+    candidates = heapq.nsmallest(4096 if args.continue_after_implicit else 2048,
+            (key for key in blobs if key not in excluded),
+            key=lambda k: (sha(("Regelsuche-OEIS-external-transfer-v1/" + k).encode()), k))
     # Fetch all prior entries. Fetch candidate blobs lazily by batches while scanning in frozen order.
     prefetch(args.oeis, (blobs[k] for k in prior))
     signatures_old = set()
@@ -135,6 +141,33 @@ def prepare(args):
             signatures_old.update(signatures(values))
         candidates = candidates[1046:]
         target = 128
+    if args.continue_after_products:
+        if not args.continue_after:
+            raise ValueError("supply the earlier 512-entry panel as well")
+        manifest = args.continue_after_products / "manifest.tsv"
+        if sha(manifest.read_bytes()) != "1e2c609c6c30ec1937c523ce1dbecc9e99ba9b5372f556cf6a48a790d5224bb7":
+            raise ValueError("expected the frozen 128-entry difference-product panel")
+        earlier = [r["identifier"] for r in read_tsv(manifest)]
+        if candidates[258] != earlier[-1]:
+            raise ValueError("unexpected end of the difference-product panel")
+        prefetch(args.oeis, (blobs[k] for k in earlier))
+        for _, _, values in read_entries(args.oeis, earlier, blobs):
+            signatures_old.update(signatures(values))
+        candidates = candidates[259:]
+    if args.continue_after_implicit:
+        if not args.continue_after_products:
+            raise ValueError("supply both preceding transfer panels")
+        manifest = args.continue_after_implicit / "manifest.tsv"
+        if sha(manifest.read_bytes()) != "21b719fd820f3aca4c5f7e56e932b1df98bb50d5035cc94d28fa250d096c51e2":
+            raise ValueError("expected the published sparse-implicit transfer panel")
+        earlier = [row["identifier"] for row in read_tsv(manifest)]
+        if candidates[263] != earlier[-1]:
+            raise ValueError("unexpected end of the sparse-implicit panel")
+        prefetch(args.oeis, (blobs[key] for key in earlier))
+        for _, _, values in read_entries(args.oeis, earlier, blobs):
+            signatures_old.update(signatures(values))
+        candidates = candidates[264:]
+        target = 1000
     signatures_panel = set()
     counts = Counter(dict.fromkeys(("examined", "insufficient_or_inactive", "previous_affine_window",
                                     "within_panel_affine_window", "included"), 0))
@@ -222,6 +255,8 @@ def main():
     for flag in ("tm","oeis","loda","sdk","output"):
         first.add_argument("--" + flag, required=True, type=Path)
     first.add_argument("--continue-after", type=Path, help="continue the frozen order after the earlier 512 cases")
+    first.add_argument("--continue-after-products", type=Path, help="also exclude the next 128 published cases")
+    first.add_argument("--continue-after-implicit", type=Path, help="select 1,000 cases after all three frozen panels")
     fit = sub.add_parser("fit")
     fit.add_argument("--java",default="java")
     fit.add_argument("--classpath",required=True)

@@ -82,6 +82,15 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
 - [`ExactMultivariateSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ExactMultivariateSearch.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ExactMultivariateSearch.java | final class ExactMultivariateSearch { -->
 
+## Einfache rationale Koeffizienten bei gerundeten Messungen
+
+- **Hypothese.** Rationale Koeffizienten können auf unabhängigen Teilen eines gerundeten Datensatzes stabil bleiben.
+- **Umsetzungsstand.** Zwei disjunkte Teilanpassungen müssen dieselben Koeffizienten ergeben. Sämtliche intern untersuchten Beobachtungen müssen innerhalb ihres Zielintervalls liegen.
+- **Befund.** Ein kontrolliertes gerundetes Produkt liefert die erzeugenden Brüche. Beide Profile wählen auf 16 frischen öffentlichen ERBench-Ziehungen dieselben Formeln. [Paarvergleich](scientific-source-portfolio/README.md)
+- **Folgerung.** Das Ergebnis ist eine empirische, auf den angegebenen Rundungsradius bedingte Erklärung. Ein zusätzlicher externer Treffer steht aus.
+
+- [`RoundedRationalLaws.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RoundedRationalLaws.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RoundedRationalLaws.java | final class RoundedRationalLaws { -->
+
 ## Budgetierte Suche nach Koordinaten unter Potenzen, Wurzeln und Quotienten
 
 - **Hypothese.** Eine arithmetische Zwischenkoordinate kann gemeinsam mit einer äußeren Funktion und einem messbaren Vorfaktor neue Gesetze erklären.
@@ -151,8 +160,14 @@ Code und Tests
 - **Befund.** Bei vier generierten Gesetzen und drei Trainingsziehungen wird die Wellenform auf ausgelassenen Einstellungen genauer. Bei den 45 Laboraufnahmen sinkt der Frequenzfehler gegenüber dem Mittelwert der anderen Pendellängen. Die Auswahl für den vollständigen Winkelverlauf liefert bei jeder ausgelassenen Länge den Mittelwert. [Versuch, stärkere Vergleichsrechnung und Grenzen](condition-frequency-runtime.md)
 - **Folgerung.** Für einen absoluten Verlauf unter neuen Startbedingungen müssen Phase und Amplitude bekannt sein oder am neuen Versuch kalibriert werden. Mit 1,5 Sekunden Kalibrierung erreicht die übernommene Frequenz 0,4720 rad Winkelfehler, die auf derselben einzelnen Aufnahme angepasste Frequenz 0,1304 rad. Bei 0,75 Sekunden liegt das aus anderen Längen kalibrierte klassische Pendelgesetz vorn. [Präfixkalibrierung auf 45 Aufnahmen](pendulum-prefix/README.md) Die Operationszahl eines Plans und seine Wandzeit haben unterschiedliche Einheiten.
 
+- **Hypothese zur Präfixkalibrierung.** Ein Frequenzprior aus anderen Aufnahmen kann große Prognosefehler instabiler Einzelfits auf kurzen Anfangsstücken verringern.
+- **Umsetzungsstand.** Das SDK schätzt Frequenz, Phase, Amplitude und Nullpunkt mit einer Frequenzstrafe. Die Stärke ergibt sich aus der vom Aufrufer angegebenen Frequenzunsicherheit, der Winkelauflösung und dem Fehler des freien Präfixfits.
+- **Befund.** Bei Xu ist mit fünf sichtbaren Winkeln die feste Frequenz am genauesten, ab zehn Punkten liegen freier und kombinierter Fit nahezu gleichauf. Auf 23 Encoderfenstern sinkt bei 20 sichtbaren und 20 vorhergesagten Punkten der gepoolte Fehler von 0,12529 auf 0,03148 rad. Eine der vier auswertbaren Aufnahmen erklärt den Vorteil.
+- **Folgerung.** Den Zusatznutzen gegen feste und freie Frequenz auf ganzen ausgelassenen Aufnahmen prüfen. [Zwei reale Quellen, Störkontrolle und alle Fensterfehler](pendulum-frequency-prior/README.md)
+
+- [`ScientificFrequencyPriorStudyTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ScientificFrequencyPriorStudyTest.java#L25) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ScientificFrequencyPriorStudyTest.java | class ScientificFrequencyPriorStudyTest { -->
 - [`ScientificPendulumPrefixTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ScientificPendulumPrefixTest.java#L22) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ScientificPendulumPrefixTest.java | class ScientificPendulumPrefixTest { -->
-- [`ConditionedWaveform.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ConditionedWaveform.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ConditionedWaveform.java | public record ConditionedWaveform(double offset, SignalComponent.Tone tone) { -->
+- [`ConditionedWaveform.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ConditionedWaveform.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ConditionedWaveform.java | public record ConditionedWaveform(double offset, SignalComponent.Tone tone) { -->
 - [`ConditionFrequencySearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ConditionFrequencySearch.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ConditionFrequencySearch.java | final class ConditionFrequencySearch { -->
 - [`ScientificEvaluationPlan.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificEvaluationPlan.java#L20) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificEvaluationPlan.java | public final class ScientificEvaluationPlan implements ToDoubleFunction<double[]> { -->
 - [`ScientificConditionTransferStudyTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ScientificConditionTransferStudyTest.java#L24) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ScientificConditionTransferStudyTest.java | class ScientificConditionTransferStudyTest { -->
@@ -187,6 +202,17 @@ Code und Tests
 - [`DynamicHarmonicSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/DynamicHarmonicSearch.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/DynamicHarmonicSearch.java | final class DynamicHarmonicSearch { -->
 - [`ChirpFrequencySeeds.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ChirpFrequencySeeds.java#L7) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ChirpFrequencySeeds.java | final class ChirpFrequencySeeds { -->
 - [`HighFrequencySearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/HighFrequencySearch.java#L7) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/HighFrequencySearch.java | final class HighFrequencySearch { -->
+
+## Fensterketten für öffentliche feste Exponenten
+
+- **Hypothese.** Weniger allgemeine Feldmultiplikationen können die Allokation im vollständigen Wurzelaufruf senken.
+- **Umsetzungsstand.** Das Optimization-SDK sucht eine begrenzte Additionskette und prüft sie mit dem vorhandenen Exponentenprüfer. Ein Profil bindet die gemessene Fensterbreite an Backend und Exponenten.
+- **Befund.** Auf drei unabhängigen Stapeln mit je 64 öffentlichen Feldelementen spart Breite fünf gegenüber Bouncy Castle 1.85.2 zwischen 26,58 und 26,61 % Allokation je vollständiger Wurzel. Alle Rückgaben, einschließlich der Wurzelauswahl, stimmen überein. [Rohdaten, Einrichtungskosten und Reproduktion](../../research/benchmarks/bilinear-integer-selection/consumer/public-power/README.md)
+- **Folgerung.** Für die untersuchte Java-25-Ausführung reichen bereits zwei Wurzeln, um die beim Profil-Laden allokierten Bytes einzusparen. Die Schulung selbst erfordert 868–942 Wurzelaufrufe zur Amortisation nach Bytes.
+
+- [`FixedPowerOptimizer.java`](../../regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/power/FixedPowerOptimizer.java#L8) <!-- strategy-code: regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/power/FixedPowerOptimizer.java | public final class FixedPowerOptimizer { -->
+- [`FixedPowerProfile.java`](../../regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/power/FixedPowerProfile.java#L15) <!-- strategy-code: regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/power/FixedPowerProfile.java | public record FixedPowerProfile(String backendDigest, List<BigInteger> exponents, int width) { -->
+- [`WindowedPowerTest.java`](../../regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/power/WindowedPowerTest.java#L11) <!-- strategy-code: regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/power/WindowedPowerTest.java | class WindowedPowerTest { -->
 
 ## Gekoppelte Wurzelprogramme mit exakter Beobachtung
 
@@ -870,7 +896,16 @@ Der [Transfer-Audit zu OpenAI Math](openai-math-transfer-audit.md) ordnet die ü
 - **Hypothese.** Ein aus einer früheren Messreihe gewonnener Term kann bei kleiner Stichprobe helfen, wenn ein neues Gesetz aus diesem Term und einer Korrektur besteht.
 - **Umsetzungsstand.** Die Kombination aus `withPrior(...)` und `withResidualRefinement()` übergibt den früheren Gewinner an die vorhandene Residualsuche. Die Validierung wählt anschließend frei unter allen Hypothesen.
 - **Befund.** Im [ersten Versuch](learned-equation-transfer/README.md) bestehen Standard-, Residual- und Lernarm 3/12, 3/12 und 4/12 Ziehungen. Beim [separaten Folgeversuch](learned-residual-transfer/README.md) bleiben beide festen Verfahren bei 0/12. Der Lernarm steigt nach dem geänderten Anschluss von 0/12 auf 6/12. Die CPU-Rechnung umfasst den Erwerb der früheren Formel.
-- **Folgerung.** Belegt sind der lineare und der quadratische Zusatz in je drei Ziehungen. Rationale Störung und Sättigung bleiben offen.
+- **Folgerung.** Belegt sind der lineare und der quadratische Zusatz in je drei Ziehungen. In diesem Versuch bleiben rationale Störung und Sättigung offen. Einen späteren gesonderten Versuch zur Sättigung beschreibt der folgende Abschnitt.
+
+## Gelernte Teilgesetze aus mehreren Quellen auswählen und zusammensetzen
+
+- **Hypothese.** Eine geeignete früher gelernte Form kann unter mehreren angebotenen Quellen als Argument oder Faktor einer neuen Antwort gefunden werden.
+- **Umsetzungsstand.** Die neue Zielsuche prüft die Gewinner der Quellmessungen sowie ausführbare Kompositionen und bewertet sie in der regulären Rangfolge.
+- **Befund.** Die Liste mit passender Quelle löst sechs von sechs Sättigungs- und Produktaufgaben, die gleich große Liste irrelevanter Quellen und die Suche ohne Quelle jeweils null. [Vorabplan, Zeit und Kontrollen](scientific-source-portfolio/README.md)
+- **Folgerung.** Die beiden geprüften Konstruktionsfamilien profitieren vom Transfer. Der Nutzen auf unabhängigen realen Messkampagnen bleibt zu untersuchen.
+
+- [`SourceLawPortfolio.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SourceLawPortfolio.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SourceLawPortfolio.java | final class SourceLawPortfolio { -->
 
 ## Wiederverwendete Beobachtungspläne bei wechselndem Anfangszustand
 
@@ -951,6 +986,16 @@ Aus diesen Einzelfällen lässt sich kein allgemeiner Suchvorteil ableiten.
 - [`MoveSearchVisits.java`](../../regelsuche-search/src/main/java/de/regelsuche/search/moves/MoveSearchVisits.java#L13) <!-- strategy-code: regelsuche-search/src/main/java/de/regelsuche/search/moves/MoveSearchVisits.java | final class MoveSearchVisits<S extends SearchExecution.Position<?>> implements de.regelsuche.retention.RetainedGraph.View { -->
 - [`MoveSearchDominanceTest.java`](../../regelsuche-search/src/test/java/de/regelsuche/search/moves/MoveSearchDominanceTest.java#L13) <!-- strategy-code: regelsuche-search/src/test/java/de/regelsuche/search/moves/MoveSearchDominanceTest.java | class MoveSearchDominanceTest { -->
 
+## Tiefenwahl bei begrenztem BestFirst-Budget
+
+- **Hypothese.** Wenn mehrere gleichartige Umformungen an unabhängigen Positionen konkurrieren, kann eine gelegentliche Fortsetzung des tiefsten Pfads das vollständige Ziel innerhalb des Besuchsbudgets erreichbar machen.
+- **Umsetzungsstand.** Das optionale Suchprofil `DEPTH_SCHEDULED_QUOTIENT` zieht bei jeder vierten Entnahme einen Zustand der größten offenen Tiefe. Die übrigen Entnahmen folgen der üblichen Priorität. Die Referenz verwendet denselben Fortsetzungsquotienten und dieselbe syntaktische Reihenfolge bei gleicher Bewertung. Ein dritter Lauf prüft das öffentliche Quotientenprofil mit seiner ursprünglichen Gleichstandsauflösung.
+- **Befund.** Auf 14 historischen Aufgaben erreichen alle drei Verfahren dieselben sieben Ziele. Bei 16 konstruierten Aufgaben mit sichtbarem Ziel erreichen alle drei sämtliche Ziele. Bei verdecktem Ziel und maximal 40 Besuchen steigt die Zahl vollständig erreichter Zielformen von 12 auf 16. Alle erfolgreichen Pfade wurden mit dem Referenz-Regelausführer nachgespielt. [Methodik und Einzelmessungen](depth-scheduling/README.md)
+- **Folgerung.** Die belegten zusätzlichen Treffer betreffen sechsmalige und siebenmalige Anwendung der Distributivität und der Differenz zweier Quadrate an unabhängigen Positionen. Der historische Vergleich liefert bislang keinen zusätzlichen Treffer.
+
+- [`DepthScheduledFrontier.java`](../../regelsuche-search/src/main/java/de/regelsuche/search/strategy/DepthScheduledFrontier.java#L10) <!-- strategy-code: regelsuche-search/src/main/java/de/regelsuche/search/strategy/DepthScheduledFrontier.java | final class DepthScheduledFrontier extends AbstractQueue<SearchState> { -->
+- [`DepthSchedulingStudyTest.java`](../../regelsuche-search/src/test/java/de/regelsuche/search/strategy/DepthSchedulingStudyTest.java#L33) <!-- strategy-code: regelsuche-search/src/test/java/de/regelsuche/search/strategy/DepthSchedulingStudyTest.java | class DepthSchedulingStudyTest { -->
+
 ## Historienunabhängiger BestFirst-Quotient
 
 - **Hypothese.** Zustandslokale Fortsetzungen lassen sich bei gleicher Syntax, gleichen Annahmen und hinreichendem Restbudget unabhängig von der bisherigen Anwendungshistorie wiederverwenden.
@@ -981,7 +1026,7 @@ Aus diesen Einzelfällen lässt sich kein allgemeiner Suchvorteil ableiten.
 - **Befund.** BestFirst, Beam und die Suche mit festem Zufalls-Seed erreichen aus `((x^2)^2)^2` über `(x ^ 4) ^ 2` den Ausdruck `x ^ 8`. Die früheren Kürzungen anhand gespeicherter Wertbeobachtungen konnten diese Fortsetzung unterdrücken. Beam, strukturelle Diversität und die Suche mit festem Zufalls-Seed erkunden auf `x + 0` dieselben Zustände mit leerem und vorgewärmtem Gedächtnis. [Vertrag, Vergleich und Grenzen](../search-intelligence.md#continuation-regression-and-limits)
 - **Folgerung.** Dauerhafte Wertstatistik kann spätere Suchen informieren. Ein gültiger Abbruch benötigt Evidenz aus dem aktuellen Lauf. Der Befund betrifft zwei begrenzte Regelinventare. Der allgemeinere Quotient und die Skalierung unter vergleichbaren Budgets bleiben in #661 und #696 offen.
 
-- [`BestFirstSearchStrategy.java`](../../regelsuche-search/src/main/java/de/regelsuche/search/strategy/BestFirstSearchStrategy.java#L34) <!-- strategy-code: regelsuche-search/src/main/java/de/regelsuche/search/strategy/BestFirstSearchStrategy.java | public class BestFirstSearchStrategy implements SearchStrategy { -->
+- [`BestFirstSearchStrategy.java`](../../regelsuche-search/src/main/java/de/regelsuche/search/strategy/BestFirstSearchStrategy.java#L35) <!-- strategy-code: regelsuche-search/src/main/java/de/regelsuche/search/strategy/BestFirstSearchStrategy.java | public class BestFirstSearchStrategy implements SearchStrategy { -->
 - [`BestFirstMemoryContinuationTest.java`](../../regelsuche-search/src/test/java/de/regelsuche/search/strategy/BestFirstMemoryContinuationTest.java#L15) <!-- strategy-code: regelsuche-search/src/test/java/de/regelsuche/search/strategy/BestFirstMemoryContinuationTest.java | class BestFirstMemoryContinuationTest { -->
 - [`RunVisitedStates.java`](../../regelsuche-search/src/main/java/de/regelsuche/search/strategy/RunVisitedStates.java#L16) <!-- strategy-code: regelsuche-search/src/main/java/de/regelsuche/search/strategy/RunVisitedStates.java | final class RunVisitedStates { -->
 - [`HeuristicMemoryContinuationTest.java`](../../regelsuche-search/src/test/java/de/regelsuche/search/strategy/HeuristicMemoryContinuationTest.java#L20) <!-- strategy-code: regelsuche-search/src/test/java/de/regelsuche/search/strategy/HeuristicMemoryContinuationTest.java | class HeuristicMemoryContinuationTest { -->
@@ -1587,6 +1632,13 @@ Der [Replay-Vergleich](franel-binomial-powers.md#aufwand-der-zertifikatsprüfung
 
 - [`SequenceGenerators.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/SequenceGenerators.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/SequenceGenerators.java | public final class SequenceGenerators { -->
 
+## Wertbildende Zifferngesetze und zertifizierte lineare Folgengesetze
+
+- **Hypothese.** Ziffernoperationen erschließen unbeschränkte Folgenglieder. Ein implizites Gesetz kann eine schnellere lineare Darstellung mit größerer Schrittweite besitzen.
+- **Umsetzungsstand.** Das optionale SDK-Profil prüft vier Ziffernfamilien gegen unabhängige Beobachtungen. Der generische Export prüft eine lineare Ersatzdarstellung durch Induktion.
+- **Befund.** Alle 33 zusätzlichen TM-OEIS-Prognosen waren über zehn Glieder richtig. Auf 1.000 weiteren Folgen kam ein Treffer bei unveränderter Fehlerzahl hinzu. Für 526 Fälle lagen Referenzen an den drei vorab bestimmten Positionen 64, 128 und 256 vor. Gemeinsam stieg die Zahl der Treffer von 39 auf 40 bei drei Fehlern. [Fernprotokoll und Einzelentscheidungen](tm-oeis/radix/long-protocol.md) Für A048736 sank die native Schrittzahl über 256 Indizes von 676.862 auf 114.862, bei 212.273 Schritten des bisherigen Katalogprogramms. [Versuch, Definitions- und Kostenprüfung](tm-oeis/radix/README.md)
+- **Folgerung.** Die unabhängige Genauigkeitsverbesserung betrifft eine weitere Instanz der ternären übertragslosen Addition. Die 933 übrigen Enthaltungen des neuen Panels bleiben offen.
+
 ## Die nächste Beobachtung für konkurrierende Folgengesetze wählen
 
 - **Hypothese.** Eine gemeinsame exakte Messung kann mehrere miteinander vereinbare Erklärungen unterscheiden.
@@ -1595,6 +1647,15 @@ Der [Replay-Vergleich](franel-binomial-powers.md#aufwand-der-zertifikatsprüfung
 - **Folgerung.** Eine Messung mit fehlender Kandidatenprognose erhält keine künstlich günstige Gruppenbewertung.
 
 - [`SequenceMeasurementPlanning.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/SequenceMeasurementPlanning.java#L21) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/SequenceMeasurementPlanning.java | public final class SequenceMeasurementPlanning { -->
+
+## Dünn besetzte implizite Rekurrenzen
+
+- **Hypothese.** Eine kurze Gleichung zwischen Produkten von Folgengliedern kann eine eindeutige ganzzahlige Fortsetzung bestimmen.
+- **Umsetzungsstand.** Das SDK prüft auf Wunsch zwei oder drei Monome bis Grad zwei und Ordnung vier, verlangt eindeutige Wurzeln und prüft mindestens fünf zurückgehaltene Glieder.
+- **Befund.** Auf TM-OEIS steigt das Portfolio mit Differenzenprodukten von 2.617 auf 2.618 richtige Zehnerprognosen bei 204 Fehlern. Die zusätzliche Gleichung entspricht der Definition von Dana Scotts Folge A048736. Der SDK-Export trifft dort 256 unabhängig berechnete Werte. Das bestehende LODA-Programm benötigt 212.273 Schritte, der generische Export 676.862. Auf 128 neuen OEIS-Einträgen bleiben fünf Treffer und null Fehler. [Versuch und Gegenproben](tm-oeis/sparse-implicit/README.md) Im direkten Vergleich auf 48 vorab per Hash bestimmten Folgen erreichten die beiden SDK-Profile und das originale Diofantos bei fünf Sekunden jeweils neun richtige Zehnerprognosen. Auf den ersten acht blieb es bei fünf und dreißig Sekunden für alle drei Arme bei einem Treffer. Die beiden exklusiven Fünfsekundentreffer scheitern bei längerer Fortsetzung an Stellenwechseln. [Zeitlimits, vollständige Einzelentscheidungen und Gegenproben](tm-oeis/paired-diofantos/README.md) Für 512 separat gemessene Präfixe reduzierte die Restberechnung die Thread-Allokation des vollständigen SDK von 446,98 auf 408,04 MB. [CPU, Arbeitsgrenzen und vollständige Replays](tm-oeis/sparse-implicit/cost/README.md)
+- **Folgerung.** In 219 von 256 untersuchten Enthaltungen fehlte schon nach dem Training eine brauchbare Relation. Die Eingrenzung des Suchraums lässt die beobachtete Transferabdeckung weitgehend unverändert.
+
+- [`SparseLagRecurrences.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/SparseLagRecurrences.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/SparseLagRecurrences.java | public final class SparseLagRecurrences { -->
 
 ## Produkte von Schrittdifferenzen
 
@@ -1625,5 +1686,7 @@ Der [Replay-Vergleich](franel-binomial-powers.md#aufwand-der-zertifikatsprüfung
 Für A401353 erzeugt dieselbe gelernte Fortsetzung aus 25 Werten ein Programm mit sechs statt 31 Anweisungen. Für die ersten 1.000 Indizes sinkt die native Schrittzahl von 37.000 auf 6.000. Auf 141 exportierbaren periodischen Präfixen des TM-OEIS-Korpus sanken die nativen Schritte von 278.792 auf 38.349. Beide Exporte stimmten an allen 11.540 geprüften Indizes miteinander und bei 132 Folgen vollständig mit den Katalogwerten überein. [Periodennachweis und Vergleich](tm-oeis/README.md#vollständige-perioden-beim-sdk-export)
 
 - [`InterleavedSequences.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/InterleavedSequences.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/InterleavedSequences.java | final class InterleavedSequences { -->
+Der [Abgleich mit veröffentlichten Definitionen](tm-oeis/definition-replay/README.md) prüft die beiden bei LODA eingereichten Programme auf Übereinstimmung für alle Indizes. Zwei alte Präfixtreffer liefern beim verlängerten unabhängigen Vergleich ein konkretes Gegenbeispiel.
+
 - [`PeriodicLodaExport.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/PeriodicLodaExport.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/PeriodicLodaExport.java | final class PeriodicLodaExport { -->
 - [`LodaBinomialExport.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/LodaBinomialExport.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/LodaBinomialExport.java | final class LodaBinomialExport { -->
