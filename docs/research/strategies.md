@@ -82,6 +82,15 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
 - [`ExactMultivariateSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ExactMultivariateSearch.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ExactMultivariateSearch.java | final class ExactMultivariateSearch { -->
 
+## Einfache rationale Koeffizienten bei gerundeten Messungen
+
+- **Hypothese.** Rationale Koeffizienten können auf unabhängigen Teilen eines gerundeten Datensatzes stabil bleiben.
+- **Umsetzungsstand.** Zwei disjunkte Teilanpassungen müssen dieselben Koeffizienten ergeben. Sämtliche intern untersuchten Beobachtungen müssen innerhalb ihres Zielintervalls liegen.
+- **Befund.** Ein kontrolliertes gerundetes Produkt liefert die erzeugenden Brüche. Beide Profile wählen auf 16 frischen öffentlichen ERBench-Ziehungen dieselben Formeln. [Paarvergleich](scientific-source-portfolio/README.md)
+- **Folgerung.** Das Ergebnis ist eine empirische, auf den angegebenen Rundungsradius bedingte Erklärung. Ein zusätzlicher externer Treffer steht aus.
+
+- [`RoundedRationalLaws.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RoundedRationalLaws.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RoundedRationalLaws.java | final class RoundedRationalLaws { -->
+
 ## Budgetierte Suche nach Koordinaten unter Potenzen, Wurzeln und Quotienten
 
 - **Hypothese.** Eine arithmetische Zwischenkoordinate kann gemeinsam mit einer äußeren Funktion und einem messbaren Vorfaktor neue Gesetze erklären.
@@ -870,7 +879,16 @@ Der [Transfer-Audit zu OpenAI Math](openai-math-transfer-audit.md) ordnet die ü
 - **Hypothese.** Ein aus einer früheren Messreihe gewonnener Term kann bei kleiner Stichprobe helfen, wenn ein neues Gesetz aus diesem Term und einer Korrektur besteht.
 - **Umsetzungsstand.** Die Kombination aus `withPrior(...)` und `withResidualRefinement()` übergibt den früheren Gewinner an die vorhandene Residualsuche. Die Validierung wählt anschließend frei unter allen Hypothesen.
 - **Befund.** Im [ersten Versuch](learned-equation-transfer/README.md) bestehen Standard-, Residual- und Lernarm 3/12, 3/12 und 4/12 Ziehungen. Beim [separaten Folgeversuch](learned-residual-transfer/README.md) bleiben beide festen Verfahren bei 0/12. Der Lernarm steigt nach dem geänderten Anschluss von 0/12 auf 6/12. Die CPU-Rechnung umfasst den Erwerb der früheren Formel.
-- **Folgerung.** Belegt sind der lineare und der quadratische Zusatz in je drei Ziehungen. Rationale Störung und Sättigung bleiben offen.
+- **Folgerung.** Belegt sind der lineare und der quadratische Zusatz in je drei Ziehungen. In diesem Versuch bleiben rationale Störung und Sättigung offen. Einen späteren gesonderten Versuch zur Sättigung beschreibt der folgende Abschnitt.
+
+## Gelernte Teilgesetze aus mehreren Quellen auswählen und zusammensetzen
+
+- **Hypothese.** Eine geeignete früher gelernte Form kann unter mehreren angebotenen Quellen als Argument oder Faktor einer neuen Antwort gefunden werden.
+- **Umsetzungsstand.** Die neue Zielsuche prüft die Gewinner der Quellmessungen sowie ausführbare Kompositionen und bewertet sie in der regulären Rangfolge.
+- **Befund.** Die Liste mit passender Quelle löst sechs von sechs Sättigungs- und Produktaufgaben, die gleich große Liste irrelevanter Quellen und die Suche ohne Quelle jeweils null. [Vorabplan, Zeit und Kontrollen](scientific-source-portfolio/README.md)
+- **Folgerung.** Die beiden geprüften Konstruktionsfamilien profitieren vom Transfer. Der Nutzen auf unabhängigen realen Messkampagnen bleibt zu untersuchen.
+
+- [`SourceLawPortfolio.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SourceLawPortfolio.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SourceLawPortfolio.java | final class SourceLawPortfolio { -->
 
 ## Wiederverwendete Beobachtungspläne bei wechselndem Anfangszustand
 

@@ -19,6 +19,8 @@ public final class ErbenchRegressor {
             case "baseline" -> EquationSearchOptions.broadSearch().withComposedCoordinateLaws();
             case "multi", "observed" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs()
                     .withExactObservedPolynomials().withExactMultivariatePolynomials();
+            case "rounded" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs()
+                    .withExactObservedPolynomials().withExactMultivariatePolynomials().withRoundedRationalLaws(1e-8);
             case "exact" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs().withExactObservedPolynomials();
             case "joint" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs();
             default -> throw new IllegalArgumentException("unknown profile");
@@ -40,7 +42,10 @@ public final class ErbenchRegressor {
                 var result = RegelsucheDiscovery.discoverEquationsWithOptions(x, y, options);
                 var selected = result.parsimonious().or(result::best);
                 String prediction = expression(selected);
-                if (args[0].equals("observed")) {
+                if (args[0].equals("rounded")) {
+                    var law = result.roundedRationalLaw().or(result::observedPolynomialLaw).or(() -> selected);
+                    System.out.println("ERBENCH\t" + expression(law));
+                } else if (args[0].equals("observed")) {
                     var exact = result.observedPolynomialLaw();
                     String ranks = result.observedPolynomials().stream()
                             .map(candidate -> Integer.toString(result.ranked().indexOf(candidate) + 1))

@@ -132,7 +132,7 @@ def score(row, entry, x, y, recovery):
         signal.alarm(4)
         result["relation"] = classify(expression(entry["expression"], x.shape[1], True),
                                       expression(text, x.shape[1], True))
-    except (TimeoutError, ValueError, TypeError, ArithmeticError) as err:
+    except (TimeoutError, MemoryError, ValueError, TypeError, ArithmeticError) as err:
         result["diagnostic"] += " identity: " + type(err).__name__
     finally:
         signal.alarm(0)
