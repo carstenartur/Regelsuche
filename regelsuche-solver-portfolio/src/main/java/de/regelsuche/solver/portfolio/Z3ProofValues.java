@@ -174,6 +174,10 @@ final class Z3ProofValues {
         return binary(BinaryOperator.SUBTRACT, left, right);
     }
 
+    Real sum(Real left, Real right) {
+        return binary(BinaryOperator.ADD, left, right);
+    }
+
     Real product(Real left, Real right) {
         return binary(BinaryOperator.MULTIPLY, left, right);
     }
