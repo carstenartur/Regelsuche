@@ -554,6 +554,53 @@ class Z3EqualityProofReplayTest {
             values.formula(Z3ProofSyntax.parse("(> y x)"))));
     }
 
+    @Test
+    void replaysExplicitNativeFarkasContradictionAndRejectsTampering() {
+        // Captured from Z3 4.13.3.0 with proof=true, over the three exact real-order assertions.
+        String proof = """
+            ((set-logic ALL)
+            (proof
+            (let (($x31 (<= (+ x (* (- 1.0) y)) 0.0)))
+            (let ((@x34 (mp (asserted (<= x y)) (rewrite (= (<= x y) $x31)) $x31)))
+            (let (($x51 (not (<= (+ x (* (- 1.0) z)) 0.0))))
+            (let ((@x49 (mp (asserted (not (<= x z))) (rewrite (= (not (<= x z)) $x51)) $x51)))
+            (let (($x40 (<= (+ y (* (- 1.0) z)) 0.0)))
+            (let ((@x43 (mp (asserted (<= y z)) (rewrite (= (<= y z) $x40)) $x40)))
+            ((_ th-lemma arith farkas 1 -1 1) @x43 @x49 @x34 false)))))))))
+            """;
+        var nonStrict = SolverIr.Relation.LESS_OR_EQUAL;
+        var strict = SolverIr.Relation.LESS_THAN;
+        var valid = farkasStatement(nonStrict);
+        assertTrue(Z3EqualityProofReplay.verifies(valid, proof));
+        for (String invalid : List.of(
+                proof.replace("farkas 1 -1 1", "farkas 1 1 1"),
+                proof.replace("farkas 1 -1 1", "farkas 1 -2 1"),
+                proof.replace("farkas 1 -1 1", "farkas 0 -1 1"),
+                proof.replace("farkas 1 -1 1", "farkas 1 -1"),
+                proof.replace("farkas 1 -1 1", "farkas 1 -1 1 1"),
+                proof.replace("arith farkas 1 -1 1", "arith"),
+                proof.replace("arith farkas", "other farkas"),
+                proof.replace("@x43 @x49 @x34", "@x43 @x49 @x43"),
+                proof.replace("@x34 false", "@x34 true"))) {
+            assertFalse(Z3EqualityProofReplay.verifies(valid, invalid));
+        }
+        // With only non-strict inequalities the zero sum is consistent, not a contradiction.
+        String nonStrictOnly = wrap("((_ th-lemma arith farkas 1 -1 1) "
+            + "(asserted (<= y z)) (asserted (not (< x z))) (asserted (<= x y)) false)");
+        assertFalse(Z3EqualityProofReplay.verifies(farkasStatement(strict), nonStrictOnly));
+        assertFalse(Z3EqualityProofReplay.verifies(farkasStatement(strict), proof));
+    }
+
+    private static Obligation farkasStatement(SolverIr.Relation goalRelation) {
+        var template = statement("x", "z", "x = y", "y = z");
+        var assumptions = template.assumptions().stream().map(source ->
+            new SolverIr.Predicate(source.id(), SolverIr.Relation.LESS_OR_EQUAL,
+                source.left(), source.right())).toList();
+        var goal = new SolverIr.Goal(goalRelation, template.goal().left(), template.goal().right());
+        return Obligation.create(template.obligationId(), template.declarations(), template.theories(),
+            assumptions, goal, template.requestedEvidence(), template.provenance());
+    }
+
     private static Z3ProofValues.Equality rewrite(Z3ProofValues values, String formula) {
         return (Z3ProofValues.Equality) values.formula(Z3ProofSyntax.parse(formula));
     }
