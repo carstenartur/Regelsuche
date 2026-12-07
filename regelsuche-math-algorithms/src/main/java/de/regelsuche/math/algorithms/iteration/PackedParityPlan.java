@@ -84,14 +84,7 @@ public final class PackedParityPlan {
      * on an invalid window or input/output alias. Readers may share input rows.
      */
     public boolean encode(byte[][] inputs, byte[][] outputs, int offset, int length) {
-        if (offset < 0 || length < 0 || inputs == null || inputs.length < products.length
-                || outputs == null || outputs.length < coefficients.length) return false;
-        for (int i = 0; i < products.length; i++) if (!fits(inputs[i], offset, length)) return false;
-        for (int out = 0; out < coefficients.length; out++) {
-            if (!fits(outputs[out], offset, length)) return false;
-            for (int i = 0; i < products.length; i++) if (outputs[out] == inputs[i]) return false;
-            for (int i = 0; i < out; i++) if (outputs[out] == outputs[i]) return false;
-        }
+        if (!validWindow(inputs, outputs, offset, length)) return false;
         int[] scratch = new int[Math.min(BLOCK, length)];
         int end = offset + length;
         for (int start = offset; start < end;) {
@@ -112,6 +105,27 @@ public final class PackedParityPlan {
             start += count;
         }
         return true;
+    }
+
+    private boolean validWindow(byte[][] inputs, byte[][] outputs, int offset, int length) {
+        if (offset < 0 || length < 0 || inputs == null || inputs.length < products.length
+                || outputs == null || outputs.length < coefficients.length) return false;
+        for (int i = 0; i < products.length; i++) {
+            if (!fits(inputs[i], offset, length)) return false;
+        }
+        for (int out = 0; out < coefficients.length; out++) {
+            byte[] row = outputs[out];
+            if (!fits(row, offset, length) || containsRow(inputs, products.length, row)
+                    || containsRow(outputs, out, row)) return false;
+        }
+        return true;
+    }
+
+    private static boolean containsRow(byte[][] rows, int count, byte[] target) {
+        for (int i = 0; i < count; i++) {
+            if (rows[i] == target) return true;
+        }
+        return false;
     }
 
     private static boolean fits(byte[] row, int offset, int length) {
