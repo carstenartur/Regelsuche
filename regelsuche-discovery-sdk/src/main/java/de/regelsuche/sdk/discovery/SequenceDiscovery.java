@@ -1,17 +1,20 @@
 package de.regelsuche.sdk.discovery;
 
+import de.regelsuche.math.algorithms.sequence.DelayedLinearRecurrences;
+import de.regelsuche.math.algorithms.sequence.LodaRecurrences;
 import de.regelsuche.math.algorithms.sequence.PolynomialRecurrences;
 import de.regelsuche.math.algorithms.sequence.SequenceGenerators;
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 /** Bounded comparison of polynomial recurrences and executable integer sequence generators. */
 public final class SequenceDiscovery {
     private SequenceDiscovery() {}
 
-    public enum Decision { RECURRENCE, GENERATOR_AGREEMENT, AMBIGUOUS, NO_FORECAST }
+    public enum Decision { RECURRENCE, GENERATOR_AGREEMENT, AMBIGUOUS, NO_FORECAST, DELAYED_LINEAR_RECURRENCE, STEP_DIFFERENCE_PRODUCT }
 
     /** A failed rollout keeps its reason and never supplies an incomplete prefix as a forecast. */
     public record Alternative(String family, String model, String status, List<BigInteger> values) {
@@ -40,9 +43,35 @@ public final class SequenceDiscovery {
         }
 
         public PolynomialRecurrences.Result recurrence() { return recurrence; }
+        /** Standalone integer program from the fitted recurrence and its minimal observed initial window. */
+        public Optional<String> lodaProgram() {
+            return lodaProgram(LodaRecurrences.PolynomialEncoding.FEWEST_INSTRUCTIONS);
+        }
+
+        /** Select a certified polynomial encoding for a fitted recurrence. */
+        public Optional<String> lodaProgram(LodaRecurrences.PolynomialEncoding encoding) {
+            Objects.requireNonNull(encoding);
+            return recurrence.model().filter(this::replaysPrefix).map(model ->
+                    LodaRecurrences.export(model, firstIndex, BigInteger.ZERO, prefix.subList(0, model.order()), encoding));
+        }
+
+        private boolean replaysPrefix(PolynomialRecurrences.Model model) {
+            for (int i = model.order(); i < prefix.size(); i++) {
+                var prediction = model.next(firstIndex + i - model.order(), BigInteger.ZERO, prefix.subList(i - model.order(), i));
+                if (!prediction.equals(Optional.of(prefix.get(i)))) return false;
+            }
+            return true;
+        }
+
         public SequenceGenerators.Result generators() { return generators; }
 
-        /** Independent rollouts. A complete recurrence forecast has priority, then unanimous successful generators. */
+        /** Hypothesis fitted and replayed on the reserved part of this prefix, with an absolute onset. */
+        public Optional<DelayedLinearRecurrences.Relation> delayedLinearRecurrence() {
+            return generators.attempts().stream().filter(a -> a.family() == SequenceGenerators.Family.DELAYED_LINEAR)
+                    .flatMap(a -> a.models().stream()).flatMap(m -> m.delayedLinearRecurrence().stream()).findFirst();
+        }
+
+        /** Earlier predictors keep priority, including an explicit conflict; the eventual law fills an empty forecast. */
         public Forecast forecast(int count) {
             if (count < 1 || count > 4096 || (long) firstIndex + prefix.size() + count - 1 > Integer.MAX_VALUE) {
                 throw new IllegalArgumentException("forecast requires 1 to 4096 representable indices");
@@ -61,10 +90,26 @@ public final class SequenceDiscovery {
                 }
             }
             if (baseline.values().size() == count) return new Forecast(Decision.RECURRENCE, baseline.values(), all);
-            var distinct = all.stream().map(Alternative::values).filter(values -> values.size() == count)
-                    .distinct().toList();
-            if (distinct.size() == 1) return new Forecast(Decision.GENERATOR_AGREEMENT, distinct.getFirst(), all);
-            return new Forecast(distinct.isEmpty() ? Decision.NO_FORECAST : Decision.AMBIGUOUS, List.of(), all);
+            return chooseGenerators(all, count);
+        }
+
+        static Forecast chooseGenerators(List<Alternative> all, int count) {
+            String delayed = SequenceGenerators.Family.DELAYED_LINEAR.name();
+            String product = SequenceGenerators.Family.STEP_DIFFERENCE_PRODUCT.name();
+            var established = all.stream().filter(a -> !a.family().equals(delayed) && !a.family().equals(product)).toList();
+            var preferred = agreement(Decision.GENERATOR_AGREEMENT, all, established, count);
+            if (preferred.decision() != Decision.NO_FORECAST) return preferred;
+            var linear = all.stream().filter(a -> a.family().equals(delayed) && a.values().size() == count).findFirst();
+            if (linear.isPresent()) return new Forecast(Decision.DELAYED_LINEAR_RECURRENCE, linear.get().values(), all);
+            return agreement(Decision.STEP_DIFFERENCE_PRODUCT, all,
+                    all.stream().filter(a -> a.family().equals(product)).toList(), count);
+        }
+
+        private static Forecast agreement(Decision decision, List<Alternative> all, List<Alternative> candidates, int count) {
+            var distinct = candidates.stream().map(Alternative::values).filter(v -> v.size() == count).distinct().toList();
+            if (distinct.isEmpty()) return new Forecast(Decision.NO_FORECAST, List.of(), all);
+            if (distinct.size() == 1) return new Forecast(decision, distinct.getFirst(), all);
+            return new Forecast(Decision.AMBIGUOUS, List.of(), all);
         }
 
     }

@@ -3,7 +3,10 @@ package de.regelsuche.sdk.discovery;
 import de.regelsuche.math.algorithms.sequence.PolynomialRecurrences;
 import de.regelsuche.math.algorithms.sequence.SequenceGenerators;
 import java.math.BigInteger;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -19,18 +22,26 @@ class SequencePortfolioTest {
         var result = fit.forecast(6);
         assertEquals(SequenceDiscovery.Decision.GENERATOR_AGREEMENT, result.decision());
         assertEquals(terms.subList(14, 20), result.values());
-        assertEquals(4, result.alternatives().stream().map(SequenceDiscovery.Alternative::family).distinct().count());
+        var reportedFamilies = result.alternatives().stream()
+                .map(SequenceDiscovery.Alternative::family)
+                .collect(Collectors.toSet());
+        assertEquals(Set.of("POLYNOMIAL", "DIGIT_AUTOMATON", "EULER_PRODUCT", "DIVISOR_FILTER", "INTERLEAVED", "DELAYED_LINEAR"),
+                reportedFamilies);
         assertEquals(result, fit.forecast(6));
     }
 
     @Test
     void respectsOriginalRecurrenceAndShowsGeneratorLimits() {
         var terms = IntStream.rangeClosed(1, 14).mapToObj(BigInteger::valueOf).toList();
-        var fit = RegelsucheDiscovery.discoverSequenceLaws(1, terms, REC, new SequenceGenerators.Limits(1, 128, 4));
+        var fit = RegelsucheDiscovery.discoverSequenceLaws(1, terms, REC, new SequenceGenerators.Limits(1, 128, 4).withStepDifferenceProducts());
         var result = fit.forecast(6);
         assertEquals(SequenceDiscovery.Decision.RECURRENCE, result.decision());
         assertEquals(IntStream.rangeClosed(15, 20).mapToObj(BigInteger::valueOf).toList(), result.values());
-        assertEquals(3, result.alternatives().stream().filter(a -> a.status().equals("LIMIT_REACHED")).count());
+        var limitedFamilies = result.alternatives().stream()
+                .filter(a -> SequenceGenerators.Status.LIMIT_REACHED.name().equals(a.status()))
+                .map(a -> SequenceGenerators.Family.valueOf(a.family()))
+                .collect(Collectors.toSet());
+        assertEquals(EnumSet.allOf(SequenceGenerators.Family.class), limitedFamilies);
         assertThrows(IllegalArgumentException.class, () -> fit.forecast(0));
     }
 

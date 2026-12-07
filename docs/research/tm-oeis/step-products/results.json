@@ -1,0 +1,173 @@
+{
+  "counts": {
+    "tm": {
+      "baseline": {
+        "exact": 2414,
+        "wrong": 155,
+        "abstain": 7431
+      },
+      "products": {
+        "exact": 2617,
+        "wrong": 204,
+        "abstain": 7179
+      }
+    },
+    "control": {
+      "baseline": {
+        "exact": 0,
+        "wrong": 3,
+        "abstain": 9997
+      },
+      "products": {
+        "exact": 0,
+        "wrong": 5,
+        "abstain": 9995
+      }
+    },
+    "known": {
+      "baseline": {
+        "exact": 23,
+        "wrong": 2,
+        "abstain": 487
+      },
+      "products": {
+        "exact": 28,
+        "wrong": 4,
+        "abstain": 480
+      }
+    },
+    "fresh": {
+      "baseline": {
+        "exact": 5,
+        "wrong": 0,
+        "abstain": 123
+      },
+      "products": {
+        "exact": 6,
+        "wrong": 0,
+        "abstain": 122
+      }
+    }
+  },
+  "pairs": [
+    {
+      "panel": "control",
+      "baseline": "abstain",
+      "products": "abstain",
+      "count": 9995
+    },
+    {
+      "panel": "control",
+      "baseline": "abstain",
+      "products": "wrong",
+      "count": 2
+    },
+    {
+      "panel": "control",
+      "baseline": "wrong",
+      "products": "wrong",
+      "count": 3
+    },
+    {
+      "panel": "fresh",
+      "baseline": "abstain",
+      "products": "abstain",
+      "count": 122
+    },
+    {
+      "panel": "fresh",
+      "baseline": "abstain",
+      "products": "exact",
+      "count": 1
+    },
+    {
+      "panel": "fresh",
+      "baseline": "exact",
+      "products": "exact",
+      "count": 5
+    },
+    {
+      "panel": "known",
+      "baseline": "abstain",
+      "products": "abstain",
+      "count": 480
+    },
+    {
+      "panel": "known",
+      "baseline": "abstain",
+      "products": "exact",
+      "count": 5
+    },
+    {
+      "panel": "known",
+      "baseline": "abstain",
+      "products": "wrong",
+      "count": 2
+    },
+    {
+      "panel": "known",
+      "baseline": "exact",
+      "products": "exact",
+      "count": 23
+    },
+    {
+      "panel": "known",
+      "baseline": "wrong",
+      "products": "wrong",
+      "count": 2
+    },
+    {
+      "panel": "tm",
+      "baseline": "abstain",
+      "products": "abstain",
+      "count": 7179
+    },
+    {
+      "panel": "tm",
+      "baseline": "abstain",
+      "products": "exact",
+      "count": 203
+    },
+    {
+      "panel": "tm",
+      "baseline": "abstain",
+      "products": "wrong",
+      "count": 49
+    },
+    {
+      "panel": "tm",
+      "baseline": "exact",
+      "products": "exact",
+      "count": 2414
+    },
+    {
+      "panel": "tm",
+      "baseline": "wrong",
+      "products": "wrong",
+      "count": 155
+    }
+  ],
+  "sha256": {
+    "tm": {
+      "inputs.tsv": "491fbc0db08723ec9b39c6c2cccdc7495aee96877c4a13b3388936df8aa3d67e",
+      "answers.tsv": "0a04d281623d32f3032d56c9849d00202fc5b0d2b0904e38b20c01a4d1ff0add",
+      "manifest.tsv": "e4b4c518675cad2c5a30b7c92406fbd68527ad7c68fb2db49666d77cf33536f7",
+      "product-predictions.tsv": "d440a342442ba3313444f90b19ee4ef26e7ba2d623ce690f875df567199bb5cb",
+      "baseline-predictions.tsv": "fdd15ac8cee8bbfb8c3b0a13c03e1e2805882a36eaccd8a47a6a351e1b066f8a"
+    },
+    "known": {
+      "inputs.tsv": "13fc2663709050246d3a8108d9b5bf73f02d61f54e74b1db0347bfb973f6383f",
+      "answers.tsv": "5053837bf11990e8dcca9247b93369a5c14c1e459c81acdc7151aa87cf0c7b4b",
+      "manifest.tsv": "9e42c3231092940840faca2aeb9565b8b1bf16fdee243c2602ca06827ceddc18",
+      "product-predictions.tsv": "39b19d47d5af0af80195edb18a5355d0df0d3173af95d02bc4c6e99879dd139f",
+      "baseline-predictions.tsv": "8f7c80ff740f3f734f7b765a67460f4f4c64047d8f9d3bba6b5ede74b9daf285"
+    },
+    "fresh": {
+      "inputs.tsv": "b10b9b699c461e3f7c0629448c1ca4f5fe8705b81a481f432446d2a80f0f7621",
+      "answers.tsv": "41a910d76d021d6b65cb094895053dee3c44a554d0fee3030015bc4f8814141c",
+      "manifest.tsv": "1e2c609c6c30ec1937c523ce1dbecc9e99ba9b5372f556cf6a48a790d5224bb7",
+      "product-predictions.tsv": "4ba63317748f8044905060c63c2d54e30fa94a1a4d1499e213db55ada66c5a77",
+      "baseline-predictions.tsv": "6aebe615a18494db9a0766b5b81b1e33e3b0b014da8c02e2f2aa20889b63e69f"
+    }
+  }
+}
