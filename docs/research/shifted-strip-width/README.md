@@ -34,6 +34,8 @@ Die Vier- und Fünfzeilenformeln stammen fachlich aus der Arbeit von [Kauers und
 
 Die explorative Suche hatte Breiten bis 340 in einem Primkörper gesehen. Breite 401 wurde nach Fixierung des Operator-Hashes im [Bestätigungsprotokoll](prospective.md) gewählt. [Vollständige Ganzzahl](width401.txt), SHA-256 einschließlich abschließendem LF: `4a02fb09c60aaf584ed3f3f4db59398651b996fe6f20635abe5464474f1472d4`. Auch für Höhe vier und fünf stimmen die beiden exakten Zahlen an 251 und 340 überein.
 
+Die [symbolische Eliminierung einer Summationsachse](source-reduction.md) reduziert die zweite Quellform auf einen Doppelsummenlauf. Auch die vollständige 1821-stellige Ganzzahl an Breite 401 wurde auf diesem Weg über 209 Primkörper rekonstruiert. Zwei dort dokumentierte unabhängige Beweisversuche untersuchen die kombinierte Matching-Summe und den rationalen Diagonalausdruck.
+
 ## Bewiesene Faktorisierung und offene Identität
 
 Mit dem Verschiebungsoperator \((Ey)_n=y_{n+1}\) zerfällt der normierte Kandidat exakt:

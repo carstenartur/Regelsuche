@@ -24,6 +24,7 @@ class ShiftedStripDiscoveryTest {
             for (int width = 1; width <= 10; width++) {
                 BigInteger expected = literal(rows, width);
                 assertEquals(expected, RegelsucheDiscovery.countShiftedStripTableaux(rows, width));
+                if (rows == 6) assertEquals(expected, RegelsucheDiscovery.countSixRowTableauxByMoments(width));
                 for (int prime : List.of(101, 1_000_000_007, Integer.MAX_VALUE)) {
                     assertEquals(expected.mod(BigInteger.valueOf(prime)).intValueExact(),
                             ShiftedStripTableaux.residues(rows, width, prime)[rows]);
@@ -126,6 +127,7 @@ class ShiftedStripDiscoveryTest {
                 var value = found.predict(start, BigInteger.ZERO, window).value().orElseThrow();
                 if (n == 251 || n == 340 || n == 401) {
                     assertEquals(RegelsucheDiscovery.countShiftedStripTableaux(height, n), value);
+                    if (height == 6) assertEquals(RegelsucheDiscovery.countSixRowTableauxByMoments(n), value);
                 }
                 window.removeFirst();
                 window.add(value);

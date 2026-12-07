@@ -44,6 +44,11 @@ public final class RegelsucheDiscovery {
         return ShiftedStripTableaux.count(rows, width);
     }
 
+    /** Count six-row fillings using the independent quadratic-work moment formula. */
+    public static BigInteger countSixRowTableauxByMoments(int width) {
+        return ShiftedStripTableaux.countSixViaMoments(width);
+    }
+
     /** Search bounded orders and degrees, then lift and validate the candidate across prime images. */
     public static Optional<PolynomialRecurrences.Model> searchModularPolynomialRecurrence(
             int maximumOrder, int maximumDegree, int holdout, List<ModularRecurrenceLift.Image> images) {

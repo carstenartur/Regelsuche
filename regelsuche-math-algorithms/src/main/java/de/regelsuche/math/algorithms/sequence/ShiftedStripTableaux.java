@@ -16,13 +16,24 @@ public final class ShiftedStripTableaux {
     public static BigInteger count(int rows, int width) {
         checkSize(rows, width);
         if (width == 1 || rows == 1) return BigInteger.ONE;
+        return reconstruct(rows, width, prime -> residues(rows, width, prime)[rows]);
+    }
+
+    /** Independent exact six-row evaluation using a two-index sum of Pfaffian moments. */
+    public static BigInteger countSixViaMoments(int width) {
+        checkSize(6, width);
+        if (width == 1) return BigInteger.ONE;
+        return reconstruct(6, width, prime -> ShiftedStripMoments.residue(width, prime));
+    }
+
+    private static BigInteger reconstruct(int rows, int width, java.util.function.IntUnaryOperator source) {
         BigInteger bound = BigInteger.valueOf(rows).pow(rows * width);
         BigInteger product = BigInteger.ONE;
         BigInteger result = BigInteger.ZERO;
         int prime = 1_000_000_007;
         while (product.compareTo(bound) <= 0) {
             BigInteger modulus = BigInteger.valueOf(prime);
-            int residue = residues(rows, width, prime)[rows];
+            int residue = source.applyAsInt(prime);
             BigInteger delta = BigInteger.valueOf(residue).subtract(result)
                     .multiply(product.modInverse(modulus)).mod(modulus);
             result = result.add(product.multiply(delta));
@@ -46,13 +57,14 @@ public final class ShiftedStripTableaux {
             java.util.Arrays.fill(result, 1);
             return result;
         }
-        var field = new WindingCoefficients(width, prime);
-        int[] interior = field.coefficients(IntStream.range(0, width - 1).toArray(), maximumRows / 2);
+        var field = new SmallPrimeFactorials(width, prime);
+        var winding = new WindingCoefficients(width, field);
+        int[] interior = winding.coefficients(IntStream.range(0, width - 1).toArray(), maximumRows / 2);
         int oddOrder = (maximumRows - 1) / 2;
-        int[] shifted = field.coefficients(IntStream.rangeClosed(1, width).toArray(), oddOrder);
+        int[] shifted = winding.coefficients(IntStream.rangeClosed(1, width).toArray(), oddOrder);
         int[] lastShift = IntStream.range(0, width).toArray();
         lastShift[width - 1] = 2 * width - 1;
-        int[] boundary = field.coefficients(lastShift, oddOrder);
+        int[] boundary = winding.coefficients(lastShift, oddOrder);
 
         // Even powers come from F(u)F(-u). Odd powers come from the odd part of F(u)^2.
         int[] normalized = new int[result.length];
