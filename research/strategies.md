@@ -1608,12 +1608,13 @@ Der [Replay-Vergleich](franel-binomial-powers.md#aufwand-der-zertifikatsprüfung
 ## Folgen und Formelfamilien mit OEIS und DLMF vergleichen
 
 - **Hypothese.** Eine im Index und Parameter polynomiale Rekurrenz kann neue Werte unterschiedlicher externer Familien mit identischem Suchverfahren exakt vorhersagen.
-- **Umsetzungsstand.** Aus anonymisierten Reihen werden Kandidaten ohne Zugriff auf die bewertenden Quellen ermittelt. Bei zugeschalteten Quellen prüft das SDK drei DLMF-Familien an den Beobachtungen und gibt die nächste Prognose jeder passenden Familie aus. Es vergleicht außerdem den aus den Daten ermittelten Operator mit den publizierten Koeffizientenpolynomen. Ein lokaler OEIS-Katalog liefert alle passenden A-Nummern mit Index und Quellenstand.
+- **Umsetzungsstand.** Aus anonymisierten Reihen werden Kandidaten ohne Zugriff auf die bewertenden Quellen ermittelt. Bei zugeschalteten Quellen bindet das SDK drei DLMF-Familien an einen neutralen Referenzvertrag. Der mathematische Kern prüft Beobachtungen, berechnet die nächste Prognose und vergleicht den aus den Daten ermittelten Operator mit den übergebenen Koeffizientenpolynomen. Namen, Referenztexte und Herkunft bleiben im Quellenadapter. Ein lokaler OEIS-Katalog liefert alle passenden A-Nummern mit Index und Quellenstand.
 - **Befund.** In der [OEIS-Prüfung](oeis-recurrences/README.md) lösen der polynomiale Sucher 12/15, die konstante Rekurrenz 2/15 und die Differenzenmethode 1/15 reale Fälle vollständig. Am identischen Präfix mit anders fortgesetzter synthetischer Folge scheitern beide Rekurrenzsucher. Der [DLMF-Versuch](dlmf-recurrences/README.md) reproduziert drei Referenzoperatoren einschließlich 354 zurückgehaltener Werte über bekannte und neue Parameter.
 - **Folgerung.** Die endliche Beobachtung beschränkt die Identifizierbarkeit der Folge. Für eine Aussage für alle Indizes sind ein unabhängiges Modell oder eine symbolische Referenz mit passenden Anfangsbedingungen erforderlich.
 
 - [`OeisBlindRecurrencePanelTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/OeisBlindRecurrencePanelTest.java#L24) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/OeisBlindRecurrencePanelTest.java | class OeisBlindRecurrencePanelTest { -->
-- [`DlmfRecurrenceReference.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/reference/DlmfRecurrenceReference.java#L17) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/reference/DlmfRecurrenceReference.java | public enum DlmfRecurrenceReference { -->
+- [`DlmfRecurrenceReference.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/reference/DlmfRecurrenceReference.java#L16) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/reference/DlmfRecurrenceReference.java | public enum DlmfRecurrenceReference { -->
+- [`PolynomialRecurrenceReference.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/PolynomialRecurrenceReference.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/PolynomialRecurrenceReference.java | public record PolynomialRecurrenceReference(BigInteger initial, BigInteger secondMultiplier, List<Term> terms) { -->
 - [`RecurrenceReferences.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/reference/RecurrenceReferences.java#L17) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/reference/RecurrenceReferences.java | public final class RecurrenceReferences { -->
 
 ## Exakte Rekurrenzen für Bruchwerte
@@ -1628,11 +1629,12 @@ Der [Replay-Vergleich](franel-binomial-powers.md#aufwand-der-zertifikatsprüfung
 ## Ziffernautomaten, Euler-Produkte und arithmetische Mengen
 
 - **Hypothese.** Eine Verschiebungsrekurrenz, ein Automat oder ein Produkt können bei gleichem Präfix verschiedene Folgenfamilien erklären.
-- **Umsetzungsstand.** Das Discovery-SDK liefert neben dem Vergleichsverfahren alle geprüften Generatorhypothesen und ihre Prognosen.
+- **Umsetzungsstand.** Das gemeinsame Discovery-Portfolio liefert neben dem Vergleichsverfahren alle geprüften Generatorhypothesen und ihre Prognosen. Das SDK delegiert Auswahl, vollständige Prognose und Bindung des Exports an das tatsächlich gewählte Modell an diesen Dienst.
 - **Befund.** Auf den 34 neuen 14er-Präfixen steigt die Zahl vollständiger Sechserprognosen von zwei auf neun, mit je einer Fehlprognose. Bei acht längeren Präfixen steigt sie von eins auf vier. [Versuch und SDK-Beispiel](sequence-generators/README.md)
 - **Folgerung.** Die hinzugekommenen Prognosen konzentrieren sich auf arithmetische Mengen und Produktdarstellungen. Bei den 14 auswertbaren zufällig ausgewählten OEIS-Einträgen blieb die Treffermenge gleich.
 
 - [`SequenceGenerators.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/SequenceGenerators.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/SequenceGenerators.java | public final class SequenceGenerators { -->
+- [`SequenceDiscovery.java`](../../regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/SequenceDiscovery.java#L14) <!-- strategy-code: regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/SequenceDiscovery.java | public final class SequenceDiscovery { -->
 
 ## Wertbildende Zifferngesetze und zertifizierte lineare Folgengesetze
 
@@ -1644,11 +1646,12 @@ Der [Replay-Vergleich](franel-binomial-powers.md#aufwand-der-zertifikatsprüfung
 ## Die nächste Beobachtung für konkurrierende Folgengesetze wählen
 
 - **Hypothese.** Eine gemeinsame exakte Messung kann mehrere miteinander vereinbare Erklärungen unterscheiden.
-- **Umsetzungsstand.** Das SDK bildet für jeden erreichbaren Index und Parameter Gruppen mit identischer Prognose. Es wählt die kleinste verbleibende Worst-Case-Gruppe und bei Gleichstand die günstigste Abfrage.
+- **Umsetzungsstand.** Der neutrale Planer im Mathematikmodul bildet für jeden erreichbaren Index und Parameter Gruppen mit identischer Prognose. Er wählt die kleinste verbleibende Worst-Case-Gruppe und bei Gleichstand die günstigste Abfrage. Das SDK adaptiert seine bestehenden öffentlichen Typen. `SequenceMeasurementWorkflow` verbindet Portfolio und Messplanung; `LinearRecurrenceSequenceDomain.planMeasurement` verwendet diesen Ablauf mit dem beobachteten Präfix ohne Zugriff auf den eingefrorenen Prüfdatensatz.
 - **Befund.** Bei x=2 trennt der Index 2 die Werte 22 und 14; in einem Versuch mit drei Familien ist eine Beobachtung bei einem neuen Parameter aussagekräftiger als die nächste Beobachtung an der alten Stelle. [Versuch und SDK-Beispiel](sequence-measurement/README.md)
 - **Folgerung.** Eine Messung mit fehlender Kandidatenprognose erhält keine künstlich günstige Gruppenbewertung.
 
-- [`SequenceMeasurementPlanning.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/SequenceMeasurementPlanning.java#L21) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/SequenceMeasurementPlanning.java | public final class SequenceMeasurementPlanning { -->
+- [`SequenceMeasurementPlanner.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/SequenceMeasurementPlanner.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/SequenceMeasurementPlanner.java | public final class SequenceMeasurementPlanner { -->
+- [`SequenceMeasurementWorkflow.java`](../../regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/SequenceMeasurementWorkflow.java#L12) <!-- strategy-code: regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/SequenceMeasurementWorkflow.java | public final class SequenceMeasurementWorkflow { -->
 
 ## Dünn besetzte implizite Rekurrenzen
 

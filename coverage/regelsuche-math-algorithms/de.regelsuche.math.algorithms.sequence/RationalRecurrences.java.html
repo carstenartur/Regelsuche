@@ -16,14 +16,14 @@ public final class RationalRecurrences {
     private RationalRecurrences() {}
 
     public record Sample(BigInteger parameter, int firstIndex, List&lt;ExactRational&gt; terms) {
-<span class="nc" id="L19">        public Sample {</span>
-<span class="nc" id="L20">            Objects.requireNonNull(parameter, &quot;parameter&quot;);</span>
-<span class="nc" id="L21">            Objects.requireNonNull(terms, &quot;terms&quot;);</span>
-<span class="nc bnc" id="L22" title="All 2 branches missed.">            if ((long) firstIndex + terms.size() - 1 &gt; Integer.MAX_VALUE) {</span>
+<span class="fc" id="L19">        public Sample {</span>
+<span class="fc" id="L20">            Objects.requireNonNull(parameter, &quot;parameter&quot;);</span>
+<span class="fc" id="L21">            Objects.requireNonNull(terms, &quot;terms&quot;);</span>
+<span class="pc bpc" id="L22" title="1 of 2 branches missed.">            if ((long) firstIndex + terms.size() - 1 &gt; Integer.MAX_VALUE) {</span>
 <span class="nc" id="L23">                throw new IllegalArgumentException(&quot;last observed index exceeds the integer index range&quot;);</span>
             }
-<span class="nc" id="L25">            terms = List.copyOf(terms);</span>
-<span class="nc" id="L26">        }</span>
+<span class="fc" id="L25">            terms = List.copyOf(terms);</span>
+<span class="fc" id="L26">        }</span>
     }
 
 <span class="nc" id="L29">    public enum PredictionStatus { VALUE, SINGULAR, LIMIT_REACHED }</span>

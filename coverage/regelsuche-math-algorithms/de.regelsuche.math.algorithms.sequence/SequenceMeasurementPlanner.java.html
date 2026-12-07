@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>SequenceMeasurementPlanner.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.sequence</a> &gt; <span class="el_source">SequenceMeasurementPlanner.java</span></div><h1>SequenceMeasurementPlanner.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.sequence;
+
+import de.regelsuche.scalar.ExactRational;
+import java.math.BigInteger;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.OptionalInt;
+
+/** Choose a feasible observation that minimizes the largest remaining group of exact predictions. */
+public final class SequenceMeasurementPlanner {
+    private SequenceMeasurementPlanner() {}
+
+    /** Site identifies an input sample, including its parameter, start index and independent initial values. */
+    public record Query(int site, int index, long cost) {
+<span class="fc" id="L20">        public Query {</span>
+<span class="pc bpc" id="L21" title="2 of 4 branches missed.">            if (site &lt; 0 || cost &lt; 0) throw new IllegalArgumentException(&quot;negative site or observation cost&quot;);</span>
+<span class="fc" id="L22">        }</span>
+    }
+    public record Limits(long maximumCost, int maximumStepsPerForecast, long maximumTotalSteps, int maximumBits) {
+<span class="fc" id="L25">        public Limits {</span>
+<span class="pc bpc" id="L26" title="6 of 12 branches missed.">            if (maximumCost &lt; 0 || maximumStepsPerForecast &lt; 1 || maximumStepsPerForecast &gt; 65536</span>
+                    || maximumTotalSteps &lt; 1 || maximumBits &lt; 1 || maximumBits &gt; 65536) {
+<span class="nc" id="L28">                throw new IllegalArgumentException(&quot;invalid measurement planning limits&quot;);</span>
+            }
+<span class="fc" id="L30">        }</span>
+    }
+
+    public record SiteGenerator(int site, SequenceGenerators.Model model) {
+<span class="nc" id="L34">        public SiteGenerator {</span>
+<span class="nc bnc" id="L35" title="All 2 branches missed.">            if (site &lt; 0) throw new IllegalArgumentException(&quot;negative site&quot;);</span>
+<span class="nc" id="L36">            Objects.requireNonNull(model);</span>
+<span class="nc" id="L37">        }</span>
+    }
+
+    /** Collect the next digit-length boundaries of fitted laws. Unknown observations are priced by the caller. */
+    public static List&lt;Query&gt; radixBoundaryQueries(List&lt;SiteGenerator&gt; generators, int lastIndex,
+                                                    java.util.function.ToLongBiFunction&lt;Integer, Integer&gt; cost) {
+<span class="nc" id="L43">        Objects.requireNonNull(cost);</span>
+<span class="nc" id="L44">        var sites = new java.util.TreeMap&lt;Integer, java.util.TreeSet&lt;Integer&gt;&gt;();</span>
+<span class="nc bnc" id="L45" title="All 2 branches missed.">        for (var candidate : generators) {</span>
+<span class="nc" id="L46">            candidate.model().radixRelation().ifPresent(law -&gt; sites</span>
+<span class="nc" id="L47">                    .computeIfAbsent(candidate.site(), ignored -&gt; new java.util.TreeSet&lt;&gt;())</span>
+<span class="nc" id="L48">                    .addAll(law.boundaryIndices(candidate.model().nextIndex(), lastIndex)));</span>
+<span class="nc" id="L49">        }</span>
+<span class="nc" id="L50">        var queries = new ArrayList&lt;Query&gt;();</span>
+<span class="nc" id="L51">        sites.forEach((site, indices) -&gt; indices.forEach(index -&gt;</span>
+<span class="nc" id="L52">                queries.add(new Query(site, index, cost.applyAsLong(site, index)))));</span>
+<span class="nc" id="L53">        return List.copyOf(queries);</span>
+    }
+
+    /** A reference predicts from its initial conditions, reserving one step per index starting at zero. */
+    @FunctionalInterface
+    public interface ReferenceForecast {
+        Optional&lt;BigInteger&gt; valueAt(int index, RationalRecurrences.Sample site, int maximumSteps, int maximumBits);
+    }
+
+    public record Reference(ReferenceForecast forecast, boolean pending) {
+<span class="fc" id="L63">        public Reference { Objects.requireNonNull(forecast); }</span>
+    }
+
+    public record Candidates(List&lt;PolynomialRecurrences.Model&gt; polynomial, List&lt;SiteGenerator&gt; generators,
+                             List&lt;Reference&gt; references) {
+<span class="fc" id="L68">        public Candidates {</span>
+<span class="fc" id="L69">            polynomial = List.copyOf(polynomial).stream().distinct().toList();</span>
+<span class="fc" id="L70">            generators = List.copyOf(generators).stream().distinct().toList();</span>
+<span class="fc" id="L71">            references = List.copyOf(references);</span>
+<span class="fc" id="L72">        }</span>
+    }
+
+    /** Indices refer to the corresponding list in Candidates. */
+<span class="fc" id="L76">    public enum Origin { POLYNOMIAL, GENERATOR, REFERENCE }</span>
+<span class="fc" id="L77">    public record Hypothesis(Origin origin, int position) {}</span>
+    public record Outcome(ExactRational value, List&lt;Hypothesis&gt; compatible) {
+<span class="fc" id="L79">        public Outcome { compatible = List.copyOf(compatible); }</span>
+    }
+<span class="fc" id="L81">    public enum QueryStatus { SPLITS, SAME_PREDICTION, OVER_COST, OUTSIDE_DOMAIN, MISSING_PREDICTION, NO_CANDIDATES }</span>
+    public record Evaluation(Query query, QueryStatus status, List&lt;Outcome&gt; outcomes, OptionalInt worstRemaining,
+                             List&lt;Hypothesis&gt; missing) {
+<span class="fc" id="L84">        public Evaluation {</span>
+<span class="fc" id="L85">            outcomes = List.copyOf(outcomes);</span>
+<span class="fc" id="L86">            missing = List.copyOf(missing);</span>
+<span class="fc" id="L87">        }</span>
+        /** Remaining possibilities after an exact observation; a new value contradicts every quantified hypothesis. */
+        public List&lt;Hypothesis&gt; compatibleWith(ExactRational observed) {
+<span class="nc bnc" id="L90" title="All 4 branches missed.">            if (status != QueryStatus.SPLITS &amp;&amp; status != QueryStatus.SAME_PREDICTION) {</span>
+<span class="nc" id="L91">                throw new IllegalStateException(&quot;incomplete prediction&quot;);</span>
+            }
+<span class="nc" id="L93">            return outcomes.stream().filter(outcome -&gt; outcome.value().equals(observed)).findFirst()</span>
+<span class="nc" id="L94">                    .map(Outcome::compatible).orElse(List.of());</span>
+        }
+    }
+<span class="fc" id="L97">    public enum Status { SELECTED, NO_SEPARATING_QUERY, LIMIT_REACHED }</span>
+    public record Result(Status status, Optional&lt;Evaluation&gt; selected, List&lt;Evaluation&gt; evaluated, long steps) {
+<span class="fc" id="L99">        public Result { evaluated = List.copyOf(evaluated); }</span>
+    }
+
+<span class="fc" id="L102">    private record Response(Hypothesis hypothesis, Optional&lt;ExactRational&gt; value) {}</span>
+<span class="fc" id="L103">    private static final Comparator&lt;Evaluation&gt; ORDER = Comparator.&lt;Evaluation&gt;comparingInt(row -&gt; row.worstRemaining().orElseThrow())</span>
+<span class="pc" id="L104">            .thenComparingLong(row -&gt; row.query().cost()).thenComparingInt(row -&gt; row.query().site())</span>
+<span class="pc" id="L105">            .thenComparingInt(row -&gt; row.query().index());</span>
+
+    /** Check cardinalities before an adapter traverses or copies an oversized menu. */
+    public static boolean exceedsCapacity(long hypotheses, int queries, int sites) {
+<span class="pc bpc" id="L109" title="3 of 6 branches missed.">        return hypotheses &gt; 256 || queries &gt; 1024 || sites &gt; 1024;</span>
+    }
+
+    public static Result choose(List&lt;RationalRecurrences.Sample&gt; sites, Candidates candidates, List&lt;Query&gt; queries, Limits limits) {
+<span class="fc" id="L113">        Objects.requireNonNull(candidates);</span>
+<span class="fc" id="L114">        Objects.requireNonNull(limits);</span>
+<span class="fc" id="L115">        long count = (long) candidates.polynomial().size() + candidates.generators().size() + candidates.references().size();</span>
+<span class="pc bpc" id="L116" title="1 of 2 branches missed.">        if (exceedsCapacity(count, queries.size(), sites.size())) {</span>
+<span class="nc" id="L117">            return new Result(Status.LIMIT_REACHED, Optional.empty(), List.of(), 0);</span>
+        }
+<span class="fc" id="L119">        var samples = List.copyOf(sites);</span>
+<span class="fc" id="L120">        var menu = List.copyOf(queries);</span>
+<span class="pc bpc" id="L121" title="2 of 4 branches missed.">        if (menu.stream().anyMatch(query -&gt; query.site() &gt;= samples.size())</span>
+<span class="pc bpc" id="L122" title="3 of 4 branches missed.">                || candidates.generators().stream().anyMatch(entry -&gt; entry.site() &gt;= samples.size())) {</span>
+<span class="nc" id="L123">            throw new IllegalArgumentException(&quot;unknown sample position&quot;);</span>
+        }
+<span class="fc" id="L125">        var budget = new PlanningBudget(limits);</span>
+<span class="fc" id="L126">        var evaluations = new ArrayList&lt;Evaluation&gt;();</span>
+        try {
+<span class="fc bfc" id="L128" title="All 2 branches covered.">            for (var query : menu) evaluations.add(evaluate(samples.get(query.site()), candidates, query, budget));</span>
+<span class="fc" id="L129">        } catch (Exhausted stopped) {</span>
+<span class="fc" id="L130">            return new Result(Status.LIMIT_REACHED, Optional.empty(), evaluations, budget.steps);</span>
+<span class="fc" id="L131">        }</span>
+<span class="fc bfc" id="L132" title="All 2 branches covered.">        var selected = evaluations.stream().filter(row -&gt; row.status() == QueryStatus.SPLITS).min(ORDER);</span>
+<span class="fc bfc" id="L133" title="All 2 branches covered.">        return new Result(selected.isPresent() ? Status.SELECTED : Status.NO_SEPARATING_QUERY, selected, evaluations, budget.steps);</span>
+    }
+
+    private static Evaluation evaluate(RationalRecurrences.Sample site, Candidates candidates, Query query, PlanningBudget budget) {
+<span class="pc bpc" id="L137" title="1 of 2 branches missed.">        if (query.cost() &gt; budget.limits.maximumCost()) return unavailable(query, QueryStatus.OVER_COST);</span>
+<span class="fc" id="L138">        long end = (long) site.firstIndex() + site.terms().size();</span>
+<span class="pc bpc" id="L139" title="2 of 4 branches missed.">        if (query.index() &lt; end || !budget.fits(site.parameter())) return unavailable(query, QueryStatus.OUTSIDE_DOMAIN);</span>
+<span class="fc" id="L140">        var responses = new ArrayList&lt;Response&gt;();</span>
+<span class="pc bpc" id="L141" title="1 of 2 branches missed.">        for (int i = 0; i &lt; candidates.polynomial().size(); i++) {</span>
+<span class="nc" id="L142">            responses.add(new Response(new Hypothesis(Origin.POLYNOMIAL, i),</span>
+<span class="nc" id="L143">                    polynomial(candidates.polynomial().get(i), site, query, end, budget)));</span>
+        }
+<span class="pc bpc" id="L145" title="1 of 2 branches missed.">        for (int i = 0; i &lt; candidates.generators().size(); i++) {</span>
+<span class="nc" id="L146">            responses.add(new Response(new Hypothesis(Origin.GENERATOR, i),</span>
+<span class="nc" id="L147">                    generator(candidates.generators().get(i), site, query, end, budget)));</span>
+        }
+<span class="fc bfc" id="L149" title="All 2 branches covered.">        for (int i = 0; i &lt; candidates.references().size(); i++) {</span>
+<span class="fc" id="L150">            long steps = 1L + query.index();</span>
+<span class="fc" id="L151">            var family = candidates.references().get(i);</span>
+<span class="pc bpc" id="L152" title="2 of 6 branches missed.">            var value = family.pending() || query.index() &lt; 0 || !budget.reserve(steps)</span>
+<span class="fc" id="L153">                    ? Optional.&lt;BigInteger&gt;empty()</span>
+<span class="fc" id="L154">                    : family.forecast().valueAt(query.index(), site, budget.limits.maximumStepsPerForecast(), budget.limits.maximumBits());</span>
+<span class="fc" id="L155">            responses.add(new Response(new Hypothesis(Origin.REFERENCE, i), value.filter(budget::fits).map(ExactRational::integer)));</span>
+        }
+<span class="pc bpc" id="L157" title="1 of 2 branches missed.">        if (responses.isEmpty()) return unavailable(query, QueryStatus.NO_CANDIDATES);</span>
+<span class="fc" id="L158">        var missing = responses.stream().filter(response -&gt; response.value().isEmpty()).map(Response::hypothesis).toList();</span>
+<span class="fc bfc" id="L159" title="All 2 branches covered.">        if (!missing.isEmpty()) return new Evaluation(query, QueryStatus.MISSING_PREDICTION, List.of(), OptionalInt.empty(), missing);</span>
+<span class="fc" id="L160">        var groups = new LinkedHashMap&lt;ExactRational, List&lt;Hypothesis&gt;&gt;();</span>
+<span class="fc bfc" id="L161" title="All 2 branches covered.">        for (var response : responses) {</span>
+<span class="fc" id="L162">            groups.computeIfAbsent(response.value().orElseThrow(), unused -&gt; new ArrayList&lt;&gt;()).add(response.hypothesis());</span>
+<span class="fc" id="L163">        }</span>
+<span class="fc" id="L164">        var outcomes = groups.entrySet().stream().map(entry -&gt; new Outcome(entry.getKey(), entry.getValue())).toList();</span>
+<span class="fc" id="L165">        int worst = outcomes.stream().mapToInt(outcome -&gt; outcome.compatible().size()).max().orElse(0);</span>
+<span class="pc bpc" id="L166" title="1 of 2 branches missed.">        return new Evaluation(query, outcomes.size() &gt; 1 ? QueryStatus.SPLITS : QueryStatus.SAME_PREDICTION,</span>
+<span class="fc" id="L167">                outcomes, OptionalInt.of(worst), List.of());</span>
+    }
+
+    private static Evaluation unavailable(Query query, QueryStatus status) {
+<span class="nc" id="L171">        return new Evaluation(query, status, List.of(), OptionalInt.empty(), List.of());</span>
+    }
+    private static Optional&lt;ExactRational&gt; polynomial(PolynomialRecurrences.Model model, RationalRecurrences.Sample site,
+                                                       Query query, long end, PlanningBudget budget) {
+<span class="nc" id="L175">        var known = site.terms();</span>
+<span class="nc" id="L176">        long knownWindows = known.size() - (long) model.order();</span>
+<span class="nc bnc" id="L177" title="All 4 branches missed.">        if (knownWindows &lt; 0 || !budget.reserve(knownWindows + query.index() - end + 1)) return Optional.empty();</span>
+<span class="nc bnc" id="L178" title="All 4 branches missed.">        if (known.stream().anyMatch(value -&gt; !budget.fits(value))) return Optional.empty();</span>
+<span class="nc bnc" id="L179" title="All 2 branches missed.">        for (int start = 0; start &lt; knownWindows; start++) {</span>
+<span class="nc bnc" id="L180" title="All 2 branches missed.">            if (!model.satisfiesObservedWindow(site.firstIndex() + start, site.parameter(),</span>
+<span class="nc" id="L181">                    known.subList(start, start + model.order() + 1))) {</span>
+<span class="nc" id="L182">                return Optional.empty();</span>
+            }
+        }
+<span class="nc" id="L185">        var tail = new ArrayDeque&lt;&gt;(known.subList(known.size() - model.order(), known.size()));</span>
+<span class="nc bnc" id="L186" title="All 2 branches missed.">        for (long index = end; index &lt;= query.index(); index++) {</span>
+<span class="nc" id="L187">            var predicted = model.predictRational((int) (index - model.order()), site.parameter(), List.copyOf(tail)).value();</span>
+<span class="nc bnc" id="L188" title="All 4 branches missed.">            if (predicted.isEmpty() || !budget.fits(predicted.orElseThrow())) return Optional.empty();</span>
+<span class="nc" id="L189">            tail.removeFirst();</span>
+<span class="nc" id="L190">            tail.addLast(predicted.orElseThrow());</span>
+        }
+<span class="nc" id="L192">        return Optional.of(tail.getLast());</span>
+    }
+    private static Optional&lt;ExactRational&gt; generator(SiteGenerator candidate, RationalRecurrences.Sample site,
+                                                      Query query, long end, PlanningBudget budget) {
+<span class="nc" id="L196">        var original = candidate.model().observedTerms();</span>
+<span class="nc bnc" id="L197" title="All 4 branches missed.">        if (candidate.site() != query.site() || end != candidate.model().nextIndex()</span>
+<span class="nc bnc" id="L198" title="All 2 branches missed.">                || original.size() != site.terms().size()) return Optional.empty();</span>
+<span class="nc" id="L199">        long steps = query.index() - end + 1;</span>
+<span class="nc bnc" id="L200" title="All 2 branches missed.">        if (!budget.reserve(original.size() + steps)) return Optional.empty();</span>
+<span class="nc bnc" id="L201" title="All 2 branches missed.">        for (int i = 0; i &lt; original.size(); i++) {</span>
+<span class="nc bnc" id="L202" title="All 4 branches missed.">            if (!budget.fits(original.get(i)) || !ExactRational.integer(original.get(i)).equals(site.terms().get(i))) {</span>
+<span class="nc" id="L203">                return Optional.empty();</span>
+            }
+        }
+<span class="nc" id="L206">        var forecast = candidate.model().forecast((int) steps);</span>
+<span class="nc bnc" id="L207" title="All 6 branches missed.">        if (forecast.status() != SequenceGenerators.Status.FOUND || forecast.values().stream().anyMatch(v -&gt; !budget.fits(v))) {</span>
+<span class="nc" id="L208">            return Optional.empty();</span>
+        }
+<span class="nc" id="L210">        return Optional.of(ExactRational.integer(forecast.values().getLast()));</span>
+    }
+    private static final class PlanningBudget {
+        private final Limits limits;
+        private long steps;
+<span class="fc" id="L215">        private PlanningBudget(Limits limits) { this.limits = limits; }</span>
+        private boolean reserve(long count) {
+<span class="pc bpc" id="L217" title="2 of 4 branches missed.">            if (count &lt; 1 || count &gt; limits.maximumStepsPerForecast()) return false;</span>
+<span class="pc bpc" id="L218" title="1 of 4 branches missed.">            if (count &gt; limits.maximumTotalSteps() - steps || Thread.currentThread().isInterrupted()) throw new Exhausted();</span>
+<span class="fc" id="L219">            steps += count;</span>
+<span class="fc" id="L220">            return true;</span>
+        }
+<span class="pc bpc" id="L222" title="1 of 2 branches missed.">        private boolean fits(BigInteger value) { return value.abs().bitLength() &lt;= limits.maximumBits(); }</span>
+<span class="nc bnc" id="L223" title="All 4 branches missed.">        private boolean fits(ExactRational value) { return fits(value.numerator()) &amp;&amp; fits(value.denominator()); }</span>
+    }
+    private static final class Exhausted extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+<span class="fc" id="L227">        private Exhausted() { super(null, null, false, false); }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

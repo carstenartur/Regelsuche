@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>SequenceMeasurementWorkflow.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-discovery</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.discovery.scientific</a> &gt; <span class="el_source">SequenceMeasurementWorkflow.java</span></div><h1>SequenceMeasurementWorkflow.java</h1><pre class="source lang-java linenums">package de.regelsuche.discovery.scientific;
+
+import de.regelsuche.math.algorithms.sequence.PolynomialRecurrences;
+import de.regelsuche.math.algorithms.sequence.RationalRecurrences;
+import de.regelsuche.math.algorithms.sequence.SequenceGenerators;
+import de.regelsuche.math.algorithms.sequence.SequenceMeasurementPlanner;
+import de.regelsuche.scalar.ExactRational;
+import java.math.BigInteger;
+import java.util.List;
+
+/** Fit an integer prefix, forecast it, and price observations against every fitted alternative. */
+public final class SequenceMeasurementWorkflow {
+    private SequenceMeasurementWorkflow() {}
+
+<span class="fc" id="L15">    public record Result(SequenceDiscovery.Result portfolio, SequenceDiscovery.Forecast forecast,</span>
+                         SequenceMeasurementPlanner.Result measurement) {}
+
+    public static Result plan(int firstIndex, List&lt;BigInteger&gt; prefix, int count,
+                              PolynomialRecurrences.Limits recurrences, SequenceGenerators.Limits generators,
+                              List&lt;SequenceMeasurementPlanner.Query&gt; queries, SequenceMeasurementPlanner.Limits limits) {
+<span class="fc" id="L21">        var terms = List.copyOf(prefix);</span>
+<span class="fc" id="L22">        var fit = SequenceDiscovery.discover(firstIndex, terms, recurrences, generators);</span>
+<span class="fc" id="L23">        var forecast = fit.forecast(count);</span>
+<span class="fc" id="L24">        var site = new RationalRecurrences.Sample(BigInteger.ZERO, firstIndex,</span>
+<span class="fc" id="L25">                terms.stream().map(ExactRational::integer).toList());</span>
+<span class="fc" id="L26">        var alternatives = new SequenceMeasurementPlanner.Candidates(fit.recurrence().model().stream().toList(),</span>
+<span class="fc" id="L27">                fit.generators().attempts().stream().flatMap(a -&gt; a.models().stream())</span>
+<span class="fc" id="L28">                        .map(m -&gt; new SequenceMeasurementPlanner.SiteGenerator(0, m)).toList(), List.of());</span>
+<span class="fc" id="L29">        return new Result(fit, forecast, SequenceMeasurementPlanner.choose(List.of(site), alternatives, queries, limits));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

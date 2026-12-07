@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>PolynomialRecurrenceReference.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.sequence</a> &gt; <span class="el_source">PolynomialRecurrenceReference.java</span></div><h1>PolynomialRecurrenceReference.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.sequence;
+
+import de.regelsuche.scalar.ExactRational;
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+
+/** An integral second-order operator with a constant first term and a parameter-linear second term. */
+public record PolynomialRecurrenceReference(BigInteger initial, BigInteger secondMultiplier, List&lt;Term&gt; terms) {
+    /** Coefficients are bilinear polynomials in the index and parameter. */
+    public record Term(int lag, int indexPower, int parameterPower, int multiplier) {
+<span class="fc" id="L15">        public Term {</span>
+<span class="pc bpc" id="L16" title="6 of 12 branches missed.">            if (lag &lt; 0 || lag &gt; 2 || indexPower &lt; 0 || indexPower &gt; 1 || parameterPower &lt; 0 || parameterPower &gt; 1) {</span>
+<span class="nc" id="L17">                throw new IllegalArgumentException(&quot;invalid second-order monomial&quot;);</span>
+            }
+<span class="fc" id="L19">        }</span>
+    }
+
+<span class="fc" id="L22">    public PolynomialRecurrenceReference {</span>
+<span class="fc" id="L23">        Objects.requireNonNull(initial);</span>
+<span class="fc" id="L24">        Objects.requireNonNull(secondMultiplier);</span>
+<span class="fc" id="L25">        terms = List.copyOf(terms);</span>
+<span class="fc" id="L26">        record Monomial(int lag, int indexPower, int parameterPower) {}</span>
+<span class="fc" id="L27">        var seen = new HashSet&lt;Monomial&gt;();</span>
+<span class="fc bfc" id="L28" title="All 2 branches covered.">        for (var term : terms) {</span>
+<span class="pc bpc" id="L29" title="2 of 4 branches missed.">            if (term.multiplier() == 0 || !seen.add(new Monomial(term.lag(), term.indexPower(), term.parameterPower()))) {</span>
+<span class="nc" id="L30">                throw new IllegalArgumentException(&quot;each monomial requires one nonzero coefficient&quot;);</span>
+            }
+<span class="fc" id="L32">        }</span>
+<span class="fc" id="L33">    }</span>
+
+    /** Evaluate from the initial conditions and check every available observation at the requested site. */
+    public Optional&lt;BigInteger&gt; valueAt(int index, RationalRecurrences.Sample site, int maximumSteps, int maximumBits) {
+<span class="fc" id="L37">        Objects.requireNonNull(site);</span>
+<span class="pc bpc" id="L38" title="4 of 8 branches missed.">        if (maximumSteps &lt; 1 || maximumSteps &gt; 65536 || maximumBits &lt; 1 || maximumBits &gt; 65536) {</span>
+<span class="nc" id="L39">            throw new IllegalArgumentException(&quot;invalid reference limits&quot;);</span>
+        }
+<span class="pc bpc" id="L41" title="3 of 8 branches missed.">        if (index &lt; 0 || site.firstIndex() &lt; 0 || (long) site.firstIndex() + site.terms().size() &gt; index</span>
+<span class="pc bpc" id="L42" title="1 of 2 branches missed.">                || (long) index + 1 &gt; maximumSteps || site.parameter().abs().bitLength() &gt; maximumBits) {</span>
+<span class="fc" id="L43">            return Optional.empty();</span>
+        }
+<span class="fc" id="L45">        BigInteger previous = BigInteger.ZERO;</span>
+<span class="fc" id="L46">        BigInteger current = initial;</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">        for (int n = 0; n &lt; index; n++) {</span>
+<span class="pc bpc" id="L48" title="1 of 4 branches missed.">            if (Thread.currentThread().isInterrupted() || current.abs().bitLength() &gt; maximumBits) return Optional.empty();</span>
+<span class="fc" id="L49">            int offset = n - site.firstIndex();</span>
+<span class="pc bpc" id="L50" title="1 of 4 branches missed.">            if (offset &gt;= 0 &amp;&amp; offset &lt; site.terms().size()</span>
+<span class="pc bpc" id="L51" title="1 of 2 branches missed.">                    &amp;&amp; !ExactRational.integer(current).equals(site.terms().get(offset))) return Optional.empty();</span>
+            BigInteger next;
+            try {
+<span class="fc" id="L54">                next = successor(n, site.parameter(), previous, current);</span>
+<span class="nc" id="L55">            } catch (ArithmeticException undefined) {</span>
+<span class="nc" id="L56">                return Optional.empty();</span>
+<span class="fc" id="L57">            }</span>
+<span class="fc" id="L58">            previous = current;</span>
+<span class="fc" id="L59">            current = next;</span>
+        }
+<span class="pc bpc" id="L61" title="1 of 2 branches missed.">        return current.abs().bitLength() &lt;= maximumBits ? Optional.of(current) : Optional.empty();</span>
+    }
+
+    private BigInteger successor(long currentIndex, BigInteger parameter, BigInteger previous, BigInteger current) {
+<span class="fc bfc" id="L65" title="All 2 branches covered.">        return currentIndex == 0 ? parameter.multiply(secondMultiplier)</span>
+<span class="fc" id="L66">                : nextValue(currentIndex - 1, parameter, previous, current);</span>
+    }
+
+    /** Apply the tabulated operator with the two preceding values, for a nonnegative first index. */
+    private BigInteger nextValue(long firstIndex, BigInteger parameter, BigInteger first, BigInteger second) {
+<span class="fc" id="L71">        BigInteger[] factors = {BigInteger.ZERO, BigInteger.ZERO, BigInteger.ZERO};</span>
+<span class="fc" id="L72">        var index = BigInteger.valueOf(firstIndex);</span>
+<span class="fc bfc" id="L73" title="All 2 branches covered.">        for (Term term : terms) {</span>
+<span class="fc" id="L74">            BigInteger coefficient = BigInteger.valueOf(term.multiplier())</span>
+<span class="fc" id="L75">                    .multiply(index.pow(term.indexPower())).multiply(parameter.pow(term.parameterPower()));</span>
+<span class="fc" id="L76">            factors[term.lag()] = factors[term.lag()].add(coefficient);</span>
+<span class="fc" id="L77">        }</span>
+<span class="fc" id="L78">        var division = factors[0].multiply(first).add(factors[1].multiply(second)).negate()</span>
+<span class="fc" id="L79">                .divideAndRemainder(factors[2]);</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">        if (division[1].signum() != 0) throw new ArithmeticException(&quot;nonintegral term&quot;);</span>
+<span class="fc" id="L81">        return division[0];</span>
+    }
+
+    /** Match the normalized operator, independently of its initial conditions. */
+    public boolean matches(PolynomialRecurrences.Model model) {
+<span class="nc" id="L86">        Objects.requireNonNull(model, &quot;model&quot;);</span>
+<span class="nc bnc" id="L87" title="All 2 branches missed.">        if (model.order() != 2) return false;</span>
+<span class="nc bnc" id="L88" title="All 2 branches missed.">        long nonzeroTerms = model.coefficients().stream().filter(value -&gt; value.signum() != 0).count();</span>
+<span class="nc bnc" id="L89" title="All 2 branches missed.">        if (nonzeroTerms != terms.size()) return false;</span>
+<span class="nc" id="L90">        return terms.stream().allMatch(term -&gt; model.coefficient(term.lag(), term.indexPower(), term.parameterPower())</span>
+<span class="nc" id="L91">                .equals(BigInteger.valueOf(term.multiplier())));</span>
+    }
+
+<span class="fc" id="L94">    public enum Status { CONSISTENT, CONTRADICTED, NO_OBSERVATIONS, OUTSIDE_DOMAIN, LIMIT_REACHED }</span>
+
+<span class="fc" id="L96">    public record Forecast(int samplePosition, long index, BigInteger value) {}</span>
+    public record Check(Status status, long compared, List&lt;Forecast&gt; forecasts) {
+<span class="fc" id="L98">        public Check { forecasts = List.copyOf(forecasts); }</span>
+    }
+
+    /** Replay each sample independently, sharing the work allowance across this operator's checks. */
+    public Check check(List&lt;PolynomialRecurrences.Sample&gt; series, PolynomialRecurrences.Limits limits) {
+<span class="fc" id="L103">        var predictions = new ArrayList&lt;Forecast&gt;();</span>
+<span class="fc" id="L104">        long compared = 0;</span>
+<span class="fc" id="L105">        long remaining = limits.maximumWork();</span>
+<span class="fc bfc" id="L106" title="All 2 branches covered.">        for (int s = 0; s &lt; series.size(); s++) {</span>
+<span class="fc" id="L107">            var sample = series.get(s);</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">            if (sample.terms().isEmpty()) continue;</span>
+<span class="pc bpc" id="L109" title="1 of 2 branches missed.">            if (sample.firstIndex() &lt; 0) return new Check(Status.OUTSIDE_DOMAIN, compared, List.of());</span>
+<span class="fc" id="L110">            long forecastIndex = (long) sample.firstIndex() + sample.terms().size();</span>
+            // Generate from index zero through the forecast, charging the shared work allowance once per sample.
+<span class="fc" id="L112">            long steps = forecastIndex + 1;</span>
+<span class="pc bpc" id="L113" title="1 of 4 branches missed.">            if (steps &gt; remaining || sample.parameter().abs().bitLength() &gt; limits.maximumBits()) {</span>
+<span class="fc" id="L114">                return new Check(Status.LIMIT_REACHED, compared, List.of());</span>
+            }
+<span class="fc" id="L116">            remaining -= steps;</span>
+<span class="fc" id="L117">            Check replay = replay(sample, s, forecastIndex, limits.maximumBits());</span>
+<span class="fc" id="L118">            compared += replay.compared();</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">            if (replay.status() != Status.CONSISTENT) return new Check(replay.status(), compared, List.of());</span>
+<span class="fc" id="L120">            predictions.addAll(replay.forecasts());</span>
+        }
+<span class="pc bpc" id="L122" title="1 of 2 branches missed.">        return new Check(compared == 0 ? Status.NO_OBSERVATIONS : Status.CONSISTENT, compared, predictions);</span>
+    }
+
+    private Check replay(PolynomialRecurrences.Sample sample, int position, long forecastIndex, int maximumBits) {
+<span class="fc" id="L126">        long compared = 0;</span>
+<span class="fc" id="L127">        BigInteger previous = BigInteger.ZERO;</span>
+<span class="fc" id="L128">        BigInteger current = initial;</span>
+<span class="fc" id="L129">        for (long index = 0; ; index++) {</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">            if (current.abs().bitLength() &gt; maximumBits) return new Check(Status.LIMIT_REACHED, compared, List.of());</span>
+<span class="fc bfc" id="L131" title="All 2 branches covered.">            if (index == forecastIndex) {</span>
+<span class="fc" id="L132">                return new Check(Status.CONSISTENT, compared, List.of(new Forecast(position, index, current)));</span>
+            }
+<span class="fc bfc" id="L134" title="All 2 branches covered.">            if (index &gt;= sample.firstIndex()) {</span>
+<span class="fc" id="L135">                compared++;</span>
+<span class="fc bfc" id="L136" title="All 2 branches covered.">                if (!current.equals(sample.terms().get((int) (index - sample.firstIndex())))) {</span>
+<span class="fc" id="L137">                    return new Check(Status.CONTRADICTED, compared, List.of());</span>
+                }
+            }
+            BigInteger next;
+            try {
+<span class="fc" id="L142">                next = successor(index, sample.parameter(), previous, current);</span>
+<span class="fc" id="L143">            } catch (ArithmeticException undefined) {</span>
+<span class="fc" id="L144">                return new Check(Status.OUTSIDE_DOMAIN, compared, List.of());</span>
+<span class="fc" id="L145">            }</span>
+<span class="fc" id="L146">            previous = current;</span>
+<span class="fc" id="L147">            current = next;</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

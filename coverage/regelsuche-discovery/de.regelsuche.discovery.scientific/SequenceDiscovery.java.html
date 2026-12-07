@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>SequenceDiscovery.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-discovery</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.discovery.scientific</a> &gt; <span class="el_source">SequenceDiscovery.java</span></div><h1>SequenceDiscovery.java</h1><pre class="source lang-java linenums">package de.regelsuche.discovery.scientific;
+
+import de.regelsuche.math.algorithms.sequence.DelayedLinearRecurrences;
+import de.regelsuche.math.algorithms.sequence.LodaRecurrences;
+import de.regelsuche.math.algorithms.sequence.PolynomialRecurrences;
+import de.regelsuche.math.algorithms.sequence.SequenceGenerators;
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+
+/** Bounded comparison of polynomial recurrences and executable integer sequence generators. */
+public final class SequenceDiscovery {
+    private SequenceDiscovery() {}
+
+<span class="fc" id="L17">    public enum Decision { RECURRENCE, GENERATOR_AGREEMENT, AMBIGUOUS, NO_FORECAST, DELAYED_LINEAR_RECURRENCE, STEP_DIFFERENCE_PRODUCT, SPARSE_IMPLICIT_RECURRENCE, RADIX_VALUE }</span>
+
+    /** A failed rollout keeps its reason and never supplies an incomplete prefix as a forecast. */
+    public record Alternative(String family, String model, String status, List&lt;BigInteger&gt; values) {
+<span class="fc" id="L21">        public Alternative { values = List.copyOf(values); }</span>
+    }
+
+    public record Forecast(Decision decision, List&lt;BigInteger&gt; values, List&lt;Alternative&gt; alternatives) {
+<span class="fc" id="L25">        public Forecast {</span>
+<span class="fc" id="L26">            values = List.copyOf(values);</span>
+<span class="fc" id="L27">            alternatives = List.copyOf(alternatives);</span>
+<span class="fc" id="L28">        }</span>
+    }
+
+    public static final class Result {
+        private final int firstIndex;
+        private final List&lt;BigInteger&gt; prefix;
+        private final PolynomialRecurrences.Result recurrence;
+        private final SequenceGenerators.Result generators;
+
+        private Result(int firstIndex, List&lt;BigInteger&gt; prefix, PolynomialRecurrences.Result recurrence,
+<span class="fc" id="L38">                       SequenceGenerators.Result generators) {</span>
+<span class="fc" id="L39">            this.firstIndex = firstIndex;</span>
+<span class="fc" id="L40">            this.prefix = prefix;</span>
+<span class="fc" id="L41">            this.recurrence = recurrence;</span>
+<span class="fc" id="L42">            this.generators = generators;</span>
+<span class="fc" id="L43">        }</span>
+
+<span class="fc" id="L45">        public PolynomialRecurrences.Result recurrence() { return recurrence; }</span>
+        /** Standalone integer program from the fitted recurrence and its minimal observed initial window. */
+        public Optional&lt;String&gt; lodaProgram() {
+<span class="fc" id="L48">            return lodaProgram(LodaRecurrences.PolynomialEncoding.FEWEST_INSTRUCTIONS);</span>
+        }
+
+        /** Select a certified polynomial encoding for a fitted recurrence. */
+        public Optional&lt;String&gt; lodaProgram(LodaRecurrences.PolynomialEncoding encoding) {
+<span class="fc" id="L53">            Objects.requireNonNull(encoding);</span>
+<span class="fc" id="L54">            return recurrence.model().filter(this::replaysPrefix).map(model -&gt;</span>
+<span class="fc" id="L55">                    LodaRecurrences.export(model, firstIndex, BigInteger.ZERO, prefix.subList(0, model.order()), encoding));</span>
+        }
+
+        /** Export an executable model that produced the portfolio's actual forecast, when that family has an encoder. */
+        public Optional&lt;String&gt; lodaProgramForForecast(int count) {
+<span class="fc" id="L60">            var chosen = forecast(count);</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">            if (chosen.decision() == Decision.RECURRENCE) return lodaProgram();</span>
+<span class="pc bpc" id="L62" title="3 of 4 branches missed.">            var family = switch (chosen.decision()) {</span>
+<span class="nc" id="L63">                case GENERATOR_AGREEMENT -&gt; SequenceGenerators.Family.INTERLEAVED;</span>
+<span class="nc" id="L64">                case SPARSE_IMPLICIT_RECURRENCE -&gt; SequenceGenerators.Family.SPARSE_IMPLICIT;</span>
+<span class="fc" id="L65">                case RADIX_VALUE -&gt; SequenceGenerators.Family.RADIX_VALUE;</span>
+<span class="nc" id="L66">                default -&gt; null;</span>
+            };
+<span class="pc bpc" id="L68" title="1 of 2 branches missed.">            if (family == null) return Optional.empty();</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">            return generators.attempts().stream().filter(a -&gt; a.family() == family)</span>
+<span class="fc" id="L70">                    .flatMap(a -&gt; a.models().stream()).filter(m -&gt; m.forecast(count).values().equals(chosen.values()))</span>
+<span class="fc" id="L71">                    .flatMap(m -&gt; m.lodaProgram().stream()).findFirst();</span>
+        }
+
+        private boolean replaysPrefix(PolynomialRecurrences.Model model) {
+<span class="fc bfc" id="L75" title="All 2 branches covered.">            for (int i = model.order(); i &lt; prefix.size(); i++) {</span>
+<span class="fc" id="L76">                var prediction = model.next(firstIndex + i - model.order(), BigInteger.ZERO, prefix.subList(i - model.order(), i));</span>
+<span class="pc bpc" id="L77" title="1 of 2 branches missed.">                if (!prediction.equals(Optional.of(prefix.get(i)))) return false;</span>
+            }
+<span class="fc" id="L79">            return true;</span>
+        }
+
+<span class="fc" id="L82">        public SequenceGenerators.Result generators() { return generators; }</span>
+
+        /** Hypothesis fitted and replayed on the reserved part of this prefix, with an absolute onset. */
+        public Optional&lt;DelayedLinearRecurrences.Relation&gt; delayedLinearRecurrence() {
+<span class="nc bnc" id="L86" title="All 2 branches missed.">            return generators.attempts().stream().filter(a -&gt; a.family() == SequenceGenerators.Family.DELAYED_LINEAR)</span>
+<span class="nc" id="L87">                    .flatMap(a -&gt; a.models().stream()).flatMap(m -&gt; m.delayedLinearRecurrence().stream()).findFirst();</span>
+        }
+
+        /** Earlier predictors keep priority, including an explicit conflict; the eventual law fills an empty forecast. */
+        public Forecast forecast(int count) {
+<span class="fc" id="L92">            validateForecast(firstIndex, prefix.size(), count);</span>
+<span class="fc" id="L93">            var all = new ArrayList&lt;Alternative&gt;();</span>
+<span class="fc" id="L94">            var baseline = recurrenceForecast(firstIndex, prefix, recurrence, count);</span>
+<span class="fc" id="L95">            all.add(baseline);</span>
+<span class="fc bfc" id="L96" title="All 2 branches covered.">            for (var attempt : generators.attempts()) {</span>
+<span class="fc bfc" id="L97" title="All 2 branches covered.">                if (attempt.models().isEmpty()) {</span>
+<span class="fc" id="L98">                    all.add(new Alternative(attempt.family().name(), &quot;&quot;, attempt.status().name(), List.of()));</span>
+                }
+<span class="fc bfc" id="L100" title="All 2 branches covered.">                for (var model : attempt.models()) {</span>
+<span class="fc" id="L101">                    var predicted = model.forecast(count);</span>
+<span class="fc" id="L102">                    all.add(new Alternative(model.family().name(), model.description(), predicted.status().name(),</span>
+<span class="fc" id="L103">                            predicted.values()));</span>
+<span class="fc" id="L104">                }</span>
+<span class="fc" id="L105">            }</span>
+<span class="fc bfc" id="L106" title="All 2 branches covered.">            if (baseline.values().size() == count) return new Forecast(Decision.RECURRENCE, baseline.values(), all);</span>
+<span class="fc" id="L107">            return chooseGenerators(all, count);</span>
+        }
+
+        public static Forecast chooseGenerators(List&lt;Alternative&gt; all, int count) {
+<span class="fc" id="L111">            validateCount(count);</span>
+<span class="fc" id="L112">            String delayed = SequenceGenerators.Family.DELAYED_LINEAR.name();</span>
+<span class="fc" id="L113">            String product = SequenceGenerators.Family.STEP_DIFFERENCE_PRODUCT.name();</span>
+<span class="fc" id="L114">            String implicit = SequenceGenerators.Family.SPARSE_IMPLICIT.name();</span>
+<span class="fc" id="L115">            String radix = SequenceGenerators.Family.RADIX_VALUE.name();</span>
+<span class="pc bpc" id="L116" title="1 of 4 branches missed.">            var established = all.stream().filter(a -&gt; !a.family().equals(delayed) &amp;&amp; !a.family().equals(product)</span>
+<span class="pc bpc" id="L117" title="1 of 4 branches missed.">                    &amp;&amp; !a.family().equals(implicit) &amp;&amp; !a.family().equals(radix)).toList();</span>
+<span class="fc" id="L118">            var preferred = agreement(Decision.GENERATOR_AGREEMENT, all, established, count);</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">            if (preferred.decision() != Decision.NO_FORECAST) return preferred;</span>
+<span class="pc bpc" id="L120" title="1 of 4 branches missed.">            var linear = all.stream().filter(a -&gt; a.family().equals(delayed) &amp;&amp; a.values().size() == count).findFirst();</span>
+<span class="pc bpc" id="L121" title="1 of 2 branches missed.">            if (linear.isPresent()) return new Forecast(Decision.DELAYED_LINEAR_RECURRENCE, linear.get().values(), all);</span>
+<span class="fc" id="L122">            var differences = agreement(Decision.STEP_DIFFERENCE_PRODUCT, all,</span>
+<span class="fc" id="L123">                    all.stream().filter(a -&gt; a.family().equals(product)).toList(), count);</span>
+<span class="pc bpc" id="L124" title="1 of 2 branches missed.">            if (differences.decision() != Decision.NO_FORECAST) return differences;</span>
+<span class="fc" id="L125">            var sparse = agreement(Decision.SPARSE_IMPLICIT_RECURRENCE, all,</span>
+<span class="fc" id="L126">                    all.stream().filter(a -&gt; a.family().equals(implicit)).toList(), count);</span>
+<span class="pc bpc" id="L127" title="1 of 2 branches missed.">            if (sparse.decision() != Decision.NO_FORECAST) return sparse;</span>
+<span class="fc" id="L128">            return agreement(Decision.RADIX_VALUE, all,</span>
+<span class="fc" id="L129">                    all.stream().filter(a -&gt; a.family().equals(radix)).toList(), count);</span>
+        }
+
+        private static Forecast agreement(Decision decision, List&lt;Alternative&gt; all, List&lt;Alternative&gt; candidates, int count) {
+<span class="fc bfc" id="L133" title="All 2 branches covered.">            var distinct = candidates.stream().map(Alternative::values).filter(v -&gt; v.size() == count).distinct().toList();</span>
+<span class="fc bfc" id="L134" title="All 2 branches covered.">            if (distinct.isEmpty()) return new Forecast(Decision.NO_FORECAST, List.of(), all);</span>
+<span class="fc bfc" id="L135" title="All 2 branches covered.">            if (distinct.size() == 1) return new Forecast(decision, distinct.getFirst(), all);</span>
+<span class="fc" id="L136">            return new Forecast(Decision.AMBIGUOUS, List.of(), all);</span>
+        }
+
+    }
+
+    private static void validateCount(int count) {
+<span class="fc bfc" id="L142" title="All 4 branches covered.">        if (count &lt; 1 || count &gt; 4096) {</span>
+<span class="fc" id="L143">            throw new IllegalArgumentException(&quot;forecast requires 1 to 4096 representable indices&quot;);</span>
+        }
+<span class="fc" id="L145">    }</span>
+
+    private static void validateForecast(int firstIndex, int prefixLength, int count) {
+<span class="fc" id="L148">        validateCount(count);</span>
+<span class="fc bfc" id="L149" title="All 2 branches covered.">        if ((long) firstIndex + prefixLength + count - 1 &gt; Integer.MAX_VALUE) {</span>
+<span class="fc" id="L150">            throw new IllegalArgumentException(&quot;forecast requires 1 to 4096 representable indices&quot;);</span>
+        }
+<span class="fc" id="L152">    }</span>
+
+    public static Alternative recurrenceForecast(int firstIndex, List&lt;BigInteger&gt; prefix,
+            PolynomialRecurrences.Result recurrence, int count) {
+<span class="fc" id="L156">        validateForecast(firstIndex, prefix.size(), count);</span>
+<span class="fc bfc" id="L157" title="All 2 branches covered.">        if (recurrence.model().isEmpty()) {</span>
+<span class="fc" id="L158">            return new Alternative(&quot;POLYNOMIAL&quot;, &quot;&quot;, recurrence.status().name(), List.of());</span>
+        }
+<span class="fc" id="L160">        var model = recurrence.model().orElseThrow();</span>
+<span class="fc" id="L161">        var window = new ArrayList&lt;&gt;(prefix.subList(prefix.size() - model.order(), prefix.size()));</span>
+<span class="fc" id="L162">        var values = new ArrayList&lt;BigInteger&gt;();</span>
+<span class="fc bfc" id="L163" title="All 2 branches covered.">        for (int step = 0; step &lt; count; step++) {</span>
+<span class="fc" id="L164">            int index = (int) ((long) firstIndex + prefix.size() - model.order() + step);</span>
+<span class="fc" id="L165">            var next = model.predict(index, BigInteger.ZERO, window);</span>
+<span class="pc bpc" id="L166" title="1 of 2 branches missed.">            if (next.value().isEmpty()) {</span>
+<span class="nc" id="L167">                return new Alternative(&quot;POLYNOMIAL&quot;, model.coefficients().toString(), next.status().name(), List.of());</span>
+            }
+<span class="fc" id="L169">            var term = next.value().orElseThrow();</span>
+<span class="fc" id="L170">            values.add(term);</span>
+<span class="fc" id="L171">            window.removeFirst();</span>
+<span class="fc" id="L172">            window.add(term);</span>
+        }
+<span class="fc" id="L174">        return new Alternative(&quot;POLYNOMIAL&quot;, model.coefficients().toString(), &quot;VALUE&quot;, values);</span>
+    }
+
+    public static Result discover(int firstIndex, List&lt;BigInteger&gt; terms, PolynomialRecurrences.Limits recurrences,
+                                  SequenceGenerators.Limits generators) {
+<span class="fc" id="L179">        Objects.requireNonNull(generators);</span>
+<span class="fc" id="L180">        var sample = new PolynomialRecurrences.Sample(BigInteger.ZERO, firstIndex, terms);</span>
+<span class="fc" id="L181">        return new Result(firstIndex, sample.terms(), PolynomialRecurrences.discover(List.of(sample), recurrences),</span>
+<span class="fc" id="L182">                SequenceGenerators.discover(firstIndex, sample.terms(), generators));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
