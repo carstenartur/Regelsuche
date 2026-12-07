@@ -45,7 +45,7 @@ final class RunQualification {
                 upstream.resolve("src/main/java").toString());
         int compiled = ToolProvider.getSystemJavaCompiler().run(null, null, null, "--release", "25", "-d",
                 classes.toString(), "-sourcepath", sourcePath, study.resolve("PackedCodingLoop.java").toString(),
-                study.resolve("ParityQualification.java").toString());
+                study.resolve("ParityQualification.java").toString(), study.resolve("AdapterChecks.java").toString());
         if (compiled != 0) throw new IllegalStateException("Compilation failed");
         int[][] geometries = {{17,3,200000,0},{17,3,4096,7},{10,4,1048576,13}};
         List<Job> jobs = new ArrayList<>();
@@ -56,6 +56,9 @@ final class RunQualification {
         }
         Collections.shuffle(jobs, new Random(4711));
         String java = Path.of(System.getProperty("java.home"), "bin", "java").toString();
+        var controls = new ProcessBuilder(java, "-XX:-UsePerfData", "-cp", classes.toString(),
+                "qualification.AdapterChecks").inheritIO().start();
+        if (controls.waitFor() != 0) throw new IllegalStateException("Adapter semantic checks failed");
         try (var csv = Files.newBufferedWriter(result, StandardCharsets.UTF_8)) {
             csv.write("arm,name,data,parity,bytes,seed,firstCallNs,medianMBps,w1,w2,w3,w4,w5\n");
             for (Job job : jobs) {
