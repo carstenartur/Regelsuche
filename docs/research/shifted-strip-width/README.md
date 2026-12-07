@@ -6,6 +6,8 @@ Für die sechste Zeile der [Tabelle A181196](https://oeis.org/A181196) findet un
 \sum_{j=0}^r p_j(n)a_{n+j}=0,\qquad n\ge1.
 \]
 
+Auch die [Untergrenze ist bewiesen](minimal-order.md). Für diese Zählfolge ist vier die kleinste Ordnung einer homogenen linearen Rekurrenz über den rationalen Funktionen der Breite. Bei Ordnung vier ist 46 der kleinste mögliche Maximalgrad polynomialer Koeffizienten.
+
 Die Anfangswerte sind 1, 1, 32 und 5741. Bei Breite eins verwendet die Folge die OEIS-Konvention. Für alle Breiten ab zwei zählt sie die in der Quelle definierten Füllungen. Die vier Anfangswerte und die Rekurrenz bestimmen jeden weiteren Wert eindeutig. [Beweis für alle positiven Startindizes](proof.md) · [Ausführbarer Prüfer](verify_width_recurrence.py)
 
 ## Blind bestimmte Operatoren
@@ -14,7 +16,7 @@ Die Anfangswerte sind 1, 1, 32 und 5741. Bei Breite eins verwendet die Folge die
 |---:|---:|---:|---:|---|
 | 4 | 2 | 9 | 30 | Alle stimmen nach primitiver Normierung mit der veröffentlichten Rekurrenz für A181198 überein. |
 | 5 | 3 | 24 | 100 | Alle stimmen nach primitiver Normierung mit der veröffentlichten Rekurrenz für A181199 überein. |
-| 6 | 4 | 46 | 235 | Der größte Koeffizient benötigt 165 Bits. Minimalität der Ordnung und wissenschaftliche Priorität sind gesonderte Fragen. |
+| 6 | 4 | 46 | 235 | Der größte Koeffizient benötigt 165 Bits. [Ordnung vier ist minimal über den rationalen Funktionen der Breite.](minimal-order.md) |
 
 Die Java-Suche bekommt ausschließlich Reste der Zählwerte modulo 13 verschiedenen Primzahlen, die Breiten 1 bis 250 und dieselben Suchgrenzen (Ordnung bis 6, Grad bis 60). Die Werte bis Breite 240 bestimmen das Modell. Die letzten zehn werden nur zur Bestätigung verwendet. Der erste Primkörper schlägt die Ordnung und den kleinsten unterstützten Grad vor. Die Zahl unabhängiger Trainingsfenster begrenzt die größte prüfbare Koeffizientenzahl. Nach Elimination und rationaler Rekonstruktion über mehrere Primzahlen prüft der Kern sämtliche Fenster und die Führungskoeffizienten der zurückgehaltenen Prognosen. Erst danach liest der Test die Vergleichsoperatoren.
 
