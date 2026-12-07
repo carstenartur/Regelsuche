@@ -89,24 +89,27 @@ Three repetitions do not establish a reliable universal speed ranking.
 
 ## Reproduction and retained evidence
 
-Use the project's supported Java 25 environment and normal build prerequisites:
+Use Java 25, Maven and the pinned Testcontainers worker (Docker):
 
 ```sh
-bash gradle/run-typed-external-polynomial-comparison.sh
+mvn --batch-mode --no-transfer-progress -Ptyped-polynomial-comparison \
+  -pl regelsuche-release -am -Dregelsuche.skipPolynomialClasspath=false verify
 ```
 
-The dedicated `Typed external development comparison` workflow runs this command
-and retains the entire evidence directory plus search/learning JUnit reports.
-The original complete CI still applies independently.
+The required `Maven pinned typed polynomial study` job runs this command, including
+the controller regression suite, Maven classpath fixture, raw-result verification
+and independent audit. It retains the evidence under
+`regelsuche-release/target/reports/typed-external-polynomial-comparison`
+and search/learning JUnit and Failsafe receipts. The dependent
+`Typed source-only learning comparison` job verifies the current typed and native
+archives and rejects rehashed corruptions. The complete CI still applies.
 Outputs include exact protocol/model bytes, complete setup and warmup receipts,
 all rows, canonical untimed rows, paired comparisons, per-profile lifecycle costs,
-summary, stderr and a manifest. Existing result directories are never overwritten.
+summary, stderr and a manifest.
 
-```sh
-PYTHONPATH=scripts build/typed-external-polynomial-venv/bin/python \
-  -m external_polynomial_comparison.run_typed --verify \
-  --output build/reports/typed-external-polynomial-comparison
-```
+The former host Gradle/Python driver is retained in the historical checkout
+[`c007111e`](https://github.com/carstenartur/Regelsuche/tree/c007111eda390e2791fc09bbbe720f5a2c3646ac)
+for historical reproduction only. It is not a prerequisite for the current gate.
 
 ## Verification scope at implementation
 
