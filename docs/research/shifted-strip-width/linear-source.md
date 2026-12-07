@@ -39,10 +39,90 @@ Auf dem positiven Intervall startet die Rekursion bei \(H_{n-1}(n)=1/[n(2n-1)]\)
 
 Der SDK-Einstieg `sixRowTableauxSingleSumResidue(n,p)` liefert einen einzelnen Rest für \(1\le n\le65536\). `countSixRowTableauxBySingleSum(n)` liefert die ganze Zahl für \(1\le n\le8192\). Die Grenzen gehören zur Implementierung.
 
+## Die beiden Produkte beweglicher Transformierter
+
+Die bilaterale Partialbruchformel der alternierenden Binomialkoeffizienten
+liefert für ganze \(t>m\)
+
+\[
+ R(t)=H(t)-H(-t)=2(-1)^m(m!)^2\frac{(t-m-1)!}{(t+m)!}.
+\]
+
+Zum Nachweis haben die beiden rationalen Funktionen
+\(\sum_{r=-m}^m b_r/(t+r)\) und
+\((-1)^m(m!)^2/\prod_{j=-m}^m(t+j)\) die gleichen Residuen und sind
+echt gebrochen, wobei \(b_{-r}=b_r\) und \(b_0=1\). Das Zweifache
+dieser Summe ist \(H(t)-H(-t)\).
+
+Setze \(u=2n+s,\ v=4n+s,\ w=2n-s,\ y=s/n\). Wird in der letzten
+Tabellenzeilengruppe \(H(-u)=H(u)-R(u)\) eingesetzt, verbleiben genau
+zwei Produkte mit je zwei beweglichen \(H\)-Faktoren. Ihre Koeffizienten
+ohne den gemeinsamen Vorfaktor und ohne \(c_s\) sind
+
+\[
+ A(y)=\frac{320(y+2)}{(y-1)(y+1)(y+3)(y+5)}
+ \quad\text{für }H(u)H(v),\qquad
+ B(y)=\frac{-320y}{(y-3)(y-1)(y+1)(y+3)}
+ \quad\text{für }H(u)H(w).
+\]
+
+Definiere \(X(t)=H(t)/R(t)\). In den beiden Produkten kürzen sich die
+Fakultäten aus \(R(u)R(v)\) bzw. \(R(u)R(w)\) mit denen des Vorfaktors
+und der Gewichte. Für \(h=n\) bzw. \(h=3n\) ist der jeweilige Beitrag
+des Index \(s\) dann
+\[
+ (1-\tfrac12\delta_{s0})g_h(s) X(u)X(v\text{ bzw. }w),\qquad
+ g_h(s)=-\frac{32}{9n}(-1)^s(3n-h+s)\binom{6n}{h-s}.
+\]
+
+Beide Binomialkerne besitzen eine explizite diskrete Stammfunktion. Für
+\(N=6n\) sei
+\[
+ F(k)=(-1)^k\binom Nk\frac{(N-k)(N-1-2k)}{2(N-1)},\qquad
+ G_h(s)=\frac{32}{9n}(-1)^hF(h-s).
+\]
+Es gilt \(F(k)-F(k-1)=(-1)^k(N/2-k)\binom Nk\), durch den
+Nachbarquotienten der Binomialkoeffizienten. Daher ist
+\(G_h(s+1)-G_h(s)=g_h(s)\). Für die Summe mit beiden normalisierten
+Faktoren auf eins gesetzt ergeben die Ränder
+\[
+ -\frac{16}{9}\left[\frac{8n-3}{6n-1}\binom{6n}{n}-6(-1)^n\right],
+ \qquad
+ \frac{32}{9}\left[\frac{3}{2(6n-1)}\binom{6n}{3n}
+ +(-1)^n\frac{2(2n-1)}{6n-1}\binom{6n}{2n}\right].
+\]
+Der Quotient benachbarter Werte der Folge
+\(b(n)=(8n-3)\binom{6n}{n}/(6n-1)\) ist genau \(q_1(n)\)
+des rechten Faktors in `factors.tsv`. Auf den ersten dieser beiden
+Randwerte angewandt liefert \(E-q_1(n)\) somit
+\(-\tfrac{32}{3}(1+q_1(n))(-1)^n\).
+
+Für die eigentliche Quelle lässt sich jeder der zwei Produktsummanden
+durch Summation nach Teilen auf höchstens **einen** beweglichen
+Transformierten pro innerem Summanden reduzieren. Schreibe \(P_s=X(u)X(v)\)
+bzw. \(X(u)X(w)\). Dann gilt genau
+\[
+ \sum_{s=0}^{n-1}(1-\tfrac12\delta_{s0})g_h(s)P_s
+ =G_h(n)P_n-G_h(0)P_0-\tfrac12g_h(0)P_0-
+   \sum_{s=0}^{n-1}G_h(s+1)(P_{s+1}-P_s).
+\]
+Aus \(R(t+1)/R(t)=(t-m)/(t+m+1)\) folgt
+\(X(t+1)-X(t)=m/[t(t+1)(t+m+1)R(t+1)]\). Somit ist die Differenz
+eines Produkts \(X_sY_s\) gleich
+\(X_s(Y_{s+1}-Y_s)+Y_{s+1}(X_{s+1}-X_s)\), dessen beide Summanden nur
+einen beweglichen transformierten Faktor enthalten. Bei \(w\) fällt
+das Argument um eins, sodass die negative Vorwärtsdifferenz an \(w-1\)
+eingesetzt wird. Sämtliche benötigten Argumente liegen zwischen \(n\)
+und \(5n\), auch beide Randwerte. Diese Identitäten verbinden einen
+homogenen Binomialanteil der Quelle exakt mit dem rechten Faktor. Die
+verbleibenden linearen Summen und Randprodukte benötigen ein eigenes
+Zertifikat, bevor die vermutete Rekurrenz für die gesamte Quelle folgt.
+
 ## Symbolischer Replay
 
 ```sh
 python3 -I docs/research/shifted-strip-width/verify_linear_poles.py
+python3 -I docs/research/shifted-strip-width/verify_linear_sectors.py
 ```
 
 ## Vorab festgelegte Prüfstellen
