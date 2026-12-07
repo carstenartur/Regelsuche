@@ -3,6 +3,7 @@ package de.regelsuche.math.algorithms.scientific;
 import java.util.Arrays;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.DoubleUnaryOperator;
 
 /** One run's offset and stationary cosine tone, calibrated at a fixed angular frequency. */
 public record ConditionedWaveform(double offset, SignalComponent.Tone tone) {
@@ -94,29 +95,70 @@ public record ConditionedWaveform(double offset, SignalComponent.Tone tone) {
         // Scaling before scoring also keeps comparisons defined for very small or large observations.
         double scale = Math.max(Math.abs(range.getMin()), Math.abs(range.getMax()));
         double[] scaled = Arrays.stream(values).map(v -> v / scale).toArray();
+        double omega = minimize(minimumOmega, maximumOmega, gridIntervals, Double.NaN,
+                frequency -> squaredError(frequency, times, scaled, fitOffset));
+        return fitValidated(omega, times, values, fitOffset);
+    }
+
+    /**
+     * Profiles phase, amplitude and offset at each frequency. The penalty is measured in
+     * caller-supplied prior standard deviations; the data term uses the larger of observation
+     * resolution and the free fit's residual standard error. Frequencies are angular.
+     */
+    public static Optional<ConditionedWaveform> fitWithPrior(double[] times, double[] values, boolean fitOffset,
+            double minimumOmega, double maximumOmega, int gridIntervals, double priorOmega, double priorDeviation,
+            double observationResolution) {
+        if (!Double.isFinite(priorOmega) || priorOmega < minimumOmega || priorOmega > maximumOmega
+                || !Double.isFinite(priorDeviation) || priorDeviation <= 0
+                || !Double.isFinite(observationResolution) || observationResolution <= 0) {
+            throw new IllegalArgumentException("expected an in-band prior and positive finite uncertainties");
+        }
+        var free = fitFrequencyBand(times, values, fitOffset, minimumOmega, maximumOmega, gridIntervals);
+        if (free.isEmpty() || times.length <= (fitOffset ? 4 : 3)) {
+            return fitValidated(priorOmega, times, values, fitOffset);
+        }
+        double scale = Arrays.stream(values).map(Math::abs).max().orElseThrow();
+        double[] scaled = Arrays.stream(values).map(value -> value / scale).toArray();
+        DoubleUnaryOperator residual = omega -> squaredError(omega, times, scaled, fitOffset);
+        double freeOmega = free.get().tone().angularFrequency();
+        int degrees = times.length - (fitOffset ? 4 : 3);
+        double noise = Math.max(observationResolution / scale, Math.max(Math.ulp(1.0),
+                Math.sqrt(residual.applyAsDouble(freeOmega) / degrees)));
+        DoubleUnaryOperator loss = omega -> {
+            double penalty = (omega - priorOmega) / priorDeviation;
+            double normalizedError = Math.sqrt(residual.applyAsDouble(omega)) / noise;
+            return Math.hypot(normalizedError, penalty);
+        };
+        double seed = loss.applyAsDouble(freeOmega) < loss.applyAsDouble(priorOmega) ? freeOmega : priorOmega;
+        double omega = minimize(minimumOmega, maximumOmega, gridIntervals, seed, loss);
+        return fitValidated(omega, times, values, fitOffset);
+    }
+
+    private static double minimize(double minimumOmega, double maximumOmega, int gridIntervals,
+            double seed, DoubleUnaryOperator loss) {
         double step = (maximumOmega - minimumOmega) / gridIntervals;
-        double bestOmega = Double.NaN;
-        double bestError = Double.POSITIVE_INFINITY;
+        double bestOmega = seed;
+        double bestError = Double.isFinite(seed) ? loss.applyAsDouble(seed) : Double.POSITIVE_INFINITY;
+        if (!Double.isFinite(bestError)) bestError = Double.POSITIVE_INFINITY;
         for (long grid = 0; grid <= gridIntervals; grid++) {
             double omega = grid == gridIntervals ? maximumOmega : minimumOmega + grid * step;
-            double error = squaredError(omega, times, scaled, fitOffset);
+            double error = loss.applyAsDouble(omega);
             if (error < bestError) {
                 bestOmega = omega;
                 bestError = error;
             }
         }
-        if (!Double.isFinite(bestOmega)) return Optional.empty();
+        if (!Double.isFinite(bestError)) return Double.NaN;
         double low = Math.max(minimumOmega, bestOmega - step);
         double high = Math.min(maximumOmega, bestOmega + step);
         for (int i = 0; i < 40; i++) {
             double left = low + (high - low) / 3;
             double right = high - (high - low) / 3;
-            if (squaredError(left, times, scaled, fitOffset) <= squaredError(right, times, scaled, fitOffset)) high = right;
+            if (loss.applyAsDouble(left) <= loss.applyAsDouble(right)) high = right;
             else low = left;
         }
         double refined = low + (high - low) / 2;
-        if (squaredError(refined, times, scaled, fitOffset) < bestError) bestOmega = refined;
-        return fitValidated(bestOmega, times, values, fitOffset);
+        return loss.applyAsDouble(refined) < bestError ? refined : bestOmega;
     }
 
     private static double squaredError(double omega, double[] times, double[] values, boolean fitOffset) {
