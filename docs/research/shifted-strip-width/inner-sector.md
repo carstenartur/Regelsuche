@@ -86,9 +86,70 @@ Dann gilt \(W(s+1)/W(s)=A_0(s)/B_0(s+1)\). Mit \(D_0=\prod_{k=0}^{J}(n+k)^4(2n+2
 
 Anfangs besitzt \(P_0\) Gesamtgrad höchstens 177 und Grad höchstens 101 in \(s\). Die 86 Faktoren der Intervalltabelle liefern nach Abzug der 14 vorhandenen Faktoren und Addition von bis zu \(4J-4j\) Fakultätsfaktoren die Schranke \(15+72+16-4j\). Der skalare Nennerausgleich liefert weitere \(28+4j\), der Operator 46. Jedes Bild \(I_d=A_0(s)(s+1)^d-B_0(s)s^d\) hat Gesamtgrad höchstens \(d+7\) und Grad \(d+6\) in \(s\). Beim bruchfreien Update \(Q\gets\operatorname{lc}_s(I_d)Q-\operatorname{lc}_s(Q)I_d\) wächst der Gesamtgrad deshalb höchstens um eins. Nach den 96 Schritten haben alle sechs verbleibenden Koeffizienten Grad höchstens 273 in \(n\). Der Prüfer stellt ihr exaktes Verschwinden an allen 274 Breiten von 100 bis 373 fest. Damit verschwinden diese sechs Polynome identisch.
 
-Die [äußere Teleskopierung](outer-sector.md) und dieses Zertifikat eliminieren zusammen alle mit dem Summationsindex beweglichen \(H\)-Faktoren aus dem inneren Operatorresiduum. Der Nachweis gemeinsamer Auslöschung aller festen Momente, reinen Binomialterme und Randbeiträge steht noch aus.
+Die [äußere Teleskopierung](outer-sector.md) und dieses Zertifikat eliminieren zusammen alle mit dem Summationsindex beweglichen \(H\)-Faktoren aus dem inneren Operatorresiduum. Die anschließende vollständige Auswertung führt auch ihre Randterme zusammen.
 
 ```sh
 python3 -I docs/research/shifted-strip-width/verify_fold.py
 python3 -I docs/research/shifted-strip-width/verify_inner_sector.py
+```
+
+## Vollständige Auswertung der verbleibenden Ränder
+
+Für die Sechs-Zeilen-Folge aus der Pfaffian-Formel in Proposition 6.4 gilt für jede ganze Breite \(n\ge2\)
+\[
+ \sum_{j=0}^4p_j(n)a_{6,n+j}=0,
+\]
+mit den fünf primitiven Polynomen aus [operators.tsv](operators.tsv). Mit der OEIS-Konvention \(a_{6,1}=1\) gilt die Rekurrenz auch am Index eins. Der Wert bei Breite eins gehört zur Fortsetzung der Folge. Das zugrunde liegende Manuskript formuliert sein Zählresultat für beide Dimensionen ab zwei.
+
+Die Aussage folgt aus einer Identität in \(\mathbb Q(n)\). Der [vollständige Prüfer](verify_width_recurrence.py) konstruiert die drei Bestandteile des durch \(L\) verschobenen Pfaffian-Ausdrucks. Zuerst sammelt er die bereits vor Anwendung von \(L\) festen Momente und die Endwerte der ersten partiellen Summation. Hinzu kommen die vollständigen Resultate für \(X_m(4n+s)\) und \(X_m(2n+s)\) einschließlich ihrer Randbeiträge. Alle drei Rechnungen verwenden den gemeinsamen Normierungsfaktor \(S(n)\).
+
+Für den inneren Teil wird für \(0\le s<n\) die Differenz
+\[
+ d_j=R_m(t)\bigl[X_{m+j}(t+2j)-X_m(t)\bigr],\qquad t=2n+s,
+\]
+durch vier Breitenübergänge und je zwei Argumentübergänge rational dargestellt. Der obere Summationsrand hängt von \(j\) ab. Die zusätzlichen \(j\) Summanden werden einzeln weitergeführt. Für den gemeinsamen Bereich setze \(P_j=D_0p_j(n)U(n+j,s)/W\). Die letzte partielle Summation ergibt exakt
+\[
+\begin{split}
+ &C(n,n)X_m(3n)-C(n,0)X_m(2n)\\
+ &\quad +\sum_{s=0}^{n-1}\frac{W}{D_0 R_m(t)}
+ \left[\sum_jP_j d_j-A_0(s)Z(s+1) J_+(t)\right].
+\end{split}
+\]
+Dabei gilt
+\[
+ \frac{W}{S\,2b_s R_m(t)}
+ =\frac{1}{(n+s)(n-s)_J(3n+s)_{3J}
+       \prod_a\prod_{i=l_a}^{h_a}(s+an+i)}.
+\]
+Hier bezeichnet \((x)_k\) die steigende Faktorielle. Der Prüfer eliminiert die 96 Leitkoeffizienten unmittelbar über dem Polynomring \(\mathbb Z[n]\). Nach dem Kürzen benötigt das Zertifikat \(Z\) einen gemeinsamen Nenner vom Grad drei. Der gesamte rationale Summand bei \(S\cdot2b_s\) hat vor dem Kürzen Zählergrad 112 und Nennergrad 116 in \(s\). Durch exakte Polynomdivision bleiben 80 einfache affine Pole. Der polynomiale Anteil verschwindet. Ein einzelner Pol liefert
+\[
+   \sum_{s=0}^{n-1}\frac{2b_s}{s+a}=H_m(a)+1/a.
+\]
+Diese zusätzliche Konstante berücksichtigt die doppelte Gewichtung von \(s=0\). Bei den Zusatzindizes \(s=n+d,0\le d<j\) verwendet der Prüfer
+\[
+   2b_{m+j,n+d}=R_m(n)\frac{(-1)^{d+1}(n)_j^2}
+              {(j-1-d)!(2n)_{j+d}} .
+\]
+Am ersten nicht gemeinsamen Index \(s=n\) wird der Faktor \(s-n\) im oberen Zertifikatsrand **vor** der Spezialisierung gekürzt.
+
+Die Argument- und Breitenübergänge stellen die verbleibenden Werte über \(H_k=H_{n-1}(kn)\) und \(R_k=R_{n-1}(kn)\) dar. Der Prüfer behandelt diese Werte als formale Variablen. Die Summe der festen und äußeren Terme ist genau das Negative des inneren Terms. Für jeden der neun auftretenden Koeffizienten prüft er diese Gleichheit durch rationale Polynomarithmetik. Die Tabelle nennt die Grade der gekürzten Komponenten vor ihrer Auslöschung.
+
+| Formales Monom | Zählergrad | Nennergrad |
+|---|---:|---:|
+| \(1\) | 83 | 41 |
+| \(H_2\) | 65 | 22 |
+| \(H_3\) | 58 | 14 |
+| \(H_4\) | 68 | 24 |
+| \(H_5\) | 52 | 9 |
+| \(R_1\) | 70 | 26 |
+| \(R_2\) | 58 | 15 |
+| \(R_3\) | 58 | 15 |
+| \(R_1 H_3\) | 61 | 15 |
+
+Für \(n\ge100\) sind alle verwendeten affinen Polstellen mit verschiedenen Steigungen getrennt. Die Verschiebungen in den Poltabellen liegen zwischen −12 und 20. Die regulären Momentenargumente liegen außerhalb von \([-m,0]\). Bei \(k=1\) beginnt der Breitenwechsel am expliziten Wert \(H_{n-1+j}(n+j)\). Die Fakultätsquotienten haben positive Argumente beziehungsweise nichtnegative ganzzahlige Fakultätsindizes. Nach der Kürzung von \(s-n\) im oberen inneren Rand sowie den im äußeren Zertifikat bewiesenen Randübergängen sind auch die Ränder regulär. Der innere Gosper-Pivot ist \(d-4n-94\) für \(0\le d\le95\), der äußere Pivot ist \(d-4n-37\) für \(0\le d\le35\). Damit gilt die Funktionenkörperidentität an allen diesen ganzen Breiten. Die restlichen Rekurrenzfenster mit Startindizes 1 bis 99 prüft derselbe Lauf vollständig in \(\mathbb Q\), direkt aus der Zählformel für die Breiten 2 bis 103 und dem konventionellen Anfangswert eins.
+
+Der vollständige symbolische Beweis wurde unter Python 3.12.16 mit SymPy 1.14.0 und python-flint 0.9.0 ausgeführt. Das Skript erzeugt alle rationalen Koeffizienten aus dem Operator und der signierten Quellform. Eine mitgelieferte Tabelle der neun Endergebnisse ist dafür entbehrlich.
+
+```sh
+python3 -I docs/research/shifted-strip-width/verify_width_recurrence.py
 ```

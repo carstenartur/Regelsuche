@@ -29,6 +29,7 @@ def rational_coefficient():
     sym=cancel((n+s)*(f+f.subs(s,-2*n-s))/2)
     num,den=fraction(sym)
     P=Poly(num,n,s)
+    if any(not c.is_Integer for c in P.coeffs()): raise ArithmeticError("unexpected rational numerator")
     constant,factors=factor_list(den)
     if constant!=1:
         raise ValueError("expected monic denominator factors")
