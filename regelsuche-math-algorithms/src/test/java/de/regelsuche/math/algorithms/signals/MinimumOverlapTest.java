@@ -53,6 +53,15 @@ class MinimumOverlapTest {
         assertTrue(upper.compareTo(new ExactRational(BigInteger.valueOf(38153155), BigInteger.TEN.pow(8))) <= 0);
     }
 
+    @Test void certifiesCompactTwentyThreeCellWitness() {
+        int[] half = {0, 0, 18, 56, 75, 9, 87, 60, 63, 82, 104, 88};
+        var cells = new ArrayList<BigInteger>();
+        for (int i = 0; i < 23; i++) cells.add(BigInteger.valueOf(half[Math.min(i, 22 - i)]));
+        var actual = MinimumOverlap.certify(cells, BigInteger.valueOf(104), 4096);
+        var expected = new ExactRational(BigInteger.valueOf(1031), BigInteger.valueOf(2704));
+        assertEquals(new MinimumOverlap.Certificate(expected, -8), actual);
+    }
+
     @Test void exchangeTransfersMassWithoutMutatingSource() {
         long[] source = {0, 0, 10, 10};
         var move = OverlapExchange.propose(source, 10, -2, 2).orElseThrow();

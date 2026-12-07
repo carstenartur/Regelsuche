@@ -40,6 +40,10 @@ Im [vorab fixierten Versuch](protocol.md) beschreibt eine Regel die halbe Dichte
 
 Alle vier Regeln erreichen die vorher gesetzte Schwelle 0,385 auf den drei unabhängigen Gittergrößen 250, 510 und 1.022 ohne Nachanpassung. Die kürzeste getestete Regel lautet [1024, 528, 325, 0]. Die Acht-Punkte-Regel ist in dieser Suche am besten. Je Kontrollzahl wurden 20.000 Vorschläge ausgewertet. Hauglands 15-Zellen-Konstruktion mit der oberen Schranke 0,38153155 bleibt stärker. Der unabhängige Unit-Test rekonstruiert diese Schranke aus seinen veröffentlichten Dezimalhöhen. [Alle Regeln und exakten Brüche](results.tsv) · [Haugland, 2016](https://arxiv.org/abs/1609.08000)
 
+Eine [explorative Anschlussstudie mit kleinen ganzzahligen Stufenhöhen](short-witness.md) liefert ohne Ausgangszeugen die exakte Schranke 1031/2704 auf 23 Zellen. Zwölf Höhenzähler und der Nenner 104 beschreiben die gesamte Konstruktion. Dieser Zeuge übertrifft Hauglands 15-Zellen-Beispiel. Seine 51-Zellen-Schranke ist stärker.
+
+Auch auf [Pangs Ausgangszeugen genügt ein einziger Massentransfer](pang-two-cell.md) für eine strenge Verbesserung. Bei dem vom SDK gefundenen Zellenpaar ist die Übertragung von 89.197 Höheneinheiten unter allen ganzzahligen Beträgen optimal. Für die bessere Großschranke oben werden 384 Zellen geändert.
+
 ## Reproduktion
 
 Vom Repository-Stamm mit Java 25 und Maven:
