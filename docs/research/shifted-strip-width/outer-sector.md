@@ -76,3 +76,102 @@ konstanten Koeffizienten von `p_0`.
 ```sh
 python3 -I docs/research/shifted-strip-width/verify_outer_sector.py
 ```
+
+## Beide Ränder und der vollständige Rest dieses Quellterms
+
+Sei \(S(n)=\sum_{s=0}^{n-1}T(n,s)X_m(4n+s)\). Für jede Breite
+\(n\ge17\) lässt sich **der gesamte Wert \(LS(n)\)** durch eine rationale
+Funktion von \(n\) und vier feste Momente berechnen. Die folgenden
+Formeln konstruieren die Koeffizienten in \(\mathbb Q(n)\). Sie führen
+auch die durch die Verschiebung der Summationsgrenze entstehenden Terme mit.
+
+Mit \(M=n+J-1\) lassen sich alle verschobenen Summen bis \(M\) fortsetzen,
+wenn \(1/k!\) für negative ganze \(k\) als null gelesen wird. So
+verschwindet \(T(n+j,s)\) genau oberhalb seiner ursprünglichen Grenze und
+\(W(n,M+1)=C(n,M+1)=0\). Nach partieller Summation bleibt am unteren Rand
+\(-C(n,0)X_m(4n)\). Für den inneren Term seien \(t=4n+s\),
+\(I_m(t)=m/[t(t+1)(t-m)]\) und
+\[
+ d_j=R_m(t)[X_{m+j}(t+4j)-X_m(t)],\qquad
+ P_j=D(n)p_j(n)T(n+j,s)/W(n,s).
+\]
+Die beiden exakten Differenzen
+\[
+ X_{m+1}(t)-X_m(t)=-\frac{1}{(m+1)(2m+1)R_m(t)},\qquad
+ X_m(t+1)-X_m(t)=\frac{I_m(t)}{R_m(t)}
+\]
+ergeben \(d_j\) mit je \(j\) Breiten- und \(4j\) Argumentverschiebungen.
+Damit sind die \(d_j\) rational in \(n,s\).
+
+Setze \(w_{M,s}=(-1)^s(M!)^2/[(M-s)!(M+s)!]\) und
+\[
+ F=\frac{K(n)}{2(-1)^m(M!)^2(m!)^2},\qquad
+ V(s)=(3n+s)(n+J+s)(n+J+s+1)(5n+s)_{5J+1}(2n+s)_{2J+2}.
+\]
+Aus den Fakultäten folgt \(W(n,s)/R_m(t)=F w_{M,s}/V(s)\).
+Der vollständige Rest des Quellterms erfüllt daher
+\[
+ LS(n)=\frac{F}{D(n)}\left[
+ -\frac{B(0)Z(0)}{V(0)}H_m(4n)+\sum_{s=0}^{M} w_{M,s}Q(s)\right],
+ \qquad
+ Q(s)=\frac{\sum_j P_j(s)d_j-A(s)Z(s+1)I_m(t)}{V(s)} .
+\]
+
+Auch die letzte Summe lässt sich mit festen Momenten auswerten. Der
+Polynomanteil von \(Q\) ist höchstens affin. In der Tat gilt
+\(d_0=0\), \(d_j=O(s^{2j-2})\) für \(j\ge1\),
+\(\deg_s P_j\le 37-4j\), \(\deg_s V=34\) und
+\(A(s)Z(s+1)I_m(t)=O(s^{35})\).
+Mögliche Pole \(s=-a\) sind in dieser Liste enthalten.
+
+| Bereich von \(a\) | Herkunft |
+|---|---|
+| \(n+4,n+5\) | Zwei Nenner von \(V\) |
+| \(2n,\ldots,2n+9\) | Pochhammer-Symbol von \(V\) |
+| \(3n,\ldots,3n+12\) | \(3n+s\) und die Argumentverschiebungen in \(d_j,I_m\) |
+| \(4n,\ldots,4n+16\) | Benachbarte Argumente \(t+h,t+h+1\) in \(d_j,I_m\) |
+| \(5n,\ldots,5n+20\) | Pochhammer-Symbol von \(V\) |
+
+Für die Polordnung verwendet man unmittelbar den Fakultätenquotienten
+\[
+ \frac{R_{m+i}(t+h)}{R_m(t)}
+ =(-1)^i(m+1)_i^2\frac{(t-m)_{h-i}}{(t+m+1)_{h+i}}.
+\]
+Jeder Breitenbeitrag in \(d_j\) enthält im Nenner höchstens
+\((t-m)_{3i}\) bei \(0\le i<j\). Beim Argumentbeitrag mit
+\(0\le e<4\) entsteht aus dem Quotienten und dem letzten Faktor von
+\(I_{m+i+1}(t+4i+e)\) genau \((t-m)_{3i+e}\), neben den beiden
+benachbarten Faktoren \(t+4i+e,t+4i+e+1\). Dadurch bleiben alle Pole
+einfach. Die fünf angegebenen Bereiche sind für \(n\ge17\) disjunkt.
+Bei kleineren Breiten können spezialisierte Pole zusammenfallen. Der
+ursprüngliche Koeffizientenbeweis gilt weiterhin für alle \(n\ge2\).
+
+Ist \(q_a\) das Residuum von \(Q\) an \(-a\) und \(q_1^*\) der lineare
+Koeffizient seines Polynomanteils, so gilt
+\[
+ \sum_{s=0}^M w_{M,s}Q(s)
+ =\frac12\left[Q(0)-\frac{Mq_1^*}{2M-1}+\sum_a q_a H_M(a)\right].
+\]
+Dies folgt aus \(2w_{M,s}=c_{M,s}+\delta_{s0}\),
+\(\sum_s c_{M,s}=0\) und \(\sum_s s c_{M,s}=-M/(2M-1)\).
+Der Prüfer konstruiert den Zähler von \(Q\prod_a(s+a)\) als Polynom
+vom Grad höchstens 64 durch exakte Newton-Interpolation. Damit erhält er
+alle Residuen und den linearen Koeffizienten. Mit den bereits bewiesenen
+Nachbarrelationen für \(H\) lassen sich sämtliche \(H_M(kn+h)\) für
+\(2\le k\le5\) als affine Funktionen von \(H_m(kn)\) schreiben. Für
+\(k=1\) genügt der rationale Anfangswert \(H_M(M+1)\). Somit ergibt
+sich eine Darstellung
+\[
+ LS(n)=\frac{F}{D(n)}\left[r_0(n)+
+              \sum_{k=2}^5r_k(n)H_m(kn)\right],\qquad r_k\in\mathbb Q(n).
+\]
+Die Umformungen zeigen diese Identität für den angegebenen Bereich.
+Als getrennte Implementierungskontrolle vergleicht der Prüfer die Werte
+bei 17, 23 und 51 mit fünf direkt ausgewerteten endlichen Summen in
+rationaler Arithmetik. Der Rest des einzelnen Quellterms ist an allen
+drei Stellen von null verschieden. Eine Auslöschung im Gesamtoperator
+muss daher Beiträge mehrerer Teile der Pfaffianquelle enthalten.
+
+```sh
+python3 -I docs/research/shifted-strip-width/verify_outer_boundary.py
+```

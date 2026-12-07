@@ -37,10 +37,9 @@ def prefactor_scale(n,j):
     return q*num
 
 
-def prove_at(n, operator):
+def source_columns(n, operator):
     J=ORDER
-    initial_degree=1+9*J
-    remainder=[0]*(initial_degree+1)
+    columns = []
     for j, pol in enumerate(operator):
         # Divide T(n+j,s) by the common factorial term described in the note.
         factors = [(4*(n+j)+1,2)]
@@ -51,22 +50,47 @@ def prove_at(n, operator):
         factors += [(5*n+5*j+1+i,1) for i in range(5*(J-j))]
         coeffs = linear_factors(factors)
         multiplier = prefactor_scale(n,j)*sum(a*n**i for i,a in enumerate(pol))
-        for i, value in enumerate(coeffs):
-            remainder[i] += multiplier*value
+        columns.append([multiplier*value for value in coeffs])
+    return columns
+
+
+def gosper_image(n, d):
+    J = ORDER
     A=linear_factors([(-n-J+1,1),(3*n,1),(2*n,1)])
     B=linear_factors([(5*n+5*J,1),(n+J+1,1),(2*n+2*J+1,1)])
+    image = mul(A, [comb(d,i) for i in range(d+1)])
+    for i, value in enumerate(B):
+        image[d+i] -= value
+    if image.pop() != 0:
+        raise ArithmeticError("cubic leading terms failed to cancel")
+    return image
+
+
+def prove_at(n, operator, certificate=False):
+    initial_degree = 1+9*ORDER
+    columns = source_columns(n, operator)
+    remainder = [0]*(initial_degree+1)
+    for column in columns:
+        for i, value in enumerate(column):
+            remainder[i] += value
+    if certificate:
+        from fractions import Fraction
+        solution = [Fraction(0)]*(initial_degree-1)
     for d in range(initial_degree-2,-1,-1):
-        # Evaluate A(s)(s+1)^d-B(s)s^d without rational division.
-        image=mul(A,[comb(d,i) for i in range(d+1)])
-        for i, value in enumerate(B):
-            image[d+i] -= value
-        if image.pop() != 0:
-            raise ArithmeticError("cubic leading terms failed to cancel")
+        image = gosper_image(n,d)
         leading=image[-1]
         if leading==0:
             raise ArithmeticError("specialization on a leading-coefficient singularity")
         pivot=remainder.pop()
-        remainder=[a*leading-pivot*b for a,b in zip(remainder,image[:-1],strict=True)]
+        if certificate:
+            solution[d] = Fraction(pivot,leading)
+            remainder = [a-solution[d]*b for a,b in zip(remainder,image[:-1],strict=True)]
+        else:
+            remainder = [a*leading-pivot*b for a,b in zip(remainder,image[:-1],strict=True)]
+    if certificate:
+        if any(remainder):
+            raise ArithmeticError("certificate requested for a nonzero remainder")
+        return solution, columns
     return remainder
 
 
@@ -88,15 +112,19 @@ def check_normalization():
         raise ArithmeticError("normalized moving-H coefficient differs from the source")
 
 
-def prove(file):
-    check_normalization()
+def read_operator(file):
     with file.open() as rows:
         records = [(int(row["lag"]),list(map(int,row["coefficients_constant_first"].split(","))))
                   for row in csv.DictReader(rows,delimiter="\t") if row["rows"]=="6"]
     records.sort()
     if [j for j,_ in records]!=list(range(ORDER+1)):
         raise ValueError("expected the five shifts of the six-row operator")
-    coeffs=[p for j,p in records]
+    return [p for j,p in records]
+
+
+def prove(file):
+    check_normalization()
+    coeffs = read_operator(file)
     op_degree=max(len(p)-1 for p in coeffs)
     # Before pseudo-division, total degree <= deg(D) + 4j + (1+9J-4j) + deg(L).
     # Each elimination multiplies by a coefficient of A or B, of n-degree <=3.
