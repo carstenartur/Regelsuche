@@ -13,7 +13,10 @@ import de.regelsuche.math.algorithms.scientific.ConditionedWaveform;
 import de.regelsuche.math.algorithms.scientific.FrequencyLawResult;
 import de.regelsuche.math.algorithms.sequence.BinomialPowerIdentities;
 import de.regelsuche.math.algorithms.sequence.BinomialPowerReplay;
+import de.regelsuche.math.algorithms.sequence.ModularRecurrenceLift;
+import de.regelsuche.math.algorithms.sequence.RecurrenceFactorization;
 import de.regelsuche.math.algorithms.sequence.PolynomialContinuedFraction;
+import de.regelsuche.math.algorithms.sequence.ShiftedStripTableaux;
 import de.regelsuche.math.algorithms.sequence.PolynomialRecurrences;
 import de.regelsuche.math.algorithms.sequence.PositiveMomentIdentities;
 import de.regelsuche.math.algorithms.sequence.RationalRecurrences;
@@ -34,6 +37,29 @@ import java.util.Optional;
  */
 public final class RegelsucheDiscovery {
     private RegelsucheDiscovery() {
+    }
+
+    /** Exact source value for the fixed-height shifted-strip discovery experiment. */
+    public static BigInteger countShiftedStripTableaux(int rows, int width) {
+        return ShiftedStripTableaux.count(rows, width);
+    }
+
+    /** Search bounded orders and degrees, then lift and validate the candidate across prime images. */
+    public static Optional<PolynomialRecurrences.Model> searchModularPolynomialRecurrence(
+            int maximumOrder, int maximumDegree, int holdout, List<ModularRecurrenceLift.Image> images) {
+        return ModularRecurrenceLift.search(maximumOrder, maximumDegree, holdout, images);
+    }
+
+    /** Verify a factorization of a width recurrence as an identity at all positive widths. */
+    public static boolean verifyRecurrenceFactors(List<List<BigInteger>> coefficients,
+            List<RecurrenceFactorization.Factor> factors) {
+        return RecurrenceFactorization.verify(coefficients, factors);
+    }
+
+    /** Lift a fixed-shape recurrence from aligned modular observations and replay the withheld windows. */
+    public static Optional<PolynomialRecurrences.Model> discoverModularPolynomialRecurrence(
+            int order, int degree, int holdout, List<ModularRecurrenceLift.Image> images) {
+        return ModularRecurrenceLift.discover(order, degree, holdout, images);
     }
 
     /** Compare a polynomial recurrence and independently fitted executable integer generators. */

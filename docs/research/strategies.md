@@ -1607,6 +1607,18 @@ Der [Replay-Vergleich](franel-binomial-powers.md#aufwand-der-zertifikatsprüfung
 - [`BinomialPowerReplay.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/BinomialPowerReplay.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/BinomialPowerReplay.java | public final class BinomialPowerReplay { -->
 - [`BinomialPowerIdentityTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/BinomialPowerIdentityTest.java#L12) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/BinomialPowerIdentityTest.java | class BinomialPowerIdentityTest { -->
 
+## Breitenrekurrenzen aus unabhängigen Zählungen rekonstruieren
+
+- **Hypothese.** Mehrere modulare Bilder derselben Zähldefinition erlauben auch bei großen Koeffizienten die Suche nach einer gemeinsamen Breitenrekurrenz.
+- **Umsetzungsstand.** Der mathematische Kern bestimmt Ordnung und Grad, rekonstruiert primitive ganze Koeffizienten und prüft zurückgehaltene Prognosen. Ein getrennter Prüfer verifiziert rationale Faktoren als nichtkommutatives Operatorprodukt.
+- **Befund.** Für vier und fünf Zeilen stimmen sämtliche Koeffizienten mit den veröffentlichten Formeln überein. Für sechs Zeilen ergibt sich eine Vermutung der Ordnung vier mit Grad 46. Die Fortsetzung trifft den vorab festgelegten 1821-stelligen Zählwert an Breite 401 und die Reste einer unabhängigen Matching-Summe. Das Produkt von vier Faktoren erster Ordnung ist für alle positiven Breiten bewiesen. [Daten, Kontrollen und Reproduktion](shifted-strip-width/README.md)
+- **Folgerung.** Der Beweis für die ursprünglichen Sechs-Zeilen-Füllungen bleibt offen. Das exakte Gegenbeispiel zur termweisen Teleskopierung zeigt, dass ein Beweis die Randterme oder die Auslöschung zwischen Matchings berücksichtigen muss.
+
+- [`ModularRecurrenceLift.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/ModularRecurrenceLift.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/ModularRecurrenceLift.java | public final class ModularRecurrenceLift { -->
+- [`ShiftedStripTableaux.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/ShiftedStripTableaux.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/ShiftedStripTableaux.java | public final class ShiftedStripTableaux { -->
+- [`RecurrenceFactorization.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/RecurrenceFactorization.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/RecurrenceFactorization.java | public final class RecurrenceFactorization { -->
+- [`ShiftedStripDiscoveryTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ShiftedStripDiscoveryTest.java#L21) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ShiftedStripDiscoveryTest.java | class ShiftedStripDiscoveryTest { -->
+
 ## Folgen und Formelfamilien mit OEIS und DLMF vergleichen
 
 - **Hypothese.** Eine im Index und Parameter polynomiale Rekurrenz kann neue Werte unterschiedlicher externer Familien mit identischem Suchverfahren exakt vorhersagen.
