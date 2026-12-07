@@ -38,6 +38,8 @@ Die [symbolische Eliminierung einer Summationsachse](source-reduction.md) reduzi
 
 Die [zweite Eliminierung](linear-source.md) liefert eine einfache endliche Summe mit 15 Termtypen. Damit wird eine einzelne Restklasse in linearer Zeit und linearem Speicher aus der Zählformel berechnet. Alle Breiten 1 bis 1024 und die vorab festgelegte Breite 10007 stimmen modulo zwei Primzahlen mit dem Operator überein. An der ebenfalls festgelegten Breite 2001 stimmen alle 9279 Stellen der durch 1039 Primkörper rekonstruierten ganzen Zahl.
 
+[Spiegelung und Austausch zweier Cauchy-Indizes](inner-sector.md) führen die beiden Argumente \(2n+s\) und \(2n-s\) zusammen. Für den letzten inneren Koeffizienten besitzt der rekonstruierte Operator ein exaktes Teleskopzertifikat. Zusammen mit der [äußeren Teleskopierung](outer-sector.md) beseitigt dies im Inneren des Operatorresiduums alle mit dem Summationsindex beweglichen Transformierten. Die gemeinsame Auswertung der festen Momente und Randterme bleibt offen.
+
 ## Bewiesene Faktorisierung und offene Identität
 
 Mit dem Verschiebungsoperator \((Ey)_n=y_{n+1}\) zerfällt der normierte Kandidat exakt:
