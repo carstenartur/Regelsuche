@@ -30,6 +30,11 @@ final class Z3PolynomialProofRewrites {
 
     boolean verifies(Equality equality) { return equivalent(equality.left(), equality.right(), 0); }
 
+    /** Exact negative constant: positive proportionality to -1 excludes zero and variables. */
+    boolean isNegativeConstant(Real value) {
+        return checkPolynomial(value, asReal(values.value(new Node("-1", null))), Comparison.POSITIVE_SCALE);
+    }
+
     private boolean equivalent(Value left, Value right, int depth) {
         if (depth > 128) throw new Invalid();
         if (left.equals(right)) return true;
