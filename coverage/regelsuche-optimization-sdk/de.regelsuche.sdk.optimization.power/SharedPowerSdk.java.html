@@ -32,7 +32,7 @@ public final class SharedPowerSdk {
 <span class="fc" id="L32">                limits(budget), cancellation::isCancelled);</span>
     }
 
-    private static IterationLimits limits(OptimizationBudget budget) {
+    static IterationLimits limits(OptimizationBudget budget) {
 <span class="fc" id="L36">        return new IterationLimits(budget.maximumWork(), budget.maximumStates(), budget.timeoutMillis());</span>
     }
 }

@@ -2,7 +2,7 @@
 
 import de.regelsuche.sdk.optimization.*;
 import java.math.BigInteger;
-import java.util.Objects;
+import de.regelsuche.math.algorithms.power.CompiledPower;
 
 /** Replays exponent addition without invoking chain search. The result is conditional
  * on caller-proved total, associative multiplication with a two-sided identity in one domain.
@@ -10,37 +10,18 @@ import java.util.Objects;
  */
 <span class="fc" id="L11">public final class FixedPowerVerifier {</span>
 <span class="fc" id="L12">    public record Verification(boolean verified,String reason,long work) { }</span>
-    public Verification verify(BigInteger expectedExponent,FixedPowerPlan plan,boolean totalAssociativeMultiplicationWithIdentity,
-            OptimizationBudget budget,CancellationToken cancellation) {
-<span class="fc" id="L15">        var work=new PowerWork(budget,cancellation);</span>
-        try {
-<span class="fc" id="L17">            check(expectedExponent,plan,totalAssociativeMultiplicationWithIdentity,work);</span>
-<span class="fc" id="L18">            return new Verification(true,&quot;VERIFIED_CONDITIONAL_FIXED_POWER&quot;,work.used);</span>
-<span class="fc" id="L19">        } catch(PowerWork.Unavailable stop) { return new Verification(false,stop.getMessage(),work.used); }</span>
+    public Verification verify(BigInteger expectedExponent, FixedPowerPlan plan, boolean totalAssociativeMultiplicationWithIdentity,
+            OptimizationBudget budget, CancellationToken cancellation) {
+<span class="pc bpc" id="L15" title="1 of 2 branches missed.">        var result = new de.regelsuche.math.algorithms.power.FixedPowerVerifier().verify(expectedExponent, plan == null ? null : plan.core(), totalAssociativeMultiplicationWithIdentity,</span>
+<span class="fc" id="L16">                SharedPowerSdk.limits(budget), cancellation::isCancelled);</span>
+<span class="fc" id="L17">        return new Verification(result.verified(), result.reason(), result.work());</span>
     }
-    static void check(BigInteger expected,FixedPowerPlan plan,boolean monoid,PowerWork work) {
-<span class="fc" id="L22">        work.exponent(expected); Objects.requireNonNull(plan);</span>
-<span class="fc bfc" id="L23" title="All 2 branches covered.">        if(!monoid) throw new PowerWork.Unavailable(&quot;TOTAL_ASSOCIATIVE_MULTIPLICATION_WITH_IDENTITY_REQUIRED&quot;);</span>
-<span class="fc" id="L24">        work.exponent(plan.exponent());</span>
-<span class="fc bfc" id="L25" title="All 2 branches covered.">        if(!expected.equals(plan.exponent())) throw new PowerWork.Unavailable(&quot;POWER_SOURCE_MISMATCH&quot;);</span>
-<span class="fc" id="L26">        int count=plan.multiplications().size();</span>
-<span class="pc bpc" id="L27" title="2 of 4 branches missed.">        if(count&gt;FixedPowerPlan.MAX_STEPS || count&gt;work.budget.maximumStates()) throw new PowerWork.Unavailable(&quot;STATE_LIMIT&quot;);</span>
-<span class="fc" id="L28">        work.charge(2L+count); // reserve the bounded replay array before allocation</span>
-<span class="fc" id="L29">        var exponents=new BigInteger[count+2]; exponents[0]=BigInteger.ZERO; exponents[1]=BigInteger.ONE;</span>
-<span class="fc bfc" id="L30" title="All 2 branches covered.">        for(int i=0;i&lt;count;i++) {</span>
-<span class="fc" id="L31">            work.charge(1);</span>
-<span class="fc" id="L32">            var step=plan.multiplications().get(i);</span>
-<span class="pc bpc" id="L33" title="3 of 8 branches missed.">            if(step.left()&lt;0 || step.right()&lt;0 || step.left()&gt;=i+2 || step.right()&gt;=i+2)</span>
-<span class="fc" id="L34">                throw new PowerWork.Unavailable(&quot;POWER_FORWARD_OR_INVALID_REFERENCE&quot;);</span>
-<span class="fc" id="L35">            BigInteger left=exponents[step.left()],right=exponents[step.right()];</span>
-<span class="fc" id="L36">            work.charge(1L+(Math.max(left.bitLength(),right.bitLength())+63)/64);</span>
-<span class="fc" id="L37">            var result=left.add(right);</span>
-<span class="pc bpc" id="L38" title="1 of 2 branches missed.">            if(result.bitLength()&gt;FixedPowerPlan.MAX_EXPONENT_BITS) throw new PowerWork.Unavailable(&quot;POWER_EXPONENT_LIMIT&quot;);</span>
-<span class="fc" id="L39">            exponents[i+2]=result;</span>
-        }
-<span class="fc" id="L41">        work.charge(1L+(expected.bitLength()+63)/64);</span>
-<span class="pc bpc" id="L42" title="2 of 6 branches missed.">        if(plan.resultIndex()&lt;0 || plan.resultIndex()&gt;=exponents.length || !expected.equals(exponents[plan.resultIndex()]))</span>
-<span class="fc" id="L43">            throw new PowerWork.Unavailable(&quot;POWER_RESULT_MISMATCH&quot;);</span>
-<span class="fc" id="L44">    }</span>
+
+    /** Verify the expected exponent and compile the checked multiplication schedule in one bounded call. */
+    public CompiledPower.Compilation compile(BigInteger expectedExponent, FixedPowerPlan plan,
+            boolean totalAssociativeMultiplicationWithIdentity, OptimizationBudget budget, CancellationToken cancellation) {
+<span class="nc bnc" id="L23" title="All 2 branches missed.">        return CompiledPower.compile(expectedExponent, plan == null ? null : plan.core(),</span>
+<span class="nc" id="L24">                totalAssociativeMultiplicationWithIdentity, SharedPowerSdk.limits(budget), cancellation::isCancelled);</span>
+    }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -7,25 +7,46 @@ import java.util.*;
  * step i produces node i+2. Only FixedPowerVerifier establishes the claimed exponent.
  */
 public record FixedPowerPlan(BigInteger exponent,List&lt;Multiplication&gt; multiplications,int resultIndex) {
-    public static final int MAX_STEPS=8192, MAX_EXPONENT_BITS=4096;
-<span class="fc" id="L11">    public record Multiplication(int left,int right) { }</span>
-<span class="fc" id="L12">    public FixedPowerPlan {</span>
-<span class="fc" id="L13">        boundedExponent(exponent);</span>
-<span class="fc" id="L14">        Objects.requireNonNull(multiplications);</span>
-<span class="fc bfc" id="L15" title="All 2 branches covered.">        if(multiplications.size()&gt;MAX_STEPS) throw new IllegalArgumentException(&quot;POWER_STEP_LIMIT&quot;);</span>
-        // Do not trust size(), toArray(), or bulk collection copying. A custom list
-        // can advertise a small size while enumerating an unbounded number of steps.
-<span class="fc" id="L18">        var bounded=new ArrayList&lt;Multiplication&gt;();</span>
-<span class="fc" id="L19">        var iterator=multiplications.iterator();</span>
-<span class="fc bfc" id="L20" title="All 2 branches covered.">        while(iterator.hasNext()) {</span>
-<span class="fc bfc" id="L21" title="All 2 branches covered.">            if(bounded.size()==MAX_STEPS) throw new IllegalArgumentException(&quot;POWER_STEP_LIMIT&quot;);</span>
-<span class="fc" id="L22">            bounded.add(Objects.requireNonNull(iterator.next()));</span>
+    public static final int MAX_STEPS=de.regelsuche.math.algorithms.power.FixedPowerPlan.MAX_STEPS,
+            MAX_EXPONENT_BITS=de.regelsuche.math.algorithms.power.FixedPowerPlan.MAX_EXPONENT_BITS;
+<span class="fc" id="L12">    public record Multiplication(int left,int right) { }</span>
+<span class="fc" id="L13">    public FixedPowerPlan {</span>
+<span class="fc" id="L14">        boundedExponent(exponent);</span>
+<span class="fc" id="L15">        Objects.requireNonNull(multiplications);</span>
+        // Keep the core snapshot with the immutable SDK view. Verification needs no second copy
+        // before it can check cancellation, state and work limits.
+<span class="fc bfc" id="L18" title="All 2 branches covered.">        if (multiplications.size() &gt; MAX_STEPS) throw new IllegalArgumentException(&quot;POWER_STEP_LIMIT&quot;);</span>
+<span class="pc bpc" id="L19" title="1 of 4 branches missed.">        if (!(multiplications instanceof Steps original &amp;&amp; original.plan.exponent().equals(exponent)</span>
+<span class="fc bfc" id="L20" title="All 2 branches covered.">                &amp;&amp; original.plan.resultIndex() == resultIndex)) {</span>
+<span class="fc" id="L21">            var steps = new ArrayList&lt;de.regelsuche.math.algorithms.power.FixedPowerPlan.Multiplication&gt;();</span>
+<span class="fc" id="L22">            var iterator = multiplications.iterator();</span>
+<span class="fc bfc" id="L23" title="All 2 branches covered.">            while (iterator.hasNext()) {</span>
+<span class="fc bfc" id="L24" title="All 2 branches covered.">                if (steps.size() == MAX_STEPS) throw new IllegalArgumentException(&quot;POWER_STEP_LIMIT&quot;);</span>
+<span class="fc" id="L25">                var step = iterator.next();</span>
+<span class="fc" id="L26">                steps.add(new de.regelsuche.math.algorithms.power.FixedPowerPlan.Multiplication(step.left(), step.right()));</span>
+<span class="fc" id="L27">            }</span>
+<span class="fc" id="L28">            multiplications = new Steps(new de.regelsuche.math.algorithms.power.FixedPowerPlan(exponent, steps, resultIndex));</span>
         }
-<span class="fc" id="L24">        multiplications=List.copyOf(bounded);</span>
-<span class="fc" id="L25">    }</span>
+<span class="fc" id="L30">    }</span>
+
+    private static final class Steps extends AbstractList&lt;Multiplication&gt; implements RandomAccess {
+        private final de.regelsuche.math.algorithms.power.FixedPowerPlan plan;
+<span class="fc" id="L34">        Steps(de.regelsuche.math.algorithms.power.FixedPowerPlan plan) { this.plan = plan; }</span>
+<span class="fc" id="L35">        @Override public int size() { return plan.multiplications().size(); }</span>
+        @Override public Multiplication get(int index) {
+<span class="fc" id="L37">            var step = plan.multiplications().get(index);</span>
+<span class="fc" id="L38">            return new Multiplication(step.left(), step.right());</span>
+        }
+    }
+
+<span class="fc" id="L42">    de.regelsuche.math.algorithms.power.FixedPowerPlan core() { return ((Steps) multiplications).plan; }</span>
+
+    static FixedPowerPlan fromCore(de.regelsuche.math.algorithms.power.FixedPowerPlan plan) {
+<span class="fc" id="L45">        return new FixedPowerPlan(plan.exponent(), new Steps(plan), plan.resultIndex());</span>
+    }
+
     static void boundedExponent(BigInteger exponent) {
-<span class="pc bpc" id="L27" title="3 of 8 branches missed.">        if(exponent==null || exponent.getClass()!=BigInteger.class || exponent.signum()&lt;0 || exponent.bitLength()&gt;MAX_EXPONENT_BITS)</span>
-<span class="fc" id="L28">            throw new IllegalArgumentException(&quot;POWER_EXPONENT_LIMIT&quot;);</span>
-<span class="fc" id="L29">    }</span>
+<span class="fc" id="L49">        de.regelsuche.math.algorithms.power.FixedPowerPlan.boundedExponent(exponent);</span>
+<span class="fc" id="L50">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

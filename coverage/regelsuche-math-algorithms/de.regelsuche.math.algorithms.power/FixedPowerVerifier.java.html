@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>FixedPowerVerifier.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.power</a> &gt; <span class="el_source">FixedPowerVerifier.java</span></div><h1>FixedPowerVerifier.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.power;
+
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import java.util.function.BooleanSupplier;
+import java.math.BigInteger;
+import java.util.Objects;
+
+/** Replays exponent addition without invoking chain search. The result is conditional
+ * on caller-proved total, associative multiplication with a two-sided identity in one domain.
+ * Overflowing, throwing, nonassociative, or effectful operations do not satisfy that premise.
+ */
+<span class="nc" id="L12">public final class FixedPowerVerifier {</span>
+<span class="nc" id="L13">    public record Verification(boolean verified,String reason,long work) { }</span>
+    public Verification verify(BigInteger expectedExponent,FixedPowerPlan plan,boolean totalAssociativeMultiplicationWithIdentity,
+            IterationLimits budget,BooleanSupplier cancellation) {
+<span class="nc" id="L16">        var work=new PowerWork(budget,cancellation);</span>
+        try {
+<span class="nc" id="L18">            check(expectedExponent,plan,totalAssociativeMultiplicationWithIdentity,work);</span>
+<span class="nc" id="L19">            return new Verification(true,&quot;VERIFIED_CONDITIONAL_FIXED_POWER&quot;,work.used);</span>
+<span class="nc" id="L20">        } catch(PowerWork.Unavailable stop) { return new Verification(false,stop.getMessage(),work.used); }</span>
+    }
+    static void check(BigInteger expected,FixedPowerPlan plan,boolean monoid,PowerWork work) {
+<span class="fc" id="L23">        checkSource(expected,plan,monoid,work);</span>
+<span class="fc" id="L24">        replay(expected,plan,work);</span>
+<span class="fc" id="L25">    }</span>
+    static void checkSource(BigInteger expected,FixedPowerPlan plan,boolean monoid,PowerWork work) {
+<span class="fc" id="L27">        work.exponent(expected); Objects.requireNonNull(plan);</span>
+<span class="fc bfc" id="L28" title="All 2 branches covered.">        if(!monoid) throw new PowerWork.Unavailable(&quot;TOTAL_ASSOCIATIVE_MULTIPLICATION_WITH_IDENTITY_REQUIRED&quot;);</span>
+<span class="fc" id="L29">        work.exponent(plan.exponent());</span>
+<span class="fc bfc" id="L30" title="All 2 branches covered.">        if(!expected.equals(plan.exponent())) throw new PowerWork.Unavailable(&quot;POWER_SOURCE_MISMATCH&quot;);</span>
+<span class="fc" id="L31">    }</span>
+    static void replay(BigInteger expected,FixedPowerPlan plan,PowerWork work) {
+<span class="fc" id="L33">        int count=plan.multiplications().size();</span>
+<span class="pc bpc" id="L34" title="2 of 4 branches missed.">        if(count&gt;FixedPowerPlan.MAX_STEPS || count&gt;work.budget.maximumTerms()) throw new PowerWork.Unavailable(&quot;STATE_LIMIT&quot;);</span>
+<span class="fc" id="L35">        work.charge(2L+count); // reserve the bounded replay array before allocation</span>
+<span class="fc" id="L36">        var exponents=new BigInteger[count+2]; exponents[0]=BigInteger.ZERO; exponents[1]=BigInteger.ONE;</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">        for(int i=0;i&lt;count;i++) {</span>
+<span class="fc" id="L38">            work.charge(1);</span>
+<span class="fc" id="L39">            var step=plan.multiplications().get(i);</span>
+<span class="pc bpc" id="L40" title="3 of 8 branches missed.">            if(step.left()&lt;0 || step.right()&lt;0 || step.left()&gt;=i+2 || step.right()&gt;=i+2)</span>
+<span class="fc" id="L41">                throw new PowerWork.Unavailable(&quot;POWER_FORWARD_OR_INVALID_REFERENCE&quot;);</span>
+<span class="fc" id="L42">            BigInteger left=exponents[step.left()],right=exponents[step.right()];</span>
+<span class="fc" id="L43">            work.charge(1L+(Math.max(left.bitLength(),right.bitLength())+63)/64);</span>
+<span class="fc" id="L44">            var result=left.add(right);</span>
+<span class="pc bpc" id="L45" title="1 of 2 branches missed.">            if(result.bitLength()&gt;FixedPowerPlan.MAX_EXPONENT_BITS) throw new PowerWork.Unavailable(&quot;POWER_EXPONENT_LIMIT&quot;);</span>
+<span class="fc" id="L46">            exponents[i+2]=result;</span>
+        }
+<span class="fc" id="L48">        work.charge(1L+(expected.bitLength()+63)/64);</span>
+<span class="pc bpc" id="L49" title="3 of 6 branches missed.">        if(plan.resultIndex()&lt;0 || plan.resultIndex()&gt;=exponents.length || !expected.equals(exponents[plan.resultIndex()]))</span>
+<span class="nc" id="L50">            throw new PowerWork.Unavailable(&quot;POWER_RESULT_MISMATCH&quot;);</span>
+<span class="fc" id="L51">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

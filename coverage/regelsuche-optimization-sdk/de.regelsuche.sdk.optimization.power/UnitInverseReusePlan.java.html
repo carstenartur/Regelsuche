@@ -7,7 +7,7 @@ import java.util.Objects;
  * This plan does not authorize deleting or moving a potentially throwing inverse operation.
  */
 public record UnitInverseReusePlan(Premises source,FixedPowerPlan predecessorPower) {
-    public static final int MAX_BINDING_ID_LENGTH=4096;
+    public static final int MAX_BINDING_ID_LENGTH=de.regelsuche.math.algorithms.power.UnitInverseReusePlan.MAX_BINDING_ID_LENGTH;
     /** Caller-established premises in one algebra and domain: poweredBinding is baseBinding^power,
      * knownInverseBinding is the retained original successful two-sided inverse of poweredBinding,
      * and multiplication is total and associative with a two-sided identity. These statements
@@ -26,13 +26,13 @@ public record UnitInverseReusePlan(Premises source,FixedPowerPlan predecessorPow
 <span class="fc" id="L26">        }</span>
     }
 <span class="fc" id="L28">    public UnitInverseReusePlan { Objects.requireNonNull(source); Objects.requireNonNull(predecessorPower); }</span>
-    static void checkPremises(Premises source,PowerWork work) {
-<span class="fc" id="L30">        work.charge(1); Objects.requireNonNull(source); work.exponent(source.power());</span>
-<span class="fc" id="L31">        work.identifier(source.algebraId()); work.identifier(source.domainId()); work.identifier(source.baseBinding());</span>
-<span class="fc" id="L32">        work.identifier(source.poweredBinding()); work.identifier(source.knownInverseBinding());</span>
-<span class="pc bpc" id="L33" title="1 of 2 branches missed.">        if(source.power().signum()&lt;=0) throw new PowerWork.Unavailable(&quot;POSITIVE_POWER_REQUIRED&quot;);</span>
-<span class="fc bfc" id="L34" title="All 2 branches covered.">        if(!source.totalAssociativeMultiplicationWithIdentity()) throw new PowerWork.Unavailable(&quot;TOTAL_ASSOCIATIVE_MULTIPLICATION_WITH_IDENTITY_REQUIRED&quot;);</span>
-<span class="fc bfc" id="L35" title="All 2 branches covered.">        if(!source.successfulTwoSidedInverse()) throw new PowerWork.Unavailable(&quot;ORIGINAL_SUCCESSFUL_TWO_SIDED_INVERSE_REQUIRED&quot;);</span>
-<span class="fc" id="L36">    }</span>
+    static de.regelsuche.math.algorithms.power.UnitInverseReusePlan.Premises core(Premises p) {
+<span class="pc bpc" id="L30" title="1 of 2 branches missed.">        return p == null ? null : new de.regelsuche.math.algorithms.power.UnitInverseReusePlan.Premises(p.power(), p.algebraId(), p.domainId(),</span>
+<span class="fc" id="L31">                p.baseBinding(), p.poweredBinding(), p.knownInverseBinding(), p.totalAssociativeMultiplicationWithIdentity(),</span>
+<span class="fc" id="L32">                p.successfulTwoSidedInverse());</span>
+    }
+    de.regelsuche.math.algorithms.power.UnitInverseReusePlan core() {
+<span class="fc" id="L35">        return new de.regelsuche.math.algorithms.power.UnitInverseReusePlan(core(source), predecessorPower.core());</span>
+    }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -2,6 +2,12 @@
 
 import de.regelsuche.math.algorithms.certificates.CertificateWork;
 import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.math.algorithms.power.CompiledPower;
+import de.regelsuche.math.algorithms.power.FixedPowerOptimizer;
+import de.regelsuche.math.algorithms.power.FixedPowerPlan;
+import de.regelsuche.math.algorithms.power.UnitInverseReuseOptimizer;
+import de.regelsuche.math.algorithms.power.UnitInverseReusePlan;
+import de.regelsuche.math.algorithms.power.UnitInverseReuseVerifier;
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
@@ -16,7 +22,7 @@ public final class SharedPowerEvaluation {
     private SharedPowerEvaluation() {}
 
     public record Result(Optional&lt;List&lt;BigInteger&gt;&gt; values, String reason, long work) {
-<span class="fc" id="L19">        public Result { values = values.map(List::copyOf); }</span>
+<span class="fc" id="L25">        public Result { values = values.map(List::copyOf); }</span>
     }
 
     /**
@@ -26,63 +32,141 @@ public final class SharedPowerEvaluation {
      */
     public static Result evaluate(Request expected, Certificate certificate, BigInteger modulus,
             BigInteger base, IterationLimits limits, BooleanSupplier cancellation) {
-<span class="fc" id="L29">        Objects.requireNonNull(expected);</span>
-<span class="fc" id="L30">        Objects.requireNonNull(certificate);</span>
-<span class="fc" id="L31">        bounded(modulus);</span>
-<span class="fc" id="L32">        bounded(base);</span>
-<span class="fc bfc" id="L33" title="All 2 branches covered.">        if (modulus.compareTo(BigInteger.TWO) &lt; 0) throw new IllegalArgumentException(&quot;INVALID_MODULUS&quot;);</span>
-<span class="fc" id="L34">        var work = new CertificateWork(limits, cancellation);</span>
+<span class="fc" id="L35">        return evaluate(expected, certificate, modulus, base, 0, limits, cancellation);</span>
+    }
+
+    /** Execute POWER via verified windows. A later inverse of x may reuse a retained successful inverse of x^k. */
+    public static Result evaluateWithFixedPowers(Request expected, Certificate certificate, BigInteger modulus,
+            BigInteger base, int windowWidth, IterationLimits limits, BooleanSupplier cancellation) {
+<span class="pc bpc" id="L41" title="2 of 4 branches missed.">        if (windowWidth &lt; 1 || windowWidth &gt; 6) throw new IllegalArgumentException(&quot;window width must be 1..6&quot;);</span>
+<span class="fc" id="L42">        return evaluate(expected, certificate, modulus, base, windowWidth, limits, cancellation);</span>
+    }
+
+    private static Result evaluate(Request expected, Certificate certificate, BigInteger modulus,
+            BigInteger base, int windowWidth, IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L47">        Objects.requireNonNull(expected);</span>
+<span class="fc" id="L48">        Objects.requireNonNull(certificate);</span>
+<span class="fc" id="L49">        bounded(modulus);</span>
+<span class="fc" id="L50">        bounded(base);</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        if (modulus.compareTo(BigInteger.TWO) &lt; 0) throw new IllegalArgumentException(&quot;INVALID_MODULUS&quot;);</span>
+<span class="fc" id="L52">        var work = new CertificateWork(limits, cancellation);</span>
         try {
-<span class="fc" id="L36">            var verification = SharedPowerVerifier.verify(expected, certificate, new Weights(1, 1, 1), work, 0);</span>
-<span class="fc bfc" id="L37" title="All 2 branches covered.">            if (!verification.valid()) return new Result(Optional.empty(), verification.reason(), work.used());</span>
-<span class="fc" id="L38">            work.check(modulus);</span>
-<span class="fc" id="L39">            work.check(base);</span>
-<span class="fc" id="L40">            var x = base.mod(modulus);</span>
-<span class="fc" id="L41">            chargePower(expected.orderMultiple(), modulus, work);</span>
-<span class="fc bfc" id="L42" title="All 2 branches covered.">            if (!x.modPow(expected.orderMultiple(), modulus).equals(BigInteger.ONE)) {</span>
-<span class="fc" id="L43">                return new Result(Optional.empty(), &quot;GROUP_ASSUMPTION_FAILED&quot;, work.used());</span>
+<span class="fc" id="L54">            var verification = SharedPowerVerifier.verify(expected, certificate, new Weights(1, 1, 1), work, 0);</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">            if (!verification.valid()) return new Result(Optional.empty(), verification.reason(), work.used());</span>
+<span class="fc" id="L56">            work.check(modulus);</span>
+<span class="fc" id="L57">            work.check(base);</span>
+<span class="fc" id="L58">            var x = base.mod(modulus);</span>
+<span class="fc" id="L59">            chargePower(expected.orderMultiple(), modulus, work);</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">            if (!x.modPow(expected.orderMultiple(), modulus).equals(BigInteger.ONE)) {</span>
+<span class="fc" id="L61">                return new Result(Optional.empty(), &quot;GROUP_ASSUMPTION_FAILED&quot;, work.used());</span>
             }
-<span class="fc" id="L45">            var schedule = certificate.schedule();</span>
-<span class="fc" id="L46">            work.cells(3L * (schedule.steps().size() + 2) + 4L * expected.outputs().size());</span>
-<span class="fc" id="L47">            var values = new ArrayList&lt;BigInteger&gt;();</span>
-<span class="fc" id="L48">            values.add(BigInteger.ONE);</span>
-<span class="fc" id="L49">            values.add(x);</span>
-<span class="fc bfc" id="L50" title="All 2 branches covered.">            for (var step : schedule.steps()) {</span>
+<span class="fc" id="L63">            var schedule = certificate.schedule();</span>
+<span class="fc" id="L64">            long retained = 3L * (schedule.steps().size() + 2) + 4L * expected.outputs().size();</span>
+<span class="fc" id="L65">            work.cells(retained);</span>
+<span class="fc" id="L66">            var values = new ArrayList&lt;BigInteger&gt;();</span>
+<span class="fc" id="L67">            values.add(BigInteger.ONE);</span>
+<span class="fc" id="L68">            values.add(x);</span>
+<span class="fc" id="L69">            RetainedInverse retainedInverse = null;</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">            for (var step : schedule.steps()) {</span>
                 BigInteger value;
-<span class="pc bpc" id="L52" title="2 of 4 branches missed.">                switch (step.operation()) {</span>
+<span class="pc bpc" id="L72" title="1 of 4 branches missed.">                switch (step.operation()) {</span>
                     case POWER -&gt; {
-<span class="fc" id="L54">                        chargePower(step.exponent(), modulus, work);</span>
-<span class="fc" id="L55">                        value = x.modPow(step.exponent(), modulus);</span>
-<span class="fc" id="L56">                    }</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">                        if (windowWidth == 0) {</span>
+<span class="fc" id="L75">                            chargePower(step.exponent(), modulus, work);</span>
+<span class="fc" id="L76">                            value = x.modPow(step.exponent(), modulus);</span>
+                        } else {
+<span class="fc" id="L78">                            value = plannedPower(step.exponent(), modulus, x, windowWidth, work, retained, cancellation);</span>
+                        }
+<span class="fc" id="L80">                    }</span>
                     case MULTIPLY -&gt; {
-<span class="fc" id="L58">                        work.charge(1L + SharedPowerVerifier.words(modulus) * SharedPowerVerifier.words(modulus));</span>
-<span class="fc" id="L59">                        value = values.get(step.left()).multiply(values.get(step.right())).mod(modulus);</span>
-<span class="fc" id="L60">                    }</span>
+<span class="fc" id="L82">                        work.charge(1L + SharedPowerVerifier.words(modulus) * SharedPowerVerifier.words(modulus));</span>
+<span class="fc" id="L83">                        value = values.get(step.left()).multiply(values.get(step.right())).mod(modulus);</span>
+<span class="fc" id="L84">                    }</span>
                     case INVERSE -&gt; {
-                        // Conservative word-work charge for a bounded Euclidean inverse, separate from plan weights.
-<span class="nc" id="L63">                        chargePower(modulus, modulus, work);</span>
-<span class="nc" id="L64">                        value = values.get(step.left()).modInverse(modulus);</span>
-<span class="nc" id="L65">                    }</span>
-<span class="nc" id="L66">                    default -&gt; throw new IllegalStateException(&quot;UNKNOWN_OPERATION&quot;);</span>
+<span class="pc bpc" id="L86" title="1 of 6 branches missed.">                        if (windowWidth &gt; 0 &amp;&amp; step.left() == 1 &amp;&amp; retainedInverse != null) {</span>
+<span class="fc" id="L87">                            value = retainedInverse.inverseOfBase(x, modulus, work, retained, cancellation);</span>
+                        } else {
+<span class="fc" id="L89">                            chargePower(modulus, modulus, work);</span>
+<span class="fc" id="L90">                            value = values.get(step.left()).modInverse(modulus);</span>
+<span class="pc bpc" id="L91" title="1 of 4 branches missed.">                            if (windowWidth &gt; 0 &amp;&amp; step.left() &gt;= 2) {</span>
+<span class="fc" id="L92">                                var operand = schedule.steps().get(step.left() - 2);</span>
+<span class="pc bpc" id="L93" title="2 of 4 branches missed.">                                if (operand.operation() == Operation.POWER &amp;&amp; operand.exponent().signum() &gt; 0) {</span>
+                                    // Only capture after the original inverse has actually succeeded.
+<span class="fc" id="L95">                                    retainedInverse = new RetainedInverse(operand.exponent(), step.left(), values.size(), value);</span>
+                                }
+<span class="fc" id="L97">                            }</span>
+                        }
+                    }
+<span class="nc" id="L100">                    default -&gt; throw new IllegalStateException(&quot;UNKNOWN_OPERATION&quot;);</span>
                 }
-<span class="fc" id="L68">                work.check(value);</span>
-<span class="fc" id="L69">                values.add(value);</span>
-<span class="fc" id="L70">            }</span>
-<span class="fc" id="L71">            var outputs = new ArrayList&lt;BigInteger&gt;();</span>
-<span class="fc bfc" id="L72" title="All 2 branches covered.">            for (int output : schedule.outputs()) {</span>
-<span class="fc" id="L73">                work.charge(1);</span>
-<span class="fc" id="L74">                outputs.add(values.get(output));</span>
-<span class="fc" id="L75">            }</span>
-<span class="fc" id="L76">            work.charge(1L + outputs.size());</span>
-<span class="fc" id="L77">            return new Result(Optional.of(outputs), &quot;VERIFIED&quot;, work.used());</span>
-<span class="nc" id="L78">        } catch (CertificateWork.Stop stop) {</span>
-<span class="nc" id="L79">            return new Result(Optional.empty(), stop.getMessage(), work.used());</span>
+<span class="fc" id="L102">                work.check(value);</span>
+<span class="fc" id="L103">                values.add(value);</span>
+<span class="fc" id="L104">            }</span>
+<span class="fc" id="L105">            var outputs = new ArrayList&lt;BigInteger&gt;();</span>
+<span class="fc bfc" id="L106" title="All 2 branches covered.">            for (int output : schedule.outputs()) {</span>
+<span class="fc" id="L107">                work.charge(1);</span>
+<span class="fc" id="L108">                outputs.add(values.get(output));</span>
+<span class="fc" id="L109">            }</span>
+<span class="fc" id="L110">            work.charge(1L + outputs.size());</span>
+<span class="fc" id="L111">            return new Result(Optional.of(outputs), &quot;VERIFIED&quot;, work.used());</span>
+<span class="fc" id="L112">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L113">            return new Result(Optional.empty(), stop.getMessage(), work.used());</span>
         }
     }
 
+    private static BigInteger plannedPower(BigInteger exponent, BigInteger modulus, BigInteger x, int width,
+            CertificateWork work, long retained, BooleanSupplier cancellation) {
+<span class="fc" id="L119">        work.cells(retained + FixedPowerOptimizer.maximumSynthesisCells(exponent, width));</span>
+<span class="fc" id="L120">        var search = new FixedPowerOptimizer().searchWindowed(exponent, width, work.remainingLimits(retained), cancellation);</span>
+<span class="fc" id="L121">        work.chargeCompleted(search.work());</span>
+<span class="pc" id="L122">        var plan = search.plan().orElseThrow(() -&gt; new CertificateWork.Stop(search.reason()));</span>
+<span class="fc" id="L123">        return executePlan(exponent, plan, modulus, x, work, retained, cancellation);</span>
+    }
+
+    /** Node identities refer only to this checked schedule and this evaluation's modulus and base. */
+<span class="fc" id="L127">    private record RetainedInverse(BigInteger power, int poweredNode, int inverseNode, BigInteger value) {</span>
+        BigInteger inverseOfBase(BigInteger x, BigInteger modulus, CertificateWork work, long retained, BooleanSupplier cancellation) {
+<span class="fc" id="L129">            var source = new UnitInverseReusePlan.Premises(power, &quot;modular multiplication&quot;, &quot;current modulus&quot;, &quot;node 1&quot;,</span>
+                    &quot;node &quot; + poweredNode, &quot;node &quot; + inverseNode, true, true);
+            // The predecessor exponent is smaller than power; its binary plan fits the same upper bound.
+<span class="fc" id="L132">            work.cells(retained + FixedPowerOptimizer.maximumSynthesisCells(power, 1));</span>
+<span class="fc" id="L133">            var search = new UnitInverseReuseOptimizer().search(source, work.remainingLimits(retained), cancellation);</span>
+<span class="fc" id="L134">            work.chargeCompleted(search.work());</span>
+<span class="pc" id="L135">            var plan = search.plan().orElseThrow(() -&gt; new CertificateWork.Stop(search.reason()));</span>
+<span class="fc" id="L136">            int steps = plan.predecessorPower().multiplications().size();</span>
+<span class="fc" id="L137">            work.cells(retained + steps + (steps + 2L)); // predecessor plan and exponent replay array</span>
+<span class="fc" id="L138">            var proof = new UnitInverseReuseVerifier().verify(source, plan,</span>
+<span class="fc" id="L139">                    work.remainingLimits(retained + steps), cancellation);</span>
+<span class="fc" id="L140">            work.chargeCompleted(proof.work());</span>
+<span class="pc bpc" id="L141" title="1 of 2 branches missed.">            if (!proof.verified()) throw new CertificateWork.Stop(proof.reason());</span>
+<span class="fc" id="L142">            var predecessor = executePlan(power.subtract(BigInteger.ONE), plan.predecessorPower(), modulus, x, work,</span>
+                    retained, cancellation);
+<span class="fc" id="L144">            long words = SharedPowerVerifier.words(modulus);</span>
+<span class="fc" id="L145">            work.charge(1L + words * words);</span>
+<span class="fc" id="L146">            return predecessor.multiply(value).mod(modulus);</span>
+        }
+    }
+
+    private static BigInteger executePlan(BigInteger exponent, FixedPowerPlan plan, BigInteger modulus, BigInteger x,
+            CertificateWork work, long retained, BooleanSupplier cancellation) {
+<span class="fc" id="L152">        int steps = plan.multiplications().size();</span>
+        // Keep the plan and all index arrays within the surrounding evaluator's cell budget.
+<span class="fc" id="L154">        work.cells(retained + 7L * steps + 6);</span>
+<span class="fc" id="L155">        var compilation = CompiledPower.compile(exponent, plan, true, work.remainingLimits(retained + steps), cancellation);</span>
+<span class="fc" id="L156">        work.chargeCompleted(compilation.work());</span>
+<span class="pc" id="L157">        var compiled = compilation.schedule().orElseThrow(() -&gt; new CertificateWork.Stop(compilation.reason()));</span>
+<span class="fc" id="L158">        long words = SharedPowerVerifier.words(modulus);</span>
+<span class="fc" id="L159">        work.charge(steps * words * words);</span>
+<span class="fc" id="L160">        var execution = compiled.execute(BigInteger.ONE, x, (a, b) -&gt; a.multiply(b).mod(modulus),</span>
+<span class="fc" id="L161">                a -&gt; a.multiply(a).mod(modulus), work.remainingLimits(retained + 4L * steps), cancellation);</span>
+<span class="fc" id="L162">        work.chargeCompleted(execution.work());</span>
+<span class="fc" id="L163">        work.charge(0);</span>
+<span class="pc" id="L164">        return execution.value().orElseThrow(() -&gt; new CertificateWork.Stop(execution.reason()));</span>
+    }
+
     private static void chargePower(BigInteger exponent, BigInteger modulus, CertificateWork work) {
-<span class="fc" id="L84">        work.charge(1L + (1L + 2L * exponent.bitLength())</span>
-<span class="fc" id="L85">                * SharedPowerVerifier.words(modulus) * SharedPowerVerifier.words(modulus));</span>
-<span class="fc" id="L86">    }</span>
+<span class="fc" id="L168">        work.charge(1L + (1L + 2L * exponent.bitLength())</span>
+<span class="fc" id="L169">                * SharedPowerVerifier.words(modulus) * SharedPowerVerifier.words(modulus));</span>
+<span class="fc" id="L170">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
