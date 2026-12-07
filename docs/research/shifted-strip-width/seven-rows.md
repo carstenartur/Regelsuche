@@ -16,6 +16,21 @@ jede Breite gilt und ob fünf dann seine kleinste mögliche Ordnung ist, bleibt 
 
 Die [lineare Pfaffian-Einsumme](seven-pfaffian-source.md) führt inzwischen unabhängig von der Rekurrenz bis zu Breite 65536.
 
+## Welche Identität noch zu beweisen ist
+
+Für die Folge, die der Operator aus den fünf Startwerten erzeugt, sind Ordnung
+fünf und Grad 94 bei dieser Ordnung inzwischen bewiesen minimal. Zusätzlich
+lässt sich die Summe zweier aufeinanderfolgender Werte dieser Folge für jede
+positive Breite als Linearkombination von vier Werten der Sechs-Zeilen-Folge
+mit expliziten Koeffizienten schreiben. Um den Sieben-Zeilen-Satz zu erhalten,
+genügt der Beweis dieser Gleichung für die tatsächliche Zählquelle.
+[Beweis, alle Koeffizienten und Prüfer](seven-structure.md)
+
+Die [Reduktion für ungerade Höhe](odd-height-insertion.md) führt die Zählquelle
+bei sieben Zeilen auf die 15 Paarungen des Sechs-Zeilen-Pfaffians mit einem
+zusätzlichen Faktor zurück. Diese Identität gilt unabhängig vom gefundenen
+Operator für alle Breiten ab zwei und jede ungerade Höhe ab drei.
+
 ## Suche und Gegenrechnungen
 
 Im ersten Versuch standen 480 Breiten für die Anpassung zur Verfügung. Die Suche
