@@ -78,6 +78,15 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
 - [`RationalCoordinateFit.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RationalCoordinateFit.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RationalCoordinateFit.java | final class RationalCoordinateFit { -->
 
+## Extreme Extrapolationsfehler vor der Modellwahl erkennen
+
+- **Hypothese.** Zusätzliche Eingaben aus einem erweiterten Trainingsbereich können erkennen lassen, wann eine gefundene Formel außerhalb der Messdaten instabil wird.
+- **Umsetzungsstand.** Ein öffentlich reproduzierbarer Forschungsversuch prüft die eingefrorenen Formeln des Java-Profils `joint` an 1.024 Halton-Punkten und ersetzt auffällige Formeln versuchsweise durch den Trainingsmedian.
+- **Befund.** In zwei getrennten ERBench-Stichproben sinkt die Zahl extrem großer oder nichtendlicher Fehler von 8 auf 4 bei 64 Ziehungen und von 6 auf 3 bei 128 weiteren. Bei allen neun Änderungen aus sieben Familien sinkt der externe skalierte RMSE. Die symbolische Recovery bleibt bei diesen neun Paaren null. [Versuchsaufbau, Grenzen, Rohdaten und Reproduktion](erbench/extrapolation-stress/README.md).
+- **Folgerung.** Die Probe kann auf instabile Vorhersagen hinweisen. Sie übersieht zwei nichtendliche Fälle und einen Fehler von 2,76 × 10¹⁹⁹. Für eine automatische Auswahl wäre nachzuweisen, dass auch gültige, stark wachsende Gesetze erhalten bleiben.
+
+- [`audit.py`](erbench/extrapolation-stress/audit.py#L36) <!-- strategy-code: docs/research/erbench/extrapolation-stress/audit.py | def freeze(train, models, output): -->
+
 ## Exakte Polynomkoeffizienten aus Beobachtungen
 
 - **Hypothese.** Ein in rationaler Arithmetik bestimmtes Polynom kann aus numerisch ungenauen Koeffizienten eine überprüfbare Formel machen, wenn die beobachteten Zahlen das zulassen.
