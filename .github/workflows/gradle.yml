@@ -59,6 +59,7 @@ jobs:
           path: |
             regelsuche-optimization-sdk/target/backblaze-qualification/forks.csv
             regelsuche-optimization-sdk/target/backblaze-qualification/host.txt
+            regelsuche-optimization-sdk/target/backblaze-qualification/summary.tsv
           if-no-files-found: warn
 
   preflight-contracts:

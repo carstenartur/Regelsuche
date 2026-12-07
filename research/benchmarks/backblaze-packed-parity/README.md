@@ -19,6 +19,30 @@ upstream default loop on unsupported geometry, aliases, changed coefficients,
 changed tables or invalid ranges. As in the upstream comparison, the caller
 must keep buffers and tables stable throughout the call. No code in Backblaze is modified.
 
+## Local x86-64 results
+
+On one AMD EPYC 9V74 with OpenJDK 25.0.5+8-LTS, every complete parity and
+recovery check passed in a 117-JVM development run and a fresh 117-JVM Maven
+confirmation. The table shows the final median of three fork medians in decimal
+payload MB/s, with the minimum and maximum fork medians in parentheses.
+
+| Geometry | Fastest original | Original MB/s | Packed MB/s | Packed / original |
+|---|---|---:|---:|---:|
+| 17+3, 200,000 bytes | OutputInputByteTable | 582.468 (539.639–624.070) | 1,600.419 (1,554.683–1,840.232) | 2.748× |
+| 17+3, 4,096 bytes | InputOutputByteTable | 604.270 (499.647–620.244) | 1,552.212 (1,112.289–1,802.355) | 2.569× |
+| 10+4, 1,048,576 bytes | InputOutputByteTable | 421.950 (305.309–432.716) | 1,401.500 (1,178.426–1,592.711) | 3.321× |
+
+Across these three geometries, each packed fork also exceeded every original
+fork. The development run on this same machine yielded 2.826×, 2.254× and
+3.660×. Both runs use the same input seeds and geometries. The second run
+includes source-mutation, alias and partial-write controls and executes the
+public SDK facade. The median first packed call (preparation plus one complete
+encode) took 31.13 ms, 19.51 ms and 47.60 ms in table order. The faster
+steady-state results apply to repeated encoding with one prepared geometry.
+
+[Complete confirmation windows](results/x86-confirmation.csv) ·
+[Development windows](results/x86-development.csv) · [Runtime](results/x86-host.txt)
+
 ## Reproduce
 
 Use JDK 25 and a clean checkout of Backblaze/JavaReedSolomon at
@@ -47,7 +71,7 @@ Each of the twelve stock loops and the new plan receives three seeds/JVMs per
 geometry. After preparation, each process performs byte-exact oracle parity
 and decode checks, then three warmup and five measured windows of at least
 200 ms each. Every measured public encode mutates the next input byte first.
-Checksums are replaced by a final full reference parity check. Rates are payload
+A final full reference parity check also verifies the last measured output. Each JVM reuses one shard set throughout measurement. Rates are payload
 MB/s. Raw output includes every window, the per-fork median, and first-call
 time. Compare the median across fork medians to the *fastest* original median
 on each geometry, and inspect both ranges. The proposed 15% threshold requires a
@@ -57,3 +81,10 @@ These workloads and the packing strategy were selected on known development
 geometries. Processor, JVM, throughput and architecture-specific results must
 be reported together. The optional qualification workflow runs the same Maven
 entry point on native x86-64 and AArch64 runners.
+
+The result parser also accepts a single completed CSV. It rejects missing forks,
+duplicate jobs and medians inconsistent with the five recorded windows:
+
+```sh
+java research/benchmarks/backblaze-packed-parity/RunQualification.java /absolute/path/to/forks.csv
+```
