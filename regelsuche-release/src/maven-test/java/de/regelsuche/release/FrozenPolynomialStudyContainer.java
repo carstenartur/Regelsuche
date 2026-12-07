@@ -94,6 +94,12 @@ final class FrozenPolynomialStudyContainer {
             var controls = new ArrayList<>(List.of("python", "-m", "unittest", "-v"));
             study.controls.forEach(name -> controls.add("external_polynomial_comparison." + name));
             run(worker, reports, "independent-controls", controls.toArray(String[]::new));
+            if (study == Study.TYPED) {
+                // Transitional parity: retain the host suite until its case inventory and
+                // this pinned-worker run have been compared. No study protocol is changed.
+                run(worker, reports, "controller-regressions", "python", "-m",
+                    "external_polynomial_comparison.controller_regression");
+            }
             run(worker, reports, "reference-controls", "python", "-m", "unittest", "discover", "-s",
                 "scripts/sympy_rule_reference", "-p", "test_*.py", "-v");
             for (String name : List.of("independent-controls", "reference-controls")) {
