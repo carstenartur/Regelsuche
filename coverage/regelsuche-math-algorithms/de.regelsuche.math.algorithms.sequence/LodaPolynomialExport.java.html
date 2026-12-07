@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>LodaPolynomialExport.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.sequence</a> &gt; <span class="el_source">LodaPolynomialExport.java</span></div><h1>LodaPolynomialExport.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.sequence;
+
+import static de.regelsuche.math.algorithms.sequence.LodaRecurrences.emit;
+import static java.math.BigInteger.ONE;
+import static java.math.BigInteger.ZERO;
+
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+
+/** Certifies integer-valued polynomial solutions of a recurrence on its entire forward domain. */
+final class LodaPolynomialExport {
+    private static final int MAX_DEGREE = 6;
+<span class="fc" id="L16">    private static final PolynomialRecurrences.Limits PROOF_BUDGET =</span>
+            new PolynomialRecurrences.Limits(1, 0, 0, 200_000, 8192);
+
+    private LodaPolynomialExport() {}
+
+    static Optional&lt;String&gt; prove(PolynomialRecurrences.Model model, int first, BigInteger parameter,
+                                  List&lt;BigInteger&gt; initial, LodaRecurrences.PolynomialEncoding encoding) {
+        // The residual-degree proof samples this many indices using the model's int-index API.
+<span class="pc bpc" id="L24" title="1 of 2 branches missed.">        if ((long) first + model.order() + model.indexDegree() + MAX_DEGREE &gt; Integer.MAX_VALUE)</span>
+<span class="nc" id="L25">            return Optional.empty();</span>
+<span class="fc" id="L26">        var work = new RecurrenceWork(PROOF_BUDGET);</span>
+        try {
+<span class="fc" id="L28">            var sample = new ArrayList&lt;&gt;(initial.subList(0, Math.min(initial.size(), MAX_DEGREE + 1)));</span>
+<span class="fc bfc" id="L29" title="All 2 branches covered.">            while (sample.size() &lt;= MAX_DEGREE) {</span>
+<span class="fc" id="L30">                int start = sample.size() - model.order();</span>
+<span class="fc" id="L31">                var leading = model.polynomial(model.order(), first + start, parameter, work);</span>
+<span class="pc bpc" id="L32" title="1 of 2 branches missed.">                if (leading.signum() == 0) return Optional.empty();</span>
+<span class="fc" id="L33">                var sum = weightedSum(model, first + start, parameter, sample.subList(start, sample.size()), work);</span>
+<span class="fc" id="L34">                var quotient = work.divideWithRemainder(sum.negate(), leading);</span>
+<span class="fc bfc" id="L35" title="All 2 branches covered.">                if (quotient[1].signum() != 0) return Optional.empty();</span>
+<span class="fc" id="L36">                sample.add(work.check(quotient[0]));</span>
+<span class="fc" id="L37">            }</span>
+<span class="fc" id="L38">            var newton = differences(sample, work);</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">            if (!regularForward(model, first, parameter, work)</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">                    || !satisfiesOperator(model, first, parameter, initial, newton, work)) return Optional.empty();</span>
+<span class="fc" id="L41">            var program = horner(newton, first, work);</span>
+<span class="pc bpc" id="L42" title="1 of 2 branches missed.">            if (encoding == LodaRecurrences.PolynomialEncoding.FEWEST_INSTRUCTIONS) {</span>
+<span class="fc" id="L43">                program = LodaBinomialExport.shorter(first, newton, sample, program);</span>
+            }
+<span class="fc" id="L45">            return Optional.of(program);</span>
+<span class="nc" id="L46">        } catch (RecurrenceWork.LimitReached exhausted) {</span>
+<span class="nc" id="L47">            return Optional.empty();</span>
+        }
+    }
+
+    private static List&lt;BigInteger&gt; differences(List&lt;BigInteger&gt; samples, RecurrenceWork work) {
+<span class="fc" id="L52">        var row = new ArrayList&lt;&gt;(samples);</span>
+<span class="fc" id="L53">        var first = new ArrayList&lt;BigInteger&gt;();</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        while (!row.isEmpty()) {</span>
+<span class="fc" id="L55">            first.add(work.check(row.getFirst()));</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">            for (int i = 0; i + 1 &lt; row.size(); i++)</span>
+<span class="fc" id="L57">                row.set(i, work.add(row.get(i + 1), row.get(i).negate()));</span>
+<span class="fc" id="L58">            row.removeLast();</span>
+        }
+<span class="fc bfc" id="L60" title="All 4 branches covered.">        while (first.size() &gt; 1 &amp;&amp; first.getLast().signum() == 0) first.removeLast();</span>
+<span class="fc" id="L61">        return first;</span>
+    }
+
+    private static boolean regularForward(PolynomialRecurrences.Model model, int first, BigInteger parameter,
+                                          RecurrenceWork work) {
+<span class="fc" id="L66">        var samples = new ArrayList&lt;BigInteger&gt;();</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">        for (int k = 0; k &lt;= model.indexDegree(); k++)</span>
+<span class="fc" id="L68">            samples.add(model.polynomial(model.order(), first + k, parameter, work));</span>
+<span class="fc" id="L69">        int sign = samples.getFirst().signum();</span>
+        // In the binomial basis every basis value at an integer t &gt;= 0 is nonnegative, and binom(t,0)=1.
+<span class="pc bpc" id="L71" title="1 of 6 branches missed.">        return sign != 0 &amp;&amp; differences(samples, work).stream().allMatch(c -&gt; c.signum() * sign &gt;= 0);</span>
+    }
+
+    private static boolean satisfiesOperator(PolynomialRecurrences.Model model, int first, BigInteger parameter,
+                                             List&lt;BigInteger&gt; initial, List&lt;BigInteger&gt; newton, RecurrenceWork work) {
+        // Substituting P(t+j) into the homogeneous operator gives degree &lt;= indexDegree + degree(P).
+        // That degree plus one exact zeros certifies the identity. Matching initial values and a nonzero
+        // leading coefficient then give uniqueness by induction, including indices beyond the sample.
+<span class="fc" id="L79">        int points = model.indexDegree() + newton.size();</span>
+<span class="fc" id="L80">        var values = new ArrayList&lt;BigInteger&gt;();</span>
+<span class="fc" id="L81">        var column = new ArrayList&lt;&gt;(newton);</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">        for (int i = 0; i &lt; points + model.order(); i++) {</span>
+<span class="fc" id="L83">            values.add(column.getFirst());</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">            for (int j = 0; j + 1 &lt; column.size(); j++)</span>
+<span class="fc" id="L85">                column.set(j, work.add(column.get(j), column.get(j + 1)));</span>
+        }
+<span class="fc bfc" id="L87" title="All 2 branches covered.">        if (!values.subList(0, model.order()).equals(initial)) return false;</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">        for (int t = 0; t &lt; points; t++) {</span>
+<span class="fc" id="L89">            var window = values.subList(t, t + model.order() + 1);</span>
+<span class="fc bfc" id="L90" title="All 2 branches covered.">            if (weightedSum(model, first + t, parameter, window, work).signum() != 0) return false;</span>
+        }
+<span class="fc" id="L92">        return true;</span>
+    }
+
+    private static BigInteger weightedSum(PolynomialRecurrences.Model model, int index, BigInteger parameter,
+                                          List&lt;BigInteger&gt; window, RecurrenceWork work) {
+<span class="fc" id="L97">        BigInteger sum = ZERO;</span>
+<span class="fc bfc" id="L98" title="All 2 branches covered.">        for (int lag = 0; lag &lt; window.size(); lag++) {</span>
+<span class="fc" id="L99">            var coefficient = model.polynomial(lag, index, parameter, work);</span>
+<span class="fc" id="L100">            sum = work.add(sum, work.multiply(coefficient, window.get(lag)));</span>
+        }
+<span class="fc" id="L102">        return sum;</span>
+    }
+
+    private static String horner(List&lt;BigInteger&gt; newton, int first, RecurrenceWork work) {
+        // Multiply the Newton form by degree! and convert the falling factorials to ordinary powers.
+<span class="fc" id="L107">        var powers = List.of(newton.getLast());</span>
+<span class="fc" id="L108">        BigInteger denominator = ONE;</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">        for (int k = newton.size() - 2; k &gt;= 0; k--) {</span>
+<span class="fc" id="L110">            denominator = work.multiply(denominator, BigInteger.valueOf(k + 1L));</span>
+<span class="fc" id="L111">            var next = new ArrayList&lt;&gt;(Collections.nCopies(powers.size() + 1, ZERO));</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">            for (int i = 0; i &lt; powers.size(); i++) {</span>
+<span class="fc" id="L113">                next.set(i, work.add(next.get(i), work.multiply(powers.get(i), BigInteger.valueOf(-k))));</span>
+<span class="fc" id="L114">                next.set(i + 1, powers.get(i));</span>
+            }
+<span class="fc" id="L116">            next.set(0, work.add(next.getFirst(), work.multiply(denominator, newton.get(k))));</span>
+<span class="fc" id="L117">            powers = next;</span>
+        }
+<span class="fc" id="L119">        BigInteger common = denominator;</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">        for (var c : powers) common = work.gcd(common, c);</span>
+<span class="fc" id="L121">        var code = new StringBuilder(&quot;#offset &quot;).append(first).append('\n');</span>
+<span class="fc" id="L122">        int degree = powers.size() - 1;</span>
+<span class="fc" id="L123">        var leading = powers.getLast().divide(common);</span>
+<span class="fc bfc" id="L124" title="All 2 branches covered.">        if (degree == 0) {</span>
+<span class="fc" id="L125">            emit(code, &quot;mov&quot;, 0, leading);</span>
+<span class="fc" id="L126">            return code.toString();</span>
+        }
+<span class="pc bpc" id="L128" title="1 of 2 branches missed.">        if (first != 0) emit(code, &quot;sub&quot;, 0, first);</span>
+<span class="pc bpc" id="L129" title="1 of 2 branches missed.">        if (degree == 1) {</span>
+<span class="fc" id="L130">            emit(code, &quot;mul&quot;, 0, leading);</span>
+        } else {
+<span class="nc" id="L132">            emit(code, &quot;mov&quot;, 1, leading);</span>
+<span class="nc bnc" id="L133" title="All 2 branches missed.">            for (int i = degree - 1; i &gt; 0; i--) {</span>
+<span class="nc" id="L134">                emit(code, &quot;mul&quot;, 1, &quot;$0&quot;);</span>
+<span class="nc bnc" id="L135" title="All 2 branches missed.">                if (powers.get(i).signum() != 0) emit(code, &quot;add&quot;, 1, powers.get(i).divide(common));</span>
+            }
+            // This is the last use of the local index: form the product in the output register.
+<span class="nc" id="L138">            emit(code, &quot;mul&quot;, 0, &quot;$1&quot;);</span>
+        }
+<span class="pc bpc" id="L140" title="1 of 2 branches missed.">        if (powers.getFirst().signum() != 0) emit(code, &quot;add&quot;, 0, powers.getFirst().divide(common));</span>
+        // The integer Newton coefficients prove integrality of the final quotient at every local index.
+<span class="fc" id="L142">        denominator = denominator.divide(common);</span>
+<span class="pc bpc" id="L143" title="1 of 2 branches missed.">        if (!denominator.equals(ONE)) emit(code, &quot;div&quot;, 0, denominator);</span>
+<span class="fc" id="L144">        return code.toString();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

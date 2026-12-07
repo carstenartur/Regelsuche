@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>DelayedLinearRecurrences.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.sequence</a> &gt; <span class="el_source">DelayedLinearRecurrences.java</span></div><h1>DelayedLinearRecurrences.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.sequence;
+
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+/** Constant-coefficient integer laws that may begin after a finite transient. */
+public final class DelayedLinearRecurrences {
+    private static final int PRIME = 1_000_000_007;
+<span class="fc" id="L11">    private static final BigInteger MODULUS = BigInteger.valueOf(PRIME);</span>
+
+    private DelayedLinearRecurrences() {}
+
+    /**
+     * For indices n at or beyond firstPredictedIndex, a(n) is the sum of
+     * coefficients[j] * a(n-j-1). Empty coefficients denote the zero sequence from that index on.
+     * This finite-data hypothesis is conditional on the law continuing beyond the observations.
+     */
+    public record Relation(long firstPredictedIndex, List&lt;BigInteger&gt; coefficients) {
+<span class="fc" id="L21">        public Relation { coefficients = List.copyOf(coefficients); }</span>
+    }
+
+    static List&lt;SequenceGenerators.Law&gt; learn(int firstIndex, List&lt;BigInteger&gt; training,
+            SequenceGenerators.Limits limits, GeneratorBudget budget) {
+<span class="fc" id="L26">        var connection = fit(training, limits.maximumLinearComplexity(), budget);</span>
+<span class="pc bpc" id="L27" title="1 of 4 branches missed.">        if (connection == null || 2 * (connection.length - 1) &gt; training.size()) return List.of();</span>
+<span class="fc" id="L28">        var coefficients = new ArrayList&lt;BigInteger&gt;();</span>
+<span class="fc" id="L29">        int order = connection.length - 1;</span>
+<span class="pc bpc" id="L30" title="2 of 4 branches missed.">        while (order &gt; 0 &amp;&amp; connection[order] == 0) order--;</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">        for (int lag = 1; lag &lt;= order; lag++) {</span>
+<span class="fc" id="L32">            long residue = connection[lag];</span>
+<span class="fc bfc" id="L33" title="All 2 branches covered.">            long value = residue &gt; PRIME / 2 ? PRIME - residue : -residue;</span>
+<span class="pc bpc" id="L34" title="1 of 2 branches missed.">            if (Math.abs(value) &gt; limits.maximumLinearCoefficient()) return List.of();</span>
+<span class="fc" id="L35">            coefficients.add(budget.check(BigInteger.valueOf(value)));</span>
+        }
+        // An unlucky modular image can propose a spurious law. Replay every training window
+        // over the integers and reject it if it fails past the modular complexity.
+<span class="fc" id="L39">        int onset = order;</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">        for (int n = order; n &lt; training.size(); n++) {</span>
+<span class="pc bpc" id="L41" title="1 of 2 branches missed.">            if (!next(coefficients, training, n, budget).equals(training.get(n))) {</span>
+<span class="nc bnc" id="L42" title="All 2 branches missed.">                if (n &gt;= connection.length - 1) return List.of();</span>
+<span class="nc" id="L43">                onset = n + 1;</span>
+            }
+        }
+<span class="fc" id="L46">        var relation = new Relation((long) firstIndex + onset, coefficients);</span>
+<span class="fc" id="L47">        var tail = List.copyOf(training.subList(training.size() - order, training.size()));</span>
+<span class="fc" id="L48">        return List.of(new Candidate(relation, (long) firstIndex + training.size(), tail));</span>
+    }
+
+    /** Berlekamp–Massey in a prime field. Linear complexity is nondecreasing. */
+    private static long[] fit(List&lt;BigInteger&gt; sample, int maximumOrder, GeneratorBudget budget) {
+<span class="fc" id="L53">        budget.buffer(sample.size());</span>
+<span class="fc" id="L54">        int[] residues = new int[sample.size()];</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">        for (int n = 0; n &lt; sample.size(); n++) {</span>
+<span class="fc" id="L56">            budget.spend(1L + (sample.get(n).bitLength() &gt;&gt;&gt; 6));</span>
+<span class="fc" id="L57">            residues[n] = sample.get(n).mod(MODULUS).intValue();</span>
+        }
+<span class="fc" id="L59">        budget.buffer(2L * (maximumOrder + 1));</span>
+<span class="fc" id="L60">        long[] connection = new long[maximumOrder + 1];</span>
+<span class="fc" id="L61">        long[] previous = new long[maximumOrder + 1];</span>
+<span class="fc" id="L62">        connection[0] = previous[0] = 1;</span>
+<span class="fc" id="L63">        int order = 0;</span>
+<span class="fc" id="L64">        int shift = 1;</span>
+<span class="fc" id="L65">        long inverseDiscrepancy = 1;</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">        for (int n = 0; n &lt; residues.length; n++, shift++) {</span>
+<span class="fc" id="L67">            budget.spend(order + 1L);</span>
+<span class="fc" id="L68">            long delta = residues[n];</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">            for (int lag = 1; lag &lt;= order; lag++) {</span>
+<span class="fc" id="L70">                delta = (delta + connection[lag] * residues[n - lag]) % PRIME;</span>
+            }
+<span class="fc bfc" id="L72" title="All 2 branches covered.">            if (delta == 0) continue;</span>
+<span class="fc bfc" id="L73" title="All 2 branches covered.">            boolean grow = 2 * order &lt;= n;</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">            int newOrder = grow ? n + 1 - order : order;</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">            if (newOrder &gt; maximumOrder) return null;</span>
+<span class="fc" id="L76">            budget.spend(newOrder + 1L);</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">            var saved = grow ? connection.clone() : null;</span>
+<span class="fc" id="L78">            long scale = delta * inverseDiscrepancy % PRIME;</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">            for (int j = shift; j &lt;= newOrder; j++) {</span>
+<span class="fc" id="L80">                long change = scale * previous[j - shift] % PRIME;</span>
+<span class="fc" id="L81">                connection[j] = (connection[j] + PRIME - change) % PRIME;</span>
+            }
+<span class="fc bfc" id="L83" title="All 2 branches covered.">            if (grow) {</span>
+                // Inversion by Fermat's theorem costs at most 60 fixed-width modular products.
+<span class="fc" id="L85">                budget.spend(maximumOrder + 61L);</span>
+<span class="fc" id="L86">                previous = saved;</span>
+<span class="fc" id="L87">                inverseDiscrepancy = inverse(delta);</span>
+<span class="fc" id="L88">                order = newOrder;</span>
+<span class="fc" id="L89">                shift = 0;</span>
+            }
+        }
+<span class="fc" id="L92">        return Arrays.copyOf(connection, order + 1);</span>
+    }
+
+    private static long inverse(long value) {
+<span class="fc" id="L96">        long result = 1;</span>
+<span class="fc bfc" id="L97" title="All 2 branches covered.">        for (int exponent = PRIME - 2; exponent &gt; 0; exponent &gt;&gt;&gt;= 1) {</span>
+<span class="fc bfc" id="L98" title="All 2 branches covered.">            if ((exponent &amp; 1) != 0) result = result * value % PRIME;</span>
+<span class="fc" id="L99">            value = value * value % PRIME;</span>
+        }
+<span class="fc" id="L101">        return result;</span>
+    }
+
+    private static BigInteger next(List&lt;BigInteger&gt; weights, List&lt;BigInteger&gt; history, int end,
+            GeneratorBudget budget) {
+<span class="fc" id="L106">        budget.spend(1);</span>
+<span class="fc" id="L107">        BigInteger sum = BigInteger.ZERO;</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">        for (int j = 0; j &lt; weights.size(); j++) {</span>
+<span class="fc" id="L109">            BigInteger input = history.get(end - 1 - j);</span>
+<span class="fc" id="L110">            budget.spend(1L + (input.bitLength() &gt;&gt;&gt; 6));</span>
+<span class="fc" id="L111">            BigInteger product = budget.check(input.multiply(weights.get(j)));</span>
+<span class="fc" id="L112">            sum = budget.check(sum.add(product));</span>
+        }
+<span class="fc" id="L114">        return sum;</span>
+    }
+
+<span class="fc" id="L117">    record Candidate(Relation relation, long trainingEnd, List&lt;BigInteger&gt; tail) implements SequenceGenerators.Law {</span>
+<span class="nc" id="L118">        @Override public SequenceGenerators.Family family() { return SequenceGenerators.Family.DELAYED_LINEAR; }</span>
+
+        @Override public String description() {
+<span class="nc" id="L121">            return &quot;integer recurrence from index &quot; + relation.firstPredictedIndex() + &quot;, newest lag first &quot;</span>
+<span class="nc" id="L122">                    + relation.coefficients();</span>
+        }
+
+        @Override public List&lt;BigInteger&gt; generate(long start, int count, BigInteger previous, GeneratorBudget budget) {
+<span class="fc" id="L126">            long skip = start - trainingEnd;</span>
+<span class="fc" id="L127">            long steps = skip + count;</span>
+<span class="fc" id="L128">            budget.buffer(steps);</span>
+            // Only the rolling window and requested output are retained, independent of the transient.
+<span class="fc" id="L130">            var window = new ArrayList&lt;&gt;(tail);</span>
+<span class="fc" id="L131">            var output = new ArrayList&lt;BigInteger&gt;(count);</span>
+<span class="fc bfc" id="L132" title="All 2 branches covered.">            for (long i = 0; i &lt; steps; i++) {</span>
+<span class="fc" id="L133">                BigInteger value = next(relation.coefficients(), window, window.size(), budget);</span>
+<span class="pc bpc" id="L134" title="1 of 2 branches missed.">                if (!window.isEmpty()) {</span>
+<span class="fc" id="L135">                    window.removeFirst();</span>
+<span class="fc" id="L136">                    window.add(value);</span>
+                }
+<span class="pc bpc" id="L138" title="1 of 2 branches missed.">                if (i &gt;= skip) output.add(value);</span>
+            }
+<span class="fc" id="L140">            return output;</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

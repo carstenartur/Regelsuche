@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>StepDifferenceProducts.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.sequence</a> &gt; <span class="el_source">StepDifferenceProducts.java</span></div><h1>StepDifferenceProducts.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.sequence;
+
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
+
+/** Exact search for products of commuting lag differences with bounded degree. */
+final class StepDifferenceProducts {
+    private static final int MAX_FACTORS = 4;
+    private static final int MAX_STEP = 12;
+    private static final int MAX_TOTAL = 16;
+    private static final int MIN_CHECKS = 6;
+
+    private StepDifferenceProducts() {}
+
+    static List&lt;SequenceGenerators.Law&gt; learn(int first, List&lt;BigInteger&gt; training, GeneratorBudget budget) {
+<span class="nc" id="L17">        int middle = training.size() / 2;</span>
+<span class="nc bnc" id="L18" title="All 4 branches missed.">        if (!active(training.subList(0, middle)) || !active(training.subList(middle, training.size()))) return List.of();</span>
+<span class="nc" id="L19">        var models = new ArrayList&lt;SequenceGenerators.Law&gt;();</span>
+<span class="nc" id="L20">        var search = new Search(first, training, budget, models);</span>
+<span class="nc" id="L21">        search.extend(training, new ArrayList&lt;&gt;(), 1);</span>
+<span class="nc" id="L22">        return models;</span>
+    }
+
+    private static boolean active(List&lt;BigInteger&gt; half) {
+<span class="nc bnc" id="L26" title="All 4 branches missed.">        return half.stream().filter(value -&gt; value.signum() != 0).limit(2).count() == 2;</span>
+    }
+
+<span class="nc" id="L29">    private record Search(int first, List&lt;BigInteger&gt; training, GeneratorBudget budget, List&lt;SequenceGenerators.Law&gt; models) {</span>
+        void extend(List&lt;BigInteger&gt; row, ArrayList&lt;Integer&gt; factors, int smallest) {
+<span class="nc" id="L31">            int degree = training.size() - row.size();</span>
+<span class="nc" id="L32">            int twoCycles = Math.min(MAX_STEP, training.size() / 2);</span>
+<span class="nc" id="L33">            int limit = Math.min(twoCycles, Math.min(MAX_TOTAL - degree, row.size() - MIN_CHECKS));</span>
+<span class="nc bnc" id="L34" title="All 2 branches missed.">            for (int step = smallest; step &lt;= limit; step++) {</span>
+<span class="nc" id="L35">                var reduced = difference(row, step, budget);</span>
+<span class="nc" id="L36">                factors.add(step);</span>
+<span class="nc bnc" id="L37" title="All 2 branches missed.">                if (reduced.stream().allMatch(BigInteger.ZERO::equals)) {</span>
+                    // Any further factor would yield the same extension already fixed by this recurrence.
+<span class="nc" id="L39">                    int order = degree + step;</span>
+<span class="nc" id="L40">                    models.add(new Product((long) first + training.size(), List.copyOf(factors),</span>
+<span class="nc" id="L41">                            weights(factors), List.copyOf(training.subList(training.size() - order, training.size()))));</span>
+<span class="nc bnc" id="L42" title="All 2 branches missed.">                } else if (factors.size() &lt; MAX_FACTORS) {</span>
+<span class="nc" id="L43">                    extend(reduced, factors, step);</span>
+                }
+<span class="nc" id="L45">                factors.removeLast();</span>
+            }
+<span class="nc" id="L47">        }</span>
+    }
+
+    private static List&lt;BigInteger&gt; difference(List&lt;BigInteger&gt; row, int step, GeneratorBudget budget) {
+<span class="nc" id="L51">        budget.buffer(row.size() - step);</span>
+<span class="nc" id="L52">        var result = new ArrayList&lt;BigInteger&gt;(row.size() - step);</span>
+<span class="nc bnc" id="L53" title="All 2 branches missed.">        for (int i = step; i &lt; row.size(); i++) result.add(budget.check(row.get(i).subtract(row.get(i - step))));</span>
+<span class="nc" id="L54">        return result;</span>
+    }
+
+    // The constant term of the product is 1. Negate its lag coefficients to advance the sequence.
+    private static List&lt;BigInteger&gt; weights(List&lt;Integer&gt; factors) {
+<span class="nc" id="L59">        int order = factors.stream().mapToInt(Integer::intValue).sum();</span>
+<span class="nc" id="L60">        int[] coefficients = new int[order + 1];</span>
+<span class="nc" id="L61">        coefficients[0] = 1;</span>
+<span class="nc bnc" id="L62" title="All 2 branches missed.">        for (int step : factors) {</span>
+<span class="nc bnc" id="L63" title="All 2 branches missed.">            for (int i = order; i &gt;= step; i--) coefficients[i] -= coefficients[i - step];</span>
+<span class="nc" id="L64">        }</span>
+<span class="nc" id="L65">        var result = new ArrayList&lt;BigInteger&gt;(order);</span>
+<span class="nc bnc" id="L66" title="All 2 branches missed.">        for (int i = 1; i &lt;= order; i++) result.add(BigInteger.valueOf(-coefficients[i]));</span>
+<span class="nc" id="L67">        return List.copyOf(result);</span>
+    }
+
+<span class="nc" id="L70">    record Product(long next, List&lt;Integer&gt; steps, List&lt;BigInteger&gt; weights, List&lt;BigInteger&gt; seeds)</span>
+            implements SequenceGenerators.Law {
+<span class="nc" id="L72">        public SequenceGenerators.Family family() { return SequenceGenerators.Family.STEP_DIFFERENCE_PRODUCT; }</span>
+<span class="nc" id="L73">        public String description() { return &quot;lag differences &quot; + steps; }</span>
+
+        public List&lt;BigInteger&gt; generate(long start, int count, BigInteger previous, GeneratorBudget budget) {
+<span class="nc" id="L76">            var window = new ArrayList&lt;&gt;(seeds);</span>
+<span class="nc" id="L77">            var terms = new ArrayList&lt;BigInteger&gt;(count);</span>
+<span class="nc bnc" id="L78" title="All 2 branches missed.">            for (long i = next; i &lt; start + count; i++) {</span>
+<span class="nc" id="L79">                BigInteger value = BigInteger.ZERO;</span>
+<span class="nc bnc" id="L80" title="All 2 branches missed.">                for (int lag = 0; lag &lt; weights.size(); lag++) {</span>
+<span class="nc" id="L81">                    var product = budget.check(weights.get(lag).multiply(window.get(window.size() - lag - 1)));</span>
+<span class="nc" id="L82">                    value = budget.check(value.add(product));</span>
+                }
+<span class="nc" id="L84">                window.removeFirst();</span>
+<span class="nc" id="L85">                window.add(value);</span>
+<span class="nc bnc" id="L86" title="All 2 branches missed.">                if (i &gt;= start) terms.add(value);</span>
+            }
+<span class="nc" id="L88">            return terms;</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

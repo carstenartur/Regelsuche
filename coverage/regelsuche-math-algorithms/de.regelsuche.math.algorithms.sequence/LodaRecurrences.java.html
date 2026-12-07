@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>LodaRecurrences.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.sequence</a> &gt; <span class="el_source">LodaRecurrences.java</span></div><h1>LodaRecurrences.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.sequence;
+
+import java.math.BigInteger;
+import java.util.List;
+import java.util.Objects;
+
+/** Compiles a learned polynomial recurrence with integer initial conditions to a standalone LODA program. */
+public final class LodaRecurrences {
+    private LodaRecurrences() {}
+
+    /** FEWEST_INSTRUCTIONS may use a binomial primitive, whose native timing depends on the interpreter. */
+<span class="fc" id="L12">    public enum PolynomialEncoding { FEWEST_INSTRUCTIONS, HORNER }</span>
+
+    public static String export(PolynomialRecurrences.Model model, int first, BigInteger parameter,
+                                List&lt;BigInteger&gt; initial) {
+<span class="fc" id="L16">        return export(model, first, parameter, initial, PolynomialEncoding.FEWEST_INSTRUCTIONS);</span>
+    }
+
+    public static String export(PolynomialRecurrences.Model model, int first, BigInteger parameter,
+                                List&lt;BigInteger&gt; initial, PolynomialEncoding encoding) {
+<span class="fc" id="L21">        Objects.requireNonNull(encoding);</span>
+<span class="fc" id="L22">        Objects.requireNonNull(model);</span>
+<span class="fc" id="L23">        Objects.requireNonNull(parameter);</span>
+<span class="fc" id="L24">        initial = List.copyOf(initial);</span>
+<span class="fc" id="L25">        int order = model.order();</span>
+<span class="fc bfc" id="L26" title="All 2 branches covered.">        if (initial.size() != order) throw new IllegalArgumentException(&quot;one initial value required per lag&quot;);</span>
+<span class="fc" id="L27">        var polynomial = LodaPolynomialExport.prove(model, first, parameter, initial, encoding);</span>
+<span class="fc bfc" id="L28" title="All 2 branches covered.">        if (polynomial.isPresent()) return polynomial.orElseThrow();</span>
+<span class="fc" id="L29">        var output = new StringBuilder(&quot;#offset &quot;).append(first).append('\n');</span>
+        // $0 is the requested index, $1 the output, $2 the window index, $3 a coefficient, $4 a scratch cell.
+<span class="fc bfc" id="L31" title="All 2 branches covered.">        if (first != 0) emit(output, &quot;sub&quot;, 0, first);</span>
+<span class="fc" id="L32">        emit(output, &quot;mov&quot;, 1, initial.getLast());</span>
+<span class="fc bfc" id="L33" title="All 2 branches covered.">        for (int i = 0; i &lt; order; i++) {</span>
+<span class="fc" id="L34">            emit(output, &quot;mov&quot;, 5 + i, initial.get(i));</span>
+<span class="fc bfc" id="L35" title="All 2 branches covered.">            if (initial.get(i).equals(initial.getLast())) continue;</span>
+<span class="fc" id="L36">            emit(output, &quot;mov&quot;, 4, &quot;$0&quot;);</span>
+<span class="fc" id="L37">            emit(output, &quot;equ&quot;, 4, i);</span>
+<span class="fc" id="L38">            emit(output, &quot;mul&quot;, 4, initial.get(i).subtract(initial.getLast()));</span>
+<span class="fc" id="L39">            emit(output, &quot;add&quot;, 1, &quot;$4&quot;);</span>
+        }
+<span class="fc bfc" id="L41" title="All 2 branches covered.">        if (first != 0) emit(output, &quot;mov&quot;, 2, first);</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        if (order &gt; 1) emit(output, &quot;sub&quot;, 0, order - 1);</span>
+<span class="fc" id="L43">        output.append(&quot;lpb $0\n&quot;);</span>
+<span class="fc" id="L44">        emit(output, &quot;sub&quot;, 0, 1);</span>
+<span class="fc" id="L45">        emit(output, &quot;mov&quot;, 1, 0);</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">        for (int i = 0; i &lt; order; i++) {</span>
+<span class="fc" id="L47">            coefficient(output, model, i, parameter, true);</span>
+<span class="fc" id="L48">            emit(output, &quot;mul&quot;, 3, &quot;$&quot; + (5 + i));</span>
+<span class="fc" id="L49">            emit(output, &quot;add&quot;, 1, &quot;$3&quot;);</span>
+        }
+<span class="fc" id="L51">        coefficient(output, model, order, parameter, false);</span>
+        // loda-cpp evaluates a final loop iteration and rolls it back when the counter stops decreasing.
+        // In that trial $0 is negative after sub. A divisor of one keeps a later undefined term from
+        // rejecting the last requested, defined term. Every committed iteration retains its actual divisor.
+<span class="fc" id="L55">        emit(output, &quot;mov&quot;, 4, &quot;$0&quot;);</span>
+<span class="fc" id="L56">        emit(output, &quot;geq&quot;, 4, 0);</span>
+<span class="fc" id="L57">        emit(output, &quot;mul&quot;, 3, &quot;$4&quot;);</span>
+<span class="fc" id="L58">        emit(output, &quot;equ&quot;, 4, 0);</span>
+<span class="fc" id="L59">        emit(output, &quot;add&quot;, 3, &quot;$4&quot;);</span>
+        // LODA division truncates. Reject singular and non-integral steps before a truncation can propagate.
+<span class="fc" id="L61">        emit(output, &quot;mov&quot;, 4, &quot;$1&quot;);</span>
+<span class="fc" id="L62">        emit(output, &quot;mod&quot;, 4, &quot;$3&quot;);</span>
+<span class="fc" id="L63">        emit(output, &quot;equ&quot;, 4, 0);</span>
+<span class="fc" id="L64">        emit(output, &quot;div&quot;, 1, &quot;$4&quot;);</span>
+<span class="fc" id="L65">        emit(output, &quot;div&quot;, 1, &quot;$3&quot;);</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">        for (int i = 0; i + 1 &lt; order; i++) emit(output, &quot;mov&quot;, 5 + i, &quot;$&quot; + (6 + i));</span>
+<span class="fc" id="L67">        emit(output, &quot;mov&quot;, 4 + order, &quot;$1&quot;);</span>
+<span class="fc" id="L68">        emit(output, &quot;add&quot;, 2, 1);</span>
+<span class="fc" id="L69">        output.append(&quot;lpe\nmov $0,$1\n&quot;);</span>
+<span class="fc" id="L70">        return output.toString();</span>
+    }
+
+    private static void coefficient(StringBuilder output, PolynomialRecurrences.Model model, int lag,
+                                    BigInteger parameter, boolean negate) {
+<span class="fc bfc" id="L75" title="All 2 branches covered.">        for (int i = model.indexDegree(); i &gt;= 0; i--) {</span>
+<span class="fc" id="L76">            BigInteger value = BigInteger.ZERO;</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">            for (int j = model.parameterDegree(); j &gt;= 0; j--) {</span>
+<span class="fc" id="L78">                value = value.multiply(parameter).add(model.coefficient(lag, i, j));</span>
+            }
+<span class="fc bfc" id="L80" title="All 2 branches covered.">            if (negate) value = value.negate();</span>
+<span class="fc bfc" id="L81" title="All 2 branches covered.">            if (i == model.indexDegree()) emit(output, &quot;mov&quot;, 3, value);</span>
+            else {
+<span class="fc" id="L83">                emit(output, &quot;mul&quot;, 3, &quot;$2&quot;);</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">                if (value.signum() != 0) emit(output, &quot;add&quot;, 3, value);</span>
+            }
+        }
+<span class="fc" id="L87">    }</span>
+
+    static void emit(StringBuilder out, String operation, int destination, Object operand) {
+<span class="fc" id="L90">        out.append(operation).append(&quot; $&quot;).append(destination).append(',').append(operand).append('\n');</span>
+<span class="fc" id="L91">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

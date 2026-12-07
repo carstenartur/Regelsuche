@@ -1,0 +1,41 @@
+{
+  "selection": {
+    "catalogue_size": 402424,
+    "prior_tm": 10000,
+    "prior_loda": 512,
+    "prior_documented": 77,
+    "excluded_ids_in_catalogue": 10549,
+    "selection": {
+      "examined": 1046,
+      "insufficient_or_inactive": 488,
+      "previous_affine_window": 46,
+      "within_panel_affine_window": 0,
+      "included": 512
+    },
+    "hashes": {
+      "inputs.tsv": "13fc2663709050246d3a8108d9b5bf73f02d61f54e74b1db0347bfb973f6383f",
+      "answers.tsv": "5053837bf11990e8dcca9247b93369a5c14c1e459c81acdc7151aa87cf0c7b4b",
+      "manifest.tsv": "9e42c3231092940840faca2aeb9565b8b1bf16fdee243c2602ca06827ceddc18"
+    }
+  },
+  "forecasts_sha256": "8f7c80ff740f3f734f7b765a67460f4f4c64047d8f9d3bba6b5ede74b9daf285",
+  "counts": {
+    "interleaved": {
+      "abstain": 498,
+      "correct": 13,
+      "wrong": 1
+    },
+    "delayed": {
+      "abstain": 487,
+      "correct": 23,
+      "wrong": 2
+    }
+  },
+  "paired": {
+    "abstain_to_abstain": 487,
+    "abstain_to_correct": 10,
+    "abstain_to_wrong": 1,
+    "correct_to_correct": 13,
+    "wrong_to_wrong": 1
+  }
+}

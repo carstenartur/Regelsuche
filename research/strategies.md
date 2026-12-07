@@ -1585,7 +1585,7 @@ Der [Replay-Vergleich](franel-binomial-powers.md#aufwand-der-zertifikatsprüfung
 - **Befund.** Auf den 34 neuen 14er-Präfixen steigt die Zahl vollständiger Sechserprognosen von zwei auf neun, mit je einer Fehlprognose. Bei acht längeren Präfixen steigt sie von eins auf vier. [Versuch und SDK-Beispiel](sequence-generators/README.md)
 - **Folgerung.** Die hinzugekommenen Prognosen konzentrieren sich auf arithmetische Mengen und Produktdarstellungen. Bei den 14 auswertbaren zufällig ausgewählten OEIS-Einträgen blieb die Treffermenge gleich.
 
-- [`SequenceGenerators.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/SequenceGenerators.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/SequenceGenerators.java | public final class SequenceGenerators { -->
+- [`SequenceGenerators.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/SequenceGenerators.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/SequenceGenerators.java | public final class SequenceGenerators { -->
 
 ## Die nächste Beobachtung für konkurrierende Folgengesetze wählen
 
@@ -1595,3 +1595,35 @@ Der [Replay-Vergleich](franel-binomial-powers.md#aufwand-der-zertifikatsprüfung
 - **Folgerung.** Eine Messung mit fehlender Kandidatenprognose erhält keine künstlich günstige Gruppenbewertung.
 
 - [`SequenceMeasurementPlanning.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/SequenceMeasurementPlanning.java#L21) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/SequenceMeasurementPlanning.java | public final class SequenceMeasurementPlanning { -->
+
+## Produkte von Schrittdifferenzen
+
+- **Hypothese.** Mehrere feste Schrittweiten können eine Folge durch wiederholte Differenzen annullieren. Strukturierte Rekurrenzen mit solchen Faktoren können über die bisherige Ordnung acht hinausreichen.
+- **Umsetzungsstand.** Im Java-SDK prüft `withStepDifferenceProducts()` bis zu vier Faktoren mit exakten ganzzahligen Differenzen und separatem Bestätigungsblock. Ein Konflikt bestehender Kandidaten hat Vorrang. Die zusätzliche Familie darf nur einstimmig prognostizieren.
+- **Befund.** Auf TM-OEIS entstehen 203 zusätzliche vollständige Zehnerprognosen und 49 neue Fehler. Bei 10.000 Zufallsbitfolgen werden zwei weitere Prognosen falsch. Auf dem bekannten 512er-Panel kommen fünf Treffer und zwei Fehler hinzu, auf 128 vorab neu ausgewählten Einträgen ein Treffer bei A226096. [Vergleich, Fehler, Auswahl und Verfahren](tm-oeis/step-products/README.md)
+- **Folgerung.** Die strukturierte Suche erfasst unter anderem reale in Restklassen quadratische Folgen. Wegen der zusätzlichen Fehler und der wenigen neuen Treffer auf frischen Daten ist sie eine ausdrückliche Option.
+
+- [`StepDifferenceProducts.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/StepDifferenceProducts.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/StepDifferenceProducts.java | final class StepDifferenceProducts { -->
+
+## Lineare Folgengesetze mit endlichem Vorspann
+
+- **Hypothese.** Ein fester linearer Zusammenhang kann erst nach einigen Anfangswerten gelten. Ein verspäteter Beginn lässt sich aus einem Präfix schätzen und an zurückgehaltenen Folgengliedern prüfen.
+- **Umsetzungsstand.** Das Discovery-SDK liefert ganzzahlige Gewichte und den absoluten Beginn der Gültigkeit. Der Produktpfad prüft jede modulare Hypothese exakt und verwendet sie bei fehlender etablierter Prognose. Standardmäßig sind mindestens 20 Anpassungs- und fünf Bestätigungswerte erforderlich.
+- **Befund.** Bei 25 beobachteten und zehn unbekannten Werten steigt die Zahl vollständig richtiger Prognosen unter 10.000 TM-OEIS-Folgen von 1.764 auf 2.414, die Zahl falscher von 112 auf 155. Die 10.000 zufälligen Bitkontrollen bleiben bei null Treffern und drei falschen Prognosen. [Vollständige Zähler, Kontrollversuche und beide Profile](tm-oeis/delayed-recurrences.md).
+- **Unabhängiger Transfer.** Auf 512 vorab ausgewählten weiteren OEIS-Einträgen steigt die Zahl exakter Zehnerprognosen von 13 auf 23. Aus elf bisherigen Enthaltungen werden zehn Treffer und ein Fehler. [Auswahl, Fehler und alle Fälle](tm-oeis/independent-panel/README.md)
+- **Folgerung.** Ein endlicher Vorspann erklärt zusätzliche Treffer. Bei kurzer Beobachtung nimmt auch die Fehlerzahl auf Zufallsdaten zu. Das Kurzprofil erfordert eine bewusste Auswahl.
+
+- [`DelayedLinearRecurrences.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/DelayedLinearRecurrences.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/DelayedLinearRecurrences.java | public final class DelayedLinearRecurrences { -->
+
+## Restklassenprognosen und ausführbare LODA-Programme
+
+- **Hypothese.** Eine Folge, deren Teilfolgen modulo einer kleinen Periode einfache Gesetze haben, lässt sich aus dem Präfix auf neue Indizes fortsetzen.
+- **Umsetzungsstand.** Das SDK prüft Polynome und affine Schritte pro Restklasse. Ausführbare polynomiale Rekurrenzen und Restklassenmodelle lassen sich nach LODA übersetzen und mit dem Originalinterpreter prüfen. Besteht jede Restklasse aus einem konstanten Wert oder einer affinen Involution, belegt die Rückkehr zum Anfangswert eine vollständige Periode. Der Export prüft darauf eine affine Projektion modulo der Wertespanne und eine beschränkte Stellenwertdarstellung.
+- **Befund.** Auf allen 10.000 TM-OEIS-Folgen steigt die Zahl exakter Zehnerprognosen aus 25 Beobachtungen von 1.204 auf 1.764, die Zahl falscher von 102 auf 112. Zwei von sechs exportierten Programmen aus einer separaten neueren OEIS-Stichprobe erfüllen die veröffentlichten Identitäten und bestehen jeweils 1.000 unabhängige Werte. [Protokoll, Ergebnisse und Gegenbeispiele](tm-oeis/README.md)
+- **Folgerung.** Mehrstufige Gegenprüfungen sind für LODA entscheidend. Zwei Treffer am kurzen Eintrag aus der älteren Stichprobe scheiterten am 62. beziehungsweise 2.146. Glied. Ein eigener Äquivalenznachweis beim Export ersetzt die A400618-Rekurrenz durch ein Binomialprogramm mit sieben statt 34 Anweisungen. Für die ersten 1.000 Indizes sinkt die Summe der nativen Schritte von 11.998.024 auf 7.000. Das wählbare Horner-Programm benötigt acht Anweisungen und lief über 10.000 Eingaben im Median von fünf Messpaaren schneller (8,520 ms gegenüber 10,360 ms). [SDK- und Interpretervergleich](tm-oeis/README.md#nachgewiesene-polynomdarstellung-beim-sdk-export)
+
+Für A401353 erzeugt dieselbe gelernte Fortsetzung aus 25 Werten ein Programm mit sechs statt 31 Anweisungen. Für die ersten 1.000 Indizes sinkt die native Schrittzahl von 37.000 auf 6.000. Auf 141 exportierbaren periodischen Präfixen des TM-OEIS-Korpus sanken die nativen Schritte von 278.792 auf 38.349. Beide Exporte stimmten an allen 11.540 geprüften Indizes miteinander und bei 132 Folgen vollständig mit den Katalogwerten überein. [Periodennachweis und Vergleich](tm-oeis/README.md#vollständige-perioden-beim-sdk-export)
+
+- [`InterleavedSequences.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/InterleavedSequences.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/InterleavedSequences.java | final class InterleavedSequences { -->
+- [`PeriodicLodaExport.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/PeriodicLodaExport.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/PeriodicLodaExport.java | final class PeriodicLodaExport { -->
+- [`LodaBinomialExport.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/LodaBinomialExport.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/LodaBinomialExport.java | final class LodaBinomialExport { -->

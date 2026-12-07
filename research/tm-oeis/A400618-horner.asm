@@ -1,0 +1,9 @@
+#offset 0
+mov $1,16
+mul $1,$0
+add $1,24
+mul $1,$0
+add $1,20
+mul $0,$1
+add $0,3
+div $0,3

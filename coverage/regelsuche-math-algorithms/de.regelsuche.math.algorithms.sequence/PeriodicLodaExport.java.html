@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>PeriodicLodaExport.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.sequence</a> &gt; <span class="el_source">PeriodicLodaExport.java</span></div><h1>PeriodicLodaExport.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.sequence;
+
+import static de.regelsuche.math.algorithms.sequence.LodaRecurrences.emit;
+
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+
+/** Straight-line encodings of a complete period certified by the source law. */
+final class PeriodicLodaExport {
+    private static final int MAX_PERIOD = 8;
+    private static final int MAX_BITS = 256;
+
+    private PeriodicLodaExport() {}
+
+    static Optional&lt;String&gt; encode(int first, List&lt;BigInteger&gt; cycle) {
+<span class="pc bpc" id="L20" title="2 of 4 branches missed.">        if (cycle.isEmpty() || cycle.size() &gt; MAX_PERIOD</span>
+<span class="fc bfc" id="L21" title="All 4 branches covered.">                || cycle.stream().anyMatch(value -&gt; value.abs().bitLength() &gt; MAX_BITS)) return Optional.empty();</span>
+<span class="fc" id="L22">        var period = shortestPeriod(cycle);</span>
+<span class="fc" id="L23">        var header = &quot;#offset &quot; + first + &quot;\n&quot;;</span>
+<span class="fc bfc" id="L24" title="All 2 branches covered.">        if (period.size() == 1) return Optional.of(header + &quot;mov $0,&quot; + period.getFirst() + &quot;\n&quot;);</span>
+<span class="fc" id="L25">        var min = Collections.min(period);</span>
+<span class="fc" id="L26">        var max = Collections.max(period);</span>
+<span class="fc" id="L27">        var candidates = new ArrayList&lt;String&gt;();</span>
+<span class="fc" id="L28">        affine(period, min, max).ifPresent(candidates::add);</span>
+<span class="fc" id="L29">        packed(period, min, max).ifPresent(candidates::add);</span>
+<span class="pc bpc" id="L30" title="1 of 2 branches missed.">        if (min.signum() &gt; 0) packed(period, BigInteger.ZERO, max).ifPresent(candidates::add);</span>
+<span class="fc" id="L31">        var origin = new StringBuilder(header);</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">        if (first != 0) emit(origin, &quot;sub&quot;, 0, first);</span>
+<span class="fc" id="L33">        return candidates.stream().min(Comparator.comparingLong((String code) -&gt; code.lines().count())</span>
+<span class="fc" id="L34">                .thenComparingInt(String::length)).map(code -&gt; origin.toString() + code);</span>
+    }
+
+    private static List&lt;BigInteger&gt; shortestPeriod(List&lt;BigInteger&gt; cycle) {
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        for (int length = 1; length &lt; cycle.size(); length++) {</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">            if (cycle.size() % length == 0 &amp;&amp; cycle.subList(length, cycle.size())</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">                    .equals(cycle.subList(0, cycle.size() - length))) return cycle.subList(0, length);</span>
+        }
+<span class="fc" id="L42">        return cycle;</span>
+    }
+
+    // Whole-cycle equality and the wraparound congruence prove agreement for all local indices.
+    private static Optional&lt;String&gt; affine(List&lt;BigInteger&gt; period, BigInteger min, BigInteger max) {
+<span class="fc" id="L47">        var scale = period.stream().map(value -&gt; value.subtract(min)).reduce(BigInteger.ZERO, BigInteger::gcd);</span>
+<span class="fc" id="L48">        var modulus = max.subtract(min).divide(scale).add(BigInteger.ONE);</span>
+<span class="fc" id="L49">        var phase = period.getFirst().subtract(min).divide(scale);</span>
+<span class="fc" id="L50">        var step = period.get(1).subtract(period.getFirst()).divide(scale).mod(modulus);</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        if (step.multiply(BigInteger.valueOf(period.size())).mod(modulus).signum() != 0) return Optional.empty();</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        for (int i = 0; i &lt; period.size(); i++) {</span>
+<span class="fc" id="L53">            var digit = step.multiply(BigInteger.valueOf(i)).add(phase).mod(modulus);</span>
+<span class="pc bpc" id="L54" title="1 of 2 branches missed.">            if (!min.add(scale.multiply(digit)).equals(period.get(i))) return Optional.empty();</span>
+        }
+<span class="fc" id="L56">        var code = new StringBuilder();</span>
+<span class="pc bpc" id="L57" title="1 of 2 branches missed.">        if (!step.equals(BigInteger.ONE)) emit(code, &quot;mul&quot;, 0, step);</span>
+<span class="pc bpc" id="L58" title="1 of 2 branches missed.">        if (phase.signum() != 0) emit(code, &quot;add&quot;, 0, phase);</span>
+<span class="fc" id="L59">        emit(code, &quot;mod&quot;, 0, modulus);</span>
+<span class="pc bpc" id="L60" title="1 of 2 branches missed.">        if (!scale.equals(BigInteger.ONE)) emit(code, &quot;mul&quot;, 0, scale);</span>
+<span class="pc bpc" id="L61" title="1 of 2 branches missed.">        if (min.signum() != 0) emit(code, &quot;add&quot;, 0, min);</span>
+<span class="fc" id="L62">        return Optional.of(code.toString());</span>
+    }
+
+    // The ith radix digit is exactly floor(word/radix^i) mod radix. Reduce i before exponentiation.
+    private static Optional&lt;String&gt; packed(List&lt;BigInteger&gt; period, BigInteger offset, BigInteger max) {
+<span class="fc" id="L67">        var radix = max.subtract(offset).add(BigInteger.ONE);</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        if (radix.pow(period.size() - 1).bitLength() &gt; MAX_BITS) return Optional.empty();</span>
+<span class="fc" id="L69">        var word = BigInteger.ZERO;</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">        for (var value : period.reversed()) word = word.multiply(radix).add(value.subtract(offset));</span>
+<span class="pc bpc" id="L71" title="1 of 2 branches missed.">        if (word.bitLength() &gt; MAX_BITS) return Optional.empty();</span>
+<span class="fc" id="L72">        var code = new StringBuilder();</span>
+<span class="fc" id="L73">        emit(code, &quot;mod&quot;, 0, period.size());</span>
+<span class="fc" id="L74">        emit(code, &quot;mov&quot;, 1, radix);</span>
+<span class="fc" id="L75">        emit(code, &quot;pow&quot;, 1, &quot;$0&quot;);</span>
+<span class="fc" id="L76">        emit(code, &quot;mov&quot;, 0, word);</span>
+<span class="fc" id="L77">        emit(code, &quot;div&quot;, 0, &quot;$1&quot;);</span>
+<span class="fc" id="L78">        emit(code, &quot;mod&quot;, 0, radix);</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">        if (offset.signum() != 0) emit(code, &quot;add&quot;, 0, offset);</span>
+<span class="fc" id="L80">        return Optional.of(code.toString());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

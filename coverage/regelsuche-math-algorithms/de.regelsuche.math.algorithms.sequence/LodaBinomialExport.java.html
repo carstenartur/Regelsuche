@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>LodaBinomialExport.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.sequence</a> &gt; <span class="el_source">LodaBinomialExport.java</span></div><h1>LodaBinomialExport.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.sequence;
+
+import static de.regelsuche.math.algorithms.sequence.LodaRecurrences.emit;
+import static java.math.BigInteger.ONE;
+
+import java.math.BigInteger;
+import java.util.List;
+import java.util.Optional;
+
+/** Bounded search for u * binom(h*t+s,d) + v*t + w after the polynomial has been certified. */
+final class LodaBinomialExport {
+    private LodaBinomialExport() {}
+
+    static String shorter(int first, List&lt;BigInteger&gt; newton, List&lt;BigInteger&gt; samples, String horner) {
+<span class="fc" id="L15">        int degree = newton.size() - 1;</span>
+<span class="pc bpc" id="L16" title="7 of 8 branches missed.">        if (degree &lt; 2 || degree &gt; 6 || samples.stream().anyMatch(v -&gt; v.abs().bitLength() &gt; 256)) return horner;</span>
+<span class="nc" id="L17">        String shortest = horner;</span>
+<span class="nc bnc" id="L18" title="All 2 branches missed.">        for (int stride = 1; stride &lt;= 4; stride++) {</span>
+            // The dth forward difference of binom(h*t+s,d) is h^d.
+<span class="nc" id="L20">            var ratio = newton.getLast().divideAndRemainder(BigInteger.valueOf(stride).pow(degree));</span>
+<span class="nc bnc" id="L21" title="All 2 branches missed.">            if (ratio[1].signum() != 0) continue;</span>
+<span class="nc bnc" id="L22" title="All 2 branches missed.">            for (int shift = 0; shift &lt;= degree; shift++) {</span>
+<span class="nc" id="L23">                var candidate = fit(degree, stride, shift, ratio[0], samples);</span>
+<span class="nc bnc" id="L24" title="All 2 branches missed.">                if (candidate.isPresent()) {</span>
+<span class="nc" id="L25">                    var code = candidate.get().program(first);</span>
+<span class="nc bnc" id="L26" title="All 2 branches missed.">                    if (code.lines().count() &lt; shortest.lines().count()) shortest = code;</span>
+                }
+            }
+        }
+<span class="nc" id="L30">        return shortest;</span>
+    }
+
+    private static Optional&lt;Form&gt; fit(int degree, int stride, int shift, BigInteger scale, List&lt;BigInteger&gt; samples) {
+<span class="nc" id="L34">        var constant = samples.getFirst().subtract(scale.multiply(choose(shift, degree)));</span>
+<span class="nc" id="L35">        var slope = samples.get(1).subtract(constant).subtract(scale.multiply(choose(stride + shift, degree)));</span>
+        // Both sides have degree &lt;= d. Indices 0 and 1 agree by construction.
+<span class="nc bnc" id="L37" title="All 2 branches missed.">        for (int t = 2; t &lt;= degree; t++) {</span>
+<span class="nc" id="L38">            var value = scale.multiply(choose(stride * t + shift, degree)).add(slope.multiply(BigInteger.valueOf(t)));</span>
+<span class="nc bnc" id="L39" title="All 2 branches missed.">            if (!value.add(constant).equals(samples.get(t))) return Optional.empty();</span>
+        }
+<span class="nc" id="L41">        return Optional.of(new Form(degree, stride, shift, scale, slope, constant));</span>
+    }
+
+    // Inputs here obey 0 &lt;= n &lt;= 30 and 2 &lt;= k &lt;= 6.
+    private static BigInteger choose(int n, int k) {
+<span class="nc bnc" id="L46" title="All 2 branches missed.">        if (n &lt; k) return BigInteger.ZERO;</span>
+<span class="nc" id="L47">        long result = 1;</span>
+<span class="nc bnc" id="L48" title="All 2 branches missed.">        for (int j = 1; j &lt;= k; j++) result = result * (n - j + 1) / j;</span>
+<span class="nc" id="L49">        return BigInteger.valueOf(result);</span>
+    }
+
+<span class="nc" id="L52">    private record Form(int degree, int stride, int shift, BigInteger scale, BigInteger slope, BigInteger constant) {</span>
+        String program(int first) {
+<span class="nc" id="L54">            var code = new StringBuilder(&quot;#offset &quot;).append(first).append('\n');</span>
+<span class="nc bnc" id="L55" title="All 2 branches missed.">            if (first != 0) emit(code, &quot;sub&quot;, 0, first);</span>
+<span class="nc bnc" id="L56" title="All 2 branches missed.">            if (slope.signum() != 0) emit(code, &quot;mov&quot;, 1, &quot;$0&quot;);</span>
+<span class="nc" id="L57">            multiply(code, 0, BigInteger.valueOf(stride));</span>
+<span class="nc bnc" id="L58" title="All 2 branches missed.">            if (shift != 0) emit(code, &quot;add&quot;, 0, shift);</span>
+<span class="nc" id="L59">            emit(code, &quot;bin&quot;, 0, degree);</span>
+<span class="nc" id="L60">            var ratio = slope.divideAndRemainder(scale);</span>
+<span class="nc bnc" id="L61" title="All 2 branches missed.">            if (ratio[1].signum() == 0) {</span>
+<span class="nc" id="L62">                addSlope(code, ratio[0]);</span>
+<span class="nc" id="L63">                multiply(code, 0, scale);</span>
+            } else {
+<span class="nc" id="L65">                multiply(code, 0, scale);</span>
+<span class="nc" id="L66">                addSlope(code, slope);</span>
+            }
+<span class="nc bnc" id="L68" title="All 2 branches missed.">            if (constant.signum() != 0) emit(code, &quot;add&quot;, 0, constant);</span>
+<span class="nc" id="L69">            return code.toString();</span>
+        }
+
+        private void addSlope(StringBuilder code, BigInteger coefficient) {
+<span class="nc bnc" id="L73" title="All 2 branches missed.">            if (coefficient.signum() == 0) return;</span>
+<span class="nc" id="L74">            multiply(code, 1, coefficient.abs());</span>
+<span class="nc bnc" id="L75" title="All 2 branches missed.">            emit(code, coefficient.signum() &gt; 0 ? &quot;add&quot; : &quot;sub&quot;, 0, &quot;$1&quot;);</span>
+<span class="nc" id="L76">        }</span>
+
+        private void multiply(StringBuilder code, int register, BigInteger coefficient) {
+<span class="nc bnc" id="L79" title="All 2 branches missed.">            if (!coefficient.equals(ONE)) emit(code, &quot;mul&quot;, register, coefficient);</span>
+<span class="nc" id="L80">        }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
