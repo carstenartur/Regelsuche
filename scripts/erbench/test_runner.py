@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 import sympy as sp
@@ -68,6 +69,14 @@ class RunnerTest(unittest.TestCase):
         formula = submission_expression("log1p(x_0)+expm1(-x_0)+1.123456789012345678901", 1)
         self.assertIn("1.123456789012345678901", formula)
         self.assertFalse(sp.sympify(formula).atoms(sp.core.function.AppliedUndef))
+
+    def test_symbolic_memory_limit_preserves_numerical_and_official_scores(self):
+        with patch("score.classify", side_effect=MemoryError):
+            result = score({"status": "ok", "expression": "x_0"},
+                           {"task": "q", "family": "f", "seed": 1, "expression": "x_0"},
+                           np.array([[0.], [2.]]), np.array([0., 2.]), lambda ref, pred, x: ref == pred)
+        self.assertEqual((result["recovery"], result["relation"], result["extrapolation"]), (1, "unconfirmed", 1))
+        self.assertIn("MemoryError", result["diagnostic"])
 
     def test_private_round_trip_binds_models_to_each_original_matrix(self):
         def run(*args, check=True):

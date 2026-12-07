@@ -13,7 +13,7 @@ import java.util.function.ToDoubleFunction;
 public final class ScientificFormula implements ToDoubleFunction<double[]> {
     enum Op {
         ADD("+"), SUBTRACT("-"), MULTIPLY("*"), DIVIDE("/"), POWER("**"),
-        SIN("sin"), COS("cos"), EXP("exp"), LOG("log"), ABS("abs"), SQRT("sqrt");
+        SIN("sin"), COS("cos"), TANH("tanh"), EXP("exp"), LOG("log"), ABS("abs"), SQRT("sqrt");
 
         final String symbol;
         Op(String symbol) { this.symbol = symbol; }
@@ -27,6 +27,7 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
                 case POWER -> Math.pow(x, y);
                 case SIN -> Math.sin(x);
                 case COS -> Math.cos(x);
+                case TANH -> Math.tanh(x);
                 case EXP -> Math.exp(x);
                 case LOG -> Math.log(x);
                 case ABS -> Math.abs(x);
@@ -78,6 +79,7 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
     public ScientificFormula pow(ScientificFormula right) { return binary(Op.POWER, right); }
     public ScientificFormula sin() { return unary(Op.SIN); }
     public ScientificFormula cos() { return unary(Op.COS); }
+    public ScientificFormula tanh() { return unary(Op.TANH); }
     public ScientificFormula exp() { return unary(Op.EXP); }
     public ScientificFormula log() { return unary(Op.LOG); }
     public ScientificFormula abs() { return unary(Op.ABS); }

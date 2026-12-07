@@ -50,6 +50,13 @@ public enum SearchProfile {
             return new BestFirstSearchStrategy(BestFirstSearchStrategy.IdentityPolicy.CONTINUATION_QUOTIENT_V1);
         }
     },
+    /** Reserves one in four dequeues for a deep continuation under the ordinary quotient limits. */
+    DEPTH_SCHEDULED_QUOTIENT(new SearchHeuristic(6, 2000, 1, 6, 80, 16), TransformationGoal.SIMPLIFY) {
+        @Override
+        public BestFirstSearchStrategy newStrategy() {
+            return BestFirstSearchStrategy.depthScheduledQuotient();
+        }
+    },
     /** Mid-sized search that prefers small, easy to explain steps. */
     TEACHING(new SearchHeuristic(5, 600, 1, 3, 40, 8), TransformationGoal.TEACHING_FRIENDLY) {
         @Override

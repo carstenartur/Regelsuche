@@ -11,6 +11,21 @@ import org.junit.jupiter.api.Test;
 
 class ConditionedWaveformTest {
     @Test
+    void aFrequencyPriorDominatesUnresolvedPrefixesAndYieldsToPreciseLongSignals() {
+        double[] t = java.util.stream.IntStream.range(0, 20).mapToDouble(i -> 0.15 * i).toArray();
+        double[] y = Arrays.stream(t).map(x -> 0.8 * Math.cos(4.05 * x + 0.7) + 0.2).toArray();
+        var precise = RegelsucheDiscovery.fitWaveformWithPrior(t, y, true, 1, 9, 80, 3.4, 0.5, 0.001).orElseThrow();
+        assertEquals(4.05, precise.tone().angularFrequency(), 1e-4);
+        var shortFit = RegelsucheDiscovery.fitWaveformWithPrior(Arrays.copyOf(t, 4), Arrays.copyOf(y, 4),
+                true, 1, 9, 80, 3.4, 0.5, 0.001).orElseThrow();
+        assertEquals(3.4, shortFit.tone().angularFrequency());
+        var noisy = RegelsucheDiscovery.fitWaveformWithPrior(t, y, true, 1, 9, 80, 3.4, 0.05, 10).orElseThrow();
+        assertEquals(3.4, noisy.tone().angularFrequency(), 0.01);
+        assertThrows(IllegalArgumentException.class, () -> RegelsucheDiscovery.fitWaveformWithPrior(
+                t, y, true, 1, 9, 80, Double.NaN, 0.5, 0.1));
+    }
+
+    @Test
     void recoversEachRunsStartConditionsAndCalibratesWithoutMutatingItsPrefix() {
         for (boolean intercept : new boolean[]{false, true}) {
             double offset = intercept ? -0.7 : 0;

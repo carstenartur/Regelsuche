@@ -149,6 +149,8 @@ public final class ScientificEquationSearch {
             observed.addAll(ExactMultivariateSearch.fit(x, y, folds));
         }
         candidates.addAll(observed);
+        options.targetRoundingRadius().ifPresent(radius ->
+                candidates.addAll(RoundedRationalLaws.fit(x, y, folds, radius)));
         var ranked = ModelValidation.rank(candidates, x, y, folds[1], folds[2]);
         var simple = structures.contains(EquationSearchOptions.Structure.SIMPLE_CONSTANTS)
                 ? SimpleConstantSearch.validate(ranked, x, y, folds[1], folds[2]) : Optional.<RankedEquation>empty();
@@ -241,6 +243,9 @@ public final class ScientificEquationSearch {
         if (options.prior().isPresent() && options.prior().get().featureCount() != features) {
             throw new IllegalArgumentException("prior and new measurements need the same feature columns");
         }
+        for (var source : options.transferSources()) {
+            if (source.featureCount() != features) throw new IllegalArgumentException("transfer source has different feature columns");
+        }
         return features;
     }
 
@@ -257,6 +262,9 @@ public final class ScientificEquationSearch {
         if (options.outputPowers()) candidates.addAll(OutputPowerSearch.fit(fitX, fitY, recordPair));
         options.prior().flatMap(EquationSearchResult::best).ifPresent(previous ->
                 candidates.addAll(TransferredEquation.fit(previous.model(), fitX, fitY)));
+        if (!options.transferSources().isEmpty()) {
+            candidates.addAll(SourceLawPortfolio.fit(options.transferSources(), fitX, fitY));
+        }
         return candidates;
     }
 

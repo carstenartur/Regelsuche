@@ -10,7 +10,7 @@ from prepare import upstream
 from score import score, timeout
 
 
-def evaluate(scoring, models, output, recovery):
+def evaluate(scoring, models, output, recovery, case_index=None):
     manifest = json.loads((scoring / "manifest.json").read_text())
     arms = []
     for path in models:
@@ -20,9 +20,14 @@ def evaluate(scoring, models, output, recovery):
         if len(rows) != len(by_id) or by_id.keys() != manifest.keys():
             raise ValueError(f"incomplete, duplicate or surplus predictions: {path}")
         arms.append(by_id)
+    cases = sorted(manifest.items())
+    if case_index is not None:
+        if not 0 <= case_index < len(cases):
+            raise ValueError("case index outside manifest")
+        cases = [cases[case_index]]
     with output.open("x", newline="") as stream:
         writer = None
-        for key, entry in sorted(manifest.items()):
+        for key, entry in cases:
             x, y = matrix(scoring / (key + ".bin"))
             common = {}
             for arm in arms:
@@ -49,8 +54,10 @@ if __name__ == "__main__":
     parser.add_argument("scoring", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("models", nargs="+", type=Path)
+    parser.add_argument("--case-index", type=int,
+                        help="score one case in sorted manifest order with complete frozen prediction inputs")
     args = parser.parse_args()
     upstream(args.source)
     from metrics import recovery
     signal.signal(signal.SIGALRM, timeout)
-    evaluate(args.scoring, args.models, args.output, recovery)
+    evaluate(args.scoring, args.models, args.output, recovery, args.case_index)

@@ -43,6 +43,18 @@ public record EquationSearchResult(int featureCount, int fitRows, int interiorVa
         return observedPolynomials.stream().findFirst();
     }
 
+    /** A rational hypothesis reproduced in two fit subsets and compatible with all sampled target intervals.
+     * Multiple distinct compatible expressions leave the empirical choice ambiguous. */
+    public Optional<RankedEquation> roundedRationalLaw() {
+        RankedEquation choice = null;
+        for (var candidate : ranked) {
+            if (!candidate.model().family().equals(RoundedRationalLaws.FAMILY)) continue;
+            if (choice != null) return Optional.empty();
+            choice = candidate;
+        }
+        return Optional.ofNullable(choice);
+    }
+
     /** Constructs a result without a separately validated discrete parameter variant. */
     public EquationSearchResult(int featureCount, int fitRows, int interiorValidationRows, int edgeValidationRows,
                                 List<RankedEquation> ranked, Optional<MeasurementProposal> measurement,

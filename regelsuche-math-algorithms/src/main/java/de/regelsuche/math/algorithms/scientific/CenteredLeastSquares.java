@@ -15,6 +15,15 @@ final class CenteredLeastSquares {
 
     /** Fits the same rank-revealing regression with an optional intercept. */
     static double[] solve(double[][] columns, double[] response, boolean withIntercept) {
+        return solve(columns, response, withIntercept, false);
+    }
+
+    /** Rejects designs with dependent or constant columns instead of dropping an unidentifiable coefficient. */
+    static double[] solveFullRank(double[][] columns, double[] response) {
+        return solve(columns, response, true, true);
+    }
+
+    private static double[] solve(double[][] columns, double[] response, boolean withIntercept, boolean fullRank) {
         int count = columns.length;
         double[] magnitude = new double[count];
         double[] norms = new double[count];
@@ -29,7 +38,7 @@ final class CenteredLeastSquares {
         }
         double targetScale = scale(response, withIntercept);
         double[] slopes = new double[count];
-        if (targetScale == 0) {
+        if (targetScale == 0 && !fullRank) {
             return slopes;
         }
 
@@ -70,6 +79,7 @@ final class CenteredLeastSquares {
             rank++;
         }
 
+        if (fullRank && rank != count) return null;
         for (int i = rank - 1; i >= 0; i--) {
             double remainder = projected[i];
             for (int j = i + 1; j < rank; j++) {

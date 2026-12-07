@@ -154,6 +154,14 @@ public final class RegelsucheDiscovery {
         return ConditionedWaveform.fitFrequencyBand(times, observations, fitOffset, minimumOmega, maximumOmega, gridIntervals);
     }
 
+    /** Re-estimates the frequency of a new run using a prior and its angular-frequency uncertainty. */
+    public static Optional<ConditionedWaveform> fitWaveformWithPrior(double[] times, double[] observations,
+            boolean fitOffset, double minimumOmega, double maximumOmega, int gridIntervals,
+            double priorOmega, double priorDeviation, double observationResolution) {
+        return ConditionedWaveform.fitWithPrior(times, observations, fitOffset, minimumOmega, maximumOmega,
+                gridIntervals, priorOmega, priorDeviation, observationResolution);
+    }
+
     /**
      * Uses a fitted model directly as a competing baseline and searches its signed residuals
      * on fresh measurements with the same ordered features and units. Both correction fitting
