@@ -43,6 +43,32 @@ steady-state results apply to repeated encoding with one prepared geometry.
 [Complete confirmation windows](results/x86-confirmation.csv) ·
 [Development windows](results/x86-development.csv) · [Runtime](results/x86-host.txt)
 
+## Native hosted confirmation
+
+The first published revision of the SDK and adapter ran successfully on
+native AArch64 and AMD64, using Java 25.0.5.1+2-LTS. Each platform supplied 117
+distinct JVM rows including five timed windows per fork. On all three geometries
+the packed fork range was above the range of the strongest original.
+
+| Native runner | Geometry | Fastest original MB/s | Packed MB/s | Ratio |
+|---|---|---:|---:|---:|
+| AArch64 | 17+3, 200,000 | 603.562 | 1,626.683 | 2.695× |
+| AArch64 | 17+3, 4,096 | 618.274 | 1,566.641 | 2.534× |
+| AArch64 | 10+4, 1,048,576 | 458.185 | 1,446.472 | 3.157× |
+| AMD64 | 17+3, 200,000 | 644.790 | 2,008.966 | 3.116× |
+| AMD64 | 17+3, 4,096 | 647.272 | 2,017.122 | 3.116× |
+| AMD64 | 10+4, 1,048,576 | 491.889 | 1,700.630 | 3.457× |
+
+The source commit is `0d21dcece20cf79b7c27fe6f8feb57d4423aba77` in
+[run 47884162099](https://github.com/carstenartur/Regelsuche/actions/runs/47884162099).
+Both downloaded archives matched the SHA-256 recorded by the GitHub artifact API.
+These data preserve the archives' original CSV and host files.
+
+| Runner | Archive ID | SHA-256 of ZIP | Raw evidence |
+|---|---:|---|---|
+| AArch64 | 16090295208 | `72eed084e88f5136cd01286aef7f6ac3f63400f691a87b80002baa8879185578` | [windows](results/hosted-arm64.csv) · [host](results/hosted-arm64-host.txt) |
+| AMD64 | 16087169669 | `08a89645a253c071598c79bcf9bc28eb53083e5f910f1059b39a50d7152f50e0` | [windows](results/hosted-x86.csv) · [host](results/hosted-x86-host.txt) |
+
 ## Reproduce
 
 Use JDK 25 and a clean checkout of Backblaze/JavaReedSolomon at
