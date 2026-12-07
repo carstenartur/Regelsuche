@@ -8,6 +8,30 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 
 class FixedPowerPlanTest {
+    @Test void facadePreservesSchedulesAndExactCoreLedgerAcrossWindowsAndLimits() {
+        var sdk = new FixedPowerOptimizer();
+        var core = new de.regelsuche.math.algorithms.power.FixedPowerOptimizer();
+        var exponent = BigInteger.valueOf(255);
+        for (int width = 1; width <= 6; width++) {
+            for (var budget : List.of(OptimizationBudget.DEFAULT, new OptimizationBudget(20, 128, 1, 5000),
+                    new OptimizationBudget(1000, 3, 1, 5000))) {
+                var limits = SharedPowerSdk.limits(budget);
+                var actual = sdk.searchWindowed(exponent, width, budget, CancellationToken.NONE);
+                var expected = core.searchWindowed(exponent, width, limits, () -> false);
+                assertEquals(expected.work(), actual.work());
+                assertEquals(expected.reason(), actual.reason());
+                assertEquals(expected.plan(), actual.plan().map(FixedPowerPlan::core));
+                actual.plan().ifPresent(plan -> {
+                    var proof = new FixedPowerVerifier().verify(exponent, plan, true, budget, CancellationToken.NONE);
+                    var coreProof = new de.regelsuche.math.algorithms.power.FixedPowerVerifier().verify(
+                            exponent, plan.core(), true, limits, () -> false);
+                    assertEquals(coreProof.work(), proof.work());
+                    assertEquals(coreProof.reason(), proof.reason());
+                });
+            }
+        }
+    }
+
     @Test void synthesizedChainsReplayForIdentityBaseAndLargerPowers() {
         var optimizer=new FixedPowerOptimizer(); var verifier=new FixedPowerVerifier();
         for(int exponent:new int[]{0,1,2,3,15,255,65537}) {

@@ -6,7 +6,7 @@ out=$(realpath -m "${1:?supply an output directory}")
 mkdir -p "$out"
 cache=${MAVEN_REPO_LOCAL:-"$HOME/.m2/repository"}
 bc="$cache/org/bouncycastle/bcprov-jdk18on/1.85.2/bcprov-jdk18on-1.85.2"
-classes="$repo/regelsuche-optimization-sdk/target/classes"
+classes="$repo/regelsuche-optimization-sdk/target/classes:$repo/regelsuche-math-algorithms/target/classes"
 python3 "$here/prepare.py" "$bc-sources.jar" "$out/PowerField.java"
 javac -J-Xmx80m -Xlint:all -Werror -cp "$classes:$bc.jar" -d "$out" "$out/PowerField.java" "$here/PowerTrial.java"
 cpu=${POWER_BENCH_CPU_ID:-$(awk -F': ' '/^model name/ {print $2; exit}' /proc/cpuinfo)}

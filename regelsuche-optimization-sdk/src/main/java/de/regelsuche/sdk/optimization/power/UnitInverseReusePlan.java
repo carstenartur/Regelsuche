@@ -7,7 +7,7 @@ import java.util.Objects;
  * This plan does not authorize deleting or moving a potentially throwing inverse operation.
  */
 public record UnitInverseReusePlan(Premises source,FixedPowerPlan predecessorPower) {
-    public static final int MAX_BINDING_ID_LENGTH=4096;
+    public static final int MAX_BINDING_ID_LENGTH=de.regelsuche.math.algorithms.power.UnitInverseReusePlan.MAX_BINDING_ID_LENGTH;
     /** Caller-established premises in one algebra and domain: poweredBinding is baseBinding^power,
      * knownInverseBinding is the retained original successful two-sided inverse of poweredBinding,
      * and multiplication is total and associative with a two-sided identity. These statements
@@ -26,12 +26,12 @@ public record UnitInverseReusePlan(Premises source,FixedPowerPlan predecessorPow
         }
     }
     public UnitInverseReusePlan { Objects.requireNonNull(source); Objects.requireNonNull(predecessorPower); }
-    static void checkPremises(Premises source,PowerWork work) {
-        work.charge(1); Objects.requireNonNull(source); work.exponent(source.power());
-        work.identifier(source.algebraId()); work.identifier(source.domainId()); work.identifier(source.baseBinding());
-        work.identifier(source.poweredBinding()); work.identifier(source.knownInverseBinding());
-        if(source.power().signum()<=0) throw new PowerWork.Unavailable("POSITIVE_POWER_REQUIRED");
-        if(!source.totalAssociativeMultiplicationWithIdentity()) throw new PowerWork.Unavailable("TOTAL_ASSOCIATIVE_MULTIPLICATION_WITH_IDENTITY_REQUIRED");
-        if(!source.successfulTwoSidedInverse()) throw new PowerWork.Unavailable("ORIGINAL_SUCCESSFUL_TWO_SIDED_INVERSE_REQUIRED");
+    static de.regelsuche.math.algorithms.power.UnitInverseReusePlan.Premises core(Premises p) {
+        return p == null ? null : new de.regelsuche.math.algorithms.power.UnitInverseReusePlan.Premises(p.power(), p.algebraId(), p.domainId(),
+                p.baseBinding(), p.poweredBinding(), p.knownInverseBinding(), p.totalAssociativeMultiplicationWithIdentity(),
+                p.successfulTwoSidedInverse());
+    }
+    de.regelsuche.math.algorithms.power.UnitInverseReusePlan core() {
+        return new de.regelsuche.math.algorithms.power.UnitInverseReusePlan(core(source), predecessorPower.core());
     }
 }
