@@ -51,19 +51,6 @@ class MavenGradleHostRuntimeInventoryContractTest {
           "env -u GITHUB_SHA ./gradlew --no-daemon --no-configuration-cache --max-workers=2 \\",
           "\"$pilot_python\" -m external_polynomial_comparison.run_native \\",
           "\"$pilot_python\" -m external_polynomial_comparison.run_native --verify \\"
-      )),
-      Map.entry("test-polynomial-controllers.sh", List.of(
-          "python3 -m venv build/typed-external-polynomial-venv",
-          "pilot_python=build/typed-external-polynomial-venv/bin/python",
-          "\"$pilot_python\" -m pip install sympy==1.14.0 mpmath==1.3.0",
-          "\"$pilot_python\" -m unittest discover -s scripts/external_polynomial_comparison -p 'test_*.py' -v"
-      )),
-      Map.entry("run-typed-external-polynomial-comparison.sh", List.of(
-          "env -u GITHUB_SHA ./gradlew --no-daemon --no-configuration-cache --max-workers=2 \\",
-          "\"$pilot_python\" - <<'PY'",
-          "\"$pilot_python\" -m external_polynomial_comparison.run_typed \\",
-          "\"$pilot_python\" -m external_polynomial_comparison.run_typed \\",
-          "\"$pilot_python\" -m external_polynomial_comparison.audit_typed \\"
       ))
   );
 
@@ -266,14 +253,24 @@ class MavenGradleHostRuntimeInventoryContractTest {
 
   @Test
   void legacyLinesCannotBeDuplicatedOrReplacedByUnreviewedCommands() {
-    String oldCommand = "python3 -m venv build/typed-external-polynomial-venv";
-    rejectNewRuntimeLines("test-polynomial-controllers.sh", oldCommand);
+    String oldCommand = "python3 -m venv build/native-polynomial-venv";
+    rejectNewRuntimeLines("run-native-polynomial-comparison.sh", oldCommand);
     assertThrows(AssertionError.class,
-        () -> rejectNewRuntimeLines("test-polynomial-controllers.sh",
+        () -> rejectNewRuntimeLines("run-native-polynomial-comparison.sh",
             oldCommand + "\n" + oldCommand));
     assertThrows(AssertionError.class,
-        () -> rejectNewRuntimeLines("test-polynomial-controllers.sh",
+        () -> rejectNewRuntimeLines("run-native-polynomial-comparison.sh",
             "python3 -m unittest discover -s scripts -p new_suite.py -v"));
+  }
+
+  @Test
+  void retiredTypedControllerDriversCannotReturn() {
+    assertThrows(AssertionError.class,
+        () -> rejectNewRuntimeLines("test-polynomial-controllers.sh",
+            "python3 -m venv build/typed-external-polynomial-venv"));
+    assertThrows(AssertionError.class,
+        () -> rejectNewRuntimeLines("run-typed-external-polynomial-comparison.sh",
+            "env -u GITHUB_SHA ./gradlew --no-daemon --no-configuration-cache --max-workers=2"));
   }
 
   private static void rejectNewRuntimeLines(String script, String contents) {
