@@ -108,32 +108,43 @@ class ShiftedStripDiscoveryTest {
     void comparesTheFrozenOneSumAtEverySmallWidthAndTheProspectiveSites() throws Exception {
         var op = operators().get(6);
         for (int prime : List.of(998244353, 1004535809)) {
-            var mod = BigInteger.valueOf(prime);
-            int[] coefficients = op.stream().mapToInt(x -> x.mod(mod).intValueExact()).toArray();
-            int[] window = {1, 1, 32, 5741};
-            for (int n = 1; n <= 10007; n++) {
-                int expected;
-                if (n <= 4) {
-                    expected = window[n - 1];
-                } else {
-                    int[] p = new int[5];
-                    for (int lag = 0; lag <= 4; lag++) {
-                        long sum = 0;
-                        for (int j = 46; j >= 0; j--) sum = (sum * (n - 4) + coefficients[47 * lag + j]) % prime;
-                        p[lag] = (int) sum;
-                    }
-                    long sum = 0;
-                    for (int lag = 0; lag < 4; lag++) sum = (sum + (long) p[lag] * window[lag]) % prime;
-                    expected = (int) ((prime - sum) * BigInteger.valueOf(p[4]).modInverse(mod).longValueExact() % prime);
-                    System.arraycopy(window, 1, window, 0, 3);
-                    window[3] = expected;
-                }
-                if (n <= 1024 || n == 10007) {
-                    assertEquals(expected, RegelsucheDiscovery.sixRowTableauxSingleSumResidue(n, prime));
-                }
-                if (n == 10007) System.out.printf("width=10007 prime=%d source=%d%n", prime, expected);
+            verifyModularPredictionSites(op, prime);
+        }
+        verifyExactPredictionAt2001(op);
+    }
+
+    private static void verifyModularPredictionSites(List<BigInteger> operator, int prime) {
+        var modulus = BigInteger.valueOf(prime);
+        int[] coefficients = operator.stream().mapToInt(x -> x.mod(modulus).intValueExact()).toArray();
+        int[] window = {1, 1, 32, 5741};
+        for (int width = 1; width <= 10007; width++) {
+            int expected = width <= 4 ? window[width - 1] : advanceWindow(coefficients, window, width - 4, prime);
+            if (width <= 1024 || width == 10007) {
+                assertEquals(expected, RegelsucheDiscovery.sixRowTableauxSingleSumResidue(width, prime));
             }
         }
+        System.out.printf("width=10007 prime=%d source=%d%n", prime, window[3]);
+    }
+
+    private static int advanceWindow(int[] coefficients, int[] window, int index, int prime) {
+        int[] polynomial = new int[5];
+        for (int lag = 0; lag <= 4; lag++) {
+            long value = 0;
+            for (int degree = 46; degree >= 0; degree--) {
+                value = (value * index + coefficients[47 * lag + degree]) % prime;
+            }
+            polynomial[lag] = (int) value;
+        }
+        long sum = 0;
+        for (int lag = 0; lag < 4; lag++) sum = (sum + (long) polynomial[lag] * window[lag]) % prime;
+        long inverse = BigInteger.valueOf(polynomial[4]).modInverse(BigInteger.valueOf(prime)).longValueExact();
+        int next = (int) ((prime - sum) * inverse % prime);
+        System.arraycopy(window, 1, window, 0, 3);
+        window[3] = next;
+        return next;
+    }
+
+    private static void verifyExactPredictionAt2001(List<BigInteger> op) {
         var expected = new ArrayList<>(List.of(BigInteger.ONE, BigInteger.ONE, BigInteger.valueOf(32), BigInteger.valueOf(5741)));
         for (int n = 1; n <= 1997; n++) {
             BigInteger sum = BigInteger.ZERO;
