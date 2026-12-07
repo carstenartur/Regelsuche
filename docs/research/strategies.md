@@ -24,6 +24,18 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - **Befund.** Auf 111 Physikumstellungen erreicht das breite SDK-Profil regulär 76 numerische Treffer und 20 exakte Identitäten, die einfache Alternative 73 und 25. Bei gemeinsamer Auswahlregel für die Solver bestehen 77 breite Java-Modelle und eines der 111 PySR-Modelle mit 12.000 Fitnessauswertungen. [Vergleichsregeln, Zeit und Einzelwerte](source-qualified-comparison/README.md).
 - **Folgerung.** Für den vorgesehenen Einsatz sollten Vorhersagefehler und Identität getrennt betrachtet werden. Eine unterscheidende Messung setzt ausreichend weit auseinanderliegende Vorhersagen voraus.
 
+## Gemessene Rückkopplung und erzwungene Schwingungen
+
+- **Hypothese.** Eine automatisch gewählte implizite Spannungsrückkopplung kann gemessene Ausgangswerte über einen ganzen unbekannten Anregungsverlauf vorhersagen. Harmonie und Versuchsplanung lassen sich an separat erzeugten Resonanzdurchläufen kontrollieren.
+- **Umsetzungsstand.** Der mathematische Kern passt zeitdiskrete Feedbackmodelle per QR und Oszillatorgesetze per Fourierprojektion an. Das Discovery-SDK stellt Modellwahl, Simulation und Auswahl einer unterschiedlichen Anregung bereit.
+- **Befund.** Bei der realen Silverbox erreicht die gewählte kubische Rückkopplung im vollständigen Arrow-Test 0,326365 mV, die lineare Kontrolle 14,389203 mV. Bei vier synthetischen Testdurchläufen findet das kubische Gesetz beide ausgeprägten Sprünge. Die zusätzliche dritte Harmonische erhöht den Amplitudenfehler geringfügig. Die ausgewählte zusätzliche Messung unterscheidet beide Hypothesen, eine gleichverteilte Wahl gelingt in vier von acht Menüeinträgen. [Messwerte, Methoden und Maven-Reproduktion](silverbox/README.md)
+- **Folgerung.** Das Ergebnis rechtfertigt eine unabhängige physische Prüfung an weiteren Schaltungen. Die kubische Modellfamilie enthält physikalisches Vorwissen.
+
+- [`PolynomialFeedback.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PolynomialFeedback.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PolynomialFeedback.java | public final class PolynomialFeedback { -->
+- [`OscillatorBalance.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/OscillatorBalance.java#L7) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/OscillatorBalance.java | public final class OscillatorBalance { -->
+- [`SilverboxStudyTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/SilverboxStudyTest.java#L20) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/SilverboxStudyTest.java | class SilverboxStudyTest { -->
+- [`OscillatorStudyTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/OscillatorStudyTest.java#L21) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/OscillatorStudyTest.java | class OscillatorStudyTest { -->
+
 ## Einfache Konstanten in gefundenen Formeln
 
 - **Hypothese.** Ein geschätzter Parameter nahe einem einfachen Bruch kann eine kürzere Gesetzesform ergeben, wenn die Messungen beide Varianten zulassen.
