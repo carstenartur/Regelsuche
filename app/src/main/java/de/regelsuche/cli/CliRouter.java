@@ -153,6 +153,8 @@ public class CliRouter {
 
     private int runDomains(String[] args) {
         if (args.length > 0) {
+            if (args[0].equals("experiment")) return de.regelsuche.discovery.cli.ActiveExperimentCommand.run(
+                Arrays.copyOfRange(args, 1, args.length), out);
             if (args[0].equals("monitor")) return ScientificMonitorCommand.run(
                 Arrays.copyOfRange(args, 1, args.length), System.in, out);
             if (args[0].equals("installed")) return de.regelsuche.plugin.InstalledDiscoveryCommand.run(
