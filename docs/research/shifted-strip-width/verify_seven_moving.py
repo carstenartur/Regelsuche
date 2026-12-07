@@ -91,23 +91,42 @@ def rising(poly, length):
     return prod((poly + i for i in range(length)), start=ONE)
 
 
+def pole_decomposition(denominator):
+    """Recognize affine factors from one specialization, then prove exact division."""
+    from flint import fmpz_poly
+    if denominator.degrees()[1]==0:
+        return {},denominator
+    width=CHECK_WIDTH or 1009
+    specialized=denominator.compose(RING.constant(width),S)
+    if not specialized or specialized.degrees()[1]!=denominator.degrees()[1]:
+        raise ArithmeticError("pole specialization dropped degree")
+    coefficients=specialized.to_dict()
+    univariate=fmpz_poly([coefficients.get((0,j),0) for j in range(int(specialized.degrees()[1])+1)])
+    primitive=univariate//univariate.content()
+    roots=primitive.roots()
+    if sum(int(mult) for _,mult in roots)!=denominator.degrees()[1]:
+        raise ArithmeticError("specialized denominator has nonlinear or nonintegral poles")
+    candidates={}
+    factors=[]
+    for root,multiplicity in roots:
+        value=int(root)
+        slope=(value+width//2)//width
+        offset=value-slope*width
+        candidates.setdefault(slope,[]).append((offset,int(multiplicity)))
+        factors.append((S-slope*N-offset)**int(multiplicity))
+    # The specialization only proposes these factors. This division certifies
+    # every factor and multiplicity over the original coefficient ring.
+    while len(factors)>1:
+        factors=[factors[i]*factors[i+1] if i+1<len(factors) else factors[i]
+                 for i in range(0,len(factors),2)]
+    quotient,remainder=divmod(denominator,factors[0])
+    if remainder or quotient.degrees()[1]:
+        raise ArithmeticError("affine factors failed exact reconstruction")
+    return candidates,quotient
+
+
 def pole_orbits(denominator):
-    """Group poles s = slope*n + offset by integer translations in s."""
-    result = {}
-    for factor, multiplicity in denominator.factor()[1]:
-        if not factor.degrees()[1]:
-            continue
-        terms = factor.to_dict()
-        if set(terms) - {(1, 0), (0, 1), (0, 0)} or abs(terms.get((0, 1), 0)) != 1:
-            raise ArithmeticError(f"unhandled pole {factor}")
-        lead = int(terms[0, 1])
-        slope = -int(terms.get((1, 0), 0)) // lead
-        offset = -int(terms.get((0, 0), 0)) // lead
-        if CHECK_WIDTH:
-            slope = (offset+CHECK_WIDTH//2)//CHECK_WIDTH
-            offset -= slope*CHECK_WIDTH
-        result.setdefault(slope, []).append((offset, int(multiplicity)))
-    return result
+    return pole_decomposition(denominator)[0]
 
 
 def antidifference(rhs, a, b):
@@ -144,7 +163,7 @@ def antidifference(rhs, a, b):
         remainder = remainder*pivot - leading*image
         solution = solution*pivot + leading*S**d
         denominator *= pivot
-        common = solution.gcd(remainder).gcd(denominator)
+        common = denominator.gcd(solution).gcd(remainder)
         solution, remainder, denominator = (x // common for x in (solution, remainder, denominator))
     if remainder:
         raise ArithmeticError("nonzero Gosper remainder")

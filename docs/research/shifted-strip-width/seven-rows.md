@@ -1,67 +1,49 @@
-# Sieben feste Zeilen in A181196
+# Die minimale Sieben-Zeilen-Rekurrenz für A181196
 
-Für sieben Zeilen liefert Regelsuche einen Kandidaten der Ordnung fünf und des
-Grades 94. Für die Zählwerte bei Breite n lautet er
+Sei $A_r(n)$ die Zahl der Tableaux mit $r$ Zeilen und Breite $n$ in A181196.
+Für sieben Zeilen gilt für jede positive ganze Breite
 
 $$
-\sum_{j=0}^5 p_j(n) a_{n+j}=0,\qquad
-(a_1,\ldots,a_5)=(1,1,64,33461,69705920).
+\sum_{j=0}^5 p_j(n) A_7(n+j)=0,\qquad
+(A_7(1),\ldots,A_7(5))=(1,1,64,33461,69705920).
 $$
 
-Die [sechs Polynome](seven-operator.tsv) enthalten 570 ganzzahlige Koeffizienten,
-jeweils vom konstanten Term aufsteigend. Alle sind von null verschieden. Ihr
-gemeinsamer ganzzahliger Teiler ist eins, der größte Betrag benötigt 381 Bits.
-Die Rechnung bestätigt diesen Operator an den unten genannten Breiten. Ob er für
-jede Breite gilt und ob fünf dann seine kleinste mögliche Ordnung ist, bleibt offen.
+Die Ordnung fünf ist unter allen nichttrivialen homogenen linearen Rekurrenzen
+mit Koeffizienten in $\mathbb Q(n)$ minimal. Das gilt auch für eine Rekurrenz,
+die erst ab einer späteren Breite erfüllt sein soll. Bei Ordnung fünf ist 94
+der kleinste mögliche Maximalgrad polynomialer Koeffizienten. Die [sechs
+Polynome](seven-operator.tsv) haben jeweils Grad 94. Alle 570 ganzzahligen
+Koeffizienten sind von null verschieden. Ihr gemeinsamer ganzzahliger Teiler
+ist eins, der größte Betrag benötigt 381 Bits.
 
-Die [lineare Pfaffian-Einsumme](seven-pfaffian-source.md) führt inzwischen unabhängig von der Rekurrenz bis zu Breite 65536.
+## Warum die Rekurrenz für die Zählwerte gilt
 
-## Welche Identität noch zu beweisen ist
+Regelsuche fand den Operator aus unabhängigen Zählungen. Der Beweis verbindet
+zwei Folgen. Die erste ist die Folge $u$, die der Operator aus den fünf
+Startwerten erzeugt. Die zweite stammt unmittelbar aus der Pfaffian-Zählformel.
+Für beide gilt dieselbe Gleichung
 
-Für die Folge, die der Operator aus den fünf Startwerten erzeugt, sind Ordnung
-fünf und Grad 94 bei dieser Ordnung inzwischen bewiesen minimal. Zusätzlich
-lässt sich die Summe zweier aufeinanderfolgender Werte dieser Folge für jede
-positive Breite als Linearkombination von vier Werten der Sechs-Zeilen-Folge
-mit expliziten Koeffizienten schreiben. Um den Sieben-Zeilen-Satz zu erhalten,
-genügt der Beweis dieser Gleichung für die tatsächliche Zählquelle.
-[Beweis, alle Koeffizienten und Prüfer](seven-structure.md)
+$$
+D(n)[A_7(n+1)+A_7(n)]=\binom{7n}{n}\sum_{j=0}^3 P_j(n) A_6(n+j).
+$$
 
-Die [Reduktion für ungerade Höhe](odd-height-insertion.md) führt die Zählquelle
-bei sieben Zeilen auf die 15 Paarungen des Sechs-Zeilen-Pfaffians mit einem
-zusätzlichen Faktor zurück. Diese Identität gilt unabhängig vom gefundenen
-Operator für alle Breiten ab zwei und jede ungerade Höhe ab drei.
+| Beweisschritt | Nachweis |
+|---|---|
+| Algebraische Struktur | Der Operator für $u$ zerfällt in fünf rationale Faktoren. Vier vollständige Unlösbarkeitsnachweise schließen jede kleinere Ordnung aus. Für $u$ gilt die Gleichung oben mit denselben fünf Polynomen vom Grad 43. [Faktoren, Polynome und Minimalitätsbeweis](seven-structure.md) |
+| Unabhängige Zählquelle | 630 signierte Anordnungen im Sieben-Zeilen-Pfaffian ergeben 32 Terme einer einfachen Summe. Auch die 15 Terme bei sechs Zeilen stammen aus der jeweiligen Zählformel. [Herleitung und Java-Einstieg](seven-pfaffian-source.md) |
+| Beliebige große Breiten | Diskrete partielle Summation und zwei Faltungen führen die Differenz der beiden Seiten auf feste Momente zurück. Nach Einbeziehen der acht letzten Randterme, der Faltungsbeiträge und der letzten einfachen Polsumme ist der Koeffizient jedes Monoms exakt die rationale Nullfunktion. Der Rechenweg ist für $n\ge257$ frei von Polen. [Herleitung und ausführbarer Nulltest](seven-moving-bridge.md) · [Definitionsbereiche](seven-specializations.md) |
+| Anfangsbreiten | Für jeden Startindex von 1 bis 256 werden beide Seiten und die Rekurrenz aus den vollständigen Ganzzahlen beider Pfaffianquellen geprüft. Bei Breite eins gilt die Konvention $A_r(1)=1$. [Ganzzahlprüfer](seven-small-widths.md) |
 
-### Was der Vergleich der beiden Zählquellen bereits beweist
+Da $D(n)>0$ für $n\ge1$, erfüllt $d_n=A_7(n)-u_n$ an jeder positiven
+Breite die Gleichung $d_{n+1}=-d_n$. Aus $d_1=0$ folgt $A_7(n)=u_n$
+für jede Breite. Damit gelten die bewiesene Rekurrenz und ihre Minimalität
+für die tatsächlich gezählten Tableaux.
 
-Die Pfaffian-Einsummen beider Höhen liefern exakte Ganzzahlen. Für **jeden
-Startindex von 1 bis 256** erfüllen diese Zahlen sowohl die Verknüpfung
-zwischen sechs und sieben Zeilen als auch die Rekurrenz fünfter Ordnung.
-Der [Ganzzahlprüfer](seven-small-widths.md) berechnet die dafür nötigen
-Sieben-Zeilen-Werte bis 261 unmittelbar aus der Quelle.
-
-Der algebraische Vergleich für beliebige Breiten nutzt diskrete partielle
-Summation. Eine [Antidifferenz für die beiden Produkte beweglicher Momente](seven-quadratic.md)
-reduziert den Grad in diesen Momenten. Die zugehörigen
-[Randwerte der Siebenerquelle](seven-quadratic-edges.md) und die
-[Randwerte für beide Quellen an allen sechs beteiligten Breiten](seven-bridge-source-edges.md)
-lassen sich in Momenten an festen Vielfachen der Breite ausdrücken.
-Für das [Produkt mit dem festen Moment bei 2n](seven-fixed-moment.md)
-liefert eine weitere Antidifferenz die Rand- und Skalarterme. Der
-[Prüfer für die einfach beweglichen Momente](verify_seven_moving.py)
-setzt die gefundenen rationalen Antidifferenzen in ihre ursprünglichen
-Differenzengleichungen über dem rationalen Funktionenkörper ein.
-
-Der [Quellenvergleich](verify_seven_source_inputs.py) rekonstruiert dafür die
-Gewichte der beweglichen Momente aus den Poltabellen beider Höhen.
-
-Für den Schluss auf die Zählfolge muss die Summe aller verbleibenden
-Koeffizienten an den festen Momenten verschwinden. Danach genügt ein
-einziger gemeinsamer Zählwert im Gültigkeitsbereich der Verknüpfung.
-Denn bezeichnet (u) die vom Operator erzeugte Folge und (A) die
-Pfaffian-Zählfolge, so erfüllt ihre Differenz (d_n=A_n-u_n) dort
-die Gleichung (d_{n+1}=-d_n). Ein gemeinsamer Wert setzt diese
-Differenz für alle folgenden Breiten gleich null. Die exakten
-Anfangsfenster liefern dafür Werte bis einschließlich Breite 261.
+Die [Pfaffian-Identität für ungerade Höhe](odd-height-insertion.md) liefert
+einen weiteren Zugang. Durch Integration einer zusätzlichen Zeile reichen bei
+Höhe sieben die 15 Paarungen des Sechs-Zeilen-Pfaffians mit einem zusätzlichen
+Gewicht. Diese Reduktion gilt allgemein für jede ungerade Höhe ab drei und
+Breite ab zwei.
 
 ## Suche und Gegenrechnungen
 
@@ -78,7 +60,7 @@ Matrix bei Ordnung fünf und Grad 94 Rang 569 von 570, bei Grad 93 vollen
 Spaltenrang. Auch für die Ordnungen eins bis vier hat die Matrix bei Grad 96
 vollen Spaltenrang. Für diese Gradgrenze schließt bereits der modulare
 Rangnachweis eine rationale Rekurrenz der betreffenden Ordnung ab Startindex
-eins aus. Höhere Grade und ein späterer Start sind durch diesen Test offen.
+eins aus. Der anschließende algebraische Minimalitätsbeweis deckt beliebige Grade und Startindizes ab.
 
 Die folgenden 30 Breiten wurden bei der Bestimmung der Koeffizienten ausgelassen.
 Alle 960 Reste der exakten ganzzahligen Fortsetzung stimmten dort überein.
@@ -105,7 +87,7 @@ Breite 401 liegt im Anpassungsbereich. Die direkte Zählung zulässiger
 Zeilenfolgen bestätigt die Werte für Breiten eins bis zehn. Der unabhängige
 OEIS-Abgleich umfasste alle 24 verfügbaren Werte der siebten Zeile in der
 Tabelle von Hardin und Heinz. Der Index im b-File ist
-\((n+6)(n+5)/2+7\). [OEIS A181196](https://oeis.org/A181196) ·
+$(n+6)(n+5)/2+7$. [OEIS A181196](https://oeis.org/A181196) ·
 [Tabellenwerte](https://oeis.org/A181196/b181196.txt)
 
 Ein von der Windungsformel unabhängiger Vergleich verwendet die unveränderte
@@ -131,9 +113,9 @@ festen Zeilen. [Satz 6.2 über feste Höhe im Originalmanuskript](https://github
 
 Die Determinantenformel des Sechs-Zeilen-Versuchs benötigt für Höhe sieben
 auch die dritte Windungsordnung der beiden Randdeterminanten. Die
-Indexverschiebung ist \(s=2n\). Mit \(E(x)=x^2/(x^2-s^2)\) und den Gewichten
-\(w_k\) der einzeln verschobenen Zeilen enthält der Dreifachbeitrag das
-Produkt aller drei Paarkorrekturen. Für zwei Zeilenpositionen \(i<j\)
+Indexverschiebung ist $s=2n$. Mit $E(x)=x^2/(x^2-s^2)$ und den Gewichten
+$w_k$ der einzeln verschobenen Zeilen enthält der Dreifachbeitrag das
+Produkt aller drei Paarkorrekturen. Für zwei Zeilenpositionen $i<j$
 lassen sich die Beiträge der dritten Position über
 
 $$
@@ -141,8 +123,8 @@ G(t)=\sum_k\frac{w_k}{k-t}
 $$
 
 bestimmen. Alle Zeilenpositionen liegen weniger als s auseinander.
-Die vier Pole von \(E(x-i)E(x-j)\) sind daher verschieden. Mit
-\(d=j-i\) ergibt die Partialbruchzerlegung
+Die vier Pole von $E(x-i)E(x-j)$ sind daher verschieden. Mit
+$d=j-i$ ergibt die Partialbruchzerlegung
 
 $$
 \begin{aligned}
@@ -152,13 +134,13 @@ $$
 \end{aligned}
 $$
 
-Koinzidente Indizes tragen wegen \(E(0)=0\) null bei. Nach Multiplikation
-mit \(w_i w_j E(d)\) und Summation über alle Paare wird jedes ungeordnete
+Koinzidente Indizes tragen wegen $E(0)=0$ null bei. Nach Multiplikation
+mit $w_i w_j E(d)$ und Summation über alle Paare wird jedes ungeordnete
 Tripel dreimal gezählt. Der Kern tabelliert G an zwei Stellen pro Zeile.
 Vorbereitung und Paarsumme benötigen jeweils quadratisch viele
 Körperoperationen und linear viel Zusatzspeicher in der Breite. Die direkte
 dreifache Summe benötigte kubisch viele Operationen. Die in der Schnittstelle
-geprüfte Primzahlschranke \(p>8n\) hält alle nötigen Kehrwerte definiert.
+geprüfte Primzahlschranke $p>8n$ hält alle nötigen Kehrwerte definiert.
 
 ## Reproduktion mit Maven und JDK 25
 
