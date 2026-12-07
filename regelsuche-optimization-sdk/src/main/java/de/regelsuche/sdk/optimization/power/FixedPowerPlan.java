@@ -7,24 +7,45 @@ import java.util.*;
  * step i produces node i+2. Only FixedPowerVerifier establishes the claimed exponent.
  */
 public record FixedPowerPlan(BigInteger exponent,List<Multiplication> multiplications,int resultIndex) {
-    public static final int MAX_STEPS=8192, MAX_EXPONENT_BITS=4096;
+    public static final int MAX_STEPS=de.regelsuche.math.algorithms.power.FixedPowerPlan.MAX_STEPS,
+            MAX_EXPONENT_BITS=de.regelsuche.math.algorithms.power.FixedPowerPlan.MAX_EXPONENT_BITS;
     public record Multiplication(int left,int right) { }
     public FixedPowerPlan {
         boundedExponent(exponent);
         Objects.requireNonNull(multiplications);
-        if(multiplications.size()>MAX_STEPS) throw new IllegalArgumentException("POWER_STEP_LIMIT");
-        // Do not trust size(), toArray(), or bulk collection copying. A custom list
-        // can advertise a small size while enumerating an unbounded number of steps.
-        var bounded=new ArrayList<Multiplication>();
-        var iterator=multiplications.iterator();
-        while(iterator.hasNext()) {
-            if(bounded.size()==MAX_STEPS) throw new IllegalArgumentException("POWER_STEP_LIMIT");
-            bounded.add(Objects.requireNonNull(iterator.next()));
+        // Keep the core snapshot with the immutable SDK view. Verification needs no second copy
+        // before it can check cancellation, state and work limits.
+        if (multiplications.size() > MAX_STEPS) throw new IllegalArgumentException("POWER_STEP_LIMIT");
+        if (!(multiplications instanceof Steps original && original.plan.exponent().equals(exponent)
+                && original.plan.resultIndex() == resultIndex)) {
+            var steps = new ArrayList<de.regelsuche.math.algorithms.power.FixedPowerPlan.Multiplication>();
+            var iterator = multiplications.iterator();
+            while (iterator.hasNext()) {
+                if (steps.size() == MAX_STEPS) throw new IllegalArgumentException("POWER_STEP_LIMIT");
+                var step = iterator.next();
+                steps.add(new de.regelsuche.math.algorithms.power.FixedPowerPlan.Multiplication(step.left(), step.right()));
+            }
+            multiplications = new Steps(new de.regelsuche.math.algorithms.power.FixedPowerPlan(exponent, steps, resultIndex));
         }
-        multiplications=List.copyOf(bounded);
     }
+
+    private static final class Steps extends AbstractList<Multiplication> implements RandomAccess {
+        private final de.regelsuche.math.algorithms.power.FixedPowerPlan plan;
+        Steps(de.regelsuche.math.algorithms.power.FixedPowerPlan plan) { this.plan = plan; }
+        @Override public int size() { return plan.multiplications().size(); }
+        @Override public Multiplication get(int index) {
+            var step = plan.multiplications().get(index);
+            return new Multiplication(step.left(), step.right());
+        }
+    }
+
+    de.regelsuche.math.algorithms.power.FixedPowerPlan core() { return ((Steps) multiplications).plan; }
+
+    static FixedPowerPlan fromCore(de.regelsuche.math.algorithms.power.FixedPowerPlan plan) {
+        return new FixedPowerPlan(plan.exponent(), new Steps(plan), plan.resultIndex());
+    }
+
     static void boundedExponent(BigInteger exponent) {
-        if(exponent==null || exponent.getClass()!=BigInteger.class || exponent.signum()<0 || exponent.bitLength()>MAX_EXPONENT_BITS)
-            throw new IllegalArgumentException("POWER_EXPONENT_LIMIT");
+        de.regelsuche.math.algorithms.power.FixedPowerPlan.boundedExponent(exponent);
     }
 }

@@ -14,6 +14,51 @@ class SharedPowerSearchTest {
     private static final IterationLimits LIMITS = new IterationLimits(2_000_000, 20_000, 20_000);
     private static final Weights WEIGHTS = new Weights(1, 1, 8);
 
+    @Test void lowCellBudgetStopsBeforeEitherOddPowerTableIsAllocated() {
+        var request = new Request(bi(12), List.of(exact(1)));
+        var certificate = new Certificate(request, new Schedule(List.of(Step.power(bi(1))), List.of(2)));
+        // The schedule and output retain 13 cells, leaving one free for synthesis.
+        var limits = new IterationLimits(1_000_000, 14, 5000);
+        assertTrue(SharedPowerEvaluation.evaluate(request, certificate, bi(35), bi(2), limits, () -> false)
+                .values().isPresent());
+        var widthFive = SharedPowerEvaluation.evaluateWithFixedPowers(request, certificate, bi(35), bi(2), 5, limits, () -> false);
+        var widthSix = SharedPowerEvaluation.evaluateWithFixedPowers(request, certificate, bi(35), bi(2), 6, limits, () -> false);
+        assertEquals("TERM_LIMIT", widthSix.reason());
+        assertEquals("TERM_LIMIT", widthFive.reason());
+        assertEquals(widthFive.work(), widthSix.work(), "neither 16 nor 32 table cells may be charged or allocated");
+    }
+
+    @Test void optInExecutionReusesTheRetainedInverseOfAnEarlierPower() {
+        var request = new Request(bi(12), List.of(exact(-3), exact(-1)));
+        var schedule = new Schedule(List.of(Step.power(bi(3)), Step.inverse(2), Step.inverse(1)), List.of(3, 4));
+        var certificate = new Certificate(request, schedule);
+        var expected = List.of(bi(2).modPow(bi(3), bi(35)).modInverse(bi(35)), bi(2).modInverse(bi(35)));
+        var result = SharedPowerEvaluation.evaluateWithFixedPowers(request, certificate, bi(35), bi(2), 3, LIMITS, () -> false);
+        assertEquals(expected, result.values().orElseThrow());
+        var reversed = new Certificate(request, new Schedule(
+                List.of(Step.power(bi(3)), Step.inverse(1), Step.inverse(2)), List.of(4, 3)));
+        var withoutRetainedInverse = SharedPowerEvaluation.evaluateWithFixedPowers(request, reversed,
+                bi(35), bi(2), 3, LIMITS, () -> false);
+        assertEquals(result.values(), withoutRetainedInverse.values());
+        assertTrue(result.work() > withoutRetainedInverse.work(), "bounded theorem and predecessor replay must be charged");
+        assertEquals("WORK_LIMIT", SharedPowerEvaluation.evaluateWithFixedPowers(request, certificate, bi(35),
+                bi(2), 3, LIMITS.withMaximumWork(result.work() - 1), () -> false).reason());
+    }
+
+    @Test void optInFixedPowerExecutionUsesTheRequestedWindowUnderTheOriginalGroupPremise() {
+        var request = new Request(bi(1018), List.of(exact(255)));
+        var certificate = new Certificate(request, new Schedule(List.of(Step.power(bi(255))), List.of(2)));
+        var binary = SharedPowerEvaluation.evaluateWithFixedPowers(request, certificate, bi(1019), bi(3), 1, LIMITS, () -> false);
+        var window = SharedPowerEvaluation.evaluateWithFixedPowers(request, certificate, bi(1019), bi(3), 3, LIMITS, () -> false);
+        assertEquals(List.of(bi(3).modPow(bi(255), bi(1019))), binary.values().orElseThrow());
+        assertEquals(binary.values(), window.values());
+        assertNotEquals(binary.work(), window.work());
+        assertEquals("WORK_LIMIT", SharedPowerEvaluation.evaluateWithFixedPowers(request, certificate, bi(1019), bi(3),
+                3, LIMITS.withMaximumWork(window.work() - 1), () -> false).reason());
+        assertEquals("GROUP_ASSUMPTION_FAILED", SharedPowerEvaluation.evaluateWithFixedPowers(request, certificate,
+                bi(1019), BigInteger.ZERO, 3, LIMITS, () -> false).reason());
+    }
+
     @Test void derivesOneSharedPowerForRootAndReciprocalObservations() {
         var request = signedPair(1019);
         var result = SharedPowerSearch.search(request, WEIGHTS, 8, LIMITS, () -> false);

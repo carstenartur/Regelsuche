@@ -1,8 +1,10 @@
 package transfer;
 
 import com.sun.management.ThreadMXBean;
-import de.regelsuche.sdk.optimization.CancellationToken;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
 import de.regelsuche.sdk.optimization.OptimizationBudget;
+import de.regelsuche.sdk.optimization.CancellationToken;
+import de.regelsuche.math.algorithms.power.CompiledPower;
 import de.regelsuche.sdk.optimization.power.FixedPowerOptimizer;
 import de.regelsuche.sdk.optimization.power.FixedPowerPlan;
 import de.regelsuche.sdk.optimization.power.FixedPowerProfile;
@@ -14,7 +16,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.util.Arrays;
-import java.util.BitSet;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Random;
@@ -25,6 +26,10 @@ public final class PowerTrial {
     private static final BigInteger FIRST = Fp2Element.P.subtract(BigInteger.valueOf(3)).shiftRight(2);
     private static final BigInteger SECOND = Fp2Element.P.subtract(BigInteger.ONE).shiftRight(1);
     private static final OptimizationBudget BUDGET = new OptimizationBudget(200_000, 2_000, 1, 5_000);
+    // The existing search bound counts steps. Compilation counts all six bounded index arrays.
+    private static final OptimizationBudget COMPILE_BUDGET = new OptimizationBudget(BUDGET.maximumWork(),
+            6 * BUDGET.maximumStates() + 6, BUDGET.maximumCandidates(), BUDGET.timeoutMillis());
+    private static final IterationLimits LIMITS = new IterationLimits(BUDGET.maximumWork(), BUDGET.maximumStates(), BUDGET.timeoutMillis());
     private static final int[] WIDTHS = {0, 1, 3, 4, 5, 6};
     private static final ThreadMXBean COUNTER = ManagementFactory.getPlatformMXBean(ThreadMXBean.class);
     private static Pair active;
@@ -33,49 +38,17 @@ public final class PowerTrial {
     private record Input(Fp2Element direct, PowerField planned) {}
     private record Cost(long nanos, long bytes) {}
 
-    /** Compile a verified DAG into slots that can be recycled immediately after their final read. */
-    private record Schedule(int[] left, int[] right, int[] target, int slots, int result) {
+    private record Schedule(CompiledPower compiled) {
         static Schedule compile(BigInteger exponent, int width) {
             var plan = new FixedPowerOptimizer().searchWindowed(exponent, width, BUDGET, CancellationToken.NONE)
                     .plan().orElseThrow();
-            if (!new FixedPowerVerifier().verify(exponent, plan, true, BUDGET, CancellationToken.NONE).verified())
-                throw new AssertionError("power certificate failed");
-            int count = plan.multiplications().size();
-            int[] left = new int[count], right = new int[count], target = new int[count];
-            int[] references = new int[count + 2], slot = new int[count + 2];
-            for (var step : plan.multiplications()) {
-                references[step.left()]++;
-                references[step.right()]++;
-            }
-            references[plan.resultIndex()]++;
-            slot[1] = 1;
-            var used = new BitSet();
-            if (references[0] > 0) used.set(0);
-            if (references[1] > 0) used.set(1);
-            int slots = 2;
-            for (int i = 0; i < count; i++) {
-                FixedPowerPlan.Multiplication step = plan.multiplications().get(i);
-                left[i] = slot[step.left()];
-                right[i] = slot[step.right()];
-                if (--references[step.left()] == 0) used.clear(left[i]);
-                if (--references[step.right()] == 0) used.clear(right[i]);
-                target[i] = used.nextClearBit(0);
-                slot[i + 2] = target[i];
-                used.set(target[i]);
-                slots = Math.max(slots, target[i] + 1);
-            }
-            return new Schedule(left, right, target, slots, slot[plan.resultIndex()]);
+            var compilation = new FixedPowerVerifier().compile(exponent, plan, true, COMPILE_BUDGET, CancellationToken.NONE);
+            return new Schedule(compilation.schedule().orElseThrow());
         }
 
         PowerField run(PowerField base) {
-            var cells = new PowerField[slots];
-            cells[0] = PowerField.ONE;
-            cells[1] = base;
-            for (int i = 0; i < left.length; i++) {
-                var a = cells[left[i]];
-                cells[target[i]] = left[i] == right[i] ? a.square() : a.mul(cells[right[i]]);
-            }
-            return cells[result];
+            return compiled.execute(PowerField.ONE, base, PowerField::mul, PowerField::square,
+                    LIMITS, () -> false).value().orElseThrow();
         }
     }
 
@@ -130,8 +103,12 @@ public final class PowerTrial {
             digest.update(part.getBytes(StandardCharsets.UTF_8));
             digest.update((byte) 0);
         }
-        for (Class<?> type : new Class<?>[]{PowerTrial.class, Schedule.class, PowerField.class,
-                FixedPowerOptimizer.class, FixedPowerPlan.class, FixedPowerProfile.class, FixedPowerVerifier.class}) {
+        for (Class<?> type : new Class<?>[]{PowerTrial.class, Schedule.class, PowerField.class, CompiledPower.class,
+                FixedPowerOptimizer.class, FixedPowerPlan.class, FixedPowerProfile.class, FixedPowerVerifier.class,
+                de.regelsuche.math.algorithms.power.FixedPowerOptimizer.class,
+                de.regelsuche.math.algorithms.power.FixedPowerVerifier.class,
+                de.regelsuche.math.algorithms.power.FixedPowerPlan.class,
+                Class.forName("de.regelsuche.math.algorithms.power.PowerWork")}) {
             try (var stream = type.getResourceAsStream("/" + type.getName().replace('.', '/') + ".class")) {
                 digest.update(stream.readAllBytes());
             }

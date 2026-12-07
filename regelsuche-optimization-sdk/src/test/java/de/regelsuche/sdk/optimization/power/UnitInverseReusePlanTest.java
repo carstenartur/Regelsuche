@@ -9,6 +9,28 @@ class UnitInverseReusePlanTest {
     private static UnitInverseReusePlan.Premises source(String base,boolean originalInverse) {
         return new UnitInverseReusePlan.Premises(BigInteger.valueOf(3),"ring","residue-15",base,"cubed","inverse-cubed",true,originalInverse);
     }
+    @Test void facadePreservesCoreInverseWorkAndStopReasons() {
+        var sdk = new UnitInverseReuseOptimizer();
+        var core = new de.regelsuche.math.algorithms.power.UnitInverseReuseOptimizer();
+        for (var source : java.util.List.of(source("x", true), source("x", false), source(" ", true))) {
+            for (var budget : java.util.List.of(OptimizationBudget.DEFAULT, new OptimizationBudget(15, 128, 1, 5000))) {
+                var limits = SharedPowerSdk.limits(budget);
+                var actual = sdk.search(source, budget, CancellationToken.NONE);
+                var expected = core.search(UnitInverseReusePlan.core(source), limits, () -> false);
+                assertEquals(expected.reason(), actual.reason());
+                assertEquals(expected.work(), actual.work());
+                assertEquals(expected.plan(), actual.plan().map(UnitInverseReusePlan::core));
+                actual.plan().ifPresent(plan -> {
+                    var proof = new UnitInverseReuseVerifier().verify(source, plan, budget, CancellationToken.NONE);
+                    var coreProof = new de.regelsuche.math.algorithms.power.UnitInverseReuseVerifier().verify(
+                            UnitInverseReusePlan.core(source), plan.core(), limits, () -> false);
+                    assertEquals(coreProof.reason(), proof.reason());
+                    assertEquals(coreProof.work(), proof.work());
+                });
+            }
+        }
+    }
+
     @Test void retainedTwoSidedInverseYieldsInverseWithNoPrimeAssumption() {
         var source=source("x",true);
         var plan=new UnitInverseReuseOptimizer().search(source,OptimizationBudget.DEFAULT,CancellationToken.NONE).plan().orElseThrow();
