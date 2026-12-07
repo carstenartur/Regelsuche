@@ -71,6 +71,11 @@ These data preserve the archives' original CSV and host files.
 
 ## Reproduce
 
+The ordinary Maven SDK tests replay both retained hosted CSV files, checking the
+117 forks per architecture and the reported speed criterion on each of the
+three measured geometries. Supplying `backblaze.checkout` selects fresh native
+measurements instead.
+
 Use JDK 25 and a clean checkout of Backblaze/JavaReedSolomon at
 `d3c481dc69471e0c47ff6f67f33d53bde941675e`. From the root of Regelsuche, provide
 the absolute path to the checkout and a **new** result directory:
