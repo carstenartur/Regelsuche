@@ -1620,6 +1620,13 @@ Der [Replay-Vergleich](franel-binomial-powers.md#aufwand-der-zertifikatsprüfung
 - [`RecurrenceFactorization.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/RecurrenceFactorization.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/RecurrenceFactorization.java | public final class RecurrenceFactorization { -->
 - [`ShiftedStripDiscoveryTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ShiftedStripDiscoveryTest.java#L21) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ShiftedStripDiscoveryTest.java | class ShiftedStripDiscoveryTest { -->
 
+## Sieben feste Zeilen bei wachsender Breite
+
+- **Hypothese.** Der modulare Suchlauf kann auch bei sieben festen Zeilen eine konkrete Breitenrekurrenz finden.
+- **Umsetzungsstand.** Der Mathematikkern berechnet die dritte Windung mit einer quadratischen Paarsumme und rekonstruiert größere Operatoren. Das bestehende Discovery-SDK stellt beide Funktionen bereit.
+- **Befund.** Ein Kandidat der Ordnung fünf und des Grades 94 stimmt an 30 zurückgehaltenen Breiten in 32 Primkörpern mit der Zählformel überein. An den zusätzlichen Breiten 701 und 1009 liefern auch die direkte dreifache Summe und zwei weitere Primkörper dieselben Werte. Die Gegenrechnung der ganzen Zahl an Breite 401 erfasst 2.303 Stellen. [Suchbereiche, Vergleich, Koeffizienten und Reproduktion](shifted-strip-width/seven-rows.md)
+- **Folgerung.** Die Koeffizienten stehen für einen symbolischen Beweisversuch zur Verfügung. Ein Beweis für alle Breiten und die Frage nach der kleinsten Ordnung bleiben offen.
+
 ## Folgen und Formelfamilien mit OEIS und DLMF vergleichen
 
 - **Hypothese.** Eine im Index und Parameter polynomiale Rekurrenz kann neue Werte unterschiedlicher externer Familien mit identischem Suchverfahren exakt vorhersagen.

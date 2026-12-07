@@ -38,7 +38,7 @@ public final class ModularRecurrenceLift {
         Image first = images.getFirst();
         for (int order = 1; order <= maximumOrder; order++) {
             long training = (long) first.terms().size() - holdout - order;
-            int maxColumns = (int) Math.max(0, Math.min(512, training - 1));
+            int maxColumns = (int) Math.max(0, Math.min(PolynomialRecurrences.MAX_COEFFICIENT_COLUMNS, training - 1));
             int high = Math.min(maximumDegree, maxColumns / (order + 1) - 1);
             if (high < 0 || !hasNullspace(first, order, high, holdout)) continue;
             int low = -1;
@@ -58,11 +58,12 @@ public final class ModularRecurrenceLift {
     }
 
     /** Empty if the fitting nullspace is not unique, lifting fails or a withheld value disagrees.
-     * Bounds limit a fit to 512 columns, 64 prime fields and 2,048 observations per field.
+     * Bounds limit a fit to 1024 columns, 64 prime fields and 2,048 observations per field.
      * Finite congruences can establish a candidate only. */
     public static Optional<PolynomialRecurrences.Model> discover(int order, int degree,
             int holdout, List<Image> observations) {
-        if (order < 1 || degree < 0 || degree > 255 || ((long) order + 1) * (degree + 1) > 512 || holdout < 1) {
+        if (order < 1 || order > 511 || degree < 0 || degree > 255 || holdout < 1
+                || ((long) order + 1) * (degree + 1) > PolynomialRecurrences.MAX_COEFFICIENT_COLUMNS) {
             throw new IllegalArgumentException("unsupported recurrence shape or holdout");
         }
         List<Image> images = List.copyOf(observations);

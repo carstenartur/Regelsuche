@@ -9,19 +9,19 @@ public final class ShiftedStripTableaux {
     private ShiftedStripTableaux() {}
 
     /**
-     * Count four-direction increasing rectangle fillings exactly for one through six rows.
+     * Count four-direction increasing rectangle fillings exactly for one through seven rows.
      * Reconstructs a nonnegative count modulo enough distinct primes to exceed the total
      * number of row words. No guessed width recurrence enters the calculation.
      */
     public static BigInteger count(int rows, int width) {
-        checkSize(rows, width);
+        checkSize(rows, width, 512);
         if (width == 1 || rows == 1) return BigInteger.ONE;
         return reconstruct(rows, width, prime -> residues(rows, width, prime)[rows]);
     }
 
     /** Independent exact six-row evaluation using a two-index sum of Pfaffian moments. */
     public static BigInteger countSixViaMoments(int width) {
-        checkSize(6, width);
+        checkSize(6, width, 512);
         if (width == 1) return BigInteger.ONE;
         return reconstruct(6, width, prime -> ShiftedStripMoments.residue(width, prime));
     }
@@ -61,7 +61,7 @@ public final class ShiftedStripTableaux {
 
     /** Returns the counts for heights 0 through maximumRows at a single width, in the given prime field. */
     public static int[] residues(int maximumRows, int width, int prime) {
-        checkSize(maximumRows, width);
+        checkSize(maximumRows, width, 1024);
         if (prime <= 8 * width || !PrimeField.isPrimeModulus(prime)) {
             throw new IllegalArgumentException("modulus must be prime and greater than eight times the width");
         }
@@ -98,9 +98,9 @@ public final class ShiftedStripTableaux {
         return result;
     }
 
-    private static void checkSize(int rows, int width) {
-        if (rows < 1 || rows > 6 || width < 1 || width > 512) {
-            throw new IllegalArgumentException("supported heights are 1..6 and widths 1..512");
+    private static void checkSize(int rows, int width, int maximumWidth) {
+        if (rows < 1 || rows > 7 || width < 1 || width > maximumWidth) {
+            throw new IllegalArgumentException("supported heights are 1..7 and widths 1.." + maximumWidth);
         }
     }
 }

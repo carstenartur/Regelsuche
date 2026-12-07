@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ShiftedStripDiscoveryTest {
     @Test void matchesLiteralFillingsBeforeAndAfterRowCompletions() {
-        for (int rows = 1; rows <= 6; rows++) {
+        for (int rows = 1; rows <= 7; rows++) {
             for (int width = 1; width <= 10; width++) {
                 BigInteger expected = literal(rows, width);
                 assertEquals(expected, RegelsucheDiscovery.countShiftedStripTableaux(rows, width));
@@ -39,7 +39,7 @@ class ShiftedStripDiscoveryTest {
         }
         assertThrows(IllegalArgumentException.class, () -> ShiftedStripTableaux.residues(6, 10, 79));
         assertThrows(IllegalArgumentException.class, () -> ShiftedStripTableaux.residues(6, 10, 121));
-        assertThrows(IllegalArgumentException.class, () -> ShiftedStripTableaux.count(7, 2));
+        assertThrows(IllegalArgumentException.class, () -> ShiftedStripTableaux.count(8, 2));
         assertThrows(IllegalArgumentException.class, () -> ShiftedStripTableaux.singleSumResidue(10, 79));
         assertThrows(IllegalArgumentException.class, () -> ShiftedStripTableaux.singleSumResidue(10, 121));
         assertThrows(IllegalArgumentException.class, () -> ShiftedStripTableaux.countSixBySingleSum(0));
@@ -76,6 +76,8 @@ class ShiftedStripDiscoveryTest {
         var found = RegelsucheDiscovery.discoverModularPolynomialRecurrence(2, 9, 6, inputs).orElseThrow();
         assertEquals(operators().get(4), found.coefficients());
         assertTrue(RegelsucheDiscovery.discoverModularPolynomialRecurrence(2, 8, 6, inputs).isEmpty());
+        assertThrows(IllegalArgumentException.class, () -> RegelsucheDiscovery.discoverModularPolynomialRecurrence(
+                512, 0, 6, inputs));
         List<Integer> damaged = new ArrayList<>(inputs.getFirst().terms());
         damaged.set(44, (damaged.get(44) + 1) % primes[0]);
         inputs.set(0, new ModularRecurrenceLift.Image(primes[0], 1, damaged));
