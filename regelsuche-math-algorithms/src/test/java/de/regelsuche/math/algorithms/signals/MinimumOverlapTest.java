@@ -71,6 +71,18 @@ class MinimumOverlapTest {
         assertTrue(OverlapExchange.propose(new long[]{5, 5}, 10, 0, 1).isEmpty());
     }
 
+    @Test void pairTransfersKeepMassAndRespectSignedRoundingAndBandEdges() {
+        long[] source = {3, 5, 6, 8, 4, 7, 9};
+        assertArrayEquals(new long[] {5, 3, 5, 9, 2, 9, 9}, OverlapExchange.refinePairs(source, 10, 3, 2, -2));
+        assertArrayEquals(new long[] {3, 5, 6, 8, 4, 7, 9}, source);
+        long half = Long.MAX_VALUE / 2;
+        assertArrayEquals(new long[] {2 * half, 0}, OverlapExchange.refinePairs(
+                new long[] {half, half}, Long.MAX_VALUE, Long.MAX_VALUE, Long.MAX_VALUE));
+        assertThrows(IllegalArgumentException.class, () -> OverlapExchange.refinePairs(source, 10, 3, Long.MIN_VALUE));
+        assertThrows(IllegalArgumentException.class, () -> OverlapExchange.refinePairs(source, 10, 3));
+        assertThrows(IllegalArgumentException.class, () -> OverlapExchange.refinePairs(new long[] {1, 1, -1}, 10, 3, 1));
+    }
+
     @Test void rejectsMalformedWitnessesAndExhaustedBudget() {
         assertThrows(IllegalArgumentException.class, () -> MinimumOverlap.certify(List.of(BigInteger.ZERO), BigInteger.ONE, 10));
         assertThrows(IllegalArgumentException.class, () -> MinimumOverlap.certify(

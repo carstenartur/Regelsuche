@@ -55,10 +55,14 @@ def digit_value(row):
 
 def replay(path, change_path=None, export=None):
     q, d = load_witness(path, change_path)
-    n = len(q)
     if export is not None:
         with export.open('xb') as stream:
             stream.write(q.tobytes())
+    report_maximum(q, d)
+
+
+def report_maximum(q, d):
+    n = len(q)
     digits = exact_digits(q, d)
     candidates = np.arange(2*n-1)
     for column in reversed(range(digits.shape[1])):

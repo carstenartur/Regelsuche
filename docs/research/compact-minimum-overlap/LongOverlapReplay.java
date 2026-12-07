@@ -8,14 +8,15 @@ import java.nio.file.Path;
 import java.security.DigestInputStream;
 import java.security.MessageDigest;
 import java.util.HexFormat;
+import java.util.Arrays;
 import java.util.zip.GZIPInputStream;
 
 /** Replay a little-endian signed 64-bit equal-cell witness through the public Java SDK. */
 class LongOverlapReplay {
     public static void main(String[] args) throws Exception {
-        if (args.length != 4)
+        if (args.length != 4 && args.length != 6)
             throw new IllegalArgumentException(
-                    "usage: file.i64le[.gz] cell-count denominator workspace-bytes");
+                    "usage: file.i64le[.gz] cell-count denominator workspace-bytes [scale coefficients.csv]");
         Path path = Path.of(args[0]);
         int n = Integer.parseInt(args[1]);
         long denominator = Long.parseLong(args[2]), budget = Long.parseLong(args[3]);
@@ -32,6 +33,11 @@ class LongOverlapReplay {
             for (int i = 0; i < n; i++) cells[i] = Long.reverseBytes(data.readLong());
             if (data.read() != -1)
                 throw new IllegalArgumentException("unexpected trailing witness data");
+        }
+        if (args.length == 6) {
+            long[] coefficients = Arrays.stream(Files.readString(Path.of(args[5])).trim().split(","))
+                    .map(String::trim).mapToLong(Long::parseLong).toArray();
+            cells = MinimumOverlapSdk.refinePairs(cells, denominator, Long.parseLong(args[4]), coefficients);
         }
         var cert = MinimumOverlapSdk.certify(cells, denominator, budget);
         System.out.println("uncompressed_sha256=" + HexFormat.of().formatHex(digest.digest()));

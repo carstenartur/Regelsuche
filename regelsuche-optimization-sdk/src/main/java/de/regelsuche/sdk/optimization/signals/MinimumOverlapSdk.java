@@ -23,6 +23,10 @@ public final class MinimumOverlapSdk {
         return OverlapExchange.propose(heights, denominator, signedShift, units);
     }
 
+    public static long[] refinePairs(long[] heights, long denominator, long scale, long... coefficients) {
+        return OverlapExchange.refinePairs(heights, denominator, scale, coefficients);
+    }
+
     public static MinimumOverlap.Certificate certify(long[] heights, long denominator, long maxWorkspaceBytes) {
         return LongOverlapVerifier.certify(heights, denominator, maxWorkspaceBytes);
     }

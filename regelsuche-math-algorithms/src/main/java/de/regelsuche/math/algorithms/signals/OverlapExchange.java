@@ -1,5 +1,6 @@
 package de.regelsuche.math.algorithms.signals;
 
+import java.math.BigInteger;
 import java.util.Optional;
 
 /** A mass-preserving proposal targeted at one signed shift. Certification scores all shifts separately. */
@@ -24,6 +25,43 @@ public final class OverlapExchange {
             changed[receiver] += units;
             return changed;
         }
+    }
+
+    /**
+     * Apply one signed rational transfer fraction per contiguous band of adjacent pairs.
+     * Each band starts at floor(band * pairCount / bandCount). Within a pair the
+     * transferable amount is bounded by the headroom of both heights in both directions.
+     * Division rounds toward zero. An unpaired final height is retained.
+     */
+    public static long[] refinePairs(long[] heights, long denominator, long scale, long... coefficients) {
+        int pairs = heights.length / 2;
+        if (denominator <= 0 || scale <= 0 || coefficients.length == 0 || coefficients.length > pairs) {
+            throw new IllegalArgumentException("invalid pair count, band count or scale");
+        }
+        for (long height : heights) {
+            if (height < 0 || height > denominator) throw new IllegalArgumentException("height outside [0,1]");
+        }
+        long[] result = heights.clone();
+        BigInteger divisor = BigInteger.valueOf(scale);
+        int begin = 0;
+        for (int band = 0; band < coefficients.length; band++) {
+            long coefficient = coefficients[band];
+            if (coefficient < -scale || coefficient > scale) {
+                throw new IllegalArgumentException("pair transfer fraction outside [-1,1]");
+            }
+            BigInteger multiplier = BigInteger.valueOf(coefficient);
+            int end = (int) ((long) (band + 1) * pairs / coefficients.length);
+            for (int pair = begin; pair < end; pair++) {
+                int left = 2 * pair;
+                long a = heights[left], b = heights[left + 1];
+                long room = Math.min(Math.min(a, b), denominator - Math.max(a, b));
+                long delta = BigInteger.valueOf(room).multiply(multiplier).divide(divisor).longValueExact();
+                result[left] = a + delta;
+                result[left + 1] = b - delta;
+            }
+            begin = end;
+        }
+        return result;
     }
 
     /** Move units from a maximum eligible derivative to a minimum eligible derivative. */

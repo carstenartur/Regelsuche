@@ -1,11 +1,11 @@
 # Exakte Zeugen für das Minimum-Overlap-Problem von Erdős
 
-Der Java-25-Kern findet kompakte symmetrische Dichten aus wenigen Stützwerten. Ein zweiter Versuch verfeinert zwei veröffentlichte rationale Zeugen. Die verbesserte Konstruktion auf dem Gitter aus [Pangs Einreichung #605](https://github.com/teorth/optimizationproblems/pull/605) liefert
+Die stärkste hier geprüfte Konstruktion ergibt
 
-$$C_{1b}\leq \frac{131038710906741777483298262819099651543069}{344064000000000000000000000000000000000000}
-= 0{,}38085562833293159843313529697701489125\ldots .$$
+$$C_{1b}\leq \frac{4777453001808290994241133673420847330283}{12544000000000000000000000000000000000000}
+=0{,}38085562833293136114804955942449356905\ldots .$$
 
-Gegenüber Pangs exaktem Bruch beträgt die Verbesserung rund 2,956 · 10⁻¹⁷. Der nach oben gerundete 18-stellige Dezimalwert ist 0,380855628332931599. Die maximale Überlappung liegt bei der Zellverschiebung +1.700.704 in der unten angegebenen Vorzeichenkonvention. Diese Aussage vergleicht konkrete Konstruktionen. Die hier veränderten Zeugen wurden von Regelsuche nicht beim Katalog eingereicht.
+Eine [massenerhaltende Regel für benachbarte Zellen](pair-refinement.md) verbessert die obere Schranke aus [Pangs Einreichung #605](https://github.com/teorth/optimizationproblems/pull/605) um rund 2,66845 · 10⁻¹⁶. Die frühere 384-Zellen-Korrektur erzielte 2,956 · 10⁻¹⁷. Für einen unabhängig reproduzierbaren Versuch mit kleinen Daten genügen [34 ganzzahlige Höhen für 68 Zellen](compact-witnesses/README.md).
 
 ## Die exakte Aussage
 
