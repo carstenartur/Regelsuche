@@ -4,7 +4,7 @@ import de.regelsuche.sdk.optimization.*;
 import java.math.BigInteger;
 import java.util.*;
 
-/** Bounded binary-chain synthesis. Search proposes a schedule without assuming an algebra. */
+/** Bounded addition-chain synthesis for fixed exponents. Search proposes a schedule without assuming an algebra. */
 public final class FixedPowerOptimizer {
     public record SearchResult(Optional<FixedPowerPlan> plan,String reason,long work) { }
     public SearchResult search(BigInteger exponent,OptimizationBudget budget,CancellationToken cancellation) {
@@ -12,6 +12,60 @@ public final class FixedPowerOptimizer {
         try { return new SearchResult(Optional.of(synthesize(exponent,work)),"CANDIDATE",work.used); }
         catch(PowerWork.Unavailable stop) { return new SearchResult(Optional.empty(),stop.getMessage(),work.used); }
     }
+    /** Proposes a sliding-window chain for a public exponent. Width one uses the binary plan. */
+    public SearchResult searchWindowed(BigInteger exponent, int width, OptimizationBudget budget,
+            CancellationToken cancellation) {
+        if (width < 1 || width > 6) throw new IllegalArgumentException("window width must be 1..6");
+        if (width == 1) return search(exponent, budget, cancellation);
+        var work = new PowerWork(budget, cancellation);
+        try {
+            return new SearchResult(Optional.of(windowed(exponent, width, work)), "CANDIDATE", work.used);
+        } catch (PowerWork.Unavailable stop) {
+            return new SearchResult(Optional.empty(), stop.getMessage(), work.used);
+        }
+    }
+
+    private static FixedPowerPlan windowed(BigInteger exponent, int width, PowerWork work) {
+        work.exponent(exponent);
+        var steps = new ArrayList<FixedPowerPlan.Multiplication>();
+        // odd[k] is the node for base^(2k+1). Build only as far as the actual windows require.
+        int tableSize = 1 << (width - 1);
+        work.charge(tableSize);
+        int[] odd = new int[tableSize];
+        odd[0] = 1;
+        int lastOdd = 0;
+        int square = 0;
+        int result = 0;
+        for (int bit = exponent.bitLength() - 1; bit >= 0;) {
+            work.charge(1);
+            if (!exponent.testBit(bit)) {
+                result = append(steps, result, result, work);
+                bit--;
+                continue;
+            }
+            int low = Math.max(0, bit - width + 1);
+            work.charge(2L * (bit - low + 1));
+            while (!exponent.testBit(low)) low++;
+            int window = 0;
+            for (int i = bit; i >= low; i--) window = 2 * window + (exponent.testBit(i) ? 1 : 0);
+            int index = window / 2;
+            if (index > lastOdd && lastOdd == 0) square = append(steps, 1, 1, work);
+            while (lastOdd < index) {
+                odd[lastOdd + 1] = append(steps, odd[lastOdd], square, work);
+                lastOdd++;
+            }
+            if (result == 0) {
+                result = odd[index];
+            } else {
+                for (int i = bit; i >= low; i--) result = append(steps, result, result, work);
+                result = append(steps, result, odd[index], work);
+            }
+            bit = low - 1;
+        }
+        work.charge(1L + steps.size());
+        return new FixedPowerPlan(exponent, steps, result);
+    }
+
     static FixedPowerPlan synthesize(BigInteger exponent,PowerWork work) {
         work.exponent(exponent);
         var steps=new ArrayList<FixedPowerPlan.Multiplication>();
