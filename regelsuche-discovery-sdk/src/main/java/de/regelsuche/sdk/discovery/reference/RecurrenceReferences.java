@@ -76,42 +76,9 @@ public final class RecurrenceReferences {
         return new Report(blind, checks, operators, scans);
     }
 
-    /** Each reference starts at its own published initial values. No data from the blind fit enter this check. */
     private static DlmfCheck check(DlmfRecurrenceReference family, List<Sample> series, Limits limits) {
-        var predictions = new ArrayList<Forecast>();
-        long compared = 0;
-        long remaining = limits.maximumWork();
-        for (int s = 0; s < series.size(); s++) {
-            var sample = series.get(s);
-            if (sample.terms().isEmpty()) continue;
-            if (sample.firstIndex() < 0) return new DlmfCheck(family, Status.OUTSIDE_DOMAIN, compared, List.of());
-            long next = (long) sample.firstIndex() + sample.terms().size();
-            // One generated value per step including the next forecast, with a separate allowance per source.
-            if (next + 1 > remaining || sample.parameter().abs().bitLength() > limits.maximumBits()) {
-                return new DlmfCheck(family, Status.LIMIT_REACHED, compared, List.of());
-            }
-            remaining -= next + 1;
-            BigInteger older = BigInteger.ZERO;
-            BigInteger previous = BigInteger.ZERO;
-            for (long n = 0; n <= next; n++) {
-                BigInteger value;
-                if (n == 0) value = BigInteger.ONE;
-                else if (n == 1) value = family.secondValue(sample.parameter());
-                else value = family.nextValue(n - 2, sample.parameter(), older, previous);
-                if (value.abs().bitLength() > limits.maximumBits()) {
-                    return new DlmfCheck(family, Status.LIMIT_REACHED, compared, List.of());
-                }
-                if (n == next) predictions.add(new Forecast(s, n, value));
-                else if (n >= sample.firstIndex()) {
-                    compared++;
-                    if (!value.equals(sample.terms().get((int) (n - sample.firstIndex())))) {
-                        return new DlmfCheck(family, Status.CONTRADICTED, compared, List.of());
-                    }
-                }
-                older = previous;
-                previous = value;
-            }
-        }
-        return new DlmfCheck(family, compared == 0 ? Status.NO_OBSERVATIONS : Status.CONSISTENT, compared, predictions);
+        var replay = family.operator().check(series, limits);
+        return new DlmfCheck(family, Status.valueOf(replay.status().name()), replay.compared(),
+                replay.forecasts().stream().map(f -> new Forecast(f.samplePosition(), f.index(), f.value())).toList());
     }
 }

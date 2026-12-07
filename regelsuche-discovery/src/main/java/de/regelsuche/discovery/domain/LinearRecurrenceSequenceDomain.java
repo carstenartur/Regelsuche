@@ -19,6 +19,10 @@ import de.regelsuche.discovery.domain.DiscoveryDomain.ObjectiveAssessment;
 import de.regelsuche.discovery.domain.DiscoveryDomain.StateGenerator;
 import de.regelsuche.discovery.domain.DiscoveryDomain.Successor;
 import de.regelsuche.discovery.domain.DiscoveryDomain.TransitionOperator;
+import de.regelsuche.discovery.scientific.SequenceMeasurementWorkflow;
+import de.regelsuche.math.algorithms.sequence.PolynomialRecurrences;
+import de.regelsuche.math.algorithms.sequence.SequenceGenerators;
+import de.regelsuche.math.algorithms.sequence.SequenceMeasurementPlanner;
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -701,6 +705,14 @@ public final class LinearRecurrenceSequenceDomain implements DiscoveryDomain<
             }
             model = model == null ? Optional.empty() : model;
         }
+    }
+
+    /** Explore empirical alternatives on the observed zero-based prefix before using the frozen holdout. */
+    public SequenceMeasurementWorkflow.Result planMeasurement(SequenceState state, int forecastCount,
+            PolynomialRecurrences.Limits recurrences, SequenceGenerators.Limits generators,
+            List<SequenceMeasurementPlanner.Query> queries, SequenceMeasurementPlanner.Limits limits) {
+        return SequenceMeasurementWorkflow.plan(0, state.observed().stream().map(BigInteger::valueOf).toList(),
+                forecastCount, recurrences, generators, queries, limits);
     }
 
     public record LinearRecurrenceCandidate(

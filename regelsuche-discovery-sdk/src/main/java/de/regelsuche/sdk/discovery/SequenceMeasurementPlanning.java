@@ -3,14 +3,10 @@ package de.regelsuche.sdk.discovery;
 import de.regelsuche.math.algorithms.sequence.PolynomialRecurrences;
 import de.regelsuche.math.algorithms.sequence.RationalRecurrences;
 import de.regelsuche.math.algorithms.sequence.SequenceGenerators;
+import de.regelsuche.math.algorithms.sequence.SequenceMeasurementPlanner;
 import de.regelsuche.scalar.ExactRational;
 import de.regelsuche.sdk.discovery.reference.DlmfRecurrenceReference;
 import de.regelsuche.sdk.discovery.reference.RecurrenceReferences;
-import java.math.BigInteger;
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -46,17 +42,9 @@ public final class SequenceMeasurementPlanning {
     /** Collect the next digit-length boundaries of fitted laws. Unknown observations are priced by the caller. */
     public static List<Query> radixBoundaryQueries(List<SiteGenerator> generators, int lastIndex,
                                                     java.util.function.ToLongBiFunction<Integer, Integer> cost) {
-        Objects.requireNonNull(cost);
-        var sites = new java.util.TreeMap<Integer, java.util.TreeSet<Integer>>();
-        for (var candidate : generators) {
-            candidate.model().radixRelation().ifPresent(law -> sites
-                    .computeIfAbsent(candidate.site(), ignored -> new java.util.TreeSet<>())
-                    .addAll(law.boundaryIndices(candidate.model().nextIndex(), lastIndex)));
-        }
-        var queries = new ArrayList<Query>();
-        sites.forEach((site, indices) -> indices.forEach(index ->
-                queries.add(new Query(site, index, cost.applyAsLong(site, index)))));
-        return List.copyOf(queries);
+        return SequenceMeasurementPlanner.radixBoundaryQueries(generators.stream()
+                .map(SequenceMeasurementPlanning::toCore).toList(), lastIndex, cost).stream()
+                .map(SequenceMeasurementPlanning::fromCore).toList();
     }
 
     /** Model lists are the caller's declared alternatives; the guarantee is conditional on these hypotheses. */
@@ -131,126 +119,41 @@ public final class SequenceMeasurementPlanning {
         public Result { evaluated = List.copyOf(evaluated); }
     }
 
-    private record Response(Hypothesis hypothesis, Optional<ExactRational> value) {}
-    private static final Comparator<Evaluation> ORDER = Comparator.<Evaluation>comparingInt(row -> row.worstRemaining().orElseThrow())
-            .thenComparingLong(row -> row.query().cost()).thenComparingInt(row -> row.query().site())
-            .thenComparingInt(row -> row.query().index());
+    private static SequenceMeasurementPlanner.SiteGenerator toCore(SiteGenerator g) {
+        return new SequenceMeasurementPlanner.SiteGenerator(g.site(), g.model());
+    }
+    private static Query fromCore(SequenceMeasurementPlanner.Query q) {
+        return new Query(q.site(), q.index(), q.cost());
+    }
+    private static Hypothesis fromCore(SequenceMeasurementPlanner.Hypothesis h) {
+        var origin = switch (h.origin()) {
+            case REFERENCE -> Origin.DLMF;
+            case GENERATOR -> Origin.GENERATOR;
+            case POLYNOMIAL -> Origin.POLYNOMIAL;
+        };
+        return new Hypothesis(origin, h.position());
+    }
+    private static Evaluation fromCore(SequenceMeasurementPlanner.Evaluation e) {
+        return new Evaluation(fromCore(e.query()), QueryStatus.valueOf(e.status().name()), e.outcomes().stream()
+                .map(o -> new Outcome(o.value(), o.compatible().stream().map(SequenceMeasurementPlanning::fromCore).toList()))
+                .toList(), e.worstRemaining(), e.missing().stream().map(SequenceMeasurementPlanning::fromCore).toList());
+    }
 
     public static Result choose(List<RationalRecurrences.Sample> sites, Candidates candidates, List<Query> queries, Limits limits) {
-        Objects.requireNonNull(candidates);
         Objects.requireNonNull(limits);
         long count = (long) candidates.polynomial().size() + candidates.generators().size() + candidates.references().size();
-        if (count > 256 || queries.size() > 1024 || sites.size() > 1024) {
+        if (SequenceMeasurementPlanner.exceedsCapacity(count, queries.size(), sites.size())) {
             return new Result(Status.LIMIT_REACHED, Optional.empty(), List.of(), 0);
         }
-        var samples = List.copyOf(sites);
-        var menu = List.copyOf(queries);
-        if (menu.stream().anyMatch(query -> query.site() >= samples.size())
-                || candidates.generators().stream().anyMatch(entry -> entry.site() >= samples.size())) {
-            throw new IllegalArgumentException("unknown sample position");
-        }
-        var budget = new PlanningBudget(limits);
-        var evaluations = new ArrayList<Evaluation>();
-        try {
-            for (var query : menu) evaluations.add(evaluate(samples.get(query.site()), candidates, query, budget));
-        } catch (Exhausted stopped) {
-            return new Result(Status.LIMIT_REACHED, Optional.empty(), evaluations, budget.steps);
-        }
-        var selected = evaluations.stream().filter(row -> row.status() == QueryStatus.SPLITS).min(ORDER);
-        return new Result(selected.isPresent() ? Status.SELECTED : Status.NO_SEPARATING_QUERY, selected, evaluations, budget.steps);
-    }
-
-    private static Evaluation evaluate(RationalRecurrences.Sample site, Candidates candidates, Query query, PlanningBudget budget) {
-        if (query.cost() > budget.limits.maximumCost()) return unavailable(query, QueryStatus.OVER_COST);
-        long end = (long) site.firstIndex() + site.terms().size();
-        if (query.index() < end || !budget.fits(site.parameter())) return unavailable(query, QueryStatus.OUTSIDE_DOMAIN);
-        var responses = new ArrayList<Response>();
-        for (int i = 0; i < candidates.polynomial().size(); i++) {
-            responses.add(new Response(new Hypothesis(Origin.POLYNOMIAL, i),
-                    polynomial(candidates.polynomial().get(i), site, query, end, budget)));
-        }
-        for (int i = 0; i < candidates.generators().size(); i++) {
-            responses.add(new Response(new Hypothesis(Origin.GENERATOR, i),
-                    generator(candidates.generators().get(i), site, query, end, budget)));
-        }
-        for (int i = 0; i < candidates.references().size(); i++) {
-            long steps = 1L + query.index();
-            var family = candidates.references().get(i);
-            var value = candidates.pending(family) || query.index() < 0 || !budget.reserve(steps)
-                    ? Optional.<BigInteger>empty()
-                    : family.valueAt(query.index(), site, budget.limits.maximumStepsPerForecast(), budget.limits.maximumBits());
-            responses.add(new Response(new Hypothesis(Origin.DLMF, i), value.map(ExactRational::integer)));
-        }
-        if (responses.isEmpty()) return unavailable(query, QueryStatus.NO_CANDIDATES);
-        var missing = responses.stream().filter(response -> response.value().isEmpty()).map(Response::hypothesis).toList();
-        if (!missing.isEmpty()) return new Evaluation(query, QueryStatus.MISSING_PREDICTION, List.of(), OptionalInt.empty(), missing);
-        var groups = new LinkedHashMap<ExactRational, List<Hypothesis>>();
-        for (var response : responses) {
-            groups.computeIfAbsent(response.value().orElseThrow(), unused -> new ArrayList<>()).add(response.hypothesis());
-        }
-        var outcomes = groups.entrySet().stream().map(entry -> new Outcome(entry.getKey(), entry.getValue())).toList();
-        int worst = outcomes.stream().mapToInt(outcome -> outcome.compatible().size()).max().orElse(0);
-        return new Evaluation(query, outcomes.size() > 1 ? QueryStatus.SPLITS : QueryStatus.SAME_PREDICTION,
-                outcomes, OptionalInt.of(worst), List.of());
-    }
-
-    private static Evaluation unavailable(Query query, QueryStatus status) {
-        return new Evaluation(query, status, List.of(), OptionalInt.empty(), List.of());
-    }
-    private static Optional<ExactRational> polynomial(PolynomialRecurrences.Model model, RationalRecurrences.Sample site,
-                                                       Query query, long end, PlanningBudget budget) {
-        var known = site.terms();
-        long knownWindows = known.size() - (long) model.order();
-        if (knownWindows < 0 || !budget.reserve(knownWindows + query.index() - end + 1)) return Optional.empty();
-        if (known.stream().anyMatch(value -> !budget.fits(value))) return Optional.empty();
-        for (int start = 0; start < knownWindows; start++) {
-            if (!model.satisfiesObservedWindow(site.firstIndex() + start, site.parameter(),
-                    known.subList(start, start + model.order() + 1))) {
-                return Optional.empty();
-            }
-        }
-        var tail = new ArrayDeque<>(known.subList(known.size() - model.order(), known.size()));
-        for (long index = end; index <= query.index(); index++) {
-            var predicted = model.predictRational((int) (index - model.order()), site.parameter(), List.copyOf(tail)).value();
-            if (predicted.isEmpty() || !budget.fits(predicted.orElseThrow())) return Optional.empty();
-            tail.removeFirst();
-            tail.addLast(predicted.orElseThrow());
-        }
-        return Optional.of(tail.getLast());
-    }
-    private static Optional<ExactRational> generator(SiteGenerator candidate, RationalRecurrences.Sample site,
-                                                      Query query, long end, PlanningBudget budget) {
-        var original = candidate.model().observedTerms();
-        if (candidate.site() != query.site() || end != candidate.model().nextIndex()
-                || original.size() != site.terms().size()) return Optional.empty();
-        long steps = query.index() - end + 1;
-        if (!budget.reserve(original.size() + steps)) return Optional.empty();
-        for (int i = 0; i < original.size(); i++) {
-            if (!budget.fits(original.get(i)) || !ExactRational.integer(original.get(i)).equals(site.terms().get(i))) {
-                return Optional.empty();
-            }
-        }
-        var forecast = candidate.model().forecast((int) steps);
-        if (forecast.status() != SequenceGenerators.Status.FOUND || forecast.values().stream().anyMatch(v -> !budget.fits(v))) {
-            return Optional.empty();
-        }
-        return Optional.of(ExactRational.integer(forecast.values().getLast()));
-    }
-    private static final class PlanningBudget {
-        private final Limits limits;
-        private long steps;
-        private PlanningBudget(Limits limits) { this.limits = limits; }
-        private boolean reserve(long count) {
-            if (count < 1 || count > limits.maximumStepsPerForecast()) return false;
-            if (count > limits.maximumTotalSteps() - steps || Thread.currentThread().isInterrupted()) throw new Exhausted();
-            steps += count;
-            return true;
-        }
-        private boolean fits(BigInteger value) { return value.abs().bitLength() <= limits.maximumBits(); }
-        private boolean fits(ExactRational value) { return fits(value.numerator()) && fits(value.denominator()); }
-    }
-    private static final class Exhausted extends RuntimeException {
-        private static final long serialVersionUID = 1L;
-        private Exhausted() { super(null, null, false, false); }
+        var models = new SequenceMeasurementPlanner.Candidates(candidates.polynomial(),
+                candidates.generators().stream().map(SequenceMeasurementPlanning::toCore).toList(),
+                candidates.references().stream().map(r -> new SequenceMeasurementPlanner.Reference(
+                        r::valueAt, candidates.pending(r))).toList());
+        var result = SequenceMeasurementPlanner.choose(sites, models, queries.stream()
+                .map(q -> new SequenceMeasurementPlanner.Query(q.site(), q.index(), q.cost())).toList(),
+                new SequenceMeasurementPlanner.Limits(limits.maximumCost(), limits.maximumStepsPerForecast(),
+                        limits.maximumTotalSteps(), limits.maximumBits()));
+        return new Result(Status.valueOf(result.status().name()), result.selected().map(SequenceMeasurementPlanning::fromCore),
+                result.evaluated().stream().map(SequenceMeasurementPlanning::fromCore).toList(), result.steps());
     }
 }
