@@ -96,13 +96,18 @@ selected learning tests, all 28 selected search tests and all 43 Python tests
 passed. Artifact `10599320965` retains this RED evidence. The implemented
 integration head requires its own GREEN run; no local execution is claimed.
 
-The checkout command now runs ALL search and learning module tests, emits their
-JUnit totals and actual cache diagnostics, and executes the unchanged v1 matrix
-and independent audit:
+The current Maven reactor runs the affected search and learning module tests,
+the pinned controller suite and classpath fixture, and executes the unchanged
+v1 matrix, raw verification and independent audit:
 
 ```sh
-bash gradle/run-typed-external-polynomial-comparison.sh
+mvn --batch-mode --no-transfer-progress -Ptyped-polynomial-comparison \
+  -pl regelsuche-release -am -Dregelsuche.skipPolynomialClasspath=false verify
 ```
+
+The historical host driver remains reproducible from the archived Git revision
+[`c007111e`](https://github.com/carstenartur/Regelsuche/tree/c007111eda390e2791fc09bbbe720f5a2c3646ac),
+not as a current build prerequisite.
 
 This does not replace the full repository's product, JMH, Docker or quality gates.
 A separate frozen comparison of primitive/learned execution with and without

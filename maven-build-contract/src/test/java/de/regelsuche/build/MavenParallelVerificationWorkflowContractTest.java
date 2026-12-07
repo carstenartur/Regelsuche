@@ -382,8 +382,9 @@ class MavenParallelVerificationWorkflowContractTest {
     assertEquals(revision, checkout.required("with").required("ref").asText());
     assertFalse(checkout.required("with").required("persist-credentials").asBoolean(true));
     var commands = steps.stream().filter(step -> step.has("run")).toList();
-    assertEquals(List.of("bash gradle/test-polynomial-controllers.sh",
-        "mvn --batch-mode --no-transfer-progress -pl regelsuche-release -am "
+    assertFalse(steps.stream().anyMatch(step ->
+        step.path("uses").asText().startsWith("gradle/actions/setup-gradle@")));
+    assertEquals(List.of("mvn --batch-mode --no-transfer-progress -pl regelsuche-release -am "
         + "-Dtest=PolynomialArchiveQualificationTest -Dsurefire.failIfNoSpecifiedTests=false "
         + "-Dregelsuche.polynomialArchives.enabled=true test"),
         commands.stream().map(step -> step.required("run").asText().strip()).toList());
@@ -409,12 +410,15 @@ class MavenParallelVerificationWorkflowContractTest {
     var aggregate = jobs.required("verification");
     assertFalse(aggregate.required("steps").toString().contains("polynomial-parity"));
     for (String driver : List.of("run-typed-external-polynomial-comparison.sh",
-        "run-native-polynomial-comparison.sh", "run-checked-schema-comparison.sh")) {
+        "test-polynomial-controllers.sh", "run-native-polynomial-comparison.sh",
+        "run-checked-schema-comparison.sh")) {
       assertFalse(workflow.toString().contains(driver), driver);
     }
     assertFalse(Files.exists(repositoryRoot().resolve("gradle/run-checked-schema-comparison.sh")));
-    var controller = Files.readString(repositoryRoot().resolve("gradle/test-polynomial-controllers.sh"));
-    assertTrue(controller.contains("-m unittest discover -s scripts/external_polynomial_comparison -p 'test_*.py' -v"));
+    assertFalse(Files.exists(repositoryRoot().resolve("gradle/test-polynomial-controllers.sh")));
+    assertFalse(Files.exists(repositoryRoot().resolve("gradle/run-typed-external-polynomial-comparison.sh")));
+    assertEquals(List.of("preflight-contracts", "maven-typed-polynomial-study",
+        "maven-native-polynomial-study"), job.required("needs").valueStream().map(n -> n.asText()).toList());
   }
 
   @Test
