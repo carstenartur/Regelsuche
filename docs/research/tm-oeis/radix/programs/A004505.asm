@@ -1,0 +1,19 @@
+#offset 0
+mov $1,$0
+add $1,16
+mov $2,16
+mov $3,3
+lpb $0
+mov $4,$0
+mod $4,3
+mov $5,$2
+mod $5,3
+add $4,$5
+div $4,3
+mul $4,$3
+sub $1,$4
+div $0,3
+div $2,3
+mul $3,3
+lpe
+mov $0,$1

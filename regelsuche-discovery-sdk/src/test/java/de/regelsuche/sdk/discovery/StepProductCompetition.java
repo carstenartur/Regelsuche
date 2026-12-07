@@ -13,15 +13,17 @@ public final class StepProductCompetition {
     private StepProductCompetition() {}
 
     public static void main(String[] args) throws Exception {
+        boolean radix = args.length == 3 && "--radix-values".equals(args[2]);
         boolean sparse = args.length == 3 && "--sparse-implicit".equals(args[2]);
-        if (!sparse && args.length != 2) throw new IllegalArgumentException("inputs.tsv predictions.tsv [--sparse-implicit]");
+        if (!radix && !sparse && args.length != 2) throw new IllegalArgumentException("inputs.tsv predictions.tsv [--sparse-implicit|--radix-values]");
         var recurrences = new PolynomialRecurrences.Limits(2, 2, 0, 100_000_000, 32768);
         var original = new SequenceGenerators.Limits(2_000_000, 4096, 4);
-        var baselineLimits = sparse ? original.withStepDifferenceProducts() : original;
-        var optionLimits = sparse ? baselineLimits.withSparseImplicitRecurrences() : original.withStepDifferenceProducts();
+        var baselineLimits = radix ? original.withStepDifferenceProducts().withSparseImplicitRecurrences()
+                : sparse ? original.withStepDifferenceProducts() : original;
+        var optionLimits = radix ? baselineLimits.withRadixValues() : sparse ? baselineLimits.withSparseImplicitRecurrences() : original.withStepDifferenceProducts();
         try (var in = Files.newBufferedReader(Path.of(args[0])); var out = Files.newBufferedWriter(Path.of(args[1]))) {
             if (!"case\tfirst_index\tprefix".equals(in.readLine())) throw new IllegalArgumentException("input header");
-            out.write(sparse ? "case\tproducts\timplicit\tdecision\n" : "case\tbaseline\tproducts\tdecision\n");
+            out.write(radix ? "case\timplicit\tradix\tdecision\n" : sparse ? "case\tproducts\timplicit\tdecision\n" : "case\tbaseline\tproducts\tdecision\n");
             String line;
             while ((line = in.readLine()) != null) {
                 var cells = line.split("\t", -1);

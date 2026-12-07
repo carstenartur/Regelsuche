@@ -111,6 +111,26 @@ public final class RationalRecurrences {
         return new Scaled(denominator, integers);
     }
 
+    /** Verify a complete observed equation, including zero leading coefficients. */
+    static boolean satisfies(Model model, int index, BigInteger parameter, List<ExactRational> row, Limits limits) {
+        if (row.size() != model.order() + 1 || (long) index + model.order() > Integer.MAX_VALUE)
+            throw new IllegalArgumentException("invalid observed recurrence window");
+        var work = new RecurrenceWork(limits);
+        try {
+            work.check(parameter);
+            checkTerms(row, work);
+            var scaled = clear(row, work);
+            var residual = BigInteger.ZERO;
+            for (int lag = 0; lag < row.size(); lag++) {
+                residual = work.add(residual, work.multiply(model.polynomial(lag, index, parameter, work),
+                        scaled.integers().get(lag)));
+            }
+            return residual.signum() == 0;
+        } catch (RecurrenceWork.LimitReached exhausted) {
+            return false;
+        }
+    }
+
     static Prediction predict(Model model, int index, BigInteger parameter, List<ExactRational> window, Limits limits) {
         Objects.requireNonNull(parameter);
         Objects.requireNonNull(window);

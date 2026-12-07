@@ -14,7 +14,7 @@ import java.util.Optional;
 public final class SequenceDiscovery {
     private SequenceDiscovery() {}
 
-    public enum Decision { RECURRENCE, GENERATOR_AGREEMENT, AMBIGUOUS, NO_FORECAST, DELAYED_LINEAR_RECURRENCE, STEP_DIFFERENCE_PRODUCT, SPARSE_IMPLICIT_RECURRENCE }
+    public enum Decision { RECURRENCE, GENERATOR_AGREEMENT, AMBIGUOUS, NO_FORECAST, DELAYED_LINEAR_RECURRENCE, STEP_DIFFERENCE_PRODUCT, SPARSE_IMPLICIT_RECURRENCE, RADIX_VALUE }
 
     /** A failed rollout keeps its reason and never supplies an incomplete prefix as a forecast. */
     public record Alternative(String family, String model, String status, List<BigInteger> values) {
@@ -62,6 +62,7 @@ public final class SequenceDiscovery {
             var family = switch (chosen.decision()) {
                 case GENERATOR_AGREEMENT -> SequenceGenerators.Family.INTERLEAVED;
                 case SPARSE_IMPLICIT_RECURRENCE -> SequenceGenerators.Family.SPARSE_IMPLICIT;
+                case RADIX_VALUE -> SequenceGenerators.Family.RADIX_VALUE;
                 default -> null;
             };
             if (family == null) return Optional.empty();
@@ -112,8 +113,9 @@ public final class SequenceDiscovery {
             String delayed = SequenceGenerators.Family.DELAYED_LINEAR.name();
             String product = SequenceGenerators.Family.STEP_DIFFERENCE_PRODUCT.name();
             String implicit = SequenceGenerators.Family.SPARSE_IMPLICIT.name();
+            String radix = SequenceGenerators.Family.RADIX_VALUE.name();
             var established = all.stream().filter(a -> !a.family().equals(delayed) && !a.family().equals(product)
-                    && !a.family().equals(implicit)).toList();
+                    && !a.family().equals(implicit) && !a.family().equals(radix)).toList();
             var preferred = agreement(Decision.GENERATOR_AGREEMENT, all, established, count);
             if (preferred.decision() != Decision.NO_FORECAST) return preferred;
             var linear = all.stream().filter(a -> a.family().equals(delayed) && a.values().size() == count).findFirst();
@@ -121,8 +123,11 @@ public final class SequenceDiscovery {
             var differences = agreement(Decision.STEP_DIFFERENCE_PRODUCT, all,
                     all.stream().filter(a -> a.family().equals(product)).toList(), count);
             if (differences.decision() != Decision.NO_FORECAST) return differences;
-            return agreement(Decision.SPARSE_IMPLICIT_RECURRENCE, all,
+            var sparse = agreement(Decision.SPARSE_IMPLICIT_RECURRENCE, all,
                     all.stream().filter(a -> a.family().equals(implicit)).toList(), count);
+            if (sparse.decision() != Decision.NO_FORECAST) return sparse;
+            return agreement(Decision.RADIX_VALUE, all,
+                    all.stream().filter(a -> a.family().equals(radix)).toList(), count);
         }
 
         private static Forecast agreement(Decision decision, List<Alternative> all, List<Alternative> candidates, int count) {

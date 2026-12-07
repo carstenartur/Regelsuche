@@ -1,0 +1,173 @@
+{
+  "A003132": {
+    "source_sha256": "f837f17a74c9c8819e1b56a9d2b023ca8363380c63924639c320a2dff2cab8b6",
+    "programs": [
+      {
+        "name": "0-GENERIC.asm",
+        "sha256": "f10ef73237f26b09ebe57e38d202d5122b724295cecccee62fbf42204bb50b0a",
+        "values": 256,
+        "steps": 5990,
+        "instructions": 8,
+        "definition": {
+          "source": "https://oeis.org/A003132 (%F, %S)",
+          "definition_sha256": "f837f17a74c9c8819e1b56a9d2b023ca8363380c63924639c320a2dff2cab8b6",
+          "program_sha256": "f10ef73237f26b09ebe57e38d202d5122b724295cecccee62fbf42204bb50b0a",
+          "kind": "digit-recurrence",
+          "statement": "%F A003132 a(10n+k) = a(n)+k^2, 0 <= k < 10. - _Hieronymus Fischer_, Jun 17 2007",
+          "status": "proved",
+          "method": "decreasing-digit-quotient-induction",
+          "domain": "n >= 0",
+          "base_value": 0,
+          "divisor": 10,
+          "exponent": 2
+        }
+      },
+      {
+        "name": "0-SHORTEST.asm",
+        "sha256": "f10ef73237f26b09ebe57e38d202d5122b724295cecccee62fbf42204bb50b0a",
+        "values": 256,
+        "steps": 5990,
+        "instructions": 8,
+        "definition": {
+          "source": "https://oeis.org/A003132 (%F, %S)",
+          "definition_sha256": "f837f17a74c9c8819e1b56a9d2b023ca8363380c63924639c320a2dff2cab8b6",
+          "program_sha256": "f10ef73237f26b09ebe57e38d202d5122b724295cecccee62fbf42204bb50b0a",
+          "kind": "digit-recurrence",
+          "statement": "%F A003132 a(10n+k) = a(n)+k^2, 0 <= k < 10. - _Hieronymus Fischer_, Jun 17 2007",
+          "status": "proved",
+          "method": "decreasing-digit-quotient-induction",
+          "domain": "n >= 0",
+          "base_value": 0,
+          "divisor": 10,
+          "exponent": 2
+        }
+      }
+    ]
+  },
+  "A004463": {
+    "source_sha256": "41712f4c4e35125d1f60f41b35129caf2929f362da5f100c9966ad319c1b60d2",
+    "programs": [
+      {
+        "name": "0-GENERIC.asm",
+        "sha256": "4d13134bd5fa0d09e573aaf8d5d1f79bd30cda2075274a9e486025c0f8a82fad",
+        "values": 256,
+        "steps": 26124,
+        "instructions": 18,
+        "definition": {
+          "source": "https://oeis.org/A004463 (%N)",
+          "definition_sha256": "41712f4c4e35125d1f60f41b35129caf2929f362da5f100c9966ad319c1b60d2",
+          "program_sha256": "4d13134bd5fa0d09e573aaf8d5d1f79bd30cda2075274a9e486025c0f8a82fad",
+          "kind": "carryless",
+          "statement": "%N A004463 Nimsum n + 22.",
+          "status": "proved",
+          "method": "carryless-digit-induction",
+          "domain": "n >= 0",
+          "base_value": 22,
+          "divisor": 2
+        }
+      },
+      {
+        "name": "0-SHORTEST.asm",
+        "sha256": "1dabfd3379f24f5f2d11277881dc84c5f45379210015a3672fcddda060c19e82",
+        "values": 256,
+        "steps": 256,
+        "instructions": 1,
+        "definition": {
+          "source": "https://oeis.org/A004463 (%N)",
+          "definition_sha256": "41712f4c4e35125d1f60f41b35129caf2929f362da5f100c9966ad319c1b60d2",
+          "program_sha256": "1dabfd3379f24f5f2d11277881dc84c5f45379210015a3672fcddda060c19e82",
+          "kind": "carryless",
+          "statement": "%N A004463 Nimsum n + 22.",
+          "status": "proved",
+          "method": "carryless-digit-induction",
+          "domain": "n >= 0",
+          "base_value": 22,
+          "divisor": 2
+        }
+      }
+    ]
+  },
+  "A004505": {
+    "source_sha256": "d5def55fe8d7c809936b00611a1b4df125df2ff2c9e39c2f1711a1b897bfa268",
+    "programs": [
+      {
+        "name": "0-GENERIC.asm",
+        "sha256": "ef686cd0cc349ff231013fba061fada794f6cc6744cfdc71db354c6306e100c2",
+        "values": 256,
+        "steps": 18672,
+        "instructions": 18,
+        "definition": {
+          "source": "https://oeis.org/A004505 (%N)",
+          "definition_sha256": "d5def55fe8d7c809936b00611a1b4df125df2ff2c9e39c2f1711a1b897bfa268",
+          "program_sha256": "ef686cd0cc349ff231013fba061fada794f6cc6744cfdc71db354c6306e100c2",
+          "kind": "carryless",
+          "statement": "%N A004505 Tersum n + 16.",
+          "status": "proved",
+          "method": "carryless-digit-induction",
+          "domain": "n >= 0",
+          "base_value": 16,
+          "divisor": 3
+        }
+      },
+      {
+        "name": "0-SHORTEST.asm",
+        "sha256": "ef686cd0cc349ff231013fba061fada794f6cc6744cfdc71db354c6306e100c2",
+        "values": 256,
+        "steps": 18672,
+        "instructions": 18,
+        "definition": {
+          "source": "https://oeis.org/A004505 (%N)",
+          "definition_sha256": "d5def55fe8d7c809936b00611a1b4df125df2ff2c9e39c2f1711a1b897bfa268",
+          "program_sha256": "ef686cd0cc349ff231013fba061fada794f6cc6744cfdc71db354c6306e100c2",
+          "kind": "carryless",
+          "statement": "%N A004505 Tersum n + 16.",
+          "status": "proved",
+          "method": "carryless-digit-induction",
+          "domain": "n >= 0",
+          "base_value": 16,
+          "divisor": 3
+        }
+      }
+    ]
+  },
+  "A048736": {
+    "source_sha256": "d23044a619365147b496f6088c508c5f80ba1f9fd6fa72bd4a477660495c0c2d",
+    "programs": [
+      {
+        "name": "catalogue.asm",
+        "sha256": "76de2cbf4cd4218d55e96fbf38d7853468ab00019d6ef2fc8ca3ce6f99332d29",
+        "values": 256,
+        "steps": 212273,
+        "instructions": 28
+      },
+      {
+        "name": "generic.asm",
+        "sha256": "33e4cbaec28d1169d8d7ddef2753e1bccf3fb5d033b3e4262ec26289eece5351",
+        "values": 256,
+        "steps": 676862,
+        "instructions": 29
+      },
+      {
+        "name": "strided.asm",
+        "sha256": "253c2f7d64bfffad6f27de7b3c197444016066cfafe20b824c13f955a672da3e",
+        "values": 256,
+        "steps": 114862,
+        "instructions": 27
+      }
+    ],
+    "certificate": {
+      "linear_dimension": 9,
+      "lifted_dimension": 55,
+      "residual_indices": [
+        4,
+        62
+      ],
+      "last_newton_row": [
+        0,
+        7,
+        8
+      ],
+      "source_definition": "a(n) = (a(n-2) + a(n-1) * a(n-3)) / a(n-4), a(0) = a(1) = a(2) = a(3) = 1."
+    }
+  }
+}

@@ -1632,6 +1632,13 @@ Der [Replay-Vergleich](franel-binomial-powers.md#aufwand-der-zertifikatsprüfung
 
 - [`SequenceGenerators.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/SequenceGenerators.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/SequenceGenerators.java | public final class SequenceGenerators { -->
 
+## Wertbildende Zifferngesetze und zertifizierte lineare Folgengesetze
+
+- **Hypothese.** Ziffernoperationen erschließen unbeschränkte Folgenglieder. Ein implizites Gesetz kann eine schnellere lineare Darstellung mit größerer Schrittweite besitzen.
+- **Umsetzungsstand.** Das optionale SDK-Profil prüft vier Ziffernfamilien gegen unabhängige Beobachtungen. Der generische Export prüft eine lineare Ersatzdarstellung durch Induktion.
+- **Befund.** Alle 33 zusätzlichen TM-OEIS-Prognosen waren über zehn Glieder richtig. Auf 1.000 weiteren Folgen kam ein Treffer bei unveränderter Fehlerzahl hinzu. Für 526 Fälle lagen Referenzen an den drei vorab bestimmten Positionen 64, 128 und 256 vor. Gemeinsam stieg die Zahl der Treffer von 39 auf 40 bei drei Fehlern. [Fernprotokoll und Einzelentscheidungen](tm-oeis/radix/long-protocol.md) Für A048736 sank die native Schrittzahl über 256 Indizes von 676.862 auf 114.862, bei 212.273 Schritten des bisherigen Katalogprogramms. [Versuch, Definitions- und Kostenprüfung](tm-oeis/radix/README.md)
+- **Folgerung.** Die unabhängige Genauigkeitsverbesserung betrifft eine weitere Instanz der ternären übertragslosen Addition. Die 933 übrigen Enthaltungen des neuen Panels bleiben offen.
+
 ## Die nächste Beobachtung für konkurrierende Folgengesetze wählen
 
 - **Hypothese.** Eine gemeinsame exakte Messung kann mehrere miteinander vereinbare Erklärungen unterscheiden.
