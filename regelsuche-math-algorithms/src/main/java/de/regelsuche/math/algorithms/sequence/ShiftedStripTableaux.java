@@ -28,17 +28,33 @@ public final class ShiftedStripTableaux {
 
     /** A single-index, linear field-work count, independently derived from the signed shuffle kernel. */
     public static BigInteger countSixBySingleSum(int width) {
+        return countBySingleSum(6, width);
+    }
+
+    /** Exact six- or seven-row count from the linear-work-per-prime moment sum. */
+    public static BigInteger countBySingleSum(int rows, int width) {
+        checkMomentRows(rows);
         if (width < 1 || width > 8192) throw new IllegalArgumentException("exact one-sum width outside 1..8192");
         if (width == 1) return BigInteger.ONE;
-        return reconstruct(6, width, prime -> LinearShiftedStripMoments.residue(width, prime));
+        return reconstruct(rows, width, prime -> LinearShiftedStripMoments.residue(rows, width, prime));
     }
 
     /** One canonical prime image of the six-row count, for widths 1..65536. */
     public static int singleSumResidue(int width, int prime) {
+        return singleSumResidue(6, width, prime);
+    }
+
+    /** Six- or seven-row count in a single prime field, for widths 1..65536. */
+    public static int singleSumResidue(int rows, int width, int prime) {
+        checkMomentRows(rows);
         if (width < 1 || width > 65536 || prime <= 8 * width || !PrimeField.isPrimeModulus(prime)) {
             throw new IllegalArgumentException("invalid one-sum width or prime modulus");
         }
-        return LinearShiftedStripMoments.residue(width, prime);
+        return LinearShiftedStripMoments.residue(rows, width, prime);
+    }
+
+    private static void checkMomentRows(int rows) {
+        if (rows != 6 && rows != 7) throw new IllegalArgumentException("single sum supports six or seven rows");
     }
 
     private static BigInteger reconstruct(int rows, int width, java.util.function.IntUnaryOperator source) {

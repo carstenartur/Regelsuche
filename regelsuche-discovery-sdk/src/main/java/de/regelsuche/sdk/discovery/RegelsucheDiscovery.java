@@ -59,6 +59,16 @@ public final class RegelsucheDiscovery {
         return ShiftedStripTableaux.singleSumResidue(width, prime);
     }
 
+    /** Exact six- or seven-row count from the signed-shuffle source. */
+    public static BigInteger countShiftedStripTableauxBySingleSum(int rows, int width) {
+        return ShiftedStripTableaux.countBySingleSum(rows, width);
+    }
+
+    /** Evaluate the six- or seven-row signed-shuffle source directly modulo a prime. */
+    public static int shiftedStripTableauxSingleSumResidue(int rows, int width, int prime) {
+        return ShiftedStripTableaux.singleSumResidue(rows, width, prime);
+    }
+
     /** Search bounded orders and degrees, then lift and validate the candidate across prime images. */
     public static Optional<PolynomialRecurrences.Model> searchModularPolynomialRecurrence(
             int maximumOrder, int maximumDegree, int holdout, List<ModularRecurrenceLift.Image> images) {

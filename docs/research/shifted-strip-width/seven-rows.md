@@ -14,6 +14,8 @@ gemeinsamer ganzzahliger Teiler ist eins, der größte Betrag benötigt 381 Bits
 Die Rechnung bestätigt diesen Operator an den unten genannten Breiten. Ob er für
 jede Breite gilt und ob fünf dann seine kleinste mögliche Ordnung ist, bleibt offen.
 
+Die [lineare Pfaffian-Einsumme](seven-pfaffian-source.md) führt inzwischen unabhängig von der Rekurrenz bis zu Breite 65536.
+
 ## Suche und Gegenrechnungen
 
 Im ersten Versuch standen 480 Breiten für die Anpassung zur Verfügung. Die Suche
