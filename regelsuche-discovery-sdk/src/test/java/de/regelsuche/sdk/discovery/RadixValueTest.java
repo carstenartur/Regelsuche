@@ -2,6 +2,8 @@ package de.regelsuche.sdk.discovery;
 
 import de.regelsuche.math.algorithms.sequence.PolynomialRecurrences;
 import de.regelsuche.math.algorithms.sequence.RadixValueLaws;
+import de.regelsuche.math.algorithms.sequence.SequenceMeasurementPlanner;
+import de.regelsuche.discovery.scientific.SequenceMeasurementWorkflow;
 import de.regelsuche.math.algorithms.sequence.RationalRecurrences;
 import de.regelsuche.math.algorithms.sequence.SequenceGenerators;
 import de.regelsuche.scalar.ExactRational;
@@ -58,6 +60,18 @@ class RadixValueTest {
         var plan = RegelsucheDiscovery.planSequenceMeasurement(List.of(sample), candidates, queries,
                 new SequenceMeasurementPlanning.Limits(4, 512, 50_000, 4096));
         var selected = plan.selected().orElseThrow();
+        var workflow = SequenceMeasurementWorkflow.plan(1, terms, 1, RECURRENCES, RADIX,
+                queries.stream().map(q -> new SequenceMeasurementPlanner.Query(
+                        q.site(), q.index(), q.cost())).toList(),
+                new SequenceMeasurementPlanner.Limits(4, 512, 50_000, 4096));
+        assertEquals(result.forecast(1).decision().name(), workflow.forecast().decision().name());
+        assertEquals(result.forecast(1).values(), workflow.forecast().values());
+        assertEquals(result.lodaProgramForForecast(1), workflow.portfolio().lodaProgramForForecast(1));
+        assertEquals(plan.steps(), workflow.measurement().steps());
+        assertEquals(selected.query().index(), workflow.measurement().selected().orElseThrow().query().index());
+        assertEquals(selected.outcomes().stream().map(SequenceMeasurementPlanning.Outcome::value).toList(),
+                workflow.measurement().selected().orElseThrow().outcomes().stream()
+                        .map(SequenceMeasurementPlanner.Outcome::value).toList());
         assertEquals(99, selected.query().index());
         assertEquals(List.of(ExactRational.integer(10000), ExactRational.integer(99100)),
                 selected.outcomes().stream().map(SequenceMeasurementPlanning.Outcome::value).sorted().toList());
