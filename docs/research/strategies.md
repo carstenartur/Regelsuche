@@ -793,6 +793,16 @@ Für stabile, vollständig definierte Zugriffe mit mindestens einer Eingabe kann
 - [`OrderedInputPrefix.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/OrderedInputPrefix.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/OrderedInputPrefix.java | public final class OrderedInputPrefix { -->
 - [`TableXorReductionSdkTest.java`](../../regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/iteration/TableXorReductionSdkTest.java#L19) <!-- strategy-code: regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/iteration/TableXorReductionSdkTest.java | class TableXorReductionSdkTest { -->
 
+## Gemeinsame XOR-Pläne für mehrere Paritätszeilen
+
+- **Hypothese.** Das gemeinsame Packen mehrerer linearer Ausgabebytes kann die Zahl der Tabellenzugriffe pro Eingabebyte senken und einen vollständigen Encoder beschleunigen.
+- **Umsetzungsstand.** Der mathematische Kern sucht wiederverwendete XOR-Paare zwischen Bitausgaben, kompiliert bis zu vier Ausgaben pro Wort und prüft jede einzelne Byteabbildung unabhängig. Das SDK stellt einen unveränderlichen Plan bereit. Der Backblaze-Adapter prüft die veränderlichen Quelldaten und verwendet für ungeeignete Aufrufe die ursprüngliche Schleife.
+- **Befund.** Die SDK-Prüfungen vergleichen eine bis vier Ausgaben mit unabhängiger Feldmultiplikation, erkennen eine einzelne manipulierte Tabellenzelle und schützen den außerhalb des Fensters liegenden Speicher. Für die Durchsatzprüfung zählen alle zwölf Originale im vollständigen Codec. [Vorab festgelegtes Verfahren und Maven-Aufruf](../../research/benchmarks/backblaze-packed-parity/README.md)
+- **Folgerung.** Über die Eignung für reale Hardware entscheiden Messungen je Geometrie einschließlich Eingangsprüfung und Ausgabeschreiben.
+
+- [`SharedByteXor.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/SharedByteXor.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/SharedByteXor.java | final class SharedByteXor { -->
+- [`PackedParityPlan.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/PackedParityPlan.java#L7) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/PackedParityPlan.java | public final class PackedParityPlan { -->
+
 ## Präfixpläne gegenüber dem originalen Polyhedral-Compiler
 
 - **Hypothese.** Die vorhandene geprüfte Reduktionssynthese kann unveränderte fremde Präfixquellen übernehmen und gegen das originale Compilerartefakt geprüft werden.

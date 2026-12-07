@@ -1,0 +1,50 @@
+name: Native Backblaze packed parity qualification
+
+on:
+  pull_request:
+    paths:
+      - 'research/benchmarks/backblaze-packed-parity/*.java'
+      - 'regelsuche-math-algorithms/**/PackedParityPlan.java'
+      - 'regelsuche-math-algorithms/**/SharedByteXor.java'
+      - 'regelsuche-optimization-sdk/**/TableXorReductionSdk.java'
+      - 'regelsuche-optimization-sdk/**/BackblazeQualificationTest.java'
+      - '.github/workflows/packed-parity.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  qualify:
+    name: Complete encoders on ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Backblaze/JavaReedSolomon
+          ref: d3c481dc69471e0c47ff6f67f33d53bde941675e
+          path: upstream-codec
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with: { distribution: temurin, java-version: '25', verify-signature: true, cache: maven }
+      - name: Run the Maven-local qualification
+        run: >-
+          mvn --batch-mode --no-transfer-progress -pl regelsuche-optimization-sdk -am
+          -Dtest=PackedParityPlanTest,BackblazeQualificationTest -Dsurefire.failIfNoSpecifiedTests=false
+          -Dbackblaze.checkout="$GITHUB_WORKSPACE/upstream-codec" test
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: packed-parity-${{ matrix.runner }}
+          path: |
+            regelsuche-optimization-sdk/target/backblaze-qualification/forks.csv
+            regelsuche-optimization-sdk/target/backblaze-qualification/host.txt
+          if-no-files-found: warn
