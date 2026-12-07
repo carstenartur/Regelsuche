@@ -103,4 +103,4 @@
 - [x] Integrate the three topic commits and run the combined Java-25 Maven reactor, strict warnings on changed code, source-reference and relevant native quality gates.
 - [x] Independently review spec compliance and code quality; fix concrete findings and rerun affected checks.
 - [x] Update architecture/strategy documents with real locations, reproducible commands and measured validation evidence.
-- [ ] Publish the four prepared topic branches and draft PRs after explicit publication approval. Automatic approval review blocked the first push; no remote mutation is assumed.
+- [x] Publish the four topic branches and draft PRs after explicit publication approval: [power #1522](https://github.com/carstenartur/Regelsuche/pull/1522), [sequences #1523](https://github.com/carstenartur/Regelsuche/pull/1523), [experiments #1524](https://github.com/carstenartur/Regelsuche/pull/1524), and [architecture #1525](https://github.com/carstenartur/Regelsuche/pull/1525). Remote file trees match the locally reviewed topic trees. Hosted CI and merge qualification remain separate.
