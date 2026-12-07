@@ -99,3 +99,5 @@ python scripts/erbench/competition.py veranstalter.json antworten.json --models 
 ```
 
 Der [mehrdimensionale Vergleich](multivariate-exact.md) prüft die zusätzliche exakte Basis gegen den bisherigen SDK-Stand, gewöhnliche lineare Regression und eine unabhängige rationale affine Lösung.
+
+[Ausgeführte Probe des Wettbewerbsformats auf 16 Aufgaben](frozen-competition/README.md)

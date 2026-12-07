@@ -341,6 +341,13 @@ lösen beim zusätzlich beobachteten Rohwert den Rückfall aus.
 - [`PolynomialPotentialTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/positivity/PolynomialPotentialTest.java#L16) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/positivity/PolynomialPotentialTest.java | class PolynomialPotentialTest { -->
 - [`SosSynthesisSdk.java`](../../regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/positivity/SosSynthesisSdk.java#L11) <!-- strategy-code: regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/positivity/SosSynthesisSdk.java | public final class SosSynthesisSdk { -->
 
+## Eingefrorene Gleichungssuche im ERBench-Wettbewerbsformat
+
+- **Hypothese.** Die Ausgabe des regulären Java-Solvers lässt sich unverändert als vollständige Antwort auf einen anonymen numerischen Aufgabensatz verwenden.
+- **Umsetzungsstand.** Die [Probe auf öffentlichen Daten](erbench/frozen-competition/README.md) verwendet die Ein- und Ausgabepfade des Wettbewerbs und bindet jede Antwort an die numerische Matrix.
+- **Befund.** 16 von 16 Antworten wurden erzeugt, zwei Identitäten derselben Familie bestätigt und vier Extrapolationen bestanden. Zwei symbolische Nachprüfungen erreichten das Zeitlimit.
+- **Folgerung.** Der verdeckte Veranstalterlauf kann denselben eingefrorenen Produktstand und dieselbe Modellwahl verwenden.
+
 ## Gemeinsame bilineare Programme finden, begrenzen und wiederverwenden
 
 - **Hypothese.** Ein gemeinsames rationales Tensorprogramm kann mehrere Ausgaben mit weniger variablen Multiplikationen berechnen, wenn die Suche geeignete Linearformen aus den Koeffizienten ableitet oder auf einer früheren Aufgabe gefundene Produkte mit neuen Ausgabegewichten wiederverwenden kann.
