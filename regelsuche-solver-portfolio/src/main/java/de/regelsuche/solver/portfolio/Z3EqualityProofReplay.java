@@ -137,7 +137,8 @@ public final class Z3EqualityProofReplay {
         /**
          * Bounded, explicitly weighted real-order contradiction. Each signed coefficient
          * must agree with the polarity of its actual premise. The resulting nonnegative
-         * polynomial sum must be identically zero despite a strictly positive summand.
+         * polynomial sum must be a strictly negative constant, or identically zero
+         * despite a strictly positive summand.
          * All other theory lemmas, including unweighted native arithmetic lemmas, fail closed.
          */
         private Step farkas(Node node) {
@@ -173,8 +174,9 @@ public final class Z3EqualityProofReplay {
                 sum = sum == null ? term : values.sum(sum, term);
                 used.or(premise.dependencies());
             }
-            if (!strict || !rewrites.verifies(values.equality(sum,
-                    asReal(values.value(new Node("0", null)))))) throw new Invalid();
+            if (!(strict && rewrites.verifies(values.equality(sum,
+                    asReal(values.value(new Node("0", null))))))
+                    && !rewrites.isNegativeConstant(sum)) throw new Invalid();
             return new Step(Truth.FALSE, used);
         }
 
