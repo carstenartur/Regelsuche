@@ -345,8 +345,8 @@ lösen beim zusätzlich beobachteten Rohwert den Rückfall aus.
 
 - **Hypothese.** Die Ausgabe des regulären Java-Solvers lässt sich unverändert als vollständige Antwort auf einen anonymen numerischen Aufgabensatz verwenden.
 - **Umsetzungsstand.** Die [Probe auf öffentlichen Daten](erbench/frozen-competition/README.md) verwendet die Ein- und Ausgabepfade des Wettbewerbs und bindet jede Antwort an die numerische Matrix.
-- **Befund.** 16 von 16 Antworten wurden erzeugt, zwei Identitäten derselben Familie bestätigt und vier Extrapolationen bestanden. Zwei symbolische Nachprüfungen erreichten das Zeitlimit.
-- **Folgerung.** Der verdeckte Veranstalterlauf kann denselben eingefrorenen Produktstand und dieselbe Modellwahl verwenden.
+- **Befund.** 16 von 16 Antworten wurden erzeugt, zwei Identitäten derselben Familie bestätigt und vier Extrapolationen bestanden. Zwei symbolische Nachprüfungen erreichten das Zeitlimit. Der anschließende offizielle Blindlauf erzielte 433/4.000 Recovery-Treffer und Rang 2/9. Der rohe Pareto-Score erreichte Rang 7/9, die normalisierte Variante Rang 4/9. [Veranstalterwertung und Vergleichswerte](erbench/frozen-competition/README.md)
+- **Folgerung.** Die offiziellen Rohfehler zeigen, dass die numerische Extrapolation trotz vergleichsweise hoher Wiedererkennung eine Schwäche bleibt.
 
 ## Gemeinsame bilineare Programme finden, begrenzen und wiederverwenden
 

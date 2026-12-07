@@ -1,4 +1,21 @@
-# Öffentliches Durchspielen des ERBench-Wettbewerbsformats
+# Offizieller ERBench-Lauf und öffentliche Probe
+
+## Offizielle Wettbewerbswertung am 7. Dezember 2026
+
+Der Veranstalter stellte 4.000 private numerische Aufgaben bereit. Der zuvor eingefrorene Java-Solver erzeugte für jede Trainingsmatrix eine Formel mit dem Profil `joint`, einem CPU-Kern und 45 Sekunden Höchstzeit je Aufgabe. Bei allen 4.000 Einträgen bestand die Zuordnung zur Eingabematrix. Die Formeln wurden in der ursprünglichen Reihenfolge übertragen. Das Portal bestätigte das Format und den Abschluss der offiziellen Wertung.
+
+| Kennzahl vom Veranstalter | Regelsuche | Rang unter den 9 gelisteten Einträgen |
+| --- | ---: | ---: |
+| Recovery | 0,10825 (433/4.000) | 2 |
+| Recovery, normalisierte Variante | 0,108 | 2 |
+| Pareto-Score | 54.868,9720 | 7 |
+| Pareto-Score, normalisierte Variante | 1,071872 | 4 |
+
+PySR liegt mit 15,625 % Recovery vorn, UDFS erreicht 10,575 %. Jede Einreichung erhält ihr eigenes Aufgabenpaket. Der Originalauswerter zählt u. a. eine konstante Differenz oder einen konstanten Quotienten ungleich null als Recovery. Im Rohmaß fällt das aggregierte RMSE von Regelsuche mit 1,012 × 10¹⁴⁹ sehr groß aus. Das normalisierte RMSE beträgt 0,335916. Die öffentliche Rangfolge ist eine Momentaufnahme.
+
+[Offizielles Leaderboard](https://equation-discovery.ti2.fmi.uni-jena.de/leaderboard/leaderboard.html) · [Aggregierte Vergleichswerte am Auswertungstag](leaderboard-2026-12-07.tsv) · [Definition der Recovery-Metrik](https://huggingface.co/datasets/EquationDiscovery/Equation_Recovery_Benchmark/blob/95bf15c27de68c3f170ca6140d2e4a811c60344f/src/metrics.py)
+
+## Öffentliche Probe des Wettbewerbsformats
 
 Das vor der Aufgabenauswahl festgelegte [Protokoll](protocol.md) verwendet den Java-Solver aus Produktcommit b5b450ace959abe4892fc4694d846d8ddae694df. Der Adapter verarbeitete alle 16 anonymen Aufgaben im Format des Veranstalters. Die 16 importierten Binärmatrizen waren bytegleich mit den vorbereiteten Trainingsdaten. Die Reihenfolge der Antworten und die Zuordnung der SHA-256-Werte zu jedem Fit wurden erneut geprüft. [16 Formeln](public-submission.json) · [Einzelbefunde](scores.tsv)
 
@@ -9,7 +26,7 @@ Das vor der Aufgabenauswahl festgelegte [Protokoll](protocol.md) verwendet den J
 | Bestätigte strenge Identität | 2/16 |
 | Alle externen Extrapolationspunkte bestanden | 4/16 |
 
-Beide Identitäten gehören zu eponymous_118. Die beiden zusätzlichen Extrapolationen stammen aus syneq_912. Bei beiden Ziehungen von syneq_4211 erreichte die getrennte symbolische Identitätsprüfung das Viersekundenlimit. Die beiden Ziehungen je Familie teilen dieselbe Struktur. Die öffentliche Probe liefert eine Vergleichsbasis für einen gesonderten, vom Veranstalter bereitgestellten Lauf. Eine Platzierung auf dessen privatem Satz erfordert eine vom Portal ausgegebene Submission-ID und Auswertung.
+Beide Identitäten gehören zu eponymous_118. Die beiden zusätzlichen Extrapolationen stammen aus syneq_912. Bei beiden Ziehungen von syneq_4211 erreichte die getrennte symbolische Identitätsprüfung das Viersekundenlimit. Die beiden Ziehungen je Familie teilen dieselbe Struktur. Die öffentliche Probe liefert eine Vergleichsbasis für einen gesonderten, vom Veranstalter bereitgestellten Lauf.
 
 ## Reproduktion
 
