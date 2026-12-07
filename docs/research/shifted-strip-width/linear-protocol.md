@@ -1,3 +1,0 @@
-# Prospective one-sum validation
-
-The six-row operator is frozen in file SHA-256 `7be8c66f37d93be9ee2b35741a716ed527e850ce8051514242c9065384e69e13`. After a prototype single-sum evaluation at widths through 10000, freeze one new width, **10007**, and compare the modular continuation from indices 1–4 against direct evaluation of the one-index source separately modulo 998244353 and 1004535809. Include every width 1..1024 as development cases at both primes. No missing or singular comparison is a success. For an additional end-to-end integer comparison, fix width 2001 and reconstruct the count with enough prime images to exceed the row-word upper bound, then compare to exact continuation. The full natural number at 2001 has not been reconstructed before this protocol.

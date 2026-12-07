@@ -34,7 +34,7 @@ Die Vier- und Fünfzeilenformeln stammen fachlich aus der Arbeit von [Kauers und
 
 Die explorative Suche hatte Breiten bis 340 in einem Primkörper gesehen. Breite 401 wurde nach Fixierung des Operator-Hashes im [Bestätigungsprotokoll](prospective.md) gewählt. [Vollständige Ganzzahl](width401.txt), SHA-256 einschließlich abschließendem LF: `4a02fb09c60aaf584ed3f3f4db59398651b996fe6f20635abe5464474f1472d4`. Auch für Höhe vier und fünf stimmen die beiden exakten Zahlen an 251 und 340 überein.
 
-Die [symbolische Eliminierung einer Summationsachse](source-reduction.md) reduziert die zweite Quellform auf einen Doppelsummenlauf. Auch die vollständige 1821-stellige Ganzzahl an Breite 401 wurde auf diesem Weg über 209 Primkörper rekonstruiert. Zwei dort dokumentierte unabhängige Beweisversuche untersuchen die kombinierte Matching-Summe und den rationalen Diagonalausdruck.
+Die [symbolische Eliminierung einer Summationsachse](linear-source.md#herleitung-der-momentenrelationen) reduziert die zweite Quellform auf einen Doppelsummenlauf. Auch die vollständige 1821-stellige Ganzzahl an Breite 401 wurde auf diesem Weg über 209 Primkörper rekonstruiert. Zwei dort dokumentierte unabhängige Beweisversuche untersuchen die kombinierte Matching-Summe und den rationalen Diagonalausdruck.
 
 Die [zweite Eliminierung](linear-source.md) liefert eine einfache endliche Summe mit 15 Termtypen. Damit wird eine einzelne Restklasse in linearer Zeit und linearem Speicher aus der Zählformel berechnet. Alle Breiten 1 bis 1024 und die vorab festgelegte Breite 10007 stimmen modulo zwei Primzahlen mit dem Operator überein. An der ebenfalls festgelegten Breite 2001 stimmen alle 9279 Stellen der durch 1039 Primkörper rekonstruierten ganzen Zahl.
 
