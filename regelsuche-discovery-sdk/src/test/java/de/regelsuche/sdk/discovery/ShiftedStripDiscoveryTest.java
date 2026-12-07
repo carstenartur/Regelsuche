@@ -24,16 +24,25 @@ class ShiftedStripDiscoveryTest {
             for (int width = 1; width <= 10; width++) {
                 BigInteger expected = literal(rows, width);
                 assertEquals(expected, RegelsucheDiscovery.countShiftedStripTableaux(rows, width));
-                if (rows == 6) assertEquals(expected, RegelsucheDiscovery.countSixRowTableauxByMoments(width));
+                if (rows == 6) {
+                    assertEquals(expected, RegelsucheDiscovery.countSixRowTableauxByMoments(width));
+                    assertEquals(expected, RegelsucheDiscovery.countSixRowTableauxBySingleSum(width));
+                }
                 for (int prime : List.of(101, 1_000_000_007, Integer.MAX_VALUE)) {
-                    assertEquals(expected.mod(BigInteger.valueOf(prime)).intValueExact(),
-                            ShiftedStripTableaux.residues(rows, width, prime)[rows]);
+                    int residue = expected.mod(BigInteger.valueOf(prime)).intValueExact();
+                    assertEquals(residue, ShiftedStripTableaux.residues(rows, width, prime)[rows]);
+                    if (rows == 6) {
+                        assertEquals(residue, RegelsucheDiscovery.sixRowTableauxSingleSumResidue(width, prime));
+                    }
                 }
             }
         }
         assertThrows(IllegalArgumentException.class, () -> ShiftedStripTableaux.residues(6, 10, 79));
         assertThrows(IllegalArgumentException.class, () -> ShiftedStripTableaux.residues(6, 10, 121));
         assertThrows(IllegalArgumentException.class, () -> ShiftedStripTableaux.count(7, 2));
+        assertThrows(IllegalArgumentException.class, () -> ShiftedStripTableaux.singleSumResidue(10, 79));
+        assertThrows(IllegalArgumentException.class, () -> ShiftedStripTableaux.singleSumResidue(10, 121));
+        assertThrows(IllegalArgumentException.class, () -> ShiftedStripTableaux.countSixBySingleSum(0));
     }
 
     // Enumerate legal topological orderings, extending one row at a time with no determinants or modular arithmetic.
@@ -93,6 +102,55 @@ class ShiftedStripDiscoveryTest {
 
     private static List<BigInteger> integers(String csv) {
         return Arrays.stream(csv.split(",")).map(BigInteger::new).toList();
+    }
+
+    @Test @EnabledIfSystemProperty(named = "shiftedStripStudy", matches = "true")
+    void comparesTheFrozenOneSumAtEverySmallWidthAndTheProspectiveSites() throws Exception {
+        var op = operators().get(6);
+        for (int prime : List.of(998244353, 1004535809)) {
+            var mod = BigInteger.valueOf(prime);
+            int[] coefficients = op.stream().mapToInt(x -> x.mod(mod).intValueExact()).toArray();
+            int[] window = {1, 1, 32, 5741};
+            for (int n = 1; n <= 10007; n++) {
+                int expected;
+                if (n <= 4) {
+                    expected = window[n - 1];
+                } else {
+                    int[] p = new int[5];
+                    for (int lag = 0; lag <= 4; lag++) {
+                        long sum = 0;
+                        for (int j = 46; j >= 0; j--) sum = (sum * (n - 4) + coefficients[47 * lag + j]) % prime;
+                        p[lag] = (int) sum;
+                    }
+                    long sum = 0;
+                    for (int lag = 0; lag < 4; lag++) sum = (sum + (long) p[lag] * window[lag]) % prime;
+                    expected = (int) ((prime - sum) * BigInteger.valueOf(p[4]).modInverse(mod).longValueExact() % prime);
+                    System.arraycopy(window, 1, window, 0, 3);
+                    window[3] = expected;
+                }
+                if (n <= 1024 || n == 10007) {
+                    assertEquals(expected, RegelsucheDiscovery.sixRowTableauxSingleSumResidue(n, prime));
+                }
+                if (n == 10007) System.out.printf("width=10007 prime=%d source=%d%n", prime, expected);
+            }
+        }
+        var expected = new ArrayList<>(List.of(BigInteger.ONE, BigInteger.ONE, BigInteger.valueOf(32), BigInteger.valueOf(5741)));
+        for (int n = 1; n <= 1997; n++) {
+            BigInteger sum = BigInteger.ZERO;
+            BigInteger last = BigInteger.ZERO;
+            for (int lag = 0; lag < 5; lag++) {
+                BigInteger polynomial = BigInteger.ZERO;
+                for (int j = 46; j >= 0; j--) polynomial = polynomial.multiply(BigInteger.valueOf(n)).add(op.get(47 * lag + j));
+                if (lag < 4) sum = sum.subtract(polynomial.multiply(expected.get(lag)));
+                else last = polynomial;
+            }
+            var value = sum.divideAndRemainder(last);
+            assertEquals(BigInteger.ZERO, value[1]);
+            expected.removeFirst();
+            expected.add(value[0]);
+        }
+        assertEquals(expected.getLast(), RegelsucheDiscovery.countSixRowTableauxBySingleSum(2001));
+        System.out.printf("width=2001 exact decimal digits=%d%n", expected.getLast().toString().length());
     }
 
     @Test @EnabledIfSystemProperty(named = "shiftedStripStudy", matches = "true")

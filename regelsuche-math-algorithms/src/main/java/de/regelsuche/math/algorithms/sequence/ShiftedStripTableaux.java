@@ -26,6 +26,21 @@ public final class ShiftedStripTableaux {
         return reconstruct(6, width, prime -> ShiftedStripMoments.residue(width, prime));
     }
 
+    /** A single-index, linear field-work count, independently derived from the signed shuffle kernel. */
+    public static BigInteger countSixBySingleSum(int width) {
+        if (width < 1 || width > 8192) throw new IllegalArgumentException("exact one-sum width outside 1..8192");
+        if (width == 1) return BigInteger.ONE;
+        return reconstruct(6, width, prime -> LinearShiftedStripMoments.residue(width, prime));
+    }
+
+    /** One canonical prime image of the six-row count, for widths 1..65536. */
+    public static int singleSumResidue(int width, int prime) {
+        if (width < 1 || width > 65536 || prime <= 8 * width || !PrimeField.isPrimeModulus(prime)) {
+            throw new IllegalArgumentException("invalid one-sum width or prime modulus");
+        }
+        return LinearShiftedStripMoments.residue(width, prime);
+    }
+
     private static BigInteger reconstruct(int rows, int width, java.util.function.IntUnaryOperator source) {
         BigInteger bound = BigInteger.valueOf(rows).pow(rows * width);
         BigInteger product = BigInteger.ONE;

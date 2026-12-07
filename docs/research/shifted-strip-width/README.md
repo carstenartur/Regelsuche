@@ -36,6 +36,8 @@ Die explorative Suche hatte Breiten bis 340 in einem Primkörper gesehen. Breite
 
 Die [symbolische Eliminierung einer Summationsachse](source-reduction.md) reduziert die zweite Quellform auf einen Doppelsummenlauf. Auch die vollständige 1821-stellige Ganzzahl an Breite 401 wurde auf diesem Weg über 209 Primkörper rekonstruiert. Zwei dort dokumentierte unabhängige Beweisversuche untersuchen die kombinierte Matching-Summe und den rationalen Diagonalausdruck.
 
+Die [zweite Eliminierung](linear-source.md) liefert eine einfache endliche Summe mit 15 Termtypen. Damit wird eine einzelne Restklasse in linearer Zeit und linearem Speicher aus der Zählformel berechnet. Alle Breiten 1 bis 1024 und die vorab festgelegte Breite 10007 stimmen modulo zwei Primzahlen mit dem Operator überein. An der ebenfalls festgelegten Breite 2001 stimmen alle 9279 Stellen der durch 1039 Primkörper rekonstruierten ganzen Zahl.
+
 ## Bewiesene Faktorisierung und offene Identität
 
 Mit dem Verschiebungsoperator \((Ey)_n=y_{n+1}\) zerfällt der normierte Kandidat exakt:
