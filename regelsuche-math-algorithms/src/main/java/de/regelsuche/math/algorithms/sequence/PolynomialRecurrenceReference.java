@@ -51,7 +51,7 @@ public record PolynomialRecurrenceReference(BigInteger initial, BigInteger secon
                     && !ExactRational.integer(current).equals(site.terms().get(offset))) return Optional.empty();
             BigInteger next;
             try {
-                next = n == 0 ? secondValue(site.parameter()) : nextValue(n - 1, site.parameter(), previous, current);
+                next = successor(n, site.parameter(), previous, current);
             } catch (ArithmeticException undefined) {
                 return Optional.empty();
             }
@@ -61,8 +61,9 @@ public record PolynomialRecurrenceReference(BigInteger initial, BigInteger secon
         return current.abs().bitLength() <= maximumBits ? Optional.of(current) : Optional.empty();
     }
 
-    private BigInteger secondValue(BigInteger parameter) {
-        return parameter.multiply(secondMultiplier);
+    private BigInteger successor(long currentIndex, BigInteger parameter, BigInteger previous, BigInteger current) {
+        return currentIndex == 0 ? parameter.multiply(secondMultiplier)
+                : nextValue(currentIndex - 1, parameter, previous, current);
     }
 
     /** Apply the tabulated operator with the two preceding values, for a nonnegative first index. */
@@ -106,39 +107,44 @@ public record PolynomialRecurrenceReference(BigInteger initial, BigInteger secon
             var sample = series.get(s);
             if (sample.terms().isEmpty()) continue;
             if (sample.firstIndex() < 0) return new Check(Status.OUTSIDE_DOMAIN, compared, List.of());
-            long next = (long) sample.firstIndex() + sample.terms().size();
-            // One generated value per step including the next forecast, with a separate allowance per source.
-            if (next + 1 > remaining || sample.parameter().abs().bitLength() > limits.maximumBits()) {
+            long forecastIndex = (long) sample.firstIndex() + sample.terms().size();
+            // Generate from index zero through the forecast, charging the shared work allowance once per sample.
+            long steps = forecastIndex + 1;
+            if (steps > remaining || sample.parameter().abs().bitLength() > limits.maximumBits()) {
                 return new Check(Status.LIMIT_REACHED, compared, List.of());
             }
-            remaining -= next + 1;
-            BigInteger older = BigInteger.ZERO;
-            BigInteger previous = BigInteger.ZERO;
-            for (long n = 0; n <= next; n++) {
-                BigInteger value;
-                if (n == 0) value = initial;
-                else if (n == 1) value = secondValue(sample.parameter());
-                else {
-                    try {
-                        value = nextValue(n - 2, sample.parameter(), older, previous);
-                    } catch (ArithmeticException undefined) {
-                        return new Check(Status.OUTSIDE_DOMAIN, compared, List.of());
-                    }
-                }
-                if (value.abs().bitLength() > limits.maximumBits()) {
-                    return new Check(Status.LIMIT_REACHED, compared, List.of());
-                }
-                if (n == next) predictions.add(new Forecast(s, n, value));
-                else if (n >= sample.firstIndex()) {
-                    compared++;
-                    if (!value.equals(sample.terms().get((int) (n - sample.firstIndex())))) {
-                        return new Check(Status.CONTRADICTED, compared, List.of());
-                    }
-                }
-                older = previous;
-                previous = value;
-            }
+            remaining -= steps;
+            Check replay = replay(sample, s, forecastIndex, limits.maximumBits());
+            compared += replay.compared();
+            if (replay.status() != Status.CONSISTENT) return new Check(replay.status(), compared, List.of());
+            predictions.addAll(replay.forecasts());
         }
         return new Check(compared == 0 ? Status.NO_OBSERVATIONS : Status.CONSISTENT, compared, predictions);
+    }
+
+    private Check replay(PolynomialRecurrences.Sample sample, int position, long forecastIndex, int maximumBits) {
+        long compared = 0;
+        BigInteger previous = BigInteger.ZERO;
+        BigInteger current = initial;
+        for (long index = 0; ; index++) {
+            if (current.abs().bitLength() > maximumBits) return new Check(Status.LIMIT_REACHED, compared, List.of());
+            if (index == forecastIndex) {
+                return new Check(Status.CONSISTENT, compared, List.of(new Forecast(position, index, current)));
+            }
+            if (index >= sample.firstIndex()) {
+                compared++;
+                if (!current.equals(sample.terms().get((int) (index - sample.firstIndex())))) {
+                    return new Check(Status.CONTRADICTED, compared, List.of());
+                }
+            }
+            BigInteger next;
+            try {
+                next = successor(index, sample.parameter(), previous, current);
+            } catch (ArithmeticException undefined) {
+                return new Check(Status.OUTSIDE_DOMAIN, compared, List.of());
+            }
+            previous = current;
+            current = next;
+        }
     }
 }
