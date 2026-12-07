@@ -1,0 +1,3 @@
+# Width 401 confirmation protocol
+
+The frozen four-, five- and six-row operator file has SHA-256 `7be8c66f37d93be9ee2b35741a716ed527e850ce8051514242c9065384e69e13`. The exploratory modular winding data had maximum width 340. For six rows, extrapolate by the operator to width 401, compare the exact integer with the independent-of-fit winding/CRT source, and compare two residues with the separately derived Pfaffian matching sum (998244353 and 1004535809). Report the full outcome including any discrepancy. Width 401 and the method are fixed before either source computation at this width. The internal windows 241–250 and the earlier inspected 251/340 probes are development checks.
