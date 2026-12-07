@@ -31,6 +31,38 @@ bei sieben Zeilen auf die 15 Paarungen des Sechs-Zeilen-Pfaffians mit einem
 zusätzlichen Faktor zurück. Diese Identität gilt unabhängig vom gefundenen
 Operator für alle Breiten ab zwei und jede ungerade Höhe ab drei.
 
+### Was der Vergleich der beiden Zählquellen bereits beweist
+
+Die Pfaffian-Einsummen beider Höhen liefern exakte Ganzzahlen. Für **jeden
+Startindex von 1 bis 256** erfüllen diese Zahlen sowohl die Verknüpfung
+zwischen sechs und sieben Zeilen als auch die Rekurrenz fünfter Ordnung.
+Der [Ganzzahlprüfer](seven-small-widths.md) berechnet die dafür nötigen
+Sieben-Zeilen-Werte bis 261 unmittelbar aus der Quelle.
+
+Der algebraische Vergleich für beliebige Breiten nutzt diskrete partielle
+Summation. Eine [Antidifferenz für die beiden Produkte beweglicher Momente](seven-quadratic.md)
+reduziert den Grad in diesen Momenten. Die zugehörigen
+[Randwerte der Siebenerquelle](seven-quadratic-edges.md) und die
+[Randwerte für beide Quellen an allen sechs beteiligten Breiten](seven-bridge-source-edges.md)
+lassen sich in Momenten an festen Vielfachen der Breite ausdrücken.
+Für das [Produkt mit dem festen Moment bei 2n](seven-fixed-moment.md)
+liefert eine weitere Antidifferenz die Rand- und Skalarterme. Der
+[Prüfer für die einfach beweglichen Momente](verify_seven_moving.py)
+setzt die gefundenen rationalen Antidifferenzen in ihre ursprünglichen
+Differenzengleichungen über dem rationalen Funktionenkörper ein.
+
+Der [Quellenvergleich](verify_seven_source_inputs.py) rekonstruiert dafür die
+Gewichte der beweglichen Momente aus den Poltabellen beider Höhen.
+
+Für den Schluss auf die Zählfolge muss die Summe aller verbleibenden
+Koeffizienten an den festen Momenten verschwinden. Danach genügt ein
+einziger gemeinsamer Zählwert im Gültigkeitsbereich der Verknüpfung.
+Denn bezeichnet (u) die vom Operator erzeugte Folge und (A) die
+Pfaffian-Zählfolge, so erfüllt ihre Differenz (d_n=A_n-u_n) dort
+die Gleichung (d_{n+1}=-d_n). Ein gemeinsamer Wert setzt diese
+Differenz für alle folgenden Breiten gleich null. Die exakten
+Anfangsfenster liefern dafür Werte bis einschließlich Breite 261.
+
 ## Suche und Gegenrechnungen
 
 Im ersten Versuch standen 480 Breiten für die Anpassung zur Verfügung. Die Suche
