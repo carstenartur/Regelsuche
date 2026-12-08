@@ -19,11 +19,13 @@ jobs:
       - name: Build and verify the Java 25 SDK from source
         run: mvn -B -ntp -pl regelsuche-discovery-sdk -am test -Dtest=ScientificLawArchiveTest -Dsurefire.failIfNoSpecifiedTests=false
       - name: Run three arms in isolated one-core processes
-        run: python3 docs/research/measurement-law-archive/run.py target/archive-study.tsv
+        run: |
+          python3 docs/research/measurement-law-archive/run.py target/archive-study.tsv
+          python3 docs/research/measurement-law-archive/run.py --replicate target/archive-fresh.tsv
       - name: Report every decision
-        run: cat target/archive-study.tsv
+        run: cat target/archive-study.tsv target/archive-fresh.tsv
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: measurement-law-archive-trial
-          path: target/archive-study.tsv
+          path: target/archive-*.tsv
           if-no-files-found: error

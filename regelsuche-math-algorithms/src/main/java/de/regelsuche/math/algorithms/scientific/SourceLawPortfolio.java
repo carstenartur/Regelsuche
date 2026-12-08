@@ -31,12 +31,23 @@ final class SourceLawPortfolio {
         return candidates;
     }
 
+    static void addProduct(List<EquationModel> candidates, EquationModel model, ScientificFormula factor, double[][] x) {
+        add(candidates, model, "(" + model.expression() + ")*" + factor.expression(),
+                row -> model.predict(row) * factor.applyAsDouble(row), formula -> formula.multiply(factor), x, factor.operationCount());
+    }
+
     private static void add(List<EquationModel> candidates, EquationModel source, String expression,
                             ToDoubleFunction<double[]> fallback, UnaryOperator<ScientificFormula> compose, double[][] x) {
+        add(candidates, source, expression, fallback, compose, x, 0);
+    }
+
+    private static void add(List<EquationModel> candidates, EquationModel source, String expression,
+                            ToDoubleFunction<double[]> fallback, UnaryOperator<ScientificFormula> compose,
+                            double[][] x, int extraOperations) {
         Optional<ScientificFormula> formula = source.formula().map(compose);
         ToDoubleFunction<double[]> evaluator = formula.<ToDoubleFunction<double[]>>map(f -> f).orElse(fallback);
         for (var row : x) if (!Double.isFinite(evaluator.applyAsDouble(row))) return;
-        int cost = (int) Math.min(Integer.MAX_VALUE, source.complexity() + 2L);
+        int cost = (int) Math.min(Integer.MAX_VALUE, source.complexity() + 2L + extraOperations);
         candidates.add(new EquationModel("composed_source_law", expression, cost, source.fittedParameterCount(), evaluator));
     }
 }

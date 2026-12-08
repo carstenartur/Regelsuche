@@ -10,6 +10,7 @@ import subprocess
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--replicate", action="store_true", help="use the three fresh canonical-unit replication seeds")
     args = parser.parse_args()
     core = min(os.sched_getaffinity(0))
     os.sched_setaffinity(0, {core})
@@ -21,10 +22,11 @@ def main():
         writer = csv.writer(sink, delimiter="\t", lineterminator="\n")
         writer.writerow(("seed", "arm", "changed_units", "task", "acquisition_ns", "fit_ns", "worst_error",
                          "passed", "family", "expression"))
-        for seed, arm, units, task in product((1733, 5179, 9209), ("cold", "mixed", "irrelevant"),
+        seeds = (7187, 9113, 12347) if args.replicate else (1733, 5179, 9209)
+        for seed, arm, units, task in product(seeds, ("cold", "mixed", "irrelevant"),
                                                ("false", "true"), range(6)):
             key = [str(seed), arm, units, str(task)]
-            command = [java, "-XX:ActiveProcessorCount=1", "-Xmx192m", "-cp", cp,
+            command = [java, "-XX:ActiveProcessorCount=1", "-XX:-UsePerfData", "-Xmx192m", "-cp", cp,
                        "de.regelsuche.sdk.discovery.ScientificArchiveStudy", *key]
             try:
                 worker = subprocess.run(command, timeout=60, capture_output=True, text=True, check=True)
