@@ -1,0 +1,45 @@
+name: ERBench public candidate selection
+
+on:
+  pull_request:
+    paths:
+      - 'docs/research/erbench/stable-selection/**'
+      - '.github/workflows/erbench-selection.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  public-panel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+          verify-signature: true
+      - name: Compile the regular SDK and study entry point
+        run: mvn -B -ntp -pl regelsuche-discovery-sdk -am test-compile
+      - name: Prepare the pinned public generator
+        run: |
+          python3 -m venv "$RUNNER_TEMP/erbench-venv"
+          "$RUNNER_TEMP/erbench-venv/bin/python" -m pip install numpy==2.3.5 scipy==1.17.0 pandas==2.2.3 scikit-learn==1.8.0 sympy==1.14.0 zss==1.2.0 tqdm==4.67.1
+          git clone --quiet https://huggingface.co/datasets/EquationDiscovery/Equation_Recovery_Benchmark "$RUNNER_TEMP/erbench-data"
+          git -C "$RUNNER_TEMP/erbench-data" checkout --quiet 95bf15c27de68c3f170ca6140d2e4a811c60344f
+      - name: Compare frozen fits on 32 public families
+        run: |
+          "$RUNNER_TEMP/erbench-venv/bin/python" docs/research/erbench/stable-selection/qualify.py "$RUNNER_TEMP/erbench-data" target/erbench-public-comparison
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: erbench-public-selection
+          path: |
+            target/erbench-public-comparison/*.tsv
+            target/erbench-public-comparison/summary.json
+          if-no-files-found: warn
