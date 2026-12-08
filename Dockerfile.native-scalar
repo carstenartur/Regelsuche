@@ -1,0 +1,16 @@
+ARG SCALAR_RUNTIME
+FROM ${SCALAR_RUNTIME} AS build
+WORKDIR /source
+COPY maven /opt/maven
+ADD source.tar .
+ARG SCALAR_REVISION
+ENV REGELSUCHE_PREPARATION_REVISION=${SCALAR_REVISION}
+RUN /bin/sh /opt/maven/bin/mvn -B -ntp -pl regelsuche-benchmarks -am -DskipTests package \
+    org.apache.maven.plugins:maven-dependency-plugin:3.8.1:copy-dependencies \
+    -DincludeScope=runtime -DoutputDirectory=target/scalar-libs
+
+FROM ${SCALAR_RUNTIME}
+WORKDIR /scalar
+COPY --from=build /source/regelsuche-benchmarks/target/classes /scalar/classes
+COPY --from=build /source/regelsuche-benchmarks/target/scalar-libs /scalar/lib
+COPY --from=build /source/scripts/sympy_rule_reference /scalar/reference

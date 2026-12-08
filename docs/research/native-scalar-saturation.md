@@ -37,6 +37,14 @@ Die Beobachtung betrifft diese fünf Quellen. Matching-Fuel, Nutzerzustände der
 
 `--with-container` baut zuerst das bestehende Vergleichsimage und verwendet für **jede** externe SymPy-Anfrage ausschließlich dessen tatsächliche OCI-SHA-256-Image-ID. Der externe Interpreter läuft in einem schreibgeschützten Container ohne Netzwerk und ohne Python-/pip-Installation auf dem Host; der zweite und dritte Vergleichslauf bleiben unabhängig quellgebunden. Auch das Image führt das Panel beim Build aus. Zusätzliche Optionen nach dem Modus werden an Maven übergeben, nicht an Gradle. Ein erfolgreicher lokaler Vergleich ersetzt weder die vollständige CI-Abnahme noch einen unabhängig verdeckten Forschungsdatensatz.
 
+Das Maven-Profil lässt sich im sauberen Checkout mit JDK 25, Maven und einem Docker-Daemon ausführen.
+
+```sh
+mvn -B -ntp -pl regelsuche-release -am -Pnative-scalar-reproduction -DskipTests verify
+```
+
+Failsafe prüft die Git-Identität zweier frischer Quellextraktionen und baut beide im Maven-Reaktor. Jede Host-JVM sendet ihre Quellfälle an die SymPy-Referenz im netzlosen Container. Ein dritter Maven-Build übersetzt dieselben Quellen beim Imagebau. Das daraus erzeugte Image führt das Panel anschließend mit deaktiviertem Netzwerk aus. `regelsuche-release/target/reports/native-scalar-reproduction/` enthält die drei vollständigen Ergebnisbäume, die Prüfsummen, die Revision, die tatsächlich ausgeführte OCI-Image-ID und die getrennten Diagnoseberichte. CI führt während der Qualifikation beide Einstiege aus und vergleicht die Dateilisten und SHA-256-Werte am selben Commit.
+
 ## Arbeits- und Laufzeitdiagnostik
 
 Die beiden nativen Zeitpläne laufen auf denselben fünf Fällen mit höchstens
