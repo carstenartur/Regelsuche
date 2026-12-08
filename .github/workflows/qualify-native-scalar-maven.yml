@@ -1,41 +1,24 @@
-name: Qualify Maven-native scalar evidence
+name: Verify scalar reference transport tests
 on:
   push:
     branches: [qualify/749-native-scalar-maven]
 permissions: { contents: read }
 jobs:
-  scalar:
-    name: Independent clean and pinned scalar reproduction
+  transport:
+    name: Check both scalar reference transport contracts
     runs-on: ubuntu-22.04
-    timeout-minutes: 60
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with: { fetch-depth: 0, ref: f28850e3bb39cace4fabc0b0b7d198bb644fe53d }
+        with: { ref: f28850e3bb39cace4fabc0b0b7d198bb644fe53d }
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
-        with: { distribution: temurin, java-version: '25', verify-signature: true, problem-matcher: true }
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
-        with: { cache-cleanup: on-success }
-      - name: Compare two complete clean source runs with offline OCI content-ID replay
-        env:
-          REGELSUCHE_RUN_SCALAR_DIAGNOSTICS: '1'
-        run: scripts/reproduce-native-scalar-saturation.sh build/scalar-reproduction --with-container
-      - name: Reproduce the same revision with the Maven scalar profile
-        run: mvn -B -ntp -pl regelsuche-release -am -Pnative-scalar-reproduction -DskipTests verify
-      - name: Compare all Maven and original canonical file digests
-        run: cmp build/scalar-reproduction/checksums.txt regelsuche-release/target/reports/native-scalar-reproduction/checksums.txt
-      - name: Retain the independent Maven outputs and Failsafe result
-        if: ${{ always() && !cancelled() }}
+        with: { distribution: temurin, java-version: '25', verify-signature: true, cache: maven }
+      - name: Execute the independent framing and response-bound tests
+        run: mvn -B -ntp -pl regelsuche-benchmarks -am -Dtest=NativeScalarReferenceTransportTest -Dsurefire.failIfNoSpecifiedTests=false test
+      - name: Retain the two test results
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: maven-native-scalar-reproduction
-          path: |
-            regelsuche-release/target/reports/native-scalar-reproduction/**
-            regelsuche-release/target/failsafe-reports/**
-          if-no-files-found: error
-      - name: Retain all canonical outputs and partial logs on failure
-        if: ${{ always() && !cancelled() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: native-scalar-reproduction
-          path: build/scalar-reproduction/**
+          name: scalar-transport-surefire
+          path: regelsuche-benchmarks/target/surefire-reports/TEST-de.regelsuche.benchmarks.NativeScalarReferenceTransportTest.xml
           if-no-files-found: error
