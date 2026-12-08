@@ -86,6 +86,15 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
 - [`RationalCoordinateFit.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RationalCoordinateFit.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RationalCoordinateFit.java | final class RationalCoordinateFit { -->
 
+## Extreme Extrapolationsfehler vor der Modellwahl erkennen
+
+- **Hypothese.** Zusätzliche Eingaben aus einem erweiterten Trainingsbereich können erkennen lassen, wann eine gefundene Formel außerhalb der Messdaten instabil wird.
+- **Umsetzungsstand.** Ein öffentlich reproduzierbarer Forschungsversuch prüft die eingefrorenen Formeln des Java-Profils `joint` an 1.024 Halton-Punkten und ersetzt auffällige Formeln versuchsweise durch den Trainingsmedian.
+- **Befund.** In zwei getrennten ERBench-Stichproben sinkt die Zahl extrem großer oder nichtendlicher Fehler von 8 auf 4 bei 64 Ziehungen und von 6 auf 3 bei 128 weiteren. Bei allen neun Änderungen aus sieben Familien sinkt der externe skalierte RMSE. Die symbolische Recovery bleibt bei diesen neun Paaren null. [Versuchsaufbau, Grenzen, Rohdaten und Reproduktion](erbench/extrapolation-stress/README.md).
+- **Folgerung.** Die Probe kann auf instabile Vorhersagen hinweisen. Sie übersieht zwei nichtendliche Fälle und einen Fehler von 2,76 × 10¹⁹⁹. Für eine automatische Auswahl wäre nachzuweisen, dass auch gültige, stark wachsende Gesetze erhalten bleiben.
+
+- [`audit.py`](erbench/extrapolation-stress/audit.py#L36) <!-- strategy-code: docs/research/erbench/extrapolation-stress/audit.py | def freeze(train, models, output): -->
+
 ## Exakte Polynomkoeffizienten aus Beobachtungen
 
 - **Hypothese.** Ein in rationaler Arithmetik bestimmtes Polynom kann aus numerisch ungenauen Koeffizienten eine überprüfbare Formel machen, wenn die beobachteten Zahlen das zulassen.
@@ -360,6 +369,13 @@ lösen beim zusätzlich beobachteten Rohwert den Rückfall aus.
 - [`SosSynthesisTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/positivity/SosSynthesisTest.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/positivity/SosSynthesisTest.java | class SosSynthesisTest { -->
 - [`PolynomialPotentialTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/positivity/PolynomialPotentialTest.java#L16) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/positivity/PolynomialPotentialTest.java | class PolynomialPotentialTest { -->
 - [`SosSynthesisSdk.java`](../../regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/positivity/SosSynthesisSdk.java#L11) <!-- strategy-code: regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/positivity/SosSynthesisSdk.java | public final class SosSynthesisSdk { -->
+
+## Eingefrorene Gleichungssuche im ERBench-Wettbewerbsformat
+
+- **Hypothese.** Die Ausgabe des regulären Java-Solvers lässt sich unverändert als vollständige Antwort auf einen anonymen numerischen Aufgabensatz verwenden.
+- **Umsetzungsstand.** Die [Probe auf öffentlichen Daten](erbench/frozen-competition/README.md) verwendet die Ein- und Ausgabepfade des Wettbewerbs und bindet jede Antwort an die numerische Matrix.
+- **Befund.** 16 von 16 Antworten wurden erzeugt, zwei Identitäten derselben Familie bestätigt und vier Extrapolationen bestanden. Zwei symbolische Nachprüfungen erreichten das Zeitlimit. Der anschließende offizielle Blindlauf erzielte 433/4.000 Recovery-Treffer und Rang 2/9. Der rohe Pareto-Score erreichte Rang 7/9, die normalisierte Variante Rang 4/9. [Veranstalterwertung und Vergleichswerte](erbench/frozen-competition/README.md)
+- **Folgerung.** Die offiziellen Rohfehler zeigen, dass die numerische Extrapolation trotz vergleichsweise hoher Wiedererkennung eine Schwäche bleibt.
 
 ## Gemeinsame bilineare Programme finden, begrenzen und wiederverwenden
 
@@ -809,9 +825,19 @@ Für stabile, vollständig definierte Zugriffe mit mindestens einer Eingabe kann
 - [`TableXorLoopInterchange.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/TableXorLoopInterchange.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/TableXorLoopInterchange.java | public final class TableXorLoopInterchange { -->
 - [`TableXorReduction.java`](../../regelsuche-core/src/main/java/de/regelsuche/ast/iteration/TableXorReduction.java#L13) <!-- strategy-code: regelsuche-core/src/main/java/de/regelsuche/ast/iteration/TableXorReduction.java | public record TableXorReduction(List<Axis> order, Storage storage) { -->
 - [`BinaryByteFieldTable.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/BinaryByteFieldTable.java#L6) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/BinaryByteFieldTable.java | public final class BinaryByteFieldTable { -->
-- [`TableXorReductionSdk.java`](../../regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/iteration/TableXorReductionSdk.java#L12) <!-- strategy-code: regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/iteration/TableXorReductionSdk.java | public final class TableXorReductionSdk { -->
+- [`TableXorReductionSdk.java`](../../regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/iteration/TableXorReductionSdk.java#L13) <!-- strategy-code: regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/iteration/TableXorReductionSdk.java | public final class TableXorReductionSdk { -->
 - [`OrderedInputPrefix.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/OrderedInputPrefix.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/OrderedInputPrefix.java | public final class OrderedInputPrefix { -->
 - [`TableXorReductionSdkTest.java`](../../regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/iteration/TableXorReductionSdkTest.java#L19) <!-- strategy-code: regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/iteration/TableXorReductionSdkTest.java | class TableXorReductionSdkTest { -->
+
+## Gemeinsame XOR-Pläne für mehrere Paritätszeilen
+
+- **Hypothese.** Das gemeinsame Packen mehrerer linearer Ausgabebytes kann die Zahl der Tabellenzugriffe pro Eingabebyte senken und einen vollständigen Encoder beschleunigen.
+- **Umsetzungsstand.** Der mathematische Kern sucht wiederverwendete XOR-Paare zwischen Bitausgaben, kompiliert bis zu vier Ausgaben pro Wort und prüft jede einzelne Byteabbildung unabhängig. Das SDK stellt einen unveränderlichen Plan bereit. Der Backblaze-Adapter prüft die veränderlichen Quelldaten und verwendet für ungeeignete Aufrufe die ursprüngliche Schleife.
+- **Befund.** Die SDK-Prüfungen vergleichen eine bis vier Ausgaben mit unabhängiger Feldmultiplikation, erkennen eine einzelne manipulierte Tabellenzelle und schützen den außerhalb des Fensters liegenden Speicher. Auf einem AMD EPYC 9V74 erreichte der gepackte Plan im vollständigen Codec in 117 frischen JVMs das 2,748-, 2,569- und 3,321-Fache des jeweils schnellsten von zwölf Originalen. Auf den nativen Java-25-Runnern lagen die Verhältnisse bei 2,695/2,534/3,157 (AArch64) und 3,116/3,116/3,457 (AMD64). Sämtliche Forkbereiche waren gegenüber dem stärksten Original getrennt. [Vorab festgelegtes Verfahren und Maven-Aufruf](../../research/benchmarks/backblaze-packed-parity/README.md)
+- **Folgerung.** Über die Eignung für reale Hardware entscheiden Messungen je Geometrie einschließlich Eingangsprüfung und Ausgabeschreiben.
+
+- [`SharedByteXor.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/SharedByteXor.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/SharedByteXor.java | final class SharedByteXor { -->
+- [`PackedParityPlan.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/PackedParityPlan.java#L7) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/PackedParityPlan.java | public final class PackedParityPlan { -->
 
 ## Präfixpläne gegenüber dem originalen Polyhedral-Compiler
 
@@ -1235,6 +1261,18 @@ Aus diesen Einzelfällen lässt sich kein allgemeiner Suchvorteil ableiten.
 - [`PreparedQuotientProductComparisonTest.java`](../../app/src/test/java/de/regelsuche/runtime/PreparedQuotientProductComparisonTest.java#L19) <!-- strategy-code: app/src/test/java/de/regelsuche/runtime/PreparedQuotientProductComparisonTest.java | class PreparedQuotientProductComparisonTest { -->
 
 
+## Überlappung einer Dichte mit ihrem verschobenen Komplement
+
+- **Hypothese.** Wenige interpolierte Höhen liefern gitterübertragbare Konstruktionen. Kleine, massenerhaltende Änderungen an fremden Zeugen können deren maximale Überlappung senken.
+- **Umsetzungsstand.** Das Optimierungs-SDK sucht symmetrische Regeln und prüft beliebige rationale Stufenfunktionen. Die Kreuzkorrelation aller vorzeichenbehafteten Verschiebungen wird exakt gerechnet. [Verfahren, Ursprungsdaten und Reproduktion](compact-minimum-overlap/README.md)
+- **Befund.** Vier Stützwerte unterschreiten 0,385 auf allen vier Gittern. Zwölf kleine ganzzahlige Höhenzähler ergeben unabhängig davon auf 23 Zellen [exakt 1031/2704](compact-minimum-overlap/short-witness.md) und übertreffen Hauglands 15-Zellen-Beispiel. Die Suchwiederholung auf 68 Zellen verbessert Hauglands stärkstes Beispiel von 2016 auf [46116883/121066146](compact-minimum-overlap/compact-witnesses/README.md). Auf Pangs 4.816.896 Zellen verbessert eine [Regel für benachbarte Paare in 64 Bereichen](compact-minimum-overlap/pair-refinement.md) dessen Schranke um 2,66845 · 10⁻¹⁶. Die frühere Korrektur von 384 Einzelzellen erreichte 2,956 · 10⁻¹⁷. [Vollständige Gitterergebnisse](compact-minimum-overlap/results.tsv) · [Pang-Korrektur und exakter Bruch](compact-minimum-overlap/pang-refined.txt)
+- **Folgerung.** Die Häufung gerader Verschiebungen an der Spitze der exakten Korrelation motiviert alternierende Übertragungen. Ob die Regel auf einem anderen Ausgangszeugen einen Vorteil bringt, erfordert eine neue vollständige Prüfung. Die kompakte symmetrische Regelfamilie und die lokale Suche am bestehenden Zeugen besitzen unterschiedliche Beschreibungskosten.
+
+- [`OverlapExchange.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/signals/OverlapExchange.java#L36) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/signals/OverlapExchange.java | public static long[] refinePairs(long[] heights, long denominator, long scale, long... coefficients) { -->
+- [`CompactOverlapSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/signals/CompactOverlapSearch.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/signals/CompactOverlapSearch.java | public final class CompactOverlapSearch { -->
+- [`LongOverlapVerifier.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/signals/LongOverlapVerifier.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/signals/LongOverlapVerifier.java | public final class LongOverlapVerifier { -->
+- [`MinimumOverlapTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/signals/MinimumOverlapTest.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/signals/MinimumOverlapTest.java | class MinimumOverlapTest { -->
+
 ## Binäre Signale mit ganzen Spektralintervallen entwerfen
 
 - **Hypothese.** Eine endliche quellgesteuerte Vorzeichensuche kann Korrelationsenergie minimieren und zugleich unabhängig geprüfte Frequenzschranken liefern.
@@ -1626,6 +1664,19 @@ Der [Replay-Vergleich](franel-binomial-powers.md#aufwand-der-zertifikatsprüfung
 - [`BinomialPowerIdentities.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/BinomialPowerIdentities.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/BinomialPowerIdentities.java | public final class BinomialPowerIdentities { -->
 - [`BinomialPowerReplay.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/BinomialPowerReplay.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/BinomialPowerReplay.java | public final class BinomialPowerReplay { -->
 - [`BinomialPowerIdentityTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/BinomialPowerIdentityTest.java#L12) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/BinomialPowerIdentityTest.java | class BinomialPowerIdentityTest { -->
+
+## Breitenrekurrenzen aus unabhängigen Zählungen rekonstruieren
+
+- **Hypothese.** Mehrere modulare Bilder derselben Zähldefinition erlauben auch bei großen Koeffizienten die Suche nach einer gemeinsamen Breitenrekurrenz.
+- **Umsetzungsstand.** Der mathematische Kern bestimmt Ordnung und Grad, rekonstruiert primitive ganze Koeffizienten und prüft zurückgehaltene Prognosen. Ein getrennter Prüfer verifiziert rationale Faktoren als nichtkommutatives Operatorprodukt. Ein Minimalitätszertifikat ermittelt mögliche Nenner rationaler Differenzgleichungen aus den Verschiebungsorbits ihrer Pole.
+- **Befund.** Für vier und fünf Zeilen stimmen sämtliche Koeffizienten mit den veröffentlichten Formeln überein. Für sechs Zeilen ergibt sich eine für alle Breiten bewiesene Rekurrenz der Ordnung vier mit Grad 46. Bei der vorab festgelegten Breite 401 bestätigen Windungsdeterminante und die auf zwei freie Indizes reduzierte Matching-Summe den vollständigen 1821-stelligen Zählwert. Die erneute symbolische Eliminierung ergibt einen direkt aus der Quelle bewiesenen Algorithmus mit linearer Laufzeit und linearem Speicher pro Primkörper. Er bestätigt an Breite 2001 die vollständige 9279-stellige Zahl, an 10007 zwei vorab festgelegte Primreste. Das Produkt von vier Faktoren erster Ordnung ist für alle positiven Breiten bewiesen. Drei invertierbare erweiterte Matrizen schließen jede homogene lineare Rekurrenz kleinerer Ordnung über den rationalen Funktionen der Breite aus. Für Ordnung vier ist Grad 46 optimal. [Minimalitätsbeweis und Reproduktion](shifted-strip-width/minimal-order.md) [Daten, Kontrollen und Reproduktion](shifted-strip-width/README.md)
+- **Folgerung.** Der vollständige Operator hebt die Zählformel für sechs Zeilen auf. Nach dem Einbeziehen beider Ränder verschwinden neun Koeffizienten identisch über den rationalen Funktionen der Breite. Die 99 kleinen Ausnahmefenster werden durch direkte exakte Zählung geprüft. [Beweis und Quellcode](shifted-strip-width/proof.md)
+
+- [`ModularRecurrenceLift.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/ModularRecurrenceLift.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/ModularRecurrenceLift.java | public final class ModularRecurrenceLift { -->
+- [`ShiftedStripTableaux.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/ShiftedStripTableaux.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/ShiftedStripTableaux.java | public final class ShiftedStripTableaux { -->
+- [`LinearShiftedStripMoments.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/LinearShiftedStripMoments.java#L4) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/LinearShiftedStripMoments.java | final class LinearShiftedStripMoments { -->
+- [`RecurrenceFactorization.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/RecurrenceFactorization.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/RecurrenceFactorization.java | public final class RecurrenceFactorization { -->
+- [`ShiftedStripDiscoveryTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ShiftedStripDiscoveryTest.java#L21) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ShiftedStripDiscoveryTest.java | class ShiftedStripDiscoveryTest { -->
 
 ## Folgen und Formelfamilien mit OEIS und DLMF vergleichen
 

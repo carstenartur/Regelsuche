@@ -1,5 +1,6 @@
 package de.regelsuche.math.algorithms.scientific;
 
+import de.regelsuche.math.algorithms.numeric.RadixTwoFourier;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -91,43 +92,10 @@ final class JointSpectrum {
         double[] real = new double[length];
         double[] imaginary = new double[length];
         for (int i = 0; i < z.length; i++) real[(int) Math.round((z[i] + 1) * .5 * intervals)] += windowed[i];
-        transform(real, imaginary);
+        RadixTwoFourier.forward(real, imaginary);
         double[] power = new double[length / 2 + 1];
         for (int i = 0; i < power.length; i++) power[i] = real[i] * real[i] + imaginary[i] * imaginary[i];
         return new Spectrum(power, Math.PI * intervals / length);
-    }
-
-    /** In-place radix-two forward FFT. */
-    private static void transform(double[] real, double[] imaginary) {
-        int n = real.length;
-        for (int i = 1, j = 0; i < n; i++) {
-            int bit = n >>> 1;
-            while ((j & bit) != 0) {
-                j ^= bit;
-                bit >>>= 1;
-            }
-            j ^= bit;
-            if (i < j) {
-                double swap = real[i];
-                real[i] = real[j];
-                real[j] = swap;
-            }
-        }
-        for (int size = 2; size <= n; size <<= 1) {
-            int half = size / 2;
-            double rotation = -2 * Math.PI / size;
-            for (int k = 0; k < half; k++) {
-                double c = Math.cos(rotation * k), s = Math.sin(rotation * k);
-                for (int i = k; i < n; i += size) {
-                    int j = i + half;
-                    double re = c * real[j] - s * imaginary[j], im = s * real[j] + c * imaginary[j];
-                    real[j] = real[i] - re;
-                    imaginary[j] = imaginary[i] - im;
-                    real[i] += re;
-                    imaginary[i] += im;
-                }
-            }
-        }
     }
 
     private static Spectrum irregular(double[] z, double[] windowed) {
