@@ -664,11 +664,27 @@ class Z3EqualityProofReplayTest {
                 proof.replace("(asserted (not (<= x 1.0)))", "(asserted (<= x 1.0))"))) {
             assertFalse(Z3EqualityProofReplay.verifies(valid, altered));
         }
-        // This implication holds but the unit combination leaves a variable in the sum.
-        var scaled = farkasStatement(statement("x", "1", "2*x+y = 0", "0 = y"), relation);
-        assertFalse(Z3EqualityProofReplay.verifies(scaled, proof.replace("(+ x y)", "(+ (* 2.0 x) y)")));
+        // At x = y = 0 both premises hold but x < 0 is false.
         var strictGoal = farkasStatement(statement("x", "0", "x+y = 0", "0 = y"), SolverIr.Relation.LESS_THAN);
         assertFalse(Z3EqualityProofReplay.verifies(strictGoal, proof.replace("(<= x 1.0)", "(< x 0.0)")));
+    }
+
+    @Test
+    void reconstructsPositiveWeightsForAnActualNativeArithmeticLemma() throws IOException {
+        var relation = SolverIr.Relation.LESS_OR_EQUAL;
+        String proof = captured("weighted-order", "4.13.3");
+        var valid = farkasStatement(statement("x", "1", "2*x+y = 0", "0 = y"), relation);
+        assertTrue(Z3EqualityProofReplay.verifies(valid, proof));
+        // A zero weighted sum is contradictory only when an actual premise is strict.
+        var zero = farkasStatement(statement("x", "0", "2*x+y = 0", "0 = y"), relation);
+        assertTrue(Z3EqualityProofReplay.verifies(zero, proof.replace("x 1.0", "x 0.0")));
+        var strict = farkasStatement(statement("x", "0", "2*x+y = 0", "0 = y"), SolverIr.Relation.LESS_THAN);
+        assertFalse(Z3EqualityProofReplay.verifies(strict, proof.replace("(<= x 1.0)", "(< x 0.0)")));
+        var tooStrong = farkasStatement(statement("x", "-1", "2*x+y = 0", "0 = y"), relation);
+        assertFalse(Z3EqualityProofReplay.verifies(tooStrong, proof.replace("x 1.0", "x (- 1.0)")));
+        assertFalse(Z3EqualityProofReplay.verifies(valid, proof.replace("2.0 x", "3.0 x")));
+        assertFalse(Z3EqualityProofReplay.verifies(valid, proof.replace("@x36 @x40 @x30 false", "@x40 @x30 false")));
+        assertFalse(Z3EqualityProofReplay.verifies(valid, proof.replace("(_ th-lemma arith)", "(_ th-lemma arith farkas 1 -1 1)")));
     }
 
     @Test
@@ -825,7 +841,11 @@ class Z3EqualityProofReplayTest {
     }
 
     private static String captured(String name) throws IOException {
-        try (var input = Z3EqualityProofReplayTest.class.getResourceAsStream("/z3-proof-replay/" + name + "-4.8.12.txt")) {
+        return captured(name, "4.8.12");
+    }
+
+    private static String captured(String name, String version) throws IOException {
+        try (var input = Z3EqualityProofReplayTest.class.getResourceAsStream("/z3-proof-replay/" + name + "-" + version + ".txt")) {
             if (input == null) throw new IOException("missing native proof fixture: " + name);
             return new String(input.readAllBytes(), StandardCharsets.UTF_8);
         }
