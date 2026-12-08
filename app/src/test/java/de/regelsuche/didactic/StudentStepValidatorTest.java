@@ -72,6 +72,33 @@ class StudentStepValidatorTest {
     }
 
     @Test
+    void schoolStepsRequireTheSameNonemptyRealDomainForEquality() {
+        var validator = new StudentStepValidator(new SymPyEquivalenceService());
+        for (String before : java.util.List.of("0^0", "x^0", "(x-x)^0", "(x-x)^0 + 0")) {
+            assertFalse(validator.validate(before, "1").decided(), before);
+        }
+        assertFalse(validator.validate("(x-x)^0", "(x-x)^0 + 0").decided());
+        assertFalse(validator.validate("x^0", "(x-1)^0").decided());
+        assertTrue(validator.validate("2^0", "1").correct());
+        assertTrue(validator.validate("(-2)^0", "1").correct());
+        assertTrue(validator.validate("x^0", "x^0 + 0").correct());
+        assertTrue(validator.validate("(x+1)^0", "(-2-2*x)^0").correct());
+    }
+
+    @Test
+    void aRefutingAssignmentMustSatisfyEveryRealDomainObligation() {
+        var validator = new StudentStepValidator(new SymPyEquivalenceService());
+        assertFalse(validator.validate("0^0", "2").decided());
+        var wrong = validator.validate("(2*x-1)^0", "2");
+        assertEquals(OracleValidationStatus.DISAGREE, wrong.evidence().status());
+        assertTrue(wrong.evidence().evidence().contains("x=-0.5"), wrong.evidence()::evidence);
+        assertFalse(wrong.evidence().evidence().contains("x=0.5"));
+        var catalogueShape = validator.validate("(a + 0^0) / 0^0", "a");
+        assertFalse(catalogueShape.decided());
+        assertTrue(catalogueShape.misconception().isEmpty());
+    }
+
+    @Test
     void studentStepValidationRejectsEmptyInput() {
         StudentStepValidator validator =
             new StudentStepValidator(new FixedEquivalence(true));
