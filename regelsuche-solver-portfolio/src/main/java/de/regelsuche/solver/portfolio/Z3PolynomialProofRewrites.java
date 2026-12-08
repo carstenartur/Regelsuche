@@ -46,6 +46,8 @@ final class Z3PolynomialProofRewrites {
     private boolean equivalentFormulas(Formula a, Formula b, int depth) {
         Truth first = truth(a, depth + 1), second = truth(b, depth + 1);
         if (first != null && second != null) return first == second;
+        if (a instanceof Order order && b instanceof Truth expected) return constantOrder(order, expected);
+        if (b instanceof Order order && a instanceof Truth expected) return constantOrder(order, expected);
         if (a instanceof Negation n && b instanceof Negation m) {
             return equivalent(n.operand(), m.operand(), depth + 1);
         }
@@ -56,6 +58,16 @@ final class Z3PolynomialProofRewrites {
             return equivalent(a, inner.operand(), depth + 1);
         }
         return equivalentRelations(a, b, depth);
+    }
+
+    /** Admit a Boolean order rewrite only with a proved constant directed difference. */
+    private boolean constantOrder(Order order, Truth expected) {
+        Real difference = values.difference(order.upper(), order.lower());
+        Real unit = asReal(values.value(new Node(expected == Truth.TRUE ? "1" : "-1", null)));
+        if (checkPolynomial(difference, unit, Comparison.POSITIVE_SCALE)) return true;
+        // Zero satisfies a non-strict order, and refutes a strict order.
+        return order.strict() == (expected == Truth.FALSE)
+            && polynomial(difference, asReal(values.value(new Node("0", null))));
     }
 
     private boolean equivalentRelations(Formula a, Formula b, int depth) {
