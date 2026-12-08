@@ -12,8 +12,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
-      BASELINE: 1f25db249eabf36ff880089037759a0900156fca
-      CANDIDATE: f2e1311a6cb40b49ad3b85637a4683828bd72eff
+      BASELINE: 49d0a860c995ee2b8f07b2f51228dcc1412d2566
+      CANDIDATE: b94ad5c73860d3251a46c76505c4b0a15a017432
       JDK_IMAGE: eclipse-temurin:25.0.5.1_2-jdk-noble@sha256:c7eef3dfeb81468533ea48c67bddaa8c7ca916454259e4d0d734d12bcff8e125
     defaults:
       run:
