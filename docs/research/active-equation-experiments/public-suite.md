@@ -33,12 +33,6 @@ Die Ausgaben stehen in `scores.tsv`, einer Python-Datei und einer Texterklärung
 
 Der Vergleich verwendet fünf Versuche pro Lauf und zwei Seeds. Das öffentliche Beispiel der Autoren konfiguriert 16 Runden und fünf Prozent Rauschen. Die aktuelle Rangliste verwendet für Pass@k fünf Seeds und bewertet zusätzlich die Erklärung. Ihr veröffentlichter Grenzwert für die Erklärung ist 0,9, das Skript der festgelegten Simulatorrevision verwendet 0,75. Die hier ausgegebenen Trajektorienfehler reichen für keine offizielle Bestehensquote aus. [Öffentliche Rangliste und Kontakt](https://sampsonml.github.io/DiscoverPhysicsLeaderboard/) · [Simulator und Beispielkonfiguration](https://github.com/SampsonML/DiscoverPhysics/tree/33b7fa9df96de9c35744efd181ca7e5a8dd60ad5) · [Benchmark-Publikation](https://arxiv.org/abs/2605.26087)
 
-Anfrageentwurf für matt.sampson@princeton.edu:
-
-> Subject: DiscoverPhysics evaluation protocol for a deterministic equation-discovery agent
->
-> We develop Regelsuche, an open-source equation-discovery project. Its deterministic particle adapter selects experiments, fits a law from observable trajectories and exports executable Python together with a generated explanation. Our public evaluation uses the N-body simulator, two seeds, five experiments per run and the upstream trajectory evaluator. It currently handles eight of the eleven public worlds. We report the three unsupported worlds explicitly.
->
-> Do you accept deterministic symbolic agents for the leaderboard? Could you confirm the canonical runner, budget, seeds, judges, passing thresholds, evidence format and treatment of unsupported worlds? The public leaderboard and the pinned runner differ on the explanation threshold. We would also welcome guidance on how to arrange a blind evaluation on the private worlds. We can provide frozen laws, predictions, explanations and acquisition logs.
+Am 8. Dezember 2026 wurde [DiscoverPhysics-Issue #5](https://github.com/SampsonML/DiscoverPhysics/issues/5) eröffnet. Die Anfrage enthält den öffentlichen Lauf und bittet um Klärung der Zulassung deterministischer symbolischer Agenten, des Rundenbudgets, der Seeds, des Erklärungsrichters, der Behandlung fehlender Eingabeformate und des Wegs zur blinden Prüfung. Eine offizielle Wertung steht aus.
 
 Der Veranstalter bittet vor Aufnahme um Kontakt. Den Zugriff auf die privaten Welten prüfen die Autoren nach einer gesonderten Anfrage über [Hugging Face](https://huggingface.co/mattWiemann/DiscoverPhysics).
