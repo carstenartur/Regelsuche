@@ -274,12 +274,14 @@ public final class ProofJobScheduler implements AutoCloseable {
             if (current.status() == ProofJobStatus.CANCELLING) {
                 jobRepository.save(current.stopped(current.stopReason()));
             } else if (timedOut) {
-                handleFailure(running, "timeout after " + jobTimeoutMillis + "ms");
+                handleFailure(running, null, "timeout after " + jobTimeoutMillis + "ms");
             } else if (failure != null || result == null) {
                 String reason = failure == null ? "worker returned no result" : failure.toString();
-                handleFailure(running, reason);
+                handleFailure(running, null, reason);
             } else if (!identity.equals(worker.cacheIdentity())) {
-                handleFailure(running, "proof configuration changed during the attempt");
+                handleFailure(running, null, "proof configuration changed during the attempt");
+            } else if (result.hasTechnicalFailure()) {
+                handleFailure(running, result, result.tool() + " " + result.executionStatus());
             } else {
                 CandidateProofStatus status = result.status();
                 if (worker.canReuseStatusCache()) {
@@ -292,8 +294,8 @@ public final class ProofJobScheduler implements AutoCloseable {
         }
     }
 
-    private void handleFailure(ProofJob job, String reason) {
-        writeArtifactBundle(job, null, CandidateProofStatus.OBSERVED, reason);
+    private void handleFailure(ProofJob job, ProofWorker.Result result, String reason) {
+        writeArtifactBundle(job, result, CandidateProofStatus.OBSERVED, reason);
         if (job.canRetry()) {
             jobRepository.save(job.withRetry());
         } else {
