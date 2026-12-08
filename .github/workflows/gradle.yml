@@ -245,6 +245,7 @@ jobs:
       - name: Run the complete SymPy runtime suite with coverage inside the pinned worker
         run: mvn --batch-mode --no-transfer-progress -Pfull -pl regelsuche-math-sympy -am verify
       - name: Reproduce changed historical and knowledge comparisons in the pinned worker
+        id: public_studies
         if: github.event_name == 'pull_request' || github.event_name == 'push'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
@@ -253,6 +254,7 @@ jobs:
           mapfile -t study_inputs < .mvn/public-lifecycle-inputs.txt
           changed_files=$(git --literal-pathspecs diff --name-only "$BASE_SHA" HEAD -- "${study_inputs[@]}")
           if [[ -n "$changed_files" ]]; then
+            echo 'selected=true' >> "$GITHUB_OUTPUT"
             mvn --batch-mode --no-transfer-progress -Ppublic-lifecycle-comparisons -pl regelsuche-release -am \
               -Dtest=HistoricalComparisonWorkerTest,TaskKnowledgeLifecycleWorkerTest,PublicLifecycleTransportTest \
               -Dsurefire.failIfNoSpecifiedTests=false verify
@@ -266,6 +268,13 @@ jobs:
             regelsuche-math-sympy/target/reports/sympy-runtime/**
             regelsuche-math-sympy/target/site/jacoco/**
             regelsuche-math-sympy/target/failsafe-reports/**
+          if-no-files-found: error
+      - name: Retain selected historical and knowledge evidence
+        if: ${{ always() && !cancelled() && steps.public_studies.outputs.selected == 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: public-lifecycle-comparisons
+          path: |
             regelsuche-release/target/reports/historical-sympy-comparison/run-*/*.stdout
             regelsuche-release/target/reports/historical-sympy-comparison/run-*/*.stderr
             regelsuche-release/target/reports/historical-sympy-comparison/run-*/evidence.tgz
