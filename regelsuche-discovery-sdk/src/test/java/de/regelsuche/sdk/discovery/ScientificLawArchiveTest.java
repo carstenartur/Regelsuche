@@ -41,6 +41,14 @@ class ScientificLawArchiveTest {
         assertTrue(winner.family().startsWith("archive/experiment/[2, 0]"), winner::family);
         assertEquals(Math.tanh(f.applyAsDouble(new double[]{3.5, 2.8})), winner.predict(new double[]{280, -12, 1.25}), 1e-13);
         assertTrue(winner.formula().isPresent());
+        var factorUnits = List.of(centi, new Unit("current", .1, 4), shifted);
+        var factorQuery = new ScientificLawArchive.Query(query.archive(), factorUnits, 8, 2);
+        var product = Arrays.stream(x).mapToDouble(r ->
+                f.applyAsDouble(new double[]{2*r[2]+1, .01*r[0]}) * (.1*r[1]+4)).toArray();
+        var composed = RegelsucheDiscovery.discoverEquationsWithOptions(x, product, options.withTransferArchive(factorQuery))
+                .best().orElseThrow().model();
+        assertTrue(composed.family().startsWith("archive/experiment/[2, 0]"), composed::family);
+        assertEquals(f.applyAsDouble(new double[]{3.5, 2.8}) * 2.8, composed.predict(new double[]{280, -12, 1.25}), 1e-13);
         var incompatible = new ScientificLawArchive.Query(query.archive(), Collections.nCopies(3, Unit.ANONYMOUS), 8, 2);
         var cold = RegelsucheDiscovery.discoverEquationsWithOptions(x, y, options.withTransferArchive(incompatible));
         assertTrue(cold.ranked().stream().noneMatch(candidate -> candidate.model().family().startsWith("archive/")));
