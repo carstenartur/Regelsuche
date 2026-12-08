@@ -139,9 +139,13 @@ Clause resolution removes one actual complementary occurrence per unit and
 requires the exact remaining clause (or `false` for no remaining operands).
 No unrelated unit, omitted literal or unchecked arithmetic lemma is admitted.
 A bounded indexed `(_ th-lemma arith farkas ...)` contradiction is supported
-only with 2–128 checked order premises, one explicit nonzero signed integer
+with 2–128 checked order premises, one explicit nonzero signed integer
 coefficient (absolute value at most 999,999) per premise, and conclusion
-`false`. A positive coefficient requires an order assertion and a negative
+`false`. The native clause-only form with 2–128 disjuncts is also supported:
+the same contradiction must hold on the exact complements of all disjuncts.
+This produces only the checked clause, with no asserted dependencies; actual
+premises must be supplied through subsequent checked unit resolution.
+A positive coefficient requires an order premise and a negative
 coefficient requires its explicit negation. The receiver forms the weighted
 sum of the directed differences (upper minus lower) and independently
 establishes either a strictly negative constant (exact positive
