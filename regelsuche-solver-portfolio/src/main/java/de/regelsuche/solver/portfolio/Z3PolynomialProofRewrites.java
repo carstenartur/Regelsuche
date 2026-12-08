@@ -3,9 +3,7 @@ package de.regelsuche.solver.portfolio;
 import static de.regelsuche.solver.portfolio.Z3ProofSyntax.*;
 import static de.regelsuche.solver.portfolio.Z3ProofValues.*;
 
-import de.regelsuche.math.algorithms.linalg.AffineCancellationWeights;
-import de.regelsuche.math.algorithms.linalg.ExactMatrixAlgebra;
-import de.regelsuche.solver.ir.CoreExpressionIrAdapter;
+import de.regelsuche.solver.ir.AffineOrderWeightSearch;
 import de.regelsuche.solver.ir.PolynomialNormalFormSolverBackend;
 import de.regelsuche.solver.ir.SolverIr.Goal;
 import de.regelsuche.solver.ir.SolverIr.Literal;
@@ -23,8 +21,7 @@ final class Z3PolynomialProofRewrites {
     private final Z3ProofValues values;
     private final PolynomialNormalFormSolverBackend backend = new PolynomialNormalFormSolverBackend();
     private final Map<Pair, Boolean> cache = new HashMap<>();
-    private final ExactMatrixAlgebra affineForms = new ExactMatrixAlgebra(new ExactMatrixAlgebra.Work(16_384));
-    private int weightSearches;
+    private final AffineOrderWeightSearch weightSearch = new AffineOrderWeightSearch();
     private int calls;
     private long admittedWork;
 
@@ -46,26 +43,18 @@ final class Z3PolynomialProofRewrites {
     }
 
     boolean contradictsWithInferredWeights(List<Real> directedTerms, boolean strict) {
-        if (directedTerms.size() < 2 || directedTerms.size() > AffineCancellationWeights.MAX_FORMS
-                || weightSearches >= 8 || directedTerms.stream().anyMatch(term -> term.degree() > 1)) return false;
-        weightSearches++;
-        var adapter = new CoreExpressionIrAdapter();
-        try {
-            var forms = directedTerms.stream().map(term -> affineForms.scalar(adapter.toCore(term.expression()))).toList();
-            var candidate = AffineCancellationWeights.find(forms);
-            if (candidate.isEmpty()) return false;
-            var weights = candidate.orElseThrow();
-            Real sum = null;
-            for (int i = 0; i < weights.size(); i++) {
-                var weight = asReal(values.value(new Node(weights.get(i).toString(), null)));
-                var weighted = values.product(weight, directedTerms.get(i));
-                sum = sum == null ? weighted : values.sum(sum, weighted);
-            }
-            // Recheck the proposed weights on the original directed differences.
-            return contradicts(sum, strict);
-        } catch (ExactMatrixAlgebra.Exhausted | ExactMatrixAlgebra.Unsupported unsupported) {
-            return false;
+        if (directedTerms.stream().anyMatch(term -> term.degree() > 1)) return false;
+        var candidate = weightSearch.infer(directedTerms.stream().map(Real::expression).toList());
+        if (candidate.isEmpty()) return false;
+        var weights = candidate.orElseThrow();
+        Real sum = null;
+        for (int i = 0; i < weights.size(); i++) {
+            var weight = asReal(values.value(new Node(weights.get(i).toString(), null)));
+            var weighted = values.product(weight, directedTerms.get(i));
+            sum = sum == null ? weighted : values.sum(sum, weighted);
         }
+        // Recheck the proposed weights on the original directed differences.
+        return contradicts(sum, strict);
     }
 
     private boolean equivalent(Value left, Value right, int depth) {
