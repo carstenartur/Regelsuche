@@ -1,0 +1,503 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,xcolor}
+\usepackage[a4paper,inner=24mm,outer=24mm,top=22.5mm,bottom=22.5mm,headheight=15pt]{geometry}
+\usepackage{fancyhdr}
+\usepackage[colorlinks=true,linkcolor=teal!55!black,citecolor=teal!55!black,urlcolor=teal!55!black]{hyperref}
+\hypersetup{pdftitle={The minimal width recurrence for shifted strips of any fixed height},pdfauthor={Regelsuche project},pdfsubject={Combinatorics, exact computation and applications}}
+\newtheorem{theorem}{Theorem}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Minimal width recurrences for shifted strips}
+\fancyhead[R]{\small Regelsuche research notes}
+\fancyfoot[C]{\small\thepage}
+\setlength{\headsep}{15pt}
+\setlength{\parindent}{1.1em}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\sffamily REGELSUCHE RESEARCH NOTES \hfill 8 DECEMBER 2026}
+\par\noindent\rule{\textwidth}{.4pt}
+\vspace{1em}
+
+\noindent{\LARGE\bfseries The minimal width recurrence for shifted strips of any fixed height\par}
+\vspace{.55em}
+\noindent{\large Regelsuche project}\par
+\smallskip\noindent{\small Review draft, version 1. Independent external review is pending.}
+
+\paragraph{Abstract.}
+Let $A_m(n)$ count standard tableaux of a truncated shifted strip with
+$m$ rows, each of length $n$. We show that its minimal homogeneous
+linear recurrence in $n$ over $\mathbb Q(n)$ has order equal to the number
+of partitions of $m$ into odd parts. A rank integral reduces to products of
+alternating path moments. Their shift is triangular, the products are
+independent as sequences, and the strip integral generates the whole space.
+Exact elimination yields operators of orders $6,8,10$ and degrees
+$147,305,504$ for heights $8,9,10$. We compare exact integer evaluation
+with a direct modular count. Two consequences give the same numbers distinct
+interpretations: exact probabilities of a rare rank event under independent
+sampling and the leading short-time coefficient of a current probability
+for an open exclusion process.
+
+\section{The counting problem and its minimum order}
+Take $m$ rows of $n$ cells, with row $i$ starting one column to the right of
+row $i-1$. Fill the cells with $1,\ldots,mn$ exactly once, in increasing
+order along rows and down columns. For $n\ge2$ write $A_m(n)$ for the
+number of fillings. For width one we adopt the table's separate convention
+$A_m(1)=1$; the shape alone at that width would leave the rows incomparable.
+The array is OEIS A181196 \cite{oeis,sun}. A homogeneous width recurrence of
+order $r$ means an identity
+\[
+  \sum_{j=0}^r p_j(n) A_m(n+j)=0,\qquad
+  p_j\in\mathbb Q(n),\quad p_0p_r\ne0
+\]
+for all sufficiently large integer $n$. Clearing denominators gives
+polynomial coefficients. At minimal order we quote the largest degree
+among the primitive polynomial coefficients after canceling their common factor.
+
+\begin{theorem}\label{thm:order}
+For every fixed integer $m\ge1$ the minimum order is
+\[
+ r_m=p_{\rm odd}(m)=[z^m]\prod_{j\ge1}(1-z^{2j-1})^{-1}.
+\]
+The minimal operator factors into rational first-order shift operators.
+The roots of its monic limiting characteristic polynomial are
+$m^m\prod_{k\in\lambda}(-1)^{(k-1)/2} k^{-k}$, counted once per odd
+partition $\lambda$ of $m$, including multiplicities.
+\end{theorem}
+
+For example, the six partitions at height eight are $7+1$, $5+3$,
+$5+1^3$, $3+3+1+1$, $3+1^5$, and $1^8$, where exponents denote
+multiplicities of parts. Arbitrarily high polynomial degree cannot lower
+the order to five. At height 18 the partitions $(9,1^9)$ and $(3^6)$
+give the same limiting root. There are 45 distinct roots and 46 independent
+shifts. Counting distinct rates alone already underestimates the order.
+
+\paragraph{Provenance.}
+Kauers and Koutschan gave concrete conjectures for four and five
+rows \cite{kk}. Correia supplies individual proofs at these heights
+\cite{four,five}. An anonymous preprint proves existence of a polynomial
+recurrence at every fixed height by a rational diagonal, and relates
+the counts to rank concordance \cite{rank}. We use its rank-integral
+identity. Fix $q=n-2$, let $s(z)=\prod_{i<j}\operatorname{sgn}(z_j-z_i)$ and set
+\begin{align*}
+ I_m(q)&=\int_{\{0<x_i<y_i<1\}}\!
+       s(x)s(y)\prod_{i=1}^{m}(y_i-x_i)^q\,d^mx\,d^my,\\
+ A_m(n)&=G_m(n)I_m(q),\qquad G_m(n)=\frac{(mn)!}{m!(q!)^m}.
+\end{align*}
+Our assertion concerns the dimension of the shifts of this particular
+counting sequence. The related problem where the width stays fixed
+while the number of rows grows has a different recurrence variable \cite{sun}.
+
+\section{Proof of Theorem~\ref{thm:order}}
+
+Put $K=\mathbb Q(q)$, where $q=n-2$, and write $E f(q)=f(q+1)$.
+We work with sequences identified when they agree at all sufficiently
+large integers. For odd $k$, let
+\[
+ J_k(q)=\int_{0=a_0\le a_1\ge a_2\le\cdots\le a_k=1}
+       \prod_{i=1}^{k}|a_i-a_{i-1}|^q\,da_1\cdots da_{k-1},
+ \qquad J_1=1 ,
+\]
+where all variables lie in $[0,1]$. For a partition $\lambda$ of $m$
+into odd parts write $J_\lambda=\prod_{k\in\lambda}J_k$, with repeated
+parts counted. We shall show that these products form a basis for the
+$K$-span of the shifts of the normalized strip integral $I_m$.
+
+\paragraph{Projecting the integral onto paths.}
+In the rank integral~\cite{rank} each of the two Vandermonde signs is
+a Pfaffian with entries $\operatorname{sgn}(z_j-z_i)$ above the diagonal,
+bordered in odd size by a column of ones. Both expressions alternate
+and equal one on increasing coordinates, the latter by Pfaffian expansion.
+Overlay the two matchings with the interval edges $(x_i,y_i)$ of weight
+$(y_i-x_i)^q$. Each component is an alternating cycle with an even number
+of interval edges, or, in odd height, the unique open path with an odd number.
+Orient the path from its free lower to its free upper end. A cycle is read
+starting with an interval edge from lower to upper. For $c_k$ cycles of size
+$k$, the signed multiplicity of the resulting integrals is
+\[
+ (-1)^{\sum c_k}\,m!\Big/\prod_{k\ {
+m even}}k^{c_k}c_k! .
+\]
+Indeed, labeling the successive interval edges costs one arbitrary start
+per cycle and one permutation of equal cycles. Simultaneous relabeling
+preserves the sign of the product of matchings. In consecutive labels
+exactly one oriented comparison per cycle is reversed.
+
+To reduce the integral, temporarily delete the sign edges and dilate each
+remaining interval component by $V_i=z_i-c$, taking $c=1$ if it has an
+upper anchor and $c=0$ otherwise. A component already joining opposite
+anchors is a factor $J_k$. With $D$ free coordinates and $b$ interval
+edges the divergence identity has divisor $D+bq$. Its outside terms fix
+a lower coordinate at zero with weight $c$ or an upper one at one with
+weight $1-c$. A comparison oriented $i\to j$ contributes
+$2(c_j-c_i)$ times the integral with its two arguments identified,
+as follows by summing the boundary fluxes on the two sides of the sign
+jump. Interval diagonals have zero normal flux. Signs incident to a newly
+fixed coordinate are constant and are removed. Each term loses one
+free coordinate, while preserving all interval edges. The terminal
+components are paths between opposite anchors and hence have odd length.
+This proves $I_m\in V_m:=\sum_{\lambda}KJ_\lambda$.
+
+\paragraph{Shifting paths and detecting every three-part split.}
+On a path of length $k$, put $\alpha_i=q+\mathbf1_{i\in S}$ and write
+$I(\alpha)$ for its integral. For odd $k$ choose $j\in S$, set
+$\varepsilon_j=(-1)^{j-1}$, and apply the divergence theorem with
+$V_i=a_i-\mathbf1_{i\ge j}$. Then
+\[
+ (k-1+\textstyle\sum_i\alpha_i)I(\alpha)
+ =\varepsilon_j\alpha_j I(\alpha-e_j)
+   +\sum_i I_{[1,i]} I_{[i+1,k]} .
+\]
+The cuts in the sum fix odd $i<j$ at one or even $i\ge j$ at zero,
+with unit flux. The only possible flux on an interval diagonal is at
+$j$, where $\alpha_j>0$. Reflect subpaths starting at one. An even path
+then has both ends zero, and $V_i=a_i$ gives the same rule with only
+the cuts at odd internal vertices. An odd path stops at $S=\varnothing$.
+Starting with all edges in $S$ gives
+$EJ_\lambda=r_\lambda J_\lambda+\sum_\mu A_{\lambda\mu}J_\mu$, with
+$\mu$ a strict refinement of $\lambda$ and $r_\lambda=\prod_{k\in\lambda}r_k$.
+The branch with no cuts gives, with $(u)_j=u(u+1)\cdots(u+j-1)$,
+\[
+ r_k(q)=(-1)^{(k-1)/2}\frac{(q+1)^k}{(k(q+1))_k},
+ \qquad L_k:=r_k(\infty)=(-1)^{(k-1)/2}k^{-k}.
+\]
+Each denominator introduced has root $-1-(d-1)/k$, where
+$1\le d=|S|\le k$ because an even child retains its parent's distinguished
+edge. Thus all poles lie in $(-2,-1]$. Every cut supplies $O(q^{-1})$,
+so off-diagonal entries tend to zero.
+
+For $k=a+b+c$ with positive odd summands, the coefficient $T_{k,(a,b,c)}$
+of $J_aJ_bJ_c$ in $EJ_k$ satisfies
+\[
+ \lim_{q\to\infty}q^2 T_{k,(a,b,c)}(q)=
+ (L_aL_bL_c-L_k)\!
+ \sum_{(u,v,w)}\frac{1}{(u+v)(v+w)},
+\]
+summing over the distinct permutations. To verify the coefficient,
+prescribe the two cut positions $a,a+b$ along the original
+path. For an excess set $S$, write $D(S)=k^{-|S|}\prod_{j\in S}\varepsilon_j$
+for the uncut limit, and $P(S)$ for the product of the three local uncut
+limits. In $P$ each marked edge uses its local length in the denominator
+and its local sign, reversed on the middle segment. Write $B(S)$ for
+the $q^2$-scaled coefficient of the prescribed cuts. The boundary rule gives
+\[
+ B(S)=\frac{\varepsilon_j}{k}B(S\setminus\{j\})
+ +\frac{P(S)}{k}\left(\frac{\mathbf1_{a<j}}{b+c}
+              +\frac{\mathbf1_{j\le a+b}}{a+b}\right).
+\]
+After the first cut, the even segment must make the other cut.
+With $B(\varnothing)=0$, direct substitution on the left, middle and
+right segments yields $B(S)=(P(S)-D(S))/((a+b)(b+c))$. Taking all
+edges marked proves the formula. Its two $L$-terms have opposite signs.
+For a cover $\lambda\to\mu$ that replaces one part by three, the part
+removed is the largest one whose multiplicity changes. Hence
+$A_{\lambda\mu}$ is this nonzero coefficient times the other diagonal
+factors and the multiplicity of the removed part.
+
+\paragraph{Independence and rational obstructions.}
+For different partitions of $m$, $r_\lambda/r_\mu$ cannot equal $Et/t$
+for $t\in K^\times$. Choose the largest part $k$ of different
+multiplicity. It is at least three. On the orbit $-1/k+\mathbb Z$
+each occurrence has a simple pole at $-1-1/k$, and smaller parts have
+no poles there. Larger parts cancel, and all diagonal zeros are at
+$-1$. The sum of orders on this orbit is nonzero, whereas that for
+$Et/t$ telescopes to zero.
+
+We also need the inhomogeneous obstruction. For a strict refinement
+$\lambda\to\mu$ with $A_{\lambda\mu}\ne0$, the equation
+\[
+ r_\mu Et-r_\lambda t=A_{\lambda\mu}
+\]
+has no solution in $K$. Clear denominators to get $F Et+Gt=C$ with
+polynomials and all roots of $F,G$ in $(-2,-1]$. If $z,z+d$ are the
+first and last poles of $t$ in a single integer orbit, the equation
+forces $F(z-1)=G(z+d)=0$, impossible since $d+1\ge1$. Thus $t$ must
+be polynomial. Splitting $k$ into smaller parts strictly decreases
+$\prod k^k$, so $|r_\mu(\infty)|>|r_\lambda(\infty)|$. For a nonzero
+polynomial the left side has the same degree at infinity as $t$, while
+the right side tends to zero.
+
+Order the products by decreasing number of parts, starting at $1$.
+If the first dependent product were $J_\lambda=\sum_{i<\lambda}t_iJ_i$,
+take the last earlier index $j$ with $A_{\lambda j}\ne0$. Such an index
+exists by the three-part formula. Compare coefficients after shifting
+the proposed relation, working backward through the earlier independent
+products. Above $j$ the homogeneous obstruction forces each $t_i=0$.
+At $j$ one obtains the impossible inhomogeneous equation.
+This proves independence of the actual sequences over $K$.
+
+\paragraph{The coarsest coefficients of the strip.}
+For an open path of odd length $k$ with $f$ free ends, the coefficient
+of its single unsplit moment is
+\[
+ H(k,f)=\frac{2^{k-1}}{(k(q+1))_{k-1+f}} .
+\]
+Indeed, if its upper end is free, the only initial boundary fixing
+that preserves the path fixes this end. Thereafter the only
+path-preserving contraction joins the upper-anchored component to its
+next neighbor. Each of the $k-1$ contractions contributes $+2$ in
+lower-to-upper orientation and $-2$ in reverse. Their product is positive
+because $k-1$ is even.
+A remaining free lower end is fixed last. The $k-1+f$ divisions use
+consecutive values $kq+D$ ending at $D=k$. For odd $m$ only the full
+open path can give $J_m$, with coefficient $m!H(m,2)$.
+
+For even $m=a+b$ with odd $a\le b$ only the single cycle can yield
+$J_aJ_b$, since each cycle supplies at least two parts. Its signed
+weight is $-(m-1)!$. Dilate all coordinates about zero, fixing one of
+the $m$ upper coordinates at one. Orient the opened path from its free
+to its fixed upper end. The lost comparison contributes a minus sign
+in this convention because path reversal reverses $m-1$ comparisons.
+Dilate the remaining coordinates about one, fixing a lower coordinate
+at zero. The two divisors are $m(q+2)$ and $m(q+2)-1$. For an ordered
+split $(a,b)$ the relevant lower comparison has two possible fixed
+arguments. Fixing the first contributes $H(a,1)H(b,1)$, and fixing
+the second contributes $-H(a,2)H(b,0)$ by the orientation
+$\operatorname{sgn}(x_R-x_L)$. Summing over the distinct orders gives
+\[
+ [J_aJ_b]I_m=
+ \frac{m!\,2^{m-2}}
+ {m(q+2)[m(q+2)-1](a(q+1))_a(b(q+1))_b}
+ \begin{cases}
+ \dfrac{m-(a-b)^2(q+2)}{ab(q+2)},&a<b,\\[3pt]
+ \dfrac1{a(q+2)},&a=b .
+ \end{cases}
+\]
+All coarsest coefficients are therefore nonzero in $K$.
+
+\paragraph{Cyclicity and the order.}
+The triangular system with nonzero diagonal makes $E$ an invertible
+semilinear map on $V_m$. Its filtration by the ordered basis has
+one-dimensional factors with pairwise nonisomorphic multipliers $r_\mu$.
+Any simple quotient is isomorphic to such a factor, by taking the
+first nonzero image in this filtration. For a map to the factor with
+$Ee=r_\mu e$, write $J_\nu\mapsto f_\nu e$. The first nonzero image
+must be $f_\mu e$ by the homogeneous obstruction, and $f_\mu$ is a
+nonzero constant. All other images with equally many parts vanish,
+since their off-diagonal terms have more parts. If $\mu$ has at least
+three parts, merge three of them to obtain $\lambda$. All proper
+refinements of $\lambda$ have at least as many parts as $\mu$, so
+\[
+ r_\mu E f_\lambda-r_\lambda f_\lambda
+      =A_{\lambda\mu}f_\mu .
+\]
+The cover coefficient and the inhomogeneous obstruction exclude this
+case. Thus every simple quotient is a coarsest coordinate projection,
+up to a nonzero scalar. Each such projection is nonzero on $I_m$.
+If the shifts of $I_m$ spanned a proper submodule, its nonzero
+finite-dimensional quotient would have a simple quotient annihilating
+$I_m$, a contradiction. This proves cyclicity.
+
+Consequently the first linear dependence of successive shifts has order
+$\dim_K V_m=p_{\rm odd}(m)$. Multiplication by the normalization $G_m(n)$
+preserves that order because $G_m(n+1)/G_m(n)=(mn+1)_m/(n-1)^m$ is
+rational. For the factorization statement, eliminate a cyclic vector
+through its successive top coordinates. A nonzero coordinate $h$ with
+diagonal multiplier $r$ is killed by $E-r(Eh)/h$. Every operator that annihilates this
+coordinate is a left multiple of that factor by right division. Hence
+applying the factor to the cyclic vector yields a cyclic vector for the
+preceding filtration space, and each layer occurs once. Since $(Eh)/h\to1$ and the normalization
+ratio tends to $m^m$, the limiting roots are
+$m^m\prod_{k\in\lambda}L_k$, once for each partition including
+multiplicities. Expanded boundary calculations and exact finite-height
+checks are provided in~\cite{regproof}.
+
+\section{Exact computation}
+\paragraph{What can be computed.}
+A tableau count is a finite integer. Direct enumeration and existing
+determinant formulas already give algorithms for it. The theorem supplies
+the exact order before sampling. The elimination constructs the coefficients
+from the integral without observing any counts. For a known regular
+operator of order $r$ with maximum degree $D$, Horner evaluation and one
+exact division per step yield the successive integers from $r$ initial
+values. At fixed height the cost through width $N$ is $O_m(N)$ arithmetic
+operations with $r$ running values. The coefficients and the integers
+have a separate bit cost. For fixed $m\ge2$ the entries grow to
+$\Theta_m(n)$ bits \cite{rank}; writing the full prefix already costs
+$\Omega_m(N^2)$ bits. Constructing the operator has its own cost as $m$ grows.
+
+The scalar forward step requires $p_r(n)\ne0$. At heights 8, 9 and 10
+this holds at every positive integer, and the width-one recurrence window is
+checked directly. At arbitrary height the theorem gives an eventual scalar
+recurrence. The underlying moment system is regular for $q\ge0$ and can
+also provide initial values or restart beyond an exceptional scalar index.
+
+\begin{center}\small
+\begin{tabular}{@{}rrrrl@{}}
+\toprule
+Rows & Order & Degree & Coefficients$^*$ & Independent check\\
+\midrule
+8 & 6 & 147 & 1,036 & width 2,003: all 14,360 digits\\
+9 & 8 & 305 & 2,754 & width 3,001: all 25,626 digits\\
+10 & 10 & 504 & 5,555 & direct tableau windows through width 17\\
+\bottomrule
+\end{tabular}\par\smallskip
+{\footnotesize $^*$Number of coefficient positions in the dense scalar operator.}
+\end{center}
+For heights 8 and 9 an independent modular interpolation recovers the
+same primitive operators coefficient by coefficient. Their polynomial
+coefficients have greatest common divisor one, giving the minimum degree
+at minimum order. The proof does not give a closed formula for this degree
+as a function of $m$. In a dense, unstructured search at height 10 there
+would be 5,555 scalar unknowns up to one common scale. At least 5,554
+independent recurrence windows would be required for identification by
+linear equations. Exact source elimination produces this operator without
+training windows. The Java SDK exposes the order through
+\texttt{minimumShiftedStripWidthRecurrenceOrder}; the symbolic generator
+and exact certificates are supplied with the proof \cite{regproof}.
+
+\paragraph{Timing a single exact endpoint.}
+We timed the evaluation of a previously constructed operator from its given
+initial values, and an independent modular winding-determinant algorithm
+which computes the target width directly. Both methods return the same
+integer. The scalar method reads its coefficient file, uses a rolling
+window and checks the remainder of every division. The direct method
+selects transform-friendly primes and reconstructs the integer by the
+Chinese remainder theorem. The number of standard tableaux of the ordinary
+$m$-by-$n$ rectangle bounds $A_m(n)$ and sets the stopping criterion:
+the strip comparisons imply the ordinary column comparisons for $n\ge2$.
+The direct count uses lower heights internally at the target width.
+Neither method reuses answers from previously timed widths.
+
+\begin{center}\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Rows & Width & Digits & Recurrence (ms) & Direct (ms) & Direct/rec.\\
+\midrule
+8 & 32   & 177   & 0.896 & 1.972 & 2.20\\
+9 & 32   & 207   & 3.816 & 3.097 & 0.81\\
+8 & 128  & 851   & 3.295 & 29.480 & 8.95\\
+9 & 128  & 1,007 & 14.907 & 54.452 & 3.65\\
+8 & 512  & 3,606 & 18.813 & 557.682 & 29.64\\
+9 & 512  & 4,281 & 70.396 & 909.304 & 12.92\\
+8 & 1,024 & 7,296 & 49.813 & 2,410.826 & 48.40\\
+9 & 1,024 & 8,666 & 175.365 & 3,935.344 & 22.44\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Entries are median total process CPU time over five paired runs with warm
+filesystem pages, alternating call order after one untimed warm-up pair.
+Setup is included on both sides. One pinned thread on an AMD EPYC 9V74
+ran the C++17/GMP implementations (GCC 14.2, GMP 6.3). The coefficient
+search, proof, compilation and final output hashing are outside both
+timings. The measured ratios apply to these implementations and inputs.
+Reading the nine-row operator already takes about 1.8 ms at width 32,
+where the direct algorithm wins. At width 1,024 the modular method
+requires 813 primes (eight rows) or 966 primes (nine rows) to recover the
+full integer. Computing a single small-prime residue is a different task.
+
+\section{Two applications of the same integer}
+\subsection{An exact reference probability for independent samples}
+Take $m$ independent groups, each of $n$ independent observations from
+the same continuous distribution. Write $X_{i,k}$ for the $k$th smallest
+value in group $i$. For every $k=1,\ldots,n-1$, form the $m$ open
+intervals $(X_{i,k},X_{i,k+1})$. Let $E$ be the event that at each such
+$k$ the intervals are pairwise disjoint across groups. Pooling the data
+gives $(mn)!/(n!)^m$ equally likely group-label words. The event has $m!$
+possible orders of the groups and $A_m(n)$ admissible words per order
+\cite{rank}. Hence
+\[
+ \Pr(E)=\frac{m!(n!)^m}{(mn)!}\,A_m(n).
+\]
+The same probability equals the expected sign of the permutation taking
+the ranking by sample minima to the ranking by maxima. With two groups
+this expectation is population Kendall's $\tau$; with three it is
+$3\tau-2\rho$ for population Spearman's $\rho$ \cite{rank}.
+For more groups it distinguishes even and odd permutations.
+An even permutation can move ranks. An exhaustive enumeration with three
+groups of four finds 34,650 equally likely words, 174 with disjoint intervals,
+7,806 with identical extremal rankings and 17,412 with an even permutation.
+The signed excess is $17,412-(34,650-17,412)=174$.
+
+For eight groups of four observations, $A_8(4)=195{,}025$ and
+\[
+ \Pr(E)=\frac{269}{81\,775\,514\,153\,458\,125}
+        \simeq 3.28949\times10^{-15}.
+\]
+A simulation based on counting occurrences has an expected waiting time
+of about $3.04\times10^{14}$ independent trials for one hit.
+Each fixed pair of groups has probability $1/7$ of passing its three
+disjointness checks. Treating the 28 pairs as independent would return
+$7^{-28}$, smaller than the exact probability by a factor of about
+$1.51\times10^9$. The shared groups explain why independence of the
+eight samples does not imply independence of the 28 pair events.
+This gives a distribution-free reference for a simulation of ranked
+measurements under the stated model. Ties, dependence within a sample
+or unequal parent distributions require their own analysis.
+
+\subsection{A short-time transport probability}
+Consider a continuous-time, totally asymmetric simple exclusion process on
+$N=n-1\ge1$ sites with open boundaries, initially empty. A particle enters
+an empty first site, hops right into an empty neighboring site and exits
+from the last site. Write $r_0,\ldots,r_{n-1}>0$ for the rates on these
+$n$ bonds, including entry and exit. Let $p_m(t)$ be the probability of
+an empty lattice at time $t$ with exactly $m$ exits up to time $t$.
+Dal Zovo's walk--tableau bijection identifies $A_m(n)$ with the number
+of admissible jump histories between these endpoints \cite{tasep}.
+
+In the state recording the occupancies $x_s$ and the number $j$ of exits,
+$nj+\sum_{s=1}^{n-1}s x_s$ increases by exactly one at each jump.
+Thus every history reaching the target has $mn$ jumps. Flow conservation
+requires $m$ crossings of each bond. In the first possible Taylor
+coefficient of the matrix exponential, every generator factor must therefore
+be an off-diagonal jump. This yields the short-time law
+\[
+ p_m(t)=
+ \frac{A_m(n)}{(mn)!}\left(\prod_{i=0}^{n-1}r_i\right)^{m}
+ t^{mn}+O(t^{mn+1}),\qquad t\downarrow0.
+\]
+At the next order one diagonal holding-rate factor enters. Its value
+depends on the intermediate occupancies. Even exchanging two bond rates
+can change that coefficient while preserving the leading one. The supplied
+generator check verifies both facts with unequal rational rates. With three
+sites, eight exits and unit rates the leading coefficient is
+$195{,}025/32!$. This is an exact reference for a current-resolved
+transport simulation. Predictions at finite times require the dynamics
+beyond this single coefficient.
+
+\section{Verification, attribution and open questions}
+The proof supplement \cite{regproof} includes two exact reductions of the
+source, modular rank witnesses through height 24, and scripts to reconstruct
+the displayed operators. For heights 8 and 9 an intentional unit change to
+a coefficient is detected symbolically. The materials accompanying this note
+include the benchmark driver, all eight timings with full decimal hashes,
+a pooled-rank verifier and an exact marked-generator verifier. The latter
+uses a separate state space and unequal rational bond rates.
+
+The Regelsuche project was initiated by Carsten Hammer. The mathematical
+derivations, implementation and exposition in this draft were developed with
+substantial generative-AI assistance. Algebraic cross-checks, independent
+algorithms and executable examples are available; an external mathematical
+review has yet to take place. We leave open the dependence of the smallest
+coefficient degree on height, the best cost of constructing operators at large
+heights, and the precise range of other strip shapes for which a comparable
+minimal-order formula can be proved.
+
+\begin{thebibliography}{9}\small
+\bibitem{oeis} OEIS Foundation. \href{https://oeis.org/A181196}{A181196},
+including the width-one convention.
+\bibitem{sun} P.~Sun. Enumeration of standard Young tableaux of shifted strips
+with constant width. \emph{Electron. J. Combin.} 24 (2017), P2.41.
+\href{https://doi.org/10.37236/6466}{doi:10.37236/6466}.
+\bibitem{kk} M.~Kauers and C.~Koutschan. Some D-finite and some possibly
+D-finite sequences in the OEIS. \emph{J. Integer Seq.} 26 (2023), 23.4.5.
+\href{https://cs.uwaterloo.ca/journals/JIS/VOL26/Koutschan/kout4.html}{Journal article}, Sect.~6.4.
+\bibitem{four} T.~Correia. The order-two recurrence and Pochhammer formula for
+four-row rectangle counts. Research note, 2026.
+\href{https://doi.org/10.5281/zenodo.24877024}{doi:10.5281/zenodo.24877024}.
+\bibitem{five} T.~Correia. The order-three recurrence and nested-sum formula
+for five-row filling counts A181199. Research note, 2026.
+\href{https://doi.org/10.5281/zenodo.24877053}{doi:10.5281/zenodo.24877053}.
+\bibitem{rank} Anonymous. Rank concordance of order statistics and the
+enumeration of shifted strips. Version 0.1.0-candidate, 1 December 2026.
+\href{https://doi.org/10.5281/zenodo.24724638}{doi:10.5281/zenodo.24724638}.
+\bibitem{tasep} L.~V.~Dal Zovo. On certain combinatorial expressions of
+TASEP transition probabilities. Preprint, 2026.
+\href{https://arxiv.org/abs/2605.29520}{arXiv:2605.29520}, Sect.~3.1.
+\bibitem{regproof} Regelsuche project. Exact width operators and odd-partition
+proofs for A181196, 8 December 2026.
+\href{https://github.com/carstenartur/Regelsuche/blob/5c22a3fe437fd688083cd247ac6f6897fa68ac1c/docs/research/shifted-strip-width/odd-width-results.md}{Archived source revision 5c22a3f, proofs, coefficients and reproduction commands}.
+\end{thebibliography}
+\end{document}

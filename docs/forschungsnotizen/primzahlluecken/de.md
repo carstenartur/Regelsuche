@@ -44,7 +44,7 @@ Man lässt zuerst $q$, dann $L$ wachsen. Bleibt die lokale Masse $\sum x^{h+1}$ 
 
 Die Funktion $a$ ist streng fallend. Ihre Umkehrung in diesem Bereich lautet $J(c)=-\log(1-e^{-c})/c$. Also gilt $D\le J(C)\le D+1$. Weil $D$ gerade ist, bleibt $\lfloor J(C)/2\rfloor=D/2$ einschließlich beider Randpunkte.
 
-Die Tabelle zeigt für jede mögliche Lücke die notwendige Einschließung aus dem Satz und ihre nach außen gerundeten Grenzen.
+Die Tabelle zeigt für die ersten drei möglichen Lücken die notwendige Einschließung aus dem Satz und ihre nach außen gerundeten Grenzen.
 
 | $D$ | Exaktes Intervall | Gerundete äußere Grenzen |
 |---:|:---|:---|

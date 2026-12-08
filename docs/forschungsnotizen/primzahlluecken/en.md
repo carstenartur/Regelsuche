@@ -44,7 +44,7 @@ Take the limit superior in $q$ first, then let $L$ tend to infinity. If the loca
 
 The function $a$ decreases strictly. Its inverse on this range is $J(c)=-\log(1-e^{-c})/c$. Consequently $D\le J(C)\le D+1$. As $D$ is even, $\lfloor J(C)/2\rfloor=D/2$ at both endpoints as well as throughout the interval.
 
-For each candidate gap, the table gives the necessary enclosure from the theorem and its outward-rounded endpoints.
+For the first three candidate gaps, the table gives the necessary enclosure from the theorem and its outward-rounded endpoints.
 
 | $D$ | Exact interval | Outward-rounded bounds |
 |---:|:---|:---|
