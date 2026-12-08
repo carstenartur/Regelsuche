@@ -57,9 +57,10 @@ def build(html_file, output, language):
     content = txt[txt.index('<article>'):txt.index('</article>') + len('</article>')]
     article = ET.fromstring(content.replace('&nbsp;', '&#160;'))
     title = ''.join(article.find('h1').itertext())
+    edition = ''.join(article.find("p[@class='meta']").itertext())
     doc = SimpleDocTemplate(str(HERE / output), pagesize=A4, topMargin=17*mm, bottomMargin=17*mm,
                             leftMargin=20*mm, rightMargin=20*mm, title=title,
-                            author='Primachsenraum / Regelsuche', lang=language)
+                            author='Primachsenraum / Regelsuche', subject=edition, lang=language)
     body = style('Body', 10.1, 13.6, spaceAfter=5)
     heading = style('Heading', 14.8, 18, spaceBefore=5, spaceAfter=4,
                     keepWithNext=True, textColor=TEAL)
@@ -116,7 +117,8 @@ def build(html_file, output, language):
 
 
 if __name__ == '__main__':
+    os.environ.setdefault('SOURCE_DATE_EPOCH', '1796688000')  # Publication date, 2026-12-08 UTC.
     rl_config.invariant = 1
     fonts()
-    build('index.html', 'thompsons-wurzel-v1.pdf', 'de')
-    build('english.html', 'thompson-order-v1.pdf', 'en')
+    build('index.html', 'thompsons-wurzel-v2.pdf', 'de')
+    build('english.html', 'thompson-order-v2.pdf', 'en')

@@ -9,9 +9,9 @@
   <link rel="alternate" hreflang="en" href="english.html">
 </head>
 <body>
-  <header class="screen-only"><nav aria-label="Forschungsnotizen"><a href="../">Forschungsnotizen</a> · <a href="english.html" lang="en" hreflang="en">English</a> · <a href="thompsons-wurzel-v1.pdf">PDF dieser Fassung</a></nav></header>
+  <header class="screen-only"><nav aria-label="Forschungsnotizen"><a href="../">Forschungsnotizen</a> · <a href="english.html" lang="en" hreflang="en">English</a> · <a href="thompsons-wurzel-v2.pdf">PDF · Fassung 2</a> · <a href="thompsons-wurzel-v1.pdf">Archiv · Fassung 1</a></nav></header>
   <main><article>
-    <p class="meta">Primachsenraum und Regelsuche · Forschungsnotiz zur fachlichen Prüfung · Fassung 1 vom 8. Dezember 2026</p>
+    <p class="meta">Primachsenraum und Regelsuche · Forschungsnotiz zur fachlichen Prüfung · Fassung 2 vom 8. Dezember 2026</p>
     <h1>Thompsons Wurzel und die Rangfolge zulässiger Offsetmengen</h1>
     <p>Vergleicht man zwei Offsetmengen beim ersten Unterschied, wie weit entscheidet dieser eine Offset über ihre gesamte gewichtete Summe? Für endliche zulässige Mengen liegt die scharfe Grenze bei einer Wurzel, die Roger Thompson 2012 beschrieben hat. Im Fenster von 0 bis 60 folgen daraus die ersten <strong>102.293 von 364.545</strong> Rängen nach dem Gleichgewichtswert. Ob eine zulässige Menge unter das Kriterium fällt, entscheiden ihre Offsets bis einschließlich 34, unabhängig von der Fenstergröße.</p>
 
@@ -41,6 +41,22 @@
     <p><strong>Abstand zur Schwelle.</strong> Für <i>x</i> ≤ 0,74 ist die Ableitung jeder Masse höchstens (1 + <i>x</i>²)/(1 − <i>x</i>²)² &lt; 8. Das folgt durch Ableiten der Summe über alle geraden Offsets. Die beiden strikten Massenschranken bei <i>a</i> und der Mittelwertsatz schließen daher jede Gleichgewichtswurzel im Intervall [<i>a</i> − 10⁻⁷, <i>a</i> + 10⁻⁷] aus. Die Schärfe des Satzes betrifft den Gewichtsvergleich zweier Mengen bei festem <i>x</i>.</p>
 
     <p>Ein zweiter Prüfer zählt sämtliche 2¹⁷ Präfixe mit festem Offset null durch. Von 2.482 zulässigen Präfixen erfüllen 895 das Kriterium und 1.587 verfehlen es. Nur bei <i>Q</i> lässt die geometrische Schranke für den gesamten geraden Rest jenseits von 34 beide Möglichkeiten offen. Die beiden Ausschlüsse 36 und 38 entscheiden diesen Fall. <a href="verify_offset34.py">Eigenständiger Prüfer für die Grenze 34</a>.</p>
+
+    <h2 class="page-break" id="abfragen">Welche Offsets muss man abfragen?</h2>
+    <p>Die Eingabe sei eine zulässige, bei null verankerte Menge <i>H</i>. Eine Abfrage liefert genau ein Bit <i>z</i><sub><i>h</i></sub>, also die Antwort auf „Liegt <i>h</i> in <i>H</i>?“. Für die Entscheidung <i>x</i><sub><i>H</i></sub> ≤ <i>a</i> genügen <strong>zwölf im Voraus festgelegte Offsets</strong>. Darf jede weitere Abfrage von den bisherigen Antworten abhängen, sind <strong>im schlechtesten Fall acht</strong> erforderlich und hinreichend.</p>
+    <p><strong>Fünf minimale Muster.</strong> Das Kriterium gilt genau dann, wenn <i>H</i> mindestens eine der folgenden Mengen vollständig enthält. Der stets vorhandene Offset 0 ist in der Liste weggelassen.</p>
+    <p><strong>{2}, &nbsp; {4, 6}, &nbsp; {4, 10, 12}, &nbsp; {4, 10, 16}, &nbsp; {4, 10, 18, 22, 24, 28, 30, 34}.</strong></p>
+    <p>Ein erster Unterschied zugunsten von <i>H</i> vor dem Ende von <i>P</i> ist nur bei 2, 6, 12 oder 16 möglich. Die übrigen Kandidaten 8, 14, 20, 26 und 32 hätten als früheren gemeinsamen Offset die 4. Zusammen mit 0 und 4 würden sie alle drei Restklassen modulo 3 belegen. Die vier möglichen ersten Unterschiede ergeben mit den jeweils nötigen früheren Einträgen die ersten vier Muster. Bei Gleichheit bis 34 bleibt das fünfte Muster, <i>P</i> ohne den Anker. Umgekehrt genügt jedes Muster auch in einer zulässigen Obermenge. Mit dem Anker sind die fünf Muster selbst zulässig, und keines enthält ein anderes. Damit sind sie genau die unter Inklusion minimalen positiven Fälle.</p>
+    <p><strong>Feste Abfragen.</strong> Die Vereinigung der fünf Muster enthält zwölf Offsets. Jeder einzelne ist unverzichtbar. Wähle ein minimales positives Muster, das diesen Offset enthält, füge den Anker hinzu und entferne nur den gewählten Offset. Beide Eingaben sind zulässig, ihre Entscheidungen entgegengesetzt. Jede feste Liste muss das eine Bit abfragen, in dem sie sich unterscheiden.</p>
+    <p><strong>Abfragen abhängig von den Antworten.</strong> Lies die Tabelle von oben nach unten. Sobald eine Bedingung zutrifft, ist die rechte Seite das Ergebnis. ∨ bedeutet „oder“, ∧ bedeutet „und“.</p>
+    <table><caption>Entscheidung mit höchstens acht Einzelabfragen</caption><thead><tr><th scope="col">Nächste Bedingung</th><th scope="col">Ergebnis</th></tr></thead><tbody>
+      <tr><td>4 fehlt</td><td><i>z</i><sub>2</sub></td></tr>
+      <tr><td>10 fehlt</td><td><i>z</i><sub>6</sub></td></tr>
+      <tr><td>18 oder 22 fehlt</td><td><i>z</i><sub>6</sub> ∨ <i>z</i><sub>12</sub> ∨ <i>z</i><sub>16</sub></td></tr>
+      <tr><td>30 oder 34 fehlt</td><td><i>z</i><sub>12</sub></td></tr>
+      <tr><td>Alle oben geprüften Offsets sind vorhanden</td><td><i>z</i><sub>24</sub> ∧ <i>z</i><sub>28</sub></td></tr>
+    </tbody></table>
+    <p>Mit 4 scheidet 2 modulo 3 aus. Die Menge {0, 4, 18, 22} belegt modulo 5 alle Klassen außer 1 und schließt damit 6 und 16 aus. Die Menge {0, 4, 10, 22, 30, 34} belegt modulo 7 alle Klassen außer 5 und schließt 12 aus. Damit folgen die Tabellenzeilen aus den fünf Mustern. Auf der Eingabe <i>P</i> muss jedes Verfahren alle acht positiven Offsets abfragen. Lässt es einen aus, erhält es auf <i>P</i> ohne diesen Offset dieselben Antworten, obwohl das Kriterium dort verfehlt wird. <a href="verify_queries.py">Prüfer für Muster und Entscheidungsbaum</a>.</p>
 
     <h2 class="page-break">Die vollständige Zählung bis 60</h2>
     <table><caption>Exakter Anfangsabschnitt im Fenster [0, 60]</caption><thead><tr><th scope="col">Begründung</th><th scope="col">Letzter Rang</th></tr></thead><tbody>
