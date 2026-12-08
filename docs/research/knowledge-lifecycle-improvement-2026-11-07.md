@@ -186,7 +186,21 @@ outside workspace synchronization, with its complete source manifest verified.
 The original ZIP contains the measured-source qualification, not this later
 source correction or its validation logs.
 
-Reproduce: `bash gradle/run-knowledge-lifecycle-improvement.sh`. Offline verification:
+From a clean checkout with Java 25, Maven and Docker, run the frozen protocol in the
+repository's pinned Java/Python image. The command starts a fresh measurement and
+checks the retained evidence in a separate process.
+
+```sh
+mvn -Ppublic-lifecycle-comparisons -pl regelsuche-release -am \
+  '-Dit.test=PublicLifecycleComparisonContainerIT#knowledge' verify
+```
+
+Each invocation creates a new directory under
+`regelsuche-release/target/reports/knowledge-lifecycle-improvement/`. The archive
+contains the supervisor receipt and the full evidence directory, including
+runtime bytes, per-sequence observations, models and the integrity manifest.
+
+Verify an extracted original with the observer:
 
 ```sh
 PYTHONPATH=scripts python3 -B -m external_polynomial_comparison.run_knowledge_lifecycle \

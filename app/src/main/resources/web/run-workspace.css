@@ -39,7 +39,7 @@ body.retained-run #demoHero, body.retained-run .tab-panel:not(#tab-runs):not(#ta
 #tab-runs #nativeReplaySelection > details > summary { cursor: pointer; padding: .5rem 0; }
 #tab-runs #duplicateRetainedRun { margin: 1rem 0; padding: 1rem; border: 1px solid #c5cedb; overflow-wrap: anywhere; }
 #tab-runs #duplicateRunSeed, #tab-runs #importCandidateDossier { max-width: 100%; box-sizing: border-box; }
-#tab-runs input:focus-visible, #tab-runs textarea:focus-visible, #tab-runs select:focus-visible, #tab-runs summary:focus-visible, #candidateGraphEvidence:focus { outline: 3px solid #955a00; outline-offset: 3px; }
+#tab-runs input:focus-visible, #tab-runs textarea:focus-visible, #tab-runs select:focus-visible, #tab-runs summary:focus-visible, #runDetailTitle:focus-visible, #candidateGraphEvidence:focus { outline: 3px solid #955a00; outline-offset: 3px; }
 #tab-runs button:focus-visible, #tab-runs a:focus-visible, .retained-run-banner button:focus-visible { outline: 3px solid #955a00; outline-offset: 3px; }
 @media (max-width: 760px) { .run-layout { grid-template-columns: minmax(0, 1fr); } .run-controls .actions { display: grid; } .run-controls input { width: 100%; box-sizing: border-box; } }
 @media (max-width: 600px) {
