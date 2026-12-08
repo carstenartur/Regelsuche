@@ -3,6 +3,7 @@ package de.regelsuche.didactic.analytics;
 import de.regelsuche.didactic.DifficultyLevel;
 import de.regelsuche.didactic.HintGenerator;
 import de.regelsuche.didactic.PedagogyProfile;
+import de.regelsuche.validation.OracleValidator.OracleValidationStatus;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
@@ -25,6 +26,7 @@ public final class DidacticAnalyticsService {
         int stepChecks,
         int hints,
         int correctSteps,
+        int undecidedSteps,
         int didacticallyAppropriateSteps,
         Map<String, Integer> misconceptionFrequency,
         Map<DifficultyLevel, Integer> stepChecksByDifficulty,
@@ -42,14 +44,18 @@ public final class DidacticAnalyticsService {
             hintsByProfile         = Map.copyOf(hintsByProfile);
         }
 
-        /** Ratio of correct step checks, in [0, 1]. 0 when no step checks. */
+        public int incorrectSteps() { return stepChecks - undecidedSteps - correctSteps; }
+
+        /** Fraction of decided steps that were correct. */
         public double accuracy() {
-            return stepChecks == 0 ? 0.0 : (double) correctSteps / stepChecks;
+            int decided = stepChecks - undecidedSteps;
+            return decided == 0 ? 0.0 : (double) correctSteps / decided;
         }
 
-        /** Ratio of didactically appropriate step checks, in [0, 1]. */
+        /** Fraction of decided steps that were didactically appropriate. */
         public double appropriateness() {
-            return stepChecks == 0 ? 0.0 : (double) didacticallyAppropriateSteps / stepChecks;
+            int decided = stepChecks - undecidedSteps;
+            return decided == 0 ? 0.0 : (double) didacticallyAppropriateSteps / decided;
         }
     }
 
@@ -65,6 +71,7 @@ public final class DidacticAnalyticsService {
         int stepChecks = 0;
         int hints = 0;
         int correct = 0;
+        int undecided = 0;
         int appropriate = 0;
         Map<String, Integer> misconceptions = new HashMap<>();
         Map<DifficultyLevel, Integer> stepsByDifficulty = new EnumMap<>(DifficultyLevel.class);
@@ -76,14 +83,14 @@ public final class DidacticAnalyticsService {
             switch (event.kind()) {
                 case STEP_CHECK -> {
                     stepChecks++;
-                    if (event.correct().orElse(false)) {
-                        correct++;
+                    switch (event.evidenceStatus().orElse(OracleValidationStatus.UNAVAILABLE)) {
+                        case AGREE -> {
+                            correct++;
+                            if (event.didacticallyAppropriate().orElse(false)) appropriate++;
+                        }
+                        case DISAGREE -> event.misconceptionId().ifPresent(id -> misconceptions.merge(id, 1, Integer::sum));
+                        default -> undecided++;
                     }
-                    if (event.didacticallyAppropriate().orElse(false)) {
-                        appropriate++;
-                    }
-                    event.misconceptionId().ifPresent(id ->
-                        misconceptions.merge(id, 1, Integer::sum));
                     event.difficulty().ifPresent(level ->
                         stepsByDifficulty.merge(level, 1, Integer::sum));
                 }
@@ -97,7 +104,7 @@ public final class DidacticAnalyticsService {
             }
         }
         return new Snapshot(
-            events.size(), stepChecks, hints, correct, appropriate,
+            events.size(), stepChecks, hints, correct, undecided, appropriate,
             misconceptions, stepsByDifficulty, hintsByStrength, hintsByProfile);
     }
 }

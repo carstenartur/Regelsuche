@@ -41,6 +41,27 @@
       <scope>test</scope>
     </dependency>
   </dependencies>
+  <properties>
+    <regelsuche.solverIr.outputDirectory>${project.build.directory}/reports/solver-ir</regelsuche.solverIr.outputDirectory>
+  </properties>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-failsafe-plugin</artifactId>
+        <configuration>
+          <systemPropertyVariables>
+            <regelsuche.solverIr.outputDirectory>${regelsuche.solverIr.outputDirectory}</regelsuche.solverIr.outputDirectory>
+          </systemPropertyVariables>
+        </configuration>
+        <executions>
+          <execution>
+            <goals><goal>integration-test</goal><goal>verify</goal></goals>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
   <profiles>
     <profile><id>sdk-release</id><build><plugins>
       <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-source-plugin</artifactId>

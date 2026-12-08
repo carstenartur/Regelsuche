@@ -60,8 +60,11 @@ gezielten Lauf mit Docker, JDK 25 und Maven gilt
 mvn -Pfull -pl regelsuche-browser-tests -am verify
 ```
 
-Der Worker startet die echte Workbench, aktiviert den visuellen JUnit-Vertrag
-und verwendet die vier versionierten PNG-Baselines. Der Host erhält JUnit-XML,
+Der Worker startet die echte Workbench und vergleicht sieben versionierte PNG-Baselines.
+Vier Bilder zeigen Demo, Replay, Graph-Inspector und Graph-Overlay. Drei weitere
+zeigen den gespeicherten Replay-Schritt, den Regelradar und die Beweisverpflichtung
+für denselben Kandidaten und dieselbe Kante eines im Browser gestarteten nativen Laufs.
+Der Host erhält JUnit-XML,
 Screenshots, Standardausgabe und das vollständige Evidence-Archiv unter
 `regelsuche-browser-tests/target/reports/browser/`. Eine fehlende Docker-Runtime,
 fehlende Vergleichsbilder, abgebrochene Tests und Pixelabweichungen über der
