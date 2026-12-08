@@ -28,3 +28,76 @@ mvn -pl regelsuche-search -am test \
 ```
 
 Der gezielte Regressionstest über sechs Distributivschritte läuft auch ohne eine Ausgabedatei. Die optionale Untersuchung führt alle 46 Vergleiche aus. Rohzeiten hängen von JDK und Rechner ab.
+
+## Sucharbeit und Gesamtkosten
+
+Am 8. Dezember 2026 liefen die 46 öffentlichen Fälle mit denselben drei
+Suchplänen, Startausdrücken, Zielrelationen, Regeln und Budgets erneut. Für
+jede der 414 Messzeilen stimmen Treffer, größte besuchte Tiefe und Besuchszahl
+mit den [ursprünglichen Messungen](measurements.tsv) überein.
+Der [Arbeitsnachweis](replay-work.tsv) enthält zusätzlich die unveränderten
+Zähler des BestFirst-Controllers und die unabhängige Nachprüfung jedes
+erreichten Pfads mit dem Referenz-Regelausführer.
+
+| Aufgaben und Verfahren | Treffer | Besuche | Expansionen | Erzeugte Kandidaten | In die Queue aufgenommen | Replay-Schritte | Beim Replay erzeugte Kandidaten |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Historisch, Syntaxreferenz | 7/14 | 144 | 129 | 638 | 314 | 17 | 84 |
+| Historisch, Tiefenwahl | 7/14 | 158 | 130 | 642 | 301 | 18 | 88 |
+| Sichtbares Ziel, Syntaxreferenz | 16/16 | 104 | 88 | 296 | 296 | 88 | 296 |
+| Sichtbares Ziel, Tiefenwahl | 16/16 | 104 | 88 | 296 | 296 | 88 | 296 |
+| Verdecktes Ziel, Syntaxreferenz | 12/16 | 512 | 500 | 1.576 | 1.216 | 62 | 198 |
+| Verdecktes Ziel, Tiefenwahl | 16/16 | 512 | 496 | 1.479 | 1.002 | 88 | 296 |
+
+Eine Expansion zählt alle Kandidaten der vom Regelausführer oder seinem
+Fortsetzungscache gelieferten Liste, auch wenn später ein Budget oder
+eine Dublette die Aufnahme verhindert. Die Aufnahme zählt jeden eingereihten
+Nachfolger. Das Replay erzeugt für jeden Schritt des gefundenen Pfads die
+gesamte Referenzliste und prüft den tatsächlich gewählten Übergang. Bei einem
+verfehlten Ziel fällt kein Replay an. Die mittlere maximale Besuchstiefe
+der verdeckten Aufgaben stieg von 4,625 auf 5,5. Die zusätzlichen vier
+Treffer benötigen zusammen 26 primitive Replay-Schritte.
+
+| Aufgaben und Verfahren | Kandidaten je Such-CPU-Sekunde | Suche CPU, ms | Replay CPU, ms | Gesamt CPU, ms | Gesamt Wanduhr, ms | Thread-Allokation, MB |
+|---|---:|---:|---:|---:|---:|---:|
+| Historisch, Syntaxreferenz | 4.729 | 134,91 | 6,94 | 142,05 | 154,04 | 73,29 |
+| Historisch, Tiefenwahl | 4.552 | 141,04 | 7,65 | 149,17 | 159,97 | 72,69 |
+| Sichtbares Ziel, Syntaxreferenz | 2.959 | 100,05 | 28,50 | 129,42 | 136,72 | 73,94 |
+| Sichtbares Ziel, Tiefenwahl | 3.005 | 98,49 | 26,09 | 125,28 | 139,67 | 72,67 |
+| Verdecktes Ziel, Syntaxreferenz | 11.473 | 137,37 | 7,95 | 145,57 | 156,08 | 129,45 |
+| Verdecktes Ziel, Tiefenwahl | 10.798 | 136,97 | 11,29 | 150,24 | 156,19 | 129,63 |
+
+Die Zeitmessung beginnt bei der Konstruktion von Engine, Problem und
+Controller aus einem festgelegten Fall. Sie endet nach Suche, externer
+Zielauswahl bei den verdeckten Fällen, unabhängigem Replay und Ermittlung
+der größten besuchten Tiefe. Korpusladen, Konstruktion der gemeinsamen
+Testfälle, Maven, JVM-Start und TSV-Ausgabe liegen außerhalb dieses Aufrufs.
+Die Suchzeit enthält die Controller- und Regelausführung. Der Durchsatz
+teilt die Kandidatensumme durch diese Such-CPU-Zeit. Thread-Allokation
+zählt allokierte Bytes des ausführenden Threads im gesamten Aufruf,
+einschließlich kurzlebiger Objekte. Ein MB entspricht einer Million Bytes.
+Die drei Wiederholungen je Aufgabe/Arm liefern für jede Zeit und Allokation
+einen Median. Die Tabelle summiert diese Mediane über die Aufgaben.
+Die [Auswertung](summarize_replay_work.py) enthält zusätzlich den
+öffentlichen Kontrollarm, Dubletten und Cachetreffer.
+
+Bei den verdeckten Zielen stehen 97 weniger erzeugte Kandidaten und 214
+weniger Queue-Aufnahmen 98 zusätzlichen Referenzkandidaten gegenüber.
+Die Suche selbst brauchte in dieser JVM annähernd gleich viel CPU. Mit den
+zusätzlich nachgewiesenen Treffern betrug der gemessene Gesamtaufwand
+150,24 gegenüber 145,57 ms CPU. Bei sichtbarem Ziel erreichten beide
+Verfahren dieselben Schritte mit derselben gezählten Arbeit. Diese lokalen
+Messungen erklären den Reichweitengewinn auf dem bekannten Panel.
+Separate Matcher-, Guard- und Heapvergleichszähler sowie die vollständige
+Engpassanalyse für das 1.000-fache Ziel bleiben offen.
+
+Der Lauf verwendete Azul OpenJDK 25.0.5.1, einen sichtbaren Prozessor und deaktivierte
+JaCoCo-Instrumentierung. Zum Wiederholen im Repository-Stamm:
+
+```sh
+mvn -o -pl regelsuche-search -am test \
+  -Dtest=DepthSchedulingStudyTest,BestFirstContinuationQuotientTest \
+  -Dsurefire.failIfNoSpecifiedTests=false -Djacoco.skip=true \
+  -DargLine='-Xms64m -Xmx256m -XX:ActiveProcessorCount=1' \
+  -DdepthSchedulingWork=true -DdepthSchedulingOutput="$PWD/depth-scheduling-work.tsv"
+python3 -I docs/research/depth-scheduling/summarize_replay_work.py "$PWD/depth-scheduling-work.tsv"
+```
