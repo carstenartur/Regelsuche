@@ -16,7 +16,10 @@ import de.regelsuche.math.algorithms.scientific.OscillatorBalance;
 import de.regelsuche.math.algorithms.scientific.SinusoidalExcitation;
 import de.regelsuche.math.algorithms.sequence.BinomialPowerIdentities;
 import de.regelsuche.math.algorithms.sequence.BinomialPowerReplay;
+import de.regelsuche.math.algorithms.sequence.ModularRecurrenceLift;
+import de.regelsuche.math.algorithms.sequence.RecurrenceFactorization;
 import de.regelsuche.math.algorithms.sequence.PolynomialContinuedFraction;
+import de.regelsuche.math.algorithms.sequence.ShiftedStripTableaux;
 import de.regelsuche.math.algorithms.sequence.PolynomialRecurrences;
 import de.regelsuche.math.algorithms.sequence.PositiveMomentIdentities;
 import de.regelsuche.math.algorithms.sequence.RationalRecurrences;
@@ -37,6 +40,44 @@ import java.util.Optional;
  */
 public final class RegelsucheDiscovery {
     private RegelsucheDiscovery() {
+    }
+
+    /** Exact source value for the fixed-height shifted-strip discovery experiment. */
+    public static BigInteger countShiftedStripTableaux(int rows, int width) {
+        return ShiftedStripTableaux.count(rows, width);
+    }
+
+    /** Count six-row fillings using the independent quadratic-work moment formula. */
+    public static BigInteger countSixRowTableauxByMoments(int width) {
+        return ShiftedStripTableaux.countSixViaMoments(width);
+    }
+
+    /** Exact six-row count from the linear-work-per-prime signed-shuffle source. */
+    public static BigInteger countSixRowTableauxBySingleSum(int width) {
+        return ShiftedStripTableaux.countSixBySingleSum(width);
+    }
+
+    /** One prime-field evaluation of the signed-shuffle source, with no CRT reconstruction. */
+    public static int sixRowTableauxSingleSumResidue(int width, int prime) {
+        return ShiftedStripTableaux.singleSumResidue(width, prime);
+    }
+
+    /** Search bounded orders and degrees, then lift and validate the candidate across prime images. */
+    public static Optional<PolynomialRecurrences.Model> searchModularPolynomialRecurrence(
+            int maximumOrder, int maximumDegree, int holdout, List<ModularRecurrenceLift.Image> images) {
+        return ModularRecurrenceLift.search(maximumOrder, maximumDegree, holdout, images);
+    }
+
+    /** Verify a factorization of a width recurrence as an identity at all positive widths. */
+    public static boolean verifyRecurrenceFactors(List<List<BigInteger>> coefficients,
+            List<RecurrenceFactorization.Factor> factors) {
+        return RecurrenceFactorization.verify(coefficients, factors);
+    }
+
+    /** Lift a fixed-shape recurrence from aligned modular observations and replay the withheld windows. */
+    public static Optional<PolynomialRecurrences.Model> discoverModularPolynomialRecurrence(
+            int order, int degree, int holdout, List<ModularRecurrenceLift.Image> images) {
+        return ModularRecurrenceLift.discover(order, degree, holdout, images);
     }
 
     /** Compare a polynomial recurrence and independently fitted executable integer generators. */
