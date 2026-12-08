@@ -157,7 +157,23 @@ For the native `(_ th-lemma arith)` form with explicit order premises and
 conclusion `false`, the checker tries unit coefficients, orienting each
 inequality according to its polarity. For example, `x+y ≤ 0`, `0 ≤ y`
 and `x > 1` yield the directed differences `−x−y`, `y` and `x−1`.
-Their sum is exactly −1. This form still requires a checked contradiction.
+Their sum is exactly −1. If the unit combination fails, the checker can
+reconstruct positive weights for a small affine circuit. It forms one row
+per variable and one column per directed difference. Exact rational row
+reduction must give a one-dimensional kernel with a positive coordinate
+for every premise. Clearing denominators gives primitive integer weights.
+The checker then replays the weighted sum of the original differences through
+the polynomial normal-form backend. For the native Z3 4.13.3 proof of
+`x ≤ 1` from `2x+y ≤ 0` and `0 ≤ y`, the combination
+`(−2x−y) + y + 2(x−1)` equals −2. The same premises imply `x ≤ 0` by
+strictness of the negated goal. The point `x=y=0` refutes `x < 0`.
+
+Reconstruction considers 2–8 premises and at most eight variables. Numerators,
+denominators and primitive weights each have magnitude at most 999,999.
+Each proof has at most eight reconstruction attempts and 16,384 units of
+shared affine-normalization work. Each exact row reduction has its own
+16,384-unit limit. The native result and the source assumptions keep their
+original identities. [Captured proof and reproduction](../regelsuche-solver-portfolio/src/test/resources/z3-proof-replay/README.md#scaled-order-lemma)
 The explicit `farkas` form requires every signed integer weight as before.
 Rational weights and unweighted clause-only lemmas remain outside this grammar.
 Other native sign conventions remain outside this bounded replay grammar. This is a conservative subgrammar, not a complete

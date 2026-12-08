@@ -12,6 +12,19 @@ class DeterministicCounterexampleSearchServiceTest {
     private final DeterministicCounterexampleSearchService service = new DeterministicCounterexampleSearchService();
 
     @Test
+    void rationalCounterexamplesRespectTheCommonRealDomainOfBothTerms() {
+        assertTrue(service.findExactRationalCounterexample("0^0", "2").isEmpty());
+        assertTrue(service.findExactRationalCounterexample("1 + (x-x)^0", "3").isEmpty());
+        var different = service.compareRealDomains("1/x", "1/y");
+        assertFalse(different.sameNonemptyDomain());
+        assertTrue(different.witness().isPresent());
+        var equivalent = service.compareRealDomains("1/x + 1/x", "2/x");
+        assertTrue(equivalent.sameNonemptyDomain());
+        assertFalse(equivalent.bothTotal());
+        assertTrue(equivalent.witness().isEmpty());
+    }
+
+    @Test
     void reportsOnlyAssignmentsActuallyEvaluatedUpToTheFirstRefutation() {
         var assignments = new java.util.ArrayList<String>();
         var measured = new DeterministicCounterexampleSearchService(assignments::add);

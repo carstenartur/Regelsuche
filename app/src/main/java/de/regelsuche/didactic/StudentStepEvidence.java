@@ -19,18 +19,21 @@ final class StudentStepEvidence {
             observation = OracleValidation.unavailable("The equivalence check could not be completed.");
         }
         if (observation == null) observation = OracleValidation.unavailable("The backend returned no evidence.");
-        if (observation.status() == OracleValidationStatus.AGREE || observation.status() == OracleValidationStatus.DISAGREE) {
-            return observation;
-        }
+        boolean agreement = observation.status() == OracleValidationStatus.AGREE;
+        boolean disagreement = observation.status() == OracleValidationStatus.DISAGREE;
         try {
-            var witness = new DeterministicCounterexampleSearchService().findExactRationalCounterexample(before, after);
-            if (witness.isPresent()) {
-                var value = witness.orElseThrow();
+            var domain = new DeterministicCounterexampleSearchService().compareRealDomains(before, after);
+            if (domain.witness().isPresent()) {
+                var value = domain.witness().orElseThrow();
                 return OracleValidation.disagrees("Exaktes Gegenbeispiel (" + String.join(", ", value.assignments())
                     + "): " + value.leftValue() + " ≠ " + value.rightValue());
             }
+            if ((agreement && domain.sameNonemptyDomain()) || (disagreement && domain.bothTotal())) return observation;
         } catch (IllegalArgumentException unsupported) {
-            // Parsing outside the exact rational fragment cannot decide a step.
+            // Inputs outside the checked fragment cannot establish the real domain.
+        }
+        if (agreement || disagreement) {
+            return OracleValidation.unavailable("Der reelle Definitionsbereich trägt dieses Urteil nicht.");
         }
         return observation;
     }

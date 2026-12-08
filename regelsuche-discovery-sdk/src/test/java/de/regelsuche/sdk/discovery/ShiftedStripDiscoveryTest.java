@@ -19,6 +19,15 @@ import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ShiftedStripDiscoveryTest {
+    @Test void returnsTheProvedMinimalOrderAtHeightsBeyondTheDirectCounter() {
+        assertEquals(BigInteger.ONE, RegelsucheDiscovery.minimumShiftedStripWidthRecurrenceOrder(1));
+        assertEquals(BigInteger.valueOf(6), RegelsucheDiscovery.minimumShiftedStripWidthRecurrenceOrder(8));
+        assertEquals(BigInteger.valueOf(8), RegelsucheDiscovery.minimumShiftedStripWidthRecurrenceOrder(9));
+        assertEquals(BigInteger.valueOf(46), RegelsucheDiscovery.minimumShiftedStripWidthRecurrenceOrder(18));
+        assertEquals(BigInteger.valueOf(122), RegelsucheDiscovery.minimumShiftedStripWidthRecurrenceOrder(24));
+        assertThrows(IllegalArgumentException.class, () -> RegelsucheDiscovery.minimumShiftedStripWidthRecurrenceOrder(0));
+    }
+
     @Test void matchesLiteralFillingsBeforeAndAfterRowCompletions() {
         for (int rows = 1; rows <= 9; rows++) {
             for (int width = 1; width <= 10; width++) {

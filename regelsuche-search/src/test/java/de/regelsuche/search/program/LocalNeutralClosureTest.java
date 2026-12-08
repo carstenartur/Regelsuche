@@ -1,6 +1,7 @@
 package de.regelsuche.search.program;
 
 import static org.junit.jupiter.api.Assertions.*;
+import de.regelsuche.parse.ExpressionParser;
 import de.regelsuche.transform.AstRewriteTransformationEngine;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -24,6 +25,18 @@ class LocalNeutralClosureTest {
             cursor=step.transformedExpression();
         }
         assertEquals("x",cursor);
+    }
+
+    @Test void removingOneNeutralTermPreservesTheGroupingOfItsEnclosingAddition() {
+        var parser = new ExpressionParser();
+        var result = LocalNeutralClosure.execute("0+((x+0)+0)",new LocalNeutralClosure.Limits(1,16));
+        var rightZeroSteps = result.sourceCalls().getFirst().generated().stream()
+            .filter(step -> step.rule().equals("ast_add_zero_right")).toList();
+        assertFalse(rightZeroSteps.isEmpty());
+        for (var step : rightZeroSteps) {
+            assertEquals(parser.parseTerm("0+(x+0)"),parser.parseTerm(step.transformedExpression()));
+            assertEquals(1,step.primitiveStepCount());
+        }
     }
 
     @Test void aGlobalCallLimitFailsClosedAndNeverTurnsTheClosureIntoOneHiddenStep() {

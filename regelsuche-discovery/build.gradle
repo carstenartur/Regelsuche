@@ -30,7 +30,28 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
+def genericDomainOutput = layout.buildDirectory.dir('reports/domain-discovery')
+def genericDomainSchemas = rootProject.files(
+    'docs/schemas/regelsuche-discovery-domain-descriptor-v1.schema.json',
+    'docs/schemas/regelsuche-domain-discovery-evidence-v1.schema.json')
+
+tasks.register('verifyGenericDomainEvidence', Test) {
+    group = 'verification'
+    description = 'Replays both published domain references and their rejected controls.'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform()
+    filter.includeTestsMatching 'de.regelsuche.discovery.domain.DomainDiscoveryEvidenceTest'
+    inputs.files genericDomainSchemas
+    systemProperty 'regelsuche.genericDomains.outputDirectory', genericDomainOutput.get().asFile.absolutePath
+    outputs.dir genericDomainOutput
+    outputs.upToDateWhen { false }
+    mustRunAfter tasks.named('test')
+}
+
 tasks.named('test') {
+    inputs.files genericDomainSchemas
+    systemProperty 'regelsuche.genericDomains.outputDirectory', genericDomainOutput.get().asFile.absolutePath
     useJUnitPlatform()
     finalizedBy tasks.named('jacocoTestReport')
 }

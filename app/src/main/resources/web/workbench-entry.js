@@ -109,7 +109,10 @@
             if (group.children.length) choice.append(group);
         }
     }
-    groups.addEventListener('toggle', () => { if (groups.open) updateToolChoices(); });
+    function refreshOpenToolChoices() {
+        if (groups.open) updateToolChoices();
+    }
+    groups.addEventListener('toggle', refreshOpenToolChoices);
     choice.addEventListener('focus', updateToolChoices);
     choice.addEventListener('change', () => {
         const target = choice.value;
@@ -263,5 +266,5 @@
         proof.href = '#tab=proofJobs'; proof.dataset.openTab = 'proofJobs';
     }
 
-    window.RegelsucheWorkbench = Object.freeze({activateTab, renderSearchResult});
+    window.RegelsucheWorkbench = Object.freeze({activateTab, renderSearchResult, refreshOpenToolChoices});
 })();

@@ -61,18 +61,6 @@ class MavenGradleHostRuntimeInventoryContractTest {
           "./gradlew \\",
           "\"$PYTHON\" scripts/verify-domain-generic-qualification.py \\"
       )),
-      Map.entry("scripts/run-generic-discovery-domains-verification.sh", List.of(
-          "PYTHON=\"$VENV/bin/python\"",
-          "PIP=\"$VENV/bin/pip\"",
-          "if [[ ! -x \"$PYTHON\" ]]; then",
-          "python3 -m venv \"$VENV\"",
-          "if ! \"$PYTHON\" -c 'import importlib.metadata as m; raise SystemExit(0 if m.version(\"jsonschema\") == \"4.25.1\" else 1)' 2>/dev/null; then",
-          "\"$PIP\" install --disable-pip-version-check --quiet jsonschema==4.25.1",
-          "./gradlew \\",
-          "\"$PYTHON\" scripts/verify-generic-discovery-domains.py \\",
-          "./gradlew \\",
-          "\"$PYTHON\" scripts/verify-generic-discovery-domains.py \\"
-      )),
       Map.entry("scripts/run-release-readiness-verification.sh", List.of(
           "./gradlew \\"
       )),

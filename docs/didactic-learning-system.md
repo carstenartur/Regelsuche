@@ -135,6 +135,8 @@ bereit:
 | `GET`   | `/api/didactic/export/solution/{pathId}.md`  | Musterlösung (alle Schritte mit Begründung)                                        |
 | `GET`   | `/api/didactic/export/teacher/{pathId}.md`   | Lehrermodus (Schritte + Symbol-Diff + pädagogische Hinweise)                       |
 
+Für reelle Schulschritte berücksichtigt die Gleichheitsprüfung die Definitionsbereiche beider Terme. `2^0 → 1` gilt ohne Voraussetzung. Bei `x^0 → 1` fehlt die Voraussetzung `x != 0`, bei `0^0 → 1` ist der Ausgangsterm im Schulkontext undefiniert. Beide Antworten bleiben unentschieden. `x^0 → x^0 + 0` dagegen behält denselben nichtleeren Definitionsbereich. Ein konkreter Gegenbeleg muss beide Terme unter derselben zulässigen Belegung auswerten. Die Statistik zählt unentschiedene Fälle separat. Die formale Nullpotenz im Polynomring hat ihren eigenen Rechenvertrag.
+
 `GET /api/didactic` liefert die Endpunkt-Übersicht.
 
 `POST /api/search` akzeptiert zusätzlich `"goal":"DIDAKTIK"`, das das

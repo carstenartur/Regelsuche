@@ -142,15 +142,10 @@ def verifySolverIrEvidence = tasks.register('verifySolverIrEvidence') {
     dependsOn ':regelsuche-solver-ir:verifySolverIrArchive'
 }
 
-def verifyGenericDiscoveryDomainsEvidence = tasks.register('verifyGenericDiscoveryDomainsEvidence', Exec) {
+def verifyGenericDiscoveryDomainsEvidence = tasks.register('verifyGenericDiscoveryDomainsEvidence') {
     group = 'verification'
-    description = 'Verifies evidence emitted by all generic discovery-domain JUnit tests.'
-    dependsOn prepareVerificationEnvironment, repositoryTest
-    workingDir rootDir
-    inputs.file('scripts/verify-generic-discovery-domains.py')
-    doFirst {
-        commandLine verificationPythonFile.get().absolutePath, 'scripts/verify-generic-discovery-domains.py'
-    }
+    description = 'Validates both published discovery-domain reports with the Maven-owned contracts.'
+    dependsOn ':regelsuche-discovery:verifyGenericDomainEvidence'
 }
 
 def verifyDomainLifecycleHandoffEvidence = tasks.register('verifyDomainLifecycleHandoffEvidence', Exec) {
