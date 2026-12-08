@@ -124,6 +124,20 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
 
     @Override public double applyAsDouble(double[] inputs) { return evaluate.applyAsDouble(inputs); }
 
+    /** Compose typed input conversions without parsing the expression display or changing operator ordering. */
+    ScientificFormula withInputs(ScientificFormula[] inputs) {
+        return replaceInputs(tree, inputs);
+    }
+
+    private static ScientificFormula replaceInputs(Expr node, ScientificFormula[] inputs) {
+        if (node instanceof VariableExpr variable) return inputs[Integer.parseInt(variable.name().substring(1))];
+        var function = (FunctionExpr) node;
+        if (isLiteral(function)) return literal(literalValue(function));
+        var op = operation(function);
+        var left = replaceInputs(function.argument(), inputs);
+        return function.arguments().size() == 1 ? left.unary(op) : left.binary(op, replaceInputs(function.arguments().get(1), inputs));
+    }
+
     /** Human-readable expression; execution always uses the typed structure. */
     public String expression() { return display(tree); }
 
