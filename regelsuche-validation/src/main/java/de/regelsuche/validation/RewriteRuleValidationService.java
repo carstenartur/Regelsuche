@@ -9,7 +9,7 @@ import java.util.List;
 
 public class RewriteRuleValidationService {
     private final TransformationEngine transformationEngine;
-    private final EquivalenceService equivalenceService;
+    private final OracleValidator unguardedOracle;
     private final AssumptionAwareEquivalenceService assumptionAwareEquivalenceService;
 
     public RewriteRuleValidationService(TransformationEngine transformationEngine, EquivalenceService equivalenceService) {
@@ -20,7 +20,9 @@ public class RewriteRuleValidationService {
         EquivalenceService equivalenceService,
         AssumptionAwareEquivalenceService assumptionAwareEquivalenceService) {
         this.transformationEngine = transformationEngine;
-        this.equivalenceService = equivalenceService;
+        this.unguardedOracle = equivalenceService == null
+            ? (source, target) -> OracleValidator.OracleValidation.unavailable("No equivalence checker configured")
+            : new SymPyOracleValidator(equivalenceService);
         this.assumptionAwareEquivalenceService = assumptionAwareEquivalenceService;
     }
 
@@ -32,13 +34,20 @@ public class RewriteRuleValidationService {
                     results.add(validateGuarded(expression, transformation));
                     continue;
                 }
-                boolean equivalent = equivalenceService.areEquivalent(expression, transformation.transformedExpression());
+                var evaluation = unguardedOracle.validateEquivalence(expression, transformation.transformedExpression());
+                var status = switch (evaluation.status()) {
+                    case AGREE -> RewriteValidationStatus.VALIDATED;
+                    case DISAGREE -> RewriteValidationStatus.REJECTED;
+                    case SAMPLE_AGREEMENT -> RewriteValidationStatus.SAMPLE_AGREEMENT;
+                    case SAMPLE_DISAGREEMENT -> RewriteValidationStatus.SAMPLE_DISAGREEMENT;
+                    case UNAVAILABLE -> RewriteValidationStatus.UNKNOWN;
+                };
                 results.add(new RewriteRuleValidationResult(
                     expression,
                     transformation.transformedExpression(),
                     transformation.rule(),
-                    equivalent ? RewriteValidationStatus.VALIDATED : RewriteValidationStatus.REJECTED,
-                    equivalenceService.evidence(expression, transformation.transformedExpression())
+                    status,
+                    evaluation.evidence()
                 ));
             }
         }
