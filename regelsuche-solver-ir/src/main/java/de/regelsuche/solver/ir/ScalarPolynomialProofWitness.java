@@ -1,12 +1,12 @@
 package de.regelsuche.solver.ir;
 
 import de.regelsuche.ast.Expr;
-import de.regelsuche.assumption.Assumption;
 import de.regelsuche.egraph.proof.ScalarCertificateCodec;
 import de.regelsuche.egraph.proof.ScalarExtractionProof;
 import de.regelsuche.parse.ExpressionFormatter;
 import de.regelsuche.polynomial.ExactParsedUnivariatePolynomialView;
 import de.regelsuche.parse.ExpressionParser;
+import java.util.List;
 import java.util.Optional;
 
 /** Reconstructs the exact selected obligation and reruns the bounded native backend on the receiving side. */
@@ -16,8 +16,10 @@ public final class ScalarPolynomialProofWitness implements ScalarExtractionProof
         String source=ExpressionFormatter.format(left), target=ExpressionFormatter.format(right);
         if (!admitted(source) || !admitted(target)) return Optional.empty();
         try {
+            // An unconditional polynomial identity is valid under the enclosing guarded proof.
+            // Its provenance still binds the complete receiver context, including those guards.
             var obligation = new SolverObligationFactory().equality("native-scalar-equality",source,target,
-                context.assumptions().stream().map(Assumption::expression).toList(),SolverIr.RequestedEvidence.SYMBOLIC_CERTIFICATE,
+                List.of(),SolverIr.RequestedEvidence.SYMBOLIC_CERTIFICATE,
                 new SolverIr.SourceProvenance("native-scalar-egraph",ScalarCertificateCodec.SCHEMA,ScalarCertificateCodec.contextHash(context)));
             var execution = new PolynomialNormalFormSolverBackend().execute(obligation);
             if (execution.result().status() != SolverIr.ResultStatus.CONFIRMED) return Optional.empty();
