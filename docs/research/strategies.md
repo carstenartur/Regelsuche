@@ -17,6 +17,16 @@ Bei wiederaufgenommenen Strategien bleiben frühere Befunde über ihre
 Versuchslinks auffindbar. Die [Pflegeanleitung](../documentation-conventions.md#codeverweise-im-strategien-index)
 erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
+## Zwei nichtlineare Teilformeln kombinieren und gemeinsam anpassen
+
+- **Hypothese.** Eine Summe oder ein Produkt zweier nichtlinearer Eingangsantworten kann ein fehlendes Gesetz beschreiben, wenn beide inneren Raten und die äußeren Koeffizienten gemeinsam aus dem Anpassungsfold geschätzt werden.
+- **Umsetzungsstand.** Das optionale SDK-Profil `withRecombinedResponses()` erzeugt Kombinationen aus Sinus, Kosinus, Exponentialfunktion und Tangens hyperbolicus. Für bis zu vier Spalten prüft es auf höchstens 40 Anpassungszeilen die Startwerte und verfeinert acht Strukturen auf dem vollständigen Anpassungsfold. Die normalen Validierungsfolds entscheiden anschließend über die Modelle.
+- **Befund.** Der [vorab festgelegte Versuch](recombined-response/protocol.md) sieht zwölf Paarvergleiche einschließlich dreier Rauschkontrollen vor. Die ausführbare Studie protokolliert externe Vorhersagefehler, Laufzeit und gewählte Familie.
+- **Folgerung.** Die Erweiterung bleibt zuschaltbar. Ob die symbolische Gleichheit auf externen Aufgaben steigt, erfordert einen eigenen Vergleich.
+
+- [`RecombinedResponseSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecombinedResponseSearch.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecombinedResponseSearch.java | final class RecombinedResponseSearch { -->
+- [`RecombinedResponseStudyTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/RecombinedResponseStudyTest.java#L13) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/RecombinedResponseStudyTest.java | class RecombinedResponseStudyTest { -->
+
 ## Asymptotische Koeffizienten aus der Zählformel
 
 - **Hypothese.** Bei fester Zeilenzahl kann die Determinantenformel für verschobene Streifen höhere asymptotische Koeffizienten liefern und einen gefundenen Rekurrenzoperator unabhängig prüfen.
