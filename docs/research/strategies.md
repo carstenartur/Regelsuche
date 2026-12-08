@@ -1251,6 +1251,18 @@ Aus diesen Einzelfällen lässt sich kein allgemeiner Suchvorteil ableiten.
 - [`PreparedQuotientProductComparisonTest.java`](../../app/src/test/java/de/regelsuche/runtime/PreparedQuotientProductComparisonTest.java#L19) <!-- strategy-code: app/src/test/java/de/regelsuche/runtime/PreparedQuotientProductComparisonTest.java | class PreparedQuotientProductComparisonTest { -->
 
 
+## Überlappung einer Dichte mit ihrem verschobenen Komplement
+
+- **Hypothese.** Wenige interpolierte Höhen liefern gitterübertragbare Konstruktionen. Kleine, massenerhaltende Änderungen an fremden Zeugen können deren maximale Überlappung senken.
+- **Umsetzungsstand.** Das Optimierungs-SDK sucht symmetrische Regeln und prüft beliebige rationale Stufenfunktionen. Die Kreuzkorrelation aller vorzeichenbehafteten Verschiebungen wird exakt gerechnet. [Verfahren, Ursprungsdaten und Reproduktion](compact-minimum-overlap/README.md)
+- **Befund.** Vier Stützwerte unterschreiten 0,385 auf allen vier Gittern. Zwölf kleine ganzzahlige Höhenzähler ergeben unabhängig davon auf 23 Zellen [exakt 1031/2704](compact-minimum-overlap/short-witness.md) und übertreffen Hauglands 15-Zellen-Beispiel. Die Suchwiederholung auf 68 Zellen verbessert Hauglands stärkstes Beispiel von 2016 auf [46116883/121066146](compact-minimum-overlap/compact-witnesses/README.md). Auf Pangs 4.816.896 Zellen verbessert eine [Regel für benachbarte Paare in 64 Bereichen](compact-minimum-overlap/pair-refinement.md) dessen Schranke um 2,66845 · 10⁻¹⁶. Die frühere Korrektur von 384 Einzelzellen erreichte 2,956 · 10⁻¹⁷. [Vollständige Gitterergebnisse](compact-minimum-overlap/results.tsv) · [Pang-Korrektur und exakter Bruch](compact-minimum-overlap/pang-refined.txt)
+- **Folgerung.** Die Häufung gerader Verschiebungen an der Spitze der exakten Korrelation motiviert alternierende Übertragungen. Ob die Regel auf einem anderen Ausgangszeugen einen Vorteil bringt, erfordert eine neue vollständige Prüfung. Die kompakte symmetrische Regelfamilie und die lokale Suche am bestehenden Zeugen besitzen unterschiedliche Beschreibungskosten.
+
+- [`OverlapExchange.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/signals/OverlapExchange.java#L36) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/signals/OverlapExchange.java | public static long[] refinePairs(long[] heights, long denominator, long scale, long... coefficients) { -->
+- [`CompactOverlapSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/signals/CompactOverlapSearch.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/signals/CompactOverlapSearch.java | public final class CompactOverlapSearch { -->
+- [`LongOverlapVerifier.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/signals/LongOverlapVerifier.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/signals/LongOverlapVerifier.java | public final class LongOverlapVerifier { -->
+- [`MinimumOverlapTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/signals/MinimumOverlapTest.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/signals/MinimumOverlapTest.java | class MinimumOverlapTest { -->
+
 ## Binäre Signale mit ganzen Spektralintervallen entwerfen
 
 - **Hypothese.** Eine endliche quellgesteuerte Vorzeichensuche kann Korrelationsenergie minimieren und zugleich unabhängig geprüfte Frequenzschranken liefern.
