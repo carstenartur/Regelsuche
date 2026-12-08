@@ -1,0 +1,122 @@
+name: Reproduce public depth and replay work on the integrated source
+on:
+  push:
+    branches: [qualify/696-depth-work-d4525b9c]
+permissions:
+  contents: read
+jobs:
+  reproduce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      SOURCE: d4525b9ced592740468498b607736e90e36ab897
+      SOURCE_TREE: 2bf45e31daaf640851089510a29069ed93cdd4c3
+      IMAGE: eclipse-temurin:25.0.5.1_2-jdk-noble@sha256:c7eef3dfeb81468533ea48c67bddaa8c7ca916454259e4d0d734d12bcff8e125
+      MAVEN_SHA512: 831a8591fe20c8243b1dbe7d71e3244f31d1665b0804b2e825e38cbbe5ce0cafb8338851f90780735568773e0a6cd07bbec107cda0b896b008b861075358b6f6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /pom.xml
+            **/pom.xml
+            /.mvn/
+            /regelsuche-core/
+            /regelsuche-egraph/
+            /regelsuche-search/
+            /docs/research/depth-scheduling/
+            /regelsuche-experiments/src/main/resources/de/regelsuche/benchmark/historical-rediscovery-corpus.json
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '25'
+          verify-signature: true
+      - name: Prepare three independent source trees and the verified Maven release
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$SOURCE_TREE"
+          work="$RUNNER_TEMP/depth-696"
+          echo "WORK=$work" >> "$GITHUB_ENV"
+          mkdir -p "$work"/{tools,evidence,m2}
+          git rev-parse HEAD 'HEAD^{tree}' > "$work/evidence/source.txt"
+          java -version > "$work/evidence/host-java.txt" 2>&1
+          git archive "$SOURCE" -- pom.xml ':(glob)**/pom.xml' .mvn regelsuche-core regelsuche-egraph regelsuche-search \
+            docs/research/depth-scheduling regelsuche-experiments/src/main/resources/de/regelsuche/benchmark/historical-rediscovery-corpus.json > "$work/source.tar"
+          sha256sum "$work/source.tar" > "$work/evidence/source-archive.sha256"
+          for side in host-a host-b oci; do
+            mkdir "$work/$side" "$work/evidence/$side"
+            tar -xf "$work/source.tar" -C "$work/$side"
+            test ! -d "$work/$side/regelsuche-search/target"
+            test ! -e "$work/$side/ledger.tsv"
+          done
+          curl --fail --silent --show-error --location --retry 3 \
+            https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.16/apache-maven-3.9.16-bin.tar.gz \
+            -o "$work/tools/maven.tar.gz"
+          echo "$MAVEN_SHA512  $work/tools/maven.tar.gz" | sha512sum -c
+          tar -xzf "$work/tools/maven.tar.gz" -C "$work/tools"
+      - name: Run both clean Maven builds and the independent network-isolated worker
+        shell: bash
+        run: |
+          set -euo pipefail
+          target=(-B -ntp -pl regelsuche-search -am test
+              -Dtest=DepthSchedulingStudyTest,BestFirstContinuationQuotientTest -Dsurefire.failIfNoSpecifiedTests=false
+              -Djacoco.skip=true '-DargLine=-Xms64m -Xmx256m -XX:ActiveProcessorCount=1' -DdepthSchedulingWork=true)
+          for side in host-a host-b; do
+            cd "$WORK/$side"
+            "$WORK/tools/apache-maven-3.9.16/bin/mvn" "${target[@]}" "-Dmaven.repo.local=$WORK/m2" \
+              "-DdepthSchedulingOutput=$PWD/ledger.tsv" > "$WORK/evidence/$side/maven.log" 2>&1 || { tail -80 "$WORK/evidence/$side/maven.log"; exit 1; }
+          done
+          docker pull --platform linux/amd64 "$IMAGE"
+          id=$(docker image inspect "$IMAGE" --format '{{.Id}}')
+          docker image inspect "$IMAGE" --format '{{.Id}} {{json .RepoDigests}}' > "$WORK/evidence/oci/image.txt"
+          docker run --rm --network none --platform linux/amd64 --user "$(id -u):$(id -g)" --workdir /src \
+            --env HOME=/tmp --env MAVEN_OPTS=-Duser.home=/tmp \
+            --mount "type=bind,src=$WORK/tools/apache-maven-3.9.16,dst=/maven,readonly" \
+            --mount "type=bind,src=$WORK/m2,dst=/m2" --mount "type=bind,src=$WORK/oci,dst=/src" \
+            "$id" /maven/bin/mvn --offline "${target[@]}" -Dmaven.repo.local=/m2 -DdepthSchedulingOutput=/src/ledger.tsv \
+            > "$WORK/evidence/oci/maven.log" 2>&1 || { tail -80 "$WORK/evidence/oci/maven.log"; exit 1; }
+      - name: Compare every deterministic field and preserve the separate timings
+        shell: bash
+        run: |
+          set -euo pipefail
+          for side in host-a host-b oci; do
+            cd "$WORK/$side"
+            cp ledger.tsv "$WORK/evidence/$side/ledger.tsv"
+            cp regelsuche-search/target/surefire-reports/TEST-de.regelsuche.search.strategy.{DepthSchedulingStudyTest,BestFirstContinuationQuotientTest}.xml "$WORK/evidence/$side/"
+            python3 -I docs/research/depth-scheduling/summarize_replay_work.py ledger.tsv > "$WORK/evidence/$side/summary.tsv"
+          done
+          cd "$WORK/evidence"
+          python3 - "$GITHUB_WORKSPACE/docs/research/depth-scheduling/replay-work.tsv" <<'PY'
+          import csv, hashlib, pathlib, sys, xml.etree.ElementTree as ET
+          costs = {"cpu_ns", "replay_cpu_ns", "end_to_end_cpu_ns", "end_to_end_wall_ns", "thread_allocated_bytes"}
+          def project(path):
+              with path.open(encoding="utf-8", newline="") as stream:
+                  lines = csv.DictReader(stream, delimiter="\t")
+                  assert costs <= set(lines.fieldnames) and len(lines.fieldnames) == 18
+                  fields = [f for f in lines.fieldnames if f not in costs]
+                  tuples = [tuple(row[f] for f in fields) for row in lines]
+              assert len(fields) == 13 and len(tuples) == 414
+              assert len({values[:3] for values in tuples}) == 414
+              return fields, tuples
+          reference = project(pathlib.Path(sys.argv[1]))
+          for name in ("host-a", "host-b", "oci"):
+              directory = pathlib.Path(name)
+              for suite, count in (("DepthSchedulingStudyTest", 2), ("BestFirstContinuationQuotientTest", 15)):
+                  report = ET.parse(next(directory.glob("TEST-*." + suite + ".xml"))).getroot()
+                  assert [int(report.get(k)) for k in ("tests","failures","errors","skipped")] == [count,0,0,0]
+              observed = project(directory/"ledger.tsv")
+              assert observed == reference, f"{name}: deterministic work or order differs"
+              material = "\n".join("\t".join(line) for line in [observed[0],*observed[1]])+"\n"
+              (directory/"deterministic.tsv").write_bytes(material.encode())
+              print(name, len(observed[1]), len(observed[0]), hashlib.sha256(material.encode()).hexdigest())
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: public-depth-reproduction-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/depth-696/evidence
+          if-no-files-found: error
