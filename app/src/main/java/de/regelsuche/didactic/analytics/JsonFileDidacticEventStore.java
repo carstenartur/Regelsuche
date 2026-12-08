@@ -5,6 +5,7 @@ import de.regelsuche.didactic.HintGenerator;
 import de.regelsuche.didactic.PedagogyProfile;
 import de.regelsuche.json.MiniJson;
 import de.regelsuche.util.AtomicJsonFile;
+import de.regelsuche.validation.OracleValidator.OracleValidationStatus;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
@@ -94,7 +95,7 @@ public final class JsonFileDidacticEventStore implements DidacticEventStore {
                 HintGenerator.Strength.class, raw.get("hintStrength"));
             events.add(new DidacticEvent(
                 kind, ts, pathId, difficulty, profile,
-                correct, appropriate, misconception, strength));
+                correct, appropriate, misconception, strength, optionalEnum(OracleValidationStatus.class, raw.get("evidenceStatus"))));
         }
     }
 
@@ -116,6 +117,8 @@ public final class JsonFileDidacticEventStore implements DidacticEventStore {
                 builder.append(",\"difficulty\":").append(quote(v.name())));
             event.pedagogyProfile().ifPresent(v ->
                 builder.append(",\"pedagogyProfile\":").append(quote(v.name())));
+            event.evidenceStatus().ifPresent(v ->
+                builder.append(",\"evidenceStatus\":").append(quote(v.name())));
             event.correct().ifPresent(v ->
                 builder.append(",\"correct\":").append(v));
             event.didacticallyAppropriate().ifPresent(v ->

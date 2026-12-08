@@ -14,3 +14,9 @@ collector. Its positive and negative tests also verify the retained bytes,
 fresh-output rule and symbolic output rejection. The finite support-file list
 now binds the Java collector, checkout/archival provenance, publication entry
 point, descriptor reader and retention map.
+
+The current-policy collection also stages the retained candidate's replay, rule
+radar and proof obligation, using comparison receipts captured in the pinned
+Chromium environment. Their actual-image bytes equal their tracked baselines.
+The frozen historical controls use the four-image policy under which their
+expected outcomes were recorded.

@@ -3,14 +3,18 @@ package de.regelsuche.e2e;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.BrowserType;
+import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
+import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.LoadState;
 import com.microsoft.playwright.options.WaitForSelectorState;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.Map;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
@@ -19,6 +23,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
+import org.junit.jupiter.api.io.TempDir;
 
 /**
  * Pixel-level visual regression tests for the math-rendering pipeline.
@@ -52,8 +57,14 @@ class MathRenderingVisualTest {
     private Page page;
 
     @BeforeAll
-    static void boot() throws IOException {
-        app = new RegelsucheAppEnvironment();
+    static void boot(@TempDir Path runs) throws IOException {
+        String previous = System.setProperty("regelsuche.discovery.runs.directory", runs.toString());
+        try {
+            app = new RegelsucheAppEnvironment();
+        } finally {
+            if (previous == null) System.clearProperty("regelsuche.discovery.runs.directory");
+            else System.setProperty("regelsuche.discovery.runs.directory", previous);
+        }
         playwright = Playwright.create();
         browser = playwright.chromium().launch(
             new BrowserType.LaunchOptions().setHeadless(true));
@@ -84,6 +95,58 @@ class MathRenderingVisualTest {
     void closeContext() {
         if (page != null) page.close();
         if (context != null) context.close();
+    }
+
+    @Test
+    void retainedCandidateReplayRadarAndProofMatchBaselines() throws IOException {
+        page.locator("[data-tab='runs']").click();
+        page.locator("#nativeSearchSource").fill("x + 0");
+        var admission = page.waitForResponse(response -> response.url().endsWith("/api/discovery-runs/operations")
+            && response.request().method().equals("POST"), () -> page.locator("#startNativeSearch").click());
+        assertEquals(202, admission.status(), admission::text);
+        page.waitForSelector("#nativeSearchStatus[data-state='COMPLETED']");
+        page.locator("#openNativeResult").click();
+        var dossier = page.locator("#candidateDossierDetail");
+        String candidate = dossier.getAttribute("data-candidate-id");
+        String run = page.locator("#retainedRunId").textContent();
+
+        page.locator("[data-review-role='SEARCH_GRAPH']").click();
+        String edge = dossier.locator("[data-dossier-edge][aria-current='true']").getAttribute("data-dossier-edge");
+        dossier.locator("#nativeGraphReplay").click();
+        var replay = dossier.locator("#nativeReplaySelection");
+        assertEquals("x + 0", replay.locator("[data-replay-expression='before']").textContent());
+        assertEquals("x", replay.locator("[data-replay-expression='after']").textContent());
+        assertEquals("root", replay.locator("[data-replay-occurrence]").textContent());
+        ScreenshotDiffUtil.assertMatchesBaseline(replay, "candidate-replay");
+
+        page.locator("[data-review-role='RULE_RADAR']").click();
+        var result = page.locator("#candidateOccurrenceReviewResult[aria-busy='false']");
+        var mapper = new JsonMapper();
+        var radar = mapper.readTree(result.locator("pre").textContent());
+        assertEquals(run, radar.path("runId").asText());
+        assertEquals(candidate, radar.path("candidateId").asText());
+        assertEquals(edge, radar.path("edgeSequence").asText());
+        assertEquals(mapper.createArrayNode(), radar.path("occurrence"));
+        assertEquals("REPRODUCED_EXACT_OCCURRENCE", radar.path("radarStatus").asText());
+        var exact = new Locator.GetByTextOptions().setExact(true);
+        assertTrue(result.getByText("Prüfbeleg " + radar.path("contentHash").asText(), exact).isVisible());
+        ScreenshotDiffUtil.assertMatchesBaseline(result.getByRole(AriaRole.REGION,
+            new Locator.GetByRoleOptions().setName("Regelradar · ast_add_zero_right")), "candidate-rule-radar");
+
+        page.locator("[data-review-role='PROOF_OBLIGATIONS']").click();
+        var proof = mapper.readTree(result.locator("pre").textContent());
+        assertEquals(run, proof.path("runId").asText());
+        assertEquals(candidate, proof.path("candidateId").asText());
+        assertEquals(edge, proof.path("edgeSequence").asText());
+        assertEquals(radar.path("occurrence"), proof.path("occurrence"));
+        assertEquals("CONFIRMED", proof.path("verificationStatus").asText());
+        assertTrue(result.getByText("Prüfbeleg " + proof.path("contentHash").asText(), exact).isVisible());
+        assertTrue(result.getByText("Verpflichtung " + proof.path("obligation").path("contentHash").asText()
+            + " · Annahmen keine", exact).isVisible());
+        assertTrue(result.getByText("Backend " + proof.path("verification").path("backendId").asText()
+            + " · " + proof.path("verification").path("resultHash").asText(), exact).isVisible());
+        ScreenshotDiffUtil.assertMatchesBaseline(result.getByRole(AriaRole.REGION,
+            new Locator.GetByRoleOptions().setName("Beweisverpflichtung · ast_add_zero_right")), "candidate-proof-obligation");
     }
 
     @Test
