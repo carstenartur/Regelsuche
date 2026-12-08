@@ -134,6 +134,21 @@ orders (antisymmetry), with checked De Morgan and double-negation rewrites.
 Clause resolution removes one actual complementary occurrence per unit and
 requires the exact remaining clause (or `false` for no remaining operands).
 No unrelated unit, omitted literal or unchecked arithmetic lemma is admitted.
+A bounded indexed `(_ th-lemma arith farkas ...)` contradiction is supported
+only with 2–128 checked order premises, one explicit nonzero signed integer
+coefficient (absolute value at most 999,999) per premise, and conclusion
+`false`. A positive coefficient requires an order assertion and a negative
+coefficient requires its explicit negation. The receiver forms the weighted
+sum of the directed differences (upper minus lower) and independently
+establishes either a strictly negative constant (exact positive
+proportionality to the polynomial -1) or an exact zero identity through
+the existing polynomial normal-form backend and admission limits. In
+the zero case at least one nonzero-weighted summand must be strictly
+positive. A zero sum of entirely non-strict orders is not contradictory.
+Missing, zero, sign-incompatible or incorrect weights and unsupported
+unweighted, rational-weight and general theory lemmas are rejected.
+Other native sign conventions remain outside this bounded replay grammar. This is a conservative subgrammar, not a complete
+linear-arithmetic solver or general Farkas-certificate importer.
 Congruence checks the operator, argument count and an exact equality proof for
 each changed argument. A proof carrying premise dependencies must cover at
 least one changed argument position that has not already been covered; an
@@ -184,7 +199,7 @@ coefficients embedded in nonconstant terms. The estimates can reject an
 expression whose fully reduced coefficients would be smaller; they do not
 promise a minimal or exact operation count. Limits are checked before the
 corresponding polynomial leaf is dispatched.
-Inequality theory lemmas (`th-lemma`), quantifiers, general clause resolution,
+Other inequality theory lemmas (`th-lemma`), quantifiers, general clause resolution,
 scoped hypothesis/lemma discharge and analytic calls are outside this replay
 grammar. General binders, sets, summability and limit semantics, broader replay
 grammars, learned tactics and imported-lemma dependency evidence in #1066

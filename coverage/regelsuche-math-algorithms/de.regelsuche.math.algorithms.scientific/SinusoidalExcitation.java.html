@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>SinusoidalExcitation.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">SinusoidalExcitation.java</span></div><h1>SinusoidalExcitation.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.List;
+import java.util.Optional;
+
+/** Finite-duration sinusoidal experiments; the caller supplies attainable settings. */
+public final class SinusoidalExcitation {
+    private SinusoidalExcitation() {}
+
+    public record Drive(double amplitude, double omega, int cycles, int samplesPerCycle) {
+<span class="nc" id="L11">        public Drive {</span>
+<span class="nc bnc" id="L12" title="All 4 branches missed.">            if (!Double.isFinite(amplitude)</span>
+                    || !(omega &gt; 0)
+<span class="nc bnc" id="L14" title="All 8 branches missed.">                    || !Double.isFinite(omega)</span>
+                    || cycles &lt; 1
+                    || samplesPerCycle &lt; 8
+                    || (long) cycles * samplesPerCycle &gt; 1_000_000) {
+<span class="nc" id="L18">                throw new IllegalArgumentException(&quot;invalid drive or integration budget&quot;);</span>
+            }
+<span class="nc" id="L20">        }</span>
+    }
+
+    public record State(double displacement, double velocity) {
+<span class="nc" id="L24">        public State {</span>
+<span class="nc bnc" id="L25" title="All 4 branches missed.">            if (!Double.isFinite(displacement) || !Double.isFinite(velocity))</span>
+<span class="nc" id="L26">                throw new IllegalArgumentException(&quot;nonfinite state&quot;);</span>
+<span class="nc" id="L27">        }</span>
+    }
+
+    /**
+     * Fundamental phase is relative to the cosine input. The state can initialize the next drive.
+     */
+<span class="nc" id="L33">    public record Response(State end, double amplitude, double phase) {}</span>
+
+<span class="nc" id="L35">    public record Choice(int index, double first, double second, double separation) {}</span>
+
+    /**
+     * Simulate with classical fourth-order Runge-Kutta, measuring the fundamental in the final
+     * period.
+     */
+    public static Optional&lt;Response&gt; predict(
+            OscillatorBalance.Law law, Drive drive, State initial) {
+<span class="nc" id="L43">        double y = initial.displacement, v = initial.velocity, re = 0, im = 0;</span>
+<span class="nc" id="L44">        int n = drive.samplesPerCycle;</span>
+<span class="nc" id="L45">        double step = 2 * Math.PI / (drive.omega * n);</span>
+<span class="nc bnc" id="L46" title="All 2 branches missed.">        for (int i = 0; i &lt; n * drive.cycles; i++) {</span>
+<span class="nc" id="L47">            int j = i % n;</span>
+<span class="nc" id="L48">            double angle = 2 * Math.PI * j / n;</span>
+<span class="nc bnc" id="L49" title="All 2 branches missed.">            if (i &gt;= (drive.cycles - 1) * n) {</span>
+<span class="nc" id="L50">                re += y * Math.cos(angle);</span>
+<span class="nc" id="L51">                im -= y * Math.sin(angle);</span>
+            }
+<span class="nc" id="L53">            double mid = drive.amplitude * Math.cos(angle + Math.PI / n);</span>
+<span class="nc" id="L54">            double a1 = law.acceleration(y, v, drive.amplitude * Math.cos(angle));</span>
+<span class="nc" id="L55">            double v2 = v + .5 * step * a1;</span>
+<span class="nc" id="L56">            double a2 = law.acceleration(y + .5 * step * v, v2, mid);</span>
+<span class="nc" id="L57">            double v3 = v + .5 * step * a2;</span>
+<span class="nc" id="L58">            double a3 = law.acceleration(y + .5 * step * v2, v3, mid);</span>
+<span class="nc" id="L59">            double v4 = v + step * a3;</span>
+<span class="nc" id="L60">            double a4 =</span>
+<span class="nc" id="L61">                    law.acceleration(</span>
+<span class="nc" id="L62">                            y + step * v3, v4, drive.amplitude * Math.cos(angle + 2 * Math.PI / n));</span>
+<span class="nc" id="L63">            y += (step / 6) * (v + 2 * v2 + 2 * v3 + v4);</span>
+<span class="nc" id="L64">            v += (step / 6) * (a1 + 2 * a2 + 2 * a3 + a4);</span>
+<span class="nc bnc" id="L65" title="All 4 branches missed.">            if (!Double.isFinite(y) || !Double.isFinite(v)) return Optional.empty();</span>
+        }
+<span class="nc bnc" id="L67" title="All 4 branches missed.">        if (!Double.isFinite(re) || !Double.isFinite(im)) return Optional.empty();</span>
+<span class="nc" id="L68">        return Optional.of(</span>
+<span class="nc" id="L69">                new Response(new State(y, v), 2 * Math.hypot(re, im) / n, Math.atan2(im, re)));</span>
+    }
+
+    /**
+     * Picks the largest amplitude separation exceeding two absolute error bounds, with frozen
+     * initial state.
+     */
+    public static Optional&lt;Choice&gt; distinguish(
+            OscillatorBalance.Law first,
+            OscillatorBalance.Law second,
+            List&lt;Drive&gt; menu,
+            State initial,
+            double absoluteError) {
+<span class="nc bnc" id="L82" title="All 4 branches missed.">        if (absoluteError &lt; 0 || !Double.isFinite(absoluteError))</span>
+<span class="nc" id="L83">            throw new IllegalArgumentException(&quot;invalid absolute error&quot;);</span>
+<span class="nc" id="L84">        Choice best = null;</span>
+<span class="nc bnc" id="L85" title="All 2 branches missed.">        for (int i = 0; i &lt; menu.size(); i++) {</span>
+<span class="nc" id="L86">            var a = predict(first, menu.get(i), initial);</span>
+<span class="nc" id="L87">            var b = predict(second, menu.get(i), initial);</span>
+<span class="nc bnc" id="L88" title="All 4 branches missed.">            if (a.isEmpty() || b.isEmpty()) continue;</span>
+<span class="nc" id="L89">            double x = a.orElseThrow().amplitude(),</span>
+<span class="nc" id="L90">                    z = b.orElseThrow().amplitude(),</span>
+<span class="nc" id="L91">                    gap = Math.abs(x - z);</span>
+<span class="nc bnc" id="L92" title="All 6 branches missed.">            if (gap &gt; 2 * absoluteError &amp;&amp; (best == null || gap &gt; best.separation()))</span>
+<span class="nc" id="L93">                best = new Choice(i, x, z, gap);</span>
+        }
+<span class="nc" id="L95">        return Optional.ofNullable(best);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

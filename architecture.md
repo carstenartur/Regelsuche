@@ -43,9 +43,6 @@ autoritative Verifikationsvertrag liegt im Checkout.
   semantische Views sowie exakte Koeffizientendomänen, Polynomringe,
   Faktorisierungsengine- und Verifier-Verträge.
 - `regelsuche-egraph` — Equality-Saturation-Strukturen auf Basis des Core.
-- `regelsuche-optimization-sdk` — externe Java-Fassade für typisierte numerische
-  Rechenpläne, unabhängige Prüfung und explizite Java-Zahlensemantik auf Search
-  und Math Algorithms.
 - `regelsuche-search` — Suchprobleme, Strategien, Scoring, Budgets,
   Frontier-/Transposition-Memory und die Koordinatoren für direkte, exakte und
   lokal mustergerichtete Regelvorbereitung.
@@ -62,8 +59,8 @@ GitHub-spezifischen Abhängigkeiten benötigen.
 - `regelsuche-learning` — Mining, Anti-Unification, Kandidaten- und
   Rewrite-Program-Lernen, generationengetrennte Schatteninventare sowie die
   enge Promotion exakt bewiesener assumption-free Polynom-Pattern.
-- `regelsuche-discovery` — domänenneutrale Discovery-Verträge und
-  Lifecycle-Handoffs.
+- `regelsuche-discovery` — domänenneutrale Discovery-Verträge,
+  Folgenportfolios, aktive Versuchsschleifen und Lifecycle-Handoffs.
 - `regelsuche-experiments` — Experiment-, Benchmark- und Corpus-Primitiven.
 - `regelsuche-benchmarks` — vergleichende und kandidatunabhängige
   Benchmarkausführung.
@@ -78,6 +75,9 @@ Backend darf nicht stillschweigend zusätzliche Semantik in den Kern einführen.
 
 ### 3. Orchestrierung und Auslieferung
 
+- `regelsuche-optimization-sdk` und `regelsuche-discovery-sdk` — externe
+  Java-Fassaden. Sie adaptieren öffentliche Typen und delegieren fachliche
+  Verfahren an Search, Math Algorithms und Discovery.
 - `regelsuche-autopilot` — begrenzte Campaign-Planung, Ausführung und
   Ressourcenbilanz.
 - `regelsuche-release` — Qualification, Release-Profile, Result Cards und
@@ -88,6 +88,30 @@ Backend darf nicht stillschweigend zusätzliche Semantik in den Kern einführen.
 
 `app` ist die äußere Hülle. Neue fachliche Logik soll nur dort verbleiben, wenn
 sie tatsächlich Laufzeitkomposition oder Infrastruktur ist.
+
+## Wiederverwendung unterhalb der SDKs
+
+Ein mathematisches Verfahren besitzt eine gemeinsame Implementierung in
+`regelsuche-math-algorithms`. Entscheidungen über mehrere Modelle und der
+Ablauf bezahlter Beobachtungen gehören nach `regelsuche-discovery`. Die
+öffentlichen SDK-Typen bleiben kompatible Adapter dieser Implementierungen;
+innere Aufrufer benötigen kein SDK-Artefakt.
+
+| Fähigkeit | Fachlicher Eigentümer | Interner Aufruf |
+| --- | --- | --- |
+| Feste Potenzen, unabhängiger Kettenprüfer, Inversenwiederverwendung und Ausführungsplan | Math Algorithms, Paket `power` | `SharedPowerEvaluation.evaluateWithFixedPowers` verwendet geprüfte Pläne innerhalb der vorhandenen modularen Auswertung. |
+| Folgenportfolio, vollständige Prognose und Bindung des Exports an das gewählte Modell | Discovery, `scientific.SequenceDiscovery` | `SequenceMeasurementWorkflow` verbindet Portfolio und Messplanung; `LinearRecurrenceSequenceDomain.planMeasurement` übergibt ausschließlich beobachtete Werte. |
+| Exakte Prognosepartitionen, Minimax-Abfrage und parameterabhängige Referenzrekurrenzen | Math Algorithms, Paket `sequence` | Discovery übergibt neutrale Kandidaten. Der SDK-Adapter bindet DLMF-Quellenmetadaten an diese Verträge. |
+| Versuchsauswahl und erneute Anpassung nach einem Kauf | Discovery, `scientific.ActiveEquationExperiments`; mathematische Auswahl und Rauschschätzung in Math Algorithms | `domains experiment` führt eine kostenbegrenzte Reihe aus bereitgestellten Beobachtungen aus. |
+
+Die Potenz- und Folgenanbindungen sind explizite Aufrufe. Sie aktivieren keine
+neue globale Suchstrategie und machen empirische Prognosen nicht zu Beweisen.
+Der Mathematikbereich darf weiterhin Search verwenden; Search erhält deshalb
+keine Rückabhängigkeit auf Math Algorithms oder ein SDK. Die Maven-Prüfung
+`MathematicalCapabilitiesArchitectureTest` kontrolliert Projektkanten,
+transitive SDK-Abhängigkeiten und SDK-Imports in inneren Produktionsquellen.
+Verträge und Reproduktionsbefehle stehen unter
+[Gemeinsame mathematische Fähigkeiten](shared-mathematical-capabilities.md).
 
 ## Suche, Lernen und geprüfte Rechenpläne
 

@@ -274,8 +274,8 @@ final class SparseRationalSearch {
 <span class="fc" id="L274">                sum += value;</span>
 <span class="fc" id="L275">                absoluteSum += Math.abs(value);</span>
 <span class="fc" id="L276">            }</span>
-<span class="pc bpc" id="L277" title="2 of 6 branches missed.">            if (guardPole &amp;&amp; (!Double.isFinite(sum) || Math.abs(sum) &lt;= 32 * Math.ulp(absoluteSum))) {</span>
-<span class="nc" id="L278">                return Double.NaN;</span>
+<span class="pc bpc" id="L277" title="1 of 6 branches missed.">            if (guardPole &amp;&amp; (!Double.isFinite(sum) || Math.abs(sum) &lt;= 32 * Math.ulp(absoluteSum))) {</span>
+<span class="fc" id="L278">                return Double.NaN;</span>
             }
 <span class="fc" id="L280">            return sum;</span>
         }

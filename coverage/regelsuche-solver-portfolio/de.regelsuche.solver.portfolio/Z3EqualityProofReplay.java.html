@@ -117,163 +117,212 @@ public final class Z3EqualityProofReplay {
 <span class="fc bfc" id="L117" title="All 2 branches covered.">                if (bound == null) throw new Invalid();</span>
 <span class="fc" id="L118">                return bound;</span>
             }
-<span class="fc bfc" id="L120" title="All 10 branches covered.">            return switch (node.first()) {</span>
-<span class="fc" id="L121">                case &quot;asserted&quot; -&gt; asserted(values.formula(node.items(2).get(1)));</span>
-<span class="fc" id="L122">                case &quot;refl&quot; -&gt; reflexivity(node.items(2));</span>
-<span class="fc" id="L123">                case &quot;symm&quot; -&gt; symmetry(node.items(3));</span>
-<span class="fc" id="L124">                case &quot;trans&quot;, &quot;trans*&quot; -&gt; transitivity(node);</span>
-<span class="fc" id="L125">                case &quot;monotonicity&quot; -&gt; congruence(node);</span>
-<span class="fc" id="L126">                case &quot;rewrite&quot; -&gt; rewrite(node.items(2));</span>
-<span class="fc" id="L127">                case &quot;mp&quot; -&gt; modusPonens(node.items(4));</span>
-<span class="fc" id="L128">                case &quot;unit-resolution&quot; -&gt; resolve(node);</span>
-<span class="fc" id="L129">                case &quot;not-or-elim&quot; -&gt; notOrElimination(node.items(3));</span>
-<span class="fc" id="L130">                default -&gt; throw new Invalid();</span>
+<span class="pc bpc" id="L120" title="1 of 4 branches missed.">            if (!node.children().isEmpty() &amp;&amp; node.children().getFirst().children() != null) {</span>
+<span class="fc" id="L121">                return farkas(node);</span>
+            }
+<span class="fc bfc" id="L123" title="All 10 branches covered.">            return switch (node.first()) {</span>
+<span class="fc" id="L124">                case &quot;asserted&quot; -&gt; asserted(values.formula(node.items(2).get(1)));</span>
+<span class="fc" id="L125">                case &quot;refl&quot; -&gt; reflexivity(node.items(2));</span>
+<span class="fc" id="L126">                case &quot;symm&quot; -&gt; symmetry(node.items(3));</span>
+<span class="fc" id="L127">                case &quot;trans&quot;, &quot;trans*&quot; -&gt; transitivity(node);</span>
+<span class="fc" id="L128">                case &quot;monotonicity&quot; -&gt; congruence(node);</span>
+<span class="fc" id="L129">                case &quot;rewrite&quot; -&gt; rewrite(node.items(2));</span>
+<span class="fc" id="L130">                case &quot;mp&quot; -&gt; modusPonens(node.items(4));</span>
+<span class="fc" id="L131">                case &quot;unit-resolution&quot; -&gt; resolve(node);</span>
+<span class="fc" id="L132">                case &quot;not-or-elim&quot; -&gt; notOrElimination(node.items(3));</span>
+<span class="fc" id="L133">                default -&gt; throw new Invalid();</span>
             };
         }
 
+        /**
+         * Bounded, explicitly weighted real-order contradiction. Each signed coefficient
+         * must agree with the polarity of its actual premise. The resulting nonnegative
+         * polynomial sum must be a strictly negative constant, or identically zero
+         * despite a strictly positive summand.
+         * All other theory lemmas, including unweighted native arithmetic lemmas, fail closed.
+         */
+        private Step farkas(Node node) {
+<span class="fc" id="L145">            var parts = node.children();</span>
+<span class="fc" id="L146">            var header = parts.getFirst().children();</span>
+<span class="fc" id="L147">            int count = parts.size() - 2;</span>
+<span class="pc bpc" id="L148" title="1 of 6 branches missed.">            if (count &lt; 2 || count &gt; 128 || header.size() != count + 4</span>
+<span class="pc bpc" id="L149" title="2 of 4 branches missed.">                    || !header.get(0).is(&quot;_&quot;) || !header.get(1).is(&quot;th-lemma&quot;)</span>
+<span class="pc bpc" id="L150" title="1 of 4 branches missed.">                    || !header.get(2).is(&quot;arith&quot;) || !header.get(3).is(&quot;farkas&quot;)</span>
+<span class="fc bfc" id="L151" title="All 2 branches covered.">                    || values.formula(parts.getLast()) != Truth.FALSE) throw new Invalid();</span>
+<span class="fc" id="L152">            var used = new BitSet();</span>
+<span class="fc" id="L153">            Real sum = null;</span>
+<span class="fc" id="L154">            boolean strict = false;</span>
+<span class="fc bfc" id="L155" title="All 2 branches covered.">            for (int i = 0; i &lt; count; i++) {</span>
+<span class="fc" id="L156">                Node weight = header.get(i + 4);</span>
+<span class="fc" id="L157">                String numeral = weight.atom();</span>
+                // Admit only small nonzero integer weights; other formats remain unsupported.
+<span class="fc bfc" id="L159" title="All 2 branches covered.">                if (!numeral.matches(&quot;-?[1-9][0-9]{0,5}&quot;)) throw new Invalid();</span>
+<span class="fc" id="L160">                boolean negative = numeral.startsWith(&quot;-&quot;);</span>
+<span class="fc" id="L161">                Step premise = step(parts.get(i + 1));</span>
+<span class="fc" id="L162">                Formula formula = premise.conclusion();</span>
+                Order order;
+<span class="fc bfc" id="L164" title="All 4 branches covered.">                if (!negative &amp;&amp; formula instanceof Order direct) {</span>
+<span class="fc" id="L165">                    order = direct;</span>
+<span class="fc" id="L166">                    strict |= direct.strict();</span>
+<span class="fc bfc" id="L167" title="All 4 branches covered.">                } else if (negative &amp;&amp; formula instanceof Negation negation</span>
+<span class="pc bpc" id="L168" title="1 of 2 branches missed.">                        &amp;&amp; negation.operand() instanceof Order reversed) {</span>
+<span class="fc" id="L169">                    order = reversed;</span>
+<span class="fc bfc" id="L170" title="All 2 branches covered.">                    strict |= !reversed.strict();</span>
+<span class="fc" id="L171">                } else throw new Invalid();</span>
+<span class="fc" id="L172">                Real difference = values.difference(order.upper(), order.lower());</span>
+<span class="fc" id="L173">                Real term = values.product(asReal(values.value(weight)), difference);</span>
+<span class="fc bfc" id="L174" title="All 2 branches covered.">                sum = sum == null ? term : values.sum(sum, term);</span>
+<span class="fc" id="L175">                used.or(premise.dependencies());</span>
+            }
+<span class="fc bfc" id="L177" title="All 4 branches covered.">            if (!(strict &amp;&amp; rewrites.verifies(values.equality(sum,</span>
+<span class="fc" id="L178">                    asReal(values.value(new Node(&quot;0&quot;, null))))))</span>
+<span class="fc bfc" id="L179" title="All 2 branches covered.">                    &amp;&amp; !rewrites.isNegativeConstant(sum)) throw new Invalid();</span>
+<span class="fc" id="L180">            return new Step(Truth.FALSE, used);</span>
+        }
+
         private Step asserted(Formula value) {
-<span class="fc" id="L135">            Integer position = assertions.get(value);</span>
-<span class="fc bfc" id="L136" title="All 2 branches covered.">            if (position == null) throw new Invalid();</span>
-<span class="fc" id="L137">            var used = new BitSet();</span>
-<span class="fc" id="L138">            used.set(position);</span>
-<span class="fc" id="L139">            return new Step(value, used);</span>
+<span class="fc" id="L184">            Integer position = assertions.get(value);</span>
+<span class="fc bfc" id="L185" title="All 2 branches covered.">            if (position == null) throw new Invalid();</span>
+<span class="fc" id="L186">            var used = new BitSet();</span>
+<span class="fc" id="L187">            used.set(position);</span>
+<span class="fc" id="L188">            return new Step(value, used);</span>
         }
 
         private Step reflexivity(List&lt;Node&gt; nodes) {
-<span class="fc" id="L143">            Equality equality = asEquality(values.formula(nodes.get(1)));</span>
-<span class="fc bfc" id="L144" title="All 2 branches covered.">            if (!equality.left().equals(equality.right())) throw new Invalid();</span>
-<span class="fc" id="L145">            return new Step(equality, new BitSet());</span>
+<span class="fc" id="L192">            Equality equality = asEquality(values.formula(nodes.get(1)));</span>
+<span class="fc bfc" id="L193" title="All 2 branches covered.">            if (!equality.left().equals(equality.right())) throw new Invalid();</span>
+<span class="fc" id="L194">            return new Step(equality, new BitSet());</span>
         }
 
         private Step symmetry(List&lt;Node&gt; nodes) {
-<span class="fc" id="L149">            Step source = step(nodes.get(1));</span>
-<span class="fc" id="L150">            Equality expected = asEquality(source.conclusion()).reverse();</span>
-<span class="fc bfc" id="L151" title="All 2 branches covered.">            if (!expected.equals(values.formula(nodes.get(2)))) throw new Invalid();</span>
-<span class="fc" id="L152">            return new Step(expected, source.dependencies());</span>
+<span class="fc" id="L198">            Step source = step(nodes.get(1));</span>
+<span class="fc" id="L199">            Equality expected = asEquality(source.conclusion()).reverse();</span>
+<span class="fc bfc" id="L200" title="All 2 branches covered.">            if (!expected.equals(values.formula(nodes.get(2)))) throw new Invalid();</span>
+<span class="fc" id="L201">            return new Step(expected, source.dependencies());</span>
         }
 
         private Step transitivity(Node node) {
-<span class="fc" id="L156">            var chain = node.children();</span>
-<span class="pc bpc" id="L157" title="2 of 6 branches missed.">            if (chain.size() &lt; 4 || node.head(&quot;trans&quot;) &amp;&amp; chain.size() != 4) throw new Invalid();</span>
-<span class="fc" id="L158">            Step start = step(chain.get(1));</span>
-<span class="fc" id="L159">            Equality first = asEquality(start.conclusion());</span>
-<span class="fc" id="L160">            var used = (BitSet) start.dependencies().clone();</span>
-<span class="fc" id="L161">            Value end = first.right();</span>
-<span class="fc bfc" id="L162" title="All 2 branches covered.">            for (int i = 2; i &lt; chain.size() - 1; i++) {</span>
-<span class="fc" id="L163">                Step next = step(chain.get(i));</span>
-<span class="fc" id="L164">                Equality link = asEquality(next.conclusion());</span>
-<span class="fc bfc" id="L165" title="All 2 branches covered.">                if (!end.equals(link.left())) throw new Invalid();</span>
-<span class="fc" id="L166">                end = link.right();</span>
-<span class="fc" id="L167">                used.or(next.dependencies());</span>
+<span class="fc" id="L205">            var chain = node.children();</span>
+<span class="pc bpc" id="L206" title="2 of 6 branches missed.">            if (chain.size() &lt; 4 || node.head(&quot;trans&quot;) &amp;&amp; chain.size() != 4) throw new Invalid();</span>
+<span class="fc" id="L207">            Step start = step(chain.get(1));</span>
+<span class="fc" id="L208">            Equality first = asEquality(start.conclusion());</span>
+<span class="fc" id="L209">            var used = (BitSet) start.dependencies().clone();</span>
+<span class="fc" id="L210">            Value end = first.right();</span>
+<span class="fc bfc" id="L211" title="All 2 branches covered.">            for (int i = 2; i &lt; chain.size() - 1; i++) {</span>
+<span class="fc" id="L212">                Step next = step(chain.get(i));</span>
+<span class="fc" id="L213">                Equality link = asEquality(next.conclusion());</span>
+<span class="fc bfc" id="L214" title="All 2 branches covered.">                if (!end.equals(link.left())) throw new Invalid();</span>
+<span class="fc" id="L215">                end = link.right();</span>
+<span class="fc" id="L216">                used.or(next.dependencies());</span>
             }
-<span class="fc" id="L169">            Equality expected = values.equality(first.left(), end);</span>
-<span class="pc bpc" id="L170" title="1 of 2 branches missed.">            if (!expected.equals(values.formula(chain.getLast()))) throw new Invalid();</span>
-<span class="fc" id="L171">            return new Step(expected, used);</span>
+<span class="fc" id="L218">            Equality expected = values.equality(first.left(), end);</span>
+<span class="pc bpc" id="L219" title="1 of 2 branches missed.">            if (!expected.equals(values.formula(chain.getLast()))) throw new Invalid();</span>
+<span class="fc" id="L220">            return new Step(expected, used);</span>
         }
 
         private Step congruence(Node node) {
-<span class="fc" id="L175">            var parts = node.children();</span>
-<span class="pc bpc" id="L176" title="1 of 2 branches missed.">            if (parts.size() &lt; 2) throw new Invalid();</span>
-<span class="fc" id="L177">            Equality result = asEquality(values.formula(parts.getLast()));</span>
-<span class="pc bpc" id="L178" title="1 of 2 branches missed.">            if (!sameOperator(result.left(), result.right())) throw new Invalid();</span>
-<span class="fc" id="L179">            var left = arguments(result.left());</span>
-<span class="fc" id="L180">            var right = arguments(result.right());</span>
-<span class="pc bpc" id="L181" title="1 of 2 branches missed.">            if (left.size() != right.size()) throw new Invalid();</span>
-<span class="fc" id="L182">            var covered = new BitSet();</span>
-<span class="fc" id="L183">            var used = new BitSet();</span>
-<span class="fc bfc" id="L184" title="All 2 branches covered.">            for (int i = 1; i &lt; parts.size() - 1; i++) {</span>
-<span class="fc" id="L185">                Step premise = step(parts.get(i));</span>
-<span class="fc" id="L186">                Equality equality = asEquality(premise.conclusion());</span>
-<span class="fc" id="L187">                boolean relevant = false;</span>
-<span class="fc" id="L188">                boolean newChange = false;</span>
-<span class="fc bfc" id="L189" title="All 2 branches covered.">                for (int j = 0; j &lt; left.size(); j++) {</span>
-<span class="fc bfc" id="L190" title="All 4 branches covered.">                    if (equality.left().equals(left.get(j)) &amp;&amp; equality.right().equals(right.get(j))) {</span>
-<span class="fc bfc" id="L191" title="All 4 branches covered.">                        newChange |= !covered.get(j) &amp;&amp; !left.get(j).equals(right.get(j));</span>
-<span class="fc" id="L192">                        covered.set(j);</span>
-<span class="fc" id="L193">                        relevant = true;</span>
+<span class="fc" id="L224">            var parts = node.children();</span>
+<span class="pc bpc" id="L225" title="1 of 2 branches missed.">            if (parts.size() &lt; 2) throw new Invalid();</span>
+<span class="fc" id="L226">            Equality result = asEquality(values.formula(parts.getLast()));</span>
+<span class="pc bpc" id="L227" title="1 of 2 branches missed.">            if (!sameOperator(result.left(), result.right())) throw new Invalid();</span>
+<span class="fc" id="L228">            var left = arguments(result.left());</span>
+<span class="fc" id="L229">            var right = arguments(result.right());</span>
+<span class="pc bpc" id="L230" title="1 of 2 branches missed.">            if (left.size() != right.size()) throw new Invalid();</span>
+<span class="fc" id="L231">            var covered = new BitSet();</span>
+<span class="fc" id="L232">            var used = new BitSet();</span>
+<span class="fc bfc" id="L233" title="All 2 branches covered.">            for (int i = 1; i &lt; parts.size() - 1; i++) {</span>
+<span class="fc" id="L234">                Step premise = step(parts.get(i));</span>
+<span class="fc" id="L235">                Equality equality = asEquality(premise.conclusion());</span>
+<span class="fc" id="L236">                boolean relevant = false;</span>
+<span class="fc" id="L237">                boolean newChange = false;</span>
+<span class="fc bfc" id="L238" title="All 2 branches covered.">                for (int j = 0; j &lt; left.size(); j++) {</span>
+<span class="fc bfc" id="L239" title="All 4 branches covered.">                    if (equality.left().equals(left.get(j)) &amp;&amp; equality.right().equals(right.get(j))) {</span>
+<span class="fc bfc" id="L240" title="All 4 branches covered.">                        newChange |= !covered.get(j) &amp;&amp; !left.get(j).equals(right.get(j));</span>
+<span class="fc" id="L241">                        covered.set(j);</span>
+<span class="fc" id="L242">                        relevant = true;</span>
                     }
                 }
-<span class="fc bfc" id="L196" title="All 6 branches covered.">                if (!relevant || !premise.dependencies().isEmpty() &amp;&amp; !newChange) throw new Invalid();</span>
-<span class="fc" id="L197">                used.or(premise.dependencies());</span>
+<span class="fc bfc" id="L245" title="All 6 branches covered.">                if (!relevant || !premise.dependencies().isEmpty() &amp;&amp; !newChange) throw new Invalid();</span>
+<span class="fc" id="L246">                used.or(premise.dependencies());</span>
             }
-<span class="fc bfc" id="L199" title="All 2 branches covered.">            for (int i = 0; i &lt; left.size(); i++) {</span>
-<span class="fc bfc" id="L200" title="All 4 branches covered.">                if (!left.get(i).equals(right.get(i)) &amp;&amp; !covered.get(i)) throw new Invalid();</span>
+<span class="fc bfc" id="L248" title="All 2 branches covered.">            for (int i = 0; i &lt; left.size(); i++) {</span>
+<span class="fc bfc" id="L249" title="All 4 branches covered.">                if (!left.get(i).equals(right.get(i)) &amp;&amp; !covered.get(i)) throw new Invalid();</span>
             }
-<span class="fc" id="L202">            return new Step(result, used);</span>
+<span class="fc" id="L251">            return new Step(result, used);</span>
         }
 
         private Step rewrite(List&lt;Node&gt; nodes) {
-<span class="fc" id="L206">            Equality result = asEquality(values.formula(nodes.get(1)));</span>
-<span class="fc bfc" id="L207" title="All 2 branches covered.">            if (!rewrites.verifies(result)) throw new Invalid();</span>
-<span class="fc" id="L208">            return new Step(result, new BitSet());</span>
+<span class="fc" id="L255">            Equality result = asEquality(values.formula(nodes.get(1)));</span>
+<span class="fc bfc" id="L256" title="All 2 branches covered.">            if (!rewrites.verifies(result)) throw new Invalid();</span>
+<span class="fc" id="L257">            return new Step(result, new BitSet());</span>
         }
 
         private Step modusPonens(List&lt;Node&gt; nodes) {
-<span class="fc" id="L212">            Step premise = step(nodes.get(1)), bridge = step(nodes.get(2));</span>
-<span class="fc" id="L213">            Equality implication = asEquality(bridge.conclusion());</span>
-<span class="fc" id="L214">            Formula result = values.formula(nodes.get(3));</span>
-<span class="pc bpc" id="L215" title="1 of 4 branches missed.">            if (!implication.left().equals(premise.conclusion()) || !implication.right().equals(result)) throw new Invalid();</span>
-<span class="fc" id="L216">            return new Step(result, union(premise, bridge));</span>
+<span class="fc" id="L261">            Step premise = step(nodes.get(1)), bridge = step(nodes.get(2));</span>
+<span class="fc" id="L262">            Equality implication = asEquality(bridge.conclusion());</span>
+<span class="fc" id="L263">            Formula result = values.formula(nodes.get(3));</span>
+<span class="pc bpc" id="L264" title="1 of 4 branches missed.">            if (!implication.left().equals(premise.conclusion()) || !implication.right().equals(result)) throw new Invalid();</span>
+<span class="fc" id="L265">            return new Step(result, union(premise, bridge));</span>
         }
 
         /** A negated disjunction entails the negation of each of its actual operands. */
         private Step notOrElimination(List&lt;Node&gt; nodes) {
-<span class="fc" id="L221">            Step source = step(nodes.get(1));</span>
-<span class="fc" id="L222">            Formula result = values.formula(nodes.get(2));</span>
-<span class="pc bpc" id="L223" title="1 of 2 branches missed.">            if (!(source.conclusion() instanceof Negation negation)</span>
-<span class="pc bpc" id="L224" title="1 of 2 branches missed.">                    || !(negation.operand() instanceof Disjunction disjunction)</span>
-<span class="fc bfc" id="L225" title="All 2 branches covered.">                    || disjunction.operands().stream().noneMatch(operand -&gt; complements(operand, result))) {</span>
-<span class="fc" id="L226">                throw new Invalid();</span>
+<span class="fc" id="L270">            Step source = step(nodes.get(1));</span>
+<span class="fc" id="L271">            Formula result = values.formula(nodes.get(2));</span>
+<span class="pc bpc" id="L272" title="1 of 2 branches missed.">            if (!(source.conclusion() instanceof Negation negation)</span>
+<span class="pc bpc" id="L273" title="1 of 2 branches missed.">                    || !(negation.operand() instanceof Disjunction disjunction)</span>
+<span class="fc bfc" id="L274" title="All 2 branches covered.">                    || disjunction.operands().stream().noneMatch(operand -&gt; complements(operand, result))) {</span>
+<span class="fc" id="L275">                throw new Invalid();</span>
             }
-<span class="fc" id="L228">            return new Step(result, source.dependencies());</span>
+<span class="fc" id="L277">            return new Step(result, source.dependencies());</span>
         }
 
         private Step resolve(Node node) {
-<span class="fc" id="L232">            var nodes = node.children();</span>
-<span class="pc bpc" id="L233" title="2 of 4 branches missed.">            if (nodes.size() &lt; 4 || nodes.size() &gt; 131) throw new Invalid();</span>
-<span class="fc" id="L234">            Step first = step(nodes.get(1));</span>
-<span class="fc" id="L235">            Formula result = values.formula(nodes.getLast());</span>
-<span class="fc" id="L236">            Step second = step(nodes.get(2));</span>
-<span class="fc bfc" id="L237" title="All 2 branches covered.">            if (nodes.size() == 4) {</span>
-<span class="fc bfc" id="L238" title="All 2 branches covered.">                if (complements(first.conclusion(), second.conclusion())) {</span>
-<span class="fc bfc" id="L239" title="All 2 branches covered.">                    if (result != Truth.FALSE) throw new Invalid();</span>
-<span class="fc" id="L240">                    return new Step(result, union(first, second));</span>
+<span class="fc" id="L281">            var nodes = node.children();</span>
+<span class="pc bpc" id="L282" title="2 of 4 branches missed.">            if (nodes.size() &lt; 4 || nodes.size() &gt; 131) throw new Invalid();</span>
+<span class="fc" id="L283">            Step first = step(nodes.get(1));</span>
+<span class="fc" id="L284">            Formula result = values.formula(nodes.getLast());</span>
+<span class="fc" id="L285">            Step second = step(nodes.get(2));</span>
+<span class="fc bfc" id="L286" title="All 2 branches covered.">            if (nodes.size() == 4) {</span>
+<span class="fc bfc" id="L287" title="All 2 branches covered.">                if (complements(first.conclusion(), second.conclusion())) {</span>
+<span class="fc bfc" id="L288" title="All 2 branches covered.">                    if (result != Truth.FALSE) throw new Invalid();</span>
+<span class="fc" id="L289">                    return new Step(result, union(first, second));</span>
                 }
             }
-<span class="pc bpc" id="L243" title="1 of 2 branches missed.">            if (!(first.conclusion() instanceof Disjunction clause)) throw new Invalid();</span>
-<span class="fc" id="L244">            var remaining = new ArrayList&lt;&gt;(clause.operands());</span>
-<span class="fc" id="L245">            var used = (BitSet) first.dependencies().clone();</span>
-<span class="fc bfc" id="L246" title="All 2 branches covered.">            for (int i = 2; i &lt; nodes.size() - 1; i++) {</span>
-<span class="fc bfc" id="L247" title="All 2 branches covered.">                Step unit = i == 2 ? second : step(nodes.get(i));</span>
-<span class="fc" id="L248">                int matched = -1;</span>
-<span class="fc bfc" id="L249" title="All 2 branches covered.">                for (int j = 0; j &lt; remaining.size(); j++) {</span>
-<span class="fc bfc" id="L250" title="All 2 branches covered.">                    if (complements(remaining.get(j), unit.conclusion())) {</span>
-<span class="fc" id="L251">                        matched = j;</span>
-<span class="fc" id="L252">                        break;</span>
+<span class="pc bpc" id="L292" title="1 of 2 branches missed.">            if (!(first.conclusion() instanceof Disjunction clause)) throw new Invalid();</span>
+<span class="fc" id="L293">            var remaining = new ArrayList&lt;&gt;(clause.operands());</span>
+<span class="fc" id="L294">            var used = (BitSet) first.dependencies().clone();</span>
+<span class="fc bfc" id="L295" title="All 2 branches covered.">            for (int i = 2; i &lt; nodes.size() - 1; i++) {</span>
+<span class="fc bfc" id="L296" title="All 2 branches covered.">                Step unit = i == 2 ? second : step(nodes.get(i));</span>
+<span class="fc" id="L297">                int matched = -1;</span>
+<span class="fc bfc" id="L298" title="All 2 branches covered.">                for (int j = 0; j &lt; remaining.size(); j++) {</span>
+<span class="fc bfc" id="L299" title="All 2 branches covered.">                    if (complements(remaining.get(j), unit.conclusion())) {</span>
+<span class="fc" id="L300">                        matched = j;</span>
+<span class="fc" id="L301">                        break;</span>
                     }
                 }
-<span class="fc bfc" id="L255" title="All 2 branches covered.">                if (matched &lt; 0) throw new Invalid();</span>
-<span class="fc" id="L256">                remaining.remove(matched);</span>
-<span class="fc" id="L257">                used.or(unit.dependencies());</span>
+<span class="fc bfc" id="L304" title="All 2 branches covered.">                if (matched &lt; 0) throw new Invalid();</span>
+<span class="fc" id="L305">                remaining.remove(matched);</span>
+<span class="fc" id="L306">                used.or(unit.dependencies());</span>
             }
-<span class="pc bpc" id="L259" title="1 of 3 branches missed.">            boolean exact = switch (remaining.size()) {</span>
-<span class="pc bpc" id="L260" title="1 of 2 branches missed.">                case 0 -&gt; result == Truth.FALSE;</span>
-<span class="fc" id="L261">                case 1 -&gt; result.equals(remaining.getFirst());</span>
-<span class="nc bnc" id="L262" title="All 4 branches missed.">                default -&gt; result instanceof Disjunction rest &amp;&amp; rest.operands().equals(remaining);</span>
-<span class="fc" id="L263">            };</span>
-<span class="fc bfc" id="L264" title="All 2 branches covered.">            if (!exact) throw new Invalid();</span>
-<span class="fc" id="L265">            return new Step(result, used);</span>
+<span class="pc bpc" id="L308" title="1 of 3 branches missed.">            boolean exact = switch (remaining.size()) {</span>
+<span class="pc bpc" id="L309" title="1 of 2 branches missed.">                case 0 -&gt; result == Truth.FALSE;</span>
+<span class="fc" id="L310">                case 1 -&gt; result.equals(remaining.getFirst());</span>
+<span class="nc bnc" id="L311" title="All 4 branches missed.">                default -&gt; result instanceof Disjunction rest &amp;&amp; rest.operands().equals(remaining);</span>
+<span class="fc" id="L312">            };</span>
+<span class="fc bfc" id="L313" title="All 2 branches covered.">            if (!exact) throw new Invalid();</span>
+<span class="fc" id="L314">            return new Step(result, used);</span>
         }
 
         private static BitSet union(Step first, Step second) {
-<span class="fc" id="L269">            var result = (BitSet) first.dependencies().clone();</span>
-<span class="fc" id="L270">            result.or(second.dependencies());</span>
-<span class="fc" id="L271">            return result;</span>
+<span class="fc" id="L318">            var result = (BitSet) first.dependencies().clone();</span>
+<span class="fc" id="L319">            result.or(second.dependencies());</span>
+<span class="fc" id="L320">            return result;</span>
         }
 
         private static Equality asEquality(Formula formula) {
-<span class="pc bpc" id="L275" title="1 of 2 branches missed.">            if (!(formula instanceof Equality equality)) throw new Invalid();</span>
-<span class="fc" id="L276">            return equality;</span>
+<span class="pc bpc" id="L324" title="1 of 2 branches missed.">            if (!(formula instanceof Equality equality)) throw new Invalid();</span>
+<span class="fc" id="L325">            return equality;</span>
         }
     }
 }

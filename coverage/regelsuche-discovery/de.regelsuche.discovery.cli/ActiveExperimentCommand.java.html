@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ActiveExperimentCommand.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-discovery</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.discovery.cli</a> &gt; <span class="el_source">ActiveExperimentCommand.java</span></div><h1>ActiveExperimentCommand.java</h1><pre class="source lang-java linenums">package de.regelsuche.discovery.cli;
+
+import de.regelsuche.discovery.scientific.ActiveEquationExperiments;
+import de.regelsuche.discovery.scientific.ActiveEquationExperiments.Offer;
+import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
+import java.io.IOException;
+import java.io.PrintStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.IdentityHashMap;
+import java.util.List;
+
+/** Replays an affordable subset of an offline menu; each response is decoded only at purchase. */
+public final class ActiveExperimentCommand {
+    private ActiveExperimentCommand() {}
+
+    public static int run(String[] args, PrintStream out) {
+<span class="pc bpc" id="L19" title="1 of 2 branches missed.">        if (args.length != 4) {</span>
+<span class="nc" id="L20">            out.println(&quot;domains experiment TRAIN.csv MENU.csv BUDGET SEED&quot;);</span>
+<span class="nc" id="L21">            out.println(&quot;Headerless CSV: training x0,...,xN,y; menu x0,...,xN,cost,absoluteError,reading.&quot;);</span>
+<span class="nc bnc" id="L22" title="All 4 branches missed.">            return args.length == 1 &amp;&amp; args[0].equals(&quot;--help&quot;) ? 0 : 1;</span>
+        }
+        try {
+<span class="fc" id="L25">            var points = new ArrayList&lt;double[]&gt;();</span>
+<span class="fc" id="L26">            var targets = new ArrayList&lt;Double&gt;();</span>
+<span class="fc bfc" id="L27" title="All 2 branches covered.">            for (var row : rows(Path.of(args[0]))) {</span>
+<span class="fc" id="L28">                points.add(point(row, 1));</span>
+<span class="fc" id="L29">                targets.add(Double.parseDouble(row[row.length - 1]));</span>
+<span class="fc" id="L30">            }</span>
+<span class="fc" id="L31">            var offers = new ArrayList&lt;Offer&gt;();</span>
+<span class="fc" id="L32">            var readings = new IdentityHashMap&lt;Offer, String&gt;();</span>
+<span class="fc bfc" id="L33" title="All 2 branches covered.">            for (var row : rows(Path.of(args[1]))) {</span>
+<span class="fc" id="L34">                double[] inputs = point(row, 3);</span>
+<span class="fc" id="L35">                var offer = new Offer(inputs, Integer.parseInt(row[inputs.length]),</span>
+<span class="fc" id="L36">                        Double.parseDouble(row[inputs.length + 1]));</span>
+<span class="fc" id="L37">                offers.add(offer);</span>
+<span class="fc" id="L38">                readings.put(offer, row[inputs.length + 2]);</span>
+<span class="fc" id="L39">            }</span>
+<span class="fc" id="L40">            var options = new ActiveEquationExperiments.Options(EquationSearchOptions.standard(), .05, 16, 2,</span>
+<span class="fc" id="L41">                    ActiveEquationExperiments.Policy.DISAGREEMENT_PER_COST, Long.parseLong(args[3]));</span>
+<span class="fc" id="L42">            var result = ActiveEquationExperiments.run(points.toArray(double[][]::new),</span>
+<span class="fc" id="L43">                    targets.stream().mapToDouble(Double::doubleValue).toArray(), offers, Long.parseLong(args[2]),</span>
+<span class="fc" id="L44">                    options, paid -&gt; Double.parseDouble(readings.get(paid)));</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">            for (var round : result.rounds()) {</span>
+<span class="fc" id="L46">                out.printf(&quot;menuIndex=%d cost=%d observed=%s%n&quot;, round.menuIndex(), round.cost(), round.observed());</span>
+<span class="fc" id="L47">                round.forecast().ifPresent(f -&gt; f.predictions().forEach(p -&gt;</span>
+<span class="fc" id="L48">                        out.printf(&quot;  forecast=%s model=%s%n&quot;, p.value(), p.equation().model().expression())));</span>
+<span class="fc" id="L49">            }</span>
+<span class="fc" id="L50">            out.println(&quot;spent=&quot; + result.spent());</span>
+<span class="fc" id="L51">            return 0;</span>
+<span class="fc" id="L52">        } catch (IOException | IllegalArgumentException ex) {</span>
+<span class="fc" id="L53">            out.println(&quot;Experiment: &quot; + ex.getMessage());</span>
+<span class="fc" id="L54">            return 1;</span>
+        }
+    }
+
+    private static List&lt;String[]&gt; rows(Path file) throws IOException {
+<span class="pc bpc" id="L59" title="1 of 2 branches missed.">        return Files.readAllLines(file).stream().filter(line -&gt; !line.isBlank()).map(line -&gt; line.strip().split(&quot;\\s*,\\s*&quot;, -1)).toList();</span>
+    }
+
+    private static double[] point(String[] row, int trailingFields) {
+<span class="pc bpc" id="L63" title="1 of 2 branches missed.">        if (row.length &lt;= trailingFields) throw new IllegalArgumentException(&quot;missing coordinates or columns&quot;);</span>
+<span class="fc" id="L64">        var point = new double[row.length - trailingFields];</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">        for (int i = 0; i &lt; point.length; i++) point[i] = Double.parseDouble(row[i]);</span>
+<span class="fc" id="L66">        return point;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

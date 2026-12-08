@@ -174,125 +174,129 @@ final class Z3ProofValues {
 <span class="fc" id="L174">        return binary(BinaryOperator.SUBTRACT, left, right);</span>
     }
 
+    Real sum(Real left, Real right) {
+<span class="fc" id="L178">        return binary(BinaryOperator.ADD, left, right);</span>
+    }
+
     Real product(Real left, Real right) {
-<span class="fc" id="L178">        return binary(BinaryOperator.MULTIPLY, left, right);</span>
+<span class="fc" id="L182">        return binary(BinaryOperator.MULTIPLY, left, right);</span>
     }
 
     private Real binary(BinaryOperator operator, Real left, Real right) {
-<span class="fc" id="L182">        int size = admit(1L + left.size() + right.size());</span>
-<span class="fc" id="L183">        int degree = Math.max(left.degree(), right.degree());</span>
+<span class="fc" id="L186">        int size = admit(1L + left.size() + right.size());</span>
+<span class="fc" id="L187">        int degree = Math.max(left.degree(), right.degree());</span>
         long monomials;
         CoefficientBits coefficients;
-<span class="pc bpc" id="L186" title="1 of 4 branches missed.">        switch (operator) {</span>
+<span class="pc bpc" id="L190" title="1 of 4 branches missed.">        switch (operator) {</span>
             case ADD, SUBTRACT -&gt; {
-<span class="fc" id="L188">                monomials = (long) left.monomials() + right.monomials();</span>
-<span class="fc" id="L189">                coefficients = left.coefficients().add(right.coefficients());</span>
-<span class="fc" id="L190">            }</span>
+<span class="fc" id="L192">                monomials = (long) left.monomials() + right.monomials();</span>
+<span class="fc" id="L193">                coefficients = left.coefficients().add(right.coefficients());</span>
+<span class="fc" id="L194">            }</span>
             case MULTIPLY -&gt; {
-<span class="fc" id="L192">                monomials = (long) left.monomials() * right.monomials();</span>
-<span class="fc" id="L193">                degree = left.degree() + right.degree();</span>
-<span class="fc" id="L194">                coefficients = left.coefficients().multiply(right.coefficients(), (int) monomials);</span>
-<span class="fc" id="L195">            }</span>
+<span class="fc" id="L196">                monomials = (long) left.monomials() * right.monomials();</span>
+<span class="fc" id="L197">                degree = left.degree() + right.degree();</span>
+<span class="fc" id="L198">                coefficients = left.coefficients().multiply(right.coefficients(), (int) monomials);</span>
+<span class="fc" id="L199">            }</span>
             case POWER -&gt; {
-<span class="fc bfc" id="L197" title="All 2 branches covered.">                if (!(right.expression() instanceof Literal literal)) throw new Invalid();</span>
+<span class="fc bfc" id="L201" title="All 2 branches covered.">                if (!(right.expression() instanceof Literal literal)) throw new Invalid();</span>
                 int exponent;
-<span class="fc" id="L199">                try { exponent = new BigDecimal(literal.value()).intValueExact(); }</span>
-<span class="pc" id="L200">                catch (ArithmeticException invalid) { throw new Invalid(); }</span>
+<span class="fc" id="L203">                try { exponent = new BigDecimal(literal.value()).intValueExact(); }</span>
+<span class="pc" id="L204">                catch (ArithmeticException invalid) { throw new Invalid(); }</span>
                 // Native Z3 power does not justify x^0 = 1 when x may be zero.
-<span class="fc bfc" id="L202" title="All 4 branches covered.">                if (exponent &lt; 1 || exponent &gt; 20) throw new Invalid();</span>
-<span class="fc" id="L203">                degree = left.degree() * exponent;</span>
-<span class="fc" id="L204">                monomials = 1;</span>
-<span class="fc bfc" id="L205" title="All 2 branches covered.">                for (int i = 0; i &lt; exponent; i++) {</span>
-<span class="fc" id="L206">                    monomials *= left.monomials();</span>
-<span class="pc bpc" id="L207" title="1 of 2 branches missed.">                    if (monomials &gt; 256) throw new Invalid();</span>
+<span class="fc bfc" id="L206" title="All 4 branches covered.">                if (exponent &lt; 1 || exponent &gt; 20) throw new Invalid();</span>
+<span class="fc" id="L207">                degree = left.degree() * exponent;</span>
+<span class="fc" id="L208">                monomials = 1;</span>
+<span class="fc bfc" id="L209" title="All 2 branches covered.">                for (int i = 0; i &lt; exponent; i++) {</span>
+<span class="fc" id="L210">                    monomials *= left.monomials();</span>
+<span class="pc bpc" id="L211" title="1 of 2 branches missed.">                    if (monomials &gt; 256) throw new Invalid();</span>
                 }
-<span class="fc" id="L209">                coefficients = left.coefficients().power(exponent, (int) monomials);</span>
-<span class="fc" id="L210">            }</span>
-<span class="nc" id="L211">            default -&gt; throw new Invalid();</span>
+<span class="fc" id="L213">                coefficients = left.coefficients().power(exponent, (int) monomials);</span>
+<span class="fc" id="L214">            }</span>
+<span class="nc" id="L215">            default -&gt; throw new Invalid();</span>
         }
-<span class="pc bpc" id="L213" title="2 of 4 branches missed.">        if (monomials &gt; 256 || degree &gt; 32) throw new Invalid();</span>
-<span class="fc" id="L214">        return new Real(new Binary(operator, left.expression(), right.expression()), operator,</span>
-<span class="fc" id="L215">            List.of(left, right), size, (int) monomials, degree, coefficients);</span>
+<span class="pc bpc" id="L217" title="2 of 4 branches missed.">        if (monomials &gt; 256 || degree &gt; 32) throw new Invalid();</span>
+<span class="fc" id="L218">        return new Real(new Binary(operator, left.expression(), right.expression()), operator,</span>
+<span class="fc" id="L219">            List.of(left, right), size, (int) monomials, degree, coefficients);</span>
     }
 
     private Real quotient(Real numerator, Real denominator) {
-<span class="pc bpc" id="L219" title="1 of 4 branches missed.">        if (!(numerator.expression() instanceof Literal a) || !(denominator.expression() instanceof Literal b)) throw new Invalid();</span>
-<span class="fc" id="L220">        try { return literal(new BigDecimal(a.value()).divide(new BigDecimal(b.value())).toPlainString()); }</span>
-<span class="fc" id="L221">        catch (ArithmeticException invalid) { throw new Invalid(); }</span>
+<span class="pc bpc" id="L223" title="1 of 4 branches missed.">        if (!(numerator.expression() instanceof Literal a) || !(denominator.expression() instanceof Literal b)) throw new Invalid();</span>
+<span class="fc" id="L224">        try { return literal(new BigDecimal(a.value()).divide(new BigDecimal(b.value())).toPlainString()); }</span>
+<span class="fc" id="L225">        catch (ArithmeticException invalid) { throw new Invalid(); }</span>
     }
 
     private Real literal(String value) {
-<span class="pc bpc" id="L225" title="2 of 4 branches missed.">        if (value.length() &gt; 256 || !value.matches(&quot;-?[0-9]+(?:\\.[0-9]+)?&quot;)) throw new Invalid();</span>
-<span class="fc" id="L226">        return scalar(new Literal(value));</span>
+<span class="pc bpc" id="L229" title="2 of 4 branches missed.">        if (value.length() &gt; 256 || !value.matches(&quot;-?[0-9]+(?:\\.[0-9]+)?&quot;)) throw new Invalid();</span>
+<span class="fc" id="L230">        return scalar(new Literal(value));</span>
     }
 
     private Real scalar(Expression expression) {
-<span class="fc bfc" id="L230" title="All 2 branches covered.">        CoefficientBits coefficients = expression instanceof Literal literal</span>
-<span class="fc" id="L231">            ? CoefficientBits.literal(literal) : new CoefficientBits(1, 1);</span>
-<span class="fc bfc" id="L232" title="All 2 branches covered.">        return new Real(expression, null, List.of(), admit(1), 1, expression instanceof Symbol ? 1 : 0, coefficients);</span>
+<span class="fc bfc" id="L234" title="All 2 branches covered.">        CoefficientBits coefficients = expression instanceof Literal literal</span>
+<span class="fc" id="L235">            ? CoefficientBits.literal(literal) : new CoefficientBits(1, 1);</span>
+<span class="fc bfc" id="L236" title="All 2 branches covered.">        return new Real(expression, null, List.of(), admit(1), 1, expression instanceof Symbol ? 1 : 0, coefficients);</span>
     }
 
     /** Conservative bounds for all coefficient numerators over one common denominator. */
     private record CoefficientBits(int numerator, int denominator) {
-<span class="fc" id="L237">        CoefficientBits {</span>
-<span class="pc bpc" id="L238" title="2 of 8 branches missed.">            if (numerator &lt; 1 || denominator &lt; 1 || numerator &gt; 4096 || denominator &gt; 4096) throw new Invalid();</span>
-<span class="fc" id="L239">        }</span>
+<span class="fc" id="L241">        CoefficientBits {</span>
+<span class="pc bpc" id="L242" title="2 of 8 branches missed.">            if (numerator &lt; 1 || denominator &lt; 1 || numerator &gt; 4096 || denominator &gt; 4096) throw new Invalid();</span>
+<span class="fc" id="L243">        }</span>
 
         static CoefficientBits literal(Literal literal) {
             // Literal admission already limits the decimal to 256 characters.
-<span class="fc" id="L243">            var decimal = new BigDecimal(literal.value());</span>
-<span class="fc" id="L244">            return new CoefficientBits(Math.max(1, decimal.unscaledValue().abs().bitLength()),</span>
-<span class="fc" id="L245">                BigInteger.TEN.pow(decimal.scale()).bitLength());</span>
+<span class="fc" id="L247">            var decimal = new BigDecimal(literal.value());</span>
+<span class="fc" id="L248">            return new CoefficientBits(Math.max(1, decimal.unscaledValue().abs().bitLength()),</span>
+<span class="fc" id="L249">                BigInteger.TEN.pow(decimal.scale()).bitLength());</span>
         }
 
         CoefficientBits add(CoefficientBits other) {
-<span class="fc" id="L249">            return new CoefficientBits(Math.max(numerator + other.denominator, other.numerator + denominator) + 1,</span>
+<span class="fc" id="L253">            return new CoefficientBits(Math.max(numerator + other.denominator, other.numerator + denominator) + 1,</span>
                 denominator + other.denominator);
         }
 
         CoefficientBits multiply(CoefficientBits other, int expandedTerms) {
-<span class="fc" id="L254">            return new CoefficientBits(numerator + other.numerator + ceilLog2(expandedTerms),</span>
+<span class="fc" id="L258">            return new CoefficientBits(numerator + other.numerator + ceilLog2(expandedTerms),</span>
                 denominator + other.denominator);
         }
 
         CoefficientBits power(int exponent, int expandedTerms) {
-<span class="fc" id="L259">            return new CoefficientBits(exponent * numerator + ceilLog2(expandedTerms), exponent * denominator);</span>
+<span class="fc" id="L263">            return new CoefficientBits(exponent * numerator + ceilLog2(expandedTerms), exponent * denominator);</span>
         }
 
-<span class="fc" id="L262">        private static int ceilLog2(int count) { return Integer.SIZE - Integer.numberOfLeadingZeros(count - 1); }</span>
+<span class="fc" id="L266">        private static int ceilLog2(int count) { return Integer.SIZE - Integer.numberOfLeadingZeros(count - 1); }</span>
     }
 
     private int admit(long size) {
-<span class="pc bpc" id="L266" title="1 of 4 branches missed.">        if (size &gt; MAX_EXPANDED_SIZE || (admittedSize += (int) size) &gt; 65_536) throw new Invalid();</span>
-<span class="fc" id="L267">        return (int) size;</span>
+<span class="pc bpc" id="L270" title="1 of 4 branches missed.">        if (size &gt; MAX_EXPANDED_SIZE || (admittedSize += (int) size) &gt; 65_536) throw new Invalid();</span>
+<span class="fc" id="L271">        return (int) size;</span>
     }
 
     static boolean complements(Formula a, Formula b) {
-<span class="fc bfc" id="L271" title="All 4 branches covered.">        return a instanceof Negation n &amp;&amp; n.operand().equals(b)</span>
-<span class="fc bfc" id="L272" title="All 4 branches covered.">            || b instanceof Negation m &amp;&amp; m.operand().equals(a);</span>
+<span class="fc bfc" id="L275" title="All 4 branches covered.">        return a instanceof Negation n &amp;&amp; n.operand().equals(b)</span>
+<span class="fc bfc" id="L276" title="All 4 branches covered.">            || b instanceof Negation m &amp;&amp; m.operand().equals(a);</span>
     }
 
     static List&lt;? extends Value&gt; arguments(Value value) {
-<span class="pc bpc" id="L276" title="2 of 7 branches missed.">        return switch (value) {</span>
-<span class="fc" id="L277">            case Real real -&gt; real.arguments();</span>
-<span class="fc" id="L278">            case Equality equality -&gt; List.of(equality.left(), equality.right());</span>
-<span class="fc" id="L279">            case Negation negation -&gt; List.of(negation.operand());</span>
-<span class="nc" id="L280">            case Disjunction disjunction -&gt; disjunction.operands();</span>
-<span class="fc" id="L281">            case Conjunction conjunction -&gt; conjunction.operands();</span>
-<span class="fc" id="L282">            case Order order -&gt; List.of(order.lower(), order.upper());</span>
-<span class="nc" id="L283">            case Truth ignored -&gt; List.of();</span>
+<span class="pc bpc" id="L280" title="2 of 7 branches missed.">        return switch (value) {</span>
+<span class="fc" id="L281">            case Real real -&gt; real.arguments();</span>
+<span class="fc" id="L282">            case Equality equality -&gt; List.of(equality.left(), equality.right());</span>
+<span class="fc" id="L283">            case Negation negation -&gt; List.of(negation.operand());</span>
+<span class="nc" id="L284">            case Disjunction disjunction -&gt; disjunction.operands();</span>
+<span class="fc" id="L285">            case Conjunction conjunction -&gt; conjunction.operands();</span>
+<span class="fc" id="L286">            case Order order -&gt; List.of(order.lower(), order.upper());</span>
+<span class="nc" id="L287">            case Truth ignored -&gt; List.of();</span>
         };
     }
 
     static boolean sameOperator(Value left, Value right) {
-<span class="pc bpc" id="L288" title="1 of 4 branches missed.">        if (left instanceof Real a &amp;&amp; right instanceof Real b) {</span>
-<span class="pc bpc" id="L289" title="2 of 4 branches missed.">            return a.operator() != null &amp;&amp; a.operator() == b.operator();</span>
+<span class="pc bpc" id="L292" title="1 of 4 branches missed.">        if (left instanceof Real a &amp;&amp; right instanceof Real b) {</span>
+<span class="pc bpc" id="L293" title="2 of 4 branches missed.">            return a.operator() != null &amp;&amp; a.operator() == b.operator();</span>
         }
-<span class="fc" id="L291">        return left instanceof Equality &amp;&amp; right instanceof Equality</span>
+<span class="fc" id="L295">        return left instanceof Equality &amp;&amp; right instanceof Equality</span>
             || left instanceof Negation &amp;&amp; right instanceof Negation
             || left instanceof Disjunction &amp;&amp; right instanceof Disjunction
             || left instanceof Conjunction &amp;&amp; right instanceof Conjunction
-<span class="pc bpc" id="L295" title="8 of 22 branches missed.">            || left instanceof Order a &amp;&amp; right instanceof Order b &amp;&amp; a.strict() == b.strict();</span>
+<span class="pc bpc" id="L299" title="8 of 22 branches missed.">            || left instanceof Order a &amp;&amp; right instanceof Order b &amp;&amp; a.strict() == b.strict();</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

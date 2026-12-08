@@ -8,7 +8,7 @@ final class Z3ProofSyntax {
     private Z3ProofSyntax() { }
 
 <span class="fc" id="L10">    record Node(String token, List&lt;Node&gt; children) {</span>
-<span class="fc bfc" id="L11" title="All 2 branches covered.">        String atom() { if (token == null) throw new Invalid(); return token; }</span>
+<span class="pc bpc" id="L11" title="1 of 2 branches missed.">        String atom() { if (token == null) throw new Invalid(); return token; }</span>
 <span class="fc" id="L12">        boolean is(String value) { return value.equals(token); }</span>
 <span class="pc bpc" id="L13" title="2 of 6 branches missed.">        boolean head(String value) { return children != null &amp;&amp; !children.isEmpty() &amp;&amp; children.getFirst().is(value); }</span>
 <span class="pc bpc" id="L14" title="2 of 4 branches missed.">        String first() { if (children == null || children.isEmpty()) throw new Invalid(); return children.getFirst().atom(); }</span>

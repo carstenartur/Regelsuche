@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>OfferSelection.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">OfferSelection.java</span></div><h1>OfferSelection.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.function.IntFunction;
+import java.util.function.IntUnaryOperator;
+
+/** Maximizes the number of hypotheses guaranteed to be eliminated per cost unit. */
+public final class OfferSelection {
+    private OfferSelection() {}
+
+<span class="fc" id="L12">    public record Choice(int index, Optional&lt;DiscriminatingMeasurement&gt; forecast) {}</span>
+
+    /** Equal gains retain the first offer. Empty means no forecast guarantees positive gain. */
+    public static Optional&lt;Choice&gt; bestPerCost(List&lt;Integer&gt; indices, IntUnaryOperator cost,
+            IntFunction&lt;Optional&lt;DiscriminatingMeasurement&gt;&gt; forecast) {
+<span class="fc" id="L17">        double bestGain = 0;</span>
+<span class="fc" id="L18">        Choice best = null;</span>
+<span class="fc bfc" id="L19" title="All 2 branches covered.">        for (int index : indices) {</span>
+<span class="fc" id="L20">            int price = cost.applyAsInt(index);</span>
+<span class="pc bpc" id="L21" title="1 of 2 branches missed.">            if (price &lt;= 0) throw new IllegalArgumentException(&quot;offer cost must be positive&quot;);</span>
+<span class="fc" id="L22">            var prediction = forecast.apply(index);</span>
+<span class="fc bfc" id="L23" title="All 2 branches covered.">            if (prediction.isEmpty()) continue;</span>
+<span class="fc" id="L24">            var measurement = prediction.orElseThrow();</span>
+<span class="fc" id="L25">            double gain = (double) (measurement.predictions().size() - measurement.worstCaseRemaining()) / price;</span>
+<span class="fc bfc" id="L26" title="All 2 branches covered.">            if (gain &gt; bestGain) {</span>
+<span class="fc" id="L27">                best = new Choice(index, prediction);</span>
+<span class="fc" id="L28">                bestGain = gain;</span>
+            }
+<span class="fc" id="L30">        }</span>
+<span class="fc" id="L31">        return Optional.ofNullable(best);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
