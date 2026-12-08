@@ -25,7 +25,7 @@ from .audit_typed import _load, _require, _typed_polynomial
 from .polynomial import LIMITS, operation_cost, parse, polynomial
 from .run import canonical, judge, summarize, untimed, verify_row
 from .run_typed import MeasuredSession, natural
-from .registered_source import portable_schema_provenance
+from .registered_source import portable_schema_provenance, portable_source_provenance
 
 PROTOCOL_HASH = '7e9b51c8f4c66655489350ef4be982411b6ab5ae0585ddb8b725b1ef15d7113c'
 # API publication reconstructs commits on the published history. Commit IDs bind
@@ -85,6 +85,12 @@ def source_provenance(repository: Path) -> dict:
                       or path.parts[0] in ('gradle', 'config')),
                  'untracked implementation/configuration is not bound to HEAD: ' + name)
     return {'sourceRevision': git('rev-parse', 'HEAD'), 'sourceTreeHash': 'git:' + git('rev-parse', 'HEAD^{tree}')}
+
+
+def lifecycle_source_provenance(repository: Path) -> dict:
+    """Bind the observation to the registered Maven worker or a clean Git checkout."""
+    registered = portable_source_provenance(repository)
+    return source_provenance(repository) if registered is None else registered
 
 
 def schema_source_provenance(repository: Path) -> dict:
