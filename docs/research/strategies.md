@@ -17,6 +17,16 @@ Bei wiederaufgenommenen Strategien bleiben frühere Befunde über ihre
 Versuchslinks auffindbar. Die [Pflegeanleitung](../documentation-conventions.md#codeverweise-im-strategien-index)
 erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
+## Zwei nichtlineare Teilformeln kombinieren und gemeinsam anpassen
+
+- **Hypothese.** Eine Summe oder ein Produkt zweier nichtlinearer Eingangsantworten kann ein fehlendes Gesetz beschreiben, wenn beide inneren Raten und die äußeren Koeffizienten gemeinsam aus dem Anpassungsfold geschätzt werden.
+- **Umsetzungsstand.** Das optionale SDK-Profil `withRecombinedResponses()` erzeugt Kombinationen aus Sinus, Kosinus, Exponentialfunktion und Tangens hyperbolicus. Für bis zu vier Spalten prüft es auf höchstens 40 Anpassungszeilen die Startwerte und verfeinert acht Strukturen auf dem vollständigen Anpassungsfold. Die normalen Validierungsfolds entscheiden anschließend über die Modelle.
+- **Befund.** Auf drei vorab festgelegten synthetischen Familien mit je drei Ziehungen steigt die Zahl der numerisch wiedergewonnenen Gesetze von 0/9 auf 9/9. Auf drei unabhängigen Rauschkontrollen bestehen beide Profile 0/3. In einer Rauschziehung wählt das neue Profil ein schlechter extrapolierendes Modell. [Versuchsaufbau, Kosten und alle Einzelwerte](recombined-response/README.md).
+- **Folgerung.** Im [vorab festgelegten öffentlichen ERBench-Vergleich](recombined-response/erbench/README.md) liefern beide Profile dieselben 16 ausgewählten Formeln und 0/16 symbolische Treffer. Unter 128 zusätzlichen Kandidaten besteht keiner die numerische Extrapolation. Die Erweiterung bleibt zuschaltbar.
+
+- [`RecombinedResponseSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecombinedResponseSearch.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecombinedResponseSearch.java | final class RecombinedResponseSearch { -->
+- [`RecombinedResponseStudyTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/RecombinedResponseStudyTest.java#L13) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/RecombinedResponseStudyTest.java | class RecombinedResponseStudyTest { -->
+
 ## Asymptotische Koeffizienten aus der Zählformel
 
 - **Hypothese.** Bei fester Zeilenzahl kann die Determinantenformel für verschobene Streifen höhere asymptotische Koeffizienten liefern und einen gefundenen Rekurrenzoperator unabhängig prüfen.
