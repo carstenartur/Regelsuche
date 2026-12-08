@@ -5,8 +5,10 @@ import static org.junit.jupiter.api.Assertions.*;
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.BrowserType;
+import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
+import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.FilePayload;
 import de.regelsuche.discovery.representation.*;
 import de.regelsuche.export.DefaultTransformationExportService;
@@ -449,6 +451,40 @@ class RetainedRunWorkbenchBrowserTest {
         page.keyboard().press("Enter");
         assertEquals(replayUrl, page.url());
         assertEquals(generation, page.locator("#nativeReplaySelection").getAttribute("data-generation-sequence"));
+        assertTrue((Boolean) page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"));
+    }
+
+    @Test void reviewsALongNativeFormulaAndItsBoundedFrontierOnANarrowScreen() throws Exception {
+        String symbol = "surfaceTemperatureCoefficientOfTheReferenceSample";
+        String source = "(" + symbol + " + 0) * (" + symbol + " + 0)";
+        page.setViewportSize(390, 844);
+        page.navigate(url("/#tab=runs"));
+        page.locator("#nativeSearchSource").fill(source);
+        page.locator("#nativeSearchProfile").selectOption("extended");
+        var admission = page.waitForResponse(response -> response.url().endsWith("/api/discovery-runs/operations")
+            && response.request().method().equals("POST"), () -> page.locator("#startNativeSearch").click());
+        assertEquals(202, admission.status(), admission::text);
+        var status = page.locator("#nativeSearchStatus[data-state='COMPLETED'], #nativeSearchStatus[data-state='FAILED']");
+        status.waitFor();
+        assertEquals("COMPLETED", status.getAttribute("data-state"), status::innerText);
+        assertTrue(page.locator("#nativeSearchProgress").textContent().contains("Besucht 32 von 32"));
+        page.locator("#openNativeResult").click();
+        page.locator("[data-review-role='RULE_RADAR']").click();
+        var result = page.locator("#candidateOccurrenceReviewResult[aria-busy='false']");
+        var comparison = new com.fasterxml.jackson.databind.json.JsonMapper()
+            .readTree(result.locator("pre").textContent()).required("candidateComparison");
+        assertEquals(source, comparison.at("/source/expression").asText());
+        var details = result.locator("details").first();
+        details.locator("summary").first().focus();
+        page.keyboard().press("Enter");
+        var table = details.getByRole(AriaRole.TABLE, new Locator.GetByRoleOptions().setName("Rohe Beschreibungsmaße"));
+        var variables = table.getByRole(AriaRole.ROW).filter(new Locator.FilterOptions().setHasText("Variablen"));
+        assertTrue(variables.innerText().contains(symbol));
+        var stored = comparison.at("/source/oneStepSuccessors");
+        assertTrue(stored.size() > 0);
+        var successors = details.getByRole(AriaRole.LIST, new Locator.GetByRoleOptions().setName("Folgeschritte der Quelle"));
+        assertEquals(stored.size(), successors.getByRole(AriaRole.LISTITEM).count());
+        assertEquals(stored.get(0).required("target").asText(), successors.locator("li > code").first().innerText());
         assertTrue((Boolean) page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"));
     }
 

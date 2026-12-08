@@ -14,6 +14,42 @@
         item.addEventListener('click', action);
         return item;
     }
+    function compareDescriptions(parent, comparison) {
+        const table = add(parent, 'table');
+        add(table, 'caption', 'Rohe Beschreibungsmaße');
+        const header = add(add(table, 'thead'), 'tr');
+        for (const name of ['Maß', 'Quelle', 'Endkandidat']) add(header, 'th', name).scope = 'col';
+        const body = add(table, 'tbody');
+        for (const [field, label] of [
+            ['tokenCount', 'Tokens'], ['astNodeCount', 'AST-Knoten'], ['operatorCount', 'Operatoren'],
+            ['numericBitLength', 'Bitlänge der Zahlen'], ['semanticValueOccurrences', 'Teilwertvorkommen'],
+            ['distinctSemanticValues', 'Verschiedene Teilwerte'], ['repeatedSemanticValueSavings', 'Eingesparte Wiederholungen'],
+            ['variableSymbols', 'Variablen'], ['functionSymbols', 'Funktionen']
+        ]) {
+            const row = add(body, 'tr');
+            add(row, 'th', label).scope = 'row';
+            for (const side of [comparison.source, comparison.candidate]) {
+                const value = side.description[field];
+                add(row, 'td', Array.isArray(value) ? (value.join(', ') || 'keine') : value);
+            }
+        }
+    }
+    function showSuccessors(parent, label, observation) {
+        add(parent, 'p', 'Ausgeführte Nachfolger ' + observation.oneStepSuccessors.length
+            + (observation.successorsTruncated ? ' · Budget ausgeschöpft' : ' · Inventarabfrage abgeschlossen'));
+        if (!observation.oneStepSuccessors.length) return;
+        const list = add(parent, 'ol');
+        list.setAttribute('aria-label', label);
+        for (const step of observation.oneStepSuccessors) {
+            const item = add(list, 'li');
+            add(item, 'code', step.target);
+            add(item, 'div', 'Regel ' + step.rule + ' · Paket ' + step.pack + ' · Lizenz ' + step.license);
+            add(item, 'div', 'Voraussetzungen · ' + (step.requiredAssumptions.join(', ') || 'keine'));
+            const identity = add(item, 'details');
+            add(identity, 'summary', 'Anwendungs-ID');
+            add(identity, 'code', step.applicationKey);
+        }
+    }
     function guards(parent, evaluations) {
         for (const value of evaluations) {
             const row = add(parent, 'p', value.requirement + ' · ' + value.result + (value.conflicting ? ' · Konflikt' : ''));
@@ -50,12 +86,15 @@
             const comparison = data.candidateComparison;
             const frontier = add(outcome, 'details');
             add(frontier, 'summary', 'Quelle und Endkandidat · Rohmaße, bekannte Formen und ausgeführte Nachfolger');
+            compareDescriptions(frontier, comparison);
+            add(frontier, 'p', 'Suchgrenzen je Ausdruck · bis zu ' + comparison.successorLimit
+                + ' Nachfolger · maximaler AST-Zuwachs ' + comparison.maxAstIncrease);
             add(frontier, 'p', 'Beobachtete neue unbedingte Regelanwendungen · ' + (comparison.observedGainedRules.join(', ') || 'keine'));
             add(frontier, 'p', 'Nur an der Quelle beobachtet · ' + (comparison.observedLostRules.join(', ') || 'keine'));
             for (const [name, observation] of [['Quelle', comparison.source], ['Endkandidat', comparison.candidate]]) {
                 add(frontier, 'h5', name + ' · ' + observation.expression);
                 add(frontier, 'p', 'Syntax-ID ' + observation.syntaxHash + ' · Werte-DAG ' + observation.semanticValueDigest);
-                add(frontier, 'p', 'Ausgeführte Nachfolger ' + observation.oneStepSuccessors.length + (observation.successorsTruncated ? ' · Budget ausgeschöpft' : ' · Inventarabfrage abgeschlossen'));
+                showSuccessors(frontier, name === 'Quelle' ? 'Folgeschritte der Quelle' : 'Folgeschritte des Endkandidaten', observation);
                 add(frontier, 'p', 'Katalogtreffer ' + observation.recognition.matches.length + ' · ' + (observation.recognition.complete ? 'Scan abgeschlossen' : 'Scan unvollständig'));
                 for (const match of observation.recognition.matches) add(frontier, 'p', match.structureId + ' · '
                     + (match.occurrencePath.childIndexes.join('.') || 'root') + ' · ' + match.provenance);
