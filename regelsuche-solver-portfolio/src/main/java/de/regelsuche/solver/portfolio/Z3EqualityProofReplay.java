@@ -139,16 +139,20 @@ public final class Z3EqualityProofReplay {
          * must agree with the polarity of its actual premise. The resulting nonnegative
          * polynomial sum must be a strictly negative constant, or identically zero
          * despite a strictly positive summand.
-         * All other theory lemmas, including unweighted native arithmetic lemmas, fail closed.
+         * The clause-only form proves the same contradiction on the complements of its literals,
+         * without acquiring any asserted dependencies. Unweighted theory lemmas fail closed.
          */
         private Step farkas(Node node) {
             var parts = node.children();
             var header = parts.getFirst().children();
-            int count = parts.size() - 2;
+            Formula conclusion = values.formula(parts.getLast());
+            boolean clauseOnly = parts.size() == 2 && conclusion instanceof Disjunction;
+            List<Formula> literals = clauseOnly ? ((Disjunction) conclusion).operands() : List.of();
+            int count = clauseOnly ? literals.size() : parts.size() - 2;
             if (count < 2 || count > 128 || header.size() != count + 4
                     || !header.get(0).is("_") || !header.get(1).is("th-lemma")
                     || !header.get(2).is("arith") || !header.get(3).is("farkas")
-                    || values.formula(parts.getLast()) != Truth.FALSE) throw new Invalid();
+                    || !clauseOnly && conclusion != Truth.FALSE) throw new Invalid();
             var used = new BitSet();
             Real sum = null;
             boolean strict = false;
@@ -158,7 +162,7 @@ public final class Z3EqualityProofReplay {
                 // Admit only small nonzero integer weights; other formats remain unsupported.
                 if (!numeral.matches("-?[1-9][0-9]{0,5}")) throw new Invalid();
                 boolean negative = numeral.startsWith("-");
-                Step premise = step(parts.get(i + 1));
+                Step premise = clauseOnly ? clauseComplement(literals.get(i)) : step(parts.get(i + 1));
                 Formula formula = premise.conclusion();
                 Order order;
                 if (!negative && formula instanceof Order direct) {
@@ -177,7 +181,13 @@ public final class Z3EqualityProofReplay {
             if (!(strict && rewrites.verifies(values.equality(sum,
                     asReal(values.value(new Node("0", null))))))
                     && !rewrites.isNegativeConstant(sum)) throw new Invalid();
-            return new Step(Truth.FALSE, used);
+            return new Step(conclusion, used);
+        }
+
+        private Step clauseComplement(Formula literal) {
+            Formula complement = literal instanceof Negation negation
+                ? negation.operand() : values.negate(literal);
+            return new Step(complement, new BitSet());
         }
 
         private Step asserted(Formula value) {
