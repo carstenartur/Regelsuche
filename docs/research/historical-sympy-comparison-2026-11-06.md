@@ -219,7 +219,21 @@ not a whole-OS image or adversarial proof of authorship. Normal library caches
 remain enabled in the measured procedures; cache-clearing work is outside
 the declared protocol.
 
-With Java 25, Maven and Python venv support, reproduce a new observation using:
+From a clean checkout with Java 25, Maven and Docker, run the frozen protocol in the
+repository's pinned Java/Python image. The command starts a fresh measurement and
+checks the retained evidence in a separate process.
+
+```sh
+mvn -Ppublic-lifecycle-comparisons -pl regelsuche-release -am \
+  '-Dit.test=PublicLifecycleComparisonContainerIT#historical' verify
+```
+
+Each invocation creates a new directory under
+`regelsuche-release/target/reports/historical-sympy-comparison/`. The archive
+contains the supervisor receipt and the full evidence directory, including
+runtime bytes, per-sequence observations, models and the integrity manifest.
+
+The earlier host reproduction command uses Java 25, Maven and a Python venv:
 
 ```sh
 bash gradle/run-historical-sympy-comparison.sh

@@ -75,5 +75,6 @@
   </plugin></plugins></build>
   <profiles>
     <profile><id>polynomial-comparison</id><properties><regelsuche.skipPolynomialClasspath>false</regelsuche.skipPolynomialClasspath></properties></profile>
+    <profile><id>public-lifecycle-comparisons</id><properties><regelsuche.skipPolynomialClasspath>false</regelsuche.skipPolynomialClasspath></properties></profile>
   </profiles>
 </project>

@@ -244,6 +244,29 @@ jobs:
         run: mvn --batch-mode --no-transfer-progress -pl maven-build-contract -Dtest=MavenGraalPyLockRegenerationTest -Dregelsuche.graalpy.verifyLock=true -Dregelsuche.graalpy.baseSha="$LOCK_BASE_SHA" test
       - name: Run the complete SymPy runtime suite with coverage inside the pinned worker
         run: mvn --batch-mode --no-transfer-progress -Pfull -pl regelsuche-math-sympy -am verify
+      - name: Reproduce changed historical and knowledge comparisons in the pinned worker
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet "$BASE_SHA" HEAD -- Dockerfile.external-polynomial \
+              'scripts/external_polynomial_comparison/*historical*' \
+              'scripts/external_polynomial_comparison/*knowledge_lifecycle*' \
+              scripts/external_polynomial_comparison/{registered_source,run_schema}.py \
+              config/benchmarks/{historical-sympy-v1,knowledge-lifecycle-improvement-v1}.json \
+              ':(glob)regelsuche-release/**/PublicLifecycle*.java' \
+              ':(glob)regelsuche-release/**/FrozenPolynomialStudyContainer.java' \
+              ':(glob)regelsuche-learning/**/HistoricalComparisonWorker.java' \
+              ':(glob)regelsuche-learning/**/TaskKnowledgeLifecycleWorker.java'; then
+            exit 0
+          else
+            status=$?
+            [[ "$status" == 1 ]] || exit "$status"
+          fi
+          mvn --batch-mode --no-transfer-progress -Ppublic-lifecycle-comparisons -pl regelsuche-release -am \
+            -Dtest=HistoricalComparisonWorkerTest,TaskKnowledgeLifecycleWorkerTest,PublicLifecycleTransportTest \
+            -Dsurefire.failIfNoSpecifiedTests=false verify
       - name: Retain isolated SymPy runtime evidence
         if: ${{ always() && !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -253,6 +276,13 @@ jobs:
             regelsuche-math-sympy/target/reports/sympy-runtime/**
             regelsuche-math-sympy/target/site/jacoco/**
             regelsuche-math-sympy/target/failsafe-reports/**
+            regelsuche-release/target/reports/historical-sympy-comparison/run-*/*.stdout
+            regelsuche-release/target/reports/historical-sympy-comparison/run-*/*.stderr
+            regelsuche-release/target/reports/historical-sympy-comparison/run-*/evidence.tgz
+            regelsuche-release/target/reports/knowledge-lifecycle-improvement/run-*/*.stdout
+            regelsuche-release/target/reports/knowledge-lifecycle-improvement/run-*/*.stderr
+            regelsuche-release/target/reports/knowledge-lifecycle-improvement/run-*/evidence.tgz
+            regelsuche-release/target/failsafe-reports/**
           if-no-files-found: error
 
   maven-product-verification:
