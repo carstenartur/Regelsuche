@@ -39,17 +39,24 @@ jobs:
           branch_query="""{repository(owner:"carstenartur",name:"Regelsuche"){ref(qualifiedName:"refs/heads/main"){name branchProtectionRule {pattern lockBranch requiredApprovingReviewCount requireLastPushApproval requiresApprovingReviews requiresCodeOwnerReviews requiresConversationResolution requiresCommitSignatures requiresLinearHistory requiresDeployments requiredDeploymentEnvironments requiresStatusChecks requiredStatusCheckContexts requiresStrictStatusChecks restrictsPushes}}}}"""
           api("CLASSIC_PROTECTION", ["graphql","-f","query="+branch_query])
           effective_query="""{repository(owner:"carstenartur",name:"Regelsuche"){ref(qualifiedName:"refs/heads/main"){name refUpdateRule{requiredApprovingReviewCount requiresCodeOwnerReviews requiresConversationResolution requiresLinearHistory requiredStatusCheckContexts requiresSignatures}}}}"""
-          api("EFFECTIVE_REF",["graphql","-f","query="+effective_query])
+          effective=api("EFFECTIVE_REF",["graphql","-f","query="+effective_query],required=True)
+          assert effective["data"]["repository"]["ref"]["refUpdateRule"]["requiredApprovingReviewCount"]==1
           q="""query($n:Int!){repository(owner:"carstenartur",name:"Regelsuche"){pullRequest(number:$n){number url state baseRefName baseRefOid headRefOid isDraft mergeable mergeStateStatus reviewDecision potentialMergeCommit{oid tree{oid}} commits(last:1){nodes{commit{oid statusCheckRollup{state}}}} latestReviews(first:100){nodes{state} pageInfo{hasNextPage}} reviewThreads(first:100){nodes{isResolved} pageInfo{hasNextPage}}}}}"""
-          for number in (1542,1553):
+          for number in (1553,):
               loaded=api("MERGE_DATA_"+str(number),["graphql","-f","query="+q,"-F","n="+str(number)],required=True)
               pr=loaded["data"]["repository"]["pullRequest"]; head=pr["headRefOid"]
               if number==1542:
                   assert (head,pr["baseRefOid"],pr["baseRefName"],pr["potentialMergeCommit"]["tree"]["oid"])==("ca7589294c512aa059cad8cdd4882c3bf12a5c78","d4525b9ced592740468498b607736e90e36ab897","main","c948a1a8cd0ff18678cbfeffd56c1985c39d1bd8")
               if number==1553:
                   assert (head,pr["baseRefOid"],pr["baseRefName"],pr["potentialMergeCommit"]["tree"]["oid"])==("024a4895e4aa15c06728b84891d18a0b93a6f865","d4525b9ced592740468498b607736e90e36ab897","main","acb2bdc2d28438d3440892c93e7964e711570703")
+              assert pr["commits"]["nodes"][0]["commit"]["statusCheckRollup"]["state"]=="SUCCESS"
+              assert pr["reviewDecision"]=="REVIEW_REQUIRED" and pr["state"]=="OPEN" and pr["mergeStateStatus"]=="BLOCKED"
+              assert not pr["reviewThreads"]["pageInfo"]["hasNextPage"] and not pr["latestReviews"]["pageInfo"]["hasNextPage"]
+              assert pr["mergeable"]=="MERGEABLE" and not pr["isDraft"] and not any(not t["isResolved"] for t in pr["reviewThreads"]["nodes"])
               checks=json.loads(subprocess.check_output(["gh","api",repo+"commits/"+head+"/check-runs?per_page=100"],text=True))
               assert checks["total_count"]==len(checks["check_runs"])
+              assert all(c["status"]=="completed" and c["conclusion"] in {"success","skipped","neutral"} for c in checks["check_runs"])
+              assert any(c["app"]["id"]==15368 and c["name"]=="Checkout-local ciCheck" and c["conclusion"]=="success" for c in checks["check_runs"])
               print("HEAD_CHECKS_"+str(number),json.dumps([{"id":v["id"],"name":v["name"],"appId":v["app"]["id"],"status":v["status"],"conclusion":v["conclusion"]} for v in checks["check_runs"]],separators=(",",":")),flush=True)
           
           PY
