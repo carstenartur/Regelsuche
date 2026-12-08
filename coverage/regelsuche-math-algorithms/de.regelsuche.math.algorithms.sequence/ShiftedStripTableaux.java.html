@@ -9,7 +9,7 @@ public final class ShiftedStripTableaux {
     private ShiftedStripTableaux() {}
 
     /**
-     * Count four-direction increasing rectangle fillings exactly for one through seven rows.
+     * Count four-direction increasing rectangle fillings exactly for one through nine rows.
      * Reconstructs a nonnegative count modulo enough distinct primes to exceed the total
      * number of row words. No guessed width recurrence enters the calculation.
      */
@@ -61,63 +61,74 @@ public final class ShiftedStripTableaux {
 <span class="nc" id="L61">        BigInteger bound = BigInteger.valueOf(rows).pow(rows * width);</span>
 <span class="nc" id="L62">        BigInteger product = BigInteger.ONE;</span>
 <span class="nc" id="L63">        BigInteger result = BigInteger.ZERO;</span>
-<span class="nc" id="L64">        int prime = 1_000_000_007;</span>
-<span class="nc bnc" id="L65" title="All 2 branches missed.">        while (product.compareTo(bound) &lt;= 0) {</span>
-<span class="nc" id="L66">            BigInteger modulus = BigInteger.valueOf(prime);</span>
-<span class="nc" id="L67">            int residue = source.applyAsInt(prime);</span>
-<span class="nc" id="L68">            BigInteger delta = BigInteger.valueOf(residue).subtract(result)</span>
-<span class="nc" id="L69">                    .multiply(product.modInverse(modulus)).mod(modulus);</span>
-<span class="nc" id="L70">            result = result.add(product.multiply(delta));</span>
-<span class="nc" id="L71">            product = product.multiply(modulus);</span>
-<span class="nc bnc" id="L72" title="All 2 branches missed.">            do { prime -= 2; } while (!PrimeField.isPrimeModulus(prime));</span>
-<span class="nc" id="L73">        }</span>
-<span class="nc bnc" id="L74" title="All 2 branches missed.">        if (result.compareTo(bound) &gt; 0) throw new ArithmeticException(&quot;count exceeds row-word bound&quot;);</span>
-<span class="nc" id="L75">        return result;</span>
+        // The largest winding grid ends at 2*width-1. Primes equal to 1 modulo
+        // its transform length work for all three grids, including the boundary.
+<span class="nc bnc" id="L66" title="All 4 branches missed.">        int stride = rows &gt;= 8 &amp;&amp; width &gt;= CauchyGridConvolution.MINIMUM_ROWS</span>
+<span class="nc" id="L67">                ? CauchyGridConvolution.transformLength(2 * width - 1) : 2;</span>
+<span class="nc" id="L68">        int prime = (1_000_000_006 / stride) * stride + 1;</span>
+<span class="nc bnc" id="L69" title="All 2 branches missed.">        while (!PrimeField.isPrimeModulus(prime)) prime -= stride;</span>
+<span class="nc bnc" id="L70" title="All 2 branches missed.">        while (product.compareTo(bound) &lt;= 0) {</span>
+<span class="nc" id="L71">            BigInteger modulus = BigInteger.valueOf(prime);</span>
+<span class="nc" id="L72">            int residue = source.applyAsInt(prime);</span>
+<span class="nc" id="L73">            BigInteger delta = BigInteger.valueOf(residue).subtract(result)</span>
+<span class="nc" id="L74">                    .multiply(product.modInverse(modulus)).mod(modulus);</span>
+<span class="nc" id="L75">            result = result.add(product.multiply(delta));</span>
+<span class="nc" id="L76">            product = product.multiply(modulus);</span>
+<span class="nc bnc" id="L77" title="All 2 branches missed.">            do { prime -= stride; } while (!PrimeField.isPrimeModulus(prime));</span>
+<span class="nc" id="L78">        }</span>
+<span class="nc bnc" id="L79" title="All 2 branches missed.">        if (result.compareTo(bound) &gt; 0) throw new ArithmeticException(&quot;count exceeds row-word bound&quot;);</span>
+<span class="nc" id="L80">        return result;</span>
     }
 
-    /** Returns the counts for heights 0 through maximumRows at a single width, in the given prime field. */
+    /**
+     * Counts for heights zero through maximumRows in one prime field. Heights eight and nine use
+     * the logarithmic derivative and support widths through 8192. Earlier heights support 1024.
+     * The prime must exceed max(8, maximumRows + 1) times the width.
+     */
     public static int[] residues(int maximumRows, int width, int prime) {
-<span class="nc" id="L80">        checkSize(maximumRows, width, 1024);</span>
-<span class="nc bnc" id="L81" title="All 4 branches missed.">        if (prime &lt;= 8 * width || !PrimeField.isPrimeModulus(prime)) {</span>
-<span class="nc" id="L82">            throw new IllegalArgumentException(&quot;modulus must be prime and greater than eight times the width&quot;);</span>
+<span class="nc bnc" id="L89" title="All 2 branches missed.">        checkSize(maximumRows, width, maximumRows &gt;= 8 ? 8192 : 1024);</span>
+<span class="nc" id="L90">        int multiple = Math.max(8, maximumRows + 1);</span>
+<span class="nc bnc" id="L91" title="All 4 branches missed.">        if (prime &lt;= multiple * width || !PrimeField.isPrimeModulus(prime)) {</span>
+<span class="nc" id="L92">            throw new IllegalArgumentException(&quot;modulus must be prime and greater than &quot; + multiple + &quot; times the width&quot;);</span>
         }
-<span class="nc" id="L84">        int[] result = new int[maximumRows + 1];</span>
-<span class="nc" id="L85">        result[0] = 1;</span>
-<span class="nc" id="L86">        result[1] = 1;</span>
-<span class="nc bnc" id="L87" title="All 4 branches missed.">        if (width == 1 || maximumRows == 1) {</span>
-<span class="nc" id="L88">            java.util.Arrays.fill(result, 1);</span>
-<span class="nc" id="L89">            return result;</span>
+<span class="nc" id="L94">        int[] result = new int[maximumRows + 1];</span>
+<span class="nc" id="L95">        result[0] = 1;</span>
+<span class="nc" id="L96">        result[1] = 1;</span>
+<span class="nc bnc" id="L97" title="All 4 branches missed.">        if (width == 1 || maximumRows == 1) {</span>
+<span class="nc" id="L98">            java.util.Arrays.fill(result, 1);</span>
+<span class="nc" id="L99">            return result;</span>
         }
-<span class="nc" id="L91">        var field = new SmallPrimeFactorials(width, prime);</span>
-<span class="nc" id="L92">        var winding = new WindingCoefficients(width, field);</span>
-<span class="nc" id="L93">        int[] interior = winding.coefficients(IntStream.range(0, width - 1).toArray(), maximumRows / 2);</span>
-<span class="nc" id="L94">        int oddOrder = (maximumRows - 1) / 2;</span>
-<span class="nc" id="L95">        int[] shifted = winding.coefficients(IntStream.rangeClosed(1, width).toArray(), oddOrder);</span>
-<span class="nc" id="L96">        int[] lastShift = IntStream.range(0, width).toArray();</span>
-<span class="nc" id="L97">        lastShift[width - 1] = 2 * width - 1;</span>
-<span class="nc" id="L98">        int[] boundary = winding.coefficients(lastShift, oddOrder);</span>
+<span class="nc" id="L101">        var field = new SmallPrimeFactorials(width, prime, multiple);</span>
+<span class="nc" id="L102">        var winding = new WindingCoefficients(width, field);</span>
+<span class="nc bnc" id="L103" title="All 2 branches missed.">        boolean useLogDerivative = maximumRows &gt;= 8;</span>
+<span class="nc" id="L104">        int[] interior = winding.coefficients(IntStream.range(0, width - 1).toArray(), maximumRows / 2, useLogDerivative);</span>
+<span class="nc" id="L105">        int oddOrder = (maximumRows - 1) / 2;</span>
+<span class="nc" id="L106">        int[] shifted = winding.coefficients(IntStream.rangeClosed(1, width).toArray(), oddOrder, useLogDerivative);</span>
+<span class="nc" id="L107">        int[] lastShift = IntStream.range(0, width).toArray();</span>
+<span class="nc" id="L108">        lastShift[width - 1] = 2 * width - 1;</span>
+<span class="nc" id="L109">        int[] boundary = winding.coefficients(lastShift, oddOrder, useLogDerivative);</span>
 
         // Even powers come from F(u)F(-u). Odd powers come from the odd part of F(u)^2.
-<span class="nc" id="L101">        int[] normalized = new int[result.length];</span>
-<span class="nc" id="L102">        normalized[0] = 1;</span>
-<span class="nc" id="L103">        normalized[1] = field.inverseFactorial(width);</span>
-<span class="nc bnc" id="L104" title="All 2 branches missed.">        for (int h = 2; h &lt;= maximumRows; h++) {</span>
-<span class="nc bnc" id="L105" title="All 2 branches missed.">            boolean even = (h &amp; 1) == 0;</span>
-<span class="nc bnc" id="L106" title="All 2 branches missed.">            int value = even ? interior[h / 2] : field.add(shifted[h / 2], boundary[h / 2]);</span>
-<span class="nc bnc" id="L107" title="All 2 branches missed.">            for (int j = 1; j &lt; h; j++) {</span>
-<span class="nc" id="L108">                int term = field.times(normalized[j], normalized[h - j]);</span>
-<span class="nc bnc" id="L109" title="All 4 branches missed.">                value = even &amp;&amp; (j &amp; 1) != 0 ? field.add(value, term) : field.subtract(value, term);</span>
+<span class="nc" id="L112">        int[] normalized = new int[result.length];</span>
+<span class="nc" id="L113">        normalized[0] = 1;</span>
+<span class="nc" id="L114">        normalized[1] = field.inverseFactorial(width);</span>
+<span class="nc bnc" id="L115" title="All 2 branches missed.">        for (int h = 2; h &lt;= maximumRows; h++) {</span>
+<span class="nc bnc" id="L116" title="All 2 branches missed.">            boolean even = (h &amp; 1) == 0;</span>
+<span class="nc bnc" id="L117" title="All 2 branches missed.">            int value = even ? interior[h / 2] : field.add(shifted[h / 2], boundary[h / 2]);</span>
+<span class="nc bnc" id="L118" title="All 2 branches missed.">            for (int j = 1; j &lt; h; j++) {</span>
+<span class="nc" id="L119">                int term = field.times(normalized[j], normalized[h - j]);</span>
+<span class="nc bnc" id="L120" title="All 4 branches missed.">                value = even &amp;&amp; (j &amp; 1) != 0 ? field.add(value, term) : field.subtract(value, term);</span>
             }
-<span class="nc" id="L111">            normalized[h] = field.times(field.inverse(2), value);</span>
-<span class="nc" id="L112">            result[h] = field.times(field.factorial(h * width), normalized[h]);</span>
+<span class="nc" id="L122">            normalized[h] = field.times(field.inverse(2), value);</span>
+<span class="nc" id="L123">            result[h] = field.times(field.factorial(h * width), normalized[h]);</span>
         }
-<span class="nc" id="L114">        return result;</span>
+<span class="nc" id="L125">        return result;</span>
     }
 
     private static void checkSize(int rows, int width, int maximumWidth) {
-<span class="nc bnc" id="L118" title="All 8 branches missed.">        if (rows &lt; 1 || rows &gt; 7 || width &lt; 1 || width &gt; maximumWidth) {</span>
-<span class="nc" id="L119">            throw new IllegalArgumentException(&quot;supported heights are 1..7 and widths 1..&quot; + maximumWidth);</span>
+<span class="nc bnc" id="L129" title="All 8 branches missed.">        if (rows &lt; 1 || rows &gt; 9 || width &lt; 1 || width &gt; maximumWidth) {</span>
+<span class="nc" id="L130">            throw new IllegalArgumentException(&quot;supported heights are 1..9 and widths 1..&quot; + maximumWidth);</span>
         }
-<span class="nc" id="L121">    }</span>
+<span class="nc" id="L132">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

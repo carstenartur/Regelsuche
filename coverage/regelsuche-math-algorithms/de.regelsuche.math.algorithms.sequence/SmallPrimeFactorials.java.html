@@ -7,28 +7,32 @@ final class SmallPrimeFactorials {
     private final int[] inverseFactorials;
     private final int[] inverses;
 
-<span class="fc" id="L10">    SmallPrimeFactorials(int width, int prime) {</span>
-<span class="fc" id="L11">        this.prime = prime;</span>
-<span class="fc" id="L12">        int size = 8 * width + 1;</span>
-<span class="fc" id="L13">        factorials = new int[size];</span>
-<span class="fc" id="L14">        inverseFactorials = new int[size];</span>
-<span class="fc" id="L15">        inverses = new int[size];</span>
-<span class="fc" id="L16">        factorials[0] = 1;</span>
-<span class="fc" id="L17">        inverseFactorials[0] = 1;</span>
-<span class="fc" id="L18">        inverses[1] = 1;</span>
-<span class="fc bfc" id="L19" title="All 2 branches covered.">        for (int n = 1; n &lt; size; n++) {</span>
-<span class="fc bfc" id="L20" title="All 2 branches covered.">            if (n &gt; 1) inverses[n] = prime - times(prime / n, inverses[prime % n]);</span>
-<span class="fc" id="L21">            factorials[n] = times(factorials[n - 1], n);</span>
-<span class="fc" id="L22">            inverseFactorials[n] = times(inverseFactorials[n - 1], inverses[n]);</span>
-        }
-<span class="fc" id="L24">    }</span>
+    SmallPrimeFactorials(int width, int prime) {
+<span class="fc" id="L11">        this(width, prime, 8);</span>
+<span class="fc" id="L12">    }</span>
 
-<span class="nc" id="L26">    int factorial(int n) { return factorials[n]; }</span>
-<span class="nc" id="L27">    int inverseFactorial(int n) { return inverseFactorials[n]; }</span>
-<span class="fc bfc" id="L28" title="All 2 branches covered.">    int inverse(int n) { return n &gt; 0 ? inverses[n] : prime - inverses[-n]; }</span>
-<span class="fc" id="L29">    int times(int a, int b) { return (int) ((long) a * b % prime); }</span>
-<span class="fc bfc" id="L30" title="All 2 branches covered.">    int subtract(int a, int b) { return a &gt;= b ? a - b : prime - (b - a); }</span>
-<span class="fc bfc" id="L31" title="All 2 branches covered.">    int add(int a, int b) { return a &gt;= prime - b ? a - (prime - b) : a + b; }</span>
+<span class="fc" id="L14">    SmallPrimeFactorials(int width, int prime, int multiple) {</span>
+<span class="fc" id="L15">        this.prime = prime;</span>
+<span class="fc" id="L16">        int size = multiple * width + 1;</span>
+<span class="fc" id="L17">        factorials = new int[size];</span>
+<span class="fc" id="L18">        inverseFactorials = new int[size];</span>
+<span class="fc" id="L19">        inverses = new int[size];</span>
+<span class="fc" id="L20">        factorials[0] = 1;</span>
+<span class="fc" id="L21">        inverseFactorials[0] = 1;</span>
+<span class="fc" id="L22">        inverses[1] = 1;</span>
+<span class="fc bfc" id="L23" title="All 2 branches covered.">        for (int n = 1; n &lt; size; n++) {</span>
+<span class="fc bfc" id="L24" title="All 2 branches covered.">            if (n &gt; 1) inverses[n] = prime - times(prime / n, inverses[prime % n]);</span>
+<span class="fc" id="L25">            factorials[n] = times(factorials[n - 1], n);</span>
+<span class="fc" id="L26">            inverseFactorials[n] = times(inverseFactorials[n - 1], inverses[n]);</span>
+        }
+<span class="fc" id="L28">    }</span>
+
+<span class="fc" id="L30">    int factorial(int n) { return factorials[n]; }</span>
+<span class="fc" id="L31">    int inverseFactorial(int n) { return inverseFactorials[n]; }</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">    int inverse(int n) { return n &gt; 0 ? inverses[n] : prime - inverses[-n]; }</span>
+<span class="fc" id="L33">    int times(int a, int b) { return (int) ((long) a * b % prime); }</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">    int subtract(int a, int b) { return a &gt;= b ? a - b : prime - (b - a); }</span>
+<span class="fc bfc" id="L35" title="All 2 branches covered.">    int add(int a, int b) { return a &gt;= prime - b ? a - (prime - b) : a + b; }</span>
 
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

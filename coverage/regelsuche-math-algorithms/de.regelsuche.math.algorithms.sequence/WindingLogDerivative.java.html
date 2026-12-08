@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>WindingLogDerivative.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.sequence</a> &gt; <span class="el_source">WindingLogDerivative.java</span></div><h1>WindingLogDerivative.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.sequence;
+
+/** Coefficients of the winding determinant from its rank-one logarithmic derivative. */
+final class WindingLogDerivative {
+    private final int width;
+    private final int[] rows;
+    private final SmallPrimeFactorials field;
+    private final int[] begin;
+    private final int[] end;
+    private final int runs;
+
+<span class="fc" id="L12">    WindingLogDerivative(int width, int[] rows, SmallPrimeFactorials field) {</span>
+<span class="fc" id="L13">        this.width = width;</span>
+<span class="fc" id="L14">        this.rows = rows;</span>
+<span class="fc" id="L15">        this.field = field;</span>
+<span class="fc" id="L16">        begin = new int[rows.length];</span>
+<span class="fc" id="L17">        end = new int[rows.length];</span>
+<span class="fc" id="L18">        int count = 0;</span>
+<span class="fc bfc" id="L19" title="All 2 branches covered.">        for (int i = 0; i &lt; rows.length; i++) {</span>
+<span class="fc bfc" id="L20" title="All 4 branches covered.">            if (i == 0 || rows[i] != rows[i - 1] + 1) begin[count++] = rows[i];</span>
+<span class="fc" id="L21">            end[count - 1] = rows[i];</span>
+        }
+<span class="fc" id="L23">        runs = count;</span>
+<span class="fc" id="L24">    }</span>
+
+    int[] coefficients(int order) {
+<span class="fc" id="L27">        int[] det = new int[order + 1];</span>
+<span class="fc" id="L28">        det[0] = 1;</span>
+<span class="fc" id="L29">        int[][] weights = new int[order + 1][rows.length];</span>
+<span class="fc" id="L30">        int[][] vectors = new int[order + 1][];</span>
+<span class="fc" id="L31">        int[] trace = new int[order + 1];</span>
+<span class="fc" id="L32">        int base = prepareWeights(order, weights);</span>
+<span class="fc bfc" id="L33" title="All 2 branches covered.">        for (int q = 1; q &lt;= order; q++) {</span>
+            // g = M^{-1} u, where u_q(i) is the numerator of the q-th Cauchy matrix.
+<span class="fc" id="L35">            int[] g = weights[q].clone();</span>
+<span class="fc bfc" id="L36" title="All 2 branches covered.">            for (int t = 1; t &lt; q; t++) {</span>
+<span class="fc" id="L37">                int[] projection = cauchyProduct(2 * width * t, vectors[q - t]);</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">                for (int i = 0; i &lt; rows.length; i++) {</span>
+<span class="fc" id="L39">                    g[i] = field.subtract(g[i], field.times(weights[t][i], projection[i]));</span>
+                }
+            }
+<span class="fc" id="L42">            vectors[q] = g;</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">            for (int value : g) trace[q] = field.add(trace[q], value);</span>
+<span class="fc" id="L44">            int derivative = 0;</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">            for (int t = 1; t &lt;= q; t++) {</span>
+<span class="fc" id="L46">                derivative = field.add(derivative, field.times(trace[t], det[q - t]));</span>
+            }
+<span class="fc" id="L48">            det[q] = field.times(derivative, field.inverse(2 * width * q));</span>
+        }
+<span class="pc bpc" id="L50" title="1 of 2 branches missed.">        int sign = (width &amp; 1) == 1 ? 4 : field.prime - 4;</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        for (int q = 1; q &lt;= order; q++) {</span>
+<span class="fc" id="L52">            base = field.times(base, sign);</span>
+<span class="fc" id="L53">            det[q] = field.times(det[q], base);</span>
+        }
+        // The callers consume positive windings only, as with WindingCoefficients.
+<span class="fc" id="L56">        det[0] = 0;</span>
+<span class="fc" id="L57">        return det;</span>
+    }
+
+    private int[] cauchyProduct(int shift, int[] vector) {
+<span class="fc" id="L61">        int[] transformed = CauchyGridConvolution.tryMultiply(rows, vector, shift, field);</span>
+<span class="pc bpc" id="L62" title="1 of 2 branches missed.">        if (transformed != null) return transformed;</span>
+<span class="fc" id="L63">        int[] result = new int[rows.length];</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        for (int i = 0; i &lt; rows.length; i++) {</span>
+<span class="fc" id="L65">            int sum = 0;</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">            for (int j = 0; j &lt; rows.length; j++) {</span>
+<span class="fc" id="L67">                sum = field.add(sum, field.times(vector[j], field.inverse(shift + rows[i] - rows[j])));</span>
+            }
+<span class="fc" id="L69">            result[i] = sum;</span>
+        }
+<span class="fc" id="L71">        return result;</span>
+    }
+
+    /**
+     * For P(x) = product(x - row), the Cauchy numerator is
+     * x! P(x+shift) / ((x+shift)! P'(x)). Consecutive rows form factorial quotients.
+     * The tableau source has only one or two such runs per matrix.
+     */
+    private int prepareWeights(int order, int[][] weights) {
+<span class="fc" id="L80">        int base = 1;</span>
+<span class="fc bfc" id="L81" title="All 2 branches covered.">        for (int i = 0; i &lt; rows.length; i++) {</span>
+<span class="fc" id="L82">            int x = rows[i];</span>
+<span class="fc" id="L83">            int inverseDerivative = 1;</span>
+<span class="fc" id="L84">            int vandermonde = 1;</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">            for (int k = 0; k &lt; runs; k++) {</span>
+<span class="fc" id="L86">                int a = begin[k];</span>
+<span class="fc" id="L87">                int b = end[k];</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">                if (b &lt; x) {</span>
+<span class="fc" id="L89">                    int earlier = field.times(field.factorial(x - a), field.inverseFactorial(x - b - 1));</span>
+<span class="fc" id="L90">                    vandermonde = field.times(vandermonde, earlier);</span>
+<span class="fc" id="L91">                    inverseDerivative = field.times(inverseDerivative,</span>
+<span class="fc" id="L92">                            field.times(field.inverseFactorial(x - a), field.factorial(x - b - 1)));</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">                } else if (a &gt; x) {</span>
+<span class="fc" id="L94">                    inverseDerivative = field.times(inverseDerivative,</span>
+<span class="fc" id="L95">                            field.times(field.factorial(a - x - 1), field.inverseFactorial(b - x)));</span>
+                } else {
+<span class="fc" id="L97">                    vandermonde = field.times(vandermonde, field.factorial(x - a));</span>
+<span class="fc" id="L98">                    inverseDerivative = field.times(inverseDerivative,</span>
+<span class="fc" id="L99">                            field.times(field.inverseFactorial(x - a), field.inverseFactorial(b - x)));</span>
+                }
+            }
+<span class="fc bfc" id="L102" title="All 2 branches covered.">            if (((rows.length - 1 - i) &amp; 1) != 0) inverseDerivative = field.subtract(0, inverseDerivative);</span>
+<span class="fc" id="L103">            base = field.times(base, field.times(vandermonde, field.inverseFactorial(x)));</span>
+<span class="fc" id="L104">            int numerator = field.times(field.factorial(x), inverseDerivative);</span>
+<span class="fc bfc" id="L105" title="All 2 branches covered.">            for (int q = 1; q &lt;= order; q++) {</span>
+<span class="fc" id="L106">                int shifted = x + 2 * width * q;</span>
+<span class="fc" id="L107">                int value = field.times(numerator, field.inverseFactorial(shifted));</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">                for (int k = 0; k &lt; runs; k++) {</span>
+<span class="fc" id="L109">                    value = field.times(value, field.times(field.factorial(shifted - begin[k]),</span>
+<span class="fc" id="L110">                            field.inverseFactorial(shifted - end[k] - 1)));</span>
+                }
+<span class="fc" id="L112">                weights[q][i] = value;</span>
+            }
+        }
+<span class="fc" id="L115">        return base;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1693,6 +1693,13 @@ Der [Replay-Vergleich](franel-binomial-powers.md#aufwand-der-zertifikatsprüfung
 - **Operatorstruktur.** Für die durch den gefundenen Operator und seine Startwerte definierte Folge sind Ordnung fünf und Grad 94 bei dieser Ordnung minimal. Die Summe zweier Nachbarwerte dieser Folge lässt sich für jede Breite durch vier Werte der bewiesenen Sechs-Zeilen-Folge ausdrücken. [Faktoren, Polynome und exakter Prüfer](shifted-strip-width/seven-structure.md)
 - **Folgerung.** Für die tatsächlich gezählten Sieben-Zeilen-Tableaux sind Ordnung fünf und, bei dieser Ordnung, Grad 94 für alle positiven Breiten bewiesen minimal. Der symbolische Vergleich der beiden Pfaffianquellen eliminiert den Summationsindex und lässt jeden festen Momentenkoeffizienten identisch verschwinden. Breiten 1 bis 256 werden als vollständige ganze Zahlen geprüft. [Quellenbeweis, Anfangsfenster und Reproduktion](shifted-strip-width/seven-rows.md)
 
+### Unabhängige Zählquelle für acht und neun Zeilen
+
+- **Hypothese.** Der niedrige Rang des verschobenen Cauchy-Kerns erlaubt höhere Windungen ohne Aufzählung aller verschobenen Zeilentupel.
+- **Umsetzungsstand.** Die logarithmische Ableitung der Determinante führt auf Matrix-Vektor-Produkte. Für geeignete Primkörper werden sie als exakte Faltung auf dem Positionsgitter ausgewertet. Das SDK liefert sowohl vollständige ganze Zahlen als auch modulare Zählwerte.
+- **Befund.** Bei Breite 2047 benötigt der vollständige Acht-Zeilen-Vektor im lokalen Vergleich 41,06 ms mit Faltung und 840,21 ms mit direkten Produkten im selben Primkörper. Beide Wege liefern denselben Vektor. Direkte Zählungen der ursprünglichen Tableaux prüfen beide neuen Höhen unabhängig.
+- **Folgerung.** Beide Höhen stehen für die Suche nach Breitenrekurrenzen zur Verfügung. [Ableitung, Gültigkeitsbereich, Messwerte und Tests](shifted-strip-width/logarithmic-winding.md)
+
 ## Folgen und Formelfamilien mit OEIS und DLMF vergleichen
 
 - **Hypothese.** Eine im Index und Parameter polynomiale Rekurrenz kann neue Werte unterschiedlicher externer Familien mit identischem Suchverfahren exakt vorhersagen.
