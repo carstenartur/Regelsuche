@@ -10,9 +10,13 @@ final class RecurrenceWork {
     private long used;
 
     RecurrenceWork(PolynomialRecurrences.Limits limits) {
+        this(limits.maximumWork(), limits.maximumBits());
+    }
+
+    RecurrenceWork(long maximum, int maximumBits) {
+        this.maximum = maximum;
+        bits = maximumBits;
         sharedBudget = null;
-        maximum = limits.maximumWork();
-        bits = limits.maximumBits();
     }
 
     RecurrenceWork(GeneratorBudget budget, int maximumBits) {
