@@ -674,6 +674,58 @@ class Z3EqualityProofReplayTest {
             signed.replace("farkas -1 1 1", "farkas 1 1 1")));
     }
 
+    @Test
+    void replaysCapturedFarkasClauseWithCheckedUnitResolution() {
+        // Native Z3 4.13.3.0 proof: x <= 0 entails x < 1.
+        String proof = """
+            ((set-logic ALL)
+            (proof
+            (let (($x37 (>= x 1.0)))
+            (let (($x31 (<= 1.0 x)))
+            (let ((@x34 (rewrite (= (< x 1.0) (not $x31)))))
+            (let ((@x55 (trans (monotonicity @x34 (= (not (< x 1.0)) (not (not $x31)))) (rewrite (= (not (not $x31)) $x31)) (= (not (< x 1.0)) $x31))))
+            (let (($x28 (< x 1.0)))
+            (let (($x29 (not $x28)))
+            (let ((@x30 (asserted $x29)))
+            (let (($x25 (<= x 0.0)))
+            (let ((@x26 (asserted $x25)))
+            (unit-resolution ((_ th-lemma arith farkas 1 1) (or (not $x25) (not $x37))) @x26 (mp (mp @x30 @x55 $x31) (rewrite (= $x31 $x37)) $x37) false))))))))))))
+            """;
+        var strict = SolverIr.Relation.LESS_THAN;
+        var valid = orderStatement("x", "1", "x = 0", strict);
+        assertTrue(Z3EqualityProofReplay.verifies(valid, proof));
+        for (String invalid : List.of(
+                proof.replace("farkas 1 1", "farkas 1 2"),
+                proof.replace("farkas 1 1", "farkas 1 -1"),
+                proof.replace("farkas 1 1", "farkas 0 1"),
+                proof.replace("farkas 1 1", "farkas 1"),
+                proof.replace("farkas 1 1", "farkas 1 1 1"),
+                proof.replace("(or (not $x25) (not $x37))", "(or (not $x25) $x37)"),
+                proof.replace("(or (not $x25) (not $x37))", "(or (not $x25) (not $x37) $x25)"),
+                proof.replace("@x26 (mp (mp @x30", "@x30 (mp (mp @x30"))) {
+            assertFalse(Z3EqualityProofReplay.verifies(valid, invalid));
+        }
+        assertFalse(Z3EqualityProofReplay.verifies(
+            orderStatement("x", "0", "x = 0", strict), proof.replace("1.0", "0.0")));
+        assertFalse(Z3EqualityProofReplay.verifies(
+            farkasStatement(statement("x", "1", "x = 0", "y = 0"), strict), proof));
+    }
+
+    @Test
+    void farkasClauseSupportsSignedComplementsButCannotAssertItsOwnLiterals() {
+        var nonStrict = SolverIr.Relation.LESS_OR_EQUAL;
+        var valid = orderStatement("x", "1", "x = 0", nonStrict);
+        String clause = "((_ th-lemma arith farkas 1 -1) (or (not (<= x 0.0)) (<= x 1.0)))";
+        String proof = wrap("(unit-resolution " + clause
+            + " (asserted (<= x 0.0)) (asserted (not (<= x 1.0))) false)");
+        assertTrue(Z3EqualityProofReplay.verifies(valid, proof));
+        assertFalse(Z3EqualityProofReplay.verifies(valid, wrap(clause)));
+        assertFalse(Z3EqualityProofReplay.verifies(valid, proof.replace("farkas 1 -1", "farkas -1 1")));
+        assertFalse(Z3EqualityProofReplay.verifies(valid, proof.replace("farkas 1 -1", "farkas 1 -2")));
+        assertFalse(Z3EqualityProofReplay.verifies(valid,
+            proof.replace("(asserted (<= x 0.0))", "(asserted (not (<= x 1.0)))")));
+    }
+
     private static Obligation farkasStatement(SolverIr.Relation goalRelation) {
         return farkasStatement(statement("x", "z", "x = y", "y = z"), goalRelation);
     }
