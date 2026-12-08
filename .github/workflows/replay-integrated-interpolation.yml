@@ -1,0 +1,33 @@
+name: Verify the integrated interpolation reference
+on:
+  push:
+    branches:
+      - qualify/dispatch-research-1544-1545
+    paths:
+      - .github/workflows/replay-integrated-interpolation.yml
+      - .github/verification/replay-integrated-interpolation.py
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    name: Replay original and accepted interpolation reports
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Fetch the immutable source and previously verified reports
+        run: git fetch --no-tags --depth=1 origin 3526c0aa14e31b10d5e11e975f2d024c85d51008 4f8cdbc6bab66f48076674fc64abd957daabde4e
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: carstenartur/ai-knowledge-extractor
+          ref: b409bed957c31d63ce7b6ef37205890f0f0ebd9a
+          path: verify-extractor
+          persist-credentials: false
+      - name: Verify native reports and unchanged policy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/verification/replay-integrated-interpolation.py
