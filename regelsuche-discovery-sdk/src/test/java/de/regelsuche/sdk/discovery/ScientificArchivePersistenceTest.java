@@ -35,6 +35,8 @@ public class ScientificArchivePersistenceTest {
         var negativeZero = new EquationModel("literal", "-0.0", 1, 0, ScientificFormula.literal(-0.0));
         var archive = new ScientificLawArchive(List.of(entry, new ScientificLawArchive.Entry("signed-zero", units, negativeZero)));
         var bytes = RegelsucheDiscovery.encodeLawArchive(archive);
+        var archiveStudy = ScientificArchiveStudy.acquire(7187, "mixed", true).archiveQuery().orElseThrow().archive();
+        Files.write(temp.resolve("mixed.rsl"), RegelsucheDiscovery.encodeLawArchive(archiveStudy));
         var document = temp.resolve("saved.rsl");
         Files.write(document, bytes);
         var log = temp.resolve("child.log");
@@ -88,6 +90,31 @@ public class ScientificArchivePersistenceTest {
             throw new AssertionError("lost negative zero");
         }
         Files.write(input.resolveSibling("round-trip.rsl"), RegelsucheDiscovery.encodeLawArchive(archive));
+        verifyLearnedSources(input.resolveSibling("mixed.rsl"));
+    }
+
+    private static void verifyLearnedSources(Path document) throws Exception {
+        var archive = RegelsucheDiscovery.decodeLawArchive(Files.readAllBytes(document));
+        if (archive.entries().size() != 3) throw new AssertionError("missing source");
+        var units = List.of(new ScientificLawArchive.Unit("measurement", 2, 1),
+                new ScientificLawArchive.Unit("measurement", .2, -3), ScientificLawArchive.Unit.ANONYMOUS,
+                new ScientificLawArchive.Unit("measurement", 4, .25));
+        var options = EquationSearchOptions.standard().withTransferArchive(new ScientificLawArchive.Query(archive, units, 24, 4));
+        var points = new SplittableRandom(18491);
+        var x = new double[128][4];
+        for (var row : x) for (int j = 0; j < row.length; j++) row[j] = points.nextDouble(-1, 1);
+        var y = Arrays.stream(x).mapToDouble(ScientificArchivePersistenceTest::response).toArray();
+        var winner = RegelsucheDiscovery.discoverEquationsWithOptions(x, y, options).best().orElseThrow().model();
+        if (!winner.family().startsWith("archive/run-0/")) throw new AssertionError("wrong source: " + winner.family());
+        for (int i = 0; i < 256; i++) {
+            double[] fresh = points.doubles(4, -2.4, 2.4).toArray();
+            if (!(Math.abs(winner.predict(fresh) - response(fresh)) <= 1e-9)) throw new AssertionError("transfer failed");
+        }
+    }
+
+    private static double response(double[] row) {
+        double law = ScientificArchiveStudy.source(7187, 0, 4 * row[3] + .25, 2 * row[0] + 1, .2 * row[1] - 3);
+        return Math.sin(law);
     }
 
     @Test

@@ -35,7 +35,7 @@ public final class ScientificArchiveStudy {
         return x;
     }
 
-    private static EquationSearchOptions acquire(int seed, String arm, boolean changed) {
+    static EquationSearchOptions acquire(int seed, String arm, boolean changed) {
         if (arm.equals("cold")) return OPTIONS;
         if (!arm.equals("mixed") && !arm.equals("irrelevant")) throw new IllegalArgumentException("unknown arm");
         var entries = new ArrayList<ScientificLawArchive.Entry>();
