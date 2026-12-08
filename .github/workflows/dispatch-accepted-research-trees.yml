@@ -1,0 +1,28 @@
+name: Dispatch the accepted shifted-strip research trees
+on:
+  push:
+    branches:
+      - qualify/dispatch-research-1544-1545
+    paths:
+      - .github/workflows/dispatch-accepted-research-trees.yml
+permissions: {}
+jobs:
+  dispatch:
+    if: github.repository == 'carstenartur/Regelsuche'
+    name: Run the existing CI workflow for both verified research heads
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Verify immutable heads and request native CI for the original branches
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          original=carstenartur/Regelsuche
+          test "$(gh api "repos/$original/git/ref/heads/research/odd-partition-width-proofs" --jq .object.sha)" = "4f8cdbc6bab66f48076674fc64abd957daabde4e"
+          test "$(gh api "repos/$original/git/ref/heads/research/shifted-strip-minimal-order-paper" --jq .object.sha)" = "67207d286c2746a04591d24b6db3e5a7437ed526"
+          gh api --method POST "repos/$original/actions/workflows/gradle.yml/dispatches" -f ref=research/odd-partition-width-proofs
+          gh api --method POST "repos/$original/actions/workflows/gradle.yml/dispatches" -f ref=research/shifted-strip-minimal-order-paper
