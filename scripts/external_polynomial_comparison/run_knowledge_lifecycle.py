@@ -17,7 +17,7 @@ import time
 from .polynomial import parse, polynomial
 from .run import canonical
 from .run_recurrence_knowledge import ReceiptSession
-from .run_schema import CPU_SCOPE, _file_inventory, _java_provenance, snapshot_runtime, source_provenance, verify_runtime
+from .run_schema import CPU_SCOPE, _file_inventory, _java_provenance, snapshot_runtime, lifecycle_source_provenance, verify_runtime
 
 PROTOCOL = 'config/benchmarks/knowledge-lifecycle-improvement-v1.json'
 PROTOCOL_HASH = 'e36bf231ea8c8005078df94ea7c99d2326b6f3299fadd910eccb346322ccc4c2'
@@ -403,7 +403,7 @@ def verify(output):
 
 
 def execute(args):
-    p=load_protocol(args.protocol);output=args.output.resolve();provenance=source_provenance(Path.cwd())
+    p=load_protocol(args.protocol);output=args.output.resolve();provenance=lifecycle_source_provenance(Path.cwd())
     output.mkdir(parents=True,exist_ok=False);(output/'protocol.json').write_bytes(args.protocol.read_bytes())
     runtime=snapshot_runtime(args.classpath.read_text().strip(),output);python=snapshot_python(output)
     java=['java',*p['javaOptions'],'-cp',os.pathsep.join(str(output/x) for x in runtime['classpathEntries']),JAVA_WORKER]
