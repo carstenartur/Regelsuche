@@ -20,11 +20,11 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ShiftedStripDiscoveryTest {
     @Test void matchesLiteralFillingsBeforeAndAfterRowCompletions() {
-        for (int rows = 1; rows <= 7; rows++) {
+        for (int rows = 1; rows <= 9; rows++) {
             for (int width = 1; width <= 10; width++) {
                 BigInteger expected = literal(rows, width);
                 assertEquals(expected, RegelsucheDiscovery.countShiftedStripTableaux(rows, width));
-                if (rows >= 6) {
+                if (rows == 6 || rows == 7) {
                     assertEquals(expected, RegelsucheDiscovery.countShiftedStripTableauxBySingleSum(rows, width));
                 }
                 if (rows == 6) {
@@ -33,8 +33,8 @@ class ShiftedStripDiscoveryTest {
                 }
                 for (int prime : List.of(101, 1_000_000_007, Integer.MAX_VALUE)) {
                     int residue = expected.mod(BigInteger.valueOf(prime)).intValueExact();
-                    assertEquals(residue, ShiftedStripTableaux.residues(rows, width, prime)[rows]);
-                    if (rows >= 6) {
+                    assertEquals(residue, RegelsucheDiscovery.shiftedStripTableauxResidues(rows, width, prime)[rows]);
+                    if (rows == 6 || rows == 7) {
                         assertEquals(residue, RegelsucheDiscovery.shiftedStripTableauxSingleSumResidue(rows, width, prime));
                     }
                     if (rows == 6) {
@@ -46,9 +46,11 @@ class ShiftedStripDiscoveryTest {
         assertThrows(IllegalArgumentException.class, () -> ShiftedStripTableaux.singleSumResidue(7, 10, 79));
         assertThrows(IllegalArgumentException.class, () -> ShiftedStripTableaux.singleSumResidue(5, 1, 101));
         assertThrows(IllegalArgumentException.class, () -> ShiftedStripTableaux.countBySingleSum(8, 1));
+        assertThrows(IllegalArgumentException.class, () -> RegelsucheDiscovery.shiftedStripTableauxResidues(8, 10, 89));
+        assertThrows(IllegalArgumentException.class, () -> RegelsucheDiscovery.shiftedStripTableauxResidues(9, 10, 97));
         assertThrows(IllegalArgumentException.class, () -> ShiftedStripTableaux.residues(6, 10, 79));
         assertThrows(IllegalArgumentException.class, () -> ShiftedStripTableaux.residues(6, 10, 121));
-        assertThrows(IllegalArgumentException.class, () -> ShiftedStripTableaux.count(8, 2));
+        assertThrows(IllegalArgumentException.class, () -> ShiftedStripTableaux.count(10, 2));
         assertThrows(IllegalArgumentException.class, () -> ShiftedStripTableaux.singleSumResidue(10, 79));
         assertThrows(IllegalArgumentException.class, () -> ShiftedStripTableaux.singleSumResidue(10, 121));
         assertThrows(IllegalArgumentException.class, () -> ShiftedStripTableaux.countSixBySingleSum(0));

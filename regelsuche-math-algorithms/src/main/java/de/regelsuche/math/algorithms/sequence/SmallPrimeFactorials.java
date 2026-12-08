@@ -8,8 +8,12 @@ final class SmallPrimeFactorials {
     private final int[] inverses;
 
     SmallPrimeFactorials(int width, int prime) {
+        this(width, prime, 8);
+    }
+
+    SmallPrimeFactorials(int width, int prime, int multiple) {
         this.prime = prime;
-        int size = 8 * width + 1;
+        int size = multiple * width + 1;
         factorials = new int[size];
         inverseFactorials = new int[size];
         inverses = new int[size];
