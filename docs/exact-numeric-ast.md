@@ -75,6 +75,9 @@ zweier Ganzzahlliterale dar.
   die Definitionsbedingungen ihrer Zwischenausdrücke.
   Endliche Stichproben tragen gesonderte Ergebnisse (`SAMPLE_AGREEMENT` und
   `SAMPLE_DISAGREEMENT`). Der Discovery-Pfad hält sie als Beobachtungen fest.
+  Die Regelprüfung übernimmt diese beiden Stichprobenergebnisse auch bei
+  unbedingten Umformungen. `allValidated` verlangt für jede Umformung eine
+  bestätigte Gleichheit. Fehlt eine auswertbare Formel, meldet die Prüfung `UNKNOWN`.
   Reelle Gegenbeispielproben prüfen die angegebenen Prämissen rational.
   Die Matrixprobe setzt keine Prämissen voraus und bleibt bei Produkten
   innerhalb des exakt darstellbaren Ganzzahlbereichs.
