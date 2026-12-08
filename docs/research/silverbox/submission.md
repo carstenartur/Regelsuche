@@ -11,10 +11,12 @@ The Regelsuche discovery SDK selects and refits a polynomial feedback model on t
 | Model implementation commit | `d11599a2e5422d0ca4616077a4cd21b2aab64a46` |
 | Benchmark system | Silverbox |
 | Free-run test RMSE in mV | [0.247; 0.326; 0.252] (multisine, full arrow, arrow without extrapolation) |
-| Approximate training time | Select the form interval containing the measured **feedback selection and refit** time in the qualification log. |
-| Training platform | Use the CPU, RAM and Java version recorded by the same run in `training-platform.txt`. |
+| Approximate training time | 1–60 sec. Feedback model selection and refit took 1.595 s. |
+| Training platform | Ubuntu 24.04 x86-64, Intel Xeon 6975P-C, 15.33 GiB RAM (16,078,388 kB reported by Linux), Temurin OpenJDK 25.0.5.1. CPU training. |
 | White- to black-box rating | 6 of 10 (proposed self-assessment). Duffing physics motivates the model family. The data determine lag orders, polynomial degree, coefficients and whether the instantaneous cubic is used. |
 | Author remarks | Training and validation use the provided 65,062-sample training split. The first 48,000 samples fit candidates. The validation tail selects the smallest model within 5% of the best validation RMSE. The selected 20-coefficient model is refitted on all training samples. Free-run scoring excludes the 50-sample initialization window for each official test. |
+
+The [recorded qualification](https://github.com/carstenartur/Regelsuche/actions/runs/48171529218/job/147850487804) reproduced RMSE values of 0.246541318532729, 0.326364950644111 and 0.251528075848501 mV. Its linear control scored 6.973, 14.389 and 6.630 mV. Both training times exclude Maven startup, data preparation and test simulation.
 
 The organizer also requests a contact email and states that submitted details may be published after review. The address is supplied directly on the form by the submitter. The result is subject to curation. [Submission form](https://forms.gle/1FNGkpZ5X7kf6ibw7) · [Results reporting](https://www.nonlinearbenchmark.org/results-reporting)
 
