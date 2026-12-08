@@ -10,6 +10,37 @@ class FiniteFactorKnowledgeTest {
     private static final String TARGET = "pair(a*(x+y),b*(x+y))";
     private static final AssumptionSignature CONTEXT = AssumptionSignature.ofExpressions(List.of("x != 0"));
 
+    @Test void exactTableKeysAndRestoredArchivesRequireTheActualGroupedEdges() throws Exception {
+        var empty = AssumptionSignature.ofExpressions(List.of());
+        var plan = new FiniteFactorKnowledge.Plan(List.of("a+(b+c)", "(a+b)+c"), empty, 0, 2, 0);
+        var zero = new FiniteFactorKnowledge.QueryBudget(0, 10, 0);
+        assertEquals(List.of("a + (b + c)", "a + b + c"), plan.seeds());
+        var separate = FiniteFactorKnowledge.generate(plan);
+        assertEquals(FiniteFactorKnowledge.Status.NO_PATH_IN_TABLE_WITHIN_QUERY_DEPTH,
+            separate.lookup("a+(b+c)", "(a+b)+c", empty, zero).status());
+        assertEquals(FiniteFactorKnowledge.Status.REACHED, separate.lookup("a+(b+c)", "a + (b+c)", empty, zero).status());
+        var table = FiniteFactorKnowledge.generate(new FiniteFactorKnowledge.Plan(List.of("x+a*(b+c)"), empty, 1, 16, 100));
+        var rebuilt = FiniteFactorKnowledge.restore(table.toCanonicalJson());
+        var one = new FiniteFactorKnowledge.QueryBudget(1, 30, 30);
+        assertTrue(rebuilt.restoration().calls() > 0);
+        var hit = rebuilt.lookup("x+a*(b+c)", "x+(a*b+a*c)", empty, one);
+        assertEquals(FiniteFactorKnowledge.Status.REACHED, hit.status());
+        assertTrue(new ReversibleFactorSearch().replays("x+a*(b+c)", "x+(a*b+a*c)", empty, hit.witness()));
+        assertEquals(FiniteFactorKnowledge.Status.NOT_IN_TABLE, rebuilt.lookup("x+a*(b+c)", "x+a*b+a*c", empty, one).status());
+        assertEquals(FiniteFactorKnowledge.Status.OUTSIDE_LANGUAGE, rebuilt.lookup("x+a*b+a*c", "x+a*(b+c)", empty, one).status());
+
+        // Captured with the previous public v1 generator. The compatible table still rebuilds byte for byte.
+        var compatible = FiniteFactorKnowledge.generate(new FiniteFactorKnowledge.Plan(List.of("a*(b+c)"), empty, 1, 16, 100));
+        assertEquals("sha256:2baefe12d33e1a749d3adf733e3e3b3917de69c7d7fca7efa8e8600daacd8edd", compatible.contentHash());
+        assertTrue(FiniteFactorKnowledge.restore(compatible.toCanonicalJson()).restoration().calls() > 0);
+        try (var old = getClass().getResourceAsStream("/reachability/legacy-lossy-factor-table.json")) {
+            assertNotNull(old);
+            String archive = new String(old.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            var mismatch = assertThrows(IllegalArgumentException.class, () -> FiniteFactorKnowledge.restore(archive));
+            assertEquals("independent table reconstruction differs", mismatch.getMessage());
+        }
+    }
+
     @Test void aPersistedFiniteTableIsRebuiltAndEveryQueryReplaysItsActualPrimitives() {
         var plan = new FiniteFactorKnowledge.Plan(List.of(SOURCE), CONTEXT, 3, 128, 10000);
         var table = FiniteFactorKnowledge.generate(plan);

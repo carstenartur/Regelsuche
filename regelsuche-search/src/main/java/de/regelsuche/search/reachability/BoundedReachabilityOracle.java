@@ -21,6 +21,7 @@ import java.util.Optional;
 import java.util.PriorityQueue;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.function.UnaryOperator;
 
 /**
  * Complete target-aware reachability diagnostic for one explicitly bounded
@@ -36,6 +37,17 @@ import java.util.TreeSet;
 public final class BoundedReachabilityOracle {
     public static final String ORACLE_ID =
         "regelsuche.bounded-reachability-oracle/v1";
+
+    private final UnaryOperator<String> normalizeTerm;
+
+    public BoundedReachabilityOracle() {
+        this(expression -> ExpressionFormatter.format(new ExpressionParser().parseTerm(expression)));
+    }
+
+    /** Uses one fragment's state identity for the endpoints and every generated edge. */
+    BoundedReachabilityOracle(UnaryOperator<String> normalizeTerm) {
+        this.normalizeTerm = Objects.requireNonNull(normalizeTerm);
+    }
 
     /**
      * Enumerates the declared closure and retains a shortest primitive witness.
@@ -94,27 +106,25 @@ public final class BoundedReachabilityOracle {
         return (long) currentWork + primitiveStepCount;
     }
 
-    private static String normalizeInput(String expression, String field) {
+    private String normalizeInput(String expression, String field) {
         if (expression == null || expression.isBlank()) {
             throw new IllegalArgumentException(field + " must not be blank");
         }
         try {
-            return ExpressionFormatter.format(
-                new ExpressionParser().parseTerm(expression));
+            return normalizeTerm.apply(expression);
         } catch (IllegalArgumentException exception) {
             throw new IllegalArgumentException(
                 field + " is not a supported term", exception);
         }
     }
 
-    private static String normalizeGenerated(String expression) {
+    private String normalizeGenerated(String expression) {
         if (expression == null || expression.isBlank()) {
             throw new IllegalStateException(
                 "transformation produced a blank expression");
         }
         try {
-            return ExpressionFormatter.format(
-                new ExpressionParser().parseTerm(expression));
+            return normalizeTerm.apply(expression);
         } catch (IllegalArgumentException exception) {
             throw new IllegalStateException(
                 "transformation produced an unparsable expression",
