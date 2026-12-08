@@ -1684,6 +1684,15 @@ Der [Replay-Vergleich](franel-binomial-powers.md#aufwand-der-zertifikatsprüfung
 - [`RecurrenceFactorization.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/RecurrenceFactorization.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/RecurrenceFactorization.java | public final class RecurrenceFactorization { -->
 - [`ShiftedStripDiscoveryTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ShiftedStripDiscoveryTest.java#L21) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ShiftedStripDiscoveryTest.java | class ShiftedStripDiscoveryTest { -->
 
+## Sieben feste Zeilen bei wachsender Breite
+
+- **Hypothese.** Der modulare Suchlauf kann auch bei sieben festen Zeilen eine konkrete Breitenrekurrenz finden.
+- **Umsetzungsstand.** Der Mathematikkern berechnet die dritte Windung mit einer quadratischen Paarsumme und rekonstruiert größere Operatoren. Das bestehende Discovery-SDK stellt beide Funktionen bereit.
+- **Befund.** Ein Kandidat der Ordnung fünf und des Grades 94 stimmt an 30 zurückgehaltenen Breiten in 32 Primkörpern mit der Zählformel überein. An den zusätzlichen Breiten 701 und 1009 liefern auch die direkte dreifache Summe und zwei weitere Primkörper dieselben Werte. Die Gegenrechnung der ganzen Zahl an Breite 401 erfasst 2.303 Stellen. [Suchbereiche, Vergleich, Koeffizienten und Reproduktion](shifted-strip-width/seven-rows.md)
+- **Unabhängige Zählquelle.** Eine symbolisch aus dem Pfaffian hergeleitete Einsumme kostet je Primkörper linear viele Operationen in der Breite. Bei Breite 1024 brauchte sie im lokalen Messlauf 2,210 ms, die bisherige Windungssumme 205,768 ms. Bei Breite 4093 stimmen alle 24.119 Ziffern mit der Rekurrenzfortsetzung überein. [Herleitung, Rohwerte und Maven-Reproduktion](shifted-strip-width/seven-pfaffian-source.md)
+- **Operatorstruktur.** Für die durch den gefundenen Operator und seine Startwerte definierte Folge sind Ordnung fünf und Grad 94 bei dieser Ordnung minimal. Die Summe zweier Nachbarwerte dieser Folge lässt sich für jede Breite durch vier Werte der bewiesenen Sechs-Zeilen-Folge ausdrücken. [Faktoren, Polynome und exakter Prüfer](shifted-strip-width/seven-structure.md)
+- **Folgerung.** Für die tatsächlich gezählten Sieben-Zeilen-Tableaux sind Ordnung fünf und, bei dieser Ordnung, Grad 94 für alle positiven Breiten bewiesen minimal. Der symbolische Vergleich der beiden Pfaffianquellen eliminiert den Summationsindex und lässt jeden festen Momentenkoeffizienten identisch verschwinden. Breiten 1 bis 256 werden als vollständige ganze Zahlen geprüft. [Quellenbeweis, Anfangsfenster und Reproduktion](shifted-strip-width/seven-rows.md)
+
 ## Folgen und Formelfamilien mit OEIS und DLMF vergleichen
 
 - **Hypothese.** Eine im Index und Parameter polynomiale Rekurrenz kann neue Werte unterschiedlicher externer Familien mit identischem Suchverfahren exakt vorhersagen.
