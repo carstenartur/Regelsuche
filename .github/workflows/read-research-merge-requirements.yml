@@ -42,13 +42,11 @@ jobs:
           effective=api("EFFECTIVE_REF",["graphql","-f","query="+effective_query],required=True)
           assert effective["data"]["repository"]["ref"]["refUpdateRule"]["requiredApprovingReviewCount"]==1
           q="""query($n:Int!){repository(owner:"carstenartur",name:"Regelsuche"){pullRequest(number:$n){number url state baseRefName baseRefOid headRefOid isDraft mergeable mergeStateStatus reviewDecision potentialMergeCommit{oid tree{oid}} commits(last:1){nodes{commit{oid statusCheckRollup{state}}}} latestReviews(first:100){nodes{state} pageInfo{hasNextPage}} reviewThreads(first:100){nodes{isResolved} pageInfo{hasNextPage}}}}}"""
-          for number in (1553,):
+          for number in (1542,):
               loaded=api("MERGE_DATA_"+str(number),["graphql","-f","query="+q,"-F","n="+str(number)],required=True)
               pr=loaded["data"]["repository"]["pullRequest"]; head=pr["headRefOid"]
               if number==1542:
-                  assert (head,pr["baseRefOid"],pr["baseRefName"],pr["potentialMergeCommit"]["tree"]["oid"])==("ca7589294c512aa059cad8cdd4882c3bf12a5c78","d4525b9ced592740468498b607736e90e36ab897","main","c948a1a8cd0ff18678cbfeffd56c1985c39d1bd8")
-              if number==1553:
-                  assert (head,pr["baseRefOid"],pr["baseRefName"],pr["potentialMergeCommit"]["tree"]["oid"])==("024a4895e4aa15c06728b84891d18a0b93a6f865","d4525b9ced592740468498b607736e90e36ab897","main","acb2bdc2d28438d3440892c93e7964e711570703")
+                  assert (head,pr["baseRefOid"],pr["baseRefName"],pr["potentialMergeCommit"]["tree"]["oid"])==("ce127d230741a2d0ffeff8f61d3d081ac19b270c","ea65fc3e6fcd5bcca39d92cf174763fddf24a5a8","main","81678165478bb8acc16c6a3d12be843e02fe293b")
               assert pr["commits"]["nodes"][0]["commit"]["statusCheckRollup"]["state"]=="SUCCESS"
               assert pr["reviewDecision"]=="REVIEW_REQUIRED" and pr["state"]=="OPEN" and pr["mergeStateStatus"]=="BLOCKED"
               assert not pr["reviewThreads"]["pageInfo"]["hasNextPage"] and not pr["latestReviews"]["pageInfo"]["hasNextPage"]
