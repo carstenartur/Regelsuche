@@ -36,6 +36,7 @@ class SilverboxStudyTest {
                 "profile\toutputLags\tinputLag\tdegree\timplicit\tcoefficients\tvalidation_mV"
                     + "\tmultisine_mV\tarrow_full_mV\tarrow_no_extrap_mV\tcoefficients_V");
         for (boolean linear : List.of(true, false)) {
+            long start = System.nanoTime();
             var result =
                     RegelsucheDiscovery.discoverFeedbackLaw(
                                     Arrays.copyOfRange(u, 40650, 105712),
@@ -45,6 +46,11 @@ class SilverboxStudyTest {
                                     menu(linear),
                                     0.05)
                             .orElseThrow();
+            System.out.printf(
+                    java.util.Locale.ROOT,
+                    "Silverbox %s selection and refit: %.3f s%n",
+                    linear ? "linear" : "feedback",
+                    (System.nanoTime() - start) / 1e9);
             var model = result.refitted();
             var shape = model.shape();
             double arrow = score(model, u, y, 100, 40575);
