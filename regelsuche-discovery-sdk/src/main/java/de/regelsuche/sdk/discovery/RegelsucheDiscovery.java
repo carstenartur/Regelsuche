@@ -11,6 +11,9 @@ import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
 import de.regelsuche.math.algorithms.scientific.EquationSearchResult;
 import de.regelsuche.math.algorithms.scientific.ConditionedWaveform;
 import de.regelsuche.math.algorithms.scientific.FrequencyLawResult;
+import de.regelsuche.math.algorithms.scientific.PolynomialFeedback;
+import de.regelsuche.math.algorithms.scientific.OscillatorBalance;
+import de.regelsuche.math.algorithms.scientific.SinusoidalExcitation;
 import de.regelsuche.math.algorithms.sequence.BinomialPowerIdentities;
 import de.regelsuche.math.algorithms.sequence.BinomialPowerReplay;
 import de.regelsuche.math.algorithms.sequence.ModularRecurrenceLift;
@@ -176,6 +179,31 @@ public final class RegelsucheDiscovery {
      */
     public static EquationSearchResult discoverEquations(double[][] measurements, double[] targets) {
         return ScientificEquationDiscovery.discover(measurements, targets);
+    }
+
+    /** Selects an input/output feedback equation using a chronological training-only validation block. */
+    public static Optional<PolynomialFeedback.Selection> discoverFeedbackLaw(double[] inputs, double[] outputs,
+            int split, int warmup, List<PolynomialFeedback.Shape> candidates, double relativeTolerance) {
+        return PolynomialFeedback.select(inputs, outputs, split, warmup, candidates, relativeTolerance);
+    }
+
+    /** Fits an implicit harmonic balance from whole measured periods without numerical differentiation. */
+    public static Optional<OscillatorBalance.Law> discoverOscillatorLaw(List<OscillatorBalance.Period> periods,
+            boolean cubic, boolean includeThird) {
+        return OscillatorBalance.fit(periods, cubic, includeThird);
+    }
+
+    /** Predicts the next experiment from an explicit state with no measured output feedback. */
+    public static Optional<SinusoidalExcitation.Response> predictOscillator(OscillatorBalance.Law law,
+            SinusoidalExcitation.Drive drive, SinusoidalExcitation.State initial) {
+        return SinusoidalExcitation.predict(law, drive, initial);
+    }
+
+    /** Selects one attainable drive whose final-period amplitudes separate two proposed oscillators. */
+    public static Optional<SinusoidalExcitation.Choice> planOscillatorMeasurement(OscillatorBalance.Law first,
+            OscillatorBalance.Law second, List<SinusoidalExcitation.Drive> menu, SinusoidalExcitation.State initial,
+            double absoluteError) {
+        return SinusoidalExcitation.distinguish(first, second, menu, initial, absoluteError);
     }
 
     /** Searches with whole-series training holdouts. At least three distinct series are required. */

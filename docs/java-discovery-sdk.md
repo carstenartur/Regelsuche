@@ -464,6 +464,10 @@ var verbleibend = vorschlag.map(plan -> plan.compatibleWith(gemessenerWert));
 
 `validateOnBlocks(xNeu, yNeu, blockIds)` wertet die schon angepassten Formeln auf zusätzlich erhobenen Beobachtungen aus. Ein Block kann eine Versuchsbedingung, eine vollständige Messreihe oder ein späteres Zeitintervall sein. `BlockValidation.selectIncludingDiscovery(...)` berücksichtigt bei der Auswahl auch die vorherige interne Validierung. Für eine unabhängige Leistungsangabe sind anschließend weitere zurückgehaltene Beobachtungen erforderlich. [Mehrfrequenzversuche, Modellwahl und Vergleich mit PySR](research/joint-spectral-discovery.md)
 
+### Erzwungene Schwingungen frei simulieren
+
+`RegelsucheDiscovery.discoverFeedbackLaw` passt aus Eingang und Ausgang ein zeitdiskretes Modell an und prüft mögliche Formen auf einem zurückgehaltenen Trainingsabschnitt. Nach der Initialisierung benötigt `Model.simulate` nur den weiteren Eingang. Für periodische Versuche liefert `discoverOscillatorLaw` die Koeffizienten einer kontinuierlichen Bewegungsgleichung aus Grundton und optional dritter Harmonischer. `predictOscillator` simuliert eine Anregung aus dem vorigen Endzustand. `planOscillatorMeasurement` wählt bei angegebenem Fehlerbudget eine trennende Anregung aus einem erreichbaren Menü. [Silverbox-Messreihe, Resonanzdurchläufe und reproduzierbarer SDK-Aufruf](research/silverbox/README.md)
+
 ### Gekoppelte Messgrößen und implizite Potenzbeziehungen
 
 Der wissenschaftliche Suchkern kann die Beschleunigung als Funktion von Ort und Geschwindigkeit oder eine andere Antwort aus mehreren Messgrößen schätzen. Die Spaltenreihenfolge legt die Bedeutung von `x0`, `x1` usw. fest. Jede Zeile von `x` enthält eine Beobachtung, `y` die zugehörigen Zielwerte.
