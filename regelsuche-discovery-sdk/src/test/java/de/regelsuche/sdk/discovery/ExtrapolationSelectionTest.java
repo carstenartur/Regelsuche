@@ -68,6 +68,32 @@ class ExtrapolationSelectionTest {
         assertEquals(33, screened.extrapolationPrediction().orElseThrow().model().predict(new double[]{15}), 1e-8);
     }
 
+    @Test
+    void preservesLawsOnOneSidedInputsInTheSdkStressTest() {
+        var laws = List.<java.util.function.DoubleUnaryOperator>of(Math::log, Math::sqrt, x -> 1 / x,
+                x -> x * x, x -> Math.sin(1.7 * x), x -> Math.exp(2 * x));
+        var options = EquationSearchOptions.broadSearch().withJointCoordinatePairs().withExtrapolationSelection();
+        for (var law : laws) {
+            for (int seed : new int[]{41871, 99173}) {
+                var random = new java.util.Random(seed);
+                double[][] x = new double[64][1];
+                double[] y = new double[x.length];
+                for (int i = 0; i < x.length; i++) {
+                    x[i][0] = 1 + 4 * random.nextDouble();
+                    y[i] = law.applyAsDouble(x[i][0]);
+                }
+                var result = RegelsucheDiscovery.discoverEquationsWithOptions(x, y, options);
+                var model = result.extrapolationPrediction().orElseThrow().model();
+                for (int i = 0; i < 129; i++) {
+                    double next = 5 + (i + 0.5) * 2 / 129;
+                    double target = law.applyAsDouble(next);
+                    assertEquals(target, model.predict(new double[]{next}), 1e-6 * Math.max(1, Math.abs(target)),
+                            model.expression());
+                }
+            }
+        }
+    }
+
     private static RankedEquation candidate(String expression, ToDoubleFunction<double[]> evaluator) {
         return new RankedEquation(new EquationModel("control", expression, 1, evaluator), 0, 0, 0);
     }

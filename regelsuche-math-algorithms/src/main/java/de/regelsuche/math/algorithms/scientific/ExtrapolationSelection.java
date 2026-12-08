@@ -26,8 +26,15 @@ final class ExtrapolationSelection {
         }
         for (int j = 0; j < lower.length; j++) {
             double halfSpan = upper[j] * 0.5 - lower[j] * 0.5;
-            lower[j] = Math.max(-Double.MAX_VALUE, lower[j] - halfSpan);
-            upper[j] = Math.min(Double.MAX_VALUE, upper[j] + halfSpan);
+            double low = lower[j];
+            double high = upper[j];
+            double left = Math.max(-Double.MAX_VALUE, low - halfSpan);
+            double right = Math.min(Double.MAX_VALUE, high + halfSpan);
+            // Without a supplied physical domain, do not introduce a new sign for an observed input.
+            if (low >= 0 && left <= 0) left = low == 0 ? 0 : Math.max(Double.MIN_VALUE, low * 0.5);
+            if (high <= 0 && right >= 0) right = high == 0 ? 0 : Math.min(-Double.MIN_VALUE, high * 0.5);
+            lower[j] = left;
+            upper[j] = right;
         }
         var random = new Random(41871);
         var probes = new double[PROBE_COUNT][lower.length];
