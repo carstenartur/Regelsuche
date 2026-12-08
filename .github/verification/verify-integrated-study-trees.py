@@ -56,3 +56,15 @@ for older,newer,olderbase,newbase in zip(oldheads,newheads,[main,a,b],[validatio
  assert diff(ls(newbase),right)==paths and not four&paths
  assert all(left.get(f)==right.get(f) for f in paths)
 print(json.dumps({"validation_main":validation,"validation_paths":len(four),"interpolation_scientific_paths":len(sc),"width_scientific_paths":len([p for p in newproof if not evidence(p)]),"paper_paths":len(paper),"trees":newtrees},sort_keys=True))
+
+newmain="1f25db249eabf36ff880089037759a0900156fca"
+updatedheads=["fb44fd8b5d3240f7ff2fbdb07da70b51df3aee1f","eafdffb814083b5113e33a0a0ef09e38f08b2008","50816386483722a40b57997824d9f6125dfccce6"]
+updatedtrees=["41738c6e8f79033b0d11c1bccb13c47558a1fe58","361400b32af8e7f34a4e22dca875904873b789ea","71c299089b2fc5847cd9ea5fc064f9ca90d5f38b"]
+changes=diff(ls(validation),ls(newmain));assert len(changes)==41
+assert ".github/workflows/gradle.yml" in changes and "scripts/verify-solver-ir-evidence.py" in changes
+for oldhead,newhead,newtree,oldbase,newbase in zip(newheads,updatedheads,updatedtrees,[validation,*newheads[:2]],[newmain,*updatedheads[:2]]):
+ assert tree(newhead)==newtree and g("merge-tree","--write-tree",newmain,oldhead).decode().strip()==newtree
+ before,after,mainpaths=ls(oldhead),ls(newhead),ls(newmain); scientific=diff(ls(oldbase),before)
+ assert diff(before,after)==changes and not changes&scientific and diff(ls(newbase),after)==scientific
+ assert all(mainpaths.get(f)==after.get(f) for f in changes) and all(before.get(f)==after.get(f) for f in scientific)
+print(json.dumps({"merged_main":newmain,"merged_main_paths":len(changes),"research_paths_including_evidence":[len(diff(ls(old),ls(new))) for old,new in zip([newmain,*updatedheads[:2]],updatedheads)],"exact_native_trees":updatedtrees},sort_keys=True))

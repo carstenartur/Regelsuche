@@ -22,7 +22,7 @@ jobs:
         run: |
           set -euo pipefail
           original=carstenartur/Regelsuche
-          test "$(gh api "repos/$original/git/ref/heads/research/odd-partition-width-proofs" --jq .object.sha)" = "47da16e34873612b399b508aa7701b1c5fc0e932"
-          test "$(gh api "repos/$original/git/ref/heads/research/shifted-strip-minimal-order-paper" --jq .object.sha)" = "712f5b05a10d67a519a2ca69c9ca58fa3de55e5f"
+          test "$(gh api "repos/$original/git/ref/heads/research/odd-partition-width-proofs" --jq .object.sha)" = "eafdffb814083b5113e33a0a0ef09e38f08b2008"
+          test "$(gh api "repos/$original/git/ref/heads/research/shifted-strip-minimal-order-paper" --jq .object.sha)" = "50816386483722a40b57997824d9f6125dfccce6"
           gh api --method POST "repos/$original/actions/workflows/gradle.yml/dispatches" -f ref=research/odd-partition-width-proofs
           gh api --method POST "repos/$original/actions/workflows/gradle.yml/dispatches" -f ref=research/shifted-strip-minimal-order-paper
