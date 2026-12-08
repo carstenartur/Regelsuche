@@ -16,7 +16,7 @@ import time
 from .historical_judge import audit_task, check_payload, natural, require
 from .run import canonical
 from .run_recurrence_knowledge import ReceiptSession
-from .run_schema import CPU_SCOPE, _file_inventory, _java_provenance, snapshot_runtime, source_provenance, verify_runtime
+from .run_schema import CPU_SCOPE, _file_inventory, _java_provenance, snapshot_runtime, lifecycle_source_provenance, verify_runtime
 
 PROTOCOL = 'config/benchmarks/historical-sympy-v1.json'
 PROTOCOL_HASH = 'fcd686dabd14c6bdf5318602c37b0915134a010a0ae5acc85dbe28fc48abbb1a'
@@ -397,7 +397,7 @@ def verify(output):
 
 def execute(protocol_path, classpath_path, output):
     output = Path(output).resolve(); p = load_protocol(protocol_path)
-    provenance = source_provenance(Path.cwd())
+    provenance = lifecycle_source_provenance(Path.cwd())
     output.mkdir(parents=True, exist_ok=False)
     (output/'protocol.json').write_bytes(Path(protocol_path).read_bytes())
     runtime = snapshot_runtime(Path(classpath_path).read_text().strip(), output)

@@ -106,6 +106,21 @@ class RetainedRunWorkbenchBrowserTest {
         assertTrue(consoleErrors.isEmpty(), consoleErrors.toString());
     }
 
+    @Test void keyboardOpeningHistoryEntersTheManifestAndLeavingReturnsToTheWorkbench() throws Exception {
+        retain(first);
+        page.navigate(url("/static/index.html"));
+        page.locator("[data-tab='runs']").click();
+        page.locator("[data-run-digest='" + digest(first) + "']").press("Enter");
+        ready(first);
+        assertTrue((Boolean) page.locator("#runDetailTitle").evaluate("heading => heading === document.activeElement"));
+        page.keyboard().press("Tab");
+        assertEquals("downloadRetainedRun", page.evaluate("document.activeElement.id"));
+        page.locator("#leaveRetainedRun").press("Enter");
+        var workbench = page.locator("[data-tab='workbench']");
+        assertEquals("true", workbench.getAttribute("aria-selected"));
+        assertTrue((Boolean) workbench.evaluate("tab => tab === document.activeElement"));
+    }
+
     @Test void realRetentionFailureIsVisibleAfterReloadWithoutAPublishedWorkspace() throws Exception {
         Files.writeString(temporary.resolve("runs-dossiers"), "deliberately unavailable test repository");
         page.navigate(url("/static/index.html"));
@@ -294,9 +309,9 @@ class RetainedRunWorkbenchBrowserTest {
         page.locator("#pauseNativeSearch").click();
         page.waitForFunction("document.querySelector('#nativeSearchStatus')?.dataset.state === 'COMPLETED'");
         assertTrue(page.locator("#nativeSearchProgress").textContent().contains("Besucht"));
-        var link = page.locator("#openNativeResult");
-        link.click();
+        page.locator("#openNativeResult").press("Enter");
         page.waitForFunction("location.hash.includes('run=') && document.querySelector('#candidateDossierDetail') !== null");
+        assertTrue((Boolean) page.locator("#runDetailTitle").evaluate("heading => heading === document.activeElement"));
         var candidate = page.locator("#candidateDossierDetail").getAttribute("data-candidate-id");
         page.locator("[data-review-role='RULE_RADAR']").focus();
         page.keyboard().press("Enter");

@@ -244,6 +244,19 @@ jobs:
         run: mvn --batch-mode --no-transfer-progress -pl maven-build-contract -Dtest=MavenGraalPyLockRegenerationTest -Dregelsuche.graalpy.verifyLock=true -Dregelsuche.graalpy.baseSha="$LOCK_BASE_SHA" test
       - name: Run the complete SymPy runtime suite with coverage inside the pinned worker
         run: mvn --batch-mode --no-transfer-progress -Pfull -pl regelsuche-math-sympy -am verify
+      - name: Reproduce changed historical and knowledge comparisons in the pinned worker
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -euo pipefail
+          mapfile -t study_inputs < .mvn/public-lifecycle-inputs.txt
+          changed_files=$(git --literal-pathspecs diff --name-only "$BASE_SHA" HEAD -- "${study_inputs[@]}")
+          if [[ -n "$changed_files" ]]; then
+            mvn --batch-mode --no-transfer-progress -Ppublic-lifecycle-comparisons -pl regelsuche-release -am \
+              -Dtest=HistoricalComparisonWorkerTest,TaskKnowledgeLifecycleWorkerTest,PublicLifecycleTransportTest \
+              -Dsurefire.failIfNoSpecifiedTests=false verify
+          fi
       - name: Retain isolated SymPy runtime evidence
         if: ${{ always() && !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -253,6 +266,13 @@ jobs:
             regelsuche-math-sympy/target/reports/sympy-runtime/**
             regelsuche-math-sympy/target/site/jacoco/**
             regelsuche-math-sympy/target/failsafe-reports/**
+            regelsuche-release/target/reports/historical-sympy-comparison/run-*/*.stdout
+            regelsuche-release/target/reports/historical-sympy-comparison/run-*/*.stderr
+            regelsuche-release/target/reports/historical-sympy-comparison/run-*/evidence.tgz
+            regelsuche-release/target/reports/knowledge-lifecycle-improvement/run-*/*.stdout
+            regelsuche-release/target/reports/knowledge-lifecycle-improvement/run-*/*.stderr
+            regelsuche-release/target/reports/knowledge-lifecycle-improvement/run-*/evidence.tgz
+            regelsuche-release/target/failsafe-reports/**
           if-no-files-found: error
 
   maven-product-verification:
