@@ -33,11 +33,24 @@ tasks.register('writeSolverIrExample', JavaExec) {
     args layout.buildDirectory.dir('reports/solver-ir').get().asFile.absolutePath
 }
 
-tasks.named('test') {
+tasks.register('verifySolverIrArchive', Test) {
+    group = 'verification'
+    description = 'Verifies the staged examples with the same tests as the Maven lifecycle.'
     dependsOn tasks.named('writeSolverIrExample')
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform()
+    filter {
+        includeTestsMatching 'de.regelsuche.solver.ir.SolverIrMavenEvidenceTest'
+        includeTestsMatching 'de.regelsuche.solver.ir.SolverIrPublicationIT'
+    }
     def archive = layout.buildDirectory.dir('reports/solver-ir')
     inputs.dir(archive)
     systemProperty 'regelsuche.solverIr.compareArchive', archive.get().asFile.absolutePath
+}
+
+tasks.named('test') {
+    filter.excludeTestsMatching 'de.regelsuche.solver.ir.SolverIrPublicationIT'
     useJUnitPlatform()
     finalizedBy tasks.named('jacocoTestReport')
 }

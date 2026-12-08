@@ -2,6 +2,9 @@ name: Qualify Solver IR archive parity
 on:
   push:
     branches: ['qualify/749-solver-ir-archive-parity']
+concurrency:
+  group: solver-ir-749-qualification
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -10,7 +13,7 @@ jobs:
     timeout-minutes: 50
     env:
       BASELINE: d4525b9ced592740468498b607736e90e36ab897
-      CANDIDATE: 12b852c832f2bfcf46b407ef1b5fad64c70c2abd
+      CANDIDATE: 53d538fe2dd5ff543d11a822dcf1eb6c37d077b7
       JDK_IMAGE: eclipse-temurin:25.0.5.1_2-jdk-noble@sha256:c7eef3dfeb81468533ea48c67bddaa8c7ca916454259e4d0d734d12bcff8e125
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -92,7 +95,7 @@ jobs:
           module=regelsuche-solver-ir
           mkdir -p evidence/final-gradle evidence/final-wrapper
           cp -a "$module/build/reports/solver-ir" evidence/final-gradle/files
-          cp "$module/build/test-results/test/"TEST-de.regelsuche.solver.ir.SolverIr{MavenEvidenceTest,PublicationIT}.xml evidence/final-gradle/
+          cp "$module/build/test-results/verifySolverIrArchive/"TEST-de.regelsuche.solver.ir.SolverIr{MavenEvidenceTest,PublicationIT}.xml evidence/final-gradle/
           work="$RUNNER_TEMP/source-archive"
           (cd "$work"; bash scripts/run-solver-ir-verification.sh -Dtest=SolverIrMavenEvidenceTest -Dsurefire.failIfNoSpecifiedTests=false)
           cp -a "$work/$module/build/reports/solver-ir" evidence/final-wrapper/files
