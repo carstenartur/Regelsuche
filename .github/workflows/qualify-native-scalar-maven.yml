@@ -1,4 +1,4 @@
-name: Inspect the retained proof-image JUnit failure for issue 749
+name: Compare the two retained original proof-image failures
 on:
   push:
     branches: [qualify/749-native-scalar-maven]
@@ -7,7 +7,7 @@ permissions:
   actions: read
 jobs:
   verify:
-    name: Read the historical proof-image JUnit failure
+    name: Read both historical proof-image JUnit results
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -17,4 +17,6 @@ jobs:
       - name: Verify the ZIP digest and locate the original test exception
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 -I .github/qualification/inspect-proof-image-failure.py
+        run: |
+          python3 -I .github/qualification/inspect-proof-image-failure.py 14527374881
+          python3 -I .github/qualification/inspect-proof-image-failure.py 14507265760

@@ -3,11 +3,16 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
 import xml.etree.ElementTree as ET
 import zipfile
 
-artifact = "repos/carstenartur/Regelsuche/actions/artifacts/14527374881"
+allowed = {"14507265760", "14527374881"}
+if len(sys.argv) != 2 or sys.argv[1] not in allowed:
+    raise SystemExit("Select an original failed repository-verification artifact.")
+artifact = "repos/carstenartur/Regelsuche/actions/artifacts/" + sys.argv[1]
+print("Original artifact",sys.argv[1])
 metadata = json.loads(subprocess.check_output(["gh", "api", artifact]))
 with tempfile.TemporaryDirectory() as tmp:
     archive = Path(tmp) / "repository-verification.zip"
