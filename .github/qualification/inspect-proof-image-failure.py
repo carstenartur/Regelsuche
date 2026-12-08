@@ -40,3 +40,47 @@ with tempfile.TemporaryDirectory() as tmp:
                         print("Match in original JUnit failure:",name)
                 for status in sorted(set(re.findall(r"(?:non-zero code|exit code|exit status)[: ]+(\d+)",stack,re.I))):
                     print("Recorded process exit code:",status)
+
+        error_pattern = re.compile(
+            r"(?:\b[EW]:\s*(?:Failed|Unable|Could not|The repository|GPG error|Some index|Error|Release|"
+            r"The list|dpkg|You don't|Lists directory)|\bErr:\d+|\bNO_PUBKEY\b|\bEXPKEYSIG\b|\bBADSIG\b|"
+            r"Temporary failure resolving|Could not resolve [^ ]*ubuntu|TLS connection was non-properly terminated|"
+            r"Hash Sum mismatch|File has unexpected size|has no installation candidate|No space left on device|"
+            r"repository is not signed|does not have a Release file|is not valid yet|Unmet dependencies|"
+            r"Failed to fetch .*ubuntu|Connection (?:timed out|refused) \[IP:|Network is unreachable \[IP:)", re.I)
+        considered = []
+        for entry in files.infolist():
+            name = entry.filename
+            lower = name.lower()
+            if entry.is_dir() or entry.file_size > 64 * 1024 * 1024:
+                continue
+            docker_suite = ("/test-results/dockere2etest/" in lower or "/reports/tests/dockere2etest/" in lower)
+            proof_test = "proofdockerimageintegrationtest" in lower
+            process_log = (lower.startswith("build/logs/") or any(x in lower for x in ["docker-build","docker-event","docker-diagnostic","daemon.log","build-progress","image-build"]))
+            if not ((docker_suite and (proof_test or "binary/output.bin" in lower)) or process_log):
+                continue
+            if not lower.endswith((".log",".xml",".txt",".html",".json",".bin",".stderr",".stdout")):
+                continue
+            raw = files.read(entry)
+            if name in paths:
+                report = ET.fromstring(raw)
+                for stream in ("system-out","system-err"):
+                    data = report.findtext(stream,"") or ""
+                    print("Proof JUnit stream", stream, "bytes",len(data.encode()),"APT diagnostics",bool(error_pattern.search(data)))
+            text = raw.decode("utf-8","replace")
+            considered.append((name,len(raw)))
+            matches = []
+            for line in text.splitlines():
+                match = error_pattern.search(line)
+                if match is None or len(matches) >= 8:
+                    continue
+                clean = re.sub(r"https?://[^\s<]+","[URL]",line[max(0,match.start()-10):match.start()+350])
+                clean = re.sub(r"(?i)(password|credential|authorization|secret|access.token|api.key|token)[=:]\S+",r"\1=[redacted]",clean)
+                clean = "".join(ch if 32 <= ord(ch) < 127 else " " for ch in clean)
+                matches.append(clean)
+            print("Diagnostic candidates",name,"bytes",len(raw),"matches",len(matches))
+            for match in matches:
+                print("Candidate from",name,match)
+        print("Checked original streams",len(considered),"total bytes",sum(size for _,size in considered))
+        print("Available paths explicitly named for Docker daemon or build diagnostics:",
+              [n for n in files.namelist() if any(x in n.lower() for x in ["docker-build","docker-event","docker-diagnostic","daemon.log","build-progress","image-build"])][:28])
