@@ -520,9 +520,13 @@
         text('p', data.claimBoundary, provenance);
     }
 
-    function createController(load, importArtifact) {
+    function createController(load, importArtifact, onRendered = () => {}) {
         let host = null, active = null, workspace = null, select = null;
-        const store = api.createStore(load, paint);
+        const store = api.createStore(load, renderSelection);
+        function renderSelection() {
+            paint();
+            onRendered();
+        }
         function paint() {
             if (!host || !active || active.status !== 'READY') return;
             host.replaceChildren();
@@ -596,7 +600,7 @@
                 workspace = state.workspace;
                 const reference = workspace.artifacts.find(a => a.role === 'CANDIDATE_DOSSIERS');
                 if (changed && reference.status === 'AVAILABLE' && api.supports(reference.artifactSchema)) store.open(workspace);
-                else paint();
+                else renderSelection();
             }
         });
     }
