@@ -1,88 +1,20 @@
-name: Qualify corrected Maven scalar evidence
+name: Independently audit the original issue 749 archives
 on:
   push:
     branches: [qualify/749-native-scalar-maven]
-permissions: { contents: read }
+permissions:
+  contents: read
+  actions: read
 jobs:
-  preflight-contracts:
-    name: Fast build and workflow contracts
-    if: github.event_name != 'create' || (github.event.ref_type == 'branch' && github.event.ref == 'showcase/train-freeze-authority-v1')
-    runs-on: ubuntu-22.04
-    timeout-minutes: 10
+  verify:
+    name: Download and compare the original scalar archives
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with: { ref: 8e537329abf7132c860a3d3b842475f9d480d550 }
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
-        with: { distribution: temurin, java-version: '25', verify-signature: true, cache: maven }
-      - name: Check build contracts and live strategy references before expensive execution
-        run: >-
-          mvn --batch-mode --no-transfer-progress -pl maven-build-contract,regelsuche-core -am
-          '-Dtest=Maven*ContractTest,StrategyCodeReferencesTest'
-          -Dsurefire.failIfNoSpecifiedTests=false test
-      - name: Retain fast contract reports
-        if: ${{ always() && !cancelled() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: preflight-contracts
-          path: |
-            maven-build-contract/target/surefire-reports/**
-            regelsuche-core/target/surefire-reports/**
-          if-no-files-found: error
-
-  native-scalar-reproduction:
-    needs: preflight-contracts
-    name: Independent clean and pinned scalar reproduction
-    if: github.event_name != 'create'
-    runs-on: ubuntu-22.04
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with: { ref: 8e537329abf7132c860a3d3b842475f9d480d550 }
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
-        with: { distribution: temurin, java-version: '25', verify-signature: true, problem-matcher: true, cache: maven }
-      - name: Check the reference transport and reproduce the scalar panel from clean sources
-        run: >-
-          mvn --batch-mode --no-transfer-progress --fail-at-end -pl regelsuche-benchmarks,regelsuche-release -am
-          -Pnative-scalar-reproduction -Dtest=NativeScalarReferenceTransportTest,NativeScalarWorkerTransferTest
-          -Dsurefire.failIfNoSpecifiedTests=false verify
-      - name: Retain the canonical evidence, diagnostics and partial logs
-        if: ${{ always() && !cancelled() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: native-scalar-reproduction
-          path: regelsuche-release/target/reports/native-scalar-reproduction/**
-          if-no-files-found: error
-      - name: Retain the scalar integration test result
-        if: ${{ always() && !cancelled() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: native-scalar-failsafe
-          path: regelsuche-release/target/failsafe-reports/TEST-de.regelsuche.release.NativeScalarReproductionIT.xml
-          if-no-files-found: error
-      - name: Retain the transport test results
-        if: ${{ always() && !cancelled() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: native-scalar-transport
-          path: regelsuche-benchmarks/target/surefire-reports/TEST-de.regelsuche.benchmarks.NativeScalarReferenceTransportTest.xml
-          if-no-files-found: error
-      - name: Retain the worker byte and digest test results
-        if: ${{ always() && !cancelled() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: native-scalar-worker-transfer
-          path: regelsuche-release/target/surefire-reports/TEST-de.regelsuche.release.NativeScalarWorkerTransferTest.xml
-          if-no-files-found: error
-      - name: Independently reproduce the retained compatibility path
-        if: ${{ always() && !cancelled() }}
-        env: { REGELSUCHE_RUN_SCALAR_DIAGNOSTICS: '1' }
-        run: scripts/reproduce-native-scalar-saturation.sh build/scalar-compatibility --with-container
-      - name: Match all canonical paths and checksums from both authorities
-        run: cmp build/scalar-compatibility/checksums.txt regelsuche-release/target/reports/native-scalar-reproduction/checksums.txt
-      - name: Retain the independent compatibility baseline
-        if: ${{ always() && !cancelled() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: legacy-scalar-compatibility
-          path: build/scalar-compatibility/**
-          if-no-files-found: error
+          persist-credentials: false
+      - name: Recompute ZIP and file digests and read the original JUnit reports
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I .github/qualification/verify-749-archives.py scalar
