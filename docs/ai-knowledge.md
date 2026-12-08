@@ -172,9 +172,13 @@ not change which tasks, assertions or artifact contracts are executed.
 
 ## Context-debt trend baseline
 
+### Context reference after the height-polynomial proof (2026-12-08)
+
+The active reference is the independently accepted main snapshot after #1541 at 1,073,415 estimated context tokens. With the scoped workspace and scalar worker changes in main, the original #1542 measurement increases by 15,120 against #1539. The same reports increase by 5,360 against the accepted main reference. [Original reports, policy hashes and both native comparisons](../ai-knowledge/baseline-history/2026-12-08-merged-1541/README.md)
+
 ### Context reference after exact constant-order replay (2026-12-08)
 
-The active reference is the 1,063,655-token snapshot from the independently qualified and merged #1539 tree. The interpolation change in #1541 adds 180 tokens to its GitHub test base. The original hosted measurement increases by 9,580 against the accepted #1539 reference. [CI identities, retained reports and native replays](../ai-knowledge/baseline-history/2026-12-08-merged-1539/README.md)
+The preceding reference was the 1,063,655-token snapshot from the independently qualified and merged #1539 tree. The interpolation change in #1541 adds 180 tokens to its GitHub test base. The original hosted measurement increases by 9,580 against the accepted #1539 reference. [CI identities, retained reports and native replays](../ai-knowledge/baseline-history/2026-12-08-merged-1539/README.md)
 
 ### Qualified recurrence input before the competition features (2026-12-06)
 

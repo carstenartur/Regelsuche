@@ -87,14 +87,25 @@ public final class PolynomialRecurrences {
         private final int indexDegree;
         private final int parameterDegree;
         private final List<BigInteger> coefficients;
-        private final Limits limits;
+        private final long maximumPredictionWork;
+        private final int maximumPredictionBits;
 
         Model(int order, int indexDegree, int parameterDegree, BigInteger[] coefficients, Limits limits) {
+            this(order, indexDegree, parameterDegree, coefficients, limits.maximumWork(), limits.maximumBits());
+        }
+
+        Model(int order, int indexDegree, int parameterDegree, BigInteger[] coefficients, long maximumPredictionWork,
+              int maximumPredictionBits) {
             this.order = order;
             this.indexDegree = indexDegree;
             this.parameterDegree = parameterDegree;
             this.coefficients = List.copyOf(Arrays.asList(coefficients));
-            this.limits = limits;
+            this.maximumPredictionWork = maximumPredictionWork;
+            this.maximumPredictionBits = maximumPredictionBits;
+        }
+
+        RecurrenceWork predictionWork() {
+            return new RecurrenceWork(maximumPredictionWork, maximumPredictionBits);
         }
 
         public int order() { return order; }
@@ -128,7 +139,7 @@ public final class PolynomialRecurrences {
             Objects.requireNonNull(window);
             if (window.size() != order) throw new IllegalArgumentException("expected one integer per preceding lag");
             if ((long) index + order > Integer.MAX_VALUE) throw new IllegalArgumentException("predicted index is outside the integer index range");
-            var work = new RecurrenceWork(limits);
+            var work = predictionWork();
             try {
                 work.check(parameter);
                 work.charge(order);
@@ -150,12 +161,12 @@ public final class PolynomialRecurrences {
 
         /** Check a complete observed row as an equation. Future singular windows still have no unique prediction. */
         public boolean satisfiesObservedWindow(int index, BigInteger parameter, List<ExactRational> row) {
-            return RationalRecurrences.satisfies(this, index, parameter, row, limits);
+            return RationalRecurrences.satisfies(this, index, parameter, row);
         }
 
         /** Solves the same operator on exact fractions, including nonintegral continuations. */
         public RationalRecurrences.Prediction predictRational(int index, BigInteger parameter, List<ExactRational> window) {
-            return RationalRecurrences.predict(this, index, parameter, window, limits);
+            return RationalRecurrences.predict(this, index, parameter, window);
         }
 
         public Optional<BigInteger> next(int index, BigInteger parameter, List<BigInteger> window) {
