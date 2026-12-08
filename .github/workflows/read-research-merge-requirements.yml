@@ -1,0 +1,47 @@
+name: Read effective research merge requirements
+on:
+  push:
+    branches:
+      - qualify/dispatch-research-1544-1545
+    paths:
+      - .github/workflows/read-research-merge-requirements.yml
+permissions:
+  contents: read
+  pull-requests: read
+  checks: read
+  statuses: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Read applied protection and individual review decisions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json, subprocess
+          
+          def api(label, args, required=False):
+              result = subprocess.run(["gh", "api", *args], capture_output=True, text=True)
+              try:
+                  data = json.loads(result.stdout)
+              except ValueError:
+                  data = {"message": result.stderr.strip()[:300]}
+              print(label, json.dumps(data, separators=(",",":")), flush=True)
+              if required and (result.returncode or data.get("errors")):
+                  raise RuntimeError(label)
+              return data
+          
+          repo="repos/carstenartur/Regelsuche/"
+          api("APPLIED_RULES", [repo+"rules/branches/main"])
+          api("PROTECTION", [repo+"branches/main/protection"])
+          branch_query="""{repository(owner:"carstenartur",name:"Regelsuche"){ref(qualifiedName:"refs/heads/main"){name branchProtectionRule {pattern lockBranch requiredApprovingReviewCount requireLastPushApproval requiresApprovingReviews requiresCodeOwnerReviews requiresConversationResolution requiresCommitSignatures requiresLinearHistory requiresDeployments requiredDeploymentEnvironments requiresStatusChecks requiredStatusCheckContexts requiresStrictStatusChecks restrictsPushes}}}}"""
+          api("CLASSIC_PROTECTION", ["graphql","-f","query="+branch_query])
+          effective_query="""{repository(owner:"carstenartur",name:"Regelsuche"){ref(qualifiedName:"refs/heads/main"){name refUpdateRule{requiredApprovingReviewCount requiresCodeOwnerReviews requiresConversationResolution requiresLinearHistory requiredStatusCheckContexts requiresSignatures}}}}"""
+          api("EFFECTIVE_REF",["graphql","-f","query="+effective_query])
+          q="""query($n:Int!){repository(owner:"carstenartur",name:"Regelsuche"){pullRequest(number:$n){number url state baseRefName baseRefOid headRefOid isDraft mergeable mergeStateStatus reviewDecision potentialMergeCommit{oid tree{oid}} commits(last:1){nodes{commit{oid statusCheckRollup{state}}}} latestReviews(first:100){nodes{state} pageInfo{hasNextPage}} reviewThreads(first:100){nodes{isResolved} pageInfo{hasNextPage}}}}}"""
+          for number in (1536,1547,1546):
+              api("MERGE_DATA_"+str(number),["graphql","-f","query="+q,"-F","n="+str(number)],required=True)
+          
+          PY
