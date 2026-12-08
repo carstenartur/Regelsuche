@@ -41,3 +41,18 @@ assert tables[a]["ai-knowledge/complexity-baseline.json"]==tables[oldb]["ai-know
 assert not any(p.startswith(".github/") for p in diff(tables[main],tables[a])|diff(tables[a],tables[b])|diff(tables[b],tables[c]))
 pdf=g("show",c+":docs/forschungsnotizen/verschobene-streifen/shifted-strips-v1.pdf");assert hashlib.sha256(pdf).hexdigest()=="f324ad6dc161667deee5e0e2af526684cb96ec6b87147ce15f175f82724c5149"
 print(json.dumps({"integrated_main_paths":len(mchanges),"interpolation_scientific_paths":len(sc),"width_scientific_paths":len([p for p in newproof if not evidence(p)]),"paper_paths":len(paper),"interpolation_reference_paths":len(diff(tables[original],tables[a])),"pdfSha256":hashlib.sha256(pdf).hexdigest()}))
+
+validation="ea65fc3e6fcd5bcca39d92cf174763fddf24a5a8"
+newheads=["ce127d230741a2d0ffeff8f61d3d081ac19b270c","47da16e34873612b399b508aa7701b1c5fc0e932","712f5b05a10d67a519a2ca69c9ca58fa3de55e5f"]
+newtrees=["81678165478bb8acc16c6a3d12be843e02fe293b","7ea37127a3881f0dc5686fda1cd1901220eb9935","8fb95cafe77fd5d00a5334fdb923316261e13a3f"]
+oldheads=[a,b,c];four=diff(ls(validation),ls(main));assert len(four)==4
+for prevhead,nexthead,nt in zip(oldheads,newheads,newtrees):
+ assert tree(nexthead)==nt and g("merge-tree","--write-tree",validation,prevhead).decode().strip()==nt
+ assert diff(ls(prevhead),ls(nexthead))==four
+ assert all(ls(nexthead)[f]==ls(validation)[f] for f in four)
+for older,newer,olderbase,newbase in zip(oldheads,newheads,[main,a,b],[validation,newheads[0],newheads[1]]):
+ left,right=ls(older),ls(newer)
+ paths=diff(ls(olderbase),left)
+ assert diff(ls(newbase),right)==paths and not four&paths
+ assert all(left.get(f)==right.get(f) for f in paths)
+print(json.dumps({"validation_main":validation,"validation_paths":len(four),"interpolation_scientific_paths":len(sc),"width_scientific_paths":len([p for p in newproof if not evidence(p)]),"paper_paths":len(paper),"trees":newtrees},sort_keys=True))
