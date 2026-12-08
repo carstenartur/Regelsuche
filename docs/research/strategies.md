@@ -17,6 +17,13 @@ Bei wiederaufgenommenen Strategien bleiben frühere Befunde über ihre
 Versuchslinks auffindbar. Die [Pflegeanleitung](../documentation-conventions.md#codeverweise-im-strategien-index)
 erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
+## Asymptotische Koeffizienten aus der Zählformel
+
+- **Hypothese.** Bei fester Zeilenzahl kann die Determinantenformel für verschobene Streifen höhere asymptotische Koeffizienten liefern und einen gefundenen Rekurrenzoperator unabhängig prüfen.
+- **Umsetzungsstand.** Die Forschungsprüfer berechnen die rationale Momentenentwicklung. Durch Reduktion auf die Länge einer Partition bestimmen sie auch Koeffizienten als symbolische Funktionen der Höhe.
+- **Befund.** Über die erste im Referenzmanuskript angegebene Korrektur hinaus ergeben sich geschlossene Terme der Ordnungen zwei bis fünf für jede feste Höhe ab zwei. Bei sieben Zeilen liefern die unabhängigen Koeffizienten bis zur zehnten Ordnung zwölf verschwindende formale Residuen des zuvor gefundenen Kandidaten. Der Kontrollfall mit Catalan-Zahlen ergibt ebenfalls die richtige Entwicklung. [Satz, Fehlerabschätzung, Nachrechnung und Operatorvergleich](strip-asymptotics/README.md)
+- **Folgerung.** Die Rechnung prüft den dominanten asymptotischen Zweig. Für eine Rekurrenz, die an jeder Breite gelten soll, bleibt auch der Beitrag kleinerer Exponentialterme zu kontrollieren.
+
 ## Eine Vorhersage und ihre einfachere Gesetzeshypothese vergleichen
 
 - **Hypothese.** Die reguläre Vorhersage und eine auf beiden Validierungsgruppen verträgliche einfache Alternative können unterschiedliche wissenschaftliche Zwecke erfüllen.
