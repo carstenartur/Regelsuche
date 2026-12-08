@@ -1,0 +1,130 @@
+name: Qualify Solver IR archive parity
+on:
+  push:
+    branches: ['qualify/749-solver-ir-archive-parity']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    env:
+      BASELINE: d4525b9ced592740468498b607736e90e36ab897
+      CANDIDATE: f7815f1ebd487bbfa5790a269a21d1e402454de8
+      JDK_IMAGE: eclipse-temurin:25.0.5.1_2-jdk-noble@sha256:c7eef3dfeb81468533ea48c67bddaa8c7ca916454259e4d0d734d12bcff8e125
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.CANDIDATE }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Replay the historical Gradle and pinned Python verifier
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/evidence/gradle"
+          git worktree add --detach "$RUNNER_TEMP/baseline" "$BASELINE"
+          cd "$RUNNER_TEMP/baseline"
+          ./gradlew --no-daemon --max-workers=2 :regelsuche-solver-ir:writeSolverIrExample
+          python3 -m venv "$RUNNER_TEMP/python"
+          "$RUNNER_TEMP/python/bin/pip" -q install jsonschema==4.25.1
+          "$RUNNER_TEMP/python/bin/python" scripts/verify-solver-ir-evidence.py
+          cp -a regelsuche-solver-ir/build/reports/solver-ir/. "$GITHUB_WORKSPACE/evidence/gradle"
+      - name: Verify the checkout and two fresh source archives, including offline OCI
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$CANDIDATE"
+          flags=(-B -ntp -pl regelsuche-solver-ir -am -Dtest=SolverIrMavenEvidenceTest -Dsurefire.failIfNoSpecifiedTests=false verify)
+          for kind in checkout archive offline; do
+            work="$GITHUB_WORKSPACE"
+            if [[ "$kind" != checkout ]]; then
+              work="$RUNNER_TEMP/source-$kind"
+              mkdir "$work"
+              git archive "$CANDIDATE" | tar -x -C "$work"
+              test ! -e "$work/.git"
+            fi
+            if [[ "$kind" == offline ]]; then
+              docker pull "$JDK_IMAGE"
+              maven_home=$(dirname "$(dirname "$(readlink -f "$(command -v mvn)")")")
+              docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
+                --user "$(id -u):$(id -g)" --tmpfs /tmp:rw,exec,nosuid,size=1g -e HOME=/tmp \
+                -e MAVEN_OPTS=-Duser.home=/tmp -v "$maven_home:/opt/maven:ro" -v "$HOME/.m2/repository:/repo" \
+                -v "$work:/source" -w /source "$JDK_IMAGE" /opt/maven/bin/mvn -o -Dmaven.repo.local=/repo "${flags[@]}"
+            else
+              (cd "$work"; mvn "${flags[@]}")
+            fi
+            dest="$GITHUB_WORKSPACE/evidence/$kind"
+            mod="$work/regelsuche-solver-ir/target"
+            mkdir -p "$dest/files"
+            cp -a "$mod/reports/solver-ir/." "$dest/files/"
+            cp "$mod/surefire-reports/TEST-de.regelsuche.solver.ir.SolverIrMavenEvidenceTest.xml" "$dest/"
+            cp "$mod/failsafe-reports/TEST-de.regelsuche.solver.ir.SolverIrPublicationIT.xml" "$dest/"
+          done
+          python3 - <<'PY'
+          from pathlib import Path
+          from hashlib import sha256
+          from xml.etree.ElementTree import parse
+          root=Path('evidence')
+          def inventory(directory):
+              return {p.name:sha256(p.read_bytes()).hexdigest() for p in sorted(directory.iterdir())}
+          reference=inventory(root/'gradle')
+          assert len(reference)==12
+          for kind in ('checkout','archive','offline'):
+              assert inventory(root/kind/'files')==reference, kind
+              for test,count in [('SolverIrMavenEvidenceTest',3),('SolverIrPublicationIT',2)]:
+                  xml=parse(root/kind/('TEST-de.regelsuche.solver.ir.'+test+'.xml')).getroot()
+                  assert [int(xml.get(k)) for k in ('tests','failures','errors','skipped')]==[count,0,0,0], xml.attrib
+          (root/'SHA256SUMS').write_text(''.join(f'{digest}  {name}\n' for name,digest in reference.items()))
+          PY
+          git rev-parse HEAD HEAD^{tree} | tee evidence/candidate-revision-and-tree.txt
+          printf '%s\n' "$BASELINE" "$JDK_IMAGE" >evidence/baseline-and-offline-image.txt
+      - name: Reject the same tampered evidence in the original verifier and Maven replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          baseline="$RUNNER_TEMP/baseline"
+          bundle="$baseline/regelsuche-solver-ir/build/reports/solver-ir"
+          for control in invalid-status different-obligation promoted-unsupported manifest; do
+            cp -a evidence/gradle/. "$bundle"
+            file=$(python3 - "$bundle" "$control" <<'PY'
+          import json,sys
+          from pathlib import Path
+          root=Path(sys.argv[1])
+          changes={
+              'invalid-status':('polynomial-normal-form-result.json',{'status':'INVENTED_PROOF'}),
+              'different-obligation':('polynomial-normal-form-result.json',{'obligationHash':json.loads((root/'assumption-obligation.json').read_text())['contentHash']}),
+              'promoted-unsupported':('unsupported-result.json',{'status':'CONFIRMED','translationStatus':'LOSSLESS'}),
+              'manifest':('manifest.json',{'unsupportedBeforeExecution':False})}
+          name,change=changes[sys.argv[2]]
+          path=root/name
+          data=json.loads(path.read_text())
+          data.update(change)
+          path.write_text(json.dumps(data))
+          print(name)
+          PY
+            )
+            if (cd "$baseline"; "$RUNNER_TEMP/python/bin/python" scripts/verify-solver-ir-evidence.py) >"evidence/legacy-$control.log" 2>&1; then exit 1; fi
+            grep -Eq 'solver IR evidence invalid:|jsonschema.exceptions.ValidationError' "evidence/legacy-$control.log"
+            if mvn -q -ntp -pl regelsuche-solver-ir -am -Dtest=SolverIrMavenEvidenceTest -Dsurefire.failIfNoSpecifiedTests=false \
+                "-Dregelsuche.solverIr.compareArchive=$bundle" verify >"evidence/maven-$control.log" 2>&1; then exit 1; fi
+            python3 - "$file" <<'PY'
+          from xml.etree.ElementTree import parse
+          import sys
+          xml=parse('regelsuche-solver-ir/target/failsafe-reports/TEST-de.regelsuche.solver.ir.SolverIrPublicationIT.xml').getroot()
+          failures=xml.findall('testcase/failure')
+          assert (xml.get('tests'),xml.get('errors'),xml.get('failures'),xml.get('skipped'))==('2','0','1','0'), xml.attrib
+          assert len(failures)==1 and ('Solver IR file differs: '+sys.argv[1]) in failures[0].get('message'),failures
+          PY
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: solver-ir-baseline-and-maven-evidence
+          path: evidence/
+          if-no-files-found: error
