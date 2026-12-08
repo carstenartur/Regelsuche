@@ -1,0 +1,40 @@
+name: Verify retained research reference evidence
+on:
+  push:
+    branches:
+      - qualify/research-1544-baseline-evidence
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    name: Verify accepted snapshots and original proof trend
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Check out isolated evidence verifier
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Obtain original commits and the paper branch
+        run: |
+          git fetch --no-tags --depth=6 origin ece7b5ed11476dffb4471ea77045261df9d3cfd4 ab63df95985644952ac5a61ad114a8343599a2c0 caa36f21ef757ee2667f98c400984752e59bc173 899d27a2a0506c51976764bcfeb1590a244437bc
+      - name: Check out the released native extractor
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: carstenartur/ai-knowledge-extractor
+          ref: b409bed957c31d63ce7b6ef37205890f0f0ebd9a
+          path: verify-extractor
+          persist-credentials: false
+      - name: Verify retained archives and replay both comparisons
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/verification/research-reference-1544.py
+      - name: Retain verified reports and Git manifests
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: retained-research-reference
+          path: retained-proof-reports/
+          if-no-files-found: error
+          retention-days: 14
