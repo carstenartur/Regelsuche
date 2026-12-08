@@ -73,6 +73,33 @@ class DidacticApiTest {
     }
 
     @Test
+    void realDomainDecisionsReachTheSchoolResponseAndAnalytics() throws IOException {
+        var mapper = new com.fasterxml.jackson.databind.json.JsonMapper();
+        for (String expression : List.of("0^0", "x^0", "(x-x)^0")) {
+            var request = mapper.createObjectNode().put("currentExpression", expression).put("studentStep", "1")
+                .put("difficulty", "MITTELSTUFE");
+            var result = mapper.readTree(postJson("/api/didactic/step-check", request.toString()));
+            assertEquals("UNAVAILABLE", result.path("evidenceStatus").asText());
+            assertTrue(result.path("correct").isNull());
+            assertTrue(result.path("didacticallyAppropriate").isNull());
+            assertFalse(result.has("misconception"));
+        }
+        for (var pair : List.of(List.of("2^0", "1"), List.of("x^0", "0 + x^0"))) {
+            var request = mapper.createObjectNode().put("currentExpression", pair.getFirst()).put("studentStep", pair.getLast());
+            var result = mapper.readTree(postJson("/api/didactic/step-check", request.toString()));
+            assertEquals("AGREE", result.path("evidenceStatus").asText());
+            assertTrue(result.path("correct").asBoolean());
+        }
+        var analytics = mapper.readTree(getString("/api/didactic/analytics"));
+        assertEquals(5, analytics.path("stepChecks").asInt());
+        assertEquals(3, analytics.path("undecidedSteps").asInt());
+        assertEquals(2, analytics.path("correctSteps").asInt());
+        assertEquals(0, analytics.path("incorrectSteps").asInt(-1));
+        assertEquals(1.0, analytics.path("accuracy").asDouble());
+        assertTrue(analytics.path("misconceptionFrequency").isEmpty());
+    }
+
+    @Test
     void stepCheckReturnsMisconceptionForFalseCancellation() throws IOException {
         String body = postJson("/api/didactic/step-check",
             "{\"currentExpression\":\"(a + b) / b\",\"studentStep\":\"a\","

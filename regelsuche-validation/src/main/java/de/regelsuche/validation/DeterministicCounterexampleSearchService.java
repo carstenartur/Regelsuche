@@ -51,14 +51,36 @@ public class DeterministicCounterexampleSearchService implements CounterexampleS
 
     /** A concrete counterexample on the common domain of two rational arithmetic terms. */
     public Optional<Counterexample> findExactRationalCounterexample(String before, String after) {
+        return compareRealDomains(before, after).witness();
+    }
+
+    /** Domain checks for equality and rational counterexamples in a real school step. */
+    public record RealDomainComparison(boolean bothTotal, boolean sameNonemptyDomain, Optional<Counterexample> witness) {}
+
+    public RealDomainComparison compareRealDomains(String before, String after) {
         Expr left = parser.parseExactTerm(before).expression();
         Expr right = parser.parseExactTerm(after).expression();
-        if (!ExactScalarWitnessSearch.accepts(left) || !ExactScalarWitnessSearch.accepts(right)) return Optional.empty();
+        var ground = new ExactScalarWitnessSearch(before, after, List.of());
+        var leftGuards = RealExpressionDomain.of(left, ground);
+        var rightGuards = RealExpressionDomain.of(right, ground);
+        if (leftGuards.isEmpty() || rightGuards.isEmpty()) {
+            return new RealDomainComparison(false, false, Optional.empty());
+        }
+
+        var first = leftGuards.orElseThrow();
+        var second = rightGuards.orElseThrow();
+        Set<String> required = new LinkedHashSet<>(first.predicates());
+        required.addAll(second.predicates());
         Set<String> variables = new LinkedHashSet<>();
         collectVariables(left, variables);
         collectVariables(right, variables);
-        return searchNumericAssignments(left, right, List.copyOf(variables), RATIONAL_VALUES,
-            new HashMap<>(), "rational-samples", new ExactScalarWitnessSearch(before, after, List.of()), true);
+        var probes = new ExactScalarWitnessSearch(before, after, List.copyOf(required));
+        Optional<Counterexample> witness = searchNumericAssignments(left, right, List.copyOf(variables), RATIONAL_VALUES,
+            new HashMap<>(), "rational-samples", probes, true);
+        boolean bothTotal = required.isEmpty();
+        boolean sameDomain = first.restrictions().equals(second.restrictions())
+            && (bothTotal || probes.foundAdmissibleAssignment());
+        return new RealDomainComparison(bothTotal, sameDomain, witness);
     }
 
     @Override
