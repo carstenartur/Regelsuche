@@ -53,6 +53,11 @@ public final class LeanProofWorker implements ProofWorker {
     }
 
     @Override
+    public boolean canReuseStatusCache() {
+        return executor == null;
+    }
+
+    @Override
     public String workerId() {
         return "lean4";
     }

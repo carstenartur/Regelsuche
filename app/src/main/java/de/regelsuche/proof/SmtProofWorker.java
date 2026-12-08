@@ -60,6 +60,11 @@ public final class SmtProofWorker implements ProofWorker {
     }
 
     @Override
+    public boolean canReuseStatusCache() {
+        return executor == null;
+    }
+
+    @Override
     public String workerId() {
         return "smtlib2";
     }

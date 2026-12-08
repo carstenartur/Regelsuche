@@ -195,7 +195,9 @@ public final class ProofJobScheduler implements AutoCloseable {
         ProofJob job = next.get();
         String identity = worker.cacheIdentity();
         ProofCacheKey key = ProofCacheKey.of(job.leftPattern(), job.rightPattern(), job.assumptions(), identity);
-        var cached = proofCache.get(key).filter(status -> status != CandidateProofStatus.FORMALLY_PROVED);
+        Optional<CandidateProofStatus> cached = worker.canReuseStatusCache()
+            ? proofCache.get(key).filter(status -> status != CandidateProofStatus.FORMALLY_PROVED)
+            : Optional.empty();
         if (cached.isPresent() && identity.equals(worker.cacheIdentity())) {
             jobRepository.save(job.withDone(cached.get()));
             return;
@@ -280,7 +282,9 @@ public final class ProofJobScheduler implements AutoCloseable {
                 handleFailure(running, "proof configuration changed during the attempt");
             } else {
                 CandidateProofStatus status = result.status();
-                proofCache.put(key, status);
+                if (worker.canReuseStatusCache()) {
+                    proofCache.put(key, status);
+                }
                 writeArtifactBundle(running, result, status, null);
                 jobRepository.save(running.withDone(status));
                 if (inventoryRepository != null && status.isPositive()) updateInventory(running, status);
