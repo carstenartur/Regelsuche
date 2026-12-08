@@ -68,3 +68,27 @@ for oldhead,newhead,newtree,oldbase,newbase in zip(newheads,updatedheads,updated
  assert diff(before,after)==changes and not changes&scientific and diff(ls(newbase),after)==scientific
  assert all(mainpaths.get(f)==after.get(f) for f in changes) and all(before.get(f)==after.get(f) for f in scientific)
 print(json.dumps({"merged_main":newmain,"merged_main_paths":len(changes),"research_paths_including_evidence":[len(diff(ls(old),ls(new))) for old,new in zip([newmain,*updatedheads[:2]],updatedheads)],"exact_native_trees":updatedtrees},sort_keys=True))
+
+oldmain="5562f9b48c5797d570f1791474f3bd317ff87f74"
+oldpaper="54fcae2ad2fca7286eea7594753bcdb748dc8062"
+newmain="3deeb363f4ca12fc912cd9456ec13eb6e92169b3"
+newpaper="3a6381511017d4cec8ce8419ebed45071c2f8b4d"
+testmerge="9f4b45756e5c7c9926ab80cd9dd06fc2a9aae299"
+expected_tree="324d016011724fb5a2af005424e2399843f14c49"
+strategy="docs/research/strategies.md"
+oldroot=ls(oldmain); original=ls(oldpaper); newroot=ls(newmain); combined=ls(newpaper)
+paper=diff(oldroot,original); incoming=diff(oldroot,newroot); shared=paper&incoming
+assert len(paper)==14 and len(incoming)==44 and shared=={strategy}
+assert diff(newroot,combined)==paper and diff(original,combined)==incoming
+assert all(combined.get(k)==original.get(k) for k in paper-shared)
+assert all(combined.get(k)==newroot.get(k) for k in incoming-shared)
+def paper_edits(base, result):
+ lines=g("diff","--unified=0",base,result,"--",strategy).decode().splitlines()
+ return [line for line in lines if line.startswith(("+","-")) and not line.startswith(("+++","---"))]
+oldedits=paper_edits(oldmain,oldpaper); newedits=paper_edits(newmain,newpaper)
+assert oldedits==newedits and len(oldedits)==2 and all(s.startswith("+") for s in oldedits)
+assert g("merge-tree","--write-tree",newmain,oldpaper).decode().strip()==expected_tree==tree(newpaper)==tree(testmerge)
+assert g("show","-s","--format=%P",testmerge).decode().strip().split()==[newmain,newpaper]
+pdf=g("show",newpaper+":docs/forschungsnotizen/verschobene-streifen/shifted-strips-v1.pdf")
+assert hashlib.sha256(pdf).hexdigest()=="f324ad6dc161667deee5e0e2af526684cb96ec6b87147ce15f175f82724c5149"
+print(json.dumps({"main":newmain,"head":newpaper,"candidate":testmerge,"nativeTree":expected_tree,"incomingMainPaths":len(incoming),"manuscriptPaths":len(paper),"unchangedManuscriptBlobs":len(paper-shared),"additionsInStrategyIndex":len(newedits),"pdfSha256":hashlib.sha256(pdf).hexdigest()},sort_keys=True))
