@@ -1,33 +1,63 @@
-"""Generate independent prime images after the pilot fixed the degree at 147."""
+"""Generate aligned modular observations and their independently fitted directions."""
+import argparse
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import subprocess
-import sys
+from tempfile import TemporaryDirectory
+
 import sympy
 
-root=Path(__file__).resolve().parent
-height=int(sys.argv[2]) if len(sys.argv)>2 else 8
-order,train,step=(6,1050,4096) if height==8 else (8,2770,8192)
-cache=root/("image-cache" if height==8 else "nine-image-cache")
-cache.mkdir(exist_ok=True)
-primes=[998244353,1004535809]
-k=1000000000//step
-while len(primes)<int(sys.argv[1]):
-    p=step*k+1
-    k-=1
-    if p not in primes and sympy.isprime(p):primes.append(p)
-(cache/"primes.txt").write_text("\n".join(map(str,primes))+"\n")
 
-def run(p):
-    prefix=cache/str(p)
-    coeff=cache/f"{p}-{order}-{order}.tsv"
-    if coeff.exists():return
-    table=cache/f"{p}-widths.tsv"
-    with table.open('w') as f:
-        subprocess.run([root/"widths",str(train+50),str(height),str(p),str(sympy.primitive_root(p))],stdout=f,check=True)
-    with (cache/f"{p}.log").open("w") as f:
-        subprocess.run([root/"relations",table,str(height),str(train),str(order),str(order),prefix,str(p)],stdout=f,check=True)
-    if not coeff.exists():raise ValueError(p)
-    print(p,flush=True)
-with ThreadPoolExecutor(max_workers=4) as executor:
-    list(executor.map(run,primes))
+def select_primes(count, step):
+    primes = [998244353, 1004535809]
+    k = 1_000_000_000 // step
+    while len(primes) < count:
+        p = step * k + 1
+        k -= 1
+        if p not in primes and sympy.isprime(p):
+            primes.append(p)
+    return primes
+
+
+def generate(prime, height, order, train, root, cache):
+    name = f"{prime}-{order}-{order}.tsv"
+    table = cache / f"{prime}-widths.tsv"
+    log = cache / f"{prime}.log"
+    result = cache / name
+    if all(path.is_file() for path in (result, table, log)):
+        return
+    with TemporaryDirectory(dir=cache) as tmp:
+        folder = Path(tmp)
+        with (folder / table.name).open("w") as out:
+            subprocess.run([root / "widths", str(train + 50), str(height), str(prime), str(sympy.primitive_root(prime))],
+                           stdout=out, check=True)
+        with (folder / log.name).open("w") as out:
+            subprocess.run([root / "relations", folder / table.name, str(height), str(train),
+                            str(order), str(order), folder / str(prime), str(prime)], stdout=out, check=True)
+        if not (folder / name).is_file():
+            raise ArithmeticError(f"expected a unique validated direction at prime {prime}")
+        (folder / table.name).replace(table)
+        (folder / log.name).replace(log)
+        (folder / name).replace(result)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("count", type=int)
+    parser.add_argument("height", type=int, nargs="?", choices=(8, 9), default=8)
+    parser.add_argument("--workers", type=int, default=4)
+    args = parser.parse_args()
+    if args.count < 3 or args.workers < 1:
+        parser.error("at least three fields and one worker required")
+    root = Path(__file__).resolve().parent
+    order, train, step = (6, 1050, 4096) if args.height == 8 else (8, 2770, 8192)
+    cache = root / ("image-cache" if args.height == 8 else "nine-image-cache")
+    cache.mkdir(exist_ok=True)
+    primes = select_primes(args.count, step)
+    with ThreadPoolExecutor(max_workers=args.workers) as executor:
+        list(executor.map(lambda p: generate(p, args.height, order, train, root, cache), primes))
+    (cache / "primes.txt").write_text("".join(f"{p}\n" for p in primes), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

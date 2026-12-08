@@ -96,7 +96,7 @@ public final class ModularRecurrenceLift {
     }
 
     /** Empty if the fitting nullspace is not unique, lifting fails or a withheld value disagrees.
-     * Bounds limit a fit to 1024 columns, 64 prime fields and 2,048 observations per field.
+     * Bounds limit a fit to 1024 columns, 64 prime fields and 4,096 observations per field.
      * Finite congruences can establish a candidate only. */
     public static Optional<PolynomialRecurrences.Model> discover(int order, int degree,
             int holdout, List<Image> observations) {

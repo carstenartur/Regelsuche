@@ -39,6 +39,11 @@ public final class RegelsucheDiscovery {
     private RegelsucheDiscovery() {
     }
 
+    /** Exact minimal order over rational functions of the width, for any positive tableau height. */
+    public static BigInteger minimumShiftedStripWidthRecurrenceOrder(int rows) {
+        return ShiftedStripTableaux.minimumWidthRecurrenceOrder(rows);
+    }
+
     /** Exact source value for the fixed-height shifted-strip discovery experiment. */
     public static BigInteger countShiftedStripTableaux(int rows, int width) {
         return ShiftedStripTableaux.count(rows, width);
