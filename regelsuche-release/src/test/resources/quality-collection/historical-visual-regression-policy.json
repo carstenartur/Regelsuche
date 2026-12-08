@@ -1,0 +1,37 @@
+{
+  "schema": "regelsuche.visual-regression-policy/v1",
+  "environment": {
+    "containerImage": "mcr.microsoft.com/playwright/java:v1.65.2-noble@sha256:76737c621926941ffb85276502526cecb202d31679ffc6bdadc9525f97f466c8",
+    "playwrightVersion": "1.65.2",
+    "browser": "chromium",
+    "browserVersion": "159.0.8154.6",
+    "viewportWidth": 1400,
+    "viewportHeight": 900,
+    "deviceScaleFactor": 1.0,
+    "locale": "en-US",
+    "timezoneId": "UTC"
+  },
+  "comparison": {
+    "channelTolerance": 12,
+    "maxDiffRatio": 0.002,
+    "changedPixelArgb": "ffff00ff"
+  },
+  "baselines": {
+    "demo-summary.png": {
+      "gitBlobSha": "86fb08e21c43f2833cd0dc659b9b919c7333dfef",
+      "byteLength": 6667
+    },
+    "inspector.png": {
+      "gitBlobSha": "26a814e34dc7c96508f190ba5bf898f7db583a49",
+      "byteLength": 1209
+    },
+    "replay-block.png": {
+      "gitBlobSha": "9028c4185d0ad0b32a27a01226dc7e7fa5c2ad29",
+      "byteLength": 31550
+    },
+    "search-graph-overlay.png": {
+      "gitBlobSha": "f2d8ae6250f5e98c4f5897cdea76de06cc087a81",
+      "byteLength": 1822
+    }
+  }
+}

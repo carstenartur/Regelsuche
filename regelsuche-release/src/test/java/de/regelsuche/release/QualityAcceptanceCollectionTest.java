@@ -7,8 +7,10 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.math.BigInteger;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.util.HexFormat;
+import java.util.stream.Collectors;
 import java.util.zip.ZipFile;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DynamicTest;
@@ -64,6 +66,12 @@ class QualityAcceptanceCollectionTest {
         Path output = Path.of("build/reports/quality/captured");
         var index = QualityAcceptanceCollection.collect(root, output, identity());
         assertEquals("COMPLETE", index.required("completeness").asText(), index.required("problems")::toString);
+        var policy = JSON.readTree(root.resolve("app/src/e2eTest/resources/screenshots/visual-regression-policy.json").toFile());
+        var expectedComparisons = policy.required("baselines").propertyStream().map(entry ->
+            "build/reports/visual-regression/" + entry.getKey().replaceFirst("\\.png$", ".comparison.json")).collect(Collectors.toSet());
+        var retainedComparisons = index.required("sections").required("visual").required("outcomes").valueStream()
+            .map(row -> row.required("sourcePath").asText()).collect(Collectors.toSet());
+        assertEquals(expectedComparisons, retainedComparisons);
         for (var entry : index.required("files")) {
             assertEquals(-1, Files.mismatch(root.resolve(entry.required("sourcePath").asText()),
                 root.resolve(output).resolve(entry.required("path").asText())));
@@ -72,6 +80,10 @@ class QualityAcceptanceCollectionTest {
 
     @TestFactory List<DynamicTest> replaysAllHistoricalCollectionControls() throws Exception {
         assemble();
+        Path policy = root.resolve("app/src/e2eTest/resources/screenshots/visual-regression-policy.json");
+        try (var historical = getClass().getResourceAsStream("/quality-collection/historical-visual-regression-policy.json")) {
+            Files.copy(historical, policy, StandardCopyOption.REPLACE_EXISTING);
+        }
         List<DynamicTest> tests = new ArrayList<>();
         Path cases = Path.of(getClass().getResource("/quality-collection/historical-collection-controls.zip").toURI());
         try (var zip = new ZipFile(cases.toFile())) {
