@@ -337,6 +337,60 @@ class NativeReplaySelectionBrowserTest {
         assertTrue(provenance.textContent().contains(run.workspace().plan().informationBoundaryHash()));
     }
 
+    @Test void openToolMenuTracksTheCurrentOccurrenceWithoutNeedingFocusAgain() {
+        State candidate = multiStep(run);
+        State initial = run.artifact().content().states().stream()
+            .filter(state -> state.generationSequences().isEmpty()).findFirst().orElseThrow();
+        open("/", run, candidate, "&generation=" + candidate.generationSequences().getFirst() + "&artifact=PATH_REPLAY");
+        var menu = page.locator("#workbenchToolGroups");
+        menu.locator("summary").click();
+        var actions = menu.locator("option[value^='review/']");
+        List<String> expected = List.of("Gespeicherte Graphkante", "Gespeicherter Schritt", "Kandidatendossier",
+            "Regel am gespeicherten Vorkommen", "Gebundene Gleichheitsprüfung");
+        page.waitForCondition(() -> actions.count() == expected.size());
+        assertEquals(expected, actions.allTextContents());
+
+        page.locator("button[data-candidate-id='" + initial.stateId() + "']").click();
+        ready(initial);
+        assertEquals(0, page.locator("#candidateOccurrenceReview [data-review-role]").count());
+        assertEquals(List.of(), actions.allTextContents());
+        assertTrue((Boolean) menu.evaluate("node => node.open"));
+
+        page.locator("button[data-candidate-id='" + candidate.stateId() + "']").click();
+        ready(candidate);
+        assertEquals(5, page.locator("#candidateOccurrenceReview [data-review-role]").count());
+        assertEquals(expected, actions.allTextContents());
+        page.locator("#leaveRetainedRun").click();
+        page.waitForSelector("body:not(.retained-run)");
+        assertEquals(List.of(), actions.allTextContents());
+        assertEquals(1, menu.locator("option[value='workbench']").count());
+    }
+
+    @Test void openToolMenuWaitsForTheBoundDossierAndKeepsFocusWhenItArrives() {
+        State candidate = multiStep(run);
+        int generation = candidate.generationSequences().getFirst();
+        var pending = new AtomicReference<Route>();
+        page.route("**/api/discovery-runs/*/dossier", pending::set);
+        page.navigate(url("/" + fragment(run, candidate) + "&generation=" + generation + "&artifact=PATH_REPLAY"));
+        page.waitForCondition(() -> pending.get() != null);
+        page.locator("#workbenchToolGroups summary").click();
+        var choice = page.locator("#workbenchToolChoice");
+        choice.focus();
+        var actions = choice.locator("option[value^='review/']");
+        assertEquals(0, actions.count());
+        assertEquals(0, page.locator("#candidateOccurrenceReview").count());
+
+        Route held = pending.get();
+        held.fulfill(new Route.FulfillOptions().setResponse(held.fetch()));
+        ready(candidate);
+        assertEquals(5, actions.count());
+        assertTrue((Boolean) choice.evaluate("node => node === document.activeElement"));
+        choice.selectOption("review/RULE_RADAR");
+        page.waitForSelector("#candidateOccurrenceReviewResult[aria-busy='false']");
+        assertEquals("RULE_RADAR", parameter("artifact"));
+        assertEquals(candidate.stateId(), parameter("candidate"));
+    }
+
     @Test void repeatedSubtermsKeepTheirDifferentActualOccurrences() {
         var generations = run.artifact().content().generations();
         // The retained path rewrites the right duplicate and then the remaining left occurrence.

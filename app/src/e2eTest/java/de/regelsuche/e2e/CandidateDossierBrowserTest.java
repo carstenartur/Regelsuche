@@ -153,6 +153,52 @@ class CandidateDossierBrowserTest {
         }
     }
 
+    @Test void reviewsSourceAndCandidateMeasuresAndExecutedSuccessorsWithoutOpeningReceiptJson() throws Exception {
+        page.setViewportSize(390, 844);
+        page.navigate(url("/#run=" + digest()));
+        page.locator("#importCandidateDossier").setInputFiles(new FilePayload("scenario.json", "application/json",
+            BUNDLE.scenario().toCanonicalJson().getBytes(StandardCharsets.UTF_8)));
+        page.locator("[data-review-role='RULE_RADAR']").click();
+        var result = page.locator("#candidateOccurrenceReviewResult[aria-busy='false']");
+        var receipt = new com.fasterxml.jackson.databind.json.JsonMapper().readTree(result.locator("pre").textContent());
+        var comparison = receipt.required("candidateComparison");
+        assertEquals(BUNDLE.scenario().content().discoveredBridge().stateHash(), receipt.required("candidateId").asText());
+        assertFalse(result.locator("pre").isVisible());
+        var details = result.locator("details").first();
+        details.locator("summary").first().focus();
+        page.keyboard().press("Enter");
+
+        var measures = details.getByRole(AriaRole.TABLE, new Locator.GetByRoleOptions().setName("Rohe Beschreibungsmaße"));
+        assertTrue(measures.isVisible(), "The two retained metric vectors must be readable in the dossier");
+        assertEquals(List.of("Maß", "Quelle", "Endkandidat"), measures.locator("thead th").allTextContents());
+        var nodes = measures.getByRole(AriaRole.ROW).filter(new Locator.FilterOptions().setHasText("AST-Knoten"));
+        assertEquals(List.of(comparison.at("/source/description/astNodeCount").asText(),
+            comparison.at("/candidate/description/astNodeCount").asText()), nodes.locator("td").allTextContents());
+        assertEquals(9, measures.locator("tbody tr").count());
+
+        for (String side : List.of("source", "candidate")) {
+            var observation = comparison.required(side);
+            var successors = observation.required("oneStepSuccessors");
+            assertTrue(successors.size() > 0);
+            var list = details.getByRole(AriaRole.LIST, new Locator.GetByRoleOptions().setName(
+                side.equals("source") ? "Folgeschritte der Quelle" : "Folgeschritte des Endkandidaten"));
+            assertEquals(successors.size(), list.getByRole(AriaRole.LISTITEM).count());
+            var step = successors.get(0);
+            var first = list.getByRole(AriaRole.LISTITEM).first();
+            assertEquals(step.required("target").asText(), first.locator("code").first().textContent());
+            assertTrue(first.innerText().contains(step.required("rule").asText()));
+            assertTrue(first.innerText().contains("Paket " + step.required("pack").asText()));
+            assertTrue(first.innerText().contains("Lizenz " + step.required("license").asText()));
+            var assumptions = step.required("requiredAssumptions").valueStream().map(node -> node.asText()).toList();
+            assertTrue(first.innerText().contains("Voraussetzungen · " + (assumptions.isEmpty() ? "keine" : String.join(", ", assumptions))));
+            first.locator("summary").focus();
+            page.keyboard().press("Enter");
+            assertEquals(step.required("applicationKey").asText(), first.locator("details code").innerText());
+        }
+        assertFalse(result.locator("pre").isVisible());
+        assertTrue((Boolean) page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"));
+    }
+
     @Test void duplicatesAVisibleSeedChangeAndComparesWithImmutableParent() {
         page.navigate(url("/#run=" + digest()));
         page.locator("#duplicateRunSeed").fill("9223372036854775807");
