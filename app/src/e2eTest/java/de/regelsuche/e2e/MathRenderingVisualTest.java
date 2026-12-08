@@ -101,7 +101,9 @@ class MathRenderingVisualTest {
     void retainedCandidateReplayRadarAndProofMatchBaselines() throws IOException {
         page.locator("[data-tab='runs']").click();
         page.locator("#nativeSearchSource").fill("x + 0");
-        page.locator("#startNativeSearch").click();
+        var admission = page.waitForResponse(response -> response.url().endsWith("/api/discovery-runs/operations")
+            && response.request().method().equals("POST"), () -> page.locator("#startNativeSearch").click());
+        assertEquals(202, admission.status(), admission::text);
         page.waitForSelector("#nativeSearchStatus[data-state='COMPLETED']");
         page.locator("#openNativeResult").click();
         var dossier = page.locator("#candidateDossierDetail");
