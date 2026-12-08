@@ -250,15 +250,8 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           set -euo pipefail
-          changed_files=$(git diff --name-only "$BASE_SHA" HEAD -- Dockerfile.external-polynomial \
-              'scripts/external_polynomial_comparison/*historical*' \
-              'scripts/external_polynomial_comparison/*knowledge_lifecycle*' \
-              scripts/external_polynomial_comparison/{registered_source,run_schema}.py \
-              config/benchmarks/{historical-sympy-v1,knowledge-lifecycle-improvement-v1}.json \
-              ':(glob)regelsuche-release/**/PublicLifecycle*.java' \
-              ':(glob)regelsuche-release/**/FrozenPolynomialStudyContainer.java' \
-              ':(glob)regelsuche-learning/**/HistoricalComparisonWorker.java' \
-              ':(glob)regelsuche-learning/**/TaskKnowledgeLifecycleWorker.java')
+          mapfile -t study_inputs < .mvn/public-lifecycle-inputs.txt
+          changed_files=$(git --literal-pathspecs diff --name-only "$BASE_SHA" HEAD -- "${study_inputs[@]}")
           if [[ -n "$changed_files" ]]; then
             mvn --batch-mode --no-transfer-progress -Ppublic-lifecycle-comparisons -pl regelsuche-release -am \
               -Dtest=HistoricalComparisonWorkerTest,TaskKnowledgeLifecycleWorkerTest,PublicLifecycleTransportTest \

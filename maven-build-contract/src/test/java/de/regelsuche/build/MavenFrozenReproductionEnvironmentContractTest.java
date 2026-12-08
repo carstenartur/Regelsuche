@@ -216,6 +216,33 @@ class MavenFrozenReproductionEnvironmentContractTest {
         verifyMavenStudyJob(jobs.required("maven-schema-polynomial-study"), "schema-polynomial-comparison", "learned-schema-efficiency-v2");
     }
 
+    @Test
+    void publicLifecycleWorkerTracksBuildInputsAndKeepsUnrelatedChangesOut() throws IOException {
+        Path root = repositoryRoot();
+        String path = ".mvn/public-lifecycle-inputs.txt";
+        List<Path> inputs = Files.readAllLines(root.resolve(path)).stream().map(Path::of).toList();
+        assertTrue(inputs.stream().allMatch(input -> !input.isAbsolute() && input.equals(input.normalize())
+            && !input.startsWith("..") && Files.exists(root.resolve(input))));
+        for (String required : List.of(path, ".github/workflows/gradle.yml", ".mvn/maven.config", "pom.xml",
+                "regelsuche-learning/pom.xml", "regelsuche-release/pom.xml", "Dockerfile.external-polynomial",
+                "regelsuche-sympy-jmh/requirements.txt", "scripts/external_polynomial_comparison/run_recurrence_knowledge.py",
+                "scripts/sympy_rule_reference/reference.py", "regelsuche-core/src/main/resources/test-fixture",
+                "regelsuche-release/src/maven-test/java/de/regelsuche/release/PolynomialComparisonContainerIT.java")) {
+            assertTrue(inputs.stream().anyMatch(Path.of(required)::startsWith), required);
+        }
+        for (String unrelated : List.of("README.md", "docs/research/notes.md", "app/src/main/java/Example.java",
+                "ruleset-unrelated/pom.xml", "scripts/external_polynomial_comparison_notes/example.py")) {
+            assertFalse(inputs.stream().anyMatch(Path.of(unrelated)::startsWith), unrelated);
+        }
+
+        var steps = YAML.readTree(root.resolve(".github/workflows/gradle.yml").toFile()).required("jobs")
+            .required("sympy-runtime-verification").required("steps");
+        var run = steps.valueStream().map(step -> step.path("run").asText())
+            .filter(command -> command.contains("-Ppublic-lifecycle-comparisons")).findFirst().orElseThrow();
+        assertTrue(run.contains("mapfile -t study_inputs < " + path));
+        assertTrue(run.contains("git --literal-pathspecs diff --name-only \"$BASE_SHA\" HEAD -- \"${study_inputs[@]}\""));
+    }
+
     private static void verifyMavenStudyJob(com.fasterxml.jackson.databind.JsonNode study, String profile, String report) {
         assertEquals("github.event_name != 'create'", study.required("if").asText());
         var steps = study.required("steps");
