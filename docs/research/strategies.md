@@ -973,6 +973,15 @@ Der [Transfer-Audit zu OpenAI Math](openai-math-transfer-audit.md) ordnet die ü
 
 - [`SourceLawPortfolio.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SourceLawPortfolio.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SourceLawPortfolio.java | final class SourceLawPortfolio { -->
 
+## Quellgesetze bei anderen Messspalten und Einheiten übertragen
+
+- **Hypothese.** Eine gute Zuordnung lässt sich aus einem gemischten Archiv früherer Gewinner bestimmen, wenn Spaltenreihenfolge und Einheiten der Zielmessung wechseln.
+- **Umsetzungsstand.** Die zuschaltbare Archivsuche vergleicht dimensionsverträgliche injektive Zuordnungen im mathematischen Kern. Die reguläre SDK-Modellwahl prüft die Finalisten auf beiden Ziel-Validierungsmengen.
+- **Befund.** Der [vorab festgelegte Versuch](measurement-law-archive/protocol.md) sieht 108 getrennte Entscheidungen samt Rauschkontrollen und Erwerbskosten vor. Die Trefferquote ist eine experimentelle Größe.
+- **Folgerung.** Der Vergleich prüft die Zuordnung an generierten Familien. Ein Lernvorteil auf unabhängigen Messkampagnen muss separat gemessen werden.
+
+- [API und lokaler Vergleich](measurement-law-archive/README.md)
+
 ## Wiederverwendete Beobachtungspläne bei wechselndem Anfangszustand
 
 - **Hypothese.** Die einmalige geprüfte Herleitung kann sich bei mehreren Anfangszuständen einer festen Beobachtung amortisieren.
