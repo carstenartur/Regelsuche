@@ -27,19 +27,31 @@ def expectedVisualBaselines = providers.provider {
     names
 }
 
+def sourceRevisionFile = project(':app').layout.buildDirectory.file(
+    'generated/source-revision/META-INF/regelsuche/source-revision')
+
 def buildVisualRegressionImage = tasks.register(
     'buildVisualRegressionImage', Exec) {
     group = 'verification'
     description = 'Builds the pinned Playwright image used for math screenshot regression.'
     workingDir repositoryRoot
+    dependsOn ':app:writeSourceRevision'
+    inputs.file sourceRevisionFile
     inputs.file repositoryRoot.file('Dockerfile.visual-regression')
     inputs.file visualRegressionPolicy
     inputs.dir repositoryRoot.dir(
         'app/src/e2eTest/resources/screenshots/baseline')
     outputs.upToDateWhen { false }
-    commandLine 'docker', 'build',
-        '-f', 'Dockerfile.visual-regression',
-        '-t', visualRegressionImage, '.'
+    doFirst {
+        def revision = sourceRevisionFile.get().asFile.getText('UTF-8').trim()
+        if (!(revision ==~ /[0-9a-f]{40}/)) {
+            throw new GradleException('Visual regression requires the producing source revision')
+        }
+        commandLine 'docker', 'build',
+            '-f', 'Dockerfile.visual-regression',
+            '--build-arg', "REGELSUCHE_PREPARATION_REVISION=${revision}",
+            '-t', visualRegressionImage, '.'
+    }
 }
 
 def verifyVisualRegression = tasks.register(
