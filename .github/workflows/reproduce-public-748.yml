@@ -1,0 +1,130 @@
+name: Reproduce the public polynomial work comparisons for issue 748
+on:
+  push:
+    branches: [qualify/748-public-profiles-4163b183]
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      PRODUCER: 4163b18308a0fb59f8404e807131cbfb10e2ccfb
+      PRODUCER_TREE: 0de76a6b7bd23d4dc21a2327804e4448cce8fce9
+      SEALED: regelsuche-experiments/src/main/resources/de/regelsuche/benchmark/polynomial/polynomial-theory-utility-qualification-corpus-v1.json
+      JDK_IMAGE: eclipse-temurin:25.0.5.1_2-jdk-noble@sha256:c7eef3dfeb81468533ea48c67bddaa8c7ca916454259e4d0d734d12bcff8e125
+      MAVEN_SHA512: 831a8591fe20c8243b1dbe7d71e3244f31d1665b0804b2e825e38cbbe5ce0cafb8338851f90780735568773e0a6cd07bbec107cda0b896b008b861075358b6f6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.PRODUCER }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/regelsuche-experiments/src/main/resources/de/regelsuche/benchmark/polynomial/polynomial-theory-utility-qualification-corpus-v1.json
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '25'
+          verify-signature: true
+      - name: Prepare source, tools and evidence directories
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$PRODUCER"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$PRODUCER_TREE"
+          work="$RUNNER_TEMP/public748"
+          mkdir -p "$work"/{tools,evidence,worker-cache}
+          echo "WORK=$work" >> "$GITHUB_ENV"
+          git rev-parse HEAD 'HEAD^{tree}' > "$work/evidence/source.txt"
+          java -version > "$work/evidence/host-java.txt" 2>&1
+          test ! -e "$GITHUB_WORKSPACE/$SEALED"
+          for side in host-a host-b worker-warm worker; do
+            mkdir "$work/$side"
+            git archive "$PRODUCER" -- . ":(exclude)$SEALED" | tar -xf - -C "$work/$side"
+            test ! -e "$work/$side/$SEALED"
+            mkdir "$work/$side/results"
+          done
+          curl --fail --silent --show-error --location --retry 3 \
+            https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.16/apache-maven-3.9.16-bin.tar.gz \
+            -o "$work/tools/maven.tar.gz"
+          echo "$MAVEN_SHA512  $work/tools/maven.tar.gz" | sha512sum -c
+          tar -xzf "$work/tools/maven.tar.gz" -C "$work/tools"
+      - name: Rebuild and check both clean host sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          for side in host-a host-b; do
+            cd "$WORK/$side"
+            "$WORK/tools/apache-maven-3.9.16/bin/mvn" -B -ntp -pl regelsuche-experiments -am \
+              "-DpolynomialFastPathComparisonDirectory=$PWD/results" \
+              "-DpolynomialPublicProfileComparisonOutput=$PWD/results/public-profile-comparison.tsv" \
+              -Dtest=PolynomialTheoryUtilityPublicProfileComparisonTest,PolynomialTheoryUtilityFastPathComparisonTest -Dsurefire.failIfNoSpecifiedTests=false test \
+              > "$WORK/evidence/$side.log" 2>&1
+            cp -r results "$WORK/evidence/$side"
+          done
+      - name: Build from clean source and replay in the network-isolated worker
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker pull --platform linux/amd64 "$JDK_IMAGE"
+          id=$(docker image inspect "$JDK_IMAGE" --format '{{.Id}}')
+          docker image inspect "$JDK_IMAGE" --format '{{.Id}} {{json .RepoDigests}}' > "$WORK/evidence/image.txt"
+          shared=(--rm --platform linux/amd64 --user "$(id -u):$(id -g)" --workdir /src
+                  --env HOME=/tmp --env MAVEN_OPTS=-Duser.home=/tmp
+                  --mount "type=bind,src=$WORK/tools/apache-maven-3.9.16,dst=/maven,readonly"
+                  --mount "type=bind,src=$WORK/worker-cache,dst=/m2")
+          target=(-B -ntp -Dmaven.repo.local=/m2 -pl regelsuche-experiments -am
+                  -DpolynomialFastPathComparisonDirectory=/src/results
+                  -DpolynomialPublicProfileComparisonOutput=/src/results/public-profile-comparison.tsv
+                  -Dtest=PolynomialTheoryUtilityPublicProfileComparisonTest,PolynomialTheoryUtilityFastPathComparisonTest -Dsurefire.failIfNoSpecifiedTests=false test)
+          docker run "${shared[@]}" --mount "type=bind,src=$WORK/worker-warm,dst=/src" \
+            "$id" /maven/bin/mvn "${target[@]}" > "$WORK/evidence/priming.log" 2>&1
+          test ! -e "$WORK/worker/results/direct.tsv"
+          test ! -e "$WORK/worker/$SEALED"
+          docker run "${shared[@]}" --network none --mount "type=bind,src=$WORK/worker,dst=/src" \
+            "$id" /maven/bin/mvn --offline "${target[@]}" > "$WORK/evidence/worker.log" 2>&1
+          cp -r "$WORK/worker/results" "$WORK/evidence/worker"
+      - name: Verify original bytes and executed tests in all three environments
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$WORK/evidence"
+          for side in host-a host-b worker; do
+            test ! -e "$WORK/$side/$SEALED"
+            test ! -e "$WORK/$side/regelsuche-experiments/target/classes/de/regelsuche/benchmark/polynomial/${SEALED##*/}"
+            for suite in PolynomialTheoryUtilityPublicProfileComparisonTest PolynomialTheoryUtilityFastPathComparisonTest; do
+              xml="$WORK/$side/regelsuche-experiments/target/surefire-reports/TEST-de.regelsuche.benchmark.polynomial.$suite.xml"
+              cp "$xml" "$side/$suite.xml"
+            done
+            cmp "$side/direct.tsv" "$GITHUB_WORKSPACE/docs/research/polynomial-fast-path-2026-11-24/direct.tsv"
+            cmp "$side/cache.tsv" "$GITHUB_WORKSPACE/docs/research/polynomial-fast-path-2026-11-24/cache.tsv"
+            cmp "$side/public-profile-comparison.tsv" "$GITHUB_WORKSPACE/docs/research/polynomial-theory-runtime/public-profile-comparison.tsv"
+            python3 - "$side" <<'PYCODE'
+          import csv, sys, pathlib, xml.etree.ElementTree as ET
+          path = pathlib.Path(sys.argv[1])
+          for name, count in [('PolynomialTheoryUtilityPublicProfileComparisonTest',1),('PolynomialTheoryUtilityFastPathComparisonTest',4)]:
+              suite = ET.parse(path / (name+'.xml')).getroot()
+              assert [int(suite.get(key)) for key in ('tests','errors','failures','skipped')] == [count,0,0,0]
+          with (path/'public-profile-comparison.tsv').open() as src:
+              rows=list(csv.DictReader((line for line in src if not line.startswith('#')),delimiter='\t'))
+          assert len(rows)==30 and sum(int(row['planned_rows']) for row in rows)==600
+          assert sum(int(row['observed_rows']) for row in rows)==480
+          assert sum(row['observed_rows']=='0' and row['profile']=='OPTIONAL_EXTERNAL_VERIFIED_FACTORIZATION' for row in rows)==6
+          for target in ['direct','cache']:
+              with (path/(target+'.tsv')).open() as src:
+                  assert len(list(csv.DictReader(src,delimiter='\t')))==144
+          PYCODE
+            (cd "$side" && sha256sum *.tsv) > "$side/checksums.txt"
+          done
+          cmp host-a/checksums.txt host-b/checksums.txt
+          cmp host-a/checksums.txt worker/checksums.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: polynomial-748-public-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/public748/evidence
+          if-no-files-found: error
