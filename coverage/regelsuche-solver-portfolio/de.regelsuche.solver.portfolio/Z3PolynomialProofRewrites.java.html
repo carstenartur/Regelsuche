@@ -46,87 +46,99 @@ final class Z3PolynomialProofRewrites {
     private boolean equivalentFormulas(Formula a, Formula b, int depth) {
 <span class="fc" id="L47">        Truth first = truth(a, depth + 1), second = truth(b, depth + 1);</span>
 <span class="fc bfc" id="L48" title="All 6 branches covered.">        if (first != null &amp;&amp; second != null) return first == second;</span>
-<span class="fc bfc" id="L49" title="All 4 branches covered.">        if (a instanceof Negation n &amp;&amp; b instanceof Negation m) {</span>
-<span class="fc" id="L50">            return equivalent(n.operand(), m.operand(), depth + 1);</span>
+<span class="fc bfc" id="L49" title="All 4 branches covered.">        if (a instanceof Order order &amp;&amp; b instanceof Truth expected) return constantOrder(order, expected);</span>
+<span class="fc bfc" id="L50" title="All 4 branches covered.">        if (b instanceof Order order &amp;&amp; a instanceof Truth expected) return constantOrder(order, expected);</span>
+<span class="fc bfc" id="L51" title="All 4 branches covered.">        if (a instanceof Negation n &amp;&amp; b instanceof Negation m) {</span>
+<span class="fc" id="L52">            return equivalent(n.operand(), m.operand(), depth + 1);</span>
         }
-<span class="fc bfc" id="L52" title="All 4 branches covered.">        if (a instanceof Negation n &amp;&amp; n.operand() instanceof Negation inner) {</span>
-<span class="fc" id="L53">            return equivalent(inner.operand(), b, depth + 1);</span>
+<span class="fc bfc" id="L54" title="All 4 branches covered.">        if (a instanceof Negation n &amp;&amp; n.operand() instanceof Negation inner) {</span>
+<span class="fc" id="L55">            return equivalent(inner.operand(), b, depth + 1);</span>
         }
-<span class="pc bpc" id="L55" title="1 of 4 branches missed.">        if (b instanceof Negation n &amp;&amp; n.operand() instanceof Negation inner) {</span>
-<span class="nc" id="L56">            return equivalent(a, inner.operand(), depth + 1);</span>
+<span class="pc bpc" id="L57" title="1 of 4 branches missed.">        if (b instanceof Negation n &amp;&amp; n.operand() instanceof Negation inner) {</span>
+<span class="nc" id="L58">            return equivalent(a, inner.operand(), depth + 1);</span>
         }
-<span class="fc" id="L58">        return equivalentRelations(a, b, depth);</span>
+<span class="fc" id="L60">        return equivalentRelations(a, b, depth);</span>
+    }
+
+    /** Admit a Boolean order rewrite only with a proved constant directed difference. */
+    private boolean constantOrder(Order order, Truth expected) {
+<span class="fc" id="L65">        Real difference = values.difference(order.upper(), order.lower());</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">        Real unit = asReal(values.value(new Node(expected == Truth.TRUE ? &quot;1&quot; : &quot;-1&quot;, null)));</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">        if (checkPolynomial(difference, unit, Comparison.POSITIVE_SCALE)) return true;</span>
+        // Zero satisfies a non-strict order, and refutes a strict order.
+<span class="fc bfc" id="L69" title="All 4 branches covered.">        return order.strict() == (expected == Truth.FALSE)</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">            &amp;&amp; polynomial(difference, asReal(values.value(new Node(&quot;0&quot;, null))));</span>
     }
 
     private boolean equivalentRelations(Formula a, Formula b, int depth) {
-<span class="fc bfc" id="L62" title="All 4 branches covered.">        if (a instanceof Order firstOrder &amp;&amp; b instanceof Order secondOrder) {</span>
+<span class="fc bfc" id="L74" title="All 4 branches covered.">        if (a instanceof Order firstOrder &amp;&amp; b instanceof Order secondOrder) {</span>
             // Only positive rescaling preserves the directed difference's sign.
-<span class="fc bfc" id="L64" title="All 2 branches covered.">            return firstOrder.strict() == secondOrder.strict()</span>
-<span class="fc bfc" id="L65" title="All 2 branches covered.">                &amp;&amp; checkPolynomial(values.difference(firstOrder.upper(), firstOrder.lower()),</span>
-<span class="fc" id="L66">                    values.difference(secondOrder.upper(), secondOrder.lower()), Comparison.POSITIVE_SCALE);</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">            return firstOrder.strict() == secondOrder.strict()</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">                &amp;&amp; checkPolynomial(values.difference(firstOrder.upper(), firstOrder.lower()),</span>
+<span class="fc" id="L78">                    values.difference(secondOrder.upper(), secondOrder.lower()), Comparison.POSITIVE_SCALE);</span>
         }
-<span class="pc bpc" id="L68" title="1 of 4 branches missed.">        if (a instanceof Order order &amp;&amp; b instanceof Negation negation) {</span>
-<span class="fc" id="L69">            return orderDual(order, negation);</span>
+<span class="pc bpc" id="L80" title="1 of 4 branches missed.">        if (a instanceof Order order &amp;&amp; b instanceof Negation negation) {</span>
+<span class="fc" id="L81">            return orderDual(order, negation);</span>
         }
-<span class="pc bpc" id="L71" title="1 of 4 branches missed.">        if (b instanceof Order order &amp;&amp; a instanceof Negation negation) {</span>
-<span class="fc" id="L72">            return orderDual(order, negation);</span>
+<span class="pc bpc" id="L83" title="1 of 4 branches missed.">        if (b instanceof Order order &amp;&amp; a instanceof Negation negation) {</span>
+<span class="fc" id="L84">            return orderDual(order, negation);</span>
         }
-<span class="fc bfc" id="L74" title="All 4 branches covered.">        if (a instanceof Equality equation &amp;&amp; b instanceof Conjunction conjunction) {</span>
-<span class="fc" id="L75">            return oppositeOrders(equation, conjunction);</span>
+<span class="fc bfc" id="L86" title="All 4 branches covered.">        if (a instanceof Equality equation &amp;&amp; b instanceof Conjunction conjunction) {</span>
+<span class="fc" id="L87">            return oppositeOrders(equation, conjunction);</span>
         }
-<span class="pc bpc" id="L77" title="1 of 4 branches missed.">        if (b instanceof Equality equation &amp;&amp; a instanceof Conjunction conjunction) {</span>
-<span class="nc" id="L78">            return oppositeOrders(equation, conjunction);</span>
+<span class="pc bpc" id="L89" title="1 of 4 branches missed.">        if (b instanceof Equality equation &amp;&amp; a instanceof Conjunction conjunction) {</span>
+<span class="nc" id="L90">            return oppositeOrders(equation, conjunction);</span>
         }
-<span class="pc bpc" id="L80" title="1 of 4 branches missed.">        if (a instanceof Conjunction conjunction &amp;&amp; b instanceof Negation negation) {</span>
-<span class="fc" id="L81">            return deMorgan(conjunction, negation);</span>
+<span class="pc bpc" id="L92" title="1 of 4 branches missed.">        if (a instanceof Conjunction conjunction &amp;&amp; b instanceof Negation negation) {</span>
+<span class="fc" id="L93">            return deMorgan(conjunction, negation);</span>
         }
-<span class="pc bpc" id="L83" title="3 of 4 branches missed.">        if (b instanceof Conjunction conjunction &amp;&amp; a instanceof Negation negation) {</span>
-<span class="nc" id="L84">            return deMorgan(conjunction, negation);</span>
+<span class="pc bpc" id="L95" title="3 of 4 branches missed.">        if (b instanceof Conjunction conjunction &amp;&amp; a instanceof Negation negation) {</span>
+<span class="nc" id="L96">            return deMorgan(conjunction, negation);</span>
         }
-<span class="fc" id="L86">        return equivalentEquations(a, b, depth);</span>
+<span class="fc" id="L98">        return equivalentEquations(a, b, depth);</span>
     }
 
     private boolean equivalentEquations(Formula a, Formula b, int depth) {
-<span class="fc bfc" id="L90" title="All 4 branches covered.">        if (a instanceof Equality equation &amp;&amp; b instanceof Disjunction disjunction) {</span>
-<span class="fc" id="L91">            return zeroProduct(equation, disjunction);</span>
+<span class="fc bfc" id="L102" title="All 4 branches covered.">        if (a instanceof Equality equation &amp;&amp; b instanceof Disjunction disjunction) {</span>
+<span class="fc" id="L103">            return zeroProduct(equation, disjunction);</span>
         }
-<span class="pc bpc" id="L93" title="3 of 4 branches missed.">        if (a instanceof Disjunction disjunction &amp;&amp; b instanceof Equality equation) {</span>
-<span class="nc" id="L94">            return zeroProduct(equation, disjunction);</span>
+<span class="pc bpc" id="L105" title="3 of 4 branches missed.">        if (a instanceof Disjunction disjunction &amp;&amp; b instanceof Equality equation) {</span>
+<span class="nc" id="L106">            return zeroProduct(equation, disjunction);</span>
         }
-<span class="pc bpc" id="L96" title="1 of 4 branches missed.">        if (a instanceof Equality n &amp;&amp; b instanceof Equality m) {</span>
-<span class="fc bfc" id="L97" title="All 4 branches covered.">            return equivalent(n.left(), m.left(), depth + 1) &amp;&amp; equivalent(n.right(), m.right(), depth + 1)</span>
-<span class="fc bfc" id="L98" title="All 4 branches covered.">                || equivalent(n.left(), m.right(), depth + 1) &amp;&amp; equivalent(n.right(), m.left(), depth + 1)</span>
-<span class="fc bfc" id="L99" title="All 2 branches covered.">                || equivalentRealEquations(n, m);</span>
+<span class="pc bpc" id="L108" title="1 of 4 branches missed.">        if (a instanceof Equality n &amp;&amp; b instanceof Equality m) {</span>
+<span class="fc bfc" id="L109" title="All 4 branches covered.">            return equivalent(n.left(), m.left(), depth + 1) &amp;&amp; equivalent(n.right(), m.right(), depth + 1)</span>
+<span class="fc bfc" id="L110" title="All 4 branches covered.">                || equivalent(n.left(), m.right(), depth + 1) &amp;&amp; equivalent(n.right(), m.left(), depth + 1)</span>
+<span class="fc bfc" id="L111" title="All 2 branches covered.">                || equivalentRealEquations(n, m);</span>
         }
-<span class="fc" id="L101">        return false;</span>
+<span class="fc" id="L113">        return false;</span>
     }
 
     /** Strict order is exactly the negation of the reversed non-strict order, and conversely. */
     private static boolean orderDual(Order order, Negation negation) {
-<span class="pc bpc" id="L106" title="1 of 4 branches missed.">        return negation.operand() instanceof Order other &amp;&amp; order.strict() != other.strict()</span>
-<span class="pc bpc" id="L107" title="1 of 4 branches missed.">            &amp;&amp; order.lower().equals(other.upper()) &amp;&amp; order.upper().equals(other.lower());</span>
+<span class="pc bpc" id="L118" title="1 of 4 branches missed.">        return negation.operand() instanceof Order other &amp;&amp; order.strict() != other.strict()</span>
+<span class="pc bpc" id="L119" title="1 of 4 branches missed.">            &amp;&amp; order.lower().equals(other.upper()) &amp;&amp; order.upper().equals(other.lower());</span>
     }
 
     /** Antisymmetry and reflexivity of the real order, with both directions present. */
     private static boolean oppositeOrders(Equality equation, Conjunction conjunction) {
-<span class="pc bpc" id="L112" title="2 of 4 branches missed.">        if (!(equation.left() instanceof Real left) || !(equation.right() instanceof Real right)</span>
-<span class="pc bpc" id="L113" title="1 of 2 branches missed.">                || conjunction.operands().size() != 2</span>
-<span class="pc bpc" id="L114" title="1 of 2 branches missed.">                || !(conjunction.operands().get(0) instanceof Order first)</span>
-<span class="pc bpc" id="L115" title="1 of 2 branches missed.">                || !(conjunction.operands().get(1) instanceof Order second)) return false;</span>
-<span class="fc bfc" id="L116" title="All 4 branches covered.">        return !first.strict() &amp;&amp; !second.strict()</span>
-<span class="pc bpc" id="L117" title="1 of 4 branches missed.">            &amp;&amp; first.lower().equals(second.upper()) &amp;&amp; first.upper().equals(second.lower())</span>
-<span class="pc bpc" id="L118" title="2 of 4 branches missed.">            &amp;&amp; (first.lower().equals(left) &amp;&amp; first.upper().equals(right)</span>
-<span class="pc bnc" id="L119" title="All 4 branches missed.">                || first.lower().equals(right) &amp;&amp; first.upper().equals(left));</span>
+<span class="pc bpc" id="L124" title="2 of 4 branches missed.">        if (!(equation.left() instanceof Real left) || !(equation.right() instanceof Real right)</span>
+<span class="pc bpc" id="L125" title="1 of 2 branches missed.">                || conjunction.operands().size() != 2</span>
+<span class="pc bpc" id="L126" title="1 of 2 branches missed.">                || !(conjunction.operands().get(0) instanceof Order first)</span>
+<span class="pc bpc" id="L127" title="1 of 2 branches missed.">                || !(conjunction.operands().get(1) instanceof Order second)) return false;</span>
+<span class="fc bfc" id="L128" title="All 4 branches covered.">        return !first.strict() &amp;&amp; !second.strict()</span>
+<span class="pc bpc" id="L129" title="1 of 4 branches missed.">            &amp;&amp; first.lower().equals(second.upper()) &amp;&amp; first.upper().equals(second.lower())</span>
+<span class="pc bpc" id="L130" title="2 of 4 branches missed.">            &amp;&amp; (first.lower().equals(left) &amp;&amp; first.upper().equals(right)</span>
+<span class="pc bnc" id="L131" title="All 4 branches missed.">                || first.lower().equals(right) &amp;&amp; first.upper().equals(left));</span>
     }
 
     /** A conjunction is exactly the negation of the disjunction of its complements. */
     private static boolean deMorgan(Conjunction conjunction, Negation negation) {
-<span class="pc bpc" id="L124" title="1 of 2 branches missed.">        if (!(negation.operand() instanceof Disjunction disjunction)</span>
-<span class="pc bpc" id="L125" title="1 of 2 branches missed.">                || conjunction.operands().size() != disjunction.operands().size()) return false;</span>
-<span class="fc bfc" id="L126" title="All 2 branches covered.">        for (int i = 0; i &lt; conjunction.operands().size(); i++) {</span>
-<span class="pc bpc" id="L127" title="1 of 2 branches missed.">            if (!complements(conjunction.operands().get(i), disjunction.operands().get(i))) return false;</span>
+<span class="pc bpc" id="L136" title="1 of 2 branches missed.">        if (!(negation.operand() instanceof Disjunction disjunction)</span>
+<span class="pc bpc" id="L137" title="1 of 2 branches missed.">                || conjunction.operands().size() != disjunction.operands().size()) return false;</span>
+<span class="fc bfc" id="L138" title="All 2 branches covered.">        for (int i = 0; i &lt; conjunction.operands().size(); i++) {</span>
+<span class="pc bpc" id="L139" title="1 of 2 branches missed.">            if (!complements(conjunction.operands().get(i), disjunction.operands().get(i))) return false;</span>
         }
-<span class="fc" id="L129">        return true;</span>
+<span class="fc" id="L141">        return true;</span>
     }
 
     /**
@@ -135,102 +147,102 @@ final class Z3PolynomialProofRewrites {
      * and the product of every disjunct's difference; no native factorization is trusted.
      */
     private boolean zeroProduct(Equality equation, Disjunction disjunction) {
-<span class="pc bpc" id="L138" title="2 of 4 branches missed.">        if (!(equation.left() instanceof Real left) || !(equation.right() instanceof Real right)) return false;</span>
-<span class="fc" id="L139">        Real product = null;</span>
-<span class="fc bfc" id="L140" title="All 2 branches covered.">        for (Formula operand : disjunction.operands()) {</span>
-<span class="pc bpc" id="L141" title="2 of 4 branches missed.">            if (!(operand instanceof Equality factor) || !(factor.left() instanceof Real a)</span>
-<span class="pc bpc" id="L142" title="1 of 2 branches missed.">                    || !(factor.right() instanceof Real b)) return false;</span>
-<span class="fc" id="L143">            Real difference = values.difference(a, b);</span>
-<span class="fc bfc" id="L144" title="All 2 branches covered.">            product = product == null ? difference : values.product(product, difference);</span>
-<span class="fc" id="L145">        }</span>
-<span class="pc bpc" id="L146" title="1 of 4 branches missed.">        return product != null &amp;&amp; (polynomial(values.difference(left, right), product)</span>
-<span class="pc bpc" id="L147" title="1 of 2 branches missed.">            || polynomial(values.difference(right, left), product));</span>
+<span class="pc bpc" id="L150" title="2 of 4 branches missed.">        if (!(equation.left() instanceof Real left) || !(equation.right() instanceof Real right)) return false;</span>
+<span class="fc" id="L151">        Real product = null;</span>
+<span class="fc bfc" id="L152" title="All 2 branches covered.">        for (Formula operand : disjunction.operands()) {</span>
+<span class="pc bpc" id="L153" title="2 of 4 branches missed.">            if (!(operand instanceof Equality factor) || !(factor.left() instanceof Real a)</span>
+<span class="pc bpc" id="L154" title="1 of 2 branches missed.">                    || !(factor.right() instanceof Real b)) return false;</span>
+<span class="fc" id="L155">            Real difference = values.difference(a, b);</span>
+<span class="fc bfc" id="L156" title="All 2 branches covered.">            product = product == null ? difference : values.product(product, difference);</span>
+<span class="fc" id="L157">        }</span>
+<span class="pc bpc" id="L158" title="1 of 4 branches missed.">        return product != null &amp;&amp; (polynomial(values.difference(left, right), product)</span>
+<span class="pc bpc" id="L159" title="1 of 2 branches missed.">            || polynomial(values.difference(right, left), product));</span>
     }
 
     /** Nonzero constant rescaling of a polynomial difference preserves its zero set. */
     private boolean equivalentRealEquations(Equality first, Equality second) {
-<span class="pc bpc" id="L152" title="2 of 4 branches missed.">        if (!(first.left() instanceof Real a) || !(first.right() instanceof Real b)</span>
-<span class="pc bpc" id="L153" title="2 of 4 branches missed.">                || !(second.left() instanceof Real c) || !(second.right() instanceof Real d)) return false;</span>
-<span class="fc" id="L154">        return checkPolynomial(values.difference(a, b), values.difference(c, d), Comparison.NONZERO_SCALE);</span>
+<span class="pc bpc" id="L164" title="2 of 4 branches missed.">        if (!(first.left() instanceof Real a) || !(first.right() instanceof Real b)</span>
+<span class="pc bpc" id="L165" title="2 of 4 branches missed.">                || !(second.left() instanceof Real c) || !(second.right() instanceof Real d)) return false;</span>
+<span class="fc" id="L166">        return checkPolynomial(values.difference(a, b), values.difference(c, d), Comparison.NONZERO_SCALE);</span>
     }
 
     /** null means not proved constant; REFUTED polynomial identity is not universal disequality. */
     private Truth truth(Formula formula, int depth) {
-<span class="pc bpc" id="L159" title="1 of 2 branches missed.">        if (depth &gt; 128) throw new Invalid();</span>
-<span class="fc bfc" id="L160" title="All 6 branches covered.">        return switch (formula) {</span>
-<span class="fc" id="L161">            case Truth constant -&gt; constant;</span>
-<span class="fc" id="L162">            case Negation negation -&gt; {</span>
-<span class="fc" id="L163">                Truth child = truth(negation.operand(), depth + 1);</span>
-<span class="pc bpc" id="L164" title="1 of 4 branches missed.">                yield child == null ? null : child == Truth.TRUE ? Truth.FALSE : Truth.TRUE;</span>
+<span class="pc bpc" id="L171" title="1 of 2 branches missed.">        if (depth &gt; 128) throw new Invalid();</span>
+<span class="fc bfc" id="L172" title="All 6 branches covered.">        return switch (formula) {</span>
+<span class="fc" id="L173">            case Truth constant -&gt; constant;</span>
+<span class="fc" id="L174">            case Negation negation -&gt; {</span>
+<span class="fc" id="L175">                Truth child = truth(negation.operand(), depth + 1);</span>
+<span class="fc bfc" id="L176" title="All 4 branches covered.">                yield child == null ? null : child == Truth.TRUE ? Truth.FALSE : Truth.TRUE;</span>
             }
-<span class="fc" id="L166">            case Equality equality -&gt; equalityTruth(equality, depth + 1);</span>
-<span class="fc" id="L167">            case Disjunction disjunction -&gt; disjunctionTruth(disjunction, depth + 1);</span>
-<span class="fc" id="L168">            case Conjunction conjunction -&gt; conjunctionTruth(conjunction, depth + 1);</span>
-<span class="fc bfc" id="L169" title="All 2 branches covered.">            case Order order -&gt; order.lower().equals(order.upper())</span>
-<span class="pc bpc" id="L170" title="1 of 2 branches missed.">                ? (order.strict() ? Truth.FALSE : Truth.TRUE) : null;</span>
+<span class="fc" id="L178">            case Equality equality -&gt; equalityTruth(equality, depth + 1);</span>
+<span class="fc" id="L179">            case Disjunction disjunction -&gt; disjunctionTruth(disjunction, depth + 1);</span>
+<span class="fc" id="L180">            case Conjunction conjunction -&gt; conjunctionTruth(conjunction, depth + 1);</span>
+<span class="fc bfc" id="L181" title="All 2 branches covered.">            case Order order -&gt; order.lower().equals(order.upper())</span>
+<span class="pc bpc" id="L182" title="1 of 2 branches missed.">                ? (order.strict() ? Truth.FALSE : Truth.TRUE) : null;</span>
         };
     }
 
     private Truth disjunctionTruth(Disjunction disjunction, int depth) {
-<span class="fc" id="L175">        boolean unknown = false;</span>
-<span class="fc bfc" id="L176" title="All 2 branches covered.">        for (Formula operand : disjunction.operands()) {</span>
-<span class="fc" id="L177">            Truth value = truth(operand, depth + 1);</span>
-<span class="pc bpc" id="L178" title="1 of 2 branches missed.">            if (value == Truth.TRUE) return Truth.TRUE;</span>
-<span class="pc bpc" id="L179" title="1 of 2 branches missed.">            unknown |= value == null;</span>
-<span class="fc" id="L180">        }</span>
-<span class="pc bpc" id="L181" title="1 of 2 branches missed.">        return unknown ? null : Truth.FALSE;</span>
+<span class="fc" id="L187">        boolean unknown = false;</span>
+<span class="fc bfc" id="L188" title="All 2 branches covered.">        for (Formula operand : disjunction.operands()) {</span>
+<span class="fc" id="L189">            Truth value = truth(operand, depth + 1);</span>
+<span class="pc bpc" id="L190" title="1 of 2 branches missed.">            if (value == Truth.TRUE) return Truth.TRUE;</span>
+<span class="pc bpc" id="L191" title="1 of 2 branches missed.">            unknown |= value == null;</span>
+<span class="fc" id="L192">        }</span>
+<span class="pc bpc" id="L193" title="1 of 2 branches missed.">        return unknown ? null : Truth.FALSE;</span>
     }
 
     private Truth conjunctionTruth(Conjunction conjunction, int depth) {
-<span class="fc" id="L185">        boolean unknown = false;</span>
-<span class="fc bfc" id="L186" title="All 2 branches covered.">        for (Formula operand : conjunction.operands()) {</span>
-<span class="fc" id="L187">            Truth value = truth(operand, depth + 1);</span>
-<span class="pc bpc" id="L188" title="1 of 2 branches missed.">            if (value == Truth.FALSE) return Truth.FALSE;</span>
-<span class="pc bpc" id="L189" title="1 of 2 branches missed.">            unknown |= value == null;</span>
-<span class="fc" id="L190">        }</span>
-<span class="pc bpc" id="L191" title="1 of 2 branches missed.">        return unknown ? null : Truth.TRUE;</span>
+<span class="fc" id="L197">        boolean unknown = false;</span>
+<span class="fc bfc" id="L198" title="All 2 branches covered.">        for (Formula operand : conjunction.operands()) {</span>
+<span class="fc" id="L199">            Truth value = truth(operand, depth + 1);</span>
+<span class="pc bpc" id="L200" title="1 of 2 branches missed.">            if (value == Truth.FALSE) return Truth.FALSE;</span>
+<span class="pc bpc" id="L201" title="1 of 2 branches missed.">            unknown |= value == null;</span>
+<span class="fc" id="L202">        }</span>
+<span class="pc bpc" id="L203" title="1 of 2 branches missed.">        return unknown ? null : Truth.TRUE;</span>
     }
 
     private Truth equalityTruth(Equality equality, int depth) {
-<span class="fc" id="L195">        Value left = equality.left(), right = equality.right();</span>
-<span class="fc bfc" id="L196" title="All 2 branches covered.">        if (left.equals(right)) return Truth.TRUE;</span>
-<span class="pc bpc" id="L197" title="2 of 4 branches missed.">        if (left instanceof Real a &amp;&amp; right instanceof Real b) {</span>
-<span class="fc bfc" id="L198" title="All 2 branches covered.">            if (polynomial(a, b)) return Truth.TRUE;</span>
-<span class="pc bpc" id="L199" title="1 of 4 branches missed.">            if (a.expression() instanceof Literal &amp;&amp; b.expression() instanceof Literal) return Truth.FALSE;</span>
-<span class="fc" id="L200">            return null;</span>
+<span class="fc" id="L207">        Value left = equality.left(), right = equality.right();</span>
+<span class="fc bfc" id="L208" title="All 2 branches covered.">        if (left.equals(right)) return Truth.TRUE;</span>
+<span class="pc bpc" id="L209" title="2 of 4 branches missed.">        if (left instanceof Real a &amp;&amp; right instanceof Real b) {</span>
+<span class="fc bfc" id="L210" title="All 2 branches covered.">            if (polynomial(a, b)) return Truth.TRUE;</span>
+<span class="pc bpc" id="L211" title="1 of 4 branches missed.">            if (a.expression() instanceof Literal &amp;&amp; b.expression() instanceof Literal) return Truth.FALSE;</span>
+<span class="fc" id="L212">            return null;</span>
         }
-<span class="nc" id="L202">        Truth a = truth(asFormula(left), depth + 1), b = truth(asFormula(right), depth + 1);</span>
-<span class="nc bnc" id="L203" title="All 6 branches missed.">        return a == null || b == null ? null : a == b ? Truth.TRUE : Truth.FALSE;</span>
+<span class="nc" id="L214">        Truth a = truth(asFormula(left), depth + 1), b = truth(asFormula(right), depth + 1);</span>
+<span class="nc bnc" id="L215" title="All 6 branches missed.">        return a == null || b == null ? null : a == b ? Truth.TRUE : Truth.FALSE;</span>
     }
 
     private boolean polynomial(Real left, Real right) {
-<span class="fc" id="L207">        return checkPolynomial(left, right, Comparison.IDENTITY);</span>
+<span class="fc" id="L219">        return checkPolynomial(left, right, Comparison.IDENTITY);</span>
     }
 
     private boolean checkPolynomial(Real left, Real right, Comparison comparison) {
-<span class="fc" id="L211">        var key = new Pair(left, right, comparison);</span>
-<span class="fc" id="L212">        Boolean old = cache.get(key);</span>
-<span class="fc bfc" id="L213" title="All 2 branches covered.">        if (old != null) return old;</span>
-<span class="fc" id="L214">        long estimate = (long) (left.size() + right.size()) * (left.monomials() + right.monomials());</span>
-<span class="pc bpc" id="L215" title="1 of 4 branches missed.">        if (++calls &gt; 128 || (admittedWork += estimate) &gt; 262_144) throw new Invalid();</span>
-<span class="fc bfc" id="L216" title="All 3 branches covered.">        boolean result = switch (comparison) {</span>
-<span class="fc" id="L217">            case IDENTITY -&gt; polynomialIdentity(left, right);</span>
-<span class="fc" id="L218">            case NONZERO_SCALE -&gt; backend.proportionalEquationDifferences(left.expression(), right.expression());</span>
-<span class="fc" id="L219">            case POSITIVE_SCALE -&gt; backend.positivelyProportionalDifferences(left.expression(), right.expression());</span>
+<span class="fc" id="L223">        var key = new Pair(left, right, comparison);</span>
+<span class="fc" id="L224">        Boolean old = cache.get(key);</span>
+<span class="fc bfc" id="L225" title="All 2 branches covered.">        if (old != null) return old;</span>
+<span class="fc" id="L226">        long estimate = (long) (left.size() + right.size()) * (left.monomials() + right.monomials());</span>
+<span class="pc bpc" id="L227" title="1 of 4 branches missed.">        if (++calls &gt; 128 || (admittedWork += estimate) &gt; 262_144) throw new Invalid();</span>
+<span class="fc bfc" id="L228" title="All 3 branches covered.">        boolean result = switch (comparison) {</span>
+<span class="fc" id="L229">            case IDENTITY -&gt; polynomialIdentity(left, right);</span>
+<span class="fc" id="L230">            case NONZERO_SCALE -&gt; backend.proportionalEquationDifferences(left.expression(), right.expression());</span>
+<span class="fc" id="L231">            case POSITIVE_SCALE -&gt; backend.positivelyProportionalDifferences(left.expression(), right.expression());</span>
         };
-<span class="fc" id="L221">        cache.put(key, result);</span>
-<span class="fc" id="L222">        return result;</span>
+<span class="fc" id="L233">        cache.put(key, result);</span>
+<span class="fc" id="L234">        return result;</span>
     }
 
     private boolean polynomialIdentity(Real left, Real right) {
-<span class="fc" id="L226">        var obligation = Obligation.create(&quot;native-polynomial-rewrite&quot;, source.declarations(), source.theories(),</span>
-<span class="fc" id="L227">            List.of(), new Goal(Relation.EQUALS, left.expression(), right.expression()),</span>
-<span class="fc" id="L228">            RequestedEvidence.SYMBOLIC_CERTIFICATE, source.provenance());</span>
-<span class="fc bfc" id="L229" title="All 2 branches covered.">        return backend.execute(obligation).result().status() == ResultStatus.CONFIRMED;</span>
+<span class="fc" id="L238">        var obligation = Obligation.create(&quot;native-polynomial-rewrite&quot;, source.declarations(), source.theories(),</span>
+<span class="fc" id="L239">            List.of(), new Goal(Relation.EQUALS, left.expression(), right.expression()),</span>
+<span class="fc" id="L240">            RequestedEvidence.SYMBOLIC_CERTIFICATE, source.provenance());</span>
+<span class="fc bfc" id="L241" title="All 2 branches covered.">        return backend.execute(obligation).result().status() == ResultStatus.CONFIRMED;</span>
     }
 
-<span class="fc" id="L232">    private enum Comparison { IDENTITY, NONZERO_SCALE, POSITIVE_SCALE }</span>
+<span class="fc" id="L244">    private enum Comparison { IDENTITY, NONZERO_SCALE, POSITIVE_SCALE }</span>
 
-<span class="fc" id="L234">    private record Pair(Real left, Real right, Comparison comparison) { }</span>
+<span class="fc" id="L246">    private record Pair(Real left, Real right, Comparison comparison) { }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>MinimumOverlap.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.signals</a> &gt; <span class="el_source">MinimumOverlap.java</span></div><h1>MinimumOverlap.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.signals;
+
+import de.regelsuche.math.algorithms.numeric.RadixTwoFourier;
+import de.regelsuche.scalar.ExactRational;
+import java.math.BigInteger;
+import java.util.List;
+
+/** Cross-correlation of a density and its complement, both zero outside an interval of length two. */
+public final class MinimumOverlap {
+    private MinimumOverlap() {}
+
+<span class="fc" id="L12">    public record Certificate(ExactRational maximum, int signedCellShift) {}</span>
+
+    /**
+     * Certifies all shifts of an equal-cell step function using a carry-free integer convolution.
+     * Between consecutive grid shifts the overlap is affine. Ties return the least signed shift.
+     * maxPackedBytes bounds each packed operand plus the product-sized byte representation.
+     */
+    public static Certificate certify(List&lt;BigInteger&gt; heights, BigInteger denominator, long maxPackedBytes) {
+<span class="fc" id="L20">        var cells = List.copyOf(heights);</span>
+<span class="fc" id="L21">        int n = cells.size();</span>
+<span class="pc bpc" id="L22" title="3 of 6 branches missed.">        if (n == 0 || denominator.signum() &lt;= 0 || maxPackedBytes &lt; 1) {</span>
+<span class="nc" id="L23">            throw new IllegalArgumentException(&quot;expected a nonempty grid, positive denominator and byte budget&quot;);</span>
+        }
+<span class="fc" id="L25">        BigInteger mass = BigInteger.ZERO;</span>
+<span class="fc bfc" id="L26" title="All 2 branches covered.">        for (var height : cells) {</span>
+<span class="pc bpc" id="L27" title="1 of 4 branches missed.">            if (height.signum() &lt; 0 || height.compareTo(denominator) &gt; 0) {</span>
+<span class="fc" id="L28">                throw new IllegalArgumentException(&quot;height outside [0,1]&quot;);</span>
+            }
+<span class="fc" id="L30">            mass = mass.add(height);</span>
+<span class="fc" id="L31">        }</span>
+<span class="fc" id="L32">        var count = BigInteger.valueOf(n);</span>
+<span class="fc bfc" id="L33" title="All 2 branches covered.">        if (!mass.shiftLeft(1).equals(count.multiply(denominator))) {</span>
+<span class="fc" id="L34">            throw new IllegalArgumentException(&quot;grid mass must be exactly one&quot;);</span>
+        }
+        // Each product digit is at most n*D^2, so base 256^width admits no carry.
+<span class="fc" id="L37">        int bits = count.multiply(denominator.pow(2)).bitLength();</span>
+<span class="fc" id="L38">        int width = Math.toIntExact((bits + 7L) / 8);</span>
+<span class="fc" id="L39">        long bytes = (long) n * width;</span>
+<span class="pc bpc" id="L40" title="1 of 4 branches missed.">        if (bytes &gt; maxPackedBytes / 4 || bytes &gt; (Integer.MAX_VALUE - 8L) / 16) {</span>
+<span class="fc" id="L41">            throw new IllegalArgumentException(&quot;packed correlation exceeds the supported size or budget&quot;);</span>
+        }
+<span class="fc" id="L43">        byte[] source = new byte[(int) bytes];</span>
+<span class="fc" id="L44">        byte[] complement = new byte[(int) bytes];</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L46">            BigInteger value = cells.get(i);</span>
+<span class="fc" id="L47">            putDigit(source, i, width, value);</span>
+<span class="fc" id="L48">            putDigit(complement, n - 1 - i, width, denominator.subtract(value));</span>
+        }
+<span class="fc" id="L50">        byte[] product = new BigInteger(1, source).multiply(new BigInteger(1, complement)).toByteArray();</span>
+<span class="fc" id="L51">        BigInteger maximum = BigInteger.ZERO;</span>
+<span class="fc" id="L52">        int bestShift = 1 - n;</span>
+<span class="fc bfc" id="L53" title="All 2 branches covered.">        for (int digit = 0; digit &lt; 2 * n - 1; digit++) {</span>
+<span class="fc" id="L54">            int end = product.length - digit * width;</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">            if (end &lt;= 0) break;</span>
+<span class="fc" id="L56">            int start = Math.max(0, end - width);</span>
+<span class="fc" id="L57">            var value = new BigInteger(1, product, start, end - start);</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">            if (value.compareTo(maximum) &gt; 0) {</span>
+<span class="fc" id="L59">                maximum = value;</span>
+<span class="fc" id="L60">                bestShift = digit - (n - 1);</span>
+            }
+        }
+<span class="fc" id="L63">        return new Certificate(new ExactRational(maximum.shiftLeft(1), count.multiply(denominator.pow(2))), bestShift);</span>
+    }
+
+    private static void putDigit(byte[] packed, int index, int width, BigInteger value) {
+<span class="fc" id="L67">        byte[] magnitude = value.toByteArray();</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        int skip = magnitude[0] == 0 ? 1 : 0;</span>
+<span class="fc" id="L69">        int length = magnitude.length - skip;</span>
+<span class="fc" id="L70">        System.arraycopy(magnitude, skip, packed, (index + 1) * width - length, length);</span>
+<span class="fc" id="L71">    }</span>
+
+    /** Approximate ranking only. Zero padding turns the circular FFT into a linear correlation. */
+    static double estimate(double[] values) {
+<span class="fc" id="L75">        int n = values.length;</span>
+<span class="fc" id="L76">        int size = Integer.highestOneBit(2 * n - 1) &lt;&lt; 1;</span>
+<span class="fc" id="L77">        double[] real = new double[size];</span>
+<span class="fc" id="L78">        double[] imaginary = new double[size];</span>
+<span class="fc" id="L79">        System.arraycopy(values, 0, real, 0, n);</span>
+<span class="fc" id="L80">        RadixTwoFourier.forward(real, imaginary);</span>
+<span class="fc bfc" id="L81" title="All 2 branches covered.">        for (int i = 0; i &lt; size; i++) {</span>
+<span class="fc" id="L82">            real[i] = real[i] * real[i] + imaginary[i] * imaginary[i];</span>
+<span class="fc" id="L83">            imaginary[i] = 0;</span>
+        }
+<span class="fc" id="L85">        RadixTwoFourier.forward(real, imaginary);</span>
+<span class="fc" id="L86">        double prefix = 0;</span>
+<span class="fc" id="L87">        double suffix = 0;</span>
+<span class="fc" id="L88">        double peak = 0;</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">        for (int count = 1; count &lt;= n; count++) {</span>
+<span class="fc" id="L90">            prefix += values[count - 1];</span>
+<span class="fc" id="L91">            suffix += values[n - count];</span>
+<span class="fc" id="L92">            double autocorrelation = real[n - count] / size;</span>
+<span class="fc" id="L93">            peak = Math.max(peak, Math.max(prefix, suffix) - autocorrelation);</span>
+        }
+<span class="fc" id="L95">        return 2 * peak / n;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>TripleWinding.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.sequence</a> &gt; <span class="el_source">TripleWinding.java</span></div><h1>TripleWinding.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.sequence;
+
+/** Sums the third distinct row of a three-row winding by partial fractions. */
+final class TripleWinding {
+    private final SmallPrimeFactorials field;
+    private final int[] plus;
+    private final int[] minus;
+    private final int[] near;
+    private final int[] far;
+    private final int weightSum;
+    private final int inverseThree;
+
+<span class="fc" id="L13">    TripleWinding(int[] rows, int[] weights, int width, SmallPrimeFactorials field) {</span>
+<span class="fc" id="L14">        this.field = field;</span>
+<span class="fc" id="L15">        inverseThree = field.inverse(3);</span>
+<span class="fc" id="L16">        int shift = 2 * width;</span>
+<span class="fc" id="L17">        plus = new int[rows.length];</span>
+<span class="fc" id="L18">        minus = new int[rows.length];</span>
+<span class="fc" id="L19">        int total = 0;</span>
+<span class="fc bfc" id="L20" title="All 2 branches covered.">        for (int i = 0; i &lt; rows.length; i++) {</span>
+<span class="fc" id="L21">            total = field.add(total, weights[i]);</span>
+<span class="fc bfc" id="L22" title="All 2 branches covered.">            for (int k = 0; k &lt; rows.length; k++) {</span>
+<span class="fc" id="L23">                int gap = rows[k] - rows[i];</span>
+<span class="fc" id="L24">                plus[i] = field.add(plus[i], field.times(weights[k], field.inverse(gap - shift)));</span>
+<span class="fc" id="L25">                minus[i] = field.add(minus[i], field.times(weights[k], field.inverse(gap + shift)));</span>
+            }
+        }
+<span class="fc" id="L28">        weightSum = total;</span>
+        // Residues at the four poles of E(x-i)E(x-j), E(x)=x²/(x²-shift²).
+        // All row gaps are strictly smaller than shift, so those poles are distinct.
+<span class="fc" id="L31">        near = new int[shift];</span>
+<span class="fc" id="L32">        far = new int[shift];</span>
+<span class="fc bfc" id="L33" title="All 2 branches covered.">        for (int gap = 1; gap &lt; shift; gap++) {</span>
+<span class="fc" id="L34">            near[gap] = field.times(width, equalCorrection(shift - gap, shift));</span>
+<span class="fc" id="L35">            far[gap] = field.times(width, equalCorrection(shift + gap, shift));</span>
+        }
+<span class="fc" id="L37">    }</span>
+
+    private int equalCorrection(int x, int shift) {
+<span class="fc" id="L40">        return field.times(field.times(x, x), field.times(field.inverse(x - shift), field.inverse(x + shift)));</span>
+    }
+
+    int thirdWeight(int i, int j, int gap) {
+<span class="fc" id="L44">        int nearPoles = field.times(near[gap], field.subtract(plus[i], minus[j]));</span>
+<span class="fc" id="L45">        int farPoles = field.times(far[gap], field.subtract(plus[j], minus[i]));</span>
+        // Coincident indices have E(0)=0. Each unordered triple is counted by three pairs.
+<span class="fc" id="L47">        return field.times(field.add(weightSum, field.add(nearPoles, farPoles)), inverseThree);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

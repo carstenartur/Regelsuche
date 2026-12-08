@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>LongOverlapVerifier.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.signals</a> &gt; <span class="el_source">LongOverlapVerifier.java</span></div><h1>LongOverlapVerifier.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.signals;
+
+import de.regelsuche.scalar.ExactRational;
+
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
+
+/** Exact zero-extended correlation on equal cells with nonnegative signed-long heights. */
+public final class LongOverlapVerifier {
+    private LongOverlapVerifier() {}
+
+    // Each prime is 1 mod 2^25 and its generator has order p-1.
+<span class="fc" id="L14">    private record Field(int prime, int generator) {}</span>
+
+<span class="fc" id="L16">    private static final List&lt;Field&gt; FIELDS =</span>
+<span class="fc" id="L17">            List.of(</span>
+                    new Field(2013265921, 31),
+                    new Field(1811939329, 13),
+                    new Field(2113929217, 5),
+                    new Field(1711276033, 29),
+                    new Field(1107296257, 10));
+
+    /**
+     * Total payload of primitive work arrays, including the private input snapshot. JVM headers are
+     * additional.
+     */
+    public static long requiredWorkspaceBytes(int cells, long denominator) {
+<span class="fc" id="L29">        int size = transformSize(cells);</span>
+<span class="fc" id="L30">        int fields = requiredFields(cells, denominator).size();</span>
+<span class="fc" id="L31">        return 6L * size + (9L + 4L * fields) * cells + 4L * fields;</span>
+    }
+
+    /**
+     * At signed shift k evaluate sum_i a[i]*(D-a[i+k]), omitting indices outside the grid. Equal
+     * maxima select the least signed shift. Fixed mass is checked before the transforms.
+     */
+    public static MinimumOverlap.Certificate certify(
+            long[] heights, long denominator, long maxWorkspaceBytes) {
+<span class="fc" id="L40">        int n = heights.length;</span>
+<span class="fc" id="L41">        int size = transformSize(n);</span>
+<span class="fc" id="L42">        List&lt;Field&gt; fields = requiredFields(n, denominator);</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">        if (maxWorkspaceBytes &lt; requiredWorkspaceBytes(n, denominator)) {</span>
+<span class="fc" id="L44">            throw new IllegalArgumentException(</span>
+                    &quot;insufficient primitive workspace for exact transforms&quot;);
+        }
+<span class="fc" id="L47">        long[] cells = heights.clone();</span>
+<span class="fc" id="L48">        byte[] signs = selectLargerDirection(cells, denominator);</span>
+<span class="fc" id="L49">        int[] work = new int[size], roots = new int[size / 2], inverses = new int[fields.size()];</span>
+<span class="fc" id="L50">        int[][] digits = new int[fields.size()][n];</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        for (int i = 0; i &lt; fields.size(); i++) {</span>
+<span class="fc" id="L52">            Field field = fields.get(i);</span>
+<span class="fc" id="L53">            overlapsModulo(cells, denominator, signs, field, work, roots, digits[i]);</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">            for (int j = 0; j &lt; i; j++)</span>
+<span class="fc" id="L55">                inverses[j] =</span>
+<span class="fc" id="L56">                        power(fields.get(j).prime % field.prime, field.prime - 2, field.prime);</span>
+<span class="fc" id="L57">            convertToMixedRadix(digits, i, inverses, field.prime);</span>
+        }
+<span class="fc" id="L59">        int best = bestLagIndex(digits, signs);</span>
+<span class="fc" id="L60">        BigInteger maximum = BigInteger.ZERO;</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">        for (int i = fields.size() - 1; i &gt;= 0; i--) {</span>
+<span class="fc" id="L62">            maximum =</span>
+<span class="fc" id="L63">                    maximum.multiply(BigInteger.valueOf(fields.get(i).prime))</span>
+<span class="fc" id="L64">                            .add(BigInteger.valueOf(digits[i][best]));</span>
+        }
+<span class="fc" id="L66">        int shift = signs[best] * best;</span>
+<span class="pc bpc" id="L67" title="1 of 2 branches missed.">        if (!direct(cells, denominator, shift).equals(maximum))</span>
+<span class="nc" id="L68">            throw new IllegalStateException(&quot;winning lag failed direct replay&quot;);</span>
+<span class="fc" id="L69">        BigInteger scale = BigInteger.valueOf(n).multiply(BigInteger.valueOf(denominator).pow(2));</span>
+<span class="fc" id="L70">        return new MinimumOverlap.Certificate(</span>
+<span class="fc" id="L71">                new ExactRational(maximum.shiftLeft(1), scale), shift);</span>
+    }
+
+    private static int transformSize(int cells) {
+<span class="fc bfc" id="L75" title="All 4 branches covered.">        if (cells &lt; 1 || cells &gt; (1 &lt;&lt; 24))</span>
+<span class="fc" id="L76">            throw new IllegalArgumentException(&quot;supported cell count is 1..2^24&quot;);</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">        return cells == 1 ? 1 : Integer.highestOneBit(2 * cells - 2) &lt;&lt; 1;</span>
+    }
+
+    private static List&lt;Field&gt; requiredFields(int cells, long denominator) {
+<span class="pc bpc" id="L81" title="1 of 2 branches missed.">        if (denominator &lt;= 0) throw new IllegalArgumentException(&quot;positive denominator required&quot;);</span>
+<span class="fc" id="L82">        BigInteger bound =</span>
+<span class="fc" id="L83">                BigInteger.valueOf(cells).multiply(BigInteger.valueOf(denominator).pow(2));</span>
+<span class="fc" id="L84">        BigInteger product = BigInteger.ONE;</span>
+<span class="fc" id="L85">        List&lt;Field&gt; fields = new ArrayList&lt;&gt;();</span>
+<span class="pc bpc" id="L86" title="1 of 2 branches missed.">        for (Field field : FIELDS) {</span>
+<span class="fc" id="L87">            product = product.multiply(BigInteger.valueOf(field.prime));</span>
+<span class="fc" id="L88">            fields.add(field);</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">            if (product.compareTo(bound) &gt; 0) return fields;</span>
+<span class="fc" id="L90">        }</span>
+<span class="nc" id="L91">        throw new IllegalArgumentException(&quot;insufficient CRT capacity&quot;);</span>
+    }
+
+    // prefix and suffix may exceed signed 64 bits. Their high limbs remain below the cell count.
+    private static final class Mass {
+        long lo;
+        int hi;
+
+        void add(long x) {
+<span class="fc" id="L100">            long next = lo + x;</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">            if (Long.compareUnsigned(next, lo) &lt; 0) hi++;</span>
+<span class="fc" id="L102">            lo = next;</span>
+<span class="fc" id="L103">        }</span>
+
+        boolean larger(Mass other) {
+<span class="fc bfc" id="L106" title="All 6 branches covered.">            return hi &gt; other.hi || (hi == other.hi &amp;&amp; Long.compareUnsigned(lo, other.lo) &gt; 0);</span>
+        }
+
+        BigInteger value() {
+<span class="fc" id="L110">            BigInteger high = BigInteger.valueOf(hi).shiftLeft(64),</span>
+<span class="fc" id="L111">                    low = BigInteger.valueOf(lo &amp; Long.MAX_VALUE);</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">            return high.add(lo &lt; 0 ? low.setBit(63) : low);</span>
+        }
+    }
+
+    private static byte[] selectLargerDirection(long[] cells, long denominator) {
+<span class="fc" id="L117">        int n = cells.length;</span>
+<span class="fc" id="L118">        byte[] signs = new byte[n];</span>
+<span class="fc" id="L119">        Mass prefix = new Mass(), suffix = new Mass();</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="pc bpc" id="L121" title="1 of 4 branches missed.">            if (cells[i] &lt; 0 || cells[i] &gt; denominator)</span>
+<span class="fc" id="L122">                throw new IllegalArgumentException(&quot;height outside [0,D]&quot;);</span>
+            // Check both ends before using them as unsigned addends.
+<span class="fc" id="L124">            long last = cells[n - 1 - i];</span>
+<span class="pc bpc" id="L125" title="2 of 4 branches missed.">            if (last &lt; 0 || last &gt; denominator)</span>
+<span class="nc" id="L126">                throw new IllegalArgumentException(&quot;height outside [0,D]&quot;);</span>
+<span class="fc" id="L127">            prefix.add(cells[i]);</span>
+<span class="fc" id="L128">            suffix.add(last);</span>
+<span class="fc bfc" id="L129" title="All 2 branches covered.">            signs[n - 1 - i] = (byte) (prefix.larger(suffix) ? 1 : -1);</span>
+        }
+<span class="fc" id="L131">        if (!prefix.value()</span>
+<span class="fc" id="L132">                .shiftLeft(1)</span>
+<span class="fc bfc" id="L133" title="All 2 branches covered.">                .equals(BigInteger.valueOf(n).multiply(BigInteger.valueOf(denominator)))) {</span>
+<span class="fc" id="L134">            throw new IllegalArgumentException(&quot;grid mass must be exactly one&quot;);</span>
+        }
+<span class="fc" id="L136">        return signs;</span>
+    }
+
+    private static int add(int a, int b, int p) {
+<span class="fc bfc" id="L140" title="All 2 branches covered.">        return a &gt;= p - b ? a - (p - b) : a + b;</span>
+    }
+
+    private static int subtract(int a, int b, int p) {
+<span class="fc bfc" id="L144" title="All 2 branches covered.">        return a &gt;= b ? a - b : p - (b - a);</span>
+    }
+
+    private static int multiply(int a, int b, int p) {
+<span class="fc" id="L148">        return (int) ((long) a * b % p);</span>
+    }
+
+    private static int power(int base, int exponent, int p) {
+<span class="fc" id="L152">        int result = 1;</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">        while (exponent != 0) {</span>
+<span class="fc bfc" id="L154" title="All 2 branches covered.">            if ((exponent &amp; 1) != 0) result = multiply(result, base, p);</span>
+<span class="fc" id="L155">            base = multiply(base, base, p);</span>
+<span class="fc" id="L156">            exponent &gt;&gt;&gt;= 1;</span>
+        }
+<span class="fc" id="L158">        return result;</span>
+    }
+
+    /**
+     * For lag d≥0 the two overlaps are D times the prefix or suffix mass of length n-d, minus the
+     * identical autocorrelation at d. Its transform is F(k)F(-k), and zero padding removes
+     * wraparound. The spectrum is even, so the second forward transform divided by its length is
+     * the inverse. One residue per absolute lag suffices.
+     */
+    private static void overlapsModulo(
+            long[] cells,
+            long denominator,
+            byte[] signs,
+            Field f,
+            int[] work,
+            int[] roots,
+            int[] residues) {
+<span class="fc" id="L175">        int n = cells.length, size = work.length, p = f.prime;</span>
+<span class="fc bfc" id="L176" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) work[i] = (int) (cells[i] % p);</span>
+<span class="fc" id="L177">        java.util.Arrays.fill(work, n, size, 0);</span>
+<span class="fc" id="L178">        transform(work, roots, f);</span>
+<span class="fc" id="L179">        work[0] = multiply(work[0], work[0], p);</span>
+<span class="fc bfc" id="L180" title="All 2 branches covered.">        for (int i = 1; i &lt; size / 2; i++) {</span>
+<span class="fc" id="L181">            int product = multiply(work[i], work[size - i], p);</span>
+<span class="fc" id="L182">            work[i] = product;</span>
+<span class="fc" id="L183">            work[size - i] = product;</span>
+        }
+<span class="fc bfc" id="L185" title="All 2 branches covered.">        if (size &gt; 1) work[size / 2] = multiply(work[size / 2], work[size / 2], p);</span>
+<span class="fc" id="L186">        transform(work, roots, f);</span>
+<span class="fc" id="L187">        int inverse = power(size, p - 2, p), d = (int) (denominator % p), prefix = 0, suffix = 0;</span>
+<span class="fc bfc" id="L188" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L189">            int lag = n - 1 - i;</span>
+<span class="fc" id="L190">            prefix = add(prefix, (int) (cells[i] % p), p);</span>
+<span class="fc" id="L191">            suffix = add(suffix, (int) (cells[lag] % p), p);</span>
+<span class="fc bfc" id="L192" title="All 2 branches covered.">            int mass = signs[lag] &gt; 0 ? prefix : suffix;</span>
+<span class="fc" id="L193">            residues[lag] = subtract(multiply(mass, d, p), multiply(work[lag], inverse, p), p);</span>
+        }
+<span class="fc" id="L195">    }</span>
+
+    private static void transform(int[] values, int[] roots, Field f) {
+<span class="fc" id="L198">        int n = values.length, p = f.prime;</span>
+<span class="fc bfc" id="L199" title="All 2 branches covered.">        for (int i = 1, j = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L200">            int b = n &gt;&gt;&gt; 1;</span>
+<span class="fc bfc" id="L201" title="All 2 branches covered.">            while ((j &amp; b) != 0) {</span>
+<span class="fc" id="L202">                j ^= b;</span>
+<span class="fc" id="L203">                b &gt;&gt;&gt;= 1;</span>
+            }
+<span class="fc" id="L205">            j ^= b;</span>
+<span class="fc bfc" id="L206" title="All 2 branches covered.">            if (i &lt; j) {</span>
+<span class="fc" id="L207">                int swap = values[i];</span>
+<span class="fc" id="L208">                values[i] = values[j];</span>
+<span class="fc" id="L209">                values[j] = swap;</span>
+            }
+        }
+<span class="fc bfc" id="L212" title="All 2 branches covered.">        for (int size = 2; size &lt;= n; size &lt;&lt;= 1) {</span>
+<span class="fc" id="L213">            int half = size / 2, omega = power(f.generator, (p - 1) / size, p);</span>
+<span class="fc" id="L214">            roots[0] = 1;</span>
+<span class="fc bfc" id="L215" title="All 2 branches covered.">            for (int j = 1; j &lt; half; j++) roots[j] = multiply(roots[j - 1], omega, p);</span>
+<span class="fc bfc" id="L216" title="All 2 branches covered.">            for (int start = 0; start &lt; n; start += size) {</span>
+<span class="fc bfc" id="L217" title="All 2 branches covered.">                for (int j = 0; j &lt; half; j++) {</span>
+<span class="fc" id="L218">                    int even = values[start + j],</span>
+<span class="fc" id="L219">                            odd = multiply(values[start + j + half], roots[j], p);</span>
+<span class="fc" id="L220">                    values[start + j] = add(even, odd, p);</span>
+<span class="fc" id="L221">                    values[start + j + half] = subtract(even, odd, p);</span>
+                }
+            }
+        }
+<span class="fc" id="L225">    }</span>
+
+    /**
+     * Garner reconstruction in increasing prime order, with digits reused for subsequent stages.
+     */
+    private static void convertToMixedRadix(int[][] digits, int i, int[] inverses, int p) {
+<span class="fc bfc" id="L231" title="All 2 branches covered.">        for (int j = 0; j &lt; i; j++) {</span>
+<span class="fc bfc" id="L232" title="All 2 branches covered.">            for (int lag = 0; lag &lt; digits[i].length; lag++) {</span>
+<span class="fc" id="L233">                long delta = (long) digits[i][lag] - digits[j][lag];</span>
+<span class="fc" id="L234">                long r = delta * inverses[j] % p;</span>
+<span class="fc bfc" id="L235" title="All 2 branches covered.">                digits[i][lag] = (int) (r &lt; 0 ? r + p : r);</span>
+            }
+        }
+<span class="fc" id="L238">    }</span>
+
+    private static int bestLagIndex(int[][] digits, byte[] signs) {
+<span class="fc" id="L241">        int best = 0;</span>
+<span class="fc bfc" id="L242" title="All 2 branches covered.">        for (int lag = 1; lag &lt; signs.length; lag++) {</span>
+<span class="fc" id="L243">            int cmp = 0;</span>
+<span class="fc bfc" id="L244" title="All 4 branches covered.">            for (int i = digits.length - 1; i &gt;= 0 &amp;&amp; cmp == 0; i--)</span>
+<span class="fc" id="L245">                cmp = Integer.compare(digits[i][lag], digits[i][best]);</span>
+<span class="pc bpc" id="L246" title="1 of 6 branches missed.">            if (cmp &gt; 0 || (cmp == 0 &amp;&amp; signs[lag] * lag &lt; signs[best] * best)) best = lag;</span>
+        }
+<span class="fc" id="L248">        return best;</span>
+    }
+
+    private static BigInteger direct(long[] cells, long denominator, int shift) {
+<span class="fc" id="L252">        BigInteger sum = BigInteger.ZERO;</span>
+<span class="fc bfc" id="L253" title="All 2 branches covered.">        for (int i = Math.max(0, -shift); i &lt; Math.min(cells.length, cells.length - shift); i++) {</span>
+<span class="fc" id="L254">            sum =</span>
+<span class="fc" id="L255">                    sum.add(</span>
+<span class="fc" id="L256">                            BigInteger.valueOf(cells[i])</span>
+<span class="fc" id="L257">                                    .multiply(BigInteger.valueOf(denominator - cells[i + shift])));</span>
+        }
+<span class="fc" id="L259">        return sum;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

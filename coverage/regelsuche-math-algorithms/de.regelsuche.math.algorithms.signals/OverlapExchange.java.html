@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>OverlapExchange.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.signals</a> &gt; <span class="el_source">OverlapExchange.java</span></div><h1>OverlapExchange.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.signals;
+
+import java.math.BigInteger;
+import java.util.Optional;
+
+/** A mass-preserving proposal targeted at one signed shift. Certification scores all shifts separately. */
+public final class OverlapExchange {
+    private OverlapExchange() {}
+
+    public record Move(int donor, int receiver, long units) {
+<span class="fc" id="L11">        public Move {</span>
+<span class="pc bpc" id="L12" title="4 of 8 branches missed.">            if (donor &lt; 0 || receiver &lt; 0 || donor == receiver || units &lt;= 0) {</span>
+<span class="nc" id="L13">                throw new IllegalArgumentException(&quot;invalid transfer&quot;);</span>
+            }
+<span class="fc" id="L15">        }</span>
+
+        public long[] apply(long[] heights, long denominator) {
+<span class="fc" id="L18">            long[] changed = heights.clone();</span>
+<span class="pc bpc" id="L19" title="7 of 16 branches missed.">            if (denominator &lt;= 0 || units &gt; denominator || donor &gt;= changed.length || receiver &gt;= changed.length</span>
+                    || changed[donor] &lt; units || changed[donor] &gt; denominator
+                    || changed[receiver] &lt; 0 || changed[receiver] &gt; denominator - units) {
+<span class="fc" id="L22">                throw new IllegalArgumentException(&quot;transfer exceeds height range&quot;);</span>
+            }
+<span class="fc" id="L24">            changed[donor] -= units;</span>
+<span class="fc" id="L25">            changed[receiver] += units;</span>
+<span class="fc" id="L26">            return changed;</span>
+        }
+    }
+
+    /**
+     * Apply one signed rational transfer fraction per contiguous band of adjacent pairs.
+     * Each band starts at floor(band * pairCount / bandCount). Within a pair the
+     * transferable amount is bounded by the headroom of both heights in both directions.
+     * Division rounds toward zero. An unpaired final height is retained.
+     */
+    public static long[] refinePairs(long[] heights, long denominator, long scale, long... coefficients) {
+<span class="fc" id="L37">        int pairs = heights.length / 2;</span>
+<span class="pc bpc" id="L38" title="3 of 8 branches missed.">        if (denominator &lt;= 0 || scale &lt;= 0 || coefficients.length == 0 || coefficients.length &gt; pairs) {</span>
+<span class="fc" id="L39">            throw new IllegalArgumentException(&quot;invalid pair count, band count or scale&quot;);</span>
+        }
+<span class="fc bfc" id="L41" title="All 2 branches covered.">        for (long height : heights) {</span>
+<span class="pc bpc" id="L42" title="1 of 4 branches missed.">            if (height &lt; 0 || height &gt; denominator) throw new IllegalArgumentException(&quot;height outside [0,1]&quot;);</span>
+        }
+<span class="fc" id="L44">        long[] result = heights.clone();</span>
+<span class="fc" id="L45">        BigInteger divisor = BigInteger.valueOf(scale);</span>
+<span class="fc" id="L46">        int begin = 0;</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">        for (int band = 0; band &lt; coefficients.length; band++) {</span>
+<span class="fc" id="L48">            long coefficient = coefficients[band];</span>
+<span class="pc bpc" id="L49" title="1 of 4 branches missed.">            if (coefficient &lt; -scale || coefficient &gt; scale) {</span>
+<span class="fc" id="L50">                throw new IllegalArgumentException(&quot;pair transfer fraction outside [-1,1]&quot;);</span>
+            }
+<span class="fc" id="L52">            BigInteger multiplier = BigInteger.valueOf(coefficient);</span>
+<span class="fc" id="L53">            int end = (int) ((long) (band + 1) * pairs / coefficients.length);</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">            for (int pair = begin; pair &lt; end; pair++) {</span>
+<span class="fc" id="L55">                int left = 2 * pair;</span>
+<span class="fc" id="L56">                long a = heights[left], b = heights[left + 1];</span>
+<span class="fc" id="L57">                long room = Math.min(Math.min(a, b), denominator - Math.max(a, b));</span>
+<span class="fc" id="L58">                long delta = BigInteger.valueOf(room).multiply(multiplier).divide(divisor).longValueExact();</span>
+<span class="fc" id="L59">                result[left] = a + delta;</span>
+<span class="fc" id="L60">                result[left + 1] = b - delta;</span>
+            }
+<span class="fc" id="L62">            begin = end;</span>
+        }
+<span class="fc" id="L64">        return result;</span>
+    }
+
+    /** Move units from a maximum eligible derivative to a minimum eligible derivative. */
+    public static Optional&lt;Move&gt; propose(long[] heights, long denominator, int lag, long units) {
+<span class="pc bpc" id="L69" title="4 of 8 branches missed.">        if (denominator &lt;= 0 || units &lt;= 0 || units &gt; denominator || Math.abs((long) lag) &gt;= heights.length) {</span>
+<span class="nc" id="L70">            throw new IllegalArgumentException(&quot;invalid denominator, signed shift or transfer&quot;);</span>
+        }
+<span class="fc bfc" id="L72" title="All 2 branches covered.">        for (long height : heights) {</span>
+<span class="pc bpc" id="L73" title="2 of 4 branches missed.">            if (height &lt; 0 || height &gt; denominator) throw new IllegalArgumentException(&quot;height outside [0,1]&quot;);</span>
+        }
+<span class="fc" id="L75">        long high = Long.MIN_VALUE, low = Long.MAX_VALUE;</span>
+<span class="fc" id="L76">        int donor = -1, receiver = -1;</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">        for (int i = 0; i &lt; heights.length; i++) {</span>
+<span class="fc" id="L78">            long right = (long) i + lag, left = (long) i - lag;</span>
+<span class="pc bpc" id="L79" title="1 of 4 branches missed.">            long slope = right &gt;= 0 &amp;&amp; right &lt; heights.length ? denominator - heights[(int) right] : 0;</span>
+<span class="pc bpc" id="L80" title="1 of 4 branches missed.">            if (left &gt;= 0 &amp;&amp; left &lt; heights.length) slope -= heights[(int) left];</span>
+<span class="pc bpc" id="L81" title="1 of 6 branches missed.">            if (heights[i] &gt;= units &amp;&amp; (donor &lt; 0 || slope &gt; high)) {</span>
+<span class="fc" id="L82">                high = slope;</span>
+<span class="fc" id="L83">                donor = i;</span>
+            }
+<span class="pc bpc" id="L85" title="1 of 6 branches missed.">            if (heights[i] &lt;= denominator - units &amp;&amp; (receiver &lt; 0 || slope &lt; low)) {</span>
+<span class="fc" id="L86">                low = slope;</span>
+<span class="fc" id="L87">                receiver = i;</span>
+            }
+        }
+<span class="pc bpc" id="L90" title="2 of 6 branches missed.">        return donor &gt;= 0 &amp;&amp; receiver &gt;= 0 &amp;&amp; high &gt; low</span>
+<span class="fc" id="L91">                ? Optional.of(new Move(donor, receiver, units)) : Optional.empty();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

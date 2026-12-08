@@ -3,6 +3,7 @@
 import de.regelsuche.ast.iteration.TableXorReduction;
 import de.regelsuche.math.algorithms.iteration.BinaryByteFieldTable;
 import de.regelsuche.math.algorithms.iteration.OrderedInputPrefix;
+import de.regelsuche.math.algorithms.iteration.PackedParityPlan;
 import de.regelsuche.math.algorithms.iteration.TableXorContraction;
 import de.regelsuche.math.algorithms.iteration.TableXorLoopInterchange;
 import java.util.List;
@@ -13,41 +14,65 @@ public final class TableXorReductionSdk {
     private TableXorReductionSdk() {}
 
     public static TableXorReduction describe(List&lt;TableXorReduction.Axis&gt; order, TableXorReduction.Storage storage) {
-<span class="fc" id="L16">        return new TableXorReduction(order, storage);</span>
+<span class="fc" id="L17">        return new TableXorReduction(order, storage);</span>
     }
 
     public static byte[][] evaluate(TableXorReduction reduction, byte[][] table, byte[][] coefficients,
                                     byte[][] inputs, int inputCount, int outputCount, int offset, int byteCount) {
-<span class="fc" id="L21">        return TableXorContraction.evaluate(reduction, table, coefficients, inputs,</span>
+<span class="fc" id="L22">        return TableXorContraction.evaluate(reduction, table, coefficients, inputs,</span>
                 inputCount, outputCount, offset, byteCount);
     }
 
     public static Optional&lt;OrderedInputPrefix.Schedule&gt; orderedPrefixPlan(TableXorReduction reduction, int width) {
-<span class="fc" id="L26">        return OrderedInputPrefix.plan(reduction, width);</span>
+<span class="fc" id="L27">        return OrderedInputPrefix.plan(reduction, width);</span>
     }
 
     public static boolean verifyOrderedPrefix(TableXorReduction reduction, OrderedInputPrefix.Schedule schedule) {
-<span class="fc" id="L30">        return OrderedInputPrefix.verify(reduction, schedule);</span>
+<span class="fc" id="L31">        return OrderedInputPrefix.verify(reduction, schedule);</span>
     }
 
     /** Keep the input row outermost and traverse contiguous positions inside each output row. */
     public static Optional&lt;TableXorLoopInterchange.Plan&gt; contiguousPositionPlan(TableXorReduction source) {
-<span class="fc" id="L35">        return contiguousPositionPlan(source, TableXorReduction.Axis.INPUT);</span>
+<span class="fc" id="L36">        return contiguousPositionPlan(source, TableXorReduction.Axis.INPUT);</span>
     }
 
     /** Select either input- or output-row reuse. The adapter must establish the returned guard obligations. */
     public static Optional&lt;TableXorLoopInterchange.Plan&gt; contiguousPositionPlan(TableXorReduction source,
                                                                                TableXorReduction.Axis retainedRow) {
-<span class="fc" id="L41">        return TableXorLoopInterchange.plan(source, retainedRow);</span>
+<span class="fc" id="L42">        return TableXorLoopInterchange.plan(source, retainedRow);</span>
     }
 
     /** Verify the conditional schedule against its source before checking the frontend's concrete guards. */
     public static boolean verifyLoopInterchange(TableXorReduction source, TableXorLoopInterchange.Plan plan) {
-<span class="fc" id="L46">        return TableXorLoopInterchange.verify(source, plan);</span>
+<span class="fc" id="L47">        return TableXorLoopInterchange.verify(source, plan);</span>
+    }
+
+    /** Compile joint parity lookups from the caller's observed byte map and coefficient matrix. */
+    public static Optional&lt;PackedParity&gt; preparePackedParity(byte[][] table, byte[][] matrix,
+                                                                 int inputCount, int outputCount) {
+<span class="fc" id="L53">        return PackedParityPlan.prepare(table, matrix, inputCount, outputCount).map(PackedParity::new);</span>
+    }
+
+    /** Verified snapshot of a caller-supplied joint linear byte map. Safe for concurrent readers. */
+    public static final class PackedParity {
+        private final PackedParityPlan plan;
+<span class="fc" id="L59">        private PackedParity(PackedParityPlan plan) {</span>
+<span class="fc" id="L60">            this.plan = plan;</span>
+<span class="fc" id="L61">        }</span>
+
+        /** Recheck coefficient values and selected multiplication rows before using a mutable source. */
+        public boolean matchesSource(byte[][] table, byte[][] matrix, int inputCount, int outputCount) {
+<span class="fc" id="L65">            return plan.matchesSource(table, matrix, inputCount, outputCount);</span>
+        }
+
+        /** Evaluate a valid range on independent destinations. False leaves every destination untouched. */
+        public boolean encode(byte[][] inputs, byte[][] outputs, int offset, int length) {
+<span class="fc" id="L70">            return plan.encode(inputs, outputs, offset, length);</span>
+        }
     }
 
     public static Optional&lt;BinaryByteFieldTable.Verified&gt; verifyBinaryField(byte[][] table) {
-<span class="fc" id="L50">        return BinaryByteFieldTable.verify(table);</span>
+<span class="fc" id="L75">        return BinaryByteFieldTable.verify(table);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

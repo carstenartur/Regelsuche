@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>CompactOverlapSearch.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.signals</a> &gt; <span class="el_source">CompactOverlapSearch.java</span></div><h1>CompactOverlapSearch.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.signals;
+
+import java.math.BigInteger;
+import java.util.Arrays;
+import java.util.List;
+import java.util.SplittableRandom;
+import java.util.function.BooleanSupplier;
+
+/** Bounded differential evolution of piecewise-linear symmetric density rules. */
+public final class CompactOverlapSearch {
+    private static final int SCALE = 65_536;
+    private static final int KNOT_SCALE = 1024;
+    private CompactOverlapSearch() {}
+
+    /** Control heights in 1/1024 units, from the left boundary towards the centre. */
+    public record Rule(List&lt;Integer&gt; knots) {
+<span class="fc" id="L17">        public Rule {</span>
+<span class="fc" id="L18">            knots = List.copyOf(knots);</span>
+<span class="pc bpc" id="L19" title="2 of 4 branches missed.">            if (knots.size() &lt; 2 || knots.size() &gt; 64</span>
+<span class="pc bpc" id="L20" title="3 of 6 branches missed.">                    || knots.stream().anyMatch(k -&gt; k &lt; 0 || k &gt; KNOT_SCALE)) {</span>
+<span class="nc" id="L21">                throw new IllegalArgumentException(&quot;expected 2..64 control heights in [0,1024]&quot;);</span>
+            }
+<span class="fc" id="L23">        }</span>
+
+        public List&lt;BigInteger&gt; heights(int cells) {
+<span class="fc" id="L26">            return Arrays.stream(generate(knots.stream().mapToInt(Integer::intValue).toArray(), cells))</span>
+<span class="fc" id="L27">                    .mapToObj(BigInteger::valueOf).toList();</span>
+        }
+
+        public MinimumOverlap.Certificate certify(int cells, long maxPackedBytes) {
+<span class="fc" id="L31">            return MinimumOverlap.certify(heights(cells), BigInteger.valueOf(SCALE), maxPackedBytes);</span>
+        }
+    }
+
+<span class="fc" id="L35">    public record Result(Rule rule, int evaluations, MinimumOverlap.Certificate certificate) {}</span>
+
+    /** All candidates are evaluated on the requested grid. The winning rule is certified exactly. */
+    public static Result search(int cells, int controls, int budget, long seed, BooleanSupplier cancelled) {
+<span class="fc" id="L39">        checkCells(cells);</span>
+<span class="pc bpc" id="L40" title="3 of 6 branches missed.">        if (controls &lt; 2 || controls &gt; 64 || budget &lt; 4) {</span>
+<span class="nc" id="L41">            throw new IllegalArgumentException(&quot;expected 2..64 control heights and at least four evaluations&quot;);</span>
+        }
+<span class="fc" id="L43">        int population = Math.min(budget, Math.max(16, controls * 8));</span>
+<span class="fc" id="L44">        int[][] members = new int[population][controls];</span>
+<span class="fc" id="L45">        double[] scores = new double[population];</span>
+<span class="fc" id="L46">        var random = new SplittableRandom(seed);</span>
+<span class="fc" id="L47">        int best = 0;</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        for (int k = 0; k &lt; budget; k++) {</span>
+<span class="fc bfc" id="L49" title="All 2 branches covered.">            if (cancelled.getAsBoolean()) throw new java.util.concurrent.CancellationException();</span>
+<span class="fc" id="L50">            int member = k % population;</span>
+            int[] trial;
+<span class="pc bpc" id="L52" title="1 of 2 branches missed.">            if (k &lt; population) {</span>
+<span class="fc" id="L53">                trial = new int[controls];</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">                for (int i = 0; i &lt; controls; i++) {</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">                    trial[i] = k == 0 ? KNOT_SCALE / 2 : random.nextInt(KNOT_SCALE + 1);</span>
+                }
+            } else {
+<span class="nc" id="L58">                int a = excluding(random, population, member, -1, -1);</span>
+<span class="nc" id="L59">                int b = excluding(random, population, member, a, -1);</span>
+<span class="nc" id="L60">                int c = excluding(random, population, member, a, b);</span>
+<span class="nc" id="L61">                int forced = random.nextInt(controls);</span>
+<span class="nc" id="L62">                trial = members[member].clone();</span>
+<span class="nc" id="L63">                double scale = 0.4 + 0.5 * random.nextDouble();</span>
+<span class="nc bnc" id="L64" title="All 2 branches missed.">                for (int i = 0; i &lt; controls; i++) {</span>
+<span class="nc bnc" id="L65" title="All 4 branches missed.">                    if (i == forced || random.nextDouble() &lt; 0.85) {</span>
+<span class="nc" id="L66">                        trial[i] = clamp(Math.round(members[a][i] + scale * (members[b][i] - members[c][i])), KNOT_SCALE);</span>
+                    }
+                }
+            }
+<span class="fc" id="L70">            double[] density = Arrays.stream(generate(trial, cells)).mapToDouble(v -&gt; (double) v / SCALE).toArray();</span>
+<span class="fc" id="L71">            double score = MinimumOverlap.estimate(density);</span>
+<span class="pc bpc" id="L72" title="3 of 4 branches missed.">            if (k &lt; population || score &lt; scores[member]) {</span>
+<span class="fc" id="L73">                members[member] = trial;</span>
+<span class="fc" id="L74">                scores[member] = score;</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">                if (score &lt; scores[best]) best = member;</span>
+            }
+        }
+<span class="fc" id="L78">        Rule rule = new Rule(Arrays.stream(members[best]).boxed().toList());</span>
+<span class="fc" id="L79">        return new Result(rule, budget, rule.certify(cells, 4_194_304));</span>
+    }
+
+    private static int excluding(SplittableRandom random, int bound, int first, int second, int third) {
+        int pick;
+        do {
+<span class="nc" id="L85">            pick = random.nextInt(bound);</span>
+<span class="nc bnc" id="L86" title="All 6 branches missed.">        } while (pick == first || pick == second || pick == third);</span>
+<span class="nc" id="L87">        return pick;</span>
+    }
+
+    private static void checkCells(int cells) {
+<span class="pc bpc" id="L91" title="2 of 6 branches missed.">        if (cells &lt; 2 || (cells &amp; 1) != 0 || cells &gt; 16_384) {</span>
+<span class="fc" id="L92">            throw new IllegalArgumentException(&quot;expected an even grid size in [2,16384]&quot;);</span>
+        }
+<span class="fc" id="L94">    }</span>
+
+    private static int clamp(long value, int limit) {
+<span class="fc" id="L97">        return Math.clamp(value, 0, limit);</span>
+    }
+
+    private static int[] generate(int[] knots, int cells) {
+<span class="fc" id="L101">        checkCells(cells);</span>
+<span class="fc" id="L102">        int half = cells / 2;</span>
+<span class="fc" id="L103">        int[] values = new int[cells];</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">        for (int i = 0; i &lt; half; i++) {</span>
+<span class="fc" id="L105">            int position = (2 * i + 1) * (knots.length - 1);</span>
+<span class="fc" id="L106">            int left = position / cells;</span>
+<span class="fc" id="L107">            int fraction = position % cells;</span>
+<span class="fc" id="L108">            long interpolated = (long) (cells - fraction) * knots[left] + (long) fraction * knots[left + 1];</span>
+<span class="fc" id="L109">            values[i] = (int) ((interpolated * (SCALE / KNOT_SCALE) + cells / 2) / cells);</span>
+        }
+        // Shift every height by the largest integer offset whose clipped sum fits the target.
+<span class="fc" id="L112">        int target = half * (SCALE / 2);</span>
+<span class="fc" id="L113">        int low = -SCALE, high = SCALE;</span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">        while (high - low &gt; 1) {</span>
+<span class="fc" id="L115">            int middle = (low + high) &gt;&gt; 1;</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">            if (clippedMass(values, half, middle) &lt;= target) low = middle;</span>
+<span class="fc" id="L117">            else high = middle;</span>
+<span class="fc" id="L118">        }</span>
+<span class="fc" id="L119">        int remaining = target - clippedMass(values, half, low);</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">        for (int i = 0; i &lt; half; i++) {</span>
+<span class="fc" id="L121">            int shifted = values[i] + low;</span>
+            // Only cells that would increase at the next offset share its rounding residue.
+<span class="fc" id="L123">            int value = clamp(shifted, SCALE);</span>
+<span class="pc bpc" id="L124" title="1 of 6 branches missed.">            if (remaining &gt; 0 &amp;&amp; shifted &gt;= 0 &amp;&amp; shifted &lt; SCALE) {</span>
+<span class="fc" id="L125">                value++;</span>
+<span class="fc" id="L126">                remaining--;</span>
+            }
+<span class="fc" id="L128">            values[i] = value;</span>
+<span class="fc" id="L129">            values[cells - 1 - i] = value;</span>
+        }
+<span class="fc" id="L131">        return values;</span>
+    }
+
+    private static int clippedMass(int[] values, int length, int shift) {
+<span class="fc" id="L135">        int sum = 0;</span>
+<span class="fc bfc" id="L136" title="All 2 branches covered.">        for (int i = 0; i &lt; length; i++) sum += clamp(values[i] + shift, SCALE);</span>
+<span class="fc" id="L137">        return sum;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

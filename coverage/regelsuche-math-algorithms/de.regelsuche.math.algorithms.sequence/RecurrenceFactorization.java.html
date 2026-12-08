@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>RecurrenceFactorization.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.sequence</a> &gt; <span class="el_source">RecurrenceFactorization.java</span></div><h1>RecurrenceFactorization.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.sequence;
+
+import de.regelsuche.scalar.ExactRational;
+import java.math.BigInteger;
+import java.util.List;
+
+/** Independent polynomial identity check for a product of first-order shift operators on positive indices. */
+public final class RecurrenceFactorization {
+    private RecurrenceFactorization() {}
+
+    /** The operator E - numerator(n)/denominator(n), with ascending polynomial coefficients. */
+    public record Factor(List&lt;BigInteger&gt; numerator, List&lt;BigInteger&gt; denominator) {
+<span class="nc" id="L13">        public Factor {</span>
+<span class="nc" id="L14">            numerator = checked(numerator);</span>
+<span class="nc" id="L15">            denominator = checked(denominator);</span>
+<span class="nc" id="L16">        }</span>
+    }
+
+    /**
+     * Verifies the complete operator identity, normalized by the leading coefficient.
+     * Factors are supplied in application order (the rightmost factor first).
+     * A shifted nonnegative-coefficient test proves that divisions are defined at every integer n &gt;= 1.
+     */
+    public static boolean verify(List&lt;List&lt;BigInteger&gt;&gt; operator, List&lt;Factor&gt; factors) {
+<span class="nc" id="L25">        var original = operator.stream().map(RecurrenceFactorization::checked).toList();</span>
+<span class="nc" id="L26">        var product = List.copyOf(factors);</span>
+<span class="nc" id="L27">        int order = product.size();</span>
+<span class="nc bnc" id="L28" title="All 6 branches missed.">        if (order == 0 || order &gt; 12 || original.size() != order + 1) {</span>
+<span class="nc" id="L29">            throw new IllegalArgumentException(&quot;expected one through twelve first-order factors&quot;);</span>
+        }
+<span class="nc bnc" id="L31" title="All 2 branches missed.">        if (!positiveOnPositiveIntegers(original.getLast())) return false;</span>
+<span class="nc" id="L32">        int bound = original.stream().mapToInt(row -&gt; row.size() - 1).max().orElseThrow();</span>
+<span class="nc bnc" id="L33" title="All 2 branches missed.">        for (int i = 0; i &lt; order; i++) {</span>
+<span class="nc" id="L34">            Factor factor = product.get(i);</span>
+<span class="nc bnc" id="L35" title="All 2 branches missed.">            if (!positiveOnPositiveIntegers(factor.denominator())) return false;</span>
+            // In each expanded term the ith factor is shifted by 0 through order-i-1.
+<span class="nc" id="L37">            bound += (order - i) * (Math.max(factor.numerator().size(), factor.denominator().size()) - 1);</span>
+        }
+<span class="nc bnc" id="L39" title="All 2 branches missed.">        if (bound &gt; 4096) throw new IllegalArgumentException(&quot;polynomial identity exceeds replay bound&quot;);</span>
+<span class="nc bnc" id="L40" title="All 2 branches missed.">        for (int n = 1; n &lt;= bound + 1; n++) {</span>
+<span class="nc" id="L41">            ExactRational[] actual = expandedAt(product, n);</span>
+<span class="nc" id="L42">            var index = BigInteger.valueOf(n);</span>
+<span class="nc" id="L43">            BigInteger leading = at(original.getLast(), index);</span>
+<span class="nc bnc" id="L44" title="All 2 branches missed.">            for (int j = 0; j &lt;= order; j++) {</span>
+<span class="nc bnc" id="L45" title="All 2 branches missed.">                if (!actual[j].equals(new ExactRational(at(original.get(j), index), leading))) return false;</span>
+            }
+        }
+<span class="nc" id="L48">        return true;</span>
+    }
+
+    private static ExactRational[] expandedAt(List&lt;Factor&gt; factors, int n) {
+<span class="nc" id="L52">        int order = factors.size();</span>
+<span class="nc" id="L53">        var previous = new ExactRational[order + 1][];</span>
+<span class="nc bnc" id="L54" title="All 2 branches missed.">        for (int shift = 0; shift &lt;= order; shift++) previous[shift] = new ExactRational[] {ExactRational.ONE};</span>
+<span class="nc bnc" id="L55" title="All 2 branches missed.">        for (int i = 0; i &lt; order; i++) {</span>
+<span class="nc" id="L56">            Factor factor = factors.get(i);</span>
+<span class="nc" id="L57">            var next = new ExactRational[order - i][i + 2];</span>
+<span class="nc bnc" id="L58" title="All 2 branches missed.">            for (int shift = 0; shift &lt; next.length; shift++) {</span>
+<span class="nc" id="L59">                var index = BigInteger.valueOf((long) n + shift);</span>
+<span class="nc" id="L60">                var ratio = new ExactRational(at(factor.numerator(), index), at(factor.denominator(), index));</span>
+<span class="nc bnc" id="L61" title="All 2 branches missed.">                for (int j = 0; j &lt;= i + 1; j++) {</span>
+<span class="nc bnc" id="L62" title="All 2 branches missed.">                    var up = j == 0 ? ExactRational.ZERO : previous[shift + 1][j - 1];</span>
+<span class="nc bnc" id="L63" title="All 2 branches missed.">                    var down = j &gt; i ? ExactRational.ZERO : previous[shift][j].multiply(ratio);</span>
+<span class="nc" id="L64">                    next[shift][j] = up.subtract(down);</span>
+                }
+            }
+<span class="nc" id="L67">            previous = next;</span>
+        }
+<span class="nc" id="L69">        return previous[0];</span>
+    }
+
+    private static boolean positiveOnPositiveIntegers(List&lt;BigInteger&gt; coefficients) {
+<span class="nc" id="L73">        var translated = coefficients.toArray(BigInteger[]::new);</span>
+        // Taylor shift by 1: each descending pass adds the current coefficient to its predecessor.
+<span class="nc bnc" id="L75" title="All 2 branches missed.">        for (int start = 1; start &lt; translated.length; start++) {</span>
+<span class="nc bnc" id="L76" title="All 2 branches missed.">            for (int j = translated.length - 1; j &gt;= start; j--) {</span>
+<span class="nc" id="L77">                translated[j - 1] = translated[j - 1].add(translated[j]);</span>
+            }
+        }
+<span class="nc bnc" id="L80" title="All 2 branches missed.">        if (translated[0].signum() &lt;= 0) return false;</span>
+<span class="nc bnc" id="L81" title="All 4 branches missed.">        for (BigInteger coefficient : translated) if (coefficient.signum() &lt; 0) return false;</span>
+<span class="nc" id="L82">        return true;</span>
+    }
+
+    private static List&lt;BigInteger&gt; checked(List&lt;BigInteger&gt; values) {
+<span class="nc bnc" id="L86" title="All 4 branches missed.">        if (values.isEmpty() || values.size() &gt; 256) throw new IllegalArgumentException(&quot;polynomial length outside 1..256&quot;);</span>
+<span class="nc" id="L87">        return List.copyOf(values);</span>
+    }
+
+    private static BigInteger at(List&lt;BigInteger&gt; coefficients, BigInteger n) {
+<span class="nc" id="L91">        var result = BigInteger.ZERO;</span>
+<span class="nc bnc" id="L92" title="All 2 branches missed.">        for (BigInteger c : coefficients.reversed()) result = result.multiply(n).add(c);</span>
+<span class="nc" id="L93">        return result;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

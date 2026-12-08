@@ -135,15 +135,16 @@ to put it into the owned session; it accepts no arbitrary JSON or proof digest.
 
 ## Reproduce the development experiment
 
-With Java25, Maven, Python venv support and the pinned Python packages:
+From a clean checkout with Java 25, Maven and Docker:
 
 ```sh
-bash gradle/run-knowledge-lifecycle-improvement.sh
+mvn -Ppublic-lifecycle-comparisons -pl regelsuche-release -am \
+  '-Dit.test=PublicLifecycleComparisonContainerIT#knowledge' verify
 ```
 
-Use `REGELSUCHE_KNOWLEDGE_OUTPUT` for a new destination; an existing experiment is
-never silently replaced. Offline verification checks the retained evidence without
-executing reference procedures:
+Each execution writes a new directory under
+`regelsuche-release/target/reports/knowledge-lifecycle-improvement/`.
+To check an extracted observation with the existing offline verifier:
 
 ```sh
 PYTHONPATH=scripts python3 -B -m external_polynomial_comparison.run_knowledge_lifecycle \

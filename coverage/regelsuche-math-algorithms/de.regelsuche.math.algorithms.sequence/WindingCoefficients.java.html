@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>WindingCoefficients.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.sequence</a> &gt; <span class="el_source">WindingCoefficients.java</span></div><h1>WindingCoefficients.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.sequence;
+
+/** Coefficients of a small-winding factorial determinant, evaluated in one prime field. */
+final class WindingCoefficients {
+    private final int width;
+    private final SmallPrimeFactorials field;
+
+<span class="nc" id="L8">    WindingCoefficients(int width, SmallPrimeFactorials field) {</span>
+<span class="nc" id="L9">        this.width = width;</span>
+<span class="nc" id="L10">        this.field = field;</span>
+<span class="nc" id="L11">    }</span>
+
+    int[] coefficients(int[] rows, int limit) {
+<span class="nc" id="L14">        int[] sums = new int[limit + 1];</span>
+<span class="nc bnc" id="L15" title="All 2 branches missed.">        if (limit == 0) return sums;</span>
+<span class="nc" id="L16">        int base = 1;</span>
+<span class="nc bnc" id="L17" title="All 2 branches missed.">        for (int i = 0; i &lt; rows.length; i++) {</span>
+<span class="nc" id="L18">            base = field.times(base, field.inverseFactorial(rows[i]));</span>
+<span class="nc bnc" id="L19" title="All 2 branches missed.">            for (int j = 0; j &lt; i; j++) base = field.times(base, rows[i] - rows[j]);</span>
+        }
+<span class="nc" id="L21">        int[][] weight = new int[limit + 1][rows.length];</span>
+<span class="nc bnc" id="L22" title="All 2 branches missed.">        for (int winding = 1; winding &lt;= limit; winding++) {</span>
+<span class="nc bnc" id="L23" title="All 2 branches missed.">            for (int i = 0; i &lt; rows.length; i++) {</span>
+<span class="nc" id="L24">                weight[winding][i] = singleRowWeight(rows, i, 2 * width * winding);</span>
+<span class="nc" id="L25">                sums[winding] = field.add(sums[winding], weight[winding][i]);</span>
+            }
+        }
+<span class="nc bnc" id="L28" title="All 2 branches missed.">        if (limit &gt;= 2) addMultipleShifts(rows, weight, sums);</span>
+<span class="nc bnc" id="L29" title="All 2 branches missed.">        int sign = (width &amp; 1) == 1 ? 4 : field.prime - 4;</span>
+<span class="nc bnc" id="L30" title="All 2 branches missed.">        for (int winding = 1; winding &lt;= limit; winding++) {</span>
+<span class="nc" id="L31">            base = field.times(base, sign);</span>
+<span class="nc" id="L32">            sums[winding] = field.times(sums[winding], base);</span>
+        }
+<span class="nc" id="L34">        return sums;</span>
+    }
+
+    private int singleRowWeight(int[] rows, int i, int shift) {
+<span class="nc" id="L38">        int x = rows[i];</span>
+<span class="nc" id="L39">        int weight = field.times(field.factorial(x), field.inverseFactorial(x + shift));</span>
+<span class="nc bnc" id="L40" title="All 2 branches missed.">        for (int y : rows) {</span>
+<span class="nc bnc" id="L41" title="All 2 branches missed.">            if (x != y) weight = field.times(weight, field.times(x + shift - y, field.inverse(x - y)));</span>
+        }
+<span class="nc" id="L43">        return weight;</span>
+    }
+
+    private int[] pairCorrections(int firstWinding, int secondWinding) {
+<span class="nc" id="L47">        int[] values = new int[2 * width];</span>
+<span class="nc" id="L48">        int first = 2 * width * firstWinding;</span>
+<span class="nc" id="L49">        int second = 2 * width * secondWinding;</span>
+<span class="nc bnc" id="L50" title="All 2 branches missed.">        for (int d = 1; d &lt; values.length; d++) {</span>
+<span class="nc" id="L51">            int shifted = d + second - first;</span>
+<span class="nc bnc" id="L52" title="All 2 branches missed.">            if (shifted &lt; 0) shifted += field.prime;</span>
+<span class="nc" id="L53">            values[d] = field.times(field.times(d, shifted), field.times(field.inverse(d - first), field.inverse(d + second)));</span>
+        }
+<span class="nc" id="L55">        return values;</span>
+    }
+
+    private void addMultipleShifts(int[] rows, int[][] weights, int[] sums) {
+<span class="nc" id="L59">        int[] equal = pairCorrections(1, 1);</span>
+<span class="nc bnc" id="L60" title="All 2 branches missed.">        boolean triples = sums.length &gt; 3;</span>
+<span class="nc bnc" id="L61" title="All 2 branches missed.">        int[] left = triples ? pairCorrections(2, 1) : null;</span>
+<span class="nc bnc" id="L62" title="All 2 branches missed.">        int[] right = triples ? pairCorrections(1, 2) : null;</span>
+<span class="nc bnc" id="L63" title="All 2 branches missed.">        TripleWinding third = triples ? new TripleWinding(rows, weights[1], width, field) : null;</span>
+<span class="nc bnc" id="L64" title="All 2 branches missed.">        for (int i = 0; i &lt; rows.length; i++) {</span>
+<span class="nc bnc" id="L65" title="All 2 branches missed.">            for (int j = i + 1; j &lt; rows.length; j++) {</span>
+<span class="nc" id="L66">                int gap = rows[j] - rows[i];</span>
+<span class="nc" id="L67">                int pair = field.times(field.times(weights[1][i], weights[1][j]), equal[gap]);</span>
+<span class="nc" id="L68">                sums[2] = field.add(sums[2], pair);</span>
+<span class="nc bnc" id="L69" title="All 2 branches missed.">                if (triples) {</span>
+<span class="nc" id="L70">                    sums[3] = field.add(sums[3], field.times(field.times(weights[2][i], weights[1][j]), left[gap]));</span>
+<span class="nc" id="L71">                    sums[3] = field.add(sums[3], field.times(field.times(weights[1][i], weights[2][j]), right[gap]));</span>
+<span class="nc" id="L72">                    sums[3] = field.add(sums[3], field.times(pair, third.thirdWeight(i, j, gap)));</span>
+                }
+            }
+        }
+<span class="nc" id="L76">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>MinimumOverlapSdk.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-optimization-sdk</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.sdk.optimization.signals</a> &gt; <span class="el_source">MinimumOverlapSdk.java</span></div><h1>MinimumOverlapSdk.java</h1><pre class="source lang-java linenums">package de.regelsuche.sdk.optimization.signals;
+
+import de.regelsuche.math.algorithms.signals.CompactOverlapSearch;
+import de.regelsuche.math.algorithms.signals.MinimumOverlap;
+import de.regelsuche.math.algorithms.signals.LongOverlapVerifier;
+import de.regelsuche.sdk.optimization.CancellationToken;
+import de.regelsuche.math.algorithms.signals.OverlapExchange;
+import java.math.BigInteger;
+import java.util.Optional;
+import java.util.List;
+
+/** Search compact density rules and independently score an arbitrary equal-cell rational witness. */
+public final class MinimumOverlapSdk {
+    private MinimumOverlapSdk() {}
+
+    public static CompactOverlapSearch.Result search(int cells, int knots, int evaluations, long seed,
+            CancellationToken cancellation) {
+<span class="nc" id="L18">        return CompactOverlapSearch.search(cells, knots, evaluations, seed, cancellation::isCancelled);</span>
+    }
+
+    public static Optional&lt;OverlapExchange.Move&gt; proposeExchange(long[] heights, long denominator,
+            int signedShift, long units) {
+<span class="nc" id="L23">        return OverlapExchange.propose(heights, denominator, signedShift, units);</span>
+    }
+
+    public static long[] refinePairs(long[] heights, long denominator, long scale, long... coefficients) {
+<span class="nc" id="L27">        return OverlapExchange.refinePairs(heights, denominator, scale, coefficients);</span>
+    }
+
+    public static MinimumOverlap.Certificate certify(long[] heights, long denominator, long maxWorkspaceBytes) {
+<span class="nc" id="L31">        return LongOverlapVerifier.certify(heights, denominator, maxWorkspaceBytes);</span>
+    }
+
+    public static MinimumOverlap.Certificate certify(List&lt;BigInteger&gt; heights, BigInteger denominator,
+            long maxPackedBytes) {
+<span class="nc" id="L36">        return MinimumOverlap.certify(heights, denominator, maxPackedBytes);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

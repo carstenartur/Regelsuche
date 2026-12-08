@@ -126,6 +126,10 @@ For real orders, `>=` and `>` are parsed in reversed `<=` and `<`
 orientation respectively; strictness remains part of the operator. Normalization
 checks the exact directed polynomial difference up to a strictly positive
 rational scalar, never a negative or zero scalar, and preserves strictness.
+An explicit order-to-Boolean rewrite is also checked when the directed
+polynomial difference is provably a signed constant or exactly zero. Zero
+satisfies only the non-strict order; an unknown or variable-dependent sign
+is not admitted. The same polynomial backend and work limits apply.
 All four order relations are accepted through the typed IR with the same exact
 asserted-leaf and dependency checks as equality premises. Strict order and the
 negation of the reversed non-strict order (and conversely) are checked as
@@ -135,9 +139,13 @@ Clause resolution removes one actual complementary occurrence per unit and
 requires the exact remaining clause (or `false` for no remaining operands).
 No unrelated unit, omitted literal or unchecked arithmetic lemma is admitted.
 A bounded indexed `(_ th-lemma arith farkas ...)` contradiction is supported
-only with 2–128 checked order premises, one explicit nonzero signed integer
+with 2–128 checked order premises, one explicit nonzero signed integer
 coefficient (absolute value at most 999,999) per premise, and conclusion
-`false`. A positive coefficient requires an order assertion and a negative
+`false`. The native clause-only form with 2–128 disjuncts is also supported:
+the same contradiction must hold on the exact complements of all disjuncts.
+This produces only the checked clause, with no asserted dependencies; actual
+premises must be supplied through subsequent checked unit resolution.
+A positive coefficient requires an order premise and a negative
 coefficient requires its explicit negation. The receiver forms the weighted
 sum of the directed differences (upper minus lower) and independently
 establishes either a strictly negative constant (exact positive
@@ -145,8 +153,13 @@ proportionality to the polynomial -1) or an exact zero identity through
 the existing polynomial normal-form backend and admission limits. In
 the zero case at least one nonzero-weighted summand must be strictly
 positive. A zero sum of entirely non-strict orders is not contradictory.
-Missing, zero, sign-incompatible or incorrect weights and unsupported
-unweighted, rational-weight and general theory lemmas are rejected.
+For the native `(_ th-lemma arith)` form with explicit order premises and
+conclusion `false`, the checker tries unit coefficients, orienting each
+inequality according to its polarity. For example, `x+y ≤ 0`, `0 ≤ y`
+and `x > 1` yield the directed differences `−x−y`, `y` and `x−1`.
+Their sum is exactly −1. This form still requires a checked contradiction.
+The explicit `farkas` form requires every signed integer weight as before.
+Rational weights and unweighted clause-only lemmas remain outside this grammar.
 Other native sign conventions remain outside this bounded replay grammar. This is a conservative subgrammar, not a complete
 linear-arithmetic solver or general Farkas-certificate importer.
 Congruence checks the operator, argument count and an exact equality proof for

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>RadixTwoFourier.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.numeric</a> &gt; <span class="el_source">RadixTwoFourier.java</span></div><h1>RadixTwoFourier.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.numeric;
+
+/** Unnormalised complex forward discrete Fourier transform on a power-of-two grid. */
+public final class RadixTwoFourier {
+    private RadixTwoFourier() {}
+
+    /** In-place radix-two forward FFT. */
+    public static void forward(double[] real, double[] imaginary) {
+<span class="fc" id="L9">        int n = real.length;</span>
+<span class="pc bpc" id="L10" title="3 of 6 branches missed.">        if (Integer.bitCount(n) != 1 || imaginary.length != n || real == imaginary) {</span>
+<span class="nc" id="L11">            throw new IllegalArgumentException(&quot;expected distinct equally sized power-of-two arrays&quot;);</span>
+        }
+<span class="fc bfc" id="L13" title="All 2 branches covered.">        for (int i = 1, j = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L14">            int bit = n &gt;&gt;&gt; 1;</span>
+<span class="fc bfc" id="L15" title="All 2 branches covered.">            while ((j &amp; bit) != 0) {</span>
+<span class="fc" id="L16">                j ^= bit;</span>
+<span class="fc" id="L17">                bit &gt;&gt;&gt;= 1;</span>
+            }
+<span class="fc" id="L19">            j ^= bit;</span>
+<span class="fc bfc" id="L20" title="All 2 branches covered.">            if (i &lt; j) {</span>
+<span class="fc" id="L21">                double swap = real[i];</span>
+<span class="fc" id="L22">                real[i] = real[j];</span>
+<span class="fc" id="L23">                real[j] = swap;</span>
+<span class="fc" id="L24">                swap = imaginary[i];</span>
+<span class="fc" id="L25">                imaginary[i] = imaginary[j];</span>
+<span class="fc" id="L26">                imaginary[j] = swap;</span>
+            }
+        }
+<span class="pc bpc" id="L29" title="1 of 4 branches missed.">        for (int size = 2; size &gt; 0 &amp;&amp; size &lt;= n; size &lt;&lt;= 1) {</span>
+<span class="fc" id="L30">            int half = size / 2;</span>
+<span class="fc" id="L31">            double rotation = -2 * Math.PI / size;</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">            for (int k = 0; k &lt; half; k++) {</span>
+<span class="fc" id="L33">                double c = Math.cos(rotation * k), s = Math.sin(rotation * k);</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">                for (int i = k; i &lt; n; i += size) {</span>
+<span class="fc" id="L35">                    int j = i + half;</span>
+<span class="fc" id="L36">                    double re = c * real[j] - s * imaginary[j], im = s * real[j] + c * imaginary[j];</span>
+<span class="fc" id="L37">                    real[j] = real[i] - re;</span>
+<span class="fc" id="L38">                    imaginary[j] = imaginary[i] - im;</span>
+<span class="fc" id="L39">                    real[i] += re;</span>
+<span class="fc" id="L40">                    imaginary[i] += im;</span>
+                }
+            }
+        }
+<span class="fc" id="L44">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

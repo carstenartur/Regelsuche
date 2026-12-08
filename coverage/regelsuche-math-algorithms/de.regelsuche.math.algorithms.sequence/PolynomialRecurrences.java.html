@@ -24,58 +24,60 @@ public final class PolynomialRecurrences {
 <span class="fc" id="L24">        }</span>
     }
 
-    /** At most 512 coefficient columns; the same work and magnitude limits apply to a fresh prediction. */
+    static final int MAX_COEFFICIENT_COLUMNS = 1024;
+
+    /** At most 1024 coefficient columns; the same work and magnitude limits apply to a fresh prediction. */
     public record Limits(int maximumOrder, int maximumIndexDegree, int maximumParameterDegree,
                          long maximumWork, int maximumBits) {
-<span class="fc" id="L30">        public Limits {</span>
-<span class="pc bpc" id="L31" title="6 of 14 branches missed.">            if (maximumOrder &lt; 1 || maximumOrder &gt; 511 || maximumIndexDegree &lt; 0 || maximumIndexDegree &gt; 255</span>
+<span class="fc" id="L32">        public Limits {</span>
+<span class="pc bpc" id="L33" title="6 of 14 branches missed.">            if (maximumOrder &lt; 1 || maximumOrder &gt; 511 || maximumIndexDegree &lt; 0 || maximumIndexDegree &gt; 255</span>
                     || maximumParameterDegree &lt; 0 || maximumParameterDegree &gt; 255
-                    || ((long) maximumOrder + 1) * (maximumIndexDegree + 1) * (maximumParameterDegree + 1) &gt; 512) {
-<span class="fc" id="L34">                throw new IllegalArgumentException(&quot;requested bounds must fit a recurrence of at most 512 coefficient columns&quot;);</span>
+                    || ((long) maximumOrder + 1) * (maximumIndexDegree + 1) * (maximumParameterDegree + 1) &gt; MAX_COEFFICIENT_COLUMNS) {
+<span class="fc" id="L36">                throw new IllegalArgumentException(&quot;requested bounds must fit a recurrence of at most &quot; + MAX_COEFFICIENT_COLUMNS + &quot; coefficient columns&quot;);</span>
             }
-<span class="pc bpc" id="L36" title="3 of 6 branches missed.">            if (maximumWork &lt; 0 || maximumBits &lt; 1 || maximumBits &gt; 1_048_576) {</span>
-<span class="nc" id="L37">                throw new IllegalArgumentException(&quot;expected nonnegative work and 1 to 1048576 magnitude bits&quot;);</span>
+<span class="pc bpc" id="L38" title="3 of 6 branches missed.">            if (maximumWork &lt; 0 || maximumBits &lt; 1 || maximumBits &gt; 1_048_576) {</span>
+<span class="nc" id="L39">                throw new IllegalArgumentException(&quot;expected nonnegative work and 1 to 1048576 magnitude bits&quot;);</span>
             }
-<span class="fc" id="L39">        }</span>
+<span class="fc" id="L41">        }</span>
     }
 
-<span class="fc" id="L42">    public enum Status { FOUND, NO_MATCH, LIMIT_REACHED }</span>
-<span class="fc" id="L43">    public enum PredictionStatus { VALUE, SINGULAR, NON_INTEGRAL, LIMIT_REACHED }</span>
+<span class="fc" id="L44">    public enum Status { FOUND, NO_MATCH, LIMIT_REACHED }</span>
+<span class="fc" id="L45">    public enum PredictionStatus { VALUE, SINGULAR, NON_INTEGRAL, LIMIT_REACHED }</span>
 
     public record Result(Status status, Optional&lt;Model&gt; model, long work) {
-<span class="fc" id="L46">        public Result {</span>
-<span class="fc" id="L47">            Objects.requireNonNull(status);</span>
-<span class="fc" id="L48">            Objects.requireNonNull(model);</span>
-<span class="pc bpc" id="L49" title="2 of 6 branches missed.">            if ((status == Status.FOUND) != model.isPresent() || work &lt; 0) throw new IllegalArgumentException(&quot;invalid result&quot;);</span>
-<span class="fc" id="L50">        }</span>
+<span class="fc" id="L48">        public Result {</span>
+<span class="fc" id="L49">            Objects.requireNonNull(status);</span>
+<span class="fc" id="L50">            Objects.requireNonNull(model);</span>
+<span class="pc bpc" id="L51" title="2 of 6 branches missed.">            if ((status == Status.FOUND) != model.isPresent() || work &lt; 0) throw new IllegalArgumentException(&quot;invalid result&quot;);</span>
+<span class="fc" id="L52">        }</span>
     }
 
     public record Prediction(PredictionStatus status, Optional&lt;BigInteger&gt; value) {
-<span class="fc" id="L54">        public Prediction {</span>
-<span class="fc" id="L55">            Objects.requireNonNull(status);</span>
-<span class="fc" id="L56">            Objects.requireNonNull(value);</span>
-<span class="pc bpc" id="L57" title="1 of 4 branches missed.">            if ((status == PredictionStatus.VALUE) != value.isPresent()) throw new IllegalArgumentException(&quot;invalid prediction&quot;);</span>
-<span class="fc" id="L58">        }</span>
+<span class="fc" id="L56">        public Prediction {</span>
+<span class="fc" id="L57">            Objects.requireNonNull(status);</span>
+<span class="fc" id="L58">            Objects.requireNonNull(value);</span>
+<span class="pc bpc" id="L59" title="1 of 4 branches missed.">            if ((status == PredictionStatus.VALUE) != value.isPresent()) throw new IllegalArgumentException(&quot;invalid prediction&quot;);</span>
+<span class="fc" id="L60">        }</span>
     }
 
     public static Result discover(List&lt;Sample&gt; samples, Limits limits) {
-<span class="fc" id="L62">        Objects.requireNonNull(samples, &quot;samples&quot;);</span>
-<span class="fc" id="L63">        var work = new RecurrenceWork(Objects.requireNonNull(limits, &quot;limits&quot;));</span>
+<span class="fc" id="L64">        Objects.requireNonNull(samples, &quot;samples&quot;);</span>
+<span class="fc" id="L65">        var work = new RecurrenceWork(Objects.requireNonNull(limits, &quot;limits&quot;));</span>
         try {
-<span class="fc" id="L65">            work.charge(samples.size());</span>
-<span class="fc" id="L66">            var snapshot = List.copyOf(samples);</span>
-<span class="fc" id="L67">            var rows = new ArrayList&lt;PolynomialRecurrenceSearch.Series&gt;(snapshot.size());</span>
-<span class="fc bfc" id="L68" title="All 2 branches covered.">            for (Sample sample : snapshot) {</span>
-<span class="fc" id="L69">                work.charge(1L + sample.terms().size());</span>
-<span class="fc" id="L70">                work.check(sample.parameter());</span>
-<span class="fc bfc" id="L71" title="All 2 branches covered.">                for (BigInteger term : sample.terms()) work.check(term);</span>
-<span class="fc" id="L72">                rows.add(new PolynomialRecurrenceSearch.Series(sample.parameter(), sample.firstIndex(),</span>
-<span class="fc" id="L73">                        sample.terms().size(), (start, width, ignored) -&gt; sample.terms().subList(start, start + width)));</span>
-<span class="fc" id="L74">            }</span>
-<span class="fc" id="L75">            var model = PolynomialRecurrenceSearch.search(rows, limits, work);</span>
-<span class="fc bfc" id="L76" title="All 2 branches covered.">            return new Result(model.isPresent() ? Status.FOUND : Status.NO_MATCH, model, work.used());</span>
-<span class="fc" id="L77">        } catch (RecurrenceWork.LimitReached exhausted) {</span>
-<span class="fc" id="L78">            return new Result(Status.LIMIT_REACHED, Optional.empty(), work.used());</span>
+<span class="fc" id="L67">            work.charge(samples.size());</span>
+<span class="fc" id="L68">            var snapshot = List.copyOf(samples);</span>
+<span class="fc" id="L69">            var rows = new ArrayList&lt;PolynomialRecurrenceSearch.Series&gt;(snapshot.size());</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">            for (Sample sample : snapshot) {</span>
+<span class="fc" id="L71">                work.charge(1L + sample.terms().size());</span>
+<span class="fc" id="L72">                work.check(sample.parameter());</span>
+<span class="fc bfc" id="L73" title="All 2 branches covered.">                for (BigInteger term : sample.terms()) work.check(term);</span>
+<span class="fc" id="L74">                rows.add(new PolynomialRecurrenceSearch.Series(sample.parameter(), sample.firstIndex(),</span>
+<span class="fc" id="L75">                        sample.terms().size(), (start, width, ignored) -&gt; sample.terms().subList(start, start + width)));</span>
+<span class="fc" id="L76">            }</span>
+<span class="fc" id="L77">            var model = PolynomialRecurrenceSearch.search(rows, limits, work);</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">            return new Result(model.isPresent() ? Status.FOUND : Status.NO_MATCH, model, work.used());</span>
+<span class="fc" id="L79">        } catch (RecurrenceWork.LimitReached exhausted) {</span>
+<span class="fc" id="L80">            return new Result(Status.LIMIT_REACHED, Optional.empty(), work.used());</span>
         }
     }
 
@@ -87,77 +89,77 @@ public final class PolynomialRecurrences {
         private final List&lt;BigInteger&gt; coefficients;
         private final Limits limits;
 
-<span class="fc" id="L90">        Model(int order, int indexDegree, int parameterDegree, BigInteger[] coefficients, Limits limits) {</span>
-<span class="fc" id="L91">            this.order = order;</span>
-<span class="fc" id="L92">            this.indexDegree = indexDegree;</span>
-<span class="fc" id="L93">            this.parameterDegree = parameterDegree;</span>
-<span class="fc" id="L94">            this.coefficients = List.copyOf(Arrays.asList(coefficients));</span>
-<span class="fc" id="L95">            this.limits = limits;</span>
-<span class="fc" id="L96">        }</span>
+<span class="fc" id="L92">        Model(int order, int indexDegree, int parameterDegree, BigInteger[] coefficients, Limits limits) {</span>
+<span class="fc" id="L93">            this.order = order;</span>
+<span class="fc" id="L94">            this.indexDegree = indexDegree;</span>
+<span class="fc" id="L95">            this.parameterDegree = parameterDegree;</span>
+<span class="fc" id="L96">            this.coefficients = List.copyOf(Arrays.asList(coefficients));</span>
+<span class="fc" id="L97">            this.limits = limits;</span>
+<span class="fc" id="L98">        }</span>
 
-<span class="fc" id="L98">        public int order() { return order; }</span>
-<span class="fc" id="L99">        public int indexDegree() { return indexDegree; }</span>
-<span class="fc" id="L100">        public int parameterDegree() { return parameterDegree; }</span>
-<span class="fc" id="L101">        public List&lt;BigInteger&gt; coefficients() { return coefficients; }</span>
+<span class="fc" id="L100">        public int order() { return order; }</span>
+<span class="fc" id="L101">        public int indexDegree() { return indexDegree; }</span>
+<span class="fc" id="L102">        public int parameterDegree() { return parameterDegree; }</span>
+<span class="fc" id="L103">        public List&lt;BigInteger&gt; coefficients() { return coefficients; }</span>
 
         /** Coefficients outside the nonnegative support are zero. Negative lags or exponents are invalid. */
         public BigInteger coefficient(int lag, int indexPower, int parameterPower) {
-<span class="pc bpc" id="L105" title="3 of 6 branches missed.">            if (lag &lt; 0 || indexPower &lt; 0 || parameterPower &lt; 0) throw new IllegalArgumentException(&quot;negative monomial index&quot;);</span>
-<span class="pc bpc" id="L106" title="2 of 6 branches missed.">            if (lag &gt; order || indexPower &gt; indexDegree || parameterPower &gt; parameterDegree) return BigInteger.ZERO;</span>
-<span class="fc" id="L107">            return coefficients.get((lag * (indexDegree + 1) + indexPower) * (parameterDegree + 1) + parameterPower);</span>
+<span class="pc bpc" id="L107" title="3 of 6 branches missed.">            if (lag &lt; 0 || indexPower &lt; 0 || parameterPower &lt; 0) throw new IllegalArgumentException(&quot;negative monomial index&quot;);</span>
+<span class="pc bpc" id="L108" title="2 of 6 branches missed.">            if (lag &gt; order || indexPower &gt; indexDegree || parameterPower &gt; parameterDegree) return BigInteger.ZERO;</span>
+<span class="fc" id="L109">            return coefficients.get((lag * (indexDegree + 1) + indexPower) * (parameterDegree + 1) + parameterPower);</span>
         }
 
         BigInteger polynomial(int lag, int index, BigInteger parameter, RecurrenceWork work) {
-<span class="fc" id="L111">            BigInteger value = BigInteger.ZERO;</span>
-<span class="fc" id="L112">            var n = BigInteger.valueOf(index);</span>
-<span class="fc bfc" id="L113" title="All 2 branches covered.">            for (int i = indexDegree; i &gt;= 0; i--) {</span>
-<span class="fc" id="L114">                BigInteger inner = BigInteger.ZERO;</span>
-<span class="fc bfc" id="L115" title="All 2 branches covered.">                for (int j = parameterDegree; j &gt;= 0; j--) {</span>
-<span class="fc" id="L116">                    inner = work.add(work.multiply(inner, parameter), coefficient(lag, i, j));</span>
+<span class="fc" id="L113">            BigInteger value = BigInteger.ZERO;</span>
+<span class="fc" id="L114">            var n = BigInteger.valueOf(index);</span>
+<span class="fc bfc" id="L115" title="All 2 branches covered.">            for (int i = indexDegree; i &gt;= 0; i--) {</span>
+<span class="fc" id="L116">                BigInteger inner = BigInteger.ZERO;</span>
+<span class="fc bfc" id="L117" title="All 2 branches covered.">                for (int j = parameterDegree; j &gt;= 0; j--) {</span>
+<span class="fc" id="L118">                    inner = work.add(work.multiply(inner, parameter), coefficient(lag, i, j));</span>
                 }
-<span class="fc" id="L118">                value = work.add(work.multiply(value, n), inner);</span>
+<span class="fc" id="L120">                value = work.add(work.multiply(value, n), inner);</span>
             }
-<span class="fc" id="L120">            return value;</span>
+<span class="fc" id="L122">            return value;</span>
         }
 
         /** Solves for a[index+order] without division at singular points or rounding a fractional result. */
         public Prediction predict(int index, BigInteger parameter, List&lt;BigInteger&gt; window) {
-<span class="fc" id="L125">            Objects.requireNonNull(parameter);</span>
-<span class="fc" id="L126">            Objects.requireNonNull(window);</span>
-<span class="fc bfc" id="L127" title="All 2 branches covered.">            if (window.size() != order) throw new IllegalArgumentException(&quot;expected one integer per preceding lag&quot;);</span>
-<span class="fc bfc" id="L128" title="All 2 branches covered.">            if ((long) index + order &gt; Integer.MAX_VALUE) throw new IllegalArgumentException(&quot;predicted index is outside the integer index range&quot;);</span>
-<span class="fc" id="L129">            var work = new RecurrenceWork(limits);</span>
+<span class="fc" id="L127">            Objects.requireNonNull(parameter);</span>
+<span class="fc" id="L128">            Objects.requireNonNull(window);</span>
+<span class="fc bfc" id="L129" title="All 2 branches covered.">            if (window.size() != order) throw new IllegalArgumentException(&quot;expected one integer per preceding lag&quot;);</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">            if ((long) index + order &gt; Integer.MAX_VALUE) throw new IllegalArgumentException(&quot;predicted index is outside the integer index range&quot;);</span>
+<span class="fc" id="L131">            var work = new RecurrenceWork(limits);</span>
             try {
-<span class="fc" id="L131">                work.check(parameter);</span>
-<span class="fc" id="L132">                work.charge(order);</span>
-<span class="fc" id="L133">                var terms = List.copyOf(window);</span>
-<span class="fc bfc" id="L134" title="All 2 branches covered.">                for (BigInteger term : terms) work.check(term);</span>
-<span class="fc" id="L135">                var leading = polynomial(order, index, parameter, work);</span>
-<span class="fc bfc" id="L136" title="All 2 branches covered.">                if (leading.signum() == 0) return new Prediction(PredictionStatus.SINGULAR, Optional.empty());</span>
-<span class="fc" id="L137">                BigInteger total = BigInteger.ZERO;</span>
-<span class="fc bfc" id="L138" title="All 2 branches covered.">                for (int j = 0; j &lt; order; j++) {</span>
-<span class="fc" id="L139">                    total = work.add(total, work.multiply(polynomial(j, index, parameter, work), terms.get(j)));</span>
+<span class="fc" id="L133">                work.check(parameter);</span>
+<span class="fc" id="L134">                work.charge(order);</span>
+<span class="fc" id="L135">                var terms = List.copyOf(window);</span>
+<span class="fc bfc" id="L136" title="All 2 branches covered.">                for (BigInteger term : terms) work.check(term);</span>
+<span class="fc" id="L137">                var leading = polynomial(order, index, parameter, work);</span>
+<span class="fc bfc" id="L138" title="All 2 branches covered.">                if (leading.signum() == 0) return new Prediction(PredictionStatus.SINGULAR, Optional.empty());</span>
+<span class="fc" id="L139">                BigInteger total = BigInteger.ZERO;</span>
+<span class="fc bfc" id="L140" title="All 2 branches covered.">                for (int j = 0; j &lt; order; j++) {</span>
+<span class="fc" id="L141">                    total = work.add(total, work.multiply(polynomial(j, index, parameter, work), terms.get(j)));</span>
                 }
-<span class="fc" id="L141">                BigInteger[] division = work.divideWithRemainder(total.negate(), leading);</span>
-<span class="fc bfc" id="L142" title="All 2 branches covered.">                if (division[1].signum() != 0) return new Prediction(PredictionStatus.NON_INTEGRAL, Optional.empty());</span>
-<span class="fc" id="L143">                return new Prediction(PredictionStatus.VALUE, Optional.of(division[0]));</span>
-<span class="fc" id="L144">            } catch (RecurrenceWork.LimitReached exhausted) {</span>
-<span class="fc" id="L145">                return new Prediction(PredictionStatus.LIMIT_REACHED, Optional.empty());</span>
+<span class="fc" id="L143">                BigInteger[] division = work.divideWithRemainder(total.negate(), leading);</span>
+<span class="fc bfc" id="L144" title="All 2 branches covered.">                if (division[1].signum() != 0) return new Prediction(PredictionStatus.NON_INTEGRAL, Optional.empty());</span>
+<span class="fc" id="L145">                return new Prediction(PredictionStatus.VALUE, Optional.of(division[0]));</span>
+<span class="fc" id="L146">            } catch (RecurrenceWork.LimitReached exhausted) {</span>
+<span class="fc" id="L147">                return new Prediction(PredictionStatus.LIMIT_REACHED, Optional.empty());</span>
             }
         }
 
         /** Check a complete observed row as an equation. Future singular windows still have no unique prediction. */
         public boolean satisfiesObservedWindow(int index, BigInteger parameter, List&lt;ExactRational&gt; row) {
-<span class="nc" id="L151">            return RationalRecurrences.satisfies(this, index, parameter, row, limits);</span>
+<span class="nc" id="L153">            return RationalRecurrences.satisfies(this, index, parameter, row, limits);</span>
         }
 
         /** Solves the same operator on exact fractions, including nonintegral continuations. */
         public RationalRecurrences.Prediction predictRational(int index, BigInteger parameter, List&lt;ExactRational&gt; window) {
-<span class="nc" id="L156">            return RationalRecurrences.predict(this, index, parameter, window, limits);</span>
+<span class="nc" id="L158">            return RationalRecurrences.predict(this, index, parameter, window, limits);</span>
         }
 
         public Optional&lt;BigInteger&gt; next(int index, BigInteger parameter, List&lt;BigInteger&gt; window) {
-<span class="fc" id="L160">            return predict(index, parameter, window).value();</span>
+<span class="fc" id="L162">            return predict(index, parameter, window).value();</span>
         }
     }
 }

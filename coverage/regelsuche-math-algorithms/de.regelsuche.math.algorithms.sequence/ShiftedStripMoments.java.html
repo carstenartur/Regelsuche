@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ShiftedStripMoments.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.sequence</a> &gt; <span class="el_source">ShiftedStripMoments.java</span></div><h1>ShiftedStripMoments.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.sequence;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Pfaffian source for fixed height six. Partial fractions eliminate the shortest matched edge's power. */
+final class ShiftedStripMoments {
+<span class="nc" id="L8">    private record Matching(int sign, int[] cuts, int eliminated, int first, int second) {}</span>
+<span class="nc" id="L9">    private static final List&lt;Matching&gt; MATCHINGS = matchings();</span>
+
+    private ShiftedStripMoments() {}
+
+    static int residue(int width, int prime) {
+<span class="nc" id="L14">        var f = new SmallPrimeFactorials(width, prime);</span>
+<span class="nc" id="L15">        int[] coefficients = new int[width];</span>
+<span class="nc" id="L16">        coefficients[0] = 1;</span>
+<span class="nc" id="L17">        int m = width - 1;</span>
+<span class="nc bnc" id="L18" title="All 2 branches missed.">        for (int r = 1; r &lt;= m; r++) {</span>
+<span class="nc" id="L19">            int ratio = f.times(m + 1 - r, f.inverse(m + r));</span>
+<span class="nc bnc" id="L20" title="All 2 branches missed.">            coefficients[r] = f.subtract(0, f.times(coefficients[r - 1], r == 1 ? f.add(ratio, ratio) : ratio));</span>
+        }
+<span class="nc" id="L22">        int[] moment = new int[7 * width + 1];</span>
+<span class="nc" id="L23">        moment[width] = f.times(f.inverse(width), f.inverse(2 * width - 1));</span>
+<span class="nc bnc" id="L24" title="All 2 branches missed.">        for (int t = width; t &lt; moment.length - 1; t++) {</span>
+<span class="nc" id="L25">            int forcing = f.times(m, f.times(f.inverse(t), f.inverse(t + 1)));</span>
+<span class="nc" id="L26">            moment[t + 1] = f.times(f.add(forcing, f.times(t - m, moment[t])), f.inverse(t + m + 1));</span>
+        }
+<span class="nc" id="L28">        int total = 0;</span>
+<span class="nc bnc" id="L29" title="All 2 branches missed.">        for (Matching matching : MATCHINGS) {</span>
+<span class="nc" id="L30">            int value = sum(matching, width, f, coefficients, moment);</span>
+<span class="nc bnc" id="L31" title="All 2 branches missed.">            total = matching.sign() &gt; 0 ? f.add(total, value) : f.subtract(total, value);</span>
+<span class="nc" id="L32">        }</span>
+<span class="nc" id="L33">        int scale = f.times(f.factorial(6 * width), f.inverseFactorial(6));</span>
+<span class="nc bnc" id="L34" title="All 2 branches missed.">        for (int k = 1; k &lt;= 6; k++) {</span>
+<span class="nc" id="L35">            scale = f.times(scale, f.inverseFactorial(width));</span>
+<span class="nc bnc" id="L36" title="All 2 branches missed.">            if (k &lt; 6) scale = f.times(scale, k * width);</span>
+        }
+<span class="nc" id="L38">        return f.times(total, scale);</span>
+    }
+
+    private static int sum(Matching matching, int width, SmallPrimeFactorials f, int[] weights, int[] moment) {
+<span class="nc" id="L42">        int sum = 0;</span>
+<span class="nc" id="L43">        int[] poles = new int[5];</span>
+<span class="nc bnc" id="L44" title="All 2 branches missed.">        for (int first = 0; first &lt; width; first++) {</span>
+<span class="nc bnc" id="L45" title="All 2 branches missed.">            for (int second = 0; second &lt; width; second++) {</span>
+<span class="nc" id="L46">                int multiplier = f.times(weights[first], weights[second]);</span>
+<span class="nc" id="L47">                int count = 0;</span>
+<span class="nc bnc" id="L48" title="All 2 branches missed.">                for (int k = 0; k &lt; 5; k++) {</span>
+<span class="nc" id="L49">                    int mask = matching.cuts()[k];</span>
+<span class="nc" id="L50">                    int pole = (k + 1) * width;</span>
+<span class="nc bnc" id="L51" title="All 2 branches missed.">                    if ((mask &amp; matching.first()) != 0) pole += first;</span>
+<span class="nc bnc" id="L52" title="All 2 branches missed.">                    if ((mask &amp; matching.second()) != 0) pole += second;</span>
+<span class="nc bnc" id="L53" title="All 2 branches missed.">                    if ((mask &amp; matching.eliminated()) == 0) multiplier = f.times(multiplier, f.inverse(pole));</span>
+<span class="nc" id="L54">                    else poles[count++] = pole;</span>
+                }
+<span class="nc" id="L56">                int partial = 0;</span>
+<span class="nc bnc" id="L57" title="All 2 branches missed.">                for (int j = 0; j &lt; count; j++) {</span>
+<span class="nc" id="L58">                    int term = moment[poles[j]];</span>
+<span class="nc bnc" id="L59" title="All 2 branches missed.">                    for (int i = 0; i &lt; count; i++) {</span>
+<span class="nc bnc" id="L60" title="All 2 branches missed.">                        if (i != j) term = f.times(term, f.inverse(poles[i] - poles[j]));</span>
+                    }
+<span class="nc" id="L62">                    partial = f.add(partial, term);</span>
+                }
+<span class="nc" id="L64">                sum = f.add(sum, f.times(multiplier, partial));</span>
+            }
+        }
+<span class="nc" id="L67">        return sum;</span>
+    }
+
+    private static List&lt;Matching&gt; matchings() {
+<span class="nc" id="L71">        var result = new ArrayList&lt;Matching&gt;();</span>
+<span class="nc" id="L72">        enumerate(result, new int[6], 0, 0, 1);</span>
+<span class="nc" id="L73">        return List.copyOf(result);</span>
+    }
+
+    private static void enumerate(List&lt;Matching&gt; result, int[] endpoints, int level, int used, int sign) {
+<span class="nc bnc" id="L77" title="All 2 branches missed.">        if (level == 3) {</span>
+<span class="nc" id="L78">            int[] cuts = new int[5];</span>
+<span class="nc" id="L79">            int shortest = 0;</span>
+<span class="nc bnc" id="L80" title="All 2 branches missed.">            for (int e = 0; e &lt; 3; e++) {</span>
+<span class="nc bnc" id="L81" title="All 2 branches missed.">                for (int k = endpoints[2 * e]; k &lt; endpoints[2 * e + 1]; k++) cuts[k] |= 1 &lt;&lt; e;</span>
+<span class="nc bnc" id="L82" title="All 2 branches missed.">                if (endpoints[2 * e + 1] - endpoints[2 * e] &lt; endpoints[2 * shortest + 1] - endpoints[2 * shortest]) shortest = e;</span>
+            }
+<span class="nc" id="L84">            result.add(new Matching(sign, cuts, 1 &lt;&lt; shortest, 1 &lt;&lt; ((shortest + 1) % 3), 1 &lt;&lt; ((shortest + 2) % 3)));</span>
+<span class="nc" id="L85">            return;</span>
+        }
+<span class="nc" id="L87">        int first = Integer.numberOfTrailingZeros(~used);</span>
+<span class="nc" id="L88">        endpoints[2 * level] = first;</span>
+<span class="nc" id="L89">        int orientation = sign;</span>
+<span class="nc bnc" id="L90" title="All 2 branches missed.">        for (int j = first + 1; j &lt; 6; j++) {</span>
+<span class="nc bnc" id="L91" title="All 2 branches missed.">            if ((used &amp; (1 &lt;&lt; j)) == 0) {</span>
+<span class="nc" id="L92">                endpoints[2 * level + 1] = j;</span>
+<span class="nc" id="L93">                enumerate(result, endpoints, level + 1, used | (1 &lt;&lt; first) | (1 &lt;&lt; j), orientation);</span>
+<span class="nc" id="L94">                orientation = -orientation;</span>
+            }
+        }
+<span class="nc" id="L97">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
