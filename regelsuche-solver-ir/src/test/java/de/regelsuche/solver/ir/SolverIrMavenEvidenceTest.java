@@ -17,8 +17,7 @@ import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Maven/JUnit-owned replay of the canonical Solver IR examples and their Draft 2020-12
- * schema and outcome contract. The historic Python/Gradle runner remains only until
- * independent raw-result and negative-case parity has been established.
+ * schema, backend outcomes, and bindings between the raw execution records.
  */
 class SolverIrMavenEvidenceTest {
     private static final JsonMapper JSON = new JsonMapper();
