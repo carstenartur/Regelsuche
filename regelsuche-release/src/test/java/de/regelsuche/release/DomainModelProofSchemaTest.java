@@ -57,6 +57,48 @@ class DomainModelProofSchemaTest {
         }
     }
 
+    @Test void checkedCandidateSchemaBindsReceiverAdmissionAndBothManifests() throws Exception {
+        var p = new Symbol("p");
+        var q = new Symbol("q");
+        var context = Obligation.create("schema-candidate", List.of(new SymbolDeclaration("p", Sort.PROPOSITION),
+            new SymbolDeclaration("q", Sort.PROPOSITION)), List.of(Theory.SCOPED_ANALYSIS),
+            List.of(Predicate.holds("given", p), Predicate.holds("implication", new Call("implies", List.of(p, q)))),
+            Goal.holds(p), RequestedEvidence.FORMAL_PROOF, new SourceProvenance("public-control", "schema", SolverIr.sha256("candidate")));
+        var domain = new ScopedLogicDiscoveryDomain(dag -> { throw new AssertionError("no configured receiver"); }, 1024);
+        var source = workspace(domain, context.toCanonicalJson());
+        var candidate = source.evidence().candidateAttempts().getFirst().candidateHash();
+        var checked = ScopedLogicWorkspaceCheck.check(source, candidate,
+            dag -> { throw new AssertionError("unsupported candidate cannot reach a receiver"); });
+        var report = (ObjectNode) json.readTree(DomainSnapshotAssessment.assess(source, checked).toCanonicalJson());
+        var schema = registry().getSchema(SchemaLocation.of("urn:regelsuche:domain-snapshot-assessment:v1"));
+        assertTrue(schema.validate(report).isEmpty(), () -> schema.validate(report).toString());
+        assertEquals("NOT_RUN", report.at("/scopedCandidateCheck/receiver/status").asText());
+        for (String field : List.of("candidateHash", "stateHash", "obligationHash", "proposalHash")) {
+            var bad = report.deepCopy();
+            ((ObjectNode) bad.path("scopedCandidateCheck")).remove(field);
+            assertFalse(schema.validate(bad).isEmpty(), field);
+        }
+        // Shape controls only. Runtime tests bind both identities to actual receiver output.
+        var claimed = report.deepCopy();
+        var receiver = (ObjectNode) claimed.at("/scopedCandidateCheck/receiver");
+        receiver.put("status", "CONFIRMED").put("kernelHash", SolverIr.sha256("shape control"))
+            .put("rebuildHash", SolverIr.sha256("second shape control"));
+        assertFalse(schema.validate(claimed).isEmpty(), "confirmation without counterexample admission");
+        ((ObjectNode) claimed.at("/scopedCandidateCheck/counterexample")).put("status", "NONE_FOUND");
+        assertTrue(schema.validate(claimed).isEmpty(), () -> schema.validate(claimed).toString());
+        for (String field : List.of("kernelHash", "rebuildHash")) {
+            var bad = claimed.deepCopy();
+            ((ObjectNode) bad.at("/scopedCandidateCheck/receiver")).remove(field);
+            assertFalse(schema.validate(bad).isEmpty(), field);
+        }
+        receiver.put("status", "INCONCLUSIVE");
+        assertFalse(schema.validate(claimed).isEmpty(), "digests without receiver confirmation");
+        var sequence = (ObjectNode) json.readTree(DomainSnapshotAssessment.assess(
+            differences("observed=1,4,9,16;holdout=25,36")).toCanonicalJson());
+        sequence.set("scopedCandidateCheck", report.required("scopedCandidateCheck"));
+        assertFalse(schema.validate(sequence).isEmpty(), "scoped candidate on another domain");
+    }
+
     private DomainExportWorkspace logicalSource() throws Exception {
         var domain = new ScopedLogicDiscoveryDomain(proposal -> {
             throw new AssertionError("schema source must not run a proof receiver");

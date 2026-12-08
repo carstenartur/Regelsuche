@@ -197,7 +197,7 @@ final class DomainExportWorkspaceActions {
 
     private record CheckedCandidate(ObjectNode report, Optional<ScopedLogicDiscoveryDomain.Certificate> certificate) {}
 
-    private static CheckedCandidate scopedCheck(DomainExportWorkspace workspace, String candidateHash) {
+    private static CheckedCandidate scopedCheck(DomainExportWorkspace workspace, String candidateHash) throws IOException {
         String project = System.getProperty("regelsuche.lean.project", System.getenv().getOrDefault("REGELSUCHE_LEAN_PROJECT", ""));
         String rebuild = System.getProperty("regelsuche.lean.rebuild.project", System.getenv().getOrDefault("REGELSUCHE_LEAN_REBUILD_PROJECT", ""));
         boolean configured = !project.isBlank() && !rebuild.isBlank();
@@ -230,6 +230,7 @@ final class DomainExportWorkspaceActions {
                 proof.put("rebuildHash", evaluation.certificate().rebuildHash());
             }
         });
+        result.set("assessment", JSON.readTree(DomainSnapshotAssessment.assess(workspace, checked).toCanonicalJson()));
         return new CheckedCandidate(result, checked.freshProof().map(DiscoveryDomain.Evaluation::certificate));
     }
 

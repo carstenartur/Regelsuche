@@ -59,3 +59,8 @@
 /docs/research/external-source-validation/protocol.md text eol=lf
 /regelsuche-discovery-sdk/src/test/resources/zenodo23121777/time-displacement.tsv text eol=lf
 /regelsuche-optimization-sdk/src/test/resources/mathrepo-sos/gram.tsv text eol=lf
+
+# Preserve the original upstream notice bytes verified by the web vendor manifest.
+/app/src/main/resources/web/openapi/vendor/* -text
+/app/src/main/resources/web/vendor/licenses/* -text
+/app/src/main/resources/web/vendor-sha256.txt text eol=lf

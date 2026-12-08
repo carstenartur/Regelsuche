@@ -11,9 +11,10 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.options.LoadState;
 import java.io.IOException;
-import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -49,11 +50,13 @@ class OpenApiBrowserFlowTest {
         externalRequests = new ArrayList<>();
         context = browser.newContext(new Browser.NewContextOptions().setViewportSize(1440, 1000));
         page = context.newPage();
-        page.onRequest(request -> {
-            URI uri = URI.create(request.url());
-            String host = uri.getHost();
-            if (host != null && !"127.0.0.1".equals(host) && !"localhost".equals(host)) {
-                externalRequests.add(request.url());
+        context.route("**/*", route -> {
+            String url = route.request().url();
+            if (url.startsWith(app.baseUrl() + "/")) {
+                route.resume();
+            } else {
+                externalRequests.add(url);
+                route.abort();
             }
         });
         page.navigate(app.baseUrl() + "/static/openapi/index.html");
@@ -65,6 +68,50 @@ class OpenApiBrowserFlowTest {
     void close() {
         if (page != null) page.close();
         if (context != null) context.close();
+    }
+
+    @Test
+    void servesAllPinnedBytesAndDecodesEveryMathFontWithoutExternalNetwork() throws IOException {
+        String manifest;
+        try (var source = Objects.requireNonNull(getClass().getResourceAsStream("/web/vendor-sha256.txt"))) {
+            manifest = new String(source.readAllBytes(), StandardCharsets.US_ASCII);
+        }
+        page.navigate(app.baseUrl() + "/");
+        page.waitForFunction("() => window.katex && window.cytoscape && window.renderMathInElement");
+        assertEquals("0.18.11", page.evaluate("() => katex.version"));
+        assertEquals("3.35.0", page.evaluate("() => cytoscape.version"));
+        page.locator("[data-tab='help']").click();
+        page.locator("a[href='/static/vendor-notices.html']").click();
+        assertTrue(page.getByText("SIL Open Font License 1.1").isVisible());
+        assertEquals(manifest, page.evaluate("async () => (await fetch('vendor-sha256.txt')).text()"));
+        Object fonts = page.evaluate("""
+            async manifest => {
+                const css = await (await fetch('vendor/katex/katex.min.css')).text();
+                const referencedFonts = new Set(Array.from(css.matchAll(/fonts\\/[\\w.-]+/g), m => 'vendor/katex/' + m[0]));
+                let decoded = 0;
+                for (const line of manifest.trim().split('\\n')) {
+                    const [sha, path] = line.split('  ');
+                    const response = await fetch(path);
+                    if (!response.ok) throw new Error(path + ' HTTP ' + response.status);
+                    const bytes = await response.arrayBuffer();
+                    const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+                    if (Array.from(hash, b => b.toString(16).padStart(2, '0')).join('') !== sha) {
+                        throw new Error(path + ' SHA-256 differs');
+                    }
+                    if (path.includes('/fonts/')) {
+                        if (!referencedFonts.delete(path)) throw new Error(path + ' missing from KaTeX CSS');
+                        const face = await new FontFace('VerifiedFont' + decoded, bytes).load();
+                        document.fonts.add(face);
+                        if (face.status !== 'loaded') throw new Error('Font decode failed: ' + path);
+                        decoded++;
+                    }
+                }
+                if (referencedFonts.size) throw new Error('Unlisted CSS fonts: ' + [...referencedFonts]);
+                return decoded;
+            }
+            """, manifest);
+        assertEquals(60, fonts);
+        assertTrue(externalRequests.isEmpty(), externalRequests.toString());
     }
 
     @Test

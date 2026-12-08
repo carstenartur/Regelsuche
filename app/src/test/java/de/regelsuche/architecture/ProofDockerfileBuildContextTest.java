@@ -1,5 +1,6 @@
 package de.regelsuche.architecture;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -7,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -64,14 +66,27 @@ class ProofDockerfileBuildContextTest {
     }
 
     @Test
-    void standardImageUsesMavenButKeepsTheSeparateGradleWalkthrough() throws IOException {
+    void standardImageUsesOnlyTheMavenApplicationDistribution() throws IOException {
         String dockerfile = Files.readString(REPOSITORY_ROOT.resolve("Dockerfile"));
         verifyStandardImage(dockerfile);
     }
 
     @Test
+    void optionalWalkthroughKeepsItsOwnDockerTargetAndReleaseEntryPoint() throws IOException {
+        String file = Files.readString(REPOSITORY_ROOT.resolve("Dockerfile.walkthrough"));
+        assertTrue(file.contains("FROM eclipse-temurin:25.0.5.1_2-jdk-noble AS walkthrough-build"));
+        assertTrue(file.contains("FROM walkthrough-build AS walkthrough"));
+        assertTrue(file.contains("ENV REGELSUCHE_REPOSITORY_REVISION="));
+        assertTrue(file.contains("VOLUME [\"/out\"]"));
+        assertTrue(file.contains("ENTRYPOINT [\"./gradlew\", \"--no-daemon\", "
+            + "\":regelsuche-release:runAutonomousDiscoveryWalkthrough\", \"-PwalkthroughOutput=/out\"]"));
+    }
+
+    @Test
     void standardImageRejectsLegacyProductionAndWrongStage() throws IOException {
         String valid = Files.readString(REPOSITORY_ROOT.resolve("Dockerfile"));
+        assertThrows(AssertionError.class, () -> verifyStandardImage(
+            "FROM eclipse-temurin:25.0.5.1_2-jdk-noble AS unrelated\nRUN ./gradlew :app:installDist\n" + valid));
         assertThrows(AssertionError.class,
             () -> verifyStandardImage(valid.replace(
                 "COPY --from=build /workspace/app-distribution/ ./",
@@ -86,17 +101,11 @@ class ProofDockerfileBuildContextTest {
     }
 
     private static void verifyStandardImage(String dockerfile) {
-        String legacy = "FROM eclipse-temurin:25.0.5.1_2-jdk-noble AS walkthrough-build";
-        String walkthrough = "FROM walkthrough-build AS walkthrough";
-        String maven = "FROM maven:3.10.0-eclipse-temurin-25-noble AS build";
-        assertTrue(dockerfile.contains(legacy), "Retain the legacy walkthrough target");
-        assertTrue(dockerfile.contains(walkthrough), "Walkthrough must use its own Gradle builder");
-        assertTrue(dockerfile.indexOf(walkthrough) < dockerfile.indexOf(maven),
-            "The default image must not depend on the Gradle walkthrough stage");
-        assertTrue(dockerfile.contains("mvn --batch-mode --no-transfer-progress -Pfull -pl app -am"),
-            "The standard application distribution must be built by Maven");
-        assertTrue(dockerfile.contains("tar -xf app/target/regelsuche-*.tar"),
-            "Unpack the Maven distribution rather than Gradle installDist");
+        verifyBuilder(dockerfile);
+        assertEquals(List.of("FROM maven:3.10.0-eclipse-temurin-25-noble AS build",
+                "FROM eclipse-temurin:25.0.5.1_2-jre-noble AS runtime"),
+            dockerfile.lines().map(String::strip).filter(line -> line.startsWith("FROM ")).toList());
+        assertFalse(dockerfile.contains("./gradlew"));
         assertTrue(dockerfile.contains("COPY --from=build /workspace/app-distribution/ ./"),
             "Runtime must consume only the Maven-built distribution");
         assertTrue(dockerfile.contains("ENTRYPOINT [\"./bin/regelsuche\"]"),

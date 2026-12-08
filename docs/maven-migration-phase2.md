@@ -56,12 +56,12 @@ by the distribution descriptor remain available to Maven.
 
 The default `Dockerfile` Web Workbench runtime now uses the same checked Maven
 producer, tar layout and `bin/regelsuche` launcher as `Dockerfile.proof`.
-The `--target walkthrough` stage retains its separate legacy Gradle builder,
-including its original research command. It is *not* redirected to a different
-application workflow or silently removed. The standard image's runtime stage
-depends only on the Maven distribution; the separate Gradle walkthrough stage
-is not a prerequisite for it. The image policy explicitly retains the two
-builder identities and the Temurin runtime image in their actual FROM order.
+The optional autonomous-discovery walkthrough has its own Dockerfile. Build it
+with `docker build -f Dockerfile.walkthrough --target walkthrough` and the
+documented revision argument. It runs the original Gradle release task. The
+standard Dockerfile contains only the Maven distribution builder and the JRE
+runtime, including when Docker executes every stage in file order. The image
+policy records each file's external base images.
 
 These are **two application image-production paths**, not a claim that the
 walkthrough, all evidence producers, browser/SymPy profiles, other Dockerfiles,

@@ -64,6 +64,10 @@ class ScopedCandidateLeanHttpTest {
             assertEquals(200, checked.statusCode());
             var receipt = json.readTree(checked.body());
             assertEquals("CONFIRMED", receipt.at("/proof/status").asText(), receipt::toString);
+            assertEquals("CONFIRMED", receipt.at("/assessment/scopedCandidateCheck/receiver/status").asText());
+            for (String identity : List.of("kernelHash", "rebuildHash"))
+                assertEquals(receipt.at("/proof/" + identity), receipt.at("/assessment/scopedCandidateCheck/receiver/" + identity));
+            assertEquals("BLOCKED", receipt.at("/assessment/release/status").asText());
             assertEquals(candidate, receipt.at("/source/candidateHash").asText());
             for (String field : List.of("kernelHash", "rebuildHash"))
                 assertTrue(receipt.at("/proof/" + field).asText().matches("sha256:[0-9a-f]{64}"), field);
