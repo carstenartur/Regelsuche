@@ -38,6 +38,7 @@ public final class FiniteSearchKnowledgeComparison {
                 .property("corpusSha256",HistoricalRediscoveryCorpus.load().contentSha256())
                 .property("guidedController",GuidedFactorSearch.REVISION).property("portfolio",FactorSearchPortfolio.REVISION)
                 .property("regime","PUBLIC_TARGET_DIRECTED_EXACT_SYNTAX")
+                .property("fragment",ReversibleFactorSearch.INVENTORY)
                 .property("workComparability","NATIVE_CALLS_ONLY_FULL_MECHANICAL_WORK_UNMATCHED")
                 .property("maximumNativeCallsPerArm",CALLS).property("guidedLookupLimit",LOOKUPS)
                 .property("portfolioAllocation","three declared lanes with 1365 calls each; every lane charged")
@@ -95,7 +96,7 @@ public final class FiniteSearchKnowledgeComparison {
     private static void compare(Case sample,List<Row> rows,List<Measurement> measurements,Map<String,String> tables) {
         var search=new ReversibleFactorSearch();
         var oracle=search.closure(sample.source(),CONTEXT,new BoundedReachabilityOracle.Budget(sample.depth(),sample.depth(),4096,100000),100000);
-        String target=ExpressionFormatter.format(new ExpressionParser().parseTerm(sample.target()));
+        String target=ExpressionFormatter.formatStructure(new ExpressionParser().parseTerm(sample.target()));
         int reference=oracle.oracle().states().stream().filter(s->s.expression().equals(target)).mapToInt(s->s.depth()).min().orElse(-1);
         String referenceStatus=oracle.oracle().closureComplete()?"COMPLETE_BOUNDED_CLOSURE":oracle.oracle().status().name();
         for(var mode:Mode.values()) measure(rows,measurements,sample.id(),mode.name(),false,()->

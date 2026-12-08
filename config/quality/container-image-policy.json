@@ -3,7 +3,6 @@
   "policy": "Every tracked Dockerfile must be declared. External FROM references must match this contract exactly. Digest pins are preferred; exact component versions are accepted and floating, major-only or latest tags are rejected.",
   "files": {
     "Dockerfile": [
-      "eclipse-temurin:25.0.5.1_2-jdk-noble",
       "maven:3.10.0-eclipse-temurin-25-noble",
       "eclipse-temurin:25.0.5.1_2-jre-noble"
     ],
@@ -47,6 +46,9 @@
     ],
     "Dockerfile.visual-regression": [
       "mcr.microsoft.com/playwright/java:v1.65.2-noble@sha256:76737c621926941ffb85276502526cecb202d31679ffc6bdadc9525f97f466c8"
+    ],
+    "Dockerfile.walkthrough": [
+      "eclipse-temurin:25.0.5.1_2-jdk-noble"
     ],
     "reproduction/Dockerfile.reproduction": [
       "eclipse-temurin:25.0.3_9-jdk-noble@sha256:3eb81ed94d8c1a34422f19f8188548bdf02cae69c91d0328afdbb7abed90f617"

@@ -195,7 +195,9 @@ public final class ProofJobScheduler implements AutoCloseable {
         ProofJob job = next.get();
         String identity = worker.cacheIdentity();
         ProofCacheKey key = ProofCacheKey.of(job.leftPattern(), job.rightPattern(), job.assumptions(), identity);
-        var cached = proofCache.get(key).filter(status -> status != CandidateProofStatus.FORMALLY_PROVED);
+        Optional<CandidateProofStatus> cached = worker.canReuseStatusCache()
+            ? proofCache.get(key).filter(status -> status != CandidateProofStatus.FORMALLY_PROVED)
+            : Optional.empty();
         if (cached.isPresent() && identity.equals(worker.cacheIdentity())) {
             jobRepository.save(job.withDone(cached.get()));
             return;
@@ -272,15 +274,19 @@ public final class ProofJobScheduler implements AutoCloseable {
             if (current.status() == ProofJobStatus.CANCELLING) {
                 jobRepository.save(current.stopped(current.stopReason()));
             } else if (timedOut) {
-                handleFailure(running, "timeout after " + jobTimeoutMillis + "ms");
+                handleFailure(running, null, "timeout after " + jobTimeoutMillis + "ms");
             } else if (failure != null || result == null) {
                 String reason = failure == null ? "worker returned no result" : failure.toString();
-                handleFailure(running, reason);
+                handleFailure(running, null, reason);
             } else if (!identity.equals(worker.cacheIdentity())) {
-                handleFailure(running, "proof configuration changed during the attempt");
+                handleFailure(running, null, "proof configuration changed during the attempt");
+            } else if (result.hasTechnicalFailure()) {
+                handleFailure(running, result, result.tool() + " " + result.executionStatus());
             } else {
                 CandidateProofStatus status = result.status();
-                proofCache.put(key, status);
+                if (worker.canReuseStatusCache()) {
+                    proofCache.put(key, status);
+                }
                 writeArtifactBundle(running, result, status, null);
                 jobRepository.save(running.withDone(status));
                 if (inventoryRepository != null && status.isPositive()) updateInventory(running, status);
@@ -288,8 +294,8 @@ public final class ProofJobScheduler implements AutoCloseable {
         }
     }
 
-    private void handleFailure(ProofJob job, String reason) {
-        writeArtifactBundle(job, null, CandidateProofStatus.OBSERVED, reason);
+    private void handleFailure(ProofJob job, ProofWorker.Result result, String reason) {
+        writeArtifactBundle(job, result, CandidateProofStatus.OBSERVED, reason);
         if (job.canRetry()) {
             jobRepository.save(job.withRetry());
         } else {

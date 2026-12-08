@@ -3041,6 +3041,15 @@
           "proof"
         ],
         "properties": {
+          "assessment": {
+            "type": "object",
+            "description": "Gemeinsames Snapshot-Assessment mit quellgebundener Kandidatenbeobachtung. Historische Receipts vor der Einführung dieses Feldes behalten ihr ursprüngliches Format.",
+            "required": ["schema", "scopedCandidateCheck"],
+            "properties": {
+              "schema": {"const": "regelsuche.domain-snapshot-assessment/v1"},
+              "scopedCandidateCheck": {"type": "object"}
+            }
+          },
           "schema": {
             "type": "string",
             "const": "regelsuche.scoped-workspace-candidate-check/v1"

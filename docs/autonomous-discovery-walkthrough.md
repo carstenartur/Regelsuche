@@ -75,6 +75,7 @@ bound into the card:
 ```bash
 REVISION="$(git rev-parse HEAD)"
 docker build \
+  --file Dockerfile.walkthrough \
   --target walkthrough \
   --build-arg REGELSUCHE_REPOSITORY_REVISION="$REVISION" \
   -t regelsuche-autonomous-walkthrough .

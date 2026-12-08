@@ -20,6 +20,9 @@ public final class DomainSnapshotAssessmentRepository {
     }
 
     public void retain(DomainExportWorkspace workspace, DomainSnapshotAssessment assessment) {
+        if (DomainExportWorkspace.read(assessment.toCanonicalJson()).has("scopedCandidateCheck")) {
+            throw new IllegalArgumentException("retain a scoped candidate assessment with its receiver receipt");
+        }
         store.retain(workspace, assessment.contentHash(), assessment.toCanonicalJson());
     }
 

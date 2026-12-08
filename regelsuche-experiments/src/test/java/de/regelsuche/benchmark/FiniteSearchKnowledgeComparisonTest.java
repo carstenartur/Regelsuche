@@ -5,11 +5,26 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class FiniteSearchKnowledgeComparisonTest {
+    @Test void allArmsUseTheRequestedGroupedEndpointWhenReadingTheReferenceClosure() {
+        var cases = List.of(
+            new FiniteSearchKnowledgeComparison.Case("grouped", "x+a*(b+c)", "x+(a*b+a*c)", 1),
+            new FiniteSearchKnowledgeComparison.Case("flat", "x+a*(b+c)", "x+a*b+a*c", 1));
+        var rows = FiniteSearchKnowledgeComparison.runCases(cases).rows();
+        assertEquals(20, rows.size());
+        for (var row : rows) {
+            assertEquals("COMPLETE_BOUNDED_CLOSURE", row.referenceStatus());
+            int expected = row.caseId().equals("grouped") ? 1 : -1;
+            assertEquals(expected, row.referenceMinimumDepth(), row.toString());
+            assertEquals(expected, row.pathLength(), row.toString());
+        }
+    }
+
     @Test void allTenArmsRetainRealWorkAndAgreeOnTheCompleteFiniteControl() {
         var cases=List.of(FiniteSearchKnowledgeComparison.independentFactors(3),
             new FiniteSearchKnowledgeComparison.Case("missing-rule","a/a","1",3));
         var report=FiniteSearchKnowledgeComparison.runCases(cases);
         assertEquals(20,report.rows().size());
+        assertTrue(report.canonicalJson().contains("\"fragment\":\"regelsuche.reversible-factor-add/v2\""));
         assertEquals(20,report.measurements().size());
         assertTrue(report.canonicalJson().contains("\"schema\":\"regelsuche.finite-search-knowledge-comparison/v2\""));
         assertTrue(report.canonicalJson().contains("\"guidedController\":\"regelsuche.guided-factor-deepening/v2\""));

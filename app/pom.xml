@@ -15,6 +15,7 @@
   <name>Regelsuche Application</name>
 
   <properties>
+    <katex.version>0.18.11</katex.version>
     <cytoscape.version>3.35.0</cytoscape.version>
   </properties>
 
@@ -44,6 +45,25 @@
   </dependencies>
 
   <build>
+    <resources>
+      <resource>
+        <directory>src/main/resources</directory>
+        <excludes><exclude>web/vendor/katex/**</exclude><exclude>web/vendor/cytoscape/**</exclude></excludes>
+      </resource>
+      <resource>
+        <directory>${project.build.directory}/generated-resources/katex-webjar/META-INF/resources/webjars/katex/${katex.version}/dist</directory>
+        <targetPath>web/vendor/katex</targetPath>
+        <includes>
+          <include>katex.min.css</include><include>katex.min.js</include>
+          <include>contrib/auto-render.min.js</include><include>fonts/**</include>
+        </includes>
+      </resource>
+      <resource>
+        <directory>${project.build.directory}/generated-resources/katex-webjar/META-INF/resources/webjars/katex/${katex.version}</directory>
+        <targetPath>web/vendor/katex</targetPath>
+        <includes><include>LICENSE</include><include>README.md</include></includes>
+      </resource>
+    </resources>
     <finalName>regelsuche-${releaseVersion}</finalName>
     <plugins>
       <plugin>
@@ -137,11 +157,16 @@
         <artifactId>maven-dependency-plugin</artifactId>
         <executions>
           <execution>
-            <id>unpack-swagger-ui-assets</id>
+            <id>unpack-web-ui-assets</id>
             <phase>generate-resources</phase>
             <goals><goal>unpack</goal></goals>
             <configuration>
               <artifactItems>
+                <artifactItem>
+                  <groupId>org.webjars.npm</groupId><artifactId>katex</artifactId><version>${katex.version}</version>
+                  <outputDirectory>${project.build.directory}/generated-resources/katex-webjar</outputDirectory>
+                  <includes>META-INF/resources/webjars/katex/${katex.version}/dist/**,META-INF/resources/webjars/katex/${katex.version}/LICENSE,META-INF/resources/webjars/katex/${katex.version}/README.md</includes>
+                </artifactItem>
                 <artifactItem>
                   <groupId>org.webjars</groupId>
                   <artifactId>swagger-ui</artifactId>
