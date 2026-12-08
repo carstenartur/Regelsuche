@@ -26,13 +26,19 @@ class ProofCacheAdmissionTest {
         for (ProofWorker worker : List.of(smt, lean, new CompositeProofWorker(List.of(new SmtProofWorker(), lean)))) {
             Path file = temporary.resolve("configured-" + index++ + ".json");
             var cache = new JsonFileProofCache(file);
-            assertEquals(1, run(worker, cache).attemptsStarted());
+            var first = run(worker, cache);
+            assertEquals(ProofJobStatus.FAILED, first.status());
+            assertEquals(first.maxRetries() + 1, first.attemptsStarted());
+            String expectedReason = worker == smt ? "smtlib2 PROVER_NOT_AVAILABLE" : "lean4 PROVER_INFRASTRUCTURE_ERROR";
+            assertEquals(expectedReason, first.errorMessage());
             assertEquals(0, cache.size());
 
             cache.put(key(worker.cacheIdentity()), CandidateProofStatus.FORMALLY_PROVABLE);
             var retried = run(worker, new JsonFileProofCache(file));
-            assertEquals(1, retried.attemptsStarted());
-            assertEquals(CandidateProofStatus.FORMALLY_PROVABLE, retried.resultStatus());
+            assertEquals(ProofJobStatus.FAILED, retried.status());
+            assertEquals(retried.maxRetries() + 1, retried.attemptsStarted());
+            assertEquals(expectedReason, retried.errorMessage());
+            assertNull(retried.resultStatus());
         }
     }
 

@@ -111,7 +111,7 @@ public final class ProverExecutor {
             Files.writeString(scriptFile, artifact, StandardCharsets.UTF_8);
         } catch (IOException ex) {
             return new ProverExecutionResult(
-                ProverExecutionResult.Status.PROVER_FAILED,
+                ProverExecutionResult.Status.PROVER_INFRASTRUCTURE_ERROR,
                 -1,
                 "",
                 "Failed to write prover script: " + ex.getMessage(),
@@ -275,12 +275,17 @@ public final class ProverExecutor {
             boolean proved = bound && answer.status() == de.regelsuche.solver.ir.SolverIr.ResultStatus.CONFIRMED
                 && answer.translationStatus() == de.regelsuche.solver.ir.SolverIr.TranslationStatus.LOSSLESS
                 && answer.translationIssues().isEmpty() && !answer.certificateHash().isEmpty();
-            ProverExecutionResult.Status status = proved ? ProverExecutionResult.Status.PROVER_CONFIRMED
-                : answer.status() == de.regelsuche.solver.ir.SolverIr.ResultStatus.TIMEOUT
-                    ? ProverExecutionResult.Status.PROVER_TIMEOUT : ProverExecutionResult.Status.PROVER_FAILED;
+            ProverExecutionResult.Status status = switch (answer.status()) {
+                case CONFIRMED -> proved ? ProverExecutionResult.Status.PROVER_CONFIRMED : ProverExecutionResult.Status.PROVER_FAILED;
+                case TIMEOUT -> ProverExecutionResult.Status.PROVER_TIMEOUT;
+                case ERROR -> ProverExecutionResult.Status.PROVER_INFRASTRUCTURE_ERROR;
+                case REFUTED, UNKNOWN, UNSUPPORTED -> ProverExecutionResult.Status.PROVER_FAILED;
+            };
             return result(status, proved ? 0 : -1,
                 answer.toCanonicalJson() + "\nEvidence: " + directory,
                 proved ? "" : answer.message(), start);
+        } catch (IOException | java.io.UncheckedIOException failure) {
+            return result(ProverExecutionResult.Status.PROVER_INFRASTRUCTURE_ERROR, -1, "", failure.toString(), start);
         } catch (Exception failure) {
             if (failure instanceof InterruptedException) Thread.currentThread().interrupt();
             return result(ProverExecutionResult.Status.PROVER_FAILED, -1, "", failure.toString(), start);

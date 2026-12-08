@@ -1,7 +1,5 @@
 package de.regelsuche.proof;
 
-import de.regelsuche.validation.CandidateProofStatus;
-
 import de.regelsuche.assumption.Assumption;
 import de.regelsuche.mining.RuleCandidate;
 import java.nio.file.Path;
@@ -44,14 +42,7 @@ public final class SmtProofWorker implements ProofWorker {
         Objects.requireNonNull(assumptions, "assumptions");
         long start = System.currentTimeMillis();
         ProofBridgeService.ProofAttemptOutcome outcome = service.attemptWithDetails(candidate, assumptions);
-        long duration = System.currentTimeMillis() - start;
-        return new Result(
-            outcome.candidate(),
-            outcome.candidate().proofStatus(),
-            outcome.attempt().artifact(),
-            outcome.attempt().tool(),
-            duration
-        );
+        return Result.fromAttempt(outcome, System.currentTimeMillis() - start);
     }
 
     @Override

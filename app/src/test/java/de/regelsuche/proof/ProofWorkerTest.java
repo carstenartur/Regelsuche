@@ -139,8 +139,10 @@ class ProofWorkerTest {
             }
         };
 
+        var unavailable = new LeanProofWorker(null, new ProverExecutor(
+            List.of("regelsuche-absent-" + java.util.UUID.randomUUID()), "lean4", ".lean"));
         CompositeProofWorker composite = new CompositeProofWorker(
-            List.of(fastWorker, neverReached));
+            List.of(unavailable, fastWorker, neverReached));
         ProofWorker.Result result = composite.prove(candidate(), List.of());
 
         assertEquals(CandidateProofStatus.FORMALLY_PROVED, result.status());
