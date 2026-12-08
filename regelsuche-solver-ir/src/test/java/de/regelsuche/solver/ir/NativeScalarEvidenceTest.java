@@ -35,6 +35,19 @@ class NativeScalarEvidenceTest {
     }
 
     @Test
+    void reproducesTheV1PolynomialReportWithAnEnclosingAssumption() throws Exception {
+        String source = "x+0";
+        String revision = "a".repeat(40);
+        var premises = List.of(Assumption.nonZero("a"));
+        var budget = new NativeScalarSaturation.Budget(6, 256, 4000, NativeScalarSaturation.Schedule.ROUND_ROBIN);
+        // Generated with the unmodified producer on main at 4163b183.
+        String digest = "sha256:110f4ebce3a8544ec572db69d0a0b8827f66e8626b55d1ddc09d5a8f82428fc0";
+        var archive = NativeScalarEvidence.run(source, premises, revision, budget);
+        archive.write(directory);
+        NativeScalarEvidence.verify(directory, digest, source, premises, revision, budget);
+    }
+
+    @Test
     void verifiesWholeNodeReportAndCertificateFromTheOriginalMatcher() throws Exception {
         String source = "f((a*b) + c + (a*b) + (a*b))";
         String revision = "a".repeat(40);
