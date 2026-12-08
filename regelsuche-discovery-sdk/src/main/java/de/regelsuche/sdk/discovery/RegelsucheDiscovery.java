@@ -47,6 +47,11 @@ public final class RegelsucheDiscovery {
         return ShiftedStripTableaux.count(rows, width);
     }
 
+    /** Counts for heights zero through maximumRows in one prime field, using winding determinants. */
+    public static int[] shiftedStripTableauxResidues(int maximumRows, int width, int prime) {
+        return ShiftedStripTableaux.residues(maximumRows, width, prime);
+    }
+
     /** Count six-row fillings using the independent quadratic-work moment formula. */
     public static BigInteger countSixRowTableauxByMoments(int width) {
         return ShiftedStripTableaux.countSixViaMoments(width);

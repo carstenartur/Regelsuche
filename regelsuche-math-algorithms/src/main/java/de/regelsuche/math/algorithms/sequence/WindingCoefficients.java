@@ -10,7 +10,8 @@ final class WindingCoefficients {
         this.field = field;
     }
 
-    int[] coefficients(int[] rows, int limit) {
+    int[] coefficients(int[] rows, int limit, boolean useLogDerivative) {
+        if (useLogDerivative) return new WindingLogDerivative(width, rows, field).coefficients(limit);
         int[] sums = new int[limit + 1];
         if (limit == 0) return sums;
         int base = 1;
