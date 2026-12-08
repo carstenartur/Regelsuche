@@ -106,12 +106,18 @@ def model(est, X=None):
         return est.symbolic_model_
     if len(names) != est.n_features_in_:
         raise ValueError("Wrong number of feature names")
-    if hasattr(est, "feature_names_in_") and tuple(names) != tuple(est.feature_names_in_):
+    if hasattr(est, "feature_names_in_") and tuple(names) != tuple(
+        est.feature_names_in_
+    ):
         raise ValueError("Feature names or their order differ from training")
 
     def replace(token):
         name = names[int(token.group(1))]
-        if name.isidentifier() and not keyword.iskeyword(name) and name not in ("E", "I", "pi"):
+        if (
+            name.isidentifier()
+            and not keyword.iskeyword(name)
+            and name not in ("E", "I", "pi")
+        ):
             return name
         return "Symbol(" + repr(str(name)) + ")"
 
