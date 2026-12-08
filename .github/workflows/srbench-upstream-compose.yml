@@ -1,0 +1,58 @@
+name: Original CAVA SRBench Docker Compose qualification
+
+on:
+  push:
+    branches: ['qualify/srbench-upstream-container']
+
+permissions:
+  contents: read
+
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: cavalab/srbench
+          ref: 1a15b21e78b2b2ae45e5c45679f53d00452e4b16
+          path: cava
+          persist-credentials: false
+      - name: Stage the upstream adapter and check its layout
+        run: |
+          cp -r research/srbench/algorithms/regelsuche cava/algorithms/
+          cp -r research/srbench/experiment/methods/regelsuche cava/experiment/methods/
+          cd cava
+          python scripts/check_method_layout.py
+          bash scripts/make_docker_compose_file.sh
+      - name: Build upstream base image
+        working-directory: cava
+        run: docker compose build base
+      - name: Build the Regelsuche method image
+        working-directory: cava
+        run: docker compose build regelsuche
+      - name: Run both original test modules in the method image
+        working-directory: cava
+        shell: bash
+        run: |
+          set -o pipefail
+          docker compose run --rm regelsuche bash test.sh | tee "$RUNNER_TEMP/srbench-compose.log"
+          python - "$RUNNER_TEMP/srbench-compose.log" <<'PY'
+          import pathlib, re, sys
+          log = pathlib.Path(sys.argv[1]).read_text()
+          summaries = [line for line in log.splitlines() if re.search(r"=+ \d+ passed", line)]
+          if len(summaries) != 2 or any(re.search(r"=+.*\d+ (?:failed|error)", line, re.I) for line in log.splitlines()):
+              raise SystemExit("Both upstream pytest modules must report success")
+          print("\n".join(summaries))
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: srbench-upstream-compose
+          path: |
+            cava/experiment/tmp_results/*.json
+            ${{ runner.temp }}/srbench-compose.log
+          if-no-files-found: warn
