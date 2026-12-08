@@ -3,7 +3,7 @@
 
 from decimal import Decimal, localcontext
 from fractions import Fraction
-from math import isqrt
+from math import gcd, isqrt
 
 
 def require(truth, message):
@@ -34,6 +34,19 @@ def negative_log_bounds(x, terms=25):
     t = (1 - x) / (1 + x)
     lo = 2 * sum(t**(2*k + 1) / (2*k + 1) for k in range(terms))
     return lo, lo + 2 * t**(2*terms + 1) / ((2*terms + 1) * (1 - t*t))
+
+
+def check_ceiling_example():
+    # n=2 means that the coprime terms start at q=5 and omit multiples of 2 and 3.
+    cutoff = 64
+    for exponent, ceiling in ((2, 4), (3, 5)):
+        partial = sum(Fraction(1, m**exponent) for m in range(5, cutoff + 1)
+                      if gcd(m, 6) == 1)
+        # Enlarge the omitted tail to every integer > cutoff and integrate t^(-s).
+        upper = partial + Fraction(1, (exponent - 1) * cutoff**(exponent - 1))
+        require(Fraction(1, ceiling**exponent) < partial, 'lower coprime sum')
+        require(upper < Fraction(1, (ceiling - 1)**exponent), 'upper coprime sum')
+    print('n=2, q=5: ceiling 4 at s=2; ceiling 5 at s=3')
 
 
 def check_greedy():
@@ -86,6 +99,7 @@ def a_interval(j, digits):
 
 
 def main():
+    check_ceiling_example()
     check_greedy()
     intervals = {j: a_interval(j, 8) for j in range(2, 248)}
     lower_gap = min(intervals[d+1][0] - intervals[d+2][1] for d in range(2, 246, 2))

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Verify the finite rank study. Python 3 standard library; no input or network."""
+from collections.abc import Container
 from fractions import Fraction
 from math import isqrt
 
@@ -7,6 +8,26 @@ from math import isqrt
 WINDOW = 60
 TOP_BIT = WINDOW // 2
 SCALE = 10**12
+LAST_OBSERVED = 34
+THOMPSON_MASK = 0b101001000101101101
+
+
+def thompson_prefix_mask(offsets):
+    """Encode positions 0, 2, ..., 34. A membership container needs 18 queries.
+
+    A one-pass iterable is consumed once and only its relevant offsets are kept.
+    """
+    if not isinstance(offsets, Container):
+        offsets = {h for h in offsets if 0 <= h <= LAST_OBSERVED}
+    mask = 0
+    for h in range(0, LAST_OBSERVED + 1, 2):
+        mask = (mask << 1) | (h in offsets)
+    return mask
+
+
+def below_thompson_root(mask):
+    """Return whether this mask of a known admissible set certifies x_H <= a."""
+    return mask >= THOMPSON_MASK
 
 
 def require(condition, message):
@@ -93,6 +114,31 @@ class Mass:
         return total
 
 
+def verify_classifier_certificate(lo, hi):
+    qualifying = [0, 4, 10, 18, 22, 24, 28, 30, 34]
+    without_last = qualifying[:-1]
+    require(admissible(qualifying), "threshold set is inadmissible")
+    for offset, prime in [(36, 5), (38, 3)]:
+        residues = {h % prime for h in without_last + [offset]}
+        require(len(residues) == prime, "missing obstruction after the tied prefix")
+
+    def mass(offsets, point):
+        return sum(point**(h + 1) for h in offsets)
+
+    tail = hi**41 / (1 - hi**2)
+    require(mass(qualifying, lo) > 1 + Fraction(15, 10**6), "positive margin failed")
+    require(mass(without_last, hi) + tail < 1 - Fraction(9, 10**7), "negative margin failed")
+    require(thompson_prefix_mask(reversed(qualifying)) == THOMPSON_MASK,
+            "unordered single-pass input was not encoded correctly")
+    require(thompson_prefix_mask(qualifying) == THOMPSON_MASK == 168301,
+            "threshold encoding failed")
+    require(thompson_prefix_mask(without_last) == THOMPSON_MASK - 1
+            and mass(without_last, hi) < 1, "minimal observation cutoff failed")
+    ceiling, radius = Fraction(74, 100), Fraction(1, 10**7)
+    require(hi + radius < ceiling and (1 + ceiling**2) / (1 - ceiling**2)**2 < 8
+            and 8 * radius < Fraction(9, 10**7), "root-free interval proof failed")
+
+
 def verify_prefixes(codes, thresholds):
     parity = sum(code**2 > 2**(2 * TOP_BIT + 1) for code in codes)
     require(parity == 70731, "parity prefix differs")
@@ -102,6 +148,10 @@ def verify_prefixes(codes, thresholds):
             difference = mass.evaluate(code) - mass.unit
             require(difference > 0 if i < expected else difference < 0,
                     "prefix membership or strict endpoint separation failed")
+            if point == thresholds[-2] or point == thresholds[-1]:
+                prefix = code >> (TOP_BIT - LAST_OBSERVED // 2)
+                require(below_thompson_root(prefix) == (difference > 0),
+                        "34-offset integer classifier disagrees with rational mass")
 
 
 def verify_disagreement(codes):
@@ -148,10 +198,12 @@ def verify_disagreement(codes):
 
 def main():
     thresholds = verify_constants()
+    verify_classifier_certificate(*thresholds[-2:])
     codes = census()
     verify_prefixes(codes, thresholds)
     verify_disagreement(codes)
     print("Census: 364545. Certified prefixes: parity 70731, modulo three 98057, Thompson 102293.")
+    print("Offset-34 mask: 168301. All 364545 decisions agree at both Thompson endpoints.")
     print("First disagreement: 128291. Entrant lex rank: 136809. Displaced global rank: 128323.")
     print("All enclosures, endpoint signs, 57559 adjacent comparisons and the finite reversal passed.")
 

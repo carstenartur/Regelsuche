@@ -20,21 +20,31 @@ $$ a(D+1)\le C\le a(D). $$
 
 Der Satz von Polymath8b liefert $D\le246$ [2]. Die Primzahllücken sind ab der zweiten Primzahl gerade. Also ist $D$ eine gerade ganze Zahl, die als Lücke unendlich oft vorkommt. Ab einem gewissen Index sind alle Lücken mindestens $D$.
 
-**Lokaler Vergleich.** Schreibe $q=p_{n+1}$, $P_n=\prod_{i=1}^{n}p_i$ und $F_n(s)=\sum_{m\ge q,\,\gcd(m,P_n)=1}((q-1)/m)^s$. Die effektive Rekurrenz [1, 3] liefert den nächsten Primwert durch Aufrunden des inversen $s$-ten Wurzelwerts von $\sum_{m\ge q,\,\gcd(m,P_n)=1}m^{-s}$. Der Übergangswert $\tau_n$ erfüllt $F_n(\tau_n)=1$. Die ganzzahlige Rundung ändert den Exponenten um höchstens eins. Da $q/p_n\to1$, gilt $C=\limsup\tau_n/q$.
+**Lokaler Vergleich.** Sei $q=p_{n+1}$ und $P_n=\prod_{i=1}^{n}p_i$. Für reelles $s>1$ setze
+
+$$ S_n(s)=\sum_{\substack{m\ge q\\\gcd(m,P_n)=1}}m^{-s},\quad h_n(s)=S_n(s)^{-1/s},\quad F_n(s)=(q-1)^s S_n(s). $$
+
+Wegen des Summanden $q^{-s}$ und der weiteren positiven Beiträge gilt $h_n(s)<q$. In $F_n(s)$ hat jeder Summand die Basis $(q-1)/m<1$. Die Summe fällt stetig und streng von unendlich auf null. Es gibt also genau ein $\tau_n>1$ mit $F_n(\tau_n)=1$. Für die gewöhnliche Aufrundung gilt
+
+$$ \lceil h_n(s)\rceil=q\quad\Longleftrightarrow\quad h_n(s)>q-1\quad\Longleftrightarrow\quad F_n(s)<1\quad\Longleftrightarrow\quad s>\tau_n. $$
+
+Am Rand gilt $h_n(\tau_n)=q-1$. Der kleinste zulässige ganzzahlige Exponent ist daher $s_n=\lfloor\tau_n\rfloor+1$ mit $0<s_n-\tau_n\le1$, auch bei ganzzahligem Schwellenwert. Dies entspricht Lemma 7 und Definition 8 bei Cloitre [1]. Wegen $q/p_n\to1$ folgt $C=\limsup\tau_n/q$.
+
+Für $n=2$ gilt beispielsweise $P_n=6$ und $q=5$. Die Summen erfüllen $1/16<S_2(2)<1/9$ und $1/125<S_2(3)<1/64$. Das Aufrunden ergibt somit 4 für $s=2$ und 5 für $s=3$. Der Prüfer weist beide Vergleiche direkt anhand der definierenden Summe nach.
 
 Für festes $c>0$ sei $x=e^{-c}$. Der Summand bei $m=q+h$ konvergiert für festes $h$ und wachsendes $q$ gegen $x^{h+1}$. In jedem festen Fenster $0\le h\le L$ sind die Beiträge schließlich sämtlich prim, denn zusammengesetzte zu $P_n$ teilerfremde Zahlen sind mindestens $q^2$. Für die restlichen Summanden liefert $\log(1+h/q)\ge h/(2q)$ für $h\le q$ und ein Integral für $h>q$ die Schranke
 
 $$ \sum_{h>L}e^{-ch/2}+\frac{q\,2^{1-cq}}{cq-1}\qquad(q\text{ hinreichend groß}). $$
 
-Man lässt zuerst $q$, dann $L$ wachsen. Bleibt die lokale Masse $\sum x^{h+1}$ jedes hinreichend späten Fensters unter einer gemeinsamen Schranke $A<1$, folgt schließlich $F_n(cq)<1$ und damit $C\le c$. Umgekehrt genügt eine endliche, unendlich oft wiederkehrende Gruppe von Offsets mit Masse größer eins für $C\ge c$.
-
 \newpage
+
+Man lässt zuerst $q$, dann $L$ wachsen. Bleibt die lokale Masse $\sum x^{h+1}$ jedes hinreichend späten Fensters unter einer gemeinsamen Schranke $A<1$, folgt schließlich $F_n(cq)<1$ und damit $C\le c$. Umgekehrt genügt eine endliche, unendlich oft wiederkehrende Gruppe von Offsets mit Masse größer eins für $C\ge c$.
 
 **Beweis der Umkehrformel.** Bei den unendlich vielen Paaren im Abstand $D$ liefern die Offsets $0,D$ die Masse $x+x^{D+1}$. Sie übersteigt eins für $c<a(D+1)$. Für die Gegenrichtung liegt die $j$-te Primzahl nach jeder hinreichend großen Anfangsprimzahl frühestens bei Offset $jD$. Die Masse wird daher durch $x/(1-x^D)$ beschränkt. Für $c>a(D)$ ist diese Schranke kleiner als eins. Der lokale Vergleich und der Grenzübergang in $c$ ergeben beide Ungleichungen des Satzes.
 
 Die Funktion $a$ ist streng fallend. Ihre Umkehrung in diesem Bereich lautet $J(c)=-\log(1-e^{-c})/c$. Also gilt $D\le J(C)\le D+1$. Weil $D$ gerade ist, bleibt $\lfloor J(C)/2\rfloor=D/2$ einschließlich beider Randpunkte.
 
-Die Tabelle gibt für die ersten Kandidaten die exakten Grenzen und nach außen gerundete Werte an.
+Die Tabelle zeigt für jede mögliche Lücke die notwendige Einschließung aus dem Satz und ihre nach außen gerundeten Grenzen.
 
 | $D$ | Exaktes Intervall | Gerundete äußere Grenzen |
 |---:|:---|:---|
@@ -64,7 +74,7 @@ $$ \frac{x^2}{1-x^4}\le\frac{144}{175}<1. $$
 
 Die Gleichung $M_{G_4}(r)=1$ hat genau eine Lösung in $(0,1)$, denn die Masse steigt dort stetig von null auf unendlich. Schon die ersten vier Summanden ergeben bei $3/4$ den Wert $17816499651/17179869184>1$, also ist $r<3/4$. Die zugehörige Grenze $b=-\log r$ ist scharf für die kombinatorische Klasse. Die Wurzeln endlicher Greedy-Präfixe mit mindestens zwei Elementen fallen gegen $r$, wie die Monotonie und die Konvergenz der Massensummen bei jedem festen $x<1$ zeigen.
 
-Für festes $L$ ist ein an einer Primzahl $q>L+1$ verankertes Primzahlfenster zulässig. Bei jeder Primzahl bis zur Zahl der Offsets fehlt die Klasse $-q$, da alle Werte $q+h$ größere Primzahlen sind. Größere Moduln können die Offsets ohnehin nicht abdecken. Bei endlich vielen Zwillingen besitzt jedes hinreichend späte Fenster auch Mindestabstand vier. Für $c>b$ gilt $M_{G_4}(e^{-c})<1$ gleichmäßig als Schranke für alle diese Fenster. Der lokale Vergleich liefert $C\le b$.
+Für festes $L$ ist ein an einer Primzahl $q>L+1$ verankertes Primzahlfenster zulässig. Bei jeder Primzahl bis zur Zahl der Offsets fehlt die Klasse $-q$, da alle Werte $q+h$ größere Primzahlen sind. Bei größeren Primmoduln gibt es mehr Restklassen als Offsets. Bei endlich vielen Zwillingen besitzt jedes hinreichend späte Fenster auch Mindestabstand vier. Für $c>b$ gilt $M_{G_4}(e^{-c})<1$ gleichmäßig als Schranke für alle diese Fenster. Der lokale Vergleich liefert $C\le b$.
 
 Das Prüfprogramm klammert $b$ zwischen $0{,}30339910734628192908$ und $0{,}30339910734628206453$ ein. Damit ist das offene Intervall $(b,a(3))$ für $C$ ausgeschlossen. Insbesondere gilt **$C>0{,}31$ genau dann, wenn es unendlich viele Primzahlzwillinge gibt**. Die unbekannte Wiederkehr der kombinatorischen Extremalmuster ist für diese Implikation entbehrlich.
 
@@ -72,7 +82,7 @@ Das Prüfprogramm klammert $b$ zwischen $0{,}30339910734628192908$ und $0{,}3033
 
 Aus Polymath8b [2] folgt $C\ge a(247)=0{,}0166210010\ldots$. Übernimmt man die Schranke $D\le176$ des Preprints von Song und Yue [4], folgt $C\ge a(177)=0{,}02170167756807772614\ldots$. Der Siebsatz stammt von diesen Autoren. Hier wird seine Konsequenz für die Exponentenkonstante bestimmt. Die übrigen Resultate dieser Notiz verwenden für die Endlichkeit und Genauigkeit nur $D\le246$.
 
-[1] B. Cloitre, [*An effective analytic recurrence for prime numbers*, v2, Satz 15](https://arxiv.org/html/2508.02690v2), 2025. [2] D. H. J. Polymath, [*Variants of the Selberg sieve, and bounded intervals containing many primes*](https://doi.org/10.1186/s40687-014-0012-7), 2014.
+[1] B. Cloitre, [*An effective analytic recurrence for prime numbers*, v2, Lemma 7, Definition 8 und Satz 15](https://arxiv.org/html/2508.02690v2), 2025. [2] D. H. J. Polymath, [*Variants of the Selberg sieve, and bounded intervals containing many primes*](https://doi.org/10.1186/s40687-014-0012-7), 2014.
 
 [3] Primachsenraum und Regelsuche, [Golomb–Keller, Review-Entwurf v6](../golomb-keller/Golomb_Keller_v6_Review_Draft.pdf), 20. November 2026, insbesondere die Abschnitte zum lokalen Transfer und zur Zwillingsdichotomie. [4] Z. Song und S. Yue, [*Bounded Gaps Between Primes: An Upper Bound of 176*, v1](https://arxiv.org/abs/2612.03693v1), 2. Dezember 2026.
 

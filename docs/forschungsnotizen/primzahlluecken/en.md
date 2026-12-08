@@ -20,21 +20,31 @@ $$ a(D+1)\le C\le a(D). $$
 
 Polymath8b gives $D\le246$ [2]. All prime gaps from the second prime onwards are even. Thus $D$ is an even integer attained infinitely often, and all sufficiently late gaps are at least $D$.
 
-**Local comparison.** Write $q=p_{n+1}$, $P_n=\prod_{i=1}^{n}p_i$ and $F_n(s)=\sum_{m\ge q,\,\gcd(m,P_n)=1}((q-1)/m)^s$. The effective recurrence [1, 3] gives the next prime by taking the ceiling of the inverse $s$th root of $\sum_{m\ge q,\,\gcd(m,P_n)=1}m^{-s}$. Its threshold $\tau_n$ satisfies $F_n(\tau_n)=1$. Integer rounding changes the exponent by at most one. Since $q/p_n\to1$, we have $C=\limsup\tau_n/q$.
+**Local comparison.** Let $q=p_{n+1}$ and $P_n=\prod_{i=1}^{n}p_i$. For real $s>1$ put
+
+$$ S_n(s)=\sum_{\substack{m\ge q\\\gcd(m,P_n)=1}}m^{-s},\quad h_n(s)=S_n(s)^{-1/s},\quad F_n(s)=(q-1)^s S_n(s). $$
+
+The term $q^{-s}$ and the positive later terms give $h_n(s)<q$. In $F_n(s)$ every summand has base $(q-1)/m<1$. The sum is continuous and strictly decreasing from infinity to zero, so a unique $\tau_n>1$ satisfies $F_n(\tau_n)=1$. By ordinary ceiling,
+
+$$ \lceil h_n(s)\rceil=q\quad\Longleftrightarrow\quad h_n(s)>q-1\quad\Longleftrightarrow\quad F_n(s)<1\quad\Longleftrightarrow\quad s>\tau_n. $$
+
+At equality $h_n(\tau_n)=q-1$. Thus the least valid integer is $s_n=\lfloor\tau_n\rfloor+1$ and $0<s_n-\tau_n\le1$, including an integral threshold. This is Cloitre’s Lemma 7 and Definition 8 [1]. Since $q/p_n\to1$, we have $C=\limsup\tau_n/q$.
+
+For example, $n=2$ gives $P_n=6$ and $q=5$. The sums satisfy $1/16<S_2(2)<1/9$ and $1/125<S_2(3)<1/64$. Hence the ceiling is 4 at $s=2$ and 5 at $s=3$. The verifier proves both comparisons directly from the defining sum.
 
 Fix $c>0$ and put $x=e^{-c}$. For fixed $h$ the summand with $m=q+h$ tends to $x^{h+1}$ as $q$ grows. In any fixed window $0\le h\le L$ the eligible integers are eventually all prime, since a composite coprime to $P_n$ is at least $q^2$. For the remaining terms, $\log(1+h/q)\ge h/(2q)$ for $h\le q$, and integration for $h>q$ bounds the tail by
 
 $$ \sum_{h>L}e^{-ch/2}+\frac{q\,2^{1-cq}}{cq-1}\qquad(q\text{ sufficiently large}). $$
 
-Take the limit superior in $q$ first, then let $L$ tend to infinity. If the local mass $\sum x^{h+1}$ of all sufficiently late windows is bounded by the same $A<1$ for every fixed large $L$, eventually $F_n(cq)<1$, so $C\le c$. Conversely, a fixed finite set of offsets that occurs infinitely often and has mass greater than one gives $C\ge c$.
-
 \newpage
+
+Take the limit superior in $q$ first, then let $L$ tend to infinity. If the local mass $\sum x^{h+1}$ of all sufficiently late windows is bounded by the same $A<1$ for every fixed large $L$, eventually $F_n(cq)<1$, so $C\le c$. Conversely, a fixed finite set of offsets that occurs infinitely often and has mass greater than one gives $C\ge c$.
 
 **Proof of the inversion formula.** Along the infinitely many gaps of size $D$, the offsets $0,D$ contribute $x+x^{D+1}$. This exceeds one when $c<a(D+1)$. In the other direction, the $j$th prime following any sufficiently large prime lies at offset at least $jD$. Thus $x/(1-x^D)$ bounds the mass. This bound is less than one for $c>a(D)$. Applying the local comparison and taking limits in $c$ proves the two inequalities.
 
 The function $a$ decreases strictly. Its inverse on this range is $J(c)=-\log(1-e^{-c})/c$. Consequently $D\le J(C)\le D+1$. As $D$ is even, $\lfloor J(C)/2\rfloor=D/2$ at both endpoints as well as throughout the interval.
 
-The table gives the exact bands and outward-rounded bounds for the first candidates.
+For each candidate gap, the table gives the necessary enclosure from the theorem and its outward-rounded endpoints.
 
 | $D$ | Exact interval | Outward-rounded bounds |
 |---:|:---|:---|
@@ -72,7 +82,7 @@ Exact computation encloses $b$ between $0.30339910734628192908$ and $0.303399107
 
 Polymath8b [2] gives $C\ge a(247)=0.0166210010\ldots$. Using the bound $D\le176$ stated in the preprint of Song and Yue [4] gives $C\ge a(177)=0.02170167756807772614\ldots$. The sieve result is theirs. Its consequence for the exponent constant is evaluated here. The other results of this note use only $D\le246$ for finiteness and precision.
 
-[1] B. Cloitre, [*An effective analytic recurrence for prime numbers*, v2, Theorem 15](https://arxiv.org/html/2508.02690v2), 2025. [2] D. H. J. Polymath, [*Variants of the Selberg sieve, and bounded intervals containing many primes*](https://doi.org/10.1186/s40687-014-0012-7), 2014.
+[1] B. Cloitre, [*An effective analytic recurrence for prime numbers*, v2, Lemma 7, Definition 8 and Theorem 15](https://arxiv.org/html/2508.02690v2), 2025. [2] D. H. J. Polymath, [*Variants of the Selberg sieve, and bounded intervals containing many primes*](https://doi.org/10.1186/s40687-014-0012-7), 2014.
 
 [3] Primachsenraum and Regelsuche, [Golomb–Keller review draft v6](../golomb-keller/Golomb_Keller_v6_Review_Draft.pdf), 20 November 2026, sections on local transfer and the twin-prime dichotomy. [4] Z. Song and S. Yue, [*Bounded Gaps Between Primes: An Upper Bound of 176*, v1](https://arxiv.org/abs/2612.03693v1), 2 December 2026.
 
