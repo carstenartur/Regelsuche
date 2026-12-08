@@ -203,6 +203,8 @@
         FORMALLY_PROVED: 'Als formal bewiesen gemeldet. Prüfer, gebundene Aussage und Voraussetzungen im Beleg prüfen.'
     };
 
+    const unsupportedOutcomes = new Set(['UNSUPPORTED', 'DOMAIN_UNSUPPORTED', 'ASSUMPTION_REQUIRED', 'NONLINEAR']);
+
     function renderSearchResult(data, options = {}) {
         const host = byId('searchResultSummary');
         host.replaceChildren();
@@ -223,6 +225,18 @@
         if (best) {
             append(host, 'p', runtime ? 'Ein geprüfter Kandidat aus diesem Lauf:' : 'Bester gefundener Ausdruck:');
             append(host, 'code', (expression ? expression + ' → ' : '') + best, 'result-expression');
+        } else if (runtime && status === 'UNSUPPORTED') {
+            append(host, 'p', 'Die angeforderte Umformung wird in diesem Lauf nicht unterstützt.', 'result-empty');
+            const reasons = new Set(outcomes.filter(outcome => unsupportedOutcomes.has(outcome.status))
+                .map(outcome => outcome.detailCode).filter(Boolean));
+            if (reasons.size) {
+                const list = append(host, 'ul');
+                for (const reason of reasons) {
+                    const row = append(list, 'li', reason === 'REQUIRED_ASSUMPTION_UNKNOWN'
+                        ? 'Eine erforderliche Voraussetzung ist ungeklärt. ' : 'Gemeldete Einschränkung: ');
+                    append(row, 'code', reason);
+                }
+            }
         } else {
             append(host, 'p', 'Kein besserer Ausdruck in diesem Suchlauf gefunden.', 'result-empty');
         }
@@ -239,10 +253,14 @@
             } else append(host, 'p', 'In dieser Antwort sind keine zusätzlichen Voraussetzungen angegeben.');
         } else append(host, 'p', 'Diese Suchantwort enthält keine Angaben zu Voraussetzungen. Prüfe sie vor einer Übernahme am konkreten Rechenweg.');
         append(host, 'h4', 'Was wurde geprüft?');
-        append(host, 'p', runtime
-            ? (options.replayed ? 'Das importierte Artefakt wurde vom Server frisch nachgerechnet. ' : 'Die Runtime hat ihre Kandidaten mit den gebundenen Ausführungsregeln geprüft. ')
-                + 'Ein Replay bestätigt die Ausführung; die mathematische Beweiskraft hängt von Regeln, Modell und Voraussetzungen ab.'
-            : evidenceLabels[data && data.proofStatus] || 'Suchergebnis ohne mitgelieferten unabhängigen Nachweis.');
+        if (runtime) {
+            if (options.replayed) append(host, 'p', 'Das importierte Artefakt wurde vom Server frisch nachgerechnet.');
+            append(host, 'p', candidate ? 'Die Runtime hat ihre Kandidaten mit den gebundenen Ausführungsregeln geprüft.'
+                : 'Dieser Lauf enthält keinen geprüften Umformungskandidaten.');
+            append(host, 'p', 'Ein Replay bestätigt die Ausführung; die mathematische Beweiskraft hängt von Regeln, Modell und Voraussetzungen ab.');
+        } else {
+            append(host, 'p', evidenceLabels[data && data.proofStatus] || 'Suchergebnis ohne mitgelieferten unabhängigen Nachweis.');
+        }
         append(host, 'p', 'Ein exakter Identitätscheck gilt für sein mathematisches Fragment. Ein SMT-Solverbeleg und ein vom Lean-Kernel geprüfter Beweis sind unterschiedliche Nachweise.', 'hint');
         const diagnostics = data && Array.isArray(data.diagnostics) ? data.diagnostics : [];
         if (diagnostics.length || outcomes.some((outcome) => /FAILURE|BUDGET/.test(outcome.status))) {
