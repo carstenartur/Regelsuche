@@ -113,6 +113,11 @@ def public_study(zf, fragment, verification=None):
                 target.parent.mkdir(parents=True, exist_ok=True)
                 with target.open("xb") as dest:
                     shutil.copyfileobj(tf.extractfile(member), dest)
+            metadata = json.loads((output / "metadata.json").read_text())
+            assert metadata["sourceRevision"] == "f726c48b1f41039862979daa6452f14a77df2c3f", metadata["sourceRevision"]
+            assert metadata["sourceTreeHash"] == "git:754aa461cd318b73cb10dabf462409e8d2777a6d", metadata["sourceTreeHash"]
+            receipt, = [entry for entry in tf.getmembers() if entry.isfile() and PurePosixPath(entry.name).name == "evidence.command-receipt.json"]
+            assert json.load(tf.extractfile(receipt))["exitCode"] == 0
             program = "run_historical" if fragment == "historical" else "run_knowledge_lifecycle"
             environment = dict(os.environ, PYTHONPATH=str(Path("scripts").resolve()))
             subprocess.run([sys.executable, "-B", "-m", "external_polynomial_comparison." + program,

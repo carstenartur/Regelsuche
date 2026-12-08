@@ -7,14 +7,20 @@ permissions:
   actions: read
 jobs:
   verify:
-    name: Download and compare the original scalar archives
+    name: Download and compare the original lifecycle archives
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: f726c48b1f41039862979daa6452f14a77df2c3f
+          path: qualification-source
+          persist-credentials: false
       - name: Recompute ZIP and file digests and read the original JUnit reports
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 -I .github/qualification/verify-749-archives.py scalar
+        working-directory: qualification-source
+        run: python3 -I ../.github/qualification/verify-749-archives.py lifecycle
