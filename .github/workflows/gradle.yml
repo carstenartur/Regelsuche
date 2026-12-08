@@ -23,32 +23,6 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions: { actions: read, contents: read, packages: read }
 jobs:
-  qualify-recombined-response:
-    if: github.event_name == 'pull_request' && github.head_ref == 'feature/composed-candidate-refit'
-    name: Compare recombined response laws on frozen samples
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    permissions: { contents: read }
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with: { persist-credentials: false }
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
-        with: { distribution: temurin, java-version: '25', verify-signature: true, cache: maven }
-      - name: Run public SDK regressions and frozen comparison
-        run: |
-          set -o pipefail
-          mvn -B -ntp -pl regelsuche-discovery-sdk -am \
-            -Dtest=RecombinedResponseTest,RecombinedResponseStudyTest \
-            -Drecombined.study=true -Dsurefire.failIfNoSpecifiedTests=false test | tee recombined-study.log
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: always()
-        with:
-          name: recombined-response-comparison
-          path: |
-            recombined-study.log
-            regelsuche-discovery-sdk/target/surefire-reports/*Recombined*
-          if-no-files-found: warn
-
   qualify-packed-parity:
     if: >-
       (github.event_name == 'pull_request' && github.head_ref == 'feature/joint-parity-xor') ||
