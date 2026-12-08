@@ -233,12 +233,6 @@ Each invocation creates a new directory under
 contains the supervisor receipt and the full evidence directory, including
 runtime bytes, per-sequence observations, models and the integrity manifest.
 
-The earlier host reproduction command uses Java 25, Maven and a Python venv:
-
-```sh
-bash gradle/run-historical-sympy-comparison.sh
-```
-
 Verify an extracted original attempt without executing either measured procedure:
 
 ```sh

@@ -200,7 +200,7 @@ Each invocation creates a new directory under
 contains the supervisor receipt and the full evidence directory, including
 runtime bytes, per-sequence observations, models and the integrity manifest.
 
-The earlier host reproduction command is `bash gradle/run-knowledge-lifecycle-improvement.sh`. Offline verification:
+Verify an extracted original with the observer:
 
 ```sh
 PYTHONPATH=scripts python3 -B -m external_polynomial_comparison.run_knowledge_lifecycle \
