@@ -13,7 +13,7 @@ jobs:
     timeout-minutes: 45
     env:
       BASELINE: 1f25db249eabf36ff880089037759a0900156fca
-      CANDIDATE: 5418ead0381adb1f936a60dd0174b2c4b057587c
+      CANDIDATE: f2e1311a6cb40b49ad3b85637a4683828bd72eff
       JDK_IMAGE: eclipse-temurin:25.0.5.1_2-jdk-noble@sha256:c7eef3dfeb81468533ea48c67bddaa8c7ca916454259e4d0d734d12bcff8e125
     defaults:
       run:
@@ -148,6 +148,45 @@ jobs:
           assert reasons[control][1] in (dest/'legacy.log').read_text()
           PY
           done
+      - name: Reject a schema-valid evidence type drift in both generations of the Java contract
+        run: |
+          set -euo pipefail
+          base="$RUNNER_TEMP/baseline"
+          dest="$GITHUB_WORKSPACE/evidence/negative/type"
+          mkdir -p "$dest"
+          producer=regelsuche-discovery/src/main/java/de/regelsuche/discovery/domain/FiniteDifferenceSequenceDomain.java
+          python3 - "$base/$producer" <<'PY'
+          from pathlib import Path
+          import sys
+          p=Path(sys.argv[1]); source=p.read_text()
+          old='"finite-difference-sequence-evidence/v1"'
+          assert source.count(old)==1
+          p.write_text(source.replace(old,'"different-sequence-evidence/v1"'))
+          PY
+          if (cd "$base"; ./gradlew --no-daemon --no-configuration-cache --max-workers=2 :regelsuche-discovery:test --tests de.regelsuche.discovery.domain.DomainDiscoveryEvidenceTest) >"$dest/legacy.log" 2>&1; then exit 1; fi
+          cp "$base/regelsuche-discovery/build/test-results/test/TEST-de.regelsuche.discovery.domain.DomainDiscoveryEvidenceTest.xml" "$dest/historical.xml"
+          bundle="$base/regelsuche-discovery/build/reports/domain-discovery"
+          cp "$bundle/sequence/report.json" "$dest/changed.json"
+          echo sequence/report.json >"$dest/path.txt"
+          if mvn -o -q -ntp -pl regelsuche-discovery -am -Dtest=DomainDiscoveryEvidenceTest -Dsurefire.failIfNoSpecifiedTests=false \
+              "-Dregelsuche.genericDomains.compareArchive=$bundle" test >"$dest/maven.log" 2>&1; then exit 1; fi
+          cp "regelsuche-discovery/target/surefire-reports/TEST-de.regelsuche.discovery.domain.DomainDiscoveryEvidenceTest.xml" "$dest/"
+          python3 - "$dest" <<'PY'
+          from pathlib import Path
+          from xml.etree.ElementTree import parse
+          import json,sys
+          dest=Path(sys.argv[1])
+          original=json.loads(Path('evidence/legacy/files/sequence/report.json').read_bytes())
+          original['domainEvidence']['type']='different-sequence-evidence/v1'
+          assert original==json.loads((dest/'changed.json').read_bytes())
+          for name,count in [('historical.xml','1'),('TEST-de.regelsuche.discovery.domain.DomainDiscoveryEvidenceTest.xml','4')]:
+              root=parse(dest/name).getroot()
+              assert [root.get(k) for k in ['tests','failures','errors','skipped']]==[count,'1','0','0']
+              case=root.find('testcase[failure]')
+              assert case.get('name').rstrip('()')=='writesCanonicalEvidenceForExpressionAndSecondDomain'
+              failure=case.find('failure')
+              assert ('sequence evidence type' in failure.get('message') if count=='4' else 'expected: <true> but was: <false>' in failure.get('message'))
+          PY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
