@@ -27,7 +27,7 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 target/discoverphysics-venv/bin/python 
     --output target/discoverphysics-public
 ```
 
-Die Ausgaben stehen in `scores.tsv`, einer Python-Datei und einer Texterklärung je abgeschlossener Anpassung sowie dem zugehörigen JSON-Messband. Mit `--worlds gravity` ist derselbe Lauf für eine einzelne Welt möglich. Ergebnisse verschiedener Konfigurationen gehören in getrennte Verzeichnisse. Die CI ruft dasselbe Programm mit den Standardeinstellungen für vier Teilmengen auf.
+Die Ausgaben stehen in `scores.tsv`, einer Python-Datei und einer Texterklärung je abgeschlossener Anpassung sowie dem zugehörigen JSON-Messband. Mit `--worlds gravity` ist derselbe Lauf für eine einzelne Welt möglich. Ergebnisse verschiedener Konfigurationen gehören in getrennte Verzeichnisse. Der verlinkte Auswertungslauf führte diese Standardeinstellungen in vier Teilmengen aus.
 
 ## Teilnahme und offene Bewertungsfragen
 
