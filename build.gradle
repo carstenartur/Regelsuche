@@ -139,7 +139,7 @@ def verifyStaticReferencePage = tasks.register('verifyStaticReferencePage') {
 def verifySolverIrEvidence = tasks.register('verifySolverIrEvidence') {
     group = 'verification'
     description = 'Replays the published Solver IR archive with the Maven-owned JUnit contracts.'
-    dependsOn ':regelsuche-solver-ir:test'
+    dependsOn ':regelsuche-solver-ir:verifySolverIrArchive'
 }
 
 def verifyGenericDiscoveryDomainsEvidence = tasks.register('verifyGenericDiscoveryDomainsEvidence', Exec) {
