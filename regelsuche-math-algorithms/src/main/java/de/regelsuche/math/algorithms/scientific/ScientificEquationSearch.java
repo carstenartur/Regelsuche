@@ -170,12 +170,15 @@ public final class ScientificEquationSearch {
         }
         var alternatives = new ArrayList<EquationSearchResult.ForwardStep>();
         for (var stage : forward.alternatives()) addStep(alternatives, stage.terms(), byModel.get(stage.model()));
+        var parsimonious = ModelValidation.parsimonious(ranked, x, y, folds[1], folds[2]);
+        var extrapolation = structures.contains(EquationSearchOptions.Structure.EXTRAPOLATION_SELECTION)
+                ? ExtrapolationSelection.onTrainingBox(ranked, parsimonious, x, y) : Optional.<RankedEquation>empty();
         return new EquationSearchResult(features, fitX.length, folds[1].length, folds[2].length,
                 ranked, ModelValidation.propose(ranked, x, y, measurements),
-                ModelValidation.parsimonious(ranked, x, y, folds[1], folds[2]),
+                parsimonious,
                 ModelValidation.compareCoefficients(ranked, unrestricted, x, y, folds[1], folds[2]),
                 path, alternatives, simple, observed.stream().map(byModel::get).filter(Objects::nonNull)
-                        .sorted(ModelValidation.ORDER).toList());
+                        .sorted(ModelValidation.ORDER).toList(), extrapolation);
     }
 
     private static void addResidualCandidates(EquationModel source, EquationSearchOptions options,

@@ -22,6 +22,7 @@ public final class ErbenchRegressor {
             case "rounded" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs()
                     .withExactObservedPolynomials().withExactMultivariatePolynomials().withRoundedRationalLaws(1e-8);
             case "exact" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs().withExactObservedPolynomials();
+            case "stable" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs().withExtrapolationSelection();
             case "joint" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs();
             default -> throw new IllegalArgumentException("unknown profile");
         };
@@ -42,7 +43,12 @@ public final class ErbenchRegressor {
                 var result = RegelsucheDiscovery.discoverEquationsWithOptions(x, y, options);
                 var selected = result.parsimonious().or(result::best);
                 String prediction = expression(selected);
-                if (args[0].equals("rounded")) {
+                if (args[0].equals("stable")) {
+                    // The competition requires a finite formula even if all screened alternatives fail.
+                    String stable = result.extrapolationPrediction().isPresent()
+                            ? expression(result.extrapolationPrediction()) : Double.toString(median(y));
+                    System.out.println("ERBENCH\t" + stable);
+                } else if (args[0].equals("rounded")) {
                     var law = result.roundedRationalLaw().or(result::observedPolynomialLaw).or(() -> selected);
                     System.out.println("ERBENCH\t" + expression(law));
                 } else if (args[0].equals("observed")) {
@@ -60,6 +66,13 @@ public final class ErbenchRegressor {
                 System.out.println("ERBENCH\tFIT_ERROR");
             }
         }
+    }
+
+    private static double median(double[] y) {
+        java.util.Arrays.sort(y);
+        double lower = y[(y.length - 1) / 2];
+        double upper = y[y.length / 2];
+        return lower == upper ? lower : lower * 0.5 + upper * 0.5;
     }
 
     private static String expression(Optional<RankedEquation> selected) {

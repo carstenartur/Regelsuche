@@ -10,18 +10,44 @@ public record EquationSearchResult(int featureCount, int fitRows, int interiorVa
                                   Optional<MeasurementProposal> measurement, Optional<RankedEquation> parsimonious,
                                   List<CoefficientComparison> coefficientComparisons, List<ForwardStep> forwardPath,
                                   List<ForwardStep> forwardAlternatives, Optional<RankedEquation> validatedSimpleConstants,
-                                  List<RankedEquation> observedPolynomials) {
+                                  List<RankedEquation> observedPolynomials, Optional<RankedEquation> extrapolationPrediction) {
     public EquationSearchResult {
         ranked = List.copyOf(ranked);
         coefficientComparisons = List.copyOf(coefficientComparisons);
         forwardPath = List.copyOf(forwardPath);
         forwardAlternatives = List.copyOf(forwardAlternatives);
         observedPolynomials = List.copyOf(observedPolynomials);
+        Objects.requireNonNull(extrapolationPrediction, "extrapolationPrediction");
+        if (extrapolationPrediction.isPresent() && !ranked.contains(extrapolationPrediction.get())) {
+            throw new IllegalArgumentException("extrapolation prediction must be ranked");
+        }
         if (!ranked.containsAll(observedPolynomials)) throw new IllegalArgumentException("an observed polynomial must be ranked");
         Objects.requireNonNull(validatedSimpleConstants, "validatedSimpleConstants");
         if (validatedSimpleConstants.isPresent() && !ranked.contains(validatedSimpleConstants.get())) {
             throw new IllegalArgumentException("the validated constant variant must be ranked");
         }
+    }
+
+    /** Preserves the constructor for searches without an extrapolation selection. */
+    public EquationSearchResult(int featureCount, int fitRows, int interiorValidationRows, int edgeValidationRows,
+                                List<RankedEquation> ranked, Optional<MeasurementProposal> measurement,
+                                Optional<RankedEquation> parsimonious, List<CoefficientComparison> coefficientComparisons,
+                                List<ForwardStep> forwardPath, List<ForwardStep> forwardAlternatives,
+                                Optional<RankedEquation> validatedSimpleConstants, List<RankedEquation> observedPolynomials) {
+        this(featureCount, fitRows, interiorValidationRows, edgeValidationRows, ranked, measurement, parsimonious,
+                coefficientComparisons, forwardPath, forwardAlternatives, validatedSimpleConstants,
+                observedPolynomials, Optional.empty());
+    }
+
+    /**
+     * Checks the parsimonious hypothesis, then validation-ranked alternatives, on the given feasible
+     * probe inputs. All predictions must be finite and in the caller's inclusive response interval.
+     * Checks at most 32 distinct expressions. Empty means none passed. This finite numerical check
+     * does not establish a bound between probes or mathematical identity.
+     */
+    public Optional<RankedEquation> selectForDomain(double[][] probes, double minimumResponse, double maximumResponse) {
+        return ExtrapolationSelection.onDomain(featureCount, ranked, parsimonious, probes,
+                minimumResponse, maximumResponse);
     }
 
     /** Retains the previous result constructor for callers without rational replay evidence. */
