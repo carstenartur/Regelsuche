@@ -14,7 +14,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.images.builder.ImageFromDockerfile;
-import org.testcontainers.images.builder.Transferable;
 
 /** Two independent clean host builds and a third build in the registered JDK/SymPy image. */
 final class NativeScalarReproductionIT {
@@ -44,27 +43,44 @@ final class NativeScalarReproductionIT {
         Path first = extractSource(archive, receipt, temporary.resolve("first"), identity);
         Path second = extractSource(archive, receipt, temporary.resolve("second"), identity);
         Path maven = Path.of(System.getProperty("regelsuche.mavenHome")).toRealPath();
-        var runtime = new ImageFromDockerfile()
-            .withFileFromPath("Dockerfile", first.resolve("Dockerfile.external-polynomial"))
-            .withFileFromPath("requirements.txt", first.resolve("regelsuche-sympy-jmh/requirements.txt"));
         var image = new ImageFromDockerfile().withFileFromPath("Dockerfile", first.resolve("Dockerfile.native-scalar"))
             .withFileFromPath("source.tar", archive)
-            .withBuildArg("SCALAR_RUNTIME", runtime.get()).withBuildArg("SCALAR_REVISION", revision);
+            .withFileFromPath("requirements.txt", first.resolve("regelsuche-sympy-jmh/requirements.txt"))
+            .withBuildArg("SCALAR_REVISION", revision);
         for (String part : List.of("bin/mvn", "bin/m2.conf", "boot", "conf/logging", "lib"))
             image.withFileFromPath("maven/" + part, maven.resolve(part));
-        try (var worker = new GenericContainer<>(image).withNetworkMode("none")) {
-            worker.start();
-            var inspection = worker.getContainerInfo();
-            String imageId = inspection.getImageId();
-            assertEquals("none", inspection.getHostConfig().getNetworkMode());
-            assertTrue(imageId.matches("sha256:[0-9a-f]{64}"), imageId);
+        try (var worker = offlineWorker(image)) {
+            String imageId = startWorker(worker);
             Files.writeString(reports.resolve("container-image-id.txt"), imageId + "\n");
             Files.writeString(reports.resolve("source-revision.txt"), revision + "\n");
-            for (Path checkout : List.of(first, second))
-                runHost(worker, maven, checkout, reports, revision);
+            for (Path checkout : List.of(first, second)) {
+                try (var reference = offlineWorker(image)) {
+                    assertEquals(imageId, startWorker(reference), "reference must run the same immutable image");
+                    runHost(reference, maven, checkout, reports, revision);
+                }
+            }
             runContainer(worker, temporary, reports, revision, imageId);
             verifyOutputs(reports, revision, imageId);
         }
+    }
+
+    private static GenericContainer<?> offlineWorker(ImageFromDockerfile image) {
+        return new GenericContainer<>(image).withNetworkMode("none")
+            .withEnv("PYTHONDONTWRITEBYTECODE", "1").withTmpFs(Map.of("/tmp", "rw,nosuid,size=32m,mode=1777"))
+            .withCreateContainerCmdModifier(command -> {
+                command.withUser("65534:65534");
+                command.getHostConfig().withReadonlyRootfs(true);
+            });
+    }
+
+    private static String startWorker(GenericContainer<?> worker) {
+        worker.start();
+        var inspection = worker.getContainerInfo();
+        assertEquals("none", inspection.getHostConfig().getNetworkMode());
+        assertEquals(Boolean.TRUE, inspection.getHostConfig().getReadonlyRootfs());
+        String imageId = inspection.getImageId();
+        assertTrue(imageId.matches("sha256:[0-9a-f]{64}"), imageId);
+        return imageId;
     }
 
     private static void runHost(GenericContainer<?> worker, Path maven, Path checkout, Path reports, String revision) throws Exception {
@@ -80,10 +96,10 @@ final class NativeScalarReproductionIT {
         try {
             String request = comparison.inputReader(StandardCharsets.UTF_8).readLine();
             assertNotNull(request, "host exited before sending the source panel");
-            worker.copyFileToContainer(Transferable.of(request.getBytes(StandardCharsets.UTF_8)), "/scalar/request.json");
-            // Only file-descriptor redirection happens in the worker shell.
-            run(worker, "sh", "-c", "exec python /scalar/reference/reference.py --native-scalar-request < /scalar/request.json > /scalar/response.json");
-            byte[] response = worker.copyFileFromContainer("/scalar/response.json", in -> in.readNBytes(65537));
+            // The request is a positional argument; the worker passes its bytes to the registered script.
+            run(worker, "sh", "-eu", "-c", "printf '%s' \"$1\" | python /scalar/reference/reference.py --native-scalar-request > /tmp/response.json",
+                "scalar-reference", request);
+            byte[] response = worker.copyFileFromContainer("/tmp/response.json", in -> in.readNBytes(65537));
             assertTrue(response.length > 0 && response.length <= 65536, "invalid worker response size");
             try (var toHost = comparison.getOutputStream()) { toHost.write(response); }
             complete(comparison, name + " host comparison");
@@ -94,15 +110,15 @@ final class NativeScalarReproductionIT {
     }
 
     private static void runContainer(GenericContainer<?> worker, Path temporary, Path reports, String revision, String imageId) throws Exception {
-        run(worker, "mkdir", "-p", "/scalar/result/container");
-        run(worker, "java", "-cp", WORKER_CP, MAIN, "--native-scalar-comparison", WORKER_REFERENCE, revision, "/scalar/result/container");
+        run(worker, "mkdir", "-p", "/tmp/scalar-result/container");
+        run(worker, "java", "-cp", WORKER_CP, MAIN, "--native-scalar-comparison", WORKER_REFERENCE, revision, "/tmp/scalar-result/container");
         run(worker, "env", "REGELSUCHE_SCALAR_DIAGNOSTICS_OCI_ID=" + imageId, "java", "-cp", WORKER_CP, MAIN,
-            "--native-scalar-diagnostics", revision, "/scalar/result/diagnostics.json");
-        worker.copyFileFromContainer("/scalar/result/diagnostics.json", reports.resolve("diagnostics/container.json").toString());
-        run(worker, "tar", "-czf", "/scalar/result.tar.gz", "-C", "/scalar/result", "container");
+            "--native-scalar-diagnostics", revision, "/tmp/scalar-result/diagnostics.json");
+        worker.copyFileFromContainer("/tmp/scalar-result/diagnostics.json", reports.resolve("diagnostics/container.json").toString());
+        run(worker, "tar", "-czf", "/tmp/scalar-result.tar.gz", "-C", "/tmp/scalar-result", "container");
         Path bundle = temporary.resolve("result.tar.gz");
-        worker.copyFileFromContainer("/scalar/result.tar.gz", bundle.toString());
-        FrozenPolynomialStudyContainer.verifyArchiveDigest(bundle, run(worker, "sha256sum", "/scalar/result.tar.gz").split(" ", 2)[0]);
+        worker.copyFileFromContainer("/tmp/scalar-result.tar.gz", bundle.toString());
+        FrozenPolynomialStudyContainer.verifyArchiveDigest(bundle, run(worker, "sha256sum", "/tmp/scalar-result.tar.gz").split(" ", 2)[0]);
         Path unpacked = reports.resolve("worker-output");
         Path tree = FrozenPolynomialStudyContainer.extract(bundle, unpacked, "container");
         Files.move(tree, reports.resolve("container"));

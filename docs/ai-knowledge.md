@@ -172,9 +172,13 @@ not change which tasks, assertions or artifact contracts are executed.
 
 ## Context-debt trend baseline
 
+### Context reference after exact constant-order replay (2026-12-08)
+
+The active reference is the 1,063,655-token snapshot from the independently qualified and merged #1539 tree. The interpolation change in #1541 adds 180 tokens to its GitHub test base. The original hosted measurement increases by 9,580 against the accepted #1539 reference. [CI identities, retained reports and native replays](../ai-knowledge/baseline-history/2026-12-08-merged-1539/README.md)
+
 ### Qualified recurrence input before the competition features (2026-12-06)
 
-The active reference is the complete 1,031,335-token native snapshot of the independently accepted main push for #1503. A local integration of positive-moment and binomial-power identities exceeded the former reference by 15,160 tokens. It measures +5,480 against the accepted predecessor. The [provenance, original CI evidence, native replays and unchanged thresholds](../ai-knowledge/baseline-history/2026-12-06-main-1503/README.md) document the qualification.
+The December 6 reference was the complete 1,031,335-token native snapshot of the independently accepted main push for #1503. A local integration of positive-moment and binomial-power identities exceeded the former reference by 15,160 tokens. It measures +5,480 against the accepted predecessor. The [provenance, original CI evidence, native replays and unchanged thresholds](../ai-knowledge/baseline-history/2026-12-06-main-1503/README.md) document the qualification.
 
 ### Qualified main before exact limit certificates (2026-12-06)
 

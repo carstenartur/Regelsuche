@@ -331,11 +331,11 @@ jeweiligen Checkout und Versuchsberichts. Der umfassende Gradle-Prüfeinstieg is
 
 Die Seiten zu [kumulativem Wissen](research/cumulative-task-knowledge.md) und
 [strukturellem Lernen](research/structural-construction-learning.md) enthalten
-die fokussierten Testbefehle. Der vollständige Lebenszyklus hat einen eigenen
-Runner:
+die fokussierten Testbefehle. Den vollständigen Lebenszyklus startet Maven mit Java 25 und Docker.
 
 ```bash
-bash gradle/run-knowledge-lifecycle-improvement.sh
+mvn -Ppublic-lifecycle-comparisons -pl regelsuche-release -am \
+  '-Dit.test=PublicLifecycleComparisonContainerIT#knowledge' verify
 ```
 
 Der [Lebenszyklusbericht](research/knowledge-lifecycle-improvement-2026-11-07.md)

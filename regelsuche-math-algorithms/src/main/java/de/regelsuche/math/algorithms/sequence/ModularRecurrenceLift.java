@@ -38,7 +38,7 @@ public final class ModularRecurrenceLift {
         Image first = images.getFirst();
         for (int order = 1; order <= maximumOrder; order++) {
             long training = (long) first.terms().size() - holdout - order;
-            int maxColumns = (int) Math.max(0, Math.min(512, training - 1));
+            int maxColumns = (int) Math.max(0, Math.min(PolynomialRecurrences.MAX_COEFFICIENT_COLUMNS, training - 1));
             int high = Math.min(maximumDegree, maxColumns / (order + 1) - 1);
             if (high < 0 || !hasNullspace(first, order, high, holdout)) continue;
             int low = -1;
@@ -58,11 +58,12 @@ public final class ModularRecurrenceLift {
     }
 
     /** Empty if the fitting nullspace is not unique, lifting fails or a withheld value disagrees.
-     * Bounds limit a fit to 512 columns, 64 prime fields and 2,048 observations per field.
+     * Bounds limit a fit to 1024 columns, 64 prime fields and 2,048 observations per field.
      * Finite congruences can establish a candidate only. */
     public static Optional<PolynomialRecurrences.Model> discover(int order, int degree,
             int holdout, List<Image> observations) {
-        if (order < 1 || degree < 0 || degree > 255 || ((long) order + 1) * (degree + 1) > 512 || holdout < 1) {
+        if (order < 1 || order > 511 || degree < 0 || degree > 255 || holdout < 1
+                || ((long) order + 1) * (degree + 1) > PolynomialRecurrences.MAX_COEFFICIENT_COLUMNS) {
             throw new IllegalArgumentException("unsupported recurrence shape or holdout");
         }
         List<Image> images = List.copyOf(observations);
@@ -76,36 +77,55 @@ public final class ModularRecurrenceLift {
         var seen = new HashSet<Integer>();
         int anchor = -1;
         for (Image image : images) {
-            if (!seen.add(image.prime()) || image.firstIndex() != first.firstIndex()
-                    || image.terms().size() != first.terms().size()) {
-                throw new IllegalArgumentException("expected aligned observations at distinct primes");
-            }
+            requireAlignedImage(first, image, seen);
             int[] direction = direction(image, order, degree, holdout);
             if (direction == null) return Optional.empty();
-            int current = columns - 1;
-            while (direction[current] == 0) current--;
+            int current = lastNonzero(direction);
             if (anchor >= 0 && anchor != current) return Optional.empty();
             anchor = current;
-            BigInteger modulus = BigInteger.valueOf(image.prime());
-            BigInteger reciprocal = product.modInverse(modulus);
-            for (int i = 0; i < columns; i++) {
-                BigInteger increment = BigInteger.valueOf(direction[i]).subtract(residues[i])
-                        .multiply(reciprocal).mod(modulus);
-                residues[i] = residues[i].add(product.multiply(increment));
-            }
-            product = product.multiply(modulus);
+            product = mergeResidues(residues, product, image.prime(), direction);
         }
         var coefficients = lift(residues, product);
-        if (coefficients == null || java.util.Arrays.stream(coefficients, 0, degree + 1)
-                .allMatch(BigInteger.ZERO::equals) || anchor < order * (degree + 1)) return Optional.empty();
-        if (coefficients[anchor].signum() < 0) {
-            for (int i = 0; i < columns; i++) coefficients[i] = coefficients[i].negate();
-        }
-        for (Image image : images) {
-            if (!validates(image, order, degree, holdout, coefficients)) return Optional.empty();
-        }
+        if (!normalizeAndValidate(coefficients, anchor, order, degree, holdout, images)) return Optional.empty();
         var limits = new PolynomialRecurrences.Limits(order, degree, 0, Long.MAX_VALUE, 1_048_576);
         return Optional.of(new PolynomialRecurrences.Model(order, degree, 0, coefficients, limits));
+    }
+
+    private static void requireAlignedImage(Image first, Image image, HashSet<Integer> seen) {
+        if (!seen.add(image.prime()) || image.firstIndex() != first.firstIndex()
+                || image.terms().size() != first.terms().size()) {
+            throw new IllegalArgumentException("expected aligned observations at distinct primes");
+        }
+    }
+
+    private static int lastNonzero(int[] direction) {
+        int current = direction.length - 1;
+        while (direction[current] == 0) current--;
+        return current;
+    }
+
+    private static BigInteger mergeResidues(BigInteger[] residues, BigInteger product, int prime, int[] direction) {
+        BigInteger modulus = BigInteger.valueOf(prime);
+        BigInteger reciprocal = product.modInverse(modulus);
+        for (int i = 0; i < residues.length; i++) {
+            BigInteger increment = BigInteger.valueOf(direction[i]).subtract(residues[i])
+                    .multiply(reciprocal).mod(modulus);
+            residues[i] = residues[i].add(product.multiply(increment));
+        }
+        return product.multiply(modulus);
+    }
+
+    private static boolean normalizeAndValidate(BigInteger[] coefficients, int anchor, int order,
+            int degree, int holdout, List<Image> images) {
+        if (coefficients == null || java.util.Arrays.stream(coefficients, 0, degree + 1)
+                .allMatch(BigInteger.ZERO::equals) || anchor < order * (degree + 1)) return false;
+        if (coefficients[anchor].signum() < 0) {
+            for (int i = 0; i < coefficients.length; i++) coefficients[i] = coefficients[i].negate();
+        }
+        for (Image image : images) {
+            if (!validates(image, order, degree, holdout, coefficients)) return false;
+        }
+        return true;
     }
 
     private static int[][] basis(Image image, int order, int degree, int holdout) {

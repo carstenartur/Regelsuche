@@ -25,27 +25,6 @@ class MavenGradleHostRuntimeInventoryContractTest {
       "(?i)\\b(?:python\\d*(?:\\.\\d+)?|pypy\\d*(?:\\.\\d+)?|pip\\d*|pipx|uvx?|node|npm|npx|pnpm|yarn|corepack|deno|bun|perl|ruby|"
           + "powershell|pwsh|gradlew|schema_python|pilot_python|python_executable)\\b");
 
-  // Exact lines from the authoritative gradle/*.sh scripts on main bc05c85c8976287f82b4a2eb99bcfdf38ebb6863.
-  // No glob or wildcard may silently authorize new executions.
-  private static final Map<String, List<String>> RETAINED_LEGACY_LINES = Map.ofEntries(
-      Map.entry("run-historical-sympy-comparison.sh", List.of(
-          "python3 -m venv build/historical-sympy-venv",
-          "pilot_python=build/historical-sympy-venv/bin/python",
-          "\"$pilot_python\" -m pip install sympy==1.14.0 mpmath==1.3.0",
-          "\"$pilot_python\" -B -c 'from pathlib import Path; root=Path.cwd(); deps=(root/\"regelsuche-learning/target/historical-runtime-classpath.txt\").read_text().strip(); (root/\"build/historical-classpath.txt\").write_text(str(root/\"regelsuche-learning/target/classes\")+\":\"+deps+\"\\n\")'",
-          "\"$pilot_python\" -B -m external_polynomial_comparison.run_historical \\",
-          "\"$pilot_python\" -B -m external_polynomial_comparison.run_historical --verify \\"
-      )),
-      Map.entry("run-knowledge-lifecycle-improvement.sh", List.of(
-          "python_executable=\"${PYTHON_EXECUTABLE:-python3}\"",
-          "\"$python_executable\" -m venv \"$venv\"",
-          "\"$venv/bin/python\" -m pip install 'sympy==1.14.0' 'mpmath==1.3.0'",
-          "\"$venv/bin/python\" -c 'from pathlib import Path; p=Path(\"regelsuche-learning\"); Path(\"build/knowledge-lifecycle-classpath.txt\").write_text(str((p/\"target/classes\").resolve())+\":\"+(p/\"target/knowledge-lifecycle-classpath.txt\").read_text().strip())'",
-          "PYTHONPATH=scripts \"$venv/bin/python\" -B -m external_polynomial_comparison.run_knowledge_lifecycle \\",
-          "PYTHONPATH=scripts \"$venv/bin/python\" -B -m external_polynomial_comparison.run_knowledge_lifecycle --verify --output \"$output\""
-      ))
-  );
-
   // Checkout-owned verification wrappers are transitional authority, not additional
   // Maven-approved producers. Freeze exact invocation lines from main@99de5c049fae.
   // Removing a legacy driver is allowed; adding, editing or duplicating one is not.
@@ -244,19 +223,13 @@ class MavenGradleHostRuntimeInventoryContractTest {
   }
 
   @Test
-  void legacyLinesCannotBeDuplicatedOrReplacedByUnreviewedCommands() {
-    String oldCommand = "python3 -m venv build/historical-sympy-venv";
-    rejectNewRuntimeLines("run-historical-sympy-comparison.sh", oldCommand);
-    assertThrows(AssertionError.class,
-        () -> rejectNewRuntimeLines("run-historical-sympy-comparison.sh",
-            oldCommand + "\n" + oldCommand));
-    assertThrows(AssertionError.class,
-        () -> rejectNewRuntimeLines("run-historical-sympy-comparison.sh",
-            "python3 -m unittest discover -s scripts -p new_suite.py -v"));
-  }
-
-  @Test
   void retiredPolynomialDriversCannotReturn() {
+    assertThrows(AssertionError.class,
+        () -> rejectNewRuntimeLines("run-historical-sympy-comparison.sh",
+            "python3 -m venv build/historical-sympy-venv"));
+    assertThrows(AssertionError.class,
+        () -> rejectNewRuntimeLines("run-knowledge-lifecycle-improvement.sh",
+            "python3 -m venv build/knowledge-lifecycle-venv"));
     assertThrows(AssertionError.class,
         () -> rejectNewRuntimeLines("run-native-polynomial-comparison.sh",
             "python3 -m venv build/native-polynomial-venv"));
@@ -269,7 +242,7 @@ class MavenGradleHostRuntimeInventoryContractTest {
   }
 
   private static void rejectNewRuntimeLines(String script, String contents) {
-    rejectNewRuntimeLines(script, contents, RETAINED_LEGACY_LINES);
+    rejectNewRuntimeLines(script, contents, Map.of());
   }
 
   private static void rejectNewRuntimeLines(String script, String contents,
