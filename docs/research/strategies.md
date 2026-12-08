@@ -977,7 +977,7 @@ Der [Transfer-Audit zu OpenAI Math](openai-math-transfer-audit.md) ordnet die ü
 
 - **Hypothese.** Eine gute Zuordnung lässt sich aus einem gemischten Archiv früherer Gewinner bestimmen, wenn Spaltenreihenfolge und Einheiten der Zielmessung wechseln.
 - **Umsetzungsstand.** Die zuschaltbare Archivsuche vergleicht dimensionsverträgliche injektive Zuordnungen im mathematischen Kern. Die reguläre SDK-Modellwahl prüft die Finalisten auf beiden Ziel-Validierungsmengen.
-- **Befund.** Der [vorab festgelegte Versuch](measurement-law-archive/protocol.md) sieht 108 getrennte Entscheidungen samt Rauschkontrollen und Erwerbskosten vor. Die Trefferquote ist eine experimentelle Größe.
+- **Befund.** Auf drei neuen Seeds erreicht das gemischte Archiv 18/24 Zielentscheidungen, die Suche ohne Archiv und die mit drei irrelevanten Quellen je 0/24. Alle Rauschkontrollen scheitern, das unabhängige Kontrollprodukt gelingt nur in anonymen Koordinaten. [Alle 108 Entscheidungen, Erstversuch und Reproduktion](measurement-law-archive/README.md)
 - **Folgerung.** Der Vergleich prüft die Zuordnung an generierten Familien. Ein Lernvorteil auf unabhängigen Messkampagnen muss separat gemessen werden.
 
 - [API und lokaler Vergleich](measurement-law-archive/README.md)
