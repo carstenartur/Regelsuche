@@ -113,7 +113,7 @@ for fname,old_text,new_text in [("refinement-submodules.md","Das folgt aus dem P
 env=dict(os.environ,GIT_INDEX_FILE=str(TMP/"index"));git("read-tree",BASE,env=env);entries=[]
 for path,b in sorted(patch.items()):
  write(OUTPUT/path,b);blob=git("hash-object","-w","--stdin",data=b).decode().strip()
- git("update-index","--cacheinfo","100644",blob,path,env=env);entries.append({"path":path,"blob":blob,"sha256":digest(b),"bytes":len(b)})
+ git("update-index","--add","--cacheinfo","100644",blob,path,env=env);entries.append({"path":path,"blob":blob,"sha256":digest(b),"bytes":len(b)})
  data=base64.b64encode(b).decode()
  for i in range(0,len(data),6000):print("VERIFIED_PUBLIC_BLOB",blob,i//6000,data[i:i+6000])
 tree=git("write-tree",env=env).decode().strip()
