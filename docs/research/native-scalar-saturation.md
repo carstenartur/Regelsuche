@@ -47,7 +47,7 @@ Failsafe prüft die Git-Identität zweier frischer Quellextraktionen, baut beide
 
 CI veröffentlicht den Inhalt von `regelsuche-release/target/reports/native-scalar-reproduction/` als `native-scalar-reproduction` mit unveränderten Archivpfaden für `first/`, `second/`, `container/`, `diagnostics/` und `checksums.txt`. Der Bericht enthält die Quellrevision und die tatsächlich ausgeführte OCI-Image-ID. Die XML-Testberichte stehen in den Artefakten `native-scalar-failsafe` und `native-scalar-transport`.
 
-Für bisherige manuelle Aufrufe bleibt `scripts/reproduce-native-scalar-saturation.sh <neues-Verzeichnis> --host-only` verfügbar. Es baut zwei Git-Archive und erwartet die lokale SymPy-1.14.0-/mpmath-1.3.0-Umgebung über `REGELSUCHE_SYMPY_PYTHON`. Der optionale Modus `--with-container` verwendet das frühere Gradle-Vergleichsimage und dessen OCI-ID. Zusätzliche Optionen hinter dem Modus gehen an Maven.
+Für bisherige manuelle Aufrufe bleibt `scripts/reproduce-native-scalar-saturation.sh <neues-Verzeichnis> --host-only` verfügbar. Es baut zwei Git-Archive und erwartet die lokale SymPy-1.14.0-/mpmath-1.3.0-Umgebung über `REGELSUCHE_SYMPY_PYTHON`. Der optionale Modus `--with-container` baut das Ziel `scalar-compatibility` des früheren Gradle-Vergleichsimages mit dem Skalarpanel und verwendet dessen OCI-ID. Die allgemeine Gradle-Vergleichsprüfung baut das separate Ziel `runtime`. Zusätzliche Optionen hinter dem Modus gehen an Maven.
 
 ## Arbeits- und Laufzeitdiagnostik
 
