@@ -70,4 +70,9 @@ public final class CompositeProofWorker implements ProofWorker {
     public List<ProofWorker> workers() {
         return workers;
     }
+
+    @Override
+    public boolean canReuseStatusCache() {
+        return workers.stream().allMatch(ProofWorker::canReuseStatusCache);
+    }
 }

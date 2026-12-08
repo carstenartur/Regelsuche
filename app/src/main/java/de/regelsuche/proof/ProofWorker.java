@@ -47,6 +47,15 @@ public interface ProofWorker {
         return "proof-cache/v2/" + workerId();
     }
 
+    /**
+     * Whether a previous candidate status alone can satisfy this worker's request.
+     * Workers that must run a prover need fresh execution even when an earlier
+     * attempt generated a script for the same configuration.
+     */
+    default boolean canReuseStatusCache() {
+        return true;
+    }
+
     /** Full outcome of a single proof attempt. */
     record Result(
         RuleCandidate updatedCandidate,

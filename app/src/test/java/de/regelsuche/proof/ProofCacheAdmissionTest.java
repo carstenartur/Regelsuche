@@ -17,6 +17,34 @@ import org.junit.jupiter.api.io.TempDir;
 class ProofCacheAdmissionTest {
     @TempDir Path temporary;
 
+    @Test void configuredProversRunAgainEvenWithAPreviousGeneratedStatus() throws Exception {
+        var unavailable = new ProverExecutor(List.of(temporary.resolve("absent-prover").toString()),
+            "smtlib2", ".smt2");
+        var smt = new SmtProofWorker(null, unavailable);
+        var lean = new LeanProofWorker(null, ProverExecutor.lean(temporary, temporary.resolve("evidence")));
+        int index = 0;
+        for (ProofWorker worker : List.of(smt, lean, new CompositeProofWorker(List.of(new SmtProofWorker(), lean)))) {
+            Path file = temporary.resolve("configured-" + index++ + ".json");
+            var cache = new JsonFileProofCache(file);
+            assertEquals(1, run(worker, cache).attemptsStarted());
+            assertEquals(0, cache.size());
+
+            cache.put(key(worker.cacheIdentity()), CandidateProofStatus.FORMALLY_PROVABLE);
+            var retried = run(worker, new JsonFileProofCache(file));
+            assertEquals(1, retried.attemptsStarted());
+            assertEquals(CandidateProofStatus.FORMALLY_PROVABLE, retried.resultStatus());
+        }
+    }
+
+    @Test void generationOnlyCompositeCanReuseItsGeneratedStatus() throws Exception {
+        var worker = new CompositeProofWorker(List.of(new LeanProofWorker(), new SmtProofWorker()));
+        var cache = new InMemoryProofCache();
+        assertEquals(1, run(worker, cache).attemptsStarted());
+        var cached = run(worker, cache);
+        assertEquals(0, cached.attemptsStarted());
+        assertEquals(CandidateProofStatus.FORMALLY_PROVABLE, cached.resultStatus());
+    }
+
     @Test void legacyPersistentLeanAndSmtStatusesCannotBypassExecution() throws Exception {
         int index = 0;
         for (ProofWorker worker : List.of(new LeanProofWorker(), new SmtProofWorker(),
