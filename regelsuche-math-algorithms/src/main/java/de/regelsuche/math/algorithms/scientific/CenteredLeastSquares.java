@@ -23,6 +23,11 @@ final class CenteredLeastSquares {
         return solve(columns, response, true, true);
     }
 
+    /** Fixed zero intercept for explicit constant columns and physical balance equations. */
+    static double[] solveUncenteredFullRank(double[][] columns, double[] response) {
+        return solve(columns, response, false, true);
+    }
+
     private static double[] solve(double[][] columns, double[] response, boolean withIntercept, boolean fullRank) {
         int count = columns.length;
         double[] magnitude = new double[count];

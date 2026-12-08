@@ -17,12 +17,31 @@ Bei wiederaufgenommenen Strategien bleiben frühere Befunde über ihre
 Versuchslinks auffindbar. Die [Pflegeanleitung](../documentation-conventions.md#codeverweise-im-strategien-index)
 erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
+## Asymptotische Koeffizienten aus der Zählformel
+
+- **Hypothese.** Bei fester Zeilenzahl kann die Determinantenformel für verschobene Streifen höhere asymptotische Koeffizienten liefern und einen gefundenen Rekurrenzoperator unabhängig prüfen.
+- **Umsetzungsstand.** Die Forschungsprüfer berechnen die rationale Momentenentwicklung. Durch Reduktion auf die Länge einer Partition bestimmen sie auch Koeffizienten als symbolische Funktionen der Höhe.
+- **Befund.** Über die erste im Referenzmanuskript angegebene Korrektur hinaus ergeben sich geschlossene Terme der Ordnungen zwei bis fünf für jede feste Höhe ab zwei. Bei sieben Zeilen liefern die unabhängigen Koeffizienten bis zur zehnten Ordnung zwölf verschwindende formale Residuen des zuvor gefundenen Kandidaten. Der Kontrollfall mit Catalan-Zahlen ergibt ebenfalls die richtige Entwicklung. [Satz, Fehlerabschätzung, Nachrechnung und Operatorvergleich](strip-asymptotics/README.md)
+- **Folgerung.** Die Rechnung prüft den dominanten asymptotischen Zweig. Für eine Rekurrenz, die an jeder Breite gelten soll, bleibt auch der Beitrag kleinerer Exponentialterme zu kontrollieren.
+
 ## Eine Vorhersage und ihre einfachere Gesetzeshypothese vergleichen
 
 - **Hypothese.** Die reguläre Vorhersage und eine auf beiden Validierungsgruppen verträgliche einfache Alternative können unterschiedliche wissenschaftliche Zwecke erfüllen.
 - **Umsetzungsstand.** Das SDK zeigt beide ausgewählten Modelle an und plant aus den erlaubten Einstellungen eine Messung genau für dieses Paar.
 - **Befund.** Auf 111 Physikumstellungen erreicht das breite SDK-Profil regulär 76 numerische Treffer und 20 exakte Identitäten, die einfache Alternative 73 und 25. Bei gemeinsamer Auswahlregel für die Solver bestehen 77 breite Java-Modelle und eines der 111 PySR-Modelle mit 12.000 Fitnessauswertungen. [Vergleichsregeln, Zeit und Einzelwerte](source-qualified-comparison/README.md).
 - **Folgerung.** Für den vorgesehenen Einsatz sollten Vorhersagefehler und Identität getrennt betrachtet werden. Eine unterscheidende Messung setzt ausreichend weit auseinanderliegende Vorhersagen voraus.
+
+## Gemessene Rückkopplung und erzwungene Schwingungen
+
+- **Hypothese.** Eine automatisch gewählte implizite Spannungsrückkopplung kann gemessene Ausgangswerte über einen ganzen unbekannten Anregungsverlauf vorhersagen. Harmonie und Versuchsplanung lassen sich an separat erzeugten Resonanzdurchläufen kontrollieren.
+- **Umsetzungsstand.** Der mathematische Kern passt zeitdiskrete Feedbackmodelle per QR und Oszillatorgesetze per Fourierprojektion an. Das Discovery-SDK stellt Modellwahl, Simulation und Auswahl einer unterschiedlichen Anregung bereit.
+- **Befund.** Bei der realen Silverbox erreicht die gewählte kubische Rückkopplung im vollständigen Arrow-Test 0,326365 mV, die lineare Kontrolle 14,389203 mV. Bei vier synthetischen Testdurchläufen findet das kubische Gesetz beide ausgeprägten Sprünge. Die zusätzliche dritte Harmonische erhöht den Amplitudenfehler geringfügig. Die ausgewählte zusätzliche Messung unterscheidet beide Hypothesen, eine gleichverteilte Wahl gelingt in vier von acht Menüeinträgen. [Messwerte, Methoden und Maven-Reproduktion](silverbox/README.md)
+- **Folgerung.** Das Ergebnis rechtfertigt eine unabhängige physische Prüfung an weiteren Schaltungen. Die kubische Modellfamilie enthält physikalisches Vorwissen.
+
+- [`PolynomialFeedback.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PolynomialFeedback.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PolynomialFeedback.java | public final class PolynomialFeedback { -->
+- [`OscillatorBalance.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/OscillatorBalance.java#L7) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/OscillatorBalance.java | public final class OscillatorBalance { -->
+- [`SilverboxStudyTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/SilverboxStudyTest.java#L20) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/SilverboxStudyTest.java | class SilverboxStudyTest { -->
+- [`OscillatorStudyTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/OscillatorStudyTest.java#L21) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/OscillatorStudyTest.java | class OscillatorStudyTest { -->
 
 ## Einfache Konstanten in gefundenen Formeln
 
@@ -65,6 +84,15 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - **Folgerung.** Der symbolische Pilotgewinn wiederholt sich auf den 24 zusätzlichen Familien nicht. In einer ihrer Ziehungen verbessert sich die numerische Extrapolation. Die Erweiterung bleibt zuschaltbar.
 
 - [`RationalCoordinateFit.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RationalCoordinateFit.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RationalCoordinateFit.java | final class RationalCoordinateFit { -->
+
+## Extreme Extrapolationsfehler vor der Modellwahl erkennen
+
+- **Hypothese.** Zusätzliche Eingaben aus einem erweiterten Trainingsbereich können erkennen lassen, wann eine gefundene Formel außerhalb der Messdaten instabil wird.
+- **Umsetzungsstand.** Ein öffentlich reproduzierbarer Forschungsversuch prüft die eingefrorenen Formeln des Java-Profils `joint` an 1.024 Halton-Punkten und ersetzt auffällige Formeln versuchsweise durch den Trainingsmedian.
+- **Befund.** In zwei getrennten ERBench-Stichproben sinkt die Zahl extrem großer oder nichtendlicher Fehler von 8 auf 4 bei 64 Ziehungen und von 6 auf 3 bei 128 weiteren. Bei allen neun Änderungen aus sieben Familien sinkt der externe skalierte RMSE. Die symbolische Recovery bleibt bei diesen neun Paaren null. [Versuchsaufbau, Grenzen, Rohdaten und Reproduktion](erbench/extrapolation-stress/README.md).
+- **Folgerung.** Die Probe kann auf instabile Vorhersagen hinweisen. Sie übersieht zwei nichtendliche Fälle und einen Fehler von 2,76 × 10¹⁹⁹. Für eine automatische Auswahl wäre nachzuweisen, dass auch gültige, stark wachsende Gesetze erhalten bleiben.
+
+- [`audit.py`](erbench/extrapolation-stress/audit.py#L36) <!-- strategy-code: docs/research/erbench/extrapolation-stress/audit.py | def freeze(train, models, output): -->
 
 ## Exakte Polynomkoeffizienten aus Beobachtungen
 
@@ -163,7 +191,7 @@ Code und Tests
 - **Folgerung.** Für einen absoluten Verlauf unter neuen Startbedingungen müssen Phase und Amplitude bekannt sein oder am neuen Versuch kalibriert werden. Mit 1,5 Sekunden Kalibrierung erreicht die übernommene Frequenz 0,4720 rad Winkelfehler, die auf derselben einzelnen Aufnahme angepasste Frequenz 0,1304 rad. Bei 0,75 Sekunden liegt das aus anderen Längen kalibrierte klassische Pendelgesetz vorn. [Präfixkalibrierung auf 45 Aufnahmen](pendulum-prefix/README.md) Die Operationszahl eines Plans und seine Wandzeit haben unterschiedliche Einheiten.
 
 - **Hypothese zur Präfixkalibrierung.** Ein Frequenzprior aus anderen Aufnahmen kann große Prognosefehler instabiler Einzelfits auf kurzen Anfangsstücken verringern.
-- **Umsetzungsstand.** Das SDK schätzt Frequenz, Phase, Amplitude und Nullpunkt mit einer Frequenzstrafe. Die Stärke ergibt sich aus der vom Aufrufer angegebenen Frequenzunsicherheit, der Winkelauflösung und dem Fehler des freien Präfixfits.
+- **Umsetzungsstand.** Das SDK delegiert die Schätzung von Frequenz, Phase, Amplitude und Nullpunkt mit einer Frequenzstrafe an `ConditionedWaveform` im Mathematikmodul. Die Stärke ergibt sich aus der vom Aufrufer angegebenen Frequenzunsicherheit, der Winkelauflösung und dem Fehler des freien Präfixfits.
 - **Befund.** Bei Xu ist mit fünf sichtbaren Winkeln die feste Frequenz am genauesten, ab zehn Punkten liegen freier und kombinierter Fit nahezu gleichauf. Auf 23 Encoderfenstern sinkt bei 20 sichtbaren und 20 vorhergesagten Punkten der gepoolte Fehler von 0,12529 auf 0,03148 rad. Eine der vier auswertbaren Aufnahmen erklärt den Vorteil.
 - **Folgerung.** Den Zusatznutzen gegen feste und freie Frequenz auf ganzen ausgelassenen Aufnahmen prüfen. [Zwei reale Quellen, Störkontrolle und alle Fensterfehler](pendulum-frequency-prior/README.md)
 
@@ -208,7 +236,7 @@ Code und Tests
 ## Fensterketten für öffentliche feste Exponenten
 
 - **Hypothese.** Weniger allgemeine Feldmultiplikationen können die Allokation im vollständigen Wurzelaufruf senken.
-- **Umsetzungsstand.** Das Mathematikmodul sucht eine begrenzte Additionskette und prüft sie mit einem unabhängigen Exponentenprüfer. Das Optimization-SDK delegiert an diese gemeinsame Implementierung. Derselbe verifizierte Compiler und Ausführer wird im vollständigen PowerTrial-Verbraucher und im expliziten modularen Aufruf `evaluateWithFixedPowers` verwendet. Der modulare Aufrufer kann außerdem eine zuvor erfolgreich berechnete Inverse wiederverwenden. Ein Profil bindet die gemessene Fensterbreite an Backend, Exponenten und beteiligten Ausführungscode.
+- **Umsetzungsstand.** Das Mathematikmodul sucht eine begrenzte Additionskette und prüft sie mit einem unabhängigen Exponentenprüfer. Das Optimization-SDK delegiert an diese gemeinsame Implementierung. Derselbe verifizierte Compiler und Ausführer wird im vollständigen PowerTrial-Verbraucher und im expliziten modularen Aufruf `evaluateWithFixedPowers` verwendet. Der modulare Aufrufer kann außerdem eine zuvor erfolgreich berechnete Inverse wiederverwenden. Ein Profil bindet die gemessene Fensterbreite an Backend, Exponenten und beteiligten Ausführungscode. [Zuständigkeiten und Grenzen](../shared-mathematical-capabilities.md)
 - **Befund.** Auf drei unabhängigen Stapeln mit je 64 öffentlichen Feldelementen spart Breite fünf gegenüber Bouncy Castle 1.85.2 zwischen 26,58 und 26,61 % Allokation je vollständiger Wurzel. Alle Rückgaben, einschließlich der Wurzelauswahl, stimmen überein. [Rohdaten, Einrichtungskosten und Reproduktion](../../research/benchmarks/bilinear-integer-selection/consumer/public-power/README.md)
 - **Folgerung.** Für die untersuchte Java-25-Ausführung reichen bereits zwei Wurzeln, um die beim Profil-Laden allokierten Bytes einzusparen. Die Schulung selbst erfordert 868–942 Wurzelaufrufe zur Amortisation nach Bytes.
 
@@ -340,6 +368,13 @@ lösen beim zusätzlich beobachteten Rohwert den Rückfall aus.
 - [`SosSynthesisTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/positivity/SosSynthesisTest.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/positivity/SosSynthesisTest.java | class SosSynthesisTest { -->
 - [`PolynomialPotentialTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/positivity/PolynomialPotentialTest.java#L16) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/positivity/PolynomialPotentialTest.java | class PolynomialPotentialTest { -->
 - [`SosSynthesisSdk.java`](../../regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/positivity/SosSynthesisSdk.java#L11) <!-- strategy-code: regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/positivity/SosSynthesisSdk.java | public final class SosSynthesisSdk { -->
+
+## Eingefrorene Gleichungssuche im ERBench-Wettbewerbsformat
+
+- **Hypothese.** Die Ausgabe des regulären Java-Solvers lässt sich unverändert als vollständige Antwort auf einen anonymen numerischen Aufgabensatz verwenden.
+- **Umsetzungsstand.** Die [Probe auf öffentlichen Daten](erbench/frozen-competition/README.md) verwendet die Ein- und Ausgabepfade des Wettbewerbs und bindet jede Antwort an die numerische Matrix.
+- **Befund.** 16 von 16 Antworten wurden erzeugt, zwei Identitäten derselben Familie bestätigt und vier Extrapolationen bestanden. Zwei symbolische Nachprüfungen erreichten das Zeitlimit. Der anschließende offizielle Blindlauf erzielte 433/4.000 Recovery-Treffer und Rang 2/9. Der rohe Pareto-Score erreichte Rang 7/9, die normalisierte Variante Rang 4/9. [Veranstalterwertung und Vergleichswerte](erbench/frozen-competition/README.md)
+- **Folgerung.** Die offiziellen Rohfehler zeigen, dass die numerische Extrapolation trotz vergleichsweise hoher Wiedererkennung eine Schwäche bleibt.
 
 ## Gemeinsame bilineare Programme finden, begrenzen und wiederverwenden
 
@@ -789,9 +824,19 @@ Für stabile, vollständig definierte Zugriffe mit mindestens einer Eingabe kann
 - [`TableXorLoopInterchange.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/TableXorLoopInterchange.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/TableXorLoopInterchange.java | public final class TableXorLoopInterchange { -->
 - [`TableXorReduction.java`](../../regelsuche-core/src/main/java/de/regelsuche/ast/iteration/TableXorReduction.java#L13) <!-- strategy-code: regelsuche-core/src/main/java/de/regelsuche/ast/iteration/TableXorReduction.java | public record TableXorReduction(List<Axis> order, Storage storage) { -->
 - [`BinaryByteFieldTable.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/BinaryByteFieldTable.java#L6) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/BinaryByteFieldTable.java | public final class BinaryByteFieldTable { -->
-- [`TableXorReductionSdk.java`](../../regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/iteration/TableXorReductionSdk.java#L12) <!-- strategy-code: regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/iteration/TableXorReductionSdk.java | public final class TableXorReductionSdk { -->
+- [`TableXorReductionSdk.java`](../../regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/iteration/TableXorReductionSdk.java#L13) <!-- strategy-code: regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/iteration/TableXorReductionSdk.java | public final class TableXorReductionSdk { -->
 - [`OrderedInputPrefix.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/OrderedInputPrefix.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/OrderedInputPrefix.java | public final class OrderedInputPrefix { -->
 - [`TableXorReductionSdkTest.java`](../../regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/iteration/TableXorReductionSdkTest.java#L19) <!-- strategy-code: regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/iteration/TableXorReductionSdkTest.java | class TableXorReductionSdkTest { -->
+
+## Gemeinsame XOR-Pläne für mehrere Paritätszeilen
+
+- **Hypothese.** Das gemeinsame Packen mehrerer linearer Ausgabebytes kann die Zahl der Tabellenzugriffe pro Eingabebyte senken und einen vollständigen Encoder beschleunigen.
+- **Umsetzungsstand.** Der mathematische Kern sucht wiederverwendete XOR-Paare zwischen Bitausgaben, kompiliert bis zu vier Ausgaben pro Wort und prüft jede einzelne Byteabbildung unabhängig. Das SDK stellt einen unveränderlichen Plan bereit. Der Backblaze-Adapter prüft die veränderlichen Quelldaten und verwendet für ungeeignete Aufrufe die ursprüngliche Schleife.
+- **Befund.** Die SDK-Prüfungen vergleichen eine bis vier Ausgaben mit unabhängiger Feldmultiplikation, erkennen eine einzelne manipulierte Tabellenzelle und schützen den außerhalb des Fensters liegenden Speicher. Auf einem AMD EPYC 9V74 erreichte der gepackte Plan im vollständigen Codec in 117 frischen JVMs das 2,748-, 2,569- und 3,321-Fache des jeweils schnellsten von zwölf Originalen. Auf den nativen Java-25-Runnern lagen die Verhältnisse bei 2,695/2,534/3,157 (AArch64) und 3,116/3,116/3,457 (AMD64). Sämtliche Forkbereiche waren gegenüber dem stärksten Original getrennt. [Vorab festgelegtes Verfahren und Maven-Aufruf](../../research/benchmarks/backblaze-packed-parity/README.md)
+- **Folgerung.** Über die Eignung für reale Hardware entscheiden Messungen je Geometrie einschließlich Eingangsprüfung und Ausgabeschreiben.
+
+- [`SharedByteXor.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/SharedByteXor.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/SharedByteXor.java | final class SharedByteXor { -->
+- [`PackedParityPlan.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/PackedParityPlan.java#L7) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/PackedParityPlan.java | public final class PackedParityPlan { -->
 
 ## Präfixpläne gegenüber dem originalen Polyhedral-Compiler
 
@@ -1214,6 +1259,18 @@ Aus diesen Einzelfällen lässt sich kein allgemeiner Suchvorteil ableiten.
 - [`PreparedQuotientSearchApiTest.java`](../../app/src/test/java/de/regelsuche/web/PreparedQuotientSearchApiTest.java#L21) <!-- strategy-code: app/src/test/java/de/regelsuche/web/PreparedQuotientSearchApiTest.java | class PreparedQuotientSearchApiTest { -->
 - [`PreparedQuotientProductComparisonTest.java`](../../app/src/test/java/de/regelsuche/runtime/PreparedQuotientProductComparisonTest.java#L19) <!-- strategy-code: app/src/test/java/de/regelsuche/runtime/PreparedQuotientProductComparisonTest.java | class PreparedQuotientProductComparisonTest { -->
 
+
+## Überlappung einer Dichte mit ihrem verschobenen Komplement
+
+- **Hypothese.** Wenige interpolierte Höhen liefern gitterübertragbare Konstruktionen. Kleine, massenerhaltende Änderungen an fremden Zeugen können deren maximale Überlappung senken.
+- **Umsetzungsstand.** Das Optimierungs-SDK sucht symmetrische Regeln und prüft beliebige rationale Stufenfunktionen. Die Kreuzkorrelation aller vorzeichenbehafteten Verschiebungen wird exakt gerechnet. [Verfahren, Ursprungsdaten und Reproduktion](compact-minimum-overlap/README.md)
+- **Befund.** Vier Stützwerte unterschreiten 0,385 auf allen vier Gittern. Zwölf kleine ganzzahlige Höhenzähler ergeben unabhängig davon auf 23 Zellen [exakt 1031/2704](compact-minimum-overlap/short-witness.md) und übertreffen Hauglands 15-Zellen-Beispiel. Die Suchwiederholung auf 68 Zellen verbessert Hauglands stärkstes Beispiel von 2016 auf [46116883/121066146](compact-minimum-overlap/compact-witnesses/README.md). Auf Pangs 4.816.896 Zellen verbessert eine [Regel für benachbarte Paare in 64 Bereichen](compact-minimum-overlap/pair-refinement.md) dessen Schranke um 2,66845 · 10⁻¹⁶. Die frühere Korrektur von 384 Einzelzellen erreichte 2,956 · 10⁻¹⁷. [Vollständige Gitterergebnisse](compact-minimum-overlap/results.tsv) · [Pang-Korrektur und exakter Bruch](compact-minimum-overlap/pang-refined.txt)
+- **Folgerung.** Die Häufung gerader Verschiebungen an der Spitze der exakten Korrelation motiviert alternierende Übertragungen. Ob die Regel auf einem anderen Ausgangszeugen einen Vorteil bringt, erfordert eine neue vollständige Prüfung. Die kompakte symmetrische Regelfamilie und die lokale Suche am bestehenden Zeugen besitzen unterschiedliche Beschreibungskosten.
+
+- [`OverlapExchange.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/signals/OverlapExchange.java#L36) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/signals/OverlapExchange.java | public static long[] refinePairs(long[] heights, long denominator, long scale, long... coefficients) { -->
+- [`CompactOverlapSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/signals/CompactOverlapSearch.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/signals/CompactOverlapSearch.java | public final class CompactOverlapSearch { -->
+- [`LongOverlapVerifier.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/signals/LongOverlapVerifier.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/signals/LongOverlapVerifier.java | public final class LongOverlapVerifier { -->
+- [`MinimumOverlapTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/signals/MinimumOverlapTest.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/signals/MinimumOverlapTest.java | class MinimumOverlapTest { -->
 
 ## Binäre Signale mit ganzen Spektralintervallen entwerfen
 
@@ -1653,7 +1710,7 @@ Der [Replay-Vergleich](franel-binomial-powers.md#aufwand-der-zertifikatsprüfung
 - **Gemessene Auswertung.** Bei Breite 1.024 berechnet der bereits bewiesene Operator den vollständigen Zählwert mit acht Zeilen in 49,813 ms und mit neun Zeilen in 175,365 ms. Die direkte modulare Zählung mit Rekonstruktion derselben Ganzzahlen braucht 2.410,826 bzw. 3.935,344 ms. Bei neun Zeilen und Breite 32 gewinnt die direkte Rechnung. Alle Werte sind Mediane der CPU-Zeit einschließlich der jeweiligen Vorbereitung. [Versuchsaufbau und alle acht Fälle](../forschungsnotizen/verschobene-streifen/README.md)
 
 - [`IntegerPartitions.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/combinatorics/IntegerPartitions.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/combinatorics/IntegerPartitions.java | public static BigInteger countIntoOddParts(int total) { -->
-- [`RegelsucheDiscovery.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java#L43) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java | public static BigInteger minimumShiftedStripWidthRecurrenceOrder(int rows) { -->
+- [`RegelsucheDiscovery.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java#L46) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java | public static BigInteger minimumShiftedStripWidthRecurrenceOrder(int rows) { -->
 
 ## Folgen und Formelfamilien mit OEIS und DLMF vergleichen
 
