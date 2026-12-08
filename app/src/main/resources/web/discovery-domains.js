@@ -440,10 +440,9 @@
                 body: JSON.stringify({expectedWorkspaceHash: view.contentHash, expectedEvidenceHash: view.evidence.contentHash})});
             const original = await response.text();
             if (ticket !== selectionEpoch) return;
-            const report = parseResponse(response, original), source = report.source;
+            const report = parseResponse(response, original);
             if (report.schema !== 'regelsuche.domain-snapshot-assessment/v1' || !hashPattern.test(report.contentHash)
-                    || source?.runId !== view.runId || source.workspaceHash !== view.contentHash
-                    || source.evidenceHash !== view.evidence.contentHash || source.handoffHash !== view.manifest.lifecycleHandoffHash
+                    || !matchesReceiptSource(report.source, view) || !matchesNoveltySubject(report, view)
                     || response.headers.get('X-Regelsuche-Run-Id') !== view.runId) throw new Error('Fremde Prüfquelle.');
             const retainedPath = `${path}/${report.contentHash.slice(7)}`;
             if (response.headers.get('ETag') !== `"${report.contentHash.slice(7)}"`
@@ -486,16 +485,10 @@
                 body: JSON.stringify({expectedWorkspaceHash: view.contentHash, expectedEvidenceHash: view.evidence.contentHash})});
             const receipt = await readResponse(response);
             if (ticket !== selectionEpoch) return;
-            const source = receipt.source;
             if (receipt.schema !== 'regelsuche.domain-downstream-validation/v1' || !hashPattern.test(receipt.contentHash)
                 || receipt.consumerContract !== 'regelsuche.builtin-sequence-export-validation/v1'
-                || !Object.hasOwn(validationMessages, receipt.status) || source?.runId !== view.runId
-                || source.workspaceHash !== view.contentHash || source.evidenceHash !== view.evidence.contentHash
-                || source.domainId !== view.domainId || source.domainRevision !== view.domainRevision
-                || source.manifestHash !== view.manifest.contentHash || source.manifestByteHash !== view.verification.manifestByteHash
-                || source.descriptorHash !== view.manifest.domainDescriptorHash || source.seedHash !== view.inputHash
-                || source.handoffHash !== view.manifest.lifecycleHandoffHash
-                || source.verificationHash !== view.verification.contentHash || receipt.sourceOutcome !== view.evidence.outcome
+                || !Object.hasOwn(validationMessages, receipt.status) || !matchesReceiptSource(receipt.source, view)
+                || receipt.sourceOutcome !== view.evidence.outcome
                 || response.headers.get('X-Regelsuche-Run-Id') !== view.runId
                 || ['proofStatus', 'externalNoveltyStatus', 'promotionStatus', 'publicEvidenceStatus']
                     .some(field => receipt[field] !== 'NOT_EVALUATED') || receipt.universalProofStatus !== 'NOT_PRODUCED') {
@@ -519,7 +512,7 @@
             if (ticket === selectionEpoch) validateButton.disabled = false;
         }
     });
-    function matchesProofSource(source, view) {
+    function matchesReceiptSource(source, view) {
         return source?.runId === view.runId && source.workspaceHash === view.contentHash
             && source.evidenceHash === view.evidence.contentHash && source.domainId === view.domainId
             && source.domainRevision === view.domainRevision && source.manifestHash === view.manifest.contentHash
@@ -531,11 +524,20 @@
             && source.renderedCertificateHash === (view.evidence.certificate?.contentHash ?? null)
             && JSON.stringify(source.artifactBytes) === JSON.stringify(view.manifest.artifacts);
     }
+    function matchesNoveltySubject(report, view) {
+        const novelty = report.externalNovelty;
+        if (report.replayStatus !== 'IDENTICAL_CANONICAL_EVIDENCE' || !view.evidence.selectedCandidateHash) {
+            return novelty?.status === 'NO_VERIFIED_SUBJECT' && !Object.hasOwn(novelty, 'subject');
+        }
+        return novelty?.status === 'POST_FREEZE_REVIEW_REQUIRED' && novelty.subject?.runId === view.runId
+            && novelty.subject.candidateId === view.evidence.selectedCandidateHash
+            && novelty.subject.artifactHash === view.evidence.contentHash;
+    }
     function checkModelProof(receipt, response, view, actionPath) {
         if (receipt.schema !== 'regelsuche.domain-model-proof/v1'
             || receipt.consumerContract !== 'regelsuche.builtin-sequence-affine-model-proof/v1'
             || !hashPattern.test(receipt.contentHash) || !Object.hasOwn(proofMessages, receipt.status)
-            || !matchesProofSource(receipt.source, view) || receipt.sourceOutcome !== view.evidence.outcome
+            || !matchesReceiptSource(receipt.source, view) || receipt.sourceOutcome !== view.evidence.outcome
             || response.headers.get('X-Regelsuche-Run-Id') !== view.runId
             || receipt.originalSequenceProofStatus !== 'NOT_ESTABLISHED'
             || ['formalProofStatus', 'externalNoveltyStatus', 'promotionStatus', 'publicEvidenceStatus']

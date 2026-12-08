@@ -174,7 +174,9 @@ not change which tasks, assertions or artifact contracts are executed.
 
 ### Context reference after the height-polynomial proof (2026-12-08)
 
-The active reference is the independently accepted main snapshot after #1541, with 1,073,415 estimated context tokens. The original #1544 proof and implementation exceed the previous reference by 17,260 tokens. Replaying the same measurement against the accepted main snapshot gives a 7,500-token increase. [Original reports and native replays](../ai-knowledge/baseline-history/2026-12-08-merged-1541/README.md)
+The active reference is the independently accepted main snapshot after #1541 at 1,073,415 estimated context tokens. With the scoped workspace and scalar worker changes in main, the original #1542 measurement increases by 15,120 against #1539. The same reports increase by 5,360 against the accepted main reference. [Original reports, policy hashes and both native comparisons](../ai-knowledge/baseline-history/2026-12-08-merged-1541/README.md)
+
+The original #1544 width proof measured 1,080,915 tokens. Its increase was 17,260 against #1539 and 7,500 against the accepted main snapshot. [Width-proof evidence](../ai-knowledge/baseline-history/2026-12-08-merged-1541/README.md#original-width-proof-comparison)
 
 ### Context reference after exact constant-order replay (2026-12-08)
 

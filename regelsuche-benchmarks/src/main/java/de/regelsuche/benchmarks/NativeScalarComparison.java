@@ -38,7 +38,7 @@ final class NativeScalarComparison {
         return new NativeScalarSaturation.Budget(8, 256, 4000, schedule);
     }
 
-    static void write(Path script,String revision,Path output) throws IOException {
+    static void write(Path script, String revision, Path output, boolean referenceOverStdio) throws IOException {
         byte[] panel=readPanel();
         var cases=JSON.readTree(panel);
         var requests=JSON.createArrayNode();
@@ -46,7 +46,7 @@ final class NativeScalarComparison {
             var request=requests.addObject();
             for (String key:List.of("id","source","operation","assumptions")) request.set(key,row.required(key));
         }
-        String external=foreign(script,requests.toString());
+        String external = referenceOverStdio ? exchange(requests.toString(), System.in, System.out) : foreign(script,requests.toString());
         var foreign=JSON.readTree(external);
         if (!"1.14.0".equals(foreign.required("sympy").asText()) || !foreign.required("mpmath").asText().equals("1.3.0")
                 || foreign.required("cases").size()!=cases.size()) throw new IOException("foreign software or panel mismatch");
@@ -114,6 +114,15 @@ final class NativeScalarComparison {
         var parser=new ExpressionParser();
         try(var arena=new ExprValueArena(4096)) { return arena.intern(parser.parseTerm(a))==arena.intern(parser.parseTerm(b)); }
     }
+    /** One source-only request line, followed by the exact external worker response through EOF. */
+    static String exchange(String request, InputStream response, OutputStream outgoing) throws IOException {
+        outgoing.write((request + "\n").getBytes(StandardCharsets.UTF_8));
+        outgoing.flush();
+        byte[] bytes = response.readNBytes(65537);
+        if (bytes.length == 0 || bytes.length > 65536) throw new IOException("invalid external SymPy response size");
+        return new String(bytes, StandardCharsets.UTF_8);
+    }
+
     private static String foreign(Path script,String request) throws IOException {
         Path response=Files.createTempFile("native-scalar-sympy-", ".json");
         try {

@@ -219,7 +219,7 @@ final class FrozenPolynomialStudyContainer {
                 || !audit.path("profiles").isObject()) throw new IOException("typed audit does not bind the admitted study");
     }
 
-    private static void packSource(Path root, Path archive, JsonNode registration) throws IOException {
+    static void packSource(Path root, Path archive, JsonNode registration) throws IOException {
         try (var tar = new TarArchiveOutputStream(Files.newOutputStream(archive))) {
             tar.setLongFileMode(TarArchiveOutputStream.LONGFILE_POSIX);
             for (var row : registration.required("members")) {
