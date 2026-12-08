@@ -6,6 +6,14 @@ Die Auswahl umfasst die elf öffentlichen Welten, die Seeds 0 und 1 und beide Au
 
 Nach der letzten Messung schreibt der Adapter Gesetz, Erklärung und Messband. Erst dann bewertet der unveränderte Prüfer des Veranstalters die Vorhersage auf seinen festgelegten Testfällen. Die Kennzahl normalisiert den mittleren quadratischen Positionsfehler mit der vom Veranstalter tabellierten Weltvarianz. Dies unterscheidet sich von den vier zufälligen Testtrajektorien und der Normierung pro Trajektorie im [früheren Versuch](README.md). Jede Ergebniszeile enthält die Hashes des eingefrorenen Gesetzes und der Erklärung. Ein nichtendlicher Fehler erhält einen eigenen Status. Die unveränderten Ausgaben des Lerners bleiben in beiden Fällen verfügbar.
 
+## Ergebnis mit fünf Käufen
+
+Auf den acht unterstützten Welten erreichten bei jeweils zwei Seeds drei von 16 aktiven Modellanpassungen und vier von 16 Anpassungen mit Zufallswahl die Fehlergrenze 0,1. Die drei gemeinsamen Treffer stammen von `gravity`, `fractional` und `extra_dimensions`, jeweils auf Seed 0. Den vierten Treffer erzielte die Zufallswahl bei `yukawa` auf Seed 0 (0,0673 gegenüber 0,1106). Bei `coulomb_easy` auf Seed 1 lieferte das zufällig erlernte Modell einen nichtendlichen Fehler. In den 15 beidseitig endlichen Paaren hatte die gezielte Auswahl achtmal den kleineren Fehler. Die Schwelle misst nur die Trajektorienvorhersage.
+
+Für `circle`, `ether` und `hubble` meldete der Adapter jeweils ein nicht unterstütztes Eingabeformat. Die verbleibenden Sondentopologien `three_species` und `dark_matter` verfehlten die Fehlergrenze auf beiden Seeds mit beiden Verfahren. Diese Auswertung verwendet gegenüber der historischen Messreihe gleichzeitig mehr Rauschen, andere Testfälle und eine andere Normierung. Der Vergleich isoliert die Ursache der geänderten Trefferzahl nicht.
+
+[Alle 44 Einzelergebnisse](public-suite-scores.tsv) · [Vier Auswertungsjobs einschließlich Messbändern, Gesetzen und Erklärungen](https://github.com/carstenartur/Regelsuche/actions/runs/48171628487)
+
 ## Lokal ausführen
 
 ```bash
