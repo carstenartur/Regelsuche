@@ -20,7 +20,7 @@ von $J_aJ_b$:
 $$
 c_{a,b}(q)=
 \frac{m!\,2^{m-2}}
-{m(q+2)[m(q+2)-1](a(q+1))_a(b(q+1))_b}
+{m(q+2)\bigl(m(q+2)-1\bigr)(a(q+1))_a(b(q+1))_b}
 \begin{cases}
 \dfrac{m-(a-b)^2(q+2)}{ab(q+2)},&a<b,\\
 \dfrac{1}{a(q+2)},&a=b .

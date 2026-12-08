@@ -85,7 +85,14 @@ public final class RegelsucheDiscovery {
         return ModularRecurrenceLift.search(maximumOrder, maximumDegree, holdout, images);
     }
 
-    /** Recover a recurrence from longer modular sequences using a polynomial interpolation basis. */
+    /**
+     * Searches in increasing order for the least-degree unique interpolation direction.
+     * Each field reserves its final {@code holdout} observations for validation.
+     * Supports maximum order 16, maximum degree 511, and up to 128 aligned prime images
+     * of 4,096 terms each. A returned model satisfies the supplied observations.
+     *
+     * @see ModularRecurrenceLift#searchByInterpolation(int, int, int, List)
+     */
     public static Optional<PolynomialRecurrences.Model> searchModularPolynomialRecurrenceByInterpolation(
             int maximumOrder, int maximumDegree, int holdout, List<ModularRecurrenceLift.Image> images) {
         return ModularRecurrenceLift.searchByInterpolation(maximumOrder, maximumDegree, holdout, images);
