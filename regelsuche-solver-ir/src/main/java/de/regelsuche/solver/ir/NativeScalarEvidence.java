@@ -74,13 +74,16 @@ public final class NativeScalarEvidence {
                 .put("expressionNodes",selection.rawNodes()).put("proofSteps",selection.proofSteps());
             selection.proof().ifPresent(bundle -> attach(record,"derivation",files,bundle));
         }
-        var selected=run.extractions().getFirst();
-        var backend=new ScalarPolynomialProofWitness();
-        backend.execute(context,input,selected.expression()).ifPresent(receipt -> {
-            var lemma=new ScalarExtractionProof.Lemma(ScalarExtractionProof.BACKEND,input,selected.expression(),receipt);
-            ScalarExtractionProof.build(input,selected.expression(),context,List.of(lemma),LIMITS,backend)
-                .ifPresent(bundle -> attach(report,"independentPolynomialCheck",files,bundle));
-        });
+        // The v1 report includes a separate whole-expression polynomial check only for empty contexts.
+        if (assumptions.isEmpty()) {
+            var selected=run.extractions().getFirst();
+            var backend=new ScalarPolynomialProofWitness();
+            backend.execute(context,input,selected.expression()).ifPresent(receipt -> {
+                var lemma=new ScalarExtractionProof.Lemma(ScalarExtractionProof.BACKEND,input,selected.expression(),receipt);
+                ScalarExtractionProof.build(input,selected.expression(),context,List.of(lemma),LIMITS,backend)
+                    .ifPresent(bundle -> attach(report,"independentPolynomialCheck",files,bundle));
+            });
+        }
         return new Archive(report.toString()+"\n",files);
     }
     private static void attach(ObjectNode record,String field,Map<String,byte[]> files,ScalarExtractionProof.Bundle bundle) {
