@@ -58,6 +58,22 @@
     </plugins>
   </build>
   <profiles>
+    <profile><id>native-scalar-reproduction</id><build><plugins><plugin>
+      <groupId>org.apache.maven.plugins</groupId><artifactId>maven-clean-plugin</artifactId>
+      <executions><execution><id>clear-native-scalar-report</id><phase>initialize</phase><goals><goal>clean</goal></goals>
+        <configuration><excludeDefaultDirectories>true</excludeDefaultDirectories><filesets>
+          <fileset><directory>${project.build.directory}/reports/native-scalar-reproduction</directory><followSymlinks>false</followSymlinks></fileset>
+        </filesets></configuration></execution></executions>
+    </plugin><plugin>
+      <groupId>org.apache.maven.plugins</groupId><artifactId>maven-failsafe-plugin</artifactId>
+      <executions><execution><id>reproduce-native-scalar-panel</id><goals><goal>integration-test</goal><goal>verify</goal></goals></execution></executions>
+      <configuration><test>de.regelsuche.release.NativeScalarReproductionIT</test>
+        <skipTests>false</skipTests><failIfNoTests>true</failIfNoTests><failIfNoSpecifiedTests>true</failIfNoSpecifiedTests>
+        <argLine>@{argLine} --enable-native-access=ALL-UNNAMED</argLine>
+        <systemPropertyVariables><regelsuche.mavenHome>${maven.home}</regelsuche.mavenHome><regelsuche.localRepository>${settings.localRepository}</regelsuche.localRepository></systemPropertyVariables>
+        <forkedProcessTimeoutInSeconds>3600</forkedProcessTimeoutInSeconds>
+      </configuration>
+    </plugin></plugins></build></profile>
     <profile><id>polynomial-comparison</id><build><plugins><plugin>
       <groupId>org.apache.maven.plugins</groupId><artifactId>maven-clean-plugin</artifactId>
       <executions><execution><id>clear-previous-polynomial-reports</id><phase>initialize</phase><goals><goal>clean</goal></goals>
