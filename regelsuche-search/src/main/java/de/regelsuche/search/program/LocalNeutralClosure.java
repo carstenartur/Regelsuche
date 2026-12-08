@@ -18,7 +18,7 @@ import java.util.Set;
 
 /** A source-only, strictly decreasing primitive pack executed by the existing typed interpreter. */
 public final class LocalNeutralClosure {
-    public static final String REVISION = "regelsuche.local-neutral-closure/v1";
+    public static final String REVISION = "regelsuche.local-neutral-closure/v2";
     private static final Set<String> IDS = Set.of("ast_add_zero_right","ast_add_zero_left",
         "ast_multiply_one_right","ast_multiply_one_left","ast_subtract_zero","ast_divide_one");
     private static final List<RewriteRule> RULES = AstRewriteTransformationEngine.allBuiltInRules().stream()
@@ -47,22 +47,27 @@ public final class LocalNeutralClosure {
     public static Result execute(String source, Limits limits) {
         Objects.requireNonNull(limits);
         if (source==null || source.isBlank() || source.length()>2048) throw new IllegalArgumentException("closure input size");
-        if (rawSize(source)>63) throw new IllegalArgumentException("closure AST limit");
+        var parser = new ExpressionParser();
+        if (rawSize(parser.parseTerm(source))>63) throw new IllegalArgumentException("closure AST limit");
         if (RULES.size()!=IDS.size()) throw new IllegalStateException("closure inventory changed");
         var calls=new ArrayList<SourceCall>();
         var engine=new AstRewriteTransformationEngine(RULES,0,Integer.MAX_VALUE);
         TransformationEngine bounded = input -> {
             if (calls.size()>=limits.sourceCalls()) throw new CallLimit();
-            var generated=engine.transform(input);
+            var root = parser.parseTerm(input);
+            var rewrites = engine.transformStructurally(root);
+            var generated = rewrites.stream()
+                .map(AstRewriteTransformationEngine.GeneratedAstTransformation::transformation).toList();
             calls.add(new SourceCall(input,generated));
-            int before=rawSize(input);
-            for(var step:generated) {
+            int before=rawSize(root);
+            for(var rewrite:rewrites) {
+                var step=rewrite.transformation();
                 if (!IDS.contains(step.rule()) || !step.assumptions().isEmpty()
                         || !step.equivalencePreservingByConstruction() || step.primitiveStepCount()!=1
-                        || step.exactTheoryStepCount()!=0 || rawSize(step.transformedExpression())>=before)
+                        || step.exactTheoryStepCount()!=0 || rawSize(rewrite.result())>=before)
                     throw new IllegalStateException("closure step exceeds its declared decreasing primitive pack: "
                         + step.rule()+" "+input+" -> "+step.transformedExpression()+" nodes="+before+"/"
-                        + rawSize(step.transformedExpression())+" assumptions="+step.assumptions());
+                        + rawSize(rewrite.result())+" assumptions="+step.assumptions());
             }
             return generated;
         };
@@ -76,9 +81,9 @@ public final class LocalNeutralClosure {
             return new Result(Status.SOURCE_CALL_LIMIT,limits,calls,Optional.empty());
         }
     }
-    private static int rawSize(String source) {
+    private static int rawSize(Expr root) {
         var pending=new ArrayDeque<Expr>();
-        pending.add(new ExpressionParser().parseTerm(source));
+        pending.add(root);
         int count=0;
         while(!pending.isEmpty()) {
             if (++count>63) return count;
