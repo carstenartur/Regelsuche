@@ -22,4 +22,6 @@ The check uses the pinned CAVA checkout, the upstream method-layout checker and 
 | `192_vineyard_small` | 15 / 5 | −1.73844 | 0.84402 |
 | `strogatz_shearflow1` | 300 / 100 | 0.96674 | 0.18922 |
 
-The vineyard fit selected a rational function with a nearby pole. On shear flow, the selected nonlinear formula improved the predictive score. Neither fixture establishes symbolic recovery or an overall SRBench ranking. [SDK fit and original evaluator output](https://github.com/carstenartur/Regelsuche/actions/runs/48171961756/job/147851969169)
+The vineyard fit selected a rational function with a nearby pole. On shear flow, the selected nonlinear formula improved the predictive score. Neither fixture establishes symbolic recovery or an overall SRBench ranking. [SDK fit and original evaluator output](https://github.com/carstenartur/Regelsuche/actions/runs/48173051233/job/147855765065)
+
+The archived qualification at commit `381cb212c2d3723da07ec97a09b04f70f9332458` contains the four upstream result files. [Download the qualification outputs](https://github.com/carstenartur/Regelsuche/actions/runs/48173051233/artifacts/16224045486)
