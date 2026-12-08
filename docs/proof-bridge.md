@@ -153,8 +153,13 @@ proportionality to the polynomial -1) or an exact zero identity through
 the existing polynomial normal-form backend and admission limits. In
 the zero case at least one nonzero-weighted summand must be strictly
 positive. A zero sum of entirely non-strict orders is not contradictory.
-Missing, zero, sign-incompatible or incorrect weights and unsupported
-unweighted, rational-weight and general theory lemmas are rejected.
+For the native `(_ th-lemma arith)` form with explicit order premises and
+conclusion `false`, the checker tries unit coefficients, orienting each
+inequality according to its polarity. For example, `x+y ≤ 0`, `0 ≤ y`
+and `x > 1` yield the directed differences `−x−y`, `y` and `x−1`.
+Their sum is exactly −1. This form still requires a checked contradiction.
+The explicit `farkas` form requires every signed integer weight as before.
+Rational weights and unweighted clause-only lemmas remain outside this grammar.
 Other native sign conventions remain outside this bounded replay grammar. This is a conservative subgrammar, not a complete
 linear-arithmetic solver or general Farkas-certificate importer.
 Congruence checks the operator, argument count and an exact equality proof for
