@@ -59,7 +59,7 @@ def build(html_file, output, language):
     title = ''.join(article.find('h1').itertext())
     doc = SimpleDocTemplate(str(HERE / output), pagesize=A4, topMargin=17*mm, bottomMargin=17*mm,
                             leftMargin=20*mm, rightMargin=20*mm, title=title,
-                            author='Primachsenraum / Regelsuche')
+                            author='Primachsenraum / Regelsuche', lang=language)
     body = style('Body', 10.1, 13.6, spaceAfter=5)
     heading = style('Heading', 14.8, 18, spaceBefore=5, spaceAfter=4,
                     keepWithNext=True, textColor=TEAL)
