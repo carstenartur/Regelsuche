@@ -32,7 +32,7 @@ public final class ScientificLawArchiveCodec {
             out.writeInt(archive.entries().size());
             for (var entry : archive.entries()) {
                 var model = entry.model();
-                var tree = model.formula().flatMap(ScientificFormula::portableTree)
+                var tree = model.archiveFormula().flatMap(ScientificFormula::portableTree)
                         .filter(ignored -> model.signalComponent().isEmpty())
                         .orElseThrow(() -> new IllegalArgumentException("cannot export opaque or annotated predictor: " + entry.id()));
                 ScientificFormula.fromPortableTree(tree, entry.units().size());
