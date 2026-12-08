@@ -40,5 +40,6 @@ von negativem Null und erzeugt dieselben Archivbytes. Derselbe Prozess lädt au�
 Ausdruckssprache, Spaltenzugriff, unvollständige Daten, Version und opake Funktionen.
 
 ```sh
-mvn -B -ntp -pl regelsuche-discovery-sdk -am test -Dtest=ScientificArchivePersistenceTest -Dsurefire.failIfNoSpecifiedTests=false
+mvn -B -ntp -pl regelsuche-discovery-sdk -am test -Dtest=ScientificArchivePersistenceTest,ScientificLawArchiveTest -Dsurefire.failIfNoSpecifiedTests=false
+python3 docs/research/measurement-law-archive/run.py --replicate --persisted target/archive-restored.tsv
 ```

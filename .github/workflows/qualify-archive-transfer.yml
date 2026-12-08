@@ -1,4 +1,4 @@
-name: Qualify persistent transfer of measured equation structures
+name: Reproduce mixed archive transfer in separate acquisition and prediction JVMs
 on:
   push:
     branches:
@@ -19,7 +19,7 @@ jobs:
       - name: Build and verify the Java 25 SDK from source
         run: mvn -B -ntp -pl regelsuche-discovery-sdk -am test -Dtest=ScientificArchivePersistenceTest,ScientificLawArchiveTest,SeparableEquationSearchTest,SimpleConstantSearchTest,ScientificPriorTransferTest,PowerProductSearchTest -Dsurefire.failIfNoSpecifiedTests=false
       - name: Run three arms in isolated one-core processes
-        run: python3 docs/research/measurement-law-archive/run.py --replicate target/archive-study.tsv
+        run: python3 docs/research/measurement-law-archive/run.py --replicate --persisted target/archive-study.tsv
       - name: Report every decision
         run: cat target/archive-study.tsv
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
