@@ -555,6 +555,53 @@ class Z3EqualityProofReplayTest {
     }
 
     @Test
+    void replaysCapturedConstantOrderAfterExactPolynomialCancellation() {
+        // Unmodified proof from Z3 4.13.3.0: not (x < x+1) is unsatisfiable.
+        String proof = """
+            ((set-logic ALL)
+            (proof
+            (let ((@x46 (monotonicity (rewrite (= (<= (+ 1.0 x) x) false)) (= (not (<= (+ 1.0 x) x)) (not false)))))
+            (let ((@x50 (trans @x46 (rewrite (= (not false) true)) (= (not (<= (+ 1.0 x) x)) true))))
+            (let ((@x34 (monotonicity (rewrite (= (+ x 1.0) (+ 1.0 x))) (= (< x (+ x 1.0)) (< x (+ 1.0 x))))))
+            (let ((@x40 (trans @x34 (rewrite (= (< x (+ 1.0 x)) (not (<= (+ 1.0 x) x)))) (= (< x (+ x 1.0)) (not (<= (+ 1.0 x) x))))))
+            (let ((@x55 (monotonicity (trans @x40 @x50 (= (< x (+ x 1.0)) true)) (= (not (< x (+ x 1.0))) (not true)))))
+            (let ((@x59 (trans @x55 (rewrite (= (not true) false)) (= (not (< x (+ x 1.0))) false))))
+            (mp (asserted (not (< x (+ x 1.0)))) @x59 false)))))))))
+            """;
+        var strict = SolverIr.Relation.LESS_THAN;
+        assertTrue(Z3EqualityProofReplay.verifies(farkasStatement(statement("x", "x+1"), strict), proof));
+        assertFalse(Z3EqualityProofReplay.verifies(farkasStatement(statement("x", "x-1"), strict),
+            proof.replace("1.0", "(- 1.0)").replace("(+ x (- 1.0))", "(- x 1.0)")));
+        assertFalse(Z3EqualityProofReplay.verifies(farkasStatement(statement("x", "x"), strict),
+            proof.replace("1.0", "0.0")));
+    }
+
+    @Test
+    void constantOrderRewritesPreserveSignStrictnessAndVariableDependence() {
+        var values = new Z3ProofValues(java.util.Set.of("x", "y"));
+        var rewrites = new Z3PolynomialProofRewrites(statement("x", "y"), values);
+        for (String valid : List.of(
+                "(= (< x (+ x 0.25)) true)",
+                "(= true (<= x (+ x 0.25)))",
+                "(= (< (+ x 1.0) x) false)",
+                "(= (<= (+ x 1.0) x) false)",
+                "(= (< (+ x y) (+ y x)) false)",
+                "(= (<= (+ x y) (+ y x)) true)")) {
+            assertTrue(rewrites.verifies(rewrite(values, valid)), valid);
+        }
+        for (String invalid : List.of(
+                "(= (< x (+ x 0.25)) false)",
+                "(= (<= (+ x 1.0) x) true)",
+                "(= (< (+ x y) (+ y x)) true)",
+                "(= (<= (+ x y) (+ y x)) false)",
+                "(= (< x y) true)",
+                "(= (<= x y) false)",
+                "(= (< 0.0 (+ (* x x) 1.0)) true)")) {
+            assertFalse(rewrites.verifies(rewrite(values, invalid)), invalid);
+        }
+    }
+
+    @Test
     void replaysExplicitNativeFarkasContradictionAndRejectsTampering() {
         // Captured from Z3 4.13.3.0 with proof=true, over the three exact real-order assertions.
         String proof = """
