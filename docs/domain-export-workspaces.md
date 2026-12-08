@@ -157,6 +157,17 @@ Gegenbeispielbefund. Ein gespeicherter Zeuge gilt nur bei identischem Zeugen und
 gleicher Zahl von Versuchen als reproduziert. Der Empfänger führt die formale
 Prüfung nur nach `NONE_FOUND` aus.
 
+Die Antwort des expliziten Prüfvorgangs enthält unter `assessment` das gemeinsame
+`regelsuche.domain-snapshot-assessment/v1`. Java-Clients erhalten dieselbe Sicht mit
+`DomainSnapshotAssessment.assess(workspace, checked)`. Unter `scopedCandidateCheck`
+stehen die geprüfte Kandidaten-, Zustands-, Obligations- und Vorschlagsidentität, das
+begrenzte Gegenmodellergebnis und der tatsächliche Empfängerstatus. Bei bestätigter
+Prüfung sind beide Manifesthashes enthalten. Die übrigen Gates bewerten weiterhin
+den vollständigen Snapshot: `REPLAY_NOT_CONFIGURED`, gesperrte Promotion und
+gesperrte öffentliche Evidenz. Das Assessment wird zusammen mit dem Kandidatenbeleg
+gespeichert und beim Wiederöffnen gegen dessen verifizierte Beobachtung geprüft.
+Ältere Kandidatenbelege behalten ihre Originalbytes.
+
 Das Ergebnis enthält die Run-, Workspace-, Evidenz-, Seed-, Kandidaten- und
 Zustandshashes sowie gegebenenfalls neue Kernel- und Rebuild-Quittungen. Der
 Vorschlag darf ein anderes Ziel als der Seed haben. Die Prämissen, Deklarationen,

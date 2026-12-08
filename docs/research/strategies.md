@@ -1243,7 +1243,7 @@ Beim lokalen Abschluss mit neutralen Elementen erhält Revision 2 die ursprüngl
 - **Befund.** Der echte HTTP-/Chromium-Lauf öffnet einen Beleg mit fehlendem Lean nach Reload bytegleich. Bei 62 Variablen, Klausel 1 oder nicht 2 und fixiertem erstem Wahrheitswert enthält der Download exakt 2^61. Schmalansicht, Tastatur, Eingabefehler, Budgetende, früher Abbruch und blockierte Antwort sind geprüft. [Belegablauf](../domain-export-workspaces.md)
 - **Folgerung.** Ein gespeicherter Backendstatus bleibt die Beobachtung seines ursprünglichen Laufs. Eine neue formale Prüfung wird ausdrücklich neu ausgeführt. Manipulierte, nur neu gehashte oder unerreichbare Statusbelege werden zurückgewiesen.
 
-- [`ScopedCheckReceipts.java`](../../app/src/main/java/de/regelsuche/web/ScopedCheckReceipts.java#L21) <!-- strategy-code: app/src/main/java/de/regelsuche/web/ScopedCheckReceipts.java | final class ScopedCheckReceipts { -->
+- [`ScopedCheckReceipts.java`](../../app/src/main/java/de/regelsuche/web/ScopedCheckReceipts.java#L22) <!-- strategy-code: app/src/main/java/de/regelsuche/web/ScopedCheckReceipts.java | final class ScopedCheckReceipts { -->
 - [`CnfCountingRoute.java`](../../app/src/main/java/de/regelsuche/web/CnfCountingRoute.java#L10) <!-- strategy-code: app/src/main/java/de/regelsuche/web/CnfCountingRoute.java | final class CnfCountingRoute { -->
 - [`CnfCountingRouteTest.java`](../../app/src/test/java/de/regelsuche/web/CnfCountingRouteTest.java#L19) <!-- strategy-code: app/src/test/java/de/regelsuche/web/CnfCountingRouteTest.java | class CnfCountingRouteTest { -->
 
