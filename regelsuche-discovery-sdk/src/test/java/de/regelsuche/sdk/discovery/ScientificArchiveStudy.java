@@ -4,6 +4,8 @@ import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
 import de.regelsuche.math.algorithms.scientific.ScientificLawArchive;
 import de.regelsuche.math.algorithms.scientific.ScientificLawArchive.Unit;
 import java.util.ArrayList;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -47,8 +49,12 @@ public final class ScientificArchiveStudy {
             ScientificLawArchive.Entry.from("run-" + kind, units, learned).ifPresent(entries::add);
         }
         Collections.rotate(entries, seed % entries.size());
+        return withArchive(new ScientificLawArchive(entries), changed);
+    }
+
+    private static EquationSearchOptions withArchive(ScientificLawArchive archive, boolean changed) {
         var target = changed ? CHANGED : Collections.nCopies(4, Unit.ANONYMOUS);
-        return OPTIONS.withTransferArchive(new ScientificLawArchive.Query(new ScientificLawArchive(entries), target, 24, 4));
+        return OPTIONS.withTransferArchive(new ScientificLawArchive.Query(archive, target, 24, 4));
     }
 
     private record Data(double[][] x, double[] y) {}
@@ -83,15 +89,31 @@ public final class ScientificArchiveStudy {
     }
 
     /** Arguments are seed, archive arm, changed-unit flag, and target index. */
-    public static void main(String[] args) {
+    public static void main(String[] args) throws Exception {
         int seed = Integer.parseInt(args[0]);
         String arm = args[1];
         boolean changed = Boolean.parseBoolean(args[2]);
         int task = Integer.parseInt(args[3]);
+        if (args.length == 6 && args[4].equals("save")) {
+            long started = System.nanoTime();
+            var archive = acquire(seed, arm, changed).archiveQuery().map(ScientificLawArchive.Query::archive)
+                    .orElseGet(() -> new ScientificLawArchive(List.of()));
+            Files.write(Path.of(args[5]), RegelsucheDiscovery.encodeLawArchive(archive));
+            System.out.println(System.nanoTime() - started);
+            return;
+        }
         long stream = seed * 48589L + 19L * task;
         var train = observations(seed, stream, task, 48, 1.4, changed);
         long start = System.nanoTime();
-        var options = acquire(seed, arm, changed);
+        EquationSearchOptions options;
+        long sourceTime = 0;
+        if (args.length == 7 && args[4].equals("load")) {
+            sourceTime = Long.parseLong(args[6]);
+            var archive = RegelsucheDiscovery.decodeLawArchive(Files.readAllBytes(Path.of(args[5])));
+            options = arm.equals("cold") ? OPTIONS : withArchive(archive, changed);
+        } else {
+            options = acquire(seed, arm, changed);
+        }
         long queryStart = System.nanoTime();
         var result = RegelsucheDiscovery.discoverEquationsWithOptions(train.x(), train.y(), options);
         long end = System.nanoTime();
@@ -103,8 +125,8 @@ public final class ScientificArchiveStudy {
             worst = Math.max(worst, Math.abs(model.predict(check.x()[i]) - truth) / Math.max(1, Math.abs(truth)));
         }
         System.out.println(String.join("\t", Integer.toString(seed), arm, Boolean.toString(changed),
-                Integer.toString(task), Long.toString(queryStart - start), Long.toString(end - queryStart),
-                Double.toString(worst), Boolean.toString(worst <= 1e-6 && end - start <= 45_000_000_000L),
+                Integer.toString(task), Long.toString(sourceTime + queryStart - start), Long.toString(end - queryStart),
+                Double.toString(worst), Boolean.toString(worst <= 1e-6 && sourceTime + end - start <= 45_000_000_000L),
                 model.family(), model.expression()));
     }
 }
