@@ -35,6 +35,15 @@ public record ScientificLawArchive(List<Entry> entries) {
                 throw new IllegalArgumentException("invalid coordinate units");
             }
         }
+
+        boolean isCanonical() { return scale == 1 && offset == 0; }
+
+        double canonical(double value) { return isCanonical() ? value : value * scale + offset; }
+
+        ScientificFormula canonicalInput(int column) {
+            var input = ScientificFormula.input(column);
+            return isCanonical() ? input : input.multiply(ScientificFormula.literal(scale)).add(ScientificFormula.literal(offset));
+        }
     }
 
     public record Entry(String id, List<Unit> units, EquationModel model) {
@@ -78,7 +87,12 @@ public record ScientificLawArchive(List<Entry> entries) {
             var expressions = new LinkedHashSet<String>();
             for (var match : shortlist) {
                 var mapped = match.model();
-                for (var candidate : SourceLawPortfolio.fitModel(mapped, x, y)) {
+                var fitted = SourceLawPortfolio.fitModel(mapped, x, y);
+                for (int col = 0; col < targetUnits.size(); col++) {
+                    var unit = targetUnits.get(col);
+                    if (!unit.isCanonical()) SourceLawPortfolio.addProduct(fitted, mapped, unit.canonicalInput(col), x);
+                }
+                for (var candidate : fitted) {
                     if (expressions.add(candidate.expression())) {
                         candidates.add(new EquationModel("archive/" + match.entry().id() + "/" + Arrays.toString(match.axes())
                                 + "/" + candidate.family(), candidate.expression(), candidate.complexity(),
@@ -115,7 +129,7 @@ public record ScientificLawArchive(List<Entry> entries) {
     /** Deterministic target-fit-only screening of shapes supported by the existing portfolio. */
     private static double screen(Mapping match, double[][] x, double[] y) {
         int count = Math.min(32, x.length);
-        double[] losses = new double[3 + x[0].length];
+        double[] losses = new double[3 + 2 * x[0].length];
         double[] sourceRow = new double[match.axes().length];
         for (int row = 0; row < count; row++) {
             int i = row * x.length / count;
@@ -125,7 +139,11 @@ public record ScientificLawArchive(List<Entry> entries) {
             accumulate(losses, 0, v, target, scale);
             accumulate(losses, 1, Math.sin(v), target, scale);
             accumulate(losses, 2, Math.tanh(v), target, scale);
-            for (int col = 0; col < x[i].length; col++) accumulate(losses, 3 + col, v * x[i][col], target, scale);
+            for (int col = 0; col < x[i].length; col++) {
+                accumulate(losses, 3 + col, v * x[i][col], target, scale);
+                double canonical = match.targetUnits().get(col).canonical(x[i][col]);
+                accumulate(losses, 3 + x[i].length + col, v * canonical, target, scale);
+            }
         }
         return Arrays.stream(losses).min().orElseThrow();
     }
