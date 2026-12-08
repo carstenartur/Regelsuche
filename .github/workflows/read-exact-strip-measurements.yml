@@ -22,9 +22,7 @@ jobs:
           
           repository = "repos/carstenartur/Regelsuche/"
           runs = [
-              ("integrated-1542", 48104145778, "fb44fd8b5d3240f7ff2fbdb07da70b51df3aee1f", 1073415),
-              ("integrated-1544", 48105500980, "eafdffb814083b5113e33a0a0ef09e38f08b2008", 1073415),
-              ("integrated-1545", 48105506224, "50816386483722a40b57997824d9f6125dfccce6", 1073415),
+              ("manuscript-on-recent-main", 48147269513, "3a6381511017d4cec8ce8419ebed45071c2f8b4d", 1073415),
           ]
           
           def read(path):
@@ -44,6 +42,8 @@ jobs:
               with zipfile.ZipFile(io.BytesIO(blob)) as archive:
                   trend=json.loads(archive.read("build/ai-knowledge/trend.json"))
                   snapshot=json.loads(archive.read("build/ai-knowledge/metrics-snapshot.json"))
+              assert artifact["id"]==16212903672 and sha=="a28a9616e632185f47256e548f41442151462d056d181c352f935a034ac325d9"
+              assert snapshot["estimatedContextTokens"]==1083435
               assert trend["passed"] and not trend["violations"] and trend["baselinePresent"]
               assert trend["baseline"]["estimatedContextTokens"]==expected_base
               assert all(snapshot[k]==trend["current"][k] for k in ("estimatedContextTokens","conceptRadius","aiContextDebt"))
