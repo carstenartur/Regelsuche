@@ -9,43 +9,64 @@ public final class ShiftedStripTableaux {
     private ShiftedStripTableaux() {}
 
     /**
-     * Count four-direction increasing rectangle fillings exactly for one through six rows.
+     * Count four-direction increasing rectangle fillings exactly for one through nine rows.
      * Reconstructs a nonnegative count modulo enough distinct primes to exceed the total
      * number of row words. No guessed width recurrence enters the calculation.
      */
     public static BigInteger count(int rows, int width) {
-        checkSize(rows, width);
+        checkSize(rows, width, 512);
         if (width == 1 || rows == 1) return BigInteger.ONE;
         return reconstruct(rows, width, prime -> residues(rows, width, prime)[rows]);
     }
 
     /** Independent exact six-row evaluation using a two-index sum of Pfaffian moments. */
     public static BigInteger countSixViaMoments(int width) {
-        checkSize(6, width);
+        checkSize(6, width, 512);
         if (width == 1) return BigInteger.ONE;
         return reconstruct(6, width, prime -> ShiftedStripMoments.residue(width, prime));
     }
 
     /** A single-index, linear field-work count, independently derived from the signed shuffle kernel. */
     public static BigInteger countSixBySingleSum(int width) {
+        return countBySingleSum(6, width);
+    }
+
+    /** Exact six- or seven-row count from the linear-work-per-prime moment sum. */
+    public static BigInteger countBySingleSum(int rows, int width) {
+        checkMomentRows(rows);
         if (width < 1 || width > 8192) throw new IllegalArgumentException("exact one-sum width outside 1..8192");
         if (width == 1) return BigInteger.ONE;
-        return reconstruct(6, width, prime -> LinearShiftedStripMoments.residue(width, prime));
+        return reconstruct(rows, width, prime -> LinearShiftedStripMoments.residue(rows, width, prime));
     }
 
     /** One canonical prime image of the six-row count, for widths 1..65536. */
     public static int singleSumResidue(int width, int prime) {
+        return singleSumResidue(6, width, prime);
+    }
+
+    /** Six- or seven-row count in a single prime field, for widths 1..65536. */
+    public static int singleSumResidue(int rows, int width, int prime) {
+        checkMomentRows(rows);
         if (width < 1 || width > 65536 || prime <= 8 * width || !PrimeField.isPrimeModulus(prime)) {
             throw new IllegalArgumentException("invalid one-sum width or prime modulus");
         }
-        return LinearShiftedStripMoments.residue(width, prime);
+        return LinearShiftedStripMoments.residue(rows, width, prime);
+    }
+
+    private static void checkMomentRows(int rows) {
+        if (rows != 6 && rows != 7) throw new IllegalArgumentException("single sum supports six or seven rows");
     }
 
     private static BigInteger reconstruct(int rows, int width, java.util.function.IntUnaryOperator source) {
         BigInteger bound = BigInteger.valueOf(rows).pow(rows * width);
         BigInteger product = BigInteger.ONE;
         BigInteger result = BigInteger.ZERO;
-        int prime = 1_000_000_007;
+        // The largest winding grid ends at 2*width-1. Primes equal to 1 modulo
+        // its transform length work for all three grids, including the boundary.
+        int stride = rows >= 8 && width >= CauchyGridConvolution.MINIMUM_ROWS
+                ? CauchyGridConvolution.transformLength(2 * width - 1) : 2;
+        int prime = (1_000_000_006 / stride) * stride + 1;
+        while (!PrimeField.isPrimeModulus(prime)) prime -= stride;
         while (product.compareTo(bound) <= 0) {
             BigInteger modulus = BigInteger.valueOf(prime);
             int residue = source.applyAsInt(prime);
@@ -53,17 +74,22 @@ public final class ShiftedStripTableaux {
                     .multiply(product.modInverse(modulus)).mod(modulus);
             result = result.add(product.multiply(delta));
             product = product.multiply(modulus);
-            do { prime -= 2; } while (!PrimeField.isPrimeModulus(prime));
+            do { prime -= stride; } while (!PrimeField.isPrimeModulus(prime));
         }
         if (result.compareTo(bound) > 0) throw new ArithmeticException("count exceeds row-word bound");
         return result;
     }
 
-    /** Returns the counts for heights 0 through maximumRows at a single width, in the given prime field. */
+    /**
+     * Counts for heights zero through maximumRows in one prime field. Heights eight and nine use
+     * the logarithmic derivative and support widths through 8192. Earlier heights support 1024.
+     * The prime must exceed max(8, maximumRows + 1) times the width.
+     */
     public static int[] residues(int maximumRows, int width, int prime) {
-        checkSize(maximumRows, width);
-        if (prime <= 8 * width || !PrimeField.isPrimeModulus(prime)) {
-            throw new IllegalArgumentException("modulus must be prime and greater than eight times the width");
+        checkSize(maximumRows, width, maximumRows >= 8 ? 8192 : 1024);
+        int multiple = Math.max(8, maximumRows + 1);
+        if (prime <= multiple * width || !PrimeField.isPrimeModulus(prime)) {
+            throw new IllegalArgumentException("modulus must be prime and greater than " + multiple + " times the width");
         }
         int[] result = new int[maximumRows + 1];
         result[0] = 1;
@@ -72,14 +98,15 @@ public final class ShiftedStripTableaux {
             java.util.Arrays.fill(result, 1);
             return result;
         }
-        var field = new SmallPrimeFactorials(width, prime);
+        var field = new SmallPrimeFactorials(width, prime, multiple);
         var winding = new WindingCoefficients(width, field);
-        int[] interior = winding.coefficients(IntStream.range(0, width - 1).toArray(), maximumRows / 2);
+        boolean useLogDerivative = maximumRows >= 8;
+        int[] interior = winding.coefficients(IntStream.range(0, width - 1).toArray(), maximumRows / 2, useLogDerivative);
         int oddOrder = (maximumRows - 1) / 2;
-        int[] shifted = winding.coefficients(IntStream.rangeClosed(1, width).toArray(), oddOrder);
+        int[] shifted = winding.coefficients(IntStream.rangeClosed(1, width).toArray(), oddOrder, useLogDerivative);
         int[] lastShift = IntStream.range(0, width).toArray();
         lastShift[width - 1] = 2 * width - 1;
-        int[] boundary = winding.coefficients(lastShift, oddOrder);
+        int[] boundary = winding.coefficients(lastShift, oddOrder, useLogDerivative);
 
         // Even powers come from F(u)F(-u). Odd powers come from the odd part of F(u)^2.
         int[] normalized = new int[result.length];
@@ -98,9 +125,9 @@ public final class ShiftedStripTableaux {
         return result;
     }
 
-    private static void checkSize(int rows, int width) {
-        if (rows < 1 || rows > 6 || width < 1 || width > 512) {
-            throw new IllegalArgumentException("supported heights are 1..6 and widths 1..512");
+    private static void checkSize(int rows, int width, int maximumWidth) {
+        if (rows < 1 || rows > 9 || width < 1 || width > maximumWidth) {
+            throw new IllegalArgumentException("supported heights are 1..9 and widths 1.." + maximumWidth);
         }
     }
 }

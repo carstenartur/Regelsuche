@@ -10,7 +10,8 @@ final class WindingCoefficients {
         this.field = field;
     }
 
-    int[] coefficients(int[] rows, int limit) {
+    int[] coefficients(int[] rows, int limit, boolean useLogDerivative) {
+        if (useLogDerivative) return new WindingLogDerivative(width, rows, field).coefficients(limit);
         int[] sums = new int[limit + 1];
         if (limit == 0) return sums;
         int base = 1;
@@ -60,6 +61,7 @@ final class WindingCoefficients {
         boolean triples = sums.length > 3;
         int[] left = triples ? pairCorrections(2, 1) : null;
         int[] right = triples ? pairCorrections(1, 2) : null;
+        TripleWinding third = triples ? new TripleWinding(rows, weights[1], width, field) : null;
         for (int i = 0; i < rows.length; i++) {
             for (int j = i + 1; j < rows.length; j++) {
                 int gap = rows[j] - rows[i];
@@ -68,12 +70,7 @@ final class WindingCoefficients {
                 if (triples) {
                     sums[3] = field.add(sums[3], field.times(field.times(weights[2][i], weights[1][j]), left[gap]));
                     sums[3] = field.add(sums[3], field.times(field.times(weights[1][i], weights[2][j]), right[gap]));
-                    int remaining = 0;
-                    for (int k = j + 1; k < rows.length; k++) {
-                        int correction = field.times(equal[rows[k] - rows[i]], equal[rows[k] - rows[j]]);
-                        remaining = field.add(remaining, field.times(weights[1][k], correction));
-                    }
-                    sums[3] = field.add(sums[3], field.times(pair, remaining));
+                    sums[3] = field.add(sums[3], field.times(pair, third.thirdWeight(i, j, gap)));
                 }
             }
         }

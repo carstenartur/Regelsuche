@@ -34,28 +34,37 @@ final class FrozenPolynomialStudyContainer {
         TYPED("typed-external-polynomial-comparison", "typed-polynomial-worker-input", "run_typed", 729,
             List.of("test_typed_run", "test_typed_audit", "test_registered_source")),
         SCHEMA("learned-schema-efficiency-v2", "schema-polynomial-worker-input", "run_schema", 492,
-            List.of("test_run_schema", "test_schema_source", "test_registered_source"));
+            List.of("test_run_schema", "test_schema_source", "test_registered_source")),
+        HISTORICAL("historical-sympy-comparison", "historical-worker-input", "run_historical", 27,
+            List.of("test_historical")),
+        KNOWLEDGE("knowledge-lifecycle-improvement", "knowledge-worker-input", "run_knowledge_lifecycle", 36,
+            List.of("test_knowledge_lifecycle"));
 
         final String directory;
         final String workerInput;
         final String module;
-        final int rows;
+        final int records;
         final List<String> controls;
 
-        Study(String directory, String workerInput, String runner, int rows, List<String> controls) {
+        Study(String directory, String workerInput, String runner, int records, List<String> controls) {
             this.directory = directory;
             this.workerInput = workerInput;
             this.module = "external_polynomial_comparison." + runner;
-            this.rows = rows;
+            this.records = records;
             this.controls = controls;
         }
     }
 
     static void run(Study study) throws Throwable {
-        String output = "build/reports/" + study.directory;
+        run(study, Files.createDirectory(Path.of("target", study.workerInput).toAbsolutePath()));
+    }
+
+    static void run(Study study, Path input) throws Throwable {
+        boolean lifecycle = study == Study.HISTORICAL || study == Study.KNOWLEDGE;
+        String output = "build/reports/" + study.directory + (lifecycle ? "/evidence" : "");
         Path root = Path.of("..").toRealPath();
-        Path reports = Files.createDirectories(Path.of("target", "reports").toAbsolutePath().resolve(study.directory));
-        Path input = Files.createDirectory(Path.of("target", study.workerInput).toAbsolutePath());
+        Path reportRoot = Files.createDirectories(Path.of("target", "reports").toAbsolutePath().resolve(study.directory));
+        Path reports = lifecycle ? Files.createTempDirectory(reportRoot, "run-") : reportRoot;
         var identity = QualityCollectionCheckout.identity(root);
         assertEquals(BooleanNode.FALSE, identity.required("trackedChangesPresent"));
         Path registrationFile = input.resolve("source.json");
@@ -67,7 +76,7 @@ final class FrozenPolynomialStudyContainer {
         Path source = input.resolve("source.tar");
         packSource(root, source, registration);
         Path ancestry = switch (study) {
-            case NATIVE -> null;
+            case NATIVE, HISTORICAL, KNOWLEDGE -> null;
             case TYPED -> typedWitness(root, identity, reports);
             case SCHEMA -> schemaWitness(root, identity, reports);
         };
@@ -108,6 +117,7 @@ final class FrozenPolynomialStudyContainer {
                 assertTrue(Pattern.compile("(?m)^Ran [1-9][0-9]* tests? in .*s$").matcher(receipt).find(), name);
             }
 
+            if (lifecycle) run(worker, reports, "output-parent", "mkdir", "-p", "build/reports/" + study.directory);
             Path archive = reports.resolve("evidence.tgz");
             runWithArchive(() -> {
                 run(worker, reports, "execute", "python", "-m", study.module, "--classpath", "/worker/classpath.txt", "--output", output);
@@ -128,9 +138,13 @@ final class FrozenPolynomialStudyContainer {
 
             Path extracted = extract(archive, reports.resolve("extracted"), study.directory);
             var json = QualityAcceptanceCollection.JSON;
+            if (lifecycle) {
+                verifyLifecycle(extracted, identity, study.records);
+                return;
+            }
             var rows = json.readTree(extracted.resolve("rows.json").toFile());
             assertTrue(rows.isArray());
-            assertEquals(study.rows, rows.size());
+            assertEquals(study.records, rows.size());
             var metadata = json.readTree(extracted.resolve("metadata.json").toFile());
             String revision = identity.required("revision").textValue();
             if (study == Study.NATIVE) {
@@ -151,6 +165,21 @@ final class FrozenPolynomialStudyContainer {
             assertTrue(Files.isRegularFile(extracted.resolve("summary.json")));
             assertTrue(Files.size(extracted.resolve("manifest.json")) > 0);
         }
+    }
+
+    static void verifyLifecycle(Path run, JsonNode identity, int expectedSequences) throws IOException {
+        Path evidence = run.resolve("evidence");
+        var json = QualityAcceptanceCollection.JSON;
+        var metadata = json.readTree(evidence.resolve("metadata.json").toFile());
+        assertEquals(identity.required("revision").textValue(), metadata.required("sourceRevision").textValue());
+        assertEquals("git:" + identity.required("tree").textValue(), metadata.required("sourceTreeHash").textValue());
+        var sequences = json.readTree(evidence.resolve("sequences.json").toFile());
+        assertTrue(sequences.isArray());
+        assertEquals(expectedSequences, sequences.size());
+        var receipt = json.readTree(run.resolve("evidence.command-receipt.json").toFile());
+        var exit = receipt.required("exitCode");
+        assertTrue(exit.isIntegralNumber() && exit.canConvertToInt());
+        assertEquals(0, exit.intValue());
     }
 
     private static Path typedWitness(Path root, JsonNode identity, Path reports) throws Exception {
@@ -186,7 +215,7 @@ final class FrozenPolynomialStudyContainer {
         var audit = QualityAcceptanceCollection.JSON.readTree(receipt.toFile());
         if (audit == null || !"regelsuche.typed-selected-path-audit/v1".equals(audit.path("schema").textValue())
                 || !revision.equals(audit.path("revision").textValue()) || !audit.path("rows").isIntegralNumber()
-                || !audit.path("rows").canConvertToInt() || audit.path("rows").intValue() != Study.TYPED.rows
+                || !audit.path("rows").canConvertToInt() || audit.path("rows").intValue() != Study.TYPED.records
                 || !audit.path("profiles").isObject()) throw new IOException("typed audit does not bind the admitted study");
     }
 

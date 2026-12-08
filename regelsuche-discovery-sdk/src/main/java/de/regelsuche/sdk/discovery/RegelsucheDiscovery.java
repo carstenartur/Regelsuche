@@ -47,6 +47,11 @@ public final class RegelsucheDiscovery {
         return ShiftedStripTableaux.count(rows, width);
     }
 
+    /** Counts for heights zero through maximumRows in one prime field, using winding determinants. */
+    public static int[] shiftedStripTableauxResidues(int maximumRows, int width, int prime) {
+        return ShiftedStripTableaux.residues(maximumRows, width, prime);
+    }
+
     /** Count six-row fillings using the independent quadratic-work moment formula. */
     public static BigInteger countSixRowTableauxByMoments(int width) {
         return ShiftedStripTableaux.countSixViaMoments(width);
@@ -60,6 +65,16 @@ public final class RegelsucheDiscovery {
     /** One prime-field evaluation of the signed-shuffle source, with no CRT reconstruction. */
     public static int sixRowTableauxSingleSumResidue(int width, int prime) {
         return ShiftedStripTableaux.singleSumResidue(width, prime);
+    }
+
+    /** Exact six- or seven-row count from the signed-shuffle source. */
+    public static BigInteger countShiftedStripTableauxBySingleSum(int rows, int width) {
+        return ShiftedStripTableaux.countBySingleSum(rows, width);
+    }
+
+    /** Evaluate the six- or seven-row signed-shuffle source directly modulo a prime. */
+    public static int shiftedStripTableauxSingleSumResidue(int rows, int width, int prime) {
+        return ShiftedStripTableaux.singleSumResidue(rows, width, prime);
     }
 
     /** Search bounded orders and degrees, then lift and validate the candidate across prime images. */
