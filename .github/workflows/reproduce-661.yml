@@ -1,0 +1,104 @@
+name: Reproduce the public continuation quotient for issue 661
+on:
+  push:
+    branches: [qualify/661-quotient-main-4163b183]
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      PRODUCER: 4163b18308a0fb59f8404e807131cbfb10e2ccfb
+      PRODUCER_TREE: 0de76a6b7bd23d4dc21a2327804e4448cce8fce9
+      EXPECTED: 95283b036c53031e950712931f10cfd58fa32298694b489eabaed075258bbc8a
+      JDK_IMAGE: eclipse-temurin:25.0.5.1_2-jdk-noble@sha256:c7eef3dfeb81468533ea48c67bddaa8c7ca916454259e4d0d734d12bcff8e125
+      MAVEN_SHA512: 831a8591fe20c8243b1dbe7d71e3244f31d1665b0804b2e825e38cbbe5ce0cafb8338851f90780735568773e0a6cd07bbec107cda0b896b008b861075358b6f6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.PRODUCER }}
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '25'
+          verify-signature: true
+      - name: Prepare source, tools and evidence directories
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$PRODUCER"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$PRODUCER_TREE"
+          work="$RUNNER_TEMP/quotient661"
+          mkdir -p "$work"/{tools,evidence,worker-cache}
+          echo "WORK=$work" >> "$GITHUB_ENV"
+          git rev-parse HEAD 'HEAD^{tree}' > "$work/evidence/source.txt"
+          java -version > "$work/evidence/host-java.txt" 2>&1
+          for side in host-a host-b worker-warm worker; do
+            mkdir "$work/$side"
+            git archive "$PRODUCER" | tar -xf - -C "$work/$side"
+          done
+          curl --fail --silent --show-error --location --retry 3 \
+            https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.16/apache-maven-3.9.16-bin.tar.gz \
+            -o "$work/tools/maven.tar.gz"
+          echo "$MAVEN_SHA512  $work/tools/maven.tar.gz" | sha512sum -c
+          tar -xzf "$work/tools/maven.tar.gz" -C "$work/tools"
+      - name: Rebuild and check both clean host sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          for side in host-a host-b; do
+            cd "$WORK/$side"
+            "$WORK/tools/apache-maven-3.9.16/bin/mvn" -B -ntp -pl regelsuche-experiments -am \
+              -Dtest=ContinuationQuotientComparisonTest -Dsurefire.failIfNoSpecifiedTests=false test \
+              > "$WORK/evidence/$side.log" 2>&1
+            cp regelsuche-experiments/target/continuation-quotient/comparison.json "$WORK/evidence/$side.json"
+          done
+      - name: Build from clean source and replay in the network-isolated worker
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker pull --platform linux/amd64 "$JDK_IMAGE"
+          id=$(docker image inspect "$JDK_IMAGE" --format '{{.Id}}')
+          docker image inspect "$JDK_IMAGE" --format '{{.Id}} {{json .RepoDigests}}' > "$WORK/evidence/image.txt"
+          shared=(--rm --platform linux/amd64 --user "$(id -u):$(id -g)" --workdir /src
+                  --env HOME=/tmp --env MAVEN_OPTS=-Duser.home=/tmp
+                  --mount "type=bind,src=$WORK/tools/apache-maven-3.9.16,dst=/maven,readonly"
+                  --mount "type=bind,src=$WORK/worker-cache,dst=/m2")
+          target=(-B -ntp -Dmaven.repo.local=/m2 -pl regelsuche-experiments -am
+                  -Dtest=ContinuationQuotientComparisonTest -Dsurefire.failIfNoSpecifiedTests=false test)
+          docker run "${shared[@]}" --mount "type=bind,src=$WORK/worker-warm,dst=/src" \
+            "$id" /maven/bin/mvn "${target[@]}" > "$WORK/evidence/priming.log" 2>&1
+          test ! -e "$WORK/worker/regelsuche-experiments/target/continuation-quotient/comparison.json"
+          docker run "${shared[@]}" --network none --mount "type=bind,src=$WORK/worker,dst=/src" \
+            "$id" /maven/bin/mvn --offline "${target[@]}" > "$WORK/evidence/worker.log" 2>&1
+          cp "$WORK/worker/regelsuche-experiments/target/continuation-quotient/comparison.json" "$WORK/evidence/worker.json"
+      - name: Verify original bytes and executed tests in all three environments
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$WORK/evidence"
+          for side in host-a host-b worker; do
+            xml="$WORK/$side/regelsuche-experiments/target/surefire-reports/TEST-de.regelsuche.benchmark.ContinuationQuotientComparisonTest.xml"
+            cp "$xml" "$side.xml"
+            python3 - "$side.xml" "$side.json" <<'PY'
+          import json, sys, xml.etree.ElementTree as ET
+          suite = ET.parse(sys.argv[1]).getroot()
+          assert tuple(suite.get(key) for key in ('tests','failures','errors','skipped')) == ('1','0','0','0')
+          with open(sys.argv[2]) as src:
+              rows = json.load(src)['rows']
+          assert len(rows) == 96 and all(row['replayVerified'] is True for row in rows)
+          PY
+            cmp "$GITHUB_WORKSPACE/docs/research/continuation-quotient/comparison.json" "$side.json"
+            echo "$EXPECTED  $side.json" | sha256sum -c
+          done
+          sha256sum host-a.json host-b.json worker.json > checksums.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: quotient-661-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/quotient661/evidence
+          if-no-files-found: error
