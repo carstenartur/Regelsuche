@@ -14,7 +14,7 @@ import java.util.Optional;
 
 /** A versioned subset of native production rules, restricted to concrete reciprocal edges. */
 final class ReversibleFactorFragment {
-    static final String ID = "regelsuche.reversible-factor-add/v1";
+    static final String ID = "regelsuche.reversible-factor-add/v2";
     private static final Map<String, String> INVERSE = Map.of(
         "ast_factor_common_left", "ast_distribute_left_add", "ast_distribute_left_add", "ast_factor_common_left",
         "ast_factor_common_right", "ast_distribute_right_add", "ast_distribute_right_add", "ast_factor_common_right");
@@ -30,7 +30,7 @@ final class ReversibleFactorFragment {
     String endpoint(String input) {
         var term = parser.parseTerm(input);
         if (nodes(term) > 63) throw new IllegalArgumentException("endpoint outside bounded fragment");
-        return ExpressionFormatter.format(term);
+        return ExpressionFormatter.formatStructure(term);
     }
 
     record Arc(Transformation outgoing, Transformation returning) {}
@@ -50,7 +50,8 @@ final class ReversibleFactorFragment {
 
     private List<Transformation> raw(String source, Counter counter) {
         counter.charge();
-        List<Transformation> candidates = engine.transform(source);
+        List<Transformation> candidates = engine.transformStructurally(parser.parseTerm(source)).stream()
+            .map(AstRewriteTransformationEngine.GeneratedAstTransformation::transformation).toList();
         counter.generated = Math.addExact(counter.generated, candidates.size());
         for (Transformation t : candidates) {
             if (!INVERSE.containsKey(t.rule()) || !t.equivalencePreservingByConstruction() || !t.assumptions().isEmpty()

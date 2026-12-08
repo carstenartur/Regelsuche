@@ -12,6 +12,37 @@ class ReversibleFactorSearchTest {
     private static final String SOURCE = "pair(a*x+a*y,b*x+b*y)";
     private static final String TARGET = "pair(a*(x+y),b*(x+y))";
 
+    @Test void groupedEndpointsAndPrimitiveEdgesKeepTheirExactSyntax() {
+        for (var pair : List.of(List.of("a+(b+c)", "(a+b)+c"), List.of("a*(b*c)", "(a*b)*c"),
+                List.of("a+(b-c)", "(a+b)-c"), List.of("a*(b/c)", "(a*b)/c"))) {
+            assertFalse(SEARCH.replays(pair.getFirst(), pair.getLast(), CONTEXT, List.of()), pair.toString());
+            for (var mode : ReversibleFactorSearch.Mode.values()) {
+                var miss = SEARCH.search(pair.getFirst(), pair.getLast(), CONTEXT, 0, 0, mode);
+                assertEquals(ReversibleFactorSearch.Status.NO_PATH_WITHIN_DEPTH, miss.status(), pair.toString());
+                assertEquals(0, miss.work().totalCalls());
+            }
+        }
+        String source = "x+a*(b+c)", grouped = "x+(a*b+a*c)", flat = "x+a*b+a*c";
+        for (var mode : ReversibleFactorSearch.Mode.values()) {
+            var reached = SEARCH.search(source, grouped, CONTEXT, 1, 100, mode);
+            assertEquals(ReversibleFactorSearch.Status.REACHED, reached.status());
+            assertEquals(1, reached.witness().size());
+            assertEquals("x + (a * b + a * c)", reached.witness().getFirst().to().expression());
+            assertTrue(SEARCH.replays(source, grouped, CONTEXT, reached.witness()));
+            assertFalse(SEARCH.replays(source, flat, CONTEXT, reached.witness()));
+            assertEquals(ReversibleFactorSearch.Status.NO_PATH_WITHIN_DEPTH,
+                SEARCH.search(source, flat, CONTEXT, 1, 100, mode).status());
+            var reverse = SEARCH.search(grouped, source, CONTEXT, 1, 100, mode);
+            assertTrue(SEARCH.replays(grouped, source, CONTEXT, reverse.witness()));
+            assertFalse(SEARCH.replays(flat, source, CONTEXT, reverse.witness()));
+        }
+        var closure = SEARCH.closure(grouped, CONTEXT, new BoundedReachabilityOracle.Budget(1, 1, 16, 100), 100);
+        assertTrue(closure.oracle().closureComplete());
+        assertEquals(java.util.Set.of("x + (a * b + a * c)", "x + a * (b + c)"),
+            closure.oracle().states().stream().map(BoundedReachabilityOracle.RetainedState::expression)
+                .collect(java.util.stream.Collectors.toSet()));
+    }
+
     @Test void iterativeDeepeningChargesEarlierIterationsAndNeverUsesTheReverseFrontier() {
         var mode = ReversibleFactorSearch.Mode.ITERATIVE_DEEPENING;
         var empty = SEARCH.search("x", "y", CONTEXT, Integer.MAX_VALUE, 1, mode);
