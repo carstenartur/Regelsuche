@@ -1,0 +1,43 @@
+import hashlib, json, subprocess
+def g(*args):
+ return subprocess.check_output(["git",*args])
+def tree(commit):
+ return g("rev-parse",commit+"^{tree}").decode().strip()
+def ls(c):
+ result={}
+ for entry in g("ls-tree","-r","-z",c).split(b"\0"):
+  if entry:
+   meta,name=entry.split(b"\t",1); result[name.decode()]=meta.decode()
+ return result
+def diff(a,b):
+ return {k for k in a.keys()|b.keys() if a.get(k)!=b.get(k)}
+base="2690e00482f540e6691244b50d751bd7e278af73"
+main="d4525b9ced592740468498b607736e90e36ab897"
+prev="7d64d86034bc261f77ed729b4e80e1b7345e1881"
+original="3526c0aa14e31b10d5e11e975f2d024c85d51008"
+a="ca7589294c512aa059cad8cdd4882c3bf12a5c78"
+b="37ed2677d1a16186c6c33b4bdbf339f924545792"
+c="1002e83c7e4309e883895facb7e6bd5287f21460"
+oldb="4f8cdbc6bab66f48076674fc64abd957daabde4e"
+oldc="67207d286c2746a04591d24b6db3e5a7437ed526"
+assert tree(a)=="c948a1a8cd0ff18678cbfeffd56c1985c39d1bd8" and tree(b)=="bf86497c0f9f9df6c44e85d4060c1c8444193249" and tree(c)=="7b60caea660f6fcd6c5604c8f2214e94e6cc8e66"
+assert g("merge-tree","--write-tree",main,prev).decode().strip()==tree(original)
+assert g("merge-tree","--write-tree",main,a).decode().strip()==tree(a)
+assert g("merge-tree","--write-tree",a,b).decode().strip()==tree(b)
+assert g("merge-tree","--write-tree",b,c).decode().strip()==tree(c)
+tables={key:ls(key) for key in (base,main,prev,original,a,b,c,oldb,oldc)}
+def evidence(p):
+ return p.startswith("ai-knowledge/") or p=="docs/ai-knowledge.md"
+mchanges=diff(tables[base],tables[main]);sc=diff(tables[base],tables[prev]);assert len(mchanges)==22 and len(sc)==16 and not mchanges&sc
+assert {p for p in diff(tables[main],tables[a]) if not evidence(p)}==sc
+assert all(tables[a][p]==tables[prev][p] for p in sc)
+assert all(tables[a][p]==tables[main][p] for p in mchanges)
+proof=diff(tables[prev],tables[oldb]);newproof=diff(tables[a],tables[b])
+assert {p for p in proof if not evidence(p)}=={p for p in newproof if not evidence(p)}
+assert all(tables[b][p]==tables[oldb][p] for p in proof if not evidence(p))
+paper=diff(tables[oldb],tables[oldc]);assert len(paper)==14 and diff(tables[b],tables[c])==paper
+assert all(tables[c][p]==tables[oldc][p] for p in paper)
+assert tables[a]["ai-knowledge/complexity-baseline.json"]==tables[oldb]["ai-knowledge/complexity-baseline.json"]==tables[c]["ai-knowledge/complexity-baseline.json"]
+assert not any(p.startswith(".github/") for p in diff(tables[main],tables[a])|diff(tables[a],tables[b])|diff(tables[b],tables[c]))
+pdf=g("show",c+":docs/forschungsnotizen/verschobene-streifen/shifted-strips-v1.pdf");assert hashlib.sha256(pdf).hexdigest()=="f324ad6dc161667deee5e0e2af526684cb96ec6b87147ce15f175f82724c5149"
+print(json.dumps({"integrated_main_paths":len(mchanges),"interpolation_scientific_paths":len(sc),"width_scientific_paths":len([p for p in newproof if not evidence(p)]),"paper_paths":len(paper),"interpolation_reference_paths":len(diff(tables[original],tables[a])),"pdfSha256":hashlib.sha256(pdf).hexdigest()}))
