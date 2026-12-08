@@ -36,23 +36,14 @@ class AutopilotArchitectureBoundariesTest {
 
     @Test
     void allDockerBuildsIncludeTheAutopilotCompositionModule() throws IOException {
-        // The optional walkthrough stage retains Gradle module files; both default
-        // runtime images use the dependency-closed Maven distribution.
-        for (String dockerfileName : List.of("Dockerfile")) {
-            String dockerfile = Files.readString(REPO_ROOT.resolve(dockerfileName));
-            assertTrue(
-                dockerfile.contains(
-                    "COPY regelsuche-autopilot/build.gradle ./regelsuche-autopilot/build.gradle"),
-                () -> dockerfileName + " must copy the Autopilot Gradle build file");
-            assertTrue(
-                dockerfile.contains("COPY regelsuche-autopilot ./regelsuche-autopilot"),
-                () -> dockerfileName + " must copy the Autopilot sources");
+        String walkthrough = Files.readString(REPO_ROOT.resolve("Dockerfile.walkthrough"));
+        assertTrue(walkthrough.contains("COPY regelsuche-autopilot/build.gradle ./regelsuche-autopilot/build.gradle"));
+        assertTrue(walkthrough.contains("COPY regelsuche-autopilot ./regelsuche-autopilot"));
+        for (String name : List.of("Dockerfile", "Dockerfile.proof")) {
+            String image = Files.readString(REPO_ROOT.resolve(name));
+            assertTrue(image.contains("COPY . ."), () -> name + " must receive the tracked Maven modules");
+            assertTrue(image.contains("-Pfull -pl app -am"), () -> name + " must build the application reactor");
         }
-        String proof = Files.readString(REPO_ROOT.resolve("Dockerfile.proof"));
-        assertTrue(proof.contains("COPY . ."),
-            "Maven proof-image context must include tracked module sources");
-        assertTrue(proof.contains("-Pfull -pl app -am"),
-            "Proof image must resolve its production application module graph");
         assertTrue(Files.readString(REPO_ROOT.resolve("pom.xml"))
             .contains("<module>regelsuche-autopilot</module>"),
             "The full Maven reactor must continue to declare Autopilot");

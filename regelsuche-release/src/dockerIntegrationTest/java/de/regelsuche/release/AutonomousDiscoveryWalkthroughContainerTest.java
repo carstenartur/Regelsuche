@@ -52,6 +52,7 @@ class AutonomousDiscoveryWalkthroughContainerTest {
 
         ImageFromDockerfile walkthroughImage = new ImageFromDockerfile()
             .withFileFromPath(".", buildContext)
+            .withDockerfilePath("Dockerfile.walkthrough")
             .withTarget("walkthrough")
             .withBuildArg("REGELSUCHE_REPOSITORY_REVISION", REVISION);
 

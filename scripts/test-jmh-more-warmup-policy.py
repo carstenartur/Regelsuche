@@ -167,10 +167,10 @@ class MoreWarmupPolicyTest(unittest.TestCase):
         self.assertIn("'verifyJmhBenchmark'", block)
 
     def test_docker_build_stages_include_configuration_time_policies(self):
-        # The legacy standard image still configures Gradle in its builder.
+        # The optional walkthrough build configures Gradle.
         # The proof image is Maven-built and is verified separately below.
         # This fast contract catches missing policy COPY inputs before Docker.
-        for name in ("Dockerfile",):
+        for name in ("Dockerfile.walkthrough",):
             dockerfile = (ROOT / name).read_text(encoding="utf-8")
             build = dockerfile.split("RUN ./gradlew --no-daemon :app:installDist", 1)[0]
             copied = set()
