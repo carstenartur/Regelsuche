@@ -31,6 +31,12 @@ def timeout(_sig, _frame):
     raise TimeoutError()
 
 
+def strict_extrapolation(text, x, y):
+    yp = predict(text, x)
+    with np.errstate(all="ignore"):
+        return bool(np.isrealobj(yp) and np.isfinite(yp).all() and np.all(np.abs(yp - y) <= 1e-8 + 1e-6*np.abs(y)))
+
+
 def score(row, entry, x, y, recovery):
     result = dict(task=entry["task"], family=entry["family"][:16], seed=entry["seed"], **row,
                   recovery=0, relation="unconfirmed", extrapolation=0, diagnostic="")
@@ -44,12 +50,8 @@ def score(row, entry, x, y, recovery):
     except (ValueError, SyntaxError, KeyError, TypeError) as err:
         result.update(status="invalid", diagnostic=str(err))
         return result
-    # Evaluate as written, to retain removable singularities in the submitted numeric formula.
     try:
-        with np.errstate(all="ignore"):
-            yp = predict(text, x)
-            result["extrapolation"] = int(np.isrealobj(yp) and np.isfinite(yp).all()
-                                          and np.all(np.abs(yp - y) <= 1e-8 + 1e-6*np.abs(y)))
+        result["extrapolation"] = int(strict_extrapolation(text, x, y))
     except (ValueError, TypeError, ArithmeticError) as err:
         result["diagnostic"] = str(err)
     try:
