@@ -5,7 +5,7 @@ Sei $K=\mathbb Q(q)$, mit der Verschiebung $\sigma f(q)=f(q+1)$. Für eine feste
 Der folgende Beweis verwendet drei Eigenschaften der Stokes-Verschiebung $E$ auf $V=\bigoplus_\lambda KJ_\lambda$.
 
 1. In $EJ_\lambda$ kommen ausschließlich $J_\lambda$ und seine Verfeinerungen vor. Der Diagonaleintrag $r_\lambda$ ist von null verschieden.
-2. Die eindimensionalen Differenzmoduln mit Multiplikatoren $r_\lambda$ sind paarweise nichtisomorph. Das folgt aus dem Polorbit der größten ungeraden Teilgröße mit unterschiedlicher Multiplizität.
+2. Die eindimensionalen Differenzmoduln mit Multiplikatoren $r_\lambda$ sind paarweise nichtisomorph. Das folgt aus dem Polorbit der größten ungeraden Teilgröße mit unterschiedlicher Multiplizität. [Beweis der rationalen Unterscheidbarkeit](odd-partition-signatures.md)
 3. Für jede Überdeckung $\mu\lessdot\lambda$ hat die Gleichung $r_\mu\sigma f-r_\lambda f=A_{\lambda\mu}$ keine Lösung in $K$, wobei $A_{\lambda\mu}$ der entsprechende Eintrag von $E$ ist. Dies folgt aus dem Polband, dem nichtverschwindenden Dreifachkoeffizienten sowie den verschiedenen Beträgen der beiden Diagonalgrenzwerte.
 
 **Satz.** Die $E$-stabilen $K$-Unterräume von $V$ sind genau die Räume $V_I=\bigoplus_{\lambda\in I}KJ_\lambda$, für die $I$ mit jeder Partition sämtliche Verfeinerungen enthält. Insbesondere erzeugt ein Vektor genau dann $V$ durch Verschiebungen, wenn seine Koordinate in jeder gröbsten Partition von null verschieden ist.

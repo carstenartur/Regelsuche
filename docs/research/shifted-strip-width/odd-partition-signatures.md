@@ -38,7 +38,7 @@ Die führenden charakteristischen Wurzeln können dagegen zusammenfallen. Das
 erste Beispiel ist $m=18$ mit $\lambda=(9,1^9)$ und $\mu=(3^6)$.
 Beide Vorzeichen sind positiv, und $9^9=3^{18}$. Im Polorbit mit $d=9$
 betragen die beiden Summen $-1$ und $0$. Durch Anfügen gleich vieler Einsen
-entstehen solche Paare für jede größere Höhe. Die endliche Suche im Prüfer
+entstehen solche Paare für jede größere Höhe. Die endliche Suche im [Prüfer](verify_odd_partition_signatures.py)
 vergleicht alle ungeraden Partitionen der Höhen bis einschließlich 18. Sie
 prüft so auch die Aussage über das erste Auftreten. Die rationale
 Unterscheidbarkeit folgt für beliebige Höhe aus dem Orbitargument.
