@@ -73,6 +73,35 @@ class LandingPageBrowserFlowTest {
     }
 
     @Test
+    void didacticStepsShowSampleOnlyResultsAndAnExactMisconceptionDistinctly() {
+        page.navigate(app.baseUrl() + "/#tab=didaktik");
+        var current = page.locator("#didaktikStepCurrent");
+        var step = page.locator("#didaktikStepStudent");
+        var result = page.locator("#didaktikStepResult");
+        current.fill("sin(x)");
+        step.fill("sin(x) + 0.000000001");
+        page.locator("#didaktikStepBtn").click();
+        assertThat(result).containsText("Die numerischen Stichproben stimmen überein");
+        assertThat(result.locator("b")).hasText("Unentschieden");
+        assertThat(result.locator(".didaktik-misconception")).hasCount(0);
+        step.fill("cos(x)");
+        page.locator("#didaktikStepBtn").click();
+        assertThat(result).containsText("Die numerischen Stichproben unterscheiden sich");
+        assertThat(result.locator("b")).hasText("Unentschieden");
+        current.fill("(a + b) / b");
+        step.fill("a");
+        page.locator("#didaktikStepBtn").click();
+        assertThat(result).containsText("Exaktes Gegenbeispiel");
+        assertThat(result).containsText("nicht akzeptiert");
+        assertThat(result.locator(".didaktik-misconception")).containsText("false_cancellation_sum_in_numerator");
+        current.fill("x + 0");
+        step.fill("x");
+        page.locator("#didaktikStepBtn").click();
+        assertThat(result.locator("b")).hasText("✅ akzeptiert");
+        assertThat(result.locator(".didaktik-misconception")).hasCount(0);
+    }
+
+    @Test
     @DisplayName("Landing page presents a single primary entry flow")
     void landingPageShowsSimplePrimaryFlow() {
         // The workbench entry tab is always visible and active by default.

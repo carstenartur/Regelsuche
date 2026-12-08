@@ -2733,7 +2733,7 @@
         "summary": "Einen eingegebenen Rechenschritt prüfen",
         "x-regelsuche-context": "/api/didactic",
         "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/DidacticStepRequest"}}}},
-        "responses": {"200": {"description": "Korrektheit, didaktische Eignung und mögliche Fehlvorstellung", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/JsonObject"}}}}, "400": {"$ref": "#/components/responses/BadRequestText"}, "413": {"$ref": "#/components/responses/PayloadTooLarge"}}
+        "responses": {"200": {"description": "Schritturteil einschließlich der verwendeten Evidenz", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/DidacticStepResult"}}}}, "400": {"$ref": "#/components/responses/BadRequestText"}, "413": {"$ref": "#/components/responses/PayloadTooLarge"}}
       }
     },
     "/api/didactic/hint/{pathId}": {
@@ -2762,7 +2762,7 @@
         "operationId": "getDidacticAnalytics",
         "summary": "Didaktische Nutzungs- und Qualitätsmetriken laden",
         "x-regelsuche-context": "/api/didactic",
-        "responses": {"200": {"description": "Didaktik-Analytics", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/JsonObject"}}}}}
+        "responses": {"200": {"description": "stepChecks zählt alle Versuche. correctSteps, incorrectSteps und undecidedSteps geben die jeweiligen Anzahlen an. accuracy und appropriateness beziehen sich auf entschiedene Schritte.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/JsonObject"}}}}}
       }
     },
     "/api/didactic/replay/{pathId}": {
@@ -4031,6 +4031,17 @@
           "rightPattern": {"type": "string"},
           "assumptions": {"type": "array", "items": {"$ref": "#/components/schemas/AssumptionValue"}},
           "priority": {"type": "integer", "default": 0}
+        }
+      },
+      "DidacticStepResult": {
+        "type": "object",
+        "required": ["correct", "didacticallyAppropriate", "evidenceStatus", "evidence", "message", "difficulty"],
+        "properties": {
+          "correct": {"type": ["boolean", "null"], "description": "null bei unentschiedener Gleichwertigkeit"},
+          "didacticallyAppropriate": {"type": ["boolean", "null"]},
+          "evidenceStatus": {"type": "string", "enum": ["AGREE", "DISAGREE", "SAMPLE_AGREEMENT", "SAMPLE_DISAGREEMENT", "UNAVAILABLE"]},
+          "evidence": {"type": "string"}, "message": {"type": "string"}, "difficulty": {"type": "string"},
+          "misconception": {"$ref": "#/components/schemas/JsonObject"}
         }
       },
       "DidacticStepRequest": {

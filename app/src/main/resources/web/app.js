@@ -2559,11 +2559,17 @@
         })
             .then((r) => r.ok ? r.json() : r.text().then((t) => Promise.reject(t)))
             .then((json) => {
-                const status = json.correct
-                    ? (json.didacticallyAppropriate ? '✅ akzeptiert' : '⚠️ korrekt, aber zu komplex')
-                    : '❌ nicht akzeptiert';
+                let status = 'Unentschieden';
+                if (json.correct === true) {
+                    status = json.didacticallyAppropriate ? '✅ akzeptiert' : '⚠️ korrekt, aber zu komplex';
+                } else if (json.correct === false) {
+                    status = '❌ nicht akzeptiert';
+                }
                 let html = '<div><b>' + status + '</b></div>'
                     + '<div class="hint">' + escapeHtml(json.message || '') + '</div>';
+                if (typeof json.correct === 'boolean' && json.evidence) {
+                    html += '<div class="hint">' + escapeHtml(json.evidence) + '</div>';
+                }
                 if (json.misconception) {
                     html += '<div class="didaktik-misconception">'
                         + '<b>Fehlvorstellung:</b> ' + escapeHtml(json.misconception.id || '') + '<br>'

@@ -49,6 +49,18 @@ public class DeterministicCounterexampleSearchService implements CounterexampleS
         this.onAssignment = Objects.requireNonNull(onAssignment, "onAssignment");
     }
 
+    /** A concrete counterexample on the common domain of two rational arithmetic terms. */
+    public Optional<Counterexample> findExactRationalCounterexample(String before, String after) {
+        Expr left = parser.parseExactTerm(before).expression();
+        Expr right = parser.parseExactTerm(after).expression();
+        if (!ExactScalarWitnessSearch.accepts(left) || !ExactScalarWitnessSearch.accepts(right)) return Optional.empty();
+        Set<String> variables = new LinkedHashSet<>();
+        collectVariables(left, variables);
+        collectVariables(right, variables);
+        return searchNumericAssignments(left, right, List.copyOf(variables), RATIONAL_VALUES,
+            new HashMap<>(), "rational-samples", new ExactScalarWitnessSearch(before, after, List.of()), true);
+    }
+
     @Override
     public CounterexampleSearchResult search(HypothesisInput hypothesis, CounterexampleBudget budget) {
         Expr left;

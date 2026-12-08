@@ -1,6 +1,7 @@
 package de.regelsuche.web;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -50,6 +51,28 @@ class DidacticApiTest {
     }
 
     @Test
+    void sampleAgreementAndDisagreementStayUndecidedInTheResponseAndAnalytics() throws IOException {
+        var mapper = new com.fasterxml.jackson.databind.json.JsonMapper();
+        for (var entry : java.util.Map.of("sin(x) + 0.000000001", "SAMPLE_AGREEMENT", "cos(x)", "SAMPLE_DISAGREEMENT").entrySet()) {
+            String request = mapper.createObjectNode().put("currentExpression", "sin(x)")
+                .put("studentStep", entry.getKey()).toString();
+            var row = mapper.readTree(postJson("/api/didactic/step-check", request));
+            assertEquals(entry.getValue(), row.path("evidenceStatus").asText());
+            assertTrue(row.path("correct").isNull());
+            assertTrue(row.path("didacticallyAppropriate").isNull());
+            assertFalse(row.has("misconception"));
+        }
+        postJson("/api/didactic/step-check", "{\"currentExpression\":\"x + 0\",\"studentStep\":\"x\"}");
+        var analytics = mapper.readTree(getString("/api/didactic/analytics"));
+        assertEquals(3, analytics.path("stepChecks").asInt());
+        assertEquals(2, analytics.path("undecidedSteps").asInt());
+        assertEquals(1, analytics.path("correctSteps").asInt());
+        assertEquals(0, analytics.path("incorrectSteps").asInt(-1));
+        assertEquals(1.0, analytics.path("accuracy").asDouble());
+        assertTrue(analytics.path("misconceptionFrequency").isEmpty());
+    }
+
+    @Test
     void stepCheckReturnsMisconceptionForFalseCancellation() throws IOException {
         String body = postJson("/api/didactic/step-check",
             "{\"currentExpression\":\"(a + b) / b\",\"studentStep\":\"a\","
@@ -57,6 +80,9 @@ class DidacticApiTest {
         assertTrue(body.contains("\"correct\":false"), body);
         assertTrue(body.contains("\"misconception\""), body);
         assertTrue(body.contains("false_cancellation_sum_in_numerator"), body);
+        var row = new com.fasterxml.jackson.databind.json.JsonMapper().readTree(body);
+        assertEquals("DISAGREE", row.path("evidenceStatus").asText());
+        assertEquals("Exaktes Gegenbeispiel (a=0.5, b=-0.5): 0 ≠ 1/2", row.path("evidence").asText());
     }
 
     @Test

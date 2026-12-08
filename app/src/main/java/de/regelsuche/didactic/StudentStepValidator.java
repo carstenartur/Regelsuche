@@ -5,6 +5,8 @@ import de.regelsuche.input.InputRequest;
 import de.regelsuche.input.InputType;
 import de.regelsuche.parse.ExpressionParser;
 import de.regelsuche.scoring.ExpressionScorer;
+import de.regelsuche.validation.OracleValidator.OracleValidation;
+import de.regelsuche.validation.OracleValidator.OracleValidationStatus;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -32,15 +34,18 @@ public final class StudentStepValidator {
 
     /** Outcome of a single validation. */
     public record Result(
-        boolean correct,
+        OracleValidation evidence,
         boolean didacticallyAppropriate,
         String message,
         Optional<MisconceptionRule> misconception
     ) {
         public Result {
+            Objects.requireNonNull(evidence, "evidence");
             Objects.requireNonNull(message, "message");
             Objects.requireNonNull(misconception, "misconception");
         }
+        public boolean correct() { return evidence.status() == OracleValidationStatus.AGREE; }
+        public boolean decided() { return correct() || evidence.status() == OracleValidationStatus.DISAGREE; }
     }
 
     private final EquivalenceService equivalence;
@@ -73,42 +78,32 @@ public final class StudentStepValidator {
         Objects.requireNonNull(level, "level");
 
         if (studentStep.isBlank()) {
-            return new Result(false, false,
-                "Der Schritt ist leer.", Optional.empty());
+            return new Result(OracleValidation.unavailable("empty step"), false, "Der Schritt ist leer.", Optional.empty());
         }
-
-        Optional<MisconceptionRule> misconception = misconceptions.detectTermStep(
-            currentExpression, studentStep);
-        if (misconception.isPresent()) {
-            MisconceptionRule rule = misconception.orElseThrow();
-            return new Result(false, false,
-                "Typischer Fehler erkannt: " + rule.typicalCause()
-                    + " " + rule.correctionSuggestion(),
-                misconception);
+        OracleValidation evidence = StudentStepEvidence.assess(equivalence, currentExpression, studentStep);
+        if (evidence.status() == OracleValidationStatus.DISAGREE) {
+            Optional<MisconceptionRule> misconception = misconceptions.matchTermShape(currentExpression, studentStep);
+            String message = misconception.map(rule -> "Typischer Fehler erkannt: " + rule.typicalCause()
+                + " " + rule.correctionSuggestion()).orElse("Der Schritt ist mathematisch nicht äquivalent zur Ausgangsform.");
+            return new Result(evidence, false, message, misconception);
         }
-
-        boolean correct;
-        try {
-            correct = equivalence.areEquivalent(currentExpression, studentStep);
-        } catch (RuntimeException ex) {
-            return new Result(false, false,
-                "Der Schritt konnte nicht überprüft werden: " + ex.getMessage(),
-                Optional.empty());
-        }
-        if (!correct) {
-            return new Result(false, false,
-                "Der Schritt ist mathematisch nicht äquivalent zur Ausgangsform.",
-                Optional.empty());
+        if (evidence.status() != OracleValidationStatus.AGREE) {
+            String message = switch (evidence.status()) {
+                case SAMPLE_AGREEMENT -> "Die numerischen Stichproben stimmen überein. Die Gleichwertigkeit bleibt offen.";
+                case SAMPLE_DISAGREEMENT -> "Die numerischen Stichproben unterscheiden sich. Ein exakter Gegenbeleg fehlt.";
+                default -> "Für diesen Schritt liegt kein entscheidender Gleichwertigkeitsnachweis vor.";
+            };
+            return new Result(evidence, false, message, Optional.empty());
         }
 
         boolean appropriate = isWithinDifficulty(studentStep, level);
         if (!appropriate) {
-            return new Result(true, false,
+            return new Result(evidence, false,
                 "Der Schritt ist mathematisch korrekt, aber für die gewählte "
                     + "Schwierigkeitsstufe (" + level + ") zu komplex.",
                 Optional.empty());
         }
-        return new Result(true, true,
+        return new Result(evidence, true,
             "Schritt akzeptiert.", Optional.empty());
     }
 
