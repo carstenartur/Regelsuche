@@ -24,14 +24,16 @@ public final class PolynomialRecurrences {
         }
     }
 
-    /** At most 512 coefficient columns; the same work and magnitude limits apply to a fresh prediction. */
+    static final int MAX_COEFFICIENT_COLUMNS = 1024;
+
+    /** At most 1024 coefficient columns; the same work and magnitude limits apply to a fresh prediction. */
     public record Limits(int maximumOrder, int maximumIndexDegree, int maximumParameterDegree,
                          long maximumWork, int maximumBits) {
         public Limits {
             if (maximumOrder < 1 || maximumOrder > 511 || maximumIndexDegree < 0 || maximumIndexDegree > 255
                     || maximumParameterDegree < 0 || maximumParameterDegree > 255
-                    || ((long) maximumOrder + 1) * (maximumIndexDegree + 1) * (maximumParameterDegree + 1) > 512) {
-                throw new IllegalArgumentException("requested bounds must fit a recurrence of at most 512 coefficient columns");
+                    || ((long) maximumOrder + 1) * (maximumIndexDegree + 1) * (maximumParameterDegree + 1) > MAX_COEFFICIENT_COLUMNS) {
+                throw new IllegalArgumentException("requested bounds must fit a recurrence of at most " + MAX_COEFFICIENT_COLUMNS + " coefficient columns");
             }
             if (maximumWork < 0 || maximumBits < 1 || maximumBits > 1_048_576) {
                 throw new IllegalArgumentException("expected nonnegative work and 1 to 1048576 magnitude bits");
