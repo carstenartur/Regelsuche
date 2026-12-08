@@ -35,7 +35,7 @@ Die erzeugende Funktion dieser normierten Folge lautet
 Bei \(|w|<1\) folgt dies durch Summation der geometrischen Reihe. Auf jeder kompakten Teilmenge von \(\mathbb C\setminus[1,\infty)\) ist der Nenner gleichmäßig von null getrennt, sodass das Integral dort eine holomorphe Funktion definiert. Mit \(\theta=w\,d/dw\) ist die ursprüngliche Erzeugende
 \[
  G_m(z)=g_{m,1} z+g_{m,2}z^2+
- m^{2m} z^2\left[((\theta+1)(\theta+2))^m H_m\right](m^m z).
+ m^{2m} z^2\left.((\theta+1)(\theta+2))^m H_m(w)\right|_{w=m^m z}.
 \]
 Differenzieren erhält die Holomorphie. Damit folgt der Satz. Die bekannte führende Asymptotik ergibt den Konvergenzradius \(m^{-m}\).
 
