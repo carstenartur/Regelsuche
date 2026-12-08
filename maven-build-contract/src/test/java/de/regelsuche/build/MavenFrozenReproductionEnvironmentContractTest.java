@@ -241,6 +241,20 @@ class MavenFrozenReproductionEnvironmentContractTest {
             .filter(command -> command.contains("-Ppublic-lifecycle-comparisons")).findFirst().orElseThrow();
         assertTrue(run.contains("mapfile -t study_inputs < " + path));
         assertTrue(run.contains("git --literal-pathspecs diff --name-only \"$BASE_SHA\" HEAD -- \"${study_inputs[@]}\""));
+        var runtime = steps.valueStream().filter(step -> "sympy-runtime-verification".equals(step.path("with").path("name").asText()))
+            .findFirst().orElseThrow().required("with");
+        // upload-artifact strips the common path prefix. The coverage receiver reads site/jacoco/jacoco.xml.
+        assertEquals(List.of("regelsuche-math-sympy/target/reports/sympy-runtime/**",
+            "regelsuche-math-sympy/target/site/jacoco/**", "regelsuche-math-sympy/target/failsafe-reports/**"),
+            runtime.required("path").asText().lines().toList());
+        var studies = steps.valueStream().filter(step -> "public-lifecycle-comparisons".equals(step.path("with").path("name").asText()))
+            .findFirst().orElseThrow();
+        assertTrue(studies.required("if").asText().contains("steps.public_studies.outputs.selected == 'true'"));
+        assertTrue(studies.required("with").required("path").asText().lines()
+            .allMatch(pattern -> pattern.startsWith("regelsuche-release/target/")));
+        for (String study : List.of("historical-sympy-comparison", "knowledge-lifecycle-improvement"))
+            assertTrue(studies.required("with").required("path").asText().contains(study + "/run-*/evidence.tgz"));
+        assertEquals("error", studies.required("with").required("if-no-files-found").asText());
     }
 
     private static void verifyMavenStudyJob(com.fasterxml.jackson.databind.JsonNode study, String profile, String report) {
