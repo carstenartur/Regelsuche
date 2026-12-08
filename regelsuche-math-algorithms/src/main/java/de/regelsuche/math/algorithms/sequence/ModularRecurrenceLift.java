@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
 
 /** Recover a candidate in a fixed polynomial-coefficient basis from independent prime images. */
 public final class ModularRecurrenceLift {
@@ -16,7 +17,7 @@ public final class ModularRecurrenceLift {
         public Image {
             if (!PrimeField.isPrimeModulus(prime)) throw new IllegalArgumentException("nonprime image");
             terms = List.copyOf(terms);
-            if (terms.isEmpty() || terms.size() > 2048 || (long) firstIndex + terms.size() - 1 > Integer.MAX_VALUE) {
+            if (terms.isEmpty() || terms.size() > 4096 || (long) firstIndex + terms.size() - 1 > Integer.MAX_VALUE) {
                 throw new IllegalArgumentException("invalid range of indices");
             }
             if (terms.stream().anyMatch(x -> x < 0 || x >= prime)) throw new IllegalArgumentException("noncanonical residue");
@@ -53,6 +54,43 @@ public final class ModularRecurrenceLift {
         return Optional.empty();
     }
 
+    /**
+     * Search the same polynomial model using a window-by-window interpolation basis.
+     * Bounds are 16 lags, degree 511, up to 128 aligned fields and 4,096 terms per field.
+     * Each field must supply a unique direction at the chosen order and degree.
+     */
+    public static Optional<PolynomialRecurrences.Model> searchByInterpolation(int maximumOrder, int maximumDegree,
+            int holdout, List<Image> observations) {
+        List<Image> images = List.copyOf(observations);
+        if (maximumOrder < 1 || maximumOrder > 16 || maximumDegree < 0 || maximumDegree > 511
+                || holdout < 1 || images.isEmpty() || images.size() > 128) {
+            throw new IllegalArgumentException("invalid interpolation bounds or number of images");
+        }
+        Image first = images.getFirst();
+        var seen = new HashSet<Integer>();
+        for (Image image : images) {
+            if (!seen.add(image.prime()) || image.firstIndex() != first.firstIndex()
+                    || image.terms().size() != first.terms().size()) {
+                throw new IllegalArgumentException("expected aligned observations at distinct primes");
+            }
+        }
+        for (int order = 1; order <= maximumOrder; order++) {
+            long windows = (long) first.terms().size() - holdout - order;
+            if (windows < order) break;
+            int degreeLimit = Math.min(maximumDegree, (int) ((windows + 1) / (order + 1)) - 1);
+            var proposed = PolynomialInterpolationBasis.unique(first, order, degreeLimit, holdout);
+            if (proposed == null) continue;
+            final int lag = order;
+            var model = liftDirections(order, proposed.degree(), holdout, images, image -> {
+                if (image == first) return proposed.coefficients();
+                var candidate = PolynomialInterpolationBasis.unique(image, lag, proposed.degree(), holdout);
+                return candidate != null && candidate.degree() == proposed.degree() ? candidate.coefficients() : null;
+            });
+            if (model.isPresent()) return model;
+        }
+        return Optional.empty();
+    }
+
     private static boolean hasNullspace(Image image, int order, int degree, int holdout) {
         return java.util.Arrays.asList(basis(image, order, degree, holdout)).contains(null);
     }
@@ -68,6 +106,11 @@ public final class ModularRecurrenceLift {
         }
         List<Image> images = List.copyOf(observations);
         if (images.isEmpty() || images.size() > 64) throw new IllegalArgumentException("expected 1..64 distinct images");
+        return liftDirections(order, degree, holdout, images, image -> direction(image, order, degree, holdout));
+    }
+
+    private static Optional<PolynomialRecurrences.Model> liftDirections(int order, int degree, int holdout,
+            List<Image> images, Function<Image, int[]> directions) {
         int columns = (order + 1) * (degree + 1);
         Image first = images.getFirst();
         if ((long) first.terms().size() - holdout - order < columns - 1) return Optional.empty();
@@ -81,7 +124,7 @@ public final class ModularRecurrenceLift {
                     || image.terms().size() != first.terms().size()) {
                 throw new IllegalArgumentException("expected aligned observations at distinct primes");
             }
-            int[] direction = direction(image, order, degree, holdout);
+            int[] direction = directions.apply(image);
             if (direction == null) return Optional.empty();
             int current = columns - 1;
             while (direction[current] == 0) current--;
@@ -105,8 +148,7 @@ public final class ModularRecurrenceLift {
         for (Image image : images) {
             if (!validates(image, order, degree, holdout, coefficients)) return Optional.empty();
         }
-        var limits = new PolynomialRecurrences.Limits(order, degree, 0, Long.MAX_VALUE, 1_048_576);
-        return Optional.of(new PolynomialRecurrences.Model(order, degree, 0, coefficients, limits));
+        return Optional.of(new PolynomialRecurrences.Model(order, degree, 0, coefficients, Long.MAX_VALUE, 1_048_576));
     }
 
     private static int[][] basis(Image image, int order, int degree, int holdout) {

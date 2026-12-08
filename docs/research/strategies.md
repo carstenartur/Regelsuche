@@ -1636,6 +1636,13 @@ Der [Replay-Vergleich](franel-binomial-powers.md#aufwand-der-zertifikatsprüfung
 - **Befund.** Bei Breite 2047 benötigt der vollständige Acht-Zeilen-Vektor im lokalen Vergleich 41,06 ms mit Faltung und 840,21 ms mit direkten Produkten im selben Primkörper. Beide Wege liefern denselben Vektor. Direkte Zählungen der ursprünglichen Tableaux prüfen beide neuen Höhen unabhängig.
 - **Folgerung.** Beide Höhen stehen für die Suche nach Breitenrekurrenzen zur Verfügung. [Ableitung, Gültigkeitsbereich, Messwerte und Tests](shifted-strip-width/logarithmic-winding.md)
 
+### Modulare Interpolation für größere Breitenoperatoren
+
+- **Hypothese.** Eine fortlaufend aktualisierte polynomiale Basis kann auch Suchräume auswerten, die für die dichte Matrix des bisherigen Verfahrens zu groß sind.
+- **Umsetzungsstand.** Die SDK-Methode `searchModularPolynomialRecurrenceByInterpolation` delegiert die Feldrechnung, die Rekonstruktion mittels chinesischem Restsatz und die Überprüfung zurückgehaltener Werte an den Mathematikkern.
+- **Befund.** Aus unabhängigen Daten für acht Zeilen findet die Suche Ordnung sechs und Grad 147. Über 50 Primkörper rekonstruiert sie alle 1036 ganzzahligen Koeffizienten. An einer vorher festgelegten Breite von 2003 stimmen alle 14.360 Dezimalstellen mit der direkten Zählung überein.
+- **Folgerung.** Das Beispiel überschreitet die 1024 Spalten der bisherigen dichten Suche. Der Zahlvergleich und die symbolische Beweisführung lassen sich getrennt wiederholen. [Protokoll, Referenzsuche und Nachweise](shifted-strip-width/interpolation-study/README.md)
+
 ## Folgen und Formelfamilien mit OEIS und DLMF vergleichen
 
 - **Hypothese.** Eine im Index und Parameter polynomiale Rekurrenz kann neue Werte unterschiedlicher externer Familien mit identischem Suchverfahren exakt vorhersagen.

@@ -112,10 +112,10 @@ public final class RationalRecurrences {
     }
 
     /** Verify a complete observed equation, including zero leading coefficients. */
-    static boolean satisfies(Model model, int index, BigInteger parameter, List<ExactRational> row, Limits limits) {
+    static boolean satisfies(Model model, int index, BigInteger parameter, List<ExactRational> row) {
         if (row.size() != model.order() + 1 || (long) index + model.order() > Integer.MAX_VALUE)
             throw new IllegalArgumentException("invalid observed recurrence window");
-        var work = new RecurrenceWork(limits);
+        var work = model.predictionWork();
         try {
             work.check(parameter);
             checkTerms(row, work);
@@ -131,14 +131,14 @@ public final class RationalRecurrences {
         }
     }
 
-    static Prediction predict(Model model, int index, BigInteger parameter, List<ExactRational> window, Limits limits) {
+    static Prediction predict(Model model, int index, BigInteger parameter, List<ExactRational> window) {
         Objects.requireNonNull(parameter);
         Objects.requireNonNull(window);
         if (window.size() != model.order()) throw new IllegalArgumentException("expected one value per preceding lag");
         if ((long) index + model.order() > Integer.MAX_VALUE) {
             throw new IllegalArgumentException("predicted index exceeds the integer index range");
         }
-        var work = new RecurrenceWork(limits);
+        var work = model.predictionWork();
         try {
             work.check(parameter);
             work.charge(model.order());

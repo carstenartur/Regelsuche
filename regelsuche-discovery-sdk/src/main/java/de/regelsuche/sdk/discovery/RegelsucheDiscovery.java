@@ -80,6 +80,12 @@ public final class RegelsucheDiscovery {
         return ModularRecurrenceLift.search(maximumOrder, maximumDegree, holdout, images);
     }
 
+    /** Recover a recurrence from longer modular sequences using a polynomial interpolation basis. */
+    public static Optional<PolynomialRecurrences.Model> searchModularPolynomialRecurrenceByInterpolation(
+            int maximumOrder, int maximumDegree, int holdout, List<ModularRecurrenceLift.Image> images) {
+        return ModularRecurrenceLift.searchByInterpolation(maximumOrder, maximumDegree, holdout, images);
+    }
+
     /** Verify a factorization of a width recurrence as an identity at all positive widths. */
     public static boolean verifyRecurrenceFactors(List<List<BigInteger>> coefficients,
             List<RecurrenceFactorization.Factor> factors) {
