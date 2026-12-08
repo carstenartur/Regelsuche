@@ -1,0 +1,156 @@
+name: Compare generic discovery domain archives
+on:
+  push:
+    branches: ['qualify/749-generic-domain-replay']
+permissions:
+  contents: read
+concurrency:
+  group: generic-domain-749-qualification
+  cancel-in-progress: true
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      BASELINE: 1f25db249eabf36ff880089037759a0900156fca
+      CANDIDATE: 5418ead0381adb1f936a60dd0174b2c4b057587c
+      JDK_IMAGE: eclipse-temurin:25.0.5.1_2-jdk-noble@sha256:c7eef3dfeb81468533ea48c67bddaa8c7ca916454259e4d0d734d12bcff8e125
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.CANDIDATE }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Run the historical Gradle producer and pinned Python verifier
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/legacy
+          git worktree add --detach "$RUNNER_TEMP/baseline" "$BASELINE"
+          cd "$RUNNER_TEMP/baseline"
+          ./gradlew --no-daemon --no-configuration-cache --max-workers=2 :regelsuche-discovery:test --tests de.regelsuche.discovery.domain.DomainDiscoveryEvidenceTest
+          python3 -m venv "$RUNNER_TEMP/legacy-python"
+          "$RUNNER_TEMP/legacy-python/bin/pip" -q install jsonschema==4.25.1
+          "$RUNNER_TEMP/legacy-python/bin/python" scripts/verify-generic-discovery-domains.py
+          cp -a regelsuche-discovery/build/reports/domain-discovery "$GITHUB_WORKSPACE/evidence/legacy/files"
+      - name: Run the Maven checkout and two independent source archives
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$CANDIDATE"
+          flags=(-B -ntp -pl regelsuche-discovery -am -Dtest=DomainDiscoveryEvidenceTest -Dsurefire.failIfNoSpecifiedTests=false test)
+          for kind in checkout archive container; do
+            work="$GITHUB_WORKSPACE"
+            if [[ "$kind" != checkout ]]; then
+              work="$RUNNER_TEMP/source-$kind"
+              mkdir "$work"
+              git archive "$CANDIDATE" | tar -x -C "$work"
+              test ! -e "$work/.git"
+            fi
+            if [[ "$kind" == container ]]; then
+              docker pull "$JDK_IMAGE"
+              maven_home=$(dirname "$(dirname "$(readlink -f "$(command -v mvn)")")")
+              docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
+                --user "$(id -u):$(id -g)" --tmpfs /tmp:rw,exec,nosuid,size=1g -e HOME=/tmp \
+                -e MAVEN_OPTS=-Duser.home=/tmp -v "$maven_home:/opt/maven:ro" -v "$HOME/.m2/repository:/repo" \
+                -v "$work:/source" -w /source "$JDK_IMAGE" /opt/maven/bin/mvn -o -Dmaven.repo.local=/repo "${flags[@]}"
+            else
+              (cd "$work"; mvn "${flags[@]}")
+            fi
+            destination="$GITHUB_WORKSPACE/evidence/$kind"
+            mkdir -p "$destination"
+            cp -a "$work/regelsuche-discovery/target/reports/domain-discovery" "$destination/files"
+            cp "$work/regelsuche-discovery/target/surefire-reports/TEST-de.regelsuche.discovery.domain.DomainDiscoveryEvidenceTest.xml" "$destination/"
+          done
+      - name: Exercise both public compatibility commands and compare all original bytes
+        run: |
+          set -euo pipefail
+          ./gradlew --no-daemon --max-workers=2 verifyGenericDiscoveryDomainsEvidence
+          mkdir -p evidence/gradle evidence/wrapper-first evidence/wrapper-second
+          cp -a regelsuche-discovery/build/reports/domain-discovery evidence/gradle/files
+          cp regelsuche-discovery/build/test-results/verifyGenericDomainEvidence/TEST-de.regelsuche.discovery.domain.DomainDiscoveryEvidenceTest.xml evidence/gradle/
+          work="$RUNNER_TEMP/source-archive"
+          (cd "$work"; bash scripts/run-generic-discovery-domains-verification.sh -o)
+          cp -a "$work/build/reports/generic-discovery-domains-ci/first-run" evidence/wrapper-first/files
+          cp -a "$work/regelsuche-discovery/build/reports/domain-discovery" evidence/wrapper-second/files
+          cp "$work"/build/reports/generic-discovery-domains-ci/maven-*.log evidence/wrapper-second/
+          cp "$work/regelsuche-discovery/target/surefire-reports/TEST-de.regelsuche.discovery.domain.DomainDiscoveryEvidenceTest.xml" evidence/wrapper-second/
+          python3 - <<'PY'
+          from hashlib import sha256
+          from pathlib import Path
+          from xml.etree.ElementTree import parse
+          e=Path('evidence')
+          def hashes(p):
+              return {str(n.relative_to(p)):sha256(n.read_bytes()).hexdigest() for n in sorted(p.rglob('*')) if n.is_file()}
+          reference=hashes(e/'legacy/files')
+          assert set(reference)=={f'{domain}/{doc}.json' for domain in ['expression','sequence'] for doc in ['domain','report']}
+          for kind in ['checkout','archive','container','gradle','wrapper-first','wrapper-second']:
+              assert hashes(e/kind/'files')==reference,kind
+              if kind=='wrapper-first':continue
+              xml=parse(e/kind/'TEST-de.regelsuche.discovery.domain.DomainDiscoveryEvidenceTest.xml').getroot()
+              assert [int(xml.attrib[k]) for k in ['tests','failures','errors','skipped']]==[4,0,0,0],(kind,xml.attrib)
+          (e/'SHA256SUMS').write_text(''.join(f'{v}  {n}\n' for n,v in reference.items()))
+          PY
+          git rev-parse HEAD 'HEAD^{tree}' >evidence/source.txt
+          printf '%s\n' "$BASELINE" "$JDK_IMAGE" >evidence/baseline-and-image.txt
+      - name: Replay seven identical corruptions in the old and new verifier
+        run: |
+          set -euo pipefail
+          base="$RUNNER_TEMP/baseline"
+          bundle="$base/regelsuche-discovery/build/reports/domain-discovery"
+          for control in proof deterministic seed counts resources holdout rules; do
+            dest="$GITHUB_WORKSPACE/evidence/negative/$control"
+            mkdir -p "$dest"
+            cp -a evidence/legacy/files/. "$bundle/"
+            python3 - "$bundle" "$control" "$dest" <<'PY'
+          import json,sys
+          from pathlib import Path
+          root,ctrl,out=Path(sys.argv[1]),sys.argv[2],Path(sys.argv[3])
+          domain='expression' if ctrl in ('counts','resources','rules') else 'sequence'
+          filename=domain+('/domain.json' if ctrl=='deterministic' else '/report.json')
+          path=root/filename
+          doc=json.loads(path.read_text())
+          if ctrl=='proof':doc['proofStatus']='CONFIRMED'
+          if ctrl=='deterministic':doc['deterministic']=False
+          if ctrl=='seed':doc['seed']['domainId']='expression-rewrite'
+          if ctrl=='counts':doc['summary']['exploredStates']+=1
+          if ctrl=='resources':doc['resources'][0]['remaining']+=1
+          if ctrl in ('holdout','rules'):
+              key,value=('holdoutTerms','[25,37]') if ctrl=='holdout' else ('ruleCount','0')
+              next(p for p in doc['domainEvidence']['properties'] if p['key']==key)['value']=value
+          data=json.dumps(doc,ensure_ascii=False,separators=(',',':'))
+          path.write_text(data);(out/'changed.json').write_text(data);(out/'path.txt').write_text(filename+'\n')
+          PY
+            if (cd "$base"; "$RUNNER_TEMP/legacy-python/bin/python" scripts/verify-generic-discovery-domains.py) >"$dest/legacy.log" 2>&1; then exit 1; fi
+            if mvn -o -q -ntp -pl regelsuche-discovery -am -Dtest=DomainDiscoveryEvidenceTest -Dsurefire.failIfNoSpecifiedTests=false \
+                "-Dregelsuche.genericDomains.compareArchive=$bundle" test >"$dest/maven.log" 2>&1; then exit 1; fi
+            cp "regelsuche-discovery/target/surefire-reports/TEST-de.regelsuche.discovery.domain.DomainDiscoveryEvidenceTest.xml" "$dest/"
+            python3 - "$dest" "$control" <<'PY'
+          import sys
+          from pathlib import Path
+          from xml.etree.ElementTree import parse
+          dest,control=Path(sys.argv[1]),sys.argv[2]
+          reasons={'proof':('sequence report:', 'jsonschema.exceptions.ValidationError'),'deterministic':('sequence descriptor:', 'jsonschema.exceptions.ValidationError'),
+            'seed':('sequence seed','descriptor/seed domain mismatch'),'counts':('explored states','explored-state summary drift'),
+            'resources':('resource balance','resource ledger does not balance'),'holdout':('sequence holdout','holdout-term drift'),
+            'rules':('no expression rules','expression evidence retained no rules')}
+          xml=parse(next(dest.glob('TEST-*.xml'))).getroot()
+          assert [int(xml.attrib[k]) for k in ['tests','failures','errors','skipped']]==[4,1,0,0],xml.attrib
+          case=xml.find('testcase[failure]')
+          assert case.get('name')=='writesCanonicalEvidenceForExpressionAndSecondDomain'
+          assert reasons[control][0] in case.find('failure').get('message')
+          assert reasons[control][1] in (dest/'legacy.log').read_text()
+          PY
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: generic-domain-archive-parity
+          path: evidence/
+          if-no-files-found: error
