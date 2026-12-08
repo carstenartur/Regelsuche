@@ -3,5 +3,7 @@ package de.regelsuche.validation;
 public enum RewriteValidationStatus {
     VALIDATED,
     REJECTED,
-    UNKNOWN
+    UNKNOWN,
+    SAMPLE_AGREEMENT,
+    SAMPLE_DISAGREEMENT
 }
