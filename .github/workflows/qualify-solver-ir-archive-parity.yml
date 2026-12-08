@@ -10,7 +10,7 @@ jobs:
     timeout-minutes: 50
     env:
       BASELINE: d4525b9ced592740468498b607736e90e36ab897
-      CANDIDATE: f7815f1ebd487bbfa5790a269a21d1e402454de8
+      CANDIDATE: 12b852c832f2bfcf46b407ef1b5fad64c70c2abd
       JDK_IMAGE: eclipse-temurin:25.0.5.1_2-jdk-noble@sha256:c7eef3dfeb81468533ea48c67bddaa8c7ca916454259e4d0d734d12bcff8e125
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -84,6 +84,30 @@ jobs:
           PY
           git rev-parse HEAD HEAD^{tree} | tee evidence/candidate-revision-and-tree.txt
           printf '%s\n' "$BASELINE" "$JDK_IMAGE" >evidence/baseline-and-offline-image.txt
+      - name: Verify both compatibility entry points on the final source
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./gradlew --no-daemon --max-workers=2 verifySolverIrEvidence
+          module=regelsuche-solver-ir
+          mkdir -p evidence/final-gradle evidence/final-wrapper
+          cp -a "$module/build/reports/solver-ir" evidence/final-gradle/files
+          cp "$module/build/test-results/test/"TEST-de.regelsuche.solver.ir.SolverIr{MavenEvidenceTest,PublicationIT}.xml evidence/final-gradle/
+          work="$RUNNER_TEMP/source-archive"
+          (cd "$work"; bash scripts/run-solver-ir-verification.sh -Dtest=SolverIrMavenEvidenceTest -Dsurefire.failIfNoSpecifiedTests=false)
+          cp -a "$work/$module/build/reports/solver-ir" evidence/final-wrapper/files
+          cp "$work/build/logs/solver-ir-validation.log" evidence/final-wrapper/
+          cp "$work/$module/target/failsafe-reports/TEST-de.regelsuche.solver.ir.SolverIrPublicationIT.xml" evidence/final-wrapper/
+          diff -r evidence/gradle evidence/final-gradle/files
+          diff -r evidence/gradle evidence/final-wrapper/files
+          python3 - <<'PYXML'
+          from pathlib import Path
+          from xml.etree.ElementTree import parse
+          for p in Path('evidence').glob('final-*/*.xml'):
+              root=parse(p).getroot()
+              expected=2 if 'PublicationIT' in p.name else 3
+              assert [int(root.attrib[k]) for k in ('tests','failures','errors','skipped')]==[expected,0,0,0], (p,root.attrib)
+          PYXML
       - name: Reject the same tampered evidence in the original verifier and Maven replay
         shell: bash
         run: |
