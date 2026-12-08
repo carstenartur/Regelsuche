@@ -1012,21 +1012,40 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with: { fetch-depth: 0 }
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
-        with: { distribution: temurin, java-version: '25', verify-signature: true, problem-matcher: true }
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
-        with: { cache-cleanup: on-success }
-      - name: Compare two complete clean source runs with offline OCI content-ID replay
-        env:
-          REGELSUCHE_RUN_SCALAR_DIAGNOSTICS: '1'
-        run: scripts/reproduce-native-scalar-saturation.sh build/scalar-reproduction --with-container
-      - name: Retain all canonical outputs and partial logs on failure
+        with: { distribution: temurin, java-version: '25', verify-signature: true, problem-matcher: true, cache: maven }
+      - name: Check the reference transport and reproduce the scalar panel from clean sources
+        run: >-
+          mvn --batch-mode --no-transfer-progress --fail-at-end -pl regelsuche-benchmarks,regelsuche-release -am
+          -Pnative-scalar-reproduction -Dtest=NativeScalarReferenceTransportTest,NativeScalarWorkerTransferTest
+          -Dsurefire.failIfNoSpecifiedTests=false verify
+      - name: Retain the canonical evidence, diagnostics and partial logs
         if: ${{ always() && !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: native-scalar-reproduction
-          path: build/scalar-reproduction/**
+          path: regelsuche-release/target/reports/native-scalar-reproduction/**
+          if-no-files-found: error
+      - name: Retain the scalar integration test result
+        if: ${{ always() && !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: native-scalar-failsafe
+          path: regelsuche-release/target/failsafe-reports/TEST-de.regelsuche.release.NativeScalarReproductionIT.xml
+          if-no-files-found: error
+      - name: Retain the transport test results
+        if: ${{ always() && !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: native-scalar-transport
+          path: regelsuche-benchmarks/target/surefire-reports/TEST-de.regelsuche.benchmarks.NativeScalarReferenceTransportTest.xml
+          if-no-files-found: error
+      - name: Retain the worker byte and digest test results
+        if: ${{ always() && !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: native-scalar-worker-transfer
+          path: regelsuche-release/target/surefire-reports/TEST-de.regelsuche.release.NativeScalarWorkerTransferTest.xml
           if-no-files-found: error
 
   verification:

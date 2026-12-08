@@ -1,0 +1,24 @@
+FROM eclipse-temurin:25.0.5.1_2-jdk-noble@sha256:c7eef3dfeb81468533ea48c67bddaa8c7ca916454259e4d0d734d12bcff8e125 AS jdk
+FROM python:3.12.12-slim-bookworm@sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c AS runtime
+COPY --from=jdk /opt/java/openjdk /opt/java/openjdk
+ENV JAVA_HOME=/opt/java/openjdk
+ENV PATH="${JAVA_HOME}/bin:${PATH}"
+COPY requirements.txt /tmp/requirements.txt
+RUN python -m pip install --disable-pip-version-check --no-cache-dir --no-deps --require-hashes -r /tmp/requirements.txt
+
+FROM runtime AS build
+WORKDIR /source
+COPY maven /opt/maven
+ADD source.tar .
+ARG SCALAR_REVISION
+ENV REGELSUCHE_PREPARATION_REVISION=${SCALAR_REVISION}
+RUN /bin/sh /opt/maven/bin/mvn -B -ntp -pl regelsuche-benchmarks -am -DskipTests package \
+    org.apache.maven.plugins:maven-dependency-plugin:3.8.1:copy-dependencies \
+    -DincludeScope=runtime -DoutputDirectory=target/scalar-libs
+
+FROM runtime
+WORKDIR /scalar
+COPY --from=build /source/regelsuche-benchmarks/target/classes /scalar/classes
+COPY --from=build /source/regelsuche-benchmarks/target/scalar-libs /scalar/lib
+COPY --from=build /source/scripts/sympy_rule_reference /scalar/reference
+CMD ["sleep", "infinity"]

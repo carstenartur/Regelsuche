@@ -27,7 +27,7 @@ for name in first second; do
 done
 if [[ "$mode" == "--with-container" ]]; then
     image_name="regelsuche-native-scalar:${revision:0:16}"
-    docker build -f "$source_area/first/Dockerfile.comparative-benchmarks" --build-arg "REGELSUCHE_PREPARATION_REVISION=$revision" \
+    docker build --target scalar-compatibility -f "$source_area/first/Dockerfile.comparative-benchmarks" --build-arg "REGELSUCHE_PREPARATION_REVISION=$revision" \
         -t "$image_name" "$source_area/first" > "$output/container-build.log" 2>&1
     image_id=$(docker image inspect --format '{{.Id}}' "$image_name")
     [[ "$image_id" =~ ^sha256:[0-9a-f]{64}$ ]]
