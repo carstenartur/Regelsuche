@@ -33,7 +33,19 @@ import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 class DepthSchedulingStudyTest {
     private record Case(String id, String source, SearchProblem.SearchTarget target, SearchHeuristic limits,
                         List<RewriteRule> rules, int candidates) { }
-    private record Result(boolean reached, int visited, int depth, long cpu) { }
+    private record Result(boolean reached, int visited, int depth, long cpu,
+                          BestFirstSearchStrategy.GoalMetrics search, long successorCacheHits,
+                          int replaySteps, long replayCandidates, long replayCpu, long endToEndCpu,
+                          long endToEndWall, long allocatedBytes) {
+        String workColumns() {
+            return String.join("\t", Integer.toString(search.expandedStates()),
+                    Integer.toString(search.generatedTransformations()), Integer.toString(search.enqueuedStates()),
+                    Integer.toString(search.duplicatePrunes()), Long.toString(successorCacheHits),
+                    Integer.toString(replaySteps), Long.toString(replayCandidates),
+                    Long.toString(replayCpu), Long.toString(endToEndCpu),
+                    Long.toString(endToEndWall), Long.toString(allocatedBytes));
+        }
+    }
 
     private enum Schedule {
         SYNTAX_CONTROL, DEPTH_SCHEDULED, PROFILE_CONTROL;
@@ -52,8 +64,15 @@ class DepthSchedulingStudyTest {
     void reachesTheDeepDistributiveFormWithoutGivingTheTargetToTheController() {
         var sample = positions("expand", 6, "a%d*(x+y)", "a%d*x+a%d*y", Set.of("ast_distribute_left_add"));
         var timer = ManagementFactory.getThreadMXBean();
-        assertFalse(run(sample, Schedule.SYNTAX_CONTROL, true, timer).reached());
-        assertTrue(run(sample, Schedule.DEPTH_SCHEDULED, true, timer).reached());
+        var control = run(sample, Schedule.SYNTAX_CONTROL, true, timer);
+        var scheduled = run(sample, Schedule.DEPTH_SCHEDULED, true, timer);
+        assertFalse(control.reached());
+        assertEquals(0, control.replaySteps());
+        assertEquals(0L, control.replayCandidates());
+        assertTrue(scheduled.reached());
+        assertEquals(6, scheduled.replaySteps());
+        assertTrue(scheduled.replayCandidates() >= scheduled.replaySteps());
+        assertTrue(scheduled.search().generatedTransformations() >= scheduled.search().enqueuedStates());
         assertEquals(SearchProfile.QUOTIENT_DISCOVERY.heuristic(), SearchProfile.DEPTH_SCHEDULED_QUOTIENT.heuristic());
     }
 
@@ -66,7 +85,13 @@ class DepthSchedulingStudyTest {
         var output = Path.of(System.getProperty("depthSchedulingOutput")).toAbsolutePath();
         Files.createDirectories(output.getParent());
         try (var out = Files.newBufferedWriter(output, StandardCharsets.UTF_8)) {
-            out.write("case\tschedule\trepetition\treached\tmax_depth\tvisited\tcpu_ns\n");
+            out.write("case\tschedule\trepetition\treached\tmax_depth\tvisited\tcpu_ns");
+            if (Boolean.getBoolean("depthSchedulingWork")) {
+                out.write("\texpanded\tgenerated\tenqueued\tduplicate_prunes\tsuccessor_cache_hits"
+                        + "\treplay_steps\treplay_candidates\treplay_cpu_ns\tend_to_end_cpu_ns"
+                        + "\tend_to_end_wall_ns\tthread_allocated_bytes");
+            }
+            out.newLine();
             for (var sample : historical()) compare(sample, false, timer, out);
             var cases = new ArrayList<Case>();
             for (int n = 4; n <= 7; n++) {
@@ -111,36 +136,66 @@ class DepthSchedulingStudyTest {
                 if (pair < 0) continue;
                 out.write(String.join("\t", (blind ? "blind-" : "") + sample.id, schedule.name(),
                         Integer.toString(pair), Boolean.toString(result.reached), Integer.toString(result.depth),
-                        Integer.toString(result.visited), Long.toString(result.cpu)) + "\n");
+                        Integer.toString(result.visited), Long.toString(result.cpu)));
+                if (Boolean.getBoolean("depthSchedulingWork")) out.write("\t" + result.workColumns());
+                out.newLine();
             }
         }
     }
 
     private static Result run(Case sample, Schedule schedule, boolean blind, ThreadMXBean timer) {
+        long allocationStart = allocatedBytes(timer);
+        long wallStart = System.nanoTime();
+        long setupStart = timer.getCurrentThreadCpuTime();
         var engine = AstRewriteTransformationEngines.production(sample.rules, 128, sample.candidates);
         var problem = new SearchProblem(sample.source, engine, new ExpressionScorer(),
                 new ExpressionCanonicalizer(), sample.limits);
         if (!blind) problem = problem.withTarget(sample.target);
         var solver = schedule.strategy();
         long start = timer.getCurrentThreadCpuTime();
-        var diagnostics = solver.searchWithDiagnostics(problem);
+        var execution = solver.searchWithExecutionDiagnostics(problem);
+        var diagnostics = execution.search();
         var result = diagnostics.states();
         long cpu = timer.getCurrentThreadCpuTime() - start;
         assertTrue(result.size() <= sample.limits.maxVisitedExpressions());
         var state = blind ? result.stream().filter(candidate -> candidate.expression().equals(sample.target.targetExpression()))
                 .findFirst().orElse(null) : diagnostics.reachedState();
-        if (state != null) replay(sample, state);
+        long replayCpu = 0;
+        long replayCandidates = 0;
+        if (state != null) {
+            long replayStart = timer.getCurrentThreadCpuTime();
+            replayCandidates = replay(sample, state);
+            replayCpu = timer.getCurrentThreadCpuTime() - replayStart;
+        }
         int maxDepth = result.stream().mapToInt(SearchState::depth).max().orElseThrow();
-        return new Result(state != null, result.size(), maxDepth, cpu);
+        long endToEndCpu = timer.getCurrentThreadCpuTime() - setupStart;
+        long endToEndWall = System.nanoTime() - wallStart;
+        long allocationEnd = allocatedBytes(timer);
+        return new Result(state != null, result.size(), maxDepth, cpu, diagnostics.metrics(),
+                execution.quotient().successorCacheHits(), state == null ? 0 : state.depth(), replayCandidates,
+                replayCpu, endToEndCpu, endToEndWall,
+                allocationStart < 0 || allocationEnd < 0 ? -1 : allocationEnd - allocationStart);
     }
 
-    private static void replay(Case sample, SearchState state) {
+    private static long allocatedBytes(ThreadMXBean timer) {
+        if (timer instanceof com.sun.management.ThreadMXBean allocations
+                && allocations.isThreadAllocatedMemorySupported() && allocations.isThreadAllocatedMemoryEnabled()) {
+            return allocations.getCurrentThreadAllocatedBytes();
+        }
+        return -1;
+    }
+
+    private static long replay(Case sample, SearchState state) {
+        long candidates = 0;
         var ref = AstRewriteTransformationEngines.reference(sample.rules, 128, sample.candidates);
         for (int i = 0; i < state.depth(); i++) {
             var move = state.transformations().get(i);
             assertEquals(state.path().get(i+1), move.transformedExpression());
-            assertTrue(ref.transform(state.path().get(i)).contains(move));
+            var alternatives = ref.transform(state.path().get(i));
+            candidates += alternatives.size();
+            assertTrue(alternatives.contains(move));
         }
+        return candidates;
     }
 
     private static Case positions(String family, int n, String from, String to, Set<String> ids) {
