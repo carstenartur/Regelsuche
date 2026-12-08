@@ -1,5 +1,6 @@
 package de.regelsuche.solver.portfolio;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -625,7 +626,7 @@ class Z3EqualityProofReplayTest {
                 proof.replace("farkas 1 -1 1", "farkas 0 -1 1"),
                 proof.replace("farkas 1 -1 1", "farkas 1 -1"),
                 proof.replace("farkas 1 -1 1", "farkas 1 -1 1 1"),
-                proof.replace("arith farkas 1 -1 1", "arith"),
+                proof.replace("arith farkas 1 -1 1", "arith farkas"),
                 proof.replace("arith farkas", "other farkas"),
                 proof.replace("@x43 @x49 @x34", "@x43 @x49 @x43"),
                 proof.replace("@x34 false", "@x34 true"))) {
@@ -636,6 +637,38 @@ class Z3EqualityProofReplayTest {
             + "(asserted (<= y z)) (asserted (not (< x z))) (asserted (<= x y)) false)");
         assertFalse(Z3EqualityProofReplay.verifies(farkasStatement(strict), nonStrictOnly));
         assertFalse(Z3EqualityProofReplay.verifies(farkasStatement(strict), proof));
+    }
+
+    @Test
+    void checksNativeUnweightedArithmeticByDerivingAUnitWeightContradiction() {
+        // Z3 4.13.3.0, real x and y, proof production enabled, logic ALL.
+        String proof = """
+            ((set-logic ALL)
+            (proof
+            (let (($x44 (>= y 0.0)))
+            (let ((@x43 (rewrite (= (<= 0.0 y) $x44))))
+            ((_ th-lemma arith) (mp (asserted (<= 0.0 y)) @x43 $x44) (asserted (not (<= x 1.0))) (asserted (<= (+ x y) 0.0)) false)))))
+            """;
+        var relation = SolverIr.Relation.LESS_OR_EQUAL;
+        for (String bound : List.of("1", "0", "-1")) {
+            var proposition = farkasStatement(statement("x", bound, "x+y = 0", "0 = y"), relation);
+            String candidate = proof.replace("x 1.0", "x " + bound + ".0");
+            // Negative constant for 1, zero with a strict premise for 0, satisfiable for -1.
+            assertEquals(!bound.equals("-1"), Z3EqualityProofReplay.verifies(proposition, candidate));
+        }
+        var valid = farkasStatement(statement("x", "1", "x+y = 0", "0 = y"), relation);
+        for (String altered : List.of(
+                proof.replace("(_ th-lemma arith)", "(_ th-lemma other)"),
+                proof.replace("(_ th-lemma arith)", "(_ th-lemma arith farkas)"),
+                proof.replace(" (asserted (<= (+ x y) 0.0))", ""),
+                proof.replace("(asserted (not (<= x 1.0)))", "(asserted (<= x 1.0))"))) {
+            assertFalse(Z3EqualityProofReplay.verifies(valid, altered));
+        }
+        // This implication holds but the unit combination leaves a variable in the sum.
+        var scaled = farkasStatement(statement("x", "1", "2*x+y = 0", "0 = y"), relation);
+        assertFalse(Z3EqualityProofReplay.verifies(scaled, proof.replace("(+ x y)", "(+ (* 2.0 x) y)")));
+        var strictGoal = farkasStatement(statement("x", "0", "x+y = 0", "0 = y"), SolverIr.Relation.LESS_THAN);
+        assertFalse(Z3EqualityProofReplay.verifies(strictGoal, proof.replace("(<= x 1.0)", "(< x 0.0)")));
     }
 
     @Test
