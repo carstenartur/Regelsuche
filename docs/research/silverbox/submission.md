@@ -18,7 +18,7 @@ The Regelsuche discovery SDK selects and refits a polynomial feedback model on t
 
 The [recorded qualification](https://github.com/carstenartur/Regelsuche/actions/runs/48171529218/job/147850487804) reproduced RMSE values of 0.246541318532729, 0.326364950644111 and 0.251528075848501 mV. Its linear control scored 6.973, 14.389 and 6.630 mV. Both training times exclude Maven startup, data preparation and test simulation.
 
-The organizer also requests a contact email and states that submitted details may be published after review. The address is supplied directly on the form by the submitter. The result is subject to curation. [Submission form](https://forms.gle/1FNGkpZ5X7kf6ibw7) · [Results reporting](https://www.nonlinearbenchmark.org/results-reporting)
+Carsten Hammer submitted the three rounded scores on 8 December 2026. The organizer’s form confirmed receipt and placed the entry under review for possible publication. A [second run on a fresh worker](https://github.com/carstenartur/Regelsuche/actions/runs/48171959893/job/147851966422) reproduced the reported scores. [Submission form](https://forms.gle/1FNGkpZ5X7kf6ibw7) · [Results reporting](https://www.nonlinearbenchmark.org/results-reporting)
 
 ## Reproduce the values on the form
 
