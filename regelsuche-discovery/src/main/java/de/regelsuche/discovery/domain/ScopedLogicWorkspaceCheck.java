@@ -3,6 +3,7 @@ package de.regelsuche.discovery.domain;
 import de.regelsuche.discovery.domain.DiscoveryDomain.CounterexampleResult;
 import de.regelsuche.discovery.domain.DiscoveryDomain.CounterexampleStatus;
 import de.regelsuche.discovery.domain.DiscoveryDomain.Evaluation;
+import de.regelsuche.discovery.domain.DiscoveryDomain.ObjectiveAssessment;
 import de.regelsuche.discovery.domain.DiscoveryDomain.Successor;
 import de.regelsuche.discovery.domain.DomainDiscoveryEvidence.CandidateAttempt;
 import de.regelsuche.discovery.domain.DomainDiscoveryEvidence.StateTrace;
@@ -89,7 +90,8 @@ public final class ScopedLogicWorkspaceCheck {
         var initial = domain.generator().generate(evidence.seed()).getFirst();
         var codec = domain.stateCodec();
         String initialHash = codec.contentHash(initial);
-        boolean matchesInitial = evidence.states().stream().anyMatch(row -> row.depth() == 0 && !row.candidateReady()
+        var initialObjective = domain.objective().assess(initial);
+        boolean matchesInitial = evidence.states().stream().anyMatch(row -> row.depth() == 0 && matchesObjective(row, initialObjective)
             && row.parentStateHash().isEmpty() && row.actionId().isEmpty() && row.stateHash().equals(initialHash)
             && row.canonicalState().equals(codec.canonicalForm(initial)));
         if (!matchesInitial) throw new IllegalArgumentException("retained initial state differs from the scoped seed");
@@ -109,7 +111,8 @@ public final class ScopedLogicWorkspaceCheck {
             String initialHash, Successor<State> proposal) {
         String stateHash = domain.stateCodec().contentHash(proposal.state());
         String canonicalState = domain.stateCodec().canonicalForm(proposal.state());
-        var retained = evidence.states().stream().filter(row -> row.depth() == 1 && row.candidateReady()
+        var objective = domain.objective().assess(proposal.state());
+        var retained = evidence.states().stream().filter(row -> row.depth() == 1 && matchesObjective(row, objective)
             && row.stateHash().equals(stateHash) && row.canonicalState().equals(canonicalState)
             && row.parentStateHash().equals(initialHash) && row.actionId().equals(proposal.actionId())).findFirst()
             .orElseThrow(() -> new IllegalArgumentException("retained scoped candidate state differs from reconstructed proposal"));
@@ -119,6 +122,11 @@ public final class ScopedLogicWorkspaceCheck {
             && edge.assumptions().equals(proposal.assumptions()));
         if (!accepted) throw new IllegalArgumentException("scoped candidate has no matching retained transition");
         return retained;
+    }
+
+    private static boolean matchesObjective(StateTrace trace, ObjectiveAssessment objective) {
+        return trace.objectiveScore() == objective.score() && trace.candidateReady() == objective.candidateReady()
+            && trace.objectiveMetrics().equals(objective.metrics());
     }
 
     private static RetainedWitness witness(CandidateAttempt attempt, CounterexampleResult result) {
