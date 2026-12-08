@@ -9,13 +9,13 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     env:
-      CANDIDATE: 2059efa0aff870950c2f880a11c81e56c8f51243
-      EXPECTED_TREE: aa63a353fa7e4690dfcd771b96ae326186f50682
+      CANDIDATE: 00b41590f4a6609b6900e48cf92df81a471b4914
+      EXPECTED_TREE: 332d7849817908abb346a0099dd255402848703b
       DOCKER_BUILDKIT: '0'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 2059efa0aff870950c2f880a11c81e56c8f51243
+          ref: 00b41590f4a6609b6900e48cf92df81a471b4914
           persist-credentials: false
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with:
