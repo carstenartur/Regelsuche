@@ -105,6 +105,8 @@ final class GenericDomainArchiveVerifier {
         } else {
             assertEquals("integer-sequence-finite-difference", descriptor.required("domainId").asText());
             assertEquals("FINITE_DIFFERENCE_WITNESS", certificate);
+            assertEquals("finite-difference-sequence-evidence/v1", report.required("domainEvidence").required("type").asText(),
+                "sequence evidence type");
             assertEquals("2", properties.get("differenceOrder"));
             assertEquals("[25,36]", properties.get("holdoutTerms"), "sequence holdout");
         }

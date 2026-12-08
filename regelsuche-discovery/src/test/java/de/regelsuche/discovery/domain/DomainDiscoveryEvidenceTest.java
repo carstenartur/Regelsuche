@@ -1,8 +1,8 @@
 package de.regelsuche.discovery.domain;
 
 import static java.nio.file.LinkOption.NOFOLLOW_LINKS;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.regelsuche.discovery.domain.DiscoveryDomain.DiscoveryBudget;
 import de.regelsuche.discovery.domain.DiscoveryDomain.DiscoverySeed;
@@ -67,6 +67,9 @@ class DomainDiscoveryEvidenceTest {
         var verifier = new GenericDomainArchiveVerifier();
         rejects(verifier, "sequence/report.json",
             report -> ((ObjectNode) report.required("seed")).put("domainId", "expression-rewrite"), "sequence seed");
+        rejects(verifier, "sequence/report.json",
+            report -> ((ObjectNode) report.required("domainEvidence")).put("type", "different-sequence-evidence/v1"),
+            "sequence evidence type");
         rejects(verifier, "expression/report.json",
             report -> ((ObjectNode) report.required("summary")).put("exploredStates", 999), "explored states");
         rejects(verifier, "expression/report.json", report -> {
@@ -145,7 +148,6 @@ class DomainDiscoveryEvidenceTest {
             expressionDomain.descriptor().toCanonicalJson());
         write(root.resolve("sequence/domain.json"),
             sequenceDomain.descriptor().toCanonicalJson());
-
     }
 
     private static void write(Path path, String content) throws Exception {
