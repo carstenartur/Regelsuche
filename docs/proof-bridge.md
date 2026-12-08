@@ -126,6 +126,10 @@ For real orders, `>=` and `>` are parsed in reversed `<=` and `<`
 orientation respectively; strictness remains part of the operator. Normalization
 checks the exact directed polynomial difference up to a strictly positive
 rational scalar, never a negative or zero scalar, and preserves strictness.
+An explicit order-to-Boolean rewrite is also checked when the directed
+polynomial difference is provably a signed constant or exactly zero. Zero
+satisfies only the non-strict order; an unknown or variable-dependent sign
+is not admitted. The same polynomial backend and work limits apply.
 All four order relations are accepted through the typed IR with the same exact
 asserted-leaf and dependency checks as equality premises. Strict order and the
 negation of the reversed non-strict order (and conversely) are checked as
