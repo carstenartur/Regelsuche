@@ -136,15 +136,10 @@ def verifyStaticReferencePage = tasks.register('verifyStaticReferencePage') {
     description = 'Runs the checkout-owned Java/JUnit static reference-page contract.'
 }
 
-def verifySolverIrEvidence = tasks.register('verifySolverIrEvidence', Exec) {
+def verifySolverIrEvidence = tasks.register('verifySolverIrEvidence') {
     group = 'verification'
-    description = 'Verifies canonical solver-IR schemas, hashes and backend outcomes.'
-    dependsOn prepareVerificationEnvironment, ':regelsuche-solver-ir:writeSolverIrExample'
-    workingDir rootDir
-    inputs.file('scripts/verify-solver-ir-evidence.py')
-    doFirst {
-        commandLine verificationPythonFile.get().absolutePath, 'scripts/verify-solver-ir-evidence.py'
-    }
+    description = 'Replays the published Solver IR archive with the Maven-owned JUnit contracts.'
+    dependsOn ':regelsuche-solver-ir:verifySolverIrArchive'
 }
 
 def verifyGenericDiscoveryDomainsEvidence = tasks.register('verifyGenericDiscoveryDomainsEvidence', Exec) {

@@ -1,9 +1,14 @@
 package de.regelsuche.didactic;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.regelsuche.equivalence.EquivalenceService;
+import de.regelsuche.equivalence.SymPyEquivalenceService;
+import de.regelsuche.validation.OracleValidator.OracleValidationStatus;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.jupiter.api.Test;
 
 class StudentStepValidatorTest {
@@ -37,13 +42,33 @@ class StudentStepValidatorTest {
     void studentStepValidationAcceptsEquivalentStep() {
         // (x + 0) is equivalent to x; the validator must accept it.
         StudentStepValidator validator =
-            new StudentStepValidator(new FixedEquivalence(true));
+            new StudentStepValidator(new SymPyEquivalenceService());
 
         StudentStepValidator.Result result =
             validator.validate("x + 0", "x");
 
         assertTrue(result.correct(), "equivalent step must be accepted");
         assertTrue(result.misconception().isEmpty());
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void aBooleanBackendCannotDecideAnUnsupportedStep(boolean answer) {
+        var validator = new StudentStepValidator(new FixedEquivalence(answer));
+        var result = validator.validate("sin(x)", "cos(x)");
+        assertFalse(result.decided());
+        assertEquals(OracleValidationStatus.UNAVAILABLE, result.evidence().status());
+        assertTrue(result.misconception().isEmpty());
+    }
+
+    @Test
+    void samplesCannotAssignAMisconceptionToAnUndefinedOrUnsupportedStep() {
+        var validator = new StudentStepValidator(new SymPyEquivalenceService());
+        for (String before : java.util.List.of("(a + b) / 0", "(sin(a) + b) / b")) {
+            var result = validator.validate(before, before.contains("sin") ? "sin(a)" : "a");
+            assertFalse(result.decided());
+            assertTrue(result.misconception().isEmpty());
+        }
     }
 
     @Test

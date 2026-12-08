@@ -3,6 +3,7 @@ package de.regelsuche.didactic.analytics;
 import de.regelsuche.didactic.DifficultyLevel;
 import de.regelsuche.didactic.HintGenerator;
 import de.regelsuche.didactic.PedagogyProfile;
+import de.regelsuche.validation.OracleValidator.OracleValidationStatus;
 import java.time.Instant;
 import java.util.Objects;
 import java.util.Optional;
@@ -33,7 +34,8 @@ public record DidacticEvent(
     Optional<Boolean> correct,
     Optional<Boolean> didacticallyAppropriate,
     Optional<String> misconceptionId,
-    Optional<HintGenerator.Strength> hintStrength
+    Optional<HintGenerator.Strength> hintStrength,
+    Optional<OracleValidationStatus> evidenceStatus
 ) {
 
     /** Kind of a single observation. */
@@ -49,9 +51,19 @@ public record DidacticEvent(
         Objects.requireNonNull(didacticallyAppropriate, "didacticallyAppropriate");
         Objects.requireNonNull(misconceptionId, "misconceptionId");
         Objects.requireNonNull(hintStrength, "hintStrength");
+        Objects.requireNonNull(evidenceStatus, "evidenceStatus");
     }
 
-    /** Construct a STEP_CHECK event. */
+    /** Historical event shape. The original assessment is retained without certified evidence. */
+    public DidacticEvent(Kind kind, Instant timestamp, Optional<String> pathId, Optional<DifficultyLevel> difficulty,
+                         Optional<PedagogyProfile> pedagogyProfile, Optional<Boolean> correct,
+                         Optional<Boolean> didacticallyAppropriate, Optional<String> misconceptionId,
+                         Optional<HintGenerator.Strength> hintStrength) {
+        this(kind, timestamp, pathId, difficulty, pedagogyProfile, correct, didacticallyAppropriate, misconceptionId,
+            hintStrength, Optional.empty());
+    }
+
+    /** Records a legacy boolean assessment without attaching a mathematical verdict to it. */
     public static DidacticEvent stepCheck(
         Instant at,
         DifficultyLevel difficulty,
@@ -70,6 +82,20 @@ public record DidacticEvent(
             Optional.ofNullable(misconceptionId),
             Optional.empty()
         );
+    }
+
+    /** Record the actual evidence class of a new student assessment. */
+    public static DidacticEvent stepCheck(Instant at, DifficultyLevel difficulty, OracleValidationStatus evidence,
+                                         boolean appropriate, String misconceptionId) {
+        Optional<Boolean> correct = switch (evidence) {
+            case AGREE -> Optional.of(true);
+            case DISAGREE -> Optional.of(false);
+            default -> Optional.empty();
+        };
+        return new DidacticEvent(Kind.STEP_CHECK, at, Optional.empty(), Optional.ofNullable(difficulty),
+            Optional.empty(), correct, correct.map(confirmed -> confirmed && appropriate),
+            evidence == OracleValidationStatus.DISAGREE ? Optional.ofNullable(misconceptionId) : Optional.empty(),
+            Optional.empty(), Optional.of(evidence));
     }
 
     /** Construct a HINT event. */

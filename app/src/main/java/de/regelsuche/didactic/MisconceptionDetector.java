@@ -6,9 +6,11 @@ import de.regelsuche.ast.Expr;
 import de.regelsuche.ast.NumberExpr;
 import de.regelsuche.ast.VariableExpr;
 import de.regelsuche.equivalence.EquivalenceService;
+import de.regelsuche.equivalence.SymPyEquivalenceService;
 import de.regelsuche.input.InputRequest;
 import de.regelsuche.input.InputType;
 import de.regelsuche.parse.ExpressionParser;
+import de.regelsuche.validation.OracleValidator.OracleValidationStatus;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -21,12 +23,8 @@ import java.util.Optional;
  * the first matching {@link MisconceptionRule}, or {@link Optional#empty()}
  * if no known misconception fires.</p>
  *
- * <p>Detection is purely <em>structural</em>: we parse both sides and look
- * for known wrong-shape patterns. If an {@link EquivalenceService} is
- * supplied, the detector additionally insists that the step is actually
- * non-equivalent before reporting a misconception — so a coincidentally
- * correct cancellation (e.g. {@code (a*b)/b → a} with a clean factor)
- * does not get flagged as the false-cancellation misconception.</p>
+ * <p>A structural match becomes a diagnosis only after the evidence establishes
+ * non-equivalence. Numeric samples and an unsupported backend leave it open.</p>
  */
 public final class MisconceptionDetector {
 
@@ -35,7 +33,7 @@ public final class MisconceptionDetector {
     private final List<MisconceptionRule> catalogue;
 
     public MisconceptionDetector() {
-        this(null);
+        this(new SymPyEquivalenceService());
     }
 
     public MisconceptionDetector(EquivalenceService equivalence) {
@@ -54,19 +52,22 @@ public final class MisconceptionDetector {
      * {@code after} expression is what the student wrote.
      */
     public Optional<MisconceptionRule> detectTermStep(String before, String after) {
+        return matchTermShape(before, after).filter(rule ->
+            StudentStepEvidence.assess(equivalence, before, after).status() == OracleValidationStatus.DISAGREE);
+    }
+
+    Optional<MisconceptionRule> matchTermShape(String before, String after) {
         Expr beforeAst = tryParseTerm(before);
         Expr afterAst  = tryParseTerm(after);
         if (beforeAst == null || afterAst == null) {
             return Optional.empty();
         }
         // 1) (a + b) / b → a  (or (a + b) / c → a — false cancellation across +)
-        if (isFalseCancellationOverSum(beforeAst, afterAst)
-            && !isProvablyEquivalent(before, after)) {
+        if (isFalseCancellationOverSum(beforeAst, afterAst)) {
             return ruleById("false_cancellation_sum_in_numerator");
         }
         // 2) -(a + b) → -a + b   (sign-distribution error: only the first summand was negated)
-        if (isPartialNegationError(beforeAst, afterAst)
-            && !isProvablyEquivalent(before, after)) {
+        if (isPartialNegationError(beforeAst, afterAst)) {
             return ruleById("sign_distribution_partial");
         }
         return Optional.empty();
@@ -93,17 +94,6 @@ public final class MisconceptionDetector {
             return ruleById("inequality_missing_flip");
         }
         return Optional.empty();
-    }
-
-    private boolean isProvablyEquivalent(String left, String right) {
-        if (equivalence == null) {
-            return false;
-        }
-        try {
-            return equivalence.areEquivalent(left, right);
-        } catch (RuntimeException ignored) {
-            return false;
-        }
     }
 
     // -------- structural pattern checks --------
