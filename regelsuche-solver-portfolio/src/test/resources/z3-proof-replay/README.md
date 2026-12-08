@@ -73,3 +73,31 @@ also obtain fresh genuine objects through the retained-attempt API. See the
 for bounds, unsupported proof rules and reproduction commands. These are
 public development controls, not an independent held-out study or a solver
 performance comparison.
+
+## Scaled order lemma
+
+[weighted-order-4.13.3.txt](weighted-order-4.13.3.txt) is the native proof
+emitted by Z3 4.13.3.0 on Linux x86-64, with proof production enabled,
+default tactics and logic `ALL`. It was captured from the SMT-LIB interface
+of `libz3` and normalized with the same payload convention described above.
+The Linux x86-64 CLI from the official 4.13.3.0 wheel reproduced the payload
+byte for byte (wheel SHA-256 `794843e4946ade1561e40a75ffc1163b45d36b493fd6cc269ad1d6a65bddb8e5`).
+To reproduce with the command-line interface:
+
+```sh
+z3 -in -smt2 <<'SMT'
+(set-option :produce-proofs true)
+(set-logic ALL)
+(declare-const x Real)
+(declare-const y Real)
+(assert (<= (+ (* 2.0 x) y) 0.0))
+(assert (<= 0.0 y))
+(assert (not (<= x 1.0)))
+(check-sat)
+(get-proof)
+SMT
+```
+
+The unannotated arithmetic lemma has three actual premises. An exact replay
+needs nonuniform weights. The directed sum of the first two inequalities
+and twice the negated target is the constant −2.

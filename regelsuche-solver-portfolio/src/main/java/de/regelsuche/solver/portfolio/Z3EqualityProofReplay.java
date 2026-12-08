@@ -141,7 +141,7 @@ public final class Z3EqualityProofReplay {
          * despite a strictly positive summand.
          * The clause-only form proves the same contradiction on the complements of its literals,
          * without acquiring any asserted dependencies. For a bare arithmetic lemma with
-         * explicit premises, try the unit combination in the direction of each inequality.
+         * explicit premises, try unit weights and then a bounded exact affine cancellation.
          */
         private Step farkas(Node node) {
             var parts = node.children();
@@ -159,6 +159,7 @@ public final class Z3EqualityProofReplay {
                 throw new Invalid();
             }
             var used = new BitSet();
+            var directedTerms = new ArrayList<Real>();
             Real sum = null;
             boolean strict = false;
             for (int i = 0; i < count; i++) {
@@ -182,12 +183,12 @@ public final class Z3EqualityProofReplay {
                 } else throw new Invalid();
                 Real difference = values.difference(order.upper(), order.lower());
                 Real term = values.product(asReal(values.value(weight)), difference);
+                if (unitCombination) directedTerms.add(term);
                 sum = sum == null ? term : values.sum(sum, term);
                 used.or(premise.dependencies());
             }
-            if (!(strict && rewrites.verifies(values.equality(sum,
-                    asReal(values.value(new Node("0", null))))))
-                    && !rewrites.isNegativeConstant(sum)) throw new Invalid();
+            if (!rewrites.contradicts(sum, strict)
+                    && !(unitCombination && rewrites.contradictsWithInferredWeights(directedTerms, strict))) throw new Invalid();
             return new Step(conclusion, used);
         }
 

@@ -1,0 +1,9 @@
+((set-logic ALL)
+(proof
+(let (($x29 (<= (+ (* 2.0 x) y) 0.0)))
+(let ((@x30 (asserted $x29)))
+(let (($x39 (not (<= x 1.0))))
+(let ((@x40 (asserted $x39)))
+(let (($x35 (>= y 0.0)))
+(let ((@x36 (mp (asserted (<= 0.0 y)) (rewrite (= (<= 0.0 y) $x35)) $x35)))
+((_ th-lemma arith) @x36 @x40 @x30 false)))))))))
