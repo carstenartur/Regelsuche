@@ -36,17 +36,19 @@
     }
     function show(parent, data, role, raw) {
         const step = data.selectedStep, move = data.radar;
-        add(parent, 'h4', labels[role] + ' · ' + step.rule);
-        add(parent, 'p', step.source + ' → ' + step.target);
-        add(parent, 'p', 'Vorkommen ' + (data.occurrence.length ? data.occurrence.join('.') : 'root') + ' · '
+        const outcome = add(parent, 'section');
+        outcome.setAttribute('aria-labelledby', 'candidateStepReviewHeading');
+        add(outcome, 'h4', labels[role] + ' · ' + step.rule).id = 'candidateStepReviewHeading';
+        add(outcome, 'p', step.source + ' → ' + step.target);
+        add(outcome, 'p', 'Vorkommen ' + (data.occurrence.length ? data.occurrence.join('.') : 'root') + ' · '
             + data.subtreeBefore + ' → ' + data.subtreeAfter);
-        add(parent, 'p', 'Kandidat ' + data.candidateId + ' · Kante ' + data.edgeSequence);
+        add(outcome, 'p', 'Kandidat ' + data.candidateId + ' · Kante ' + data.edgeSequence);
         if (role === 'RULE_RADAR') {
-            add(parent, 'p', data.radarStatus + (move ? ' · ' + move.candidateId + ' · ' + move.sourceReference : ''));
-            add(parent, 'p', 'Schrittvergleich · AST-Knoten ' + data.sourceMetrics.astNodeCount + ' → ' + data.targetMetrics.astNodeCount
+            add(outcome, 'p', data.radarStatus + (move ? ' · ' + move.candidateId + ' · ' + move.sourceReference : ''));
+            add(outcome, 'p', 'Schrittvergleich · AST-Knoten ' + data.sourceMetrics.astNodeCount + ' → ' + data.targetMetrics.astNodeCount
                 + ' · Verschiedene Teilwerte ' + data.sourceMetrics.distinctSemanticValues + ' → ' + data.targetMetrics.distinctSemanticValues);
             const comparison = data.candidateComparison;
-            const frontier = add(parent, 'details');
+            const frontier = add(outcome, 'details');
             add(frontier, 'summary', 'Quelle und Endkandidat · Rohmaße, bekannte Formen und ausgeführte Nachfolger');
             add(frontier, 'p', 'Beobachtete neue unbedingte Regelanwendungen · ' + (comparison.observedGainedRules.join(', ') || 'keine'));
             add(frontier, 'p', 'Nur an der Quelle beobachtet · ' + (comparison.observedLostRules.join(', ') || 'keine'));
@@ -58,15 +60,15 @@
                 for (const match of observation.recognition.matches) add(frontier, 'p', match.structureId + ' · '
                     + (match.occurrencePath.childIndexes.join('.') || 'root') + ' · ' + match.provenance);
             }
-            if (!data.guards.length) add(parent, 'p', 'Die angewandte Regel deklariert an diesem Vorkommen keine Voraussetzungen.');
-            guards(parent, data.guards);
+            if (!data.guards.length) add(outcome, 'p', 'Die angewandte Regel deklariert an diesem Vorkommen keine Voraussetzungen.');
+            guards(outcome, data.guards);
         } else if (role === 'PROOF_OBLIGATIONS') {
-            const verification = add(parent, 'p', 'Gleichheitsprüfung · ' + data.verificationStatus);
+            const verification = add(outcome, 'p', 'Gleichheitsprüfung · ' + data.verificationStatus);
             verification.dataset.verificationStatus = data.verificationStatus;
             if (data.verificationStatus === 'OUTSIDE_BOUNDED_POLYNOMIAL_FRAGMENT') {
-                add(parent, 'p', 'Der Polynomprüfer unterstützt diesen Ausdruck nicht. Die gebundene Gleichheitsverpflichtung bleibt offen.');
+                add(outcome, 'p', 'Der Polynomprüfer unterstützt diesen Ausdruck nicht. Die gebundene Gleichheitsverpflichtung bleibt offen.');
             } else if (data.verificationStatus === 'UNSUPPORTED_TYPED_OBLIGATION') {
-                add(parent, 'p', 'Für diesen Schritt konnte keine typisierte Gleichheitsverpflichtung erstellt werden.');
+                add(outcome, 'p', 'Für diesen Schritt konnte keine typisierte Gleichheitsverpflichtung erstellt werden.');
             }
             if (data.obligation) add(parent, 'p', 'Verpflichtung ' + data.obligation.contentHash + ' · Annahmen '
                 + (data.obligationAssumptions.join(', ') || 'keine'));
