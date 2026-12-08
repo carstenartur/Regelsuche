@@ -190,7 +190,7 @@ def buildComparativeBenchmarkImage = tasks.register(
     outputs.upToDateWhen { false }
     inputs.property 'preparationRevision', checkoutForPreparation
     doFirst {
-        commandLine 'docker', 'build', '-f', 'Dockerfile.comparative-benchmarks',
+        commandLine 'docker', 'build', '--target', 'runtime', '-f', 'Dockerfile.comparative-benchmarks',
             '--build-arg', "REGELSUCHE_PREPARATION_REVISION=${checkoutForPreparation.get()}",
             '-t', comparativeImage, '.'
     }
