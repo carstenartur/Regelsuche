@@ -104,6 +104,11 @@ Details stehen unter
 
 - `:regelsuche-math-algorithms` enthält reine oder klar begrenzte mathematische
   Verfahren und keine Campaign-Entscheidungen.
+- Feste Potenzketten, deren unabhängige Prüfung, Inversenwiederverwendung und
+  generische Ausführungspläne gehören hierher. Ebenso gehören die exakte
+  Partitionierung konkurrierender Folgenprognosen und allgemeine
+  Referenzrekurrenzen hierher. SDK-Typen und Quellenkataloge sind keine
+  Voraussetzungen dieser Verfahren.
 - Die Paarsummensuche verbindet den typisierten Paarbinder aus Core mit
   Synthese und unabhängiger Prüfung im Mathematikmodul. Sie führt beide Züge
   über dieselbe Frontier wie die übrige Zugsuche aus. Workbench und
@@ -138,6 +143,9 @@ Details stehen unter
   konkrete Web- und Persistenzadapter bleiben außen. Der formale Proof-Port
   liegt im inneren Solver IR; ein produktiver Lean-/Rebuild-Adapter gehört
   nach `:regelsuche-solver-portfolio`, nie als direkte Discovery-Runtime-Abhängigkeit.
+- Discovery besitzt außerdem Folgenportfolios und aktive Versuchsschleifen.
+  Es ruft mathematische Verfahren direkt auf. Auswahl, Kauf, erneute Anpassung
+  und empirischer Bestätigungsstopp benötigen kein Discovery-SDK.
 - `:regelsuche-discovery-sdk` darf ausschließlich die portable Discovery-
   Schicht und deren innere Abhängigkeiten als äußere Java-Fassade exportieren.
   Die wissenschaftliche Gleichungsfindung wird über die Discovery-Fassade
@@ -150,6 +158,11 @@ Details stehen unter
 - Das SDK darf Boilerplate reduzieren, aber keine Invariante erfinden, einen
   leeren Gegenbeispielfund als Bestätigung interpretieren oder ein Zertifikat
   ersetzen.
+- Innere Produktionsmodule dürfen weder direkt noch transitiv von einem SDK
+  abhängen. Die SDKs halten öffentliche Datentypen und Übersetzungen bereit;
+  wiederverwendbare mathematische Implementierungen bleiben darunter.
+  DLMF-Namen, Referenztexte und Herkunft bleiben im Quellenadapter, während
+  die exakte Rekurrenzauswertung im Mathematikmodul liegt.
 - `:regelsuche-experiments` darf eingefrorene Inputs, Budgets, Runner und
   Evidence-DAGs verbinden, aber keine UI- oder Deploymentverantwortung
   übernehmen.
@@ -171,7 +184,8 @@ Details stehen unter
 Die editierbare CNF-Zählung in `:app` ruft `FiniteConstraintSdk.countCnf` aus
 `:regelsuche-optimization-sdk` auf. So verwenden Web-Workbench und externe
 Java-Aufrufer denselben Vertrag für Budget, Abbruch und Zertifikat. Die
-direkten Projektabhängigkeiten des SDK sind Search und Math Algorithms.
+direkten Projektabhängigkeiten des SDK sind Search, Math Algorithms und
+Measurement Core.
 
 - `:regelsuche-cli` bleibt frei von Fachmodulabhängigkeiten und stellt
   wiederverwendbare Parsing-/Command-Primitiven bereit.
@@ -299,6 +313,15 @@ Bei jeder neuen Modulabhängigkeit ist zu prüfen:
 
 Eine rein bequeme Zugriffsmöglichkeit ist keine ausreichende Begründung für
 eine neue Kante.
+
+`MathematicalCapabilitiesArchitectureTest` prüft die tatsächlichen Modul-POMs
+einschließlich produktiver Profilabhängigkeiten. Es erkennt transitive
+SDK-Rückabhängigkeiten und Zyklen, fixiert die erlaubten SDK-Kanten und schützt
+die bestehenden Core-/Search-Grenzen. Zusätzlich sucht es nach SDK-Imports in
+inneren Produktionsquellen. Test- und Pluginabhängigkeiten werden getrennt
+behandelt. Diese Prüfung ergänzt die bisherigen Gradle-Architekturgates;
+SDK-/Kern-Parität und fachliche Eigentümerschaft werden durch direkte
+Verhaltenstests und Codeprüfung abgesichert.
 
 ### Public plugin contracts
 

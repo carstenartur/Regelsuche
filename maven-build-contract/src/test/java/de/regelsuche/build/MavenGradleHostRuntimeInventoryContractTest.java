@@ -43,14 +43,6 @@ class MavenGradleHostRuntimeInventoryContractTest {
           "\"$venv/bin/python\" -c 'from pathlib import Path; p=Path(\"regelsuche-learning\"); Path(\"build/knowledge-lifecycle-classpath.txt\").write_text(str((p/\"target/classes\").resolve())+\":\"+(p/\"target/knowledge-lifecycle-classpath.txt\").read_text().strip())'",
           "PYTHONPATH=scripts \"$venv/bin/python\" -B -m external_polynomial_comparison.run_knowledge_lifecycle \\",
           "PYTHONPATH=scripts \"$venv/bin/python\" -B -m external_polynomial_comparison.run_knowledge_lifecycle --verify --output \"$output\""
-      )),
-      Map.entry("run-native-polynomial-comparison.sh", List.of(
-          "python3 -m venv build/native-polynomial-venv",
-          "pilot_python=build/native-polynomial-venv/bin/python",
-          "\"$pilot_python\" -m pip install sympy==1.14.0 mpmath==1.3.0",
-          "env -u GITHUB_SHA ./gradlew --no-daemon --no-configuration-cache --max-workers=2 \\",
-          "\"$pilot_python\" -m external_polynomial_comparison.run_native \\",
-          "\"$pilot_python\" -m external_polynomial_comparison.run_native --verify \\"
       ))
   );
 
@@ -253,18 +245,21 @@ class MavenGradleHostRuntimeInventoryContractTest {
 
   @Test
   void legacyLinesCannotBeDuplicatedOrReplacedByUnreviewedCommands() {
-    String oldCommand = "python3 -m venv build/native-polynomial-venv";
-    rejectNewRuntimeLines("run-native-polynomial-comparison.sh", oldCommand);
+    String oldCommand = "python3 -m venv build/historical-sympy-venv";
+    rejectNewRuntimeLines("run-historical-sympy-comparison.sh", oldCommand);
     assertThrows(AssertionError.class,
-        () -> rejectNewRuntimeLines("run-native-polynomial-comparison.sh",
+        () -> rejectNewRuntimeLines("run-historical-sympy-comparison.sh",
             oldCommand + "\n" + oldCommand));
     assertThrows(AssertionError.class,
-        () -> rejectNewRuntimeLines("run-native-polynomial-comparison.sh",
+        () -> rejectNewRuntimeLines("run-historical-sympy-comparison.sh",
             "python3 -m unittest discover -s scripts -p new_suite.py -v"));
   }
 
   @Test
-  void retiredTypedControllerDriversCannotReturn() {
+  void retiredPolynomialDriversCannotReturn() {
+    assertThrows(AssertionError.class,
+        () -> rejectNewRuntimeLines("run-native-polynomial-comparison.sh",
+            "python3 -m venv build/native-polynomial-venv"));
     assertThrows(AssertionError.class,
         () -> rejectNewRuntimeLines("test-polynomial-controllers.sh",
             "python3 -m venv build/typed-external-polynomial-venv"));
