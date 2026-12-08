@@ -79,11 +79,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="pinned ERBench git checkout")
     parser.add_argument("output", type=Path, help="fresh work directory")
+    panels = {"primary": (880, 32), "historical-500": (500, 32), "historical-800": (800, 64)}
+    parser.add_argument("--panel", choices=panels, default="primary",
+                        help="only the original primary panel evaluates the private-entry decision")
     args = parser.parse_args()
+    start, families = panels[args.panel]
     source, output = args.source.resolve(), args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
     panel = output / "panel"
-    run(SCRIPTS / "prepare.py", source, panel, "--skip-families", 880, "--families", 32)
+    run(SCRIPTS / "prepare.py", source, panel, "--skip-families", start, "--families", families)
     cp = os.pathsep.join(map(str, [*sorted(ROOT.glob("*/target/classes")),
                                    ROOT / "regelsuche-discovery-sdk/target/test-classes"]))
     for arm in ("joint", "stable"):
@@ -96,7 +100,7 @@ def main():
     for choices, name in [(chosen, "scores"), (median, "median-scores")]:
         run(STRESS / "audit.py", ROOT, "score", panel / "scoring", choices, output / (name + ".tsv"))
     scores = read(output / "scores.tsv")
-    if len(rows) != 64 or len({r["family"] for r in scores}) != 32:
+    if len(rows) != 2 * families or len({r["family"] for r in scores}) != families:
         raise ValueError("unexpected panel size")
     # The pinned scorer can abort on some expressions. Isolate changed pairs and retain errors.
     changed = [r for r in rows if r["fallback"] == 1]
@@ -130,9 +134,12 @@ def main():
                   changed=len(changed), changed_families=len(affected), recovery_gains=gains, recovery_losses=losses,
                   extreme_removed=pairs.count((True, False)), extreme_added=pairs.count((False, True)),
                   unresolved_recovery_values=unknown, failed_fits=failures)
-    result["fresh_private_entry"] = ("undetermined" if unknown or failures else
-                                     "supported" if stable["extreme"] < joint["extreme"] and gains >= losses
-                                     else "unsupported")
+    if args.panel == "primary":
+        result["fresh_private_entry"] = ("undetermined" if unknown or failures else
+                                         "supported" if stable["extreme"] < joint["extreme"] and gains >= losses
+                                         else "unsupported")
+    else:
+        result["panel_interpretation"] = "retrospective previously examined public families"
     rendered = json.dumps(result, indent=2, allow_nan=False)
     (output / "summary.json").write_text(rendered + "\n")
     print(rendered)
