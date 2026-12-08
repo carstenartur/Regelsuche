@@ -14,6 +14,8 @@ Für `circle`, `ether` und `hubble` meldete der Adapter jeweils ein nicht unters
 
 [Alle 44 Einzelergebnisse](public-suite-scores.tsv) · [Vier Auswertungsjobs einschließlich Messbändern, Gesetzen und Erklärungen](https://github.com/carstenartur/Regelsuche/actions/runs/48171628487)
 
+Der [getrennte Java-SDK-Vergleich](sdk-public-tapes.md) trainiert auf den aufgezeichneten Beobachtungen eines Seeds und bewertet neue Anfangsbedingungen des anderen Seeds.
+
 ## Lokal ausführen
 
 ```bash
