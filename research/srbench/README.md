@@ -11,6 +11,15 @@ python -m pip install numpy pandas scikit-learn sympy pyyaml pytest pytest-order
 bash research/srbench/verify.sh
 ```
 
-The check uses the pinned CAVA checkout, the upstream method-layout checker and its two method test modules. It then runs the upstream evaluator once each on the vineyard and Strogatz shear-flow fixtures with seed 42, its standard 75/25 split and 45 seconds per fit. JSON results go to `target/srbench` or the directory set by `SRBENCH_RESULTS`. These small runs check integration and record held-out performance. An official comparative run covers many datasets and repeated seeds. For an offline rerun, use a checkout containing the pinned CAVA commit in `SRBENCH_REPOSITORY` and populate the Maven cache ahead of time.
+The check uses the pinned CAVA checkout, the upstream method-layout checker and its two method test modules. It then runs Regelsuche and the upstream ordinary least-squares estimator on the vineyard and Strogatz shear-flow fixtures with seed 42, the same standard 75/25 splits and a harness limit of 45 seconds per fit. JSON results go to `target/srbench` or the directory set by `SRBENCH_RESULTS`. These small runs check integration and record held-out performance. An official comparative run covers many datasets and repeated seeds. For an offline rerun, use a checkout containing the pinned CAVA commit in `SRBENCH_REPOSITORY` and populate the Maven cache ahead of time.
 
 `max_time` includes the startup of the single-CPU JVM. A timeout or absence of a validated equation fails the fit. Domain errors in a fitted formula remain visible when predicting.
+
+## Held-out fixture results
+
+| CAVA fixture | Training / test rows | Regelsuche test R² | Linear regression test R² |
+| --- | ---: | ---: | ---: |
+| `192_vineyard_small` | 15 / 5 | −1.73844 | 0.84402 |
+| `strogatz_shearflow1` | 300 / 100 | 0.96674 | 0.18922 |
+
+The vineyard fit selected a rational function with a nearby pole. On shear flow, the selected nonlinear formula improved the predictive score. Neither fixture establishes symbolic recovery or an overall SRBench ranking. [SDK fit and original evaluator output](https://github.com/carstenartur/Regelsuche/actions/runs/48171961756/job/147851969169)
