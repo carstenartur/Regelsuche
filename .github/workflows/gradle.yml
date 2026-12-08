@@ -1016,8 +1016,8 @@ jobs:
         with: { distribution: temurin, java-version: '25', verify-signature: true, problem-matcher: true, cache: maven }
       - name: Check the reference transport and reproduce the scalar panel from clean sources
         run: >-
-          mvn --batch-mode --no-transfer-progress -pl regelsuche-benchmarks,regelsuche-release -am
-          -Pnative-scalar-reproduction -Dtest=NativeScalarReferenceTransportTest
+          mvn --batch-mode --no-transfer-progress --fail-at-end -pl regelsuche-benchmarks,regelsuche-release -am
+          -Pnative-scalar-reproduction -Dtest=NativeScalarReferenceTransportTest,NativeScalarWorkerTransferTest
           -Dsurefire.failIfNoSpecifiedTests=false verify
       - name: Retain the canonical evidence, diagnostics and partial logs
         if: ${{ always() && !cancelled() }}
@@ -1039,6 +1039,13 @@ jobs:
         with:
           name: native-scalar-transport
           path: regelsuche-benchmarks/target/surefire-reports/TEST-de.regelsuche.benchmarks.NativeScalarReferenceTransportTest.xml
+          if-no-files-found: error
+      - name: Retain the worker byte and digest test results
+        if: ${{ always() && !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: native-scalar-worker-transfer
+          path: regelsuche-release/target/surefire-reports/TEST-de.regelsuche.release.NativeScalarWorkerTransferTest.xml
           if-no-files-found: error
 
   verification:
