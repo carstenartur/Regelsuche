@@ -45,7 +45,7 @@
         async (workspace) => responseReply(await fetch(dossierUrl(workspace), {cache: 'no-store'})),
         async (workspace, raw) => responseReply(await fetch(dossierUrl(workspace), {
             method: 'POST', headers: {'Content-Type': 'application/json'}, body: raw
-        })));
+        })), window.RegelsucheWorkbench.refreshOpenToolChoices);
     function link(digest, role = '', candidate = '', edge = '', generation = '') {
         const query = new URLSearchParams({run: digest});
         if (role) query.set('artifact', role);

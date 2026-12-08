@@ -1,8 +1,9 @@
 package de.regelsuche.sdk.discovery;
 
 import de.regelsuche.math.algorithms.sequence.ModularRecurrenceLift.Image;
-import de.regelsuche.math.algorithms.sequence.ShiftedStripTableaux;
 import de.regelsuche.polynomial.PrimeField;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.math.BigInteger;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -56,23 +57,62 @@ class PolynomialInterpolationDiscoveryTest {
     @Test
     @EnabledIfSystemProperty(named = "eightRowInterpolationStudy", matches = "true")
     void recoversAllEightRowIntegerCoefficientsThroughTheSdk() throws Exception {
+        verifyStudy(8, 1100, 4096, 50, 6, 160, 147, "eight-operator.tsv", null);
+    }
+
+    @Test
+    @EnabledIfSystemProperty(named = "nineRowInterpolationStudy", matches = "true")
+    void recoversAllNineRowIntegerCoefficientsThroughTheSdk() throws IOException {
+        String cache = System.getProperty("nineRowPrimeImageDirectory");
+        verifyStudy(9, 2820, 8192, 102, 8, 320, 305, "nine-operator.tsv", cache == null ? null : Path.of(cache));
+    }
+
+    private static void verifyStudy(int height, int observations, int stride, int fields, int order,
+            int maximumDegree, int expectedDegree, String operatorFile, Path independentImages) throws IOException {
         List<Integer> primes = new ArrayList<>(List.of(998244353, 1004535809));
-        for (int k = 1_000_000_000 / 4096; primes.size() < 50; k--) {
-            int p = 4096 * k + 1;
+        for (int k = 1_000_000_000 / stride; primes.size() < fields; k--) {
+            int p = stride * k + 1;
             if (!primes.contains(p) && PrimeField.isPrimeModulus(p)) primes.add(p);
         }
-        var images = primes.parallelStream().map(prime -> new Image(prime, 1, IntStream.rangeClosed(1, 1100)
-                .map(n -> ShiftedStripTableaux.residues(8, n, prime)[8]).boxed().toList())).toList();
-        var model = RegelsucheDiscovery.searchModularPolynomialRecurrenceByInterpolation(6, 160, 50, images).orElseThrow();
-        assertEquals(6, model.order());
-        assertEquals(147, model.indexDegree());
+        var images = primes.parallelStream().map(prime -> {
+            if (independentImages == null) {
+                return new Image(prime, 1, IntStream.rangeClosed(1, observations)
+                        .map(n -> RegelsucheDiscovery.shiftedStripTableauxResidues(height, n, prime)[height])
+                        .boxed().toList());
+            }
+            return checkedImage(independentImages, height, observations, prime);
+        }).toList();
+        var model = RegelsucheDiscovery.searchModularPolynomialRecurrenceByInterpolation(
+                order, maximumDegree, 50, images).orElseThrow();
+        assertEquals(order, model.order());
+        assertEquals(expectedDegree, model.indexDegree());
         var expected = new ArrayList<BigInteger>();
-        var path = Path.of("..", "docs", "research", "shifted-strip-width", "eight-operator.tsv");
+        var path = Path.of("..", "docs", "research", "shifted-strip-width", operatorFile);
         for (String line : Files.readAllLines(path).stream().skip(1).toList()) {
-            String[] fields = line.split("\\t");
-            assertEquals(expected.size() / 148, Integer.parseInt(fields[0]));
-            expected.addAll(Arrays.stream(fields[1].split(",")).map(BigInteger::new).toList());
+            String[] cells = line.split("\t");
+            assertEquals(expected.size() / (expectedDegree + 1), Integer.parseInt(cells[0]));
+            expected.addAll(Arrays.stream(cells[1].split(",")).map(BigInteger::new).toList());
         }
         assertEquals(expected, model.coefficients());
+    }
+
+    private static Image checkedImage(Path directory, int height, int count, int prime) {
+        try {
+            var terms = new ArrayList<Integer>(count);
+            for (String line : Files.readAllLines(directory.resolve(prime + "-widths.tsv"))) {
+                String[] columns = line.split("\t");
+                assertEquals(height - 2, columns.length);
+                assertEquals(terms.size() + 1, Integer.parseInt(columns[0]));
+                terms.add(Integer.parseInt(columns[columns.length - 1]));
+            }
+            assertEquals(count, terms.size());
+            for (int n : new int[]{8, count - 50, count}) {
+                int direct = RegelsucheDiscovery.shiftedStripTableauxResidues(height, n, prime)[height];
+                assertEquals(direct, terms.get(n - 1).intValue());
+            }
+            return new Image(prime, 1, terms);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 }

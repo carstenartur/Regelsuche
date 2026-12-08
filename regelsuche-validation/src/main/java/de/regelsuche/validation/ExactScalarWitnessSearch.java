@@ -8,6 +8,7 @@ import de.regelsuche.ast.VariableExpr;
 import de.regelsuche.parse.ExactParsedTerm;
 import de.regelsuche.parse.ExpressionParser;
 import de.regelsuche.polynomial.ExactParsedUnivariatePolynomialView;
+import de.regelsuche.polynomial.SparsePolynomial;
 import de.regelsuche.scalar.ExactRational;
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -27,6 +28,7 @@ final class ExactScalarWitnessSearch {
     private final List<String> assumptions;
     private final Map<String, Optional<Template>> templates = new HashMap<>();
     private boolean evaluated;
+    private boolean admissibleAssignment;
 
     ExactScalarWitnessSearch(String left, String right, List<String> assumptions) {
         this.left = left;
@@ -48,6 +50,18 @@ final class ExactScalarWitnessSearch {
         return evaluated;
     }
 
+    boolean foundAdmissibleAssignment() {
+        return admissibleAssignment;
+    }
+
+    Optional<SparsePolynomial<ExactRational>> polynomial(String expression) {
+        return arithmetic.analyze(parser.parseExactTerm(expression)).polynomial();
+    }
+
+    boolean isGroundTruth(String predicate) {
+        return satisfied(AssumptionSignature.normalizeExpression(predicate), Map.of());
+    }
+
     boolean premisesSatisfied(Map<String, String> assignment) {
         return assumptions.stream().allMatch(guard -> satisfied(guard, assignment));
     }
@@ -56,6 +70,7 @@ final class ExactScalarWitnessSearch {
         if (!premisesSatisfied(assignment)) {
             return new Comparison(true, Optional.empty());
         }
+        admissibleAssignment = true;
         // A rejected premise does not evaluate the source/candidate pair.
         onAssignment.run();
         var first = evaluate(left, assignment);

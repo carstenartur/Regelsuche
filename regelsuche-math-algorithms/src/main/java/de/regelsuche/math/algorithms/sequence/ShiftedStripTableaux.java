@@ -1,5 +1,6 @@
 package de.regelsuche.math.algorithms.sequence;
 
+import de.regelsuche.math.algorithms.combinatorics.IntegerPartitions;
 import de.regelsuche.polynomial.PrimeField;
 import java.math.BigInteger;
 import java.util.stream.IntStream;
@@ -7,6 +8,16 @@ import java.util.stream.IntStream;
 /** Fixed-height counts from winding determinants of the empty exclusion walk. */
 public final class ShiftedStripTableaux {
     private ShiftedStripTableaux() {}
+
+    /**
+     * Minimal order of a homogeneous linear recurrence in the width of A181196 at a fixed
+     * positive height, over the rational functions of the width. The odd-partition theorem
+     * identifies this order with the number of partitions of the height into odd parts.
+     */
+    public static BigInteger minimumWidthRecurrenceOrder(int rows) {
+        if (rows < 1) throw new IllegalArgumentException("tableau height must be positive");
+        return IntegerPartitions.countIntoOddParts(rows);
+    }
 
     /**
      * Count four-direction increasing rectangle fillings exactly for one through nine rows.

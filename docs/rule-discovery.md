@@ -10,10 +10,12 @@ REJECTED < OBSERVED < VALIDATED_BY_EXAMPLES < SYMBOLICALLY_VERIFIED < FORMALLY_P
 
 - `OBSERVED` – nur empirisch beobachtet.
 - `VALIDATED_BY_EXAMPLES` – auf frischen Beispielen validiert (`CandidateValidator`).
-- `SYMBOLICALLY_VERIFIED` – Äquivalenz über `SymPyEquivalenceService` bestätigt.
+- `SYMBOLICALLY_VERIFIED` – Ein typisiertes `AGREE` bestätigt das Schema nach erfolgreicher Beispielprüfung. Beide Seiten müssen ohne Zusatzannahmen definiert sein und dieselben Platzhalter auswerten. Kandidaten mit Parameterrelationen oder Belegmengen bleiben auf Beispielniveau.
 - `FORMALLY_PROVABLE` – Kandidatengleichung erfüllt nötige Voraussetzungen für einen formellen Beweis.
 - `FORMALLY_PROVED` – formell verifiziert (Platzhalter für zukünftige Integration).
-- `REJECTED` – Kandidat wurde explizit ausgeschlossen (z. B. Gegenbeispiel gefunden).
+- `REJECTED` – Kandidat wurde explizit ausgeschlossen, etwa durch ein typisiertes `DISAGREE` zum unbedingten Schema. Bestandene Stichproben reichen dann auch für die Wiederverwendung auf Beispielniveau nicht aus.
+
+Bei `x + x → 2*x` dokumentiert `A ∈ {x}` die Herkunft des verallgemeinerten Platzhalters. Der Miner behält bei einer Bestätigung das bisherige Beispielniveau bei. Eine solche Herkunftsnotiz schränkt das Schema für eine Widerlegung nicht ein. Eine Bedingung wie `B = A^2` hingegen beschränkt die zulässigen Belegungen. Eine Oracle-Aussage über zwei frei wählbare Variablen entscheidet diese bedingte Regel nicht.
 
 Validierung passiert AST-basiert über `RulePatternParser` + `RulePatternInstantiator`, ohne String-Substitution.
 

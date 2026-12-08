@@ -3,6 +3,7 @@ package de.regelsuche.solver.portfolio;
 import static de.regelsuche.solver.portfolio.Z3ProofSyntax.*;
 import static de.regelsuche.solver.portfolio.Z3ProofValues.*;
 
+import de.regelsuche.solver.ir.AffineOrderWeightSearch;
 import de.regelsuche.solver.ir.PolynomialNormalFormSolverBackend;
 import de.regelsuche.solver.ir.SolverIr.Goal;
 import de.regelsuche.solver.ir.SolverIr.Literal;
@@ -20,6 +21,7 @@ final class Z3PolynomialProofRewrites {
     private final Z3ProofValues values;
     private final PolynomialNormalFormSolverBackend backend = new PolynomialNormalFormSolverBackend();
     private final Map<Pair, Boolean> cache = new HashMap<>();
+    private final AffineOrderWeightSearch weightSearch = new AffineOrderWeightSearch();
     private int calls;
     private long admittedWork;
 
@@ -33,6 +35,26 @@ final class Z3PolynomialProofRewrites {
     /** Exact negative constant: positive proportionality to -1 excludes zero and variables. */
     boolean isNegativeConstant(Real value) {
         return checkPolynomial(value, asReal(values.value(new Node("-1", null))), Comparison.POSITIVE_SCALE);
+    }
+
+    boolean contradicts(Real sum, boolean strict) {
+        return strict && verifies(values.equality(sum, asReal(values.value(new Node("0", null)))))
+            || isNegativeConstant(sum);
+    }
+
+    boolean contradictsWithInferredWeights(List<Real> directedTerms, boolean strict) {
+        if (directedTerms.stream().anyMatch(term -> term.degree() > 1)) return false;
+        var candidate = weightSearch.infer(directedTerms.stream().map(Real::expression).toList());
+        if (candidate.isEmpty()) return false;
+        var weights = candidate.orElseThrow();
+        Real sum = null;
+        for (int i = 0; i < weights.size(); i++) {
+            var weight = asReal(values.value(new Node(weights.get(i).toString(), null)));
+            var weighted = values.product(weight, directedTerms.get(i));
+            sum = sum == null ? weighted : values.sum(sum, weighted);
+        }
+        // Recheck the proposed weights on the original directed differences.
+        return contradicts(sum, strict);
     }
 
     private boolean equivalent(Value left, Value right, int depth) {
