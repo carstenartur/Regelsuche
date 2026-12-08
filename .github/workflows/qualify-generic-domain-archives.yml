@@ -178,6 +178,9 @@ jobs:
           dest=Path(sys.argv[1])
           original=json.loads(Path('evidence/legacy/files/sequence/report.json').read_bytes())
           original['domainEvidence']['type']='different-sequence-evidence/v1'
+          from hashlib import sha256
+          del original['contentHash']
+          original['contentHash']='sha256:'+sha256(json.dumps(original,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
           assert original==json.loads((dest/'changed.json').read_bytes())
           for name,count in [('historical.xml','1'),('TEST-de.regelsuche.discovery.domain.DomainDiscoveryEvidenceTest.xml','4')]:
               root=parse(dest/name).getroot()
