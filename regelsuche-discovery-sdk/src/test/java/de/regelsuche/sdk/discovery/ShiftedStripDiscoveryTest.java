@@ -20,10 +20,13 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ShiftedStripDiscoveryTest {
     @Test void matchesLiteralFillingsBeforeAndAfterRowCompletions() {
-        for (int rows = 1; rows <= 6; rows++) {
+        for (int rows = 1; rows <= 7; rows++) {
             for (int width = 1; width <= 10; width++) {
                 BigInteger expected = literal(rows, width);
                 assertEquals(expected, RegelsucheDiscovery.countShiftedStripTableaux(rows, width));
+                if (rows >= 6) {
+                    assertEquals(expected, RegelsucheDiscovery.countShiftedStripTableauxBySingleSum(rows, width));
+                }
                 if (rows == 6) {
                     assertEquals(expected, RegelsucheDiscovery.countSixRowTableauxByMoments(width));
                     assertEquals(expected, RegelsucheDiscovery.countSixRowTableauxBySingleSum(width));
@@ -31,15 +34,21 @@ class ShiftedStripDiscoveryTest {
                 for (int prime : List.of(101, 1_000_000_007, Integer.MAX_VALUE)) {
                     int residue = expected.mod(BigInteger.valueOf(prime)).intValueExact();
                     assertEquals(residue, ShiftedStripTableaux.residues(rows, width, prime)[rows]);
+                    if (rows >= 6) {
+                        assertEquals(residue, RegelsucheDiscovery.shiftedStripTableauxSingleSumResidue(rows, width, prime));
+                    }
                     if (rows == 6) {
                         assertEquals(residue, RegelsucheDiscovery.sixRowTableauxSingleSumResidue(width, prime));
                     }
                 }
             }
         }
+        assertThrows(IllegalArgumentException.class, () -> ShiftedStripTableaux.singleSumResidue(7, 10, 79));
+        assertThrows(IllegalArgumentException.class, () -> ShiftedStripTableaux.singleSumResidue(5, 1, 101));
+        assertThrows(IllegalArgumentException.class, () -> ShiftedStripTableaux.countBySingleSum(8, 1));
         assertThrows(IllegalArgumentException.class, () -> ShiftedStripTableaux.residues(6, 10, 79));
         assertThrows(IllegalArgumentException.class, () -> ShiftedStripTableaux.residues(6, 10, 121));
-        assertThrows(IllegalArgumentException.class, () -> ShiftedStripTableaux.count(7, 2));
+        assertThrows(IllegalArgumentException.class, () -> ShiftedStripTableaux.count(8, 2));
         assertThrows(IllegalArgumentException.class, () -> ShiftedStripTableaux.singleSumResidue(10, 79));
         assertThrows(IllegalArgumentException.class, () -> ShiftedStripTableaux.singleSumResidue(10, 121));
         assertThrows(IllegalArgumentException.class, () -> ShiftedStripTableaux.countSixBySingleSum(0));
@@ -76,6 +85,8 @@ class ShiftedStripDiscoveryTest {
         var found = RegelsucheDiscovery.discoverModularPolynomialRecurrence(2, 9, 6, inputs).orElseThrow();
         assertEquals(operators().get(4), found.coefficients());
         assertTrue(RegelsucheDiscovery.discoverModularPolynomialRecurrence(2, 8, 6, inputs).isEmpty());
+        assertThrows(IllegalArgumentException.class, () -> RegelsucheDiscovery.discoverModularPolynomialRecurrence(
+                512, 0, 6, inputs));
         List<Integer> damaged = new ArrayList<>(inputs.getFirst().terms());
         damaged.set(44, (damaged.get(44) + 1) % primes[0]);
         inputs.set(0, new ModularRecurrenceLift.Image(primes[0], 1, damaged));
