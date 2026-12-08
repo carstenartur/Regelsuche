@@ -2,6 +2,8 @@ package de.regelsuche.e2e;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.microsoft.playwright.*;
 import com.microsoft.playwright.options.FilePayload;
 import de.regelsuche.discovery.domain.*;
@@ -15,8 +17,11 @@ import de.regelsuche.web.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class DomainExportWorkspaceBrowserTest {
     @TempDir Path temporary;
@@ -303,6 +308,50 @@ class DomainExportWorkspaceBrowserTest {
         page.waitForFunction("window.oldValidationRead === true");
         assertEquals("NOT_EVALUATED_NO_SELECTED_CANDIDATE", page.locator("#retainedDomainValidationStatus").getAttribute("data-status"));
         assertEquals(currentPath, page.locator("#downloadDomainValidationReceipt").getAttribute("href"));
+    }
+
+    @Test void aRefutedSnapshotOffersItsAssessmentWithoutALiteratureSubject() throws Exception {
+        var repository = new DomainExportWorkspaceRepository(temporary.resolve("runs-domain-exports"));
+        String runId = repository.retain(export(temporary.resolve("refuted"), "observed=1,4,9,16;holdout=26")).runId();
+        page.navigate(url("/discovery-domains.html#export=" + runId.substring(7)));
+        waitFor(runId);
+        page.locator("#assessDomainExport").click();
+        page.waitForFunction("document.querySelector('#domainAssessmentStatus').dataset.status === 'NO_SELECTED_CANDIDATE'");
+        assertTrue(page.locator("#domainAssessmentResult").textContent().contains("NO_VERIFIED_SUBJECT"));
+        assertEquals(0, page.locator("#domainAssessmentResult .candidate-literature").count());
+        assertTrue(page.locator("#downloadDomainAssessment").isVisible());
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "assessment, /source, seedHash",
+        "assessment, /externalNovelty/subject, candidateId",
+        "validate, /source, selectedCandidateHash",
+        "validate, /source/artifactBytes/0, byteHash"
+    })
+    void rejectsReceiptsBoundToDifferentSourceMaterial(String action, String objectPath, String field) {
+        page.navigate(url("/discovery-domains.html"));
+        page.locator("#importDomainExport").setInputFiles(files);
+        waitFor(firstId);
+        boolean assessing = action.equals("assessment");
+        String button = assessing ? "assessDomainExport" : "validateDomainExport";
+        String status = assessing ? "domainAssessmentStatus" : "retainedDomainValidationStatus";
+        String link = assessing ? "downloadDomainAssessment" : "downloadDomainValidationReceipt";
+        // Keep POST and historical GET consistent so that agreement between responses alone cannot pass.
+        page.route(Pattern.compile(".*/" + action + "(/[0-9a-f]{64})?$"), route -> {
+            var actual = route.fetch();
+            try {
+                var receipt = new JsonMapper().readTree(actual.body());
+                var source = (ObjectNode) receipt.at(objectPath);
+                source.put(field, "sha256:" + "f".repeat(64));
+                route.fulfill(new Route.FulfillOptions().setResponse(actual).setBody(receipt.toString()));
+            } catch (java.io.IOException invalidFixture) { throw new IllegalStateException(invalidFixture); }
+        });
+        page.locator("#" + button).click();
+        page.waitForFunction("id => !document.getElementById(id).disabled", button);
+        assertTrue(page.locator("#" + status).textContent().startsWith("Prüfung fehlgeschlagen:"));
+        assertNull(page.locator("#" + status).getAttribute("data-status"));
+        assertNull(page.locator("#" + link).getAttribute("href"));
     }
 
     @Test void rejectsAForeignReceiptLinkEvenWithAValidReceiptBody() throws Exception {
