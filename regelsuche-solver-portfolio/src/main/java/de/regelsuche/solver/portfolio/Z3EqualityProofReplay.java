@@ -135,12 +135,13 @@ public final class Z3EqualityProofReplay {
         }
 
         /**
-         * Bounded, explicitly weighted real-order contradiction. Each signed coefficient
+         * Bounded real-order contradiction. Each signed coefficient
          * must agree with the polarity of its actual premise. The resulting nonnegative
          * polynomial sum must be a strictly negative constant, or identically zero
          * despite a strictly positive summand.
          * The clause-only form proves the same contradiction on the complements of its literals,
-         * without acquiring any asserted dependencies. Unweighted theory lemmas fail closed.
+         * without acquiring any asserted dependencies. For a bare arithmetic lemma with
+         * explicit premises, try the unit combination in the direction of each inequality.
          */
         private Step farkas(Node node) {
             var parts = node.children();
@@ -149,21 +150,27 @@ public final class Z3EqualityProofReplay {
             boolean clauseOnly = parts.size() == 2 && conclusion instanceof Disjunction;
             List<Formula> literals = clauseOnly ? ((Disjunction) conclusion).operands() : List.of();
             int count = clauseOnly ? literals.size() : parts.size() - 2;
-            if (count < 2 || count > 128 || header.size() != count + 4
+            if (count < 2 || count > 128 || header.size() < 3
                     || !header.get(0).is("_") || !header.get(1).is("th-lemma")
-                    || !header.get(2).is("arith") || !header.get(3).is("farkas")
+                    || !header.get(2).is("arith")
                     || !clauseOnly && conclusion != Truth.FALSE) throw new Invalid();
+            boolean unitCombination = header.size() == 3 && !clauseOnly;
+            if (!unitCombination && (header.size() != count + 4 || !header.get(3).is("farkas"))) {
+                throw new Invalid();
+            }
             var used = new BitSet();
             Real sum = null;
             boolean strict = false;
             for (int i = 0; i < count; i++) {
-                Node weight = header.get(i + 4);
+                Step premise = clauseOnly ? clauseComplement(literals.get(i)) : step(parts.get(i + 1));
+                Formula formula = premise.conclusion();
+                Node weight = unitCombination
+                    ? new Node(formula instanceof Negation ? "-1" : "1", null)
+                    : header.get(i + 4);
                 String numeral = weight.atom();
                 // Admit only small nonzero integer weights; other formats remain unsupported.
                 if (!numeral.matches("-?[1-9][0-9]{0,5}")) throw new Invalid();
                 boolean negative = numeral.startsWith("-");
-                Step premise = clauseOnly ? clauseComplement(literals.get(i)) : step(parts.get(i + 1));
-                Formula formula = premise.conclusion();
                 Order order;
                 if (!negative && formula instanceof Order direct) {
                     order = direct;
