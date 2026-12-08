@@ -1,0 +1,57 @@
+name: Public DiscoverPhysics trajectories
+on:
+  pull_request:
+    paths:
+      - 'scripts/discover_physics/**'
+      - '.github/workflows/discoverphysics-public.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  public-trajectories:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - group: pair-1
+            worlds: gravity yukawa fractional
+          - group: pair-2
+            worlds: oscillator coulomb_easy extra_dimensions
+          - group: probes
+            worlds: three_species dark_matter
+          - group: other-contracts
+            worlds: circle ether hubble
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: SampsonML/DiscoverPhysics
+          ref: 33b7fa9df96de9c35744efd181ca7e5a8dd60ad5
+          path: target/discoverphysics-upstream
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/discover_physics/requirements-public.txt
+      - run: python -m unittest discover -s scripts/discover_physics -v
+      - name: Evaluate both policies
+        run: >
+          python scripts/discover_physics/public_suite.py
+          --upstream target/discoverphysics-upstream
+          --output target/physics-result
+          --worlds ${{ matrix.worlds }}
+      - name: Retain laws, observations and trajectory scores
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: discoverphysics-${{ matrix.group }}
+          path: target/physics-result/
+          if-no-files-found: warn
