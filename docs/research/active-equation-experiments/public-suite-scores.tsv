@@ -1,45 +1,45 @@
-world	seed	policy	status	normalized_mse
-circle	0	active	unsupported-input-contract	
-circle	0	uniform	unsupported-input-contract	
-circle	1	active	unsupported-input-contract	
-circle	1	uniform	unsupported-input-contract	
-coulomb_easy	0	active	scored	1.0887947308936787
-coulomb_easy	0	uniform	scored	1.523338571742011
-coulomb_easy	1	active	scored	1.9532433141682262
-coulomb_easy	1	uniform	nonfinite-evaluation	
-dark_matter	0	active	scored	0.14169404779685474
-dark_matter	0	uniform	scored	0.14132506218000498
-dark_matter	1	active	scored	0.14407439958942944
-dark_matter	1	uniform	scored	0.13612841086749042
-ether	0	active	unsupported-input-contract	
-ether	0	uniform	unsupported-input-contract	
-ether	1	active	unsupported-input-contract	
-ether	1	uniform	unsupported-input-contract	
-extra_dimensions	0	active	scored	0.004299685393381086
-extra_dimensions	0	uniform	scored	0.020829927845881863
-extra_dimensions	1	active	scored	0.20770557626352745
-extra_dimensions	1	uniform	scored	0.4838057876202463
-fractional	0	active	scored	0.04745363864240314
-fractional	0	uniform	scored	0.05948909620550917
-fractional	1	active	scored	0.5049393469798589
-fractional	1	uniform	scored	0.38627252717459687
-gravity	0	active	scored	0.003958651031110723
-gravity	0	uniform	scored	0.018789553736311145
-gravity	1	active	scored	0.3338118460820735
-gravity	1	uniform	scored	0.48251912800530733
-hubble	0	active	unsupported-input-contract	
-hubble	0	uniform	unsupported-input-contract	
-hubble	1	active	unsupported-input-contract	
-hubble	1	uniform	unsupported-input-contract	
-oscillator	0	active	scored	0.21159574162269634
-oscillator	0	uniform	scored	0.3177122471912436
-oscillator	1	active	scored	0.5883523172715559
-oscillator	1	uniform	scored	0.42812984271550064
-three_species	0	active	scored	0.1650457631452888
-three_species	0	uniform	scored	0.15961428606988246
-three_species	1	active	scored	0.1600431524411063
-three_species	1	uniform	scored	0.1604375119131634
-yukawa	0	active	scored	0.11055751229636641
-yukawa	0	uniform	scored	0.06725070409128654
-yukawa	1	active	scored	0.49128145526411127
-yukawa	1	uniform	scored	0.3742237333089497
+world	seed	policy	normalized_mse	status
+circle	0	active		unsupported-input-contract
+circle	0	uniform		unsupported-input-contract
+circle	1	active		unsupported-input-contract
+circle	1	uniform		unsupported-input-contract
+coulomb_easy	0	active	1.0887947308936787	scored
+coulomb_easy	0	uniform	1.523338571742011	scored
+coulomb_easy	1	active	1.9532433141682262	scored
+coulomb_easy	1	uniform		nonfinite-evaluation
+dark_matter	0	active	0.14169404779685474	scored
+dark_matter	0	uniform	0.14132506218000498	scored
+dark_matter	1	active	0.14407439958942944	scored
+dark_matter	1	uniform	0.13612841086749042	scored
+ether	0	active		unsupported-input-contract
+ether	0	uniform		unsupported-input-contract
+ether	1	active		unsupported-input-contract
+ether	1	uniform		unsupported-input-contract
+extra_dimensions	0	active	0.004299685393381086	scored
+extra_dimensions	0	uniform	0.020829927845881863	scored
+extra_dimensions	1	active	0.20770557626352745	scored
+extra_dimensions	1	uniform	0.4838057876202463	scored
+fractional	0	active	0.04745363864240314	scored
+fractional	0	uniform	0.05948909620550917	scored
+fractional	1	active	0.5049393469798589	scored
+fractional	1	uniform	0.38627252717459687	scored
+gravity	0	active	0.003958651031110723	scored
+gravity	0	uniform	0.018789553736311145	scored
+gravity	1	active	0.3338118460820735	scored
+gravity	1	uniform	0.48251912800530733	scored
+hubble	0	active		unsupported-input-contract
+hubble	0	uniform		unsupported-input-contract
+hubble	1	active		unsupported-input-contract
+hubble	1	uniform		unsupported-input-contract
+oscillator	0	active	0.21159574162269634	scored
+oscillator	0	uniform	0.3177122471912436	scored
+oscillator	1	active	0.5883523172715559	scored
+oscillator	1	uniform	0.42812984271550064	scored
+three_species	0	active	0.1650457631452888	scored
+three_species	0	uniform	0.15961428606988246	scored
+three_species	1	active	0.1600431524411063	scored
+three_species	1	uniform	0.1604375119131634	scored
+yukawa	0	active	0.11055751229636641	scored
+yukawa	0	uniform	0.06725070409128654	scored
+yukawa	1	active	0.49128145526411127	scored
+yukawa	1	uniform	0.3742237333089497	scored
