@@ -53,6 +53,9 @@
     "contentHash": {
       "$ref": "#/$defs/sha256"
     },
+    "scopedCandidateCheck": {
+      "$ref": "#/$defs/scopedCandidateCheck"
+    },
     "validation": {
       "type": "object",
       "additionalProperties": false,
@@ -380,6 +383,45 @@
     }
   },
   "$defs": {
+    "scopedCandidateCheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["candidateHash", "stateHash", "obligationHash", "proposalHash", "retainedWitness", "counterexample", "receiver"],
+      "properties": {
+        "candidateHash": {"$ref": "#/$defs/sha256"},
+        "stateHash": {"$ref": "#/$defs/sha256"},
+        "obligationHash": {"$ref": "#/$defs/sha256"},
+        "proposalHash": {"$ref": "#/$defs/sha256"},
+        "retainedWitness": {"enum": ["NOT_RECORDED", "REPRODUCED", "DIFFERS"]},
+        "counterexample": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "attempts", "witness", "metrics"],
+          "properties": {
+            "status": {"enum": ["FOUND", "NONE_FOUND", "INCONCLUSIVE", "UNSUPPORTED"]},
+            "attempts": {"type": "integer", "minimum": 0, "maximum": 256},
+            "witness": {"type": "string"},
+            "metrics": {"type": "object", "additionalProperties": {"type": "string"}}
+          }
+        },
+        "receiver": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status"],
+          "properties": {
+            "status": {"enum": ["NOT_RUN", "CONFIRMED", "UNSUPPORTED", "INCONCLUSIVE"]},
+            "kernelHash": {"$ref": "#/$defs/sha256"},
+            "rebuildHash": {"$ref": "#/$defs/sha256"}
+          },
+          "if": {"properties": {"status": {"const": "CONFIRMED"}}},
+          "then": {"required": ["kernelHash", "rebuildHash"]},
+          "else": {"properties": {"kernelHash": false, "rebuildHash": false}}
+        }
+      },
+      "if": {"properties": {"counterexample": {"properties": {"status": {"const": "NONE_FOUND"}}}}},
+      "then": {"properties": {"receiver": {"properties": {"status": {"not": {"const": "NOT_RUN"}}}}}},
+      "else": {"properties": {"receiver": {"properties": {"status": {"const": "NOT_RUN"}}}}}
+    },
     "sha256": {
       "type": "string",
       "pattern": "^sha256:[0-9a-f]{64}$"
@@ -1134,7 +1176,7 @@
       }
     },
     {
-      "$comment": "Scoped exports retain source assertions only: no independent proof receiver is configured.",
+      "$comment": "A per-candidate receiver observation leaves the generic snapshot replay and release gates closed.",
       "if": {
         "properties": {
           "source": {
@@ -1234,7 +1276,8 @@
             }
           }
         }
-      }
+      },
+      "else": {"properties": {"scopedCandidateCheck": false}}
     }
   ]
 }
