@@ -4,6 +4,8 @@ Die kleinste Ordnung einer homogenen linearen Rekurrenz der Tableauzahlen $A_m(n
 
 Die Zählaufgabe ist als A181196 in der OEIS verzeichnet. Der anonym erschienene Vorabdruck *Rank concordance of order statistics and the enumeration of shifted strips* beweist bereits, dass bei fester Höhe eine polynomiale Breitenrekurrenz existiert. Seine Integraldarstellung ist unsere Ausgangsquelle. Hier bestimmen wir die genaue Mindestordnung und konstruieren die Operatoren aus dieser Darstellung. [OEIS](https://oeis.org/A181196) · [Vorabdruck, Theorem B](https://www.evidencepress.org/releases/order-statistic-rank-concordance-shifted-strips/) · [Allgemeiner Beweis](exact-height-order.md)
 
+Das englische Manuskript enthält die Herleitung, einen Zeitvergleich für vollständige ganze Zahlen und Anwendungen auf Rangvergleiche und Teilchentransport. [Review-Entwurf als PDF](../../forschungsnotizen/verschobene-streifen/shifted-strips-v1.pdf) · [Deutsche Lesefassung](../../forschungsnotizen/verschobene-streifen/index.html)
+
 ## Konkrete Operatoren
 
 | Zeilen | Kleinste Ordnung | Kleinster Maximalgrad bei dieser Ordnung | Ganze Koeffizienten | Unabhängig kontrollierte Breite | Stellen im vollständigen Zählwert |

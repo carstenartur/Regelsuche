@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Die kleinste Breitenrekurrenz für verschobene Tableaux, mit Laufzeitmessungen und Anwendungen in Statistik und Teilchentransport.">
+  <title>Minimale Breitenrekurrenzen für verschobene Tableaux · Regelsuche</title>
+  <link rel="stylesheet" href="../stil.css">
+</head>
+<body>
+  <header class="masthead"><a href="../index.html">Regelsuche · Forschungsnotizen</a></header>
+  <main>
+    <p class="meta">Forschungsnotiz · Version 1 · 8. Dezember 2026</p>
+    <h1>Die kleinste Breitenrekurrenz für verschobene Tableaux</h1>
+    <p class="intro">Wie viele frühere Breiten braucht man, um die Zahl der Füllungen eines verschobenen Streifens fortzuschreiben? Für jede feste Höhe ist die kleinste Ordnung genau die Zahl ihrer Zerlegungen in ungerade Summanden. Die Reihenfolge der Summanden spielt dabei keine Rolle.</p>
+    <p><a href="shifted-strips-v1.pdf" hreflang="en">Englisches Manuskript als PDF</a> · <a href="shifted-strips-v1.tex">LaTeX-Quelle</a> · <a href="https://github.com/carstenartur/Regelsuche/blob/5c22a3fe437fd688083cd247ac6f6897fa68ac1c/docs/research/shifted-strip-width/odd-width-results.md">Beweis und Operatortabellen</a></p>
+
+    <h2>Was wird schneller?</h2>
+    <p>Wir haben jeweils eine vollständige ganze Zahl auf einem CPU-Kern berechnet. Die Rekurrenz beginnt bei den Anfangswerten. Das Vergleichsverfahren zählt direkt an der Zielbreite modulo Primzahlen und rekonstruiert die ganze Zahl. Die Zeiten umfassen das Laden des fertigen Operators beziehungsweise die Vorbereitung der Primzahlen. Die einmalige Suche und Beweisführung sind gesonderte Arbeiten.</p>
+    <table>
+      <caption>Median der gesamten CPU-Zeit für einen Zielwert, fünf Messpaare</caption>
+      <thead><tr><th scope="col">Zeilen</th><th scope="col">Breite</th><th scope="col">Rekurrenz</th><th scope="col">Direkte Zählung</th><th scope="col">Direkt / Rekurrenz</th></tr></thead>
+      <tbody>
+        <tr><td>9</td><td>32</td><td>3,82 ms</td><td>3,10 ms</td><td>0,81</td></tr>
+        <tr><td>8</td><td>1.024</td><td>49,81 ms</td><td>2.410,83 ms</td><td>48,4</td></tr>
+        <tr><td>9</td><td>1.024</td><td>175,37 ms</td><td>3.935,34 ms</td><td>22,4</td></tr>
+      </tbody>
+    </table>
+    <p>Die Messreihe umfasst acht Fälle. Jeder Lauf vergleicht das vollständige Ergebnis. <a href="exact-endpoint.tsv">Alle Messwerte und Prüfsummen</a> · <a href="exact_endpoint.cpp">C++-Messprogramm</a></p>
+
+    <h2>Ein seltener Rangvergleich</h2>
+    <p>Acht Gruppen enthalten je vier unabhängige Messungen aus derselben stetigen Verteilung. Innerhalb jeder Gruppe sortieren wir die Werte. Für den ersten, zweiten und dritten Rangabstand prüfen wir jeweils, ob die acht entsprechenden Intervalle gruppenübergreifend paarweise disjunkt sind. Die Wahrscheinlichkeit, dass das dreimal gelingt, ist exakt 269 / 81.775.514.153.458.125. Eine direkte Simulation braucht im Mittel rund 304 Billionen unabhängige Versuche bis zum ersten Treffer. Der exakte Wert dient als Referenz für dieses Stichprobenmodell. <a href="verify_rank_null.py">Prüfprogramm</a> · <a href="rank-null-results.json">Exakte Modellwerte</a></p>
+
+    <h2>Strom in einer Kette mit Ausschluss</h2>
+    <p>Auf drei anfangs leeren Plätzen dürfen Teilchen von links eintreten, auf einen freien Nachbarplatz nach rechts springen und rechts austreten. Für acht vollständige Durchläufe und eine am Ende leere Kette gibt es genau 195.025 zulässige Sprungfolgen zu je 32 Schritten. Bei Einheitsraten ist 195.025 / 32! der Koeffizient von <i>t</i><sup>32</sup> in der Kurzzeitwahrscheinlichkeit. Das Prüfprogramm berechnet auch den Folgeterm mit unterschiedlichen Raten. Für eine Prognose bei beliebiger Zeit ist die weitere Dynamik erforderlich. <a href="verify_transport.py">Gegenrechnung mit dem Markov-Generator</a></p>
+
+    <h2>Einordnung und offene Fragen</h2>
+    <p>Die Existenz einer Rekurrenz bei jeder festen Höhe und die Identität für das Rangereignis stammen aus <a href="https://doi.org/10.5281/zenodo.24724638" lang="en">Rank concordance of order statistics and the enumeration of shifted strips</a>. Für vier und fünf Zeilen liegen Einzelbeweise von Tomás Correia vor. Der allgemeine Minimalitätsbeweis und die Zeitmessungen sind Gegenstand dieser Notiz. Offen bleiben insbesondere eine allgemeine Formel für die Koeffizientengrade und die Kosten der Konstruktion bei wachsender Höhe.</p>
+    <p>Carsten Hammer hat das Projekt initiiert. Generative KI war an Herleitung, Implementierung und Text erheblich beteiligt. Die bereitgestellten Gegenrechnungen ergänzen den schriftlichen Beweis. Eine externe fachliche Begutachtung steht aus.</p>
+    <h2>Reproduktion</h2>
+    <p>Im Regelsuche-Checkout laufen beide Anwendungsprüfer mit der Python-Standardbibliothek. Das Messprogramm verwendet GMP und OpenSSL. Die vollständigen Befehle stehen im <a href="README.md">Reproduktionsprotokoll</a>.</p>
+  </main>
+</body>
+</html>
