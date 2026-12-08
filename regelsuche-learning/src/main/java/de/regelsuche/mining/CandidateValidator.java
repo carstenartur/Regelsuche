@@ -1,11 +1,13 @@
 package de.regelsuche.mining;
 
-import de.regelsuche.validation.CandidateProofStatus;
-
+import de.regelsuche.assumption.ExpressionDefinedness;
 import de.regelsuche.ast.Expr;
 import de.regelsuche.equivalence.EquivalenceService;
 import de.regelsuche.parse.ExpressionFormatter;
 import de.regelsuche.parse.ExpressionParser;
+import de.regelsuche.validation.CandidateProofStatus;
+import de.regelsuche.validation.OracleValidator;
+import de.regelsuche.validation.SymPyOracleValidator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -14,6 +16,7 @@ import java.util.Set;
 
 public class CandidateValidator {
     private final EquivalenceService equivalenceService;
+    private final OracleValidator oracle;
     private final RulePatternParser patternParser;
     private final RulePatternInstantiator patternInstantiator;
     private final FreshBindingGenerator freshBindingGenerator;
@@ -38,6 +41,7 @@ public class CandidateValidator {
         ParameterRelationEvaluator parameterRelationEvaluator
     ) {
         this.equivalenceService = equivalenceService;
+        this.oracle = new SymPyOracleValidator(equivalenceService);
         this.patternParser = patternParser;
         this.patternInstantiator = patternInstantiator;
         this.freshBindingGenerator = freshBindingGenerator;
@@ -45,19 +49,36 @@ public class CandidateValidator {
     }
 
     public boolean validate(GeneralizedPattern pattern) {
-        return proofStatus(pattern) != CandidateProofStatus.OBSERVED;
+        return proofStatus(pattern).atLeast(CandidateProofStatus.VALIDATED_BY_EXAMPLES);
     }
 
     public CandidateProofStatus proofStatus(GeneralizedPattern pattern) {
-        boolean validatedByFreshExamples = validateFreshExamples(pattern);
-        if (!validatedByFreshExamples) {
+        RulePatternNode left = patternParser.parse(pattern.leftPattern());
+        RulePatternNode right = patternParser.parse(pattern.rightPattern());
+        Set<String> leftPlaceholders = new LinkedHashSet<>();
+        Set<String> rightPlaceholders = new LinkedHashSet<>();
+        collectPlaceholders(left, leftPlaceholders);
+        collectPlaceholders(right, rightPlaceholders);
+        Set<String> placeholders = new LinkedHashSet<>(leftPlaceholders);
+        placeholders.addAll(rightPlaceholders);
+        if (!validateFreshExamples(left, right, placeholders, pattern.parameterRelations())) {
             return CandidateProofStatus.OBSERVED;
         }
-        if (equivalenceService.areEquivalent(pattern.leftPattern(), pattern.rightPattern())
-            && equivalenceService.evidence(pattern.leftPattern(), pattern.rightPattern()).contains("SymPy")) {
-            return CandidateProofStatus.SYMBOLICALLY_VERIFIED;
+
+        // The oracle accepts bare expressions. It cannot carry mining premises or
+        // prove that removing a potentially partial expression binding preserves its domain.
+        if (pattern.hasUnresolvedPremises()
+                || !ExpressionDefinedness.isTotal(expressionParser.parseTerm(pattern.leftPattern()))
+                || !ExpressionDefinedness.isTotal(expressionParser.parseTerm(pattern.rightPattern()))) {
+            return CandidateProofStatus.VALIDATED_BY_EXAMPLES;
         }
-        return CandidateProofStatus.VALIDATED_BY_EXAMPLES;
+        var observation = oracle.validateEquivalence(pattern.leftPattern(), pattern.rightPattern());
+        return switch (observation.status()) {
+            case AGREE -> pattern.parameterRelations().isEmpty() && leftPlaceholders.equals(rightPlaceholders)
+                ? CandidateProofStatus.SYMBOLICALLY_VERIFIED : CandidateProofStatus.VALIDATED_BY_EXAMPLES;
+            case DISAGREE -> CandidateProofStatus.REJECTED;
+            case SAMPLE_AGREEMENT, SAMPLE_DISAGREEMENT, UNAVAILABLE -> CandidateProofStatus.VALIDATED_BY_EXAMPLES;
+        };
     }
 
     public boolean validateGeneratedExpressionInstantiations(GeneralizedPattern pattern) {
@@ -90,18 +111,14 @@ public class CandidateValidator {
         return true;
     }
 
-    private boolean validateFreshExamples(GeneralizedPattern pattern) {
-        RulePatternNode leftPattern = patternParser.parse(pattern.leftPattern());
-        RulePatternNode rightPattern = patternParser.parse(pattern.rightPattern());
-        Set<String> placeholders = new LinkedHashSet<>();
-        collectPlaceholders(leftPattern, placeholders);
-        collectPlaceholders(rightPattern, placeholders);
-        Set<String> independentPlaceholders = independentPlaceholders(placeholders, pattern.parameterRelations());
+    private boolean validateFreshExamples(RulePatternNode leftPattern, RulePatternNode rightPattern,
+                                          Set<String> placeholders, List<String> relations) {
+        Set<String> independentPlaceholders = independentPlaceholders(placeholders, relations);
         for (Map<String, Integer> baseBindings : freshBindingGenerator.generate(independentPlaceholders)) {
             Map<String, Expr> bindings = parameterRelationEvaluator.completeBindings(
                 placeholders,
                 baseBindings,
-                pattern.parameterRelations()
+                relations
             );
             String left = ExpressionFormatter.format(patternInstantiator.instantiate(leftPattern, bindings));
             String right = ExpressionFormatter.format(patternInstantiator.instantiate(rightPattern, bindings));

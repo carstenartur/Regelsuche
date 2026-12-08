@@ -114,26 +114,22 @@ public class RuleCandidateMiner {
             if (cluster.size() < minExamples) {
                 continue;
             }
-            patternGeneralizer.generalize(cluster)
-                .filter(validator::validate)
-                .ifPresent(pattern -> {
-                    CanonicalPatternIdentity identity = canonicalIdentity(
-                        pattern.leftPattern(),
-                        pattern.rightPattern());
-                    CandidateBucket bucket = buckets.get(identity.hash());
-                    if (bucket == null) {
-                        bucket = new CandidateBucket(
-                            pattern.leftPattern(),
-                            pattern.rightPattern(),
-                            pattern.parameterRelations(),
-                            validator.proofStatus(pattern),
-                            identity);
-                        buckets.put(identity.hash(), bucket);
-                    } else {
-                        bucket.requireSameCanonicalContent(identity);
-                    }
-                    bucket.addAll(cluster);
-                });
+            var generalized = patternGeneralizer.generalize(cluster);
+            if (generalized.isEmpty()) continue;
+            GeneralizedPattern pattern = generalized.orElseThrow();
+            CandidateProofStatus proofStatus = validator.proofStatus(pattern);
+            if (!proofStatus.atLeast(CandidateProofStatus.VALIDATED_BY_EXAMPLES)) continue;
+
+            CanonicalPatternIdentity identity = canonicalIdentity(pattern.leftPattern(), pattern.rightPattern());
+            CandidateBucket bucket = buckets.get(identity.hash());
+            if (bucket == null) {
+                bucket = new CandidateBucket(pattern.leftPattern(), pattern.rightPattern(),
+                    pattern.parameterRelations(), proofStatus, identity);
+                buckets.put(identity.hash(), bucket);
+            } else {
+                bucket.requireSameCanonicalContent(identity);
+            }
+            bucket.addAll(cluster);
         }
 
         List<RuleCandidate> result = new ArrayList<>();
@@ -203,19 +199,20 @@ public class RuleCandidateMiner {
             .filter(pattern ->
                 !pattern.expressionPlaceholderValues().isEmpty())
             .filter(validator::validateGeneratedExpressionInstantiations)
-            .filter(validator::validate)
-            .map(pattern -> new FormedCandidate(
-                toSinglePathCandidate(path, pattern),
-                List.of(path)))
+            .flatMap(pattern -> {
+                CandidateProofStatus proofStatus = validator.proofStatus(pattern);
+                if (!proofStatus.atLeast(CandidateProofStatus.VALIDATED_BY_EXAMPLES)) return Optional.empty();
+                return Optional.of(new FormedCandidate(toSinglePathCandidate(path, pattern, proofStatus), List.of(path)));
+            })
             .filter(formed ->
                 formed.candidate().status() == RuleStatus.NEW);
     }
 
     private RuleCandidate toSinglePathCandidate(
         SuccessfulTransformationPath path,
-        GeneralizedPattern pattern
+        GeneralizedPattern pattern,
+        CandidateProofStatus proofStatus
     ) {
-        CandidateProofStatus proofStatus = validator.proofStatus(pattern);
         CanonicalPatternIdentity identity = canonicalIdentity(
             pattern.leftPattern(),
             pattern.rightPattern());
