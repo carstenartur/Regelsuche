@@ -5,11 +5,11 @@ Sei $u$ die eindeutig durch [den gefundenen Operator](seven-operator.tsv) und di
 1. Jede homogene lineare Rekurrenz von $u$ über $\mathbb Q(n)$ hat mindestens Ordnung fünf, auch falls sie erst ab einer beliebig späten Breite gilt. Unter den polynomialen Rekurrenzen der Ordnung fünf ist 94 der kleinste mögliche Maximalgrad.
 2. Für jede positive Breite gilt die **Verbindung mit der sechsten Zeile**
 
-   $$
-   D(n)\,[u_{n+1}+u_n]=\binom{7n}{n}\sum_{j=0}^3 P_j(n)\,a_{n+j}.
-   $$
+$$
+D(n)\,[u_{n+1}+u_n]=\binom{7n}{n}\sum_{j=0}^3 P_j(n)\,a_{n+j}.
+$$
 
-   Die [fünf ganzzahligen Polynome](seven-from-six.tsv) haben Grad 43. Es gilt $D(n)>0$ für $n\ge1$.
+Die [fünf ganzzahligen Polynome](seven-from-six.tsv) haben Grad 43. Es gilt $D(n)>0$ für $n\ge1$.
 
 Die [Quellenrechnung](seven-moving-bridge.md) beweist die zweite Identität direkt für die tatsächlich gezählten Sieben-Zeilen-Werte. Die [Anfangsfenster](seven-small-widths.md) decken die Breiten unterhalb der symbolischen Schwelle ab. Aus $A_7(1)=u_1$ folgt induktiv $A_7(n)=u_n$ für jede positive Breite. Der folgende Beweis behandelt die algebraische Seite dieser Identifikation.
 
