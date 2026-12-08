@@ -417,6 +417,7 @@ class MavenParallelVerificationWorkflowContractTest {
     assertFalse(Files.exists(repositoryRoot().resolve("gradle/run-checked-schema-comparison.sh")));
     assertFalse(Files.exists(repositoryRoot().resolve("gradle/test-polynomial-controllers.sh")));
     assertFalse(Files.exists(repositoryRoot().resolve("gradle/run-typed-external-polynomial-comparison.sh")));
+    assertFalse(Files.exists(repositoryRoot().resolve("gradle/run-native-polynomial-comparison.sh")));
     assertEquals(List.of("preflight-contracts", "maven-typed-polynomial-study",
         "maven-native-polynomial-study"), job.required("needs").valueStream().map(n -> n.asText()).toList());
   }

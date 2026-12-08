@@ -3,6 +3,7 @@ package de.regelsuche.sdk.optimization.iteration;
 import de.regelsuche.ast.iteration.TableXorReduction;
 import de.regelsuche.math.algorithms.iteration.BinaryByteFieldTable;
 import de.regelsuche.math.algorithms.iteration.OrderedInputPrefix;
+import de.regelsuche.math.algorithms.iteration.PackedParityPlan;
 import de.regelsuche.math.algorithms.iteration.TableXorContraction;
 import de.regelsuche.math.algorithms.iteration.TableXorLoopInterchange;
 import java.util.List;
@@ -44,6 +45,30 @@ public final class TableXorReductionSdk {
     /** Verify the conditional schedule against its source before checking the frontend's concrete guards. */
     public static boolean verifyLoopInterchange(TableXorReduction source, TableXorLoopInterchange.Plan plan) {
         return TableXorLoopInterchange.verify(source, plan);
+    }
+
+    /** Compile joint parity lookups from the caller's observed byte map and coefficient matrix. */
+    public static Optional<PackedParity> preparePackedParity(byte[][] table, byte[][] matrix,
+                                                                 int inputCount, int outputCount) {
+        return PackedParityPlan.prepare(table, matrix, inputCount, outputCount).map(PackedParity::new);
+    }
+
+    /** Verified snapshot of a caller-supplied joint linear byte map. Safe for concurrent readers. */
+    public static final class PackedParity {
+        private final PackedParityPlan plan;
+        private PackedParity(PackedParityPlan plan) {
+            this.plan = plan;
+        }
+
+        /** Recheck coefficient values and selected multiplication rows before using a mutable source. */
+        public boolean matchesSource(byte[][] table, byte[][] matrix, int inputCount, int outputCount) {
+            return plan.matchesSource(table, matrix, inputCount, outputCount);
+        }
+
+        /** Evaluate a valid range on independent destinations. False leaves every destination untouched. */
+        public boolean encode(byte[][] inputs, byte[][] outputs, int offset, int length) {
+            return plan.encode(inputs, outputs, offset, length);
+        }
     }
 
     public static Optional<BinaryByteFieldTable.Verified> verifyBinaryField(byte[][] table) {
