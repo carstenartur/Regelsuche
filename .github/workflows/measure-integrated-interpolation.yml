@@ -1,0 +1,55 @@
+name: Measure the original integrated interpolation tree
+on:
+  push:
+    branches:
+      - qualify/dispatch-research-1544-1545
+    paths:
+      - .github/workflows/measure-integrated-interpolation.yml
+permissions:
+  contents: read
+  packages: read
+jobs:
+  original:
+    name: Run the original checkout's context gate
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    env:
+      AI_KNOWLEDGE_EXTRACTOR_ENABLED: 'true'
+      GITHUB_TOKEN: ${{ github.token }}
+      REGELSUCHE_AUTHORITY_GITHUB_SHA: 3526c0aa14e31b10d5e11e975f2d024c85d51008
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 3526c0aa14e31b10d5e11e975f2d024c85d51008
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Verify the immutable source checkout
+        run: |
+          test "$(git rev-parse HEAD)" = "3526c0aa14e31b10d5e11e975f2d024c85d51008"
+          test "$(git rev-parse HEAD^{tree})" = "95cdcac3c9f25a6bdcd2654debf5b41dfb241eeb"
+          test -z "$(git status --porcelain)"
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '25'
+          verify-signature: true
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
+        with:
+          cache-read-only: true
+      - name: Run the native checkout-local context check
+        run: |
+          set -o pipefail
+          mkdir -p build/logs
+          env -u GITHUB_SHA ./gradlew --no-daemon --no-configuration-cache --console=plain :ai-knowledge-verification:aiKnowledgeCheck 2>&1 | tee build/logs/integrated-interpolation-context.log
+      - name: Retain the original reports and Gradle exit evidence
+        if: ${{ always() && !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: original-integrated-interpolation-context
+          if-no-files-found: error
+          path: |
+            build/ai-knowledge/check.json
+            build/ai-knowledge/complexity.json
+            build/ai-knowledge/metrics-snapshot.json
+            build/ai-knowledge/trend.json
+            build/logs/integrated-interpolation-context.log
