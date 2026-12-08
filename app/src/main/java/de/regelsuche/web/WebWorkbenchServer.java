@@ -2199,15 +2199,22 @@ public class WebWorkbenchServer {
         didacticEventStore.record(de.regelsuche.didactic.analytics.DidacticEvent.stepCheck(
             java.time.Instant.now(),
             level,
-            result.correct(),
+            result.evidence().status(),
             result.didacticallyAppropriate(),
             result.misconception().map(de.regelsuche.didactic.MisconceptionRule::id).orElse(null)
         ));
 
         JsonWriter writer = new JsonWriter();
         writer.beginObject();
-        writer.property("correct", result.correct());
-        writer.property("didacticallyAppropriate", result.didacticallyAppropriate());
+        if (result.decided()) {
+            writer.property("correct", result.correct());
+            writer.property("didacticallyAppropriate", result.didacticallyAppropriate());
+        } else {
+            writer.nullProperty("correct");
+            writer.nullProperty("didacticallyAppropriate");
+        }
+        writer.property("evidenceStatus", result.evidence().status().name());
+        writer.property("evidence", result.evidence().evidence());
         writer.property("message", result.message());
         writer.property("difficulty", level.name());
         result.misconception().ifPresent(rule -> writer.object("misconception", inner -> {
@@ -2300,6 +2307,8 @@ public class WebWorkbenchServer {
         writer.property("stepChecks", snapshot.stepChecks());
         writer.property("hints", snapshot.hints());
         writer.property("correctSteps", snapshot.correctSteps());
+        writer.property("incorrectSteps", snapshot.incorrectSteps());
+        writer.property("undecidedSteps", snapshot.undecidedSteps());
         writer.property("didacticallyAppropriateSteps", snapshot.didacticallyAppropriateSteps());
         writer.property("accuracy", snapshot.accuracy());
         writer.property("appropriateness", snapshot.appropriateness());
