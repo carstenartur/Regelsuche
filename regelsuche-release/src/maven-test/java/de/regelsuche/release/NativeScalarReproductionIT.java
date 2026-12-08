@@ -99,8 +99,7 @@ final class NativeScalarReproductionIT {
             // The request is a positional argument; the worker passes its bytes to the registered script.
             run(worker, "sh", "-eu", "-c", "printf '%s' \"$1\" | python /scalar/reference/reference.py --native-scalar-request > /tmp/response.json",
                 "scalar-reference", request);
-            byte[] response = worker.copyFileFromContainer("/tmp/response.json", in -> in.readNBytes(65537));
-            assertTrue(response.length > 0 && response.length <= 65536, "invalid worker response size");
+            byte[] response = readWorkerFile(worker, "/tmp/response.json", 65536);
             try (var toHost = comparison.getOutputStream()) { toHost.write(response); }
             complete(comparison, name + " host comparison");
         } finally { comparison.destroyForcibly(); }
@@ -114,15 +113,34 @@ final class NativeScalarReproductionIT {
         run(worker, "java", "-cp", WORKER_CP, MAIN, "--native-scalar-comparison", WORKER_REFERENCE, revision, "/tmp/scalar-result/container");
         run(worker, "env", "REGELSUCHE_SCALAR_DIAGNOSTICS_OCI_ID=" + imageId, "java", "-cp", WORKER_CP, MAIN,
             "--native-scalar-diagnostics", revision, "/tmp/scalar-result/diagnostics.json");
-        worker.copyFileFromContainer("/tmp/scalar-result/diagnostics.json", reports.resolve("diagnostics/container.json").toString());
+        Files.write(reports.resolve("diagnostics/container.json"),
+            readWorkerFile(worker, "/tmp/scalar-result/diagnostics.json", 1024 * 1024));
         run(worker, "tar", "-czf", "/tmp/scalar-result.tar.gz", "-C", "/tmp/scalar-result", "container");
         Path bundle = temporary.resolve("result.tar.gz");
-        worker.copyFileFromContainer("/tmp/scalar-result.tar.gz", bundle.toString());
-        FrozenPolynomialStudyContainer.verifyArchiveDigest(bundle, run(worker, "sha256sum", "/tmp/scalar-result.tar.gz").split(" ", 2)[0]);
+        Files.write(bundle, readWorkerFile(worker, "/tmp/scalar-result.tar.gz", 16 * 1024 * 1024));
         Path unpacked = reports.resolve("worker-output");
         Path tree = FrozenPolynomialStudyContainer.extract(bundle, unpacked, "container");
         Files.move(tree, reports.resolve("container"));
         Files.delete(unpacked);
+    }
+
+    // Docker's archive API does not expose this worker's private tmpfs. Read it inside the
+    // running container, bounding bytes before encoding and comparing the source SHA-256.
+    private static byte[] readWorkerFile(GenericContainer<?> worker, String path, int limit) throws Exception {
+        String digest = run(worker, "sha256sum", path).split(" ", 2)[0];
+        String encoded = run(worker, "sh", "-eu", "-c",
+            "test -r \"$1\"; head -c \"$2\" -- \"$1\" | base64 -w0", "scalar-evidence", path, Integer.toString(limit + 1));
+        return decodeWorkerFile(encoded, digest, limit);
+    }
+
+    static byte[] decodeWorkerFile(String encoded, String expectedDigest, int limit) throws Exception {
+        if (encoded.length() > 4L * ((limit + 2L) / 3L))
+            throw new IOException("encoded scalar evidence exceeds the transfer limit");
+        byte[] bytes = Base64.getDecoder().decode(encoded);
+        if (bytes.length == 0 || bytes.length > limit) throw new IOException("invalid scalar evidence size");
+        if (!HEX.formatHex(MessageDigest.getInstance("SHA-256").digest(bytes)).equals(expectedDigest))
+            throw new IOException("scalar evidence differs from the worker bytes");
+        return bytes;
     }
 
     static Path extractSource(Path archive, Path receipt, Path target, JsonNode identity) throws Exception {

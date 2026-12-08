@@ -35,17 +35,17 @@ Die Beobachtung betrifft diese fünf Quellen. Matching-Fuel, Nutzerzustände der
 
 ## Reproduktion
 
-Im sauberen Checkout mit JDK 25, Maven und einem Docker-Daemon führt dieser Aufruf auch die zwei Tests für den Transport der SymPy-Anfrage und -Antwort aus.
+Im sauberen Checkout mit JDK 25, Maven und einem Docker-Daemon prüft dieser Aufruf auch den Transport der SymPy-Anfrage und die Byte- und Größengrenzen für Antworten und Belege.
 
 ```sh
-mvn -B -ntp -pl regelsuche-benchmarks,regelsuche-release -am \
-    -Pnative-scalar-reproduction -Dtest=NativeScalarReferenceTransportTest \
+mvn -B -ntp --fail-at-end -pl regelsuche-benchmarks,regelsuche-release -am \
+    -Pnative-scalar-reproduction -Dtest=NativeScalarReferenceTransportTest,NativeScalarWorkerTransferTest \
     -Dsurefire.failIfNoSpecifiedTests=false verify
 ```
 
 Failsafe prüft die Git-Identität zweier frischer Quellextraktionen, baut beide im Maven-Reaktor und startet jeweils eine eigene Host-JVM. Jede schickt ihre Quellfälle an die echte SymPy-Referenz in einem eigenen netzlosen Container mit schreibgeschütztem Wurzeldateisystem. Ein dritter Maven-Build übersetzt dieselben Quellen beim Imagebau. Ein dritter Container aus demselben Image führt das Panel anschließend in seiner eigenen, ebenfalls netzlosen Umgebung aus. Die drei Ergebnisbäume müssen in allen 22 kanonischen Dateien bytegenau übereinstimmen. Die separaten Diagnoseberichte enthalten je 20 Messungen.
 
-CI veröffentlicht den Inhalt von `regelsuche-release/target/reports/native-scalar-reproduction/` als `native-scalar-reproduction` mit unveränderten Archivpfaden für `first/`, `second/`, `container/`, `diagnostics/` und `checksums.txt`. Der Bericht enthält die Quellrevision und die tatsächlich ausgeführte OCI-Image-ID. Die XML-Testberichte stehen in den Artefakten `native-scalar-failsafe` und `native-scalar-transport`.
+CI veröffentlicht den Inhalt von `regelsuche-release/target/reports/native-scalar-reproduction/` als `native-scalar-reproduction` mit unveränderten Archivpfaden für `first/`, `second/`, `container/`, `diagnostics/` und `checksums.txt`. Der Bericht enthält die Quellrevision und die tatsächlich ausgeführte OCI-Image-ID. Die XML-Testberichte stehen in den Artefakten `native-scalar-failsafe`, `native-scalar-transport` und `native-scalar-worker-transfer`.
 
 Für bisherige manuelle Aufrufe bleibt `scripts/reproduce-native-scalar-saturation.sh <neues-Verzeichnis> --host-only` verfügbar. Es baut zwei Git-Archive und erwartet die lokale SymPy-1.14.0-/mpmath-1.3.0-Umgebung über `REGELSUCHE_SYMPY_PYTHON`. Der optionale Modus `--with-container` baut das Ziel `scalar-compatibility` des früheren Gradle-Vergleichsimages mit dem Skalarpanel und verwendet dessen OCI-ID. Die allgemeine Gradle-Vergleichsprüfung baut das separate Ziel `runtime`. Zusätzliche Optionen hinter dem Modus gehen an Maven.
 
