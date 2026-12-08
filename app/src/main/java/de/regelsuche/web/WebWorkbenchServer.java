@@ -3373,6 +3373,9 @@ public class WebWorkbenchServer {
         if (resource.endsWith(".css")) {
             return "text/css; charset=utf-8";
         }
+        if (resource.endsWith(".txt") || resource.endsWith("/LICENSE") || resource.endsWith("/NOTICE")) {
+            return "text/plain; charset=utf-8";
+        }
         if (resource.endsWith(".woff2")) {
             return "font/woff2";
         }
