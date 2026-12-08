@@ -61,6 +61,13 @@
     }
     function activateRun() { runTab.click(); }
 
+    function enterRunDetail() {
+        activateRun();
+        // The history and dossier controls are rebuilt as their requests finish.
+        // Move focus once, while the user is still activating the run.
+        $('runDetailTitle').focus();
+    }
+
     function render(state) {
         const active = state.status !== 'EMPTY';
         document.body.classList.toggle('retained-run', active);
@@ -138,7 +145,7 @@
 
     const store = api.createStore(load, render);
     window.RegelsucheNativeSearch.attach(async (runId) => {
-        activateRun();
+        enterRunDetail();
         await store.open(runId.slice(7), 'CANDIDATE_DOSSIERS');
         offset = 0;
         loadHistory();
@@ -212,7 +219,7 @@
             const digest = run.runId.slice(7), item = element('li', undefined, list);
             const open = element('button', run.displayText, item);
             open.type = 'button'; open.className = 'run-open'; open.dataset.runDigest = digest;
-            open.addEventListener('click', () => { activateRun(); store.open(digest); });
+            open.addEventListener('click', () => { enterRunDetail(); store.open(digest); });
             element('p', run.state + ' · ' + run.reason, item);
             element('code', run.runId, item);
             const compare = element('button', 'Mit aktivem Run vergleichen', item);
@@ -271,7 +278,9 @@
     $('leaveRetainedRun').addEventListener('click', () => {
         store.clear(); comparison.clear();
         history.replaceState(null, '', location.pathname + location.search);
-        document.querySelector('[data-tab="workbench"]').click();
+        const workbenchTab = document.querySelector('[data-tab="workbench"]');
+        workbenchTab.click();
+        workbenchTab.focus();
     });
     function restore() {
         const query = new URLSearchParams(location.hash.slice(1));
