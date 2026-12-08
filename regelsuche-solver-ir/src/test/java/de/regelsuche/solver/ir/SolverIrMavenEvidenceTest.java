@@ -48,15 +48,7 @@ class SolverIrMavenEvidenceTest {
         for (String file : results) {
             assertTrue(resultSchema.validate(read(first.resolve(file))).isEmpty(), file);
         }
-        for (String file : List.of("obligation.json", "assumption-obligation.json",
-                "regelsuche-search-result.json", "polynomial-normal-form-result.json",
-                "unsupported-result.json", "regelsuche-search-translation.json",
-                "polynomial-normal-form-translation.json", "unsupported-translation.json",
-                "regelsuche-search-execution.json", "polynomial-normal-form-execution.json",
-                "unsupported-execution.json", "manifest.json")) {
-            assertArrayEquals(Files.readAllBytes(first.resolve(file)),
-                Files.readAllBytes(second.resolve(file)), "non-deterministic Solver IR example: " + file);
-        }
+        SolverIrArchive.assertMatches(first, second);
 
         var obligation = read(first.resolve("obligation.json"));
         var assumed = read(first.resolve("assumption-obligation.json"));
