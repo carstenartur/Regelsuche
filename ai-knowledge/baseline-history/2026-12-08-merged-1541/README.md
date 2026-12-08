@@ -13,3 +13,9 @@ The [original Gradle check](https://github.com/carstenartur/Regelsuche/actions/r
 | Same #1542 reports replayed | Accepted main after #1541 | 1,078,775 | 5,360 | Passed |
 
 The [native verification](https://github.com/carstenartur/Regelsuche/actions/runs/48065146542/job/147473122282) reproduced the original snapshot and trend byte for byte. Applying the accepted main reference to those same reports gives the [replayed trend](replayed-integrated-interpolation-trend.json). Both comparisons use limits of 15,000 additional tokens, three units of concept radius and ten normalized context-debt units. The [provenance](integrated-interpolation-provenance.json) identifies the exact source trees, extractor, archive digests, policy hashes and raw report hashes. The [original driver](../2026-11-24-main-f183aedd/README.md#reproduce-the-native-projection) runs the released extractor's projection.
+
+## Original width-proof comparison
+
+The #1544 study measured 1,080,915 estimated tokens. Its [original comparison](original-width-trend.json) against #1539 increased by 17,260. The [native replay](replayed-width-trend.json) against the accepted #1541 reference increased by 7,500. [Width-proof provenance](provenance.json)
+
+The [original Gradle job](https://github.com/carstenartur/Regelsuche/actions/runs/48001650822/job/147259701752) measured the complete study at caa36f21ef757ee2667f98c400984752e59bc173. Using extractor v0.1.10, the [native projection](../2026-11-24-main-f183aedd/README.md#reproduce-the-native-projection) reproduces its [original rejection](original-width-trend.json) and original snapshot byte for byte against the [previous reference](previous-baseline.json). The [accepted-main replay](replayed-width-trend.json) uses the same original reports. Both comparisons use the 15,000-token, three-radius-unit and ten-normalized-debt-unit thresholds.
