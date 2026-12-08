@@ -147,7 +147,10 @@ seine Nachweise im Verzeichnis aus `regelsuche.proof.evidence`.
 
 Die Prüfung rekonstruiert den Vorschlag aus dem ursprünglichen Seed und verlangt
 den exakten Kandidatenhash, den passenden gespeicherten Zustand und seine
-akzeptierte Quellkante. Kandidat und Zustände müssen innerhalb von 4.096 Einheiten
+akzeptierte Quellkante. Für den Ausgangs- und den Kandidatenzustand berechnet
+sie außerdem die Zielbewertung erneut. Ein abweichender Punktwert, eine andere
+Kandidatenbereitschaft oder abweichende Angaben zur Formationsarbeit führen
+vor dem Aufruf des Beweisempfängers zur Ablehnung. Kandidat und Zustände müssen innerhalb von 4.096 Einheiten
 Graphbildung und einem Seed von höchstens 8.192 UTF-16-Codeeinheiten überprüfbar
 sein. Bis zu 256 konstante Interpretationen liefern einen getrennten
 Gegenbeispielbefund. Ein gespeicherter Zeuge gilt nur bei identischem Zeugen und

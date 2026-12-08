@@ -15,8 +15,11 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class ScopedLogicWorkspaceTest {
     @TempDir Path directory;
@@ -140,6 +143,30 @@ class ScopedLogicWorkspaceTest {
         assertEquals(new Symbol("q"), checked.proposal().obligation().goal().left());
         assertEquals(candidate, checked.source().candidateHash());
         assertEquals(workspace.evidence().states().getLast().stateHash(), checked.source().stateHash());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"false,true", "false,false", "true,true", "true,false"})
+    void checksRecordedObjectiveForInitialAndCandidateState(boolean candidate, boolean changeScore) throws Exception {
+        var source = untrustedConfirmedSource();
+        var states = new ArrayList<>(source.states());
+        int index = candidate ? states.size() - 1 : 0;
+        var state = states.get(index);
+        assertEquals(candidate, state.candidateReady());
+        var metrics = new TreeMap<>(state.objectiveMetrics());
+        if (!changeScore) {
+            int recordedWork = Integer.parseInt(metrics.get("formationWork"));
+            metrics.put("formationWork", Integer.toString(recordedWork + 1));
+        }
+        states.set(index, new DomainDiscoveryEvidence.StateTrace(state.sequence(), state.stateHash(), state.canonicalState(),
+            state.depth(), changeScore ? state.objectiveScore() + 1 : state.objectiveScore(), state.candidateReady(),
+            state.parentStateHash(), state.actionId(), metrics));
+        var altered = new DomainDiscoveryEvidence(source.campaignId(), source.descriptor(), source.seed(), source.budget(),
+            source.outcome(), states, source.transitions(), source.candidateAttempts(), source.resources(),
+            source.selectedCandidateHash(), source.certificate(), source.domainEvidence());
+        var workspace = workspace(altered);
+        assertThrows(IllegalArgumentException.class,
+            () -> ScopedLogicWorkspaceCheck.check(workspace, source.selectedCandidateHash(), unexpectedReceiver()));
     }
 
     @Test void rejectsEditedTransitionBeforeCallingTheReceiver() throws Exception {
