@@ -250,7 +250,7 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           set -euo pipefail
-          if git diff --quiet "$BASE_SHA" HEAD -- Dockerfile.external-polynomial \
+          changed_files=$(git diff --name-only "$BASE_SHA" HEAD -- Dockerfile.external-polynomial \
               'scripts/external_polynomial_comparison/*historical*' \
               'scripts/external_polynomial_comparison/*knowledge_lifecycle*' \
               scripts/external_polynomial_comparison/{registered_source,run_schema}.py \
@@ -258,15 +258,12 @@ jobs:
               ':(glob)regelsuche-release/**/PublicLifecycle*.java' \
               ':(glob)regelsuche-release/**/FrozenPolynomialStudyContainer.java' \
               ':(glob)regelsuche-learning/**/HistoricalComparisonWorker.java' \
-              ':(glob)regelsuche-learning/**/TaskKnowledgeLifecycleWorker.java'; then
-            exit 0
-          else
-            status=$?
-            [[ "$status" == 1 ]] || exit "$status"
+              ':(glob)regelsuche-learning/**/TaskKnowledgeLifecycleWorker.java')
+          if [[ -n "$changed_files" ]]; then
+            mvn --batch-mode --no-transfer-progress -Ppublic-lifecycle-comparisons -pl regelsuche-release -am \
+              -Dtest=HistoricalComparisonWorkerTest,TaskKnowledgeLifecycleWorkerTest,PublicLifecycleTransportTest \
+              -Dsurefire.failIfNoSpecifiedTests=false verify
           fi
-          mvn --batch-mode --no-transfer-progress -Ppublic-lifecycle-comparisons -pl regelsuche-release -am \
-            -Dtest=HistoricalComparisonWorkerTest,TaskKnowledgeLifecycleWorkerTest,PublicLifecycleTransportTest \
-            -Dsurefire.failIfNoSpecifiedTests=false verify
       - name: Retain isolated SymPy runtime evidence
         if: ${{ always() && !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
