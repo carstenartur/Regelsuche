@@ -1,0 +1,58 @@
+name: Read exact shifted-strip context measurements
+on:
+  push:
+    branches:
+      - qualify/dispatch-research-1544-1545
+    paths:
+      - .github/workflows/read-exact-strip-measurements.yml
+permissions:
+  actions: read
+jobs:
+  read:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Read verified CI archives and native context measurements
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, io, json, subprocess, zipfile
+          
+          repository = "repos/carstenartur/Regelsuche/"
+          runs = [
+              ("accepted-main-1541", 48000515066, "ece7b5ed11476dffb4471ea77045261df9d3cfd4", 1063655),
+              ("seven-row-1536", 48004224295, "e04150ae2197f2cfd07400a920343776580cf6d1", 1063655),
+              ("winding-1540", 48004343083, "7d95f8078d4563a20b9a5512d1d77d545b4f331e", 1063655),
+              ("modular-1542", 48004371823, "35665400b970aabe3e9f673516c3a78b6358184d", 1063655),
+              ("proof-1544", 48018351009, "4f8cdbc6bab66f48076674fc64abd957daabde4e", 1073415),
+              ("paper-1545", 48018354398, "67207d286c2746a04591d24b6db3e5a7437ed526", 1073415),
+          ]
+          
+          def read(path):
+              return subprocess.check_output(["gh", "api", repository+path])
+          for name, run_id, head, expected_base in runs:
+              prefix=f"actions/runs/{run_id}"
+              run=json.loads(read(prefix))
+              jobs=json.loads(read(prefix+"/jobs?per_page=100"))["jobs"]
+              gradle=next(job for job in jobs if job["name"]=="Checkout-local Gradle authority")
+              assert run["head_sha"]==head and gradle["conclusion"]=="success"
+              artifacts=json.loads(read(prefix+"/artifacts?per_page=100"))["artifacts"]
+              artifact=next(entry for entry in artifacts if entry["name"]=="repository-verification")
+              blob=read(f"actions/artifacts/{artifact['id']}/zip")
+              sha=hashlib.sha256(blob).hexdigest()
+              assert len(blob)==artifact["size_in_bytes"] and "sha256:"+sha==artifact["digest"]
+              with zipfile.ZipFile(io.BytesIO(blob)) as archive:
+                  trend=json.loads(archive.read("build/ai-knowledge/trend.json"))
+                  snapshot=json.loads(archive.read("build/ai-knowledge/metrics-snapshot.json"))
+              assert trend["passed"] and not trend["violations"] and trend["baselinePresent"]
+              assert trend["baseline"]["estimatedContextTokens"]==expected_base
+              assert all(snapshot[k]==trend["current"][k] for k in ("estimatedContextTokens","conceptRadius","aiContextDebt"))
+              assert trend["thresholds"]=={"maxCognitiveDebtIncrease":10.0,"maxConceptRadiusIncrease":3,"maxContextTokenIncrease":15000,"failOnWarnings":False}
+              delta=trend["deltas"]["estimatedContextTokens"]["absolute"]
+              result={"source":name,"run":run_id,"head":head,"job":gradle["id"],"artifact":artifact["id"],"archiveSha256":sha,
+                      "estimatedContextTokens":snapshot["estimatedContextTokens"],"baseline":expected_base,"increase":delta,
+                      "remaining":15000-delta,"conceptRadius":snapshot["conceptRadius"],"normalizedDebt":snapshot["aiContextDebt"]}
+              print("MEASURED_CONTEXT",json.dumps(result,separators=(",",":")),flush=True)
+          
+          PY
