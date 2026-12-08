@@ -100,10 +100,10 @@ Neuheitsbehauptung.
 
 ## Kanonische Artefakte
 
-Die dedizierte CI schreibt für beide Domänen:
+Der Maven-Test `DomainDiscoveryEvidenceTest` schreibt für beide Domänen:
 
 ```text
-regelsuche-discovery/build/reports/domain-discovery/
+regelsuche-discovery/target/reports/domain-discovery/
   expression/
     domain.json
     report.json
