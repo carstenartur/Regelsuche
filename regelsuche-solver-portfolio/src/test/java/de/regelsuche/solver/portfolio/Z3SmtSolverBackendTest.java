@@ -475,6 +475,22 @@ class Z3SmtSolverBackendTest {
     }
 
     @Test
+    void replaysRetainedNativeScaledOrderProof(@org.junit.jupiter.api.io.TempDir Path root) throws Exception {
+        var detection = Z3SmtSolverBackend.detectSystemZ3();
+        assumeTrue(detection.availability() == BackendAvailability.AVAILABLE, detection.detail());
+        var adapter = new de.regelsuche.solver.ir.CoreExpressionIrAdapter();
+        var zero = new Literal("0");
+        var upper = new Predicate("upper", Relation.LESS_OR_EQUAL, adapter.parse("2*x+y"), zero);
+        var lower = new Predicate("lower", Relation.LESS_OR_EQUAL, zero, new Symbol("y"));
+        var goal = new Goal(Relation.LESS_OR_EQUAL, new Symbol("x"), new Literal("1"));
+        var obligation = equalityObligation(List.of(upper, lower), goal);
+        var attempt = detection.backend().executeWithEvidence(obligation, root);
+        assertEquals(ResultStatus.CONFIRMED, attempt.execution().result().status());
+        assertTrue(attempt.replaysEqualityProof(obligation));
+        assertFalse(attempt.replaysEqualityProof(equalityObligation(List.of(upper), goal)));
+    }
+
+    @Test
     void independentlyReplaysFreshRealZ3Distributivity(@org.junit.jupiter.api.io.TempDir Path root) throws Exception {
         assertFreshPolynomialReplay("distributivity", "x * (y + z)", "x * y + x * z", root);
     }

@@ -18,6 +18,19 @@ public record GeneralizedPattern(
             : Map.copyOf(expressionPlaceholderValues);
     }
 
+    static String observedBindings(String placeholder, List<String> values) {
+        return placeholder + " \u2208 {" + String.join(", ", values) + "}";
+    }
+
+    /** Observations describe source examples. Every other relation can restrict the quantified schema. */
+    boolean hasUnresolvedPremises() {
+        if (parameterRelations.isEmpty()) return false;
+        List<String> observations = expressionPlaceholderValues.entrySet().stream()
+            .map(entry -> observedBindings(entry.getKey(), entry.getValue()))
+            .toList();
+        return !observations.containsAll(parameterRelations);
+    }
+
     /** Backwards-compatible constructor for callers that don't need expression placeholders. */
     public GeneralizedPattern(
         String leftPattern,

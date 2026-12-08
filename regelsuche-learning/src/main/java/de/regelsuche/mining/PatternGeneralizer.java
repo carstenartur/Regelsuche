@@ -77,7 +77,7 @@ public class PatternGeneralizer {
         // Build combined descriptions: integer relations + expression placeholder notes.
         List<String> descriptions = new ArrayList<>(relations.descriptions());
         for (Map.Entry<String, List<String>> entry : state.expressionValues.entrySet()) {
-            descriptions.add(entry.getKey() + " \u2208 {" + String.join(", ", entry.getValue()) + "}");
+            descriptions.add(GeneralizedPattern.observedBindings(entry.getKey(), entry.getValue()));
         }
         return Optional.of(normalizeGeneratedPlaceholders(new GeneralizedPattern(
             left, right, state.values, descriptions, state.expressionValues
@@ -130,7 +130,7 @@ public class PatternGeneralizer {
             rightPattern,
             Map.of(),
             expressionValues.entrySet().stream()
-                .map(entry -> entry.getKey() + " \u2208 {" + String.join(", ", entry.getValue()) + "}")
+                .map(entry -> GeneralizedPattern.observedBindings(entry.getKey(), entry.getValue()))
                 .toList(),
             expressionValues
         )));
@@ -239,7 +239,7 @@ public class PatternGeneralizer {
             leftPattern,
             rightPattern,
             Map.of(),
-            List.of("A \u2208 {" + variable + "}"),
+            List.of(GeneralizedPattern.observedBindings("A", List.of(variable))),
             Map.of("A", List.of(variable))
         ));
     }
