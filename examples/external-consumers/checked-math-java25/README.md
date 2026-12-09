@@ -1,8 +1,9 @@
 # Checked mathematical calculations
 
 This independent Maven project runs typed SDK examples. It needs
-**JDK 25** and **Maven 3.9.9 or newer in the 3.x line**. The APIs are part of the
-current source SDK and are absent from the published 0.5.3 SDK.
+**JDK 25** and **Maven 3.9.9 or newer in the 3.x line**. The full example
+suite on `main` uses `0.5.5-SNAPSHOT`. For the examples that match the released
+0.5.4 SDK, use the [project at tag v0.5.4](https://github.com/carstenartur/Regelsuche/tree/v0.5.4/examples/external-consumers/checked-math-java25).
 
 ## From an SDK archive containing this project
 
