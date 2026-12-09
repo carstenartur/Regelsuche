@@ -155,13 +155,17 @@ jobs:
             cp "$mirrorlist" "$original_mirrorlist"
             sudo sed -i 's#http://azure.archive.ubuntu.com/ubuntu#https://archive.ubuntu.com/ubuntu#g' "$mirrorlist"
           fi
+          # Include Playwright's Chromium dependencies in the same bounded mirror recovery.
           install_checkout_packages() {
             local -a apt_options=(-o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 -o Acquire::Retries=1)
             sudo apt-get "${apt_options[@]}" update &&
               sudo apt-get "${apt_options[@]}" install -y --no-install-recommends \
                 patchelf=0.14.3-1 \
                 python3-venv \
-                z3=4.8.12-1
+                z3=4.8.12-1 &&
+              mvn --batch-mode --no-transfer-progress \
+                -f playwright-bootstrap/pom.xml \
+                org.codehaus.mojo:exec-maven-plugin:3.5.0:java
           }
           if ! install_checkout_packages; then
             if ! grep -Fq 'http://azure.archive.ubuntu.com/ubuntu' "$original_mirrorlist"; then
@@ -171,11 +175,6 @@ jobs:
             sudo cp "$original_mirrorlist" "$mirrorlist"
             install_checkout_packages
           fi
-          # Provision the pinned Playwright CLI from the independent Maven bootstrap;
-          # no Gradle reactor configuration or application build is required.
-          mvn --batch-mode --no-transfer-progress \
-            -f playwright-bootstrap/pom.xml \
-            org.codehaus.mojo:exec-maven-plugin:3.5.0:java
       - name: Run the checkout-owned Gradle authority without duplicate JMH or loaded SymPy runtime work
         run: |
           set -o pipefail
@@ -341,13 +340,17 @@ jobs:
             cp "$mirrorlist" "$original_mirrorlist"
             sudo sed -i 's#http://azure.archive.ubuntu.com/ubuntu#https://archive.ubuntu.com/ubuntu#g' "$mirrorlist"
           fi
+          # Include Playwright's Chromium dependencies in the same bounded mirror recovery.
           install_checkout_packages() {
             local -a apt_options=(-o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 -o Acquire::Retries=1)
             sudo apt-get "${apt_options[@]}" update &&
               sudo apt-get "${apt_options[@]}" install -y --no-install-recommends \
                 patchelf=0.14.3-1 \
                 python3-venv \
-                z3=4.8.12-1
+                z3=4.8.12-1 &&
+              mvn --batch-mode --no-transfer-progress \
+                -f playwright-bootstrap/pom.xml \
+                org.codehaus.mojo:exec-maven-plugin:3.5.0:java
           }
           if ! install_checkout_packages; then
             if ! grep -Fq 'http://azure.archive.ubuntu.com/ubuntu' "$original_mirrorlist"; then
@@ -357,9 +360,6 @@ jobs:
             sudo cp "$original_mirrorlist" "$mirrorlist"
             install_checkout_packages
           fi
-          mvn --batch-mode --no-transfer-progress \
-            -f playwright-bootstrap/pom.xml \
-            org.codehaus.mojo:exec-maven-plugin:3.5.0:java
       - name: Verify the complete Maven product and Docker contract
         id: full_maven_product
         run: mvn --batch-mode --no-transfer-progress -Pfull,sdk-release,web-workbench-image verify
@@ -455,13 +455,17 @@ jobs:
             cp "$mirrorlist" "$original_mirrorlist"
             sudo sed -i 's#http://azure.archive.ubuntu.com/ubuntu#https://archive.ubuntu.com/ubuntu#g' "$mirrorlist"
           fi
+          # Include Playwright's Chromium dependencies in the same bounded mirror recovery.
           install_checkout_packages() {
             local -a apt_options=(-o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 -o Acquire::Retries=1)
             sudo apt-get "${apt_options[@]}" update &&
               sudo apt-get "${apt_options[@]}" install -y --no-install-recommends \
                 patchelf=0.14.3-1 \
                 python3-venv \
-                z3=4.8.12-1
+                z3=4.8.12-1 &&
+              mvn --batch-mode --no-transfer-progress \
+                -f playwright-bootstrap/pom.xml \
+                org.codehaus.mojo:exec-maven-plugin:3.5.0:java
           }
           if ! install_checkout_packages; then
             if ! grep -Fq 'http://azure.archive.ubuntu.com/ubuntu' "$original_mirrorlist"; then
@@ -471,9 +475,6 @@ jobs:
             sudo cp "$original_mirrorlist" "$mirrorlist"
             install_checkout_packages
           fi
-          mvn --batch-mode --no-transfer-progress \
-            -f playwright-bootstrap/pom.xml \
-            org.codehaus.mojo:exec-maven-plugin:3.5.0:java
       - name: Prepare the exact Git-free source archive
         id: source_archive
         run: |
