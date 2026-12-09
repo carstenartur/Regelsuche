@@ -59,7 +59,9 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("train", type=Path)
     p.add_argument("output", type=Path)
-    p.add_argument("solver", choices=("baseline", "joint", "stable", "recombined", "exact", "multi", "observed", "rounded", "ols", "affine", "pysr", "udfs", "zero", "mean", "median", "interpolation"))
+    java_solvers = ("baseline", "joint", "stable", "recombined", "expanded", "expanded-stable",
+                    "exact", "multi", "observed", "rounded")
+    p.add_argument("solver", choices=(*java_solvers, "ols", "affine", "pysr", "udfs", "zero", "mean", "median", "interpolation"))
     p.add_argument("--java-classpath", help="include SDK test-classes and reactor classes")
     p.add_argument("--portfolio", type=Path, help="new directory for every ranked formula of a Java solver")
     p.add_argument("--audit", type=Path, help="save the ordinary choice and all rational replay ranks (observed profile)")
@@ -73,7 +75,7 @@ def main():
     os.sched_setaffinity(0, {args.core})
     for name in ["OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "JULIA_NUM_THREADS"]:
         os.environ[name] = "1"
-    if args.solver not in ("baseline", "joint", "stable", "recombined", "exact", "multi", "observed", "rounded"):
+    if args.solver not in java_solvers:
         if args.portfolio:
             p.error("--portfolio requires a Java solver")
         cmd = [sys.executable, str(Path(__file__).with_name("external.py")), args.solver]
