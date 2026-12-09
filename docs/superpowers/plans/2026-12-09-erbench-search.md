@@ -77,11 +77,20 @@
 **Files:** `docs/research/adaptive-erbench/`, a reusable public study driver and Maven invocation.
 
 - [x] Commit the protocol before evaluating outcomes. Restore only pinned public source files and retained regression matrices.
-- [ ] Compare frozen current `joint`, current `shared`, integrated search and explicit additional budgets using the same anonymous matrices; separately report startup, fitting and scoring time.
-- [ ] Freeze every prediction, ranking, training hash and diagnostic report before external scoring.
-- [ ] Evaluate retained regression families and, after code/harness freeze, the 17 unused public families (34 draws). Do not tune on that final panel.
-- [ ] Report recovery, strict identity including timeouts, pointwise numerical success, candidate availability, extremes, invalid predictions, complexity, actual refits and time. Retain losses and null results.
-- [ ] Integrate, independently review, run relevant full module gates, publish thematic PRs and apply existing authorized regular merge workflow when checks permit.
+- [x] Compare frozen current `joint`, current `shared`, integrated search and explicit additional budgets using the same anonymous matrices; separately report startup and fitting/export time; retain scoring diagnostics and resource conditions.
+- [x] Freeze every prediction, ranking, training hash and diagnostic report before external scoring.
+- [x] Evaluate retained regression families and, after code/harness freeze, the 17 unused public families (34 draws). Do not tune on that final panel.
+- [x] Report recovery, strict identity including timeouts, pointwise numerical success, candidate availability, extremes, invalid predictions, complexity, actual refits and time. Retain losses and null results.
+- [x] Integrate, independently review, run relevant full module gates and publish thematic PRs #1593–#1596.
+- [ ] Complete the authorized merge workflow after current-head checks and the repository's approving-review requirement are satisfied. PR state is the authoritative integration record.
+
+**Measured outcome:** the integrated profiles add no numerical, recovery, identity
+or availability successes versus `shared` in any panel. The primary profile removes
+two nonfinite outcomes from one exposed family, adds one on the final unused panel,
+and costs 53.6% more fit/export time on that final panel. The source remains frozen;
+the result is retained without tuning, and the feature stays opt-in. The complete
+[report](../../research/adaptive-erbench/README.md) includes all budgets, costs,
+failures, uncertainty, source identities and immutable evidence.
 
 ## Execution decisions
 

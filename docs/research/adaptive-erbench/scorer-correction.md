@@ -1,5 +1,9 @@
 # Disclosed scorer correction before the final holdout
 
+This page records the superseded **v1** run and the corrections made before the
+primary **v2** freeze. The [current report](README.md) identifies the primary source
+and reports the replacement experiment. The original v1 evidence is retained unscored.
+
 The solver and original harness remain frozen at
 `cb38d23b3a47fbbc7046c22624b262dd8cbd164b`. The original build/source manifest,
 fitted choices, ordered portfolios, diagnostics and native prediction vectors
