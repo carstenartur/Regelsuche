@@ -172,9 +172,17 @@ not change which tasks, assertions or artifact contracts are executed.
 
 ## Context-debt trend baseline
 
+### Accepted expanded-coordinate main reference (2026-12-09)
+
+The reference is the already merged main tree after #1578: **1,091,095** estimated context tokens, concept radius **147**, normalized context debt **12.73**. The original complete PR CI tested exactly the same tree and ordered parents as main `a0329747`; all fourteen source authorities and aggregate `ciCheck` passed. The [original archive, clean source binding and native projections](../ai-knowledge/baseline-history/2026-12-09-main-a0329747/README.md) retain the separate tested-merge and actual-main identities, all 303 artifact-file checks and 67 tracked Git-blob matches. The old integrated candidate's rejection at +20,400 remains retained. Replaying those unchanged reports against this independently accepted predecessor gives +13,600 under the unchanged +15,000 allowance. The new candidate still requires fresh extraction and full CI.
+
+### Context reference after the membership-query study (2026-12-09)
+
+The preceding reference came from the successful main push after #1569 at 1,084,295 estimated context tokens. The #1578 test merge measured 1,088,875, an increase of 15,460 against #1541 and 4,580 against #1569. The original reports and thresholds are unchanged. [Accepted source, rejected test merge and native replay](../ai-knowledge/baseline-history/2026-12-09-merged-1569/README.md)
+
 ### Context reference after the height-polynomial proof (2026-12-08)
 
-The active reference is the independently accepted main snapshot after #1541 at 1,073,415 estimated context tokens. With the scoped workspace and scalar worker changes in main, the original #1542 measurement increases by 15,120 against #1539. The same reports increase by 5,360 against the accepted main reference. [Original reports, policy hashes and both native comparisons](../ai-knowledge/baseline-history/2026-12-08-merged-1541/README.md)
+The preceding reference was the independently accepted main snapshot after #1541 at 1,073,415 estimated context tokens. With the scoped workspace and scalar worker changes in main, the original #1542 measurement increases by 15,120 against #1539. The same reports increase by 5,360 against the accepted main reference. [Original reports, policy hashes and both native comparisons](../ai-knowledge/baseline-history/2026-12-08-merged-1541/README.md)
 
 The original #1544 width proof measured 1,080,915 tokens. Its increase was 17,260 against #1539 and 7,500 against the accepted main snapshot. [Width-proof evidence](../ai-knowledge/baseline-history/2026-12-08-merged-1541/README.md#original-width-proof-comparison)
 

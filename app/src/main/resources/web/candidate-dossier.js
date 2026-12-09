@@ -209,37 +209,32 @@
 
     // Use the already correlated replay/graph step; never infer a witness from
     // the child's accumulated assumptions or from a supplemental review.
-    function renderOriginalGuard(parent, run, data, selected) {
+    function renderOriginalGuard(parent, run, artifact, selected) {
         const panel = section(parent, 'Ursprünglicher Guard-Befund der Suche');
         panel.id = 'nativeOriginalGuard';
-        const step = selected.selectedReplay || selected.replaySteps.find(s => s.edge === selected.selectedEdge)
-            || selected.replaySteps.at(-1);
+        const guard = api.originalGuard(run, artifact, selected);
         const status = text('p', undefined, panel);
-        if (!Array.isArray(data.originalGuardReceipts)) {
+        if (guard.status === 'NOT_RETAINED') {
             status.dataset.guardEvidenceSource = 'NOT_RETAINED';
             status.dataset.guardEvidenceStatus = 'UNKNOWN';
             status.textContent = 'UNKNOWN · Historischer Lauf ohne ursprüngliche Guard-Auswertung.';
             return;
         }
-        if (!step) {
+        if (guard.status === 'NO_STEP') {
             status.textContent = 'Startzustand ohne ausgewählte Transformation.';
             return;
         }
-        const generation = step.generation;
-        const matches = data.originalGuardReceipts.filter(receipt => receipt.generationSequence === generation.sequence);
-        if (!matches.length) {
+        if (guard.status === 'NOT_RECORDED') {
             status.textContent = 'Für diese Erzeugung ist kein ursprünglicher Guard-Befund gespeichert.';
             return;
         }
-        const receipt = matches[0];
-        const source = data.states.find(s => s.stateId === step.edge.fromStateId);
-        if (matches.length !== 1 || !source || receipt.generationExecutionHash !== generation.executionHash
-                || receipt.parentExecutionHash !== source.executionHash
-                || JSON.stringify(receipt.initialPremises) !== JSON.stringify(run.input.assumptions)) {
+        if (guard.status !== 'ORIGINAL_SEARCH') {
             status.dataset.guardEvidenceSource = 'INVALID_BINDING';
             status.textContent = 'Guard-Beleg gehört nicht zur ausgewählten Ausführung.';
             return;
         }
+        const {step, receipt} = guard;
+        const generation = step.generation;
         status.dataset.guardEvidenceSource = 'ORIGINAL_SEARCH';
         panel.dataset.generationSequence = String(generation.sequence);
         panel.dataset.edgeSequence = String(step.edge.sequence);
@@ -378,17 +373,14 @@
         if (selected.selectedEdge) {
             const bound = section(graph, 'Exakte gespeicherte Graphkante'); bound.id = 'candidateGraphEvidence'; bound.tabIndex = -1;
             bound.setAttribute('aria-label', 'Exakte gespeicherte Graphkante');
-            const generation = data.generations[selected.selectedEdge.generationSequence];
+            const step = selected.reviewStep, generation = step.generation;
             table(bound, [['Run-ID', run.runId], ...Object.entries(selected.selectedEdge), ['applicationKey', generation.applicationKey],
                 ['Quellposition', generation.occurrencePath.length ? generation.occurrencePath.join('.') : 'root'],
                 ['Ausführungswurzel', generation.executionHash]]);
-            const step = selected.replaySteps.find(item => item.edge === selected.selectedEdge);
-            if (step) {
-                const back = text('button', 'Replay-Schritt öffnen', bound); back.type = 'button'; back.id = 'nativeGraphReplay';
-                back.addEventListener('click', () => chooseReplay(step));
-            }
+            const back = text('button', 'Replay-Schritt öffnen', bound); back.type = 'button'; back.id = 'nativeGraphReplay';
+            back.addEventListener('click', () => chooseReplay(step));
         }
-        renderOriginalGuard(detail, run, data, selected);
+        renderOriginalGuard(detail, run, artifact, selected);
         const trace = text('details', undefined, detail);
         text('summary', 'Vollständiger nativer Ereignistrace einschließlich verworfener Erzeugungen', trace);
         text('pre', JSON.stringify(data.events, null, 2), trace);
