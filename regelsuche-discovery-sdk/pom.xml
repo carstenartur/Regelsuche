@@ -33,6 +33,8 @@
       <configuration>
         <outputDirectory>${project.build.directory}/strict-test-classes</outputDirectory>
         <testIncludes>
+          <testInclude>**/PolynomialSequencePortfolioTest.java</testInclude>
+          <testInclude>**/SequencePortfolioTest.java</testInclude>
           <testInclude>**/AdaptiveErbenchStudy*.java</testInclude>
           <testInclude>**/AdaptiveEquationDiscoveryTest.java</testInclude>
           <testInclude>**/StableFormulaDiscoveryTest.java</testInclude>

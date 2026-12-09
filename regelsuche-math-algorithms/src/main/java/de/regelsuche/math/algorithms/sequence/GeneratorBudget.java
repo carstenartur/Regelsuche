@@ -10,6 +10,7 @@ final class GeneratorBudget {
 
     GeneratorBudget(SequenceGenerators.Limits limits) { this.limits = limits; }
     long used() { return used; }
+    int maximumBits() { return limits.maximumBits(); }
 
     void spend(long count) {
         if (count < 0 || count > limits.maximumWork() - used) throw new LimitReached();

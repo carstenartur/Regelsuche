@@ -14,7 +14,7 @@ import java.util.Optional;
 public final class SequenceDiscovery {
     private SequenceDiscovery() {}
 
-    public enum Decision { RECURRENCE, GENERATOR_AGREEMENT, AMBIGUOUS, NO_FORECAST, DELAYED_LINEAR_RECURRENCE, STEP_DIFFERENCE_PRODUCT, SPARSE_IMPLICIT_RECURRENCE, RADIX_VALUE }
+    public enum Decision { RECURRENCE, GENERATOR_AGREEMENT, AMBIGUOUS, NO_FORECAST, DELAYED_LINEAR_RECURRENCE, STEP_DIFFERENCE_PRODUCT, SPARSE_IMPLICIT_RECURRENCE, RADIX_VALUE, POLYNOMIAL_RELATION }
 
     /** A failed rollout keeps its reason and never supplies an incomplete prefix as a forecast. */
     public record Alternative(String family, String model, String status, List<BigInteger> values) {
@@ -113,8 +113,9 @@ public final class SequenceDiscovery {
             String product = SequenceGenerators.Family.STEP_DIFFERENCE_PRODUCT.name();
             String implicit = SequenceGenerators.Family.SPARSE_IMPLICIT.name();
             String radix = SequenceGenerators.Family.RADIX_VALUE.name();
+            String polynomial = SequenceGenerators.Family.POLYNOMIAL_RELATION.name();
             var established = all.stream().filter(a -> !a.family().equals(delayed) && !a.family().equals(product)
-                    && !a.family().equals(implicit) && !a.family().equals(radix)).toList();
+                    && !a.family().equals(implicit) && !a.family().equals(radix) && !a.family().equals(polynomial)).toList();
             var preferred = agreement(Decision.GENERATOR_AGREEMENT, all, established, count);
             if (preferred.decision() != Decision.NO_FORECAST) return preferred;
             var linear = all.stream().filter(a -> a.family().equals(delayed) && a.values().size() == count).findFirst();
@@ -125,8 +126,11 @@ public final class SequenceDiscovery {
             var sparse = agreement(Decision.SPARSE_IMPLICIT_RECURRENCE, all,
                     all.stream().filter(a -> a.family().equals(implicit)).toList(), count);
             if (sparse.decision() != Decision.NO_FORECAST) return sparse;
-            return agreement(Decision.RADIX_VALUE, all,
+            var digits = agreement(Decision.RADIX_VALUE, all,
                     all.stream().filter(a -> a.family().equals(radix)).toList(), count);
+            if (digits.decision() != Decision.NO_FORECAST) return digits;
+            return agreement(Decision.POLYNOMIAL_RELATION, all,
+                    all.stream().filter(a -> a.family().equals(polynomial)).toList(), count);
         }
 
         private static Forecast agreement(Decision decision, List<Alternative> all, List<Alternative> candidates, int count) {
