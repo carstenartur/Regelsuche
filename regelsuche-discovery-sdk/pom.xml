@@ -25,6 +25,21 @@
       <artifactId>regelsuche-extension-api</artifactId>
     </dependency>
   </dependencies>
+  <build><plugins><plugin>
+    <groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId>
+    <executions><execution>
+      <id>stable-formula-strict-tests</id><phase>process-test-classes</phase>
+      <goals><goal>testCompile</goal></goals>
+      <configuration>
+        <outputDirectory>${project.build.directory}/strict-test-classes</outputDirectory>
+        <testIncludes>
+          <testInclude>**/StableFormulaDiscoveryTest.java</testInclude>
+        </testIncludes>
+        <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs>
+        <failOnWarning>true</failOnWarning>
+      </configuration>
+    </execution></executions>
+  </plugin></plugins></build>
 <profiles>
     <profile><id>sdk-release</id><build><plugins>
       <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-source-plugin</artifactId>

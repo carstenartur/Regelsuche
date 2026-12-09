@@ -583,6 +583,21 @@ Nicht jeder ältere Generator besitzt eine interne Aufschlüsselung; seine
 fertigen Kandidaten erscheinen weiterhin in der Validierungsstufe.
 Eine Diagnose erklärt die ausgeführte Suche und beweist keine Formelidentität.
 
+### Stabile Formeln als zusätzliche Kandidaten verwenden
+
+`withStableFormulaCandidates()` ergänzt eng begrenzte, mathematisch äquivalente
+Darstellungen. Beispielsweise kann `log(exp(v) * sin(u)) / v` in seinem reellen
+Definitionsbereich als `(v + log(sin(u))) / v` ausgewertet werden. Das vermeidet
+einen unnötigen Exponentialüberlauf. Negative Faktoren und die Polstelle bei
+`v = 0` bleiben unzulässig; aus `sqrt(v*v)` wird `abs(v)`.
+
+Der ursprüngliche Kandidat bleibt erhalten. Die Alternative muss alle
+Anpassungszeilen bestehen und durchläuft danach die normale Validierung. Die
+Zulassung prüft auch den umgebenden Ausdruck und die Grenzen des portablen
+Formelbaums. Nicht abgesicherte Kontexte werden übersprungen. Vorbereitete
+Auswertungspläne behalten ihren bisherigen Vertrag für `double`-Rechenoperationen.
+[Abgedeckte Umformungen und Grenzfälle](research/stable-formula-candidates/README.md)
+
 ### Eine entdeckte Formel mit neuen Messungen verfeinern
 
 Ein früheres Discovery-Ergebnis lässt sich auch als Ganzes weitergeben. Die Kombination `options.withPrior(frueheresErgebnis).withResidualRefinement()` erprobt seinen früheren Gewinner als Ausgangspunkt für eine Korrektur. Auf den neuen Trainingsdaten konkurriert diese mit den frisch gefundenen Formeln. Der [Transfervergleich](research/learned-residual-transfer/README.md) erfasst den Aufwand für den Erwerb und die spätere Anpassung getrennt.
