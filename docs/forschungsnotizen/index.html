@@ -8,11 +8,11 @@
   <link rel="stylesheet" href="stil.css">
 </head>
 <body>
-  <header class="masthead"><a href="https://github.com/carstenartur/Regelsuche">Regelsuche</a></header>
+  <header class="masthead"><a href="https://github.com/carstenartur/Regelsuche">Regelsuche</a> · <a href="#dezember">Primzahllücken und Muster vom 8. Dezember</a></header>
   <main>
     <h1>Forschungsnotizen und Preprints</h1>
     <p class="intro">Manuskripte aus Primachsenraum und Regelsuche mit Beweisen, Rechenbelegen und offenen Fragen. Carsten Hammer hat das Projekt initiiert. Generative KI war an Herleitungen, Prüfprogrammen und Texten erheblich beteiligt. Eine unabhängige fachliche Begutachtung steht aus.</p>
-    <nav aria-label="Arbeiten auf dieser Seite"><a href="#streifen">Verschobene Tableaux</a> · <a href="#anwendungen">Fünf Fachgebiete</a> · <a href="#november">Neue Forschungsnotizen</a> · <a href="#einordnung">Physik und Kryptographie</a> · <a href="#golomb-keller">Golomb–Keller</a> · <a href="#greedy">Primteiler</a> · <a href="#begleitnotizen">Begleitnotizen</a> · <a href="#methoden">Regelsuche-Methoden</a></nav>
+    <nav aria-label="Arbeiten auf dieser Seite"><a href="#streifen">Verschobene Tableaux</a> · <a href="#anwendungen">Fünf Fachgebiete</a> · <a href="#dezember">Forschungsnotizen im Dezember</a> · <a href="#november">Forschungsnotizen im November</a> · <a href="#einordnung">Physik und Kryptographie</a> · <a href="#golomb-keller">Golomb–Keller</a> · <a href="#greedy">Primteiler</a> · <a href="#begleitnotizen">Begleitnotizen</a> · <a href="#methoden">Regelsuche-Methoden</a></nav>
 
     <article class="entry" id="streifen">
       <p class="meta">Forschungsentwurf · 8. Dezember 2026</p>
@@ -28,14 +28,27 @@
       <p><a href="anwendungen/">Ergebnisse lesen</a> · <a href="anwendungen/english.html" lang="en" hreflang="en">Three applications in English</a> · <a href="anwendungen/anwendungen-v1.pdf">PDF</a> · <a href="anwendungen/anwendungen-nachweis.zip">Quellen und Reproduktion</a></p>
     </article>
 
+    <section class="entry" id="dezember">
+      <p class="meta">Zahlentheorie · 8. Dezember 2026</p>
+      <h2>Wiederkehrende Primzahllücken und die Rangfolge zulässiger Muster</h2>
+      <dl class="papers">
+        <dt><a href="primzahlluecken/index.html">Die kleinste wiederkehrende Primzahllücke</a> · <a href="primzahlluecken/english.html" lang="en" hreflang="en">English proof</a></dt>
+        <dd>Der Golomb–Keller-Limes-superior bestimmt den kleinsten Abstand, der zwischen aufeinanderfolgenden Primzahlen unendlich oft vorkommt. Die Notiz zeigt insbesondere, dass sein Wert genau dann größer als 0,31 ist, wenn es unendlich viele Primzahlzwillinge gibt. Welche Alternative eintritt, bleibt offen.</dd>
+        <dt><a href="thompson-rangfolge/index.html">Thompsons Wurzel und die Rangfolge zulässiger Offsetmengen</a> · <a href="thompson-rangfolge/english.html" lang="en" hreflang="en">English proof</a></dt>
+        <dd>Für eine zulässige Offsetmenge entscheidet bereits die Belegung der geraden Positionen von 0 bis 34, ob Thompsons Kriterium ihren Rang sichert. Der <a href="thompson-rangfolge/index.html#abfragen">Abfragetest</a> prüft dafür höchstens acht Positionen. Der Beweis gilt für beliebig große endliche Mengen. Im Fenster von 0 bis 60 sind so die ersten 102.293 von 364.545 Rängen garantiert. Die erste tatsächliche Abweichung liegt auf Rang 128.291.</dd>
+      </dl>
+    </section>
+
     <section class="entry" id="november">
       <p class="meta">28. November 2026 · Deutsche Arbeitsfassungen</p>
       <h2>Neue Forschungsnotizen</h2>
       <dl class="papers">
         <dt><a href="primachsenrekord/">Der erste Rekord einer dritten Primachse</a> · <a aria-label="Der erste Rekord einer dritten Primachse als PDF, Fassung 2" href="primachsenrekord/primachsenrekord-v2.pdf">PDF v2</a></dt>
-        <dd>Bei der festen Basis {2, 127} gibt es eine Primzahl <i>q</i>, die den Rekord erstmals bei <i>q</i><sup>31</sup> verbessert. Für <i>q</i> = 191 lässt sich ein erster Gewinn bei Exponent 7 vollständig nachrechnen.</dd>
+        <dd>Bei der festen Basis {2, 127} gibt es eine Primzahl <i>q</i>, die den Rekord erstmals bei <i>q</i><sup>31</sup> verbessert. Für <i>q</i> = 191 lässt sich ein erster Gewinn bei Exponent 7 vollständig nachrechnen. Der <a href="primachsenrekord/teilbasen.html">Nachtrag über Teilbasen</a> bestimmt aus den Maximierern, welche Teilbasen denselben Rekord erreichen.</dd>
         <dt><a href="primquadrate/">Welche Primquadrate dauerhaft fehlen</a> · <a aria-label="Welche Primquadrate dauerhaft fehlen als PDF" href="primquadrate/primquadrate-v1.pdf">PDF</a></dt>
         <dd>Unter den Primzahlen mit Rest 3 modulo 4 hat die Menge, deren Quadrat in der Folge 2<i>G</i> + 1 niemals vorkommt, eine untere relative Dichte von mehr als 82,60 %. Drei kleine Moduln reichen für ein Beispiel mit ganzen unendlichen Familien.</dd>
+        <dt><a href="primquadrate/kofaktoren.html">Wie weit reicht eine feste Kofaktorliste?</a> · <a href="primquadrate/kofaktoren-en.html" lang="en" hreflang="en">English proof</a></dt>
+        <dd>Für alle 368.306 Primzahlen mit Rest 1 modulo 4 bis 11.170.477 liegt ein Vielfaches mit Kofaktor höchstens 181 in 2<i>G</i> + 1. Für jede feste Kofaktorgrenze geht der erfasste Anteil jedoch in beiden ungeraden Primzahlklassen modulo 4 gegen null.</dd>
         <dt><a href="wachstum/">Wie viele Greedy-Werte vor der Quadratgrenze liegen</a> · <a aria-label="Wachstum und Restklassenbelegung als PDF" href="wachstum/wachstum-v1.pdf">PDF</a></dt>
         <dd>Eine untere Schranke für die Anzahl der aufgenommenen Werte erklärt, warum bei fast allen betrachteten Primzahlen früh fast alle Restklassen mehrfach vertreten sind.</dd>
         <dt><a href="chronologie/">Kurze Zertifikate für Greedy-Entscheidungen</a> · <a aria-label="Chronologische Zertifikate als PDF" href="chronologie/chronologie-v1.pdf">PDF</a></dt>

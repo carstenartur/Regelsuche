@@ -22,6 +22,10 @@ final class SimpleConstantSearch {
         @Override public double applyAsDouble(double[] row) { return raw.applyAsDouble(row); }
     }
 
+    static ToDoubleFunction<double[]> underlyingPredictor(ToDoubleFunction<double[]> model) {
+        return model instanceof Fit fit ? fit.raw() : model;
+    }
+
     static EquationModel withVariant(EquationModel original, Supplier<EquationModel> variant) {
         return new EquationModel(original.family(), original.expression(), original.complexity(),
                 original.fittedParameterCount(), new Fit(original.evaluator(), variant), original.signalComponent());

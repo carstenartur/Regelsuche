@@ -785,3 +785,12 @@ Mit `EquationSearchOptions.broadSearch().withJointCoordinatePairs()` prüft die 
 Mit `withExactObservedPolynomials()` sucht das SDK für bis zu 16 Eingabespalten separat ein Polynom bis Grad sechs. Der Aufrufer kann diese Option auch unabhängig von der gemeinsamen Koordinatensuche verwenden. Der Kern interpoliert exakt beobachtete Werte mit rationalen Koeffizienten. Er prüft dafür zusätzliche verschiedene Trainingsstützstellen und beide zurückgehaltenen internen Teilmengen. Nach der Prüfung konkurriert der Kandidat unter denselben Auswahlregeln mit allen früheren Modellen. `prepareEquation` liefert einen ausführbaren Plan. Der [Vergleich mit klassischer Interpolation](research/erbench/exact-polynomial.md) zeigt die Wirkung auf zwei bereits untersuchten und einem weiteren vorab festgelegten Datensatz.
 
 Mit `withExactMultivariatePolynomials()` prüft das SDK affine Gleichungen mit bis zu sechs aktiven Eingabespalten sowie Produkte und quadratische Terme in jeweils zwei Koordinaten. Das Verfahren verarbeitet ganze und dyadische Messwerte mit Betrag bis $2^{53}$ und Nenner bis $2^{16}$. Nullkoeffizienten fallen weg. Nur eindeutig bestimmte Modelle mit mindestens zwei verwendeten Koordinaten und exakter Bestätigung auf beiden internen Validierungsgruppen gelangen in die reguläre Modellwahl. Die Grenze des SDK von 1.024 intern ausgewählten Beobachtungen gilt auch hier. Die Formel kann wie bisher mit `prepareEquation` ausgewertet werden. [Kontrollen, Kosten und Anwendbarkeit](research/erbench/multivariate-exact.md) Nach der Suche liefert `result.observedPolynomialLaw()` das am höchsten regulär bewertete Polynom, dessen rationale Rekonstruktion die intern verwendeten Beobachtungen dieses Laufs erfüllt. `result.observedPolynomials()` macht konkurrierende Erklärungen sichtbar. Der [gepaarte Versuch](research/erbench/observed-law.md) prüft diese separate Auswahl und die reguläre Vorhersage auf denselben Daten.
+
+### Frühere Messgesetze aus einem Archiv auswählen
+
+`EquationSearchOptions.withTransferArchive` aktiviert die budgetierte Auswahl aus früheren Gewinnern.
+Die Zielsuche kann Spalten umordnen, weitere Messspalten überspringen und bekannte
+Maßeinheiten mit verschiedenen Skalen und Nullpunkten umrechnen.
+[Aufruf, Grenzen und Vergleich](research/measurement-law-archive/README.md)
+
+Für strukturierte skalare Gewinner bieten `encodeLawArchive` und `decodeLawArchive` einen [versionierten Austausch zwischen JVM-Prozessen](research/measurement-law-archive/persistence.md).
