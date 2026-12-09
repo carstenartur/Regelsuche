@@ -206,6 +206,9 @@ public final class ScientificEquationSearch {
         if (structures.contains(EquationSearchOptions.Structure.NESTED_COORDINATE_LAWS)) {
             extra.addAll(NestedCoordinateSearch.fit(x, y));
         }
+        if (structures.contains(EquationSearchOptions.Structure.INNER_COORDINATE_COEFFICIENTS)) {
+            extra.addAll(InnerCoordinateSearch.fit(x, y));
+        }
         return extra;
     }
 

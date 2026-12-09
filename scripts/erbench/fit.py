@@ -60,7 +60,7 @@ def main():
     p.add_argument("train", type=Path)
     p.add_argument("output", type=Path)
     java_solvers = ("baseline", "joint", "stable", "recombined", "expanded", "expanded-stable", "projected", "decimal", "nested",
-                    "exact", "multi", "observed", "rounded")
+                    "inner", "exact", "multi", "observed", "rounded")
     p.add_argument("solver", choices=(*java_solvers, "ols", "affine", "pysr", "udfs", "zero", "mean", "median", "interpolation"))
     p.add_argument("--java-classpath", help="include SDK test-classes and reactor classes")
     p.add_argument("--portfolio", type=Path, help="new directory for every ranked formula of a Java solver")

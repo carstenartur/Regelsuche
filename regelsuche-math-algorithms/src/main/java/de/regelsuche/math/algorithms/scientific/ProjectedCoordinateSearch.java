@@ -8,12 +8,14 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.UnaryOperator;
 
 /** Partial regression on the fitting fold. Project out shared terms before looking for interactions. */
 final class ProjectedCoordinateSearch {
     private static final int MAX_INTERACTIONS = 1024;
     private static final int MAX_TERMS = 10;
     private static final double DEPENDENCE = 1e-9;
+    private final String family;
     private final double[][] x;
     private final double[] y;
     private final List<Term> base = new ArrayList<>();
@@ -30,16 +32,59 @@ final class ProjectedCoordinateSearch {
 
     private record Residual(Term term, double[] direction, double correlation) {}
 
-    private ProjectedCoordinateSearch(double[][] x, double[] y) {
+    private ProjectedCoordinateSearch(double[][] x, double[] y, String family) {
+        this.family = family;
         this.x = x;
         this.y = y;
     }
 
     static List<EquationModel> fit(double[][] x, double[] y) {
         if (x.length < 36 || x[0].length > 8 || magnitude(y) == 0) return List.of();
-        var search = new ProjectedCoordinateSearch(x, y);
+        var search = new ProjectedCoordinateSearch(x, y, "projected_coordinate");
         search.search();
         return List.copyOf(search.laws.values());
+    }
+
+    /** Screen a sparse inner sum against one shared factor, reusing the rank-revealing fit. */
+    static List<EquationModel> fitInnerFactors(double[][] x, double[] y, List<ScientificFormula> factors) {
+        var search = new ProjectedCoordinateSearch(x, y, "inner_factor");
+        search.add(literal(1));
+        // Reserve half the independent columns for the products. Interleave transforms across inputs.
+        var axes = new ScientificFormula[x[0].length];
+        Arrays.setAll(axes, ScientificFormula::input);
+        for (var v : axes) search.add(v);
+        var transforms = List.<UnaryOperator<ScientificFormula>>of(ScientificFormula::sqrt,
+                ScientificFormula::log, ScientificFormula::sin, ScientificFormula::cos,
+                ScientificFormula::exp, v -> literal(1).divide(v));
+        for (var transform : transforms) {
+            for (var v : axes) if (search.base.size() < x.length / 6) search.add(transform.apply(v));
+        }
+        var target = search.base.getFirst().timesResponse(y);
+        if (!search.explained(target)) search.factorSums(target, factors);
+        return List.copyOf(search.laws.values());
+    }
+
+    private void factorSums(Term target, List<ScientificFormula> factors) {
+        var background = List.copyOf(base);
+        for (var f : factors) {
+            var values = CoordinateDictionary.values(f, x);
+            if (values == null) continue;
+            // A quotient y = N/f is linear in all numerator weights, even when N has many terms.
+            var numerator = new Term(f, values, false).timesResponse(y);
+            if (explained(numerator)) refit(numerator, background);
+            // A product can coexist with an additive background. No division at f = 0.
+            add(f);
+            for (int i = 1; i < background.size(); i++) add(f.multiply(background.get(i).formula));
+            if (explained(target)) refit(target, base);
+            base.subList(background.size(), base.size()).clear();
+            directions.subList(background.size(), directions.size()).clear();
+            if (laws.size() >= 8) break;
+        }
+    }
+
+    private boolean explained(Term target) {
+        var direction = scaled(target.values);
+        return direction != null && project(direction) < DEPENDENCE;
     }
 
     private void search() {
@@ -212,7 +257,7 @@ final class ProjectedCoordinateSearch {
             if (!Double.isFinite(prediction) || Math.abs(prediction - y[i]) >
                     1e-10 * scale + 1e-9 * Math.abs(y[i])) return false;
         }
-        var model = new EquationModel("projected_coordinate", formula.expression(),
+        var model = new EquationModel(family, formula.expression(),
                 formula.operationCount() + 1, parameters, formula);
         laws.putIfAbsent(model.expression(), model);
         return true;
