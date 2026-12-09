@@ -1,6 +1,7 @@
 package de.regelsuche.build;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -29,8 +30,13 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 class MavenCandidateIndependentBenchmarkContractTest {
     private static final ObjectMapper JSON = new ObjectMapper(
@@ -137,9 +143,10 @@ class MavenCandidateIndependentBenchmarkContractTest {
 
         assertEquals(EXPECTED_BENCHMARK_ID, result.benchmarkId());
         assertEquals(EXPECTED_SPLIT_COUNTS, result.splitCounts());
-        assertTrue(
-            result.canonicalSourceHash().matches("sha256:[0-9a-f]{64}"),
-            result.canonicalSourceHash()
+        assertEquals(
+            "sha256:b1b37434b731d915a6ea206a22b9a3d7d36a0214f519e9cfa83c24bd0a8f8bca",
+            result.canonicalSourceHash(),
+            "the Java reader must preserve the frozen Python verifier's canonical identity"
         );
 
         System.out.println("verifiedBenchmarkId=" + result.benchmarkId());
@@ -149,6 +156,67 @@ class MavenCandidateIndependentBenchmarkContractTest {
         System.out.println("splitCounts=TRAIN:6,VALIDATION:6,TEST:6");
         System.out.println("splitUnitIsolation=VERIFIED");
         System.out.println("executionStatus=NOT_STARTED");
+    }
+
+    @Test
+    void compatibilityGateDelegatesToMavenWithoutAHostPythonVerifier()
+            throws IOException {
+        Path root = repositoryRoot();
+        String build = Files.readString(root.resolve("build.gradle"), StandardCharsets.UTF_8);
+        String declaration = "tasks.register('verifyCandidateIndependentBenchmark'";
+        int start = build.indexOf(declaration);
+        assertTrue(start >= 0, "the compatibility entry point must remain available");
+        int end = build.indexOf("\n}", start);
+        assertTrue(end > start, "the compatibility entry point must have a body");
+        String task = build.substring(start, end);
+        assertTrue(task.contains("dependsOn ':regelsuche-core:verifyMavenCoreReactor'"),
+            "the compatibility gate must run the same Maven/JUnit contract as a plain checkout");
+        assertFalse(task.contains("Exec"), "the retired gate must not invoke a host process");
+        assertFalse(task.contains("commandLine"), "the retired gate must not invoke a host process");
+        assertFalse(Files.exists(root.resolve("scripts/verify-candidate-independent-preregistration.py")),
+            "one native contract must own preregistration validation");
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("invalidPreregistrations")
+    void nativeContractRejectsChangedPreregistrationRules(
+        String name, Consumer<ObjectNode> mutate, @TempDir Path temporary
+    ) throws IOException {
+        ObjectNode document = repositoryDocument();
+        mutate.accept(document);
+        assertThrows(IllegalArgumentException.class,
+            () -> verify(writeFixture(temporary.resolve("changed.json"), document)), name);
+    }
+
+    private static Stream<Arguments> invalidPreregistrations() {
+        return Stream.of(
+            mutation("schema substitution", node -> node.put("schema", "other/v1")),
+            mutation("benchmark substitution", node -> node.put("benchmarkId", "other/v1")),
+            mutation("portfolio substitution", node -> node.put("portfolioId", "other/v1")),
+            mutation("portfolio hash drift", node -> node.put("portfolioContentHash", "sha256:" + "0".repeat(64))),
+            mutation("novelty claim", node -> node.put("claimPolicy", "EXTERNAL_NOVELTY")),
+            mutation("evaluated preregistration", node -> node.put("executionStatus", "COMPLETED")),
+            mutation("missing metric contract", node -> node.remove("metrics")),
+            mutation("larger candidate budget", node -> ((ObjectNode) node.get("budgets")).put("maxCandidateEvaluations", 601)),
+            mutation("fractional budget", node -> ((ObjectNode) node.get("budgets")).put("maxProofAttempts", 100.5)),
+            mutation("additional metric", node -> ((ArrayNode) node.get("metrics")).add("postHocScore")),
+            mutation("visible final test", node -> ((ArrayNode) node.path("formationVisibility").get("allowedSplits")).add("TEST")),
+            mutation("weakened hidden-field policy", node -> ((ArrayNode) node.path("formationVisibility").get("prohibitedFields")).remove(0)),
+            mutation("missing campaign case", node -> ((ArrayNode) node.get("cases")).remove(0)),
+            mutation("non-object campaign case", node -> ((ArrayNode) node.get("cases")).set(0, node.textNode("case"))),
+            mutation("duplicate case identity", node -> caseAt(node, 1).put("caseId", caseAt(node, 0).path("caseId").asText())),
+            mutation("unexpected challenge", node -> caseAt(node, 0).put("challengeId", "post-hoc-challenge")),
+            mutation("missing validation case", node -> { caseAt(node, 2).put("split", "TRAIN"); caseAt(node, 2).put("formationVisible", true); }),
+            mutation("expected answer leak", node -> caseAt(node, 0).put("expectedAnswerVisible", true)),
+            mutation("target leak", node -> caseAt(node, 0).put("targetVisibleDuringFormation", true)),
+            mutation("boolean coercion", node -> caseAt(node, 0).put("formationVisible", "true")),
+            mutation("duplicate terminal outcome", node -> ((ArrayNode) caseAt(node, 0).get("outcomePolicy")).add("ACCEPTED")),
+            mutation("unaccounted timeout", node -> ((ArrayNode) caseAt(node, 0).get("outcomePolicy")).remove(4))
+        );
+    }
+
+    private static Arguments mutation(String name, Consumer<ObjectNode> change) {
+        return Arguments.of(name, change);
     }
 
     @Test
