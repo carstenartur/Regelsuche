@@ -16,6 +16,8 @@ final class ProjectedCoordinateSearch {
     private static final int MAX_TERMS = 10;
     private static final double DEPENDENCE = 1e-9;
     private final String family;
+    private final SearchDiagnostics.Recorder trace;
+    private final boolean reportModels;
     private final double[][] x;
     private final double[] y;
     private final List<Term> base = new ArrayList<>();
@@ -32,15 +34,22 @@ final class ProjectedCoordinateSearch {
 
     private record Residual(Term term, double[] direction, double correlation) {}
 
-    private ProjectedCoordinateSearch(double[][] x, double[] y, String family) {
+    private ProjectedCoordinateSearch(double[][] x, double[] y, String family,
+            SearchDiagnostics.Recorder trace, boolean reportModels) {
         this.family = family;
+        this.trace = trace;
+        this.reportModels = reportModels;
         this.x = x;
         this.y = y;
     }
 
     static List<EquationModel> fit(double[][] x, double[] y) {
+        return fit(x, y, new SearchDiagnostics(false).stage("projected_coordinate", 0));
+    }
+
+    static List<EquationModel> fit(double[][] x, double[] y, SearchDiagnostics.Recorder trace) {
         if (x.length < 36 || x[0].length > 8 || magnitude(y) == 0) return List.of();
-        var search = new ProjectedCoordinateSearch(x, y, "projected_coordinate");
+        var search = new ProjectedCoordinateSearch(x, y, "projected_coordinate", trace, true);
         search.search();
         return List.copyOf(search.laws.values());
     }
@@ -48,20 +57,25 @@ final class ProjectedCoordinateSearch {
     /** Refit a screened support with unit denominator intercept on the entire fitting fold. */
     static EquationModel fitShared(double[][] x, double[] y, List<ScientificFormula> plain,
                                    List<ScientificFormula> denominator) {
-        var search = new ProjectedCoordinateSearch(x, y, "shared_coordinate");
+        return fitShared(x, y, plain, denominator, new SearchDiagnostics(false).stage("shared_coordinate", 0));
+    }
+
+    static EquationModel fitShared(double[][] x, double[] y, List<ScientificFormula> plain,
+            List<ScientificFormula> denominator, SearchDiagnostics.Recorder trace) {
+        var search = new ProjectedCoordinateSearch(x, y, "shared_coordinate", trace, false);
         search.add(literal(1));
         // The probe already established independence. Keep both extras even when
         // the general dictionary's n/3 admission limit would discard the last one.
         for (var term : plain) {
             var values = CoordinateDictionary.values(term, x);
-            if (values == null) return null;
+            if (values == null) { trace.fitRejected(); return null; }
             search.base.add(new Term(term, values, false));
         }
         for (var term : denominator) {
             var values = CoordinateDictionary.values(term, x);
-            if (values == null) return null;
+            if (values == null) { trace.fitRejected(); return null; }
             var product = new Term(term, values, false).timesResponse(y);
-            if (!Double.isFinite(magnitude(product.values()))) return null;
+            if (!Double.isFinite(magnitude(product.values()))) { trace.fitRejected(); return null; }
             search.base.add(product);
         }
         var target = search.base.getFirst().timesResponse(y);
@@ -71,7 +85,12 @@ final class ProjectedCoordinateSearch {
 
     /** Screen a sparse inner sum against one shared factor, reusing the rank-revealing fit. */
     static List<EquationModel> fitInnerFactors(double[][] x, double[] y, List<ScientificFormula> factors) {
-        var search = new ProjectedCoordinateSearch(x, y, "inner_factor");
+        return fitInnerFactors(x, y, factors, new SearchDiagnostics(false).stage("inner_factor", 0));
+    }
+
+    static List<EquationModel> fitInnerFactors(double[][] x, double[] y, List<ScientificFormula> factors,
+            SearchDiagnostics.Recorder trace) {
+        var search = new ProjectedCoordinateSearch(x, y, "inner_factor", trace, false);
         search.add(literal(1));
         // Reserve half the independent columns for the products. Interleave transforms across inputs.
         var axes = new ScientificFormula[x[0].length];
@@ -141,10 +160,11 @@ final class ProjectedCoordinateSearch {
 
     private void add(ScientificFormula formula) {
         if (base.size() >= x.length / 3) return;
+        trace.proposed();
         var values = CoordinateDictionary.values(formula, x);
-        if (values == null) return;
+        if (values == null) { trace.nonfiniteRejected(); return; }
         var direction = scaled(values);
-        if (direction == null || project(direction) < DEPENDENCE) return;
+        if (direction == null || project(direction) < DEPENDENCE) { trace.screenRejected(); return; }
         base.add(new Term(formula, values, false));
         directions.add(direction);
     }
@@ -196,10 +216,11 @@ final class ProjectedCoordinateSearch {
 
     private void offer(ScientificFormula formula, double[] target, List<Residual> pool) {
         if (pool.size() >= MAX_INTERACTIONS) return;
+        trace.proposed();
         var values = CoordinateDictionary.values(formula, x);
-        if (values == null) return;
+        if (values == null) { trace.nonfiniteRejected(); return; }
         var direction = scaled(values);
-        if (direction == null || project(direction) < DEPENDENCE) return;
+        if (direction == null || project(direction) < DEPENDENCE) { trace.screenRejected(); return; }
         pool.add(new Residual(new Term(formula, values, false), direction, dot(direction, target)));
     }
 
@@ -237,8 +258,9 @@ final class ProjectedCoordinateSearch {
     }
 
     private boolean refit(Term target, List<Term> terms) {
+        trace.refit();
         var weights = solve(terms, target);
-        if (weights == null) return false;
+        if (weights == null) { trace.fitFailed(); return false; }
         double scale = magnitude(target.values());
         for (double cut : new double[]{1e-5, 1e-8, 1e-11, 0}) {
             var support = new ArrayList<Term>();
@@ -248,7 +270,10 @@ final class ProjectedCoordinateSearch {
             if (support.size() > MAX_TERMS) break;
             if (support.isEmpty()) continue;
             var slopes = solve(support, target);
-            if (slopes == null || !Arrays.stream(slopes).allMatch(Double::isFinite)) continue;
+            if (slopes == null || !Arrays.stream(slopes).allMatch(Double::isFinite)) {
+                trace.fitFailed();
+                continue;
+            }
             if (emit(target, support, slopes, true) || emit(target, support, slopes, false)) return true;
         }
         return false;
@@ -283,11 +308,18 @@ final class ProjectedCoordinateSearch {
         for (int i = 0; i < y.length; i++) {
             double prediction = formula.applyAsDouble(x[i]);
             if (!Double.isFinite(prediction) || Math.abs(prediction - y[i]) >
-                    1e-10 * scale + 1e-9 * Math.abs(y[i])) return false;
+                    1e-10 * scale + 1e-9 * Math.abs(y[i])) {
+                trace.fitRejected();
+                return false;
+            }
         }
         var model = new EquationModel(family, formula.expression(),
                 formula.operationCount() + 1, parameters, formula);
-        laws.putIfAbsent(model.expression(), model);
+        var previous = laws.putIfAbsent(model.expression(), model);
+        if (reportModels) {
+            if (previous == null) trace.accepted();
+            else trace.duplicate();
+        }
         return true;
     }
 }

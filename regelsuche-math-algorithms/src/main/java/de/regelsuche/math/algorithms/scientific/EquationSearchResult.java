@@ -10,8 +10,10 @@ public record EquationSearchResult(int featureCount, int fitRows, int interiorVa
                                   Optional<MeasurementProposal> measurement, Optional<RankedEquation> parsimonious,
                                   List<CoefficientComparison> coefficientComparisons, List<ForwardStep> forwardPath,
                                   List<ForwardStep> forwardAlternatives, Optional<RankedEquation> validatedSimpleConstants,
-                                  List<RankedEquation> observedPolynomials, Optional<RankedEquation> extrapolationPrediction) {
+                                  List<RankedEquation> observedPolynomials, Optional<RankedEquation> extrapolationPrediction,
+                                  EquationSearchDiagnostics diagnostics) {
     public EquationSearchResult {
+        Objects.requireNonNull(diagnostics, "diagnostics");
         ranked = List.copyOf(ranked);
         coefficientComparisons = List.copyOf(coefficientComparisons);
         forwardPath = List.copyOf(forwardPath);
@@ -26,6 +28,18 @@ public record EquationSearchResult(int featureCount, int fitRows, int interiorVa
         if (validatedSimpleConstants.isPresent() && !ranked.contains(validatedSimpleConstants.get())) {
             throw new IllegalArgumentException("the validated constant variant must be ranked");
         }
+    }
+
+    /** Preserves results constructed before optional search instrumentation. */
+    public EquationSearchResult(int featureCount, int fitRows, int interiorValidationRows, int edgeValidationRows,
+                                List<RankedEquation> ranked, Optional<MeasurementProposal> measurement,
+                                Optional<RankedEquation> parsimonious, List<CoefficientComparison> coefficientComparisons,
+                                List<ForwardStep> forwardPath, List<ForwardStep> forwardAlternatives,
+                                Optional<RankedEquation> validatedSimpleConstants, List<RankedEquation> observedPolynomials,
+                                Optional<RankedEquation> extrapolationPrediction) {
+        this(featureCount, fitRows, interiorValidationRows, edgeValidationRows, ranked, measurement, parsimonious,
+                coefficientComparisons, forwardPath, forwardAlternatives, validatedSimpleConstants,
+                observedPolynomials, extrapolationPrediction, EquationSearchDiagnostics.empty());
     }
 
     /** Preserves the constructor for searches without an extrapolation selection. */

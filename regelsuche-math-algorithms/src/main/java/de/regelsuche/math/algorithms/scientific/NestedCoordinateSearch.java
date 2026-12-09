@@ -26,14 +26,16 @@ final class NestedCoordinateSearch {
     private final double[] axis = new double[SCREEN];
     private final Map<Long, List<Feature>> index = new HashMap<>();
     private final Map<String, EquationModel> models = new LinkedHashMap<>();
+    private final SearchDiagnostics.Recorder trace;
     private int refits;
 
     private record Feature(ScientificFormula formula, double[] original, double[] direction) {}
     private enum Relation { SINGLE, SUM, PRODUCT, QUOTIENT, RECIPROCAL }
 
-    private NestedCoordinateSearch(double[][] x, double[] y) {
+    private NestedCoordinateSearch(double[][] x, double[] y, SearchDiagnostics.Recorder trace) {
         this.x = x;
         this.y = y;
+        this.trace = trace;
         // Avoid 0/0 when screening products. All rows, including zeros, participate in fitting.
         int[] support = IntStream.range(0, y.length).filter(i -> y[i] != 0).toArray();
         boolean useSupport = support.length >= SCREEN;
@@ -47,8 +49,12 @@ final class NestedCoordinateSearch {
     }
 
     static List<EquationModel> fit(double[][] x, double[] y) {
+        return fit(x, y, new SearchDiagnostics(false).stage("nested_coordinate", 0));
+    }
+
+    static List<EquationModel> fit(double[][] x, double[] y, SearchDiagnostics.Recorder trace) {
         if (x.length < 36 || x[0].length > 8) return List.of();
-        var search = new NestedCoordinateSearch(x, y);
+        var search = new NestedCoordinateSearch(x, y, trace);
         if (!unitDirection(search.axis)) return List.of();
         search.search();
         return List.copyOf(search.models.values());
@@ -59,8 +65,10 @@ final class NestedCoordinateSearch {
         // If f = a + b*g + c*y, the projections of f and g onto the orthogonal
         // complement of {1,y} have the same direction up to sign. No pairwise grid is needed.
         for (var tree : trees) {
+            trace.proposed();
             var values = CoordinateDictionary.values(tree, probes);
-            if (values == null || !unitDirection(values)) continue;
+            if (values == null) { trace.nonfiniteRejected(); continue; }
+            if (!unitDirection(values)) { trace.screenRejected(); continue; }
             var direction = values.clone();
             if (!residual(direction)) {
                 refit(Relation.SINGLE, tree, null);
@@ -73,8 +81,9 @@ final class NestedCoordinateSearch {
         // y/f = a + b*g proposes a product. y*f = a + b*g + c*y allows a shifted denominator.
         for (var tree : trees) {
             if (full()) return;
+            trace.proposed();
             var values = CoordinateDictionary.values(tree, probes);
-            if (values == null) continue;
+            if (values == null) { trace.nonfiniteRejected(); continue; }
             query(tree, values, Relation.PRODUCT);
             query(tree, values, Relation.QUOTIENT);
         }
@@ -115,7 +124,7 @@ final class NestedCoordinateSearch {
             return;
         }
         var matches = index.get(key(target));
-        if (matches == null) return;
+        if (matches == null) { trace.screenRejected(); return; }
         for (var other : matches) {
             if (parallel(target, other.direction())) refit(relation, tree, other.formula());
         }
@@ -147,20 +156,21 @@ final class NestedCoordinateSearch {
         if (full()) return;
         double[] first = CoordinateDictionary.values(f, x);
         double[] second = g == null ? null : CoordinateDictionary.values(g, x);
-        if (first == null || g != null && second == null) return;
-        if (relation == Relation.SUM && redundant(first, second)) return;
+        if (first == null || g != null && second == null) { trace.fitRejected(); return; }
+        if (relation == Relation.SUM && redundant(first, second)) { trace.screenRejected(); return; }
         double[] target = switch (relation) {
             case QUOTIENT, RECIPROCAL -> transformed(y, first, relation);
             default -> y;
         };
-        if (target == null) return;
+        if (target == null) { trace.fitRejected(); return; }
         if (relation == Relation.PRODUCT) {
             for (int i = 0; i < second.length; i++) {
                 second[i] *= first[i];
-                if (!Double.isFinite(second[i])) return;
+                if (!Double.isFinite(second[i])) { trace.fitRejected(); return; }
             }
         }
         refits++;
+        trace.refit();
         var ones = new double[x.length];
         Arrays.fill(ones, 1);
         double[][] columns = switch (relation) {
@@ -171,7 +181,7 @@ final class NestedCoordinateSearch {
             case RECIPROCAL -> new double[][]{ones, y.clone()};
         };
         var free = CenteredLeastSquares.solveUncenteredFullRank(columns, target.clone());
-        if (free == null || !Arrays.stream(free).allMatch(Double::isFinite)) return;
+        if (free == null || !Arrays.stream(free).allMatch(Double::isFinite)) { trace.fitFailed(); return; }
         if (!emit(relation, f, g, free, true)) emit(relation, f, g, free, false);
     }
 
@@ -192,10 +202,11 @@ final class NestedCoordinateSearch {
             factors[i] = ratio == null ? literal(weight) : RationalCoordinateFit.fraction(ratio);
         }
         var formula = compose(relation, f, g, factors);
-        if (formula == null || !fits(formula)) return false;
+        if (formula == null || !fits(formula)) { trace.fitRejected(); return false; }
         var model = new EquationModel("nested_coordinate", formula.expression(),
                 formula.operationCount() + 1, parameters, formula);
-        models.putIfAbsent(model.expression(), model);
+        if (models.putIfAbsent(model.expression(), model) == null) trace.accepted();
+        else trace.duplicate();
         return true;
     }
 

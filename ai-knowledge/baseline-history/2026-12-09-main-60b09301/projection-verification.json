@@ -1,0 +1,37 @@
+{
+  "extractorVersion": "0.1.10",
+  "extractorCommit": "b409bed957c31d63ce7b6ef37205890f0f0ebd9a",
+  "freshFullNativeCompilation": true,
+  "independentProjectionCompilation": true,
+  "acceptedSnapshotTwoCompilationsByteIdentical": true,
+  "acceptedTrendTwoCompilationsByteIdentical": true,
+  "acceptedSnapshotMatchesEarlierCleanTreeExtraction": true,
+  "acceptedTrendPassedOriginalBaseline": true,
+  "rejections": [
+    {
+      "label": "diagnostics",
+      "originalSnapshotByteIdentical": true,
+      "originalRejectedTrendByteIdentical": true,
+      "replayUsesUnchangedMeasurement": true,
+      "replayPassed": true,
+      "replayContextIncrease": 1460.0
+    },
+    {
+      "label": "stability",
+      "originalSnapshotByteIdentical": true,
+      "originalRejectedTrendByteIdentical": true,
+      "replayUsesUnchangedMeasurement": true,
+      "replayPassed": true,
+      "replayContextIncrease": 2360.0
+    },
+    {
+      "label": "adaptive",
+      "originalSnapshotByteIdentical": true,
+      "originalRejectedTrendByteIdentical": true,
+      "replayUsesUnchangedMeasurement": true,
+      "replayPassed": true,
+      "replayContextIncrease": 3960.0
+    }
+  ],
+  "boundary": "Native projection of original reports; replays are not fresh repository scans or complete candidate CI."
+}

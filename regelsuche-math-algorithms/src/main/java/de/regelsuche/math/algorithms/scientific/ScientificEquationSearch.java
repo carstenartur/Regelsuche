@@ -95,6 +95,9 @@ public final class ScientificEquationSearch {
     private static EquationSearchResult discoverInternal(double[][] measurements, double[] targets, long[] seriesIds,
                                                          EquationSearchOptions options, EquationModel source) {
         int features = validateMeasurements(measurements, targets, seriesIds, options);
+        var diagnostics = new SearchDiagnostics(options.structures().contains(EquationSearchOptions.Structure.SEARCH_DIAGNOSTICS));
+        var control = options.structures().contains(EquationSearchOptions.Structure.MULTI_COORDINATE_LAWS)
+                ? new SearchControl(options.adaptiveSearch().orElseGet(EquationSearchBudget::standard)) : null;
         int[] sampled = sampleRows(measurements, targets, seriesIds, features);
         int sampleSize = sampled.length;
         ConditionFrequencySearch.Design experiment = null;
@@ -146,6 +149,7 @@ public final class ScientificEquationSearch {
         addResidualCandidates(source, options, fitX, fitY, candidates);
         candidates.addAll(robust);
         // Holdout decisions must not seed another round of hypothesis generation.
+        var generationEvidence = new ArrayList<>(candidates);
         candidates.addAll(validatedRational);
         var observed = new ArrayList<EquationModel>();
         if (structures.contains(EquationSearchOptions.Structure.EXACT_OBSERVED_POLYNOMIALS)) {
@@ -157,7 +161,7 @@ public final class ScientificEquationSearch {
         candidates.addAll(observed);
         options.targetRoundingRadius().ifPresent(radius ->
                 candidates.addAll(RoundedRationalLaws.fit(x, y, folds, radius)));
-        var ranked = ModelValidation.rank(candidates, x, y, folds[1], folds[2]);
+        var ranked = rankWithDiagnostics(candidates, x, y, folds, diagnostics, "ordinary_validation");
         var simple = structures.contains(EquationSearchOptions.Structure.SIMPLE_CONSTANTS)
                 ? SimpleConstantSearch.validate(ranked, x, y, folds[1], folds[2]) : Optional.<RankedEquation>empty();
         if (simple.isPresent()) {
@@ -166,9 +170,14 @@ public final class ScientificEquationSearch {
             expanded.sort(ModelValidation.ORDER);
             ranked = expanded;
         }
-        var extra = coordinateAdditions(structures, fitX, fitY, validatedRational, acceptRational);
+        var extra = coordinateAdditions(structures, fitX, fitY, validatedRational, acceptRational, diagnostics);
+        // Rational alternatives have already inspected validation folds. They cannot decide
+        // whether another generator runs or seed its numerical parameters.
+        extra.stream().filter(model -> !unrestricted.containsKey(model)).forEach(generationEvidence::add);
+        var termination = addAdaptiveCandidates(extra, generationEvidence, fitX, fitY, options, control, diagnostics);
+        addStableCandidates(candidates, extra, fitX, fitY, structures, diagnostics);
         if (!extra.isEmpty()) {
-            var additions = ModelValidation.rank(extra, x, y, folds[1], folds[2]);
+            var additions = rankWithDiagnostics(extra, x, y, folds, diagnostics, "additional_validation");
             var combined = new ArrayList<>(ranked);
             combined.addAll(additions);
             combined.sort(ModelValidation.ORDER);
@@ -192,13 +201,56 @@ public final class ScientificEquationSearch {
                 ranked, ModelValidation.propose(ranked, x, y, measurements),
                 parsimonious,
                 ModelValidation.compareCoefficients(ranked, unrestricted, x, y, folds[1], folds[2]),
-                evidence.path(), evidence.alternatives(), simple, evidence.observed(), extrapolation);
+                evidence.path(), evidence.alternatives(), simple, evidence.observed(), extrapolation,
+                diagnostics.snapshot(termination));
+    }
+
+    /** Appends the adaptive candidates and retains the shared controller's termination status. */
+    private static EquationSearchDiagnostics.Termination addAdaptiveCandidates(
+            List<EquationModel> extra, List<EquationModel> generationEvidence,
+            double[][] fitX, double[] fitY, EquationSearchOptions options,
+            SearchControl control, SearchDiagnostics diagnostics) {
+        var termination = EquationSearchDiagnostics.Termination.COMPLETED;
+        if (control != null) {
+            var adaptive = AdaptiveCoordinateSearch.fit(generationEvidence, fitX, fitY,
+                    options.adaptiveSearch().isPresent(), control, diagnostics);
+            extra.addAll(adaptive.models());
+            termination = adaptive.termination();
+        }
+        return termination;
+    }
+
+    /** Appends stable alternatives after the preceding candidate generators have completed. */
+    private static void addStableCandidates(List<EquationModel> candidates, List<EquationModel> extra,
+            double[][] fitX, double[] fitY, Set<EquationSearchOptions.Structure> structures,
+            SearchDiagnostics diagnostics) {
+        if (structures.contains(EquationSearchOptions.Structure.STABLE_FORMULA_CANDIDATES)) {
+            var stage = diagnostics.stage("stable_formula", 0);
+            var sources = new ArrayList<>(candidates);
+            sources.addAll(extra);
+            for (var ignored : sources) stage.proposed();
+            var stable = StableFormulaCandidates.fit(sources, fitX, fitY);
+            for (var ignored : stable) stage.accepted();
+            extra.addAll(stable);
+            stage.finish();
+        }
+    }
+
+    private static List<RankedEquation> rankWithDiagnostics(List<EquationModel> candidates,
+            double[][] x, double[] y, int[][] folds, SearchDiagnostics diagnostics, String name) {
+        var stage = diagnostics.stage(name, 0);
+        for (var ignored : candidates) stage.proposed();
+        var ranked = ModelValidation.rank(candidates, x, y, folds[1], folds[2]);
+        for (var ignored : ranked) stage.accepted();
+        for (int i = ranked.size(); i < candidates.size(); i++) stage.validationRejected();
+        stage.finish();
+        return ranked;
     }
 
     /** New generators share the validation policy and run after the original search has finished. */
     private static List<EquationModel> coordinateAdditions(Set<EquationSearchOptions.Structure> structures,
             double[][] x, double[] y, List<EquationModel> validatedRational,
-            BiConsumer<EquationModel, EquationModel> acceptRational) {
+            BiConsumer<EquationModel, EquationModel> acceptRational, SearchDiagnostics diagnostics) {
         var extra = new ArrayList<EquationModel>();
         if (structures.contains(EquationSearchOptions.Structure.EXPANDED_COORDINATE_LAWS)) {
             validatedRational.clear();
@@ -206,16 +258,24 @@ public final class ScientificEquationSearch {
             extra.addAll(validatedRational);
         }
         if (structures.contains(EquationSearchOptions.Structure.PROJECTED_COORDINATE_LAWS)) {
-            extra.addAll(ProjectedCoordinateSearch.fit(x, y));
+            var stage = diagnostics.stage("projected_coordinate", 0);
+            extra.addAll(ProjectedCoordinateSearch.fit(x, y, stage));
+            stage.finish();
         }
         if (structures.contains(EquationSearchOptions.Structure.NESTED_COORDINATE_LAWS)) {
-            extra.addAll(NestedCoordinateSearch.fit(x, y));
+            var stage = diagnostics.stage("nested_coordinate", 0);
+            extra.addAll(NestedCoordinateSearch.fit(x, y, stage));
+            stage.finish();
         }
         if (structures.contains(EquationSearchOptions.Structure.INNER_COORDINATE_COEFFICIENTS)) {
-            extra.addAll(InnerCoordinateSearch.fit(x, y));
+            var stage = diagnostics.stage("inner_coordinate", 0);
+            extra.addAll(InnerCoordinateSearch.fit(x, y, stage));
+            stage.finish();
         }
         if (structures.contains(EquationSearchOptions.Structure.SHARED_SUBEXPRESSIONS)) {
-            extra.addAll(SharedCoordinateSearch.fit(x, y));
+            var stage = diagnostics.stage("shared_coordinate", 0);
+            extra.addAll(SharedCoordinateSearch.fit(x, y, stage));
+            stage.finish();
         }
         return extra;
     }

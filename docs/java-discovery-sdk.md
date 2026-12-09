@@ -566,6 +566,99 @@ Die Option ist standardmäßig ausgeschaltet. Sie ergänzt die Kandidatenliste u
 
 [Messwerte, Laufzeiten und Grenzen der Suche](research/shared-subexpressions/README.md)
 
+### Zwei Zwischenformen mit einem zusätzlichen Suchbudget anpassen
+
+`withAdaptiveSearch` ergänzt die gewählten bisherigen Verfahren um eine Suche nach
+zwei gemeinsam nützlichen Zwischenformen. Beide Formen gehen zusammen in einen
+quadratischen Zähler und optional in einen affinen Nenner ein. Eine geringe
+Einzelkorrelation schließt ihre Wechselwirkung deshalb nicht schon vor der
+gemeinsamen Prüfung aus. Die Suche passt außerdem Skalierungen und Verschiebungen
+innerhalb der beiden Funktionsargumente gemeinsam mit den äußeren Gewichten an.
+Der mathematische Kern führt diese Arbeit aus; der SDK-Aufruf bleibt derselbe.
+
+```java
+var budget = new EquationSearchBudget(5_000, 256, 256, 3);
+var optionen = EquationSearchOptions.broadSearch()
+    .withSharedSubexpressions()
+    .withAdaptiveSearch(budget)
+    .withStableFormulaCandidates();
+var ergebnis = RegelsucheDiscovery.discoverEquationsWithOptions(
+    eingaenge, zielwerte, optionen);
+var auswahl = ergebnis.parsimonious().or(ergebnis::best);
+var diagnose = ergebnis.diagnostics();
+```
+
+Das Budget begrenzt Millisekunden, Modellanpassungen einschließlich der
+Vorpriorisierung, vorgeschlagene Zwischenformen und Stufen. Die Präfixe umfassen zunächst bis zu 32, dann 96 und
+zuletzt höchstens die angegebene Anzahl Zwischenformen. Alle Stufen teilen sich
+das Anpassungsbudget. Eine gemeinsame quadratische Voranpassung priorisiert
+Eingaben anhand derselben höchstens 96 Anpassungszeilen in jeder Stufe. Sie kostet
+bei `d` Eingaben höchstens `d + 1` der gezählten Fits. Ein breiter erster Durchlauf
+und eine aus den Eingabedaten abgeleitete kanonische Reihenfolge verhindern eine
+Bevorzugung der zuerst gelieferten Spalten. Unterbestimmte Piloten verwenden die
+breite Reihenfolge. Die inneren QR-Schritte beim Screening und Optimieren sind
+keine zusätzlichen gezählten Modellstarts; Zeit- und Grammatikgrenzen gelten auch
+für diese Arbeit. Spätere Stufen untersuchen neue Paare; bereits ausgeschiedene
+Paare erhalten keine automatischen Wiederholungsversuche. Ohne ausdrücklich
+genanntes Budget verwendet `withMultiCoordinateLaws()` 2.000 Millisekunden,
+128 Anpassungsversuche, 192 Zwischenformen und drei Stufen und überspringt die
+adaptive Entscheidung zum vorzeitigen Abschluss.
+
+Die Zeit zählt ab dem Beginn der Gleichungssuche. Die bisherigen Verfahren werden
+zu Ende geführt und ihre Kandidaten bleiben erhalten, auch wenn sie das Budget
+bereits aufbrauchen. Die zusätzliche Suche prüft Zeit und Unterbrechung kooperativ;
+der Aufruf ist keine harte Prozessfrist. Bei Unterbrechung bleibt der Interruptstatus
+gesetzt. Die begrenzte Grammatik benötigt mindestens 36 Anpassungszeilen und
+unterstützt bis zu acht Eingabespalten. Sie zielt auf nahezu exakte Beziehungen.
+
+Die adaptive Entscheidung benutzt ausschließlich Anpassungsdaten: Fehlt eine
+punktweise passende Erklärung oder widersprechen sich passende Kandidaten an
+zusätzlichen Punkten innerhalb des beobachteten Eingabebereichs, darf die nächste
+Stufe suchen. Die beiden internen Validierungsgruppen steuern diese Erweiterung
+nicht. Neue Modelle konkurrieren anschließend nach den bisherigen Auswahlregeln.
+
+### Fehlende Kandidaten und Rechenaufwand nachvollziehen
+
+`withSearchDiagnostics()` schaltet die Diagnose auch ohne zusätzliche Suche ein.
+Sie verändert die Kandidaten, Rangfolge und Auswahl der bisherigen Verfahren nicht.
+`withAdaptiveSearch` aktiviert sie automatisch. `diagnostics().stages()` enthält
+für die instrumentierten Koordinatengeneratoren und die Validierung unter anderem
+Vorschläge, Modellanpassungen einschließlich der Vorpriorisierung, zugelassene Kandidaten, verworfene Kandidaten und
+Laufzeiten. Die Ursachen unterscheiden nichtendliche Prüfwerte, frühe Filter,
+gescheiterte Parameteranpassungen, Fehler der vollständig ausgewerteten Formel auf
+Anpassungszeilen und spätere Validierungsfehler.
+
+Die Zähler messen verschiedene Arbeitsschritte: Ein Koordinatenvorschlag kann
+mehrere Paare erzeugen; ein Anpassungsversuch kann mehrere numerische Teilschritte
+und verworfene Varianten umfassen. Sie bilden daher keine gemeinsame Prozentverteilung.
+Nicht jeder ältere Generator besitzt eine interne Aufschlüsselung; seine
+fertigen Kandidaten erscheinen weiterhin in der Validierungsstufe.
+
+`TIME_LIMIT`, `REFIT_LIMIT` und `CANCELLED` machen einen begrenzten Abbruch sichtbar.
+`COMPLETED` bezeichnet das Ende der vorgesehenen Arbeit, keine vollständige
+Durchsuchung aller Formeln. `SUFFICIENT_FIT` bedeutet nur, dass die Heuristik keinen
+weiteren Suchbedarf erkannt hat. Weder dieses Ergebnis noch ein kleiner
+Validierungsfehler beweist ein vollständiges mathematisches Gesetz. Dafür sind
+zusätzliche unabhängige Messungen oder eine symbolische Begründung erforderlich.
+Der geplante integrierte Vergleich trennt deshalb
+Kandidatenabdeckung, ausgewählte numerische Vorhersage, symbolische Recovery und
+strenge Identität und weist Zeitüberschreitungen gesondert aus.
+
+### Stabile Formeln als zusätzliche Kandidaten verwenden
+
+`withStableFormulaCandidates()` ergänzt eng begrenzte, mathematisch äquivalente
+Darstellungen. Beispielsweise kann `log(exp(v) * sin(u)) / v` in seinem reellen
+Definitionsbereich als `(v + log(sin(u))) / v` ausgewertet werden. Das vermeidet
+einen unnötigen Exponentialüberlauf. Negative Faktoren und die Polstelle bei
+`v = 0` bleiben unzulässig; aus `sqrt(v*v)` wird `abs(v)`.
+
+Der ursprüngliche Kandidat bleibt erhalten. Die Alternative muss alle
+Anpassungszeilen bestehen und durchläuft danach die normale Validierung. Die
+Zulassung prüft auch den umgebenden Ausdruck und die Grenzen des portablen
+Formelbaums. Nicht abgesicherte Kontexte werden übersprungen. Vorbereitete
+Auswertungspläne behalten ihren bisherigen Vertrag für `double`-Rechenoperationen.
+[Abgedeckte Umformungen und Grenzfälle](research/stable-formula-candidates/README.md)
+
 ### Eine entdeckte Formel mit neuen Messungen verfeinern
 
 Ein früheres Discovery-Ergebnis lässt sich auch als Ganzes weitergeben. Die Kombination `options.withPrior(frueheresErgebnis).withResidualRefinement()` erprobt seinen früheren Gewinner als Ausgangspunkt für eine Korrektur. Auf den neuen Trainingsdaten konkurriert diese mit den frisch gefundenen Formeln. Der [Transfervergleich](research/learned-residual-transfer/README.md) erfasst den Aufwand für den Erwerb und die spätere Anpassung getrennt.
