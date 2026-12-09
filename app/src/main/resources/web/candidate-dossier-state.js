@@ -91,7 +91,7 @@
                 const transitions = data.transitions.filter(t => t.generationSequence === sequence
                     && t.fromStateId === source[0].stateId && t.toStateId === target[0].stateId);
                 if (transitions.length !== 1) fail('Replay-Schritt besitzt keine eindeutige gespeicherte Graphkante.');
-                return {position: index + 1, generation: data.generations[sequence], edge: transitions[0]};
+                return {position: index + 1, generation: data.generations[sequence], edge: transitions[0], sourceState: source[0]};
             });
             let selectedReplay = null, selectedEdge = null;
             if (generation !== '') {
@@ -105,8 +105,12 @@
                 selectedEdge = edge ? edges.find(t => String(t.sequence) === edge) : null;
                 if (edge && !selectedEdge) fail('Graphkante gehört nicht zum ausgewählten Kandidaten.');
             }
+            // One bound step serves graph, occurrence review and the original guard.
+            // An explicit edge must never fall back to a different replay step.
+            const reviewStep = selectedEdge ? replaySteps.find(step => step.edge === selectedEdge) : replaySteps.at(-1);
+            if (selectedEdge && !reviewStep) fail('Graphkante gehört nicht zum gespeicherten Replay-Pfad.');
             const observation = window.RegelsucheRunWorkspace.parseExactJson(candidate.canonicalStateJson);
-            return freeze({native: true, candidate, observation, edges, selectedEdge,
+            return freeze({native: true, candidate, observation, edges, selectedEdge, reviewStep: reviewStep || null,
                 generations: candidate.generationSequences.map(i => data.generations[i]), replaySteps, selectedReplay,
                 previousReplay: selectedReplay ? replaySteps[selectedReplay.position - 2] || null : null,
                 nextReplay: selectedReplay ? replaySteps[selectedReplay.position] || null : null});
@@ -129,7 +133,7 @@
     }
     function occurrenceSelection(selected) {
         if (selected.native) {
-            const step = selected.selectedReplay || selected.replaySteps.find(s => s.edge === selected.selectedEdge) || selected.replaySteps.at(-1);
+            const step = selected.reviewStep;
             return step && {candidateId: selected.candidate.stateId, edge: step.edge.sequence,
                 generation: String(step.generation.sequence), rule: step.generation.ruleId, source: step.generation.sourceExpression,
                 target: step.generation.transformedExpression, application: step.generation.applicationKey,
@@ -139,6 +143,21 @@
         const step = selected.reviewEdge;
         return step && {candidateId: selected.candidate.stateHash, edge: step.sequence, generation: '',
             rule: step.ruleId, source: selected.reviewSource.expression, target: step.transformedExpression, application: step.applicationKey};
+    }
+    function originalGuard(run, artifact, selected) {
+        const receipts = artifact.content.originalGuardReceipts;
+        if (!Array.isArray(receipts)) return {status: 'NOT_RETAINED'};
+        const step = selected.reviewStep;
+        if (!step) return {status: 'NO_STEP'};
+        const matches = receipts.filter(receipt => receipt.generationSequence === step.generation.sequence);
+        if (!matches.length) return {status: 'NOT_RECORDED'};
+        const receipt = matches[0];
+        if (matches.length !== 1 || receipt.generationExecutionHash !== step.generation.executionHash
+                || receipt.parentExecutionHash !== step.sourceState.executionHash
+                || JSON.stringify(receipt.initialPremises) !== JSON.stringify(run.input.assumptions)) {
+            return {status: 'INVALID_BINDING'};
+        }
+        return freeze({status: 'ORIGINAL_SEARCH', step, receipt});
     }
     const sameList = (actual, expected) => Array.isArray(actual) && actual.length === expected.length
         && actual.every((value, index) => value === expected[index]);
@@ -189,5 +208,5 @@
             }
         });
     }
-    window.RegelsucheCandidateDossierState = Object.freeze({schema: SCHEMA, nativeSchema: NATIVE, supports, decode, selection, occurrenceSelection, acceptReview, createStore});
+    window.RegelsucheCandidateDossierState = Object.freeze({schema: SCHEMA, nativeSchema: NATIVE, supports, decode, selection, occurrenceSelection, originalGuard, acceptReview, createStore});
 })();
