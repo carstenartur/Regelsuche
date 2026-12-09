@@ -57,6 +57,18 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - [`ShortDecimalCoefficients.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ShortDecimalCoefficients.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ShortDecimalCoefficients.java | final class ShortDecimalCoefficients { -->
 - [`NestedCoordinateSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/NestedCoordinateSearch.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/NestedCoordinateSearch.java | final class NestedCoordinateSearch { -->
 
+## Koeffizienten in Funktionsargumenten und gewichteten Summen bestimmen
+
+- **Hypothese.** Wenn ein passender Funktionsbaum wegen einer unbekannten Skalierung, Verschiebung oder gewichteten Teilsumme fehlt, kann die gemeinsame Anpassung der inneren und äußeren Koeffizienten die Abdeckung erhöhen.
+- **Umsetzungsstand.** Die SDK-Option `withInnerCoordinateCoefficients()` variiert innere Frequenzen, Raten und Verschiebungen und schätzt bei jedem Schritt die äußeren Gewichte neu. Für Produkte und Brüche projiziert der mathematische Kern gemeinsame Faktoren heraus und prüft die rekonstruierten Ausdrücke direkt. Die übrigen Suchverfahren und die Auswahl bleiben unverändert.
+- **Befund.** Auf 256 neuen öffentlichen ERBench-Ziehungen steigt die Abdeckung von 82 auf 88. Die Auswahl gewinnt sechs numerische Treffer und verliert einen, insgesamt steigt sie von 78 auf 83. Die symbolische Wertung steigt von 48 auf 54. Anpassung und Export dauern 16,6 % länger. Fünf der sechs neu abgedeckten Fälle stammen aus gewichteten Produkten oder Brüchen. [Versuchsaufbau und Einzelwerte](inner-coefficients/README.md).
+- **Folgerung.** Die Erweiterung bleibt zuschaltbar. 168 Ziehungen enthalten weiterhin keine passende Formel, in fünf weiteren scheitert die Auswahl. Gemeinsame Teilausdrücke über mehrere Terme hinweg und die Stabilität bei der Extrapolation sind getrennt zu prüfen.
+
+- [`InnerCoordinateSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/InnerCoordinateSearch.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/InnerCoordinateSearch.java | final class InnerCoordinateSearch { -->
+- [`InnerFactorSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/InnerFactorSearch.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/InnerFactorSearch.java | final class InnerFactorSearch { -->
+- [`InnerCoordinateSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/InnerCoordinateSearchTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/InnerCoordinateSearchTest.java | class InnerCoordinateSearchTest { -->
+- [`InnerFactorSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/InnerFactorSearchTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/InnerFactorSearchTest.java | class InnerFactorSearchTest { -->
+
 ## Asymptotische Koeffizienten aus der Zählformel
 
 - **Hypothese.** Bei fester Zeilenzahl kann die Determinantenformel für verschobene Streifen höhere asymptotische Koeffizienten liefern und einen gefundenen Rekurrenzoperator unabhängig prüfen.
