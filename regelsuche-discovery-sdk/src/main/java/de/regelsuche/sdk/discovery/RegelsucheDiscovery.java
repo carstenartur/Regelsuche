@@ -6,8 +6,10 @@ import de.regelsuche.discovery.domain.DiscoveryDomain.DiscoverySeed;
 import de.regelsuche.discovery.domain.DomainDiscoveryRunner;
 import de.regelsuche.discovery.scientific.ExactSequenceSpectrum;
 import de.regelsuche.discovery.scientific.ScientificEquationDiscovery;
+import de.regelsuche.discovery.scientific.ScientificLawArchiveCodec;
 import de.regelsuche.math.algorithms.scientific.EquationModel;
 import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
+import de.regelsuche.math.algorithms.scientific.ScientificLawArchive;
 import de.regelsuche.math.algorithms.scientific.EquationSearchResult;
 import de.regelsuche.math.algorithms.scientific.ConditionedWaveform;
 import de.regelsuche.math.algorithms.scientific.FrequencyLawResult;
@@ -278,6 +280,16 @@ public final class RegelsucheDiscovery {
             double[] targets, long[] seriesIds) {
         return ScientificEquationDiscovery.refineEquation(source, measurements, targets,
                 Objects.requireNonNull(seriesIds, "seriesIds"));
+    }
+
+    /** Saves structured scalar winners and their input units for reuse in another process. */
+    public static byte[] encodeLawArchive(ScientificLawArchive archive) {
+        return ScientificLawArchiveCodec.encode(archive);
+    }
+
+    /** Rebuilds the typed predictors from a data-only archive snapshot. */
+    public static ScientificLawArchive decodeLawArchive(byte[] bytes) {
+        return ScientificLawArchiveCodec.decode(bytes);
     }
 
     /** Adds the candidate sources selected by the caller and validates them on target measurements. */

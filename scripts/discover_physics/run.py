@@ -65,6 +65,18 @@ def evaluate(executor, source, cases):
     return scores
 
 
+def topology(law_stub, instructions):
+    """Select the adapter from the public input contract given to the learner."""
+    signature = ast.parse(law_stub).body[0].args
+    parameters = [arg.arg for arg in signature.args]
+    if parameters == ["pos1", "pos2", "p1", "p2", "velocity2", "duration"]:
+        return acquire, evaluate, settings
+    if (parameters == ["positions", "velocities", "duration"]
+            and instructions == "PhysicsSchool/prompts/probes_instructions.md"):
+        return probe_search.acquire, probe_search.evaluate, probe_search.settings
+    return None
+
+
 def main():
     from scienceagent.worlds import get_world
     parser = argparse.ArgumentParser(description=__doc__)
@@ -87,15 +99,10 @@ def main():
     for seed in args.seeds:
         for policy in ("active", "uniform"):
             world = get_world(args.world, engine="nbody", noise_std=args.noise, noise_seed=seed)
-            signature = ast.parse(world["law_stub"]).body[0].args
-            expected = ["pos1", "pos2", "p1", "p2", "velocity2", "duration"]
-            args_order = [arg.arg for arg in signature.args]
-            if args_order == expected:
-                learn, grade, conditions = acquire, evaluate, settings
-            elif args_order == ["positions", "velocities", "duration"] and world["instructions"] == "PhysicsSchool/prompts/probes_instructions.md":
-                learn, grade, conditions = probe_search.acquire, probe_search.evaluate, probe_search.settings
-            else:
+            adapter = topology(world["law_stub"], world["instructions"])
+            if adapter is None:
                 parser.error("supported topologies are fixed source / mobile probe and background / neutral probes")
+            learn, grade, conditions = adapter
             executor = world["executor"]
             model, tape = learn(executor.run, seed, args.budget, policy == "active", args.stop_nmse, args.confirmations)
             source = model.source()

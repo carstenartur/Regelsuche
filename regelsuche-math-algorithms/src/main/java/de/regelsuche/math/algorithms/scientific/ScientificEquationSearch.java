@@ -344,6 +344,7 @@ public final class ScientificEquationSearch {
         if (!options.transferSources().isEmpty()) {
             candidates.addAll(SourceLawPortfolio.fit(options.transferSources(), fitX, fitY));
         }
+        options.archiveQuery().ifPresent(query -> candidates.addAll(query.fit(fitX, fitY)));
         return candidates;
     }
 

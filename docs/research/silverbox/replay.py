@@ -26,11 +26,10 @@ def refit(u, y, na, nb, degree, implicit):
     return coeff/scale
 
 
-def free_rmse(coeff, shape, u, y):
+def free_simulation(coeff, shape, u, initial_y):
     na, nb, degree, implicit = shape
-    warm = 50
-    pred = list(y[:warm])
-    for i in range(warm, len(u)):
+    pred = list(initial_y)
+    for i in range(len(initial_y), len(u)):
         value = coeff[0]+sum(coeff[j+1]*u[i-j] for j in range(nb+1))
         k = nb+2
         for lag in range(1, na+1):
@@ -42,7 +41,7 @@ def free_rmse(coeff, shape, u, y):
             scale = math.sqrt(3*coeff[k])
             value = 2/scale*math.sinh(math.asinh(1.5*scale*value)/3)
         pred.append(value)
-    return 1000*np.sqrt(np.mean((np.array(pred[warm:])-y[warm:])**2))
+    return np.asarray(pred)
 
 
 if __name__ == "__main__":
@@ -59,7 +58,9 @@ if __name__ == "__main__":
         shape = tuple(int(row[key]) for key in ("outputLags","inputLag","degree")) + (row["implicit"] == "true",)
         p = refit(u[selection], y[selection], *shape)
         for key, block in tests:
-            rmse = free_rmse(p, shape, u[block], y[block])
+            measured = y[block]
+            predicted = free_simulation(p, shape, u[block], measured[:50])
+            rmse = 1000*np.sqrt(np.mean((predicted[50:] - measured[50:])**2))
             print(row["profile"], key, f"{rmse:.12f}")
             if abs(rmse-float(row[key])) > 1e-7:
                 raise ValueError(f"independent RMSE disagreement in {key}")
