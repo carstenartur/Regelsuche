@@ -1,0 +1,257 @@
+{
+  "dataset_revision": "95bf15c27de68c3f170ca6140d2e4a811c60344f",
+  "runs": [
+    {
+      "controls": {
+        "archive": "evidence/superseded-v1-controls.tar.xz",
+        "archive_bytes": 11635768,
+        "archive_sha256": "9e665af0fed3c7c73328140778d842b4892f30507217d7c78d3275f3c05765c0",
+        "completed_score_tables": 0,
+        "fit_failures": 0,
+        "fits": 480,
+        "native_draws": 96,
+        "native_method_failures": 0,
+        "scoring_aborts": 1
+      },
+      "corrected_scorer_revision": "a195930f35115f43e3fdcdccbe541ea96fe314f9",
+      "fresh": {
+        "generated": false
+      },
+      "id": "v1",
+      "reason": "Required behavior-preserving CI structural refactors and separately reviewed scorer correction must be incorporated into the final measured source.",
+      "regression": {
+        "archive": "evidence/superseded-v1-regression.tar.xz",
+        "archive_bytes": 41283256,
+        "archive_sha256": "0fa5a99785aa31646affb5830fb09bcd9b9bbd2ba330f985114480753f8177f1",
+        "arms": {
+          "integrated-1": {
+            "draws": 448,
+            "fit_status": {
+              "ok": 448
+            }
+          },
+          "integrated-45": {
+            "draws": 448,
+            "fit_status": {
+              "ok": 448
+            }
+          },
+          "integrated-5": {
+            "draws": 448,
+            "fit_status": {
+              "ok": 448
+            }
+          },
+          "joint": {
+            "draws": 448,
+            "fit_status": {
+              "ok": 448
+            }
+          },
+          "shared": {
+            "draws": 448,
+            "fit_status": {
+              "ok": 448
+            }
+          }
+        },
+        "completed_score_tables": 0,
+        "fit_freeze_sha256": "d612db6879310a2bc22378e64588ed22db9750454cdcbd73d65e0250fdbe686b",
+        "fits": 2240,
+        "native_started": false
+      },
+      "source_freeze": "/workspace/scratch/bd43a34b4152/erbench-runtime/source-freeze-final.json",
+      "source_revision": "cb38d23b3a47fbbc7046c22624b262dd8cbd164b",
+      "status": "superseded-unscored"
+    },
+    {
+      "controls": {
+        "archive": "v2/evidence/controls.tar.xz",
+        "archive_bytes": 11630844,
+        "archive_sha256": "bda64e1875d37cf7cca083484582e4005c133607b624faf4037021c592f82e04",
+        "completed_score_tables": 1,
+        "draws": 96,
+        "external_hash_capture_phase": "after-native-before-symbolic-scoring",
+        "external_hash_captured_at_utc": "2026-12-09T17:07:06.883360+00:00",
+        "families": 12,
+        "final_file_sha256": {
+          "availability.tsv": "3e14a914aaf19e30228ca4bbcc3bffdce0a3e9dc77fcb7df3f49175c56e00b27",
+          "frozen.json": "e7a6baae9c185f12e7232791ed84c4bf48ceda55580179b423c66dc5eb5962af",
+          "native-frozen.json": "9693ecc1af1e203503d46684690be0885e137f6b5f50257d248b8a4ce5e7dd83",
+          "scores.tsv": "b7e3678ffcb40b81c76ae0c9f2c4b548270719331b63e12e1a116222bf94db10",
+          "scoring-inputs.json": "a0e237e3252027880a4ea53854b6ac5e33dfd38ef7df9a17bc29b9ba33383b79",
+          "summary.json": "f87ad2ed03de9941169bd35f7b213a313b10120149d552f84976710a83ebe8ee"
+        },
+        "fit_failures": 0,
+        "fit_freeze_sha256": "e7a6baae9c185f12e7232791ed84c4bf48ceda55580179b423c66dc5eb5962af",
+        "fit_status": "complete",
+        "fits": 480,
+        "identity_diagnostic_timeouts": {
+          "integrated-1": 0,
+          "integrated-45": 0,
+          "integrated-5": 0,
+          "joint": 0,
+          "shared": 0
+        },
+        "independent_audit_sha256": "428343f5efdaaca66611a0aa8f5d6537bf4aaf7d835efe9d15aacdb1d78c53b4",
+        "independent_audit_status": "passed",
+        "native_method_failures": 0,
+        "native_status": "complete",
+        "score_status": "complete",
+        "scores_sha256": "b7e3678ffcb40b81c76ae0c9f2c4b548270719331b63e12e1a116222bf94db10",
+        "scoring_input_sha256": "a0e237e3252027880a4ea53854b6ac5e33dfd38ef7df9a17bc29b9ba33383b79",
+        "scoring_workers": 6,
+        "unavailable_candidates": 0,
+        "unavailable_selected": 0
+      },
+      "controls_draws": 96,
+      "external_prediction_values": 503040,
+      "final_report": "/workspace/scratch/bd43a34b4152/erbench-evaluation-report.md",
+      "final_report_sha256": "be22e48e45d5f5317d050f079b7a8edc6392384e02dca73474e7e2930658d71e",
+      "fit_started": true,
+      "fits_total": 2890,
+      "fresh": {
+        "archive": "v2/evidence/fresh.tar.xz",
+        "archive_bytes": 3589596,
+        "archive_sha256": "dee68a3e8e2a3e35076ff773281b3c7cde38db0bf62d2efcba89c26f1d7d074e",
+        "completed_score_tables": 1,
+        "draws": 34,
+        "external_hash_capture_phase": "after-native-before-symbolic-scoring",
+        "external_hash_captured_at_utc": "2026-12-09T17:33:44.322543+00:00",
+        "families": 17,
+        "final_file_sha256": {
+          "availability.tsv": "41f93576a232ef7fdbd9aa43cf860320583c30f715886602b7a9bcfae22552d7",
+          "frozen.json": "84835bde26061847f04c43b306174b4f73ef008fca00ab40666865da158097b6",
+          "native-frozen.json": "481b0e37d29248de339b1768139bb942089d5cf697148b189a89e1c405676c5f",
+          "scores.tsv": "fce10915f9ad04c281d431bf5fff4f4f695c3dfd39f580d98d12bb8d7bad60d9",
+          "scoring-inputs.json": "3bc11e0b72c8a8db6f03fec6bdf04a776448622185283c53e479d8b7b8fc89b0",
+          "summary.json": "c612e715ff35c75f2baa5db2c993ea54e66de4ee87e89b69737be6155f25827a"
+        },
+        "fit_failures": 0,
+        "fit_freeze_sha256": "84835bde26061847f04c43b306174b4f73ef008fca00ab40666865da158097b6",
+        "fit_status": "complete",
+        "fits": 170,
+        "generated": true,
+        "identity_diagnostic_timeouts": {
+          "integrated-1": 6,
+          "integrated-45": 6,
+          "integrated-5": 6,
+          "joint": 7,
+          "shared": 6
+        },
+        "independent_audit_sha256": "0949da8aca29fe87eed62779b381285195914e38466aa0793bead1ae8285d993",
+        "independent_audit_status": "passed",
+        "native_method_failures": 0,
+        "native_status": "complete",
+        "score_status": "complete",
+        "scores_sha256": "fce10915f9ad04c281d431bf5fff4f4f695c3dfd39f580d98d12bb8d7bad60d9",
+        "scoring_opened": true,
+        "scoring_workers": 2,
+        "source_and_equivalence_gates": "passed before generation",
+        "unavailable_candidates": 0,
+        "unavailable_selected": 0
+      },
+      "id": "v2",
+      "independent_audit": "All three completed panel audits passed; selected native vectors, final counts, costs, pairs and provenance verified without refits or symbolic rescoring.",
+      "input_reuse": "Controls/regression use exact hash-identical copies of the registered anonymous matrices. Fresh34 was generated only after final source and complete actual-main equivalence gates passed.",
+      "no_selective_rescoring": true,
+      "post_score_read_only_diagnostics": {
+        "v2/controls-analysis.json": "7fdd670d628abae8d978a47221d40317dbed4a5bee272984f6378a1abd8c0fc9",
+        "v2/fresh-analysis.json": "a2586b422a65a9251973b4962bbe4c0c7ba84ef1480752a7bfac55cd9d0b3978",
+        "v2/input-constant-diagnostic.json": "e19e5d540dfc6d749401b570d4ef92ac7a0d6aeb02a431940f5238919e3537e0",
+        "v2/regression-analysis.json": "006ae28d0061fef47ec2560ecefcb6dbf2f154dbb9e392163ce1a88639cd0894"
+      },
+      "primary_conclusion": "No numerical/recovery/identity/availability gain over shared in any panel. Fresh added one nonfinite/extreme case and primary fit/export overhead53.6%; regression removed two nonfinite cases of one exposed family, both remaining numerical failures, with primary overhead57.1%.",
+      "provenance_followup_revision": "62807b065e5082c286e8dbd71b2c41e1aa491859",
+      "regression": {
+        "archive": "v2/evidence/regression.tar.xz",
+        "archive_bytes": 44028052,
+        "archive_sha256": "79cf28f9170c9f4597f152debb287154d213c4fff06f90b4bdba5922264e88ba",
+        "completed_score_tables": 1,
+        "draws": 448,
+        "external_hash_capture_phase": "after-native-before-symbolic-scoring",
+        "external_hash_captured_at_utc": "2026-12-09T17:31:56.484779+00:00",
+        "families": 224,
+        "final_file_sha256": {
+          "availability.tsv": "52000e39ea8a70e519eb41c35cd3d15d6d8f269f589a17e95a8e07194fcf71e7",
+          "frozen.json": "e817c1752b3be69263d1a8d983600befed2528d8b355276b3a9c6604f0388cef",
+          "native-frozen.json": "9c6030990ebe82aed530da5f51a6040bc86c90a1012100d8e3ed7795c7bdc29a",
+          "scores.tsv": "9c0201c75f749818d2917b8624989d35a5cb9636e15dd9121277f16272a6ce15",
+          "scoring-inputs.json": "237a101d490f30b7abf610475e89eb1b04e26a7d8ab8377e1f6279cab6a81504",
+          "summary.json": "16ef9e6d41a0eedb59b3a72f23a608598db0de4db1c13308565accd99c94d8d1"
+        },
+        "fit_failures": 0,
+        "fit_freeze_sha256": "e817c1752b3be69263d1a8d983600befed2528d8b355276b3a9c6604f0388cef",
+        "fit_status": "complete",
+        "fits": 2240,
+        "identity_diagnostic_timeouts": {
+          "integrated-1": 51,
+          "integrated-45": 51,
+          "integrated-5": 51,
+          "joint": 64,
+          "shared": 49
+        },
+        "independent_audit_sha256": "87b86dabf702904d3ff28302b243f804750b7b74fb3e61e7e7ad526a13bf5e06",
+        "independent_audit_status": "passed",
+        "main_equivalence": "passed",
+        "main_equivalence_sha256": "f64384e615472f48ae9d517d145672613528364c795d5aeaf5f4b75f741a1a0e",
+        "native_method_failures": 0,
+        "native_status": "complete",
+        "score_status": "complete",
+        "scores_sha256": "9c0201c75f749818d2917b8624989d35a5cb9636e15dd9121277f16272a6ce15",
+        "scoring_workers": 4,
+        "unavailable_candidates": 0,
+        "unavailable_selected": 0
+      },
+      "regression_draws": 448,
+      "scoring_resource_conditions": {
+        "audit_overlap_note": "Already-started independent read-only numerical audits requested taskset0-5 before reassignment to CPU8. Their exit codes were0. The timestamps below are observed stdout-file creation/final-modification windows, not measured process CPU-start/end. No selective retries or criterion/source changes followed.",
+        "audit_overlap_reported": true,
+        "identity_timeouts_interpretation": "Unconfirmed symbolic identity, not proof of mathematical inequality; preserved without selective re-scoring.",
+        "later_audit_and_compression_affinity": [
+          8
+        ],
+        "observed_audit_stdout_windows_utc": {
+          "controls": [
+            "2026-12-09T17:38:15.278673745Z",
+            "2026-12-09T17:38:28.071737394Z"
+          ],
+          "regression": [
+            "2026-12-09T17:37:56.179903833Z",
+            "2026-12-09T17:38:43.987654169Z"
+          ]
+        },
+        "scoring_affinity": {
+          "controls": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "fresh": [
+            4,
+            5
+          ],
+          "regression": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        "solver_affinity": "one logical CPU per JVM; controls6, regression7, fresh7"
+      },
+      "selected_native_vectors": 2890,
+      "source_freeze": "/workspace/scratch/bd43a34b4152/erbench-runtime/v2/source-freeze.json",
+      "source_freeze_sha256": "93ff430efc761924136eb4347978ac1c32c90e63d65d183880245ce881004d7e",
+      "source_revision": "190a0c4188114096bb4aae37783d9d2a66f3b149",
+      "source_tree": "9c3c94a81e8e0aba7350919572194dd7be1093c5",
+      "source_unchanged_after_freeze": true,
+      "status": "complete-scored-audited-packaged"
+    }
+  ],
+  "schema": "adaptive-erbench-run-ledger/v1",
+  "updated_at_utc": "2026-12-09T18:02:32.852179+00:00"
+}

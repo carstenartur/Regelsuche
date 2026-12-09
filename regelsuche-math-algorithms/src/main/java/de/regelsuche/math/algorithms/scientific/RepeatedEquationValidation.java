@@ -105,6 +105,12 @@ public final class RepeatedEquationValidation {
 
     static Result fit(double[][] x, double[] y, boolean includeLinear, boolean checkStability,
                       boolean includeRegularized, BiFunction<double[][], double[], EquationSearchResult> discover) {
+        double magnitude = checkedMagnitude(x, y);
+        var validation = new Validation(x, y, includeLinear, checkStability, includeRegularized, discover);
+        return validation.run(magnitude);
+    }
+
+    private static double checkedMagnitude(double[][] x, double[] y) {
         if (x.length < 12 || x.length != y.length || x[0] == null || x[0].length == 0) {
             throw new IllegalArgumentException("Expected at least twelve training rows with inputs and targets");
         }
@@ -116,72 +122,107 @@ public final class RepeatedEquationValidation {
             }
             magnitude = Math.max(magnitude, Math.abs(y[i]));
         }
-        var errors = new EnumMap<Rule, Double>(Rule.class);
-        for (var rule : Rule.values()) {
-            if (!includeLinear && rule == Rule.LINEAR || !includeRegularized && rule.regularized()) continue;
-            errors.put(rule, 0.0);
+        return magnitude;
+    }
+
+    /** All mutable state belongs to this single training run. */
+    private static final class Validation {
+        private final double[][] x;
+        private final double[] y;
+        private final boolean includeLinear;
+        private final boolean checkStability;
+        private final boolean includeRegularized;
+        private final BiFunction<double[][], double[], EquationSearchResult> discover;
+        private final Map<Rule, Double> errors = new EnumMap<>(Rule.class);
+        private final ArrayList<Map<Rule, EquationModel>> foldModels = new ArrayList<>(FOLDS * REPEATS);
+        private final Map<String, Double> scores = new LinkedHashMap<>();
+        private final Set<String> rejected = new LinkedHashSet<>();
+        private final int predictions;
+
+        Validation(double[][] x, double[] y, boolean includeLinear, boolean checkStability,
+                   boolean includeRegularized,
+                   BiFunction<double[][], double[], EquationSearchResult> discover) {
+            this.x = x;
+            this.y = y;
+            this.includeLinear = includeLinear;
+            this.checkStability = checkStability;
+            this.includeRegularized = includeRegularized;
+            this.discover = discover;
+            predictions = Math.multiplyExact(y.length, REPEATS);
+            for (var rule : Rule.values()) {
+                if (!includeLinear && rule == Rule.LINEAR || !includeRegularized && rule.regularized()) continue;
+                errors.put(rule, 0.0);
+            }
         }
-        var foldModels = new ArrayList<Map<Rule, EquationModel>>(FOLDS * REPEATS);
-        var random = new SplittableRandom(SEED);
-        for (int repeat = 0; repeat < REPEATS; repeat++) {
-            int[] folds = partition(y.length, random);
-            for (int fold = 0; fold < FOLDS; fold++) {
-                int heldOut = fold;
-                int[] train = IntStream.range(0, y.length).filter(i -> folds[i] != heldOut).toArray();
-                double[][] a = Arrays.stream(train).mapToObj(i -> x[i].clone()).toArray(double[][]::new);
-                double[] b = Arrays.stream(train).mapToDouble(i -> y[i]).toArray();
-                var models = models(discover.apply(a, b), a, b, includeLinear, includeRegularized);
-                if (checkStability) foldModels.add(models);
-                // A missing model or a single nonfinite prediction disqualifies the whole rule.
-                errors.keySet().retainAll(models.keySet());
-                for (int i = 0; i < y.length; i++) {
-                    if (folds[i] != fold) continue;
-                    for (var entry : errors.entrySet()) {
-                        double residual = models.get(entry.getKey()).predict(x[i]) - y[i];
-                        entry.setValue(Math.hypot(entry.getValue(), residual));
-                    }
+
+        Result run(double magnitude) {
+            var random = new SplittableRandom(SEED);
+            for (int repeat = 0; repeat < REPEATS; repeat++) {
+                int[] folds = partition(y.length, random);
+                for (int fold = 0; fold < FOLDS; fold++) evaluateFold(folds, fold);
+            }
+            var full = discover.apply(x, y);
+            var refit = models(full, x, y, includeLinear, includeRegularized);
+            return result(full, refit, choose(refit, magnitude));
+        }
+
+        private void evaluateFold(int[] folds, int heldOut) {
+            int[] train = IntStream.range(0, y.length).filter(i -> folds[i] != heldOut).toArray();
+            double[][] a = Arrays.stream(train).mapToObj(i -> x[i].clone()).toArray(double[][]::new);
+            double[] b = Arrays.stream(train).mapToDouble(i -> y[i]).toArray();
+            var models = models(discover.apply(a, b), a, b, includeLinear, includeRegularized);
+            if (checkStability) foldModels.add(models);
+            // A missing model or a single nonfinite prediction disqualifies the whole rule.
+            errors.keySet().retainAll(models.keySet());
+            for (int i = 0; i < y.length; i++) {
+                if (folds[i] != heldOut) continue;
+                for (var entry : errors.entrySet()) {
+                    double residual = models.get(entry.getKey()).predict(x[i]) - y[i];
+                    entry.setValue(Math.hypot(entry.getValue(), residual));
                 }
             }
         }
-        int predictions = Math.multiplyExact(y.length, REPEATS);
-        var full = discover.apply(x, y);
-        var refit = models(full, x, y, includeLinear, includeRegularized);
-        var scores = new LinkedHashMap<String, Double>();
-        var rejected = new LinkedHashSet<String>();
-        Rule winner = null;
-        double minimum = Double.POSITIVE_INFINITY;
-        double tolerance = 32 * Math.ulp(magnitude);
-        for (var rule : errors.keySet()) {
-            double rmse = errors.get(rule) / Math.sqrt(predictions);
-            double mse = rmse * rmse;
-            if (!Double.isFinite(mse) || !refit.containsKey(rule)) continue;
-            scores.put(rule.label(), mse);
-            if (checkStability && !RefitStability.accepts(x, y, refit.get(rule),
-                    foldModels.stream().map(m -> m.get(rule)).toList())) {
-                rejected.add(rule.label());
-                continue;
+
+        private Rule choose(Map<Rule, EquationModel> refit, double magnitude) {
+            Rule winner = null;
+            double minimum = Double.POSITIVE_INFINITY;
+            double tolerance = 32 * Math.ulp(magnitude);
+            for (var rule : errors.keySet()) {
+                double rmse = errors.get(rule) / Math.sqrt(predictions);
+                double mse = rmse * rmse;
+                if (!Double.isFinite(mse) || !refit.containsKey(rule)) continue;
+                scores.put(rule.label(), mse);
+                if (checkStability && !RefitStability.accepts(x, y, refit.get(rule),
+                        foldModels.stream().map(m -> m.get(rule)).toList())) {
+                    rejected.add(rule.label());
+                    continue;
+                }
+                // Treat errors within roundoff of zero as ties, retaining the actual MSE for reporting.
+                double score = Math.max(tolerance, rmse);
+                if (score < minimum) {
+                    minimum = score;
+                    winner = rule;
+                }
             }
-            // Treat errors within roundoff of zero as ties, retaining the actual MSE for reporting.
-            double score = Math.max(tolerance, rmse);
-            if (score < minimum) {
-                minimum = score;
-                winner = rule;
+            if (winner == null) throw new IllegalStateException("No validated equation for repeated validation");
+            return winner;
+        }
+
+        private Result result(EquationSearchResult full, Map<Rule, EquationModel> refit, Rule winner) {
+            var model = refit.get(winner);
+            int rank = 0;
+            int count = 0;
+            if (winner != Rule.LINEAR && !winner.regularized()) {
+                count = full.ranked().size();
+                rank = 1 + IntStream.range(0, count).filter(i -> full.ranked().get(i).model() == model)
+                        .findFirst().orElseThrow();
             }
+            var alternatives = new LinkedHashMap<String, EquationModel>();
+            refit.forEach((rule, candidate) -> {
+                if (rule.regularized()) alternatives.put(rule.label(), candidate);
+            });
+            return new Result(model, winner.label(), rank, count, scores, predictions, rejected, alternatives);
         }
-        if (winner == null) throw new IllegalStateException("No validated equation for repeated validation");
-        var model = refit.get(winner);
-        int rank = 0;
-        int count = 0;
-        if (winner != Rule.LINEAR && !winner.regularized()) {
-            count = full.ranked().size();
-            rank = 1 + IntStream.range(0, count).filter(i -> full.ranked().get(i).model() == model)
-                    .findFirst().orElseThrow();
-        }
-        var alternatives = new LinkedHashMap<String, EquationModel>();
-        refit.forEach((rule, candidate) -> {
-            if (rule.regularized()) alternatives.put(rule.label(), candidate);
-        });
-        return new Result(model, winner.label(), rank, count, scores, predictions, rejected, alternatives);
     }
 
     private static int[] partition(int rows, SplittableRandom random) {

@@ -316,17 +316,58 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with: { fetch-depth: 0 }
+      - name: Restore scoped external full-reactor dependencies
+        id: full-reactor-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/full-reactor-external-dependencies
+          key: full-reactor-external-v1-${{ runner.os }}-${{ runner.arch }}-jdk25-${{ hashFiles('.mvn/maven.config', '.mvn/full-reactor-cache-scope.txt', 'maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java') }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: full-reactor-external-v1-${{ runner.os }}-${{ runner.arch }}-jdk25-${{ hashFiles('.mvn/maven.config', '.mvn/full-reactor-cache-scope.txt', 'maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java') }}-
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        id: full-reactor-java
         with:
           distribution: temurin
           java-version: '25'
           problem-matcher: true
           verify-signature: true
-          cache: maven
-          # Keep complete-reactor entries separate from short Maven jobs.
+          # Bootstrap from existing exact keys only until a scoped external cache exists.
+          cache: ${{ steps.full-reactor-cache.outputs.cache-matched-key == '' && 'maven' || '' }}
           cache-dependency-path: |
             **/pom.xml
             .mvn/maven.config
+      - name: Locate the original Maven cache namespace after an exact miss
+        id: full-reactor-legacy-path
+        if: steps.full-reactor-cache.outputs.cache-matched-key == '' && steps.full-reactor-java.outputs.cache-hit != 'true' && steps.full-reactor-java.outputs.cache-primary-key != ''
+        env:
+          MAVEN_PRIMARY_CACHE_KEY: ${{ steps.full-reactor-java.outputs.cache-primary-key }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Cache versions include the literal path; preserve setup-java's absolute path.
+          printf 'path=%s\nprefix=%s-\n' "$HOME/.m2/repository" "${MAVEN_PRIMARY_CACHE_KEY%-*}" >> "$GITHUB_OUTPUT"
+      - name: Bootstrap external dependencies from an accessible prior Maven cache
+        if: steps.full-reactor-legacy-path.outputs.path != ''
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.full-reactor-legacy-path.outputs.path }}
+          key: ${{ steps.full-reactor-java.outputs.cache-primary-key }}
+          restore-keys: ${{ steps.full-reactor-legacy-path.outputs.prefix }}
+      - name: Seed a fresh Maven repository with external dependencies only
+        shell: bash
+        run: |
+          set -euo pipefail
+          dependency_cache="$RUNNER_TEMP/full-reactor-external-dependencies"
+          cache_source="$HOME/.m2/repository"
+          if [[ -d "$dependency_cache" ]]; then
+            cache_source="$dependency_cache"
+          fi
+          work=$(mktemp -d "$RUNNER_TEMP/full-reactor-cache-stage.XXXXXXXX")
+          java maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java "$cache_source" "$work/repository"
+          mkdir -p "$HOME/.m2"
+          if [[ -e "$HOME/.m2/repository" ]]; then
+            mv "$HOME/.m2/repository" "$work/previous-repository"
+          fi
+          mv "$work/repository" "$HOME/.m2/repository"
       - name: Install independent Maven checkout prerequisites
         run: |
           # Chrome is preinstalled by the runner; this checkout installs no Google apt packages.
@@ -397,6 +438,24 @@ jobs:
           mvn --batch-mode --no-transfer-progress -pl regelsuche-quality
           -Dregelsuche.tests.mavenPages=true
           "-Dregelsuche.tests.mavenReportRoot=${REGELSUCHE_MAVEN_REPORT_ROOT:?}" verify
+      - name: Snapshot external dependencies after successful verification
+        if: steps.full-reactor-cache.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          dependency_cache="$RUNNER_TEMP/full-reactor-external-dependencies"
+          work=$(mktemp -d "$RUNNER_TEMP/full-reactor-cache-save.XXXXXXXX")
+          java maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java "$HOME/.m2/repository" "$work/repository"
+          if [[ -e "$dependency_cache" ]]; then
+            mv "$dependency_cache" "$work/previous-cache"
+          fi
+          mv "$work/repository" "$dependency_cache"
+      - name: Save qualified external full-reactor dependencies
+        if: steps.full-reactor-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/full-reactor-external-dependencies
+          key: ${{ steps.full-reactor-cache.outputs.cache-primary-key }}
       - name: Retain Maven product verification evidence
         if: ${{ always() && !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -432,16 +491,58 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with: { fetch-depth: 0, ref: "${{ github.sha }}" }
+      - name: Restore scoped external full-reactor dependencies
+        id: full-reactor-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/full-reactor-external-dependencies
+          key: full-reactor-external-v1-${{ runner.os }}-${{ runner.arch }}-jdk25-${{ hashFiles('.mvn/maven.config', '.mvn/full-reactor-cache-scope.txt', 'maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java') }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: full-reactor-external-v1-${{ runner.os }}-${{ runner.arch }}-jdk25-${{ hashFiles('.mvn/maven.config', '.mvn/full-reactor-cache-scope.txt', 'maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java') }}-
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        id: full-reactor-java
         with:
           distribution: temurin
           java-version: '25'
           problem-matcher: true
           verify-signature: true
-          cache: maven
+          # Bootstrap from existing exact keys only until a scoped external cache exists.
+          cache: ${{ steps.full-reactor-cache.outputs.cache-matched-key == '' && 'maven' || '' }}
           cache-dependency-path: |
             **/pom.xml
             .mvn/maven.config
+      - name: Locate the original Maven cache namespace after an exact miss
+        id: full-reactor-legacy-path
+        if: steps.full-reactor-cache.outputs.cache-matched-key == '' && steps.full-reactor-java.outputs.cache-hit != 'true' && steps.full-reactor-java.outputs.cache-primary-key != ''
+        env:
+          MAVEN_PRIMARY_CACHE_KEY: ${{ steps.full-reactor-java.outputs.cache-primary-key }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Cache versions include the literal path; preserve setup-java's absolute path.
+          printf 'path=%s\nprefix=%s-\n' "$HOME/.m2/repository" "${MAVEN_PRIMARY_CACHE_KEY%-*}" >> "$GITHUB_OUTPUT"
+      - name: Bootstrap external dependencies from an accessible prior Maven cache
+        if: steps.full-reactor-legacy-path.outputs.path != ''
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.full-reactor-legacy-path.outputs.path }}
+          key: ${{ steps.full-reactor-java.outputs.cache-primary-key }}
+          restore-keys: ${{ steps.full-reactor-legacy-path.outputs.prefix }}
+      - name: Seed a fresh Maven repository with external dependencies only
+        shell: bash
+        run: |
+          set -euo pipefail
+          dependency_cache="$RUNNER_TEMP/full-reactor-external-dependencies"
+          cache_source="$HOME/.m2/repository"
+          if [[ -d "$dependency_cache" ]]; then
+            cache_source="$dependency_cache"
+          fi
+          work=$(mktemp -d "$RUNNER_TEMP/full-reactor-cache-stage.XXXXXXXX")
+          java maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java "$cache_source" "$work/repository"
+          mkdir -p "$HOME/.m2"
+          if [[ -e "$HOME/.m2/repository" ]]; then
+            mv "$HOME/.m2/repository" "$work/previous-repository"
+          fi
+          mv "$work/repository" "$HOME/.m2/repository"
       - name: Install independent Maven checkout prerequisites
         run: |
           # Chrome is preinstalled by the runner; this checkout installs no Google apt packages.
@@ -512,6 +613,24 @@ jobs:
             # real PostgreSQL and Neo4j container suites, and no .git.
             mvn --batch-mode --no-transfer-progress               -pl maven-build-contract               -Dregelsuche.sourceArchiveMode=true               -Dregelsuche.sourceArchiveContainerMode=true               -DfailIfNoTests=true test
           )
+      - name: Snapshot external dependencies after successful verification
+        if: steps.full-reactor-cache.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          dependency_cache="$RUNNER_TEMP/full-reactor-external-dependencies"
+          work=$(mktemp -d "$RUNNER_TEMP/full-reactor-cache-save.XXXXXXXX")
+          java maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java "$HOME/.m2/repository" "$work/repository"
+          if [[ -e "$dependency_cache" ]]; then
+            mv "$dependency_cache" "$work/previous-cache"
+          fi
+          mv "$work/repository" "$dependency_cache"
+      - name: Save qualified external full-reactor dependencies
+        if: steps.full-reactor-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/full-reactor-external-dependencies
+          key: ${{ steps.full-reactor-cache.outputs.cache-primary-key }}
       - name: Retain evidence produced independently inside the Git-free source archive
         if: ${{ always() && !cancelled() && steps.source_archive.outputs.root != '' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

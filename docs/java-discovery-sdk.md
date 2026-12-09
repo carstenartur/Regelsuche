@@ -588,6 +588,15 @@ var auswahl = ergebnis.parsimonious().or(ergebnis::best);
 var diagnose = ergebnis.diagnostics();
 ```
 
+Die Option bleibt experimentell und standardmäßig ausgeschaltet. Im
+[eingefrorenen öffentlichen Vergleich](research/adaptive-erbench/README.md)
+steigt die Zahl erfolgreicher Auswahlen gegenüber `shared` nicht. Auf den 34
+zuvor unbenutzten Ziehungen bleiben es zwölf Treffer; das gezeigte Budget benötigt
+53,6 % mehr Anpassungs-/Exportzeit und führt zu einem zusätzlichen nichtendlichen
+Vorhersagefall außerhalb der Anpassungsdaten. Der Versuch begründet deshalb
+keinen Wechsel des üblichen Profils. Die Diagnose und die getrennten Optionen
+ermöglichen weitere, unabhängig geprüfte Versuche.
+
 Das Budget begrenzt Millisekunden, Modellanpassungen einschließlich der
 Vorpriorisierung, vorgeschlagene Zwischenformen und Stufen. Die Präfixe umfassen zunächst bis zu 32, dann 96 und
 zuletzt höchstens die angegebene Anzahl Zwischenformen. Alle Stufen teilen sich
@@ -640,7 +649,7 @@ Durchsuchung aller Formeln. `SUFFICIENT_FIT` bedeutet nur, dass die Heuristik ke
 weiteren Suchbedarf erkannt hat. Weder dieses Ergebnis noch ein kleiner
 Validierungsfehler beweist ein vollständiges mathematisches Gesetz. Dafür sind
 zusätzliche unabhängige Messungen oder eine symbolische Begründung erforderlich.
-Der geplante integrierte Vergleich trennt deshalb
+Der [integrierte Vergleich](research/adaptive-erbench/README.md) trennt deshalb
 Kandidatenabdeckung, ausgewählte numerische Vorhersage, symbolische Recovery und
 strenge Identität und weist Zeitüberschreitungen gesondert aus.
 
