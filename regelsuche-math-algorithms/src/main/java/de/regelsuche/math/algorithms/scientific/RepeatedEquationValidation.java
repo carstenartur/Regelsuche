@@ -23,9 +23,15 @@ public final class RepeatedEquationValidation {
 
     private RepeatedEquationValidation() { }
 
-    /** The count of held-out predictions is per eligible procedure. OLS has no SDK rank or candidate list. */
+    /** The count of held-out predictions is per eligible procedure. Direct fits have no SDK rank. */
     public record Result(EquationModel model, String winner, int rank, int candidates,
-                         Map<String, Double> mse, int predictions, Set<String> rejected) {
+                         Map<String, Double> mse, int predictions, Set<String> rejected,
+                         Map<String, EquationModel> alternatives) {
+        public Result(EquationModel model, String winner, int rank, int candidates,
+                      Map<String, Double> mse, int predictions, Set<String> rejected) {
+            this(model, winner, rank, candidates, mse, predictions, rejected, Map.of());
+        }
+
         public Result(EquationModel model, String winner, int rank, int candidates,
                       Map<String, Double> mse, int predictions) {
             this(model, winner, rank, candidates, mse, predictions, Set.of());
@@ -33,13 +39,16 @@ public final class RepeatedEquationValidation {
 
         public Result {
             rejected = Set.copyOf(rejected);
+            alternatives = Collections.unmodifiableMap(new LinkedHashMap<>(alternatives));
             mse = Collections.unmodifiableMap(new LinkedHashMap<>(mse));
         }
     }
 
     // Declaration order breaks ties. Prefer a checked expression when the symbolic scores coincide.
     private enum Rule {
-        LINEAR, BOUNDED, PARSIMONIOUS, BEST, RELATIVE;
+        LINEAR, BOUNDED, PARSIMONIOUS, BEST, RELATIVE, RIDGE, INTERACTION, QUADRATIC;
+
+        boolean regularized() { return this == RIDGE || this == INTERACTION || this == QUADRATIC; }
 
         String label() { return name().toLowerCase(Locale.ROOT); }
     }
@@ -66,6 +75,16 @@ public final class RepeatedEquationValidation {
         return fit(x, y, true, true, (a, b) -> ScientificEquationSearch.discoverWithOptions(a, b, options));
     }
 
+    /**
+     * Adds fold-local regularized response surfaces to {@link #fitStable}. The alternatives
+     * contain all available full-training refits, including any rejected by validation.
+     * Only the winning model is intended for deployment.
+     */
+    public static Result fitRegularized(double[][] x, double[] y, EquationSearchOptions options) {
+        Objects.requireNonNull(options, "options");
+        return fit(x, y, true, true, true, (a, b) -> ScientificEquationSearch.discoverWithOptions(a, b, options));
+    }
+
     /** Replays all supplied training rows within one extra target span on either side. */
     public static Optional<RankedEquation> bounded(EquationSearchResult result, double[][] x, double[] y) {
         var range = Arrays.stream(y).summaryStatistics();
@@ -81,6 +100,11 @@ public final class RepeatedEquationValidation {
 
     static Result fit(double[][] x, double[] y, boolean includeLinear, boolean checkStability,
                       BiFunction<double[][], double[], EquationSearchResult> discover) {
+        return fit(x, y, includeLinear, checkStability, false, discover);
+    }
+
+    static Result fit(double[][] x, double[] y, boolean includeLinear, boolean checkStability,
+                      boolean includeRegularized, BiFunction<double[][], double[], EquationSearchResult> discover) {
         if (x.length < 12 || x.length != y.length || x[0] == null || x[0].length == 0) {
             throw new IllegalArgumentException("Expected at least twelve training rows with inputs and targets");
         }
@@ -93,7 +117,10 @@ public final class RepeatedEquationValidation {
             magnitude = Math.max(magnitude, Math.abs(y[i]));
         }
         var errors = new EnumMap<Rule, Double>(Rule.class);
-        for (var rule : Rule.values()) if (includeLinear || rule != Rule.LINEAR) errors.put(rule, 0.0);
+        for (var rule : Rule.values()) {
+            if (!includeLinear && rule == Rule.LINEAR || !includeRegularized && rule.regularized()) continue;
+            errors.put(rule, 0.0);
+        }
         var foldModels = new ArrayList<Map<Rule, EquationModel>>(FOLDS * REPEATS);
         var random = new SplittableRandom(SEED);
         for (int repeat = 0; repeat < REPEATS; repeat++) {
@@ -103,7 +130,7 @@ public final class RepeatedEquationValidation {
                 int[] train = IntStream.range(0, y.length).filter(i -> folds[i] != heldOut).toArray();
                 double[][] a = Arrays.stream(train).mapToObj(i -> x[i].clone()).toArray(double[][]::new);
                 double[] b = Arrays.stream(train).mapToDouble(i -> y[i]).toArray();
-                var models = models(discover.apply(a, b), a, b, includeLinear);
+                var models = models(discover.apply(a, b), a, b, includeLinear, includeRegularized);
                 if (checkStability) foldModels.add(models);
                 // A missing model or a single nonfinite prediction disqualifies the whole rule.
                 errors.keySet().retainAll(models.keySet());
@@ -118,7 +145,7 @@ public final class RepeatedEquationValidation {
         }
         int predictions = Math.multiplyExact(y.length, REPEATS);
         var full = discover.apply(x, y);
-        var refit = models(full, x, y, includeLinear);
+        var refit = models(full, x, y, includeLinear, includeRegularized);
         var scores = new LinkedHashMap<String, Double>();
         var rejected = new LinkedHashSet<String>();
         Rule winner = null;
@@ -145,12 +172,16 @@ public final class RepeatedEquationValidation {
         var model = refit.get(winner);
         int rank = 0;
         int count = 0;
-        if (winner != Rule.LINEAR) {
+        if (winner != Rule.LINEAR && !winner.regularized()) {
             count = full.ranked().size();
             rank = 1 + IntStream.range(0, count).filter(i -> full.ranked().get(i).model() == model)
                     .findFirst().orElseThrow();
         }
-        return new Result(model, winner.label(), rank, count, scores, predictions, rejected);
+        var alternatives = new LinkedHashMap<String, EquationModel>();
+        refit.forEach((rule, candidate) -> {
+            if (rule.regularized()) alternatives.put(rule.label(), candidate);
+        });
+        return new Result(model, winner.label(), rank, count, scores, predictions, rejected, alternatives);
     }
 
     private static int[] partition(int rows, SplittableRandom random) {
@@ -165,13 +196,17 @@ public final class RepeatedEquationValidation {
     }
 
     private static Map<Rule, EquationModel> models(EquationSearchResult result, double[][] x, double[] y,
-                                                    boolean includeLinear) {
+                                                    boolean includeLinear, boolean includeRegularized) {
         var models = new EnumMap<Rule, EquationModel>(Rule.class);
         if (includeLinear) linear(x, y).ifPresent(m -> models.put(Rule.LINEAR, m));
         bounded(result, x, y).ifPresent(r -> models.put(Rule.BOUNDED, r.model()));
         result.parsimonious().or(result::best).ifPresent(r -> models.put(Rule.PARSIMONIOUS, r.model()));
         result.best().ifPresent(r -> models.put(Rule.BEST, r.model()));
         result.relativeErrorSelection().ifPresent(r -> models.put(Rule.RELATIVE, r.model()));
+        if (includeRegularized) {
+            RegularizedResponseSurfaces.fit(x, y).forEach((name, model) ->
+                    models.put(Rule.valueOf(name.toUpperCase(Locale.ROOT)), model));
+        }
         return models;
     }
 
