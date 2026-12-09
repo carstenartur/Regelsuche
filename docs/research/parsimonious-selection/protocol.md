@@ -1,0 +1,11 @@
+# Bounding the price of simpler equations
+
+Compare the existing default parsimonious choice at [the parent revision](https://github.com/carstenartur/Regelsuche/commit/c1b05e94415b1b7824988d9f9dde6b0491510e50) to the same search with one change. On each validation fold limit the allowed mean increase in squared error to the smaller of the paired standard error and the mean squared error of the original first-ranked fit. Retain the existing representation and rounding tolerances. The descriptive tests on coefficient restrictions stay independent of this decision.
+
+Use Java 25 with the same `shared` profile in both runs. The reference formulas and external points are never inputs to either selector. Compare the entire ranking, including the relative order and multiplicity of the exported formulas, omitting only the selected flag. Record every changed choice, gains and losses of numerical passes, organizer recovery, nonfinite predictions and [extreme errors](../projected-candidates/protocol.md). A numerical pass requires finite predictions at every external point within `1e-8 + 1e-6 * abs(reference)`. Count failed and missing predictions as misses.
+
+- Reproduce the [known failure](../shared-subexpressions/README.md) and replay the 448 draws from both earlier shared-profile comparisons. This is diagnostic evidence.
+- Run the [constructed controls](controls/protocol.md) using the identical driver for both revisions. Scales and permutations are paired checks.
+- Freeze the revised solver before generating a separate transfer sample from public ERBench revision `95bf15c27de68c3f170ca6140d2e4a811c60344f`. Use the development split with zero-based family ranks 1800–1927 and seeds 41871 and 99173. The two draws per family are related. Leave the 17 unused holdout families untouched. Restrict each JVM to one logical CPU and 768 MiB with a 45-second per-draw timeout. Hash both sets of predictions and portfolios before opening the scoring data. Do not tune on this sample.
+
+The primary check is whether the revised selector prevents catastrophic substitutions while retaining previous numerical hits. Report regressions and diagnostic timeouts as well as improvements. These are public experiments and cannot establish a competition ranking.
