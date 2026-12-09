@@ -49,7 +49,8 @@ final class ExtrapolationSelection {
         var outer = far.probes();
         var alternative = choose(ranked, first, model -> passes(model, near, min, max)
                 && (model.formula().filter(f -> FormulaDomain.finiteOn(f, far.lower, far.upper)).isPresent()
-                    || passes(model, outer, -Double.MAX_VALUE, Double.MAX_VALUE)));
+                    || passes(model, outer, -Double.MAX_VALUE, Double.MAX_VALUE)
+                        && model.formula().flatMap(f -> FormulaDomainWitness.find(f, far.lower, far.upper)).isEmpty()));
         return alternative.filter(r -> r.interiorNmse() <= 10 * incumbent.interiorNmse()
                 && r.edgeNmse() <= 10 * incumbent.edgeNmse()).or(() -> baseline);
     }

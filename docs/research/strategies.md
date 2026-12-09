@@ -277,6 +277,16 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - [`EquationSearchResult.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchResult.java#L62) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchResult.java | public Optional<RankedEquation> selectForBox(double[] lower, double[] upper, -->
 - [`GuardedDomainTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/GuardedDomainTest.java#L17) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/GuardedDomainTest.java | class GuardedDomainTest { -->
 
+## Gezielte Gegenbeispiele bei unentschiedenen Formelintervallen
+
+- **Hypothese.** Eine durch Intervalle geführte Unterteilung findet schmale Definitionslücken, die feste Proben verfehlen, ohne unentschiedene Intervalle allein zur Ablehnung zu verwenden.
+- **Umsetzungsstand.** Die optionale Extrapolationsauswahl ergänzt ihre bestehende Stichprobenkontrolle um höchstens 256 Teilbereiche bis Tiefe 64. Jede zusätzliche Ablehnung verlangt eine tatsächlich ausgewertete nichtendliche Vorhersage. Schutzregeln für exakte Gesetze und interne Validierungsqualität bleiben erhalten.
+- **Befund.** In einem vorab festgelegten Mechanismustest werden 128/128 konstruierte Definitionslücken erkannt, gegenüber 0/128 durch die bisherigen festen Proben. Alle 128 gültigen Kontrollen bleiben erhalten. Auf 34 bereits bekannten öffentlichen ERBench-Ziehungen bleiben alle 34 Modellauswahlen identisch; dort entsteht kein Vorhersagegewinn. Die konstruierten Kontrollen belegen keinen externen Benchmarkgewinn. [Protokoll, Einzelwerte und Grenzen](adaptive-domain-witnesses/README.md)
+- **Folgerung.** Die gezielte Prüfung schließt eine belegte Lücke der optionalen Heuristik. Für bekannte fachliche Grenzen bleibt die strenge Bereichsprüfung vorgesehen; eine erfolglose Gegenbeispielsuche ist kein Gültigkeitsnachweis.
+
+- [`FormulaDomainWitness.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaDomainWitness.java#L7) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaDomainWitness.java | final class FormulaDomainWitness { -->
+- [`FormulaDomainWitnessTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/FormulaDomainWitnessTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/FormulaDomainWitnessTest.java | class FormulaDomainWitnessTest { -->
+
 ## Extreme Extrapolationsfehler vor der Modellwahl erkennen
 
 - **Hypothese.** Zusätzliche Eingaben aus einem erweiterten Trainingsbereich können erkennen lassen, wann eine gefundene Formel außerhalb der Messdaten instabil wird.

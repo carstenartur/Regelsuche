@@ -50,6 +50,21 @@ class GuardedDomainTest {
         assertTrue(result(log).selectForBox(new double[] {0}, new double[] {2}, -100, 100).isEmpty());
     }
 
+    @Test void adaptiveWitnessFindsAHoleBetweenAllFixedProbes() {
+        var offset = input(0).subtract(literal(.123456789));
+        var hole = candidate(offset.multiply(offset).subtract(literal(1e-20)).sqrt());
+        var safe = candidate(offset.multiply(offset).add(literal(1e-20)).sqrt());
+        var result = result(hole, safe);
+        var random = new java.util.Random(41871);
+        var probes = new double[1024][1];
+        for (int i = 0; i < probes.length; i++) {
+            probes[i][0] = i == 0 ? 0 : i == 1 ? 2 : 2 * random.nextDouble();
+        }
+        assertEquals(hole, result.selectForDomain(probes, -Double.MAX_VALUE, Double.MAX_VALUE).orElseThrow());
+        assertEquals(safe, result.selectForExtrapolation(new double[][] {{0}, {1}}, new double[] {0, 1}).orElseThrow());
+        assertEquals(hole, result.best().orElseThrow());
+    }
+
     @Test void inferredOuterBoundsCannotDisplaceAnExactLawOrDemandAnArbitrarilyBadFit() {
         var limited = candidate(literal(1.7).subtract(input(0)).sqrt());
         var exact = new RankedEquation(limited.model(), 1e-28, 1e-29, 1e-28);
