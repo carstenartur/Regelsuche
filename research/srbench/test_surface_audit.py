@@ -123,3 +123,54 @@ def test_paired_checks_require_unchanged_scores_rejections_and_same_winner_predi
         validate()
     new.update(new["alternatives"]["interaction"])
     assert validate() == [stable, new]
+
+
+@pytest.fixture
+def unscorable_refit():
+    truth = np.arange(5.)
+    chosen = compare.score(dict(formula="x_0", status="ok", prediction=truth.tolist()), truth)
+    with np.errstate(over="ignore", invalid="ignore"):
+        rejected = compare.score(dict(formula="1e200", status="ok", prediction=[1e200] * len(truth)), truth)
+    assert rejected["status"] == "invalid_score" and not {"r2", "mae"} & rejected.keys()
+    return truth, dict(chosen, cv_winner="ridge", cv_mse={"ridge": 0., "interaction": 1.},
+                       alternatives={"ridge": chosen, "interaction": rejected})
+
+
+def test_real_unscorable_refit_retained(unscorable_refit):
+    truth, result = unscorable_refit
+    with np.errstate(over="ignore", invalid="ignore"):
+        audit.check_alternatives(result, truth, ("fixture", 42, REGULARIZED))
+
+
+@pytest.mark.parametrize("change", [
+    {"prediction": [0., 1., 2., 3., 4.]},
+    {"prediction": [1e200]},
+    {"prediction": [float("inf")] * 5},
+    {"r2": 0.},
+    {"mae": 0.},
+])
+def test_false_invalid_score_rejected(unscorable_refit, change):
+    truth, result = unscorable_refit
+    result["alternatives"]["interaction"].update(change)
+    with np.errstate(over="ignore", invalid="ignore"), pytest.raises(ValueError):
+        audit.check_alternatives(result, truth, ("fixture", 42, REGULARIZED))
+
+
+def test_missing_unscorable_prediction_rejected(unscorable_refit):
+    truth, result = unscorable_refit
+    del result["alternatives"]["interaction"]["prediction"]
+    with pytest.raises(ValueError):
+        audit.check_alternatives(result, truth, ("fixture", 42, REGULARIZED))
+
+
+def test_invalid_score_cannot_be_winning_refit(unscorable_refit):
+    truth, result = unscorable_refit
+    result["cv_winner"] = "interaction"
+    with np.errstate(over="ignore", invalid="ignore"), pytest.raises(ValueError, match="winning refit"):
+        audit.check_alternatives(result, truth, ("fixture", 42, REGULARIZED))
+
+
+def test_invalid_predict_still_accepted_without_values(unscorable_refit):
+    truth, result = unscorable_refit
+    result["alternatives"]["interaction"] = dict(formula="1/x_0", status="invalid_predict")
+    audit.check_alternatives(result, truth, ("fixture", 42, REGULARIZED))
