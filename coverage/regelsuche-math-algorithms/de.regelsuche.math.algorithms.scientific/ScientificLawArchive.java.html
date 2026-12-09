@@ -178,7 +178,7 @@ public record ScientificLawArchive(List&lt;Entry&gt; entries) {
 <span class="nc" id="L178">                substitutions[i] = input;</span>
             }
 <span class="nc" id="L180">            var source = entry.model();</span>
-<span class="nc" id="L181">            var formula = source.formula().map(f -&gt; f.withInputs(substitutions));</span>
+<span class="nc" id="L181">            var formula = source.archiveFormula().map(f -&gt; f.withInputs(substitutions));</span>
 <span class="nc" id="L182">            String expression = formula.map(ScientificFormula::expression).orElseGet(() -&gt;</span>
 <span class="nc" id="L183">                    COLUMN.matcher(source.expression()).replaceAll(m -&gt; substitutions[Integer.parseInt(m.group(1))].expression()));</span>
 <span class="nc" id="L184">            ToDoubleFunction&lt;double[]&gt; evaluator = formula.&lt;ToDoubleFunction&lt;double[]&gt;&gt;map(f -&gt; f)</span>

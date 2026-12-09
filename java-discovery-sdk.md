@@ -792,3 +792,5 @@ Mit `withExactMultivariatePolynomials()` prüft das SDK affine Gleichungen mit b
 Die Zielsuche kann Spalten umordnen, weitere Messspalten überspringen und bekannte
 Maßeinheiten mit verschiedenen Skalen und Nullpunkten umrechnen.
 [Aufruf, Grenzen und Vergleich](research/measurement-law-archive/README.md)
+
+Für strukturierte skalare Gewinner bieten `encodeLawArchive` und `decodeLawArchive` einen [versionierten Austausch zwischen JVM-Prozessen](research/measurement-law-archive/persistence.md).

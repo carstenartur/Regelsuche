@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>Z3FarkasWeights.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-solver-portfolio</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.solver.portfolio</a> &gt; <span class="el_source">Z3FarkasWeights.java</span></div><h1>Z3FarkasWeights.java</h1><pre class="source lang-java linenums">package de.regelsuche.solver.portfolio;
+
+import static de.regelsuche.solver.portfolio.Z3ProofSyntax.Invalid;
+
+import java.util.List;
+
+/** Clear denominators of native signed rational weights without expanding the proof budget. */
+final class Z3FarkasWeights {
+    private static final long MAX_WEIGHT = 999_999L;
+
+    private Z3FarkasWeights() { }
+
+    static int[] integerWeights(List&lt;String&gt; tokens) {
+<span class="fc bfc" id="L14" title="All 4 branches covered.">        if (tokens.size() &lt; 2 || tokens.size() &gt; 128) throw new Invalid();</span>
+<span class="fc" id="L15">        var numerators = new int[tokens.size()];</span>
+<span class="fc" id="L16">        var denominators = new int[tokens.size()];</span>
+<span class="fc" id="L17">        long common = 1;</span>
+<span class="fc bfc" id="L18" title="All 2 branches covered.">        for (int i = 0; i &lt; tokens.size(); i++) {</span>
+<span class="fc" id="L19">            String token = tokens.get(i);</span>
+            // Exactly the previous integer spelling, optionally with a positive bounded denominator.
+<span class="fc bfc" id="L21" title="All 2 branches covered.">            if (!token.matches(&quot;-?[1-9][0-9]{0,5}(/[1-9][0-9]{0,5})?&quot;)) throw new Invalid();</span>
+<span class="fc" id="L22">            int slash = token.indexOf('/');</span>
+<span class="fc bfc" id="L23" title="All 2 branches covered.">            numerators[i] = Integer.parseInt(slash &lt; 0 ? token : token.substring(0, slash));</span>
+<span class="fc bfc" id="L24" title="All 2 branches covered.">            int denominator = slash &lt; 0 ? 1 : Integer.parseInt(token.substring(slash + 1));</span>
+<span class="fc" id="L25">            denominators[i] = denominator;</span>
+<span class="fc" id="L26">            common = common / gcd(common, denominator) * denominator;</span>
+<span class="fc bfc" id="L27" title="All 2 branches covered.">            if (common &gt; MAX_WEIGHT) throw new Invalid();</span>
+        }
+        // A common positive factor preserves signs, strictness and the contradiction.
+<span class="fc bfc" id="L30" title="All 2 branches covered.">        for (int i = 0; i &lt; numerators.length; i++) {</span>
+<span class="fc" id="L31">            long scaled = numerators[i] * (common / denominators[i]);</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">            if (Math.abs(scaled) &gt; MAX_WEIGHT) throw new Invalid();</span>
+<span class="fc" id="L33">            numerators[i] = (int) scaled;</span>
+        }
+<span class="fc" id="L35">        return numerators;</span>
+    }
+
+    private static long gcd(long a, long b) {
+<span class="fc bfc" id="L39" title="All 2 branches covered.">        while (b != 0) {</span>
+<span class="fc" id="L40">            long remainder = a % b;</span>
+<span class="fc" id="L41">            a = b;</span>
+<span class="fc" id="L42">            b = remainder;</span>
+<span class="fc" id="L43">        }</span>
+<span class="fc" id="L44">        return a;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

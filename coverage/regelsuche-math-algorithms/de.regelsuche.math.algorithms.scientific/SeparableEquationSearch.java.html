@@ -87,13 +87,13 @@ final class SeparableEquationSearch {
     private static List&lt;Block&gt; blocks(double[][] x) {
 <span class="fc" id="L88">        var result = new ArrayList&lt;Block&gt;();</span>
 <span class="fc bfc" id="L89" title="All 2 branches covered.">        for (int i = 0; i &lt; x[0].length; i++) {</span>
-<span class="fc" id="L90">            int a = i;</span>
+<span class="fc" id="L90">            var input = ScientificFormula.input(i);</span>
 <span class="fc" id="L91">            String u = &quot;x&quot; + i;</span>
 <span class="fc" id="L92">            var axis = new ArrayList&lt;Factor&gt;();</span>
-<span class="fc" id="L93">            axis.add(new Factor(u, 1, r -&gt; r[a]));</span>
-<span class="fc" id="L94">            axis.add(new Factor(&quot;(&quot; + u + &quot;**2)&quot;, 3, r -&gt; r[a] * r[a]));</span>
-<span class="fc" id="L95">            axis.add(new Factor(&quot;sqrt(&quot; + u + &quot;)&quot;, 2, r -&gt; Math.sqrt(r[a])));</span>
-<span class="fc" id="L96">            axis.add(new Factor(&quot;(1/&quot; + u + &quot;)&quot;, 3, r -&gt; 1 / r[a]));</span>
+<span class="fc" id="L93">            axis.add(new Factor(u, 1, input));</span>
+<span class="fc" id="L94">            axis.add(new Factor(&quot;(&quot; + u + &quot;**2)&quot;, 3, input.multiply(input)));</span>
+<span class="fc" id="L95">            axis.add(new Factor(&quot;sqrt(&quot; + u + &quot;)&quot;, 2, input.sqrt()));</span>
+<span class="fc" id="L96">            axis.add(new Factor(&quot;(1/&quot; + u + &quot;)&quot;, 3, ScientificFormula.literal(1).divide(input)));</span>
 <span class="fc" id="L97">            ElementaryFactors.addAxis(axis, i);</span>
 <span class="fc" id="L98">            addBlocks(result, 1 &lt;&lt; i, axis, x);</span>
 <span class="fc bfc" id="L99" title="All 2 branches covered.">            for (int j = i + 1; j &lt; x[0].length; j++) {</span>
@@ -261,28 +261,44 @@ final class SeparableEquationSearch {
 <span class="fc bfc" id="L261" title="All 6 branches covered.">                    + (shape == Shape.SUM &amp;&amp; b != 1 ? 2 : 0) + (link == Link.DIRECT ? 0 : 2);</span>
 <span class="fc bfc" id="L262" title="All 4 branches covered.">            if (restricted &amp;&amp; a == -1) cost--;</span>
 <span class="pc bpc" id="L263" title="3 of 6 branches missed.">            if (restricted &amp;&amp; shape == Shape.SUM &amp;&amp; b == -1) cost--;</span>
-<span class="fc" id="L264">            return new EquationModel(family, link.expression(inner), cost, parameters, row -&gt; {</span>
-<span class="fc" id="L265">                double l = left.value().applyAsDouble(row);</span>
-<span class="fc" id="L266">                double r = right.value().applyAsDouble(row);</span>
-<span class="fc bfc" id="L267" title="All 3 branches covered.">                double value = switch (shape) {</span>
-<span class="fc" id="L268">                    case SUM -&gt; a * l + b * r;</span>
-<span class="fc" id="L269">                    case PRODUCT -&gt; a * (l * r);</span>
-<span class="fc" id="L270">                    case SHIFTED_PRODUCT -&gt; l * (a * r + b);</span>
+<span class="fc bfc" id="L264" title="All 4 branches covered.">            if (left.value() instanceof ScientificFormula l &amp;&amp; right.value() instanceof ScientificFormula r) {</span>
+<span class="fc" id="L265">                var slopeA = ScientificFormula.literal(a);</span>
+<span class="fc" id="L266">                var slopeB = ScientificFormula.literal(b);</span>
+<span class="fc bfc" id="L267" title="All 3 branches covered.">                var combined = switch (shape) {</span>
+<span class="fc" id="L268">                    case SUM -&gt; slopeA.multiply(l).add(slopeB.multiply(r));</span>
+<span class="fc" id="L269">                    case PRODUCT -&gt; slopeA.multiply(l.multiply(r));</span>
+<span class="fc" id="L270">                    case SHIFTED_PRODUCT -&gt; l.multiply(slopeA.multiply(r).add(slopeB));</span>
                 };
-<span class="fc" id="L272">                return link.inverse(intercept + value);</span>
+<span class="fc" id="L272">                var value = ScientificFormula.literal(intercept).add(combined);</span>
+<span class="fc bfc" id="L273" title="All 3 branches covered.">                var prediction = switch (link) {</span>
+<span class="fc" id="L274">                    case DIRECT -&gt; value;</span>
+<span class="fc" id="L275">                    case LOG -&gt; value.exp();</span>
+<span class="fc" id="L276">                    case RECIPROCAL -&gt; ScientificFormula.literal(1).divide(value);</span>
+                };
+<span class="fc" id="L278">                return new EquationModel(family, link.expression(inner), cost, parameters, prediction);</span>
+            }
+<span class="fc" id="L280">            return new EquationModel(family, link.expression(inner), cost, parameters, row -&gt; {</span>
+<span class="fc" id="L281">                double l = left.value().applyAsDouble(row);</span>
+<span class="fc" id="L282">                double r = right.value().applyAsDouble(row);</span>
+<span class="pc bpc" id="L283" title="1 of 3 branches missed.">                double value = switch (shape) {</span>
+<span class="fc" id="L284">                    case SUM -&gt; a * l + b * r;</span>
+<span class="nc" id="L285">                    case PRODUCT -&gt; a * (l * r);</span>
+<span class="fc" id="L286">                    case SHIFTED_PRODUCT -&gt; l * (a * r + b);</span>
+                };
+<span class="fc" id="L288">                return link.inverse(intercept + value);</span>
             });
         }
     }
 
     private static String scaled(double factor, String term, boolean restricted) {
-<span class="fc bfc" id="L278" title="All 4 branches covered.">        if (restricted &amp;&amp; factor == -1) return &quot;-(&quot; + term + &quot;)&quot;;</span>
-<span class="fc bfc" id="L279" title="All 2 branches covered.">        return factor == 1 ? term : &quot;(&quot; + factor + &quot;)*&quot; + term;</span>
+<span class="fc bfc" id="L294" title="All 4 branches covered.">        if (restricted &amp;&amp; factor == -1) return &quot;-(&quot; + term + &quot;)&quot;;</span>
+<span class="fc bfc" id="L295" title="All 2 branches covered.">        return factor == 1 ? term : &quot;(&quot; + factor + &quot;)*&quot; + term;</span>
     }
 
     private static double snap(double value) {
-<span class="fc" id="L283">        double nearest = Math.rint(value);</span>
-<span class="pc bpc" id="L284" title="1 of 6 branches missed.">        return nearest != 0 &amp;&amp; Math.abs(nearest) &lt; 1e6 &amp;&amp; Math.abs(value - nearest) &lt;= 32 * Math.ulp(value)</span>
-<span class="fc" id="L285">                ? nearest : value;</span>
+<span class="fc" id="L299">        double nearest = Math.rint(value);</span>
+<span class="pc bpc" id="L300" title="1 of 6 branches missed.">        return nearest != 0 &amp;&amp; Math.abs(nearest) &lt; 1e6 &amp;&amp; Math.abs(value - nearest) &lt;= 32 * Math.ulp(value)</span>
+<span class="fc" id="L301">                ? nearest : value;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

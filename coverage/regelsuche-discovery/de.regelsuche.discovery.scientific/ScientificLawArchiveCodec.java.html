@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ScientificLawArchiveCodec.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-discovery</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.discovery.scientific</a> &gt; <span class="el_source">ScientificLawArchiveCodec.java</span></div><h1>ScientificLawArchiveCodec.java</h1><pre class="source lang-java linenums">package de.regelsuche.discovery.scientific;
+
+import de.regelsuche.math.algorithms.scientific.EquationModel;
+import de.regelsuche.math.algorithms.scientific.ScientificFormula;
+import de.regelsuche.math.algorithms.scientific.ScientificLawArchive;
+import de.regelsuche.search.program.CompiledAstReplayCodec;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+
+/** Data-only snapshot of structured, scalar law winners. The embedded trees use the common canonical AST interchange. */
+public final class ScientificLawArchiveCodec {
+    private static final int MAGIC_V1 = 0x52534C31; // RSL1
+    private static final int MAX_BYTES = 1_048_576;
+    private static final int MAX_TEXT = 16_384;
+    private static final int MAX_TREE = 262_144;
+<span class="nc" id="L22">    private static final CompiledAstReplayCodec TREES = new CompiledAstReplayCodec();</span>
+
+    private ScientificLawArchiveCodec() {}
+
+    /** Exports the whole archive or fails with the identifier of an unsupported model. */
+    public static byte[] encode(ScientificLawArchive archive) {
+        try {
+<span class="nc" id="L29">            var bytes = new ByteArrayOutputStream();</span>
+<span class="nc" id="L30">            var out = new DataOutputStream(bytes);</span>
+<span class="nc" id="L31">            out.writeInt(MAGIC_V1);</span>
+<span class="nc" id="L32">            out.writeInt(archive.entries().size());</span>
+<span class="nc bnc" id="L33" title="All 2 branches missed.">            for (var entry : archive.entries()) {</span>
+<span class="nc" id="L34">                var model = entry.model();</span>
+<span class="nc" id="L35">                var tree = model.archiveFormula().flatMap(ScientificFormula::portableTree)</span>
+<span class="nc" id="L36">                        .filter(ignored -&gt; model.signalComponent().isEmpty())</span>
+<span class="nc" id="L37">                        .orElseThrow(() -&gt; new IllegalArgumentException(&quot;cannot export opaque or annotated predictor: &quot; + entry.id()));</span>
+<span class="nc" id="L38">                ScientificFormula.fromPortableTree(tree, entry.units().size());</span>
+<span class="nc" id="L39">                writeText(out, entry.id(), MAX_TEXT);</span>
+<span class="nc" id="L40">                out.writeInt(entry.units().size());</span>
+<span class="nc bnc" id="L41" title="All 2 branches missed.">                for (var unit : entry.units()) {</span>
+<span class="nc" id="L42">                    writeText(out, unit.dimension(), MAX_TEXT);</span>
+<span class="nc" id="L43">                    out.writeDouble(unit.scale());</span>
+<span class="nc" id="L44">                    out.writeDouble(unit.offset());</span>
+<span class="nc" id="L45">                }</span>
+<span class="nc" id="L46">                writeText(out, model.family(), MAX_TEXT);</span>
+<span class="nc" id="L47">                out.writeInt(model.complexity());</span>
+<span class="nc" id="L48">                out.writeInt(model.fittedParameterCount());</span>
+<span class="nc" id="L49">                writeText(out, TREES.encodeExpression(tree), MAX_TREE);</span>
+<span class="nc bnc" id="L50" title="All 2 branches missed.">                if (bytes.size() &gt; MAX_BYTES) throw new IllegalArgumentException(&quot;archive exceeds one MiB&quot;);</span>
+<span class="nc" id="L51">            }</span>
+<span class="nc" id="L52">            return bytes.toByteArray();</span>
+<span class="nc" id="L53">        } catch (IOException e) {</span>
+<span class="nc" id="L54">            throw new IllegalArgumentException(&quot;cannot encode law archive&quot;, e);</span>
+        }
+    }
+
+    /** Loads only version one, declared columns, and the finite set of supported numeric operators. */
+    public static ScientificLawArchive decode(byte[] document) {
+<span class="nc bnc" id="L60" title="All 2 branches missed.">        if (document.length &gt; MAX_BYTES) throw new IllegalArgumentException(&quot;archive exceeds one MiB&quot;);</span>
+        try {
+<span class="nc" id="L62">            var in = new DataInputStream(new ByteArrayInputStream(document));</span>
+<span class="nc bnc" id="L63" title="All 2 branches missed.">            if (in.readInt() != MAGIC_V1) throw new IllegalArgumentException(&quot;unsupported law archive version&quot;);</span>
+<span class="nc" id="L64">            int count = bounded(in.readInt(), 0, 64);</span>
+<span class="nc" id="L65">            var entries = new ArrayList&lt;ScientificLawArchive.Entry&gt;(count);</span>
+<span class="nc bnc" id="L66" title="All 2 branches missed.">            for (int i = 0; i &lt; count; i++) {</span>
+<span class="nc" id="L67">                String id = readText(in, MAX_TEXT);</span>
+<span class="nc" id="L68">                int columns = bounded(in.readInt(), 1, 8);</span>
+<span class="nc" id="L69">                var units = new ArrayList&lt;ScientificLawArchive.Unit&gt;(columns);</span>
+<span class="nc bnc" id="L70" title="All 2 branches missed.">                for (int j = 0; j &lt; columns; j++) {</span>
+<span class="nc" id="L71">                    units.add(new ScientificLawArchive.Unit(readText(in, MAX_TEXT), in.readDouble(), in.readDouble()));</span>
+                }
+<span class="nc" id="L73">                String family = readText(in, MAX_TEXT);</span>
+<span class="nc" id="L74">                int complexity = in.readInt();</span>
+<span class="nc" id="L75">                int parameters = in.readInt();</span>
+<span class="nc" id="L76">                var tree = TREES.decodeExpression(readText(in, MAX_TREE));</span>
+<span class="nc" id="L77">                var formula = ScientificFormula.fromPortableTree(tree, columns);</span>
+<span class="nc" id="L78">                var model = new EquationModel(family, formula.expression(), complexity, parameters, formula);</span>
+<span class="nc" id="L79">                entries.add(new ScientificLawArchive.Entry(id, units, model));</span>
+            }
+<span class="nc bnc" id="L81" title="All 2 branches missed.">            if (in.read() != -1) throw new IllegalArgumentException(&quot;trailing law archive data&quot;);</span>
+<span class="nc" id="L82">            return new ScientificLawArchive(entries);</span>
+<span class="nc" id="L83">        } catch (IOException e) {</span>
+<span class="nc" id="L84">            throw new IllegalArgumentException(&quot;invalid law archive&quot;, e);</span>
+        }
+    }
+
+    private static int bounded(int number, int min, int max) {
+<span class="nc bnc" id="L89" title="All 4 branches missed.">        if (number &lt; min || number &gt; max) throw new IllegalArgumentException(&quot;law archive count outside range&quot;);</span>
+<span class="nc" id="L90">        return number;</span>
+    }
+
+    private static void writeText(DataOutputStream out, String text, int limit) throws IOException {
+<span class="nc" id="L94">        bounded(text.length(), 0, limit);</span>
+<span class="nc" id="L95">        var bytes = StandardCharsets.UTF_8.newEncoder().encode(java.nio.CharBuffer.wrap(text));</span>
+<span class="nc" id="L96">        byte[] encoded = new byte[bounded(bytes.remaining(), 0, limit)];</span>
+<span class="nc" id="L97">        bytes.get(encoded);</span>
+<span class="nc" id="L98">        out.writeInt(encoded.length);</span>
+<span class="nc" id="L99">        out.write(encoded);</span>
+<span class="nc" id="L100">    }</span>
+
+    private static String readText(DataInputStream in, int limit) throws IOException {
+<span class="nc" id="L103">        int length = bounded(in.readInt(), 0, Math.min(in.available(), limit));</span>
+<span class="nc" id="L104">        return StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(in.readNBytes(length))).toString();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

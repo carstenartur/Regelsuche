@@ -22,83 +22,87 @@ final class SimpleConstantSearch {
 <span class="fc" id="L22">        @Override public double applyAsDouble(double[] row) { return raw.applyAsDouble(row); }</span>
     }
 
+    static ToDoubleFunction&lt;double[]&gt; underlyingPredictor(ToDoubleFunction&lt;double[]&gt; model) {
+<span class="nc bnc" id="L26" title="All 2 branches missed.">        return model instanceof Fit fit ? fit.raw() : model;</span>
+    }
+
     static EquationModel withVariant(EquationModel original, Supplier&lt;EquationModel&gt; variant) {
-<span class="fc" id="L26">        return new EquationModel(original.family(), original.expression(), original.complexity(),</span>
-<span class="fc" id="L27">                original.fittedParameterCount(), new Fit(original.evaluator(), variant), original.signalComponent());</span>
+<span class="fc" id="L30">        return new EquationModel(original.family(), original.expression(), original.complexity(),</span>
+<span class="fc" id="L31">                original.fittedParameterCount(), new Fit(original.evaluator(), variant), original.signalComponent());</span>
     }
 
     static double unit(double value) {
-<span class="fc bfc" id="L31" title="All 2 branches covered.">        return Math.abs(Math.abs(value) - 1.0) &lt;= PARAMETER_TOLERANCE ? Math.copySign(1.0, value) : value;</span>
+<span class="fc bfc" id="L35" title="All 2 branches covered.">        return Math.abs(Math.abs(value) - 1.0) &lt;= PARAMETER_TOLERANCE ? Math.copySign(1.0, value) : value;</span>
     }
 
     static SmallRatio exponent(double value) {
-<span class="pc bpc" id="L35" title="2 of 4 branches missed.">        if (!Double.isFinite(value) || Math.abs(value) &gt; 5) return null;</span>
-<span class="fc bfc" id="L36" title="All 2 branches covered.">        for (int denominator = 1; denominator &lt;= 4; denominator++) {</span>
-<span class="fc" id="L37">            int numerator = (int) Math.rint(value * denominator);</span>
-<span class="fc bfc" id="L38" title="All 2 branches covered.">            if (Math.abs(value - (double) numerator / denominator) &lt;= PARAMETER_TOLERANCE) {</span>
-<span class="fc" id="L39">                return new SmallRatio(numerator, denominator);</span>
+<span class="pc bpc" id="L39" title="2 of 4 branches missed.">        if (!Double.isFinite(value) || Math.abs(value) &gt; 5) return null;</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">        for (int denominator = 1; denominator &lt;= 4; denominator++) {</span>
+<span class="fc" id="L41">            int numerator = (int) Math.rint(value * denominator);</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">            if (Math.abs(value - (double) numerator / denominator) &lt;= PARAMETER_TOLERANCE) {</span>
+<span class="fc" id="L43">                return new SmallRatio(numerator, denominator);</span>
             }
         }
-<span class="fc" id="L42">        return null;</span>
+<span class="fc" id="L46">        return null;</span>
     }
 
     static Optional&lt;RankedEquation&gt; validate(List&lt;RankedEquation&gt; ranked, double[][] x, double[] y,
                                             int[] interior, int[] edge) {
-<span class="fc" id="L47">        return EquationSearchResult.lowestRelativeTail(ranked).flatMap(free -&gt; {</span>
-<span class="fc" id="L48">            EquationModel model = free.model();</span>
-<span class="fc" id="L49">            EquationModel simple = variant(model);</span>
-<span class="pc bpc" id="L50" title="1 of 6 branches missed.">            if (simple == null || !compatible(model, simple, x, y, interior) || !compatible(model, simple, x, y, edge)) {</span>
-<span class="fc" id="L51">                return Optional.empty();</span>
+<span class="fc" id="L51">        return EquationSearchResult.lowestRelativeTail(ranked).flatMap(free -&gt; {</span>
+<span class="fc" id="L52">            EquationModel model = free.model();</span>
+<span class="fc" id="L53">            EquationModel simple = variant(model);</span>
+<span class="pc bpc" id="L54" title="1 of 6 branches missed.">            if (simple == null || !compatible(model, simple, x, y, interior) || !compatible(model, simple, x, y, edge)) {</span>
+<span class="fc" id="L55">                return Optional.empty();</span>
             }
-<span class="fc" id="L53">            var variant = new EquationModel(&quot;simple_constants_&quot; + model.family(), simple.expression(),</span>
-<span class="fc" id="L54">                    simple.complexity(), simple.fittedParameterCount(), simple.evaluator());</span>
-<span class="fc" id="L55">            return ModelValidation.rank(List.of(variant), x, y, interior, edge).stream().findFirst();</span>
+<span class="fc" id="L57">            var variant = new EquationModel(&quot;simple_constants_&quot; + model.family(), simple.expression(),</span>
+<span class="fc" id="L58">                    simple.complexity(), simple.fittedParameterCount(), simple.evaluator());</span>
+<span class="fc" id="L59">            return ModelValidation.rank(List.of(variant), x, y, interior, edge).stream().findFirst();</span>
         });
     }
 
     static EquationModel variant(EquationModel model) {
-<span class="fc bfc" id="L60" title="All 2 branches covered.">        if (model.evaluator() instanceof Fit fit) return fit.variant().get();</span>
-<span class="pc bpc" id="L61" title="1 of 4 branches missed.">        return model.formula().isPresent() &amp;&amp; model.signalComponent().isEmpty() ? bindFormula(model) : null;</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        if (model.evaluator() instanceof Fit fit) return fit.variant().get();</span>
+<span class="pc bpc" id="L65" title="1 of 4 branches missed.">        return model.formula().isPresent() &amp;&amp; model.signalComponent().isEmpty() ? bindFormula(model) : null;</span>
     }
 
     private static boolean compatible(EquationModel free, EquationModel simple, double[][] x, double[] y, int[] rows) {
-<span class="fc" id="L65">        double rawWorst = 0, boundWorst = 0;</span>
-<span class="fc bfc" id="L66" title="All 2 branches covered.">        for (int row : rows) {</span>
-<span class="fc" id="L67">            rawWorst = Math.max(rawWorst, relative(free.predict(x[row]), y[row]));</span>
-<span class="fc" id="L68">            boundWorst = Math.max(boundWorst, relative(simple.predict(x[row]), y[row]));</span>
+<span class="fc" id="L69">        double rawWorst = 0, boundWorst = 0;</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">        for (int row : rows) {</span>
+<span class="fc" id="L71">            rawWorst = Math.max(rawWorst, relative(free.predict(x[row]), y[row]));</span>
+<span class="fc" id="L72">            boundWorst = Math.max(boundWorst, relative(simple.predict(x[row]), y[row]));</span>
         }
         // Preserve precision already resolved by the free model, especially on noiseless data.
-<span class="pc bpc" id="L71" title="1 of 4 branches missed.">        return Double.isFinite(boundWorst) &amp;&amp; boundWorst &lt;= rawWorst + Math.min(VALIDATION_ALLOWANCE, Math.max(ROUNDOFF, rawWorst));</span>
+<span class="pc bpc" id="L75" title="1 of 4 branches missed.">        return Double.isFinite(boundWorst) &amp;&amp; boundWorst &lt;= rawWorst + Math.min(VALIDATION_ALLOWANCE, Math.max(ROUNDOFF, rawWorst));</span>
     }
 
     private static double relative(double predicted, double actual) {
-<span class="pc bpc" id="L75" title="1 of 2 branches missed.">        if (!Double.isFinite(predicted)) return Double.POSITIVE_INFINITY;</span>
-<span class="fc bfc" id="L76" title="All 2 branches covered.">        if (predicted == actual) return 0;</span>
-<span class="pc bpc" id="L77" title="1 of 2 branches missed.">        return actual == 0 ? Double.POSITIVE_INFINITY : Math.abs(predicted / actual - 1);</span>
+<span class="pc bpc" id="L79" title="1 of 2 branches missed.">        if (!Double.isFinite(predicted)) return Double.POSITIVE_INFINITY;</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">        if (predicted == actual) return 0;</span>
+<span class="pc bpc" id="L81" title="1 of 2 branches missed.">        return actual == 0 ? Double.POSITIVE_INFINITY : Math.abs(predicted / actual - 1);</span>
     }
 
     private static EquationModel bindFormula(EquationModel model) {
-<span class="fc" id="L81">        ScientificFormula original = model.formula().orElseThrow();</span>
-<span class="fc" id="L82">        ScientificFormula bound = bindTree(original.tree(), false);</span>
-<span class="fc bfc" id="L83" title="All 2 branches covered.">        if (original.tree().equals(bound.tree())) return null;</span>
-<span class="fc" id="L84">        return new EquationModel(model.family(), bound.expression(), bound.operationCount() + 1, bound);</span>
+<span class="fc" id="L85">        ScientificFormula original = model.formula().orElseThrow();</span>
+<span class="fc" id="L86">        ScientificFormula bound = bindTree(original.tree(), false);</span>
+<span class="fc bfc" id="L87" title="All 2 branches covered.">        if (original.tree().equals(bound.tree())) return null;</span>
+<span class="fc" id="L88">        return new EquationModel(model.family(), bound.expression(), bound.operationCount() + 1, bound);</span>
     }
 
     private static ScientificFormula bindTree(Expr node, boolean isExponent) {
-<span class="fc bfc" id="L88" title="All 2 branches covered.">        if (node instanceof VariableExpr variable) return ScientificFormula.input(Integer.parseInt(variable.name().substring(1)));</span>
-<span class="fc" id="L89">        var fn = (FunctionExpr) node;</span>
-<span class="fc bfc" id="L90" title="All 2 branches covered.">        if (ScientificFormula.isLiteral(fn)) {</span>
-<span class="fc" id="L91">            double value = ScientificFormula.literalValue(fn);</span>
-<span class="fc bfc" id="L92" title="All 2 branches covered.">            SmallRatio ratio = isExponent ? exponent(value) : null;</span>
-<span class="pc bpc" id="L93" title="3 of 8 branches missed.">            if (ratio != null &amp;&amp; ratio.denominator() &gt; 1 &amp;&amp; (ratio.value() != value || ratio.denominator() == 3)) {</span>
-<span class="fc" id="L94">                return ScientificFormula.literal(ratio.numerator()).divide(ScientificFormula.literal(ratio.denominator()));</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">        if (node instanceof VariableExpr variable) return ScientificFormula.input(Integer.parseInt(variable.name().substring(1)));</span>
+<span class="fc" id="L93">        var fn = (FunctionExpr) node;</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">        if (ScientificFormula.isLiteral(fn)) {</span>
+<span class="fc" id="L95">            double value = ScientificFormula.literalValue(fn);</span>
+<span class="fc bfc" id="L96" title="All 2 branches covered.">            SmallRatio ratio = isExponent ? exponent(value) : null;</span>
+<span class="pc bpc" id="L97" title="3 of 8 branches missed.">            if (ratio != null &amp;&amp; ratio.denominator() &gt; 1 &amp;&amp; (ratio.value() != value || ratio.denominator() == 3)) {</span>
+<span class="fc" id="L98">                return ScientificFormula.literal(ratio.numerator()).divide(ScientificFormula.literal(ratio.denominator()));</span>
             }
-<span class="fc bfc" id="L96" title="All 2 branches covered.">            return ScientificFormula.literal(ratio == null ? unit(value) : ratio.value());</span>
+<span class="fc bfc" id="L100" title="All 2 branches covered.">            return ScientificFormula.literal(ratio == null ? unit(value) : ratio.value());</span>
         }
-<span class="fc" id="L98">        var op = ScientificFormula.operation(fn);</span>
-<span class="fc" id="L99">        var left = bindTree(fn.argument(), false);</span>
-<span class="fc bfc" id="L100" title="All 2 branches covered.">        return fn.arguments().size() == 1 ? left.unary(op)</span>
-<span class="fc bfc" id="L101" title="All 2 branches covered.">                : left.binary(op, bindTree(fn.arguments().get(1), op == ScientificFormula.Op.POWER));</span>
+<span class="fc" id="L102">        var op = ScientificFormula.operation(fn);</span>
+<span class="fc" id="L103">        var left = bindTree(fn.argument(), false);</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">        return fn.arguments().size() == 1 ? left.unary(op)</span>
+<span class="fc bfc" id="L105" title="All 2 branches covered.">                : left.binary(op, bindTree(fn.arguments().get(1), op == ScientificFormula.Op.POWER));</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

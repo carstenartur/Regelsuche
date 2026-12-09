@@ -139,8 +139,8 @@ Clause resolution removes one actual complementary occurrence per unit and
 requires the exact remaining clause (or `false` for no remaining operands).
 No unrelated unit, omitted literal or unchecked arithmetic lemma is admitted.
 A bounded indexed `(_ th-lemma arith farkas ...)` contradiction is supported
-with 2–128 checked order premises, one explicit nonzero signed integer
-coefficient (absolute value at most 999,999) per premise, and conclusion
+with 2–128 checked order premises, one explicit nonzero signed integer or
+rational coefficient per premise, and conclusion
 `false`. The native clause-only form with 2–128 disjuncts is also supported:
 the same contradiction must hold on the exact complements of all disjuncts.
 This produces only the checked clause, with no asserted dependencies; actual
@@ -174,8 +174,14 @@ Each proof has at most eight reconstruction attempts and 16,384 units of
 shared affine-normalization work. Each exact row reduction has its own
 16,384-unit limit. The native result and the source assumptions keep their
 original identities. [Captured proof and reproduction](../regelsuche-solver-portfolio/src/test/resources/z3-proof-replay/README.md#scaled-order-lemma)
-The explicit `farkas` form requires every signed integer weight as before.
-Rational weights and unweighted clause-only lemmas remain outside this grammar.
+The explicit `farkas` form accepts the original signed integers and native
+rational tokens such as `1/5` and `-3/10`. The nonzero numerator magnitude,
+positive denominator, common denominator and resulting integer-weight magnitude
+are each bounded by 999,999. Multiplication by the common positive denominator
+preserves the signs and strictness of the original premises; the existing exact
+polynomial contradiction check runs on the scaled integers. A zero denominator,
+zero weight or over-budget scale is rejected, with no numerical fallback.
+Unweighted clause-only lemmas remain outside this grammar.
 Other native sign conventions remain outside this bounded replay grammar. This is a conservative subgrammar, not a complete
 linear-arithmetic solver or general Farkas-certificate importer.
 Congruence checks the operator, argument count and an exact equality proof for

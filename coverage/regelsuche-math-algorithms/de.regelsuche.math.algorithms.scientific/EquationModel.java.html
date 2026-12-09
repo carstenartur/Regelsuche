@@ -66,14 +66,20 @@ public record EquationModel(String family, String expression, int complexity, in
 <span class="fc bfc" id="L66" title="All 2 branches covered.">        return prediction instanceof ScientificFormula formula ? Optional.of(formula) : Optional.empty();</span>
     }
 
+    /** The currently executing scalar predictor, including a fitted model wrapped with a separate simple-constant proposal. */
+    public Optional&lt;ScientificFormula&gt; archiveFormula() {
+<span class="nc" id="L71">        var raw = SimpleConstantSearch.underlyingPredictor(evaluator);</span>
+<span class="nc bnc" id="L72" title="All 2 branches missed.">        return raw instanceof ScientificFormula formula ? Optional.of(formula) : formula();</span>
+    }
+
     /** Constructs a hypothesis whose continuous parameter count is unknown. */
     public EquationModel(String family, String expression, int complexity, ToDoubleFunction&lt;double[]&gt; evaluator) {
-<span class="fc" id="L71">        this(family, expression, complexity, -1, evaluator);</span>
-<span class="fc" id="L72">    }</span>
+<span class="fc" id="L77">        this(family, expression, complexity, -1, evaluator);</span>
+<span class="fc" id="L78">    }</span>
 
     /** Evaluates one observation. An undefined real value can produce NaN or infinity. */
     public double predict(double[] inputs) {
-<span class="fc" id="L76">        return evaluator.applyAsDouble(inputs);</span>
+<span class="fc" id="L82">        return evaluator.applyAsDouble(inputs);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
