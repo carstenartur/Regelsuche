@@ -27,6 +27,68 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - [`RecombinedResponseSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecombinedResponseSearch.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecombinedResponseSearch.java | final class RecombinedResponseSearch { -->
 - [`RecombinedResponseStudyTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/RecombinedResponseStudyTest.java#L13) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/RecombinedResponseStudyTest.java | class RecombinedResponseStudyTest { -->
 
+## Verschachtelte Koordinaten und gemischte Faktoren als Formelkandidaten
+
+- **Hypothese.** Wenn die passende Formel schon in der Rangliste fehlt, können verschachtelte Funktionen, gemischte Produkte und Quotienten sowie die gemeinsame Prüfung zweier zuvor übergangener Terme die Abdeckung erhöhen.
+- **Umsetzungsstand.** Die SDK-Option `withExpandedCoordinateLaws()` ergänzt die bisherige Suche um bis zu 768 Koordinaten und 16 Strukturen für die erneute Anpassung. Der mathematische Kern prüft die neuen Kandidaten auf denselben beiden Validierungsmengen. Die bisherigen Formeln bleiben im Vergleich.
+- **Befund.** In [zwei getrennt festgelegten öffentlichen ERBench-Stichproben](expanded-candidates/README.md) mit 128 Familien und je zwei Ziehungen steigt die Zahl der Ziehungen mit passender Formel gegenüber `recombined` von 31 auf 59. Die reguläre Auswahl erzielt 58 statt 30 numerische und 29 statt 10 symbolische Treffer. Die gemessene Zeit für Anpassung und Export steigt insgesamt von 40,7 auf 51,4 Sekunden.
+- **Folgerung.** Die Suche bleibt zuschaltbar. In 197 von 256 Ziehungen fehlt weiterhin eine numerisch passende Formel. Für den nächsten Versuch sind neue Familien erforderlich. Die nachträglich erprobte Stabilitätsprüfung braucht eine eigene Bestätigung.
+
+- [`ComposedCoordinateSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ComposedCoordinateSearch.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ComposedCoordinateSearch.java | final class ComposedCoordinateSearch { -->
+- [`ExpandedCoordinateLawsTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ExpandedCoordinateLawsTest.java#L11) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ExpandedCoordinateLawsTest.java | class ExpandedCoordinateLawsTest { -->
+
+## Gemeinsame Terme vor der Suche nach Wechselwirkungen herausrechnen
+
+- **Hypothese.** Wenn mehrere einfache Glieder einen großen Teil der Messwerte erklären, kann eine gemeinsame Projektion zwei weitere Wechselwirkungen sichtbar machen. Lineare Abhängigkeiten zwischen Funktionen der Eingaben und ihren Produkten mit dem Messwert können zudem Quotienten liefern.
+- **Umsetzungsstand.** Die SDK-Option `withProjectedCoordinateLaws()` ergänzt die Suche um Mehrtermsummen und Quotienten. Die QR-Zerlegung für vollrangige Systeme mit expliziter Konstantenspalte zieht die erklärten Anteile auch von den Zielwerten ab. Die Prüfung wertet den rekonstruierten Quotienten direkt aus.
+- **Befund.** Auf [zwei neuen öffentlichen ERBench-Stichproben](projected-candidates/README.md) mit 256 Ziehungen steigt die Zahl der Aufgaben mit passender Formel gegenüber `expanded` von 72 auf 77. Die reguläre Auswahl erzielt 68 statt 64 numerische Treffer. Die symbolische Wertung bleibt bei 29. Anpassung und Export dauern 14,6 % länger. Der Bericht enthält auch die Kontrollfälle und den anfänglichen Fehlschlag der QR-Anpassung.
+- **Folgerung.** Die Erweiterung bleibt zuschaltbar. Zwei symbolische Treffer gehen durch geringfügig veränderte Dezimalkoeffizienten verloren. Kürzere Dezimalvarianten sollten in einem eigenen Versuch auf bisher ungenutzten Familien geprüft werden.
+
+- [`ProjectedCoordinateSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ProjectedCoordinateSearch.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ProjectedCoordinateSearch.java | final class ProjectedCoordinateSearch { -->
+- [`ProjectedCoordinateLawsTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ProjectedCoordinateLawsTest.java#L10) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ProjectedCoordinateLawsTest.java | class ProjectedCoordinateLawsTest { -->
+
+## Verschachtelte Ausdrücke und kurze Dezimalkoeffizienten
+
+- **Hypothese.** Wenn zwei Teilformeln gemeinsam den Messwert erklären, können ihre verbleibenden Anteile nach Projektion auf die zum Messwert senkrechte Ebene übereinstimmen. Kurze Dezimalvarianten können zudem Rundungsfehler der Koeffizientenschätzung beheben.
+- **Umsetzungsstand.** Die SDK-Option `withShortDecimalCoefficients()` prüft nahe Dezimalwerte auf allen drei Datenanteilen und behält die ursprüngliche Formel. `withNestedCoordinateLaws()` sucht auf den Anpassungsdaten nach Summen, Produkten und Quotienten verschachtelter Ausdrücke. Beide Optionen sind unabhängig zuschaltbar.
+- **Befund.** Auf 256 neuen öffentlichen ERBench-Ziehungen ändern die Dezimalvarianten allein keine Trefferzahl. Die verschachtelte Suche verbessert die Abdeckung von 76 auf 86, die numerisch richtige Auswahl von 70 auf 80 und die symbolische Wiedergewinnung von 28 auf 37. Anpassung und Export dauern zusammen 13,3 % länger als bei `projected`. Auf den 256 früheren Ziehungen gewinnen die Dezimalvarianten sechs symbolische Treffer zurück. Bei der verschachtelten Suche gehen dort drei zuvor richtige Auswahlen verloren. [Versuchsaufbau und Einzelwerte](nested-recovery/README.md).
+- **Folgerung.** Beide Verfahren bleiben optional. Bei der Auswahl sollten einzelne Vorzeichenfehler und numerisch instabile Umformungen gezielt geprüft werden.
+
+- [`ShortDecimalCoefficients.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ShortDecimalCoefficients.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ShortDecimalCoefficients.java | final class ShortDecimalCoefficients { -->
+- [`NestedCoordinateSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/NestedCoordinateSearch.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/NestedCoordinateSearch.java | final class NestedCoordinateSearch { -->
+
+## Koeffizienten in Funktionsargumenten und gewichteten Summen bestimmen
+
+- **Hypothese.** Wenn ein passender Funktionsbaum wegen einer unbekannten Skalierung, Verschiebung oder gewichteten Teilsumme fehlt, kann die gemeinsame Anpassung der inneren und äußeren Koeffizienten die Abdeckung erhöhen.
+- **Umsetzungsstand.** Die SDK-Option `withInnerCoordinateCoefficients()` variiert innere Frequenzen, Raten und Verschiebungen und schätzt bei jedem Schritt die äußeren Gewichte neu. Für Produkte und Brüche projiziert der mathematische Kern gemeinsame Faktoren heraus und prüft die rekonstruierten Ausdrücke direkt. Die übrigen Suchverfahren und die Auswahl bleiben unverändert.
+- **Befund.** Auf 256 neuen öffentlichen ERBench-Ziehungen steigt die Abdeckung von 82 auf 88. Die Auswahl gewinnt sechs numerische Treffer und verliert einen, insgesamt steigt sie von 78 auf 83. Die symbolische Wertung steigt von 48 auf 54. Anpassung und Export dauern 16,6 % länger. Fünf der sechs neu abgedeckten Fälle stammen aus gewichteten Produkten oder Brüchen. [Versuchsaufbau und Einzelwerte](inner-coefficients/README.md).
+- **Folgerung.** Die Erweiterung bleibt zuschaltbar. 168 Ziehungen enthalten weiterhin keine passende Formel, in fünf weiteren scheitert die Auswahl. Gemeinsame Teilausdrücke über mehrere Terme hinweg und die Stabilität bei der Extrapolation sind getrennt zu prüfen.
+
+- [`InnerCoordinateSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/InnerCoordinateSearch.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/InnerCoordinateSearch.java | final class InnerCoordinateSearch { -->
+- [`InnerFactorSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/InnerFactorSearch.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/InnerFactorSearch.java | final class InnerFactorSearch { -->
+- [`InnerCoordinateSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/InnerCoordinateSearchTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/InnerCoordinateSearchTest.java | class InnerCoordinateSearchTest { -->
+- [`InnerFactorSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/InnerFactorSearchTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/InnerFactorSearchTest.java | class InnerFactorSearchTest { -->
+
+## Gemeinsame Teilausdrücke bei der Formelsuche wiederverwenden
+
+- **Hypothese.** Ein Zwischenausdruck kann als Faktor, Funktionsargument oder Teil eines Nenners wichtig sein, auch wenn er allein die Messwerte schlecht erklärt.
+- **Umsetzungsstand.** Mit `withSharedSubexpressions()` prüft der mathematische Kern mehrere Verwendungen eines Ausdrucks gemeinsam. Er verwirft fast vollständig gegeneinander aufgehobene Terme und prüft die verbleibenden Formeln auf allen Anpassungszeilen. Die Modellwahl bleibt unverändert.
+- **Befund.** Auf 192 neuen öffentlichen ERBench-Ziehungen steigt die Zahl der Fälle mit einer passenden Formel von 84 auf 91, die Zahl der numerisch richtigen Auswahlen von 80 auf 87 und die symbolische Wertung von 36 auf 39. Die sieben zusätzlichen numerischen Treffer stammen aus fünf Familien der zweiten Stichprobe. [Vergleich und Prüfdaten](shared-subexpressions/README.md)
+- **Folgerung.** Die Erweiterung bleibt bei 22,4 % mehr Zeit für Anpassung und Export zuschaltbar. In 101 Fällen fehlt weiterhin eine passende Formel. In vier weiteren Fällen gelangt sie nicht auf den ersten Platz der Auswahl.
+
+- [`SharedCoordinateSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SharedCoordinateSearch.java#L28) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SharedCoordinateSearch.java | final class SharedCoordinateSearch { -->
+- [`SharedCoordinateSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SharedCoordinateSearchTest.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SharedCoordinateSearchTest.java | class SharedCoordinateSearchTest { -->
+
+## Den zulässigen Fehler einfacherer Formeln begrenzen
+
+- **Hypothese.** Eine einzige große Abweichung kann den gepaarten Standardfehler so weit erhöhen, dass eine deutlich schlechtere, einfachere Formel den Erstplatzierten verdrängt.
+- **Umsetzungsstand.** Bei `parsimonious()` begrenzt der mittlere quadratische Fehler des Erstplatzierten den zulässigen Mehrfehler jeder Alternative. Innen- und Randgruppe müssen die Grenze und den gepaarten Vergleich jeweils bestehen. Die Rangfolge und der beschreibende Koeffizientenvergleich bleiben unverändert.
+- **Befund.** Auf 448 früheren Ziehungen sinkt die Zahl extremer Fehler von 28 auf 22. Sieben verschwinden und einer kommt hinzu. Auf 256 separat gezogenen Fällen steigt die Zahl numerischer Treffer von 100 auf 102 und die der symbolischen Treffer von 48 auf 49. Die Extremfehler sinken von 16 auf 12. [Vergleich, Gegenbeispiel und Prüfdaten](parsimonious-selection/README.md)
+- **Folgerung.** Die Grenze behebt die Fehlentscheidung bei SynEq 3275. Bei SynEq 81 liefert die neue Auswahl außerhalb des beobachteten Bereichs teilweise keine reellen Werte. Bekannte Einsatzgrenzen lassen sich separat mit `selectForDomain()` prüfen.
+
+- [`ModelValidation.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ModelValidation.java#L85) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ModelValidation.java | private record PairedLoss(boolean withinOneError, boolean allowsSimplification) { -->
+- [`ParsimoniousEquationTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ParsimoniousEquationTest.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ParsimoniousEquationTest.java | class ParsimoniousEquationTest { -->
+
 ## Asymptotische Koeffizienten aus der Zählformel
 
 - **Hypothese.** Bei fester Zeilenzahl kann die Determinantenformel für verschobene Streifen höhere asymptotische Koeffizienten liefern und einen gefundenen Rekurrenzoperator unabhängig prüfen.

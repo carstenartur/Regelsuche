@@ -26,17 +26,15 @@ controls and recorded stopping conditions.
 | Study learned-rule reuse | [Autonomous discovery walkthrough](autonomous-discovery-walkthrough.md) and [research methodology](research-methodology.md) | Frozen inputs, candidate lineage, independent checking, controls and total costs |
 | Derive a numeric computation plan | [Optimization SDK](../regelsuche-optimization-sdk/README.md) and [finite sums and iterations](../regelsuche-optimization-sdk/FINITE_SERIES.md) | Typed numeric domain, checked plan, independent verifier and source-adapter obligations |
 
-For an independent Java integration, use the **[released SDK 0.5.3 on Maven
-Central and the complete Maven quickstart](java-sdk-quickstart.md)**. The runnable
-example needs JDK 25 and Maven 3.9.9+ from the 3.x line; it does not need a
-Regelsuche source build, database or web server. The current example POM imports
-`io.github.carstenartur:regelsuche-bom:0.5.3`. Maven resolves plugins and
-dependencies on the first run. The historical 0.5.2 archive recipe remains
-available in the same guide.
+For an independent Java integration, follow the [Maven quickstart for SDK 0.5.4](java-sdk-quickstart.md).
+You need JDK 25 and Maven 3.9.9 or newer in the 3.x line. Pass
+`-Dregelsuche.version=0.5.4` to the `hello-rule-java25` example to override
+its 0.5.3 default and import `io.github.carstenartur:regelsuche-bom:0.5.4`.
+Maven resolves the released libraries from Central.
 
-To explore the newer source APIs, the [seven checked mathematics examples](../examples/external-consumers/checked-math-java25/README.md)
-provide one Maven command after installing the source SDK, or directly from an
-SDK archive containing the examples. They do not run against the 0.5.3 binaries.
+For the full set of [checked mathematics examples](../examples/external-consumers/checked-math-java25/README.md)
+on `main`, install the matching source SDK first. An SDK archive containing
+the project includes the corresponding local repository.
 
 ## What the evidence means
 
@@ -54,9 +52,9 @@ factorisation over integers/rationals, finite-field methods and a Gröbner engin
 for small rational ideals. It does not provide a universal CAS capability claim.
 [Architecture](architecture.md), [mathematical algorithms](mathematical-algorithms.md)
 and [capability status](generated/capability-status.md) state the supported scope.
-The source on `main` is `0.5.4-SNAPSHOT`; use the
-[0.5.3 source and release documentation](https://github.com/carstenartur/Regelsuche/tree/v0.5.3)
-when consuming its binaries.
+The [0.5.5-SNAPSHOT overview](releases/0.5.5.md) covers changes on `main`.
+Use the [0.5.4 sources and documentation](https://github.com/carstenartur/Regelsuche/tree/v0.5.4)
+when consuming the published 0.5.4 binaries.
 
 Measured results apply to their named tasks and cost model. Public development
 cases do not establish general speedup, transfer to untouched families or

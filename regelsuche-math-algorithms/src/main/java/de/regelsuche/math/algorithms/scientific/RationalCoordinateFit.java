@@ -10,7 +10,7 @@ final class RationalCoordinateFit {
     private RationalCoordinateFit() {}
 
     static void variants(List<ScientificFormula> terms, double[][] values, double[] response,
-                         ResidualSpectrumSearch.Fit free, UnaryOperator<ScientificFormula> restore,
+                         ResidualSpectrumSearch.Fit free, String family, UnaryOperator<ScientificFormula> restore,
                          Consumer<EquationModel> accept) {
         int count = terms.size() + 1;
         var ratios = new SmallRatio[count];
@@ -22,7 +22,7 @@ final class RationalCoordinateFit {
         }
         for (int mask = available; mask != 0; mask = (mask - 1) & available) {
             var formula = restore.apply(refit(terms, values, response, ratios, mask));
-            accept.accept(new EquationModel("rational_joint_coordinate", formula.expression(),
+            accept.accept(new EquationModel("rational_" + family, formula.expression(),
                     formula.operationCount() + 1, count - Integer.bitCount(mask), formula));
         }
     }
@@ -71,7 +71,7 @@ final class RationalCoordinateFit {
         for (int j = 0; j < remaining.length; j++) remaining[j] -= slope * values[j];
     }
 
-    private static ScientificFormula fraction(SmallRatio r) {
+    static ScientificFormula fraction(SmallRatio r) {
         var numerator = ScientificFormula.literal(r.numerator());
         return r.denominator() == 1 ? numerator : numerator.divide(ScientificFormula.literal(r.denominator()));
     }
