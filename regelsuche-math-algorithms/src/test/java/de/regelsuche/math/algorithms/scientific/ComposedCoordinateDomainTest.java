@@ -11,6 +11,23 @@ import org.junit.jupiter.api.Test;
 
 class ComposedCoordinateDomainTest {
     @Test
+    void expandedLinksRespectRealDomainsAndInvertOnTheForwardBranch() {
+        double[] unit = {1};
+        for (var link : java.util.List.of(CoordinateResponse.LOGARITHMIC, CoordinateResponse.HYPERBOLIC_TANGENT,
+                CoordinateResponse.SINE, CoordinateResponse.COSINE)) {
+            var target = link.transform(new double[]{-.42}, unit);
+            assertNotNull(target);
+            assertEquals(-.42, link.restore(ScientificFormula.input(0), target.sign())
+                    .applyAsDouble(target.values()), 1e-14);
+        }
+        assertNull(CoordinateResponse.LOGARITHMIC.transform(new double[]{-1000}, unit));
+        assertNull(CoordinateResponse.LOGARITHMIC.transform(new double[]{1000}, unit));
+        assertNull(CoordinateResponse.HYPERBOLIC_TANGENT.transform(new double[]{1}, unit));
+        assertNull(CoordinateResponse.SINE.transform(new double[]{-1.01}, unit));
+        assertNull(CoordinateResponse.COSINE.transform(new double[]{1.01}, unit));
+    }
+
+    @Test
     void checksBranchesAfterDividingByTheMeasuredFactor() {
         double[] targets = {-2, 4, 0};
         double[] factor = {-1, 1, 1};

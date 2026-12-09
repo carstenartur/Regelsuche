@@ -43,6 +43,7 @@ final class ModelValidation {
 
     /**
      * Paired one-standard-error simplicity heuristic applied separately on the two validation folds.
+     * The increase must also stay within the original winner's mean loss on each fold.
      * The estimate is across rows. Rows in a shared trajectory need not be statistically independent.
      */
     static Optional<RankedEquation> parsimonious(List<RankedEquation> ranked, double[][] x, double[] y,
@@ -58,8 +59,8 @@ final class ModelValidation {
         var best = winner;
         for (RankedEquation alternative : ranked) {
             if (simplicity.compare(alternative, best) >= 0) continue;
-            if (withinOneError(alternative.model(), winner.model(), x, y, interior)
-                    && withinOneError(alternative.model(), winner.model(), x, y, edge)) best = alternative;
+            if (compare(alternative.model(), winner.model(), x, y, interior).allowsSimplification()
+                    && compare(alternative.model(), winner.model(), x, y, edge).allowsSimplification()) best = alternative;
         }
         return Optional.of(best);
     }
@@ -74,15 +75,20 @@ final class ModelValidation {
             RankedEquation free = byIdentity.get(unrestricted.get(fit.model()));
             if (free != null) {
                 comparisons.add(new CoefficientComparison(free, fit,
-                        withinOneError(fit.model(), free.model(), x, y, interior),
-                        withinOneError(fit.model(), free.model(), x, y, edge)));
+                        compare(fit.model(), free.model(), x, y, interior).withinOneError(),
+                        compare(fit.model(), free.model(), x, y, edge).withinOneError()));
             }
         }
         return List.copyOf(comparisons);
     }
 
-    private static boolean withinOneError(EquationModel candidate, EquationModel winner,
-                                          double[][] x, double[] y, int[] rows) {
+    private record PairedLoss(boolean withinOneError, boolean allowsSimplification) {
+        static final PairedLoss TIE = new PairedLoss(true, true);
+        static final PairedLoss UNDEFINED = new PairedLoss(false, false);
+    }
+
+    private static PairedLoss compare(EquationModel candidate, EquationModel winner,
+                                      double[][] x, double[] y, int[] rows) {
         if (rows.length == 0) throw new IllegalArgumentException("Empty validation fold");
         double[] a = new double[rows.length];
         double[] b = new double[rows.length];
@@ -91,12 +97,12 @@ final class ModelValidation {
             int row = rows[i];
             a[i] = candidate.predict(x[row]);
             b[i] = winner.predict(x[row]);
-            if (!Double.isFinite(a[i]) || !Double.isFinite(b[i])) return false;
+            if (!Double.isFinite(a[i]) || !Double.isFinite(b[i])) return PairedLoss.UNDEFINED;
             magnitude = Math.max(magnitude, Math.max(Math.abs(y[row]), Math.max(Math.abs(a[i]), Math.abs(b[i]))));
             // Suppress differences at representation precision before subtracting the measured value.
             if (Math.abs(a[i] - b[i]) <= 4 * Math.max(Math.ulp(a[i]), Math.ulp(b[i]))) a[i] = b[i];
         }
-        if (magnitude == 0) return true;
+        if (magnitude == 0) return PairedLoss.TIE;
         double largestResidual = 0;
         for (int i = 0; i < rows.length; i++) {
             double target = y[rows[i]] / magnitude;
@@ -104,11 +110,12 @@ final class ModelValidation {
             b[i] = b[i] / magnitude - target;
             largestResidual = Math.max(largestResidual, Math.max(Math.abs(a[i]), Math.abs(b[i])));
         }
-        if (largestResidual == 0) return true;
+        if (largestResidual == 0) return PairedLoss.TIE;
         // A common rescaling within the fold preserves mean difference / standard error.
         double meanDifference = 0;
         double sumSquares = 0;
-        double meanLoss = 0;
+        double lossScale = 0;
+        double referenceLoss = 0;
         for (int i = 0; i < rows.length; i++) {
             double r = a[i] / largestResidual;
             double s = b[i] / largestResidual;
@@ -116,11 +123,18 @@ final class ModelValidation {
             double delta = difference - meanDifference;
             meanDifference += delta / (i + 1);
             sumSquares += delta * (difference - meanDifference);
-            meanLoss += Math.max(r * r, s * s);
+            lossScale += Math.max(r * r, s * s);
+            referenceLoss += s * s;
         }
         double standardError = rows.length == 1 ? 0
                 : Math.sqrt(Math.max(0, sumSquares) / rows.length / (rows.length - 1));
-        return meanDifference <= standardError + 8 * Math.ulp(meanLoss / rows.length);
+        double rounding = 8 * Math.ulp(lossScale / rows.length);
+        boolean within = meanDifference <= standardError + rounding;
+        // A single excess loss D gives both mean and paired standard error D/n,
+        // however large D is. Bound the allowance by the winner's own mean loss,
+        // an upper bound on the standard error of its nonnegative squared losses.
+        boolean bounded = meanDifference <= referenceLoss / rows.length + rounding;
+        return new PairedLoss(within, within && bounded);
     }
 
     /** Magnitudes, mean and variance on a common numerical scale before squaring residuals. */

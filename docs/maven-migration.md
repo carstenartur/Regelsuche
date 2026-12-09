@@ -124,6 +124,16 @@ part of the current CI workflow. See the
 
 ## Transitional verification
 
+The frozen candidate-independent benchmark preregistration is now checked only
+by `MavenCandidateIndependentBenchmarkContractTest`. Its former host Python
+verifier has been removed. The existing Gradle task is a compatibility alias
+to the Maven build-contract slice, so the active transitional CI and a local
+Maven run use the same strict JSON, visibility, budget and split-isolation rules.
+The retained corpus has the unchanged canonical SHA-256
+`b1b37434b731d915a6ea206a22b9a3d7d36a0214f519e9cfa83c24bd0a8f8bca`.
+This retires one host interpreter decision path; the other evidence producers
+listed below and their Gradle/host bindings still require migration.
+
 Until all modules and evidence gates have moved, the existing Gradle `check`
 invokes this Maven reactor as a transition guard. That does not make Gradle part
 of the target architecture; it prevents a Maven POM from drifting while the

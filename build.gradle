@@ -81,15 +81,10 @@ aiKnowledgeTaskNames.each { taskName ->
     }
 }
 
-tasks.register('verifyCandidateIndependentBenchmark', Exec) {
+tasks.register('verifyCandidateIndependentBenchmark') {
     group = 'verification'
-    description = 'Verifies the frozen candidate-independent benchmark preregistration from a plain checkout.'
-    workingDir rootDir
-    commandLine pythonExecutable,
-        'scripts/verify-candidate-independent-preregistration.py',
-        'research/benchmarks/candidate-independent/benchmark-source.json'
-    inputs.file('research/benchmarks/candidate-independent/benchmark-source.json')
-    inputs.file('scripts/verify-candidate-independent-preregistration.py')
+    description = 'Compatibility alias; Maven/JUnit owns the frozen candidate-independent benchmark preregistration contract.'
+    dependsOn ':regelsuche-core:verifyMavenCoreReactor'
 }
 
 tasks.register('verifyWorkflowSemantics') {

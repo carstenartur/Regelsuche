@@ -1,17 +1,20 @@
 # Java computation optimization SDK
 
 Released binaries are available from Maven Central as
-`io.github.carstenartur:regelsuche-optimization-sdk:0.5.3`.
-Start with the [current SDK distribution guide](../docs/java-sdk-quickstart.md#maven-central-ab-053).
+`io.github.carstenartur:regelsuche-optimization-sdk:0.5.4`.
+Start with the [current SDK distribution guide](../docs/java-sdk-quickstart.md#maven-central-veröffentlichtes-sdk-054).
 The older 0.5.2 ZIPs and their qualification records remain documented in the
-[archive instructions](../docs/java-sdk-quickstart.md#1-archivierter-weg-das-sdk-repository-052).
+[archive instructions](../docs/java-sdk-quickstart.md#historische-reproduktion-mit-sdk-052).
 
 The following API reference describes this `0.5.5-SNAPSHOT` source checkout.
 The [availability matrix](../docs/mathematical-capabilities.md) distinguishes
-source APIs, released 0.5.3 binaries, Workbench demonstrations and consumer
+source APIs, released 0.5.4 binaries, Workbench demonstrations and consumer
 integration. New source methods do not retroactively become part of a release.
 
 ## Measurement planning
+
+This API was added after 0.5.4. Use the [source build instructions](../examples/external-consumers/checked-math-java25/README.md)
+to run its example from this checkout.
 
 Java 25 applications declare `io.github.carstenartur:regelsuche-optimization-sdk`
 and import `de.regelsuche.sdk.optimization.MeasurementPlanning`. The SDK returns
@@ -30,8 +33,7 @@ and the [executable Java consumer](../examples/external-consumers/checked-math-j
 
 ## Exact finite certificates in current source
 
-The current source also provides three connected checked-plan APIs. They
-require this `0.5.5-SNAPSHOT` source build; release 0.5.3 predates them.
+The following three checked-plan APIs are available in SDK 0.5.4.
 
 | Task | Typed entry point | Contract |
 | --- | --- | --- |
@@ -102,8 +104,8 @@ nonzero base. See [domain contract and independent comparison](../research/bench
 Min/Max credit synthesis and local invariant checking. Every Min edge and the
 chosen Max edge must preserve the certified nonnegative credits inside the
 region. See [energy-game contracts and example](../docs/research/energy-game-certificates.md).
-Resource exhaustion in either API carries no mathematical result. Both are
-source APIs introduced after the published 0.5.3 release.
+Resource exhaustion in either API carries no mathematical result. Both APIs are
+available in SDK 0.5.4.
 
 `positivity.SosSynthesisSdk.search` and `verify` expose bounded rational Gram
 synthesis with polynomial equality/inequality premises and polynomial potential
@@ -137,8 +139,7 @@ checks the complete coprime factor cover, values and decisions against the
 original expression. Both methods accept an `OptimizationBudget` and a
 cancellation token. [Mathematical contract](../docs/research/dynamic-algebra-evaluation.md) · [Java 25 example](../examples/external-consumers/checked-math-java25/src/main/java/example/DynamicQuotient.java)
 
-These four APIs require the `0.5.4-SNAPSHOT` source checkout and a Java 25
-build. Release 0.5.3 predates them. Their examples run as Java programs.
+These four APIs are available in SDK 0.5.4. Their examples run on Java 25.
 
 `positivity.PolynomialPositivitySdk` exposes rational polynomial `bounds` and
 `verifyBounds`, subdivision `prove` and `verify`, exact `checkMatrix`, and
@@ -156,7 +157,7 @@ transports the closed, versioned node vocabulary; decoding is not verification.
 See [the finite proof contract and example](../docs/research/hunter-finite-proofs.md).
 
 The existing `linalg.ModularKernelSdk`, `noncommutative.NoncommutativeIdentitySdk`
-and `modular.MontgomeryScheduleSdk` are also source APIs introduced after 0.5.3.
+and `modular.MontgomeryScheduleSdk` are available in SDK 0.5.4.
 Their individual contracts cover [kernel reconstruction](../docs/research/modular-kernel-profile-recovery.md),
 [bounded noncommutative identity checks](../docs/research/noncommutative-identity.md)
 and [finite Montgomery schedules](../docs/research/montgomery-schedules.md).
@@ -172,7 +173,7 @@ ordered tuples and the shared kernel's inversion plans, with independent checks 
 explicit limits. The standalone Java25 consumer exercises runtime polynomial and affine plans,
 including rejection of changed evidence.
 
-The current `0.5.4-SNAPSHOT` source also exposes
+SDK 0.5.4 also exposes
 `de.regelsuche.sdk.optimization.modular.CongruenceCoverageSdk` for exact
 coverage of finite arithmetic progressions by congruences with activation
 thresholds. The mathematics and certificate replay live in
@@ -204,7 +205,7 @@ not an assertion of integral optimality. Budgets include all search and replay
 phases; exhausted calls publish no bound. See [the proof, canonical edge
 indices, controls and limits](../docs/research/conflict-matching.md).
 
-The `0.5.4-SNAPSHOT` source also exposes
+SDK 0.5.4 also exposes
 `de.regelsuche.sdk.optimization.modular.PolynomialCongruenceSdk.solve` and
 `verify`. Pass a core `PolynomialCongruence.Request` with signed
 `BigInteger` coefficients in ascending exponent order, a positive `int`

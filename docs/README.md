@@ -13,6 +13,7 @@ English entry: [Start here](start-here.md). Without installation:
 
 | Ich möchte … | Empfohlener Einstieg |
 | --- | --- |
+| die Änderungen seit 0.5.4 prüfen | [Quellstand 0.5.5-SNAPSHOT](releases/0.5.5.md) |
 | Regelsuche ausprobieren | [Getting Started](getting-started.md) |
 | die Web-Workbench bedienen | [Web-Workbench](web-workbench.md) und [Benutzerhandbuch](web-ui-user-guide.md) |
 | einen vollständigen Anwendungsfall nachvollziehen | [User Workflows](user-workflows.md) und [Demo Gallery](demo-gallery.md) |
