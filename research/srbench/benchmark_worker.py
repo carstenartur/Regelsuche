@@ -68,6 +68,8 @@ def fit(method, seed, budget, x, y, test_x, tmp):
             if hasattr(model, "cv_winner_"):
                 info.update(cv_winner=model.cv_winner_, cv_mse=model.cv_mse_,
                             cv_predictions=model.cv_predictions_)
+            if hasattr(model, "cv_rejected_"):
+                info["cv_rejected"] = model.cv_rejected_
             if selection == "linear_guard":
                 # Explicit hybrid control. Decide only on training rows, inside the same budget.
                 pred = model.predict(x)
@@ -84,6 +86,19 @@ def fit(method, seed, budget, x, y, test_x, tmp):
     prediction = np.asarray(model.predict(test_x), dtype=float).reshape(-1)
     if len(prediction) != len(test_x) or not np.isfinite(prediction).all():
         return dict(info, status="invalid_predict")
+    # Diagnostics after the final prediction. Only the parent has access to test targets.
+    if hasattr(model, "cv_models_"):
+        from regelsuche_srbench_equations import predict as evaluate_equation
+        info["alternatives"] = {}
+        for name, formula in model.cv_models_.items():
+            candidate = dict(formula=formula, status="invalid_predict")
+            try:
+                values = np.asarray(evaluate_equation(formula, test_x), dtype=float).reshape(-1)
+                if values.shape == prediction.shape and np.isfinite(values).all():
+                    candidate.update(status="ok", prediction=values.tolist())
+            except (ArithmeticError, ValueError):
+                pass
+            info["alternatives"][name] = candidate
     return dict(info, status="ok", prediction=prediction.tolist())
 
 

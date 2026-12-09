@@ -36,6 +36,25 @@ PMLB = {
     "687_sleuth_ex1605": "a5a5d15adf74702c323b62b595cdefcdd157f68ebd86af5e504bc16c9890c2ff",
 }
 DATA = CAVA | PMLB
+FRESH = {
+    "712_chscase_geyser1": "9231e5c6bb08d6a7fab8509e4a8330063a5e3da77b75ff3b9dc412557ed3e334",
+    "first_principles_hubble": "bef7e5fb62eb611f1d60e8418df7b546c0df0ae28a51b5c3f7501b2128fdbb17",
+    "first_principles_leavitt": "85b0d6a23ccc3a1db5e2a94928c32e35dd2388d2cb13328c9a914fc594e7bab1",
+    "first_principles_schechter": "21586d500f0961c0d2c8296644e3ec269e2ecf783f3c39c0fdf1dc6159edee0a"
+}
+INPUTS = DATA | FRESH
+CONFIRM = {
+    "690_visualizing_galaxy": "5fe909e08a622224135a2dcfd409bbe10abab4919f917a07b771c3fb00580852",
+    "nikuradse_2": "0d43780ab866e54a2a78d8c86ba231ad0a5d55588450a33ed6fe52bee9638341",
+}
+VINEYARD = {"192_vineyard": "55dbc985067fc77003b9eeabd829198669ae84868f6e8c3cf35031bf846571a4"}
+BLIND = {
+    "624_fri_c0_100_5": "0443c7987f602af94da4ff78a9105b84def1fd8a755b65b4e92907ed148b0c9d",
+    "611_fri_c3_100_5": "c413fd972449c1b57e6bb4cf5c00d7f0c4ac5591faaf0ad5f40461531da346a3",
+    "first_principles_ideal_gas": "346b2e3bbc0c631bc00b2d001dfc5791fe729cb472795b23d593895252ce6bb8",
+    "first_principles_supernovae_zg": "9f946159fb4fa4d6351952d89148572682de6c062f14b6c0f401b9479ad277de"
+}
+SOURCES = INPUTS | CONFIRM | VINEYARD | BLIND
 SEEDS = (42, 137, 2026)
 BUDGET = 45
 BASELINE = "joint/parsimonious"
@@ -70,7 +89,7 @@ def source(name, cache):
             url = f"https://media.githubusercontent.com/media/EpistasisLab/pmlb/{PMLB_REV}/datasets/{name}/{path.name}"
         with urllib.request.urlopen(url, timeout=30) as response:
             blob = response.read()
-    if sha(blob) != DATA[name]:
+    if sha(blob) != SOURCES[name]:
         raise ValueError(f"Wrong SHA-256 for {path}")
     if not path.exists():
         path.write_bytes(blob)

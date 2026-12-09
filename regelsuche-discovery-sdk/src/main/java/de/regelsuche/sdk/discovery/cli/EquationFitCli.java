@@ -12,6 +12,7 @@ import java.io.PrintStream;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.TreeMap;
+import java.util.TreeSet;
 
 /** Fits one anonymous big-endian matrix from standard input with the public scientific SDK. */
 public final class EquationFitCli {
@@ -37,10 +38,10 @@ public final class EquationFitCli {
     }
 
     enum Selection {
-        PARSIMONIOUS, BEST, RELATIVE, EXTRAPOLATION, GUARDED, BOUNDED, CV, CV_SYMBOLIC;
+        PARSIMONIOUS, BEST, RELATIVE, EXTRAPOLATION, GUARDED, BOUNDED, CV, CV_SYMBOLIC, CV_STABLE, CV_REGULARIZED;
 
         boolean crossValidated() {
-            return this == CV || this == CV_SYMBOLIC;
+            return this == CV || this == CV_SYMBOLIC || this == CV_STABLE || this == CV_REGULARIZED;
         }
 
         Optional<RankedEquation> choose(EquationSearchResult result, double[][] x, double[] y) {
@@ -51,7 +52,8 @@ public final class EquationFitCli {
                 case EXTRAPOLATION -> result.selectForExtrapolation(x, y);
                 case GUARDED -> guarded(result, x);
                 case BOUNDED -> RepeatedEquationValidation.bounded(result, x, y);
-                case CV, CV_SYMBOLIC -> throw new IllegalStateException("Cross-validation requires fresh fold fits");
+                case CV, CV_SYMBOLIC, CV_STABLE, CV_REGULARIZED ->
+                        throw new IllegalStateException("Cross-validation requires fresh fold fits");
             };
         }
 
@@ -129,14 +131,25 @@ public final class EquationFitCli {
         int rank;
         int count;
         if (settings.selection().crossValidated()) {
-            var validation = RepeatedEquationValidation.fit(x, y, settings.profile().options,
-                    settings.selection() == Selection.CV);
+            var options = settings.profile().options;
+            var validation = switch (settings.selection()) {
+                case CV_REGULARIZED -> RepeatedEquationValidation.fitRegularized(x, y, options);
+                case CV_STABLE -> RepeatedEquationValidation.fitStable(x, y, options);
+                default -> RepeatedEquationValidation.fit(x, y, options, settings.selection() == Selection.CV);
+            };
             model = validation.model();
             rank = validation.rank();
             count = validation.candidates();
             if (diagnostics) {
                 out.println("CV_WINNER\t" + validation.winner());
                 out.println("CV_PREDICTIONS\t" + validation.predictions());
+                if (settings.selection() == Selection.CV_STABLE || settings.selection() == Selection.CV_REGULARIZED) {
+                    out.println("CV_REJECTED\t" + String.join(",", new TreeSet<>(validation.rejected())));
+                }
+                if (settings.selection() == Selection.CV_REGULARIZED) {
+                    new TreeMap<>(validation.alternatives()).forEach((rule, candidate) ->
+                            out.println("CV_MODEL_" + rule + "\t" + candidate.expression()));
+                }
                 new TreeMap<>(validation.mse()).forEach((rule, score) ->
                         out.println("CV_MSE_" + rule + "\t" + score));
             }

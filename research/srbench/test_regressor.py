@@ -117,3 +117,78 @@ def test_bad_cv_metadata_is_rejected(monkeypatch, selection, winner, rank, count
     x = np.arange(12.0).reshape(-1, 1)
     with pytest.raises(ValueError):
         RegelsucheRegressor(selection=selection).fit(x, x[:, 0])
+
+
+def test_stability_diagnostics_are_explicit_and_cleared_on_refit():
+    x = np.arange(-7., 8.).reshape(-1, 1)
+    y = 2 * x[:, 0] + 3
+    est = clone(RegelsucheRegressor(selection="cv_stable")).fit(x, y)
+    assert est.cv_winner_ == "linear"
+    assert est.cv_rejected_ == []
+    est.set_params(selection="cv").fit(x, y)
+    assert not hasattr(est, "cv_rejected_")
+
+
+@pytest.mark.parametrize("rejected", [None, "linear", "relative", "best,best", "bounded,best"])
+def test_stability_diagnostics_reject_missing_or_inconsistent_rules(rejected):
+    from methods.regelsuche.regressor import _cv_diagnostics
+
+    fields = {"CV_WINNER": "linear", "CV_PREDICTIONS": "24", "CV_MSE_linear": "2",
+              "CV_MSE_best": "1", "CV_MSE_bounded": "1", "CV_REJECTED": "best,bounded"}
+    assert _cv_diagnostics(fields, "cv_stable", 12)["cv_rejected_"] == ["best", "bounded"]
+    if rejected is None:
+        del fields["CV_REJECTED"]
+    else:
+        fields["CV_REJECTED"] = rejected
+    with pytest.raises(ValueError, match="stability"):
+        _cv_diagnostics(fields, "cv_stable", 12)
+
+
+def test_regularized_refits_are_replayable_and_cleared_on_failure():
+    from regelsuche_srbench_equations import predict
+
+    x = np.arange(-7., 8.).reshape(-1, 1)
+    y = 2 * x[:, 0] + 3
+    est = clone(RegelsucheRegressor(selection="cv_regularized")).fit(x, y)
+    assert est.cv_winner_ == "linear"
+    assert est.cv_models_.keys() == {"ridge", "quadratic"}
+    # Standardized ridge with penalty one shrinks this slope by n / (n + 1).
+    np.testing.assert_allclose(predict(est.cv_models_["ridge"], x), 3 + 2 * x[:, 0] * 15 / 16)
+    with pytest.raises(ValueError, match="twelve"):
+        est.fit(x[:11], y[:11])
+    assert not any(hasattr(est, key) for key in ("cv_models_", "cv_rejected_", "raw_model_"))
+
+
+def _regularized_response(monkeypatch, changes):
+    import subprocess
+
+    fields = {"PROFILE": "joint", "SELECTION": "cv_regularized", "FAMILY": "interaction",
+              "FORMULA": "x0*x1", "RANK": "0", "CANDIDATES": "0", "CV_WINNER": "interaction",
+              "CV_PREDICTIONS": "24", "CV_MSE_interaction": "2", "CV_MSE_quadratic": "1",
+              "CV_REJECTED": "quadratic", "CV_MODEL_interaction": "x0*x1",
+              "CV_MODEL_quadratic": "x0*x0", "CV_MODEL_ridge": "x0+x1"}
+    fields.update(changes)
+    data = "".join(f"{key}\t{value}\n" for key, value in fields.items() if value is not None).encode()
+    monkeypatch.setattr(subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(
+        a, 0, stdout=data, stderr=b""))
+    x = np.arange(24.).reshape(12, 2)
+    return RegelsucheRegressor(selection="cv_regularized").fit(x, x[:, 0] * x[:, 1])
+
+
+def test_regularized_winner_and_rejected_or_unscored_refits_are_exported(monkeypatch):
+    est = _regularized_response(monkeypatch, {})
+    assert (est.rank_, est.candidate_count_) == (0, 0)
+    assert est.cv_rejected_ == ["quadratic"]
+    assert est.cv_models_ == {"interaction": "x_0*x_1", "quadratic": "x_0*x_0", "ridge": "x_0+x_1"}
+    assert est.raw_model_ == est.cv_models_[est.cv_winner_]
+    np.testing.assert_array_equal(est.predict([[2., 3.]]), [6.])
+
+
+@pytest.mark.parametrize("changes", [
+    {"CV_MODEL_unknown": "x0"}, {"CV_MODEL_quadratic": None}, {"CV_MODEL_ridge": " "},
+    {"CV_REJECTED": None}, {"CV_REJECTED": "interaction"}, {"CV_MODEL_interaction": "x0"},
+    {"FORMULA": "x0+x1"}, {"FAMILY": "ridge"}, {"RANK": "1", "CANDIDATES": "1"},
+])
+def test_bad_regularized_diagnostics_are_rejected(monkeypatch, changes):
+    with pytest.raises(ValueError):
+        _regularized_response(monkeypatch, changes)
