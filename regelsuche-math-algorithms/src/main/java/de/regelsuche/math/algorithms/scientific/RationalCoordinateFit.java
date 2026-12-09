@@ -71,7 +71,7 @@ final class RationalCoordinateFit {
         for (int j = 0; j < remaining.length; j++) remaining[j] -= slope * values[j];
     }
 
-    private static ScientificFormula fraction(SmallRatio r) {
+    static ScientificFormula fraction(SmallRatio r) {
         var numerator = ScientificFormula.literal(r.numerator());
         return r.denominator() == 1 ? numerator : numerator.divide(ScientificFormula.literal(r.denominator()));
     }

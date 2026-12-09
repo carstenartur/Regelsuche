@@ -161,12 +161,8 @@ public final class ScientificEquationSearch {
             expanded.sort(ModelValidation.ORDER);
             ranked = expanded;
         }
-        if (structures.contains(EquationSearchOptions.Structure.EXPANDED_COORDINATE_LAWS)) {
-            // Complete the original portfolio first, including its residual and simple-constant choices.
-            validatedRational.clear();
-            var extra = new ArrayList<>(ComposedCoordinateSearch.fit(
-                    fitX, fitY, CoordinateDictionary.Mode.EXPANDED, acceptRational));
-            extra.addAll(validatedRational);
+        var extra = coordinateAdditions(structures, fitX, fitY, validatedRational, acceptRational);
+        if (!extra.isEmpty()) {
             var additions = ModelValidation.rank(extra, x, y, folds[1], folds[2]);
             var combined = new ArrayList<>(ranked);
             combined.addAll(additions);
@@ -187,6 +183,22 @@ public final class ScientificEquationSearch {
                 parsimonious,
                 ModelValidation.compareCoefficients(ranked, unrestricted, x, y, folds[1], folds[2]),
                 evidence.path(), evidence.alternatives(), simple, evidence.observed(), extrapolation);
+    }
+
+    /** New generators share the validation policy and run after the original search has finished. */
+    private static List<EquationModel> coordinateAdditions(Set<EquationSearchOptions.Structure> structures,
+            double[][] x, double[] y, List<EquationModel> validatedRational,
+            BiConsumer<EquationModel, EquationModel> acceptRational) {
+        var extra = new ArrayList<EquationModel>();
+        if (structures.contains(EquationSearchOptions.Structure.EXPANDED_COORDINATE_LAWS)) {
+            validatedRational.clear();
+            extra.addAll(ComposedCoordinateSearch.fit(x, y, CoordinateDictionary.Mode.EXPANDED, acceptRational));
+            extra.addAll(validatedRational);
+        }
+        if (structures.contains(EquationSearchOptions.Structure.PROJECTED_COORDINATE_LAWS)) {
+            extra.addAll(ProjectedCoordinateSearch.fit(x, y));
+        }
+        return extra;
     }
 
     private record SearchEvidence(List<EquationSearchResult.ForwardStep> path,

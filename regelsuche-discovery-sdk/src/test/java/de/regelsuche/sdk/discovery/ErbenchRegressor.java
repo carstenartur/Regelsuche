@@ -74,9 +74,10 @@ public final class ErbenchRegressor {
             case "exact" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs().withExactObservedPolynomials();
             case "stable" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs().withExtrapolationSelection();
             case "recombined" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs().withRecombinedResponses();
-            case "expanded", "expanded-stable" -> {
+            case "expanded", "expanded-stable", "projected" -> {
                 var expanded = EquationSearchOptions.broadSearch().withJointCoordinatePairs()
                         .withRecombinedResponses().withExpandedCoordinateLaws();
+                if (profile.equals("projected")) yield expanded.withProjectedCoordinateLaws();
                 yield profile.equals("expanded-stable") ? expanded.withExtrapolationSelection() : expanded;
             }
             case "joint" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs();
@@ -88,7 +89,7 @@ public final class ErbenchRegressor {
                                        Optional<RankedEquation> selected) throws IOException {
         try (var rows = Files.newBufferedWriter(path, java.nio.charset.StandardCharsets.UTF_8,
                 java.nio.file.StandardOpenOption.CREATE_NEW, java.nio.file.StandardOpenOption.WRITE)) {
-            boolean markChoice = profile.equals("expanded") || profile.equals("recombined");
+            boolean markChoice = profile.equals("projected") || profile.equals("expanded") || profile.equals("recombined");
             rows.write(markChoice ? "family\texpression\tselected\n" : "family\texpression\n");
             for (var candidate : ranked) {
                 rows.write(candidate.model().family() + "\t" + expression(Optional.of(candidate)));
