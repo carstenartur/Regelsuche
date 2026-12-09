@@ -566,6 +566,23 @@ Die Option ist standardmäßig ausgeschaltet. Sie ergänzt die Kandidatenliste u
 
 [Messwerte, Laufzeiten und Grenzen der Suche](research/shared-subexpressions/README.md)
 
+### Suchentscheidungen und Rechenaufwand nachvollziehen
+
+`withSearchDiagnostics()` zeichnet die ausgeführten Koordinaten- und
+Validierungsstufen auf, ohne Kandidaten, Rangfolge oder Auswahl zu verändern.
+Das unveränderliche Ergebnis steht unter `result.diagnostics()` bereit.
+Pro Stufe enthält es Vorschläge, vollständige Anpassungsversuche, zugelassene
+Modelle, Laufzeit und Ursachen verworfener Kandidaten: nichtendliche Prüfwerte,
+frühe Filter, fehlgeschlagene Parameteranpassung, Fehler der vollständig
+berechneten Formel auf Anpassungsdaten und spätere Validierungsfehler.
+
+Ein Koordinatenvorschlag kann mehrere Paare erzeugen; ein Anpassungsversuch kann
+mehrere numerische Teilschritte umfassen. Die Zähler messen verschiedene
+Arbeitsschritte und bilden deshalb keine gemeinsame Prozentverteilung.
+Nicht jeder ältere Generator besitzt eine interne Aufschlüsselung; seine
+fertigen Kandidaten erscheinen weiterhin in der Validierungsstufe.
+Eine Diagnose erklärt die ausgeführte Suche und beweist keine Formelidentität.
+
 ### Eine entdeckte Formel mit neuen Messungen verfeinern
 
 Ein früheres Discovery-Ergebnis lässt sich auch als Ganzes weitergeben. Die Kombination `options.withPrior(frueheresErgebnis).withResidualRefinement()` erprobt seinen früheren Gewinner als Ausgangspunkt für eine Korrektur. Auf den neuen Trainingsdaten konkurriert diese mit den frisch gefundenen Formeln. Der [Transfervergleich](research/learned-residual-transfer/README.md) erfasst den Aufwand für den Erwerb und die spätere Anpassung getrennt.

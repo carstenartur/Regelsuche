@@ -46,11 +46,13 @@ final class SharedCoordinateSearch {
     private final List<ScientificFormula> background = new ArrayList<>();
     private final List<Channel> channels = new ArrayList<>();
     private final Map<String, EquationModel> laws = new LinkedHashMap<>();
+    private final SearchDiagnostics.Recorder trace;
     private int attempts;
 
-    private SharedCoordinateSearch(double[][] x, double[] y) {
+    private SharedCoordinateSearch(double[][] x, double[] y, SearchDiagnostics.Recorder trace) {
         this.x = x;
         this.y = y;
+        this.trace = trace;
         width = x[0].length;
         for (int i = 0; i < PROBES; i++) {
             int row = (int) ((long) i * (x.length - 1) / (PROBES - 1));
@@ -61,8 +63,12 @@ final class SharedCoordinateSearch {
     }
 
     static List<EquationModel> fit(double[][] x, double[] y) {
+        return fit(x, y, new SearchDiagnostics(false).stage("shared_coordinate", 0));
+    }
+
+    static List<EquationModel> fit(double[][] x, double[] y, SearchDiagnostics.Recorder trace) {
         if (x.length < 36 || x[0].length > 8 || !unitDirection(y.clone())) return List.of();
-        var search = new SharedCoordinateSearch(x, y);
+        var search = new SharedCoordinateSearch(x, y, trace);
         for (var coordinate : coordinates(search.width)) {
             search.screen(coordinate);
             if (search.attempts >= MAX_REFITS || search.laws.size() >= MAX_LAWS) break;
@@ -145,13 +151,14 @@ final class SharedCoordinateSearch {
     }
 
     private void screen(ScientificFormula coordinate) {
+        trace.proposed();
         var column = values(coordinate, probes);
-        if (column == null) return;
+        if (column == null) { trace.nonfiniteRejected(); return; }
         for (int i = 0; i < PROBES; i++) probes[i][width] = column[i];
         var basis = new ArrayList<double[]>();
         var support = new ArrayList<ScientificFormula>();
         for (var term : background) addDirection(term, basis, support);
-        if (!support.contains(background.getFirst())) return;
+        if (!support.contains(background.getFirst())) { trace.screenRejected(); return; }
         match(coordinate, basis, support);
         if (attempts >= MAX_REFITS || laws.size() >= MAX_LAWS) return;
         int originalSize = support.size();
@@ -196,12 +203,15 @@ final class SharedCoordinateSearch {
 
     private double[] residual(Channel channel, List<double[]> basis) {
         var direction = values(channel.formula(), probes);
-        if (direction == null) return null;
+        if (direction == null) { trace.nonfiniteRejected(); return null; }
         // Move a denominator contribution to the left: N = y (1 + D).
         if (channel.denominator()) {
             for (int i = 0; i < PROBES; i++) direction[i] *= response[i];
         }
-        if (!unitDirection(direction) || project(direction, basis) < DEPENDENCE) return null;
+        if (!unitDirection(direction) || project(direction, basis) < DEPENDENCE) {
+            trace.screenRejected();
+            return null;
+        }
         return direction;
     }
 
@@ -242,25 +252,29 @@ final class SharedCoordinateSearch {
         for (int i = 0; i < x.length; i++) {
             augmented[i] = Arrays.copyOf(x[i], width + 1);
             augmented[i][width] = coordinate.applyAsDouble(x[i]);
-            if (!Double.isFinite(augmented[i][width])) return false;
+            if (!Double.isFinite(augmented[i][width])) { trace.fitRejected(); return false; }
         }
         var plain = new ArrayList<>(support);
         var denominator = new ArrayList<ScientificFormula>();
         for (var channel : extra) (channel.denominator() ? denominator : plain).add(channel.formula());
-        var model = ProjectedCoordinateSearch.fitShared(augmented, y, plain, denominator);
+        var model = ProjectedCoordinateSearch.fitShared(augmented, y, plain, denominator, trace);
         if (model == null) return false;
         // A sparse refit can discard the shared coordinate or leave only its square.
         var consumers = new HashSet<FunctionExpr>();
         var formula = expand(model.formula().orElseThrow().tree(), coordinate, consumers);
-        if (consumers.size() < 2) return false;
+        if (consumers.size() < 2) { trace.screenRejected(); return false; }
         // Guard each point separately, even next to much larger responses.
         for (int i = 0; i < x.length; i++) {
             double value = formula.applyAsDouble(x[i]);
-            if (!Double.isFinite(value) || Math.abs(value - y[i]) > 1e-10 + 1e-9 * Math.abs(y[i])) return false;
+            if (!Double.isFinite(value) || Math.abs(value - y[i]) > 1e-10 + 1e-9 * Math.abs(y[i])) {
+                trace.fitRejected();
+                return false;
+            }
         }
         var law = new EquationModel(model.family(), formula.expression(), formula.operationCount() + 1,
                 model.fittedParameterCount(), formula);
-        laws.putIfAbsent(law.expression(), law);
+        if (laws.putIfAbsent(law.expression(), law) == null) trace.accepted();
+        else trace.duplicate();
         return true;
     }
 
