@@ -763,6 +763,9 @@ erzeugte Ergebnisse. Details und fokussierte Tasks beschreibt
 ## Dokumentation nach Zielgruppe
 
 - [Forschungsnotizen und Preprints](https://carstenartur.github.io/Regelsuche/forschungsnotizen/) mit Belegen und Prüfstand.
+- [Silverbox: technischer Bericht](https://doi.org/10.5281/zenodo.25021937) mit Modellgleichung,
+  Koeffizienten, freier Simulation und Reproduktionsanleitung;
+  [PDF im Repository](docs/research/silverbox/technical-report-v1.pdf).
 - **Nutzung:** [Getting Started](docs/getting-started.md),
   [Web-Workbench](docs/web-workbench.md),
   [User Workflows](docs/user-workflows.md),
@@ -810,6 +813,11 @@ Bitte die in [CITATION.cff](CITATION.cff) hinterlegte Version zitieren. Der
 archivierte Datensatz ist über DOI
 [`10.5281/zenodo.20951900`](https://doi.org/10.5281/zenodo.20951900)
 erreichbar.
+
+Für die Silverbox-Ergebnisse bitte den eigenständigen Bericht zitieren:
+Carsten Hammer (2026), *Implicit Polynomial Feedback Identification for the
+Silverbox Benchmark*, Version 1.0,
+[doi:10.5281/zenodo.25021937](https://doi.org/10.5281/zenodo.25021937).
 
 Regelsuche steht unter der [MIT-Lizenz](LICENSE).
 

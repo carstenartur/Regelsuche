@@ -84,6 +84,11 @@ Die Regeln für Pflege, Sprache, Claim-Grenzen und generierte Abschnitte stehen 
 
 ### Status und Claim-Grenzen
 
+- [Silverbox: technischer Bericht](https://doi.org/10.5281/zenodo.25021937) —
+  vollständige Methode der eingereichten Benchmarkwerte, Koeffizienten und
+  Reproduktion; [PDF](research/silverbox/technical-report-v1.pdf) ·
+  [Markdown-Fassung](research/silverbox/technical-report-v1.md).
+
 - [Forschungsfragen und Vergleichsmethodik](research-methodology.md)
 - [Aktueller Discovery- und Forschungsstand](discovery-status.md)
 - [Generierte Capability- und Claim-Matrix](generated/capability-status.md)
