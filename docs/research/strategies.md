@@ -96,6 +96,17 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
 - [`RationalCoordinateFit.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RationalCoordinateFit.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RationalCoordinateFit.java | final class RationalCoordinateFit { -->
 
+## Den Definitionsbereich der gesamten Formel vor der Extrapolation prüfen
+
+- **Hypothese.** Stichproben können Polstellen oder schmale Bereiche mit ungültigen Wurzeln verfehlen. Ein größerer vermuteter Bereich kann zugleich korrekte Gesetze verwerfen.
+- **Umsetzungsstand.** `selectForBox` prüft typisierte Ausdrücke mit Intervallen einschließlich der Randpunkte und Zwischenwerte. Für unbekannte Einsatzgrenzen prüft `selectForExtrapolation` zusätzlich eine ganze beobachtete Spannweite. Der zusätzliche Bereich ist eine Annahme. Der Vergleich beider Validierungsfehler begrenzt den Austausch von Formeln.
+- **Befund.** Auf 704 bekannten Ziehungen sinkt die Zahl extremer Fehler mit dem in main verfügbaren Suchprofil von 39 auf 30 mit der halben und auf 29 mit der zusätzlichen ganzen Spannweite. Beide Bereichsprüfungen verlieren zwei der ursprünglich 126 Treffer. [Versuchsaufbau, Gegenbeispiele und Prüfdaten](guarded-formula-domains/README.md)
+- **Folgerung.** Wenn ein fachlich zulässiger Bereich bekannt ist, diesen direkt angeben. Die heuristische Wahl und die strenge Intervallprüfung bleiben getrennte Optionen.
+
+- [`FormulaDomain.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaDomain.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaDomain.java | final class FormulaDomain { -->
+- [`EquationSearchResult.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchResult.java#L48) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchResult.java | public Optional<RankedEquation> selectForBox(double[] lower, double[] upper, -->
+- [`GuardedDomainTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/GuardedDomainTest.java#L17) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/GuardedDomainTest.java | class GuardedDomainTest { -->
+
 ## Extreme Extrapolationsfehler vor der Modellwahl erkennen
 
 - **Hypothese.** Zusätzliche Eingaben aus einem erweiterten Trainingsbereich können erkennen lassen, wann eine gefundene Formel außerhalb der Messdaten instabil wird.
@@ -104,7 +115,7 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - **Historische Zusatzanalyse.** Auf den beiden bereits bekannten Panels erzielt die SDK-Auswahl dieselben Extremfallzahlen wie der Median-Ersatz (4/64 und 3/128). Gegenüber dem Median ist ihr skalierter RMSE achtmal kleiner, dreimal größer und 181-mal gleich. Auf dem vorab festgelegten frischen Panel wählt sie 64/64 dieselben Formeln wie die reguläre Auswahl. [Rohdaten, Reproduktion und Abgrenzung](erbench/stable-selection/historical.md)
 - **Folgerung.** Die Probe kann auf instabile Vorhersagen hinweisen. Sie übersieht zwei nichtendliche Fälle und einen Fehler von 2,76 × 10¹⁹⁹. Für eine automatische Auswahl wäre nachzuweisen, dass auch gültige, stark wachsende Gesetze erhalten bleiben.
 
-- [`ExtrapolationSelection.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ExtrapolationSelection.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ExtrapolationSelection.java | final class ExtrapolationSelection { -->
+- [`ExtrapolationSelection.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ExtrapolationSelection.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ExtrapolationSelection.java | final class ExtrapolationSelection { -->
 - [`audit.py`](erbench/extrapolation-stress/audit.py#L36) <!-- strategy-code: docs/research/erbench/extrapolation-stress/audit.py | def freeze(train, models, output): -->
 
 ## Exakte Polynomkoeffizienten aus Beobachtungen

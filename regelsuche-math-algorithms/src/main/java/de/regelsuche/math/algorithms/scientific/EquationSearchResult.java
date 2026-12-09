@@ -40,6 +40,31 @@ public record EquationSearchResult(int featureCount, int fitRows, int interiorVa
     }
 
     /**
+     * Screens up to 32 distinct expressions over an entire closed input box, including its
+     * boundary. Requires a typed evaluator and a conservative interval enclosure of all
+     * intermediates and the requested finite response bounds. An empty result can also
+     * mean that the enclosure was inconclusive. This does not measure predictive accuracy.
+     */
+    public Optional<RankedEquation> selectForBox(double[] lower, double[] upper,
+                                                  double minimumResponse, double maximumResponse) {
+        return ExtrapolationSelection.onBox(featureCount, ranked, parsimonious, lower, upper,
+                minimumResponse, maximumResponse);
+    }
+
+    /**
+     * Opt-in heuristic when the physical domain is unknown. Supply only observed training
+     * rows. Checks growth on the usual half-span expansion and numerical feasibility up to
+     * a full observed span beyond either end, preserving the observed sign of each axis.
+     * Falls back to finite probes when an interval check is inconclusive. The extra range
+     * is advisory. Retains the inner choice for near-exact validation or an alternative
+     * with over ten times the normalized squared error on either fold. For a known
+     * rectangular domain use {@link #selectForBox} instead.
+     */
+    public Optional<RankedEquation> selectForExtrapolation(double[][] observedInputs, double[] observedTargets) {
+        return ExtrapolationSelection.extended(featureCount, ranked, parsimonious, observedInputs, observedTargets);
+    }
+
+    /**
      * Checks the parsimonious hypothesis, then validation-ranked alternatives, on the given feasible
      * probe inputs. All predictions must be finite and in the caller's inclusive response interval.
      * Checks at most 32 distinct expressions. Empty means none passed. This finite numerical check

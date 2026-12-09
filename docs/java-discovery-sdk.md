@@ -221,6 +221,31 @@ geplanten ab, berücksichtigt `assess(beobachteterWert, tatsaechlicheSchranke)` 
 
 [Koeffizientenverhältnisse und Validierung](research/coefficient-relations.md) · [Datenvertrag und erstes Benchmarkprotokoll](research/scientific-equation-discovery.md) · [Additive, rationale und periodische Gleichungen mit Benchmarkergebnissen](research/sparse-equation-discovery.md)
 
+### Vorhersagen für einen zulässigen Bereich auswählen
+
+```java
+var result = RegelsucheDiscovery.discoverEquationsWithOptions(x, y, EquationSearchOptions.broadSearch());
+// Ein Eingang zwischen 0 und 4, zulässige Antworten zwischen 0 und 10.
+var bounded = result.selectForBox(new double[] {0}, new double[] {4}, 0, 10);
+// Nur wenn der tatsächliche Einsatzbereich unbekannt ist.
+var estimated = result.selectForExtrapolation(x, y);
+```
+
+`selectForBox` prüft alle Achsen gemeinsam über ihre geschlossenen Intervalle.
+Eine Formel muss in der Intervallrechnung für jede Zwischenoperation endliche
+Werte und am Ende den vorgegebenen Wertebereich liefern. Bleibt das unklar,
+kann die Suche den Bereich bis zu achtmal entlang eines Pfades unterteilen.
+Bei fehlender typisierter Auswertung oder unzureichender Eingrenzung wird die
+Formel übersprungen. Eine leere Auswahl belegt daher keine Singularität.
+
+Bei voneinander abhängigen Eingaben sind häufig nur bestimmte Kombinationen
+zulässig. Dafür kann `selectForDomain` einzelne zulässige Punkte prüfen.
+`selectForExtrapolation` erhält ausschließlich die ursprünglichen Beobachtungen
+und schätzt einen erweiterten Bereich. Die Auswahl kann ungültige Stellen übersehen.
+Alle drei Aufrufe lassen die Rangliste unverändert. Eine bestandene Prüfung sagt
+nichts über die Genauigkeit an neuen Messpunkten aus.
+[Vergleich mit der bisherigen Auswahl](research/guarded-formula-domains/README.md)
+
 ### Vorhersage und einfaches Gesetz am selben Messpunkt vergleichen
 
 Der Aufruf gibt den regulären Validierungsgewinner und die einfachere, auf beiden Validierungsgruppen verträgliche Hypothese zurück. Der reguläre Rang berücksichtigt den Vorhersagefehler und einen Komplexitätszuschlag. Die einfache Alternative verwendet den gepaarten Ein-Standardfehler-Vergleich. Beide Angaben beschreiben empirische Modelle. Eine exakte Gesetzesidentität erfordert einen separaten Nachweis.
