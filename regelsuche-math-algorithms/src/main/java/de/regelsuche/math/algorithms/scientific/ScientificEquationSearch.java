@@ -96,6 +96,8 @@ public final class ScientificEquationSearch {
                                                          EquationSearchOptions options, EquationModel source) {
         int features = validateMeasurements(measurements, targets, seriesIds, options);
         var diagnostics = new SearchDiagnostics(options.structures().contains(EquationSearchOptions.Structure.SEARCH_DIAGNOSTICS));
+        var control = options.structures().contains(EquationSearchOptions.Structure.MULTI_COORDINATE_LAWS)
+                ? new SearchControl(options.adaptiveSearch().orElseGet(EquationSearchBudget::standard)) : null;
         int[] sampled = sampleRows(measurements, targets, seriesIds, features);
         int sampleSize = sampled.length;
         ConditionFrequencySearch.Design experiment = null;
@@ -147,6 +149,7 @@ public final class ScientificEquationSearch {
         addResidualCandidates(source, options, fitX, fitY, candidates);
         candidates.addAll(robust);
         // Holdout decisions must not seed another round of hypothesis generation.
+        var generationEvidence = new ArrayList<>(candidates);
         candidates.addAll(validatedRational);
         var observed = new ArrayList<EquationModel>();
         if (structures.contains(EquationSearchOptions.Structure.EXACT_OBSERVED_POLYNOMIALS)) {
@@ -168,7 +171,10 @@ public final class ScientificEquationSearch {
             ranked = expanded;
         }
         var extra = coordinateAdditions(structures, fitX, fitY, validatedRational, acceptRational, diagnostics);
-        var termination = EquationSearchDiagnostics.Termination.COMPLETED;
+        // Rational alternatives have already inspected validation folds. They cannot decide
+        // whether another generator runs or seed its numerical parameters.
+        extra.stream().filter(model -> !unrestricted.containsKey(model)).forEach(generationEvidence::add);
+        var termination = addAdaptiveCandidates(extra, generationEvidence, fitX, fitY, options, control, diagnostics);
         addStableCandidates(candidates, extra, fitX, fitY, structures, diagnostics);
         if (!extra.isEmpty()) {
             var additions = rankWithDiagnostics(extra, x, y, folds, diagnostics, "additional_validation");
@@ -197,6 +203,21 @@ public final class ScientificEquationSearch {
                 ModelValidation.compareCoefficients(ranked, unrestricted, x, y, folds[1], folds[2]),
                 evidence.path(), evidence.alternatives(), simple, evidence.observed(), extrapolation,
                 diagnostics.snapshot(termination));
+    }
+
+    /** Appends the adaptive candidates and retains the shared controller's termination status. */
+    private static EquationSearchDiagnostics.Termination addAdaptiveCandidates(
+            List<EquationModel> extra, List<EquationModel> generationEvidence,
+            double[][] fitX, double[] fitY, EquationSearchOptions options,
+            SearchControl control, SearchDiagnostics diagnostics) {
+        var termination = EquationSearchDiagnostics.Termination.COMPLETED;
+        if (control != null) {
+            var adaptive = AdaptiveCoordinateSearch.fit(generationEvidence, fitX, fitY,
+                    options.adaptiveSearch().isPresent(), control, diagnostics);
+            extra.addAll(adaptive.models());
+            termination = adaptive.termination();
+        }
+        return termination;
     }
 
     /** Appends stable alternatives after the preceding candidate generators have completed. */

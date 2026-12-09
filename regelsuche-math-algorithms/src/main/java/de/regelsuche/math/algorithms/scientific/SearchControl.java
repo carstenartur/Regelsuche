@@ -34,12 +34,18 @@ final class SearchControl {
     }
 
     boolean tryRefit() {
+        if (!canStartRefits(1)) return false;
+        refits++;
+        return true;
+    }
+
+    /** Check a complete pilot without consuming its individual, subsequently counted fits. */
+    boolean canStartRefits(int needed) {
         if (stopped()) return false;
-        if (refits == budget.maxRefits()) {
+        if (needed > remainingRefits()) {
             termination = EquationSearchDiagnostics.Termination.REFIT_LIMIT;
             return false;
         }
-        refits++;
         return true;
     }
 

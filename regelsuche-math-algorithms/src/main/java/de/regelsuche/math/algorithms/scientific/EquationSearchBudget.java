@@ -5,7 +5,8 @@ package de.regelsuche.math.algorithms.scientific;
  * The deadline counts from search entry, including the time spent generating that portfolio;
  * the ordinary portfolio still completes when it exceeds a very small allowance.
  * Time checks are cooperative; a running numerical operation finishes before the next check.
- * Refits are counted across all progressive levels. Zero time or refits disables additional work.
+ * Refits count candidate refinement starts and priority regressions across all progressive levels,
+ * not individual linear solves inside screening or refinement. Zero time or refits disables additional work.
  */
 public record EquationSearchBudget(long maxMillis, int maxRefits, int maxCoordinates, int maxLevels) {
     public EquationSearchBudget {

@@ -26,6 +26,41 @@ class EquationSearchDiagnosticsIntegrationTest {
         assertTrue(shared.rejections().getOrDefault(EquationSearchDiagnostics.Rejection.NONFINITE_SCREEN, 0L) > 0);
     }
 
+    @Test void zeroOptionalBudgetReturnsTheCompletedOrdinaryPortfolio() {
+        var data = observations();
+        var options = EquationSearchOptions.standard().withSharedSubexpressions();
+        var ordinary = ScientificEquationSearch.discoverWithOptions(data.x(), data.y(), options);
+        var bounded = ScientificEquationSearch.discoverWithOptions(data.x(), data.y(),
+                options.withAdaptiveSearch(new EquationSearchBudget(0, 0, 32, 1)));
+        assertEquals(expressions(ordinary), expressions(bounded));
+        assertEquals(EquationSearchDiagnostics.Termination.TIME_LIMIT, bounded.diagnostics().termination());
+    }
+
+    @Test void interruptionPreservesTheOrdinaryPortfolioAndTheInterruptFlag() {
+        var data = observations();
+        var options = EquationSearchOptions.standard().withSharedSubexpressions();
+        var ordinary = ScientificEquationSearch.discoverWithOptions(data.x(), data.y(), options);
+        try {
+            Thread.currentThread().interrupt();
+            var cancelled = ScientificEquationSearch.discoverWithOptions(data.x(), data.y(),
+                    options.withAdaptiveSearch(EquationSearchBudget.standard()));
+            assertEquals(expressions(ordinary), expressions(cancelled));
+            assertEquals(EquationSearchDiagnostics.Termination.CANCELLED, cancelled.diagnostics().termination());
+            assertTrue(Thread.currentThread().isInterrupted());
+        } finally {
+            Thread.interrupted();
+        }
+    }
+
+    @Test void budgetSurvivesAllExistingOptionCopies() {
+        var budget = new EquationSearchBudget(13, 17, 43, 2);
+        var options = EquationSearchOptions.standard().withAdaptiveSearch(budget).withOutputPowers()
+                .withOuterFunctions().withSignalDiagnostics().withDynamicSignalDiagnostics()
+                .withForwardSearch().withSharedSubexpressions().withSeparableConstraints()
+                .withTransferSources(List.of()).withRoundedRationalLaws(1e-8).withStableFormulaCandidates();
+        assertEquals(budget, options.adaptiveSearch().orElseThrow());
+    }
+
     private static List<String> expressions(EquationSearchResult result) {
         return result.ranked().stream().map(r -> r.model().expression()).toList();
     }
