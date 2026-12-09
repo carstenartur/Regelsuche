@@ -21,7 +21,7 @@ def run(script, *args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('author_data', type=Path)
-    parser.add_argument('--profile', choices=('joint', 'recombined', 'expanded', 'expanded-stable', 'projected', 'decimal', 'nested'), default='joint')
+    parser.add_argument('--profile', choices=('joint', 'recombined', 'expanded', 'expanded-stable', 'projected', 'decimal', 'nested', 'inner', 'shared'), default='joint')
     parser.add_argument('panel', type=Path, help='output of the frozen prepare.py command')
     parser.add_argument('output', type=Path, help='new directory')
     args = parser.parse_args()

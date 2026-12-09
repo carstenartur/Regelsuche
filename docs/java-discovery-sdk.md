@@ -223,7 +223,7 @@ geplanten ab, berücksichtigt `assess(beobachteterWert, tatsaechlicheSchranke)` 
 
 ### Vorhersage und einfaches Gesetz am selben Messpunkt vergleichen
 
-Der Aufruf gibt den regulären Validierungsgewinner und die einfachere, auf beiden Validierungsgruppen verträgliche Hypothese zurück. Der reguläre Rang berücksichtigt den Vorhersagefehler und einen Komplexitätszuschlag. Die einfache Alternative verwendet den gepaarten Ein-Standardfehler-Vergleich. Beide Angaben beschreiben empirische Modelle. Eine exakte Gesetzesidentität erfordert einen separaten Nachweis.
+Der Aufruf gibt den regulären Validierungsgewinner und die einfachere, auf beiden Validierungsgruppen verträgliche Hypothese zurück. Der reguläre Rang berücksichtigt den Vorhersagefehler und einen Komplexitätszuschlag. Die einfache Alternative muss den gepaarten Ein-Standardfehler-Vergleich bestehen. Außerdem darf ihr mittlerer quadratischer Fehler in jeder Gruppe höchstens doppelt so groß sein wie der des Erstplatzierten, abgesehen von Rundungstoleranzen. Die Grenze verhindert, dass ein einzelner großer Fehler den eigenen Vergleichsmaßstab beliebig aufweitet. Die statistischen Angaben in `coefficientComparisons()` bleiben davon unabhängig. [Kontrollversuche und Grenzen der Auswahl](research/parsimonious-selection/README.md) Beide Angaben beschreiben empirische Modelle. Eine exakte Gesetzesidentität erfordert einen separaten Nachweis.
 
 ```java
 var paar = result.comparePredictionAndLaw(feasibleInputs, 0.02);
@@ -423,6 +423,21 @@ double vorhersage = auswertung.applyAsDouble(neueMessung);
 ```
 
 [Suchraum, Grenzen und externer Vergleich](research/composed-coordinate-laws.md)
+
+### Gemeinsame Teilausdrücke schon bei der Suche verwenden
+
+Mit `withSharedSubexpressions()` kann die Suche denselben Zwischenausdruck an mehreren Stellen der Formel einsetzen. Beispielsweise kommt in $y=a z\cos(z)+b\sqrt{u}+d$ der Ausdruck $z=\log(u)+v$ als Faktor und als Argument des Kosinus vor. Dem SDK genügen die Messspalten und die Zielwerte.
+
+```java
+var optionen = EquationSearchOptions.standard().withSharedSubexpressions();
+var ergebnis = RegelsucheDiscovery.discoverEquationsWithOptions(eingaenge, zielwerte, optionen);
+var auswahl = ergebnis.parsimonious().or(ergebnis::best);
+var plan = auswahl.map(treffer -> RegelsucheDiscovery.prepareEquation(treffer.model()));
+```
+
+Die Option ist standardmäßig ausgeschaltet. Sie ergänzt die Kandidatenliste und behält die normale Auswahl bei. Die Suche benötigt mindestens 36 Zeilen im Anpassungsteil der Daten und unterstützt bis zu acht Eingabespalten. Sie zielt auf nahezu exakte Beziehungen. Die ausgegebene Formel arbeitet mit den ursprünglichen Spalten. Beim Auswerten kann ein vorbereiteter Plan mehrfach benötigte Ergebnisse wiederverwenden.
+
+[Messwerte, Laufzeiten und Grenzen der Suche](research/shared-subexpressions/README.md)
 
 ### Eine entdeckte Formel mit neuen Messungen verfeinern
 
