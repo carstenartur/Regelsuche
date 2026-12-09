@@ -377,6 +377,21 @@ double vorhersage = auswertung.applyAsDouble(neueMessung);
 
 [Suchraum, Grenzen und externer Vergleich](research/composed-coordinate-laws.md)
 
+### Gemeinsame Teilausdrücke schon bei der Suche verwenden
+
+Mit `withSharedSubexpressions()` kann die Suche denselben Zwischenausdruck an mehreren Stellen der Formel einsetzen. Beispielsweise kommt in $y=a z\cos(z)+b\sqrt{u}+d$ der Ausdruck $z=\log(u)+v$ als Faktor und als Argument des Kosinus vor. Dem SDK genügen die Messspalten und die Zielwerte.
+
+```java
+var optionen = EquationSearchOptions.standard().withSharedSubexpressions();
+var ergebnis = RegelsucheDiscovery.discoverEquationsWithOptions(eingaenge, zielwerte, optionen);
+var auswahl = ergebnis.parsimonious().or(ergebnis::best);
+var plan = auswahl.map(treffer -> RegelsucheDiscovery.prepareEquation(treffer.model()));
+```
+
+Die Option ist standardmäßig ausgeschaltet. Sie ergänzt die Kandidatenliste und behält die normale Auswahl bei. Die Suche benötigt mindestens 36 Zeilen im Anpassungsteil der Daten und unterstützt bis zu acht Eingabespalten. Sie zielt auf nahezu exakte Beziehungen. Die ausgegebene Formel arbeitet mit den ursprünglichen Spalten. Beim Auswerten kann ein vorbereiteter Plan mehrfach benötigte Ergebnisse wiederverwenden.
+
+[Messwerte, Laufzeiten und Grenzen der Suche](research/shared-subexpressions/README.md)
+
 ### Eine entdeckte Formel mit neuen Messungen verfeinern
 
 Ein früheres Discovery-Ergebnis lässt sich auch als Ganzes weitergeben. Die Kombination `options.withPrior(frueheresErgebnis).withResidualRefinement()` erprobt seinen früheren Gewinner als Ausgangspunkt für eine Korrektur. Auf den neuen Trainingsdaten konkurriert diese mit den frisch gefundenen Formeln. Der [Transfervergleich](research/learned-residual-transfer/README.md) erfasst den Aufwand für den Erwerb und die spätere Anpassung getrennt.

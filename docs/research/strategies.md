@@ -69,6 +69,16 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - [`InnerCoordinateSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/InnerCoordinateSearchTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/InnerCoordinateSearchTest.java | class InnerCoordinateSearchTest { -->
 - [`InnerFactorSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/InnerFactorSearchTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/InnerFactorSearchTest.java | class InnerFactorSearchTest { -->
 
+## Gemeinsame Teilausdrücke bei der Formelsuche wiederverwenden
+
+- **Hypothese.** Ein Zwischenausdruck kann als Faktor, Funktionsargument oder Teil eines Nenners wichtig sein, auch wenn er allein die Messwerte schlecht erklärt.
+- **Umsetzungsstand.** Mit `withSharedSubexpressions()` prüft der mathematische Kern mehrere Verwendungen eines Ausdrucks gemeinsam. Er verwirft fast vollständig gegeneinander aufgehobene Terme und prüft die verbleibenden Formeln auf allen Anpassungszeilen. Die Modellwahl bleibt unverändert.
+- **Befund.** Auf 192 neuen öffentlichen ERBench-Ziehungen steigt die Zahl der Fälle mit einer passenden Formel von 84 auf 91, die Zahl der numerisch richtigen Auswahlen von 80 auf 87 und die symbolische Wertung von 36 auf 39. Die sieben zusätzlichen numerischen Treffer stammen aus fünf Familien der zweiten Stichprobe. [Vergleich und Prüfdaten](shared-subexpressions/README.md)
+- **Folgerung.** Die Erweiterung bleibt bei 22,4 % mehr Zeit für Anpassung und Export zuschaltbar. In 101 Fällen fehlt weiterhin eine passende Formel. In vier weiteren Fällen gelangt sie nicht auf den ersten Platz der Auswahl.
+
+- [`SharedCoordinateSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SharedCoordinateSearch.java#L28) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SharedCoordinateSearch.java | final class SharedCoordinateSearch { -->
+- [`SharedCoordinateSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SharedCoordinateSearchTest.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SharedCoordinateSearchTest.java | class SharedCoordinateSearchTest { -->
+
 ## Asymptotische Koeffizienten aus der Zählformel
 
 - **Hypothese.** Bei fester Zeilenzahl kann die Determinantenformel für verschobene Streifen höhere asymptotische Koeffizienten liefern und einen gefundenen Rekurrenzoperator unabhängig prüfen.
