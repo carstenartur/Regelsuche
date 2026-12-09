@@ -139,3 +139,9 @@ def test_refit_protocols_keep_new_inputs_separate_and_compare_the_same_folds():
         assert {compare.BASELINE, "robust/cv", STABLE, "sklearn_linear"} <= set(methods)
         assert budget == 45
     assert set(compare.REFERENCES) <= set(PROTOCOLS["stable-fresh"][2])
+    names, seeds, methods, budget, _ = PROTOCOLS["stable-pairs90"]
+    assert names == compare.INPUTS and seeds == compare.SEEDS
+    assert methods == (STABLE, "pysr") and budget == 90
+    names, seeds, methods, budget, _ = PROTOCOLS["stable-panel"]
+    assert names == compare.INPUTS and seeds == compare.SEEDS
+    assert methods == ("robust/cv", STABLE, "sklearn_linear") and budget == 45

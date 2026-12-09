@@ -133,7 +133,7 @@ class RepeatedEquationValidationTest {
         java.util.function.BiFunction<double[][], double[], EquationSearchResult> discover = (a, b) -> {
             fits.add(a.length);
             return ranking(1, new EquationModel("quadratic", "refit", 2,
-                    row -> a.length == x.length && row[0] < 0 ? 1e6 : row[0] * row[0]));
+                    row -> a.length == x.length && row[0] > 14 ? 1e6 : row[0] * row[0]));
         };
         var original = RepeatedEquationValidation.fit(x, y, true, discover);
         assertEquals("bounded", original.winner());
@@ -162,16 +162,34 @@ class RepeatedEquationValidationTest {
 
     @Test
     void everyTiedBoundaryNeedsAFiniteRefitAndStrictMajoritySupport() {
-        double[][] x = {{0, 0, 2}, {0, 1, 2}, {2, 0, 2}};
+        double[][] x = {{2, 0, 2}, {2, 1, 2}, {4, 0, 2}};
         double[] y = {0, 0, 1};
         var zero = constant(0);
         var spike = new EquationModel("spike", "edge", 1,
-                row -> row[0] == -1 && row[1] == 1 ? 2 : 0);
+                row -> row[0] == 1 && row[1] == 1 ? 2 : 0);
         var bad = constant(Double.NaN);
         assertFalse(RefitStability.accepts(x, y, spike, List.of(zero, zero, zero, spike, spike, spike)));
         assertTrue(RefitStability.accepts(x, y, spike, List.of(zero, bad, spike, spike, spike, spike)));
         assertFalse(RefitStability.accepts(x, y, bad, List.of(zero, zero, zero, zero, zero, zero)));
-        assertArrayEquals(new double[] {0, 1, 2}, x[1]);
+        assertArrayEquals(new double[] {2, 1, 2}, x[1]);
+    }
+
+    @Test
+    void probesRespectOneSidedFeaturesButStillTestTheirOutwardEdges() {
+        double[][] x = {{1, -1, 0, -2}, {100, -100, 4, 2}};
+        double[] y = {0, 1};
+        var probes = new ArrayList<double[]>();
+        var recorder = new EquationModel("domain", "domain", 1, row -> {
+            probes.add(row.clone());
+            return Math.log(row[0]) + Math.log(-row[1]) + Math.sqrt(row[2]);
+        });
+        assertTrue(RefitStability.accepts(x, y, recorder, List.of(recorder)));
+        assertTrue(probes.stream().anyMatch(a -> a[0] == 0.5));
+        assertTrue(probes.stream().anyMatch(a -> a[1] == -0.5));
+        assertTrue(probes.stream().anyMatch(a -> a[0] == 149.5));
+        assertTrue(probes.stream().anyMatch(a -> a[1] == -149.5));
+        assertTrue(probes.stream().anyMatch(a -> a[3] == -4));
+        assertTrue(probes.stream().anyMatch(a -> a[3] == 4));
     }
 
     private static double[][] inputs(int n) {

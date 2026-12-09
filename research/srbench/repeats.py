@@ -17,8 +17,10 @@ VINEYARD_CONTROLS = (BASELINE, "robust/parsimonious", PRIMARY, "robust/linear_gu
 MATCHED = (BASELINE, PRIMARY, "sklearn_linear")
 STABLE = "robust/cv_stable"
 STABILITY_ARMS = (BASELINE, "robust/cv", STABLE)
-STRESS = dict(margin=0.5, target_spans=1, minimum_support=4, probes="observed_and_axis_extrema")
+STRESS = dict(sign_preserving=True, margin=0.5, target_spans=1, minimum_support=4, probes="observed_and_axis_extrema")
 PROTOCOLS = {
+    "stable-panel": (DATA | FRESH, SEEDS, ("robust/cv", STABLE, "sklearn_linear"), BUDGET, 4),
+    "stable-pairs90": (DATA | FRESH, SEEDS, (STABLE, "pysr"), 90, 3),
     "stable-vineyard": ({NAME: CAVA[NAME]}, tuple(range(20)), STABILITY_ARMS + ("sklearn_linear",), BUDGET, 4),
     "stable45": (DATA, SEEDS, STABILITY_ARMS + ("sklearn_linear", "pysr"), BUDGET, 3),
     "stable-fresh": (FRESH, SEEDS, STABILITY_ARMS + REFERENCES, BUDGET, 3),

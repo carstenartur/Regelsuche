@@ -29,7 +29,13 @@ final class RefitStability {
             for (double[] row : x) {
                 if (row[j] != low && row[j] != high) continue;
                 double[] probe = row.clone();
-                probe[j] += row[j] == low ? -margin : margin;
+                // On one-sided data, approach zero by at most half the distance.
+                // A synthetic sign change can invalidate a legitimate logarithm or root.
+                if (row[j] == low) {
+                    probe[j] = low >= 0 ? Math.max(low * 0.5, low - margin) : low - margin;
+                } else {
+                    probe[j] = high <= 0 ? Math.min(high * 0.5, high + margin) : high + margin;
+                }
                 if (!Double.isFinite(probe[j]) || !supported(probe, refit, folds, tolerance)) return false;
             }
         }

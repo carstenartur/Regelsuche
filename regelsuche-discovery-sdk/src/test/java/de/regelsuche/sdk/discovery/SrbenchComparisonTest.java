@@ -21,7 +21,7 @@ class SrbenchComparisonTest {
         var suite = System.getenv().getOrDefault("SRBENCH_SUITE", "full");
         boolean repeat = switch (suite) {
             case "vineyard", "pmlb90", "cv45", "cv-vineyard", "cv-pmlb90",
-                 "stable-vineyard", "stable45", "stable-fresh" -> true;
+                 "stable-vineyard", "stable45", "stable-fresh", "stable-pairs90", "stable-panel" -> true;
             case "smoke", "full" -> false;
             default -> throw new IllegalArgumentException("Unknown SRBENCH_SUITE " + suite);
         };
@@ -36,7 +36,7 @@ class SrbenchComparisonTest {
         if (!Boolean.getBoolean("srbench.auditOnly")) {
             var project = env.get("PYTHON_JULIAPKG_PROJECT");
             boolean usesPySr = suite.equals("full") || suite.endsWith("pmlb90")
-                    || suite.equals("stable45") || suite.equals("stable-fresh");
+                    || suite.equals("stable45") || suite.equals("stable-fresh") || suite.equals("stable-pairs90");
             if (project != null && usesPySr) {
                 assertEquals(-1L, Files.mismatch(adapter.resolve("julia/Manifest.toml"),
                         root.resolve(project).resolve("Manifest.toml")), "Unexpected Julia manifest");

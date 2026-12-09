@@ -86,7 +86,7 @@ def validate(output, cache):
                   f"Unknown status {key}")
             check("r2" not in row and "mae" not in row, f"Scored failure {key}")
     check(not expected, f"{len(expected)} missing runs")
-    if STABLE in methods:
+    if STABLE in methods and "robust/cv" in methods:
         index = {(r["dataset"], r["seed"], r["method"]): r for r in rows}
         for name, seed in itertools.product(names, seeds):
             control = index[name, seed, "robust/cv"]
