@@ -54,6 +54,18 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - [`SilverboxStudyTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/SilverboxStudyTest.java#L20) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/SilverboxStudyTest.java | class SilverboxStudyTest { -->
 - [`OscillatorStudyTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/OscillatorStudyTest.java#L21) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/OscillatorStudyTest.java | class OscillatorStudyTest { -->
 
+## Messausreißer beim Anpassen von Formelkandidaten schwächer gewichten
+
+- **Hypothese.** Der spektrale Rauschpegel der Restfehler kann die Schwelle für eine robuste Gewichtung besser bestimmen als die mediane absolute Abweichung (MAD).
+- **Umsetzungsstand.** Die optionale Huber-Anpassung verwendet nur die Anpassungsdaten. Bei hinreichend dichtem Zeitraster und breitbandigem Spektrum schätzt sie die Streuung per FFT. Sonst verwendet sie MAD. Die unabhängigen Prüfgruppen behalten ihre bisherigen Fehlermaße.
+- **Befund.** Beide robusten Verfahren verbessern alle 72 Anpassungen mit starken Ausreißern und vorgegebenen Termen. Bei weißem Rauschen sinkt der mediane relative Fehler der Streuungsschätzung von 6,51 % auf 5,21 %. Die FFT verbessert die Vorhersage gegenüber MAD in 62 von 120 Anwendungen und verschlechtert sie in 58. [Prüfdaten und Reproduktion](robust-spectral-fitting/README.md)
+- **Folgerung.** Die robuste Anpassung bleibt wählbar. Bei einem echten kurzen Impuls verschlechtern sich alle 24 Anpassungen mit vorgegebenen Termen. Geringes Gewicht ist kein Nachweis eines Messfehlers.
+
+- [`RobustEquationFit.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RobustEquationFit.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RobustEquationFit.java | public final class RobustEquationFit { -->
+- [`SpectralNoise.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SpectralNoise.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SpectralNoise.java | public final class SpectralNoise { -->
+- [`RobustCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RobustCandidates.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RobustCandidates.java | final class RobustCandidates { -->
+- [`RobustEquationFitTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RobustEquationFitTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RobustEquationFitTest.java | class RobustEquationFitTest { -->
+
 ## Einfache Konstanten in gefundenen Formeln
 
 - **Hypothese.** Ein geschätzter Parameter nahe einem einfachen Bruch kann eine kürzere Gesetzesform ergeben, wenn die Messungen beide Varianten zulassen.
@@ -1742,7 +1754,7 @@ Der [Replay-Vergleich](franel-binomial-powers.md#aufwand-der-zertifikatsprüfung
 - **Gemessene Auswertung.** Bei Breite 1.024 berechnet der bereits bewiesene Operator den vollständigen Zählwert mit acht Zeilen in 49,813 ms und mit neun Zeilen in 175,365 ms. Die direkte modulare Zählung mit Rekonstruktion derselben Ganzzahlen braucht 2.410,826 bzw. 3.935,344 ms. Bei neun Zeilen und Breite 32 gewinnt die direkte Rechnung. Alle Werte sind Mediane der CPU-Zeit einschließlich der jeweiligen Vorbereitung. [Versuchsaufbau und alle acht Fälle](../forschungsnotizen/verschobene-streifen/README.md)
 
 - [`IntegerPartitions.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/combinatorics/IntegerPartitions.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/combinatorics/IntegerPartitions.java | public static BigInteger countIntoOddParts(int total) { -->
-- [`RegelsucheDiscovery.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java#L48) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java | public static BigInteger minimumShiftedStripWidthRecurrenceOrder(int rows) { -->
+- [`RegelsucheDiscovery.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java#L50) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java | public static BigInteger minimumShiftedStripWidthRecurrenceOrder(int rows) { -->
 
 ## Folgen und Formelfamilien mit OEIS und DLMF vergleichen
 

@@ -128,6 +128,8 @@ public final class ScientificEquationSearch {
         }
         var structures = options.structures();
         addStructuralCandidates(fitX, fitY, structures, candidates);
+        var robust = structures.contains(EquationSearchOptions.Structure.ROBUST_FITTING)
+                ? RobustCandidates.fit(fitX, fitY, candidates) : List.<EquationModel>of();
         var validatedRational = new ArrayList<EquationModel>();
         if (structures.contains(EquationSearchOptions.Structure.JOINT_COORDINATE_PAIRS)) {
             candidates.addAll(ComposedCoordinateSearch.fit(fitX, fitY, true, (free, candidate) -> {
@@ -139,6 +141,7 @@ public final class ScientificEquationSearch {
             }));
         }
         addResidualCandidates(source, options, fitX, fitY, candidates);
+        candidates.addAll(robust);
         // Holdout decisions must not seed another round of hypothesis generation.
         candidates.addAll(validatedRational);
         var observed = new ArrayList<EquationModel>();

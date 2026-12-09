@@ -289,6 +289,38 @@ Die innere Summe verwendet einen einzelnen Vorwärtspfad mit dem konfigurierten 
 und Anpassungsziel. Ohne weitere Konfiguration gelten zehn Glieder und `1e-12`.
 [Messwerte auf unabhängigen Punkten und LLM-SRBench](research/scientific-equation-coverage.md)
 
+### Einzelne Messausreißer beim Fitten schwächer gewichten
+
+Bei vereinzelten Messfehlern kann die Suche zusätzliche robuste Kandidaten erzeugen.
+Bei bekannten Termen liefert ein direkter Fit auch das Gewicht jedes Messwerts in der ursprünglichen Reihenfolge.
+
+```java
+var options = EquationSearchOptions.standard().withRobustFitting();
+var search = RegelsucheDiscovery.discoverEquationsWithOptions(x, y, options);
+
+var t = ScientificFormula.input(0);
+var fit = RegelsucheDiscovery.fitRobustEquation(x, y, 0, List.of(t, t.multiply(t)));
+fit.ifPresent(r -> System.out.println(r.source() + " sigma=" + r.sigma()
+        + " first weight=" + r.weights()[0]));
+```
+
+Der direkte Fit ergänzt einen konstanten Term. Er braucht mindestens acht Beobachtungen
+und mindestens doppelt so viele Zeilen wie Koeffizienten. Bis zu 32 Terme sind möglich.
+Das dritte Argument gibt die Spalte der Zeitachse an. Mit `-1` verwendet der Fit allein
+die mediane absolute Abweichung (MAD). Bei einer geeigneten Achse prüft er ab 64 Messungen
+auch die FFT der Restfehler. `EXACT` bedeutet hier Restfehler in Rundungsgröße.
+Das Verfahren gewichtet Abweichungen oberhalb von 1,345 geschätzten Standardabweichungen
+schwächer und löst die gewichtete Ausgleichsrechnung bis zu 30-mal neu.
+
+Die freie Suche ergänzt pro variabler Achse Polynome bis Grad drei, gemeinsame lineare
+Modelle und paarweise Wechselwirkungen. Sie berücksichtigt bis zu acht variable Achsen.
+Bei aktivierter Signalanalyse passt sie auch Amplituden bei schon erkannten Frequenzen neu an.
+Für mehrspaltige Eingaben verwendet die Suche MAD. Beide Validierungsgruppen und die
+ursprünglichen Kandidaten bleiben erhalten.
+
+Ein echtes kurzes Ereignis kann ebenfalls ein kleines Gewicht erhalten. Die
+[Vergleichsversuche](research/robust-spectral-fitting/README.md) zeigen auch diesen Fehlerfall.
+
 ### Wachstum und periodische Komponenten untersuchen
 
 Mit `withSignalDiagnostics()` prüft der mathematische Kern auf den Anpassungsdaten
