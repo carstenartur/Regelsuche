@@ -36,6 +36,8 @@ Die [Koeffizienten und Rohwerte](official.tsv) beziehen sich auf Volt.
 [Originaler Split und Testauswerter](https://github.com/MaartenSchoukens/nonlinear_benchmarks/tree/f9fb3883086870a27b31917ccde1f78c95d53cb2) ·
 [Vergleichswerte](https://doi.org/10.1017/dce.2026.10067)
 
+Die [Unterlagen für das Ergebnisformular](submission.md) enthalten die englische Methodenbeschreibung und einen Lauf, der die Java-Modelle neu anpasst und die drei Fehlermaße mit dem Python-Paket des Veranstalters berechnet.
+
 ## Simulierter Resonanzversuch
 
 Ein eigener Versuch prüft Hysterese, harmonische Projektion und aktive

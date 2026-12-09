@@ -51,9 +51,9 @@ class ArchitectureBoundariesTest {
     }
 
     @Test
-    void dockerfileCopiesEveryGradleModule() throws IOException {
+    void walkthroughDockerfileCopiesEveryGradleModule() throws IOException {
         String settings = Files.readString(REPO_ROOT.resolve("settings.gradle"));
-        String dockerfile = Files.readString(REPO_ROOT.resolve("Dockerfile"));
+        String dockerfile = Files.readString(REPO_ROOT.resolve("Dockerfile.walkthrough"));
         for (String module : settingsGradleModules(settings)) {
             assertTrue(dockerfile.contains("COPY " + module + "/build.gradle ./" + module + "/build.gradle"),
                 () -> "Dockerfile must copy build.gradle for :" + module);

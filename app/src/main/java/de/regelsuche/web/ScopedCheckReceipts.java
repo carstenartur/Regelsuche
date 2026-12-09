@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import de.regelsuche.discovery.domain.DiscoveryDomain.CounterexampleStatus;
 import de.regelsuche.discovery.domain.DomainExportWorkspace;
 import de.regelsuche.discovery.domain.DomainExportWorkspaceRepository;
+import de.regelsuche.discovery.domain.DomainSnapshotAssessment;
 import de.regelsuche.discovery.domain.SourceBoundReceiptFiles;
 import de.regelsuche.discovery.domain.ScopedLogicWorkspaceCheck;
 import de.regelsuche.discovery.domain.ScopedLogicDiscoveryDomain.Certificate;
@@ -68,6 +69,10 @@ final class ScopedCheckReceipts {
                     || !report.path("retainedWitness").asText().equals(bound.retainedWitness().name()))
                 throw new IllegalStateException("scoped receipt differs from its bound candidate");
             checkRecordedProof(report.path("proof"), bound.counterexample().status());
+            // Historical v1 receipts predate the optional common assessment.
+            if (report.has("assessment") && !DomainSnapshotAssessment.matchesRetainedScopedCheck(workspace, bound, report)) {
+                throw new IllegalStateException("scoped assessment differs from the verified candidate observation");
+            }
         } catch (IllegalArgumentException invalid) {
             throw new IllegalStateException("invalid retained scoped candidate", invalid);
         }

@@ -115,6 +115,27 @@ class ScopedLogicWorkspaceTest {
         assertEquals(SolverIr.sha256("fresh kernel"), proof.certificate().kernelHash());
         assertEquals(SolverIr.sha256("fresh rebuild"), proof.certificate().rebuildHash());
         assertFalse(source.certificate().rendered().contains(proof.certificate().kernelHash()));
+        var checkedAssessment = DomainSnapshotAssessment.assess(workspace, checked);
+        var assessment = json.readTree(checkedAssessment.toCanonicalJson());
+        var candidate = assessment.required("scopedCandidateCheck");
+        assertEquals(checked.source().candidateHash(), candidate.required("candidateHash").textValue());
+        assertEquals(checked.source().stateHash(), candidate.required("stateHash").textValue());
+        assertEquals(checked.proposal().hash(), candidate.required("proposalHash").textValue());
+        assertEquals(checked.proposal().obligation().contentHash(), candidate.required("obligationHash").textValue());
+        assertEquals(json.valueToTree(checked.counterexample()), candidate.required("counterexample"));
+        assertEquals("CONFIRMED", candidate.at("/receiver/status").textValue());
+        assertEquals(proof.certificate().kernelHash(), candidate.at("/receiver/kernelHash").textValue());
+        assertEquals(proof.certificate().rebuildHash(), candidate.at("/receiver/rebuildHash").textValue());
+        assertEquals("REPLAY_NOT_CONFIGURED", assessment.required("replayStatus").textValue());
+        for (String gate : List.of("release", "promotion", "publicEvidence"))
+            assertEquals("BLOCKED", assessment.at("/" + gate + "/status").textValue());
+        assertFalse(json.readTree(DomainSnapshotAssessment.assess(workspace).toCanonicalJson()).has("scopedCandidateCheck"));
+        var sourceOnlyStore = new DomainSnapshotAssessmentRepository(directory.resolve("retained-sources"));
+        var wrongStore = assertThrows(IllegalArgumentException.class, () -> sourceOnlyStore.retain(workspace, checkedAssessment));
+        assertTrue(wrongStore.getMessage().contains("with its receiver receipt"));
+        var differentWorkspace = workspace(source());
+        var mismatch = assertThrows(IllegalArgumentException.class, () -> DomainSnapshotAssessment.assess(differentWorkspace, checked));
+        assertTrue(mismatch.getMessage().contains("another workspace"));
         assertFalse(workspace.replaySupported());
     }
 
@@ -188,10 +209,15 @@ class ScopedLogicWorkspaceTest {
 
     @Test void unsupportedReceiverLeavesProofUnevaluatedDespiteRetainedConfirmation() throws Exception {
         var source = untrustedConfirmedSource();
-        var checked = ScopedLogicWorkspaceCheck.check(workspace(source), source.selectedCandidateHash(),
+        var workspace = workspace(source);
+        var checked = ScopedLogicWorkspaceCheck.check(workspace, source.selectedCandidateHash(),
             proposal -> { throw new AssertionError("unsupported obligation cannot reach the proof receiver"); });
         assertEquals(DiscoveryDomain.CounterexampleStatus.UNSUPPORTED, checked.counterexample().status());
         assertTrue(checked.freshProof().isEmpty());
+        var observation = json.readTree(DomainSnapshotAssessment.assess(workspace, checked).toCanonicalJson()).required("scopedCandidateCheck");
+        assertEquals("UNSUPPORTED", observation.at("/counterexample/status").asText());
+        assertEquals("NOT_RUN", observation.at("/receiver/status").asText());
+        assertEquals(1, observation.required("receiver").size());
     }
 
     @Test void claimedCounterexampleCannotBecomeAFreshWitness() throws Exception {
@@ -214,12 +240,17 @@ class ScopedLogicWorkspaceTest {
                 return new VerifiedReplay(dag.hash(), ResultStatus.ERROR, "receiver failure control", "", null, "", null);
             }
         };
-        var checked = ScopedLogicWorkspaceCheck.check(workspace(altered), recorded.candidateHash(), receiver);
+        var workspace = workspace(altered);
+        var checked = ScopedLogicWorkspaceCheck.check(workspace, recorded.candidateHash(), receiver);
         assertEquals(ScopedLogicWorkspaceCheck.RetainedWitness.DIFFERS, checked.retainedWitness());
         assertEquals(DiscoveryDomain.CounterexampleStatus.NONE_FOUND, checked.counterexample().status());
         assertTrue(checked.counterexample().witness().isEmpty());
         assertEquals(DiscoveryDomain.EvaluationStatus.INCONCLUSIVE, checked.freshProof().orElseThrow().status());
         assertNull(checked.freshProof().orElseThrow().certificate());
+        var observation = json.readTree(DomainSnapshotAssessment.assess(workspace, checked).toCanonicalJson()).required("scopedCandidateCheck");
+        assertEquals("DIFFERS", observation.required("retainedWitness").asText());
+        assertEquals("INCONCLUSIVE", observation.at("/receiver/status").asText());
+        assertEquals(1, observation.required("receiver").size());
     }
 
     private static ScopedProofExecutor unexpectedReceiver() {

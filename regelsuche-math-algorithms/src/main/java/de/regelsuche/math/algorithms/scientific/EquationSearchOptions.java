@@ -33,7 +33,7 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
     }
 
     /** Additional multivariable structures explored on the same fitting fold as the other candidates. */
-    public enum Structure { COUPLED_TERMS, IMPLICIT_POWER_RELATIONS, FACTORED_RESPONSES, SIMPLE_EXPONENTS, JOINT_FREQUENCIES, CONDITION_FREQUENCY_LAWS, SIMPLE_CONSTANTS, NESTED_ARGUMENTS, RESIDUAL_REFINEMENT, MODULATED_HARMONICS, COMPOSED_COORDINATE_LAWS, JOINT_COORDINATE_PAIRS, EXACT_OBSERVED_POLYNOMIALS, EXACT_MULTIVARIATE_POLYNOMIALS }
+    public enum Structure { COUPLED_TERMS, IMPLICIT_POWER_RELATIONS, FACTORED_RESPONSES, SIMPLE_EXPONENTS, JOINT_FREQUENCIES, CONDITION_FREQUENCY_LAWS, SIMPLE_CONSTANTS, NESTED_ARGUMENTS, RESIDUAL_REFINEMENT, MODULATED_HARMONICS, COMPOSED_COORDINATE_LAWS, JOINT_COORDINATE_PAIRS, EXACT_OBSERVED_POLYNOMIALS, EXACT_MULTIVARIATE_POLYNOMIALS, RECOMBINED_RESPONSES }
 
     public EquationSearchOptions(boolean outputPowers, boolean separableConstraints,
                                  Optional<EquationSearchResult> prior, Optional<ForwardSearch> forwardSearch,
@@ -158,6 +158,11 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
     /** Keeps the greedy portfolio and adds bounded joint pairs, reused coordinates and rational refits. */
     public EquationSearchOptions withJointCoordinatePairs() {
         return withComposedCoordinateLaws().withStructure(Structure.JOINT_COORDINATE_PAIRS);
+    }
+
+    /** Recombines two nonlinear input responses and jointly estimates their rates and linear coefficients. */
+    public EquationSearchOptions withRecombinedResponses() {
+        return withStructure(Structure.RECOMBINED_RESPONSES);
     }
 
     /** Interpolates bounded univariate polynomials from exact observations and checks both existing holdouts. */

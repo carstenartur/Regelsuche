@@ -9,7 +9,7 @@ it cannot change the meaning of existing artifacts or receipts.
 
 | Definitions | Maintenance owner |
 | --- | --- |
-| `Dockerfile`, `Dockerfile.autopilot`, `Dockerfile.comparative-benchmarks`, `Dockerfile.external-polynomial`, `Dockerfile.external-proofs`, `Dockerfile.external-python`, `Dockerfile.native-scalar`, `Dockerfile.proof`, `Dockerfile.release-readiness` | Routine Dependabot Docker updates, with the existing Java-major restriction and exact image-policy review |
+| `Dockerfile`, `Dockerfile.autopilot`, `Dockerfile.comparative-benchmarks`, `Dockerfile.external-polynomial`, `Dockerfile.external-proofs`, `Dockerfile.external-python`, `Dockerfile.native-scalar`, `Dockerfile.proof`, `Dockerfile.release-readiness`, `Dockerfile.walkthrough` | Routine Dependabot Docker updates, with the existing Java-major restriction and exact image-policy review |
 | `Dockerfile.visual-regression` | Routine Docker updates, with the existing Playwright dependency/image equality contract |
 | `Dockerfile.target-free-held-out-reproduction`, `reproduction/Dockerfile.reproduction`, `reproduction/environments/v2/Dockerfile.reproduction`, `reproduction/environments/v3/Dockerfile.reproduction`, `reproduction/environments/v4/Dockerfile.reproduction` | Explicit versioned reproduction-environment migration |
 | `Dockerfile.safe-runtime-qualification` | Explicit versioned public runtime reproduction migration; same pinned base image, separate public qualification authority |
@@ -50,8 +50,7 @@ entries in `config/quality/container-image-policy.json` before qualification.
 Dependabot configuration and the declared Docker inventory. The current contract
 deliberately accepts one root Docker job and six literal exclusions. Additional
 jobs, broader exclusions, dependency allow-lists, redirected targets or disabled
-routine Temurin updates require an explicit ownership review. The nine ordinary
-Dockerfiles remain eligible for maintenance.
+routine Temurin updates require an explicit ownership review. The eleven routine Dockerfiles listed above remain eligible for maintenance.
 
 The contract also preserves the SHA-256 of the two v1 Dockerfiles and three v1
 reproduction schemas as retained at commit

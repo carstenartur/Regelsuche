@@ -24,6 +24,49 @@ public final class DomainSnapshotAssessment {
     public String contentHash() { return contentHash; }
 
     public static DomainSnapshotAssessment assess(DomainExportWorkspace workspace) {
+        return new DomainSnapshotAssessment(assessSource(workspace));
+    }
+
+    /** Adds one receiver-issued candidate observation, without relabelling it as a full snapshot replay. */
+    public static DomainSnapshotAssessment assess(DomainExportWorkspace workspace, ScopedLogicWorkspaceCheck.Result checked) {
+        var inspection = new ScopedLogicWorkspaceCheck.Inspection(checked.source(), checked.proposal(),
+            checked.counterexample(), checked.retainedWitness());
+        var proof = checked.freshProof();
+        var certificate = proof.map(DiscoveryDomain.Evaluation::certificate);
+        return scoped(workspace, inspection, proof.map(value -> value.status().name()).orElse("NOT_RUN"),
+            certificate.map(ScopedLogicDiscoveryDomain.Certificate::kernelHash).orElse(""),
+            certificate.map(ScopedLogicDiscoveryDomain.Certificate::rebuildHash).orElse(""));
+    }
+
+    /** Compares the embedded assessment after the receipt reader verified the original candidate and receiver evidence. */
+    public static boolean matchesRetainedScopedCheck(DomainExportWorkspace workspace,
+            ScopedLogicWorkspaceCheck.Inspection inspection, JsonNode receipt) {
+        var proof = receipt.required("proof");
+        var expected = scoped(workspace, inspection, proof.required("status").asText(),
+            proof.path("kernelHash").asText(""), proof.path("rebuildHash").asText(""));
+        return DomainExportWorkspace.read(expected.toCanonicalJson()).equals(receipt.get("assessment"));
+    }
+
+    private static DomainSnapshotAssessment scoped(DomainExportWorkspace workspace, ScopedLogicWorkspaceCheck.Inspection check,
+            String status, String kernelHash, String rebuildHash) {
+        var source = check.source();
+        if (!workspace.scopedLogicDomain() || !workspace.runId().equals(source.runId())
+                || !workspace.contentHash().equals(source.workspaceHash())
+                || !workspace.evidence().contentHash().equals(source.evidenceHash())
+                || !workspace.evidence().seed().contentHash().equals(source.seedHash())) {
+            throw new IllegalArgumentException("scoped candidate check belongs to another workspace");
+        }
+        var root = assessSource(workspace);
+        var observation = root.putObject("scopedCandidateCheck").put("candidateHash", source.candidateHash())
+            .put("stateHash", source.stateHash()).put("obligationHash", check.proposal().obligation().contentHash())
+            .put("proposalHash", check.proposal().hash()).put("retainedWitness", check.retainedWitness().name());
+        observation.set("counterexample", DomainExportWorkspace.JSON.valueToTree(check.counterexample()));
+        var receiver = observation.putObject("receiver").put("status", status);
+        if (!kernelHash.isEmpty()) receiver.put("kernelHash", kernelHash).put("rebuildHash", rebuildHash);
+        return new DomainSnapshotAssessment(root);
+    }
+
+    private static ObjectNode assessSource(DomainExportWorkspace workspace) {
         Objects.requireNonNull(workspace, "workspace");
         var root = DomainExportWorkspace.JSON.createObjectNode().put("schema", SCHEMA);
         root.set("source", DomainDownstreamValidation.sourceBinding(workspace));
@@ -88,7 +131,7 @@ public final class DomainSnapshotAssessment {
         blockers.add("MISSING_INDEPENDENT_PROMOTION_RECORD");
         gate(root, "publicEvidence").put("status", "BLOCKED").putArray("blockers")
             .add("MISSING_PUBLIC_PROMOTION_RECORD").add("MISSING_EXTERNAL_NOVELTY_DECISION");
-        return new DomainSnapshotAssessment(root);
+        return root;
     }
 
     private static String lifecycle(boolean reproduced, ObjectNode validation, ObjectNode proof) {

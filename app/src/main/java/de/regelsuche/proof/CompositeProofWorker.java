@@ -38,11 +38,16 @@ public final class CompositeProofWorker implements ProofWorker {
     @Override
     public Result prove(RuleCandidate candidate, List<Assumption> assumptions) {
         Result best = null;
+        Result technicalFailure = null;
         for (ProofWorker worker : workers) {
             if (Thread.currentThread().isInterrupted()) {
                 throw new java.util.concurrent.CancellationException("Proof attempt interrupted");
             }
             Result result = worker.prove(candidate, assumptions);
+            if (result.hasTechnicalFailure()) {
+                if (technicalFailure == null) technicalFailure = result;
+                continue;
+            }
             if (result.status() == CandidateProofStatus.FORMALLY_PROVED) {
                 return result;
             }
@@ -50,8 +55,7 @@ public final class CompositeProofWorker implements ProofWorker {
                 best = result;
             }
         }
-        return best != null ? best
-            : new Result(candidate, candidate.proofStatus(), "", "none", 0L);
+        return technicalFailure != null ? technicalFailure : best;
     }
 
     @Override
@@ -69,5 +73,10 @@ public final class CompositeProofWorker implements ProofWorker {
     /** Expose the individual workers for diagnostic purposes. */
     public List<ProofWorker> workers() {
         return workers;
+    }
+
+    @Override
+    public boolean canReuseStatusCache() {
+        return workers.stream().allMatch(ProofWorker::canReuseStatusCache);
     }
 }

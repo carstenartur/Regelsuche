@@ -67,7 +67,7 @@ public final class ReversibleFactorSearch {
         String sentinel = "UnreachableDiagnosticSymbol";
         while (start.contains(sentinel)) sentinel += "X";
         var counter = new Counter(new Allowance(callLimit));
-        var oracle = new BoundedReachabilityOracle().analyze(start, sentinel, assumptions,
+        var oracle = new BoundedReachabilityOracle(fragment::endpoint).analyze(start, sentinel, assumptions,
             expr -> fragment.neighbors(expr, counter).stream().map(ReversibleFactorFragment.Arc::outgoing).toList(), limits);
         return new Closure(oracle, counter.snapshot());
     }

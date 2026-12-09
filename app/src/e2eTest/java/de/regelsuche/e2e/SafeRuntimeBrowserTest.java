@@ -1,5 +1,6 @@
 package de.regelsuche.e2e;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.microsoft.playwright.*;
 import com.microsoft.playwright.options.AriaRole;
 import de.regelsuche.json.JsonReader;
@@ -71,6 +72,59 @@ class SafeRuntimeBrowserTest {
             assertTrue(page.locator("#runtimeSummary").textContent().contains("UNSUPPORTED"));
             assertEquals("", page.locator("#runtimeCandidates").textContent());
         }
+    }
+
+    @Test void unsupportedRuleShowsItsRecordedReasonWithoutClaimingCandidateVerification() throws Exception {
+        select("DIRECT_V1", "1+(a/b)*(c/d)", "rational_multiply_fractions");
+        var assumptions = openAssumptionText();
+        assumptions.fill("z ∈ Q");
+        var response = page.waitForResponse(r -> r.url().endsWith("/api/search"), this::submit);
+        var mapper = new ObjectMapper();
+        var evidence = mapper.readTree(response.text()).required("evidence");
+        assertEquals("UNSUPPORTED", evidence.required("status").asText());
+        var outcome = evidence.required("outcomes").get(0);
+        assertEquals("rational_multiply_fractions", outcome.required("id").asText());
+        assertEquals("REQUIRED_ASSUMPTION_UNKNOWN", outcome.required("detailCode").asText());
+        assertFalse(outcome.hasNonNull("candidate"));
+        var summary = page.locator("#searchResultSummary");
+        page.waitForCondition(() -> summary.innerText().contains("Laufstatus: UNSUPPORTED"));
+        String unsupported = summary.innerText();
+        assertFalse(page.locator("#searchOutput").isVisible());
+        assertTrue(unsupported.contains("Eine erforderliche Voraussetzung ist ungeklärt."), unsupported);
+        assertTrue(unsupported.contains(outcome.required("detailCode").asText()), unsupported);
+        assertFalse(unsupported.contains("ihre Kandidaten mit den gebundenen Ausführungsregeln geprüft"), unsupported);
+        assertFalse(unsupported.contains("Kein besserer Ausdruck"), unsupported);
+
+        var download = page.waitForDownload(() -> page.locator("#runtimeExport").click());
+        Path artifact = temporary.resolve("unsupported.json");
+        download.saveAs(artifact);
+        page.reload();
+        page.locator("#runtimeImport").setInputFiles(artifact);
+        page.waitForFunction("document.querySelector('#runtimeSummary').textContent.includes('Gesamter Replay bestätigt')");
+        String replay = summary.innerText();
+        assertTrue(replay.contains("frisch nachgerechnet"), replay);
+        assertTrue(replay.contains(outcome.required("detailCode").asText()), replay);
+        assertFalse(replay.contains("ihre Kandidaten mit den gebundenen Ausführungsregeln geprüft"), replay);
+
+        select("DIRECT_V1", "1+(a/b)*(c/d)", "rational_multiply_fractions");
+        openAssumptionText().fill("b != 0\nd != 0");
+        var confirmed = page.waitForResponse(r -> r.url().endsWith("/api/search"), this::submit);
+        var candidate = mapper.readTree(confirmed.text()).at("/evidence/outcomes/0/candidate");
+        page.waitForCondition(() -> summary.innerText().contains("Laufstatus: SUCCESS"));
+        String success = summary.innerText();
+        assertTrue(success.contains(candidate.required("expression").asText()), success);
+        assertTrue(success.contains("ihre Kandidaten mit den gebundenen Ausführungsregeln geprüft"), success);
+        assertTrue(success.contains("b != 0") && success.contains("d != 0"), success);
+        assertFalse(success.contains("REQUIRED_ASSUMPTION_UNKNOWN"), success);
+
+        select("DIRECT_V1", "x", "ast_add_zero_right");
+        var unmatched = page.waitForResponse(r -> r.url().endsWith("/api/search"), this::submit);
+        assertEquals("NO_MATCH", mapper.readTree(unmatched.text()).at("/evidence/status").asText());
+        page.waitForCondition(() -> summary.innerText().contains("Laufstatus: NO_MATCH"));
+        String noMatch = summary.innerText();
+        assertTrue(noMatch.contains("Kein besserer Ausdruck"), noMatch);
+        assertFalse(noMatch.contains("REQUIRED_ASSUMPTION_UNKNOWN"), noMatch);
+        assertFalse(noMatch.contains("ihre Kandidaten mit den gebundenen Ausführungsregeln geprüft"), noMatch);
     }
 
     @Test void structuredAssumptionsAndDomainsRoundTripThroughTheRuntimeRequest() {

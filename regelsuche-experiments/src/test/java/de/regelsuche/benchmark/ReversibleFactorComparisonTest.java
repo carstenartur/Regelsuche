@@ -36,16 +36,20 @@ class ReversibleFactorComparisonTest {
         Files.writeString(path, report);
         var iterativePath = path.resolveSibling("iterative-deepening.tsv");
         Files.writeString(iterativePath, iterativeReport);
+        var docs = Path.of("docs", "research");
+        if (!Files.isDirectory(docs)) docs = Path.of("..").resolve(docs);
+        assertEquals(Files.readString(docs.resolve("reversible-factor-search-structural-v2.tsv")), report.toString());
+        assertEquals(Files.readString(docs.resolve("reversible-factor-id-structural-v2.tsv")), iterativeReport.toString());
         assertEquals("17c4453bbbd6686ac9b4e0f54f6681ac103c354f3dfad49c435b610aabbf51b5",
             java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256")
-                .digest(Files.readAllBytes(iterativePath))));
+                .digest(Files.readAllBytes(docs.resolve("reversible-factor-id.tsv")))));
     }
 
     private void compare(StringBuilder out, StringBuilder iterativeReport, String id, String source, String target, int depth, int maxStates) {
         var limits = new BoundedReachabilityOracle.Budget(depth, depth, maxStates, 100_000);
         var closure = search.closure(source, EMPTY, limits, CALL_LIMIT);
         assertTrue(closure.oracle().closureComplete(), () -> id + " " + closure.oracle().detailCode());
-        String endpoint = ExpressionFormatter.format(new ExpressionParser().parseTerm(target));
+        String endpoint = ExpressionFormatter.formatStructure(new ExpressionParser().parseTerm(target));
         OptionalInt distance = closure.oracle().states().stream().filter(s -> s.expression().equals(endpoint))
             .mapToInt(BoundedReachabilityOracle.RetainedState::primitivePathWork).min();
         var bfs = search.search(source, target, EMPTY, depth, CALL_LIMIT, Mode.ONE_SIDED);

@@ -113,7 +113,7 @@ Abhängigkeitsrichtungen stehen in [Dependency-Regeln](dependency-rules.md).
 | autoritativer CI-Lebenszyklus | `./gradlew --no-configuration-cache ciCheck` |
 | Anwendung lokal starten | `./gradlew run` |
 | Distribution bauen | `./gradlew :app:installDist` |
-| Standardimage bauen | `docker build -t regelsuche .` |
+| Standardimage bauen | `docker build --build-arg "REGELSUCHE_PREPARATION_REVISION=$(git rev-parse HEAD)" -t regelsuche .` |
 | Proof-Image bauen | `docker build -f Dockerfile.proof -t regelsuche-proof .` |
 
 ## Architekturregeln
