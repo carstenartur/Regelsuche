@@ -25,6 +25,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
@@ -137,6 +138,31 @@ class LandingPageBrowserFlowTest {
             "replay tab must be hidden before the first search");
         assertFalse(page.locator(".tab[data-tab='proofJobs']").isVisible(),
             "proof-jobs tab must be hidden before the first search");
+    }
+
+    @ParameterizedTest
+    @CsvSource({"1400, Enter", "1400, Space", "1400, mouse",
+        "390, Enter", "390, Space", "390, mouse"})
+    void revealingAllToolsPreservesKeyboardNavigation(int width, String activation) {
+        page.setViewportSize(width, width == 390 ? 844 : 900);
+        var reveal = page.locator("#showAllTools");
+        var workbench = page.locator(".tab[data-tab='workbench']");
+        var paths = page.locator(".tab[data-tab='paths']");
+        assertThat(reveal).isVisible();
+        assertThat(paths).isHidden();
+        if (activation.equals("mouse")) {
+            reveal.click();
+        } else {
+            reveal.press(activation);
+        }
+        assertThat(reveal).isHidden();
+        assertThat(workbench).isFocused();
+        assertThat(workbench).hasAttribute("aria-selected", "true");
+        page.keyboard().press("ArrowRight");
+        page.keyboard().press("ArrowRight");
+        assertThat(paths).isFocused();
+        assertThat(paths).hasAttribute("aria-selected", "true");
+        assertThat(page.locator("#tab-paths")).isVisible();
     }
 
     @Test

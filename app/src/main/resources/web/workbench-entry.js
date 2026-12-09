@@ -82,7 +82,11 @@
             if (link.id === 'workflowExplore') byId('searchForm').elements.expression.focus({preventScroll: true});
         }
     });
-    byId('showAllTools').addEventListener('click', revealTools);
+    byId('showAllTools').addEventListener('click', () => {
+        revealTools();
+        // The reveal button becomes hidden. Continue keyboard navigation on the selected tab.
+        tabs.find(tab => tab.classList.contains('active') && !tab.disabled)?.focus();
+    });
     const groups = byId('workbenchToolGroups'), choice = byId('workbenchToolChoice');
     const areas = [
         ['Erkunden', ['workbench', 'paths', 'graph', 'replay', 'ruleIde', 'didaktik']],
