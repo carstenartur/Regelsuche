@@ -79,6 +79,16 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - [`SharedCoordinateSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SharedCoordinateSearch.java#L28) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SharedCoordinateSearch.java | final class SharedCoordinateSearch { -->
 - [`SharedCoordinateSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SharedCoordinateSearchTest.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SharedCoordinateSearchTest.java | class SharedCoordinateSearchTest { -->
 
+## Den zulässigen Fehler einfacherer Formeln begrenzen
+
+- **Hypothese.** Eine einzige große Abweichung kann den gepaarten Standardfehler so weit erhöhen, dass eine deutlich schlechtere, einfachere Formel den Erstplatzierten verdrängt.
+- **Umsetzungsstand.** Bei `parsimonious()` begrenzt der mittlere quadratische Fehler des Erstplatzierten den zulässigen Mehrfehler jeder Alternative. Innen- und Randgruppe müssen die Grenze und den gepaarten Vergleich jeweils bestehen. Die Rangfolge und der beschreibende Koeffizientenvergleich bleiben unverändert.
+- **Befund.** Auf 448 früheren Ziehungen sinkt die Zahl extremer Fehler von 28 auf 22. Sieben verschwinden und einer kommt hinzu. Auf 256 separat gezogenen Fällen steigt die Zahl numerischer Treffer von 100 auf 102 und die der symbolischen Treffer von 48 auf 49. Die Extremfehler sinken von 16 auf 12. [Vergleich, Gegenbeispiel und Prüfdaten](parsimonious-selection/README.md)
+- **Folgerung.** Die Grenze behebt die Fehlentscheidung bei SynEq 3275. Bei SynEq 81 liefert die neue Auswahl außerhalb des beobachteten Bereichs teilweise keine reellen Werte. Bekannte Einsatzgrenzen lassen sich separat mit `selectForDomain()` prüfen.
+
+- [`ModelValidation.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ModelValidation.java#L85) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ModelValidation.java | private record PairedLoss(boolean withinOneError, boolean allowsSimplification) { -->
+- [`ParsimoniousEquationTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ParsimoniousEquationTest.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ParsimoniousEquationTest.java | class ParsimoniousEquationTest { -->
+
 ## Asymptotische Koeffizienten aus der Zählformel
 
 - **Hypothese.** Bei fester Zeilenzahl kann die Determinantenformel für verschobene Streifen höhere asymptotische Koeffizienten liefern und einen gefundenen Rekurrenzoperator unabhängig prüfen.

@@ -223,7 +223,7 @@ geplanten ab, berücksichtigt `assess(beobachteterWert, tatsaechlicheSchranke)` 
 
 ### Vorhersage und einfaches Gesetz am selben Messpunkt vergleichen
 
-Der Aufruf gibt den regulären Validierungsgewinner und die einfachere, auf beiden Validierungsgruppen verträgliche Hypothese zurück. Der reguläre Rang berücksichtigt den Vorhersagefehler und einen Komplexitätszuschlag. Die einfache Alternative verwendet den gepaarten Ein-Standardfehler-Vergleich. Beide Angaben beschreiben empirische Modelle. Eine exakte Gesetzesidentität erfordert einen separaten Nachweis.
+Der Aufruf gibt den regulären Validierungsgewinner und die einfachere, auf beiden Validierungsgruppen verträgliche Hypothese zurück. Der reguläre Rang berücksichtigt den Vorhersagefehler und einen Komplexitätszuschlag. Die einfache Alternative muss den gepaarten Ein-Standardfehler-Vergleich bestehen. Außerdem darf ihr mittlerer quadratischer Fehler in jeder Gruppe höchstens doppelt so groß sein wie der des Erstplatzierten, abgesehen von Rundungstoleranzen. Die Grenze verhindert, dass ein einzelner großer Fehler den eigenen Vergleichsmaßstab beliebig aufweitet. Die statistischen Angaben in `coefficientComparisons()` bleiben davon unabhängig. [Kontrollversuche und Grenzen der Auswahl](research/parsimonious-selection/README.md) Beide Angaben beschreiben empirische Modelle. Eine exakte Gesetzesidentität erfordert einen separaten Nachweis.
 
 ```java
 var paar = result.comparePredictionAndLaw(feasibleInputs, 0.02);
