@@ -12,7 +12,7 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
                                     Optional<EquationSearchResult> prior, Optional<ForwardSearch> forwardSearch,
                                     boolean outerFunctions, boolean signalDiagnostics, boolean dynamicSignalDiagnostics,
                                     Set<Structure> structures, List<EquationSearchResult> transferSources,
-                                    OptionalDouble targetRoundingRadius) {
+                                    OptionalDouble targetRoundingRadius, Optional<ScientificLawArchive.Query> archiveQuery) {
     private static final EquationSearchOptions STANDARD = new EquationSearchOptions(false, false, Optional.empty(), Optional.empty());
 
     public EquationSearchOptions(boolean outputPowers, boolean separableConstraints,
@@ -33,7 +33,7 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
     }
 
     /** Additional multivariable structures explored on the same fitting fold as the other candidates. */
-    public enum Structure { COUPLED_TERMS, IMPLICIT_POWER_RELATIONS, FACTORED_RESPONSES, SIMPLE_EXPONENTS, JOINT_FREQUENCIES, CONDITION_FREQUENCY_LAWS, SIMPLE_CONSTANTS, NESTED_ARGUMENTS, RESIDUAL_REFINEMENT, MODULATED_HARMONICS, COMPOSED_COORDINATE_LAWS, JOINT_COORDINATE_PAIRS, EXACT_OBSERVED_POLYNOMIALS, EXACT_MULTIVARIATE_POLYNOMIALS }
+    public enum Structure { COUPLED_TERMS, IMPLICIT_POWER_RELATIONS, FACTORED_RESPONSES, SIMPLE_EXPONENTS, JOINT_FREQUENCIES, CONDITION_FREQUENCY_LAWS, SIMPLE_CONSTANTS, NESTED_ARGUMENTS, RESIDUAL_REFINEMENT, MODULATED_HARMONICS, COMPOSED_COORDINATE_LAWS, JOINT_COORDINATE_PAIRS, EXACT_OBSERVED_POLYNOMIALS, EXACT_MULTIVARIATE_POLYNOMIALS, RECOMBINED_RESPONSES }
 
     public EquationSearchOptions(boolean outputPowers, boolean separableConstraints,
                                  Optional<EquationSearchResult> prior, Optional<ForwardSearch> forwardSearch,
@@ -51,19 +51,37 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
                 dynamicSignalDiagnostics, structures, List.of(), OptionalDouble.empty());
     }
 
+    /** Preserves the constructor for existing profiles with an ordered source list. */
+    public EquationSearchOptions(boolean outputPowers, boolean separableConstraints,
+                                 Optional<EquationSearchResult> prior, Optional<ForwardSearch> forwardSearch,
+                                 boolean outerFunctions, boolean signalDiagnostics, boolean dynamicSignalDiagnostics,
+                                 Set<Structure> structures, List<EquationSearchResult> transferSources,
+                                 OptionalDouble targetRoundingRadius) {
+        this(outputPowers, separableConstraints, prior, forwardSearch, outerFunctions, signalDiagnostics,
+                dynamicSignalDiagnostics, structures, transferSources, targetRoundingRadius, Optional.empty());
+    }
+
+    /** Retrieves and aligns prior laws automatically on the fitting fold of a new experiment. */
+    public EquationSearchOptions withTransferArchive(ScientificLawArchive.Query query) {
+        return new EquationSearchOptions(outputPowers, separableConstraints, prior, forwardSearch, outerFunctions,
+                signalDiagnostics, dynamicSignalDiagnostics, structures, transferSources, targetRoundingRadius,
+                Optional.of(query));
+    }
+
     /** Compares the winners from up to sixteen independent source datasets in the same units and column order. */
     public EquationSearchOptions withTransferSources(List<EquationSearchResult> sources) {
         return new EquationSearchOptions(outputPowers, separableConstraints, prior, forwardSearch, outerFunctions,
-                signalDiagnostics, dynamicSignalDiagnostics, structures, sources, targetRoundingRadius);
+                signalDiagnostics, dynamicSignalDiagnostics, structures, sources, targetRoundingRadius, archiveQuery);
     }
 
     /** Tests small rational laws against measured targets with a known absolute rounding radius (in target units). */
     public EquationSearchOptions withRoundedRationalLaws(double radius) {
         return new EquationSearchOptions(outputPowers, separableConstraints, prior, forwardSearch, outerFunctions,
-                signalDiagnostics, dynamicSignalDiagnostics, structures, transferSources, OptionalDouble.of(radius));
+                signalDiagnostics, dynamicSignalDiagnostics, structures, transferSources, OptionalDouble.of(radius), archiveQuery);
     }
 
     public EquationSearchOptions {
+        Objects.requireNonNull(archiveQuery, "archiveQuery");
         structures = Set.copyOf(structures);
         if (transferSources.size() > 16) throw new IllegalArgumentException("at most sixteen transfer sources");
         transferSources = List.copyOf(transferSources);
@@ -142,6 +160,11 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
         return withComposedCoordinateLaws().withStructure(Structure.JOINT_COORDINATE_PAIRS);
     }
 
+    /** Recombines two nonlinear input responses and jointly estimates their rates and linear coefficients. */
+    public EquationSearchOptions withRecombinedResponses() {
+        return withStructure(Structure.RECOMBINED_RESPONSES);
+    }
+
     /** Interpolates bounded univariate polynomials from exact observations and checks both existing holdouts. */
     public EquationSearchOptions withExactObservedPolynomials() {
         return withStructure(Structure.EXACT_OBSERVED_POLYNOMIALS);
@@ -166,32 +189,32 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
         var enabled = EnumSet.of(structure);
         enabled.addAll(structures);
         return new EquationSearchOptions(outputPowers, separableConstraints, prior, forwardSearch, outerFunctions,
-                signalDiagnostics, dynamicSignalDiagnostics, enabled, transferSources, targetRoundingRadius);
+                signalDiagnostics, dynamicSignalDiagnostics, enabled, transferSources, targetRoundingRadius, archiveQuery);
     }
 
     /** Includes signed square roots and squares of fitted additive functions. */
     public EquationSearchOptions withOutputPowers() {
-        return new EquationSearchOptions(true, separableConstraints, prior, forwardSearch, outerFunctions, signalDiagnostics, dynamicSignalDiagnostics, structures, transferSources, targetRoundingRadius);
+        return new EquationSearchOptions(true, separableConstraints, prior, forwardSearch, outerFunctions, signalDiagnostics, dynamicSignalDiagnostics, structures, transferSources, targetRoundingRadius, archiveQuery);
     }
 
     /** Fits an exponent, logarithm or reciprocal around a sum discovered on the fit rows. */
     public EquationSearchOptions withOuterFunctions() {
-        return new EquationSearchOptions(outputPowers, separableConstraints, prior, forwardSearch, true, signalDiagnostics, dynamicSignalDiagnostics, structures, transferSources, targetRoundingRadius);
+        return new EquationSearchOptions(outputPowers, separableConstraints, prior, forwardSearch, true, signalDiagnostics, dynamicSignalDiagnostics, structures, transferSources, targetRoundingRadius, archiveQuery);
     }
 
     /** Adds finite-range growth and spectral hypotheses with interpretable coordinate and parameter estimates. */
     public EquationSearchOptions withSignalDiagnostics() {
-        return new EquationSearchOptions(outputPowers, separableConstraints, prior, forwardSearch, outerFunctions, true, dynamicSignalDiagnostics, structures, transferSources, targetRoundingRadius);
+        return new EquationSearchOptions(outputPowers, separableConstraints, prior, forwardSearch, outerFunctions, true, dynamicSignalDiagnostics, structures, transferSources, targetRoundingRadius, archiveQuery);
     }
 
     /** Also tests exponential damping and linear frequency drift of an oscillation on the observed coordinate. */
     public EquationSearchOptions withDynamicSignalDiagnostics() {
-        return new EquationSearchOptions(outputPowers, separableConstraints, prior, forwardSearch, outerFunctions, true, true, structures, transferSources, targetRoundingRadius);
+        return new EquationSearchOptions(outputPowers, separableConstraints, prior, forwardSearch, outerFunctions, true, true, structures, transferSources, targetRoundingRadius, archiveQuery);
     }
 
     /** Tests nested hypotheses with an absent intercept or signed unit slopes inside separable formulas. */
     public EquationSearchOptions withSeparableConstraints() {
-        return new EquationSearchOptions(outputPowers, true, prior, forwardSearch, outerFunctions, signalDiagnostics, dynamicSignalDiagnostics, structures, transferSources, targetRoundingRadius);
+        return new EquationSearchOptions(outputPowers, true, prior, forwardSearch, outerFunctions, signalDiagnostics, dynamicSignalDiagnostics, structures, transferSources, targetRoundingRadius, archiveQuery);
     }
 
     /**
@@ -200,7 +223,7 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
      * only the target dataset. An empty source ranking adds no candidate.
      */
     public EquationSearchOptions withPrior(EquationSearchResult source) {
-        return new EquationSearchOptions(outputPowers, separableConstraints, Optional.of(source), forwardSearch, outerFunctions, signalDiagnostics, dynamicSignalDiagnostics, structures, transferSources, targetRoundingRadius);
+        return new EquationSearchOptions(outputPowers, separableConstraints, Optional.of(source), forwardSearch, outerFunctions, signalDiagnostics, dynamicSignalDiagnostics, structures, transferSources, targetRoundingRadius, archiveQuery);
     }
 
     /** Fit-fold NMSE is residual sum of squares divided by the centered sum of squares of the target. */
@@ -231,6 +254,6 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
     /** Widths two to four additionally retain competing term sets at each depth using fit rows only. */
     public EquationSearchOptions withForwardSearch(int maxTerms, double targetNmse, int beamWidth) {
         return new EquationSearchOptions(outputPowers, separableConstraints, prior,
-                Optional.of(new ForwardSearch(maxTerms, targetNmse, beamWidth)), outerFunctions, signalDiagnostics, dynamicSignalDiagnostics, structures, transferSources, targetRoundingRadius);
+                Optional.of(new ForwardSearch(maxTerms, targetNmse, beamWidth)), outerFunctions, signalDiagnostics, dynamicSignalDiagnostics, structures, transferSources, targetRoundingRadius, archiveQuery);
     }
 }

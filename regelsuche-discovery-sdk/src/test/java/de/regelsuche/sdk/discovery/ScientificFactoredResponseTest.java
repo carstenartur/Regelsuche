@@ -74,12 +74,15 @@ class ScientificFactoredResponseTest {
         var allStructures = EnumSet.allOf(EquationSearchOptions.Structure.class);
         assertFalse(options.structures().contains(EquationSearchOptions.Structure.JOINT_COORDINATE_PAIRS));
         assertFalse(options.withJointCoordinatePairs().structures().contains(EquationSearchOptions.Structure.EXACT_OBSERVED_POLYNOMIALS));
-        assertEquals(allStructures, options.withJointCoordinatePairs().withExactObservedPolynomials().withExactMultivariatePolynomials().structures());
+        assertEquals(allStructures, options.withJointCoordinatePairs().withExactObservedPolynomials()
+                .withExactMultivariatePolynomials().withRecombinedResponses().structures());
         assertTrue(options.signalDiagnostics() && options.dynamicSignalDiagnostics() && options.outputPowers());
         assertTrue(EquationSearchOptions.standard().structures().isEmpty());
         var broad = EquationSearchOptions.broadSearch();
         assertFalse(broad.structures().contains(EquationSearchOptions.Structure.COMPOSED_COORDINATE_LAWS));
+        assertFalse(broad.structures().contains(EquationSearchOptions.Structure.RECOMBINED_RESPONSES));
         assertEquals(options.structures(), broad.withComposedCoordinateLaws().structures());
-        assertEquals(allStructures, broad.withJointCoordinatePairs().withExactObservedPolynomials().withExactMultivariatePolynomials().structures());
+        assertEquals(allStructures, broad.withJointCoordinatePairs().withExactObservedPolynomials()
+                .withExactMultivariatePolynomials().withRecombinedResponses().structures());
     }
 }
