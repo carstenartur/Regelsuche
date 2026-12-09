@@ -47,14 +47,41 @@ public interface ProofWorker {
         return "proof-cache/v2/" + workerId();
     }
 
+    /**
+     * Whether a previous candidate status alone can satisfy this worker's request.
+     * Workers that must run a prover need fresh execution even when an earlier
+     * attempt generated a script for the same configuration.
+     */
+    default boolean canReuseStatusCache() {
+        return true;
+    }
+
     /** Full outcome of a single proof attempt. */
     record Result(
         RuleCandidate updatedCandidate,
         CandidateProofStatus status,
         String artifact,
         String tool,
-        long durationMillis
+        long durationMillis,
+        ProverExecutionResult.Status executionStatus
     ) {
+        public Result(RuleCandidate updatedCandidate, CandidateProofStatus status, String artifact, String tool,
+                      long durationMillis) {
+            this(updatedCandidate, status, artifact, tool, durationMillis, null);
+        }
+
+        /** Existing worker implementations may omit the separate transport observation. */
+        public boolean hasTechnicalFailure() {
+            return executionStatus != null && executionStatus.isTechnicalFailure();
+        }
+
+        static Result fromAttempt(ProofBridgeService.ProofAttemptOutcome outcome, long durationMillis) {
+            var execution = outcome.execution();
+            return new Result(outcome.candidate(), outcome.candidate().proofStatus(), outcome.attempt().artifact(),
+                outcome.attempt().tool(), durationMillis,
+                execution == null ? ProverExecutionResult.Status.SCRIPT_GENERATED : execution.status());
+        }
+
         public Result {
             if (updatedCandidate == null) {
                 throw new IllegalArgumentException("updatedCandidate must not be null");

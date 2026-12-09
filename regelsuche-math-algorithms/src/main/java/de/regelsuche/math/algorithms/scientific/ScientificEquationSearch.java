@@ -199,6 +199,9 @@ public final class ScientificEquationSearch {
 
     private static void addStructuralCandidates(double[][] fitX, double[] fitY,
             Set<EquationSearchOptions.Structure> structures, List<EquationModel> candidates) {
+        if (structures.contains(EquationSearchOptions.Structure.RECOMBINED_RESPONSES)) {
+            candidates.addAll(RecombinedResponseSearch.fit(fitX, fitY));
+        }
         if (structures.contains(EquationSearchOptions.Structure.COMPOSED_COORDINATE_LAWS)) {
             candidates.addAll(ComposedCoordinateSearch.fit(fitX, fitY));
         }
@@ -265,6 +268,7 @@ public final class ScientificEquationSearch {
         if (!options.transferSources().isEmpty()) {
             candidates.addAll(SourceLawPortfolio.fit(options.transferSources(), fitX, fitY));
         }
+        options.archiveQuery().ifPresent(query -> candidates.addAll(query.fit(fitX, fitY)));
         return candidates;
     }
 
