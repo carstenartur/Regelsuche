@@ -79,6 +79,15 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - [`SharedCoordinateSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SharedCoordinateSearch.java#L28) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SharedCoordinateSearch.java | final class SharedCoordinateSearch { -->
 - [`SharedCoordinateSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SharedCoordinateSearchTest.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SharedCoordinateSearchTest.java | class SharedCoordinateSearchTest { -->
 
+## Ursachen verworfener Formelkandidaten messen
+
+- **Hypothese.** Eine größere Kandidatenmenge hilft nur, wenn sichtbar wird, ob frühe Filter, Parameteranpassung oder spätere Validierung den Fortschritt begrenzen.
+- **Umsetzungsstand.** `withSearchDiagnostics()` zeichnet die ausgeführten Koordinaten- und Validierungsstufen mit unveränderlichen Zählern und Laufzeiten auf. Budget- und Unterbrechungskontrollen stehen für eine spätere zusätzliche Suche bereit; die bisherigen Suchentscheidungen bleiben gleich.
+- **Befund.** Gezielte Kontrollen bestätigen unveränderte Kandidatenreihenfolge und einfache Auswahl, getrennte Diagnosen je Aufruf, unveränderliche Momentaufnahmen, Budgetgrenzen und Erhalt des Interruptstatus. Die Zähler messen verschiedene Arbeitsschritte und dürfen nicht zu einer einzigen Erfolgsquote addiert werden.
+- **Folgerung.** Die Diagnose ist eine Voraussetzung für die Bewertung zusätzlicher Suche; sie belegt für sich keinen höheren ERBench-Score.
+
+- [`SearchDiagnostics.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SearchDiagnostics.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SearchDiagnostics.java | final class SearchDiagnostics { -->
+
 ## Den zulässigen Fehler einfacherer Formeln begrenzen
 
 - **Hypothese.** Eine einzige große Abweichung kann den gepaarten Standardfehler so weit erhöhen, dass eine deutlich schlechtere, einfachere Formel den Erstplatzierten verdrängt.
@@ -201,7 +210,7 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - **Folgerung.** Wenn ein fachlich zulässiger Bereich bekannt ist, diesen direkt angeben. Die heuristische Wahl und die strenge Intervallprüfung bleiben getrennte Optionen.
 
 - [`FormulaDomain.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaDomain.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaDomain.java | final class FormulaDomain { -->
-- [`EquationSearchResult.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchResult.java#L48) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchResult.java | public Optional<RankedEquation> selectForBox(double[] lower, double[] upper, -->
+- [`EquationSearchResult.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchResult.java#L62) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchResult.java | public Optional<RankedEquation> selectForBox(double[] lower, double[] upper, -->
 - [`GuardedDomainTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/GuardedDomainTest.java#L17) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/GuardedDomainTest.java | class GuardedDomainTest { -->
 
 ## Extreme Extrapolationsfehler vor der Modellwahl erkennen

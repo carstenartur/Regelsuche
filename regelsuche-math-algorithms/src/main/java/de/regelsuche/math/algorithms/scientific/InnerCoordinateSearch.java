@@ -52,10 +52,12 @@ final class InnerCoordinateSearch {
     private final double[] second = new double[SCREEN];
     private final Map<String, EquationModel> found = new LinkedHashMap<>();
     private final List<Start> starts = new ArrayList<>();
+    private final SearchDiagnostics.Recorder trace;
 
-    private InnerCoordinateSearch(double[][] rows, double[] y) {
+    private InnerCoordinateSearch(double[][] rows, double[] y, SearchDiagnostics.Recorder trace) {
         this.rows = rows;
         this.y = y;
+        this.trace = trace;
         for (int i = 0; i < SCREEN; i++) {
             probes[i] = i * (y.length - 1) / (SCREEN - 1);
             target[i] = y[probes[i]];
@@ -63,9 +65,13 @@ final class InnerCoordinateSearch {
     }
 
     static List<EquationModel> fit(double[][] x, double[] y) {
+        return fit(x, y, new SearchDiagnostics(false).stage("inner_coordinate", 0));
+    }
+
+    static List<EquationModel> fit(double[][] x, double[] y, SearchDiagnostics.Recorder trace) {
         if (x.length < 36 || x[0].length > 8 || !Arrays.stream(y).allMatch(Double::isFinite)) return List.of();
-        var result = new ArrayList<>(InnerFactorSearch.fit(x, y));
-        var search = new InnerCoordinateSearch(x, y);
+        var result = new ArrayList<>(InnerFactorSearch.fit(x, y, trace));
+        var search = new InnerCoordinateSearch(x, y, trace);
         if (unitDirection(search.target)) {
             search.search();
             result.addAll(search.found.values());
@@ -188,15 +194,16 @@ final class InnerCoordinateSearch {
 
     /** The squared projection onto sine and cosine eliminates phase and amplitude during screening. */
     private Start offer(Start best, Shape shape, double a, double b) {
+        trace.proposed();
         boolean wave = shape.link == Link.WAVE;
         for (int j = 0; j < SCREEN; j++) {
             int i = probes[j];
             double t = shape.argument(i, a, b);
             first[j] = shape.value(i, t);
-            if (!Double.isFinite(first[j])) return best;
+            if (!Double.isFinite(first[j])) { trace.nonfiniteRejected(); return best; }
             if (wave) second[j] = Math.cos(t);
         }
-        if (!unitDirection(first)) return best;
+        if (!unitDirection(first)) { trace.screenRejected(); return best; }
         double u = dot(first, target);
         double score = u * u;
         if (wave && unitDirection(second)) {
@@ -204,7 +211,10 @@ final class InnerCoordinateSearch {
             double scale = 1 - c * c;
             if (scale > 1e-10) score += (v - c * u) * (v - c * u) / scale;
         }
-        if (!Double.isFinite(score) || score < 0.85 || best != null && score <= best.score) return best;
+        if (!Double.isFinite(score) || score < 0.85 || best != null && score <= best.score) {
+            trace.screenRejected();
+            return best;
+        }
         return new Start(shape, a, b, score);
     }
 
@@ -223,9 +233,10 @@ final class InnerCoordinateSearch {
 
     /** Joint Gauss-Newton step for the inner parameters, with the linear parameters re-estimated at every trial. */
     private void refine(Start start) {
+        trace.refit();
         var shape = start.shape;
         var current = trial(shape, start.a, start.b);
-        if (current == null) return;
+        if (current == null) { trace.fitFailed(); return; }
         for (int step = 0; step < 24 && current.fit.sse() > 0; step++) {
             var delta = step(shape, current);
             if (delta == null) break;
@@ -286,10 +297,11 @@ final class InnerCoordinateSearch {
         if (shape.factor != null) term = shape.factor.term.multiply(term);
         if (shape.link != Link.WAVE) term = weights.scale(fit.fit.slopes()[0], term);
         var formula = weights.shift(fit.fit.intercept(), term);
-        if (!matches(formula)) return false;
+        if (!matches(formula)) { trace.fitRejected(); return false; }
         var model = new EquationModel("inner_coordinate", formula.expression(),
                 formula.operationCount() + 1, weights.parameters, formula);
-        found.putIfAbsent(model.expression(), model);
+        if (found.putIfAbsent(model.expression(), model) == null) trace.accepted();
+        else trace.duplicate();
         return true;
     }
 

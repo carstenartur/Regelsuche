@@ -149,7 +149,7 @@ class ScientificFactoredResponseTest {
                 .withExactMultivariatePolynomials().withRecombinedResponses().withExtrapolationSelection()
                 .withExpandedCoordinateLaws().withProjectedCoordinateLaws()
                 .withShortDecimalCoefficients().withNestedCoordinateLaws().withInnerCoordinateCoefficients()
-                .withSharedSubexpressions().withTransientFitting().structures());
+                .withSharedSubexpressions().withSearchDiagnostics().withTransientFitting().structures());
         assertTrue(options.signalDiagnostics() && options.dynamicSignalDiagnostics() && options.outputPowers());
         assertTrue(EquationSearchOptions.standard().structures().isEmpty());
         var broad = EquationSearchOptions.broadSearch();
@@ -168,6 +168,7 @@ class ScientificFactoredResponseTest {
         assertFalse(broad.structures().contains(EquationSearchOptions.Structure.NESTED_COORDINATE_LAWS));
         assertFalse(broad.structures().contains(EquationSearchOptions.Structure.INNER_COORDINATE_COEFFICIENTS));
         assertFalse(broad.structures().contains(EquationSearchOptions.Structure.SHARED_SUBEXPRESSIONS));
+        assertFalse(broad.structures().contains(EquationSearchOptions.Structure.SEARCH_DIAGNOSTICS));
         assertEquals(Set.of(EquationSearchOptions.Structure.SHARED_SUBEXPRESSIONS),
                 EquationSearchOptions.standard().withSharedSubexpressions().structures());
         assertEquals(Set.of(EquationSearchOptions.Structure.INNER_COORDINATE_COEFFICIENTS),
@@ -177,6 +178,6 @@ class ScientificFactoredResponseTest {
                 .withExactMultivariatePolynomials().withRecombinedResponses().withExtrapolationSelection()
                 .withExpandedCoordinateLaws().withProjectedCoordinateLaws()
                 .withShortDecimalCoefficients().withNestedCoordinateLaws().withInnerCoordinateCoefficients()
-                .withSharedSubexpressions().withTransientFitting().structures());
+                .withSharedSubexpressions().withSearchDiagnostics().withTransientFitting().structures());
     }
 }
