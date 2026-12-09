@@ -1,12 +1,20 @@
 # Silverbox und erzwungene Schwingungen
 
+Der eigenständige englische **[technische Bericht](https://doi.org/10.5281/zenodo.25021937)**
+beschreibt die Methode hinter den eingereichten Silverbox-Werten: Modellgleichung,
+Koeffizientenschätzung, Auswahl aus 42 Kandidaten, genaue Datenaufteilung,
+freie Simulation und Reproduktion. [PDF](technical-report-v1.pdf) ·
+[Markdown-Fassung](technical-report-v1.md).
+Fassung 1.0 vom 9. Dezember 2026. Die weiter unten beschriebenen synthetischen
+Resonanzversuche sind eigenständige Experimente.
+
 ## Gemessene Schaltung
 
 Das Discovery-SDK erreicht im vollständigen Arrow-Test **0,326365 mV RMSE**
 bei freier Simulation. Die Quelle ist die reale elektrische Schaltung von
 Wigren und Schoukens. Der einzige Datensatz für Anpassung und Modellwahl
-umfasst die 65.062 offiziellen Trainingspunkte. Das vor der ersten
-Testauswertung eingecheckte [Protokoll](protocol.md) fixiert Auswahlregel,
+umfasst die 65.062 offiziellen Trainingspunkte. Das vor den archivierten
+Ergebnissen eingecheckte [Protokoll](protocol.md) fixiert Auswahlregel,
 Parameterbudget, drei Testsegmente und 50 erlaubte Initialisierungswerte.
 
 | Verfahren | Anzahl Koeffizienten | Trainingsvalidierung (mV) | Multisine (mV) | Arrow vollständig (mV) | Arrow ohne Extrapolation (mV) |
