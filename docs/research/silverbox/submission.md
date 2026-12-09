@@ -1,14 +1,15 @@
 # Silverbox result for curator review
 
-The Regelsuche discovery SDK selects and refits a polynomial feedback model on the official training partition. Each rollout uses the input sequence and the first 50 measured outputs. All later feedback comes from simulated outputs. The cubic feedback candidate was motivated by the known electronic Duffing oscillator. All numerical coefficients and the choice among candidate shapes were learned on training data. The selection rule was frozen before evaluating the test outputs.
+The Regelsuche discovery SDK selects and refits a polynomial feedback model on the official training partition. Each rollout uses the input sequence and the first 50 measured outputs. All later feedback comes from simulated outputs. The cubic feedback candidate was motivated by the known electronic Duffing oscillator. All numerical coefficients and the choice among candidate shapes were learned on training data. The recorded selection protocol was committed before the archived models and results.
 
 | Submission field | Value |
 |---|---|
 | Author names | Carsten Hammer |
 | Method name | Regelsuche implicit polynomial feedback |
-| Technical report | [Silverbox study](https://github.com/carstenartur/Regelsuche/blob/d11599a2e5422d0ca4616077a4cd21b2aab64a46/docs/research/silverbox/README.md) |
+| Technical report | [Implicit Polynomial Feedback Identification for the Silverbox Benchmark, v1.0](https://doi.org/10.5281/zenodo.25021937) · [PDF](technical-report-v1.pdf) · [Markdown](technical-report-v1.md) |
 | Code repository | [carstenartur/Regelsuche](https://github.com/carstenartur/Regelsuche) |
 | Model implementation commit | `d11599a2e5422d0ca4616077a4cd21b2aab64a46` |
+| Complete reproduction revision | `880936a8e992685b55866aee54c14ac7d27eda47` |
 | Benchmark system | Silverbox |
 | Free-run test RMSE in mV | [0.247; 0.326; 0.252] (multisine, full arrow, arrow without extrapolation) |
 | Approximate training time | 1–60 sec. Feedback model selection and refit took 1.595 s. |
@@ -20,11 +21,22 @@ The [recorded qualification](https://github.com/carstenartur/Regelsuche/actions/
 
 Carsten Hammer submitted the three rounded scores on 8 December 2026. The organizer’s form confirmed receipt and placed the entry under review for possible publication. A [second run on a fresh worker](https://github.com/carstenartur/Regelsuche/actions/runs/48171959893/job/147851966422) reproduced the reported scores. [Submission form](https://forms.gle/1FNGkpZ5X7kf6ibw7) · [Results reporting](https://www.nonlinearbenchmark.org/results-reporting)
 
+## Dedicated technical report
+
+The report dated 9 December 2026 gives the model equation, all fitted coefficients,
+the equation-error estimator, the simulation-based structure selector and the
+complete evaluation protocol. The original form submission linked the shorter
+[study overview](https://github.com/carstenartur/Regelsuche/blob/d11599a2e5422d0ca4616077a4cd21b2aab64a46/docs/research/silverbox/README.md).
+The dedicated report documents the same submitted model and results. Its
+reproduction instructions distinguish the model revision from the later
+qualification revision, which contains the complete official scoring runner.
+
 ## Reproduce the values on the form
 
 On a Linux machine with Java 25, Maven, Python, curl and unzip, install the organizers' loader at its pinned revision in a Python virtual environment. From the repository root run
 
 ```sh
+git checkout 880936a8e992685b55866aee54c14ac7d27eda47
 python -m pip install git+https://github.com/MaartenSchoukens/nonlinear_benchmarks.git@f9fb3883086870a27b31917ccde1f78c95d53cb2
 bash docs/research/silverbox/qualify.sh
 ```

@@ -37,14 +37,25 @@ public final class AdaptiveErbenchStudy {
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final CompiledAstReplayCodec TREES = new CompiledAstReplayCodec();
     private static final List<String> ARMS = List.of("joint", "shared", "integrated-1", "integrated-5", "integrated-45");
-    private record Data(double[][] x, double[] y) {}
+    record Data(double[][] x, double[] y) {}
     private record Archived(int rank, String family, String expression, boolean selected, int complexity,
                             int parameters, String fingerprint, String nativeStatus, String tree) {}
     private record Reconstructed(ToDoubleFunction<double[]> function, String source) {}
     private record FrozenPortfolios(Map<String, List<Archived>> archives,
                                     Map<String, List<ToDoubleFunction<double[]>>> predictors,
                                     Map<String, List<String>> sources) {}
-    private record NativePrediction(double[] values, boolean strict, int nonfinite, double rmse) {}
+    record NativePrediction(double[] values, boolean strict, int nonfinite, double rmse) {}
+    record ResponseScale(double magnitude, boolean halfMagnitude) {
+        double absoluteResidual(double value, double target) {
+            double difference = value - target;
+            if (!halfMagnitude) {
+                return Math.abs(Double.isFinite(difference) ? difference / magnitude
+                        : value / magnitude - target / magnitude);
+            }
+            return Math.abs(Double.isFinite(difference) ? (difference / magnitude) * 0.5
+                    : (value * 0.5 - target * 0.5) / magnitude);
+        }
+    }
 
     private AdaptiveErbenchStudy() {}
 
@@ -155,7 +166,7 @@ public final class AdaptiveErbenchStudy {
         var frozen = reconstructPortfolios(work, id, train);
         // Opening external observations is deliberately after all reconstruction and all baseline fits.
         Data external = matrix(work.resolve("panel/scoring/" + id + ".bin"));
-        double scale = responseScale(train.y());
+        ResponseScale scale = responseScale(train.y());
         return writeNativePredictions(work, id, frozen, external, scale);
     }
 
@@ -217,7 +228,7 @@ public final class AdaptiveErbenchStudy {
     }
 
     private static Map<String, Object> writeNativePredictions(Path work, String id, FrozenPortfolios frozen,
-                                                            Data external, double scale) throws IOException {
+                                                            Data external, ResponseScale scale) throws IOException {
         int unavailable = 0, selectedUnavailable = 0;
         for (String arm : frozen.archives().keySet()) {
             var rows = frozen.archives().get(arm);
@@ -253,7 +264,7 @@ public final class AdaptiveErbenchStudy {
                 "unavailable_selected", selectedUnavailable, "arms", frozen.archives().size());
     }
 
-    private static NativePrediction predictNative(ToDoubleFunction<double[]> predictor, Data external, double scale) {
+    static NativePrediction predictNative(ToDoubleFunction<double[]> predictor, Data external, ResponseScale scale) {
         double[] values = new double[external.y().length];
         boolean strict = predictor != null;
         int nonfinite = 0;
@@ -268,8 +279,7 @@ public final class AdaptiveErbenchStudy {
             if (!Double.isFinite(value)) { nonfinite++; strict = false; continue; }
             double difference = value - external.y()[j];
             strict &= Math.abs(difference) <= 1e-8 + 1e-6 * Math.abs(external.y()[j]);
-            double residual = Math.abs(Double.isFinite(difference) ? difference / scale
-                    : value / scale - external.y()[j] / scale);
+            double residual = scale.absoluteResidual(value, external.y()[j]);
             if (residual != 0) {
                 if (errorScale < residual) {
                     sumSquares = 1 + sumSquares * Math.pow(errorScale / residual, 2);
@@ -332,13 +342,20 @@ public final class AdaptiveErbenchStudy {
         }
     }
 
-    private static double responseScale(double[] observations) {
+    static ResponseScale responseScale(double[] observations) {
         double[] sorted = observations.clone();
         Arrays.sort(sorted);
         double median = sorted[(sorted.length - 1) / 2] * 0.5 + sorted[sorted.length / 2] * 0.5;
         double scale = 1e-12;
-        for (double value : observations) scale = Math.max(scale, Math.abs(value - median));
-        return scale;
+        for (double value : observations) {
+            if (!Double.isFinite(value)) throw new IllegalArgumentException("nonfinite training response");
+            scale = Math.max(scale, Math.abs(value - median));
+        }
+        if (Double.isFinite(scale)) return new ResponseScale(scale, false);
+        // The true scale exceeds Double.MAX_VALUE; its half is still representable.
+        double half = 5e-13;
+        for (double value : observations) half = Math.max(half, Math.abs(value * 0.5 - median * 0.5));
+        return new ResponseScale(half, true);
     }
 
     private static String expression(EquationModel model) {
