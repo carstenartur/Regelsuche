@@ -172,6 +172,10 @@ not change which tasks, assertions or artifact contracts are executed.
 
 ## Context-debt trend baseline
 
+### Accepted complete 0.5.5 main reference (2026-12-09)
+
+The reference is the independently accepted main `60b09301`, tree `3c91cc7f53794f07e5ca3dec5a60d6bc4b86d09d`: **1,105,055** estimated context units, concept radius **148**, normalized context debt **13.00**. Its original push CI passed all fourteen source authorities, aggregate `ciCheck` and report publication against the preceding checkpoint at **+13,960**, below the unchanged **+15,000** allowance. The [original reports, complete source binding and native projections](../ai-knowledge/baseline-history/2026-12-09-main-60b09301/README.md) retain all 303 artifact-file checks and 67 tracked Git-blob matches. The original diagnostics, stability and adaptive-search rejections remain preserved; native replay of those unchanged measurements against this accepted predecessor gives **+1,460**, **+2,360** and **+3,960**. No candidate values enter the reference. Thresholds, selectors and estimator weights stay unchanged; each new candidate head still requires fresh extraction and full CI.
+
 ### Accepted expanded-coordinate main reference (2026-12-09)
 
 The reference is the already merged main tree after #1578: **1,091,095** estimated context tokens, concept radius **147**, normalized context debt **12.73**. The original complete PR CI tested exactly the same tree and ordered parents as main `a0329747`; all fourteen source authorities and aggregate `ciCheck` passed. The [original archive, clean source binding and native projections](../ai-knowledge/baseline-history/2026-12-09-main-a0329747/README.md) retain the separate tested-merge and actual-main identities, all 303 artifact-file checks and 67 tracked Git-blob matches. The old integrated candidate's rejection at +20,400 remains retained. Replaying those unchanged reports against this independently accepted predecessor gives +13,600 under the unchanged +15,000 allowance. The new candidate still requires fresh extraction and full CI.
