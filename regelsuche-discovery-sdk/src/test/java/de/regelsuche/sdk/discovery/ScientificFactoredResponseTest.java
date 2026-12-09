@@ -75,18 +75,21 @@ class ScientificFactoredResponseTest {
         assertFalse(options.structures().contains(EquationSearchOptions.Structure.JOINT_COORDINATE_PAIRS));
         assertFalse(options.withJointCoordinatePairs().structures().contains(EquationSearchOptions.Structure.EXACT_OBSERVED_POLYNOMIALS));
         assertEquals(allStructures, options.withJointCoordinatePairs().withExactObservedPolynomials()
-                .withExactMultivariatePolynomials().withRecombinedResponses().withExtrapolationSelection().withRobustFitting().structures());
+                .withExactMultivariatePolynomials().withRecombinedResponses().withExtrapolationSelection().withTransientFitting().structures());
         assertTrue(options.signalDiagnostics() && options.dynamicSignalDiagnostics() && options.outputPowers());
         assertTrue(EquationSearchOptions.standard().structures().isEmpty());
         var broad = EquationSearchOptions.broadSearch();
         assertFalse(broad.structures().contains(EquationSearchOptions.Structure.COMPOSED_COORDINATE_LAWS));
         assertFalse(broad.structures().contains(EquationSearchOptions.Structure.RECOMBINED_RESPONSES));
         assertFalse(broad.structures().contains(EquationSearchOptions.Structure.ROBUST_FITTING));
+        assertFalse(broad.structures().contains(EquationSearchOptions.Structure.TRANSIENT_FITTING));
+        assertEquals(EnumSet.of(EquationSearchOptions.Structure.ROBUST_FITTING, EquationSearchOptions.Structure.TRANSIENT_FITTING),
+                EquationSearchOptions.standard().withTransientFitting().structures());
         assertEquals(EnumSet.of(EquationSearchOptions.Structure.ROBUST_FITTING),
                 EquationSearchOptions.standard().withRobustFitting().structures());
         assertFalse(broad.structures().contains(EquationSearchOptions.Structure.EXTRAPOLATION_SELECTION));
         assertEquals(options.structures(), broad.withComposedCoordinateLaws().structures());
         assertEquals(allStructures, broad.withJointCoordinatePairs().withExactObservedPolynomials()
-                .withExactMultivariatePolynomials().withRecombinedResponses().withExtrapolationSelection().withRobustFitting().structures());
+                .withExactMultivariatePolynomials().withRecombinedResponses().withExtrapolationSelection().withTransientFitting().structures());
     }
 }

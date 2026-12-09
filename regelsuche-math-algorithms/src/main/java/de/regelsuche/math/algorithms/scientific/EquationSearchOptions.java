@@ -33,7 +33,7 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
     }
 
     /** Additional multivariable structures explored on the same fitting fold as the other candidates. */
-    public enum Structure { COUPLED_TERMS, IMPLICIT_POWER_RELATIONS, FACTORED_RESPONSES, SIMPLE_EXPONENTS, JOINT_FREQUENCIES, CONDITION_FREQUENCY_LAWS, SIMPLE_CONSTANTS, NESTED_ARGUMENTS, RESIDUAL_REFINEMENT, MODULATED_HARMONICS, COMPOSED_COORDINATE_LAWS, JOINT_COORDINATE_PAIRS, EXACT_OBSERVED_POLYNOMIALS, EXACT_MULTIVARIATE_POLYNOMIALS, EXTRAPOLATION_SELECTION, RECOMBINED_RESPONSES, ROBUST_FITTING }
+    public enum Structure { COUPLED_TERMS, IMPLICIT_POWER_RELATIONS, FACTORED_RESPONSES, SIMPLE_EXPONENTS, JOINT_FREQUENCIES, CONDITION_FREQUENCY_LAWS, SIMPLE_CONSTANTS, NESTED_ARGUMENTS, RESIDUAL_REFINEMENT, MODULATED_HARMONICS, COMPOSED_COORDINATE_LAWS, JOINT_COORDINATE_PAIRS, EXACT_OBSERVED_POLYNOMIALS, EXACT_MULTIVARIATE_POLYNOMIALS, EXTRAPOLATION_SELECTION, RECOMBINED_RESPONSES, ROBUST_FITTING, TRANSIENT_FITTING }
 
     public EquationSearchOptions(boolean outputPowers, boolean separableConstraints,
                                  Optional<EquationSearchResult> prior, Optional<ForwardSearch> forwardSearch,
@@ -82,6 +82,11 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
 
     public EquationSearchOptions {
         Objects.requireNonNull(archiveQuery, "archiveQuery");
+        if (structures.contains(Structure.TRANSIENT_FITTING) && !structures.contains(Structure.ROBUST_FITTING)) {
+            var enabled = EnumSet.copyOf(structures);
+            enabled.add(Structure.ROBUST_FITTING);
+            structures = enabled;
+        }
         structures = Set.copyOf(structures);
         if (transferSources.size() > 16) throw new IllegalArgumentException("at most sixteen transfer sources");
         transferSources = List.copyOf(transferSources);
@@ -172,6 +177,14 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
      */
     public EquationSearchOptions withRobustFitting() {
         return withStructure(Structure.ROBUST_FITTING);
+    }
+
+    /**
+     * Includes robust fitting and tests localized deviations from polynomial trends on
+     * an ungrouped single time axis. The original fits remain available for validation.
+     */
+    public EquationSearchOptions withTransientFitting() {
+        return withStructure(Structure.TRANSIENT_FITTING);
     }
 
     /** Interpolates bounded univariate polynomials from exact observations and checks both existing holdouts. */

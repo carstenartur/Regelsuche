@@ -11,6 +11,7 @@ import de.regelsuche.math.algorithms.scientific.EquationModel;
 import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
 import de.regelsuche.math.algorithms.scientific.ScientificLawArchive;
 import de.regelsuche.math.algorithms.scientific.RobustEquationFit;
+import de.regelsuche.math.algorithms.scientific.TransientEquationFit;
 import de.regelsuche.math.algorithms.scientific.ScientificFormula;
 import de.regelsuche.math.algorithms.scientific.EquationSearchResult;
 import de.regelsuche.math.algorithms.scientific.ConditionedWaveform;
@@ -185,6 +186,21 @@ public final class RegelsucheDiscovery {
     public static Optional<RobustEquationFit.Result> fitRobustEquation(double[][] measurements, double[] targets,
             int timeColumn, List<ScientificFormula> terms) {
         return RobustEquationFit.fit(measurements, targets, timeColumn, terms);
+    }
+
+    /**
+     * Robustly fits a supplied basis plus intercept and tests for localized events along the
+     * given time axis. A successful fit may contain no supported events.
+     */
+    public static Optional<TransientEquationFit.Result> fitTransientEquation(double[][] measurements, double[] targets,
+            int timeColumn, List<ScientificFormula> terms) {
+        return TransientEquationFit.fit(measurements, targets, timeColumn, terms);
+    }
+
+    /** Retains only events supported by a separate fitted trace on the same clock and in the same time units. */
+    public static Optional<TransientEquationFit.Result> fitConfirmedTransientEquation(double[][] measurements,
+            double[] targets, int timeColumn, List<ScientificFormula> terms, TransientEquationFit.Result reference) {
+        return TransientEquationFit.fitConfirmed(measurements, targets, timeColumn, terms, reference);
     }
 
     /** Searches for a cheaper executable representation of a fitted model once for repeated prediction. */

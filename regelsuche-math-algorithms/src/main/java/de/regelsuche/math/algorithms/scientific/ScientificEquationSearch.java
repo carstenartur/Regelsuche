@@ -129,7 +129,9 @@ public final class ScientificEquationSearch {
         var structures = options.structures();
         addStructuralCandidates(fitX, fitY, structures, candidates);
         var robust = structures.contains(EquationSearchOptions.Structure.ROBUST_FITTING)
-                ? RobustCandidates.fit(fitX, fitY, candidates) : List.<EquationModel>of();
+                ? RobustCandidates.fit(fitX, fitY, candidates,
+                        seriesIds == null && structures.contains(EquationSearchOptions.Structure.TRANSIENT_FITTING))
+                : List.<EquationModel>of();
         var validatedRational = new ArrayList<EquationModel>();
         if (structures.contains(EquationSearchOptions.Structure.JOINT_COORDINATE_PAIRS)) {
             candidates.addAll(ComposedCoordinateSearch.fit(fitX, fitY, true, (free, candidate) -> {

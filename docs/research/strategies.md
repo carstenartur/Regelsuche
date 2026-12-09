@@ -66,6 +66,18 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - [`RobustCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RobustCandidates.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RobustCandidates.java | final class RobustCandidates { -->
 - [`RobustEquationFitTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RobustEquationFitTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RobustEquationFitTest.java | class RobustEquationFitTest { -->
 
+## Kurze zusammenhängende Ausschläge als eigene Formelterme prüfen
+
+- **Hypothese.** Mehrere zeitlich benachbarte Abweichungen mit erkennbarem Anstieg und Abfall können auf einen fehlenden Term hinweisen. Dessen Aufnahme in die Formel kann den Ausschlag erhalten, während isolierte Störwerte weiterhin geringes Gewicht bekommen.
+- **Umsetzungsstand.** Die optionale Suche passt Gauß- und Lorentzprofile an die Restfehler einer robusten Grundformel an. Sie schätzt die Lage und Breite auf den Anpassungsdaten und passt alle linearen Koeffizienten anschließend gemeinsam an. Der direkte Fit kann zusätzlich eine zweite, synchronisierte Messreihe verlangen.
+- **Befund.** In einem [synthetischen Vergleich mit vorab festgelegten Fällen](robust-transient-candidates/README.md) sinkt der Fehler der freien Suche in 64 von 72 Impulsfällen, bleibt siebenmal gleich und steigt einmal. Bei den 72 Kontrollen bleibt er gleich. Ein glatter Sensorfehler mit demselben Verlauf wie ein echter Impuls verschlechtert alle 24 Fits mit vorgegebenen Basistermen.
+- **Folgerung.** Die Zusatzsuche ist für zeitlich aufgelöste Ereignisse vorgesehen. Eine zweite Messung hilft bei einseitigen Störungen, kann aber echte Ereignisse unterdrücken, wenn die Sensoren verschiedene Vorgänge sehen oder zeitlich versetzt messen.
+
+- [`TransientEquationFit.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/TransientEquationFit.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/TransientEquationFit.java | public final class TransientEquationFit { -->
+- [`TransientSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/TransientSearch.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/TransientSearch.java | final class TransientSearch { -->
+- [`TransientEquationFitTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/TransientEquationFitTest.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/TransientEquationFitTest.java | class TransientEquationFitTest { -->
+- [`TransientEquationDiscoveryTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/TransientEquationDiscoveryTest.java#L15) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/TransientEquationDiscoveryTest.java | class TransientEquationDiscoveryTest { -->
+
 ## Einfache Konstanten in gefundenen Formeln
 
 - **Hypothese.** Ein geschätzter Parameter nahe einem einfachen Bruch kann eine kürzere Gesetzesform ergeben, wenn die Messungen beide Varianten zulassen.
@@ -1754,7 +1766,7 @@ Der [Replay-Vergleich](franel-binomial-powers.md#aufwand-der-zertifikatsprüfung
 - **Gemessene Auswertung.** Bei Breite 1.024 berechnet der bereits bewiesene Operator den vollständigen Zählwert mit acht Zeilen in 49,813 ms und mit neun Zeilen in 175,365 ms. Die direkte modulare Zählung mit Rekonstruktion derselben Ganzzahlen braucht 2.410,826 bzw. 3.935,344 ms. Bei neun Zeilen und Breite 32 gewinnt die direkte Rechnung. Alle Werte sind Mediane der CPU-Zeit einschließlich der jeweiligen Vorbereitung. [Versuchsaufbau und alle acht Fälle](../forschungsnotizen/verschobene-streifen/README.md)
 
 - [`IntegerPartitions.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/combinatorics/IntegerPartitions.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/combinatorics/IntegerPartitions.java | public static BigInteger countIntoOddParts(int total) { -->
-- [`RegelsucheDiscovery.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java#L50) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java | public static BigInteger minimumShiftedStripWidthRecurrenceOrder(int rows) { -->
+- [`RegelsucheDiscovery.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java#L51) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java | public static BigInteger minimumShiftedStripWidthRecurrenceOrder(int rows) { -->
 
 ## Folgen und Formelfamilien mit OEIS und DLMF vergleichen
 

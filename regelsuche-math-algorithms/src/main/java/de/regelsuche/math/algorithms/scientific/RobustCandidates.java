@@ -12,6 +12,10 @@ final class RobustCandidates {
     private RobustCandidates() {}
 
     static List<EquationModel> fit(double[][] x, double[] y, List<EquationModel> seeds) {
+        return fit(x, y, seeds, false);
+    }
+
+    static List<EquationModel> fit(double[][] x, double[] y, List<EquationModel> seeds, boolean transients) {
         if (y.length < 8) return List.of();
         var result = new ArrayList<EquationModel>();
         var linear = new ArrayList<ScientificFormula>();
@@ -23,11 +27,7 @@ final class RobustCandidates {
             if (!(scale > 0) || !Double.isFinite(scale)) continue;
             var z = ScientificFormula.normalizedInput(column, center, scale);
             var powers = List.of(z, z.multiply(z), z.multiply(z).multiply(z));
-            for (int degree = 1; degree <= powers.size(); degree++) {
-                // Charge the same Horner complexity as UnivariateEquationSearch.
-                refit(x, y, powers.subList(0, degree), "robust_polynomial_" + degree, 3 * degree + 1,
-                        Optional.empty()).ifPresent(result::add);
-            }
+            addPolynomials(x, y, powers, transients, result);
             for (var other : linear) {
                 refit(x, y, List.of(other, z, other.multiply(z)), "robust_interaction", 0,
                         Optional.empty()).ifPresent(result::add);
@@ -52,6 +52,24 @@ final class RobustCandidates {
             refit(x, y, linear, "robust_linear", 0, Optional.empty()).ifPresent(result::add);
         }
         return List.copyOf(result);
+    }
+
+    private static void addPolynomials(double[][] x, double[] y, List<ScientificFormula> powers,
+            boolean transients, List<EquationModel> result) {
+        int axis = x[0].length == 1 ? 0 : -1;
+        for (int degree = 1; degree <= powers.size(); degree++) {
+            var terms = powers.subList(0, degree);
+            var baseline = RobustEquationFit.fit(x, y, axis, terms);
+            if (baseline.isEmpty()) continue;
+            var model = baseline.get().model();
+            // Charge the same Horner complexity as UnivariateEquationSearch.
+            result.add(new EquationModel("robust_polynomial_" + degree, model.expression(), 3 * degree + 1,
+                    model.fittedParameterCount(), model.evaluator()));
+            if (transients && axis >= 0) {
+                var extended = TransientEquationFit.extend(x, y, axis, terms, baseline.get());
+                if (!extended.events().isEmpty()) result.add(extended.fit().model());
+            }
+        }
     }
 
     private static Optional<EquationModel> refit(double[][] x, double[] y, List<ScientificFormula> terms,

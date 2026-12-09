@@ -321,6 +321,48 @@ ursprünglichen Kandidaten bleiben erhalten.
 Ein echtes kurzes Ereignis kann ebenfalls ein kleines Gewicht erhalten. Die
 [Vergleichsversuche](research/robust-spectral-fitting/README.md) zeigen auch diesen Fehlerfall.
 
+### Kurze Signalereignisse von isolierten Messfehlern unterscheiden
+
+Wenn ein kurzer Ausschlag Teil des Signals sein kann, ergänzt die folgende Option
+die robuste Suche um Kandidaten mit bis zu zwei lokalen Termen. Die freie Suche
+verwendet dafür eine einzelne Zeitspalte ohne Gruppierung und polynomiale Grundverläufe
+bis Grad drei. Die ursprünglichen Kandidaten und beide Validierungsgruppen bleiben erhalten.
+
+```java
+var options = EquationSearchOptions.standard().withTransientFitting();
+var search = RegelsucheDiscovery.discoverEquationsWithOptions(x, y, options);
+
+var t = ScientificFormula.input(0);
+var terms = List.of(t, t.multiply(t));
+var fit = RegelsucheDiscovery.fitTransientEquation(x, y, 0, terms);
+fit.ifPresent(result -> {
+    System.out.println(result.events());
+    System.out.println(result.fit().model().expression());
+});
+```
+
+Der direkte Fit akzeptiert auch mehrere Eingabespalten. Das dritte Argument
+bezeichnet die Zeitspalte. Die übrigen Terme werden vorgegeben, ein konstanter Term
+kommt automatisch dazu. Bei doppelten Zeitstempeln, weniger als 24 Beobachtungen
+oder unzureichendem zeitlichem Zusammenhang bleibt es beim robusten Grundmodell,
+sofern dieses bestimmt werden kann. Die Ereignisse sind nach Zeitpunkt sortiert.
+Die Gewichte in `result.fit().weights()` folgen der ursprünglichen Reihenfolge der Messungen.
+
+Ein glatter Sensorfehler kann genauso aussehen wie ein kurzes Signal. Wenn zwei
+unabhängige Sensoren dieselben Ereignisse auf derselben Zeitachse sehen müssen,
+kann man nur übereinstimmende Ereignisse übernehmen.
+
+```java
+var reference = RegelsucheDiscovery.fitTransientEquation(otherX, otherY, 0, terms);
+var confirmed = reference.flatMap(other ->
+        RegelsucheDiscovery.fitConfirmedTransientEquation(x, y, 0, terms, other));
+```
+
+Abtastrate, Verstärkung und Polarität dürfen abweichen. Zeitursprung und Zeiteinheit
+müssen übereinstimmen. Fehlt der Ausschlag in der zweiten Messung oder kommt er
+dort verspätet an, kann die Prüfung einen echten Impuls verwerfen. Ein gemeinsamer
+Sensorfehler kann sie bestehen. [Messwerte und Grenzen](research/robust-transient-candidates/README.md)
+
 ### Wachstum und periodische Komponenten untersuchen
 
 Mit `withSignalDiagnostics()` prüft der mathematische Kern auf den Anpassungsdaten
