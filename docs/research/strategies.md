@@ -47,6 +47,16 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - [`ProjectedCoordinateSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ProjectedCoordinateSearch.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ProjectedCoordinateSearch.java | final class ProjectedCoordinateSearch { -->
 - [`ProjectedCoordinateLawsTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ProjectedCoordinateLawsTest.java#L10) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ProjectedCoordinateLawsTest.java | class ProjectedCoordinateLawsTest { -->
 
+## Verschachtelte Ausdrücke und kurze Dezimalkoeffizienten
+
+- **Hypothese.** Wenn zwei Teilformeln gemeinsam den Messwert erklären, können ihre verbleibenden Anteile nach Projektion auf die zum Messwert senkrechte Ebene übereinstimmen. Kurze Dezimalvarianten können zudem Rundungsfehler der Koeffizientenschätzung beheben.
+- **Umsetzungsstand.** Die SDK-Option `withShortDecimalCoefficients()` prüft nahe Dezimalwerte auf allen drei Datenanteilen und behält die ursprüngliche Formel. `withNestedCoordinateLaws()` sucht auf den Anpassungsdaten nach Summen, Produkten und Quotienten verschachtelter Ausdrücke. Beide Optionen sind unabhängig zuschaltbar.
+- **Befund.** Auf 256 neuen öffentlichen ERBench-Ziehungen ändern die Dezimalvarianten allein keine Trefferzahl. Die verschachtelte Suche verbessert die Abdeckung von 76 auf 86, die numerisch richtige Auswahl von 70 auf 80 und die symbolische Wiedergewinnung von 28 auf 37. Anpassung und Export dauern zusammen 13,3 % länger als bei `projected`. Auf den 256 früheren Ziehungen gewinnen die Dezimalvarianten sechs symbolische Treffer zurück. Bei der verschachtelten Suche gehen dort drei zuvor richtige Auswahlen verloren. [Versuchsaufbau und Einzelwerte](nested-recovery/README.md).
+- **Folgerung.** Beide Verfahren bleiben optional. Bei der Auswahl sollten einzelne Vorzeichenfehler und numerisch instabile Umformungen gezielt geprüft werden.
+
+- [`ShortDecimalCoefficients.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ShortDecimalCoefficients.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ShortDecimalCoefficients.java | final class ShortDecimalCoefficients { -->
+- [`NestedCoordinateSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/NestedCoordinateSearch.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/NestedCoordinateSearch.java | final class NestedCoordinateSearch { -->
+
 ## Asymptotische Koeffizienten aus der Zählformel
 
 - **Hypothese.** Bei fester Zeilenzahl kann die Determinantenformel für verschobene Streifen höhere asymptotische Koeffizienten liefern und einen gefundenen Rekurrenzoperator unabhängig prüfen.
