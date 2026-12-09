@@ -17,6 +17,11 @@ from sklearn.base import BaseEstimator, RegressorMixin
 from sklearn.utils.validation import check_array, check_is_fitted, check_X_y
 
 
+PROFILES = ("joint", "recombined", "expanded", "projected", "decimal", "nested",
+            "inner", "shared", "robust")
+SELECTIONS = ("parsimonious", "best", "relative", "extrapolation", "guarded", "bounded")
+
+
 def _columns(X):
     if not hasattr(X, "columns"):
         return None
@@ -27,15 +32,21 @@ def _columns(X):
 
 
 class RegelsucheRegressor(RegressorMixin, BaseEstimator):
-    """Fit the joint-coordinate portfolio on the original feature and target units."""
+    """Select a validated equation on the original feature and target units."""
 
-    def __init__(self, max_time=45):
+    def __init__(self, max_time=45, profile="joint", selection="parsimonious"):
+        self.profile = profile
+        self.selection = selection
         self.max_time = max_time
 
     def fit(self, X, y):
         start = time.monotonic()
         if not math.isfinite(self.max_time) or self.max_time <= 0:
             raise ValueError("max_time must be positive and finite")
+        if self.profile not in PROFILES:
+            raise ValueError(f"Unknown profile {self.profile!r}, expected one of {PROFILES}")
+        if self.selection not in SELECTIONS:
+            raise ValueError(f"Unknown selection {self.selection!r}, expected one of {SELECTIONS}")
         names = _columns(X)
         data, targets = check_X_y(X, y, dtype=np.float64, y_numeric=True)
         rows, columns = data.shape
@@ -54,6 +65,8 @@ class RegelsucheRegressor(RegressorMixin, BaseEstimator):
             "-cp",
             classpath,
             "de.regelsuche.sdk.discovery.cli.EquationFitCli",
+            "--profile", self.profile,
+            "--selection", self.selection,
         ]
         run = subprocess.run(
             command,
@@ -64,17 +77,27 @@ class RegelsucheRegressor(RegressorMixin, BaseEstimator):
         )
         if run.returncode:
             raise RuntimeError(run.stderr.decode("utf-8", errors="replace").strip())
-        outputs = [
-            line.split("\t", 1)[1]
-            for line in run.stdout.decode("utf-8").splitlines()
-            if line.startswith("FORMULA\t")
-        ]
-        if len(outputs) != 1:
-            raise ValueError("Expected one validated SDK equation")
-        raw = re.sub(r"\bx(\d+)\b", r"x_\1", outputs[0])
+        fields = {}
+        for line in run.stdout.decode("utf-8").splitlines():
+            key, sep, value = line.partition("\t")
+            if sep:
+                if key in fields:
+                    raise ValueError(f"Duplicate SDK output {key}")
+                fields[key] = value
+        if fields.get("PROFILE") != self.profile or fields.get("SELECTION") != self.selection:
+            raise ValueError("SDK did not confirm profile and selection. Rebuild the patched SDK.")
+        if not fields.get("FORMULA") or not fields.get("FAMILY"):
+            raise ValueError("Expected one validated SDK equation with family")
+        rank, count = int(fields["RANK"]), int(fields["CANDIDATES"])
+        if not 1 <= rank <= count:
+            raise ValueError("Inconsistent SDK rank")
+        raw = re.sub(r"\bx(\d+)\b", r"x_\1", fields["FORMULA"])
         symbolic = submission_expression(raw, columns)
         if time.monotonic() - start > self.max_time:
             raise TimeoutError("Regelsuche exceeded its fit budget")
+        self.candidate_count_ = count
+        self.rank_ = rank
+        self.family_ = fields["FAMILY"]
         self.raw_model_ = raw
         self.symbolic_model_ = symbolic
         self.n_features_in_ = columns

@@ -47,3 +47,29 @@ def test_rejects_empty_budget_and_short_training_data():
         RegelsucheRegressor(max_time=0).fit(x, x[:, 0])
     with pytest.raises(ValueError, match="eight"):
         RegelsucheRegressor().fit(x[:7], x[:7, 0])
+
+
+def test_nondefault_configuration_and_diagnostics_survive_clone():
+    x = np.linspace(-2, 2, 64).reshape(-1, 1)
+    est = clone(RegelsucheRegressor(profile="robust", selection="bounded"))
+    est.fit(x, x[:, 0] * 2 + 3)
+    assert (est.profile, est.selection) == ("robust", "bounded")
+    assert 1 <= est.rank_ <= est.candidate_count_
+    assert est.family_
+    np.testing.assert_allclose(est.predict(x), 2 * x[:, 0] + 3, atol=1e-8)
+
+
+@pytest.mark.parametrize("kwargs", [{"profile": "unknown"}, {"selection": "oracle"}])
+def test_rejects_bad_options_before_launch(kwargs):
+    x = np.arange(10.0).reshape(-1, 1)
+    with pytest.raises(ValueError, match="Unknown"):
+        RegelsucheRegressor(**kwargs).fit(x, x[:, 0])
+
+
+def test_old_sdk_must_not_silently_run_default(monkeypatch):
+    import subprocess
+    x = np.arange(10.0).reshape(-1, 1)
+    monkeypatch.setattr(subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(
+        a, 0, stdout=b"FORMULA\tx0\n", stderr=b""))
+    with pytest.raises(ValueError, match="did not confirm"):
+        RegelsucheRegressor(profile="nested").fit(x, x[:, 0])

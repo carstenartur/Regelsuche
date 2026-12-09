@@ -1,15 +1,107 @@
 package de.regelsuche.sdk.discovery.cli;
 
 import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
+import de.regelsuche.math.algorithms.scientific.EquationSearchResult;
+import de.regelsuche.math.algorithms.scientific.RankedEquation;
 import de.regelsuche.sdk.discovery.RegelsucheDiscovery;
 import java.io.BufferedInputStream;
 import java.io.DataInputStream;
+import java.util.Arrays;
+import java.util.Locale;
+import java.util.Optional;
 
 /** Fits one anonymous big-endian matrix from standard input with the public scientific SDK. */
 public final class EquationFitCli {
     private EquationFitCli() { }
 
+    /** Cumulative generator ablations, independent of how the validated ranking is read. */
+    enum Profile {
+        JOINT(EquationSearchOptions.broadSearch().withJointCoordinatePairs()),
+        RECOMBINED(JOINT.options.withRecombinedResponses()),
+        EXPANDED(RECOMBINED.options.withExpandedCoordinateLaws()),
+        PROJECTED(EXPANDED.options.withProjectedCoordinateLaws()),
+        DECIMAL(PROJECTED.options.withShortDecimalCoefficients()),
+        NESTED(DECIMAL.options.withNestedCoordinateLaws()),
+        INNER(NESTED.options.withInnerCoordinateCoefficients()),
+        SHARED(INNER.options.withSharedSubexpressions()),
+        ROBUST(SHARED.options.withRobustFitting());
+
+        final EquationSearchOptions options;
+
+        Profile(EquationSearchOptions options) {
+            this.options = options;
+        }
+    }
+
+    enum Selection {
+        PARSIMONIOUS, BEST, RELATIVE, EXTRAPOLATION, GUARDED, BOUNDED;
+
+        Optional<RankedEquation> choose(EquationSearchResult result, double[][] x, double[] y) {
+            return switch (this) {
+                case PARSIMONIOUS -> result.parsimonious().or(result::best);
+                case BEST -> result.best();
+                case RELATIVE -> result.relativeErrorSelection();
+                case EXTRAPOLATION -> result.selectForExtrapolation(x, y);
+                case GUARDED -> guarded(result, x);
+                case BOUNDED -> {
+                    // Replay all training rows, including those outside the two validation folds.
+                    // This checks observed predictions only, not the intervals between them.
+                    var range = Arrays.stream(y).summaryStatistics();
+                    double span = range.getMax() - range.getMin();
+                    yield result.selectForDomain(x, Math.max(-Double.MAX_VALUE, range.getMin() - span),
+                            Math.min(Double.MAX_VALUE, range.getMax() + span));
+                }
+            };
+        }
+
+        // A stress assumption, not a physical domain. Reject indeterminate bounds as well
+        // as poles. Never silently restore the rejected winner if no alternative passes.
+        private static Optional<RankedEquation> guarded(EquationSearchResult result, double[][] x) {
+            double[] lower = x[0].clone();
+            double[] upper = x[0].clone();
+            for (double[] row : x) {
+                for (int j = 0; j < row.length; j++) {
+                    lower[j] = Math.min(lower[j], row[j]);
+                    upper[j] = Math.max(upper[j], row[j]);
+                }
+            }
+            for (int j = 0; j < lower.length; j++) {
+                double margin = upper[j] * 0.5 - lower[j] * 0.5;
+                lower[j] = Math.max(-Double.MAX_VALUE, lower[j] - margin);
+                upper[j] = Math.min(Double.MAX_VALUE, upper[j] + margin);
+            }
+            return result.selectForBox(lower, upper, -Double.MAX_VALUE, Double.MAX_VALUE);
+        }
+    }
+
+    record Settings(Profile profile, Selection selection) {
+        static Settings parse(String... args) {
+            Profile profile = null;
+            Selection selection = null;
+            for (int i = 0; i < args.length; i += 2) {
+                if (i + 1 == args.length) throw new IllegalArgumentException("Missing value for " + args[i]);
+                if (args[i].equals("--profile") && profile == null) {
+                    profile = named(Profile.values(), args[i + 1]);
+                } else if (args[i].equals("--selection") && selection == null) {
+                    selection = named(Selection.values(), args[i + 1]);
+                } else {
+                    throw new IllegalArgumentException("Unknown or duplicate argument " + args[i]);
+                }
+            }
+            return new Settings(profile == null ? Profile.JOINT : profile,
+                    selection == null ? Selection.PARSIMONIOUS : selection);
+        }
+
+        private static <T extends Enum<T>> T named(T[] values, String name) {
+            for (T value : values) {
+                if (value.name().toLowerCase(Locale.ROOT).equals(name)) return value;
+            }
+            throw new IllegalArgumentException("Unknown " + values[0].getDeclaringClass().getSimpleName() + ": " + name);
+        }
+    }
+
     public static void main(String[] args) throws Exception {
+        var settings = Settings.parse(args);
         try (var input = new DataInputStream(new BufferedInputStream(System.in))) {
             int rows = input.readInt();
             int columns = input.readInt();
@@ -24,10 +116,16 @@ public final class EquationFitCli {
                 y[i] = input.readDouble();
             }
             if (input.read() != -1) throw new IllegalArgumentException("Unexpected trailing matrix data");
-            var options = EquationSearchOptions.broadSearch().withJointCoordinatePairs();
-            var result = RegelsucheDiscovery.discoverEquationsWithOptions(x, y, options);
-            var candidate = result.parsimonious().or(result::best)
-                    .orElseThrow(() -> new IllegalStateException("No validated equation"));
+            var result = RegelsucheDiscovery.discoverEquationsWithOptions(x, y, settings.profile().options);
+            var candidate = settings.selection().choose(result, x, y)
+                    .orElseThrow(() -> new IllegalStateException("No validated equation for " + settings.selection()));
+            if (args.length > 0) {
+                System.out.println("PROFILE\t" + settings.profile().name().toLowerCase(Locale.ROOT));
+                System.out.println("SELECTION\t" + settings.selection().name().toLowerCase(Locale.ROOT));
+                System.out.println("CANDIDATES\t" + result.ranked().size());
+                System.out.println("FAMILY\t" + candidate.model().family());
+                System.out.println("RANK\t" + (result.ranked().indexOf(candidate) + 1));
+            }
             System.out.println("FORMULA\t" + candidate.model().expression());
         }
     }

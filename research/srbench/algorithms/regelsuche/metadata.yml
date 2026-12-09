@@ -4,6 +4,7 @@ email: carsten.hammer@t-online.de
 name: Regelsuche
 description: >-
   Deterministic symbolic equation discovery with a Java 25 SDK.
-  The joint-coordinate portfolio returns the simplest validated law, with
-  the regular validation winner used when no parsimonious model is available.
+  Configurable candidate generators and training-only model selection.
+  The default uses joint coordinate pairs and the parsimonious validated law,
+  falling back to the regular validation winner when necessary.
 url: https://github.com/carstenartur/Regelsuche

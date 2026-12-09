@@ -17,6 +17,17 @@ Bei wiederaufgenommenen Strategien bleiben frühere Befunde über ihre
 Versuchslinks auffindbar. Die [Pflegeanleitung](../documentation-conventions.md#codeverweise-im-strategien-index)
 erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
+## CAVA SRBench mit getrennten Suchprofilen und Auswahlregeln
+
+- **Hypothese.** Zusätzliche Formeln und eine Prüfung aller Trainingsvorhersagen können instabile Modelle bei wenigen Validierungszeilen erkennen, ohne den nichtlinearen Shear-Flow-Fall zu verschlechtern.
+- **Umsetzungsstand.** Die SDK-CLI und der CAVA-Adapter trennen neun kumulative Profile von sechs Auswahlregeln. Der [Maven-Vergleich](../../research/srbench/README.md) prüft 28 Konfigurationen, darunter PySR und sieben scikit-learn-Verfahren.
+- **Befund.** Auf Vineyard mit Seed 42 steigt das Test-R² von −1,7384 auf 0,8084, bei Shear Flow von 0,9667 auf 1,0000. Bei 20 zusätzlichen Vineyard-Splits ist kein Unterschied zum Standard messbar. Auf zwölf PMLB-Splits gewinnt `robust/bounded` einmal gegen den Standard und verliert dreimal. [Messwerte, Gegenbeispiele und Vergleichsbedingungen](../../research/srbench/RESULTS.md)
+- **Folgerung.** Beide Erweiterungen bleiben optional. Kleine Trainingsmengen brauchen einen eigenen Vergleich mit wiederholter interner Validierung und einer linearen Referenz.
+
+- [`EquationFitCli.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java#L18) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java | enum Profile { -->
+- [`EquationFitCliTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/cli/EquationFitCliTest.java#L19) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/cli/EquationFitCliTest.java | class EquationFitCliTest { -->
+- [`compare.py`](../../research/srbench/compare.py#L134) <!-- strategy-code: research/srbench/compare.py | def execute(output, suite, jobs): -->
+
 ## Zwei nichtlineare Teilformeln kombinieren und gemeinsam anpassen
 
 - **Hypothese.** Eine Summe oder ein Produkt zweier nichtlinearer Eingangsantworten kann ein fehlendes Gesetz beschreiben, wenn beide inneren Raten und die äußeren Koeffizienten gemeinsam aus dem Anpassungsfold geschätzt werden.
