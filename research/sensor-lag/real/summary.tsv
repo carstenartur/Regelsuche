@@ -1,0 +1,13 @@
+case	method	n	estimates	scored	within_one_sample	median_abs_error	max_abs_error
+native	pearson	72	72	-	-	-	-
+native	sensor	72	52	-	-	-	-
+copy	pearson	72	72	72	72	0.000000	0.000000
+copy	sensor	72	72	72	72	0.000359	0.013265
+pair	pearson	72	72	72	65	0.000000	44.000000
+pair	sensor	72	49	48	48	0.004024	0.237708
+spike_copy	pearson	72	72	72	60	0.000000	3.000000
+spike_copy	sensor	72	72	72	71	0.034665	1.679313
+spike_pair	pearson	72	72	72	40	1.000000	40.000000
+spike_pair	sensor	72	35	35	34	0.084041	1.041662
+unrelated	pearson	72	72	-	-	-	-
+unrelated	sensor	72	0	-	-	-	-

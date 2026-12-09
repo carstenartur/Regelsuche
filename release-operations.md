@@ -8,9 +8,9 @@ Publikation und Nachkontrolle.
 
 Die Beispiele für **0.4.0** mit der anschließenden Entwicklungslinie
 **0.5.0-SNAPSHOT** sind historisch. Der [aktuelle Artefaktvertrag](#aktueller-artefaktvertrag)
-beschreibt die sieben Dateien des 0.5.4-Kandidaten. Maßgeblich bleibt immer die
-im jeweiligen Checkout deklarierte Version; ein Beispiel ist weder ein
-Release-Auftrag noch der Nachweis einer bereits erfolgten Veröffentlichung.
+zeigt die sieben Dateien am Beispiel des [Releases 0.5.4](releases/0.5.4.md).
+Die [Änderungen seit 0.5.4](releases/0.5.5.md) dokumentieren den nächsten Stand.
+Maßgeblich bleibt die im jeweiligen Checkout deklarierte Version.
 Die [Release Notes für 0.4.0](releases/0.4.0.md) beschreiben den vorgesehenen
 Lieferumfang. Historische Notes und Tags werden nicht umgeschrieben.
 
@@ -346,8 +346,8 @@ getaggten Quellbaum, sind als GitHub-Release-Body veröffentlicht und werden
 
 ### Aktueller Artefaktvertrag
 
-Für **0.5.4** erzeugt der bestehende Workflow zusätzlich die beiden SDK-Archive.
-Der vollständige Satz umfasst deshalb sieben Dateien:
+Der Workflow erstellt neben den Anwendungsdateien zwei SDK-Archive.
+Für **0.5.4** ergibt sich damit der folgende Satz von sieben Dateien.
 
 - `regelsuche-0.5.4.jar`;
 - `regelsuche-0.5.4.zip`;

@@ -20,7 +20,7 @@ public final class ScientificFormula implements ToDoubleFunction&lt;double[]&gt;
 <span class="fc" id="L20">        Op(String symbol) { this.symbol = symbol; }</span>
 
         double evaluate(double x, double y) {
-<span class="pc bpc" id="L23" title="1 of 12 branches missed.">            return switch (this) {</span>
+<span class="fc bfc" id="L23" title="All 12 branches covered.">            return switch (this) {</span>
 <span class="fc" id="L24">                case ADD -&gt; x + y;</span>
 <span class="fc" id="L25">                case SUBTRACT -&gt; x - y;</span>
 <span class="fc" id="L26">                case MULTIPLY -&gt; x * y;</span>
@@ -31,7 +31,7 @@ public final class ScientificFormula implements ToDoubleFunction&lt;double[]&gt;
 <span class="fc" id="L31">                case TANH -&gt; Math.tanh(x);</span>
 <span class="fc" id="L32">                case EXP -&gt; Math.exp(x);</span>
 <span class="fc" id="L33">                case LOG -&gt; Math.log(x);</span>
-<span class="nc" id="L34">                case ABS -&gt; Math.abs(x);</span>
+<span class="fc" id="L34">                case ABS -&gt; Math.abs(x);</span>
 <span class="fc" id="L35">                case SQRT -&gt; Math.sqrt(x);</span>
             };
         }
@@ -85,7 +85,7 @@ public final class ScientificFormula implements ToDoubleFunction&lt;double[]&gt;
 <span class="fc" id="L85">    public ScientificFormula tanh() { return unary(Op.TANH); }</span>
 <span class="fc" id="L86">    public ScientificFormula exp() { return unary(Op.EXP); }</span>
 <span class="fc" id="L87">    public ScientificFormula log() { return unary(Op.LOG); }</span>
-<span class="nc" id="L88">    public ScientificFormula abs() { return unary(Op.ABS); }</span>
+<span class="fc" id="L88">    public ScientificFormula abs() { return unary(Op.ABS); }</span>
 <span class="fc" id="L89">    public ScientificFormula sqrt() { return unary(Op.SQRT); }</span>
 
     ScientificFormula unary(Op op) {
@@ -129,7 +129,7 @@ public final class ScientificFormula implements ToDoubleFunction&lt;double[]&gt;
 
     /** Exact syntax of a predictor evaluated solely by this expression. An opaque optimized evaluator cannot be transported. */
     public Optional&lt;Expr&gt; portableTree() {
-<span class="nc bnc" id="L132" title="All 2 branches missed.">        return treeEvaluator ? Optional.of(tree) : Optional.empty();</span>
+<span class="fc bfc" id="L132" title="All 2 branches covered.">        return treeEvaluator ? Optional.of(tree) : Optional.empty();</span>
     }
 
     /** Rebuilds the supported measurement expression language, including literal binary64 bit patterns. */

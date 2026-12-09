@@ -25,7 +25,7 @@ final class CenteredLeastSquares {
 
     /** Fixed zero intercept for explicit constant columns and physical balance equations. */
     static double[] solveUncenteredFullRank(double[][] columns, double[] response) {
-<span class="nc" id="L28">        return solve(columns, response, false, true);</span>
+<span class="fc" id="L28">        return solve(columns, response, false, true);</span>
     }
 
     private static double[] solve(double[][] columns, double[] response, boolean withIntercept, boolean fullRank) {
@@ -43,7 +43,7 @@ final class CenteredLeastSquares {
         }
 <span class="fc" id="L44">        double targetScale = scale(response, withIntercept);</span>
 <span class="fc" id="L45">        double[] slopes = new double[count];</span>
-<span class="pc bpc" id="L46" title="3 of 4 branches missed.">        if (targetScale == 0 &amp;&amp; !fullRank) {</span>
+<span class="pc bpc" id="L46" title="1 of 4 branches missed.">        if (targetScale == 0 &amp;&amp; !fullRank) {</span>
 <span class="nc" id="L47">            return slopes;</span>
         }
 
@@ -73,76 +73,79 @@ final class CenteredLeastSquares {
 <span class="fc" id="L73">            upper[k][pivotColumn] = Math.sqrt(largest);</span>
 <span class="fc" id="L74">            divide(q, upper[k][pivotColumn]);</span>
 <span class="fc" id="L75">            projected[k] = dot(q, response);</span>
-<span class="fc bfc" id="L76" title="All 2 branches covered.">            for (int j = k + 1; j &lt; count; j++) {</span>
-<span class="fc" id="L77">                double[] v = columns[order[j]];</span>
-<span class="fc" id="L78">                double projection = dot(q, v);</span>
-<span class="fc" id="L79">                subtractProjection(v, q, projection);</span>
-<span class="fc" id="L80">                double correction = dot(q, v);</span>
-<span class="fc" id="L81">                subtractProjection(v, q, correction);</span>
-<span class="fc" id="L82">                upper[k][order[j]] = projection + correction;</span>
+            // In an uncentered full design, even the constant is an explicit column. Deflate the
+            // response with the design so its large offset cannot leak back into near-dependent terms.
+<span class="pc bpc" id="L78" title="1 of 4 branches missed.">            if (fullRank &amp;&amp; !withIntercept) subtractProjection(response, q, projected[k]);</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">            for (int j = k + 1; j &lt; count; j++) {</span>
+<span class="fc" id="L80">                double[] v = columns[order[j]];</span>
+<span class="fc" id="L81">                double projection = dot(q, v);</span>
+<span class="fc" id="L82">                subtractProjection(v, q, projection);</span>
+<span class="fc" id="L83">                double correction = dot(q, v);</span>
+<span class="fc" id="L84">                subtractProjection(v, q, correction);</span>
+<span class="fc" id="L85">                upper[k][order[j]] = projection + correction;</span>
             }
-<span class="fc" id="L84">            rank++;</span>
+<span class="fc" id="L87">            rank++;</span>
         }
 
-<span class="pc bpc" id="L87" title="3 of 4 branches missed.">        if (fullRank &amp;&amp; rank != count) return null;</span>
-<span class="fc bfc" id="L88" title="All 2 branches covered.">        for (int i = rank - 1; i &gt;= 0; i--) {</span>
-<span class="fc" id="L89">            double remainder = projected[i];</span>
-<span class="fc bfc" id="L90" title="All 2 branches covered.">            for (int j = i + 1; j &lt; rank; j++) {</span>
-<span class="fc" id="L91">                remainder -= upper[i][order[j]] * slopes[order[j]];</span>
+<span class="fc bfc" id="L90" title="All 4 branches covered.">        if (fullRank &amp;&amp; rank != count) return null;</span>
+<span class="fc bfc" id="L91" title="All 2 branches covered.">        for (int i = rank - 1; i &gt;= 0; i--) {</span>
+<span class="fc" id="L92">            double remainder = projected[i];</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">            for (int j = i + 1; j &lt; rank; j++) {</span>
+<span class="fc" id="L94">                remainder -= upper[i][order[j]] * slopes[order[j]];</span>
             }
-<span class="fc" id="L93">            slopes[order[i]] = remainder / upper[i][order[i]];</span>
+<span class="fc" id="L96">            slopes[order[i]] = remainder / upper[i][order[i]];</span>
         }
-<span class="fc bfc" id="L95" title="All 2 branches covered.">        for (int i = 0; i &lt; rank; i++) {</span>
-<span class="fc" id="L96">            int c = order[i];</span>
-<span class="fc" id="L97">            slopes[c] = (slopes[c] / norms[c]) * targetScale / magnitude[c];</span>
+<span class="fc bfc" id="L98" title="All 2 branches covered.">        for (int i = 0; i &lt; rank; i++) {</span>
+<span class="fc" id="L99">            int c = order[i];</span>
+<span class="fc" id="L100">            slopes[c] = (slopes[c] / norms[c]) * targetScale / magnitude[c];</span>
         }
-<span class="fc" id="L99">        return slopes;</span>
+<span class="fc" id="L102">        return slopes;</span>
     }
 
     private static double scale(double[] values, boolean center) {
-<span class="fc" id="L103">        double magnitude = 0;</span>
-<span class="fc bfc" id="L104" title="All 2 branches covered.">        for (double v : values) {</span>
-<span class="fc" id="L105">            magnitude = Math.max(magnitude, Math.abs(v));</span>
+<span class="fc" id="L106">        double magnitude = 0;</span>
+<span class="fc bfc" id="L107" title="All 2 branches covered.">        for (double v : values) {</span>
+<span class="fc" id="L108">            magnitude = Math.max(magnitude, Math.abs(v));</span>
         }
-<span class="pc bpc" id="L107" title="1 of 2 branches missed.">        if (magnitude == 0) {</span>
-<span class="nc" id="L108">            return 0;</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">        if (magnitude == 0) {</span>
+<span class="fc" id="L111">            return 0;</span>
         }
-<span class="fc bfc" id="L110" title="All 2 branches covered.">        if (!center) {</span>
-<span class="fc" id="L111">            divide(values, magnitude);</span>
-<span class="fc" id="L112">            return magnitude;</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">        if (!center) {</span>
+<span class="fc" id="L114">            divide(values, magnitude);</span>
+<span class="fc" id="L115">            return magnitude;</span>
         }
         // Use an origin to keep exactly constant columns exactly zero after centering.
-<span class="fc" id="L115">        double origin = values[0] / magnitude;</span>
-<span class="fc" id="L116">        double sum = 0;</span>
-<span class="fc bfc" id="L117" title="All 2 branches covered.">        for (int i = 0; i &lt; values.length; i++) {</span>
-<span class="fc" id="L118">            values[i] = values[i] / magnitude - origin;</span>
-<span class="fc" id="L119">            sum += values[i];</span>
+<span class="fc" id="L118">        double origin = values[0] / magnitude;</span>
+<span class="fc" id="L119">        double sum = 0;</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">        for (int i = 0; i &lt; values.length; i++) {</span>
+<span class="fc" id="L121">            values[i] = values[i] / magnitude - origin;</span>
+<span class="fc" id="L122">            sum += values[i];</span>
         }
-<span class="fc" id="L121">        double mean = sum / values.length;</span>
-<span class="fc bfc" id="L122" title="All 2 branches covered.">        for (int i = 0; i &lt; values.length; i++) {</span>
-<span class="fc" id="L123">            values[i] -= mean;</span>
+<span class="fc" id="L124">        double mean = sum / values.length;</span>
+<span class="fc bfc" id="L125" title="All 2 branches covered.">        for (int i = 0; i &lt; values.length; i++) {</span>
+<span class="fc" id="L126">            values[i] -= mean;</span>
         }
-<span class="fc" id="L125">        return magnitude;</span>
+<span class="fc" id="L128">        return magnitude;</span>
     }
 
     private static void divide(double[] values, double norm) {
-<span class="fc bfc" id="L129" title="All 2 branches covered.">        for (int i = 0; i &lt; values.length; i++) {</span>
-<span class="fc" id="L130">            values[i] /= norm;</span>
+<span class="fc bfc" id="L132" title="All 2 branches covered.">        for (int i = 0; i &lt; values.length; i++) {</span>
+<span class="fc" id="L133">            values[i] /= norm;</span>
         }
-<span class="fc" id="L132">    }</span>
+<span class="fc" id="L135">    }</span>
 
     private static double dot(double[] a, double[] b) {
-<span class="fc" id="L135">        double sum = 0;</span>
-<span class="fc bfc" id="L136" title="All 2 branches covered.">        for (int i = 0; i &lt; a.length; i++) {</span>
-<span class="fc" id="L137">            sum += a[i] * b[i];</span>
+<span class="fc" id="L138">        double sum = 0;</span>
+<span class="fc bfc" id="L139" title="All 2 branches covered.">        for (int i = 0; i &lt; a.length; i++) {</span>
+<span class="fc" id="L140">            sum += a[i] * b[i];</span>
         }
-<span class="fc" id="L139">        return sum;</span>
+<span class="fc" id="L142">        return sum;</span>
     }
 
     private static void subtractProjection(double[] values, double[] direction, double factor) {
-<span class="fc bfc" id="L143" title="All 2 branches covered.">        for (int i = 0; i &lt; values.length; i++) {</span>
-<span class="fc" id="L144">            values[i] -= factor * direction[i];</span>
+<span class="fc bfc" id="L146" title="All 2 branches covered.">        for (int i = 0; i &lt; values.length; i++) {</span>
+<span class="fc" id="L147">            values[i] -= factor * direction[i];</span>
         }
-<span class="fc" id="L146">    }</span>
+<span class="fc" id="L149">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

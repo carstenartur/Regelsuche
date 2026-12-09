@@ -1,4 +1,4 @@
-"""Audit two finished, immutable ERBench prediction tables and their ranked portfolios."""
+"""Audit finished, immutable ERBench prediction tables and their ranked portfolios."""
 import argparse
 import csv
 import gzip
@@ -16,7 +16,6 @@ from external import matrix
 from prepare import upstream
 from score import score, strict_extrapolation, timeout
 
-ARMS = ("recombined", "expanded")
 INVALID = (ArithmeticError, KeyError, TypeError, ValueError, SyntaxError)
 
 
@@ -72,6 +71,7 @@ def audit_draw(job):
     from metrics import recovery
 
     work, key, entry, fits = job
+    arms = tuple(fits)
     x, y = matrix(work / "panel" / "scoring" / f"{key}.bin")
 
     @lru_cache(maxsize=None)
@@ -91,6 +91,7 @@ def audit_draw(job):
     selections = {}
     pools = {}
     scores = []
+    assessments = {}
     for arm, row in fits.items():
         if row["train_sha256"] != entry["train_sha256"]:
             raise ValueError(f"{key}: wrong training matrix")
@@ -101,17 +102,20 @@ def audit_draw(job):
             rows, pools[arm], marker, invalid = [], {}, (0, "-", ""), 0
         selections[arm] = len(rows), marker, invalid
         # Identical submitted formulas get exactly one symbolic comparison per draw.
-        if scores and (row["status"], row["expression"]) == (fits[ARMS[0]]["status"], fits[ARMS[0]]["expression"]):
-            result = scores[0].copy()
+        prediction = (row["status"], normalize(row["expression"]) or row["expression"])
+        if prediction in assessments:
+            result = assessments[prediction].copy()
             for field in ("solver", "startup_seconds", "fit_seconds"):
                 result[field] = row[field]
         else:
             result = score(row, entry, x, y, recovery)
             result["diagnostic"] = result["diagnostic"] or "-"
+            assessments[prediction] = result
         scores.append(result)
 
     archive, cases = [], []
-    for arm, other, result in zip(ARMS, reversed(ARMS), scores):
+    # The first arm is compared to the second. Every subsequent arm uses its immediate predecessor.
+    for arm, other, result in zip(arms, (arms[1], *arms[:-1]), scores, strict=True):
         count, (selected_rank, selected_family, raw), rejected = selections[arm]
         selected = normalize(raw) if selected_rank else None
         unique = pools[arm].keys() - pools[other].keys()
@@ -144,16 +148,20 @@ def main():
     parser.add_argument("work", type=Path)
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--retrospective", action="store_true", help="replay the eight earlier development families")
+    parser.add_argument("--comparison", choices=("expanded", "projected", "nested", "inner", "shared"), default="expanded")
     args = parser.parse_args()
-    size = 8 if args.retrospective else 64
-    fits = {arm: frozen(args.work, arm) for arm in ARMS}
+    arms = {"expanded": ("recombined", "expanded"), "projected": ("expanded", "projected"),
+            "nested": ("projected", "decimal", "nested"), "inner": ("nested", "inner"),
+            "shared": ("inner", "shared")}[args.comparison]
+    size = 8 if args.retrospective else (48 if args.comparison == "shared" else 64)
+    fits = {arm: frozen(args.work, arm) for arm in arms}
     manifest = json.loads((args.work / "panel" / "scoring" / "manifest.json").read_text())
     pairs = Counter((entry["family"], entry["seed"]) for entry in manifest.values())
     families = {family for family, _ in pairs}
     expected = Counter((family, seed) for family in families for seed in (41871, 99173))
     if len(families) != size or pairs != expected or any(rows.keys() != manifest.keys() for rows in fits.values()):
-        raise ValueError(f"expected both arms and both seeds for all {size} prespecified families")
-    jobs = ((args.work, key, manifest[key], {arm: fits[arm][key] for arm in ARMS}) for key in sorted(manifest))
+        raise ValueError(f"expected all arms and both seeds for all {size} prespecified families")
+    jobs = ((args.work, key, manifest[key], {arm: fits[arm][key] for arm in arms}) for key in sorted(manifest))
     with ProcessPoolExecutor(args.workers, initializer=initialize, initargs=(args.source,)) as pool, \
             (args.work / "availability.tsv").open("x", newline="") as cases, \
             (args.work / "scores.tsv").open("x", newline="") as scores, \

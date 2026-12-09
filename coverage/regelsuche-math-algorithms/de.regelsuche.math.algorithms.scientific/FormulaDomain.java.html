@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>FormulaDomain.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">FormulaDomain.java</span></div><h1>FormulaDomain.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.ast.Expr;
+import de.regelsuche.ast.FunctionExpr;
+import de.regelsuche.ast.VariableExpr;
+import de.regelsuche.math.algorithms.scientific.ScientificFormula.Op;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Conservative interval screening of a typed binary64 expression on one closed box.
+ * Every intermediate must be finite. An unresolved interval (null) can be retried on
+ * smaller boxes. The caller must not interpret a rejection as a witnessed domain error.
+ */
+final class FormulaDomain {
+<span class="fc" id="L16">    private record Range(double low, double high) {</span>
+<span class="fc bfc" id="L17" title="All 4 branches covered.">        boolean spansZero() { return low &lt;= 0 &amp;&amp; high &gt;= 0; }</span>
+
+        Range absolute() {
+<span class="pc bpc" id="L20" title="1 of 2 branches missed.">            return new Range(spansZero() ? 0 : Math.min(Math.abs(low), Math.abs(high)),</span>
+<span class="fc" id="L21">                    Math.max(Math.abs(low), Math.abs(high)));</span>
+        }
+    }
+
+    private final double[] lower;
+    private final double[] upper;
+<span class="fc" id="L27">    private final Map&lt;Expr, Range&gt; cache = new HashMap&lt;&gt;();</span>
+
+<span class="fc" id="L29">    private FormulaDomain(double[] lower, double[] upper) {</span>
+<span class="fc" id="L30">        this.lower = lower;</span>
+<span class="fc" id="L31">        this.upper = upper;</span>
+<span class="fc" id="L32">    }</span>
+
+    static boolean finiteOn(ScientificFormula formula, double[] lower, double[] upper) {
+<span class="fc" id="L35">        return finiteOn(formula, lower, upper, -Double.MAX_VALUE, Double.MAX_VALUE);</span>
+    }
+
+    static boolean finiteOn(ScientificFormula formula, double[] lower, double[] upper,
+                            double minResponse, double maxResponse) {
+<span class="pc bpc" id="L40" title="2 of 6 branches missed.">        if (formula.portableTree().isEmpty() || formula.depth() &gt; 128 || formula.operationCount() &gt; 1024) return false;</span>
+<span class="pc bpc" id="L41" title="1 of 4 branches missed.">        if (lower.length != upper.length || !ordered(minResponse, maxResponse)) return false;</span>
+<span class="fc bfc" id="L42" title="All 4 branches covered.">        for (int i = 0; i &lt; lower.length; i++) if (!ordered(lower[i], upper[i])) return false;</span>
+<span class="fc" id="L43">        var range = new FormulaDomain(lower, upper).evaluate(formula.tree());</span>
+<span class="pc bpc" id="L44" title="1 of 6 branches missed.">        return range != null &amp;&amp; range.low &gt;= minResponse &amp;&amp; range.high &lt;= maxResponse;</span>
+    }
+
+    private static boolean ordered(double low, double high) {
+<span class="fc bfc" id="L48" title="All 6 branches covered.">        return Double.isFinite(low) &amp;&amp; Double.isFinite(high) &amp;&amp; low &lt;= high;</span>
+    }
+
+    private Range evaluate(Expr expression) {
+<span class="fc" id="L52">        var known = cache.get(expression);</span>
+<span class="fc bfc" id="L53" title="All 2 branches covered.">        if (known != null) return known;</span>
+        Range result;
+<span class="fc bfc" id="L55" title="All 2 branches covered.">        if (expression instanceof VariableExpr variable) {</span>
+<span class="fc" id="L56">            int index = Integer.parseInt(variable.name().substring(1));</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">            if (index &gt;= lower.length) return null;</span>
+<span class="fc" id="L58">            result = new Range(lower[index], upper[index]);</span>
+<span class="fc" id="L59">        } else {</span>
+<span class="fc" id="L60">            var function = (FunctionExpr) expression;</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">            if (ScientificFormula.isLiteral(function)) {</span>
+<span class="fc" id="L62">                double value = ScientificFormula.literalValue(function);</span>
+<span class="fc" id="L63">                result = new Range(value, value);</span>
+<span class="fc" id="L64">            } else {</span>
+<span class="fc" id="L65">                result = apply(function);</span>
+            }
+        }
+<span class="fc bfc" id="L68" title="All 4 branches covered.">        if (result == null || !ordered(result.low, result.high)) return null;</span>
+<span class="fc" id="L69">        cache.put(expression, result);</span>
+<span class="fc" id="L70">        return result;</span>
+    }
+
+    private Range apply(FunctionExpr function) {
+<span class="fc" id="L74">        var op = ScientificFormula.operation(function);</span>
+<span class="fc" id="L75">        var a = evaluate(function.argument());</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">        if (a == null) return null;</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">        if (function.arguments().size() == 1) return unary(op, a);</span>
+<span class="fc" id="L78">        var b = evaluate(function.arguments().get(1));</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">        if (b == null) return null;</span>
+        // Cached ranges are identical by reference for structurally equal subtrees.
+<span class="pc bpc" id="L81" title="1 of 6 branches missed.">        return switch (op) {</span>
+<span class="fc" id="L82">            case ADD -&gt; new Range(sum(a.low, b.low, false), sum(a.high, b.high, true));</span>
+<span class="pc bpc" id="L83" title="1 of 2 branches missed.">            case SUBTRACT -&gt; a == b ? new Range(0, 0)</span>
+<span class="fc" id="L84">                    : new Range(sum(a.low, -b.high, false), sum(a.high, -b.low, true));</span>
+<span class="pc bpc" id="L85" title="1 of 2 branches missed.">            case MULTIPLY -&gt; a == b ? square(a.absolute()) : corners(op, a, b);</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">            case DIVIDE -&gt; b.spansZero() ? null : corners(op, a, b);</span>
+<span class="fc" id="L87">            case POWER -&gt; power(a, b);</span>
+<span class="nc" id="L88">            default -&gt; null;</span>
+        };
+    }
+
+    // TwoSum recovers the rounding error, preserving exact closed boundaries such as sqrt(x-1) at x=1.
+    private static double sum(double a, double b, boolean upper) {
+<span class="fc" id="L94">        double rounded = a + b;</span>
+<span class="fc" id="L95">        double part = rounded - a;</span>
+<span class="fc" id="L96">        double error = (a - (rounded - part)) + (b - part);</span>
+<span class="fc" id="L97">        return directed(rounded, error, upper);</span>
+    }
+
+    private static double directed(double rounded, double error, boolean upper) {
+<span class="fc bfc" id="L101" title="All 4 branches covered.">        if (upper &amp;&amp; error &gt; 0) return Math.nextUp(rounded);</span>
+<span class="fc bfc" id="L102" title="All 4 branches covered.">        if (!upper &amp;&amp; error &lt; 0) return Math.nextDown(rounded);</span>
+<span class="fc" id="L103">        return rounded;</span>
+    }
+
+    private static Range square(Range a) {
+<span class="fc" id="L107">        return new Range(endpoint(Op.MULTIPLY, a.low, a.low, false),</span>
+<span class="fc" id="L108">                endpoint(Op.MULTIPLY, a.high, a.high, true));</span>
+    }
+
+    // Compute the sign of the rounding error without rounding the intermediate product.
+    // If even a low product bit could underflow, widen in both directions.
+    private static double endpoint(Op op, double a, double b, boolean upper) {
+<span class="fc" id="L114">        double rounded = op.evaluate(a, b);</span>
+<span class="pc bpc" id="L115" title="1 of 8 branches missed.">        if (!Double.isFinite(rounded) || a == 0 || op == Op.MULTIPLY &amp;&amp; b == 0) return rounded;</span>
+<span class="pc bpc" id="L116" title="1 of 4 branches missed.">        double error = switch (op) {</span>
+<span class="fc" id="L117">            case MULTIPLY -&gt; Math.fma(a, b, -rounded);</span>
+<span class="fc" id="L118">            case DIVIDE -&gt; Math.fma(-rounded, b, a) * Math.signum(b);</span>
+<span class="fc" id="L119">            case SQRT -&gt; Math.fma(-rounded, rounded, a);</span>
+<span class="nc" id="L120">            default -&gt; throw new IllegalArgumentException(&quot;Expected multiplication, division or square root&quot;);</span>
+        };
+<span class="fc bfc" id="L122" title="All 2 branches covered.">        double product = op == Op.MULTIPLY ? rounded : a;</span>
+<span class="pc bpc" id="L123" title="1 of 4 branches missed.">        if (error == 0 &amp;&amp; Math.abs(product) &lt; Math.scalb(Double.MIN_NORMAL, 54)) {</span>
+<span class="nc bnc" id="L124" title="All 6 branches missed.">            if (rounded == 0 &amp;&amp; Math.copySign(1, rounded) == (upper ? -1 : 1)) return rounded;</span>
+<span class="nc bnc" id="L125" title="All 2 branches missed.">            return upper ? Math.nextUp(rounded) : Math.nextDown(rounded);</span>
+        }
+<span class="fc" id="L127">        return directed(rounded, error, upper);</span>
+    }
+
+    private static Range corners(Op op, Range a, Range b) {
+<span class="fc" id="L131">        double low = Double.POSITIVE_INFINITY;</span>
+<span class="fc" id="L132">        double high = Double.NEGATIVE_INFINITY;</span>
+<span class="fc bfc" id="L133" title="All 2 branches covered.">        for (double x : new double[] {a.low, a.high}) {</span>
+<span class="fc bfc" id="L134" title="All 2 branches covered.">            for (double y : new double[] {b.low, b.high}) {</span>
+<span class="fc bfc" id="L135" title="All 2 branches covered.">                low = Math.min(low, op == Op.POWER ? Math.pow(x, y) : endpoint(op, x, y, false));</span>
+<span class="fc bfc" id="L136" title="All 2 branches covered.">                high = Math.max(high, op == Op.POWER ? Math.pow(x, y) : endpoint(op, x, y, true));</span>
+            }
+        }
+<span class="fc" id="L139">        return new Range(low, high);</span>
+    }
+
+    private static Range power(Range a, Range b) {
+<span class="fc bfc" id="L143" title="All 4 branches covered.">        if (a.spansZero() &amp;&amp; b.low &lt;= 0) return null;</span>
+<span class="fc bfc" id="L144" title="All 6 branches covered.">        if (a.low &lt; 0 &amp;&amp; (b.low != b.high || b.low != Math.rint(b.low))) return null;</span>
+        // A fixed even integer power has an interior extremum at zero.
+<span class="fc bfc" id="L146" title="All 4 branches covered.">        if (b.low == b.high &amp;&amp; b.low % 2 == 0) a = a.absolute();</span>
+<span class="fc" id="L147">        var result = corners(Op.POWER, a, b);</span>
+<span class="fc bfc" id="L148" title="All 2 branches covered.">        return expand(result.low, result.high, a.low &gt;= 0 ? 0 : -Double.MAX_VALUE, Double.MAX_VALUE);</span>
+    }
+
+    private static Range unary(Op op, Range a) {
+<span class="pc bpc" id="L152" title="1 of 7 branches missed.">        return switch (op) {</span>
+<span class="fc" id="L153">            case ABS -&gt; a.absolute();</span>
+<span class="fc bfc" id="L154" title="All 2 branches covered.">            case SQRT -&gt; a.low &lt; 0 ? null : new Range(endpoint(op, a.low, 0, false), endpoint(op, a.high, 0, true));</span>
+<span class="fc bfc" id="L155" title="All 2 branches covered.">            case LOG -&gt; a.low &lt;= 0 ? null : expand(Math.log(a.low), Math.log(a.high),</span>
+<span class="fc bfc" id="L156" title="All 4 branches covered.">                    a.low &gt;= 1 ? 0 : -Double.MAX_VALUE, a.high &lt;= 1 ? 0 : Double.MAX_VALUE);</span>
+<span class="fc" id="L157">            case EXP -&gt; expand(Math.exp(a.low), Math.exp(a.high), 0, Double.MAX_VALUE);</span>
+<span class="fc" id="L158">            case TANH -&gt; expand(Math.tanh(a.low), Math.tanh(a.high), -1, 1);</span>
+<span class="fc" id="L159">            case SIN, COS -&gt; periodic(op, a);</span>
+<span class="nc" id="L160">            default -&gt; null;</span>
+        };
+    }
+
+    private static Range periodic(Op op, Range a) {
+<span class="fc" id="L165">        double first = op.evaluate(a.low, 0);</span>
+<span class="fc" id="L166">        double last = op.evaluate(a.high, 0);</span>
+<span class="fc bfc" id="L167" title="All 2 branches covered.">        double peak = op == Op.COS ? 0 : 0.5;</span>
+<span class="fc bfc" id="L168" title="All 2 branches covered.">        double low = includesPhase(a, peak - 1) ? -1 : Math.min(first, last);</span>
+<span class="fc bfc" id="L169" title="All 2 branches covered.">        double high = includesPhase(a, peak) ? 1 : Math.max(first, last);</span>
+<span class="fc" id="L170">        return expand(low, high, -1, 1);</span>
+    }
+
+    // Enclose (x / pi - phase) / 2 before checking for an integer. In particular
+    // a rounded phase reduction cannot hide a critical point near an endpoint.
+    private static boolean includesPhase(Range a, double phase) {
+<span class="fc bfc" id="L176" title="All 2 branches covered.">        double low = Math.nextDown(a.low / (a.low &lt; 0 ? Math.nextDown(Math.PI) : Math.nextUp(Math.PI)));</span>
+<span class="pc bpc" id="L177" title="1 of 2 branches missed.">        double high = Math.nextUp(a.high / (a.high &lt; 0 ? Math.nextUp(Math.PI) : Math.nextDown(Math.PI)));</span>
+<span class="fc bfc" id="L178" title="All 2 branches covered.">        return Math.ceil(Math.nextDown((low - phase) * .5)) &lt;= Math.floor(Math.nextUp((high - phase) * .5));</span>
+    }
+
+    // Elementary functions need an outward allowance for library approximation
+    // at both endpoints as well as interior evaluations (including tanh).
+    private static Range expand(double low, double high, double floor, double ceiling) {
+<span class="fc bfc" id="L184" title="All 2 branches covered.">        if (!ordered(low, high)) return null;</span>
+<span class="fc bfc" id="L185" title="All 2 branches covered.">        for (int i = 0; i &lt; 8; i++) {</span>
+<span class="fc" id="L186">            low = Math.nextDown(low);</span>
+<span class="fc" id="L187">            high = Math.nextUp(high);</span>
+        }
+<span class="pc bpc" id="L189" title="1 of 2 branches missed.">        if (!ordered(low, high)) return null;</span>
+<span class="fc" id="L190">        return new Range(Math.max(low, floor), Math.min(high, ceiling));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -71,7 +71,7 @@ final class RationalCoordinateFit {
 <span class="fc bfc" id="L71" title="All 2 branches covered.">        for (int j = 0; j &lt; remaining.length; j++) remaining[j] -= slope * values[j];</span>
 <span class="fc" id="L72">    }</span>
 
-    private static ScientificFormula fraction(SmallRatio r) {
+    static ScientificFormula fraction(SmallRatio r) {
 <span class="fc" id="L75">        var numerator = ScientificFormula.literal(r.numerator());</span>
 <span class="fc bfc" id="L76" title="All 2 branches covered.">        return r.denominator() == 1 ? numerator : numerator.divide(ScientificFormula.literal(r.denominator()));</span>
     }

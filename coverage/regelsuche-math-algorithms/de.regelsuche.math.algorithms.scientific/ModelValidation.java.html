@@ -43,107 +43,121 @@ final class ModelValidation {
 
     /**
      * Paired one-standard-error simplicity heuristic applied separately on the two validation folds.
+     * The increase must also stay within the original winner's mean loss on each fold.
      * The estimate is across rows. Rows in a shared trajectory need not be statistically independent.
      */
     static Optional&lt;RankedEquation&gt; parsimonious(List&lt;RankedEquation&gt; ranked, double[][] x, double[] y,
                                                   int[] interior, int[] edge) {
-<span class="pc bpc" id="L50" title="1 of 2 branches missed.">        if (ranked.isEmpty()) return Optional.empty();</span>
-<span class="fc" id="L51">        var winner = ranked.getFirst();</span>
-<span class="fc" id="L52">        Comparator&lt;RankedEquation&gt; simplicity = Comparator</span>
-<span class="fc" id="L53">                .comparingInt((RankedEquation r) -&gt; r.model().complexity())</span>
-<span class="fc" id="L54">                .thenComparingInt(r -&gt; {</span>
-<span class="fc" id="L55">                    int count = r.model().fittedParameterCount();</span>
-<span class="pc bpc" id="L56" title="1 of 2 branches missed.">                    return count == -1 ? Integer.MAX_VALUE : count;</span>
+<span class="pc bpc" id="L51" title="1 of 2 branches missed.">        if (ranked.isEmpty()) return Optional.empty();</span>
+<span class="fc" id="L52">        var winner = ranked.getFirst();</span>
+<span class="fc" id="L53">        Comparator&lt;RankedEquation&gt; simplicity = Comparator</span>
+<span class="fc" id="L54">                .comparingInt((RankedEquation r) -&gt; r.model().complexity())</span>
+<span class="fc" id="L55">                .thenComparingInt(r -&gt; {</span>
+<span class="fc" id="L56">                    int count = r.model().fittedParameterCount();</span>
+<span class="pc bpc" id="L57" title="1 of 2 branches missed.">                    return count == -1 ? Integer.MAX_VALUE : count;</span>
                 });
-<span class="fc" id="L58">        var best = winner;</span>
-<span class="fc bfc" id="L59" title="All 2 branches covered.">        for (RankedEquation alternative : ranked) {</span>
-<span class="fc bfc" id="L60" title="All 2 branches covered.">            if (simplicity.compare(alternative, best) &gt;= 0) continue;</span>
-<span class="fc bfc" id="L61" title="All 2 branches covered.">            if (withinOneError(alternative.model(), winner.model(), x, y, interior)</span>
-<span class="fc bfc" id="L62" title="All 2 branches covered.">                    &amp;&amp; withinOneError(alternative.model(), winner.model(), x, y, edge)) best = alternative;</span>
-<span class="fc" id="L63">        }</span>
-<span class="fc" id="L64">        return Optional.of(best);</span>
+<span class="fc" id="L59">        var best = winner;</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        for (RankedEquation alternative : ranked) {</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">            if (simplicity.compare(alternative, best) &gt;= 0) continue;</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">            if (compare(alternative.model(), winner.model(), x, y, interior).allowsSimplification()</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">                    &amp;&amp; compare(alternative.model(), winner.model(), x, y, edge).allowsSimplification()) best = alternative;</span>
+<span class="fc" id="L64">        }</span>
+<span class="fc" id="L65">        return Optional.of(best);</span>
     }
 
     static List&lt;CoefficientComparison&gt; compareCoefficients(List&lt;RankedEquation&gt; ranked,
             Map&lt;EquationModel, EquationModel&gt; unrestricted, double[][] x, double[] y, int[] interior, int[] edge) {
-<span class="pc bpc" id="L69" title="1 of 2 branches missed.">        if (unrestricted.isEmpty()) return List.of();</span>
-<span class="fc" id="L70">        var byIdentity = new IdentityHashMap&lt;EquationModel, RankedEquation&gt;();</span>
-<span class="fc bfc" id="L71" title="All 2 branches covered.">        for (RankedEquation fit : ranked) byIdentity.put(fit.model(), fit);</span>
-<span class="fc" id="L72">        var comparisons = new ArrayList&lt;CoefficientComparison&gt;();</span>
-<span class="fc bfc" id="L73" title="All 2 branches covered.">        for (RankedEquation fit : ranked) {</span>
-<span class="fc" id="L74">            RankedEquation free = byIdentity.get(unrestricted.get(fit.model()));</span>
-<span class="fc bfc" id="L75" title="All 2 branches covered.">            if (free != null) {</span>
-<span class="fc" id="L76">                comparisons.add(new CoefficientComparison(free, fit,</span>
-<span class="fc" id="L77">                        withinOneError(fit.model(), free.model(), x, y, interior),</span>
-<span class="fc" id="L78">                        withinOneError(fit.model(), free.model(), x, y, edge)));</span>
+<span class="pc bpc" id="L70" title="1 of 2 branches missed.">        if (unrestricted.isEmpty()) return List.of();</span>
+<span class="fc" id="L71">        var byIdentity = new IdentityHashMap&lt;EquationModel, RankedEquation&gt;();</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">        for (RankedEquation fit : ranked) byIdentity.put(fit.model(), fit);</span>
+<span class="fc" id="L73">        var comparisons = new ArrayList&lt;CoefficientComparison&gt;();</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">        for (RankedEquation fit : ranked) {</span>
+<span class="fc" id="L75">            RankedEquation free = byIdentity.get(unrestricted.get(fit.model()));</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">            if (free != null) {</span>
+<span class="fc" id="L77">                comparisons.add(new CoefficientComparison(free, fit,</span>
+<span class="fc" id="L78">                        compare(fit.model(), free.model(), x, y, interior).withinOneError(),</span>
+<span class="fc" id="L79">                        compare(fit.model(), free.model(), x, y, edge).withinOneError()));</span>
             }
-<span class="fc" id="L80">        }</span>
-<span class="fc" id="L81">        return List.copyOf(comparisons);</span>
+<span class="fc" id="L81">        }</span>
+<span class="fc" id="L82">        return List.copyOf(comparisons);</span>
     }
 
-    private static boolean withinOneError(EquationModel candidate, EquationModel winner,
-                                          double[][] x, double[] y, int[] rows) {
-<span class="pc bpc" id="L86" title="1 of 2 branches missed.">        if (rows.length == 0) throw new IllegalArgumentException(&quot;Empty validation fold&quot;);</span>
-<span class="fc" id="L87">        double[] a = new double[rows.length];</span>
-<span class="fc" id="L88">        double[] b = new double[rows.length];</span>
-<span class="fc" id="L89">        double magnitude = 0;</span>
-<span class="fc bfc" id="L90" title="All 2 branches covered.">        for (int i = 0; i &lt; rows.length; i++) {</span>
-<span class="fc" id="L91">            int row = rows[i];</span>
-<span class="fc" id="L92">            a[i] = candidate.predict(x[row]);</span>
-<span class="fc" id="L93">            b[i] = winner.predict(x[row]);</span>
-<span class="pc bpc" id="L94" title="2 of 4 branches missed.">            if (!Double.isFinite(a[i]) || !Double.isFinite(b[i])) return false;</span>
-<span class="fc" id="L95">            magnitude = Math.max(magnitude, Math.max(Math.abs(y[row]), Math.max(Math.abs(a[i]), Math.abs(b[i]))));</span>
+<span class="fc" id="L85">    private record PairedLoss(boolean withinOneError, boolean allowsSimplification) {</span>
+<span class="fc" id="L86">        static final PairedLoss TIE = new PairedLoss(true, true);</span>
+<span class="fc" id="L87">        static final PairedLoss UNDEFINED = new PairedLoss(false, false);</span>
+    }
+
+    private static PairedLoss compare(EquationModel candidate, EquationModel winner,
+                                      double[][] x, double[] y, int[] rows) {
+<span class="pc bpc" id="L92" title="1 of 2 branches missed.">        if (rows.length == 0) throw new IllegalArgumentException(&quot;Empty validation fold&quot;);</span>
+<span class="fc" id="L93">        double[] a = new double[rows.length];</span>
+<span class="fc" id="L94">        double[] b = new double[rows.length];</span>
+<span class="fc" id="L95">        double magnitude = 0;</span>
+<span class="fc bfc" id="L96" title="All 2 branches covered.">        for (int i = 0; i &lt; rows.length; i++) {</span>
+<span class="fc" id="L97">            int row = rows[i];</span>
+<span class="fc" id="L98">            a[i] = candidate.predict(x[row]);</span>
+<span class="fc" id="L99">            b[i] = winner.predict(x[row]);</span>
+<span class="pc bpc" id="L100" title="2 of 4 branches missed.">            if (!Double.isFinite(a[i]) || !Double.isFinite(b[i])) return PairedLoss.UNDEFINED;</span>
+<span class="fc" id="L101">            magnitude = Math.max(magnitude, Math.max(Math.abs(y[row]), Math.max(Math.abs(a[i]), Math.abs(b[i]))));</span>
             // Suppress differences at representation precision before subtracting the measured value.
-<span class="fc bfc" id="L97" title="All 2 branches covered.">            if (Math.abs(a[i] - b[i]) &lt;= 4 * Math.max(Math.ulp(a[i]), Math.ulp(b[i]))) a[i] = b[i];</span>
+<span class="fc bfc" id="L103" title="All 2 branches covered.">            if (Math.abs(a[i] - b[i]) &lt;= 4 * Math.max(Math.ulp(a[i]), Math.ulp(b[i]))) a[i] = b[i];</span>
         }
-<span class="pc bpc" id="L99" title="1 of 2 branches missed.">        if (magnitude == 0) return true;</span>
-<span class="fc" id="L100">        double largestResidual = 0;</span>
-<span class="fc bfc" id="L101" title="All 2 branches covered.">        for (int i = 0; i &lt; rows.length; i++) {</span>
-<span class="fc" id="L102">            double target = y[rows[i]] / magnitude;</span>
-<span class="fc" id="L103">            a[i] = a[i] / magnitude - target;</span>
-<span class="fc" id="L104">            b[i] = b[i] / magnitude - target;</span>
-<span class="fc" id="L105">            largestResidual = Math.max(largestResidual, Math.max(Math.abs(a[i]), Math.abs(b[i])));</span>
+<span class="pc bpc" id="L105" title="1 of 2 branches missed.">        if (magnitude == 0) return PairedLoss.TIE;</span>
+<span class="fc" id="L106">        double largestResidual = 0;</span>
+<span class="fc bfc" id="L107" title="All 2 branches covered.">        for (int i = 0; i &lt; rows.length; i++) {</span>
+<span class="fc" id="L108">            double target = y[rows[i]] / magnitude;</span>
+<span class="fc" id="L109">            a[i] = a[i] / magnitude - target;</span>
+<span class="fc" id="L110">            b[i] = b[i] / magnitude - target;</span>
+<span class="fc" id="L111">            largestResidual = Math.max(largestResidual, Math.max(Math.abs(a[i]), Math.abs(b[i])));</span>
         }
-<span class="fc bfc" id="L107" title="All 2 branches covered.">        if (largestResidual == 0) return true;</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">        if (largestResidual == 0) return PairedLoss.TIE;</span>
         // A common rescaling within the fold preserves mean difference / standard error.
-<span class="fc" id="L109">        double meanDifference = 0;</span>
-<span class="fc" id="L110">        double sumSquares = 0;</span>
-<span class="fc" id="L111">        double meanLoss = 0;</span>
-<span class="fc bfc" id="L112" title="All 2 branches covered.">        for (int i = 0; i &lt; rows.length; i++) {</span>
-<span class="fc" id="L113">            double r = a[i] / largestResidual;</span>
-<span class="fc" id="L114">            double s = b[i] / largestResidual;</span>
-<span class="fc" id="L115">            double difference = (r - s) * (r + s);</span>
-<span class="fc" id="L116">            double delta = difference - meanDifference;</span>
-<span class="fc" id="L117">            meanDifference += delta / (i + 1);</span>
-<span class="fc" id="L118">            sumSquares += delta * (difference - meanDifference);</span>
-<span class="fc" id="L119">            meanLoss += Math.max(r * r, s * s);</span>
+<span class="fc" id="L115">        double meanDifference = 0;</span>
+<span class="fc" id="L116">        double sumSquares = 0;</span>
+<span class="fc" id="L117">        double lossScale = 0;</span>
+<span class="fc" id="L118">        double referenceLoss = 0;</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">        for (int i = 0; i &lt; rows.length; i++) {</span>
+<span class="fc" id="L120">            double r = a[i] / largestResidual;</span>
+<span class="fc" id="L121">            double s = b[i] / largestResidual;</span>
+<span class="fc" id="L122">            double difference = (r - s) * (r + s);</span>
+<span class="fc" id="L123">            double delta = difference - meanDifference;</span>
+<span class="fc" id="L124">            meanDifference += delta / (i + 1);</span>
+<span class="fc" id="L125">            sumSquares += delta * (difference - meanDifference);</span>
+<span class="fc" id="L126">            lossScale += Math.max(r * r, s * s);</span>
+<span class="fc" id="L127">            referenceLoss += s * s;</span>
         }
-<span class="pc bpc" id="L121" title="1 of 2 branches missed.">        double standardError = rows.length == 1 ? 0</span>
-<span class="fc" id="L122">                : Math.sqrt(Math.max(0, sumSquares) / rows.length / (rows.length - 1));</span>
-<span class="fc bfc" id="L123" title="All 2 branches covered.">        return meanDifference &lt;= standardError + 8 * Math.ulp(meanLoss / rows.length);</span>
+<span class="pc bpc" id="L129" title="1 of 2 branches missed.">        double standardError = rows.length == 1 ? 0</span>
+<span class="fc" id="L130">                : Math.sqrt(Math.max(0, sumSquares) / rows.length / (rows.length - 1));</span>
+<span class="fc" id="L131">        double rounding = 8 * Math.ulp(lossScale / rows.length);</span>
+<span class="fc bfc" id="L132" title="All 2 branches covered.">        boolean within = meanDifference &lt;= standardError + rounding;</span>
+        // A single excess loss D gives both mean and paired standard error D/n,
+        // however large D is. Bound the allowance by the winner's own mean loss,
+        // an upper bound on the standard error of its nonnegative squared losses.
+<span class="fc bfc" id="L136" title="All 2 branches covered.">        boolean bounded = meanDifference &lt;= referenceLoss / rows.length + rounding;</span>
+<span class="fc bfc" id="L137" title="All 4 branches covered.">        return new PairedLoss(within, within &amp;&amp; bounded);</span>
     }
 
     /** Magnitudes, mean and variance on a common numerical scale before squaring residuals. */
-<span class="fc" id="L127">    private record Target(double scale, double mean, double variance) {</span>
+<span class="fc" id="L141">    private record Target(double scale, double mean, double variance) {</span>
         static Target of(double[] y) {
-<span class="fc" id="L129">            double magnitude = 0;</span>
-<span class="fc bfc" id="L130" title="All 2 branches covered.">            for (double value : y) magnitude = Math.max(magnitude, Math.abs(value));</span>
-<span class="pc bpc" id="L131" title="1 of 2 branches missed.">            double scale = magnitude == 0 ? 1 : magnitude;</span>
-<span class="fc" id="L132">            double reference = y[0] / scale;</span>
-<span class="fc" id="L133">            double sum = 0;</span>
-<span class="fc bfc" id="L134" title="All 2 branches covered.">            for (double value : y) sum += value / scale - reference;</span>
-<span class="fc" id="L135">            double mean = reference + sum / y.length;</span>
-<span class="fc" id="L136">            double variance = 0;</span>
-<span class="fc bfc" id="L137" title="All 2 branches covered.">            for (double value : y) {</span>
-<span class="fc" id="L138">                double delta = value / scale - mean;</span>
-<span class="fc" id="L139">                variance += delta * delta;</span>
+<span class="fc" id="L143">            double magnitude = 0;</span>
+<span class="fc bfc" id="L144" title="All 2 branches covered.">            for (double value : y) magnitude = Math.max(magnitude, Math.abs(value));</span>
+<span class="pc bpc" id="L145" title="1 of 2 branches missed.">            double scale = magnitude == 0 ? 1 : magnitude;</span>
+<span class="fc" id="L146">            double reference = y[0] / scale;</span>
+<span class="fc" id="L147">            double sum = 0;</span>
+<span class="fc bfc" id="L148" title="All 2 branches covered.">            for (double value : y) sum += value / scale - reference;</span>
+<span class="fc" id="L149">            double mean = reference + sum / y.length;</span>
+<span class="fc" id="L150">            double variance = 0;</span>
+<span class="fc bfc" id="L151" title="All 2 branches covered.">            for (double value : y) {</span>
+<span class="fc" id="L152">                double delta = value / scale - mean;</span>
+<span class="fc" id="L153">                variance += delta * delta;</span>
             }
-<span class="fc" id="L141">            return new Target(scale, mean, variance / y.length);</span>
+<span class="fc" id="L155">            return new Target(scale, mean, variance / y.length);</span>
         }
     }
 
-<span class="fc" id="L145">    private record FoldErrors(double nmse, double relativeTail) {</span>
-<span class="fc" id="L146">        static final FoldErrors UNDEFINED = new FoldErrors(Double.POSITIVE_INFINITY, Double.NaN);</span>
+<span class="fc" id="L159">    private record FoldErrors(double nmse, double relativeTail) {</span>
+<span class="fc" id="L160">        static final FoldErrors UNDEFINED = new FoldErrors(Double.POSITIVE_INFINITY, Double.NaN);</span>
     }
 
     private static final class Fold {
@@ -152,166 +166,166 @@ final class ModelValidation {
         private final double denominator;
         private final double[] relativeErrors;
 
-<span class="fc" id="L155">        Fold(int[] rows, double[] y, Target target) {</span>
-<span class="pc bpc" id="L156" title="1 of 2 branches missed.">            if (rows.length == 0) throw new IllegalArgumentException(&quot;Empty validation fold&quot;);</span>
-<span class="fc" id="L157">            this.rows = rows;</span>
-<span class="fc" id="L158">            this.relativeErrors = new double[rows.length];</span>
-<span class="fc" id="L159">            this.scale = target.scale();</span>
-<span class="fc" id="L160">            double reference = y[rows[0]] / scale;</span>
-<span class="fc" id="L161">            double sum = 0;</span>
-<span class="fc bfc" id="L162" title="All 2 branches covered.">            for (int row : rows) sum += y[row] / scale - reference;</span>
-<span class="fc" id="L163">            double mean = reference + sum / rows.length;</span>
-<span class="fc" id="L164">            double total = 0;</span>
-<span class="fc bfc" id="L165" title="All 2 branches covered.">            for (int row : rows) {</span>
-<span class="fc" id="L166">                double delta = y[row] / scale - mean;</span>
-<span class="fc" id="L167">                total += delta * delta;</span>
+<span class="fc" id="L169">        Fold(int[] rows, double[] y, Target target) {</span>
+<span class="pc bpc" id="L170" title="1 of 2 branches missed.">            if (rows.length == 0) throw new IllegalArgumentException(&quot;Empty validation fold&quot;);</span>
+<span class="fc" id="L171">            this.rows = rows;</span>
+<span class="fc" id="L172">            this.relativeErrors = new double[rows.length];</span>
+<span class="fc" id="L173">            this.scale = target.scale();</span>
+<span class="fc" id="L174">            double reference = y[rows[0]] / scale;</span>
+<span class="fc" id="L175">            double sum = 0;</span>
+<span class="fc bfc" id="L176" title="All 2 branches covered.">            for (int row : rows) sum += y[row] / scale - reference;</span>
+<span class="fc" id="L177">            double mean = reference + sum / rows.length;</span>
+<span class="fc" id="L178">            double total = 0;</span>
+<span class="fc bfc" id="L179" title="All 2 branches covered.">            for (int row : rows) {</span>
+<span class="fc" id="L180">                double delta = y[row] / scale - mean;</span>
+<span class="fc" id="L181">                total += delta * delta;</span>
             }
             // Fall back to the training variance on a constant fold and to the squared
             // output scale if the whole response is constant.
-<span class="pc bpc" id="L171" title="1 of 2 branches missed.">            double fallback = target.variance() == 0 ? 1 : target.variance();</span>
-<span class="fc bfc" id="L172" title="All 2 branches covered.">            denominator = total == 0 ? rows.length * fallback : total;</span>
-<span class="fc" id="L173">        }</span>
+<span class="pc bpc" id="L185" title="1 of 2 branches missed.">            double fallback = target.variance() == 0 ? 1 : target.variance();</span>
+<span class="fc bfc" id="L186" title="All 2 branches covered.">            denominator = total == 0 ? rows.length * fallback : total;</span>
+<span class="fc" id="L187">        }</span>
 
         FoldErrors score(EquationModel model, double[][] x, double[] y) {
-<span class="fc" id="L176">            double error = 0;</span>
-<span class="fc bfc" id="L177" title="All 2 branches covered.">            for (int i = 0; i &lt; rows.length; i++) {</span>
-<span class="fc" id="L178">                int row = rows[i];</span>
-<span class="fc" id="L179">                double prediction = model.predict(x[row]);</span>
-<span class="fc bfc" id="L180" title="All 2 branches covered.">                if (!Double.isFinite(prediction)) return FoldErrors.UNDEFINED;</span>
-<span class="fc" id="L181">                double residual = prediction / scale - y[row] / scale;</span>
-<span class="fc" id="L182">                error += residual * residual;</span>
-<span class="fc" id="L183">                relativeErrors[i] = relativeDiscrepancy(prediction, y[row]);</span>
+<span class="fc" id="L190">            double error = 0;</span>
+<span class="fc bfc" id="L191" title="All 2 branches covered.">            for (int i = 0; i &lt; rows.length; i++) {</span>
+<span class="fc" id="L192">                int row = rows[i];</span>
+<span class="fc" id="L193">                double prediction = model.predict(x[row]);</span>
+<span class="fc bfc" id="L194" title="All 2 branches covered.">                if (!Double.isFinite(prediction)) return FoldErrors.UNDEFINED;</span>
+<span class="fc" id="L195">                double residual = prediction / scale - y[row] / scale;</span>
+<span class="fc" id="L196">                error += residual * residual;</span>
+<span class="fc" id="L197">                relativeErrors[i] = relativeDiscrepancy(prediction, y[row]);</span>
             }
-<span class="fc" id="L185">            return new FoldErrors(error / denominator, relativeTail(relativeErrors));</span>
+<span class="fc" id="L199">            return new FoldErrors(error / denominator, relativeTail(relativeErrors));</span>
         }
     }
 
     static double relativeDiscrepancy(double prediction, double target) {
         // Scale before subtraction to handle opposite signs near Double.MAX_VALUE.
-<span class="fc" id="L191">        double magnitude = Math.max(Math.abs(prediction), Math.abs(target));</span>
-<span class="fc bfc" id="L192" title="All 2 branches covered.">        return magnitude == 0 ? 0 : Math.abs(prediction / magnitude - target / magnitude);</span>
+<span class="fc" id="L205">        double magnitude = Math.max(Math.abs(prediction), Math.abs(target));</span>
+<span class="fc bfc" id="L206" title="All 2 branches covered.">        return magnitude == 0 ? 0 : Math.abs(prediction / magnitude - target / magnitude);</span>
     }
 
     static double relativeTail(double[] errors) {
-<span class="fc" id="L196">        Arrays.sort(errors);</span>
-<span class="fc" id="L197">        int count = (int) Math.ceil(Math.sqrt(errors.length));</span>
-<span class="fc" id="L198">        double sum = 0;</span>
-<span class="fc bfc" id="L199" title="All 2 branches covered.">        for (int i = errors.length - count; i &lt; errors.length; i++) sum += errors[i];</span>
-<span class="fc" id="L200">        return sum / count;</span>
+<span class="fc" id="L210">        Arrays.sort(errors);</span>
+<span class="fc" id="L211">        int count = (int) Math.ceil(Math.sqrt(errors.length));</span>
+<span class="fc" id="L212">        double sum = 0;</span>
+<span class="fc bfc" id="L213" title="All 2 branches covered.">        for (int i = errors.length - count; i &lt; errors.length; i++) sum += errors[i];</span>
+<span class="fc" id="L214">        return sum / count;</span>
     }
 
     static Optional&lt;MeasurementProposal&gt; propose(List&lt;RankedEquation&gt; ranked, double[][] x, double[] y) {
-<span class="fc" id="L204">        return propose(ranked, x, y, x);</span>
+<span class="fc" id="L218">        return propose(ranked, x, y, x);</span>
     }
 
     static Optional&lt;MeasurementProposal&gt; propose(List&lt;RankedEquation&gt; ranked, double[][] x, double[] y,
                                                 double[][] allObservedInputs) {
-<span class="pc bpc" id="L209" title="1 of 2 branches missed.">        if (ranked.size() &lt; 2) return Optional.empty();</span>
-<span class="fc" id="L210">        RankedEquation first = ranked.getFirst();</span>
-<span class="fc" id="L211">        double bestError = Math.max(first.interiorNmse(), first.edgeNmse());</span>
-<span class="fc" id="L212">        double cutoff = Math.min(MAX_PROBE_NMSE, Math.max(1e-8, 4 * bestError));</span>
-<span class="fc bfc" id="L213" title="All 2 branches covered.">        if (bestError &gt; cutoff) return Optional.empty();</span>
-<span class="fc" id="L214">        List&lt;RankedEquation&gt; alternatives = ranked.stream().skip(1)</span>
-<span class="fc bfc" id="L215" title="All 2 branches covered.">                .filter(r -&gt; Math.max(r.interiorNmse(), r.edgeNmse()) &lt;= cutoff)</span>
-<span class="fc bfc" id="L216" title="All 2 branches covered.">                .filter(r -&gt; !r.model().expression().equals(first.model().expression())).toList();</span>
-<span class="fc bfc" id="L217" title="All 2 branches covered.">        if (alternatives.isEmpty()) return Optional.empty();</span>
+<span class="pc bpc" id="L223" title="1 of 2 branches missed.">        if (ranked.size() &lt; 2) return Optional.empty();</span>
+<span class="fc" id="L224">        RankedEquation first = ranked.getFirst();</span>
+<span class="fc" id="L225">        double bestError = Math.max(first.interiorNmse(), first.edgeNmse());</span>
+<span class="fc" id="L226">        double cutoff = Math.min(MAX_PROBE_NMSE, Math.max(1e-8, 4 * bestError));</span>
+<span class="fc bfc" id="L227" title="All 2 branches covered.">        if (bestError &gt; cutoff) return Optional.empty();</span>
+<span class="fc" id="L228">        List&lt;RankedEquation&gt; alternatives = ranked.stream().skip(1)</span>
+<span class="fc bfc" id="L229" title="All 2 branches covered.">                .filter(r -&gt; Math.max(r.interiorNmse(), r.edgeNmse()) &lt;= cutoff)</span>
+<span class="fc bfc" id="L230" title="All 2 branches covered.">                .filter(r -&gt; !r.model().expression().equals(first.model().expression())).toList();</span>
+<span class="fc bfc" id="L231" title="All 2 branches covered.">        if (alternatives.isEmpty()) return Optional.empty();</span>
 
-<span class="fc" id="L219">        var search = new ProbeSearch(first, alternatives, Target.of(y));</span>
-<span class="fc bfc" id="L220" title="All 2 branches covered.">        for (int column = 0; column &lt; x[0].length; column++) {</span>
-<span class="fc" id="L221">            int feature = column;</span>
-<span class="fc" id="L222">            double[] marginal = Arrays.stream(x).mapToDouble(p -&gt; p[feature]).sorted().toArray();</span>
-<span class="pc bpc" id="L223" title="1 of 2 branches missed.">            if (marginal[0] == marginal[marginal.length - 1]) continue;</span>
-<span class="fc bfc" id="L224" title="All 2 branches covered.">            for (int anchor = 0; anchor &lt; Math.min(x.length, ANCHOR_COUNT); anchor++) {</span>
-<span class="fc" id="L225">                double[] observed = x[anchor * x.length / Math.min(x.length, ANCHOR_COUNT)];</span>
-<span class="fc bfc" id="L226" title="All 2 branches covered.">                for (int percent : PROBE_PERCENTILES) {</span>
-<span class="fc" id="L227">                    double[] proposal = observed.clone();</span>
-<span class="fc" id="L228">                    int index = (marginal.length - 1) * percent / 100;</span>
-<span class="fc" id="L229">                    proposal[column] = marginal[index];</span>
-<span class="fc bfc" id="L230" title="All 2 branches covered.">                    if (x[0].length == 1) {</span>
+<span class="fc" id="L233">        var search = new ProbeSearch(first, alternatives, Target.of(y));</span>
+<span class="fc bfc" id="L234" title="All 2 branches covered.">        for (int column = 0; column &lt; x[0].length; column++) {</span>
+<span class="fc" id="L235">            int feature = column;</span>
+<span class="fc" id="L236">            double[] marginal = Arrays.stream(x).mapToDouble(p -&gt; p[feature]).sorted().toArray();</span>
+<span class="pc bpc" id="L237" title="1 of 2 branches missed.">            if (marginal[0] == marginal[marginal.length - 1]) continue;</span>
+<span class="fc bfc" id="L238" title="All 2 branches covered.">            for (int anchor = 0; anchor &lt; Math.min(x.length, ANCHOR_COUNT); anchor++) {</span>
+<span class="fc" id="L239">                double[] observed = x[anchor * x.length / Math.min(x.length, ANCHOR_COUNT)];</span>
+<span class="fc bfc" id="L240" title="All 2 branches covered.">                for (int percent : PROBE_PERCENTILES) {</span>
+<span class="fc" id="L241">                    double[] proposal = observed.clone();</span>
+<span class="fc" id="L242">                    int index = (marginal.length - 1) * percent / 100;</span>
+<span class="fc" id="L243">                    proposal[column] = marginal[index];</span>
+<span class="fc bfc" id="L244" title="All 2 branches covered.">                    if (x[0].length == 1) {</span>
                         // Interpolate for continuous scalar inputs. Reusing a
                         // marginal value here would repeat an existing measurement.
-<span class="fc" id="L233">                        proposal[column] = marginal[index] * 0.5 + marginal[index + 1] * 0.5;</span>
+<span class="fc" id="L247">                        proposal[column] = marginal[index] * 0.5 + marginal[index + 1] * 0.5;</span>
                     }
-<span class="fc" id="L235">                    search.consider(proposal);</span>
+<span class="fc" id="L249">                    search.consider(proposal);</span>
                 }
             }
         }
-<span class="fc" id="L239">        return search.bestUnobserved(allObservedInputs);</span>
+<span class="fc" id="L253">        return search.bestUnobserved(allObservedInputs);</span>
     }
 
     private static final class ProbeSearch {
         private final RankedEquation first;
         private final List&lt;RankedEquation&gt; alternatives;
         private final Target target;
-<span class="fc" id="L246">        private final Map&lt;Coordinates, Disagreement&gt; candidates = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L260">        private final Map&lt;Coordinates, Disagreement&gt; candidates = new LinkedHashMap&lt;&gt;();</span>
 
-<span class="fc" id="L248">        ProbeSearch(RankedEquation first, List&lt;RankedEquation&gt; alternatives, Target target) {</span>
-<span class="fc" id="L249">            this.first = first;</span>
-<span class="fc" id="L250">            this.alternatives = alternatives;</span>
-<span class="fc" id="L251">            this.target = target;</span>
-<span class="fc" id="L252">        }</span>
+<span class="fc" id="L262">        ProbeSearch(RankedEquation first, List&lt;RankedEquation&gt; alternatives, Target target) {</span>
+<span class="fc" id="L263">            this.first = first;</span>
+<span class="fc" id="L264">            this.alternatives = alternatives;</span>
+<span class="fc" id="L265">            this.target = target;</span>
+<span class="fc" id="L266">        }</span>
 
         Optional&lt;MeasurementProposal&gt; bestUnobserved(double[][] observed) {
-<span class="fc bfc" id="L255" title="All 2 branches covered.">            if (candidates.isEmpty()) return Optional.empty();</span>
+<span class="fc bfc" id="L269" title="All 2 branches covered.">            if (candidates.isEmpty()) return Optional.empty();</span>
             // One lookup per supplied row, including those outside the fit/validation sample.
             // Only the bounded set of prospective measurements is stored.
-<span class="fc bfc" id="L258" title="All 2 branches covered.">            for (double[] row : observed) {</span>
-<span class="fc" id="L259">                candidates.remove(new Coordinates(row));</span>
-<span class="fc bfc" id="L260" title="All 2 branches covered.">                if (candidates.isEmpty()) return Optional.empty();</span>
+<span class="fc bfc" id="L272" title="All 2 branches covered.">            for (double[] row : observed) {</span>
+<span class="fc" id="L273">                candidates.remove(new Coordinates(row));</span>
+<span class="fc bfc" id="L274" title="All 2 branches covered.">                if (candidates.isEmpty()) return Optional.empty();</span>
             }
-<span class="fc" id="L262">            return candidates.values().stream().max(Comparator.comparingDouble(Disagreement::merit))</span>
-<span class="fc" id="L263">                    .map(Disagreement::proposal);</span>
+<span class="fc" id="L276">            return candidates.values().stream().max(Comparator.comparingDouble(Disagreement::merit))</span>
+<span class="fc" id="L277">                    .map(Disagreement::proposal);</span>
         }
 
         void consider(double[] point) {
-<span class="fc" id="L267">            double firstPrediction = first.model().predict(point);</span>
-<span class="pc bpc" id="L268" title="1 of 2 branches missed.">            if (!Double.isFinite(firstPrediction)) return;</span>
-<span class="fc" id="L269">            Coordinates key = new Coordinates(point);</span>
-<span class="fc" id="L270">            Disagreement previous = candidates.get(key);</span>
-<span class="fc bfc" id="L271" title="All 2 branches covered.">            for (RankedEquation alternative : alternatives) {</span>
-<span class="fc" id="L272">                double secondPrediction = alternative.model().predict(point);</span>
-<span class="fc bfc" id="L273" title="All 2 branches covered.">                if (!Double.isFinite(secondPrediction)) continue;</span>
+<span class="fc" id="L281">            double firstPrediction = first.model().predict(point);</span>
+<span class="pc bpc" id="L282" title="1 of 2 branches missed.">            if (!Double.isFinite(firstPrediction)) return;</span>
+<span class="fc" id="L283">            Coordinates key = new Coordinates(point);</span>
+<span class="fc" id="L284">            Disagreement previous = candidates.get(key);</span>
+<span class="fc bfc" id="L285" title="All 2 branches covered.">            for (RankedEquation alternative : alternatives) {</span>
+<span class="fc" id="L286">                double secondPrediction = alternative.model().predict(point);</span>
+<span class="fc bfc" id="L287" title="All 2 branches covered.">                if (!Double.isFinite(secondPrediction)) continue;</span>
                 // Compare disagreement with both validation noise and target spread.
                 // Scaling before subtraction also handles large opposing predictions.
-<span class="fc" id="L276">                double magnitude = Math.max(target.scale(), Math.max(Math.abs(firstPrediction), Math.abs(secondPrediction)));</span>
-<span class="fc" id="L277">                double a = firstPrediction / magnitude;</span>
-<span class="fc" id="L278">                double b = secondPrediction / magnitude;</span>
-<span class="fc" id="L279">                double factor = target.scale() / magnitude;</span>
-<span class="fc" id="L280">                double deviation = Math.sqrt(target.variance()) * factor;</span>
-<span class="fc" id="L281">                double center = target.mean() * factor;</span>
-<span class="fc" id="L282">                double gap = Math.abs(a - b);</span>
-<span class="fc" id="L283">                double worstError = Math.max(Math.max(first.interiorNmse(), first.edgeNmse()),</span>
-<span class="fc" id="L284">                        Math.max(alternative.interiorNmse(), alternative.edgeNmse()));</span>
-<span class="fc" id="L285">                double noise = 3 * Math.sqrt(worstError) * deviation;</span>
-<span class="fc bfc" id="L286" title="All 2 branches covered.">                if (gap &lt;= Math.max(32 * Math.max(Math.ulp(a), Math.ulp(b)), noise)) continue;</span>
-<span class="fc" id="L287">                double spread = Math.max(deviation, Math.max(Math.abs(a - center), Math.abs(b - center)));</span>
-<span class="fc" id="L288">                double merit = gap / spread;</span>
-<span class="fc bfc" id="L289" title="All 6 branches covered.">                if (merit &lt;= 1e-8 || (previous != null &amp;&amp; merit &lt;= previous.merit())) continue;</span>
-<span class="fc" id="L290">                var proposal = new MeasurementProposal(Arrays.stream(point).boxed().toList(),</span>
-<span class="fc" id="L291">                        first.model().expression(), alternative.model().expression(), firstPrediction, secondPrediction);</span>
-<span class="fc" id="L292">                previous = new Disagreement(merit, proposal);</span>
-<span class="fc" id="L293">                candidates.put(key, previous);</span>
-<span class="fc" id="L294">            }</span>
-<span class="fc" id="L295">        }</span>
+<span class="fc" id="L290">                double magnitude = Math.max(target.scale(), Math.max(Math.abs(firstPrediction), Math.abs(secondPrediction)));</span>
+<span class="fc" id="L291">                double a = firstPrediction / magnitude;</span>
+<span class="fc" id="L292">                double b = secondPrediction / magnitude;</span>
+<span class="fc" id="L293">                double factor = target.scale() / magnitude;</span>
+<span class="fc" id="L294">                double deviation = Math.sqrt(target.variance()) * factor;</span>
+<span class="fc" id="L295">                double center = target.mean() * factor;</span>
+<span class="fc" id="L296">                double gap = Math.abs(a - b);</span>
+<span class="fc" id="L297">                double worstError = Math.max(Math.max(first.interiorNmse(), first.edgeNmse()),</span>
+<span class="fc" id="L298">                        Math.max(alternative.interiorNmse(), alternative.edgeNmse()));</span>
+<span class="fc" id="L299">                double noise = 3 * Math.sqrt(worstError) * deviation;</span>
+<span class="fc bfc" id="L300" title="All 2 branches covered.">                if (gap &lt;= Math.max(32 * Math.max(Math.ulp(a), Math.ulp(b)), noise)) continue;</span>
+<span class="fc" id="L301">                double spread = Math.max(deviation, Math.max(Math.abs(a - center), Math.abs(b - center)));</span>
+<span class="fc" id="L302">                double merit = gap / spread;</span>
+<span class="fc bfc" id="L303" title="All 6 branches covered.">                if (merit &lt;= 1e-8 || (previous != null &amp;&amp; merit &lt;= previous.merit())) continue;</span>
+<span class="fc" id="L304">                var proposal = new MeasurementProposal(Arrays.stream(point).boxed().toList(),</span>
+<span class="fc" id="L305">                        first.model().expression(), alternative.model().expression(), firstPrediction, secondPrediction);</span>
+<span class="fc" id="L306">                previous = new Disagreement(merit, proposal);</span>
+<span class="fc" id="L307">                candidates.put(key, previous);</span>
+<span class="fc" id="L308">            }</span>
+<span class="fc" id="L309">        }</span>
 
     }
 
-<span class="fc" id="L299">    private record Disagreement(double merit, MeasurementProposal proposal) {}</span>
+<span class="fc" id="L313">    private record Disagreement(double merit, MeasurementProposal proposal) {}</span>
 
-<span class="fc" id="L301">    private record Coordinates(double[] point) {</span>
+<span class="fc" id="L315">    private record Coordinates(double[] point) {</span>
         @Override public boolean equals(Object object) {
-<span class="pc bpc" id="L303" title="2 of 4 branches missed.">            if (!(object instanceof Coordinates other) || point.length != other.point.length) return false;</span>
-<span class="fc bfc" id="L304" title="All 2 branches covered.">            for (int i = 0; i &lt; point.length; i++) {</span>
-<span class="fc bfc" id="L305" title="All 2 branches covered.">                if (point[i] != other.point[i]) return false;</span>
+<span class="pc bpc" id="L317" title="2 of 4 branches missed.">            if (!(object instanceof Coordinates other) || point.length != other.point.length) return false;</span>
+<span class="fc bfc" id="L318" title="All 2 branches covered.">            for (int i = 0; i &lt; point.length; i++) {</span>
+<span class="fc bfc" id="L319" title="All 2 branches covered.">                if (point[i] != other.point[i]) return false;</span>
             }
-<span class="fc" id="L307">            return true;</span>
+<span class="fc" id="L321">            return true;</span>
         }
 
         @Override public int hashCode() {
-<span class="fc" id="L311">            int hash = 1;</span>
+<span class="fc" id="L325">            int hash = 1;</span>
             // Signed zeros designate the same physical coordinate.
-<span class="fc bfc" id="L313" title="All 4 branches covered.">            for (double value : point) hash = 31 * hash + Double.hashCode(value == 0 ? 0 : value);</span>
-<span class="fc" id="L314">            return hash;</span>
+<span class="fc bfc" id="L327" title="All 4 branches covered.">            for (double value : point) hash = 31 * hash + Double.hashCode(value == 0 ? 0 : value);</span>
+<span class="fc" id="L328">            return hash;</span>
         }
     }
 }

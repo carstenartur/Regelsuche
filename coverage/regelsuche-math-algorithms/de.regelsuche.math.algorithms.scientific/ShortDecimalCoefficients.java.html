@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ShortDecimalCoefficients.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ShortDecimalCoefficients.java</span></div><h1>ShortDecimalCoefficients.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.ast.Expr;
+import de.regelsuche.ast.FunctionExpr;
+import de.regelsuche.ast.VariableExpr;
+import java.math.BigDecimal;
+import java.math.MathContext;
+import java.math.RoundingMode;
+
+/** Proposes nearby decimal coefficients without fitting against the validation rows. */
+final class ShortDecimalCoefficients {
+<span class="fc" id="L12">    private static final MathContext DECIMAL = new MathContext(10, RoundingMode.HALF_EVEN);</span>
+    private static final int COEFFICIENT_ULPS = 16;
+    private static final int PREDICTION_ULPS = 64;
+
+    private ShortDecimalCoefficients() {}
+
+    static EquationModel variant(EquationModel raw) {
+<span class="fc bfc" id="L19" title="All 4 branches covered.">        if (raw.fittedParameterCount() &lt; 1 || raw.signalComponent().isPresent()) return null;</span>
+<span class="fc" id="L20">        var formula = raw.formula().orElse(null);</span>
+<span class="fc bfc" id="L21" title="All 2 branches covered.">        if (formula == null) return null;</span>
+<span class="fc" id="L22">        var candidate = rebuild(formula.tree(), false);</span>
+<span class="fc bfc" id="L23" title="All 2 branches covered.">        if (candidate.tree().equals(formula.tree())) return null;</span>
+<span class="fc" id="L24">        return new EquationModel(&quot;short_decimal_&quot; + raw.family(), candidate.expression(),</span>
+<span class="fc" id="L25">                raw.complexity(), raw.fittedParameterCount(), candidate);</span>
+    }
+
+    private static ScientificFormula rebuild(Expr node, boolean exponent) {
+<span class="fc bfc" id="L29" title="All 2 branches covered.">        if (node instanceof VariableExpr variable) {</span>
+<span class="fc" id="L30">            return ScientificFormula.input(Integer.parseInt(variable.name().substring(1)));</span>
+        }
+<span class="fc" id="L32">        var function = (FunctionExpr) node;</span>
+<span class="fc bfc" id="L33" title="All 2 branches covered.">        if (ScientificFormula.isLiteral(function)) {</span>
+<span class="fc" id="L34">            double value = ScientificFormula.literalValue(function);</span>
+<span class="fc bfc" id="L35" title="All 2 branches covered.">            return ScientificFormula.literal(exponent ? value : shorten(value));</span>
+        }
+<span class="fc" id="L37">        var op = ScientificFormula.operation(function);</span>
+<span class="fc" id="L38">        var left = rebuild(function.argument(), exponent);</span>
+<span class="pc bpc" id="L39" title="1 of 2 branches missed.">        if (function.arguments().size() == 1) return left.unary(op);</span>
+        // Even a small change anywhere in an exponent can alter the real domain of a power.
+<span class="fc bfc" id="L41" title="All 4 branches covered.">        var right = rebuild(function.arguments().get(1), exponent || op == ScientificFormula.Op.POWER);</span>
+<span class="fc" id="L42">        return left.binary(op, right);</span>
+    }
+
+    private static double shorten(double value) {
+<span class="pc bpc" id="L46" title="1 of 6 branches missed.">        if (!Double.isFinite(value) || value == Math.rint(value) || Math.abs(value) &lt; Double.MIN_NORMAL) return value;</span>
+<span class="fc" id="L47">        double rounded = BigDecimal.valueOf(value).round(DECIMAL).doubleValue();</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        return close(value, rounded, COEFFICIENT_ULPS) ? rounded : value;</span>
+    }
+
+    /** Same-sign normal doubles have consecutive encodings, including at a change of binary exponent. */
+    private static boolean close(double a, double b, int steps) {
+<span class="fc bfc" id="L53" title="All 2 branches covered.">        if (a == b) return true;</span>
+<span class="pc bpc" id="L54" title="1 of 4 branches missed.">        if (Math.signum(a) != Math.signum(b) || Math.min(Math.abs(a), Math.abs(b)) &lt; Double.MIN_NORMAL) return false;</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">        return Math.abs(Double.doubleToRawLongBits(a) - Double.doubleToRawLongBits(b)) &lt;= steps;</span>
+    }
+
+    static boolean compatible(EquationModel raw, EquationModel variant, double[][] x, double[] y, int[] rows) {
+<span class="fc bfc" id="L59" title="All 2 branches covered.">        if (rows.length == 0) return false;</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        for (int row : rows) {</span>
+<span class="fc" id="L61">            double reference = y[row];</span>
+<span class="fc" id="L62">            double original = raw.predict(x[row]);</span>
+<span class="fc" id="L63">            double revised = variant.predict(x[row]);</span>
+<span class="fc" id="L64">            double before = Math.abs(original - reference);</span>
+<span class="fc" id="L65">            double after = Math.abs(revised - reference);</span>
+<span class="fc bfc" id="L66" title="All 4 branches covered.">            if (!Double.isFinite(before) || !Double.isFinite(after)) return false;</span>
+            // A large target must not mask cancellation, or a distant prediction hide a small target.
+<span class="fc bfc" id="L68" title="All 2 branches covered.">            if (!close(original, revised, PREDICTION_ULPS)) return false;</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">            double allowance = Math.abs(reference) &lt; Double.MIN_NORMAL ? 0 : PREDICTION_ULPS * Math.ulp(reference);</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">            if (after - before &gt; allowance) return false;</span>
+        }
+<span class="fc" id="L72">        return true;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

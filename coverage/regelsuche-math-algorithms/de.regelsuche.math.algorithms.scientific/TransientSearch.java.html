@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>TransientSearch.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">TransientSearch.java</span></div><h1>TransientSearch.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.math.algorithms.scientific.TransientEquationFit.Event;
+import de.regelsuche.math.algorithms.scientific.TransientEquationFit.Shape;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.IntStream;
+
+/** Bounded, time-local search on residuals. Only the detection pass uses a running median. */
+final class TransientSearch {
+    private static final int MAX_PROPOSALS = 8;
+    private final Integer[] order;
+    private final double[] time;
+    private final double[] residual;
+    private final double[] smooth;
+    private final double sigma;
+    private final double pitch;
+
+<span class="fc" id="L21">    private TransientSearch(Integer[] order, double[] time, double[] residual, double sigma, double pitch) {</span>
+<span class="fc" id="L22">        this.order = order;</span>
+<span class="fc" id="L23">        this.time = time;</span>
+<span class="fc" id="L24">        this.residual = residual;</span>
+<span class="fc" id="L25">        this.sigma = sigma;</span>
+<span class="fc" id="L26">        this.pitch = pitch;</span>
+<span class="fc" id="L27">        smooth = new double[time.length];</span>
+<span class="fc bfc" id="L28" title="All 2 branches covered.">        for (int i = 1; i &lt; time.length - 1; i++) {</span>
+<span class="fc" id="L29">            double a = residual[i - 1], b = residual[i], c = residual[i + 1];</span>
+<span class="fc" id="L30">            smooth[i] = Math.max(Math.min(a, b), Math.min(Math.max(a, b), c));</span>
+        }
+<span class="fc" id="L32">    }</span>
+
+    static TransientSearch ordered(double[][] x, double[] y, int axis, RobustEquationFit.Result fit) {
+<span class="pc bpc" id="L35" title="1 of 2 branches missed.">        if (y.length &lt; 24) return null;</span>
+<span class="fc" id="L36">        Integer[] order = IntStream.range(0, y.length).boxed().toArray(Integer[]::new);</span>
+<span class="fc" id="L37">        Arrays.sort(order, Comparator.comparingDouble(i -&gt; x[i][axis]));</span>
+<span class="fc" id="L38">        var time = new double[y.length];</span>
+<span class="fc" id="L39">        var residual = new double[y.length];</span>
+<span class="fc" id="L40">        var gaps = new double[y.length - 1];</span>
+<span class="fc bfc" id="L41" title="All 2 branches covered.">        for (int i = 0; i &lt; order.length; i++) {</span>
+<span class="fc" id="L42">            int row = order[i];</span>
+<span class="fc" id="L43">            time[i] = x[row][axis];</span>
+<span class="fc" id="L44">            residual[i] = y[row] - fit.model().predict(x[row]);</span>
+<span class="pc bpc" id="L45" title="1 of 2 branches missed.">            if (!Double.isFinite(residual[i])) return null;</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">            if (i &gt; 0) {</span>
+<span class="fc" id="L47">                gaps[i - 1] = time[i] - time[i - 1];</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">                if (!(gaps[i - 1] &gt; 0)) return null;</span>
+            }
+        }
+<span class="pc bpc" id="L51" title="1 of 2 branches missed.">        if (!Double.isFinite(time[time.length - 1] - time[0])) return null;</span>
+<span class="fc" id="L52">        Arrays.sort(gaps);</span>
+<span class="fc" id="L53">        return new TransientSearch(order, time, residual, fit.sigma(), gaps[gaps.length / 2]);</span>
+    }
+
+    Event find(List&lt;Event&gt; prior) {
+<span class="fc" id="L57">        var peaks = new ArrayList&lt;Integer&gt;();</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">        for (int i = 1; i &lt; time.length - 1; i++) {</span>
+<span class="fc" id="L59">            double height = Math.abs(smooth[i]);</span>
+<span class="fc bfc" id="L60" title="All 6 branches covered.">            if (height &gt;= 5 * sigma &amp;&amp; height &gt; Math.abs(smooth[i - 1]) &amp;&amp; height &gt;= Math.abs(smooth[i + 1])) {</span>
+<span class="fc" id="L61">                peaks.add(i);</span>
+            }
+        }
+<span class="fc" id="L64">        peaks.sort(Comparator.comparingDouble((Integer i) -&gt; Math.abs(smooth[i])).reversed());</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">        for (int i = 0; i &lt; Math.min(peaks.size(), MAX_PROPOSALS); i++) {</span>
+<span class="fc" id="L66">            var window = window(peaks.get(i));</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">            if (window == null) continue;</span>
+<span class="fc" id="L68">            var event = window.refine();</span>
+<span class="pc bpc" id="L69" title="1 of 4 branches missed.">            if (event != null &amp;&amp; prior.stream().allMatch(e -&gt;</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">                    Math.abs(e.center() - event.center()) &gt; 2 * (e.width() + event.width()))) return event;</span>
+        }
+<span class="fc" id="L72">        return null;</span>
+    }
+
+    private Window window(int peak) {
+<span class="fc" id="L76">        double height = smooth[peak];</span>
+<span class="fc" id="L77">        double threshold = Math.max(.12, 2.5 * sigma / Math.abs(height));</span>
+<span class="fc" id="L78">        int left = peak, right = peak;</span>
+<span class="pc bpc" id="L79" title="1 of 4 branches missed.">        while (left &gt; 0 &amp;&amp; smooth[left - 1] / height &gt;= threshold) left--;</span>
+<span class="pc bpc" id="L80" title="1 of 4 branches missed.">        while (right &lt; time.length - 1 &amp;&amp; smooth[right + 1] / height &gt;= threshold) right++;</span>
+<span class="pc bpc" id="L81" title="1 of 6 branches missed.">        if (left &lt; 2 || right &gt;= time.length - 2 || right - left &lt; 4) return null;</span>
+<span class="fc" id="L82">        double span = time[right] - time[left];</span>
+<span class="pc bpc" id="L83" title="1 of 2 branches missed.">        if (span &gt; .25 * (time[time.length - 1] - time[0])) return null;</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">        for (int i = left; i &lt;= right + 1; i++) {</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">            if (time[i] - time[i - 1] &gt; 3.5 * pitch) return null;</span>
+        }
+        // Both flanks must be resolved. A flat offset with abrupt edges is ambiguous.
+<span class="pc bpc" id="L88" title="1 of 4 branches missed.">        if (smooth[left] / height &gt; .8 || smooth[right] / height &gt; .8) return null;</span>
+<span class="fc" id="L89">        int support = 0;</span>
+<span class="fc bfc" id="L90" title="All 2 branches covered.">        for (int i = left; i &lt;= right; i++) {</span>
+<span class="fc" id="L91">            double relative = residual[i] / height;</span>
+<span class="pc bpc" id="L92" title="1 of 4 branches missed.">            if (relative &gt;= threshold &amp;&amp; relative &lt;= 1.8) support++;</span>
+        }
+<span class="pc bpc" id="L94" title="2 of 4 branches missed.">        if (support &lt; 5 || support &lt; .7 * (right - left + 1)) return null;</span>
+<span class="fc" id="L95">        int pad = (right - left + 1) / 2;</span>
+<span class="fc" id="L96">        return new Window(Math.max(0, left - pad), Math.min(time.length - 1, right + pad),</span>
+                height, support, time[left] + span / 2, span);
+    }
+
+<span class="fc" id="L100">    private record Trial(double center, double width, Shape shape, double loss) {}</span>
+
+    private final class Window {
+        private final int from, to, support;
+        private final double height, middle, span;
+
+<span class="fc" id="L106">        Window(int from, int to, double height, int support, double middle, double span) {</span>
+<span class="fc" id="L107">            this.from = from;</span>
+<span class="fc" id="L108">            this.to = to;</span>
+<span class="fc" id="L109">            this.height = height;</span>
+<span class="fc" id="L110">            this.support = support;</span>
+<span class="fc" id="L111">            this.middle = middle;</span>
+<span class="fc" id="L112">            this.span = span;</span>
+<span class="fc" id="L113">        }</span>
+
+        Event refine() {
+<span class="fc" id="L116">            Trial best = null;</span>
+<span class="fc bfc" id="L117" title="All 2 branches covered.">            int rounds = sigma &lt; 1e-6 * Math.abs(height) ? 80 : 16;</span>
+<span class="fc bfc" id="L118" title="All 2 branches covered.">            for (var shape : Shape.values()) {</span>
+<span class="fc" id="L119">                var fit = trial(middle, span / 3, shape);</span>
+<span class="fc" id="L120">                double step = span / 6;</span>
+<span class="fc bfc" id="L121" title="All 2 branches covered.">                for (int round = 0; round &lt; rounds; round++) {</span>
+<span class="fc" id="L122">                    var previous = fit;</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">                    for (int direction : new int[] {-1, 1}) {</span>
+<span class="fc" id="L124">                        double center = previous.center + direction * step;</span>
+<span class="fc" id="L125">                        double width = previous.width + direction * step;</span>
+<span class="fc" id="L126">                        var shifted = trial(center, previous.width, shape);</span>
+<span class="fc bfc" id="L127" title="All 2 branches covered.">                        if (shifted.loss &lt; fit.loss) fit = shifted;</span>
+<span class="pc bpc" id="L128" title="1 of 4 branches missed.">                        if (width &gt;= pitch &amp;&amp; width &lt;= span) {</span>
+<span class="fc" id="L129">                            var resized = trial(previous.center, width, shape);</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">                            if (resized.loss &lt; fit.loss) fit = resized;</span>
+                        }
+                    }
+<span class="fc bfc" id="L133" title="All 2 branches covered.">                    if (fit == previous) step *= .5;</span>
+                }
+<span class="fc bfc" id="L135" title="All 4 branches covered.">                if (best == null || fit.loss &lt; best.loss) best = fit;</span>
+            }
+<span class="pc bpc" id="L137" title="3 of 6 branches missed.">            if (best == null || !Double.isFinite(best.loss) || best.width &lt; pitch</span>
+<span class="pc bpc" id="L138" title="1 of 2 branches missed.">                    || Math.abs(best.center - middle) &gt; .4 * span) return null;</span>
+<span class="fc" id="L139">            return new Event(best.center, best.width, best.shape, support);</span>
+        }
+
+        // Fit a provisional amplitude in units of the median-filtered peak. Gross spikes
+        // do not steer the geometry. The final Huber regression still sees every row.
+        private static double value(Shape shape, double z) {
+<span class="fc bfc" id="L145" title="All 2 branches covered.">            return shape == Shape.GAUSSIAN ? Math.exp(-.5 * z * z) : 1 / (1 + z * z);</span>
+        }
+
+        private Trial trial(double center, double width, Shape shape) {
+<span class="fc" id="L149">            double cross = 0, energy = 0;</span>
+<span class="fc bfc" id="L150" title="All 2 branches covered.">            for (int i = from; i &lt;= to; i++) {</span>
+<span class="fc" id="L151">                double r = residual[i] / height;</span>
+<span class="fc bfc" id="L152" title="All 2 branches covered.">                if (Math.abs(r) &gt; 1.8) continue;</span>
+<span class="fc" id="L153">                double value = value(shape, (time[i] - center) / width);</span>
+<span class="fc" id="L154">                cross += value * r;</span>
+<span class="fc" id="L155">                energy += value * value;</span>
+            }
+<span class="fc" id="L157">            double amplitude = cross / energy;</span>
+<span class="pc bpc" id="L158" title="1 of 4 branches missed.">            if (!(amplitude &gt; .5 &amp;&amp; amplitude &lt; 1.8)) {</span>
+<span class="fc" id="L159">                return new Trial(center, width, shape, Double.POSITIVE_INFINITY);</span>
+            }
+            // Compare residuals directly. Subtracting two almost equal projections loses
+            // the bits needed to locate a narrow event in virtually noiseless data.
+<span class="fc" id="L163">            double loss = 0;</span>
+<span class="fc bfc" id="L164" title="All 2 branches covered.">            for (int i = from; i &lt;= to; i++) {</span>
+<span class="fc" id="L165">                double r = residual[i] / height;</span>
+<span class="fc bfc" id="L166" title="All 2 branches covered.">                if (Math.abs(r) &gt; 1.8) continue;</span>
+<span class="fc" id="L167">                double error = r - amplitude * value(shape, (time[i] - center) / width);</span>
+<span class="fc" id="L168">                loss += error * error;</span>
+            }
+<span class="fc" id="L170">            return new Trial(center, width, shape, loss);</span>
+        }
+    }
+
+    // Require both interleaved subsets to benefit. This is a fit-set consistency
+    // check, not an independent validation fold. Bound the influence of a single spike.
+    boolean improves(double[][] x, double[] y, EquationModel model, Event event) {
+<span class="fc" id="L177">        double[] before = new double[2], after = new double[2];</span>
+        // A noise-only cap would saturate both errors on nearly exact measurements.
+        // Use the supported peak as a second scale rather than the largest raw residual.
+<span class="fc" id="L180">        double scale = 8 * sigma;</span>
+<span class="fc bfc" id="L181" title="All 2 branches covered.">        for (int i = 0; i &lt; order.length; i++) {</span>
+<span class="fc bfc" id="L182" title="All 2 branches covered.">            if (Math.abs(time[i] - event.center()) &lt;= event.width()) {</span>
+<span class="fc" id="L183">                scale = Math.max(scale, .5 * Math.abs(smooth[i]));</span>
+            }
+        }
+<span class="fc bfc" id="L186" title="All 2 branches covered.">        for (int i = 0; i &lt; order.length; i++) {</span>
+<span class="fc bfc" id="L187" title="All 2 branches covered.">            if (Math.abs(time[i] - event.center()) &gt; 3 * event.width()) continue;</span>
+<span class="fc" id="L188">            int row = order[i];</span>
+<span class="fc" id="L189">            before[i % 2] += boundedSquare(residual[i] / scale);</span>
+<span class="fc" id="L190">            after[i % 2] += boundedSquare((y[row] - model.predict(x[row])) / scale);</span>
+        }
+<span class="pc bpc" id="L192" title="2 of 4 branches missed.">        return after[0] &lt; .5 * before[0] &amp;&amp; after[1] &lt; .5 * before[1];</span>
+    }
+
+    private static double boundedSquare(double value) {
+<span class="fc" id="L196">        return Math.min(1, value * value);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

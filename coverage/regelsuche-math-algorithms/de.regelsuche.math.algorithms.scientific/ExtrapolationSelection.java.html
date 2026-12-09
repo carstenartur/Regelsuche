@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
+import java.util.function.Predicate;
 
 /** Bounded numerical screening of already validated predictors on finite input probes. */
 final class ExtrapolationSelection {
@@ -15,88 +16,160 @@ final class ExtrapolationSelection {
 
     static Optional&lt;RankedEquation&gt; onTrainingBox(List&lt;RankedEquation&gt; ranked, Optional&lt;RankedEquation&gt; first,
                                                    double[][] x, double[] y) {
-<span class="nc bnc" id="L18" title="All 2 branches missed.">        if (ranked.isEmpty()) return Optional.empty();</span>
-<span class="nc" id="L19">        double[] lower = x[0].clone();</span>
-<span class="nc" id="L20">        double[] upper = lower.clone();</span>
-<span class="nc bnc" id="L21" title="All 2 branches missed.">        for (double[] point : x) {</span>
-<span class="nc bnc" id="L22" title="All 2 branches missed.">            for (int j = 0; j &lt; point.length; j++) {</span>
-<span class="nc" id="L23">                lower[j] = Math.min(lower[j], point[j]);</span>
-<span class="nc" id="L24">                upper[j] = Math.max(upper[j], point[j]);</span>
+<span class="nc bnc" id="L19" title="All 2 branches missed.">        if (ranked.isEmpty()) return Optional.empty();</span>
+<span class="nc" id="L20">        return screen(ranked, first, x, y, false);</span>
+    }
+
+    static Optional&lt;RankedEquation&gt; extended(int width, List&lt;RankedEquation&gt; ranked, Optional&lt;RankedEquation&gt; first,
+                                             double[][] x, double[] y) {
+<span class="nc bnc" id="L25" title="All 6 branches missed.">        if (x.length == 0 || x.length != y.length || !Arrays.stream(y).allMatch(Double::isFinite)) {</span>
+<span class="nc" id="L26">            throw new IllegalArgumentException(&quot;each observation must have a finite response&quot;);</span>
+        }
+<span class="nc" id="L28">        checkRows(width, x);</span>
+<span class="nc" id="L29">        return screen(ranked, first, x, y, true);</span>
+    }
+
+    private static Optional&lt;RankedEquation&gt; screen(List&lt;RankedEquation&gt; ranked, Optional&lt;RankedEquation&gt; first,
+                                                    double[][] x, double[] y, boolean extended) {
+<span class="nc" id="L34">        var near = expandedBox(x, 1).probes();</span>
+<span class="nc" id="L35">        double[] sorted = y.clone();</span>
+<span class="nc" id="L36">        Arrays.sort(sorted);</span>
+<span class="nc" id="L37">        int middle = sorted.length / 2;</span>
+<span class="nc" id="L38">        double median = interpolate(sorted[(sorted.length - 1) / 2], sorted[middle], 0.5);</span>
+<span class="nc" id="L39">        double radius = 1e6 * Math.max(1e-12, Math.max(median - sorted[0], sorted[sorted.length - 1] - median));</span>
+<span class="nc" id="L40">        double min = Math.max(-Double.MAX_VALUE, median - radius);</span>
+<span class="nc" id="L41">        double max = Math.min(Double.MAX_VALUE, median + radius);</span>
+<span class="nc" id="L42">        var baseline = choose(ranked, first, model -&gt; passes(model, near, min, max));</span>
+<span class="nc bnc" id="L43" title="All 4 branches missed.">        if (!extended || baseline.isEmpty()) return baseline;</span>
+<span class="nc" id="L44">        var incumbent = baseline.get();</span>
+        // An inferred outer domain can cross a real physical boundary. Do not displace
+        // a law at numerical precision, or pay an order of magnitude in either fold.
+<span class="nc bnc" id="L47" title="All 2 branches missed.">        if (Math.max(incumbent.interiorNmse(), incumbent.edgeNmse()) &lt;= 1e-24) return baseline;</span>
+<span class="nc" id="L48">        var far = expandedBox(x, 2);</span>
+<span class="nc" id="L49">        var outer = far.probes();</span>
+<span class="nc bnc" id="L50" title="All 2 branches missed.">        var alternative = choose(ranked, first, model -&gt; passes(model, near, min, max)</span>
+<span class="nc bnc" id="L51" title="All 2 branches missed.">                &amp;&amp; (model.formula().filter(f -&gt; FormulaDomain.finiteOn(f, far.lower, far.upper)).isPresent()</span>
+<span class="nc bnc" id="L52" title="All 2 branches missed.">                    || passes(model, outer, -Double.MAX_VALUE, Double.MAX_VALUE)));</span>
+<span class="nc bnc" id="L53" title="All 2 branches missed.">        return alternative.filter(r -&gt; r.interiorNmse() &lt;= 10 * incumbent.interiorNmse()</span>
+<span class="nc bnc" id="L54" title="All 2 branches missed.">                &amp;&amp; r.edgeNmse() &lt;= 10 * incumbent.edgeNmse()).or(() -&gt; baseline);</span>
+    }
+
+    private static Box expandedBox(double[][] x, int halfSpans) {
+<span class="nc" id="L58">        double[] lower = x[0].clone();</span>
+<span class="nc" id="L59">        double[] upper = lower.clone();</span>
+<span class="nc bnc" id="L60" title="All 2 branches missed.">        for (double[] point : x) {</span>
+<span class="nc bnc" id="L61" title="All 2 branches missed.">            for (int j = 0; j &lt; point.length; j++) {</span>
+<span class="nc" id="L62">                lower[j] = Math.min(lower[j], point[j]);</span>
+<span class="nc" id="L63">                upper[j] = Math.max(upper[j], point[j]);</span>
             }
         }
-<span class="nc bnc" id="L27" title="All 2 branches missed.">        for (int j = 0; j &lt; lower.length; j++) {</span>
-<span class="nc" id="L28">            double halfSpan = upper[j] * 0.5 - lower[j] * 0.5;</span>
-<span class="nc" id="L29">            double low = lower[j];</span>
-<span class="nc" id="L30">            double high = upper[j];</span>
-<span class="nc" id="L31">            double left = Math.max(-Double.MAX_VALUE, low - halfSpan);</span>
-<span class="nc" id="L32">            double right = Math.min(Double.MAX_VALUE, high + halfSpan);</span>
+<span class="nc bnc" id="L66" title="All 2 branches missed.">        for (int j = 0; j &lt; lower.length; j++) {</span>
+<span class="nc" id="L67">            double halfSpan = upper[j] * 0.5 - lower[j] * 0.5;</span>
+<span class="nc" id="L68">            double low = lower[j];</span>
+<span class="nc" id="L69">            double high = upper[j];</span>
+<span class="nc" id="L70">            double left = Math.max(-Double.MAX_VALUE, low - halfSpans * halfSpan);</span>
+<span class="nc" id="L71">            double right = Math.min(Double.MAX_VALUE, high + halfSpans * halfSpan);</span>
             // Without a supplied physical domain, do not introduce a new sign for an observed input.
-<span class="nc bnc" id="L34" title="All 6 branches missed.">            if (low &gt;= 0 &amp;&amp; left &lt;= 0) left = low == 0 ? 0 : Math.max(Double.MIN_VALUE, low * 0.5);</span>
-<span class="nc bnc" id="L35" title="All 6 branches missed.">            if (high &lt;= 0 &amp;&amp; right &gt;= 0) right = high == 0 ? 0 : Math.min(-Double.MIN_VALUE, high * 0.5);</span>
-<span class="nc" id="L36">            lower[j] = left;</span>
-<span class="nc" id="L37">            upper[j] = right;</span>
+<span class="nc bnc" id="L73" title="All 6 branches missed.">            if (low &gt;= 0 &amp;&amp; left &lt;= 0) left = low == 0 ? 0 : Math.max(Double.MIN_VALUE, low * 0.5);</span>
+<span class="nc bnc" id="L74" title="All 6 branches missed.">            if (high &lt;= 0 &amp;&amp; right &gt;= 0) right = high == 0 ? 0 : Math.min(-Double.MIN_VALUE, high * 0.5);</span>
+<span class="nc" id="L75">            lower[j] = left;</span>
+<span class="nc" id="L76">            upper[j] = right;</span>
         }
-<span class="nc" id="L39">        var random = new Random(41871);</span>
-<span class="nc" id="L40">        var probes = new double[PROBE_COUNT][lower.length];</span>
-<span class="nc bnc" id="L41" title="All 2 branches missed.">        for (int i = 0; i &lt; probes.length; i++) {</span>
-<span class="nc bnc" id="L42" title="All 2 branches missed.">            for (int j = 0; j &lt; lower.length; j++) {</span>
-<span class="nc bnc" id="L43" title="All 4 branches missed.">                double u = i == 0 ? 0 : i == 1 ? 1 : random.nextDouble();</span>
-<span class="nc" id="L44">                probes[i][j] = interpolate(lower[j], upper[j], u);</span>
+<span class="nc" id="L78">        return new Box(lower, upper);</span>
+    }
+
+<span class="nc" id="L81">    private record Box(double[] lower, double[] upper) {</span>
+        double[][] probes() {
+<span class="nc" id="L83">            var random = new Random(41871);</span>
+<span class="nc" id="L84">            var probes = new double[PROBE_COUNT][lower.length];</span>
+<span class="nc bnc" id="L85" title="All 2 branches missed.">            for (int i = 0; i &lt; probes.length; i++) {</span>
+<span class="nc bnc" id="L86" title="All 2 branches missed.">                for (int j = 0; j &lt; lower.length; j++) {</span>
+<span class="nc bnc" id="L87" title="All 4 branches missed.">                    double u = i == 0 ? 0 : i == 1 ? 1 : random.nextDouble();</span>
+<span class="nc" id="L88">                    probes[i][j] = interpolate(lower[j], upper[j], u);</span>
+                }
             }
+<span class="nc" id="L91">            return probes;</span>
         }
-<span class="nc" id="L47">        double[] sorted = y.clone();</span>
-<span class="nc" id="L48">        Arrays.sort(sorted);</span>
-<span class="nc" id="L49">        int middle = sorted.length / 2;</span>
-<span class="nc" id="L50">        double median = interpolate(sorted[(sorted.length - 1) / 2], sorted[middle], 0.5);</span>
-<span class="nc" id="L51">        double radius = 1e6 * Math.max(1e-12, Math.max(median - sorted[0], sorted[sorted.length - 1] - median));</span>
-<span class="nc" id="L52">        return choose(ranked, first, probes, Math.max(-Double.MAX_VALUE, median - radius),</span>
-<span class="nc" id="L53">                Math.min(Double.MAX_VALUE, median + radius));</span>
+
+        boolean covers(ScientificFormula formula, double min, double max, int depth) {
+<span class="nc bnc" id="L95" title="All 2 branches missed.">            if (FormulaDomain.finiteOn(formula, lower, upper, min, max)) return true;</span>
+<span class="nc bnc" id="L96" title="All 4 branches missed.">            if (depth == 8 || formula.portableTree().isEmpty()) return false;</span>
+<span class="nc bnc" id="L97" title="All 2 branches missed.">            for (int i = 0; i &lt; lower.length; i++) {</span>
+<span class="nc" id="L98">                int axis = (i + depth) % lower.length;</span>
+<span class="nc" id="L99">                double mid = interpolate(lower[axis], upper[axis], .5);</span>
+<span class="nc bnc" id="L100" title="All 4 branches missed.">                if (mid &lt;= lower[axis] || mid &gt;= upper[axis]) continue;</span>
+<span class="nc" id="L101">                double[] left = upper.clone();</span>
+<span class="nc" id="L102">                double[] right = lower.clone();</span>
+<span class="nc" id="L103">                left[axis] = mid;</span>
+<span class="nc" id="L104">                right[axis] = mid;</span>
+<span class="nc bnc" id="L105" title="All 2 branches missed.">                return new Box(lower, left).covers(formula, min, max, depth + 1)</span>
+<span class="nc bnc" id="L106" title="All 2 branches missed.">                        &amp;&amp; new Box(right, upper).covers(formula, min, max, depth + 1);</span>
+            }
+<span class="nc" id="L108">            return false;</span>
+        }
+    }
+
+    static Optional&lt;RankedEquation&gt; onBox(int width, List&lt;RankedEquation&gt; ranked, Optional&lt;RankedEquation&gt; first,
+                                          double[] lower, double[] upper, double min, double max) {
+<span class="nc" id="L114">        var box = new Box(lower.clone(), upper.clone());</span>
+<span class="nc" id="L115">        checkRows(width, new double[][] {box.lower, box.upper});</span>
+<span class="nc bnc" id="L116" title="All 6 branches missed.">        if (!Double.isFinite(min) || !Double.isFinite(max) || min &gt; max) {</span>
+<span class="nc" id="L117">            throw new IllegalArgumentException(&quot;finite ordered response bounds required&quot;);</span>
+        }
+<span class="nc bnc" id="L119" title="All 2 branches missed.">        for (int i = 0; i &lt; width; i++) {</span>
+<span class="nc bnc" id="L120" title="All 2 branches missed.">            if (box.lower[i] &gt; box.upper[i]) throw new IllegalArgumentException(&quot;reversed input bounds&quot;);</span>
+        }
+<span class="nc" id="L122">        return choose(ranked, first, model -&gt; model.formula().filter(f -&gt; box.covers(f, min, max, 0)).isPresent());</span>
     }
 
     static Optional&lt;RankedEquation&gt; onDomain(int width, List&lt;RankedEquation&gt; ranked, Optional&lt;RankedEquation&gt; first,
                                              double[][] probes, double min, double max) {
-<span class="nc bnc" id="L58" title="All 8 branches missed.">        if (probes.length == 0 || !Double.isFinite(min) || !Double.isFinite(max) || min &gt; max) {</span>
-<span class="nc" id="L59">            throw new IllegalArgumentException(&quot;finite ordered response bounds and at least one probe required&quot;);</span>
+<span class="nc bnc" id="L127" title="All 8 branches missed.">        if (probes.length == 0 || !Double.isFinite(min) || !Double.isFinite(max) || min &gt; max) {</span>
+<span class="nc" id="L128">            throw new IllegalArgumentException(&quot;finite ordered response bounds and at least one probe required&quot;);</span>
         }
-<span class="nc bnc" id="L61" title="All 2 branches missed.">        for (double[] row : probes) {</span>
-<span class="nc bnc" id="L62" title="All 6 branches missed.">            if (row == null || row.length != width || !Arrays.stream(row).allMatch(Double::isFinite)) {</span>
-<span class="nc" id="L63">                throw new IllegalArgumentException(&quot;each probe must have one finite value for each input&quot;);</span>
-            }
-        }
-<span class="nc" id="L66">        return choose(ranked, first, probes, min, max);</span>
+<span class="nc" id="L130">        checkRows(width, probes);</span>
+<span class="nc" id="L131">        return choose(ranked, first, model -&gt; passes(model, probes, min, max));</span>
     }
 
-    private static Optional&lt;RankedEquation&gt; choose(List&lt;RankedEquation&gt; ranked, Optional&lt;RankedEquation&gt; first,
-                                                    double[][] probes, double min, double max) {
-<span class="nc" id="L71">        var seen = new HashSet&lt;String&gt;();</span>
-<span class="nc bnc" id="L72" title="All 4 branches missed.">        if (first.isPresent() &amp;&amp; ranked.contains(first.get())) {</span>
-<span class="nc" id="L73">            var preferred = first.get();</span>
-<span class="nc bnc" id="L74" title="All 2 branches missed.">            if (passes(preferred.model(), probes, min, max)) return first;</span>
-<span class="nc" id="L75">            seen.add(preferred.model().expression());</span>
-        }
-<span class="nc bnc" id="L77" title="All 2 branches missed.">        for (var candidate : ranked) {</span>
-<span class="nc bnc" id="L78" title="All 4 branches missed.">            if (seen.add(candidate.model().expression()) &amp;&amp; passes(candidate.model(), probes, min, max)) {</span>
-<span class="nc" id="L79">                return Optional.of(candidate);</span>
+    private static void checkRows(int width, double[][] probes) {
+<span class="nc bnc" id="L135" title="All 2 branches missed.">        for (double[] row : probes) {</span>
+<span class="nc bnc" id="L136" title="All 6 branches missed.">            if (row == null || row.length != width || !Arrays.stream(row).allMatch(Double::isFinite)) {</span>
+<span class="nc" id="L137">                throw new IllegalArgumentException(&quot;each probe must have one finite value for each input&quot;);</span>
             }
-<span class="nc bnc" id="L81" title="All 2 branches missed.">            if (seen.size() &gt;= CANDIDATE_LIMIT) break;</span>
-<span class="nc" id="L82">        }</span>
-<span class="nc" id="L83">        return Optional.empty();</span>
+        }
+<span class="nc" id="L140">    }</span>
+
+    private static Optional&lt;RankedEquation&gt; choose(List&lt;RankedEquation&gt; ranked, Optional&lt;RankedEquation&gt; first,
+                                                    Predicate&lt;EquationModel&gt; eligible) {
+<span class="nc" id="L144">        var seen = new HashSet&lt;String&gt;();</span>
+<span class="nc bnc" id="L145" title="All 4 branches missed.">        if (first.isPresent() &amp;&amp; ranked.contains(first.get())) {</span>
+<span class="nc" id="L146">            var preferred = first.get();</span>
+<span class="nc bnc" id="L147" title="All 2 branches missed.">            if (eligible.test(preferred.model())) return first;</span>
+<span class="nc" id="L148">            seen.add(preferred.model().expression());</span>
+        }
+<span class="nc bnc" id="L150" title="All 2 branches missed.">        for (var candidate : ranked) {</span>
+<span class="nc bnc" id="L151" title="All 4 branches missed.">            if (seen.add(candidate.model().expression()) &amp;&amp; eligible.test(candidate.model())) {</span>
+<span class="nc" id="L152">                return Optional.of(candidate);</span>
+            }
+<span class="nc bnc" id="L154" title="All 2 branches missed.">            if (seen.size() &gt;= CANDIDATE_LIMIT) break;</span>
+<span class="nc" id="L155">        }</span>
+<span class="nc" id="L156">        return Optional.empty();</span>
     }
 
     private static boolean passes(EquationModel model, double[][] probes, double min, double max) {
-<span class="nc bnc" id="L87" title="All 2 branches missed.">        for (double[] probe : probes) {</span>
-<span class="nc" id="L88">            double prediction = model.predict(probe);</span>
-<span class="nc bnc" id="L89" title="All 4 branches missed.">            if (!(prediction &gt;= min &amp;&amp; prediction &lt;= max)) return false;</span>
+<span class="nc bnc" id="L160" title="All 2 branches missed.">        for (double[] probe : probes) {</span>
+<span class="nc" id="L161">            double prediction = model.predict(probe);</span>
+<span class="nc bnc" id="L162" title="All 4 branches missed.">            if (!(prediction &gt;= min &amp;&amp; prediction &lt;= max)) return false;</span>
         }
-<span class="nc" id="L91">        return true;</span>
+<span class="nc" id="L164">        return true;</span>
     }
 
     private static double interpolate(double lo, double hi, double fraction) {
-<span class="nc bnc" id="L95" title="All 2 branches missed.">        if (fraction == 0) return lo;</span>
-<span class="nc bnc" id="L96" title="All 2 branches missed.">        if (fraction == 1) return hi;</span>
+<span class="nc bnc" id="L168" title="All 2 branches missed.">        if (fraction == 0) return lo;</span>
+<span class="nc bnc" id="L169" title="All 2 branches missed.">        if (fraction == 1) return hi;</span>
         // Distances between opposite finite extrema can overflow.
-<span class="nc bnc" id="L98" title="All 4 branches missed.">        if (lo &lt; 0 &amp;&amp; hi &gt; 0) return lo * (1 - fraction) + hi * fraction;</span>
-<span class="nc" id="L99">        return Math.fma(fraction, hi - lo, lo);</span>
+<span class="nc bnc" id="L171" title="All 4 branches missed.">        if (lo &lt; 0 &amp;&amp; hi &gt; 0) return lo * (1 - fraction) + hi * fraction;</span>
+<span class="nc" id="L172">        return Math.fma(fraction, hi - lo, lo);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

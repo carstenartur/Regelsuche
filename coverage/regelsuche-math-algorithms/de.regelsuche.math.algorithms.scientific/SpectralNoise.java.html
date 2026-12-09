@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>SpectralNoise.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">SpectralNoise.java</span></div><h1>SpectralNoise.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.math.algorithms.numeric.RadixTwoFourier;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.Optional;
+import java.util.stream.IntStream;
+
+/** Robust FFT floor of the residuals from one sampled series, in response units. */
+public final class SpectralNoise {
+    private static final int MIN_SAMPLES = 64;
+<span class="fc" id="L12">    private static final double LOG_TWO = Math.log(2);</span>
+
+    private SpectralNoise() {}
+
+    /**
+     * Gaussian-equivalent noise standard deviation and number of positive-frequency bins used.
+     * Zero padding and windowing make neighboring bins dependent. The broadband flag is a
+     * screening heuristic for a roughly flat spectrum, not a statistical test of whiteness.
+     */
+    public record Estimate(double sigma, int bins, boolean broadband) {
+<span class="fc" id="L22">        public Estimate {</span>
+<span class="pc bpc" id="L23" title="3 of 6 branches missed.">            if (!(sigma &gt; 0) || !Double.isFinite(sigma) || bins &lt; 1) {</span>
+<span class="nc" id="L24">                throw new IllegalArgumentException(&quot;Expected a finite positive noise scale and bin count&quot;);</span>
+            }
+<span class="fc" id="L26">        }</span>
+    }
+
+    /**
+     * Accepts observations in any order on a complete uniform grid. Returns empty for incompatible
+     * or nonfinite data, fewer than 64 observations, or an unresolved or unrepresentable scale.
+     */
+    public static Optional&lt;Estimate&gt; estimate(double[] time, double[] residuals) {
+<span class="fc" id="L34">        return estimate(time, residuals, false);</span>
+    }
+
+    /**
+     * Also accepts missing samples on a regular lattice with at least two thirds of its sites
+     * observed. Gaps contribute zero weight. No value is imputed at a held-out position.
+     */
+    public static Optional&lt;Estimate&gt; estimateOnLattice(double[] time, double[] residuals) {
+<span class="fc" id="L42">        return estimate(time, residuals, true);</span>
+    }
+
+    private static Optional&lt;Estimate&gt; estimate(double[] time, double[] residuals, boolean gaps) {
+<span class="fc" id="L46">        int n = time.length;</span>
+<span class="fc bfc" id="L47" title="All 4 branches covered.">        if (n != residuals.length || n &lt; MIN_SAMPLES) return Optional.empty();</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc bfc" id="L49" title="All 4 branches covered.">            if (!Double.isFinite(time[i]) || !Double.isFinite(residuals[i])) return Optional.empty();</span>
+        }
+<span class="fc" id="L51">        Integer[] order = IntStream.range(0, n).boxed().toArray(Integer[]::new);</span>
+<span class="fc" id="L52">        Arrays.sort(order, Comparator.comparingDouble(i -&gt; time[i]));</span>
+<span class="fc" id="L53">        int[] sites = lattice(time, order, gaps);</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        if (sites == null) return Optional.empty();</span>
+<span class="fc" id="L55">        double center = median(residuals, 0, n);</span>
+<span class="fc" id="L56">        double[] deviations = new double[n];</span>
+<span class="fc" id="L57">        Arrays.setAll(deviations, i -&gt; Math.abs(residuals[i] - center));</span>
+<span class="fc" id="L58">        double mad = median(deviations, 0, n);</span>
+<span class="pc bpc" id="L59" title="1 of 4 branches missed.">        if (!(mad &gt; 0) || !Double.isFinite(mad)) return Optional.empty();</span>
+<span class="fc" id="L60">        int last = sites[n - 1];</span>
+<span class="fc" id="L61">        int length = Integer.highestOneBit(last) &lt;&lt; 1;</span>
+<span class="fc" id="L62">        double[] real = new double[length];</span>
+<span class="fc" id="L63">        double energy = 0;</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L65">            double value = (residuals[order[i]] - center) / mad;</span>
+            // A single impulse contaminates every Fourier bin. Mask only gross deviations
+            // for the spectral estimate, leaving the measured values themselves untouched.
+<span class="fc bfc" id="L68" title="All 2 branches covered.">            if (Math.abs(value) &gt; 8) continue;</span>
+<span class="fc" id="L69">            double weight = .5 - .5 * Math.cos(2 * Math.PI * sites[i] / last);</span>
+<span class="fc" id="L70">            real[sites[i]] = value * weight;</span>
+<span class="fc" id="L71">            energy += weight * weight;</span>
+        }
+<span class="fc" id="L73">        return spectrum(real, energy, mad);</span>
+    }
+
+    private static int[] lattice(double[] time, Integer[] order, boolean gaps) {
+<span class="fc" id="L77">        int n = order.length;</span>
+<span class="fc" id="L78">        double step = Double.POSITIVE_INFINITY;</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">        for (int i = 1; i &lt; n; i++) {</span>
+<span class="fc" id="L80">            step = Math.min(step, time[order[i]] - time[order[i - 1]]);</span>
+        }
+<span class="fc bfc" id="L82" title="All 2 branches covered.">        if (!(step &gt; 0)) return null;</span>
+<span class="fc" id="L83">        int[] indices = new int[n];</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">        long limit = Math.min(1L &lt;&lt; 30, gaps ? 3L * n / 2 : n);</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">        for (int i = 1; i &lt; n; i++) {</span>
+<span class="fc" id="L86">            double distance = (time[order[i]] - time[order[i - 1]]) / step;</span>
+<span class="pc bpc" id="L87" title="1 of 2 branches missed.">            if (distance &gt; limit) return null;</span>
+<span class="fc" id="L88">            long index = indices[i - 1] + Math.round(distance);</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">            if (index &gt;= limit) return null;</span>
+<span class="fc" id="L90">            indices[i] = (int) index;</span>
+        }
+        // Check the whole lattice, including cumulative drift. Scaling avoids overflow
+        // when finite endpoints lie at opposite extremes of the floating-point range.
+<span class="fc" id="L94">        double start = time[order[0]], end = time[order[n - 1]];</span>
+<span class="pc bpc" id="L95" title="1 of 2 branches missed.">        double factor = Double.isFinite(end - start) ? 1 : .5;</span>
+<span class="fc" id="L96">        double span = end * factor - start * factor;</span>
+<span class="fc" id="L97">        double tolerance = Math.min(.001, Math.max(1e-6, 8 * Math.ulp(Math.max(Math.abs(start), Math.abs(end))) / step));</span>
+<span class="fc bfc" id="L98" title="All 2 branches covered.">        for (int i = 1; i &lt; n; i++) {</span>
+<span class="fc" id="L99">            double site = (time[order[i]] * factor - start * factor) / span * indices[n - 1];</span>
+<span class="fc bfc" id="L100" title="All 2 branches covered.">            if (Math.abs(site - indices[i]) &gt; tolerance) return null;</span>
+        }
+<span class="fc" id="L102">        return indices;</span>
+    }
+
+    private static Optional&lt;Estimate&gt; spectrum(double[] real, double energy, double mad) {
+<span class="pc bpc" id="L106" title="1 of 2 branches missed.">        if (!(energy &gt; 0)) return Optional.empty();</span>
+<span class="fc" id="L107">        double[] imaginary = new double[real.length];</span>
+<span class="fc" id="L108">        RadixTwoFourier.forward(real, imaginary);</span>
+        // Omit DC and the real-valued Nyquist bin. For white Gaussian noise, ordinary
+        // bin power has mean sigma² times the window energy and median near mean * ln(2).
+<span class="fc" id="L111">        int count = real.length / 2 - 1;</span>
+<span class="fc" id="L112">        double[] power = new double[count];</span>
+<span class="fc" id="L113">        double peak = real[count + 1] * real[count + 1];</span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">        for (int i = 1; i &lt;= count; i++) {</span>
+<span class="fc" id="L115">            power[i - 1] = real[i] * real[i] + imaginary[i] * imaginary[i];</span>
+<span class="fc" id="L116">            peak = Math.max(peak, power[i - 1]);</span>
+        }
+<span class="fc" id="L118">        double floor = median(power, 0, count) / LOG_TWO;</span>
+<span class="fc" id="L119">        double sigma = Math.sqrt(floor / energy) * mad;</span>
+<span class="pc bpc" id="L120" title="2 of 4 branches missed.">        if (!(sigma &gt; 0) || !Double.isFinite(sigma)) return Optional.empty();</span>
+<span class="fc" id="L121">        double low = median(power, 0, count / 2);</span>
+<span class="fc" id="L122">        double high = median(power, count / 2, count);</span>
+        // Reject pronounced spectral tilt and isolated lines above the expected noise maxima.
+<span class="fc bfc" id="L124" title="All 2 branches covered.">        boolean broadband = Math.max(low, high) &lt;= 4 * Math.min(low, high)</span>
+<span class="fc bfc" id="L125" title="All 2 branches covered.">                &amp;&amp; peak &lt;= 2.5 * Math.log(count) * floor;</span>
+<span class="fc" id="L126">        return Optional.of(new Estimate(sigma, count, broadband));</span>
+    }
+
+    private static double median(double[] values, int first, int end) {
+<span class="fc" id="L130">        double[] copy = Arrays.copyOfRange(values, first, end);</span>
+<span class="fc" id="L131">        Arrays.sort(copy);</span>
+<span class="fc" id="L132">        int middle = copy.length / 2;</span>
+<span class="fc bfc" id="L133" title="All 2 branches covered.">        if (copy.length % 2 == 1) return copy[middle];</span>
+<span class="fc" id="L134">        double a = copy[middle - 1], b = copy[middle];</span>
+<span class="fc bfc" id="L135" title="All 4 branches covered.">        return a &lt; 0 &amp;&amp; b &gt; 0 ? (a + b) * .5 : a + (b - a) * .5;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

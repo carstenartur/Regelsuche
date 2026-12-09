@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>InnerFactorSearch.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">InnerFactorSearch.java</span></div><h1>InnerFactorSearch.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import static de.regelsuche.math.algorithms.scientific.CoordinateDictionary.dot;
+import static de.regelsuche.math.algorithms.scientific.CoordinateDictionary.unitDirection;
+import static de.regelsuche.math.algorithms.scientific.CoordinateDictionary.values;
+import static de.regelsuche.math.algorithms.scientific.ScientificFormula.literal;
+
+import de.regelsuche.ast.Expr;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.UnaryOperator;
+
+/** Identify weights inside a shared factor or a denominator using only the fitting fold. */
+final class InnerFactorSearch {
+    private static final int PROBES = 24;
+    private static final int FACTORS = 96;
+    private static final int TERMS = 256;
+    private static final int BUCKETS = 2048;
+    private final double[][] x;
+    private final double[] y;
+<span class="fc" id="L24">    private final double[] response = new double[PROBES];</span>
+    private final List&lt;Term&gt; terms;
+<span class="fc" id="L26">    private final Map&lt;String, EquationModel&gt; models = new LinkedHashMap&lt;&gt;();</span>
+    private int attempts;
+
+<span class="fc" id="L29">    private record Term(ScientificFormula formula, double[] probe) {}</span>
+
+    // Each term contributes a plain and a multiplied column. Reuse the index for each factor.
+<span class="fc" id="L32">    private final double[][] directions = new double[2 * TERMS][PROBES];</span>
+<span class="fc" id="L33">    private final double[] projections = new double[2 * TERMS];</span>
+<span class="fc" id="L34">    private final int[] heads = new int[BUCKETS];</span>
+<span class="fc" id="L35">    private final int[] next = new int[2 * TERMS];</span>
+
+<span class="fc" id="L37">    private InnerFactorSearch(double[][] x, double[] y) {</span>
+<span class="fc" id="L38">        this.x = x;</span>
+<span class="fc" id="L39">        this.y = y;</span>
+<span class="fc" id="L40">        var rows = new double[PROBES][];</span>
+<span class="fc bfc" id="L41" title="All 2 branches covered.">        for (int i = 0; i &lt; PROBES; i++) {</span>
+<span class="fc" id="L42">            int row = i * (x.length - 1) / (PROBES - 1);</span>
+<span class="fc" id="L43">            rows[i] = x[row];</span>
+<span class="fc" id="L44">            response[i] = y[row];</span>
+        }
+<span class="fc" id="L46">        terms = dictionary(rows);</span>
+<span class="fc" id="L47">    }</span>
+
+    private static List&lt;Term&gt; dictionary(double[][] rows) {
+<span class="fc" id="L50">        var dictionary = new LinkedHashMap&lt;Expr, Term&gt;();</span>
+<span class="fc" id="L51">        var inputs = new ScientificFormula[rows[0].length];</span>
+<span class="fc" id="L52">        Arrays.setAll(inputs, ScientificFormula::input);</span>
+<span class="fc" id="L53">        var ops = List.&lt;UnaryOperator&lt;ScientificFormula&gt;&gt;of(ScientificFormula::sqrt,</span>
+                ScientificFormula::log, ScientificFormula::sin, ScientificFormula::cos, ScientificFormula::exp);
+<span class="fc bfc" id="L55" title="All 2 branches covered.">        for (var v : inputs) add(dictionary, v, rows);</span>
+<span class="fc bfc" id="L56" title="All 4 branches covered.">        for (var op : ops) for (var v : inputs) add(dictionary, op.apply(v), rows);</span>
+        // Cycle through every outer operation and every input before repeating a pairing.
+<span class="fc bfc" id="L58" title="All 4 branches covered.">        for (int shift = 1; shift &lt;= ops.size() &amp;&amp; dictionary.size() &lt; FACTORS; shift++) {</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">            for (int i = 0; i &lt; ops.size(); i++) {</span>
+<span class="fc" id="L60">                var outer = ops.get((i + shift) % ops.size());</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">                for (var v : inputs) add(dictionary, outer.apply(ops.get(i).apply(v)), rows);</span>
+            }
+        }
+<span class="fc" id="L64">        new CoordinateDictionary(rows, CoordinateDictionary.Mode.EXPANDED).columns().stream()</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">                .map(CoordinateDictionary.Column::formula).filter(f -&gt; !dictionary.containsKey(f.tree()))</span>
+<span class="fc" id="L66">                .sorted(Comparator.comparingInt(ScientificFormula::operationCount)).limit(TERMS - dictionary.size())</span>
+<span class="fc" id="L67">                .forEach(f -&gt; dictionary.put(f.tree(), new Term(f, values(f, rows))));</span>
+<span class="fc" id="L68">        return List.copyOf(dictionary.values());</span>
+    }
+
+    private static void add(Map&lt;Expr, Term&gt; dictionary, ScientificFormula f, double[][] rows) {
+<span class="fc" id="L72">        var probe = values(f, rows);</span>
+<span class="fc bfc" id="L73" title="All 4 branches covered.">        if (probe != null &amp;&amp; unitDirection(probe.clone())) dictionary.put(f.tree(), new Term(f, probe));</span>
+<span class="fc" id="L74">    }</span>
+
+    static List&lt;EquationModel&gt; fit(double[][] x, double[] y) {
+<span class="pc bpc" id="L77" title="2 of 6 branches missed.">        if (x.length &lt; 36 || x[0].length &gt; 8 || !Arrays.stream(y).allMatch(Double::isFinite)) return List.of();</span>
+<span class="fc" id="L78">        var search = new InnerFactorSearch(x, y);</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">        if (!unitDirection(search.response.clone())) return List.of();</span>
+<span class="fc bfc" id="L80" title="All 4 branches covered.">        for (int i = 0; i &lt; Math.min(FACTORS, search.terms.size()) &amp;&amp; !search.full(); i++) {</span>
+<span class="fc" id="L81">            var factor = search.terms.get(i);</span>
+<span class="fc" id="L82">            search.pairs(factor, false);</span>
+<span class="fc" id="L83">            search.pairs(factor, true);</span>
+        }
+<span class="fc" id="L85">        var factors = search.terms.stream().limit(FACTORS).map(Term::formula).toList();</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">        for (var model : ProjectedCoordinateSearch.fitInnerFactors(x, y, factors)) {</span>
+<span class="fc" id="L87">            search.models.putIfAbsent(model.expression(), model);</span>
+<span class="fc" id="L88">        }</span>
+<span class="fc" id="L89">        return List.copyOf(search.models.values());</span>
+    }
+
+    private boolean full() {
+<span class="fc bfc" id="L93" title="All 4 branches covered.">        return attempts &gt;= 64 || models.size() &gt;= 12;</span>
+    }
+
+    /**
+     * Solve T = a + b Z + c G + d H, with each of G and H plain or multiplied by Z.
+     * For products (T,Z) = (y,f), for quotients (T,Z) = (y*f,y).
+     * Removing 1, Z and T leaves parallel residuals for G and H.
+     */
+    private void pairs(Term factor, boolean quotient) {
+<span class="fc bfc" id="L102" title="All 2 branches covered.">        var z = quotient ? response : factor.probe();</span>
+<span class="fc" id="L103">        var axis = z.clone();</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">        var target = quotient ? product(response, factor.probe()) : response.clone();</span>
+<span class="pc bpc" id="L105" title="3 of 8 branches missed.">        if (target == null || !unitDirection(axis) || !unitDirection(target) || !remove(target, axis)) return;</span>
+<span class="fc" id="L106">        Arrays.fill(heads, -1);</span>
+<span class="fc bfc" id="L107" title="All 4 branches covered.">        for (int i = 0; i &lt; 2 * terms.size() &amp;&amp; !full(); i++) {</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">            if (!project(i, z, axis, target)) continue;</span>
+<span class="fc" id="L109">            int slot = bucket(directions[i]);</span>
+<span class="fc bfc" id="L110" title="All 4 branches covered.">            for (int j = heads[slot]; j != -1 &amp;&amp; !full(); j = next[j]) {</span>
+                // Two response multiples alone can explain y*f by a tautology on every dataset.
+<span class="fc bfc" id="L112" title="All 4 branches covered.">                if (scaled(i) == quotient &amp;&amp; scaled(j) == quotient) continue;</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">                if (independentMatch(i, j)) refit(factor.formula(), quotient, j, i);</span>
+            }
+<span class="fc" id="L115">            next[i] = heads[slot];</span>
+<span class="fc" id="L116">            heads[slot] = i;</span>
+        }
+<span class="fc" id="L118">    }</span>
+
+    private boolean project(int i, double[] z, double[] axis, double[] target) {
+<span class="fc" id="L121">        var column = directions[i];</span>
+<span class="fc" id="L122">        var source = terms.get(i / 2).probe();</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">        if (scaled(i)) {</span>
+<span class="pc bpc" id="L124" title="1 of 2 branches missed.">            if (!multiply(z, source, column)) return false;</span>
+        } else {
+<span class="fc" id="L126">            System.arraycopy(source, 0, column, 0, PROBES);</span>
+        }
+<span class="fc bfc" id="L128" title="All 4 branches covered.">        if (!unitDirection(column) || !remove(column, axis)) return false;</span>
+<span class="fc" id="L129">        projections[i] = dot(column, target);</span>
+<span class="fc" id="L130">        return remove(column, target);</span>
+    }
+
+    private static boolean scaled(int i) {
+<span class="fc bfc" id="L134" title="All 2 branches covered.">        return (i &amp; 1) != 0;</span>
+    }
+
+    private static int bucket(double[] direction) {
+<span class="fc" id="L138">        int key = 0;</span>
+<span class="fc bfc" id="L139" title="All 2 branches covered.">        for (int i = 0; i &lt; PROBES; i += 5) key = 31 * key + (int) Math.round(1000 * Math.abs(direction[i]));</span>
+<span class="fc" id="L140">        return key &amp; (BUCKETS - 1);</span>
+    }
+
+    private boolean independentMatch(int i, int j) {
+<span class="fc" id="L144">        double cosine = dot(directions[i], directions[j]);</span>
+        // Pairs already parallel before removing T carry no information about its coefficient.
+<span class="fc bfc" id="L146" title="All 2 branches covered.">        return Math.abs(cosine) &gt;= 1 - 1e-12</span>
+<span class="fc bfc" id="L147" title="All 2 branches covered.">                &amp;&amp; Math.abs(projections[i] - Math.signum(cosine) * projections[j]) &gt; 1e-9;</span>
+    }
+
+    private static boolean remove(double[] column, double[] axis) {
+<span class="fc" id="L151">        double scale = dot(column, axis);</span>
+<span class="fc bfc" id="L152" title="All 2 branches covered.">        for (int i = 0; i &lt; column.length; i++) column[i] -= scale * axis[i];</span>
+<span class="fc" id="L153">        double norm = Math.sqrt(dot(column, column));</span>
+<span class="fc bfc" id="L154" title="All 2 branches covered.">        if (!(norm &gt; 1e-9)) return false;</span>
+<span class="fc bfc" id="L155" title="All 2 branches covered.">        for (int i = 0; i &lt; column.length; i++) column[i] /= norm;</span>
+<span class="fc" id="L156">        return true;</span>
+    }
+
+    private static double[] product(double[] a, double[] b) {
+<span class="fc" id="L160">        var result = new double[a.length];</span>
+<span class="pc bpc" id="L161" title="1 of 2 branches missed.">        return multiply(a, b, result) ? result : null;</span>
+    }
+
+    private static boolean multiply(double[] a, double[] b, double[] result) {
+<span class="fc bfc" id="L165" title="All 2 branches covered.">        for (int i = 0; i &lt; a.length; i++) {</span>
+<span class="fc" id="L166">            result[i] = a[i] * b[i];</span>
+<span class="pc bpc" id="L167" title="1 of 2 branches missed.">            if (!Double.isFinite(result[i])) return false;</span>
+        }
+<span class="fc" id="L169">        return true;</span>
+    }
+
+    private void refit(ScientificFormula factor, boolean quotient, int i, int j) {
+<span class="fc" id="L173">        double[] f = values(factor, x);</span>
+<span class="fc" id="L174">        double[] g = values(terms.get(i / 2).formula(), x);</span>
+<span class="fc" id="L175">        double[] h = values(terms.get(j / 2).formula(), x);</span>
+<span class="pc bpc" id="L176" title="3 of 6 branches missed.">        if (f == null || g == null || h == null) return;</span>
+<span class="fc" id="L177">        attempts++;</span>
+<span class="fc bfc" id="L178" title="All 2 branches covered.">        var z = quotient ? y : f;</span>
+<span class="fc" id="L179">        var ones = new double[x.length];</span>
+<span class="fc" id="L180">        Arrays.fill(ones, 1);</span>
+<span class="fc bfc" id="L181" title="All 4 branches covered.">        var columns = new double[][]{ones, z.clone(), scaled(i) ? product(z, g) : g, scaled(j) ? product(z, h) : h};</span>
+<span class="fc bfc" id="L182" title="All 2 branches covered.">        var target = quotient ? product(y, f) : y.clone();</span>
+<span class="pc bpc" id="L183" title="3 of 6 branches missed.">        if (columns[2] == null || columns[3] == null || target == null) return;</span>
+<span class="fc" id="L184">        var w = CenteredLeastSquares.solveUncenteredFullRank(columns, target);</span>
+<span class="pc bpc" id="L185" title="1 of 4 branches missed.">        if (w == null || !Arrays.stream(w).allMatch(Double::isFinite)) return;</span>
+<span class="fc bfc" id="L186" title="All 2 branches covered.">        if (!emit(factor, quotient, i, j, w, true)) emit(factor, quotient, i, j, w, false);</span>
+<span class="fc" id="L187">    }</span>
+
+    private boolean emit(ScientificFormula f, boolean quotient, int i, int j, double[] weights, boolean simplify) {
+<span class="fc" id="L190">        var sums = new ScientificFormula[2];</span>
+<span class="fc" id="L191">        int[] indices = {0, 1, i, j};</span>
+<span class="fc" id="L192">        int parameters = 0;</span>
+<span class="fc bfc" id="L193" title="All 2 branches covered.">        for (int k = 0; k &lt; weights.length; k++) {</span>
+<span class="fc bfc" id="L194" title="All 6 branches covered.">            if (weights[k] == 0 || simplify &amp;&amp; Math.abs(weights[k]) &lt;= 1e-10) {</span>
+<span class="fc bfc" id="L195" title="All 2 branches covered.">                if (k &gt;= 2) return false;</span>
+                continue;
+            }
+<span class="fc" id="L198">            int index = indices[k];</span>
+<span class="fc bfc" id="L199" title="All 2 branches covered.">            var ratio = simplify ? SmallRatio.near(weights[k], 1e-7) : null;</span>
+<span class="fc bfc" id="L200" title="All 2 branches covered.">            if (ratio == null) parameters++;</span>
+<span class="fc bfc" id="L201" title="All 2 branches covered.">            var term = weighted(k &lt; 2 ? null : terms.get(index / 2).formula(), weights[k], ratio);</span>
+<span class="fc bfc" id="L202" title="All 2 branches covered.">            int side = scaled(index) ? 1 : 0;</span>
+<span class="fc bfc" id="L203" title="All 2 branches covered.">            sums[side] = sums[side] == null ? term : sums[side].add(term);</span>
+        }
+<span class="fc" id="L205">        var formula = compose(f, quotient, sums[0], sums[1]);</span>
+<span class="pc bpc" id="L206" title="1 of 4 branches missed.">        if (formula == null || !matches(formula)) return false;</span>
+<span class="fc" id="L207">        var model = new EquationModel(&quot;inner_factor&quot;, formula.expression(), formula.operationCount() + 1,</span>
+                parameters, formula);
+<span class="fc" id="L209">        models.putIfAbsent(model.expression(), model);</span>
+<span class="fc" id="L210">        return true;</span>
+    }
+
+    private static ScientificFormula weighted(ScientificFormula term, double weight, SmallRatio ratio) {
+<span class="fc bfc" id="L214" title="All 2 branches covered.">        var coefficient = ratio == null ? literal(weight) : RationalCoordinateFit.fraction(ratio);</span>
+<span class="fc bfc" id="L215" title="All 2 branches covered.">        if (term == null) return coefficient;</span>
+<span class="fc bfc" id="L216" title="All 4 branches covered.">        return ratio != null &amp;&amp; ratio.value() == 1 ? term : coefficient.multiply(term);</span>
+    }
+
+    private static ScientificFormula compose(ScientificFormula f, boolean quotient, ScientificFormula plain,
+                                             ScientificFormula multiplier) {
+<span class="pc bpc" id="L221" title="1 of 6 branches missed.">        if (quotient) return plain == null ? null : plain.divide(multiplier == null ? f : f.subtract(multiplier));</span>
+<span class="fc" id="L222">        var product = f.multiply(multiplier);</span>
+<span class="fc bfc" id="L223" title="All 2 branches covered.">        return plain == null ? product : plain.add(product);</span>
+    }
+
+    private boolean matches(ScientificFormula formula) {
+<span class="fc bfc" id="L227" title="All 2 branches covered.">        for (int i = 0; i &lt; x.length; i++) {</span>
+<span class="fc" id="L228">            double prediction = formula.applyAsDouble(x[i]);</span>
+<span class="pc bpc" id="L229" title="1 of 2 branches missed.">            if (!Double.isFinite(prediction) || Math.abs(prediction - y[i]) &gt;</span>
+<span class="fc bfc" id="L230" title="All 2 branches covered.">                    1e-9 * Math.abs(y[i]) + 64 * Math.ulp(y[i])) return false;</span>
+        }
+<span class="fc" id="L232">        return true;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

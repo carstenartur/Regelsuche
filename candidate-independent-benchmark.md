@@ -32,15 +32,20 @@ No benchmark success and no external mathematical novelty are claimed.
 
 ## Local verification
 
-The complete verification entry point is repository-owned and works from a plain checkout:
+The verification uses the repository-owned Maven/JUnit contract with Java 25.
+It also works from a source archive without Git metadata or a host Python installation:
 
-```bash
-./gradlew verifyCandidateIndependentBenchmark
+```text
+mvn --batch-mode --no-transfer-progress -pl maven-build-contract \
+  -Dtest=MavenCandidateIndependentBenchmarkContractTest test
 ```
 
 The verifier rejects duplicate JSON keys, unknown top-level fields, portfolio substitution, split-count drift, TEST or expected-answer exposure, incomplete terminal-outcome accounting and structural-cluster coverage drift.
 
-GitHub Actions calls this Gradle task, but it does not contain the benchmark rules or pass/fail logic. A later consolidation can attach the task to a repository-wide verification lifecycle once that lifecycle has one unambiguous root aggregate task.
+The ordinary Maven test lifecycle and the fast CI build-contract job execute this
+same contract. The transitional `verifyCandidateIndependentBenchmark` Gradle task
+delegates to that Maven contract; the separate Python verifier has been retired.
+The corpus, budgets, outcome vocabulary and canonical source identity stay frozen.
 
 ## Follow-up phases
 

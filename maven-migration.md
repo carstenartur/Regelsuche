@@ -124,6 +124,16 @@ part of the current CI workflow. See the
 
 ## Transitional verification
 
+The frozen candidate-independent benchmark preregistration is now checked only
+by `MavenCandidateIndependentBenchmarkContractTest`. Its former host Python
+verifier has been removed. The existing Gradle task is a compatibility alias
+to the Maven build-contract slice, so the active transitional CI and a local
+Maven run use the same strict JSON, visibility, budget and split-isolation rules.
+The retained corpus has the unchanged canonical SHA-256
+`b1b37434b731d915a6ea206a22b9a3d7d36a0214f519e9cfa83c24bd0a8f8bca`.
+This retires one host interpreter decision path; the other evidence producers
+listed below and their Gradle/host bindings still require migration.
+
 Until all modules and evidence gates have moved, the existing Gradle `check`
 invokes this Maven reactor as a transition guard. That does not make Gradle part
 of the target architecture; it prevents a Maven POM from drifting while the
@@ -144,3 +154,45 @@ or Lean may run in a pinned Docker image. JUnit/Testcontainers must own startup,
 resource limits, timeout, input/output binding and result classification. The
 developer must not install those systems or their implementation languages on
 the host.
+
+## Managed Maven dependency-submission cache
+
+GitHub's automatic submission runs outside the checked-in CI workflow and uses
+a different cache namespace. On 9 December 2026 the regular
+[main preflight](https://github.com/carstenartur/Regelsuche/actions/runs/48295346205/job/148273175725)
+restored `setup-java-Linux-x64-maven-c2951273…`, while the managed
+[main submission](https://github.com/carstenartur/Regelsuche/actions/runs/48295345987/job/148273169664)
+missed `Linux-jdk21-temurin-maven-c2951273…`. The POM hash was identical.
+That successful submission then reported `cache write denied: token has no
+writable scopes`; its `dynamic` default-branch event had read-only cache access.
+A cache saved on a sibling branch cannot supply the missing main cache.
+The later [failed submission](https://github.com/carstenartur/Regelsuche/actions/runs/48297340114/job/148280130944)
+therefore downloaded the imported BOMs again and received Maven Central HTTP 429.
+
+The existing fast preflight now maintains the managed cache on successful
+`push` events to `main`. A lookup captures `hashFiles('**/pom.xml')` immediately
+after checkout, before tests can create generated POMs. The regular setup-java
+restore and contract tests run as before. If the managed key is absent, strict
+`mvn validate` resolves and checks the reactor POMs, then the trusted job saves
+the populated `~/.m2/repository` under that original key. No full build is added,
+and PR events cannot publish this cache. The existing dependency-submission
+workflow continues to resolve and submit its own graph.
+
+The reader contract is explicitly the observed Linux / `JAVA_VERSION=21` /
+`JAVA_DISTRIB=temurin` namespace. These labels describe the managed reader;
+the project build still uses Java 25. There is no verified public Java,
+distribution or cache-key override input for the managed outer workflow.
+GitHub documents `GH_DEPENDENCY_SUBMISSION_SKIP_CACHE`, which disables caching
+and does not connect the two namespaces. If GitHub changes its reader key or
+path, this maintenance binding must be updated from the new original log.
+
+GitHub's [cache policy](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#cache-access-for-low-trust-workflow-triggers)
+explicitly recommends a trusted push workflow to maintain caches consumed by
+read-only default-branch events. Cache sharing requires matching key, version
+and branch scope; the identical path and Linux compression preserve that
+binding. The [automatic-submission documentation](https://docs.github.com/en/code-security/reference/supply-chain-security/automatic-dependency-submission)
+describes caching as best effort. A new dependency or an evicted entry can
+still require a download; the existing bounded HTTP retry policy remains
+applicable. The first successful main save and a subsequent managed restore
+must be observed in hosted logs; local workflow-contract tests cannot establish
+that service-side result.

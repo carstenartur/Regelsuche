@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>SensorLag.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">SensorLag.java</span></div><h1>SensorLag.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.math.algorithms.numeric.RadixTwoFourier;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.Optional;
+import java.util.stream.IntStream;
+
+/** Estimate a constant relative delay from two calibration traces, independently of any later event fit. */
+public final class SensorLag {
+    private static final int MIN_PAIRS = 32;
+    private static final int MAX_GRID = 131_072;
+    private static final double STRONG_PEAK = .55;
+    private static final double MIN_CORRELATION = .30;
+    private static final double PEAK_MARGIN = .04;
+
+    private SensorLag() {}
+
+    /**
+     * A positive lag means the reference is later. Correlation is signed and evaluated at the
+     * winning grid point. Overlap counts valid grid pairs there, not independent observations.
+     */
+    public record Estimate(double lag, double correlation, int overlap) {
+<span class="fc" id="L24">        public Estimate {</span>
+<span class="pc bpc" id="L25" title="3 of 8 branches missed.">            if (!Double.isFinite(lag) || !Double.isFinite(correlation) || Math.abs(correlation) &gt; 1 || overlap &lt; MIN_PAIRS) {</span>
+<span class="fc" id="L26">                throw new IllegalArgumentException(&quot;Invalid sensor alignment&quot;);</span>
+            }
+<span class="fc" id="L28">        }</span>
+    }
+
+    /**
+     * Times must use common units and origin. Supports different sampling rates, reversed
+     * polarity and unsorted rows. The lag search is symmetric about zero, in time units.
+     * Returns empty for insufficient overlap, invalid traces, weak or competing peaks, or
+     * a window requiring over 131072 grid points per trace. Use separate calibration data.
+     * A peak needs two valid neighboring shifts. At the search boundary a refined
+     * estimate outside the limit is rejected, even when its nearest grid point is inside.
+     * A lag may include a physical delay and does not by itself establish clock error.
+     */
+    public static Optional&lt;Estimate&gt; estimate(double[] primaryTime, double[] primary, double[] referenceTime,
+                                               double[] reference, double maxAbsLag) {
+<span class="pc bpc" id="L42" title="1 of 4 branches missed.">        if (!(maxAbsLag &gt; 0) || !Double.isFinite(maxAbsLag)) {</span>
+<span class="fc" id="L43">            throw new IllegalArgumentException(&quot;A finite positive lag limit is required&quot;);</span>
+        }
+<span class="fc" id="L45">        var a = Trace.ordered(primaryTime, primary);</span>
+<span class="fc" id="L46">        var b = Trace.ordered(referenceTime, reference);</span>
+<span class="fc bfc" id="L47" title="All 4 branches covered.">        if (a == null || b == null) return Optional.empty();</span>
+<span class="fc" id="L48">        double step = Math.max(a.pitch, b.pitch);</span>
+<span class="fc" id="L49">        double offset = b.start - a.start;</span>
+<span class="pc bpc" id="L50" title="1 of 2 branches missed.">        if (!Double.isFinite(offset)) return Optional.empty();</span>
+<span class="fc" id="L51">        var left = a.grid(step);</span>
+<span class="fc" id="L52">        var right = b.grid(step);</span>
+<span class="fc bfc" id="L53" title="All 4 branches covered.">        if (left == null || right == null) return Optional.empty();</span>
+<span class="fc" id="L54">        var result = peak(correlations(left, right), left.length - 1, step, offset, maxAbsLag);</span>
+<span class="fc bfc" id="L55" title="All 4 branches covered.">        if (result.isEmpty() || Math.abs(result.get().correlation()) &gt;= STRONG_PEAK) return result;</span>
+        // A moderate peak alone is weak evidence. Demand an independent peak search
+        // in each half with the same polarity and a lag within two grid intervals.
+<span class="fc" id="L58">        return result.filter(estimate -&gt; corroborates(left, right, step, offset, maxAbsLag, estimate));</span>
+    }
+
+    private static boolean corroborates(double[] left, double[] right, double step, double offset,
+                                         double limit, Estimate estimate) {
+<span class="pc bpc" id="L63" title="1 of 2 branches missed.">        if (Math.min(left.length, right.length) &lt; 2 * MIN_PAIRS) return false;</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        for (int half = 0; half &lt; 2; half++) {</span>
+<span class="fc" id="L65">            int i = half * left.length / 2, j = half * right.length / 2;</span>
+<span class="fc" id="L66">            var a = Arrays.copyOfRange(left, i, (half + 1) * left.length / 2);</span>
+<span class="fc" id="L67">            var b = Arrays.copyOfRange(right, j, (half + 1) * right.length / 2);</span>
+<span class="fc" id="L68">            var part = peak(correlations(a, b), a.length - 1, step, Math.fma(j - i, step, offset), limit);</span>
+<span class="pc bpc" id="L69" title="1 of 4 branches missed.">            if (part.isEmpty() || part.get().correlation() * estimate.correlation() &lt;= 0</span>
+<span class="pc bpc" id="L70" title="1 of 2 branches missed.">                    || Math.abs(part.get().lag() - estimate.lag()) &gt; 2 * step) return false;</span>
+        }
+<span class="fc" id="L72">        return true;</span>
+    }
+
+<span class="fc" id="L75">    private record Trace(double start, double[] t, double[] y, double pitch) {</span>
+        static Trace ordered(double[] time, double[] values) {
+<span class="fc bfc" id="L77" title="All 2 branches covered.">            if (time.length != values.length) throw new IllegalArgumentException(&quot;One value per time required&quot;);</span>
+<span class="fc" id="L78">            int n = time.length;</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">            if (n &lt; MIN_PAIRS) return null;</span>
+<span class="fc" id="L80">            var order = IntStream.range(0, n).boxed().toArray(Integer[]::new);</span>
+<span class="fc" id="L81">            Arrays.sort(order, Comparator.comparingDouble(i -&gt; time[i]));</span>
+<span class="fc" id="L82">            double start = time[order[0]];</span>
+<span class="fc" id="L83">            double[] t = new double[n], y = new double[n], intervals = new double[n-1];</span>
+<span class="fc" id="L84">            double scale = 0;</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">            for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L86">                t[i] = time[order[i]] - start;</span>
+<span class="fc" id="L87">                y[i] = values[order[i]];</span>
+<span class="pc bpc" id="L88" title="1 of 4 branches missed.">                if (!Double.isFinite(t[i]) || !Double.isFinite(y[i])) return null;</span>
+<span class="fc bfc" id="L89" title="All 4 branches covered.">                if (i &gt; 0 &amp;&amp; (intervals[i-1] = t[i] - t[i-1]) &lt;= 0) return null;</span>
+<span class="fc" id="L90">                scale = Math.max(scale, Math.abs(y[i]));</span>
+            }
+<span class="fc bfc" id="L92" title="All 2 branches covered.">            if (scale == 0) return null;</span>
+            // A rounded division can turn a straight ramp with a large DC component
+            // into a reproducible rounding pattern. Scale exactly and remove the DC
+            // component before interpolation. A median is insensitive to an edge spike.
+<span class="fc" id="L96">            int exponent = Math.getExponent(scale);</span>
+<span class="fc" id="L97">            double[] levels = y.clone();</span>
+<span class="fc" id="L98">            Arrays.sort(levels);</span>
+<span class="fc" id="L99">            double center = Math.scalb(levels[n / 2], -exponent);</span>
+<span class="fc bfc" id="L100" title="All 2 branches covered.">            for (int i = 0; i &lt; n; i++) y[i] = Math.scalb(y[i], -exponent) - center;</span>
+<span class="fc" id="L101">            Arrays.sort(intervals);</span>
+<span class="fc" id="L102">            double pitch = intervals[intervals.length / 2];</span>
+<span class="fc" id="L103">            return new Trace(start, t, y, pitch);</span>
+        }
+
+        double[] grid(double step) {
+<span class="fc" id="L107">            double extent = t[t.length - 1] / step;</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">            if (!(extent &lt; MAX_GRID)) return null;</span>
+<span class="fc" id="L109">            int n = 1 + (int) Math.floor(extent + 1e-8);</span>
+<span class="pc bpc" id="L110" title="2 of 4 branches missed.">            if (n &lt; MIN_PAIRS || n &gt; MAX_GRID) return null;</span>
+<span class="fc" id="L111">            double[] samples = new double[n];</span>
+<span class="fc" id="L112">            int right = 1;</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">            for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L114">                double position = Math.min(t[t.length - 1], step * i);</span>
+<span class="fc bfc" id="L115" title="All 2 branches covered.">                while (t[right] &lt; position) right++;</span>
+<span class="fc" id="L116">                double width = t[right] - t[right - 1];</span>
+<span class="fc" id="L117">                double u = (position - t[right - 1]) / width;</span>
+                // Keep actual endpoints, but never invent observations across a long gap.
+<span class="pc bpc" id="L119" title="1 of 6 branches missed.">                if (width &gt; 4 * pitch &amp;&amp; u &gt; 1e-8 &amp;&amp; u &lt; 1 - 1e-8) samples[i] = Double.NaN;</span>
+<span class="fc" id="L120">                else samples[i] = Math.fma(u, y[right] - y[right - 1], y[right - 1]);</span>
+            }
+<span class="fc bfc" id="L122" title="All 2 branches covered.">            return detrend(samples) ? samples : null;</span>
+        }
+    }
+
+    private static boolean detrend(double[] values) {
+<span class="fc" id="L127">        var sorted = Arrays.stream(values).filter(Double::isFinite).sorted().toArray();</span>
+<span class="pc bpc" id="L128" title="1 of 2 branches missed.">        if (sorted.length &lt; MIN_PAIRS) return false;</span>
+<span class="fc" id="L129">        double center = sorted[sorted.length / 2];</span>
+<span class="fc" id="L130">        Arrays.setAll(sorted, i -&gt; Math.abs(sorted[i] - center));</span>
+<span class="fc" id="L131">        Arrays.sort(sorted);</span>
+<span class="fc" id="L132">        double clip = 8 * sorted[sorted.length / 2];</span>
+<span class="pc bpc" id="L133" title="1 of 2 branches missed.">        if (clip == 0) clip = 2 * sorted[(int) (.95 * sorted.length)];</span>
+<span class="pc bpc" id="L134" title="1 of 2 branches missed.">        if (clip == 0) return false;</span>
+<span class="fc" id="L135">        double sumX = 0, sumY = 0, sumXX = 0, sumXY = 0;</span>
+<span class="fc bfc" id="L136" title="All 2 branches covered.">        for (int i = 0; i &lt; values.length; i++) {</span>
+<span class="fc bfc" id="L137" title="All 2 branches covered.">            if (!Double.isFinite(values[i])) continue;</span>
+<span class="fc" id="L138">            double v = values[i] = Math.clamp(values[i] - center, -clip, clip);</span>
+<span class="fc" id="L139">            sumX += i;</span>
+<span class="fc" id="L140">            sumY += v;</span>
+<span class="fc" id="L141">            sumXX += (double) i * i;</span>
+<span class="fc" id="L142">            sumXY += i * v;</span>
+        }
+<span class="fc" id="L144">        double meanX = sumX / sorted.length, meanY = sumY / sorted.length;</span>
+<span class="fc" id="L145">        double slope = (sumXY - meanX * sumY) / (sumXX - meanX * sumX);</span>
+<span class="fc" id="L146">        double peak = 0;</span>
+<span class="fc bfc" id="L147" title="All 2 branches covered.">        for (int i = 0; i &lt; values.length; i++) {</span>
+<span class="fc bfc" id="L148" title="All 2 branches covered.">            if (!Double.isFinite(values[i])) continue;</span>
+<span class="fc" id="L149">            values[i] -= meanY + slope * (i - meanX);</span>
+<span class="fc" id="L150">            peak = Math.max(peak, Math.abs(values[i]));</span>
+        }
+<span class="fc bfc" id="L152" title="All 2 branches covered.">        if (!(peak &gt; 1e-12 * clip)) return false;</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">        for (int i = 0; i &lt; values.length; i++) values[i] /= peak;</span>
+<span class="fc" id="L154">        return true;</span>
+    }
+
+<span class="fc" id="L157">    private record Spectrum(double[] real, double[] imaginary) {</span>
+        static Spectrum transform(double[] series, int size, int power) {
+<span class="fc" id="L159">            var re = new double[size];</span>
+<span class="fc" id="L160">            var im = new double[size];</span>
+<span class="fc bfc" id="L161" title="All 2 branches covered.">            for (int i = 0; i &lt; series.length; i++) {</span>
+<span class="fc" id="L162">                double v = series[i];</span>
+<span class="fc bfc" id="L163" title="All 6 branches covered.">                if (Double.isFinite(v)) re[i] = power == 0 ? 1 : power == 1 ? v : v * v;</span>
+            }
+<span class="fc" id="L165">            RadixTwoFourier.forward(re, im);</span>
+<span class="fc" id="L166">            return new Spectrum(re, im);</span>
+        }
+
+        // Real inverse of conj(X) * Y using the existing forward transform.
+        double[] paired(Spectrum other) {
+<span class="fc" id="L171">            double[] re = new double[real.length], im = new double[real.length];</span>
+<span class="fc bfc" id="L172" title="All 2 branches covered.">            for (int i = 0; i &lt; real.length; i++) {</span>
+<span class="fc" id="L173">                re[i] = real[i] * other.real[i] + imaginary[i] * other.imaginary[i];</span>
+<span class="fc" id="L174">                im[i] = imaginary[i] * other.real[i] - real[i] * other.imaginary[i];</span>
+            }
+<span class="fc" id="L176">            RadixTwoFourier.forward(re, im);</span>
+<span class="fc bfc" id="L177" title="All 2 branches covered.">            for (int i = 0; i &lt; real.length; i++) re[i] /= real.length;</span>
+<span class="fc" id="L178">            return re;</span>
+        }
+    }
+
+<span class="fc" id="L182">    private record Scores(double[] coefficients, int[] overlap) {}</span>
+
+    private static Scores correlations(double[] a, double[] b) {
+<span class="fc" id="L185">        int count = a.length + b.length - 1;</span>
+<span class="fc" id="L186">        int size = Integer.highestOneBit(count - 1) &lt;&lt; 1;</span>
+<span class="fc" id="L187">        var validA = Spectrum.transform(a, size, 0);</span>
+<span class="fc" id="L188">        var validB = Spectrum.transform(b, size, 0);</span>
+<span class="fc" id="L189">        var x = Spectrum.transform(a, size, 1);</span>
+<span class="fc" id="L190">        var y = Spectrum.transform(b, size, 1);</span>
+<span class="fc" id="L191">        double[] pairs = validA.paired(validB);</span>
+<span class="fc" id="L192">        double[] sx = x.paired(validB), sy = validA.paired(y), xy = x.paired(y);</span>
+<span class="fc" id="L193">        double[] xx = Spectrum.transform(a, size, 2).paired(validB);</span>
+<span class="fc" id="L194">        double[] yy = validA.paired(Spectrum.transform(b, size, 2));</span>
+<span class="fc" id="L195">        int minimum = Math.max(MIN_PAIRS, (int) Math.ceil(.6 * Math.min(a.length, b.length)));</span>
+<span class="fc" id="L196">        var rho = new double[count];</span>
+<span class="fc" id="L197">        var overlap = new int[count];</span>
+<span class="fc" id="L198">        Arrays.fill(rho, Double.NaN);</span>
+<span class="fc bfc" id="L199" title="All 2 branches covered.">        for (int i = 0; i &lt; count; i++) {</span>
+<span class="fc" id="L200">            int k = (i - (a.length - 1)) &amp; (size - 1);</span>
+<span class="fc" id="L201">            int n = overlap[i] = (int) Math.round(pairs[k]);</span>
+<span class="fc bfc" id="L202" title="All 2 branches covered.">            if (n &lt; minimum) continue;</span>
+<span class="fc" id="L203">            double vx = xx[k] - sx[k] * sx[k] / n;</span>
+<span class="fc" id="L204">            double vy = yy[k] - sy[k] * sy[k] / n;</span>
+<span class="pc bpc" id="L205" title="2 of 4 branches missed.">            if (vx &gt; 1e-12 * n &amp;&amp; vy &gt; 1e-12 * n) {</span>
+<span class="fc" id="L206">                rho[i] = Math.clamp((xy[k] - sx[k] * sy[k] / n) / Math.sqrt(vx * vy), -1, 1);</span>
+            }
+        }
+<span class="fc" id="L209">        return new Scores(rho, overlap);</span>
+    }
+
+    private static Optional&lt;Estimate&gt; peak(Scores scores, int zero, double step, double offset, double limit) {
+<span class="fc" id="L213">        double[] rho = scores.coefficients;</span>
+<span class="fc" id="L214">        int best = -1;</span>
+<span class="fc" id="L215">        double largest = 0, runnerUp = 0;</span>
+<span class="fc bfc" id="L216" title="All 2 branches covered.">        for (int i = 1; i &lt; rho.length - 1; i++) {</span>
+<span class="fc" id="L217">            double lag = Math.fma(i - zero, step, offset);</span>
+<span class="fc bfc" id="L218" title="All 2 branches covered.">            if (Math.abs(lag) &gt; limit + .5 * step) continue;</span>
+<span class="fc" id="L219">            double strength = Math.abs(rho[i]);</span>
+<span class="fc bfc" id="L220" title="All 4 branches covered.">            if (!(strength &gt;= Math.abs(rho[i-1]) &amp;&amp; strength &gt; Math.abs(rho[i+1]))) continue;</span>
+<span class="fc bfc" id="L221" title="All 2 branches covered.">            if (strength &gt; largest) {</span>
+<span class="fc" id="L222">                runnerUp = largest;</span>
+<span class="fc" id="L223">                largest = strength;</span>
+<span class="fc" id="L224">                best = i;</span>
+<span class="fc" id="L225">            } else runnerUp = Math.max(runnerUp, strength);</span>
+        }
+<span class="fc bfc" id="L227" title="All 6 branches covered.">        if (best &lt; 0 || largest &lt; MIN_CORRELATION || largest - runnerUp &lt; PEAK_MARGIN) return Optional.empty();</span>
+<span class="fc" id="L228">        double left = Math.abs(rho[best-1]), right = Math.abs(rho[best+1]);</span>
+<span class="fc" id="L229">        double fraction = .5 * (right - left) / (2 * largest - left - right);</span>
+<span class="fc" id="L230">        double lag = Math.fma(best - zero + fraction, step, offset);</span>
+<span class="pc bpc" id="L231" title="1 of 2 branches missed.">        if (!(Math.abs(lag) &lt;= limit)) return Optional.empty();</span>
+<span class="fc" id="L232">        return Optional.of(new Estimate(lag, rho[best], scores.overlap[best]));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

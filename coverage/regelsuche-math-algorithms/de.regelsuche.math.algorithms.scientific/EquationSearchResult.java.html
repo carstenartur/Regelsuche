@@ -40,13 +40,38 @@ public record EquationSearchResult(int featureCount, int fitRows, int interiorVa
 <span class="fc" id="L40">    }</span>
 
     /**
+     * Screens up to 32 distinct expressions over an entire closed input box, including its
+     * boundary. Requires a typed evaluator and a conservative interval enclosure of all
+     * intermediates and the requested finite response bounds. An empty result can also
+     * mean that the enclosure was inconclusive. This does not measure predictive accuracy.
+     */
+    public Optional&lt;RankedEquation&gt; selectForBox(double[] lower, double[] upper,
+                                                  double minimumResponse, double maximumResponse) {
+<span class="nc" id="L50">        return ExtrapolationSelection.onBox(featureCount, ranked, parsimonious, lower, upper,</span>
+                minimumResponse, maximumResponse);
+    }
+
+    /**
+     * Opt-in heuristic when the physical domain is unknown. Supply only observed training
+     * rows. Checks growth on the usual half-span expansion and numerical feasibility up to
+     * a full observed span beyond either end, preserving the observed sign of each axis.
+     * Falls back to finite probes when an interval check is inconclusive. The extra range
+     * is advisory. Retains the inner choice for near-exact validation or an alternative
+     * with over ten times the normalized squared error on either fold. For a known
+     * rectangular domain use {@link #selectForBox} instead.
+     */
+    public Optional&lt;RankedEquation&gt; selectForExtrapolation(double[][] observedInputs, double[] observedTargets) {
+<span class="nc" id="L64">        return ExtrapolationSelection.extended(featureCount, ranked, parsimonious, observedInputs, observedTargets);</span>
+    }
+
+    /**
      * Checks the parsimonious hypothesis, then validation-ranked alternatives, on the given feasible
      * probe inputs. All predictions must be finite and in the caller's inclusive response interval.
      * Checks at most 32 distinct expressions. Empty means none passed. This finite numerical check
      * does not establish a bound between probes or mathematical identity.
      */
     public Optional&lt;RankedEquation&gt; selectForDomain(double[][] probes, double minimumResponse, double maximumResponse) {
-<span class="nc" id="L49">        return ExtrapolationSelection.onDomain(featureCount, ranked, parsimonious, probes,</span>
+<span class="nc" id="L74">        return ExtrapolationSelection.onDomain(featureCount, ranked, parsimonious, probes,</span>
                 minimumResponse, maximumResponse);
     }
 
@@ -56,9 +81,9 @@ public record EquationSearchResult(int featureCount, int fitRows, int interiorVa
                                 Optional&lt;RankedEquation&gt; parsimonious, List&lt;CoefficientComparison&gt; coefficientComparisons,
                                 List&lt;ForwardStep&gt; forwardPath, List&lt;ForwardStep&gt; forwardAlternatives,
                                 Optional&lt;RankedEquation&gt; validatedSimpleConstants) {
-<span class="fc" id="L59">        this(featureCount, fitRows, interiorValidationRows, edgeValidationRows, ranked, measurement, parsimonious,</span>
-<span class="fc" id="L60">                coefficientComparisons, forwardPath, forwardAlternatives, validatedSimpleConstants, List.of());</span>
-<span class="fc" id="L61">    }</span>
+<span class="fc" id="L84">        this(featureCount, fitRows, interiorValidationRows, edgeValidationRows, ranked, measurement, parsimonious,</span>
+<span class="fc" id="L85">                coefficientComparisons, forwardPath, forwardAlternatives, validatedSimpleConstants, List.of());</span>
+<span class="fc" id="L86">    }</span>
 
     /**
      * First ranked polynomial whose rational coefficients replayed this search's sampled fitting
@@ -66,19 +91,19 @@ public record EquationSearchResult(int featureCount, int fitRows, int interiorVa
      * Multiple laws can agree on the sampled data; observedPolynomials exposes every alternative.
      */
     public Optional&lt;RankedEquation&gt; observedPolynomialLaw() {
-<span class="nc" id="L69">        return observedPolynomials.stream().findFirst();</span>
+<span class="nc" id="L94">        return observedPolynomials.stream().findFirst();</span>
     }
 
     /** A rational hypothesis reproduced in two fit subsets and compatible with all sampled target intervals.
      * Multiple distinct compatible expressions leave the empirical choice ambiguous. */
     public Optional&lt;RankedEquation&gt; roundedRationalLaw() {
-<span class="nc" id="L75">        RankedEquation choice = null;</span>
-<span class="nc bnc" id="L76" title="All 2 branches missed.">        for (var candidate : ranked) {</span>
-<span class="nc bnc" id="L77" title="All 2 branches missed.">            if (!candidate.model().family().equals(RoundedRationalLaws.FAMILY)) continue;</span>
-<span class="nc bnc" id="L78" title="All 2 branches missed.">            if (choice != null) return Optional.empty();</span>
-<span class="nc" id="L79">            choice = candidate;</span>
-<span class="nc" id="L80">        }</span>
-<span class="nc" id="L81">        return Optional.ofNullable(choice);</span>
+<span class="nc" id="L100">        RankedEquation choice = null;</span>
+<span class="nc bnc" id="L101" title="All 2 branches missed.">        for (var candidate : ranked) {</span>
+<span class="nc bnc" id="L102" title="All 2 branches missed.">            if (!candidate.model().family().equals(RoundedRationalLaws.FAMILY)) continue;</span>
+<span class="nc bnc" id="L103" title="All 2 branches missed.">            if (choice != null) return Optional.empty();</span>
+<span class="nc" id="L104">            choice = candidate;</span>
+<span class="nc" id="L105">        }</span>
+<span class="nc" id="L106">        return Optional.ofNullable(choice);</span>
     }
 
     /** Constructs a result without a separately validated discrete parameter variant. */
@@ -86,52 +111,52 @@ public record EquationSearchResult(int featureCount, int fitRows, int interiorVa
                                 List&lt;RankedEquation&gt; ranked, Optional&lt;MeasurementProposal&gt; measurement,
                                 Optional&lt;RankedEquation&gt; parsimonious, List&lt;CoefficientComparison&gt; coefficientComparisons,
                                 List&lt;ForwardStep&gt; forwardPath, List&lt;ForwardStep&gt; forwardAlternatives) {
-<span class="fc" id="L89">        this(featureCount, fitRows, interiorValidationRows, edgeValidationRows, ranked, measurement, parsimonious,</span>
-<span class="fc" id="L90">                coefficientComparisons, forwardPath, forwardAlternatives, Optional.empty());</span>
-<span class="fc" id="L91">    }</span>
+<span class="fc" id="L114">        this(featureCount, fitRows, interiorValidationRows, edgeValidationRows, ranked, measurement, parsimonious,</span>
+<span class="fc" id="L115">                coefficientComparisons, forwardPath, forwardAlternatives, Optional.empty());</span>
+<span class="fc" id="L116">    }</span>
 
     /** A stage with finite validation evidence; zero terms denotes the intercept alone. */
-<span class="fc" id="L94">    public record ForwardStep(int terms, RankedEquation equation) {}</span>
+<span class="fc" id="L119">    public record ForwardStep(int terms, RankedEquation equation) {}</span>
 
     /** Constructs a result with a single nested forward path. */
     public EquationSearchResult(int featureCount, int fitRows, int interiorValidationRows, int edgeValidationRows,
                                 List&lt;RankedEquation&gt; ranked, Optional&lt;MeasurementProposal&gt; measurement,
                                 Optional&lt;RankedEquation&gt; parsimonious, List&lt;CoefficientComparison&gt; coefficientComparisons,
                                 List&lt;ForwardStep&gt; forwardPath) {
-<span class="fc" id="L101">        this(featureCount, fitRows, interiorValidationRows, edgeValidationRows, ranked, measurement, parsimonious,</span>
-<span class="fc" id="L102">                coefficientComparisons, forwardPath, List.of());</span>
-<span class="fc" id="L103">    }</span>
+<span class="fc" id="L126">        this(featureCount, fitRows, interiorValidationRows, edgeValidationRows, ranked, measurement, parsimonious,</span>
+<span class="fc" id="L127">                coefficientComparisons, forwardPath, List.of());</span>
+<span class="fc" id="L128">    }</span>
 
     /** Constructs a result without a forward path. */
     public EquationSearchResult(int featureCount, int fitRows, int interiorValidationRows, int edgeValidationRows,
                                 List&lt;RankedEquation&gt; ranked, Optional&lt;MeasurementProposal&gt; measurement,
                                 Optional&lt;RankedEquation&gt; parsimonious, List&lt;CoefficientComparison&gt; coefficientComparisons) {
-<span class="fc" id="L109">        this(featureCount, fitRows, interiorValidationRows, edgeValidationRows, ranked, measurement, parsimonious,</span>
-<span class="fc" id="L110">                coefficientComparisons, List.of());</span>
-<span class="fc" id="L111">    }</span>
+<span class="fc" id="L134">        this(featureCount, fitRows, interiorValidationRows, edgeValidationRows, ranked, measurement, parsimonious,</span>
+<span class="fc" id="L135">                coefficientComparisons, List.of());</span>
+<span class="fc" id="L136">    }</span>
 
     /** A shortest retained stage meeting the NMSE on both folds, preferring the original path at equal depth. */
     public Optional&lt;ForwardStep&gt; forwardAtValidationNmse(double maxNmse) {
-<span class="pc bpc" id="L115" title="2 of 4 branches missed.">        if (!Double.isFinite(maxNmse) || maxNmse &lt; 0) {</span>
-<span class="nc" id="L116">            throw new IllegalArgumentException(&quot;maxNmse must be finite and nonnegative&quot;);</span>
+<span class="pc bpc" id="L140" title="2 of 4 branches missed.">        if (!Double.isFinite(maxNmse) || maxNmse &lt; 0) {</span>
+<span class="nc" id="L141">            throw new IllegalArgumentException(&quot;maxNmse must be finite and nonnegative&quot;);</span>
         }
-<span class="fc" id="L118">        ForwardStep best = null;</span>
-<span class="fc bfc" id="L119" title="All 2 branches covered.">        for (var stages : List.of(forwardPath, forwardAlternatives)) {</span>
-<span class="fc bfc" id="L120" title="All 2 branches covered.">            for (var step : stages) {</span>
-<span class="fc bfc" id="L121" title="All 6 branches covered.">                if ((best == null || step.terms() &lt; best.terms()) &amp;&amp; step.equation().interiorNmse() &lt;= maxNmse</span>
-<span class="pc bpc" id="L122" title="1 of 2 branches missed.">                        &amp;&amp; step.equation().edgeNmse() &lt;= maxNmse) best = step;</span>
-<span class="fc" id="L123">            }</span>
-<span class="fc" id="L124">        }</span>
-<span class="fc" id="L125">        return Optional.ofNullable(best);</span>
+<span class="fc" id="L143">        ForwardStep best = null;</span>
+<span class="fc bfc" id="L144" title="All 2 branches covered.">        for (var stages : List.of(forwardPath, forwardAlternatives)) {</span>
+<span class="fc bfc" id="L145" title="All 2 branches covered.">            for (var step : stages) {</span>
+<span class="fc bfc" id="L146" title="All 6 branches covered.">                if ((best == null || step.terms() &lt; best.terms()) &amp;&amp; step.equation().interiorNmse() &lt;= maxNmse</span>
+<span class="pc bpc" id="L147" title="1 of 2 branches missed.">                        &amp;&amp; step.equation().edgeNmse() &lt;= maxNmse) best = step;</span>
+<span class="fc" id="L148">            }</span>
+<span class="fc" id="L149">        }</span>
+<span class="fc" id="L150">        return Optional.ofNullable(best);</span>
     }
 
     /** Constructs a result without comparisons of constrained and unrestricted fits. */
     public EquationSearchResult(int featureCount, int fitRows, int interiorValidationRows, int edgeValidationRows,
                                 List&lt;RankedEquation&gt; ranked, Optional&lt;MeasurementProposal&gt; measurement,
                                 Optional&lt;RankedEquation&gt; parsimonious) {
-<span class="fc" id="L132">        this(featureCount, fitRows, interiorValidationRows, edgeValidationRows, ranked, measurement,</span>
-<span class="fc" id="L133">                parsimonious, List.of());</span>
-<span class="fc" id="L134">    }</span>
+<span class="fc" id="L157">        this(featureCount, fitRows, interiorValidationRows, edgeValidationRows, ranked, measurement,</span>
+<span class="fc" id="L158">                parsimonious, List.of());</span>
+<span class="fc" id="L159">    }</span>
 
     /**
      * Chooses a hypothesis for measurements where proportional error, including small responses,
@@ -142,21 +167,21 @@ public record EquationSearchResult(int featureCount, int fitRows, int interiorVa
      * An empty result means no candidate supplied both relative errors.
      */
     public Optional&lt;RankedEquation&gt; relativeErrorSelection() {
-<span class="fc" id="L145">        return validatedSimpleConstants.or(() -&gt; lowestRelativeTail(ranked));</span>
+<span class="fc" id="L170">        return validatedSimpleConstants.or(() -&gt; lowestRelativeTail(ranked));</span>
     }
 
     static Optional&lt;RankedEquation&gt; lowestRelativeTail(List&lt;RankedEquation&gt; ranked) {
-<span class="fc" id="L149">        RankedEquation best = null;</span>
-<span class="fc" id="L150">        double bestScore = Double.POSITIVE_INFINITY;</span>
-<span class="fc bfc" id="L151" title="All 2 branches covered.">        for (RankedEquation candidate : ranked) {</span>
-<span class="fc" id="L152">            double worst = Math.max(candidate.interiorRelativeTailError(), candidate.edgeRelativeTailError());</span>
-<span class="fc" id="L153">            double score = Math.max(32 * Math.ulp(1.0), worst);</span>
-<span class="fc bfc" id="L154" title="All 2 branches covered.">            if (score &lt; bestScore) {</span>
-<span class="fc" id="L155">                best = candidate;</span>
-<span class="fc" id="L156">                bestScore = score;</span>
+<span class="fc" id="L174">        RankedEquation best = null;</span>
+<span class="fc" id="L175">        double bestScore = Double.POSITIVE_INFINITY;</span>
+<span class="fc bfc" id="L176" title="All 2 branches covered.">        for (RankedEquation candidate : ranked) {</span>
+<span class="fc" id="L177">            double worst = Math.max(candidate.interiorRelativeTailError(), candidate.edgeRelativeTailError());</span>
+<span class="fc" id="L178">            double score = Math.max(32 * Math.ulp(1.0), worst);</span>
+<span class="fc bfc" id="L179" title="All 2 branches covered.">            if (score &lt; bestScore) {</span>
+<span class="fc" id="L180">                best = candidate;</span>
+<span class="fc" id="L181">                bestScore = score;</span>
             }
-<span class="fc" id="L158">        }</span>
-<span class="fc" id="L159">        return Optional.ofNullable(best);</span>
+<span class="fc" id="L183">        }</span>
+<span class="fc" id="L184">        return Optional.ofNullable(best);</span>
     }
 
     /**
@@ -168,20 +193,20 @@ public record EquationSearchResult(int featureCount, int fitRows, int interiorVa
      */
     public Optional&lt;DiscriminatingMeasurement&gt; designMeasurement(double[][] feasibleInputs, double absoluteError,
                                                                  double maxValidationNmse, int maxCandidates) {
-<span class="fc" id="L171">        CoefficientMeasurement.checkError(absoluteError);</span>
-<span class="fc" id="L172">        return DiscriminatingMeasurement.choose(this, feasibleInputs, ignored -&gt; absoluteError,</span>
+<span class="fc" id="L196">        CoefficientMeasurement.checkError(absoluteError);</span>
+<span class="fc" id="L197">        return DiscriminatingMeasurement.choose(this, feasibleInputs, ignored -&gt; absoluteError,</span>
                 maxValidationNmse, maxCandidates);
     }
 
     /** Designs the same comparison with a separate absolute error bound for each feasible point. */
     public Optional&lt;DiscriminatingMeasurement&gt; designMeasurement(double[][] feasibleInputs, double[] absoluteErrors,
                                                                  double maxValidationNmse, int maxCandidates) {
-<span class="fc" id="L179">        Objects.requireNonNull(feasibleInputs, &quot;feasibleInputs&quot;);</span>
-<span class="fc" id="L180">        Objects.requireNonNull(absoluteErrors, &quot;absoluteErrors&quot;);</span>
-<span class="pc bpc" id="L181" title="1 of 2 branches missed.">        if (feasibleInputs.length != absoluteErrors.length) {</span>
-<span class="fc" id="L182">            throw new IllegalArgumentException(&quot;one absolute error bound is required per feasible point&quot;);</span>
+<span class="fc" id="L204">        Objects.requireNonNull(feasibleInputs, &quot;feasibleInputs&quot;);</span>
+<span class="fc" id="L205">        Objects.requireNonNull(absoluteErrors, &quot;absoluteErrors&quot;);</span>
+<span class="pc bpc" id="L206" title="1 of 2 branches missed.">        if (feasibleInputs.length != absoluteErrors.length) {</span>
+<span class="fc" id="L207">            throw new IllegalArgumentException(&quot;one absolute error bound is required per feasible point&quot;);</span>
         }
-<span class="nc" id="L184">        return DiscriminatingMeasurement.choose(this, feasibleInputs, i -&gt; absoluteErrors[i],</span>
+<span class="nc" id="L209">        return DiscriminatingMeasurement.choose(this, feasibleInputs, i -&gt; absoluteErrors[i],</span>
                 maxValidationNmse, maxCandidates);
     }
 
@@ -192,22 +217,22 @@ public record EquationSearchResult(int featureCount, int fitRows, int interiorVa
      * the newly selected model. Candidates with undefined predictions in any block are excluded.
      */
     public List&lt;BlockValidation&gt; validateOnBlocks(double[][] inputs, double[] targets, long[] blockIds) {
-<span class="fc" id="L195">        return BlockValidation.rank(this, inputs, targets, blockIds);</span>
+<span class="fc" id="L220">        return BlockValidation.rank(this, inputs, targets, blockIds);</span>
     }
 
     /** Finite-range signal hypotheses, in validation order, with parameters on the original input scale. */
     public List&lt;RankedEquation&gt; signalDiagnostics() {
-<span class="nc" id="L200">        return ranked.stream().filter(r -&gt; r.model().signalComponent().isPresent()).toList();</span>
+<span class="nc" id="L225">        return ranked.stream().filter(r -&gt; r.model().signalComponent().isPresent()).toList();</span>
     }
 
     /** The regular prediction and the simplest compatible law, including a measurement for that exact pair. */
     public record PredictionAndLaw(Optional&lt;RankedEquation&gt; prediction, Optional&lt;RankedEquation&gt; law,
                                    Optional&lt;DiscriminatingMeasurement&gt; measurement) {
-<span class="nc" id="L206">        public PredictionAndLaw {</span>
-<span class="nc" id="L207">            Objects.requireNonNull(prediction, &quot;prediction&quot;);</span>
-<span class="nc" id="L208">            Objects.requireNonNull(law, &quot;law&quot;);</span>
-<span class="nc" id="L209">            Objects.requireNonNull(measurement, &quot;measurement&quot;);</span>
-<span class="nc" id="L210">        }</span>
+<span class="nc" id="L231">        public PredictionAndLaw {</span>
+<span class="nc" id="L232">            Objects.requireNonNull(prediction, &quot;prediction&quot;);</span>
+<span class="nc" id="L233">            Objects.requireNonNull(law, &quot;law&quot;);</span>
+<span class="nc" id="L234">            Objects.requireNonNull(measurement, &quot;measurement&quot;);</span>
+<span class="nc" id="L235">        }</span>
     }
 
     /**
@@ -217,17 +242,17 @@ public record EquationSearchResult(int featureCount, int fitRows, int interiorVa
      * resolution the two models remain visible even if no offered setting separates them.
      */
     public PredictionAndLaw comparePredictionAndLaw(double[][] feasibleInputs, double absoluteError) {
-<span class="nc" id="L220">        CoefficientMeasurement.checkError(absoluteError);</span>
-<span class="nc" id="L221">        var prediction = best();</span>
-<span class="nc bnc" id="L222" title="All 4 branches missed.">        List&lt;RankedEquation&gt; pair = prediction.isPresent() &amp;&amp; parsimonious.isPresent()</span>
-<span class="nc bnc" id="L223" title="All 2 branches missed.">                &amp;&amp; !prediction.equals(parsimonious) ? List.of(prediction.get(), parsimonious.get()) : List.of();</span>
-<span class="nc" id="L224">        var next = DiscriminatingMeasurement.choose(featureCount, pair, feasibleInputs, ignored -&gt; absoluteError);</span>
-<span class="nc" id="L225">        return new PredictionAndLaw(prediction, parsimonious, next);</span>
+<span class="nc" id="L245">        CoefficientMeasurement.checkError(absoluteError);</span>
+<span class="nc" id="L246">        var prediction = best();</span>
+<span class="nc bnc" id="L247" title="All 4 branches missed.">        List&lt;RankedEquation&gt; pair = prediction.isPresent() &amp;&amp; parsimonious.isPresent()</span>
+<span class="nc bnc" id="L248" title="All 2 branches missed.">                &amp;&amp; !prediction.equals(parsimonious) ? List.of(prediction.get(), parsimonious.get()) : List.of();</span>
+<span class="nc" id="L249">        var next = DiscriminatingMeasurement.choose(featureCount, pair, feasibleInputs, ignored -&gt; absoluteError);</span>
+<span class="nc" id="L250">        return new PredictionAndLaw(prediction, parsimonious, next);</span>
     }
 
     /** The first hypothesis with usable validation evidence, if any. */
     public Optional&lt;RankedEquation&gt; best() {
-<span class="fc" id="L230">        return ranked.stream().findFirst();</span>
+<span class="fc" id="L255">        return ranked.stream().findFirst();</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

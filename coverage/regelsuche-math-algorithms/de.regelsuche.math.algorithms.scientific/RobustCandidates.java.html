@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>RobustCandidates.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">RobustCandidates.java</span></div><h1>RobustCandidates.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+
+/** Additional fits on the training fold. Ordinary candidates remain available for validation. */
+final class RobustCandidates {
+    private static final int MAX_AXES = 8;
+
+    private RobustCandidates() {}
+
+    static List&lt;EquationModel&gt; fit(double[][] x, double[] y, List&lt;EquationModel&gt; seeds) {
+<span class="fc" id="L15">        return fit(x, y, seeds, false);</span>
+    }
+
+    static List&lt;EquationModel&gt; fit(double[][] x, double[] y, List&lt;EquationModel&gt; seeds, boolean transients) {
+<span class="pc bpc" id="L19" title="1 of 2 branches missed.">        if (y.length &lt; 8) return List.of();</span>
+<span class="fc" id="L20">        var result = new ArrayList&lt;EquationModel&gt;();</span>
+<span class="fc" id="L21">        var linear = new ArrayList&lt;ScientificFormula&gt;();</span>
+<span class="pc bpc" id="L22" title="1 of 4 branches missed.">        for (int j = 0; j &lt; x[0].length &amp;&amp; linear.size() &lt; MAX_AXES; j++) {</span>
+<span class="fc" id="L23">            int column = j;</span>
+<span class="fc" id="L24">            var range = Arrays.stream(x).mapToDouble(row -&gt; row[column]).summaryStatistics();</span>
+<span class="fc" id="L25">            double center = .5 * range.getMin() + .5 * range.getMax();</span>
+<span class="fc" id="L26">            double scale = Math.max(range.getMax() - center, center - range.getMin());</span>
+<span class="pc bpc" id="L27" title="1 of 4 branches missed.">            if (!(scale &gt; 0) || !Double.isFinite(scale)) continue;</span>
+<span class="fc" id="L28">            var z = ScientificFormula.normalizedInput(column, center, scale);</span>
+<span class="fc" id="L29">            var powers = List.of(z, z.multiply(z), z.multiply(z).multiply(z));</span>
+<span class="fc" id="L30">            addPolynomials(x, y, powers, transients, result);</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">            for (var other : linear) {</span>
+<span class="fc" id="L32">                refit(x, y, List.of(other, z, other.multiply(z)), &quot;robust_interaction&quot;, 0,</span>
+<span class="fc" id="L33">                        Optional.empty()).ifPresent(result::add);</span>
+<span class="fc" id="L34">            }</span>
+<span class="fc" id="L35">            linear.add(z);</span>
+<span class="fc bfc" id="L36" title="All 2 branches covered.">            for (var seed : seeds) {</span>
+<span class="pc bpc" id="L37" title="1 of 4 branches missed.">                if (!seed.tones().isEmpty() &amp;&amp; seed.signalComponent().orElse(null) instanceof SignalComponent.Periodic wave</span>
+<span class="pc bpc" id="L38" title="1 of 2 branches missed.">                        &amp;&amp; wave.coordinate() == column) {</span>
+<span class="fc" id="L39">                    var terms = new ArrayList&lt;&gt;(powers.subList(0, 2));</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">                    for (var tone : seed.tones()) {</span>
+<span class="fc" id="L41">                        var phase = ScientificFormula.input(column).subtract(ScientificFormula.literal(tone.reference()))</span>
+<span class="fc" id="L42">                                .multiply(ScientificFormula.literal(tone.angularFrequency()));</span>
+<span class="fc" id="L43">                        terms.add(phase.sin());</span>
+<span class="fc" id="L44">                        terms.add(phase.cos());</span>
+<span class="fc" id="L45">                    }</span>
+<span class="fc" id="L46">                    refit(x, y, terms, &quot;robust_&quot; + seed.family(), seed.complexity(),</span>
+<span class="fc" id="L47">                            seed.signalComponent()).ifPresent(result::add);</span>
+                }
+<span class="fc" id="L49">            }</span>
+        }
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        if (linear.size() &gt; 1) {</span>
+<span class="fc" id="L52">            refit(x, y, linear, &quot;robust_linear&quot;, 0, Optional.empty()).ifPresent(result::add);</span>
+        }
+<span class="fc" id="L54">        return List.copyOf(result);</span>
+    }
+
+    private static void addPolynomials(double[][] x, double[] y, List&lt;ScientificFormula&gt; powers,
+            boolean transients, List&lt;EquationModel&gt; result) {
+<span class="fc bfc" id="L59" title="All 2 branches covered.">        int axis = x[0].length == 1 ? 0 : -1;</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        for (int degree = 1; degree &lt;= powers.size(); degree++) {</span>
+<span class="fc" id="L61">            var terms = powers.subList(0, degree);</span>
+<span class="fc" id="L62">            var baseline = RobustEquationFit.fit(x, y, axis, terms);</span>
+<span class="pc bpc" id="L63" title="1 of 2 branches missed.">            if (baseline.isEmpty()) continue;</span>
+<span class="fc" id="L64">            var model = baseline.get().model();</span>
+            // Charge the same Horner complexity as UnivariateEquationSearch.
+<span class="fc" id="L66">            result.add(new EquationModel(&quot;robust_polynomial_&quot; + degree, model.expression(), 3 * degree + 1,</span>
+<span class="fc" id="L67">                    model.fittedParameterCount(), model.evaluator()));</span>
+<span class="pc bpc" id="L68" title="3 of 4 branches missed.">            if (transients &amp;&amp; axis &gt;= 0) {</span>
+<span class="nc" id="L69">                var extended = TransientEquationFit.extend(x, y, axis, terms, baseline.get());</span>
+<span class="nc bnc" id="L70" title="All 2 branches missed.">                if (!extended.events().isEmpty()) result.add(extended.fit().model());</span>
+            }
+        }
+<span class="fc" id="L73">    }</span>
+
+    private static Optional&lt;EquationModel&gt; refit(double[][] x, double[] y, List&lt;ScientificFormula&gt; terms,
+            String family, int complexity, Optional&lt;SignalComponent&gt; signal) {
+<span class="fc bfc" id="L77" title="All 2 branches covered.">        int frequencies = signal.orElse(null) instanceof SignalComponent.Periodic wave ? wave.angularFrequencies().size() : 0;</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">        return RobustEquationFit.fit(x, y, x[0].length == 1 ? 0 : -1, terms).map(fit -&gt; {</span>
+<span class="fc" id="L79">            var model = fit.model();</span>
+            // The frequencies were estimated on this same fold, though fixed during the refit.
+<span class="fc bfc" id="L81" title="All 2 branches covered.">            return new EquationModel(family, model.expression(), complexity &gt; 0 ? complexity : model.complexity(),</span>
+<span class="fc" id="L82">                    model.fittedParameterCount() + frequencies, model.evaluator(), signal);</span>
+        });
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>RobustEquationFit.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">RobustEquationFit.java</span></div><h1>RobustEquationFit.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+
+/** Huber regression of an intercept and coefficients of fixed, possibly nonlinear basis terms. */
+public final class RobustEquationFit {
+    private static final int MAX_STEPS = 30;
+    private static final double HUBER = 1.345;
+    private static final double NORMAL_MAD = 0.6744897501960817;
+
+    private RobustEquationFit() {}
+
+    /** EXACT denotes residuals at rounding precision, not an algebraic identity. */
+<span class="fc" id="L16">    public enum Source { FFT, MAD, EXACT }</span>
+
+    /** The weights are in input order and were used in the last solve. Sigma is in target units. */
+    public record Result(EquationModel model, double sigma, Source source, int iterations, double[] weights) {
+<span class="fc" id="L20">        public Result {</span>
+<span class="fc" id="L21">            weights = weights.clone();</span>
+<span class="fc" id="L22">        }</span>
+<span class="fc" id="L23">        @Override public double[] weights() { return weights.clone(); }</span>
+    }
+
+    /**
+     * Fits one coefficient per term plus an implicit intercept. Use a time column for a regularly
+     * sampled series, or -1 to use the median absolute deviation alone. Rows are never discarded.
+     * Returns empty for insufficient observations, undefined terms or an unidentifiable design.
+     */
+    public static Optional&lt;Result&gt; fit(double[][] x, double[] y, int timeColumn, List&lt;ScientificFormula&gt; terms) {
+<span class="fc" id="L32">        var design = design(x, y, timeColumn, terms);</span>
+<span class="fc bfc" id="L33" title="All 2 branches covered.">        if (design == null) return Optional.empty();</span>
+<span class="fc" id="L34">        var weights = new double[y.length];</span>
+<span class="fc" id="L35">        Arrays.fill(weights, 1);</span>
+<span class="fc" id="L36">        var coefficients = design.solve(weights);</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">        if (coefficients == null) return Optional.empty();</span>
+<span class="fc" id="L38">        var scale = new Scale(0, Source.EXACT);</span>
+<span class="fc" id="L39">        int steps = 0;</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">        for (; steps &lt; MAX_STEPS; steps++) {</span>
+<span class="fc" id="L41">            double[] residuals = design.residuals(coefficients);</span>
+<span class="pc bpc" id="L42" title="1 of 2 branches missed.">            if (!finite(residuals)) return Optional.empty();</span>
+<span class="fc" id="L43">            var next = estimate(design.time(), residuals);</span>
+<span class="fc bfc" id="L44" title="All 2 branches covered.">            if (next.source() == Source.EXACT) break;</span>
+<span class="fc" id="L45">            double[] updated = huberWeights(residuals, next.sigma());</span>
+<span class="fc bfc" id="L46" title="All 4 branches covered.">            if (steps &gt; 0 &amp;&amp; distance(weights, updated) &lt; 1e-7) break;</span>
+<span class="fc" id="L47">            var solution = design.solve(updated);</span>
+<span class="pc bpc" id="L48" title="1 of 2 branches missed.">            if (solution == null) return Optional.empty();</span>
+<span class="fc" id="L49">            coefficients = solution;</span>
+<span class="fc" id="L50">            weights = updated;</span>
+<span class="fc" id="L51">            scale = next;</span>
+        }
+<span class="fc" id="L53">        double sigma = scale.sigma() * design.unit();</span>
+<span class="pc bpc" id="L54" title="1 of 2 branches missed.">        if (!Double.isFinite(sigma)) return Optional.empty();</span>
+<span class="fc" id="L55">        var model = design.model(coefficients, &quot;robust_&quot; + scale.source().name().toLowerCase(java.util.Locale.ROOT));</span>
+<span class="pc bpc" id="L56" title="1 of 2 branches missed.">        return model.isEmpty() ? Optional.empty()</span>
+<span class="fc" id="L57">                : Optional.of(new Result(model.get(), sigma, scale.source(), steps, weights));</span>
+    }
+
+    /** Ordinary least squares on the same basis and numerical scale for paired comparisons. */
+    public static Optional&lt;EquationModel&gt; leastSquares(double[][] x, double[] y, List&lt;ScientificFormula&gt; terms) {
+<span class="fc" id="L62">        var design = design(x, y, -1, terms);</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">        if (design == null) return Optional.empty();</span>
+<span class="fc" id="L64">        double[] weights = new double[y.length];</span>
+<span class="fc" id="L65">        Arrays.fill(weights, 1);</span>
+<span class="fc" id="L66">        return design.model(design.solve(weights), &quot;least_squares&quot;);</span>
+    }
+
+<span class="fc" id="L69">    private record Scale(double sigma, Source source) {}</span>
+
+    private static Scale estimate(double[] time, double[] residuals) {
+<span class="fc" id="L72">        double largest = 0;</span>
+<span class="fc bfc" id="L73" title="All 2 branches covered.">        for (double r : residuals) largest = Math.max(largest, Math.abs(r));</span>
+        // Responses were scaled to unit magnitude before solving.
+<span class="fc" id="L75">        double floor = 64 * Math.ulp(1.0);</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">        if (largest &lt;= floor) return new Scale(0, Source.EXACT);</span>
+<span class="fc" id="L77">        double center = median(residuals.clone());</span>
+<span class="fc" id="L78">        var deviations = new double[residuals.length];</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">        for (int i = 0; i &lt; residuals.length; i++) deviations[i] = Math.abs(residuals[i] - center);</span>
+<span class="fc" id="L80">        double mad = Math.max(floor, median(deviations) / NORMAL_MAD);</span>
+<span class="fc bfc" id="L81" title="All 2 branches covered.">        if (time != null) {</span>
+<span class="fc" id="L82">            var estimate = SpectralNoise.estimateOnLattice(time, residuals);</span>
+<span class="fc bfc" id="L83" title="All 4 branches covered.">            if (estimate.isPresent() &amp;&amp; estimate.get().broadband()) {</span>
+<span class="fc" id="L84">                double sigma = estimate.get().sigma();</span>
+                // A strong disagreement is a warning for lines, leakage or model misspecification.
+<span class="pc bpc" id="L86" title="1 of 4 branches missed.">                if (sigma &gt;= .5 * mad &amp;&amp; sigma &lt;= 2 * mad) return new Scale(Math.max(floor, sigma), Source.FFT);</span>
+            }
+        }
+<span class="fc" id="L89">        return new Scale(mad, Source.MAD);</span>
+    }
+
+    private static double median(double[] data) {
+<span class="fc" id="L93">        Arrays.sort(data);</span>
+<span class="fc" id="L94">        return .5 * data[(data.length - 1) / 2] + .5 * data[data.length / 2];</span>
+    }
+
+    private static double[] huberWeights(double[] residuals, double sigma) {
+<span class="fc" id="L98">        var weights = new double[residuals.length];</span>
+<span class="fc" id="L99">        double cutoff = HUBER * sigma;</span>
+<span class="fc bfc" id="L100" title="All 2 branches covered.">        for (int i = 0; i &lt; residuals.length; i++) {</span>
+<span class="fc" id="L101">            double error = Math.abs(residuals[i]);</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">            weights[i] = error &lt;= cutoff ? 1 : cutoff / error;</span>
+        }
+<span class="fc" id="L104">        return weights;</span>
+    }
+
+    private static double distance(double[] a, double[] b) {
+<span class="fc" id="L108">        double largest = 0;</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">        for (int i = 0; i &lt; a.length; i++) largest = Math.max(largest, Math.abs(a[i] - b[i]));</span>
+<span class="fc" id="L110">        return largest;</span>
+    }
+
+    private static boolean finite(double[] a) {
+<span class="pc bpc" id="L114" title="1 of 4 branches missed.">        for (double value : a) if (!Double.isFinite(value)) return false;</span>
+<span class="fc" id="L115">        return true;</span>
+    }
+
+    private static Design design(double[][] x, double[] y, int timeColumn, List&lt;ScientificFormula&gt; terms) {
+<span class="pc bpc" id="L119" title="3 of 6 branches missed.">        if (x.length != y.length || timeColumn &lt; -1 || terms.size() &gt; 32) {</span>
+<span class="nc" id="L120">            throw new IllegalArgumentException(&quot;Expected paired observations, a valid axis and at most 32 terms&quot;);</span>
+        }
+<span class="fc bfc" id="L122" title="All 2 branches covered.">        if (y.length &lt; Math.max(8, 2 * (terms.size() + 1))) return null;</span>
+<span class="pc bpc" id="L123" title="1 of 2 branches missed.">        if (x[0] == null) return null;</span>
+<span class="fc" id="L124">        int width = x[0].length;</span>
+<span class="fc bfc" id="L125" title="All 2 branches covered.">        if (timeColumn &gt;= width) throw new IllegalArgumentException(&quot;Unknown time column&quot;);</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">        var time = timeColumn &lt; 0 ? null : new double[y.length];</span>
+<span class="fc" id="L127">        double unit = 0;</span>
+<span class="fc bfc" id="L128" title="All 2 branches covered.">        for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="pc bpc" id="L129" title="3 of 8 branches missed.">            if (x[i] == null || x[i].length != width || !finite(x[i]) || !Double.isFinite(y[i])) return null;</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">            if (time != null) time[i] = x[i][timeColumn];</span>
+<span class="fc" id="L131">            unit = Math.max(unit, Math.abs(y[i]));</span>
+        }
+<span class="fc bfc" id="L133" title="All 2 branches covered.">        if (unit == 0) unit = 1;</span>
+<span class="fc" id="L134">        double[] target = y.clone();</span>
+<span class="fc bfc" id="L135" title="All 2 branches covered.">        for (int i = 0; i &lt; target.length; i++) target[i] /= unit;</span>
+<span class="fc" id="L136">        var columns = new double[terms.size() + 1][];</span>
+<span class="fc" id="L137">        columns[0] = new double[y.length];</span>
+<span class="fc" id="L138">        Arrays.fill(columns[0], 1);</span>
+<span class="fc bfc" id="L139" title="All 2 branches covered.">        for (int j = 0; j &lt; terms.size(); j++) {</span>
+            try {
+<span class="fc" id="L141">                columns[j + 1] = CoordinateDictionary.values(terms.get(j), x);</span>
+<span class="fc" id="L142">            } catch (ArrayIndexOutOfBoundsException missingInput) {</span>
+<span class="fc" id="L143">                throw new IllegalArgumentException(&quot;Basis term references a missing measurement column&quot;, missingInput);</span>
+<span class="fc" id="L144">            }</span>
+<span class="fc bfc" id="L145" title="All 2 branches covered.">            if (columns[j + 1] == null) return null;</span>
+        }
+<span class="fc" id="L147">        return new Design(columns, target, time, unit, List.copyOf(terms));</span>
+    }
+
+<span class="fc" id="L150">    private record Design(double[][] columns, double[] target, double[] time, double unit,</span>
+                          List&lt;ScientificFormula&gt; terms) {
+        double[] solve(double[] weights) {
+<span class="fc" id="L153">            double[][] matrix = new double[columns.length][target.length];</span>
+<span class="fc" id="L154">            double[] rhs = new double[target.length];</span>
+<span class="fc bfc" id="L155" title="All 2 branches covered.">            for (int i = 0; i &lt; target.length; i++) {</span>
+<span class="fc" id="L156">                double factor = Math.sqrt(weights[i]);</span>
+<span class="fc" id="L157">                rhs[i] = target[i] * factor;</span>
+<span class="fc bfc" id="L158" title="All 2 branches covered.">                for (int j = 0; j &lt; matrix.length; j++) matrix[j][i] = columns[j][i] * factor;</span>
+            }
+<span class="fc" id="L160">            var coefficients = CenteredLeastSquares.solveUncenteredFullRank(matrix, rhs);</span>
+<span class="pc bpc" id="L161" title="1 of 4 branches missed.">            return coefficients != null &amp;&amp; finite(coefficients) ? coefficients : null;</span>
+        }
+
+        double[] residuals(double[] coefficients) {
+<span class="fc" id="L165">            double[] result = target.clone();</span>
+<span class="fc bfc" id="L166" title="All 2 branches covered.">            for (int j = 0; j &lt; coefficients.length; j++) {</span>
+<span class="fc bfc" id="L167" title="All 2 branches covered.">                for (int i = 0; i &lt; result.length; i++) result[i] -= coefficients[j] * columns[j][i];</span>
+            }
+<span class="fc" id="L169">            return result;</span>
+        }
+
+        Optional&lt;EquationModel&gt; model(double[] coefficients, String family) {
+<span class="fc bfc" id="L173" title="All 2 branches covered.">            if (coefficients == null) return Optional.empty();</span>
+<span class="fc bfc" id="L174" title="All 2 branches covered.">            for (int j = 0; j &lt; coefficients.length; j++) coefficients[j] *= unit;</span>
+<span class="pc bpc" id="L175" title="1 of 2 branches missed.">            if (!finite(coefficients)) return Optional.empty();</span>
+            // The product can overflow after restoring target units, even if the normalized solution was finite.
+<span class="fc bfc" id="L177" title="All 2 branches covered.">            for (int i = 0; i &lt; target.length; i++) {</span>
+<span class="fc" id="L178">                double value = coefficients[0];</span>
+<span class="fc bfc" id="L179" title="All 2 branches covered.">                for (int j = 1; j &lt; coefficients.length; j++) value += coefficients[j] * columns[j][i];</span>
+<span class="pc bpc" id="L180" title="1 of 2 branches missed.">                if (!Double.isFinite(value)) return Optional.empty();</span>
+            }
+<span class="fc" id="L182">            var formula = ScientificFormula.literal(coefficients[0]);</span>
+<span class="fc bfc" id="L183" title="All 2 branches covered.">            for (int j = 0; j &lt; terms.size(); j++) {</span>
+<span class="fc" id="L184">                formula = formula.add(ScientificFormula.literal(coefficients[j + 1]).multiply(terms.get(j)));</span>
+            }
+<span class="fc" id="L186">            return Optional.of(new EquationModel(family, formula.expression(), formula.operationCount() + 1,</span>
+                    coefficients.length, formula));
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
