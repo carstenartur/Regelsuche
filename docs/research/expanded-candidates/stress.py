@@ -34,6 +34,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("work", type=Path)
+    parser.add_argument("--comparison", choices=("expanded", "projected"), default="expanded")
     args = parser.parse_args()
     upstream(args.source)
     from metrics import recovery
@@ -41,7 +42,8 @@ def main():
     signal.signal(signal.SIGALRM, timeout)
     work = args.work
     manifest = json.loads((work / "panel/scoring/manifest.json").read_text())
-    arms = ("joint", "recombined", "expanded", "expanded-stable")
+    audited = ("expanded", "projected") if args.comparison == "projected" else ("recombined", "expanded")
+    arms = audited if args.comparison == "projected" else ("joint", *audited, "expanded-stable")
     fits = {}
     for arm in arms:
         rows = load(work / f"{arm}.tsv")
@@ -58,7 +60,7 @@ def main():
             _, train_y = matrix(training)
             scale = max(1e-12, np.max(np.abs(train_y - np.median(train_y))))
             x, y = matrix(work / "panel/scoring" / (key + ".bin"))
-            cache = {fits[arm][key]["expression"]: known[key, arm] for arm in ("recombined", "expanded")}
+            cache = {fits[arm][key]["expression"]: known[key, arm] for arm in audited}
             for arm in arms:
                 row = fits[arm][key]
                 if (row["status"] != "ok" or row["train_sha256"] != entry["train_sha256"]

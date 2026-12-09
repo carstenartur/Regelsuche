@@ -37,6 +37,16 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - [`ComposedCoordinateSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ComposedCoordinateSearch.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ComposedCoordinateSearch.java | final class ComposedCoordinateSearch { -->
 - [`ExpandedCoordinateLawsTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ExpandedCoordinateLawsTest.java#L11) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ExpandedCoordinateLawsTest.java | class ExpandedCoordinateLawsTest { -->
 
+## Gemeinsame Terme vor der Suche nach Wechselwirkungen herausrechnen
+
+- **Hypothese.** Wenn mehrere einfache Glieder einen großen Teil der Messwerte erklären, kann eine gemeinsame Projektion zwei weitere Wechselwirkungen sichtbar machen. Lineare Abhängigkeiten zwischen Funktionen der Eingaben und ihren Produkten mit dem Messwert können zudem Quotienten liefern.
+- **Umsetzungsstand.** Die SDK-Option `withProjectedCoordinateLaws()` ergänzt die Suche um Mehrtermsummen und Quotienten. Die QR-Zerlegung für vollrangige Systeme mit expliziter Konstantenspalte zieht die erklärten Anteile auch von den Zielwerten ab. Die Prüfung wertet den rekonstruierten Quotienten direkt aus.
+- **Befund.** Auf [zwei neuen öffentlichen ERBench-Stichproben](projected-candidates/README.md) mit 256 Ziehungen steigt die Zahl der Aufgaben mit passender Formel gegenüber `expanded` von 72 auf 77. Die reguläre Auswahl erzielt 68 statt 64 numerische Treffer. Die symbolische Wertung bleibt bei 29. Anpassung und Export dauern 14,6 % länger. Der Bericht enthält auch die Kontrollfälle und den anfänglichen Fehlschlag der QR-Anpassung.
+- **Folgerung.** Die Erweiterung bleibt zuschaltbar. Zwei symbolische Treffer gehen durch geringfügig veränderte Dezimalkoeffizienten verloren. Kürzere Dezimalvarianten sollten in einem eigenen Versuch auf bisher ungenutzten Familien geprüft werden.
+
+- [`ProjectedCoordinateSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ProjectedCoordinateSearch.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ProjectedCoordinateSearch.java | final class ProjectedCoordinateSearch { -->
+- [`ProjectedCoordinateLawsTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ProjectedCoordinateLawsTest.java#L10) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ProjectedCoordinateLawsTest.java | class ProjectedCoordinateLawsTest { -->
+
 ## Asymptotische Koeffizienten aus der Zählformel
 
 - **Hypothese.** Bei fester Zeilenzahl kann die Determinantenformel für verschobene Streifen höhere asymptotische Koeffizienten liefern und einen gefundenen Rekurrenzoperator unabhängig prüfen.
