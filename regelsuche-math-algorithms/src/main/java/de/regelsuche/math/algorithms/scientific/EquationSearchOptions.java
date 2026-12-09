@@ -33,7 +33,7 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
     }
 
     /** Additional multivariable structures explored on the same fitting fold as the other candidates. */
-    public enum Structure { COUPLED_TERMS, IMPLICIT_POWER_RELATIONS, FACTORED_RESPONSES, SIMPLE_EXPONENTS, JOINT_FREQUENCIES, CONDITION_FREQUENCY_LAWS, SIMPLE_CONSTANTS, NESTED_ARGUMENTS, RESIDUAL_REFINEMENT, MODULATED_HARMONICS, COMPOSED_COORDINATE_LAWS, JOINT_COORDINATE_PAIRS, EXACT_OBSERVED_POLYNOMIALS, EXACT_MULTIVARIATE_POLYNOMIALS, RECOMBINED_RESPONSES }
+    public enum Structure { COUPLED_TERMS, IMPLICIT_POWER_RELATIONS, FACTORED_RESPONSES, SIMPLE_EXPONENTS, JOINT_FREQUENCIES, CONDITION_FREQUENCY_LAWS, SIMPLE_CONSTANTS, NESTED_ARGUMENTS, RESIDUAL_REFINEMENT, MODULATED_HARMONICS, COMPOSED_COORDINATE_LAWS, JOINT_COORDINATE_PAIRS, EXACT_OBSERVED_POLYNOMIALS, EXACT_MULTIVARIATE_POLYNOMIALS, EXTRAPOLATION_SELECTION, RECOMBINED_RESPONSES }
 
     public EquationSearchOptions(boolean outputPowers, boolean separableConstraints,
                                  Optional<EquationSearchResult> prior, Optional<ForwardSearch> forwardSearch,
@@ -173,6 +173,11 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
     /** Tests affine and bivariate quadratic laws using bounded exact reconstruction and both validation folds. */
     public EquationSearchOptions withExactMultivariatePolynomials() {
         return withStructure(Structure.EXACT_MULTIVARIATE_POLYNOMIALS);
+    }
+
+    /** Also selects a prediction that survives a bounded stress test outside the observed input box. */
+    public EquationSearchOptions withExtrapolationSelection() {
+        return withStructure(Structure.EXTRAPOLATION_SELECTION);
     }
 
     /** Jointly fits a varying background and quadrature amplitudes on arithmetic phase coordinates. */
