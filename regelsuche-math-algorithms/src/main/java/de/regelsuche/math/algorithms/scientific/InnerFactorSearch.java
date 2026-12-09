@@ -25,6 +25,7 @@ final class InnerFactorSearch {
     private final List<Term> terms;
     private final Map<String, EquationModel> models = new LinkedHashMap<>();
     private int attempts;
+    private final SearchDiagnostics.Recorder trace;
 
     private record Term(ScientificFormula formula, double[] probe) {}
 
@@ -34,7 +35,8 @@ final class InnerFactorSearch {
     private final int[] heads = new int[BUCKETS];
     private final int[] next = new int[2 * TERMS];
 
-    private InnerFactorSearch(double[][] x, double[] y) {
+    private InnerFactorSearch(double[][] x, double[] y, SearchDiagnostics.Recorder trace) {
+        this.trace = trace;
         this.x = x;
         this.y = y;
         var rows = new double[PROBES][];
@@ -74,8 +76,12 @@ final class InnerFactorSearch {
     }
 
     static List<EquationModel> fit(double[][] x, double[] y) {
+        return fit(x, y, new SearchDiagnostics(false).stage("inner_factor", 0));
+    }
+
+    static List<EquationModel> fit(double[][] x, double[] y, SearchDiagnostics.Recorder trace) {
         if (x.length < 36 || x[0].length > 8 || !Arrays.stream(y).allMatch(Double::isFinite)) return List.of();
-        var search = new InnerFactorSearch(x, y);
+        var search = new InnerFactorSearch(x, y, trace);
         if (!unitDirection(search.response.clone())) return List.of();
         for (int i = 0; i < Math.min(FACTORS, search.terms.size()) && !search.full(); i++) {
             var factor = search.terms.get(i);
@@ -83,8 +89,9 @@ final class InnerFactorSearch {
             search.pairs(factor, true);
         }
         var factors = search.terms.stream().limit(FACTORS).map(Term::formula).toList();
-        for (var model : ProjectedCoordinateSearch.fitInnerFactors(x, y, factors)) {
-            search.models.putIfAbsent(model.expression(), model);
+        for (var model : ProjectedCoordinateSearch.fitInnerFactors(x, y, factors, trace)) {
+            if (search.models.putIfAbsent(model.expression(), model) == null) trace.accepted();
+            else trace.duplicate();
         }
         return List.copyOf(search.models.values());
     }
@@ -99,10 +106,15 @@ final class InnerFactorSearch {
      * Removing 1, Z and T leaves parallel residuals for G and H.
      */
     private void pairs(Term factor, boolean quotient) {
+        trace.proposed();
         var z = quotient ? response : factor.probe();
         var axis = z.clone();
         var target = quotient ? product(response, factor.probe()) : response.clone();
-        if (target == null || !unitDirection(axis) || !unitDirection(target) || !remove(target, axis)) return;
+        if (target == null) { trace.nonfiniteRejected(); return; }
+        if (!unitDirection(axis) || !unitDirection(target) || !remove(target, axis)) {
+            trace.screenRejected();
+            return;
+        }
         Arrays.fill(heads, -1);
         for (int i = 0; i < 2 * terms.size() && !full(); i++) {
             if (!project(i, z, axis, target)) continue;
@@ -173,16 +185,17 @@ final class InnerFactorSearch {
         double[] f = values(factor, x);
         double[] g = values(terms.get(i / 2).formula(), x);
         double[] h = values(terms.get(j / 2).formula(), x);
-        if (f == null || g == null || h == null) return;
+        if (f == null || g == null || h == null) { trace.fitRejected(); return; }
         attempts++;
+        trace.refit();
         var z = quotient ? y : f;
         var ones = new double[x.length];
         Arrays.fill(ones, 1);
         var columns = new double[][]{ones, z.clone(), scaled(i) ? product(z, g) : g, scaled(j) ? product(z, h) : h};
         var target = quotient ? product(y, f) : y.clone();
-        if (columns[2] == null || columns[3] == null || target == null) return;
+        if (columns[2] == null || columns[3] == null || target == null) { trace.fitRejected(); return; }
         var w = CenteredLeastSquares.solveUncenteredFullRank(columns, target);
-        if (w == null || !Arrays.stream(w).allMatch(Double::isFinite)) return;
+        if (w == null || !Arrays.stream(w).allMatch(Double::isFinite)) { trace.fitFailed(); return; }
         if (!emit(factor, quotient, i, j, w, true)) emit(factor, quotient, i, j, w, false);
     }
 
@@ -203,10 +216,11 @@ final class InnerFactorSearch {
             sums[side] = sums[side] == null ? term : sums[side].add(term);
         }
         var formula = compose(f, quotient, sums[0], sums[1]);
-        if (formula == null || !matches(formula)) return false;
+        if (formula == null || !matches(formula)) { trace.fitRejected(); return false; }
         var model = new EquationModel("inner_factor", formula.expression(), formula.operationCount() + 1,
                 parameters, formula);
-        models.putIfAbsent(model.expression(), model);
+        if (models.putIfAbsent(model.expression(), model) == null) trace.accepted();
+        else trace.duplicate();
         return true;
     }
 
