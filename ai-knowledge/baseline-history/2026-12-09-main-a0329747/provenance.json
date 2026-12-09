@@ -1,0 +1,263 @@
+{
+  "schema": "regelsuche.ai-knowledge.qualified-predecessor/v1",
+  "qualifiedPredecessor": {
+    "pr": 1578,
+    "prHead": "2823ea7c1adcd969b2eb06f3706812aeb25d16e3",
+    "testedMerge": "473949e85f764ff866394b140f2186d35a91a9f6",
+    "mergeIntoMain": "a032974747b0cad03c9178d99c87fe2708809236",
+    "tree": "dfcd12a986be47c5b3ff07fc634d0d49c5feb669",
+    "parents": {
+      "a032974747b0cad03c9178d99c87fe2708809236": [
+        "5331b7391dc9b37ef08e292b1a2ba9f10aab519e",
+        "2823ea7c1adcd969b2eb06f3706812aeb25d16e3"
+      ],
+      "473949e85f764ff866394b140f2186d35a91a9f6": [
+        "5331b7391dc9b37ef08e292b1a2ba9f10aab519e",
+        "2823ea7c1adcd969b2eb06f3706812aeb25d16e3"
+      ]
+    },
+    "prMergedAt": "2026-12-09T11:49:44Z",
+    "runId": 48246572595,
+    "attempt": 1,
+    "event": "pull_request",
+    "branch": "feature/expanded-coordinate-laws",
+    "workflow": ".github/workflows/gradle.yml",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "id": 148106431574,
+        "name": "Fast build and workflow contracts",
+        "conclusion": "success"
+      },
+      {
+        "id": 148106432914,
+        "name": "JMH precision study v2 replica ${{ matrix.replicate }}",
+        "conclusion": "skipped"
+      },
+      {
+        "id": 148106432986,
+        "name": "Retained JMH precision study v2 analysis",
+        "conclusion": "skipped"
+      },
+      {
+        "id": 148106433262,
+        "name": "Retained JMH precision study analysis",
+        "conclusion": "skipped"
+      },
+      {
+        "id": 148106433286,
+        "name": "JMH precision study replica ${{ matrix.replicate }}",
+        "conclusion": "skipped"
+      },
+      {
+        "id": 148106433458,
+        "name": "Complete encoders on ${{ matrix.runner }}",
+        "conclusion": "skipped"
+      },
+      {
+        "id": 148106847039,
+        "name": "Isolated SymPy runtime authority",
+        "conclusion": "success"
+      },
+      {
+        "id": 148106847074,
+        "name": "Complete Git-free Maven lifecycle",
+        "conclusion": "success"
+      },
+      {
+        "id": 148106847116,
+        "name": "Fresh Maven Student SDK archive qualification",
+        "conclusion": "success"
+      },
+      {
+        "id": 148106847142,
+        "name": "Maven pinned checked-schema polynomial study",
+        "conclusion": "success"
+      },
+      {
+        "id": 148106847172,
+        "name": "Complete Maven product and Docker authority",
+        "conclusion": "success"
+      },
+      {
+        "id": 148106847183,
+        "name": "Checked Lean and SMT proof authority",
+        "conclusion": "success"
+      },
+      {
+        "id": 148106847205,
+        "name": "Maven pinned polynomial pilot",
+        "conclusion": "success"
+      },
+      {
+        "id": 148106847228,
+        "name": "Maven pinned native polynomial study",
+        "conclusion": "success"
+      },
+      {
+        "id": 148106847272,
+        "name": "Checkout-local Gradle authority",
+        "conclusion": "success"
+      },
+      {
+        "id": 148106847290,
+        "name": "Isolated JMH authority",
+        "conclusion": "success"
+      },
+      {
+        "id": 148106847309,
+        "name": "Independent clean and pinned scalar reproduction",
+        "conclusion": "success"
+      },
+      {
+        "id": 148106847310,
+        "name": "Maven pinned typed polynomial study",
+        "conclusion": "success"
+      },
+      {
+        "id": 148110234986,
+        "name": "Typed source-only learning comparison",
+        "conclusion": "success"
+      },
+      {
+        "id": 148140961059,
+        "name": "Checkout-local ciCheck",
+        "conclusion": "success"
+      },
+      {
+        "id": 148142224379,
+        "name": "Publish generated reports",
+        "conclusion": "skipped"
+      }
+    ],
+    "artifact": {
+      "id": 16261059231,
+      "name": "quality-acceptance-evidence",
+      "size_in_bytes": 29437725,
+      "digest": "sha256:710c1ba5d5a867125dc84614cb4576ea57d7f49cb87441b370b7e22a83ca6fea"
+    },
+    "index": {
+      "indexSha256": "b63bf82b36bae5495597af0d55c4ebf0101c9c1f886deb2d09cf14652fefb73f",
+      "checkout": {
+        "revision": "473949e85f764ff866394b140f2186d35a91a9f6",
+        "tree": "dfcd12a986be47c5b3ff07fc634d0d49c5feb669",
+        "trackedChangesPresent": false
+      },
+      "completeness": "COMPLETE",
+      "verifiedFiles": 303,
+      "trackedBlobsMatched": 67
+    }
+  },
+  "qualificationBasis": "Already merged main and independently green tested merge have identical Git trees and ordered parents. Commit metadata differ. This follows retained precedents #1483 and #1477 and does not qualify any new candidate.",
+  "rejectedCandidate": {
+    "localCommit": "6af79024f210a0ce9ff191fadc0d3aabc8201fe1",
+    "remoteCheckpoint": "680c9f1bedd7a20982d55cd372c56a93dda5ef03",
+    "tree": "a78fce9822fc4a4dab0984d1faaf39639e41c314",
+    "sourceStatusBefore": "",
+    "sourceStatusAfter": "",
+    "evidenceOrigin": "Clean local pinned native extraction; no completed candidate CI is asserted.",
+    "originalIncrease": 20400,
+    "replayedIncrease": 13600,
+    "limit": 15000
+  },
+  "unchangedPolicies": {
+    "ai-knowledge-verification/build.gradle": {
+      "gitBlob": "adcdd3e98470fee319924204c8c35957c376fa01",
+      "sha256": "d98aab126212c0a594a46faf9b94fc01b3adcbb98c491d6b2aeb5549792b891b"
+    },
+    "gradle/ai-knowledge-verification.gradle": {
+      "gitBlob": "9fd073d3546712fae06facd4d5f36b58d0142cfa",
+      "sha256": "dc0d8833e2fbb0cf045326b4a6924abc0717dfa21247b6a026d4ad5915176368"
+    },
+    "gradle.properties": {
+      "gitBlob": "7838b3d7efecc913e5dd91296583718ec37ff3cc",
+      "sha256": "2d0c622ff20ce78d0432c004df2dba7af170bdb50f5ce68faffdc5bcd1f1b285"
+    },
+    "settings.gradle": {
+      "gitBlob": "6ffa7c42ae2b05bc49fb3f57a2477b9b21122d6e",
+      "sha256": "4f0aede6b6e36d32fa8fc84f301bed1d98fe0d295d2775d0d1aa32a6a34265af"
+    },
+    "ai-knowledge/capabilities.seed.yaml": {
+      "gitBlob": "fac75eafa652636cae6fb87ee8ca0d7ab68f3c15",
+      "sha256": "16d64630109485ca14a5c1566d64084f3b932d7edf52bf70facd4274de0b8d0b"
+    },
+    "ai-knowledge/claims.seed.yaml": {
+      "gitBlob": "a71bda7d6a2cf2f28a5f14f2d2d0662e25d81036",
+      "sha256": "013935ebad67ff3868602be8c68b73dba723610ad5ba728113f87e114f3dc108"
+    },
+    "config/ai-knowledge-capability-coverage.json": {
+      "gitBlob": "5527280725bb8513145443f3309bb2ac9b02cd41",
+      "sha256": "9c1705776a062b5784cd9bad1cdc847878338f1ce32ac1fc66e7769ed98adbed"
+    },
+    "config/quality/complexity-hotspots.json": {
+      "gitBlob": "5670714ca96ec70342f7228c647687120b5757a1",
+      "sha256": "67cfc003891fcb8765a0d9999ce68fe4d65f357d189af21d099d6e3dbb3b50d4"
+    }
+  },
+  "extractor": {
+    "version": "0.1.10",
+    "commit": "b409bed957c31d63ce7b6ef37205890f0f0ebd9a",
+    "sourceStatus": "",
+    "sources": {
+      "TrendAnalyzer.java": {
+        "gitBlob": "7964f1ecf2ad7fe9ab18c393a39c9112b92d28dd",
+        "sha256": "17450bbe6c00bd16ee9ba45d6eb520b0e9b4403ba8c956cd71011ef0bc2179ae"
+      },
+      "StableIo.java": {
+        "gitBlob": "7247ea8188ed67665419d1ff3263638fd474cf02",
+        "sha256": "f3a56731aff707b4b8f157aef716c5324582875873970ab970ea7914c166bde6"
+      },
+      "JsonSupport.java": {
+        "gitBlob": "efa421c9521d3c209544f86ef4ab1875a1352713",
+        "sha256": "f1c11d0d129ac36d1bea700fbbc3c94730261cce02bc71a145e8258f9f5928ad"
+      },
+      "ExtractionOptions.java": {
+        "gitBlob": "5adbc86925c03d7a11e604ba91e3ec2fd657696f",
+        "sha256": "4e09d4181d5c7b0d5c06e14d13f70c15552175eee65ec39143171e0f25bed0be"
+      }
+    },
+    "driver": "ai-knowledge/baseline-history/2026-11-24-main-f183aedd/ProjectionDriver.java",
+    "driverSha256": "cc538f449e04082e795347fac54044e44dab3ad0daafef64c914287ae958fa82",
+    "independentCompilationMatched": true
+  },
+  "independentLocalMainReproduction": {
+    "commit": "a032974747b0cad03c9178d99c87fe2708809236",
+    "tree": "dfcd12a986be47c5b3ff07fc634d0d49c5feb669",
+    "sourceCleanBeforeAndAfter": true,
+    "nativeExit": 0,
+    "repositoryArtifactVerifierPassed": true,
+    "coverageControlsPassed": 8,
+    "hotspotsPassed": 17,
+    "snapshotMatchesOriginalCiProjectionByteForByte": true,
+    "originalTrendMatchesOriginalCiProjectionByteForByte": true
+  },
+  "oldBaselineSha256": "0ee936bbfe240c715b2fca33347689113aaa0db7e98467355d0e76ff2916d75d",
+  "newBaselineSha256": "faab2d0a7efa33752b0b3d5714e3fc9f49ad36e0595cd8389e55360ca82fb837",
+  "retainedReportSha256": {
+    "accepted-trend-projected.json": "2df5273713d36a689484b151c88d596a51d78b870926de6d8b7050f24638ed5f",
+    "rejected-trend.json": "fc5297d449d7f7885612b45050f6b92836d41d6f74429f3e28b924190d30585a",
+    "rejected-check.json": "ed96c83aa9363406157e206dbb881408b82cf87d6dd34466e52a4284e055fc0c",
+    "rejected-metrics-snapshot.json": "3ab315c66f9869ca47eeff513a85135f28876dbd96983b37da129056faa5e5c1",
+    "accepted-index.json": "b63bf82b36bae5495597af0d55c4ebf0101c9c1f886deb2d09cf14652fefb73f",
+    "metrics-snapshot.json": "faab2d0a7efa33752b0b3d5714e3fc9f49ad36e0595cd8389e55360ca82fb837",
+    "previous-baseline.json": "0ee936bbfe240c715b2fca33347689113aaa0db7e98467355d0e76ff2916d75d",
+    "accepted-check.json": "f701260c163e3843cda905aa00715e24bbbc3e8b4afb9b9c0ea44c23a4a6c118",
+    "accepted-complexity.json": "449dc48f6642e2ad752201f30a8c7e23ca216bdcbb7b7f7b15b7a417fd8712de",
+    "rejected-complexity.json": "cc5687654370c5d9313fb6a0860f41c49978cb21ef9f22dad9e7c4b6f95c08f3",
+    "replayed-trend.json": "c425688873662c826b94e6d8a2648c05561e641cb8886976159ad3e0a7f8aab8",
+    "artifact-verification.json": "52701d5452f718d2cb13b9943b9b27a106eb6e192aeb0fa7b56303fe74679384"
+  },
+  "futureQualification": "The newly integrated candidate still requires its own complete fresh CI. No threshold, selector, hotspot policy, or estimator weight changed.",
+  "artifactRetention": {
+    "entireArchiveLocallyVerified": true,
+    "entireArchiveCommitted": false,
+    "retainedOriginalSubset": [
+      "accepted-check.json",
+      "accepted-complexity.json",
+      "previous-baseline.json",
+      "accepted-index.json"
+    ],
+    "verificationReceipt": "artifact-verification.json",
+    "rationale": "Retain complete native projection inputs, original full index, all tracked-file bindings and reproducible derived reports. The full ZIP and unrelated binary report duplicates remain local; archive identity and SHA-256 bind the complete original artifact."
+  }
+}

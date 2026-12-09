@@ -2,7 +2,7 @@ package de.regelsuche.math.algorithms.scientific;
 
 /** Fixed inverse links linearize an unknown affine combination. A branch is fixed for the whole fit. */
 enum CoordinateResponse {
-    LINEAR, RECIPROCAL, ROOT, INVERSE_ROOT, EXPONENTIAL;
+    LINEAR, RECIPROCAL, ROOT, INVERSE_ROOT, EXPONENTIAL, LOGARITHMIC, HYPERBOLIC_TANGENT, SINE, COSINE;
     record Target(double[] values, int sign) {}
 
     Target transform(double[] y, double[] factor) {
@@ -23,8 +23,13 @@ enum CoordinateResponse {
                 case ROOT -> v * v;
                 case INVERSE_ROOT -> (1 / v) * (1 / v);
                 case EXPONENTIAL -> Math.log(Math.abs(v));
+                case LOGARITHMIC -> Math.exp(v);
+                // Only the principal inverse branch is proposed. Both holdouts check the forward law.
+                case SINE -> Math.asin(v);
+                case COSINE -> Math.acos(v);
+                case HYPERBOLIC_TANGENT -> 0.5 * (Math.log1p(v) - Math.log1p(-v));
             };
-            if (!Double.isFinite(values[i])) return null;
+            if (!Double.isFinite(values[i]) || (this == LOGARITHMIC && values[i] == 0)) return null;
         }
         return new Target(values, sign);
     }
@@ -36,6 +41,10 @@ enum CoordinateResponse {
             case ROOT -> coordinate.sqrt();
             case INVERSE_ROOT -> ScientificFormula.literal(1).divide(coordinate.sqrt());
             case EXPONENTIAL -> coordinate.exp();
+            case LOGARITHMIC -> coordinate.log();
+            case SINE -> coordinate.sin();
+            case COSINE -> coordinate.cos();
+            case HYPERBOLIC_TANGENT -> coordinate.tanh();
         };
         return requiresBranch() && sign < 0 ? ScientificFormula.literal(-1).multiply(result) : result;
     }
