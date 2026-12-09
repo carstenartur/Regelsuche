@@ -28,11 +28,13 @@
   <build><plugins><plugin>
     <groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId>
     <executions><execution>
-      <id>stable-formula-strict-tests</id><phase>process-test-classes</phase>
+      <id>equation-discovery-strict-tests</id><phase>process-test-classes</phase>
       <goals><goal>testCompile</goal></goals>
       <configuration>
         <outputDirectory>${project.build.directory}/strict-test-classes</outputDirectory>
         <testIncludes>
+          <testInclude>**/AdaptiveErbenchStudy*.java</testInclude>
+          <testInclude>**/AdaptiveEquationDiscoveryTest.java</testInclude>
           <testInclude>**/StableFormulaDiscoveryTest.java</testInclude>
         </testIncludes>
         <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs>

@@ -96,6 +96,8 @@ public final class ScientificEquationSearch {
                                                          EquationSearchOptions options, EquationModel source) {
         int features = validateMeasurements(measurements, targets, seriesIds, options);
         var diagnostics = new SearchDiagnostics(options.structures().contains(EquationSearchOptions.Structure.SEARCH_DIAGNOSTICS));
+        var control = options.structures().contains(EquationSearchOptions.Structure.MULTI_COORDINATE_LAWS)
+                ? new SearchControl(options.adaptiveSearch().orElseGet(EquationSearchBudget::standard)) : null;
         int[] sampled = sampleRows(measurements, targets, seriesIds, features);
         int sampleSize = sampled.length;
         ConditionFrequencySearch.Design experiment = null;
@@ -147,6 +149,7 @@ public final class ScientificEquationSearch {
         addResidualCandidates(source, options, fitX, fitY, candidates);
         candidates.addAll(robust);
         // Holdout decisions must not seed another round of hypothesis generation.
+        var generationEvidence = new ArrayList<>(candidates);
         candidates.addAll(validatedRational);
         var observed = new ArrayList<EquationModel>();
         if (structures.contains(EquationSearchOptions.Structure.EXACT_OBSERVED_POLYNOMIALS)) {
@@ -168,7 +171,16 @@ public final class ScientificEquationSearch {
             ranked = expanded;
         }
         var extra = coordinateAdditions(structures, fitX, fitY, validatedRational, acceptRational, diagnostics);
+        // Rational alternatives have already inspected validation folds. They cannot decide
+        // whether another generator runs or seed its numerical parameters.
+        extra.stream().filter(model -> !unrestricted.containsKey(model)).forEach(generationEvidence::add);
         var termination = EquationSearchDiagnostics.Termination.COMPLETED;
+        if (control != null) {
+            var adaptive = AdaptiveCoordinateSearch.fit(generationEvidence, fitX, fitY,
+                    options.adaptiveSearch().isPresent(), control, diagnostics);
+            extra.addAll(adaptive.models());
+            termination = adaptive.termination();
+        }
         if (structures.contains(EquationSearchOptions.Structure.STABLE_FORMULA_CANDIDATES)) {
             var stage = diagnostics.stage("stable_formula", 0);
             var sources = new ArrayList<>(candidates);

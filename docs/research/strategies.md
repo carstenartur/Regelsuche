@@ -88,6 +88,19 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
 - [`SearchDiagnostics.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SearchDiagnostics.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SearchDiagnostics.java | final class SearchDiagnostics { -->
 
+
+## Budgetierte Suche nach zwei gemeinsam angepassten Zwischenformen
+
+- **Hypothese.** Zwei einzeln schwache Zwischenformen können gemeinsam eine Antwort erklären. Ein begrenzter zusätzlicher Suchaufwand soll solche Beziehungen entdecken, wenn die bisherigen Kandidaten auf den Anpassungsdaten unzureichend oder widersprüchlich sind.
+- **Umsetzungsstand.** `withAdaptiveSearch` ergänzt schrittweise Koordinatenpaare, einen quadratischen Zähler und optional einen affinen Nenner. Innere Skalierungen und Verschiebungen werden gemeinsam mit den äußeren Gewichten angepasst. Ein gemeinsames Zeit- und Arbeitsbudget begrenzt die Stufen; die bisherige Suche und Auswahl bleiben erhalten. `withSearchDiagnostics` zeichnet tatsächlich ausgeführte Filter, Anpassungen und Validierungsschritte auf. Die zusätzliche Suche verwendet ausschließlich Anpassungsdaten.
+- **Befund.** Gezielte Kontrollen prüfen externe Vorhersagen zusammengesetzter polynomialer und rationaler Gesetze, widersprechende Anpassungszeilen, unabhängiges Rauschen, Änderung der Zieleinheiten, Budgetgrenzen und Unterbrechung. Die Diagnosen lassen die bisherigen Kandidaten und ihre Rangfolge unverändert. Der geplante integrierte Vergleich trennt diese Entwicklungskontrollen von Regression und unbenutzten Familien; dessen Leistungsbewertung steht noch aus.
+- **Folgerung.** Die Erweiterung bleibt optional. Ein vorzeitiges `SUFFICIENT_FIT` ist eine Entscheidung über weiteren Rechenaufwand, kein Beweis der Formelidentität. Fortschritt wird anhand von Abdeckung, Auswahl, Identität, extremen Fehlern und tatsächlicher Rechenzeit gemeinsam beurteilt.
+
+- [`MultiCoordinateSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/MultiCoordinateSearch.java#L21) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/MultiCoordinateSearch.java | final class MultiCoordinateSearch { -->
+- [`SeparableCoordinateFit.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SeparableCoordinateFit.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SeparableCoordinateFit.java | final class SeparableCoordinateFit { -->
+- [`AdaptiveCoordinateSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveCoordinateSearch.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveCoordinateSearch.java | final class AdaptiveCoordinateSearch { -->
+- [`AdaptiveSearchDecision.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveSearchDecision.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveSearchDecision.java | final class AdaptiveSearchDecision { -->
+
 ## Stabile mathematische Darstellungen als zusätzliche Kandidaten
 
 - **Hypothese.** Ein mathematisch geeigneter Ausdruck kann wegen unnötiger Exponential- oder Quadrat-Zwischenwerte in `double` überlaufen. Eng begrenzte äquivalente Darstellungen können das vermeiden, ohne Polstellen und Vorzeichenbedingungen zu entfernen.
@@ -96,8 +109,6 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - **Folgerung.** Numerische Stabilität ersetzt weder den Nachweis des Definitionsbereichs noch die externe Prüfung eines entdeckten Gesetzes. Die Alternative konkurriert in der normalen Validierung und bleibt zuschaltbar.
 
 - [`StableFormulaCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/StableFormulaCandidates.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/StableFormulaCandidates.java | final class StableFormulaCandidates { -->
-- [`StableFormulaCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/StableFormulaCandidatesTest.java#L18) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/StableFormulaCandidatesTest.java | class StableFormulaCandidatesTest { -->
-- [`StableFormulaDiscoveryTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/StableFormulaDiscoveryTest.java#L16) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/StableFormulaDiscoveryTest.java | class StableFormulaDiscoveryTest { -->
 
 ## Den zulässigen Fehler einfacherer Formeln begrenzen
 
