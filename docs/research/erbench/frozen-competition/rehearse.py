@@ -21,6 +21,7 @@ def run(script, *args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('author_data', type=Path)
+    parser.add_argument('--profile', choices=('joint', 'recombined', 'expanded', 'expanded-stable'), default='joint')
     parser.add_argument('panel', type=Path, help='output of the frozen prepare.py command')
     parser.add_argument('output', type=Path, help='new directory')
     args = parser.parse_args()
@@ -42,7 +43,7 @@ def main():
             raise ValueError(f'competition input changed task {i}')
     cp = os.pathsep.join(str(v) for v in [*ROOT.glob('*/target/classes'), ROOT/'regelsuche-discovery-sdk/target/test-classes'])
     models = output / 'fit.tsv'
-    run('fit.py', train, models, 'joint', '--java-classpath', cp, '--seconds', 45)
+    run('fit.py', train, models, args.profile, '--java-classpath', cp, '--seconds', 45)
     run('competition.py', bundle, output/'public-submission.json', '--models', models)
     with models.open() as source, (output/'scoring-input.tsv').open('x') as target:
         rows = csv.DictReader(source, delimiter='\t')

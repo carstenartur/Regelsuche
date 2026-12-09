@@ -27,6 +27,16 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - [`RecombinedResponseSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecombinedResponseSearch.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecombinedResponseSearch.java | final class RecombinedResponseSearch { -->
 - [`RecombinedResponseStudyTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/RecombinedResponseStudyTest.java#L13) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/RecombinedResponseStudyTest.java | class RecombinedResponseStudyTest { -->
 
+## Verschachtelte Koordinaten und gemischte Faktoren als Formelkandidaten
+
+- **Hypothese.** Wenn die passende Formel schon in der Rangliste fehlt, können verschachtelte Funktionen, gemischte Produkte und Quotienten sowie die gemeinsame Prüfung zweier zuvor übergangener Terme die Abdeckung erhöhen.
+- **Umsetzungsstand.** Die SDK-Option `withExpandedCoordinateLaws()` ergänzt die bisherige Suche um bis zu 768 Koordinaten und 16 Strukturen für die erneute Anpassung. Der mathematische Kern prüft die neuen Kandidaten auf denselben beiden Validierungsmengen. Die bisherigen Formeln bleiben im Vergleich.
+- **Befund.** In [zwei getrennt festgelegten öffentlichen ERBench-Stichproben](expanded-candidates/README.md) mit 128 Familien und je zwei Ziehungen steigt die Zahl der Ziehungen mit passender Formel gegenüber `recombined` von 31 auf 59. Die reguläre Auswahl erzielt 58 statt 30 numerische und 29 statt 10 symbolische Treffer. Die gemessene Zeit für Anpassung und Export steigt insgesamt von 40,7 auf 51,4 Sekunden.
+- **Folgerung.** Die Suche bleibt zuschaltbar. In 197 von 256 Ziehungen fehlt weiterhin eine numerisch passende Formel. Für den nächsten Versuch sind neue Familien erforderlich. Die nachträglich erprobte Stabilitätsprüfung braucht eine eigene Bestätigung.
+
+- [`ComposedCoordinateSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ComposedCoordinateSearch.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ComposedCoordinateSearch.java | final class ComposedCoordinateSearch { -->
+- [`ExpandedCoordinateLawsTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ExpandedCoordinateLawsTest.java#L11) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ExpandedCoordinateLawsTest.java | class ExpandedCoordinateLawsTest { -->
+
 ## Asymptotische Koeffizienten aus der Zählformel
 
 - **Hypothese.** Bei fester Zeilenzahl kann die Determinantenformel für verschobene Streifen höhere asymptotische Koeffizienten liefern und einen gefundenen Rekurrenzoperator unabhängig prüfen.

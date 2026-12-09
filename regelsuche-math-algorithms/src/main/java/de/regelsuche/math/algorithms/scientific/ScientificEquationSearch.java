@@ -129,14 +129,15 @@ public final class ScientificEquationSearch {
         var structures = options.structures();
         addStructuralCandidates(fitX, fitY, structures, candidates);
         var validatedRational = new ArrayList<EquationModel>();
+        BiConsumer<EquationModel, EquationModel> acceptRational = (free, fixed) -> {
+            if (RationalCoordinateFit.compatible(free, fixed, x, y, folds[1])
+                    && RationalCoordinateFit.compatible(free, fixed, x, y, folds[2])) {
+                validatedRational.add(fixed);
+                recordPair.accept(free, fixed);
+            }
+        };
         if (structures.contains(EquationSearchOptions.Structure.JOINT_COORDINATE_PAIRS)) {
-            candidates.addAll(ComposedCoordinateSearch.fit(fitX, fitY, true, (free, candidate) -> {
-                if (RationalCoordinateFit.compatible(free, candidate, x, y, folds[1])
-                        && RationalCoordinateFit.compatible(free, candidate, x, y, folds[2])) {
-                    validatedRational.add(candidate);
-                    recordPair.accept(free, candidate);
-                }
-            }));
+            candidates.addAll(ComposedCoordinateSearch.fit(fitX, fitY, CoordinateDictionary.Mode.JOINT, acceptRational));
         }
         addResidualCandidates(source, options, fitX, fitY, candidates);
         // Holdout decisions must not seed another round of hypothesis generation.
@@ -160,6 +161,40 @@ public final class ScientificEquationSearch {
             expanded.sort(ModelValidation.ORDER);
             ranked = expanded;
         }
+        if (structures.contains(EquationSearchOptions.Structure.EXPANDED_COORDINATE_LAWS)) {
+            // Complete the original portfolio first, including its residual and simple-constant choices.
+            validatedRational.clear();
+            var extra = new ArrayList<>(ComposedCoordinateSearch.fit(
+                    fitX, fitY, CoordinateDictionary.Mode.EXPANDED, acceptRational));
+            extra.addAll(validatedRational);
+            var additions = ModelValidation.rank(extra, x, y, folds[1], folds[2]);
+            var combined = new ArrayList<>(ranked);
+            combined.addAll(additions);
+            combined.sort(ModelValidation.ORDER);
+            ranked = combined;
+            // Keep the earlier discrete alternative available, but its relative-error preference
+            // only applies while the earlier portfolio still supplies the relative winner.
+            if (simple.isPresent() && EquationSearchResult.lowestRelativeTail(ranked).filter(additions::contains).isPresent()) {
+                simple = Optional.empty();
+            }
+        }
+        var evidence = collectEvidence(ranked, forward, observed);
+        var parsimonious = ModelValidation.parsimonious(ranked, x, y, folds[1], folds[2]);
+        var extrapolation = structures.contains(EquationSearchOptions.Structure.EXTRAPOLATION_SELECTION)
+                ? ExtrapolationSelection.onTrainingBox(ranked, parsimonious, x, y) : Optional.<RankedEquation>empty();
+        return new EquationSearchResult(features, fitX.length, folds[1].length, folds[2].length,
+                ranked, ModelValidation.propose(ranked, x, y, measurements),
+                parsimonious,
+                ModelValidation.compareCoefficients(ranked, unrestricted, x, y, folds[1], folds[2]),
+                evidence.path(), evidence.alternatives(), simple, evidence.observed(), extrapolation);
+    }
+
+    private record SearchEvidence(List<EquationSearchResult.ForwardStep> path,
+                                  List<EquationSearchResult.ForwardStep> alternatives,
+                                  List<RankedEquation> observed) {}
+
+    private static SearchEvidence collectEvidence(List<RankedEquation> ranked, ForwardEquationSearch.Fit forward,
+                                                  List<EquationModel> observed) {
         var byModel = new IdentityHashMap<EquationModel, RankedEquation>();
         if (!forward.path().isEmpty() || !observed.isEmpty()) {
             for (var candidate : ranked) byModel.put(candidate.model(), candidate);
@@ -170,15 +205,8 @@ public final class ScientificEquationSearch {
         }
         var alternatives = new ArrayList<EquationSearchResult.ForwardStep>();
         for (var stage : forward.alternatives()) addStep(alternatives, stage.terms(), byModel.get(stage.model()));
-        var parsimonious = ModelValidation.parsimonious(ranked, x, y, folds[1], folds[2]);
-        var extrapolation = structures.contains(EquationSearchOptions.Structure.EXTRAPOLATION_SELECTION)
-                ? ExtrapolationSelection.onTrainingBox(ranked, parsimonious, x, y) : Optional.<RankedEquation>empty();
-        return new EquationSearchResult(features, fitX.length, folds[1].length, folds[2].length,
-                ranked, ModelValidation.propose(ranked, x, y, measurements),
-                parsimonious,
-                ModelValidation.compareCoefficients(ranked, unrestricted, x, y, folds[1], folds[2]),
-                path, alternatives, simple, observed.stream().map(byModel::get).filter(Objects::nonNull)
-                        .sorted(ModelValidation.ORDER).toList(), extrapolation);
+        return new SearchEvidence(path, alternatives, observed.stream().map(byModel::get).filter(Objects::nonNull)
+                .sorted(ModelValidation.ORDER).toList());
     }
 
     private static void addResidualCandidates(EquationModel source, EquationSearchOptions options,
