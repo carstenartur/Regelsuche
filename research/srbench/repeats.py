@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pandas as pd
 
-from compare import (BASELINE, BUDGET, CAVA, CAVA_REV, DATA, FRESH, HERE, PMLB, PMLB_REV,
-                     PRIMARY, REFERENCES, SEEDS, run_worker, score, sha, source, split, version)
+from compare import (BASELINE, BUDGET, CAVA, CAVA_REV, CONFIRM, DATA, FRESH, HERE, PMLB, PMLB_REV,
+                     PRIMARY, REFERENCES, SEEDS, VINEYARD, run_worker, score, sha, source, split, version)
 
 NAME = "192_vineyard_small"
 CV = ("joint/cv", "robust/cv_symbolic", "robust/cv")
@@ -19,6 +19,8 @@ STABLE = "robust/cv_stable"
 STABILITY_ARMS = (BASELINE, "robust/cv", STABLE)
 STRESS = dict(sign_preserving=True, margin=0.5, target_spans=1, minimum_support=4, probes="observed_and_axis_extrema")
 PROTOCOLS = {
+    "stable-confirm": (CONFIRM, SEEDS, STABILITY_ARMS + ("sklearn_linear",), BUDGET, 3),
+    "stable-unseen": (VINEYARD, (42,), STABILITY_ARMS + ("sklearn_linear", "pysr"), 90, 1),
     "stable-panel": (DATA | FRESH, SEEDS, ("robust/cv", STABLE, "sklearn_linear"), BUDGET, 4),
     "stable-pairs90": (DATA | FRESH, SEEDS, (STABLE, "pysr"), 90, 3),
     "stable-vineyard": ({NAME: CAVA[NAME]}, tuple(range(20)), STABILITY_ARMS + ("sklearn_linear",), BUDGET, 4),
@@ -32,6 +34,30 @@ PROTOCOLS = {
 }
 
 
+def split_input(name, x, y, columns, seed, cache):
+    """For the full Vineyard table, train in fixture order and exclude every previously seen feature pair."""
+    if name not in VINEYARD:
+        return split(x, y, seed)
+    small_x, small_y, small_columns = source(NAME, cache)
+    if columns != small_columns:
+        raise ValueError("Vineyard columns differ")
+    # Match the published fixture row-for-row, including multiplicity. Test membership
+    # depends on features alone, even for duplicates with different outcomes.
+    available = list(range(len(y)))
+    train = []
+    for row, value in zip(small_x, small_y, strict=True):
+        match = next((i for i in available if (x[i] == row).all() and y[i] == value), None)
+        if match is None:
+            raise ValueError("Vineyard fixture is not contained in the full table")
+        train.append(match)
+        available.remove(match)
+    seen = set(map(tuple, small_x))
+    test = [i for i in available if tuple(x[i]) not in seen]
+    excluded = [i for i in available if tuple(x[i]) in seen]
+    payload = dict(x=small_x.tolist(), y=small_y.tolist(), test_x=x[test].tolist(), seed=seed)
+    return payload, y[test], dict(train=train, test=test, excluded=excluded, fixture_sha256=CAVA[NAME])
+
+
 def main(output, suite):
     names, seeds, methods, budget, lanes = PROTOCOLS[suite]
     output.mkdir(parents=True, exist_ok=True)
@@ -42,7 +68,7 @@ def main(output, suite):
     for name in names:
         x, y, columns = source(name, cache)
         for seed in seeds:
-            job, target, indices = split(x, y, seed)
+            job, target, indices = split_input(name, x, y, columns, seed, cache)
             splits[f"{name}/{seed}"] = dict(indices, columns=columns)
             inputs.append((name, seed, job, target))
 

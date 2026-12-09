@@ -43,6 +43,12 @@ FRESH = {
     "first_principles_schechter": "21586d500f0961c0d2c8296644e3ec269e2ecf783f3c39c0fdf1dc6159edee0a"
 }
 INPUTS = DATA | FRESH
+CONFIRM = {
+    "690_visualizing_galaxy": "5fe909e08a622224135a2dcfd409bbe10abab4919f917a07b771c3fb00580852",
+    "nikuradse_2": "0d43780ab866e54a2a78d8c86ba231ad0a5d55588450a33ed6fe52bee9638341",
+}
+VINEYARD = {"192_vineyard": "55dbc985067fc77003b9eeabd829198669ae84868f6e8c3cf35031bf846571a4"}
+SOURCES = INPUTS | CONFIRM | VINEYARD
 SEEDS = (42, 137, 2026)
 BUDGET = 45
 BASELINE = "joint/parsimonious"
@@ -77,7 +83,7 @@ def source(name, cache):
             url = f"https://media.githubusercontent.com/media/EpistasisLab/pmlb/{PMLB_REV}/datasets/{name}/{path.name}"
         with urllib.request.urlopen(url, timeout=30) as response:
             blob = response.read()
-    if sha(blob) != INPUTS[name]:
+    if sha(blob) != SOURCES[name]:
         raise ValueError(f"Wrong SHA-256 for {path}")
     if not path.exists():
         path.write_bytes(blob)

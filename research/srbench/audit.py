@@ -10,8 +10,8 @@ from statistics import median
 
 import pandas as pd
 
-from compare import BASELINE, BUDGET, CAVA, DATA, FRESH, METHODS, PRIMARY, SEEDS, score, source, split
-from repeats import CV, PROTOCOLS, STABLE, STRESS
+from compare import BASELINE, BUDGET, CAVA, CONFIRM, DATA, FRESH, METHODS, PRIMARY, SEEDS, SOURCES, VINEYARD, score, source
+from repeats import CV, PROTOCOLS, STABLE, STRESS, split_input
 
 EPS = 1e-9
 
@@ -64,7 +64,7 @@ def validate(output, cache):
     for name in names:
         x, y, columns = source(name, cache)
         for seed in seeds:
-            _, target, indices = split(x, y, seed)
+            _, target, indices = split_input(name, x, y, columns, seed, cache)
             check(dict(indices, columns=columns) == spec["splits"][f"{name}/{seed}"], "Changed split")
             truth[name, seed] = target
             training[name, seed] = y[indices["train"]]
@@ -102,7 +102,8 @@ def validate(output, cache):
 def summarize(rows, output):
     values = {(r["dataset"], r["seed"], r["method"]): r for r in rows}
     pairs = []
-    groups = {"CAVA": CAVA, "PMLB": DATA.keys() - CAVA.keys(), "fresh": FRESH, "all": DATA | FRESH}
+    groups = {"CAVA": CAVA, "PMLB": DATA.keys() - CAVA.keys(), "fresh": FRESH,
+              "confirm": CONFIRM, "unseen": VINEYARD, "all": SOURCES}
     for scope, names in groups.items():
         subset = [r for r in rows if r["dataset"] in names]
         methods = {r["method"] for r in subset}

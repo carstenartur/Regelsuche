@@ -145,3 +145,17 @@ def test_refit_protocols_keep_new_inputs_separate_and_compare_the_same_folds():
     names, seeds, methods, budget, _ = PROTOCOLS["stable-panel"]
     assert names == compare.INPUTS and seeds == compare.SEEDS
     assert methods == ("robust/cv", STABLE, "sklearn_linear") and budget == 45
+
+
+def test_full_vineyard_keeps_fixture_order_and_excludes_all_seen_features(monkeypatch, tmp_path):
+    import repeats
+
+    x = np.array([[1., 2.], [1., 2.], [3., 4.], [5., 6.], [1., 2.]])
+    y = np.array([3., 9., 7., 11., 3.])
+    monkeypatch.setattr(repeats, "source", lambda *_: (x[[2, 0]], y[[2, 0]], ["a", "b"]))
+    job, target, indices = repeats.split_input("192_vineyard", x, y, ["a", "b"], 42, tmp_path)
+    assert indices["train"] == [2, 0] and indices["excluded"] == [1, 4]
+    assert indices["test"] == [3] and target.tolist() == [11.]
+    assert job == dict(x=[[3., 4.], [1., 2.]], y=[7., 3.], test_x=[[5., 6.]], seed=42)
+    y[3] = 100.
+    assert repeats.split_input("192_vineyard", x, y, ["a", "b"], 42, tmp_path)[0] == job
