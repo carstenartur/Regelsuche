@@ -4,9 +4,11 @@ import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
 import de.regelsuche.math.algorithms.scientific.RankedEquation;
 import java.io.BufferedReader;
 import java.io.DataInputStream;
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -15,18 +17,7 @@ public final class ErbenchRegressor {
     private ErbenchRegressor() {}
 
     public static void main(String[] args) throws Exception {
-        var options = switch (args[0]) {
-            case "baseline" -> EquationSearchOptions.broadSearch().withComposedCoordinateLaws();
-            case "multi", "observed" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs()
-                    .withExactObservedPolynomials().withExactMultivariatePolynomials();
-            case "rounded" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs()
-                    .withExactObservedPolynomials().withExactMultivariatePolynomials().withRoundedRationalLaws(1e-8);
-            case "exact" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs().withExactObservedPolynomials();
-            case "stable" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs().withExtrapolationSelection();
-            case "recombined" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs().withRecombinedResponses();
-            case "joint" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs();
-            default -> throw new IllegalArgumentException("unknown profile");
-        };
+        var options = options(args[0]);
         var input = new BufferedReader(new InputStreamReader(System.in));
         System.out.println("ERBENCH\tREADY");
         for (String line; (line = input.readLine()) != null;) {
@@ -46,15 +37,9 @@ public final class ErbenchRegressor {
                 String prediction = expression(selected);
                 if (args.length == 2) {
                     var path = Path.of(args[1]).resolve(Path.of(line).getFileName() + ".tsv");
-                    try (var rows = Files.newBufferedWriter(path, java.nio.charset.StandardCharsets.UTF_8,
-                            java.nio.file.StandardOpenOption.CREATE_NEW, java.nio.file.StandardOpenOption.WRITE)) {
-                        rows.write("family\texpression\n");
-                        for (var candidate : result.ranked()) {
-                            rows.write(candidate.model().family() + "\t" + expression(Optional.of(candidate)) + "\n");
-                        }
-                    }
+                    writePortfolio(path, args[0], result.ranked(), selected);
                 }
-                if (args[0].equals("stable")) {
+                if (args[0].equals("stable") || args[0].equals("expanded-stable")) {
                     // The competition requires a finite formula even if all screened alternatives fail.
                     String stable = result.extrapolationPrediction().isPresent()
                             ? expression(result.extrapolationPrediction()) : Double.toString(median(y));
@@ -72,9 +57,52 @@ public final class ErbenchRegressor {
                 } else {
                     System.out.println("ERBENCH\t" + prediction);
                 }
-            } catch (RuntimeException | java.io.IOException invalid) {
+            } catch (RuntimeException | IOException invalid) {
                 System.err.println(invalid);
                 System.out.println("ERBENCH\tFIT_ERROR");
+            }
+        }
+    }
+
+    private static EquationSearchOptions options(String profile) {
+        return switch (profile) {
+            case "baseline" -> EquationSearchOptions.broadSearch().withComposedCoordinateLaws();
+            case "multi", "observed" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs()
+                    .withExactObservedPolynomials().withExactMultivariatePolynomials();
+            case "rounded" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs()
+                    .withExactObservedPolynomials().withExactMultivariatePolynomials().withRoundedRationalLaws(1e-8);
+            case "exact" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs().withExactObservedPolynomials();
+            case "stable" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs().withExtrapolationSelection();
+            case "recombined" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs().withRecombinedResponses();
+            case "expanded", "expanded-stable", "projected", "decimal", "nested", "inner", "shared" -> {
+                var expanded = EquationSearchOptions.broadSearch().withJointCoordinatePairs()
+                        .withRecombinedResponses().withExpandedCoordinateLaws();
+                if (profile.equals("expanded")) yield expanded;
+                if (profile.equals("expanded-stable")) yield expanded.withExtrapolationSelection();
+                var projected = expanded.withProjectedCoordinateLaws();
+                if (profile.equals("projected")) yield projected;
+                var decimal = projected.withShortDecimalCoefficients();
+                if (profile.equals("decimal")) yield decimal;
+                var nested = decimal.withNestedCoordinateLaws();
+                if (profile.equals("nested")) yield nested;
+                var inner = nested.withInnerCoordinateCoefficients();
+                yield profile.equals("shared") ? inner.withSharedSubexpressions() : inner;
+            }
+            case "joint" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs();
+            default -> throw new IllegalArgumentException("unknown profile");
+        };
+    }
+
+    private static void writePortfolio(Path path, String profile, List<RankedEquation> ranked,
+                                       Optional<RankedEquation> selected) throws IOException {
+        try (var rows = Files.newBufferedWriter(path, java.nio.charset.StandardCharsets.UTF_8,
+                java.nio.file.StandardOpenOption.CREATE_NEW, java.nio.file.StandardOpenOption.WRITE)) {
+            boolean markChoice = List.of("recombined", "expanded", "projected", "decimal", "nested", "inner", "shared").contains(profile);
+            rows.write(markChoice ? "family\texpression\tselected\n" : "family\texpression\n");
+            for (var candidate : ranked) {
+                rows.write(candidate.model().family() + "\t" + expression(Optional.of(candidate)));
+                if (markChoice) rows.write(candidate == selected.orElse(null) ? "\t1" : "\t0");
+                rows.newLine();
             }
         }
     }

@@ -3,25 +3,33 @@ package de.regelsuche.math.algorithms.scientific;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.UnaryOperator;
 
 /** Bounded, data-independent grammar. Each entry is a real-valued expression on the fitting sample. */
 final class CoordinateDictionary {
+    enum Mode { GREEDY, JOINT, EXPANDED }
+    private static final List<UnaryOperator<ScientificFormula>> TRANSFORMS = List.of(
+            x -> ScientificFormula.literal(1).divide(x), x -> x.multiply(x), ScientificFormula::sqrt,
+            ScientificFormula::log, ScientificFormula::sin, ScientificFormula::cos,
+            ScientificFormula::exp, ScientificFormula::tanh, ScientificFormula::abs);
+
     record Column(ScientificFormula formula, double[] direction) {}
+    static final ScientificFormula UNIT_FACTOR = ScientificFormula.literal(1);
     private static final int MAX_COLUMNS = 768;
     private final List<Column> columns = new ArrayList<>();
     private final List<ScientificFormula> factors = new ArrayList<>();
     private final double[][] rows;
 
-    CoordinateDictionary(double[][] rows) {
-        this(rows, false);
-    }
-
-    CoordinateDictionary(double[][] rows, boolean nested) {
+    CoordinateDictionary(double[][] rows, Mode mode) {
         this.rows = rows;
         ScientificFormula[] inputs = new ScientificFormula[rows[0].length];
         Arrays.setAll(inputs, ScientificFormula::input);
+        if (mode == Mode.EXPANDED) {
+            expand(inputs);
+            return;
+        }
         var expressions = new ArrayList<ScientificFormula>();
-        factors.add(ScientificFormula.literal(1));
+        factors.add(UNIT_FACTOR);
         for (ScientificFormula input : inputs) {
             expressions.add(input);
             factors.add(input);
@@ -39,7 +47,7 @@ final class CoordinateDictionary {
             }
         }
         for (ScientificFormula expression : expressions) add(expression);
-        if (nested) {
+        if (mode == Mode.JOINT) {
             // Reuse the same inner coordinate in multiple positions, independently of its marginal score.
             for (ScientificFormula z : expressions.subList(0, Math.min(24, expressions.size()))) {
                 var square = z.multiply(z);
@@ -56,6 +64,64 @@ final class CoordinateDictionary {
                 add(op == ScientificFormula.Op.POWER ? expression.multiply(expression) : expression.unary(op));
             }
         }
+    }
+
+    /** Breadth first, across all axes before increasing expression depth. */
+    private void expand(ScientificFormula[] inputs) {
+        factors.add(UNIT_FACTOR);
+        for (var input : inputs) addFactor(input);
+        var unary = new ArrayList<ScientificFormula>();
+        var levels = new ArrayList<List<ScientificFormula>>();
+        for (var transform : TRANSFORMS) {
+            var level = new ArrayList<ScientificFormula>();
+            for (var input : inputs) {
+                var term = transform.apply(input);
+                if (addFactor(term)) level.add(term);
+            }
+            levels.add(level);
+            unary.addAll(level);
+        }
+        var arithmetic = new ArrayList<ScientificFormula>();
+        for (int i = 0; i < inputs.length; i++) {
+            for (int j = 0; j < i; j++) {
+                var a = inputs[j];
+                var b = inputs[i];
+                for (var term : List.of(a.add(b), a.subtract(b), a.multiply(b), a.divide(b), b.divide(a))) {
+                    if (addFactor(term)) arithmetic.add(term);
+                }
+            }
+        }
+        // Interleave the three production rules so that no one rule consumes the entire dictionary.
+        for (int i = 0; i < TRANSFORMS.size(); i++) {
+            var transform = TRANSFORMS.get(i);
+            for (var term : unary) addDistinct(transform.apply(term));
+            for (var term : levels.get(i)) {
+                for (var other : inputs) {
+                    addDistinct(term.multiply(other));
+                    addDistinct(term.divide(other));
+                    addDistinct(other.divide(term));
+                }
+            }
+            for (var term : arithmetic) addDistinct(transform.apply(term));
+            if (columns.size() == MAX_COLUMNS) return;
+        }
+    }
+
+    private boolean addFactor(ScientificFormula term) {
+        if (!addDistinct(term)) return false;
+        factors.add(term);
+        return true;
+    }
+
+    private boolean addDistinct(ScientificFormula term) {
+        if (columns.size() >= MAX_COLUMNS) return false;
+        double[] direction = values(term, rows);
+        if (direction == null || !unitDirection(direction)) return false;
+        for (var column : columns) {
+            if (Arrays.equals(column.direction(), direction)) return false;
+        }
+        columns.add(new Column(term, direction));
+        return true;
     }
 
     List<Column> columns() { return columns; }
