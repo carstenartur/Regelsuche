@@ -169,6 +169,16 @@ public final class ScientificEquationSearch {
         }
         var extra = coordinateAdditions(structures, fitX, fitY, validatedRational, acceptRational, diagnostics);
         var termination = EquationSearchDiagnostics.Termination.COMPLETED;
+        if (structures.contains(EquationSearchOptions.Structure.STABLE_FORMULA_CANDIDATES)) {
+            var stage = diagnostics.stage("stable_formula", 0);
+            var sources = new ArrayList<>(candidates);
+            sources.addAll(extra);
+            for (var ignored : sources) stage.proposed();
+            var stable = StableFormulaCandidates.fit(sources, fitX, fitY);
+            for (var ignored : stable) stage.accepted();
+            extra.addAll(stable);
+            stage.finish();
+        }
         if (!extra.isEmpty()) {
             var additions = rankWithDiagnostics(extra, x, y, folds, diagnostics, "additional_validation");
             var combined = new ArrayList<>(ranked);

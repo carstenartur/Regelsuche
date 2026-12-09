@@ -88,6 +88,17 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
 - [`SearchDiagnostics.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SearchDiagnostics.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SearchDiagnostics.java | final class SearchDiagnostics { -->
 
+## Stabile mathematische Darstellungen als zusätzliche Kandidaten
+
+- **Hypothese.** Ein mathematisch geeigneter Ausdruck kann wegen unnötiger Exponential- oder Quadrat-Zwischenwerte in `double` überlaufen. Eng begrenzte äquivalente Darstellungen können das vermeiden, ohne Polstellen und Vorzeichenbedingungen zu entfernen.
+- **Umsetzungsstand.** `withStableFormulaCandidates` ergänzt separat geprüfte Umformungen für Exponential-/Logarithmusketten und Quadratwurzeln. Der ursprüngliche Kandidat und der Vertrag vorbereiteter Auswertungspläne bleiben erhalten. Quelle und Ausgabe müssen die Grenzen des portablen Formeldecoders bestehen. Nicht abgesicherte umgebende Operationen werden konservativ übersprungen.
+- **Befund.** Kontrollen reproduzieren den Überlauf, negative Faktoren, Polstellen, Wurzelvorzeichen, unzulässige Zusammensetzungen, übergroße Formelbäume und subnormale Zielwerte. Die [Dokumentation](stable-formula-candidates/README.md) nennt die genaue Zulassung und ihre Grenzen. Die Auswirkung auf ERBench wird mit derselben eingefrorenen Auswahl und tatsächlich ausgeführten Java-Vorhersagen untersucht.
+- **Folgerung.** Numerische Stabilität ersetzt weder den Nachweis des Definitionsbereichs noch die externe Prüfung eines entdeckten Gesetzes. Die Alternative konkurriert in der normalen Validierung und bleibt zuschaltbar.
+
+- [`StableFormulaCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/StableFormulaCandidates.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/StableFormulaCandidates.java | final class StableFormulaCandidates { -->
+- [`StableFormulaCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/StableFormulaCandidatesTest.java#L18) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/StableFormulaCandidatesTest.java | class StableFormulaCandidatesTest { -->
+- [`StableFormulaDiscoveryTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/StableFormulaDiscoveryTest.java#L16) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/StableFormulaDiscoveryTest.java | class StableFormulaDiscoveryTest { -->
+
 ## Den zulässigen Fehler einfacherer Formeln begrenzen
 
 - **Hypothese.** Eine einzige große Abweichung kann den gepaarten Standardfehler so weit erhöhen, dass eine deutlich schlechtere, einfachere Formel den Erstplatzierten verdrängt.
