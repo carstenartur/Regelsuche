@@ -9,9 +9,9 @@
   <link rel="alternate" hreflang="de" href="index.html">
 </head>
 <body>
-  <header class="screen-only"><nav aria-label="Research notes"><a href="../">Research notes</a> · <a href="index.html" lang="de" hreflang="de">Deutsch</a> · <a href="thompson-order-v1.pdf">PDF of this version</a></nav></header>
+  <header class="screen-only"><nav aria-label="Research notes"><a href="../">Research notes</a> · <a href="index.html" lang="de" hreflang="de">Deutsch</a> · <a href="thompson-order-v2.pdf">PDF · version 2</a> · <a href="thompson-order-v1.pdf">Archive · version 1</a></nav></header>
   <main><article>
-    <p class="meta">Primachsenraum and Regelsuche · Research note for review · Version 1, 8 December 2026</p>
+    <p class="meta">Primachsenraum and Regelsuche · Research note for review · Version 2, 8 December 2026</p>
     <h1>Thompson’s root and the ranking of admissible offset sets</h1>
     <p>When two offset sets first differ, how far does this single offset determine the order of their weighted sums? For finite admissible sets the sharp threshold is a root described by Roger Thompson in 2012. In the window from 0 to 60 it accounts for the first <strong>102,293 of 364,545</strong> ranks by equilibrium exponent. Whether an admissible set meets this criterion depends only on its offsets through 34, however large the window.</p>
 
@@ -41,6 +41,22 @@
     <p><strong>Separation from the threshold.</strong> For <i>x</i> ≤ 0.74, the derivative of every mass is at most (1 + <i>x</i>²)/(1 − <i>x</i>²)² &lt; 8, by summing the derivatives over all even offsets. The two strict mass margins at <i>a</i> and the mean value theorem therefore exclude every equilibrium root from [<i>a</i> − 10⁻⁷, <i>a</i> + 10⁻⁷]. Sharpness in the theorem concerns the weight order of two sets at a given <i>x</i>.</p>
 
     <p>A second verifier considers all 2¹⁷ prefixes with offset zero fixed. Of the 2,482 admissible prefixes, 895 meet the criterion and 1,587 fail it. Only <i>Q</i> remains undecided by allowing the full geometric tail on even positions beyond 34. Excluding 36 and 38 settles it. <a href="verify_offset34.py">Independent verifier for the cutoff at 34</a>.</p>
+
+    <h2 class="page-break" id="queries">Which offsets must be queried?</h2>
+    <p>Suppose the input is an admissible set <i>H</i> containing zero. One query returns a single bit <i>z</i><sub><i>h</i></sub>, indicating whether <i>h</i> belongs to <i>H</i>. Deciding <i>x</i><sub><i>H</i></sub> ≤ <i>a</i> requires exactly <strong>twelve offsets if the queries are fixed in advance</strong>. If the choice of each query can depend on previous answers, <strong>eight are necessary and sufficient in the worst case</strong>.</p>
+    <p><strong>Five minimal patterns.</strong> The criterion holds exactly when <i>H</i> contains at least one of the following sets in full. The common anchor 0 is omitted from the list.</p>
+    <p><strong>{2}, &nbsp; {4, 6}, &nbsp; {4, 10, 12}, &nbsp; {4, 10, 16}, &nbsp; {4, 10, 18, 22, 24, 28, 30, 34}.</strong></p>
+    <p>The first difference in favour of <i>H</i> before the end of <i>P</i> can occur only at 2, 6, 12 or 16. The other candidates 8, 14, 20, 26 and 32 would already share the earlier offset 4 with <i>P</i>. Together with 0 and 4 they would occupy every residue modulo 3. Each of the four possible first differences, together with the preceding required offsets, gives one of the first four patterns. Equality through 34 gives the fifth, <i>P</i> with its anchor omitted. Conversely, each pattern suffices in any admissible superset. With the anchor restored, all five patterns are admissible, and none contains another. They are therefore exactly the inclusion-minimal positive inputs.</p>
+    <p><strong>Queries fixed in advance.</strong> The five patterns contain twelve distinct offsets in total. Each is indispensable. Choose a minimal positive pattern containing that offset, restore zero, and remove only the chosen offset. Both inputs are admissible and have opposite outcomes. Any fixed list must query the single bit in which they differ.</p>
+    <p><strong>Queries chosen adaptively.</strong> Read the table from top to bottom. Return the result on the first row whose condition holds. The symbols ∨ and ∧ mean “or” and “and”.</p>
+    <table><caption>Decision using at most eight membership queries</caption><thead><tr><th scope="col">Next condition</th><th scope="col">Result</th></tr></thead><tbody>
+      <tr><td>4 is absent</td><td><i>z</i><sub>2</sub></td></tr>
+      <tr><td>10 is absent</td><td><i>z</i><sub>6</sub></td></tr>
+      <tr><td>18 or 22 is absent</td><td><i>z</i><sub>6</sub> ∨ <i>z</i><sub>12</sub> ∨ <i>z</i><sub>16</sub></td></tr>
+      <tr><td>30 or 34 is absent</td><td><i>z</i><sub>12</sub></td></tr>
+      <tr><td>All offsets tested above are present</td><td><i>z</i><sub>24</sub> ∧ <i>z</i><sub>28</sub></td></tr>
+    </tbody></table>
+    <p>Presence of 4 rules out 2 modulo 3. The set {0, 4, 18, 22} occupies every residue modulo 5 except 1, ruling out 6 and 16. The set {0, 4, 10, 22, 30, 34} occupies every residue modulo 7 except 5, ruling out 12. These exclusions give the rows of the table from the five patterns. On input <i>P</i>, every procedure must query all eight positive offsets. If it skips one, removing that offset gives the same answers although the criterion now fails. <a href="verify_queries.py">Verifier for the patterns and the decision tree</a>.</p>
 
     <h2 class="page-break">The complete census through 60</h2>
     <table><caption>Exact initial ranks in the window [0, 60]</caption><thead><tr><th scope="col">Certificate</th><th scope="col">Last rank</th></tr></thead><tbody>
