@@ -1,14 +1,17 @@
 package de.regelsuche.sdk.discovery.cli;
 
+import de.regelsuche.math.algorithms.scientific.EquationModel;
 import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
 import de.regelsuche.math.algorithms.scientific.EquationSearchResult;
 import de.regelsuche.math.algorithms.scientific.RankedEquation;
+import de.regelsuche.math.algorithms.scientific.RepeatedEquationValidation;
 import de.regelsuche.sdk.discovery.RegelsucheDiscovery;
 import java.io.BufferedInputStream;
 import java.io.DataInputStream;
-import java.util.Arrays;
+import java.io.PrintStream;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.TreeMap;
 
 /** Fits one anonymous big-endian matrix from standard input with the public scientific SDK. */
 public final class EquationFitCli {
@@ -34,7 +37,11 @@ public final class EquationFitCli {
     }
 
     enum Selection {
-        PARSIMONIOUS, BEST, RELATIVE, EXTRAPOLATION, GUARDED, BOUNDED;
+        PARSIMONIOUS, BEST, RELATIVE, EXTRAPOLATION, GUARDED, BOUNDED, CV, CV_SYMBOLIC;
+
+        boolean crossValidated() {
+            return this == CV || this == CV_SYMBOLIC;
+        }
 
         Optional<RankedEquation> choose(EquationSearchResult result, double[][] x, double[] y) {
             return switch (this) {
@@ -43,14 +50,8 @@ public final class EquationFitCli {
                 case RELATIVE -> result.relativeErrorSelection();
                 case EXTRAPOLATION -> result.selectForExtrapolation(x, y);
                 case GUARDED -> guarded(result, x);
-                case BOUNDED -> {
-                    // Replay all training rows, including those outside the two validation folds.
-                    // This checks observed predictions only, not the intervals between them.
-                    var range = Arrays.stream(y).summaryStatistics();
-                    double span = range.getMax() - range.getMin();
-                    yield result.selectForDomain(x, Math.max(-Double.MAX_VALUE, range.getMin() - span),
-                            Math.min(Double.MAX_VALUE, range.getMax() + span));
-                }
+                case BOUNDED -> RepeatedEquationValidation.bounded(result, x, y);
+                case CV, CV_SYMBOLIC -> throw new IllegalStateException("Cross-validation requires fresh fold fits");
             };
         }
 
@@ -108,6 +109,9 @@ public final class EquationFitCli {
             if (rows < 8 || columns < 1) {
                 throw new IllegalArgumentException("Expected at least eight rows and one input column");
             }
+            if (settings.selection().crossValidated() && rows < 12) {
+                throw new IllegalArgumentException("Cross-validation requires at least twelve training rows");
+            }
             double[][] x = new double[rows][];
             double[] y = new double[rows];
             for (int i = 0; i < rows; i++) {
@@ -116,17 +120,41 @@ public final class EquationFitCli {
                 y[i] = input.readDouble();
             }
             if (input.read() != -1) throw new IllegalArgumentException("Unexpected trailing matrix data");
+            fit(settings, x, y, args.length > 0, System.out);
+        }
+    }
+
+    static void fit(Settings settings, double[][] x, double[] y, boolean diagnostics, PrintStream out) {
+        EquationModel model;
+        int rank;
+        int count;
+        if (settings.selection().crossValidated()) {
+            var validation = RepeatedEquationValidation.fit(x, y, settings.profile().options,
+                    settings.selection() == Selection.CV);
+            model = validation.model();
+            rank = validation.rank();
+            count = validation.candidates();
+            if (diagnostics) {
+                out.println("CV_WINNER\t" + validation.winner());
+                out.println("CV_PREDICTIONS\t" + validation.predictions());
+                new TreeMap<>(validation.mse()).forEach((rule, score) ->
+                        out.println("CV_MSE_" + rule + "\t" + score));
+            }
+        } else {
             var result = RegelsucheDiscovery.discoverEquationsWithOptions(x, y, settings.profile().options);
             var candidate = settings.selection().choose(result, x, y)
                     .orElseThrow(() -> new IllegalStateException("No validated equation for " + settings.selection()));
-            if (args.length > 0) {
-                System.out.println("PROFILE\t" + settings.profile().name().toLowerCase(Locale.ROOT));
-                System.out.println("SELECTION\t" + settings.selection().name().toLowerCase(Locale.ROOT));
-                System.out.println("CANDIDATES\t" + result.ranked().size());
-                System.out.println("FAMILY\t" + candidate.model().family());
-                System.out.println("RANK\t" + (result.ranked().indexOf(candidate) + 1));
-            }
-            System.out.println("FORMULA\t" + candidate.model().expression());
+            model = candidate.model();
+            rank = result.ranked().indexOf(candidate) + 1;
+            count = result.ranked().size();
         }
+        if (diagnostics) {
+            out.println("PROFILE\t" + settings.profile().name().toLowerCase(Locale.ROOT));
+            out.println("SELECTION\t" + settings.selection().name().toLowerCase(Locale.ROOT));
+            out.println("CANDIDATES\t" + count);
+            out.println("FAMILY\t" + model.family());
+            out.println("RANK\t" + rank);
+        }
+        out.println("FORMULA\t" + model.expression());
     }
 }

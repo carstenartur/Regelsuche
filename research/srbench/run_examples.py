@@ -16,6 +16,7 @@ def main():
         for name, method, params in (
             ("regelsuche", regressor, {}),
             ("regelsuche_robust_bounded", regressor, {"profile": "robust", "selection": "bounded"}),
+            ("regelsuche_robust_cv", regressor, {"profile": "robust", "selection": "cv"}),
             ("sklearn_linear", linear, {}),
         ):
             output = evaluate_model(

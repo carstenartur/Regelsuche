@@ -65,6 +65,9 @@ def fit(method, seed, budget, x, y, test_x, tmp):
         if hasattr(model, "raw_model_"):
             info.update(formula=model.raw_model_, candidates=model.candidate_count_,
                         rank=model.rank_, family=model.family_)
+            if hasattr(model, "cv_winner_"):
+                info.update(cv_winner=model.cv_winner_, cv_mse=model.cv_mse_,
+                            cv_predictions=model.cv_predictions_)
             if selection == "linear_guard":
                 # Explicit hybrid control. Decide only on training rows, inside the same budget.
                 pred = model.predict(x)

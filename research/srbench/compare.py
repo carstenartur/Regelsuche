@@ -20,7 +20,7 @@ import pandas as pd
 from sklearn.metrics import mean_absolute_error, r2_score
 from sklearn.model_selection import train_test_split
 
-from methods.regelsuche.regressor import PROFILES, SELECTIONS
+from methods.regelsuche.regressor import CV_SELECTIONS, PROFILES, SELECTIONS
 
 HERE = Path(__file__).resolve().parent
 CAVA_REV = "1a15b21e78b2b2ae45e5c45679f53d00452e4b16"
@@ -43,7 +43,8 @@ PRIMARY = "robust/bounded"
 REFERENCES = ("sklearn_linear", "sklearn_ridge", "sklearn_lasso", "sklearn_randomforest",
               "sklearn_adaboost", "sklearn_sgd", "sklearn_mlp", "pysr")
 METHODS = (tuple(f"{p}/parsimonious" for p in PROFILES)
-           + tuple(f"{p}/{s}" for p in ("joint", "robust") for s in SELECTIONS if s != "parsimonious")
+           + tuple(f"{p}/{s}" for p in ("joint", "robust") for s in SELECTIONS
+                   if s != "parsimonious" and s not in CV_SELECTIONS)
            + ("robust/linear_guard",) + REFERENCES)
 THREADS = ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS", "BLIS_NUM_THREADS",
            "NUMEXPR_NUM_THREADS", "JULIA_NUM_THREADS", "PYTHON_JULIACALL_THREADS")

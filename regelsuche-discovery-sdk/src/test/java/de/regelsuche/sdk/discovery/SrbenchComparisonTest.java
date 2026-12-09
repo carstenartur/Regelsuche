@@ -19,7 +19,11 @@ class SrbenchComparisonTest {
         var adapter = root.resolve("research/srbench");
         Files.copy(root.resolve("scripts/erbench/equations.py"), modules.resolve("regelsuche_srbench_equations.py"));
         var suite = System.getenv().getOrDefault("SRBENCH_SUITE", "full");
-        boolean repeat = suite.equals("vineyard") || suite.equals("pmlb90");
+        boolean repeat = switch (suite) {
+            case "vineyard", "pmlb90", "cv45", "cv-vineyard", "cv-pmlb90" -> true;
+            case "smoke", "full" -> false;
+            default -> throw new IllegalArgumentException("Unknown SRBENCH_SUITE " + suite);
+        };
         var defaultOutput = "target/srbench-" + (repeat ? suite : "comparison");
         var output = root.resolve(System.getProperty("srbench.output", defaultOutput));
         var python = System.getProperty("srbench.python", "python");
@@ -30,7 +34,7 @@ class SrbenchComparisonTest {
         env.put("PATH", Path.of(System.getProperty("java.home"), "bin") + File.pathSeparator + env.get("PATH"));
         if (!Boolean.getBoolean("srbench.auditOnly")) {
             var project = env.get("PYTHON_JULIAPKG_PROJECT");
-            if (project != null && (suite.equals("full") || suite.equals("pmlb90"))) {
+            if (project != null && (suite.equals("full") || suite.endsWith("pmlb90"))) {
                 assertEquals(-1L, Files.mismatch(adapter.resolve("julia/Manifest.toml"),
                         root.resolve(project).resolve("Manifest.toml")), "Unexpected Julia manifest");
             }

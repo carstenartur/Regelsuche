@@ -19,7 +19,22 @@ from sklearn.utils.validation import check_array, check_is_fitted, check_X_y
 
 PROFILES = ("joint", "recombined", "expanded", "projected", "decimal", "nested",
             "inner", "shared", "robust")
-SELECTIONS = ("parsimonious", "best", "relative", "extrapolation", "guarded", "bounded")
+CV_SELECTIONS = ("cv", "cv_symbolic")
+SELECTIONS = ("parsimonious", "best", "relative", "extrapolation", "guarded", "bounded") + CV_SELECTIONS
+
+
+def _cv_diagnostics(fields, selection, rows):
+    winner = fields.get("CV_WINNER")
+    predictions = int(fields.get("CV_PREDICTIONS", -1))
+    scores = {key.removeprefix("CV_MSE_"): float(value) for key, value in fields.items()
+              if key.startswith("CV_MSE_")}
+    eligible = {"parsimonious", "best", "relative", "bounded"}
+    if selection == "cv":
+        eligible.add("linear")
+    if (winner not in scores or not scores.keys() <= eligible or predictions != 2 * rows
+            or any(not math.isfinite(mse) or mse < 0 for mse in scores.values())):
+        raise ValueError("Inconsistent SDK cross-validation diagnostics")
+    return dict(cv_winner_=winner, cv_mse_=scores, cv_predictions_=predictions)
 
 
 def _columns(X):
@@ -41,6 +56,10 @@ class RegelsucheRegressor(RegressorMixin, BaseEstimator):
 
     def fit(self, X, y):
         start = time.monotonic()
+        # A failed refit must not expose the previous formula or selection evidence.
+        for key in ("raw_model_", "symbolic_model_", "candidate_count_", "rank_", "family_",
+                    "n_features_in_", "feature_names_in_", "cv_winner_", "cv_mse_", "cv_predictions_"):
+            self.__dict__.pop(key, None)
         if not math.isfinite(self.max_time) or self.max_time <= 0:
             raise ValueError("max_time must be positive and finite")
         if self.profile not in PROFILES:
@@ -52,6 +71,8 @@ class RegelsucheRegressor(RegressorMixin, BaseEstimator):
         rows, columns = data.shape
         if rows < 8:
             raise ValueError("The equation SDK requires at least eight training rows")
+        if self.selection in CV_SELECTIONS and rows < 12:
+            raise ValueError("Cross-validation requires at least twelve training rows")
         matrix = np.empty((rows, columns + 1), dtype=">f8")
         matrix[:, :-1], matrix[:, -1] = data, targets
         request = struct.pack(">ii", rows, columns) + matrix.tobytes()
@@ -88,22 +109,25 @@ class RegelsucheRegressor(RegressorMixin, BaseEstimator):
             raise ValueError("SDK did not confirm profile and selection. Rebuild the patched SDK.")
         if not fields.get("FORMULA") or not fields.get("FAMILY"):
             raise ValueError("Expected one validated SDK equation with family")
-        rank, count = int(fields["RANK"]), int(fields["CANDIDATES"])
-        if not 1 <= rank <= count:
+        cv = _cv_diagnostics(fields, self.selection, rows) if self.selection in CV_SELECTIONS else {}
+        rank, count = int(fields.get("RANK", -1)), int(fields.get("CANDIDATES", -1))
+        if cv.get("cv_winner_") == "linear":
+            if rank != 0 or count != 0:
+                raise ValueError("The linear reference has no symbolic SDK rank")
+        elif not 1 <= rank <= count:
             raise ValueError("Inconsistent SDK rank")
         raw = re.sub(r"\bx(\d+)\b", r"x_\1", fields["FORMULA"])
         symbolic = submission_expression(raw, columns)
         if time.monotonic() - start > self.max_time:
             raise TimeoutError("Regelsuche exceeded its fit budget")
+        self.__dict__.update(cv)
         self.candidate_count_ = count
         self.rank_ = rank
         self.family_ = fields["FAMILY"]
         self.raw_model_ = raw
         self.symbolic_model_ = symbolic
         self.n_features_in_ = columns
-        if names is None:
-            self.__dict__.pop("feature_names_in_", None)
-        else:
+        if names is not None:
             self.feature_names_in_ = np.asarray(names, dtype=object)
         return self
 

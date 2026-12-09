@@ -17,16 +17,26 @@ Bei wiederaufgenommenen Strategien bleiben frühere Befunde über ihre
 Versuchslinks auffindbar. Die [Pflegeanleitung](../documentation-conventions.md#codeverweise-im-strategien-index)
 erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
+## Wiederholte Kreuzvalidierung für die Gleichungssuche
+
+- **Hypothese.** Wiederholte interne Vorhersagen und eine konkurrierende lineare Regression verringern Fehler der Modellauswahl bei kleinen Stichproben.
+- **Umsetzungsstand.** Der Mathematikkern vergleicht vier symbolische Regeln mit optionaler linearer Regression in zwei dreifachen Kreuzvalidierungen. Die CLI und der CAVA-Adapter bieten `cv_symbolic` und `cv` an. Der [Maven-Vergleich](../../research/srbench/README.md#wiederholte-kreuzvalidierung) trennt beide Varianten.
+- **Befund.** Auf 20 zusätzlichen Vineyard-Aufteilungen steigt das mediane Test-R² von −0,3478 auf 0,5942. In 15 Fällen gewinnt intern die lineare Regression. Der schlechteste Wert bleibt −24,7846. Auf Shear Flow bleibt das R² bei 1,0000. Auf zwölf weiteren PMLB-Aufteilungen liegt die neue Auswahl neunmal gleichauf mit OLS und dreimal darunter. [Ergebnisse und Gegenbeispiel](../../research/srbench/CROSS_VALIDATION.md)
+- **Folgerung.** Beide Varianten bleiben optional. Die nach der Auswahl erneut angepasste Formel kann außerhalb des Trainingsbereichs stark abweichen.
+
+- [`RepeatedEquationValidation.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RepeatedEquationValidation.java#L16) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RepeatedEquationValidation.java | public final class RepeatedEquationValidation { -->
+- [`RepeatedEquationValidationTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RepeatedEquationValidationTest.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RepeatedEquationValidationTest.java | class RepeatedEquationValidationTest { -->
+
 ## CAVA SRBench mit getrennten Suchprofilen und Auswahlregeln
 
 - **Hypothese.** Zusätzliche Formeln und eine Prüfung aller Trainingsvorhersagen können instabile Modelle bei wenigen Validierungszeilen erkennen, ohne den nichtlinearen Shear-Flow-Fall zu verschlechtern.
-- **Umsetzungsstand.** Die SDK-CLI und der CAVA-Adapter trennen neun kumulative Profile von sechs Auswahlregeln. Der [Maven-Vergleich](../../research/srbench/README.md) prüft 28 Konfigurationen, darunter PySR und sieben scikit-learn-Verfahren.
+- **Umsetzungsstand.** Die Grundstudie trennt neun kumulative Profile von sechs Auswahlregeln. Der [Maven-Vergleich](../../research/srbench/README.md) prüft 28 Konfigurationen, darunter PySR und sieben scikit-learn-Verfahren.
 - **Befund.** Auf Vineyard mit Seed 42 steigt das Test-R² von −1,7384 auf 0,8084, bei Shear Flow von 0,9667 auf 1,0000. Bei 20 zusätzlichen Vineyard-Splits ist kein Unterschied zum Standard messbar. Auf zwölf PMLB-Splits gewinnt `robust/bounded` einmal gegen den Standard und verliert dreimal. [Messwerte, Gegenbeispiele und Vergleichsbedingungen](../../research/srbench/RESULTS.md)
-- **Folgerung.** Beide Erweiterungen bleiben optional. Kleine Trainingsmengen brauchen einen eigenen Vergleich mit wiederholter interner Validierung und einer linearen Referenz.
+- **Folgerung.** Beide Erweiterungen bleiben optional. Die Folgestudie oben untersucht kleine Trainingsmengen mit wiederholter interner Validierung und einer linearen Referenz.
 
-- [`EquationFitCli.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java#L18) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java | enum Profile { -->
-- [`EquationFitCliTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/cli/EquationFitCliTest.java#L19) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/cli/EquationFitCliTest.java | class EquationFitCliTest { -->
-- [`compare.py`](../../research/srbench/compare.py#L134) <!-- strategy-code: research/srbench/compare.py | def execute(output, suite, jobs): -->
+- [`EquationFitCli.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java#L21) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java | enum Profile { -->
+- [`EquationFitCliTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/cli/EquationFitCliTest.java#L22) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/cli/EquationFitCliTest.java | class EquationFitCliTest { -->
+- [`compare.py`](../../research/srbench/compare.py#L135) <!-- strategy-code: research/srbench/compare.py | def execute(output, suite, jobs): -->
 
 ## Zwei nichtlineare Teilformeln kombinieren und gemeinsam anpassen
 

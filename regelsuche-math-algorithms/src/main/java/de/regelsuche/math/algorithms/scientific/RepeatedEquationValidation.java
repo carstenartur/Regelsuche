@@ -1,0 +1,167 @@
+package de.regelsuche.math.algorithms.scientific;
+
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.LinkedHashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.SplittableRandom;
+import java.util.function.BiFunction;
+import java.util.stream.IntStream;
+
+/** Compares complete discovery and selection procedures on repeated, paired training splits. */
+public final class RepeatedEquationValidation {
+    private static final int FOLDS = 3;
+    private static final int REPEATS = 2;
+    private static final long SEED = 41_871L;
+
+    private RepeatedEquationValidation() { }
+
+    /** The count of held-out predictions is per eligible procedure. OLS has no SDK rank or candidate list. */
+    public record Result(EquationModel model, String winner, int rank, int candidates,
+                         Map<String, Double> mse, int predictions) {
+        public Result {
+            mse = Collections.unmodifiableMap(new LinkedHashMap<>(mse));
+        }
+    }
+
+    // Declaration order breaks ties. Prefer a checked expression when the symbolic scores coincide.
+    private enum Rule {
+        LINEAR, BOUNDED, PARSIMONIOUS, BEST, RELATIVE;
+
+        String label() { return name().toLowerCase(Locale.ROOT); }
+    }
+
+    /**
+     * Supply independent training rows only. Each of two shuffled three-fold partitions
+     * holds out every row once. A fold regenerates its entire candidate list, including its
+     * own internal validation, without those rows. Scores pool squared errors over rows.
+     * The selected procedure is applied afresh to the full training set. Any external
+     * priors or source models in the options must be independent of these observations.
+     */
+    public static Result fit(double[][] x, double[] y, EquationSearchOptions options, boolean includeLinear) {
+        Objects.requireNonNull(options, "options");
+        return fit(x, y, includeLinear, (a, b) -> ScientificEquationSearch.discoverWithOptions(a, b, options));
+    }
+
+    /** Replays all supplied training rows within one extra target span on either side. */
+    public static Optional<RankedEquation> bounded(EquationSearchResult result, double[][] x, double[] y) {
+        var range = Arrays.stream(y).summaryStatistics();
+        double span = range.getMax() - range.getMin();
+        return result.selectForDomain(x, Math.max(-Double.MAX_VALUE, range.getMin() - span),
+                Math.min(Double.MAX_VALUE, range.getMax() + span));
+    }
+
+    static Result fit(double[][] x, double[] y, boolean includeLinear,
+                      BiFunction<double[][], double[], EquationSearchResult> discover) {
+        if (x.length < 12 || x.length != y.length || x[0] == null || x[0].length == 0) {
+            throw new IllegalArgumentException("Expected at least twelve training rows with inputs and targets");
+        }
+        double magnitude = 0;
+        for (int i = 0; i < y.length; i++) {
+            if (x[i] == null || x[i].length != x[0].length || !Double.isFinite(y[i])
+                    || !Arrays.stream(x[i]).allMatch(Double::isFinite)) {
+                throw new IllegalArgumentException("Invalid training row " + i);
+            }
+            magnitude = Math.max(magnitude, Math.abs(y[i]));
+        }
+        var errors = new EnumMap<Rule, Double>(Rule.class);
+        for (var rule : Rule.values()) if (includeLinear || rule != Rule.LINEAR) errors.put(rule, 0.0);
+        var random = new SplittableRandom(SEED);
+        for (int repeat = 0; repeat < REPEATS; repeat++) {
+            int[] folds = partition(y.length, random);
+            for (int fold = 0; fold < FOLDS; fold++) {
+                int heldOut = fold;
+                int[] train = IntStream.range(0, y.length).filter(i -> folds[i] != heldOut).toArray();
+                double[][] a = Arrays.stream(train).mapToObj(i -> x[i].clone()).toArray(double[][]::new);
+                double[] b = Arrays.stream(train).mapToDouble(i -> y[i]).toArray();
+                var models = models(discover.apply(a, b), a, b, includeLinear);
+                // A missing model or a single nonfinite prediction disqualifies the whole rule.
+                errors.keySet().retainAll(models.keySet());
+                for (int i = 0; i < y.length; i++) {
+                    if (folds[i] != fold) continue;
+                    for (var entry : errors.entrySet()) {
+                        double residual = models.get(entry.getKey()).predict(x[i]) - y[i];
+                        entry.setValue(Math.hypot(entry.getValue(), residual));
+                    }
+                }
+            }
+        }
+        int predictions = Math.multiplyExact(y.length, REPEATS);
+        var full = discover.apply(x, y);
+        var refit = models(full, x, y, includeLinear);
+        var scores = new LinkedHashMap<String, Double>();
+        Rule winner = null;
+        double minimum = Double.POSITIVE_INFINITY;
+        double tolerance = 32 * Math.ulp(magnitude);
+        for (var rule : errors.keySet()) {
+            double rmse = errors.get(rule) / Math.sqrt(predictions);
+            double mse = rmse * rmse;
+            if (!Double.isFinite(mse) || !refit.containsKey(rule)) continue;
+            scores.put(rule.label(), mse);
+            // Treat errors within roundoff of zero as ties, retaining the actual MSE for reporting.
+            double score = Math.max(tolerance, rmse);
+            if (score < minimum) {
+                minimum = score;
+                winner = rule;
+            }
+        }
+        if (winner == null) throw new IllegalStateException("No validated equation for repeated validation");
+        var model = refit.get(winner);
+        int rank = 0;
+        int count = 0;
+        if (winner != Rule.LINEAR) {
+            count = full.ranked().size();
+            rank = 1 + IntStream.range(0, count).filter(i -> full.ranked().get(i).model() == model)
+                    .findFirst().orElseThrow();
+        }
+        return new Result(model, winner.label(), rank, count, scores, predictions);
+    }
+
+    private static int[] partition(int rows, SplittableRandom random) {
+        int[] folds = IntStream.range(0, rows).map(i -> i % FOLDS).toArray();
+        for (int i = rows - 1; i > 0; i--) {
+            int j = random.nextInt(i + 1);
+            int swap = folds[i];
+            folds[i] = folds[j];
+            folds[j] = swap;
+        }
+        return folds;
+    }
+
+    private static Map<Rule, EquationModel> models(EquationSearchResult result, double[][] x, double[] y,
+                                                    boolean includeLinear) {
+        var models = new EnumMap<Rule, EquationModel>(Rule.class);
+        if (includeLinear) linear(x, y).ifPresent(m -> models.put(Rule.LINEAR, m));
+        bounded(result, x, y).ifPresent(r -> models.put(Rule.BOUNDED, r.model()));
+        result.parsimonious().or(result::best).ifPresent(r -> models.put(Rule.PARSIMONIOUS, r.model()));
+        result.best().ifPresent(r -> models.put(Rule.BEST, r.model()));
+        result.relativeErrorSelection().ifPresent(r -> models.put(Rule.RELATIVE, r.model()));
+        return models;
+    }
+
+    private static Optional<EquationModel> linear(double[][] x, double[] y) {
+        int width = x[0].length;
+        double[][] columns = new double[width][y.length];
+        double[] means = new double[width];
+        for (int j = 0; j < width; j++) {
+            for (int i = 0; i < y.length; i++) columns[j][i] = x[i][j];
+            means[j] = Arrays.stream(columns[j]).average().orElseThrow();
+        }
+        double[] slopes = CenteredLeastSquares.solve(columns, y.clone());
+        double intercept = Arrays.stream(y).average().orElseThrow();
+        for (int j = 0; j < width; j++) intercept = Math.fma(-slopes[j], means[j], intercept);
+        if (!Double.isFinite(intercept)) return Optional.empty();
+        var formula = ScientificFormula.literal(intercept);
+        for (int j = 0; j < width; j++) {
+            if (slopes[j] != 0) {
+                formula = formula.add(ScientificFormula.literal(slopes[j]).multiply(ScientificFormula.input(j)));
+            }
+        }
+        return Optional.of(new EquationModel("linear", formula.expression(), formula.operationCount() + 1,
+                width + 1, formula));
+    }
+}

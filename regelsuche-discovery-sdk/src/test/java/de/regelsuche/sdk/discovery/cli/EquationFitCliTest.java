@@ -12,6 +12,9 @@ import de.regelsuche.math.algorithms.scientific.ScientificFormula;
 import de.regelsuche.sdk.discovery.cli.EquationFitCli.Profile;
 import de.regelsuche.sdk.discovery.cli.EquationFitCli.Selection;
 import de.regelsuche.sdk.discovery.cli.EquationFitCli.Settings;
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -34,6 +37,34 @@ class EquationFitCliTest {
                 .withProjectedCoordinateLaws().withShortDecimalCoefficients().withNestedCoordinateLaws()
                 .withInnerCoordinateCoefficients().withSharedSubexpressions().withRobustFitting(),
                 Profile.ROBUST.options);
+    }
+
+    @Test
+    void crossValidationReportsPooledErrorsAndKeepsTheOriginalWireFormatWithoutFlags() {
+        double[][] x = new double[15][1];
+        double[] y = new double[x.length];
+        for (int i = 0; i < x.length; i++) {
+            x[i][0] = i - 7;
+            y[i] = 3 + 2 * x[i][0];
+        }
+        var bytes = new ByteArrayOutputStream();
+        try (var out = new PrintStream(bytes, true, StandardCharsets.UTF_8)) {
+            EquationFitCli.fit(Settings.parse(), x, y, false, out);
+            var original = bytes.toString(StandardCharsets.UTF_8);
+            assertEquals(1L, original.lines().count());
+            assertTrue(original.startsWith("FORMULA\t"));
+            bytes.reset();
+            EquationFitCli.fit(Settings.parse("--selection", "cv"), x, y, true, out);
+        }
+        var lines = bytes.toString(StandardCharsets.UTF_8).lines().toList();
+        assertTrue(lines.contains("CV_WINNER\tlinear"));
+        assertTrue(lines.contains("CV_PREDICTIONS\t30"));
+        assertTrue(lines.contains("SELECTION\tcv"));
+        assertTrue(lines.contains("RANK\t0"));
+        assertTrue(lines.contains("CANDIDATES\t0"));
+        assertTrue(lines.stream().anyMatch(line -> line.startsWith("CV_MSE_linear\t")));
+        assertEquals(1L, lines.stream().filter(line -> line.startsWith("FORMULA\t")).count());
+        assertEquals(Selection.CV_SYMBOLIC, Settings.parse("--selection", "cv_symbolic").selection());
     }
 
     @Test

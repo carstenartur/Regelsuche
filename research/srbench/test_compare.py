@@ -85,3 +85,32 @@ def test_audit_rejects_missing_duplicate_and_falsified_measurements(tmp_path, mo
         validate(rows + rows[:1])
     with pytest.raises(ValueError, match="Wrong r2"):
         validate([dict(rows[0], r2=-3.)] + rows[1:])
+
+
+def test_cv_audit_uses_training_only_and_rejects_missing_or_ineligible_scores():
+    from audit import check_cv
+
+    y = np.arange(15.)
+    row = dict(method="robust/cv", family="linear", rank=0, candidates=0, cv_predictions=30,
+               cv_winner="linear", cv_mse={"linear": 1e-30, "bounded": 0.})
+    check_cv(row, y)
+    with pytest.raises(ValueError, match="Incomplete"):
+        check_cv(dict(row, cv_predictions=29), y)
+    with pytest.raises(ValueError, match="Winner"):
+        check_cv(dict(row, cv_mse={"bounded": 1., "linear": 2.}), y)
+    with pytest.raises(ValueError, match="Invalid CV scores"):
+        check_cv(dict(row, method="robust/cv_symbolic"), y)
+    with pytest.raises(ValueError, match="Invalid OLS rank"):
+        check_cv(dict(row, rank=1), y)
+
+
+def test_control_protocol_is_stable_and_cv_has_paired_linear_and_symbolic_arms():
+    from repeats import PROTOCOLS
+
+    assert len(compare.METHODS) == 28
+    assert all("/cv" not in name for name in compare.METHODS)
+    for suite in ("cv45", "cv-pmlb90", "cv-vineyard"):
+        _, _, methods, budget, _ = PROTOCOLS[suite]
+        assert {"robust/cv", "robust/cv_symbolic", "joint/cv", "sklearn_linear"} <= set(methods)
+        assert len(set(methods)) == len(methods)
+        assert budget == (90 if suite == "cv-pmlb90" else 45)

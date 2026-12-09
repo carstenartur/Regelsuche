@@ -73,3 +73,47 @@ def test_old_sdk_must_not_silently_run_default(monkeypatch):
         a, 0, stdout=b"FORMULA\tx0\n", stderr=b""))
     with pytest.raises(ValueError, match="did not confirm"):
         RegelsucheRegressor(profile="nested").fit(x, x[:, 0])
+
+
+def test_cv_clones_and_exports_the_linear_winner_without_stale_evidence():
+    from sklearn.exceptions import NotFittedError
+
+    x = pd.DataFrame({"position": np.arange(-8., 9.)})
+    y = 2 * x["position"] + 3
+    est = clone(RegelsucheRegressor(selection="cv")).fit(x, y)
+    assert est.cv_winner_ == "linear"
+    assert est.cv_mse_["linear"] < 1e-20
+    assert est.cv_predictions_ == 2 * len(y)
+    assert (est.rank_, est.candidate_count_) == (0, 0)
+    holdout = pd.DataFrame({"position": [-3.25, 4.5]})
+    np.testing.assert_allclose(est.predict(holdout), [-3.5, 12.0], atol=1e-10)
+    symbol = sp.Symbol("position")
+    formula = sp.sympify(model(est), locals={"position": symbol})
+    np.testing.assert_allclose(sp.lambdify(symbol, formula, "numpy")(holdout["position"]),
+                               est.predict(holdout))
+    est.set_params(selection="cv_symbolic").fit(x, y)
+    assert est.cv_winner_ in est.cv_mse_ and "linear" not in est.cv_mse_
+    assert 1 <= est.rank_ <= est.candidate_count_
+    est.set_params(selection="best").fit(x, y)
+    assert not any(hasattr(est, key) for key in ("cv_winner_", "cv_predictions_", "cv_mse_"))
+    with pytest.raises(ValueError, match="twelve"):
+        est.set_params(selection="cv").fit(x.iloc[:11], y.iloc[:11])
+    with pytest.raises(NotFittedError):
+        est.predict(holdout)
+
+
+@pytest.mark.parametrize("selection,winner,rank,count,predictions,mse", [
+    ("cv", "linear", 1, 1, 24, 0.), ("cv", "best", 0, 0, 24, 0.),
+    ("cv_symbolic", "linear", 0, 0, 24, 0.), ("cv", "linear", 0, 0, 23, 0.),
+    ("cv", "linear", 0, 0, 24, float("nan")),
+])
+def test_bad_cv_metadata_is_rejected(monkeypatch, selection, winner, rank, count, predictions, mse):
+    import subprocess
+    data = (f"PROFILE\tjoint\nSELECTION\t{selection}\nFAMILY\tfixture\nFORMULA\tx0\n"
+            f"RANK\t{rank}\nCANDIDATES\t{count}\nCV_WINNER\t{winner}\n"
+            f"CV_PREDICTIONS\t{predictions}\nCV_MSE_{winner}\t{mse}\n").encode()
+    monkeypatch.setattr(subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(
+        a, 0, stdout=data, stderr=b""))
+    x = np.arange(12.0).reshape(-1, 1)
+    with pytest.raises(ValueError):
+        RegelsucheRegressor(selection=selection).fit(x, x[:, 0])

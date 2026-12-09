@@ -11,7 +11,7 @@ from statistics import median
 import pandas as pd
 
 from compare import BASELINE, BUDGET, CAVA, DATA, METHODS, PRIMARY, SEEDS, score, source, split
-from repeats import PROTOCOLS
+from repeats import CV, PROTOCOLS
 
 EPS = 1e-9
 
@@ -19,6 +19,24 @@ EPS = 1e-9
 def check(condition, message):
     if not condition:
         raise ValueError(message)
+
+
+def check_cv(row, train_y):
+    """Check the fold coverage and selection decision independently of the test scores."""
+    scores, chosen = row["cv_mse"], row["cv_winner"]
+    order = ("linear", "bounded", "parsimonious", "best", "relative")
+    if row["method"].endswith("/cv_symbolic"):
+        order = order[1:]
+    check(row["cv_predictions"] == 2 * len(train_y), "Incomplete CV predictions")
+    check(chosen in scores and scores.keys() <= set(order)
+          and all(math.isfinite(e) and e >= 0 for e in scores.values()), "Invalid CV scores")
+    floor = 32 * math.ulp(max(abs(value) for value in train_y))
+    winner = min((m for m in order if m in scores), key=lambda m: max(floor, math.sqrt(scores[m])))
+    check(chosen == winner, "Winner inconsistent with CV losses")
+    if chosen == "linear":
+        check(row["rank"] == row["candidates"] == 0 and row["family"] == "linear", "Invalid OLS rank")
+    else:
+        check(1 <= row["rank"] <= row["candidates"], "Invalid symbolic rank")
 
 
 def validate(output, cache):
@@ -31,14 +49,17 @@ def validate(output, cache):
     }[spec["suite"]]
     check(spec["budget_s"] == budget and spec["sha256"] == names, "Changed budget or inputs")
     check(spec["methods"] == list(methods) and spec["seeds"] == list(seeds), "Changed protocol")
+    if spec["suite"].startswith("cv"):
+        check(spec["inner"] == dict(folds=3, repeats=2, seed=41871, loss="pooled_mse"), "Changed CV settings")
     expected = set(itertools.product(names, seeds, methods))
-    truth = {}
+    truth, training = {}, {}
     for name in names:
         x, y, columns = source(name, cache)
         for seed in seeds:
             _, target, indices = split(x, y, seed)
             check(dict(indices, columns=columns) == spec["splits"][f"{name}/{seed}"], "Changed split")
             truth[name, seed] = target
+            training[name, seed] = y[indices["train"]]
     for row in rows:
         key = row["dataset"], row["seed"], row["method"]
         check(key in expected, f"Duplicate or unexpected result {key}")
@@ -46,6 +67,8 @@ def validate(output, cache):
         check(row["cpu"] in spec["cpus"], "Unregistered CPU")
         if row["status"] == "ok":
             check(0 < row["wall_s"] <= budget, f"Over budget {key}")
+            if key[2] in CV:
+                check_cv(row, training[key[:2]])
             computed = score(dict(status="ok", prediction=row["prediction"]), truth[key[:2]])
             for metric in ("r2", "mae"):
                 check(math.isclose(computed[metric], row[metric], rel_tol=1e-12, abs_tol=1e-12),
@@ -64,9 +87,11 @@ def summarize(rows, output):
     groups = {"CAVA": CAVA, "PMLB": DATA.keys() - CAVA.keys(), "all": DATA}
     for scope, names in groups.items():
         subset = [r for r in rows if r["dataset"] in names]
-        for method in sorted({r["method"] for r in subset}):
+        methods = {r["method"] for r in subset}
+        references = [m for m in (BASELINE, PRIMARY, *CV) if m in methods]
+        for method in sorted(methods):
             runs = [r for r in subset if r["method"] == method]
-            for other in (BASELINE, PRIMARY):
+            for other in references:
                 delta = []
                 for r in runs:
                     ref = values[r["dataset"], r["seed"], other]

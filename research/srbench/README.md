@@ -5,6 +5,8 @@ Die Python-Seite prüft, ob die CLI das angeforderte Profil und die Auswahl
 bestätigt hat. Sie wertet die zurückgegebene Formel in Originaleinheiten aus.
 Die [Ergebnisse](RESULTS.md) trennen den bekannten Qualifikationsfall, vier
 weitere PMLB-Datensätze und den ergänzenden Test mit 20 Vineyard-Aufteilungen.
+Die [Folgestudie zur Kreuzvalidierung](CROSS_VALIDATION.md) vergleicht dieselben
+Aufteilungen mit und ohne konkurrierende lineare Regression.
 
 ## Lokal mit Maven starten
 
@@ -77,6 +79,31 @@ mvn -B -ntp -pl regelsuche-discovery-sdk -am -Psrbench \
   -Dsrbench.output=target/srbench-comparison test
 ```
 
+## Wiederholte Kreuzvalidierung
+
+Für die drei zusätzlichen Läufe gelten dieselben Voraussetzungen wie oben.
+Nur der dritte benötigt PySR. Jeder Lauf nutzt bis zu drei CPU-Kerne für
+getrennte Aufteilungen und höchstens einen Kern je Verfahren. Alle sechs
+inneren Fits und die Neuanpassung teilen sich eine einzige Zeitgrenze.
+
+```bash
+for suite in cv45 cv-vineyard cv-pmlb90; do
+  SRBENCH_SUITE="$suite" mvn -B -ntp -pl regelsuche-discovery-sdk -am \
+    -Psrbench -Dtest=SrbenchComparisonTest,RepeatedEquationValidationTest,EquationFitCliTest test || exit 1
+done
+```
+
+| Lauf | Äußere Aufteilungen | Verfahren | Limit je Versuch |
+| --- | ---: | ---: | ---: |
+| `cv45` | 6 Datensätze × 3 Seeds | 6 | 45 s |
+| `cv-vineyard` | Vineyard, Seeds 0 bis 19 | 8 | 45 s |
+| `cv-pmlb90` | 4 PMLB-Datensätze × 3 Seeds | 7 einschließlich PySR | 90 s |
+
+Die Ausgaben stehen in `target/srbench-<suite>`. Das Manifest fixiert auch
+die innere Teilung. Der Audit prüft die Anzahl zurückgehaltener Vorhersagen,
+die protokollierten Fehler und die Wahl des Gewinners. Der bisherige
+Hauptlauf mit 28 Verfahren bleibt als getrennte Kontrollmessung erhalten.
+
 ## Konfiguration im Adapter
 
 ```python
@@ -113,6 +140,14 @@ auch wenn mehrere dieselbe Formel darstellen.
 | extrapolation | SDK-Heuristik für einen unbekannten äußeren Bereich |
 | guarded | Intervallprüfung im Trainingsquader, je Seite um eine halbe Spannweite erweitert |
 | bounded | Alle beobachteten Eingaben erneut auswerten, Zielbereich je Seite um eine Zielspannweite erweitern |
+| cv_symbolic | Zwei dreifache Kreuzvalidierungen über bounded, parsimonious, best und relative |
+| cv | Dieselbe Auswahl mit zusätzlicher linearer Regression samt Achsenabschnitt |
+
+Bei `cv` und `cv_symbolic` sind mindestens zwölf Trainingszeilen nötig.
+`cv_winner_`, `cv_mse_` und `cv_predictions_` nennen die gewählte Regel,
+den mittleren quadratischen Fehler je zulässiger Regel und die Zahl der
+Prüfvorhersagen je Regel. Ein linearer Gewinner hat Familie `linear` und
+Rang sowie Kandidatenzahl null. Ein neuer Fit löscht die alten Diagnosen.
 
 `guarded` und `bounded` prüfen bis zu 32 verschiedene validierte Ausdrücke.
 Sie können sich enthalten. Die Intervallprüfung braucht eine maschinenlesbare
@@ -169,7 +204,7 @@ bash research/srbench/verify.sh
 Das Skript prüft das Methodenlayout, baut den aktuellen lokalen Quellstand
 einschließlich nicht eingecheckter Änderungen, startet die Adaptertests und
 die beiden Upstream-Testmodule. Anschließend führt es den Originalauswerter
-mit Seed 42 für den bisherigen Standard, `robust/bounded` und die lineare
+mit Seed 42 für den bisherigen Standard, `robust/bounded`, `robust/cv` und die lineare
 Referenz auf beiden Fixtures aus. Die JSON-Dateien liegen in
 `target/srbench` oder in `SRBENCH_RESULTS`. Der CAVA-Auswerter hat eine
 eigene Frist mit Kulanzzeit. Die strikte gemeinsame Frist gilt im obigen
@@ -182,7 +217,8 @@ kopieren. In der aktiven Umgebung `REGELSUCHE_SOURCE` auf den absoluten Pfad
 zum gepatchten Checkout setzen. Nach Veröffentlichung kann stattdessen
 `REGELSUCHE_REVISION` den vollständigen 40-stelligen Commit angeben, optional
 mit `REGELSUCHE_REPOSITORY`. Ein kopierter Adapter ohne Quellangabe bricht ab.
-Der alte, fest verdrahtete Commit enthielt die neuen Optionen nicht.
+Die Installation prüft, dass die SDK-Quelle die neuen Suchprofile und
+die wiederholte Validierung unterstützt.
 
 Die [ursprüngliche Qualifikation](https://github.com/carstenartur/Regelsuche/pull/1575)
 verwendete das SDK bei `baea77640bc16cffa9809b93668ac769f0098efa`.
