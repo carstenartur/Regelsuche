@@ -324,10 +324,15 @@ availability is an oracle diagnosis computed after freezing and never a selectio
 rule. Missing native predictors, failed fits or scorer problems make the relevant
 comparison incomplete; a report must not conceal them as ordinary mathematical misses.
 
-The Java per-candidate `scaled_rmse` field is auxiliary: an extreme training spread
-can overflow its binary64 scale. The canonical selected RMSE and extreme flag are
-recomputed from saved vectors with the corrected Python scale calculation. Candidate
-availability uses its separate pointwise success and nonfinite checks. A complete
+The Java per-candidate `scaled_rmse` field is auxiliary. In the retained source
+revision `190a0c4188114096bb4aae37783d9d2a66f3b149`, an extreme finite training spread
+can overflow its binary64 scale and incorrectly produce zero error. Subsequent
+native replay code uses a half-magnitude representation only when the scale would
+overflow; ordinary finite-scale arithmetic is unchanged. Nonfinite training
+responses are rejected. This correction applies to newly frozen executions, not to
+the retained archives, manifests or results. The canonical selected RMSE and extreme
+flag are recomputed from saved vectors with the corrected Python scale calculation.
+Candidate availability uses its separate pointwise success and nonfinite checks. A complete
 availability row for a failed fit must still be read with its fit status; an empty
 portfolio cannot establish successful execution. Work counters for a failed process
 can be partial, and its retained logs are the evidence for that limitation.
