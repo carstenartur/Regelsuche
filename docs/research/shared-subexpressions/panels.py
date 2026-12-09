@@ -1,5 +1,6 @@
 """Assemble the prespecified public ERBench panels from disjoint runs of prepare.py."""
 import argparse
+import csv
 import hashlib
 import json
 from pathlib import Path
@@ -28,6 +29,16 @@ def scoring(root):
     # No scoring directory or manifest is read before both arms of both panels are frozen.
     for panel in SEGMENTS:
         work = root / str(panel)
+        files = {line.split("  ", 1)[1] for line in (work / "frozen.sha256").read_text().splitlines()}
+        ids = {path.stem for path in (work / "panel/train").glob("*.bin")}
+        for arm in ("inner", "shared"):
+            with (work / f"{arm}.tsv").open() as stream:
+                fits = list(csv.DictReader(stream, delimiter="\t"))
+            if len(fits) != 96 or {row["id"] for row in fits} != ids or len(ids) != 96:
+                raise ValueError(f"{panel}/{arm} has missing or duplicate predictions")
+            required = {f"{arm}-portfolio/{r['id']}.bin.tsv" for r in fits if r["status"] == "ok"}
+            if f"{arm}.tsv" not in files or not required <= files:
+                raise ValueError(f"{panel}/{arm} has an incomplete freeze manifest")
         subprocess.run(["sha256sum", "--quiet", "-c", "frozen.sha256"], cwd=work, check=True)
     for panel, parts in SEGMENTS.items():
         work = root / str(panel)

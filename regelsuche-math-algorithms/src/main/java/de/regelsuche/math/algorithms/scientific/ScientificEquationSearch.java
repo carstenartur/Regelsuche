@@ -209,6 +209,9 @@ public final class ScientificEquationSearch {
         if (structures.contains(EquationSearchOptions.Structure.INNER_COORDINATE_COEFFICIENTS)) {
             extra.addAll(InnerCoordinateSearch.fit(x, y));
         }
+        if (structures.contains(EquationSearchOptions.Structure.SHARED_SUBEXPRESSIONS)) {
+            extra.addAll(SharedCoordinateSearch.fit(x, y));
+        }
         return extra;
     }
 

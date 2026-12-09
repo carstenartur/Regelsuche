@@ -148,11 +148,12 @@ def main():
     parser.add_argument("work", type=Path)
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--retrospective", action="store_true", help="replay the eight earlier development families")
-    parser.add_argument("--comparison", choices=("expanded", "projected", "nested", "inner"), default="expanded")
+    parser.add_argument("--comparison", choices=("expanded", "projected", "nested", "inner", "shared"), default="expanded")
     args = parser.parse_args()
     arms = {"expanded": ("recombined", "expanded"), "projected": ("expanded", "projected"),
-            "nested": ("projected", "decimal", "nested"), "inner": ("nested", "inner")}[args.comparison]
-    size = 8 if args.retrospective else 64
+            "nested": ("projected", "decimal", "nested"), "inner": ("nested", "inner"),
+            "shared": ("inner", "shared")}[args.comparison]
+    size = 8 if args.retrospective else (48 if args.comparison == "shared" else 64)
     fits = {arm: frozen(args.work, arm) for arm in arms}
     manifest = json.loads((args.work / "panel" / "scoring" / "manifest.json").read_text())
     pairs = Counter((entry["family"], entry["seed"]) for entry in manifest.values())

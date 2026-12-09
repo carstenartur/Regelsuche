@@ -33,7 +33,7 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
     }
 
     /** Additional multivariable structures explored on the same fitting fold as the other candidates. */
-    public enum Structure { COUPLED_TERMS, IMPLICIT_POWER_RELATIONS, FACTORED_RESPONSES, SIMPLE_EXPONENTS, JOINT_FREQUENCIES, CONDITION_FREQUENCY_LAWS, SIMPLE_CONSTANTS, NESTED_ARGUMENTS, RESIDUAL_REFINEMENT, MODULATED_HARMONICS, COMPOSED_COORDINATE_LAWS, JOINT_COORDINATE_PAIRS, EXACT_OBSERVED_POLYNOMIALS, EXACT_MULTIVARIATE_POLYNOMIALS, EXTRAPOLATION_SELECTION, RECOMBINED_RESPONSES, EXPANDED_COORDINATE_LAWS, PROJECTED_COORDINATE_LAWS, SHORT_DECIMAL_COEFFICIENTS, NESTED_COORDINATE_LAWS, INNER_COORDINATE_COEFFICIENTS }
+    public enum Structure { COUPLED_TERMS, IMPLICIT_POWER_RELATIONS, FACTORED_RESPONSES, SIMPLE_EXPONENTS, JOINT_FREQUENCIES, CONDITION_FREQUENCY_LAWS, SIMPLE_CONSTANTS, NESTED_ARGUMENTS, RESIDUAL_REFINEMENT, MODULATED_HARMONICS, COMPOSED_COORDINATE_LAWS, JOINT_COORDINATE_PAIRS, EXACT_OBSERVED_POLYNOMIALS, EXACT_MULTIVARIATE_POLYNOMIALS, EXTRAPOLATION_SELECTION, RECOMBINED_RESPONSES, EXPANDED_COORDINATE_LAWS, PROJECTED_COORDINATE_LAWS, SHORT_DECIMAL_COEFFICIENTS, NESTED_COORDINATE_LAWS, INNER_COORDINATE_COEFFICIENTS, SHARED_SUBEXPRESSIONS }
 
     public EquationSearchOptions(boolean outputPowers, boolean separableConstraints,
                                  Optional<EquationSearchResult> prior, Optional<ForwardSearch> forwardSearch,
@@ -170,6 +170,11 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
     /** Estimates coefficients inside composite arguments using only the fitting fold. */
     public EquationSearchOptions withInnerCoordinateCoefficients() {
         return withStructure(Structure.INNER_COORDINATE_COEFFICIENTS);
+    }
+
+    /** Searches for formulas that reuse a common subexpression across several terms. */
+    public EquationSearchOptions withSharedSubexpressions() {
+        return withStructure(Structure.SHARED_SUBEXPRESSIONS);
     }
 
     /** Interpolates bounded univariate polynomials from exact observations and checks both existing holdouts. */

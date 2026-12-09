@@ -45,6 +45,30 @@ final class ProjectedCoordinateSearch {
         return List.copyOf(search.laws.values());
     }
 
+    /** Refit a screened support with unit denominator intercept on the entire fitting fold. */
+    static EquationModel fitShared(double[][] x, double[] y, List<ScientificFormula> plain,
+                                   List<ScientificFormula> denominator) {
+        var search = new ProjectedCoordinateSearch(x, y, "shared_coordinate");
+        search.add(literal(1));
+        // The probe already established independence. Keep both extras even when
+        // the general dictionary's n/3 admission limit would discard the last one.
+        for (var term : plain) {
+            var values = CoordinateDictionary.values(term, x);
+            if (values == null) return null;
+            search.base.add(new Term(term, values, false));
+        }
+        for (var term : denominator) {
+            var values = CoordinateDictionary.values(term, x);
+            if (values == null) return null;
+            var product = new Term(term, values, false).timesResponse(y);
+            if (!Double.isFinite(magnitude(product.values()))) return null;
+            search.base.add(product);
+        }
+        var target = search.base.getFirst().timesResponse(y);
+        if (!search.refit(target, search.base)) return null;
+        return search.laws.values().iterator().next();
+    }
+
     /** Screen a sparse inner sum against one shared factor, reusing the rank-revealing fit. */
     static List<EquationModel> fitInnerFactors(double[][] x, double[] y, List<ScientificFormula> factors) {
         var search = new ProjectedCoordinateSearch(x, y, "inner_factor");
@@ -181,6 +205,10 @@ final class ProjectedCoordinateSearch {
 
     /** Two passes of modified Gram-Schmidt reduce cancellation on narrow measurement intervals. */
     private double project(double[] column) {
+        return project(column, directions);
+    }
+
+    static double project(double[] column, List<double[]> directions) {
         for (int pass = 0; pass < 2; pass++) {
             for (var q : directions) {
                 double coefficient = dot(q, column);

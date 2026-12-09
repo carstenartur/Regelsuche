@@ -34,7 +34,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("work", type=Path)
-    parser.add_argument("--comparison", choices=("expanded", "projected", "nested", "inner"), default="expanded")
+    parser.add_argument("--comparison", choices=("expanded", "projected", "nested", "inner", "shared"), default="expanded")
     args = parser.parse_args()
     upstream(args.source)
     from metrics import recovery
@@ -43,7 +43,8 @@ def main():
     work = args.work
     manifest = json.loads((work / "panel/scoring/manifest.json").read_text())
     audited = {"expanded": ("recombined", "expanded"), "projected": ("expanded", "projected"),
-               "nested": ("projected", "decimal", "nested"), "inner": ("nested", "inner")}[args.comparison]
+               "nested": ("projected", "decimal", "nested"), "inner": ("nested", "inner"),
+               "shared": ("inner", "shared")}[args.comparison]
     arms = ("joint", *audited, "expanded-stable") if args.comparison == "expanded" else audited
     fits = {}
     for arm in arms:

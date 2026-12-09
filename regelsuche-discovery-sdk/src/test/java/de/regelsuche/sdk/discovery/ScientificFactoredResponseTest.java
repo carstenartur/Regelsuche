@@ -103,6 +103,35 @@ class ScientificFactoredResponseTest {
     }
 
     @Test
+    void discoveredSharedArgumentUsesFewerOperationsAndPreservesEveryPredictionBit() {
+        var random = new SplittableRandom(10313);
+        var x = new double[160][2];
+        var y = new double[x.length];
+        for (int i = 0; i < x.length; i++) {
+            x[i][0] = random.nextDouble(.6, 2.6);
+            x[i][1] = random.nextDouble(.6, 2.6);
+            double z = x[i][0] + Math.sin(x[i][1]);
+            y[i] = 1.35 * z + .83 * Math.log(z) - .44;
+        }
+        var standard = EquationSearchOptions.standard();
+        assertFalse(standard.structures().contains(EquationSearchOptions.Structure.SHARED_SUBEXPRESSIONS));
+        var result = RegelsucheDiscovery.discoverEquationsWithOptions(x, y, standard.withSharedSubexpressions());
+        var model = result.ranked().stream().map(r -> r.model())
+                .filter(m -> m.family().equals("shared_coordinate")).findFirst().orElseThrow();
+        var plan = RegelsucheDiscovery.prepareEquation(model);
+        assertEquals(PreparedEquation.Representation.SHARED_PLAN, plan.representation(), model::expression);
+        assertTrue(plan.selectedOperations().orElseThrow() < plan.sourceOperations().orElseThrow());
+        var evaluate = plan.newEvaluator();
+        for (int i = 0; i < 64; i++) {
+            double[] next = {random.nextDouble(3, 5), random.nextDouble(.1, .5)};
+            double z = next[0] + Math.sin(next[1]);
+            double prediction = evaluate.applyAsDouble(next);
+            assertEquals(1.35 * z + .83 * Math.log(z) - .44, prediction, 1e-9);
+            assertEquals(Double.doubleToRawLongBits(model.predict(next)), Double.doubleToRawLongBits(prediction));
+        }
+    }
+
+    @Test
     void addedStructuresAreImmutableAndCompositionPreservesOptions() {
         var structures = EnumSet.of(EquationSearchOptions.Structure.COUPLED_TERMS);
         var initial = new EquationSearchOptions(false, false, Optional.empty(), Optional.empty(),
@@ -119,7 +148,8 @@ class ScientificFactoredResponseTest {
         assertEquals(allStructures, options.withJointCoordinatePairs().withExactObservedPolynomials()
                 .withExactMultivariatePolynomials().withRecombinedResponses().withExtrapolationSelection()
                 .withExpandedCoordinateLaws().withProjectedCoordinateLaws()
-                .withShortDecimalCoefficients().withNestedCoordinateLaws().withInnerCoordinateCoefficients().structures());
+                .withShortDecimalCoefficients().withNestedCoordinateLaws().withInnerCoordinateCoefficients()
+                .withSharedSubexpressions().structures());
         assertTrue(options.signalDiagnostics() && options.dynamicSignalDiagnostics() && options.outputPowers());
         assertTrue(EquationSearchOptions.standard().structures().isEmpty());
         var broad = EquationSearchOptions.broadSearch();
@@ -131,12 +161,16 @@ class ScientificFactoredResponseTest {
         assertFalse(broad.structures().contains(EquationSearchOptions.Structure.SHORT_DECIMAL_COEFFICIENTS));
         assertFalse(broad.structures().contains(EquationSearchOptions.Structure.NESTED_COORDINATE_LAWS));
         assertFalse(broad.structures().contains(EquationSearchOptions.Structure.INNER_COORDINATE_COEFFICIENTS));
+        assertFalse(broad.structures().contains(EquationSearchOptions.Structure.SHARED_SUBEXPRESSIONS));
+        assertEquals(Set.of(EquationSearchOptions.Structure.SHARED_SUBEXPRESSIONS),
+                EquationSearchOptions.standard().withSharedSubexpressions().structures());
         assertEquals(Set.of(EquationSearchOptions.Structure.INNER_COORDINATE_COEFFICIENTS),
                 EquationSearchOptions.standard().withInnerCoordinateCoefficients().structures());
         assertEquals(options.structures(), broad.withComposedCoordinateLaws().structures());
         assertEquals(allStructures, broad.withJointCoordinatePairs().withExactObservedPolynomials()
                 .withExactMultivariatePolynomials().withRecombinedResponses().withExtrapolationSelection()
                 .withExpandedCoordinateLaws().withProjectedCoordinateLaws()
-                .withShortDecimalCoefficients().withNestedCoordinateLaws().withInnerCoordinateCoefficients().structures());
+                .withShortDecimalCoefficients().withNestedCoordinateLaws().withInnerCoordinateCoefficients()
+                .withSharedSubexpressions().structures());
     }
 }
