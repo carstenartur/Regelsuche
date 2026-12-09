@@ -8,7 +8,9 @@ from pathlib import Path
 import runpy
 import subprocess
 import sys
+import traceback
 
+from evidence import audit, freeze, sha256
 from run import topology
 
 
@@ -16,7 +18,8 @@ UPSTREAM = "33b7fa9df96de9c35744efd181ca7e5a8dd60ad5"
 PUBLIC_WORLDS = ("gravity", "yukawa", "hubble", "ether", "oscillator", "circle", "extra_dimensions",
                  "fractional", "dark_matter", "three_species", "coulomb_easy")
 COLUMNS = ("world", "seed", "policy", "budget", "noise_std", "status", "spent", "held_out_cases",
-           "mean_particle_mse", "normalized_mse", "law_sha256", "explanation_sha256")
+           "mean_particle_mse", "normalized_mse", "law_sha256", "explanation_sha256", "tape_sha256",
+           "error_type", "error_sha256")
 
 
 def trial(name, seed, policy, budget, world_variance, output):
@@ -40,6 +43,7 @@ def trial(name, seed, policy, budget, world_variance, output):
         prefix.with_suffix(suffix).write_bytes(written)
         row[column] = hashlib.sha256(written).hexdigest()
     prefix.with_suffix(".json").write_text(json.dumps(tape, allow_nan=False) + "\n", encoding="utf-8")
+    row["tape_sha256"] = sha256(prefix.with_suffix(".json"))
     # Only the grading side knows the world name. Mirror ScienceAgent/run_discovery.py dispatch.
     evaluator = {"dark_matter": DarkMatterEvaluator, "three_species": ThreeSpeciesEvaluator}.get(name, Evaluator)
     result = evaluator(world["executor"]).evaluate(source, verbose=False)
@@ -48,6 +52,20 @@ def trial(name, seed, policy, budget, world_variance, output):
     if not math.isfinite(error):
         return dict(row, status="nonfinite-evaluation")
     return dict(row, status="scored", mean_particle_mse=error, normalized_mse=error / world_variance)
+
+
+def recorded_trial(name, seed, policy, budget, world_variance, output):
+    """Keep a failed run in the declared denominator and preserve its diagnostic separately."""
+    try:
+        return trial(name, seed, policy, budget, world_variance, output)
+    except MemoryError:
+        raise  # A resource-exhausted process cannot reliably continue producing evidence.
+    except Exception as error:
+        path = output / f"{name}-{seed}-{policy}.error.txt"
+        path.write_text(traceback.format_exc(), encoding="utf-8")
+        return dict(world=name, seed=seed, policy=policy, budget=budget,
+                    noise_std=round(0.05 * round(math.sqrt(world_variance), 6), 6),
+                    status="failed", error_type=type(error).__name__, error_sha256=sha256(path))
 
 
 def main():
@@ -72,16 +90,19 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     if any(args.output.iterdir()):
         parser.error("select an empty output directory to avoid mixing runs")
+    freeze(args.output, root, revision, args.worlds, args.seeds, args.budget, variance, Path(__file__).parent)
     with (args.output / "scores.tsv").open("w", encoding="utf-8", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=COLUMNS, delimiter="\t", lineterminator="\n")
         writer.writeheader()
         for name in args.worlds:
             for seed in args.seeds:
                 for policy in ("active", "uniform"):
-                    row = trial(name, seed, policy, args.budget, variance[name], args.output)
+                    row = recorded_trial(name, seed, policy, args.budget, variance[name], args.output)
                     writer.writerow(row)
                     stream.flush()
                     print(name, seed, policy, row["status"], row.get("normalized_mse", ""), flush=True)
+    (args.output / "summary.json").write_text(
+        json.dumps(audit(args.output), allow_nan=False, sort_keys=True, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
