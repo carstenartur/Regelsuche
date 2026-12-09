@@ -35,6 +35,8 @@ class MavenParallelVerificationWorkflowContractTest {
   private static final String FULL_MAVEN_COMMAND =
       "mvn --batch-mode --no-transfer-progress -Pfull,sdk-release,web-workbench-image verify";
   private static final String GIT_FREE_AUTHORITY = "maven-git-free-verification";
+  private static final String FULL_CACHE_SETUP =
+      "${{ steps.full-reactor-cache.outputs.cache-matched-key == '' && 'maven' || '' }}";
   private static final String COVERAGE_PROFILE = "verify-cross-authority-coverage";
   private static final String PUBLISH_COVERAGE = "regelsuche.coverage.publish";
   private static final String COVERAGE_MAVEN_COMMAND =
@@ -263,8 +265,8 @@ class MavenParallelVerificationWorkflowContractTest {
 
     assertTrue(maven.contains("actions/checkout@"),
         "the Maven authority must start from a separate fresh checkout");
-    assertTrue(maven.contains("cache: maven"),
-        "only the Maven dependency repository should be restored");
+    assertTrue(maven.contains("cache: " + FULL_CACHE_SETUP),
+        "legacy Maven dependencies only bootstrap a missing scoped external cache");
     assertTrue(maven.contains("-f playwright-bootstrap/pom.xml"));
     assertTrue(maven.contains(
         "org.codehaus.mojo:exec-maven-plugin:3.5.0:java"));
@@ -283,10 +285,10 @@ class MavenParallelVerificationWorkflowContractTest {
 
     JsonNode jobs = YAML.readTree(workflow).required("jobs");
     assertRequiredAuthorities(jobs);
-    assertEquals("playwright-bootstrap/pom.xml", mavenCacheInputs(jobs.required("gradle-verification")));
+    assertEquals("playwright-bootstrap/pom.xml", mavenCacheInputs(jobs.required("gradle-verification"), "maven"));
     String fullCacheInputs = "**/pom.xml\n.mvn/maven.config";
-    assertEquals(fullCacheInputs, mavenCacheInputs(jobs.required("maven-product-verification")));
-    assertEquals(fullCacheInputs, mavenCacheInputs(jobs.required(GIT_FREE_AUTHORITY)));
+    assertEquals(fullCacheInputs, mavenCacheInputs(jobs.required("maven-product-verification"), FULL_CACHE_SETUP));
+    assertEquals(fullCacheInputs, mavenCacheInputs(jobs.required(GIT_FREE_AUTHORITY), FULL_CACHE_SETUP));
     assertTrue(Files.isRegularFile(root.resolve(".mvn/polynomial-study-cache-scope.txt")),
         "the polynomial reactor cache scope must exist in every checkout");
     for (String job : List.of("maven-native-polynomial-study", "maven-typed-polynomial-study",
@@ -367,6 +369,48 @@ class MavenParallelVerificationWorkflowContractTest {
     assertFalse(workflow.contains(" --exclude-task "));
     assertFalse(workflow.contains(" -x "),
         "moving work to required jobs must not use Gradle task exclusion");
+  }
+
+  @Test
+  void fullAuthoritiesReuseExternalDependenciesAcrossPomChanges() throws IOException {
+    Path root = repositoryRoot();
+    JsonNode jobs = YAML.readTree(root.resolve(".github/workflows/gradle.yml").toFile()).required("jobs");
+    assertEquals(List.of("full-reactor-external-cache-v1", "maven-product-verification", GIT_FREE_AUTHORITY),
+        Files.readAllLines(root.resolve(".mvn/full-reactor-cache-scope.txt")));
+    for (String authority : List.of("maven-product-verification", GIT_FREE_AUTHORITY)) {
+      assertFullReactorCache(jobs.required(authority));
+    }
+  }
+
+  @Test
+  void fullCacheContractRejectsExactOnlyRestoreAndUnfilteredReuse() throws IOException {
+    JsonNode jobs = YAML.readTree(repositoryRoot().resolve(
+        ".github/workflows/gradle.yml").toFile()).required("jobs");
+    for (String authority : List.of("maven-product-verification", GIT_FREE_AUTHORITY)) {
+      ObjectNode exactOnly = jobs.required(authority).deepCopy();
+      ObjectNode cache = (ObjectNode) fullCacheStep(exactOnly, "full-reactor-cache").required("with");
+      cache.put("restore-keys", cache.required("key").asText());
+      assertThrows(AssertionError.class, () -> assertFullReactorCache(exactOnly),
+          "an exact POM key alone cannot reuse dependencies after a POM change");
+
+      ObjectNode wrongPath = jobs.required(authority).deepCopy();
+      ObjectNode path = (ObjectNode) fullCacheStep(wrongPath, "full-reactor-legacy-path");
+      path.put("run", path.required("run").asText().replace("$HOME/.m2/repository", "~/.m2/repository"));
+      assertThrows(AssertionError.class, () -> assertFullReactorCache(wrongPath),
+          "a different literal cache path cannot restore setup-java's cache version");
+
+      ObjectNode unfiltered = jobs.required(authority).deepCopy();
+      ((ObjectNode) fullCacheStep(unfiltered, "Seed a fresh Maven repository with external dependencies only"))
+          .put("run", "cp -a \"$cache_source\" \"$HOME/.m2/repository\"");
+      assertThrows(AssertionError.class, () -> assertFullReactorCache(unfiltered),
+          "a legacy cache must never carry stale project artifacts into verification");
+
+      ObjectNode failedProducer = jobs.required(authority).deepCopy();
+      ((ObjectNode) fullCacheStep(failedProducer, "Save qualified external full-reactor dependencies"))
+          .put("if", "always()");
+      assertThrows(AssertionError.class, () -> assertFullReactorCache(failedProducer),
+          "failed authorities must not publish the scoped dependency snapshot");
+    }
   }
 
   @Test
@@ -650,11 +694,69 @@ class MavenParallelVerificationWorkflowContractTest {
         save.required("with").required("key").asText());
   }
 
-  private static String mavenCacheInputs(JsonNode job) {
+  private static void assertFullReactorCache(JsonNode job) {
+    var steps = job.required("steps").valueStream().toList();
+    var restore = fullCacheStep(job, "full-reactor-cache");
+    var setup = fullCacheStep(job, "full-reactor-java");
+    var path = fullCacheStep(job, "full-reactor-legacy-path");
+    var legacy = fullCacheStep(job, "Bootstrap external dependencies from an accessible prior Maven cache");
+    var seed = fullCacheStep(job, "Seed a fresh Maven repository with external dependencies only");
+    var snapshot = fullCacheStep(job, "Snapshot external dependencies after successful verification");
+    var save = fullCacheStep(job, "Save qualified external full-reactor dependencies");
+    String scope = "full-reactor-external-v1-${{ runner.os }}-${{ runner.arch }}-jdk25-${{ "
+        + "hashFiles('.mvn/maven.config', '.mvn/full-reactor-cache-scope.txt', "
+        + "'maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java') }}-";
+    String scopedPath = "${{ runner.temp }}/full-reactor-external-dependencies";
+    String restoreAction = "actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9";
+    assertEquals(restoreAction, restore.required("uses").asText());
+    assertEquals(scopedPath, restore.required("with").required("path").asText());
+    assertEquals(scope + "${{ hashFiles('**/pom.xml') }}", restore.required("with").required("key").asText());
+    assertEquals(scope, restore.required("with").required("restore-keys").asText());
+    assertEquals(FULL_CACHE_SETUP, setup.required("with").required("cache").asText());
+    assertEquals("steps.full-reactor-cache.outputs.cache-matched-key == '' && "
+        + "steps.full-reactor-java.outputs.cache-hit != 'true' && "
+        + "steps.full-reactor-java.outputs.cache-primary-key != ''", path.required("if").asText());
+    assertEquals("${{ steps.full-reactor-java.outputs.cache-primary-key }}",
+        path.required("env").required("MAVEN_PRIMARY_CACHE_KEY").asText());
+    assertTrue(path.required("run").asText().contains("\"$HOME/.m2/repository\" \"${MAVEN_PRIMARY_CACHE_KEY%-*}\""));
+    assertEquals("steps.full-reactor-legacy-path.outputs.path != ''", legacy.required("if").asText());
+    assertEquals(restoreAction, legacy.required("uses").asText());
+    assertEquals("${{ steps.full-reactor-legacy-path.outputs.path }}", legacy.required("with").required("path").asText());
+    assertEquals("${{ steps.full-reactor-java.outputs.cache-primary-key }}", legacy.required("with").required("key").asText());
+    assertEquals("${{ steps.full-reactor-legacy-path.outputs.prefix }}", legacy.required("with").required("restore-keys").asText());
+    String filter = "java maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java ";
+    assertTrue(seed.required("run").asText().contains(filter + "\"$cache_source\" \"$work/repository\""));
+    assertTrue(seed.required("run").asText().contains("mv \"$work/repository\" \"$HOME/.m2/repository\""));
+    assertFalse(seed.has("if") || seed.has("continue-on-error"));
+    assertTrue(snapshot.required("run").asText().contains(filter + "\"$HOME/.m2/repository\" \"$work/repository\""));
+    assertTrue(snapshot.required("run").asText().contains("mv \"$work/repository\" \"$dependency_cache\""));
+    assertEquals("steps.full-reactor-cache.outputs.cache-hit != 'true'", snapshot.required("if").asText());
+    assertEquals(snapshot.required("if").asText(), save.required("if").asText());
+    assertFalse(snapshot.has("continue-on-error") || save.has("continue-on-error"));
+    assertEquals("actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9", save.required("uses").asText());
+    assertEquals(scopedPath, save.required("with").required("path").asText());
+    assertEquals("${{ steps.full-reactor-cache.outputs.cache-primary-key }}", save.required("with").required("key").asText());
+    int prerequisites = steps.indexOf(fullCacheStep(job, "Install independent Maven checkout prerequisites"));
+    int lastVerification = steps.indexOf(steps.stream().filter(step ->
+        step.path("name").asText().equals("Replay retained Maven Surefire and Failsafe pages without Gradle inputs")
+            || step.path("name").asText().equals("Reproduce full Maven lifecycle from a Git-free source archive"))
+        .findFirst().orElseThrow());
+    assertTrue(steps.indexOf(restore) < steps.indexOf(setup) && steps.indexOf(setup) < steps.indexOf(path)
+        && steps.indexOf(path) < steps.indexOf(legacy) && steps.indexOf(legacy) < steps.indexOf(seed)
+        && steps.indexOf(seed) < prerequisites && prerequisites < lastVerification
+        && lastVerification < steps.indexOf(snapshot) && steps.indexOf(snapshot) < steps.indexOf(save));
+  }
+
+  private static JsonNode fullCacheStep(JsonNode job, String idOrName) {
+    return job.required("steps").valueStream().filter(step -> idOrName.equals(step.path("id").asText())
+        || idOrName.equals(step.path("name").asText())).findFirst().orElseThrow();
+  }
+
+  private static String mavenCacheInputs(JsonNode job, String cacheMode) {
     var setup = job.required("steps").valueStream()
         .filter(step -> step.path("uses").asText().startsWith("actions/setup-java@"))
         .findFirst().orElseThrow().required("with");
-    assertEquals("maven", setup.required("cache").asText());
+    assertEquals(cacheMode, setup.required("cache").asText());
     return setup.required("cache-dependency-path").asText().strip();
   }
 
