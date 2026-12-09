@@ -18,7 +18,7 @@ zeigt die zugehörigen Aufrufpfade.
 **Aktueller Release-Verweis, 4. Dezember 2026:** Veröffentlicht ist inzwischen
 [Regelsuche 0.5.4 vom 2. Dezember 2026](https://github.com/carstenartur/Regelsuche/releases/tag/v0.5.4).
 Die [Verfügbarkeitsmatrix](mathematical-capabilities.md) trennt dessen SDK-APIs
-vom Quellstand 0.5.5-SNAPSHOT. Die Berichtsbasis vom 16. November und die unten
+vom [Quellstand 0.5.5-SNAPSHOT](releases/0.5.5.md). Die Berichtsbasis vom 16. November und die unten
 genannten historischen Versuchsergebnisse bleiben an ihre jeweiligen Quellen
 und Messungen gebunden.
 

@@ -87,13 +87,13 @@ final class SeparableEquationSearch {
     private static List<Block> blocks(double[][] x) {
         var result = new ArrayList<Block>();
         for (int i = 0; i < x[0].length; i++) {
-            int a = i;
+            var input = ScientificFormula.input(i);
             String u = "x" + i;
             var axis = new ArrayList<Factor>();
-            axis.add(new Factor(u, 1, r -> r[a]));
-            axis.add(new Factor("(" + u + "**2)", 3, r -> r[a] * r[a]));
-            axis.add(new Factor("sqrt(" + u + ")", 2, r -> Math.sqrt(r[a])));
-            axis.add(new Factor("(1/" + u + ")", 3, r -> 1 / r[a]));
+            axis.add(new Factor(u, 1, input));
+            axis.add(new Factor("(" + u + "**2)", 3, input.multiply(input)));
+            axis.add(new Factor("sqrt(" + u + ")", 2, input.sqrt()));
+            axis.add(new Factor("(1/" + u + ")", 3, ScientificFormula.literal(1).divide(input)));
             ElementaryFactors.addAxis(axis, i);
             addBlocks(result, 1 << i, axis, x);
             for (int j = i + 1; j < x[0].length; j++) {
@@ -261,6 +261,22 @@ final class SeparableEquationSearch {
                     + (shape == Shape.SUM && b != 1 ? 2 : 0) + (link == Link.DIRECT ? 0 : 2);
             if (restricted && a == -1) cost--;
             if (restricted && shape == Shape.SUM && b == -1) cost--;
+            if (left.value() instanceof ScientificFormula l && right.value() instanceof ScientificFormula r) {
+                var slopeA = ScientificFormula.literal(a);
+                var slopeB = ScientificFormula.literal(b);
+                var combined = switch (shape) {
+                    case SUM -> slopeA.multiply(l).add(slopeB.multiply(r));
+                    case PRODUCT -> slopeA.multiply(l.multiply(r));
+                    case SHIFTED_PRODUCT -> l.multiply(slopeA.multiply(r).add(slopeB));
+                };
+                var value = ScientificFormula.literal(intercept).add(combined);
+                var prediction = switch (link) {
+                    case DIRECT -> value;
+                    case LOG -> value.exp();
+                    case RECIPROCAL -> ScientificFormula.literal(1).divide(value);
+                };
+                return new EquationModel(family, link.expression(inner), cost, parameters, prediction);
+            }
             return new EquationModel(family, link.expression(inner), cost, parameters, row -> {
                 double l = left.value().applyAsDouble(row);
                 double r = right.value().applyAsDouble(row);

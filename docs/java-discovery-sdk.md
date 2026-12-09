@@ -363,6 +363,53 @@ double vorhersageMitHintergrund = modell.predict(neueMessung);
 
 Die Initialisierung verwendet auf erkannten regelmäßigen Rastern eine FFT und behält die ursprünglichen Zeitkoordinaten bei. Fehlende Messungen haben Gewicht null. Für unregelmäßige Messungen verwendet sie die tatsächlichen Zeitpunkte. Frequenzen und Sinus-/Kosinuskoeffizienten werden anschließend gemeinsam auf den Anpassungszeilen geschätzt. Die Modellkandidaten treten in der üblichen Validierung gegen frühere Modelle an. Falls mehrere Aufnahmen vorliegen, hält der SDK-Aufruf mit `seriesIds` ganze Messreihen in den internen Validierungsgruppen zusammen.
 
+### Gemeinsame Suche nach zwei inneren Termen
+
+Mit `EquationSearchOptions.broadSearch().withJointCoordinatePairs()` prüft das SDK zusätzlich bis zu 48 feste Startkoordinaten zusammen mit ihren möglichen Partnern. Das hilft, wenn zwei Größen die Antwort erst gemeinsam erklären. Die bisherige Auswahl nach der stärksten Einzelkorrelation läuft parallel als eigenes Kandidatenportfolio. Die Option prüft auf den Anpassungszeilen außerdem innere Ausdrücke mit einer mehrfach verwendeten Teilformel sowie kleine rationale Koeffizienten. Die übrigen Koeffizienten werden bei einer solchen Bindung neu geschätzt. Beide internen Validierungsmengen müssen sie in den ursprünglichen Zieleinheiten stützen. Die [ERBench-Auswertung](research/erbench/README.md) zeigt einen exakten Rückgewinn und die Grenzen des Entwicklungslaufs.
+
+Mit `withExactObservedPolynomials()` sucht das SDK für bis zu 16 Eingabespalten separat ein Polynom bis Grad sechs. Der Aufrufer kann diese Option auch unabhängig von der gemeinsamen Koordinatensuche verwenden. Der Kern interpoliert exakt beobachtete Werte mit rationalen Koeffizienten. Er prüft dafür zusätzliche verschiedene Trainingsstützstellen und beide zurückgehaltenen internen Teilmengen. Nach der Prüfung konkurriert der Kandidat unter denselben Auswahlregeln mit allen früheren Modellen. `prepareEquation` liefert einen ausführbaren Plan. Der [Vergleich mit klassischer Interpolation](research/erbench/exact-polynomial.md) zeigt die Wirkung auf zwei bereits untersuchten und einem weiteren vorab festgelegten Datensatz.
+
+Mit `withExactMultivariatePolynomials()` prüft das SDK affine Gleichungen mit bis zu sechs aktiven Eingabespalten sowie Produkte und quadratische Terme in jeweils zwei Koordinaten. Das Verfahren verarbeitet ganze und dyadische Messwerte mit Betrag bis $2^{53}$ und Nenner bis $2^{16}$. Nullkoeffizienten fallen weg. Nur eindeutig bestimmte Modelle mit mindestens zwei verwendeten Koordinaten und exakter Bestätigung auf beiden internen Validierungsgruppen gelangen in die reguläre Modellwahl. Die Grenze des SDK von 1.024 intern ausgewählten Beobachtungen gilt auch hier. Die Formel kann wie bisher mit `prepareEquation` ausgewertet werden. [Kontrollen, Kosten und Anwendbarkeit](research/erbench/multivariate-exact.md) Nach der Suche liefert `result.observedPolynomialLaw()` das am höchsten regulär bewertete Polynom, dessen rationale Rekonstruktion die intern verwendeten Beobachtungen dieses Laufs erfüllt. `result.observedPolynomials()` macht konkurrierende Erklärungen sichtbar. Der [gepaarte Versuch](research/erbench/observed-law.md) prüft diese separate Auswahl und die reguläre Vorhersage auf denselben Daten.
+
+### Vorhersagen an Prüfpunkten vergleichen
+
+Mit `withRecombinedResponses()` kombiniert die Suche zwei nichtlineare
+Antworten als Summe oder Produkt und passt ihre Parameter gemeinsam an.
+`withExtrapolationSelection()` ergänzt die reguläre Rangliste um eine
+separate Auswahl nach einem Stabilitätstest außerhalb des beobachteten Bereichs.
+Beide Optionen lassen sich unabhängig voneinander verwenden.
+
+```java
+var options = EquationSearchOptions.broadSearch()
+    .withRecombinedResponses()
+    .withExtrapolationSelection();
+var result = RegelsucheDiscovery.discoverEquationsWithOptions(
+    trainingInputs, trainingTargets, options);
+var prediction = result.extrapolationPrediction();
+var checked = result.selectForDomain(probes, minimumResponse, maximumResponse);
+```
+
+`probes` ist ein `double[][]` mit je einer zulässigen Eingabe pro Zeile.
+`selectForDomain` prüft zuerst die einfache Hypothese und danach Alternativen
+aus der Rangliste, insgesamt höchstens 32 verschiedene Ausdrücke. Der erste
+Kandidat mit endlichen Vorhersagen im geschlossenen Zielintervall an allen
+Prüfpunkten wird zurückgegeben. Besteht keiner, bleibt das `Optional` leer.
+Die Prüfung gilt nur an diesen Punkten. Sie lässt sich auch ohne die beiden
+Suchoptionen aufrufen.
+
+Die Versuche zur [Rekombination](research/recombined-response/README.md)
+und zur [Stabilitätsauswahl](research/erbench/stable-selection/README.md)
+zeigen, wann zusätzliche Kandidaten und eine andere Auswahl das Ergebnis ändern.
+
+### Frühere Messgesetze aus einem Archiv auswählen
+
+`EquationSearchOptions.withTransferArchive` aktiviert die budgetierte Auswahl aus früheren Gewinnern.
+Die Zielsuche kann Spalten umordnen, weitere Messspalten überspringen und bekannte
+Maßeinheiten mit verschiedenen Skalen und Nullpunkten umrechnen.
+[Aufruf, Grenzen und Vergleich](research/measurement-law-archive/README.md)
+
+Für strukturierte skalare Gewinner bieten `encodeLawArchive` und `decodeLawArchive` einen [versionierten Austausch zwischen JVM-Prozessen](research/measurement-law-archive/persistence.md).
+
 ### Zusammengesetzte Koordinaten hinter Potenzen und Quotienten
 
 `EquationSearchOptions.broadSearch().withComposedCoordinateLaws()` prüft, ob sich eine gemessene Antwort nach Division durch eine einfache Funktion der Eingänge als Potenz, Kehrwert oder Exponentialfunktion weniger zusammengesetzter Größen beschreiben lässt. Beispielsweise können ein Quotient zweier Messspalten und der Kosinus einer Summe als innere Terme konkurrieren. Das Verfahren schätzt seine Koeffizienten auf den Anpassungszeilen. Die reguläre und die relative Auswahl beurteilen die vollständige Formel auf beiden Validierungsmengen in der ursprünglichen Zielgröße. Auch ein ausgewähltes Wurzelgesetz kann außerhalb seines reellen Definitionsbereichs `NaN` liefern.
@@ -683,14 +730,15 @@ Fehlende Wrapper-Dateien, eine falsche Distributions-URL oder eine fehlende,
 kommentierte beziehungsweise ungültige SHA-256-Konfiguration werden vor dem
 Anlegen des Zielverzeichnisses abgewiesen.
 
-Nach Bereitstellung des SDK-Repositorys lässt sich das erzeugte Projekt ohne
-Änderung und ohne separate Gradle-Installation bauen:
+Nach der [lokalen Maven-Installation des Quell-SDK](#abhängigkeit) lässt sich
+das erzeugte Projekt mit dem mitgelieferten Gradle-Wrapper bauen. Das Beispiel
+verwendet den Standardpfad des lokalen Maven-Repositorys.
 
 ```bash
 cd ../my-first-regelsuche-domain
 ./gradlew clean test run \
-  -PregelsucheRepository=/pfad/zum/repository \
-  -PregelsucheVersion=0.5.0-SNAPSHOT
+  -PregelsucheRepository="$HOME/.m2/repository" \
+  -PregelsucheVersion=0.5.5-SNAPSHOT
 ```
 
 Unter Windows wird `gradlew.bat` statt `./gradlew` verwendet. Java 25 und ein
@@ -728,16 +776,11 @@ Sie ersetzen nicht den separaten echten Java-25-Build des generierten Projekts.
 
 ## Noch nicht enthalten
 
-- ein öffentliches Maven-Central- oder GitHub-Packages-Release;
 - eine vollständige Attestation aller externen Provider-Abhängigkeiten;
 - eine automatische Freigabe von externem Provider-Code;
 - allgemeine Pareto- oder Optimalitätssuche;
 - eine fertige mathematische Objektbibliothek;
 - automatische Korrektheit beliebiger Erweiterungen.
-
-Der erste Slice belegt eine kleine, dokumentierte und aus einem unabhängigen
-Build verwendbare Java-Schnittstelle. Die weiteren Schritte bleiben in Issue
-#904 getrennt nachvollziehbar.
 
 ## Installierte SPI-v2-Domänen ausführen (aktueller Quellstand)
 
@@ -792,11 +835,3 @@ CPU-/Speicherunterbrechung beliebiger Callbacks. `sdk.provider.authority` bleibt
 `NOT_EVALUATED`; eine Signatur ist kein mathematischer Beweis. Workbench-/HTTP-
 Transformationen, v1-PluginRuntime und reine Regel-/Wissenspakete sind nicht migriert.
 Dies ist eine Quellstand-Funktion, keine nachträgliche Erweiterung des SDK-ZIP 0.5.2.
-
-### Gemeinsame Suche nach zwei inneren Termen
-
-Mit `EquationSearchOptions.broadSearch().withJointCoordinatePairs()` prüft die SDK zusätzlich bis zu 48 feste Startkoordinaten zusammen mit ihren möglichen Partnern. Das hilft, wenn zwei Größen die Antwort erst gemeinsam erklären. Die bisherige Auswahl nach der stärksten Einzelkorrelation läuft parallel als eigenes Kandidatenportfolio. Die Option prüft auf den Anpassungszeilen außerdem innere Ausdrücke mit einer mehrfach verwendeten Teilformel sowie kleine rationale Koeffizienten. Die übrigen Koeffizienten werden bei einer solchen Bindung neu geschätzt. Beide internen Validierungsmengen müssen sie in den ursprünglichen Zieleinheiten stützen. Die [ERBench-Auswertung](research/erbench/README.md) zeigt einen exakten Rückgewinn und die Grenzen des Entwicklungslaufs.
-
-Mit `withExactObservedPolynomials()` sucht das SDK für bis zu 16 Eingabespalten separat ein Polynom bis Grad sechs. Der Aufrufer kann diese Option auch unabhängig von der gemeinsamen Koordinatensuche verwenden. Der Kern interpoliert exakt beobachtete Werte mit rationalen Koeffizienten. Er prüft dafür zusätzliche verschiedene Trainingsstützstellen und beide zurückgehaltenen internen Teilmengen. Nach der Prüfung konkurriert der Kandidat unter denselben Auswahlregeln mit allen früheren Modellen. `prepareEquation` liefert einen ausführbaren Plan. Der [Vergleich mit klassischer Interpolation](research/erbench/exact-polynomial.md) zeigt die Wirkung auf zwei bereits untersuchten und einem weiteren vorab festgelegten Datensatz.
-
-Mit `withExactMultivariatePolynomials()` prüft das SDK affine Gleichungen mit bis zu sechs aktiven Eingabespalten sowie Produkte und quadratische Terme in jeweils zwei Koordinaten. Das Verfahren verarbeitet ganze und dyadische Messwerte mit Betrag bis $2^{53}$ und Nenner bis $2^{16}$. Nullkoeffizienten fallen weg. Nur eindeutig bestimmte Modelle mit mindestens zwei verwendeten Koordinaten und exakter Bestätigung auf beiden internen Validierungsgruppen gelangen in die reguläre Modellwahl. Die Grenze des SDK von 1.024 intern ausgewählten Beobachtungen gilt auch hier. Die Formel kann wie bisher mit `prepareEquation` ausgewertet werden. [Kontrollen, Kosten und Anwendbarkeit](research/erbench/multivariate-exact.md) Nach der Suche liefert `result.observedPolynomialLaw()` das am höchsten regulär bewertete Polynom, dessen rationale Rekonstruktion die intern verwendeten Beobachtungen dieses Laufs erfüllt. `result.observedPolynomials()` macht konkurrierende Erklärungen sichtbar. Der [gepaarte Versuch](research/erbench/observed-law.md) prüft diese separate Auswahl und die reguläre Vorhersage auf denselben Daten.

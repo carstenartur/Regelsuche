@@ -6,6 +6,7 @@ import de.regelsuche.ast.VariableExpr;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.ToDoubleFunction;
 
 /** A pure expression over measurement columns. Its structure and executable Java double
@@ -42,17 +43,19 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
     private final int operations;
     private final int depth;
     private final int directOperations;
+    private final boolean treeEvaluator;
 
     private ScientificFormula(Expr tree, ToDoubleFunction<double[]> evaluate, int operations, int depth) {
-        this(tree, evaluate, operations, depth, operations);
+        this(tree, evaluate, operations, depth, operations, true);
     }
 
-    private ScientificFormula(Expr tree, ToDoubleFunction<double[]> evaluate, int operations, int depth, int directOperations) {
+    private ScientificFormula(Expr tree, ToDoubleFunction<double[]> evaluate, int operations, int depth, int directOperations, boolean treeEvaluator) {
         this.tree = tree;
         this.evaluate = evaluate;
         this.operations = operations;
         this.depth = depth;
         this.directOperations = directOperations;
+        this.treeEvaluator = treeEvaluator;
     }
 
     public static ScientificFormula input(int column) {
@@ -87,7 +90,7 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
 
     ScientificFormula unary(Op op) {
         return new ScientificFormula(new FunctionExpr(op.name().toLowerCase(Locale.ROOT), tree),
-                row -> op.evaluate(applyAsDouble(row), 0), Math.addExact(operations, 1), depth + 1, Math.addExact(directOperations, 1));
+                row -> op.evaluate(applyAsDouble(row), 0), Math.addExact(operations, 1), depth + 1, Math.addExact(directOperations, 1), treeEvaluator);
     }
 
     ScientificFormula binary(Op op, ScientificFormula right) {
@@ -95,7 +98,7 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
         return new ScientificFormula(new FunctionExpr(op.name().toLowerCase(Locale.ROOT), List.of(tree, right.tree)),
                 row -> op.evaluate(applyAsDouble(row), right.applyAsDouble(row)),
                 Math.addExact(Math.addExact(operations, right.operations), 1), Math.max(depth, right.depth) + 1,
-                Math.addExact(Math.addExact(directOperations, right.directOperations), 1));
+                Math.addExact(Math.addExact(directOperations, right.directOperations), 1), treeEvaluator && right.treeEvaluator);
     }
 
     static FunctionExpr literalTree(double value) {
@@ -113,7 +116,7 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
     /** A built-in family can keep an existing evaluator that names and reuses intermediates.
      * Its actual operation count is the baseline when choosing whether to replace that evaluator. */
     ScientificFormula withDirectEvaluator(ToDoubleFunction<double[]> evaluator, int calls) {
-        return new ScientificFormula(tree, evaluator, operations, depth, calls);
+        return new ScientificFormula(tree, evaluator, operations, depth, calls, false);
     }
 
     /** Scalar operations executed by the current predictor, including explicit local reuse. */
@@ -123,6 +126,59 @@ public final class ScientificFormula implements ToDoubleFunction<double[]> {
     public int operationCount() { return operations; }
 
     @Override public double applyAsDouble(double[] inputs) { return evaluate.applyAsDouble(inputs); }
+
+    /** Exact syntax of a predictor evaluated solely by this expression. An opaque optimized evaluator cannot be transported. */
+    public Optional<Expr> portableTree() {
+        return treeEvaluator ? Optional.of(tree) : Optional.empty();
+    }
+
+    /** Rebuilds the supported measurement expression language, including literal binary64 bit patterns. */
+    public static ScientificFormula fromPortableTree(Expr root, int columns) {
+        if (columns < 1 || columns > 8) throw new IllegalArgumentException("expected one to eight source columns");
+        checkPortable(root, columns, 0, new int[]{1024});
+        var inputs = new ScientificFormula[columns];
+        for (int i = 0; i < columns; i++) inputs[i] = input(i);
+        return replaceInputs(root, inputs);
+    }
+
+    private static void checkPortable(Expr node, int columns, int depth, int[] remaining) {
+        if (depth > 64 || --remaining[0] < 0) throw new IllegalArgumentException("formula exceeds the archive bounds");
+        if (node instanceof VariableExpr variable) {
+            String name = variable.name();
+            if (name.length() != 2 || name.charAt(0) != 'x' || name.charAt(1) < '0' || name.charAt(1) >= '0' + columns) {
+                throw new IllegalArgumentException("unknown measurement axis");
+            }
+            return;
+        }
+        if (!(node instanceof FunctionExpr function)) throw new IllegalArgumentException("unsupported measurement node");
+        if (isLiteral(function)) {
+            if (!literalTree(literalValue(function)).equals(function)) throw new IllegalArgumentException("invalid binary64 literal");
+            return;
+        }
+        Op op = operation(function);
+        int arity = switch (op) {
+            case ADD, SUBTRACT, MULTIPLY, DIVIDE, POWER -> 2;
+            default -> 1;
+        };
+        if (function.arguments().size() != arity || !op.name().toLowerCase(Locale.ROOT).equals(function.name())) {
+            throw new IllegalArgumentException("invalid measurement operation");
+        }
+        for (var child : function.arguments()) checkPortable(child, columns, depth + 1, remaining);
+    }
+
+    /** Compose typed input conversions without parsing the expression display or changing operator ordering. */
+    ScientificFormula withInputs(ScientificFormula[] inputs) {
+        return replaceInputs(tree, inputs);
+    }
+
+    private static ScientificFormula replaceInputs(Expr node, ScientificFormula[] inputs) {
+        if (node instanceof VariableExpr variable) return inputs[Integer.parseInt(variable.name().substring(1))];
+        var function = (FunctionExpr) node;
+        if (isLiteral(function)) return literal(literalValue(function));
+        var op = operation(function);
+        var left = replaceInputs(function.argument(), inputs);
+        return function.arguments().size() == 1 ? left.unary(op) : left.binary(op, replaceInputs(function.arguments().get(1), inputs));
+    }
 
     /** Human-readable expression; execution always uses the typed structure. */
     public String expression() { return display(tree); }
