@@ -51,6 +51,21 @@ class SharedCoordinateSearchTest {
     }
 
     @Test
+    void nearlyCollinearProductsCannotExhaustTheBudgetBeforeLaterInputPairs() {
+        var random = new SplittableRandom(42196);
+        var x = new double[144][3];
+        for (var row : x) Arrays.setAll(row, ignored -> random.nextDouble(140, 540));
+        ToDoubleFunction<double[]> law = row -> {
+            double z = row[1] + row[2];
+            return 1.268 * z - z * z + z * Math.sqrt(row[1]) + Math.sin(z);
+        };
+        var y = Arrays.stream(x).mapToDouble(law).toArray();
+        var point = new double[]{135, 92, 130};
+        assertTrue(SharedCoordinateSearch.fit(x, y).stream().anyMatch(model ->
+                Math.abs(model.predict(point) - law.applyAsDouble(point)) < 1e-7));
+    }
+
+    @Test
     void checksEveryFittingRowAndRejectsNoise() {
         var x = inputs();
         var y = Arrays.stream(x).mapToDouble(SharedCoordinateSearchTest::logSum).toArray();

@@ -36,7 +36,7 @@ final class SharedCoordinateSearch {
             ScientificFormula::cos, ScientificFormula::exp, a -> literal(1).divide(a));
 
     private record Channel(ScientificFormula formula, boolean denominator) {}
-    private record Residual(Channel channel, double[] direction, double correlation) {}
+    private record Residual(Channel channel, double[] direction, double slope) {}
 
     private final double[][] x;
     private final double[] y;
@@ -151,6 +151,10 @@ final class SharedCoordinateSearch {
         var basis = new ArrayList<double[]>();
         var support = new ArrayList<ScientificFormula>();
         for (var term : background) addDirection(term, basis, support);
+        if (!support.contains(background.getFirst())) return;
+        match(coordinate, basis, support);
+        if (attempts >= MAX_REFITS || laws.size() >= MAX_LAWS) return;
+        int originalSize = support.size();
         // Keep the immediate building blocks of z available as independent
         // terms. A nested coordinate may reuse a child outside its parent.
         for (var child : ((FunctionExpr) coordinate.tree()).arguments()) {
@@ -158,8 +162,7 @@ final class SharedCoordinateSearch {
                 addDirection(expand(child, coordinate, new HashSet<>()), basis, support);
             }
         }
-        if (!support.contains(background.getFirst())) return;
-        match(coordinate, basis, support);
+        if (support.size() > originalSize) match(coordinate, basis, support);
     }
 
     private void addDirection(ScientificFormula term, List<double[]> basis, List<ScientificFormula> support) {
@@ -177,15 +180,17 @@ final class SharedCoordinateSearch {
             refit(coordinate, support);
             return;
         }
+        int limit = Math.min(MAX_REFITS, attempts + 4);
         var buckets = new HashMap<Long, List<Residual>>();
         for (var channel : channels) {
             var direction = residual(channel, basis);
             if (direction == null) continue;
-            var item = new Residual(channel, direction, dot(direction, target));
-            if (project(direction, List.of(target)) < DEPENDENCE) {
+            double correlation = dot(direction, target);
+            double norm = project(direction, List.of(target));
+            if (norm < DEPENDENCE) {
                 if (refit(coordinate, support, channel)) return;
-            } else if (pair(coordinate, support, item, buckets)) return;
-            if (attempts >= MAX_REFITS) return;
+            } else if (pair(coordinate, support, new Residual(channel, direction, correlation / norm), buckets)) return;
+            if (attempts >= limit) return;
         }
     }
 
@@ -210,11 +215,24 @@ final class SharedCoordinateSearch {
         for (var other : bucket) {
             double alignment = dot(item.direction(), other.direction());
             if (Math.abs(alignment) < 1 - 1e-12) continue;
-            if (Math.abs(item.correlation() - Math.signum(alignment) * other.correlation()) < 1e-9) continue;
+            if (!complementary(item, other, Math.signum(alignment))) continue;
             if (refit(coordinate, support, item.channel(), other.channel())) return true;
         }
         if (bucket.size() < 4) bucket.add(item);
         return false;
+    }
+
+    // Scale each channel to unit length perpendicular to y. Subtracting the
+    // aligned channels must leave y, not a nearly cancelling pair of columns.
+    private static boolean complementary(Residual a, Residual b, double sign) {
+        double signal = Math.abs(a.slope() - sign * b.slope());
+        if (signal < 1e-9) return false;
+        double error = 0;
+        for (int i = 0; i < PROBES; i++) {
+            double diff = a.direction()[i] - sign * b.direction()[i];
+            error += diff * diff;
+        }
+        return Math.sqrt(error) <= 1e-7 * signal;
     }
 
     private boolean refit(ScientificFormula coordinate, List<ScientificFormula> support, Channel... extra) {
