@@ -363,20 +363,6 @@ double vorhersageMitHintergrund = modell.predict(neueMessung);
 
 Die Initialisierung verwendet auf erkannten regelmäßigen Rastern eine FFT und behält die ursprünglichen Zeitkoordinaten bei. Fehlende Messungen haben Gewicht null. Für unregelmäßige Messungen verwendet sie die tatsächlichen Zeitpunkte. Frequenzen und Sinus-/Kosinuskoeffizienten werden anschließend gemeinsam auf den Anpassungszeilen geschätzt. Die Modellkandidaten treten in der üblichen Validierung gegen frühere Modelle an. Falls mehrere Aufnahmen vorliegen, hält der SDK-Aufruf mit `seriesIds` ganze Messreihen in den internen Validierungsgruppen zusammen.
 
-### Zusammengesetzte Koordinaten hinter Potenzen und Quotienten
-
-`EquationSearchOptions.broadSearch().withComposedCoordinateLaws()` prüft, ob sich eine gemessene Antwort nach Division durch eine einfache Funktion der Eingänge als Potenz, Kehrwert oder Exponentialfunktion weniger zusammengesetzter Größen beschreiben lässt. Beispielsweise können ein Quotient zweier Messspalten und der Kosinus einer Summe als innere Terme konkurrieren. Das Verfahren schätzt seine Koeffizienten auf den Anpassungszeilen. Die reguläre und die relative Auswahl beurteilen die vollständige Formel auf beiden Validierungsmengen in der ursprünglichen Zielgröße. Auch ein ausgewähltes Wurzelgesetz kann außerhalb seines reellen Definitionsbereichs `NaN` liefern.
-
-```java
-var optionen = EquationSearchOptions.broadSearch().withComposedCoordinateLaws();
-var ergebnis = RegelsucheDiscovery.discoverEquationsWithOptions(eingaenge, zielwerte, optionen);
-var modell = ergebnis.relativeErrorSelection().orElseThrow().model();
-var auswertung = RegelsucheDiscovery.prepareEquation(modell).newEvaluator();
-double vorhersage = auswertung.applyAsDouble(neueMessung);
-```
-
-[Suchraum, Grenzen und externer Vergleich](research/composed-coordinate-laws.md)
-
 ### Gemeinsame Suche nach zwei inneren Termen
 
 Mit `EquationSearchOptions.broadSearch().withJointCoordinatePairs()` prüft das SDK zusätzlich bis zu 48 feste Startkoordinaten zusammen mit ihren möglichen Partnern. Das hilft, wenn zwei Größen die Antwort erst gemeinsam erklären. Die bisherige Auswahl nach der stärksten Einzelkorrelation läuft parallel als eigenes Kandidatenportfolio. Die Option prüft auf den Anpassungszeilen außerdem innere Ausdrücke mit einer mehrfach verwendeten Teilformel sowie kleine rationale Koeffizienten. Die übrigen Koeffizienten werden bei einer solchen Bindung neu geschätzt. Beide internen Validierungsmengen müssen sie in den ursprünglichen Zieleinheiten stützen. Die [ERBench-Auswertung](research/erbench/README.md) zeigt einen exakten Rückgewinn und die Grenzen des Entwicklungslaufs.
@@ -423,6 +409,20 @@ Maßeinheiten mit verschiedenen Skalen und Nullpunkten umrechnen.
 [Aufruf, Grenzen und Vergleich](research/measurement-law-archive/README.md)
 
 Für strukturierte skalare Gewinner bieten `encodeLawArchive` und `decodeLawArchive` einen [versionierten Austausch zwischen JVM-Prozessen](research/measurement-law-archive/persistence.md).
+
+### Zusammengesetzte Koordinaten hinter Potenzen und Quotienten
+
+`EquationSearchOptions.broadSearch().withComposedCoordinateLaws()` prüft, ob sich eine gemessene Antwort nach Division durch eine einfache Funktion der Eingänge als Potenz, Kehrwert oder Exponentialfunktion weniger zusammengesetzter Größen beschreiben lässt. Beispielsweise können ein Quotient zweier Messspalten und der Kosinus einer Summe als innere Terme konkurrieren. Das Verfahren schätzt seine Koeffizienten auf den Anpassungszeilen. Die reguläre und die relative Auswahl beurteilen die vollständige Formel auf beiden Validierungsmengen in der ursprünglichen Zielgröße. Auch ein ausgewähltes Wurzelgesetz kann außerhalb seines reellen Definitionsbereichs `NaN` liefern.
+
+```java
+var optionen = EquationSearchOptions.broadSearch().withComposedCoordinateLaws();
+var ergebnis = RegelsucheDiscovery.discoverEquationsWithOptions(eingaenge, zielwerte, optionen);
+var modell = ergebnis.relativeErrorSelection().orElseThrow().model();
+var auswertung = RegelsucheDiscovery.prepareEquation(modell).newEvaluator();
+double vorhersage = auswertung.applyAsDouble(neueMessung);
+```
+
+[Suchraum, Grenzen und externer Vergleich](research/composed-coordinate-laws.md)
 
 ### Eine entdeckte Formel mit neuen Messungen verfeinern
 
