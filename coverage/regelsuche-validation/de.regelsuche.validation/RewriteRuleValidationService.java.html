@@ -9,7 +9,7 @@ import java.util.List;
 
 public class RewriteRuleValidationService {
     private final TransformationEngine transformationEngine;
-    private final EquivalenceService equivalenceService;
+    private final OracleValidator unguardedOracle;
     private final AssumptionAwareEquivalenceService assumptionAwareEquivalenceService;
 
     public RewriteRuleValidationService(TransformationEngine transformationEngine, EquivalenceService equivalenceService) {
@@ -20,51 +20,60 @@ public class RewriteRuleValidationService {
         EquivalenceService equivalenceService,
 <span class="fc" id="L21">        AssumptionAwareEquivalenceService assumptionAwareEquivalenceService) {</span>
 <span class="fc" id="L22">        this.transformationEngine = transformationEngine;</span>
-<span class="fc" id="L23">        this.equivalenceService = equivalenceService;</span>
-<span class="fc" id="L24">        this.assumptionAwareEquivalenceService = assumptionAwareEquivalenceService;</span>
-<span class="fc" id="L25">    }</span>
+<span class="fc bfc" id="L23" title="All 2 branches covered.">        this.unguardedOracle = equivalenceService == null</span>
+<span class="fc" id="L24">            ? (source, target) -&gt; OracleValidator.OracleValidation.unavailable(&quot;No equivalence checker configured&quot;)</span>
+<span class="fc" id="L25">            : new SymPyOracleValidator(equivalenceService);</span>
+<span class="fc" id="L26">        this.assumptionAwareEquivalenceService = assumptionAwareEquivalenceService;</span>
+<span class="fc" id="L27">    }</span>
 
     public List&lt;RewriteRuleValidationResult&gt; validate(List&lt;String&gt; expressions) {
-<span class="fc" id="L28">        List&lt;RewriteRuleValidationResult&gt; results = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L29" title="All 2 branches covered.">        for (String expression : expressions) {</span>
-<span class="fc bfc" id="L30" title="All 2 branches covered.">            for (Transformation transformation : transformationEngine.transform(expression)) {</span>
-<span class="fc bfc" id="L31" title="All 2 branches covered.">                if (!transformation.assumptions().isEmpty()) {</span>
-<span class="fc" id="L32">                    results.add(validateGuarded(expression, transformation));</span>
-<span class="fc" id="L33">                    continue;</span>
+<span class="fc" id="L30">        List&lt;RewriteRuleValidationResult&gt; results = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">        for (String expression : expressions) {</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">            for (Transformation transformation : transformationEngine.transform(expression)) {</span>
+<span class="fc bfc" id="L33" title="All 2 branches covered.">                if (!transformation.assumptions().isEmpty()) {</span>
+<span class="fc" id="L34">                    results.add(validateGuarded(expression, transformation));</span>
+<span class="fc" id="L35">                    continue;</span>
                 }
-<span class="fc" id="L35">                boolean equivalent = equivalenceService.areEquivalent(expression, transformation.transformedExpression());</span>
-<span class="fc" id="L36">                results.add(new RewriteRuleValidationResult(</span>
+<span class="fc" id="L37">                var evaluation = unguardedOracle.validateEquivalence(expression, transformation.transformedExpression());</span>
+<span class="fc bfc" id="L38" title="All 5 branches covered.">                var status = switch (evaluation.status()) {</span>
+<span class="fc" id="L39">                    case AGREE -&gt; RewriteValidationStatus.VALIDATED;</span>
+<span class="fc" id="L40">                    case DISAGREE -&gt; RewriteValidationStatus.REJECTED;</span>
+<span class="fc" id="L41">                    case SAMPLE_AGREEMENT -&gt; RewriteValidationStatus.SAMPLE_AGREEMENT;</span>
+<span class="fc" id="L42">                    case SAMPLE_DISAGREEMENT -&gt; RewriteValidationStatus.SAMPLE_DISAGREEMENT;</span>
+<span class="fc" id="L43">                    case UNAVAILABLE -&gt; RewriteValidationStatus.UNKNOWN;</span>
+                };
+<span class="fc" id="L45">                results.add(new RewriteRuleValidationResult(</span>
                     expression,
-<span class="fc" id="L38">                    transformation.transformedExpression(),</span>
-<span class="fc" id="L39">                    transformation.rule(),</span>
-<span class="pc bpc" id="L40" title="1 of 2 branches missed.">                    equivalent ? RewriteValidationStatus.VALIDATED : RewriteValidationStatus.REJECTED,</span>
-<span class="fc" id="L41">                    equivalenceService.evidence(expression, transformation.transformedExpression())</span>
+<span class="fc" id="L47">                    transformation.transformedExpression(),</span>
+<span class="fc" id="L48">                    transformation.rule(),</span>
+                    status,
+<span class="fc" id="L50">                    evaluation.evidence()</span>
                 ));
-<span class="fc" id="L43">            }</span>
-<span class="fc" id="L44">        }</span>
-<span class="fc" id="L45">        return results;</span>
+<span class="fc" id="L52">            }</span>
+<span class="fc" id="L53">        }</span>
+<span class="fc" id="L54">        return results;</span>
     }
 
     private RewriteRuleValidationResult validateGuarded(String expression, Transformation transformation) {
-<span class="fc" id="L49">        RewriteValidationStatus status = RewriteValidationStatus.UNKNOWN;</span>
-<span class="fc" id="L50">        String evidence = &quot;Guarded rewrite requires assumption-aware equivalence validation&quot;;</span>
-<span class="fc bfc" id="L51" title="All 2 branches covered.">        if (assumptionAwareEquivalenceService != null) {</span>
-<span class="fc" id="L52">            var evaluation = assumptionAwareEquivalenceService.evaluate(expression,</span>
-<span class="fc" id="L53">                transformation.transformedExpression(), transformation.assumptions());</span>
-<span class="fc bfc" id="L54" title="All 3 branches covered.">            status = switch (evaluation.status()) {</span>
-<span class="fc" id="L55">                case CONFIRMED -&gt; RewriteValidationStatus.VALIDATED;</span>
-<span class="fc" id="L56">                case REFUTED -&gt; RewriteValidationStatus.REJECTED;</span>
-<span class="fc" id="L57">                case MISSING_ASSUMPTION, UNSUPPORTED -&gt; RewriteValidationStatus.UNKNOWN;</span>
+<span class="fc" id="L58">        RewriteValidationStatus status = RewriteValidationStatus.UNKNOWN;</span>
+<span class="fc" id="L59">        String evidence = &quot;Guarded rewrite requires assumption-aware equivalence validation&quot;;</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        if (assumptionAwareEquivalenceService != null) {</span>
+<span class="fc" id="L61">            var evaluation = assumptionAwareEquivalenceService.evaluate(expression,</span>
+<span class="fc" id="L62">                transformation.transformedExpression(), transformation.assumptions());</span>
+<span class="fc bfc" id="L63" title="All 3 branches covered.">            status = switch (evaluation.status()) {</span>
+<span class="fc" id="L64">                case CONFIRMED -&gt; RewriteValidationStatus.VALIDATED;</span>
+<span class="fc" id="L65">                case REFUTED -&gt; RewriteValidationStatus.REJECTED;</span>
+<span class="fc" id="L66">                case MISSING_ASSUMPTION, UNSUPPORTED -&gt; RewriteValidationStatus.UNKNOWN;</span>
             };
-<span class="fc" id="L59">            evidence = evaluation.detail();</span>
+<span class="fc" id="L68">            evidence = evaluation.detail();</span>
         }
-<span class="fc" id="L61">        return new RewriteRuleValidationResult(expression, transformation.transformedExpression(),</span>
-<span class="fc" id="L62">            transformation.rule(), status, evidence, transformation.assumptions());</span>
+<span class="fc" id="L70">        return new RewriteRuleValidationResult(expression, transformation.transformedExpression(),</span>
+<span class="fc" id="L71">            transformation.rule(), status, evidence, transformation.assumptions());</span>
     }
 
     public boolean allValidated(List&lt;String&gt; expressions) {
-<span class="fc" id="L66">        List&lt;RewriteRuleValidationResult&gt; results = validate(expressions);</span>
-<span class="pc bpc" id="L67" title="3 of 6 branches missed.">        return !results.isEmpty() &amp;&amp; results.stream().allMatch(result -&gt; result.status() == RewriteValidationStatus.VALIDATED);</span>
+<span class="fc" id="L75">        List&lt;RewriteRuleValidationResult&gt; results = validate(expressions);</span>
+<span class="pc bpc" id="L76" title="1 of 6 branches missed.">        return !results.isEmpty() &amp;&amp; results.stream().allMatch(result -&gt; result.status() == RewriteValidationStatus.VALIDATED);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -19,7 +19,7 @@ public record SuccessfulTransformationPath(
     List&lt;String&gt; assumptions
 ) {
 <span class="fc" id="L21">    public SuccessfulTransformationPath {</span>
-<span class="pc bpc" id="L22" title="2 of 4 branches missed.">        id = id == null || id.isBlank() ? deterministicId(originalExpression, targetExpression, expressionPath, rules) : id;</span>
+<span class="pc bpc" id="L22" title="1 of 4 branches missed.">        id = id == null || id.isBlank() ? deterministicId(originalExpression, targetExpression, expressionPath, rules) : id;</span>
 <span class="fc" id="L23">        expressionPath = List.copyOf(expressionPath);</span>
 <span class="fc" id="L24">        rules = List.copyOf(rules);</span>
 <span class="fc" id="L25">        variableStructure = Map.copyOf(variableStructure);</span>
@@ -59,21 +59,21 @@ public record SuccessfulTransformationPath(
         List&lt;String&gt; expressionPath,
         List&lt;String&gt; rules
     ) {
-<span class="nc" id="L62">        StringBuilder builder = new StringBuilder();</span>
-<span class="nc bnc" id="L63" title="All 2 branches missed.">        builder.append(originalExpression == null ? &quot;&quot; : originalExpression).append('\u0001');</span>
-<span class="nc bnc" id="L64" title="All 2 branches missed.">        builder.append(targetExpression == null ? &quot;&quot; : targetExpression).append('\u0001');</span>
-<span class="nc bnc" id="L65" title="All 2 branches missed.">        if (expressionPath != null) {</span>
-<span class="nc bnc" id="L66" title="All 2 branches missed.">            for (String step : expressionPath) {</span>
-<span class="nc" id="L67">                builder.append(step).append('\u0002');</span>
-<span class="nc" id="L68">            }</span>
+<span class="fc" id="L62">        StringBuilder builder = new StringBuilder();</span>
+<span class="pc bpc" id="L63" title="1 of 2 branches missed.">        builder.append(originalExpression == null ? &quot;&quot; : originalExpression).append('\u0001');</span>
+<span class="pc bpc" id="L64" title="1 of 2 branches missed.">        builder.append(targetExpression == null ? &quot;&quot; : targetExpression).append('\u0001');</span>
+<span class="pc bpc" id="L65" title="1 of 2 branches missed.">        if (expressionPath != null) {</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">            for (String step : expressionPath) {</span>
+<span class="fc" id="L67">                builder.append(step).append('\u0002');</span>
+<span class="fc" id="L68">            }</span>
         }
-<span class="nc" id="L70">        builder.append('\u0001');</span>
-<span class="nc bnc" id="L71" title="All 2 branches missed.">        if (rules != null) {</span>
-<span class="nc bnc" id="L72" title="All 2 branches missed.">            for (String rule : rules) {</span>
-<span class="nc" id="L73">                builder.append(rule).append('\u0003');</span>
-<span class="nc" id="L74">            }</span>
+<span class="fc" id="L70">        builder.append('\u0001');</span>
+<span class="pc bpc" id="L71" title="1 of 2 branches missed.">        if (rules != null) {</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">            for (String rule : rules) {</span>
+<span class="fc" id="L73">                builder.append(rule).append('\u0003');</span>
+<span class="fc" id="L74">            }</span>
         }
-<span class="nc" id="L76">        return &quot;path-&quot; + Long.toHexString(Integer.toUnsignedLong(builder.toString().hashCode()));</span>
+<span class="fc" id="L76">        return &quot;path-&quot; + Long.toHexString(Integer.toUnsignedLong(builder.toString().hashCode()));</span>
     }
 
     public SuccessfulTransformationPath(
@@ -87,7 +87,7 @@ public record SuccessfulTransformationPath(
         String equivalenceEvidence,
         Map&lt;String, String&gt; variableStructure
     ) {
-<span class="nc" id="L90">        this(</span>
+<span class="fc" id="L90">        this(</span>
             null,
             originalExpression,
             targetExpression,
@@ -98,9 +98,9 @@ public record SuccessfulTransformationPath(
             equivalenceVerified,
             equivalenceEvidence,
             variableStructure,
-<span class="nc" id="L101">            List.of()</span>
+<span class="fc" id="L101">            List.of()</span>
         );
-<span class="nc" id="L103">    }</span>
+<span class="fc" id="L103">    }</span>
 
     public SuccessfulTransformationPath(
         String originalExpression,
@@ -135,14 +135,14 @@ public record SuccessfulTransformationPath(
     }
 
     public SuccessfulTransformationPath withAssumptions(List&lt;String&gt; additionalAssumptions) {
-<span class="nc" id="L138">        AssumptionSignature merged = AssumptionSignature.merge(</span>
-<span class="nc" id="L139">            AssumptionSignature.ofExpressions(assumptions),</span>
-<span class="nc" id="L140">            AssumptionSignature.ofExpressions(additionalAssumptions)</span>
+<span class="fc" id="L138">        AssumptionSignature merged = AssumptionSignature.merge(</span>
+<span class="fc" id="L139">            AssumptionSignature.ofExpressions(assumptions),</span>
+<span class="fc" id="L140">            AssumptionSignature.ofExpressions(additionalAssumptions)</span>
         );
-<span class="nc" id="L142">        return new SuccessfulTransformationPath(</span>
+<span class="fc" id="L142">        return new SuccessfulTransformationPath(</span>
             id, originalExpression, targetExpression, expressionPath, rules,
             scoreBefore, scoreAfter, equivalenceVerified, equivalenceEvidence,
-<span class="nc" id="L145">            variableStructure, merged.normalizedAssumptions()</span>
+<span class="fc" id="L145">            variableStructure, merged.normalizedAssumptions()</span>
         );
     }
 }

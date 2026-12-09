@@ -197,7 +197,7 @@ final class DomainExportWorkspaceActions {
 
 <span class="fc" id="L198">    private record CheckedCandidate(ObjectNode report, Optional&lt;ScopedLogicDiscoveryDomain.Certificate&gt; certificate) {}</span>
 
-    private static CheckedCandidate scopedCheck(DomainExportWorkspace workspace, String candidateHash) {
+    private static CheckedCandidate scopedCheck(DomainExportWorkspace workspace, String candidateHash) throws IOException {
 <span class="fc" id="L201">        String project = System.getProperty(&quot;regelsuche.lean.project&quot;, System.getenv().getOrDefault(&quot;REGELSUCHE_LEAN_PROJECT&quot;, &quot;&quot;));</span>
 <span class="fc" id="L202">        String rebuild = System.getProperty(&quot;regelsuche.lean.rebuild.project&quot;, System.getenv().getOrDefault(&quot;REGELSUCHE_LEAN_REBUILD_PROJECT&quot;, &quot;&quot;));</span>
 <span class="pc bpc" id="L203" title="3 of 4 branches missed.">        boolean configured = !project.isBlank() &amp;&amp; !rebuild.isBlank();</span>
@@ -230,98 +230,99 @@ final class DomainExportWorkspaceActions {
 <span class="nc" id="L230">                proof.put(&quot;rebuildHash&quot;, evaluation.certificate().rebuildHash());</span>
             }
 <span class="fc" id="L232">        });</span>
-<span class="fc" id="L233">        return new CheckedCandidate(result, checked.freshProof().map(DiscoveryDomain.Evaluation::certificate));</span>
+<span class="fc" id="L233">        result.set(&quot;assessment&quot;, JSON.readTree(DomainSnapshotAssessment.assess(workspace, checked).toCanonicalJson()));</span>
+<span class="fc" id="L234">        return new CheckedCandidate(result, checked.freshProof().map(DiscoveryDomain.Evaluation::certificate));</span>
     }
 
     private static void sendReceipt(HttpExchange exchange, String runId,
             String digest, byte[] bytes, String filePrefix) throws IOException {
-<span class="fc" id="L238">        exchange.getResponseHeaders().set(&quot;X-Regelsuche-Run-Id&quot;, runId);</span>
-<span class="fc" id="L239">        exchange.getResponseHeaders().set(&quot;ETag&quot;, &quot;\&quot;&quot; + digest + &quot;\&quot;&quot;);</span>
-<span class="fc" id="L240">        exchange.getResponseHeaders().set(&quot;Content-Disposition&quot;, &quot;attachment; filename=\&quot;&quot; + filePrefix + &quot;-&quot; + digest + &quot;.json\&quot;&quot;);</span>
-<span class="fc" id="L241">        send(exchange, 200, bytes);</span>
-<span class="fc" id="L242">    }</span>
+<span class="fc" id="L239">        exchange.getResponseHeaders().set(&quot;X-Regelsuche-Run-Id&quot;, runId);</span>
+<span class="fc" id="L240">        exchange.getResponseHeaders().set(&quot;ETag&quot;, &quot;\&quot;&quot; + digest + &quot;\&quot;&quot;);</span>
+<span class="fc" id="L241">        exchange.getResponseHeaders().set(&quot;Content-Disposition&quot;, &quot;attachment; filename=\&quot;&quot; + filePrefix + &quot;-&quot; + digest + &quot;.json\&quot;&quot;);</span>
+<span class="fc" id="L242">        send(exchange, 200, bytes);</span>
+<span class="fc" id="L243">    }</span>
 
     private static void sendOriginalFile(HttpExchange exchange, DomainExportWorkspace workspace,
             String fileName) throws IOException {
         byte[] bytes;
-<span class="fc bfc" id="L247" title="All 2 branches covered.">        if (fileName.equals(DomainDiscoveryExport.MANIFEST_FILE_NAME)) bytes = workspace.originalManifestBytes();</span>
+<span class="fc bfc" id="L248" title="All 2 branches covered.">        if (fileName.equals(DomainDiscoveryExport.MANIFEST_FILE_NAME)) bytes = workspace.originalManifestBytes();</span>
         else {
-<span class="fc" id="L249">            var role = Arrays.stream(DomainDiscoveryExport.ArtifactRole.values()).filter(value -&gt; value.fileName().equals(fileName)).findFirst();</span>
-<span class="pc bpc" id="L250" title="1 of 2 branches missed.">            if (role.isEmpty()) { error(exchange, 404, &quot;DOMAIN_EXPORT_FILE_NOT_FOUND&quot;, &quot;unsupported original file&quot;); return; }</span>
-<span class="fc" id="L251">            bytes = workspace.originalArtifactBytes(role.get());</span>
+<span class="fc" id="L250">            var role = Arrays.stream(DomainDiscoveryExport.ArtifactRole.values()).filter(value -&gt; value.fileName().equals(fileName)).findFirst();</span>
+<span class="pc bpc" id="L251" title="1 of 2 branches missed.">            if (role.isEmpty()) { error(exchange, 404, &quot;DOMAIN_EXPORT_FILE_NOT_FOUND&quot;, &quot;unsupported original file&quot;); return; }</span>
+<span class="fc" id="L252">            bytes = workspace.originalArtifactBytes(role.get());</span>
         }
-<span class="fc" id="L253">        exchange.getResponseHeaders().set(&quot;X-Regelsuche-Run-Id&quot;, workspace.runId());</span>
-<span class="fc" id="L254">        send(exchange, 200, bytes);</span>
-<span class="fc" id="L255">    }</span>
+<span class="fc" id="L254">        exchange.getResponseHeaders().set(&quot;X-Regelsuche-Run-Id&quot;, workspace.runId());</span>
+<span class="fc" id="L255">        send(exchange, 200, bytes);</span>
+<span class="fc" id="L256">    }</span>
 
     private static void handleIndex(HttpExchange exchange, DomainExportWorkspaceRepository repository,
             boolean post, int maxBytes) throws IOException {
-<span class="fc bfc" id="L259" title="All 2 branches covered.">        if (post) {</span>
-<span class="fc" id="L260">            var workspace = repository.importSnapshot(read(exchange, maxBytes));</span>
-<span class="fc" id="L261">            exchange.getResponseHeaders().set(&quot;Location&quot;, BASE + &quot;/&quot; + workspace.runId().substring(7));</span>
-<span class="fc" id="L262">            sendWorkspace(exchange, 201, workspace);</span>
-<span class="fc" id="L263">        } else {</span>
-<span class="fc" id="L264">            var page = repository.list(queryInt(exchange, &quot;offset&quot;, 0), queryInt(exchange, &quot;limit&quot;, 25));</span>
-<span class="fc" id="L265">            String body = new JsonWriter().beginObject().property(&quot;schema&quot;, &quot;regelsuche.domain-export-workspace-index/v1&quot;)</span>
-<span class="fc" id="L266">                .property(&quot;offset&quot;, page.offset()).property(&quot;limit&quot;, page.limit()).property(&quot;total&quot;, page.total())</span>
-<span class="fc" id="L267">                .array(&quot;exports&quot;, array -&gt; page.exports().forEach(workspace -&gt; array.objectValue(item -&gt;</span>
-<span class="fc" id="L268">                    item.property(&quot;runId&quot;, workspace.runId()).property(&quot;workspaceContentHash&quot;, workspace.contentHash())</span>
-<span class="fc" id="L269">                        .property(&quot;domainId&quot;, workspace.evidence().descriptor().domainId()).property(&quot;domainRevision&quot;, workspace.evidence().descriptor().revision())</span>
-<span class="fc" id="L270">                        .property(&quot;campaignId&quot;, workspace.evidence().campaignId()).property(&quot;outcome&quot;, workspace.evidence().outcome().name()))))</span>
-<span class="fc" id="L271">                .endObject().toString();</span>
-<span class="fc" id="L272">            send(exchange, 200, body);</span>
+<span class="fc bfc" id="L260" title="All 2 branches covered.">        if (post) {</span>
+<span class="fc" id="L261">            var workspace = repository.importSnapshot(read(exchange, maxBytes));</span>
+<span class="fc" id="L262">            exchange.getResponseHeaders().set(&quot;Location&quot;, BASE + &quot;/&quot; + workspace.runId().substring(7));</span>
+<span class="fc" id="L263">            sendWorkspace(exchange, 201, workspace);</span>
+<span class="fc" id="L264">        } else {</span>
+<span class="fc" id="L265">            var page = repository.list(queryInt(exchange, &quot;offset&quot;, 0), queryInt(exchange, &quot;limit&quot;, 25));</span>
+<span class="fc" id="L266">            String body = new JsonWriter().beginObject().property(&quot;schema&quot;, &quot;regelsuche.domain-export-workspace-index/v1&quot;)</span>
+<span class="fc" id="L267">                .property(&quot;offset&quot;, page.offset()).property(&quot;limit&quot;, page.limit()).property(&quot;total&quot;, page.total())</span>
+<span class="fc" id="L268">                .array(&quot;exports&quot;, array -&gt; page.exports().forEach(workspace -&gt; array.objectValue(item -&gt;</span>
+<span class="fc" id="L269">                    item.property(&quot;runId&quot;, workspace.runId()).property(&quot;workspaceContentHash&quot;, workspace.contentHash())</span>
+<span class="fc" id="L270">                        .property(&quot;domainId&quot;, workspace.evidence().descriptor().domainId()).property(&quot;domainRevision&quot;, workspace.evidence().descriptor().revision())</span>
+<span class="fc" id="L271">                        .property(&quot;campaignId&quot;, workspace.evidence().campaignId()).property(&quot;outcome&quot;, workspace.evidence().outcome().name()))))</span>
+<span class="fc" id="L272">                .endObject().toString();</span>
+<span class="fc" id="L273">            send(exchange, 200, body);</span>
         }
-<span class="fc" id="L274">    }</span>
+<span class="fc" id="L275">    }</span>
 
     private static Map&lt;String, Object&gt; readBoundRequest(HttpExchange exchange, int maxBytes, Set&lt;String&gt; fields) throws IOException {
-<span class="fc" id="L277">        requireJson(exchange);</span>
-<span class="fc" id="L278">        var request = new StreamingJsonRequestBody(Math.min(maxBytes, 4096)).readObject(exchange);</span>
-<span class="fc bfc" id="L279" title="All 2 branches covered.">        if (!request.keySet().equals(fields)</span>
-<span class="fc bfc" id="L280" title="All 6 branches covered.">                || request.values().stream().anyMatch(value -&gt; !(value instanceof String hash) || !hash.matches(&quot;sha256:[0-9a-f]{64}&quot;))) {</span>
-<span class="fc" id="L281">            throw new IllegalArgumentException(&quot;action requires exact bound SHA-256 identities: &quot; + fields.stream().sorted().toList());</span>
+<span class="fc" id="L278">        requireJson(exchange);</span>
+<span class="fc" id="L279">        var request = new StreamingJsonRequestBody(Math.min(maxBytes, 4096)).readObject(exchange);</span>
+<span class="fc bfc" id="L280" title="All 2 branches covered.">        if (!request.keySet().equals(fields)</span>
+<span class="fc bfc" id="L281" title="All 6 branches covered.">                || request.values().stream().anyMatch(value -&gt; !(value instanceof String hash) || !hash.matches(&quot;sha256:[0-9a-f]{64}&quot;))) {</span>
+<span class="fc" id="L282">            throw new IllegalArgumentException(&quot;action requires exact bound SHA-256 identities: &quot; + fields.stream().sorted().toList());</span>
         }
-<span class="fc" id="L283">        return request;</span>
+<span class="fc" id="L284">        return request;</span>
     }
 
     private static byte[] read(HttpExchange exchange, int maxBytes) throws IOException {
-<span class="fc" id="L287">        requireJson(exchange);</span>
-<span class="fc" id="L288">        try (var input = BoundedRequestBody.open(exchange, Math.min(maxBytes, DomainExportWorkspaceRepository.MAX_UPLOAD_BYTES))) { return input.readAllBytes(); }</span>
+<span class="fc" id="L288">        requireJson(exchange);</span>
+<span class="fc" id="L289">        try (var input = BoundedRequestBody.open(exchange, Math.min(maxBytes, DomainExportWorkspaceRepository.MAX_UPLOAD_BYTES))) { return input.readAllBytes(); }</span>
     }
 
     private static void requireJson(HttpExchange exchange) {
-<span class="fc" id="L292">        String type = exchange.getRequestHeaders().getFirst(&quot;Content-Type&quot;);</span>
-<span class="pc bpc" id="L293" title="1 of 4 branches missed.">        if (type == null || !type.split(&quot;;&quot;, 2)[0].trim().equalsIgnoreCase(&quot;application/json&quot;)) throw new IllegalArgumentException(&quot;Content-Type must be application/json&quot;);</span>
-<span class="fc" id="L294">    }</span>
+<span class="fc" id="L293">        String type = exchange.getRequestHeaders().getFirst(&quot;Content-Type&quot;);</span>
+<span class="pc bpc" id="L294" title="1 of 4 branches missed.">        if (type == null || !type.split(&quot;;&quot;, 2)[0].trim().equalsIgnoreCase(&quot;application/json&quot;)) throw new IllegalArgumentException(&quot;Content-Type must be application/json&quot;);</span>
+<span class="fc" id="L295">    }</span>
 
     private static int queryInt(HttpExchange exchange, String key, int fallback) {
-<span class="fc" id="L297">        String query = exchange.getRequestURI().getRawQuery();</span>
-<span class="fc bfc" id="L298" title="All 2 branches covered.">        if (query == null) return fallback;</span>
-<span class="fc" id="L299">        String result = null;</span>
-<span class="fc bfc" id="L300" title="All 2 branches covered.">        for (String part : query.split(&quot;&amp;&quot;)) {</span>
-<span class="fc" id="L301">            String[] pair = part.split(&quot;=&quot;, 2);</span>
-<span class="pc bpc" id="L302" title="2 of 4 branches missed.">            if (!Set.of(&quot;offset&quot;, &quot;limit&quot;).contains(pair[0]) || pair.length != 2) throw new IllegalArgumentException(&quot;unsupported list query&quot;);</span>
-<span class="fc bfc" id="L303" title="All 2 branches covered.">            if (pair[0].equals(key)) {</span>
-<span class="pc bpc" id="L304" title="2 of 4 branches missed.">                if (result != null || !pair[1].matches(&quot;[0-9]+&quot;)) throw new IllegalArgumentException(&quot;invalid list query&quot;);</span>
-<span class="fc" id="L305">                result = pair[1];</span>
+<span class="fc" id="L298">        String query = exchange.getRequestURI().getRawQuery();</span>
+<span class="fc bfc" id="L299" title="All 2 branches covered.">        if (query == null) return fallback;</span>
+<span class="fc" id="L300">        String result = null;</span>
+<span class="fc bfc" id="L301" title="All 2 branches covered.">        for (String part : query.split(&quot;&amp;&quot;)) {</span>
+<span class="fc" id="L302">            String[] pair = part.split(&quot;=&quot;, 2);</span>
+<span class="pc bpc" id="L303" title="2 of 4 branches missed.">            if (!Set.of(&quot;offset&quot;, &quot;limit&quot;).contains(pair[0]) || pair.length != 2) throw new IllegalArgumentException(&quot;unsupported list query&quot;);</span>
+<span class="fc bfc" id="L304" title="All 2 branches covered.">            if (pair[0].equals(key)) {</span>
+<span class="pc bpc" id="L305" title="2 of 4 branches missed.">                if (result != null || !pair[1].matches(&quot;[0-9]+&quot;)) throw new IllegalArgumentException(&quot;invalid list query&quot;);</span>
+<span class="fc" id="L306">                result = pair[1];</span>
             }
         }
-<span class="pc bpc" id="L308" title="1 of 2 branches missed.">        return result == null ? fallback : Integer.parseInt(result);</span>
+<span class="pc bpc" id="L309" title="1 of 2 branches missed.">        return result == null ? fallback : Integer.parseInt(result);</span>
     }
 
     private static void sendWorkspace(HttpExchange exchange, int status, DomainExportWorkspace workspace) throws IOException {
-<span class="fc" id="L312">        exchange.getResponseHeaders().set(&quot;X-Regelsuche-Run-Id&quot;, workspace.runId());</span>
-<span class="fc" id="L313">        exchange.getResponseHeaders().set(&quot;ETag&quot;, &quot;\&quot;&quot; + workspace.contentHash().substring(7) + &quot;\&quot;&quot;);</span>
-<span class="fc" id="L314">        send(exchange, status, workspace.toCanonicalJson());</span>
-<span class="fc" id="L315">    }</span>
+<span class="fc" id="L313">        exchange.getResponseHeaders().set(&quot;X-Regelsuche-Run-Id&quot;, workspace.runId());</span>
+<span class="fc" id="L314">        exchange.getResponseHeaders().set(&quot;ETag&quot;, &quot;\&quot;&quot; + workspace.contentHash().substring(7) + &quot;\&quot;&quot;);</span>
+<span class="fc" id="L315">        send(exchange, status, workspace.toCanonicalJson());</span>
+<span class="fc" id="L316">    }</span>
     private static void error(HttpExchange exchange, int status, String code, String message) throws IOException {
-<span class="fc" id="L317">        send(exchange, status, new JsonWriter().beginObject().property(&quot;code&quot;, code).property(&quot;message&quot;, message).endObject().toString());</span>
-<span class="fc" id="L318">    }</span>
-<span class="fc" id="L319">    private static void send(HttpExchange exchange, int status, String body) throws IOException { send(exchange, status, body.getBytes(StandardCharsets.UTF_8)); }</span>
+<span class="fc" id="L318">        send(exchange, status, new JsonWriter().beginObject().property(&quot;code&quot;, code).property(&quot;message&quot;, message).endObject().toString());</span>
+<span class="fc" id="L319">    }</span>
+<span class="fc" id="L320">    private static void send(HttpExchange exchange, int status, String body) throws IOException { send(exchange, status, body.getBytes(StandardCharsets.UTF_8)); }</span>
     private static void send(HttpExchange exchange, int status, byte[] body) throws IOException {
-<span class="fc" id="L321">        exchange.getResponseHeaders().set(&quot;Content-Type&quot;, &quot;application/json; charset=utf-8&quot;);</span>
-<span class="fc" id="L322">        exchange.getResponseHeaders().set(&quot;Cache-Control&quot;, &quot;no-store&quot;);</span>
-<span class="fc" id="L323">        exchange.sendResponseHeaders(status, body.length);</span>
-<span class="fc" id="L324">        try (var output = exchange.getResponseBody()) { output.write(body); }</span>
-<span class="fc" id="L325">    }</span>
+<span class="fc" id="L322">        exchange.getResponseHeaders().set(&quot;Content-Type&quot;, &quot;application/json; charset=utf-8&quot;);</span>
+<span class="fc" id="L323">        exchange.getResponseHeaders().set(&quot;Cache-Control&quot;, &quot;no-store&quot;);</span>
+<span class="fc" id="L324">        exchange.sendResponseHeaders(status, body.length);</span>
+<span class="fc" id="L325">        try (var output = exchange.getResponseBody()) { output.write(body); }</span>
+<span class="fc" id="L326">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A finite list of cofactors detects a set of primes of relative density zero in each odd residue class modulo four, despite a long initial run of successes.">
+  <title>What fraction of primes can a fixed cofactor list find? · Regelsuche</title>
+  <link rel="stylesheet" href="../stil.css">
+  <link rel="alternate" hreflang="de" href="kofaktoren.html">
+</head>
+<body>
+  <header><a href="../">Research notes</a> · <a href="kofaktoren.html" lang="de" hreflang="de">Deutsche Fassung</a></header>
+  <main><article>
+    <p class="meta">Primachsenraum · English proof of the note dated 28 November 2026</p>
+    <h1>What fraction of primes can a fixed cofactor list find?</h1>
+    <p>Start with 0. Scan the positive integers in order, admitting an offset whenever the resulting set still misses at least one residue class modulo every prime. Write <i>G</i> for the resulting greedy set and <i>J</i> for the integers of the form 2<i>g</i> + 1 with <i>g</i> in <i>G</i>. For each of the 368,306 primes <i>p</i> ≡ 1 (mod 4) up to 11,170,477, the computation finds an <i>m</i> ≤ 181 such that <i>mp</i> belongs to <i>J</i>.</p>
+    <p><strong>Theorem.</strong> Fix any positive integer <i>K</i> and let <i>a</i> be 1 or 3. Among primes <i>p</i> ≤ <i>X</i> with <i>p</i> ≡ <i>a</i> (mod 4), the proportion for which <i>mp</i> belongs to <i>J</i> for some 1 ≤ <i>m</i> ≤ <i>K</i> tends to zero as <i>X</i> tends to infinity. Thus no fixed cofactor bound can certify the occurrence of a positive fraction of the primes in either class. Which primes eventually occur with unrestricted cofactor remains open.</p>
+
+    <h2>The prime divisors that can block an entry</h2>
+    <p>Let <i>T</i> be the set of odd primes dividing at least one member of <i>J</i>. For each <i>s</i> in <i>T</i>, choose a class <i>b</i><sub><i>s</i></sub> missing from <i>J</i> modulo <i>s</i>. Such a class exists, since otherwise a finite greedy prefix would already occupy every class. It is nonzero because some member of <i>J</i> is divisible by <i>s</i>.</p>
+    <p>Consider a prime ℓ ≡ 1 (mod 4) whose offset (ℓ − 1)/2 was rejected. This offset is even, so some odd prime <i>s</i> blocked it. The <i>s</i> − 1 other norm classes had already appeared. All greedy offsets are even, so before ℓ there are only (ℓ − 1)/4 possible norms. Hence ℓ ≥ 4(<i>s</i> − 1) + 1 ≥ 2<i>s</i>. Since ℓ is prime, its class modulo <i>s</i> is nonzero. The zero class had therefore appeared, giving <i>s</i> ∈ <i>T</i>. The unique missing class satisfies ℓ ≡ <i>b</i><sub><i>s</i></sub> (mod <i>s</i>).</p>
+
+    <h2>The sum of the reciprocals of these divisors diverges</h2>
+    <p>Suppose instead that ∑<sub><i>s</i>∈<i>T</i></sub> 1/<i>s</i> converges. Then <i>P</i> = ∏<sub><i>s</i>∈<i>T</i></sub> (1 − 1/(<i>s</i> − 1)) is positive. For a finite subset <i>S</i> of <i>T</i>, the Chinese remainder theorem and the prime number theorem for fixed arithmetic progressions show that primes ℓ ≡ 1 (mod 4) avoiding the chosen classes for all <i>s</i> ∈ <i>S</i> have relative density ∏<sub><i>s</i>∈<i>S</i></sub> (1 − 1/(<i>s</i> − 1)) within that class modulo 4. Partial summation gives a reciprocal sum up to <i>X</i> of at least (<i>P</i>/2 + <i>o</i>(1)) log log <i>X</i>.</p>
+    <p>Among these primes, those admitted to <i>J</i> belong to <i>T</i> and have bounded reciprocal sum by assumption. Each rejected prime is blocked by some <i>s</i> in <i>T</i> outside <i>S</i> and is at least 2<i>s</i>. The Brun–Titchmarsh inequality, followed by partial summation from 2<i>s</i>, bounds the sum of reciprocals of primes in its blocking class between 2<i>s</i> and <i>X</i> by <i>C</i>(1 + log log <i>X</i>)/<i>s</i>, for an absolute constant <i>C</i>. The estimate uses the integral of 1/(<i>t</i> log(<i>t</i>/<i>s</i>)) starting at 2<i>s</i>. Choose <i>S</i> so that <i>C</i>∑<sub><i>s</i>∈<i>T</i>∖<i>S</i></sub> 1/<i>s</i> &lt; <i>P</i>/4. The resulting upper bound contradicts the preceding lower bound as <i>X</i> tends to infinity.</p>
+
+    <h2>Why a bounded cofactor reaches density zero</h2>
+    <p>Fix <i>m</i>. For every <i>s</i> ∈ <i>T</i> with <i>s</i> not dividing <i>m</i>, membership <i>mp</i> ∈ <i>J</i> forces <i>p</i> to avoid the nonzero class <i>b</i><sub><i>s</i></sub><i>m</i><sup>−1</sup> modulo <i>s</i>. For any finite choice of these primes, the product above bounds the upper relative natural density in either odd class modulo 4. The sum of 1/<i>s</i> still diverges after removing the finitely many prime divisors of <i>m</i>, so the products can be made arbitrarily small. The finite union over 1 ≤ <i>m</i> ≤ <i>K</i> still has density zero.</p>
+
+    <h2>A finite check</h2>
+    <p>At <i>p</i> = 36,233,161, a certificate with 23 blocking primes excludes all 46 possible cofactors through 184. This is a concrete exception to the bound 181 observed in the initial range. See the <a href="kofaktoren.html" hreflang="de">German note and certificate</a> and the <a href="../greedy-prime-offsets/Moree-2088-reproduction.zip">reproduction package</a>.</p>
+    <p>The proof uses the prime number theorem in fixed progressions and the Brun–Titchmarsh inequality. Substantial AI assistance was used in the project. Independent mathematical review is pending. <a href="https://dms.umontreal.ca/~koukoulo/documents/publications/primes.pdf">D. Koukoulopoulos, <cite>The Distribution of Prime Numbers</cite>, Theorem 20.1</a>.</p>
+  </article></main>
+</body>
+</html>

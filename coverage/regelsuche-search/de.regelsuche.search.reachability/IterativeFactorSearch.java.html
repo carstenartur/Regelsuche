@@ -16,11 +16,11 @@ final class IterativeFactorSearch {
 
     static List&lt;Step&gt; find(ReversibleFactorFragment fragment, State source, State target, int depth, Counter work) {
 <span class="fc bfc" id="L18" title="All 2 branches covered.">        if (source.equals(target)) return List.of();</span>
-<span class="pc bpc" id="L19" title="1 of 2 branches missed.">        for (int limit = 1; limit &lt;= depth; limit++) {</span>
+<span class="fc bfc" id="L19" title="All 2 branches covered.">        for (int limit = 1; limit &lt;= depth; limit++) {</span>
 <span class="fc" id="L20">            Pass pass = searchToDepth(fragment, source, target, limit, work);</span>
 <span class="fc bfc" id="L21" title="All 6 branches covered.">            if (pass.path() != null || !pass.touchedLimit() || limit == depth) return pass.path();</span>
         }
-<span class="nc" id="L23">        return null;</span>
+<span class="fc" id="L23">        return null;</span>
     }
 
 <span class="fc" id="L26">    private record Frame(State state, Iterator&lt;Arc&gt; arcs) { }</span>

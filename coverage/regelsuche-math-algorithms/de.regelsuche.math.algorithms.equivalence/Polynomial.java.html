@@ -81,17 +81,17 @@ public final class Polynomial {
     }
 
     public boolean coefficientMagnitudeExceeds(int maxCoefficient) {
-<span class="nc bnc" id="L84" title="All 2 branches missed.">        if (maxCoefficient &lt;= 0) {</span>
+<span class="pc bpc" id="L84" title="1 of 2 branches missed.">        if (maxCoefficient &lt;= 0) {</span>
 <span class="nc" id="L85">            return false;</span>
         }
-<span class="nc" id="L87">        java.math.BigInteger bound = java.math.BigInteger.valueOf(maxCoefficient);</span>
-<span class="nc bnc" id="L88" title="All 2 branches missed.">        for (Rational coefficient : terms.values()) {</span>
-<span class="nc bnc" id="L89" title="All 2 branches missed.">            if (coefficient.numerator().abs().compareTo(bound) &gt; 0</span>
-<span class="nc bnc" id="L90" title="All 2 branches missed.">                || coefficient.denominator().abs().compareTo(bound) &gt; 0) {</span>
-<span class="nc" id="L91">                return true;</span>
+<span class="fc" id="L87">        java.math.BigInteger bound = java.math.BigInteger.valueOf(maxCoefficient);</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">        for (Rational coefficient : terms.values()) {</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">            if (coefficient.numerator().abs().compareTo(bound) &gt; 0</span>
+<span class="pc bpc" id="L90" title="1 of 2 branches missed.">                || coefficient.denominator().abs().compareTo(bound) &gt; 0) {</span>
+<span class="fc" id="L91">                return true;</span>
             }
-<span class="nc" id="L93">        }</span>
-<span class="nc" id="L94">        return false;</span>
+<span class="fc" id="L93">        }</span>
+<span class="fc" id="L94">        return false;</span>
     }
 
     public Optional&lt;Term&gt; leadingTerm(MonomialOrder order) {

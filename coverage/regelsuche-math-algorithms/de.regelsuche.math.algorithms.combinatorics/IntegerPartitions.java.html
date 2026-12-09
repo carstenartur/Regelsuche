@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>IntegerPartitions.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.combinatorics</a> &gt; <span class="el_source">IntegerPartitions.java</span></div><h1>IntegerPartitions.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.combinatorics;
+
+import java.math.BigInteger;
+import java.util.Arrays;
+
+/** Exact counts of integer partitions. */
+public final class IntegerPartitions {
+    private IntegerPartitions() {}
+
+    /** Counts unordered sums of positive odd parts, including the empty partition of zero. */
+    public static BigInteger countIntoOddParts(int total) {
+<span class="fc bfc" id="L12" title="All 2 branches covered.">        if (total &lt; 0) throw new IllegalArgumentException(&quot;partition total must be nonnegative&quot;);</span>
+<span class="fc" id="L13">        var counts = new BigInteger[Math.addExact(total, 1)];</span>
+        // Using only the part 1 gives exactly one partition of every total.
+<span class="fc" id="L15">        Arrays.fill(counts, BigInteger.ONE);</span>
+<span class="fc bfc" id="L16" title="All 2 branches covered.">        for (int part = 3; part &lt;= total; part += 2) {</span>
+<span class="fc bfc" id="L17" title="All 2 branches covered.">            for (int sum = part; sum &lt;= total; sum++) {</span>
+<span class="fc" id="L18">                counts[sum] = counts[sum].add(counts[sum - part]);</span>
+            }
+        }
+<span class="fc" id="L21">        return counts[total];</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

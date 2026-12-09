@@ -112,10 +112,10 @@ public final class RationalRecurrences {
     }
 
     /** Verify a complete observed equation, including zero leading coefficients. */
-    static boolean satisfies(Model model, int index, BigInteger parameter, List&lt;ExactRational&gt; row, Limits limits) {
+    static boolean satisfies(Model model, int index, BigInteger parameter, List&lt;ExactRational&gt; row) {
 <span class="nc bnc" id="L116" title="All 4 branches missed.">        if (row.size() != model.order() + 1 || (long) index + model.order() &gt; Integer.MAX_VALUE)</span>
 <span class="nc" id="L117">            throw new IllegalArgumentException(&quot;invalid observed recurrence window&quot;);</span>
-<span class="nc" id="L118">        var work = new RecurrenceWork(limits);</span>
+<span class="nc" id="L118">        var work = model.predictionWork();</span>
         try {
 <span class="nc" id="L120">            work.check(parameter);</span>
 <span class="nc" id="L121">            checkTerms(row, work);</span>
@@ -131,14 +131,14 @@ public final class RationalRecurrences {
         }
     }
 
-    static Prediction predict(Model model, int index, BigInteger parameter, List&lt;ExactRational&gt; window, Limits limits) {
+    static Prediction predict(Model model, int index, BigInteger parameter, List&lt;ExactRational&gt; window) {
 <span class="nc" id="L135">        Objects.requireNonNull(parameter);</span>
 <span class="nc" id="L136">        Objects.requireNonNull(window);</span>
 <span class="nc bnc" id="L137" title="All 2 branches missed.">        if (window.size() != model.order()) throw new IllegalArgumentException(&quot;expected one value per preceding lag&quot;);</span>
 <span class="nc bnc" id="L138" title="All 2 branches missed.">        if ((long) index + model.order() &gt; Integer.MAX_VALUE) {</span>
 <span class="nc" id="L139">            throw new IllegalArgumentException(&quot;predicted index exceeds the integer index range&quot;);</span>
         }
-<span class="nc" id="L141">        var work = new RecurrenceWork(limits);</span>
+<span class="nc" id="L141">        var work = model.predictionWork();</span>
         try {
 <span class="nc" id="L143">            work.check(parameter);</span>
 <span class="nc" id="L144">            work.charge(model.order());</span>

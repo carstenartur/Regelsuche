@@ -18,6 +18,19 @@ public record GeneralizedPattern(
 <span class="fc" id="L18">            : Map.copyOf(expressionPlaceholderValues);</span>
 <span class="fc" id="L19">    }</span>
 
+    static String observedBindings(String placeholder, List&lt;String&gt; values) {
+<span class="fc" id="L22">        return placeholder + &quot; \u2208 {&quot; + String.join(&quot;, &quot;, values) + &quot;}&quot;;</span>
+    }
+
+    /** Observations describe source examples. Every other relation can restrict the quantified schema. */
+    boolean hasUnresolvedPremises() {
+<span class="fc bfc" id="L27" title="All 2 branches covered.">        if (parameterRelations.isEmpty()) return false;</span>
+<span class="fc" id="L28">        List&lt;String&gt; observations = expressionPlaceholderValues.entrySet().stream()</span>
+<span class="fc" id="L29">            .map(entry -&gt; observedBindings(entry.getKey(), entry.getValue()))</span>
+<span class="fc" id="L30">            .toList();</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">        return !observations.containsAll(parameterRelations);</span>
+    }
+
     /** Backwards-compatible constructor for callers that don't need expression placeholders. */
     public GeneralizedPattern(
         String leftPattern,
@@ -25,7 +38,7 @@ public record GeneralizedPattern(
         Map&lt;String, List&lt;Integer&gt;&gt; placeholderValues,
         List&lt;String&gt; parameterRelations
     ) {
-<span class="fc" id="L28">        this(leftPattern, rightPattern, placeholderValues, parameterRelations, Map.of());</span>
-<span class="fc" id="L29">    }</span>
+<span class="fc" id="L41">        this(leftPattern, rightPattern, placeholderValues, parameterRelations, Map.of());</span>
+<span class="fc" id="L42">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -2,9 +2,13 @@
 
 Der aktuelle Launcher schreibt `regelsuche.finite-search-knowledge-comparison/v2`
 und kennzeichnet den Controller als `regelsuche.guided-factor-deepening/v2`.
-Als Eingaben gelten weiterhin die öffentliche Matrix mit 16 Fällen und zehn
-Verfahren, das reversible Vier-Regel-Inventar und die Budgets des
-[ursprünglichen Plans](../finite-search-knowledge-v1/plan.json).
+Die 16 öffentlichen Fälle, zehn Verfahren und Budgets stammen aus dem
+[ursprünglichen Plan](../finite-search-knowledge-v1/plan.json). Der aktuelle
+Bericht kennzeichnet das strukturerhaltende Vier-Regel-Fragment als
+`regelsuche.reversible-factor-add/v2`. Die unten ausgewertete historische
+Dreifach-Reproduktion ist an ihren veröffentlichten Quellstand und das
+frühere Fragment gebunden. Die [direkte Gegenüberstellung](../reversible-factor-search.md)
+dokumentiert den Unterschied am geklammerten Drei-Schritt-Fall.
 
 - Eine erschöpfte Tabellenabfrage unterscheidet ein fehlendes Ziel
   (`NOT_IN_TABLE`) von einem gespeicherten Ziel ohne gefundenen Pfad innerhalb

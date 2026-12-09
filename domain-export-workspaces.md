@@ -147,12 +147,26 @@ seine Nachweise im Verzeichnis aus `regelsuche.proof.evidence`.
 
 Die Prüfung rekonstruiert den Vorschlag aus dem ursprünglichen Seed und verlangt
 den exakten Kandidatenhash, den passenden gespeicherten Zustand und seine
-akzeptierte Quellkante. Kandidat und Zustände müssen innerhalb von 4.096 Einheiten
+akzeptierte Quellkante. Für den Ausgangs- und den Kandidatenzustand berechnet
+sie außerdem die Zielbewertung erneut. Ein abweichender Punktwert, eine andere
+Kandidatenbereitschaft oder abweichende Angaben zur Formationsarbeit führen
+vor dem Aufruf des Beweisempfängers zur Ablehnung. Kandidat und Zustände müssen innerhalb von 4.096 Einheiten
 Graphbildung und einem Seed von höchstens 8.192 UTF-16-Codeeinheiten überprüfbar
 sein. Bis zu 256 konstante Interpretationen liefern einen getrennten
 Gegenbeispielbefund. Ein gespeicherter Zeuge gilt nur bei identischem Zeugen und
 gleicher Zahl von Versuchen als reproduziert. Der Empfänger führt die formale
 Prüfung nur nach `NONE_FOUND` aus.
+
+Die Antwort des expliziten Prüfvorgangs enthält unter `assessment` das gemeinsame
+`regelsuche.domain-snapshot-assessment/v1`. Java-Clients erhalten dieselbe Sicht mit
+`DomainSnapshotAssessment.assess(workspace, checked)`. Unter `scopedCandidateCheck`
+stehen die geprüfte Kandidaten-, Zustands-, Obligations- und Vorschlagsidentität, das
+begrenzte Gegenmodellergebnis und der tatsächliche Empfängerstatus. Bei bestätigter
+Prüfung sind beide Manifesthashes enthalten. Die übrigen Gates bewerten weiterhin
+den vollständigen Snapshot: `REPLAY_NOT_CONFIGURED`, gesperrte Promotion und
+gesperrte öffentliche Evidenz. Das Assessment wird zusammen mit dem Kandidatenbeleg
+gespeichert und beim Wiederöffnen gegen dessen verifizierte Beobachtung geprüft.
+Ältere Kandidatenbelege behalten ihre Originalbytes.
 
 Das Ergebnis enthält die Run-, Workspace-, Evidenz-, Seed-, Kandidaten- und
 Zustandshashes sowie gegebenenfalls neue Kernel- und Rebuild-Quittungen. Der

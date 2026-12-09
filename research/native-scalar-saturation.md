@@ -35,9 +35,21 @@ Das feste Panel enthält die beiden historischen #620-Fälle `factor-common-left
 
 Die Beobachtung betrifft diese fünf Quellen. Matching-Fuel, Nutzerzustände der Pfadsuche, Größe eines Beweis-DAGs und SymPys AST-Operationsanzahl sind unterschiedliche Messgrößen. Ein allgemeiner Geschwindigkeits-, Arbeits- oder Vollständigkeitsvorteil folgt daraus nicht.
 
-`scripts/reproduce-native-scalar-saturation.sh <neues-Verzeichnis> --host-only` extrahiert zwei unabhängige Git-Archive des aktuellen Commits. Jeder Archivlauf baut seinen Benchmark-Launcher im **Maven-Reaktor**, ermittelt die Laufzeitabhängigkeiten aus dem jeweiligen Maven-Build und vergleicht anschließend sämtliche Bericht-, SymPy- und Zertifikatbytes. Für diesen manuellen Modus muss der Aufrufende eine passende SymPy-1.14.0-/mpmath-1.3.0-Referenzumgebung über `REGELSUCHE_SYMPY_PYTHON` bereitstellen.
+## Reproduktion
 
-`--with-container` baut zuerst das bestehende Vergleichsimage und verwendet für **jede** externe SymPy-Anfrage ausschließlich dessen tatsächliche OCI-SHA-256-Image-ID. Der externe Interpreter läuft in einem schreibgeschützten Container ohne Netzwerk und ohne Python-/pip-Installation auf dem Host; der zweite und dritte Vergleichslauf bleiben unabhängig quellgebunden. Auch das Image führt das Panel beim Build aus. Zusätzliche Optionen nach dem Modus werden an Maven übergeben, nicht an Gradle. Ein erfolgreicher lokaler Vergleich ersetzt weder die vollständige CI-Abnahme noch einen unabhängig verdeckten Forschungsdatensatz.
+Im sauberen Checkout mit JDK 25, Maven und einem Docker-Daemon prüft dieser Aufruf auch den Transport der SymPy-Anfrage und die Byte- und Größengrenzen für Antworten und Belege.
+
+```sh
+mvn -B -ntp --fail-at-end -pl regelsuche-benchmarks,regelsuche-release -am \
+    -Pnative-scalar-reproduction -Dtest=NativeScalarReferenceTransportTest,NativeScalarWorkerTransferTest \
+    -Dsurefire.failIfNoSpecifiedTests=false verify
+```
+
+Failsafe prüft die Git-Identität zweier frischer Quellextraktionen, baut beide im Maven-Reaktor und startet jeweils eine eigene Host-JVM. Jede schickt ihre Quellfälle an die echte SymPy-Referenz in einem eigenen netzlosen Container mit schreibgeschütztem Wurzeldateisystem. Ein dritter Maven-Build übersetzt dieselben Quellen beim Imagebau. Ein dritter Container aus demselben Image führt das Panel anschließend in seiner eigenen, ebenfalls netzlosen Umgebung aus. Die drei Ergebnisbäume müssen in allen 22 kanonischen Dateien bytegenau übereinstimmen. Die separaten Diagnoseberichte enthalten je 20 Messungen.
+
+CI veröffentlicht den Inhalt von `regelsuche-release/target/reports/native-scalar-reproduction/` als `native-scalar-reproduction` mit unveränderten Archivpfaden für `first/`, `second/`, `container/`, `diagnostics/` und `checksums.txt`. Der Bericht enthält die Quellrevision und die tatsächlich ausgeführte OCI-Image-ID. Die XML-Testberichte stehen in den Artefakten `native-scalar-failsafe`, `native-scalar-transport` und `native-scalar-worker-transfer`.
+
+Für bisherige manuelle Aufrufe bleibt `scripts/reproduce-native-scalar-saturation.sh <neues-Verzeichnis> --host-only` verfügbar. Es baut zwei Git-Archive und erwartet die lokale SymPy-1.14.0-/mpmath-1.3.0-Umgebung über `REGELSUCHE_SYMPY_PYTHON`. Der optionale Modus `--with-container` baut das Ziel `scalar-compatibility` des früheren Gradle-Vergleichsimages mit dem Skalarpanel und verwendet dessen OCI-ID. Die allgemeine Gradle-Vergleichsprüfung baut das separate Ziel `runtime`. Zusätzliche Optionen hinter dem Modus gehen an Maven.
 
 ## Arbeits- und Laufzeitdiagnostik
 

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>AffineCancellationWeights.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.linalg</a> &gt; <span class="el_source">AffineCancellationWeights.java</span></div><h1>AffineCancellationWeights.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.linalg;
+
+import de.regelsuche.math.algorithms.equivalence.Monomial;
+import de.regelsuche.math.algorithms.equivalence.Polynomial;
+import de.regelsuche.math.algorithms.equivalence.Rational;
+import de.regelsuche.math.algorithms.linalg.ExactLinearSystem.ExactMatrix;
+import de.regelsuche.math.algorithms.linalg.ExactLinearSystem.RowOrigin;
+import de.regelsuche.representation.RepresentationBridge.Budget;
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.TreeSet;
+import java.util.stream.IntStream;
+
+/** Positive primitive integer weights that cancel the variable part of a small affine circuit. */
+public final class AffineCancellationWeights {
+    public static final int MAX_FORMS = 8;
+    private static final int MAX_VARIABLES = 8;
+    private static final int MAX_COEFFICIENT = 999_999;
+
+    private AffineCancellationWeights() {}
+
+    /** Returns a witness only for a one-dimensional kernel with every form used. */
+    public static Optional&lt;List&lt;Integer&gt;&gt; find(List&lt;Polynomial&gt; forms) {
+<span class="pc bpc" id="L26" title="1 of 4 branches missed.">        if (forms.size() &lt; 2 || forms.size() &gt; MAX_FORMS) return Optional.empty();</span>
+<span class="fc" id="L27">        var variables = new TreeSet&lt;String&gt;();</span>
+<span class="fc bfc" id="L28" title="All 2 branches covered.">        for (var form : forms) {</span>
+<span class="pc bpc" id="L29" title="1 of 4 branches missed.">            if (form.termCount() &gt; MAX_VARIABLES + 1 || form.coefficientMagnitudeExceeds(MAX_COEFFICIENT)) return Optional.empty();</span>
+<span class="fc bfc" id="L30" title="All 2 branches covered.">            for (var monomial : form.terms().keySet()) {</span>
+<span class="fc" id="L31">                var powers = monomial.powers();</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">                if (powers.isEmpty()) continue;</span>
+<span class="fc bfc" id="L33" title="All 4 branches covered.">                if (powers.size() != 1 || powers.values().iterator().next() != 1) return Optional.empty();</span>
+<span class="fc" id="L34">                variables.add(powers.keySet().iterator().next());</span>
+<span class="fc" id="L35">            }</span>
+<span class="pc bpc" id="L36" title="1 of 2 branches missed.">            if (variables.size() &gt; MAX_VARIABLES) return Optional.empty();</span>
+<span class="fc" id="L37">        }</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        if (variables.isEmpty()) return Optional.empty();</span>
+<span class="fc" id="L39">        var rows = new ArrayList&lt;List&lt;Rational&gt;&gt;();</span>
+<span class="fc" id="L40">        var origins = new ArrayList&lt;RowOrigin&gt;();</span>
+<span class="fc bfc" id="L41" title="All 2 branches covered.">        for (String variable : variables) {</span>
+<span class="fc" id="L42">            var term = Monomial.variable(variable);</span>
+<span class="fc" id="L43">            rows.add(forms.stream().map(form -&gt; form.terms().getOrDefault(term, Rational.ZERO)).toList());</span>
+<span class="fc" id="L44">            origins.add(new RowOrigin(origins.size(), variable));</span>
+<span class="fc" id="L45">        }</span>
+<span class="fc" id="L46">        var columns = IntStream.range(0, forms.size()).mapToObj(i -&gt; &quot;w&quot; + i).toList();</span>
+<span class="fc" id="L47">        var result = new ExactRrefSolver().solveHomogeneous(new ExactMatrix(rows), columns, origins, new Budget(16_384));</span>
+<span class="pc bpc" id="L48" title="1 of 2 branches missed.">        if (result.reduction().isEmpty()) return Optional.empty();</span>
+<span class="fc" id="L49">        var basis = result.reduction().orElseThrow().nullspaceBasis();</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        if (basis.size() != 1) return Optional.empty();</span>
+
+        // The RREF basis has one free coordinate equal to +1, fixing its orientation.
+<span class="fc" id="L53">        var ray = basis.getFirst().values();</span>
+<span class="fc" id="L54">        BigInteger denominator = BigInteger.ONE;</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">        for (var value : ray) {</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">            if (value.numerator().signum() &lt;= 0) return Optional.empty();</span>
+<span class="fc" id="L57">            denominator = denominator.divide(denominator.gcd(value.denominator())).multiply(value.denominator());</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">            if (denominator.compareTo(BigInteger.valueOf(MAX_COEFFICIENT)) &gt; 0) return Optional.empty();</span>
+<span class="fc" id="L59">        }</span>
+<span class="fc" id="L60">        var weights = new ArrayList&lt;Integer&gt;();</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">        for (var value : ray) {</span>
+<span class="fc" id="L62">            var weight = denominator.divide(value.denominator()).multiply(value.numerator());</span>
+<span class="pc bpc" id="L63" title="1 of 2 branches missed.">            if (weight.compareTo(BigInteger.valueOf(MAX_COEFFICIENT)) &gt; 0) return Optional.empty();</span>
+<span class="fc" id="L64">            weights.add(weight.intValueExact());</span>
+<span class="fc" id="L65">        }</span>
+<span class="fc" id="L66">        return Optional.of(List.copyOf(weights));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

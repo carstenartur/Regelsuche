@@ -18,8 +18,8 @@ import java.util.Set;
 
     public List&lt;Map&lt;String, Integer&gt;&gt; generate(Set&lt;String&gt; placeholders) {
 <span class="fc" id="L20">        List&lt;String&gt; orderedPlaceholders = new ArrayList&lt;&gt;(placeholders);</span>
-<span class="pc bpc" id="L21" title="1 of 2 branches missed.">        if (orderedPlaceholders.isEmpty()) {</span>
-<span class="nc" id="L22">            return List.of(Map.of());</span>
+<span class="fc bfc" id="L21" title="All 2 branches covered.">        if (orderedPlaceholders.isEmpty()) {</span>
+<span class="fc" id="L22">            return List.of(Map.of());</span>
         }
 <span class="fc" id="L24">        List&lt;Map&lt;String, Integer&gt;&gt; result = new ArrayList&lt;&gt;();</span>
 <span class="fc bfc" id="L25" title="All 2 branches covered.">        for (int[] values : VALUE_SETS) {</span>

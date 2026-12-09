@@ -1,5 +1,17 @@
 # Target-directed search on the additive factor/distribution fragment
 
+## Structure-preserving replay of the public panel
+
+The `regelsuche.reversible-factor-add/v2` fragment retains the parser's AST grouping at the source, target and every primitive edge. All 13 historical tasks keep their original minimum distances. The distribution fitness-valley case has seven reachable states in its bounded closure. Its 11 primitive calls enumerate 26 proposals. The grouped three-step control now yields the following native path, independently replayed in both breadth-first modes and iterative deepening.
+
+1. `a*x+a*y+(b*x+b*y) → a*(x+y)+(b*x+b*y)`
+2. `a*(x+y)+(b*x+b*y) → a*(x+y)+b*(x+y)`
+3. `a*(x+y)+b*(x+y) → (a+b)*(x+y)`
+
+The two versioned tables list every primitive witness and the search and replay costs. [Breadth-first and bidirectional results](reversible-factor-search-structural-v2.tsv) · [Iterative-deepening results](reversible-factor-id-structural-v2.tsv)
+
+Finite v1 archives can be opened when independent reconstruction from their recorded seeds, assumptions and budgets reproduces the complete envelope byte for byte. A table captured before the correction for `x+a*(b+c)` omits the reciprocal edge to `x+(a*b+a*c)` and fails reconstruction.
+
 ## Frozen comparison
 
 Use every `SYNTAX_EXACT` row of the unchanged #620 `historical-rediscovery-corpus.json`, its published source, target and oracle depth. Compare one-sided breadth-first search, bidirectional breadth-first search and the complete bounded closure under the same four native primitives, empty initial assumptions and a fixed controller. The `VALUE_EQUIVALENT` row has a different target relation. Add a public three-step control from `a*x + a*y + (b*x + b*y)` to `(a+b)*(x+y)` for an interior meeting, with the original formatted expression transport and exactly the same fragment. Also test depth limits, exhausted shared work, changed assumptions and forged steps.
@@ -23,6 +35,7 @@ The three positives (`factor-common-left`, `factor-common-right`, `distribution-
 The [full table](reversible-factor-search.tsv) includes paths, per-direction and replay costs and every negative result. Each `calls/proposals` pair includes all inverse probes and every returned native candidate. A shortest distance of `-1` denotes absence from the exhausted bounded closure.
 
 ```sh
+# Original v1 reports: run this command on commit 3deeb363f4ca12fc912cd9456ec13eb6e92169b3.
 ./gradlew :regelsuche-search:test --tests '*ReversibleFactorSearchTest' --tests '*BoundedReachabilityOracleTest' \
   :regelsuche-experiments:test --tests '*ReversibleFactorComparisonTest'
 cmp docs/research/reversible-factor-search.tsv \

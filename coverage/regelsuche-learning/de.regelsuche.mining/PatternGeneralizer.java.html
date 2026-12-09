@@ -77,7 +77,7 @@ public class PatternGeneralizer {
         // Build combined descriptions: integer relations + expression placeholder notes.
 <span class="fc" id="L78">        List&lt;String&gt; descriptions = new ArrayList&lt;&gt;(relations.descriptions());</span>
 <span class="fc bfc" id="L79" title="All 2 branches covered.">        for (Map.Entry&lt;String, List&lt;String&gt;&gt; entry : state.expressionValues.entrySet()) {</span>
-<span class="fc" id="L80">            descriptions.add(entry.getKey() + &quot; \u2208 {&quot; + String.join(&quot;, &quot;, entry.getValue()) + &quot;}&quot;);</span>
+<span class="fc" id="L80">            descriptions.add(GeneralizedPattern.observedBindings(entry.getKey(), entry.getValue()));</span>
 <span class="fc" id="L81">        }</span>
 <span class="fc" id="L82">        return Optional.of(normalizeGeneratedPlaceholders(new GeneralizedPattern(</span>
             left, right, state.values, descriptions, state.expressionValues
@@ -130,7 +130,7 @@ public class PatternGeneralizer {
             rightPattern,
 <span class="fc" id="L131">            Map.of(),</span>
 <span class="fc" id="L132">            expressionValues.entrySet().stream()</span>
-<span class="fc" id="L133">                .map(entry -&gt; entry.getKey() + &quot; \u2208 {&quot; + String.join(&quot;, &quot;, entry.getValue()) + &quot;}&quot;)</span>
+<span class="fc" id="L133">                .map(entry -&gt; GeneralizedPattern.observedBindings(entry.getKey(), entry.getValue()))</span>
 <span class="fc" id="L134">                .toList(),</span>
             expressionValues
         )));
@@ -239,7 +239,7 @@ public class PatternGeneralizer {
             leftPattern,
             rightPattern,
 <span class="fc" id="L241">            Map.of(),</span>
-<span class="fc" id="L242">            List.of(&quot;A \u2208 {&quot; + variable + &quot;}&quot;),</span>
+<span class="fc" id="L242">            List.of(GeneralizedPattern.observedBindings(&quot;A&quot;, List.of(variable))),</span>
 <span class="fc" id="L243">            Map.of(&quot;A&quot;, List.of(variable))</span>
         ));
     }
@@ -313,11 +313,11 @@ public class PatternGeneralizer {
 <span class="fc" id="L313">            canonicalBindings.putIfAbsent(canonical, variable.name());</span>
 <span class="fc" id="L314">            return;</span>
         }
-<span class="pc bpc" id="L316" title="1 of 2 branches missed.">        if (expression instanceof FunctionExpr function) {</span>
-<span class="nc bnc" id="L317" title="All 2 branches missed.">            for (Expr argument : function.arguments()) {</span>
-<span class="nc" id="L318">                collectCanonicalVariableBindings(argument, localVariables, canonicalBindings);</span>
-<span class="nc" id="L319">            }</span>
-<span class="nc" id="L320">            return;</span>
+<span class="fc bfc" id="L316" title="All 2 branches covered.">        if (expression instanceof FunctionExpr function) {</span>
+<span class="fc bfc" id="L317" title="All 2 branches covered.">            for (Expr argument : function.arguments()) {</span>
+<span class="fc" id="L318">                collectCanonicalVariableBindings(argument, localVariables, canonicalBindings);</span>
+<span class="fc" id="L319">            }</span>
+<span class="fc" id="L320">            return;</span>
         }
 <span class="fc bfc" id="L322" title="All 2 branches covered.">        if (expression instanceof BinaryExpr binary) {</span>
 <span class="fc" id="L323">            collectCanonicalVariableBindings(binary.left(), localVariables, canonicalBindings);</span>

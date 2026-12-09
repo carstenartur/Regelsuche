@@ -111,7 +111,7 @@ public final class ProverExecutor {
 <span class="fc" id="L111">            Files.writeString(scriptFile, artifact, StandardCharsets.UTF_8);</span>
 <span class="nc" id="L112">        } catch (IOException ex) {</span>
 <span class="nc" id="L113">            return new ProverExecutionResult(</span>
-                ProverExecutionResult.Status.PROVER_FAILED,
+                ProverExecutionResult.Status.PROVER_INFRASTRUCTURE_ERROR,
                 -1,
                 &quot;&quot;,
 <span class="nc" id="L117">                &quot;Failed to write prover script: &quot; + ex.getMessage(),</span>
@@ -251,49 +251,54 @@ public final class ProverExecutor {
 <span class="pc bpc" id="L251" title="1 of 2 branches missed.">            var request = checkedKind == CheckedKind.LEAN</span>
 <span class="fc" id="L252">                ? de.regelsuche.solver.portfolio.LeanSolverBackend.readArtifact(artifact)</span>
 <span class="pc" id="L253">                : de.regelsuche.solver.portfolio.SmtProofArtifacts.readArtifact(artifact);</span>
-<span class="pc bpc" id="L254" title="2 of 4 branches missed.">            if (expected != null &amp;&amp; !request.contentHash().equals(expected.contentHash()))</span>
+<span class="pc bpc" id="L254" title="1 of 4 branches missed.">            if (expected != null &amp;&amp; !request.contentHash().equals(expected.contentHash()))</span>
 <span class="fc" id="L255">                throw new IllegalArgumentException(&quot;artifact does not match the current goal and premises&quot;);</span>
             de.regelsuche.solver.ir.SolverExecution execution;
             Path directory;
-<span class="nc bnc" id="L258" title="All 2 branches missed.">            if (checkedKind == CheckedKind.LEAN) {</span>
-<span class="nc bnc" id="L259" title="All 2 branches missed.">                if (leanProject == null) return result(ProverExecutionResult.Status.PROVER_NOT_AVAILABLE,</span>
+<span class="pc bpc" id="L258" title="1 of 2 branches missed.">            if (checkedKind == CheckedKind.LEAN) {</span>
+<span class="pc bpc" id="L259" title="1 of 2 branches missed.">                if (leanProject == null) return result(ProverExecutionResult.Status.PROVER_NOT_AVAILABLE,</span>
                     -1, &quot;&quot;, &quot;Configure a pinned Lean/mathlib project&quot;, start);
-<span class="nc" id="L261">                var attempt = new de.regelsuche.solver.portfolio.LeanSolverBackend(leanProject, evidenceRoot)</span>
-<span class="nc" id="L262">                    .executeWithEvidence(request);</span>
-<span class="nc" id="L263">                execution = attempt.execution(); directory = attempt.directory();</span>
-<span class="nc" id="L264">            } else {</span>
+<span class="fc" id="L261">                var attempt = new de.regelsuche.solver.portfolio.LeanSolverBackend(leanProject, evidenceRoot)</span>
+<span class="fc" id="L262">                    .executeWithEvidence(request);</span>
+<span class="fc" id="L263">                execution = attempt.execution(); directory = attempt.directory();</span>
+<span class="fc" id="L264">            } else {</span>
 <span class="nc" id="L265">                var detection = de.regelsuche.solver.portfolio.Z3SmtSolverBackend.detectSystemZ3();</span>
 <span class="nc bnc" id="L266" title="All 2 branches missed.">                if (detection.availability() != de.regelsuche.solver.portfolio.BackendAvailability.AVAILABLE)</span>
 <span class="nc" id="L267">                    return result(ProverExecutionResult.Status.PROVER_NOT_AVAILABLE, -1, &quot;&quot;, detection.detail(), start);</span>
 <span class="nc" id="L268">                var attempt = detection.backend().executeWithEvidence(request, evidenceRoot);</span>
 <span class="nc" id="L269">                execution = attempt.execution(); directory = attempt.directory();</span>
             }
-<span class="nc" id="L271">            var answer = execution.result();</span>
-<span class="nc bnc" id="L272" title="All 2 branches missed.">            boolean bound = execution.obligationHash().equals(request.contentHash())</span>
-<span class="nc bnc" id="L273" title="All 2 branches missed.">                &amp;&amp; answer.goalHash().equals(request.goalHash())</span>
-<span class="nc bnc" id="L274" title="All 2 branches missed.">                &amp;&amp; answer.assumptionsHash().equals(request.assumptionsHash());</span>
-<span class="nc bnc" id="L275" title="All 4 branches missed.">            boolean proved = bound &amp;&amp; answer.status() == de.regelsuche.solver.ir.SolverIr.ResultStatus.CONFIRMED</span>
+<span class="fc" id="L271">            var answer = execution.result();</span>
+<span class="pc bpc" id="L272" title="1 of 2 branches missed.">            boolean bound = execution.obligationHash().equals(request.contentHash())</span>
+<span class="pc bpc" id="L273" title="1 of 2 branches missed.">                &amp;&amp; answer.goalHash().equals(request.goalHash())</span>
+<span class="pc bpc" id="L274" title="1 of 2 branches missed.">                &amp;&amp; answer.assumptionsHash().equals(request.assumptionsHash());</span>
+<span class="pc bpc" id="L275" title="2 of 4 branches missed.">            boolean proved = bound &amp;&amp; answer.status() == de.regelsuche.solver.ir.SolverIr.ResultStatus.CONFIRMED</span>
 <span class="nc bnc" id="L276" title="All 2 branches missed.">                &amp;&amp; answer.translationStatus() == de.regelsuche.solver.ir.SolverIr.TranslationStatus.LOSSLESS</span>
-<span class="nc bnc" id="L277" title="All 4 branches missed.">                &amp;&amp; answer.translationIssues().isEmpty() &amp;&amp; !answer.certificateHash().isEmpty();</span>
-<span class="nc bnc" id="L278" title="All 2 branches missed.">            ProverExecutionResult.Status status = proved ? ProverExecutionResult.Status.PROVER_CONFIRMED</span>
-<span class="nc bnc" id="L279" title="All 2 branches missed.">                : answer.status() == de.regelsuche.solver.ir.SolverIr.ResultStatus.TIMEOUT</span>
-<span class="nc" id="L280">                    ? ProverExecutionResult.Status.PROVER_TIMEOUT : ProverExecutionResult.Status.PROVER_FAILED;</span>
-<span class="nc bnc" id="L281" title="All 2 branches missed.">            return result(status, proved ? 0 : -1,</span>
-<span class="nc" id="L282">                answer.toCanonicalJson() + &quot;\nEvidence: &quot; + directory,</span>
-<span class="nc bnc" id="L283" title="All 2 branches missed.">                proved ? &quot;&quot; : answer.message(), start);</span>
-<span class="fc" id="L284">        } catch (Exception failure) {</span>
-<span class="pc bpc" id="L285" title="1 of 2 branches missed.">            if (failure instanceof InterruptedException) Thread.currentThread().interrupt();</span>
-<span class="fc" id="L286">            return result(ProverExecutionResult.Status.PROVER_FAILED, -1, &quot;&quot;, failure.toString(), start);</span>
+<span class="pc bnc" id="L277" title="All 4 branches missed.">                &amp;&amp; answer.translationIssues().isEmpty() &amp;&amp; !answer.certificateHash().isEmpty();</span>
+<span class="pc bpc" id="L278" title="3 of 4 branches missed.">            ProverExecutionResult.Status status = switch (answer.status()) {</span>
+<span class="nc bnc" id="L279" title="All 2 branches missed.">                case CONFIRMED -&gt; proved ? ProverExecutionResult.Status.PROVER_CONFIRMED : ProverExecutionResult.Status.PROVER_FAILED;</span>
+<span class="nc" id="L280">                case TIMEOUT -&gt; ProverExecutionResult.Status.PROVER_TIMEOUT;</span>
+<span class="fc" id="L281">                case ERROR -&gt; ProverExecutionResult.Status.PROVER_INFRASTRUCTURE_ERROR;</span>
+<span class="nc" id="L282">                case REFUTED, UNKNOWN, UNSUPPORTED -&gt; ProverExecutionResult.Status.PROVER_FAILED;</span>
+            };
+<span class="pc bpc" id="L284" title="1 of 2 branches missed.">            return result(status, proved ? 0 : -1,</span>
+<span class="fc" id="L285">                answer.toCanonicalJson() + &quot;\nEvidence: &quot; + directory,</span>
+<span class="pc bpc" id="L286" title="1 of 2 branches missed.">                proved ? &quot;&quot; : answer.message(), start);</span>
+<span class="nc" id="L287">        } catch (IOException | java.io.UncheckedIOException failure) {</span>
+<span class="nc" id="L288">            return result(ProverExecutionResult.Status.PROVER_INFRASTRUCTURE_ERROR, -1, &quot;&quot;, failure.toString(), start);</span>
+<span class="fc" id="L289">        } catch (Exception failure) {</span>
+<span class="pc bpc" id="L290" title="1 of 2 branches missed.">            if (failure instanceof InterruptedException) Thread.currentThread().interrupt();</span>
+<span class="fc" id="L291">            return result(ProverExecutionResult.Status.PROVER_FAILED, -1, &quot;&quot;, failure.toString(), start);</span>
         }
     }
 
     private ProverExecutionResult result(ProverExecutionResult.Status status, int exit,
                                          String out, String err, long start) {
-<span class="fc" id="L292">        return new ProverExecutionResult(status, exit, out, err, System.currentTimeMillis() - start, toolName);</span>
+<span class="fc" id="L297">        return new ProverExecutionResult(status, exit, out, err, System.currentTimeMillis() - start, toolName);</span>
     }
 
     private static SuccessPredicate defaultSuccess() {
-<span class="pc bpc" id="L296" title="1 of 2 branches missed.">        return (exit, out, err) -&gt; exit == 0;</span>
+<span class="pc bpc" id="L301" title="1 of 2 branches missed.">        return (exit, out, err) -&gt; exit == 0;</span>
     }
 
     /** Pluggable predicate for deciding whether the prover output indicates success. */

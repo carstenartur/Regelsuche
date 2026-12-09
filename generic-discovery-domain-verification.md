@@ -1,40 +1,47 @@
 # Generic discovery-domain verification
 
-The generic discovery-domain evidence gate is repository-owned and executable from a plain checkout:
+With JDK 25 and Maven 3.9.9 or newer in the 3.x series, run the checked-in
+reference campaigns for expression rewriting and integer finite differences.
 
-```bash
+```sh
+mvn -B -ntp -pl regelsuche-discovery -am \
+  -Dtest=DomainDiscoveryEvidenceTest -Dsurefire.failIfNoSpecifiedTests=false test
+```
+
+Surefire runs each campaign twice. It validates the descriptor and report from
+each run against their local Draft 2020-12 schemas, compares all four files
+byte for byte, and publishes them under
+`regelsuche-discovery/target/reports/domain-discovery/`. The regular Maven and
+Git-free CI artifacts retain those files together with the test XML.
+
+The verifier checks that the descriptor matches the copy in the report and
+the seed names the same domain. The confirmed outcome must retain a candidate
+and a certificate. Proof, external novelty, promotion and public evidence must
+remain `NOT_EVALUATED`. Summary counts must match the retained states,
+transitions and candidate attempts. State hashes must be unique and all five
+resource roles must balance their configured, executed, skipped and remaining work.
+
+For expression rewriting, the report must retain a canonical equivalence-trace
+certificate, at least one rule and the stated formal-proof boundary. For the
+sequence, it must retain a finite-difference witness of order two and the
+holdout terms `[25,36]`. Negative tests exercise both schemas, the source
+binding, state counts, resource balance, holdout, file inventory and exact bytes.
+
+To replay a retained directory in place, add
+`-Dregelsuche.genericDomains.compareArchive=/absolute/path/to/domain-discovery`
+to the Maven command. This mode reads the supplied archive and compares it with
+a fresh reference. A missing or additional file, a symbolic link, and a change
+to the canonical bytes cause the test to fail.
+
+The Gradle compatibility task `verifyGenericDiscoveryDomainsEvidence` runs
+the same JUnit contract and publishes `regelsuche-discovery/build/reports/domain-discovery/`.
+The original shell entry point still executes all domain tests, runs the
+evidence producer again in a second Maven process and compares both archives.
+
+```sh
 bash scripts/run-generic-discovery-domains-verification.sh
 ```
 
-The command requires Java 25. It creates a build-local Python environment pinned to `jsonschema==4.25.1`, runs all generic domain tests, validates the generated evidence, repeats the evidence-producing test and requires byte-identical output.
-
-The verifier checks both retained adapters:
-
-- `expression-rewrite` with a canonical equivalence-trace certificate;
-- `integer-sequence-finite-difference` with a finite-difference witness.
-
-For each adapter it validates the public domain-descriptor and discovery-evidence Draft-2020-12 schemas and checks:
-
-- exact descriptor/seed identity binding;
-- `CONFIRMED` outcome with retained candidate and certificate;
-- explicit `NOT_EVALUATED` boundaries for proof, external novelty, promotion and Public Evidence;
-- summary counts against retained states, transitions and candidate attempts;
-- unique state hashes;
-- the exact five shared resource roles;
-- `configured = executed + skipped + remaining` for every resource.
-
-Domain-specific checks retain the expression rule inventory and non-proof boundary, and the sequence difference order plus `[25,36]` holdout. Negative schema cases reject proof inflation and a non-deterministic v1 domain descriptor.
-
-Evidence is retained below:
-
-```text
-regelsuche-discovery/build/reports/domain-discovery/
-```
-
-Repeated-run diagnostics are retained below:
-
-```text
-build/reports/generic-discovery-domains-ci/
-```
-
-The `Generic Discovery Domains` GitHub workflow only provisions Java/Gradle, invokes the same command and uploads the resulting evidence. It contains no evidence assertions, expected domain values, schema mutations or repeated-run logic.
+The shell entry point writes the first archive and both Maven logs under
+`build/reports/generic-discovery-domains-ci/` and the second archive under the
+historical Gradle output path.

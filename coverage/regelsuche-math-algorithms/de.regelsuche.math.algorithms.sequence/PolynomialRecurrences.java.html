@@ -87,79 +87,90 @@ public final class PolynomialRecurrences {
         private final int indexDegree;
         private final int parameterDegree;
         private final List&lt;BigInteger&gt; coefficients;
-        private final Limits limits;
+        private final long maximumPredictionWork;
+        private final int maximumPredictionBits;
 
-<span class="fc" id="L92">        Model(int order, int indexDegree, int parameterDegree, BigInteger[] coefficients, Limits limits) {</span>
-<span class="fc" id="L93">            this.order = order;</span>
-<span class="fc" id="L94">            this.indexDegree = indexDegree;</span>
-<span class="fc" id="L95">            this.parameterDegree = parameterDegree;</span>
-<span class="fc" id="L96">            this.coefficients = List.copyOf(Arrays.asList(coefficients));</span>
-<span class="fc" id="L97">            this.limits = limits;</span>
-<span class="fc" id="L98">        }</span>
+        Model(int order, int indexDegree, int parameterDegree, BigInteger[] coefficients, Limits limits) {
+<span class="fc" id="L94">            this(order, indexDegree, parameterDegree, coefficients, limits.maximumWork(), limits.maximumBits());</span>
+<span class="fc" id="L95">        }</span>
 
-<span class="fc" id="L100">        public int order() { return order; }</span>
-<span class="fc" id="L101">        public int indexDegree() { return indexDegree; }</span>
-<span class="fc" id="L102">        public int parameterDegree() { return parameterDegree; }</span>
-<span class="fc" id="L103">        public List&lt;BigInteger&gt; coefficients() { return coefficients; }</span>
+        Model(int order, int indexDegree, int parameterDegree, BigInteger[] coefficients, long maximumPredictionWork,
+<span class="fc" id="L98">              int maximumPredictionBits) {</span>
+<span class="fc" id="L99">            this.order = order;</span>
+<span class="fc" id="L100">            this.indexDegree = indexDegree;</span>
+<span class="fc" id="L101">            this.parameterDegree = parameterDegree;</span>
+<span class="fc" id="L102">            this.coefficients = List.copyOf(Arrays.asList(coefficients));</span>
+<span class="fc" id="L103">            this.maximumPredictionWork = maximumPredictionWork;</span>
+<span class="fc" id="L104">            this.maximumPredictionBits = maximumPredictionBits;</span>
+<span class="fc" id="L105">        }</span>
+
+        RecurrenceWork predictionWork() {
+<span class="fc" id="L108">            return new RecurrenceWork(maximumPredictionWork, maximumPredictionBits);</span>
+        }
+
+<span class="fc" id="L111">        public int order() { return order; }</span>
+<span class="fc" id="L112">        public int indexDegree() { return indexDegree; }</span>
+<span class="fc" id="L113">        public int parameterDegree() { return parameterDegree; }</span>
+<span class="fc" id="L114">        public List&lt;BigInteger&gt; coefficients() { return coefficients; }</span>
 
         /** Coefficients outside the nonnegative support are zero. Negative lags or exponents are invalid. */
         public BigInteger coefficient(int lag, int indexPower, int parameterPower) {
-<span class="pc bpc" id="L107" title="3 of 6 branches missed.">            if (lag &lt; 0 || indexPower &lt; 0 || parameterPower &lt; 0) throw new IllegalArgumentException(&quot;negative monomial index&quot;);</span>
-<span class="pc bpc" id="L108" title="2 of 6 branches missed.">            if (lag &gt; order || indexPower &gt; indexDegree || parameterPower &gt; parameterDegree) return BigInteger.ZERO;</span>
-<span class="fc" id="L109">            return coefficients.get((lag * (indexDegree + 1) + indexPower) * (parameterDegree + 1) + parameterPower);</span>
+<span class="pc bpc" id="L118" title="3 of 6 branches missed.">            if (lag &lt; 0 || indexPower &lt; 0 || parameterPower &lt; 0) throw new IllegalArgumentException(&quot;negative monomial index&quot;);</span>
+<span class="pc bpc" id="L119" title="2 of 6 branches missed.">            if (lag &gt; order || indexPower &gt; indexDegree || parameterPower &gt; parameterDegree) return BigInteger.ZERO;</span>
+<span class="fc" id="L120">            return coefficients.get((lag * (indexDegree + 1) + indexPower) * (parameterDegree + 1) + parameterPower);</span>
         }
 
         BigInteger polynomial(int lag, int index, BigInteger parameter, RecurrenceWork work) {
-<span class="fc" id="L113">            BigInteger value = BigInteger.ZERO;</span>
-<span class="fc" id="L114">            var n = BigInteger.valueOf(index);</span>
-<span class="fc bfc" id="L115" title="All 2 branches covered.">            for (int i = indexDegree; i &gt;= 0; i--) {</span>
-<span class="fc" id="L116">                BigInteger inner = BigInteger.ZERO;</span>
-<span class="fc bfc" id="L117" title="All 2 branches covered.">                for (int j = parameterDegree; j &gt;= 0; j--) {</span>
-<span class="fc" id="L118">                    inner = work.add(work.multiply(inner, parameter), coefficient(lag, i, j));</span>
+<span class="fc" id="L124">            BigInteger value = BigInteger.ZERO;</span>
+<span class="fc" id="L125">            var n = BigInteger.valueOf(index);</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">            for (int i = indexDegree; i &gt;= 0; i--) {</span>
+<span class="fc" id="L127">                BigInteger inner = BigInteger.ZERO;</span>
+<span class="fc bfc" id="L128" title="All 2 branches covered.">                for (int j = parameterDegree; j &gt;= 0; j--) {</span>
+<span class="fc" id="L129">                    inner = work.add(work.multiply(inner, parameter), coefficient(lag, i, j));</span>
                 }
-<span class="fc" id="L120">                value = work.add(work.multiply(value, n), inner);</span>
+<span class="fc" id="L131">                value = work.add(work.multiply(value, n), inner);</span>
             }
-<span class="fc" id="L122">            return value;</span>
+<span class="fc" id="L133">            return value;</span>
         }
 
         /** Solves for a[index+order] without division at singular points or rounding a fractional result. */
         public Prediction predict(int index, BigInteger parameter, List&lt;BigInteger&gt; window) {
-<span class="fc" id="L127">            Objects.requireNonNull(parameter);</span>
-<span class="fc" id="L128">            Objects.requireNonNull(window);</span>
-<span class="fc bfc" id="L129" title="All 2 branches covered.">            if (window.size() != order) throw new IllegalArgumentException(&quot;expected one integer per preceding lag&quot;);</span>
-<span class="fc bfc" id="L130" title="All 2 branches covered.">            if ((long) index + order &gt; Integer.MAX_VALUE) throw new IllegalArgumentException(&quot;predicted index is outside the integer index range&quot;);</span>
-<span class="fc" id="L131">            var work = new RecurrenceWork(limits);</span>
+<span class="fc" id="L138">            Objects.requireNonNull(parameter);</span>
+<span class="fc" id="L139">            Objects.requireNonNull(window);</span>
+<span class="fc bfc" id="L140" title="All 2 branches covered.">            if (window.size() != order) throw new IllegalArgumentException(&quot;expected one integer per preceding lag&quot;);</span>
+<span class="fc bfc" id="L141" title="All 2 branches covered.">            if ((long) index + order &gt; Integer.MAX_VALUE) throw new IllegalArgumentException(&quot;predicted index is outside the integer index range&quot;);</span>
+<span class="fc" id="L142">            var work = predictionWork();</span>
             try {
-<span class="fc" id="L133">                work.check(parameter);</span>
-<span class="fc" id="L134">                work.charge(order);</span>
-<span class="fc" id="L135">                var terms = List.copyOf(window);</span>
-<span class="fc bfc" id="L136" title="All 2 branches covered.">                for (BigInteger term : terms) work.check(term);</span>
-<span class="fc" id="L137">                var leading = polynomial(order, index, parameter, work);</span>
-<span class="fc bfc" id="L138" title="All 2 branches covered.">                if (leading.signum() == 0) return new Prediction(PredictionStatus.SINGULAR, Optional.empty());</span>
-<span class="fc" id="L139">                BigInteger total = BigInteger.ZERO;</span>
-<span class="fc bfc" id="L140" title="All 2 branches covered.">                for (int j = 0; j &lt; order; j++) {</span>
-<span class="fc" id="L141">                    total = work.add(total, work.multiply(polynomial(j, index, parameter, work), terms.get(j)));</span>
+<span class="fc" id="L144">                work.check(parameter);</span>
+<span class="fc" id="L145">                work.charge(order);</span>
+<span class="fc" id="L146">                var terms = List.copyOf(window);</span>
+<span class="fc bfc" id="L147" title="All 2 branches covered.">                for (BigInteger term : terms) work.check(term);</span>
+<span class="fc" id="L148">                var leading = polynomial(order, index, parameter, work);</span>
+<span class="fc bfc" id="L149" title="All 2 branches covered.">                if (leading.signum() == 0) return new Prediction(PredictionStatus.SINGULAR, Optional.empty());</span>
+<span class="fc" id="L150">                BigInteger total = BigInteger.ZERO;</span>
+<span class="fc bfc" id="L151" title="All 2 branches covered.">                for (int j = 0; j &lt; order; j++) {</span>
+<span class="fc" id="L152">                    total = work.add(total, work.multiply(polynomial(j, index, parameter, work), terms.get(j)));</span>
                 }
-<span class="fc" id="L143">                BigInteger[] division = work.divideWithRemainder(total.negate(), leading);</span>
-<span class="fc bfc" id="L144" title="All 2 branches covered.">                if (division[1].signum() != 0) return new Prediction(PredictionStatus.NON_INTEGRAL, Optional.empty());</span>
-<span class="fc" id="L145">                return new Prediction(PredictionStatus.VALUE, Optional.of(division[0]));</span>
-<span class="fc" id="L146">            } catch (RecurrenceWork.LimitReached exhausted) {</span>
-<span class="fc" id="L147">                return new Prediction(PredictionStatus.LIMIT_REACHED, Optional.empty());</span>
+<span class="fc" id="L154">                BigInteger[] division = work.divideWithRemainder(total.negate(), leading);</span>
+<span class="fc bfc" id="L155" title="All 2 branches covered.">                if (division[1].signum() != 0) return new Prediction(PredictionStatus.NON_INTEGRAL, Optional.empty());</span>
+<span class="fc" id="L156">                return new Prediction(PredictionStatus.VALUE, Optional.of(division[0]));</span>
+<span class="fc" id="L157">            } catch (RecurrenceWork.LimitReached exhausted) {</span>
+<span class="fc" id="L158">                return new Prediction(PredictionStatus.LIMIT_REACHED, Optional.empty());</span>
             }
         }
 
         /** Check a complete observed row as an equation. Future singular windows still have no unique prediction. */
         public boolean satisfiesObservedWindow(int index, BigInteger parameter, List&lt;ExactRational&gt; row) {
-<span class="nc" id="L153">            return RationalRecurrences.satisfies(this, index, parameter, row, limits);</span>
+<span class="nc" id="L164">            return RationalRecurrences.satisfies(this, index, parameter, row);</span>
         }
 
         /** Solves the same operator on exact fractions, including nonintegral continuations. */
         public RationalRecurrences.Prediction predictRational(int index, BigInteger parameter, List&lt;ExactRational&gt; window) {
-<span class="nc" id="L158">            return RationalRecurrences.predict(this, index, parameter, window, limits);</span>
+<span class="nc" id="L169">            return RationalRecurrences.predict(this, index, parameter, window);</span>
         }
 
         public Optional&lt;BigInteger&gt; next(int index, BigInteger parameter, List&lt;BigInteger&gt; window) {
-<span class="fc" id="L162">            return predict(index, parameter, window).value();</span>
+<span class="fc" id="L173">            return predict(index, parameter, window).value();</span>
         }
     }
 }

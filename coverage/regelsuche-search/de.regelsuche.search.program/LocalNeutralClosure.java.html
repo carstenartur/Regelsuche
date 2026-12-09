@@ -18,7 +18,7 @@ import java.util.Set;
 
 /** A source-only, strictly decreasing primitive pack executed by the existing typed interpreter. */
 public final class LocalNeutralClosure {
-    public static final String REVISION = &quot;regelsuche.local-neutral-closure/v1&quot;;
+    public static final String REVISION = &quot;regelsuche.local-neutral-closure/v2&quot;;
 <span class="fc" id="L22">    private static final Set&lt;String&gt; IDS = Set.of(&quot;ast_add_zero_right&quot;,&quot;ast_add_zero_left&quot;,</span>
         &quot;ast_multiply_one_right&quot;,&quot;ast_multiply_one_left&quot;,&quot;ast_subtract_zero&quot;,&quot;ast_divide_one&quot;);
 <span class="fc" id="L24">    private static final List&lt;RewriteRule&gt; RULES = AstRewriteTransformationEngine.allBuiltInRules().stream()</span>
@@ -47,48 +47,53 @@ public final class LocalNeutralClosure {
     public static Result execute(String source, Limits limits) {
 <span class="fc" id="L48">        Objects.requireNonNull(limits);</span>
 <span class="pc bpc" id="L49" title="3 of 6 branches missed.">        if (source==null || source.isBlank() || source.length()&gt;2048) throw new IllegalArgumentException(&quot;closure input size&quot;);</span>
-<span class="pc bpc" id="L50" title="1 of 2 branches missed.">        if (rawSize(source)&gt;63) throw new IllegalArgumentException(&quot;closure AST limit&quot;);</span>
-<span class="pc bpc" id="L51" title="1 of 2 branches missed.">        if (RULES.size()!=IDS.size()) throw new IllegalStateException(&quot;closure inventory changed&quot;);</span>
-<span class="fc" id="L52">        var calls=new ArrayList&lt;SourceCall&gt;();</span>
-<span class="fc" id="L53">        var engine=new AstRewriteTransformationEngine(RULES,0,Integer.MAX_VALUE);</span>
-<span class="fc" id="L54">        TransformationEngine bounded = input -&gt; {</span>
-<span class="fc bfc" id="L55" title="All 2 branches covered.">            if (calls.size()&gt;=limits.sourceCalls()) throw new CallLimit();</span>
-<span class="fc" id="L56">            var generated=engine.transform(input);</span>
-<span class="fc" id="L57">            calls.add(new SourceCall(input,generated));</span>
-<span class="fc" id="L58">            int before=rawSize(input);</span>
-<span class="fc bfc" id="L59" title="All 2 branches covered.">            for(var step:generated) {</span>
-<span class="pc bpc" id="L60" title="2 of 4 branches missed.">                if (!IDS.contains(step.rule()) || !step.assumptions().isEmpty()</span>
-<span class="pc bpc" id="L61" title="2 of 4 branches missed.">                        || !step.equivalencePreservingByConstruction() || step.primitiveStepCount()!=1</span>
-<span class="pc bpc" id="L62" title="2 of 4 branches missed.">                        || step.exactTheoryStepCount()!=0 || rawSize(step.transformedExpression())&gt;=before)</span>
-<span class="nc" id="L63">                    throw new IllegalStateException(&quot;closure step exceeds its declared decreasing primitive pack: &quot;</span>
-<span class="nc" id="L64">                        + step.rule()+&quot; &quot;+input+&quot; -&gt; &quot;+step.transformedExpression()+&quot; nodes=&quot;+before+&quot;/&quot;</span>
-<span class="nc" id="L65">                        + rawSize(step.transformedExpression())+&quot; assumptions=&quot;+step.assumptions());</span>
-<span class="fc" id="L66">            }</span>
-<span class="fc" id="L67">            return generated;</span>
+<span class="fc" id="L50">        var parser = new ExpressionParser();</span>
+<span class="pc bpc" id="L51" title="1 of 2 branches missed.">        if (rawSize(parser.parseTerm(source))&gt;63) throw new IllegalArgumentException(&quot;closure AST limit&quot;);</span>
+<span class="pc bpc" id="L52" title="1 of 2 branches missed.">        if (RULES.size()!=IDS.size()) throw new IllegalStateException(&quot;closure inventory changed&quot;);</span>
+<span class="fc" id="L53">        var calls=new ArrayList&lt;SourceCall&gt;();</span>
+<span class="fc" id="L54">        var engine=new AstRewriteTransformationEngine(RULES,0,Integer.MAX_VALUE);</span>
+<span class="fc" id="L55">        TransformationEngine bounded = input -&gt; {</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">            if (calls.size()&gt;=limits.sourceCalls()) throw new CallLimit();</span>
+<span class="fc" id="L57">            var root = parser.parseTerm(input);</span>
+<span class="fc" id="L58">            var rewrites = engine.transformStructurally(root);</span>
+<span class="fc" id="L59">            var generated = rewrites.stream()</span>
+<span class="fc" id="L60">                .map(AstRewriteTransformationEngine.GeneratedAstTransformation::transformation).toList();</span>
+<span class="fc" id="L61">            calls.add(new SourceCall(input,generated));</span>
+<span class="fc" id="L62">            int before=rawSize(root);</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">            for(var rewrite:rewrites) {</span>
+<span class="fc" id="L64">                var step=rewrite.transformation();</span>
+<span class="pc bpc" id="L65" title="2 of 4 branches missed.">                if (!IDS.contains(step.rule()) || !step.assumptions().isEmpty()</span>
+<span class="pc bpc" id="L66" title="2 of 4 branches missed.">                        || !step.equivalencePreservingByConstruction() || step.primitiveStepCount()!=1</span>
+<span class="pc bpc" id="L67" title="2 of 4 branches missed.">                        || step.exactTheoryStepCount()!=0 || rawSize(rewrite.result())&gt;=before)</span>
+<span class="nc" id="L68">                    throw new IllegalStateException(&quot;closure step exceeds its declared decreasing primitive pack: &quot;</span>
+<span class="nc" id="L69">                        + step.rule()+&quot; &quot;+input+&quot; -&gt; &quot;+step.transformedExpression()+&quot; nodes=&quot;+before+&quot;/&quot;</span>
+<span class="nc" id="L70">                        + rawSize(rewrite.result())+&quot; assumptions=&quot;+step.assumptions());</span>
+<span class="fc" id="L71">            }</span>
+<span class="fc" id="L72">            return generated;</span>
         };
-<span class="fc" id="L69">        var program=RewritePrograms.repeat(limits.primitiveDepth(),RewritePrograms.source(bounded)).named(REVISION);</span>
+<span class="fc" id="L74">        var program=RewritePrograms.repeat(limits.primitiveDepth(),RewritePrograms.source(bounded)).named(REVISION);</span>
         try {
-<span class="fc" id="L71">            var execution=new RewriteProgramInterpreter().executeWithWorkBudget(program,source,</span>
-<span class="fc" id="L72">                new BudgetedRewriteProgramExecution.PathBudget(limits.primitiveDepth(),0));</span>
-<span class="pc bpc" id="L73" title="1 of 2 branches missed.">            if (!execution.complete()) throw new IllegalStateException(&quot;unexpected incomplete neutral closure&quot;);</span>
-<span class="fc" id="L74">            return new Result(Status.COMPLETE_BOUNDED,limits,calls,Optional.of(execution));</span>
-<span class="fc" id="L75">        } catch(CallLimit limit) {</span>
-<span class="fc" id="L76">            return new Result(Status.SOURCE_CALL_LIMIT,limits,calls,Optional.empty());</span>
+<span class="fc" id="L76">            var execution=new RewriteProgramInterpreter().executeWithWorkBudget(program,source,</span>
+<span class="fc" id="L77">                new BudgetedRewriteProgramExecution.PathBudget(limits.primitiveDepth(),0));</span>
+<span class="pc bpc" id="L78" title="1 of 2 branches missed.">            if (!execution.complete()) throw new IllegalStateException(&quot;unexpected incomplete neutral closure&quot;);</span>
+<span class="fc" id="L79">            return new Result(Status.COMPLETE_BOUNDED,limits,calls,Optional.of(execution));</span>
+<span class="fc" id="L80">        } catch(CallLimit limit) {</span>
+<span class="fc" id="L81">            return new Result(Status.SOURCE_CALL_LIMIT,limits,calls,Optional.empty());</span>
         }
     }
-    private static int rawSize(String source) {
-<span class="fc" id="L80">        var pending=new ArrayDeque&lt;Expr&gt;();</span>
-<span class="fc" id="L81">        pending.add(new ExpressionParser().parseTerm(source));</span>
-<span class="fc" id="L82">        int count=0;</span>
-<span class="fc bfc" id="L83" title="All 2 branches covered.">        while(!pending.isEmpty()) {</span>
-<span class="pc bpc" id="L84" title="1 of 2 branches missed.">            if (++count&gt;63) return count;</span>
-<span class="pc bpc" id="L85" title="1 of 3 branches missed.">            switch(pending.removeFirst()) {</span>
-<span class="fc" id="L86">                case BinaryExpr binary -&gt; { pending.add(binary.left()); pending.add(binary.right()); }</span>
-<span class="nc" id="L87">                case FunctionExpr function -&gt; pending.addAll(function.arguments());</span>
-<span class="fc" id="L88">                default -&gt; { }</span>
+    private static int rawSize(Expr root) {
+<span class="fc" id="L85">        var pending=new ArrayDeque&lt;Expr&gt;();</span>
+<span class="fc" id="L86">        pending.add(root);</span>
+<span class="fc" id="L87">        int count=0;</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">        while(!pending.isEmpty()) {</span>
+<span class="pc bpc" id="L89" title="1 of 2 branches missed.">            if (++count&gt;63) return count;</span>
+<span class="pc bpc" id="L90" title="1 of 3 branches missed.">            switch(pending.removeFirst()) {</span>
+<span class="fc" id="L91">                case BinaryExpr binary -&gt; { pending.add(binary.left()); pending.add(binary.right()); }</span>
+<span class="nc" id="L92">                case FunctionExpr function -&gt; pending.addAll(function.arguments());</span>
+<span class="fc" id="L93">                default -&gt; { }</span>
             }
         }
-<span class="fc" id="L91">        return count;</span>
+<span class="fc" id="L96">        return count;</span>
     }
     private static final class CallLimit extends RuntimeException { }
 }

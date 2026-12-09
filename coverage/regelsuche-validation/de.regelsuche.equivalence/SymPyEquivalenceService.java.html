@@ -41,9 +41,9 @@ import de.regelsuche.validation.OracleValidator;
             }
 <span class="fc" id="L42">            Boolean sampled = numericEquivalence.areEquivalent(left.expression(), right.expression());</span>
 <span class="pc bpc" id="L43" title="1 of 2 branches missed.">            if (sampled == null) return OracleValidation.unavailable(&quot;no equivalence evidence found&quot;);</span>
-<span class="pc bpc" id="L44" title="1 of 2 branches missed.">            return sampled</span>
+<span class="fc bfc" id="L44" title="All 2 branches covered.">            return sampled</span>
 <span class="fc" id="L45">                ? new OracleValidation(OracleValidationStatus.SAMPLE_AGREEMENT, &quot;validated by deterministic numeric samples&quot;)</span>
-<span class="nc" id="L46">                : new OracleValidation(OracleValidationStatus.SAMPLE_DISAGREEMENT, &quot;not equivalent under deterministic numeric samples&quot;);</span>
+<span class="fc" id="L46">                : new OracleValidation(OracleValidationStatus.SAMPLE_DISAGREEMENT, &quot;not equivalent under deterministic numeric samples&quot;);</span>
 <span class="nc" id="L47">        } catch (IllegalArgumentException ex) {</span>
 <span class="nc" id="L48">            return OracleValidation.unavailable(&quot;oracle input could not be parsed&quot;);</span>
         }
@@ -56,8 +56,8 @@ import de.regelsuche.validation.OracleValidator;
 <span class="fc bfc" id="L56" title="All 2 branches covered.">            return a.equals(b) ? OracleValidation.agrees(&quot;matching exact rational constants&quot;)</span>
 <span class="fc" id="L57">                : OracleValidation.disagrees(&quot;different exact rational constants&quot;);</span>
         }
-<span class="pc bpc" id="L59" title="1 of 2 branches missed.">        return left.equals(right) ? OracleValidation.agrees(&quot;matching exact univariate polynomial normal forms&quot;)</span>
-<span class="nc" id="L60">            : OracleValidation.disagrees(&quot;different exact univariate polynomial normal forms&quot;);</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">        return left.equals(right) ? OracleValidation.agrees(&quot;matching exact univariate polynomial normal forms&quot;)</span>
+<span class="fc" id="L60">            : OracleValidation.disagrees(&quot;different exact univariate polynomial normal forms&quot;);</span>
     }
 
     private static boolean groundArithmetic(Expr expression) {

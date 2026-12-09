@@ -24,129 +24,172 @@ public final class DomainSnapshotAssessment {
 <span class="nc" id="L24">    public String contentHash() { return contentHash; }</span>
 
     public static DomainSnapshotAssessment assess(DomainExportWorkspace workspace) {
-<span class="fc" id="L27">        Objects.requireNonNull(workspace, &quot;workspace&quot;);</span>
-<span class="fc" id="L28">        var root = DomainExportWorkspace.JSON.createObjectNode().put(&quot;schema&quot;, SCHEMA);</span>
-<span class="fc" id="L29">        root.set(&quot;source&quot;, DomainDownstreamValidation.sourceBinding(workspace));</span>
-<span class="fc" id="L30">        var validation = gate(root, &quot;validation&quot;);</span>
-<span class="fc" id="L31">        var counterexamples = gate(root, &quot;counterexamples&quot;);</span>
-<span class="fc" id="L32">        var proof = gate(root, &quot;proof&quot;);</span>
-<span class="fc" id="L33">        var ablation = gate(root, &quot;ablation&quot;);</span>
-<span class="fc" id="L34">        boolean reproduced = false;</span>
-<span class="fc bfc" id="L35" title="All 2 branches covered.">        if (!workspace.replaySupported()) {</span>
-<span class="fc bfc" id="L36" title="All 2 branches covered.">            root.put(&quot;replayStatus&quot;, workspace.scopedLogicDomain() ? &quot;REPLAY_NOT_CONFIGURED&quot; : &quot;OUTSIDE_REPLAY_BUDGET&quot;);</span>
+<span class="fc" id="L27">        return new DomainSnapshotAssessment(assessSource(workspace));</span>
+    }
+
+    /** Adds one receiver-issued candidate observation, without relabelling it as a full snapshot replay. */
+    public static DomainSnapshotAssessment assess(DomainExportWorkspace workspace, ScopedLogicWorkspaceCheck.Result checked) {
+<span class="fc" id="L32">        var inspection = new ScopedLogicWorkspaceCheck.Inspection(checked.source(), checked.proposal(),</span>
+<span class="fc" id="L33">            checked.counterexample(), checked.retainedWitness());</span>
+<span class="fc" id="L34">        var proof = checked.freshProof();</span>
+<span class="fc" id="L35">        var certificate = proof.map(DiscoveryDomain.Evaluation::certificate);</span>
+<span class="fc" id="L36">        return scoped(workspace, inspection, proof.map(value -&gt; value.status().name()).orElse(&quot;NOT_RUN&quot;),</span>
+<span class="fc" id="L37">            certificate.map(ScopedLogicDiscoveryDomain.Certificate::kernelHash).orElse(&quot;&quot;),</span>
+<span class="fc" id="L38">            certificate.map(ScopedLogicDiscoveryDomain.Certificate::rebuildHash).orElse(&quot;&quot;));</span>
+    }
+
+    /** Compares the embedded assessment after the receipt reader verified the original candidate and receiver evidence. */
+    public static boolean matchesRetainedScopedCheck(DomainExportWorkspace workspace,
+            ScopedLogicWorkspaceCheck.Inspection inspection, JsonNode receipt) {
+<span class="nc" id="L44">        var proof = receipt.required(&quot;proof&quot;);</span>
+<span class="nc" id="L45">        var expected = scoped(workspace, inspection, proof.required(&quot;status&quot;).asText(),</span>
+<span class="nc" id="L46">            proof.path(&quot;kernelHash&quot;).asText(&quot;&quot;), proof.path(&quot;rebuildHash&quot;).asText(&quot;&quot;));</span>
+<span class="nc" id="L47">        return DomainExportWorkspace.read(expected.toCanonicalJson()).equals(receipt.get(&quot;assessment&quot;));</span>
+    }
+
+    private static DomainSnapshotAssessment scoped(DomainExportWorkspace workspace, ScopedLogicWorkspaceCheck.Inspection check,
+            String status, String kernelHash, String rebuildHash) {
+<span class="fc" id="L52">        var source = check.source();</span>
+<span class="pc bpc" id="L53" title="1 of 4 branches missed.">        if (!workspace.scopedLogicDomain() || !workspace.runId().equals(source.runId())</span>
+<span class="pc bpc" id="L54" title="1 of 2 branches missed.">                || !workspace.contentHash().equals(source.workspaceHash())</span>
+<span class="pc bpc" id="L55" title="1 of 2 branches missed.">                || !workspace.evidence().contentHash().equals(source.evidenceHash())</span>
+<span class="pc bpc" id="L56" title="1 of 2 branches missed.">                || !workspace.evidence().seed().contentHash().equals(source.seedHash())) {</span>
+<span class="fc" id="L57">            throw new IllegalArgumentException(&quot;scoped candidate check belongs to another workspace&quot;);</span>
+        }
+<span class="fc" id="L59">        var root = assessSource(workspace);</span>
+<span class="fc" id="L60">        var observation = root.putObject(&quot;scopedCandidateCheck&quot;).put(&quot;candidateHash&quot;, source.candidateHash())</span>
+<span class="fc" id="L61">            .put(&quot;stateHash&quot;, source.stateHash()).put(&quot;obligationHash&quot;, check.proposal().obligation().contentHash())</span>
+<span class="fc" id="L62">            .put(&quot;proposalHash&quot;, check.proposal().hash()).put(&quot;retainedWitness&quot;, check.retainedWitness().name());</span>
+<span class="fc" id="L63">        observation.set(&quot;counterexample&quot;, DomainExportWorkspace.JSON.valueToTree(check.counterexample()));</span>
+<span class="fc" id="L64">        var receiver = observation.putObject(&quot;receiver&quot;).put(&quot;status&quot;, status);</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">        if (!kernelHash.isEmpty()) receiver.put(&quot;kernelHash&quot;, kernelHash).put(&quot;rebuildHash&quot;, rebuildHash);</span>
+<span class="fc" id="L66">        return new DomainSnapshotAssessment(root);</span>
+    }
+
+    private static ObjectNode assessSource(DomainExportWorkspace workspace) {
+<span class="fc" id="L70">        Objects.requireNonNull(workspace, &quot;workspace&quot;);</span>
+<span class="fc" id="L71">        var root = DomainExportWorkspace.JSON.createObjectNode().put(&quot;schema&quot;, SCHEMA);</span>
+<span class="fc" id="L72">        root.set(&quot;source&quot;, DomainDownstreamValidation.sourceBinding(workspace));</span>
+<span class="fc" id="L73">        var validation = gate(root, &quot;validation&quot;);</span>
+<span class="fc" id="L74">        var counterexamples = gate(root, &quot;counterexamples&quot;);</span>
+<span class="fc" id="L75">        var proof = gate(root, &quot;proof&quot;);</span>
+<span class="fc" id="L76">        var ablation = gate(root, &quot;ablation&quot;);</span>
+<span class="fc" id="L77">        boolean reproduced = false;</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">        if (!workspace.replaySupported()) {</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">            root.put(&quot;replayStatus&quot;, workspace.scopedLogicDomain() ? &quot;REPLAY_NOT_CONFIGURED&quot; : &quot;OUTSIDE_REPLAY_BUDGET&quot;);</span>
         } else {
             try {
-<span class="fc" id="L39">                var observed = workspace.replayObserved();</span>
-<span class="fc" id="L40">                var replay = observed.result();</span>
-<span class="fc" id="L41">                reproduced = true;</span>
-<span class="fc" id="L42">                root.put(&quot;replayStatus&quot;, &quot;IDENTICAL_CANONICAL_EVIDENCE&quot;);</span>
-<span class="fc" id="L43">                JsonNode source = DomainExportWorkspace.read(replay.evidence().toCanonicalJson());</span>
-<span class="fc" id="L44">                root.set(&quot;resources&quot;, source.required(&quot;resources&quot;));</span>
-<span class="fc" id="L45">                root.set(&quot;certificate&quot;, source.required(&quot;certificate&quot;));</span>
-<span class="fc" id="L46">                counterexamples.put(&quot;status&quot;, &quot;REPRODUCED_ATTEMPTS&quot;);</span>
-<span class="fc" id="L47">                counterexamples.set(&quot;attempts&quot;, source.required(&quot;candidateAttempts&quot;));</span>
-<span class="fc" id="L48">                observed.firstRefutation().ifPresent(attempt -&gt;</span>
-<span class="fc" id="L49">                    counterexamples.set(&quot;independentCheck&quot;, DomainRejectedCandidateCheck.check(attempt)));</span>
-<span class="fc" id="L50">                validation.put(&quot;status&quot;, replay.evidence().outcome().name()).put(&quot;method&quot;, &quot;EXACT_DISCOVERY_REPLAY&quot;);</span>
-<span class="fc bfc" id="L51" title="All 2 branches covered.">                if (replay.selectedCandidate().isEmpty()) {</span>
-<span class="fc" id="L52">                    proof.put(&quot;status&quot;, &quot;NO_SELECTED_CANDIDATE&quot;);</span>
-<span class="fc bfc" id="L53" title="All 2 branches covered.">                } else if (replay.selectedCandidate().orElseThrow() instanceof ExpressionCandidate expression) {</span>
-<span class="fc" id="L54">                    expressionProof(workspace, expression, proof, validation);</span>
+<span class="fc" id="L82">                var observed = workspace.replayObserved();</span>
+<span class="fc" id="L83">                var replay = observed.result();</span>
+<span class="fc" id="L84">                reproduced = true;</span>
+<span class="fc" id="L85">                root.put(&quot;replayStatus&quot;, &quot;IDENTICAL_CANONICAL_EVIDENCE&quot;);</span>
+<span class="fc" id="L86">                JsonNode source = DomainExportWorkspace.read(replay.evidence().toCanonicalJson());</span>
+<span class="fc" id="L87">                root.set(&quot;resources&quot;, source.required(&quot;resources&quot;));</span>
+<span class="fc" id="L88">                root.set(&quot;certificate&quot;, source.required(&quot;certificate&quot;));</span>
+<span class="fc" id="L89">                counterexamples.put(&quot;status&quot;, &quot;REPRODUCED_ATTEMPTS&quot;);</span>
+<span class="fc" id="L90">                counterexamples.set(&quot;attempts&quot;, source.required(&quot;candidateAttempts&quot;));</span>
+<span class="fc" id="L91">                observed.firstRefutation().ifPresent(attempt -&gt;</span>
+<span class="fc" id="L92">                    counterexamples.set(&quot;independentCheck&quot;, DomainRejectedCandidateCheck.check(attempt)));</span>
+<span class="fc" id="L93">                validation.put(&quot;status&quot;, replay.evidence().outcome().name()).put(&quot;method&quot;, &quot;EXACT_DISCOVERY_REPLAY&quot;);</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">                if (replay.selectedCandidate().isEmpty()) {</span>
+<span class="fc" id="L95">                    proof.put(&quot;status&quot;, &quot;NO_SELECTED_CANDIDATE&quot;);</span>
+<span class="fc bfc" id="L96" title="All 2 branches covered.">                } else if (replay.selectedCandidate().orElseThrow() instanceof ExpressionCandidate expression) {</span>
+<span class="fc" id="L97">                    expressionProof(workspace, expression, proof, validation);</span>
                 } else {
-<span class="fc" id="L56">                    var model = DomainExportWorkspace.read(DomainModelProof.prove(workspace).toCanonicalJson());</span>
-<span class="fc" id="L57">                    proof.put(&quot;status&quot;, model.required(&quot;status&quot;).asText()).set(&quot;modelReceipt&quot;, model);</span>
-<span class="pc bpc" id="L58" title="1 of 2 branches missed.">                    if (model.path(&quot;finiteCheck&quot;).isObject()) {</span>
-<span class="fc" id="L59">                        validation.put(&quot;status&quot;, model.at(&quot;/finiteCheck/status&quot;).asText()).put(&quot;method&quot;, DomainFiniteDataCheck.SCHEMA);</span>
+<span class="fc" id="L99">                    var model = DomainExportWorkspace.read(DomainModelProof.prove(workspace).toCanonicalJson());</span>
+<span class="fc" id="L100">                    proof.put(&quot;status&quot;, model.required(&quot;status&quot;).asText()).set(&quot;modelReceipt&quot;, model);</span>
+<span class="pc bpc" id="L101" title="1 of 2 branches missed.">                    if (model.path(&quot;finiteCheck&quot;).isObject()) {</span>
+<span class="fc" id="L102">                        validation.put(&quot;status&quot;, model.at(&quot;/finiteCheck/status&quot;).asText()).put(&quot;method&quot;, DomainFiniteDataCheck.SCHEMA);</span>
                     }
                 }
-<span class="fc" id="L62">                var control = DomainExportWorkspace.read(workspace.depthZeroControl().toCanonicalJson());</span>
-<span class="fc" id="L63">                ablation.put(&quot;status&quot;, &quot;EXECUTED&quot;).put(&quot;control&quot;, &quot;MAX_DEPTH_ZERO&quot;);</span>
-<span class="fc bfc" id="L64" title="All 2 branches covered.">                for (String field : new String[]{&quot;budget&quot;, &quot;resources&quot;, &quot;outcome&quot;, &quot;selectedCandidateHash&quot;, &quot;contentHash&quot;}) {</span>
-<span class="fc bfc" id="L65" title="All 2 branches covered.">                    ablation.set(field.equals(&quot;contentHash&quot;) ? &quot;controlEvidenceHash&quot; : field, control.required(field));</span>
+<span class="fc" id="L105">                var control = DomainExportWorkspace.read(workspace.depthZeroControl().toCanonicalJson());</span>
+<span class="fc" id="L106">                ablation.put(&quot;status&quot;, &quot;EXECUTED&quot;).put(&quot;control&quot;, &quot;MAX_DEPTH_ZERO&quot;);</span>
+<span class="fc bfc" id="L107" title="All 2 branches covered.">                for (String field : new String[]{&quot;budget&quot;, &quot;resources&quot;, &quot;outcome&quot;, &quot;selectedCandidateHash&quot;, &quot;contentHash&quot;}) {</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">                    ablation.set(field.equals(&quot;contentHash&quot;) ? &quot;controlEvidenceHash&quot; : field, control.required(field));</span>
                 }
-<span class="fc" id="L67">            } catch (DomainExportWorkspace.ReplayMismatch mismatch) {</span>
-<span class="fc" id="L68">                root.put(&quot;replayStatus&quot;, &quot;REPLAY_MISMATCH&quot;).put(&quot;actualEvidenceHash&quot;, mismatch.actual().contentHash());</span>
-<span class="fc" id="L69">            }</span>
+<span class="fc" id="L110">            } catch (DomainExportWorkspace.ReplayMismatch mismatch) {</span>
+<span class="fc" id="L111">                root.put(&quot;replayStatus&quot;, &quot;REPLAY_MISMATCH&quot;).put(&quot;actualEvidenceHash&quot;, mismatch.actual().contentHash());</span>
+<span class="fc" id="L112">            }</span>
         }
-<span class="fc" id="L71">        var handoff = DiscoveryLifecycleHandoff.from(workspace.evidence());</span>
-<span class="fc" id="L72">        gate(root, &quot;lifecycle&quot;).put(&quot;status&quot;, lifecycle(reproduced, validation, proof))</span>
-<span class="fc" id="L73">            .put(&quot;fromHandoffHash&quot;, handoff.contentHash()).put(&quot;sourceStage&quot;, handoff.stage().name())</span>
-<span class="fc" id="L74">            .put(&quot;sourceDisposition&quot;, handoff.disposition().name());</span>
-<span class="fc bfc" id="L75" title="All 2 branches covered.">        gate(root, &quot;release&quot;).put(&quot;status&quot;, reproduced ? &quot;REPRODUCIBLE_RESEARCH_RECORD&quot; : &quot;BLOCKED&quot;)</span>
-<span class="fc" id="L76">            .put(&quot;scope&quot;, &quot;Retained source, resource comparison and delimited checker findings&quot;);</span>
-<span class="fc bfc" id="L77" title="All 4 branches covered.">        boolean selected = reproduced &amp;&amp; !workspace.evidence().selectedCandidateHash().isEmpty();</span>
-<span class="fc" id="L78">        var novelty = gate(root, &quot;externalNovelty&quot;);</span>
-<span class="fc bfc" id="L79" title="All 2 branches covered.">        novelty.put(&quot;status&quot;, selected ? &quot;POST_FREEZE_REVIEW_REQUIRED&quot; : &quot;NO_VERIFIED_SUBJECT&quot;);</span>
-<span class="fc bfc" id="L80" title="All 2 branches covered.">        if (selected) {</span>
-<span class="fc" id="L81">            novelty.putObject(&quot;subject&quot;).put(&quot;runId&quot;, workspace.runId())</span>
-<span class="fc" id="L82">                .put(&quot;candidateId&quot;, workspace.evidence().selectedCandidateHash()).put(&quot;artifactHash&quot;, workspace.evidence().contentHash());</span>
+<span class="fc" id="L114">        var handoff = DiscoveryLifecycleHandoff.from(workspace.evidence());</span>
+<span class="fc" id="L115">        gate(root, &quot;lifecycle&quot;).put(&quot;status&quot;, lifecycle(reproduced, validation, proof))</span>
+<span class="fc" id="L116">            .put(&quot;fromHandoffHash&quot;, handoff.contentHash()).put(&quot;sourceStage&quot;, handoff.stage().name())</span>
+<span class="fc" id="L117">            .put(&quot;sourceDisposition&quot;, handoff.disposition().name());</span>
+<span class="fc bfc" id="L118" title="All 2 branches covered.">        gate(root, &quot;release&quot;).put(&quot;status&quot;, reproduced ? &quot;REPRODUCIBLE_RESEARCH_RECORD&quot; : &quot;BLOCKED&quot;)</span>
+<span class="fc" id="L119">            .put(&quot;scope&quot;, &quot;Retained source, resource comparison and delimited checker findings&quot;);</span>
+<span class="fc bfc" id="L120" title="All 4 branches covered.">        boolean selected = reproduced &amp;&amp; !workspace.evidence().selectedCandidateHash().isEmpty();</span>
+<span class="fc" id="L121">        var novelty = gate(root, &quot;externalNovelty&quot;);</span>
+<span class="fc bfc" id="L122" title="All 2 branches covered.">        novelty.put(&quot;status&quot;, selected ? &quot;POST_FREEZE_REVIEW_REQUIRED&quot; : &quot;NO_VERIFIED_SUBJECT&quot;);</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">        if (selected) {</span>
+<span class="fc" id="L124">            novelty.putObject(&quot;subject&quot;).put(&quot;runId&quot;, workspace.runId())</span>
+<span class="fc" id="L125">                .put(&quot;candidateId&quot;, workspace.evidence().selectedCandidateHash()).put(&quot;artifactHash&quot;, workspace.evidence().contentHash());</span>
         }
-<span class="fc" id="L84">        var promotion = gate(root, &quot;promotion&quot;).put(&quot;status&quot;, &quot;BLOCKED&quot;);</span>
-<span class="fc" id="L85">        var blockers = promotion.putArray(&quot;blockers&quot;);</span>
-<span class="fc bfc" id="L86" title="All 2 branches covered.">        if (!selected) blockers.add(&quot;NO_VERIFIED_CANDIDATE&quot;);</span>
-<span class="fc bfc" id="L87" title="All 2 branches covered.">        if (!proof.path(&quot;status&quot;).asText().startsWith(&quot;PROVED_&quot;)) blockers.add(&quot;NO_CHECKED_DOMAIN_PROOF&quot;);</span>
-<span class="fc" id="L88">        blockers.add(&quot;MISSING_INDEPENDENT_PROMOTION_RECORD&quot;);</span>
-<span class="fc" id="L89">        gate(root, &quot;publicEvidence&quot;).put(&quot;status&quot;, &quot;BLOCKED&quot;).putArray(&quot;blockers&quot;)</span>
-<span class="fc" id="L90">            .add(&quot;MISSING_PUBLIC_PROMOTION_RECORD&quot;).add(&quot;MISSING_EXTERNAL_NOVELTY_DECISION&quot;);</span>
-<span class="fc" id="L91">        return new DomainSnapshotAssessment(root);</span>
+<span class="fc" id="L127">        var promotion = gate(root, &quot;promotion&quot;).put(&quot;status&quot;, &quot;BLOCKED&quot;);</span>
+<span class="fc" id="L128">        var blockers = promotion.putArray(&quot;blockers&quot;);</span>
+<span class="fc bfc" id="L129" title="All 2 branches covered.">        if (!selected) blockers.add(&quot;NO_VERIFIED_CANDIDATE&quot;);</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">        if (!proof.path(&quot;status&quot;).asText().startsWith(&quot;PROVED_&quot;)) blockers.add(&quot;NO_CHECKED_DOMAIN_PROOF&quot;);</span>
+<span class="fc" id="L131">        blockers.add(&quot;MISSING_INDEPENDENT_PROMOTION_RECORD&quot;);</span>
+<span class="fc" id="L132">        gate(root, &quot;publicEvidence&quot;).put(&quot;status&quot;, &quot;BLOCKED&quot;).putArray(&quot;blockers&quot;)</span>
+<span class="fc" id="L133">            .add(&quot;MISSING_PUBLIC_PROMOTION_RECORD&quot;).add(&quot;MISSING_EXTERNAL_NOVELTY_DECISION&quot;);</span>
+<span class="fc" id="L134">        return root;</span>
     }
 
     private static String lifecycle(boolean reproduced, ObjectNode validation, ObjectNode proof) {
-<span class="fc bfc" id="L95" title="All 2 branches covered.">        if (!reproduced) return &quot;SOURCE_NOT_REPRODUCED&quot;;</span>
-<span class="fc bfc" id="L96" title="All 3 branches covered.">        return switch (proof.required(&quot;status&quot;).asText()) {</span>
-<span class="fc" id="L97">            case &quot;PROVED_POLYNOMIAL_IDENTITY&quot; -&gt; &quot;CHECKED_IDENTITY&quot;;</span>
-<span class="fc" id="L98">            case &quot;PROVED_MODEL&quot; -&gt; &quot;CHECKED_CONDITIONAL_MODEL&quot;;</span>
-<span class="pc bpc" id="L99" title="1 of 3 branches missed.">            default -&gt; switch (validation.required(&quot;status&quot;).asText()) {</span>
-<span class="fc" id="L100">                case &quot;REFUTED&quot;, &quot;REFUTED_FINITE_DATA&quot; -&gt; &quot;REPRODUCED_REFUTATION&quot;;</span>
-<span class="fc" id="L101">                case &quot;CONFIRMED&quot;, &quot;CONFIRMED_FINITE_DATA&quot; -&gt; &quot;VALIDATED_WITHIN_SOURCE_SCOPE&quot;;</span>
-<span class="nc" id="L102">                default -&gt; &quot;REPRODUCED_OBSERVATION&quot;;</span>
+<span class="fc bfc" id="L138" title="All 2 branches covered.">        if (!reproduced) return &quot;SOURCE_NOT_REPRODUCED&quot;;</span>
+<span class="fc bfc" id="L139" title="All 3 branches covered.">        return switch (proof.required(&quot;status&quot;).asText()) {</span>
+<span class="fc" id="L140">            case &quot;PROVED_POLYNOMIAL_IDENTITY&quot; -&gt; &quot;CHECKED_IDENTITY&quot;;</span>
+<span class="fc" id="L141">            case &quot;PROVED_MODEL&quot; -&gt; &quot;CHECKED_CONDITIONAL_MODEL&quot;;</span>
+<span class="pc bpc" id="L142" title="1 of 3 branches missed.">            default -&gt; switch (validation.required(&quot;status&quot;).asText()) {</span>
+<span class="fc" id="L143">                case &quot;REFUTED&quot;, &quot;REFUTED_FINITE_DATA&quot; -&gt; &quot;REPRODUCED_REFUTATION&quot;;</span>
+<span class="fc" id="L144">                case &quot;CONFIRMED&quot;, &quot;CONFIRMED_FINITE_DATA&quot; -&gt; &quot;VALIDATED_WITHIN_SOURCE_SCOPE&quot;;</span>
+<span class="nc" id="L145">                default -&gt; &quot;REPRODUCED_OBSERVATION&quot;;</span>
             };
         };
     }
 
     private static ObjectNode gate(ObjectNode root, String name) {
-<span class="fc" id="L108">        return root.putObject(name).put(&quot;contract&quot;, SCHEMA + &quot;#&quot; + name).put(&quot;status&quot;, &quot;NOT_EVALUATED&quot;);</span>
+<span class="fc" id="L151">        return root.putObject(name).put(&quot;contract&quot;, SCHEMA + &quot;#&quot; + name).put(&quot;status&quot;, &quot;NOT_EVALUATED&quot;);</span>
     }
 
     private static void expressionProof(DomainExportWorkspace workspace, ExpressionCandidate candidate,
             ObjectNode proof, ObjectNode validation) {
-<span class="fc" id="L113">        String original = workspace.evidence().seed().payload();</span>
-<span class="fc" id="L114">        String requested = workspace.evidence().domainEvidence().properties().get(&quot;expectedTarget&quot;);</span>
-<span class="fc" id="L115">        proof.put(&quot;checker&quot;, ExactParsedUnivariatePolynomialView.VIEW_ID)</span>
-<span class="fc" id="L116">            .put(&quot;scope&quot;, &quot;Polynomial identity over Q with polynomial-ring powers and nonzero constant denominators&quot;)</span>
-<span class="fc" id="L117">            .put(&quot;originalSource&quot;, original).put(&quot;requestedTarget&quot;, requested)</span>
-<span class="fc" id="L118">            .put(&quot;selectedSource&quot;, candidate.sourceExpression()).put(&quot;selectedTarget&quot;, candidate.targetExpression());</span>
-<span class="fc" id="L119">        var assumptions = proof.putArray(&quot;rewriteAssumptions&quot;);</span>
-<span class="fc" id="L120">        candidate.assumptions().forEach(assumptions::add);</span>
-<span class="fc" id="L121">        var checks = proof.putArray(&quot;normalForms&quot;);</span>
-<span class="fc" id="L122">        var results = new LinkedHashMap&lt;String, ExactParsedUnivariatePolynomialView.Analysis&gt;();</span>
-<span class="fc" id="L123">        var parser = new ExpressionParser();</span>
-<span class="fc" id="L124">        var checker = new ExactParsedUnivariatePolynomialView();</span>
+<span class="fc" id="L156">        String original = workspace.evidence().seed().payload();</span>
+<span class="fc" id="L157">        String requested = workspace.evidence().domainEvidence().properties().get(&quot;expectedTarget&quot;);</span>
+<span class="fc" id="L158">        proof.put(&quot;checker&quot;, ExactParsedUnivariatePolynomialView.VIEW_ID)</span>
+<span class="fc" id="L159">            .put(&quot;scope&quot;, &quot;Polynomial identity over Q with polynomial-ring powers and nonzero constant denominators&quot;)</span>
+<span class="fc" id="L160">            .put(&quot;originalSource&quot;, original).put(&quot;requestedTarget&quot;, requested)</span>
+<span class="fc" id="L161">            .put(&quot;selectedSource&quot;, candidate.sourceExpression()).put(&quot;selectedTarget&quot;, candidate.targetExpression());</span>
+<span class="fc" id="L162">        var assumptions = proof.putArray(&quot;rewriteAssumptions&quot;);</span>
+<span class="fc" id="L163">        candidate.assumptions().forEach(assumptions::add);</span>
+<span class="fc" id="L164">        var checks = proof.putArray(&quot;normalForms&quot;);</span>
+<span class="fc" id="L165">        var results = new LinkedHashMap&lt;String, ExactParsedUnivariatePolynomialView.Analysis&gt;();</span>
+<span class="fc" id="L166">        var parser = new ExpressionParser();</span>
+<span class="fc" id="L167">        var checker = new ExactParsedUnivariatePolynomialView();</span>
         // The original seed is parsed afresh. Formatting performed by the discovery engine cannot authorize equality.
-<span class="fc bfc" id="L126" title="All 2 branches covered.">        for (String text : new String[]{original, candidate.sourceExpression(), candidate.targetExpression(), requested}) {</span>
-<span class="fc bfc" id="L127" title="All 2 branches covered.">            if (results.containsKey(text)) continue;</span>
-<span class="pc bpc" id="L128" title="1 of 2 branches missed.">            if (text.length() &gt; 256) {</span>
-<span class="nc" id="L129">                proof.put(&quot;status&quot;, &quot;OUTSIDE_PROOF_BUDGET&quot;);</span>
-<span class="nc" id="L130">                return;</span>
+<span class="fc bfc" id="L169" title="All 2 branches covered.">        for (String text : new String[]{original, candidate.sourceExpression(), candidate.targetExpression(), requested}) {</span>
+<span class="fc bfc" id="L170" title="All 2 branches covered.">            if (results.containsKey(text)) continue;</span>
+<span class="pc bpc" id="L171" title="1 of 2 branches missed.">            if (text.length() &gt; 256) {</span>
+<span class="nc" id="L172">                proof.put(&quot;status&quot;, &quot;OUTSIDE_PROOF_BUDGET&quot;);</span>
+<span class="nc" id="L173">                return;</span>
             }
-<span class="fc" id="L132">            var analysis = checker.analyze(parser.parseExactTerm(text));</span>
-<span class="fc" id="L133">            results.put(text, analysis);</span>
-<span class="fc" id="L134">            var item = checks.addObject().put(&quot;input&quot;, text).put(&quot;status&quot;, analysis.status().name())</span>
-<span class="fc" id="L135">                .put(&quot;detail&quot;, analysis.detailCode()).put(&quot;certificateHash&quot;, analysis.certificateHash());</span>
-<span class="fc bfc" id="L136" title="All 2 branches covered.">            if (analysis.supported()) item.put(&quot;normalForm&quot;, analysis.polynomial().orElseThrow().canonicalMaterial());</span>
+<span class="fc" id="L175">            var analysis = checker.analyze(parser.parseExactTerm(text));</span>
+<span class="fc" id="L176">            results.put(text, analysis);</span>
+<span class="fc" id="L177">            var item = checks.addObject().put(&quot;input&quot;, text).put(&quot;status&quot;, analysis.status().name())</span>
+<span class="fc" id="L178">                .put(&quot;detail&quot;, analysis.detailCode()).put(&quot;certificateHash&quot;, analysis.certificateHash());</span>
+<span class="fc bfc" id="L179" title="All 2 branches covered.">            if (analysis.supported()) item.put(&quot;normalForm&quot;, analysis.polynomial().orElseThrow().canonicalMaterial());</span>
         }
-<span class="fc bfc" id="L138" title="All 4 branches covered.">        if (results.values().stream().anyMatch(analysis -&gt; !analysis.supported())) {</span>
-<span class="fc" id="L139">            proof.put(&quot;status&quot;, &quot;OUTSIDE_CHECKED_POLYNOMIAL_FRAGMENT&quot;);</span>
-<span class="fc" id="L140">            return;</span>
+<span class="fc bfc" id="L181" title="All 4 branches covered.">        if (results.values().stream().anyMatch(analysis -&gt; !analysis.supported())) {</span>
+<span class="fc" id="L182">            proof.put(&quot;status&quot;, &quot;OUTSIDE_CHECKED_POLYNOMIAL_FRAGMENT&quot;);</span>
+<span class="fc" id="L183">            return;</span>
         }
-<span class="fc" id="L142">        var baseline = results.get(original).polynomial().orElseThrow();</span>
-<span class="pc bpc" id="L143" title="2 of 4 branches missed.">        if (results.values().stream().anyMatch(analysis -&gt; !baseline.equals(analysis.polynomial().orElseThrow()))) {</span>
-<span class="nc" id="L144">            proof.put(&quot;status&quot;, &quot;NORMAL_FORMS_DIFFER&quot;);</span>
-<span class="nc" id="L145">            validation.put(&quot;status&quot;, &quot;INDEPENDENT_CHECK_NOT_CONFIRMED&quot;).put(&quot;method&quot;, ExactParsedUnivariatePolynomialView.VIEW_ID);</span>
-<span class="nc" id="L146">            return;</span>
+<span class="fc" id="L185">        var baseline = results.get(original).polynomial().orElseThrow();</span>
+<span class="pc bpc" id="L186" title="2 of 4 branches missed.">        if (results.values().stream().anyMatch(analysis -&gt; !baseline.equals(analysis.polynomial().orElseThrow()))) {</span>
+<span class="nc" id="L187">            proof.put(&quot;status&quot;, &quot;NORMAL_FORMS_DIFFER&quot;);</span>
+<span class="nc" id="L188">            validation.put(&quot;status&quot;, &quot;INDEPENDENT_CHECK_NOT_CONFIRMED&quot;).put(&quot;method&quot;, ExactParsedUnivariatePolynomialView.VIEW_ID);</span>
+<span class="nc" id="L189">            return;</span>
         }
-<span class="fc" id="L148">        proof.put(&quot;status&quot;, &quot;PROVED_POLYNOMIAL_IDENTITY&quot;);</span>
-<span class="fc" id="L149">        validation.put(&quot;status&quot;, &quot;CONFIRMED_POLYNOMIAL_IDENTITY&quot;).put(&quot;method&quot;, ExactParsedUnivariatePolynomialView.VIEW_ID);</span>
-<span class="fc" id="L150">    }</span>
+<span class="fc" id="L191">        proof.put(&quot;status&quot;, &quot;PROVED_POLYNOMIAL_IDENTITY&quot;);</span>
+<span class="fc" id="L192">        validation.put(&quot;status&quot;, &quot;CONFIRMED_POLYNOMIAL_IDENTITY&quot;).put(&quot;method&quot;, ExactParsedUnivariatePolynomialView.VIEW_ID);</span>
+<span class="fc" id="L193">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

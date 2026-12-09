@@ -180,57 +180,27 @@ production-lifecycle-run.json
 
 ## Reproduktion
 
-Modultests und kanonische Beispielartefakte:
+Die kanonischen Beispielartefakte lassen sich mit JDK 25 und Maven reproduzieren.
 
 ```bash
-./gradlew \
-  :regelsuche-solver-ir:test \
-  :regelsuche-solver-ir:writeSolverIrExample
+mvn --batch-mode --no-transfer-progress -pl regelsuche-solver-ir -am verify
 ```
 
-Ausgabe:
+Der Lauf veröffentlicht zwölf JSON-Dateien unter
+`regelsuche-solver-ir/target/reports/solver-ir/`. Surefire prüft für drei
+Backendfälle die Original-Obligation, die Übersetzung, das Resultat und den
+Ausführungsbeleg. `SolverIrJsonCodec.readEvidenceChain(...)` prüft die
+kanonischen Bytes, die SHA-256-Verkettung, die Ziel- und Annahmenbindung
+sowie Backend und Version. Die Ausführungs-Hashes müssen mit
+`manifest.json` übereinstimmen. Failsafe vergleicht das veröffentlichte
+Archiv mit einer frischen Generation. Die Negativkontrollen umfassen
+einen fremden Ursprungsbeleg, vertauschte Übersetzungen, manipulierte
+Resultate und eine unberechtigte Aufwertung des nicht unterstützten Falls.
 
-```text
-regelsuche-solver-ir/build/reports/solver-ir/
-```
-
-Der Workflow `Solver IR`:
-
-1. führt Contract-, Round-Trip- und Backendtests aus;
-2. schreibt zwei Obligationen und drei Backendresultate;
-3. validiert sie gegen die Draft-2020-12-Schemas;
-4. verlangt unabhängige `CONFIRMED`-Resultate von Search und exakter Polynomial-Normalform für dieselbe Obligation;
-5. verlangt ein fail-closed `UNSUPPORTED` für die assumption-bound Obligation;
-6. archiviert Evidence und Testdiagnosen.
-
-Die Workflows `Autopilot Evidence` und `Release Readiness` validieren zusätzlich Proof Report v2, Production Lifecycle v3 sowie die exakte Hashverkettung von Obligation, Resultat, Proof und Campaign.
-
-### Gebundener Maven/JUnit-Raw-Replay (Migration #749)
-
-Zusätzlich zu den bisherigen Gradle-/Python-Prüfungen rekonstruiert
-`SolverIrMavenEvidenceTest` die drei öffentlich erzeugten Ausführungsketten
-direkt in Java: jeweils **Original-Obligation, Übersetzung, Resultat und
-Execution-Receipt**. `SolverIrJsonCodec.readEvidenceChain(...)` prüft die
-kanonischen Bytes und deren SHA-256-Invarianten, Ziel- und Annahmenbindung,
-Backend/Version, Übersetzungsbefund sowie die interne und äußere
-Hashverkettung. Der Test gleicht außerdem die drei Ausführungs-Hashes mit
-`manifest.json` ab. Positive Replays und Negativkontrollen mit gültigem,
-aber fremdem Ursprungsbeleg, gemischten Backendartefakten, veränderten
-Resultaten, verfälschten Receipt-Feldern und zusätzlicher nicht deklarierter
-Autorität sind in Maven/JUnit ausführbar.
-
-Ein isolierter Aufruf für das Solver-IR-Modul (JDK 25, Maven):
-
-```bash
-mvn --batch-mode --no-transfer-progress -pl regelsuche-solver-ir -am \
-  -Dtest=SolverIrMavenEvidenceTest -Dsurefire.failIfNoSpecifiedTests=false test
-```
-
-Dieser Replay belegt **Artefaktidentität und die geprüfte Kette**, nicht
-die mathematische Korrektheit eines Backends, einen unabhängigen Formalbeweis,
-eine externe Studie oder Maven-only-Parität des gesamten Projekts.
-Die bestehenden Verifikationspfade werden erst nach vollständiger
-Rohdaten-, Negativ- und Clean-Checkout-Parität ersetzt.
+Die Workflows für Autopilot und Release Readiness prüfen zusätzlich die
+Verkettung mit dem Proof Report und der Production Campaign. Einzelheiten
+zum lesenden Replay gespeicherter Archive und zu den Kompatibilitätsaufrufen
+stehen in der [Verifikationsanleitung](solver-ir-verification.md).
 
 ## Bewusste Grenzen des ersten Slices
 

@@ -1,5 +1,7 @@
 # Breitenrekurrenzen für geordnete Rechteckfüllungen
 
+Für jede feste Höhe ist jetzt die exakte Mindestordnung bestimmt. Die vollständig hergeleiteten Operatoren für acht und neun Zeilen erreichen Ordnung 6 und 8. [Allgemeiner Beweis, konkrete Operatoren und Reproduktion](odd-width-results.md)
+
 Für die sechste Zeile der [Tabelle A181196](https://oeis.org/A181196) findet und beweist Regelsuche eine Rekurrenz der Ordnung **4** mit Polynomkoeffizienten vom Grad **46**. Die fünf Polynome stehen vollständig in [operators.tsv](operators.tsv), je Zeile als ganze Zahlen vom konstanten bis zum höchsten Koeffizienten. Für alle drei Zeilenzahlen verwendet jeder Operator
 
 \[

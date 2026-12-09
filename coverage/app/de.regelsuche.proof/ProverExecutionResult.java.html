@@ -31,12 +31,18 @@ public record ProverExecutionResult(
 <span class="fc" id="L31">        PROVER_NOT_AVAILABLE,</span>
         /** The prover did not finish within the configured timeout. */
 <span class="fc" id="L33">        PROVER_TIMEOUT,</span>
+        /** The prover infrastructure could not run the check or retain its evidence. */
+<span class="fc" id="L35">        PROVER_INFRASTRUCTURE_ERROR,</span>
         /** The prover finished, but reported a non-success exit code. */
-<span class="fc" id="L35">        PROVER_FAILED,</span>
+<span class="fc" id="L37">        PROVER_FAILED,</span>
         /** A custom command succeeded without checked mathematical evidence. */
-<span class="fc" id="L37">        PROCESS_SUCCEEDED,</span>
+<span class="fc" id="L39">        PROCESS_SUCCEEDED,</span>
         /** The exact typed obligation was confirmed by a checked backend. */
-<span class="fc" id="L39">        PROVER_CONFIRMED</span>
+<span class="fc" id="L41">        PROVER_CONFIRMED;</span>
+
+        public boolean isTechnicalFailure() {
+<span class="pc bpc" id="L44" title="1 of 6 branches missed.">            return this == PROVER_NOT_AVAILABLE || this == PROVER_TIMEOUT || this == PROVER_INFRASTRUCTURE_ERROR;</span>
+        }
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

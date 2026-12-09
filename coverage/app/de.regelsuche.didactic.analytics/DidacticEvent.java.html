@@ -3,6 +3,7 @@
 import de.regelsuche.didactic.DifficultyLevel;
 import de.regelsuche.didactic.HintGenerator;
 import de.regelsuche.didactic.PedagogyProfile;
+import de.regelsuche.validation.OracleValidator.OracleValidationStatus;
 import java.time.Instant;
 import java.util.Objects;
 import java.util.Optional;
@@ -33,25 +34,36 @@ public record DidacticEvent(
     Optional&lt;Boolean&gt; correct,
     Optional&lt;Boolean&gt; didacticallyAppropriate,
     Optional&lt;String&gt; misconceptionId,
-    Optional&lt;HintGenerator.Strength&gt; hintStrength
+    Optional&lt;HintGenerator.Strength&gt; hintStrength,
+    Optional&lt;OracleValidationStatus&gt; evidenceStatus
 ) {
 
     /** Kind of a single observation. */
-<span class="fc" id="L40">    public enum Kind { STEP_CHECK, HINT }</span>
+<span class="fc" id="L42">    public enum Kind { STEP_CHECK, HINT }</span>
 
-<span class="fc" id="L42">    public DidacticEvent {</span>
-<span class="fc" id="L43">        Objects.requireNonNull(kind, &quot;kind&quot;);</span>
-<span class="fc" id="L44">        Objects.requireNonNull(timestamp, &quot;timestamp&quot;);</span>
-<span class="fc" id="L45">        Objects.requireNonNull(pathId, &quot;pathId&quot;);</span>
-<span class="fc" id="L46">        Objects.requireNonNull(difficulty, &quot;difficulty&quot;);</span>
-<span class="fc" id="L47">        Objects.requireNonNull(pedagogyProfile, &quot;pedagogyProfile&quot;);</span>
-<span class="fc" id="L48">        Objects.requireNonNull(correct, &quot;correct&quot;);</span>
-<span class="fc" id="L49">        Objects.requireNonNull(didacticallyAppropriate, &quot;didacticallyAppropriate&quot;);</span>
-<span class="fc" id="L50">        Objects.requireNonNull(misconceptionId, &quot;misconceptionId&quot;);</span>
-<span class="fc" id="L51">        Objects.requireNonNull(hintStrength, &quot;hintStrength&quot;);</span>
-<span class="fc" id="L52">    }</span>
+<span class="fc" id="L44">    public DidacticEvent {</span>
+<span class="fc" id="L45">        Objects.requireNonNull(kind, &quot;kind&quot;);</span>
+<span class="fc" id="L46">        Objects.requireNonNull(timestamp, &quot;timestamp&quot;);</span>
+<span class="fc" id="L47">        Objects.requireNonNull(pathId, &quot;pathId&quot;);</span>
+<span class="fc" id="L48">        Objects.requireNonNull(difficulty, &quot;difficulty&quot;);</span>
+<span class="fc" id="L49">        Objects.requireNonNull(pedagogyProfile, &quot;pedagogyProfile&quot;);</span>
+<span class="fc" id="L50">        Objects.requireNonNull(correct, &quot;correct&quot;);</span>
+<span class="fc" id="L51">        Objects.requireNonNull(didacticallyAppropriate, &quot;didacticallyAppropriate&quot;);</span>
+<span class="fc" id="L52">        Objects.requireNonNull(misconceptionId, &quot;misconceptionId&quot;);</span>
+<span class="fc" id="L53">        Objects.requireNonNull(hintStrength, &quot;hintStrength&quot;);</span>
+<span class="fc" id="L54">        Objects.requireNonNull(evidenceStatus, &quot;evidenceStatus&quot;);</span>
+<span class="fc" id="L55">    }</span>
 
-    /** Construct a STEP_CHECK event. */
+    /** Historical event shape. The original assessment is retained without certified evidence. */
+    public DidacticEvent(Kind kind, Instant timestamp, Optional&lt;String&gt; pathId, Optional&lt;DifficultyLevel&gt; difficulty,
+                         Optional&lt;PedagogyProfile&gt; pedagogyProfile, Optional&lt;Boolean&gt; correct,
+                         Optional&lt;Boolean&gt; didacticallyAppropriate, Optional&lt;String&gt; misconceptionId,
+                         Optional&lt;HintGenerator.Strength&gt; hintStrength) {
+<span class="fc" id="L62">        this(kind, timestamp, pathId, difficulty, pedagogyProfile, correct, didacticallyAppropriate, misconceptionId,</span>
+<span class="fc" id="L63">            hintStrength, Optional.empty());</span>
+<span class="fc" id="L64">    }</span>
+
+    /** Records a legacy boolean assessment without attaching a mathematical verdict to it. */
     public static DidacticEvent stepCheck(
         Instant at,
         DifficultyLevel difficulty,
@@ -59,17 +71,31 @@ public record DidacticEvent(
         boolean didacticallyAppropriate,
         String misconceptionId
     ) {
-<span class="fc" id="L62">        return new DidacticEvent(</span>
+<span class="fc" id="L74">        return new DidacticEvent(</span>
             Kind.STEP_CHECK,
             at,
-<span class="fc" id="L65">            Optional.empty(),</span>
-<span class="fc" id="L66">            Optional.ofNullable(difficulty),</span>
-<span class="fc" id="L67">            Optional.empty(),</span>
-<span class="fc" id="L68">            Optional.of(correct),</span>
-<span class="fc" id="L69">            Optional.of(didacticallyAppropriate),</span>
-<span class="fc" id="L70">            Optional.ofNullable(misconceptionId),</span>
-<span class="fc" id="L71">            Optional.empty()</span>
+<span class="fc" id="L77">            Optional.empty(),</span>
+<span class="fc" id="L78">            Optional.ofNullable(difficulty),</span>
+<span class="fc" id="L79">            Optional.empty(),</span>
+<span class="fc" id="L80">            Optional.of(correct),</span>
+<span class="fc" id="L81">            Optional.of(didacticallyAppropriate),</span>
+<span class="fc" id="L82">            Optional.ofNullable(misconceptionId),</span>
+<span class="fc" id="L83">            Optional.empty()</span>
         );
+    }
+
+    /** Record the actual evidence class of a new student assessment. */
+    public static DidacticEvent stepCheck(Instant at, DifficultyLevel difficulty, OracleValidationStatus evidence,
+                                         boolean appropriate, String misconceptionId) {
+<span class="fc bfc" id="L90" title="All 3 branches covered.">        Optional&lt;Boolean&gt; correct = switch (evidence) {</span>
+<span class="fc" id="L91">            case AGREE -&gt; Optional.of(true);</span>
+<span class="fc" id="L92">            case DISAGREE -&gt; Optional.of(false);</span>
+<span class="fc" id="L93">            default -&gt; Optional.empty();</span>
+        };
+<span class="fc" id="L95">        return new DidacticEvent(Kind.STEP_CHECK, at, Optional.empty(), Optional.ofNullable(difficulty),</span>
+<span class="pc bpc" id="L96" title="1 of 4 branches missed.">            Optional.empty(), correct, correct.map(confirmed -&gt; confirmed &amp;&amp; appropriate),</span>
+<span class="fc bfc" id="L97" title="All 2 branches covered.">            evidence == OracleValidationStatus.DISAGREE ? Optional.ofNullable(misconceptionId) : Optional.empty(),</span>
+<span class="fc" id="L98">            Optional.empty(), Optional.of(evidence));</span>
     }
 
     /** Construct a HINT event. */
@@ -79,16 +105,16 @@ public record DidacticEvent(
         PedagogyProfile profile,
         HintGenerator.Strength deliveredStrength
     ) {
-<span class="fc" id="L82">        return new DidacticEvent(</span>
+<span class="fc" id="L108">        return new DidacticEvent(</span>
             Kind.HINT,
             at,
-<span class="fc" id="L85">            Optional.ofNullable(pathId),</span>
-<span class="fc" id="L86">            Optional.empty(),</span>
-<span class="fc" id="L87">            Optional.ofNullable(profile),</span>
-<span class="fc" id="L88">            Optional.empty(),</span>
-<span class="fc" id="L89">            Optional.empty(),</span>
-<span class="fc" id="L90">            Optional.empty(),</span>
-<span class="fc" id="L91">            Optional.ofNullable(deliveredStrength)</span>
+<span class="fc" id="L111">            Optional.ofNullable(pathId),</span>
+<span class="fc" id="L112">            Optional.empty(),</span>
+<span class="fc" id="L113">            Optional.ofNullable(profile),</span>
+<span class="fc" id="L114">            Optional.empty(),</span>
+<span class="fc" id="L115">            Optional.empty(),</span>
+<span class="fc" id="L116">            Optional.empty(),</span>
+<span class="fc" id="L117">            Optional.ofNullable(deliveredStrength)</span>
         );
     }
 }

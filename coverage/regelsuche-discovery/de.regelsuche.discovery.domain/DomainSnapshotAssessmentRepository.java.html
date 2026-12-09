@@ -9,22 +9,25 @@ import java.util.Optional;
 public final class DomainSnapshotAssessmentRepository {
     private final DomainReceiptStore store;
 
-<span class="nc" id="L12">    public DomainSnapshotAssessmentRepository(Path sourceDirectory) {</span>
-<span class="nc" id="L13">        store = new DomainReceiptStore(sourceDirectory, &quot;-assessments&quot;, (source, hash, bytes) -&gt; {</span>
+<span class="fc" id="L12">    public DomainSnapshotAssessmentRepository(Path sourceDirectory) {</span>
+<span class="fc" id="L13">        store = new DomainReceiptStore(sourceDirectory, &quot;-assessments&quot;, (source, hash, bytes) -&gt; {</span>
 <span class="nc" id="L14">            var verified = DomainSnapshotAssessment.assess(source);</span>
 <span class="nc bnc" id="L15" title="All 2 branches missed.">            if (!verified.contentHash().equals(hash)</span>
 <span class="nc bnc" id="L16" title="All 2 branches missed.">                    || !Arrays.equals(bytes, verified.toCanonicalJson().getBytes(StandardCharsets.UTF_8))) {</span>
 <span class="nc" id="L17">                throw new IllegalArgumentException(&quot;retained assessment differs from the reproduced source decision&quot;);</span>
             }
 <span class="nc" id="L19">        });</span>
-<span class="nc" id="L20">    }</span>
+<span class="fc" id="L20">    }</span>
 
     public void retain(DomainExportWorkspace workspace, DomainSnapshotAssessment assessment) {
-<span class="nc" id="L23">        store.retain(workspace, assessment.contentHash(), assessment.toCanonicalJson());</span>
-<span class="nc" id="L24">    }</span>
+<span class="pc bpc" id="L23" title="1 of 2 branches missed.">        if (DomainExportWorkspace.read(assessment.toCanonicalJson()).has(&quot;scopedCandidateCheck&quot;)) {</span>
+<span class="fc" id="L24">            throw new IllegalArgumentException(&quot;retain a scoped candidate assessment with its receiver receipt&quot;);</span>
+        }
+<span class="nc" id="L26">        store.retain(workspace, assessment.contentHash(), assessment.toCanonicalJson());</span>
+<span class="nc" id="L27">    }</span>
 
     public Optional&lt;byte[]&gt; find(String runId, String receiptHash) {
-<span class="nc" id="L27">        return store.find(runId, receiptHash);</span>
+<span class="nc" id="L30">        return store.find(runId, receiptHash);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

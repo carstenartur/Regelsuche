@@ -4,10 +4,18 @@ Die Manuskripte aus Primachsenraum und Regelsuche dokumentieren ihre Beweise, Re
 
 | Arbeit | Fassung und Gegenstand | Quellen und Prüfprogramme |
 | --- | --- | --- |
+| [The minimal width recurrence for shifted strips of any fixed height (PDF)](verschobene-streifen/shifted-strips-v1.pdf) | Forschungsentwurf vom 8. Dezember 2026. Exakte Minimalordnung für A181196, Laufzeitvergleich und Anwendungen auf Rangwahrscheinlichkeiten und Teilchentransport. | [Deutsche Lesefassung](verschobene-streifen/index.html) · [Quelltext und Reproduktion](verschobene-streifen/README.md) |
 | [An unconditional upper bound for the Golomb–Keller exponent limsup (PDF)](golomb-keller/Golomb_Keller_v6_Review_Draft.pdf) | Review-Entwurf v6, 20. November 2026. Unbedingte obere Schranke C_GK ≤ c∗ mit c∗ ≈ 0,430038367231, bisher 0,4332. Ob Gleichheit gilt, bleibt offen. | [Quellen und Verifikation (ZIP)](golomb-keller/Golomb_Keller_v6_Source_Verification.zip) |
 | [Which primes divide twice a greedy offset plus one? (PDF)](greedy-prime-offsets/Moree-2088-note.pdf) | Forschungsnotiz vom 28. November 2026. Primteiler von 2g + 1 für alle ungeraden Primzahlen unter 2.300.003 und Anwendung auf die 2.088 positiven Offsets von Ford, Luca und Moree. | [Daten, Zertifikate und unabhängige Rechenwege (ZIP)](greedy-prime-offsets/Moree-2088-reproduction.zip) |
 | [Welche Primzahlen teilen 2g + 1? (PDF)](a135311/primteiler-a135311-v1.pdf) | Deutschsprachiger Einstieg vom 28. November 2026. Das Restklassenargument lässt sich für die 18 ungeraden Primzahlen bis 67 direkt nachrechnen. | [Prüfskript für A135311](a135311/pruefen.py) |
 | [Regelsuche-Methodenmanuskript](../../paper/manuscript.md) | Englische Arbeitsfassung zur Entdeckung und Wiederverwendung symbolischer Regeln. | [Aussagen und Belege](../../paper/claims-and-evidence.md) |
+
+## Zahlentheoretische Forschungsnotizen vom 8. Dezember 2026
+
+| Arbeit | Ergebnis |
+| --- | --- |
+| [Die kleinste wiederkehrende Primzahllücke](https://carstenartur.github.io/Regelsuche/forschungsnotizen/primzahlluecken/index.html) · [English proof](https://carstenartur.github.io/Regelsuche/forschungsnotizen/primzahlluecken/english.html) · [PDF deutsch](primzahlluecken/primzahlluecken-v1.pdf) · [English PDF](primzahlluecken/golomb-keller-prime-gaps-v1.pdf) | Der Golomb–Keller-Limes-superior bestimmt die kleinste wiederkehrende Lücke zwischen aufeinanderfolgenden Primzahlen. Sein Wert überschreitet 0,31 genau dann, wenn es unendlich viele Primzahlzwillinge gibt. Welche Alternative eintritt, bleibt offen. |
+| [Thompsons Wurzel und die Rangfolge zulässiger Offsetmengen](https://carstenartur.github.io/Regelsuche/forschungsnotizen/thompson-rangfolge/index.html) · [English proof](https://carstenartur.github.io/Regelsuche/forschungsnotizen/thompson-rangfolge/english.html) · [PDF deutsch](thompson-rangfolge/thompsons-wurzel-v2.pdf) · [English PDF](thompson-rangfolge/thompson-order-v2.pdf) | Bei einer zulässigen Offsetmenge entscheiden fünf minimale Muster bis Offset 34, ob Thompsons Kriterium den Rang sichert. Acht adaptive Einzelabfragen reichen aus und sind im ungünstigsten Fall erforderlich. Im Fenster von 0 bis 60 sind die ersten 102.293 von 364.545 Rängen garantiert. Die erste tatsächliche Abweichung liegt auf Rang 128.291. |
 
 ## Einordnung in Physik, Zahlentheorie und Kryptographie
 
@@ -27,8 +35,9 @@ Die Ergänzung vom 29. November 2026 enthält vollständige Gittervergleiche, di
 
 | Fragestellung | Text | Datierte PDF-Fassung |
 | --- | --- | --- |
-| Wann verbessert eine dritte Primzahl erstmals den Rekord der festen Basis 2 und 127? | [Beweis und rationale Zertifikate](primachsenrekord/index.html), Definition präzisiert am 29. November | [Primachsenrekord v2](primachsenrekord/primachsenrekord-v2.pdf) · [v1 unverändert](primachsenrekord/primachsenrekord-v1.pdf) |
+| Wann verbessert eine dritte Primzahl erstmals den Rekord der festen Basis 2 und 127? | [Beweis und rationale Zertifikate](primachsenrekord/index.html), Definition präzisiert am 29. November · [Auf welchen Teilbasen bleibt der Rekord erhalten? (DE/EN)](https://carstenartur.github.io/Regelsuche/forschungsnotizen/primachsenrekord/teilbasen.html) | [Primachsenrekord v2](primachsenrekord/primachsenrekord-v2.pdf) · [v1 unverändert](primachsenrekord/primachsenrekord-v1.pdf) |
 | Welche Primquadrate und multiplikativen Familien fehlen dauerhaft in der Greedy-Folge? | [Dichteschranke und endliche Faktorzeugen](primquadrate/index.html) | [Primquadrate v1](primquadrate/primquadrate-v1.pdf) |
+| Welchen Anteil der Primzahlen erfasst eine feste Kofaktorliste? | Für jede feste Grenze geht der Anteil in beiden ungeraden Restklassen modulo 4 gegen null. Im Anfangsbereich bis 11.170.477 findet sich für jede Primzahl mit Rest 1 modulo 4 ein Kofaktor von höchstens 181. [Beweis und endliches Gegenbeispiel](https://carstenartur.github.io/Regelsuche/forschungsnotizen/primquadrate/kofaktoren.html) · [English proof](https://carstenartur.github.io/Regelsuche/forschungsnotizen/primquadrate/kofaktoren-en.html) | – |
 | Wie schnell wächst die Folge, und wie früh sind fast alle Restklassen besetzt? | [Wachstum und Belegung](wachstum/index.html) | [Wachstum v1](wachstum/wachstum-v1.pdf) |
 | Welche Entscheidungen erzwingen schon Regeln für kleinere Primzahlen? | [Chronologische Zertifikate](chronologie/index.html) | [Chronologie v1](chronologie/chronologie-v1.pdf) |
 | Wie klein ist der mögliche Überschuss bei Verschiebung um drei? | [Datierter Nachtrag zu Golomb–Keller v6](verschiebung-drei/index.html) | [Verschiebung um drei v1](verschiebung-drei/verschiebung-drei-v1.pdf) |

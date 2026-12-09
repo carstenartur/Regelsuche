@@ -22,11 +22,11 @@ public class RuleCandidateMiner {
     private final BiFunction&lt;String, String, String&gt; canonicalHashFunction;
 
     public RuleCandidateMiner(KnownRuleRepository knownRules) {
-<span class="nc" id="L25">        this(</span>
+<span class="fc" id="L25">        this(</span>
             knownRules,
             new SymPyEquivalenceService(),
             NO_FORMATION_OBSERVER);
-<span class="nc" id="L29">    }</span>
+<span class="fc" id="L29">    }</span>
 
     public RuleCandidateMiner(
         KnownRuleRepository knownRules,
@@ -114,141 +114,138 @@ public class RuleCandidateMiner {
 <span class="fc bfc" id="L114" title="All 2 branches covered.">            if (cluster.size() &lt; minExamples) {</span>
 <span class="fc" id="L115">                continue;</span>
             }
-<span class="fc" id="L117">            patternGeneralizer.generalize(cluster)</span>
-<span class="fc" id="L118">                .filter(validator::validate)</span>
-<span class="fc" id="L119">                .ifPresent(pattern -&gt; {</span>
-<span class="fc" id="L120">                    CanonicalPatternIdentity identity = canonicalIdentity(</span>
-<span class="fc" id="L121">                        pattern.leftPattern(),</span>
-<span class="fc" id="L122">                        pattern.rightPattern());</span>
-<span class="fc" id="L123">                    CandidateBucket bucket = buckets.get(identity.hash());</span>
-<span class="pc bpc" id="L124" title="1 of 2 branches missed.">                    if (bucket == null) {</span>
-<span class="fc" id="L125">                        bucket = new CandidateBucket(</span>
-<span class="fc" id="L126">                            pattern.leftPattern(),</span>
-<span class="fc" id="L127">                            pattern.rightPattern(),</span>
-<span class="fc" id="L128">                            pattern.parameterRelations(),</span>
-<span class="fc" id="L129">                            validator.proofStatus(pattern),</span>
-                            identity);
-<span class="fc" id="L131">                        buckets.put(identity.hash(), bucket);</span>
-                    } else {
-<span class="nc" id="L133">                        bucket.requireSameCanonicalContent(identity);</span>
-                    }
-<span class="fc" id="L135">                    bucket.addAll(cluster);</span>
-<span class="fc" id="L136">                });</span>
-<span class="fc" id="L137">        }</span>
+<span class="fc" id="L117">            var generalized = patternGeneralizer.generalize(cluster);</span>
+<span class="pc bpc" id="L118" title="1 of 2 branches missed.">            if (generalized.isEmpty()) continue;</span>
+<span class="fc" id="L119">            GeneralizedPattern pattern = generalized.orElseThrow();</span>
+<span class="fc" id="L120">            CandidateProofStatus proofStatus = validator.proofStatus(pattern);</span>
+<span class="fc bfc" id="L121" title="All 2 branches covered.">            if (!proofStatus.atLeast(CandidateProofStatus.VALIDATED_BY_EXAMPLES)) continue;</span>
 
-<span class="fc" id="L139">        List&lt;RuleCandidate&gt; result = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L140" title="All 2 branches covered.">        for (CandidateBucket bucket : buckets.values()) {</span>
-<span class="pc bpc" id="L141" title="2 of 4 branches missed.">            if (bucket.paths.size() &lt; minExamples</span>
-                    || minReusableStatus != null
-<span class="fc" id="L143">                        &amp;&amp; bucket.proofStatus.ordinal()</span>
-<span class="pc bpc" id="L144" title="1 of 2 branches missed.">                            &lt; minReusableStatus.ordinal()) {</span>
-<span class="nc" id="L145">                continue;</span>
+<span class="fc" id="L123">            CanonicalPatternIdentity identity = canonicalIdentity(pattern.leftPattern(), pattern.rightPattern());</span>
+<span class="fc" id="L124">            CandidateBucket bucket = buckets.get(identity.hash());</span>
+<span class="fc bfc" id="L125" title="All 2 branches covered.">            if (bucket == null) {</span>
+<span class="fc" id="L126">                bucket = new CandidateBucket(pattern.leftPattern(), pattern.rightPattern(),</span>
+<span class="fc" id="L127">                    pattern.parameterRelations(), proofStatus, identity);</span>
+<span class="fc" id="L128">                buckets.put(identity.hash(), bucket);</span>
+            } else {
+<span class="fc" id="L130">                bucket.requireSameCanonicalContent(identity);</span>
             }
-<span class="fc" id="L147">            RuleCandidate candidate = bucket.toCandidate(knownRules);</span>
-<span class="pc bpc" id="L148" title="1 of 2 branches missed.">            if (retainForReview(candidate, bucket.paths)) result.add(candidate);</span>
-<span class="fc" id="L149">        }</span>
-<span class="fc" id="L150">        return List.copyOf(result);</span>
+<span class="fc" id="L132">            bucket.addAll(cluster);</span>
+<span class="fc" id="L133">        }</span>
+
+<span class="fc" id="L135">        List&lt;RuleCandidate&gt; result = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L136" title="All 2 branches covered.">        for (CandidateBucket bucket : buckets.values()) {</span>
+<span class="pc bpc" id="L137" title="2 of 4 branches missed.">            if (bucket.paths.size() &lt; minExamples</span>
+                    || minReusableStatus != null
+<span class="fc" id="L139">                        &amp;&amp; bucket.proofStatus.ordinal()</span>
+<span class="fc bfc" id="L140" title="All 2 branches covered.">                            &lt; minReusableStatus.ordinal()) {</span>
+<span class="fc" id="L141">                continue;</span>
+            }
+<span class="fc" id="L143">            RuleCandidate candidate = bucket.toCandidate(knownRules);</span>
+<span class="pc bpc" id="L144" title="1 of 2 branches missed.">            if (retainForReview(candidate, bucket.paths)) result.add(candidate);</span>
+<span class="fc" id="L145">        }</span>
+<span class="fc" id="L146">        return List.copyOf(result);</span>
     }
 
     public Optional&lt;RuleCandidate&gt; mineFromSinglePathForValidatedSchema(
         SuccessfulTransformationPath path
     ) {
-<span class="fc" id="L156">        return formFromSinglePath(path)</span>
-<span class="fc" id="L157">            .filter(formed -&gt; retainForReview(formed.candidate(), formed.sourcePaths()))</span>
-<span class="fc" id="L158">            .map(FormedCandidate::candidate);</span>
+<span class="fc" id="L152">        return formFromSinglePath(path)</span>
+<span class="fc" id="L153">            .filter(formed -&gt; retainForReview(formed.candidate(), formed.sourcePaths()))</span>
+<span class="fc" id="L154">            .map(FormedCandidate::candidate);</span>
     }
 
     public List&lt;RuleCandidate&gt; mineFromSinglePathForValidatedSchema(
         List&lt;SuccessfulTransformationPath&gt; paths
     ) {
-<span class="pc bpc" id="L164" title="2 of 4 branches missed.">        if (paths == null || paths.isEmpty()) {</span>
-<span class="nc" id="L165">            return List.of();</span>
+<span class="pc bpc" id="L160" title="2 of 4 branches missed.">        if (paths == null || paths.isEmpty()) {</span>
+<span class="nc" id="L161">            return List.of();</span>
         }
-<span class="fc" id="L167">        Map&lt;String, FormedCandidate&gt; deduplicated = new LinkedHashMap&lt;&gt;();</span>
-<span class="fc bfc" id="L168" title="All 2 branches covered.">        for (SuccessfulTransformationPath path : paths) {</span>
-<span class="fc" id="L169">            formFromSinglePath(path).ifPresent(formed -&gt;</span>
-<span class="fc" id="L170">                deduplicated.merge(</span>
-<span class="fc" id="L171">                    formed.candidate().canonicalHash(),</span>
+<span class="fc" id="L163">        Map&lt;String, FormedCandidate&gt; deduplicated = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L164" title="All 2 branches covered.">        for (SuccessfulTransformationPath path : paths) {</span>
+<span class="fc" id="L165">            formFromSinglePath(path).ifPresent(formed -&gt;</span>
+<span class="fc" id="L166">                deduplicated.merge(</span>
+<span class="fc" id="L167">                    formed.candidate().canonicalHash(),</span>
                     formed,
                     FormedCandidate::merge));
-<span class="fc" id="L174">        }</span>
-<span class="fc" id="L175">        List&lt;RuleCandidate&gt; result = new ArrayList&lt;&gt;(</span>
-<span class="fc" id="L176">            deduplicated.size());</span>
-<span class="fc bfc" id="L177" title="All 2 branches covered.">        for (FormedCandidate formed : deduplicated.values()) {</span>
-<span class="pc bpc" id="L178" title="1 of 2 branches missed.">            if (retainForReview(formed.candidate(), formed.sourcePaths())) result.add(formed.candidate());</span>
-<span class="fc" id="L179">        }</span>
-<span class="fc" id="L180">        return List.copyOf(result);</span>
+<span class="fc" id="L170">        }</span>
+<span class="fc" id="L171">        List&lt;RuleCandidate&gt; result = new ArrayList&lt;&gt;(</span>
+<span class="fc" id="L172">            deduplicated.size());</span>
+<span class="fc bfc" id="L173" title="All 2 branches covered.">        for (FormedCandidate formed : deduplicated.values()) {</span>
+<span class="pc bpc" id="L174" title="1 of 2 branches missed.">            if (retainForReview(formed.candidate(), formed.sourcePaths())) result.add(formed.candidate());</span>
+<span class="fc" id="L175">        }</span>
+<span class="fc" id="L176">        return List.copyOf(result);</span>
     }
 
     private boolean retainForReview(
         RuleCandidate candidate,
         List&lt;SuccessfulTransformationPath&gt; sourcePaths
     ) {
-<span class="fc bfc" id="L187" title="All 2 branches covered.">        if (formationObserver == NO_FORMATION_OBSERVER) {</span>
-<span class="fc" id="L188">            return true;</span>
+<span class="fc bfc" id="L183" title="All 2 branches covered.">        if (formationObserver == NO_FORMATION_OBSERVER) {</span>
+<span class="fc" id="L184">            return true;</span>
         }
-<span class="pc bpc" id="L190" title="1 of 2 branches missed.">        return Objects.requireNonNull(formationObserver.onCandidateFormed(</span>
+<span class="pc bpc" id="L186" title="1 of 2 branches missed.">        return Objects.requireNonNull(formationObserver.onCandidateFormed(</span>
             candidate,
-<span class="fc" id="L192">            RuleCandidateFormationObserver.Evidence.fromPaths(sourcePaths)), &quot;formation disposition&quot;)</span>
+<span class="fc" id="L188">            RuleCandidateFormationObserver.Evidence.fromPaths(sourcePaths)), &quot;formation disposition&quot;)</span>
                 == RuleCandidateFormationObserver.Disposition.RETAIN_FOR_REVIEW;
     }
 
     private Optional&lt;FormedCandidate&gt; formFromSinglePath(
         SuccessfulTransformationPath path
     ) {
-<span class="pc bpc" id="L199" title="1 of 4 branches missed.">        if (path == null || !path.equivalenceVerified()) {</span>
-<span class="fc" id="L200">            return Optional.empty();</span>
+<span class="pc bpc" id="L195" title="1 of 4 branches missed.">        if (path == null || !path.equivalenceVerified()) {</span>
+<span class="fc" id="L196">            return Optional.empty();</span>
         }
-<span class="fc" id="L202">        return patternGeneralizer.generalizeSingleExampleSchema(path)</span>
-<span class="fc" id="L203">            .filter(pattern -&gt;</span>
-<span class="pc bpc" id="L204" title="1 of 2 branches missed.">                !pattern.expressionPlaceholderValues().isEmpty())</span>
-<span class="fc" id="L205">            .filter(validator::validateGeneratedExpressionInstantiations)</span>
-<span class="fc" id="L206">            .filter(validator::validate)</span>
-<span class="fc" id="L207">            .map(pattern -&gt; new FormedCandidate(</span>
-<span class="fc" id="L208">                toSinglePathCandidate(path, pattern),</span>
-<span class="fc" id="L209">                List.of(path)))</span>
-<span class="fc" id="L210">            .filter(formed -&gt;</span>
-<span class="pc bpc" id="L211" title="1 of 2 branches missed.">                formed.candidate().status() == RuleStatus.NEW);</span>
+<span class="fc" id="L198">        return patternGeneralizer.generalizeSingleExampleSchema(path)</span>
+<span class="fc" id="L199">            .filter(pattern -&gt;</span>
+<span class="pc bpc" id="L200" title="1 of 2 branches missed.">                !pattern.expressionPlaceholderValues().isEmpty())</span>
+<span class="fc" id="L201">            .filter(validator::validateGeneratedExpressionInstantiations)</span>
+<span class="fc" id="L202">            .flatMap(pattern -&gt; {</span>
+<span class="fc" id="L203">                CandidateProofStatus proofStatus = validator.proofStatus(pattern);</span>
+<span class="fc bfc" id="L204" title="All 2 branches covered.">                if (!proofStatus.atLeast(CandidateProofStatus.VALIDATED_BY_EXAMPLES)) return Optional.empty();</span>
+<span class="fc" id="L205">                return Optional.of(new FormedCandidate(toSinglePathCandidate(path, pattern, proofStatus), List.of(path)));</span>
+            })
+<span class="fc" id="L207">            .filter(formed -&gt;</span>
+<span class="pc bpc" id="L208" title="1 of 2 branches missed.">                formed.candidate().status() == RuleStatus.NEW);</span>
     }
 
     private RuleCandidate toSinglePathCandidate(
         SuccessfulTransformationPath path,
-        GeneralizedPattern pattern
+        GeneralizedPattern pattern,
+        CandidateProofStatus proofStatus
     ) {
-<span class="fc" id="L218">        CandidateProofStatus proofStatus = validator.proofStatus(pattern);</span>
-<span class="fc" id="L219">        CanonicalPatternIdentity identity = canonicalIdentity(</span>
+<span class="fc" id="L216">        CanonicalPatternIdentity identity = canonicalIdentity(</span>
+<span class="fc" id="L217">            pattern.leftPattern(),</span>
+<span class="fc" id="L218">            pattern.rightPattern());</span>
+<span class="fc" id="L219">        return new RuleCandidate(</span>
 <span class="fc" id="L220">            pattern.leftPattern(),</span>
-<span class="fc" id="L221">            pattern.rightPattern());</span>
-<span class="fc" id="L222">        return new RuleCandidate(</span>
-<span class="fc" id="L223">            pattern.leftPattern(),</span>
-<span class="fc" id="L224">            pattern.rightPattern(),</span>
+<span class="fc" id="L221">            pattern.rightPattern(),</span>
             1,
-<span class="fc" id="L226">            path.scoreImprovement(),</span>
-<span class="fc" id="L227">            path.scoreImprovement(),</span>
-<span class="fc" id="L228">            path.equivalenceVerified(),</span>
+<span class="fc" id="L223">            path.scoreImprovement(),</span>
+<span class="fc" id="L224">            path.scoreImprovement(),</span>
+<span class="fc" id="L225">            path.equivalenceVerified(),</span>
             true,
-<span class="pc bpc" id="L230" title="1 of 2 branches missed.">            !pattern.expressionPlaceholderValues().isEmpty(),</span>
-<span class="fc" id="L231">            pattern.parameterRelations(),</span>
-<span class="fc" id="L232">            knownRules.statusFor(</span>
-<span class="fc" id="L233">                pattern.leftPattern(),</span>
-<span class="fc" id="L234">                pattern.rightPattern()),</span>
+<span class="pc bpc" id="L227" title="1 of 2 branches missed.">            !pattern.expressionPlaceholderValues().isEmpty(),</span>
+<span class="fc" id="L228">            pattern.parameterRelations(),</span>
+<span class="fc" id="L229">            knownRules.statusFor(</span>
+<span class="fc" id="L230">                pattern.leftPattern(),</span>
+<span class="fc" id="L231">                pattern.rightPattern()),</span>
             proofStatus,
-<span class="fc" id="L236">            identity.hash(),</span>
-<span class="fc" id="L237">            List.of(path.id()));</span>
+<span class="fc" id="L233">            identity.hash(),</span>
+<span class="fc" id="L234">            List.of(path.id()));</span>
     }
 
     private CanonicalPatternIdentity canonicalIdentity(
         String leftPattern,
         String rightPattern
     ) {
-<span class="fc" id="L244">        String hash = canonicalHashFunction.apply(</span>
+<span class="fc" id="L241">        String hash = canonicalHashFunction.apply(</span>
             leftPattern,
             rightPattern);
-<span class="pc bpc" id="L247" title="2 of 4 branches missed.">        if (hash == null || hash.isBlank()) {</span>
-<span class="nc" id="L248">            throw new IllegalStateException(</span>
+<span class="pc bpc" id="L244" title="2 of 4 branches missed.">        if (hash == null || hash.isBlank()) {</span>
+<span class="nc" id="L245">            throw new IllegalStateException(</span>
                 &quot;canonical candidate hash must not be blank&quot;);
         }
-<span class="fc" id="L251">        return CanonicalPatternIdentity.from(</span>
+<span class="fc" id="L248">        return CanonicalPatternIdentity.from(</span>
             leftPattern,
             rightPattern,
             hash);
@@ -258,22 +255,22 @@ public class RuleCandidateMiner {
         RuleCandidate candidate,
         List&lt;SuccessfulTransformationPath&gt; sourcePaths
     ) {
-<span class="fc" id="L261">        private FormedCandidate {</span>
-<span class="fc" id="L262">            candidate = Objects.requireNonNull(candidate, &quot;candidate&quot;);</span>
-<span class="fc" id="L263">            sourcePaths = List.copyOf(</span>
-<span class="fc" id="L264">                Objects.requireNonNull(sourcePaths, &quot;sourcePaths&quot;));</span>
-<span class="fc" id="L265">        }</span>
+<span class="fc" id="L258">        private FormedCandidate {</span>
+<span class="fc" id="L259">            candidate = Objects.requireNonNull(candidate, &quot;candidate&quot;);</span>
+<span class="fc" id="L260">            sourcePaths = List.copyOf(</span>
+<span class="fc" id="L261">                Objects.requireNonNull(sourcePaths, &quot;sourcePaths&quot;));</span>
+<span class="fc" id="L262">        }</span>
 
         private FormedCandidate merge(FormedCandidate other) {
-<span class="fc" id="L268">            Objects.requireNonNull(other, &quot;other&quot;);</span>
-<span class="fc" id="L269">            CanonicalPatternIdentity.from(candidate)</span>
-<span class="fc" id="L270">                .requireSameHashContent(</span>
-<span class="fc" id="L271">                    CanonicalPatternIdentity.from(other.candidate));</span>
-<span class="fc" id="L272">            List&lt;SuccessfulTransformationPath&gt; merged = new ArrayList&lt;&gt;(</span>
-<span class="fc" id="L273">                sourcePaths.size() + other.sourcePaths.size());</span>
-<span class="fc" id="L274">            merged.addAll(sourcePaths);</span>
-<span class="fc" id="L275">            merged.addAll(other.sourcePaths);</span>
-<span class="fc" id="L276">            return new FormedCandidate(candidate, merged);</span>
+<span class="fc" id="L265">            Objects.requireNonNull(other, &quot;other&quot;);</span>
+<span class="fc" id="L266">            CanonicalPatternIdentity.from(candidate)</span>
+<span class="fc" id="L267">                .requireSameHashContent(</span>
+<span class="fc" id="L268">                    CanonicalPatternIdentity.from(other.candidate));</span>
+<span class="fc" id="L269">            List&lt;SuccessfulTransformationPath&gt; merged = new ArrayList&lt;&gt;(</span>
+<span class="fc" id="L270">                sourcePaths.size() + other.sourcePaths.size());</span>
+<span class="fc" id="L271">            merged.addAll(sourcePaths);</span>
+<span class="fc" id="L272">            merged.addAll(other.sourcePaths);</span>
+<span class="fc" id="L273">            return new FormedCandidate(candidate, merged);</span>
         }
     }
 
@@ -282,50 +279,50 @@ public class RuleCandidateMiner {
         String canonicalRightPattern,
         String hash
     ) {
-<span class="fc" id="L285">        private CanonicalPatternIdentity {</span>
-<span class="fc" id="L286">            canonicalLeftPattern = Objects.requireNonNull(</span>
+<span class="fc" id="L282">        private CanonicalPatternIdentity {</span>
+<span class="fc" id="L283">            canonicalLeftPattern = Objects.requireNonNull(</span>
                 canonicalLeftPattern,
                 &quot;canonicalLeftPattern&quot;);
-<span class="fc" id="L289">            canonicalRightPattern = Objects.requireNonNull(</span>
+<span class="fc" id="L286">            canonicalRightPattern = Objects.requireNonNull(</span>
                 canonicalRightPattern,
                 &quot;canonicalRightPattern&quot;);
-<span class="fc" id="L292">            hash = Objects.requireNonNull(hash, &quot;hash&quot;);</span>
-<span class="fc" id="L293">        }</span>
+<span class="fc" id="L289">            hash = Objects.requireNonNull(hash, &quot;hash&quot;);</span>
+<span class="fc" id="L290">        }</span>
 
         private static CanonicalPatternIdentity from(
             String leftPattern,
             String rightPattern,
             String hash
         ) {
-<span class="fc" id="L300">            return new CanonicalPatternIdentity(</span>
-<span class="fc" id="L301">                RulePatternCanonicalizer.canonicalize(leftPattern),</span>
-<span class="fc" id="L302">                RulePatternCanonicalizer.canonicalize(rightPattern),</span>
+<span class="fc" id="L297">            return new CanonicalPatternIdentity(</span>
+<span class="fc" id="L298">                RulePatternCanonicalizer.canonicalize(leftPattern),</span>
+<span class="fc" id="L299">                RulePatternCanonicalizer.canonicalize(rightPattern),</span>
                 hash);
         }
 
         private static CanonicalPatternIdentity from(
             RuleCandidate candidate
         ) {
-<span class="fc" id="L309">            Objects.requireNonNull(candidate, &quot;candidate&quot;);</span>
-<span class="fc" id="L310">            return from(</span>
-<span class="fc" id="L311">                candidate.leftPattern(),</span>
-<span class="fc" id="L312">                candidate.rightPattern(),</span>
-<span class="fc" id="L313">                candidate.canonicalHash());</span>
+<span class="fc" id="L306">            Objects.requireNonNull(candidate, &quot;candidate&quot;);</span>
+<span class="fc" id="L307">            return from(</span>
+<span class="fc" id="L308">                candidate.leftPattern(),</span>
+<span class="fc" id="L309">                candidate.rightPattern(),</span>
+<span class="fc" id="L310">                candidate.canonicalHash());</span>
         }
 
         private void requireSameHashContent(
             CanonicalPatternIdentity other
         ) {
-<span class="fc" id="L319">            Objects.requireNonNull(other, &quot;other&quot;);</span>
-<span class="pc bpc" id="L320" title="1 of 2 branches missed.">            if (!hash.equals(other.hash)</span>
-<span class="fc bfc" id="L321" title="All 2 branches covered.">                    || !canonicalLeftPattern.equals(</span>
+<span class="fc" id="L316">            Objects.requireNonNull(other, &quot;other&quot;);</span>
+<span class="pc bpc" id="L317" title="1 of 2 branches missed.">            if (!hash.equals(other.hash)</span>
+<span class="fc bfc" id="L318" title="All 2 branches covered.">                    || !canonicalLeftPattern.equals(</span>
                         other.canonicalLeftPattern)
-<span class="pc bpc" id="L323" title="1 of 2 branches missed.">                    || !canonicalRightPattern.equals(</span>
+<span class="pc bpc" id="L320" title="1 of 2 branches missed.">                    || !canonicalRightPattern.equals(</span>
                         other.canonicalRightPattern)) {
-<span class="fc" id="L325">                throw new IllegalStateException(</span>
+<span class="fc" id="L322">                throw new IllegalStateException(</span>
                     &quot;canonical candidate hash collision for key &quot; + hash);
             }
-<span class="fc" id="L328">        }</span>
+<span class="fc" id="L325">        }</span>
     }
 
     private static final class CandidateBucket {
@@ -334,7 +331,7 @@ public class RuleCandidateMiner {
         private final List&lt;String&gt; parameterRelations;
         private final CandidateProofStatus proofStatus;
         private final CanonicalPatternIdentity identity;
-<span class="fc" id="L337">        private final List&lt;SuccessfulTransformationPath&gt; paths =</span>
+<span class="fc" id="L334">        private final List&lt;SuccessfulTransformationPath&gt; paths =</span>
             new ArrayList&lt;&gt;();
 
         private CandidateBucket(
@@ -343,65 +340,65 @@ public class RuleCandidateMiner {
             List&lt;String&gt; parameterRelations,
             CandidateProofStatus proofStatus,
             CanonicalPatternIdentity identity
-<span class="fc" id="L346">        ) {</span>
-<span class="fc" id="L347">            this.leftPattern = leftPattern;</span>
-<span class="fc" id="L348">            this.rightPattern = rightPattern;</span>
-<span class="fc" id="L349">            this.parameterRelations = List.copyOf(parameterRelations);</span>
-<span class="fc" id="L350">            this.proofStatus = proofStatus;</span>
-<span class="fc" id="L351">            this.identity = identity;</span>
-<span class="fc" id="L352">        }</span>
+<span class="fc" id="L343">        ) {</span>
+<span class="fc" id="L344">            this.leftPattern = leftPattern;</span>
+<span class="fc" id="L345">            this.rightPattern = rightPattern;</span>
+<span class="fc" id="L346">            this.parameterRelations = List.copyOf(parameterRelations);</span>
+<span class="fc" id="L347">            this.proofStatus = proofStatus;</span>
+<span class="fc" id="L348">            this.identity = identity;</span>
+<span class="fc" id="L349">        }</span>
 
         private void requireSameCanonicalContent(
             CanonicalPatternIdentity candidateIdentity
         ) {
-<span class="nc" id="L357">            identity.requireSameHashContent(candidateIdentity);</span>
-<span class="nc" id="L358">        }</span>
+<span class="fc" id="L354">            identity.requireSameHashContent(candidateIdentity);</span>
+<span class="fc" id="L355">        }</span>
 
         private void addAll(List&lt;SuccessfulTransformationPath&gt; paths) {
-<span class="fc bfc" id="L361" title="All 2 branches covered.">            for (SuccessfulTransformationPath path : paths) {</span>
-<span class="fc" id="L362">                boolean alreadyPresent = this.paths.stream()</span>
-<span class="fc" id="L363">                    .anyMatch(existing -&gt;</span>
-<span class="pc bpc" id="L364" title="1 of 2 branches missed.">                        existing.id() != null</span>
-<span class="pc bpc" id="L365" title="1 of 2 branches missed.">                            &amp;&amp; existing.id().equals(path.id()));</span>
-<span class="pc bpc" id="L366" title="1 of 2 branches missed.">                if (!alreadyPresent) {</span>
-<span class="fc" id="L367">                    this.paths.add(path);</span>
+<span class="fc bfc" id="L358" title="All 2 branches covered.">            for (SuccessfulTransformationPath path : paths) {</span>
+<span class="fc" id="L359">                boolean alreadyPresent = this.paths.stream()</span>
+<span class="fc" id="L360">                    .anyMatch(existing -&gt;</span>
+<span class="pc bpc" id="L361" title="1 of 2 branches missed.">                        existing.id() != null</span>
+<span class="fc bfc" id="L362" title="All 2 branches covered.">                            &amp;&amp; existing.id().equals(path.id()));</span>
+<span class="fc bfc" id="L363" title="All 2 branches covered.">                if (!alreadyPresent) {</span>
+<span class="fc" id="L364">                    this.paths.add(path);</span>
                 }
-<span class="fc" id="L369">            }</span>
-<span class="fc" id="L370">        }</span>
+<span class="fc" id="L366">            }</span>
+<span class="fc" id="L367">        }</span>
 
         private RuleCandidate toCandidate(
             KnownRuleRepository knownRules
         ) {
-<span class="fc" id="L375">            double average = paths.stream()</span>
-<span class="fc" id="L376">                .mapToInt(SuccessfulTransformationPath::scoreImprovement)</span>
-<span class="fc" id="L377">                .average()</span>
-<span class="fc" id="L378">                .orElse(0);</span>
-<span class="fc" id="L379">            int maximum = paths.stream()</span>
-<span class="fc" id="L380">                .mapToInt(SuccessfulTransformationPath::scoreImprovement)</span>
-<span class="fc" id="L381">                .max()</span>
-<span class="fc" id="L382">                .orElse(0);</span>
-<span class="fc" id="L383">            boolean equivalenceVerified = paths.stream()</span>
-<span class="fc" id="L384">                .allMatch(</span>
+<span class="fc" id="L372">            double average = paths.stream()</span>
+<span class="fc" id="L373">                .mapToInt(SuccessfulTransformationPath::scoreImprovement)</span>
+<span class="fc" id="L374">                .average()</span>
+<span class="fc" id="L375">                .orElse(0);</span>
+<span class="fc" id="L376">            int maximum = paths.stream()</span>
+<span class="fc" id="L377">                .mapToInt(SuccessfulTransformationPath::scoreImprovement)</span>
+<span class="fc" id="L378">                .max()</span>
+<span class="fc" id="L379">                .orElse(0);</span>
+<span class="fc" id="L380">            boolean equivalenceVerified = paths.stream()</span>
+<span class="fc" id="L381">                .allMatch(</span>
                     SuccessfulTransformationPath::equivalenceVerified);
-<span class="fc" id="L386">            List&lt;String&gt; supportingIds = paths.stream()</span>
-<span class="fc" id="L387">                .map(SuccessfulTransformationPath::id)</span>
-<span class="pc bpc" id="L388" title="2 of 4 branches missed.">                .filter(id -&gt; id != null &amp;&amp; !id.isBlank())</span>
-<span class="fc" id="L389">                .distinct()</span>
-<span class="fc" id="L390">                .toList();</span>
-<span class="fc" id="L391">            return new RuleCandidate(</span>
+<span class="fc" id="L383">            List&lt;String&gt; supportingIds = paths.stream()</span>
+<span class="fc" id="L384">                .map(SuccessfulTransformationPath::id)</span>
+<span class="pc bpc" id="L385" title="2 of 4 branches missed.">                .filter(id -&gt; id != null &amp;&amp; !id.isBlank())</span>
+<span class="fc" id="L386">                .distinct()</span>
+<span class="fc" id="L387">                .toList();</span>
+<span class="fc" id="L388">            return new RuleCandidate(</span>
                 leftPattern,
                 rightPattern,
-<span class="fc" id="L394">                paths.size(),</span>
+<span class="fc" id="L391">                paths.size(),</span>
                 average,
                 maximum,
                 equivalenceVerified,
                 true,
-<span class="pc bpc" id="L399" title="1 of 2 branches missed.">                leftPattern.contains(&quot;A&quot;)</span>
-<span class="pc bnc" id="L400" title="All 2 branches missed.">                    || rightPattern.contains(&quot;A&quot;),</span>
+<span class="fc bfc" id="L396" title="All 2 branches covered.">                leftPattern.contains(&quot;A&quot;)</span>
+<span class="pc bpc" id="L397" title="1 of 2 branches missed.">                    || rightPattern.contains(&quot;A&quot;),</span>
                 parameterRelations,
-<span class="fc" id="L402">                knownRules.statusFor(leftPattern, rightPattern),</span>
+<span class="fc" id="L399">                knownRules.statusFor(leftPattern, rightPattern),</span>
                 proofStatus,
-<span class="fc" id="L404">                identity.hash(),</span>
+<span class="fc" id="L401">                identity.hash(),</span>
                 supportingIds);
         }
     }

@@ -195,15 +195,17 @@ public final class ProofJobScheduler implements AutoCloseable {
 <span class="fc" id="L195">        ProofJob job = next.get();</span>
 <span class="fc" id="L196">        String identity = worker.cacheIdentity();</span>
 <span class="fc" id="L197">        ProofCacheKey key = ProofCacheKey.of(job.leftPattern(), job.rightPattern(), job.assumptions(), identity);</span>
-<span class="fc bfc" id="L198" title="All 2 branches covered.">        var cached = proofCache.get(key).filter(status -&gt; status != CandidateProofStatus.FORMALLY_PROVED);</span>
-<span class="pc bpc" id="L199" title="1 of 4 branches missed.">        if (cached.isPresent() &amp;&amp; identity.equals(worker.cacheIdentity())) {</span>
-<span class="fc" id="L200">            jobRepository.save(job.withDone(cached.get()));</span>
-<span class="fc" id="L201">            return;</span>
+<span class="fc bfc" id="L198" title="All 2 branches covered.">        Optional&lt;CandidateProofStatus&gt; cached = worker.canReuseStatusCache()</span>
+<span class="fc bfc" id="L199" title="All 2 branches covered.">            ? proofCache.get(key).filter(status -&gt; status != CandidateProofStatus.FORMALLY_PROVED)</span>
+<span class="fc" id="L200">            : Optional.empty();</span>
+<span class="pc bpc" id="L201" title="1 of 4 branches missed.">        if (cached.isPresent() &amp;&amp; identity.equals(worker.cacheIdentity())) {</span>
+<span class="fc" id="L202">            jobRepository.save(job.withDone(cached.get()));</span>
+<span class="fc" id="L203">            return;</span>
         }
-<span class="fc" id="L203">        Attempt attempt = new Attempt(job, identity, key);</span>
-<span class="fc" id="L204">        activeAttempt = attempt;</span>
-<span class="fc" id="L205">        workerExecutor.execute(attempt::run);</span>
-<span class="fc" id="L206">    }</span>
+<span class="fc" id="L205">        Attempt attempt = new Attempt(job, identity, key);</span>
+<span class="fc" id="L206">        activeAttempt = attempt;</span>
+<span class="fc" id="L207">        workerExecutor.execute(attempt::run);</span>
+<span class="fc" id="L208">    }</span>
 
     private final class Attempt {
         final ProofJob job;
@@ -212,90 +214,94 @@ public final class ProofJobScheduler implements AutoCloseable {
         Thread thread;
         boolean timedOut;
 
-<span class="fc" id="L215">        Attempt(ProofJob job, String identity, ProofCacheKey key) {</span>
-<span class="fc" id="L216">            this.job = job;</span>
-<span class="fc" id="L217">            this.identity = identity;</span>
-<span class="fc" id="L218">            this.key = key;</span>
-<span class="fc" id="L219">        }</span>
+<span class="fc" id="L217">        Attempt(ProofJob job, String identity, ProofCacheKey key) {</span>
+<span class="fc" id="L218">            this.job = job;</span>
+<span class="fc" id="L219">            this.identity = identity;</span>
+<span class="fc" id="L220">            this.key = key;</span>
+<span class="fc" id="L221">        }</span>
 
         void run() {
             try {
-<span class="fc" id="L223">                execute();</span>
+<span class="fc" id="L225">                execute();</span>
             } finally {
-<span class="fc" id="L225">                synchronized (ProofJobScheduler.this) {</span>
-<span class="pc bpc" id="L226" title="1 of 2 branches missed.">                    if (activeAttempt == this) activeAttempt = null;</span>
-<span class="fc" id="L227">                }</span>
+<span class="fc" id="L227">                synchronized (ProofJobScheduler.this) {</span>
+<span class="pc bpc" id="L228" title="1 of 2 branches missed.">                    if (activeAttempt == this) activeAttempt = null;</span>
+<span class="fc" id="L229">                }</span>
             }
-<span class="fc" id="L229">        }</span>
+<span class="fc" id="L231">        }</span>
 
         void execute() {
             ProofJob running;
             ScheduledFuture&lt;?&gt; deadline;
-<span class="fc" id="L234">            synchronized (ProofJobScheduler.this) {</span>
-<span class="pc bpc" id="L235" title="1 of 2 branches missed.">                if (jobRepository.findById(job.id()).orElseThrow().status().isTerminal()) return;</span>
-<span class="fc" id="L236">                thread = Thread.currentThread();</span>
-<span class="fc" id="L237">                running = job.startAttempt(jobTimeoutMillis);</span>
-<span class="fc" id="L238">                jobRepository.save(running);</span>
-<span class="fc" id="L239">                deadline = scheduler.schedule(this::timeout, jobTimeoutMillis, TimeUnit.MILLISECONDS);</span>
-<span class="fc" id="L240">            }</span>
-<span class="fc" id="L241">            RuleCandidate candidate = new RuleCandidate(job.leftPattern(), job.rightPattern(), 0, 0.0,</span>
-<span class="fc" id="L242">                0, false, false, false, List.of(), RuleStatus.NEW, CandidateProofStatus.OBSERVED, &quot;&quot;);</span>
-<span class="fc" id="L243">            ProofWorker.Result result = null;</span>
-<span class="fc" id="L244">            Throwable failure = null;</span>
+<span class="fc" id="L236">            synchronized (ProofJobScheduler.this) {</span>
+<span class="pc bpc" id="L237" title="1 of 2 branches missed.">                if (jobRepository.findById(job.id()).orElseThrow().status().isTerminal()) return;</span>
+<span class="fc" id="L238">                thread = Thread.currentThread();</span>
+<span class="fc" id="L239">                running = job.startAttempt(jobTimeoutMillis);</span>
+<span class="fc" id="L240">                jobRepository.save(running);</span>
+<span class="fc" id="L241">                deadline = scheduler.schedule(this::timeout, jobTimeoutMillis, TimeUnit.MILLISECONDS);</span>
+<span class="fc" id="L242">            }</span>
+<span class="fc" id="L243">            RuleCandidate candidate = new RuleCandidate(job.leftPattern(), job.rightPattern(), 0, 0.0,</span>
+<span class="fc" id="L244">                0, false, false, false, List.of(), RuleStatus.NEW, CandidateProofStatus.OBSERVED, &quot;&quot;);</span>
+<span class="fc" id="L245">            ProofWorker.Result result = null;</span>
+<span class="fc" id="L246">            Throwable failure = null;</span>
             try {
-<span class="fc" id="L246">                result = worker.prove(candidate, job.assumptions());</span>
-<span class="fc" id="L247">            } catch (Throwable thrown) {</span>
-<span class="fc" id="L248">                failure = thrown;</span>
+<span class="fc" id="L248">                result = worker.prove(candidate, job.assumptions());</span>
+<span class="fc" id="L249">            } catch (Throwable thrown) {</span>
+<span class="fc" id="L250">                failure = thrown;</span>
             } finally {
-<span class="fc" id="L250">                deadline.cancel(false);</span>
+<span class="fc" id="L252">                deadline.cancel(false);</span>
                 // The prover may restore its interrupt flag. Persist its outcome on a thread
                 // that can perform file I/O even after a cooperative stop.
-<span class="fc" id="L253">                synchronized (ProofJobScheduler.this) {</span>
-<span class="fc" id="L254">                    Thread.interrupted();</span>
-<span class="fc" id="L255">                    finish(running, result, failure);</span>
-<span class="fc" id="L256">                    activeAttempt = null;</span>
-<span class="fc" id="L257">                }</span>
+<span class="fc" id="L255">                synchronized (ProofJobScheduler.this) {</span>
+<span class="fc" id="L256">                    Thread.interrupted();</span>
+<span class="fc" id="L257">                    finish(running, result, failure);</span>
+<span class="fc" id="L258">                    activeAttempt = null;</span>
+<span class="fc" id="L259">                }</span>
             }
-<span class="fc" id="L259">        }</span>
+<span class="fc" id="L261">        }</span>
 
         void timeout() {
-<span class="fc" id="L262">            synchronized (ProofJobScheduler.this) {</span>
-<span class="pc bpc" id="L263" title="1 of 2 branches missed.">                if (activeAttempt == this) {</span>
-<span class="fc" id="L264">                    timedOut = true;</span>
-<span class="fc" id="L265">                    thread.interrupt();</span>
+<span class="fc" id="L264">            synchronized (ProofJobScheduler.this) {</span>
+<span class="pc bpc" id="L265" title="1 of 2 branches missed.">                if (activeAttempt == this) {</span>
+<span class="fc" id="L266">                    timedOut = true;</span>
+<span class="fc" id="L267">                    thread.interrupt();</span>
                 }
-<span class="fc" id="L267">            }</span>
-<span class="fc" id="L268">        }</span>
+<span class="fc" id="L269">            }</span>
+<span class="fc" id="L270">        }</span>
 
         void finish(ProofJob running, ProofWorker.Result result, Throwable failure) {
-<span class="fc" id="L271">            ProofJob current = jobRepository.findById(job.id()).orElseThrow();</span>
-<span class="fc bfc" id="L272" title="All 2 branches covered.">            if (current.status() == ProofJobStatus.CANCELLING) {</span>
-<span class="fc" id="L273">                jobRepository.save(current.stopped(current.stopReason()));</span>
-<span class="fc bfc" id="L274" title="All 2 branches covered.">            } else if (timedOut) {</span>
-<span class="fc" id="L275">                handleFailure(running, &quot;timeout after &quot; + jobTimeoutMillis + &quot;ms&quot;);</span>
-<span class="pc bpc" id="L276" title="1 of 4 branches missed.">            } else if (failure != null || result == null) {</span>
-<span class="pc bpc" id="L277" title="1 of 2 branches missed.">                String reason = failure == null ? &quot;worker returned no result&quot; : failure.toString();</span>
-<span class="fc" id="L278">                handleFailure(running, reason);</span>
-<span class="fc bfc" id="L279" title="All 2 branches covered.">            } else if (!identity.equals(worker.cacheIdentity())) {</span>
-<span class="fc" id="L280">                handleFailure(running, &quot;proof configuration changed during the attempt&quot;);</span>
+<span class="fc" id="L273">            ProofJob current = jobRepository.findById(job.id()).orElseThrow();</span>
+<span class="fc bfc" id="L274" title="All 2 branches covered.">            if (current.status() == ProofJobStatus.CANCELLING) {</span>
+<span class="fc" id="L275">                jobRepository.save(current.stopped(current.stopReason()));</span>
+<span class="fc bfc" id="L276" title="All 2 branches covered.">            } else if (timedOut) {</span>
+<span class="fc" id="L277">                handleFailure(running, null, &quot;timeout after &quot; + jobTimeoutMillis + &quot;ms&quot;);</span>
+<span class="pc bpc" id="L278" title="1 of 4 branches missed.">            } else if (failure != null || result == null) {</span>
+<span class="pc bpc" id="L279" title="1 of 2 branches missed.">                String reason = failure == null ? &quot;worker returned no result&quot; : failure.toString();</span>
+<span class="fc" id="L280">                handleFailure(running, null, reason);</span>
+<span class="fc bfc" id="L281" title="All 2 branches covered.">            } else if (!identity.equals(worker.cacheIdentity())) {</span>
+<span class="fc" id="L282">                handleFailure(running, null, &quot;proof configuration changed during the attempt&quot;);</span>
+<span class="fc bfc" id="L283" title="All 2 branches covered.">            } else if (result.hasTechnicalFailure()) {</span>
+<span class="fc" id="L284">                handleFailure(running, result, result.tool() + &quot; &quot; + result.executionStatus());</span>
             } else {
-<span class="fc" id="L282">                CandidateProofStatus status = result.status();</span>
-<span class="fc" id="L283">                proofCache.put(key, status);</span>
-<span class="fc" id="L284">                writeArtifactBundle(running, result, status, null);</span>
-<span class="fc" id="L285">                jobRepository.save(running.withDone(status));</span>
-<span class="pc bpc" id="L286" title="1 of 4 branches missed.">                if (inventoryRepository != null &amp;&amp; status.isPositive()) updateInventory(running, status);</span>
+<span class="fc" id="L286">                CandidateProofStatus status = result.status();</span>
+<span class="fc bfc" id="L287" title="All 2 branches covered.">                if (worker.canReuseStatusCache()) {</span>
+<span class="fc" id="L288">                    proofCache.put(key, status);</span>
+                }
+<span class="fc" id="L290">                writeArtifactBundle(running, result, status, null);</span>
+<span class="fc" id="L291">                jobRepository.save(running.withDone(status));</span>
+<span class="pc bpc" id="L292" title="1 of 4 branches missed.">                if (inventoryRepository != null &amp;&amp; status.isPositive()) updateInventory(running, status);</span>
             }
-<span class="fc" id="L288">        }</span>
+<span class="fc" id="L294">        }</span>
     }
 
-    private void handleFailure(ProofJob job, String reason) {
-<span class="fc" id="L292">        writeArtifactBundle(job, null, CandidateProofStatus.OBSERVED, reason);</span>
-<span class="fc bfc" id="L293" title="All 2 branches covered.">        if (job.canRetry()) {</span>
-<span class="fc" id="L294">            jobRepository.save(job.withRetry());</span>
+    private void handleFailure(ProofJob job, ProofWorker.Result result, String reason) {
+<span class="fc" id="L298">        writeArtifactBundle(job, result, CandidateProofStatus.OBSERVED, reason);</span>
+<span class="fc bfc" id="L299" title="All 2 branches covered.">        if (job.canRetry()) {</span>
+<span class="fc" id="L300">            jobRepository.save(job.withRetry());</span>
         } else {
-<span class="fc" id="L296">            jobRepository.save(job.withFailed(reason));</span>
+<span class="fc" id="L302">            jobRepository.save(job.withFailed(reason));</span>
         }
-<span class="fc" id="L298">    }</span>
+<span class="fc" id="L304">    }</span>
 
     /**
      * Persist a structured per-job artifact bundle. Always writes
@@ -310,42 +316,42 @@ public final class ProofJobScheduler implements AutoCloseable {
         CandidateProofStatus status,
         String errorReason
     ) {
-<span class="fc bfc" id="L313" title="All 2 branches covered.">        if (artifactRepository == null) {</span>
-<span class="fc" id="L314">            return;</span>
+<span class="fc bfc" id="L319" title="All 2 branches covered.">        if (artifactRepository == null) {</span>
+<span class="fc" id="L320">            return;</span>
         }
         try {
-<span class="pc bpc" id="L317" title="1 of 2 branches missed.">            String tool = result == null ? worker.workerId() : result.tool();</span>
-<span class="pc bpc" id="L318" title="1 of 2 branches missed.">            String body = result == null ? &quot;&quot; : result.artifact();</span>
-<span class="pc bpc" id="L319" title="1 of 2 branches missed.">            long durationMs = result == null ? 0L : result.durationMillis();</span>
-<span class="pc bpc" id="L320" title="2 of 4 branches missed.">            if (body != null &amp;&amp; !body.isBlank()) {</span>
-<span class="fc" id="L321">                String suffix = bodyExtension(tool);</span>
-<span class="fc" id="L322">                artifactRepository.storeJobArtifact(job.id(), &quot;proof&quot; + suffix, body);</span>
+<span class="pc bpc" id="L323" title="1 of 2 branches missed.">            String tool = result == null ? worker.workerId() : result.tool();</span>
+<span class="pc bpc" id="L324" title="1 of 2 branches missed.">            String body = result == null ? &quot;&quot; : result.artifact();</span>
+<span class="pc bpc" id="L325" title="1 of 2 branches missed.">            long durationMs = result == null ? 0L : result.durationMillis();</span>
+<span class="pc bpc" id="L326" title="2 of 4 branches missed.">            if (body != null &amp;&amp; !body.isBlank()) {</span>
+<span class="fc" id="L327">                String suffix = bodyExtension(tool);</span>
+<span class="fc" id="L328">                artifactRepository.storeJobArtifact(job.id(), &quot;proof&quot; + suffix, body);</span>
             }
             // Placeholder stdout/stderr so the bundle layout is uniform.
-<span class="fc" id="L325">            artifactRepository.storeJobArtifact(job.id(), &quot;stdout.txt&quot;, &quot;&quot;);</span>
-<span class="fc" id="L326">            artifactRepository.storeJobArtifact(job.id(), &quot;stderr.txt&quot;,</span>
-<span class="pc bpc" id="L327" title="1 of 2 branches missed.">                errorReason == null ? &quot;&quot; : errorReason);</span>
-<span class="fc" id="L328">            String metadata = renderMetadataJson(job, tool, status, durationMs, errorReason);</span>
-<span class="fc" id="L329">            artifactRepository.storeJobArtifact(job.id(), &quot;metadata.json&quot;, metadata);</span>
-<span class="nc" id="L330">        } catch (java.io.IOException ex) {</span>
+<span class="fc" id="L331">            artifactRepository.storeJobArtifact(job.id(), &quot;stdout.txt&quot;, &quot;&quot;);</span>
+<span class="fc" id="L332">            artifactRepository.storeJobArtifact(job.id(), &quot;stderr.txt&quot;,</span>
+<span class="pc bpc" id="L333" title="1 of 2 branches missed.">                errorReason == null ? &quot;&quot; : errorReason);</span>
+<span class="fc" id="L334">            String metadata = renderMetadataJson(job, tool, status, durationMs, errorReason);</span>
+<span class="fc" id="L335">            artifactRepository.storeJobArtifact(job.id(), &quot;metadata.json&quot;, metadata);</span>
+<span class="nc" id="L336">        } catch (java.io.IOException ex) {</span>
             // Never let artifact-write errors derail the scheduler loop.
-<span class="nc" id="L332">            System.err.println(&quot;Failed to persist artifact bundle for job &quot;</span>
-<span class="nc" id="L333">                + job.id() + &quot;: &quot; + ex.getMessage());</span>
-<span class="fc" id="L334">        }</span>
-<span class="fc" id="L335">    }</span>
+<span class="nc" id="L338">            System.err.println(&quot;Failed to persist artifact bundle for job &quot;</span>
+<span class="nc" id="L339">                + job.id() + &quot;: &quot; + ex.getMessage());</span>
+<span class="fc" id="L340">        }</span>
+<span class="fc" id="L341">    }</span>
 
     private static String bodyExtension(String tool) {
-<span class="pc bpc" id="L338" title="1 of 2 branches missed.">        if (tool == null) {</span>
-<span class="nc" id="L339">            return &quot;.txt&quot;;</span>
+<span class="pc bpc" id="L344" title="1 of 2 branches missed.">        if (tool == null) {</span>
+<span class="nc" id="L345">            return &quot;.txt&quot;;</span>
         }
-<span class="fc" id="L341">        String lower = tool.toLowerCase(java.util.Locale.ROOT);</span>
-<span class="pc bpc" id="L342" title="1 of 2 branches missed.">        if (lower.contains(&quot;lean&quot;)) {</span>
-<span class="fc" id="L343">            return &quot;.lean&quot;;</span>
+<span class="fc" id="L347">        String lower = tool.toLowerCase(java.util.Locale.ROOT);</span>
+<span class="pc bpc" id="L348" title="1 of 2 branches missed.">        if (lower.contains(&quot;lean&quot;)) {</span>
+<span class="fc" id="L349">            return &quot;.lean&quot;;</span>
         }
-<span class="nc bnc" id="L345" title="All 2 branches missed.">        if (lower.contains(&quot;smt&quot;)) {</span>
-<span class="nc" id="L346">            return &quot;.smt2&quot;;</span>
+<span class="nc bnc" id="L351" title="All 2 branches missed.">        if (lower.contains(&quot;smt&quot;)) {</span>
+<span class="nc" id="L352">            return &quot;.smt2&quot;;</span>
         }
-<span class="nc" id="L348">        return &quot;.txt&quot;;</span>
+<span class="nc" id="L354">        return &quot;.txt&quot;;</span>
     }
 
     private static String renderMetadataJson(
@@ -355,92 +361,92 @@ public final class ProofJobScheduler implements AutoCloseable {
         long durationMillis,
         String errorReason
     ) {
-<span class="fc" id="L358">        StringBuilder builder = new StringBuilder(&quot;{&quot;);</span>
-<span class="fc" id="L359">        builder.append(&quot;\&quot;jobId\&quot;:&quot;).append(jsonString(job.id()));</span>
-<span class="fc" id="L360">        builder.append(&quot;,\&quot;workerId\&quot;:&quot;).append(jsonString(job.workerType()));</span>
-<span class="fc" id="L361">        builder.append(&quot;,\&quot;tool\&quot;:&quot;).append(jsonString(tool));</span>
-<span class="pc bpc" id="L362" title="1 of 2 branches missed.">        builder.append(&quot;,\&quot;status\&quot;:&quot;).append(jsonString(status == null ? &quot;&quot; : status.name()));</span>
-<span class="fc" id="L363">        builder.append(&quot;,\&quot;durationMillis\&quot;:&quot;).append(durationMillis);</span>
-<span class="fc" id="L364">        builder.append(&quot;,\&quot;leftPattern\&quot;:&quot;).append(jsonString(job.leftPattern()));</span>
-<span class="fc" id="L365">        builder.append(&quot;,\&quot;rightPattern\&quot;:&quot;).append(jsonString(job.rightPattern()));</span>
-<span class="fc" id="L366">        builder.append(&quot;,\&quot;priority\&quot;:&quot;).append(job.priority());</span>
-<span class="fc" id="L367">        builder.append(&quot;,\&quot;retryCount\&quot;:&quot;).append(job.retryCount());</span>
-<span class="fc" id="L368">        builder.append(&quot;,\&quot;maxRetries\&quot;:&quot;).append(job.maxRetries());</span>
-<span class="fc" id="L369">        builder.append(&quot;,\&quot;createdAt\&quot;:&quot;).append(jsonString(job.createdAt().toString()));</span>
-<span class="fc" id="L370">        builder.append(&quot;,\&quot;completedAt\&quot;:&quot;).append(jsonString(java.time.Instant.now().toString()));</span>
-<span class="pc bpc" id="L371" title="1 of 2 branches missed.">        builder.append(&quot;,\&quot;error\&quot;:&quot;).append(jsonString(errorReason == null ? &quot;&quot; : errorReason));</span>
-<span class="fc" id="L372">        builder.append('}');</span>
-<span class="fc" id="L373">        return builder.toString();</span>
+<span class="fc" id="L364">        StringBuilder builder = new StringBuilder(&quot;{&quot;);</span>
+<span class="fc" id="L365">        builder.append(&quot;\&quot;jobId\&quot;:&quot;).append(jsonString(job.id()));</span>
+<span class="fc" id="L366">        builder.append(&quot;,\&quot;workerId\&quot;:&quot;).append(jsonString(job.workerType()));</span>
+<span class="fc" id="L367">        builder.append(&quot;,\&quot;tool\&quot;:&quot;).append(jsonString(tool));</span>
+<span class="pc bpc" id="L368" title="1 of 2 branches missed.">        builder.append(&quot;,\&quot;status\&quot;:&quot;).append(jsonString(status == null ? &quot;&quot; : status.name()));</span>
+<span class="fc" id="L369">        builder.append(&quot;,\&quot;durationMillis\&quot;:&quot;).append(durationMillis);</span>
+<span class="fc" id="L370">        builder.append(&quot;,\&quot;leftPattern\&quot;:&quot;).append(jsonString(job.leftPattern()));</span>
+<span class="fc" id="L371">        builder.append(&quot;,\&quot;rightPattern\&quot;:&quot;).append(jsonString(job.rightPattern()));</span>
+<span class="fc" id="L372">        builder.append(&quot;,\&quot;priority\&quot;:&quot;).append(job.priority());</span>
+<span class="fc" id="L373">        builder.append(&quot;,\&quot;retryCount\&quot;:&quot;).append(job.retryCount());</span>
+<span class="fc" id="L374">        builder.append(&quot;,\&quot;maxRetries\&quot;:&quot;).append(job.maxRetries());</span>
+<span class="fc" id="L375">        builder.append(&quot;,\&quot;createdAt\&quot;:&quot;).append(jsonString(job.createdAt().toString()));</span>
+<span class="fc" id="L376">        builder.append(&quot;,\&quot;completedAt\&quot;:&quot;).append(jsonString(java.time.Instant.now().toString()));</span>
+<span class="pc bpc" id="L377" title="1 of 2 branches missed.">        builder.append(&quot;,\&quot;error\&quot;:&quot;).append(jsonString(errorReason == null ? &quot;&quot; : errorReason));</span>
+<span class="fc" id="L378">        builder.append('}');</span>
+<span class="fc" id="L379">        return builder.toString();</span>
     }
 
     private static String jsonString(String value) {
-<span class="pc bpc" id="L377" title="1 of 2 branches missed.">        if (value == null) {</span>
-<span class="nc" id="L378">            return &quot;\&quot;\&quot;&quot;;</span>
+<span class="pc bpc" id="L383" title="1 of 2 branches missed.">        if (value == null) {</span>
+<span class="nc" id="L384">            return &quot;\&quot;\&quot;&quot;;</span>
         }
-<span class="fc" id="L380">        StringBuilder builder = new StringBuilder(&quot;\&quot;&quot;);</span>
-<span class="fc bfc" id="L381" title="All 2 branches covered.">        for (int i = 0; i &lt; value.length(); i++) {</span>
-<span class="fc" id="L382">            char c = value.charAt(i);</span>
-<span class="pc bpc" id="L383" title="5 of 6 branches missed.">            switch (c) {</span>
-<span class="nc" id="L384">                case '\\' -&gt; builder.append(&quot;\\\\&quot;);</span>
-<span class="nc" id="L385">                case '&quot;' -&gt; builder.append(&quot;\\\&quot;&quot;);</span>
-<span class="nc" id="L386">                case '\n' -&gt; builder.append(&quot;\\n&quot;);</span>
-<span class="nc" id="L387">                case '\r' -&gt; builder.append(&quot;\\r&quot;);</span>
-<span class="nc" id="L388">                case '\t' -&gt; builder.append(&quot;\\t&quot;);</span>
+<span class="fc" id="L386">        StringBuilder builder = new StringBuilder(&quot;\&quot;&quot;);</span>
+<span class="fc bfc" id="L387" title="All 2 branches covered.">        for (int i = 0; i &lt; value.length(); i++) {</span>
+<span class="fc" id="L388">            char c = value.charAt(i);</span>
+<span class="pc bpc" id="L389" title="5 of 6 branches missed.">            switch (c) {</span>
+<span class="nc" id="L390">                case '\\' -&gt; builder.append(&quot;\\\\&quot;);</span>
+<span class="nc" id="L391">                case '&quot;' -&gt; builder.append(&quot;\\\&quot;&quot;);</span>
+<span class="nc" id="L392">                case '\n' -&gt; builder.append(&quot;\\n&quot;);</span>
+<span class="nc" id="L393">                case '\r' -&gt; builder.append(&quot;\\r&quot;);</span>
+<span class="nc" id="L394">                case '\t' -&gt; builder.append(&quot;\\t&quot;);</span>
                 default -&gt; {
-<span class="pc bpc" id="L390" title="1 of 2 branches missed.">                    if (c &lt; 0x20) {</span>
-<span class="nc" id="L391">                        builder.append(String.format(&quot;\\u%04x&quot;, (int) c));</span>
+<span class="pc bpc" id="L396" title="1 of 2 branches missed.">                    if (c &lt; 0x20) {</span>
+<span class="nc" id="L397">                        builder.append(String.format(&quot;\\u%04x&quot;, (int) c));</span>
                     } else {
-<span class="fc" id="L393">                        builder.append(c);</span>
+<span class="fc" id="L399">                        builder.append(c);</span>
                     }
                 }
             }
         }
-<span class="fc" id="L398">        builder.append('&quot;');</span>
-<span class="fc" id="L399">        return builder.toString();</span>
+<span class="fc" id="L404">        builder.append('&quot;');</span>
+<span class="fc" id="L405">        return builder.toString();</span>
     }
 
     private void updateInventory(ProofJob job, CandidateProofStatus status) {
-<span class="fc" id="L403">        inventoryRepository.findAll().stream()</span>
-<span class="pc bnc" id="L404" title="All 2 branches missed.">            .filter(r -&gt; r.leftPattern().equals(job.leftPattern())</span>
-<span class="nc bnc" id="L405" title="All 2 branches missed.">                &amp;&amp; r.rightPattern().equals(job.rightPattern()))</span>
-<span class="fc" id="L406">            .findFirst()</span>
-<span class="fc" id="L407">            .ifPresent(rule -&gt; {</span>
-<span class="nc bnc" id="L408" title="All 2 branches missed.">                if (rule.proofStatus().ordinal() &lt; status.ordinal()) {</span>
-<span class="nc" id="L409">                    inventoryRepository.save(new ReusableRule(</span>
-<span class="nc" id="L410">                        rule.id(),</span>
-<span class="nc" id="L411">                        rule.leftPattern(),</span>
-<span class="nc" id="L412">                        rule.rightPattern(),</span>
-<span class="nc" id="L413">                        rule.parameterRelations(),</span>
+<span class="fc" id="L409">        inventoryRepository.findAll().stream()</span>
+<span class="pc bnc" id="L410" title="All 2 branches missed.">            .filter(r -&gt; r.leftPattern().equals(job.leftPattern())</span>
+<span class="nc bnc" id="L411" title="All 2 branches missed.">                &amp;&amp; r.rightPattern().equals(job.rightPattern()))</span>
+<span class="fc" id="L412">            .findFirst()</span>
+<span class="fc" id="L413">            .ifPresent(rule -&gt; {</span>
+<span class="nc bnc" id="L414" title="All 2 branches missed.">                if (rule.proofStatus().ordinal() &lt; status.ordinal()) {</span>
+<span class="nc" id="L415">                    inventoryRepository.save(new ReusableRule(</span>
+<span class="nc" id="L416">                        rule.id(),</span>
+<span class="nc" id="L417">                        rule.leftPattern(),</span>
+<span class="nc" id="L418">                        rule.rightPattern(),</span>
+<span class="nc" id="L419">                        rule.parameterRelations(),</span>
                         status,
-<span class="nc" id="L415">                        rule.knownRuleStatus(),</span>
-<span class="nc" id="L416">                        rule.supportingExamples(),</span>
-<span class="nc" id="L417">                        rule.averageImprovement(),</span>
-<span class="nc" id="L418">                        rule.createdAt(),</span>
-<span class="nc" id="L419">                        rule.canonicalHash(),</span>
-<span class="nc" id="L420">                        Instant.now(),</span>
-<span class="nc" id="L421">                        rule.usageCount()</span>
+<span class="nc" id="L421">                        rule.knownRuleStatus(),</span>
+<span class="nc" id="L422">                        rule.supportingExamples(),</span>
+<span class="nc" id="L423">                        rule.averageImprovement(),</span>
+<span class="nc" id="L424">                        rule.createdAt(),</span>
+<span class="nc" id="L425">                        rule.canonicalHash(),</span>
+<span class="nc" id="L426">                        Instant.now(),</span>
+<span class="nc" id="L427">                        rule.usageCount()</span>
                     ));
                 }
-<span class="nc" id="L424">            });</span>
-<span class="fc" id="L425">    }</span>
+<span class="nc" id="L430">            });</span>
+<span class="fc" id="L431">    }</span>
 
     @Override
     public void close() {
-<span class="fc" id="L429">        synchronized (this) {</span>
-<span class="fc" id="L430">            closing = true;</span>
-<span class="pc bpc" id="L431" title="1 of 2 branches missed.">            if (activeAttempt != null) {</span>
-<span class="nc" id="L432">                jobRepository.findById(activeAttempt.job.id()).ifPresent(job -&gt; requestStop(job, &quot;SCHEDULER_SHUTDOWN&quot;));</span>
+<span class="fc" id="L435">        synchronized (this) {</span>
+<span class="fc" id="L436">            closing = true;</span>
+<span class="pc bpc" id="L437" title="1 of 2 branches missed.">            if (activeAttempt != null) {</span>
+<span class="nc" id="L438">                jobRepository.findById(activeAttempt.job.id()).ifPresent(job -&gt; requestStop(job, &quot;SCHEDULER_SHUTDOWN&quot;));</span>
             }
-<span class="fc" id="L434">        }</span>
-<span class="fc" id="L435">        scheduler.shutdownNow();</span>
-<span class="fc" id="L436">        workerExecutor.shutdownNow();</span>
+<span class="fc" id="L440">        }</span>
+<span class="fc" id="L441">        scheduler.shutdownNow();</span>
+<span class="fc" id="L442">        workerExecutor.shutdownNow();</span>
         try {
-<span class="fc" id="L438">            scheduler.awaitTermination(2, TimeUnit.SECONDS);</span>
-<span class="fc" id="L439">            workerExecutor.awaitTermination(2, TimeUnit.SECONDS);</span>
-<span class="nc" id="L440">        } catch (InterruptedException ex) {</span>
-<span class="nc" id="L441">            Thread.currentThread().interrupt();</span>
-<span class="fc" id="L442">        }</span>
-<span class="fc" id="L443">    }</span>
+<span class="fc" id="L444">            scheduler.awaitTermination(2, TimeUnit.SECONDS);</span>
+<span class="fc" id="L445">            workerExecutor.awaitTermination(2, TimeUnit.SECONDS);</span>
+<span class="nc" id="L446">        } catch (InterruptedException ex) {</span>
+<span class="nc" id="L447">            Thread.currentThread().interrupt();</span>
+<span class="fc" id="L448">        }</span>
+<span class="fc" id="L449">    }</span>
 
     /**
      * @return whether the shared worker executor has fully shut down. Exposed
@@ -448,7 +454,7 @@ public final class ProofJobScheduler implements AutoCloseable {
      *         executor resources.
      */
     public boolean isWorkerExecutorTerminated() {
-<span class="fc" id="L451">        return workerExecutor.isTerminated();</span>
+<span class="fc" id="L457">        return workerExecutor.isTerminated();</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

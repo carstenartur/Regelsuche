@@ -38,7 +38,7 @@ final class NativeScalarComparison {
 <span class="fc" id="L38">        return new NativeScalarSaturation.Budget(8, 256, 4000, schedule);</span>
     }
 
-    static void write(Path script,String revision,Path output) throws IOException {
+    static void write(Path script, String revision, Path output, boolean referenceOverStdio) throws IOException {
 <span class="nc" id="L42">        byte[] panel=readPanel();</span>
 <span class="nc" id="L43">        var cases=JSON.readTree(panel);</span>
 <span class="nc" id="L44">        var requests=JSON.createArrayNode();</span>
@@ -46,7 +46,7 @@ final class NativeScalarComparison {
 <span class="nc" id="L46">            var request=requests.addObject();</span>
 <span class="nc bnc" id="L47" title="All 2 branches missed.">            for (String key:List.of(&quot;id&quot;,&quot;source&quot;,&quot;operation&quot;,&quot;assumptions&quot;)) request.set(key,row.required(key));</span>
 <span class="nc" id="L48">        }</span>
-<span class="nc" id="L49">        String external=foreign(script,requests.toString());</span>
+<span class="nc bnc" id="L49" title="All 2 branches missed.">        String external = referenceOverStdio ? exchange(requests.toString(), System.in, System.out) : foreign(script,requests.toString());</span>
 <span class="nc" id="L50">        var foreign=JSON.readTree(external);</span>
 <span class="nc bnc" id="L51" title="All 4 branches missed.">        if (!&quot;1.14.0&quot;.equals(foreign.required(&quot;sympy&quot;).asText()) || !foreign.required(&quot;mpmath&quot;).asText().equals(&quot;1.3.0&quot;)</span>
 <span class="nc bnc" id="L52" title="All 2 branches missed.">                || foreign.required(&quot;cases&quot;).size()!=cases.size()) throw new IOException(&quot;foreign software or panel mismatch&quot;);</span>
@@ -114,19 +114,28 @@ final class NativeScalarComparison {
 <span class="nc" id="L114">        var parser=new ExpressionParser();</span>
 <span class="nc bnc" id="L115" title="All 2 branches missed.">        try(var arena=new ExprValueArena(4096)) { return arena.intern(parser.parseTerm(a))==arena.intern(parser.parseTerm(b)); }</span>
     }
+    /** One source-only request line, followed by the exact external worker response through EOF. */
+    static String exchange(String request, InputStream response, OutputStream outgoing) throws IOException {
+<span class="fc" id="L119">        outgoing.write((request + &quot;\n&quot;).getBytes(StandardCharsets.UTF_8));</span>
+<span class="fc" id="L120">        outgoing.flush();</span>
+<span class="fc" id="L121">        byte[] bytes = response.readNBytes(65537);</span>
+<span class="fc bfc" id="L122" title="All 4 branches covered.">        if (bytes.length == 0 || bytes.length &gt; 65536) throw new IOException(&quot;invalid external SymPy response size&quot;);</span>
+<span class="fc" id="L123">        return new String(bytes, StandardCharsets.UTF_8);</span>
+    }
+
     private static String foreign(Path script,String request) throws IOException {
-<span class="nc" id="L118">        Path response=Files.createTempFile(&quot;native-scalar-sympy-&quot;, &quot;.json&quot;);</span>
+<span class="nc" id="L127">        Path response=Files.createTempFile(&quot;native-scalar-sympy-&quot;, &quot;.json&quot;);</span>
         try {
-<span class="nc" id="L120">            var pb=new ProcessBuilder(System.getenv().getOrDefault(&quot;REGELSUCHE_SYMPY_PYTHON&quot;,&quot;python3&quot;),script.toAbsolutePath().toString(),&quot;--native-scalar-request&quot;);</span>
-<span class="nc" id="L121">            var process=pb.redirectOutput(response.toFile()).redirectError(ProcessBuilder.Redirect.INHERIT).start();</span>
+<span class="nc" id="L129">            var pb=new ProcessBuilder(System.getenv().getOrDefault(&quot;REGELSUCHE_SYMPY_PYTHON&quot;,&quot;python3&quot;),script.toAbsolutePath().toString(),&quot;--native-scalar-request&quot;);</span>
+<span class="nc" id="L130">            var process=pb.redirectOutput(response.toFile()).redirectError(ProcessBuilder.Redirect.INHERIT).start();</span>
             try {
-<span class="nc" id="L123">                try(var stream=process.getOutputStream()){stream.write(request.getBytes(StandardCharsets.UTF_8));}</span>
-<span class="nc bnc" id="L124" title="All 6 branches missed.">                if (!process.waitFor(30,TimeUnit.SECONDS) || process.exitValue()!=0 || Files.size(response)&gt;65536)</span>
-<span class="nc" id="L125">                    throw new IOException(&quot;external SymPy comparison failed&quot;);</span>
-<span class="nc" id="L126">            } catch (InterruptedException e) {Thread.currentThread().interrupt();throw new IOException(&quot;external comparison interrupted&quot;,e);}</span>
-<span class="nc bnc" id="L127" title="All 2 branches missed.">            finally { if(process.isAlive())process.destroyForcibly(); }</span>
-<span class="nc" id="L128">            return Files.readString(response);</span>
-<span class="nc" id="L129">        } finally {Files.deleteIfExists(response);}</span>
+<span class="nc" id="L132">                try(var stream=process.getOutputStream()){stream.write(request.getBytes(StandardCharsets.UTF_8));}</span>
+<span class="nc bnc" id="L133" title="All 6 branches missed.">                if (!process.waitFor(30,TimeUnit.SECONDS) || process.exitValue()!=0 || Files.size(response)&gt;65536)</span>
+<span class="nc" id="L134">                    throw new IOException(&quot;external SymPy comparison failed&quot;);</span>
+<span class="nc" id="L135">            } catch (InterruptedException e) {Thread.currentThread().interrupt();throw new IOException(&quot;external comparison interrupted&quot;,e);}</span>
+<span class="nc bnc" id="L136" title="All 2 branches missed.">            finally { if(process.isAlive())process.destroyForcibly(); }</span>
+<span class="nc" id="L137">            return Files.readString(response);</span>
+<span class="nc" id="L138">        } finally {Files.deleteIfExists(response);}</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
