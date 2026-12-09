@@ -48,7 +48,13 @@ CONFIRM = {
     "nikuradse_2": "0d43780ab866e54a2a78d8c86ba231ad0a5d55588450a33ed6fe52bee9638341",
 }
 VINEYARD = {"192_vineyard": "55dbc985067fc77003b9eeabd829198669ae84868f6e8c3cf35031bf846571a4"}
-SOURCES = INPUTS | CONFIRM | VINEYARD
+BLIND = {
+    "624_fri_c0_100_5": "0443c7987f602af94da4ff78a9105b84def1fd8a755b65b4e92907ed148b0c9d",
+    "611_fri_c3_100_5": "c413fd972449c1b57e6bb4cf5c00d7f0c4ac5591faaf0ad5f40461531da346a3",
+    "first_principles_ideal_gas": "346b2e3bbc0c631bc00b2d001dfc5791fe729cb472795b23d593895252ce6bb8",
+    "first_principles_supernovae_zg": "9f946159fb4fa4d6351952d89148572682de6c062f14b6c0f401b9479ad277de"
+}
+SOURCES = INPUTS | CONFIRM | VINEYARD | BLIND
 SEEDS = (42, 137, 2026)
 BUDGET = 45
 BASELINE = "joint/parsimonious"

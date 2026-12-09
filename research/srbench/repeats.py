@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from compare import (BASELINE, BUDGET, CAVA, CAVA_REV, CONFIRM, DATA, FRESH, HERE, PMLB, PMLB_REV,
+from compare import (BASELINE, BLIND, BUDGET, CAVA, CAVA_REV, CONFIRM, DATA, FRESH, HERE, INPUTS, PMLB, PMLB_REV,
                      PRIMARY, REFERENCES, SEEDS, VINEYARD, run_worker, score, sha, source, split, version)
 
 NAME = "192_vineyard_small"
@@ -18,7 +18,15 @@ MATCHED = (BASELINE, PRIMARY, "sklearn_linear")
 STABLE = "robust/cv_stable"
 STABILITY_ARMS = (BASELINE, "robust/cv", STABLE)
 STRESS = dict(sign_preserving=True, margin=0.5, target_spans=1, minimum_support=4, probes="observed_and_axis_extrema")
+REGULARIZED = "robust/cv_regularized"
+SURFACE_ARMS = (STABLE, REGULARIZED, "sklearn_linear")
+SURFACE_CONFIG = dict(max_inputs=8, scale="population_sd", linear_penalty=1, higher_penalty="design_width")
 PROTOCOLS = {
+    "surface-vineyard": ({NAME: CAVA[NAME]}, tuple(range(20)), SURFACE_ARMS, BUDGET, 4),
+    "surface-panel": (INPUTS | CONFIRM, SEEDS, SURFACE_ARMS, BUDGET, 4),
+    "surface-unseen": (VINEYARD, (42,), SURFACE_ARMS + ("pysr",), 90, 1),
+    "surface-blind": (BLIND, SEEDS, (STABLE, REGULARIZED) + REFERENCES[:-1], BUDGET, 4),
+    "surface-pysr90": (BLIND, SEEDS, (REGULARIZED, "pysr"), 90, 3),
     "stable-confirm": (CONFIRM, SEEDS, STABILITY_ARMS + ("sklearn_linear",), BUDGET, 3),
     "stable-unseen": (VINEYARD, (42,), STABILITY_ARMS + ("sklearn_linear", "pysr"), 90, 1),
     "stable-panel": (DATA | FRESH, SEEDS, ("robust/cv", STABLE, "sklearn_linear"), BUDGET, 4),
@@ -59,7 +67,7 @@ def split_input(name, x, y, columns, seed, cache):
 
 
 def worker_cpus(suite, lanes):
-    if suite.startswith("stable"):
+    if suite.startswith(("stable", "surface-")):
         requested = int(os.getenv("SRBENCH_JOBS", "1"))
         if requested <= 0:
             raise ValueError("SRBENCH_JOBS must be positive")
@@ -89,22 +97,27 @@ def main(output, suite):
                     result = dict(status="not_run", reason="PySR is not installed")
                 else:
                     result = score(run_worker(payload, method, cpus[i], budget), target)
+                    if "alternatives" in result:
+                        result["alternatives"] = {k: score(v, target) for k, v in result["alternatives"].items()}
                 print(name, seed, method, result["status"], result.get("r2", ""), flush=True)
                 rows.append(dict(dataset=name, seed=seed, method=method, cpu=cpus[i],
                                  train_n=len(payload["y"]), test_n=len(target), **result))
         return rows
 
     spec = dict(suite=suite, seeds=seeds, methods=methods, cpus=cpus, budget_s=budget, sha256=names, splits=splits)
-    if suite.startswith(("cv", "stable")):
+    if suite.startswith(("cv", "stable", "surface-")):
         root = HERE.parents[1]
         sources = [HERE / "compare.py", HERE / "repeats.py", HERE / "benchmark_worker.py",
                    HERE / "experiment/methods/regelsuche/regressor.py", HERE / "julia/Manifest.toml",
                    root / "scripts/erbench/equations.py",
                    root / "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RepeatedEquationValidation.java",
                    root / "regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java"]
-        if suite.startswith("stable"):
+        if suite.startswith(("stable", "surface-")):
             core = root / "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific"
             sources += [core / "RefitStability.java", core / "ScientificEquationSearch.java"]
+            if suite.startswith("surface-"):
+                sources += [core / "RegularizedResponseSurfaces.java", core / "CenteredLeastSquares.java"]
+                spec.update(surfaces=SURFACE_CONFIG)
             spec.update(stability=STRESS, cava=CAVA_REV, pmlb=PMLB_REV)
         spec.update(inner=dict(folds=3, repeats=2, seed=41871, loss="pooled_mse"),
                     python=platform.python_version(), packages={name: version(name) for name in
@@ -115,7 +128,14 @@ def main(output, suite):
         rows = [r for result in pool.map(lane, range(len(cpus))) for r in result]
     (output / "runs.jsonl").write_text("".join(json.dumps(r, allow_nan=False) + "\n" for r in rows),
                                       encoding="utf-8")
-    pd.DataFrame(rows).drop(columns=["prediction"], errors="ignore").to_csv(output / "scores.csv", index=False)
+    pd.DataFrame(rows).drop(columns=["prediction", "alternatives"], errors="ignore").to_csv(
+        output / "scores.csv", index=False)
+    if suite.startswith("surface-"):
+        candidates = [dict(dataset=r["dataset"], seed=r["seed"], family=k, selected=k == r["cv_winner"],
+                           cv_mse=r["cv_mse"].get(k), rejected=k in r["cv_rejected"], status=v["status"],
+                           r2=v.get("r2"), mae=v.get("mae"), formula=v["formula"])
+                      for r in rows for k, v in r.get("alternatives", {}).items()]
+        pd.DataFrame(candidates).to_csv(output / "candidates.csv", index=False)
     if any(r["status"] == "error" for r in rows):
         raise RuntimeError("Worker error. Inspect runs.jsonl.")
 

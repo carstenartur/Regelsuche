@@ -17,6 +17,17 @@ Bei wiederaufgenommenen Strategien bleiben frühere Befunde über ihre
 Versuchslinks auffindbar. Die [Pflegeanleitung](../documentation-conventions.md#codeverweise-im-strategien-index)
 erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
+## Regularisierte Gleichungen für kleine Stichproben
+
+- **Hypothese.** Eine schwache Dämpfung linearer Terme und eine stärkere Dämpfung von Produkten und Quadraten können bei kleinen Stichproben besser vorhersagen als die bisherige stabile Auswahl.
+- **Umsetzungsstand.** `cv_regularized` passt bis zu drei weitere Modelle in jedem Trainingsfold an. Die konkurrierende lineare Regression, die symbolischen Regeln und die Prüfung des endgültigen Fits bleiben erhalten.
+- **Befund.** Im [gepaarten Versuch](../../research/srbench/REGULARIZED.md) steigt das Test-R² auf 26 weiteren Vineyard-Zeilen von 0,5031 auf 0,7250. Auf 20 Aufteilungen der kleinen Tabelle sinkt der Median von 0,5942 auf 0,3681. Auf vier weiteren Tabellen ergeben sich sechs Verbesserungen, vier Gleichstände und zwei Verschlechterungen gegenüber `cv_stable`.
+- **Folgerung.** Die Erweiterung bleibt optional. Gerade bei geringer Streuung der Testziele können trotz niedriger interner Fehler einzelne Vorhersagefehler das R² stark verschlechtern.
+
+- [`RegularizedResponseSurfaces.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RegularizedResponseSurfaces.java#L25) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RegularizedResponseSurfaces.java | public static Map<String, EquationModel> fit(double[][] x, double[] y) { -->
+- [`RepeatedEquationValidation.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RepeatedEquationValidation.java#L83) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RepeatedEquationValidation.java | public static Result fitRegularized(double[][] x, double[] y, EquationSearchOptions options) { -->
+- [`RegularizedResponseSurfacesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RegularizedResponseSurfacesTest.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RegularizedResponseSurfacesTest.java | class RegularizedResponseSurfacesTest { -->
+
 ## Stabilität der neu angepassten Gleichung
 
 - **Hypothese.** Der Vergleich des letzten Fits mit den sechs Teilmodellen erkennt instabile Extrapolationen, die eine gute interne Bewertung der Auswahlregel verdeckt.
@@ -25,7 +36,7 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - **Folgerung.** Die Prüfung reduziert einen schweren Einzelfehler, bietet aber keine Garantie für die neue Formel. Sie bleibt optional.
 
 - [`RefitStability.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RefitStability.java#L7) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RefitStability.java | final class RefitStability { -->
-- [`repeats.py`](../../research/srbench/repeats.py#L37) <!-- strategy-code: research/srbench/repeats.py | def split_input(name, x, y, columns, seed, cache): -->
+- [`repeats.py`](../../research/srbench/repeats.py#L45) <!-- strategy-code: research/srbench/repeats.py | def split_input(name, x, y, columns, seed, cache): -->
 
 ## Wiederholte Kreuzvalidierung für die Gleichungssuche
 
@@ -46,7 +57,7 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
 - [`EquationFitCli.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java#L22) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java | enum Profile { -->
 - [`EquationFitCliTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/cli/EquationFitCliTest.java#L22) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/cli/EquationFitCliTest.java | class EquationFitCliTest { -->
-- [`compare.py`](../../research/srbench/compare.py#L148) <!-- strategy-code: research/srbench/compare.py | def execute(output, suite, jobs): -->
+- [`compare.py`](../../research/srbench/compare.py#L154) <!-- strategy-code: research/srbench/compare.py | def execute(output, suite, jobs): -->
 
 ## Zwei nichtlineare Teilformeln kombinieren und gemeinsam anpassen
 

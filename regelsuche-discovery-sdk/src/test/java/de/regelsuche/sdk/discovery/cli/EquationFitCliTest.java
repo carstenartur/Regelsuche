@@ -84,6 +84,32 @@ class EquationFitCliTest {
         assertTrue(lines.contains("CV_WINNER\tlinear"));
         assertTrue(lines.contains("SELECTION\tcv_stable"));
         assertTrue(lines.contains("CV_REJECTED\t"));
+        assertTrue(lines.stream().noneMatch(line -> line.startsWith("CV_MODEL_")));
+    }
+
+    @Test
+    void regularizedSelectionReportsEachFullRefitAlongsideStabilityAndValidation() {
+        double[][] x = new double[15][2];
+        double[] y = new double[x.length];
+        for (int i = 0; i < x.length; i++) {
+            x[i][0] = i - 7;
+            x[i][1] = i % 4;
+            y[i] = 3 + 2 * x[i][0] - x[i][1];
+        }
+        var bytes = new ByteArrayOutputStream();
+        try (var out = new PrintStream(bytes, true, StandardCharsets.UTF_8)) {
+            EquationFitCli.fit(Settings.parse("--selection", "cv_regularized"), x, y, true, out);
+        }
+        var lines = bytes.toString(StandardCharsets.UTF_8).lines().toList();
+        assertTrue(lines.contains("SELECTION\tcv_regularized"));
+        assertTrue(lines.contains("CV_PREDICTIONS\t30"));
+        assertTrue(lines.stream().anyMatch(line -> line.startsWith("CV_REJECTED\t")));
+        assertEquals(3L, lines.stream().filter(line -> line.startsWith("CV_MODEL_")).count());
+        for (var name : List.of("ridge", "interaction", "quadratic")) {
+            assertTrue(lines.stream().anyMatch(line -> line.startsWith("CV_MSE_" + name + "\t")));
+            assertTrue(lines.stream().anyMatch(line -> line.startsWith("CV_MODEL_" + name + "\t")
+                    && line.contains("x0") && line.contains("x1")));
+        }
     }
 
     @Test

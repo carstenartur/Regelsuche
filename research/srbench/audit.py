@@ -10,10 +10,12 @@ from statistics import median
 
 import pandas as pd
 
-from compare import BASELINE, BUDGET, CAVA, CONFIRM, DATA, FRESH, METHODS, PRIMARY, SEEDS, SOURCES, VINEYARD, score, source
-from repeats import CV, PROTOCOLS, STABLE, STRESS, split_input
+from compare import (BASELINE, BLIND, BUDGET, CAVA, CONFIRM, DATA, FRESH, METHODS, PRIMARY, SEEDS,
+                     SOURCES, VINEYARD, score, source)
+from repeats import CV, PROTOCOLS, REGULARIZED, STABLE, STRESS, SURFACE_CONFIG, split_input
 
 EPS = 1e-9
+SURFACES = ("ridge", "interaction", "quadratic")
 
 
 def check(condition, message):
@@ -27,11 +29,13 @@ def check_cv(row, train_y):
     order = ("linear", "bounded", "parsimonious", "best", "relative")
     if row["method"].endswith("/cv_symbolic"):
         order = order[1:]
+    elif row["method"] == REGULARIZED:
+        order += SURFACES
     check(row["cv_predictions"] == 2 * len(train_y), "Incomplete CV predictions")
     check(chosen in scores and scores.keys() <= set(order)
           and all(math.isfinite(e) and e >= 0 for e in scores.values()), "Invalid CV scores")
     rejected = row.get("cv_rejected", [])
-    if row["method"] == STABLE:
+    if row["method"] in (STABLE, REGULARIZED):
         check("cv_rejected" in row and isinstance(rejected, list) and rejected == sorted(set(rejected))
               and set(rejected) <= scores.keys() and chosen not in rejected, "Invalid stability rejections")
     else:
@@ -41,8 +45,49 @@ def check_cv(row, train_y):
     check(chosen == winner, "Winner inconsistent with CV losses")
     if chosen == "linear":
         check(row["rank"] == row["candidates"] == 0 and row["family"] == "linear", "Invalid OLS rank")
+    elif chosen in SURFACES:
+        check(row["rank"] == row["candidates"] == 0 and row["family"] == chosen, "Invalid surface rank or family")
     else:
         check(1 <= row["rank"] <= row["candidates"], "Invalid symbolic rank")
+
+
+def check_metrics(row, truth, key):
+    check("prediction" in row, f"Missing predictions for {key}")
+    computed = score(dict(status="ok", prediction=row["prediction"]), truth)
+    check(computed["status"] == "ok", f"Invalid predictions or scores for {key}")
+    for metric in ("r2", "mae"):
+        check(metric in row and math.isclose(computed[metric], row[metric], rel_tol=1e-12, abs_tol=1e-12),
+              f"Wrong {metric} for {key}")
+
+
+def check_alternatives(row, truth, key):
+    """Audit even disqualified full refits, without using their test metrics for selection."""
+    refits = row.get("alternatives")
+    # A full refit may exist despite a missing fold model. Every reported CV score requires a full refit.
+    scored = row["cv_mse"].keys() & set(SURFACES)
+    check(isinstance(refits, dict) and scored <= refits.keys() <= set(SURFACES),
+          f"Invalid or missing alternatives for {key}")
+    for name, result in refits.items():
+        check(isinstance(result, dict) and isinstance(result.get("formula"), str) and result["formula"].strip(),
+              f"Missing {name} formula for {key}")
+        if result.get("status") == "ok":
+            check_metrics(result, truth, (*key, name))
+        else:
+            check(result.get("status") == "invalid_predict" and not {"prediction", "r2", "mae"} & result.keys(),
+                  f"Invalid {name} failure for {key}")
+        if name == row["cv_winner"]:
+            check(result["status"] == "ok" and result["formula"] == row.get("formula")
+                  and result["prediction"] == row["prediction"], f"Inconsistent winning refit for {key}")
+
+
+def check_shared_rules(stable, regularized):
+    if stable["status"] == regularized["status"] == "ok":
+        shared = {k: v for k, v in regularized["cv_mse"].items() if k not in SURFACES}
+        rejected = [k for k in regularized["cv_rejected"] if k not in SURFACES]
+        check(shared == stable["cv_mse"], "Regularization changed shared fold scores")
+        check(rejected == stable["cv_rejected"], "Regularization changed shared stability rejections")
+        if regularized["cv_winner"] == stable["cv_winner"]:
+            check(regularized["prediction"] == stable["prediction"], "Changed predictions for the same winner")
 
 
 def validate(output, cache):
@@ -55,10 +100,12 @@ def validate(output, cache):
     }[spec["suite"]]
     check(spec["budget_s"] == budget and spec["sha256"] == names, "Changed budget or inputs")
     check(spec["methods"] == list(methods) and spec["seeds"] == list(seeds), "Changed protocol")
-    if spec["suite"].startswith("stable"):
+    if REGULARIZED in methods:
+        check(spec.get("surfaces") == SURFACE_CONFIG, "Changed surface settings")
+    if STABLE in methods or REGULARIZED in methods:
         check(spec.get("stability") == STRESS, "Changed stability settings")
-    if spec["suite"].startswith(("cv", "stable")):
-        check(spec["inner"] == dict(folds=3, repeats=2, seed=41871, loss="pooled_mse"), "Changed CV settings")
+    if set(methods).intersection((*CV, STABLE, REGULARIZED)):
+        check(spec.get("inner") == dict(folds=3, repeats=2, seed=41871, loss="pooled_mse"), "Changed CV settings")
     expected = set(itertools.product(names, seeds, methods))
     truth, training = {}, {}
     for name in names:
@@ -75,22 +122,25 @@ def validate(output, cache):
         check(row["cpu"] in spec["cpus"], "Unregistered CPU")
         if row["status"] == "ok":
             check(0 < row["wall_s"] <= budget, f"Over budget {key}")
-            if key[2] in (*CV, STABLE):
+            if key[2] in (*CV, STABLE, REGULARIZED):
                 check_cv(row, training[key[:2]])
-            computed = score(dict(status="ok", prediction=row["prediction"]), truth[key[:2]])
-            for metric in ("r2", "mae"):
-                check(math.isclose(computed[metric], row[metric], rel_tol=1e-12, abs_tol=1e-12),
-                      f"Wrong {metric} for {key}")
+            check_metrics(row, truth[key[:2]], key)
+            if key[2] == REGULARIZED:
+                check_alternatives(row, truth[key[:2]], key)
         else:
             check(row["status"] in {"abstain", "error", "not_run", "timeout", "invalid_predict", "invalid_score"},
                   f"Unknown status {key}")
             check("r2" not in row and "mae" not in row, f"Scored failure {key}")
     check(not expected, f"{len(expected)} missing runs")
-    if STABLE in methods and "robust/cv" in methods:
+    if STABLE in methods:
         index = {(r["dataset"], r["seed"], r["method"]): r for r in rows}
         for name, seed in itertools.product(names, seeds):
-            control = index[name, seed, "robust/cv"]
             stable = index[name, seed, STABLE]
+            if REGULARIZED in methods:
+                check_shared_rules(stable, index[name, seed, REGULARIZED])
+            if "robust/cv" not in methods:
+                continue
+            control = index[name, seed, "robust/cv"]
             if control["status"] == stable["status"] == "ok":
                 check(control["cv_mse"] == stable["cv_mse"], "Stability changed fold scores")
                 if control["cv_winner"] not in stable["cv_rejected"]:
@@ -103,11 +153,11 @@ def summarize(rows, output):
     values = {(r["dataset"], r["seed"], r["method"]): r for r in rows}
     pairs = []
     groups = {"CAVA": CAVA, "PMLB": DATA.keys() - CAVA.keys(), "fresh": FRESH,
-              "confirm": CONFIRM, "unseen": VINEYARD, "all": SOURCES}
+              "confirm": CONFIRM, "unseen": VINEYARD, "blind": BLIND, "all": SOURCES}
     for scope, names in groups.items():
         subset = [r for r in rows if r["dataset"] in names]
         methods = {r["method"] for r in subset}
-        references = [m for m in (BASELINE, PRIMARY, *CV, STABLE) if m in methods]
+        references = [m for m in (BASELINE, PRIMARY, *CV, STABLE, REGULARIZED) if m in methods]
         for method in sorted(methods):
             runs = [r for r in subset if r["method"] == method]
             for other in references:

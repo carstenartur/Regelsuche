@@ -10,6 +10,10 @@ Aufteilungen mit und ohne konkurrierende lineare Regression.
 Die [Stabilitätsprüfung](REFIT_STABILITY.md) vergleicht die endgültige
 Formel mit den Teilmodellen und prüft 26 weitere Vineyard-Beobachtungen.
 
+Der [Versuch mit regularisierten Formeln](REGULARIZED.md) ergänzt drei
+Modellfamilien und trennt die Auswahlgüte von der Qualität der erzeugten
+Kandidaten. Vier weitere Tabellen dienen als zusätzlicher Test.
+
 ## Lokal mit Maven starten
 
 Vorausgesetzt sind Linux mit CPU-Affinität, Python 3.12, Git, Maven ab 3.9.9
@@ -181,12 +185,17 @@ auch wenn mehrere dieselbe Formel darstellen.
 | cv_symbolic | Zwei dreifache Kreuzvalidierungen über bounded, parsimonious, best und relative |
 | cv | Dieselbe Auswahl mit zusätzlicher linearer Regression samt Achsenabschnitt |
 | cv_stable | Wie cv, zusätzlich müssen mindestens vier von sechs Teilmodellen die endgültigen Vorhersagen an jedem Prüfpunkt stützen |
+| cv_regularized | Wie cv_stable, zusätzlich regularisierte lineare, Wechselwirkungs- und quadratische Modelle |
 
-Bei `cv`, `cv_symbolic` und `cv_stable` sind mindestens zwölf Trainingszeilen nötig.
+Bei `cv`, `cv_symbolic`, `cv_stable` und `cv_regularized` sind mindestens zwölf Trainingszeilen nötig.
 `cv_winner_`, `cv_mse_` und `cv_predictions_` nennen die gewählte Regel,
 den mittleren quadratischen Fehler je zulässiger Regel und die Zahl der
 Prüfvorhersagen je Regel. Ein linearer Gewinner hat Familie `linear` und
-Rang sowie Kandidatenzahl null. Ein neuer Fit löscht die alten Diagnosen.
+Rang sowie Kandidatenzahl null. Dasselbe Rangschema gilt für die direkten
+Fits `ridge`, `interaction` und `quadratic`. Bei `cv_regularized` enthält
+`cv_models_` alle verfügbaren neuen Formeln nach Anpassung an die gesamten
+Trainingsdaten, auch bei verworfenen Regeln. Nur `raw_model_` ist ausgewählt.
+Ein neuer Fit löscht die alten Diagnosen.
 
 `guarded` und `bounded` prüfen bis zu 32 verschiedene validierte Ausdrücke.
 Sie können sich enthalten. Die Intervallprüfung braucht eine maschinenlesbare
@@ -243,7 +252,8 @@ bash research/srbench/verify.sh
 Das Skript prüft das Methodenlayout, baut den aktuellen lokalen Quellstand
 einschließlich nicht eingecheckter Änderungen, startet die Adaptertests und
 die beiden Upstream-Testmodule. Anschließend führt es den Originalauswerter
-mit Seed 42 für den bisherigen Standard, `robust/bounded`, `robust/cv`, `robust/cv_stable` und die lineare
+mit Seed 42 für den bisherigen Standard, `robust/bounded`, `robust/cv`, `robust/cv_stable`,
+`robust/cv_regularized` und die lineare
 Referenz auf beiden Fixtures aus. Die JSON-Dateien liegen in
 `target/srbench` oder in `SRBENCH_RESULTS`. Der CAVA-Auswerter hat eine
 eigene Frist mit Kulanzzeit. Die strikte gemeinsame Frist gilt im obigen

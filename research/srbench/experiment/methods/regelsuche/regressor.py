@@ -19,8 +19,13 @@ from sklearn.utils.validation import check_array, check_is_fitted, check_X_y
 
 PROFILES = ("joint", "recombined", "expanded", "projected", "decimal", "nested",
             "inner", "shared", "robust")
-CV_SELECTIONS = ("cv", "cv_symbolic", "cv_stable")
+CV_SELECTIONS = ("cv", "cv_symbolic", "cv_stable", "cv_regularized")
+REGULARIZED = frozenset(("ridge", "interaction", "quadratic"))
 SELECTIONS = ("parsimonious", "best", "relative", "extrapolation", "guarded", "bounded") + CV_SELECTIONS
+
+
+def _raw_formula(formula):
+    return re.sub(r"\bx(\d+)\b", r"x_\1", formula)
 
 
 def _cv_diagnostics(fields, selection, rows):
@@ -29,13 +34,15 @@ def _cv_diagnostics(fields, selection, rows):
     scores = {key.removeprefix("CV_MSE_"): float(value) for key, value in fields.items()
               if key.startswith("CV_MSE_")}
     eligible = {"parsimonious", "best", "relative", "bounded"}
-    if selection in ("cv", "cv_stable"):
+    if selection != "cv_symbolic":
         eligible.add("linear")
+    if selection == "cv_regularized":
+        eligible.update(REGULARIZED)
     if (winner not in scores or not scores.keys() <= eligible or predictions != 2 * rows
             or any(not math.isfinite(mse) or mse < 0 for mse in scores.values())):
         raise ValueError("Inconsistent SDK cross-validation diagnostics")
     diagnostics = dict(cv_winner_=winner, cv_mse_=scores, cv_predictions_=predictions)
-    if selection == "cv_stable":
+    if selection in ("cv_stable", "cv_regularized"):
         if "CV_REJECTED" not in fields:
             raise ValueError("Missing SDK stability diagnostics")
         value = fields["CV_REJECTED"]
@@ -44,6 +51,17 @@ def _cv_diagnostics(fields, selection, rows):
                 or winner in rejected):
             raise ValueError("Inconsistent SDK stability diagnostics")
         diagnostics["cv_rejected_"] = rejected
+    models = {key.removeprefix("CV_MODEL_"): value for key, value in fields.items()
+              if key.startswith("CV_MODEL_")}
+    if selection == "cv_regularized":
+        # A full refit may be available even when a fold failed. Keep unstable refits for analysis.
+        if (not models.keys() <= REGULARIZED or not (scores.keys() & REGULARIZED) <= models.keys()
+                or any(not value.strip() for value in models.values())
+                or winner in REGULARIZED and models[winner] != fields.get("FORMULA")):
+            raise ValueError("Inconsistent SDK regularized models")
+        diagnostics["cv_models_"] = {name: _raw_formula(value) for name, value in models.items()}
+    elif models:
+        raise ValueError("Unexpected SDK regularized models")
     return diagnostics
 
 
@@ -69,7 +87,7 @@ class RegelsucheRegressor(RegressorMixin, BaseEstimator):
         # A failed refit must not expose the previous formula or selection evidence.
         for key in ("raw_model_", "symbolic_model_", "candidate_count_", "rank_", "family_",
                     "n_features_in_", "feature_names_in_", "cv_winner_", "cv_mse_", "cv_predictions_",
-                    "cv_rejected_"):
+                    "cv_rejected_", "cv_models_"):
             self.__dict__.pop(key, None)
         if not math.isfinite(self.max_time) or self.max_time <= 0:
             raise ValueError("max_time must be positive and finite")
@@ -122,12 +140,13 @@ class RegelsucheRegressor(RegressorMixin, BaseEstimator):
             raise ValueError("Expected one validated SDK equation with family")
         cv = _cv_diagnostics(fields, self.selection, rows) if self.selection in CV_SELECTIONS else {}
         rank, count = int(fields.get("RANK", -1)), int(fields.get("CANDIDATES", -1))
-        if cv.get("cv_winner_") == "linear":
-            if rank != 0 or count != 0:
-                raise ValueError("The linear reference has no symbolic SDK rank")
+        winner = cv.get("cv_winner_")
+        if winner == "linear" or winner in REGULARIZED:
+            if rank != 0 or count != 0 or fields["FAMILY"] != winner:
+                raise ValueError("Inconsistent SDK reference family or rank")
         elif not 1 <= rank <= count:
             raise ValueError("Inconsistent SDK rank")
-        raw = re.sub(r"\bx(\d+)\b", r"x_\1", fields["FORMULA"])
+        raw = _raw_formula(fields["FORMULA"])
         symbolic = submission_expression(raw, columns)
         if time.monotonic() - start > self.max_time:
             raise TimeoutError("Regelsuche exceeded its fit budget")

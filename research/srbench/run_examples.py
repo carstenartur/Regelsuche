@@ -18,6 +18,7 @@ def main():
             ("regelsuche_robust_bounded", regressor, {"profile": "robust", "selection": "bounded"}),
             ("regelsuche_robust_cv", regressor, {"profile": "robust", "selection": "cv"}),
             ("regelsuche_robust_cv_stable", regressor, {"profile": "robust", "selection": "cv_stable"}),
+            ("regelsuche_robust_cv_regularized", regressor, {"profile": "robust", "selection": "cv_regularized"}),
             ("sklearn_linear", linear, {}),
         ):
             output = evaluate_model(

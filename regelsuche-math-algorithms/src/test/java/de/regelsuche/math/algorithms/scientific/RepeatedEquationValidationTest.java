@@ -49,6 +49,36 @@ class RepeatedEquationValidationTest {
     }
 
     @Test
+    void regularizedRulesCompeteOnTheSameHeldOutRowsWithoutChangingPriorScores() {
+        double[][] x = IntStream.range(0, 49).mapToObj(i -> new double[]{i / 7 - 3, i % 7 - 3}).toArray(double[][]::new);
+        double[] y = Arrays.stream(x).mapToDouble(a -> a[0] * a[1]).toArray();
+        var stable = RepeatedEquationValidation.fit(x, y, true, true, (a, b) -> ranking(2, constant(0)));
+        assertTrue(stable.alternatives().isEmpty());
+
+        var residuals = new ArrayList<Double>();
+        var fit = RepeatedEquationValidation.fit(x, y, true, true, true, (a, b) -> {
+            var model = RegularizedResponseSurfaces.fit(a, b).get("interaction");
+            for (int i = 0; i < x.length; i++) {
+                double[] row = x[i];
+                if (Arrays.stream(a).noneMatch(r -> Arrays.equals(row, r))) {
+                    residuals.add(model.predict(row) - y[i]);
+                }
+            }
+            return ranking(2, constant(0));
+        });
+        assertEquals(98, residuals.size());
+        assertEquals(residuals.stream().mapToDouble(v -> v * v).average().orElseThrow(),
+                fit.mse().get("interaction"), 1e-12);
+        stable.mse().forEach((name, mse) -> assertEquals(mse, fit.mse().get(name)));
+        assertEquals("interaction", fit.winner());
+        assertEquals(0, fit.rank());
+        assertEquals(0, fit.candidates());
+        assertEquals(List.of("ridge", "interaction", "quadratic"), List.copyOf(fit.alternatives().keySet()));
+        assertEquals(fit.alternatives().get(fit.winner()), fit.model());
+        assertThrows(UnsupportedOperationException.class, fit.alternatives()::clear);
+    }
+
+    @Test
     void linearFitCompetesOnTheSameFoldsAndRefitsOnEveryRow() {
         double[][] x = new double[12][1];
         double[] y = new double[12];
