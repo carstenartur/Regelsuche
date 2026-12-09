@@ -221,6 +221,31 @@ geplanten ab, berücksichtigt `assess(beobachteterWert, tatsaechlicheSchranke)` 
 
 [Koeffizientenverhältnisse und Validierung](research/coefficient-relations.md) · [Datenvertrag und erstes Benchmarkprotokoll](research/scientific-equation-discovery.md) · [Additive, rationale und periodische Gleichungen mit Benchmarkergebnissen](research/sparse-equation-discovery.md)
 
+### Vorhersagen für einen zulässigen Bereich auswählen
+
+```java
+var result = RegelsucheDiscovery.discoverEquationsWithOptions(x, y, EquationSearchOptions.broadSearch());
+// Ein Eingang zwischen 0 und 4, zulässige Antworten zwischen 0 und 10.
+var bounded = result.selectForBox(new double[] {0}, new double[] {4}, 0, 10);
+// Nur wenn der tatsächliche Einsatzbereich unbekannt ist.
+var estimated = result.selectForExtrapolation(x, y);
+```
+
+`selectForBox` prüft alle Achsen gemeinsam über ihre geschlossenen Intervalle.
+Eine Formel muss in der Intervallrechnung für jede Zwischenoperation endliche
+Werte und am Ende den vorgegebenen Wertebereich liefern. Bleibt das unklar,
+kann die Suche den Bereich bis zu achtmal entlang eines Pfades unterteilen.
+Bei fehlender typisierter Auswertung oder unzureichender Eingrenzung wird die
+Formel übersprungen. Eine leere Auswahl belegt daher keine Singularität.
+
+Bei voneinander abhängigen Eingaben sind häufig nur bestimmte Kombinationen
+zulässig. Dafür kann `selectForDomain` einzelne zulässige Punkte prüfen.
+`selectForExtrapolation` erhält ausschließlich die ursprünglichen Beobachtungen
+und schätzt einen erweiterten Bereich. Die Auswahl kann ungültige Stellen übersehen.
+Alle drei Aufrufe lassen die Rangliste unverändert. Eine bestandene Prüfung sagt
+nichts über die Genauigkeit an neuen Messpunkten aus.
+[Vergleich mit der bisherigen Auswahl](research/guarded-formula-domains/README.md)
+
 ### Vorhersage und einfaches Gesetz am selben Messpunkt vergleichen
 
 Der Aufruf gibt den regulären Validierungsgewinner und die einfachere, auf beiden Validierungsgruppen verträgliche Hypothese zurück. Der reguläre Rang berücksichtigt den Vorhersagefehler und einen Komplexitätszuschlag. Die einfache Alternative muss den gepaarten Ein-Standardfehler-Vergleich bestehen. Außerdem darf ihr mittlerer quadratischer Fehler in jeder Gruppe höchstens doppelt so groß sein wie der des Erstplatzierten, abgesehen von Rundungstoleranzen. Die Grenze verhindert, dass ein einzelner großer Fehler den eigenen Vergleichsmaßstab beliebig aufweitet. Die statistischen Angaben in `coefficientComparisons()` bleiben davon unabhängig. [Kontrollversuche und Grenzen der Auswahl](research/parsimonious-selection/README.md) Beide Angaben beschreiben empirische Modelle. Eine exakte Gesetzesidentität erfordert einen separaten Nachweis.
@@ -288,6 +313,108 @@ Einheiten. Der Definitionsbereich muss auf sämtlichen Anpassungszeilen gültig 
 Die innere Summe verwendet einen einzelnen Vorwärtspfad mit dem konfigurierten Termbudget
 und Anpassungsziel. Ohne weitere Konfiguration gelten zehn Glieder und `1e-12`.
 [Messwerte auf unabhängigen Punkten und LLM-SRBench](research/scientific-equation-coverage.md)
+
+### Einzelne Messausreißer beim Fitten schwächer gewichten
+
+Bei vereinzelten Messfehlern kann die Suche zusätzliche robuste Kandidaten erzeugen.
+Bei bekannten Termen liefert ein direkter Fit auch das Gewicht jedes Messwerts in der ursprünglichen Reihenfolge.
+
+```java
+var options = EquationSearchOptions.standard().withRobustFitting();
+var search = RegelsucheDiscovery.discoverEquationsWithOptions(x, y, options);
+
+var t = ScientificFormula.input(0);
+var fit = RegelsucheDiscovery.fitRobustEquation(x, y, 0, List.of(t, t.multiply(t)));
+fit.ifPresent(r -> System.out.println(r.source() + " sigma=" + r.sigma()
+        + " first weight=" + r.weights()[0]));
+```
+
+Der direkte Fit ergänzt einen konstanten Term. Er braucht mindestens acht Beobachtungen
+und mindestens doppelt so viele Zeilen wie Koeffizienten. Bis zu 32 Terme sind möglich.
+Das dritte Argument gibt die Spalte der Zeitachse an. Mit `-1` verwendet der Fit allein
+die mediane absolute Abweichung (MAD). Bei einer geeigneten Achse prüft er ab 64 Messungen
+auch die FFT der Restfehler. `EXACT` bedeutet hier Restfehler in Rundungsgröße.
+Das Verfahren gewichtet Abweichungen oberhalb von 1,345 geschätzten Standardabweichungen
+schwächer und löst die gewichtete Ausgleichsrechnung bis zu 30-mal neu.
+
+Die freie Suche ergänzt pro variabler Achse Polynome bis Grad drei, gemeinsame lineare
+Modelle und paarweise Wechselwirkungen. Sie berücksichtigt bis zu acht variable Achsen.
+Bei aktivierter Signalanalyse passt sie auch Amplituden bei schon erkannten Frequenzen neu an.
+Für mehrspaltige Eingaben verwendet die Suche MAD. Beide Validierungsgruppen und die
+ursprünglichen Kandidaten bleiben erhalten.
+
+Ein echtes kurzes Ereignis kann ebenfalls ein kleines Gewicht erhalten. Die
+[Vergleichsversuche](research/robust-spectral-fitting/README.md) zeigen auch diesen Fehlerfall.
+
+### Kurze Signalereignisse von isolierten Messfehlern unterscheiden
+
+Wenn ein kurzer Ausschlag Teil des Signals sein kann, ergänzt die folgende Option
+die robuste Suche um Kandidaten mit bis zu zwei lokalen Termen. Die freie Suche
+verwendet dafür eine einzelne Zeitspalte ohne Gruppierung und polynomiale Grundverläufe
+bis Grad drei. Die ursprünglichen Kandidaten und beide Validierungsgruppen bleiben erhalten.
+
+```java
+var options = EquationSearchOptions.standard().withTransientFitting();
+var search = RegelsucheDiscovery.discoverEquationsWithOptions(x, y, options);
+
+var t = ScientificFormula.input(0);
+var terms = List.of(t, t.multiply(t));
+var fit = RegelsucheDiscovery.fitTransientEquation(x, y, 0, terms);
+fit.ifPresent(result -> {
+    System.out.println(result.events());
+    System.out.println(result.fit().model().expression());
+});
+```
+
+Der direkte Fit akzeptiert auch mehrere Eingabespalten. Das dritte Argument
+bezeichnet die Zeitspalte. Die übrigen Terme werden vorgegeben, ein konstanter Term
+kommt automatisch dazu. Bei doppelten Zeitstempeln, weniger als 24 Beobachtungen
+oder unzureichendem zeitlichem Zusammenhang bleibt es beim robusten Grundmodell,
+sofern dieses bestimmt werden kann. Die Ereignisse sind nach Zeitpunkt sortiert.
+Die Gewichte in `result.fit().weights()` folgen der ursprünglichen Reihenfolge der Messungen.
+
+Ein glatter Sensorfehler kann genauso aussehen wie ein kurzes Signal. Wenn zwei
+unabhängige Sensoren dieselben Ereignisse auf derselben Zeitachse sehen müssen,
+kann man nur übereinstimmende Ereignisse übernehmen.
+
+```java
+var reference = RegelsucheDiscovery.fitTransientEquation(otherX, otherY, 0, terms);
+var confirmed = reference.flatMap(other ->
+        RegelsucheDiscovery.fitConfirmedTransientEquation(x, y, 0, terms, other));
+```
+
+Abtastrate, Verstärkung und Polarität dürfen abweichen. Zeitursprung und Zeiteinheit
+müssen übereinstimmen. Fehlt der Ausschlag in der zweiten Messung oder kommt er
+dort verspätet an, kann die Prüfung einen echten Impuls verwerfen. Ein gemeinsamer
+Sensorfehler kann sie bestehen. [Messwerte und Grenzen](research/robust-transient-candidates/README.md)
+
+### Zeitversatz zwischen zwei Messkanälen bestimmen
+
+Wenn die Referenz Ereignisse regelmäßig früher oder später sieht, kalibriert man
+den Zeitversatz auf einem **separaten Messabschnitt** mit gemeinsamem Signal.
+Die vier eindimensionalen Arrays enthalten die Zeitstempel und Werte der beiden
+Sensoren. Beide Zeitachsen brauchen dieselbe Einheit und einen gemeinsamen
+Zeitbezug. Im Beispiel ist die Einheit Sekunden, der Suchbereich beträgt ±0,1 s.
+
+```java
+var lag = RegelsucheDiscovery.estimateSensorLag(
+        calibrationTime, calibrationY, otherCalibrationTime, otherCalibrationY, 0.1);
+var aligned = lag.flatMap(delay -> reference.flatMap(other ->
+        RegelsucheDiscovery.fitConfirmedTransientEquation(x, y, 0, terms, other, delay)));
+```
+
+Ein positives `delay.lag()` bedeutet, dass die Referenz später eintrifft.
+Nur beim Vergleich der Ereigniszeiten wird dieser Wert abgezogen.
+`correlation()` gibt die vorzeichenbehaftete Korrelation am Rasterpunkt an,
+`overlap()` die Zahl der dort verwendeten gültigen Rasterpaare. Eine umgekehrte
+Polarität ist zulässig. Die Messdaten, die Amplitude des Hauptkanals und die
+automatische Formelsuche bleiben unverändert.
+
+Bei unklarem Versatz bleibt `lag` leer. Das ist keine Schätzung von null.
+Ein periodisches Signal, zu wenig Überlappung oder ein Maximum an der Grenze
+können dafür ausreichen. Das Verfahren setzt einen konstanten Versatz voraus.
+Es trennt Laufzeit und Uhrenfehler nicht. Ein Fehler, der beide Sensoren trifft,
+kann wie ein echtes Ereignis aussehen. [Messreihen, Grenzen und Reproduktion](research/sensor-lag/README.md)
 
 ### Wachstum und periodische Komponenten untersuchen
 

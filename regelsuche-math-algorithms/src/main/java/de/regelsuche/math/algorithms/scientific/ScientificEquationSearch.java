@@ -128,6 +128,10 @@ public final class ScientificEquationSearch {
         }
         var structures = options.structures();
         addStructuralCandidates(fitX, fitY, structures, candidates);
+        var robust = structures.contains(EquationSearchOptions.Structure.ROBUST_FITTING)
+                ? RobustCandidates.fit(fitX, fitY, candidates,
+                        seriesIds == null && structures.contains(EquationSearchOptions.Structure.TRANSIENT_FITTING))
+                : List.<EquationModel>of();
         var validatedRational = new ArrayList<EquationModel>();
         BiConsumer<EquationModel, EquationModel> acceptRational = (free, fixed) -> {
             if (RationalCoordinateFit.compatible(free, fixed, x, y, folds[1])
@@ -140,6 +144,7 @@ public final class ScientificEquationSearch {
             candidates.addAll(ComposedCoordinateSearch.fit(fitX, fitY, CoordinateDictionary.Mode.JOINT, acceptRational));
         }
         addResidualCandidates(source, options, fitX, fitY, candidates);
+        candidates.addAll(robust);
         // Holdout decisions must not seed another round of hypothesis generation.
         candidates.addAll(validatedRational);
         var observed = new ArrayList<EquationModel>();

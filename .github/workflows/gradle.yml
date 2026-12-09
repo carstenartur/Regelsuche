@@ -69,6 +69,16 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Locate the managed Maven submission cache
+        id: maven-submission-cache
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository
+          # Match the managed reader's observed Java 21/Temurin namespace.
+          # Capture the POM hash before tests can create additional POM files.
+          key: ${{ runner.os }}-jdk21-temurin-maven-${{ hashFiles('**/pom.xml') }}
+          lookup-only: true
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with: { distribution: temurin, java-version: '25', verify-signature: true, cache: maven }
       - name: Check build contracts and live strategy references before expensive execution
@@ -76,6 +86,16 @@ jobs:
           mvn --batch-mode --no-transfer-progress -pl maven-build-contract,regelsuche-core -am
           '-Dtest=Maven*ContractTest,StrategyCodeReferencesTest'
           -Dsurefire.failIfNoSpecifiedTests=false test
+      - name: Validate the reactor POMs before sharing downloaded dependencies
+        id: maven-submission-validate
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.maven-submission-cache.outputs.cache-hit != 'true' }}
+        run: mvn --batch-mode --no-transfer-progress validate
+      - name: Publish the managed Maven submission cache from main
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.maven-submission-validate.outcome == 'success' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository
+          key: ${{ steps.maven-submission-cache.outputs.cache-primary-key }}
       - name: Retain fast contract reports
         if: ${{ always() && !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

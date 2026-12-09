@@ -116,6 +116,41 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - [`SilverboxStudyTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/SilverboxStudyTest.java#L20) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/SilverboxStudyTest.java | class SilverboxStudyTest { -->
 - [`OscillatorStudyTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/OscillatorStudyTest.java#L21) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/OscillatorStudyTest.java | class OscillatorStudyTest { -->
 
+## Messausreißer beim Anpassen von Formelkandidaten schwächer gewichten
+
+- **Hypothese.** Der spektrale Rauschpegel der Restfehler kann die Schwelle für eine robuste Gewichtung besser bestimmen als die mediane absolute Abweichung (MAD).
+- **Umsetzungsstand.** Die optionale Huber-Anpassung verwendet nur die Anpassungsdaten. Bei hinreichend dichtem Zeitraster und breitbandigem Spektrum schätzt sie die Streuung per FFT. Sonst verwendet sie MAD. Die unabhängigen Prüfgruppen behalten ihre bisherigen Fehlermaße.
+- **Befund.** Beide robusten Verfahren verbessern alle 72 Anpassungen mit starken Ausreißern und vorgegebenen Termen. Bei weißem Rauschen sinkt der mediane relative Fehler der Streuungsschätzung von 6,51 % auf 5,21 %. Die FFT verbessert die Vorhersage gegenüber MAD in 62 von 120 Anwendungen und verschlechtert sie in 58. [Prüfdaten und Reproduktion](robust-spectral-fitting/README.md)
+- **Folgerung.** Die robuste Anpassung bleibt wählbar. Bei einem echten kurzen Impuls verschlechtern sich alle 24 Anpassungen mit vorgegebenen Termen. Geringes Gewicht ist kein Nachweis eines Messfehlers.
+
+- [`RobustEquationFit.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RobustEquationFit.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RobustEquationFit.java | public final class RobustEquationFit { -->
+- [`SpectralNoise.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SpectralNoise.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SpectralNoise.java | public final class SpectralNoise { -->
+- [`RobustCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RobustCandidates.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RobustCandidates.java | final class RobustCandidates { -->
+- [`RobustEquationFitTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RobustEquationFitTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RobustEquationFitTest.java | class RobustEquationFitTest { -->
+
+## Kurze zusammenhängende Ausschläge als eigene Formelterme prüfen
+
+- **Hypothese.** Mehrere zeitlich benachbarte Abweichungen mit erkennbarem Anstieg und Abfall können auf einen fehlenden Term hinweisen. Dessen Aufnahme in die Formel kann den Ausschlag erhalten, während isolierte Störwerte weiterhin geringes Gewicht bekommen.
+- **Umsetzungsstand.** Die optionale Suche passt Gauß- und Lorentzprofile an die Restfehler einer robusten Grundformel an. Sie schätzt die Lage und Breite auf den Anpassungsdaten und passt alle linearen Koeffizienten anschließend gemeinsam an. Der direkte Fit kann zusätzlich eine zweite, synchronisierte Messreihe verlangen.
+- **Befund.** In einem [synthetischen Vergleich mit vorab festgelegten Fällen](robust-transient-candidates/README.md) sinkt der Fehler der freien Suche in 64 von 72 Impulsfällen, bleibt siebenmal gleich und steigt einmal. Bei den 72 Kontrollen bleibt er gleich. Ein glatter Sensorfehler mit demselben Verlauf wie ein echter Impuls verschlechtert alle 24 Fits mit vorgegebenen Basistermen.
+- **Folgerung.** Die Zusatzsuche ist für zeitlich aufgelöste Ereignisse vorgesehen. Eine zweite Messung hilft bei einseitigen Störungen, kann aber echte Ereignisse unterdrücken, wenn die Sensoren verschiedene Vorgänge sehen oder zeitlich versetzt messen.
+
+- [`TransientEquationFit.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/TransientEquationFit.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/TransientEquationFit.java | public final class TransientEquationFit { -->
+- [`TransientSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/TransientSearch.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/TransientSearch.java | final class TransientSearch { -->
+- [`TransientEquationFitTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/TransientEquationFitTest.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/TransientEquationFitTest.java | class TransientEquationFitTest { -->
+- [`TransientEquationDiscoveryTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/TransientEquationDiscoveryTest.java#L15) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/TransientEquationDiscoveryTest.java | class TransientEquationDiscoveryTest { -->
+
+## Kurze Ereignisse mit zeitversetzten Sensoren bestätigen
+
+- **Hypothese.** Ein vorab gemessener relativer Zeitversatz kann verhindern, dass die Bestätigung durch einen zweiten Sensor echte Impulse verwirft.
+- **Umsetzungsstand.** Die optionale Kalibrierung berechnet die normierte Kreuzkorrelation per FFT. Sie begrenzt den Einfluss von Spitzen und lässt mehrdeutige Zuordnungen offen. Bei mäßiger Korrelation müssen beide Fensterhälften den Versatz stützen. Nur der Vergleich der Ereigniszeiten verwendet die Korrektur.
+- **Befund.** In 120 synthetischen Fällen mit echtem verzögertem Impuls sank der Vorhersagefehler, in 60 Fällen mit gemeinsamem Sensorfehler stieg er. Auf sechs weiteren realen Aufnahmen mit zusätzlichen Störspitzen ergaben sich bei verschobenen Kopien 69 von 72 Treffern gegenüber 46 mit einfacher Korrelation. Bei unterschiedlichen Kanälen ohne Zusatzstörung waren es 45 gegenüber 68. [Versuchsaufbau und Ergebnisse](sensor-lag/README.md)
+- **Folgerung.** Nur mit separatem Kalibrierfenster und begründeter Annahme eines festen Versatzes anwenden. Gleichartige Störungen beider Sensoren bleiben von echten Impulsen ununterscheidbar.
+
+- [`SensorLag.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SensorLag.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SensorLag.java | public final class SensorLag { -->
+- [`SensorLagTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SensorLagTest.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SensorLagTest.java | class SensorLagTest { -->
+- [`SensorLagDiscoveryTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/SensorLagDiscoveryTest.java#L11) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/SensorLagDiscoveryTest.java | class SensorLagDiscoveryTest { -->
+
 ## Einfache Konstanten in gefundenen Formeln
 
 - **Hypothese.** Ein geschätzter Parameter nahe einem einfachen Bruch kann eine kürzere Gesetzesform ergeben, wenn die Messungen beide Varianten zulassen.
@@ -158,6 +193,17 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
 - [`RationalCoordinateFit.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RationalCoordinateFit.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RationalCoordinateFit.java | final class RationalCoordinateFit { -->
 
+## Den Definitionsbereich der gesamten Formel vor der Extrapolation prüfen
+
+- **Hypothese.** Stichproben können Polstellen oder schmale Bereiche mit ungültigen Wurzeln verfehlen. Ein größerer vermuteter Bereich kann zugleich korrekte Gesetze verwerfen.
+- **Umsetzungsstand.** `selectForBox` prüft typisierte Ausdrücke mit Intervallen einschließlich der Randpunkte und Zwischenwerte. Für unbekannte Einsatzgrenzen prüft `selectForExtrapolation` zusätzlich eine ganze beobachtete Spannweite. Der zusätzliche Bereich ist eine Annahme. Der Vergleich beider Validierungsfehler begrenzt den Austausch von Formeln.
+- **Befund.** Auf 704 bekannten Ziehungen sinkt die Zahl extremer Fehler mit dem in main verfügbaren Suchprofil von 39 auf 30 mit der halben und auf 29 mit der zusätzlichen ganzen Spannweite. Beide Bereichsprüfungen verlieren zwei der ursprünglich 126 Treffer. [Versuchsaufbau, Gegenbeispiele und Prüfdaten](guarded-formula-domains/README.md)
+- **Folgerung.** Wenn ein fachlich zulässiger Bereich bekannt ist, diesen direkt angeben. Die heuristische Wahl und die strenge Intervallprüfung bleiben getrennte Optionen.
+
+- [`FormulaDomain.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaDomain.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaDomain.java | final class FormulaDomain { -->
+- [`EquationSearchResult.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchResult.java#L48) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchResult.java | public Optional<RankedEquation> selectForBox(double[] lower, double[] upper, -->
+- [`GuardedDomainTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/GuardedDomainTest.java#L17) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/GuardedDomainTest.java | class GuardedDomainTest { -->
+
 ## Extreme Extrapolationsfehler vor der Modellwahl erkennen
 
 - **Hypothese.** Zusätzliche Eingaben aus einem erweiterten Trainingsbereich können erkennen lassen, wann eine gefundene Formel außerhalb der Messdaten instabil wird.
@@ -166,7 +212,7 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - **Historische Zusatzanalyse.** Auf den beiden bereits bekannten Panels erzielt die SDK-Auswahl dieselben Extremfallzahlen wie der Median-Ersatz (4/64 und 3/128). Gegenüber dem Median ist ihr skalierter RMSE achtmal kleiner, dreimal größer und 181-mal gleich. Auf dem vorab festgelegten frischen Panel wählt sie 64/64 dieselben Formeln wie die reguläre Auswahl. [Rohdaten, Reproduktion und Abgrenzung](erbench/stable-selection/historical.md)
 - **Folgerung.** Die Probe kann auf instabile Vorhersagen hinweisen. Sie übersieht zwei nichtendliche Fälle und einen Fehler von 2,76 × 10¹⁹⁹. Für eine automatische Auswahl wäre nachzuweisen, dass auch gültige, stark wachsende Gesetze erhalten bleiben.
 
-- [`ExtrapolationSelection.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ExtrapolationSelection.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ExtrapolationSelection.java | final class ExtrapolationSelection { -->
+- [`ExtrapolationSelection.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ExtrapolationSelection.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ExtrapolationSelection.java | final class ExtrapolationSelection { -->
 - [`audit.py`](erbench/extrapolation-stress/audit.py#L36) <!-- strategy-code: docs/research/erbench/extrapolation-stress/audit.py | def freeze(train, models, output): -->
 
 ## Exakte Polynomkoeffizienten aus Beobachtungen
@@ -1804,7 +1850,7 @@ Der [Replay-Vergleich](franel-binomial-powers.md#aufwand-der-zertifikatsprüfung
 - **Gemessene Auswertung.** Bei Breite 1.024 berechnet der bereits bewiesene Operator den vollständigen Zählwert mit acht Zeilen in 49,813 ms und mit neun Zeilen in 175,365 ms. Die direkte modulare Zählung mit Rekonstruktion derselben Ganzzahlen braucht 2.410,826 bzw. 3.935,344 ms. Bei neun Zeilen und Breite 32 gewinnt die direkte Rechnung. Alle Werte sind Mediane der CPU-Zeit einschließlich der jeweiligen Vorbereitung. [Versuchsaufbau und alle acht Fälle](../forschungsnotizen/verschobene-streifen/README.md)
 
 - [`IntegerPartitions.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/combinatorics/IntegerPartitions.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/combinatorics/IntegerPartitions.java | public static BigInteger countIntoOddParts(int total) { -->
-- [`RegelsucheDiscovery.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java#L48) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java | public static BigInteger minimumShiftedStripWidthRecurrenceOrder(int rows) { -->
+- [`RegelsucheDiscovery.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java#L52) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java | public static BigInteger minimumShiftedStripWidthRecurrenceOrder(int rows) { -->
 
 ## Folgen und Formelfamilien mit OEIS und DLMF vergleichen
 
