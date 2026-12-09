@@ -24,6 +24,7 @@ from equations import submission_expression
 from external import matrix
 from prepare import upstream
 from score import score, timeout
+from pack import correction_members, scoring_members
 
 
 def initialize(source):
@@ -51,7 +52,8 @@ def evaluate_draw(job):
     work, key, entry, fits, native_status = job
     x, y = matrix(work / "panel/scoring" / (key + ".bin"))
     _, train = matrix(work / "panel/train" / (key + ".bin"))
-    scale = max(np.longdouble("1e-12"), np.max(np.abs(train.astype(np.longdouble) - np.median(train))))
+    wide_train = train.astype(np.longdouble)
+    scale = max(np.longdouble("1e-12"), np.max(np.abs(wide_train - np.median(wide_train))))
     @lru_cache(maxsize=None)
     def normalize(raw):
         try:
@@ -61,6 +63,7 @@ def evaluate_draw(job):
     cache, results, candidates = {}, [], []
     for arm in ARMS:
         row = fits[arm]
+        scoring_row = {key: value for key, value in row.items() if key != "diagnostic"}
         if row["train_sha256"] != entry["train_sha256"]:
             raise ValueError("changed training/scoring association")
         symbolic = entry["expression"] is not None
@@ -68,17 +71,17 @@ def evaluate_draw(job):
         signature = (row["status"], converted)
         if symbolic:
             if signature not in cache:
-                cache[signature] = score(row, entry, x, y, recovery)
+                cache[signature] = score(scoring_row, entry, x, y, recovery)
             result = dict(cache[signature])
             result["export_extrapolation"] = result.pop("extrapolation")
         else:
-            result = dict(task=entry["task"], family=entry["family"], seed=entry["seed"], **row,
+            result = dict(task=entry["task"], family=entry["family"], seed=entry["seed"], **scoring_row,
                           recovery="", relation="not_applicable", diagnostic="", export_extrapolation="")
         # A shared symbolic assessment does not share ranks, complexity, cost or diagnostics of fitting.
         for field, value in row.items():
             if field not in ("expression", "status", "diagnostic"):
                 result[field] = value
-        result.update(fit_status=row["status"], symbolic_applicable=int(symbolic),
+        result.update(fit_status=row["status"], fit_diagnostic=row.get("diagnostic", ""), symbolic_applicable=int(symbolic),
                       chosen_rank=int(row["selected_rank"] or 0), java_complexity=int(row["complexity"] or 0),
                       fitted_parameters=int(row["parameters"] or 0), native_status="unavailable",
                       numerical=0, nonfinite="", extreme="", scaled_rmse="", invalid_points="", external_rows=len(y))
@@ -203,6 +206,8 @@ def main():
     parser.add_argument("--workers", type=int, default=4)
     args = parser.parse_args()
     plan, ids, fits = verify(args.work)
+    correction_members(args.work, evaluator=Path(__file__))
+    scoring_members(args.work)
     native_hashes = json.loads((args.work / "native-frozen.json").read_text())
     for name, digest in native_hashes.items():
         if sha(args.work / name) != digest: raise ValueError("native evidence changed")
@@ -228,6 +233,7 @@ def main():
     summary = summarize(args.work, plan, rows)
     write_json(args.work / "summary.json", summary)
     verify(args.work)
+    scoring_members(args.work)
     print(json.dumps({"panel": plan["panel"], "draws": len(ids),
                       "numerical": {arm: summary["arms"][arm]["numerical"] for arm in ARMS}}))
 

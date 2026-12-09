@@ -40,6 +40,11 @@ public final class AdaptiveErbenchStudy {
     private record Data(double[][] x, double[] y) {}
     private record Archived(int rank, String family, String expression, boolean selected, int complexity,
                             int parameters, String fingerprint, String nativeStatus, String tree) {}
+    private record Reconstructed(ToDoubleFunction<double[]> function, String source) {}
+    private record FrozenPortfolios(Map<String, List<Archived>> archives,
+                                    Map<String, List<ToDoubleFunction<double[]>>> predictors,
+                                    Map<String, List<String>> sources) {}
+    private record NativePrediction(double[] values, boolean strict, int nonfinite, double rmse) {}
 
     private AdaptiveErbenchStudy() {}
 
@@ -147,6 +152,14 @@ public final class AdaptiveErbenchStudy {
     private static Map<String, Object> nativePredictions(Path work, String id) throws IOException {
         if (!id.matches("[0-9a-f]{24}")) throw new IllegalArgumentException("invalid anonymous ID");
         Data train = matrix(work.resolve("panel/train/" + id + ".bin"));
+        var frozen = reconstructPortfolios(work, id, train);
+        // Opening external observations is deliberately after all reconstruction and all baseline fits.
+        Data external = matrix(work.resolve("panel/scoring/" + id + ".bin"));
+        double scale = responseScale(train.y());
+        return writeNativePredictions(work, id, frozen, external, scale);
+    }
+
+    private static FrozenPortfolios reconstructPortfolios(Path work, String id, Data train) throws IOException {
         var archives = new LinkedHashMap<String, List<Archived>>();
         var predictors = new LinkedHashMap<String, List<ToDoubleFunction<double[]>>>();
         var sources = new LinkedHashMap<String, List<String>>();
@@ -160,44 +173,54 @@ public final class AdaptiveErbenchStudy {
             var functions = new ArrayList<ToDoubleFunction<double[]>>();
             var origins = new ArrayList<String>();
             for (var row : rows) {
-                ToDoubleFunction<double[]> function = null;
-                String origin = "unavailable";
-                if (row.nativeStatus().equals("portable")) {
-                    function = ScientificFormula.fromPortableTree(TREES.decodeExpression(row.tree()), train.x()[0].length);
-                    if (!fingerprint(function, train.x()).equals(row.fingerprint())) {
-                        throw new IllegalArgumentException("frozen portable tree changed its training predictions");
-                    }
-                    origin = "portable";
-                } else {
-                    String baseline = arm.equals("joint") ? "joint" : "shared";
-                    var candidates = baselineCache.computeIfAbsent(baseline, unused -> {
-                        var result = RegelsucheDiscovery.discoverEquationsWithOptions(train.x(), train.y(), options(baseline));
-                        var map = new HashMap<String, EquationModel>();
-                        for (var candidate : result.ranked()) {
-                            var model = candidate.model();
-                            map.put(signature(model.family(), expression(model), model.complexity(), model.fittedParameterCount(),
-                                    fingerprint(model::predict, train.x())), model);
-                        }
-                        return map;
-                    });
-                    var matching = candidates.get(signature(row.family(), row.expression(), row.complexity(), row.parameters(), row.fingerprint()));
-                    if (matching != null) {
-                        function = matching::predict;
-                        origin = "opaque_baseline_replay";
-                    }
-                }
-                functions.add(function);
-                origins.add(origin);
+                var reconstructed = reconstructPredictor(arm, row, train, baselineCache);
+                functions.add(reconstructed.function());
+                origins.add(reconstructed.source());
             }
             predictors.put(arm, functions);
             sources.put(arm, origins);
         }
-        // Opening external observations is deliberately after all reconstruction and all baseline fits.
-        Data external = matrix(work.resolve("panel/scoring/" + id + ".bin"));
-        double scale = responseScale(train.y());
+        return new FrozenPortfolios(archives, predictors, sources);
+    }
+
+    private static Reconstructed reconstructPredictor(String arm, Archived row, Data train,
+                                                      Map<String, Map<String, EquationModel>> baselineCache) {
+        ToDoubleFunction<double[]> function = null;
+        String origin = "unavailable";
+        if (row.nativeStatus().equals("portable")) {
+            function = ScientificFormula.fromPortableTree(TREES.decodeExpression(row.tree()), train.x()[0].length);
+            if (!fingerprint(function, train.x()).equals(row.fingerprint())) {
+                throw new IllegalArgumentException("frozen portable tree changed its training predictions");
+            }
+            origin = "portable";
+        } else {
+            String baseline = arm.equals("joint") ? "joint" : "shared";
+            var candidates = baselineCache.computeIfAbsent(baseline, unused -> baselineCandidates(train, baseline));
+            var matching = candidates.get(signature(row.family(), row.expression(), row.complexity(), row.parameters(), row.fingerprint()));
+            if (matching != null) {
+                function = matching::predict;
+                origin = "opaque_baseline_replay";
+            }
+        }
+        return new Reconstructed(function, origin);
+    }
+
+    private static Map<String, EquationModel> baselineCandidates(Data train, String baseline) {
+        var result = RegelsucheDiscovery.discoverEquationsWithOptions(train.x(), train.y(), options(baseline));
+        var map = new HashMap<String, EquationModel>();
+        for (var candidate : result.ranked()) {
+            var model = candidate.model();
+            map.put(signature(model.family(), expression(model), model.complexity(), model.fittedParameterCount(),
+                    fingerprint(model::predict, train.x())), model);
+        }
+        return map;
+    }
+
+    private static Map<String, Object> writeNativePredictions(Path work, String id, FrozenPortfolios frozen,
+                                                            Data external, double scale) throws IOException {
         int unavailable = 0, selectedUnavailable = 0;
-        for (String arm : archives.keySet()) {
-            var rows = archives.get(arm);
+        for (String arm : frozen.archives().keySet()) {
+            var rows = frozen.archives().get(arm);
             Path output = work.resolve("native/" + arm);
             Files.createDirectories(output);
             double[] chosen = new double[external.y().length];
@@ -207,40 +230,17 @@ public final class AdaptiveErbenchStudy {
                 summary.write("rank\tstatus\tstrict\tnonfinite\tscaled_rmse\tsource\n");
                 for (int i = 0; i < rows.size(); i++) {
                     var row = rows.get(i);
-                    var predictor = predictors.get(arm).get(i);
-                    double[] values = new double[external.y().length];
-                    boolean strict = predictor != null;
-                    int nonfinite = 0;
-                    double errorScale = 0, sumSquares = 1;
-                    for (int j = 0; j < values.length; j++) {
-                        double value = Double.NaN;
-                        if (predictor != null) {
-                            try { value = predictor.applyAsDouble(external.x()[j]); }
-                            catch (ArithmeticException invalid) { value = Double.NaN; }
-                        }
-                        values[j] = value;
-                        if (!Double.isFinite(value)) { nonfinite++; strict = false; continue; }
-                        double difference = value - external.y()[j];
-                        strict &= Math.abs(difference) <= 1e-8 + 1e-6 * Math.abs(external.y()[j]);
-                        double residual = Math.abs(Double.isFinite(difference) ? difference / scale
-                                : value / scale - external.y()[j] / scale);
-                        if (residual != 0) {
-                            if (errorScale < residual) {
-                                sumSquares = 1 + sumSquares * Math.pow(errorScale / residual, 2);
-                                errorScale = residual;
-                            } else sumSquares += Math.pow(residual / errorScale, 2);
-                        }
-                    }
-                    double rmse = nonfinite == 0 ? errorScale * Math.sqrt(sumSquares / values.length) : Double.POSITIVE_INFINITY;
-                    if (!Double.isFinite(rmse)) rmse = Double.POSITIVE_INFINITY;
+                    var predictor = frozen.predictors().get(arm).get(i);
+                    var prediction = predictNative(predictor, external, scale);
                     if (predictor == null) unavailable++;
                     if (row.selected()) {
-                        chosen = values;
+                        chosen = prediction.values();
                         hasChoice = true;
                         if (predictor == null) selectedUnavailable++;
                     }
                     summary.write(String.join("\t", Integer.toString(row.rank()), predictor == null ? "unavailable" : "ok",
-                            strict ? "1" : "0", Integer.toString(nonfinite), Double.toString(rmse), sources.get(arm).get(i)) + "\n");
+                            prediction.strict() ? "1" : "0", Integer.toString(prediction.nonfinite()), Double.toString(prediction.rmse()),
+                            frozen.sources().get(arm).get(i)) + "\n");
                 }
             }
             try (var values = new DataOutputStream(Files.newOutputStream(output.resolve(id + ".selected.bin"), StandardOpenOption.CREATE_NEW))) {
@@ -250,7 +250,36 @@ public final class AdaptiveErbenchStudy {
             if (!hasChoice && !rows.isEmpty()) throw new IllegalArgumentException("frozen portfolio lacks a selected candidate");
         }
         return Map.of("status", "ok", "id", id, "unavailable_candidates", unavailable,
-                "unavailable_selected", selectedUnavailable, "arms", archives.size());
+                "unavailable_selected", selectedUnavailable, "arms", frozen.archives().size());
+    }
+
+    private static NativePrediction predictNative(ToDoubleFunction<double[]> predictor, Data external, double scale) {
+        double[] values = new double[external.y().length];
+        boolean strict = predictor != null;
+        int nonfinite = 0;
+        double errorScale = 0, sumSquares = 1;
+        for (int j = 0; j < values.length; j++) {
+            double value = Double.NaN;
+            if (predictor != null) {
+                try { value = predictor.applyAsDouble(external.x()[j]); }
+                catch (ArithmeticException invalid) { value = Double.NaN; }
+            }
+            values[j] = value;
+            if (!Double.isFinite(value)) { nonfinite++; strict = false; continue; }
+            double difference = value - external.y()[j];
+            strict &= Math.abs(difference) <= 1e-8 + 1e-6 * Math.abs(external.y()[j]);
+            double residual = Math.abs(Double.isFinite(difference) ? difference / scale
+                    : value / scale - external.y()[j] / scale);
+            if (residual != 0) {
+                if (errorScale < residual) {
+                    sumSquares = 1 + sumSquares * Math.pow(errorScale / residual, 2);
+                    errorScale = residual;
+                } else sumSquares += Math.pow(residual / errorScale, 2);
+            }
+        }
+        double rmse = nonfinite == 0 ? errorScale * Math.sqrt(sumSquares / values.length) : Double.POSITIVE_INFINITY;
+        if (!Double.isFinite(rmse)) rmse = Double.POSITIVE_INFINITY;
+        return new NativePrediction(values, strict, nonfinite, rmse);
     }
 
     private static List<Archived> archive(Path file) throws IOException {

@@ -114,6 +114,12 @@ final class MultiCoordinateSearch {
         if (axes == null || control.stopped()) return List.of();
         var coordinates = coordinates(axes, cap, probes, control, trace);
         var shortlist = screen(coordinates, response, level, control, trace);
+        return refinePairs(shortlist, x, y, normalized, scale, level, control, trace);
+    }
+
+    private static List<EquationModel> refinePairs(List<Pair> shortlist, double[][] x, double[] y,
+                                                   double[] normalized, double scale, int level,
+                                                   SearchControl control, SearchDiagnostics.Recorder trace) {
         var models = new LinkedHashMap<String, EquationModel>();
         for (var pair : shortlist) {
             if (!control.tryRefit()) break;
@@ -153,6 +159,39 @@ final class MultiCoordinateSearch {
      */
     private static int[] axisPriority(double[][] x, double[] y, SearchControl control, SearchDiagnostics.Recorder trace) {
         int width = x[0].length;
+        var order = canonicalAxisOrder(x, control);
+        if (order == null) return null;
+        int count = Math.min(96, x.length);
+        int terms = 2 * width + width * (width - 1) / 2;
+        // Do not rank inputs by an underdetermined pilot. The broad, canonical grammar remains
+        // available, including at the minimum of 36 observations and maximum of eight inputs.
+        if (count < 2 * (terms + 1)) {
+            return Arrays.stream(order).mapToInt(Integer::intValue).toArray();
+        }
+        // A stage may be omitted when its complete priority pass no longer fits the shared budget.
+        // Changing to a different ordering here would invalidate the 32/96 prefix bookkeeping.
+        if (!control.canStartRefits(width + 1)) return null;
+        var axisValues = new double[width][count];
+        var response = new double[count];
+        for (int i = 0; i < count; i++) response[i] = y[i * (y.length - 1) / (count - 1)];
+        fillPilotAxisValues(x, order, axisValues, count);
+        var columns = pilotColumns(axisValues, order, count);
+        double baseline = pilotError(columns, response, control, trace);
+        var importance = new double[width];
+        if (Double.isFinite(baseline)) for (int axis : order) {
+            if (control.stopped()) break;
+            var remaining = columns.stream().filter(column -> !column.uses(axis)).toList();
+            double error = pilotError(remaining, response, control, trace);
+            if (Double.isFinite(error)) importance[axis] = Math.max(0, error - baseline);
+        }
+        // Stable ties retain the canonical input-only order; all numerical operations above also
+        // use that order, so a column permutation gives the same floating-point priorities.
+        Arrays.sort(order, (a, b) -> Double.compare(importance[b], importance[a]));
+        return Arrays.stream(order).mapToInt(Integer::intValue).toArray();
+    }
+
+    private static Integer[] canonicalAxisOrder(double[][] x, SearchControl control) {
+        int width = x[0].length;
         var sorted = new double[width][x.length];
         var order = new Integer[width];
         for (int j = 0; j < width; j++) {
@@ -174,25 +213,19 @@ final class MultiCoordinateSearch {
             }
             return 0;
         });
-        int count = Math.min(96, x.length);
-        int terms = 2 * width + width * (width - 1) / 2;
-        // Do not rank inputs by an underdetermined pilot. The broad, canonical grammar remains
-        // available, including at the minimum of 36 observations and maximum of eight inputs.
-        if (count < 2 * (terms + 1)) {
-            return Arrays.stream(order).mapToInt(Integer::intValue).toArray();
-        }
-        // A stage may be omitted when its complete priority pass no longer fits the shared budget.
-        // Changing to a different ordering here would invalidate the 32/96 prefix bookkeeping.
-        if (!control.canStartRefits(width + 1)) return null;
-        var axisValues = new double[width][count];
-        var response = new double[count];
-        for (int i = 0; i < count; i++) response[i] = y[i * (y.length - 1) / (count - 1)];
+        return order;
+    }
+
+    private static void fillPilotAxisValues(double[][] x, Integer[] order, double[][] axisValues, int count) {
         for (int axis : order) {
             double magnitude = 0;
             for (var row : x) magnitude = Math.max(magnitude, Math.abs(row[axis]));
             if (magnitude == 0) continue;
             for (int i = 0; i < count; i++) axisValues[axis][i] = x[i * (x.length - 1) / (count - 1)][axis] / magnitude;
         }
+    }
+
+    private static List<PilotColumn> pilotColumns(double[][] axisValues, Integer[] order, int count) {
         var columns = new ArrayList<PilotColumn>();
         for (int axis : order) {
             columns.add(new PilotColumn(axisValues[axis], axis, axis));
@@ -200,23 +233,12 @@ final class MultiCoordinateSearch {
             for (int i = 0; i < count; i++) square[i] = axisValues[axis][i] * axisValues[axis][i];
             columns.add(new PilotColumn(square, axis, axis));
         }
-        for (int j = 1; j < width; j++) for (int i = 0; i < j; i++) {
+        for (int j = 1; j < order.length; j++) for (int i = 0; i < j; i++) {
             var product = new double[count];
             for (int row = 0; row < count; row++) product[row] = axisValues[order[i]][row] * axisValues[order[j]][row];
             columns.add(new PilotColumn(product, order[i], order[j]));
         }
-        double baseline = pilotError(columns, response, control, trace);
-        var importance = new double[width];
-        if (Double.isFinite(baseline)) for (int axis : order) {
-            if (control.stopped()) break;
-            var remaining = columns.stream().filter(column -> !column.uses(axis)).toList();
-            double error = pilotError(remaining, response, control, trace);
-            if (Double.isFinite(error)) importance[axis] = Math.max(0, error - baseline);
-        }
-        // Stable ties retain the canonical input-only order; all numerical operations above also
-        // use that order, so a column permutation gives the same floating-point priorities.
-        Arrays.sort(order, (a, b) -> Double.compare(importance[b], importance[a]));
-        return Arrays.stream(order).mapToInt(Integer::intValue).toArray();
+        return columns;
     }
 
     private static double pilotError(List<PilotColumn> columns, double[] y,
@@ -233,39 +255,7 @@ final class MultiCoordinateSearch {
     private static List<Coordinate> coordinates(int[] axes, int cap, double[][] probes,
                                                 SearchControl control, SearchDiagnostics.Recorder trace) {
         int width = axes.length;
-        var primitive = new ArrayList<ScientificFormula>();
-        var arithmetic = new ArrayList<ScientificFormula>();
-        var composed = new ArrayList<ScientificFormula>();
-        var nested = new ArrayList<ScientificFormula>();
-        for (int axis : axes) primitive.add(input(axis));
-        for (var link : LINKS) for (int axis : axes) primitive.add(input(axis).unary(link));
-        for (int axis : axes) primitive.add(input(axis).multiply(input(axis)));
-        // The small operator grammar is independent of targets, task names and reference formulas.
-        // Its ordering may depend on the fitting-only priority, while this first round reserves
-        // a proposal for every pair and distributes both arithmetic and unary operator groups.
-        var broadPairs = new ArrayList<AxisPair>();
-        var seenPairs = new HashSet<AxisPair>();
-        for (int distance = 1; distance < width; distance++) for (int i = 0; i < width; i++) {
-            int j = (i + distance) % width;
-            var pair = new AxisPair(Math.min(i, j), Math.max(i, j));
-            if (seenPairs.add(pair)) broadPairs.add(pair);
-        }
-        for (int i = 0; i < broadPairs.size(); i++) {
-            var pair = broadPairs.get(i);
-            var terms = arithmetic(input(axes[pair.left()]), input(axes[pair.right()]));
-            var term = terms.get((i / LINKS.size()) % terms.size());
-            composed.add(term.unary(LINKS.get(i % LINKS.size())));
-        }
-        for (int j = 1; j < width; j++) {
-            for (int i = 0; i < j; i++) {
-                arithmetic.addAll(arithmetic(input(axes[i]), input(axes[j])));
-            }
-        }
-        for (var term : arithmetic) for (var link : LINKS) composed.add(term.unary(link));
-        for (var inner : LINKS) for (var outer : LINKS) {
-            for (int axis : axes) nested.add(input(axis).unary(inner).unary(outer));
-        }
-        var streams = List.of(primitive, arithmetic, composed, nested);
+        var streams = coordinateStreams(axes);
         int[] offsets = new int[streams.size()];
         int[] schedule = {0, 2, 2, 1, 2, 2, 3, 2, 2};
         Set<Expr> seen = new HashSet<>();
@@ -282,25 +272,75 @@ final class MultiCoordinateSearch {
                 if (!seen.add(formula.tree())) continue;
                 proposed++;
                 trace.proposed();
-                var values = CoordinateDictionary.values(formula, probes);
-                if (values == null) {
-                    trace.nonfiniteRejected();
-                } else if (!CoordinateDictionary.unitDirection(values.clone())) {
-                    trace.screenRejected();
-                } else {
-                    ScientificFormula.Op link = null;
-                    ScientificFormula argument = null;
-                    if (formula.tree() instanceof FunctionExpr f && f.arguments().size() == 1
-                            && LINKS.contains(ScientificFormula.operation(f))) {
-                        link = ScientificFormula.operation(f);
-                        argument = ScientificFormula.fromPortableTree(f.argument(), width);
-                    }
-                    result.add(new Coordinate(formula, argument, link, values, proposed - 1));
-                }
+                var coordinate = probeCoordinate(formula, probes, width, proposed - 1, trace);
+                if (coordinate != null) result.add(coordinate);
                 if (proposed == cap || control.stopped()) break;
             }
         }
         return result;
+    }
+
+    private static List<List<ScientificFormula>> coordinateStreams(int[] axes) {
+        int width = axes.length;
+        var primitive = new ArrayList<ScientificFormula>();
+        var arithmetic = new ArrayList<ScientificFormula>();
+        var composed = new ArrayList<ScientificFormula>();
+        var nested = new ArrayList<ScientificFormula>();
+        for (int axis : axes) primitive.add(input(axis));
+        for (var link : LINKS) for (int axis : axes) primitive.add(input(axis).unary(link));
+        for (int axis : axes) primitive.add(input(axis).multiply(input(axis)));
+        // The small operator grammar is independent of targets, task names and reference formulas.
+        // Its ordering may depend on the fitting-only priority, while this first round reserves
+        // a proposal for every pair and distributes both arithmetic and unary operator groups.
+        var broadPairs = broadAxisPairs(width);
+        for (int i = 0; i < broadPairs.size(); i++) {
+            var pair = broadPairs.get(i);
+            var terms = arithmetic(input(axes[pair.left()]), input(axes[pair.right()]));
+            var term = terms.get((i / LINKS.size()) % terms.size());
+            composed.add(term.unary(LINKS.get(i % LINKS.size())));
+        }
+        for (int j = 1; j < width; j++) {
+            for (int i = 0; i < j; i++) {
+                arithmetic.addAll(arithmetic(input(axes[i]), input(axes[j])));
+            }
+        }
+        for (var term : arithmetic) for (var link : LINKS) composed.add(term.unary(link));
+        for (var inner : LINKS) for (var outer : LINKS) {
+            for (int axis : axes) nested.add(input(axis).unary(inner).unary(outer));
+        }
+        return List.of(primitive, arithmetic, composed, nested);
+    }
+
+    private static List<AxisPair> broadAxisPairs(int width) {
+        var broadPairs = new ArrayList<AxisPair>();
+        var seenPairs = new HashSet<AxisPair>();
+        for (int distance = 1; distance < width; distance++) for (int i = 0; i < width; i++) {
+            int j = (i + distance) % width;
+            var pair = new AxisPair(Math.min(i, j), Math.max(i, j));
+            if (seenPairs.add(pair)) broadPairs.add(pair);
+        }
+        return broadPairs;
+    }
+
+    private static Coordinate probeCoordinate(ScientificFormula formula, double[][] probes, int width, int ordinal,
+                                               SearchDiagnostics.Recorder trace) {
+        var values = CoordinateDictionary.values(formula, probes);
+        if (values == null) {
+            trace.nonfiniteRejected();
+            return null;
+        }
+        if (!CoordinateDictionary.unitDirection(values.clone())) {
+            trace.screenRejected();
+            return null;
+        }
+        ScientificFormula.Op link = null;
+        ScientificFormula argument = null;
+        if (formula.tree() instanceof FunctionExpr f && f.arguments().size() == 1
+                && LINKS.contains(ScientificFormula.operation(f))) {
+            link = ScientificFormula.operation(f);
+            argument = ScientificFormula.fromPortableTree(f.argument(), width);
+        }
+        return new Coordinate(formula, argument, link, values, ordinal);
     }
 
     private static List<ScientificFormula> arithmetic(ScientificFormula a, ScientificFormula b) {
@@ -314,48 +354,71 @@ final class MultiCoordinateSearch {
         var plain = new ArrayList<Pair>();
         var rational = new ArrayList<Pair>();
         var diverse = new LinkedHashMap<String, Pair>();
+        var shortlist = new PairShortlist(limit, plain, rational, diverse);
         int eligible = 0;
         for (int j = 1; j < coordinates.size() && !control.stopped(); j++) {
             for (int i = 0; i < j && !control.stopped(); i++) {
-                var a = coordinates.get(i);
-                var b = coordinates.get(j);
-                // Earlier levels have already had their chance to shortlist this pair and start.
-                // Later levels reserve their full fits for a newly admitted grammar coordinate.
-                int previousCap = level == 0 ? 0 : level == 1 ? 32 : 96;
-                if (Math.max(a.ordinal(), b.ordinal()) < previousCap) continue;
-                double[][] columns = terms(a.probeValues(), b.probeValues());
-                if (columns == null) {
-                    trace.proposed();
-                    trace.nonfiniteRejected();
-                    continue;
-                }
-                for (boolean quotient : new boolean[]{false, true}) {
-                    if (control.stopped()) break;
-                    trace.proposed();
-                    var fit = SeparableCoordinateFit.profileColumns(columns, y, quotient);
-                    if (fit == null || !usesBoth(fit.slopes())) {
-                        trace.screenRejected();
-                        continue;
-                    }
-                    eligible++;
-                    var pair = new Pair(a, b, i, j, fit.sse(), quotient);
-                    var previous = diverse.get(pair.kind());
-                    if (previous == null || ORDER.compare(pair, previous) < 0) diverse.put(pair.kind(), pair);
-                    var best = quotient ? rational : plain;
-                    int position = 0;
-                    while (position < best.size() && ORDER.compare(best.get(position), pair) <= 0) position++;
-                    if (position < limit) {
-                        best.add(position, pair);
-                        if (best.size() > limit) best.removeLast();
-                    }
-                }
+                eligible += screenPair(coordinates, i, j, y, level, shortlist, control, trace);
             }
         }
+        var result = rankedPairs(shortlist, level);
+        for (int i = result.size(); i < eligible; i++) trace.screenRejected();
+        return result;
+    }
+
+    private static int screenPair(List<Coordinate> coordinates, int i, int j, double[] y, int level,
+                                  PairShortlist shortlist, SearchControl control, SearchDiagnostics.Recorder trace) {
+        var a = coordinates.get(i);
+        var b = coordinates.get(j);
+        // Earlier levels have already had their chance to shortlist this pair and start.
+        // Later levels reserve their full fits for a newly admitted grammar coordinate.
+        int previousCap = level == 0 ? 0 : level == 1 ? 32 : 96;
+        if (Math.max(a.ordinal(), b.ordinal()) < previousCap) return 0;
+        double[][] columns = terms(a.probeValues(), b.probeValues());
+        if (columns == null) {
+            trace.proposed();
+            trace.nonfiniteRejected();
+            return 0;
+        }
+        int eligible = 0;
+        for (boolean quotient : new boolean[]{false, true}) {
+            if (control.stopped()) break;
+            trace.proposed();
+            var fit = SeparableCoordinateFit.profileColumns(columns, y, quotient);
+            if (fit == null || !usesBoth(fit.slopes())) {
+                trace.screenRejected();
+                continue;
+            }
+            eligible++;
+            var pair = new Pair(a, b, i, j, fit.sse(), quotient);
+            retainPair(shortlist, pair);
+        }
+        return eligible;
+    }
+
+    private record PairShortlist(int limit, List<Pair> plain, List<Pair> rational, LinkedHashMap<String, Pair> diverse) {}
+
+    private static void retainPair(PairShortlist shortlist, Pair pair) {
+        var diverse = shortlist.diverse();
+        var previous = diverse.get(pair.kind());
+        if (previous == null || ORDER.compare(pair, previous) < 0) diverse.put(pair.kind(), pair);
+        var best = pair.quotient() ? shortlist.rational() : shortlist.plain();
+        int position = 0;
+        while (position < best.size() && ORDER.compare(best.get(position), pair) <= 0) position++;
+        if (position < shortlist.limit()) {
+            best.add(position, pair);
+            if (best.size() > shortlist.limit()) best.removeLast();
+        }
+    }
+
+    private static List<Pair> rankedPairs(PairShortlist shortlist, int level) {
+        var plain = shortlist.plain();
+        var rational = shortlist.rational();
         // Reserve additional starts for distinct operator pairs, even if neither coordinate has a
         // high marginal correlation. This is a fixed quota, not an outcome-dependent budget increase.
         for (var best : List.of(plain, rational)) {
             boolean quotient = best == rational;
-            var remaining = diverse.values().stream().filter(p -> p.quotient() == quotient && !best.contains(p))
+            var remaining = shortlist.diverse().values().stream().filter(p -> p.quotient() == quotient && !best.contains(p))
                     .sorted(ORDER).limit(2 + level).toList();
             best.addAll(remaining);
         }
@@ -365,7 +428,6 @@ final class MultiCoordinateSearch {
             if (i < plain.size()) result.add(plain.get(i));
             if (i < rational.size()) result.add(rational.get(i));
         }
-        for (int i = result.size(); i < eligible; i++) trace.screenRejected();
         return result;
     }
 
