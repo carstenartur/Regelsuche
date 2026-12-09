@@ -73,6 +73,9 @@ final class CenteredLeastSquares {
             upper[k][pivotColumn] = Math.sqrt(largest);
             divide(q, upper[k][pivotColumn]);
             projected[k] = dot(q, response);
+            // In an uncentered full design, even the constant is an explicit column. Deflate the
+            // response with the design so its large offset cannot leak back into near-dependent terms.
+            if (fullRank && !withIntercept) subtractProjection(response, q, projected[k]);
             for (int j = k + 1; j < count; j++) {
                 double[] v = columns[order[j]];
                 double projection = dot(q, v);

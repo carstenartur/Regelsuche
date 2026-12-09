@@ -432,6 +432,39 @@ class NativeReplaySelectionBrowserTest {
         assertTrue(page.locator("#candidateGraphEvidence").textContent().contains(candidate.stateId()));
     }
 
+    @Test void nativeGraphGuardAndOccurrenceUseOneBoundStepWithoutSubstitution() {
+        var candidate = multiStep(run);
+        int first = candidate.generationSequences().getFirst();
+        int lastEdge = edge(run, candidate, candidate.generationSequences().getLast()).sequence();
+        open("/", run, candidate, "&generation=" + first);
+        assertEquals(Boolean.TRUE, page.evaluate("""
+            async ({digest, candidate, first, lastEdge}) => {
+                const response = await fetch('/api/discovery-runs/' + digest + '/dossier');
+                if (!response.ok) throw new Error('Dossier HTTP ' + response.status);
+                const artifact = window.RegelsucheRunWorkspace.parseExactJson(await response.text());
+                const api = window.RegelsucheCandidateDossierState;
+                const earlier = api.selection(artifact, candidate, '', String(first));
+                const legacy = api.selection(artifact, candidate, String(lastEdge));
+                const current = api.selection(artifact, candidate);
+                if (earlier.reviewStep !== earlier.selectedReplay
+                        || earlier.reviewStep.generation.sequence !== first
+                        || api.occurrenceSelection(earlier).edge !== earlier.reviewStep.edge.sequence
+                        || legacy.reviewStep.edge !== legacy.selectedEdge
+                        || current.reviewStep.edge.sequence !== lastEdge
+                        || earlier.reviewStep.sourceState.stateId !== earlier.reviewStep.edge.fromStateId) return false;
+                const forged = structuredClone(artifact);
+                forged.content.transitions.push({...legacy.selectedEdge, sequence: 999999,
+                    fromStateId: artifact.content.states[0].stateId});
+                try {
+                    api.selection(forged, candidate, '999999');
+                    return false;
+                } catch (error) {
+                    return error.message.includes('Replay-Pfad');
+                }
+            }
+            """, Map.of("digest", digest(run), "candidate", candidate.stateId(), "first", first, "lastEdge", lastEdge)));
+    }
+
     @ParameterizedTest @ValueSource(booleans = {false, true})
     void lateHistoricalDossierSuccessOrErrorCannotReplaceNewerRunStepOrFocus(boolean failed) throws Exception {
         var later = retain("(y + 0) * (y + 0)");
