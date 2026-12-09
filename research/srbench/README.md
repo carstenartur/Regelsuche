@@ -1,27 +1,276 @@
 # Regelsuche in CAVA SRBench
 
-The two directories `algorithms/regelsuche` and `experiment/methods/regelsuche` follow [the upstream contribution guide](https://github.com/cavalab/srbench/blob/1a15b21e78b2b2ae45e5c45679f53d00452e4b16/CONTRIBUTING.md). Copy them into an SRBench checkout under the corresponding directories. The installer fetches the Java SDK at commit `baea77640bc16cffa9809b93668ac769f0098efa`, builds it with Maven and installs its runtime JARs and expression reader into the active environment. The estimator returns the validated equation from the SDK and evaluates the submitted formula in its original units. The reported expression uses the original feature names.
+Der Adapter übergibt eine anonyme Trainingsmatrix an das Java-25-SDK.
+Die Python-Seite prüft, ob die CLI das angeforderte Profil und die Auswahl
+bestätigt hat. Sie wertet die zurückgegebene Formel in Originaleinheiten aus.
+Die [Ergebnisse](RESULTS.md) trennen den bekannten Qualifikationsfall, vier
+weitere PMLB-Datensätze und den ergänzenden Test mit 20 Vineyard-Aufteilungen.
+Die [Folgestudie zur Kreuzvalidierung](CROSS_VALIDATION.md) vergleicht dieselben
+Aufteilungen mit und ohne konkurrierende lineare Regression.
+Die [Stabilitätsprüfung](REFIT_STABILITY.md) vergleicht die endgültige
+Formel mit den Teilmodellen und prüft 26 weitere Vineyard-Beobachtungen.
 
-With Java 25 and Maven 3.9.9 or later on PATH, run the same checks locally:
+Der [Versuch mit regularisierten Formeln](REGULARIZED.md) ergänzt drei
+Modellfamilien und trennt die Auswahlgüte von der Qualität der erzeugten
+Kandidaten. Vier weitere Tabellen dienen als zusätzlicher Test.
 
-```sh
-python -m venv .venv-srbench
+## Lokal mit Maven starten
+
+Vorausgesetzt sind Linux mit CPU-Affinität, Python 3.12, Git, Maven ab 3.9.9
+und JDK 25. Alle Befehle laufen im Stamm des gepatchten Checkouts.
+Der Kurztest benötigt keine Julia-Installation.
+
+```bash
+python3.12 -m venv .venv-srbench
 . .venv-srbench/bin/activate
-python -m pip install numpy pandas scikit-learn sympy pyyaml pytest pytest-order
+python -m pip install -r research/srbench/requirements.txt
+SRBENCH_SUITE=smoke mvn -B -ntp -pl regelsuche-discovery-sdk -am \
+  -Psrbench -Dtest=EquationFitCliTest,SrbenchComparisonTest test
+```
+
+Der vollständige Vergleich verwendet zusätzlich Julia 1.10.10 auf dem PATH.
+Die Vorbereitung installiert das festgeschriebene Julia-Projekt außerhalb
+der Zeitmessung. Sie prüft dessen Manifest und wärmt die Paketimporte auf.
+Jeder Messlauf startet danach einen neuen Prozess. Im Benchmark selbst
+arbeitet JuliaPkg offline.
+
+```bash
+python -m pip install -r research/srbench/requirements-pysr.txt
+export PYTHON_JULIAPKG_EXE="$(command -v julia)"
+bash research/srbench/prepare-pysr.sh
+export PYTHON_JULIAPKG_PROJECT="$PWD/target/srbench-julia"
+mvn -B -ntp -pl regelsuche-discovery-sdk -am -Psrbench -Dtest=SrbenchComparisonTest test
+SRBENCH_SUITE=vineyard mvn -B -ntp -pl regelsuche-discovery-sdk -am \
+  -Psrbench -Dtest=SrbenchComparisonTest test
+SRBENCH_SUITE=pmlb90 mvn -B -ntp -pl regelsuche-discovery-sdk -am \
+  -Psrbench -Dtest=SrbenchComparisonTest test
+```
+
+Ohne installiertes PySR protokolliert der Hauptlauf alle betroffenen Zeilen
+als `not_run`. Eine defekte Installation führt zu einem Fehler. Die
+Rechenzeit hängt von Hardware und Last ab. Standardmäßig läuft ein Auftrag
+zur Zeit. `SRBENCH_JOBS=5` nutzt im Hauptlauf fünf getrennte CPUs für
+fünf verschiedene Aufträge. Der zusätzliche Vineyard-Lauf nutzt höchstens
+zwei CPUs und wiederholt die Seeds 0 bis 19 mit dem Standard, den Varianten
+`robust/parsimonious`, `robust/bounded`, der kombinierten Kontrolle und OLS.
+Der separate Lauf `pmlb90` wiederholt alle zwölf PMLB-Splits mit dem Standard,
+`robust/bounded`, OLS und PySR. Er verwendet höchstens drei parallele Aufträge
+mit jeweils 90 Sekunden und schreibt in `target/srbench-pmlb90`. Pro Verfahren
+bleibt die Grenze bei einer CPU. Der Zusatzlauf ersetzt keinen Hauptlauf.
+
+- `SRBENCH_CACHE` benennt den Eingangsdatenordner. Der Standard ist
+  `target/srbench-inputs`. Nach der ersten Befüllung verhindert
+  `SRBENCH_OFFLINE=1` weitere Datendownloads. Maven kann nach dem ersten
+  erfolgreichen Build mit `-o` arbeiten. Ein lokales `SRBENCH_REPOSITORY`
+  muss den fixierten CAVA-Commit enthalten.
+- `-Dsrbench.python=/pfad/zur/venv/bin/python` wählt den Interpreter.
+  `-Dsrbench.output=...` setzt das Ausgabeverzeichnis. Kurztest und Hauptlauf
+  schreiben standardmäßig nach `target/srbench-comparison` und ersetzen dort
+  ihre gleichnamigen Dateien. Vineyard schreibt nach `target/srbench-vineyard`.
+- `manifest.json` enthält die geordneten Zeilenindizes und Datenprüfsummen.
+  Im Hauptlauf kommen Versionsangaben und Quellprüfsummen hinzu.
+  `runs.jsonl` enthält pro Versuch den Status, die Testvorhersagen und
+  gegebenenfalls die Formel. `scores.csv` dient der Einzelprüfung.
+  `paired.csv` vergleicht jeweils nur beidseitig erfolgreiche Aufteilungen.
+  Auf fehlgeschlagene Läufe entfallen keine Ersatzwerte.
+- Maven startet anschließend `audit.py`. Die Prüfung rekonstruiert die Splits,
+  kontrolliert die Vollständigkeit und berechnet R² und MAE aus den
+  Vorhersagen neu. Die Prüfung gespeicherter Rohdaten benötigt keinen
+  erneuten Fit. Dafür das Verzeichnis mit `manifest.json` und `runs.jsonl`
+  angeben. Die Prüfung schreibt `paired.csv` in dieses Verzeichnis.
+
+```bash
+mvn -B -ntp -pl regelsuche-discovery-sdk -am -Psrbench \
+  -Dtest=SrbenchComparisonTest -Dsrbench.auditOnly=true \
+  -Dsrbench.output=target/srbench-comparison test
+```
+
+## Wiederholte Kreuzvalidierung
+
+Für die drei zusätzlichen Läufe gelten dieselben Voraussetzungen wie oben.
+Nur der dritte benötigt PySR. Jeder Lauf nutzt bis zu drei CPU-Kerne für
+getrennte Aufteilungen und höchstens einen Kern je Verfahren. Alle sechs
+inneren Fits und die Neuanpassung teilen sich eine einzige Zeitgrenze.
+
+```bash
+for suite in cv45 cv-vineyard cv-pmlb90; do
+  SRBENCH_SUITE="$suite" mvn -B -ntp -pl regelsuche-discovery-sdk -am \
+    -Psrbench -Dtest=SrbenchComparisonTest,RepeatedEquationValidationTest,EquationFitCliTest test || exit 1
+done
+```
+
+| Lauf | Äußere Aufteilungen | Verfahren | Limit je Versuch |
+| --- | ---: | ---: | ---: |
+| `cv45` | 6 Datensätze × 3 Seeds | 6 | 45 s |
+| `cv-vineyard` | Vineyard, Seeds 0 bis 19 | 8 | 45 s |
+| `cv-pmlb90` | 4 PMLB-Datensätze × 3 Seeds | 7 einschließlich PySR | 90 s |
+
+Die Ausgaben stehen in `target/srbench-<suite>`. Das Manifest fixiert auch
+die innere Teilung. Der Audit prüft die Anzahl zurückgehaltener Vorhersagen,
+die protokollierten Fehler und die Wahl des Gewinners. Der bisherige
+Hauptlauf mit 28 Verfahren bleibt als getrennte Kontrollmessung erhalten.
+
+## Stabilität der neu angepassten Formel
+
+`RegelsucheRegressor(profile="robust", selection="cv_stable")` und
+`--profile robust --selection cv_stable` aktivieren die Prüfung.
+`cv_rejected_` enthält die verworfenen Regeln. Ihre ursprünglichen
+Validierungsfehler bleiben in `cv_mse_` erhalten. Alle Regeln einschließlich
+der linearen Regression müssen die Prüfung bestehen, um gewählt zu werden.
+Ohne zulässige Regel enthält sich das Verfahren.
+
+Nach der oben beschriebenen Installation im Checkout ausführen. Die letzten
+beiden Reihen erfordern für vollständige Werte die PySR-Umgebung.
+
+```bash
+export SRBENCH_JOBS=1
+for suite in stable-vineyard stable-panel stable-confirm stable-unseen stable-pairs90; do
+  SRBENCH_SUITE="$suite" mvn -B -ntp -pl regelsuche-discovery-sdk -am \
+    -Psrbench -Dtest=SrbenchComparisonTest,RepeatedEquationValidationTest,EquationFitCliTest test || exit 1
+done
+```
+
+| Reihe | Daten und Zweck | Grenze |
+| --- | --- | ---: |
+| `stable-vineyard` | 20 weitere Seeds, Standard, cv, cv_stable und OLS | 45 s |
+| `stable-panel` | 10 Tabellen × 3 Seeds, cv, cv_stable und OLS | 45 s |
+| `stable-confirm` | Galaxy und Nikuradse nach Festlegung der Prüfung | 45 s |
+| `stable-unseen` | 20 bekannte Vineyard-Zeilen zum Lernen, 26 weitere zum Testen | 90 s |
+| `stable-pairs90` | Direkter Vergleich mit PySR auf allen 30 Panel-Aufteilungen | 90 s |
+
+Die beiden ergänzenden Reihen `stable45` und `stable-fresh` vergleichen den
+Standard und beide CV-Varianten mit OLS und PySR. Die zweite Reihe enthält
+sechs weitere scikit-learn-Verfahren. Die `stable`-Reihen starten jeweils
+standardmäßig einen Worker. Ein höheres `SRBENCH_JOBS` erlaubt Parallelität
+innerhalb der CPU-Affinität bis zum Maximum der jeweiligen Reihe. Ein Fit
+behält einen Kern. Mehrere Julia-Starts können den Speicher stark belasten.
+Die Reihen nacheinander starten. Die Artefakte landen in `target/srbench-<suite>`.
+
+## Konfiguration im Adapter
+
+```python
+from methods.regelsuche.regressor import RegelsucheRegressor
+est = RegelsucheRegressor(profile="robust", selection="bounded", max_time=45)
+est.fit(X_train, y_train)
+prediction = est.predict(X_test)
+print(est.family_, est.rank_, est.candidate_count_, est.raw_model_)
+```
+
+Die CLI akzeptiert dieselben Namen über `--profile` und `--selection`.
+Ohne Parameter bleibt das ursprüngliche Protokoll mit einer FORMULA-Zeile
+erhalten. `joint/parsimonious` bleibt der Standard. Rang 1 ist das erste
+Modell der regulären Validierungsrangliste. Die Anzahl zählt Einträge,
+auch wenn mehrere dieselbe Formel darstellen.
+
+| Kumulatives Profil | Neu hinzukommende Suche |
+| --- | --- |
+| joint | broadSearch mit gemeinsamen Koordinatenpaaren |
+| recombined | Zwei nichtlineare Antworten gemeinsam anpassen |
+| expanded | Weitere zusammengesetzte Koordinaten und gemischte Faktoren |
+| projected | Additive Terme und Quotienten über Projektionen |
+| decimal | Kurze Dezimalvarianten der Koeffizienten |
+| nested | Verschachtelte Koordinatengesetze |
+| inner | Koeffizienten innerhalb von Funktionsargumenten |
+| shared | Gemeinsam verwendete Teilausdrücke |
+| robust | Robuste Anpassungen einschließlich Wechselwirkungen |
+
+| Auswahl | Regel ausschließlich anhand der Trainingsdaten |
+| --- | --- |
+| parsimonious | Einfachste kompatible Hypothese, ersatzweise regulärer Gewinner |
+| best | Erster Validierungsrang |
+| relative | Relative Randfehler und validierte einfache Konstanten |
+| extrapolation | SDK-Heuristik für einen unbekannten äußeren Bereich |
+| guarded | Intervallprüfung im Trainingsquader, je Seite um eine halbe Spannweite erweitert |
+| bounded | Alle beobachteten Eingaben erneut auswerten, Zielbereich je Seite um eine Zielspannweite erweitern |
+| cv_symbolic | Zwei dreifache Kreuzvalidierungen über bounded, parsimonious, best und relative |
+| cv | Dieselbe Auswahl mit zusätzlicher linearer Regression samt Achsenabschnitt |
+| cv_stable | Wie cv, zusätzlich müssen mindestens vier von sechs Teilmodellen die endgültigen Vorhersagen an jedem Prüfpunkt stützen |
+| cv_regularized | Wie cv_stable, zusätzlich regularisierte lineare, Wechselwirkungs- und quadratische Modelle |
+
+Bei `cv`, `cv_symbolic`, `cv_stable` und `cv_regularized` sind mindestens zwölf Trainingszeilen nötig.
+`cv_winner_`, `cv_mse_` und `cv_predictions_` nennen die gewählte Regel,
+den mittleren quadratischen Fehler je zulässiger Regel und die Zahl der
+Prüfvorhersagen je Regel. Ein linearer Gewinner hat Familie `linear` und
+Rang sowie Kandidatenzahl null. Dasselbe Rangschema gilt für die direkten
+Fits `ridge`, `interaction` und `quadratic`. Bei `cv_regularized` enthält
+`cv_models_` alle verfügbaren neuen Formeln nach Anpassung an die gesamten
+Trainingsdaten, auch bei verworfenen Regeln. Nur `raw_model_` ist ausgewählt.
+Ein neuer Fit löscht die alten Diagnosen.
+
+`guarded` und `bounded` prüfen bis zu 32 verschiedene validierte Ausdrücke.
+Sie können sich enthalten. Die Intervallprüfung braucht eine maschinenlesbare
+Darstellung und kann auch bei gültigen Formeln ergebnislos bleiben.
+Die endliche Prüfung `bounded` garantiert keine Polstellenfreiheit zwischen
+den Messpunkten. Die zusätzliche Benchmark-Kontrolle `robust/linear_guard`
+nutzt bei Verletzung derselben Trainingsgrenzen eine neu angepasste lineare
+Regression. Sie ist eine separat ausgewiesene Kombination aus SDK und
+scikit-learn. Der Adapter ersetzt keinen Kandidaten stillschweigend durch OLS.
+
+## Verfahren und Daten
+
+Der Hauptlauf umfasst alle neun Profile mit `parsimonious`, die fünf
+weiteren Auswahlen jeweils mit `joint` und `robust`, die kombinierte Kontrolle,
+PySR und sieben scikit-learn-Verfahren. Das ergibt 28 Verfahren auf sechs
+Datensätzen mit den Seeds 42, 137 und 2026. Keine Auswahl erfolgt anhand der
+Testzielwerte. Jeder Worker erhält Trainingsdaten und Testeingaben. Die
+Testzielwerte verbleiben bei der Auswertung. Jedes Verfahren bekommt
+dieselben geordneten 75/25-Zeilensplits in Originaleinheiten, ohne
+Zusatzrauschen und ohne Hyperparametersuche. Für PySR und stochastische
+Referenzverfahren ist der Seed auch der Modellseed.
+
+Die beiden Fixtures stammen aus
+[CAVA](https://github.com/cavalab/srbench/tree/1a15b21e78b2b2ae45e5c45679f53d00452e4b16/experiment/test).
+Vier weitere Regressionstabellen stammen aus
+[PMLB](https://github.com/EpistasisLab/pmlb/tree/7c1f4bdc00136dc2e55c87fa6b8ba6e8af6d1a68/datasets).
+Die sechs komprimierten Dateien sind per SHA-256 fixiert.
+Die [Referenzklassen](https://github.com/cavalab/srbench/tree/1a15b21e78b2b2ae45e5c45679f53d00452e4b16/experiment/methods)
+sind LinearRegression, KernelRidge mit linearem Kernel, LassoLars,
+RandomForestRegressor, AdaBoostRegressor, SGDRegressor und MLPRegressor.
+Die unskalierten Eingaben können insbesondere SGD und MLP benachteiligen.
+PySR 1.5.9 läuft seriell und deterministisch mit maximal 12.000 Auswertungen,
+1.000 Iterationen und vier Populationen. Die weiteren Parameter und Operatoren
+stehen in [benchmark_worker.py](benchmark_worker.py). Der Versuch verwendet
+die lokale PySR-Konfiguration aus dem Regelsuche-Umfeld statt des langen
+CAVA-Wettbewerbsprofils.
+
+Die harte Grenze von 45 Sekunden im Hauptlauf umfasst Start, Bibliotheksimporte, Fit,
+Vorhersage und Prozessende. Bei Überschreitung beendet der Treiber die
+Prozessgruppe. Die CPU-Affinität wird vor dem Import der numerischen
+Bibliotheken gesetzt. BLAS, OpenMP und Julia verwenden einen Thread.
+`wall_s` ist die vergleichbare Laufzeit. `fit_s` enthält bei Regelsuche den
+JVM-Start und bei PySR keinen Julia-Import. Ein gemeinsames Zeitlimit bedeutet
+weder identische Rechenarbeit noch identische Speichernutzung. Es gibt
+keine zusätzliche Speichergrenze pro Prozess. Der lokale Vergleich dient
+der Diagnose und begründet keine offizielle SRBench-Platzierung.
+
+## Originaler CAVA-Testtreiber
+
+```bash
 bash research/srbench/verify.sh
 ```
 
-The check uses the pinned CAVA checkout, the upstream method-layout checker and its two method test modules. It then runs Regelsuche and the upstream ordinary least-squares estimator on the vineyard and Strogatz shear-flow fixtures with seed 42, the same standard 75/25 splits and a harness limit of 45 seconds per fit. JSON results go to `target/srbench` or the directory set by `SRBENCH_RESULTS`. These small runs check integration and record held-out performance. An official comparative run covers many datasets and repeated seeds. For an offline rerun, use a checkout containing the pinned CAVA commit in `SRBENCH_REPOSITORY` and populate the Maven cache ahead of time.
+Das Skript prüft das Methodenlayout, baut den aktuellen lokalen Quellstand
+einschließlich nicht eingecheckter Änderungen, startet die Adaptertests und
+die beiden Upstream-Testmodule. Anschließend führt es den Originalauswerter
+mit Seed 42 für den bisherigen Standard, `robust/bounded`, `robust/cv`, `robust/cv_stable`,
+`robust/cv_regularized` und die lineare
+Referenz auf beiden Fixtures aus. Die JSON-Dateien liegen in
+`target/srbench` oder in `SRBENCH_RESULTS`. Der CAVA-Auswerter hat eine
+eigene Frist mit Kulanzzeit. Die strikte gemeinsame Frist gilt im obigen
+Maven-Vergleich.
 
-`max_time` includes the startup of the single-CPU JVM. A timeout or absence of a validated equation fails the fit. Domain errors in a fitted formula remain visible when predicting.
+Für einen separaten CAVA-Checkout die Verzeichnisse `algorithms/regelsuche`
+und `experiment/methods/regelsuche` entsprechend dem
+[Beitragsleitfaden](https://github.com/cavalab/srbench/blob/1a15b21e78b2b2ae45e5c45679f53d00452e4b16/CONTRIBUTING.md)
+kopieren. In der aktiven Umgebung `REGELSUCHE_SOURCE` auf den absoluten Pfad
+zum gepatchten Checkout setzen. Nach Veröffentlichung kann stattdessen
+`REGELSUCHE_REVISION` den vollständigen 40-stelligen Commit angeben, optional
+mit `REGELSUCHE_REPOSITORY`. Ein kopierter Adapter ohne Quellangabe bricht ab.
+Die Installation prüft, dass die SDK-Quelle die neuen Suchprofile und
+die wiederholte Validierung unterstützt.
 
-## Held-out fixture results
-
-| CAVA fixture | Training / test rows | Regelsuche test R² | Linear regression test R² |
-| --- | ---: | ---: | ---: |
-| `192_vineyard_small` | 15 / 5 | −1.73844 | 0.84402 |
-| `strogatz_shearflow1` | 300 / 100 | 0.96674 | 0.18922 |
-
-The vineyard fit selected a rational function with a nearby pole. On shear flow, the selected nonlinear formula improved the predictive score. Neither fixture establishes symbolic recovery or an overall SRBench ranking. [SDK fit and original evaluator output](https://github.com/carstenartur/Regelsuche/actions/runs/48173051233/job/147855765065)
-
-The archived qualification at commit `381cb212c2d3723da07ec97a09b04f70f9332458` contains the four upstream result files. [Download the qualification outputs](https://github.com/carstenartur/Regelsuche/actions/runs/48173051233/artifacts/16224045486)
+Die [ursprüngliche Qualifikation](https://github.com/carstenartur/Regelsuche/pull/1575)
+verwendete das SDK bei `baea77640bc16cffa9809b93668ac769f0098efa`.
+Die [vier archivierten Resultate](https://github.com/carstenartur/Regelsuche/actions/runs/48173051233/artifacts/16224045486)
+und das [Originalprotokoll](https://github.com/carstenartur/Regelsuche/actions/runs/48173051233/job/147855765065)
+bleiben historische Vergleichspunkte.
