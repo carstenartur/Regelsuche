@@ -85,3 +85,91 @@ def test_audit_rejects_missing_duplicate_and_falsified_measurements(tmp_path, mo
         validate(rows + rows[:1])
     with pytest.raises(ValueError, match="Wrong r2"):
         validate([dict(rows[0], r2=-3.)] + rows[1:])
+
+
+def test_cv_audit_uses_training_only_and_rejects_missing_or_ineligible_scores():
+    from audit import check_cv
+
+    y = np.arange(15.)
+    row = dict(method="robust/cv", family="linear", rank=0, candidates=0, cv_predictions=30,
+               cv_winner="linear", cv_mse={"linear": 1e-30, "bounded": 0.})
+    check_cv(row, y)
+    with pytest.raises(ValueError, match="Incomplete"):
+        check_cv(dict(row, cv_predictions=29), y)
+    with pytest.raises(ValueError, match="Winner"):
+        check_cv(dict(row, cv_mse={"bounded": 1., "linear": 2.}), y)
+    with pytest.raises(ValueError, match="Invalid CV scores"):
+        check_cv(dict(row, method="robust/cv_symbolic"), y)
+    with pytest.raises(ValueError, match="Invalid OLS rank"):
+        check_cv(dict(row, rank=1), y)
+
+
+def test_control_protocol_is_stable_and_cv_has_paired_linear_and_symbolic_arms():
+    from repeats import PROTOCOLS
+
+    assert len(compare.METHODS) == 28
+    assert all("/cv" not in name for name in compare.METHODS)
+    for suite in ("cv45", "cv-pmlb90", "cv-vineyard"):
+        _, _, methods, budget, _ = PROTOCOLS[suite]
+        assert {"robust/cv", "robust/cv_symbolic", "joint/cv", "sklearn_linear"} <= set(methods)
+        assert len(set(methods)) == len(methods)
+        assert budget == (90 if suite == "cv-pmlb90" else 45)
+
+
+def test_stability_audit_checks_rejections_and_chooses_the_next_eligible_rule():
+    from audit import check_cv
+
+    y = np.arange(15.)
+    row = dict(method="robust/cv_stable", family="linear", rank=0, candidates=0, cv_predictions=30,
+               cv_winner="linear", cv_mse={"linear": 2., "bounded": 1.}, cv_rejected=["bounded"])
+    check_cv(row, y)
+    for rejected in (["linear"], ["unknown"], ["bounded", "bounded"], []):
+        with pytest.raises(ValueError):
+            check_cv(dict(row, cv_rejected=rejected), y)
+    with pytest.raises(ValueError):
+        check_cv(dict(row, method="robust/cv"), y)
+
+
+def test_refit_protocols_keep_new_inputs_separate_and_compare_the_same_folds():
+    from repeats import PROTOCOLS, STABLE
+
+    assert not compare.DATA.keys() & compare.FRESH.keys()
+    for suite in ("stable45", "stable-vineyard", "stable-fresh"):
+        _, _, methods, budget, _ = PROTOCOLS[suite]
+        assert {compare.BASELINE, "robust/cv", STABLE, "sklearn_linear"} <= set(methods)
+        assert budget == 45
+    assert set(compare.REFERENCES) <= set(PROTOCOLS["stable-fresh"][2])
+    names, seeds, methods, budget, _ = PROTOCOLS["stable-pairs90"]
+    assert names == compare.INPUTS and seeds == compare.SEEDS
+    assert methods == (STABLE, "pysr") and budget == 90
+    names, seeds, methods, budget, _ = PROTOCOLS["stable-panel"]
+    assert names == compare.INPUTS and seeds == compare.SEEDS
+    assert methods == ("robust/cv", STABLE, "sklearn_linear") and budget == 45
+
+
+def test_full_vineyard_keeps_fixture_order_and_excludes_all_seen_features(monkeypatch, tmp_path):
+    import repeats
+
+    x = np.array([[1., 2.], [1., 2.], [3., 4.], [5., 6.], [1., 2.]])
+    y = np.array([3., 9., 7., 11., 3.])
+    monkeypatch.setattr(repeats, "source", lambda *_: (x[[2, 0]], y[[2, 0]], ["a", "b"]))
+    job, target, indices = repeats.split_input("192_vineyard", x, y, ["a", "b"], 42, tmp_path)
+    assert indices["train"] == [2, 0] and indices["excluded"] == [1, 4]
+    assert indices["test"] == [3] and target.tolist() == [11.]
+    assert job == dict(x=[[3., 4.], [1., 2.]], y=[7., 3.], test_x=[[5., 6.]], seed=42)
+    y[3] = 100.
+    assert repeats.split_input("192_vineyard", x, y, ["a", "b"], 42, tmp_path)[0] == job
+
+
+def test_stability_lanes_are_serial_by_default_and_respect_cpu_limits(monkeypatch):
+    from repeats import worker_cpus
+
+    monkeypatch.setattr(os, "sched_getaffinity", lambda _: {5, 6, 8}, raising=False)
+    monkeypatch.delenv("SRBENCH_JOBS", raising=False)
+    assert worker_cpus("stable-pairs90", 3) == [5]
+    monkeypatch.setenv("SRBENCH_JOBS", "9")
+    assert worker_cpus("stable-panel", 4) == [5, 6, 8]
+    assert worker_cpus("stable-unseen", 1) == [5]
+    monkeypatch.setenv("SRBENCH_JOBS", "0")
+    with pytest.raises(ValueError):
+        worker_cpus("stable-panel", 4)

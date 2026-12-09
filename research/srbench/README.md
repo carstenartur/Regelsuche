@@ -5,6 +5,14 @@ Die Python-Seite prüft, ob die CLI das angeforderte Profil und die Auswahl
 bestätigt hat. Sie wertet die zurückgegebene Formel in Originaleinheiten aus.
 Die [Ergebnisse](RESULTS.md) trennen den bekannten Qualifikationsfall, vier
 weitere PMLB-Datensätze und den ergänzenden Test mit 20 Vineyard-Aufteilungen.
+Die [Folgestudie zur Kreuzvalidierung](CROSS_VALIDATION.md) vergleicht dieselben
+Aufteilungen mit und ohne konkurrierende lineare Regression.
+Die [Stabilitätsprüfung](REFIT_STABILITY.md) vergleicht die endgültige
+Formel mit den Teilmodellen und prüft 26 weitere Vineyard-Beobachtungen.
+
+Der [Versuch mit regularisierten Formeln](REGULARIZED.md) ergänzt drei
+Modellfamilien und trennt die Auswahlgüte von der Qualität der erzeugten
+Kandidaten. Vier weitere Tabellen dienen als zusätzlicher Test.
 
 ## Lokal mit Maven starten
 
@@ -77,6 +85,67 @@ mvn -B -ntp -pl regelsuche-discovery-sdk -am -Psrbench \
   -Dsrbench.output=target/srbench-comparison test
 ```
 
+## Wiederholte Kreuzvalidierung
+
+Für die drei zusätzlichen Läufe gelten dieselben Voraussetzungen wie oben.
+Nur der dritte benötigt PySR. Jeder Lauf nutzt bis zu drei CPU-Kerne für
+getrennte Aufteilungen und höchstens einen Kern je Verfahren. Alle sechs
+inneren Fits und die Neuanpassung teilen sich eine einzige Zeitgrenze.
+
+```bash
+for suite in cv45 cv-vineyard cv-pmlb90; do
+  SRBENCH_SUITE="$suite" mvn -B -ntp -pl regelsuche-discovery-sdk -am \
+    -Psrbench -Dtest=SrbenchComparisonTest,RepeatedEquationValidationTest,EquationFitCliTest test || exit 1
+done
+```
+
+| Lauf | Äußere Aufteilungen | Verfahren | Limit je Versuch |
+| --- | ---: | ---: | ---: |
+| `cv45` | 6 Datensätze × 3 Seeds | 6 | 45 s |
+| `cv-vineyard` | Vineyard, Seeds 0 bis 19 | 8 | 45 s |
+| `cv-pmlb90` | 4 PMLB-Datensätze × 3 Seeds | 7 einschließlich PySR | 90 s |
+
+Die Ausgaben stehen in `target/srbench-<suite>`. Das Manifest fixiert auch
+die innere Teilung. Der Audit prüft die Anzahl zurückgehaltener Vorhersagen,
+die protokollierten Fehler und die Wahl des Gewinners. Der bisherige
+Hauptlauf mit 28 Verfahren bleibt als getrennte Kontrollmessung erhalten.
+
+## Stabilität der neu angepassten Formel
+
+`RegelsucheRegressor(profile="robust", selection="cv_stable")` und
+`--profile robust --selection cv_stable` aktivieren die Prüfung.
+`cv_rejected_` enthält die verworfenen Regeln. Ihre ursprünglichen
+Validierungsfehler bleiben in `cv_mse_` erhalten. Alle Regeln einschließlich
+der linearen Regression müssen die Prüfung bestehen, um gewählt zu werden.
+Ohne zulässige Regel enthält sich das Verfahren.
+
+Nach der oben beschriebenen Installation im Checkout ausführen. Die letzten
+beiden Reihen erfordern für vollständige Werte die PySR-Umgebung.
+
+```bash
+export SRBENCH_JOBS=1
+for suite in stable-vineyard stable-panel stable-confirm stable-unseen stable-pairs90; do
+  SRBENCH_SUITE="$suite" mvn -B -ntp -pl regelsuche-discovery-sdk -am \
+    -Psrbench -Dtest=SrbenchComparisonTest,RepeatedEquationValidationTest,EquationFitCliTest test || exit 1
+done
+```
+
+| Reihe | Daten und Zweck | Grenze |
+| --- | --- | ---: |
+| `stable-vineyard` | 20 weitere Seeds, Standard, cv, cv_stable und OLS | 45 s |
+| `stable-panel` | 10 Tabellen × 3 Seeds, cv, cv_stable und OLS | 45 s |
+| `stable-confirm` | Galaxy und Nikuradse nach Festlegung der Prüfung | 45 s |
+| `stable-unseen` | 20 bekannte Vineyard-Zeilen zum Lernen, 26 weitere zum Testen | 90 s |
+| `stable-pairs90` | Direkter Vergleich mit PySR auf allen 30 Panel-Aufteilungen | 90 s |
+
+Die beiden ergänzenden Reihen `stable45` und `stable-fresh` vergleichen den
+Standard und beide CV-Varianten mit OLS und PySR. Die zweite Reihe enthält
+sechs weitere scikit-learn-Verfahren. Die `stable`-Reihen starten jeweils
+standardmäßig einen Worker. Ein höheres `SRBENCH_JOBS` erlaubt Parallelität
+innerhalb der CPU-Affinität bis zum Maximum der jeweiligen Reihe. Ein Fit
+behält einen Kern. Mehrere Julia-Starts können den Speicher stark belasten.
+Die Reihen nacheinander starten. Die Artefakte landen in `target/srbench-<suite>`.
+
 ## Konfiguration im Adapter
 
 ```python
@@ -113,6 +182,20 @@ auch wenn mehrere dieselbe Formel darstellen.
 | extrapolation | SDK-Heuristik für einen unbekannten äußeren Bereich |
 | guarded | Intervallprüfung im Trainingsquader, je Seite um eine halbe Spannweite erweitert |
 | bounded | Alle beobachteten Eingaben erneut auswerten, Zielbereich je Seite um eine Zielspannweite erweitern |
+| cv_symbolic | Zwei dreifache Kreuzvalidierungen über bounded, parsimonious, best und relative |
+| cv | Dieselbe Auswahl mit zusätzlicher linearer Regression samt Achsenabschnitt |
+| cv_stable | Wie cv, zusätzlich müssen mindestens vier von sechs Teilmodellen die endgültigen Vorhersagen an jedem Prüfpunkt stützen |
+| cv_regularized | Wie cv_stable, zusätzlich regularisierte lineare, Wechselwirkungs- und quadratische Modelle |
+
+Bei `cv`, `cv_symbolic`, `cv_stable` und `cv_regularized` sind mindestens zwölf Trainingszeilen nötig.
+`cv_winner_`, `cv_mse_` und `cv_predictions_` nennen die gewählte Regel,
+den mittleren quadratischen Fehler je zulässiger Regel und die Zahl der
+Prüfvorhersagen je Regel. Ein linearer Gewinner hat Familie `linear` und
+Rang sowie Kandidatenzahl null. Dasselbe Rangschema gilt für die direkten
+Fits `ridge`, `interaction` und `quadratic`. Bei `cv_regularized` enthält
+`cv_models_` alle verfügbaren neuen Formeln nach Anpassung an die gesamten
+Trainingsdaten, auch bei verworfenen Regeln. Nur `raw_model_` ist ausgewählt.
+Ein neuer Fit löscht die alten Diagnosen.
 
 `guarded` und `bounded` prüfen bis zu 32 verschiedene validierte Ausdrücke.
 Sie können sich enthalten. Die Intervallprüfung braucht eine maschinenlesbare
@@ -169,7 +252,8 @@ bash research/srbench/verify.sh
 Das Skript prüft das Methodenlayout, baut den aktuellen lokalen Quellstand
 einschließlich nicht eingecheckter Änderungen, startet die Adaptertests und
 die beiden Upstream-Testmodule. Anschließend führt es den Originalauswerter
-mit Seed 42 für den bisherigen Standard, `robust/bounded` und die lineare
+mit Seed 42 für den bisherigen Standard, `robust/bounded`, `robust/cv`, `robust/cv_stable`,
+`robust/cv_regularized` und die lineare
 Referenz auf beiden Fixtures aus. Die JSON-Dateien liegen in
 `target/srbench` oder in `SRBENCH_RESULTS`. Der CAVA-Auswerter hat eine
 eigene Frist mit Kulanzzeit. Die strikte gemeinsame Frist gilt im obigen
@@ -182,7 +266,8 @@ kopieren. In der aktiven Umgebung `REGELSUCHE_SOURCE` auf den absoluten Pfad
 zum gepatchten Checkout setzen. Nach Veröffentlichung kann stattdessen
 `REGELSUCHE_REVISION` den vollständigen 40-stelligen Commit angeben, optional
 mit `REGELSUCHE_REPOSITORY`. Ein kopierter Adapter ohne Quellangabe bricht ab.
-Der alte, fest verdrahtete Commit enthielt die neuen Optionen nicht.
+Die Installation prüft, dass die SDK-Quelle die neuen Suchprofile und
+die wiederholte Validierung unterstützt.
 
 Die [ursprüngliche Qualifikation](https://github.com/carstenartur/Regelsuche/pull/1575)
 verwendete das SDK bei `baea77640bc16cffa9809b93668ac769f0098efa`.

@@ -2,6 +2,9 @@
 
 **Messstand 9. Dezember 2026** · Regelsuche bei `60b093012bc27fbe1589c55eb1501ed5a52a4bd1` mit dem lokalen Patch
 
+Die [Folgestudie](CROSS_VALIDATION.md) prüft inzwischen auch die unten
+vorgeschlagene wiederholte Kreuzvalidierung mit linearer Alternative.
+
 **Empfehlung.** Den Standard `joint/parsimonious` beibehalten. Die Kombination
 `robust/bounded` fängt die bekannte Polstelle ab und findet auf Shear Flow
 eine algebraisch passende Formel. Auf Vineyard bleibt die lineare Regression
