@@ -17,6 +17,16 @@ Bei wiederaufgenommenen Strategien bleiben frühere Befunde über ihre
 Versuchslinks auffindbar. Die [Pflegeanleitung](../documentation-conventions.md#codeverweise-im-strategien-index)
 erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
+## Stabilität der neu angepassten Gleichung
+
+- **Hypothese.** Der Vergleich des letzten Fits mit den sechs Teilmodellen erkennt instabile Extrapolationen, die eine gute interne Bewertung der Auswahlregel verdeckt.
+- **Umsetzungsstand.** Die Option `cv_stable` verlangt an allen Trainingszeilen und an vorzeichenerhaltend verschobenen Randpunkten die Unterstützung von mindestens vier Teilmodellen derselben Regel. Der Adapter meldet verworfene Regeln samt ursprünglichen Validierungsfehlern.
+- **Befund.** In der [vollständigen Nachrechnung](../../research/srbench/REFIT_STABILITY.md) steigen zwei von 50 Test-R²-Werten, einer sinkt und 47 bleiben gleich. Bei Vineyard mit Seed 8 steigt das R² von −24,7846 auf −0,1235. Bei Seed 10 fällt es von −0,4022 auf −1,3308. Auf 26 zuvor ungesehenen Vineyard-Eingaben erreichen beide CV-Verfahren 0,5031 und PySR 0,5202.
+- **Folgerung.** Die Prüfung reduziert einen schweren Einzelfehler, bietet aber keine Garantie für die neue Formel. Sie bleibt optional.
+
+- [`RefitStability.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RefitStability.java#L7) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RefitStability.java | final class RefitStability { -->
+- [`repeats.py`](../../research/srbench/repeats.py#L37) <!-- strategy-code: research/srbench/repeats.py | def split_input(name, x, y, columns, seed, cache): -->
+
 ## Wiederholte Kreuzvalidierung für die Gleichungssuche
 
 - **Hypothese.** Wiederholte interne Vorhersagen und eine konkurrierende lineare Regression verringern Fehler der Modellauswahl bei kleinen Stichproben.
@@ -24,7 +34,7 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - **Befund.** Auf 20 zusätzlichen Vineyard-Aufteilungen steigt das mediane Test-R² von −0,3478 auf 0,5942. In 15 Fällen gewinnt intern die lineare Regression. Der schlechteste Wert bleibt −24,7846. Auf Shear Flow bleibt das R² bei 1,0000. Auf zwölf weiteren PMLB-Aufteilungen liegt die neue Auswahl neunmal gleichauf mit OLS und dreimal darunter. [Ergebnisse und Gegenbeispiel](../../research/srbench/CROSS_VALIDATION.md)
 - **Folgerung.** Beide Varianten bleiben optional. Die nach der Auswahl erneut angepasste Formel kann außerhalb des Trainingsbereichs stark abweichen.
 
-- [`RepeatedEquationValidation.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RepeatedEquationValidation.java#L16) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RepeatedEquationValidation.java | public final class RepeatedEquationValidation { -->
+- [`RepeatedEquationValidation.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RepeatedEquationValidation.java#L19) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RepeatedEquationValidation.java | public final class RepeatedEquationValidation { -->
 - [`RepeatedEquationValidationTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RepeatedEquationValidationTest.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RepeatedEquationValidationTest.java | class RepeatedEquationValidationTest { -->
 
 ## CAVA SRBench mit getrennten Suchprofilen und Auswahlregeln
@@ -34,9 +44,9 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - **Befund.** Auf Vineyard mit Seed 42 steigt das Test-R² von −1,7384 auf 0,8084, bei Shear Flow von 0,9667 auf 1,0000. Bei 20 zusätzlichen Vineyard-Splits ist kein Unterschied zum Standard messbar. Auf zwölf PMLB-Splits gewinnt `robust/bounded` einmal gegen den Standard und verliert dreimal. [Messwerte, Gegenbeispiele und Vergleichsbedingungen](../../research/srbench/RESULTS.md)
 - **Folgerung.** Beide Erweiterungen bleiben optional. Die Folgestudie oben untersucht kleine Trainingsmengen mit wiederholter interner Validierung und einer linearen Referenz.
 
-- [`EquationFitCli.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java#L21) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java | enum Profile { -->
+- [`EquationFitCli.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java#L22) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java | enum Profile { -->
 - [`EquationFitCliTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/cli/EquationFitCliTest.java#L22) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/cli/EquationFitCliTest.java | class EquationFitCliTest { -->
-- [`compare.py`](../../research/srbench/compare.py#L135) <!-- strategy-code: research/srbench/compare.py | def execute(output, suite, jobs): -->
+- [`compare.py`](../../research/srbench/compare.py#L148) <!-- strategy-code: research/srbench/compare.py | def execute(output, suite, jobs): -->
 
 ## Zwei nichtlineare Teilformeln kombinieren und gemeinsam anpassen
 

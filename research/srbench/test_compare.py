@@ -159,3 +159,17 @@ def test_full_vineyard_keeps_fixture_order_and_excludes_all_seen_features(monkey
     assert job == dict(x=[[3., 4.], [1., 2.]], y=[7., 3.], test_x=[[5., 6.]], seed=42)
     y[3] = 100.
     assert repeats.split_input("192_vineyard", x, y, ["a", "b"], 42, tmp_path)[0] == job
+
+
+def test_stability_lanes_are_serial_by_default_and_respect_cpu_limits(monkeypatch):
+    from repeats import worker_cpus
+
+    monkeypatch.setattr(os, "sched_getaffinity", lambda _: {5, 6, 8}, raising=False)
+    monkeypatch.delenv("SRBENCH_JOBS", raising=False)
+    assert worker_cpus("stable-pairs90", 3) == [5]
+    monkeypatch.setenv("SRBENCH_JOBS", "9")
+    assert worker_cpus("stable-panel", 4) == [5, 6, 8]
+    assert worker_cpus("stable-unseen", 1) == [5]
+    monkeypatch.setenv("SRBENCH_JOBS", "0")
+    with pytest.raises(ValueError):
+        worker_cpus("stable-panel", 4)

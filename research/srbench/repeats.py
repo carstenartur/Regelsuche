@@ -58,12 +58,21 @@ def split_input(name, x, y, columns, seed, cache):
     return payload, y[test], dict(train=train, test=test, excluded=excluded, fixture_sha256=CAVA[NAME])
 
 
+def worker_cpus(suite, lanes):
+    if suite.startswith("stable"):
+        requested = int(os.getenv("SRBENCH_JOBS", "1"))
+        if requested <= 0:
+            raise ValueError("SRBENCH_JOBS must be positive")
+        lanes = min(lanes, requested)
+    return sorted(os.sched_getaffinity(0))[:lanes]
+
+
 def main(output, suite):
     names, seeds, methods, budget, lanes = PROTOCOLS[suite]
     output.mkdir(parents=True, exist_ok=True)
     cache = Path(os.getenv("SRBENCH_CACHE", output.parent / "srbench-inputs"))
     cache.mkdir(parents=True, exist_ok=True)
-    cpus = sorted(os.sched_getaffinity(0))[:lanes]
+    cpus = worker_cpus(suite, lanes)
     inputs, splits = [], {}
     for name in names:
         x, y, columns = source(name, cache)
