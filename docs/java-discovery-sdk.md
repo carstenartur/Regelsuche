@@ -640,7 +640,7 @@ Durchsuchung aller Formeln. `SUFFICIENT_FIT` bedeutet nur, dass die Heuristik ke
 weiteren Suchbedarf erkannt hat. Weder dieses Ergebnis noch ein kleiner
 Validierungsfehler beweist ein vollständiges mathematisches Gesetz. Dafür sind
 zusätzliche unabhängige Messungen oder eine symbolische Begründung erforderlich.
-Der geplante integrierte Vergleich trennt deshalb
+Der [integrierte Vergleich](research/adaptive-erbench/README.md) trennt deshalb
 Kandidatenabdeckung, ausgewählte numerische Vorhersage, symbolische Recovery und
 strenge Identität und weist Zeitüberschreitungen gesondert aus.
 
