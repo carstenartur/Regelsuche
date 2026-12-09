@@ -34,7 +34,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("work", type=Path)
-    parser.add_argument("--comparison", choices=("expanded", "projected"), default="expanded")
+    parser.add_argument("--comparison", choices=("expanded", "projected", "nested"), default="expanded")
     args = parser.parse_args()
     upstream(args.source)
     from metrics import recovery
@@ -42,8 +42,9 @@ def main():
     signal.signal(signal.SIGALRM, timeout)
     work = args.work
     manifest = json.loads((work / "panel/scoring/manifest.json").read_text())
-    audited = ("expanded", "projected") if args.comparison == "projected" else ("recombined", "expanded")
-    arms = audited if args.comparison == "projected" else ("joint", *audited, "expanded-stable")
+    audited = {"expanded": ("recombined", "expanded"), "projected": ("expanded", "projected"),
+               "nested": ("projected", "decimal", "nested")}[args.comparison]
+    arms = ("joint", *audited, "expanded-stable") if args.comparison == "expanded" else audited
     fits = {}
     for arm in arms:
         rows = load(work / f"{arm}.tsv")

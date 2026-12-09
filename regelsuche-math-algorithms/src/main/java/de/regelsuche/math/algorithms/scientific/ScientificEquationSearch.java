@@ -174,8 +174,13 @@ public final class ScientificEquationSearch {
                 simple = Optional.empty();
             }
         }
-        var evidence = collectEvidence(ranked, forward, observed);
         var parsimonious = ModelValidation.parsimonious(ranked, x, y, folds[1], folds[2]);
+        if (structures.contains(EquationSearchOptions.Structure.SHORT_DECIMAL_COEFFICIENTS)) {
+            var refined = decimalVariants(ranked, parsimonious, x, y, folds, unrestricted);
+            ranked = refined.ranked();
+            parsimonious = refined.choice();
+        }
+        var evidence = collectEvidence(ranked, forward, observed);
         var extrapolation = structures.contains(EquationSearchOptions.Structure.EXTRAPOLATION_SELECTION)
                 ? ExtrapolationSelection.onTrainingBox(ranked, parsimonious, x, y) : Optional.<RankedEquation>empty();
         return new EquationSearchResult(features, fitX.length, folds[1].length, folds[2].length,
@@ -198,7 +203,35 @@ public final class ScientificEquationSearch {
         if (structures.contains(EquationSearchOptions.Structure.PROJECTED_COORDINATE_LAWS)) {
             extra.addAll(ProjectedCoordinateSearch.fit(x, y));
         }
+        if (structures.contains(EquationSearchOptions.Structure.NESTED_COORDINATE_LAWS)) {
+            extra.addAll(NestedCoordinateSearch.fit(x, y));
+        }
         return extra;
+    }
+
+    private record DecimalVariants(List<RankedEquation> ranked, Optional<RankedEquation> choice) {}
+
+    /** Test every eligible typed fit independently. Only its own validated variant may replace the choice. */
+    private static DecimalVariants decimalVariants(List<RankedEquation> ranked, Optional<RankedEquation> choice,
+            double[][] x, double[] y, int[][] folds, IdentityHashMap<EquationModel, EquationModel> unrestricted) {
+        var proposals = new ArrayList<EquationModel>();
+        for (var candidate : ranked) {
+            var raw = candidate.model();
+            var variant = ShortDecimalCoefficients.variant(raw);
+            if (variant == null) continue;
+            if (Arrays.stream(folds).allMatch(rows -> ShortDecimalCoefficients.compatible(raw, variant, x, y, rows))) {
+                proposals.add(variant);
+                unrestricted.put(variant, raw);
+            }
+        }
+        if (proposals.isEmpty()) return new DecimalVariants(ranked, choice);
+        var additions = ModelValidation.rank(proposals, x, y, folds[1], folds[2]);
+        var combined = new ArrayList<>(ranked);
+        combined.addAll(additions);
+        combined.sort(ModelValidation.ORDER);
+        var preferred = choice.flatMap(selected -> additions.stream()
+                .filter(peer -> unrestricted.get(peer.model()) == selected.model()).findFirst());
+        return new DecimalVariants(combined, preferred.or(() -> choice));
     }
 
     private record SearchEvidence(List<EquationSearchResult.ForwardStep> path,

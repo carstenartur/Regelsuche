@@ -74,11 +74,15 @@ public final class ErbenchRegressor {
             case "exact" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs().withExactObservedPolynomials();
             case "stable" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs().withExtrapolationSelection();
             case "recombined" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs().withRecombinedResponses();
-            case "expanded", "expanded-stable", "projected" -> {
+            case "expanded", "expanded-stable", "projected", "decimal", "nested" -> {
                 var expanded = EquationSearchOptions.broadSearch().withJointCoordinatePairs()
                         .withRecombinedResponses().withExpandedCoordinateLaws();
-                if (profile.equals("projected")) yield expanded.withProjectedCoordinateLaws();
-                yield profile.equals("expanded-stable") ? expanded.withExtrapolationSelection() : expanded;
+                if (profile.equals("expanded")) yield expanded;
+                if (profile.equals("expanded-stable")) yield expanded.withExtrapolationSelection();
+                var projected = expanded.withProjectedCoordinateLaws();
+                if (profile.equals("projected")) yield projected;
+                var decimal = projected.withShortDecimalCoefficients();
+                yield profile.equals("decimal") ? decimal : decimal.withNestedCoordinateLaws();
             }
             case "joint" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs();
             default -> throw new IllegalArgumentException("unknown profile");
@@ -89,7 +93,7 @@ public final class ErbenchRegressor {
                                        Optional<RankedEquation> selected) throws IOException {
         try (var rows = Files.newBufferedWriter(path, java.nio.charset.StandardCharsets.UTF_8,
                 java.nio.file.StandardOpenOption.CREATE_NEW, java.nio.file.StandardOpenOption.WRITE)) {
-            boolean markChoice = profile.equals("projected") || profile.equals("expanded") || profile.equals("recombined");
+            boolean markChoice = List.of("recombined", "expanded", "projected", "decimal", "nested").contains(profile);
             rows.write(markChoice ? "family\texpression\tselected\n" : "family\texpression\n");
             for (var candidate : ranked) {
                 rows.write(candidate.model().family() + "\t" + expression(Optional.of(candidate)));

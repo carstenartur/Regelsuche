@@ -33,7 +33,7 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
     }
 
     /** Additional multivariable structures explored on the same fitting fold as the other candidates. */
-    public enum Structure { COUPLED_TERMS, IMPLICIT_POWER_RELATIONS, FACTORED_RESPONSES, SIMPLE_EXPONENTS, JOINT_FREQUENCIES, CONDITION_FREQUENCY_LAWS, SIMPLE_CONSTANTS, NESTED_ARGUMENTS, RESIDUAL_REFINEMENT, MODULATED_HARMONICS, COMPOSED_COORDINATE_LAWS, JOINT_COORDINATE_PAIRS, EXACT_OBSERVED_POLYNOMIALS, EXACT_MULTIVARIATE_POLYNOMIALS, EXTRAPOLATION_SELECTION, RECOMBINED_RESPONSES, EXPANDED_COORDINATE_LAWS, PROJECTED_COORDINATE_LAWS }
+    public enum Structure { COUPLED_TERMS, IMPLICIT_POWER_RELATIONS, FACTORED_RESPONSES, SIMPLE_EXPONENTS, JOINT_FREQUENCIES, CONDITION_FREQUENCY_LAWS, SIMPLE_CONSTANTS, NESTED_ARGUMENTS, RESIDUAL_REFINEMENT, MODULATED_HARMONICS, COMPOSED_COORDINATE_LAWS, JOINT_COORDINATE_PAIRS, EXACT_OBSERVED_POLYNOMIALS, EXACT_MULTIVARIATE_POLYNOMIALS, EXTRAPOLATION_SELECTION, RECOMBINED_RESPONSES, EXPANDED_COORDINATE_LAWS, PROJECTED_COORDINATE_LAWS, SHORT_DECIMAL_COEFFICIENTS, NESTED_COORDINATE_LAWS }
 
     public EquationSearchOptions(boolean outputPowers, boolean separableConstraints,
                                  Optional<EquationSearchResult> prior, Optional<ForwardSearch> forwardSearch,
@@ -155,6 +155,16 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
     /** Adds sparse sums and quotients by projecting out a common elementary basis on the fitting fold. */
     public EquationSearchOptions withProjectedCoordinateLaws() {
         return withStructure(Structure.PROJECTED_COORDINATE_LAWS);
+    }
+
+    /** Tests nearby short decimal literals and preserves the original fitted candidate. */
+    public EquationSearchOptions withShortDecimalCoefficients() {
+        return withStructure(Structure.SHORT_DECIMAL_COEFFICIENTS);
+    }
+
+    /** Matches two nested coordinate expressions by their residual directions. */
+    public EquationSearchOptions withNestedCoordinateLaws() {
+        return withStructure(Structure.NESTED_COORDINATE_LAWS);
     }
 
     /** Interpolates bounded univariate polynomials from exact observations and checks both existing holdouts. */

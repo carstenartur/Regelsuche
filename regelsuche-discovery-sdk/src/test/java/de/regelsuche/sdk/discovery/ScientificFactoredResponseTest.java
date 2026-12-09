@@ -61,6 +61,27 @@ class ScientificFactoredResponseTest {
     }
 
     @Test
+    void shortDecimalPeerKeepsTheOriginalFitInThePortfolio() {
+        double slope = -3.14729;
+        double[][] x = new double[96][1];
+        double[] y = new double[x.length];
+        for (int i = 0; i < x.length; i++) {
+            x[i][0] = (i + 1) / 32.0;
+            y[i] = (slope - 8 * Math.ulp(slope)) * x[i][0];
+        }
+        var result = RegelsucheDiscovery.discoverEquationsWithOptions(
+                x, y, EquationSearchOptions.standard().withShortDecimalCoefficients());
+        var pair = result.coefficientComparisons().stream()
+                .filter(p -> p.restricted().model().family().equals("short_decimal_scale"))
+                .findFirst().orElseThrow();
+        assertTrue(result.ranked().contains(pair.unrestricted()));
+        assertTrue(result.ranked().contains(pair.restricted()));
+        double[] next = {4.0};
+        assertNotEquals(4 * slope, pair.unrestricted().model().predict(next));
+        assertEquals(4 * slope, pair.restricted().model().predict(next));
+    }
+
+    @Test
     void addedStructuresAreImmutableAndCompositionPreservesOptions() {
         var structures = EnumSet.of(EquationSearchOptions.Structure.COUPLED_TERMS);
         var initial = new EquationSearchOptions(false, false, Optional.empty(), Optional.empty(),
@@ -76,7 +97,8 @@ class ScientificFactoredResponseTest {
         assertFalse(options.withJointCoordinatePairs().structures().contains(EquationSearchOptions.Structure.EXACT_OBSERVED_POLYNOMIALS));
         assertEquals(allStructures, options.withJointCoordinatePairs().withExactObservedPolynomials()
                 .withExactMultivariatePolynomials().withRecombinedResponses().withExtrapolationSelection()
-                .withExpandedCoordinateLaws().withProjectedCoordinateLaws().structures());
+                .withExpandedCoordinateLaws().withProjectedCoordinateLaws()
+                .withShortDecimalCoefficients().withNestedCoordinateLaws().structures());
         assertTrue(options.signalDiagnostics() && options.dynamicSignalDiagnostics() && options.outputPowers());
         assertTrue(EquationSearchOptions.standard().structures().isEmpty());
         var broad = EquationSearchOptions.broadSearch();
@@ -85,9 +107,12 @@ class ScientificFactoredResponseTest {
         assertFalse(broad.structures().contains(EquationSearchOptions.Structure.EXTRAPOLATION_SELECTION));
         assertFalse(broad.structures().contains(EquationSearchOptions.Structure.EXPANDED_COORDINATE_LAWS));
         assertFalse(broad.structures().contains(EquationSearchOptions.Structure.PROJECTED_COORDINATE_LAWS));
+        assertFalse(broad.structures().contains(EquationSearchOptions.Structure.SHORT_DECIMAL_COEFFICIENTS));
+        assertFalse(broad.structures().contains(EquationSearchOptions.Structure.NESTED_COORDINATE_LAWS));
         assertEquals(options.structures(), broad.withComposedCoordinateLaws().structures());
         assertEquals(allStructures, broad.withJointCoordinatePairs().withExactObservedPolynomials()
                 .withExactMultivariatePolynomials().withRecombinedResponses().withExtrapolationSelection()
-                .withExpandedCoordinateLaws().withProjectedCoordinateLaws().structures());
+                .withExpandedCoordinateLaws().withProjectedCoordinateLaws()
+                .withShortDecimalCoefficients().withNestedCoordinateLaws().structures());
     }
 }
