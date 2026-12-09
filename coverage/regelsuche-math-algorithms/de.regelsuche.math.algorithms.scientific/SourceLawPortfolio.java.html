@@ -13,28 +13,42 @@ final class SourceLawPortfolio {
     static List&lt;EquationModel&gt; fit(List&lt;EquationSearchResult&gt; sources, double[][] x, double[] y) {
 <span class="nc" id="L14">        var candidates = new ArrayList&lt;EquationModel&gt;();</span>
 <span class="nc bnc" id="L15" title="All 2 branches missed.">        for (var previous : sources) {</span>
-<span class="nc" id="L16">            previous.best().map(RankedEquation::model).ifPresent(model -&gt; {</span>
-<span class="nc" id="L17">                candidates.addAll(TransferredEquation.fit(model, x, y));</span>
-<span class="nc" id="L18">                var parent = &quot;(&quot; + model.expression() + &quot;)&quot;;</span>
-<span class="nc" id="L19">                add(candidates, model, &quot;tanh&quot; + parent, row -&gt; Math.tanh(model.predict(row)), ScientificFormula::tanh, x);</span>
-<span class="nc" id="L20">                add(candidates, model, &quot;sin&quot; + parent, row -&gt; Math.sin(model.predict(row)), ScientificFormula::sin, x);</span>
-<span class="nc bnc" id="L21" title="All 2 branches missed.">                for (int column = 0; column &lt; Math.min(x[0].length, 8); column++) {</span>
-<span class="nc" id="L22">                    int axis = column;</span>
-<span class="nc" id="L23">                    add(candidates, model, parent + &quot;*x&quot; + axis, row -&gt; model.predict(row) * row[axis],</span>
-<span class="nc" id="L24">                            formula -&gt; formula.multiply(ScientificFormula.input(axis)), x);</span>
-                }
-<span class="nc" id="L26">            });</span>
-<span class="nc" id="L27">        }</span>
-<span class="nc" id="L28">        return candidates;</span>
+<span class="nc" id="L16">            previous.best().map(RankedEquation::model).ifPresent(model -&gt; candidates.addAll(fitModel(model, x, y)));</span>
+<span class="nc" id="L17">        }</span>
+<span class="nc" id="L18">        return candidates;</span>
     }
+
+    static List&lt;EquationModel&gt; fitModel(EquationModel model, double[][] x, double[] y) {
+<span class="nc" id="L22">        var candidates = new ArrayList&lt;&gt;(TransferredEquation.fit(model, x, y));</span>
+<span class="nc" id="L23">        var parent = &quot;(&quot; + model.expression() + &quot;)&quot;;</span>
+<span class="nc" id="L24">        add(candidates, model, &quot;tanh&quot; + parent, row -&gt; Math.tanh(model.predict(row)), ScientificFormula::tanh, x);</span>
+<span class="nc" id="L25">        add(candidates, model, &quot;sin&quot; + parent, row -&gt; Math.sin(model.predict(row)), ScientificFormula::sin, x);</span>
+<span class="nc bnc" id="L26" title="All 2 branches missed.">        for (int column = 0; column &lt; Math.min(x[0].length, 8); column++) {</span>
+<span class="nc" id="L27">            int axis = column;</span>
+<span class="nc" id="L28">            add(candidates, model, parent + &quot;*x&quot; + axis, row -&gt; model.predict(row) * row[axis],</span>
+<span class="nc" id="L29">                    formula -&gt; formula.multiply(ScientificFormula.input(axis)), x);</span>
+        }
+<span class="nc" id="L31">        return candidates;</span>
+    }
+
+    static void addProduct(List&lt;EquationModel&gt; candidates, EquationModel model, ScientificFormula factor, double[][] x) {
+<span class="nc" id="L35">        add(candidates, model, &quot;(&quot; + model.expression() + &quot;)*&quot; + factor.expression(),</span>
+<span class="nc" id="L36">                row -&gt; model.predict(row) * factor.applyAsDouble(row), formula -&gt; formula.multiply(factor), x, factor.operationCount());</span>
+<span class="nc" id="L37">    }</span>
 
     private static void add(List&lt;EquationModel&gt; candidates, EquationModel source, String expression,
                             ToDoubleFunction&lt;double[]&gt; fallback, UnaryOperator&lt;ScientificFormula&gt; compose, double[][] x) {
-<span class="nc" id="L33">        Optional&lt;ScientificFormula&gt; formula = source.formula().map(compose);</span>
-<span class="nc" id="L34">        ToDoubleFunction&lt;double[]&gt; evaluator = formula.&lt;ToDoubleFunction&lt;double[]&gt;&gt;map(f -&gt; f).orElse(fallback);</span>
-<span class="nc bnc" id="L35" title="All 4 branches missed.">        for (var row : x) if (!Double.isFinite(evaluator.applyAsDouble(row))) return;</span>
-<span class="nc" id="L36">        int cost = (int) Math.min(Integer.MAX_VALUE, source.complexity() + 2L);</span>
-<span class="nc" id="L37">        candidates.add(new EquationModel(&quot;composed_source_law&quot;, expression, cost, source.fittedParameterCount(), evaluator));</span>
-<span class="nc" id="L38">    }</span>
+<span class="nc" id="L41">        add(candidates, source, expression, fallback, compose, x, 0);</span>
+<span class="nc" id="L42">    }</span>
+
+    private static void add(List&lt;EquationModel&gt; candidates, EquationModel source, String expression,
+                            ToDoubleFunction&lt;double[]&gt; fallback, UnaryOperator&lt;ScientificFormula&gt; compose,
+                            double[][] x, int extraOperations) {
+<span class="nc" id="L47">        Optional&lt;ScientificFormula&gt; formula = source.formula().map(compose);</span>
+<span class="nc" id="L48">        ToDoubleFunction&lt;double[]&gt; evaluator = formula.&lt;ToDoubleFunction&lt;double[]&gt;&gt;map(f -&gt; f).orElse(fallback);</span>
+<span class="nc bnc" id="L49" title="All 4 branches missed.">        for (var row : x) if (!Double.isFinite(evaluator.applyAsDouble(row))) return;</span>
+<span class="nc" id="L50">        int cost = (int) Math.min(Integer.MAX_VALUE, source.complexity() + 2L + extraOperations);</span>
+<span class="nc" id="L51">        candidates.add(new EquationModel(&quot;composed_source_law&quot;, expression, cost, source.fittedParameterCount(), evaluator));</span>
+<span class="nc" id="L52">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

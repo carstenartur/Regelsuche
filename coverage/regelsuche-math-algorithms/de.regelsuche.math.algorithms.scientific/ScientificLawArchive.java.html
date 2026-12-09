@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ScientificLawArchive.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ScientificLawArchive.java</span></div><h1>ScientificLawArchive.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.ToDoubleFunction;
+import java.util.regex.Pattern;
+
+/** Frozen winners from independent experiments. The archive retains models and column metadata, not training rows. */
+public record ScientificLawArchive(List&lt;Entry&gt; entries) {
+<span class="nc" id="L15">    private static final Pattern COLUMN = Pattern.compile(&quot;\\bx(\\d+)\\b&quot;);</span>
+    private static final int MAX_AXES = 8;
+
+<span class="nc" id="L18">    public ScientificLawArchive {</span>
+<span class="nc" id="L19">        entries = List.copyOf(entries);</span>
+<span class="nc bnc" id="L20" title="All 2 branches missed.">        if (entries.size() &gt; 64) throw new IllegalArgumentException(&quot;at most 64 archived experiments&quot;);</span>
+<span class="nc" id="L21">        var identifiers = new LinkedHashSet&lt;String&gt;();</span>
+<span class="nc bnc" id="L22" title="All 2 branches missed.">        for (var entry : entries) {</span>
+<span class="nc bnc" id="L23" title="All 2 branches missed.">            if (!identifiers.add(entry.id())) throw new IllegalArgumentException(&quot;duplicate experiment id&quot;);</span>
+<span class="nc" id="L24">        }</span>
+<span class="nc" id="L25">    }</span>
+
+    /** Canonical coordinate = measured value * scale + offset. An empty dimension denotes anonymous raw inputs. */
+    public record Unit(String dimension, double scale, double offset) {
+<span class="nc" id="L29">        public static final Unit ANONYMOUS = new Unit(&quot;&quot;, 1, 0);</span>
+
+<span class="nc" id="L31">        public Unit {</span>
+<span class="nc" id="L32">            Objects.requireNonNull(dimension, &quot;dimension&quot;);</span>
+<span class="nc bnc" id="L33" title="All 6 branches missed.">            if (!Double.isFinite(scale) || scale &lt;= 0 || !Double.isFinite(offset)</span>
+<span class="nc bnc" id="L34" title="All 6 branches missed.">                    || (dimension.isEmpty() &amp;&amp; (scale != 1 || offset != 0))) {</span>
+<span class="nc" id="L35">                throw new IllegalArgumentException(&quot;invalid coordinate units&quot;);</span>
+            }
+<span class="nc" id="L37">        }</span>
+
+<span class="nc bnc" id="L39" title="All 4 branches missed.">        boolean isCanonical() { return scale == 1 &amp;&amp; offset == 0; }</span>
+
+<span class="nc bnc" id="L41" title="All 2 branches missed.">        double canonical(double value) { return isCanonical() ? value : value * scale + offset; }</span>
+
+        ScientificFormula canonicalInput(int column) {
+<span class="nc" id="L44">            var input = ScientificFormula.input(column);</span>
+<span class="nc bnc" id="L45" title="All 2 branches missed.">            return isCanonical() ? input : input.multiply(ScientificFormula.literal(scale)).add(ScientificFormula.literal(offset));</span>
+        }
+    }
+
+    public record Entry(String id, List&lt;Unit&gt; units, EquationModel model) {
+<span class="nc" id="L50">        public Entry {</span>
+<span class="nc bnc" id="L51" title="All 2 branches missed.">            if (id.isBlank()) throw new IllegalArgumentException(&quot;an experiment identifier is required&quot;);</span>
+<span class="nc" id="L52">            units = axes(units);</span>
+<span class="nc" id="L53">            Objects.requireNonNull(model, &quot;model&quot;);</span>
+<span class="nc" id="L54">        }</span>
+
+        /** Remembers the actual training-selected winner. An abstaining source adds no law. */
+        public static Optional&lt;Entry&gt; from(String id, List&lt;Unit&gt; units, EquationSearchResult result) {
+<span class="nc bnc" id="L58" title="All 2 branches missed.">            if (units.size() != result.featureCount()) throw new IllegalArgumentException(&quot;source schema width mismatch&quot;);</span>
+<span class="nc" id="L59">            return result.best().map(ranked -&gt; new Entry(id, units, ranked.model()));</span>
+        }
+    }
+
+    private static List&lt;Unit&gt; axes(List&lt;Unit&gt; units) {
+<span class="nc bnc" id="L64" title="All 4 branches missed.">        if (units.isEmpty() || units.size() &gt; MAX_AXES) throw new IllegalArgumentException(&quot;one to eight axes required&quot;);</span>
+<span class="nc" id="L65">        return List.copyOf(units);</span>
+    }
+
+    /** maxMappingsPerEntry bounds complete injective assignments per source; maxRetained bounds full refits globally. */
+    public record Query(ScientificLawArchive archive, List&lt;Unit&gt; targetUnits, int maxMappingsPerEntry, int maxRetained) {
+<span class="nc" id="L70">        public Query {</span>
+<span class="nc" id="L71">            Objects.requireNonNull(archive, &quot;archive&quot;);</span>
+<span class="nc" id="L72">            targetUnits = axes(targetUnits);</span>
+<span class="nc bnc" id="L73" title="All 8 branches missed.">            if (maxMappingsPerEntry &lt; 1 || maxMappingsPerEntry &gt; 256 || maxRetained &lt; 1 || maxRetained &gt; 16) {</span>
+<span class="nc" id="L74">                throw new IllegalArgumentException(&quot;use 1–256 mappings per source and 1–16 finalists&quot;);</span>
+            }
+<span class="nc" id="L76">        }</span>
+
+        List&lt;EquationModel&gt; fit(double[][] x, double[] y) {
+<span class="nc bnc" id="L79" title="All 2 branches missed.">            if (x[0].length != targetUnits.size()) throw new IllegalArgumentException(&quot;target schema width mismatch&quot;);</span>
+<span class="nc" id="L80">            var shortlist = new ArrayList&lt;Mapping&gt;();</span>
+<span class="nc bnc" id="L81" title="All 2 branches missed.">            for (var entry : archive.entries()) {</span>
+<span class="nc bnc" id="L82" title="All 2 branches missed.">                if (entry.units().size() &lt;= targetUnits.size()) {</span>
+<span class="nc" id="L83">                    enumerate(entry, new int[entry.units().size()], 0, 0, maxMappingsPerEntry, x, y, shortlist);</span>
+                }
+<span class="nc" id="L85">            }</span>
+<span class="nc" id="L86">            var candidates = new ArrayList&lt;EquationModel&gt;();</span>
+<span class="nc" id="L87">            var expressions = new LinkedHashSet&lt;String&gt;();</span>
+<span class="nc bnc" id="L88" title="All 2 branches missed.">            for (var match : shortlist) {</span>
+<span class="nc" id="L89">                var mapped = match.model();</span>
+<span class="nc" id="L90">                var fitted = SourceLawPortfolio.fitModel(mapped, x, y);</span>
+<span class="nc bnc" id="L91" title="All 2 branches missed.">                for (int col = 0; col &lt; targetUnits.size(); col++) {</span>
+<span class="nc" id="L92">                    var unit = targetUnits.get(col);</span>
+<span class="nc bnc" id="L93" title="All 2 branches missed.">                    if (!unit.isCanonical()) SourceLawPortfolio.addProduct(fitted, mapped, unit.canonicalInput(col), x);</span>
+                }
+<span class="nc bnc" id="L95" title="All 2 branches missed.">                for (var candidate : fitted) {</span>
+<span class="nc bnc" id="L96" title="All 2 branches missed.">                    if (expressions.add(candidate.expression())) {</span>
+<span class="nc" id="L97">                        candidates.add(new EquationModel(&quot;archive/&quot; + match.entry().id() + &quot;/&quot; + Arrays.toString(match.axes())</span>
+<span class="nc" id="L98">                                + &quot;/&quot; + candidate.family(), candidate.expression(), candidate.complexity(),</span>
+<span class="nc" id="L99">                                candidate.fittedParameterCount(), candidate.evaluator()));</span>
+                    }
+<span class="nc" id="L101">                }</span>
+<span class="nc" id="L102">            }</span>
+<span class="nc" id="L103">            return candidates;</span>
+        }
+
+        private int enumerate(Entry entry, int[] assignment, int depth, int used, int remaining,
+                              double[][] x, double[] y, ArrayList&lt;Mapping&gt; shortlist) {
+<span class="nc bnc" id="L108" title="All 2 branches missed.">            if (depth == assignment.length) {</span>
+<span class="nc" id="L109">                var match = new Mapping(entry, assignment.clone(), targetUnits, 0);</span>
+<span class="nc" id="L110">                double score = screen(match, x, y);</span>
+<span class="nc bnc" id="L111" title="All 2 branches missed.">                if (Double.isFinite(score)) {</span>
+<span class="nc" id="L112">                    shortlist.add(new Mapping(entry, match.axes(), targetUnits, score));</span>
+<span class="nc" id="L113">                    shortlist.sort(Comparator.comparingDouble(Mapping::score));</span>
+<span class="nc bnc" id="L114" title="All 2 branches missed.">                    if (shortlist.size() &gt; maxRetained) shortlist.removeLast();</span>
+                }
+<span class="nc" id="L116">                return remaining - 1;</span>
+            }
+<span class="nc bnc" id="L118" title="All 4 branches missed.">            for (int col = 0; col &lt; targetUnits.size() &amp;&amp; remaining &gt; 0; col++) {</span>
+<span class="nc" id="L119">                int bit = 1 &lt;&lt; col;</span>
+<span class="nc bnc" id="L120" title="All 4 branches missed.">                if ((used &amp; bit) == 0 &amp;&amp; entry.units().get(depth).dimension().equals(targetUnits.get(col).dimension())) {</span>
+<span class="nc" id="L121">                    assignment[depth] = col;</span>
+<span class="nc" id="L122">                    remaining = enumerate(entry, assignment, depth + 1, used | bit, remaining, x, y, shortlist);</span>
+                }
+            }
+<span class="nc" id="L125">            return remaining;</span>
+        }
+    }
+
+    /** Deterministic target-fit-only screening of shapes supported by the existing portfolio. */
+    private static double screen(Mapping match, double[][] x, double[] y) {
+<span class="nc" id="L131">        int count = Math.min(32, x.length);</span>
+<span class="nc" id="L132">        double[] losses = new double[3 + 2 * x[0].length];</span>
+<span class="nc" id="L133">        double[] sourceRow = new double[match.axes().length];</span>
+<span class="nc bnc" id="L134" title="All 2 branches missed.">        for (int row = 0; row &lt; count; row++) {</span>
+<span class="nc" id="L135">            int i = row * x.length / count;</span>
+<span class="nc" id="L136">            double v = match.predict(x[i], sourceRow);</span>
+<span class="nc bnc" id="L137" title="All 2 branches missed.">            if (!Double.isFinite(v)) return Double.POSITIVE_INFINITY;</span>
+<span class="nc" id="L138">            double target = y[i], scale = Math.max(1, Math.abs(target));</span>
+<span class="nc" id="L139">            accumulate(losses, 0, v, target, scale);</span>
+<span class="nc" id="L140">            accumulate(losses, 1, Math.sin(v), target, scale);</span>
+<span class="nc" id="L141">            accumulate(losses, 2, Math.tanh(v), target, scale);</span>
+<span class="nc bnc" id="L142" title="All 2 branches missed.">            for (int col = 0; col &lt; x[i].length; col++) {</span>
+<span class="nc" id="L143">                accumulate(losses, 3 + col, v * x[i][col], target, scale);</span>
+<span class="nc" id="L144">                double canonical = match.targetUnits().get(col).canonical(x[i][col]);</span>
+<span class="nc" id="L145">                accumulate(losses, 3 + x[i].length + col, v * canonical, target, scale);</span>
+            }
+        }
+<span class="nc" id="L148">        return Arrays.stream(losses).min().orElseThrow();</span>
+    }
+
+    private static void accumulate(double[] losses, int index, double value, double target, double scale) {
+<span class="nc" id="L152">        double residual = value / scale - target / scale;</span>
+<span class="nc bnc" id="L153" title="All 2 branches missed.">        losses[index] += Double.isFinite(residual) ? residual * residual : Double.POSITIVE_INFINITY;</span>
+<span class="nc" id="L154">    }</span>
+
+<span class="nc" id="L156">    private record Mapping(Entry entry, int[] axes, List&lt;Unit&gt; targetUnits, double score) {</span>
+        double predict(double[] targetRow, double[] sourceRow) {
+<span class="nc bnc" id="L158" title="All 2 branches missed.">            for (int i = 0; i &lt; axes.length; i++) {</span>
+<span class="nc" id="L159">                var from = targetUnits.get(axes[i]);</span>
+<span class="nc" id="L160">                var to = entry.units().get(i);</span>
+<span class="nc" id="L161">                double raw = targetRow[axes[i]];</span>
+<span class="nc bnc" id="L162" title="All 2 branches missed.">                sourceRow[i] = from.equals(to) ? raw : (raw * from.scale() + from.offset() - to.offset()) / to.scale();</span>
+<span class="nc bnc" id="L163" title="All 2 branches missed.">                if (!Double.isFinite(sourceRow[i])) return Double.NaN;</span>
+            }
+<span class="nc" id="L165">            return entry.model().predict(sourceRow);</span>
+        }
+
+        EquationModel model() {
+<span class="nc" id="L169">            var substitutions = new ScientificFormula[axes.length];</span>
+<span class="nc bnc" id="L170" title="All 2 branches missed.">            for (int i = 0; i &lt; axes.length; i++) {</span>
+<span class="nc" id="L171">                var from = targetUnits.get(axes[i]);</span>
+<span class="nc" id="L172">                var to = entry.units().get(i);</span>
+<span class="nc" id="L173">                var input = ScientificFormula.input(axes[i]);</span>
+<span class="nc bnc" id="L174" title="All 2 branches missed.">                if (!from.equals(to)) {</span>
+<span class="nc" id="L175">                    input = input.multiply(ScientificFormula.literal(from.scale())).add(ScientificFormula.literal(from.offset()))</span>
+<span class="nc" id="L176">                            .subtract(ScientificFormula.literal(to.offset())).divide(ScientificFormula.literal(to.scale()));</span>
+                }
+<span class="nc" id="L178">                substitutions[i] = input;</span>
+            }
+<span class="nc" id="L180">            var source = entry.model();</span>
+<span class="nc" id="L181">            var formula = source.formula().map(f -&gt; f.withInputs(substitutions));</span>
+<span class="nc" id="L182">            String expression = formula.map(ScientificFormula::expression).orElseGet(() -&gt;</span>
+<span class="nc" id="L183">                    COLUMN.matcher(source.expression()).replaceAll(m -&gt; substitutions[Integer.parseInt(m.group(1))].expression()));</span>
+<span class="nc" id="L184">            ToDoubleFunction&lt;double[]&gt; evaluator = formula.&lt;ToDoubleFunction&lt;double[]&gt;&gt;map(f -&gt; f)</span>
+<span class="nc" id="L185">                    .orElseGet(() -&gt; row -&gt; predict(row, new double[axes.length]));</span>
+<span class="nc" id="L186">            int extraWork = Arrays.stream(substitutions).mapToInt(ScientificFormula::operationCount).sum();</span>
+<span class="nc" id="L187">            int complexity = (int) Math.min(Integer.MAX_VALUE, (long) source.complexity() + extraWork);</span>
+<span class="nc" id="L188">            return new EquationModel(source.family(), expression, complexity, source.fittedParameterCount(), evaluator);</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

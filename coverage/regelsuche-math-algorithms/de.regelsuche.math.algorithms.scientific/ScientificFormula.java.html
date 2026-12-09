@@ -124,21 +124,35 @@ public final class ScientificFormula implements ToDoubleFunction&lt;double[]&gt;
 
 <span class="fc" id="L125">    @Override public double applyAsDouble(double[] inputs) { return evaluate.applyAsDouble(inputs); }</span>
 
+    /** Compose typed input conversions without parsing the expression display or changing operator ordering. */
+    ScientificFormula withInputs(ScientificFormula[] inputs) {
+<span class="nc" id="L129">        return replaceInputs(tree, inputs);</span>
+    }
+
+    private static ScientificFormula replaceInputs(Expr node, ScientificFormula[] inputs) {
+<span class="nc bnc" id="L133" title="All 2 branches missed.">        if (node instanceof VariableExpr variable) return inputs[Integer.parseInt(variable.name().substring(1))];</span>
+<span class="nc" id="L134">        var function = (FunctionExpr) node;</span>
+<span class="nc bnc" id="L135" title="All 2 branches missed.">        if (isLiteral(function)) return literal(literalValue(function));</span>
+<span class="nc" id="L136">        var op = operation(function);</span>
+<span class="nc" id="L137">        var left = replaceInputs(function.argument(), inputs);</span>
+<span class="nc bnc" id="L138" title="All 2 branches missed.">        return function.arguments().size() == 1 ? left.unary(op) : left.binary(op, replaceInputs(function.arguments().get(1), inputs));</span>
+    }
+
     /** Human-readable expression; execution always uses the typed structure. */
-<span class="fc" id="L128">    public String expression() { return display(tree); }</span>
+<span class="fc" id="L142">    public String expression() { return display(tree); }</span>
 
     private static String display(Expr tree) {
-<span class="fc bfc" id="L131" title="All 2 branches covered.">        if (tree instanceof VariableExpr variable) return variable.name();</span>
-<span class="fc" id="L132">        FunctionExpr function = (FunctionExpr) tree;</span>
-<span class="fc bfc" id="L133" title="All 2 branches covered.">        if (isLiteral(function)) {</span>
-<span class="fc" id="L134">            String literal = Double.toString(literalValue(function));</span>
+<span class="fc bfc" id="L145" title="All 2 branches covered.">        if (tree instanceof VariableExpr variable) return variable.name();</span>
+<span class="fc" id="L146">        FunctionExpr function = (FunctionExpr) tree;</span>
+<span class="fc bfc" id="L147" title="All 2 branches covered.">        if (isLiteral(function)) {</span>
+<span class="fc" id="L148">            String literal = Double.toString(literalValue(function));</span>
             // The sign of a negative power base must stay inside the exponentiation.
-<span class="fc bfc" id="L136" title="All 2 branches covered.">            return literal.startsWith(&quot;-&quot;) ? &quot;(&quot; + literal + &quot;)&quot; : literal;</span>
+<span class="fc bfc" id="L150" title="All 2 branches covered.">            return literal.startsWith(&quot;-&quot;) ? &quot;(&quot; + literal + &quot;)&quot; : literal;</span>
         }
-<span class="fc" id="L138">        var op = operation(function);</span>
-<span class="fc" id="L139">        var left = display(function.argument());</span>
-<span class="fc bfc" id="L140" title="All 2 branches covered.">        if (function.arguments().size() == 1) return op.symbol + &quot;(&quot; + left + &quot;)&quot;;</span>
-<span class="fc" id="L141">        return &quot;(&quot; + left + op.symbol + display(function.arguments().get(1)) + &quot;)&quot;;</span>
+<span class="fc" id="L152">        var op = operation(function);</span>
+<span class="fc" id="L153">        var left = display(function.argument());</span>
+<span class="fc bfc" id="L154" title="All 2 branches covered.">        if (function.arguments().size() == 1) return op.symbol + &quot;(&quot; + left + &quot;)&quot;;</span>
+<span class="fc" id="L155">        return &quot;(&quot; + left + op.symbol + display(function.arguments().get(1)) + &quot;)&quot;;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
