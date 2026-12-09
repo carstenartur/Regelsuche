@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ein Trägerkriterium bestimmt, welche Primzahlbasen denselben Rekord behalten. Proof, example and an exact direct check of 5,317 cases.">
+  <title>Welche Primzahlen braucht ein Rekord? · Regelsuche</title>
+  <link rel="stylesheet" href="../stil.css">
+</head>
+<body>
+  <header class="screen-only"><a href="../">Forschungsnotizen</a> · <a href="index.html">Primachsenrekorde</a> · <a href="#english" lang="en">English</a></header>
+  <main><article>
+    <p class="meta">Primachsenraum · Ergänzung vom 8. Dezember 2026</p>
+    <h1>Welche Primzahlen braucht ein Rekord?</h1>
+    <p>Zu einer gegebenen Primzahlmenge <i>Q</i> betrachten wir die Zahlen bis <i>X</i>, deren Primfaktoren alle in <i>Q</i> liegen. Für zwei solche Zahlen <i>A</i> &lt; <i>B</i> teilt der Wert κ die euklidische Länge ihrer Exponentendifferenz durch ln(<i>B</i>/<i>A</i>). Das Maximum über alle Paare sei <i>K</i><sub><i>Q</i></sub>(<i>X</i>). Für eine nichtleere Teilbasis <i>P</i> ⊆ <i>Q</i> setzen wir <i>X</i> ≥ min <i>P</i> voraus, damit ein Paar existiert.</p>
+    <h2>Das Kriterium</h2>
+    <p>Man wähle ein beliebiges maximierendes Paar. Sein Träger <i>D</i> enthält genau die Primzahlen, deren Exponenten in <i>A</i> und <i>B</i> verschieden sind. Dann gilt</p>
+    <p><strong><i>K</i><sub><i>P</i></sub>(<i>X</i>) = <i>K</i><sub><i>Q</i></sub>(<i>X</i>) genau dann, wenn <i>D</i> ⊆ <i>P</i>.</strong></p>
+    <p>Ist eine vollständige Rekordfolge für <i>Q</i> bekannt, genügt pro neuem Rekord ein Mengenvergleich. Er zeigt für jede Teilbasis, wann sie das Maximum behält, verliert oder wieder erreicht. Bei einem Verlust muss der kleinere Wert separat bestimmt werden.</p>
+    <p>Beispiel für <i>Q</i> = {2, 3, 7, 11} und <i>X</i> = 75. Ein maximierendes Paar ist 63 = 3² · 7 und 64 = 2⁶. Sein Träger ist {2, 3, 7}. Man kann die 11 weglassen und behält denselben Wert. Lässt man auch die 7 weg, sinkt der Rekord.</p>
+    <h2>Beweis</h2>
+    <p>Liegt <i>D</i> in <i>P</i>, dividiert man beide Endpunkte durch ihren größten gemeinsamen Teiler. Damit verschwinden alle Primfaktoren außerhalb von <i>P</i>. Exponentendifferenz und Quotient bleiben gleich und die gekürzten Endpunkte liegen weiterhin unter der Grenze oder auf ihr.</p>
+    <p>Für die Rückrichtung betrachte man die Exponentendifferenzen <i>d</i> und <i>e</i> zweier maximierender Paare mit rationalen Quotienten <i>r</i> und <i>s</i> größer als eins. Aus dem Gleichstand folgt ln <i>r</i> / ln <i>s</i> = ‖<i>d</i>‖₂ / ‖<i>e</i>‖₂. Die rechte Seite ist die Quadratwurzel eines positiven rationalen Werts. Wäre sie algebraisch irrational, wäre <i>s</i> hoch diesem Exponenten nach Gelfond–Schneider transzendent. Die Potenz ist jedoch die rationale Zahl <i>r</i>. Das Verhältnis ist folglich ein positiver Bruch <i>a</i>/<i>b</i>. Aus <i>r</i><sup><i>b</i></sup> = <i>s</i><sup><i>a</i></sup> folgt durch eindeutige Primfaktorzerlegung <i>bd</i> = <i>ae</i>. Beide Richtungen haben also denselben Träger. Erreicht ein Paar aus <i>P</i> das volle Maximum, liegt dieser Träger in <i>P</i>.</p>
+    <section lang="en" id="english">
+      <h2>Which primes does a record require?</h2>
+      <p>For a finite set of primes <i>Q</i>, let <i>K</i><sub><i>Q</i></sub>(<i>X</i>) be the largest Euclidean length of an exponent difference divided by ln(<i>B</i>/<i>A</i>) over <i>Q</i>-smooth pairs 1 ≤ <i>A</i> &lt; <i>B</i> ≤ <i>X</i>. Let <i>P</i> be a nonempty subset of <i>Q</i> with <i>X</i> ≥ min <i>P</i>. Pick any maximizing pair for <i>Q</i>, and let <i>D</i> be the set of primes at which its exponents differ.</p>
+      <p><strong>The subbasis <i>P</i> attains the full maximum if and only if it contains <i>D</i>.</strong> When <i>P</i> contains <i>D</i>, divide the maximizing endpoints by their greatest common divisor. Their ratio and exponent difference are preserved, and all remaining prime factors belong to <i>P</i>. For necessity, take any two maximizing directions <i>d</i> and <i>e</i> with rational endpoint ratios <i>r</i>, <i>s</i> &gt; 1. Their common score implies ln <i>r</i> / ln <i>s</i> = ‖<i>d</i>‖₂ / ‖<i>e</i>‖₂. The latter is algebraic. If irrational, it would make <i>r</i> a transcendental power of <i>s</i> by the Gelfond–Schneider theorem. Write the ratio as a positive fraction <i>a</i>/<i>b</i>. Unique factorization of <i>r</i><sup><i>b</i></sup> = <i>s</i><sup><i>a</i></sup> gives <i>bd</i> = <i>ae</i>, so the supports coincide. A maximizing pair belonging to <i>P</i> therefore forces <i>D</i> ⊆ <i>P</i>.</p>
+      <p>For example, at <i>X</i> = 75 the basis {2, 3, 7, 11} has a maximizing pair (63, 64). Removing 11 preserves this record. Removing 7 as well decreases it. A certified record sequence for <i>Q</i> thus determines every interval of equality for each subbasis by a containment check at each record. A smaller maximum still requires its own calculation.</p>
+    </section>
+    <h2>Direkte Kontrolle · <span lang="en">Direct check</span></h2>
+    <table>
+      <caption>Alle nichtleeren Teilbasen an allen glatten Endpunkten mit vorhandenem Paar. <span lang="en">All eligible subbases and smooth endpoints.</span></caption>
+      <thead><tr><th scope="col">Basis <i>Q</i></th><th scope="col">Grenze <i>X</i></th><th scope="col">=</th><th scope="col">&lt;</th></tr></thead>
+      <tbody>
+        <tr><td>2, 3, 7, 11</td><td>210</td><td>131</td><td>645</td></tr>
+        <tr><td>2, 5, 13, 17</td><td>160</td><td>98</td><td>297</td></tr>
+        <tr><td>2, 3, 5, 7, 11</td><td>500</td><td>480</td><td>3 666</td></tr>
+      </tbody>
+    </table>
+    <p>Der Prüfer zählt die glatten Zahlen durch Probedivision auf und vergleicht pro Teilbasis alle Paare. Gerichtete rationale Logarithmusschranken trennen verschiedene Werte. In allen 5.317 Fällen stimmt der direkte Vergleich mit der Vorhersage des Trägers überein.</p>
+    <p lang="en">The verifier enumerates smooth numbers by trial division and compares every candidate pair in each subbasis. Rational logarithm intervals separate distinct scores. In all 5,317 cases the direct comparison agrees with the support test.</p>
+    <p>Beide Dateien in denselben Ordner speichern. <span lang="en">Save both files in one directory and run with Python 3.9 or later.</span> <a href="teilbasen.py" download>teilbasen.py</a> · <a href="fixed_basis_grid.py" download>fixed_basis_grid.py</a></p>
+    <pre><code>python3 teilbasen.py</code></pre>
+    <p class="meta">Mathematischer Projektentwurf mit KI-Unterstützung. Eine externe Begutachtung steht aus. <span lang="en">AI-assisted project note, awaiting external review.</span> <a href="https://doi.org/10.1112/S0025579300003971" lang="en">Baker, Linear forms in the logarithms of algebraic numbers (1966)</a>.</p>
+  </article></main>
+</body></html>

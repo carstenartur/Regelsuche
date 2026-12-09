@@ -158,6 +158,8 @@ public final class Z3EqualityProofReplay {
             if (!unitCombination && (header.size() != count + 4 || !header.get(3).is("farkas"))) {
                 throw new Invalid();
             }
+            int[] explicitWeights = unitCombination ? null : Z3FarkasWeights.integerWeights(
+                header.subList(4, header.size()).stream().map(Node::atom).toList());
             var used = new BitSet();
             var directedTerms = new ArrayList<Real>();
             Real sum = null;
@@ -165,13 +167,8 @@ public final class Z3EqualityProofReplay {
             for (int i = 0; i < count; i++) {
                 Step premise = clauseOnly ? clauseComplement(literals.get(i)) : step(parts.get(i + 1));
                 Formula formula = premise.conclusion();
-                Node weight = unitCombination
-                    ? new Node(formula instanceof Negation ? "-1" : "1", null)
-                    : header.get(i + 4);
-                String numeral = weight.atom();
-                // Admit only small nonzero integer weights; other formats remain unsupported.
-                if (!numeral.matches("-?[1-9][0-9]{0,5}")) throw new Invalid();
-                boolean negative = numeral.startsWith("-");
+                int weight = unitCombination ? (formula instanceof Negation ? -1 : 1) : explicitWeights[i];
+                boolean negative = weight < 0;
                 Order order;
                 if (!negative && formula instanceof Order direct) {
                     order = direct;
@@ -182,7 +179,7 @@ public final class Z3EqualityProofReplay {
                     strict |= !reversed.strict();
                 } else throw new Invalid();
                 Real difference = values.difference(order.upper(), order.lower());
-                Real term = values.product(asReal(values.value(weight)), difference);
+                Real term = values.product(asReal(values.value(new Node(Integer.toString(weight), null))), difference);
                 if (unitCombination) directedTerms.add(term);
                 sum = sum == null ? term : values.sum(sum, term);
                 used.or(premise.dependencies());

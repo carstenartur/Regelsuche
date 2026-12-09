@@ -1,7 +1,7 @@
 # Getting Started
 
 Ohne Installation: [aufgezeichnete Browserdemo](demos/recorded-discovery.html).
-Externe Java-Integration: [veröffentlichtes SDK 0.5.3 mit Maven-Beispiel](java-sdk-quickstart.md).
+Externe Java-Integration: [veröffentlichtes SDK 0.5.4 mit Maven-Beispiel](java-sdk-quickstart.md).
 English overview: [Start here](start-here.md).
 
 Diese Anleitung führt von einem leeren Checkout zur ersten nachvollziehbaren
@@ -10,7 +10,7 @@ Solver erforderlich.
 
 ## Voraussetzungen
 
-Wähle einen der beiden unterstützten Einstiege:
+Drei Wege führen zur ersten Demo.
 
 - **Docker:** aktueller Docker-Daemon; keine lokale Java-Installation nötig.
 - **Lokaler Java-Produktbuild:** JDK 25 und Maven 3.9.9+ aus der 3.x-Linie;
