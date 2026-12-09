@@ -22,6 +22,7 @@ public final class ErbenchRegressor {
             case "rounded" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs()
                     .withExactObservedPolynomials().withExactMultivariatePolynomials().withRoundedRationalLaws(1e-8);
             case "exact" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs().withExactObservedPolynomials();
+            case "recombined" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs().withRecombinedResponses();
             case "joint" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs();
             default -> throw new IllegalArgumentException("unknown profile");
         };
@@ -42,6 +43,16 @@ public final class ErbenchRegressor {
                 var result = RegelsucheDiscovery.discoverEquationsWithOptions(x, y, options);
                 var selected = result.parsimonious().or(result::best);
                 String prediction = expression(selected);
+                if (args.length == 2) {
+                    var path = Path.of(args[1]).resolve(Path.of(line).getFileName() + ".tsv");
+                    try (var rows = Files.newBufferedWriter(path, java.nio.charset.StandardCharsets.UTF_8,
+                            java.nio.file.StandardOpenOption.CREATE_NEW, java.nio.file.StandardOpenOption.WRITE)) {
+                        rows.write("family\texpression\n");
+                        for (var candidate : result.ranked()) {
+                            rows.write(candidate.model().family() + "\t" + expression(Optional.of(candidate)) + "\n");
+                        }
+                    }
+                }
                 if (args[0].equals("rounded")) {
                     var law = result.roundedRationalLaw().or(result::observedPolynomialLaw).or(() -> selected);
                     System.out.println("ERBENCH\t" + expression(law));
