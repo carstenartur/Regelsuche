@@ -46,7 +46,7 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
 - **Hypothese.** Eine automatisch gewählte implizite Spannungsrückkopplung kann gemessene Ausgangswerte über einen ganzen unbekannten Anregungsverlauf vorhersagen. Harmonie und Versuchsplanung lassen sich an separat erzeugten Resonanzdurchläufen kontrollieren.
 - **Umsetzungsstand.** Der mathematische Kern passt zeitdiskrete Feedbackmodelle per QR und Oszillatorgesetze per Fourierprojektion an. Das Discovery-SDK stellt Modellwahl, Simulation und Auswahl einer unterschiedlichen Anregung bereit.
-- **Befund.** Bei der realen Silverbox erreicht die gewählte kubische Rückkopplung im vollständigen Arrow-Test 0,326365 mV, die lineare Kontrolle 14,389203 mV. Bei vier synthetischen Testdurchläufen findet das kubische Gesetz beide ausgeprägten Sprünge. Die zusätzliche dritte Harmonische erhöht den Amplitudenfehler geringfügig. Die ausgewählte zusätzliche Messung unterscheidet beide Hypothesen, eine gleichverteilte Wahl gelingt in vier von acht Menüeinträgen. [Messwerte, Methoden und Maven-Reproduktion](silverbox/README.md)
+- **Befund.** Bei der realen Silverbox erreicht die gewählte kubische Rückkopplung im vollständigen Arrow-Test 0,326365 mV, die lineare Kontrolle 14,389203 mV. Bei vier synthetischen Testdurchläufen findet das kubische Gesetz beide ausgeprägten Sprünge. Die zusätzliche dritte Harmonische erhöht den Amplitudenfehler geringfügig. Die ausgewählte zusätzliche Messung unterscheidet beide Hypothesen, eine gleichverteilte Wahl gelingt in vier von acht Menüeinträgen. [Messwerte, Methoden und Maven-Reproduktion](silverbox/README.md) · [Abgleich aller drei Testsegmente mit dem offiziellen Python-Auswerter](silverbox/submission.md)
 - **Folgerung.** Das Ergebnis rechtfertigt eine unabhängige physische Prüfung an weiteren Schaltungen. Die kubische Modellfamilie enthält physikalisches Vorwissen.
 
 - [`PolynomialFeedback.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PolynomialFeedback.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PolynomialFeedback.java | public final class PolynomialFeedback { -->
@@ -974,6 +974,15 @@ Der [Transfer-Audit zu OpenAI Math](openai-math-transfer-audit.md) ordnet die ü
 - **Folgerung.** Die beiden geprüften Konstruktionsfamilien profitieren vom Transfer. Der Nutzen auf unabhängigen realen Messkampagnen bleibt zu untersuchen.
 
 - [`SourceLawPortfolio.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SourceLawPortfolio.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SourceLawPortfolio.java | final class SourceLawPortfolio { -->
+
+## Quellgesetze bei anderen Messspalten und Einheiten übertragen
+
+- **Hypothese.** Eine gute Zuordnung lässt sich aus einem gemischten Archiv früherer Gewinner bestimmen, wenn Spaltenreihenfolge und Einheiten der Zielmessung wechseln.
+- **Umsetzungsstand.** Die zuschaltbare Archivsuche vergleicht dimensionsverträgliche injektive Zuordnungen im mathematischen Kern. Die reguläre SDK-Modellwahl prüft die Finalisten auf beiden Ziel-Validierungsmengen.
+- **Befund.** Auf drei neuen Seeds erreicht das gemischte Archiv 18/24 Zielentscheidungen, die Suche ohne Archiv und die mit drei irrelevanten Quellen je 0/24. Alle Rauschkontrollen scheitern, das unabhängige Kontrollprodukt gelingt nur in anonymen Koordinaten. [Alle 108 Entscheidungen, Erstversuch und Reproduktion](measurement-law-archive/README.md)
+- **Folgerung.** Der Vergleich prüft die Zuordnung an generierten Familien. Ein Lernvorteil auf unabhängigen Messkampagnen muss separat gemessen werden.
+
+- [API und lokaler Vergleich](measurement-law-archive/README.md)
 
 ## Wiederverwendete Beobachtungspläne bei wechselndem Anfangszustand
 
