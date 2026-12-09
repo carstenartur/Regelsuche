@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import java.util.zip.GZIPInputStream;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
@@ -56,10 +57,7 @@ class AdmissibleWorkbenchBrowserTest {
     }
     @BeforeEach void open() {
         context = browser.newContext(new Browser.NewContextOptions().setViewportSize(1440, 1050));
-        page = context.newPage();
-        observe(page);
-        page.onRequest(recordWrites);
-        openWorkbench(page);
+        page = openWorkbench(newObservedPage(), app.baseUrl() + "/static/", this::newObservedPage);
     }
     @AfterEach void close() {
         try {
@@ -80,8 +78,18 @@ class AdmissibleWorkbenchBrowserTest {
         observed.onClose(closed -> record(lifecycle, "page closed: " + closed.url()));
     }
 
-    private void openWorkbench(Page target) {
-        String origin = app.baseUrl() + "/static/";
+    private Page newObservedPage() {
+        Page observed = context.newPage();
+        observe(observed);
+        observed.onRequest(recordWrites);
+        return observed;
+    }
+
+    Page openWorkbench(Page target, String origin, Supplier<Page> replacement) {
+        return openWorkbench(target, origin, replacement, false);
+    }
+
+    private Page openWorkbench(Page target, String origin, Supplier<Page> replacement, boolean retryUsed) {
         var scriptInterrupted = new AtomicBoolean();
         Consumer<Request> detectNetworkChange = request -> {
             if ("script".equals(request.resourceType())
@@ -93,25 +101,26 @@ class AdmissibleWorkbenchBrowserTest {
         target.onRequestFailed(detectNetworkChange);
         try {
             String url = origin + "admissible-workbench.html";
-            boolean navigationRetried = false;
+            boolean retryNavigation = false;
             try {
                 target.navigate(url);
             } catch (PlaywrightException failure) {
                 // Chromium may interrupt the top-level navigation while its
                 // network interface changes. Retry only this specific transport
                 // error, once; never retry server, page, or assertion failures.
-                if (!isInterruptedNavigation(failure)) throw failure;
-                navigationRetried = true;
+                if (retryUsed || !isInterruptedNavigation(failure)) throw failure;
                 record(lifecycle, "one retry after net::ERR_NETWORK_CHANGED during navigation");
-                scriptInterrupted.set(false);
-                target.navigate(url);
+                retryNavigation = true;
             }
-            if (scriptInterrupted.getAndSet(false)) {
-                assertFalse(navigationRetried,
-                    () -> "Workbench navigation and script load both interrupted. " + diagnostics(target));
-                target.reload();
+            if (!retryNavigation) {
+                if (scriptInterrupted.getAndSet(false)) {
+                    assertFalse(retryUsed,
+                        () -> "Workbench navigation and script load both interrupted. " + diagnostics(target));
+                    target.reload();
+                }
+                assertFalse(scriptInterrupted.get(), () -> "Workbench script load interrupted twice. " + diagnostics(target));
+                return target;
             }
-            assertFalse(scriptInterrupted.get(), () -> "Workbench script load interrupted twice. " + diagnostics(target));
         } catch (PlaywrightException failure) {
             // Keep the original failure and provide the real transport message
             // in CI logs; the Gradle test summary otherwise omits this detail.
@@ -121,6 +130,11 @@ class AdmissibleWorkbenchBrowserTest {
         } finally {
             target.offRequestFailed(detectNetworkChange);
         }
+        // The failed navigation can still commit chrome-error://chromewebdata/.
+        // Close its target before retrying so that late commit cannot interrupt
+        // the replacement page. Keep the same context and all recorded events.
+        target.close();
+        return openWorkbench(replacement.get(), origin, replacement, true);
     }
 
     private static boolean isInterruptedNavigation(PlaywrightException failure) {
