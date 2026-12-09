@@ -17,6 +17,16 @@ Bei wiederaufgenommenen Strategien bleiben frühere Befunde über ihre
 Versuchslinks auffindbar. Die [Pflegeanleitung](../documentation-conventions.md#codeverweise-im-strategien-index)
 erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
+## Zwei nichtlineare Teilformeln kombinieren und gemeinsam anpassen
+
+- **Hypothese.** Eine Summe oder ein Produkt zweier nichtlinearer Eingangsantworten kann ein fehlendes Gesetz beschreiben, wenn beide inneren Raten und die äußeren Koeffizienten gemeinsam aus dem Anpassungsfold geschätzt werden.
+- **Umsetzungsstand.** Das optionale SDK-Profil `withRecombinedResponses()` erzeugt Kombinationen aus Sinus, Kosinus, Exponentialfunktion und Tangens hyperbolicus. Für bis zu vier Spalten prüft es auf höchstens 40 Anpassungszeilen die Startwerte und verfeinert acht Strukturen auf dem vollständigen Anpassungsfold. Die normalen Validierungsfolds entscheiden anschließend über die Modelle.
+- **Befund.** Auf drei vorab festgelegten synthetischen Familien mit je drei Ziehungen steigt die Zahl der numerisch wiedergewonnenen Gesetze von 0/9 auf 9/9. Auf drei unabhängigen Rauschkontrollen bestehen beide Profile 0/3. In einer Rauschziehung wählt das neue Profil ein schlechter extrapolierendes Modell. [Versuchsaufbau, Kosten und alle Einzelwerte](recombined-response/README.md).
+- **Folgerung.** Im [vorab festgelegten öffentlichen ERBench-Vergleich](recombined-response/erbench/README.md) liefern beide Profile dieselben 16 ausgewählten Formeln und 0/16 symbolische Treffer. Unter 128 zusätzlichen Kandidaten besteht keiner die numerische Extrapolation. Die Erweiterung bleibt zuschaltbar.
+
+- [`RecombinedResponseSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecombinedResponseSearch.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecombinedResponseSearch.java | final class RecombinedResponseSearch { -->
+- [`RecombinedResponseStudyTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/RecombinedResponseStudyTest.java#L13) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/RecombinedResponseStudyTest.java | class RecombinedResponseStudyTest { -->
+
 ## Asymptotische Koeffizienten aus der Zählformel
 
 - **Hypothese.** Bei fester Zeilenzahl kann die Determinantenformel für verschobene Streifen höhere asymptotische Koeffizienten liefern und einen gefundenen Rekurrenzoperator unabhängig prüfen.
@@ -36,7 +46,7 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
 - **Hypothese.** Eine automatisch gewählte implizite Spannungsrückkopplung kann gemessene Ausgangswerte über einen ganzen unbekannten Anregungsverlauf vorhersagen. Harmonie und Versuchsplanung lassen sich an separat erzeugten Resonanzdurchläufen kontrollieren.
 - **Umsetzungsstand.** Der mathematische Kern passt zeitdiskrete Feedbackmodelle per QR und Oszillatorgesetze per Fourierprojektion an. Das Discovery-SDK stellt Modellwahl, Simulation und Auswahl einer unterschiedlichen Anregung bereit.
-- **Befund.** Bei der realen Silverbox erreicht die gewählte kubische Rückkopplung im vollständigen Arrow-Test 0,326365 mV, die lineare Kontrolle 14,389203 mV. Bei vier synthetischen Testdurchläufen findet das kubische Gesetz beide ausgeprägten Sprünge. Die zusätzliche dritte Harmonische erhöht den Amplitudenfehler geringfügig. Die ausgewählte zusätzliche Messung unterscheidet beide Hypothesen, eine gleichverteilte Wahl gelingt in vier von acht Menüeinträgen. [Messwerte, Methoden und Maven-Reproduktion](silverbox/README.md)
+- **Befund.** Bei der realen Silverbox erreicht die gewählte kubische Rückkopplung im vollständigen Arrow-Test 0,326365 mV, die lineare Kontrolle 14,389203 mV. Bei vier synthetischen Testdurchläufen findet das kubische Gesetz beide ausgeprägten Sprünge. Die zusätzliche dritte Harmonische erhöht den Amplitudenfehler geringfügig. Die ausgewählte zusätzliche Messung unterscheidet beide Hypothesen, eine gleichverteilte Wahl gelingt in vier von acht Menüeinträgen. [Messwerte, Methoden und Maven-Reproduktion](silverbox/README.md) · [Abgleich aller drei Testsegmente mit dem offiziellen Python-Auswerter](silverbox/submission.md)
 - **Folgerung.** Das Ergebnis rechtfertigt eine unabhängige physische Prüfung an weiteren Schaltungen. Die kubische Modellfamilie enthält physikalisches Vorwissen.
 
 - [`PolynomialFeedback.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PolynomialFeedback.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PolynomialFeedback.java | public final class PolynomialFeedback { -->
@@ -962,6 +972,15 @@ Der [Transfer-Audit zu OpenAI Math](openai-math-transfer-audit.md) ordnet die ü
 - **Folgerung.** Die beiden geprüften Konstruktionsfamilien profitieren vom Transfer. Der Nutzen auf unabhängigen realen Messkampagnen bleibt zu untersuchen.
 
 - [`SourceLawPortfolio.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SourceLawPortfolio.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SourceLawPortfolio.java | final class SourceLawPortfolio { -->
+
+## Quellgesetze bei anderen Messspalten und Einheiten übertragen
+
+- **Hypothese.** Eine gute Zuordnung lässt sich aus einem gemischten Archiv früherer Gewinner bestimmen, wenn Spaltenreihenfolge und Einheiten der Zielmessung wechseln.
+- **Umsetzungsstand.** Die zuschaltbare Archivsuche vergleicht dimensionsverträgliche injektive Zuordnungen im mathematischen Kern. Die reguläre SDK-Modellwahl prüft die Finalisten auf beiden Ziel-Validierungsmengen.
+- **Befund.** Auf drei neuen Seeds erreicht das gemischte Archiv 18/24 Zielentscheidungen, die Suche ohne Archiv und die mit drei irrelevanten Quellen je 0/24. Alle Rauschkontrollen scheitern, das unabhängige Kontrollprodukt gelingt nur in anonymen Koordinaten. [Alle 108 Entscheidungen, Erstversuch und Reproduktion](measurement-law-archive/README.md)
+- **Folgerung.** Der Vergleich prüft die Zuordnung an generierten Familien. Ein Lernvorteil auf unabhängigen Messkampagnen muss separat gemessen werden.
+
+- [API und lokaler Vergleich](measurement-law-archive/README.md)
 
 ## Wiederverwendete Beobachtungspläne bei wechselndem Anfangszustand
 
