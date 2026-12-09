@@ -1,0 +1,424 @@
+{
+  "archive_bytes_preserved": true,
+  "archives": [
+    {
+      "bytes": 7020352,
+      "name": "main-baseline.tar.xz",
+      "parts": [
+        {
+          "bytes": 7020352,
+          "git_blob_sha": "f7ac26255ba6b41770e512c6dbd50cb48cce7b2c",
+          "name": "main-baseline.tar.xz",
+          "sha256": "546cb5f7333e7133181f50ea59799dfe303c1873627bf6464146520e882b8af3"
+        }
+      ],
+      "reason": "Independent actual-main joint/shared baseline retained as comparison evidence.",
+      "reassembly": "Concatenate parts in their listed order, then verify the archive byte count and SHA-256.",
+      "sha256": "546cb5f7333e7133181f50ea59799dfe303c1873627bf6464146520e882b8af3",
+      "status": "FROZEN_ACTUAL_MAIN_BASELINE",
+      "storage": "single_file"
+    },
+    {
+      "bytes": 11635768,
+      "name": "superseded-v1-controls.tar.xz",
+      "parts": [
+        {
+          "bytes": 7000000,
+          "git_blob_sha": "9ebd97611a1c729ff17dc28caa1bc54b966ddb2a",
+          "name": "superseded-v1-controls.tar.xz.part-001",
+          "sha256": "41f60429d4b54103e9ea08686ad05b00975866c277a1ef9763b5dd0594ba3e91"
+        },
+        {
+          "bytes": 4635768,
+          "git_blob_sha": "3e9acc860561d11101cd54ff49481a390e7d784a",
+          "name": "superseded-v1-controls.tar.xz.part-002",
+          "sha256": "c456941f4376fa2b3b6bcd6a76250f58ca156107ac1b41b0d29faea38a8a2e3a"
+        }
+      ],
+      "reason": "The v1 source/build freeze was superseded by the final source/build freeze after behavior-preserving CI complexity refactors. Original v1 fitting and native evidence is retained for audit only. No v1 scores or performance gains are reported; the final comparison uses separately frozen v2 runs.",
+      "reassembly": "Concatenate parts in their listed order, then verify the archive byte count and SHA-256.",
+      "scored": false,
+      "sha256": "9e665af0fed3c7c73328140778d842b4892f30507217d7c78d3275f3c05765c0",
+      "status": "SUPERSEDED_UNSCORED",
+      "storage": "ordered_binary_parts",
+      "superseded": true,
+      "version": "v1"
+    },
+    {
+      "bytes": 41283256,
+      "name": "superseded-v1-regression.tar.xz",
+      "parts": [
+        {
+          "bytes": 7000000,
+          "git_blob_sha": "7d6fa6780e03a6d667090c1b7e4754fd1f05028b",
+          "name": "superseded-v1-regression.tar.xz.part-001",
+          "sha256": "f5f70e2190a46413c84d546c705174f015b743e6b78c22d1d3f88154677b7950"
+        },
+        {
+          "bytes": 7000000,
+          "git_blob_sha": "7bbe1f5daabf23b1b30aea4ee045e48d1f3946e7",
+          "name": "superseded-v1-regression.tar.xz.part-002",
+          "sha256": "731bd8eb4e08cd8e47b1e6cf708718f92d8f6ab2ee366105e467b7f9540bc9ed"
+        },
+        {
+          "bytes": 7000000,
+          "git_blob_sha": "d411dd26665655c560c4942784623ce0a587f1b9",
+          "name": "superseded-v1-regression.tar.xz.part-003",
+          "sha256": "6d64f45703249c94da4fdf8c4bc062cef933c19ae27f9b9a0114fa93e41f4402"
+        },
+        {
+          "bytes": 7000000,
+          "git_blob_sha": "f74201df624b2db86e87e52593b523767ebb18a2",
+          "name": "superseded-v1-regression.tar.xz.part-004",
+          "sha256": "7a9173869a341989c1a842846ee53d23934e5b5f5f46ebf53a63a0d49b1e2d41"
+        },
+        {
+          "bytes": 7000000,
+          "git_blob_sha": "8d70b819dad8ed96fc2afa3d1428aaa90f2b878d",
+          "name": "superseded-v1-regression.tar.xz.part-005",
+          "sha256": "ccec4735717ce509046793931489720af0f5700b4d8ee415bb77b4855ef48be2"
+        },
+        {
+          "bytes": 6283256,
+          "git_blob_sha": "f390518ea7195f19c9a9572a04b2688a6908ccc7",
+          "name": "superseded-v1-regression.tar.xz.part-006",
+          "sha256": "2504ee3d6adf6e91da45980baa61c5808eebcfba95e2e3c59858fbbfbeeff57c"
+        }
+      ],
+      "reason": "The v1 source/build freeze was superseded by the final source/build freeze after behavior-preserving CI complexity refactors. Original v1 fitting and native evidence is retained for audit only. No v1 scores or performance gains are reported; the final comparison uses separately frozen v2 runs.",
+      "reassembly": "Concatenate parts in their listed order, then verify the archive byte count and SHA-256.",
+      "scored": false,
+      "sha256": "0fa5a99785aa31646affb5830fb09bcd9b9bbd2ba330f985114480753f8177f1",
+      "status": "SUPERSEDED_UNSCORED",
+      "storage": "ordered_binary_parts",
+      "superseded": true,
+      "version": "v1"
+    },
+    {
+      "bytes": 11630844,
+      "frozen_source_revision": "190a0c4188114096bb4aae37783d9d2a66f3b149",
+      "independent_audit": "audit-v2-controls.md",
+      "name": "v2-controls.tar.xz",
+      "original_filename": "controls.tar.xz",
+      "panel": "controls",
+      "parts": [
+        {
+          "bytes": 7000000,
+          "git_blob_sha": "ec59b74586cac6d54b9ed56626e0a45649deec33",
+          "name": "v2-controls.tar.xz.part-001",
+          "sha256": "3b279b1d58f6892b5c433705a5229009a0799d5b8153405246a8edebcddbd369"
+        },
+        {
+          "bytes": 4630844,
+          "git_blob_sha": "325ceab3bf376b9fc4abd431f8a9e74974c72fab",
+          "name": "v2-controls.tar.xz.part-002",
+          "sha256": "ad44dd86d2f26fc0bf055bb001892aa0e6eb88092a39b62771c2e1aad183ad56"
+        }
+      ],
+      "reason": "Completed frozen v2 control evaluation; independent audit confirms unchanged selected results and case coverage versus shared, with additional observed fit/export time. This constructed panel is reported separately from public regression and previously unused families.",
+      "reassembly": "Concatenate parts in their listed order, then verify the archive byte count and SHA-256.",
+      "scored": true,
+      "sha256": "bda64e1875d37cf7cca083484582e4005c133607b624faf4037021c592f82e04",
+      "source_freeze_sha256": "93ff430efc761924136eb4347978ac1c32c90e63d65d183880245ce881004d7e",
+      "status": "FROZEN_V2_SCORED_CONTROL_PANEL",
+      "storage": "ordered_binary_parts",
+      "superseded": false,
+      "verified_internal_files": 1946,
+      "version": "v2"
+    },
+    {
+      "bytes": 3589596,
+      "frozen_source_revision": "190a0c4188114096bb4aae37783d9d2a66f3b149",
+      "independent_audit": "audit-v2-fresh.md",
+      "name": "v2-fresh.tar.xz",
+      "original_filename": "fresh.tar.xz",
+      "panel": "fresh",
+      "parts": [
+        {
+          "bytes": 3589596,
+          "git_blob_sha": "4b90e4014e3ef2fa7b9ff4fce4a45199f3aa476a",
+          "name": "v2-fresh.tar.xz",
+          "sha256": "dee68a3e8e2a3e35076ff773281b3c7cde38db0bf62d2efcba89c26f1d7d074e"
+        }
+      ],
+      "reason": "Completed frozen evaluation of 17 previously unused whole families at two registered seeds. The independent audit confirms no numerical/recovery/identity/availability gain over shared and one additional selected nonfinite/extreme case in every integrated configuration. Adverse results are retained without tuning.",
+      "reassembly": "One unchanged archive file; verify its byte count and SHA-256 before extraction.",
+      "scored": true,
+      "sha256": "dee68a3e8e2a3e35076ff773281b3c7cde38db0bf62d2efcba89c26f1d7d074e",
+      "source_freeze_sha256": "93ff430efc761924136eb4347978ac1c32c90e63d65d183880245ce881004d7e",
+      "status": "FROZEN_V2_SCORED_FRESH_PANEL",
+      "storage": "single_file",
+      "superseded": false,
+      "verified_internal_files": 711,
+      "version": "v2"
+    },
+    {
+      "bytes": 44028052,
+      "frozen_source_revision": "190a0c4188114096bb4aae37783d9d2a66f3b149",
+      "independent_audit": "audit-v2-regression.md",
+      "name": "v2-regression.tar.xz",
+      "original_filename": "regression.tar.xz",
+      "panel": "regression",
+      "parts": [
+        {
+          "bytes": 7000000,
+          "git_blob_sha": "c3c2a681ba52c3000a2409f92ec0e8546bd75c39",
+          "name": "v2-regression.tar.xz.part-001",
+          "sha256": "b78f76031cb852b64c27f6cde6aceef22679ad5722091fbe3ca4b53ad1b32cc5"
+        },
+        {
+          "bytes": 7000000,
+          "git_blob_sha": "a928873635eca2bd8a9707c0d2c8a4851854c7d2",
+          "name": "v2-regression.tar.xz.part-002",
+          "sha256": "4ab90234b1b0b18596c9e1132e98ada5e2240332549f77d97afd6870186622f1"
+        },
+        {
+          "bytes": 7000000,
+          "git_blob_sha": "1bce21952670a537856bd04b53572c316a02929d",
+          "name": "v2-regression.tar.xz.part-003",
+          "sha256": "74c005e21c360444e7d8ff92d2325214f567611234171c6ca2c0f1394b6a402b"
+        },
+        {
+          "bytes": 7000000,
+          "git_blob_sha": "b58b1118452aafc4aeccb270d1b6873c7534e09f",
+          "name": "v2-regression.tar.xz.part-004",
+          "sha256": "23f003cc4c30df01fecb71d026616de1cab473209186872f51002f465ffc8724"
+        },
+        {
+          "bytes": 7000000,
+          "git_blob_sha": "130aae59087cb705b6be6ac02ed5a2a3d53b0d11",
+          "name": "v2-regression.tar.xz.part-005",
+          "sha256": "65e7f70f308fa1dcc635c42a7dfab75849925a6f6aa1ed2ba47978521742af68"
+        },
+        {
+          "bytes": 7000000,
+          "git_blob_sha": "eee65f8a068395c0f82f067bf7d23267d70b5d5b",
+          "name": "v2-regression.tar.xz.part-006",
+          "sha256": "2c47f37033f67630948744da6b02719397c136c2adf3c06def1b619bcffe4bfd"
+        },
+        {
+          "bytes": 2028052,
+          "git_blob_sha": "cb015c6bf185c2cbd9cfbb2e803f8b9a05856b56",
+          "name": "v2-regression.tar.xz.part-007",
+          "sha256": "e02f550862e4ed4bdc8e129c4545cb7f028fbd6a8f5f82ff746794e3df275082"
+        }
+      ],
+      "reason": "Completed frozen public regression evaluation of224 whole families at two registered seeds. Independent audit confirms no numerical/recovery/identity/availability gain over shared, changed approximate selections in both directions, and removal of nonfinite/extreme outputs on two seeds of one family. Actual-main chosen expressions and ordered portfolios are bound and unchanged.",
+      "reassembly": "Concatenate parts in their listed order, then verify the archive byte count and SHA-256.",
+      "scored": true,
+      "sha256": "79cf28f9170c9f4597f152debb287154d213c4fff06f90b4bdba5922264e88ba",
+      "source_freeze_sha256": "93ff430efc761924136eb4347978ac1c32c90e63d65d183880245ce881004d7e",
+      "status": "FROZEN_V2_SCORED_REGRESSION_PANEL",
+      "storage": "ordered_binary_parts",
+      "superseded": false,
+      "verified_internal_files": 9007,
+      "version": "v2"
+    }
+  ],
+  "audit_artifacts": [
+    {
+      "bytes": 24814,
+      "git_blob_sha": "bea771aec507b025d709e7f5acab64b54037913c",
+      "name": "audit_frozen_panel.py",
+      "sha256": "ef4fea5f24b230b8eed565a8a0fd779bddd97663cb9be6fcbe70929ae7a1e77d"
+    },
+    {
+      "bytes": 2235,
+      "git_blob_sha": "b3b84cf3e1a40012f28b77621fde465f80ce481a",
+      "name": "audit-execution-provenance.json",
+      "sha256": "575b5123e9a3419bb0d0d40d76c740ef9e4f39af79e22f1b55d201eca46ca6a0"
+    },
+    {
+      "bytes": 40488,
+      "git_blob_sha": "ae0ade298f126bd5057c6d0920954dca865e4998",
+      "name": "audit-v2-controls.json",
+      "sha256": "428343f5efdaaca66611a0aa8f5d6537bf4aaf7d835efe9d15aacdb1d78c53b4"
+    },
+    {
+      "bytes": 186832,
+      "git_blob_sha": "96d96998f6dc3d03f5f5da66040d3cd5af71e894",
+      "name": "audit-v2-regression.json",
+      "sha256": "87b86dabf702904d3ff28302b243f804750b7b74fb3e61e7e7ad526a13bf5e06"
+    },
+    {
+      "bytes": 29714,
+      "git_blob_sha": "4138af0046c9810ade831363ffb81f0faf34fe55",
+      "name": "audit-v2-fresh.json",
+      "sha256": "0949da8aca29fe87eed62779b381285195914e38466aa0793bead1ae8285d993"
+    },
+    {
+      "bytes": 1875,
+      "git_blob_sha": "4f3fa55c88efa67f9bae339e25126479c4a1a263",
+      "name": "audit-v2-fresh-domain.json",
+      "sha256": "e4f8188938a9aa6ec951db5ef0b4c71cdd4503163177c2eb26fb01354e2913a7"
+    }
+  ],
+  "binary_part_max_bytes": 7000000,
+  "matrix_storage": "Regenerable matrices remain represented by their pinned generation source and the retained hashes in the original evidence archives.",
+  "reassembly_instructions": "README.md",
+  "reports": [
+    {
+      "bytes": 11820,
+      "git_blob_sha": "eb7dff737cdb043a3ca8a0da4239fa185926788e",
+      "name": "audit-v2-controls.md",
+      "panel": "controls",
+      "role": "Independent read-only audit of frozen results and evidence bindings.",
+      "sha256": "bd365e82f0b90a9aa02fc346dc719969739bce4c28b634d6a5fd54d2e6f24149",
+      "version": "v2"
+    },
+    {
+      "bytes": 12363,
+      "git_blob_sha": "61bbf127139d7b5bf3fd1661a5c8043f993f7314",
+      "name": "audit-v2-regression.md",
+      "panel": "regression",
+      "role": "Independent read-only audit of frozen results and evidence bindings.",
+      "sha256": "3143591a3cea6e567c9561f47bbcafc7d9c41a5b046535b14e6d4c720ba3bd17",
+      "version": "v2"
+    },
+    {
+      "bytes": 9894,
+      "git_blob_sha": "fe0856f2ade8e665fbb346ace035a29175a5a87d",
+      "name": "audit-v2-fresh.md",
+      "panel": "fresh",
+      "role": "Independent read-only audit of frozen results and evidence bindings.",
+      "sha256": "2f4d1076598ffd2a0ae67fd8860fa97f6062bedb533fe1d939662e5bea953a21",
+      "version": "v2"
+    }
+  ],
+  "repository": "carstenartur/Regelsuche",
+  "review_tables": [
+    {
+      "archive": "v2-controls.tar.xz",
+      "bytes": 183296,
+      "git_blob_sha": "37ae7608e7bb8ba6adefc39a168c4dd80e7e2826",
+      "member": "scores.tsv",
+      "name": "controls-scores.tsv",
+      "role": "Unchanged review copy of an archived final result table.",
+      "sha256": "b7e3678ffcb40b81c76ae0c9f2c4b548270719331b63e12e1a116222bf94db10"
+    },
+    {
+      "archive": "v2-controls.tar.xz",
+      "bytes": 21488,
+      "git_blob_sha": "aca928d2f2d08f969a83aa0cf2d6b3732f538374",
+      "member": "summary.json",
+      "name": "controls-summary.json",
+      "role": "Unchanged review copy of an archived final result table.",
+      "sha256": "f87ad2ed03de9941169bd35f7b213a313b10120149d552f84976710a83ebe8ee"
+    },
+    {
+      "archive": "v2-controls.tar.xz",
+      "bytes": 133357,
+      "git_blob_sha": "293080632b86331c1ad1c3f59be74bd7556d84d7",
+      "member": "availability.tsv",
+      "name": "controls-availability.tsv",
+      "role": "Unchanged review copy of an archived final result table.",
+      "sha256": "3e14a914aaf19e30228ca4bbcc3bffdce0a3e9dc77fcb7df3f49175c56e00b27"
+    },
+    {
+      "archive": "v2-fresh.tar.xz",
+      "bytes": 84596,
+      "git_blob_sha": "f44b6f11fe85d5ad8e8d6df9d34f43de3c8e16b0",
+      "member": "scores.tsv",
+      "name": "fresh-scores.tsv",
+      "role": "Unchanged review copy of an archived final result table.",
+      "sha256": "fce10915f9ad04c281d431bf5fff4f4f695c3dfd39f580d98d12bb8d7bad60d9"
+    },
+    {
+      "archive": "v2-fresh.tar.xz",
+      "bytes": 19927,
+      "git_blob_sha": "981300703694e03454283e2d39203ec374889227",
+      "member": "summary.json",
+      "name": "fresh-summary.json",
+      "role": "Unchanged review copy of an archived final result table.",
+      "sha256": "c612e715ff35c75f2baa5db2c993ea54e66de4ee87e89b69737be6155f25827a"
+    },
+    {
+      "archive": "v2-fresh.tar.xz",
+      "bytes": 28976,
+      "git_blob_sha": "2ccf6aa41a52d66b7bd84b3855844de7adfc4d4d",
+      "member": "availability.tsv",
+      "name": "fresh-availability.tsv",
+      "role": "Unchanged review copy of an archived final result table.",
+      "sha256": "41f93576a232ef7fdbd9aa43cf860320583c30f715886602b7a9bcfae22552d7"
+    },
+    {
+      "archive": "v2-regression.tar.xz",
+      "bytes": 1049306,
+      "git_blob_sha": "96456c7dd58ceca1559e37abadd732c0d8295355",
+      "member": "scores.tsv",
+      "name": "regression-scores.tsv",
+      "role": "Unchanged review copy of an archived final result table.",
+      "sha256": "9c0201c75f749818d2917b8624989d35a5cb9636e15dd9121277f16272a6ce15"
+    },
+    {
+      "archive": "v2-regression.tar.xz",
+      "bytes": 31343,
+      "git_blob_sha": "d990daa70193acd913a2800d1085632e27425afc",
+      "member": "summary.json",
+      "name": "regression-summary.json",
+      "role": "Unchanged review copy of an archived final result table.",
+      "sha256": "16ef9e6d41a0eedb59b3a72f23a608598db0de4db1c13308565accd99c94d8d1"
+    },
+    {
+      "archive": "v2-regression.tar.xz",
+      "bytes": 393300,
+      "git_blob_sha": "048dfbf027a5b7d6913c690ed74430d08bb80d1e",
+      "member": "availability.tsv",
+      "name": "regression-availability.tsv",
+      "role": "Unchanged review copy of an archived final result table.",
+      "sha256": "52000e39ea8a70e519eb41c35cd3d15d6d8f269f589a17e95a8e07194fcf71e7"
+    }
+  ],
+  "schema": "regelsuche.erbench.archive-index/v1",
+  "scope": "Immutable actual-main baseline, explicitly superseded and unscored v1 evidence, and completed frozen scored v2 controls, public regression and previously unused families with independent audits. Panels and their denominators remain separate.",
+  "study_artifacts": [
+    {
+      "bytes": 34170,
+      "git_blob_sha": "08990b987f3d3115d0b7819335d33f06a63189a9",
+      "name": "evaluation-report.md",
+      "original_source": "erbench-evaluation-report.md",
+      "role": "Final execution report supplied by the scoring runner; retained byte-for-byte.",
+      "sha256": "be22e48e45d5f5317d050f079b7a8edc6392384e02dca73474e7e2930658d71e"
+    },
+    {
+      "bytes": 11754,
+      "git_blob_sha": "0e97e773d38a422f6d1eac16740dbd8a437f9d12",
+      "name": "run-ledger.json",
+      "original_source": "erbench-runtime/run-ledger.json",
+      "role": "Final run ledger with freeze/capture chronology and hashes; retained byte-for-byte.",
+      "sha256": "299a88842c95d8a5a8cbff884550cbe88ca08e055d60d6f061c9ad516d06757c"
+    },
+    {
+      "bytes": 1630,
+      "git_blob_sha": "700d83c319271a10a6a2c781115ead00ae74cab0",
+      "name": "input-constant-diagnostic.json",
+      "original_source": "erbench-runtime/v2/input-constant-diagnostic.json",
+      "role": "Read-only descriptive input/constant diagnostic; changes no fitting or scoring criterion.",
+      "sha256": "e19e5d540dfc6d749401b570d4ef92ac7a0d6aeb02a431940f5238919e3537e0"
+    },
+    {
+      "bytes": 47563,
+      "git_blob_sha": "5bc9f38df5141864aa98a0897a5dc580940c642c",
+      "name": "controls-analysis.json",
+      "original_source": "erbench-runtime/v2/controls-analysis.json",
+      "role": "Read-only paired and family aggregation of the unchanged scored rows.",
+      "sha256": "7fdd670d628abae8d978a47221d40317dbed4a5bee272984f6378a1abd8c0fc9"
+    },
+    {
+      "bytes": 361091,
+      "git_blob_sha": "babd3a61aeab1bfeab936eeda6e7ed16d9d51c8d",
+      "name": "regression-analysis.json",
+      "original_source": "erbench-runtime/v2/regression-analysis.json",
+      "role": "Read-only paired and family aggregation of the unchanged scored rows.",
+      "sha256": "006ae28d0061fef47ec2560ecefcb6dbf2f154dbb9e392163ce1a88639cd0894"
+    },
+    {
+      "bytes": 41116,
+      "git_blob_sha": "866fd28dd11d169e644d2e8f7ce0fea56e96bd5e",
+      "name": "fresh-analysis.json",
+      "original_source": "erbench-runtime/v2/fresh-analysis.json",
+      "role": "Read-only paired and family aggregation of the unchanged scored rows.",
+      "sha256": "a2586b422a65a9251973b4962bbe4c0c7ba84ef1480752a7bfac55cd9d0b3978"
+    }
+  ]
+}
