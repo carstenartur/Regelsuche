@@ -10,8 +10,8 @@ from statistics import median
 
 import pandas as pd
 
-from compare import BASELINE, BUDGET, CAVA, DATA, METHODS, PRIMARY, SEEDS, score, source, split
-from repeats import CV, PROTOCOLS
+from compare import BASELINE, BUDGET, CAVA, DATA, FRESH, METHODS, PRIMARY, SEEDS, score, source, split
+from repeats import CV, PROTOCOLS, STABLE, STRESS
 
 EPS = 1e-9
 
@@ -30,8 +30,14 @@ def check_cv(row, train_y):
     check(row["cv_predictions"] == 2 * len(train_y), "Incomplete CV predictions")
     check(chosen in scores and scores.keys() <= set(order)
           and all(math.isfinite(e) and e >= 0 for e in scores.values()), "Invalid CV scores")
+    rejected = row.get("cv_rejected", [])
+    if row["method"] == STABLE:
+        check("cv_rejected" in row and isinstance(rejected, list) and rejected == sorted(set(rejected))
+              and set(rejected) <= scores.keys() and chosen not in rejected, "Invalid stability rejections")
+    else:
+        check("cv_rejected" not in row, "Unexpected stability rejections")
     floor = 32 * math.ulp(max(abs(value) for value in train_y))
-    winner = min((m for m in order if m in scores), key=lambda m: max(floor, math.sqrt(scores[m])))
+    winner = min((m for m in order if m in scores and m not in rejected), key=lambda m: max(floor, math.sqrt(scores[m])))
     check(chosen == winner, "Winner inconsistent with CV losses")
     if chosen == "linear":
         check(row["rank"] == row["candidates"] == 0 and row["family"] == "linear", "Invalid OLS rank")
@@ -49,7 +55,9 @@ def validate(output, cache):
     }[spec["suite"]]
     check(spec["budget_s"] == budget and spec["sha256"] == names, "Changed budget or inputs")
     check(spec["methods"] == list(methods) and spec["seeds"] == list(seeds), "Changed protocol")
-    if spec["suite"].startswith("cv"):
+    if spec["suite"].startswith("stable"):
+        check(spec.get("stability") == STRESS, "Changed stability settings")
+    if spec["suite"].startswith(("cv", "stable")):
         check(spec["inner"] == dict(folds=3, repeats=2, seed=41871, loss="pooled_mse"), "Changed CV settings")
     expected = set(itertools.product(names, seeds, methods))
     truth, training = {}, {}
@@ -67,7 +75,7 @@ def validate(output, cache):
         check(row["cpu"] in spec["cpus"], "Unregistered CPU")
         if row["status"] == "ok":
             check(0 < row["wall_s"] <= budget, f"Over budget {key}")
-            if key[2] in CV:
+            if key[2] in (*CV, STABLE):
                 check_cv(row, training[key[:2]])
             computed = score(dict(status="ok", prediction=row["prediction"]), truth[key[:2]])
             for metric in ("r2", "mae"):
@@ -78,17 +86,27 @@ def validate(output, cache):
                   f"Unknown status {key}")
             check("r2" not in row and "mae" not in row, f"Scored failure {key}")
     check(not expected, f"{len(expected)} missing runs")
+    if STABLE in methods:
+        index = {(r["dataset"], r["seed"], r["method"]): r for r in rows}
+        for name, seed in itertools.product(names, seeds):
+            control = index[name, seed, "robust/cv"]
+            stable = index[name, seed, STABLE]
+            if control["status"] == stable["status"] == "ok":
+                check(control["cv_mse"] == stable["cv_mse"], "Stability changed fold scores")
+                if control["cv_winner"] not in stable["cv_rejected"]:
+                    check(stable["cv_winner"] == control["cv_winner"]
+                          and stable["prediction"] == control["prediction"], "Unexpected change to accepted refit")
     return rows
 
 
 def summarize(rows, output):
     values = {(r["dataset"], r["seed"], r["method"]): r for r in rows}
     pairs = []
-    groups = {"CAVA": CAVA, "PMLB": DATA.keys() - CAVA.keys(), "all": DATA}
+    groups = {"CAVA": CAVA, "PMLB": DATA.keys() - CAVA.keys(), "fresh": FRESH, "all": DATA | FRESH}
     for scope, names in groups.items():
         subset = [r for r in rows if r["dataset"] in names]
         methods = {r["method"] for r in subset}
-        references = [m for m in (BASELINE, PRIMARY, *CV) if m in methods]
+        references = [m for m in (BASELINE, PRIMARY, *CV, STABLE) if m in methods]
         for method in sorted(methods):
             runs = [r for r in subset if r["method"] == method]
             for other in references:

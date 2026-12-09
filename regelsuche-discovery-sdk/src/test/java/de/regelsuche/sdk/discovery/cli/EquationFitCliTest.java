@@ -64,7 +64,26 @@ class EquationFitCliTest {
         assertTrue(lines.contains("CANDIDATES\t0"));
         assertTrue(lines.stream().anyMatch(line -> line.startsWith("CV_MSE_linear\t")));
         assertEquals(1L, lines.stream().filter(line -> line.startsWith("FORMULA\t")).count());
+        assertTrue(lines.stream().noneMatch(line -> line.startsWith("CV_REJECTED\t")));
         assertEquals(Selection.CV_SYMBOLIC, Settings.parse("--selection", "cv_symbolic").selection());
+    }
+
+    @Test
+    void stabilitySelectionReportsRejectedRulesEvenWhenTheListIsEmpty() {
+        double[][] x = new double[15][1];
+        double[] y = new double[x.length];
+        for (int i = 0; i < x.length; i++) {
+            x[i][0] = i - 7;
+            y[i] = 3 + 2 * x[i][0];
+        }
+        var bytes = new ByteArrayOutputStream();
+        try (var out = new PrintStream(bytes, true, StandardCharsets.UTF_8)) {
+            EquationFitCli.fit(Settings.parse("--selection", "cv_stable"), x, y, true, out);
+        }
+        var lines = bytes.toString(StandardCharsets.UTF_8).lines().toList();
+        assertTrue(lines.contains("CV_WINNER\tlinear"));
+        assertTrue(lines.contains("SELECTION\tcv_stable"));
+        assertTrue(lines.contains("CV_REJECTED\t"));
     }
 
     @Test

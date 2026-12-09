@@ -114,3 +114,28 @@ def test_control_protocol_is_stable_and_cv_has_paired_linear_and_symbolic_arms()
         assert {"robust/cv", "robust/cv_symbolic", "joint/cv", "sklearn_linear"} <= set(methods)
         assert len(set(methods)) == len(methods)
         assert budget == (90 if suite == "cv-pmlb90" else 45)
+
+
+def test_stability_audit_checks_rejections_and_chooses_the_next_eligible_rule():
+    from audit import check_cv
+
+    y = np.arange(15.)
+    row = dict(method="robust/cv_stable", family="linear", rank=0, candidates=0, cv_predictions=30,
+               cv_winner="linear", cv_mse={"linear": 2., "bounded": 1.}, cv_rejected=["bounded"])
+    check_cv(row, y)
+    for rejected in (["linear"], ["unknown"], ["bounded", "bounded"], []):
+        with pytest.raises(ValueError):
+            check_cv(dict(row, cv_rejected=rejected), y)
+    with pytest.raises(ValueError):
+        check_cv(dict(row, method="robust/cv"), y)
+
+
+def test_refit_protocols_keep_new_inputs_separate_and_compare_the_same_folds():
+    from repeats import PROTOCOLS, STABLE
+
+    assert not compare.DATA.keys() & compare.FRESH.keys()
+    for suite in ("stable45", "stable-vineyard", "stable-fresh"):
+        _, _, methods, budget, _ = PROTOCOLS[suite]
+        assert {compare.BASELINE, "robust/cv", STABLE, "sklearn_linear"} <= set(methods)
+        assert budget == 45
+    assert set(compare.REFERENCES) <= set(PROTOCOLS["stable-fresh"][2])

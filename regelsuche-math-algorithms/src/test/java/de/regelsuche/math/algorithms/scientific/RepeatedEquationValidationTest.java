@@ -125,6 +125,55 @@ class RepeatedEquationValidationTest {
         assertThrows(IllegalArgumentException.class, () -> RepeatedEquationValidation.fit(x, y, options, true));
     }
 
+    @Test
+    void unsupportedRefitLosesToTheSameLinearCompetitorWithoutChangingFoldScores() {
+        double[][] x = inputs(15);
+        double[] y = Arrays.stream(x).mapToDouble(a -> a[0] * a[0]).toArray();
+        var fits = new ArrayList<Integer>();
+        java.util.function.BiFunction<double[][], double[], EquationSearchResult> discover = (a, b) -> {
+            fits.add(a.length);
+            return ranking(1, new EquationModel("quadratic", "refit", 2,
+                    row -> a.length == x.length && row[0] < 0 ? 1e6 : row[0] * row[0]));
+        };
+        var original = RepeatedEquationValidation.fit(x, y, true, discover);
+        assertEquals("bounded", original.winner());
+        assertTrue(original.rejected().isEmpty());
+        fits.clear();
+        var stable = RepeatedEquationValidation.fit(x, y, true, true, discover);
+        assertEquals(7, fits.size());
+        assertEquals(original.mse(), stable.mse());
+        assertEquals("linear", stable.winner());
+        assertTrue(stable.rejected().contains("bounded"));
+        assertFalse(stable.rejected().contains("linear"));
+        assertThrows(UnsupportedOperationException.class, stable.rejected()::clear);
+        assertThrows(IllegalStateException.class, () -> RepeatedEquationValidation.fit(x, y, false, true, discover));
+    }
+
+    @Test
+    void consistentCurvatureIsAllowedEvenFarOutsideTheTargetRange() {
+        double[][] x = inputs(12);
+        double[] y = Arrays.stream(x).mapToDouble(a -> Math.exp(a[0])).toArray();
+        var exponential = new EquationModel("exp", "exp(x0)", 1, row -> Math.exp(row[0]));
+        var stable = RepeatedEquationValidation.fit(x, y, true, true, (a, b) -> ranking(1, exponential));
+        assertEquals("bounded", stable.winner());
+        assertFalse(stable.rejected().contains("bounded"));
+        assertEquals(Math.exp(17), stable.model().predict(new double[] {17}));
+    }
+
+    @Test
+    void everyTiedBoundaryNeedsAFiniteRefitAndStrictMajoritySupport() {
+        double[][] x = {{0, 0, 2}, {0, 1, 2}, {2, 0, 2}};
+        double[] y = {0, 0, 1};
+        var zero = constant(0);
+        var spike = new EquationModel("spike", "edge", 1,
+                row -> row[0] == -1 && row[1] == 1 ? 2 : 0);
+        var bad = constant(Double.NaN);
+        assertFalse(RefitStability.accepts(x, y, spike, List.of(zero, zero, zero, spike, spike, spike)));
+        assertTrue(RefitStability.accepts(x, y, spike, List.of(zero, bad, spike, spike, spike, spike)));
+        assertFalse(RefitStability.accepts(x, y, bad, List.of(zero, zero, zero, zero, zero, zero)));
+        assertArrayEquals(new double[] {0, 1, 2}, x[1]);
+    }
+
     private static double[][] inputs(int n) {
         return IntStream.range(0, n).mapToObj(i -> new double[] {i}).toArray(double[][]::new);
     }

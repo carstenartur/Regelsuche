@@ -27,8 +27,9 @@ elif [[ -z "$source_dir" ]]; then
 fi
 cli="$source_dir/regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java"
 if ! grep -q -- '--profile' "$cli" || ! grep -q -- '--selection' "$cli" ||
-        ! grep -q 'CV_SYMBOLIC' "$cli" || ! grep -q 'RepeatedEquationValidation.fit' "$cli"; then
-    echo 'The selected SDK lacks the SRBench profiles or repeated cross-validation.' >&2
+        ! grep -q 'CV_SYMBOLIC' "$cli" || ! grep -q 'CV_STABLE' "$cli" ||
+        ! grep -Fq 'RepeatedEquationValidation.fitStable(' "$cli"; then
+    echo 'The selected SDK lacks the SRBench profiles or refit stability checks.' >&2
     exit 2
 fi
 

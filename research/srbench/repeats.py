@@ -8,13 +8,20 @@ from pathlib import Path
 
 import pandas as pd
 
-from compare import BASELINE, BUDGET, CAVA, DATA, HERE, PMLB, PRIMARY, SEEDS, run_worker, score, sha, source, split, version
+from compare import (BASELINE, BUDGET, CAVA, CAVA_REV, DATA, FRESH, HERE, PMLB, PMLB_REV,
+                     PRIMARY, REFERENCES, SEEDS, run_worker, score, sha, source, split, version)
 
 NAME = "192_vineyard_small"
 CV = ("joint/cv", "robust/cv_symbolic", "robust/cv")
 VINEYARD_CONTROLS = (BASELINE, "robust/parsimonious", PRIMARY, "robust/linear_guard", "sklearn_linear")
 MATCHED = (BASELINE, PRIMARY, "sklearn_linear")
+STABLE = "robust/cv_stable"
+STABILITY_ARMS = (BASELINE, "robust/cv", STABLE)
+STRESS = dict(margin=0.5, target_spans=1, minimum_support=4, probes="observed_and_axis_extrema")
 PROTOCOLS = {
+    "stable-vineyard": ({NAME: CAVA[NAME]}, tuple(range(20)), STABILITY_ARMS + ("sklearn_linear",), BUDGET, 4),
+    "stable45": (DATA, SEEDS, STABILITY_ARMS + ("sklearn_linear", "pysr"), BUDGET, 3),
+    "stable-fresh": (FRESH, SEEDS, STABILITY_ARMS + REFERENCES, BUDGET, 3),
     "vineyard": ({NAME: CAVA[NAME]}, tuple(range(20)), VINEYARD_CONTROLS, BUDGET, 2),
     "pmlb90": (PMLB, SEEDS, MATCHED + ("pysr",), 90, 3),
     "cv45": (DATA, SEEDS, MATCHED + CV, BUDGET, 3),
@@ -51,13 +58,17 @@ def main(output, suite):
         return rows
 
     spec = dict(suite=suite, seeds=seeds, methods=methods, cpus=cpus, budget_s=budget, sha256=names, splits=splits)
-    if suite.startswith("cv"):
+    if suite.startswith(("cv", "stable")):
         root = HERE.parents[1]
         sources = [HERE / "compare.py", HERE / "repeats.py", HERE / "benchmark_worker.py",
                    HERE / "experiment/methods/regelsuche/regressor.py", HERE / "julia/Manifest.toml",
                    root / "scripts/erbench/equations.py",
                    root / "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RepeatedEquationValidation.java",
                    root / "regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java"]
+        if suite.startswith("stable"):
+            core = root / "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific"
+            sources += [core / "RefitStability.java", core / "ScientificEquationSearch.java"]
+            spec.update(stability=STRESS, cava=CAVA_REV, pmlb=PMLB_REV)
         spec.update(inner=dict(folds=3, repeats=2, seed=41871, loss="pooled_mse"),
                     python=platform.python_version(), packages={name: version(name) for name in
                     ("scikit-learn", "numpy", "pandas", "sympy", "scipy", "pysr", "juliacall")},

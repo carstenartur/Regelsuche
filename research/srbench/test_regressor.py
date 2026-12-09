@@ -117,3 +117,28 @@ def test_bad_cv_metadata_is_rejected(monkeypatch, selection, winner, rank, count
     x = np.arange(12.0).reshape(-1, 1)
     with pytest.raises(ValueError):
         RegelsucheRegressor(selection=selection).fit(x, x[:, 0])
+
+
+def test_stability_diagnostics_are_explicit_and_cleared_on_refit():
+    x = np.arange(-7., 8.).reshape(-1, 1)
+    y = 2 * x[:, 0] + 3
+    est = clone(RegelsucheRegressor(selection="cv_stable")).fit(x, y)
+    assert est.cv_winner_ == "linear"
+    assert est.cv_rejected_ == []
+    est.set_params(selection="cv").fit(x, y)
+    assert not hasattr(est, "cv_rejected_")
+
+
+@pytest.mark.parametrize("rejected", [None, "linear", "relative", "best,best", "bounded,best"])
+def test_stability_diagnostics_reject_missing_or_inconsistent_rules(rejected):
+    from methods.regelsuche.regressor import _cv_diagnostics
+
+    fields = {"CV_WINNER": "linear", "CV_PREDICTIONS": "24", "CV_MSE_linear": "2",
+              "CV_MSE_best": "1", "CV_MSE_bounded": "1", "CV_REJECTED": "best,bounded"}
+    assert _cv_diagnostics(fields, "cv_stable", 12)["cv_rejected_"] == ["best", "bounded"]
+    if rejected is None:
+        del fields["CV_REJECTED"]
+    else:
+        fields["CV_REJECTED"] = rejected
+    with pytest.raises(ValueError, match="stability"):
+        _cv_diagnostics(fields, "cv_stable", 12)

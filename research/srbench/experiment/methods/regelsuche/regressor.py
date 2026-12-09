@@ -19,7 +19,7 @@ from sklearn.utils.validation import check_array, check_is_fitted, check_X_y
 
 PROFILES = ("joint", "recombined", "expanded", "projected", "decimal", "nested",
             "inner", "shared", "robust")
-CV_SELECTIONS = ("cv", "cv_symbolic")
+CV_SELECTIONS = ("cv", "cv_symbolic", "cv_stable")
 SELECTIONS = ("parsimonious", "best", "relative", "extrapolation", "guarded", "bounded") + CV_SELECTIONS
 
 
@@ -29,12 +29,22 @@ def _cv_diagnostics(fields, selection, rows):
     scores = {key.removeprefix("CV_MSE_"): float(value) for key, value in fields.items()
               if key.startswith("CV_MSE_")}
     eligible = {"parsimonious", "best", "relative", "bounded"}
-    if selection == "cv":
+    if selection in ("cv", "cv_stable"):
         eligible.add("linear")
     if (winner not in scores or not scores.keys() <= eligible or predictions != 2 * rows
             or any(not math.isfinite(mse) or mse < 0 for mse in scores.values())):
         raise ValueError("Inconsistent SDK cross-validation diagnostics")
-    return dict(cv_winner_=winner, cv_mse_=scores, cv_predictions_=predictions)
+    diagnostics = dict(cv_winner_=winner, cv_mse_=scores, cv_predictions_=predictions)
+    if selection == "cv_stable":
+        if "CV_REJECTED" not in fields:
+            raise ValueError("Missing SDK stability diagnostics")
+        value = fields["CV_REJECTED"]
+        rejected = value.split(",") if value else []
+        if (rejected != sorted(set(rejected)) or not set(rejected) <= scores.keys()
+                or winner in rejected):
+            raise ValueError("Inconsistent SDK stability diagnostics")
+        diagnostics["cv_rejected_"] = rejected
+    return diagnostics
 
 
 def _columns(X):
@@ -58,7 +68,8 @@ class RegelsucheRegressor(RegressorMixin, BaseEstimator):
         start = time.monotonic()
         # A failed refit must not expose the previous formula or selection evidence.
         for key in ("raw_model_", "symbolic_model_", "candidate_count_", "rank_", "family_",
-                    "n_features_in_", "feature_names_in_", "cv_winner_", "cv_mse_", "cv_predictions_"):
+                    "n_features_in_", "feature_names_in_", "cv_winner_", "cv_mse_", "cv_predictions_",
+                    "cv_rejected_"):
             self.__dict__.pop(key, None)
         if not math.isfinite(self.max_time) or self.max_time <= 0:
             raise ValueError("max_time must be positive and finite")

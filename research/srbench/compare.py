@@ -36,6 +36,13 @@ PMLB = {
     "687_sleuth_ex1605": "a5a5d15adf74702c323b62b595cdefcdd157f68ebd86af5e504bc16c9890c2ff",
 }
 DATA = CAVA | PMLB
+FRESH = {
+    "712_chscase_geyser1": "9231e5c6bb08d6a7fab8509e4a8330063a5e3da77b75ff3b9dc412557ed3e334",
+    "first_principles_hubble": "bef7e5fb62eb611f1d60e8418df7b546c0df0ae28a51b5c3f7501b2128fdbb17",
+    "first_principles_leavitt": "85b0d6a23ccc3a1db5e2a94928c32e35dd2388d2cb13328c9a914fc594e7bab1",
+    "first_principles_schechter": "21586d500f0961c0d2c8296644e3ec269e2ecf783f3c39c0fdf1dc6159edee0a"
+}
+INPUTS = DATA | FRESH
 SEEDS = (42, 137, 2026)
 BUDGET = 45
 BASELINE = "joint/parsimonious"
@@ -70,7 +77,7 @@ def source(name, cache):
             url = f"https://media.githubusercontent.com/media/EpistasisLab/pmlb/{PMLB_REV}/datasets/{name}/{path.name}"
         with urllib.request.urlopen(url, timeout=30) as response:
             blob = response.read()
-    if sha(blob) != DATA[name]:
+    if sha(blob) != INPUTS[name]:
         raise ValueError(f"Wrong SHA-256 for {path}")
     if not path.exists():
         path.write_bytes(blob)
