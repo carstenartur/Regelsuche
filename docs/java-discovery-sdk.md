@@ -221,9 +221,34 @@ geplanten ab, berücksichtigt `assess(beobachteterWert, tatsaechlicheSchranke)` 
 
 [Koeffizientenverhältnisse und Validierung](research/coefficient-relations.md) · [Datenvertrag und erstes Benchmarkprotokoll](research/scientific-equation-discovery.md) · [Additive, rationale und periodische Gleichungen mit Benchmarkergebnissen](research/sparse-equation-discovery.md)
 
+### Vorhersagen für einen zulässigen Bereich auswählen
+
+```java
+var result = RegelsucheDiscovery.discoverEquationsWithOptions(x, y, EquationSearchOptions.broadSearch());
+// Ein Eingang zwischen 0 und 4, zulässige Antworten zwischen 0 und 10.
+var bounded = result.selectForBox(new double[] {0}, new double[] {4}, 0, 10);
+// Nur wenn der tatsächliche Einsatzbereich unbekannt ist.
+var estimated = result.selectForExtrapolation(x, y);
+```
+
+`selectForBox` prüft alle Achsen gemeinsam über ihre geschlossenen Intervalle.
+Eine Formel muss in der Intervallrechnung für jede Zwischenoperation endliche
+Werte und am Ende den vorgegebenen Wertebereich liefern. Bleibt das unklar,
+kann die Suche den Bereich bis zu achtmal entlang eines Pfades unterteilen.
+Bei fehlender typisierter Auswertung oder unzureichender Eingrenzung wird die
+Formel übersprungen. Eine leere Auswahl belegt daher keine Singularität.
+
+Bei voneinander abhängigen Eingaben sind häufig nur bestimmte Kombinationen
+zulässig. Dafür kann `selectForDomain` einzelne zulässige Punkte prüfen.
+`selectForExtrapolation` erhält ausschließlich die ursprünglichen Beobachtungen
+und schätzt einen erweiterten Bereich. Die Auswahl kann ungültige Stellen übersehen.
+Alle drei Aufrufe lassen die Rangliste unverändert. Eine bestandene Prüfung sagt
+nichts über die Genauigkeit an neuen Messpunkten aus.
+[Vergleich mit der bisherigen Auswahl](research/guarded-formula-domains/README.md)
+
 ### Vorhersage und einfaches Gesetz am selben Messpunkt vergleichen
 
-Der Aufruf gibt den regulären Validierungsgewinner und die einfachere, auf beiden Validierungsgruppen verträgliche Hypothese zurück. Der reguläre Rang berücksichtigt den Vorhersagefehler und einen Komplexitätszuschlag. Die einfache Alternative verwendet den gepaarten Ein-Standardfehler-Vergleich. Beide Angaben beschreiben empirische Modelle. Eine exakte Gesetzesidentität erfordert einen separaten Nachweis.
+Der Aufruf gibt den regulären Validierungsgewinner und die einfachere, auf beiden Validierungsgruppen verträgliche Hypothese zurück. Der reguläre Rang berücksichtigt den Vorhersagefehler und einen Komplexitätszuschlag. Die einfache Alternative muss den gepaarten Ein-Standardfehler-Vergleich bestehen. Außerdem darf ihr mittlerer quadratischer Fehler in jeder Gruppe höchstens doppelt so groß sein wie der des Erstplatzierten, abgesehen von Rundungstoleranzen. Die Grenze verhindert, dass ein einzelner großer Fehler den eigenen Vergleichsmaßstab beliebig aufweitet. Die statistischen Angaben in `coefficientComparisons()` bleiben davon unabhängig. [Kontrollversuche und Grenzen der Auswahl](research/parsimonious-selection/README.md) Beide Angaben beschreiben empirische Modelle. Eine exakte Gesetzesidentität erfordert einen separaten Nachweis.
 
 ```java
 var paar = result.comparePredictionAndLaw(feasibleInputs, 0.02);
@@ -288,6 +313,108 @@ Einheiten. Der Definitionsbereich muss auf sämtlichen Anpassungszeilen gültig 
 Die innere Summe verwendet einen einzelnen Vorwärtspfad mit dem konfigurierten Termbudget
 und Anpassungsziel. Ohne weitere Konfiguration gelten zehn Glieder und `1e-12`.
 [Messwerte auf unabhängigen Punkten und LLM-SRBench](research/scientific-equation-coverage.md)
+
+### Einzelne Messausreißer beim Fitten schwächer gewichten
+
+Bei vereinzelten Messfehlern kann die Suche zusätzliche robuste Kandidaten erzeugen.
+Bei bekannten Termen liefert ein direkter Fit auch das Gewicht jedes Messwerts in der ursprünglichen Reihenfolge.
+
+```java
+var options = EquationSearchOptions.standard().withRobustFitting();
+var search = RegelsucheDiscovery.discoverEquationsWithOptions(x, y, options);
+
+var t = ScientificFormula.input(0);
+var fit = RegelsucheDiscovery.fitRobustEquation(x, y, 0, List.of(t, t.multiply(t)));
+fit.ifPresent(r -> System.out.println(r.source() + " sigma=" + r.sigma()
+        + " first weight=" + r.weights()[0]));
+```
+
+Der direkte Fit ergänzt einen konstanten Term. Er braucht mindestens acht Beobachtungen
+und mindestens doppelt so viele Zeilen wie Koeffizienten. Bis zu 32 Terme sind möglich.
+Das dritte Argument gibt die Spalte der Zeitachse an. Mit `-1` verwendet der Fit allein
+die mediane absolute Abweichung (MAD). Bei einer geeigneten Achse prüft er ab 64 Messungen
+auch die FFT der Restfehler. `EXACT` bedeutet hier Restfehler in Rundungsgröße.
+Das Verfahren gewichtet Abweichungen oberhalb von 1,345 geschätzten Standardabweichungen
+schwächer und löst die gewichtete Ausgleichsrechnung bis zu 30-mal neu.
+
+Die freie Suche ergänzt pro variabler Achse Polynome bis Grad drei, gemeinsame lineare
+Modelle und paarweise Wechselwirkungen. Sie berücksichtigt bis zu acht variable Achsen.
+Bei aktivierter Signalanalyse passt sie auch Amplituden bei schon erkannten Frequenzen neu an.
+Für mehrspaltige Eingaben verwendet die Suche MAD. Beide Validierungsgruppen und die
+ursprünglichen Kandidaten bleiben erhalten.
+
+Ein echtes kurzes Ereignis kann ebenfalls ein kleines Gewicht erhalten. Die
+[Vergleichsversuche](research/robust-spectral-fitting/README.md) zeigen auch diesen Fehlerfall.
+
+### Kurze Signalereignisse von isolierten Messfehlern unterscheiden
+
+Wenn ein kurzer Ausschlag Teil des Signals sein kann, ergänzt die folgende Option
+die robuste Suche um Kandidaten mit bis zu zwei lokalen Termen. Die freie Suche
+verwendet dafür eine einzelne Zeitspalte ohne Gruppierung und polynomiale Grundverläufe
+bis Grad drei. Die ursprünglichen Kandidaten und beide Validierungsgruppen bleiben erhalten.
+
+```java
+var options = EquationSearchOptions.standard().withTransientFitting();
+var search = RegelsucheDiscovery.discoverEquationsWithOptions(x, y, options);
+
+var t = ScientificFormula.input(0);
+var terms = List.of(t, t.multiply(t));
+var fit = RegelsucheDiscovery.fitTransientEquation(x, y, 0, terms);
+fit.ifPresent(result -> {
+    System.out.println(result.events());
+    System.out.println(result.fit().model().expression());
+});
+```
+
+Der direkte Fit akzeptiert auch mehrere Eingabespalten. Das dritte Argument
+bezeichnet die Zeitspalte. Die übrigen Terme werden vorgegeben, ein konstanter Term
+kommt automatisch dazu. Bei doppelten Zeitstempeln, weniger als 24 Beobachtungen
+oder unzureichendem zeitlichem Zusammenhang bleibt es beim robusten Grundmodell,
+sofern dieses bestimmt werden kann. Die Ereignisse sind nach Zeitpunkt sortiert.
+Die Gewichte in `result.fit().weights()` folgen der ursprünglichen Reihenfolge der Messungen.
+
+Ein glatter Sensorfehler kann genauso aussehen wie ein kurzes Signal. Wenn zwei
+unabhängige Sensoren dieselben Ereignisse auf derselben Zeitachse sehen müssen,
+kann man nur übereinstimmende Ereignisse übernehmen.
+
+```java
+var reference = RegelsucheDiscovery.fitTransientEquation(otherX, otherY, 0, terms);
+var confirmed = reference.flatMap(other ->
+        RegelsucheDiscovery.fitConfirmedTransientEquation(x, y, 0, terms, other));
+```
+
+Abtastrate, Verstärkung und Polarität dürfen abweichen. Zeitursprung und Zeiteinheit
+müssen übereinstimmen. Fehlt der Ausschlag in der zweiten Messung oder kommt er
+dort verspätet an, kann die Prüfung einen echten Impuls verwerfen. Ein gemeinsamer
+Sensorfehler kann sie bestehen. [Messwerte und Grenzen](research/robust-transient-candidates/README.md)
+
+### Zeitversatz zwischen zwei Messkanälen bestimmen
+
+Wenn die Referenz Ereignisse regelmäßig früher oder später sieht, kalibriert man
+den Zeitversatz auf einem **separaten Messabschnitt** mit gemeinsamem Signal.
+Die vier eindimensionalen Arrays enthalten die Zeitstempel und Werte der beiden
+Sensoren. Beide Zeitachsen brauchen dieselbe Einheit und einen gemeinsamen
+Zeitbezug. Im Beispiel ist die Einheit Sekunden, der Suchbereich beträgt ±0,1 s.
+
+```java
+var lag = RegelsucheDiscovery.estimateSensorLag(
+        calibrationTime, calibrationY, otherCalibrationTime, otherCalibrationY, 0.1);
+var aligned = lag.flatMap(delay -> reference.flatMap(other ->
+        RegelsucheDiscovery.fitConfirmedTransientEquation(x, y, 0, terms, other, delay)));
+```
+
+Ein positives `delay.lag()` bedeutet, dass die Referenz später eintrifft.
+Nur beim Vergleich der Ereigniszeiten wird dieser Wert abgezogen.
+`correlation()` gibt die vorzeichenbehaftete Korrelation am Rasterpunkt an,
+`overlap()` die Zahl der dort verwendeten gültigen Rasterpaare. Eine umgekehrte
+Polarität ist zulässig. Die Messdaten, die Amplitude des Hauptkanals und die
+automatische Formelsuche bleiben unverändert.
+
+Bei unklarem Versatz bleibt `lag` leer. Das ist keine Schätzung von null.
+Ein periodisches Signal, zu wenig Überlappung oder ein Maximum an der Grenze
+können dafür ausreichen. Das Verfahren setzt einen konstanten Versatz voraus.
+Es trennt Laufzeit und Uhrenfehler nicht. Ein Fehler, der beide Sensoren trifft,
+kann wie ein echtes Ereignis aussehen. [Messreihen, Grenzen und Reproduktion](research/sensor-lag/README.md)
 
 ### Wachstum und periodische Komponenten untersuchen
 
@@ -363,6 +490,53 @@ double vorhersageMitHintergrund = modell.predict(neueMessung);
 
 Die Initialisierung verwendet auf erkannten regelmäßigen Rastern eine FFT und behält die ursprünglichen Zeitkoordinaten bei. Fehlende Messungen haben Gewicht null. Für unregelmäßige Messungen verwendet sie die tatsächlichen Zeitpunkte. Frequenzen und Sinus-/Kosinuskoeffizienten werden anschließend gemeinsam auf den Anpassungszeilen geschätzt. Die Modellkandidaten treten in der üblichen Validierung gegen frühere Modelle an. Falls mehrere Aufnahmen vorliegen, hält der SDK-Aufruf mit `seriesIds` ganze Messreihen in den internen Validierungsgruppen zusammen.
 
+### Gemeinsame Suche nach zwei inneren Termen
+
+Mit `EquationSearchOptions.broadSearch().withJointCoordinatePairs()` prüft das SDK zusätzlich bis zu 48 feste Startkoordinaten zusammen mit ihren möglichen Partnern. Das hilft, wenn zwei Größen die Antwort erst gemeinsam erklären. Die bisherige Auswahl nach der stärksten Einzelkorrelation läuft parallel als eigenes Kandidatenportfolio. Die Option prüft auf den Anpassungszeilen außerdem innere Ausdrücke mit einer mehrfach verwendeten Teilformel sowie kleine rationale Koeffizienten. Die übrigen Koeffizienten werden bei einer solchen Bindung neu geschätzt. Beide internen Validierungsmengen müssen sie in den ursprünglichen Zieleinheiten stützen. Die [ERBench-Auswertung](research/erbench/README.md) zeigt einen exakten Rückgewinn und die Grenzen des Entwicklungslaufs.
+
+Mit `withExactObservedPolynomials()` sucht das SDK für bis zu 16 Eingabespalten separat ein Polynom bis Grad sechs. Der Aufrufer kann diese Option auch unabhängig von der gemeinsamen Koordinatensuche verwenden. Der Kern interpoliert exakt beobachtete Werte mit rationalen Koeffizienten. Er prüft dafür zusätzliche verschiedene Trainingsstützstellen und beide zurückgehaltenen internen Teilmengen. Nach der Prüfung konkurriert der Kandidat unter denselben Auswahlregeln mit allen früheren Modellen. `prepareEquation` liefert einen ausführbaren Plan. Der [Vergleich mit klassischer Interpolation](research/erbench/exact-polynomial.md) zeigt die Wirkung auf zwei bereits untersuchten und einem weiteren vorab festgelegten Datensatz.
+
+Mit `withExactMultivariatePolynomials()` prüft das SDK affine Gleichungen mit bis zu sechs aktiven Eingabespalten sowie Produkte und quadratische Terme in jeweils zwei Koordinaten. Das Verfahren verarbeitet ganze und dyadische Messwerte mit Betrag bis $2^{53}$ und Nenner bis $2^{16}$. Nullkoeffizienten fallen weg. Nur eindeutig bestimmte Modelle mit mindestens zwei verwendeten Koordinaten und exakter Bestätigung auf beiden internen Validierungsgruppen gelangen in die reguläre Modellwahl. Die Grenze des SDK von 1.024 intern ausgewählten Beobachtungen gilt auch hier. Die Formel kann wie bisher mit `prepareEquation` ausgewertet werden. [Kontrollen, Kosten und Anwendbarkeit](research/erbench/multivariate-exact.md) Nach der Suche liefert `result.observedPolynomialLaw()` das am höchsten regulär bewertete Polynom, dessen rationale Rekonstruktion die intern verwendeten Beobachtungen dieses Laufs erfüllt. `result.observedPolynomials()` macht konkurrierende Erklärungen sichtbar. Der [gepaarte Versuch](research/erbench/observed-law.md) prüft diese separate Auswahl und die reguläre Vorhersage auf denselben Daten.
+
+### Vorhersagen an Prüfpunkten vergleichen
+
+Mit `withRecombinedResponses()` kombiniert die Suche zwei nichtlineare
+Antworten als Summe oder Produkt und passt ihre Parameter gemeinsam an.
+`withExtrapolationSelection()` ergänzt die reguläre Rangliste um eine
+separate Auswahl nach einem Stabilitätstest außerhalb des beobachteten Bereichs.
+Beide Optionen lassen sich unabhängig voneinander verwenden.
+
+```java
+var options = EquationSearchOptions.broadSearch()
+    .withRecombinedResponses()
+    .withExtrapolationSelection();
+var result = RegelsucheDiscovery.discoverEquationsWithOptions(
+    trainingInputs, trainingTargets, options);
+var prediction = result.extrapolationPrediction();
+var checked = result.selectForDomain(probes, minimumResponse, maximumResponse);
+```
+
+`probes` ist ein `double[][]` mit je einer zulässigen Eingabe pro Zeile.
+`selectForDomain` prüft zuerst die einfache Hypothese und danach Alternativen
+aus der Rangliste, insgesamt höchstens 32 verschiedene Ausdrücke. Der erste
+Kandidat mit endlichen Vorhersagen im geschlossenen Zielintervall an allen
+Prüfpunkten wird zurückgegeben. Besteht keiner, bleibt das `Optional` leer.
+Die Prüfung gilt nur an diesen Punkten. Sie lässt sich auch ohne die beiden
+Suchoptionen aufrufen.
+
+Die Versuche zur [Rekombination](research/recombined-response/README.md)
+und zur [Stabilitätsauswahl](research/erbench/stable-selection/README.md)
+zeigen, wann zusätzliche Kandidaten und eine andere Auswahl das Ergebnis ändern.
+
+### Frühere Messgesetze aus einem Archiv auswählen
+
+`EquationSearchOptions.withTransferArchive` aktiviert die budgetierte Auswahl aus früheren Gewinnern.
+Die Zielsuche kann Spalten umordnen, weitere Messspalten überspringen und bekannte
+Maßeinheiten mit verschiedenen Skalen und Nullpunkten umrechnen.
+[Aufruf, Grenzen und Vergleich](research/measurement-law-archive/README.md)
+
+Für strukturierte skalare Gewinner bieten `encodeLawArchive` und `decodeLawArchive` einen [versionierten Austausch zwischen JVM-Prozessen](research/measurement-law-archive/persistence.md).
+
 ### Zusammengesetzte Koordinaten hinter Potenzen und Quotienten
 
 `EquationSearchOptions.broadSearch().withComposedCoordinateLaws()` prüft, ob sich eine gemessene Antwort nach Division durch eine einfache Funktion der Eingänge als Potenz, Kehrwert oder Exponentialfunktion weniger zusammengesetzter Größen beschreiben lässt. Beispielsweise können ein Quotient zweier Messspalten und der Kosinus einer Summe als innere Terme konkurrieren. Das Verfahren schätzt seine Koeffizienten auf den Anpassungszeilen. Die reguläre und die relative Auswahl beurteilen die vollständige Formel auf beiden Validierungsmengen in der ursprünglichen Zielgröße. Auch ein ausgewähltes Wurzelgesetz kann außerhalb seines reellen Definitionsbereichs `NaN` liefern.
@@ -376,6 +550,21 @@ double vorhersage = auswertung.applyAsDouble(neueMessung);
 ```
 
 [Suchraum, Grenzen und externer Vergleich](research/composed-coordinate-laws.md)
+
+### Gemeinsame Teilausdrücke schon bei der Suche verwenden
+
+Mit `withSharedSubexpressions()` kann die Suche denselben Zwischenausdruck an mehreren Stellen der Formel einsetzen. Beispielsweise kommt in $y=a z\cos(z)+b\sqrt{u}+d$ der Ausdruck $z=\log(u)+v$ als Faktor und als Argument des Kosinus vor. Dem SDK genügen die Messspalten und die Zielwerte.
+
+```java
+var optionen = EquationSearchOptions.standard().withSharedSubexpressions();
+var ergebnis = RegelsucheDiscovery.discoverEquationsWithOptions(eingaenge, zielwerte, optionen);
+var auswahl = ergebnis.parsimonious().or(ergebnis::best);
+var plan = auswahl.map(treffer -> RegelsucheDiscovery.prepareEquation(treffer.model()));
+```
+
+Die Option ist standardmäßig ausgeschaltet. Sie ergänzt die Kandidatenliste und behält die normale Auswahl bei. Die Suche benötigt mindestens 36 Zeilen im Anpassungsteil der Daten und unterstützt bis zu acht Eingabespalten. Sie zielt auf nahezu exakte Beziehungen. Die ausgegebene Formel arbeitet mit den ursprünglichen Spalten. Beim Auswerten kann ein vorbereiteter Plan mehrfach benötigte Ergebnisse wiederverwenden.
+
+[Messwerte, Laufzeiten und Grenzen der Suche](research/shared-subexpressions/README.md)
 
 ### Eine entdeckte Formel mit neuen Messungen verfeinern
 
@@ -668,14 +857,15 @@ Fehlende Wrapper-Dateien, eine falsche Distributions-URL oder eine fehlende,
 kommentierte beziehungsweise ungültige SHA-256-Konfiguration werden vor dem
 Anlegen des Zielverzeichnisses abgewiesen.
 
-Nach Bereitstellung des SDK-Repositorys lässt sich das erzeugte Projekt ohne
-Änderung und ohne separate Gradle-Installation bauen:
+Nach der [lokalen Maven-Installation des Quell-SDK](#abhängigkeit) lässt sich
+das erzeugte Projekt mit dem mitgelieferten Gradle-Wrapper bauen. Das Beispiel
+verwendet den Standardpfad des lokalen Maven-Repositorys.
 
 ```bash
 cd ../my-first-regelsuche-domain
 ./gradlew clean test run \
-  -PregelsucheRepository=/pfad/zum/repository \
-  -PregelsucheVersion=0.5.0-SNAPSHOT
+  -PregelsucheRepository="$HOME/.m2/repository" \
+  -PregelsucheVersion=0.5.5-SNAPSHOT
 ```
 
 Unter Windows wird `gradlew.bat` statt `./gradlew` verwendet. Java 25 und ein
@@ -713,16 +903,11 @@ Sie ersetzen nicht den separaten echten Java-25-Build des generierten Projekts.
 
 ## Noch nicht enthalten
 
-- ein öffentliches Maven-Central- oder GitHub-Packages-Release;
 - eine vollständige Attestation aller externen Provider-Abhängigkeiten;
 - eine automatische Freigabe von externem Provider-Code;
 - allgemeine Pareto- oder Optimalitätssuche;
 - eine fertige mathematische Objektbibliothek;
 - automatische Korrektheit beliebiger Erweiterungen.
-
-Der erste Slice belegt eine kleine, dokumentierte und aus einem unabhängigen
-Build verwendbare Java-Schnittstelle. Die weiteren Schritte bleiben in Issue
-#904 getrennt nachvollziehbar.
 
 ## Installierte SPI-v2-Domänen ausführen (aktueller Quellstand)
 
@@ -777,20 +962,3 @@ CPU-/Speicherunterbrechung beliebiger Callbacks. `sdk.provider.authority` bleibt
 `NOT_EVALUATED`; eine Signatur ist kein mathematischer Beweis. Workbench-/HTTP-
 Transformationen, v1-PluginRuntime und reine Regel-/Wissenspakete sind nicht migriert.
 Dies ist eine Quellstand-Funktion, keine nachträgliche Erweiterung des SDK-ZIP 0.5.2.
-
-### Gemeinsame Suche nach zwei inneren Termen
-
-Mit `EquationSearchOptions.broadSearch().withJointCoordinatePairs()` prüft die SDK zusätzlich bis zu 48 feste Startkoordinaten zusammen mit ihren möglichen Partnern. Das hilft, wenn zwei Größen die Antwort erst gemeinsam erklären. Die bisherige Auswahl nach der stärksten Einzelkorrelation läuft parallel als eigenes Kandidatenportfolio. Die Option prüft auf den Anpassungszeilen außerdem innere Ausdrücke mit einer mehrfach verwendeten Teilformel sowie kleine rationale Koeffizienten. Die übrigen Koeffizienten werden bei einer solchen Bindung neu geschätzt. Beide internen Validierungsmengen müssen sie in den ursprünglichen Zieleinheiten stützen. Die [ERBench-Auswertung](research/erbench/README.md) zeigt einen exakten Rückgewinn und die Grenzen des Entwicklungslaufs.
-
-Mit `withExactObservedPolynomials()` sucht das SDK für bis zu 16 Eingabespalten separat ein Polynom bis Grad sechs. Der Aufrufer kann diese Option auch unabhängig von der gemeinsamen Koordinatensuche verwenden. Der Kern interpoliert exakt beobachtete Werte mit rationalen Koeffizienten. Er prüft dafür zusätzliche verschiedene Trainingsstützstellen und beide zurückgehaltenen internen Teilmengen. Nach der Prüfung konkurriert der Kandidat unter denselben Auswahlregeln mit allen früheren Modellen. `prepareEquation` liefert einen ausführbaren Plan. Der [Vergleich mit klassischer Interpolation](research/erbench/exact-polynomial.md) zeigt die Wirkung auf zwei bereits untersuchten und einem weiteren vorab festgelegten Datensatz.
-
-Mit `withExactMultivariatePolynomials()` prüft das SDK affine Gleichungen mit bis zu sechs aktiven Eingabespalten sowie Produkte und quadratische Terme in jeweils zwei Koordinaten. Das Verfahren verarbeitet ganze und dyadische Messwerte mit Betrag bis $2^{53}$ und Nenner bis $2^{16}$. Nullkoeffizienten fallen weg. Nur eindeutig bestimmte Modelle mit mindestens zwei verwendeten Koordinaten und exakter Bestätigung auf beiden internen Validierungsgruppen gelangen in die reguläre Modellwahl. Die Grenze des SDK von 1.024 intern ausgewählten Beobachtungen gilt auch hier. Die Formel kann wie bisher mit `prepareEquation` ausgewertet werden. [Kontrollen, Kosten und Anwendbarkeit](research/erbench/multivariate-exact.md) Nach der Suche liefert `result.observedPolynomialLaw()` das am höchsten regulär bewertete Polynom, dessen rationale Rekonstruktion die intern verwendeten Beobachtungen dieses Laufs erfüllt. `result.observedPolynomials()` macht konkurrierende Erklärungen sichtbar. Der [gepaarte Versuch](research/erbench/observed-law.md) prüft diese separate Auswahl und die reguläre Vorhersage auf denselben Daten.
-
-### Frühere Messgesetze aus einem Archiv auswählen
-
-`EquationSearchOptions.withTransferArchive` aktiviert die budgetierte Auswahl aus früheren Gewinnern.
-Die Zielsuche kann Spalten umordnen, weitere Messspalten überspringen und bekannte
-Maßeinheiten mit verschiedenen Skalen und Nullpunkten umrechnen.
-[Aufruf, Grenzen und Vergleich](research/measurement-law-archive/README.md)
-
-Für strukturierte skalare Gewinner bieten `encodeLawArchive` und `decodeLawArchive` einen [versionierten Austausch zwischen JVM-Prozessen](research/measurement-law-archive/persistence.md).

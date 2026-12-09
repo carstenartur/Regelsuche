@@ -1,12 +1,15 @@
 package de.regelsuche.math.algorithms.scientific;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
+import java.util.function.UnaryOperator;
 import de.regelsuche.math.algorithms.scientific.CoordinateDictionary.Column;
+import de.regelsuche.math.algorithms.scientific.CoordinateDictionary.Mode;
 
 /** Fits m(x) L(a + b u(x) + c v(x)) using transformations of anonymous fitting observations. */
 final class ComposedCoordinateSearch {
@@ -15,24 +18,29 @@ final class ComposedCoordinateSearch {
     private static final double MIN_GAIN = .985;
     private static final double ROUND_OFF = 1e-12;
     private static final int JOINT_ANCHORS = 48;
-    private final boolean joint;
+    private static final int EXTRA_ANCHORS = 12;
+    private static final List<CoordinateResponse> ORIGINAL_LINKS = List.of(CoordinateResponse.LINEAR,
+            CoordinateResponse.RECIPROCAL, CoordinateResponse.ROOT, CoordinateResponse.INVERSE_ROOT,
+            CoordinateResponse.EXPONENTIAL);
+    private static final List<CoordinateResponse> EXPANDED_LINKS = List.of(CoordinateResponse.values());
+    private final Mode mode;
     private final List<Column> columns;
     private final Map<Integer, double[]> correlations = new HashMap<>();
     private final ArrayList<Hypothesis> shortlist;
 
     private record Hypothesis(ScientificFormula factor, CoordinateResponse link, int first, int second, double merit) {}
 
-    private ComposedCoordinateSearch(List<Column> columns, ArrayList<Hypothesis> shortlist, boolean joint) {
-        this.joint = joint;
+    private ComposedCoordinateSearch(List<Column> columns, ArrayList<Hypothesis> shortlist, Mode mode) {
+        this.mode = mode;
         this.columns = columns;
         this.shortlist = shortlist;
     }
 
     static List<EquationModel> fit(double[][] x, double[] y) {
-        return fit(x, y, false, (free, fixed) -> {});
+        return fit(x, y, Mode.GREEDY, (free, fixed) -> {});
     }
 
-    static List<EquationModel> fit(double[][] x, double[] y, boolean joint,
+    static List<EquationModel> fit(double[][] x, double[] y, Mode mode,
                                    BiConsumer<EquationModel, EquationModel> rationalAlternative) {
         if (y.length < 36 || x[0].length > 8) return List.of();
         int count = Math.min(SCREEN_ROWS, x.length);
@@ -43,8 +51,8 @@ final class ComposedCoordinateSearch {
             rows[i] = x[index];
             response[i] = y[index];
         }
-        var dictionary = new CoordinateDictionary(rows, joint);
-        var search = new ComposedCoordinateSearch(dictionary.columns(), new ArrayList<>(), joint);
+        var dictionary = new CoordinateDictionary(rows, mode);
+        var search = new ComposedCoordinateSearch(dictionary.columns(), new ArrayList<>(), mode);
         for (var factor : dictionary.factors()) {
             double[] values = CoordinateDictionary.values(factor, rows);
             search.screenFactor(factor, values, response);
@@ -63,7 +71,7 @@ final class ComposedCoordinateSearch {
         var local = rows.complete() ? this : restrictDirections(rows);
         double[] observed = rows.select(response);
         double[] multipliers = rows.select(values);
-        for (var link : CoordinateResponse.values()) {
+        for (var link : mode == Mode.EXPANDED ? EXPANDED_LINKS : ORIGINAL_LINKS) {
             var target = link.transform(observed, multipliers);
             if (target != null && CoordinateDictionary.unitDirection(target.values())) {
                 local.screen(factor, link, target.values());
@@ -75,10 +83,10 @@ final class ComposedCoordinateSearch {
         var restricted = new ArrayList<Column>(columns.size());
         for (Column column : columns) {
             double[] direction = rows.select(column.direction());
-            if (!CoordinateDictionary.unitDirection(direction)) java.util.Arrays.fill(direction, 0);
+            if (!CoordinateDictionary.unitDirection(direction)) Arrays.fill(direction, 0);
             restricted.add(new Column(column.formula(), direction));
         }
-        return new ComposedCoordinateSearch(restricted, shortlist, joint);
+        return new ComposedCoordinateSearch(restricted, shortlist, mode);
     }
 
     private void screen(ScientificFormula factor, CoordinateResponse link, double[] response) {
@@ -96,15 +104,37 @@ final class ComposedCoordinateSearch {
         if (first < 0) return;
         offer(factor, link, first, -1, best);
         if (best >= 1 - ROUND_OFF) return;
-        if (joint) {
+        if (mode != Mode.GREEDY) {
             // Dictionary order bounds the work independently of marginal correlations. The greedy
             // path is fitted separately and cannot lose a shortlist slot to these alternatives.
-            for (int anchor = 0; anchor < Math.min(columns.size(), JOINT_ANCHORS); anchor++) {
+            int limit = Math.min(columns.size(), JOINT_ANCHORS);
+            if (mode == Mode.EXPANDED && factor == CoordinateDictionary.UNIT_FACTOR) limit = columns.size();
+            for (int anchor = 0; anchor < limit; anchor++) {
                 bestPartner(factor, link, strength, anchor, anchor + 1);
+            }
+            if (mode == Mode.EXPANDED && limit < columns.size()) {
+                screenLatePairs(factor, link, strength, limit);
             }
         } else {
             bestPartner(factor, link, strength, first, 0);
         }
+    }
+
+    /** The largest remaining marginal correlations can occur anywhere in the dictionary. */
+    private void screenLatePairs(ScientificFormula factor, CoordinateResponse link, double[] strength, int start) {
+        int[] anchors = new int[Math.min(EXTRA_ANCHORS, columns.size() - start)];
+        Arrays.fill(anchors, -1);
+        for (int i = start; i < strength.length; i++) {
+            int position = anchors.length;
+            while (position > 0) {
+                int previous = anchors[position - 1];
+                if (previous >= 0 && Math.abs(strength[previous]) >= Math.abs(strength[i])) break;
+                if (position < anchors.length) anchors[position] = previous;
+                position--;
+            }
+            if (position < anchors.length) anchors[position] = i;
+        }
+        for (int anchor : anchors) bestPartner(factor, link, strength, anchor, start);
     }
 
     private void bestPartner(ScientificFormula factor, CoordinateResponse link, double[] strength,
@@ -136,6 +166,12 @@ final class ComposedCoordinateSearch {
 
     private void offer(ScientificFormula factor, CoordinateResponse link, int first, int second, double gain) {
         if (gain < MIN_GAIN) return;
+        if (mode == Mode.EXPANDED && second >= 0) {
+            for (var existing : shortlist) {
+                if (existing.factor() == factor && existing.link() == link
+                        && existing.first() == second && existing.second() == first) return;
+            }
+        }
         int operations = factor.operationCount() + columns.get(first).formula().operationCount();
         if (second >= 0) operations += 2 + columns.get(second).formula().operationCount();
         double merit = Math.min(1, gain) - ROUND_OFF * operations;
@@ -168,14 +204,23 @@ final class ComposedCoordinateSearch {
             if (!Double.isFinite(weight) || weight == 0) return null;
             inner = inner.add(ScientificFormula.literal(weight).multiply(terms.get(i)));
         }
-        var formula = hypothesis.factor().multiply(hypothesis.link().restore(inner, target.sign()));
+        UnaryOperator<ScientificFormula> restore = coordinate -> {
+            var response = hypothesis.link().restore(coordinate, target.sign());
+            if (mode == Mode.EXPANDED && hypothesis.factor() == CoordinateDictionary.UNIT_FACTOR) return response;
+            return hypothesis.factor().multiply(response);
+        };
+        var formula = restore.apply(inner);
         if (CoordinateDictionary.values(formula, x) == null) return null;
-        var free = new EquationModel(joint ? "joint_coordinate" : "composed_coordinate", formula.expression(),
+        String family = switch (mode) {
+            case GREEDY -> "composed_coordinate";
+            case JOINT -> "joint_coordinate";
+            case EXPANDED -> "expanded_coordinate";
+        };
+        var free = new EquationModel(family, formula.expression(),
                 formula.operationCount() + 1, terms.size() + 1, formula);
-        if (joint) {
-            RationalCoordinateFit.variants(terms, values, target.values(), fit, innerModel ->
-                hypothesis.factor().multiply(hypothesis.link().restore(innerModel, target.sign())),
-                fixed -> alternative.accept(free, fixed));
+        if (mode != Mode.GREEDY) {
+            RationalCoordinateFit.variants(terms, values, target.values(), fit, family, restore,
+                    fixed -> alternative.accept(free, fixed));
         }
         return free;
     }

@@ -19,7 +19,7 @@ class JointCoordinateFitTest {
             y[i] = 1.25 + .5 * delta;
         }
         var frozen = new ArrayList<EquationModel>();
-        var free = ComposedCoordinateSearch.fit(x, y, true, (a,b) -> frozen.add(b));
+        var free = ComposedCoordinateSearch.fit(x, y, CoordinateDictionary.Mode.JOINT, (a,b) -> frozen.add(b));
         double[][] independent = {{-1, .2, -2}, {.4, -1.7, 4}, {.2, 2.8, 10}, {0, 0, -5}};
         assertTrue(free.stream().anyMatch(m -> transfers(m, independent)));
         assertTrue(frozen.stream().anyMatch(m -> m.fittedParameterCount() == 0 && transfers(m, independent)));
@@ -60,7 +60,7 @@ class JointCoordinateFitTest {
         var free = new ResidualSpectrumSearch.Fit(new double[0], new double[]{.4999998, 1.314271}, .371921, new double[0], 0);
         var variants = new ArrayList<EquationModel>();
         RationalCoordinateFit.variants(List.of(ScientificFormula.input(0), ScientificFormula.input(1)),
-                values, y, free, f -> f, variants::add);
+                values, y, free, "joint_coordinate", f -> f, variants::add);
         assertEquals(1, variants.size());
         var fitted = variants.getFirst();
         // Conditional least squares leaves zero mean residual when the intercept is free.

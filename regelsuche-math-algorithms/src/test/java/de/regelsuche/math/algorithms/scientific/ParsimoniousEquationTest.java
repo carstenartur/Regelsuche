@@ -1,10 +1,12 @@
 package de.regelsuche.math.algorithms.scientific;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
@@ -58,6 +60,54 @@ class ParsimoniousEquationTest {
             assertEquals(near, ModelValidation.parsimonious(ranked, x, y, new int[] {0, 1}, new int[] {2, 3})
                     .orElseThrow().model());
         }
+    }
+
+    @Test void aSingleLargeLossCannotPayForItsOwnSimplificationOnEitherFold() {
+        for (double scale : new double[] {1e-250, 1, 1e240}) {
+            double[][] x = IntStream.range(0, 16).mapToObj(i -> new double[] {i}).toArray(double[][]::new);
+            var winner = new EquationModel("fitted", "line", 4, 1, row -> scale * (1 + row[0]));
+            var spike = new EquationModel("fixed", "spike", 1, 0,
+                    row -> row[0] == 3 ? 1e12 * scale : winner.predict(row));
+            var y = Arrays.stream(x).mapToDouble(winner::predict).toArray();
+            int[] first = IntStream.range(0, 8).toArray();
+            int[] second = IntStream.range(8, 16).toArray();
+            var ranked = ModelValidation.rank(List.of(spike, winner), x, y, first, second);
+            assertEquals(winner, ranked.getFirst().model());
+            // With a single nonzero paired loss the mean equals its standard error.
+            var comparison = ModelValidation.compareCoefficients(ranked, Map.of(spike, winner), x, y, first, second);
+            assertTrue(comparison.getFirst().withinOneStandardError());
+            assertEquals(winner, ModelValidation.parsimonious(ranked, x, y, first, second).orElseThrow().model());
+            assertEquals(winner, ModelValidation.parsimonious(ranked, x, y, second, first).orElseThrow().model());
+        }
+    }
+
+    @Test void noisyReferenceBoundsEachFoldSeparatelyAndStillAdmitsAModestSimplification() {
+        double[][] x = IntStream.range(0, 16).mapToObj(i -> new double[] {i}).toArray(double[][]::new);
+        double[] y = Arrays.stream(x).mapToDouble(row -> row[0]).toArray();
+        int[] first = IntStream.range(0, 8).toArray();
+        int[] second = IntStream.range(8, 16).toArray();
+        var winner = new EquationModel("fit", "reference", 5, 2, row -> row[0] + (row[0] < 8 ? 1 : 100));
+        var modest = new EquationModel("fit", "modest", 4, 1,
+                row -> row[0] == 3 ? 5 : row[0] == 11 ? 161 : winner.predict(row));
+        var poor = new EquationModel("fit", "poor", 1, 0,
+                row -> row[0] == 3 ? 20 : row[0] == 11 ? 181 : winner.predict(row));
+        // The second fold has large shared noise. It must not inflate the first fold's tolerance.
+        var ranked = ModelValidation.rank(List.of(poor, modest, winner), x, y, first, second);
+        assertEquals(winner, ranked.getFirst().model());
+        assertEquals(modest, ModelValidation.parsimonious(ranked, x, y, first, second).orElseThrow().model());
+    }
+
+    @Test void adjacentPredictionsRemainTiedEvenWithTinyVarianceAroundALargeOffset() {
+        double[][] x = {{0}, {1}, {2}, {3}};
+        double base = 1e200;
+        var winner = new EquationModel("fit", "exact", 3, 1, row -> base + row[0] * Math.ulp(base));
+        var near = new EquationModel("fixed", "near", 2, 0, row -> Math.nextUp(winner.predict(row)));
+        double[] y = Arrays.stream(x).mapToDouble(winner::predict).toArray();
+        int[] first = {0, 1};
+        int[] second = {2, 3};
+        var ranked = ModelValidation.rank(List.of(winner, near), x, y, first, second);
+        assertEquals(winner, ranked.getFirst().model());
+        assertEquals(near, ModelValidation.parsimonious(ranked, x, y, first, second).orElseThrow().model());
     }
 
     @Test void recordsContinuousFittedConstantsSeparatelyFromDiscretePowersAndRawInputNormalizations() {

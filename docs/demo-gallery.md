@@ -6,8 +6,10 @@ Bildschirmaufnahmen stammen aus der laufenden Anwendung. [Workbench starten](../
 
 ## Neue ausführbare Beispiele im Quell-SDK
 
-Diese Java-25-Beispiele verwenden den aktuellen `0.5.4-SNAPSHOT`-Quellstand.
-Sie besitzen noch keine eigene Workbench-Karte und sind nicht im veröffentlichten SDK 0.5.3 enthalten.
+Diese sechs Java-25-Beispiele sind bereits im [Quellstand 0.5.4](https://github.com/carstenartur/Regelsuche/tree/v0.5.4/examples/external-consumers/checked-math-java25)
+enthalten. Der vollständige Beispielkatalog auf `main` verwendet auch neuere APIs.
+Die [Verfügbarkeitsmatrix](mathematical-capabilities.md) ordnet die Beispiele den
+veröffentlichten SDKs und den Workbench-Demos zu.
 
 | Beispiel | Geprüftes Ergebnis | Vertrag und Grenzen |
 | --- | --- | --- |
@@ -26,10 +28,8 @@ mvn -pl regelsuche-optimization-sdk,regelsuche-bom -am install
 mvn -f examples/external-consumers/checked-math-java25/pom.xml clean verify
 ```
 
-In einem entpackten SDK-Archiv, das diesen Consumer enthält, genügt der zweite
-Befehl. Er verwendet die mitgelieferte SDK-Version und führt nach sechs
-Ergebnistests alle Programme aus. Das veröffentlichte SDK 0.5.3 enthält die
-benötigten neuen APIs noch nicht.
+In einem entpackten SDK-Archiv mit diesem Consumer genügt der zweite
+Befehl. Er prüft die Beispiele des Archivs mit der mitgelieferten SDK-Version.
 
 ## Sophie-Germain in der Workbench faktorisieren
 
