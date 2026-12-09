@@ -24,8 +24,11 @@ public final class ErbenchRegressor {
             case "exact" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs().withExactObservedPolynomials();
             case "stable" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs().withExtrapolationSelection();
             case "recombined" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs().withRecombinedResponses();
-            case "expanded" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs()
-                    .withRecombinedResponses().withExpandedCoordinateLaws();
+            case "expanded", "expanded-stable" -> {
+                var expanded = EquationSearchOptions.broadSearch().withJointCoordinatePairs()
+                        .withRecombinedResponses().withExpandedCoordinateLaws();
+                yield args[0].equals("expanded-stable") ? expanded.withExtrapolationSelection() : expanded;
+            }
             case "joint" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs();
             default -> throw new IllegalArgumentException("unknown profile");
         };
@@ -59,7 +62,7 @@ public final class ErbenchRegressor {
                         }
                     }
                 }
-                if (args[0].equals("stable")) {
+                if (args[0].equals("stable") || args[0].equals("expanded-stable")) {
                     // The competition requires a finite formula even if all screened alternatives fail.
                     String stable = result.extrapolationPrediction().isPresent()
                             ? expression(result.extrapolationPrediction()) : Double.toString(median(y));

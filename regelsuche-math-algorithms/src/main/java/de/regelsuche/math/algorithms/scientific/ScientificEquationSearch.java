@@ -167,10 +167,16 @@ public final class ScientificEquationSearch {
             var extra = new ArrayList<>(ComposedCoordinateSearch.fit(
                     fitX, fitY, CoordinateDictionary.Mode.EXPANDED, acceptRational));
             extra.addAll(validatedRational);
+            var additions = ModelValidation.rank(extra, x, y, folds[1], folds[2]);
             var combined = new ArrayList<>(ranked);
-            combined.addAll(ModelValidation.rank(extra, x, y, folds[1], folds[2]));
+            combined.addAll(additions);
             combined.sort(ModelValidation.ORDER);
             ranked = combined;
+            // Keep the earlier discrete alternative available, but its relative-error preference
+            // only applies while the earlier portfolio still supplies the relative winner.
+            if (simple.isPresent() && EquationSearchResult.lowestRelativeTail(ranked).filter(additions::contains).isPresent()) {
+                simple = Optional.empty();
+            }
         }
         var byModel = new IdentityHashMap<EquationModel, RankedEquation>();
         if (!forward.path().isEmpty() || !observed.isEmpty()) {

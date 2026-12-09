@@ -143,14 +143,16 @@ def main():
     parser.add_argument("source", type=Path)
     parser.add_argument("work", type=Path)
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--retrospective", action="store_true", help="replay the eight earlier development families")
     args = parser.parse_args()
+    size = 8 if args.retrospective else 64
     fits = {arm: frozen(args.work, arm) for arm in ARMS}
     manifest = json.loads((args.work / "panel" / "scoring" / "manifest.json").read_text())
     pairs = Counter((entry["family"], entry["seed"]) for entry in manifest.values())
     families = {family for family, _ in pairs}
     expected = Counter((family, seed) for family in families for seed in (41871, 99173))
-    if len(families) != 64 or pairs != expected or any(rows.keys() != manifest.keys() for rows in fits.values()):
-        raise ValueError("expected both arms and both seeds for all 64 prespecified families")
+    if len(families) != size or pairs != expected or any(rows.keys() != manifest.keys() for rows in fits.values()):
+        raise ValueError(f"expected both arms and both seeds for all {size} prespecified families")
     jobs = ((args.work, key, manifest[key], {arm: fits[arm][key] for arm in ARMS}) for key in sorted(manifest))
     with ProcessPoolExecutor(args.workers, initializer=initialize, initargs=(args.source,)) as pool, \
             (args.work / "availability.tsv").open("x", newline="") as cases, \
