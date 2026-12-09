@@ -37,6 +37,26 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - [`ComposedCoordinateSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ComposedCoordinateSearch.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ComposedCoordinateSearch.java | final class ComposedCoordinateSearch { -->
 - [`ExpandedCoordinateLawsTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ExpandedCoordinateLawsTest.java#L11) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ExpandedCoordinateLawsTest.java | class ExpandedCoordinateLawsTest { -->
 
+## Gemeinsame Terme vor der Suche nach Wechselwirkungen herausrechnen
+
+- **Hypothese.** Wenn mehrere einfache Glieder einen großen Teil der Messwerte erklären, kann eine gemeinsame Projektion zwei weitere Wechselwirkungen sichtbar machen. Lineare Abhängigkeiten zwischen Funktionen der Eingaben und ihren Produkten mit dem Messwert können zudem Quotienten liefern.
+- **Umsetzungsstand.** Die SDK-Option `withProjectedCoordinateLaws()` ergänzt die Suche um Mehrtermsummen und Quotienten. Die QR-Zerlegung für vollrangige Systeme mit expliziter Konstantenspalte zieht die erklärten Anteile auch von den Zielwerten ab. Die Prüfung wertet den rekonstruierten Quotienten direkt aus.
+- **Befund.** Auf [zwei neuen öffentlichen ERBench-Stichproben](projected-candidates/README.md) mit 256 Ziehungen steigt die Zahl der Aufgaben mit passender Formel gegenüber `expanded` von 72 auf 77. Die reguläre Auswahl erzielt 68 statt 64 numerische Treffer. Die symbolische Wertung bleibt bei 29. Anpassung und Export dauern 14,6 % länger. Der Bericht enthält auch die Kontrollfälle und den anfänglichen Fehlschlag der QR-Anpassung.
+- **Folgerung.** Die Erweiterung bleibt zuschaltbar. Zwei symbolische Treffer gehen durch geringfügig veränderte Dezimalkoeffizienten verloren. Kürzere Dezimalvarianten sollten in einem eigenen Versuch auf bisher ungenutzten Familien geprüft werden.
+
+- [`ProjectedCoordinateSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ProjectedCoordinateSearch.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ProjectedCoordinateSearch.java | final class ProjectedCoordinateSearch { -->
+- [`ProjectedCoordinateLawsTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ProjectedCoordinateLawsTest.java#L10) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ProjectedCoordinateLawsTest.java | class ProjectedCoordinateLawsTest { -->
+
+## Verschachtelte Ausdrücke und kurze Dezimalkoeffizienten
+
+- **Hypothese.** Wenn zwei Teilformeln gemeinsam den Messwert erklären, können ihre verbleibenden Anteile nach Projektion auf die zum Messwert senkrechte Ebene übereinstimmen. Kurze Dezimalvarianten können zudem Rundungsfehler der Koeffizientenschätzung beheben.
+- **Umsetzungsstand.** Die SDK-Option `withShortDecimalCoefficients()` prüft nahe Dezimalwerte auf allen drei Datenanteilen und behält die ursprüngliche Formel. `withNestedCoordinateLaws()` sucht auf den Anpassungsdaten nach Summen, Produkten und Quotienten verschachtelter Ausdrücke. Beide Optionen sind unabhängig zuschaltbar.
+- **Befund.** Auf 256 neuen öffentlichen ERBench-Ziehungen ändern die Dezimalvarianten allein keine Trefferzahl. Die verschachtelte Suche verbessert die Abdeckung von 76 auf 86, die numerisch richtige Auswahl von 70 auf 80 und die symbolische Wiedergewinnung von 28 auf 37. Anpassung und Export dauern zusammen 13,3 % länger als bei `projected`. Auf den 256 früheren Ziehungen gewinnen die Dezimalvarianten sechs symbolische Treffer zurück. Bei der verschachtelten Suche gehen dort drei zuvor richtige Auswahlen verloren. [Versuchsaufbau und Einzelwerte](nested-recovery/README.md).
+- **Folgerung.** Beide Verfahren bleiben optional. Bei der Auswahl sollten einzelne Vorzeichenfehler und numerisch instabile Umformungen gezielt geprüft werden.
+
+- [`ShortDecimalCoefficients.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ShortDecimalCoefficients.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ShortDecimalCoefficients.java | final class ShortDecimalCoefficients { -->
+- [`NestedCoordinateSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/NestedCoordinateSearch.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/NestedCoordinateSearch.java | final class NestedCoordinateSearch { -->
+
 ## Asymptotische Koeffizienten aus der Zählformel
 
 - **Hypothese.** Bei fester Zeilenzahl kann die Determinantenformel für verschobene Streifen höhere asymptotische Koeffizienten liefern und einen gefundenen Rekurrenzoperator unabhängig prüfen.
