@@ -1,0 +1,77 @@
+name: Inspect retained UI 1590 container diagnostic
+
+on:
+  push:
+    branches:
+      - diagnostic/read-ui1590-container-log
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  inspect-original-container-log:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - name: Download the exact retained original artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: '16285968467'
+          run-id: 48297569999
+          repository: carstenartur/Regelsuche
+          github-token: ${{ github.token }}
+          path: original-run
+          merge-multiple: true
+          skip-decompress: true
+          digest-mismatch: error
+      - name: Verify the original archive and extract only its container log
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import pathlib
+          import zipfile
+          expected_digest = "81cd9ba5ef80cfa643602ad1c15d3aa7a8df4bdf244c4ef0d4208a40026e1c11"
+          archives = list(pathlib.Path("original-run").rglob("*.zip"))
+          if len(archives) != 1:
+              raise SystemExit(f"Expected one original ZIP, found {len(archives)}")
+          archive = archives[0]
+          hasher = hashlib.sha256()
+          with archive.open("rb") as stream:
+              for block in iter(lambda: stream.read(1024 * 1024), b""):
+                  hasher.update(block)
+          digest = hasher.hexdigest()
+          if digest != expected_digest:
+              raise SystemExit(f"Original archive digest mismatch: {digest}")
+          member = "build/reports/safe-runtime-product-qualification/reproduction/diagnostics/container/docker-build.log"
+          with zipfile.ZipFile(archive) as source:
+              matches = [item for item in source.infolist() if item.filename == member]
+              if len(matches) != 1 or matches[0].file_size > 64 * 1024 * 1024:
+                  raise SystemExit("Missing, ambiguous or unexpectedly large original diagnostic")
+              data = source.read(matches[0])
+          output = pathlib.Path("diagnostic-output")
+          output.mkdir()
+          (output / "docker-build.log").write_bytes(data)
+          provenance = {
+              "original_artifact_id": 16285968467,
+              "original_run_id": 48297569999,
+              "original_head": "0c816b4701ad1b2aa4d84c6d4fffc2b9473ee2c4",
+              "original_zip_sha256": digest,
+              "original_member": member,
+              "log_sha256": hashlib.sha256(data).hexdigest(),
+              "log_bytes": len(data)
+          }
+          (output / "provenance.json").write_text(json.dumps(provenance, indent=2) + "\n")
+          print(json.dumps(provenance, indent=2))
+          for line in data.decode("utf-8", errors="replace").splitlines():
+              print("original-docker-log | " + line)
+          PY
+      - name: Retain the small original diagnostic and its provenance
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: original-ui1590-docker-build-log
+          path: diagnostic-output/
+          if-no-files-found: error
+          retention-days: 7
