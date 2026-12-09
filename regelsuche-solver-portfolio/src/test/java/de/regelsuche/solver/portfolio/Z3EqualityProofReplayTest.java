@@ -775,6 +775,40 @@ class Z3EqualityProofReplayTest {
             proof.replace("(asserted (<= x 0.0))", "(asserted (not (<= x 1.0)))")));
     }
 
+    @Test
+    void replaysExplicitRationalWeightsWithCheckedPremiseBinding() {
+        // Z3 4.13.3.0 with smt.arith.solver=2 emits "farkas 1/5 3/10 1"
+        // for 0.2*x+0.3*y <= 0, 0 <= y, not(x < 1).
+        // Expanded regression: explicitly check the negated-goal rewrite which the
+        // SMT-LIB command interpreter had normalized before asserting the leaf.
+        String proof = wrap("((_ th-lemma arith farkas 1/5 3/10 1) "
+            + "(mp (asserted (not (< x 1.0))) "
+            + "(rewrite (= (not (< x 1.0)) (>= x 1.0))) (>= x 1.0)) "
+            + "(asserted (<= 0.0 y)) "
+            + "(asserted (<= (+ (* (/ 1.0 5.0) x) (* (/ 3.0 10.0) y)) 0.0)) false)");
+        var strict = SolverIr.Relation.LESS_THAN;
+        var valid = farkasStatement(statement("x", "1", "0.2*x+0.3*y = 0", "0 = y"), strict);
+        assertTrue(Z3EqualityProofReplay.verifies(valid, proof));
+        assertTrue(Z3EqualityProofReplay.verifies(valid, proof.replace("1/5 3/10 1", "2 3 10")));
+        for (String invalid : List.of("1/5 4/10 1", "-1/5 3/10 1", "0/5 3/10 1",
+                "1/0 3/10 1", "1/-5 3/10 1", "1/999983 1/999979 1",
+                "999999 1/2 1", "1/5 3/10", "1/5 3/10 1 1")) {
+            assertFalse(Z3EqualityProofReplay.verifies(valid, proof.replace("1/5 3/10 1", invalid)), invalid);
+        }
+        assertFalse(Z3EqualityProofReplay.verifies(valid,
+            proof.replace("(asserted (not (< x 1.0)))", "(asserted (>= x 1.0))")));
+        var atZero = farkasStatement(statement("x", "0", "0.2*x+0.3*y = 0", "0 = y"), strict);
+        assertFalse(Z3EqualityProofReplay.verifies(atZero, proof.replace("x 1.0", "x 0.0")));
+
+        var signed = orderStatement("x", "1", "x = 0", SolverIr.Relation.LESS_OR_EQUAL);
+        String clause = "((_ th-lemma arith farkas 1/3 -1/3) (or (not (<= x 0.0)) (<= x 1.0)))";
+        String signedProof = wrap("(unit-resolution " + clause
+            + " (asserted (<= x 0.0)) (asserted (not (<= x 1.0))) false)");
+        assertTrue(Z3EqualityProofReplay.verifies(signed, signedProof));
+        assertFalse(Z3EqualityProofReplay.verifies(signed, wrap(clause)));
+        assertFalse(Z3EqualityProofReplay.verifies(signed, signedProof.replace("-1/3", "1/3")));
+    }
+
     private static Obligation farkasStatement(SolverIr.Relation goalRelation) {
         return farkasStatement(statement("x", "z", "x = y", "y = z"), goalRelation);
     }

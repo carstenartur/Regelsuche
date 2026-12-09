@@ -66,6 +66,12 @@ public record EquationModel(String family, String expression, int complexity, in
         return prediction instanceof ScientificFormula formula ? Optional.of(formula) : Optional.empty();
     }
 
+    /** The currently executing scalar predictor, including a fitted model wrapped with a separate simple-constant proposal. */
+    public Optional<ScientificFormula> archiveFormula() {
+        var raw = SimpleConstantSearch.underlyingPredictor(evaluator);
+        return raw instanceof ScientificFormula formula ? Optional.of(formula) : formula();
+    }
+
     /** Constructs a hypothesis whose continuous parameter count is unknown. */
     public EquationModel(String family, String expression, int complexity, ToDoubleFunction<double[]> evaluator) {
         this(family, expression, complexity, -1, evaluator);
