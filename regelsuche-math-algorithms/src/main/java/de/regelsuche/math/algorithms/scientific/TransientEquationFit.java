@@ -36,10 +36,10 @@ public final class TransientEquationFit {
         }
 
         // Match using each peak's half-height interval. Different sensors may reverse polarity.
-        private boolean coincides(Event other) {
+        private boolean coincides(Event other, double referenceLag) {
             double narrow = Math.min(halfWidth(), other.halfWidth());
             double broad = Math.max(halfWidth(), other.halfWidth());
-            return Math.abs(center - other.center) <= narrow && broad <= 2 * narrow;
+            return Math.abs((other.center - center) - referenceLag) <= narrow && broad <= 2 * narrow;
         }
 
         /** Unit-height basis, suitable for reuse in another fit on the same measurement axis. */
@@ -81,10 +81,25 @@ public final class TransientEquationFit {
      */
     public static Optional<Result> fitConfirmed(double[][] x, double[] y, int timeColumn,
                                                  List<ScientificFormula> terms, Result reference) {
+        return confirmed(x, y, timeColumn, terms, reference, 0);
+    }
+
+    /**
+     * Compares centers after subtracting the calibrated delay from the reference times.
+     * Calibrate on a separate interval. The measurement rows and primary fit are never shifted.
+     */
+    public static Optional<Result> fitConfirmed(double[][] x, double[] y, int timeColumn,
+                                                 List<ScientificFormula> terms, Result reference,
+                                                 SensorLag.Estimate alignment) {
+        return confirmed(x, y, timeColumn, terms, reference, alignment.lag());
+    }
+
+    private static Optional<Result> confirmed(double[][] x, double[] y, int timeColumn,
+                                              List<ScientificFormula> terms, Result reference, double referenceLag) {
         java.util.Objects.requireNonNull(reference);
         return fit(x, y, timeColumn, terms).flatMap(primary -> {
             var matched = primary.events().stream()
-                    .filter(event -> reference.events().stream().anyMatch(event::coincides)).toList();
+                    .filter(event -> reference.events().stream().anyMatch(other -> event.coincides(other, referenceLag))).toList();
             if (matched.size() == primary.events().size()) return Optional.of(primary);
             var basis = new ArrayList<>(terms);
             for (var event : matched) basis.add(event.basis(timeColumn));

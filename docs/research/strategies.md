@@ -78,6 +78,17 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - [`TransientEquationFitTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/TransientEquationFitTest.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/TransientEquationFitTest.java | class TransientEquationFitTest { -->
 - [`TransientEquationDiscoveryTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/TransientEquationDiscoveryTest.java#L15) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/TransientEquationDiscoveryTest.java | class TransientEquationDiscoveryTest { -->
 
+## Kurze Ereignisse mit zeitversetzten Sensoren bestätigen
+
+- **Hypothese.** Ein vorab gemessener relativer Zeitversatz kann verhindern, dass die Bestätigung durch einen zweiten Sensor echte Impulse verwirft.
+- **Umsetzungsstand.** Die optionale Kalibrierung berechnet die normierte Kreuzkorrelation per FFT. Sie begrenzt den Einfluss von Spitzen und lässt mehrdeutige Zuordnungen offen. Bei mäßiger Korrelation müssen beide Fensterhälften den Versatz stützen. Nur der Vergleich der Ereigniszeiten verwendet die Korrektur.
+- **Befund.** In 120 synthetischen Fällen mit echtem verzögertem Impuls sank der Vorhersagefehler, in 60 Fällen mit gemeinsamem Sensorfehler stieg er. Auf sechs weiteren realen Aufnahmen mit zusätzlichen Störspitzen ergaben sich bei verschobenen Kopien 69 von 72 Treffern gegenüber 46 mit einfacher Korrelation. Bei unterschiedlichen Kanälen ohne Zusatzstörung waren es 45 gegenüber 68. [Versuchsaufbau und Ergebnisse](sensor-lag/README.md)
+- **Folgerung.** Nur mit separatem Kalibrierfenster und begründeter Annahme eines festen Versatzes anwenden. Gleichartige Störungen beider Sensoren bleiben von echten Impulsen ununterscheidbar.
+
+- [`SensorLag.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SensorLag.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SensorLag.java | public final class SensorLag { -->
+- [`SensorLagTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SensorLagTest.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SensorLagTest.java | class SensorLagTest { -->
+- [`SensorLagDiscoveryTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/SensorLagDiscoveryTest.java#L11) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/SensorLagDiscoveryTest.java | class SensorLagDiscoveryTest { -->
+
 ## Einfache Konstanten in gefundenen Formeln
 
 - **Hypothese.** Ein geschätzter Parameter nahe einem einfachen Bruch kann eine kürzere Gesetzesform ergeben, wenn die Messungen beide Varianten zulassen.
@@ -1766,7 +1777,7 @@ Der [Replay-Vergleich](franel-binomial-powers.md#aufwand-der-zertifikatsprüfung
 - **Gemessene Auswertung.** Bei Breite 1.024 berechnet der bereits bewiesene Operator den vollständigen Zählwert mit acht Zeilen in 49,813 ms und mit neun Zeilen in 175,365 ms. Die direkte modulare Zählung mit Rekonstruktion derselben Ganzzahlen braucht 2.410,826 bzw. 3.935,344 ms. Bei neun Zeilen und Breite 32 gewinnt die direkte Rechnung. Alle Werte sind Mediane der CPU-Zeit einschließlich der jeweiligen Vorbereitung. [Versuchsaufbau und alle acht Fälle](../forschungsnotizen/verschobene-streifen/README.md)
 
 - [`IntegerPartitions.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/combinatorics/IntegerPartitions.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/combinatorics/IntegerPartitions.java | public static BigInteger countIntoOddParts(int total) { -->
-- [`RegelsucheDiscovery.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java#L51) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java | public static BigInteger minimumShiftedStripWidthRecurrenceOrder(int rows) { -->
+- [`RegelsucheDiscovery.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java#L52) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java | public static BigInteger minimumShiftedStripWidthRecurrenceOrder(int rows) { -->
 
 ## Folgen und Formelfamilien mit OEIS und DLMF vergleichen
 

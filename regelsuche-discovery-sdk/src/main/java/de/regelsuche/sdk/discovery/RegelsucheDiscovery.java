@@ -12,6 +12,7 @@ import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
 import de.regelsuche.math.algorithms.scientific.ScientificLawArchive;
 import de.regelsuche.math.algorithms.scientific.RobustEquationFit;
 import de.regelsuche.math.algorithms.scientific.TransientEquationFit;
+import de.regelsuche.math.algorithms.scientific.SensorLag;
 import de.regelsuche.math.algorithms.scientific.ScientificFormula;
 import de.regelsuche.math.algorithms.scientific.EquationSearchResult;
 import de.regelsuche.math.algorithms.scientific.ConditionedWaveform;
@@ -201,6 +202,19 @@ public final class RegelsucheDiscovery {
     public static Optional<TransientEquationFit.Result> fitConfirmedTransientEquation(double[][] measurements,
             double[] targets, int timeColumn, List<ScientificFormula> terms, TransientEquationFit.Result reference) {
         return TransientEquationFit.fitConfirmed(measurements, targets, timeColumn, terms, reference);
+    }
+
+    /** Calibrates on two traces in common time units. A positive lag means the reference is later. */
+    public static Optional<SensorLag.Estimate> estimateSensorLag(double[] primaryTime, double[] primary,
+            double[] referenceTime, double[] reference, double maxAbsLag) {
+        return SensorLag.estimate(primaryTime, primary, referenceTime, reference, maxAbsLag);
+    }
+
+    /** Uses a lag from an independent calibration interval to compare event times in two traces. */
+    public static Optional<TransientEquationFit.Result> fitConfirmedTransientEquation(double[][] measurements,
+            double[] targets, int timeColumn, List<ScientificFormula> terms, TransientEquationFit.Result reference,
+            SensorLag.Estimate alignment) {
+        return TransientEquationFit.fitConfirmed(measurements, targets, timeColumn, terms, reference, alignment);
     }
 
     /** Searches for a cheaper executable representation of a fitted model once for repeated prediction. */

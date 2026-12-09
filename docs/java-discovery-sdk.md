@@ -363,6 +363,34 @@ müssen übereinstimmen. Fehlt der Ausschlag in der zweiten Messung oder kommt e
 dort verspätet an, kann die Prüfung einen echten Impuls verwerfen. Ein gemeinsamer
 Sensorfehler kann sie bestehen. [Messwerte und Grenzen](research/robust-transient-candidates/README.md)
 
+### Zeitversatz zwischen zwei Messkanälen bestimmen
+
+Wenn die Referenz Ereignisse regelmäßig früher oder später sieht, kalibriert man
+den Zeitversatz auf einem **separaten Messabschnitt** mit gemeinsamem Signal.
+Die vier eindimensionalen Arrays enthalten die Zeitstempel und Werte der beiden
+Sensoren. Beide Zeitachsen brauchen dieselbe Einheit und einen gemeinsamen
+Zeitbezug. Im Beispiel ist die Einheit Sekunden, der Suchbereich beträgt ±0,1 s.
+
+```java
+var lag = RegelsucheDiscovery.estimateSensorLag(
+        calibrationTime, calibrationY, otherCalibrationTime, otherCalibrationY, 0.1);
+var aligned = lag.flatMap(delay -> reference.flatMap(other ->
+        RegelsucheDiscovery.fitConfirmedTransientEquation(x, y, 0, terms, other, delay)));
+```
+
+Ein positives `delay.lag()` bedeutet, dass die Referenz später eintrifft.
+Nur beim Vergleich der Ereigniszeiten wird dieser Wert abgezogen.
+`correlation()` gibt die vorzeichenbehaftete Korrelation am Rasterpunkt an,
+`overlap()` die Zahl der dort verwendeten gültigen Rasterpaare. Eine umgekehrte
+Polarität ist zulässig. Die Messdaten, die Amplitude des Hauptkanals und die
+automatische Formelsuche bleiben unverändert.
+
+Bei unklarem Versatz bleibt `lag` leer. Das ist keine Schätzung von null.
+Ein periodisches Signal, zu wenig Überlappung oder ein Maximum an der Grenze
+können dafür ausreichen. Das Verfahren setzt einen konstanten Versatz voraus.
+Es trennt Laufzeit und Uhrenfehler nicht. Ein Fehler, der beide Sensoren trifft,
+kann wie ein echtes Ereignis aussehen. [Messreihen, Grenzen und Reproduktion](research/sensor-lag/README.md)
+
 ### Wachstum und periodische Komponenten untersuchen
 
 Mit `withSignalDiagnostics()` prüft der mathematische Kern auf den Anpassungsdaten
