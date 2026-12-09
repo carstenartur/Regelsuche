@@ -24,6 +24,8 @@ public final class ErbenchRegressor {
             case "exact" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs().withExactObservedPolynomials();
             case "stable" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs().withExtrapolationSelection();
             case "recombined" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs().withRecombinedResponses();
+            case "expanded" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs()
+                    .withRecombinedResponses().withExpandedCoordinateLaws();
             case "joint" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs();
             default -> throw new IllegalArgumentException("unknown profile");
         };
@@ -48,9 +50,12 @@ public final class ErbenchRegressor {
                     var path = Path.of(args[1]).resolve(Path.of(line).getFileName() + ".tsv");
                     try (var rows = Files.newBufferedWriter(path, java.nio.charset.StandardCharsets.UTF_8,
                             java.nio.file.StandardOpenOption.CREATE_NEW, java.nio.file.StandardOpenOption.WRITE)) {
-                        rows.write("family\texpression\n");
+                        boolean markChoice = args[0].equals("expanded") || args[0].equals("recombined");
+                        rows.write(markChoice ? "family\texpression\tselected\n" : "family\texpression\n");
                         for (var candidate : result.ranked()) {
-                            rows.write(candidate.model().family() + "\t" + expression(Optional.of(candidate)) + "\n");
+                            rows.write(candidate.model().family() + "\t" + expression(Optional.of(candidate)));
+                            if (markChoice) rows.write(candidate == selected.orElse(null) ? "\t1" : "\t0");
+                            rows.newLine();
                         }
                     }
                 }

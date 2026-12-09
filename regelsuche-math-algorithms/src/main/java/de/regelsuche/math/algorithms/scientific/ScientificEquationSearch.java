@@ -129,14 +129,15 @@ public final class ScientificEquationSearch {
         var structures = options.structures();
         addStructuralCandidates(fitX, fitY, structures, candidates);
         var validatedRational = new ArrayList<EquationModel>();
+        BiConsumer<EquationModel, EquationModel> acceptRational = (free, fixed) -> {
+            if (RationalCoordinateFit.compatible(free, fixed, x, y, folds[1])
+                    && RationalCoordinateFit.compatible(free, fixed, x, y, folds[2])) {
+                validatedRational.add(fixed);
+                recordPair.accept(free, fixed);
+            }
+        };
         if (structures.contains(EquationSearchOptions.Structure.JOINT_COORDINATE_PAIRS)) {
-            candidates.addAll(ComposedCoordinateSearch.fit(fitX, fitY, true, (free, candidate) -> {
-                if (RationalCoordinateFit.compatible(free, candidate, x, y, folds[1])
-                        && RationalCoordinateFit.compatible(free, candidate, x, y, folds[2])) {
-                    validatedRational.add(candidate);
-                    recordPair.accept(free, candidate);
-                }
-            }));
+            candidates.addAll(ComposedCoordinateSearch.fit(fitX, fitY, CoordinateDictionary.Mode.JOINT, acceptRational));
         }
         addResidualCandidates(source, options, fitX, fitY, candidates);
         // Holdout decisions must not seed another round of hypothesis generation.
@@ -159,6 +160,17 @@ public final class ScientificEquationSearch {
             expanded.add(simple.get());
             expanded.sort(ModelValidation.ORDER);
             ranked = expanded;
+        }
+        if (structures.contains(EquationSearchOptions.Structure.EXPANDED_COORDINATE_LAWS)) {
+            // Complete the original portfolio first, including its residual and simple-constant choices.
+            validatedRational.clear();
+            var extra = new ArrayList<>(ComposedCoordinateSearch.fit(
+                    fitX, fitY, CoordinateDictionary.Mode.EXPANDED, acceptRational));
+            extra.addAll(validatedRational);
+            var combined = new ArrayList<>(ranked);
+            combined.addAll(ModelValidation.rank(extra, x, y, folds[1], folds[2]));
+            combined.sort(ModelValidation.ORDER);
+            ranked = combined;
         }
         var byModel = new IdentityHashMap<EquationModel, RankedEquation>();
         if (!forward.path().isEmpty() || !observed.isEmpty()) {
