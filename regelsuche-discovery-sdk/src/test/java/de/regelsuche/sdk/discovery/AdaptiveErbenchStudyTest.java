@@ -1,6 +1,8 @@
 package de.regelsuche.sdk.discovery;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -37,6 +39,61 @@ class AdaptiveErbenchStudyTest {
                 Double.doubleToRawLongBits(restored.applyAsDouble(new double[]{0})));
         assertTrue(Double.isInfinite(restored.applyAsDouble(new double[]{1000})),
                 "symbolic log(exp(x)) simplification must not erase the executing Java overflow");
+    }
+
+    @Test
+    void nativeExtremeResponseScaleDoesNotTurnWrongPredictionsIntoZeroError() {
+        double max = Double.MAX_VALUE;
+        var scale = AdaptiveErbenchStudy.responseScale(new double[] {-max, max, max});
+        var external = new AdaptiveErbenchStudy.Data(new double[][] {{0}}, new double[] {max});
+        var zero = AdaptiveErbenchStudy.predictNative(x -> 0, external, scale);
+        var wrongSign = AdaptiveErbenchStudy.predictNative(x -> -max, external, scale);
+        var exact = AdaptiveErbenchStudy.predictNative(x -> max, external, scale);
+        var invalid = AdaptiveErbenchStudy.predictNative(x -> Double.NaN, external, scale);
+        assertEquals(0.5, zero.rmse());
+        assertEquals(1.0, wrongSign.rmse());
+        assertEquals(0.0, exact.rmse());
+        assertEquals(Double.POSITIVE_INFINITY, invalid.rmse());
+        assertFalse(zero.strict());
+        assertFalse(wrongSign.strict());
+        assertTrue(exact.strict());
+        assertFalse(invalid.strict());
+        assertEquals(0, zero.nonfinite());
+        assertEquals(0, wrongSign.nonfinite());
+        assertEquals(0, exact.nonfinite());
+        assertEquals(1, invalid.nonfinite());
+    }
+
+    @Test
+    void nativeExtremeScalePreservesMultiRowRmsAndFiniteScaleArithmetic() {
+        double max = Double.MAX_VALUE;
+        var scale = AdaptiveErbenchStudy.responseScale(new double[] {-max, max, max});
+        var external = new AdaptiveErbenchStudy.Data(new double[][] {{0}, {1}, {2}, {3}},
+                new double[] {max, -max, max, -max});
+        var mixed = AdaptiveErbenchStudy.predictNative(x -> switch ((int) x[0]) {
+            case 0 -> 0;
+            case 1, 2 -> max;
+            default -> -max;
+        }, external, scale);
+        assertEquals(Math.sqrt(1.25 / 4), mixed.rmse());
+        assertFalse(mixed.strict());
+        assertEquals(0, mixed.nonfinite());
+        var finite = AdaptiveErbenchStudy.responseScale(new double[] {-max, 0, max});
+        assertFalse(finite.halfMagnitude());
+        assertEquals(2.0, finite.absoluteResidual(-max, max));
+        var ordinary = AdaptiveErbenchStudy.responseScale(new double[] {-4, 0, 4});
+        assertEquals(0.75, ordinary.absoluteResidual(1, -2));
+        var floor = AdaptiveErbenchStudy.responseScale(new double[] {2, 2, 2});
+        assertEquals(Math.abs((Math.nextUp(2.0) - 2.0) / 1e-12),
+                floor.absoluteResidual(Math.nextUp(2.0), 2.0));
+    }
+
+    @Test
+    void nativeResponseScaleRejectsNonfiniteTrainingRatherThanClaimingZeroError() {
+        assertThrows(IllegalArgumentException.class,
+                () -> AdaptiveErbenchStudy.responseScale(new double[] {0, Double.POSITIVE_INFINITY}));
+        assertThrows(IllegalArgumentException.class,
+                () -> AdaptiveErbenchStudy.responseScale(new double[] {0, Double.NaN}));
     }
 
     @Test
