@@ -1,0 +1,160 @@
+package de.regelsuche.sdk.discovery;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import de.regelsuche.math.algorithms.scientific.ScientificFormula;
+import de.regelsuche.search.program.CompiledAstReplayCodec;
+import java.io.BufferedReader;
+import java.io.DataOutputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.security.MessageDigest;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
+
+/** Pure Java Maven entrypoint; external preparation and reference scoring are separate. */
+class AdaptiveErbenchStudyTest {
+    private static final ObjectMapper JSON = new ObjectMapper();
+
+    @Test
+    void nativeArchiveRetainsOverflowAndBinaryConstants() {
+        var formula = ScientificFormula.input(0).exp().log().add(ScientificFormula.literal(Math.nextUp(0.1)));
+        var codec = new CompiledAstReplayCodec();
+        var restored = ScientificFormula.fromPortableTree(codec.decodeExpression(
+                codec.encodeExpression(formula.portableTree().orElseThrow())), 1);
+        assertEquals(Double.doubleToRawLongBits(formula.applyAsDouble(new double[]{0})),
+                Double.doubleToRawLongBits(restored.applyAsDouble(new double[]{0})));
+        assertTrue(Double.isInfinite(restored.applyAsDouble(new double[]{1000})),
+                "symbolic log(exp(x)) simplification must not erase the executing Java overflow");
+    }
+
+    @Test
+    @EnabledIfSystemProperty(named = "adaptive.erbench.study", matches = "true")
+    void runAnonymousTrainingOnly() throws Exception {
+        String classpath = System.getProperty("surefire.test.class.path", System.getProperty("java.class.path"));
+        String export = System.getProperty("adaptive.erbench.classpath");
+        if (export != null) Files.writeString(Path.of(export), classpath + "\n", StandardOpenOption.CREATE_NEW);
+        String train = System.getProperty("adaptive.erbench.train");
+        if (train == null) return;
+        Path work = Path.of(System.getProperty("adaptive.erbench.output"));
+        String arm = System.getProperty("adaptive.erbench.arm", "shared");
+        Files.createDirectories(work.resolve(arm));
+        Path warm = work.resolve("maven-warmup.bin");
+        try (var out = new DataOutputStream(Files.newOutputStream(warm, StandardOpenOption.CREATE_NEW))) {
+            out.writeInt(64); out.writeInt(2);
+            for (int i = 0; i < 64; i++) {
+                double a = i / 63.0, b = ((17 * i) % 64) / 63.0;
+                out.writeDouble(a); out.writeDouble(b); out.writeDouble(a + b);
+            }
+        }
+        List<Path> paths;
+        try (var files = Files.list(Path.of(train))) {
+            paths = files.filter(p -> p.getFileName().toString().matches("[0-9a-f]{24}\\.bin")).sorted().toList();
+        }
+        assertTrue(!paths.isEmpty(), "anonymous training matrices required");
+        Child child = null;
+        int generation = 0;
+        try (var rows = Files.newBufferedWriter(work.resolve(arm + ".tsv"), StandardOpenOption.CREATE_NEW)) {
+            rows.write("id\ttrain_sha256\tsolver\tstatus\tstartup_seconds\tfit_seconds\texpression\tselected_rank\tranked\tcomplexity\tparameters\tnonportable_candidates\ttermination\tfallback\texit_code\tdiagnostic\n");
+            for (var input : paths) {
+                double startup = 0;
+                if (child == null) {
+                    long start = System.nanoTime();
+                    child = new Child(classpath, arm, work.resolve(arm), work.resolve("maven-worker-" + (++generation) + ".stderr"));
+                    assertEquals("ok", child.request(warm, 120).path("status").asText());
+                    Files.delete(work.resolve(arm + "/portfolio/maven-warmup.tsv.gz"));
+                    Files.delete(work.resolve(arm + "/trace/maven-warmup.json"));
+                    startup = (System.nanoTime() - start) / 1e9;
+                }
+                String id = input.getFileName().toString().replace(".bin", "");
+                String digest = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(input)));
+                long start = System.nanoTime();
+                JsonNode result;
+                try { result = child.request(input, 45); }
+                catch (TimeoutException failure) {
+                    child.close(); child = null;
+                    result = JSON.createObjectNode().put("status", "timeout").put("diagnostic", "45-second process ceiling");
+                } catch (java.io.IOException | RuntimeException failure) {
+                    result = JSON.createObjectNode().put("status", "error")
+                            .put("diagnostic", failure.getClass().getSimpleName() + ": " + failure.getMessage());
+                }
+                double seconds = (System.nanoTime() - start) / 1e9;
+                if (!result.path("status").asText().equals("ok")) {
+                    if (child != null) { child.close(); child = null; }
+                    for (String suffix : List.of("portfolio/" + id + ".tsv.gz", "trace/" + id + ".json")) {
+                        Path partial = work.resolve(arm + "/" + suffix);
+                        if (Files.exists(partial)) {
+                            Path retained = work.resolve("failed/" + arm + "/" + suffix);
+                            Files.createDirectories(retained.getParent());
+                            Files.move(partial, retained);
+                        }
+                    }
+                    Path trace = work.resolve(arm + "/trace/" + id + ".json");
+                    Files.createDirectories(trace.getParent());
+                    Files.writeString(trace, JSON.writeValueAsString(JSON.createObjectNode()
+                            .put("id", id).put("solver", arm).put("train_sha256", digest)
+                            .put("status", result.path("status").asText())
+                            .put("diagnostic", result.path("diagnostic").asText())) + "\n", StandardOpenOption.CREATE_NEW);
+                }
+                rows.write(String.join("\t", id, digest, arm, result.path("status").asText(),
+                        Double.toString(startup), Double.toString(seconds), result.path("expression").asText(),
+                        result.path("selected_rank").asText(), result.path("ranked").asText(), result.path("complexity").asText(),
+                        result.path("parameters").asText(), result.path("nonportable_candidates").asText(),
+                        result.path("termination").asText(), result.path("fallback").asText(), "",
+                        result.path("diagnostic").asText().replace('\t', ' ').replace('\n', ' ').replace('\r', ' ')) + "\n");
+                rows.flush();
+            }
+        } finally {
+            if (child != null) child.close();
+            Files.delete(warm);
+        }
+    }
+
+    private static final class Child {
+        private final Process process;
+        private final LinkedBlockingQueue<String> responses = new LinkedBlockingQueue<>();
+
+        Child(String classpath, String arm, Path evidence, Path log) throws Exception {
+            process = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin/java").toString(),
+                    "-XX:ActiveProcessorCount=1", "-Xmx768m", "-cp", classpath,
+                    AdaptiveErbenchStudy.class.getName(), "fit", arm, evidence.toAbsolutePath().toString())
+                    .redirectError(log.toFile()).start();
+            Thread.ofPlatform().daemon().start(() -> {
+                try (var reader = new BufferedReader(new InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8))) {
+                    for (String line; (line = reader.readLine()) != null;) {
+                        if (line.startsWith("ERBENCH\t")) responses.add(line.substring(8));
+                    }
+                } catch (java.io.IOException ignored) { /* Process exit is reported below. */ }
+                responses.add("WORKER_EXIT");
+            });
+            if (!"READY".equals(responses.poll(180, TimeUnit.SECONDS))) {
+                close(); throw new IllegalStateException("worker initialization failed");
+            }
+        }
+
+        JsonNode request(Path input, int seconds) throws Exception {
+            process.getOutputStream().write((input.toAbsolutePath() + "\n").getBytes(StandardCharsets.UTF_8));
+            process.getOutputStream().flush();
+            String value = responses.poll(seconds, TimeUnit.SECONDS);
+            if (value == null) throw new TimeoutException();
+            if (value.equals("WORKER_EXIT")) return JSON.createObjectNode().put("status", "error").put("diagnostic", "worker exited");
+            return JSON.readTree(value);
+        }
+
+        void close() throws InterruptedException {
+            process.destroyForcibly();
+            process.waitFor();
+        }
+    }
+}

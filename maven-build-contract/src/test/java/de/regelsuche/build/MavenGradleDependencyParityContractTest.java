@@ -16,6 +16,7 @@ class MavenGradleDependencyParityContractTest {
       "regelsuche-core/build.gradle",
       "regelsuche-experiments/build.gradle",
       "regelsuche-discovery/build.gradle",
+      "regelsuche-discovery-sdk/build.gradle",
       "regelsuche-learning/build.gradle",
       "regelsuche-math-sympy/build.gradle",
       "regelsuche-quality/build.gradle",
