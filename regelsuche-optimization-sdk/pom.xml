@@ -27,7 +27,12 @@
             <testInclude>**/power/*.java</testInclude>
             <testInclude>**/RationalDenominatorSdk.java</testInclude>
             <testInclude>**/TableXorReductionSdk.java</testInclude>
-            <testInclude>**/BinaryFieldSdk.java</testInclude>
+            <testInclude>**/BinaryField*.java</testInclude>
+            <testInclude>**/JavaCandidateGenerator.java</testInclude>
+            <testInclude>**/JavaExpressions.java</testInclude>
+            <testInclude>**/JavaNumericBackend.java</testInclude>
+            <testInclude>**/NumericOperation.java</testInclude>
+            <testInclude>**/SemanticChecker.java</testInclude>
             <testInclude>**/SourceEvaluationTrace.java</testInclude>
             <testInclude>**/PairedAllocationSdk.java</testInclude>
             <testInclude>**/EffectPreservingReuseSdk.java</testInclude>
@@ -68,7 +73,7 @@
             <testInclude>**/FixedPowerComputationTest.java</testInclude>
             <testInclude>**/RationalDenominatorSdkTest.java</testInclude>
             <testInclude>**/TableXorPackingSdkTest.java</testInclude>
-            <testInclude>**/BinaryFieldSdkTest.java</testInclude>
+            <testInclude>**/BinaryField*Test.java</testInclude>
             <testInclude>**/SourceTraceSharingTest.java</testInclude>
             <testInclude>**/PairedAllocationSdkTest.java</testInclude>
             <testInclude>**/EffectPreservingReuseSdkTest.java</testInclude>

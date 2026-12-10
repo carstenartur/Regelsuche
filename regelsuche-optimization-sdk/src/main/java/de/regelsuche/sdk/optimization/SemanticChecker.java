@@ -8,7 +8,7 @@ import java.util.*;
 /** Independent checker. No candidate generator, rewrite name, hash or sampled success is a proof. */
 final class SemanticChecker {
     // Opaque Boolean proofs precede context normalization and typed bit projection.
-    static final String REVISION = "java-numeric-independent/v15-bounded-big-integer-left-shift";
+    static final String REVISION = "java-numeric-independent/v16-explicit-binary-fields";
     record Proof(boolean accepted, List<String> methods, long work) { Proof { methods = List.copyOf(methods); } }
     private PreparedJointComputation sourcePrepared,lastPrepared;
     private JointComputationPlan lastPreparedPlan;
@@ -20,9 +20,11 @@ final class SemanticChecker {
     private final VerificationWork work;
     private final EstablishedNumericFacts facts;
     private final SuccessfulInverseFacts successfulInverse;
+    private BinaryFieldProof binaryFields;
     SemanticChecker(OptimizationRequest request, VerificationWork work) {
         this.request = request; this.work = work; this.facts = new EstablishedNumericFacts(request, work);
         successfulInverse = new SuccessfulInverseFacts(request,work);
+        binaryFields = new BinaryFieldProof(work);
     }
     Expr successfulInverse() { return successfulInverse.inverse(); }
     PreparedJointComputation.Cost validate() {
@@ -117,6 +119,7 @@ final class SemanticChecker {
         }
     }
     Proof check(JointComputationPlan source, JointComputationPlan target) {
+        binaryFields = new BinaryFieldProof(work);
         return check(source, target, new HashMap<>(), new HashMap<>());
     }
     private record Congruence(Expr source, Expr target, NumericKind kind) { }
@@ -195,6 +198,9 @@ final class SemanticChecker {
         return false;
     }
     private boolean integralEquivalent(Expr a, Expr b, NumericKind kind, Set<String> methods) {
+        if (kind == NumericKind.INT && binaryFields.equivalent(a, b)) {
+            methods.add("EXPLICIT_BINARY_FIELD_MONOMIAL_AND_PROJECTION"); return true;
+        }
         boolean exact = kind==NumericKind.BIG_INTEGER || request.safetyProfile()!=SafetyProfile.PRESERVE_JAVA;
         if (kind == NumericKind.INT || kind == NumericKind.LONG) {
             if (new NonnegativeRemainderProof(facts, work).equivalent(a, b, kind)) {
@@ -344,6 +350,7 @@ final class SemanticChecker {
         return JavaExpressions.isLiteral(expression) && integer(JavaExpressions.literalValue(expression)).signum()>0;
     }
     private void requireTotal(Expr expression) {
+        binaryFields.require(expression);
         var op=JavaExpressions.operationOf(expression);
         if (op.isEmpty()) return;
         var kind=JavaExpressions.resultKind(expression); var args=JavaExpressions.operands(expression);
