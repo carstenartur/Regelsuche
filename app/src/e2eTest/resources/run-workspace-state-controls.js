@@ -103,6 +103,60 @@ window.runWorkspaceStateControls = async function (sample) {
     check(mixed.large === '9007199254740993' && mixed.decimal === 0.25 && mixed.exponent === 0.001,
         'generic parser changed valid decimal or exponent values');
 
+    // The backend owns hash recomputation. The browser must still reject contradictory
+    // provenance and artifact references instead of presenting them as valid run evidence.
+    const parent = 'sha256:' + second;
+    const cases = [
+        ['unknown relation', (run) => { run.relation = 'FUTURE_RELATION'; }],
+        ['root parent', (run) => { run.relation = 'ROOT'; run.parentRunId = parent; }],
+        ['root parent plan', (run) => { run.relation = 'ROOT'; run.parentPlanHash = parent; }],
+        ['root plan change', (run) => { run.relation = 'ROOT'; run.changedPlanParameter = 'deterministicSeed'; }],
+        ['self parent', (run) => Object.assign(run, {relation: 'CONTINUATION', parentRunId: run.runId, parentPlanHash: parent, changedPlanParameter: ''})],
+        ['missing parent plan', (run) => Object.assign(run, {relation: 'CONTINUATION', parentRunId: parent, parentPlanHash: '', changedPlanParameter: ''})],
+        ['continuation plan change', (run) => Object.assign(run, {relation: 'CONTINUATION', parentRunId: parent, parentPlanHash: parent, changedPlanParameter: 'deterministicSeed'})],
+        ['unknown duplicate parameter', (run) => Object.assign(run, {relation: 'DUPLICATED_ONE_PARAMETER', parentRunId: parent, parentPlanHash: parent, changedPlanParameter: 'unboundParameter'})],
+        ['changed claim boundary', (run) => { run.claimBoundary = 'Mathematical truth confirmed'; }],
+        ['missing revision', (run) => { run.revisions = {}; }],
+        ['invalid commit SHA', (run) => { run.revisions.repositoryCommit = 'main'; }],
+        ['empty application revision', (run) => { run.revisions.applicationRevision = ''; }],
+        ['invalid revision hash', (run) => { run.revisions.contentHash = 'unknown'; }],
+        ['invalid canonical input hash', (run) => { run.input.canonicalInputHash = 'unknown'; }],
+        ['missing input hash', (run) => { delete run.input.contentHash; }],
+        ['missing plan hash', (run) => { delete run.plan.contentHash; }],
+        ['missing outcome hash', (run) => { delete run.outcome.contentHash; }],
+        ['missing artifact hash', (run) => { delete run.artifacts[0].contentHash; }],
+        ['available sentinel', (run) => Object.assign(run.artifacts[0], {status: 'AVAILABLE', artifactSchema: 'NOT_AVAILABLE', detail: ''})],
+        ['available with unavailability reason', (run) => Object.assign(run.artifacts[0], {status: 'AVAILABLE', artifactSchema: 'fixture/v1', detail: 'FAILED'})],
+        ['unavailable real schema', (run) => Object.assign(run.artifacts[0], {status: 'FAILED', artifactSchema: 'fixture/v1', detail: 'FAILED'})],
+        ['unavailable without reason', (run) => Object.assign(run.artifacts[0], {status: 'NOT_PRODUCED', artifactSchema: 'NOT_AVAILABLE', detail: ''})]
+    ];
+    const provenanceControl = async (change) => {
+        const run = JSON.parse(JSON.stringify(sample));
+        Object.assign(run, {relation: 'ROOT', parentRunId: '', parentPlanHash: '', changedPlanParameter: ''});
+        change(run);
+        const changed = api.createStore(async () => ({raw: JSON.stringify(run), etag: '"' + first + '"'}), () => {});
+        await changed.open(first);
+        return changed.state();
+    };
+    for (const [label, change] of cases) {
+        const state = await provenanceControl(change);
+        check(state.status === 'ERROR' && state.workspace === null, 'invalid run provenance accepted: ' + label);
+    }
+    // These are DTO shape controls, not freshly hashed or replayed backend runs.
+    for (const relation of ['CONTINUATION', 'DUPLICATED_ONE_PARAMETER']) {
+        const state = await provenanceControl((run) => {
+            Object.assign(run, {relation, parentRunId: parent, parentPlanHash: parent,
+                changedPlanParameter: relation === 'CONTINUATION' ? '' : 'deterministicSeed'});
+            if (relation === 'DUPLICATED_ONE_PARAMETER') {
+                Object.assign(run.outcome, {state: 'CREATED', terminalReason: 'NOT_STARTED', configuredWork: 0, consumedWork: 0});
+                run.artifacts.forEach((artifact) => Object.assign(artifact, {
+                    status: 'NOT_PRODUCED', artifactSchema: 'NOT_AVAILABLE', detail: 'NOT_PRODUCED_FOR_THIS_RUN'
+                }));
+            }
+        });
+        check(state.status === 'READY', 'valid derived run rejected: ' + relation);
+    }
+
     const duplicate = {...sample, artifacts: [...sample.artifacts.slice(1), sample.artifacts[1]]};
     const roles = api.createStore(async () => ({raw: JSON.stringify(duplicate), etag: '"' + first + '"'}), () => {});
     await roles.open(first);
