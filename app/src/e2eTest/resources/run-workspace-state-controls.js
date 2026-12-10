@@ -143,6 +143,26 @@ window.runWorkspaceStateControls = async function (sample) {
         check(state.status === 'ERROR' && state.workspace === null, 'invalid run provenance accepted: ' + label);
     }
     // These are DTO shape controls, not freshly hashed or replayed backend runs.
+    // Java trim removes U+001C but retains NBSP and the U+2028/U+2029 line separators.
+    // JavaScript trim does the opposite; $ can also match before a final line separator.
+    const textControls = [
+        ['application revision', (run, value) => { run.revisions.applicationRevision = value; }],
+        ['available artifact schema', (run, value) => Object.assign(run.artifacts[0], {
+            status: 'AVAILABLE', artifactSchema: value, detail: ''
+        })],
+        ['unavailable artifact detail', (run, value) => Object.assign(run.artifacts[0], {
+            status: 'NOT_PRODUCED', artifactSchema: 'NOT_AVAILABLE', detail: value
+        })]
+    ];
+    for (const [label, change] of textControls) {
+        const rejected = await provenanceControl((run) => change(run, '\u001C'));
+        check(rejected.status === 'ERROR' && rejected.workspace === null,
+            'Java-trimmed empty text accepted: ' + label);
+        for (const [unicodeLabel, value] of [['NBSP', '\u00A0'], ['U+2028', '\u2028'], ['U+2029', '\u2029']]) {
+            const accepted = await provenanceControl((run) => change(run, value));
+            check(accepted.status === 'READY', 'Java-valid ' + unicodeLabel + ' text rejected: ' + label);
+        }
+    }
     for (const relation of ['CONTINUATION', 'DUPLICATED_ONE_PARAMETER']) {
         const state = await provenanceControl((run) => {
             Object.assign(run, {relation, parentRunId: parent, parentPlanHash: parent,

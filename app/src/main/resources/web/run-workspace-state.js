@@ -14,6 +14,8 @@
     const STATUSES = Object.freeze(['AVAILABLE', 'NOT_PRODUCED', 'UNSUPPORTED', 'FAILED']);
     const fail = (message) => { throw new Error(message); };
     const text = (value, name) => typeof value === 'string' ? value : fail('Ungültiges Feld: ' + name);
+    // Java String.trim().isEmpty() removes only code units U+0000 through U+0020.
+    const emptyAfterJavaTrim = (value) => !/[^\u0000-\u0020]/.test(value);
     const hash = (value, name) => HASH.test(text(value, name)) ? value : fail('Ungültiger Hash: ' + name);
     const freeze = (value) => {
         if (value && typeof value === 'object' && !Object.isFrozen(value)) {
@@ -81,7 +83,7 @@
             } else fail('Nicht unterstützte Run-Beziehung');
         }
         if (!/^[0-9a-f]{40}$/.test(text(revisions.repositoryCommit, 'repositoryCommit'))
-                || !text(revisions.applicationRevision, 'applicationRevision').trim()) {
+                || emptyAfterJavaTrim(text(revisions.applicationRevision, 'applicationRevision'))) {
             fail('Ungültige Quellrevision');
         }
         hash(revisions.contentHash, 'revision.contentHash');
@@ -92,8 +94,8 @@
         const schema = text(item.artifactSchema, 'artifactSchema');
         const detail = text(item.detail, 'detail');
         const available = item.status === 'AVAILABLE';
-        if (available ? !schema.trim() || schema === 'NOT_AVAILABLE' || detail !== ''
-            : schema !== 'NOT_AVAILABLE' || !detail.trim()) {
+        if (available ? emptyAfterJavaTrim(schema) || schema === 'NOT_AVAILABLE' || detail !== ''
+            : schema !== 'NOT_AVAILABLE' || emptyAfterJavaTrim(detail)) {
             fail('Widersprüchliche Artefaktverfügbarkeit');
         }
         hash(item.targetContentHash, 'targetContentHash');
