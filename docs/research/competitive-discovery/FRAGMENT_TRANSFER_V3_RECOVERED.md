@@ -216,3 +216,22 @@ or independent statistical evidence. As the original source and raw rows are
 unavailable, the recovered historical aggregate and this reconstructed run
 must remain distinct. Any further search-control change requires a separately
 declared study on new tasks; none is part of this recovery.
+
+
+## Current-parent integration and complexity refactor
+
+The current branch incorporates the independently checked parent `2e54e95d`.
+The frozen study source above remains the source of the original measurements.
+A later extraction found excessive nesting in its combined case loop
+(cognitive 42, cyclomatic 18). The maintained runner now delegates one
+family/seed case to a helper, explicitly returning online memory to the next
+case. It retains the original initialization, arm rotation, data, budgets,
+assertions and output order. No complexity exception or policy was added.
+
+All three study versions were executed before and after this refactor:
+240/240 rows and 2,640/2,640 emitted non-time values agree, as do complete
+calibration statistics. The v3 run also reproduces both original raw TSVs
+above. The [integration evidence](../../../ai-knowledge/baseline-history/2026-12-10-main-e5b45211/candidate-1641/README.md)
+retains every before/after raw run, the failing native hotspot report,
+source identities and the passing post-refactor reports. These integration
+runs do not replace the historical timings or establish a new transfer gain.

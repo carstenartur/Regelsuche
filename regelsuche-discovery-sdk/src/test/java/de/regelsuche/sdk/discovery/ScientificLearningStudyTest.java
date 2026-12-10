@@ -34,6 +34,9 @@ class ScientificLearningStudyTest {
             ScientificLawArchive.Unit.ANONYMOUS);
     private record Data(double[][] x, double[] y) {}
     private record Run(EquationSearchResult search, ScientificSearchMemory memory, double milliseconds) {}
+    private record TransferPanel(boolean confirmation, String[] arms, int[] seeds,
+            ScientificFragmentArchive relevant, ScientificFragmentArchive irrelevant,
+            ScientificSearchMemory calibrated) {}
 
     @Test void pairedTransferAndControls() {
         var relevant = archive(false);
@@ -52,21 +55,28 @@ class ScientificLearningStudyTest {
         };
         System.out.println("FRAGMENT_VERSION\t" + version);
         System.out.println("FRAGMENT_STUDY\tfamily\tseed\tarm\tselected_nmse\tcoverage_nmse\thit\tcandidates\trefits\tevaluations\tmilliseconds\ttermination\texpression");
+        var panel = new TransferPanel(confirmation, arms, seeds, relevant, irrelevant, calibrated);
         for (int family = 0; family < 8; family++) for (int seedIndex = 0; seedIndex < seeds.length; seedIndex++) {
-            int seed = seeds[seedIndex];
-            var fitting = data(family, seed, 96, 1, confirmation);
-            var external = data(family, seed ^ 0x58ab37L, 256, 1.25, confirmation);
-            for (int order = 0; order < arms.length; order++) {
-                int arm = (order + 2 * family + seedIndex) % arms.length;
-                boolean learning = !confirmation && arm == 4;
-                var memory = arm == 3 ? calibrated : learning ? online : ScientificSearchMemory.empty();
-                var run = confirmation && arm == 4 ? runDirect(fitting, memory)
-                        : run(fitting, arm == 0 ? null : arm == 1 ? irrelevant : relevant, memory, learning);
-                if (learning) online = run.memory();
-                if (confirmation) assertEquals(memory, run.memory(), "confirmation memory stays frozen");
-                report(family, seed, arms[arm], run, external);
-            }
+            online = runCase(panel, family, seedIndex, online);
         }
+    }
+
+    private static ScientificSearchMemory runCase(TransferPanel panel, int family, int seedIndex,
+            ScientificSearchMemory online) {
+        int seed = panel.seeds()[seedIndex];
+        var fitting = data(family, seed, 96, 1, panel.confirmation());
+        var external = data(family, seed ^ 0x58ab37L, 256, 1.25, panel.confirmation());
+        for (int order = 0; order < panel.arms().length; order++) {
+            int arm = (order + 2 * family + seedIndex) % panel.arms().length;
+            boolean learning = !panel.confirmation() && arm == 4;
+            var memory = arm == 3 ? panel.calibrated() : learning ? online : ScientificSearchMemory.empty();
+            var run = panel.confirmation() && arm == 4 ? runDirect(fitting, memory)
+                    : run(fitting, arm == 0 ? null : arm == 1 ? panel.irrelevant() : panel.relevant(), memory, learning);
+            if (learning) online = run.memory();
+            if (panel.confirmation()) assertEquals(memory, run.memory(), "confirmation memory stays frozen");
+            report(family, seed, panel.arms()[arm], run, external);
+        }
+        return online;
     }
 
     private static ScientificSearchMemory calibrate(ScientificFragmentArchive archive) {
