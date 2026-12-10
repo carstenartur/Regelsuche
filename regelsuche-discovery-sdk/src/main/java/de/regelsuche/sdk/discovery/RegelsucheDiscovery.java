@@ -148,6 +148,20 @@ public final class RegelsucheDiscovery {
         return SequenceDiscovery.discover(firstIndex, terms, recurrences, generators);
     }
 
+    /** Discover a joint exact constraint system using fitting terms and a separate reserved block. */
+    public static de.regelsuche.math.algorithms.sequence.JointPolynomialSequenceRelations.Discovery discoverJointSequenceRelations(
+            int firstIndex, List<BigInteger> fitting, List<BigInteger> reserved, int forecastCount,
+            de.regelsuche.math.algorithms.sequence.JointPolynomialSequenceRelations.Limits limits) {
+        return ExactSequenceDiscovery.discoverRelations(firstIndex, fitting, reserved, forecastCount, limits);
+    }
+
+    /** Construct a bounded complete Cartier automaton for the caller-supplied algebraic branch. */
+    public static de.regelsuche.math.algorithms.sequence.AlgebraicModularSeries.Construction algebraicSeriesModuloPrimePower(
+            de.regelsuche.math.algorithms.equivalence.Polynomial polynomial, BigInteger initial,
+            int prime, int exponent, de.regelsuche.math.algorithms.sequence.AlgebraicModularSeries.Limits limits) {
+        return ExactSequenceDiscovery.constructAlgebraicSeries(polynomial, initial, prime, exponent, limits);
+    }
+
     /** Infers an exact finite-data relation across consecutive integer samples and independent parameter settings. */
     public static PolynomialRecurrences.Result discoverPolynomialRecurrence(
             List<PolynomialRecurrences.Sample> samples, PolynomialRecurrences.Limits limits) {
