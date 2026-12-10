@@ -503,6 +503,17 @@ Code und Tests
 - [`FixedPowerProfile.java`](../../regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/power/FixedPowerProfile.java#L15) <!-- strategy-code: regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/power/FixedPowerProfile.java | public record FixedPowerProfile(String backendDigest, List<BigInteger> exponents, int width) { -->
 - [`WindowedPowerTest.java`](../../regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/power/WindowedPowerTest.java#L11) <!-- strategy-code: regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/power/WindowedPowerTest.java | class WindowedPowerTest { -->
 
+### Feste Exponenten bei beobachtbaren Operationen
+
+- **Hypothese.** Sind nur die Exponenten öffentlich und konstant, kann eine Spezialisierung der binären Schleifensteuerung die Bitabfragen entfernen, ohne ein Feldgesetz, reine Methoden oder unveränderliche Operanden vorauszusetzen.
+- **Umsetzungsstand.** `OrderedPowerTrace` fasst benachbarte gleiche Bits in feste Schleifen zusammen. Ein unabhängiger Prüfer verbraucht den ursprünglichen ganzzahligen Exponenten und bestätigt jedes Multiply/Square-Ereignis, einschließlich der abschließenden, zahlenmäßig unbenutzten Quadrierung. Das dünne SDK reicht Budget und Abbruch weiter. Der Consumer muss Schleifenquelle, Identitätslesung, Aufrufe, Operanden und ursprünglichen Rückfall gesondert binden.
+- **Befund.** Vollständige Spuren für alle Exponenten von 0 bis 4095 stimmen mit der binären Referenz überein. Veränderte Quellen und fehlende, zusätzliche oder vertauschte Iterationen werden verworfen. Tests prüfen exakte Budgetgrenzen, Abbruch, Zustandsgrenzen und die unveränderliche Ausgabe. Dieser Befund ist eine Kontrollflussäquivalenz; er enthält keine Laufzeitmessung.
+- **Folgerung.** Für mutable, aliasierende, werfende oder nichtassoziative Wertoperationen kann zuerst die unveränderte Aufruffolge spezialisiert werden. Eine Fensterkette mit weniger Multiplikationen bleibt eine eigene Optimierung und benötigt weiterhin ihren tatsächlichen Algebra- und Effektnachweis.
+
+- [`OrderedPowerTrace.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/power/OrderedPowerTrace.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/power/OrderedPowerTrace.java | public final class OrderedPowerTrace { -->
+- [`OrderedPowerTraceTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/power/OrderedPowerTraceTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/power/OrderedPowerTraceTest.java | class OrderedPowerTraceTest { -->
+- [`OrderedPowerSdk.java`](../../regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/power/OrderedPowerSdk.java#L9) <!-- strategy-code: regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/power/OrderedPowerSdk.java | public final class OrderedPowerSdk { -->
+
 ## Gekoppelte Wurzelprogramme mit exakter Beobachtung
 
 - **Hypothese.** Gemeinsame Potenzen und eine endliche Suche über signierte Koordinatenpermutationen können ein ursprüngliches Wurzelprogramm verbessern, wenn Normrelation, Verzweigung und gemeinsame Vorzeichenwahl unabhängig geprüft werden.
