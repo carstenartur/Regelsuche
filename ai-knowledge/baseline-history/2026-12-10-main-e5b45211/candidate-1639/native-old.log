@@ -1,0 +1,4 @@
+Exception in thread "main" java.io.IOException: AI knowledge quality gate failed: trendViolations=1
+	at org.aiknowledge.core.AiKnowledgeRunner$QualityGateResult.requirePassed(AiKnowledgeRunner.java:388)
+	at org.aiknowledge.core.AiKnowledgeRunner.verify(AiKnowledgeRunner.java:78)
+	at org.aiknowledge.core.NativeKnowledgeMain.main(NativeKnowledgeMain.java:13)
