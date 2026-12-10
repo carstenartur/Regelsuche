@@ -48,6 +48,13 @@ Die öffentliche historische intrinsische Kalibrierung wählt außerdem ausdrüc
 `APPLICATION_HISTORY_V1`, damit ihre festgelegten Freeze- und Assessment-Dateien
 bytegleich reproduzierbar bleiben. Die dort dokumentierten Befunde werden
 nicht auf den neuen Standard übertragen.
+Dasselbe gilt für die registrierte öffentliche Familientransfer-Reproduktion
+(Blindformation und anschließende Evaluation) sowie die gepinnte v2-Autopilot-
+Kampagne und deren Controller-Vergleich. Sie wählen ausdrücklich
+`APPLICATION_HISTORY_V1`; die allgemeine, nicht gepinnte Generation verwendet
+weiterhin `EXACT_STATE_V1`. Die ursprünglich eingefrorenen Artefakte,
+Prüfungen und Budgets bleiben unverändert. Der vollständige CI-Lauf muss die
+Reproduktion der betroffenen Folgeartefakte erneut bestätigen.
 `CONTINUATION_QUOTIENT_V1` und die vorbereiteten beziehungsweise
 tiefenorientierten Quotientenprofile behalten ihre eigenen deklarierten
 Fortsetzungsverträge.
