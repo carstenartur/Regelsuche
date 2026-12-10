@@ -30,7 +30,8 @@ final class StudentSdkPinnedConsumer {
             'regelsuche-discovery-sdk'
         ] as Set""";
     private static final List<String> ADDITIONS =
-        List.of("regelsuche-extension-api", "regelsuche-math-algorithms", "regelsuche-measurement-core", "regelsuche-solver-ir");
+        List.of("regelsuche-extension-api", "regelsuche-math-algorithms", "regelsuche-measurement-core", "regelsuche-solver-ir",
+            "regelsuche-optimization-sdk");
 
     private StudentSdkPinnedConsumer() {}
 
@@ -65,7 +66,7 @@ final class StudentSdkPinnedConsumer {
         actual.put("SOURCE.json", manifestBytes);
         var receipt = new TreeMap<String, Object>();
         receipt.put("schema", "regelsuche.external-consumer-sdk-adaptation/v1");
-        receipt.put("adaptationId", "discovery-scoped-proof-runtime-contract/v5");
+        receipt.put("adaptationId", "discovery-typed-computation-runtime-contract/v6");
         receipt.put("upstreamRepository", REPOSITORY);
         receipt.put("upstreamCommit", COMMIT);
         receipt.put("upstreamBuildGitBlob", expected.get("build.gradle"));

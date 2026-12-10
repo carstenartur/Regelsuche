@@ -29,6 +29,23 @@
       <scope>test</scope>
     </dependency>
   </dependencies>
+  <build><plugins><plugin>
+    <groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId>
+    <executions><execution>
+      <id>student-sdk-strict-tests</id><phase>process-test-classes</phase><goals><goal>testCompile</goal></goals>
+      <configuration>
+        <outputDirectory>${project.build.directory}/strict-test-classes</outputDirectory>
+        <testIncludes>
+          <testInclude>**/MavenStudentSdkArchiveTest.java</testInclude>
+          <testInclude>**/StudentSdkArchive.java</testInclude>
+          <testInclude>**/StudentSdkMavenConsumers.java</testInclude>
+          <testInclude>**/StudentSdkPinnedConsumer.java</testInclude>
+        </testIncludes>
+        <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs>
+        <failOnWarning>true</failOnWarning>
+      </configuration>
+    </execution></executions>
+  </plugin></plugins></build>
   <profiles>
     <profile>
       <id>sdk-release</id>

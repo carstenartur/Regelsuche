@@ -82,6 +82,8 @@ class SdkPackageTest(unittest.TestCase):
                      'regelsuche-optimization-sdk/README.md',
                      'docs/java-optimization-sdk-qualification.md', 'docs/research/cross-domain-certificates.md',
                      'docs/research/finite-discovery-designs.md',
+                     'docs/research/computation-discovery.md', 'docs/research/computation-binary-fields.md',
+                     'docs/research/computation-fixed-powers.md',
                      'docs/superpowers/specs/2026-09-11-generic-extension-program-discovery-design.md'):
             self.write(path, 'fixture')
         for example in package.EXAMPLES:
@@ -188,6 +190,19 @@ class SdkPackageTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'required SDK example'):
             package.package(self.root, self.repo, self.version, output)
         self.assertFalse(output.exists())
+
+    def test_bundle_includes_typed_computation_consumer_and_protocol(self):
+        base = 'examples/external-consumers/java-computation-discovery-java25/'
+        self.write(base + 'src/main/java/example/JavaComputationDiscovery.java', 'class JavaComputationDiscovery {}')
+        self.write('docs/research/computation-discovery.md', 'Explicit field types and independent replay.')
+        output = self.root / 'typed-computation.zip'
+        package.package(self.root, self.repo, self.version, output)
+        with zipfile.ZipFile(output) as archive:
+            prefix = 'regelsuche-sdk-0.5.0/'
+            self.assertEqual(b'class JavaComputationDiscovery {}',
+                             archive.read(prefix + base + 'src/main/java/example/JavaComputationDiscovery.java'))
+            self.assertEqual(b'Explicit field types and independent replay.',
+                             archive.read(prefix + 'docs/research/computation-discovery.md'))
 
     def test_missing_sources_prevents_publication(self):
         source = next(self.repo.rglob('*-sources.jar'))

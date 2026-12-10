@@ -35,7 +35,7 @@ final class StudentSdkArchive {
     private static final String PINNED_EXAMPLE = "number-theory-plan-java25";
     private static final List<String> EXAMPLES = List.of("hello-rule-java25", "geometric-sequence-domain-java25",
         "finite-difference-domain-java25", "solver-adapter-java25", PINNED_EXAMPLE,
-        "extension-runtime-java25", "java-optimization-java25", "checked-math-java25");
+        "extension-runtime-java25", "java-optimization-java25", "java-computation-discovery-java25", "checked-math-java25");
     private static final List<String> INPUTS = List.of("LICENSE", "release.properties", "gradlew", "gradlew.bat",
         "gradle/wrapper/gradle-wrapper.jar", "gradle/wrapper/gradle-wrapper.properties",
         "scripts/create-student-discovery-domain.py", "docs/java-discovery-sdk.md", "docs/java-sdk-quickstart.md",
@@ -43,6 +43,8 @@ final class StudentSdkArchive {
         "docs/generic-extensions.md", "regelsuche-optimization-sdk/README.md",
         "docs/java-optimization-sdk-qualification.md", "docs/research/cross-domain-certificates.md",
         "docs/research/finite-discovery-designs.md",
+        "docs/research/computation-discovery.md", "docs/research/computation-binary-fields.md",
+        "docs/research/computation-fixed-powers.md",
         "docs/superpowers/specs/2026-09-11-generic-extension-program-discovery-design.md");
     static final ObjectMapper JSON = new ObjectMapper().enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS);
     private static final DefaultPrettyPrinter PRETTY = new DefaultPrettyPrinter().withSeparators(
