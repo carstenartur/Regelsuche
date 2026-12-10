@@ -17,6 +17,16 @@ Bei wiederaufgenommenen Strategien bleiben frühere Befunde über ihre
 Versuchslinks auffindbar. Die [Pflegeanleitung](../documentation-conventions.md#codeverweise-im-strategien-index)
 erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
+## Vollständige Zustandsidentität für gewöhnliche BestFirst-Fortsetzungen
+
+- **Hypothese.** Mathematischer Wert und ungeordnete Anwendungsmenge reichen für syntax- oder pfadabhängige Fortsetzungen nicht aus.
+- **Umsetzungsstand.** Der gewöhnliche BestFirst-Einstieg verwendet `EXACT_STATE_V1` mit der Wertgleichheit des unveränderlichen Suchzustands. Identische noch ausstehende Zustände werden ohne weiteren Kandidatenplatz erkannt. Die beiden historischen V1-Richtlinien und ihre drei festgelegten Vergleichskontrollen bleiben ausdrücklich reproduzierbar.
+- **Befund.** Der [endliche Quellen- und Controllervergleich](exact-search-state.md) reproduziert auf dem vorherigen Hauptzweig einen verlorenen Syntaxpfad und erhält ihn mit der neuen Identität. Eine zweite Kontrolle erhält unterschiedliche pfadabhängige Fortsetzungen am gleichen Ausdruck. Bereits eingeplante identische Kandidaten verdrängen den folgenden eindeutigen Kandidaten nicht. Der öffentliche Sophie-Germain-Brückenfall bleibt beim neuen Standard innerhalb von 1.000 Zuständen negativ; der ausdrücklich gewählte zustandslokale Quotient und strukturelle Diversität erreichen die Faktorform. Der laufende Atlas hält diesen Budgetnachteil sichtbar. Drei weitere registrierte historische Vergleiche erhalten ihre bytegleichen Originalresultate durch eine ausdrücklich gewählte historische Identität; der allgemeine Autopilot-Aufruf bleibt beim aktuellen Standard, während `runPinned` die registrierte historische Kampagne wiedergibt. Beide Varianten werden mit jeweils zwölf direkten Suchläufen gegengeprüft.
+- **Folgerung.** Konservative Zustandsidentität erhält die verfügbaren Fortsetzungsinformationen. Mehr Speicher oder Pfade sind möglich; allgemeiner Geschwindigkeitsgewinn, vollständige mechanische Arbeitsrechnung und kompakte Quotienten für weitere Controller sind damit nicht nachgewiesen.
+
+- [`BestFirstSyntaxContinuationTest.java`](../../regelsuche-search/src/test/java/de/regelsuche/search/strategy/BestFirstSyntaxContinuationTest.java#L19) <!-- strategy-code: regelsuche-search/src/test/java/de/regelsuche/search/strategy/BestFirstSyntaxContinuationTest.java | class BestFirstSyntaxContinuationTest { -->
+- [`BestFirstIdentityTradeoffTest.java`](../../regelsuche-experiments/src/test/java/de/regelsuche/benchmark/BestFirstIdentityTradeoffTest.java#L22) <!-- strategy-code: regelsuche-experiments/src/test/java/de/regelsuche/benchmark/BestFirstIdentityTradeoffTest.java | class BestFirstIdentityTradeoffTest { -->
+
 ## Explizit konfigurierte externe Formelvorschläge
 
 - **Hypothese.** Ein explizit angebundenes Modell kann aus Anpassungsdaten zusätzliche Formelstrukturen liefern, die anschließend durch denselben Anpasser und dieselben Holdouts wie lokale Kandidaten geprüft werden. Ein Nutzen für die Entdeckung muss gesondert verglichen werden.
@@ -28,16 +38,6 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - [`ConfiguredFormulaProposals.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/ConfiguredFormulaProposals.java#L8) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/ConfiguredFormulaProposals.java | public final class ConfiguredFormulaProposals { -->
 - [`ConfiguredFormulaProviderTest.java`](../../regelsuche-discovery/src/test/java/de/regelsuche/discovery/scientific/ConfiguredFormulaProviderTest.java#L29) <!-- strategy-code: regelsuche-discovery/src/test/java/de/regelsuche/discovery/scientific/ConfiguredFormulaProviderTest.java | class ConfiguredFormulaProviderTest { -->
 - [`ConfiguredFormulaProposalsTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ConfiguredFormulaProposalsTest.java#L17) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ConfiguredFormulaProposalsTest.java | class ConfiguredFormulaProposalsTest { -->
-
-## Vollständige Zustandsidentität für gewöhnliche BestFirst-Fortsetzungen
-
-- **Hypothese.** Mathematischer Wert und ungeordnete Anwendungsmenge reichen für syntax- oder pfadabhängige Fortsetzungen nicht aus.
-- **Umsetzungsstand.** Der gewöhnliche BestFirst-Einstieg verwendet `EXACT_STATE_V1` mit der Wertgleichheit des unveränderlichen Suchzustands. Identische noch ausstehende Zustände werden ohne weiteren Kandidatenplatz erkannt. Die beiden historischen V1-Richtlinien und ihre drei festgelegten Vergleichskontrollen bleiben ausdrücklich reproduzierbar.
-- **Befund.** Der [endliche Quellen- und Controllervergleich](exact-search-state.md) reproduziert auf dem vorherigen Hauptzweig einen verlorenen Syntaxpfad und erhält ihn mit der neuen Identität. Eine zweite Kontrolle erhält unterschiedliche pfadabhängige Fortsetzungen am gleichen Ausdruck. Bereits eingeplante identische Kandidaten verdrängen den folgenden eindeutigen Kandidaten nicht. Der öffentliche Sophie-Germain-Brückenfall bleibt beim neuen Standard innerhalb von 1.000 Zuständen negativ; der ausdrücklich gewählte zustandslokale Quotient und strukturelle Diversität erreichen die Faktorform. Der laufende Atlas hält diesen Budgetnachteil sichtbar.
-- **Folgerung.** Konservative Zustandsidentität erhält die verfügbaren Fortsetzungsinformationen. Mehr Speicher oder Pfade sind möglich; allgemeiner Geschwindigkeitsgewinn, vollständige mechanische Arbeitsrechnung und kompakte Quotienten für weitere Controller sind damit nicht nachgewiesen.
-
-- [`BestFirstSyntaxContinuationTest.java`](../../regelsuche-search/src/test/java/de/regelsuche/search/strategy/BestFirstSyntaxContinuationTest.java#L19) <!-- strategy-code: regelsuche-search/src/test/java/de/regelsuche/search/strategy/BestFirstSyntaxContinuationTest.java | class BestFirstSyntaxContinuationTest { -->
-- [`BestFirstIdentityTradeoffTest.java`](../../regelsuche-experiments/src/test/java/de/regelsuche/benchmark/BestFirstIdentityTradeoffTest.java#L22) <!-- strategy-code: regelsuche-experiments/src/test/java/de/regelsuche/benchmark/BestFirstIdentityTradeoffTest.java | class BestFirstIdentityTradeoffTest { -->
 
 ## Rekursive Formelentwicklung mit gemeinsamer Parameteranpassung
 

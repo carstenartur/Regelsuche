@@ -48,13 +48,16 @@ Die öffentliche historische intrinsische Kalibrierung wählt außerdem ausdrüc
 `APPLICATION_HISTORY_V1`, damit ihre festgelegten Freeze- und Assessment-Dateien
 bytegleich reproduzierbar bleiben. Die dort dokumentierten Befunde werden
 nicht auf den neuen Standard übertragen.
-Dasselbe gilt für die registrierte öffentliche Familientransfer-Reproduktion
-(Blindformation und anschließende Evaluation) sowie die gepinnte v2-Autopilot-
-Kampagne und deren Controller-Vergleich. Sie wählen ausdrücklich
-`APPLICATION_HISTORY_V1`; die allgemeine, nicht gepinnte Generation verwendet
-weiterhin `EXACT_STATE_V1`. Die ursprünglich eingefrorenen Artefakte,
-Prüfungen und Budgets bleiben unverändert. Der vollständige CI-Lauf muss die
-Reproduktion der betroffenen Folgeartefakte erneut bestätigen.
+Ebenso wählen die registrierte öffentliche Familientransfer-Reproduktion,
+die gepinnte v2-Autopilot-Kampagne und deren Controller-Vergleich ihre
+ursprüngliche `APPLICATION_HISTORY_V1` ausdrücklich. Damit reproduzieren auch
+die darauf aufbauenden Fan-in- und Stage-Allocation-Vergleiche ihre
+unveränderten Ergebnisdateien. Der allgemeine Aufruf `run(...)` verwendet
+weiterhin `EXACT_STATE_V1`; `runPinned(...)` und `runHistorical(...)` bezeichnen
+die registrierten historischen Kampagnen. Ein zusätzlicher Test vergleicht
+alle zwölf Beobachtungen beider Varianten mit der direkt aufgerufenen Suche
+unter ihrer ausdrücklich deklarierten Identität. Es werden keine alten
+Resultate auf neue Suchbedingungen umetikettiert.
 `CONTINUATION_QUOTIENT_V1` und die vorbereiteten beziehungsweise
 tiefenorientierten Quotientenprofile behalten ihre eigenen deklarierten
 Fortsetzungsverträge.
@@ -78,6 +81,13 @@ keine Fehler. Ein zusätzlicher Maven-Lauf prüft die historischen
 Quotienten- und Kalibrierungsartefakte gegen ihre unveränderten SHA-256-Werte.
 Die nachgelagerte Maven-Prüfung besteht mit 55 Experimenttests und zwei
 historischen Discoverytests; alle 57 ohne Fehler oder Skips.
+Die drei zusätzlichen historischen Vergleiche und der Live-Autopilot-Nachweis
+bestehen ebenfalls. Danach wurden alle 1.423 Learning-Tests über die drei
+Paketgruppen geprüft: 1.406 erfolgreich, 17 bestehende optionale Skips.
+Alle 29 Autopilot-Tests bestehen ohne Skips. Auch die geänderten
+Vergleichsklassen und der neue Autopilot-Test kompilieren mit
+`-Xlint:all -Werror`; Daten, Hash-Vorgaben, Budgets und Assertions der
+historischen Replays bleiben unverändert.
 
 Der aktuelle Produktionsatlas bleibt bei der aktuellen Standardsuche. Sein
 öffentlicher Sophie-Germain-Brückenfall zeigt die konkrete Budgetgrenze:
@@ -103,5 +113,13 @@ und #696 bleiben damit größer als diese Korrektur.
 ```bash
 mvn -pl regelsuche-search -am test \
   -Dtest=BestFirstSyntaxContinuationTest,BestFirstContinuationQuotientTest,PolicyAwareBestFirstSearchStrategyTest,GoalAwareSearchTest,BestFirstMemoryContinuationTest \
+  -Dsurefire.failIfNoSpecifiedTests=false
+```
+
+Die historischen Vergleiche und der reguläre Autopilot lassen sich getrennt prüfen:
+
+```bash
+mvn -Ppublic-lifecycle-comparisons -pl regelsuche-autopilot -am test \
+  -Dtest=PublicFamilyTransferComparisonTest,MiningFanInComparisonTest,StageAllocationComparisonTest,AutonomousProductionGenerationRunnerTest \
   -Dsurefire.failIfNoSpecifiedTests=false
 ```
