@@ -91,6 +91,7 @@ class RetainedRunWorkbenchBrowserTest {
         page.locator("[data-tab='runs']").click();
         page.locator("#importRetainedRun").setInputFiles(new FilePayload("run.json", "application/json", first.toCanonicalJson().getBytes(StandardCharsets.UTF_8)));
         ready(first);
+        assertEquals("runDetailTitle", page.evaluate("document.activeElement.id"));
         assertTrue(page.locator("#retainedRunDetail").textContent().contains("Noch nicht deklariert"));
         assertTrue(page.locator("[data-tab='graph']").isDisabled());
         page.locator("[data-artifact-role='PATH_REPLAY'] button").click();
@@ -519,6 +520,36 @@ class RetainedRunWorkbenchBrowserTest {
         review.locator("[data-verification-status='OUTSIDE_BOUNDED_POLYNOMIAL_FRAGMENT']").waitFor();
         assertEquals(boundUrl, page.url());
         assertEquals(candidate, page.locator("#candidateDossierDetail").getAttribute("data-candidate-id"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void keyboardComparisonClosesAndReturnsFocusEvenOnHttpFailure(boolean failed) throws Exception {
+        retain(first);
+        retain(second);
+        if (failed) {
+            page.route(url("/api/discovery-runs/" + digest(second)), route -> route.fulfill(
+                new com.microsoft.playwright.Route.FulfillOptions().setStatus(404).setContentType("application/json")
+                    .setBody("{\"code\":\"RUN_NOT_FOUND\",\"message\":\"Comparison unavailable\"}")));
+        }
+        page.navigate(url("/static/index.html"));
+        page.locator("[data-tab='runs']").click();
+        page.locator("#retainedRunInput").fill(first.runId());
+        page.locator("#retainedRunInput").press("Enter");
+        ready(first);
+        assertEquals("runDetailTitle", page.evaluate("document.activeElement.id"));
+
+        var trigger = page.locator("[data-compare-digest='" + digest(second) + "']");
+        trigger.press("Enter");
+        page.waitForFunction("text => document.querySelector('#runComparisonDetail').textContent.includes(text)",
+            failed ? "RUN_NOT_FOUND" : "9223372036854775807");
+        assertEquals("runComparisonTitle", page.evaluate("document.activeElement.id"));
+        page.keyboard().press("Tab");
+        assertEquals("closeRunComparison", page.evaluate("document.activeElement.id"));
+        page.keyboard().press("Enter");
+        assertTrue(page.locator("#retainedRunComparison").isHidden());
+        assertTrue((Boolean) trigger.evaluate("button => button === document.activeElement"));
+        assertEquals(first.runId(), page.locator("#retainedRunId").textContent());
     }
 
     @Test void comparesExactLongSeedsAndRemainsUsableOnNarrowViewports() throws Exception {

@@ -9,7 +9,7 @@
     const legacyTabs = [...document.querySelectorAll('.tab')].filter((tab) => !['runs', 'help'].includes(tab.dataset.tab));
     const originalDisabled = new Map(legacyTabs.map((tab) => [tab, tab.disabled]));
     let offset = 0, pageData = null, historyGeneration = 0, historyLoaded = false;
-    let comparison = null, previousDigest = '';
+    let comparison = null, previousDigest = '', comparisonReturnDigest = '';
 
     function element(tag, value, parent) {
         const node = document.createElement(tag);
@@ -186,11 +186,17 @@
             }
         });
     }
+    function openComparison(digest) {
+        comparisonReturnDigest = digest;
+        comparison.open(digest);
+        $('runComparisonTitle').focus();
+    }
+
     comparison = api.createStore(load, (state) => {
         const panel = $('retainedRunComparison'), detail = $('runComparisonDetail');
         panel.hidden = state.status === 'EMPTY';
         detail.replaceChildren();
-        if (state.status === 'EMPTY') return;
+        if (state.status === 'EMPTY') { comparisonReturnDigest = ''; return; }
         if (state.status !== 'READY') {
             element('p', state.status === 'ERROR' ? 'Vergleich fehlgeschlagen: ' + state.error : 'Vergleichs-Run laden …', detail);
             return;
@@ -208,8 +214,12 @@
         differences(current.workspace, state.workspace, '');
         if (rows.length) table(detail, rows);
         else element('p', 'Die vollständigen Manifeste sind identisch.', detail);
-        const close = element('button', 'Vergleich schließen', detail);
-        close.type = 'button'; close.addEventListener('click', () => comparison.clear());
+    });
+    $('closeRunComparison').addEventListener('click', () => {
+        const digest = comparisonReturnDigest;
+        comparison.clear();
+        const trigger = digest && $('retainedRunsList').querySelector('[data-compare-digest="' + digest + '"]');
+        (trigger && !trigger.disabled ? trigger : $('runDetailTitle')).focus();
     });
 
     function renderHistory() {
@@ -225,7 +235,7 @@
             const compare = element('button', 'Mit aktivem Run vergleichen', item);
             compare.type = 'button'; compare.dataset.compareDigest = digest;
             compare.disabled = store.state().status !== 'READY';
-            compare.addEventListener('click', () => comparison.open(digest));
+            compare.addEventListener('click', () => openComparison(digest));
         });
         if (!pageData.runs.length) element('li', 'Keine gespeicherten Runs auf dieser Seite.', list);
     }
@@ -256,12 +266,12 @@
     $('previousRetainedRuns').addEventListener('click', () => { offset = Math.max(0, offset - 25); loadHistory(); });
     $('nextRetainedRuns').addEventListener('click', () => { offset += 25; loadHistory(); });
     $('openRetainedRun').addEventListener('submit', (event) => {
-        event.preventDefault(); activateRun(); store.open($('retainedRunInput').value.trim().replace(/^sha256:/, ''));
+        event.preventDefault(); enterRunDetail(); store.open($('retainedRunInput').value.trim().replace(/^sha256:/, ''));
     });
     $('importRetainedRun').addEventListener('change', async (event) => {
         const file = event.target.files[0]; event.target.value = '';
         if (!file) return;
-        activateRun();
+        enterRunDetail();
         await store.import(async () => {
             if (file.size > 1048576) throw new Error('Manifest überschreitet 1 MiB');
             return responseReply(await fetch(base, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: await file.text()}));
