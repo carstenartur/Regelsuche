@@ -247,6 +247,16 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - [`ActiveExperimentCommand.java`](../../regelsuche-discovery/src/main/java/de/regelsuche/discovery/cli/ActiveExperimentCommand.java#L15) <!-- strategy-code: regelsuche-discovery/src/main/java/de/regelsuche/discovery/cli/ActiveExperimentCommand.java | public final class ActiveExperimentCommand { -->
 - [`ActiveEquationExperimentsTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ActiveEquationExperimentsTest.java#L12) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ActiveEquationExperimentsTest.java | class ActiveEquationExperimentsTest { -->
 
+## Vollständige Evidenz für aktive Physikvergleiche
+
+- **Hypothese.** Ein vor der Erhebung festgelegtes Panel und überprüfte Ergebnisartefakte verhindern, dass fehlgeschlagene Läufe oder uneinheitliche Budgets einen vermeintlichen Vorteil erzeugen.
+- **Umsetzungsstand.** Der öffentliche DiscoverPhysics-Lauf friert Protokoll, Quellenhashes und Umgebung vor der ersten Messung ein. Ein Auditor verlangt alle deklarierten Welt-Seed-Auswahl-Kombinationen, passende Normalisierung und unveränderte Gesetze, Erklärungen und Messbänder. Gewöhnliche Fehler bleiben mit Diagnose im Nenner.
+- **Befund.** Alle 25 Adaptertests bestehen, darunter 14 Evidenztests. Diese weisen unter anderem ausgelassene Zeilen, manipulierte Artefakte, verkürzte neu gehashte Messbänder und nichtendliche vermeintlich gültige Fehler zurück. Der Lerner und die historischen 44 Ergebnisse bleiben unverändert. [Vertrag und lokale Reproduktion](active-equation-experiments/public-suite.md#eingefrorene-evidenz-und-vollständiger-nenner)
+- **Folgerung.** Das verbessert die Prüfbarkeit weiterer Vergleiche, nicht die Trefferquote. Die [Quellenprüfung vom 10. Dezember](frontier-2026-12-10.md) priorisiert allgemeinere Kandidaten, schwache Dynamikformen und exakte implizite Beziehungen; jede mathematische Änderung benötigt einen eigenen Vergleich.
+
+- [`evidence.py`](../../scripts/discover_physics/evidence.py#L37) <!-- strategy-code: scripts/discover_physics/evidence.py | def freeze(output, upstream, revision, worlds, seeds, budget, variances, learner): -->
+- [`test_evidence.py`](../../scripts/discover_physics/test_evidence.py#L15) <!-- strategy-code: scripts/discover_physics/test_evidence.py | class EvidenceTest(unittest.TestCase): -->
+
 ## Gemeinsame Anpassung von Schwingung und Grundverlauf
 
 - **Hypothese.** Ein veränderlicher Grundverlauf oder eine Amplitude mit wechselndem Vorzeichen kann eine Schwingung in einer Messgröße verdecken. Die gemeinsame Anpassung von Grundverlauf und Quadraturen kann die Frequenz trotzdem sichtbar machen.
