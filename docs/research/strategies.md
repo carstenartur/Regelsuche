@@ -17,6 +17,17 @@ Bei wiederaufgenommenen Strategien bleiben frühere Befunde über ihre
 Versuchslinks auffindbar. Die [Pflegeanleitung](../documentation-conventions.md#codeverweise-im-strategien-index)
 erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
+## Allgemeine Discovery für geordnete Programmpläne
+
+- **Hypothese.** Geprüfte Potenz-, Scalar-, Scratch-, Effekt- und Bytefolgenkerne können über denselben registrierten Discovery-Zugang allgemeine Originalprogramme verbessern, ohne offene Aufruferpflichten als erfüllt zu behandeln.
+- **Umsetzungsstand.** `program-plan@v1` erzeugt Zielpläne aus typisierten Originalregionen, prüft sie unabhängig und vergleicht ihre Strukturkosten mit dem Original. Der bestehende Katalog, Runner, CLI-Aufruf und die Web-Domain-Workbench mit expliziter Host-Allowlist werden verwendet. `OPEN` bleibt `INCONCLUSIVE`; ausdrückliche Annahmen bleiben `CALLER_CONTRACT`, ohne Java-Apply-Berechtigung.
+- **Befund.** Die [unabhängigen Programmfamilien](program-plan-discovery.md) prüfen geordnete Zustandsmaschinen, Statistik-Folds, Codec-Puffer, Parser-Effekte und Serialisierung. Veränderte Effekte, Alias-Konflikte, Snapshot-Versionen, Reset-Mengen und Chunk-Verträge werden verworfen. Die Kosten sind Strukturmaße, keine Laufzeitmessungen.
+- **Folgerung.** Die bisherigen Kerne sind damit über einen allgemeinen Programmplan-Zugang auffindbar. Java-Quellprojektion, konkrete Ownership-Belege und gemessene Backend-Auswahl bleiben getrennte Aufgaben; die untypisierte algebraische Domain erhält keine impliziten Speicherverträge.
+
+- [`ProgramPlanPlanner.java`](../../regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/ProgramPlanPlanner.java#L17) <!-- strategy-code: regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/ProgramPlanPlanner.java | public final class ProgramPlanPlanner { -->
+- [`ProgramPlanDomainProvider.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/ProgramPlanDomainProvider.java#L11) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/ProgramPlanDomainProvider.java | public final class ProgramPlanDomainProvider implements DiscoveryDomainProvider { -->
+- [`ProgramPlanDiscoveryTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ProgramPlanDiscoveryTest.java#L24) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ProgramPlanDiscoveryTest.java | class ProgramPlanDiscoveryTest { -->
+
 ## Regularisierte Gleichungen für kleine Stichproben
 
 - **Hypothese.** Eine schwache Dämpfung linearer Terme und eine stärkere Dämpfung von Produkten und Quadraten können bei kleinen Stichproben besser vorhersagen als die bisherige stabile Auswahl.
