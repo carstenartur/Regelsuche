@@ -81,6 +81,29 @@ class BinaryFieldArithmeticTest {
         finally { Thread.interrupted(); }
     }
 
+    @Test void explicitDomainAndSquareProjectionRejectChangedIdentityAndColumns() {
+        var domain = BinaryFieldArithmetic.verifyDomain(0x11b, 8, LIMITS, () -> false).verified().orElseThrow();
+        assertTrue(BinaryFieldArithmetic.verifyDomain(0x11b, 7, LIMITS, () -> false).verified().isEmpty());
+        assertTrue(BinaryFieldArithmetic.verifyDomain(0x101, 8, LIMITS, () -> false).verified().isEmpty());
+        var columns = BinaryFieldArithmetic.prepare(0x11b, LIMITS, () -> false).verified().orElseThrow().plan().squareColumns();
+        assertTrue(BinaryFieldArithmetic.verifySquareMap(domain, columns, LIMITS, () -> false).verified());
+        var changed = new ArrayList<>(columns); changed.set(0, changed.getFirst() ^ 1);
+        assertFalse(BinaryFieldArithmetic.verifySquareMap(domain, changed, LIMITS, () -> false).verified());
+    }
+
+    @Test void interruptedNestedSynthesisRetainsItsCompletedWork() {
+        var atNestedEntry = interruptedAfter(10);
+        var insideSynthesis = interruptedAfter(20);
+        assertTrue(insideSynthesis.work() > atNestedEntry.work(), "Completed nested work cannot disappear at cancellation");
+    }
+
+    private static BinaryFieldArithmetic.Result interruptedAfter(int boundary) {
+        var calls = new AtomicInteger();
+        var result = BinaryFieldArithmetic.prepare(0x11b, LIMITS, () -> calls.incrementAndGet() > boundary);
+        assertEquals("CANCELLED", result.reason()); assertTrue(result.verified().isEmpty());
+        return result;
+    }
+
     private static int power(int base, int exponent, int modulus) {
         int result = 1;
         for (int i = 0; i < exponent; i++) result = product(result, base, modulus);

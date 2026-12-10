@@ -18,7 +18,7 @@ final class JavaNumericBackend implements ComputationBackend {
         }
     }
     @Override public Type literalType(NumberExpr literal) {
-        if (!literal.value().isInteger()) throw new IllegalArgumentException("INTEGER_LITERAL_REQUIRED");
+        JavaExpressions.literalValue(literal);
         return NumericKind.BIG_INTEGER.type();
     }
     @Override public Object literal(NumberExpr literal) { literalType(literal); return literal.value().numerator(); }
@@ -39,6 +39,7 @@ final class JavaNumericBackend implements ComputationBackend {
             return new Operation(function.name(), List.of(from.type()), kind.type(), 1, 1);
         }
         var op = NumericOperation.valueOf(action.toUpperCase(Locale.ROOT));
+        if (BinaryFieldExpressions.accepts(op)) return BinaryFieldBackend.operation(expression);
         if (kind == NumericKind.BYTE || kind == NumericKind.SHORT || kind == NumericKind.CHAR)
             throw new IllegalArgumentException("JAVA_ARITHMETIC_REQUIRES_PROMOTION");
         var argumentTypes = argumentTypes(function, kind, op);
@@ -89,6 +90,7 @@ final class JavaNumericBackend implements ComputationBackend {
         }
         if (action.startsWith("cast_")) return cast(arguments.getFirst(), kind);
         var op = NumericOperation.valueOf(action.toUpperCase(Locale.ROOT));
+        if (BinaryFieldExpressions.accepts(op)) return BinaryFieldBackend.apply(op, arguments);
         Object x = arguments.getFirst(); Object y = arguments.size() > 1 ? arguments.get(1) : null;
         if (kind == NumericKind.BIG_INTEGER) return big(op, (BigInteger)x, y, arguments.size() > 2 ? (BigInteger) arguments.get(2) : null);
         if (kind == NumericKind.FLOAT) return floating32(op, (Float)x, y == null ? 0 : (Float)y);
