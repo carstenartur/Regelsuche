@@ -1085,6 +1085,26 @@ Eine optionale Sitzung kann primitive Pfade bei bijektiver Variablenumbenennung 
 - [`CounterStateSynthesis.java`](../../regelsuche-search/src/main/java/de/regelsuche/search/incremental/CounterStateSynthesis.java#L13) <!-- strategy-code: regelsuche-search/src/main/java/de/regelsuche/search/incremental/CounterStateSynthesis.java | public final class CounterStateSynthesis { -->
 - [`CounterStateSynthesisTest.java`](../../regelsuche-search/src/test/java/de/regelsuche/search/incremental/CounterStateSynthesisTest.java#L9) <!-- strategy-code: regelsuche-search/src/test/java/de/regelsuche/search/incremental/CounterStateSynthesisTest.java | class CounterStateSynthesisTest { -->
 
+## Berechnete kleine Binärkörper ohne geheime Tabellenindizes
+
+- **Hypothese.** Für eine Polynombasis lassen sich Quadrierungen als lineare Bitabbildung und die feste Inversionspotenz als geprüfte Additionskette ausführen. Derselbe Beleg soll mehrere Reduktionspolynome und Codebasen abdecken.
+- **Umsetzungsstand.** `BinaryFieldArithmetic` liefert budgetierte Pläne für Grade zwei bis acht. Der unabhängige Prüfer bindet das Modulpolynom, prüft dessen Irreduzibilität, vergleicht jede Ausgabe der vorgeschlagenen Quadratabbildung mit einer separaten Polynomfaltung und delegiert die Exponentenprüfung an den vorhandenen `FixedPowerVerifier`. Das SDK delegiert ohne weitere Rechenregeln. [Vertrag und Reproduktion](primitive-binary-fields.md)
+- **Befund.** Die Maven-Kontrollen akzeptieren genau die 30 irreduziblen Polynome vom Grad acht. Für `0x11b`, `0x11d` und `0x187` stimmen alle 65.536 Produkte und sämtliche Quadrate und Inversionspotenzen mit unabhängigen Referenzen überein. Die Potenz 254 benötigt sieben Quadrate und vier allgemeine Produkte; null bleibt null. Quellenwechsel, manipulierte Spalten und Exponenten, zu kleine Budgets und Abbruch liefern keinen geprüften Plan.
+- **Folgerung.** Ein Quelladapter muss die tatsächliche Bitbreite, Reduktionsschleife, unveränderliche Polynomwahl und geschlossene Aufrufbindung nachweisen. Planpositionen und Polynome dürfen die Ablaufwahl bestimmen; geheime Operanden dürfen keine Nachschlageadresse oder zusätzliche Verzweigung wählen. Die Operationszahl ist keine Laufzeitmessung.
+
+- [`BinaryFieldArithmetic.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/BinaryFieldArithmetic.java#L18) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/BinaryFieldArithmetic.java | public final class BinaryFieldArithmetic { -->
+- [`BinaryFieldArithmeticTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/iteration/BinaryFieldArithmeticTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/iteration/BinaryFieldArithmeticTest.java | class BinaryFieldArithmeticTest { -->
+
+### Berechnete Produkte in bis zu acht Byte-Lanes
+
+- **Hypothese.** Ein gemeinsamer Skalar kann acht unabhängige Feldelemente in einem `long` multiplizieren, wenn die Auswahlmasken und alle Zwischenwerte laneübergreifende Überträge ausschließen.
+- **Umsetzungsstand.** `BinaryFieldPacking` bindet den bereits geprüften Körper an geordnete Bytepositionen. Der getrennte Prüfer kontrolliert jeden Skalar, dessen reduzierte Basismultiplikatoren, die vollständige Lane-Maske und die acht Bitprojektionen. Die Laufzeitauswertung verwendet ausschließlich feste Bitoperationen und Ganzzahlprodukte; sie erzeugt keine operandindizierten Tabellen.
+- **Befund.** Alle Skalare und Bytewerte stimmen für Kapazitäten eins bis acht in den Körpern `0x11b`, `0x11d` und `0x13` mit einer unabhängigen Polynomreferenz überein, einschließlich gemischter Lanes und des vorzeichenbehafteten höchsten Bytes. Falsche Masken, andere Polynome, vertauschte oder überlappende Lanes und Ressourcenstopps werden verworfen.
+- **Folgerung.** Der Rechenbeleg ist auch für kurze Vektoren verwendbar. Er erlaubt allein keine Umordnung von Arrayzugriffen: gültige Bereiche, stabile Quellen, Aliasfreiheit, Fehlerreihenfolge und Skalierung des vollständigen Consumers bleiben Quelladapter- und Messaufgaben.
+
+- [`BinaryFieldPacking.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/BinaryFieldPacking.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/BinaryFieldPacking.java | public final class BinaryFieldPacking { -->
+- [`BinaryFieldPackingTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/iteration/BinaryFieldPackingTest.java#L7) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/iteration/BinaryFieldPackingTest.java | class BinaryFieldPackingTest { -->
+
 ## Byte-Tabellen mit XOR-Akkumulation
 
 - **Hypothese.** Eine vollständige Erasure-Coding-Schleife lässt sich durch ihre drei Indizes und die Reduktion über die Eingaben beschreiben. Aus den Werten ihrer Nachschlagetabelle lässt sich zusätzlich bestimmen, ob sie der Multiplikation in einer Polynombasis von GF(256) entsprechen.
