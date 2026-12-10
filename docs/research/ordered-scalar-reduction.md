@@ -52,3 +52,45 @@ für MLKEM oder MLDSA behauptet.
 mvn -pl regelsuche-math-algorithms -Dtest=OrderedScalarReductionTest test
 mvn -pl regelsuche-optimization-sdk -Dtest=OrderedScalarReductionSdkTest test
 ```
+
+## Qualifizierte Quellkandidaten
+
+Der zusätzliche Sandbox-Consumer `JavaScalarAccumulator` erzeugt inzwischen
+beide tatsächlichen Akkumulatorvarianten aus `bcgit/bc-java` am Commit
+`156bb51e412b7a2d087282b0fd53c2122a2653ef`. Seine Standardüberladung lehnt
+beide Quellen ausdrücklich ohne den zusätzlichen Aufrufvertrag ab. Erst der
+getrennte Vertrag für stabile Eingaben, stabile Referenzbindungen, exklusive
+Ausgabe und ausreichenden Heap erlaubt den manuellen Kandidaten.
+
+Der Quellprüfer untersucht Getter- und Reduktionskörper, bindet virtuelle
+Getter über exakte Laufzeitklassen und prüft vor jeder schnellen Ausgabe
+Nullwerte, sämtliche benötigten Längen und Ausgabe-/Eingabe-Aliase. Andere
+Fälle laufen durch den unveränderten Originalbereich. Der gemeinsame
+Initialisierungsbeleg aus `ScratchReuse` wird dafür nicht wiederverwendet.
+
+`MlCurrentAccumulatorTest` kompiliert die vollständige Abhängigkeitshülle
+des gepinnten Upstreams und die Original-/Kandidatentypen getrennt mit
+strikter Java-8-Kompatibilität. Über alle drei Parametersätze von MLKEM und
+MLDSA vergleichen 480 Fälle je Arm gültige Eingaben, Aliase und beschädigte
+Arrays. Unabhängige BigInteger-Orakel prüfen überlaufende Summen und die
+unveränderten Plantard-/Montgomery-Abschlüsse; Fehlerfälle vergleichen den
+Exceptiontyp und die vollständige, gegebenenfalls teilweise geschriebene
+Ausgabe. Die ungemessenen Kandidaten sind keine Änderung der BC-Defaults.
+Ein Produktionsnachweis des Aufrufvertrags und vollständige KEM-/Signatur-
+Vergleiche bleiben offen.
+
+Die Quellenprüfung trennt dabei zwei weitere Grenzen ausdrücklich. Ein
+effektfreier Methodenrumpf beweist noch keine unbeobachtbare Initialisierung
+seiner Klasse: Default-Methoden-Interfaces und synthetischer Assertion-Zustand
+können zusätzliche Arbeit auslösen. Solche Utility-Owner werden abgewiesen.
+Ein konstanter Zahlenwert erlaubt außerdem nicht, einen möglicherweise
+effektvollen Wert-Receiver seines Quellausdrucks zu entfernen.
+
+Für ein privates Getter-Array wird kein vollständiger Nichtnullbeweis aus
+Konstruktoren, `final`, Deserialisierung oder Finalisierung behauptet. Nur die
+quellgeprüfte effektfreie Vorprüfung fängt `java.lang.NullPointerException`
+ab und wählt danach den unveränderten Originalbereich. Rechnung und Rückfall
+liegen außerhalb dieses Catchs. Gegenproben mit nullen privaten Arrays und
+einem vor seiner Arrayzuweisung reentrant benutzten Receiver vergleichen
+zusätzlich die ursprüngliche Exception-Nachricht und Ausgabe. Die rekursive
+Indexprüfung und wiederholte Owner-Prüfungen werden gemeinsam budgetiert.

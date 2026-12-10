@@ -43,8 +43,8 @@ an `main`: [Effekte und Segmente #1620](https://github.com/carstenartur/Regelsuc
 [binäre Körper #1623](https://github.com/carstenartur/Regelsuche/pull/1623) und
 [skalare Reduktion #1624](https://github.com/carstenartur/Regelsuche/pull/1624).
 Der für Sandbox qualifizierte gemeinsame SDK-Quellstand ist
-`a63bc1c836279ff57cc974f3bf3ad7e2f102272c`, Baum
-`9fee574758caecec54ac1f165aa78c817b8189a4`.
+`b751986dae5df13e0171964e988319e4030518bd`, Baum
+`6a4e6e56ad5ce93b2ea5d926425f6d0c992f2e1c`.
 Zwei saubere Builds mit Temurin 25.0.5+8 bestanden jeweils 28 fokussierte
 Kern-/SDK-Tests. Alle sieben Laufzeit-JARs und acht POMs waren bytegleich.
 Die gemeinsame Bootstrap-/Wrapper-Suite bestand 23 Tests und prüfte alle
@@ -79,7 +79,8 @@ Erlaubnis, die exakte Rückgabewurzel jeder öffentlichen Wurzelfunktion zu
 ändern. Der zusätzliche Kaltstart des Hash-Typs ist nicht gemessen.
 Die gemeinsamen Nenner zeigen kleine günstigere Mittelwerte, aber
 überlappende Zeit- und Allokationsintervalle. Der projektive Kandidat benötigt
-7,85 % mehr Allokation und wird verworfen. Einzelne Verbesserungsprozente
+7,85 % mehr Allokation als die Kohorte mit gemeinsamem Nenner und wird
+verworfen. Einzelne Verbesserungsprozente
 verschiedener Kohorten dürfen nicht addiert werden.
 [Quellen, Messungen und offene Quellbelege](current-bls-boundaries.md).
 
@@ -97,13 +98,14 @@ Hash-to-Curve-Vergleichen; sieben Allokationsintervalle sind getrennt. Wegen
 gleichzeitig laufender Kompilierung bleiben seine Zeitmessungen explorativ.
 Die portable Quellqualifikation besteht acht bestehende/neue BC-Tests und
 vergleicht den überprüften Patch mit der gewöhnlichen Scanner-Ausgabe.
-Die [Sandbox-Gesamtübersicht](https://github.com/carstenartur/sandbox/tree/draft/bc-generic-integration-20261210/qa/math-optimization/results/2026-12-10-generic-integration)
+Die [Sandbox-Gesamtübersicht](https://github.com/carstenartur/sandbox/tree/dbd97cc309f84c83373e77be871b95c91f976e59/qa/math-optimization/results/2026-12-10-generic-integration)
 verweist auf die vollständigen Rohdaten und Intervalle beider Untersuchungen.
 
 ### SNTRU: erhaltene Checks reichen für einen Effektbeleg nicht aus
 
-Sechs konkrete Policies unterscheiden Original und Streaming-Kandidat anhand
-des neu eingeführten Hilfsmethoden-Frames. Die allgemeine Transformation ist
+Eine konkrete Policy unterscheidet Original und Streaming-Kandidat in allen
+sechs Parametersätzen anhand des neu eingeführten Hilfsmethoden-Frames.
+Die allgemeine Transformation ist
 damit tatsächlich widerlegt. Zusätzlich ist der Inhalt von `LongDigest.K`
 trotz finaler Arrayreferenz veränderlich, und `encR` wird zwischen scheinbar
 gleichen Hashaufrufen geändert. Beide Befunde sperren pauschales Hash-CSE.
@@ -135,6 +137,32 @@ Standardpolicy keinen gesicherten Zeit- oder Allokationsnutzen.
    Consumer-Vergleiche qualifizieren den genauen Quellstand und die
    aufgezeichnete JVM, keine beliebige Kryptographieinstallation.
 
+## Abschließende Verifikation
+
+Die gemeinsame Sandbox-Qualifikation erfasst 1.570 Tests: 1.545 wurden ohne
+Fehler ausgeführt, 25 waren an zusätzliche Bedingungen gebunden und zunächst
+übersprungen. Die acht aktuellen BC-Quellfixtures wurden zusätzlich aktiviert.
+Sieben bestanden im ersten Lauf; SWU scheiterte ausschließlich an einem bereits
+vorhandenen Ausgabeverzeichnis. Nach Umstellung auf ein frisches temporäres
+Verzeichnis bestand auch dieses Fixture einschließlich seiner acht
+eingebetteten BC-Tests. Der fehlgeschlagene Erstlauf und die erfolgreiche
+Wiederholung sind beide erhalten.
+
+Der gemeinsame Maven-/Tycho-Paketlauf bestand in allen neun Modulen. Die
+sieben anwendbaren SpotBugs-Prüfungen blieben ohne Befund; die 177
+Mathematik-Testquellen wurden nativ kompiliert. Der Lauf verwendete
+ausdrücklich `-DskipTests`. Er ersetzt deshalb keine Ausführung der
+Eclipse-Oberflächentests. Die lokale Umgebung verweigerte die Listener des
+Display-Servers; ein Start des bestehenden GitHub-Workflows scheiterte
+zusätzlich an der Browser-Infrastruktur.
+
+Die [Verifikationsquittung mit Rohprotokollen](https://github.com/carstenartur/sandbox/blob/dbd97cc309f84c83373e77be871b95c91f976e59/qa/math-optimization/results/2026-12-10-generic-integration/verification.json)
+bindet den genauen Quellstand, SDK- und BC-Identitäten, Prüfsummen,
+Testzahlen und Abschlusszeiten. Die erfolgreiche SNTRU-Prüfung bestätigt
+die Gegenbeispiele. Der ML-Nachweis betrifft einzelne Kernel unter dem
+expliziten Aufrufervertrag; vollständige KEM-/Signaturmessungen und dessen
+Produktionsnachweis stehen weiterhin aus.
+
 ## Integration
 
 Die große Sandbox-Zusammenstellung ist ein Referenzzweig. Der bestehende
@@ -143,5 +171,8 @@ und die unabhängigen Regelsuche-PRs bleiben reguläre Reviewänderungen.
 Folgende Sandbox-PRs werden gemäß Repository-Regel erst nach Integration
 ihres Vorgängers direkt von aktualisiertem `main` abgezweigt. Die
 Referenzzusammenstellung verändert keine Review- oder CI-Pflicht.
+Bei #2064 bleiben eine Fremdreview und der eingefrorene SWT-Nachweis offen:
+das festgelegte Eclipse-Artefakt lieferte HTTP 404 vor Ausführung des
+Kandidaten. Weder Artefaktpin noch Prüfung wurden dafür abgeschwächt.
 Historische Help-Aufnahmen behalten ihre tatsächliche SDK-Identität;
 der neue SDK-Pin benennt diese Aufnahmen nicht nachträglich um.
