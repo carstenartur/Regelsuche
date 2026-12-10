@@ -1,0 +1,169 @@
+package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.ast.Expr;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+
+/** Common fit-only boundary immediately upstream of the existing holdout validator. */
+final class EquationCandidatePipeline {
+    private EquationCandidatePipeline() {}
+
+    record Result(List<EquationModel> models, EquationSearchDiagnostics.Termination termination) {
+        Result { models = List.copyOf(models); }
+    }
+
+    private record Provider(String id, EquationCandidateProvider callback) {}
+    private record Fitted(EquationModel model, double nmse) {}
+    private static final Comparator<Fitted> ORDER = Comparator
+            .comparingDouble((Fitted fitted) -> Math.max(1e-24, fitted.nmse))
+            .thenComparingInt(fitted -> fitted.model.complexity())
+            .thenComparing(fitted -> fitted.model.expression());
+
+    static Result fit(List<EquationModel> generationEvidence, double[][] fitX, double[] fitY,
+                      Optional<EquationCandidateBudget> recursiveBudget, List<EquationCandidateProvider> callbacks,
+                      EquationCandidateBudget providerBudget, SearchDiagnostics diagnostics) {
+        if (recursiveBudget.isEmpty() && callbacks.isEmpty()) {
+            return new Result(List.of(), EquationSearchDiagnostics.Termination.COMPLETED);
+        }
+        var providers = providers(callbacks);
+        var budget = providerBudget == null ? recursiveBudget.orElseThrow() : providerBudget;
+        var work = new FormulaSearchWork(budget);
+        if (work.stopped()) return new Result(List.of(), work.termination());
+        return new Run(fitX, fitY, budget, work, diagnostics, seeds(generationEvidence, fitX[0].length, budget))
+                .fit(providers, recursiveBudget.isPresent());
+    }
+
+    private static List<ScientificFormula> seeds(List<EquationModel> evidence, int columns, EquationCandidateBudget budget) {
+        var seen = new HashSet<Expr>();
+        return evidence.stream().flatMap(model -> model.archiveFormula().stream())
+                .filter(formula -> FormulaTreeOps.withinBounds(formula, columns, budget))
+                .sorted(Comparator.comparingInt(ScientificFormula::operationCount))
+                .filter(formula -> seen.add(formula.tree()))
+                .limit(Math.min(256, 2L * budget.maxPopulation())).toList();
+    }
+
+    private static final class Run {
+        private final double[][] x;
+        private final double[] y;
+        private final EquationCandidateBudget budget;
+        private final FormulaSearchWork work;
+        private final SearchDiagnostics diagnostics;
+        private final List<ScientificFormula> seeds;
+        private final List<Fitted> fitted = new ArrayList<>();
+        private final List<EquationModel> direct = new ArrayList<>();
+        private EquationSearchDiagnostics.Termination termination = EquationSearchDiagnostics.Termination.COMPLETED;
+
+        private Run(double[][] x, double[] y, EquationCandidateBudget budget, FormulaSearchWork work,
+                SearchDiagnostics diagnostics, List<ScientificFormula> seeds) {
+            this.x = x;
+            this.y = y;
+            this.budget = budget;
+            this.work = work;
+            this.diagnostics = diagnostics;
+            this.seeds = new ArrayList<>(seeds);
+        }
+
+        private Result fit(List<Provider> providers, boolean recursive) {
+            for (var provider : providers) {
+                if (work.stopped()) break;
+                if (provider.callback instanceof RecursiveFormulaSearch) evolve();
+                else fitProvider(provider);
+            }
+            appendFits();
+            if (recursive && !work.stopped()) evolve();
+            if (work.termination() != EquationSearchDiagnostics.Termination.COMPLETED) termination = work.termination();
+            return new Result(direct, termination);
+        }
+
+        private EquationCandidateContext context() { return new EquationCandidateContext(x, y, seeds, work.remaining()); }
+
+        private void evolve() {
+            var result = RecursiveFormulaSearch.search(context(), work, diagnostics);
+            direct.addAll(result.models());
+            termination = result.termination();
+        }
+
+        private void fitProvider(Provider provider) {
+            var stage = diagnostics.stage("provider_" + provider.id, 0);
+            List<ScientificFormula> proposals;
+            try {
+                proposals = Objects.requireNonNull(provider.callback.propose(context()), "provider proposals");
+            } catch (RuntimeException ex) {
+                // Caller-owned messages may contain secrets. Only retain a diagnostic category.
+                stage.providerFailed();
+                stage.finish();
+                return;
+            }
+            var seen = new HashSet<Expr>();
+            for (int i = 0; i < proposals.size() && !work.stopped(); i++) {
+                if (!work.candidate()) break;
+                stage.proposed();
+                var proposal = proposals.get(i);
+                if (!FormulaTreeOps.withinBounds(proposal, x[0].length, budget)) { stage.invalidFormula(); continue; }
+                if (!seen.add(proposal.tree())) { stage.duplicate(); continue; }
+                fitProposal(provider, proposal, stage);
+            }
+            stage.finish();
+        }
+
+        private void fitProposal(Provider provider, ScientificFormula proposal, SearchDiagnostics.Recorder stage) {
+            stage.refit();
+            var result = ScientificFormulaFit.fit("provider_" + provider.id, proposal, x, y, budget, work);
+            stage.evaluations(result.evaluations());
+            observe(provider, proposal, result, stage);
+            if (result.model().isPresent() && Double.isFinite(result.fittingNmse())) {
+                stage.accepted();
+                fitted.add(new Fitted(result.model().orElseThrow(), result.fittingNmse()));
+                if (fitted.size() > 2 * budget.maxPopulation()) trim(fitted, budget.maxPopulation());
+            } else if (result.status() == ScientificFormulaFit.Status.NONFINITE_DOMAIN) stage.nonfiniteRejected();
+            else stage.fitFailed();
+        }
+
+        private static void observe(Provider provider, ScientificFormula proposal, ScientificFormulaFit.Result result,
+                SearchDiagnostics.Recorder stage) {
+            try {
+                provider.callback.observe(new EquationCandidateFeedback(proposal, result));
+            } catch (RuntimeException ex) {
+                stage.providerFailed();
+            }
+        }
+
+        private void appendFits() {
+            trim(fitted, budget.maxPopulation());
+            var known = new HashSet<Expr>();
+            seeds.forEach(formula -> known.add(formula.tree()));
+            for (var entry : fitted) {
+                direct.add(entry.model);
+                var formula = entry.model.formula().orElseThrow();
+                if (seeds.size() < 256 && known.add(formula.tree())) seeds.add(formula);
+            }
+        }
+    }
+
+    static void validateProviders(List<EquationCandidateProvider> callbacks) { providers(callbacks); }
+
+    private static List<Provider> providers(List<EquationCandidateProvider> callbacks) {
+        Objects.requireNonNull(callbacks, "providers");
+        if (callbacks.size() > 16) throw new IllegalArgumentException("at most sixteen candidate providers");
+        var result = new ArrayList<Provider>();
+        var names = new HashSet<String>();
+        for (var callback : callbacks) {
+            Objects.requireNonNull(callback, "provider");
+            String id = Objects.requireNonNull(callback.id(), "provider id");
+            if (!id.matches("[A-Za-z0-9][A-Za-z0-9_.-]{0,63}") || !names.add(id)) {
+                throw new IllegalArgumentException("provider IDs must be unique short identifiers");
+            }
+            result.add(new Provider(id, callback));
+        }
+        return result;
+    }
+
+    private static void trim(List<Fitted> fitted, int keep) {
+        fitted.sort(ORDER);
+        if (fitted.size() > keep) fitted.subList(keep, fitted.size()).clear();
+    }
+}
