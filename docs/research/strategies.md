@@ -17,6 +17,11 @@ Bei wiederaufgenommenen Strategien bleiben frühere Befunde über ihre
 Versuchslinks auffindbar. Die [Pflegeanleitung](../documentation-conventions.md#codeverweise-im-strategien-index)
 erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
+Die [Bouncy-Castle-Gesamtübersicht vom 10. Dezember 2026](bouncy-castle-generic-implementation.md)
+verbindet die neuen generischen Kern-/SDK-Pläne mit ihren Java-Quelladaptern,
+vollständigen Consumer-Messungen und den abgelehnten Kandidaten. Sie trennt
+umgesetzte Fähigkeiten, bedingte Freigaben und verbleibende Quellbeweise.
+
 ## Regularisierte Gleichungen für kleine Stichproben
 
 - **Hypothese.** Eine schwache Dämpfung linearer Terme und eine stärkere Dämpfung von Produkten und Quadraten können bei kleinen Stichproben besser vorhersagen als die bisherige stabile Auswahl.
@@ -534,6 +539,13 @@ Code und Tests
 - [`OrderedPowerTrace.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/power/OrderedPowerTrace.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/power/OrderedPowerTrace.java | public final class OrderedPowerTrace { -->
 - [`OrderedPowerTraceTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/power/OrderedPowerTraceTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/power/OrderedPowerTraceTest.java | class OrderedPowerTraceTest { -->
 - [`OrderedPowerSdk.java`](../../regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/power/OrderedPowerSdk.java#L9) <!-- strategy-code: regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/power/OrderedPowerSdk.java | public final class OrderedPowerSdk { -->
+
+## Private Hash-Eingaben und beobachtbare Policies
+
+- **Hypothese.** Private Eingaben könnten verkettete Hash-Puffer vermeiden, sofern vollständige Snapshots und sämtliche beobachtbaren Checkwirkungen erhalten bleiben.
+- **Umsetzungsstand.** Ein bedingter aktueller SNTRU-Kandidat streamt vier private Segmente, erhält fünf SHA-512-Konstruktoren und alle `ANY`-Checks und lässt den geliehenen Public-Key-Fall beim ursprünglichen Snapshot. Die portable Sandbox-Reproduktion lädt den genauen Upstream-Pin mit JGit und prüft vollständige KEMs, manipulierte Ciphertexte, werfende und mutierende Policies sowie beobachtbare Hilfsmethoden-Frames.
+- **Befund.** Zwölf KEM-, 36 Tamper-, 30 Throw- und sechs geliehene Encoding-Vergleiche stimmen über alle sechs Parametersätze überein. Sechs Frame-Policies unterscheiden Original und Kandidat tatsächlich; die unbedingte Transformation wird deshalb abgelehnt. `LongDigest.K` und die spätere `encR`-Mutation liefern weitere Gegenbelege gegen bloß textgleiches Hash-CSE. Der ruhige vollständige Encaps-Vergleich zeigt keine Beschleunigung; auch die rund drei Prozent niedrigeren Allokationsmittel besitzen überlappende Intervalle. [Quellen, Gegenbeispiele und vollständige Messungen](current-sntru-policy-boundaries.md)
+- **Folgerung.** Weder finale Arrayreferenzen noch erhaltene Call-Anzahlen beweisen Hash-Purity oder Callback-Unabhängigkeit. Vollständigen Zustand und die tatsächliche Beobachtungsgrenze aus der Quelle prüfen; den bedingten Kandidaten bei diesem Befund nicht allgemein freigeben.
 
 ## Gekoppelte Wurzelprogramme mit exakter Beobachtung
 
