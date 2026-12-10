@@ -434,8 +434,8 @@ public final class ProofJobScheduler implements AutoCloseable {
     public void close() {
 <span class="fc" id="L435">        synchronized (this) {</span>
 <span class="fc" id="L436">            closing = true;</span>
-<span class="fc bfc" id="L437" title="All 2 branches covered.">            if (activeAttempt != null) {</span>
-<span class="fc" id="L438">                jobRepository.findById(activeAttempt.job.id()).ifPresent(job -&gt; requestStop(job, &quot;SCHEDULER_SHUTDOWN&quot;));</span>
+<span class="pc bpc" id="L437" title="1 of 2 branches missed.">            if (activeAttempt != null) {</span>
+<span class="nc" id="L438">                jobRepository.findById(activeAttempt.job.id()).ifPresent(job -&gt; requestStop(job, &quot;SCHEDULER_SHUTDOWN&quot;));</span>
             }
 <span class="fc" id="L440">        }</span>
 <span class="fc" id="L441">        scheduler.shutdownNow();</span>

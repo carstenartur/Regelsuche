@@ -20,8 +20,8 @@ import de.regelsuche.math.algorithms.power.CompiledPower;
     /** Verify the expected exponent and compile the checked multiplication schedule in one bounded call. */
     public CompiledPower.Compilation compile(BigInteger expectedExponent, FixedPowerPlan plan,
             boolean totalAssociativeMultiplicationWithIdentity, OptimizationBudget budget, CancellationToken cancellation) {
-<span class="nc bnc" id="L23" title="All 2 branches missed.">        return CompiledPower.compile(expectedExponent, plan == null ? null : plan.core(),</span>
-<span class="nc" id="L24">                totalAssociativeMultiplicationWithIdentity, SharedPowerSdk.limits(budget), cancellation::isCancelled);</span>
+<span class="pc bpc" id="L23" title="1 of 2 branches missed.">        return CompiledPower.compile(expectedExponent, plan == null ? null : plan.core(),</span>
+<span class="fc" id="L24">                totalAssociativeMultiplicationWithIdentity, SharedPowerSdk.limits(budget), cancellation::isCancelled);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

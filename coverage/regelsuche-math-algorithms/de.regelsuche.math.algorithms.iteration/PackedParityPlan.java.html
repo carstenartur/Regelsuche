@@ -23,30 +23,30 @@ public final class PackedParityPlan {
      * of the circuit search. The bounded geometry fits four outputs per int.
      */
     public static Optional&lt;PackedParityPlan&gt; prepare(byte[][] table, byte[][] matrix, int inputs, int outputs) {
-<span class="nc bnc" id="L26" title="All 16 branches missed.">        if (inputs &lt; 1 || inputs &gt; ALPHABET || outputs &lt; 1 || outputs &gt; Integer.BYTES</span>
+<span class="pc bpc" id="L26" title="8 of 16 branches missed.">        if (inputs &lt; 1 || inputs &gt; ALPHABET || outputs &lt; 1 || outputs &gt; Integer.BYTES</span>
                 || table == null || table.length != ALPHABET || matrix == null || matrix.length &lt; outputs) {
 <span class="nc" id="L28">            return Optional.empty();</span>
         }
-<span class="nc" id="L30">        byte[][] coefficients = new byte[outputs][];</span>
-<span class="nc" id="L31">        byte[][] selected = new byte[ALPHABET][];</span>
-<span class="nc bnc" id="L32" title="All 2 branches missed.">        for (int out = 0; out &lt; outputs; out++) {</span>
-<span class="nc bnc" id="L33" title="All 4 branches missed.">            if (matrix[out] == null || matrix[out].length &lt; inputs) return Optional.empty();</span>
-<span class="nc" id="L34">            coefficients[out] = Arrays.copyOf(matrix[out], inputs);</span>
-<span class="nc bnc" id="L35" title="All 2 branches missed.">            for (byte coefficient : coefficients[out]) {</span>
-<span class="nc" id="L36">                int index = Byte.toUnsignedInt(coefficient);</span>
-<span class="nc bnc" id="L37" title="All 4 branches missed.">                if (table[index] == null || table[index].length != ALPHABET) return Optional.empty();</span>
-<span class="nc bnc" id="L38" title="All 2 branches missed.">                if (selected[index] == null) selected[index] = table[index].clone();</span>
+<span class="fc" id="L30">        byte[][] coefficients = new byte[outputs][];</span>
+<span class="fc" id="L31">        byte[][] selected = new byte[ALPHABET][];</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">        for (int out = 0; out &lt; outputs; out++) {</span>
+<span class="pc bpc" id="L33" title="2 of 4 branches missed.">            if (matrix[out] == null || matrix[out].length &lt; inputs) return Optional.empty();</span>
+<span class="fc" id="L34">            coefficients[out] = Arrays.copyOf(matrix[out], inputs);</span>
+<span class="fc bfc" id="L35" title="All 2 branches covered.">            for (byte coefficient : coefficients[out]) {</span>
+<span class="fc" id="L36">                int index = Byte.toUnsignedInt(coefficient);</span>
+<span class="pc bpc" id="L37" title="2 of 4 branches missed.">                if (table[index] == null || table[index].length != ALPHABET) return Optional.empty();</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">                if (selected[index] == null) selected[index] = table[index].clone();</span>
             }
         }
-<span class="nc" id="L41">        int[][] products = new int[inputs][];</span>
-<span class="nc bnc" id="L42" title="All 2 branches missed.">        for (int input = 0; input &lt; inputs; input++) {</span>
-<span class="nc" id="L43">            int[] basis = new int[Byte.SIZE];</span>
-<span class="nc bnc" id="L44" title="All 2 branches missed.">            for (int bit = 0; bit &lt; Byte.SIZE; bit++) {</span>
-<span class="nc" id="L45">                basis[bit] = packedSource(selected, coefficients, input, 1 &lt;&lt; bit);</span>
+<span class="fc" id="L41">        int[][] products = new int[inputs][];</span>
+<span class="pc bpc" id="L42" title="1 of 2 branches missed.">        for (int input = 0; input &lt; inputs; input++) {</span>
+<span class="fc" id="L43">            int[] basis = new int[Byte.SIZE];</span>
+<span class="fc bfc" id="L44" title="All 2 branches covered.">            for (int bit = 0; bit &lt; Byte.SIZE; bit++) {</span>
+<span class="fc" id="L45">                basis[bit] = packedSource(selected, coefficients, input, 1 &lt;&lt; bit);</span>
             }
-<span class="nc" id="L47">            int[] compiled = SharedByteXor.compile(basis, outputs);</span>
-<span class="nc bnc" id="L48" title="All 2 branches missed.">            for (int value = 0; value &lt; ALPHABET; value++) {</span>
-<span class="nc bnc" id="L49" title="All 2 branches missed.">                if (compiled[value] != packedSource(selected, coefficients, input, value)) return Optional.empty();</span>
+<span class="fc" id="L47">            int[] compiled = SharedByteXor.compile(basis, outputs);</span>
+<span class="pc bpc" id="L48" title="1 of 2 branches missed.">            for (int value = 0; value &lt; ALPHABET; value++) {</span>
+<span class="pc bpc" id="L49" title="1 of 2 branches missed.">                if (compiled[value] != packedSource(selected, coefficients, input, value)) return Optional.empty();</span>
             }
 <span class="nc" id="L51">            products[input] = compiled;</span>
         }
@@ -54,12 +54,12 @@ public final class PackedParityPlan {
     }
 
     private static int packedSource(byte[][] table, byte[][] matrix, int input, int value) {
-<span class="nc" id="L57">        int packed = 0;</span>
-<span class="nc bnc" id="L58" title="All 2 branches missed.">        for (int out = 0; out &lt; matrix.length; out++) {</span>
-<span class="nc" id="L59">            int coefficient = Byte.toUnsignedInt(matrix[out][input]);</span>
-<span class="nc" id="L60">            packed |= Byte.toUnsignedInt(table[coefficient][value]) &lt;&lt; (Byte.SIZE * out);</span>
+<span class="fc" id="L57">        int packed = 0;</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">        for (int out = 0; out &lt; matrix.length; out++) {</span>
+<span class="fc" id="L59">            int coefficient = Byte.toUnsignedInt(matrix[out][input]);</span>
+<span class="fc" id="L60">            packed |= Byte.toUnsignedInt(table[coefficient][value]) &lt;&lt; (Byte.SIZE * out);</span>
         }
-<span class="nc" id="L62">        return packed;</span>
+<span class="fc" id="L62">        return packed;</span>
     }
 
     /**

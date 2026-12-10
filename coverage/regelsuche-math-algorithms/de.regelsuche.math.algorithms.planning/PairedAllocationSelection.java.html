@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>PairedAllocationSelection.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.planning</a> &gt; <span class="el_source">PairedAllocationSelection.java</span></div><h1>PairedAllocationSelection.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.planning;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
+
+/** Backend comparison of two already checked candidates. This selector proves no program semantics. */
+public final class PairedAllocationSelection {
+    public static final int PAIRS = 5;
+    public static final int REQUIRED_WINS = 4;
+    /** Selection-owned trace cells; the callback receives the remaining workspace allowance. */
+    public static final int TRACE_CELLS = 64;
+
+<span class="fc" id="L18">    public record Pair(long baselineBytes, long proposedBytes) { }</span>
+
+    /** A negative byte count means unavailable. work includes unsuccessful measurement work. */
+    public record Measurement(long allocatedBytes, long work) {
+<span class="fc" id="L22">        public Measurement {</span>
+<span class="fc bfc" id="L23" title="All 2 branches covered.">            if (work &lt; 0) throw new IllegalArgumentException(&quot;NEGATIVE_MEASUREMENT_WORK&quot;);</span>
+<span class="fc" id="L24">        }</span>
+    }
+
+    /** Use equivalent warmed-up batches and obey the supplied remaining limits. Arbitrary
+     * external code cannot be forcibly interrupted; the callback must cooperate with cancellation.
+     */
+    @FunctionalInterface
+    public interface Probe&lt;T&gt; {
+        Measurement measure(T candidate, IterationLimits limits, BooleanSupplier cancellation);
+    }
+
+    public record Result&lt;T&gt;(Optional&lt;T&gt; value, List&lt;Pair&gt; samples, boolean complete, String reason, long work) {
+<span class="fc" id="L36">        public Result { samples = List.copyOf(samples); }</span>
+    }
+
+    private PairedAllocationSelection() {}
+
+    public static &lt;T&gt; Result&lt;T&gt; choose(T baseline, T proposed, boolean identicalPlans, Probe&lt;T&gt; probe,
+            IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L43">        return choose(baseline, proposed, identicalPlans, probe, 2, limits, cancellation);</span>
+    }
+
+    /** Five execution pairs alternate order. Four strict wins select proposed; otherwise
+     * baseline wins. Incomplete measurements cannot select a winner. Identical plans need
+     * no measurements. One shared ledger/deadline includes all callbacks and trace transport.
+     */
+    public static &lt;T&gt; Result&lt;T&gt; choose(T baseline, T proposed, boolean identicalPlans, Probe&lt;T&gt; probe,
+            int maximumCandidates, IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L52">        Objects.requireNonNull(baseline, &quot;baseline&quot;);</span>
+<span class="fc" id="L53">        Objects.requireNonNull(proposed, &quot;proposed&quot;);</span>
+<span class="fc" id="L54">        Objects.requireNonNull(probe, &quot;probe&quot;);</span>
+<span class="pc bpc" id="L55" title="1 of 2 branches missed.">        if (maximumCandidates &lt; 1) throw new IllegalArgumentException(&quot;INVALID_CANDIDATE_LIMIT&quot;);</span>
+<span class="fc" id="L56">        var account = new CertificateWork(limits, cancellation);</span>
+<span class="fc" id="L57">        var samples = new ArrayList&lt;Pair&gt;(PAIRS);</span>
+        try {
+<span class="fc" id="L59">            account.cells(TRACE_CELLS);</span>
+<span class="fc" id="L60">            account.charge(1L + 2L * PAIRS);</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">            if (identicalPlans) return new Result&lt;&gt;(Optional.of(baseline), samples, true, &quot;IDENTICAL_PLANS&quot;, account.used());</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">            if (maximumCandidates &lt; 2) throw new CertificateWork.Stop(&quot;CANDIDATE_LIMIT&quot;);</span>
+<span class="fc" id="L63">            int wins = 0;</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">            for (int pair = 0; pair &lt; PAIRS; pair++) {</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">                boolean baselineFirst = pair % 2 == 0;</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">                long first = measure(baselineFirst ? baseline : proposed, probe, account, cancellation);</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">                long second = measure(baselineFirst ? proposed : baseline, probe, account, cancellation);</span>
+<span class="fc" id="L68">                account.charge(1);</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">                var sample = baselineFirst ? new Pair(first, second) : new Pair(second, first);</span>
+<span class="fc" id="L70">                samples.add(sample);</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">                if (sample.proposedBytes() &lt; sample.baselineBytes()) wins++;</span>
+            }
+<span class="fc" id="L73">            account.charge(0);</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">            boolean prefer = wins &gt;= REQUIRED_WINS;</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">            return new Result&lt;&gt;(Optional.of(prefer ? proposed : baseline), samples, true,</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">                    prefer ? &quot;MEASURED_PROPOSED&quot; : &quot;MEASURED_BASELINE&quot;, account.used());</span>
+<span class="fc" id="L77">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L78">            return new Result&lt;&gt;(Optional.empty(), samples, false, stop.getMessage(), account.used());</span>
+        }
+    }
+
+    private static &lt;T&gt; long measure(T candidate, Probe&lt;T&gt; probe, CertificateWork account,
+            BooleanSupplier cancellation) {
+<span class="fc" id="L84">        account.charge(1);</span>
+<span class="fc" id="L85">        var remaining = account.remainingLimits(TRACE_CELLS);</span>
+        Measurement result;
+        try {
+<span class="fc" id="L88">            result = Objects.requireNonNull(probe.measure(candidate, remaining, cancellation), &quot;measurement&quot;);</span>
+<span class="fc" id="L89">        } catch (CertificateWork.Stop stop) {</span>
+            // A callback that stops without returning cannot report its incurred work.
+            // Conservatively debit its complete allowance, never silently report zero.
+<span class="fc" id="L92">            account.chargeCompleted(remaining.maximumWork());</span>
+<span class="fc" id="L93">            throw stop;</span>
+<span class="fc" id="L94">        }</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">        if (result.work() &gt; remaining.maximumWork()) throw new IllegalStateException(&quot;INVALID_MEASUREMENT_WORK&quot;);</span>
+<span class="fc" id="L96">        account.chargeCompleted(result.work());</span>
+<span class="fc" id="L97">        account.charge(0);</span>
+<span class="fc bfc" id="L98" title="All 2 branches covered.">        if (result.allocatedBytes() &lt; 0) throw new CertificateWork.Stop(&quot;MEASUREMENT_UNAVAILABLE&quot;);</span>
+<span class="fc" id="L99">        return result.allocatedBytes();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

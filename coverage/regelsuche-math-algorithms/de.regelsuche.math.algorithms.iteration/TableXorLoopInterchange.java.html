@@ -10,17 +10,17 @@ import java.util.Set;
 
 /** Selects a contiguous byte-position loop and checks its conditional contraction identity. */
 public final class TableXorLoopInterchange {
-<span class="nc" id="L13">    public enum Guard {</span>
+<span class="fc" id="L13">    public enum Guard {</span>
         /** At least one input term exists for the target's initializing store. */
-<span class="nc" id="L15">        POSITIVE_INPUT_COUNT,</span>
+<span class="fc" id="L15">        POSITIVE_INPUT_COUNT,</span>
         /** All iterations, bounds, subscript arithmetic and accesses (including hoisted reads) are valid. */
-<span class="nc" id="L17">        TOTAL_BOUNDED_ACCESSES,</span>
+<span class="fc" id="L17">        TOTAL_BOUNDED_ACCESSES,</span>
         /** Bounds, base addresses, coefficients, inputs and lookup values stay stable throughout execution. */
-<span class="nc" id="L19">        STABLE_READS_AND_BOUNDS,</span>
+<span class="fc" id="L19">        STABLE_READS_AND_BOUNDS,</span>
         /** Distinct output/position pairs name distinct bytes, disjoint from the inputs, coefficients, table and control data. */
-<span class="nc" id="L21">        DISJOINT_OUTPUT_STORAGE,</span>
+<span class="fc" id="L21">        DISJOINT_OUTPUT_STORAGE,</span>
         /** Only the declared contraction is observable; no observation of intermediate writes, callbacks or volatile accesses. */
-<span class="nc" id="L23">        NO_OTHER_OBSERVABLE_EFFECTS</span>
+<span class="fc" id="L23">        NO_OTHER_OBSERVABLE_EFFECTS</span>
     }
 
 <span class="nc" id="L26">    private static final Set&lt;Guard&gt; REQUIRED = Set.copyOf(java.util.EnumSet.allOf(Guard.class));</span>

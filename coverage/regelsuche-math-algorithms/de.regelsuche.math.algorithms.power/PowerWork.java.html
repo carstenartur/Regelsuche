@@ -28,7 +28,7 @@ final class PowerWork {
     void exponent(BigInteger exponent) {
 <span class="fc" id="L29">        charge(1);</span>
 <span class="fc" id="L30">        try { FixedPowerPlan.boundedExponent(exponent); }</span>
-<span class="pc" id="L31">        catch(IllegalArgumentException invalid) { throw new Unavailable(invalid.getMessage()); }</span>
+<span class="fc" id="L31">        catch(IllegalArgumentException invalid) { throw new Unavailable(invalid.getMessage()); }</span>
 <span class="fc" id="L32">        charge(1L+(exponent.bitLength()+63)/64);</span>
 <span class="fc" id="L33">    }</span>
     void identifier(String id) {

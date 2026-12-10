@@ -9,14 +9,14 @@ import java.util.Objects;
  * on caller-proved total, associative multiplication with a two-sided identity in one domain.
  * Overflowing, throwing, nonassociative, or effectful operations do not satisfy that premise.
  */
-<span class="nc" id="L12">public final class FixedPowerVerifier {</span>
-<span class="nc" id="L13">    public record Verification(boolean verified,String reason,long work) { }</span>
+<span class="fc" id="L12">public final class FixedPowerVerifier {</span>
+<span class="fc" id="L13">    public record Verification(boolean verified,String reason,long work) { }</span>
     public Verification verify(BigInteger expectedExponent,FixedPowerPlan plan,boolean totalAssociativeMultiplicationWithIdentity,
             IterationLimits budget,BooleanSupplier cancellation) {
-<span class="nc" id="L16">        var work=new PowerWork(budget,cancellation);</span>
+<span class="fc" id="L16">        var work=new PowerWork(budget,cancellation);</span>
         try {
-<span class="nc" id="L18">            check(expectedExponent,plan,totalAssociativeMultiplicationWithIdentity,work);</span>
-<span class="nc" id="L19">            return new Verification(true,&quot;VERIFIED_CONDITIONAL_FIXED_POWER&quot;,work.used);</span>
+<span class="fc" id="L18">            check(expectedExponent,plan,totalAssociativeMultiplicationWithIdentity,work);</span>
+<span class="fc" id="L19">            return new Verification(true,&quot;VERIFIED_CONDITIONAL_FIXED_POWER&quot;,work.used);</span>
 <span class="nc" id="L20">        } catch(PowerWork.Unavailable stop) { return new Verification(false,stop.getMessage(),work.used); }</span>
     }
     static void check(BigInteger expected,FixedPowerPlan plan,boolean monoid,PowerWork work) {

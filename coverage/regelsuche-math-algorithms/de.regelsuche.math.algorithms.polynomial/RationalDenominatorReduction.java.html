@@ -60,8 +60,8 @@ public final class RationalDenominatorReduction {
         }
 <span class="fc" id="L61">        work.consume(WORK + &quot;inputs&quot;, (long) xDenominator.size() + yDenominator.size());</span>
 <span class="fc" id="L62">        var ring = ring(new QuadraticResidueDomain(modulus));</span>
-<span class="fc" id="L63">        var x = UnivariatePolynomialView.of(ring, xDenominator);</span>
-<span class="fc" id="L64">        var y = UnivariatePolynomialView.of(ring, yDenominator);</span>
+<span class="fc" id="L63">        var x = UnivariatePolynomialView.of(ring, xDenominator, work, WORK + &quot;canonical-square&quot;);</span>
+<span class="fc" id="L64">        var y = UnivariatePolynomialView.of(ring, yDenominator, work, WORK + &quot;canonical-cube&quot;);</span>
 <span class="fc" id="L65">        var division = y.divideAndRemainderMonic(x, work, WORK + &quot;quotient&quot;);</span>
 <span class="fc" id="L66">        var denominator = division.quotient();</span>
 <span class="fc bfc" id="L67" title="All 4 branches covered.">        if (!division.remainder().isZero() || !identitiesHold(x, y, denominator, work)) {</span>
@@ -81,9 +81,9 @@ public final class RationalDenominatorReduction {
         }
 <span class="fc" id="L82">        work.consume(WORK + &quot;inputs&quot;, (long) xDenominator.size() + yDenominator.size() + plan.denominator().size());</span>
 <span class="fc" id="L83">        var ring = ring(new QuadraticResidueDomain(modulus));</span>
-<span class="fc" id="L84">        return identitiesHold(UnivariatePolynomialView.of(ring, xDenominator),</span>
-<span class="fc" id="L85">            UnivariatePolynomialView.of(ring, yDenominator),</span>
-<span class="fc" id="L86">            UnivariatePolynomialView.of(ring, plan.denominator()), work);</span>
+<span class="fc" id="L84">        return identitiesHold(UnivariatePolynomialView.of(ring, xDenominator, work, WORK + &quot;canonical-square&quot;),</span>
+<span class="fc" id="L85">            UnivariatePolynomialView.of(ring, yDenominator, work, WORK + &quot;canonical-cube&quot;),</span>
+<span class="fc" id="L86">            UnivariatePolynomialView.of(ring, plan.denominator(), work, WORK + &quot;canonical-base&quot;), work);</span>
     }
 
     /**
@@ -99,144 +99,146 @@ public final class RationalDenominatorReduction {
 <span class="fc" id="L99">            return Optional.empty();</span>
         }
 <span class="fc" id="L101">        var ring = ring(BigIntegerDomain.INSTANCE);</span>
-<span class="fc" id="L102">        var x = UnivariatePolynomialView.of(ring, xDenominator.stream().map(Coefficient::real).toList());</span>
-<span class="fc" id="L103">        var y = UnivariatePolynomialView.of(ring, yDenominator.stream().map(Coefficient::real).toList());</span>
+<span class="fc" id="L102">        var x = UnivariatePolynomialView.of(ring, xDenominator.stream().map(Coefficient::real).toList(),</span>
+            work, WORK + &quot;canonical-integer-square&quot;);
+<span class="fc" id="L104">        var y = UnivariatePolynomialView.of(ring, yDenominator.stream().map(Coefficient::real).toList(),</span>
+            work, WORK + &quot;canonical-integer-cube&quot;);
         // Monic division commutes with reduction modulo every candidate modulus.
-<span class="fc" id="L105">        var quotient = y.divideAndRemainderMonic(x, work, WORK + &quot;integer-quotient&quot;).quotient();</span>
-<span class="fc" id="L106">        var square = quotient.multiply(quotient, work, WORK + &quot;integer-square&quot;);</span>
-<span class="fc" id="L107">        var cube = square.multiply(quotient, work, WORK + &quot;integer-cube&quot;);</span>
-<span class="fc" id="L108">        var xResidual = x.subtract(square, work, WORK + &quot;square-residual&quot;);</span>
-<span class="fc" id="L109">        var yResidual = y.subtract(cube, work, WORK + &quot;cube-residual&quot;);</span>
-<span class="fc" id="L110">        BigInteger modulus = gcdCoefficients(yResidual, gcdCoefficients(xResidual, BigInteger.ZERO, work), work);</span>
-<span class="fc bfc" id="L111" title="All 2 branches covered.">        if (modulus.compareTo(BigInteger.ONE) &lt;= 0) {</span>
-<span class="fc" id="L112">            return Optional.empty();</span>
+<span class="fc" id="L107">        var quotient = y.divideAndRemainderMonic(x, work, WORK + &quot;integer-quotient&quot;).quotient();</span>
+<span class="fc" id="L108">        var square = quotient.multiply(quotient, work, WORK + &quot;integer-square&quot;);</span>
+<span class="fc" id="L109">        var cube = square.multiply(quotient, work, WORK + &quot;integer-cube&quot;);</span>
+<span class="fc" id="L110">        var xResidual = x.subtract(square, work, WORK + &quot;square-residual&quot;);</span>
+<span class="fc" id="L111">        var yResidual = y.subtract(cube, work, WORK + &quot;cube-residual&quot;);</span>
+<span class="fc" id="L112">        BigInteger modulus = gcdCoefficients(yResidual, gcdCoefficients(xResidual, BigInteger.ZERO, work), work);</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">        if (modulus.compareTo(BigInteger.ONE) &lt;= 0) {</span>
+<span class="fc" id="L114">            return Optional.empty();</span>
         }
-<span class="fc" id="L114">        return discover(xDenominator, yDenominator, modulus, work).map(plan -&gt; new GuardedPlan(modulus, plan));</span>
+<span class="fc" id="L116">        return discover(xDenominator, yDenominator, modulus, work).map(plan -&gt; new GuardedPlan(modulus, plan));</span>
     }
 
     private static boolean fitsIntegerInference(List&lt;Coefficient&gt; x, List&lt;Coefficient&gt; y, int degree,
             PolynomialWorkSink work) {
-<span class="pc bpc" id="L119" title="1 of 2 branches missed.">        if (inferenceBitBound(degree, 1) &gt; MAX_INFERENCE_BITS) {</span>
-<span class="nc" id="L120">            return false;</span>
+<span class="pc bpc" id="L121" title="1 of 2 branches missed.">        if (inferenceBitBound(degree, 1) &gt; MAX_INFERENCE_BITS) {</span>
+<span class="nc" id="L122">            return false;</span>
         }
-<span class="fc" id="L122">        work.consume(WORK + &quot;integer-inputs&quot;, (long) x.size() + y.size());</span>
-<span class="fc" id="L123">        long xBits = realBitLength(x);</span>
-<span class="fc" id="L124">        long yBits = realBitLength(y);</span>
-<span class="pc bpc" id="L125" title="1 of 4 branches missed.">        return xBits &gt;= 0 &amp;&amp; yBits &gt;= 0</span>
-<span class="fc bfc" id="L126" title="All 2 branches covered.">            &amp;&amp; inferenceBitBound(degree, Math.max(xBits, yBits)) &lt;= MAX_INFERENCE_BITS;</span>
+<span class="fc" id="L124">        work.consume(WORK + &quot;integer-inputs&quot;, (long) x.size() + y.size());</span>
+<span class="fc" id="L125">        long xBits = realBitLength(x);</span>
+<span class="fc" id="L126">        long yBits = realBitLength(y);</span>
+<span class="pc bpc" id="L127" title="1 of 4 branches missed.">        return xBits &gt;= 0 &amp;&amp; yBits &gt;= 0</span>
+<span class="fc bfc" id="L128" title="All 2 branches covered.">            &amp;&amp; inferenceBitBound(degree, Math.max(xBits, yBits)) &lt;= MAX_INFERENCE_BITS;</span>
     }
 
     private static long realBitLength(List&lt;Coefficient&gt; coefficients) {
-<span class="fc" id="L130">        long bits = 0;</span>
-<span class="fc bfc" id="L131" title="All 2 branches covered.">        for (Coefficient coefficient : coefficients) {</span>
-<span class="fc bfc" id="L132" title="All 2 branches covered.">            if (coefficient.imaginary().signum() != 0) {</span>
-<span class="fc" id="L133">                return -1;</span>
+<span class="fc" id="L132">        long bits = 0;</span>
+<span class="fc bfc" id="L133" title="All 2 branches covered.">        for (Coefficient coefficient : coefficients) {</span>
+<span class="fc bfc" id="L134" title="All 2 branches covered.">            if (coefficient.imaginary().signum() != 0) {</span>
+<span class="fc" id="L135">                return -1;</span>
             }
-<span class="fc" id="L135">            BigInteger real = coefficient.real();</span>
+<span class="fc" id="L137">            BigInteger real = coefficient.real();</span>
             // For negative BigIntegers, bitLength omits the sign bit.
-<span class="pc bpc" id="L137" title="1 of 2 branches missed.">            bits = Math.max(bits, (long) real.bitLength() + (real.signum() &lt; 0 ? 1 : 0));</span>
-<span class="fc" id="L138">        }</span>
-<span class="fc" id="L139">        return bits;</span>
+<span class="pc bpc" id="L139" title="1 of 2 branches missed.">            bits = Math.max(bits, (long) real.bitLength() + (real.signum() &lt; 0 ? 1 : 0));</span>
+<span class="fc" id="L140">        }</span>
+<span class="fc" id="L141">        return bits;</span>
     }
 
     private static long inferenceBitBound(int degree, long inputBits) {
         // Each quotient step adds at most inputBits + 1 bits to a coefficient.
         // The cube sums at most (degree + 1)^2 such triple products per coefficient.
-<span class="fc" id="L145">        long quotientBits = inputBits + (degree + 1L) * (inputBits + 1);</span>
-<span class="fc" id="L146">        int countBits = Integer.SIZE - Integer.numberOfLeadingZeros(degree + 1);</span>
-<span class="fc" id="L147">        return 3 * quotientBits + 2L * countBits + 1;</span>
+<span class="fc" id="L147">        long quotientBits = inputBits + (degree + 1L) * (inputBits + 1);</span>
+<span class="fc" id="L148">        int countBits = Integer.SIZE - Integer.numberOfLeadingZeros(degree + 1);</span>
+<span class="fc" id="L149">        return 3 * quotientBits + 2L * countBits + 1;</span>
     }
 
     private static BigInteger gcdCoefficients(UnivariatePolynomialView&lt;BigInteger&gt; residual,
             BigInteger gcd, PolynomialWorkSink work) {
-<span class="fc bfc" id="L152" title="All 2 branches covered.">        for (BigInteger coefficient : residual.coefficients()) {</span>
-<span class="fc" id="L153">            work.consume(WORK + &quot;residual-gcd&quot;, 1);</span>
-<span class="fc" id="L154">            gcd = gcd.gcd(coefficient);</span>
-<span class="fc bfc" id="L155" title="All 2 branches covered.">            if (BigInteger.ONE.equals(gcd)) {</span>
-<span class="fc" id="L156">                break;</span>
+<span class="fc bfc" id="L154" title="All 2 branches covered.">        for (BigInteger coefficient : residual.coefficients()) {</span>
+<span class="fc" id="L155">            work.consume(WORK + &quot;residual-gcd&quot;, 1);</span>
+<span class="fc" id="L156">            gcd = gcd.gcd(coefficient);</span>
+<span class="fc bfc" id="L157" title="All 2 branches covered.">            if (BigInteger.ONE.equals(gcd)) {</span>
+<span class="fc" id="L158">                break;</span>
             }
-<span class="fc" id="L158">        }</span>
-<span class="fc" id="L159">        return gcd;</span>
+<span class="fc" id="L160">        }</span>
+<span class="fc" id="L161">        return gcd;</span>
     }
 
     private static boolean identitiesHold(UnivariatePolynomialView&lt;Coefficient&gt; x,
             UnivariatePolynomialView&lt;Coefficient&gt; y, UnivariatePolynomialView&lt;Coefficient&gt; denominator,
             PolynomialWorkSink work) {
-<span class="fc" id="L165">        var square = denominator.multiply(denominator, work, WORK + &quot;square&quot;);</span>
-<span class="fc" id="L166">        work.consume(WORK + &quot;compare-square&quot;, x.coefficientCount());</span>
-<span class="fc bfc" id="L167" title="All 2 branches covered.">        if (!x.coefficients().equals(square.coefficients())) {</span>
-<span class="fc" id="L168">            return false;</span>
+<span class="fc" id="L167">        var square = denominator.multiply(denominator, work, WORK + &quot;square&quot;);</span>
+<span class="fc" id="L168">        work.consume(WORK + &quot;compare-square&quot;, x.coefficientCount());</span>
+<span class="fc bfc" id="L169" title="All 2 branches covered.">        if (!x.coefficients().equals(square.coefficients())) {</span>
+<span class="fc" id="L170">            return false;</span>
         }
-<span class="fc" id="L170">        var cube = square.multiply(denominator, work, WORK + &quot;cube&quot;);</span>
-<span class="fc" id="L171">        work.consume(WORK + &quot;compare-cube&quot;, y.coefficientCount());</span>
-<span class="fc" id="L172">        return y.coefficients().equals(cube.coefficients());</span>
+<span class="fc" id="L172">        var cube = square.multiply(denominator, work, WORK + &quot;cube&quot;);</span>
+<span class="fc" id="L173">        work.consume(WORK + &quot;compare-cube&quot;, y.coefficientCount());</span>
+<span class="fc" id="L174">        return y.coefficients().equals(cube.coefficients());</span>
     }
 
     private static int commonDegree(List&lt;Coefficient&gt; x, List&lt;Coefficient&gt; y) {
-<span class="fc" id="L176">        int degree = y.size() - x.size();</span>
-<span class="pc bpc" id="L177" title="2 of 4 branches missed.">        return degree &gt; 0 &amp;&amp; x.size() == 2L * degree + 1 &amp;&amp; y.size() == 3L * degree + 1</span>
-<span class="fc bfc" id="L178" title="All 6 branches covered.">                &amp;&amp; isMonic(x) &amp;&amp; isMonic(y) ? degree : -1;</span>
+<span class="fc" id="L178">        int degree = y.size() - x.size();</span>
+<span class="pc bpc" id="L179" title="1 of 4 branches missed.">        return degree &gt; 0 &amp;&amp; x.size() == 2L * degree + 1 &amp;&amp; y.size() == 3L * degree + 1</span>
+<span class="fc bfc" id="L180" title="All 6 branches covered.">                &amp;&amp; isMonic(x) &amp;&amp; isMonic(y) ? degree : -1;</span>
     }
 
     private static boolean isMonic(List&lt;Coefficient&gt; coefficients) {
-<span class="fc" id="L182">        return ONE.equals(coefficients.getLast());</span>
+<span class="fc" id="L184">        return ONE.equals(coefficients.getLast());</span>
     }
 
     private static &lt;C&gt; PolynomialRing&lt;C&gt; ring(CoefficientDomain&lt;C&gt; domain) {
-<span class="fc" id="L186">        return new PolynomialRing&lt;&gt;(domain, VARIABLE, PolynomialRing.MonomialOrder.LEXICOGRAPHIC);</span>
+<span class="fc" id="L188">        return new PolynomialRing&lt;&gt;(domain, VARIABLE, PolynomialRing.MonomialOrder.LEXICOGRAPHIC);</span>
     }
 
-<span class="fc" id="L189">    private record QuadraticResidueDomain(BigInteger modulus) implements CoefficientDomain&lt;Coefficient&gt; {</span>
-<span class="nc" id="L190">        @Override public String id() { return &quot;quadratic-residue(-1,&quot; + modulus + ')'; }</span>
-<span class="nc" id="L191">        @Override public BigInteger characteristic() { return modulus; }</span>
-<span class="fc" id="L192">        @Override public Coefficient zero() { return ZERO; }</span>
-<span class="fc" id="L193">        @Override public Coefficient one() { return ONE; }</span>
-<span class="fc" id="L194">        @Override public Coefficient fromInteger(BigInteger value) { return new Coefficient(value.mod(modulus), BigInteger.ZERO); }</span>
+<span class="fc" id="L191">    record QuadraticResidueDomain(BigInteger modulus) implements CoefficientDomain&lt;Coefficient&gt; {</span>
+<span class="nc" id="L192">        @Override public String id() { return &quot;quadratic-residue(-1,&quot; + modulus + ')'; }</span>
+<span class="nc" id="L193">        @Override public BigInteger characteristic() { return modulus; }</span>
+<span class="fc" id="L194">        @Override public Coefficient zero() { return ZERO; }</span>
+<span class="fc" id="L195">        @Override public Coefficient one() { return ONE; }</span>
+<span class="fc" id="L196">        @Override public Coefficient fromInteger(BigInteger value) { return new Coefficient(value.mod(modulus), BigInteger.ZERO); }</span>
 
         @Override
         public Coefficient canonical(Coefficient value) {
-<span class="fc" id="L198">            return reduce(value.real(), value.imaginary());</span>
+<span class="fc" id="L200">            return reduce(value.real(), value.imaginary());</span>
         }
 
         @Override
         public Coefficient add(Coefficient left, Coefficient right) {
-<span class="fc" id="L203">            return reduce(left.real().add(right.real()), left.imaginary().add(right.imaginary()));</span>
+<span class="fc" id="L205">            return reduce(left.real().add(right.real()), left.imaginary().add(right.imaginary()));</span>
         }
 
         @Override
         public Coefficient negate(Coefficient value) {
-<span class="fc" id="L208">            return reduce(value.real().negate(), value.imaginary().negate());</span>
+<span class="fc" id="L210">            return reduce(value.real().negate(), value.imaginary().negate());</span>
         }
 
         @Override
         public Coefficient multiply(Coefficient left, Coefficient right) {
-<span class="fc" id="L213">            BigInteger realProduct = left.real().multiply(right.real());</span>
-<span class="fc bfc" id="L214" title="All 4 branches covered.">            if (left.imaginary().signum() == 0 &amp;&amp; right.imaginary().signum() == 0) {</span>
-<span class="fc" id="L215">                return fromInteger(realProduct);</span>
+<span class="fc" id="L215">            BigInteger realProduct = left.real().multiply(right.real());</span>
+<span class="fc bfc" id="L216" title="All 4 branches covered.">            if (left.imaginary().signum() == 0 &amp;&amp; right.imaginary().signum() == 0) {</span>
+<span class="fc" id="L217">                return fromInteger(realProduct);</span>
             }
-<span class="fc" id="L217">            return reduce(realProduct.subtract(left.imaginary().multiply(right.imaginary())),</span>
-<span class="fc" id="L218">                left.real().multiply(right.imaginary()).add(left.imaginary().multiply(right.real())));</span>
+<span class="fc" id="L219">            return reduce(realProduct.subtract(left.imaginary().multiply(right.imaginary())),</span>
+<span class="fc" id="L220">                left.real().multiply(right.imaginary()).add(left.imaginary().multiply(right.real())));</span>
         }
 
         @Override
         public boolean isZero(Coefficient value) {
-<span class="fc" id="L223">            return ZERO.equals(value);</span>
+<span class="fc" id="L225">            return ZERO.equals(value);</span>
         }
 
         @Override
         public String canonicalText(Coefficient value) {
-<span class="nc" id="L228">            Coefficient canonical = canonical(value);</span>
-<span class="nc" id="L229">            return canonical.real() + &quot;,&quot; + canonical.imaginary();</span>
+<span class="nc" id="L230">            Coefficient canonical = canonical(value);</span>
+<span class="nc" id="L231">            return canonical.real() + &quot;,&quot; + canonical.imaginary();</span>
         }
 
         @Override
         public int bitLength(Coefficient value) {
-<span class="nc" id="L234">            Coefficient canonical = canonical(value);</span>
-<span class="nc" id="L235">            return Math.max(canonical.real().bitLength(), canonical.imaginary().bitLength());</span>
+<span class="nc" id="L236">            Coefficient canonical = canonical(value);</span>
+<span class="nc" id="L237">            return Math.max(canonical.real().bitLength(), canonical.imaginary().bitLength());</span>
         }
 
         private Coefficient reduce(BigInteger real, BigInteger imaginary) {
-<span class="fc" id="L239">            return new Coefficient(real.mod(modulus), imaginary.mod(modulus));</span>
+<span class="fc" id="L241">            return new Coefficient(real.mod(modulus), imaginary.mod(modulus));</span>
         }
     }
 }

@@ -14,42 +14,42 @@ public final class TableXorContraction {
     public static byte[][] evaluate(TableXorReduction reduction, byte[][] table,
                                     byte[][] coefficients, byte[][] inputs,
                                     int inputCount, int outputCount, int offset, int byteCount) {
-<span class="nc" id="L17">        Objects.requireNonNull(reduction, &quot;reduction&quot;);</span>
-<span class="nc bnc" id="L18" title="All 14 branches missed.">        if (inputCount &lt; 0 || inputCount &gt; inputs.length</span>
+<span class="fc" id="L17">        Objects.requireNonNull(reduction, &quot;reduction&quot;);</span>
+<span class="pc bpc" id="L18" title="7 of 14 branches missed.">        if (inputCount &lt; 0 || inputCount &gt; inputs.length</span>
                 || outputCount &lt; 0 || outputCount &gt; coefficients.length
                 || offset &lt; 0 || byteCount &lt; 0 || byteCount &gt; Integer.MAX_VALUE - offset) {
 <span class="nc" id="L21">            throw new IllegalArgumentException(&quot;invalid contraction dimensions&quot;);</span>
         }
-<span class="nc bnc" id="L23" title="All 4 branches missed.">        if (inputCount == 0 &amp;&amp; reduction.storage() == TableXorReduction.Storage.FIRST_STORE_THEN_XOR) {</span>
+<span class="pc bpc" id="L23" title="3 of 4 branches missed.">        if (inputCount == 0 &amp;&amp; reduction.storage() == TableXorReduction.Storage.FIRST_STORE_THEN_XOR) {</span>
 <span class="nc" id="L24">            throw new IllegalArgumentException(&quot;first-input initialization requires an input&quot;);</span>
         }
-<span class="nc bnc" id="L26" title="All 2 branches missed.">        if (table.length != 256) throw new IllegalArgumentException(&quot;expected 256 table rows&quot;);</span>
-<span class="nc bnc" id="L27" title="All 2 branches missed.">        for (byte[] row : table) {</span>
-<span class="nc bnc" id="L28" title="All 4 branches missed.">            if (row == null || row.length != 256) throw new IllegalArgumentException(&quot;expected 256 columns&quot;);</span>
+<span class="pc bpc" id="L26" title="1 of 2 branches missed.">        if (table.length != 256) throw new IllegalArgumentException(&quot;expected 256 table rows&quot;);</span>
+<span class="fc bfc" id="L27" title="All 2 branches covered.">        for (byte[] row : table) {</span>
+<span class="pc bpc" id="L28" title="2 of 4 branches missed.">            if (row == null || row.length != 256) throw new IllegalArgumentException(&quot;expected 256 columns&quot;);</span>
         }
-<span class="nc bnc" id="L30" title="All 2 branches missed.">        for (int input = 0; input &lt; inputCount; input++) {</span>
-<span class="nc bnc" id="L31" title="All 4 branches missed.">            if (inputs[input] == null || inputs[input].length &lt; offset + byteCount) {</span>
+<span class="fc bfc" id="L30" title="All 2 branches covered.">        for (int input = 0; input &lt; inputCount; input++) {</span>
+<span class="pc bpc" id="L31" title="2 of 4 branches missed.">            if (inputs[input] == null || inputs[input].length &lt; offset + byteCount) {</span>
 <span class="nc" id="L32">                throw new IllegalArgumentException(&quot;input row shorter than requested window&quot;);</span>
             }
         }
-<span class="nc bnc" id="L35" title="All 2 branches missed.">        for (int output = 0; output &lt; outputCount; output++) {</span>
-<span class="nc bnc" id="L36" title="All 4 branches missed.">            if (coefficients[output] == null || coefficients[output].length &lt; inputCount) {</span>
+<span class="fc bfc" id="L35" title="All 2 branches covered.">        for (int output = 0; output &lt; outputCount; output++) {</span>
+<span class="pc bpc" id="L36" title="2 of 4 branches missed.">            if (coefficients[output] == null || coefficients[output].length &lt; inputCount) {</span>
 <span class="nc" id="L37">                throw new IllegalArgumentException(&quot;coefficient row shorter than requested input count&quot;);</span>
             }
         }
-<span class="nc" id="L40">        var result = new byte[outputCount][byteCount];</span>
-<span class="nc bnc" id="L41" title="All 2 branches missed.">        for (int output = 0; output &lt; outputCount; output++) {</span>
-<span class="nc bnc" id="L42" title="All 2 branches missed.">            for (int position = 0; position &lt; byteCount; position++) {</span>
-<span class="nc" id="L43">                byte sum = 0;</span>
-<span class="nc bnc" id="L44" title="All 2 branches missed.">                for (int input = 0; input &lt; inputCount; input++) {</span>
-<span class="nc" id="L45">                    int coefficient = Byte.toUnsignedInt(coefficients[output][input]);</span>
-<span class="nc" id="L46">                    int value = Byte.toUnsignedInt(inputs[input][offset + position]);</span>
-<span class="nc" id="L47">                    sum ^= table[coefficient][value];</span>
+<span class="fc" id="L40">        var result = new byte[outputCount][byteCount];</span>
+<span class="fc bfc" id="L41" title="All 2 branches covered.">        for (int output = 0; output &lt; outputCount; output++) {</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">            for (int position = 0; position &lt; byteCount; position++) {</span>
+<span class="fc" id="L43">                byte sum = 0;</span>
+<span class="fc bfc" id="L44" title="All 2 branches covered.">                for (int input = 0; input &lt; inputCount; input++) {</span>
+<span class="fc" id="L45">                    int coefficient = Byte.toUnsignedInt(coefficients[output][input]);</span>
+<span class="fc" id="L46">                    int value = Byte.toUnsignedInt(inputs[input][offset + position]);</span>
+<span class="fc" id="L47">                    sum ^= table[coefficient][value];</span>
                 }
-<span class="nc" id="L49">                result[output][position] = sum;</span>
+<span class="fc" id="L49">                result[output][position] = sum;</span>
             }
         }
-<span class="nc" id="L52">        return result;</span>
+<span class="fc" id="L52">        return result;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,308 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>RationalDenominatorSearch.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.polynomial</a> &gt; <span class="el_source">RationalDenominatorSearch.java</span></div><h1>RationalDenominatorSearch.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.polynomial;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.math.algorithms.polynomial.RationalDenominatorPlan.Invert;
+import de.regelsuche.math.algorithms.polynomial.RationalDenominatorPlan.Multiply;
+import de.regelsuche.math.algorithms.polynomial.RationalDenominatorPlan.Square;
+import de.regelsuche.math.algorithms.polynomial.RationalDenominatorReduction.Coefficient;
+import de.regelsuche.math.algorithms.polynomial.RationalDenominatorReduction.QuadraticResidueDomain;
+import de.regelsuche.polynomial.PolynomialWorkSink;
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
+
+/** Bounded acquisition, independent replay and execution of common square/cube denominators. */
+public final class RationalDenominatorSearch {
+    private RationalDenominatorSearch() {}
+
+    /** Ascending, monic coefficient arrays over (Z/modulus Z)[u]/(u^2 + 1).
+     * Verification accepts only exact BigInteger instances, never numeric subclasses.
+     */
+    public record Request(List&lt;Coefficient&gt; squareDenominator, List&lt;Coefficient&gt; cubeDenominator,
+            BigInteger modulus) {
+<span class="fc" id="L27">        public Request {</span>
+<span class="fc" id="L28">            squareDenominator = List.copyOf(squareDenominator);</span>
+<span class="fc" id="L29">            cubeDenominator = List.copyOf(cubeDenominator);</span>
+<span class="fc" id="L30">            Objects.requireNonNull(modulus, &quot;modulus&quot;);</span>
+<span class="fc" id="L31">        }</span>
+    }
+
+<span class="fc" id="L34">    public record Result(Optional&lt;Verified&gt; verified, String reason, long work) {}</span>
+
+    public record Evaluation(Optional&lt;List&lt;Coefficient&gt;&gt; values, String reason, long work) {
+<span class="fc" id="L37">        public Evaluation {</span>
+<span class="fc" id="L38">            values = values.map(List::copyOf);</span>
+<span class="fc" id="L39">        }</span>
+    }
+
+    /** Immutable proof-issued plan. Execution requires the common denominator value to be a unit. */
+    public static final class Verified {
+        private final RationalDenominatorPlan certificate;
+
+<span class="fc" id="L46">        private Verified(RationalDenominatorPlan certificate) {</span>
+<span class="fc" id="L47">            this.certificate = certificate;</span>
+<span class="fc" id="L48">        }</span>
+
+<span class="fc" id="L50">        public RationalDenominatorPlan certificate() { return certificate; }</span>
+<span class="fc" id="L51">        public int originalInversions() { return 2; }</span>
+<span class="fc" id="L52">        public int plannedInversions() { return 1; }</span>
+        public long plannedSquares() {
+<span class="fc" id="L54">            return certificate.steps().stream().filter(Square.class::isInstance).count();</span>
+        }
+        public long plannedMultiplications() {
+<span class="fc" id="L57">            return certificate.steps().stream().filter(Multiply.class::isInstance).count();</span>
+        }
+    }
+
+    /** The quotient proposal and the independent final replay share one resource budget. */
+    public static Result search(Request source, IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L63">        Objects.requireNonNull(source, &quot;source&quot;);</span>
+<span class="fc" id="L64">        var work = new CertificateWork(limits, cancellation);</span>
+        try {
+<span class="fc" id="L66">            String invalid = checkSource(source, work);</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">            if (invalid != null) return failure(invalid, work);</span>
+<span class="fc" id="L68">            var proposal = RationalDenominatorReduction.discover(source.squareDenominator(),</span>
+<span class="fc" id="L69">                source.cubeDenominator(), source.modulus(), sink(source, work));</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">            if (proposal.isEmpty()) return failure(&quot;NO_COMMON_SQUARE_CUBE_DENOMINATOR&quot;, work);</span>
+<span class="fc" id="L71">            return complete(source, proposal.orElseThrow(), work);</span>
+<span class="fc" id="L72">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L73">            return failure(stop.getMessage(), work);</span>
+        }
+    }
+
+    /**
+     * Infers a modulus from integer coefficient residuals using the existing
+     * bounded inference algorithm, then checks the complete execution plan.
+     * Consumers must guard that their runtime modulus equals the modulus in
+     * the returned certificate. Inference and replay share the same budget.
+     */
+    public static Result inferAndSearch(List&lt;Coefficient&gt; squareDenominator, List&lt;Coefficient&gt; cubeDenominator,
+            IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L85">        Objects.requireNonNull(squareDenominator, &quot;squareDenominator&quot;);</span>
+<span class="fc" id="L86">        Objects.requireNonNull(cubeDenominator, &quot;cubeDenominator&quot;);</span>
+<span class="fc" id="L87">        var work = new CertificateWork(limits, cancellation);</span>
+        try {
+<span class="fc" id="L89">            work.cells(sourceCells(squareDenominator.size(), cubeDenominator.size()));</span>
+<span class="fc" id="L90">            var square = List.copyOf(squareDenominator);</span>
+<span class="fc" id="L91">            var cube = List.copyOf(cubeDenominator);</span>
+<span class="fc" id="L92">            checkCoefficients(square, work);</span>
+<span class="fc" id="L93">            checkCoefficients(cube, work);</span>
+<span class="fc" id="L94">            var proposal = RationalDenominatorReduction.inferModulus(square, cube, sink(1, work));</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">            if (proposal.isEmpty()) return failure(&quot;NO_MODULUS_PROPOSAL&quot;, work);</span>
+<span class="fc" id="L96">            var guarded = proposal.orElseThrow();</span>
+<span class="fc" id="L97">            var source = new Request(square, cube, guarded.modulus());</span>
+<span class="fc" id="L98">            return complete(source, guarded.plan(), work);</span>
+<span class="fc" id="L99">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L100">            return failure(stop.getMessage(), work);</span>
+        }
+    }
+
+    private static Result complete(Request source, RationalDenominatorReduction.Plan commonBase,
+            CertificateWork work) {
+<span class="fc" id="L106">        work.cells(sourceCells(source) + 11 + 2L * commonBase.denominator().size());</span>
+<span class="fc" id="L107">        work.charge(5);</span>
+<span class="fc" id="L108">        var plan = new RationalDenominatorPlan(source, commonBase,</span>
+<span class="fc" id="L109">            List.of(new Invert(0), new Square(1), new Multiply(1, 2)), List.of(2, 3));</span>
+<span class="fc" id="L110">        return verify(source, plan, work);</span>
+    }
+
+    /**
+     * Checks the exact source binding, expands the proposed square and cube,
+     * and independently replays the schedule as integer exponents of H(x).
+     * No quotient search runs during verification.
+     */
+    public static Result verify(Request expected, RationalDenominatorPlan plan,
+            IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L120">        Objects.requireNonNull(expected, &quot;expected&quot;);</span>
+<span class="fc" id="L121">        Objects.requireNonNull(plan, &quot;plan&quot;);</span>
+<span class="fc" id="L122">        var work = new CertificateWork(limits, cancellation);</span>
+        try {
+<span class="fc" id="L124">            return verify(expected, plan, work);</span>
+<span class="fc" id="L125">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L126">            return failure(stop.getMessage(), work);</span>
+        }
+    }
+
+    private static Result verify(Request expected, RationalDenominatorPlan plan, CertificateWork work) {
+<span class="fc" id="L131">        String invalid = checkSource(expected, work);</span>
+<span class="pc bpc" id="L132" title="1 of 2 branches missed.">        if (invalid != null) return failure(invalid, work);</span>
+        // The issued proof retains plan.source(), which may be a distinct, equal request.
+        // Check its numeric types before equality can conceal an extensible BigInteger.
+<span class="fc bfc" id="L135" title="All 2 branches covered.">        if (plan.source() != expected) {</span>
+<span class="fc" id="L136">            invalid = checkSource(plan.source(), work);</span>
+<span class="pc bpc" id="L137" title="1 of 2 branches missed.">            if (invalid != null) return failure(invalid, work);</span>
+        }
+<span class="fc" id="L139">        work.cells(sourceCells(expected) + 3L * plan.steps().size() + plan.outputs().size()</span>
+<span class="fc" id="L140">            + 2L * plan.commonBase().denominator().size());</span>
+<span class="fc" id="L141">        work.charge(1L + expected.squareDenominator().size() + expected.cubeDenominator().size());</span>
+<span class="fc bfc" id="L142" title="All 2 branches covered.">        if (!expected.equals(plan.source())) return failure(&quot;SOURCE_MISMATCH&quot;, work);</span>
+<span class="fc" id="L143">        checkCoefficients(plan.commonBase().denominator(), work);</span>
+<span class="fc bfc" id="L144" title="All 2 branches covered.">        if (!RationalDenominatorReduction.verify(expected.squareDenominator(), expected.cubeDenominator(),</span>
+<span class="fc" id="L145">                expected.modulus(), plan.commonBase(), sink(expected, work))) {</span>
+<span class="fc" id="L146">            return failure(&quot;INVALID_COMMON_DENOMINATOR&quot;, work);</span>
+        }
+<span class="fc bfc" id="L148" title="All 2 branches covered.">        if (!validSchedule(plan, work)) return failure(&quot;INVALID_DENOMINATOR_SCHEDULE&quot;, work);</span>
+<span class="fc" id="L149">        work.charge(0);</span>
+<span class="fc" id="L150">        return new Result(Optional.of(new Verified(plan)), &quot;VERIFIED_COMMON_DENOMINATOR&quot;, work.used());</span>
+    }
+
+    private static boolean validSchedule(RationalDenominatorPlan plan, CertificateWork work) {
+<span class="pc bpc" id="L154" title="1 of 2 branches missed.">        if (plan.outputs().size() != 2) return false;</span>
+<span class="fc" id="L155">        var powers = new long[plan.steps().size() + 1];</span>
+<span class="fc" id="L156">        powers[0] = 1;</span>
+<span class="fc" id="L157">        int inversions = 0;</span>
+<span class="fc bfc" id="L158" title="All 2 branches covered.">        for (int i = 0; i &lt; plan.steps().size(); i++) {</span>
+<span class="fc" id="L159">            work.charge(1);</span>
+<span class="fc" id="L160">            var step = plan.steps().get(i);</span>
+            try {
+<span class="fc bfc" id="L162" title="All 2 branches covered.">                if (step instanceof Invert invert) {</span>
+<span class="pc bpc" id="L163" title="2 of 4 branches missed.">                    if (!slot(invert.operand(), i + 1) || ++inversions &gt; 1) return false;</span>
+<span class="fc" id="L164">                    powers[i + 1] = Math.negateExact(powers[invert.operand()]);</span>
+<span class="fc bfc" id="L165" title="All 2 branches covered.">                } else if (step instanceof Square square) {</span>
+<span class="pc bpc" id="L166" title="1 of 2 branches missed.">                    if (!slot(square.operand(), i + 1)) return false;</span>
+<span class="fc" id="L167">                    powers[i + 1] = Math.multiplyExact(2, powers[square.operand()]);</span>
+<span class="pc bpc" id="L168" title="1 of 2 branches missed.">                } else if (step instanceof Multiply multiply) {</span>
+<span class="pc bpc" id="L169" title="2 of 4 branches missed.">                    if (!slot(multiply.left(), i + 1) || !slot(multiply.right(), i + 1)) return false;</span>
+<span class="fc" id="L170">                    powers[i + 1] = Math.addExact(powers[multiply.left()], powers[multiply.right()]);</span>
+                }
+<span class="fc" id="L172">            } catch (ArithmeticException overflow) {</span>
+<span class="fc" id="L173">                throw new CertificateWork.Stop(&quot;SCHEDULE_EXPONENT_LIMIT&quot;);</span>
+<span class="fc" id="L174">            }</span>
+        }
+<span class="fc" id="L176">        work.charge(2);</span>
+<span class="fc" id="L177">        int squareOutput = plan.outputs().get(0), cubeOutput = plan.outputs().get(1);</span>
+<span class="pc bpc" id="L178" title="4 of 10 branches missed.">        return inversions == 1 &amp;&amp; slot(squareOutput, powers.length) &amp;&amp; slot(cubeOutput, powers.length)</span>
+            &amp;&amp; powers[squareOutput] == -2 &amp;&amp; powers[cubeOutput] == -3;
+    }
+
+    /**
+     * Evaluates H by Horner, then executes the exact checked slot program.
+     * The two returned values are the original denominators' reciprocals.
+     * A composite modulus is supported whenever H(x) is a unit. A non-unit
+     * yields NON_UNIT_COMMON_DENOMINATOR and no partial outputs.
+     */
+    public static Evaluation evaluate(Verified verified, Coefficient point,
+            IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L190">        Objects.requireNonNull(verified, &quot;verified&quot;);</span>
+<span class="fc" id="L191">        Objects.requireNonNull(point, &quot;point&quot;);</span>
+<span class="fc" id="L192">        var work = new CertificateWork(limits, cancellation);</span>
+        try {
+<span class="fc" id="L194">            var plan = verified.certificate();</span>
+<span class="fc" id="L195">            var source = plan.source();</span>
+<span class="fc" id="L196">            work.cells(sourceCells(source) + 4L * plan.steps().size()</span>
+<span class="fc" id="L197">                + 2L * plan.commonBase().denominator().size() + 8);</span>
+<span class="fc" id="L198">            checkScalar(point.real(), work);</span>
+<span class="fc" id="L199">            checkScalar(point.imaginary(), work);</span>
+<span class="fc" id="L200">            var domain = new QuadraticResidueDomain(source.modulus());</span>
+<span class="fc" id="L201">            var x = domain.canonical(point);</span>
+<span class="fc" id="L202">            var coefficients = plan.commonBase().denominator();</span>
+<span class="fc" id="L203">            Coefficient value = coefficients.getLast();</span>
+<span class="fc bfc" id="L204" title="All 2 branches covered.">            for (int i = coefficients.size() - 2; i &gt;= 0; i--) {</span>
+<span class="fc" id="L205">                work.charge(operationWork(source));</span>
+<span class="fc" id="L206">                value = domain.add(domain.multiply(value, x), coefficients.get(i));</span>
+            }
+<span class="fc" id="L208">            var values = new ArrayList&lt;Coefficient&gt;(plan.steps().size() + 1);</span>
+<span class="fc" id="L209">            values.add(value);</span>
+<span class="fc bfc" id="L210" title="All 2 branches covered.">            for (var step : plan.steps()) {</span>
+<span class="fc" id="L211">                work.charge(operationWork(source));</span>
+<span class="fc bfc" id="L212" title="All 2 branches covered.">                if (step instanceof Invert invert) {</span>
+<span class="fc" id="L213">                    value = inverse(values.get(invert.operand()), source, domain, work);</span>
+<span class="fc bfc" id="L214" title="All 2 branches covered.">                } else if (step instanceof Square square) {</span>
+<span class="fc" id="L215">                    Coefficient operand = values.get(square.operand());</span>
+<span class="fc" id="L216">                    value = domain.multiply(operand, operand);</span>
+<span class="pc bpc" id="L217" title="1 of 2 branches missed.">                } else if (step instanceof Multiply multiply) {</span>
+<span class="fc" id="L218">                    value = domain.multiply(values.get(multiply.left()), values.get(multiply.right()));</span>
+                }
+<span class="fc" id="L220">                values.add(value);</span>
+<span class="fc" id="L221">            }</span>
+<span class="fc" id="L222">            var outputs = List.of(values.get(plan.outputs().get(0)), values.get(plan.outputs().get(1)));</span>
+<span class="fc" id="L223">            work.charge(2);</span>
+<span class="fc" id="L224">            return new Evaluation(Optional.of(outputs), &quot;VERIFIED&quot;, work.used());</span>
+<span class="fc" id="L225">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L226">            return new Evaluation(Optional.empty(), stop.getMessage(), work.used());</span>
+<span class="fc" id="L227">        } catch (ArithmeticException nonUnit) {</span>
+<span class="fc" id="L228">            return new Evaluation(Optional.empty(), &quot;NON_UNIT_COMMON_DENOMINATOR&quot;, work.used());</span>
+        }
+    }
+
+    private static Coefficient inverse(Coefficient value, Request source, QuadraticResidueDomain domain,
+            CertificateWork work) {
+<span class="fc" id="L234">        work.charge(operationWork(source) * source.modulus().bitLength());</span>
+<span class="fc" id="L235">        BigInteger norm = value.real().multiply(value.real()).add(value.imaginary().multiply(value.imaginary()))</span>
+<span class="fc" id="L236">            .mod(source.modulus());</span>
+<span class="fc" id="L237">        BigInteger inverseNorm = norm.modInverse(source.modulus());</span>
+<span class="fc" id="L238">        return domain.canonical(new Coefficient(value.real().multiply(inverseNorm),</span>
+<span class="fc" id="L239">            value.imaginary().negate().multiply(inverseNorm)));</span>
+    }
+
+<span class="pc bpc" id="L242" title="2 of 4 branches missed.">    private static boolean slot(int index, int size) { return index &gt;= 0 &amp;&amp; index &lt; size; }</span>
+
+    private static String checkSource(Request source, CertificateWork work) {
+<span class="fc" id="L245">        work.cells(sourceCells(source));</span>
+<span class="fc" id="L246">        checkScalar(source.modulus(), work);</span>
+<span class="fc bfc" id="L247" title="All 2 branches covered.">        if (source.modulus().compareTo(BigInteger.ONE) &lt;= 0) return &quot;INVALID_MODULUS&quot;;</span>
+        // A residue product and its two-component sum must fit the shared arithmetic bit limit.
+<span class="pc bpc" id="L249" title="1 of 2 branches missed.">        if (2L * source.modulus().bitLength() + 2 &gt; IterationLimits.MAX_RUNTIME_BITS) {</span>
+<span class="nc" id="L250">            throw new CertificateWork.Stop(&quot;RUNTIME_BIT_LIMIT&quot;);</span>
+        }
+<span class="fc" id="L252">        checkCoefficients(source.squareDenominator(), work);</span>
+<span class="fc" id="L253">        checkCoefficients(source.cubeDenominator(), work);</span>
+<span class="fc" id="L254">        return null;</span>
+    }
+
+    private static void checkCoefficients(List&lt;Coefficient&gt; coefficients, CertificateWork work) {
+<span class="fc bfc" id="L258" title="All 2 branches covered.">        for (Coefficient coefficient : coefficients) {</span>
+<span class="fc" id="L259">            checkScalar(coefficient.real(), work);</span>
+<span class="fc" id="L260">            checkScalar(coefficient.imaginary(), work);</span>
+<span class="fc" id="L261">        }</span>
+<span class="fc" id="L262">    }</span>
+
+    private static void checkScalar(BigInteger value, CertificateWork work) {
+<span class="fc" id="L265">        work.charge(1);</span>
+        // A subclass can override canonicalization or change its apparent value after replay.
+        // Reject it before even the virtual abs()/bitLength() calls in the resource check.
+<span class="fc bfc" id="L268" title="All 2 branches covered.">        if (value.getClass() != BigInteger.class) throw new CertificateWork.Stop(&quot;UNSUPPORTED_INTEGER_TYPE&quot;);</span>
+<span class="fc" id="L269">        work.check(value);</span>
+<span class="fc" id="L270">    }</span>
+
+    private static long sourceCells(Request source) {
+<span class="fc" id="L273">        return sourceCells(source.squareDenominator().size(), source.cubeDenominator().size());</span>
+    }
+
+    private static long sourceCells(int squareCount, int cubeCount) {
+        // Source and canonical arrays, monic division, square/cube replay, and local scalar temporaries.
+<span class="fc" id="L278">        return 9L * (squareCount + (long) cubeCount) + 24;</span>
+    }
+
+    private static long operationWork(Request source) {
+<span class="fc" id="L282">        long words = 1L + source.modulus().bitLength() / Long.SIZE;</span>
+<span class="fc" id="L283">        return 1 + 8 * words * words;</span>
+    }
+
+    private static PolynomialWorkSink sink(Request source, CertificateWork work) {
+<span class="fc" id="L287">        return sink(operationWork(source), work);</span>
+    }
+
+    private static PolynomialWorkSink sink(long cost, CertificateWork work) {
+<span class="fc" id="L291">        return new PolynomialWorkSink() {</span>
+            @Override
+            public void consume(String stage, long units) {
+<span class="fc" id="L294">                work.charge(Math.multiplyExact(cost, units));</span>
+<span class="fc" id="L295">            }</span>
+
+            @Override
+            public void checkpoint(String stage) {
+<span class="fc" id="L299">                work.charge(0);</span>
+<span class="fc" id="L300">            }</span>
+        };
+    }
+
+    private static Result failure(String reason, CertificateWork work) {
+<span class="fc" id="L305">        return new Result(Optional.empty(), reason, work.used());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -24,8 +24,8 @@ public record FixedPowerPlan(BigInteger exponent,List&lt;Multiplication&gt; mult
 <span class="fc" id="L24">        multiplications=List.copyOf(bounded);</span>
 <span class="fc" id="L25">    }</span>
     public static void boundedExponent(BigInteger exponent) {
-<span class="pc bpc" id="L27" title="4 of 8 branches missed.">        if(exponent==null || exponent.getClass()!=BigInteger.class || exponent.signum()&lt;0 || exponent.bitLength()&gt;MAX_EXPONENT_BITS)</span>
-<span class="nc" id="L28">            throw new IllegalArgumentException(&quot;POWER_EXPONENT_LIMIT&quot;);</span>
+<span class="pc bpc" id="L27" title="3 of 8 branches missed.">        if(exponent==null || exponent.getClass()!=BigInteger.class || exponent.signum()&lt;0 || exponent.bitLength()&gt;MAX_EXPONENT_BITS)</span>
+<span class="fc" id="L28">            throw new IllegalArgumentException(&quot;POWER_EXPONENT_LIMIT&quot;);</span>
 <span class="fc" id="L29">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

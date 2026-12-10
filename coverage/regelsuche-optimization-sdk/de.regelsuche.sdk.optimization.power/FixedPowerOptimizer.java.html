@@ -7,14 +7,47 @@ import java.util.*;
 /** Bounded addition-chain synthesis for fixed exponents. Search proposes a schedule without assuming an algebra. */
 <span class="fc" id="L8">public final class FixedPowerOptimizer {</span>
 <span class="fc" id="L9">    public record SearchResult(Optional&lt;FixedPowerPlan&gt; plan,String reason,long work) { }</span>
+<span class="fc" id="L10">    public record CandidateCost(int width, int multiplications, int squares, int liveSlots, BigInteger score) { }</span>
+    public record SelectionResult(Optional&lt;FixedPowerPlan&gt; plan, Optional&lt;CandidateCost&gt; selectedCost,
+            List&lt;CandidateCost&gt; candidates, boolean complete, String reason, long work) {
+<span class="fc" id="L13">        public SelectionResult { candidates = List.copyOf(candidates); }</span>
+<span class="fc" id="L14">        public int selectedWidth() { return selectedCost.map(CandidateCost::width).orElse(0); }</span>
+    }
+
+    /** A thin facade over the checked core portfolio. Binary is compared first and wins
+     * ties. maximumCandidates caps the requested widths. A returned partial winner is
+     * fully checked, but complete is false and reason preserves the stopping condition.
+     */
+    public SelectionResult searchBest(BigInteger exponent, int maximumWindowWidth, FixedPowerCostModel costs,
+            boolean totalAssociativeMultiplicationWithIdentity, OptimizationBudget budget,
+            CancellationToken cancellation) {
+<span class="pc bpc" id="L24" title="2 of 4 branches missed.">        if (maximumWindowWidth &lt; 1 || maximumWindowWidth &gt; 6) {</span>
+<span class="nc" id="L25">            throw new IllegalArgumentException(&quot;window width must be 1..6&quot;);</span>
+        }
+<span class="fc" id="L27">        int count = Math.min(maximumWindowWidth, budget.maximumCandidates());</span>
+<span class="fc" id="L28">        var result = new de.regelsuche.math.algorithms.power.FixedPowerOptimizer().searchBest(exponent, count,</span>
+<span class="fc" id="L29">                Objects.requireNonNull(costs).core(), totalAssociativeMultiplicationWithIdentity,</span>
+<span class="fc" id="L30">                SharedPowerSdk.limits(budget), cancellation::isCancelled);</span>
+<span class="fc bfc" id="L31" title="All 4 branches covered.">        boolean candidateLimit = result.complete() &amp;&amp; count &lt; maximumWindowWidth;</span>
+<span class="fc" id="L32">        return new SelectionResult(result.plan().map(FixedPowerPlan::fromCore),</span>
+<span class="fc" id="L33">                result.selectedCost().map(FixedPowerOptimizer::fromCore),</span>
+<span class="fc" id="L34">                result.candidates().stream().map(FixedPowerOptimizer::fromCore).toList(),</span>
+<span class="fc bfc" id="L35" title="All 6 branches covered.">                result.complete() &amp;&amp; !candidateLimit, candidateLimit ? &quot;CANDIDATE_LIMIT&quot; : result.reason(),</span>
+<span class="fc" id="L36">                result.work());</span>
+    }
+
+    private static CandidateCost fromCore(de.regelsuche.math.algorithms.power.FixedPowerOptimizer.CandidateCost cost) {
+<span class="fc" id="L40">        return new CandidateCost(cost.width(), cost.multiplications(), cost.squares(), cost.liveSlots(), cost.score());</span>
+    }
+
     public SearchResult search(BigInteger exponent, OptimizationBudget budget, CancellationToken cancellation) {
-<span class="fc" id="L11">        return searchWindowed(exponent, 1, budget, cancellation);</span>
+<span class="fc" id="L44">        return searchWindowed(exponent, 1, budget, cancellation);</span>
     }
 
     public SearchResult searchWindowed(BigInteger exponent, int width, OptimizationBudget budget, CancellationToken cancellation) {
-<span class="fc" id="L15">        var result = new de.regelsuche.math.algorithms.power.FixedPowerOptimizer().searchWindowed(exponent, width,</span>
-<span class="fc" id="L16">                SharedPowerSdk.limits(budget), cancellation::isCancelled);</span>
-<span class="fc" id="L17">        return new SearchResult(result.plan().map(FixedPowerPlan::fromCore), result.reason(), result.work());</span>
+<span class="fc" id="L48">        var result = new de.regelsuche.math.algorithms.power.FixedPowerOptimizer().searchWindowed(exponent, width,</span>
+<span class="fc" id="L49">                SharedPowerSdk.limits(budget), cancellation::isCancelled);</span>
+<span class="fc" id="L50">        return new SearchResult(result.plan().map(FixedPowerPlan::fromCore), result.reason(), result.work());</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
