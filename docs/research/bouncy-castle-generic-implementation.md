@@ -30,6 +30,7 @@ Freigaben aus.
 | Skalare Akkumulatoren | Bedingter Plan erhält die Update-Reihenfolge je Ausgabekoordinate | Separate API mit explizitem Aufrufervertrag für stabile Eingaben und exklusive Ausgaben. Die gewöhnliche API verweigert ohne diesen Vertrag; aktuelle ML-KEM/ML-DSA-Methoden dienen als Quellfixtures. |
 | Modulare Quadrate | Vorhandene Ganzzahl-/Feldpläne mit präziser Beobachtung | Vier aktuelle SWU-Regionen werden durch den normalen Scanner erzeugt. Unterklassen, ungültige Werte und ursprüngliche Ausnahmen behalten den Originalpfad. |
 | Gemeinsame rationale Nenner | Der registrierte Programmzugang entdeckt `H²`/`H³` aus benannten ursprünglichen Mehrfachausgaben; Einheiten und ein gegebenenfalls inferierter Modulus bleiben explizite Pflichten | Der neue allgemeine Quelladapter belegt direkte `BigInteger.mod(p)`-Arithmetik. Der ältere BC-Adapter bleibt gesondert an Namen und vier Quellenhashes gebunden. |
+| Barrett-Restbildung | Implementierter Kernbeleg für zwei Korrekturen und SDK-Projektion aus dem tatsächlichen Argumentbereich | Der neue Quelladapter bindet einen geschlossenen Java-Helfer an diesen Beleg. Erster fokussierter Gate bestanden; gemeinsamer SDK-Pin und native Qualifikation stehen noch aus. |
 | BLS-Fenster, Nenner, Normwurzel | Vorhandene mathematische Such- und Prüfbausteine sowie neuer geordneter Spurbeleg | Aktuelle, gesondert prüfbare BC-Patches und vollständige Consumer-Messungen. Die generische Verknüpfung des Java-Montgomery-Limb-Codes mit den Feldgesetzen bleibt offen. |
 | Projektiver BLS-Transport | Vorhandene projektive Rechenpläne | Konkreter aktueller Kandidat implementiert, getestet und wegen höherer Allokation nicht ausgewählt. |
 
@@ -51,7 +52,16 @@ wirklichen Koeffizientenzellen und verlangen für den gemeinsamen Nenner
 `gcd(real² + imaginary², p) = 1`; bloßes Nichtnullsein genügt nicht.
 Andere nicht invertierbare, ungültige oder nicht kanonische Eingaben behalten
 den ursprünglichen Block. Dieser neue Pfad ist hinsichtlich Laufzeit noch
-unbewertet. Seine generische Barrett-Erweiterung wird entwickelt; der
+unbewertet.
+
+Die [Barrett-Erweiterung](barrett-source-projection.md) ist im mathematischen
+Kern und SDK implementiert. Sie belegt für `p > 1`, den tatsächlichen Kehrwert
+`floor(2^(2 bitLength(p))/p)` und einen hergeleiteten Argumentbereich
+`0 <= x < 2p²` die Äquivalenz der zwei Korrekturen zu `mod(p)`. Der neue
+Sandbox-Adapter prüft die tatsächlichen JDK-Bindungen und beide `>=`-Tests;
+Laufzeitguards binden die exakten Metadaten. Freie Eingaben erhalten keine
+unterstellten Grenzen. Der erste fokussierte Quelladapter-Gate ist bestanden,
+der gemeinsame SDK-Pin und die native Qualifikation stehen noch aus. Der
 allgemeine Montgomery-/Limb-Quellbeweis bleibt offen. Historische BC-Messungen
 qualifizieren keinen dieser neuen Quellpfade.
 
@@ -234,6 +244,14 @@ einen eigenen Produktionsfix und Testnachtrag: eine bereits anfänglich zu
 große Quelle wird weiter abgewiesen; erst eine später begrenzte Zusatzsuche
 darf vorhandene Vorschläge unvollständig zurückgeben. Die Integration dieses
 Dokuments führte keinen neuen Reactor-Build aus.
+
+Für die Barrett-Erweiterung bestehen getrennt zehn Kern-/SDK-Tests und der
+erste Sandbox-Quelladapter-Gate mit zwölf Tests. Die umbenannten Quellen
+decken die Moduli 43, 45 und 59, manipulierte Metadaten und Korrekturen,
+offene Argumentbereiche und eine bei Apply veränderte Abhängigkeitsquelle ab.
+Diese Einzelbelege ersetzen weder einen neuen gemeinsamen SDK-Build noch
+die ausstehende native Qualifikation des neuen Pins und belegen keinen
+Laufzeitvorteil.
 
 ## Integration
 

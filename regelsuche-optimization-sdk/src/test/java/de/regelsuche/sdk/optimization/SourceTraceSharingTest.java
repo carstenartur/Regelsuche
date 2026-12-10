@@ -2,6 +2,7 @@ package de.regelsuche.sdk.optimization;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import de.regelsuche.ast.Expr;
 import de.regelsuche.ast.VariableExpr;
@@ -61,6 +62,21 @@ class SourceTraceSharingTest {
 
         assertInstanceOf(VerificationResult.Unsupported.class,
             optimizer.verify(request(plan, missingSum), plan, CancellationToken.NONE));
+    }
+
+    @Test void pendingParentsCannotGrowAnExpandedTraceBeyondTheOccurrenceLimit() {
+        assertEquals(JointComputationPlan.MAX_NODES, SourceEvaluationTrace.fromPlan(repeatedUnary(100, 100)).occurrences().size());
+        var oversized = repeatedUnary(120, 84);
+        // The resolver memoizes the shared DAG; the trace must still bound all actual occurrences.
+        assertThrows(IllegalArgumentException.class, () -> SourceEvaluationTrace.fromPlan(oversized));
+        assertThrows(IllegalArgumentException.class, () -> SourceEvaluationTrace.fromPlan(oversized, ignored -> { }));
+    }
+    private static JointComputationPlan repeatedUnary(int depth, int outputs) {
+        Expr value = new VariableExpr("x");
+        for (int i = 0; i < depth; i++) value = JavaExpressions.operation(NumericKind.INT, NumericOperation.NEGATE, value);
+        var bindings = new java.util.ArrayList<Output>();
+        for (int i = 0; i < outputs; i++) bindings.add(new Output("out" + i, NumericKind.INT.type(), value));
+        return plan(bindings);
     }
 
     private static JointComputationPlan plan(List<Output> outputs) {

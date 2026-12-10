@@ -46,6 +46,15 @@ dieselbe Deadline; bereits geleistete Arbeit wird vor einer Abbruchprüfung
 abgebucht. Die Frontiergrenze ist von den höchstens 512 temporären Zellen der
 begrenzten Potenzsuche getrennt. Das ist keine zusätzliche unbeschränkte Suche.
 
+Auch der allgemeine Transport eines Ergebnisplans kann dasselbe Arbeitskonto
+verwenden: `JointComputationPlan.searchExpression(charge)` belastet die bestehende
+Resolution und vor dem Aufbau die Ausgabehülle. `SourceEvaluationTrace.fromPlan`
+akzeptiert denselben Callback für Resolution und jeden Vorkommensbesuch. Ein
+gehaltener DAG kann mehr ausgeführte Vorkommen als verschiedene Knoten haben;
+deshalb prüft die Trace-Sammlung die Grenze auch unmittelbar vor jedem Einfügen.
+Die Regression akzeptiert genau 10.000 Operationen und weist 10.080 Vorkommen
+eines gemeinsam genutzten unären DAG ab. Stopps aus dem Callback bleiben sichtbar.
+
 ## Reproduktion und Grenze
 
 Die Tests benutzen `optimize`, `verify`, `reverify` und den normalen vorbereiteten

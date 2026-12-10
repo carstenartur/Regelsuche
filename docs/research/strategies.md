@@ -21,7 +21,8 @@ Die [Bouncy-Castle-Gesamtübersicht vom 10. Dezember 2026](bouncy-castle-generic
 verbindet die neuen generischen Kern-/SDK-Pläne und registrierten Zugänge mit
 ihren Java-Quelladaptern, vollständigen Consumer-Messungen und den abgelehnten
 Kandidaten. Sie trennt umgesetzte Fähigkeiten, bedingte Freigaben, den älteren
-BC-/Hash-gebundenen Nennerpfad und verbleibende Barrett-/Montgomery-Quellbeweise.
+BC-/Hash-gebundenen Nennerpfad, den neu belegten Barrett-Pfad und den weiterhin
+offenen Montgomery-/Limb-Quellbeweis.
 
 ## Allgemeine Discovery für geordnete Programmpläne
 
@@ -1183,6 +1184,16 @@ Eine optionale Sitzung kann primitive Pfade bei bijektiver Variablenumbenennung 
 - [`BinaryFieldComputationTest.java`](../../regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/BinaryFieldComputationTest.java#L18) <!-- strategy-code: regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/BinaryFieldComputationTest.java | class BinaryFieldComputationTest { -->
 - [`BinaryFieldPackingComputationTest.java`](../../regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/BinaryFieldPackingComputationTest.java#L15) <!-- strategy-code: regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/BinaryFieldPackingComputationTest.java | class BinaryFieldPackingComputationTest { -->
 
+### Budget und Vorkommensgrenze beim Rechenplantransport
+
+- **Hypothese.** Der vorhandene DAG-Resolver und die Trace-Sammlung können dasselbe Arbeitskonto wie die Suche verwenden, ohne einen zweiten Transport oder eine neue Ressourcenannahme einzuführen.
+- **Umsetzungsstand.** Die öffentlichen Transport- und synthetischen Trace-Einstiege akzeptieren einen gemeinsamen Callback. Die Trace-Grenze wird zusätzlich direkt vor dem Einfügen geprüft. [Vertrag](computation-binary-fields.md)
+- **Befund.** Die Regressionen halten unveränderte Ergebnisse und Arbeitszahlen fest, stoppen vor dem Aufbau einer unbezahlten Ausgabehülle und trennen genau 10.000 erlaubte Operationen von 10.080 Vorkommen eines gemeinsamen DAG.
+- **Folgerung.** Ein neuer Consumer kann Transport, Suche und Replay aus demselben begrenzten Konto bezahlen. DAG-Memoisierung allein begrenzt keine expandierte Auswertungsspur.
+
+- [`JointComputationPlanTest.java`](../../regelsuche-search/src/test/java/de/regelsuche/search/program/JointComputationPlanTest.java#L10) <!-- strategy-code: regelsuche-search/src/test/java/de/regelsuche/search/program/JointComputationPlanTest.java | class JointComputationPlanTest { -->
+- [`SourceTraceSharingTest.java`](../../regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/SourceTraceSharingTest.java#L17) <!-- strategy-code: regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/SourceTraceSharingTest.java | class SourceTraceSharingTest { -->
+
 ### Berechnete Produkte in bis zu acht Byte-Lanes
 
 - **Hypothese.** Ein gemeinsamer Skalar kann acht unabhängige Feldelemente in einem `long` multiplizieren, wenn die Auswahlmasken und alle Zwischenwerte laneübergreifende Überträge ausschließen.
@@ -1523,6 +1534,18 @@ Beim lokalen Abschluss mit neutralen Elementen erhält Revision 2 die ursprüngl
 - [`FiniteSearchKnowledgeComparison.java`](../../regelsuche-experiments/src/main/java/de/regelsuche/benchmark/FiniteSearchKnowledgeComparison.java#L19) <!-- strategy-code: regelsuche-experiments/src/main/java/de/regelsuche/benchmark/FiniteSearchKnowledgeComparison.java | public final class FiniteSearchKnowledgeComparison { -->
 - [`FiniteFactorKnowledgeTest.java`](../../regelsuche-search/src/test/java/de/regelsuche/search/reachability/FiniteFactorKnowledgeTest.java#L8) <!-- strategy-code: regelsuche-search/src/test/java/de/regelsuche/search/reachability/FiniteFactorKnowledgeTest.java | class FiniteFactorKnowledgeTest { -->
 - [`ReversibleFactorFragment.java`](../../regelsuche-search/src/main/java/de/regelsuche/search/reachability/ReversibleFactorFragment.java#L16) <!-- strategy-code: regelsuche-search/src/main/java/de/regelsuche/search/reachability/ReversibleFactorFragment.java | final class ReversibleFactorFragment { -->
+
+## Barrett-Reduktion mit aus dem Argument hergeleiteten Grenzen
+
+- **Hypothese.** Ein geprüfter Quotientenfehler kann einen quellgebundenen Barrett-Helfer als exakte `mod(p)`-Operation darstellen, ohne freie Eingabebereiche oder eine Primzahleigenschaft anzunehmen.
+- **Umsetzungsstand.** Der Kern prüft tatsächliche Parameter und das vollständige Intervall; das SDK leitet dieses aus einem typisierten Originalargument ab. Freie Symbole bleiben unbeschränkt. Beide Phasen verwenden ein gemeinsames Arbeits- und Zeitkonto.
+- **Befund.** Die [unabhängigen Divisionsfamilien](barrett-source-projection.md) enthalten sämtliche Moduli 2 bis 97, große gerade und zusammengesetzte Moduli, exakte Vielfache, erforderliche zweite Korrekturen und manipulierte Metadaten. Unbekannte, negative und zu große Bereiche sowie Ressourcenstopps bleiben ohne Beleg.
+- **Folgerung.** Ein Java-Quelladapter kann den Satz nach geschlossener Bindungs-, Kontrollfluss- und Effektprüfung verwenden. Der Satz allein qualifiziert keine Bibliothek und enthält keine Laufzeitmessung. Montgomery benötigt weiterhin einen eigenen Quellenbeleg.
+
+- [`BarrettReduction.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/modular/BarrettReduction.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/modular/BarrettReduction.java | public final class BarrettReduction { -->
+- [`BarrettReductionSdk.java`](../../regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/modular/BarrettReductionSdk.java#L23) <!-- strategy-code: regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/modular/BarrettReductionSdk.java | public final class BarrettReductionSdk { -->
+- [`BarrettReductionTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/modular/BarrettReductionTest.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/modular/BarrettReductionTest.java | class BarrettReductionTest { -->
+- [`BarrettReductionSdkTest.java`](../../regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/modular/BarrettReductionSdkTest.java#L21) <!-- strategy-code: regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/modular/BarrettReductionSdkTest.java | class BarrettReductionSdkTest { -->
 
 ## Verschobene Montgomery-Reduktionen mit Wortgrenzen
 

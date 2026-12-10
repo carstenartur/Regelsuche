@@ -21,12 +21,14 @@
           <compileSourceRoots><compileSourceRoot>${project.build.sourceDirectory}</compileSourceRoot></compileSourceRoots>
           <outputDirectory>${project.build.directory}/strict-classes</outputDirectory>
           <testIncludes>
+            <testInclude>**/BarrettReductionSdk.java</testInclude>
             <testInclude>**/ScratchReuseSdk.java</testInclude>
             <testInclude>**/OrderedScalarReductionSdk.java</testInclude>
             <testInclude>**/power/*.java</testInclude>
             <testInclude>**/RationalDenominatorSdk.java</testInclude>
             <testInclude>**/TableXorReductionSdk.java</testInclude>
             <testInclude>**/BinaryField*.java</testInclude>
+            <testInclude>**/SourceEvaluationTrace.java</testInclude>
             <testInclude>**/PairedAllocationSdk.java</testInclude>
             <testInclude>**/EffectPreservingReuseSdk.java</testInclude>
             <testInclude>**/ByteSequenceSegmentsSdk.java</testInclude>
@@ -59,6 +61,7 @@
         <configuration>
           <outputDirectory>${project.build.directory}/strict-test-classes</outputDirectory>
           <testIncludes>
+            <testInclude>**/BarrettReductionSdkTest.java</testInclude>
             <testInclude>**/ScratchReuseSdkTest.java</testInclude>
             <testInclude>**/OrderedScalarReductionSdkTest.java</testInclude>
             <testInclude>**/power/*Test.java</testInclude>
@@ -66,6 +69,7 @@
             <testInclude>**/RationalDenominatorSdkTest.java</testInclude>
             <testInclude>**/TableXorPackingSdkTest.java</testInclude>
             <testInclude>**/BinaryField*Test.java</testInclude>
+            <testInclude>**/SourceTraceSharingTest.java</testInclude>
             <testInclude>**/PairedAllocationSdkTest.java</testInclude>
             <testInclude>**/EffectPreservingReuseSdkTest.java</testInclude>
             <testInclude>**/BilinearProgramSdkTest.java</testInclude>
