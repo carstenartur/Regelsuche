@@ -28,11 +28,22 @@
   <build><plugins><plugin>
     <groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId>
     <executions><execution>
+      <id>program-discovery-strict-main</id><phase>process-classes</phase>
+      <goals><goal>testCompile</goal></goals>
+      <configuration>
+        <compileSourceRoots><compileSourceRoot>${project.build.sourceDirectory}</compileSourceRoot></compileSourceRoots>
+        <outputDirectory>${project.build.directory}/strict-classes</outputDirectory>
+        <testIncludes><testInclude>**/ProgramPlanDomainProvider.java</testInclude></testIncludes>
+        <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs>
+        <failOnWarning>true</failOnWarning>
+      </configuration>
+    </execution><execution>
       <id>equation-discovery-strict-tests</id><phase>process-test-classes</phase>
       <goals><goal>testCompile</goal></goals>
       <configuration>
         <outputDirectory>${project.build.directory}/strict-test-classes</outputDirectory>
         <testIncludes>
+          <testInclude>**/ProgramPlan*Test.java</testInclude>
           <testInclude>**/PolynomialSequencePortfolioTest.java</testInclude>
           <testInclude>**/SequencePortfolioTest.java</testInclude>
           <testInclude>**/AdaptiveErbenchStudy*.java</testInclude>

@@ -3,7 +3,11 @@ package de.regelsuche.web;
 import static org.junit.jupiter.api.Assertions.*;
 import de.regelsuche.discovery.domain.DiscoveryDomain;
 import de.regelsuche.discovery.domain.DiscoveryDomain.*;
+import de.regelsuche.discovery.program.ProgramPlan;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.math.algorithms.planning.OrderedScalarReduction;
 import de.regelsuche.sdk.discovery.*;
+import java.math.BigInteger;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -56,6 +60,44 @@ class DiscoveryDomainWorkbenchTest {
         var loader = getClass().getClassLoader();
         assertSame(DiscoveryDomainWorkbench.forHost(loader, ""),
             DiscoveryDomainWorkbench.forHost(loader, "  "));
+    }
+
+    @Test void explicitlyEnabledProgramProviderConfirmsTheOrderedModelThroughWorkbench() throws Exception {
+        var service = DiscoveryDomainWorkbench.forHost(getClass().getClassLoader(), ProgramPlanDomainProvider.class.getName());
+        assertTrue(service.catalogJson().contains("\"domainId\":\"program-plan\""));
+        var source = new ProgramPlan.BinaryPowerLoop("public-state-machine", BigInteger.valueOf(511), true);
+        var evidence = new com.fasterxml.jackson.databind.ObjectMapper().readTree(service.run(programInput(source)));
+        assertEquals("CONFIRMED", evidence.path("outcome").asText());
+        assertFalse(evidence.path("selectedCandidateHash").isNull());
+        var certificate = new com.fasterxml.jackson.databind.ObjectMapper().readTree(evidence.path("certificate").path("rendered").asText());
+        assertEquals("MODEL_IDENTITY", certificate.path("admission").asText());
+        assertEquals("false", property(evidence, "javaRewriteAuthorized"));
+    }
+
+    @Test void workbenchNeverConfirmsAnAccumulatorWithOpenCallerObligations() throws Exception {
+        var service = DiscoveryDomainWorkbench.forHost(getClass().getClassLoader(), ProgramPlanDomainProvider.class.getName());
+        var source = new ProgramPlan.ArrayReduction("histogram-fold", OrderedScalarReduction.Scalar.INT32, 1,
+            List.of(OrderedScalarReduction.Axis.TERM, OrderedScalarReduction.Axis.BLOCK), 8, 24);
+        var evidence = new com.fasterxml.jackson.databind.ObjectMapper().readTree(service.run(programInput(source)));
+        assertEquals("INCONCLUSIVE", evidence.path("outcome").asText());
+        assertTrue(evidence.path("selectedCandidateHash").isNull());
+        assertTrue(evidence.path("certificate").isNull());
+        assertTrue(property(evidence, "analysis").contains("OPEN"));
+        assertEquals("false", property(evidence, "javaRewriteAuthorized"));
+        assertThrows(IllegalArgumentException.class, () -> DiscoveryDomainWorkbench.forHost(
+            getClass().getClassLoader(), "").run(programInput(source)), "HTTP input cannot enable this provider");
+    }
+
+    private static Map<String, Object> programInput(ProgramPlan.Region source) {
+        var program = new ProgramPlan(List.of(source), List.of(), ProgramPlan.Weights.structural(), new IterationLimits(200_000, 30_000, 10_000));
+        return Map.of("providerId", "regelsuche-program-plans", "domainId", "program-plan", "revision", "v1",
+            "campaignId", "program-workbench-test", "seed", ProgramPlanDomainProvider.inputCodec().encode(program), "budget", "small");
+    }
+
+    private static String property(com.fasterxml.jackson.databind.JsonNode evidence, String key) {
+        for (var entry : evidence.path("domainEvidence").path("properties"))
+            if (entry.path("key").asText().equals(key)) return entry.path("value").asText();
+        throw new AssertionError("Missing domain property: " + key);
     }
 
     @Test void runsOnlyHostSelectedDomainAndKeepsNegativeEvidence() {
