@@ -479,6 +479,16 @@ Code und Tests
 - [`ChirpFrequencySeeds.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ChirpFrequencySeeds.java#L7) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ChirpFrequencySeeds.java | final class ChirpFrequencySeeds { -->
 - [`HighFrequencySearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/HighFrequencySearch.java#L7) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/HighFrequencySearch.java | final class HighFrequencySearch { -->
 
+## Private Arbeitspuffer über aufeinanderfolgende Aufrufe wiederverwenden
+
+- **Hypothese.** Ein einmal angelegter, ausschließlich lokal verliehener Puffer kann wiederholte Blattallokationen ersetzen, wenn jede möglicherweise gelesene Zelle vor dem Lesen überschrieben wird oder über alle Aufrufe unverändert null bleibt.
+- **Umsetzungsstand.** `ScratchReuse` sucht die nötigen Nullsetzungen aus begrenzten Folgen sicherer Schreibzugriffe und konservativer Lesemengen. Der unabhängige Prüfer spielt den vorgeschlagenen Resetplan gegen sämtliche entliehenen Operationen nach. Das SDK delegiert an denselben Kern. Nichtüberlappende Lebensdauern, fehlende Referenzbeobachtung und Quellaktualität bleiben explizite Pflichten des Java-Consumers. [Vertrag und Gegenproben](scratch-reuse.md).
+- **Befund.** Alle 4.096 sechsstelligen Zugriffsspuren auf zwei Zellen werden unter jeder der vier Resetmengen mit unabhängiger wiederholter Ausführung verglichen. Weitere Kontrollen prüfen verschiedene Entleiher, permanente Nullzellen, eine vor dem Lesen fehlende Initialisierung, ungültige Pläne, Arbeits-/Speichergrenzen und Abbruch. Die HQC-förmige 16-Zellen-Initialisierung benötigt im Modell keine Nullsetzung.
+- **Folgerung.** Speicherinitialisierung lässt sich unabhängig von Algorithmusnamen nachprüfen. Ein Java-Adapter muss zusätzlich jede tatsächliche Referenzverwendung und den privaten synchronen Aufrufgraphen belegen. Vermiedene Arrays oder Modellarbeit sind keine Laufzeitmessung; eine Beschleunigung verlangt Messungen des vollständigen Consumers.
+
+- [`ScratchReuse.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/planning/ScratchReuse.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/planning/ScratchReuse.java | public final class ScratchReuse { -->
+- [`ScratchReuseTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/planning/ScratchReuseTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/planning/ScratchReuseTest.java | class ScratchReuseTest { -->
+
 ## Fensterketten für öffentliche feste Exponenten
 
 - **Hypothese.** Weniger allgemeine Feldmultiplikationen können die Allokation im vollständigen Wurzelaufruf senken.
