@@ -1,0 +1,205 @@
+{
+  "created_utc": "2026-12-10T00:08:05.621479+00:00",
+  "environment": {
+    "cpu_affinity": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "cpu_count": 9,
+    "implementation": "CPython",
+    "machine": "x86_64",
+    "packages": {
+      "PyYAML": "6.0.3",
+      "jax": "0.12.1",
+      "numpy": "2.3.5",
+      "requests": "2.34.2",
+      "scipy": "1.17.0"
+    },
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.16",
+    "threads": {
+      "MKL_NUM_THREADS": null,
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1"
+    }
+  },
+  "learner": {
+    "particle_java_runtime": {
+      "classpath": [
+        {
+          "class_files": 1,
+          "path": "/workspace/scratch/cf69cd7533c3/research-frontier-20261210/scripts/discover_physics/target/particle-bridge",
+          "sha256": "feddaf01ef127e42a49979f94bfd9ae19d8eadc1493f0b09f9618d914bd3d893"
+        },
+        {
+          "class_files": 838,
+          "path": "/workspace/scratch/cf69cd7533c3/research-frontier-20261210/regelsuche-core/target/classes",
+          "sha256": "6773add8daa7181751691fe0dc6aab8b32b6c724e7b7d43c41d85c900bccaec9"
+        },
+        {
+          "class_files": 409,
+          "path": "/workspace/scratch/cf69cd7533c3/research-frontier-20261210/regelsuche-discovery/target/classes",
+          "sha256": "81681854308471588d50e55b04f7e0f0e6f29d138df488e6a07e598d4a3d243c"
+        },
+        {
+          "class_files": 93,
+          "path": "/workspace/scratch/cf69cd7533c3/research-frontier-20261210/regelsuche-discovery-sdk/target/classes",
+          "sha256": "9753f3cda27d7c97f0772f4afba1a0a2d38f8106c3110b4a1af964ee75e93a9c"
+        },
+        {
+          "class_files": 114,
+          "path": "/workspace/scratch/cf69cd7533c3/research-frontier-20261210/regelsuche-egraph/target/classes",
+          "sha256": "9470c9e624716d58ce3a6a79cc5adefb045ef8104b1a82a3e724ed9b6439d8d0"
+        },
+        {
+          "class_files": 15,
+          "path": "/workspace/scratch/cf69cd7533c3/research-frontier-20261210/regelsuche-extension-api/target/classes",
+          "sha256": "7388e2411155c7c0c750d8dffaea396cb746d03ce98c41464cfd563bdbfc554f"
+        },
+        {
+          "class_files": 1898,
+          "path": "/workspace/scratch/cf69cd7533c3/research-frontier-20261210/regelsuche-math-algorithms/target/classes",
+          "sha256": "69d626a4203a4a676b4b72d7290a4aae1e661ad685232713213d470bdf4d80b5"
+        },
+        {
+          "class_files": 21,
+          "path": "/workspace/scratch/cf69cd7533c3/research-frontier-20261210/regelsuche-measurement-core/target/classes",
+          "sha256": "2e300aa90de406ebe7c1b821ae5b0af54d32096469cb37a4f7094202072d553e"
+        },
+        {
+          "class_files": 744,
+          "path": "/workspace/scratch/cf69cd7533c3/research-frontier-20261210/regelsuche-search/target/classes",
+          "sha256": "91f740ec43c691c6468408508fb8e941568d4b392998b603877d24b6ff899866"
+        },
+        {
+          "class_files": 71,
+          "path": "/workspace/scratch/cf69cd7533c3/research-frontier-20261210/regelsuche-solver-ir/target/classes",
+          "sha256": "7e14849092ce3ab808c52a600e0bd84b84a107b9ae69409a13d9738133f7b7fb"
+        },
+        {
+          "class_files": 95,
+          "path": "/workspace/scratch/cf69cd7533c3/research-frontier-20261210/regelsuche-solver-portfolio/target/classes",
+          "sha256": "ffbec8bd9eb2df8b0e8f3f24c9af6d27181fe2ffa3bd6506e296afc181d6ea87"
+        },
+        {
+          "class_files": 67,
+          "path": "/workspace/scratch/cf69cd7533c3/research-frontier-20261210/regelsuche-validation/target/classes",
+          "sha256": "bad0a6371c6e6bb51ae1b1c561d2fdd1870eadc8b790f0d829be34ee5538a5cc"
+        },
+        {
+          "class_files": 1,
+          "path": "/workspace/scratch/c26e0aab5085/m2/com/fasterxml/jackson/core/jackson-annotations/2.23/jackson-annotations-2.23.jar",
+          "sha256": "113869e0298edafdecab3fa8b6f9b610e95cce62c3602e28d47024d1996dad79"
+        },
+        {
+          "class_files": 1,
+          "path": "/workspace/scratch/c26e0aab5085/m2/com/fasterxml/jackson/core/jackson-core/2.23.0/jackson-core-2.23.0.jar",
+          "sha256": "4b45181c5639a6850b7fdd4a7a4536e6709d0d4d80f6844ad77ce9e0da635278"
+        },
+        {
+          "class_files": 1,
+          "path": "/workspace/scratch/c26e0aab5085/m2/com/fasterxml/jackson/core/jackson-databind/2.23.0/jackson-databind-2.23.0.jar",
+          "sha256": "9aed115747a43fb001cb4fc6357147b66473b451558ae91afe7cf04cd78ca8ca"
+        }
+      ],
+      "command": [
+        "/workspace/scratch/743c18c2db2f/math-reach.4xbJwv/jdk25/bin/java",
+        "-Xmx384m",
+        "-cp",
+        "/workspace/scratch/cf69cd7533c3/research-frontier-20261210/scripts/discover_physics/target/particle-bridge:/workspace/scratch/cf69cd7533c3/research-frontier-20261210/regelsuche-core/target/classes:/workspace/scratch/cf69cd7533c3/research-frontier-20261210/regelsuche-discovery/target/classes:/workspace/scratch/cf69cd7533c3/research-frontier-20261210/regelsuche-discovery-sdk/target/classes:/workspace/scratch/cf69cd7533c3/research-frontier-20261210/regelsuche-egraph/target/classes:/workspace/scratch/cf69cd7533c3/research-frontier-20261210/regelsuche-extension-api/target/classes:/workspace/scratch/cf69cd7533c3/research-frontier-20261210/regelsuche-math-algorithms/target/classes:/workspace/scratch/cf69cd7533c3/research-frontier-20261210/regelsuche-measurement-core/target/classes:/workspace/scratch/cf69cd7533c3/research-frontier-20261210/regelsuche-search/target/classes:/workspace/scratch/cf69cd7533c3/research-frontier-20261210/regelsuche-solver-ir/target/classes:/workspace/scratch/cf69cd7533c3/research-frontier-20261210/regelsuche-solver-portfolio/target/classes:/workspace/scratch/cf69cd7533c3/research-frontier-20261210/regelsuche-validation/target/classes:/workspace/scratch/c26e0aab5085/m2/com/fasterxml/jackson/core/jackson-annotations/2.23/jackson-annotations-2.23.jar:/workspace/scratch/c26e0aab5085/m2/com/fasterxml/jackson/core/jackson-core/2.23.0/jackson-core-2.23.0.jar:/workspace/scratch/c26e0aab5085/m2/com/fasterxml/jackson/core/jackson-databind/2.23.0/jackson-databind-2.23.0.jar",
+        "ParticleBridge"
+      ],
+      "version": "openjdk version \"25.0.5\" 2026-10-20 LTS\nOpenJDK Runtime Environment Temurin-25.0.5+8 (build 25.0.5+8-LTS)\nOpenJDK 64-Bit Server VM Temurin-25.0.5+8 (build 25.0.5+8-LTS, mixed mode, sharing)\n"
+    },
+    "revision": "6a0f0cb09313821fc97f0e3847a47720a0113380",
+    "sources": {
+      "ParticleBridge.java": "da77aa2ac35c19bfd7e3d64929fe675e000796bf18ecafa77a20b138ea08eecb",
+      "TrajectoryFit.java": "641d18b43f55963397637f751f50c8be71b3eca9d73505dc9a82c80ef0b5f50b",
+      "benchmark_probe_fit.py": "cba7fe373f6d13802364fbe550077071bd1978e978eba849127d5c38b70eb8fb",
+      "budget_curve.py": "f533f868fb76db16b8db93f67ab6e749a990896873a0b074a7714e196b88f54a",
+      "cloud_field_study.py": "b444f30d309eda71821ac012691cc421ac80b74a508b0ad63fc46b6eeb4f81e7",
+      "confirmation.py": "271b6879aa84eac6f3cda717be384d4bf2b2870d6cff9c375ffb200903e6a879",
+      "confirmation_study.py": "fa35e3842c27cb2c2e9964f3c6c906614abcca3444e7fae09381d04add6e4558",
+      "evidence.py": "bae34676faa965233df468b2d1f785c8d41919b8173c7548708e7fa5c2d70b83",
+      "force_search.py": "7873183dfea73de7d0040ab68821e1b79631e92159258b856df7c8d1fd396dac",
+      "particle_adapter.py": "c1ef57187daef502ff3f9a7c5ae2afc3ee14a86450b07b41f54b90507eb1a11e",
+      "probe_search.py": "6354c98101ac1bb8c9b7d29dd1eb504406207a8cf1f6342a15f9417352c12d1e",
+      "public_suite.py": "3f492a641d05cb6981055cef8fbe9f2994d7002d2d621f56bc7263d94223d152",
+      "requirements-public.txt": "6267365e61a085151d74663c4c56b435b90f8c0f598e4eb3f404e88ff6d1918a",
+      "run.py": "7ecd2c3d70cd3ec31c14eaaae91f95f8bb846350ae23d554281f2c0ad1f10ca4",
+      "sdk_tapes.py": "8adb4aedbccefa8e3d6615c8544dbee35c362c2aae06a5fe111becb0469bf2ba",
+      "test_cloud_field.py": "30b2c09242b07180edb46c36eba4d4ea6b9f61381aa7a1877cc5b93266e38da9",
+      "test_confirmation.py": "dabf56305d198d148d3a520fdc57f6173e9515a26fe24ecb5900c5d8265bacfb",
+      "test_evidence.py": "f4be1e17672190b48287b1e641081e756da13066cb0d449866809d6201692458",
+      "test_force_search.py": "fb08779567381934df2a1daeb423ae09986f5fb74646d2df78a86eee669eb132",
+      "test_particle_adapter.py": "97fb7960b7f77e24565bc1da4e9117f01dc143f56024a20f70f23bde1e9d337c"
+    },
+    "tracked_changes": false
+  },
+  "protocol": {
+    "budget": 5,
+    "explanation_scored": false,
+    "noise_fraction": 0.05,
+    "policies": [
+      "active",
+      "uniform"
+    ],
+    "seeds": [
+      0,
+      1
+    ],
+    "trajectory_threshold": 0.1,
+    "world_variances": {
+      "circle": 6.596,
+      "ether": 21.259,
+      "hubble": 41.189
+    },
+    "worlds": [
+      "circle",
+      "ether",
+      "hubble"
+    ]
+  },
+  "schema": "regelsuche-discoverphysics-evidence-v1",
+  "upstream": {
+    "revision": "33b7fa9df96de9c35744efd181ca7e5a8dd60ad5",
+    "sources": {
+      "PhysicsSchool/physchool/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "PhysicsSchool/physchool/worlds/analytic_orbits.py": "55d222ef173cd995921cf0e0485e7af1f9dbf774ba40acd277954ea51b9f31de",
+      "PhysicsSchool/physchool/worlds/field_sampler.py": "3e50c77b97592feb62f15aa9a7b7e31f25d8f9afa07f8637f3a3ee0ed0c74fb4",
+      "PhysicsSchool/physchool/worlds/force_laws.py": "bc18aeeb0280cd998736896fb7cc34f9c7d3e92bf4bb23d72231ff5eb3221b6c",
+      "PhysicsSchool/physchool/worlds/main.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "PhysicsSchool/physchool/worlds/nbody_sampler.py": "62ea80773fe592cc37d9487006403787b9566d38729e288cec75b0d4d43c8b8f",
+      "PhysicsSchool/physchool/worlds/utils.py": "240a08ba41c867070b3444e3e5e2df728532080d6be5d42690e1b03e3a6bbc25",
+      "PhysicsSchool/prompts/2particle_instructions.md": "87ac4635f7fef0394efe7d11c481b1e633839df34d6e1b5d1c5a702c0f14631b",
+      "PhysicsSchool/prompts/_template_interactive.md": "c2677fa7a35884c78ea094b4a9433085605543c4c1549b9ddfce9d117721362c",
+      "PhysicsSchool/prompts/_template_no_mse.md": "98409f7eb98349abf1397631130d9d0a5a44b14e15bf883adeaf831ada323f75",
+      "PhysicsSchool/prompts/_template_random.md": "fb5f941d2f1539345c497852f573c3631f459c7592afe33dfa3b41d0929718b4",
+      "PhysicsSchool/prompts/circle_instructions.md": "83bd5ce8bd0ea416b6d311b9efacda4be91247f587ec42ef5fc1bd6fbfb483e8",
+      "PhysicsSchool/prompts/probes_instructions.md": "20986dba2042990b5ebb2504c0e57270b490136590835acaaea17cecf94a0dc7",
+      "PhysicsSchool/prompts/probes_with_masses_instructions.md": "596449db2cc70fe7dd885497bc2888a588f2170a5af9c37ad5a789517ecc6c44",
+      "PhysicsSchool/setup.py": "3cce25b6fa47d90fff6f075067d51e5be99198e854dd82d64d544c502aaaba79",
+      "README.md": "7da9f339a805f917d4131c74a925c58e29d7c4af1fd1a537f9b03d5495a8ac5f",
+      "ScienceAgent/run_discovery.py": "ad4f4bf81ea217ee121dbc644558265eaab161b83b2b5118d0fe80b8a88cd59e",
+      "ScienceAgent/scienceagent/__init__.py": "4971dd46ade92f2dcfece732823ad65b4c332ace6b7e7bd7f711389e8af90163",
+      "ScienceAgent/scienceagent/agent.py": "91ee63af0889a85f1f328b6a97a040d8312574f1751adcf1f06b7c0bf16c20d9",
+      "ScienceAgent/scienceagent/critic.py": "a51704aef4269d44ef432921223c042ea0cc2d1e191e6b0d3e1e1fae53984cc0",
+      "ScienceAgent/scienceagent/evaluator.py": "2b2f0a6616725196526844beea89c609be6468499697b306fd52215a63b98889",
+      "ScienceAgent/scienceagent/executor.py": "c887028858599599b4747c66d69ef787adc7ab9c199ec3c39a57f63434f6da9a",
+      "ScienceAgent/scienceagent/llm_client.py": "4693be826572284270c74b0e8adef3f967139e7fcdb71a42ddbe40b16e5d99f6",
+      "ScienceAgent/scienceagent/load_trajectories.py": "2c9b9d36452bb22d02695a8ae045f3b75d6acb0f2acbd23aeb4caf116abb0b12",
+      "ScienceAgent/scienceagent/mse_fitting.py": "15d43c4113978f9054b516bf205764ef96876f460f24158520eb0e42a77d423a",
+      "ScienceAgent/scienceagent/random_experiments.py": "e04d80c85ab47eeb675eeadb7e58a98287ba034e9f1ede8141115a7632ffa3a8",
+      "ScienceAgent/scienceagent/trajectory_logger.py": "92e2ec3c7427ab5a91260c9279e68184b3adf089190802e16a36c36ab3b4ed26",
+      "ScienceAgent/scienceagent/worlds.py": "628466611384517afe2e914405e27760cff7970f9a40c663a2a663d1047ab9c3",
+      "ScienceAgent/setup.py": "7ac0a244dc2e4619aae1e4d09b94c50aee8cf637370b16f7e7ba2fecf6089308",
+      "scripts/aggregate_bench.py": "ab6121d0618093e4673d8b0e9afa37dfa2edb2d47ef815a5f7d224c3adad710f",
+      "scripts/append_summary.py": "2d9054707846dea27aa2bbcdeca52e8bdefb1671421670f8c4dc7987ab5fffc5",
+      "scripts/run_benchmark.py": "ce425dba3743750d6c2a845a45e78412f5a3fd71502987b9eb5df59c3157ebcd",
+      "scripts/run_stats.py": "11a3abb883a30074475acbce9e2d5b19eeab5b6114ea67ac314467a7ef7529e4",
+      "scripts/yml_benchmark.py": "dbafe2db6ee0bf8e6d11bd303d7e75433923e438f48a3202a5bcc650ecb5124c"
+    }
+  }
+}

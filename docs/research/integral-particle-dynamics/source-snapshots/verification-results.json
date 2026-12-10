@@ -1,0 +1,56 @@
+{
+  "schema": "regelsuche-source-overlay-verification/v1",
+  "results": [
+    {
+      "label": "public-v1-6a0f0cb",
+      "source_files_restored": 33,
+      "mandatory_learner_hashes_verified": 20,
+      "expected_tree": "c3f147eb17a0d3f437bdb22f5d7e2682b61cc43e",
+      "restored_tree": "c3f147eb17a0d3f437bdb22f5d7e2682b61cc43e",
+      "exact_full_tree": true,
+      "original_git_bytes_unchanged": true,
+      "builds_run": 0,
+      "fits_run": 0,
+      "payload_check": "Verified 33 source files and 20 mandatory learner hashes",
+      "restore_output": "Restored 33 original source files onto 36ead748d6874662d1d519a31b1dc8da6eef7586\nExpected complete repository tree: c3f147eb17a0d3f437bdb22f5d7e2682b61cc43e\nNo build, tests or fitting were run.",
+      "verification_checkout": "/workspace/scratch/cf69cd7533c3/physics-source-snapshots/verification/base-public-v1-6a0f0cb",
+      "verified_archive_sha256": "bf555a81ea4b63e1c279a372777731e54f36d031641fe9de0db2859c6a6032db",
+      "verified_snapshot_manifest_sha256": "aec77fe49d19dfdb1428df132919a9800e035e2775624b53deabfac2ab334a1c",
+      "required_java_hashes_verified": 0
+    },
+    {
+      "label": "synthetic-88db5e2",
+      "source_files_restored": 12,
+      "mandatory_learner_hashes_verified": 0,
+      "expected_tree": "e0024e9d6c9463e7e713ce49e4bda7a78bf5891f",
+      "restored_tree": "e0024e9d6c9463e7e713ce49e4bda7a78bf5891f",
+      "exact_full_tree": true,
+      "original_git_bytes_unchanged": true,
+      "builds_run": 0,
+      "fits_run": 0,
+      "payload_check": "Verified 12 source files and 0 mandatory learner hashes",
+      "restore_output": "Restored 12 original source files onto 36ead748d6874662d1d519a31b1dc8da6eef7586\nExpected complete repository tree: e0024e9d6c9463e7e713ce49e4bda7a78bf5891f\nNo build, tests or fitting were run.",
+      "verification_checkout": "/workspace/scratch/cf69cd7533c3/physics-source-snapshots/verification/base-synthetic-88db5e2",
+      "verified_archive_sha256": "8b6b018436ecc135b773633853e99bb550c7a0bc807c9f0bffe77c069e41ebc0",
+      "verified_snapshot_manifest_sha256": "eee06039c0192e81be5cd9014c067181248fc6171b5c7558d96cde6f63c24b72",
+      "required_java_hashes_verified": 0
+    },
+    {
+      "label": "public-v2-ef084a3",
+      "source_files_restored": 83,
+      "mandatory_learner_hashes_verified": 22,
+      "required_java_hashes_verified": 4,
+      "expected_tree": "9d6b34f6727d94748318fa5a67141b6848157a98",
+      "restored_tree": "9d6b34f6727d94748318fa5a67141b6848157a98",
+      "exact_full_tree": true,
+      "original_git_bytes_unchanged": true,
+      "builds_run": 0,
+      "fits_run": 0,
+      "payload_check": "Verified 83 source files and 22 mandatory learner hashes",
+      "restore_output": "Restored 83 original source files onto 36ead748d6874662d1d519a31b1dc8da6eef7586\nExpected complete repository tree: 9d6b34f6727d94748318fa5a67141b6848157a98\nNo build, tests or fitting were run.",
+      "verification_checkout": "/workspace/scratch/cf69cd7533c3/physics-source-snapshots/verification/base-public-v2-ef084a3",
+      "verified_archive_sha256": "62669dcb385f0ff5d33a676ad2957b9fd1a20233beab202ae08e6d0b5584bee3",
+      "verified_snapshot_manifest_sha256": "95fd4c2d4e52913a4385ae487d96a2d0c20100902fb72bd3a61e4f2959b7b227"
+    }
+  ]
+}

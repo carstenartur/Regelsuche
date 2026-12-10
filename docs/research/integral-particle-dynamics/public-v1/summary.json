@@ -1,0 +1,25 @@
+{
+  "expected_rows": 12,
+  "metric": "trajectory-only; not official pass@k",
+  "paired_errors": {
+    "active_lower": 2,
+    "equal": 2,
+    "uniform_lower": 2
+  },
+  "policies": {
+    "active": {
+      "below_trajectory_threshold": 2,
+      "denominator": 6,
+      "statuses": {
+        "scored": 6
+      }
+    },
+    "uniform": {
+      "below_trajectory_threshold": 2,
+      "denominator": 6,
+      "statuses": {
+        "scored": 6
+      }
+    }
+  }
+}

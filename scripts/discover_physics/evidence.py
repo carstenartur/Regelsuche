@@ -34,8 +34,9 @@ def _sources(root, paths):
     return {str(path.relative_to(root)): sha256(path) for path in sorted(paths) if path.is_file()}
 
 
-def freeze(output, upstream, revision, worlds, seeds, budget, variances, learner):
-    """Write the comparison protocol before acquisition; a local hash is not a trusted timestamp."""
+def snapshot(upstream, revision, worlds, seeds, budget, variances, learner):
+    """Capture source/runtime provenance for a declared comparison before acquisition."""
+    from particle_adapter import runtime_evidence
     versions = {}
     for package in ("numpy", "scipy", "jax", "requests", "PyYAML"):
         try:
@@ -44,6 +45,11 @@ def freeze(output, upstream, revision, worlds, seeds, budget, variances, learner
             versions[package] = None
     scorer_paths = [upstream / p for p in _git(upstream, "ls-files").splitlines()
                     if p.endswith((".py", ".md"))]
+    repository = learner.resolve().parent.parent
+    scientific = repository / "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific"
+    java_paths = [scientific / name for name in
+                  ("ParticleDynamics.java", "WeakPositionBalance.java", "CenteredLeastSquares.java")]
+    java_paths.append(repository / "regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java")
     manifest = {
         "schema": SCHEMA,
         "created_utc": datetime.now(timezone.utc).isoformat(),
@@ -57,7 +63,9 @@ def freeze(output, upstream, revision, worlds, seeds, budget, variances, learner
         "learner": {
             "revision": _git(learner, "rev-parse", "HEAD"),
             "tracked_changes": bool(_git(learner, "status", "--porcelain", "--untracked-files=no")),
-            "sources": _sources(learner, [*learner.glob("*.py"), learner / "requirements-public.txt"]),
+            "sources": _sources(learner, [*learner.glob("*.py"), *learner.glob("*.java"), learner / "requirements-public.txt"]),
+            "particle_java_runtime": runtime_evidence(),
+            "java_sources": _sources(repository, java_paths),
         },
         "environment": {
             "python": platform.python_version(), "implementation": platform.python_implementation(),
@@ -68,6 +76,12 @@ def freeze(output, upstream, revision, worlds, seeds, budget, variances, learner
                         ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS")},
         },
     }
+    return manifest
+
+
+def freeze(output, upstream, revision, worlds, seeds, budget, variances, learner):
+    """Write the comparison protocol before acquisition; a local hash is not a trusted timestamp."""
+    manifest = snapshot(upstream, revision, worlds, seeds, budget, variances, learner)
     path = output / "manifest.json"
     with path.open("x", encoding="utf-8") as stream:
         json.dump(manifest, stream, allow_nan=False, sort_keys=True, indent=2)

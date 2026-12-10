@@ -48,6 +48,20 @@ public final class RegelsucheDiscovery {
     private RegelsucheDiscovery() {
     }
 
+    /** Discover a bounded mass-aware particle law from whole observed trajectories. */
+    public static Optional<de.regelsuche.math.algorithms.scientific.ParticleDynamics.Fit> discoverParticleDynamics(
+            List<de.regelsuche.math.algorithms.scientific.ParticleDynamics.Trajectory> trajectories,
+            de.regelsuche.math.algorithms.scientific.ParticleDynamics.Options options) {
+        return de.regelsuche.math.algorithms.scientific.ParticleDynamics.fit(trajectories, options);
+    }
+
+    /** Choose a finite particle experiment by disagreement among supplied fitted laws. */
+    public static java.util.OptionalInt selectParticleExperiment(
+            List<de.regelsuche.math.algorithms.scientific.ParticleDynamics.Law> hypotheses,
+            List<de.regelsuche.math.algorithms.scientific.ParticleDynamics.State> offers) {
+        return de.regelsuche.math.algorithms.scientific.ParticleDynamics.selectDisagreeing(hypotheses, offers);
+    }
+
     /** Exact minimal order over rational functions of the width, for any positive tableau height. */
     public static BigInteger minimumShiftedStripWidthRecurrenceOrder(int rows) {
         return ShiftedStripTableaux.minimumWidthRecurrenceOrder(rows);

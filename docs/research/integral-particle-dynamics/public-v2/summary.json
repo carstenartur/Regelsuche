@@ -1,0 +1,39 @@
+{
+  "arms": {
+    "velocity_w2": {
+      "below_trajectory_threshold": 2,
+      "denominator": 6,
+      "statuses": {
+        "scored": 6
+      }
+    },
+    "velocity_w8": {
+      "below_trajectory_threshold": 2,
+      "denominator": 6,
+      "statuses": {
+        "scored": 6
+      }
+    },
+    "weak_position_w8": {
+      "below_trajectory_threshold": 1,
+      "denominator": 6,
+      "statuses": {
+        "scored": 6
+      }
+    }
+  },
+  "expected_rows": 18,
+  "metric": "trajectory-only; not official pass@k",
+  "paired": {
+    "velocity_w2": {
+      "baseline_lower": 2,
+      "lost_threshold": 1,
+      "weak_lower": 4
+    },
+    "velocity_w8": {
+      "baseline_lower": 2,
+      "lost_threshold": 1,
+      "weak_lower": 4
+    }
+  }
+}
