@@ -174,6 +174,12 @@ class JmhWarmupMigrationTest {
 
     @Test
     void dockerBuildStagesIncludeConfigurationTimePolicies() throws Exception {
+        assertEquals(List.of("COPY", "a b", "c#d", "e f", ""),
+                shellWords("COPY 'a b' \"c#d\" e\\ f '' # ignored"));
+        assertEquals(List.of("COPY", "a\\q", "b\\c", "d\"e", "./"),
+                shellWords("COPY \"a\\q\" \"b\\\\c\" \"d\\\"e\" ./"));
+        assertThrows(AssertionError.class, () -> shellWords("COPY 'unfinished"));
+        assertThrows(AssertionError.class, () -> shellWords("COPY unfinished\\"));
         String dockerfile = Files.readString(root.resolve("Dockerfile.walkthrough"));
         int boundary = dockerfile.indexOf("RUN ./gradlew --no-daemon :app:installDist");
         String builder = boundary < 0 ? dockerfile : dockerfile.substring(0, boundary);
@@ -298,32 +304,70 @@ class JmhWarmupMigrationTest {
     }
 
     private static List<String> shellWords(String line) {
-        var words = new ArrayList<String>();
-        var word = new StringBuilder();
-        char quote = 0;
-        boolean escaped = false;
-        boolean started = false;
+        var tokenizer = new CopyWords();
         for (int i = 0; i < line.length(); i++) {
-            char character = line.charAt(i);
-            if (escaped) {
-                if (quote == '"' && character != '"' && character != '\\') word.append('\\');
-                word.append(character);
-                escaped = false;
-            }
-            else if (character == '\\' && quote != '\'') escaped = true;
-            else if (quote != 0) {
-                if (character == quote) quote = 0; else word.append(character);
-            } else if (character == '#') break;
-            else if (character == '\'' || character == '"') quote = character;
-            else if (Character.isWhitespace(character)) {
-                if (started) { words.add(word.toString()); word.setLength(0); }
-                started = false;
-            } else word.append(character);
-            if (!Character.isWhitespace(character) || quote != 0 || escaped) started = true;
+            if (!tokenizer.accept(line.charAt(i))) break;
         }
-        assertEquals(0, quote, "unterminated Docker COPY quote");
-        assertFalse(escaped, "unterminated Docker COPY escape");
-        if (started) words.add(word.toString());
-        return words;
+        return tokenizer.finish();
+    }
+
+    /** Bounded shell-form COPY reader: quoting and escapes belong to one token state. */
+    private static final class CopyWords {
+        private final List<String> words = new ArrayList<>();
+        private final StringBuilder word = new StringBuilder();
+        private char quote;
+        private boolean escaped;
+        private boolean started;
+
+        private boolean accept(char character) {
+            if (escaped) {
+                appendEscaped(character);
+                return true;
+            }
+            if (character == '\\' && quote != '\'') {
+                escaped = true;
+                started = true;
+                return true;
+            }
+            if (quote != 0) {
+                if (character == quote) quote = 0;
+                else word.append(character);
+                return true;
+            }
+            return acceptUnquoted(character);
+        }
+
+        private void appendEscaped(char character) {
+            if (quote == '"' && character != '"' && character != '\\') word.append('\\');
+            word.append(character);
+            escaped = false;
+        }
+
+        private boolean acceptUnquoted(char character) {
+            if (character == '#') return false;
+            if (character == '\'' || character == '"') {
+                quote = character;
+                started = true;
+            } else if (Character.isWhitespace(character)) {
+                finishWord();
+            } else {
+                word.append(character);
+                started = true;
+            }
+            return true;
+        }
+
+        private void finishWord() {
+            if (started) words.add(word.toString());
+            word.setLength(0);
+            started = false;
+        }
+
+        private List<String> finish() {
+            assertEquals(0, quote, "unterminated Docker COPY quote");
+            assertFalse(escaped, "unterminated Docker COPY escape");
+            finishWord();
+            return words;
+        }
     }
 }

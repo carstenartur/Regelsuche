@@ -76,7 +76,22 @@ qualification of the affected module; complete repository CI remains separate.
 Strict Java 25 compilation (`-Xlint:all -Werror`) exposed two pre-existing
 production warnings in the history renderer. A separate commit supplies the
 exception's `serialVersionUID` and uses the supported `JsonMapper` builder with
-the same sorting options. All **32 production and 32 test sources** then compiled
+the same sorting options. All **32 production and 27 test sources** then compiled
 strictly. The historical JSON, Markdown and **29 SVG charts** were generated
 before and after that change and all **31 files** compared byte for byte.
 No warning suppression or threshold change was introduced.
+
+The first hosted Gradle run found a new complexity hotspot in the bounded COPY
+reader (cognitive 48, cyclomatic 19). Its quote, escape and word-boundary state
+now lives in a small dedicated tokenizer. The same fourteen controls pass, with
+additional positive quoted/escaped-token examples and negative unfinished-input
+controls in the existing Docker test. Strict compilation covers the actual
+tracked source inventory: **32 production and 27 test files**.
+
+A separate local native check verified all **37 pinned extractor sources** and
+**19 dependency digests**, then materialized all **4,594 original Java files**.
+The unchanged native scanner selected **4,522** of them; its 72 exclusions were
+identical before and after. The complete original method metric reproduced the
+hosted CI report exactly. The unchanged repository hotspot policy rejects the
+old tokenizer and accepts the revised source. This checks the concrete method
+complexity failure; the final integration still requires complete hosted CI.
