@@ -24,10 +24,25 @@
       <groupId>io.github.carstenartur</groupId>
       <artifactId>regelsuche-extension-api</artifactId>
     </dependency>
+    <dependency>
+      <groupId>io.github.carstenartur</groupId>
+      <artifactId>regelsuche-optimization-sdk</artifactId>
+    </dependency>
   </dependencies>
   <build><plugins><plugin>
     <groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId>
-    <executions><execution>
+    <executions>
+    <execution>
+      <id>java-computation-strict-main</id><phase>process-classes</phase><goals><goal>testCompile</goal></goals>
+      <configuration>
+        <skip>false</skip>
+        <compileSourceRoots><compileSourceRoot>${project.build.sourceDirectory}</compileSourceRoot></compileSourceRoots>
+        <outputDirectory>${project.build.directory}/strict-classes</outputDirectory>
+        <testIncludes><testInclude>**/computation/*.java</testInclude><testInclude>**/JavaComputationDomainProvider.java</testInclude></testIncludes>
+        <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
+      </configuration>
+    </execution>
+    <execution>
       <id>equation-discovery-strict-tests</id><phase>process-test-classes</phase>
       <goals><goal>testCompile</goal></goals>
       <configuration>
@@ -38,6 +53,7 @@
           <testInclude>**/AdaptiveErbenchStudy*.java</testInclude>
           <testInclude>**/AdaptiveEquationDiscoveryTest.java</testInclude>
           <testInclude>**/StableFormulaDiscoveryTest.java</testInclude>
+          <testInclude>**/JavaComputation*Test.java</testInclude>
         </testIncludes>
         <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs>
         <failOnWarning>true</failOnWarning>

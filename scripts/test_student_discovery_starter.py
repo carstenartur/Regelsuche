@@ -269,7 +269,7 @@ class DiscoveryRuntimeContractTest(unittest.TestCase):
         self.assertIn('regelsuche-extension-api', expected)
         examples = root / 'examples/external-consumers'
         for name in ('geometric-sequence-domain-java25', 'finite-difference-domain-java25',
-                     'solver-adapter-java25'):
+                     'solver-adapter-java25', 'java-computation-discovery-java25'):
             with self.subTest(consumer=name):
                 build = (examples / name / 'build.gradle').read_text()
                 block = re.search(r'def expectedRegelsucheRuntimeModules = \[(.*?)\] as Set', build, re.S)
@@ -339,15 +339,16 @@ class DiscoveryRuntimeContractTest(unittest.TestCase):
         original = before['build.gradle']
         expected = original.replace(b"    'regelsuche-discovery-sdk'\n] as Set",
                                     b"    'regelsuche-discovery-sdk',\n    'regelsuche-extension-api',\n"
-                                    b"    'regelsuche-math-algorithms',\n    'regelsuche-measurement-core',\n    'regelsuche-solver-ir'\n] as Set")
+                                    b"    'regelsuche-math-algorithms',\n    'regelsuche-measurement-core',\n    'regelsuche-solver-ir',\n"
+                                    b"    'regelsuche-optimization-sdk'\n] as Set")
         expected = expected.replace(b"'de.regelsuche'", b"'io.github.carstenartur'")
         expected = expected.replace(b'de.regelsuche:regelsuche-', b'io.github.carstenartur:regelsuche-')
         self.assertEqual(expected, files['build.gradle'])
         self.assertEqual(original, files['upstream-build.gradle'])
         receipt = json.loads(files['SDK-ADAPTATION.json'])
         self.assertEqual('io.github.carstenartur', receipt['sdkGroupId'])
-        self.assertEqual('discovery-scoped-proof-runtime-contract/v5', receipt['adaptationId'])
-        self.assertEqual(['regelsuche-extension-api', 'regelsuche-math-algorithms', 'regelsuche-measurement-core', 'regelsuche-solver-ir'],
+        self.assertEqual('discovery-typed-computation-runtime-contract/v6', receipt['adaptationId'])
+        self.assertEqual(['regelsuche-extension-api', 'regelsuche-math-algorithms', 'regelsuche-measurement-core', 'regelsuche-solver-ir', 'regelsuche-optimization-sdk'],
                          receipt['addedRuntimeModules'])
         self.assertEqual(hashlib.sha256(original).hexdigest(), receipt['upstreamBuildSha256'])
         self.assertEqual(hashlib.sha256(expected).hexdigest(), receipt['adaptedBuildSha256'])

@@ -75,28 +75,35 @@ nicht auf den Java-Consumer.
 | --- | --- | --- |
 | `ComputationOptimizer.optimize` | `JavaCandidateGenerator` → `ModularComputationDomain` → vorhandene `FixedPowerOptimizer`-/`JointPlanSearch`-Kerne; unabhängiger `SemanticChecker`, `verify` und `reverify` | Reine typisierte ganzzahlige Restklassenmultiplikation mit positivem Modulus; unbekannte Feldmethoden erhalten daraus kein Gesetz. |
 | Derselbe Optimizer mit `BinaryFieldExpressions.Field` | Vorhandene Potenz- und Packing-Kerne erzeugen Alternativen; der Checker rekonstruiert tatsächliche Feldoperationen, Exponenten und Laneprojektionen | Grad, irreduzibles Polynom und Low-Bits-Polynombasis sind ausdrücklich gebunden. `inverseOrZero` ist total und erhält null; es ersetzt keine partielle Inverse. |
+| Registriertes `java-computation@v1` | `JavaComputationDomainProvider` führt denselben normalen Optimizer über bestehenden Katalog, Runner und SDK aus; unabhängiges Replay einschließlich Erklärung teilt das Arbeitskonto | Der Seed enthält einen typisierten ursprünglichen Wertplan. Ein Zertifikat verlangt eine geprüfte Verbesserung ohne zusätzlichen Laufzeitguard; ausdrückliche Wertannahmen bleiben Bedingungen. |
 | Registriertes `program-plan@v1` | `ProgramPlanDomainProvider`, bestehender Katalog und `DomainDiscoveryRunner`; aus typisierten Originalregionen erzeugte Potenz-, Scalar-, Scratch-, Effekt- und Bytefolgenpläne | Die Eingabe liefert keine vorgewählten Zielpläne. Ownership, Effekte, Chunk-Verhalten und die fünf Scalar-Pflichten bleiben sichtbar. |
 | Rationale `ProgramPlan.RationalOutputs` | Paarenumeration aus ursprünglichen Zählern/Nennern, bestehendes `search`/`inferAndSearch`, unabhängiges `verify` und vollständige Kosten aller Outputs | Ein optimiertes `H²`/`H³`-Paar pro Region; Einheiten über der tatsächlichen quadratischen Ringsemantik und ein inferierter Laufzeitmodulus bleiben bedingt. |
-| Bestehende `domains`-CLI und Web-Domain-Oberfläche | Derselbe registrierte Provider und dieselben Transport-/Evidenzpfade | Der Web-Host muss die Providerklasse ausdrücklich erlauben; seine leere Standard-Allowlist bleibt erhalten. |
+| Bestehende `domains`-CLI und Web-Domain-Oberfläche | Beide registrierten Provider mit denselben Transport-/Evidenzpfaden; authentifizierte HTTP-Route und normaler App-CLI-Router | Der Web-Host muss die jeweilige Providerklasse ausdrücklich erlauben; seine leere Standard-Allowlist bleibt erhalten. |
 
-Alle Modellpläne vergleichen Original und Kandidat mit denselben ausdrücklich
-genannten Strukturgewichten. Das sind keine Laufzeitmessungen. `OPEN` bleibt
-im normalen Runner `INCONCLUSIVE`, ohne ausgewählten Kandidaten oder
-bestätigtes Zertifikat. Ausdrücklich angenommene Voraussetzungen bleiben
-`CALLER_CONTRACT`; eine exakte geordnete Potenzspur hat innerhalb ihres
-Modells `MODEL_IDENTITY`. Jedes dieser Zertifikate meldet dennoch
+Die Programmregionen vergleichen Original und Kandidat mit denselben ausdrücklich
+genannten Strukturgewichten; reine Computation-Pläne verwenden das vorhandene
+Java-Kostenmodell. Beide Vergleiche sind keine Laufzeitmessungen. Bei
+Programmregionen bleibt `OPEN` im normalen Runner `INCONCLUSIVE`, ohne
+ausgewählten Kandidaten oder bestätigtes Zertifikat. Ausdrücklich angenommene
+Voraussetzungen bleiben dort `CALLER_CONTRACT`; eine exakte geordnete
+Potenzspur hat innerhalb ihres Modells `MODEL_IDENTITY`. Der Computation-
+Provider erhält ausdrücklich deklarierte Wertannahmen im Zertifikat.
+Jedes dieser Zertifikate meldet dennoch
 `authorizesJavaRewrite() == false`.
 
 Die untypisierte algebraische Domain `expression-rewrite` erhält dadurch
 keine impliziten Speicher-, Effekt-, Körper- oder Aufruferverträge. Der
 integrierte binäre Computation-Pfad verlangt ausdrückliche Feldoperatoren;
-`BYTE`, `INT` oder `LONG` allein deklariert keinen Körper. Ein eigener
-registrierter `java-computation`-Provider mit CLI-/Web-Anbindung steht noch
-aus. Der vorhandene `program-plan`-Provider und die neue reine
-Computation-Optimierung sind unterschiedliche Zugänge. Einzelheiten und
-unabhängige Nicht-BC-Kontrollen stehen in den Berichten zu
+`BYTE`, `INT` oder `LONG` allein deklariert keinen Körper. Die Provider
+`java-computation@v1` und `program-plan@v1` sind nun beide als ServiceLoader-
+Einträge vorhanden. Sie behandeln typisierte Wertpläne beziehungsweise
+geordnete Programmregionen und bleiben unterschiedliche Zugänge. Das
+eigenständige SDK-Beispiel deklariert nur das Discovery-SDK; der Optimizer
+muss über dessen tatsächliche Laufzeitabhängigkeit aus JARs kommen.
+Einzelheiten und unabhängige Nicht-BC-Kontrollen stehen in den Berichten zu
 [festen Computation-Potenzen](computation-fixed-powers.md),
 [expliziten binären Computation-Körpern](computation-binary-fields.md),
+[Computation-Discovery über CLI, Web und SDK-Archiv](computation-discovery.md),
 [allgemeinen Programmplänen](program-plan-discovery.md) und
 [rationalen Mehrfachausgaben](rational-program-discovery.md).
 
@@ -108,8 +115,9 @@ und [binäre Körper #1623](https://github.com/carstenartur/Regelsuche/pull/1623
 bereits integriert. [Arbeitspuffer #1622](https://github.com/carstenartur/Regelsuche/pull/1622),
 [skalare Reduktion #1624](https://github.com/carstenartur/Regelsuche/pull/1624)
 und [allgemeine Computation-Potenzen #1625](https://github.com/carstenartur/Regelsuche/pull/1625)
-sind noch offen und durchlaufen CI. Die Programm-/Web-/Rational-Slices sind
-hier im Referenzbaum zusammengeführt; das ist keine weitere normale PR
+sind noch offen und durchlaufen CI. Die Programm-/Web-/Rational- und
+Computation-Provider-/Archiv-Slices sind hier im Referenzbaum zusammengeführt;
+das ist keine weitere normale PR
 und keine Mergefreigabe.
 
 Der bereits für die ursprüngliche Sandbox-Kohorte qualifizierte gemeinsame SDK-Quellstand ist
@@ -239,8 +247,17 @@ Die zusätzlichen allgemeinen Zugänge besitzen getrennte fokussierte Belege:
 32 Tests für Program-/CLI-/Provider-Verträge, sechs Tests der vorhandenen
 Web-Domain-Workbench und 17 Tests für rationale, allgemeine Programm- und
 CLI-Pläne. Sie stammen aus den jeweiligen Slices und sind nicht als ein
-gemeinsamer neuer Gesamtlauf addiert. Die Quellgrenze der Potenzsuche besitzt
-einen eigenen Produktionsfix und Testnachtrag: eine bereits anfänglich zu
+gemeinsamer neuer Gesamtlauf addiert. Der zusätzliche Computation-Provider
+besitzt eine separate Quellprüfung mit 55 Tests einschließlich HTTP, App-CLI,
+Packung sowie Trace-/Envelope-Arbeitsgrenzen. Weitere getrennte Läufe bestanden
+mit 20 Java-Archivvertragstests beziehungsweise 58 Python-Vertragstests. Der
+anschließende [kalte Archiv-/JAR-Nachweis](computation-discovery.md#qualifizierter-auslieferungsstand-vom-10-dezember-2026)
+bestand für Quellstand `7fdba48c`: 2/25/1 Tests in drei eigenständigen Consumern,
+anfangs leere Caches, exakte Runtime-JARbytes und 7.128 bytegleiche Archivmitglieder
+bei Java-/Python-Auslieferung. Dieser Beleg gilt für jenen Einzelstand, nicht
+für die spätere gemeinsame Integration beider Provider.
+Die Quellgrenze der Potenzsuche besitzt einen eigenen Produktionsfix und
+Testnachtrag: eine bereits anfänglich zu
 große Quelle wird weiter abgewiesen; erst eine später begrenzte Zusatzsuche
 darf vorhandene Vorschläge unvollständig zurückgeben. Die Integration dieses
 Dokuments führte keinen neuen Reactor-Build aus.

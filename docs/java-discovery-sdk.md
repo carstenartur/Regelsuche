@@ -895,6 +895,17 @@ Beim Materialfall `matsci11` reicht der zusätzliche Kandidat in zwei Trainingsz
 um beide Testbereiche zu bestehen. Bei anderen Aufgaben bevorzugte das Verfahren gelegentlich
 eine schlechter extrapolierende Formel. [Kontrollversuch und alle geänderten Benchmarktreffer](research/output-powers.md)
 
+## Typisierte Java-Rechenpläne
+
+Der vorhandene Katalog enthält auch `java-computation@v1` über
+`de.regelsuche.sdk.discovery.JavaComputationDomainProvider`. Ein ausdrücklicher
+Wertplan mit Zahlenarten, Annahmen und Budget geht durch den gewöhnlichen
+Computation-Optimizer und danach durch unabhängiges Replay. Feste modulare
+Ketten, explizite Binärkörper und berechnete Packung benötigen keinen
+Bouncy-Castle-Adapter. Der Host wählt den Provider über dieselbe CLI-/Web-Grenze
+wie externe Domänen aus. [Seedvertrag, Architektur und Aufruf](research/computation-discovery.md)
+und [eigenständiger JAR-Consumer](../examples/external-consumers/java-computation-discovery-java25/README.md).
+
 ## Externe Provider
 
 Eine Bibliothek registriert Domänen über `DiscoveryDomainProvider`:
