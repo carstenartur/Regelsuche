@@ -150,7 +150,17 @@ and complete action-statistic text also match exactly. This establishes
 agreement at the emitted precision (`%.12g` for NMSE, full printed expressions),
 not a binary dump of every internal floating-point value.
 
-To repeat from the frozen source commit with an equivalent local toolchain:
+For reproduction, use the publicly available source at commit
+[`5454b0f9fdfed8be5265e5cd0d4518872a9a838e`](https://github.com/carstenartur/Regelsuche/commit/5454b0f9fdfed8be5265e5cd0d4518872a9a838e).
+The [published study runner](https://github.com/carstenartur/Regelsuche/blob/5454b0f9fdfed8be5265e5cd0d4518872a9a838e/regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ScientificLearningStudyTest.java)
+has SHA-256
+`1d02878ff90441502345804a652c67639602b15e6ea21551549902565ef3134b`.
+The execution commit `85627a13e3378e721143e763b5157950e2e8f56b`
+above remains historical local provenance; retrieving that local commit is
+not required to reproduce the published reconstruction. The raw outputs and
+reconstruction record remain unchanged.
+
+From that published source, with an equivalent local toolchain:
 
 ```bash
 mvn -B -o '-P!product-reactor' -pl regelsuche-discovery-sdk -am \
