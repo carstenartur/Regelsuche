@@ -10,11 +10,11 @@ import de.regelsuche.math.algorithms.algebra.BilinearProgramSearch;
 import de.regelsuche.math.algorithms.algebra.BilinearProgramVerifier;
 import de.regelsuche.math.algorithms.iteration.IterationLimits;
 import de.regelsuche.math.algorithms.planning.BoundedPlanSelection;
+import de.regelsuche.math.algorithms.planning.PairedAllocationSelection;
 import de.regelsuche.scalar.ExactRational;
 import de.regelsuche.sdk.optimization.CancellationToken;
 import de.regelsuche.sdk.optimization.OptimizationBudget;
 import java.math.BigInteger;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.ToLongFunction;
@@ -44,29 +44,24 @@ public final class BilinearProgramSdk {
      * when measurement is unavailable. Use the same inputs and batch size for both candidates.
      * Five pairs alternate execution order. Four strict wins favor the selected plan, otherwise
      * keep the direct plan. Missing direct plans or measurements yield an empty result.
+     * Identical schedules return the direct plan without probing or changing the interrupt flag.
+     * The delegated comparison of different schedules observes thread interruption.
      */
     public static Optional<AllocationChoice> chooseByMeasuredAllocation(BilinearIntegerPortfolio.Selection selection,
             ToLongFunction<BilinearIntegerPortfolio.Candidate> batchBytes) {
         if (selection.direct().isEmpty()) return Optional.empty();
         var direct = selection.direct().orElseThrow();
         var selected = selection.selected();
-        if (direct.schedule().steps().equals(selected.schedule().steps())
-                && direct.schedule().outputs().equals(selected.schedule().outputs()))
-            return Optional.of(new AllocationChoice(direct, List.of()));
-
-        var samples = new ArrayList<AllocationPair>(5);
-        int wins = 0;
-        for (int pair = 0; pair < 5; pair++) {
-            boolean directFirst = pair % 2 == 0;
-            long first = batchBytes.applyAsLong(directFirst ? direct : selected);
-            if (first < 0) return Optional.empty();
-            long second = batchBytes.applyAsLong(directFirst ? selected : direct);
-            if (second < 0) return Optional.empty();
-            var sample = directFirst ? new AllocationPair(first, second) : new AllocationPair(second, first);
-            samples.add(sample);
-            if (sample.selectedBytes() < sample.directBytes()) wins++;
-        }
-        return Optional.of(new AllocationChoice(wins >= 4 ? selected : direct, samples));
+        boolean identical = direct.schedule().steps().equals(selected.schedule().steps())
+                && direct.schedule().outputs().equals(selected.schedule().outputs());
+        if (identical) return Optional.of(new AllocationChoice(direct, List.of()));
+        // Compatibility adapter: one declared unit per callback. The legacy callback has
+        // no cooperative work/time contract; new consumers can use PairedAllocationSdk.
+        var result = PairedAllocationSelection.choose(direct, selected, false,
+                (candidate, remaining, cancellation) -> new PairedAllocationSelection.Measurement(batchBytes.applyAsLong(candidate), 1),
+                new IterationLimits(64, 128, Long.MAX_VALUE), () -> false);
+        return result.value().map(candidate -> new AllocationChoice(candidate, result.samples().stream()
+                .map(sample -> new AllocationPair(sample.baselineBytes(), sample.proposedBytes())).toList()));
     }
 
     /** Select a directly checked integer plan or replay a supplied acquisition at matching operand widths. */

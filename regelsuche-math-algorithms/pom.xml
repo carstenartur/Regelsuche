@@ -43,6 +43,10 @@
           <compileSourceRoots><compileSourceRoot>${project.build.sourceDirectory}</compileSourceRoot></compileSourceRoots>
           <outputDirectory>${project.build.directory}/strict-classes</outputDirectory>
           <testIncludes>
+            <testInclude>**/power/*.java</testInclude>
+            <testInclude>**/RationalDenominator*.java</testInclude>
+            <testInclude>**/TableXorPacking.java</testInclude>
+            <testInclude>**/PairedAllocationSelection.java</testInclude>
             <testInclude>**/PolynomialSequenceRelations.java</testInclude>
             <testInclude>**/SequenceGenerators.java</testInclude>
             <testInclude>**/GeneratorBudget.java</testInclude>
@@ -78,6 +82,10 @@
         <configuration>
           <outputDirectory>${project.build.directory}/strict-test-classes</outputDirectory>
           <testIncludes>
+            <testInclude>**/power/*Test.java</testInclude>
+            <testInclude>**/RationalDenominator*Test.java</testInclude>
+            <testInclude>**/TableXorPackingTest.java</testInclude>
+            <testInclude>**/PairedAllocationSelectionTest.java</testInclude>
             <testInclude>**/PolynomialSequenceRelationsTest.java</testInclude>
             <testInclude>**/SharedPower*Test.java</testInclude>
             <testInclude>**/LinearProgramReconstructionTest.java</testInclude>

@@ -60,8 +60,8 @@ public final class RationalDenominatorReduction {
         }
         work.consume(WORK + "inputs", (long) xDenominator.size() + yDenominator.size());
         var ring = ring(new QuadraticResidueDomain(modulus));
-        var x = UnivariatePolynomialView.of(ring, xDenominator);
-        var y = UnivariatePolynomialView.of(ring, yDenominator);
+        var x = UnivariatePolynomialView.of(ring, xDenominator, work, WORK + "canonical-square");
+        var y = UnivariatePolynomialView.of(ring, yDenominator, work, WORK + "canonical-cube");
         var division = y.divideAndRemainderMonic(x, work, WORK + "quotient");
         var denominator = division.quotient();
         if (!division.remainder().isZero() || !identitiesHold(x, y, denominator, work)) {
@@ -81,9 +81,9 @@ public final class RationalDenominatorReduction {
         }
         work.consume(WORK + "inputs", (long) xDenominator.size() + yDenominator.size() + plan.denominator().size());
         var ring = ring(new QuadraticResidueDomain(modulus));
-        return identitiesHold(UnivariatePolynomialView.of(ring, xDenominator),
-            UnivariatePolynomialView.of(ring, yDenominator),
-            UnivariatePolynomialView.of(ring, plan.denominator()), work);
+        return identitiesHold(UnivariatePolynomialView.of(ring, xDenominator, work, WORK + "canonical-square"),
+            UnivariatePolynomialView.of(ring, yDenominator, work, WORK + "canonical-cube"),
+            UnivariatePolynomialView.of(ring, plan.denominator(), work, WORK + "canonical-base"), work);
     }
 
     /**
@@ -99,8 +99,10 @@ public final class RationalDenominatorReduction {
             return Optional.empty();
         }
         var ring = ring(BigIntegerDomain.INSTANCE);
-        var x = UnivariatePolynomialView.of(ring, xDenominator.stream().map(Coefficient::real).toList());
-        var y = UnivariatePolynomialView.of(ring, yDenominator.stream().map(Coefficient::real).toList());
+        var x = UnivariatePolynomialView.of(ring, xDenominator.stream().map(Coefficient::real).toList(),
+            work, WORK + "canonical-integer-square");
+        var y = UnivariatePolynomialView.of(ring, yDenominator.stream().map(Coefficient::real).toList(),
+            work, WORK + "canonical-integer-cube");
         // Monic division commutes with reduction modulo every candidate modulus.
         var quotient = y.divideAndRemainderMonic(x, work, WORK + "integer-quotient").quotient();
         var square = quotient.multiply(quotient, work, WORK + "integer-square");
@@ -186,7 +188,7 @@ public final class RationalDenominatorReduction {
         return new PolynomialRing<>(domain, VARIABLE, PolynomialRing.MonomialOrder.LEXICOGRAPHIC);
     }
 
-    private record QuadraticResidueDomain(BigInteger modulus) implements CoefficientDomain<Coefficient> {
+    record QuadraticResidueDomain(BigInteger modulus) implements CoefficientDomain<Coefficient> {
         @Override public String id() { return "quadratic-residue(-1," + modulus + ')'; }
         @Override public BigInteger characteristic() { return modulus; }
         @Override public Coefficient zero() { return ZERO; }

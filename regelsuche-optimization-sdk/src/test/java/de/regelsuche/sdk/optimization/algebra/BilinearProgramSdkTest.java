@@ -104,6 +104,24 @@ class BilinearProgramSdkTest {
         assertTrue(BilinearProgramSdk.chooseByMeasuredAllocation(same, candidate -> {
             throw new AssertionError("identical schedule was probed");
         }).orElseThrow().samples().isEmpty());
+
+        // Reuse the checked fixture: identity selection needs no interruption-sensitive probe.
+        Thread.currentThread().interrupt();
+        try {
+            var unchanged = BilinearProgramSdk.chooseByMeasuredAllocation(same, candidate -> {
+                throw new AssertionError("interrupted identical schedule was probed");
+            }).orElseThrow();
+            assertSame(direct, unchanged.candidate());
+            assertTrue(unchanged.samples().isEmpty());
+            assertTrue(Thread.currentThread().isInterrupted());
+
+            assertTrue(BilinearProgramSdk.chooseByMeasuredAllocation(selection, candidate -> {
+                throw new AssertionError("interrupted comparison was probed");
+            }).isEmpty());
+            assertTrue(Thread.currentThread().isInterrupted());
+        } finally {
+            Thread.interrupted();
+        }
     }
 
     @Test void discoversFromSourceAndReplaysBothCertificates() {
