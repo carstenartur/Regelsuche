@@ -1,0 +1,545 @@
+{
+  "schema": "regelsuche.rational-program-ci-qualification/v1",
+  "sourceCommit": "73a6a5016b36eb863ac60466c240a0a921a3fb55",
+  "sourceTree": "6fa697cb86ba7c0d5d0cac447a434737259ee434",
+  "cleanWorkingTree": true,
+  "worktree": "/workspace/scratch/54920f47b396/regelsuche-rational-ci",
+  "mainIncluded": "7f5020e3aac6a226ad3449cf73ed8ac265d8fe14",
+  "dTransportAncestor": "bb2bb21e1d2d13b236ab17638475481bc8a0b395",
+  "dFinalComparison": {
+    "localCommit": "6fd80e9f64e872ace66c9c78ab50fb6c5c8833fb",
+    "hostedCommitReportedByRoot": "9d247c6ff2410c092ae78c690974f10a71ac75b2",
+    "tree": "8154c33449460b091444082194c9ba01eb3608d4",
+    "eDiffFiles": 11,
+    "eDiffInsertions": 686,
+    "eDiffDeletions": 8
+  },
+  "runs": [
+    {
+      "sourceCommit": "e393498263528a26711d9e4c2ef86e3428165105",
+      "sourceTree": "c746b78dbd902660b0ae571a58f51af54aacf4f9",
+      "maven": {
+        "exitCode": 0,
+        "reportedElapsed": "36.292 s",
+        "successfulModules": 21,
+        "tests": 23,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "suites": [
+          {
+            "suite": "de.regelsuche.sdk.discovery.ProgramPlanCliTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "seconds": "0.062"
+          },
+          {
+            "suite": "de.regelsuche.sdk.discovery.ProgramPlanDiscoveryTest",
+            "tests": 9,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "seconds": "0.559"
+          },
+          {
+            "suite": "de.regelsuche.sdk.discovery.RationalProgramDiscoveryTest",
+            "tests": 7,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "seconds": "1.383"
+          },
+          {
+            "suite": "de.regelsuche.web.DiscoveryDomainWorkbenchTest",
+            "tests": 6,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "seconds": "1.606"
+          }
+        ]
+      },
+      "nativeHotspots": {
+        "exitCode": 1,
+        "status": "FAILED",
+        "currentHotspotCount": 17,
+        "violations": [
+          "NEW_HOTSPOT: regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/ProgramPlanCosts.java :: static Cost cost(Region source, Target target, CertificateWork work) (cognitive=35, cyclomatic=20)"
+        ],
+        "selectedMethodMetrics": [
+          {
+            "sourceFile": "regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/ProgramPlanCosts.java",
+            "signature": "static Cost cost(Region source, Target target, CertificateWork work)",
+            "cognitiveComplexity": 35,
+            "cyclomaticComplexity": 20,
+            "complexityProvider": "jdt-ast",
+            "complexityAccuracy": "ast"
+          },
+          {
+            "sourceFile": "regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/ProgramPlanTransport.java",
+            "signature": "static void check(ProgramPlan source)",
+            "cognitiveComplexity": 2,
+            "cyclomaticComplexity": 3,
+            "complexityProvider": "jdt-ast",
+            "complexityAccuracy": "ast"
+          },
+          {
+            "sourceFile": "regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/ProgramPlanTransport.java",
+            "signature": "private void region(Region region)",
+            "cognitiveComplexity": 5,
+            "cyclomaticComplexity": 6,
+            "complexityProvider": "jdt-ast",
+            "complexityAccuracy": "ast"
+          },
+          {
+            "sourceFile": "regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/ProgramPlanTransport.java",
+            "signature": "private void rational(RationalOutputs rational)",
+            "cognitiveComplexity": 2,
+            "cyclomaticComplexity": 3,
+            "complexityProvider": "jdt-ast",
+            "complexityAccuracy": "ast"
+          },
+          {
+            "sourceFile": "regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/RationalProgramPlans.java",
+            "signature": "static Cost cost(RationalOutputs source, SharedDenominator target, CertificateWork work)",
+            "cognitiveComplexity": 1,
+            "cyclomaticComplexity": 2,
+            "complexityProvider": "jdt-ast",
+            "complexityAccuracy": "ast"
+          },
+          {
+            "sourceFile": "regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/RationalProgramPlans.java",
+            "signature": "private static Cost cost(RationalOutputs source, RationalOperations counts)",
+            "cognitiveComplexity": 0,
+            "cyclomaticComplexity": 1,
+            "complexityProvider": "jdt-ast",
+            "complexityAccuracy": "ast"
+          },
+          {
+            "sourceFile": "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ProgramPlanDiscoveryTest.java",
+            "signature": "void scalarAndScratchTargetsAgreeWithIndependentArrayExecutions()",
+            "cognitiveComplexity": 34,
+            "cyclomaticComplexity": 13,
+            "complexityProvider": "jdt-ast",
+            "complexityAccuracy": "ast"
+          }
+        ]
+      },
+      "evidenceDirectory": "runs/e3934982"
+    },
+    {
+      "sourceCommit": "73a6a5016b36eb863ac60466c240a0a921a3fb55",
+      "sourceTree": "6fa697cb86ba7c0d5d0cac447a434737259ee434",
+      "maven": {
+        "exitCode": 0,
+        "reportedElapsed": "01:06 min",
+        "successfulModules": 21,
+        "tests": 23,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "suites": [
+          {
+            "suite": "de.regelsuche.sdk.discovery.ProgramPlanCliTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "seconds": "0.05"
+          },
+          {
+            "suite": "de.regelsuche.sdk.discovery.ProgramPlanDiscoveryTest",
+            "tests": 9,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "seconds": "0.631"
+          },
+          {
+            "suite": "de.regelsuche.sdk.discovery.RationalProgramDiscoveryTest",
+            "tests": 7,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "seconds": "1.38"
+          },
+          {
+            "suite": "de.regelsuche.web.DiscoveryDomainWorkbenchTest",
+            "tests": 6,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "seconds": "2.014"
+          }
+        ]
+      },
+      "nativeHotspots": {
+        "exitCode": 0,
+        "status": "PASSED",
+        "currentHotspotCount": 17,
+        "violations": [],
+        "selectedMethodMetrics": [
+          {
+            "sourceFile": "regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/ProgramPlanCosts.java",
+            "signature": "static Cost cost(Region source, Target target, CertificateWork work)",
+            "cognitiveComplexity": 5,
+            "cyclomaticComplexity": 6,
+            "complexityProvider": "jdt-ast",
+            "complexityAccuracy": "ast"
+          },
+          {
+            "sourceFile": "regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/ProgramPlanTransport.java",
+            "signature": "static void check(ProgramPlan source)",
+            "cognitiveComplexity": 2,
+            "cyclomaticComplexity": 3,
+            "complexityProvider": "jdt-ast",
+            "complexityAccuracy": "ast"
+          },
+          {
+            "sourceFile": "regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/ProgramPlanTransport.java",
+            "signature": "private void region(Region region)",
+            "cognitiveComplexity": 5,
+            "cyclomaticComplexity": 6,
+            "complexityProvider": "jdt-ast",
+            "complexityAccuracy": "ast"
+          },
+          {
+            "sourceFile": "regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/ProgramPlanTransport.java",
+            "signature": "private void rational(RationalOutputs rational)",
+            "cognitiveComplexity": 2,
+            "cyclomaticComplexity": 3,
+            "complexityProvider": "jdt-ast",
+            "complexityAccuracy": "ast"
+          },
+          {
+            "sourceFile": "regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/RationalProgramPlans.java",
+            "signature": "static Cost cost(RationalOutputs source, SharedDenominator target, CertificateWork work)",
+            "cognitiveComplexity": 1,
+            "cyclomaticComplexity": 2,
+            "complexityProvider": "jdt-ast",
+            "complexityAccuracy": "ast"
+          },
+          {
+            "sourceFile": "regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/RationalProgramPlans.java",
+            "signature": "private static Cost cost(RationalOutputs source, RationalOperations counts)",
+            "cognitiveComplexity": 0,
+            "cyclomaticComplexity": 1,
+            "complexityProvider": "jdt-ast",
+            "complexityAccuracy": "ast"
+          },
+          {
+            "sourceFile": "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ProgramPlanDiscoveryTest.java",
+            "signature": "void scalarAndScratchTargetsAgreeWithIndependentArrayExecutions()",
+            "cognitiveComplexity": 0,
+            "cyclomaticComplexity": 1,
+            "complexityProvider": "jdt-ast",
+            "complexityAccuracy": "ast"
+          },
+          {
+            "sourceFile": "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ProgramPlanDiscoveryTest.java",
+            "signature": "private static void assertScalarTargetsAgreeWithIndependentArrayExecutions()",
+            "cognitiveComplexity": 22,
+            "cyclomaticComplexity": 8,
+            "complexityProvider": "jdt-ast",
+            "complexityAccuracy": "ast"
+          },
+          {
+            "sourceFile": "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ProgramPlanDiscoveryTest.java",
+            "signature": "private static void assertScratchTargetsAgreeWithIndependentArrayExecutions()",
+            "cognitiveComplexity": 12,
+            "cyclomaticComplexity": 6,
+            "complexityProvider": "jdt-ast",
+            "complexityAccuracy": "ast"
+          }
+        ]
+      },
+      "evidenceDirectory": "runs/73a6a501"
+    }
+  ],
+  "environmentAttempt": {
+    "exitCode": 1,
+    "cache": "/workspace/scratch/946b115cffd4/runtime/m2",
+    "reason": "Offline cache lacks maven-failsafe-plugin:3.5.4 while preparing module 10; selected tests did not execute.",
+    "reportedElapsed": "28.385 s",
+    "evidence": "environment-attempt/maven-default-cache.log.gz"
+  },
+  "mavenInvocation": {
+    "cwd": "/workspace/scratch/54920f47b396/regelsuche-rational-ci",
+    "argv": [
+      "timeout",
+      "--signal=TERM",
+      "--kill-after=15s",
+      "300s",
+      "env",
+      "BC_M2_REPO=/workspace/scratch/946b115cffd4/runtime/m2-gf8",
+      "JAVA_TOOL_OPTIONS=-Djava.io.tmpdir=/workspace/scratch/946b115cffd4/runtime/generality-tmp",
+      "MAVEN_OPTS=-Xmx768m",
+      "/workspace/scratch/946b115cffd4/runtime/mvn-task",
+      "-o",
+      "-pl",
+      "app",
+      "-am",
+      "test",
+      "-Dtest=RationalProgramDiscoveryTest,ProgramPlanDiscoveryTest,ProgramPlanCliTest,DiscoveryDomainWorkbenchTest",
+      "-Dsurefire.failIfNoSpecifiedTests=false"
+    ],
+    "installExecuted": false
+  },
+  "nativeInvocation": {
+    "argv": [
+      "timeout",
+      "--signal=TERM",
+      "--kill-after=10s",
+      "300s",
+      "bash",
+      "/workspace/scratch/54920f47b396/program-ci-complexity/run-native-hotspots",
+      "/workspace/scratch/54920f47b396/regelsuche-rational-ci",
+      "/workspace/scratch/54920f47b396/rational-ci-complexity-73a6"
+    ],
+    "policyGitBlob": "5670714ca96ec70342f7228c647687120b5757a1",
+    "policyUnchangedFromBeforeRun": true,
+    "runner": "tooling/run-native-hotspots",
+    "scope": "Fresh released native extractor measurement and unchanged ComplexityHotspotReportMain decision; not the complete Gradle or AI-knowledge lifecycle/debt gate."
+  },
+  "strategyCheck": {
+    "sourceCommit": "73a6a5016b36eb863ac60466c240a0a921a3fb55",
+    "argv": [
+      "timeout",
+      "--signal=TERM",
+      "--kill-after=10s",
+      "120s",
+      "/workspace/scratch/946b115cffd4/runtime/jdk25-qualified/bin/java",
+      "-Xmx768m",
+      "-Djava.io.tmpdir=/workspace/scratch/946b115cffd4/runtime/generality-tmp",
+      "regelsuche-core/src/test/java/de/regelsuche/docs/StrategyCodeReferences.java",
+      "--check"
+    ],
+    "exitCode": 0,
+    "evidence": "runs/73a6a501/strategy-check.log.gz"
+  },
+  "remoteMutations": false,
+  "originalArtifacts": [
+    {
+      "path": "runs/e3934982/maven-focus.log.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/regelsuche-rational-ci-focused-e393.log",
+      "originalBytes": 59409,
+      "originalSha256": "b0441cd39e4c5a5331110cb3a361d630a70395f2e506cf7468816410a0493b4d",
+      "gzipSha256": "b958c6d609f802d2786ce62d01800ab5f9a65363546b2e9fa222f34e58623e53"
+    },
+    {
+      "path": "runs/e3934982/native.log.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/regelsuche-rational-ci-complexity-e393.log",
+      "originalBytes": 432,
+      "originalSha256": "c3faa97f574293d93be1fef68f8299a2d8fd5915f5d7cbac6865ab01e55a915c",
+      "gzipSha256": "eb587807292fd01ceb07a1d95b14cd2bff1cfb4f3c680ce91f7fac479c27e397"
+    },
+    {
+      "path": "runs/e3934982/native/ai-knowledge/complexity.json.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/rational-ci-complexity-e393/ai-knowledge/complexity.json",
+      "originalBytes": 20860,
+      "originalSha256": "172fa2c3a6c55f1eea3ed12ce7a55137b57c8cf9e2ead340d715cff94b74a000",
+      "gzipSha256": "89ad06fb1660365b1fbd7d5f8bfbffa322bda9545ea432c9a4f92b20f07fc9c4"
+    },
+    {
+      "path": "runs/e3934982/native/ai-knowledge/metrics-snapshot.json.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/rational-ci-complexity-e393/ai-knowledge/metrics-snapshot.json",
+      "originalBytes": 340,
+      "originalSha256": "c233af9f282cc66c604be95117f6d01ad656704e187ebffd312bf5811e8a3376",
+      "gzipSha256": "80b706f4d810b0f35a6849dfc4c1122b7c1bfd214f12caf75d64b494b8f02c9b"
+    },
+    {
+      "path": "runs/e3934982/native/ai-knowledge/classes.json.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/rational-ci-complexity-e393/ai-knowledge/classes.json",
+      "originalBytes": 17335211,
+      "originalSha256": "c3728834fe11e48d1592196efcd65cf4489af8ac6b4b1e4139c4cda99c44ece4",
+      "gzipSha256": "9a81d3a4a47d6d60d73a84f61a1863795cb9c7116f48d13c30d13f4102a960e6"
+    },
+    {
+      "path": "runs/e3934982/native/ai-knowledge/tests.json.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/rational-ci-complexity-e393/ai-knowledge/tests.json",
+      "originalBytes": 12666006,
+      "originalSha256": "e851b47691724d1592edabf2c2d38519e0abc568669252c16c1a9e4a3260c145",
+      "gzipSha256": "f3a4029a919f26d4d61f643de861d8714e7ef6f5ca18192905e0556239fbb4e3"
+    },
+    {
+      "path": "runs/e3934982/native/reports/complexity-hotspot-report.json.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/rational-ci-complexity-e393/reports/complexity-hotspot-report.json",
+      "originalBytes": 24053,
+      "originalSha256": "656346c0fc0ad21df67aa37a6c9609a5367682d962ea8c88278ba09a512c25a8",
+      "gzipSha256": "d931ae20e386e48f17e4d52df349a56bb533a5abf79739227232509edd0c985c"
+    },
+    {
+      "path": "runs/e3934982/native/reports/complexity-hotspot-report.md.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/rational-ci-complexity-e393/reports/complexity-hotspot-report.md",
+      "originalBytes": 4846,
+      "originalSha256": "eb01394a711d8a925e298daa1ec62661ef53ad8bea833f0078220089fe390b76",
+      "gzipSha256": "cf117e747e419dd1d8922885cd3f9da41b7afc15dbd0a24450639431cda89304"
+    },
+    {
+      "path": "runs/e3934982/surefire/TEST-de.regelsuche.sdk.discovery.ProgramPlanCliTest.xml.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/rational-ci-e393-tests/TEST-de.regelsuche.sdk.discovery.ProgramPlanCliTest.xml",
+      "originalBytes": 10723,
+      "originalSha256": "150ef39c2d7d89154d38dcb0291d82e03aae4d7d14c48cb00dec6d109403e49b",
+      "gzipSha256": "a345e50492d0209a96b3f660a51bf260207fd80175fa74c17e9af7cb42666d4c"
+    },
+    {
+      "path": "runs/e3934982/surefire/TEST-de.regelsuche.sdk.discovery.ProgramPlanDiscoveryTest.xml.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/rational-ci-e393-tests/TEST-de.regelsuche.sdk.discovery.ProgramPlanDiscoveryTest.xml",
+      "originalBytes": 12053,
+      "originalSha256": "08ebfc67f0cead3d69d4547c934e6c6ab12397e16e02d11c189fd2256f03e2b6",
+      "gzipSha256": "2960cd6b00853b67cf2a20c81b567b8284c8cb247cdece1c2b235e513f82d3a6"
+    },
+    {
+      "path": "runs/e3934982/surefire/TEST-de.regelsuche.sdk.discovery.RationalProgramDiscoveryTest.xml.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/rational-ci-e393-tests/TEST-de.regelsuche.sdk.discovery.RationalProgramDiscoveryTest.xml",
+      "originalBytes": 11798,
+      "originalSha256": "dbe7e73953459e3913dbc73fa46f43cf1396633325b256fac654e073a0742007",
+      "gzipSha256": "34a817fe4a1beaf0f79abb101c786ac510f5e0b900d7878b63c7f2d3207aacc4"
+    },
+    {
+      "path": "runs/e3934982/surefire/TEST-de.regelsuche.web.DiscoveryDomainWorkbenchTest.xml.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/rational-ci-e393-tests/TEST-de.regelsuche.web.DiscoveryDomainWorkbenchTest.xml",
+      "originalBytes": 28624,
+      "originalSha256": "2b14442c07c31a31fa9a9051fdb73500977a3bb41d355fb0f67a0be955bdb0d4",
+      "gzipSha256": "1b17dfdcbf4705577b59b414122f471aa68f3439d0cf63aa74f58b500cccf239"
+    },
+    {
+      "path": "runs/73a6a501/maven-focus.log.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/regelsuche-rational-ci-focused-73a6.log",
+      "originalBytes": 63683,
+      "originalSha256": "ad5bb86178c5c5aa2f3b272390e1e9dbc928e795c4bd12c3a70b028eb53566f7",
+      "gzipSha256": "b85c2952cf811353c0cc72ce6031346403c2bf010107a1bc88eae78490a7e2e3"
+    },
+    {
+      "path": "runs/73a6a501/native.log.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/regelsuche-rational-ci-complexity-73a6.log",
+      "originalBytes": 57,
+      "originalSha256": "513066c419be2cf1bc353747af7650506325919fee08c43a2f11a38d4223dd62",
+      "gzipSha256": "761f95ee98e20e7f00042677d676fecc2134e0ea05cd69f12b47af79b6feeba0"
+    },
+    {
+      "path": "runs/73a6a501/native/ai-knowledge/complexity.json.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/rational-ci-complexity-73a6/ai-knowledge/complexity.json",
+      "originalBytes": 20889,
+      "originalSha256": "a7e560d6562b3be5dd383bb045292f3a3a59dfd3d8d27b2613812561fa7f084d",
+      "gzipSha256": "ee8d661e3851514b67779ed1495ec255b5814eec1ad83b0421af1b12c3bc7ed3"
+    },
+    {
+      "path": "runs/73a6a501/native/ai-knowledge/metrics-snapshot.json.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/rational-ci-complexity-73a6/ai-knowledge/metrics-snapshot.json",
+      "originalBytes": 341,
+      "originalSha256": "22bac4cf54047d9cb90d80470533c3d2b920315dc805326ec6bff713c78c196b",
+      "gzipSha256": "f96feeb72a0749015d6f6cde428af77ea3bcd7273949bc1a035a40af9b2fc8ed"
+    },
+    {
+      "path": "runs/73a6a501/native/ai-knowledge/classes.json.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/rational-ci-complexity-73a6/ai-knowledge/classes.json",
+      "originalBytes": 17338925,
+      "originalSha256": "9def54e24a0a797322a66d6d0b13732bf7a67e7bc81d825667198f8ae0aefa53",
+      "gzipSha256": "12f15801be279ea2cfac9195b94ec4ede795a593658c7e4febebb80ae9b1a11a"
+    },
+    {
+      "path": "runs/73a6a501/native/ai-knowledge/tests.json.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/rational-ci-complexity-73a6/ai-knowledge/tests.json",
+      "originalBytes": 12669278,
+      "originalSha256": "38d7e6e2528753f411af736c1441fd9c1afe1f48871c8374ba18df187be55660",
+      "gzipSha256": "3963fc44a99cc246e3090126f735bdca556256606ae77a9ed359d5aa61d1c939"
+    },
+    {
+      "path": "runs/73a6a501/native/reports/complexity-hotspot-report.json.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/rational-ci-complexity-73a6/reports/complexity-hotspot-report.json",
+      "originalBytes": 23883,
+      "originalSha256": "781fe835d6b3fa3f58ff1377440b24c1abbebb4168f8ff9d39e00b6665ad3648",
+      "gzipSha256": "d3f501556589c74086a35b38cf5822be2d6449653954537ae8a8b93c4d14542c"
+    },
+    {
+      "path": "runs/73a6a501/native/reports/complexity-hotspot-report.md.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/rational-ci-complexity-73a6/reports/complexity-hotspot-report.md",
+      "originalBytes": 4649,
+      "originalSha256": "ed3d05ed45756e9e4e5513b99b294e91a80f247e4c2028c7db6ca7cc0f1347a1",
+      "gzipSha256": "a36780fdbc2f07aabddbacf06cc083e5e6687456adda8243588c806647a32075"
+    },
+    {
+      "path": "runs/73a6a501/surefire/TEST-de.regelsuche.sdk.discovery.ProgramPlanCliTest.xml.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/rational-ci-73a6-tests/TEST-de.regelsuche.sdk.discovery.ProgramPlanCliTest.xml",
+      "originalBytes": 10722,
+      "originalSha256": "e4bd27fc63e5b9f8468d1acc66782a74a8d6f5345ac0e8420264c158429206e7",
+      "gzipSha256": "8d86584dbe0260916a460b895eccdc5073025a6108047e263df10370a98f399d"
+    },
+    {
+      "path": "runs/73a6a501/surefire/TEST-de.regelsuche.sdk.discovery.ProgramPlanDiscoveryTest.xml.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/rational-ci-73a6-tests/TEST-de.regelsuche.sdk.discovery.ProgramPlanDiscoveryTest.xml",
+      "originalBytes": 12049,
+      "originalSha256": "3932b80c7abda8cb47b1c1508b1bc19d07d19209eeb40a0c8deabdb0c961dc8c",
+      "gzipSha256": "cb53cb4ceeb440d38f5bdaaa49d70a4657e55cbf47d1edb460f6d795ee9376af"
+    },
+    {
+      "path": "runs/73a6a501/surefire/TEST-de.regelsuche.sdk.discovery.RationalProgramDiscoveryTest.xml.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/rational-ci-73a6-tests/TEST-de.regelsuche.sdk.discovery.RationalProgramDiscoveryTest.xml",
+      "originalBytes": 11799,
+      "originalSha256": "9815a24df08002f165e44f3e8d877aff08f4857b4c99538771251a447b0f8e92",
+      "gzipSha256": "beb20318de5b4fb63ded54e5225e347205b00a7bcfa02bf0ce54ca3ef6a685c8"
+    },
+    {
+      "path": "runs/73a6a501/surefire/TEST-de.regelsuche.web.DiscoveryDomainWorkbenchTest.xml.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/rational-ci-73a6-tests/TEST-de.regelsuche.web.DiscoveryDomainWorkbenchTest.xml",
+      "originalBytes": 28623,
+      "originalSha256": "e20b04249ed8955856b10e14e3b2604ece2acac35ae8b0fc85278d7458a2d596",
+      "gzipSha256": "c296a13828bf21f7df3c816b4032f5cc26bc91f3d44da8571caaef637a31793e"
+    },
+    {
+      "path": "environment-attempt/maven-default-cache.log.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/regelsuche-rational-ci-focused-before-costs.log",
+      "originalBytes": 27063,
+      "originalSha256": "17313a25d4675dbf62c4e59ddc6535c7f5f3e8ccdf40ccb3efed552a35f15a74",
+      "gzipSha256": "9b3006dba6063d734b39e51a673bb9b6486ef0365aca403d719e80ae6c075278"
+    },
+    {
+      "path": "runs/73a6a501/strategy-check.log.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/regelsuche-rational-ci-strategy-73a6.log",
+      "originalBytes": 0,
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gzipSha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec"
+    },
+    {
+      "path": "runs/73a6a501/strict-inputs/regelsuche-discovery-program-discovery-strict-main.lst.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/regelsuche-rational-ci/regelsuche-discovery/target/maven-status/maven-compiler-plugin/testCompile/program-discovery-strict-main/inputFiles.lst",
+      "originalBytes": 1022,
+      "originalSha256": "3a4c4c5c6b58fcb6c44a702e5e1dd6b8133e49204cdde34c4c75c218b414bffe",
+      "gzipSha256": "4daf5122858d2b344d287a3067b14f61387781494e6972c1b81ebbf7c0eb63dd"
+    },
+    {
+      "path": "runs/73a6a501/strict-inputs/regelsuche-discovery-sdk-program-discovery-strict-main.lst.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/regelsuche-rational-ci/regelsuche-discovery-sdk/target/maven-status/maven-compiler-plugin/testCompile/program-discovery-strict-main/inputFiles.lst",
+      "originalBytes": 153,
+      "originalSha256": "c101f98f90ef8223a274f26e1321f9403d21356b4c8f82bdbaea3aa9de5357ed",
+      "gzipSha256": "96d68a2ef57787c4b4bd53e21559fb484a62f54feca43a1e5163f0f1d332bb28"
+    },
+    {
+      "path": "runs/73a6a501/strict-inputs/regelsuche-discovery-sdk-equation-discovery-strict-tests.lst.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/regelsuche-rational-ci/regelsuche-discovery-sdk/target/maven-status/maven-compiler-plugin/testCompile/equation-discovery-strict-tests/inputFiles.lst",
+      "originalBytes": 1373,
+      "originalSha256": "edf23c9a2d0dcc6a5bce7e8112be820fc0586e7a13492dfbf5dfbd5b8c030478",
+      "gzipSha256": "101892ee74725bb3dfa10455c915eee34775c221eff1181e169b623f10899ae3"
+    },
+    {
+      "path": "runs/73a6a501/strict-inputs/app-program-discovery-strict-tests.lst.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/regelsuche-rational-ci/app/target/maven-status/maven-compiler-plugin/testCompile/program-discovery-strict-tests/inputFiles.lst",
+      "originalBytes": 125,
+      "originalSha256": "81b7d2293638a0ce7173f88282325f164fca70f512f899884285f60045de1b1a",
+      "gzipSha256": "4a92f3919074b6e154ffa324440821d82079751ea109bb3e4fce933bf1a1f09b"
+    }
+  ],
+  "publishedSource": {
+    "localCommit": "73a6a5016b36eb863ac60466c240a0a921a3fb55",
+    "hostedCommit": "e441ce138af3d2be915e494c12819cde31680c53",
+    "tree": "6fa697cb86ba7c0d5d0cac447a434737259ee434",
+    "hostedParents": [
+      "fab0c437f7a1c4dd997ddde37d9f4d7938094aff",
+      "9d247c6ff2410c092ae78c690974f10a71ac75b2"
+    ],
+    "verificationBasis": "Publication and identical tree confirmed by root. The actual local qualification remains bound to its original local source identity."
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "schema": "regelsuche.rational-program-source-reconstruction/v1",
+  "identities": {
+    "originalE": {
+      "localCommit": "674a13849de2ea89121c992e45f5f8eaa6cee626",
+      "tree": "244e8b21ca9434df90df2a2bf68ee4431e2294d4",
+      "hostedCommit": "fab0c437f7a1c4dd997ddde37d9f4d7938094aff",
+      "qualification": "Historical original E; not the final current qualification."
+    },
+    "beforeCostAndTestHelperPorts": {
+      "localCommit": "e393498263528a26711d9e4c2ef86e3428165105",
+      "tree": "c746b78dbd902660b0ae571a58f51af54aacf4f9",
+      "qualification": "23 selected tests passed; fresh native hotspot gate failed on ProgramPlanCosts.cost (35/20)."
+    },
+    "finalE": {
+      "localCommit": "73a6a5016b36eb863ac60466c240a0a921a3fb55",
+      "tree": "6fa697cb86ba7c0d5d0cac447a434737259ee434",
+      "hostedCommit": "e441ce138af3d2be915e494c12819cde31680c53",
+      "qualification": "23 selected tests passed; fresh native hotspot gate passed (17 identities, no violations); strategy-code-reference check passed.",
+      "hostedParents": [
+        "fab0c437f7a1c4dd997ddde37d9f4d7938094aff",
+        "9d247c6ff2410c092ae78c690974f10a71ac75b2"
+      ]
+    },
+    "finalD": {
+      "localCommit": "6fd80e9f64e872ace66c9c78ab50fb6c5c8833fb",
+      "tree": "8154c33449460b091444082194c9ba01eb3608d4",
+      "hostedCommit": "9d247c6ff2410c092ae78c690974f10a71ac75b2",
+      "qualification": "D qualification is separate; its source tree is the E comparison base."
+    }
+  },
+  "baseTree": "244e8b21ca9434df90df2a2bf68ee4431e2294d4",
+  "steps": [
+    {
+      "path": "source-diffs/original-e-to-red-native-source.patch.gz",
+      "from": {
+        "localCommit": "674a13849de2ea89121c992e45f5f8eaa6cee626",
+        "tree": "244e8b21ca9434df90df2a2bf68ee4431e2294d4"
+      },
+      "to": {
+        "localCommit": "e393498263528a26711d9e4c2ef86e3428165105",
+        "tree": "c746b78dbd902660b0ae571a58f51af54aacf4f9"
+      },
+      "bytes": 1182,
+      "sha256": "bed1b0c0c54bf0d40cdcbc79f86c69f36aeea2dcd4c721c64118573a666279af",
+      "shortStat": "1 file changed, 45 insertions(+), 26 deletions(-)",
+      "originalBytes": 5415,
+      "originalSha256": "3a3f6d39bced0bdfe59823ba035848cedc6111250ec62d8ab098fc7ffa63d6e3"
+    },
+    {
+      "path": "source-diffs/red-native-source-to-green-final.patch.gz",
+      "from": {
+        "localCommit": "e393498263528a26711d9e4c2ef86e3428165105",
+        "tree": "c746b78dbd902660b0ae571a58f51af54aacf4f9"
+      },
+      "to": {
+        "localCommit": "73a6a5016b36eb863ac60466c240a0a921a3fb55",
+        "tree": "6fa697cb86ba7c0d5d0cac447a434737259ee434"
+      },
+      "bytes": 12537,
+      "sha256": "7e35e1e0ab241f9cdf2420862d79ddbf948694b24775c34828229d63b76039a6",
+      "shortStat": "15 files changed, 378 insertions(+), 50 deletions(-)",
+      "originalBytes": 47236,
+      "originalSha256": "c02cd839dfdc34d32f75dc619090fe6fde6d166bd21313fe6759ca665dba6b73"
+    }
+  ],
+  "hostedMappingNote": "Root verified publication: local 73a6a5016 and hosted e441ce138 share exact source tree 6fa697cb86ba7c0d5d0cac447a434737259ee434. Recorded local measured identities are retained; publication is not a new test run.",
+  "reconstructionScope": "Exact full Git trees including inherited main changes, not merely selected method bodies."
+}

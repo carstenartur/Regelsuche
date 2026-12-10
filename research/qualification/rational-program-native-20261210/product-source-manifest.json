@@ -1,0 +1,104 @@
+{
+  "commit": "73a6a5016b36eb863ac60466c240a0a921a3fb55",
+  "tree": "6fa697cb86ba7c0d5d0cac447a434737259ee434",
+  "files": [
+    {
+      "path": "config/quality/complexity-hotspots.json",
+      "gitBlob": "5670714ca96ec70342f7228c647687120b5757a1",
+      "bytes": 7741,
+      "sha256": "67cfc003891fcb8765a0d9999ce68fe4d65f357d189af21d099d6e3dbb3b50d4"
+    },
+    {
+      "path": "docs/research/program-plan-discovery.md",
+      "gitBlob": "bd12f96066b4a18c380c2ba7a9e2987382828e3f",
+      "bytes": 9719,
+      "sha256": "aefad065f42af11d56a7849ce561a5411e4c41dba4903dfa227a7c721718bb33"
+    },
+    {
+      "path": "docs/research/rational-program-discovery.md",
+      "gitBlob": "eadcb68759cd05c398d6f1c0acfc96379638752b",
+      "bytes": 7518,
+      "sha256": "c6a9cda02eb544e1c4d7d6581d0dc64b7dcd4a01e9f40d682ce42149bee5bf5e"
+    },
+    {
+      "path": "docs/research/strategies.md",
+      "gitBlob": "3c127ab91fe312374d9f3c6c9d0841ef887b5253",
+      "bytes": 478985,
+      "sha256": "2710867dd25c6180de86f986547fa673ee4411da548be68975bde9e38ac82c73"
+    },
+    {
+      "path": "gradle.properties",
+      "gitBlob": "7838b3d7efecc913e5dd91296583718ec37ff3cc",
+      "bytes": 370,
+      "sha256": "2d0c622ff20ce78d0432c004df2dba7af170bdb50f5ce68faffdc5bcd1f1b285"
+    },
+    {
+      "path": "regelsuche-core/src/test/java/de/regelsuche/docs/StrategyCodeReferences.java",
+      "gitBlob": "0e80d77a1b7c015d390c14804db43e161d9581fc",
+      "bytes": 3964,
+      "sha256": "7bd938d7060e01d0a1df3d1f6df6cedf207ff5ce68b911603048dab5c5a207bc"
+    },
+    {
+      "path": "regelsuche-discovery-sdk/pom.xml",
+      "gitBlob": "8da2c03b33b667c02e4d048a824ccc942d69f0ae",
+      "bytes": 4021,
+      "sha256": "388e01725072bb6bdb16ace8d48512f51c778deced768f0038a0e45772e0f111"
+    },
+    {
+      "path": "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ProgramPlanDiscoveryTest.java",
+      "gitBlob": "90a66663c98dd92cc21a0ea89de08e33cb01fa1a",
+      "bytes": 21519,
+      "sha256": "7a90855de1fd83081a003d6e523f88b6b49bba1597032b75879d52e8f6e8ffeb"
+    },
+    {
+      "path": "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/RationalProgramDiscoveryTest.java",
+      "gitBlob": "f854d5776b0c31b04a6b9d14420dc6d19d7d67cc",
+      "bytes": 19389,
+      "sha256": "f738f45d31e1b6f0cacacf82ea5b298ac366eaec8a29ad09798979f6143030e0"
+    },
+    {
+      "path": "regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/ProgramPlan.java",
+      "gitBlob": "c392b701d5cf6cdb5b1017045568596620a964d7",
+      "bytes": 16481,
+      "sha256": "cb66ddbe38c11d37cd0f21c382e9bc4e0072bd4e6b803694a0435b60e9397fd9"
+    },
+    {
+      "path": "regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/ProgramPlanCosts.java",
+      "gitBlob": "3b7c26fe24909929be12f6a151e34690da4e9d25",
+      "bytes": 9943,
+      "sha256": "819217c0da41cad63650085a3648ff95b0274921017b0dd9c44e3f9454d4e636"
+    },
+    {
+      "path": "regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/ProgramPlanJson.java",
+      "gitBlob": "5acbf95c2c9a79af73d40de766d87e591d71dd41",
+      "bytes": 3857,
+      "sha256": "00ed5c85bad7144a5560a4fe3f65618176fc86c274fa4936275d0160b828465e"
+    },
+    {
+      "path": "regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/ProgramPlanPlanner.java",
+      "gitBlob": "b36227f854f98722a5c0c5beb6bef02d11f245dc",
+      "bytes": 13700,
+      "sha256": "de202f53dc20471fbbe11c777e922286de923689468ced2c594b1cacbe2d3a66"
+    },
+    {
+      "path": "regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/ProgramPlanTransport.java",
+      "gitBlob": "0f5693e74328e1e983121035c996991be55fcb70",
+      "bytes": 3667,
+      "sha256": "1789d36153f5733163e5a29bcf62041d4c82c6b6d2936ef546565397e450b6a8"
+    },
+    {
+      "path": "regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/RationalProgramPlans.java",
+      "gitBlob": "1a233f45e39e53c84d1086773573d68760179698",
+      "bytes": 8703,
+      "sha256": "e301f362632eb195eb22344646921ddf159340d30e3377a32d4dd03d258f30df"
+    },
+    {
+      "path": "regelsuche-quality/src/main/java/de/regelsuche/quality/complexity/ComplexityHotspotReportMain.java",
+      "gitBlob": "a4afc2ee4603b5fc63a2c056f25de7d5eaa1f0f7",
+      "bytes": 11161,
+      "sha256": "b2bb44548a2e65213258f8349253e45f68f2d556ff6c0adc86d36282092106fa"
+    }
+  ],
+  "hostedCommit": "e441ce138af3d2be915e494c12819cde31680c53",
+  "hostedTree": "6fa697cb86ba7c0d5d0cac447a434737259ee434"
+}

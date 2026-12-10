@@ -1,0 +1,25 @@
+{
+  "status": "PASSED",
+  "treeChecks": [
+    {
+      "phase": "original",
+      "tree": "244e8b21ca9434df90df2a2bf68ee4431e2294d4"
+    },
+    {
+      "phase": "forward: source-diffs/original-e-to-red-native-source.patch.gz",
+      "tree": "c746b78dbd902660b0ae571a58f51af54aacf4f9"
+    },
+    {
+      "phase": "forward: source-diffs/red-native-source-to-green-final.patch.gz",
+      "tree": "6fa697cb86ba7c0d5d0cac447a434737259ee434"
+    },
+    {
+      "phase": "reverse: source-diffs/red-native-source-to-green-final.patch.gz",
+      "tree": "c746b78dbd902660b0ae571a58f51af54aacf4f9"
+    },
+    {
+      "phase": "reverse: source-diffs/original-e-to-red-native-source.patch.gz",
+      "tree": "244e8b21ca9434df90df2a2bf68ee4431e2294d4"
+    }
+  ]
+}
