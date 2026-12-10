@@ -28,6 +28,16 @@
   <build><plugins><plugin>
     <groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId>
     <executions><execution>
+      <id>scientific-discovery-strict-main</id><phase>process-classes</phase>
+      <goals><goal>testCompile</goal></goals>
+      <configuration>
+        <compileSourceRoots><compileSourceRoot>${project.build.sourceDirectory}</compileSourceRoot></compileSourceRoots>
+        <outputDirectory>${project.build.directory}/strict-classes</outputDirectory>
+        <testIncludes><testInclude>**/RegelsucheDiscovery.java</testInclude></testIncludes>
+        <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs>
+        <failOnWarning>true</failOnWarning>
+      </configuration>
+    </execution><execution>
       <id>equation-discovery-strict-tests</id><phase>process-test-classes</phase>
       <goals><goal>testCompile</goal></goals>
       <configuration>
@@ -38,9 +48,26 @@
           <testInclude>**/AdaptiveErbenchStudy*.java</testInclude>
           <testInclude>**/AdaptiveEquationDiscoveryTest.java</testInclude>
           <testInclude>**/StableFormulaDiscoveryTest.java</testInclude>
+          <testInclude>**/RecursiveFormulaDiscoveryTest.java</testInclude>
+          <testInclude>**/RecursiveFormulaStudyTest.java</testInclude>
         </testIncludes>
         <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs>
         <failOnWarning>true</failOnWarning>
+      </configuration>
+    </execution><execution>
+      <id>configured-proposals-strict-main</id><phase>process-classes</phase><goals><goal>testCompile</goal></goals>
+      <configuration>
+        <compileSourceRoots><compileSourceRoot>${project.build.sourceDirectory}</compileSourceRoot></compileSourceRoots>
+        <outputDirectory>${project.build.directory}/configured-proposals-strict-classes</outputDirectory>
+        <testIncludes><testInclude>**/ConfiguredFormulaProposals.java</testInclude></testIncludes>
+        <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
+      </configuration>
+    </execution><execution>
+      <id>configured-proposals-strict-tests</id><phase>process-test-classes</phase><goals><goal>testCompile</goal></goals>
+      <configuration>
+        <outputDirectory>${project.build.directory}/configured-proposals-strict-test-classes</outputDirectory>
+        <testIncludes><testInclude>**/ConfiguredFormulaProposalsTest.java</testInclude></testIncludes>
+        <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
       </configuration>
     </execution>
     <execution>
@@ -63,7 +90,8 @@
         <testIncludes><testInclude>**/DynamicsDiscoveryTest.java</testInclude></testIncludes>
         <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
       </configuration>
-    </execution></executions>
+    </execution>
+    </executions>
   </plugin></plugins></build>
 <profiles>
     <profile>

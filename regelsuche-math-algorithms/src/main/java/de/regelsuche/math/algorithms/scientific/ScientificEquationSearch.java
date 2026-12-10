@@ -61,6 +61,24 @@ public final class ScientificEquationSearch {
     }
 
     /**
+     * Adds caller-supplied typed proposals. Providers receive only the fitting fold. The explicit
+     * budget bounds all new core fits together and, when enabled, recursive evolution; it takes
+     * precedence over the option's recursive budget. Existing candidates and holdouts are retained.
+     */
+    public static EquationSearchResult discoverWithOptions(double[][] measurements, double[] targets,
+            EquationSearchOptions options, List<EquationCandidateProvider> providers, EquationCandidateBudget budget) {
+        return discoverInternal(measurements, targets, null, options, null, List.copyOf(providers),
+                Objects.requireNonNull(budget, "budget"));
+    }
+
+    /** Uses the same fitting-only provider boundary while keeping complete measurement series together. */
+    public static EquationSearchResult discoverWithOptions(double[][] measurements, double[] targets, long[] seriesIds,
+            EquationSearchOptions options, List<EquationCandidateProvider> providers, EquationCandidateBudget budget) {
+        return discoverInternal(measurements, targets, Objects.requireNonNull(seriesIds, "seriesIds"), options, null,
+                List.copyOf(providers), Objects.requireNonNull(budget, "budget"));
+    }
+
+    /**
      * Learns a nonnegative angular-frequency law for grouped experiments even when their
      * amplitudes and phases differ. The held-out unit is a distinct setting of all controls.
      */
@@ -94,8 +112,16 @@ public final class ScientificEquationSearch {
 
     private static EquationSearchResult discoverInternal(double[][] measurements, double[] targets, long[] seriesIds,
                                                          EquationSearchOptions options, EquationModel source) {
+        return discoverInternal(measurements, targets, seriesIds, options, source, List.of(), null);
+    }
+
+    private static EquationSearchResult discoverInternal(double[][] measurements, double[] targets, long[] seriesIds,
+            EquationSearchOptions options, EquationModel source, List<EquationCandidateProvider> providers,
+            EquationCandidateBudget providerBudget) {
         int features = validateMeasurements(measurements, targets, seriesIds, options);
-        var diagnostics = new SearchDiagnostics(options.structures().contains(EquationSearchOptions.Structure.SEARCH_DIAGNOSTICS));
+        validateProviders(features, providers, options);
+        var diagnostics = new SearchDiagnostics(!providers.isEmpty()
+                || options.structures().contains(EquationSearchOptions.Structure.SEARCH_DIAGNOSTICS));
         var control = options.structures().contains(EquationSearchOptions.Structure.MULTI_COORDINATE_LAWS)
                 ? new SearchControl(options.adaptiveSearch().orElseGet(EquationSearchBudget::standard)) : null;
         int[] sampled = sampleRows(measurements, targets, seriesIds, features);
@@ -136,13 +162,7 @@ public final class ScientificEquationSearch {
                         seriesIds == null && structures.contains(EquationSearchOptions.Structure.TRANSIENT_FITTING))
                 : List.<EquationModel>of();
         var validatedRational = new ArrayList<EquationModel>();
-        BiConsumer<EquationModel, EquationModel> acceptRational = (free, fixed) -> {
-            if (RationalCoordinateFit.compatible(free, fixed, x, y, folds[1])
-                    && RationalCoordinateFit.compatible(free, fixed, x, y, folds[2])) {
-                validatedRational.add(fixed);
-                recordPair.accept(free, fixed);
-            }
-        };
+        var acceptRational = rationalAlternatives(x, y, folds, validatedRational, recordPair);
         if (structures.contains(EquationSearchOptions.Structure.JOINT_COORDINATE_PAIRS)) {
             candidates.addAll(ComposedCoordinateSearch.fit(fitX, fitY, CoordinateDictionary.Mode.JOINT, acceptRational));
         }
@@ -151,13 +171,7 @@ public final class ScientificEquationSearch {
         // Holdout decisions must not seed another round of hypothesis generation.
         var generationEvidence = new ArrayList<>(candidates);
         candidates.addAll(validatedRational);
-        var observed = new ArrayList<EquationModel>();
-        if (structures.contains(EquationSearchOptions.Structure.EXACT_OBSERVED_POLYNOMIALS)) {
-            observed.addAll(ExactObservedPolynomial.fit(x, y, folds));
-        }
-        if (structures.contains(EquationSearchOptions.Structure.EXACT_MULTIVARIATE_POLYNOMIALS)) {
-            observed.addAll(ExactMultivariateSearch.fit(x, y, folds));
-        }
+        var observed = observedCandidates(structures, x, y, folds);
         candidates.addAll(observed);
         options.targetRoundingRadius().ifPresent(radius ->
                 candidates.addAll(RoundedRationalLaws.fit(x, y, folds, radius)));
@@ -175,19 +189,16 @@ public final class ScientificEquationSearch {
         // whether another generator runs or seed its numerical parameters.
         extra.stream().filter(model -> !unrestricted.containsKey(model)).forEach(generationEvidence::add);
         var termination = addAdaptiveCandidates(extra, generationEvidence, fitX, fitY, options, control, diagnostics);
-        addStableCandidates(candidates, extra, fitX, fitY, structures, diagnostics);
-        if (!extra.isEmpty()) {
-            var additions = rankWithDiagnostics(extra, x, y, folds, diagnostics, "additional_validation");
-            var combined = new ArrayList<>(ranked);
-            combined.addAll(additions);
-            combined.sort(ModelValidation.ORDER);
-            ranked = combined;
-            // Keep the earlier discrete alternative available, but its relative-error preference
-            // only applies while the earlier portfolio still supplies the relative winner.
-            if (simple.isPresent() && EquationSearchResult.lowestRelativeTail(ranked).filter(additions::contains).isPresent()) {
-                simple = Optional.empty();
-            }
+        var formulaCandidates = EquationCandidatePipeline.fit(generationEvidence, fitX, fitY,
+                options.recursiveSearch(), providers, providerBudget, diagnostics);
+        extra.addAll(formulaCandidates.models());
+        if (formulaCandidates.termination() != EquationSearchDiagnostics.Termination.COMPLETED) {
+            termination = formulaCandidates.termination();
         }
+        addStableCandidates(candidates, extra, fitX, fitY, structures, diagnostics);
+        var combined = validateAdditionalCandidates(extra, ranked, simple, x, y, folds, diagnostics);
+        ranked = combined.ranked();
+        simple = combined.relative();
         var choices = refineCoefficientChoices(structures, ranked, simple, x, y, folds, unrestricted);
         ranked = choices.ranked();
         var parsimonious = choices.parsimonious();
@@ -201,6 +212,53 @@ public final class ScientificEquationSearch {
                 ModelValidation.compareCoefficients(ranked, unrestricted, x, y, folds[1], folds[2]),
                 evidence.path(), evidence.alternatives(), simple, evidence.observed(), extrapolation,
                 diagnostics.snapshot(termination));
+    }
+
+    private static void validateProviders(int features, List<EquationCandidateProvider> providers, EquationSearchOptions options) {
+        EquationCandidatePipeline.validateProviders(providers);
+        if (features > 8 && (!providers.isEmpty() || options.recursiveSearch().isPresent())) {
+            throw new IllegalArgumentException("portable formula proposals support one to eight feature columns");
+        }
+    }
+
+    private static BiConsumer<EquationModel, EquationModel> rationalAlternatives(double[][] x, double[] y, int[][] folds,
+            List<EquationModel> validated, BiConsumer<EquationModel, EquationModel> recordPair) {
+        return (free, fixed) -> {
+            if (RationalCoordinateFit.compatible(free, fixed, x, y, folds[1])
+                    && RationalCoordinateFit.compatible(free, fixed, x, y, folds[2])) {
+                validated.add(fixed);
+                recordPair.accept(free, fixed);
+            }
+        };
+    }
+
+    private static List<EquationModel> observedCandidates(Set<EquationSearchOptions.Structure> structures,
+            double[][] x, double[] y, int[][] folds) {
+        var observed = new ArrayList<EquationModel>();
+        if (structures.contains(EquationSearchOptions.Structure.EXACT_OBSERVED_POLYNOMIALS)) {
+            observed.addAll(ExactObservedPolynomial.fit(x, y, folds));
+        }
+        if (structures.contains(EquationSearchOptions.Structure.EXACT_MULTIVARIATE_POLYNOMIALS)) {
+            observed.addAll(ExactMultivariateSearch.fit(x, y, folds));
+        }
+        return observed;
+    }
+
+    private record ValidatedAdditions(List<RankedEquation> ranked, Optional<RankedEquation> relative) {}
+
+    private static ValidatedAdditions validateAdditionalCandidates(List<EquationModel> extra, List<RankedEquation> ranked,
+            Optional<RankedEquation> simple, double[][] x, double[] y, int[][] folds, SearchDiagnostics diagnostics) {
+        if (extra.isEmpty()) return new ValidatedAdditions(ranked, simple);
+        var additions = rankWithDiagnostics(extra, x, y, folds, diagnostics, "additional_validation");
+        var combined = new ArrayList<>(ranked);
+        combined.addAll(additions);
+        combined.sort(ModelValidation.ORDER);
+        // Keep the earlier discrete alternative available, but its relative-error preference
+        // only applies while the earlier portfolio still supplies the relative winner.
+        if (simple.isPresent() && EquationSearchResult.lowestRelativeTail(combined).filter(additions::contains).isPresent()) {
+            simple = Optional.empty();
+        }
+        return new ValidatedAdditions(combined, simple);
     }
 
     private record CoefficientChoices(List<RankedEquation> ranked, Optional<RankedEquation> parsimonious,

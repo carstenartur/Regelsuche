@@ -4,6 +4,7 @@ import de.regelsuche.discovery.domain.DiscoveryDomain;
 import de.regelsuche.discovery.domain.DiscoveryDomain.DiscoveryBudget;
 import de.regelsuche.discovery.domain.DiscoveryDomain.DiscoverySeed;
 import de.regelsuche.discovery.domain.DomainDiscoveryRunner;
+import de.regelsuche.discovery.scientific.ConfiguredFormulaProvider;
 import de.regelsuche.discovery.scientific.ExactSequenceSpectrum;
 import de.regelsuche.discovery.scientific.ScientificEquationDiscovery;
 import de.regelsuche.discovery.scientific.ScientificLawArchiveCodec;
@@ -12,6 +13,8 @@ import de.regelsuche.math.algorithms.scientific.MultipleShooting;
 import de.regelsuche.math.algorithms.scientific.NoiseAwareParticleDynamics;
 import de.regelsuche.math.algorithms.scientific.ParticleDynamics;
 import de.regelsuche.math.algorithms.scientific.WeakErrorsInVariables;
+import de.regelsuche.math.algorithms.scientific.EquationCandidateBudget;
+import de.regelsuche.math.algorithms.scientific.EquationCandidateProvider;
 import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
 import de.regelsuche.math.algorithms.scientific.ScientificLawArchive;
 import de.regelsuche.math.algorithms.scientific.RobustEquationFit;
@@ -37,9 +40,11 @@ import de.regelsuche.math.algorithms.sequence.SequenceGenerators;
 import de.regelsuche.sdk.discovery.reference.RecurrenceReferences;
 import java.io.IOException;
 import java.math.BigInteger;
+import java.net.URI;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Supplier;
 
 /**
  * Headless entry point for one bounded discovery run.
@@ -369,6 +374,18 @@ public final class RegelsucheDiscovery {
         return DynamicsDiscovery.selectRollouts(hypotheses, selection, options);
     }
 
+    /** Creates an explicit OpenAI-compatible endpoint provider; construction performs no request. */
+    public static ConfiguredFormulaProvider configuredFormulaProvider(URI endpoint, String model,
+            Supplier<String> authorization, ConfiguredFormulaProvider.Limits limits) {
+        return ConfiguredFormulaProposals.create(endpoint, model, authorization, limits);
+    }
+
+    /** Uses a distinct caller-supplied ID when combining multiple configured endpoints. */
+    public static ConfiguredFormulaProvider configuredFormulaProvider(String id, URI endpoint, String model,
+            Supplier<String> authorization, ConfiguredFormulaProvider.Limits limits) {
+        return ConfiguredFormulaProposals.create(id, endpoint, model, authorization, limits);
+    }
+
     /** Adds the candidate sources selected by the caller and validates them on target measurements. */
     public static EquationSearchResult discoverEquationsWithOptions(double[][] measurements, double[] targets,
             EquationSearchOptions options) {
@@ -379,6 +396,23 @@ public final class RegelsucheDiscovery {
     public static EquationSearchResult discoverEquationsWithOptions(double[][] measurements, double[] targets,
             long[] seriesIds, EquationSearchOptions options) {
         return ScientificEquationDiscovery.discoverWithOptions(measurements, targets, seriesIds, options);
+    }
+
+    /**
+     * Fits optional typed proposals using fitting observations only. All proposals share the supplied
+     * deterministic work allowance and ordinary validation policy. If recursive search is also enabled,
+     * this explicit budget bounds that extension as well. Providers are cooperative caller-owned code.
+     */
+    public static EquationSearchResult discoverEquationsWithOptions(double[][] measurements, double[] targets,
+            EquationSearchOptions options, List<EquationCandidateProvider> providers, EquationCandidateBudget budget) {
+        return ScientificEquationDiscovery.discoverWithOptions(measurements, targets, options, providers, budget);
+    }
+
+    /** Keeps complete measurement series on one side of the provider/validation boundary. */
+    public static EquationSearchResult discoverEquationsWithOptions(double[][] measurements, double[] targets,
+            long[] seriesIds, EquationSearchOptions options, List<EquationCandidateProvider> providers,
+            EquationCandidateBudget budget) {
+        return ScientificEquationDiscovery.discoverWithOptions(measurements, targets, seriesIds, options, providers, budget);
     }
 
     /**
