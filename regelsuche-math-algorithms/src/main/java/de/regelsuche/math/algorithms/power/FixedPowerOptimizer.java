@@ -8,6 +8,30 @@ import java.util.*;
 /** Bounded addition-chain synthesis for fixed exponents. Search proposes a schedule without assuming an algebra. */
 public final class FixedPowerOptimizer {
     public record SearchResult(Optional<FixedPowerPlan> plan,String reason,long work) { }
+    /** Exact structural measurements of one independently checked candidate. */
+    public record CandidateCost(int width, int multiplications, int squares, int liveSlots, BigInteger score) { }
+    /** A resource stop may retain a fully checked winner. complete concerns only the
+     * requested widths; it does not claim optimality over arbitrary addition chains.
+     */
+    public record SelectionResult(Optional<FixedPowerPlan> plan, Optional<CandidateCost> selectedCost,
+            List<CandidateCost> candidates, boolean complete, String reason, long work) {
+        public SelectionResult { candidates = List.copyOf(candidates); }
+        public int selectedWidth() { return selectedCost.map(CandidateCost::width).orElse(0); }
+    }
+
+    /** Compare binary with widths 2..maximumWindowWidth using one budget and deadline.
+     * Every returned plan has passed the independent exponent checker under the explicit
+     * monoid premise. Equal scores keep the earlier width, so binary wins a tie.
+     * Model costs do not predict a backend speedup. The caller must additionally establish
+     * that a supplied specialized square agrees with multiplication by itself.
+     */
+    public SelectionResult searchBest(BigInteger exponent, int maximumWindowWidth, FixedPowerCostModel costs,
+            boolean totalAssociativeMultiplicationWithIdentity, IterationLimits budget,
+            BooleanSupplier cancellation) {
+        return FixedPowerPortfolio.select(exponent, maximumWindowWidth, costs,
+                totalAssociativeMultiplicationWithIdentity, budget, cancellation);
+    }
+
     public SearchResult search(BigInteger exponent,IterationLimits budget,BooleanSupplier cancellation) {
         var work=new PowerWork(budget,cancellation);
         try { return new SearchResult(Optional.of(synthesize(exponent,work)),"CANDIDATE",work.used); }
@@ -43,7 +67,7 @@ public final class FixedPowerOptimizer {
         return table + 6L * Math.max(10, steps);
     }
 
-    private static FixedPowerPlan windowed(BigInteger exponent, int width, PowerWork work) {
+    static FixedPowerPlan windowed(BigInteger exponent, int width, PowerWork work) {
         work.exponent(exponent);
         var steps = new ArrayList<FixedPowerPlan.Multiplication>();
         // odd[k] is the node for base^(2k+1). Build only as far as the actual windows require.
