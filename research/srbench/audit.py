@@ -72,6 +72,11 @@ def check_alternatives(row, truth, key):
               f"Missing {name} formula for {key}")
         if result.get("status") == "ok":
             check_metrics(result, truth, (*key, name))
+        elif result.get("status") == "invalid_score":
+            check("prediction" in result and not {"r2", "mae"} & result.keys(),
+                  f"Invalid {name} score failure for {key}")
+            computed = score(dict(status="ok", prediction=result["prediction"]), truth)
+            check(computed["status"] == "invalid_score", f"Wrong {name} score failure for {key}")
         else:
             check(result.get("status") == "invalid_predict" and not {"prediction", "r2", "mae"} & result.keys(),
                   f"Invalid {name} failure for {key}")
