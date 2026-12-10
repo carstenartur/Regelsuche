@@ -177,6 +177,9 @@ Vorhersagen, Ranglisten, Hashes, Audits und nativen Wiederholungen in den Archiv
 Die lokale Commit-ID muss auf einem späteren Veröffentlichungsremote nicht
 existieren: [implementation-manifest.json](evidence/implementation-manifest.json)
 identifiziert die eingefrorenen Laufzeit- und Prüferdateien zusätzlich über SHA-256.
+Die [vollständige Quellenüberlagerung](source-snapshot/README.md) stellt diesen
+historischen Stand auf der öffentlichen Basis wieder her, auch nach der späteren
+semantikerhaltenden CI-Extraktion. Alle ursprünglichen Manifesthashes bleiben erhalten.
 Die Eingangsmatrizen sind die bereits archivierten v2-Panels unter
 [adaptive-erbench/evidence](../adaptive-erbench/evidence/README.md). Die Portfolios
 werden als Differenzen zu den dort vorhandenen Baseline-Archiven gespeichert.
@@ -191,6 +194,7 @@ und byteweise mit den vollständigen ursprünglichen Studienverzeichnissen vergl
 ### Historischen Vergleich reproduzieren
 
 Die Profile sind auch im vorhandenen `scripts/erbench/fit.py` auswählbar. Nach
+Wiederherstellung des historischen Laufzeitbaums gemäß dem Quellenarchiv und
 Abschluss **aller** Anpassungen prüft `audit.py WORK PANEL ERBENCH_SOURCE
 KNOWN_SYMBOLIC_TSV` die Dateien. Für den 448er-Satz kommt
 `--arms shared recovered` hinzu. `KNOWN_SYMBOLIC_TSV` ist der frühere

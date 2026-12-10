@@ -1,0 +1,481 @@
+{
+  "schema": "regelsuche-formula-ci-verification/v1",
+  "original_integration_local_commit": "864f98f42d797f8a22b421845afd5d430619776d",
+  "original_integration_tree": "547076e7e6d919cd10e8394d9e6db2b9167b1184",
+  "source_sha256": {
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificEquationSearch.java": "a2146b5206b8428c8de1fc1cd7a31cffa0eb24b11a1ca4d14eeecae043a1d627",
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SymbolicCoefficientNativeReplay.java": "4b8b01e69d676706366150f3d47233da60d7ba0a78f8ff851cd2d55acdfa5b32",
+    "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ScientificFactoredResponseTest.java": "2aefcc6c720f6bb0d305525a3dabfcc3631d25f9c61e4f247583505ebbadd349"
+  },
+  "tests": {
+    "total": 31,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "suites": [
+      {
+        "name": "de.regelsuche.math.algorithms.scientific.TranslatedResponseSearchTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "de.regelsuche.math.algorithms.scientific.SymbolicCoefficientRecoveryTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "de.regelsuche.math.algorithms.scientific.SymbolicCoefficientSelectionTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "de.regelsuche.math.algorithms.scientific.ShortDecimalCoefficientsTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "de.regelsuche.sdk.discovery.cli.EquationFitCliTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "de.regelsuche.sdk.discovery.ScientificFactoredResponseTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ],
+    "maven_log_sha256": "fb869978d43d6bf0bbe8df1079c5ce100baf8ccba28debd0833eb72c22384d91"
+  },
+  "quality": {
+    "extractor_version": "0.1.10",
+    "extractor_revision": "b409bed957c31d63ce7b6ef37205890f0f0ebd9a",
+    "extractor_exit": 0,
+    "hotspot_exit": 0,
+    "status": "PASSED",
+    "violations": [],
+    "policy_inputs_sha256": {
+      "config/quality/complexity-hotspots.json": "67cfc003891fcb8765a0d9999ce68fe4d65f357d189af21d099d6e3dbb3b50d4",
+      "ai-knowledge/complexity-baseline.json": "05dd73f3d2f4651e29898ed0ac985bdabb957126229aee25eadc43265abedba5",
+      "ai-knowledge-verification/build.gradle": "d98aab126212c0a594a46faf9b94fc01b3adcbb98c491d6b2aeb5549792b891b",
+      "gradle.properties": "2d0c622ff20ce78d0432c004df2dba7af170bdb50f5ce68faffdc5bcd1f1b285"
+    },
+    "policy_and_baseline_unchanged": true,
+    "methods": [
+      {
+        "type": "de.regelsuche.math.algorithms.scientific.ScientificEquationSearch",
+        "signature": "private static EquationSearchResult discoverInternal(double[][] measurements, double[] targets, long[] seriesIds, EquationSearchOptions options, EquationModel source)",
+        "sourceFile": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificEquationSearch.java",
+        "startLine": 95,
+        "endLine": 204,
+        "lineCount": 110,
+        "cyclomaticComplexity": 24,
+        "cognitiveComplexity": 24,
+        "maxNestingDepth": 2,
+        "decisionPointCount": 23,
+        "decisionPointsByKind": {
+          "conditionalExpression": 6,
+          "if": 11,
+          "booleanOperator": 5,
+          "loop": 1
+        },
+        "complexityProvider": "jdt-ast",
+        "complexityAccuracy": "ast"
+      },
+      {
+        "type": "de.regelsuche.math.algorithms.scientific.ScientificEquationSearch",
+        "signature": "private static CoefficientChoices refineCoefficientChoices(Set<EquationSearchOptions.Structure> structures, List<RankedEquation> ranked, Optional<RankedEquation> simple, double[][] x, double[] y, int[][] folds, IdentityHashMap<EquationModel,EquationModel> unrestricted)",
+        "sourceFile": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificEquationSearch.java",
+        "startLine": 209,
+        "endLine": 227,
+        "lineCount": 19,
+        "cyclomaticComplexity": 5,
+        "cognitiveComplexity": 6,
+        "maxNestingDepth": 2,
+        "decisionPointCount": 4,
+        "decisionPointsByKind": {
+          "if": 3,
+          "conditionalExpression": 1
+        },
+        "complexityProvider": "jdt-ast",
+        "complexityAccuracy": "ast"
+      },
+      {
+        "type": "de.regelsuche.math.algorithms.scientific.SymbolicCoefficientNativeReplay",
+        "signature": "public static void main(String[] args)",
+        "sourceFile": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SymbolicCoefficientNativeReplay.java",
+        "startLine": 26,
+        "endLine": 39,
+        "lineCount": 14,
+        "cyclomaticComplexity": 4,
+        "cognitiveComplexity": 3,
+        "maxNestingDepth": 1,
+        "decisionPointCount": 3,
+        "decisionPointsByKind": {
+          "if": 2,
+          "loop": 1
+        },
+        "complexityProvider": "jdt-ast",
+        "complexityAccuracy": "ast"
+      },
+      {
+        "type": "de.regelsuche.math.algorithms.scientific.SymbolicCoefficientNativeReplay",
+        "signature": "private SymbolicCoefficientNativeReplay()",
+        "constructor": true,
+        "sourceFile": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SymbolicCoefficientNativeReplay.java",
+        "startLine": 23,
+        "endLine": 23,
+        "lineCount": 1,
+        "cyclomaticComplexity": 1,
+        "cognitiveComplexity": 0,
+        "maxNestingDepth": 0,
+        "decisionPointCount": 0,
+        "decisionPointsByKind": {},
+        "complexityProvider": "jdt-ast",
+        "complexityAccuracy": "ast"
+      },
+      {
+        "type": "de.regelsuche.math.algorithms.scientific.SymbolicCoefficientNativeReplay",
+        "signature": "private static void replayCase(String id, Path oldWork, Path work, Path output, Map<String,String> before, Map<String,String> after)",
+        "sourceFile": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SymbolicCoefficientNativeReplay.java",
+        "startLine": 43,
+        "endLine": 56,
+        "lineCount": 14,
+        "cyclomaticComplexity": 6,
+        "cognitiveComplexity": 5,
+        "maxNestingDepth": 1,
+        "decisionPointCount": 5,
+        "decisionPointsByKind": {
+          "if": 1,
+          "conditionalExpression": 4
+        },
+        "complexityProvider": "jdt-ast",
+        "complexityAccuracy": "ast"
+      },
+      {
+        "type": "de.regelsuche.math.algorithms.scientific.SymbolicCoefficientNativeReplay",
+        "signature": "private static BoundModels bindModels(String id, Path oldWork, Path work, Map<String,String> before, Map<String,String> after)",
+        "sourceFile": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SymbolicCoefficientNativeReplay.java",
+        "startLine": 58,
+        "endLine": 68,
+        "lineCount": 11,
+        "cyclomaticComplexity": 4,
+        "cognitiveComplexity": 3,
+        "maxNestingDepth": 1,
+        "decisionPointCount": 3,
+        "decisionPointsByKind": {
+          "if": 1,
+          "booleanOperator": 1,
+          "conditionalExpression": 1
+        },
+        "complexityProvider": "jdt-ast",
+        "complexityAccuracy": "ast"
+      },
+      {
+        "type": "de.regelsuche.math.algorithms.scientific.SymbolicCoefficientNativeReplay",
+        "signature": "private static Map<String,String> frozenBaseline(String id, Path oldWork, Path work, Map<String,String> before)",
+        "sourceFile": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SymbolicCoefficientNativeReplay.java",
+        "startLine": 70,
+        "endLine": 83,
+        "lineCount": 14,
+        "cyclomaticComplexity": 5,
+        "cognitiveComplexity": 4,
+        "maxNestingDepth": 1,
+        "decisionPointCount": 4,
+        "decisionPointsByKind": {
+          "if": 2,
+          "booleanOperator": 2
+        },
+        "complexityProvider": "jdt-ast",
+        "complexityAccuracy": "ast"
+      },
+      {
+        "type": "de.regelsuche.math.algorithms.scientific.SymbolicCoefficientNativeReplay",
+        "signature": "private static BoundModels reconstructModels(Map<String,String> frozen, Path trainPath, String expectedExpression)",
+        "sourceFile": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SymbolicCoefficientNativeReplay.java",
+        "startLine": 85,
+        "endLine": 101,
+        "lineCount": 17,
+        "cyclomaticComplexity": 5,
+        "cognitiveComplexity": 4,
+        "maxNestingDepth": 1,
+        "decisionPointCount": 4,
+        "decisionPointsByKind": {
+          "if": 3,
+          "booleanOperator": 1
+        },
+        "complexityProvider": "jdt-ast",
+        "complexityAccuracy": "ast"
+      },
+      {
+        "type": "de.regelsuche.math.algorithms.scientific.SymbolicCoefficientNativeReplay",
+        "signature": "private static double[] repairedPredictions(BoundModels bound, Data external, double[] previous)",
+        "sourceFile": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SymbolicCoefficientNativeReplay.java",
+        "startLine": 103,
+        "endLine": 115,
+        "lineCount": 13,
+        "cyclomaticComplexity": 4,
+        "cognitiveComplexity": 6,
+        "maxNestingDepth": 3,
+        "decisionPointCount": 3,
+        "decisionPointsByKind": {
+          "if": 2,
+          "loop": 1
+        },
+        "complexityProvider": "jdt-ast",
+        "complexityAccuracy": "ast"
+      },
+      {
+        "type": "de.regelsuche.math.algorithms.scientific.SymbolicCoefficientNativeReplay",
+        "signature": "private static void writePredictions(Path path, double[] values)",
+        "sourceFile": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SymbolicCoefficientNativeReplay.java",
+        "startLine": 117,
+        "endLine": 122,
+        "lineCount": 6,
+        "cyclomaticComplexity": 2,
+        "cognitiveComplexity": 1,
+        "maxNestingDepth": 1,
+        "decisionPointCount": 1,
+        "decisionPointsByKind": {
+          "loop": 1
+        },
+        "complexityProvider": "jdt-ast",
+        "complexityAccuracy": "ast"
+      },
+      {
+        "type": "de.regelsuche.math.algorithms.scientific.SymbolicCoefficientNativeReplay",
+        "signature": "private static String expression(EquationModel model)",
+        "sourceFile": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SymbolicCoefficientNativeReplay.java",
+        "startLine": 124,
+        "endLine": 127,
+        "lineCount": 4,
+        "cyclomaticComplexity": 1,
+        "cognitiveComplexity": 0,
+        "maxNestingDepth": 0,
+        "decisionPointCount": 0,
+        "decisionPointsByKind": {},
+        "complexityProvider": "jdt-ast",
+        "complexityAccuracy": "ast"
+      },
+      {
+        "type": "de.regelsuche.math.algorithms.scientific.SymbolicCoefficientNativeReplay",
+        "signature": "private static boolean strict(double[] prediction, double[] target)",
+        "sourceFile": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SymbolicCoefficientNativeReplay.java",
+        "startLine": 129,
+        "endLine": 134,
+        "lineCount": 6,
+        "cyclomaticComplexity": 4,
+        "cognitiveComplexity": 4,
+        "maxNestingDepth": 2,
+        "decisionPointCount": 3,
+        "decisionPointsByKind": {
+          "loop": 1,
+          "if": 1,
+          "booleanOperator": 1
+        },
+        "complexityProvider": "jdt-ast",
+        "complexityAccuracy": "ast"
+      },
+      {
+        "type": "de.regelsuche.math.algorithms.scientific.SymbolicCoefficientNativeReplay",
+        "signature": "private static int nonfinite(double[] values)",
+        "sourceFile": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SymbolicCoefficientNativeReplay.java",
+        "startLine": 136,
+        "endLine": 140,
+        "lineCount": 5,
+        "cyclomaticComplexity": 3,
+        "cognitiveComplexity": 3,
+        "maxNestingDepth": 2,
+        "decisionPointCount": 2,
+        "decisionPointsByKind": {
+          "loop": 1,
+          "if": 1
+        },
+        "complexityProvider": "jdt-ast",
+        "complexityAccuracy": "ast"
+      },
+      {
+        "type": "de.regelsuche.math.algorithms.scientific.SymbolicCoefficientNativeReplay",
+        "signature": "private static String fingerprint(EquationModel model, double[][] x)",
+        "sourceFile": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SymbolicCoefficientNativeReplay.java",
+        "startLine": 142,
+        "endLine": 146,
+        "lineCount": 5,
+        "cyclomaticComplexity": 2,
+        "cognitiveComplexity": 1,
+        "maxNestingDepth": 1,
+        "decisionPointCount": 1,
+        "decisionPointsByKind": {
+          "loop": 1
+        },
+        "complexityProvider": "jdt-ast",
+        "complexityAccuracy": "ast"
+      },
+      {
+        "type": "de.regelsuche.math.algorithms.scientific.SymbolicCoefficientNativeReplay",
+        "signature": "private static String digest(byte[] bytes)",
+        "sourceFile": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SymbolicCoefficientNativeReplay.java",
+        "startLine": 148,
+        "endLine": 151,
+        "lineCount": 4,
+        "cyclomaticComplexity": 2,
+        "cognitiveComplexity": 1,
+        "maxNestingDepth": 1,
+        "decisionPointCount": 1,
+        "decisionPointsByKind": {
+          "catch": 1
+        },
+        "complexityProvider": "jdt-ast",
+        "complexityAccuracy": "ast"
+      },
+      {
+        "type": "de.regelsuche.math.algorithms.scientific.SymbolicCoefficientNativeReplay",
+        "signature": "private static Data matrix(Path path)",
+        "sourceFile": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SymbolicCoefficientNativeReplay.java",
+        "startLine": 153,
+        "endLine": 162,
+        "lineCount": 10,
+        "cyclomaticComplexity": 6,
+        "cognitiveComplexity": 6,
+        "maxNestingDepth": 2,
+        "decisionPointCount": 5,
+        "decisionPointsByKind": {
+          "if": 1,
+          "booleanOperator": 2,
+          "loop": 2
+        },
+        "complexityProvider": "jdt-ast",
+        "complexityAccuracy": "ast"
+      },
+      {
+        "type": "de.regelsuche.math.algorithms.scientific.SymbolicCoefficientNativeReplay",
+        "signature": "private static double[] predictions(Path path)",
+        "sourceFile": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SymbolicCoefficientNativeReplay.java",
+        "startLine": 164,
+        "endLine": 172,
+        "lineCount": 9,
+        "cyclomaticComplexity": 4,
+        "cognitiveComplexity": 3,
+        "maxNestingDepth": 1,
+        "decisionPointCount": 3,
+        "decisionPointsByKind": {
+          "if": 1,
+          "booleanOperator": 1,
+          "loop": 1
+        },
+        "complexityProvider": "jdt-ast",
+        "complexityAccuracy": "ast"
+      },
+      {
+        "type": "de.regelsuche.math.algorithms.scientific.SymbolicCoefficientNativeReplay",
+        "signature": "private static List<Map<String,String>> table(Path path)",
+        "sourceFile": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SymbolicCoefficientNativeReplay.java",
+        "startLine": 174,
+        "endLine": 176,
+        "lineCount": 3,
+        "cyclomaticComplexity": 1,
+        "cognitiveComplexity": 0,
+        "maxNestingDepth": 0,
+        "decisionPointCount": 0,
+        "decisionPointsByKind": {},
+        "complexityProvider": "jdt-ast",
+        "complexityAccuracy": "ast"
+      },
+      {
+        "type": "de.regelsuche.math.algorithms.scientific.SymbolicCoefficientNativeReplay",
+        "signature": "private static List<Map<String,String>> archived(Path path)",
+        "sourceFile": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SymbolicCoefficientNativeReplay.java",
+        "startLine": 178,
+        "endLine": 182,
+        "lineCount": 5,
+        "cyclomaticComplexity": 1,
+        "cognitiveComplexity": 0,
+        "maxNestingDepth": 0,
+        "decisionPointCount": 0,
+        "decisionPointsByKind": {},
+        "complexityProvider": "jdt-ast",
+        "complexityAccuracy": "ast"
+      },
+      {
+        "type": "de.regelsuche.math.algorithms.scientific.SymbolicCoefficientNativeReplay",
+        "signature": "private static List<Map<String,String>> rows(List<String> lines)",
+        "sourceFile": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SymbolicCoefficientNativeReplay.java",
+        "startLine": 184,
+        "endLine": 195,
+        "lineCount": 12,
+        "cyclomaticComplexity": 4,
+        "cognitiveComplexity": 5,
+        "maxNestingDepth": 2,
+        "decisionPointCount": 3,
+        "decisionPointsByKind": {
+          "loop": 2,
+          "if": 1
+        },
+        "complexityProvider": "jdt-ast",
+        "complexityAccuracy": "ast"
+      },
+      {
+        "type": "de.regelsuche.math.algorithms.scientific.SymbolicCoefficientNativeReplay",
+        "signature": "private static Map<String,Map<String,String>> indexed(List<Map<String,String>> rows)",
+        "sourceFile": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SymbolicCoefficientNativeReplay.java",
+        "startLine": 197,
+        "endLine": 201,
+        "lineCount": 5,
+        "cyclomaticComplexity": 3,
+        "cognitiveComplexity": 3,
+        "maxNestingDepth": 2,
+        "decisionPointCount": 2,
+        "decisionPointsByKind": {
+          "loop": 1,
+          "if": 1
+        },
+        "complexityProvider": "jdt-ast",
+        "complexityAccuracy": "ast"
+      }
+    ]
+  },
+  "native_replay": {
+    "cases": 482,
+    "fits_run": 0,
+    "journals_byte_identical": 2,
+    "prediction_files_byte_identical": 482,
+    "source_sha256": {
+      "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificEquationSearch.java": "a2146b5206b8428c8de1fc1cd7a31cffa0eb24b11a1ca4d14eeecae043a1d627",
+      "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SymbolicCoefficientNativeReplay.java": "4b8b01e69d676706366150f3d47233da60d7ba0a78f8ff851cd2d55acdfa5b32"
+    },
+    "panel_journals": [
+      {
+        "panel": "fresh",
+        "cases": 34,
+        "journal_sha256": "8a6c54651882b1724d70821bde3fb433e45dcc44036d53978d65b60b2912afd4",
+        "journal_byte_identical": true,
+        "prediction_files_byte_identical": true
+      },
+      {
+        "panel": "regression",
+        "cases": 448,
+        "journal_sha256": "f42209eac921eb66955e95f134a6d8d9dc869daf61c7d898e9dfdc94158da3fb",
+        "journal_byte_identical": true,
+        "prediction_files_byte_identical": true
+      }
+    ]
+  },
+  "artifacts_sha256": {
+    "formula-runtime-c3867cc.tar.xz": "11b295f5b78f5052198aa8fabc36667231850802ac1999527ff0fe694c4dcc48",
+    "index.json": "c2189fb9d87462f449cc8d257ff9ee2b7a9d56bd7176c4bc863606610493f3b3",
+    "verification-results.json": "c845d2a2dd065ddba5c6cc1418ff7f7fc51ab76ded38d453f3b7a05d93b658d0",
+    "native-replay-verification.json.gz": "85416aa64117ba1efb47016a62c91dddc7a2fbb1cc3f5a2350f0e12ecf11b69e",
+    "quality-gate.json.gz": "d3f501556589c74086a35b38cf5822be2d6449653954537ae8a8b93c4d14542c"
+  }
+}

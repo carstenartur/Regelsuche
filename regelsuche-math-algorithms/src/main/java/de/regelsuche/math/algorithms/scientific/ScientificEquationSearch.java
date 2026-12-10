@@ -188,6 +188,28 @@ public final class ScientificEquationSearch {
                 simple = Optional.empty();
             }
         }
+        var choices = refineCoefficientChoices(structures, ranked, simple, x, y, folds, unrestricted);
+        ranked = choices.ranked();
+        var parsimonious = choices.parsimonious();
+        simple = choices.relative();
+        var evidence = collectEvidence(ranked, forward, observed);
+        var extrapolation = structures.contains(EquationSearchOptions.Structure.EXTRAPOLATION_SELECTION)
+                ? ExtrapolationSelection.onTrainingBox(ranked, parsimonious, x, y) : Optional.<RankedEquation>empty();
+        return new EquationSearchResult(features, fitX.length, folds[1].length, folds[2].length,
+                ranked, ModelValidation.propose(ranked, x, y, measurements),
+                parsimonious,
+                ModelValidation.compareCoefficients(ranked, unrestricted, x, y, folds[1], folds[2]),
+                evidence.path(), evidence.alternatives(), simple, evidence.observed(), extrapolation,
+                diagnostics.snapshot(termination));
+    }
+
+    private record CoefficientChoices(List<RankedEquation> ranked, Optional<RankedEquation> parsimonious,
+                                      Optional<RankedEquation> relative) {}
+
+    /** Refines already selected coefficients after hypothesis generation and validation have finished. */
+    private static CoefficientChoices refineCoefficientChoices(Set<EquationSearchOptions.Structure> structures,
+            List<RankedEquation> ranked, Optional<RankedEquation> simple, double[][] x, double[] y, int[][] folds,
+            IdentityHashMap<EquationModel, EquationModel> unrestricted) {
         var parsimonious = ModelValidation.parsimonious(ranked, x, y, folds[1], folds[2]);
         if (structures.contains(EquationSearchOptions.Structure.SHORT_DECIMAL_COEFFICIENTS)) {
             var refined = decimalVariants(ranked, parsimonious, x, y, folds, unrestricted);
@@ -201,15 +223,7 @@ public final class ScientificEquationSearch {
             parsimonious = recovered.choice();
             if (recovered.relative().isPresent()) simple = recovered.relative();
         }
-        var evidence = collectEvidence(ranked, forward, observed);
-        var extrapolation = structures.contains(EquationSearchOptions.Structure.EXTRAPOLATION_SELECTION)
-                ? ExtrapolationSelection.onTrainingBox(ranked, parsimonious, x, y) : Optional.<RankedEquation>empty();
-        return new EquationSearchResult(features, fitX.length, folds[1].length, folds[2].length,
-                ranked, ModelValidation.propose(ranked, x, y, measurements),
-                parsimonious,
-                ModelValidation.compareCoefficients(ranked, unrestricted, x, y, folds[1], folds[2]),
-                evidence.path(), evidence.alternatives(), simple, evidence.observed(), extrapolation,
-                diagnostics.snapshot(termination));
+        return new CoefficientChoices(ranked, parsimonious, simple);
     }
 
     /** Appends the adaptive candidates and retains the shared controller's termination status. */

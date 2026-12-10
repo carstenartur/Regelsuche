@@ -55,6 +55,10 @@ in einen eigenen Laufzeitordner kopiert. Java: Temurin 25.0.5+8;
 Python: 3.12.16. [manifest.json](manifest.json) enthält alle Datenhashes,
 Aufteilungen, Python-Paketversionen, Archivhashes und die exakten Hashes von
 Adapter, Runner, Worker, Audit und Formelparser.
+Eine [vollständige Quellenüberlagerung](../../../docs/research/translated-responses/source-snapshot/README.md)
+rekonstruiert den damaligen mathematischen Tree auf der öffentlichen Basis,
+einschließlich aller 103 Manifestquellen. Sie erhält die historische Bindung auch
+nach der späteren semantikerhaltenden CI-Extraktion.
 
 Die Adapteränderung erlaubt die beiden bereits im SDK vorhandenen Profile.
 Sie verallgemeinert die Prüfung der CV-Metadaten auf dieselbe Auswahl bei
@@ -236,7 +240,11 @@ Artefakten ohne erneute Suche reproduziert.
 
 Nach der gemeinsamen Integration mit Formelsuche und ERBench-Qualifikation
 wurden diese 59 Tests erneut mit den frisch gebauten Klassen des gemeinsamen
-Arbeitsbaums bestanden. Der gezielte Maven-Lauf besteht zusätzlich 25 Tests
-im mathematischen Kern und in der SDK-Kommandozeile. Alle 103 Quellenhashes und
-die acht Evidenzprüfsummen stimmen weiterhin mit den eingefrorenen Manifesten
-überein. Diese Integrationsprüfung enthält keinen neuen Benchmarklauf.
+Arbeitsbaums bestanden. Der damalige gezielte Maven-Lauf bestand zusätzlich
+25 Tests im mathematischen Kern und in der SDK-Kommandozeile. Vor der späteren
+CI-Extraktion stimmten alle 103 Quellenhashes mit dem eingefrorenen Manifest
+überein; das Quellenarchiv bewahrt und bestätigt diesen vollständigen Stand.
+Die acht Evidenzprüfsummen bleiben unverändert. Die gesonderte
+[CI-Nachprüfung](../../../docs/research/translated-responses/source-snapshot/README.md#semantikerhaltende-ci-korrektur)
+bestätigt 31 gezielte Java-Tests und 482 bytegleiche native Wiederholungen ohne
+neue Anpassung. Beide Integrationsprüfungen enthalten keinen neuen Benchmarklauf.
