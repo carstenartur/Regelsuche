@@ -11,26 +11,44 @@ final class ProgramPlanTransport {
     static void check(ProgramPlan source) {
         var bound = new ProgramPlanTransport();
         for (Region region : source.regions()) {
-            bound.add(256); bound.word(region.id());
-            if (region instanceof BinaryPowerLoop power) bound.add(2L * power.exponent().bitLength());
-            if (region instanceof FreshScratchCalls scratch) for (var invocation : scratch.invocations()) {
-                bound.items(invocation.accesses().size());
-                for (var access : invocation.accesses()) { bound.items(access.cells().size()); bound.add(64L + 12L * access.cells().size()); }
-            }
-            if (region instanceof EffectSequence effects) for (var event : effects.body().events()) {
-                bound.add(128);
-                if (event instanceof EffectPreservingReuse.Snapshot snapshot) { bound.word(snapshot.output()); bound.word(snapshot.version()); }
-                else if (event instanceof EffectPreservingReuse.Compute compute) {
-                    bound.word(compute.output()); bound.word(compute.operation()); bound.words(compute.arguments());
-                } else if (event instanceof EffectPreservingReuse.Effect effect) {
-                    bound.word(effect.occurrence()); bound.words(effect.arguments());
-                } else if (event instanceof EffectPreservingReuse.Copy copy) { bound.word(copy.output()); bound.word(copy.previous()); }
-            }
-            if (region instanceof ConcatConsumption concat) for (var segment : concat.input().segments()) {
-                bound.add(128); bound.word(segment.version());
+            bound.region(region);
+        }
+        for (Claim claim : source.claims()) {
+            bound.add(256); bound.word(claim.region()); bound.word(claim.provenance());
+        }
+    }
+    private void region(Region region) {
+        add(256); word(region.id());
+        if (region instanceof BinaryPowerLoop power) add(2L * power.exponent().bitLength());
+        if (region instanceof FreshScratchCalls scratch) scratch(scratch);
+        if (region instanceof EffectSequence effects) effects(effects);
+        if (region instanceof ConcatConsumption concat) concat(concat);
+    }
+    private void scratch(FreshScratchCalls scratch) {
+        for (var invocation : scratch.invocations()) {
+            items(invocation.accesses().size());
+            for (var access : invocation.accesses()) {
+                items(access.cells().size()); add(64L + 12L * access.cells().size());
             }
         }
-        for (Claim claim : source.claims()) { bound.add(256); bound.word(claim.region()); bound.word(claim.provenance()); }
+    }
+    private void effects(EffectSequence effects) {
+        for (var event : effects.body().events()) {
+            add(128); event(event);
+        }
+    }
+    private void event(EffectPreservingReuse.Event event) {
+        if (event instanceof EffectPreservingReuse.Snapshot snapshot) { word(snapshot.output()); word(snapshot.version()); }
+        else if (event instanceof EffectPreservingReuse.Compute compute) {
+            word(compute.output()); word(compute.operation()); words(compute.arguments());
+        } else if (event instanceof EffectPreservingReuse.Effect effect) {
+            word(effect.occurrence()); words(effect.arguments());
+        } else if (event instanceof EffectPreservingReuse.Copy copy) { word(copy.output()); word(copy.previous()); }
+    }
+    private void concat(ConcatConsumption concat) {
+        for (var segment : concat.input().segments()) {
+            add(128); word(segment.version());
+        }
     }
     private void words(List<String> values) { items(values.size()); for (String value : values) word(value); }
     private void items(int count) { if (count > MAX_ITEMS) throw new IllegalArgumentException("PROGRAM_ITEMS"); add(count); }
