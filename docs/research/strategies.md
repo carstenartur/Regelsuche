@@ -17,6 +17,18 @@ Bei wiederaufgenommenen Strategien bleiben frühere Befunde über ihre
 Versuchslinks auffindbar. Die [Pflegeanleitung](../documentation-conventions.md#codeverweise-im-strategien-index)
 erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
+## Explizit konfigurierte externe Formelvorschläge
+
+- **Hypothese.** Ein explizit angebundenes Modell kann aus Anpassungsdaten zusätzliche Formelstrukturen liefern, die anschließend durch denselben Anpasser und dieselben Holdouts wie lokale Kandidaten geprüft werden. Ein Nutzen für die Entdeckung muss gesondert verglichen werden.
+- **Umsetzungsstand.** `RegelsucheDiscovery.configuredFormulaProvider` delegiert an die SDK-Fabrik `ConfiguredFormulaProposals.create` und verbindet eine vollständig vorgegebene Chat-Completions-URI, Modellkennung und Authorization-Supplier mit der bestehenden Anbieterschnittstelle. Zeilen, Anfrage- und Antwortbytes, Anfrageslots, Formelstruktur und Zeit für die vollständige HTTP-Antwort sind begrenzt. Nur typisierte JSON-Bäume werden angenommen; mathematische Auswertung und Anpassung bleiben im Kern.
+- **Befund.** Elf lokale HTTP- und SDK-Tests bestehen einschließlich Chunked-Überlauf, langsamem Body nach erfolgreichen Headern, Redirect-Verweigerung, Schemafehlern und gemeinsamer Parameteranpassung. Die strenge Kompilierung ist erfolgreich. Es wurde kein externer Modelldienst aufgerufen. [Vertrag, Grenzen und Reproduktion](configured-formula-proposals.md).
+- **Folgerung.** Der Zugang bleibt ausdrücklich optional. Die Tests belegen die Integration und ihre Grenzen, keinen Qualitätsgewinn. Ein vorab festgelegter Vergleich mit unabhängigen Familien und einem konkreten Modell steht aus.
+
+- [`ConfiguredFormulaProvider.java`](../../regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/ConfiguredFormulaProvider.java#L33) <!-- strategy-code: regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/ConfiguredFormulaProvider.java | public final class ConfiguredFormulaProvider implements EquationCandidateProvider, AutoCloseable { -->
+- [`ConfiguredFormulaProposals.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/ConfiguredFormulaProposals.java#L8) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/ConfiguredFormulaProposals.java | public final class ConfiguredFormulaProposals { -->
+- [`ConfiguredFormulaProviderTest.java`](../../regelsuche-discovery/src/test/java/de/regelsuche/discovery/scientific/ConfiguredFormulaProviderTest.java#L29) <!-- strategy-code: regelsuche-discovery/src/test/java/de/regelsuche/discovery/scientific/ConfiguredFormulaProviderTest.java | class ConfiguredFormulaProviderTest { -->
+- [`ConfiguredFormulaProposalsTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ConfiguredFormulaProposalsTest.java#L17) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ConfiguredFormulaProposalsTest.java | class ConfiguredFormulaProposalsTest { -->
+
 ## Rekursive Formelentwicklung mit gemeinsamer Parameteranpassung
 
 - **Hypothese.** Wiederholte Änderungen beliebiger Teilbäume können Strukturen erreichen, die bei einmaligen Antwortschablonen fehlen, wenn innere Parameter und äußere affine Koeffizienten gemeinsam aus Anpassungsdaten geschätzt werden.
@@ -2117,7 +2129,7 @@ Der [Replay-Vergleich](franel-binomial-powers.md#aufwand-der-zertifikatsprüfung
 - **Gemessene Auswertung.** Bei Breite 1.024 berechnet der bereits bewiesene Operator den vollständigen Zählwert mit acht Zeilen in 49,813 ms und mit neun Zeilen in 175,365 ms. Die direkte modulare Zählung mit Rekonstruktion derselben Ganzzahlen braucht 2.410,826 bzw. 3.935,344 ms. Bei neun Zeilen und Breite 32 gewinnt die direkte Rechnung. Alle Werte sind Mediane der CPU-Zeit einschließlich der jeweiligen Vorbereitung. [Versuchsaufbau und alle acht Fälle](../forschungsnotizen/verschobene-streifen/README.md)
 
 - [`IntegerPartitions.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/combinatorics/IntegerPartitions.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/combinatorics/IntegerPartitions.java | public static BigInteger countIntoOddParts(int total) { -->
-- [`RegelsucheDiscovery.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java#L68) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java | public static BigInteger minimumShiftedStripWidthRecurrenceOrder(int rows) { -->
+- [`RegelsucheDiscovery.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java#L71) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java | public static BigInteger minimumShiftedStripWidthRecurrenceOrder(int rows) { -->
 
 ## Folgen und Formelfamilien mit OEIS und DLMF vergleichen
 
