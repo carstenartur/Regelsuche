@@ -8,7 +8,7 @@ import java.util.*;
 /** Bounded proposals only. SemanticChecker is the authority, not rule labels or this generator. */
 final class JavaCandidateGenerator {
     // Signed-additive proposals now come exclusively from the shared core rule inventory.
-    static final String REVISION = "java-core-algebra-proposals/v14-source-factor-position";
+    static final String REVISION = "java-core-algebra-proposals/v15-fixed-power-portfolio";
     private final OptimizationRequest request;
     private final VerificationWork work;
     private final JavaNumericBackend backend;
@@ -55,8 +55,8 @@ final class JavaCandidateGenerator {
         }
         if (proposals.size() < maximum) {
             try {
-                var modular = new ModularBridge(request.assumptions()).generate(outputs, maximum - proposals.size());
-                work.chargeCompleted(modular.work()); complete &= modular.complete();
+                var modular = new ModularBridge(request.assumptions()).generate(outputs, maximum - proposals.size(), work);
+                complete &= modular.complete();
                 for (var rewrite : modular.rewrites())
                     addProposal(source, outputs, rewrite.outputs(), rewrite.rule(), proposals, seen);
             } catch (IllegalArgumentException outsideModularFragment) { /* Java arithmetic proposals remain available. */ }

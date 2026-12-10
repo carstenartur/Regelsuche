@@ -26,6 +26,17 @@ final class VerificationWork {
         work += amount;
     }
     long used() { return work; }
+    boolean cancelled() { return token.isCancelled() || Thread.currentThread().isInterrupted(); }
+    boolean stopped() { return cancelled() || System.nanoTime() - started >= timeoutNanos; }
+    /** A nested core operation borrows this ledger's remaining work and original deadline. */
+    de.regelsuche.math.algorithms.iteration.IterationLimits remaining(int maximumTerms) {
+        charge(0);
+        if (work == maximum) throw new Stopped(false);
+        long nanos = timeoutNanos - (System.nanoTime() - started);
+        if (nanos <= 0) throw new Stopped(false);
+        return new de.regelsuche.math.algorithms.iteration.IterationLimits(maximum - work, maximumTerms,
+            Math.max(1, nanos / 1_000_000));
+    }
     /** A completed external computation must remain debited even on exhaustion or cancellation. */
     void chargeCompleted(long amount) {
         if (amount < 0) throw new IllegalArgumentException("NEGATIVE_COMPLETED_WORK");

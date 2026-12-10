@@ -240,7 +240,7 @@ final class SemanticChecker {
             methods.add("TYPED_MODULAR_PRODUCT_EXPANSION"); return true;
         }
         try {
-            var proof = new ModularBridge(request.assumptions()).verify(a,b); work.chargeCompleted(proof.work());
+            var proof = new ModularBridge(request.assumptions()).verify(a,b,work);
             if (proof.accepted()) { methods.add("AFFINE_MODULAR_NORMAL_FORM"); return true; }
         } catch (IllegalArgumentException outsideModular) { /* Different exact fragments are not interchangeable. */ }
         return false;
@@ -364,7 +364,7 @@ final class SemanticChecker {
             }
             case MOD_POW -> {
                 try {
-                    var proof = new ModularBridge(request.assumptions()).verify(expression,expression); work.chargeCompleted(proof.work());
+                    var proof = new ModularBridge(request.assumptions()).verify(expression,expression,work);
                     if (!proof.accepted()) throw new IllegalArgumentException("NONNEGATIVE_AFFINE_EXPONENT_AND_POSITIVE_MODULUS_REQUIRED");
                 } catch (NoSuchElementException malformed) { throw new IllegalArgumentException("MODULAR_FRAGMENT_REQUIRED",malformed); }
             }

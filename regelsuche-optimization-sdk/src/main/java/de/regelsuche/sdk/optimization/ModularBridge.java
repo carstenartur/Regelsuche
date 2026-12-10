@@ -24,13 +24,19 @@ final class ModularBridge {
         domain = new ModularComputationDomain(nonnegative, positive, normalized);
     }
     ModularComputationDomain.Generation generate(List<Expr> expressions, int maximum) {
+        return generate(expressions, maximum, null);
+    }
+    ModularComputationDomain.Generation generate(List<Expr> expressions, int maximum, VerificationWork work) {
+        if (work != null) work.charge(1);
         // An unrelated numeric output must not disable modular optimization.
         // Project convertible outputs, then restore their original positions.
         var indices = new ArrayList<Integer>();
         var modular = new ArrayList<Expr>();
         long inspections = 1;
         for (int index = 0; index < expressions.size(); index++) {
-            inspections += inspectionSize(expressions.get(index));
+            long inspected = inspectionSize(expressions.get(index));
+            inspections += inspected;
+            if (work != null) work.charge(inspected);
             try {
                 modular.add(toModular(expressions.get(index)));
                 indices.add(index);
@@ -39,7 +45,9 @@ final class ModularBridge {
             }
         }
         if (modular.isEmpty()) return new ModularComputationDomain.Generation(List.of(), inspections, true);
-        var generated = domain.generate(modular, maximum);
+        var generated = work == null ? domain.generate(modular, maximum)
+            : domain.generate(modular, maximum, work.remaining(16_384), work::stopped);
+        if (work != null) work.chargeCompleted(generated.work());
         var rewrites = new ArrayList<ModularComputationDomain.Rewrite>();
         for (var rewrite : generated.rewrites()) {
             var restored = new ArrayList<>(expressions);
@@ -49,7 +57,9 @@ final class ModularBridge {
                 // let that proof view rewrite an unrelated, unchanged Java output.
                 if (modularReplacement.equals(modular.get(index))) continue;
                 Expr replacement = restore(modularReplacement, expressions.get(indices.get(index)), modular.get(index));
-                inspections += inspectionSize(replacement);
+                long inspected = inspectionSize(replacement);
+                inspections += inspected;
+                if (work != null) work.charge(inspected);
                 restored.set(indices.get(index), replacement);
             }
             rewrites.add(new ModularComputationDomain.Rewrite(rewrite.rule(), restored));
@@ -70,8 +80,15 @@ final class ModularBridge {
         return count;
     }
     ModularComputationDomain.Verification verify(Expr source, Expr target) {
+        return verify(source, target, null);
+    }
+    ModularComputationDomain.Verification verify(Expr source, Expr target, VerificationWork work) {
         long inspections = inspectionSize(source) + inspectionSize(target);
-        var proof = domain.verifyEquivalent(List.of(toModular(source)), List.of(toModular(target)));
+        if (work != null) work.charge(inspections);
+        var proof = work == null ? domain.verifyEquivalent(List.of(toModular(source)), List.of(toModular(target)))
+            : domain.verifyEquivalent(List.of(toModular(source)), List.of(toModular(target)), work.remaining(16_384),
+                work::stopped);
+        if (work != null) work.chargeCompleted(proof.work());
         return new ModularComputationDomain.Verification(proof.accepted(), inspections + proof.work());
     }
 

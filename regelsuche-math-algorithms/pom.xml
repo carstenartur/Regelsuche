@@ -44,6 +44,7 @@
           <outputDirectory>${project.build.directory}/strict-classes</outputDirectory>
           <testIncludes>
             <testInclude>**/power/*.java</testInclude>
+            <testInclude>**/ModularComputationDomain.java</testInclude>
             <testInclude>**/RationalDenominator*.java</testInclude>
             <testInclude>**/TableXorPacking.java</testInclude>
             <testInclude>**/BinaryFieldArithmetic.java</testInclude>
@@ -87,6 +88,7 @@
           <outputDirectory>${project.build.directory}/strict-test-classes</outputDirectory>
           <testIncludes>
             <testInclude>**/power/*Test.java</testInclude>
+            <testInclude>**/ModularComputationDomainTest.java</testInclude>
             <testInclude>**/RationalDenominator*Test.java</testInclude>
             <testInclude>**/TableXorPackingTest.java</testInclude>
             <testInclude>**/BinaryFieldArithmeticTest.java</testInclude>

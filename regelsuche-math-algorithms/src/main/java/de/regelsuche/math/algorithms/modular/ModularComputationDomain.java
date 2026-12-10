@@ -3,18 +3,24 @@ package de.regelsuche.math.algorithms.modular;
 import de.regelsuche.ast.*;
 import de.regelsuche.math.algorithms.equivalence.Polynomial;
 import de.regelsuche.math.algorithms.equivalence.Rational;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.math.algorithms.power.FixedPowerCostModel;
+import de.regelsuche.math.algorithms.power.FixedPowerOptimizer;
+import de.regelsuche.math.algorithms.power.FixedPowerPlan;
 import de.regelsuche.scalar.ExactRational;
 import java.math.BigInteger;
 import java.util.*;
+import java.util.function.BooleanSupplier;
 
 /** Bounded modular arithmetic and affine exponent laws with their independent semantic checker.
  * No search engine, desired target, variable-name convention or special exponent is built in.
  * Proofs use the existing exact Polynomial representation, on the integer affine fragment.
  */
 public final class ModularComputationDomain {
-    public static final String REVISION = "regelsuche.modular-affine-domain/v5";
+    public static final String REVISION = "regelsuche.modular-affine-domain/v6-fixed-power-search";
     private static final int MAX_NODES = 2_048;
     private static final int MAX_DEPTH = 96;
+    private static final IterationLimits DEFAULT_LIMITS = new IterationLimits(2_000_000, 16_384, 5_000);
     public record NormalizedInput(String value, String modulus) {
         public NormalizedInput {
             if (value == null || value.isBlank() || modulus == null || modulus.isBlank())
@@ -83,22 +89,28 @@ public final class ModularComputationDomain {
      * The new exponent is derived from current expressions, never a supplied optimization target.
      */
     public Generation generate(List<Expr> outputs, int maximumCandidates) {
+        return generate(outputs, maximumCandidates, DEFAULT_LIMITS, () -> false);
+    }
+
+    /** The caller's remaining allowance covers collection, fixed-power synthesis, replay and transport. */
+    public Generation generate(List<Expr> outputs, int maximumCandidates, IterationLimits limits,
+            BooleanSupplier cancellation) {
         if (maximumCandidates < 1) throw new IllegalArgumentException("positive candidate cap required");
-        var candidates = new Candidates(outputs, maximumCandidates);
+        var candidates = new Candidates(outputs, maximumCandidates, new Work(limits, cancellation));
         var powers = new LinkedHashSet<FunctionExpr>();
         var products = new LinkedHashSet<FunctionExpr>();
         var reductions = new LinkedHashSet<FunctionExpr>();
-        for (Expr output : outputs) collect(output, powers, products, reductions, candidates.work, 0);
-        boolean complete = addReductions(reductions, candidates)
-            && addReducingProducts(products, candidates) && addAvailablePowers(powers, candidates);
-        if (complete) {
-            try { complete = addArithmeticReductions(reductions, products, candidates); }
-            catch (StructuralBoundExceeded exhausted) {
-                // Additional exploration must not discard already generated legacy proposals.
-                complete = false;
-            }
+        boolean complete;
+        try {
+            for (Expr output : outputs) collect(output, powers, products, reductions, candidates.work, 0);
+            complete = addReductions(reductions, candidates) && addReducingProducts(products, candidates)
+                && addAvailablePowers(powers, candidates) && addProductPowerPlans(products, candidates)
+                && addArithmeticReductions(reductions, products, candidates);
+        } catch (StructuralBoundExceeded | WorkLimit exhausted) {
+            // A resource stop does not turn an unexamined candidate into a proof.
+            complete = false;
         }
-        return new Generation(List.copyOf(candidates.rewrites.values()), candidates.work.units, complete);
+        return new Generation(List.copyOf(candidates.rewrites.values()), candidates.work.units, complete && candidates.complete);
     }
 
     private boolean addReductions(Set<FunctionExpr> reductions, Candidates candidates) {
@@ -177,6 +189,14 @@ public final class ModularComputationDomain {
         return true;
     }
 
+    private static boolean multiplicationsOnly(Expr expression, Work work) {
+        work.charge(1);
+        if (expression instanceof VariableExpr || expression instanceof NumberExpr) return true;
+        return expression instanceof FunctionExpr function && function.name().equals("modmul")
+            && function.arguments().size() == 3 && multiplicationsOnly(function.arguments().getFirst(), work)
+            && multiplicationsOnly(function.arguments().get(1), work);
+    }
+
     private boolean addAvailablePowers(Set<FunctionExpr> powers, Candidates candidates) {
         for (var current : powers) {
             Power exponent = supportedPower(current, candidates.work);
@@ -190,32 +210,67 @@ public final class ModularComputationDomain {
         return true;
     }
 
-    /** Bounded binary exponentiation proposals, still checked by the ordinary modular normal form. */
+    /** Preserve the established small-power policy. Larger opaque BigInteger.modPow calls
+     * are not expanded on the strength of an abstract multiplication counter. */
     private boolean addSmallConstantPower(FunctionExpr current, Candidates candidates) {
         if (!(current.arguments().get(1) instanceof NumberExpr number) || !number.value().isInteger()) return true;
         BigInteger integer = number.value().numerator();
         if (integer.compareTo(BigInteger.TWO) < 0 || integer.compareTo(BigInteger.valueOf(16)) > 0) return true;
-        int exponent = integer.intValueExact();
-        Expr factor = current.arguments().getFirst(), result = null, modulus = current.arguments().get(2);
-        while (exponent != 0) {
-            candidates.work.units++;
-            if ((exponent & 1) != 0) result = result == null ? factor : new FunctionExpr("modmul", List.of(result, factor, modulus));
-            exponent >>>= 1;
-            if (exponent != 0) factor = new FunctionExpr("modmul", List.of(factor, factor, modulus));
+        return addFixedPowerPlan(current, current.arguments().getFirst(), integer, current.arguments().get(2), candidates);
+    }
+
+    /** Recover the exponent of an existing multiplication DAG, never from a requested target. */
+    private boolean addProductPowerPlans(Set<FunctionExpr> products, Candidates candidates) {
+        for (var product : products) {
+            if (!multiplicationsOnly(product, candidates.work)) continue;
+            Power power;
+            try { power = normalForm(product, null, candidates.work, 0, false); }
+            catch (StructuralBoundExceeded | WorkLimit exhausted) { throw exhausted; }
+            catch (IllegalArgumentException notOneBase) { continue; }
+            if (power.exponent().totalDegree() != 0 || power.exponent().isZero()) continue;
+            BigInteger exponent = power.exponent().terms().values().iterator().next().numerator();
+            if (exponent.bitLength() > 10) continue; // the existing bounded AST transport is the limiting representation
+            if (!addFixedPowerPlan(product, power.base(), exponent, power.modulus(), candidates)) return false;
         }
-        return candidates.add(current, result, "modpow-small-binary-chain");
+        return true;
+    }
+
+    private boolean addFixedPowerPlan(Expr source, Expr base, BigInteger exponent, Expr modulus, Candidates candidates) {
+        requirePositive(modulus);
+        var work = candidates.work;
+        // Positive-modulus integer residues are a total associative monoid, including non-units.
+        // These are costs of the actual modmul backend, not a BigInteger.modPow performance claim.
+        var result = new FixedPowerOptimizer().searchBest(exponent, 3, new FixedPowerCostModel(10, 10, 0, 1),
+            true, work.remaining(), work::stopped);
+        work.chargeCompleted(result.work());
+        candidates.complete &= result.complete();
+        if (result.plan().isEmpty()) return true;
+        Expr replacement = powerExpression(result.plan().orElseThrow(), base, modulus, work);
+        return candidates.add(source, replacement, "modular-fixed-power-portfolio");
+    }
+
+    private static Expr powerExpression(FixedPowerPlan plan, Expr base, Expr modulus, Work work) {
+        work.charge(plan.multiplications().size() + 2L);
+        var nodes = new ArrayList<Expr>();
+        nodes.add(new FunctionExpr("mod", List.of(new NumberExpr(1), modulus)));
+        nodes.add(base);
+        for (var multiplication : plan.multiplications()) {
+            work.charge(1);
+            nodes.add(new FunctionExpr("modmul", List.of(nodes.get(multiplication.left()), nodes.get(multiplication.right()), modulus)));
+        }
+        return nodes.get(plan.resultIndex());
     }
 
     private boolean addExponentDifferences(FunctionExpr current, Power exponent,
             Set<FunctionExpr> powers, Candidates candidates) {
         for (var available : powers) {
-            candidates.work.units++;
+            candidates.work.charge(1);
             if (current.equals(available)) continue;
             Power known = supportedPower(available, candidates.work);
             if (known == null || !exponent.base().equals(known.base())
                     || !exponent.modulus().equals(known.modulus()) || known.exponent().isZero()) continue;
             Polynomial difference = exponent.exponent().subtract(known.exponent());
-            candidates.work.units += exponent.exponent().termCount() + known.exponent().termCount();
+            candidates.work.charge(exponent.exponent().termCount() + known.exponent().termCount());
             if (difference.isZero() || !nonnegative(difference)) continue;
             Expr residual = new FunctionExpr("modpow", List.of(exponent.base(), expression(difference), exponent.modulus()));
             Expr product = new FunctionExpr("modmul", List.of(available, residual, exponent.modulus()));
@@ -226,6 +281,7 @@ public final class ModularComputationDomain {
 
     private Power supportedPower(FunctionExpr expression, Work work) {
         try { return power(expression, work); }
+        catch (StructuralBoundExceeded | WorkLimit exhausted) { throw exhausted; }
         catch (IllegalArgumentException outsideFragment) { return null; }
     }
 
@@ -233,19 +289,50 @@ public final class ModularComputationDomain {
     private static final class Candidates {
         private final List<Expr> outputs;
         private final int maximum;
-        private final Work work = new Work();
+        private final Work work;
         private final Map<List<Expr>, Rewrite> rewrites = new LinkedHashMap<>();
-        Candidates(List<Expr> outputs, int maximum) { this.outputs = outputs; this.maximum = maximum; }
+        private boolean complete = true;
+        Candidates(List<Expr> outputs, int maximum, Work work) { this.outputs = outputs; this.maximum = maximum; this.work = work; }
         boolean add(Expr source, Expr replacement, String rule) {
+            long originalVolume = treeSize(outputs, work), patternVolume = treeSize(List.of(source), work);
+            // Replacement compares the pattern at each source occurrence. Expanded AST equality
+            // and map hashing must not be hidden behind the small multiplication-DAG step count.
+            work.charge(originalVolume * patternVolume);
             var changed = replace(outputs, source, replacement, work);
-            rewrites.putIfAbsent(changed, new Rewrite(rule, changed));
+            long targetVolume = treeSize(changed, work);
+            work.charge((rewrites.size() + 3L) * Math.max(originalVolume, targetVolume));
+            if (!changed.equals(outputs)) rewrites.putIfAbsent(changed, new Rewrite(rule, changed));
             return rewrites.size() < maximum;
         }
     }
 
+    private static long treeSize(List<Expr> outputs, Work work) {
+        var pending = new ArrayDeque<>(outputs);
+        long size = 0;
+        while (!pending.isEmpty()) {
+            work.charge(1);
+            if (++size > MAX_NODES) throw new StructuralBoundExceeded();
+            Expr expression = pending.removeLast();
+            if (expression instanceof FunctionExpr function) {
+                work.charge(function.name().length()); pending.addAll(function.arguments());
+            } else if (expression instanceof BinaryExpr binary) {
+                pending.add(binary.left()); pending.add(binary.right());
+            } else if (expression instanceof VariableExpr variable) work.charge(variable.name().length());
+            else if (expression instanceof NumberExpr number)
+                work.charge(1L + (number.value().numerator().bitLength() + number.value().denominator().bitLength()) / 32);
+        }
+        return size;
+    }
+
     /** Independently compare residue/exponent normal forms. Does not call generate or trust its rule labels. */
     public Verification verifyEquivalent(List<Expr> source, List<Expr> target) {
-        var work = new Work();
+        return verifyEquivalent(source, target, DEFAULT_LIMITS, () -> false);
+    }
+
+    /** Independent replay shares the caller's remaining allowance and cancellation. */
+    public Verification verifyEquivalent(List<Expr> source, List<Expr> target, IterationLimits limits,
+            BooleanSupplier cancellation) {
+        var work = new Work(limits, cancellation);
         try {
             if (source.size() != target.size() || source.isEmpty()) return new Verification(false, 1);
             for (int i = 0; i < source.size(); i++) {
@@ -261,7 +348,7 @@ public final class ModularComputationDomain {
                     requirePositive(modulus);
                     equal = residue(source.get(i), modulus, work, 0).equals(residue(target.get(i), modulus, work, 0));
                 }
-                work.units++;
+                work.charge(1);
                 if (!equal) return new Verification(false, work.units);
             }
             return new Verification(true, Math.max(1, work.units));
@@ -313,7 +400,7 @@ public final class ModularComputationDomain {
                     // Keep the established affine proof bound, even for nested powers.
                     if (entry.getValue().totalDegree() + exponent.totalDegree() > 1)
                         throw new IllegalArgumentException("affine combined exponent required");
-                    work.units += (long) Math.max(1, entry.getValue().termCount()) * Math.max(1, exponent.termCount());
+                    work.charge((long) Math.max(1, entry.getValue().termCount()) * Math.max(1, exponent.termCount()));
                     Polynomial power = entry.getValue().multiply(exponent);
                     if (!power.isZero()) result.put(entry.getKey(), boundedExponent(power));
                 }
@@ -328,7 +415,7 @@ public final class ModularComputationDomain {
         var result = new HashMap<>(left);
         for (var entry : right.entrySet()) {
             Polynomial previous = result.getOrDefault(entry.getKey(), Polynomial.zero());
-            work.units += previous.termCount() + entry.getValue().termCount();
+            work.charge(previous.termCount() + entry.getValue().termCount());
             result.put(entry.getKey(), boundedExponent(previous.add(entry.getValue())));
         }
         if (result.size() > 128) throw new IllegalArgumentException("residue atom bound exceeded");
@@ -372,7 +459,7 @@ public final class ModularComputationDomain {
             Power left = normalForm(function.arguments().getFirst(), modulus, work, depth + 1, true);
             Power right = normalForm(function.arguments().get(1), modulus, work, depth + 1, true);
             if (!left.base().equals(right.base())) throw new IllegalArgumentException("product bases differ");
-            work.units += left.exponent().termCount() + right.exponent().termCount();
+            work.charge(left.exponent().termCount() + right.exponent().termCount());
             return new Power(left.base(), left.exponent().add(right.exponent()), modulus);
         }
         // Congruent factors need not already be normalized: the parent modmul
@@ -411,7 +498,7 @@ public final class ModularComputationDomain {
         } else if (expression instanceof VariableExpr variable) result = Polynomial.variable(variable.name());
         else if (expression instanceof BinaryExpr binary) {
             Polynomial left = affine(binary.left(), work, depth + 1), right = affine(binary.right(), work, depth + 1);
-            work.units += (long) Math.max(1, left.termCount()) * Math.max(1, right.termCount());
+            work.charge((long) Math.max(1, left.termCount()) * Math.max(1, right.termCount()));
             result = switch (binary.operator()) {
                 case ADD -> left.add(right);
                 case SUB -> left.subtract(right);
@@ -472,32 +559,67 @@ public final class ModularComputationDomain {
         return outputs.stream().map(output -> replace(output, source, target, work)).toList();
     }
     private static Expr replace(Expr expression, Expr source, Expr target, Work work) {
-        work.units++;
+        work.charge(1);
         if (expression.equals(source)) return target;
         if (expression instanceof FunctionExpr f) return new FunctionExpr(f.name(), f.arguments().stream().map(a -> replace(a, source, target, work)).toList());
         if (expression instanceof BinaryExpr b) return new BinaryExpr(replace(b.left(), source, target, work), b.operator(), replace(b.right(), source, target, work));
         return expression;
     }
     private static final class StructuralBoundExceeded extends IllegalArgumentException {
+        private static final long serialVersionUID = 1L;
         StructuralBoundExceeded() { super("modular proof structural bound exceeded"); }
     }
+    private static final class WorkLimit extends IllegalArgumentException {
+        private static final long serialVersionUID = 1L;
+        WorkLimit() { super("modular work, time or cancellation limit"); }
+    }
     private static final class Work {
-        private long units = 1;
+        private long units;
         private int visits;
         private final Map<ResidueAtom, Integer> atoms = new HashMap<>();
+        private final IterationLimits limits;
+        private final BooleanSupplier cancellation;
+        private final long started = System.nanoTime();
+        Work(IterationLimits limits, BooleanSupplier cancellation) {
+            this.limits = Objects.requireNonNull(limits); this.cancellation = Objects.requireNonNull(cancellation);
+            charge(1);
+        }
+        void charge(long amount) {
+            long timeout = limits.timeoutMillis() > Long.MAX_VALUE / 1_000_000 ? Long.MAX_VALUE : limits.timeoutMillis() * 1_000_000;
+            if (stopped() || amount < 0
+                    || amount > limits.maximumWork() - units || System.nanoTime() - started >= timeout) throw new WorkLimit();
+            units += amount;
+        }
+        boolean cancelled() { return cancellation.getAsBoolean() || Thread.currentThread().isInterrupted(); }
+        boolean stopped() {
+            long timeout = limits.timeoutMillis() > Long.MAX_VALUE / 1_000_000 ? Long.MAX_VALUE : limits.timeoutMillis() * 1_000_000;
+            return cancelled() || System.nanoTime() - started >= timeout;
+        }
+        void chargeCompleted(long amount) {
+            if (amount < 0) throw new IllegalArgumentException("negative completed work");
+            units = amount > Long.MAX_VALUE - units ? Long.MAX_VALUE : units + amount;
+            charge(0);
+        }
+        IterationLimits remaining() {
+            charge(0);
+            if (units == limits.maximumWork()) throw new WorkLimit();
+            long elapsedMillis = (System.nanoTime() - started) / 1_000_000;
+            return new IterationLimits(limits.maximumWork() - units, limits.maximumTerms(),
+                Math.max(1, limits.timeoutMillis() - elapsedMillis));
+        }
         /** Shared only by this verification. Child identifiers make additive-key hashing
          * and equality shallow; the modulus is part of every key's congruence context.
          */
         int atom(ResidueAtom atom) {
-            units++;
+            charge(1);
             if (atom instanceof AdditiveAtom additive) {
-                units += additive.left().values().stream().mapToLong(p -> Math.max(1, p.termCount())).sum();
-                units += additive.right().values().stream().mapToLong(p -> Math.max(1, p.termCount())).sum();
+                charge(additive.left().values().stream().mapToLong(p -> Math.max(1, p.termCount())).sum());
+                charge(additive.right().values().stream().mapToLong(p -> Math.max(1, p.termCount())).sum());
             }
             return atoms.computeIfAbsent(atom, ignored -> atoms.size());
         }
         void visit(int depth) {
-            units++;
+            charge(1);
             if (++visits > MAX_NODES || depth > MAX_DEPTH) throw new StructuralBoundExceeded();
         }
     }
