@@ -24,6 +24,19 @@ tasks.named('test') {
     systemProperty 'regelsuche.repositoryRoot', rootProject.projectDir.absolutePath
 }
 
+tasks.register('testJmhRegressionVerifier', Test) {
+    group = 'verification'
+    description = 'Runs all frozen legacy outcomes through the Maven-tested Java v3 CLI.'
+    dependsOn tasks.named('testClasses')
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    javaLauncher = javaToolchains.launcherFor(java.toolchain)
+    useJUnitPlatform()
+    include '**/JmhRegressionV3CliParityTest.class'
+    systemProperty 'regelsuche.repositoryRoot', rootProject.projectDir.absolutePath
+    outputs.upToDateWhen { false }
+}
+
 // The existing coverage policy fails closed on every emitted JaCoCo XML and
 // requires an evidence-backed floor for each declared module. This new module
 // intentionally does not emit a coverage report in its bootstrap tranche: a
