@@ -59,9 +59,18 @@
       <configuration>
         <compileSourceRoots><compileSourceRoot>${project.build.sourceDirectory}</compileSourceRoot></compileSourceRoots>
         <outputDirectory>${project.build.directory}/strict-classes</outputDirectory>
-        <testIncludes><testInclude>**/ScientificEquationDiscovery.java</testInclude></testIncludes>
+        <testIncludes><testInclude>**/ScientificEquationDiscovery.java</testInclude>
+          <testInclude>**/ScientificLearningCodec.java</testInclude></testIncludes>
         <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs>
         <failOnWarning>true</failOnWarning>
+      </configuration>
+    </execution><execution>
+      <id>scientific-learning-strict-tests</id><phase>process-test-classes</phase>
+      <goals><goal>testCompile</goal></goals>
+      <configuration>
+        <outputDirectory>${project.build.directory}/strict-test-classes</outputDirectory>
+        <testIncludes><testInclude>**/ScientificLearningCodecTest.java</testInclude></testIncludes>
+        <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
       </configuration>
     </execution></executions>
   </plugin></plugins></build>
