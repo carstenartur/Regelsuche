@@ -76,41 +76,52 @@ final class ProgramPlanCosts {
 
     static Cost cost(Region source, Target target, CertificateWork work) {
         work.charge(1);
-        if (source instanceof BinaryPowerLoop power) {
-            long bits = power.exponent().bitLength(), operations = bits + power.exponent().bitCount();
-            if (target == null) return new Cost(operations, 3 * bits + 1, 0, 0, 0, 0, 8);
-            var runs = ((PowerRuns) target).runs(); work.charge(runs.size());
-            return new Cost(operations, 2 * bits + runs.size(), 0, 0, 0, 0, 2 + 3L * runs.size());
-        }
-        if (source instanceof ArrayReduction reduction) {
-            long cells = (long) reduction.blocks() * reduction.lanes(), updates = cells * reduction.terms();
-            return target == null ? new Cost(updates, 0, 2 * updates + 2 * cells, 1, cells, 0, 8)
-                : new Cost(updates, 0, cells, 0, 0, 0, 8 + reduction.lanes());
-        }
-        if (source instanceof FreshScratchCalls scratch) {
-            long accesses = 0;
-            for (var invocation : scratch.invocations()) for (var access : invocation.accesses()) {
-                work.charge(1L + access.cells().size()); accesses += access.cells().size();
-            }
-            long calls = scratch.invocations().size();
-            return target == null ? new Cost(0, calls, accesses, calls, calls * scratch.cells(), 0, 4)
-                : new Cost(0, calls, accesses + calls * ((ScratchBuffer) target).resetCells().size(),
-                    1, scratch.cells(), 0, 6);
-        }
-        if (source instanceof EffectSequence effects) {
-            var body = target == null ? effects.body() : ((ReusedValues) target).body();
-            long operations = 0, controls = 0, allocations = 0, copies = 0, reads = 0;
-            for (var event : body.events()) {
-                work.charge(1);
-                if (event instanceof EffectPreservingReuse.Compute) { operations++; allocations++; }
-                if (event instanceof EffectPreservingReuse.Copy) { allocations++; copies += effects.resultCells(); }
-                if (event instanceof EffectPreservingReuse.Effect) controls++;
-                if (event instanceof EffectPreservingReuse.Snapshot) reads++;
-            }
-            return new Cost(operations, controls, reads, allocations, allocations * effects.resultCells(), copies, body.events().size());
-        }
+        if (source instanceof BinaryPowerLoop power) return power(power, target, work);
+        if (source instanceof ArrayReduction reduction) return reduction(reduction, target);
+        if (source instanceof FreshScratchCalls scratch) return scratch(scratch, target, work);
+        if (source instanceof EffectSequence effects) return effects(effects, target, work);
         if (source instanceof RationalOutputs rational) return RationalProgramPlans.cost(rational, (SharedDenominator) target, work);
-        var concat = (ConcatConsumption) source;
+        return concat((ConcatConsumption) source, target, work);
+    }
+
+    private static Cost power(BinaryPowerLoop power, Target target, CertificateWork work) {
+        long bits = power.exponent().bitLength(), operations = bits + power.exponent().bitCount();
+        if (target == null) return new Cost(operations, 3 * bits + 1, 0, 0, 0, 0, 8);
+        var runs = ((PowerRuns) target).runs(); work.charge(runs.size());
+        return new Cost(operations, 2 * bits + runs.size(), 0, 0, 0, 0, 2 + 3L * runs.size());
+    }
+
+    private static Cost reduction(ArrayReduction reduction, Target target) {
+        long cells = (long) reduction.blocks() * reduction.lanes(), updates = cells * reduction.terms();
+        return target == null ? new Cost(updates, 0, 2 * updates + 2 * cells, 1, cells, 0, 8)
+            : new Cost(updates, 0, cells, 0, 0, 0, 8 + reduction.lanes());
+    }
+
+    private static Cost scratch(FreshScratchCalls scratch, Target target, CertificateWork work) {
+        long accesses = 0;
+        for (var invocation : scratch.invocations()) for (var access : invocation.accesses()) {
+            work.charge(1L + access.cells().size()); accesses += access.cells().size();
+        }
+        long calls = scratch.invocations().size();
+        return target == null ? new Cost(0, calls, accesses, calls, calls * scratch.cells(), 0, 4)
+            : new Cost(0, calls, accesses + calls * ((ScratchBuffer) target).resetCells().size(),
+                1, scratch.cells(), 0, 6);
+    }
+
+    private static Cost effects(EffectSequence effects, Target target, CertificateWork work) {
+        var body = target == null ? effects.body() : ((ReusedValues) target).body();
+        long operations = 0, controls = 0, allocations = 0, copies = 0, reads = 0;
+        for (var event : body.events()) {
+            work.charge(1);
+            if (event instanceof EffectPreservingReuse.Compute) { operations++; allocations++; }
+            if (event instanceof EffectPreservingReuse.Copy) { allocations++; copies += effects.resultCells(); }
+            if (event instanceof EffectPreservingReuse.Effect) controls++;
+            if (event instanceof EffectPreservingReuse.Snapshot) reads++;
+        }
+        return new Cost(operations, controls, reads, allocations, allocations * effects.resultCells(), copies, body.events().size());
+    }
+
+    private static Cost concat(ConcatConsumption concat, Target target, CertificateWork work) {
         var input = target == null ? concat.input() : ((StreamedSegments) target).input();
         long length = 0;
         for (var segment : input.segments()) { work.charge(1); length += segment.length(); }
