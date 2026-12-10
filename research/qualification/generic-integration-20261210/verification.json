@@ -1,0 +1,35 @@
+{
+  "schema": "regelsuche.generic-integration-verification/v1",
+  "measuredLocalCommit": "36e8c5e37be94e932337c4600e4a96ae42ed33f4",
+  "sourceTree": "b0739bcb2eab118ee5ec3699e29f0cd69eb9fe25",
+  "hostedSameTreeCommit": "4a53e21b01baefb731520eb129b061e217e84108",
+  "jdk": "Eclipse Temurin 25.0.5+8",
+  "maven": "3.9.16",
+  "reactorModules": 21,
+  "reportClasses": 10,
+  "totals": {
+    "tests": 50,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "status": "PASSED",
+  "command": "mvn -o -pl app -am test -Dtest=ProgramPlanDiscoveryTest,ProgramPlanCliTest,RationalProgramDiscoveryTest,JavaComputationDiscoveryTest,JavaComputationTransportTest,DiscoverySdkTest,DiscoveryDomainWorkbenchTest,JavaComputationWorkbenchTest,JointComputationPlanTest,SourceTraceSharingTest -Dsurefire.failIfNoSpecifiedTests=false",
+  "scope": "Combined source integration, strict compiler executions and selected SDK, CLI, authenticated HTTP, program, rational and typed-computation tests. No combined SDK archive, native Sandbox UI run or measured speedup is claimed. Independent isolated-provider archive evidence remains bound to its own tree.",
+  "logs": {
+    "maven.log.gz": {
+      "sha256": "318fe34bcaaa10c43e16450525e7ecffc6b2af91d227aa4f137aa2df2174ec3a",
+      "uncompressedSha256": "33c8e0a3cd03c8e6703604932dec495e310fce0efe0ae157aede3caa507a27ff"
+    },
+    "surefire-reports.json.gz": {
+      "sha256": "d3ea9d826020bf9bab9a8c0337aa761b659972c5bd861158eaf9b55760e5a472",
+      "uncompressedSha256": "369e7fd0b3d8f687a7cc6fa35984c2672ec999cc08059f35eb81d229c37c0ebe"
+    }
+  },
+  "isolatedProviderArchive": {
+    "measuredLocalCommit": "8e7ddaae88115f1a831aaa1967d842030c648d0b",
+    "sourceTree": "c442a34f3b4744068a36eac979be792bf7234342",
+    "hostedSameTreeCommit": "469f0064af4f8dbe30acfca3b7a5dbea9c0b6691",
+    "receipt": "../../../examples/external-consumers/java-computation-discovery-java25/QUALIFICATION-8e7ddaae.json"
+  }
+}

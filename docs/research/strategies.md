@@ -17,6 +17,11 @@ Bei wiederaufgenommenen Strategien bleiben frühere Befunde über ihre
 Versuchslinks auffindbar. Die [Pflegeanleitung](../documentation-conventions.md#codeverweise-im-strategien-index)
 erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
+Die [Bouncy-Castle-Transferübersicht](bouncy-castle-generic-implementation.md)
+verbindet generische Quelladapter, vollständige Consumer-Messungen und
+verworfene Kandidaten. Der [gemeinsame Integrationsnachweis](../../research/qualification/generic-integration-20261210/README.md)
+trennt aktuelle Quelltests von älteren SDK- und Laufzeitqualifikationen.
+
 ## Allgemeine Discovery für geordnete Programmpläne
 
 - **Hypothese.** Geprüfte Potenz-, Scalar-, Scratch-, Effekt- und Bytefolgenkerne können über denselben registrierten Discovery-Zugang allgemeine Originalprogramme verbessern, ohne offene Aufruferpflichten als erfüllt zu behandeln.
