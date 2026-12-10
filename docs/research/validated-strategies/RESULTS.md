@@ -33,8 +33,10 @@ Das sind Entscheidungen aus kleinen synthetischen Panels und mathematischen
 Vertragsprüfungen. Kein vollständiger Wettbewerber wurde hier geschlagen.
 Quellstand, vollständige neue Replays und lokale Produktqualifikation sind
 in der [Abschlusssektion](#abschließender-integrationsnachweis) belegt.
-Unabhängige Abschlussprüfung, Veröffentlichung und gehostete CI bleiben
-separat zu bestätigen. Die [Abdeckungsmatrix](COVERAGE.md) ordnet auch die übrigen diskutierten
+Die [unabhängige Abschlussprüfung](REVIEW.md) ist bestanden, ohne offene
+Befunde. Die getrennten PRs #1638–#1641 sind veröffentlicht; ihr tatsächlicher
+[Veröffentlichungsstand](PUBLICATION.md) trennt die lokale Qualifikation von
+noch ausstehenden gehosteten Prüfungen und Merges. Die [Abdeckungsmatrix](COVERAGE.md) ordnet auch die übrigen diskutierten
 Ansätze und die weiterhin fehlenden vollständigen Verfahren ein.
 
 ## Aktueller Nachweisstand
@@ -43,7 +45,7 @@ Ansätze und die weiterhin fehlenden vollständigen Verfahren ein.
 | --- | --- |
 | Kalkül A und B | Quellstand `06d2e85387b64d3931f26bfa404f732ba954d0fa`; zweimal 420 A- und zweimal 120 B-Zeilen im [vollständigen Archiv](calculus-results/README.md). A: 46 unterschiedliche Diagnosezeichenfolgen ausschließlich durch Ablehnungs-Map-Reihenfolge; B: keine solche Differenz. Werte, Formeln und sämtliche Zähler stimmen zwischen den neuen Läufen überein. |
 | FAIR | Zwei vollständige 126-Läufe; alle fünf historischen zeitunabhängigen Tabellenhashes wieder erreicht. [Prüfung](portfolio/results/verification.json) und [Archiv](portfolio/README.md); Evidenzcommit `7dd0bdc`. |
-| Transfer v3 | Separat rekonstruierter, vor den neuen Messungen fixierter Quellstand `85627a13e3378e721143e763b5157950e2e8f56b`; zweimal 80 Zeilen und 880/880 Nicht-Zeit-Felder gleich. Negativer Signalbefund bestätigt; Veröffentlichung dieses separaten Branchs steht noch aus. |
+| Transfer v3 | Separat rekonstruierter, vor den neuen Messungen fixierter Quellstand `85627a13e3378e721143e763b5157950e2e8f56b`; zweimal 80 Zeilen und 880/880 Nicht-Zeit-Felder gleich. Negativer Signalbefund bestätigt; der vollständige separate Beleg ist als [PR #1641](https://github.com/carstenartur/Regelsuche/pull/1641) veröffentlicht. |
 | Produktion und Forschung | 58 Produktionstests und 32 Forschungstests bestanden; zusätzlich vier Kalkül- und zwei Transfer-Studienausführungen bestanden. 11 echte Maven-Produkt-JARs mit 4504 Klassen enthalten keine der vier ausgelagerten Forschungsimplementierungen. |
 | Native Qualitätsprüfung | Originaler Methoden-Hotspot-Untercheck: 17 Hotspots, 0 Verletzungen, 0 aktive Ausnahmen. Kein vollständiger AI-Knowledge-Lifecycle und keine gehostete CI daraus abgeleitet. |
 
@@ -438,10 +440,9 @@ v3-Quelledits und Rohzeilen gingen verloren. Eine getrennte Rekonstruktion
 wurde vor beiden neuen Ausführungen in
 `85627a13e3378e721143e763b5157950e2e8f56b` festgelegt. Sie ändert keine
 Produktionssuche, kein Lernen, keinen Fitter und keinen Selektor.
-Der vollständige lokale Bericht `FRAGMENT_TRANSFER_V3_RECOVERED.md` und seine
-Rohdateien liegen im separaten Branch
-`feature/fragment-transfer-v3-recovery-20261210`; dessen Veröffentlichung
-ist noch offen. Ein Vergleich mit den verlorenen ursprünglichen Rohzeilen
+Der vollständige [Transferbericht und seine Rohdateien](https://github.com/carstenartur/Regelsuche/blob/feature/fragment-transfer-v3-recovery-20261210/docs/research/competitive-discovery/FRAGMENT_TRANSFER_V3_RECOVERED.md)
+sind im separaten [PR #1641](https://github.com/carstenartur/Regelsuche/pull/1641)
+veröffentlicht. Sein Branch ist `feature/fragment-transfer-v3-recovery-20261210`. Ein Vergleich mit den verlorenen ursprünglichen Rohzeilen
 oder ein Beweis identischer Originalquellen wird nicht behauptet.
 
 Ohne Anbieter, mit irrelevanten Fragmenten, mit relevanten gefrorenen
@@ -577,7 +578,9 @@ separat eingeordnet werden.
 | Transferstudien | Zwei erfolgreiche Studienausführungen im getrennten Rekonstruktionsbranch; 80 Zeilen je Lauf, 880/880 Nicht-Zeit-Felder gleich. Kein weiterer Produktionslerncode geändert. |
 | Echte Produktartefakte | Normaler Maven-Paketbau erfolgreich mit `-DskipTests`; 11 echte Maven-Produkt-JARs, zusammen 4504 Klassen. Beide übernommenen Kalkülklassen sind enthalten; `DerivativeEquationCandidates`, `LocalPolynomialDerivatives`, `ScalarIntegralSearch` und `ScalarWeakBalance` sind in keinem Produkt-JAR enthalten. [Inventar](qualification/maven-production-artifacts.json) |
 | Native Methodenkomplexität | Originaler Extractor und Repositoryreporter mit unveränderter Policy: 17 Hotspots, 0 Verletzungen, 0 aktive Ausnahmen. 4544 Java-Dateien und 35093 Methoden gemessen; die vorhandene native `/build/`-Regel schließt 72 getrackte Testquellen aus. [Report](qualification/hotspot-report/complexity-hotspot-report.md) |
-| Noch offen | Unabhängige abschließende Reviewentscheidung, Veröffentlichung der separaten Transferbelege sowie tatsächlicher gehosteter CI-, PR- und Merge-Zustand. Diese Zustände werden nicht aus lokalen Tests abgeleitet. |
+| Unabhängiger Review | [Abschlussreview](REVIEW.md) und [Produkt-/Numerikreview](ADOPTION_REVIEW.md): PASS / APPROVED, keine offenen Befunde. Der Abschlussreview bestätigt zusätzlich alle 28 geänderten Java-Dateien gegen das Qualifikationsmanifest sowie Archive und deterministische Replays. |
+| Veröffentlichung | [PRs #1638–#1641](PUBLICATION.md) sind offen und zum aufgezeichneten Zeitpunkt konfliktfrei. Alle vier veröffentlichten Git-Bäume stimmen exakt mit den lokalen geprüften Zusammenstellungen überein. |
+| Noch offen | Gehostete Pflichtprüfungen, gegebenenfalls externe Reviewfreigaben, Retargeting der gestapelten PRs nach ihren Eltern und Merge. Diese Zustände werden nicht aus lokalen Tests abgeleitet. |
 
 Der echte Maven-Paketbau ist vom vorherigen Testlauf getrennt. Der erste
 Offline-Paketversuch konnte das noch nicht gecachte, bereits deklarierte

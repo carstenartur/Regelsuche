@@ -11,6 +11,10 @@ die [Abdeckungsmatrix](COVERAGE.md) trennt vorhandene Teilmechanismen von noch
 nicht reproduzierten vollständigen Konkurrenzverfahren. Die Vergleiche sind
 kleine synthetische Studien, keine neue Wettbewerbsplatzierung.
 
+Der [unabhängige Abschlussreview](REVIEW.md) ist bestanden. Die vier
+[veröffentlichten PRs und ihre Integrationsreihenfolge](PUBLICATION.md)
+bleiben von diesem lokalen Qualitätsurteil getrennt.
+
 ## Öffentliche SDK-Nutzung
 
 ```java
