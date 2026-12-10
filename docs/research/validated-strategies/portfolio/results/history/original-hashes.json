@@ -1,0 +1,56 @@
+{
+  "frozen_source_commit": "264ede47b4da994cfba9ba53722ff5fa3cf061a7",
+  "all_deterministic_fields_equal": true,
+  "checks": {
+    "runs.tsv": {
+      "rows": 126,
+      "deterministic_fields_equal": true,
+      "excluded_columns": ["milliseconds"],
+      "first_sha256": "11da72d6e67c054484b685da6cb108257ec696e6492bf1e15fc78c638603ad1c",
+      "replay_sha256": "4b24ad30c464d4212c964d7b1cbd56aa5e5c2d56187198d17f83085e2c73c314"
+    },
+    "candidates.tsv": {
+      "rows": 14080,
+      "deterministic_fields_equal": true,
+      "excluded_columns": [],
+      "first_sha256": "755e22c3c0f0571124ea01b217933ce47993b8592bd5910305cde737fb133ac0",
+      "replay_sha256": "755e22c3c0f0571124ea01b217933ce47993b8592bd5910305cde737fb133ac0"
+    },
+    "external.tsv": {
+      "rows": 14080,
+      "deterministic_fields_equal": true,
+      "excluded_columns": [],
+      "first_sha256": "6610c110711cc6d465aa44f540b8bd3d3741111b5bf3c1e7b8614dac5a0a1904",
+      "replay_sha256": "6610c110711cc6d465aa44f540b8bd3d3741111b5bf3c1e7b8614dac5a0a1904"
+    },
+    "stages.tsv": {
+      "rows": 180,
+      "deterministic_fields_equal": true,
+      "excluded_columns": ["callback_nanoseconds"],
+      "first_sha256": "be077b112797fb0b5e99cbe01907e9315dc599ce877d69c175ade14a49d099dd",
+      "replay_sha256": "fea55cda1e5e15233f427c9b18c08bd194cc71a2ab7ac3933374e2af5c59404a"
+    },
+    "choices.tsv": {
+      "rows": 630,
+      "deterministic_fields_equal": true,
+      "excluded_columns": [],
+      "first_sha256": "5a775f5bfe1a90b8837e6aad6621c89dbd405ef5a96cd8052f7cef7c34353c0f",
+      "replay_sha256": "5a775f5bfe1a90b8837e6aad6621c89dbd405ef5a96cd8052f7cef7c34353c0f"
+    },
+    "selection.tsv": {
+      "rows": 630,
+      "deterministic_fields_equal": true,
+      "excluded_columns": [],
+      "first_sha256": "6606f64c71aab08782427cb74c1cb4641054bb4c764c0f2e4b33c0111ba87e37",
+      "replay_sha256": "6606f64c71aab08782427cb74c1cb4641054bb4c764c0f2e4b33c0111ba87e37"
+    },
+    "pairs.tsv": {
+      "rows": 54,
+      "deterministic_fields_equal": true,
+      "excluded_columns": [],
+      "first_sha256": "381a08b6c5efdbbcaa81166ad8c71ae139113b96fe14bf37af4324e04d6b39b4",
+      "replay_sha256": "381a08b6c5efdbbcaa81166ad8c71ae139113b96fe14bf37af4324e04d6b39b4"
+    }
+  },
+  "summary_equal_excluding": ["selector_milliseconds"]
+}

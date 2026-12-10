@@ -1,0 +1,147 @@
+{
+  "format": "regelsuche-raw-evidence-v1",
+  "description": "Lossless raw files from both unchanged coordinated FAIR reruns, original surviving evidence, execution provenance and existing production qualification. Visible copies are exact archive members.",
+  "source_commit": "06d2e85387b64d3931f26bfa404f732ba954d0fa",
+  "original_frozen_commit": "264ede47b4da994cfba9ba53722ff5fa3cf061a7",
+  "archive": {
+    "file": "raw-runs.tar.xz.b64",
+    "encoding": "base64 with 76-character LF-terminated lines",
+    "compression": "XZ, preset 6",
+    "tar_format": "USTAR; sorted regular files; zero mtime/uid/gid",
+    "base64_bytes": 490430,
+    "base64_sha256": "8db358cc0376f949b54a11b137c1e6bcb9829fcdcb81f38da102b911a36c360c",
+    "compressed_bytes": 363044,
+    "compressed_sha256": "edecc5b67cacc2087037fcdf16c3bcb06df38db80d3f1f78555293dd73e84f47",
+    "tar_bytes": 12738560,
+    "tar_sha256": "5f1c46f12af74ec906c5130bf84978cb214e3e9c1136ddd9ec965905bfffa6a1"
+  },
+  "file_count": 25,
+  "total_file_bytes": 12713557,
+  "files": [
+    {
+      "path": "environment/execution.json",
+      "bytes": 7602,
+      "sha256": "ef843088cba36be581e5ac6262acb37a8f5d3b84184845f9a3072f36800c4df9"
+    },
+    {
+      "path": "environment/javac.log",
+      "bytes": 38,
+      "sha256": "9a0df0db4fa654dda7d0aa84b1dbdfcacfc177206c979cd6789ef8b7e58c7b87"
+    },
+    {
+      "path": "first/candidates.tsv",
+      "bytes": 4693894,
+      "sha256": "755e22c3c0f0571124ea01b217933ce47993b8592bd5910305cde737fb133ac0"
+    },
+    {
+      "path": "first/choices.tsv",
+      "bytes": 36719,
+      "sha256": "6cdb399ab1d5b9cef00e5d63b170b23f6b0ea62e680553acb702e00ac61ab570"
+    },
+    {
+      "path": "first/external.tsv",
+      "bytes": 1355481,
+      "sha256": "6610c110711cc6d465aa44f540b8bd3d3741111b5bf3c1e7b8614dac5a0a1904"
+    },
+    {
+      "path": "first/pairs.tsv",
+      "bytes": 5196,
+      "sha256": "96a4fa48fd211b0cb342007562fbe910b9f339451c779f9d3f1b07643f372f67"
+    },
+    {
+      "path": "first/runner.log",
+      "bytes": 38,
+      "sha256": "9a0df0db4fa654dda7d0aa84b1dbdfcacfc177206c979cd6789ef8b7e58c7b87"
+    },
+    {
+      "path": "first/runs.tsv",
+      "bytes": 17889,
+      "sha256": "41241aa573ea3b7cb95af9ce60e6934bc201765c6c6caadd662055bce8600110"
+    },
+    {
+      "path": "first/selection.tsv",
+      "bytes": 203529,
+      "sha256": "747bb16841f0a0cddc3cdba4adc4fe94287f5bc22b0c2d52a2540d35faf43f72"
+    },
+    {
+      "path": "first/stages.tsv",
+      "bytes": 14885,
+      "sha256": "f011404ad20d0d5ea2ef123d5ad62fe6e814ad4d04e4087e5a8b181a17d4cf0d"
+    },
+    {
+      "path": "first/summary.json",
+      "bytes": 1297,
+      "sha256": "938ff04a9f703df1a99b99dd142e7925bdb3352ac8e73c9ca9b3fe3a04b6b75b"
+    },
+    {
+      "path": "history/original-hashes.json",
+      "bytes": 2321,
+      "sha256": "5035239a52e1bf0695e239ed108d5240e8cf90aa3b69e4a113d292651fc7b130"
+    },
+    {
+      "path": "history/original-pairs.tsv",
+      "bytes": 5196,
+      "sha256": "96a4fa48fd211b0cb342007562fbe910b9f339451c779f9d3f1b07643f372f67"
+    },
+    {
+      "path": "history/original-summary.json",
+      "bytes": 1296,
+      "sha256": "79114a297490c26b19c172eb25c6e15f248529b1d513de6cf7616b6f7433308c"
+    },
+    {
+      "path": "qualification/production-qualification.log",
+      "bytes": 34960,
+      "sha256": "241518231090a090998297d4bde364e2fad365b3fbe6bccdbf94251cd3c47328"
+    },
+    {
+      "path": "replay/candidates.tsv",
+      "bytes": 4693894,
+      "sha256": "755e22c3c0f0571124ea01b217933ce47993b8592bd5910305cde737fb133ac0"
+    },
+    {
+      "path": "replay/choices.tsv",
+      "bytes": 36719,
+      "sha256": "6cdb399ab1d5b9cef00e5d63b170b23f6b0ea62e680553acb702e00ac61ab570"
+    },
+    {
+      "path": "replay/external.tsv",
+      "bytes": 1355481,
+      "sha256": "6610c110711cc6d465aa44f540b8bd3d3741111b5bf3c1e7b8614dac5a0a1904"
+    },
+    {
+      "path": "replay/pairs.tsv",
+      "bytes": 5196,
+      "sha256": "96a4fa48fd211b0cb342007562fbe910b9f339451c779f9d3f1b07643f372f67"
+    },
+    {
+      "path": "replay/runner.log",
+      "bytes": 38,
+      "sha256": "9a0df0db4fa654dda7d0aa84b1dbdfcacfc177206c979cd6789ef8b7e58c7b87"
+    },
+    {
+      "path": "replay/runs.tsv",
+      "bytes": 17883,
+      "sha256": "8a022fd645ddf25393412fdeaf9298b12caa0dab1cd1731f04ebb9346dcafd16"
+    },
+    {
+      "path": "replay/selection.tsv",
+      "bytes": 203529,
+      "sha256": "747bb16841f0a0cddc3cdba4adc4fe94287f5bc22b0c2d52a2540d35faf43f72"
+    },
+    {
+      "path": "replay/stages.tsv",
+      "bytes": 14873,
+      "sha256": "5fa6473b76d3d4e28de1f16d4fb3b0e5a6d24637291ac02f8364219e4b29cbeb"
+    },
+    {
+      "path": "replay/summary.json",
+      "bytes": 1297,
+      "sha256": "af40778d5582678d446caffb5229e95d6d9b6d86531d6dd5e2fb3110a19f02c0"
+    },
+    {
+      "path": "verification.json",
+      "bytes": 4306,
+      "sha256": "761988459d93a8f36611c85ab25f8fb4b25aa7ad69eed5fa098803b758677493"
+    }
+  ]
+}
