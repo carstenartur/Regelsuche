@@ -1,0 +1,25 @@
+{
+  "schema": "regelsuche.reference-maintenance-validation/v1",
+  "maintenance_parent": "62c1b17004a7633cfe714364f1b0463029140636",
+  "feature_or_policy_sources_changed": false,
+  "quality_focus": {
+    "command": "BC_M2_REPO=/workspace/scratch/946b115cffd4/runtime/m2-gf8 MAVEN_OPTS=\"-Xmx768m -Djava.io.tmpdir=/workspace/scratch/946b115cffd4/runtime/scalar-integration-tmp\" /workspace/scratch/946b115cffd4/runtime/mvn-task -pl regelsuche-quality -am -Dtest=ComplexityHotspotsTest -Dsurefire.failIfNoSpecifiedTests=false -Dregelsuche.complexityResult=ai-knowledge/baseline-history/2026-12-10-main-f2546b98/scratch-comparison/original-complexity.json test",
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "reactor_modules_succeeded": 2,
+    "elapsed_seconds": 13.516,
+    "log_sha256": "5d9b3fac9849ee656fc68d42b7f82fe4a36e71c66e5da5a33cc4496ea76218ff",
+    "original_scratch_report_current_hotspot_policy_result": "PASSED"
+  },
+  "capability_contracts": {
+    "command": "python3 -m unittest scripts.test_ai_knowledge_coverage",
+    "tests": 8,
+    "result": "passed"
+  },
+  "native_replay": "projection-verification.json",
+  "fresh_repository_extraction": false,
+  "new_head_ci_qualification": false,
+  "boundary": "The retained original Scratch report passes the unchanged method policy. Native replay reproduces historical reports; documentation added by maintenance awaits fresh hosted extraction and complete candidate CI."
+}
