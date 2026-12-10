@@ -493,6 +493,16 @@ Code und Tests
 - **Befund.** Ausführbare Kontrollen vergleichen Restklassen modulo 35 einschließlich Nicht-Einheiten, nichtkommutative Matrixmultiplikation und String-Konkatenation mit unabhängigen Referenzen. Operations- und Zellzahlen stimmen mit dem separaten Compiler überein. Das Modell kann je nach Gewichten den Fensterplan oder die binäre Referenz bevorzugen; ein Gleichstand behält die Referenz. Budgetabbrüche liefern ausschließlich zuvor vollständig geprüfte Kandidaten.
 - **Folgerung.** Die wiederverwendbare Auswahl benötigt ein nachgewiesenes Monoid und geeignete Backendgewichte. Ein niedrigerer Modellwert ist keine Laufzeitmessung. Die historischen Bouncy-Castle-Werte oben bleiben an den dort geprüften Quellstand gebunden.
 
+Der [gewöhnliche Computation-Einstieg](computation-fixed-powers.md) gewinnt diese
+Ketten jetzt aus vorhandenen reinen modularen Multiplikationsausdrücken. Der
+unabhängige Normalformprüfer bleibt die Aufnahmeprüfung. Kontrollen über den
+regulären Einstieg prüfen mehrere Ausgaben, Nicht-Einheiten modulo 35, 0/1,
+veränderte Ziele und Belege, Originalbeibehaltung, Budget und Abbruch. Größere
+opake `BigInteger.modPow` werden daraus nicht automatisch expandiert; für sie
+ist keine Laufzeitverbesserung belegt.
+
+- [`FixedPowerComputationTest.java`](../../regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/FixedPowerComputationTest.java#L14) <!-- strategy-code: regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/FixedPowerComputationTest.java | class FixedPowerComputationTest { -->
+
 - [`FixedPowerPortfolio.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/power/FixedPowerPortfolio.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/power/FixedPowerPortfolio.java | final class FixedPowerPortfolio { -->
 - [`FixedPowerPortfolioTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/power/FixedPowerPortfolioTest.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/power/FixedPowerPortfolioTest.java | class FixedPowerPortfolioTest { -->
 - [`FixedPowerPortfolioSdkTest.java`](../../regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/power/FixedPowerPortfolioSdkTest.java#L10) <!-- strategy-code: regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/power/FixedPowerPortfolioSdkTest.java | class FixedPowerPortfolioSdkTest { -->

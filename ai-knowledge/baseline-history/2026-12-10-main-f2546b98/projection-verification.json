@@ -1,0 +1,55 @@
+{
+  "schema": "regelsuche.native-reference-replay/v1",
+  "driver": "ai-knowledge/baseline-history/2026-11-24-main-f183aedd/ProjectionDriver.java",
+  "sources_modified": false,
+  "native_projection": true,
+  "fresh_repository_extraction": false,
+  "cases": [
+    {
+      "case": "accepted",
+      "snapshot_byte_identity": true,
+      "trend_byte_identity": true,
+      "snapshot_sha256": "d705463d45e8a8da84b6cc725fc2d7d66d447b78a31295646d0981b61b7029ca",
+      "trend_sha256": "76a4ebfa9d98897d6c996a6aca2f4c3e066a90774603824a916208e3c6e643c3",
+      "context_increase": 13300.0,
+      "passed": true,
+      "thresholds": {
+        "maxCognitiveDebtIncrease": 10.0,
+        "maxConceptRadiusIncrease": 3.0,
+        "maxContextTokenIncrease": 15000.0,
+        "failOnWarnings": false
+      }
+    },
+    {
+      "case": "scratch-previous",
+      "snapshot_byte_identity": true,
+      "trend_byte_identity": true,
+      "snapshot_sha256": "ba6cb722014e21854f50dc94297839baa952543fef2683f25bfa4fee444c4d80",
+      "trend_sha256": "3c1f03c4aa3f52cd544cfebfa0be1eee99cb1c1841255dced02a6284319907a5",
+      "context_increase": 18100.0,
+      "passed": false,
+      "thresholds": {
+        "maxCognitiveDebtIncrease": 10.0,
+        "maxConceptRadiusIncrease": 3.0,
+        "maxContextTokenIncrease": 15000.0,
+        "failOnWarnings": false
+      }
+    },
+    {
+      "case": "scratch-main",
+      "snapshot_byte_identity": true,
+      "trend_byte_identity": true,
+      "snapshot_sha256": "ba6cb722014e21854f50dc94297839baa952543fef2683f25bfa4fee444c4d80",
+      "trend_sha256": "954847217d124f9f7bbb3471b7b86101766346c3bf09acf4e42e9ed50c99d9d0",
+      "context_increase": 4800.0,
+      "passed": true,
+      "thresholds": {
+        "maxCognitiveDebtIncrease": 10.0,
+        "maxConceptRadiusIncrease": 3.0,
+        "maxContextTokenIncrease": 15000.0,
+        "failOnWarnings": false
+      }
+    }
+  ],
+  "active_reference_byte_identity": true
+}

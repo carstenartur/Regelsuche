@@ -58,6 +58,7 @@
           <outputDirectory>${project.build.directory}/strict-test-classes</outputDirectory>
           <testIncludes>
             <testInclude>**/power/*Test.java</testInclude>
+            <testInclude>**/FixedPowerComputationTest.java</testInclude>
             <testInclude>**/RationalDenominatorSdkTest.java</testInclude>
             <testInclude>**/TableXorPackingSdkTest.java</testInclude>
             <testInclude>**/BinaryFieldSdkTest.java</testInclude>

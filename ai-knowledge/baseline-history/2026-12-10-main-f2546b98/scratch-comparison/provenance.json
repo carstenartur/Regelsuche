@@ -1,0 +1,49 @@
+{
+  "schema": "regelsuche.context-comparison/v1",
+  "reference_history": "..",
+  "supplies_reference_values": false,
+  "pr": 1622,
+  "head": "62c1b17004a7633cfe714364f1b0463029140636",
+  "tested_merge": "7c650f8c4de31e80fd7213d127e3428be38e49e2",
+  "tested_merge_parents": [
+    "c8f5ec43e12cde8e3543fff5b4406622c6654c75",
+    "62c1b17004a7633cfe714364f1b0463029140636"
+  ],
+  "checkout_identity_source": "checkout-log.txt",
+  "run": 48570413278,
+  "job": 149237951459,
+  "artifact": 16417513103,
+  "archive_bytes": 2657149,
+  "archive_sha256": "40fd7bce12306280466b9d84772471a74161efa30dd41cd06f84a255c3563592",
+  "original_check_violations": [
+    "trendViolations=1"
+  ],
+  "original_comparison": {
+    "current": 1131610,
+    "baseline": 1113510,
+    "increase": 18100,
+    "limit": 15000,
+    "passed": false
+  },
+  "same_report_against_qualified_main": {
+    "current": 1131610,
+    "baseline": 1126810,
+    "increase": 4800,
+    "limit": 15000,
+    "passed": true
+  },
+  "original_snapshot_reproduced_byte_for_byte": true,
+  "original_rejected_trend_reproduced_byte_for_byte": true,
+  "fresh_extraction_or_complete_candidate_qualification": false,
+  "report_sha256": {
+    "checkout-log.txt": "2eddabcdb1e4127df65fd7e35034eeebad65aae16565a07cbb059cfb50ed4a17",
+    "original-check.json": "7192b5d9971aec2290bbd1d1c174e7e0e4b6f8ee5535a41227df95650a9325eb",
+    "original-complexity.json": "9f6cbefe7e6b717ac5ed1ea822796f76b53e4fdd14b842162ea91ace8dd36f6f",
+    "original-metrics-snapshot.json": "ba6cb722014e21854f50dc94297839baa952543fef2683f25bfa4fee444c4d80",
+    "original-trend.json": "3c1f03c4aa3f52cd544cfebfa0be1eee99cb1c1841255dced02a6284319907a5",
+    "replayed-main-snapshot.json": "ba6cb722014e21854f50dc94297839baa952543fef2683f25bfa4fee444c4d80",
+    "replayed-main-trend.json": "954847217d124f9f7bbb3471b7b86101766346c3bf09acf4e42e9ed50c99d9d0",
+    "replayed-previous-snapshot.json": "ba6cb722014e21854f50dc94297839baa952543fef2683f25bfa4fee444c4d80",
+    "replayed-previous-trend.json": "3c1f03c4aa3f52cd544cfebfa0be1eee99cb1c1841255dced02a6284319907a5"
+  }
+}
