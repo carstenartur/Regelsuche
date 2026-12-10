@@ -6,6 +6,7 @@ import de.regelsuche.math.algorithms.iteration.OrderedInputPrefix;
 import de.regelsuche.math.algorithms.iteration.PackedParityPlan;
 import de.regelsuche.math.algorithms.iteration.TableXorContraction;
 import de.regelsuche.math.algorithms.iteration.TableXorLoopInterchange;
+import de.regelsuche.math.algorithms.iteration.TableXorPacking;
 import java.util.List;
 import java.util.Optional;
 
@@ -45,6 +46,18 @@ public final class TableXorReductionSdk {
     /** Verify the conditional schedule against its source before checking the frontend's concrete guards. */
     public static boolean verifyLoopInterchange(TableXorReduction source, TableXorLoopInterchange.Plan plan) {
         return TableXorLoopInterchange.verify(source, plan);
+    }
+
+    /** Layout for arbitrary byte lookups, conditional on stable/disjoint access and an
+     * actual output count in 1..maximumOutputCount. No GF(2)-linearity is required.
+     */
+    public static Optional<TableXorPacking.Plan> packedOutputPlan(TableXorReduction source, int maximumOutputCount) {
+        return TableXorPacking.plan(source, maximumOutputCount);
+    }
+
+    /** Replay the source-bound packing identity; the frontend must prove its emitted Java and guards. */
+    public static boolean verifyPackedOutput(TableXorReduction source, TableXorPacking.Plan plan) {
+        return TableXorPacking.verify(source, plan);
     }
 
     /** Compile joint parity lookups from the caller's observed byte map and coefficient matrix. */
