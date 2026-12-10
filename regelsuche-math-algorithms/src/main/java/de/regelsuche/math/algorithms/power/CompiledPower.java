@@ -24,6 +24,9 @@ public final class CompiledPower {
         this.result = result;
     }
 
+    /** Reusable value cells, including the two slots reserved for identity and base. */
+    public int slotCount() { return slots; }
+
     /** Verification and allocation share a ledger. Charge all six integer arrays before allocation. */
     public static Compilation compile(BigInteger expected, FixedPowerPlan plan, boolean monoid,
             IterationLimits limits, BooleanSupplier cancellation) {
