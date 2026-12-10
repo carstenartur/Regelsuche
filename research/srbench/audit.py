@@ -29,13 +29,13 @@ def check_cv(row, train_y):
     order = ("linear", "bounded", "parsimonious", "best", "relative")
     if row["method"].endswith("/cv_symbolic"):
         order = order[1:]
-    elif row["method"] == REGULARIZED:
+    elif row["method"].endswith("/cv_regularized"):
         order += SURFACES
     check(row["cv_predictions"] == 2 * len(train_y), "Incomplete CV predictions")
     check(chosen in scores and scores.keys() <= set(order)
           and all(math.isfinite(e) and e >= 0 for e in scores.values()), "Invalid CV scores")
     rejected = row.get("cv_rejected", [])
-    if row["method"] in (STABLE, REGULARIZED):
+    if row["method"].endswith(("/cv_stable", "/cv_regularized")):
         check("cv_rejected" in row and isinstance(rejected, list) and rejected == sorted(set(rejected))
               and set(rejected) <= scores.keys() and chosen not in rejected, "Invalid stability rejections")
     else:

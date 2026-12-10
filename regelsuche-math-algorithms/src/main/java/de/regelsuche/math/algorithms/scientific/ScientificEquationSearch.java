@@ -194,6 +194,13 @@ public final class ScientificEquationSearch {
             ranked = refined.ranked();
             parsimonious = refined.choice();
         }
+        if (structures.contains(EquationSearchOptions.Structure.SYMBOLIC_COEFFICIENT_RECOVERY)) {
+            var relative = simple.isPresent() ? simple : EquationSearchResult.lowestRelativeTail(ranked);
+            var recovered = SymbolicCoefficientRecovery.apply(ranked, parsimonious, relative, x, y, folds, unrestricted);
+            ranked = recovered.ranked();
+            parsimonious = recovered.choice();
+            if (recovered.relative().isPresent()) simple = recovered.relative();
+        }
         var evidence = collectEvidence(ranked, forward, observed);
         var extrapolation = structures.contains(EquationSearchOptions.Structure.EXTRAPOLATION_SELECTION)
                 ? ExtrapolationSelection.onTrainingBox(ranked, parsimonious, x, y) : Optional.<RankedEquation>empty();
@@ -270,6 +277,13 @@ public final class ScientificEquationSearch {
         if (structures.contains(EquationSearchOptions.Structure.INNER_COORDINATE_COEFFICIENTS)) {
             var stage = diagnostics.stage("inner_coordinate", 0);
             extra.addAll(InnerCoordinateSearch.fit(x, y, stage));
+            stage.finish();
+        }
+        if (structures.contains(EquationSearchOptions.Structure.TRANSLATED_RESPONSES)) {
+            var stage = diagnostics.stage("translated_response", 0);
+            var translated = TranslatedResponseSearch.fit(x, y);
+            for (var model : translated) { stage.proposed(); stage.accepted(); }
+            extra.addAll(translated);
             stage.finish();
         }
         if (structures.contains(EquationSearchOptions.Structure.SHARED_SUBEXPRESSIONS)) {

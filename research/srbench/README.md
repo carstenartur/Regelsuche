@@ -14,6 +14,12 @@ Der [Versuch mit regularisierten Formeln](REGULARIZED.md) ergänzt drei
 Modellfamilien und trennt die Auswahlgüte von der Qualität der erzeugten
 Kandidaten. Vier weitere Tabellen dienen als zusätzlicher Test.
 
+Der [historische Transfervergleich der neuen Formelsuche](formula-transfer/README.md)
+prüft `translated` und `recovered` auf denselben zwölf Aufteilungen mit
+unveränderter innerer Auswahl. Beide Erweiterungen ergeben dort zwölf
+Gleichstände gegenüber `shared`; die vollständigen 48 Fits bleiben als
+Nullresultat dokumentiert.
+
 ## Lokal mit Maven starten
 
 Vorausgesetzt sind Linux mit CPU-Affinität, Python 3.12, Git, Maven ab 3.9.9
@@ -162,7 +168,7 @@ erhalten. `joint/parsimonious` bleibt der Standard. Rang 1 ist das erste
 Modell der regulären Validierungsrangliste. Die Anzahl zählt Einträge,
 auch wenn mehrere dieselbe Formel darstellen.
 
-| Kumulatives Profil | Neu hinzukommende Suche |
+| Profil | Neu hinzukommende Suche |
 | --- | --- |
 | joint | broadSearch mit gemeinsamen Koordinatenpaaren |
 | recombined | Zwei nichtlineare Antworten gemeinsam anpassen |
@@ -173,6 +179,11 @@ auch wenn mehrere dieselbe Formel darstellen.
 | inner | Koeffizienten innerhalb von Funktionsargumenten |
 | shared | Gemeinsam verwendete Teilausdrücke |
 | robust | Robuste Anpassungen einschließlich Wechselwirkungen |
+| translated | Verschobene Wurzel- und Exponentialantworten auf Basis von shared |
+| recovered | Rationale Koeffizientenrekonstruktion auf Basis von translated |
+
+Die Profile bis `shared` bauen aufeinander auf. `robust` und `translated`
+erweitern `shared` unabhängig voneinander; `recovered` erweitert `translated`.
 
 | Auswahl | Regel ausschließlich anhand der Trainingsdaten |
 | --- | --- |

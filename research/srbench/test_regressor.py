@@ -59,6 +59,18 @@ def test_nondefault_configuration_and_diagnostics_survive_clone():
     np.testing.assert_allclose(est.predict(x), 2 * x[:, 0] + 3, atol=1e-8)
 
 
+@pytest.mark.parametrize("profile", ["translated", "recovered"])
+def test_new_candidate_profiles_use_the_same_regularized_selection(profile):
+    x = np.arange(-8., 9.).reshape(-1, 1)
+    y = 2 * x[:, 0] + 3
+    est = clone(RegelsucheRegressor(profile=profile, selection="cv_regularized")).fit(x, y)
+    assert est.profile == profile and est.selection == "cv_regularized"
+    assert est.cv_predictions_ == 2 * len(y)
+    assert est.cv_winner_ in est.cv_mse_
+    assert est.cv_winner_ not in est.cv_rejected_
+    np.testing.assert_allclose(est.predict([[-3.25], [4.5]]), [-3.5, 12.], atol=1e-8)
+
+
 @pytest.mark.parametrize("kwargs", [{"profile": "unknown"}, {"selection": "oracle"}])
 def test_rejects_bad_options_before_launch(kwargs):
     x = np.arange(10.0).reshape(-1, 1)

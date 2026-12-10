@@ -74,7 +74,7 @@ public final class ErbenchRegressor {
             case "exact" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs().withExactObservedPolynomials();
             case "stable" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs().withExtrapolationSelection();
             case "recombined" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs().withRecombinedResponses();
-            case "expanded", "expanded-stable", "projected", "decimal", "nested", "inner", "shared" -> {
+            case "expanded", "expanded-stable", "projected", "decimal", "nested", "inner", "shared", "translated", "recovered" -> {
                 var expanded = EquationSearchOptions.broadSearch().withJointCoordinatePairs()
                         .withRecombinedResponses().withExpandedCoordinateLaws();
                 if (profile.equals("expanded")) yield expanded;
@@ -86,7 +86,11 @@ public final class ErbenchRegressor {
                 var nested = decimal.withNestedCoordinateLaws();
                 if (profile.equals("nested")) yield nested;
                 var inner = nested.withInnerCoordinateCoefficients();
-                yield profile.equals("shared") ? inner.withSharedSubexpressions() : inner;
+                if (profile.equals("inner")) yield inner;
+                var shared = inner.withSharedSubexpressions();
+                if (profile.equals("shared")) yield shared;
+                var translated = shared.withTranslatedResponses();
+                yield profile.equals("translated") ? translated : translated.withSymbolicCoefficientRecovery();
             }
             case "joint" -> EquationSearchOptions.broadSearch().withJointCoordinatePairs();
             default -> throw new IllegalArgumentException("unknown profile");
@@ -97,7 +101,7 @@ public final class ErbenchRegressor {
                                        Optional<RankedEquation> selected) throws IOException {
         try (var rows = Files.newBufferedWriter(path, java.nio.charset.StandardCharsets.UTF_8,
                 java.nio.file.StandardOpenOption.CREATE_NEW, java.nio.file.StandardOpenOption.WRITE)) {
-            boolean markChoice = List.of("recombined", "expanded", "projected", "decimal", "nested", "inner", "shared").contains(profile);
+            boolean markChoice = List.of("recombined", "expanded", "projected", "decimal", "nested", "inner", "shared", "translated", "recovered").contains(profile);
             rows.write(markChoice ? "family\texpression\tselected\n" : "family\texpression\n");
             for (var candidate : ranked) {
                 rows.write(candidate.model().family() + "\t" + expression(Optional.of(candidate)));
