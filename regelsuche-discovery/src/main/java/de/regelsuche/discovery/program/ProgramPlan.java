@@ -8,6 +8,8 @@ import de.regelsuche.math.algorithms.planning.EffectPreservingReuse;
 import de.regelsuche.math.algorithms.planning.OrderedScalarReduction;
 import de.regelsuche.math.algorithms.planning.ScratchReuse;
 import de.regelsuche.math.algorithms.power.OrderedPowerTrace;
+import de.regelsuche.math.algorithms.polynomial.RationalDenominatorPlan;
+import de.regelsuche.math.algorithms.polynomial.RationalDenominatorReduction.Coefficient;
 import java.math.BigInteger;
 import java.util.HashSet;
 import java.util.List;
@@ -59,7 +61,11 @@ public record ProgramPlan(List<Region> regions, List<Claim> claims, Weights weig
         /** Consumer state and observations depend only on ordered bytes, including empty chunks. */
         CHUNK_INVARIANT_CONSUMER,
         /** All source null/range/overflow checks and effects retain their occurrence, order and throwing behavior. */
-        RETAINED_CHECKS_AND_EFFECTS
+        RETAINED_CHECKS_AND_EFFECTS,
+        /** Every original denominator a+b*u is a unit: gcd(a*a+b*b, modulus)=1, not merely nonzero. */
+        UNIT_DENOMINATORS,
+        /** The actual runtime modulus equals the exact proposed modulus in the selected denominator plan. */
+        RUNTIME_MODULUS_MATCHES_PLAN
     }
     public enum Assertion { ASSUMED, VIOLATED }
     public enum Status { OPEN, ASSUMED, VIOLATED }
@@ -76,9 +82,10 @@ public record ProgramPlan(List<Region> regions, List<Claim> claims, Weights weig
         @JsonSubTypes.Type(value = ArrayReduction.class, name = "array-reduction"),
         @JsonSubTypes.Type(value = FreshScratchCalls.class, name = "fresh-scratch-calls"),
         @JsonSubTypes.Type(value = EffectSequence.class, name = "effect-sequence"),
-        @JsonSubTypes.Type(value = ConcatConsumption.class, name = "concat-consumption")})
+        @JsonSubTypes.Type(value = ConcatConsumption.class, name = "concat-consumption"),
+        @JsonSubTypes.Type(value = RationalOutputs.class, name = "rational-outputs")})
     public sealed interface Region permits BinaryPowerLoop, ArrayReduction, FreshScratchCalls,
-            EffectSequence, ConcatConsumption { String id(); }
+            EffectSequence, ConcatConsumption, RationalOutputs { String id(); }
 
     /** Exact low-bit-first loop: optional result multiply, then base square, including the final square. */
     public record BinaryPowerLoop(String id, BigInteger exponent, boolean publicControl) implements Region {
@@ -116,13 +123,62 @@ public record ProgramPlan(List<Region> regions, List<Claim> claims, Weights weig
         public ConcatConsumption { name(id); Objects.requireNonNull(input); bounded(input.segments(), MAX_ITEMS); }
     }
 
+    /** Independent dense Horner evaluations N_i(x) * inverse(D_i(x)), in the listed output order.
+     * All coefficients belong to (Z/mZ)[u]/(u^2+1); no field or Java effect contract is implicit.
+     */
+    public record RationalOutputs(String id, String variable, List<RationalOutput> outputs, Modulus modulus,
+            RationalWeights arithmeticWeights) implements Region {
+        public RationalOutputs {
+            name(id); name(variable); outputs = bounded(outputs, 16);
+            Objects.requireNonNull(modulus); Objects.requireNonNull(arithmeticWeights);
+            if (outputs.size() < 2) throw new IllegalArgumentException("RATIONAL_OUTPUT_LIMIT");
+            var ids = new HashSet<String>();
+            for (var output : outputs) if (!ids.add(output.id())) throw new IllegalArgumentException("DUPLICATE_OUTPUT");
+        }
+    }
+    public record RationalOutput(String id, List<Coefficient> numerator, List<Coefficient> denominator) {
+        public RationalOutput { name(id); numerator = RationalProgramPlans.polynomial(numerator);
+            denominator = RationalProgramPlans.polynomial(denominator); }
+    }
+    @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "kind")
+    @JsonSubTypes({@JsonSubTypes.Type(value = ExplicitModulus.class, name = "explicit"),
+        @JsonSubTypes.Type(value = RuntimeModulus.class, name = "runtime")})
+    public sealed interface Modulus permits ExplicitModulus, RuntimeModulus { }
+    public record ExplicitModulus(BigInteger value) implements Modulus {
+        public ExplicitModulus { RationalProgramPlans.integer(value);
+            if (value.compareTo(BigInteger.TWO) < 0) throw new IllegalArgumentException("RATIONAL_MODULUS"); }
+    }
+    /** An unbound original runtime modulus. Inference creates a visible equality guard, never a new assumption. */
+    public record RuntimeModulus(String variable) implements Modulus { public RuntimeModulus { name(variable); } }
+    /** Explicit uniform-by-default operation prices, shared by every original and candidate output. */
+    public record RationalWeights(long addition, long multiplication, long square, long inversion) {
+        public RationalWeights {
+            for (long value : new long[]{addition, multiplication, square, inversion})
+                if (value < 0 || value > 1_000_000) throw new IllegalArgumentException("RATIONAL_WEIGHT_LIMIT");
+        }
+        public static RationalWeights uniform() { return new RationalWeights(1, 1, 1, 1); }
+    }
+    /** Complete multioutput arithmetic counts, including all unchanged numerators and outputs. */
+    public record RationalOperations(long additions, long multiplications, long squares, long inversions) {
+        public RationalOperations {
+            for (long value : new long[]{additions, multiplications, squares, inversions})
+                if (value < 0 || value > 1_000_000) throw new IllegalArgumentException("RATIONAL_COUNT_LIMIT");
+        }
+        public long weighted(RationalWeights weights) {
+            return additions * weights.addition() + multiplications * weights.multiplication()
+                + squares * weights.square() + inversions * weights.inversion();
+        }
+        public long total() { return additions + multiplications + squares + inversions; }
+    }
+
     @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "kind")
     @JsonSubTypes({@JsonSubTypes.Type(value = PowerRuns.class, name = "power-runs"),
         @JsonSubTypes.Type(value = ScalarLocals.class, name = "scalar-locals"),
         @JsonSubTypes.Type(value = ScratchBuffer.class, name = "scratch-buffer"),
         @JsonSubTypes.Type(value = ReusedValues.class, name = "reused-values"),
-        @JsonSubTypes.Type(value = StreamedSegments.class, name = "streamed-segments")})
-    public sealed interface Target permits PowerRuns, ScalarLocals, ScratchBuffer, ReusedValues, StreamedSegments { }
+        @JsonSubTypes.Type(value = StreamedSegments.class, name = "streamed-segments"),
+        @JsonSubTypes.Type(value = SharedDenominator.class, name = "shared-denominator")})
+    public sealed interface Target permits PowerRuns, ScalarLocals, ScratchBuffer, ReusedValues, StreamedSegments, SharedDenominator { }
     public record PowerRuns(List<OrderedPowerTrace.Run> runs) implements Target {
         public PowerRuns { runs = bounded(runs, MAX_ITEMS); }
     }
@@ -137,6 +193,16 @@ public record ProgramPlan(List<Region> regions, List<Claim> claims, Weights weig
     }
     public record StreamedSegments(ByteSequenceSegments.Input input) implements Target {
         public StreamedSegments { Objects.requireNonNull(input); bounded(input.segments(), MAX_ITEMS); }
+    }
+    /** Only the two designated reciprocal evaluations change. Every numerator and other output is retained. */
+    public record SharedDenominator(int squareOutput, int cubeOutput, RationalDenominatorPlan plan,
+            RationalOperations originalOperations, RationalOperations targetOperations) implements Target {
+        public SharedDenominator {
+            if (squareOutput < 0 || squareOutput >= 16 || cubeOutput < 0 || cubeOutput >= 16 || squareOutput == cubeOutput)
+                throw new IllegalArgumentException("RATIONAL_OUTPUT_MAPPING");
+            Objects.requireNonNull(plan); Objects.requireNonNull(originalOperations); Objects.requireNonNull(targetOperations);
+            RationalProgramPlans.boundedPlan(plan);
+        }
     }
 
     /** Structural weights, not a prediction of elapsed time or a measured backend model. */

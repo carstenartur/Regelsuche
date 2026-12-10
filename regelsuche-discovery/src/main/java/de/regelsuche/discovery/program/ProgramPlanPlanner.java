@@ -111,6 +111,10 @@ public final class ProgramPlanPlanner {
                 if (result.value().orElseThrow().reusedComputations() == 0) throw new Rejected("NO_REPEATED_VALUE");
                 return new ReusedValues(result.value().orElseThrow().target());
             }
+            if (region instanceof RationalOutputs rational) {
+                return RationalProgramPlans.propose(rational, source.weights(), work, retained)
+                    .orElseThrow(() -> new Rejected("NO_SHARED_RATIONAL_DENOMINATOR"));
+            }
             var concat = (ConcatConsumption) region;
             var pieces = new ArrayList<ByteSequenceSegments.Segment>();
             for (var piece : concat.input().segments()) {
@@ -183,6 +187,10 @@ public final class ProgramPlanPlanner {
             } else if (region instanceof ConcatConsumption concat && target instanceof StreamedSegments segments) {
                 var result = ByteSequenceSegments.verify(concat.input(), segments.input(), remaining(), this::cancelled);
                 debit(result.work(), result.reason(), result.value().isPresent());
+            } else if (region instanceof RationalOutputs rational && target instanceof SharedDenominator shared) {
+                String invalid = RationalProgramPlans.verify(rational, shared, work,
+                    retained + RationalProgramPlans.targetCells(shared, work));
+                if (invalid != null) throw new Rejected(invalid);
             } else throw new Rejected("TARGET_FAMILY_DIFFERS");
         }
     }
@@ -194,6 +202,7 @@ public final class ProgramPlanPlanner {
         if (region instanceof ArrayReduction) return "ordered-scalar-locals/v1";
         if (region instanceof FreshScratchCalls) return "private-scratch-reuse/v1";
         if (region instanceof EffectSequence) return "effect-preserving-reuse/v1";
+        if (region instanceof RationalOutputs) return "common-rational-denominators/v1";
         return "segmented-byte-consumption/v1";
     }
     private static final class Rejected extends RuntimeException {

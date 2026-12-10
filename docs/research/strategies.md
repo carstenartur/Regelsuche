@@ -1277,6 +1277,16 @@ Für affine Eingabe-, Ausgabe- und Reduktionsbereiche erzeugt das SDK auch Maxim
 - [`RationalDenominatorBudgetTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/polynomial/RationalDenominatorBudgetTest.java#L21) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/polynomial/RationalDenominatorBudgetTest.java | class RationalDenominatorBudgetTest { -->
 - [`RationalDenominatorScalarSafetyTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/polynomial/RationalDenominatorScalarSafetyTest.java#L18) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/polynomial/RationalDenominatorScalarSafetyTest.java | class RationalDenominatorScalarSafetyTest { -->
 
+### Automatische rationale Mehrfachausgaben im registrierten Discovery-Zugang
+
+- **Hypothese.** Der vorhandene Nennerkern kann aus mehreren ursprünglichen rationalen Ausgaben automatisch ein geeignetes Nennerpaar auswählen, ohne gelieferte Zielpläne oder Bibliotheksnamen.
+- **Umsetzungsstand.** `RationalOutputs` erweitert die bestehende `program-plan@v1`-Domain. Der Provider zählt Originalpaare auf, verwendet `search` beziehungsweise `inferAndSearch`, prüft mit `verify` erneut und vergleicht vollständige Horner-/Inverse-/Produktkosten. Zähler und übrige Ausgaben bleiben erhalten. Einheiten- und gegebenenfalls Laufzeitmodulusbedingungen bleiben explizite Aufruferpflichten.
+- **Befund.** Sieben neue registrierte Tests prüfen umgeordnete Sensorquotienten, mehrere konkurrierende Paare und quadratische rationale Funktionen über Prim- und Kompositmoduli mit unabhängigen Punktorakeln. Veränderte Ausgabezuordnungen, Schritte, Kosten und Moduli, Nicht-Einheiten, offene Bedingungen sowie Budget und Unterbrechung werden zurückgewiesen. Der fokussierte Gate mit den zehn bisherigen Programm-/CLI-Kontrollen besteht mit 17 Tests. [Modell, Kosten und Grenzen](rational-program-discovery.md)
+- **Folgerung.** Die zuvor nur über die Spezial-API erreichbare Nennerfamilie ist nun aus typisierten Originalpolynomen im allgemeinen Discovery auffindbar. Die Auswahl betrifft ein geprüftes Paar pro Region; Java-Quellfreigabe und gemessene Backendvorteile folgen daraus nicht.
+
+- [`RationalProgramPlans.java`](../../regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/RationalProgramPlans.java#L14) <!-- strategy-code: regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/RationalProgramPlans.java | final class RationalProgramPlans { -->
+- [`RationalProgramDiscoveryTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/RationalProgramDiscoveryTest.java#L19) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/RationalProgramDiscoveryTest.java | class RationalProgramDiscoveryTest { -->
+
 ## Vorgegebener Zustand als Kontrolle für eingesparte Suche
 
 - **Hypothese.** Ein vorgegebener, prüfbarer Zwischenzustand ersetzt bei gleicher Ergebnisqualität mindestens 20 Prozent bezahlte Arbeit.

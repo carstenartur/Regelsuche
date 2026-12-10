@@ -10,6 +10,7 @@ import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import de.regelsuche.math.algorithms.planning.EffectPreservingReuse;
+import de.regelsuche.math.algorithms.polynomial.RationalDenominatorPlan;
 import java.io.IOException;
 
 /** Closed, bounded seed transport: no class-name type IDs, coercion or unrecognized properties. */
@@ -25,7 +26,8 @@ public final class ProgramPlanJson {
         .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
         .enable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
         .enable(DeserializationFeature.FAIL_ON_MISSING_CREATOR_PROPERTIES)
-        .addMixIn(EffectPreservingReuse.Event.class, EventTypes.class).build();
+        .addMixIn(EffectPreservingReuse.Event.class, EventTypes.class)
+        .addMixIn(RationalDenominatorPlan.Step.class, DenominatorStepTypes.class).build();
     private ProgramPlanJson() { }
 
     public static String encode(ProgramPlan source) {
@@ -58,4 +60,9 @@ public final class ProgramPlanJson {
         @JsonSubTypes.Type(value = EffectPreservingReuse.Compute.class, name = "compute"),
         @JsonSubTypes.Type(value = EffectPreservingReuse.Copy.class, name = "copy")})
     private interface EventTypes { }
+    @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "kind")
+    @JsonSubTypes({@JsonSubTypes.Type(value = RationalDenominatorPlan.Invert.class, name = "invert"),
+        @JsonSubTypes.Type(value = RationalDenominatorPlan.Square.class, name = "square"),
+        @JsonSubTypes.Type(value = RationalDenominatorPlan.Multiply.class, name = "multiply")})
+    private interface DenominatorStepTypes { }
 }

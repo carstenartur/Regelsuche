@@ -28,6 +28,7 @@ final class ProgramPlanCosts {
             }
             if (region instanceof EffectSequence effects) cells += events(effects.body(), work);
             if (region instanceof ConcatConsumption concat) cells += segments(concat.input(), work);
+            if (region instanceof RationalOutputs rational) cells += RationalProgramPlans.inspect(rational, work);
             work.cells(cells);
         }
         for (Claim claim : source.claims()) {
@@ -45,6 +46,7 @@ final class ProgramPlanCosts {
         if (target instanceof ScalarLocals) return 4;
         if (target instanceof ScratchBuffer scratch) { work.charge(scratch.resetCells().size()); return 2L + scratch.resetCells().size(); }
         if (target instanceof ReusedValues reused) return events(reused.body(), work);
+        if (target instanceof SharedDenominator shared) return RationalProgramPlans.targetCells(shared, work);
         return segments(((StreamedSegments) target).input(), work);
     }
 
@@ -107,6 +109,7 @@ final class ProgramPlanCosts {
             }
             return new Cost(operations, controls, reads, allocations, allocations * effects.resultCells(), copies, body.events().size());
         }
+        if (source instanceof RationalOutputs rational) return RationalProgramPlans.cost(rational, (SharedDenominator) target, work);
         var concat = (ConcatConsumption) source;
         var input = target == null ? concat.input() : ((StreamedSegments) target).input();
         long length = 0;
@@ -141,6 +144,9 @@ final class ProgramPlanCosts {
         if (region instanceof EffectSequence) return EnumSet.of(Obligation.COMPLETE_STATE_SNAPSHOTS,
             Obligation.PURE_TOTAL_COMPUTATIONS, Obligation.FRESH_VALUE_COPY, Obligation.STORAGE_IDENTITY_UNOBSERVED,
             Obligation.ALLOCATION_FAILURES_UNOBSERVABLE);
+        if (region instanceof RationalOutputs rational) return rational.modulus() instanceof ExplicitModulus
+            ? EnumSet.of(Obligation.UNIT_DENOMINATORS)
+            : EnumSet.of(Obligation.UNIT_DENOMINATORS, Obligation.RUNTIME_MODULUS_MATCHES_PLAN);
         return EnumSet.of(Obligation.COMPLETE_STATE_SNAPSHOTS, Obligation.CHUNK_INVARIANT_CONSUMER,
             Obligation.RETAINED_CHECKS_AND_EFFECTS, Obligation.STORAGE_IDENTITY_UNOBSERVED,
             Obligation.ALLOCATION_FAILURES_UNOBSERVABLE);

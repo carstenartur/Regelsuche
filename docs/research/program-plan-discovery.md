@@ -89,6 +89,10 @@ ist keine Messung sämtlicher JVM- oder Dateisystemarbeit.
 
 ## Gewöhnlicher Einstieg
 
+Eine sechste Originalregion ergänzt inzwischen [rationale Mehrfachausgaben](rational-program-discovery.md).
+Sie entdeckt gemeinsame quadratische und kubische Nenner aus den ursprünglichen
+Polynomen und behält offene Einheiten- und Modulusbedingungen ausdrücklich bei.
+
 ```java
 var input = new ProgramPlan(
     List.of(new ProgramPlan.BinaryPowerLoop("state-machine", BigInteger.valueOf(511), true)),
