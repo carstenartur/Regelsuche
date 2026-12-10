@@ -1,0 +1,332 @@
+{
+  "methods": {
+    "robust/cv_regularized": {
+      "statuses": {
+        "ok": 12
+      },
+      "median_r2": 0.8786943981277268,
+      "median_mae": 0.14595957408856858,
+      "total_wall_seconds": 80.00169214599737,
+      "median_wall_seconds": 7.12140504850322,
+      "selection_counts": {
+        "quadratic": 8,
+        "bounded": 3,
+        "relative": 1
+      },
+      "datasets": {
+        "624_fri_c0_100_5": {
+          "valid": 3,
+          "median_r2": 0.888046107542239,
+          "median_mae": 0.2307404014869067
+        },
+        "611_fri_c3_100_5": {
+          "valid": 3,
+          "median_r2": 0.46660384766239804,
+          "median_mae": 0.6267767402898342
+        },
+        "first_principles_ideal_gas": {
+          "valid": 3,
+          "median_r2": 0.994060954047367,
+          "median_mae": 0.07653046968837518
+        },
+        "first_principles_supernovae_zg": {
+          "valid": 3,
+          "median_r2": 0.5882288781487125,
+          "median_mae": 0.12641300205004447
+        }
+      }
+    },
+    "shared/cv_regularized": {
+      "statuses": {
+        "ok": 12
+      },
+      "median_r2": 0.8786943981277268,
+      "median_mae": 0.14595957408856858,
+      "total_wall_seconds": 81.10987623299297,
+      "median_wall_seconds": 7.164133616995969,
+      "selection_counts": {
+        "quadratic": 8,
+        "bounded": 2,
+        "best": 1,
+        "relative": 1
+      },
+      "datasets": {
+        "624_fri_c0_100_5": {
+          "valid": 3,
+          "median_r2": 0.888046107542239,
+          "median_mae": 0.2307404014869067
+        },
+        "611_fri_c3_100_5": {
+          "valid": 3,
+          "median_r2": 0.46660384766239804,
+          "median_mae": 0.6267767402898342
+        },
+        "first_principles_ideal_gas": {
+          "valid": 3,
+          "median_r2": 0.994060954047367,
+          "median_mae": 0.07653046968837518
+        },
+        "first_principles_supernovae_zg": {
+          "valid": 3,
+          "median_r2": 0.5882288781487125,
+          "median_mae": 0.12641300205004447
+        }
+      }
+    },
+    "translated/cv_regularized": {
+      "statuses": {
+        "ok": 12
+      },
+      "median_r2": 0.8786943981277268,
+      "median_mae": 0.14595957408856858,
+      "total_wall_seconds": 87.38376736402279,
+      "median_wall_seconds": 8.04206483100279,
+      "selection_counts": {
+        "quadratic": 8,
+        "bounded": 2,
+        "best": 1,
+        "relative": 1
+      },
+      "datasets": {
+        "624_fri_c0_100_5": {
+          "valid": 3,
+          "median_r2": 0.888046107542239,
+          "median_mae": 0.2307404014869067
+        },
+        "611_fri_c3_100_5": {
+          "valid": 3,
+          "median_r2": 0.46660384766239804,
+          "median_mae": 0.6267767402898342
+        },
+        "first_principles_ideal_gas": {
+          "valid": 3,
+          "median_r2": 0.994060954047367,
+          "median_mae": 0.07653046968837518
+        },
+        "first_principles_supernovae_zg": {
+          "valid": 3,
+          "median_r2": 0.5882288781487125,
+          "median_mae": 0.12641300205004447
+        }
+      }
+    },
+    "recovered/cv_regularized": {
+      "statuses": {
+        "ok": 12
+      },
+      "median_r2": 0.8786943981277268,
+      "median_mae": 0.14595957408856858,
+      "total_wall_seconds": 84.66914863099373,
+      "median_wall_seconds": 7.237296421997598,
+      "selection_counts": {
+        "quadratic": 8,
+        "bounded": 2,
+        "best": 1,
+        "relative": 1
+      },
+      "datasets": {
+        "624_fri_c0_100_5": {
+          "valid": 3,
+          "median_r2": 0.888046107542239,
+          "median_mae": 0.2307404014869067
+        },
+        "611_fri_c3_100_5": {
+          "valid": 3,
+          "median_r2": 0.46660384766239804,
+          "median_mae": 0.6267767402898342
+        },
+        "first_principles_ideal_gas": {
+          "valid": 3,
+          "median_r2": 0.994060954047367,
+          "median_mae": 0.07653046968837518
+        },
+        "first_principles_supernovae_zg": {
+          "valid": 3,
+          "median_r2": 0.5882288781487125,
+          "median_mae": 0.12641300205004447
+        }
+      }
+    },
+    "pysr": {
+      "statuses": {
+        "ok": 11,
+        "invalid_predict": 1
+      },
+      "median_r2": 0.46005535769773964,
+      "median_mae": 0.5811444577119189,
+      "reused_historical_predictions": true,
+      "datasets": {
+        "624_fri_c0_100_5": {
+          "valid": 3,
+          "median_r2": 0.46005535769773964,
+          "median_mae": 0.5436432598064013
+        },
+        "611_fri_c3_100_5": {
+          "valid": 3,
+          "median_r2": 0.11137144287163547,
+          "median_mae": 0.6211033297863768
+        },
+        "first_principles_ideal_gas": {
+          "valid": 3,
+          "median_r2": 0.6309055514831853,
+          "median_mae": 0.7340929468944103
+        },
+        "first_principles_supernovae_zg": {
+          "valid": 2,
+          "median_r2": -0.14165614979874064,
+          "median_mae": 0.16108075922781884
+        }
+      }
+    }
+  },
+  "comparisons": {
+    "translated/cv_regularized versus shared/cv_regularized": {
+      "tie": 12
+    },
+    "recovered/cv_regularized versus translated/cv_regularized": {
+      "tie": 12
+    },
+    "recovered/cv_regularized versus shared/cv_regularized": {
+      "tie": 12
+    },
+    "shared/cv_regularized versus robust/cv_regularized": {
+      "tie": 12
+    },
+    "recovered/cv_regularized versus robust/cv_regularized": {
+      "tie": 12
+    },
+    "recovered/cv_regularized versus pysr": {
+      "win": 8,
+      "loss": 3,
+      "invalid_pair": 1
+    }
+  },
+  "historical_control_reproduction": [
+    {
+      "dataset": "624_fri_c0_100_5",
+      "seed": 42,
+      "status_reproduced": true,
+      "r2_delta": 0.0,
+      "mae_delta": 0.0,
+      "winner_reproduced": true,
+      "max_prediction_delta": 0.0
+    },
+    {
+      "dataset": "611_fri_c3_100_5",
+      "seed": 42,
+      "status_reproduced": true,
+      "r2_delta": 0.0,
+      "mae_delta": 0.0,
+      "winner_reproduced": true,
+      "max_prediction_delta": 0.0
+    },
+    {
+      "dataset": "first_principles_ideal_gas",
+      "seed": 42,
+      "status_reproduced": true,
+      "r2_delta": 0.0,
+      "mae_delta": 0.0,
+      "winner_reproduced": true,
+      "max_prediction_delta": 0.0
+    },
+    {
+      "dataset": "first_principles_supernovae_zg",
+      "seed": 42,
+      "status_reproduced": true,
+      "r2_delta": 0.0,
+      "mae_delta": 0.0,
+      "winner_reproduced": true,
+      "max_prediction_delta": 0.0
+    },
+    {
+      "dataset": "624_fri_c0_100_5",
+      "seed": 137,
+      "status_reproduced": true,
+      "r2_delta": 0.0,
+      "mae_delta": 0.0,
+      "winner_reproduced": true,
+      "max_prediction_delta": 0.0
+    },
+    {
+      "dataset": "611_fri_c3_100_5",
+      "seed": 137,
+      "status_reproduced": true,
+      "r2_delta": 0.0,
+      "mae_delta": 0.0,
+      "winner_reproduced": true,
+      "max_prediction_delta": 0.0
+    },
+    {
+      "dataset": "first_principles_ideal_gas",
+      "seed": 137,
+      "status_reproduced": true,
+      "r2_delta": 0.0,
+      "mae_delta": 0.0,
+      "winner_reproduced": true,
+      "max_prediction_delta": 0.0
+    },
+    {
+      "dataset": "first_principles_supernovae_zg",
+      "seed": 137,
+      "status_reproduced": true,
+      "r2_delta": 0.0,
+      "mae_delta": 0.0,
+      "winner_reproduced": true,
+      "max_prediction_delta": 0.0
+    },
+    {
+      "dataset": "624_fri_c0_100_5",
+      "seed": 2026,
+      "status_reproduced": true,
+      "r2_delta": 0.0,
+      "mae_delta": 0.0,
+      "winner_reproduced": true,
+      "max_prediction_delta": 0.0
+    },
+    {
+      "dataset": "611_fri_c3_100_5",
+      "seed": 2026,
+      "status_reproduced": true,
+      "r2_delta": 0.0,
+      "mae_delta": 0.0,
+      "winner_reproduced": true,
+      "max_prediction_delta": 0.0
+    },
+    {
+      "dataset": "first_principles_ideal_gas",
+      "seed": 2026,
+      "status_reproduced": true,
+      "r2_delta": 0.0,
+      "mae_delta": 0.0,
+      "winner_reproduced": true,
+      "max_prediction_delta": 0.0
+    },
+    {
+      "dataset": "first_principles_supernovae_zg",
+      "seed": 2026,
+      "status_reproduced": true,
+      "r2_delta": 0.0,
+      "mae_delta": 0.0,
+      "winner_reproduced": true,
+      "max_prediction_delta": 0.0
+    }
+  ],
+  "shared_translated_recovered_identical_splits": {
+    "formula": 12,
+    "prediction": 12,
+    "cv_mse": 12
+  },
+  "budget": {
+    "primary_fits": 48,
+    "per_fit_cap_seconds": 90,
+    "summed_wall_seconds": 333.16448437400686,
+    "maximum_wall_seconds": 11.340531314002874
+  },
+  "paired_valid_pysr": {
+    "count": 11,
+    "recovered_median_r2": 0.888046107542239,
+    "reused_pysr_median_r2": 0.46005535769773964,
+    "recovered_median_mae": 0.15536044060588627,
+    "reused_pysr_median_mae": 0.5811444577119189
+  }
+}

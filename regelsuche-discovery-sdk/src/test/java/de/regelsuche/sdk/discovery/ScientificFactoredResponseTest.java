@@ -148,7 +148,8 @@ class ScientificFactoredResponseTest {
         assertEquals(allStructures, options.withJointCoordinatePairs().withExactObservedPolynomials()
                 .withExactMultivariatePolynomials().withRecombinedResponses().withExtrapolationSelection()
                 .withExpandedCoordinateLaws().withProjectedCoordinateLaws()
-                .withShortDecimalCoefficients().withNestedCoordinateLaws().withInnerCoordinateCoefficients()
+                .withShortDecimalCoefficients().withSymbolicCoefficientRecovery().withTranslatedResponses()
+                .withNestedCoordinateLaws().withInnerCoordinateCoefficients()
                 .withSharedSubexpressions().withMultiCoordinateLaws().withSearchDiagnostics()
                 .withStableFormulaCandidates().withTransientFitting().structures());
         assertTrue(options.signalDiagnostics() && options.dynamicSignalDiagnostics() && options.outputPowers());
@@ -166,6 +167,8 @@ class ScientificFactoredResponseTest {
         assertFalse(broad.structures().contains(EquationSearchOptions.Structure.EXPANDED_COORDINATE_LAWS));
         assertFalse(broad.structures().contains(EquationSearchOptions.Structure.PROJECTED_COORDINATE_LAWS));
         assertFalse(broad.structures().contains(EquationSearchOptions.Structure.SHORT_DECIMAL_COEFFICIENTS));
+        assertFalse(broad.structures().contains(EquationSearchOptions.Structure.SYMBOLIC_COEFFICIENT_RECOVERY));
+        assertFalse(broad.structures().contains(EquationSearchOptions.Structure.TRANSLATED_RESPONSES));
         assertFalse(broad.structures().contains(EquationSearchOptions.Structure.NESTED_COORDINATE_LAWS));
         assertFalse(broad.structures().contains(EquationSearchOptions.Structure.INNER_COORDINATE_COEFFICIENTS));
         assertFalse(broad.structures().contains(EquationSearchOptions.Structure.SHARED_SUBEXPRESSIONS));
@@ -180,7 +183,8 @@ class ScientificFactoredResponseTest {
         assertEquals(allStructures, broad.withJointCoordinatePairs().withExactObservedPolynomials()
                 .withExactMultivariatePolynomials().withRecombinedResponses().withExtrapolationSelection()
                 .withExpandedCoordinateLaws().withProjectedCoordinateLaws()
-                .withShortDecimalCoefficients().withNestedCoordinateLaws().withInnerCoordinateCoefficients()
+                .withShortDecimalCoefficients().withSymbolicCoefficientRecovery().withTranslatedResponses()
+                .withNestedCoordinateLaws().withInnerCoordinateCoefficients()
                 .withSharedSubexpressions().withMultiCoordinateLaws().withSearchDiagnostics()
                 .withStableFormulaCandidates().withTransientFitting().structures());
     }

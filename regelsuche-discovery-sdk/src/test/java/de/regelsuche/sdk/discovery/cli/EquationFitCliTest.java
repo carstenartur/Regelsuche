@@ -27,7 +27,7 @@ class EquationFitCliTest {
         assertEquals(new Settings(Profile.INNER, Selection.BEST),
                 Settings.parse("--selection", "best", "--profile", "inner"));
         var stages = Profile.values();
-        for (int i = 1; i < stages.length; i++) {
+        for (int i = 1; i <= Profile.ROBUST.ordinal(); i++) {
             var before = stages[i - 1].options.structures();
             var after = stages[i].options.structures();
             assertTrue(after.containsAll(before));
@@ -37,6 +37,10 @@ class EquationFitCliTest {
                 .withProjectedCoordinateLaws().withShortDecimalCoefficients().withNestedCoordinateLaws()
                 .withInnerCoordinateCoefficients().withSharedSubexpressions().withRobustFitting(),
                 Profile.ROBUST.options);
+        assertEquals(Profile.SHARED.options.withTranslatedResponses(), Profile.TRANSLATED.options);
+        assertEquals(Profile.TRANSLATED.options.withSymbolicCoefficientRecovery(), Profile.RECOVERED.options);
+        assertEquals(new Settings(Profile.RECOVERED, Selection.PARSIMONIOUS),
+                Settings.parse("--profile", "recovered"));
     }
 
     @Test

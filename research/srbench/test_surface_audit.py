@@ -21,9 +21,10 @@ def test_paired_protocols_keep_new_inputs_separate_and_pin_resources():
     assert PROTOCOLS["surface-pysr90"][:4] == (compare.BLIND, compare.SEEDS, (REGULARIZED, "pysr"), 90)
 
 
-def test_surface_ties_follow_declaration_order_and_rejections():
+@pytest.mark.parametrize("method", [REGULARIZED, "shared/cv_regularized", "translated/cv_regularized", "recovered/cv_regularized"])
+def test_surface_ties_follow_declaration_order_and_rejections(method):
     order = ("linear", "ridge", "interaction", "quadratic")
-    row = dict(method=REGULARIZED, cv_predictions=30, cv_mse=dict.fromkeys(reversed(order), 1.),
+    row = dict(method=method, cv_predictions=30, cv_mse=dict.fromkeys(reversed(order), 1.),
                rank=0, candidates=0)
     for i, winner in enumerate(order):
         trial = dict(row, cv_rejected=sorted(order[:i]), cv_winner=winner, family=winner)

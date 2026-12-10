@@ -188,12 +188,10 @@ public final class ScientificEquationSearch {
                 simple = Optional.empty();
             }
         }
-        var parsimonious = ModelValidation.parsimonious(ranked, x, y, folds[1], folds[2]);
-        if (structures.contains(EquationSearchOptions.Structure.SHORT_DECIMAL_COEFFICIENTS)) {
-            var refined = decimalVariants(ranked, parsimonious, x, y, folds, unrestricted);
-            ranked = refined.ranked();
-            parsimonious = refined.choice();
-        }
+        var choices = refineCoefficientChoices(structures, ranked, simple, x, y, folds, unrestricted);
+        ranked = choices.ranked();
+        var parsimonious = choices.parsimonious();
+        simple = choices.relative();
         var evidence = collectEvidence(ranked, forward, observed);
         var extrapolation = structures.contains(EquationSearchOptions.Structure.EXTRAPOLATION_SELECTION)
                 ? ExtrapolationSelection.onTrainingBox(ranked, parsimonious, x, y) : Optional.<RankedEquation>empty();
@@ -203,6 +201,29 @@ public final class ScientificEquationSearch {
                 ModelValidation.compareCoefficients(ranked, unrestricted, x, y, folds[1], folds[2]),
                 evidence.path(), evidence.alternatives(), simple, evidence.observed(), extrapolation,
                 diagnostics.snapshot(termination));
+    }
+
+    private record CoefficientChoices(List<RankedEquation> ranked, Optional<RankedEquation> parsimonious,
+                                      Optional<RankedEquation> relative) {}
+
+    /** Refines already selected coefficients after hypothesis generation and validation have finished. */
+    private static CoefficientChoices refineCoefficientChoices(Set<EquationSearchOptions.Structure> structures,
+            List<RankedEquation> ranked, Optional<RankedEquation> simple, double[][] x, double[] y, int[][] folds,
+            IdentityHashMap<EquationModel, EquationModel> unrestricted) {
+        var parsimonious = ModelValidation.parsimonious(ranked, x, y, folds[1], folds[2]);
+        if (structures.contains(EquationSearchOptions.Structure.SHORT_DECIMAL_COEFFICIENTS)) {
+            var refined = decimalVariants(ranked, parsimonious, x, y, folds, unrestricted);
+            ranked = refined.ranked();
+            parsimonious = refined.choice();
+        }
+        if (structures.contains(EquationSearchOptions.Structure.SYMBOLIC_COEFFICIENT_RECOVERY)) {
+            var relative = simple.isPresent() ? simple : EquationSearchResult.lowestRelativeTail(ranked);
+            var recovered = SymbolicCoefficientRecovery.apply(ranked, parsimonious, relative, x, y, folds, unrestricted);
+            ranked = recovered.ranked();
+            parsimonious = recovered.choice();
+            if (recovered.relative().isPresent()) simple = recovered.relative();
+        }
+        return new CoefficientChoices(ranked, parsimonious, simple);
     }
 
     /** Appends the adaptive candidates and retains the shared controller's termination status. */
@@ -270,6 +291,13 @@ public final class ScientificEquationSearch {
         if (structures.contains(EquationSearchOptions.Structure.INNER_COORDINATE_COEFFICIENTS)) {
             var stage = diagnostics.stage("inner_coordinate", 0);
             extra.addAll(InnerCoordinateSearch.fit(x, y, stage));
+            stage.finish();
+        }
+        if (structures.contains(EquationSearchOptions.Structure.TRANSLATED_RESPONSES)) {
+            var stage = diagnostics.stage("translated_response", 0);
+            var translated = TranslatedResponseSearch.fit(x, y);
+            for (var model : translated) { stage.proposed(); stage.accepted(); }
+            extra.addAll(translated);
             stage.finish();
         }
         if (structures.contains(EquationSearchOptions.Structure.SHARED_SUBEXPRESSIONS)) {
