@@ -4,6 +4,7 @@ import de.regelsuche.discovery.domain.DiscoveryDomain;
 import de.regelsuche.discovery.domain.DiscoveryDomain.DiscoveryBudget;
 import de.regelsuche.discovery.domain.DiscoveryDomain.DiscoverySeed;
 import de.regelsuche.discovery.domain.DomainDiscoveryRunner;
+import de.regelsuche.discovery.scientific.ConfiguredFormulaProvider;
 import de.regelsuche.discovery.scientific.ExactSequenceSpectrum;
 import de.regelsuche.discovery.scientific.ScientificEquationDiscovery;
 import de.regelsuche.discovery.scientific.ScientificLawArchiveCodec;
@@ -41,9 +42,11 @@ import de.regelsuche.math.algorithms.sequence.SequenceGenerators;
 import de.regelsuche.sdk.discovery.reference.RecurrenceReferences;
 import java.io.IOException;
 import java.math.BigInteger;
+import java.net.URI;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Supplier;
 
 /**
  * Headless entry point for one bounded discovery run.
@@ -145,6 +148,20 @@ public final class RegelsucheDiscovery {
     public static SequenceDiscovery.Result discoverSequenceLaws(int firstIndex, List<BigInteger> terms,
             PolynomialRecurrences.Limits recurrences, SequenceGenerators.Limits generators) {
         return SequenceDiscovery.discover(firstIndex, terms, recurrences, generators);
+    }
+
+    /** Discover a joint exact constraint system using fitting terms and a separate reserved block. */
+    public static de.regelsuche.math.algorithms.sequence.JointPolynomialSequenceRelations.Discovery discoverJointSequenceRelations(
+            int firstIndex, List<BigInteger> fitting, List<BigInteger> reserved, int forecastCount,
+            de.regelsuche.math.algorithms.sequence.JointPolynomialSequenceRelations.Limits limits) {
+        return ExactSequenceDiscovery.discoverRelations(firstIndex, fitting, reserved, forecastCount, limits);
+    }
+
+    /** Construct a bounded complete Cartier automaton for the caller-supplied algebraic branch. */
+    public static de.regelsuche.math.algorithms.sequence.AlgebraicModularSeries.Construction algebraicSeriesModuloPrimePower(
+            de.regelsuche.math.algorithms.equivalence.Polynomial polynomial, BigInteger initial,
+            int prime, int exponent, de.regelsuche.math.algorithms.sequence.AlgebraicModularSeries.Limits limits) {
+        return ExactSequenceDiscovery.constructAlgebraicSeries(polynomial, initial, prime, exponent, limits);
     }
 
     /** Infers an exact finite-data relation across consecutive integer samples and independent parameter settings. */
@@ -399,6 +416,18 @@ public final class RegelsucheDiscovery {
             EquationCandidateBudget budget, ScientificConstraintSelection.Policy policy) {
         return selectConstrainedEquations(discoverEquationsWithOptions(measurements, targets, seriesIds,
                 options, providers, budget), policy);
+    }
+
+    /** Creates an explicit OpenAI-compatible endpoint provider; construction performs no request. */
+    public static ConfiguredFormulaProvider configuredFormulaProvider(URI endpoint, String model,
+            Supplier<String> authorization, ConfiguredFormulaProvider.Limits limits) {
+        return ConfiguredFormulaProposals.create(endpoint, model, authorization, limits);
+    }
+
+    /** Uses a distinct caller-supplied ID when combining multiple configured endpoints. */
+    public static ConfiguredFormulaProvider configuredFormulaProvider(String id, URI endpoint, String model,
+            Supplier<String> authorization, ConfiguredFormulaProvider.Limits limits) {
+        return ConfiguredFormulaProposals.create(id, endpoint, model, authorization, limits);
     }
 
     /** Adds the candidate sources selected by the caller and validates them on target measurements. */
