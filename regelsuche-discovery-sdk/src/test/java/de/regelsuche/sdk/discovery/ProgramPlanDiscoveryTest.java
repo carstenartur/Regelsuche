@@ -227,6 +227,11 @@ class ProgramPlanDiscoveryTest {
     }
 
     @Test void scalarAndScratchTargetsAgreeWithIndependentArrayExecutions() {
+        assertScalarTargetsAgreeWithIndependentArrayExecutions();
+        assertScratchTargetsAgreeWithIndependentArrayExecutions();
+    }
+
+    private static void assertScalarTargetsAgreeWithIndependentArrayExecutions() {
         for (var scalar : OrderedScalarReduction.Scalar.values()) for (int terms : new int[]{0, 1, 7}) {
             var source = new ArrayReduction("weighted-pixel-fold", scalar, 2,
                 List.of(OrderedScalarReduction.Axis.TERM, OrderedScalarReduction.Axis.BLOCK), terms, 20);
@@ -248,6 +253,9 @@ class ProgramPlanDiscoveryTest {
             }
             assertArrayEquals(original, changed);
         }
+    }
+
+    private static void assertScratchTargetsAgreeWithIndependentArrayExecutions() {
         var source = (FreshScratchCalls) conditionalSources().get(1);
         var target = assertInstanceOf(ScratchBuffer.class, selected(input(source, assumptions(source))).alternative().target());
         assertEquals(List.of(1), target.resetCells());

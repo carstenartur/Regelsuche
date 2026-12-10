@@ -25,6 +25,8 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - **Folgerung.** Die bisherigen Kerne sind damit über einen allgemeinen Programmplan-Zugang auffindbar. Java-Quellprojektion, konkrete Ownership-Belege und gemessene Backend-Auswahl bleiben getrennte Aufgaben; die untypisierte algebraische Domain erhält keine impliziten Speicherverträge.
 
 - [`ProgramPlanPlanner.java`](../../regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/ProgramPlanPlanner.java#L17) <!-- strategy-code: regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/ProgramPlanPlanner.java | public final class ProgramPlanPlanner { -->
+- [`ProgramPlanTransport.java`](../../regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/ProgramPlanTransport.java#L11) <!-- strategy-code: regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/ProgramPlanTransport.java | static void check(ProgramPlan source) { -->
+- [`ProgramPlanCosts.java`](../../regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/ProgramPlanCosts.java#L75) <!-- strategy-code: regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/ProgramPlanCosts.java | static Cost cost(Region source, Target target, CertificateWork work) { -->
 - [`ProgramPlanDomainProvider.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/ProgramPlanDomainProvider.java#L11) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/ProgramPlanDomainProvider.java | public final class ProgramPlanDomainProvider implements DiscoveryDomainProvider { -->
 - [`ProgramPlanDiscoveryTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ProgramPlanDiscoveryTest.java#L24) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ProgramPlanDiscoveryTest.java | class ProgramPlanDiscoveryTest { -->
 
@@ -1137,6 +1139,18 @@ Eine optionale Sitzung kann primitive Pfade bei bijektiver Variablenumbenennung 
 
 - [`CounterStateSynthesis.java`](../../regelsuche-search/src/main/java/de/regelsuche/search/incremental/CounterStateSynthesis.java#L13) <!-- strategy-code: regelsuche-search/src/main/java/de/regelsuche/search/incremental/CounterStateSynthesis.java | public final class CounterStateSynthesis { -->
 - [`CounterStateSynthesisTest.java`](../../regelsuche-search/src/test/java/de/regelsuche/search/incremental/CounterStateSynthesisTest.java#L9) <!-- strategy-code: regelsuche-search/src/test/java/de/regelsuche/search/incremental/CounterStateSynthesisTest.java | class CounterStateSynthesisTest { -->
+
+## Budget und Vorkommensgrenze beim Rechenplantransport
+
+- **Hypothese.** Der vorhandene DAG-Resolver und die Trace-Sammlung können dasselbe Arbeitskonto wie die Suche verwenden, ohne einen zweiten Transport oder eine neue Ressourcenannahme einzuführen.
+- **Umsetzungsstand.** Die öffentlichen Transport- und synthetischen Trace-Einstiege akzeptieren einen gemeinsamen Callback. Die Trace-Grenze wird zusätzlich direkt vor dem Einfügen geprüft. [Vertrag und Reproduktion](computation-transport-budget.md)
+- **Befund.** Die Regressionen halten unveränderte Ergebnisse und Arbeitszahlen fest, stoppen vor dem Aufbau einer unbezahlten Ausgabehülle und trennen genau 10.000 erlaubte Operationen von 10.080 Vorkommen eines gemeinsamen DAG. Callback-Ausnahmen bleiben bei Resolution und Vorkommensbesuchen sichtbar.
+- **Folgerung.** Ein Consumer kann Transport, Suche und Replay aus demselben begrenzten Konto bezahlen. DAG-Memoisierung allein begrenzt keine expandierte Auswertungsspur; Java-Quelladapter liefern weiterhin die tatsächlichen Statement-Vorkommen.
+
+- [`JointComputationPlan.java`](../../regelsuche-search/src/main/java/de/regelsuche/search/program/JointComputationPlan.java#L10) <!-- strategy-code: regelsuche-search/src/main/java/de/regelsuche/search/program/JointComputationPlan.java | public final class JointComputationPlan { -->
+- [`SourceEvaluationTrace.java`](../../regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/SourceEvaluationTrace.java#L9) <!-- strategy-code: regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/SourceEvaluationTrace.java | public record SourceEvaluationTrace(List<Occurrence> occurrences) { -->
+- [`JointComputationPlanTest.java`](../../regelsuche-search/src/test/java/de/regelsuche/search/program/JointComputationPlanTest.java#L10) <!-- strategy-code: regelsuche-search/src/test/java/de/regelsuche/search/program/JointComputationPlanTest.java | class JointComputationPlanTest { -->
+- [`SourceTraceSharingTest.java`](../../regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/SourceTraceSharingTest.java#L18) <!-- strategy-code: regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/SourceTraceSharingTest.java | class SourceTraceSharingTest { -->
 
 ## Berechnete kleine Binärkörper ohne geheime Tabellenindizes
 

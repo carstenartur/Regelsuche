@@ -169,14 +169,41 @@ A cache saved on a sibling branch cannot supply the missing main cache.
 The later [failed submission](https://github.com/carstenartur/Regelsuche/actions/runs/48297340114/job/148280130944)
 therefore downloaded the imported BOMs again and received Maven Central HTTP 429.
 
-The existing fast preflight now maintains the managed cache on successful
+The existing fast preflight maintains the managed cache on successful
 `push` events to `main`. A lookup captures `hashFiles('**/pom.xml')` immediately
 after checkout, before tests can create generated POMs. The regular setup-java
-restore and contract tests run as before. If the managed key is absent, strict
-`mvn validate` resolves and checks the reactor POMs, then the trusted job saves
-the populated `~/.m2/repository` under that original key. No full build is added,
-and PR events cannot publish this cache. The existing dependency-submission
-workflow continues to resolve and submit its own graph.
+restore and contract tests run as before.
+
+On 10 December 2026 the managed reader restored a 29,088,601-byte fallback
+cache, but [its first attempt](https://github.com/carstenartur/Regelsuche/actions/runs/48546040217/job/149150358068)
+failed while revalidating the imported JUnit, Testcontainers and Netty BOMs
+against repository ID `central`. Even the
+[successful retry](https://github.com/carstenartur/Regelsuche/actions/runs/48546040217/job/149199783205)
+reported 528 occurrences of unavailable repository-origin IDs (not 528
+distinct dependencies). The preflight had performed an exact-key lookup,
+not an offline check of those bytes. The retry also revealed the managed
+reader's Ubuntu 26.04 image, whereas the producer uses Ubuntu 22.04; a matching
+cache namespace alone is not proof of matching Maven repository context.
+
+On a cache miss the revised producer stages external dependencies in a fresh
+repository using the existing `StudentSdkStageCache` helper. It preserves
+Maven's origin metadata rather than rewriting repository IDs. Using explicit
+global and user settings with the default external HTTP blocker and the
+unaliased HTTPS Central repository, it runs strict Java 25 Maven validation
+and the observed managed dependency-graph goal
+(`com.github.ferstl:depgraph-maven-plugin:4.0.3:graph`, JSON output), then repeats
+both commands in Maven offline mode. Only a successful sequence authorizes
+placement at the literal managed cache path and publication from main. The
+ordinary preflight repository is restored after the save. Pull requests
+qualify missing keys without publishing the managed cache. No dependency
+submission or release is performed by these new provisioning commands.
+
+The root POM comment intentionally rotates the immutable POM-hash cache once
+for the changed producer contract, without changing dependencies, versions or
+build policy. A new key may initially fall back to an older cache until the
+trusted main save succeeds. The qualification is a Java 25 Central-context
+replay, not a claim that the actual external Java 21 reader has already passed.
+Its subsequent real restore and graph logs remain necessary evidence.
 
 The reader contract is explicitly the observed Linux / `JAVA_VERSION=21` /
 `JAVA_DISTRIB=temurin` namespace. These labels describe the managed reader;
