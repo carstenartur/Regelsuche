@@ -27,7 +27,7 @@ public final class DelayedLinearRecurrences {
 <span class="pc bpc" id="L27" title="1 of 4 branches missed.">        if (connection == null || 2 * (connection.length - 1) &gt; training.size()) return List.of();</span>
 <span class="fc" id="L28">        var coefficients = new ArrayList&lt;BigInteger&gt;();</span>
 <span class="fc" id="L29">        int order = connection.length - 1;</span>
-<span class="pc bpc" id="L30" title="2 of 4 branches missed.">        while (order &gt; 0 &amp;&amp; connection[order] == 0) order--;</span>
+<span class="pc bpc" id="L30" title="1 of 4 branches missed.">        while (order &gt; 0 &amp;&amp; connection[order] == 0) order--;</span>
 <span class="fc bfc" id="L31" title="All 2 branches covered.">        for (int lag = 1; lag &lt;= order; lag++) {</span>
 <span class="fc" id="L32">            long residue = connection[lag];</span>
 <span class="fc bfc" id="L33" title="All 2 branches covered.">            long value = residue &gt; PRIME / 2 ? PRIME - residue : -residue;</span>
@@ -38,8 +38,8 @@ public final class DelayedLinearRecurrences {
         // over the integers and reject it if it fails past the modular complexity.
 <span class="fc" id="L39">        int onset = order;</span>
 <span class="fc bfc" id="L40" title="All 2 branches covered.">        for (int n = order; n &lt; training.size(); n++) {</span>
-<span class="pc bpc" id="L41" title="1 of 2 branches missed.">            if (!next(coefficients, training, n, budget).equals(training.get(n))) {</span>
-<span class="nc bnc" id="L42" title="All 2 branches missed.">                if (n &gt;= connection.length - 1) return List.of();</span>
+<span class="fc bfc" id="L41" title="All 2 branches covered.">            if (!next(coefficients, training, n, budget).equals(training.get(n))) {</span>
+<span class="pc bpc" id="L42" title="1 of 2 branches missed.">                if (n &gt;= connection.length - 1) return List.of();</span>
 <span class="nc" id="L43">                onset = n + 1;</span>
             }
         }

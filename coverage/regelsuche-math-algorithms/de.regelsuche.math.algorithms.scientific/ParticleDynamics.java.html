@@ -1,0 +1,446 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ParticleDynamics.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ParticleDynamics.java</span></div><h1>ParticleDynamics.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.concurrent.CancellationException;
+
+/** Bounded discovery of mass-aware radial particle forces from integral velocity balances. */
+public final class ParticleDynamics {
+    private ParticleDynamics() {}
+
+    /** Complete observations of the same ordered particles; time need not be uniformly sampled. */
+    public record Trajectory(double[] times, double[][][] positions, double[][][] velocities, double[] masses) {
+<span class="fc" id="L16">        public Trajectory {</span>
+<span class="fc" id="L17">            times = times.clone();</span>
+<span class="fc" id="L18">            positions = copy(positions);</span>
+<span class="fc" id="L19">            velocities = copy(velocities);</span>
+<span class="fc" id="L20">            masses = masses.clone();</span>
+<span class="pc bpc" id="L21" title="4 of 8 branches missed.">            if (times.length &lt; 3 || times.length &gt; 1024 || positions.length != times.length</span>
+<span class="nc" id="L22">                    || velocities.length != times.length) throw new IllegalArgumentException(&quot;invalid trajectory length&quot;);</span>
+<span class="fc bfc" id="L23" title="All 2 branches covered.">            for (int k = 0; k &lt; times.length; k++) {</span>
+<span class="pc bpc" id="L24" title="1 of 6 branches missed.">                if (!Double.isFinite(times[k]) || k &gt; 0 &amp;&amp; !(times[k] &gt; times[k - 1]))</span>
+<span class="fc" id="L25">                    throw new IllegalArgumentException(&quot;finite increasing times required&quot;);</span>
+<span class="fc" id="L26">                validate(positions[k], velocities[k], masses);</span>
+<span class="pc bpc" id="L27" title="1 of 2 branches missed.">                if (positions[k][0].length != positions[0][0].length)</span>
+<span class="nc" id="L28">                    throw new IllegalArgumentException(&quot;changing spatial dimension&quot;);</span>
+            }
+<span class="fc" id="L30">        }</span>
+<span class="fc" id="L31">        @Override public double[] times() { return times.clone(); }</span>
+<span class="fc" id="L32">        @Override public double[][][] positions() { return copy(positions); }</span>
+<span class="fc" id="L33">        @Override public double[][][] velocities() { return copy(velocities); }</span>
+<span class="fc" id="L34">        @Override public double[] masses() { return masses.clone(); }</span>
+    }
+
+    /** Initial or predicted particle state with positive inertial masses. */
+    public record State(double[][] positions, double[][] velocities, double[] masses) {
+<span class="fc" id="L39">        public State {</span>
+<span class="fc" id="L40">            positions = copy(positions);</span>
+<span class="fc" id="L41">            velocities = copy(velocities);</span>
+<span class="fc" id="L42">            masses = masses.clone();</span>
+<span class="fc" id="L43">            validate(positions, velocities, masses);</span>
+<span class="fc" id="L44">        }</span>
+<span class="fc" id="L45">        @Override public double[][] positions() { return copy(positions); }</span>
+<span class="fc" id="L46">        @Override public double[][] velocities() { return copy(velocities); }</span>
+<span class="fc" id="L47">        @Override public double[] masses() { return masses.clone(); }</span>
+    }
+
+    /** Explicit structural and work limits; validation error tolerance selects a simpler competing law. */
+    public record Options(double[] radialPowers, double[] softenings, int windowIntervals,
+                          int maximumCandidates, double relativeTolerance,
+                          boolean heterogeneousSources, boolean affineField, boolean weakPosition) {
+<span class="fc" id="L54">        public Options {</span>
+<span class="fc" id="L55">            radialPowers = radialPowers.clone();</span>
+<span class="fc" id="L56">            softenings = softenings.clone();</span>
+<span class="pc bpc" id="L57" title="8 of 20 branches missed.">            if (radialPowers.length == 0 || radialPowers.length &gt; 16 || softenings.length == 0</span>
+                    || softenings.length &gt; 8 || windowIntervals &lt; 1 || windowIntervals &gt; 64
+                    || weakPosition &amp;&amp; windowIntervals &lt; 2
+                    || maximumCandidates &lt; 1 || maximumCandidates &gt; 4096
+<span class="pc bpc" id="L61" title="3 of 6 branches missed.">                    || !Double.isFinite(relativeTolerance) || relativeTolerance &lt; 0 || relativeTolerance &gt; 1</span>
+<span class="pc bpc" id="L62" title="3 of 6 branches missed.">                    || Arrays.stream(radialPowers).anyMatch(p -&gt; !Double.isFinite(p) || Math.abs(p) &gt; 8)</span>
+<span class="pc bpc" id="L63" title="3 of 6 branches missed.">                    || Arrays.stream(softenings).anyMatch(s -&gt; !Double.isFinite(s) || s &lt; 0))</span>
+<span class="fc" id="L64">                throw new IllegalArgumentException(&quot;invalid particle search options&quot;);</span>
+<span class="fc" id="L65">        }</span>
+        public Options(double[] radialPowers, double[] softenings, int windowIntervals,
+                       int maximumCandidates, double relativeTolerance,
+                       boolean heterogeneousSources, boolean affineField) {
+<span class="fc" id="L69">            this(radialPowers, softenings, windowIntervals, maximumCandidates, relativeTolerance,</span>
+                    heterogeneousSources, affineField, false);
+<span class="fc" id="L71">        }</span>
+        public Options(double[] radialPowers, double[] softenings, int windowIntervals,
+                       int maximumCandidates, double relativeTolerance) {
+<span class="fc" id="L74">            this(radialPowers, softenings, windowIntervals, maximumCandidates, relativeTolerance, true, true);</span>
+<span class="fc" id="L75">        }</span>
+<span class="nc" id="L76">        @Override public double[] radialPowers() { return radialPowers.clone(); }</span>
+<span class="nc" id="L77">        @Override public double[] softenings() { return softenings.clone(); }</span>
+        public static Options defaults() {
+<span class="nc" id="L79">            return new Options(new double[] {-2, -1.5, -1, -.5, 0, .5, 1}, new double[] {0, .1}, 2, 512, .05);</span>
+        }
+    }
+
+    /** a_i = mass_i^-q sum_j c_j K(x_j-x_i) + linear*x_i + drift. Fixed hypotheses are explicit. */
+    public record Law(double radialPower, double softening, int massPower, double[] sourceWeights,
+                      double linear, double[] drift, boolean[] fixed) {
+<span class="fc" id="L86">        public Law {</span>
+<span class="fc" id="L87">            sourceWeights = sourceWeights.clone();</span>
+<span class="fc" id="L88">            drift = drift.clone();</span>
+<span class="fc" id="L89">            fixed = fixed.clone();</span>
+<span class="pc bpc" id="L90" title="5 of 10 branches missed.">            if (!Double.isFinite(radialPower) || !Double.isFinite(softening) || softening &lt; 0</span>
+<span class="pc bpc" id="L91" title="6 of 12 branches missed.">                    || massPower &lt; 0 || massPower &gt; 1 || !Double.isFinite(linear)</span>
+                    || sourceWeights.length &lt; 1 || sourceWeights.length &gt; 64 || fixed.length != sourceWeights.length
+<span class="pc bpc" id="L93" title="2 of 4 branches missed.">                    || drift.length &lt; 1 || drift.length &gt; 3 || !finite(sourceWeights) || !finite(drift))</span>
+<span class="nc" id="L94">                throw new IllegalArgumentException(&quot;invalid particle law&quot;);</span>
+<span class="fc" id="L95">        }</span>
+<span class="fc" id="L96">        @Override public double[] sourceWeights() { return sourceWeights.clone(); }</span>
+<span class="fc" id="L97">        @Override public double[] drift() { return drift.clone(); }</span>
+<span class="fc" id="L98">        @Override public boolean[] fixed() { return fixed.clone(); }</span>
+
+        public double[][] acceleration(double[][] positions, double[] masses) {
+<span class="fc" id="L101">            validate(positions, new double[positions.length][drift.length], masses);</span>
+<span class="pc bpc" id="L102" title="2 of 4 branches missed.">            if (positions.length != sourceWeights.length || positions[0].length != drift.length)</span>
+<span class="nc" id="L103">                throw new IllegalArgumentException(&quot;law and state dimensions differ&quot;);</span>
+<span class="fc" id="L104">            return accelerationUnchecked(positions, masses);</span>
+        }
+
+        private double[][] accelerationUnchecked(double[][] positions, double[] masses) {
+<span class="fc" id="L108">            int n = positions.length, d = drift.length;</span>
+<span class="fc" id="L109">            double[][] result = new double[n][d];</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">            for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc bfc" id="L111" title="All 2 branches covered.">                if (fixed[i]) continue;</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">                for (int a = 0; a &lt; d; a++) result[i][a] = linear * positions[i][a] + drift[a];</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">                for (int j = 0; j &lt; n; j++) {</span>
+<span class="pc bpc" id="L114" title="1 of 4 branches missed.">                    if (i == j || sourceWeights[j] == 0) continue;</span>
+<span class="fc" id="L115">                    double factor = sourceWeights[j] * kernel(positions[i], positions[j], radialPower, softening)</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">                            / (massPower == 0 ? 1 : masses[i]);</span>
+<span class="fc bfc" id="L117" title="All 2 branches covered.">                    for (int a = 0; a &lt; d; a++) result[i][a] += factor * (positions[j][a] - positions[i][a]);</span>
+                }
+<span class="fc bfc" id="L119" title="All 2 branches covered.">                if (!finite(result[i])) throw new ArithmeticException(&quot;nonfinite particle acceleration&quot;);</span>
+            }
+<span class="fc" id="L121">            return result;</span>
+        }
+
+        /** Fixed-step velocity Verlet; at most 100000 steps. No accuracy certification is implied. */
+        public State simulate(State initial, double duration, double maximumStep) {
+<span class="fc" id="L126">            checkCancelled();</span>
+<span class="pc bpc" id="L127" title="3 of 8 branches missed.">            if (!Double.isFinite(duration) || duration &lt; 0 || !Double.isFinite(maximumStep) || maximumStep &lt;= 0)</span>
+<span class="fc" id="L128">                throw new IllegalArgumentException(&quot;finite nonnegative duration and positive step required&quot;);</span>
+<span class="fc" id="L129">            double requested = Math.max(1, Math.ceil(duration / maximumStep));</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">            if (requested &gt; 100_000) throw new IllegalArgumentException(&quot;particle integration step limit exceeded&quot;);</span>
+<span class="fc" id="L131">            double[][] x = initial.positions(), v = initial.velocities();</span>
+<span class="fc" id="L132">            double[] masses = initial.masses();</span>
+<span class="fc" id="L133">            double[][] acceleration = acceleration(x, masses);</span>
+<span class="pc bpc" id="L134" title="2 of 8 branches missed.">            for (int i = 0; i &lt; fixed.length; i++) if (fixed[i] &amp;&amp; Arrays.stream(v[i]).anyMatch(t -&gt; t != 0))</span>
+<span class="nc" id="L135">                throw new IllegalArgumentException(&quot;a fitted fixed particle has nonzero initial velocity&quot;);</span>
+<span class="fc" id="L136">            int steps = (int) requested;</span>
+<span class="fc" id="L137">            double dt = duration / steps;</span>
+<span class="fc bfc" id="L138" title="All 2 branches covered.">            for (int k = 0; k &lt; steps; k++) {</span>
+<span class="fc" id="L139">                checkCancelled();</span>
+<span class="fc bfc" id="L140" title="All 4 branches covered.">                for (int i = 0; i &lt; x.length; i++) for (int a = 0; a &lt; drift.length; a++) {</span>
+<span class="fc" id="L141">                    v[i][a] += .5 * dt * acceleration[i][a];</span>
+<span class="fc" id="L142">                    x[i][a] += dt * v[i][a];</span>
+                }
+<span class="fc" id="L144">                acceleration = accelerationUnchecked(x, masses);</span>
+<span class="fc bfc" id="L145" title="All 2 branches covered.">                for (int i = 0; i &lt; x.length; i++) {</span>
+<span class="fc bfc" id="L146" title="All 2 branches covered.">                    for (int a = 0; a &lt; drift.length; a++) v[i][a] += .5 * dt * acceleration[i][a];</span>
+<span class="pc bpc" id="L147" title="2 of 4 branches missed.">                    if (!finite(x[i]) || !finite(v[i])) throw new ArithmeticException(&quot;nonfinite particle state&quot;);</span>
+                }
+            }
+<span class="fc" id="L150">            return new State(x, v, masses);</span>
+        }
+    }
+
+    /** Whole-trajectory validation error is dimensionless; lower complexity regularizes source weights. */
+<span class="fc" id="L155">    public record Fit(Law law, double validationError, int fittedParameters, int examinedCandidates) {}</span>
+
+    /** Choose the first maximal finite acceleration disagreement; this is a heuristic, not certified information gain. */
+    public static OptionalInt selectDisagreeing(List&lt;Law&gt; hypotheses, List&lt;State&gt; offers) {
+<span class="fc" id="L159">        var laws = List.copyOf(hypotheses);</span>
+<span class="fc" id="L160">        var states = List.copyOf(offers);</span>
+<span class="pc bpc" id="L161" title="4 of 8 branches missed.">        if (laws.size() &lt; 2 || laws.size() &gt; 16 || states.isEmpty() || states.size() &gt; 64)</span>
+<span class="nc" id="L162">            throw new IllegalArgumentException(&quot;two to 16 laws and one to 64 offers required&quot;);</span>
+<span class="fc" id="L163">        int selected = -1;</span>
+<span class="fc" id="L164">        double best = 0;</span>
+<span class="fc bfc" id="L165" title="All 2 branches covered.">        for (int k = 0; k &lt; states.size(); k++) {</span>
+<span class="fc" id="L166">            checkCancelled();</span>
+<span class="fc" id="L167">            var state = states.get(k);</span>
+<span class="fc" id="L168">            var predictions = new ArrayList&lt;double[][]&gt;();</span>
+            try {
+<span class="fc bfc" id="L170" title="All 2 branches covered.">                for (var law : laws) predictions.add(law.acceleration(state.positions, state.masses));</span>
+<span class="fc" id="L171">            } catch (ArithmeticException nonfinite) {</span>
+<span class="fc" id="L172">                continue;</span>
+<span class="fc" id="L173">            }</span>
+<span class="fc" id="L174">            double norm = 0;</span>
+<span class="fc bfc" id="L175" title="All 4 branches covered.">            for (int i = 0; i &lt; predictions.size(); i++) for (int j = 0; j &lt; i; j++)</span>
+<span class="fc bfc" id="L176" title="All 4 branches covered.">                for (int p = 0; p &lt; state.positions.length; p++) for (int a = 0; a &lt; state.positions[p].length; a++)</span>
+<span class="fc" id="L177">                    norm = Math.hypot(norm, predictions.get(i)[p][a] - predictions.get(j)[p][a]);</span>
+<span class="pc bpc" id="L178" title="1 of 4 branches missed.">            if (Double.isFinite(norm) &amp;&amp; norm &gt; best) { best = norm; selected = k; }</span>
+        }
+<span class="fc bfc" id="L180" title="All 2 branches covered.">        return selected &lt; 0 ? OptionalInt.empty() : OptionalInt.of(selected);</span>
+    }
+
+<span class="fc" id="L183">    private record Spec(double power, double softening, int massPower, boolean individual,</span>
+                        boolean linear, boolean drift, boolean fixed) {
+<span class="fc bfc" id="L185" title="All 6 branches covered.">        int terms(int n, int d) { return (individual ? n : 1) + (linear ? 1 : 0) + (drift ? d : 0); }</span>
+    }
+<span class="fc" id="L187">    private record Block(double[][] design, double[] target, int[] particles, double scale) {}</span>
+<span class="fc" id="L188">    private record Fitted(Law law, double[] coefficients, int complexity) {}</span>
+<span class="fc" id="L189">    private record Candidate(Fitted fitted, double score) {}</span>
+
+    /** Fits at least two independent trajectories; empty means no identifiable finite candidate. */
+    public static Optional&lt;Fit&gt; fit(List&lt;Trajectory&gt; observations, Options options) {
+<span class="fc" id="L193">        checkCancelled();</span>
+<span class="fc" id="L194">        var trajectories = List.copyOf(observations);</span>
+<span class="fc" id="L195">        validateTrajectories(trajectories, options);</span>
+<span class="fc" id="L196">        var candidates = new ArrayList&lt;Candidate&gt;();</span>
+<span class="fc" id="L197">        var specifications = specifications(options);</span>
+<span class="fc bfc" id="L198" title="All 2 branches covered.">        for (var spec : specifications) {</span>
+<span class="fc" id="L199">            checkCancelled();</span>
+<span class="fc" id="L200">            var candidate = assessCandidate(trajectories, spec, options);</span>
+<span class="fc bfc" id="L201" title="All 2 branches covered.">            if (candidate != null) candidates.add(candidate);</span>
+<span class="fc" id="L202">        }</span>
+<span class="fc bfc" id="L203" title="All 2 branches covered.">        if (candidates.isEmpty()) return Optional.empty();</span>
+<span class="fc" id="L204">        double best = candidates.stream().mapToDouble(Candidate::score).min().orElseThrow();</span>
+<span class="fc bfc" id="L205" title="All 2 branches covered.">        var selected = candidates.stream().filter(c -&gt; c.score &lt;= best * (1 + options.relativeTolerance) + 1e-24)</span>
+<span class="fc" id="L206">                .min(java.util.Comparator.comparingInt((Candidate c) -&gt; c.fitted.complexity)</span>
+<span class="fc" id="L207">                        .thenComparingDouble(Candidate::score)).orElseThrow();</span>
+<span class="fc" id="L208">        return Optional.of(new Fit(selected.fitted.law, selected.score, selected.fitted.complexity,</span>
+<span class="fc" id="L209">                specifications.size()));</span>
+    }
+
+    private static void validateTrajectories(List&lt;Trajectory&gt; trajectories, Options options) {
+<span class="pc bpc" id="L213" title="1 of 4 branches missed.">        if (trajectories.size() &lt; 2 || trajectories.size() &gt; 32)</span>
+<span class="fc" id="L214">            throw new IllegalArgumentException(&quot;two to 32 independent trajectories required&quot;);</span>
+<span class="fc" id="L215">        int n = trajectories.get(0).masses.length, d = trajectories.get(0).positions[0][0].length;</span>
+<span class="fc" id="L216">        long rows = 0;</span>
+<span class="fc bfc" id="L217" title="All 2 branches covered.">        for (var t : trajectories) {</span>
+<span class="pc bpc" id="L218" title="3 of 6 branches missed.">            if (t.masses.length != n || t.positions[0][0].length != d || t.times.length &lt;= options.windowIntervals)</span>
+<span class="nc" id="L219">                throw new IllegalArgumentException(&quot;matching particles, dimension and nonempty integration windows required&quot;);</span>
+<span class="fc" id="L220">            rows += (long) ((t.times.length - 1) / options.windowIntervals) * n * d;</span>
+<span class="fc" id="L221">        }</span>
+<span class="pc bpc" id="L222" title="1 of 2 branches missed.">        if (rows &gt; 100_000) throw new IllegalArgumentException(&quot;particle balance row limit exceeded&quot;);</span>
+<span class="fc" id="L223">    }</span>
+
+    private static List&lt;Spec&gt; specifications(Options options) {
+<span class="fc" id="L226">        var result = new ArrayList&lt;Spec&gt;();</span>
+<span class="fc bfc" id="L227" title="All 4 branches covered.">        for (double p : options.radialPowers) for (double s : options.softenings) {</span>
+            // High to low bits retain the original q, individual, linear, drift, fixed loop order.
+<span class="fc bfc" id="L229" title="All 2 branches covered.">            for (int flags = 0; flags &lt; 32; flags++) {</span>
+<span class="fc" id="L230">                checkCancelled();</span>
+<span class="fc bfc" id="L231" title="All 8 branches covered.">                var spec = new Spec(p, s, flags / 16, (flags &amp; 8) != 0, (flags &amp; 4) != 0,</span>
+                        (flags &amp; 2) != 0, (flags &amp; 1) != 0);
+<span class="fc bfc" id="L233" title="All 10 branches covered.">                if (spec.individual &amp;&amp; !options.heterogeneousSources</span>
+<span class="fc" id="L234">                        || (spec.linear || spec.drift) &amp;&amp; !options.affineField) continue;</span>
+<span class="fc bfc" id="L235" title="All 2 branches covered.">                if (result.size() == options.maximumCandidates) return result;</span>
+<span class="fc" id="L236">                result.add(spec);</span>
+            }
+        }
+<span class="fc" id="L239">        return result;</span>
+    }
+
+    private static Candidate assessCandidate(List&lt;Trajectory&gt; trajectories, Spec spec, Options options) {
+<span class="fc" id="L243">        var blocks = new ArrayList&lt;Block&gt;();</span>
+<span class="fc bfc" id="L244" title="All 2 branches covered.">        for (var trajectory : trajectories) {</span>
+<span class="fc bfc" id="L245" title="All 2 branches covered.">            var block = options.weakPosition ? positionBlock(trajectory, spec, options.windowIntervals)</span>
+<span class="fc" id="L246">                    : block(trajectory, spec, options.windowIntervals);</span>
+<span class="fc bfc" id="L247" title="All 2 branches covered.">            if (block == null) return null;</span>
+<span class="fc" id="L248">            blocks.add(block);</span>
+<span class="fc" id="L249">        }</span>
+<span class="fc" id="L250">        double score = validationScore(trajectories, blocks, spec);</span>
+<span class="fc bfc" id="L251" title="All 2 branches covered.">        if (!Double.isFinite(score)) return null;</span>
+<span class="fc" id="L252">        var fitted = fitRows(trajectories, blocks, spec, -1);</span>
+<span class="pc bpc" id="L253" title="1 of 2 branches missed.">        return fitted == null ? null : new Candidate(fitted, score);</span>
+    }
+
+    private static double validationScore(List&lt;Trajectory&gt; trajectories, List&lt;Block&gt; blocks, Spec spec) {
+<span class="fc" id="L257">        double score = 0;</span>
+<span class="fc bfc" id="L258" title="All 2 branches covered.">        for (int heldOut = 0; heldOut &lt; trajectories.size(); heldOut++) {</span>
+<span class="fc" id="L259">            checkCancelled();</span>
+<span class="fc" id="L260">            var law = fitRows(trajectories, blocks, spec, heldOut);</span>
+<span class="fc bfc" id="L261" title="All 2 branches covered.">            if (law == null) return Double.NaN;</span>
+<span class="fc" id="L262">            score += error(blocks.get(heldOut), law) / trajectories.size();</span>
+        }
+<span class="fc" id="L264">        return score;</span>
+    }
+
+    private static Block block(Trajectory t, Spec spec, int window) {
+<span class="fc" id="L268">        int n = t.masses.length, d = t.positions[0][0].length, terms = spec.terms(n, d);</span>
+<span class="fc" id="L269">        int count = ((t.times.length - 1) / window) * n * d;</span>
+<span class="fc" id="L270">        double[][] design = new double[count][terms];</span>
+<span class="fc" id="L271">        double[] target = new double[count];</span>
+<span class="fc" id="L272">        int[] particles = new int[count];</span>
+<span class="fc" id="L273">        int row = 0;</span>
+<span class="fc" id="L274">        double scale = 0;</span>
+<span class="fc bfc" id="L275" title="All 2 branches covered.">        for (int start = 0; start + window &lt; t.times.length; start += window) {</span>
+<span class="fc" id="L276">            checkCancelled();</span>
+<span class="fc bfc" id="L277" title="All 4 branches covered.">            for (int i = 0; i &lt; n; i++) for (int a = 0; a &lt; d; a++) {</span>
+<span class="fc" id="L278">                target[row] = t.velocities[start + window][i][a] - t.velocities[start][i][a];</span>
+<span class="pc bpc" id="L279" title="1 of 2 branches missed.">                if (!Double.isFinite(target[row])) return null;</span>
+<span class="fc" id="L280">                scale = Math.max(scale, Math.abs(target[row]));</span>
+<span class="fc" id="L281">                particles[row] = i;</span>
+<span class="fc bfc" id="L282" title="All 2 branches covered.">                for (int k = start; k &lt; start + window; k++) {</span>
+<span class="fc" id="L283">                    double dt = (t.times[k + 1] - t.times[k]) * .5;</span>
+<span class="fc" id="L284">                    double[] left = features(t.positions[k], t.masses, i, a, spec);</span>
+<span class="fc" id="L285">                    double[] right = features(t.positions[k + 1], t.masses, i, a, spec);</span>
+<span class="fc bfc" id="L286" title="All 2 branches covered.">                    for (int c = 0; c &lt; terms; c++) design[row][c] += dt * (left[c] + right[c]);</span>
+                }
+<span class="fc bfc" id="L288" title="All 2 branches covered.">                if (!finite(design[row])) return null;</span>
+<span class="fc" id="L289">                row++;</span>
+            }
+        }
+<span class="fc" id="L292">        return new Block(design, target, particles, Math.max(scale, 1e-100));</span>
+    }
+
+    private static Block positionBlock(Trajectory t, Spec spec, int window) {
+<span class="fc" id="L296">        int n = t.masses.length, d = t.positions[0][0].length;</span>
+<span class="fc" id="L297">        int count = ((t.times.length - 1) / window) * n * d;</span>
+<span class="fc" id="L298">        double[][] design = new double[count][];</span>
+<span class="fc" id="L299">        double[] target = new double[count];</span>
+<span class="fc" id="L300">        int[] particles = new int[count];</span>
+<span class="fc" id="L301">        int row = 0;</span>
+<span class="fc" id="L302">        double scale = 0;</span>
+<span class="fc bfc" id="L303" title="All 2 branches covered.">        for (int start = 0; start + window &lt; t.times.length; start += window) {</span>
+<span class="fc" id="L304">            checkCancelled();</span>
+<span class="fc" id="L305">            double[] times = Arrays.copyOfRange(t.times, start, start + window + 1);</span>
+<span class="fc bfc" id="L306" title="All 4 branches covered.">            for (int i = 0; i &lt; n; i++) for (int a = 0; a &lt; d; a++) {</span>
+<span class="fc" id="L307">                double[] observed = new double[window + 1];</span>
+<span class="fc" id="L308">                double[][] features = new double[window + 1][];</span>
+<span class="fc bfc" id="L309" title="All 2 branches covered.">                for (int k = 0; k &lt;= window; k++) {</span>
+<span class="fc" id="L310">                    observed[k] = t.positions[start + k][i][a];</span>
+<span class="fc" id="L311">                    features[k] = features(t.positions[start + k], t.masses, i, a, spec);</span>
+<span class="pc bpc" id="L312" title="1 of 2 branches missed.">                    if (!finite(features[k])) return null;</span>
+                }
+                final WeakPositionBalance.Row balance;
+                try {
+<span class="fc" id="L316">                    balance = WeakPositionBalance.fitRow(times, observed, features);</span>
+<span class="nc" id="L317">                } catch (ArithmeticException unrepresentable) {</span>
+<span class="nc" id="L318">                    return null;</span>
+<span class="fc" id="L319">                }</span>
+<span class="fc" id="L320">                design[row] = balance.averagedFeatures();</span>
+<span class="fc" id="L321">                target[row] = balance.accelerationMoment();</span>
+<span class="fc" id="L322">                particles[row] = i;</span>
+<span class="fc" id="L323">                scale = Math.max(scale, Math.abs(target[row]));</span>
+<span class="fc" id="L324">                row++;</span>
+            }
+        }
+<span class="fc" id="L327">        return new Block(design, target, particles, Math.max(scale, 1e-100));</span>
+    }
+
+    private static double[] features(double[][] x, double[] masses, int i, int axis, Spec spec) {
+<span class="fc" id="L331">        int n = x.length, d = x[0].length;</span>
+<span class="fc" id="L332">        double[] result = new double[spec.terms(n, d)];</span>
+<span class="fc bfc" id="L333" title="All 2 branches covered.">        for (int j = 0; j &lt; n; j++) {</span>
+<span class="fc bfc" id="L334" title="All 2 branches covered.">            if (i == j) continue;</span>
+<span class="fc" id="L335">            double value = kernel(x[i], x[j], spec.power, spec.softening) * (x[j][axis] - x[i][axis])</span>
+<span class="fc bfc" id="L336" title="All 2 branches covered.">                    / (spec.massPower == 0 ? 1 : masses[i]);</span>
+<span class="fc bfc" id="L337" title="All 2 branches covered.">            result[spec.individual ? j : 0] += value;</span>
+        }
+<span class="fc bfc" id="L339" title="All 2 branches covered.">        int c = spec.individual ? n : 1;</span>
+<span class="fc bfc" id="L340" title="All 2 branches covered.">        if (spec.linear) result[c++] = x[i][axis];</span>
+<span class="fc bfc" id="L341" title="All 2 branches covered.">        if (spec.drift) result[c + axis] = 1;</span>
+<span class="fc" id="L342">        return result;</span>
+    }
+
+    private static Fitted fitRows(List&lt;Trajectory&gt; trajectories, List&lt;Block&gt; blocks, Spec spec, int excluded) {
+<span class="fc" id="L346">        checkCancelled();</span>
+<span class="fc" id="L347">        int n = trajectories.get(0).masses.length, d = trajectories.get(0).positions[0][0].length;</span>
+<span class="fc" id="L348">        boolean[] fixed = fixedParticles(trajectories, spec, excluded);</span>
+<span class="fc" id="L349">        int terms = spec.terms(n, d), count = fittingRowCount(blocks, fixed, excluded);</span>
+<span class="pc bpc" id="L350" title="1 of 2 branches missed.">        if (count &lt; terms) return null;</span>
+<span class="fc" id="L351">        double[][] columns = new double[terms][count];</span>
+<span class="fc" id="L352">        double[] target = new double[count];</span>
+<span class="fc" id="L353">        int row = 0;</span>
+<span class="fc bfc" id="L354" title="All 4 branches covered.">        for (int k = 0; k &lt; blocks.size(); k++) if (k != excluded)</span>
+<span class="fc" id="L355">            row = appendRows(blocks.get(k), fixed, columns, target, row);</span>
+<span class="fc" id="L356">        double[] coefficients = CenteredLeastSquares.solveUncenteredFullRank(columns, target);</span>
+<span class="pc bpc" id="L357" title="1 of 4 branches missed.">        if (coefficients == null || !finite(coefficients)) return null;</span>
+<span class="fc" id="L358">        return fittedLaw(spec, fixed, coefficients, d);</span>
+    }
+
+    private static boolean[] fixedParticles(List&lt;Trajectory&gt; trajectories, Spec spec, int excluded) {
+<span class="fc" id="L362">        int n = trajectories.get(0).masses.length;</span>
+<span class="fc" id="L363">        boolean[] fixed = new boolean[n];</span>
+<span class="fc bfc" id="L364" title="All 2 branches covered.">        if (!spec.fixed) return fixed;</span>
+<span class="fc" id="L365">        Arrays.fill(fixed, true);</span>
+<span class="fc bfc" id="L366" title="All 4 branches covered.">        for (int k = 0; k &lt; trajectories.size(); k++) if (k != excluded) {</span>
+<span class="fc" id="L367">            var trajectory = trajectories.get(k);</span>
+<span class="fc bfc" id="L368" title="All 2 branches covered.">            for (int i = 0; i &lt; n; i++) fixed[i] &amp;= stationary(trajectory, i);</span>
+        }
+<span class="fc" id="L370">        return fixed;</span>
+    }
+
+    private static boolean stationary(Trajectory t, int particle) {
+<span class="fc" id="L374">        boolean stationary = true;</span>
+<span class="fc bfc" id="L375" title="All 4 branches covered.">        for (int a = 0; a &lt; t.positions[0][particle].length; a++) for (int j = 0; j &lt; t.times.length; j++) {</span>
+<span class="fc" id="L376">            double tolerance = 1e-12 * Math.max(1, Math.abs(t.positions[0][particle][a]));</span>
+<span class="fc bfc" id="L377" title="All 2 branches covered.">            stationary &amp;= Math.abs(t.positions[j][particle][a] - t.positions[0][particle][a]) &lt;= tolerance</span>
+<span class="fc bfc" id="L378" title="All 2 branches covered.">                    &amp;&amp; Math.abs(t.velocities[j][particle][a]) &lt;= tolerance;</span>
+        }
+<span class="fc" id="L380">        return stationary;</span>
+    }
+
+    private static int fittingRowCount(List&lt;Block&gt; blocks, boolean[] fixed, int excluded) {
+<span class="fc" id="L384">        int count = 0;</span>
+<span class="fc bfc" id="L385" title="All 4 branches covered.">        for (int k = 0; k &lt; blocks.size(); k++) if (k != excluded)</span>
+<span class="fc bfc" id="L386" title="All 4 branches covered.">            for (int particle : blocks.get(k).particles) if (!fixed[particle]) count++;</span>
+<span class="fc" id="L387">        return count;</span>
+    }
+
+    private static int appendRows(Block block, boolean[] fixed, double[][] columns, double[] target, int row) {
+<span class="fc" id="L391">        double weight = 1 / Math.sqrt(block.target.length);</span>
+<span class="fc bfc" id="L392" title="All 4 branches covered.">        for (int j = 0; j &lt; block.target.length; j++) if (!fixed[block.particles[j]]) {</span>
+<span class="fc bfc" id="L393" title="All 2 branches covered.">            for (int c = 0; c &lt; columns.length; c++) columns[c][row] = weight * block.design[j][c];</span>
+<span class="fc" id="L394">            target[row++] = weight * block.target[j];</span>
+        }
+<span class="fc" id="L396">        return row;</span>
+    }
+
+    private static Fitted fittedLaw(Spec spec, boolean[] fixed, double[] coefficients, int d) {
+<span class="fc" id="L400">        int n = fixed.length;</span>
+<span class="fc" id="L401">        double[] sources = new double[n], drift = new double[d];</span>
+<span class="fc bfc" id="L402" title="All 4 branches covered.">        for (int i = 0; i &lt; n; i++) sources[i] = coefficients[spec.individual ? i : 0];</span>
+<span class="fc bfc" id="L403" title="All 2 branches covered.">        int c = spec.individual ? n : 1;</span>
+<span class="fc bfc" id="L404" title="All 2 branches covered.">        double linear = spec.linear ? coefficients[c++] : 0;</span>
+<span class="fc bfc" id="L405" title="All 2 branches covered.">        if (spec.drift) System.arraycopy(coefficients, c, drift, 0, d);</span>
+<span class="fc" id="L406">        int complexity = spec.terms(n, d);</span>
+<span class="fc bfc" id="L407" title="All 4 branches covered.">        for (boolean value : fixed) if (value) complexity++;</span>
+<span class="fc" id="L408">        return new Fitted(new Law(spec.power, spec.softening, spec.massPower, sources, linear, drift, fixed),</span>
+                coefficients, complexity);
+    }
+
+    private static double error(Block block, Fitted fitted) {
+<span class="fc" id="L413">        double sum = 0;</span>
+<span class="fc bfc" id="L414" title="All 2 branches covered.">        for (int row = 0; row &lt; block.target.length; row++) {</span>
+<span class="fc" id="L415">            double prediction = 0;</span>
+<span class="fc bfc" id="L416" title="All 4 branches covered.">            if (!fitted.law.fixed[block.particles[row]]) for (int c = 0; c &lt; fitted.coefficients.length; c++)</span>
+<span class="fc" id="L417">                prediction += fitted.coefficients[c] * block.design[row][c];</span>
+<span class="fc" id="L418">            double residual = prediction / block.scale - block.target[row] / block.scale;</span>
+<span class="fc" id="L419">            sum += residual * residual;</span>
+        }
+<span class="fc" id="L421">        return sum / block.target.length;</span>
+    }
+
+    private static double kernel(double[] a, double[] b, double power, double softening) {
+<span class="fc" id="L425">        double squared = softening * softening;</span>
+<span class="fc bfc" id="L426" title="All 2 branches covered.">        for (int i = 0; i &lt; a.length; i++) squared += (b[i] - a[i]) * (b[i] - a[i]);</span>
+<span class="fc" id="L427">        return Math.pow(squared, .5 * (power - 1));</span>
+    }
+
+    private static void validate(double[][] x, double[][] v, double[] masses) {
+<span class="fc" id="L431">        int n = masses.length;</span>
+<span class="pc bpc" id="L432" title="6 of 12 branches missed.">        if (n &lt; 1 || n &gt; 64 || x.length != n || v.length != n || x[0].length &lt; 1 || x[0].length &gt; 3)</span>
+<span class="nc" id="L433">            throw new IllegalArgumentException(&quot;one to 64 particles in one to 3 dimensions required&quot;);</span>
+<span class="pc bpc" id="L434" title="2 of 6 branches missed.">        for (int i = 0; i &lt; n; i++) if (x[i].length != x[0].length || v[i].length != x[0].length</span>
+<span class="pc bpc" id="L435" title="3 of 8 branches missed.">                || !finite(x[i]) || !finite(v[i]) || !(masses[i] &gt; 0) || !Double.isFinite(masses[i]))</span>
+<span class="fc" id="L436">            throw new IllegalArgumentException(&quot;finite matching vectors and positive masses required&quot;);</span>
+<span class="fc" id="L437">    }</span>
+
+<span class="fc" id="L439">    private static boolean finite(double[] values) { return Arrays.stream(values).allMatch(Double::isFinite); }</span>
+    private static void checkCancelled() {
+<span class="fc bfc" id="L441" title="All 2 branches covered.">        if (Thread.currentThread().isInterrupted()) throw new CancellationException(&quot;particle dynamics interrupted&quot;);</span>
+<span class="fc" id="L442">    }</span>
+<span class="fc" id="L443">    private static double[][] copy(double[][] values) { return Arrays.stream(values).map(double[]::clone).toArray(double[][]::new); }</span>
+<span class="fc" id="L444">    private static double[][][] copy(double[][][] values) { return Arrays.stream(values).map(ParticleDynamics::copy).toArray(double[][][]::new); }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

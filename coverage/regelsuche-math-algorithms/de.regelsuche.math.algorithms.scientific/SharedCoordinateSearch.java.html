@@ -183,9 +183,9 @@ final class SharedCoordinateSearch {
     private void match(ScientificFormula coordinate, List&lt;double[]&gt; basis, List&lt;ScientificFormula&gt; support) {
 <span class="fc" id="L184">        var target = response.clone();</span>
 <span class="pc bpc" id="L185" title="1 of 2 branches missed.">        if (!unitDirection(target)) return;</span>
-<span class="pc bpc" id="L186" title="1 of 2 branches missed.">        if (project(target, basis) &lt; DEPENDENCE) {</span>
-<span class="nc" id="L187">            refit(coordinate, support);</span>
-<span class="nc" id="L188">            return;</span>
+<span class="fc bfc" id="L186" title="All 2 branches covered.">        if (project(target, basis) &lt; DEPENDENCE) {</span>
+<span class="fc" id="L187">            refit(coordinate, support);</span>
+<span class="fc" id="L188">            return;</span>
         }
 <span class="fc" id="L190">        int limit = Math.min(MAX_REFITS, attempts + 4);</span>
 <span class="fc" id="L191">        var buckets = new HashMap&lt;Long, List&lt;Residual&gt;&gt;();</span>

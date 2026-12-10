@@ -10,26 +10,27 @@ final class GeneratorBudget {
 
 <span class="fc" id="L11">    GeneratorBudget(SequenceGenerators.Limits limits) { this.limits = limits; }</span>
 <span class="fc" id="L12">    long used() { return used; }</span>
+<span class="fc" id="L13">    int maximumBits() { return limits.maximumBits(); }</span>
 
     void spend(long count) {
-<span class="pc bpc" id="L15" title="1 of 4 branches missed.">        if (count &lt; 0 || count &gt; limits.maximumWork() - used) throw new LimitReached();</span>
-<span class="fc" id="L16">        used += count;</span>
-<span class="fc" id="L17">    }</span>
+<span class="pc bpc" id="L16" title="1 of 4 branches missed.">        if (count &lt; 0 || count &gt; limits.maximumWork() - used) throw new LimitReached();</span>
+<span class="fc" id="L17">        used += count;</span>
+<span class="fc" id="L18">    }</span>
 
     void buffer(long entries) {
-<span class="pc bpc" id="L20" title="1 of 4 branches missed.">        if (entries &lt; 0 || entries &gt; MAX_BUFFER) throw new LimitReached();</span>
-<span class="fc" id="L21">        spend(entries);</span>
-<span class="fc" id="L22">    }</span>
+<span class="pc bpc" id="L21" title="1 of 4 branches missed.">        if (entries &lt; 0 || entries &gt; MAX_BUFFER) throw new LimitReached();</span>
+<span class="fc" id="L22">        spend(entries);</span>
+<span class="fc" id="L23">    }</span>
 
     BigInteger check(BigInteger value) {
-<span class="fc" id="L25">        spend(1);</span>
-<span class="fc bfc" id="L26" title="All 2 branches covered.">        if (value.abs().bitLength() &gt; limits.maximumBits()) throw new LimitReached();</span>
-<span class="fc" id="L27">        return value;</span>
+<span class="fc" id="L26">        spend(1);</span>
+<span class="fc bfc" id="L27" title="All 2 branches covered.">        if (value.abs().bitLength() &gt; limits.maximumBits()) throw new LimitReached();</span>
+<span class="fc" id="L28">        return value;</span>
     }
 
     static final class LimitReached extends RuntimeException {
         private static final long serialVersionUID = 1;
-<span class="fc" id="L32">        LimitReached() { super(null, null, false, false); }</span>
+<span class="fc" id="L33">        LimitReached() { super(null, null, false, false); }</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,58 @@
+{
+  "radix": {
+    "count": 256,
+    "outcomes": {
+      "exact": 65,
+      "abstain": 187,
+      "wrong": 4
+    },
+    "median_seconds": 0.0075534999999999995,
+    "total_seconds": 2.700411,
+    "startup_seconds": 1.070269,
+    "random_controls": {
+      "abstain": 256
+    }
+  },
+  "polynomial": {
+    "count": 256,
+    "outcomes": {
+      "exact": 66,
+      "abstain": 186,
+      "wrong": 4
+    },
+    "median_seconds": 0.010212,
+    "total_seconds": 3.063393,
+    "startup_seconds": 1.2844470000000001,
+    "random_controls": {
+      "abstain": 256
+    }
+  },
+  "diofantos": {
+    "count": 256,
+    "outcomes": {
+      "exact": 60,
+      "timeout": 192,
+      "wrong": 4
+    },
+    "median_seconds": 5.004223,
+    "total_seconds": 987.110877,
+    "startup_seconds": 130.074329
+  },
+  "changed_cases": [
+    {
+      "identifier": "A011795",
+      "case": "04c8a52f3ab7fc84196829a7",
+      "outcome": "exact"
+    }
+  ],
+  "implementation_commit": "4c1adede73131125d82842a3709b0c111422572b",
+  "hashes": {
+    "inputs.tsv": "b7ebb99d6574fe85def6b5e7193ad3e84b92d8e40dd5a0ac2b04019cc2321174",
+    "answers.tsv": "33b28e868e96536dbf84242887484a97e0cb05ad941e045775e7340b85fe6205",
+    "results.tsv": "7ba23936dbe8c30c848030e844d2efecefae9528dd6e0f9816859861e1d7030d",
+    "controls-inputs.tsv": "d53a948dcf0903027efbc21c5aacd2e2a7a8e8c0282e1b34ea24a9bdeae1c259",
+    "controls-answers.tsv": "a5ebf2a83741fd29d8d0a6252c5cae5217a1949f96ad24642d17927bcaf82282",
+    "controls-radix.tsv": "88446b7380db054b0fd1c3a12a8f5017cfe7a28cf16e78dd32ddc896ebcb269e",
+    "controls-polynomial.tsv": "7289f4fee7316f21d5f85c08e595bdf59b1f58cdabce2a7ff8c776d27e0bacfe"
+  }
+}

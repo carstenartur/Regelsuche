@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>FormulaDomainWitness.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">FormulaDomainWitness.java</span></div><h1>FormulaDomainWitness.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayDeque;
+import java.util.Optional;
+
+/** Bounded search for an actual undefined prediction; absence of a witness is not a certificate. */
+final class FormulaDomainWitness {
+    private static final int BOX_LIMIT = 256;
+    private static final int DEPTH_LIMIT = 64;
+
+    private FormulaDomainWitness() {}
+
+    static Optional&lt;double[]&gt; find(ScientificFormula formula, double[] lower, double[] upper) {
+<span class="pc bpc" id="L14" title="2 of 6 branches missed.">        if (formula.portableTree().isEmpty() || formula.depth() &gt; 128 || formula.operationCount() &gt; 1024) {</span>
+<span class="fc" id="L15">            return Optional.empty();</span>
+        }
+<span class="fc" id="L17">        var pending = new ArrayDeque&lt;Box&gt;();</span>
+<span class="fc" id="L18">        pending.push(new Box(lower.clone(), upper.clone(), 0));</span>
+<span class="pc bpc" id="L19" title="1 of 4 branches missed.">        for (int examined = 0; examined &lt; BOX_LIMIT &amp;&amp; !pending.isEmpty(); examined++) {</span>
+<span class="fc" id="L20">            var box = pending.pop();</span>
+            // Only a conservative enclosure can remove a whole box without probing it.
+<span class="fc bfc" id="L22" title="All 2 branches covered.">            if (FormulaDomain.finiteOn(formula, box.lower, box.upper)) continue;</span>
+<span class="fc" id="L23">            var middle = new double[lower.length];</span>
+<span class="fc bfc" id="L24" title="All 2 branches covered.">            for (int i = 0; i &lt; middle.length; i++) middle[i] = midpoint(box.lower[i], box.upper[i]);</span>
+<span class="fc bfc" id="L25" title="All 2 branches covered.">            for (var point : new double[][] {middle, box.lower, box.upper}) {</span>
+<span class="fc bfc" id="L26" title="All 2 branches covered.">                if (!Double.isFinite(formula.applyAsDouble(point))) return Optional.of(point.clone());</span>
+            }
+<span class="pc bpc" id="L28" title="1 of 2 branches missed.">            if (box.depth &gt;= DEPTH_LIMIT) continue;</span>
+<span class="pc bpc" id="L29" title="1 of 2 branches missed.">            for (int i = 0; i &lt; middle.length; i++) {</span>
+<span class="fc" id="L30">                int axis = (i + box.depth) % middle.length;</span>
+<span class="pc bpc" id="L31" title="2 of 4 branches missed.">                if (middle[axis] &lt;= box.lower[axis] || middle[axis] &gt;= box.upper[axis]) continue;</span>
+<span class="fc" id="L32">                var leftUpper = box.upper.clone();</span>
+<span class="fc" id="L33">                var rightLower = box.lower.clone();</span>
+<span class="fc" id="L34">                leftUpper[axis] = middle[axis];</span>
+<span class="fc" id="L35">                rightLower[axis] = middle[axis];</span>
+<span class="fc" id="L36">                pending.push(new Box(rightLower, box.upper, box.depth + 1));</span>
+<span class="fc" id="L37">                pending.push(new Box(box.lower, leftUpper, box.depth + 1));</span>
+<span class="fc" id="L38">                break;</span>
+            }
+        }
+<span class="fc" id="L41">        return Optional.empty();</span>
+    }
+
+    private static double midpoint(double lower, double upper) {
+<span class="fc bfc" id="L45" title="All 4 branches covered.">        if (lower &lt; 0 &amp;&amp; upper &gt; 0) return lower * .5 + upper * .5;</span>
+<span class="fc" id="L46">        return Math.fma(.5, upper - lower, lower);</span>
+    }
+
+<span class="fc" id="L49">    private record Box(double[] lower, double[] upper, int depth) {}</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -15,6 +15,9 @@ public final class SequenceWorker {
         var generators = new SequenceGenerators.Limits(2_000_000, 4096, 4).withStepDifferenceProducts();
         int horizon = args.length > 1 ? Integer.parseInt(args[1]) : 10;
         if (args.length > 0 && args[0].equals("implicit")) generators = generators.withSparseImplicitRecurrences();
+        if (args.length > 0 && (args[0].equals("radix") || args[0].equals("polynomial")))
+            generators = generators.withSparseImplicitRecurrences().withRadixValues();
+        if (args.length > 0 && args[0].equals("polynomial")) generators = generators.withPolynomialRelations();
         System.out.println("ready");
         try (var input = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8))) {
             String line;

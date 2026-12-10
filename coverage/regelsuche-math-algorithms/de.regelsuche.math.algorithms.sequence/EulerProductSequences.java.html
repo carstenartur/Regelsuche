@@ -37,7 +37,7 @@ final class EulerProductSequences {
     }
 
     private static List&lt;SequenceGenerators.Law&gt; period(BigInteger[] values, GeneratorBudget budget) {
-<span class="pc bpc" id="L40" title="2 of 4 branches missed.">        for (int length = 1; length &lt;= 4 &amp;&amp; 2 * length &lt; values.length; length++) {</span>
+<span class="pc bpc" id="L40" title="1 of 4 branches missed.">        for (int length = 1; length &lt;= 4 &amp;&amp; 2 * length &lt; values.length; length++) {</span>
 <span class="fc" id="L41">            boolean repeated = true;</span>
 <span class="fc bfc" id="L42" title="All 2 branches covered.">            for (int n = length + 1; n &lt; values.length; n++) {</span>
 <span class="fc" id="L43">                budget.spend(1);</span>
@@ -45,7 +45,7 @@ final class EulerProductSequences {
             }
 <span class="fc bfc" id="L46" title="All 2 branches covered.">            if (repeated) return List.of(new Product(java.util.Arrays.asList(values).subList(1, 1 + length)));</span>
         }
-<span class="nc" id="L48">        return List.of();</span>
+<span class="fc" id="L48">        return List.of();</span>
     }
 
     private record Product(List&lt;BigInteger&gt; exponents) implements SequenceGenerators.Law {

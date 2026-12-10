@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>TranslatedResponseSearch.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">TranslatedResponseSearch.java</span></div><h1>TranslatedResponseSearch.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import static de.regelsuche.math.algorithms.scientific.ScientificFormula.input;
+import static de.regelsuche.math.algorithms.scientific.ScientificFormula.literal;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+/** Learns an output origin before inverting a multivariable nonlinear response. */
+final class TranslatedResponseSearch {
+<span class="fc" id="L12">    private static final double[] GAPS = {1e-6, 1e-4, 0.001, 0.01, 0.05, 0.2, 0.5, 1, 2, 5, 20, 100};</span>
+<span class="fc" id="L13">    private static final double GOLDEN = (Math.sqrt(5) - 1) / 2;</span>
+    private static final int REFINEMENT_STEPS = 64;
+    private static final double MAXIMUM_FIT_NMSE = 0.05;
+
+    private TranslatedResponseSearch() {}
+
+<span class="fc" id="L19">    private record Axis(ScientificFormula formula, double[] values) {}</span>
+<span class="fc" id="L20">    private record Linear(double intercept, double[] coefficients) {</span>
+        double predict(List&lt;Axis&gt; axes, int row) {
+<span class="fc" id="L22">            double result = intercept;</span>
+<span class="fc bfc" id="L23" title="All 2 branches covered.">            for (int j = 0; j &lt; coefficients.length; j++) result += coefficients[j] * axes.get(j).values[row];</span>
+<span class="fc" id="L24">            return result;</span>
+        }
+
+        ScientificFormula formula(List&lt;Axis&gt; axes) {
+<span class="fc" id="L28">            var result = literal(intercept);</span>
+<span class="fc bfc" id="L29" title="All 2 branches covered.">            for (int j = 0; j &lt; coefficients.length; j++) {</span>
+<span class="fc bfc" id="L30" title="All 2 branches covered.">                if (coefficients[j] != 0) result = result.add(literal(coefficients[j]).multiply(axes.get(j).formula));</span>
+            }
+<span class="fc" id="L32">            return result;</span>
+        }
+    }
+<span class="fc" id="L35">    private record Trial(double coordinate, double offset, Linear inner, double loss) {}</span>
+
+    static List&lt;EquationModel&gt; fit(double[][] x, double[] y) {
+<span class="pc bpc" id="L38" title="3 of 10 branches missed.">        if (Thread.currentThread().isInterrupted() || y.length &lt; 20 || x.length != y.length</span>
+<span class="pc bpc" id="L39" title="1 of 2 branches missed.">                || x[0].length &lt; 1 || x[0].length &gt; 8 || !Arrays.stream(y).allMatch(Double::isFinite)) return List.of();</span>
+<span class="fc" id="L40">        double magnitude = Arrays.stream(y).map(Math::abs).max().orElseThrow();</span>
+<span class="pc bpc" id="L41" title="1 of 2 branches missed.">        if (magnitude == 0) return List.of();</span>
+<span class="fc" id="L42">        double scale = Math.scalb(1.0, Math.getExponent(magnitude));</span>
+<span class="fc" id="L43">        double[] target = Arrays.stream(y).map(v -&gt; v / scale).toArray();</span>
+<span class="fc" id="L44">        double low = Arrays.stream(target).min().orElseThrow();</span>
+<span class="fc" id="L45">        double high = Arrays.stream(target).max().orElseThrow();</span>
+<span class="pc bpc" id="L46" title="1 of 2 branches missed.">        if (high - low &lt;= 128 * Math.ulp(Math.max(Math.abs(low), Math.abs(high)))) return List.of();</span>
+<span class="fc" id="L47">        var axes = axes(x);</span>
+<span class="pc bpc" id="L48" title="1 of 4 branches missed.">        if (axes.isEmpty() || y.length &lt;= axes.size() + 3) return List.of();</span>
+<span class="fc" id="L49">        double variance = variance(target);</span>
+<span class="fc" id="L50">        var output = new ArrayList&lt;EquationModel&gt;();</span>
+<span class="fc" id="L51">        squareRoot(x, target, scale, axes, variance, output);</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        for (int sign : new int[]{1, -1}) {</span>
+<span class="pc bpc" id="L53" title="1 of 2 branches missed.">            if (Thread.currentThread().isInterrupted()) break;</span>
+<span class="fc" id="L54">            exponential(target, scale, axes, sign, low, high, variance, output);</span>
+        }
+<span class="fc" id="L56">        return List.copyOf(output);</span>
+    }
+
+    private static List&lt;Axis&gt; axes(double[][] x) {
+<span class="fc" id="L60">        var axes = new ArrayList&lt;Axis&gt;();</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">        for (int j = 0; j &lt; x[0].length; j++) {</span>
+<span class="fc" id="L62">            double low = Double.POSITIVE_INFINITY, high = Double.NEGATIVE_INFINITY;</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">            for (var row : x) {</span>
+<span class="pc bpc" id="L64" title="2 of 4 branches missed.">                if (row.length != x[0].length || !Double.isFinite(row[j])) return List.of();</span>
+<span class="fc" id="L65">                low = Math.min(low, row[j]);</span>
+<span class="fc" id="L66">                high = Math.max(high, row[j]);</span>
+            }
+<span class="fc bfc" id="L68" title="All 2 branches covered.">            if (low == high) continue;</span>
+<span class="fc" id="L69">            double origin = low / 2 + high / 2;</span>
+<span class="fc" id="L70">            double radius = Math.max(Math.abs(low - origin), Math.abs(high - origin));</span>
+<span class="pc bpc" id="L71" title="2 of 4 branches missed.">            if (!(radius &gt; 0) || !Double.isFinite(radius)) continue;</span>
+<span class="fc" id="L72">            var formula = input(j).subtract(literal(origin)).divide(literal(radius));</span>
+<span class="fc" id="L73">            var values = new double[x.length];</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">            for (int i = 0; i &lt; x.length; i++) values[i] = (x[i][j] - origin) / radius;</span>
+<span class="fc" id="L75">            axes.add(new Axis(formula, values));</span>
+        }
+<span class="fc" id="L77">        return axes;</span>
+    }
+
+    private static void squareRoot(double[][] x, double[] target, double scale, List&lt;Axis&gt; axes,
+                                   double variance, List&lt;EquationModel&gt; output) {
+<span class="fc" id="L82">        var augmented = new ArrayList&lt;&gt;(axes);</span>
+<span class="fc" id="L83">        augmented.add(new Axis(literal(0), target));</span>
+<span class="fc" id="L84">        var squares = Arrays.stream(target).map(v -&gt; v * v).toArray();</span>
+<span class="fc" id="L85">        var fitted = linear(augmented, squares);</span>
+<span class="pc bpc" id="L86" title="1 of 2 branches missed.">        if (fitted == null) return;</span>
+<span class="fc" id="L87">        double offset = fitted.coefficients[axes.size()] / 2;</span>
+<span class="fc" id="L88">        int sign = 0;</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">        for (double value : target) {</span>
+<span class="fc" id="L90">            double centered = value - offset;</span>
+<span class="pc bpc" id="L91" title="1 of 2 branches missed.">            if (centered == 0) continue;</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">            int next = centered &lt; 0 ? -1 : 1;</span>
+<span class="fc bfc" id="L93" title="All 4 branches covered.">            if (sign != 0 &amp;&amp; sign != next) return;</span>
+<span class="fc" id="L94">            sign = next;</span>
+        }
+<span class="pc bpc" id="L96" title="1 of 2 branches missed.">        if (sign == 0) return;</span>
+<span class="fc" id="L97">        var inner = new Linear(fitted.intercept + offset * offset,</span>
+<span class="fc" id="L98">                Arrays.copyOf(fitted.coefficients, axes.size()));</span>
+<span class="fc" id="L99">        var normalized = literal(offset).add(literal(sign).multiply(inner.formula(axes).sqrt()));</span>
+<span class="fc" id="L100">        double loss = loss(normalized, x, target);</span>
+<span class="pc bpc" id="L101" title="1 of 2 branches missed.">        if (loss &lt;= MAXIMUM_FIT_NMSE * variance) add(output, &quot;translated_sqrt&quot;, normalized, scale, axes.size() + 2);</span>
+<span class="fc" id="L102">    }</span>
+
+    private static void exponential(double[] target, double scale, List&lt;Axis&gt; axes, int sign,
+                                    double low, double high, double variance, List&lt;EquationModel&gt; output) {
+<span class="fc" id="L106">        Trial best = null;</span>
+<span class="fc" id="L107">        int bestIndex = -1;</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">        for (int i = 0; i &lt; GAPS.length; i++) {</span>
+<span class="pc bpc" id="L109" title="1 of 2 branches missed.">            if (Thread.currentThread().isInterrupted()) return;</span>
+<span class="fc" id="L110">            var trial = trial(target, axes, sign, low, high, Math.log(GAPS[i]));</span>
+<span class="pc bpc" id="L111" title="1 of 6 branches missed.">            if (trial != null &amp;&amp; (best == null || trial.loss &lt; best.loss)) { best = trial; bestIndex = i; }</span>
+        }
+<span class="pc bpc" id="L113" title="1 of 2 branches missed.">        if (best == null) return;</span>
+<span class="fc" id="L114">        double left = Math.log(GAPS[Math.max(0, bestIndex - 1)]);</span>
+<span class="fc" id="L115">        double right = Math.log(GAPS[Math.min(GAPS.length - 1, bestIndex + 1)]);</span>
+<span class="fc" id="L116">        Trial a = trial(target, axes, sign, low, high, right - GOLDEN * (right - left));</span>
+<span class="fc" id="L117">        Trial b = trial(target, axes, sign, low, high, left + GOLDEN * (right - left));</span>
+<span class="pc bpc" id="L118" title="1 of 4 branches missed.">        for (int step = 0; step &lt; REFINEMENT_STEPS &amp;&amp; right &gt; left; step++) {</span>
+<span class="pc bpc" id="L119" title="1 of 2 branches missed.">            if (Thread.currentThread().isInterrupted()) return;</span>
+<span class="pc bpc" id="L120" title="1 of 4 branches missed.">            if (a != null &amp;&amp; a.loss &lt; best.loss) best = a;</span>
+<span class="pc bpc" id="L121" title="1 of 4 branches missed.">            if (b != null &amp;&amp; b.loss &lt; best.loss) best = b;</span>
+<span class="fc bfc" id="L122" title="All 2 branches covered.">            if (value(a) &lt; value(b)) {</span>
+<span class="pc bpc" id="L123" title="1 of 2 branches missed.">                right = b == null ? left + GOLDEN * (right - left) : b.coordinate;</span>
+<span class="fc" id="L124">                b = a;</span>
+<span class="fc" id="L125">                a = trial(target, axes, sign, low, high, right - GOLDEN * (right - left));</span>
+            } else {
+<span class="pc bpc" id="L127" title="1 of 2 branches missed.">                left = a == null ? right - GOLDEN * (right - left) : a.coordinate;</span>
+<span class="fc" id="L128">                a = b;</span>
+<span class="fc" id="L129">                b = trial(target, axes, sign, low, high, left + GOLDEN * (right - left));</span>
+            }
+        }
+<span class="fc bfc" id="L132" title="All 2 branches covered.">        if (best.loss &lt;= MAXIMUM_FIT_NMSE * variance) {</span>
+<span class="fc" id="L133">            var normalized = literal(best.offset).add(literal(sign).multiply(best.inner.formula(axes).exp()));</span>
+<span class="fc" id="L134">            add(output, &quot;translated_exp&quot;, normalized, scale, axes.size() + 2);</span>
+        }
+<span class="fc" id="L136">    }</span>
+
+<span class="pc bpc" id="L138" title="1 of 2 branches missed.">    private static double value(Trial trial) { return trial == null ? Double.POSITIVE_INFINITY : trial.loss; }</span>
+
+    private static Trial trial(double[] target, List&lt;Axis&gt; axes, int sign, double low, double high, double coordinate) {
+<span class="fc bfc" id="L141" title="All 2 branches covered.">        double offset = (sign &gt; 0 ? low : high) - sign * Math.exp(coordinate) * (high - low);</span>
+<span class="fc" id="L142">        double[] transformed = new double[target.length];</span>
+<span class="fc bfc" id="L143" title="All 2 branches covered.">        for (int i = 0; i &lt; target.length; i++) {</span>
+<span class="fc" id="L144">            transformed[i] = Math.log(sign * (target[i] - offset));</span>
+<span class="pc bpc" id="L145" title="1 of 2 branches missed.">            if (!Double.isFinite(transformed[i])) return null;</span>
+        }
+<span class="fc" id="L147">        var inner = linear(axes, transformed);</span>
+<span class="pc bpc" id="L148" title="1 of 2 branches missed.">        if (inner == null) return null;</span>
+<span class="fc" id="L149">        double loss = 0;</span>
+<span class="fc bfc" id="L150" title="All 2 branches covered.">        for (int i = 0; i &lt; target.length; i++) {</span>
+<span class="fc" id="L151">            double predicted = offset + sign * Math.exp(inner.predict(axes, i));</span>
+<span class="pc bpc" id="L152" title="1 of 2 branches missed.">            if (!Double.isFinite(predicted)) return null;</span>
+<span class="fc" id="L153">            double residual = predicted - target[i];</span>
+<span class="fc" id="L154">            loss += residual * residual;</span>
+        }
+<span class="pc bpc" id="L156" title="1 of 2 branches missed.">        return Double.isFinite(loss) ? new Trial(coordinate, offset, inner, loss) : null;</span>
+    }
+
+    private static Linear linear(List&lt;Axis&gt; axes, double[] target) {
+<span class="fc" id="L160">        double[][] columns = axes.stream().map(a -&gt; a.values.clone()).toArray(double[][]::new);</span>
+<span class="fc" id="L161">        double[] coefficients = CenteredLeastSquares.solve(columns, target.clone());</span>
+<span class="pc bpc" id="L162" title="1 of 2 branches missed.">        if (!Arrays.stream(coefficients).allMatch(Double::isFinite)) return null;</span>
+<span class="fc" id="L163">        double intercept = 0;</span>
+<span class="fc bfc" id="L164" title="All 2 branches covered.">        for (int i = 0; i &lt; target.length; i++) {</span>
+<span class="fc" id="L165">            double residual = target[i];</span>
+<span class="fc bfc" id="L166" title="All 2 branches covered.">            for (int j = 0; j &lt; coefficients.length; j++) residual -= coefficients[j] * axes.get(j).values[i];</span>
+<span class="fc" id="L167">            intercept += residual / target.length;</span>
+        }
+<span class="pc bpc" id="L169" title="1 of 2 branches missed.">        return Double.isFinite(intercept) ? new Linear(intercept, coefficients) : null;</span>
+    }
+
+    private static double loss(ScientificFormula formula, double[][] x, double[] target) {
+<span class="fc" id="L173">        double sum = 0;</span>
+<span class="fc bfc" id="L174" title="All 2 branches covered.">        for (int i = 0; i &lt; target.length; i++) {</span>
+<span class="fc" id="L175">            double residual = formula.applyAsDouble(x[i]) - target[i];</span>
+<span class="pc bpc" id="L176" title="1 of 2 branches missed.">            if (!Double.isFinite(residual)) return Double.POSITIVE_INFINITY;</span>
+<span class="fc" id="L177">            sum += residual * residual;</span>
+        }
+<span class="fc" id="L179">        return sum;</span>
+    }
+
+    private static double variance(double[] values) {
+<span class="fc" id="L183">        double mean = Arrays.stream(values).average().orElseThrow();</span>
+<span class="fc" id="L184">        double sum = 0;</span>
+<span class="fc bfc" id="L185" title="All 2 branches covered.">        for (double value : values) { double delta = value - mean; sum += delta * delta; }</span>
+<span class="fc" id="L186">        return sum;</span>
+    }
+
+    private static void add(List&lt;EquationModel&gt; output, String family, ScientificFormula normalized,
+                            double scale, int parameters) {
+<span class="fc bfc" id="L191" title="All 2 branches covered.">        var formula = scale == 1 ? normalized : literal(scale).multiply(normalized);</span>
+<span class="fc" id="L192">        output.add(new EquationModel(family, formula.expression(), formula.operationCount() + 1, parameters, formula));</span>
+<span class="fc" id="L193">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -17,7 +17,7 @@ final class FormulaDomain {
 <span class="fc bfc" id="L17" title="All 4 branches covered.">        boolean spansZero() { return low &lt;= 0 &amp;&amp; high &gt;= 0; }</span>
 
         Range absolute() {
-<span class="pc bpc" id="L20" title="1 of 2 branches missed.">            return new Range(spansZero() ? 0 : Math.min(Math.abs(low), Math.abs(high)),</span>
+<span class="fc bfc" id="L20" title="All 2 branches covered.">            return new Range(spansZero() ? 0 : Math.min(Math.abs(low), Math.abs(high)),</span>
 <span class="fc" id="L21">                    Math.max(Math.abs(low), Math.abs(high)));</span>
         }
     }
@@ -82,7 +82,7 @@ final class FormulaDomain {
 <span class="fc" id="L82">            case ADD -&gt; new Range(sum(a.low, b.low, false), sum(a.high, b.high, true));</span>
 <span class="pc bpc" id="L83" title="1 of 2 branches missed.">            case SUBTRACT -&gt; a == b ? new Range(0, 0)</span>
 <span class="fc" id="L84">                    : new Range(sum(a.low, -b.high, false), sum(a.high, -b.low, true));</span>
-<span class="pc bpc" id="L85" title="1 of 2 branches missed.">            case MULTIPLY -&gt; a == b ? square(a.absolute()) : corners(op, a, b);</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">            case MULTIPLY -&gt; a == b ? square(a.absolute()) : corners(op, a, b);</span>
 <span class="fc bfc" id="L86" title="All 2 branches covered.">            case DIVIDE -&gt; b.spansZero() ? null : corners(op, a, b);</span>
 <span class="fc" id="L87">            case POWER -&gt; power(a, b);</span>
 <span class="nc" id="L88">            default -&gt; null;</span>
@@ -112,7 +112,7 @@ final class FormulaDomain {
     // If even a low product bit could underflow, widen in both directions.
     private static double endpoint(Op op, double a, double b, boolean upper) {
 <span class="fc" id="L114">        double rounded = op.evaluate(a, b);</span>
-<span class="pc bpc" id="L115" title="1 of 8 branches missed.">        if (!Double.isFinite(rounded) || a == 0 || op == Op.MULTIPLY &amp;&amp; b == 0) return rounded;</span>
+<span class="fc bfc" id="L115" title="All 8 branches covered.">        if (!Double.isFinite(rounded) || a == 0 || op == Op.MULTIPLY &amp;&amp; b == 0) return rounded;</span>
 <span class="pc bpc" id="L116" title="1 of 4 branches missed.">        double error = switch (op) {</span>
 <span class="fc" id="L117">            case MULTIPLY -&gt; Math.fma(a, b, -rounded);</span>
 <span class="fc" id="L118">            case DIVIDE -&gt; Math.fma(-rounded, b, a) * Math.signum(b);</span>

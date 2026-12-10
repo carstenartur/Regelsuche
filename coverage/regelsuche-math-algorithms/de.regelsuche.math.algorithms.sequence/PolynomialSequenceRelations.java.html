@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>PolynomialSequenceRelations.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.sequence</a> &gt; <span class="el_source">PolynomialSequenceRelations.java</span></div><h1>PolynomialSequenceRelations.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.sequence;
+
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+/** Bounded vanishing-relation proposals from prime-field columns, accepted only after exact replay. */
+public final class PolynomialSequenceRelations {
+    private static final int MAX_ORDER = 6;
+    private static final int MAX_DEGREE = 3;
+    private static final int MAX_TERMS = 8;
+<span class="fc" id="L13">    private static final BigInteger MAX_COEFFICIENT = BigInteger.valueOf(256);</span>
+<span class="fc" id="L14">    private static final int[] PRIMES = {1_000_000_007, 1_000_000_009};</span>
+
+    private PolynomialSequenceRelations() {}
+
+    /** Sorted factors: -1 is the absolute index, 0 the target, and 1..6 previous terms. */
+    public record Monomial(List&lt;Integer&gt; factors) {
+<span class="fc" id="L20">        public Monomial {</span>
+<span class="fc" id="L21">            factors = List.copyOf(factors);</span>
+<span class="fc bfc" id="L22" title="All 2 branches covered.">            if (factors.size() &gt; MAX_DEGREE) throw new IllegalArgumentException(&quot;degree exceeds three&quot;);</span>
+<span class="fc" id="L23">            int previous = -1;</span>
+<span class="fc bfc" id="L24" title="All 2 branches covered.">            for (int factor : factors) {</span>
+<span class="fc bfc" id="L25" title="All 4 branches covered.">                if (factor &lt; previous || factor &gt; MAX_ORDER) throw new IllegalArgumentException(&quot;invalid factor&quot;);</span>
+<span class="fc" id="L26">                previous = factor;</span>
+<span class="fc" id="L27">            }</span>
+<span class="fc" id="L28">        }</span>
+
+<span class="fc" id="L30">        int order() { return factors.stream().mapToInt(Integer::intValue).max().orElse(0); }</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">        int targetDegree() { return (int) factors.stream().filter(n -&gt; n == 0).count(); }</span>
+
+        long value(long index, int[] values, int position, int prime, GeneratorBudget budget) {
+<span class="fc" id="L34">            long result = 1;</span>
+<span class="fc bfc" id="L35" title="All 2 branches covered.">            for (int factor : factors) {</span>
+<span class="fc" id="L36">                budget.spend(1);</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">                result = result * (factor &lt; 0 ? Math.floorMod(index, prime) : values[position - factor]) % prime;</span>
+<span class="fc" id="L38">            }</span>
+<span class="fc" id="L39">            return result;</span>
+        }
+
+        boolean divides(Monomial other) {
+<span class="fc" id="L43">            int i = 0;</span>
+<span class="fc bfc" id="L44" title="All 6 branches covered.">            for (int factor : other.factors) if (i &lt; factors.size() &amp;&amp; factors.get(i) == factor) i++;</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">            return i == factors.size();</span>
+        }
+    }
+
+    /** A primitive integer relation. Coefficients multiply the corresponding monomials and sum to zero. */
+    public record Relation(List&lt;Monomial&gt; monomials, List&lt;BigInteger&gt; coefficients) {
+<span class="fc" id="L51">        public Relation {</span>
+<span class="fc" id="L52">            monomials = List.copyOf(monomials);</span>
+<span class="fc" id="L53">            coefficients = List.copyOf(coefficients);</span>
+<span class="pc bpc" id="L54" title="3 of 6 branches missed.">            if (monomials.size() &lt; 2 || monomials.size() &gt; MAX_TERMS || coefficients.size() != monomials.size()</span>
+<span class="pc bpc" id="L55" title="3 of 6 branches missed.">                    || coefficients.stream().anyMatch(c -&gt; c.signum() == 0 || c.abs().compareTo(MAX_COEFFICIENT) &gt; 0)</span>
+<span class="pc bpc" id="L56" title="2 of 4 branches missed.">                    || monomials.stream().anyMatch(m -&gt; m.targetDegree() &gt; 2)) {</span>
+<span class="nc" id="L57">                throw new IllegalArgumentException(&quot;invalid bounded relation&quot;);</span>
+            }
+<span class="fc" id="L59">        }</span>
+
+<span class="fc" id="L61">        public int order() { return Math.max(0, monomials.stream().mapToInt(Monomial::order).max().orElseThrow()); }</span>
+
+        Optional&lt;BigInteger&gt; predict(long index, List&lt;BigInteger&gt; preceding, GeneratorBudget budget) {
+            try {
+<span class="fc" id="L65">                return predictBounded(index, preceding, budget);</span>
+<span class="nc" id="L66">            } catch (RecurrenceWork.LimitReached limit) {</span>
+<span class="nc" id="L67">                throw new GeneratorBudget.LimitReached();</span>
+            }
+        }
+
+        private Optional&lt;BigInteger&gt; predictBounded(long index, List&lt;BigInteger&gt; preceding, GeneratorBudget budget) {
+<span class="fc" id="L72">            var work = new RecurrenceWork(budget, budget.maximumBits());</span>
+<span class="fc" id="L73">            var polynomial = new BigInteger[]{BigInteger.ZERO, BigInteger.ZERO, BigInteger.ZERO};</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">            for (int j = 0; j &lt; monomials.size(); j++) {</span>
+<span class="fc" id="L75">                var term = monomials.get(j);</span>
+<span class="fc" id="L76">                var coefficient = coefficients.get(j);</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">                for (int factor : term.factors()) {</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">                    if (factor != 0) coefficient = work.multiply(coefficient,</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">                            factor &lt; 0 ? BigInteger.valueOf(index) : preceding.get(preceding.size() - factor));</span>
+<span class="fc" id="L80">                }</span>
+<span class="fc" id="L81">                int degree = term.targetDegree();</span>
+<span class="fc" id="L82">                polynomial[degree] = work.add(polynomial[degree], coefficient);</span>
+            }
+<span class="fc" id="L84">            return SparseLagRecurrences.uniqueRoot(polynomial[2], polynomial[1], polynomial[0], budget);</span>
+        }
+    }
+
+<span class="fc" id="L88">    record Candidate(Relation relation, long next, List&lt;BigInteger&gt; seeds) implements SequenceGenerators.Law {</span>
+<span class="nc" id="L89">        public SequenceGenerators.Family family() { return SequenceGenerators.Family.POLYNOMIAL_RELATION; }</span>
+<span class="nc" id="L90">        public String description() { return relation.toString(); }</span>
+
+        public List&lt;BigInteger&gt; generate(long start, int count, BigInteger previous, GeneratorBudget budget) {
+<span class="fc" id="L93">            var window = new ArrayList&lt;&gt;(seeds);</span>
+<span class="fc" id="L94">            var result = new ArrayList&lt;BigInteger&gt;(count);</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">            for (long index = next; index &lt; start + count; index++) {</span>
+<span class="fc" id="L96">                var value = relation.predict(index, window, budget);</span>
+<span class="pc bpc" id="L97" title="1 of 2 branches missed.">                if (value.isEmpty()) return List.of();</span>
+<span class="fc" id="L98">                window.removeFirst();</span>
+<span class="fc" id="L99">                window.add(value.orElseThrow());</span>
+<span class="fc bfc" id="L100" title="All 2 branches covered.">                if (index &gt;= start) result.add(value.orElseThrow());</span>
+            }
+<span class="fc" id="L102">            return result;</span>
+        }
+    }
+
+    static List&lt;SequenceGenerators.Law&gt; learn(int first, List&lt;BigInteger&gt; training,
+                                             SequenceGenerators.Limits limits, GeneratorBudget budget) {
+<span class="pc bpc" id="L108" title="2 of 4 branches missed.">        if (training.size() &lt; 20 || training.stream().distinct().limit(6).count() &lt; 6) return List.of();</span>
+<span class="fc" id="L109">        var result = new ArrayList&lt;SequenceGenerators.Law&gt;();</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">        for (int prime : PRIMES) {</span>
+<span class="fc" id="L111">            budget.buffer(training.size());</span>
+<span class="fc" id="L112">            var residues = new int[training.size()];</span>
+<span class="fc" id="L113">            var modulus = BigInteger.valueOf(prime);</span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">            for (int i = 0; i &lt; training.size(); i++) {</span>
+<span class="fc" id="L115">                budget.spend(1L + (training.get(i).bitLength() &gt;&gt;&gt; 6));</span>
+<span class="fc" id="L116">                residues[i] = training.get(i).mod(modulus).intValue();</span>
+            }
+<span class="fc bfc" id="L118" title="All 2 branches covered.">            for (int order = 1; order &lt;= MAX_ORDER; order++) {</span>
+<span class="fc" id="L119">                learnOrder(first, training, residues, order, false, prime, budget, result);</span>
+<span class="fc" id="L120">                learnOrder(first, training, residues, order, true, prime, budget, result);</span>
+            }
+        }
+<span class="fc" id="L123">        return result;</span>
+    }
+
+    private static void learnOrder(int first, List&lt;BigInteger&gt; training, int[] residues, int order, boolean index,
+                                   int prime, GeneratorBudget budget, List&lt;SequenceGenerators.Law&gt; result) {
+<span class="fc" id="L128">        var monomials = monomials(order, index);</span>
+<span class="fc" id="L129">        int rows = training.size() - order;</span>
+<span class="fc" id="L130">        budget.buffer((long) rows * (2 * rows + 1));</span>
+<span class="fc" id="L131">        var pivots = new long[rows][];</span>
+<span class="fc" id="L132">        var basis = new ArrayList&lt;Monomial&gt;();</span>
+<span class="fc" id="L133">        var leading = new ArrayList&lt;Monomial&gt;();</span>
+<span class="fc bfc" id="L134" title="All 2 branches covered.">        for (int column = 0; column &lt; monomials.size(); column++) {</span>
+<span class="fc" id="L135">            var term = monomials.get(column);</span>
+<span class="fc" id="L136">            budget.spend(leading.size() + 1L);</span>
+<span class="fc bfc" id="L137" title="All 2 branches covered.">            if (leading.stream().anyMatch(m -&gt; m.divides(term))) continue;</span>
+<span class="fc" id="L138">            var vector = new long[2 * rows + 1];</span>
+<span class="fc bfc" id="L139" title="All 2 branches covered.">            for (int row = 0; row &lt; rows; row++)</span>
+<span class="fc" id="L140">                vector[row] = term.value((long) first + order + row, residues, order + row, prime, budget);</span>
+<span class="fc" id="L141">            vector[rows + basis.size()] = 1;</span>
+<span class="fc" id="L142">            int pivot = reduce(vector, pivots, rows, prime, budget);</span>
+<span class="fc bfc" id="L143" title="All 2 branches covered.">            if (pivot &gt;= 0) {</span>
+<span class="fc" id="L144">                pivots[pivot] = vector;</span>
+<span class="fc" id="L145">                basis.add(term);</span>
+            } else {
+<span class="fc" id="L147">                leading.add(term);</span>
+<span class="fc" id="L148">                var support = new ArrayList&lt;&gt;(basis);</span>
+<span class="fc" id="L149">                support.add(term);</span>
+<span class="fc" id="L150">                consider(support, vector, rows, prime, first, training, budget, result);</span>
+            }
+        }
+<span class="fc" id="L153">    }</span>
+
+    private static int reduce(long[] vector, long[][] pivots, int rows, int prime, GeneratorBudget budget) {
+<span class="fc bfc" id="L156" title="All 2 branches covered.">        for (int row = 0; row &lt; rows; row++) {</span>
+<span class="fc" id="L157">            budget.spend(1);</span>
+<span class="fc bfc" id="L158" title="All 2 branches covered.">            if (vector[row] == 0) continue;</span>
+<span class="fc bfc" id="L159" title="All 2 branches covered.">            if (pivots[row] == null) {</span>
+<span class="fc" id="L160">                long inverse = inverse(vector[row], prime, budget);</span>
+<span class="fc" id="L161">                budget.spend(vector.length - row);</span>
+<span class="fc bfc" id="L162" title="All 2 branches covered.">                for (int i = row; i &lt; vector.length; i++) vector[i] = vector[i] * inverse % prime;</span>
+<span class="fc" id="L163">                return row;</span>
+            }
+<span class="fc" id="L165">            var pivot = pivots[row];</span>
+<span class="fc" id="L166">            long scale = vector[row];</span>
+<span class="fc" id="L167">            vector[row] = 0;</span>
+<span class="fc" id="L168">            budget.spend(vector.length - row - 1L);</span>
+<span class="fc bfc" id="L169" title="All 2 branches covered.">            for (int i = row + 1; i &lt; vector.length; i++)</span>
+<span class="fc" id="L170">                vector[i] = (vector[i] + prime - scale * pivot[i] % prime) % prime;</span>
+        }
+<span class="fc" id="L172">        return -1;</span>
+    }
+
+    private static long inverse(long value, int prime, GeneratorBudget budget) {
+<span class="fc" id="L176">        long result = 1;</span>
+<span class="fc bfc" id="L177" title="All 2 branches covered.">        for (int exponent = prime - 2; exponent &gt; 0; exponent &gt;&gt;&gt;= 1) {</span>
+<span class="fc" id="L178">            budget.spend(2);</span>
+<span class="fc bfc" id="L179" title="All 2 branches covered.">            if ((exponent &amp; 1) != 0) result = result * value % prime;</span>
+<span class="fc" id="L180">            value = value * value % prime;</span>
+        }
+<span class="fc" id="L182">        return result;</span>
+    }
+
+    private static void consider(List&lt;Monomial&gt; monomials, long[] vector, int rows, int prime, int first,
+                                 List&lt;BigInteger&gt; training, GeneratorBudget budget, List&lt;SequenceGenerators.Law&gt; result) {
+<span class="fc" id="L187">        var terms = new ArrayList&lt;Monomial&gt;();</span>
+<span class="fc" id="L188">        var fractions = new ArrayList&lt;long[]&gt;();</span>
+<span class="fc" id="L189">        long denominator = 1;</span>
+<span class="fc bfc" id="L190" title="All 2 branches covered.">        for (int i = 0; i &lt; monomials.size(); i++) {</span>
+<span class="fc" id="L191">            budget.spend(1);</span>
+<span class="fc" id="L192">            long coefficient = vector[rows + i];</span>
+<span class="fc bfc" id="L193" title="All 2 branches covered.">            if (coefficient == 0) continue;</span>
+<span class="pc bpc" id="L194" title="1 of 4 branches missed.">            if (monomials.get(i).targetDegree() &gt; 2 || terms.size() == MAX_TERMS) return;</span>
+<span class="fc" id="L195">            var fraction = reconstruct(coefficient, prime, budget);</span>
+<span class="fc bfc" id="L196" title="All 2 branches covered.">            if (fraction == null) return;</span>
+<span class="fc" id="L197">            terms.add(monomials.get(i));</span>
+<span class="fc" id="L198">            fractions.add(fraction);</span>
+<span class="fc" id="L199">            budget.spend(3);</span>
+<span class="fc" id="L200">            denominator = denominator / BigInteger.valueOf(denominator).gcd(BigInteger.valueOf(fraction[1])).longValueExact() * fraction[1];</span>
+<span class="pc bpc" id="L201" title="1 of 2 branches missed.">            if (denominator &gt; 256) return;</span>
+        }
+<span class="fc bfc" id="L203" title="All 6 branches covered.">        if (terms.size() &lt; 2 || terms.stream().noneMatch(m -&gt; m.targetDegree() &gt; 0)) return;</span>
+<span class="fc" id="L204">        var coefficients = new ArrayList&lt;BigInteger&gt;();</span>
+<span class="fc bfc" id="L205" title="All 2 branches covered.">        for (var fraction : fractions) {</span>
+<span class="fc" id="L206">            long coefficient = fraction[0] * (denominator / fraction[1]);</span>
+<span class="pc bpc" id="L207" title="1 of 2 branches missed.">            if (Math.abs(coefficient) &gt; 256) return;</span>
+<span class="fc" id="L208">            coefficients.add(budget.check(BigInteger.valueOf(coefficient)));</span>
+<span class="fc" id="L209">        }</span>
+<span class="fc" id="L210">        var relation = new Relation(terms, coefficients);</span>
+<span class="fc" id="L211">        int order = relation.order();</span>
+<span class="pc bpc" id="L212" title="1 of 2 branches missed.">        if (order == 0) return;</span>
+<span class="fc bfc" id="L213" title="All 2 branches covered.">        for (int i = order; i &lt; training.size(); i++) {</span>
+<span class="fc" id="L214">            var predicted = relation.predict((long) first + i, training.subList(i - order, i), budget);</span>
+<span class="pc bpc" id="L215" title="1 of 4 branches missed.">            if (predicted.isEmpty() || !predicted.orElseThrow().equals(training.get(i))) return;</span>
+        }
+<span class="fc" id="L217">        var candidate = new Candidate(relation, (long) first + training.size(),</span>
+<span class="fc" id="L218">                List.copyOf(training.subList(training.size() - order, training.size())));</span>
+<span class="fc bfc" id="L219" title="All 2 branches covered.">        if (!result.contains(candidate)) result.add(candidate);</span>
+<span class="fc" id="L220">    }</span>
+
+    /** Unique rational reconstruction in the box |numerator|, denominator &lt;= 256; p &gt; 2*256^2. */
+    private static long[] reconstruct(long value, int prime, GeneratorBudget budget) {
+<span class="fc" id="L224">        long previous = prime;</span>
+<span class="fc" id="L225">        long remainder = value;</span>
+<span class="fc" id="L226">        long oldDenominator = 0;</span>
+<span class="fc" id="L227">        long denominator = 1;</span>
+<span class="fc bfc" id="L228" title="All 2 branches covered.">        while (remainder &gt; 256) {</span>
+<span class="fc" id="L229">            budget.spend(1);</span>
+<span class="fc" id="L230">            long quotient = previous / remainder;</span>
+<span class="fc" id="L231">            long next = previous - quotient * remainder;</span>
+<span class="fc" id="L232">            previous = remainder;</span>
+<span class="fc" id="L233">            remainder = next;</span>
+<span class="fc" id="L234">            long nextDenominator = oldDenominator - quotient * denominator;</span>
+<span class="fc" id="L235">            oldDenominator = denominator;</span>
+<span class="fc" id="L236">            denominator = nextDenominator;</span>
+<span class="fc" id="L237">        }</span>
+<span class="pc bpc" id="L238" title="2 of 6 branches missed.">        if (remainder == 0 || denominator == 0 || Math.abs(denominator) &gt; 256) return null;</span>
+<span class="fc bfc" id="L239" title="All 2 branches covered.">        if (denominator &lt; 0) { remainder = -remainder; denominator = -denominator; }</span>
+<span class="fc" id="L240">        return new long[]{remainder, denominator};</span>
+    }
+
+    private static List&lt;Monomial&gt; monomials(int order, boolean index) {
+<span class="fc" id="L244">        var variables = new ArrayList&lt;Integer&gt;();</span>
+<span class="fc bfc" id="L245" title="All 2 branches covered.">        if (index) variables.add(-1);</span>
+<span class="fc bfc" id="L246" title="All 2 branches covered.">        for (int lag = order; lag &gt; 0; lag--) variables.add(lag);</span>
+<span class="fc" id="L247">        variables.add(0);</span>
+<span class="fc" id="L248">        var result = new ArrayList&lt;Monomial&gt;();</span>
+<span class="fc bfc" id="L249" title="All 2 branches covered.">        for (int degree = 0; degree &lt;= MAX_DEGREE; degree++)</span>
+<span class="fc" id="L250">            appendMonomials(variables, 0, degree, new ArrayList&lt;&gt;(), result);</span>
+<span class="fc" id="L251">        return result;</span>
+    }
+
+    private static void appendMonomials(List&lt;Integer&gt; variables, int from, int remaining,
+                                        List&lt;Integer&gt; factors, List&lt;Monomial&gt; result) {
+<span class="fc bfc" id="L256" title="All 2 branches covered.">        if (remaining == 0) {</span>
+<span class="fc" id="L257">            result.add(new Monomial(factors.stream().sorted().toList()));</span>
+<span class="fc" id="L258">            return;</span>
+        }
+<span class="fc bfc" id="L260" title="All 2 branches covered.">        for (int i = from; i &lt; variables.size(); i++) {</span>
+<span class="fc" id="L261">            factors.add(variables.get(i));</span>
+<span class="fc" id="L262">            appendMonomials(variables, i, remaining - 1, factors, result);</span>
+<span class="fc" id="L263">            factors.removeLast();</span>
+        }
+<span class="fc" id="L265">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
