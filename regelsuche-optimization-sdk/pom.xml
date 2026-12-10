@@ -21,6 +21,7 @@
           <compileSourceRoots><compileSourceRoot>${project.build.sourceDirectory}</compileSourceRoot></compileSourceRoots>
           <outputDirectory>${project.build.directory}/strict-classes</outputDirectory>
           <testIncludes>
+            <testInclude>**/ScratchReuseSdk.java</testInclude>
             <testInclude>**/power/*.java</testInclude>
             <testInclude>**/RationalDenominatorSdk.java</testInclude>
             <testInclude>**/TableXorReductionSdk.java</testInclude>
@@ -54,6 +55,7 @@
         <configuration>
           <outputDirectory>${project.build.directory}/strict-test-classes</outputDirectory>
           <testIncludes>
+            <testInclude>**/ScratchReuseSdkTest.java</testInclude>
             <testInclude>**/power/*Test.java</testInclude>
             <testInclude>**/RationalDenominatorSdkTest.java</testInclude>
             <testInclude>**/TableXorPackingSdkTest.java</testInclude>
