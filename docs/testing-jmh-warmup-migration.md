@@ -64,3 +64,19 @@ be run separately with `python3 -B scripts/test-jmh-more-warmup-policy.py`.
 That comparison is not part of the Maven lifecycle or the delegated Gradle task.
 The remaining JMH study harnesses and other host-dependent checks retain their
 existing authority and require separate migration evidence.
+
+## Local qualification on 2026-12-10
+
+The delegated suite and the existing V3 decision/history suites passed **30/30**
+Maven tests, with no skipped cases. The unchanged historical Python comparison
+passed **14/14**. The same thirty Java tests also passed offline from an isolated
+source subset containing no `.git` metadata or `scripts` directory. This is a
+qualification of the affected module; complete repository CI remains separate.
+
+Strict Java 25 compilation (`-Xlint:all -Werror`) exposed two pre-existing
+production warnings in the history renderer. A separate commit supplies the
+exception's `serialVersionUID` and uses the supported `JsonMapper` builder with
+the same sorting options. All **32 production and 32 test sources** then compiled
+strictly. The historical JSON, Markdown and **29 SVG charts** were generated
+before and after that change and all **31 files** compared byte for byte.
+No warning suppression or threshold change was introduced.
