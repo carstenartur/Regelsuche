@@ -152,7 +152,7 @@ public final class PolynomialSequenceRelations {
         }
     }
 
-    private static int reduce(long[] vector, long[][] pivots, int rows, int prime, GeneratorBudget budget) {
+    static int reduce(long[] vector, long[][] pivots, int rows, int prime, GeneratorBudget budget) {
         for (int row = 0; row < rows; row++) {
             budget.spend(1);
             if (vector[row] == 0) continue;
@@ -220,7 +220,7 @@ public final class PolynomialSequenceRelations {
     }
 
     /** Unique rational reconstruction in the box |numerator|, denominator <= 256; p > 2*256^2. */
-    private static long[] reconstruct(long value, int prime, GeneratorBudget budget) {
+    static long[] reconstruct(long value, int prime, GeneratorBudget budget) {
         long previous = prime;
         long remainder = value;
         long oldDenominator = 0;
