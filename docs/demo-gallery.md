@@ -183,7 +183,7 @@ Laufzeit brauchen eine eigene Bilanz.
 [Ansicht bei 390 Pixel Breite](assets/screenshots/learned-rule-comparison-mobile.png) ·
 [Aufnahmedaten für Desktop](assets/screenshots/learned-rule-comparison.json) und
 [schmale Ansicht](assets/screenshots/learned-rule-comparison-mobile.json) ·
-[Aufgabe und Suchaufwand als SVG](generated/autonomous-discovery-walkthrough-shared-core-v3/representative-search.svg) ·
+[Aufgabe und Suchaufwand als SVG](generated/autonomous-discovery-walkthrough-exact-state-v4/representative-search.svg) ·
 [Vollständiger Walkthrough und Reproduktion](autonomous-discovery-walkthrough.md)
 
 ## Forschungsbefunde zur logischen Arbeit
@@ -222,7 +222,7 @@ Der aktuelle qualifizierte Walkthrough dokumentiert den Aufbau des
 Kandidaten, seine Prüfung und die paarweise Auswertung auf zurückgehaltenen
 Aufgaben. Seine Ergebnisübersicht führt die Anspruchsgrenze
 `NO EXTERNAL NOVELTY CLAIM`.
-[Ablauf](generated/autonomous-discovery-walkthrough-shared-core-v3/sequence.svg) ·
-[Kandidatenherkunft](generated/autonomous-discovery-walkthrough-shared-core-v3/candidate-lineage.svg) ·
-[Gepaarter Nutzenvergleich](generated/autonomous-discovery-walkthrough-shared-core-v3/paired-utility.svg) ·
+[Ablauf](generated/autonomous-discovery-walkthrough-exact-state-v4/sequence.svg) ·
+[Kandidatenherkunft](generated/autonomous-discovery-walkthrough-exact-state-v4/candidate-lineage.svg) ·
+[Gepaarter Nutzenvergleich](generated/autonomous-discovery-walkthrough-exact-state-v4/paired-utility.svg) ·
 [Schema der Ergebniskarte](schemas/regelsuche-autonomous-discovery-result-card-v1.schema.json)

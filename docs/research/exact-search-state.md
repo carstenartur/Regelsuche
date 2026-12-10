@@ -123,3 +123,25 @@ mvn -Ppublic-lifecycle-comparisons -pl regelsuche-autopilot -am test \
   -Dtest=PublicFamilyTransferComparisonTest,MiningFanInComparisonTest,StageAllocationComparisonTest,AutonomousProductionGenerationRunnerTest \
   -Dsurefire.failIfNoSpecifiedTests=false
 ```
+
+
+Die eingefrorene Track-F-Qualifikation wählt ebenfalls ausdrücklich ihre
+historische Anwendungsidentität. Der öffentliche Qualifikationsaufruf und
+`ReleaseReadinessRunner` verwenden weiterhin den aktuellen Suchstandard.
+Ein direkter Vergleich aller zwölf Basissuchen und ein eigener historischer
+Aufruf sichern diese Trennung. Die aktuelle [Walkthrough-Galerie v4](../autonomous-discovery-walkthrough.md#versioned-gallery-references)
+wurde aus dem unveränderten öffentlichen Quellstand `eae0ce5b` in zwei neuen
+JVMs erzeugt; alle 54 Ausgabedateien stimmen bytegenau überein. Frühere
+Galerien und die eingefrorenen Track-F-Dateien behalten ihre Originalbytes.
+
+Nach dieser Trennung bestehen sämtliche 186 gemeldeten Release-Tests:
+180 erfolgreich, sechs bestehende bedingte Auslassungen, keine Fehler.
+Alle drei geänderten Produktionsklassen und alle drei geänderten Tests,
+einschließlich des Docker-Vergleichstests, kompilieren mit
+`-Xlint:all -Werror`. Der Docker-Aufruf verwendet die nicht veraltete
+Build-Command-Erweiterung mit demselben Dockerfile-Pfad und Baukontext.
+Ein weiterer frischer JVM-Lauf nach der API-Trennung reproduziert alle
+54 Dateien des sauberen Ausgangslaufs bytegleich. Der historische Track-F-
+Vergleich und alle 14 bisherigen Galerie- und Referenzdateien behalten ihre
+ursprünglichen Bytes. Die vollständige Container-Reproduktion bleibt eine
+zusätzliche erforderliche CI-Prüfung.
