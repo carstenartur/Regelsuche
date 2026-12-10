@@ -77,10 +77,19 @@ public final class JointComputationPlan {
     public SearchExpression searchExpression() {
         return searchExpression(resolveOutputs());
     }
+    /** Shares caller work/deadline checks across resolution and construction of the frontier envelope. */
+    public SearchExpression searchExpression(java.util.function.LongConsumer charge) {
+        Objects.requireNonNull(charge);
+        return searchExpression(resolveOutputs(charge), charge);
+    }
     /** Internal reuse of this plan's already resolved immutable outputs. */
     SearchExpression searchExpression(Resolution resolved) {
+        return searchExpression(resolved, ignored -> { });
+    }
+    private SearchExpression searchExpression(Resolution resolved, java.util.function.LongConsumer charge) {
         if ((long) resolved.expandedNodes() + 2L * outputs.size() + 1 > MAX_NODES || resolved.height() + 2 > MAX_DEPTH)
             throw new IllegalArgumentException("expanded frontier AST exceeds transport bound");
+        charge.accept(2L * outputs.size() + 1);
         var expressions = resolved.expressions();
         var bindings = new ArrayList<Expr>();
         for (int i = 0; i < outputs.size(); i++) bindings.add(new FunctionExpr(OUTPUT,
