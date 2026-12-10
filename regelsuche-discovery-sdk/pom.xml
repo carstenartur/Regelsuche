@@ -39,6 +39,20 @@
       </configuration>
     </execution>
     <execution>
+      <id>exact-sequence-strict-main</id><phase>process-classes</phase>
+      <goals><goal>testCompile</goal></goals>
+      <configuration>
+        <skip>false</skip>
+        <compileSourceRoots><compileSourceRoot>${project.build.sourceDirectory}</compileSourceRoot></compileSourceRoots>
+        <outputDirectory>${project.build.directory}/exact-sequence-strict-classes</outputDirectory>
+        <testIncludes>
+          <testInclude>**/ExactSequenceDiscovery.java</testInclude>
+          <testInclude>**/RegelsucheDiscovery.java</testInclude>
+        </testIncludes>
+        <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs>
+        <failOnWarning>true</failOnWarning>
+      </configuration>
+    </execution><execution>
       <id>scientific-discovery-strict-main</id><phase>process-classes</phase>
       <goals><goal>testCompile</goal></goals>
       <configuration>
@@ -56,6 +70,7 @@
         <testIncludes>
           <testInclude>**/ProgramPlan*Test.java</testInclude>
           <testInclude>**/PolynomialSequencePortfolioTest.java</testInclude>
+          <testInclude>**/ExactSequenceDiscoveryTest.java</testInclude>
           <testInclude>**/SequencePortfolioTest.java</testInclude>
           <testInclude>**/AdaptiveErbenchStudy*.java</testInclude>
           <testInclude>**/AdaptiveEquationDiscoveryTest.java</testInclude>

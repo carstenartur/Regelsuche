@@ -1,0 +1,27 @@
+{
+  "schema": "regelsuche.accepted-context-candidate-qualification/v1",
+  "candidate_pr": 1630,
+  "extracted_tree": "4e0f0aef95bd77aea0cd31fd1ac3619bceb0bfb6",
+  "source_archive": "complete clean git archive; no filtering or build outputs",
+  "native_extractor_release": "v0.1.10",
+  "native_extractor_source_commit": "b409bed957c31d63ce7b6ef37205890f0f0ebd9a",
+  "native_verify_exit": 0,
+  "repository_hotspot_gate_exit": 0,
+  "thresholds_selectors_weights_changed": false,
+  "policy_sha256": {
+    "config/quality/complexity-hotspots.json": "67cfc003891fcb8765a0d9999ce68fe4d65f357d189af21d099d6e3dbb3b50d4",
+    "ai-knowledge-verification/build.gradle": "d98aab126212c0a594a46faf9b94fc01b3adcbb98c491d6b2aeb5549792b891b",
+    "gradle/ai-knowledge-verification.gradle": "dc0d8833e2fbb0cf045326b4a6924abc0717dfa21247b6a026d4ad5915176368",
+    "gradle.properties": "2d0c622ff20ce78d0432c004df2dba7af170bdb50f5ce68faffdc5bcd1f1b285",
+    "settings.gradle": "4f0aede6b6e36d32fa8fc84f301bed1d98fe0d295d2775d0d1aa32a6a34265af",
+    "ai-knowledge/capabilities.seed.yaml": "16d64630109485ca14a5c1566d64084f3b932d7edf52bf70facd4274de0b8d0b",
+    "ai-knowledge/claims.seed.yaml": "013935ebad67ff3868602be8c68b73dba723610ad5ba728113f87e114f3dc108"
+  },
+  "report_sha256": {
+    "accepted-reference-metrics-snapshot.json": "1f335dec1e7517536056b43ae42cb442e881f3469314f6e97de27bb4723ec367",
+    "accepted-reference-complexity.json": "c4b7e5adac293458372f62ea9f20d528e3ea70fa5de36503ed3a570ce6ac39d9",
+    "accepted-reference-check.json": "2af56d28c95ee36d0984169505e3e98bdb76e50618b7776c01ef57c8c5d33988",
+    "accepted-reference-trend.json": "1f631765a57233ac397847b077dbedfc44c3418a70dba6dcd0cd483548b851a7"
+  },
+  "claim_boundary": "This exact pre-evidence Git tree passed extraction. The final tree is extracted again after attaching these reports; hosted complete CI remains separately required."
+}
