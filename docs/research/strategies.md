@@ -18,9 +18,21 @@ Versuchslinks auffindbar. Die [Pflegeanleitung](../documentation-conventions.md#
 erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
 Die [Bouncy-Castle-Gesamtübersicht vom 10. Dezember 2026](bouncy-castle-generic-implementation.md)
-verbindet die neuen generischen Kern-/SDK-Pläne mit ihren Java-Quelladaptern,
-vollständigen Consumer-Messungen und den abgelehnten Kandidaten. Sie trennt
-umgesetzte Fähigkeiten, bedingte Freigaben und verbleibende Quellbeweise.
+verbindet die neuen generischen Kern-/SDK-Pläne und registrierten Zugänge mit
+ihren Java-Quelladaptern, vollständigen Consumer-Messungen und den abgelehnten
+Kandidaten. Sie trennt umgesetzte Fähigkeiten, bedingte Freigaben, den älteren
+BC-/Hash-gebundenen Nennerpfad und verbleibende Barrett-/Montgomery-Quellbeweise.
+
+## Allgemeine Discovery für geordnete Programmpläne
+
+- **Hypothese.** Geprüfte Potenz-, Scalar-, Scratch-, Effekt- und Bytefolgenkerne können über denselben registrierten Discovery-Zugang allgemeine Originalprogramme verbessern, ohne offene Aufruferpflichten als erfüllt zu behandeln.
+- **Umsetzungsstand.** `program-plan@v1` erzeugt Zielpläne aus typisierten Originalregionen, prüft sie unabhängig und vergleicht ihre Strukturkosten mit dem Original. Der bestehende Katalog, Runner, CLI-Aufruf und die Web-Domain-Workbench mit ausdrücklicher Host-Allowlist werden verwendet. Die sechste Familie entdeckt rationale Nenner aus ursprünglichen Mehrfachausgaben. `OPEN` bleibt `INCONCLUSIVE`; ausdrückliche Annahmen bleiben `CALLER_CONTRACT`, ohne Java-Apply-Berechtigung.
+- **Befund.** Die [unabhängigen Programmfamilien](program-plan-discovery.md) prüfen geordnete Zustandsmaschinen, Statistik-Folds, Codec-Puffer, Parser-Effekte und Serialisierung. Veränderte Effekte, Alias-Konflikte, Snapshot-Versionen, Reset-Mengen und Chunk-Verträge werden verworfen. Die Kosten sind Strukturmaße, keine Laufzeitmessungen.
+- **Folgerung.** Die bisherigen Kerne sind damit über einen allgemeinen Programmplan-Zugang auffindbar. Java-Quellprojektion, konkrete Ownership-Belege und gemessene Backend-Auswahl bleiben getrennte Aufgaben; die untypisierte algebraische Domain erhält keine impliziten Speicherverträge.
+
+- [`ProgramPlanPlanner.java`](../../regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/ProgramPlanPlanner.java#L17) <!-- strategy-code: regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/ProgramPlanPlanner.java | public final class ProgramPlanPlanner { -->
+- [`ProgramPlanDomainProvider.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/ProgramPlanDomainProvider.java#L11) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/ProgramPlanDomainProvider.java | public final class ProgramPlanDomainProvider implements DiscoveryDomainProvider { -->
+- [`ProgramPlanDiscoveryTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ProgramPlanDiscoveryTest.java#L24) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ProgramPlanDiscoveryTest.java | class ProgramPlanDiscoveryTest { -->
 
 ## Regularisierte Gleichungen für kleine Stichproben
 
@@ -518,6 +530,16 @@ Code und Tests
 - **Umsetzungsstand.** `searchBest` vergleicht den binären Referenzplan und Fensterbreiten bis sechs innerhalb eines gemeinsamen Arbeits-, Zustands- und Zeitbudgets. Jeder Kandidat durchläuft den unabhängigen Exponentenprüfer. Der dünne SDK-Einstieg übernimmt denselben Vertrag. [Kostenmodell und API](fixed-power-portfolio.md)
 - **Befund.** Ausführbare Kontrollen vergleichen Restklassen modulo 35 einschließlich Nicht-Einheiten, nichtkommutative Matrixmultiplikation und String-Konkatenation mit unabhängigen Referenzen. Operations- und Zellzahlen stimmen mit dem separaten Compiler überein. Das Modell kann je nach Gewichten den Fensterplan oder die binäre Referenz bevorzugen; ein Gleichstand behält die Referenz. Budgetabbrüche liefern ausschließlich zuvor vollständig geprüfte Kandidaten.
 - **Folgerung.** Die wiederverwendbare Auswahl benötigt ein nachgewiesenes Monoid und geeignete Backendgewichte. Ein niedrigerer Modellwert ist keine Laufzeitmessung. Die historischen Bouncy-Castle-Werte oben bleiben an den dort geprüften Quellstand gebunden.
+
+Der [gewöhnliche Computation-Einstieg](computation-fixed-powers.md) gewinnt diese
+Ketten jetzt aus vorhandenen reinen modularen Multiplikationsausdrücken. Der
+unabhängige Normalformprüfer bleibt die Aufnahmeprüfung. Kontrollen über den
+regulären Einstieg prüfen mehrere Ausgaben, Nicht-Einheiten modulo 35, 0/1,
+veränderte Ziele und Belege, Originalbeibehaltung, Budget und Abbruch. Größere
+opake `BigInteger.modPow` werden daraus nicht automatisch expandiert; für sie
+ist keine Laufzeitverbesserung belegt.
+
+- [`FixedPowerComputationTest.java`](../../regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/FixedPowerComputationTest.java#L14) <!-- strategy-code: regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/FixedPowerComputationTest.java | class FixedPowerComputationTest { -->
 
 - [`FixedPowerPortfolio.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/power/FixedPowerPortfolio.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/power/FixedPowerPortfolio.java | final class FixedPowerPortfolio { -->
 - [`FixedPowerPortfolioTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/power/FixedPowerPortfolioTest.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/power/FixedPowerPortfolioTest.java | class FixedPowerPortfolioTest { -->
@@ -1150,6 +1172,17 @@ Eine optionale Sitzung kann primitive Pfade bei bijektiver Variablenumbenennung 
 - [`BinaryFieldArithmetic.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/BinaryFieldArithmetic.java#L18) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/BinaryFieldArithmetic.java | public final class BinaryFieldArithmetic { -->
 - [`BinaryFieldArithmeticTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/iteration/BinaryFieldArithmeticTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/iteration/BinaryFieldArithmeticTest.java | class BinaryFieldArithmeticTest { -->
 
+### Typisierte Feldoperationen im gewöhnlichen Computation-Einstieg
+
+- **Hypothese.** Explizite Körperidentität erlaubt, dieselben geprüften Potenz- und Packkerne innerhalb der allgemeinen reinen Plansuche auszuwählen, ohne Java-Ganzzahlen implizit als Feldelemente umzudeuten.
+- **Umsetzungsstand.** Der normale `ComputationOptimizer` gewinnt Alternativen über `JavaCandidateGenerator`, `FixedPowerOptimizer` und `BinaryFieldPacking`. `JointPlanSearch` behält das Original; der unabhängige `SemanticChecker` prüft die tatsächlichen Ausdrücke einschließlich Polynom, Darstellung, Quadratspalten und Laneprojektionen. [Vertrag und Reproduktion](computation-binary-fields.md)
+- **Befund.** Tests über `optimize`, `verify` und `reverify` vergleichen fünf Körper, mehrere Ausgaben, signed und hochbitige Eingaben, null, Exponenten 0/1 und Packung mit Rest gegen separate Polynomorakel. Mutierte Feldmetadaten, Projektionen und Belege sowie veränderliche Zahlenunterklassen werden verworfen. Modellkosten, Originalwahl, gemeinsame Arbeitsgrenzen und Abbruch bleiben überprüft.
+- **Folgerung.** Reine typisierte Feldwerte können ohne Bouncy-Castle-Adapter optimiert werden. Die explizite Darstellung und totale `inverseOrZero`-Semantik sind Teil des Belegs; eine kleinere Backendkostensumme ersetzt weder Quellbedingungen noch Laufzeitmessungen.
+
+- [`BinaryFieldExpressions.java`](../../regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/BinaryFieldExpressions.java#L12) <!-- strategy-code: regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/BinaryFieldExpressions.java | public final class BinaryFieldExpressions { -->
+- [`BinaryFieldComputationTest.java`](../../regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/BinaryFieldComputationTest.java#L18) <!-- strategy-code: regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/BinaryFieldComputationTest.java | class BinaryFieldComputationTest { -->
+- [`BinaryFieldPackingComputationTest.java`](../../regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/BinaryFieldPackingComputationTest.java#L15) <!-- strategy-code: regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/BinaryFieldPackingComputationTest.java | class BinaryFieldPackingComputationTest { -->
+
 ### Berechnete Produkte in bis zu acht Byte-Lanes
 
 - **Hypothese.** Ein gemeinsamer Skalar kann acht unabhängige Feldelemente in einem `long` multiplizieren, wenn die Auswahlmasken und alle Zwischenwerte laneübergreifende Überträge ausschließen.
@@ -1265,6 +1298,16 @@ Für affine Eingabe-, Ausgabe- und Reduktionsbereiche erzeugt das SDK auch Maxim
 - [`RationalDenominatorSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/polynomial/RationalDenominatorSearchTest.java#L20) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/polynomial/RationalDenominatorSearchTest.java | class RationalDenominatorSearchTest { -->
 - [`RationalDenominatorBudgetTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/polynomial/RationalDenominatorBudgetTest.java#L21) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/polynomial/RationalDenominatorBudgetTest.java | class RationalDenominatorBudgetTest { -->
 - [`RationalDenominatorScalarSafetyTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/polynomial/RationalDenominatorScalarSafetyTest.java#L18) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/polynomial/RationalDenominatorScalarSafetyTest.java | class RationalDenominatorScalarSafetyTest { -->
+
+### Automatische rationale Mehrfachausgaben im registrierten Discovery-Zugang
+
+- **Hypothese.** Der vorhandene Nennerkern kann aus mehreren ursprünglichen rationalen Ausgaben automatisch ein geeignetes Nennerpaar auswählen, ohne gelieferte Zielpläne oder Bibliotheksnamen.
+- **Umsetzungsstand.** `RationalOutputs` erweitert die bestehende `program-plan@v1`-Domain. Der Provider zählt Originalpaare auf, verwendet `search` beziehungsweise `inferAndSearch`, prüft mit `verify` erneut und vergleicht vollständige Horner-/Inverse-/Produktkosten. Zähler und übrige Ausgaben bleiben erhalten. Einheiten- und gegebenenfalls Laufzeitmodulusbedingungen bleiben explizite Aufruferpflichten.
+- **Befund.** Sieben neue registrierte Tests prüfen umgeordnete Sensorquotienten, mehrere konkurrierende Paare und quadratische rationale Funktionen über Prim- und Kompositmoduli mit unabhängigen Punktorakeln. Veränderte Ausgabezuordnungen, Schritte, Kosten und Moduli, Nicht-Einheiten, offene Bedingungen sowie Budget und Unterbrechung werden zurückgewiesen. Der fokussierte Gate mit den zehn bisherigen Programm-/CLI-Kontrollen besteht mit 17 Tests. [Modell, Kosten und Grenzen](rational-program-discovery.md)
+- **Folgerung.** Die zuvor nur über die Spezial-API erreichbare Nennerfamilie ist nun aus typisierten Originalpolynomen im allgemeinen Discovery auffindbar. Die Auswahl betrifft ein geprüftes Paar pro Region; Java-Quellfreigabe und gemessene Backendvorteile folgen daraus nicht.
+
+- [`RationalProgramPlans.java`](../../regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/RationalProgramPlans.java#L14) <!-- strategy-code: regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/RationalProgramPlans.java | final class RationalProgramPlans { -->
+- [`RationalProgramDiscoveryTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/RationalProgramDiscoveryTest.java#L19) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/RationalProgramDiscoveryTest.java | class RationalProgramDiscoveryTest { -->
 
 ## Vorgegebener Zustand als Kontrolle für eingesparte Suche
 

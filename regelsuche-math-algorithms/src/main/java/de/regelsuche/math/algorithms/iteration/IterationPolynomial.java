@@ -35,6 +35,17 @@ public final class IterationPolynomial {
 
         public long used() { return used; }
 
+        /** Nested kernels must return their completed debit before the parent observes a stop. */
+        public boolean stopped() {
+            return cancellation.getAsBoolean() || Thread.currentThread().isInterrupted() || System.nanoTime() - start >= timeout;
+        }
+
+        public void chargeCompleted(long amount) {
+            if (amount < 0) throw new IllegalArgumentException("NEGATIVE_COMPLETED_WORK");
+            used = amount > Long.MAX_VALUE - used ? Long.MAX_VALUE : used + amount;
+            charge(0);
+        }
+
         public void charge(long amount) {
             if (cancellation.getAsBoolean() || Thread.currentThread().isInterrupted()) throw new Unavailable("CANCELLED");
             if (amount < 0 || amount > limits.maximumWork() - used || System.nanoTime() - start >= timeout)
