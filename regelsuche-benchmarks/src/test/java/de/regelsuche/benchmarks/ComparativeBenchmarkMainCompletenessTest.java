@@ -77,6 +77,39 @@ class ComparativeBenchmarkMainCompletenessTest {
         assertTrue(error.getMessage().contains("cases=0"));
     }
 
+    @Test
+    void trackClaimMustBindAllResultsIncludingNegativeOnes() {
+        Report baseline = baselineReport();
+        Result positive = baseline.results().getFirst();
+        Case secondCase = benchmarkCase("second-search-case", Track.TARGET_DIRECTED_SEARCH);
+        Result negative = Result.create(
+            baseline.configurations().getFirst(), secondCase,
+            Disposition.EXECUTED, ObservedVerdict.UNKNOWN,
+            positive.resources(),
+            new EvidenceMetrics("NOT_REACHED", "NOT_REQUESTED", "NOT_REQUESTED", "", List.of()),
+            Map.of("targetReached", 0L), List.of());
+        List<Result> results = appended(baseline.results(), negative);
+        List<Case> cases = appended(baseline.cases(), secondCase);
+        CapabilityClaim complete = CapabilityClaim.create(
+            "complete-claim", Track.TARGET_DIRECTED_SEARCH, ClaimStatus.NEGATIVE,
+            "Not every target was reached.",
+            List.of(positive.contentHash(), negative.contentHash()), List.of("TEST_ONLY"));
+        ComparativeBenchmarkMain.verify(Report.create(baseline.suiteId(),
+            baseline.parityManifests(), baseline.configurations(), cases, results,
+            List.of(complete), baseline.coverageGaps()));
+
+        for (Result omittedOther : results) {
+            CapabilityClaim partial = CapabilityClaim.create(
+                "partial-claim", Track.TARGET_DIRECTED_SEARCH, ClaimStatus.NEGATIVE,
+                complete.statement(), List.of(omittedOther.contentHash()), List.of("TEST_ONLY"));
+            Report incomplete = Report.create(baseline.suiteId(), baseline.parityManifests(),
+                baseline.configurations(), cases, results, List.of(partial), baseline.coverageGaps());
+            IllegalStateException error = assertThrows(IllegalStateException.class,
+                () -> ComparativeBenchmarkMain.verify(incomplete));
+            assertTrue(error.getMessage().contains("does not bind every track result"));
+        }
+    }
+
     private static Report baselineReport() {
         InformationParityManifest manifest = manifest(
             "baseline-search/v1",

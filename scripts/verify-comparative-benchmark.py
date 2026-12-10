@@ -232,6 +232,7 @@ def validate(root: Path) -> None:
             f"{track} backend set drift: {sorted(actual)}",
         )
 
+    result_pairs = set()
     for result in report["results"]:
         configuration_hash = result.get("configurationHash")
         case_hash = result.get("caseHash")
@@ -248,6 +249,9 @@ def validate(root: Path) -> None:
             == benchmark_case.get("track"),
             "result/configuration/case track mismatch",
         )
+        pair = (configuration_hash, case_hash)
+        require(pair not in result_pairs, "duplicate configuration/case result")
+        result_pairs.add(pair)
         resources = result.get("resources", {})
         require(
             resources.get("configuredWork")
@@ -303,6 +307,13 @@ def validate(root: Path) -> None:
                 for value in evidence_hashes
             ),
             "claim references cross-track evidence",
+        )
+        require(
+            set(evidence_hashes) == {
+                result["contentHash"] for result in report["results"]
+                if result.get("track") == claim.get("track")
+            },
+            "claim does not bind every track result",
         )
 
     actual_gaps = {
