@@ -116,7 +116,7 @@ class MavenFastPreflightWorkflowContractTest {
         var lookup = submissionStep(job, "maven-submission-cache");
         var validate = submissionStep(job, "maven-submission-validate");
         var stage = submissionStep(job, "maven-submission-stage");
-        var save = submissionStep(job, "actions/cache/save@");
+        var save = submissionStep(job, "maven-submission-save");
         var restore = submissionStep(job, "maven-submission-restore");
         assertEquals(lookup, steps.get(1), "capture the key directly after the clean checkout");
         assertEquals("${{ " + QUALIFY_CACHE + " }}", lookup.path("if").asText());
@@ -130,13 +130,34 @@ class MavenFastPreflightWorkflowContractTest {
         assertEquals(List.of(
             "set -euo pipefail",
             "work=$(mktemp -d \"$RUNNER_TEMP/managed-maven-submission.XXXXXXXX\")",
-            "java maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java \"$HOME/.m2/repository\" \"$work/repository\"",
-            "maven_args=(--batch-mode --no-transfer-progress --global-settings .mvn/managed-submission-settings.xml --settings .mvn/managed-submission-settings.xml \"-Dmaven.repo.local=$work/repository\")",
+            "seed=\"$HOME/.m2/managed-reader-seed-3.9.15-v1\"",
+            "java maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java \"$seed/repository\" \"$work/repository\"",
+            "reader_maven=$(command -v mvn)",
+            "\"$reader_maven\" -v > \"$work/installed-maven-version.log\"",
+            "cat \"$work/installed-maven-version.log\"",
+            "if ! grep -Eq 'Apache Maven 3\\.9\\.15([[:space:]]|$)' \"$work/installed-maven-version.log\"; then",
+            "  archive=\"$work/apache-maven-3.9.15-bin.tar.gz\"",
+            "  if [[ -f \"$seed/apache-maven-3.9.15-bin.tar.gz\" ]]; then",
+            "    cp \"$seed/apache-maven-3.9.15-bin.tar.gz\" \"$archive\"",
+            "  else",
+            "    curl --fail --silent --show-error --location --proto =https --proto-redir =https --retry 3 --retry-max-time 90 --max-time 60 --output \"$archive\" https://archive.apache.org/dist/maven/maven-3/3.9.15/binaries/apache-maven-3.9.15-bin.tar.gz",
+            "  fi",
+            "  printf '%s  %s\\n' '33d81e0ec785f0207e3e5e3ffb61863e1dca5784c15ac3fb5ff105f69cffbea484eb8d473ea60467a63f7b0570eef8622f2fed8eee96acbe668aa313391cddb3' \"$archive\" | sha512sum --check --strict",
+            "  tar -xzf \"$archive\" -C \"$work\"",
+            "  reader_maven=\"$work/apache-maven-3.9.15/bin/mvn\"",
+            "fi",
+            "\"$reader_maven\" -v | tee \"$work/reader-version.log\"",
+            "grep -Eq 'Apache Maven 3\\.9\\.15([[:space:]]|$)' \"$work/reader-version.log\"",
+            "maven_args=(--batch-mode --no-transfer-progress --strict-checksums --global-settings .mvn/managed-submission-settings.xml --settings .mvn/managed-submission-settings.xml \"-Dmaven.repo.local=$work/repository\")",
             "graph_args=(com.github.ferstl:depgraph-maven-plugin:4.0.3:graph -DgraphFormat=json -DoutputFileName=maven-dependency-submission-action-depgraph.json)",
-            "mvn \"${maven_args[@]}\" validate",
-            "mvn \"${maven_args[@]}\" \"${graph_args[@]}\"",
-            "mvn \"${maven_args[@]}\" --offline validate",
-            "mvn \"${maven_args[@]}\" --offline \"${graph_args[@]}\"",
+            "\"$reader_maven\" \"${maven_args[@]}\" validate 2>&1 | tee \"$work/online-validate.log\"",
+            "\"$reader_maven\" \"${maven_args[@]}\" \"${graph_args[@]}\" 2>&1 | tee \"$work/online-graph.log\"",
+            "\"$reader_maven\" \"${maven_args[@]}\" --offline validate 2>&1 | tee \"$work/offline-validate.log\"",
+            "\"$reader_maven\" \"${maven_args[@]}\" --offline \"${graph_args[@]}\" 2>&1 | tee \"$work/offline-graph.log\"",
+            "if grep -Fq 'unavailable in current build context' \"$work/online-validate.log\" \"$work/online-graph.log\" \"$work/offline-validate.log\" \"$work/offline-graph.log\"; then",
+            "  echo 'Managed reader cache still contains unavailable repository origins' >&2",
+            "  exit 1",
+            "fi",
             "printf 'root=%s\\n' \"$work\" >> \"$GITHUB_OUTPUT\""), validate.path("run").asText().stripTrailing().lines().toList());
         assertFalse(validate.path("continue-on-error").asBoolean());
         assertEquals("${{ " + MAIN_PUSH + " && steps.maven-submission-validate.outcome == 'success' }}",
@@ -172,6 +193,60 @@ class MavenFastPreflightWorkflowContractTest {
         assertTrue(ordered.indexOf(validate) < ordered.indexOf(stage));
         assertTrue(ordered.indexOf(stage) < ordered.indexOf(save));
         assertTrue(ordered.indexOf(save) < ordered.indexOf(restore));
+        verifyReaderSeed(job, validate, stage, restore);
+    }
+
+
+    private static void verifyReaderSeed(JsonNode job, JsonNode validate, JsonNode stage, JsonNode restore) {
+        var seed = submissionStep(job, "maven-reader-seed");
+        var prepare = submissionStep(job, "maven-reader-seed-prepare");
+        var save = submissionStep(job, "maven-reader-seed-save");
+        var primarySave = submissionStep(job, "maven-submission-save");
+        assertEquals(validate.path("if"), seed.path("if"));
+        assertTrue(seed.path("uses").asText().startsWith("actions/cache/restore@"));
+        assertFalse(seed.path("with").path("lookup-only").asBoolean());
+        assertFalse(seed.path("with").has("restore-keys"), "never restore the ordinary Maven cache as a reader seed");
+        assertEquals("~/.m2/managed-reader-seed-3.9.15-v1", seed.path("with").path("path").asText());
+        assertEquals("${{ runner.os }}-jdk21-temurin-managed-reader-seed-maven-3.9.15-v1",
+                seed.path("with").path("key").asText());
+        assertEquals("${{ " + MAIN_PUSH + " && steps.maven-submission-validate.outcome == 'success'"
+                + " && steps.maven-reader-seed.outputs.cache-hit != 'true' }}", prepare.path("if").asText());
+        assertEquals("${{ steps.maven-submission-validate.outputs.root }}",
+                prepare.path("env").path("SUBMISSION_STAGE_ROOT").asText());
+        assertEquals(List.of(
+            "set -euo pipefail",
+            "seed=\"$HOME/.m2/managed-reader-seed-3.9.15-v1\"",
+            "mkdir \"$seed\"",
+            "java maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java \"$SUBMISSION_STAGE_ROOT/repository\" \"$seed/repository\"",
+            "if [[ -f \"$SUBMISSION_STAGE_ROOT/apache-maven-3.9.15-bin.tar.gz\" ]]; then",
+            "  cp \"$SUBMISSION_STAGE_ROOT/apache-maven-3.9.15-bin.tar.gz\" \"$seed/\"",
+            "fi"), prepare.path("run").asText().stripTrailing().lines().toList());
+        assertEquals("${{ " + MAIN_PUSH + " && steps.maven-reader-seed-prepare.outcome == 'success'"
+                + " && steps.maven-submission-save.outcome == 'success'"
+                + " && steps.maven-submission-restore.outcome == 'success' }}", save.path("if").asText());
+        assertEquals(seed.path("uses").asText().replace("/restore@", "/save@"), save.path("uses").asText());
+        assertEquals(seed.path("with"), save.path("with"));
+        assertNotEquals(primarySave.path("with").path("path"), save.path("with").path("path"));
+        var steps = job.path("steps").valueStream().toList();
+        assertTrue(steps.indexOf(seed) < steps.indexOf(validate));
+        assertTrue(steps.indexOf(validate) < steps.indexOf(prepare));
+        assertTrue(steps.indexOf(prepare) < steps.indexOf(stage));
+        assertTrue(steps.indexOf(restore) < steps.indexOf(save));
+    }
+
+    @Test
+    void rejectsMixedResolverProvenanceAndUntrustedReaderSeedPublication() throws Exception {
+        var mixed = preflight();
+        var validate = submissionStep(mixed, "maven-submission-validate");
+        validate.put("run", validate.path("run").asText().replace("$seed/repository", "$HOME/.m2/repository"));
+        assertThrows(AssertionError.class, () -> verifySubmissionCache(mixed));
+        var noOriginGuard = preflight();
+        var check = submissionStep(noOriginGuard, "maven-submission-validate");
+        check.put("run", check.path("run").asText().replace("unavailable in current build context", "irrelevant warning"));
+        assertThrows(AssertionError.class, () -> verifySubmissionCache(noOriginGuard));
+        var untrusted = preflight();
+        submissionStep(untrusted, "maven-reader-seed-save").put("if", "${{ always() }}");
+        assertThrows(AssertionError.class, () -> verifySubmissionCache(untrusted));
     }
 
     private static ObjectNode submissionStep(JsonNode job, String identity) {
