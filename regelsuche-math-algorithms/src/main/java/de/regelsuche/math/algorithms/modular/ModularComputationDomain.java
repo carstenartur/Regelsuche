@@ -101,13 +101,16 @@ public final class ModularComputationDomain {
         var products = new LinkedHashSet<FunctionExpr>();
         var reductions = new LinkedHashSet<FunctionExpr>();
         boolean complete;
+        boolean inputCollected = false;
         try {
             for (Expr output : outputs) collect(output, powers, products, reductions, candidates.work, 0);
+            inputCollected = true;
             complete = addReductions(reductions, candidates) && addReducingProducts(products, candidates)
                 && addAvailablePowers(powers, candidates) && addProductPowerPlans(products, candidates)
                 && addArithmeticReductions(reductions, products, candidates);
         } catch (StructuralBoundExceeded | WorkLimit exhausted) {
-            // A resource stop does not turn an unexamined candidate into a proof.
+            // Reject structurally invalid input; only bounded exploration may be incomplete.
+            if (!inputCollected && exhausted instanceof StructuralBoundExceeded) throw exhausted;
             complete = false;
         }
         return new Generation(List.copyOf(candidates.rewrites.values()), candidates.work.units, complete && candidates.complete);
