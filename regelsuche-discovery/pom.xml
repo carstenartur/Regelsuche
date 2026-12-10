@@ -83,6 +83,21 @@
         <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs>
         <failOnWarning>true</failOnWarning>
       </configuration>
+    </execution><execution>
+      <id>configured-formula-strict-main</id><phase>process-classes</phase><goals><goal>testCompile</goal></goals>
+      <configuration>
+        <compileSourceRoots><compileSourceRoot>${project.build.sourceDirectory}</compileSourceRoot></compileSourceRoots>
+        <outputDirectory>${project.build.directory}/configured-formula-strict-classes</outputDirectory>
+        <testIncludes><testInclude>**/ConfiguredFormulaProvider.java</testInclude><testInclude>**/FormulaProposalJson.java</testInclude></testIncludes>
+        <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
+      </configuration>
+    </execution><execution>
+      <id>configured-formula-strict-tests</id><phase>process-test-classes</phase><goals><goal>testCompile</goal></goals>
+      <configuration>
+        <outputDirectory>${project.build.directory}/configured-formula-strict-test-classes</outputDirectory>
+        <testIncludes><testInclude>**/ConfiguredFormulaProviderTest.java</testInclude></testIncludes>
+        <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
+      </configuration>
     </execution></executions>
   </plugin></plugins></build>
 <profiles>
