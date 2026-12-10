@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test;
  */
 class MavenGradleHostRuntimeInventoryContractTest {
   private static final Pattern HOST_RUNTIME = Pattern.compile(
-      "(?i)\\b(?:python\\d*(?:\\.\\d+)?|pypy\\d*(?:\\.\\d+)?|pip\\d*|pipx|uvx?|node|npm|npx|pnpm|yarn|corepack|deno|bun|perl|ruby|"
+      "(?i)\\b(?:python\\d*(?:\\.\\d+)?|pypy\\d*(?:\\.\\d+)?|pip\\d*|pipx|uvx?|node(?:js)?|npm|npx|pnpm|yarn|corepack|deno|bunx?|perl|ruby|"
           + "powershell|pwsh|gradlew|schema_python|pilot_python|python_executable)\\b");
 
   // Checkout-owned verification wrappers are transitional authority, not additional
@@ -198,6 +198,35 @@ class MavenGradleHostRuntimeInventoryContractTest {
         RETAINED_SCRIPT_WRAPPER_LINES);
     rejectNewRuntimeLines("new-authority.sh",
         "#!/bin/sh\n# node do_not_execute.js\necho fixture\n");
+  }
+
+  @Test
+  void alternateNodeAndBunLaunchersCannotEnterShellAuthority() {
+    for (String command : List.of(
+        "nodejs ./verify.js",
+        "/usr/bin/nodejs ./verify.js",
+        "env NODE_ENV=test nodejs ./verify.js",
+        "bunx eslint .",
+        "/usr/bin/bunx eslint .",
+        "env bunx eslint .",
+        "#!/usr/bin/env nodejs",
+        "#!/usr/bin/env -S bunx eslint")) {
+      assertThrows(AssertionError.class,
+          () -> rejectNewRuntimeLines("scripts/new-verification.sh", command,
+              RETAINED_SCRIPT_WRAPPER_LINES), command);
+      assertThrows(AssertionError.class,
+          () -> rejectNewRuntimeLines("new-authority.sh", command), command);
+    }
+    for (String harmless : List.of(
+        "#!/usr/bin/env bash\necho fixture\n",
+        "# nodejs do_not_execute.js",
+        "# bunx eslint .",
+        "echo nodejsx",
+        "echo bunxyz")) {
+      rejectNewRuntimeLines("scripts/new-verification.sh", harmless,
+          RETAINED_SCRIPT_WRAPPER_LINES);
+      rejectNewRuntimeLines("new-authority.sh", harmless);
+    }
   }
 
   @Test
