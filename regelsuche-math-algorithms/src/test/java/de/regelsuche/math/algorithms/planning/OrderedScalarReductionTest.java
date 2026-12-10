@@ -21,24 +21,37 @@ class OrderedScalarReductionTest {
             var proof = OrderedScalarReduction.search(source, LIMITS, () -> false).verified().orElseThrow();
             assertEquals(Set.of(OrderedScalarReduction.Guard.values()), proof.callerObligations());
             for (int blocks = 0; blocks < 7; blocks++) for (int terms = 0; terms < 7; terms++) {
-                long[][] input = new long[terms][blocks * lanes];
-                for (long[] row : input) for (int cell = 0; cell < row.length; cell++) row[cell] = random.nextLong();
-                long[] original = new long[blocks * lanes];
-                for (int term = 0; term < terms; term++) for (int block = 0; block < blocks; block++)
-                    for (int lane = 0; lane < lanes; lane++) {
-                        int cell = block * lanes + lane;
-                        original[cell] = fold(scalar, original[cell], input[term][cell], term);
-                    }
-                long[] changed = new long[blocks * lanes];
-                for (int block = 0; block < blocks; block++) {
-                    long[] locals = new long[lanes];
-                    for (int term = 0; term < terms; term++) for (int lane = 0; lane < lanes; lane++)
-                        locals[lane] = fold(scalar, locals[lane], input[term][block * lanes + lane], term);
-                    for (int lane = 0; lane < lanes; lane++) changed[block * lanes + lane] = locals[lane];
-                }
-                assertArrayEquals(original, changed);
+                long[][] input = randomInputs(random, terms, blocks * lanes);
+                assertArrayEquals(termMajor(scalar, lanes, blocks, input), blockMajor(scalar, lanes, blocks, input));
             }
         }
+    }
+
+    private static long[][] randomInputs(Random random, int terms, int cells) {
+        long[][] input = new long[terms][cells];
+        for (long[] row : input) for (int cell = 0; cell < row.length; cell++) row[cell] = random.nextLong();
+        return input;
+    }
+
+    private static long[] termMajor(Scalar scalar, int lanes, int blocks, long[][] input) {
+        long[] output = new long[blocks * lanes];
+        for (int term = 0; term < input.length; term++) for (int block = 0; block < blocks; block++)
+            for (int lane = 0; lane < lanes; lane++) {
+                int cell = block * lanes + lane;
+                output[cell] = fold(scalar, output[cell], input[term][cell], term);
+            }
+        return output;
+    }
+
+    private static long[] blockMajor(Scalar scalar, int lanes, int blocks, long[][] input) {
+        long[] output = new long[blocks * lanes];
+        for (int block = 0; block < blocks; block++) {
+            long[] locals = new long[lanes];
+            for (int term = 0; term < input.length; term++) for (int lane = 0; lane < lanes; lane++)
+                locals[lane] = fold(scalar, locals[lane], input[term][block * lanes + lane], term);
+            for (int lane = 0; lane < lanes; lane++) output[block * lanes + lane] = locals[lane];
+        }
+        return output;
     }
 
     // A deliberately noncommutative update catches changed per-cell term order as well as narrowing.
