@@ -17,6 +17,17 @@ Bei wiederaufgenommenen Strategien bleiben frühere Befunde über ihre
 Versuchslinks auffindbar. Die [Pflegeanleitung](../documentation-conventions.md#codeverweise-im-strategien-index)
 erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
+## Rekursive Formelentwicklung mit gemeinsamer Parameteranpassung
+
+- **Hypothese.** Wiederholte Änderungen beliebiger Teilbäume können Strukturen erreichen, die bei einmaligen Antwortschablonen fehlen, wenn innere Parameter und äußere affine Koeffizienten gemeinsam aus Anpassungsdaten geschätzt werden.
+- **Umsetzungsstand.** `withRecursiveFormulaSearch` aktiviert begrenzte Mutation, Beschneidung und Rekombination portabler Formelbäume. Eigene Anbieter erhalten über denselben öffentlichen SDK-Pfad ausschließlich unveränderliche Anpassungsdaten und ein explizites Budget. Ein gemeinsamer Anpasser und die bisherigen beiden Holdouts prüfen die Kandidaten. Bestehende Profile und Konstruktoren bleiben erhalten.
+- **Befund.** Die lokale Maven-Qualifikation besteht 35 Tests einschließlich dreier Review-Regressionen, zweier SDK-Tests und des [vorab festgelegten gepaarten Vergleichs](recursive-formula-search/README.md). Bei gleichen Kandidaten- und Auswertungsobergrenzen fällt die vollständige Wiedergewinnung gegenüber einmaligen Wurzelerweiterungen von 6/12 auf 3/12 Signalziehungen; die Kandidatenabdeckung fällt ebenso. Alle drei Ziehungen einer weiteren verschachtelten Familie erhalten kleinere Fehler, erreichen aber den strengen Grenzwert nicht. Affine Kontrollen bleiben bei 3/3, unabhängiges Rauschen bei 0/3. Die rekursive Suche verbraucht 351,96 statt 313,96 Millionen Baumauswertungen. Alle 36 Einzelzeilen bleiben nach der Aufteilung in Hilfsmethoden außerhalb der Wandzeit exakt reproduzierbar.
+- **Folgerung.** Die Erweiterung bleibt ausdrücklich optional. Der negative Primärbefund begründet keinen Standardwechsel. Weitere Suchsteuerung benötigt neue unabhängige Aufgaben; eine externe Wettbewerbsrangfolge wird nicht behauptet.
+
+- [`RecursiveFormulaSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecursiveFormulaSearch.java#L21) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecursiveFormulaSearch.java | public final class RecursiveFormulaSearch implements EquationCandidateProvider { -->
+- [`ScientificFormulaFit.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormulaFit.java#L19) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormulaFit.java | public final class ScientificFormulaFit { -->
+- [`EquationCandidatePipelineTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/EquationCandidatePipelineTest.java#L18) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/EquationCandidatePipelineTest.java | class EquationCandidatePipelineTest { -->
+
 ## Regularisierte Gleichungen für kleine Stichproben
 
 - **Hypothese.** Eine schwache Dämpfung linearer Terme und eine stärkere Dämpfung von Produkten und Quadraten können bei kleinen Stichproben besser vorhersagen als die bisherige stabile Auswahl.
@@ -1149,6 +1160,17 @@ Eine optionale Sitzung kann primitive Pfade bei bijektiver Variablenumbenennung 
 - [`BinaryFieldArithmetic.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/BinaryFieldArithmetic.java#L18) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/BinaryFieldArithmetic.java | public final class BinaryFieldArithmetic { -->
 - [`BinaryFieldArithmeticTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/iteration/BinaryFieldArithmeticTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/iteration/BinaryFieldArithmeticTest.java | class BinaryFieldArithmeticTest { -->
 
+### Typisierte Feldoperationen im gewöhnlichen Computation-Einstieg
+
+- **Hypothese.** Explizite Körperidentität erlaubt, dieselben geprüften Potenz- und Packkerne innerhalb der allgemeinen reinen Plansuche auszuwählen, ohne Java-Ganzzahlen implizit als Feldelemente umzudeuten.
+- **Umsetzungsstand.** Der normale `ComputationOptimizer` gewinnt Alternativen über `JavaCandidateGenerator`, `FixedPowerOptimizer` und `BinaryFieldPacking`. `JointPlanSearch` behält das Original; der unabhängige `SemanticChecker` prüft die tatsächlichen Ausdrücke einschließlich Polynom, Darstellung, Quadratspalten und Laneprojektionen. [Vertrag und Reproduktion](computation-binary-fields.md)
+- **Befund.** Tests über `optimize`, `verify` und `reverify` vergleichen fünf Körper, mehrere Ausgaben, signed und hochbitige Eingaben, null, Exponenten 0/1 und Packung mit Rest gegen separate Polynomorakel. Mutierte Feldmetadaten, Projektionen und Belege sowie veränderliche Zahlenunterklassen werden verworfen. Modellkosten, Originalwahl, gemeinsame Arbeitsgrenzen und Abbruch bleiben überprüft.
+- **Folgerung.** Reine typisierte Feldwerte können ohne Bouncy-Castle-Adapter optimiert werden. Die explizite Darstellung und totale `inverseOrZero`-Semantik sind Teil des Belegs; eine kleinere Backendkostensumme ersetzt weder Quellbedingungen noch Laufzeitmessungen.
+
+- [`BinaryFieldExpressions.java`](../../regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/BinaryFieldExpressions.java#L12) <!-- strategy-code: regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/BinaryFieldExpressions.java | public final class BinaryFieldExpressions { -->
+- [`BinaryFieldComputationTest.java`](../../regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/BinaryFieldComputationTest.java#L18) <!-- strategy-code: regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/BinaryFieldComputationTest.java | class BinaryFieldComputationTest { -->
+- [`BinaryFieldPackingComputationTest.java`](../../regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/BinaryFieldPackingComputationTest.java#L15) <!-- strategy-code: regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/BinaryFieldPackingComputationTest.java | class BinaryFieldPackingComputationTest { -->
+
 ### Berechnete Produkte in bis zu acht Byte-Lanes
 
 - **Hypothese.** Ein gemeinsamer Skalar kann acht unabhängige Feldelemente in einem `long` multiplizieren, wenn die Auswahlmasken und alle Zwischenwerte laneübergreifende Überträge ausschließen.
@@ -1492,6 +1514,18 @@ Beim lokalen Abschluss mit neutralen Elementen erhält Revision 2 die ursprüngl
 - [`FiniteSearchKnowledgeComparison.java`](../../regelsuche-experiments/src/main/java/de/regelsuche/benchmark/FiniteSearchKnowledgeComparison.java#L19) <!-- strategy-code: regelsuche-experiments/src/main/java/de/regelsuche/benchmark/FiniteSearchKnowledgeComparison.java | public final class FiniteSearchKnowledgeComparison { -->
 - [`FiniteFactorKnowledgeTest.java`](../../regelsuche-search/src/test/java/de/regelsuche/search/reachability/FiniteFactorKnowledgeTest.java#L8) <!-- strategy-code: regelsuche-search/src/test/java/de/regelsuche/search/reachability/FiniteFactorKnowledgeTest.java | class FiniteFactorKnowledgeTest { -->
 - [`ReversibleFactorFragment.java`](../../regelsuche-search/src/main/java/de/regelsuche/search/reachability/ReversibleFactorFragment.java#L16) <!-- strategy-code: regelsuche-search/src/main/java/de/regelsuche/search/reachability/ReversibleFactorFragment.java | final class ReversibleFactorFragment { -->
+
+## Barrett-Reduktion mit aus dem Argument hergeleiteten Grenzen
+
+- **Hypothese.** Ein geprüfter Quotientenfehler kann einen quellgebundenen Barrett-Helfer als exakte `mod(p)`-Operation darstellen, ohne freie Eingabebereiche oder eine Primzahleigenschaft anzunehmen.
+- **Umsetzungsstand.** Der Kern prüft tatsächliche Parameter und das vollständige Intervall; das SDK leitet dieses aus einem typisierten Originalargument ab. Freie Symbole bleiben unbeschränkt. Beide Phasen verwenden ein gemeinsames Arbeits- und Zeitkonto.
+- **Befund.** Die [unabhängigen Divisionsfamilien](barrett-source-projection.md) enthalten sämtliche Moduli 2 bis 97, große gerade und zusammengesetzte Moduli, exakte Vielfache, erforderliche zweite Korrekturen und manipulierte Metadaten. Unbekannte, negative und zu große Bereiche sowie Ressourcenstopps bleiben ohne Beleg.
+- **Folgerung.** Ein Java-Quelladapter kann den Satz nach geschlossener Bindungs-, Kontrollfluss- und Effektprüfung verwenden. Der Satz allein qualifiziert keine Bibliothek und enthält keine Laufzeitmessung. Montgomery benötigt weiterhin einen eigenen Quellenbeleg.
+
+- [`BarrettReduction.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/modular/BarrettReduction.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/modular/BarrettReduction.java | public final class BarrettReduction { -->
+- [`BarrettReductionSdk.java`](../../regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/modular/BarrettReductionSdk.java#L23) <!-- strategy-code: regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/modular/BarrettReductionSdk.java | public final class BarrettReductionSdk { -->
+- [`BarrettReductionTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/modular/BarrettReductionTest.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/modular/BarrettReductionTest.java | class BarrettReductionTest { -->
+- [`BarrettReductionSdkTest.java`](../../regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/modular/BarrettReductionSdkTest.java#L21) <!-- strategy-code: regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/modular/BarrettReductionSdkTest.java | class BarrettReductionSdkTest { -->
 
 ## Verschobene Montgomery-Reduktionen mit Wortgrenzen
 
@@ -2106,7 +2140,7 @@ Der [Replay-Vergleich](franel-binomial-powers.md#aufwand-der-zertifikatsprüfung
 - **Gemessene Auswertung.** Bei Breite 1.024 berechnet der bereits bewiesene Operator den vollständigen Zählwert mit acht Zeilen in 49,813 ms und mit neun Zeilen in 175,365 ms. Die direkte modulare Zählung mit Rekonstruktion derselben Ganzzahlen braucht 2.410,826 bzw. 3.935,344 ms. Bei neun Zeilen und Breite 32 gewinnt die direkte Rechnung. Alle Werte sind Mediane der CPU-Zeit einschließlich der jeweiligen Vorbereitung. [Versuchsaufbau und alle acht Fälle](../forschungsnotizen/verschobene-streifen/README.md)
 
 - [`IntegerPartitions.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/combinatorics/IntegerPartitions.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/combinatorics/IntegerPartitions.java | public static BigInteger countIntoOddParts(int total) { -->
-- [`RegelsucheDiscovery.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java#L66) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java | public static BigInteger minimumShiftedStripWidthRecurrenceOrder(int rows) { -->
+- [`RegelsucheDiscovery.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java#L68) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java | public static BigInteger minimumShiftedStripWidthRecurrenceOrder(int rows) { -->
 
 ## Folgen und Formelfamilien mit OEIS und DLMF vergleichen
 

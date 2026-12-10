@@ -98,3 +98,32 @@ Diese Hashes binden die ausgeführte Qualifikation an die Produktions-/Testquell
 - Initiale native Ablehnung: `/tmp/regelsuche-relations-hotspots-initial/` und zugehöriges `.log`.
 - Finale native Messung: `/tmp/regelsuche-relations-hotspots-refactored/ai-knowledge/complexity.json`, `classes.json` und `reports/complexity-hotspot-report.json`.
 - Die vollständigen lokalen Ausgaben sind reproduzierbare Arbeitsartefakte. Der versionskontrollierte Bericht erhält die inhaltlichen Ergebnisse und die Quellbindung; er behauptet keinen öffentlichen Wettbewerbslauf.
+
+## Integration mit aktuellem Main am 10. Dezember 2026
+
+Der PR-Stand `efcb3c2c29d553135b87df7e2a241b7a08abcacd` wurde mit
+`main@e5b452111e1ed0d8057cc34e811ac760b6825235` zusammengeführt. Die beiden
+manuellen Konflikte betrafen ausschließlich zusätzliche strenge
+Compiler-Ausführungen in den Discovery- und Discovery-SDK-POMs. Beide
+Ausführungen einschließlich aller Produktions- und Test-Includes bleiben
+erhalten. Die mathematischen Produktions- und Testquellen dieses PRs sind
+gegenüber dem bisherigen PR-Stand unverändert.
+
+Auf dieser Integration bestand der Java-25-/Offline-Maven-Reaktor über zwölf
+Module. Die ursprüngliche fachliche Auswahl führt inzwischen 28 Tests aus;
+der zusätzliche Test zur begrenzten Eingabeprüfung erklärt die Differenz zur
+historischen 27-Test-Quittung oben. Hinzu kommen zwei erfolgreiche
+`RecursiveFormulaDiscoveryTest`-Fälle aus Main. Insgesamt meldete Maven
+31 Fälle: **30 bestanden, keine Fehler, ein bedingt ausgelassener Fall**.
+Der unveränderte `RecursiveFormulaStudyTest` verlangt ausdrücklich
+`-Drecursive.study=true` und wurde in dieser Integrationsprüfung nicht als
+erneuter Leistungsvergleich ausgeführt.
+
+Der Befehl entspricht der obigen Maven-Qualifikation mit den zusätzlich
+ausgewählten Klassen `RecursiveFormulaDiscoveryTest,RecursiveFormulaStudyTest`.
+Beide `exact-sequence-strict-main`-Ausführungen sowie
+`scientific-equation-strict-main`, `scientific-discovery-strict-main` und die
+strengen Testausführungen sind im erfolgreichen Buildprotokoll nachgewiesen.
+Die Prüfung aller 599 Strategie-Codeverweise und `git diff --check` bestanden.
+Dieser lokale Integrationslauf ersetzt nicht die vollständige GitHub-CI auf
+dem anschließend veröffentlichten Integrationscommit.

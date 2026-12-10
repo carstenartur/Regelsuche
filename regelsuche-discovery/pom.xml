@@ -62,6 +62,16 @@
         <testIncludes><testInclude>**/ExactSequenceDiscovery.java</testInclude></testIncludes>
         <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
       </configuration>
+    </execution><execution>
+      <id>scientific-equation-strict-main</id><phase>process-classes</phase>
+      <goals><goal>testCompile</goal></goals>
+      <configuration>
+        <compileSourceRoots><compileSourceRoot>${project.build.sourceDirectory}</compileSourceRoot></compileSourceRoots>
+        <outputDirectory>${project.build.directory}/strict-classes</outputDirectory>
+        <testIncludes><testInclude>**/ScientificEquationDiscovery.java</testInclude></testIncludes>
+        <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs>
+        <failOnWarning>true</failOnWarning>
+      </configuration>
     </execution></executions>
   </plugin></plugins></build>
 <profiles>

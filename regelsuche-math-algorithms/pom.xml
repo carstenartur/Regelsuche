@@ -43,12 +43,14 @@
           <compileSourceRoots><compileSourceRoot>${project.build.sourceDirectory}</compileSourceRoot></compileSourceRoots>
           <outputDirectory>${project.build.directory}/strict-classes</outputDirectory>
           <testIncludes>
+            <testInclude>**/BarrettReduction.java</testInclude>
             <testInclude>**/power/*.java</testInclude>
             <testInclude>**/ModularComputationDomain.java</testInclude>
             <testInclude>**/RationalDenominator*.java</testInclude>
             <testInclude>**/TableXorPacking.java</testInclude>
             <testInclude>**/BinaryFieldArithmetic.java</testInclude>
             <testInclude>**/BinaryFieldPacking.java</testInclude>
+            <testInclude>**/IterationPolynomial.java</testInclude>
             <testInclude>**/PairedAllocationSelection.java</testInclude>
             <testInclude>**/OrderedScalarReduction.java</testInclude>
             <testInclude>**/EffectPreservingReuse.java</testInclude>
@@ -91,6 +93,7 @@
         <configuration>
           <outputDirectory>${project.build.directory}/strict-test-classes</outputDirectory>
           <testIncludes>
+            <testInclude>**/BarrettReductionTest.java</testInclude>
             <testInclude>**/power/*Test.java</testInclude>
             <testInclude>**/ModularComputationDomainTest.java</testInclude>
             <testInclude>**/ModularArithmeticCongruenceTest.java</testInclude>
