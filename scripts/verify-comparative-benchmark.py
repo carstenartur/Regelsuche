@@ -368,13 +368,10 @@ def validate(root: Path) -> None:
     )
 
     invalid_result = copy.deepcopy(report)
-    correct_index = next(
-        index
-        for index, result in enumerate(invalid_result["results"])
-        if result.get("correct") is True
-    )
-    invalid_result["results"][correct_index]["disposition"] = (
-        "FILTERED_UNSUPPORTED"
+    invalid_result["results"][0].update(
+        correct=True,
+        disposition="FILTERED_UNSUPPORTED",
+        observedVerdict="UNSUPPORTED",
     )
     require(
         bool(list(validator.iter_errors(invalid_result))),
