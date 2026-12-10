@@ -3,6 +3,8 @@
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
+  <!-- Managed submission cache epoch: native Central provenance and offline graph qualification.
+       Rotate the immutable POM-hash cache once when changing its producer contract. -->
 
   <groupId>io.github.carstenartur</groupId>
   <artifactId>regelsuche-parent</artifactId>

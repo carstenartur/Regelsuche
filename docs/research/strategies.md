@@ -489,6 +489,17 @@ Code und Tests
 - [`ScratchReuse.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/planning/ScratchReuse.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/planning/ScratchReuse.java | public final class ScratchReuse { -->
 - [`ScratchReuseTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/planning/ScratchReuseTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/planning/ScratchReuseTest.java | class ScratchReuseTest { -->
 
+## Private Akkumulatorarrays durch geordnete skalare Reduktion ersetzen
+
+- **Hypothese.** Eine Blockschleife mit lokalen Akkumulatoren kann ein temporäres Array beseitigen, wenn die Reihenfolge sämtlicher Updates je Ausgabezelle erhalten bleibt und Eingaben während des Aufrufs stabil sowie Ausgaben exklusiv sind.
+- **Umsetzungsstand.** `OrderedScalarReduction` beschreibt Skalarbreite, Blockbreite, Schleifenachsen und Speicherform. Der unabhängige Prüfer verlangt exakt die erlaubte Umordnung und sämtliche Caller-Guards; das SDK reicht Budget und Abbruch weiter. Der Beleg bleibt bedingt und beweist keine Java-Ownership. [Vertrag und Gegenproben](ordered-scalar-reduction.md)
+- **Befund.** Beide Ausführungsordnungen werden über 784 kleine Formen mit leeren Achsen, bis zu acht Zellen je Block und nichtkommutativen überlaufenden Updates verglichen. Mutierte Breite, Speicherform, Achsen und fehlende Guards werden abgewiesen. Aktuelle MLKEM-/MLDSA-Koeffizientenarrays sind veränderlich und ihre Getter teilweise virtuell; ein Längen-/Aliastest allein berechtigt nicht zur Anwendung. Eine Laufzeit- oder Allokationsmessung dieser Kandidaten liegt nicht vor.
+- **Folgerung.** Initialisierungswiederverwendung und Eliminierung unabhängiger Akkumulatorzellen benötigen unterschiedliche Beweise. Ein allgemeiner Mathematikschalter darf den zusätzlichen Vertrag über stabile Eingaben und exklusive Ausgabe nicht implizieren.
+
+- [`OrderedScalarReduction.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/planning/OrderedScalarReduction.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/planning/OrderedScalarReduction.java | public final class OrderedScalarReduction { -->
+- [`OrderedScalarReductionTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/planning/OrderedScalarReductionTest.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/planning/OrderedScalarReductionTest.java | class OrderedScalarReductionTest { -->
+- [`OrderedScalarReductionSdk.java`](../../regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/OrderedScalarReductionSdk.java#L7) <!-- strategy-code: regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/OrderedScalarReductionSdk.java | public final class OrderedScalarReductionSdk { -->
+
 ## Fensterketten für öffentliche feste Exponenten
 
 - **Hypothese.** Weniger allgemeine Feldmultiplikationen können die Allokation im vollständigen Wurzelaufruf senken.
@@ -1115,6 +1126,18 @@ Eine optionale Sitzung kann primitive Pfade bei bijektiver Variablenumbenennung 
 
 - [`CounterStateSynthesis.java`](../../regelsuche-search/src/main/java/de/regelsuche/search/incremental/CounterStateSynthesis.java#L13) <!-- strategy-code: regelsuche-search/src/main/java/de/regelsuche/search/incremental/CounterStateSynthesis.java | public final class CounterStateSynthesis { -->
 - [`CounterStateSynthesisTest.java`](../../regelsuche-search/src/test/java/de/regelsuche/search/incremental/CounterStateSynthesisTest.java#L9) <!-- strategy-code: regelsuche-search/src/test/java/de/regelsuche/search/incremental/CounterStateSynthesisTest.java | class CounterStateSynthesisTest { -->
+
+## Budget und Vorkommensgrenze beim Rechenplantransport
+
+- **Hypothese.** Der vorhandene DAG-Resolver und die Trace-Sammlung können dasselbe Arbeitskonto wie die Suche verwenden, ohne einen zweiten Transport oder eine neue Ressourcenannahme einzuführen.
+- **Umsetzungsstand.** Die öffentlichen Transport- und synthetischen Trace-Einstiege akzeptieren einen gemeinsamen Callback. Die Trace-Grenze wird zusätzlich direkt vor dem Einfügen geprüft. [Vertrag und Reproduktion](computation-transport-budget.md)
+- **Befund.** Die Regressionen halten unveränderte Ergebnisse und Arbeitszahlen fest, stoppen vor dem Aufbau einer unbezahlten Ausgabehülle und trennen genau 10.000 erlaubte Operationen von 10.080 Vorkommen eines gemeinsamen DAG. Callback-Ausnahmen bleiben bei Resolution und Vorkommensbesuchen sichtbar.
+- **Folgerung.** Ein Consumer kann Transport, Suche und Replay aus demselben begrenzten Konto bezahlen. DAG-Memoisierung allein begrenzt keine expandierte Auswertungsspur; Java-Quelladapter liefern weiterhin die tatsächlichen Statement-Vorkommen.
+
+- [`JointComputationPlan.java`](../../regelsuche-search/src/main/java/de/regelsuche/search/program/JointComputationPlan.java#L10) <!-- strategy-code: regelsuche-search/src/main/java/de/regelsuche/search/program/JointComputationPlan.java | public final class JointComputationPlan { -->
+- [`SourceEvaluationTrace.java`](../../regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/SourceEvaluationTrace.java#L9) <!-- strategy-code: regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/SourceEvaluationTrace.java | public record SourceEvaluationTrace(List<Occurrence> occurrences) { -->
+- [`JointComputationPlanTest.java`](../../regelsuche-search/src/test/java/de/regelsuche/search/program/JointComputationPlanTest.java#L10) <!-- strategy-code: regelsuche-search/src/test/java/de/regelsuche/search/program/JointComputationPlanTest.java | class JointComputationPlanTest { -->
+- [`SourceTraceSharingTest.java`](../../regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/SourceTraceSharingTest.java#L18) <!-- strategy-code: regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/SourceTraceSharingTest.java | class SourceTraceSharingTest { -->
 
 ## Berechnete kleine Binärkörper ohne geheime Tabellenindizes
 
