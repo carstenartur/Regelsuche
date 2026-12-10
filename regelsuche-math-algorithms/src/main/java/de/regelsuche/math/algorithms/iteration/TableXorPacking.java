@@ -49,34 +49,49 @@ public final class TableXorPacking {
      * and T[c][a XOR b] need not equal T[c][a] XOR T[c][b]. The maps are evaluated first.
      */
     public static boolean verify(TableXorReduction source, Plan plan) {
-        if (source == null || plan == null || !source.equals(plan.source()) || !REQUIRED.equals(plan.guards())
-                || plan.shifts().isEmpty() || plan.shifts().size() > MAX_OUTPUTS) return false;
+        if (source == null || plan == null || !source.equals(plan.source()) || !REQUIRED.equals(plan.guards())) return false;
+        var shifts = plan.shifts();
+        if (!verifyLayout(shifts)) return false;
+        for (int output = 0; output < shifts.size(); output++) {
+            if (!verifyByteProjection(shifts, output) || !verifyXorTruthTable(shifts.get(output))) return false;
+        }
+        return true;
+    }
+
+    private static boolean verifyLayout(List<Integer> shifts) {
+        if (shifts.isEmpty() || shifts.size() > MAX_OUTPUTS) return false;
         int occupied = 0;
-        for (int output = 0; output < plan.shifts().size(); output++) {
-            int shift = plan.shifts().get(output);
+        for (int output = 0; output < shifts.size(); output++) {
+            int shift = shifts.get(output);
             if (shift != output * Byte.SIZE) return false; // Also excludes Java's masked shift distances.
             int mask = 0xff << shift;
             if (Integer.bitCount(mask) != Byte.SIZE || (occupied & mask) != 0) return false;
             occupied |= mask;
         }
-        for (int output = 0; output < plan.shifts().size(); output++) {
-            int shift = plan.shifts().get(output);
-            // Exhaust each unsigned source byte, including the signed top int lane.
-            for (int value = 0; value < 256; value++) {
-                int packed = value << shift;
-                for (int lane = 0; lane < plan.shifts().size(); lane++) {
-                    int extracted = (packed >>> plan.shifts().get(lane)) & 0xff;
-                    if (extracted != (lane == output ? value : 0)) return false;
-                }
+        return true;
+    }
+
+    private static boolean verifyByteProjection(List<Integer> shifts, int output) {
+        int shift = shifts.get(output);
+        // Exhaust each unsigned source byte, including the signed top int lane.
+        for (int value = 0; value < 256; value++) {
+            int packed = value << shift;
+            for (int lane = 0; lane < shifts.size(); lane++) {
+                int extracted = (packed >>> shifts.get(lane)) & 0xff;
+                if (extracted != (lane == output ? value : 0)) return false;
             }
-            // Each bit has all four XOR assignments. Distinct projected positions do
-            // not interact, so this is a universal bitwise identity, not sampled data.
-            for (int bit = 0; bit < Byte.SIZE; bit++) {
-                for (int left = 0; left < 2; left++) {
-                    for (int right = 0; right < 2; right++) {
-                        int packed = (left << (shift + bit)) ^ (right << (shift + bit));
-                        if (((packed >>> shift) & 0xff) != ((left ^ right) << bit)) return false;
-                    }
+        }
+        return true;
+    }
+
+    private static boolean verifyXorTruthTable(int shift) {
+        // Each bit has all four XOR assignments. Distinct projected positions do
+        // not interact, so this is a universal bitwise identity, not sampled data.
+        for (int bit = 0; bit < Byte.SIZE; bit++) {
+            for (int left = 0; left < 2; left++) {
+                for (int right = 0; right < 2; right++) {
+                    int packed = (left << (shift + bit)) ^ (right << (shift + bit));
+                    if (((packed >>> shift) & 0xff) != ((left ^ right) << bit)) return false;
                 }
             }
         }
