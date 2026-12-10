@@ -23,21 +23,27 @@
         return value;
     };
 
-    function parseExactJson(raw) {
+    function parseExactJson(raw, integerTokensOnly = false) {
         // Preserve all string tokens. Quote only integer tokens outside the
         // exact Number range; canonical Java long counters/seeds remain exact.
         const preserved = raw.replace(/"(?:\\.|[^"\\])*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g, (token) => {
-            if (/^-?\d+$/.test(token) && !Number.isSafeInteger(Number(token))) {
+            if (token.startsWith('"')) return token;
+            const integral = /^-?\d+$/.test(token);
+            if (integerTokensOnly && !integral) fail('Ungültiger numerischer Run-Token');
+            if (integral && !Number.isSafeInteger(Number(token))) {
                 return JSON.stringify(token);
             }
             return token;
         });
+        // Quoting a large token must not repair malformed input (e.g. leading zeros).
+        if (preserved !== raw) JSON.parse(raw);
         return JSON.parse(preserved);
     }
 
     function integer(value) {
-        if ((typeof value === 'number' && !Number.isSafeInteger(value))
-                || !/^-?\d+$/.test(String(value))) fail('Ungültiger ganzzahliger Arbeitswert');
+        const valid = typeof value === 'number' ? Number.isSafeInteger(value)
+            : typeof value === 'string' && /^-?\d+$/.test(value);
+        if (!valid) fail('Ungültiger ganzzahliger Arbeitswert');
         const parsed = BigInt(value);
         if (parsed < -9223372036854775808n || parsed > 9223372036854775807n) {
             fail('Arbeitswert außerhalb des Java-long-Vertrags');
@@ -53,7 +59,8 @@
 
     function decode(reply, expectedDigest) {
         if (!reply || typeof reply.raw !== 'string') fail('Run-Dokument fehlt');
-        const workspace = parseExactJson(reply.raw);
+        // The canonical workspace record and its nested records contain only long numbers.
+        const workspace = parseExactJson(reply.raw, true);
         if (!workspace || workspace.schema !== SCHEMA) fail('Nicht unterstütztes Run-Schema');
         const runId = hash(workspace.runId, 'runId');
         const digest = runId.slice(7);

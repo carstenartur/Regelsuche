@@ -1,0 +1,23 @@
+{
+  "schema": "regelsuche.reference-maintenance-local-verification/v1",
+  "source_base": "36ead748d6874662d1d519a31b1dc8da6eef7586",
+  "tracked_worktree_delta": [
+    "ai-knowledge/complexity-baseline.json",
+    "docs/ai-knowledge.md"
+  ],
+  "new_history_directory": "ai-knowledge/baseline-history/2026-12-10-main-36ead748",
+  "extractor": "b409bed957c31d63ce7b6ef37205890f0f0ebd9a",
+  "check_passed": true,
+  "hotspot_exit": 0,
+  "estimatedContextTokens": 1113870,
+  "claimFailureCount": 0,
+  "trendViolationCount": 0,
+  "policy_sha256": {
+    "config/quality/complexity-hotspots.json": "67cfc003891fcb8765a0d9999ce68fe4d65f357d189af21d099d6e3dbb3b50d4",
+    "ai-knowledge/complexity-baseline.json": "643c05270f9bc7ae52c862993acad0c84a478cec44b3930d3ea66e7bdeabb34d",
+    "ai-knowledge-verification/build.gradle": "d98aab126212c0a594a46faf9b94fc01b3adcbb98c491d6b2aeb5549792b891b",
+    "gradle.properties": "2d0c622ff20ce78d0432c004df2dba7af170bdb50f5ce68faffdc5bcd1f1b285"
+  },
+  "boundary": "Local maintenance extraction after restoring five tracked evidence Markdown files, before adding the independent review receipt. Final combined head still requires fresh extraction.",
+  "sparse_boundary": "All tracked Java, Markdown, Maven and Gradle source files are present. Large historical adaptive-evidence binary/data files are locally sparse and are not reference inputs. The accepted reference derives exclusively from the complete original hosted artifact."
+}

@@ -18,7 +18,7 @@ from sklearn.utils.validation import check_array, check_is_fitted, check_X_y
 
 
 PROFILES = ("joint", "recombined", "expanded", "projected", "decimal", "nested",
-            "inner", "shared", "robust")
+            "inner", "shared", "robust", "translated", "recovered")
 CV_SELECTIONS = ("cv", "cv_symbolic", "cv_stable", "cv_regularized")
 REGULARIZED = frozenset(("ridge", "interaction", "quadratic"))
 SELECTIONS = ("parsimonious", "best", "relative", "extrapolation", "guarded", "bounded") + CV_SELECTIONS

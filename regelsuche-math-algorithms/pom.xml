@@ -43,6 +43,9 @@
           <compileSourceRoots><compileSourceRoot>${project.build.sourceDirectory}</compileSourceRoot></compileSourceRoots>
           <outputDirectory>${project.build.directory}/strict-classes</outputDirectory>
           <testIncludes>
+            <testInclude>**/PolynomialSequenceRelations.java</testInclude>
+            <testInclude>**/SequenceGenerators.java</testInclude>
+            <testInclude>**/GeneratorBudget.java</testInclude>
             <testInclude>**/SharedPower*.java</testInclude>
             <testInclude>**/LinearProgramReconstruction.java</testInclude>
             <testInclude>**/PrimeEvidence*.java</testInclude>
@@ -75,6 +78,7 @@
         <configuration>
           <outputDirectory>${project.build.directory}/strict-test-classes</outputDirectory>
           <testIncludes>
+            <testInclude>**/PolynomialSequenceRelationsTest.java</testInclude>
             <testInclude>**/SharedPower*Test.java</testInclude>
             <testInclude>**/LinearProgramReconstructionTest.java</testInclude>
             <testInclude>**/PrimeEvidence*Test.java</testInclude>
@@ -86,6 +90,9 @@
             <testInclude>**/FiniteSpectralGap*Test.java</testInclude>
             <testInclude>**/signals/*Test.java</testInclude>
             <testInclude>**/scientific/*Test.java</testInclude>
+            <testInclude>**/scientific/SymbolicCoefficientRecoveryStudy.java</testInclude>
+            <testInclude>**/scientific/TranslatedResponseStudy.java</testInclude>
+            <testInclude>**/scientific/SymbolicCoefficientNativeReplay.java</testInclude>
             <testInclude>**/design/*Test.java</testInclude>
             <testInclude>**/deletion/*Test.java</testInclude>
             <testInclude>**/editmetric/*Test.java</testInclude>

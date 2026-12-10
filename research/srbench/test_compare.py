@@ -107,7 +107,8 @@ def test_cv_audit_uses_training_only_and_rejects_missing_or_ineligible_scores():
 def test_control_protocol_is_stable_and_cv_has_paired_linear_and_symbolic_arms():
     from repeats import PROTOCOLS
 
-    assert len(compare.METHODS) == 28
+    assert len(compare.METHODS) == 30
+    assert {"translated/parsimonious", "recovered/parsimonious"} <= set(compare.METHODS)
     assert all("/cv" not in name for name in compare.METHODS)
     for suite in ("cv45", "cv-pmlb90", "cv-vineyard"):
         _, _, methods, budget, _ = PROTOCOLS[suite]

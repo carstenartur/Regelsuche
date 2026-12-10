@@ -29,13 +29,13 @@ def check_cv(row, train_y):
     order = ("linear", "bounded", "parsimonious", "best", "relative")
     if row["method"].endswith("/cv_symbolic"):
         order = order[1:]
-    elif row["method"] == REGULARIZED:
+    elif row["method"].endswith("/cv_regularized"):
         order += SURFACES
     check(row["cv_predictions"] == 2 * len(train_y), "Incomplete CV predictions")
     check(chosen in scores and scores.keys() <= set(order)
           and all(math.isfinite(e) and e >= 0 for e in scores.values()), "Invalid CV scores")
     rejected = row.get("cv_rejected", [])
-    if row["method"] in (STABLE, REGULARIZED):
+    if row["method"].endswith(("/cv_stable", "/cv_regularized")):
         check("cv_rejected" in row and isinstance(rejected, list) and rejected == sorted(set(rejected))
               and set(rejected) <= scores.keys() and chosen not in rejected, "Invalid stability rejections")
     else:
@@ -72,6 +72,11 @@ def check_alternatives(row, truth, key):
               f"Missing {name} formula for {key}")
         if result.get("status") == "ok":
             check_metrics(result, truth, (*key, name))
+        elif result.get("status") == "invalid_score":
+            check("prediction" in result and not {"r2", "mae"} & result.keys(),
+                  f"Invalid {name} score failure for {key}")
+            computed = score(dict(status="ok", prediction=result["prediction"]), truth)
+            check(computed["status"] == "invalid_score", f"Wrong {name} score failure for {key}")
         else:
             check(result.get("status") == "invalid_predict" and not {"prediction", "r2", "mae"} & result.keys(),
                   f"Invalid {name} failure for {key}")

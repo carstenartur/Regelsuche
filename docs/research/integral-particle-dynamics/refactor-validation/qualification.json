@@ -1,0 +1,736 @@
+{
+  "algorithm_revision": "8b4e157db2056d2e80c61170941d4ebd23bddb5b",
+  "comparison_sha256": "55829a3f31b5c4c02453b5db79178ebccafcce0a873b77d90579e7c3fc6bad08",
+  "complete_tracked_java_inventory": 4508,
+  "explanation_correction": {
+    "fits_or_evaluations_run": 0,
+    "historical_archives_modified": false,
+    "velocity_text_byte_identical": 12,
+    "weak_text_corrected": 6
+  },
+  "extractor_revision": "b409bed957c31d63ce7b6ef37205890f0f0ebd9a",
+  "hotspot_gate": {
+    "activeExceptions": [],
+    "allowedCognitiveIncrease": 2,
+    "allowedCyclomaticIncrease": 1,
+    "changes": [
+      {
+        "baseline": {
+          "cognitiveComplexity": 42,
+          "cyclomaticComplexity": 21,
+          "maxNestingDepth": 4,
+          "signature": "public List<SearchGraphClusterDto> cluster(List<DiscoveredTransformation> transformations)",
+          "sourceFile": "app/src/main/java/de/regelsuche/api/searchgraph/MacroSequenceClusterer.java",
+          "type": "de.regelsuche.api.searchgraph.MacroSequenceClusterer"
+        },
+        "blocked": false,
+        "cognitiveIncrease": 0,
+        "current": {
+          "cognitiveComplexity": 42,
+          "cyclomaticComplexity": 21,
+          "maxNestingDepth": 4,
+          "signature": "public List<SearchGraphClusterDto> cluster(List<DiscoveredTransformation> transformations)",
+          "sourceFile": "app/src/main/java/de/regelsuche/api/searchgraph/MacroSequenceClusterer.java",
+          "type": "de.regelsuche.api.searchgraph.MacroSequenceClusterer"
+        },
+        "cyclomaticIncrease": 0,
+        "exceptionId": null,
+        "identity": "app/src/main/java/de/regelsuche/api/searchgraph/MacroSequenceClusterer.java|public List<SearchGraphClusterDto> cluster(List<DiscoveredTransformation> transformations)",
+        "status": "UNCHANGED_OR_IMPROVED"
+      },
+      {
+        "baseline": {
+          "cognitiveComplexity": 56,
+          "cyclomaticComplexity": 27,
+          "maxNestingDepth": 4,
+          "signature": "private MainPathProjection buildMainPathProjection(DiscoveredTransformation mainPath, Map<String,String> rawExpressionToClusterId, Map<String,CanonicalExpressionCluster> clustersByHash, boolean showLowSignal, SemanticMacroStepDisplay showMacroSteps)",
+          "sourceFile": "app/src/main/java/de/regelsuche/api/searchgraph/semantic/SemanticSearchGraphAssembler.java",
+          "type": "de.regelsuche.api.searchgraph.semantic.SemanticSearchGraphAssembler"
+        },
+        "blocked": false,
+        "cognitiveIncrease": 0,
+        "current": {
+          "cognitiveComplexity": 56,
+          "cyclomaticComplexity": 27,
+          "maxNestingDepth": 4,
+          "signature": "private MainPathProjection buildMainPathProjection(DiscoveredTransformation mainPath, Map<String,String> rawExpressionToClusterId, Map<String,CanonicalExpressionCluster> clustersByHash, boolean showLowSignal, SemanticMacroStepDisplay showMacroSteps)",
+          "sourceFile": "app/src/main/java/de/regelsuche/api/searchgraph/semantic/SemanticSearchGraphAssembler.java",
+          "type": "de.regelsuche.api.searchgraph.semantic.SemanticSearchGraphAssembler"
+        },
+        "cyclomaticIncrease": 0,
+        "exceptionId": null,
+        "identity": "app/src/main/java/de/regelsuche/api/searchgraph/semantic/SemanticSearchGraphAssembler.java|private MainPathProjection buildMainPathProjection(DiscoveredTransformation mainPath, Map<String,String> rawExpressionToClusterId, Map<String,CanonicalExpressionCluster> clustersByHash, boolean showLowSignal, SemanticMacroStepDisplay showMacroSteps)",
+        "status": "UNCHANGED_OR_IMPROVED"
+      },
+      {
+        "baseline": {
+          "cognitiveComplexity": 60,
+          "cyclomaticComplexity": 33,
+          "maxNestingDepth": 3,
+          "signature": "private List<String> validate(JsonNode root, Path evidenceDirectory)",
+          "sourceFile": "app/src/main/java/de/regelsuche/docs/DiscoveryEvidenceSchemaV1.java",
+          "type": "de.regelsuche.docs.DiscoveryEvidenceSchemaV1"
+        },
+        "blocked": false,
+        "cognitiveIncrease": 0,
+        "current": {
+          "cognitiveComplexity": 60,
+          "cyclomaticComplexity": 33,
+          "maxNestingDepth": 3,
+          "signature": "private List<String> validate(JsonNode root, Path evidenceDirectory)",
+          "sourceFile": "app/src/main/java/de/regelsuche/docs/DiscoveryEvidenceSchemaV1.java",
+          "type": "de.regelsuche.docs.DiscoveryEvidenceSchemaV1"
+        },
+        "cyclomaticIncrease": 0,
+        "exceptionId": null,
+        "identity": "app/src/main/java/de/regelsuche/docs/DiscoveryEvidenceSchemaV1.java|private List<String> validate(JsonNode root, Path evidenceDirectory)",
+        "status": "UNCHANGED_OR_IMPROVED"
+      },
+      {
+        "baseline": {
+          "cognitiveComplexity": 57,
+          "cyclomaticComplexity": 29,
+          "maxNestingDepth": 5,
+          "signature": "public String write(DiscoveryBenchmarkEvidence evidence, String evidenceFileName)",
+          "sourceFile": "app/src/main/java/de/regelsuche/docs/SearchSpaceGallerySvgWriter.java",
+          "type": "de.regelsuche.docs.SearchSpaceGallerySvgWriter"
+        },
+        "blocked": false,
+        "cognitiveIncrease": 0,
+        "current": {
+          "cognitiveComplexity": 57,
+          "cyclomaticComplexity": 29,
+          "maxNestingDepth": 5,
+          "signature": "public String write(DiscoveryBenchmarkEvidence evidence, String evidenceFileName)",
+          "sourceFile": "app/src/main/java/de/regelsuche/docs/SearchSpaceGallerySvgWriter.java",
+          "type": "de.regelsuche.docs.SearchSpaceGallerySvgWriter"
+        },
+        "cyclomaticIncrease": 0,
+        "exceptionId": null,
+        "identity": "app/src/main/java/de/regelsuche/docs/SearchSpaceGallerySvgWriter.java|public String write(DiscoveryBenchmarkEvidence evidence, String evidenceFileName)",
+        "status": "UNCHANGED_OR_IMPROVED"
+      },
+      {
+        "baseline": {
+          "cognitiveComplexity": 26,
+          "cyclomaticComplexity": 26,
+          "maxNestingDepth": 2,
+          "signature": "private String renderStatusOverview(ReferenceCampaignRunner.CampaignReport report)",
+          "sourceFile": "app/src/main/java/de/regelsuche/docs/StaticReferencePageGenerator.java",
+          "type": "de.regelsuche.docs.StaticReferencePageGenerator"
+        },
+        "blocked": false,
+        "cognitiveIncrease": 0,
+        "current": {
+          "cognitiveComplexity": 26,
+          "cyclomaticComplexity": 26,
+          "maxNestingDepth": 2,
+          "signature": "private String renderStatusOverview(ReferenceCampaignRunner.CampaignReport report)",
+          "sourceFile": "app/src/main/java/de/regelsuche/docs/StaticReferencePageGenerator.java",
+          "type": "de.regelsuche.docs.StaticReferencePageGenerator"
+        },
+        "cyclomaticIncrease": 0,
+        "exceptionId": null,
+        "identity": "app/src/main/java/de/regelsuche/docs/StaticReferencePageGenerator.java|private String renderStatusOverview(ReferenceCampaignRunner.CampaignReport report)",
+        "status": "UNCHANGED_OR_IMPROVED"
+      },
+      {
+        "baseline": {
+          "cognitiveComplexity": 11,
+          "cyclomaticComplexity": 29,
+          "maxNestingDepth": 3,
+          "signature": "public static String ariaLabel(String expression, Locale locale)",
+          "sourceFile": "app/src/main/java/de/regelsuche/export/layout/AstAriaRenderer.java",
+          "type": "de.regelsuche.export.layout.AstAriaRenderer"
+        },
+        "blocked": false,
+        "cognitiveIncrease": 0,
+        "current": {
+          "cognitiveComplexity": 11,
+          "cyclomaticComplexity": 29,
+          "maxNestingDepth": 3,
+          "signature": "public static String ariaLabel(String expression, Locale locale)",
+          "sourceFile": "app/src/main/java/de/regelsuche/export/layout/AstAriaRenderer.java",
+          "type": "de.regelsuche.export.layout.AstAriaRenderer"
+        },
+        "cyclomaticIncrease": 0,
+        "exceptionId": null,
+        "identity": "app/src/main/java/de/regelsuche/export/layout/AstAriaRenderer.java|public static String ariaLabel(String expression, Locale locale)",
+        "status": "UNCHANGED_OR_IMPROVED"
+      },
+      {
+        "baseline": {
+          "cognitiveComplexity": 47,
+          "cyclomaticComplexity": 21,
+          "maxNestingDepth": 5,
+          "signature": "public SearchResult search(SearchRequest requested)",
+          "sourceFile": "app/src/main/java/de/regelsuche/radar/RuleRadarSearchService.java",
+          "type": "de.regelsuche.radar.RuleRadarSearchService"
+        },
+        "blocked": false,
+        "cognitiveIncrease": 0,
+        "current": {
+          "cognitiveComplexity": 47,
+          "cyclomaticComplexity": 21,
+          "maxNestingDepth": 5,
+          "signature": "public SearchResult search(SearchRequest requested)",
+          "sourceFile": "app/src/main/java/de/regelsuche/radar/RuleRadarSearchService.java",
+          "type": "de.regelsuche.radar.RuleRadarSearchService"
+        },
+        "cyclomaticIncrease": 0,
+        "exceptionId": null,
+        "identity": "app/src/main/java/de/regelsuche/radar/RuleRadarSearchService.java|public SearchResult search(SearchRequest requested)",
+        "status": "UNCHANGED_OR_IMPROVED"
+      },
+      {
+        "baseline": {
+          "cognitiveComplexity": 22,
+          "cyclomaticComplexity": 33,
+          "maxNestingDepth": 2,
+          "signature": "private void handleExports(HttpExchange exchange)",
+          "sourceFile": "app/src/main/java/de/regelsuche/web/WebWorkbenchServer.java",
+          "type": "de.regelsuche.web.WebWorkbenchServer"
+        },
+        "blocked": false,
+        "cognitiveIncrease": 0,
+        "current": {
+          "cognitiveComplexity": 22,
+          "cyclomaticComplexity": 33,
+          "maxNestingDepth": 2,
+          "signature": "private void handleExports(HttpExchange exchange)",
+          "sourceFile": "app/src/main/java/de/regelsuche/web/WebWorkbenchServer.java",
+          "type": "de.regelsuche.web.WebWorkbenchServer"
+        },
+        "cyclomaticIncrease": 0,
+        "exceptionId": null,
+        "identity": "app/src/main/java/de/regelsuche/web/WebWorkbenchServer.java|private void handleExports(HttpExchange exchange)",
+        "status": "UNCHANGED_OR_IMPROVED"
+      },
+      {
+        "baseline": {
+          "cognitiveComplexity": 25,
+          "cyclomaticComplexity": 26,
+          "maxNestingDepth": 1,
+          "signature": "private static void validateSuccessfulLifecycle(EvaluationReport evaluation, NoveltyReport novelty, ProofReport proof, HypothesisCandidate lifecycleCandidate, LifecycleDecision lifecycleDecision)",
+          "sourceFile": "regelsuche-autopilot/src/main/java/de/regelsuche/experiments/autopilot/AutonomousProductionLifecycleRunner.java",
+          "type": "de.regelsuche.experiments.autopilot.AutonomousProductionLifecycleRunner"
+        },
+        "blocked": false,
+        "cognitiveIncrease": 0,
+        "current": {
+          "cognitiveComplexity": 25,
+          "cyclomaticComplexity": 26,
+          "maxNestingDepth": 1,
+          "signature": "private static void validateSuccessfulLifecycle(EvaluationReport evaluation, NoveltyReport novelty, ProofReport proof, HypothesisCandidate lifecycleCandidate, LifecycleDecision lifecycleDecision)",
+          "sourceFile": "regelsuche-autopilot/src/main/java/de/regelsuche/experiments/autopilot/AutonomousProductionLifecycleRunner.java",
+          "type": "de.regelsuche.experiments.autopilot.AutonomousProductionLifecycleRunner"
+        },
+        "cyclomaticIncrease": 0,
+        "exceptionId": null,
+        "identity": "regelsuche-autopilot/src/main/java/de/regelsuche/experiments/autopilot/AutonomousProductionLifecycleRunner.java|private static void validateSuccessfulLifecycle(EvaluationReport evaluation, NoveltyReport novelty, ProofReport proof, HypothesisCandidate lifecycleCandidate, LifecycleDecision lifecycleDecision)",
+        "status": "UNCHANGED_OR_IMPROVED"
+      },
+      {
+        "baseline": {
+          "cognitiveComplexity": 34,
+          "cyclomaticComplexity": 18,
+          "maxNestingDepth": 4,
+          "signature": "private static PartialState structuralCompare(PatternExpr pattern, Expr expression, int limit)",
+          "sourceFile": "regelsuche-core/src/main/java/de/regelsuche/transform/PatternMatchAnalyzer.java",
+          "type": "de.regelsuche.transform.PatternMatchAnalyzer"
+        },
+        "blocked": false,
+        "cognitiveIncrease": 0,
+        "current": {
+          "cognitiveComplexity": 34,
+          "cyclomaticComplexity": 18,
+          "maxNestingDepth": 4,
+          "signature": "private static PartialState structuralCompare(PatternExpr pattern, Expr expression, int limit)",
+          "sourceFile": "regelsuche-core/src/main/java/de/regelsuche/transform/PatternMatchAnalyzer.java",
+          "type": "de.regelsuche.transform.PatternMatchAnalyzer"
+        },
+        "cyclomaticIncrease": 0,
+        "exceptionId": null,
+        "identity": "regelsuche-core/src/main/java/de/regelsuche/transform/PatternMatchAnalyzer.java|private static PartialState structuralCompare(PatternExpr pattern, Expr expression, int limit)",
+        "status": "UNCHANGED_OR_IMPROVED"
+      },
+      {
+        "baseline": {
+          "cognitiveComplexity": 64,
+          "cyclomaticComplexity": 25,
+          "maxNestingDepth": 5,
+          "signature": "private static List<SeedExpression> parseYaml(String content)",
+          "sourceFile": "regelsuche-experiments/src/main/java/de/regelsuche/example/ScientificSeedCorpora.java",
+          "type": "de.regelsuche.example.ScientificSeedCorpora"
+        },
+        "blocked": false,
+        "cognitiveIncrease": 0,
+        "current": {
+          "cognitiveComplexity": 64,
+          "cyclomaticComplexity": 25,
+          "maxNestingDepth": 5,
+          "signature": "private static List<SeedExpression> parseYaml(String content)",
+          "sourceFile": "regelsuche-experiments/src/main/java/de/regelsuche/example/ScientificSeedCorpora.java",
+          "type": "de.regelsuche.example.ScientificSeedCorpora"
+        },
+        "cyclomaticIncrease": 0,
+        "exceptionId": null,
+        "identity": "regelsuche-experiments/src/main/java/de/regelsuche/example/ScientificSeedCorpora.java|private static List<SeedExpression> parseYaml(String content)",
+        "status": "UNCHANGED_OR_IMPROVED"
+      },
+      {
+        "baseline": {
+          "cognitiveComplexity": 26,
+          "cyclomaticComplexity": 27,
+          "maxNestingDepth": 1,
+          "signature": "private static void validate(int minimumImprovedFinalTestCases, int minimumDistinctImprovedFamilies, int minimumNewlyReachedCases, boolean allowMaterialWorkReductionRoute, int minimumMechanicalWorkReductionPermille, int minimumRetainedProgramPrimitiveSteps, boolean requireCompositionTopology, boolean requireDecisionTopology, int maximumCorrectnessRegressions, int maximumHiddenAssumptionRegressions, int maximumUnexpectedUnsupportedCases, int maximumTechnicalFailures, int maximumProgramNodes, int maximumGenomeRules, int requiredCleanReproductions, boolean requirePinnedContainerReproduction, SuccessRoute successRoute, NullResultPolicy nullResultPolicy)",
+          "sourceFile": "regelsuche-learning/src/main/java/de/regelsuche/evolution/EvolutionRewriteProgramAcceptanceThresholds.java",
+          "type": "de.regelsuche.evolution.EvolutionRewriteProgramAcceptanceThresholds"
+        },
+        "blocked": false,
+        "cognitiveIncrease": 0,
+        "current": {
+          "cognitiveComplexity": 26,
+          "cyclomaticComplexity": 27,
+          "maxNestingDepth": 1,
+          "signature": "private static void validate(int minimumImprovedFinalTestCases, int minimumDistinctImprovedFamilies, int minimumNewlyReachedCases, boolean allowMaterialWorkReductionRoute, int minimumMechanicalWorkReductionPermille, int minimumRetainedProgramPrimitiveSteps, boolean requireCompositionTopology, boolean requireDecisionTopology, int maximumCorrectnessRegressions, int maximumHiddenAssumptionRegressions, int maximumUnexpectedUnsupportedCases, int maximumTechnicalFailures, int maximumProgramNodes, int maximumGenomeRules, int requiredCleanReproductions, boolean requirePinnedContainerReproduction, SuccessRoute successRoute, NullResultPolicy nullResultPolicy)",
+          "sourceFile": "regelsuche-learning/src/main/java/de/regelsuche/evolution/EvolutionRewriteProgramAcceptanceThresholds.java",
+          "type": "de.regelsuche.evolution.EvolutionRewriteProgramAcceptanceThresholds"
+        },
+        "cyclomaticIncrease": 0,
+        "exceptionId": null,
+        "identity": "regelsuche-learning/src/main/java/de/regelsuche/evolution/EvolutionRewriteProgramAcceptanceThresholds.java|private static void validate(int minimumImprovedFinalTestCases, int minimumDistinctImprovedFamilies, int minimumNewlyReachedCases, boolean allowMaterialWorkReductionRoute, int minimumMechanicalWorkReductionPermille, int minimumRetainedProgramPrimitiveSteps, boolean requireCompositionTopology, boolean requireDecisionTopology, int maximumCorrectnessRegressions, int maximumHiddenAssumptionRegressions, int maximumUnexpectedUnsupportedCases, int maximumTechnicalFailures, int maximumProgramNodes, int maximumGenomeRules, int requiredCleanReproductions, boolean requirePinnedContainerReproduction, SuccessRoute successRoute, NullResultPolicy nullResultPolicy)",
+        "status": "UNCHANGED_OR_IMPROVED"
+      },
+      {
+        "baseline": {
+          "cognitiveComplexity": 25,
+          "cyclomaticComplexity": 26,
+          "maxNestingDepth": 1,
+          "signature": "private static void validate(OpenTargetConjecture conjecture, EvaluationReport evaluation, Instant createdAt)",
+          "sourceFile": "regelsuche-learning/src/main/java/de/regelsuche/mining/OpenTargetHypothesisCandidateAdapter.java",
+          "type": "de.regelsuche.mining.OpenTargetHypothesisCandidateAdapter"
+        },
+        "blocked": false,
+        "cognitiveIncrease": 0,
+        "current": {
+          "cognitiveComplexity": 25,
+          "cyclomaticComplexity": 26,
+          "maxNestingDepth": 1,
+          "signature": "private static void validate(OpenTargetConjecture conjecture, EvaluationReport evaluation, Instant createdAt)",
+          "sourceFile": "regelsuche-learning/src/main/java/de/regelsuche/mining/OpenTargetHypothesisCandidateAdapter.java",
+          "type": "de.regelsuche.mining.OpenTargetHypothesisCandidateAdapter"
+        },
+        "cyclomaticIncrease": 0,
+        "exceptionId": null,
+        "identity": "regelsuche-learning/src/main/java/de/regelsuche/mining/OpenTargetHypothesisCandidateAdapter.java|private static void validate(OpenTargetConjecture conjecture, EvaluationReport evaluation, Instant createdAt)",
+        "status": "UNCHANGED_OR_IMPROVED"
+      },
+      {
+        "baseline": {
+          "cognitiveComplexity": 57,
+          "cyclomaticComplexity": 22,
+          "maxNestingDepth": 5,
+          "signature": "RulePackage parse(Path path, List<String> lines)",
+          "sourceFile": "regelsuche-plugin-api/src/main/java/de/regelsuche/plugin/RuleFileParser.java",
+          "type": "de.regelsuche.plugin.RuleFileParser"
+        },
+        "blocked": false,
+        "cognitiveIncrease": 0,
+        "current": {
+          "cognitiveComplexity": 57,
+          "cyclomaticComplexity": 22,
+          "maxNestingDepth": 5,
+          "signature": "RulePackage parse(Path path, List<String> lines)",
+          "sourceFile": "regelsuche-plugin-api/src/main/java/de/regelsuche/plugin/RuleFileParser.java",
+          "type": "de.regelsuche.plugin.RuleFileParser"
+        },
+        "cyclomaticIncrease": 0,
+        "exceptionId": null,
+        "identity": "regelsuche-plugin-api/src/main/java/de/regelsuche/plugin/RuleFileParser.java|RulePackage parse(Path path, List<String> lines)",
+        "status": "UNCHANGED_OR_IMPROVED"
+      },
+      {
+        "baseline": {
+          "cognitiveComplexity": 44,
+          "cyclomaticComplexity": 16,
+          "maxNestingDepth": 4,
+          "signature": "public List<SearchState> search(SearchProblem problem)",
+          "sourceFile": "regelsuche-search/src/main/java/de/regelsuche/search/strategy/BeamSearchStrategy.java",
+          "type": "de.regelsuche.search.strategy.BeamSearchStrategy"
+        },
+        "blocked": false,
+        "cognitiveIncrease": -3,
+        "current": {
+          "cognitiveComplexity": 41,
+          "cyclomaticComplexity": 15,
+          "maxNestingDepth": 4,
+          "signature": "public List<SearchState> search(SearchProblem problem)",
+          "sourceFile": "regelsuche-search/src/main/java/de/regelsuche/search/strategy/BeamSearchStrategy.java",
+          "type": "de.regelsuche.search.strategy.BeamSearchStrategy"
+        },
+        "cyclomaticIncrease": -1,
+        "exceptionId": null,
+        "identity": "regelsuche-search/src/main/java/de/regelsuche/search/strategy/BeamSearchStrategy.java|public List<SearchState> search(SearchProblem problem)",
+        "status": "UNCHANGED_OR_IMPROVED"
+      },
+      {
+        "baseline": {
+          "cognitiveComplexity": 38,
+          "cyclomaticComplexity": 23,
+          "maxNestingDepth": 3,
+          "signature": "public PortfolioRun execute(PortfolioRequest request, CancellationToken cancellationToken)",
+          "sourceFile": "regelsuche-solver-portfolio/src/main/java/de/regelsuche/solver/portfolio/SolverPortfolioExecutor.java",
+          "type": "de.regelsuche.solver.portfolio.SolverPortfolioExecutor"
+        },
+        "blocked": false,
+        "cognitiveIncrease": 0,
+        "current": {
+          "cognitiveComplexity": 38,
+          "cyclomaticComplexity": 23,
+          "maxNestingDepth": 3,
+          "signature": "public PortfolioRun execute(PortfolioRequest request, CancellationToken cancellationToken)",
+          "sourceFile": "regelsuche-solver-portfolio/src/main/java/de/regelsuche/solver/portfolio/SolverPortfolioExecutor.java",
+          "type": "de.regelsuche.solver.portfolio.SolverPortfolioExecutor"
+        },
+        "cyclomaticIncrease": 0,
+        "exceptionId": null,
+        "identity": "regelsuche-solver-portfolio/src/main/java/de/regelsuche/solver/portfolio/SolverPortfolioExecutor.java|public PortfolioRun execute(PortfolioRequest request, CancellationToken cancellationToken)",
+        "status": "UNCHANGED_OR_IMPROVED"
+      },
+      {
+        "baseline": {
+          "cognitiveComplexity": 21,
+          "cyclomaticComplexity": 31,
+          "maxNestingDepth": 2,
+          "signature": "private Evaluation evaluate(Expr expression, Map<String,RuntimeValue> variables)",
+          "sourceFile": "regelsuche-validation/src/main/java/de/regelsuche/validation/DeterministicCounterexampleSearchService.java",
+          "type": "de.regelsuche.validation.DeterministicCounterexampleSearchService"
+        },
+        "blocked": false,
+        "cognitiveIncrease": 0,
+        "current": {
+          "cognitiveComplexity": 21,
+          "cyclomaticComplexity": 31,
+          "maxNestingDepth": 2,
+          "signature": "private Evaluation evaluate(Expr expression, Map<String,RuntimeValue> variables)",
+          "sourceFile": "regelsuche-validation/src/main/java/de/regelsuche/validation/DeterministicCounterexampleSearchService.java",
+          "type": "de.regelsuche.validation.DeterministicCounterexampleSearchService"
+        },
+        "cyclomaticIncrease": 0,
+        "exceptionId": null,
+        "identity": "regelsuche-validation/src/main/java/de/regelsuche/validation/DeterministicCounterexampleSearchService.java|private Evaluation evaluate(Expr expression, Map<String,RuntimeValue> variables)",
+        "status": "UNCHANGED_OR_IMPROVED"
+      }
+    ],
+    "currentHotspotCount": 17,
+    "retiredOrNoLongerTopHotspots": [
+      {
+        "cognitiveComplexity": 33,
+        "cyclomaticComplexity": 26,
+        "maxNestingDepth": 2,
+        "signature": "private static Expr foldBinary(Expr left, BinaryOperator op, Expr right)",
+        "sourceFile": "regelsuche-core/src/main/java/de/regelsuche/calculus/Differentiator.java",
+        "type": "de.regelsuche.calculus.Differentiator"
+      },
+      {
+        "cognitiveComplexity": 36,
+        "cyclomaticComplexity": 28,
+        "maxNestingDepth": 3,
+        "signature": "private static boolean matchInternal(PatternExpr pattern, Expr expression, Map<String,Expr> bindings, RecognitionProfile profile, MatchBudget budget)",
+        "sourceFile": "regelsuche-core/src/main/java/de/regelsuche/transform/EquivalenceAwarePatternMatcher.java",
+        "type": "de.regelsuche.transform.EquivalenceAwarePatternMatcher"
+      },
+      {
+        "cognitiveComplexity": 38,
+        "cyclomaticComplexity": 13,
+        "maxNestingDepth": 4,
+        "signature": "private int applyAllRules(EGraph eGraph, EGraphPatternMatcher matcher, EGraphPatternApplier applier, ToIntFunction<ENode> costOfNode, Map<String,Integer> appliedRules, Collection<EClassId> classSnapshot)",
+        "sourceFile": "regelsuche-egraph/src/main/java/de/regelsuche/egraph/EqualitySaturation.java",
+        "type": "de.regelsuche.egraph.EqualitySaturation"
+      }
+    ],
+    "schema": "regelsuche.quality.complexity-hotspot-report/v1",
+    "status": "PASSED",
+    "violations": []
+  },
+  "methods": [
+    {
+      "cognitiveComplexity": 27,
+      "cyclomaticComplexity": 15,
+      "signature": "public static OptionalInt selectDisagreeing(List<Law> hypotheses, List<State> offers)",
+      "sourceFile": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ParticleDynamics.java",
+      "type": "de.regelsuche.math.algorithms.scientific.ParticleDynamics"
+    },
+    {
+      "cognitiveComplexity": 4,
+      "cyclomaticComplexity": 4,
+      "signature": "public static Optional<Fit> fit(List<Trajectory> observations, Options options)",
+      "sourceFile": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ParticleDynamics.java",
+      "type": "de.regelsuche.math.algorithms.scientific.ParticleDynamics"
+    },
+    {
+      "cognitiveComplexity": 0,
+      "cyclomaticComplexity": 1,
+      "signature": "private ParticleDynamics()",
+      "sourceFile": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ParticleDynamics.java",
+      "type": "de.regelsuche.math.algorithms.scientific.ParticleDynamics"
+    },
+    {
+      "cognitiveComplexity": 8,
+      "cyclomaticComplexity": 8,
+      "signature": "private static void validateTrajectories(List<Trajectory> trajectories, Options options)",
+      "sourceFile": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ParticleDynamics.java",
+      "type": "de.regelsuche.math.algorithms.scientific.ParticleDynamics"
+    },
+    {
+      "cognitiveComplexity": 18,
+      "cyclomaticComplexity": 10,
+      "signature": "private static List<Spec> specifications(Options options)",
+      "sourceFile": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ParticleDynamics.java",
+      "type": "de.regelsuche.math.algorithms.scientific.ParticleDynamics"
+    },
+    {
+      "cognitiveComplexity": 7,
+      "cyclomaticComplexity": 6,
+      "signature": "private static Candidate assessCandidate(List<Trajectory> trajectories, Spec spec, Options options)",
+      "sourceFile": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ParticleDynamics.java",
+      "type": "de.regelsuche.math.algorithms.scientific.ParticleDynamics"
+    },
+    {
+      "cognitiveComplexity": 3,
+      "cyclomaticComplexity": 3,
+      "signature": "private static double validationScore(List<Trajectory> trajectories, List<Block> blocks, Spec spec)",
+      "sourceFile": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ParticleDynamics.java",
+      "type": "de.regelsuche.math.algorithms.scientific.ParticleDynamics"
+    },
+    {
+      "cognitiveComplexity": 23,
+      "cyclomaticComplexity": 8,
+      "signature": "private static Block block(Trajectory t, Spec spec, int window)",
+      "sourceFile": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ParticleDynamics.java",
+      "type": "de.regelsuche.math.algorithms.scientific.ParticleDynamics"
+    },
+    {
+      "cognitiveComplexity": 19,
+      "cyclomaticComplexity": 7,
+      "signature": "private static Block positionBlock(Trajectory t, Spec spec, int window)",
+      "sourceFile": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ParticleDynamics.java",
+      "type": "de.regelsuche.math.algorithms.scientific.ParticleDynamics"
+    },
+    {
+      "cognitiveComplexity": 10,
+      "cyclomaticComplexity": 8,
+      "signature": "private static double[] features(double[][] x, double[] masses, int i, int axis, Spec spec)",
+      "sourceFile": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ParticleDynamics.java",
+      "type": "de.regelsuche.math.algorithms.scientific.ParticleDynamics"
+    },
+    {
+      "cognitiveComplexity": 6,
+      "cyclomaticComplexity": 6,
+      "signature": "private static Fitted fitRows(List<Trajectory> trajectories, List<Block> blocks, Spec spec, int excluded)",
+      "sourceFile": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ParticleDynamics.java",
+      "type": "de.regelsuche.math.algorithms.scientific.ParticleDynamics"
+    },
+    {
+      "cognitiveComplexity": 7,
+      "cyclomaticComplexity": 5,
+      "signature": "private static boolean[] fixedParticles(List<Trajectory> trajectories, Spec spec, int excluded)",
+      "sourceFile": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ParticleDynamics.java",
+      "type": "de.regelsuche.math.algorithms.scientific.ParticleDynamics"
+    },
+    {
+      "cognitiveComplexity": 4,
+      "cyclomaticComplexity": 4,
+      "signature": "private static boolean stationary(Trajectory t, int particle)",
+      "sourceFile": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ParticleDynamics.java",
+      "type": "de.regelsuche.math.algorithms.scientific.ParticleDynamics"
+    },
+    {
+      "cognitiveComplexity": 10,
+      "cyclomaticComplexity": 5,
+      "signature": "private static int fittingRowCount(List<Block> blocks, boolean[] fixed, int excluded)",
+      "sourceFile": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ParticleDynamics.java",
+      "type": "de.regelsuche.math.algorithms.scientific.ParticleDynamics"
+    },
+    {
+      "cognitiveComplexity": 6,
+      "cyclomaticComplexity": 4,
+      "signature": "private static int appendRows(Block block, boolean[] fixed, double[][] columns, double[] target, int row)",
+      "sourceFile": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ParticleDynamics.java",
+      "type": "de.regelsuche.math.algorithms.scientific.ParticleDynamics"
+    },
+    {
+      "cognitiveComplexity": 9,
+      "cyclomaticComplexity": 8,
+      "signature": "private static Fitted fittedLaw(Spec spec, boolean[] fixed, double[] coefficients, int d)",
+      "sourceFile": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ParticleDynamics.java",
+      "type": "de.regelsuche.math.algorithms.scientific.ParticleDynamics"
+    },
+    {
+      "cognitiveComplexity": 6,
+      "cyclomaticComplexity": 4,
+      "signature": "private static double error(Block block, Fitted fitted)",
+      "sourceFile": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ParticleDynamics.java",
+      "type": "de.regelsuche.math.algorithms.scientific.ParticleDynamics"
+    },
+    {
+      "cognitiveComplexity": 1,
+      "cyclomaticComplexity": 2,
+      "signature": "private static double kernel(double[] a, double[] b, double power, double softening)",
+      "sourceFile": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ParticleDynamics.java",
+      "type": "de.regelsuche.math.algorithms.scientific.ParticleDynamics"
+    },
+    {
+      "cognitiveComplexity": 14,
+      "cyclomaticComplexity": 14,
+      "signature": "private static void validate(double[][] x, double[][] v, double[] masses)",
+      "sourceFile": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ParticleDynamics.java",
+      "type": "de.regelsuche.math.algorithms.scientific.ParticleDynamics"
+    },
+    {
+      "cognitiveComplexity": 0,
+      "cyclomaticComplexity": 1,
+      "signature": "private static boolean finite(double[] values)",
+      "sourceFile": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ParticleDynamics.java",
+      "type": "de.regelsuche.math.algorithms.scientific.ParticleDynamics"
+    },
+    {
+      "cognitiveComplexity": 1,
+      "cyclomaticComplexity": 2,
+      "signature": "private static void checkCancelled()",
+      "sourceFile": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ParticleDynamics.java",
+      "type": "de.regelsuche.math.algorithms.scientific.ParticleDynamics"
+    },
+    {
+      "cognitiveComplexity": 0,
+      "cyclomaticComplexity": 1,
+      "signature": "private static double[][] copy(double[][] values)",
+      "sourceFile": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ParticleDynamics.java",
+      "type": "de.regelsuche.math.algorithms.scientific.ParticleDynamics"
+    },
+    {
+      "cognitiveComplexity": 0,
+      "cyclomaticComplexity": 1,
+      "signature": "private static double[][][] copy(double[][][] values)",
+      "sourceFile": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ParticleDynamics.java",
+      "type": "de.regelsuche.math.algorithms.scientific.ParticleDynamics"
+    },
+    {
+      "cognitiveComplexity": 18,
+      "cyclomaticComplexity": 14,
+      "signature": "public static Row fitRow(double[] times, double[] positions, double[][] features)",
+      "sourceFile": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/WeakPositionBalance.java",
+      "type": "de.regelsuche.math.algorithms.scientific.WeakPositionBalance"
+    },
+    {
+      "cognitiveComplexity": 0,
+      "cyclomaticComplexity": 1,
+      "signature": "private WeakPositionBalance()",
+      "sourceFile": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/WeakPositionBalance.java",
+      "type": "de.regelsuche.math.algorithms.scientific.WeakPositionBalance"
+    },
+    {
+      "cognitiveComplexity": 14,
+      "cyclomaticComplexity": 14,
+      "signature": "private static int validate(double[] times, double[] positions, double[][] features)",
+      "sourceFile": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/WeakPositionBalance.java",
+      "type": "de.regelsuche.math.algorithms.scientific.WeakPositionBalance"
+    },
+    {
+      "cognitiveComplexity": 1,
+      "cyclomaticComplexity": 2,
+      "signature": "private static void requireFinite(double value)",
+      "sourceFile": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/WeakPositionBalance.java",
+      "type": "de.regelsuche.math.algorithms.scientific.WeakPositionBalance"
+    },
+    {
+      "cognitiveComplexity": 4,
+      "cyclomaticComplexity": 4,
+      "signature": "public static void main(String[] args)",
+      "sourceFile": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ParticleDynamicsStudy.java",
+      "type": "de.regelsuche.math.algorithms.scientific.ParticleDynamicsStudy"
+    },
+    {
+      "cognitiveComplexity": 0,
+      "cyclomaticComplexity": 1,
+      "signature": "private ParticleDynamicsStudy()",
+      "sourceFile": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ParticleDynamicsStudy.java",
+      "type": "de.regelsuche.math.algorithms.scientific.ParticleDynamicsStudy"
+    },
+    {
+      "cognitiveComplexity": 2,
+      "cyclomaticComplexity": 3,
+      "signature": "private static List<Optional<ParticleDynamics.Fit>> fitVariants(String family, double noise, List<String> models)",
+      "sourceFile": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ParticleDynamicsStudy.java",
+      "type": "de.regelsuche.math.algorithms.scientific.ParticleDynamicsStudy"
+    },
+    {
+      "cognitiveComplexity": 1,
+      "cyclomaticComplexity": 2,
+      "signature": "private static String modelRow(String family, double noise, String variant, Optional<ParticleDynamics.Fit> fit, double elapsed)",
+      "sourceFile": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ParticleDynamicsStudy.java",
+      "type": "de.regelsuche.math.algorithms.scientific.ParticleDynamicsStudy"
+    },
+    {
+      "cognitiveComplexity": 3,
+      "cyclomaticComplexity": 3,
+      "signature": "private static void evaluateCases(String family, double noise, List<Optional<ParticleDynamics.Fit>> fits, List<String> results)",
+      "sourceFile": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ParticleDynamicsStudy.java",
+      "type": "de.regelsuche.math.algorithms.scientific.ParticleDynamicsStudy"
+    },
+    {
+      "cognitiveComplexity": 3,
+      "cyclomaticComplexity": 4,
+      "signature": "private static String evaluation(Optional<ParticleDynamics.Fit> fit, ParticleDynamics.State state, double[][] actual)",
+      "sourceFile": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ParticleDynamicsStudy.java",
+      "type": "de.regelsuche.math.algorithms.scientific.ParticleDynamicsStudy"
+    },
+    {
+      "cognitiveComplexity": 2,
+      "cyclomaticComplexity": 7,
+      "signature": "private static ParticleDynamics.Trajectory trajectory(String family, Random random, boolean heldOut)",
+      "sourceFile": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ParticleDynamicsStudy.java",
+      "type": "de.regelsuche.math.algorithms.scientific.ParticleDynamicsStudy"
+    },
+    {
+      "cognitiveComplexity": 6,
+      "cyclomaticComplexity": 4,
+      "signature": "private static ParticleDynamics.Trajectory noisy(ParticleDynamics.Trajectory source, double sd, Random random)",
+      "sourceFile": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ParticleDynamicsStudy.java",
+      "type": "de.regelsuche.math.algorithms.scientific.ParticleDynamicsStudy"
+    }
+  ],
+  "new_runtime_classes_sha256": {
+    "ParticleBridge.class": "62c7e781cc51c46e5f8b2fec5f2fd5c50787018912db1ed4c19c6b3f253d271b",
+    "de/regelsuche/math/algorithms/scientific/CenteredLeastSquares.class": "9d85d99645faedba24da75f0e4ddbeae779ee58595cc95348c6b30f986e99025",
+    "de/regelsuche/math/algorithms/scientific/ParticleDynamics$Block.class": "aed5ee838b4aa7775d68f9f24640515137e39d0036a2700814d9c6e4cc928a7f",
+    "de/regelsuche/math/algorithms/scientific/ParticleDynamics$Candidate.class": "5619214b7f7b2109d0e713bf7e6733b73cad5104ff669ce6d096f0b2b26b69f8",
+    "de/regelsuche/math/algorithms/scientific/ParticleDynamics$Fit.class": "9550850883fc765c4c117597ea4f4083b08171338ff3a528f39cb66ef1095560",
+    "de/regelsuche/math/algorithms/scientific/ParticleDynamics$Fitted.class": "43209bb75028e42fd23e046bf5e6190f19f803e036787ebb8dba8a868bacbf3a",
+    "de/regelsuche/math/algorithms/scientific/ParticleDynamics$Law.class": "df83015b373fd2e8a231bdbe0e4b2dc62c2b966c517daa204ce989eaaa8f063b",
+    "de/regelsuche/math/algorithms/scientific/ParticleDynamics$Options.class": "af206a8105425228d01633d03011b1c301c7870b024856afb9f3fdb669622987",
+    "de/regelsuche/math/algorithms/scientific/ParticleDynamics$Spec.class": "0005ae4e8bbd4eaee4020c842b1ff46eeeb14ac8112b73663016e51fa1d13f78",
+    "de/regelsuche/math/algorithms/scientific/ParticleDynamics$State.class": "af951de3385c20eb8da35fa6d4177c40e21dd4a5bf1a7d4512c37e4842451d46",
+    "de/regelsuche/math/algorithms/scientific/ParticleDynamics$Trajectory.class": "214f543319390589cadfa9d7b6fda15f0261c46889016b85e09151462ec1e55b",
+    "de/regelsuche/math/algorithms/scientific/ParticleDynamics.class": "c4139918367ba3b70ee72e428c14c2503c76dd52632b5a379f48f073eb309b52",
+    "de/regelsuche/math/algorithms/scientific/WeakPositionBalance$Row.class": "fbd333067dec926564be4fe495145fa1c0dc565798209ded6033912e79c270b8",
+    "de/regelsuche/math/algorithms/scientific/WeakPositionBalance$Sum.class": "c98e80755b65c2554bcd90ebf21e97125d247364145fc6f51b2700091df3719d",
+    "de/regelsuche/math/algorithms/scientific/WeakPositionBalance.class": "b36552fc0e44417cf7dab2f4526b2ac4797e401e78ce1bdafcec8bd9035ca9cd"
+  },
+  "original_runtime_manifest_sha256": "e14a1a4372af4e3d43322f577c3b1a5994942708352b950192cd95e7aea829a1",
+  "original_runtime_manifest_verified": true,
+  "original_solver_revision": "ef084a3",
+  "purpose": "post-measurement code-quality refactor; no change to benchmark decisions",
+  "scope_limit": "Full Java source inventory and unchanged hotspot policy. Whole-repository context/claim qualification belongs to the complete integration checkout; this sparse run lacks required documents and exits 1 for two claim failures.",
+  "source_sha256": {
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ParticleDynamics.java": "37da901983d034897e02b87bb818cee999e2aa0b316b60c8c1ae14f97cad823f",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/WeakPositionBalance.java": "37a67cc077e878e3ddcb26d25568d11617ef34294aa38f20c06487b7c8ba78f6",
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ParticleDynamicsStudy.java": "be2dc20646465b13c9853b1ecde9b5b816db980c6d4e085762e89693fd6ddc31"
+  },
+  "targeted_tests": {
+    "ParticleDynamicsDiscoveryTest": 1,
+    "ParticleDynamicsTest": 9,
+    "WeakPositionBalanceTest": 5
+  }
+}

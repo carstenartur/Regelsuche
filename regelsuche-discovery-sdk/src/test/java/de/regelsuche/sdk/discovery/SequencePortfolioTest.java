@@ -34,7 +34,7 @@ class SequencePortfolioTest {
     void respectsOriginalRecurrenceAndShowsGeneratorLimits() {
         var terms = IntStream.rangeClosed(1, 14).mapToObj(BigInteger::valueOf).toList();
         var fit = RegelsucheDiscovery.discoverSequenceLaws(1, terms, REC, new SequenceGenerators.Limits(1, 128, 4)
-                .withStepDifferenceProducts().withSparseImplicitRecurrences().withRadixValues());
+                .withStepDifferenceProducts().withSparseImplicitRecurrences().withRadixValues().withPolynomialRelations());
         var result = fit.forecast(6);
         assertEquals(SequenceDiscovery.Decision.RECURRENCE, result.decision());
         assertEquals(IntStream.rangeClosed(15, 20).mapToObj(BigInteger::valueOf).toList(), result.values());

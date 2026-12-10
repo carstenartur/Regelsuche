@@ -28,14 +28,14 @@ def read(path):
         return list(csv.DictReader(stream, delimiter="\t"))
 
 
-def prepare(source, directory, count):
+def prepare(source, directory, count, salt="Regelsuche-paired-diofantos-20261206/"):
     raw = source.read_bytes()
     if hashlib.sha256(raw).hexdigest() != SHA:
         raise ValueError("unknown source")
     records = {}
     for line in raw.decode().splitlines():
         identifier, numbers = line.split(maxsplit=1)
-        key = hashlib.sha256(("Regelsuche-paired-diofantos-20261206/" + identifier).encode()).hexdigest()
+        key = hashlib.sha256((salt + identifier).encode()).hexdigest()
         if key in records:
             raise ValueError("duplicate identifier")
         records[key] = (identifier, numbers.strip(",").split(","))
@@ -81,7 +81,7 @@ def run(args):
     os.sched_setaffinity(0, {args.core})
     env = {**os.environ, "OPENBLAS_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OMP_NUM_THREADS": "1"}
     cmd = ([args.java, "-XX:ActiveProcessorCount=1", "-Xmx256m", "-cp", args.classpath, "SequenceWorker", args.arm]
-           if args.arm in ("sdk", "implicit") else [sys.executable, str(ROOT / "dio_worker.py"), str(args.source)])
+           if args.arm in ("sdk", "implicit", "radix", "polynomial") else [sys.executable, str(ROOT / "dio_worker.py"), str(args.source)])
     proc = None
     try:
         with args.output.open("x", encoding="utf-8", newline="") as stream:
@@ -119,7 +119,7 @@ def run(args):
 def score(answers, files, output):
     truths = read(answers)
     rows = []
-    if len(truths) not in (8, 48) or len({t['case'] for t in truths}) != len(truths):
+    if len(truths) not in (8, 48, 256) or len({t['case'] for t in truths}) != len(truths):
         raise ValueError("expected a complete registered panel")
     arms = set()
     for path in files:
@@ -136,7 +136,7 @@ def score(answers, files, output):
                 state = "exact" if truth["truth"] == trial["forecast"] else "wrong"
             rows.append([truth["identifier"], truth["case"], trial["arm"], state, truth["truth"], trial["forecast"],
                          trial["seconds"], trial["startup_seconds"]])
-    if not {"sdk", "diofantos"} <= arms or arms - {"sdk", "diofantos", "implicit"}:
+    if "diofantos" not in arms or not {"sdk", "radix"}.intersection(arms) or arms - {"sdk", "diofantos", "implicit", "radix", "polynomial"}:
         raise ValueError("missing or unexpected arm")
     write(output, ["identifier", "case", "arm", "outcome", "truth", "forecast", "seconds", "startup_seconds"], rows)
 
@@ -147,9 +147,10 @@ if __name__ == "__main__":
     prep = actions.add_parser("prepare")
     prep.add_argument("source", type=Path)
     prep.add_argument("directory", type=Path)
-    prep.add_argument("--count", type=int, default=48, choices=(8, 48))
+    prep.add_argument("--count", type=int, default=48, choices=(8, 48, 256))
+    prep.add_argument("--salt", default="Regelsuche-paired-diofantos-20261206/")
     fit = actions.add_parser("fit")
-    fit.add_argument("arm", choices=("sdk", "diofantos", "implicit"))
+    fit.add_argument("arm", choices=("sdk", "diofantos", "implicit", "radix", "polynomial"))
     fit.add_argument("inputs", type=Path)
     fit.add_argument("output", type=Path)
     fit.add_argument("--core", type=int, required=True)
@@ -163,9 +164,9 @@ if __name__ == "__main__":
     evaluate.add_argument("files", nargs="+", type=Path)
     options = parser.parse_args()
     if options.action == "prepare":
-        prepare(options.source, options.directory, options.count)
+        prepare(options.source, options.directory, options.count, options.salt)
     elif options.action == "fit":
-        if options.arm in ("sdk", "implicit") and not options.classpath or options.arm == "diofantos" and not options.source:
+        if options.arm in ("sdk", "implicit", "radix", "polynomial") and not options.classpath or options.arm == "diofantos" and not options.source:
             parser.error("supply --classpath for the SDK and --source for Diofantos")
         run(options)
     else:

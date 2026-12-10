@@ -28,7 +28,9 @@ public final class EquationFitCli {
         NESTED(DECIMAL.options.withNestedCoordinateLaws()),
         INNER(NESTED.options.withInnerCoordinateCoefficients()),
         SHARED(INNER.options.withSharedSubexpressions()),
-        ROBUST(SHARED.options.withRobustFitting());
+        ROBUST(SHARED.options.withRobustFitting()),
+        TRANSLATED(SHARED.options.withTranslatedResponses()),
+        RECOVERED(TRANSLATED.options.withSymbolicCoefficientRecovery());
 
         final EquationSearchOptions options;
 

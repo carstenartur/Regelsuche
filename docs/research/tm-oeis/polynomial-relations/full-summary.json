@@ -1,0 +1,123 @@
+{
+  "radix": {
+    "count": 10000,
+    "outcomes": {
+      "exact": 2651,
+      "abstain": 7145,
+      "wrong": 204
+    },
+    "median_seconds": 0.000513,
+    "total_seconds": 16.760912,
+    "startup_seconds": 1.345972
+  },
+  "polynomial": {
+    "count": 10000,
+    "outcomes": {
+      "exact": 2671,
+      "abstain": 7122,
+      "wrong": 207
+    },
+    "median_seconds": 0.003016,
+    "total_seconds": 44.954871,
+    "startup_seconds": 1.449649
+  },
+  "changed_cases": [
+    {
+      "identifier": "A011795",
+      "outcome": "exact"
+    },
+    {
+      "identifier": "A008646",
+      "outcome": "exact"
+    },
+    {
+      "identifier": "A033329",
+      "outcome": "exact"
+    },
+    {
+      "identifier": "A011930",
+      "outcome": "exact"
+    },
+    {
+      "identifier": "A005995",
+      "outcome": "exact"
+    },
+    {
+      "identifier": "A011851",
+      "outcome": "wrong"
+    },
+    {
+      "identifier": "A032092",
+      "outcome": "exact"
+    },
+    {
+      "identifier": "A033332",
+      "outcome": "exact"
+    },
+    {
+      "identifier": "A011779",
+      "outcome": "exact"
+    },
+    {
+      "identifier": "A037224",
+      "outcome": "exact"
+    },
+    {
+      "identifier": "A044951",
+      "outcome": "wrong"
+    },
+    {
+      "identifier": "A057590",
+      "outcome": "exact"
+    },
+    {
+      "identifier": "A061094",
+      "outcome": "exact"
+    },
+    {
+      "identifier": "A048260",
+      "outcome": "exact"
+    },
+    {
+      "identifier": "A051170",
+      "outcome": "exact"
+    },
+    {
+      "identifier": "A055400",
+      "outcome": "wrong"
+    },
+    {
+      "identifier": "A033331",
+      "outcome": "exact"
+    },
+    {
+      "identifier": "A007477",
+      "outcome": "exact"
+    },
+    {
+      "identifier": "A002625",
+      "outcome": "exact"
+    },
+    {
+      "identifier": "A003312",
+      "outcome": "exact"
+    },
+    {
+      "identifier": "A036119",
+      "outcome": "exact"
+    },
+    {
+      "identifier": "A033330",
+      "outcome": "exact"
+    },
+    {
+      "identifier": "A006999",
+      "outcome": "exact"
+    }
+  ],
+  "hashes": {
+    "answers.tsv": "c79b2ba02fed573c36524adf2b6eb9a3b0a316982efd9a1d36c9bd4c702ed411",
+    "radix.tsv": "92d3aae8dacc3367381c7e3cace45e7f5852f891ac975e6d8af19b7bc733dd1e",
+    "polynomial.tsv": "ece125269d9b546d2bd465e701f5574c39cab41c1b29856b1a90258e48c96d42"
+  }
+}

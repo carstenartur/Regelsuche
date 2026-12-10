@@ -31,6 +31,30 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 target/discoverphysics-venv/bin/python 
 
 Die Ausgaben stehen in `scores.tsv`, einer Python-Datei und einer Texterklärung je abgeschlossener Anpassung sowie dem zugehörigen JSON-Messband. Mit `--worlds gravity` ist derselbe Lauf für eine einzelne Welt möglich. Ergebnisse verschiedener Konfigurationen gehören in getrennte Verzeichnisse. Der verlinkte Auswertungslauf führte diese Standardeinstellungen in vier Teilmengen aus.
 
+## Eingefrorene Evidenz und vollständiger Nenner
+
+Neue Läufe schreiben vor der ersten Messung `manifest.json`: ausgewählte Welten und Seeds, beide Auswahlverfahren, Budget, Rauschen, Weltvarianzen, Prüferrevision, Hashes der tatsächlich vorhandenen Python-Quellen, Python-/Paketversionen sowie CPU- und Threadumgebung. Der Quellstand nennt auch vorhandene lokale Änderungen. `manifest.sha256` bindet diese Angaben; der lokale Zeitstempel ist keine unabhängige Vorabregistrierung.
+
+Ein gewöhnlicher Fehler bei Erhebung, Anpassung, Export oder Bewertung erhält eine eigene Ergebniszeile und eine gehashte Fehlerdatei. Weitere Versuche laufen weiter. Ein manueller Abbruch und Speichererschöpfung brechen weiterhin ab; ein unvollständiger Lauf kann keine gültige Zusammenfassung erzeugen. Nicht unterstützte Formate und nichtendliche Bewertungen bleiben im Nenner.
+
+Nach dem Lauf prüft der Auditor die gesamte vorab deklarierte Kombination aus Welt, Seed und Auswahlverfahren. Er lehnt fehlende oder doppelte Zeilen, geänderte Gesetze, Erklärungen und Messbänder, abweichende Budgets, falsche Normalisierung sowie nichtendliche oder negative als gültig ausgegebene Fehler ab. Auch ein neu gehashtes, verkürztes Messband wird erkannt. Die Zusammenfassung zählt Treffer gegen **alle** deklarierten Welt-Seed-Paare und weist endliche direkte Fehlervergleiche getrennt aus. Sie bezeichnet das Ergebnis ausdrücklich als reine Trajektorienbewertung; eine offizielle Pass@k-Wertung benötigt weiterhin die Erklärung und das Veranstalterprotokoll.
+
+```bash
+target/discoverphysics-venv/bin/python scripts/discover_physics/evidence.py target/discoverphysics-public
+```
+
+Die zusätzliche Evidenzprüfung verändert den Lerner nicht. Die 25 lokalen Adaptertests, davon 14 neue Evidenztests, bestanden am 10. Dezember 2026. Die historischen 44 Werte oben werden dadurch weder neu berechnet noch verbessert; historische Verzeichnisse ohne Manifest werden nicht nachträglich als vorab eingefroren ausgegeben.
+
+### Warum drei Formate mehr als einen Parser benötigen
+
+Das veröffentlichte Ringformat kauft Experimente über Radius und Tangentialgeschwindigkeit, verlangt bei der Vorhersage aber beliebige Anfangszustände aller elf Teilchen. Das massenbehaftete Sondenformat ergänzt eine saubere Massenliste und verlangt die Simulation aller 26 Teilchen. Die bisherige Zweiteilchenanpassung und das Modell neutraler Sonden erfüllen diese Verträge nicht. Ein reines Weiterleiten der Signaturen würde eine vorhandene Modellgrenze verschleiern. Eine allgemeine Erweiterung benötigt gemeinsame Mehrteilchendynamik im mathematischen Java-Kern, passende SDK-Typen und eine Bewertung auf zurückgehaltenen Trajektorien. [Öffentliches Ringprotokoll](https://github.com/SampsonML/DiscoverPhysics/blob/33b7fa9df96de9c35744efd181ca7e5a8dd60ad5/PhysicsSchool/prompts/circle_instructions.md) · [Öffentliches Massenprotokoll](https://github.com/SampsonML/DiscoverPhysics/blob/33b7fa9df96de9c35744efd181ca7e5a8dd60ad5/PhysicsSchool/prompts/probes_with_masses_instructions.md)
+
+### Später qualifizierte gemeinsame Mehrteilchenadapter
+
+Der [separat eingefrorene Lauf vom 10. Dezember](../integral-particle-dynamics/public-v1.md) hat diese gemeinsame Java-Modellklasse inzwischen tatsächlich ausgeführt. Alle zwölf neuen Läufe sind endlich: Ringvertrag 4/4 unter der Trajektoriengrenze, beide massenbehafteten Welten jeweils 0/4. Damit sind alle elf öffentlichen Weltverträge ausführbar adaptiert; eine allgemeine Genauigkeitsüberlegenheit folgt daraus nicht. Die 44 historischen Zeilen oben bleiben unverändert.
+
+Der [neue Dreiarm-Vergleich](../integral-particle-dynamics/public-v2.md) erhält alle 18 Ergebnisse auf identischen Beobachtungen. Die schwache Positionsform bleibt nach ihrem gemischten Befund opt-in. Die Python-Einstiege transportieren nur Daten und benötigen einen konfigurierten Java-25-/SDK-Classpath; Fit, Auswahl und Integration liegen im gemeinsamen Java-Kern. Die Gesetze sind keine alleinstehenden Python-Einsendungen. Beide Läufe und ihre exakten historischen Quellen sind [verlustfrei archiviert](../integral-particle-dynamics/evidence-packaging.md).
+
 ## Teilnahme und offene Bewertungsfragen
 
 Der Vergleich verwendet fünf Versuche pro Lauf und zwei Seeds. Das öffentliche Beispiel der Autoren konfiguriert 16 Runden und fünf Prozent Rauschen. Die aktuelle Rangliste verwendet für Pass@k fünf Seeds und bewertet zusätzlich die Erklärung. Ihr veröffentlichter Grenzwert für die Erklärung ist 0,9, das Skript der festgelegten Simulatorrevision verwendet 0,75. Die hier ausgegebenen Trajektorienfehler reichen für keine offizielle Bestehensquote aus. [Öffentliche Rangliste und Kontakt](https://sampsonml.github.io/DiscoverPhysicsLeaderboard/) · [Simulator und Beispielkonfiguration](https://github.com/SampsonML/DiscoverPhysics/tree/33b7fa9df96de9c35744efd181ca7e5a8dd60ad5) · [Benchmark-Publikation](https://arxiv.org/abs/2605.26087)
