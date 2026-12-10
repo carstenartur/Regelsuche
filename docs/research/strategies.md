@@ -19,8 +19,13 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
 Die [Bouncy-Castle-Transferübersicht](bouncy-castle-generic-implementation.md)
 verbindet generische Quelladapter, vollständige Consumer-Messungen und
-verworfene Kandidaten. Der [gemeinsame Integrationsnachweis](../../research/qualification/generic-integration-20261210/README.md)
-trennt aktuelle Quelltests von älteren SDK- und Laufzeitqualifikationen.
+verworfene Kandidaten. Der [erste gemeinsame Integrationsnachweis](../../research/qualification/generic-integration-20261210/README.md)
+und die [getrennte erneute Qualifikation](../../research/qualification/generic-integration-20261210-final/README.md)
+binden ihre jeweils 50 Quelltests an verschiedene, ausdrücklich benannte Bäume.
+Die zweite Prüfung umfasst zusätzlich die native Hotspot-Messung nach den
+Methodenaufteilungen; ältere SDK- und Laufzeitqualifikationen behalten ihre
+ursprünglichen Quellen. Die [Folgeübersicht](generic-optimization-followups-2026-12-10.md)
+ordnet die implementierten Änderungen und deren Integrationsvoraussetzungen zu.
 
 ## Allgemeine Discovery für geordnete Programmpläne
 

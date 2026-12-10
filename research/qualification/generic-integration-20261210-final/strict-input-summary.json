@@ -1,0 +1,170 @@
+[
+  {
+    "module": "regelsuche-search",
+    "execution": "computation-transport-strict-tests",
+    "inputFileCount": 1,
+    "archive": "strict-inputs/regelsuche-search/computation-transport-strict-tests/inputFiles.lst.gz",
+    "configuration": {
+      "args": [
+        "-Xlint:all",
+        "-Werror"
+      ],
+      "failOnWarning": true
+    },
+    "pomGitBlob": "9f0008e59e2b7327c9023660ea261109b53f239d"
+  },
+  {
+    "module": "regelsuche-search",
+    "execution": "computation-transport-strict-main",
+    "inputFileCount": 1,
+    "archive": "strict-inputs/regelsuche-search/computation-transport-strict-main/inputFiles.lst.gz",
+    "configuration": {
+      "args": [
+        "-Xlint:all",
+        "-Werror"
+      ],
+      "failOnWarning": true
+    },
+    "pomGitBlob": "9f0008e59e2b7327c9023660ea261109b53f239d"
+  },
+  {
+    "module": "regelsuche-math-algorithms",
+    "execution": "shared-power-strict-tests",
+    "inputFileCount": 125,
+    "archive": "strict-inputs/regelsuche-math-algorithms/shared-power-strict-tests/inputFiles.lst.gz",
+    "configuration": {
+      "args": [
+        "-Xlint:all",
+        "-Werror"
+      ],
+      "failOnWarning": true
+    },
+    "pomGitBlob": "d71581fd49ec7290657c2a6b375664d6ab2f0bcb"
+  },
+  {
+    "module": "regelsuche-math-algorithms",
+    "execution": "shared-power-strict-main",
+    "inputFileCount": 229,
+    "archive": "strict-inputs/regelsuche-math-algorithms/shared-power-strict-main/inputFiles.lst.gz",
+    "configuration": {
+      "args": [
+        "-Xlint:all",
+        "-Werror"
+      ],
+      "failOnWarning": true
+    },
+    "pomGitBlob": "d71581fd49ec7290657c2a6b375664d6ab2f0bcb"
+  },
+  {
+    "module": "regelsuche-optimization-sdk",
+    "execution": "shared-power-strict-tests",
+    "inputFileCount": 42,
+    "archive": "strict-inputs/regelsuche-optimization-sdk/shared-power-strict-tests/inputFiles.lst.gz",
+    "configuration": {
+      "args": [
+        "-Xlint:all",
+        "-Werror"
+      ],
+      "failOnWarning": true
+    },
+    "pomGitBlob": "cc7780a92b0c394df55a687e2fa89d7155ff28e8"
+  },
+  {
+    "module": "regelsuche-optimization-sdk",
+    "execution": "shared-power-strict-main",
+    "inputFileCount": 55,
+    "archive": "strict-inputs/regelsuche-optimization-sdk/shared-power-strict-main/inputFiles.lst.gz",
+    "configuration": {
+      "args": [
+        "-Xlint:all",
+        "-Werror"
+      ],
+      "failOnWarning": true
+    },
+    "pomGitBlob": "cc7780a92b0c394df55a687e2fa89d7155ff28e8"
+  },
+  {
+    "module": "regelsuche-discovery",
+    "execution": "program-discovery-strict-main",
+    "inputFileCount": 7,
+    "archive": "strict-inputs/regelsuche-discovery/program-discovery-strict-main/inputFiles.lst.gz",
+    "configuration": {
+      "args": [
+        "-Xlint:all",
+        "-Werror"
+      ],
+      "failOnWarning": true
+    },
+    "pomGitBlob": "0e30b3587982f9898b655dd38e3a75a7ba077811"
+  },
+  {
+    "module": "regelsuche-discovery-sdk",
+    "execution": "java-computation-strict-main",
+    "inputFileCount": 5,
+    "archive": "strict-inputs/regelsuche-discovery-sdk/java-computation-strict-main/inputFiles.lst.gz",
+    "configuration": {
+      "args": [
+        "-Xlint:all",
+        "-Werror"
+      ],
+      "failOnWarning": true
+    },
+    "pomGitBlob": "af86e263b3eb5f7d8f27829cf4e70dbcf04f8ea9"
+  },
+  {
+    "module": "regelsuche-discovery-sdk",
+    "execution": "equation-discovery-strict-tests",
+    "inputFileCount": 11,
+    "archive": "strict-inputs/regelsuche-discovery-sdk/equation-discovery-strict-tests/inputFiles.lst.gz",
+    "configuration": {
+      "args": [
+        "-Xlint:all",
+        "-Werror"
+      ],
+      "failOnWarning": true
+    },
+    "pomGitBlob": "af86e263b3eb5f7d8f27829cf4e70dbcf04f8ea9"
+  },
+  {
+    "module": "regelsuche-discovery-sdk",
+    "execution": "program-discovery-strict-main",
+    "inputFileCount": 1,
+    "archive": "strict-inputs/regelsuche-discovery-sdk/program-discovery-strict-main/inputFiles.lst.gz",
+    "configuration": {
+      "args": [
+        "-Xlint:all",
+        "-Werror"
+      ],
+      "failOnWarning": true
+    },
+    "pomGitBlob": "af86e263b3eb5f7d8f27829cf4e70dbcf04f8ea9"
+  },
+  {
+    "module": "app",
+    "execution": "java-computation-strict-tests",
+    "inputFileCount": 1,
+    "archive": "strict-inputs/app/java-computation-strict-tests/inputFiles.lst.gz",
+    "configuration": {
+      "args": [
+        "-Xlint:all",
+        "-Werror"
+      ],
+      "failOnWarning": true
+    },
+    "pomGitBlob": "88cc47e99c49b9c20f1e2cf88d13db963d0a4158"
+  },
+  {
+    "module": "app",
+    "execution": "program-discovery-strict-tests",
+    "inputFileCount": 1,
+    "archive": "strict-inputs/app/program-discovery-strict-tests/inputFiles.lst.gz",
+    "configuration": {
+      "args": [
+        "-Xlint:all",
+        "-Werror"
+      ],
+      "failOnWarning": true
+    },
+    "pomGitBlob": "88cc47e99c49b9c20f1e2cf88d13db963d0a4158"
+  }
+]

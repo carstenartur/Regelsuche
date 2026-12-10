@@ -1,0 +1,385 @@
+{
+  "schema": "regelsuche.qualification.complete-integration/v1",
+  "sourceCommit": "0229954d9186c5f4ab161edb2dd9f5cd8321f4e7",
+  "sourceTree": "c2671e06273f3392a068ce7687301bd0572930f4",
+  "sourceState": "clean before/after completed replay; no feature edits",
+  "selectedTests": {
+    "tests": 50,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "selectedClassCount": 10,
+  "successfulModuleCount": 21,
+  "reportedMavenSeconds": 46.45,
+  "mavenInvocation": "replay-invocation.json",
+  "strategyInvocation": "strategy-invocation.json",
+  "strategyExitCode": 0,
+  "nativeResults": [
+    {
+      "sourceCommit": "0229954d9186c5f4ab161edb2dd9f5cd8321f4e7",
+      "sourceTree": "c2671e06273f3392a068ce7687301bd0572930f4",
+      "label": "complete",
+      "status": "PASSED",
+      "currentHotspotCount": 17,
+      "violations": [],
+      "activeExceptions": [],
+      "timing": "Native run completed before this recovery audit; raw input/report/log preserved, not rerun.",
+      "hostedSameTreeCommit": "814baf990de48f56b835ae12f23d9999de35dd27"
+    },
+    {
+      "sourceCommit": "ddbe83d0893405b3766e0665d4dd634251120272",
+      "sourceTree": "de2bfc81a1dbba23e75ac3e76c1204077cd51aae",
+      "label": "computation-provider",
+      "status": "PASSED",
+      "currentHotspotCount": 17,
+      "violations": [],
+      "activeExceptions": [],
+      "timing": "Native run completed before this recovery audit; raw input/report/log preserved, not rerun.",
+      "hostedSameTreeCommit": "25814b75639fc394ba0687dcec989f6b6c2b820b"
+    }
+  ],
+  "nativeAuthorityInputs": [
+    {
+      "path": "native-inputs/complexity-hotspots.json",
+      "sourcePath": "config/quality/complexity-hotspots.json",
+      "sourceCommit": "0229954d9186c5f4ab161edb2dd9f5cd8321f4e7",
+      "bytes": 7741,
+      "sha256": "67cfc003891fcb8765a0d9999ce68fe4d65f357d189af21d099d6e3dbb3b50d4"
+    },
+    {
+      "path": "native-inputs/ComplexityHotspotReportMain.java",
+      "sourcePath": "regelsuche-quality/src/main/java/de/regelsuche/quality/complexity/ComplexityHotspotReportMain.java",
+      "sourceCommit": "0229954d9186c5f4ab161edb2dd9f5cd8321f4e7",
+      "bytes": 11161,
+      "sha256": "b2bb44548a2e65213258f8349253e45f68f2d556ff6c0adc86d36282092106fa"
+    },
+    {
+      "path": "native-inputs/gradle.properties",
+      "sourcePath": "gradle.properties",
+      "sourceCommit": "0229954d9186c5f4ab161edb2dd9f5cd8321f4e7",
+      "bytes": 370,
+      "sha256": "2d0c622ff20ce78d0432c004df2dba7af170bdb50f5ce68faffdc5bcd1f1b285"
+    }
+  ],
+  "strictInputExecutions": 12,
+  "strictSourceCount": 479,
+  "tooling": [
+    {
+      "path": "tooling/run-native-hotspots",
+      "sha256": "729fed16ef04aa13c2c821519904291eef5e94089fd817dbd00ea2f6382280c1",
+      "bytes": 1545
+    },
+    {
+      "path": "tooling/README.md",
+      "sha256": "33b575046aae17f6b6a4a44c9f46ffcf6558c9b22857372ebdd93c50e397c24b",
+      "bytes": 6346
+    },
+    {
+      "path": "tooling/source-manifest.json",
+      "sha256": "0a54596ab35d0a9c5888debb278a0978611664de75af89403c2331b94792b056",
+      "bytes": 13508
+    },
+    {
+      "path": "tooling/classpath-manifest.json",
+      "sha256": "71aa29595359e58def8ee003063c1c60197d3fecf3457ef84b964df8fdafc4c0",
+      "bytes": 5835
+    },
+    {
+      "path": "tooling/native-extractor/pom.xml",
+      "sha256": "5c9d9922f8391d04b26ff606c53cbf47476d0e6235e009f890a75b7a15739839",
+      "bytes": 1161
+    },
+    {
+      "path": "tooling/native-extractor/classpath.txt",
+      "sha256": "24b72be4c36c3b2f18d5898a37adb3689146f5a5cbe0a277abc5aafc0bc142d1",
+      "bytes": 2819
+    },
+    {
+      "path": "tooling/native-extractor/src/main/java/NativeComplexityMain.java",
+      "sha256": "b0f35bc9402fc60888a66194c5b0ee29427a9c1bf08db81685667c638ca04a05",
+      "bytes": 563
+    }
+  ],
+  "sensitiveSurefirePropertyNames": [],
+  "artifactRecords": [
+    {
+      "path": "final/maven.log.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/complete-0229954-qualification-evidence/maven-replay.log",
+      "rawBytes": 60531,
+      "rawSha256": "2f30cf7b0ccc4eec54c8a70e266fe3d3a0a8e0062a3cc94ce761ee10f5d77339",
+      "gzipBytes": 4680,
+      "gzipSha256": "588a093356438494c09e03839b4443da58184f3ccd3107d44991f135e466825e"
+    },
+    {
+      "path": "final/strategy-check.log.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/complete-0229954-qualification-evidence/strategy-check.log",
+      "rawBytes": 0,
+      "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gzipBytes": 20,
+      "gzipSha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec"
+    },
+    {
+      "path": "final/surefire/TEST-de.regelsuche.sdk.optimization.SourceTraceSharingTest.xml.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/regelsuche-complete/regelsuche-optimization-sdk/target/surefire-reports/TEST-de.regelsuche.sdk.optimization.SourceTraceSharingTest.xml",
+      "rawBytes": 10922,
+      "rawSha256": "b96ff76823534126ef5f905e11f51c6c3fc24d6e4fd0a735a3e61f92d08bebd8",
+      "gzipBytes": 2006,
+      "gzipSha256": "0225fcfded82f9077a3f591e6618d146327674b0330684113474a06ba4473cb4"
+    },
+    {
+      "path": "final/surefire/TEST-de.regelsuche.web.DiscoveryDomainWorkbenchTest.xml.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/regelsuche-complete/app/target/surefire-reports/TEST-de.regelsuche.web.DiscoveryDomainWorkbenchTest.xml",
+      "rawBytes": 28629,
+      "rawSha256": "2237801f9d94abc9670e21cb2aa64edf784bd26533adc99d233128c0365a6613",
+      "gzipBytes": 3407,
+      "gzipSha256": "d3f68dbca954d27a9ee19cb50c1b271dce959fc43e4d90e0bc716a1e100435d7"
+    },
+    {
+      "path": "final/surefire/TEST-de.regelsuche.web.JavaComputationWorkbenchTest.xml.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/regelsuche-complete/app/target/surefire-reports/TEST-de.regelsuche.web.JavaComputationWorkbenchTest.xml",
+      "rawBytes": 28361,
+      "rawSha256": "23b45de91c0a3027d79ecdc4d51a601190c731bb5edcd82b7514d44cf91c4683",
+      "gzipBytes": 3348,
+      "gzipSha256": "6025f0b14a1305a8eaf79c49cbd4ef19c09919d15ddf6b6e8b861ebb1df247e7"
+    },
+    {
+      "path": "final/surefire/TEST-de.regelsuche.search.program.JointComputationPlanTest.xml.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/regelsuche-complete/regelsuche-search/target/surefire-reports/TEST-de.regelsuche.search.program.JointComputationPlanTest.xml",
+      "rawBytes": 10040,
+      "rawSha256": "99d70989c7f98aa419f0ed5e9b6b6dc322bcb94f50d34e85a5c664ba373e598b",
+      "gzipBytes": 1930,
+      "gzipSha256": "d38dc1618944a2f28f147af4951139dc6651331dd342cfb399b5fbffc5f57573"
+    },
+    {
+      "path": "final/surefire/TEST-de.regelsuche.sdk.discovery.computation.JavaComputationDiscoveryTest.xml.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/regelsuche-complete/regelsuche-discovery-sdk/target/surefire-reports/TEST-de.regelsuche.sdk.discovery.computation.JavaComputationDiscoveryTest.xml",
+      "rawBytes": 11906,
+      "rawSha256": "a748bc45dca33f4873faad644e6a895ef1ae40bd9e5d34e331ba8e73afcddd6e",
+      "gzipBytes": 2101,
+      "gzipSha256": "f65562db26d371afb805804640754e1ae63ab9cfcac616363a782b5f2e858aca"
+    },
+    {
+      "path": "final/surefire/TEST-de.regelsuche.sdk.discovery.ProgramPlanCliTest.xml.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/regelsuche-complete/regelsuche-discovery-sdk/target/surefire-reports/TEST-de.regelsuche.sdk.discovery.ProgramPlanCliTest.xml",
+      "rawBytes": 10977,
+      "rawSha256": "e29db51566af77711576f870bd2bcd480465e713a274479d1fc8d49a8f225bff",
+      "gzipBytes": 1876,
+      "gzipSha256": "10139f0cdf700cfb4eb500089b4cdb346e39bd849d0ad479d38ac9cdfa4a629b"
+    },
+    {
+      "path": "final/surefire/TEST-de.regelsuche.sdk.discovery.RationalProgramDiscoveryTest.xml.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/regelsuche-complete/regelsuche-discovery-sdk/target/surefire-reports/TEST-de.regelsuche.sdk.discovery.RationalProgramDiscoveryTest.xml",
+      "rawBytes": 12053,
+      "rawSha256": "34dc80f18f17828e6866abd7a402f45cd370c97d830e5e074c04bfa69fe2db05",
+      "gzipBytes": 2165,
+      "gzipSha256": "28e0ba38d5377be02473d615c71d20b6b95f830ad8ab9fa89b9318c8d350e723"
+    },
+    {
+      "path": "final/surefire/TEST-de.regelsuche.sdk.discovery.DiscoverySdkTest.xml.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/regelsuche-complete/regelsuche-discovery-sdk/target/surefire-reports/TEST-de.regelsuche.sdk.discovery.DiscoverySdkTest.xml",
+      "rawBytes": 11442,
+      "rawSha256": "f46617e8613a6d8fae3a2e3d649b50ae35b80e6e870653d3d239e9fed969535e",
+      "gzipBytes": 1983,
+      "gzipSha256": "60d67688465764348cb03c59cc4f7c1e1777a04b64d3c610bf95232645a66179"
+    },
+    {
+      "path": "final/surefire/TEST-de.regelsuche.sdk.discovery.computation.JavaComputationTransportTest.xml.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/regelsuche-complete/regelsuche-discovery-sdk/target/surefire-reports/TEST-de.regelsuche.sdk.discovery.computation.JavaComputationTransportTest.xml",
+      "rawBytes": 11220,
+      "rawSha256": "61ce6793a02e7b4fc5f6d146e46d783a160a751dc08ce0071babf09838101497",
+      "gzipBytes": 1944,
+      "gzipSha256": "e70fdaf6e601da32532fb85fef8a9a8af4b37d04e1093b6f5f182fa1c48aadd5"
+    },
+    {
+      "path": "final/surefire/TEST-de.regelsuche.sdk.discovery.ProgramPlanDiscoveryTest.xml.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/regelsuche-complete/regelsuche-discovery-sdk/target/surefire-reports/TEST-de.regelsuche.sdk.discovery.ProgramPlanDiscoveryTest.xml",
+      "rawBytes": 12307,
+      "rawSha256": "05e0d769d8ddb08dc1d762ead3ed7d7377ccc173a461f7908cb0d577540f662a",
+      "gzipBytes": 2243,
+      "gzipSha256": "bd01584819be4c008c4ae398d61ebccff515e9408ca94eb7ecdb7a6710821f2d"
+    },
+    {
+      "path": "strict-inputs/regelsuche-search/computation-transport-strict-tests/inputFiles.lst.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/regelsuche-complete/regelsuche-search/target/maven-status/maven-compiler-plugin/testCompile/computation-transport-strict-tests/inputFiles.lst",
+      "rawBytes": 143,
+      "rawSha256": "73771d74420995940203e5b6eb96be36728447aa89d90d08befde907b8fbd2a7",
+      "gzipBytes": 127,
+      "gzipSha256": "916565f850c6e2a8bf29ba9129f0cbc1e96b0735bd66ca2afd8736c27530af40"
+    },
+    {
+      "path": "strict-inputs/regelsuche-search/computation-transport-strict-main/inputFiles.lst.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/regelsuche-complete/regelsuche-search/target/maven-status/maven-compiler-plugin/testCompile/computation-transport-strict-main/inputFiles.lst",
+      "rawBytes": 139,
+      "rawSha256": "3abcf490b55f2565dfdc7e7327bc846733524c980858999c6b47e30c005d36c5",
+      "gzipBytes": 123,
+      "gzipSha256": "d56be75343a4537ea6f2af4c993bfedf7689815f5137277e5667d687662f0640"
+    },
+    {
+      "path": "strict-inputs/regelsuche-math-algorithms/shared-power-strict-tests/inputFiles.lst.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/regelsuche-complete/regelsuche-math-algorithms/target/maven-status/maven-compiler-plugin/testCompile/shared-power-strict-tests/inputFiles.lst",
+      "rawBytes": 20450,
+      "rawSha256": "ec33340af5a0ed10135d1bc2d16733e0d102eb6ffc7b42b19c84fe527a8c1eaa",
+      "gzipBytes": 1537,
+      "gzipSha256": "3c4f67f4efaed75e8c3877c186ee2d7d103c3375cc9478cee07809ec864ac9de"
+    },
+    {
+      "path": "strict-inputs/regelsuche-math-algorithms/shared-power-strict-main/inputFiles.lst.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/regelsuche-complete/regelsuche-math-algorithms/target/maven-status/maven-compiler-plugin/testCompile/shared-power-strict-main/inputFiles.lst",
+      "rawBytes": 36333,
+      "rawSha256": "47cb5546e6636d3982312f9f589eab2a335e64b0aecace5f908bd59c4ff49fa8",
+      "gzipBytes": 2232,
+      "gzipSha256": "f4097f3579a04fb1f3efdf8045cb24f1efad4506319bdf99a11d65a32906a599"
+    },
+    {
+      "path": "strict-inputs/regelsuche-optimization-sdk/shared-power-strict-tests/inputFiles.lst.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/regelsuche-complete/regelsuche-optimization-sdk/target/maven-status/maven-compiler-plugin/testCompile/shared-power-strict-tests/inputFiles.lst",
+      "rawBytes": 6760,
+      "rawSha256": "e8c8bc7c393026b9199849bd6b05fb67fecb33db96be64cd214d5f23da50a801",
+      "gzipBytes": 677,
+      "gzipSha256": "21b86e14320118a81a52f01fb326157866b31d9e6dcda14f3143e672f8e4e645"
+    },
+    {
+      "path": "strict-inputs/regelsuche-optimization-sdk/shared-power-strict-main/inputFiles.lst.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/regelsuche-complete/regelsuche-optimization-sdk/target/maven-status/maven-compiler-plugin/testCompile/shared-power-strict-main/inputFiles.lst",
+      "rawBytes": 8529,
+      "rawSha256": "296432c55e36993035cf5ebc9f55831be9dd58400ab652e69589264f4df94fe5",
+      "gzipBytes": 764,
+      "gzipSha256": "8f375dcb7424b5528f7164706a7fda21f5d89712f974f4e863b3e67af613181c"
+    },
+    {
+      "path": "strict-inputs/regelsuche-discovery/program-discovery-strict-main/inputFiles.lst.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/regelsuche-complete/regelsuche-discovery/target/maven-status/maven-compiler-plugin/testCompile/program-discovery-strict-main/inputFiles.lst",
+      "rawBytes": 1001,
+      "rawSha256": "81f5a701d6d096db6f3237abdc29acf7f04274ca66157cb0cdff2a8a42955154",
+      "gzipBytes": 170,
+      "gzipSha256": "cb6f4e05984ee720f0d2184bf43b5e082dc18b5bb7ccdcb5dae4485a7aee6aa4"
+    },
+    {
+      "path": "strict-inputs/regelsuche-discovery-sdk/java-computation-strict-main/inputFiles.lst.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/regelsuche-complete/regelsuche-discovery-sdk/target/maven-status/maven-compiler-plugin/testCompile/java-computation-strict-main/inputFiles.lst",
+      "rawBytes": 793,
+      "rawSha256": "ba1d564c5c4113f97290e11e43f336841f07cf70c1cdc6a6372d659472f41bf4",
+      "gzipBytes": 168,
+      "gzipSha256": "81c93b53a801e9e2fb9c22374b244e4aace5f7fdc8fb61df03d546e73c68f741"
+    },
+    {
+      "path": "strict-inputs/regelsuche-discovery-sdk/equation-discovery-strict-tests/inputFiles.lst.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/regelsuche-complete/regelsuche-discovery-sdk/target/maven-status/maven-compiler-plugin/testCompile/equation-discovery-strict-tests/inputFiles.lst",
+      "rawBytes": 1676,
+      "rawSha256": "f8f07ac97dde00f0ddef6083216ea0abe054645db52d54899f2c819053c6ffc8",
+      "gzipBytes": 235,
+      "gzipSha256": "bc03b15a70f5284a3c2153740f4c0c791063f8260bf9d2c998f97047956d45e5"
+    },
+    {
+      "path": "strict-inputs/regelsuche-discovery-sdk/program-discovery-strict-main/inputFiles.lst.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/regelsuche-complete/regelsuche-discovery-sdk/target/maven-status/maven-compiler-plugin/testCompile/program-discovery-strict-main/inputFiles.lst",
+      "rawBytes": 150,
+      "rawSha256": "73d95f74180d707f49288130fdb0969c2433ffc17adbdc29f8bac0a6f231d47c",
+      "gzipBytes": 126,
+      "gzipSha256": "1d5cb003dfb85ddceacd70169632ac08c3bf9d3748f3ef41252e621b0d4427a6"
+    },
+    {
+      "path": "strict-inputs/app/java-computation-strict-tests/inputFiles.lst.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/regelsuche-complete/app/target/maven-status/maven-compiler-plugin/testCompile/java-computation-strict-tests/inputFiles.lst",
+      "rawBytes": 122,
+      "rawSha256": "ea49b63a96bca790be22e165c06d748f97ad38dfa65ec2cc1164d1c4a27e6305",
+      "gzipBytes": 121,
+      "gzipSha256": "522b77514a944d2b2b5aec633f28f3254224ae95354af4204d543b355f6fb8e7"
+    },
+    {
+      "path": "strict-inputs/app/program-discovery-strict-tests/inputFiles.lst.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/regelsuche-complete/app/target/maven-status/maven-compiler-plugin/testCompile/program-discovery-strict-tests/inputFiles.lst",
+      "rawBytes": 122,
+      "rawSha256": "7d2be2172ae6b8d395d920b428967e9a8447cb64d0d40bb39e3cc62bcb4813cf",
+      "gzipBytes": 122,
+      "gzipSha256": "742a0b7487dbae2f458120c724dfdc5ca586b4ce8a3e26b84a3e19b376b0e87b"
+    },
+    {
+      "path": "native/complete/ai-knowledge/complexity.json.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/program-ci-complexity/complete-0229954-native-hotspots/ai-knowledge/complexity.json",
+      "rawBytes": 20877,
+      "rawSha256": "e24c132446e0494c45163ede4616eda60e4851d1a93930f3bc66b1b61630eafa",
+      "gzipBytes": 4025,
+      "gzipSha256": "e67fac15bf27f3b3ea7d4d5983f15fa19acf29091cc6b9e5aa76d624a9a34db5"
+    },
+    {
+      "path": "native/complete/reports/complexity-hotspot-report.json.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/program-ci-complexity/complete-0229954-native-hotspots/reports/complexity-hotspot-report.json",
+      "rawBytes": 23883,
+      "rawSha256": "781fe835d6b3fa3f58ff1377440b24c1abbebb4168f8ff9d39e00b6665ad3648",
+      "gzipBytes": 2639,
+      "gzipSha256": "d3f501556589c74086a35b38cf5822be2d6449653954537ae8a8b93c4d14542c"
+    },
+    {
+      "path": "native/complete/reports/complexity-hotspot-report.md.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/program-ci-complexity/complete-0229954-native-hotspots/reports/complexity-hotspot-report.md",
+      "rawBytes": 4649,
+      "rawSha256": "ed3d05ed45756e9e4e5513b99b294e91a80f247e4c2028c7db6ca7cc0f1347a1",
+      "gzipBytes": 1606,
+      "gzipSha256": "a36780fdbc2f07aabddbacf06cc083e5e6687456adda8243588c806647a32075"
+    },
+    {
+      "path": "native/complete/native.log.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/complete-0229954-native-hotspots.log",
+      "rawBytes": 182,
+      "rawSha256": "20c8c50234c131b0554beb47948338b82a7c64e61393c94f1810fab4b32bef34",
+      "gzipBytes": 163,
+      "gzipSha256": "b3776aac73c514b5476104006215043beb9ce1801e3d2a92e2f436b7b4114291"
+    },
+    {
+      "path": "native/computation-provider/ai-knowledge/complexity.json.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/program-ci-complexity/f-ddbe83d-native-hotspots/ai-knowledge/complexity.json",
+      "rawBytes": 20889,
+      "rawSha256": "c820da148dd1d3e70a46469215645656478a38ef7f0699ee09c4662b1d74aa55",
+      "gzipBytes": 4042,
+      "gzipSha256": "98de79dabf0950a352e3ebb8570222c32895e93d136b97f00536a6dd6b454318"
+    },
+    {
+      "path": "native/computation-provider/reports/complexity-hotspot-report.json.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/program-ci-complexity/f-ddbe83d-native-hotspots/reports/complexity-hotspot-report.json",
+      "rawBytes": 23883,
+      "rawSha256": "781fe835d6b3fa3f58ff1377440b24c1abbebb4168f8ff9d39e00b6665ad3648",
+      "gzipBytes": 2639,
+      "gzipSha256": "d3f501556589c74086a35b38cf5822be2d6449653954537ae8a8b93c4d14542c"
+    },
+    {
+      "path": "native/computation-provider/reports/complexity-hotspot-report.md.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/program-ci-complexity/f-ddbe83d-native-hotspots/reports/complexity-hotspot-report.md",
+      "rawBytes": 4649,
+      "rawSha256": "ed3d05ed45756e9e4e5513b99b294e91a80f247e4c2028c7db6ca7cc0f1347a1",
+      "gzipBytes": 1606,
+      "gzipSha256": "a36780fdbc2f07aabddbacf06cc083e5e6687456adda8243588c806647a32075"
+    },
+    {
+      "path": "native/computation-provider/native.log.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/f-ddbe83d-native-hotspots.log",
+      "rawBytes": 57,
+      "rawSha256": "513066c419be2cf1bc353747af7650506325919fee08c43a2f11a38d4223dd62",
+      "gzipBytes": 63,
+      "gzipSha256": "761f95ee98e20e7f00042677d676fecc2134e0ea05cd69f12b47af79b6feeba0"
+    },
+    {
+      "path": "environment-attempts/computation-provider-launch.log.gz",
+      "originalPath": "/workspace/scratch/54920f47b396/f-ddbe83d-native-hotspots-launch.log",
+      "rawBytes": 130,
+      "rawSha256": "da1d181e4f0b7235b5b331ca75b9076397804bb179f4495b9321adb2993a998b",
+      "gzipBytes": 138,
+      "gzipSha256": "80aa7646286f7132d95010f70b08e4c9feabce56edeec2743081e38958e3b954"
+    }
+  ],
+  "limitations": [
+    "Not a full Gradle lifecycle, SDK artifact rebuild, native Sandbox UI, or timing benchmark qualification.",
+    "The first interrupted attempt is retained separately, with only the10 cases explicitly observed in its log; stale Discovery/App XMLs were excluded.",
+    "The separate first F launch failed before native analysis because the script lacked execute permission; the later bash invocation produced the retained PASSED report."
+  ],
+  "hostedSameTreeCommit": "814baf990de48f56b835ae12f23d9999de35dd27",
+  "repositoryPackaging": {
+    "omittedDuplicatePlaintext": [
+      "maven-replay.log"
+    ],
+    "losslessReplacement": "final/maven.log.gz",
+    "rawSha256": "2f30cf7b0ccc4eec54c8a70e266fe3d3a0a8e0062a3cc94ce761ee10f5d77339",
+    "originalScratchLogPreserved": true
+  }
+}

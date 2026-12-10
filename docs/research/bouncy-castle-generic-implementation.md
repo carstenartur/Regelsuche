@@ -125,15 +125,18 @@ bereits integriert. [Arbeitspuffer #1622](https://github.com/carstenartur/Regels
 und [allgemeine Computation-Potenzen #1625](https://github.com/carstenartur/Regelsuche/pull/1625)
 wurden bei der Wiederaufnahme ebenfalls integriert; ebenso
 [skalare Reduktion #1624](https://github.com/carstenartur/Regelsuche/pull/1624).
-[Barrett #1626](https://github.com/carstenartur/Regelsuche/pull/1626),
-[gemeinsame Transportbudgets #1627](https://github.com/carstenartur/Regelsuche/pull/1627)
+Die [gemeinsamen Transportbudgets #1627](https://github.com/carstenartur/Regelsuche/pull/1627)
+sind ebenfalls durch [Merge `18645c9e`](https://github.com/carstenartur/Regelsuche/commit/18645c9e91783411a8d63777d7f40743d94fa5fe)
+integriert. [Barrett #1626](https://github.com/carstenartur/Regelsuche/pull/1626)
 und [explizite binäre Computation-Körper #1628](https://github.com/carstenartur/Regelsuche/pull/1628)
-bilden getrennte Review-Slices. Der allgemeine Programmzugang steht nach
+bilden getrennte Reviewänderungen. Der allgemeine Programmzugang steht nach
 Integration seiner Voraussetzungen als [PR #1630](https://github.com/carstenartur/Regelsuche/pull/1630)
 direkt gegen `main`. Den aktuellen Merge-/CI-Zustand führen die PRs. Die
 Programm-/Web-/Rational- und Provider-/Archiv-Erweiterungen sind im
-[geprüften Referenzbaum](https://github.com/carstenartur/Regelsuche/tree/4a53e21b01baefb731520eb129b061e217e84108)
-zusammengeführt; er ersetzt keine reguläre PR und keine Mergefreigabe.
+[erneut geprüften Referenzbaum](https://github.com/carstenartur/Regelsuche/tree/814baf990de48f56b835ae12f23d9999de35dd27)
+zusammengeführt. Die [datierte Folgeübersicht](generic-optimization-followups-2026-12-10.md)
+bindet die getrennten Änderungen, ihre Voraussetzungen und Prüfgrenzen. Der
+Referenzbaum ersetzt keine reguläre PR.
 
 Der bereits für die ursprüngliche Sandbox-Kohorte qualifizierte gemeinsame SDK-Quellstand ist
 `b751986dae5df13e0171964e988319e4030518bd`, Baum
@@ -289,7 +292,8 @@ spätere Kombination von Quelländerungen.
 
 ## Nachtrag: wiederaufgenommene Integration
 
-Der neue gemeinsame Regelsuche-Lauf besteht **50 Tests in 21 Maven-Modulen**
+Der erste gemeinsame Regelsuche-Lauf auf lokalem Commit `36e8c5e3`, Baum
+`b0739bcb2eab118ee5ec3699e29f0cd69eb9fe25`, besteht **50 Tests in 21 Maven-Modulen**
 ohne Fehler oder ausgelassene Fälle. Er enthält beide ServiceLoader-Provider,
 allgemeine und rationale Programmpläne, den normalen Computation-Optimizer,
 Transport-/Replay-Budgets, CLI und authentifizierten HTTP-Zugang. Die Konflikte
@@ -297,6 +301,33 @@ in Compiler-Includes und Provider-Registrierung wurden als Vereinigungen
 aufgelöst. Die [Quittung mit vollständigen XML-Berichten und Log](../../research/qualification/generic-integration-20261210/verification.json)
 bindet den geprüften Baum und einen gehosteten Commit mit exakt demselben Baum.
 Das ist kein neu erzeugtes gemeinsames SDK-Archiv.
+
+Eine spätere, getrennte Qualifikation bindet den lokalen Commit `0229954d`,
+Baum `c2671e06273f3392a068ce7687301bd0572930f4`, an den veröffentlichten
+[identischen Quellbaum `814baf99`](https://github.com/carstenartur/Regelsuche/tree/814baf990de48f56b835ae12f23d9999de35dd27).
+Er enthält zusätzlich den integrierten Main-Stand `7f5020e3` und die geprüften
+Aufteilungen von Transport-, Kosten- und Testmethoden. Derselbe Selektor besteht
+erneut **50 Tests in zehn Klassen über 21 Maven-Module**, ohne Fehler oder Skips.
+Alle zehn XMLs stammen aus dem vollständigen Lauf vom 10. Dezember 2026,
+19:31:25 bis 19:32:13 UTC; Maven meldet 46,450 Sekunden. Zwölf tatsächliche
+Compiler-Eingabelisten binden 479 Quellen an die unveränderten strikten
+Compiler-Einstellungen. Der Quellenverweischeck besteht ebenfalls.
+
+Die [neuen Originalberichte und die genaue Quellzuordnung](../../research/qualification/generic-integration-20261210-final/README.md)
+bleiben vom ersten 50er-Lauf getrennt. Ein zuvor bei Modul 13 unterbrochener
+Versuch ist mit seinen zehn beobachteten Fällen separat erhalten; acht noch alte
+XML-Dateien wurden für diesen Versuch nicht als aktuelle Prüfung verwendet.
+Die beiden frischen nativen Hotspot-Messungen für den vollständigen Referenzbaum
+und den getrennten Computation-Provider bestehen jeweils mit 17 aktuellen
+Hotspots, null Verletzungen und null aktiven Ausnahmen. Sie ersetzen keinen
+vollständigen Gradle-Lifecycle, neuen SDK-Archivbau oder nativen Sandbox-UI-Lauf.
+
+Die getrennten [Programmnachweise](https://github.com/carstenartur/Regelsuche/blob/44451d195949ef1c33d7a8e66a796da95edf37b2/research/qualification/program-native-complexity-20261210/README.md)
+und [Rationalnachweise](https://github.com/carstenartur/Regelsuche/blob/95277dfef6eb913dbd1f1a34506f537efe605274/research/qualification/rational-program-native-20261210/README.md)
+erhalten auch die zwischenzeitlichen roten Hotspot-Befunde. Keine Baseline oder
+Schwelle wurde geändert; die Aufteilungen erhalten die Kostenbuchungen und
+Assertions. Die früheren Artefakt- und Laufzeitmessungen behalten ihre eigenen
+Quellstände.
 
 Die getrennte neue Auslieferungsqualifikation des Computation-Providers bindet
 `8e7ddaae` und seinen [gehosteten identischen Quellbaum](https://github.com/carstenartur/Regelsuche/tree/469f0064af4f8dbe30acfca3b7a5dbea9c0b6691).
@@ -374,7 +405,7 @@ Ausführung und vier Methodenprüfungen mit falschen Kontrollmutanten sind
 enthalten. Der erzeugte Lauf war offline; tatsächliche Runtime-JAR-Bytes
 und berichtete Abhängigkeitskoordinaten stimmten zwischen beiden Phasen überein.
 
-Der aktuelle #2064-Head `2d4c7e8fc97687bd0e39fd857a35d5f4a1f77a09` ergänzt die
+Der anschließend geprüfte #2064-Head `2d4c7e8fc97687bd0e39fd857a35d5f4a1f77a09` ergänzt die
 [unveränderten Originalbelege](https://github.com/carstenartur/sandbox/tree/2d4c7e8fc97687bd0e39fd857a35d5f4a1f77a09/qa/math-optimization/results/2026-12-10-swt-release)
 und repariert den veralteten Wrapper-Test, der noch den entfernten historischen
 Cache-Schritt verlangte. Der fokussierte Wrapper-Vertrag bestand 58 Tests;

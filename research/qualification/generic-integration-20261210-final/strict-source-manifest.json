@@ -1,0 +1,1922 @@
+{
+  "sourceCommit": "0229954d9186c5f4ab161edb2dd9f5cd8321f4e7",
+  "sourceTree": "c2671e06273f3392a068ce7687301bd0572930f4",
+  "sources": {
+    "regelsuche-search/src/test/java/de/regelsuche/search/program/JointComputationPlanTest.java": {
+      "gitBlob": "0697130d0a0e32d56943cad90b5b3000725eeb30",
+      "sha256": "df7b72f1d58043a45bb0063c49d410742820f5011ce1b67e812ef73deb991ddf"
+    },
+    "regelsuche-search/src/main/java/de/regelsuche/search/program/JointComputationPlan.java": {
+      "gitBlob": "de0daaae24d5533362dd0bc5563540d548d0b03f",
+      "sha256": "4a0686e70d577d18b7ee98d91ada2e45cf02f46195ab6e4622e431435a9e53b8"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/algebra/OperatorResidualPlansTest.java": {
+      "gitBlob": "f1299f9d7638842b33e4db6a0ee28a0a52ad49a4",
+      "sha256": "a5d7be327989d22bf790b7193f8dff49fbbb2300fd75b96cda9659c79cb2a3f0"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/algebra/OperatorResidualSearchTest.java": {
+      "gitBlob": "9ee3e04121d302813ffa73ed96da95587027d8fa",
+      "sha256": "462681dbaeaccb228ee89f902699a29cc57c372bc7de8998f1e65428892b8409"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/algebra/StructuredOperatorSearchTest.java": {
+      "gitBlob": "62d74ce10ab21c2c056a6b2959cee189ad2f5aa3",
+      "sha256": "1bfa6e1b4783c6e88f8b1c3051d995f1b06e480588d4f09ac6c3f72272da26de"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/approximation/PolynomialApproximationBudgetTest.java": {
+      "gitBlob": "ced426f44571ef2b4ff39ef17cfe0e9003c190ad",
+      "sha256": "6834aca48d4b63ecc3e15d6ff902b1f3234b53724aa79cc8652b7df3b4dfae60"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/approximation/PolynomialApproximationCertificateTest.java": {
+      "gitBlob": "bc7c586f16b5b0c3fdc2d4859c7df5319d4d8dbe",
+      "sha256": "9cab7e5b9cf85ae000d171128d0ff3a55f5335a425520882fd2bad15f025df96"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/approximation/PolynomialApproximationSearchTest.java": {
+      "gitBlob": "2bf9e3fbc5f6d27a19acc305a54bf1b222d27bd7",
+      "sha256": "ed259dfbb5181ac724c71b0dce671d214884e71ff6185107be5bd6eeb9771f1a"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/combinatorics/ConflictMatchingAdversarialTest.java": {
+      "gitBlob": "88fde57fc28483509812f4d079181b055198900a",
+      "sha256": "d02145fbc3f962002fc4c09f92f5330c6b7240e05b1f866a40e94a364ea064c2"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/combinatorics/ConflictMatchingTest.java": {
+      "gitBlob": "55a5f2963ce0f2b3a2527c5acdbc1345bda9bd1b",
+      "sha256": "112d8e3adab1525698b3439f74333dc92e2e44244366555d96e39c8fa87460d4"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/deletion/CoupledMarkerDesignTest.java": {
+      "gitBlob": "2da7d1970ae03d00460c4c90ef786aa3406a9e31",
+      "sha256": "63cc5d01fa9eb67698ff2130146ccc5735f412817ef4834d1aba03d01978bbe9"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/deletion/DeletionChannelDesignTest.java": {
+      "gitBlob": "cddd169914ce6067752726da638e4c91505e4c92",
+      "sha256": "bed0467acb12100a42a90d80ed25f64ecd4229e44d915913d3b00d3a156cffc8"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/design/BalancedPairMasksTest.java": {
+      "gitBlob": "7fd0907b1835b5304f798d3c1c0ea9a7e75e46b6",
+      "sha256": "16096a3de3c75786a62d45413cd96767d58fcc88e423d10597f3d40315e2e03e"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/design/MeasurementDesignTest.java": {
+      "gitBlob": "78a93b78985fc70d105854cb47a543de3a1d7d2d",
+      "sha256": "2e0977b13e83d089e6ff3155ef7bc604fc44faf22a4f9b99a67fa62e0c9f5b35"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/design/MeasurementGreedyBaselineTest.java": {
+      "gitBlob": "0519eaebb169ffffa332e0c1b01f1fab6f4eafdf",
+      "sha256": "f6158652fd449478e005140a3e57b27b3448480b77cc034528c9fc41df56c463"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/design/OpticalMaskDesignTest.java": {
+      "gitBlob": "0a9e4511af5c31ee596caea6d1f9768cba4daaab",
+      "sha256": "a1e718ee93cb435efff9082e75b59a180905e4fa0729adeca9a2013431d8c578"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/design/PhotometricDesignTest.java": {
+      "gitBlob": "02bf9cfd2479e52750ee37f66e3bd63a818f43b0",
+      "sha256": "c01ba5557897090e944548a28f7086ef83df9f8e56af164d8ec82f9e25a04dfc"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/design/ResistorDiagnosisDesignTest.java": {
+      "gitBlob": "e82f85356547ea58f769fa124dc5914118ac2ed5",
+      "sha256": "025a223a7beccd3d1cdac67353c610ff6e9830bb2aaf0a887f1cc94b0d7b6a77"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/editmetric/EditMetricEmbeddingTest.java": {
+      "gitBlob": "5ecb14e2c8f427063116bc3adb4bf1d7baa8cb98",
+      "sha256": "6db10da6daad5eaee9e6077df335a2de31ef9869d33edb7550aace6b6f603675"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/information/FiniteInformationTest.java": {
+      "gitBlob": "515513aaf46dd29556f76d5dd545b343fdab4f0d",
+      "sha256": "562167171f5f8d9e92b8050b42af87f1d2d736c2b08627f4bf05a7418a6df377"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/information/InformationSynthesisTest.java": {
+      "gitBlob": "34acd14709f586de16219455d500822ef3219215",
+      "sha256": "aa43381ead2d3f40e46be68509fdfe57569e84dbb365f77723d8e0a946412b82"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/iteration/BinaryFieldArithmeticTest.java": {
+      "gitBlob": "b85a2b7c35e2f23aa27c055cf00c76073f14e981",
+      "sha256": "3f077eb09265fa33b50ec5705317cb0a3d01318bc45afaaba64336e79a86fef0"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/iteration/BinaryFieldPackingTest.java": {
+      "gitBlob": "15675ee60d8fcde0dd8ca8c4f6c7a252154fdbb3",
+      "sha256": "de55b63b898444c331ded5685f48071177ca808548a851d4d29a7a6c47007016"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/iteration/TableXorPackingTest.java": {
+      "gitBlob": "496b1332df0f8d401074dee2aae1494164adda5c",
+      "sha256": "24a7da010e78421628e380c466f81b2f07c763da85e96d6167836c15b0b12f6a"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/linalg/LinearProgramReconstructionTest.java": {
+      "gitBlob": "781806017fb2b5c6babb9d806131299515d6a8a0",
+      "sha256": "c6958b19ebdc273b9d74107edd7336111b7bc51595a292bcb7a52948156a93da"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/materials/LatticeEnergySearchTest.java": {
+      "gitBlob": "89ae77edf73f9245f7ccbd0d33b7a61d2f67acc7",
+      "sha256": "cda80c4775f00cd1eb94443a1a1b7c9b84032d85bfd80f5980545fe8d7bf1cca"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/modular/BarrettReductionTest.java": {
+      "gitBlob": "de3bf3c2cb97c41438b38f1de71973e90bd17624",
+      "sha256": "58e85800565648bd257ec145d5d9793abbe10066ca8930586b5fe56bfcbac31a"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/modular/ModularArithmeticCongruenceTest.java": {
+      "gitBlob": "beb7fd4fa7774bf86e0717c7f09caa531d95c0f5",
+      "sha256": "05e0f01e5a50a568a6a2009166a2f1e87f45b4e60805090aecc99bce53b6e07a"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/modular/ModularComputationDomainTest.java": {
+      "gitBlob": "f69f302378bfaba182bc7de69ac4eadd72f41f03",
+      "sha256": "3a6e77e4c351183d6a8c56fa6c36088db698de426baab4b0e40565df6062ec13"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/modular/PrimeEvidenceTest.java": {
+      "gitBlob": "0f9b25d70896155f479526970e4e77434bc2a4ad",
+      "sha256": "5773c9989286faa06d21d7f283c3bd41992bf34f64ab485dc3ec7d59345047ca"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/modular/QuadraticCharacterTest.java": {
+      "gitBlob": "6bb4cfa3a5e21107620fbf182fb776e72439d828",
+      "sha256": "f9eae36fa475229c0cdc347ca06d516f0059f9490a4d597340343512e91ea5bc"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/modular/QuadraticRootNormalizationTest.java": {
+      "gitBlob": "0003bc3542c793a3286c7d521f3d74586857e4ba",
+      "sha256": "74f51e25cc093d6406c58a8322245e7bcda448aa1904a17fb1f31198b0287e58"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/modular/QuadraticRootPreparedTest.java": {
+      "gitBlob": "cdad9399c4d998ce4e5f6188d3506cded0db0dee",
+      "sha256": "b7566ad7fb2c5941365394ad8d4b76ade061ae0578ac1ea3d755a3ba0c4307a2"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/modular/QuadraticRootTest.java": {
+      "gitBlob": "e9e956bd7fde0514aeb4a19e46285acaaf61ceed",
+      "sha256": "c5a966c670579798a30c2dc579e62e465e716ad4e77f3df4b4bd8c52ed80dc05"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/modular/QuadraticRootWorkModelTest.java": {
+      "gitBlob": "b3140628f8fb1ae6ea6e85d36148bcdd7dd48b5e",
+      "sha256": "d75c4c964cb5f9b72af3008c9979be70b79ca54093ae9bf106c8852229b3d7a7"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/modular/SharedPowerSearchTest.java": {
+      "gitBlob": "c5c75e6cd76c06c496bc0dcd6b0b8a811e442773",
+      "sha256": "10a3bfa14a9938540cd91fd6ba4c305f106b00dffc63a526ca66903673dd4175"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/networks/RegularGraphSearchTest.java": {
+      "gitBlob": "420dbda4116ac97dfadcbc7cf0edc0ec9e562a5d",
+      "sha256": "eb28fa3dec9b1c246665215befe3fb0ad9ff41a347d30a9de286f3205148107e"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/planning/ByteSequenceSegmentsTest.java": {
+      "gitBlob": "f6abc5c19dc5cd9ca9eed44fd04149f212b08460",
+      "sha256": "ec19ea50e5eb8e2b8cce6bed0c09273579bfd2cdb17d963938b9b4e188a5c6dd"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/planning/EffectPreservingReuseTest.java": {
+      "gitBlob": "49275c8c92f29f7419e36fb0bbadf2ec8eb742c9",
+      "sha256": "e27de6415d2352208b9c789dfea44b7ff0677c33a92c81b19875be82c0f372c2"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/planning/OrderedScalarReductionTest.java": {
+      "gitBlob": "9f5031eb7027c9b9900fbe96a80f5e9696ebeba7",
+      "sha256": "7e7b0decc3ba8138dae6bdd2c044edfb344265affbe6feb30ab9fad701af7587"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/planning/PairedAllocationSelectionTest.java": {
+      "gitBlob": "290e732efc9e199996708acbc6890448c90fcc3d",
+      "sha256": "ae537b6ce3b0d874bf71c0fb5707a91fccd5be5d970d3540228387cbdb9224d6"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/planning/ScratchReuseTest.java": {
+      "gitBlob": "90243e5c30e6ca8c0d9f61f6d48c18f299322886",
+      "sha256": "8035b3c7d071cc937d8a7456aff96ab97a0356babc5d80e6f002229583890f9e"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/polynomial/RationalDenominatorBudgetTest.java": {
+      "gitBlob": "7791e6a5320da3676aa39e9b6c915cd5972fa288",
+      "sha256": "cab6c628a0d02d4698370f2276ed20f837fc2f60c386cf7fe9c2b45c551f3508"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/polynomial/RationalDenominatorReductionTest.java": {
+      "gitBlob": "969c2399d77186328a94bbe8a5ab790e80a06675",
+      "sha256": "158349a99492f9749027b6cbc8c96c8564e5e0a9ce08fbd37149da6b5733e6cb"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/polynomial/RationalDenominatorScalarSafetyTest.java": {
+      "gitBlob": "0c2ce6db5d42f52bac8b0e1cec7887b022517d38",
+      "sha256": "b2fd8b09afbe45315f1f89f28cd327466dc9794750319a73662cde6656b85fa4"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/polynomial/RationalDenominatorSearchTest.java": {
+      "gitBlob": "14f001111aba8399fa5a35c3e4a2b2a3a761085a",
+      "sha256": "d867b989ecf048b40f3fef9585653420c42347f8df95ca6c2da94cbc030467ff"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/positivity/FiniteSpectralGapTest.java": {
+      "gitBlob": "f3bed290ddb56e9472ae813bc520e14f051aedf6",
+      "sha256": "782c19446f063a2fb497bfde4eaf5409529c5532f4d958efd87bcbc22ea4c5aa"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/power/FixedPowerCoreTest.java": {
+      "gitBlob": "c64e5b75859cb64f302f68e188e9f5cf0f66df3b",
+      "sha256": "488ec329a66b9a321f6ded5c246660eca09aad80cfd039c27c08e57b4763ae34"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/power/FixedPowerPortfolioTest.java": {
+      "gitBlob": "3166ac92cd9f7912dc725b4fc1f524bc9a92ba96",
+      "sha256": "e03a0576c11f8ea899f7d1a4eb5bc60b1b70b8ec8ccab6cbad27dfdc6358bc9c"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/power/OrderedPowerTraceTest.java": {
+      "gitBlob": "64ade5121598088624844a59202075c8294614b5",
+      "sha256": "63a9d3d08df9e1c32a9d140f5694e7742b1215a5895dfc105deae1eab027e348"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/quantum/AkltChainCertificateTest.java": {
+      "gitBlob": "897559756f3a079cda50e5d9b808ed7b254b0550",
+      "sha256": "e8ecebe99623f9b0fc03ea830b4d28bf1fa740e697e38245cba0c30d35b440bb"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/quantum/LocalProjectorChainsTest.java": {
+      "gitBlob": "01f6b887ae93e950e43df5d68a0aa99305ac8ab9",
+      "sha256": "e0cbe87b082cc744c1f3e0220431598ec346fefbb274a415e8007ab7cb5b94c2"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/quantum/MatrixProductStatesTest.java": {
+      "gitBlob": "50a533ff7f5627dbb575be18cb43bc73d0b0e315",
+      "sha256": "02715a3bbe3b72af7d9196c90a5e9e0ffc91fb2c91632677f7a39694d544eea6"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/reactions/JumpObservationSearchTest.java": {
+      "gitBlob": "27bace88aa0600f25fba60c5e45febe3898b8270",
+      "sha256": "b998ea3089021c0ac00896154ccc88e47fce16a9cfc7333dee2d478b3a16d53e"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/reactions/MassActionRealizationTest.java": {
+      "gitBlob": "d6b9a7ca6f4689cf27d09c38f7fec29cdb09b134",
+      "sha256": "ca35c5f47795052ffa6f2cfcd5c13a74150ea171f337504d46b25fa67432a3ae"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/sampling/ConditionalCountSamplerTest.java": {
+      "gitBlob": "1f4522191c0c29db2eed2f3a227fb6c39319cf21",
+      "sha256": "0b0e9c15ad833c22671e47228f2d60a212df0680c3cfdcd732e8ff3478e75303"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/sampling/ConstraintAdaptersTest.java": {
+      "gitBlob": "d0003d34ccc99d00c744a0a7294356931c3d8bd8",
+      "sha256": "8a9fd6de70051230b748b92a2d3784f23f937eff490f89b8ef5ca238ce374af9"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/sampling/SelectionAwareNullTestTest.java": {
+      "gitBlob": "2b7483268e95fc67dde23c1b3b14284193b90432",
+      "sha256": "9081bfe5a8b63e30ae3ac806d122d2fe1b9d7fbab2e4dcc9531ff3ead31dd049"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/AdaptiveSearchDecisionTest.java": {
+      "gitBlob": "ac17300de41cb116ef24d3f174770eaa448c646b",
+      "sha256": "90a471d35b0447a9498d1eef7a620e3a0756ab09ed3d16fe198fa39bec02dff6"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ChirpSearchTest.java": {
+      "gitBlob": "497c2f3f4f65271fbf6ebdcd9fd26f41f92c30d2",
+      "sha256": "c699dc68dfb911985422bb6e2e1690e7bed052443f2f85cf4b3047ea6d50668f"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/CoefficientMeasurementTest.java": {
+      "gitBlob": "df34c7b56f0c5b2af9940f4c8a6e2709928f2ccd",
+      "sha256": "f9db174af31f99682fdcb730e605c3ac400634ba4ea36b35d63dee4cc183f9ea"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ComposedCoordinateDomainTest.java": {
+      "gitBlob": "007496651cb16e6cd4b80d7724ca913f847d098b",
+      "sha256": "4f4426dd0afdd14a8241dc03a7a3a9b57ff1715f77b0d420b6f293cb4faaaa8d"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/DampedHarmonicSearchTest.java": {
+      "gitBlob": "59f111cd96fa60ae3007cc52554889d8dbd60f14",
+      "sha256": "85c7cb0aee415b4b7bb9046a0aed5be2c6775fe3fee57a480ae90f46c0f6c5e2"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/DiscriminatingMeasurementTest.java": {
+      "gitBlob": "be211f3b901a7d5ed8db234a05253c336a1fe077",
+      "sha256": "edbcc5c59b1e8c59213447640703b4f133119d9948a72a03f492ab14c17318ff"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/EquationSearchDiagnosticsIntegrationTest.java": {
+      "gitBlob": "7a607626254f540b603d7fa4a33f829cbb1f2dd2",
+      "sha256": "9746b82009e47465599ab6dfb889ba7386766d52c49d5b27b4505004a9b134e4"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ExactMultivariateSearchTest.java": {
+      "gitBlob": "b6e2170b4ff86a81608cbaea0ecf500913f6430f",
+      "sha256": "a3015a0d1e55b0d839438e884a18fd52d250d9d3804f766007325f248cb61a2f"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ExactObservedPolynomialTest.java": {
+      "gitBlob": "8ed37fa1f2a600969d6e6497578a22865d5da026",
+      "sha256": "1abb72dd2a84e673e828f2df8ebfbab9ed1487af1fb97921e9f36b917ddc7d8d"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ExperimentMathTest.java": {
+      "gitBlob": "393cd6fd876470bbb9632c3dbb94d28534504d7f",
+      "sha256": "0c3657beb1afd0c35f68c097810e1abf9f94d6134eaea357726b5ca81226a633"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/FormulaDomainTest.java": {
+      "gitBlob": "a82a313560b1f52b8c8b07ac80d929f7c04fb99b",
+      "sha256": "dc80d4aa1b19541c9a55d433a59613ad15d5063ea214a545418436db7f609d1c"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/FormulaDomainWitnessTest.java": {
+      "gitBlob": "d9e7acad2e600efa72bcf3e302b9f7d9146aa1b0",
+      "sha256": "39d7ae11656ef8e07c690247a0bd6c7f8730aae9ea71888dcad7d36699e06566"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ForwardEquationSearchTest.java": {
+      "gitBlob": "842c832a6aba47ce64e5922b5fe73992a27fffa7",
+      "sha256": "24dea525af2e319771c41c1d7d1325bc4398594ef61968791fa6ef59fbc71f04"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/GrowthProfileSearchTest.java": {
+      "gitBlob": "ddf997ae1fa1413d03e28d8e7081af4c8a27cecd",
+      "sha256": "aebee6f101dd43ac8598b2c29ecf8a8cc8f69847f8518aea773ab40e8331e94d"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/HighFrequencySearchTest.java": {
+      "gitBlob": "3cb8d2ee3b0ac1296e49b19c1092e99e9043ea45",
+      "sha256": "531e33aeeacb06c90f773112facc498431140943e530afde10af7cd76332c10c"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/InnerCoordinateSearchTest.java": {
+      "gitBlob": "aa24c5abf584bd4584987761b739e27b8237b90b",
+      "sha256": "98bbe2e766a5470997475b00debdaa484650cd3d4f8232ee034ea72e0c739033"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/InnerFactorSearchTest.java": {
+      "gitBlob": "a08ce82d3057a27f4fca450f10e310826107e406",
+      "sha256": "df7a08cbbf620b4523b53dbf7d55ba73f5e1bde91d33e9d24b9e650bb5593bca"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/JointCoordinateFitTest.java": {
+      "gitBlob": "a7e4578b35064981887680a17907ef091ff7d158",
+      "sha256": "26dcd0b6378f1460a07f079cbee2f6d7f10ad8eed1736043551b453c3f3faf4b"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/JointFrequencySearchTest.java": {
+      "gitBlob": "42845f123ff3f77309c4dcc73a9d7267f5926291",
+      "sha256": "967a8d87e37c0bc6d0a6c94e51fc061d50e35df542d3c3b671f130b7d0c03ab4"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/LinkedAdditiveSearchTest.java": {
+      "gitBlob": "c9cf08927746539584bde41a21c0588b48d5de2d",
+      "sha256": "cb96dc60c2ced9b619e8da00b27f915a5b9219e0cbf12f21a6891e1376309e75"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/LinkedRationalSearchTest.java": {
+      "gitBlob": "bc3563d8abad3697d0d18c1d43367173ad517a1a",
+      "sha256": "90cf26d225c92d5b6bb72b5f2181bd0eeba23ae13df28f6a722ebf43fc5f14fc"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ModelValidationTest.java": {
+      "gitBlob": "817570e24dce23e7b86abb9d4575008390bcb14f",
+      "sha256": "f8e16ee29e2a4e7449dc9b33016ff1f241ec3d009ea3b853e7f0b89c2bbaea73"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ModulatedHarmonicSearchTest.java": {
+      "gitBlob": "3a14532855fbab67711a4160223e366364134abf",
+      "sha256": "a462ff502df0781ee108334e4565f3489496036a31deb8ba4e01ec3f5708eea7"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/MultiCoordinateSearchTest.java": {
+      "gitBlob": "1540d9761bd3886a4521254ecff52ccf44d680ab",
+      "sha256": "764a318725ada4acab6bd0f9d55fedc055b92cd0aa81c9370060fce2985e8be9"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/NestedArgumentSearchTest.java": {
+      "gitBlob": "b5cc20eda6d045ed1a80b7621192432103e3c476",
+      "sha256": "f5506c8bc6d62b6d18f4fec20206fc8c1642f17e3280110cc930a25833e19152"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/NestedCoordinateSearchTest.java": {
+      "gitBlob": "72f1aeec42a9c8c87dd1e2928c191820bf85730c",
+      "sha256": "8e6920cb765d12652de446484eb0074b24cf77b55f758b56dcbf826da6dd3174"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/NestedSeparableFitsTest.java": {
+      "gitBlob": "45bb0d58f906c69bd6694f9cc1f34acfeedbc310",
+      "sha256": "9aec5a1169c4bfa81c27c96b51900853f80cbe35222d517cd5551fae7e732d1d"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/OutputPowerSearchTest.java": {
+      "gitBlob": "e2f202d20eb573999a1c17929ccf69b61904ea33",
+      "sha256": "efe4607f439d4b22c3e15caf3a8caf6bd2e542151593410865d54e2e4718d090"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ParsimoniousEquationTest.java": {
+      "gitBlob": "d2bbdb7c93d268def441cf46e7dc0d9d74a70dc5",
+      "sha256": "60faa8f4c414dd0d57e96c813d3f57f8118ddda2f0c18ab705f11aca07bdcf95"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ParticleDynamicsTest.java": {
+      "gitBlob": "a1146e985612eb39218db94d0293c3f48b2695ee",
+      "sha256": "72dbf329ea0823ed250a82285d654ba7f5781f68a76bbf2bf8bcc0f95e69812f"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PowerProductSearchTest.java": {
+      "gitBlob": "0b771cc1e8cecf1c915eba17836be0fa805b63fd",
+      "sha256": "bac0ee63f293a3c58a1d07fe7806219b685f5595f0d405a07d0ded05f1efc92b"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ProjectedCoordinateSearchTest.java": {
+      "gitBlob": "82cfb3395cad035b54929118dc924172a1232e19",
+      "sha256": "1dd3b80412cec3173c37aa2d58a5adc244bc4d7347be5f73cab96e65d16bb462"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RegularizedResponseSurfacesTest.java": {
+      "gitBlob": "ca2cebde4fa3d5897c9b0a996fb8d106ed500c12",
+      "sha256": "3654d905928e4d81ebaab10ea5876288ffccf35eae7df32139d24526f19343b9"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RelativeErrorSelectionTest.java": {
+      "gitBlob": "1106de59f6b64b9b327c41f02a5515c89b8f8ae0",
+      "sha256": "b163f648338d9c7787f7f6cef95b2fb78a856470c217de739fdafa5a535f97d0"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RepeatedEquationValidationTest.java": {
+      "gitBlob": "9068c343c0d957c7fb52c10f76b8aa01f4b31e15",
+      "sha256": "7e11b7a1d9e113dc1573b801340001e3f1efb8b26d2ac5758749812cc1608e3f"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ResidualSpectrumSearchTest.java": {
+      "gitBlob": "bdfc9f2c67c33fffbd143ed516813877ca401099",
+      "sha256": "201ea38b0f267df269700b191d4e8044da3d2f6585676762fb248f172c9e37c9"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RobustCandidatesTest.java": {
+      "gitBlob": "53c15cd654f748041e82039a5b329ee6b1d98d47",
+      "sha256": "b70e7841097b6d948121aa8300d4aad414dde0787155d4caa6d3b2dad0d3e16b"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RobustEquationFitTest.java": {
+      "gitBlob": "0f6009583fb024d543b42afba6e36d7119fe4132",
+      "sha256": "fce24a7d9150e6dfb669297b4082ffd98a7c3012c55e60ed84da3133fdefdfe6"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SearchControlTest.java": {
+      "gitBlob": "08f70341195df3be7392b104d793a03011e8b555",
+      "sha256": "ed3d0a244cdb627c24edb53a2f5efd7002a15628ef5ae347807a213e57c4460b"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SearchDiagnosticsTest.java": {
+      "gitBlob": "15b10031fa3512bf3bc452c12b74307d93c37ed5",
+      "sha256": "ec773009ef9d3fe5fb9efb0f24f787376efbdd6c701c36bc36a4a37a3a981566"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SensorLagTest.java": {
+      "gitBlob": "6a8af91879fc74e47b851160da950211ab8cf60a",
+      "sha256": "12f024b26154cdfaa02a3d646126f0a53c7dc327ae73cf4fe1e72a90c569529b"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SeparableCoordinateFitTest.java": {
+      "gitBlob": "a6993da4ac1fbdfc024fe487b07f4075b74cbb8c",
+      "sha256": "7075819c1918678b0eee1382ab277dc2ef59b9a8a0491e65d42433f0766bf4d2"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SeparableEquationSearchTest.java": {
+      "gitBlob": "6d42507b995e83d4c2d071929a976e2cc6b46496",
+      "sha256": "1088973c599b9928a30497a2da9b2fafbe550a4195080892152103ad83d4b26e"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SharedCoordinateSearchTest.java": {
+      "gitBlob": "351402f0d82dfe536fa82ca754f848fc34b3b5d0",
+      "sha256": "a942798303cec0b9b569ba82db509dbc583291f639217dcb5ab12e7f7f8e4f92"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ShiftedPowerSearchTest.java": {
+      "gitBlob": "1a2f9d426fb12ca443503351c522d5596d496ed8",
+      "sha256": "355daa324c6962c40182b26d746c5d582f0bb498856a1fd97c8394de4a986ef0"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ShortDecimalCoefficientsTest.java": {
+      "gitBlob": "d9436dc1cd8353bb37692febd3cc26ec01fe0d9d",
+      "sha256": "2c56f6dbd6adfa0b31fad13e18b5ce23037447e0fe21408da45a88ab25b1c1fe"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SimpleConstantSearchTest.java": {
+      "gitBlob": "e833868c6d9182b61e79bf1ec8c1f30567b0a590",
+      "sha256": "cd8119de52e4325940e0e6b42c752176dbe6281d87cff4e22e8f596c798b375e"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SparseAdditiveSearchTest.java": {
+      "gitBlob": "b64af1d8e898073c1b62cad794de32c7c9cd3530",
+      "sha256": "6a3573e9fa4e7075bda73453cfe94a243dfc9c01dcafa5fcd070429ff4a56408"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SparseRationalSearchTest.java": {
+      "gitBlob": "cfcfc09b060c57fee3b2838b301ae4fde0a104c7",
+      "sha256": "7e71666e123fd10815bce2926731031d54ec8e293209780284b88155fe170cbb"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SpectralNoiseTest.java": {
+      "gitBlob": "ee8bd094be53781b3effce8d9e2511084f36cacd",
+      "sha256": "8a750ac174f84bdc877ef99d9575968984123c9c52be73f613870d4513af867c"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/StableFormulaCandidatesTest.java": {
+      "gitBlob": "5660ba9f6bd83c84b24611e42b74593f3ec35c61",
+      "sha256": "ed83cbd7b6d409a4a98202642789e26f9854c4e4de067443b5b51d0699e21b02"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SymbolicCoefficientNativeReplay.java": {
+      "gitBlob": "217751a39534cf7fadc3683363be87523ea620ec",
+      "sha256": "4b8b01e69d676706366150f3d47233da60d7ba0a78f8ff851cd2d55acdfa5b32"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SymbolicCoefficientRecoveryStudy.java": {
+      "gitBlob": "f2ec2ed9042cf8e026ae0f4605a7ace149aeed0c",
+      "sha256": "73f06731121fbb66915a510b4dfa5ee718f3353869f84741aadf72303d4afb41"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SymbolicCoefficientRecoveryTest.java": {
+      "gitBlob": "3577f631c974daa2872dde031571dfb171d8d301",
+      "sha256": "76fe1c688a80d331cf21d592d802b83f20299bffd88997e3a514f809a9b3fdf6"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SymbolicCoefficientSelectionTest.java": {
+      "gitBlob": "fcfabd46b2b56d425ec0be29a7914eaeec9517dc",
+      "sha256": "79529d35102a483c692a29dd3ef4e032e0b99d3caac40d70f234e154626509f9"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/TermExchangeSearchTest.java": {
+      "gitBlob": "c59ade38a1c0d204b438ca604f786deec9c03c49",
+      "sha256": "6fb2371dfef5285c0f522e1c7709db7588db07523e2b8af0efaf92d0dd6bdc34"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/TransientEquationFitTest.java": {
+      "gitBlob": "0684c3cc6dd6a766bcae64b6b517d8bd46f2aace",
+      "sha256": "bed09e279bfdaf8d3fe3516cd4e8c094aa14325c2f43203c0c33b012719e2176"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/TranslatedResponseSearchTest.java": {
+      "gitBlob": "7f86faff0ff8bc765c698da4b8a4acf8624c3c85",
+      "sha256": "51a1d3550daaef8237bde1f3bcb5489bd201e1892411da3e064704e3aecbd646"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/TranslatedResponseStudy.java": {
+      "gitBlob": "ac0a0e709ff5bad7c592d577e8dd8030c4fb1650",
+      "sha256": "9ca47e3ace40cc78d6a9075063bc7df7f35fca5bc50262cff5897c667e1dd626"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/UnivariateEquationSearchTest.java": {
+      "gitBlob": "53caa6b688247eb02bd0f4112bb0a9c0a4d91de5",
+      "sha256": "32b0edc473daf92b37fa9819511725ec23b174039b61ba33dc6d90cff53207cf"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/WeakPositionBalanceTest.java": {
+      "gitBlob": "056101cecdc6d38feed5f6c218860f1ba814a62d",
+      "sha256": "de161ac97c83ea6eb06751999c88a941c225179a6241be0abc3c7011e3c49ae4"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/sensors/SensorCheckDesignTest.java": {
+      "gitBlob": "6d193bc54f563267f41365bfd897e681881df026",
+      "sha256": "f531b66459d61f59632f30e04214c7fb27d4c846642a88f5e53b4fd1be1906ae"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/sequence/PolynomialSequenceRelationsTest.java": {
+      "gitBlob": "b3c48aebb4e9a15aec430e3959541dce7927fc97",
+      "sha256": "f1e267d13137e6b5a13be9d502bb2be65a355aa3e670ccf7fe0547b881c9f946"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/signals/BinarySignalCertificateTest.java": {
+      "gitBlob": "a701dfde38662de49f3d19ad313fcf2845ba2954",
+      "sha256": "6c4a7cce149effab202d646b17461cab4dcfca2c4ccaba4920d73b7ff9a350bf"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/signals/BinarySignalSearchTest.java": {
+      "gitBlob": "2d642e9d1537aa3e091289d52e6d8ddd4769394e",
+      "sha256": "0705c1e5b56f5c1a9fb0bc54c2992650e3774288cee9d8f48c92bc474f51f62c"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/signals/LongOverlapVerifierTest.java": {
+      "gitBlob": "2ae01b5a8ea487a4163c1e3d013f0a9dc4a2d1b4",
+      "sha256": "db737426ff54a3dfd8f2c1213bcd05daa2487dfe06fa9c91b9225fe23b782ba7"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/signals/MinimumOverlapTest.java": {
+      "gitBlob": "0a1cde17f7f5d9c45bd554421fc77deef65261fb",
+      "sha256": "a06345246896daa7bd636faabd941972d2464bce5ebb708caee5f84deee0b903"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/transport/FiniteTransportTest.java": {
+      "gitBlob": "2bab91ef5842f137d9e6758505fb203fa6b6a8ce",
+      "sha256": "379998cc5f7c109663cf3d64c9f2d7d14fa659225bdc2c0c00d4d64991c59cf7"
+    },
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/trees/RecursiveTreeCapacityTest.java": {
+      "gitBlob": "c45791835f0ba58e6868696375ea9fd542ec8411",
+      "sha256": "194f837e08cd0ab993b3941ab489283d8e1cd5fbee46ab70a5f0671560d7ba86"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/algebra/OperatorResidualPlans.java": {
+      "gitBlob": "8ddcd77e7d9dcb45f653dd47cc157b273f3cc0b5",
+      "sha256": "42c4bbdf7083d841761f9e397abc7d69673da90d9fddb160b2e1d82d4ecf2786"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/algebra/OperatorResidualSearch.java": {
+      "gitBlob": "d1803230e1940f47c42ebf7cad65069ce570427a",
+      "sha256": "4364e8d0de0829b7d82018ce35376c71e63d4837cd65c7fe7b6ab1cd6185524e"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/algebra/PreparedOperator.java": {
+      "gitBlob": "d324b3a83795d3b4a41a21504d57f2f76f922d11",
+      "sha256": "7eee49a817cf4ec90ed272d4d254610a50c6cd6513333cdceac2075a1b37fad9"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/algebra/StructuredOperatorSearch.java": {
+      "gitBlob": "06b21384c2c08336bb78e93c9560b3d056e5ac5b",
+      "sha256": "1c81ebc86b5e3f9e1d4f398bcc5abbd6dee4893899717373b820c7c908daf0a5"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/approximation/ApproximationArithmetic.java": {
+      "gitBlob": "5fabefa7ce5e1c10cddeb7755044c7a3e9f81193",
+      "sha256": "c3779d09ed6b57e1f7c325c90e153c1b607dc15a855156ddd6eeac41224cae53"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/approximation/PolynomialApproximationSearch.java": {
+      "gitBlob": "bc2560da95f73cc3f0c0484a4b20c6ba82f8af27",
+      "sha256": "bc2bb876683077561bf00aa9edf03332a14af2aadc78eec264335b3f2b6cfa67"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/approximation/PolynomialApproximationVerifier.java": {
+      "gitBlob": "71b24f5b7716bb8c8508e727bdedbd02435be5e4",
+      "sha256": "a73d22d52b100a2fb482af2bdea163ece96518609cadff29481409378dfd4ee9"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/approximation/RationalHornerPlan.java": {
+      "gitBlob": "d4c946bc0e2746538edca9bfe59fa02d89f09b93",
+      "sha256": "a4fed32b24f466135d53b818f2a81fe3d5b6ceb8929da8757c8e4467221418c0"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/combinatorics/ConflictMatching.java": {
+      "gitBlob": "0f701de776d0cb756e78e0f32baf9aab9e576eb0",
+      "sha256": "044131bc7b6e49f629aded89bf85bf46d2068d192f84580ab09c002e44a41971"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/combinatorics/ConflictMatchingVerifier.java": {
+      "gitBlob": "5995d35ebbfb0e86dfd791c1fd2e88eb107aa4d5",
+      "sha256": "c71181399752c201880c6a1ac9817c8b77b9d2646b9845873a9246cf910a11b8"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/deletion/CodebookDistances.java": {
+      "gitBlob": "bfebe403b502dd0f8d10308e13749f1ab8bb24d1",
+      "sha256": "325c24e0e7f60d73bf4f7054b9edd1dbf01283c3d21935490d38eeb3d7da588f"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/deletion/CoupledMarkerDesign.java": {
+      "gitBlob": "6aa8e86ff6169ae2d229828a809eed108f8665bf",
+      "sha256": "30ae4c18b135ca6e7c3cb8e68ab1c6773998aecdc34cfe0ffffea3347c43eb82"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/deletion/DeletionChannelDesign.java": {
+      "gitBlob": "86812444692c9a7c30a1ce6bdffa7a2368379089",
+      "sha256": "574298a6d28b08d87ac1c2eceaa30592b60bf54ebff924045a54b6e0de3fa005"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/deletion/DeletionChannelReplay.java": {
+      "gitBlob": "b4bda55baa587937998d6425ddefde0ed31f2cae",
+      "sha256": "7d6dee6e9e5747b98c62de93306f2ebf5346c7640cbe585a6177ec1f54f246ba"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/deletion/JointTraceTable.java": {
+      "gitBlob": "4c31b7874418ee486270d97cbf39a45869a54bfa",
+      "sha256": "9be666737ced5911598e987e7697e0da77a7efddf53d667da51f0f2c65bfdfa9"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/deletion/SynchronizationMarkerSearch.java": {
+      "gitBlob": "15d3cab044a3cf17bc05a4285f627367bea18725",
+      "sha256": "2f5c7dd2fee72662cb9015ebee006f963158df23db92caf1472071a64bafb812"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/deletion/TraceTable.java": {
+      "gitBlob": "5dfeecc0a3481e54ea21e25f6db02da0ac62b8a1",
+      "sha256": "4b3f0e63d86eda0e9531ab54aaaa2a6fb54373f46d65888b5471353c491e3d58"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/design/BalancedPairMasks.java": {
+      "gitBlob": "b3b8e2c2efab1b76388614f1de412f3f55896643",
+      "sha256": "b2f49bda1a141bce81507be9007bb6e9730ae1c60d223b714b746eec48b3f137"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/design/MeasurementDesign.java": {
+      "gitBlob": "72eae8f19ed86bdc8a86dd69ef4009e0da09d3c9",
+      "sha256": "3748c476bebd2bc64bd97ca7039db7e6b396588b1fccb5a2c8a71df45c5ea705"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/design/MeasurementDesignVerifier.java": {
+      "gitBlob": "9bb17abce9d3ff16be9b7b78b33f0dfd1bd0bd66",
+      "sha256": "debc8d5c59c8428ce16405f7bcfabb6eee34fb7104ba5a5f7dc441aa15e1c4b7"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/design/MeasurementGreedyBaseline.java": {
+      "gitBlob": "4493f02fe71ff65813525c45a4eab03715e938ee",
+      "sha256": "4980813fd8a1e92453d986f298e30cbdc993b397cf4b0fd49b1db35348d8f54e"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/design/OpticalMaskDesign.java": {
+      "gitBlob": "83bebcc00f4ea9d84a5a743d6edce611e92d107f",
+      "sha256": "6632d3cf05e35c34ad642d0315056291f9dd61c5b3f64318d16427c03f734fd7"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/design/PhotometricDesign.java": {
+      "gitBlob": "310f3091b89502e80a3ba98210843edec1aef87e",
+      "sha256": "d75a454a28f154aa8df60c55327a18f12d0eabfad30d6189b2d21b96cbe53cc7"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/design/ResistorDiagnosisDesign.java": {
+      "gitBlob": "9bc718a9b685f2e50fc9d49c0588b025b53349fc",
+      "sha256": "ee43673cab28168097106b718dffda4ae3ef963737084108dcc90604a7c40f1b"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/editmetric/EditCatalog.java": {
+      "gitBlob": "1559e8aa8f61aa1e3ea2bb82d021fa04beac0a8a",
+      "sha256": "38990838528fc944b73479e69485f4e30a3b02fd5df645ad4bd5489e8c0d397e"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/editmetric/EditMetricEmbedding.java": {
+      "gitBlob": "9e36a88a5e0d84549a7019e38cefb4d055860b50",
+      "sha256": "d11a9bb0863ff93290a4f9b7e8f89a095e7f445b40525a4f94cb3469a820d3ed"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/editmetric/EditMetricIndex.java": {
+      "gitBlob": "d26c0011dba76fa86a6c135732177ca0bd4c34cf",
+      "sha256": "ae6b38f19c5728186f529206e3fe6bc186aa9e69810cab9e4635deebd0b13bef"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/editmetric/EditMetricVerifier.java": {
+      "gitBlob": "2fdf38eee3d341d77ae284d2d4429e31b20e13a8",
+      "sha256": "0d73b4d6ae87657117dd8836d9702e7c89d05ef6edc5dffdd8c6cf70559f277b"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/editmetric/EditObstructionSearch.java": {
+      "gitBlob": "2cd942d678b5c55c1696cf9538a790a96ef363dd",
+      "sha256": "50b88e082620c3b97520bc1656c1412a5142eda4908677971f43bfd04a5411f7"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/editmetric/EditObstructionVerifier.java": {
+      "gitBlob": "01b1d260aa38f6682d8e67c1798db5c1b85e18eb",
+      "sha256": "343305957dee5822340cd9f30644c902944a651055b7ae773e2b966fa7e5bec2"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/information/FiniteInformation.java": {
+      "gitBlob": "e56b76c72bb81ccde68c890f7082770da0dece70",
+      "sha256": "050f1730a893496ee46f6c9efb8f1d76723fcd1e4b178a0d2940b2a4353e50ed"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/information/FiniteInformationVerifier.java": {
+      "gitBlob": "7eba5b1b1eb0125ddc423c4b6084826c39eed6e6",
+      "sha256": "00b9f812e8232403c00f01790533b9d92ebefa72c240e1fa6a4cce95322b7050"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/information/InformationSynthesis.java": {
+      "gitBlob": "e5568f24872519af2a239b258b6215b0685223bb",
+      "sha256": "7e88f51a61b85ad6b3d31e228ec3f9bec3e653375617d1823175bc786407a00b"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/information/InformationSynthesisSupport.java": {
+      "gitBlob": "cc991af9f637acba183d3627bf2ca94f1631ba7e",
+      "sha256": "3495007060c575e5caff5498a406302375331c1e7daa77428d5aa6a5b600ff9a"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/information/InformationSynthesisVerifier.java": {
+      "gitBlob": "66fd38b735c8a3f1eda2caecbb86326c53d81b9e",
+      "sha256": "6254637ca9b2d267657e5bf26b1e31d9108b4e694c96c9a9ef4814aceec904cd"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/information/RationalLogBounds.java": {
+      "gitBlob": "2ee146840cc0e0a6e08d51005f280e9255632d50",
+      "sha256": "d10100f9b6d38558f0d84d15136210d3091b27adac0591dbd71833260b216a0d"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/BinaryFieldArithmetic.java": {
+      "gitBlob": "a0626e33877a32e98f1a606b90fa54286a7becf9",
+      "sha256": "0112d1ed422b244e78edf0030f00be6cb8fc42ab75da0f5db4a23cc3ee1073a0"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/BinaryFieldPacking.java": {
+      "gitBlob": "20a5697e04c5253525e60dfb14128a8e59b10b1e",
+      "sha256": "63013088f95ac582aca8227208cd362c3acd8902694f6b9046eb4bcf2d97c743"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/IterationPolynomial.java": {
+      "gitBlob": "a10e338cedaeba256a7d90255072ee98915c878a",
+      "sha256": "cacaad11d82d36bdf95b1e3d4df04d8dbb5eab7a0c8206093c03a8243865c6a3"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/TableXorPacking.java": {
+      "gitBlob": "e48d19e7a085cc4774237f2ac5546169ff6acce7",
+      "sha256": "a8173a7a57c8343b06457e076c19a123bd5ddae92fa93e04e66292bd993ca7de"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/linalg/LinearProgramReconstruction.java": {
+      "gitBlob": "a0518f10e0ac7b0442292b5f23cf97bda2fbaf83",
+      "sha256": "ca756edb256128f50df1572af58fc7513fc61a82cebe8bb0dc6e64e611d6d956"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/materials/LatticeEnergySearch.java": {
+      "gitBlob": "bce00d6d276af2e157ca949c154073758bab6a95",
+      "sha256": "bbc2907ef7821671b50a466c877226c124a689dd017808b9a208df65726b147a"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/materials/LatticeEnergyVerifier.java": {
+      "gitBlob": "7621b6f9322f1b3963b9585c49d25c37fb9685ed",
+      "sha256": "935ef2e26a2df9ab2324991686000625376799eabed651b9466f2f86389732ab"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/modular/BarrettReduction.java": {
+      "gitBlob": "219674333e7086d939a85d1bdcc4a7ba8c686301",
+      "sha256": "a5e62b8a9047b267ddb6bd4dae067142bac9990348768c7fd4551171f4fd4b59"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/modular/ModularComputationDomain.java": {
+      "gitBlob": "7ffc7e090cc228b3c630df28e8834a06ee7182e4",
+      "sha256": "2f649becf41bee9fd26f76128705aa0ebea777496bdb3f4b8e5d501a08a30055"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/modular/PrimeEvidence.java": {
+      "gitBlob": "6e8b76e927ebde845deccf99cdc55117372eb538",
+      "sha256": "63371cb170ffae12adde9dd6e12cef8c822fa9d1fdf405c52f4088713a81a4ac"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/modular/PrimeEvidenceCatalog.java": {
+      "gitBlob": "d2e33b85b9034448214df49eadf0f10bc4162203",
+      "sha256": "882144da30cbb6cab900e55bca476915c6be7bdb9d388d50af25f7869f056978"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/modular/PrimeEvidenceProvider.java": {
+      "gitBlob": "02d75144239fe4045a492fad4d9c162e36b05365",
+      "sha256": "c30ffc2d41618e1845d31a6704dfa65d46ded3eb08956bb896c0b855eb3480f8"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/modular/PrimeEvidenceVerifier.java": {
+      "gitBlob": "399a4b9ccc541279da10638138fa81de4f42f3d7",
+      "sha256": "e541467297b391ae3f3f93b30a0efb63911b83e3b9a3e675f4846d66eabbff75"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/modular/QuadraticCharacter.java": {
+      "gitBlob": "f834d4ccd82ba39d283a85844f5834436da64214",
+      "sha256": "43bf65066611f3ce01e100354f8b7553c2ac915ecbee536b1651fd522aa72994"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/modular/QuadraticLaurent.java": {
+      "gitBlob": "1ef8292c61279593107dbd762191394c9a6fcc88",
+      "sha256": "8f5755d70d97348c293239f3fce60f893a10e4db4604861ef97add3eb733cec6"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/modular/QuadraticRootBasis.java": {
+      "gitBlob": "d72701487b30b66e9b6a022481835fe9a4e95872",
+      "sha256": "b3cd76451b0c6b41cd329f8a47543353e5bc40f3f6983fb5aaf722783695ff70"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/modular/QuadraticRootContract.java": {
+      "gitBlob": "adb9804f7fa38b027b1abe852fd0ced752b1dacd",
+      "sha256": "98aaab272f3db22982d4374354c9ebf64c113962dce3c2a72b47abe2a2bf820d"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/modular/QuadraticRootEvaluation.java": {
+      "gitBlob": "4f6acdb3bbae7e4d103df2837ef34607d5e58c1b",
+      "sha256": "bcc081514f5fedb2f03c87a129afebf2400fb134c7e2aa073eb8ddadf99219ed"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/modular/QuadraticRootMachine.java": {
+      "gitBlob": "e3c92a440818c475b9f882d7d217cb14f2f16aba",
+      "sha256": "8eb9dd0fae0e248af12fe0fab1200763ae4a5e68388055d652f073bba4d2e2d0"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/modular/QuadraticRootNormalization.java": {
+      "gitBlob": "8c8c4be0256e4608e541134554cd259e7f1a04e6",
+      "sha256": "0a6372bf05e3c861eb432d06b1ae2be4651fcef39c6c81959d352a05f49e21f7"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/modular/QuadraticRootObservation.java": {
+      "gitBlob": "6bc4107e738f71e07a297734aaaf4b242065a324",
+      "sha256": "c0dccea7a42addafb26df98cd1269610c7358388a4d2809d353a18801d7444b7"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/modular/QuadraticRootProgram.java": {
+      "gitBlob": "1a0facf782288295622379ac871fb88af26f8e76",
+      "sha256": "7f95ceab419ebb3b1169180e5f637662a02936d50af7c27b338763d5a0c8e98c"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/modular/QuadraticRootSearch.java": {
+      "gitBlob": "d0482d063a79738a2171e67951c2e93411a69fea",
+      "sha256": "5e63d05b9a428eb613434043232722cacddb60eba0fbd5b89791e1e50c731d9e"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/modular/QuadraticRootVerifier.java": {
+      "gitBlob": "acefec273b11a5bbbb376a2c361ea1121b73565c",
+      "sha256": "6e8841864cf7264627aa8bda7caf56abddf4dad7706a0a57eb3303179594c35c"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/modular/SharedPowerEvaluation.java": {
+      "gitBlob": "a3aab86b2295e75c4465c2f17bd53bf525b9aaf1",
+      "sha256": "502402f8068c5e1468de8a3bd5aa634813cb9992f7ad8977658c7c29e6bbeebf"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/modular/SharedPowerPlan.java": {
+      "gitBlob": "2cce1d5ff237dd95d37bc64e67db69d7edf8bcba",
+      "sha256": "900167b4a663c7218d836c3f224a850c915efcec6b2280ec201989ba76770b70"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/modular/SharedPowerSearch.java": {
+      "gitBlob": "1b539895369fe63213945a132b3eab48e2318d3b",
+      "sha256": "05544d968e012ee3500c262bca9ce0b504a287166e9dd41a99e4e9761adfdd2e"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/modular/SharedPowerVerifier.java": {
+      "gitBlob": "bc16f4bba641bfb0f3236fa798b01eb3fd06fb62",
+      "sha256": "efaad43b0eeae24822433d544bffd1ca48c81b2e043a7e04d66ec9fd0837c8ce"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/networks/GraphSupport.java": {
+      "gitBlob": "d27201330dff83958511d276d1ac8c36fc1349db",
+      "sha256": "32e740ff1b4bc65317bbae93d0be7ddaaaa37c85d4e1b5de142946d1588ba235"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/networks/RegularGraphSearch.java": {
+      "gitBlob": "aeb2a7a1ad9ccae1e34d58276b318cb03046ce03",
+      "sha256": "4ce53f0e050c208cc60e6350a7ed3d0c914e828b29f9ef6e0c9a29a5cbac4dda"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/networks/RegularGraphVerifier.java": {
+      "gitBlob": "436cca204b3ebfc7c4ed43effb8bfc285eec1d87",
+      "sha256": "d7945be03689e6031047e3d0e0238a1ccc5671e1b81ce337b1f51308c8bc2dcf"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/planning/ByteSequenceSegments.java": {
+      "gitBlob": "fb6598dd2276d88729ff02f3ac025fc75c2c599b",
+      "sha256": "161a1bd75711f84d89562e6be2bd9be7cbfde2d1f614ed150dd1341c955a39fb"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/planning/EffectPreservingReuse.java": {
+      "gitBlob": "991f2ade64b6d8764bd30e006d763185accf6891",
+      "sha256": "528cedd940e74ab1d3bf12bb5dbfaf2043e960e27297f775bfa4b7653f58a29f"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/planning/OrderedScalarReduction.java": {
+      "gitBlob": "3c802c1a45f17e98d85de1055759177d469b8ef0",
+      "sha256": "a59e8d5347e3927f13ca34cad539e97372b246fc4f4a1cd19e0229dd1f6891aa"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/planning/PairedAllocationSelection.java": {
+      "gitBlob": "3068ff57f8c62a10a75515cae075ed2eac7696e0",
+      "sha256": "347fe0b1782e3d1e55e6cc9c425f9665df81751e2f3f568539253e3effb52bcb"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/planning/ScratchReuse.java": {
+      "gitBlob": "1ff9a6cbe0a7ca6a95cbae1c3c990e33b84ad021",
+      "sha256": "72ec5bc06bb3e2e66731795843d6c952f712f313a2ef7bc66b21f0b2fe2cdbc9"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/polynomial/RationalDenominatorPlan.java": {
+      "gitBlob": "e189afdb43b78bd45f17069e698cecfab15ad251",
+      "sha256": "84c4d99b57c2b7ac7b03435e1423642b56bec5a2822150c69fbea58cb115e0bd"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/polynomial/RationalDenominatorReduction.java": {
+      "gitBlob": "d0235f13c0d1e096f86096de6ed4988c3d4bdd75",
+      "sha256": "6f54351f6a6b4c23a16485edca15cea389a06d27922901cf3ab259a2095da1a4"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/polynomial/RationalDenominatorSearch.java": {
+      "gitBlob": "65f071cdbf8915e1e7e3a4482b7917012a78631a",
+      "sha256": "b2375383ad86f6bc618b28535469fa56e9c5df6dff099e44e068b19ce35f3e81"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/positivity/FiniteSpectralGap.java": {
+      "gitBlob": "1759140a318cc294a40b219e51772582651f9760",
+      "sha256": "68200fa3807f2548727a96d18d3c8586744d739e257f560aeeeef1ead7b62f36"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/positivity/FiniteSpectralGapVerifier.java": {
+      "gitBlob": "4a8350aab883b94d6c44816b709d39c95a2f284b",
+      "sha256": "39a71d2f76f85989d5c3cef1b71cf8329460ea896b4ba90190687698922f0a1b"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/power/CompiledPower.java": {
+      "gitBlob": "e8ba537f76f40ad713ebb7a10ca2c6c834c071c9",
+      "sha256": "196f12a33f544f5df2c79cf54ecb6d4fc0ac1a070819d01dc57e4cc775d96cd4"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/power/FixedPowerCostModel.java": {
+      "gitBlob": "e69b88e9eef620370fcc42a444e1e797ef86635f",
+      "sha256": "c4597325ee62229dd2fa67286cf0f466e6efc528cc780371d55563716d9a686f"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/power/FixedPowerOptimizer.java": {
+      "gitBlob": "e0461d0b3298c8399b3080ad2f68f4e22ea06271",
+      "sha256": "a8e7700890b8b2624e61c27dec5ce5c731d91489b3c5c57b2a6cfd48fac7808a"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/power/FixedPowerPlan.java": {
+      "gitBlob": "8c755741697d9d7d7f398c4447345d62ff856604",
+      "sha256": "2aa39efaf32beca16f68e5ab7d95149476bca99766ba8e0a59ba1222bab773d2"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/power/FixedPowerPortfolio.java": {
+      "gitBlob": "0e31992e59d1b277e6006007ec266d534a4267b1",
+      "sha256": "234020295a0fb83f50fddd5e87eb549a30b1029e48d24c28f2f03a6257b5136e"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/power/FixedPowerVerifier.java": {
+      "gitBlob": "3d15cdd25a05905a97e8e0dd7bbcc3fcea04cbc0",
+      "sha256": "6d1cc223af6f07b399d1bdeea6bea1a713bc29655eaea2008ed9dff4171b598e"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/power/OrderedPowerTrace.java": {
+      "gitBlob": "175113e58a548ef5c33fd84376b7ca4a6e32dac7",
+      "sha256": "54e7fe1e0869389414da52b4f06c2d2c5dffff09dd7adaf53525d43aa539220d"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/power/PowerWork.java": {
+      "gitBlob": "6c2e2b69b2549b4e9da80bf089fba5aa2e84a662",
+      "sha256": "1d7d4abdf28a945969bcede9488ec0e5841a1433a14119f54c31368a0d6dc2db"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/power/UnitInverseReuseOptimizer.java": {
+      "gitBlob": "79965c595a46293a89bbe13986c6e4b630cf4853",
+      "sha256": "e47891c2425fec69e849b822f2cb40da1527d0b06185b2f04d8d5018320bc3a8"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/power/UnitInverseReusePlan.java": {
+      "gitBlob": "f5c342e8268b85353e4df4121f13dfa4dbd93a47",
+      "sha256": "bf69e3ed60312fb2b68f446eaa2dad13c429f6db9e9c14a1822abf4b00980ee2"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/power/UnitInverseReuseVerifier.java": {
+      "gitBlob": "47d13e96ef3ac337421c0dff5fc1814cb8964ae9",
+      "sha256": "53fbaa56a28f91a02fadc10b73fcc557ee08aa485c34e9e29d43696e51724f91"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/quantum/LocalProjectorChainVerifier.java": {
+      "gitBlob": "f7f1d9ad763cc377e3ae6e68ec7da24973c65164",
+      "sha256": "c38a9c072921d8d1c670834bd3783debf5e64284aab9d3df773a3383b322634f"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/quantum/LocalProjectorChains.java": {
+      "gitBlob": "ed87deb3d050e59e274d640108ac3a8bd3d079d6",
+      "sha256": "89cbf14f11263d73c018f2d60c1f855b041e602d2f70b01d114346908f960f14"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/quantum/MatrixProductStateVerifier.java": {
+      "gitBlob": "6bc95f20f2c33cb7e5f38b6007e6daaf043f04c7",
+      "sha256": "516ea94f3cf132b9df578865f4aa961378e82a17e087fae825eaf24023a33d2c"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/quantum/MatrixProductStates.java": {
+      "gitBlob": "88343e098ed06afe5576eca2f168d274d0ea8823",
+      "sha256": "fb8dafaf1d4a43e74c71659f1ee0987fae09ec188d1f5ecc0585c9f068d53ae9"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/quantum/QuantumMatrices.java": {
+      "gitBlob": "ff6d528681db38cde737cfb35966f1f7979c0d67",
+      "sha256": "988924c497810934a246844fa930340113713c44e95af7301d943989cc6d6a16"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/reactions/ChemicalJumpProcess.java": {
+      "gitBlob": "683c15ef9a71849d72dbdbea2ceb827fc14b8560",
+      "sha256": "40798053af64e3c48edd017ef76879b3390cac8339950b4a3f73b0cdf25cd7bd"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/reactions/JumpObservationSearch.java": {
+      "gitBlob": "123d9c111cec3360e7b8f57b6899ce418b2ae9ad",
+      "sha256": "1b2a06d805bd874fbe2fbc79e881818c180f3e5e2433c36aebc49701183867eb"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/reactions/JumpObservationSupport.java": {
+      "gitBlob": "138822f4797caf5c3c4f299b69532fcb7042d61d",
+      "sha256": "7bbfa9011e8eb7f1cb102c5bcacc8a4daf3a3cf250f9fb8e7564e92e96d051b7"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/reactions/JumpObservationVerifier.java": {
+      "gitBlob": "c02573d4a86043903510bcb0eb23f97aefc394b5",
+      "sha256": "201cda1a74a298935afd2ebe9945e63494bea95e431e833fd397da8563de9342"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/reactions/JumpPolynomials.java": {
+      "gitBlob": "426476a969df62141c3666612a60cc5664e46ac0",
+      "sha256": "002f706e4ecce5d6cd69f3e139373bdad3dae753d1a99146c2ede398fd52653e"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/reactions/MassActionNetwork.java": {
+      "gitBlob": "614661aac17d984cf584c612cc4054cd71a19536",
+      "sha256": "eb1ea4afb99caf8aa226bfe99ca76681dbbda523fe489ba141b04e5b6da8b7d3"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/reactions/MassActionRealization.java": {
+      "gitBlob": "d700026e61754d2f5448f0c9da69bd0d117bebca",
+      "sha256": "fb85ccca0be40983e4820d815ba0240e2f45cd82ea927acaaa813a1bdad4b683"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/reactions/MassActionVerifier.java": {
+      "gitBlob": "49da9279c97b418223f2208f363fac927eebaad9",
+      "sha256": "2d3aae7710eee9b1c86cd54bd4d325ac06bdd2370fd061bb851387053fd9568d"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sampling/ConditionalCountSampler.java": {
+      "gitBlob": "1d893a4b414332b054b7df3b3ff4e2114d38b167",
+      "sha256": "c4ab4a30b826552bedaafc11d59dda8ea32d304924e40928b8007a85b6371ae3"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sampling/ConditionalCountVerifier.java": {
+      "gitBlob": "6517e0ee0d4cb94215434793290ace6a9722c7a9",
+      "sha256": "abc5ee9c6332b32fde216f87ce251dd82d183e44577ce5ead48c282e8cf8365e"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sampling/ConstraintAdapterVerifier.java": {
+      "gitBlob": "58f9a910fe9786b95e083e4accb455f843ce1dc7",
+      "sha256": "0b83c1b8817e5eb4c8f9060824a55beb36aab3709b9f3914bfb7806c11a26344"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sampling/ConstraintAdapters.java": {
+      "gitBlob": "e7d9eeb33eb7cbda061d49eee993a090f7adc99b",
+      "sha256": "d37d7804ef4287e6a7f29af00a3a01d842806af0bbd8441d9fff5021a33198ca"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sampling/SamplingSupport.java": {
+      "gitBlob": "75ad2da0e7d3faab27b7f874f8d7785c79e26933",
+      "sha256": "2e275043edfafb44f1d831f9d79f28766fb177c0774f05976816424892dec8f2"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sampling/SelectionAwareNullTest.java": {
+      "gitBlob": "b9a6244763ef4286c6a98b2ce8e03e2e21d43e5f",
+      "sha256": "90c246268a6fe3b2e72209421ed8c90dfd445a23d6b18a5eee77cad65a3eb02e"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sampling/SelectionAwareNullVerifier.java": {
+      "gitBlob": "e0eda3d5f4858c60211e17bb65e831c72c3ce558",
+      "sha256": "e8f9f03fa9e268a0bbae447834f6cde39b21b175c0447a3c6b72b550d5205866"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveCoordinateSearch.java": {
+      "gitBlob": "f82d09881f8d53ad539fea797b7296f1bf65f49f",
+      "sha256": "0a6d5d4ebafc3a81cfef80140db0bfd0983ca8e6c3e4ededc73b367e19666e32"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveSearchDecision.java": {
+      "gitBlob": "b04dc048230e46b815127302698a1f5953f737b1",
+      "sha256": "4c6103ec1a0dfce90a15aa9a5be829431708149ec929d3125c081e601dc12370"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/BlockValidation.java": {
+      "gitBlob": "36d788231d6ceb1cbe085c74951ab5418087ba32",
+      "sha256": "122aa2badf21d1d463945fa246f4fdad6e9eafb5f72f999baa49cc4f7e4ac21d"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CenteredLeastSquares.java": {
+      "gitBlob": "dad5bcb0e1cd1bf810f802f5a557703718d53f7a",
+      "sha256": "b572823a43bf99f502817979a0dfa46d81b87b245e1023652ce1d04caf50fa79"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ChirpFrequencySeeds.java": {
+      "gitBlob": "fc616dbdc1d88fa38039be5a5dc47cce7c825ec2",
+      "sha256": "9a36ea49a77c6c4b733ad96ccba60f73aa564bd8b26dfccda9ca7b496e20b53b"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CoefficientBlocks.java": {
+      "gitBlob": "95e99d98247083ee71e8ce93869d73bb98a4289c",
+      "sha256": "c8602c9cc88db4d205dc29fe8a658dfb61466f38165195ae6aaf17171cbb62ee"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CoefficientComparison.java": {
+      "gitBlob": "6f348d1be0e158c7f4fdf7c55a243f6f073e2671",
+      "sha256": "8bdf12f0f48e2a5f07de3d47624a0a6deb41a08d8e04c09253bff3a19733602e"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CoefficientMeasurement.java": {
+      "gitBlob": "b23997625afea2b27595109927cf8d6dee0fcc05",
+      "sha256": "60f1ad7007a54c000d96d1695e347382397502d1e74318316337bc21eb628c08"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ComposedCoordinateSearch.java": {
+      "gitBlob": "d6f49f2b07c3dd503d8c8525a5a68ef3a99f6e43",
+      "sha256": "545763e3a59991daa30aba02c4869a6c836b9a528bb45a3eae6227ec40ac9ac0"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ConditionFrequencySearch.java": {
+      "gitBlob": "ed073fd6aabfeb47b3a5b6db37a590ead2d38b3a",
+      "sha256": "f7ece18c356583e899e6a4f565d6a217a59a9c6cd55814c5101622823e0a0721"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ConditionedWaveform.java": {
+      "gitBlob": "2b5247bd6cd49262c9d24f7d1751f111bbff99dc",
+      "sha256": "6bd9f017eee0739df6b64feec1464955b3d04933cebc8bce4e2806c6f27bc3e4"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CoordinateDictionary.java": {
+      "gitBlob": "8acd96871f6c7e693d8cbd4bef39c84e7c743815",
+      "sha256": "84d01a4d6f3a4ec07c2380938ff6351119e0c42b246d0875b8a02abcd4f3b9c1"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CoordinateFactorRows.java": {
+      "gitBlob": "3675eb1b259372a7cc2f23c81ba92ce869edd07d",
+      "sha256": "59a60c4e01d3e42c835517431178399e62aaaf408ca9d6f2c65bc163ddf717ba"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CoordinateResponse.java": {
+      "gitBlob": "ae52f1a6383399e64b9ba7b980ebca764aad50d5",
+      "sha256": "7ab14ea520a1742226c9926bc22239cff70ecb7253205974c9b0e14a516ea194"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/CoupledTermSearch.java": {
+      "gitBlob": "31cac1beda505d18d97d40404e75171a1bb3d44b",
+      "sha256": "a97c4e7611b1f4fbe13e75009edf691ba3544d8fef2c823d4e1a8326cb8aa8fa"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/DiscriminatingMeasurement.java": {
+      "gitBlob": "9ebdc654fbb18f4db780f8fb813126b0c9c13522",
+      "sha256": "e8b18692ec003bbe7b3e6960cee8e8ceb9b4b26cd7ed514e1db51da19be920fa"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/DynamicHarmonicSearch.java": {
+      "gitBlob": "e4d1318b890cd98031c825e3eb284de4ca12b476",
+      "sha256": "2caa9f1170c4d3e5222eaf9ca06f912254e69a15f03c9b25c2782fadd34624c9"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ElementaryFactors.java": {
+      "gitBlob": "2e1dede48c12bb436752a8986637d1750d0eb3dc",
+      "sha256": "e59b5ecaa7519081cf721e8b9992f1de76753a79849967a16c87882816b3e6af"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationModel.java": {
+      "gitBlob": "18833b55c274c29ec0824129332f7420bfd76be1",
+      "sha256": "721ed76fd6767f4e75fe291f51a6ff86be324b3bd28aadf3fc88cad00a224125"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchBudget.java": {
+      "gitBlob": "523588d19c2d1757978a3500cba693fb852224d2",
+      "sha256": "c441cece8b315c1304d0e87546eaba4c11e8bec6c13be8369bd4951e4765e40f"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchDiagnostics.java": {
+      "gitBlob": "d7576b1ad28f38dcae78544d28ee3bbd846bc07e",
+      "sha256": "870403ae748489c28a26f227a1260f4210f0e7cb3666a175d5322c2ef9a0e02e"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchOptions.java": {
+      "gitBlob": "1bf55de1766123a051b52dfb3dd853d6c6c49694",
+      "sha256": "3bb7b04723dacfc9c619a9d90ea306b8837aa3e68b09ed107be4881f35d3f669"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchResult.java": {
+      "gitBlob": "fa24fc22729742b6f61ae4c78a77d939a6581fcd",
+      "sha256": "04b97f1ca62070ca949f46e7228cea9f1abdd2548cced569b0fb07e11a4c3667"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ExactMultivariateSearch.java": {
+      "gitBlob": "a5ee11051db8bcc84faabc1a2820b30b5432f258",
+      "sha256": "821fad864d3a85d265b2ee2262d5db0079089fa0bad9f26bde80fea75863e02a"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ExactObservedPolynomial.java": {
+      "gitBlob": "76200993a86548a5d1b4c2cb018b954a1c5cd458",
+      "sha256": "773029ac4dabd52af6af5e9b6521a59b95fd689987f200c467ebdfc8ba096cb0"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ExtrapolationSelection.java": {
+      "gitBlob": "b067c9e06ae9b37c867a9147607895944e80e79f",
+      "sha256": "fa5fef7a83c07e98ae0747ee40c284dc94d283333e8df141f0f056f5dde4c03a"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FactoredResponseSearch.java": {
+      "gitBlob": "61bde70cac782d7a3e4f85f7b006285ab7126aab",
+      "sha256": "117a126a9492866d3cd951453e00bb7d876ebfb961cf4b2a659397feeda5db0c"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaDomain.java": {
+      "gitBlob": "87ed7669855b808ab123e5d8b3ad233913749b6b",
+      "sha256": "5263a8b767aebc43886c83fd1ef42910b15be3b196dfd33fd4642b76c9cdc934"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaDomainWitness.java": {
+      "gitBlob": "557c05d643b6d152f9a6d191a91174b0a6fd8e97",
+      "sha256": "bdd4c8317734c737c9bef0de2c77db7f0adb08a1865b3b79125041052bf4c410"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ForwardEquationSearch.java": {
+      "gitBlob": "67c86500bb3f9f007d51453fa0088a911f5c0e11",
+      "sha256": "a8ba82111cf18360af161d97bf0b83abbab6c12850c318b89bf2ab3c4a6024c3"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FrequencyLawResult.java": {
+      "gitBlob": "d5f93262097446d36cb0b707cf0e855321c08615",
+      "sha256": "221c10d12a84085f2b44f7d9d75f96dec0664cdd4e6244b23dad0013fdce1447"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/GrowthProfileSearch.java": {
+      "gitBlob": "57e88ea1dcf0253095f10dfbb1dedd487409aaf9",
+      "sha256": "2c4dfc920044111fbfe6c8b3d71fc7f0dd7e88b2b1d54bf9e0121a83a5717665"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/HarmonicFrequencySearch.java": {
+      "gitBlob": "b83000eb9c8757823e9de1aa8d9d1c9056914138",
+      "sha256": "723729110c6192ced7d7153204a7c37396a51874aee00adae0004a1b9545fb48"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/HighFrequencySearch.java": {
+      "gitBlob": "34c75900b984aa47ac6378b0e03b7e6e9ef1da96",
+      "sha256": "5f320114de5e198d57139162dc7deb04e29f9b8b5b0cea2db62cc5c9c3b141cb"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ImplicitPowerSearch.java": {
+      "gitBlob": "443db331bea1d8fe21187275927c730e8d5fc68d",
+      "sha256": "e177b37e885afcb40be74e41a4bbea52ece28a87e7f2419e5e7eb1c84b97ce4b"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/InnerCoordinateSearch.java": {
+      "gitBlob": "a18b58ddbff311b184f0e052271868660a32d205",
+      "sha256": "425f6c74ba4c98bb5a4e77c9485853e8f1f8e62d00cb4f006147c8d6f0be461d"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/InnerFactorSearch.java": {
+      "gitBlob": "41507266bd56d4d65d4fabe16861215c56217e1d",
+      "sha256": "9a14b47d53dce6488648c3b9e71e41202611ccc5c627b1b98dc7626543b7bbb0"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/JointFrequencySearch.java": {
+      "gitBlob": "a8f9cc91aaebbfd3b0cd21cd8a0e12da9173df8a",
+      "sha256": "f5ad1655002b413f85adc91dff6c371850f9ddb37dd0f244587cba035cc47806"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/JointSpectrum.java": {
+      "gitBlob": "b1cc08b50c8551aada4a74b0d579644621e2058a",
+      "sha256": "37869659c123d196fdecdb82c37c11ee39f028303cf22fad9f05a476d9a4ad51"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/LinkedAdditiveSearch.java": {
+      "gitBlob": "3ee65a527f1339a6677cf11422e52657e497e67e",
+      "sha256": "c0199d3e08970e79c5a63db4b540d05ad9c043c6baa30bc4b0211c3be3cc705a"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/LinkedRationalSearch.java": {
+      "gitBlob": "0d29916afd5d1f4d62ddf8f94f1c63ef417b9b00",
+      "sha256": "4a3f128de8d0b11af0b7bb648dccdd0cb7f9866a237e5bc8a72cef78a0a72bb6"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/MeasurementProposal.java": {
+      "gitBlob": "b265bee42a6d161fcf35f6756bcebd5d79e1ab3c",
+      "sha256": "e03aa1444bd5d07ae97f2943283c017853d295e8bbccc942b250bf42cae7d47a"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ModelValidation.java": {
+      "gitBlob": "c982c6f0b13e6a561357145894ac5dc02507b733",
+      "sha256": "736de716219c2abdaa209a4bb2191aedfb7407781d1c674774f6f24f7b6dc4d4"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ModulatedHarmonicFit.java": {
+      "gitBlob": "21b00fb089921243b04b5a5dbea790a056601e28",
+      "sha256": "84a8151de2b42c8d3e06dee1f7cd4a269fc789e676590cd26dadf1629e8981ad"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ModulatedHarmonicSearch.java": {
+      "gitBlob": "1517b76b3aa723849b1ac3e3d8e4417362df353d",
+      "sha256": "f8bebd28708b83344c70202d2f5be0c17b2a10619059d9fbde270bf0766d2974"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/MultiCoordinateSearch.java": {
+      "gitBlob": "68bd1944f0db51d70c227fdea336887476625d32",
+      "sha256": "28e4ce44c26a69ac82de3ee96345273c60e34e019b4d3828bec1253881b572da"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/NestedArgumentSearch.java": {
+      "gitBlob": "7ed5c35b6971e6047fe64b6b15ec7a4f1c7b0277",
+      "sha256": "fe54aecc37762de46143b8df5b5a501fd9fdcfe76665e102c9bbc5752387e78e"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/NestedCoordinateSearch.java": {
+      "gitBlob": "82f0632d21d692fc7d7985291dbd78dc25d92ab0",
+      "sha256": "8a44141b3a54e7dc677fa88d2a8e3e42f5c38a2b7e87ecf9087c34a96c763ca2"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/NestedPhaseSearch.java": {
+      "gitBlob": "c0fbe239b70fcf0999a9701bf47a06c0d3e4b977",
+      "sha256": "8da07c4e156cfe3dcc504b495f88edf06767c2cae7b198e492cc4cea7f8fded5"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/NestedSeparableFits.java": {
+      "gitBlob": "b3b0443efa20baf8caed1980180d1e557a36c606",
+      "sha256": "e9ab2919ab99960b1ed07889dafbef58aebb09e5fe3c819b32ef21810d428fff"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ObservedPolynomialBases.java": {
+      "gitBlob": "01cbcc5302b0e8df79cbaa6d38ac8b4c4160ecf4",
+      "sha256": "8a720cbc4f7ea13c8ac24ab33ce343d97bbe1933e4ca7e27fe8cb3091dd607ec"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/OfferSelection.java": {
+      "gitBlob": "4ceed7dc98df3c356c3694df650d8db1033a7b3b",
+      "sha256": "871c3390aecfd8f43b207b9ef5336ff4a0e92fafcf427b080bd643c94c7feecc"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/OriginalPolynomialBasis.java": {
+      "gitBlob": "3b7d31fceea52ca03c637de89777eb95fb00db6e",
+      "sha256": "af020dcb3fc83707a0229289f85f28e6fd6e6c82e014a9e9acaf90758e5969cf"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/OscillatorBalance.java": {
+      "gitBlob": "cec45f7db9315fd22fe6aa3892e0e7bcf57d6763",
+      "sha256": "7fe781718fcd3b6322b25ed3b35e229d5dfccbd477ef44f43450354c7a268edb"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/OuterFunctionSearch.java": {
+      "gitBlob": "dbb47221ffd76f2a77f222e13412152fa5641561",
+      "sha256": "df4c6b8d4fa057b3779b8e74afbd8dd3663c0843c2fc8c55b836e10e09b404a1"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/OutputPowerSearch.java": {
+      "gitBlob": "a9a3f13e019f37cff3801ac28559b20529bf1611",
+      "sha256": "f52e819b900b0974f273aea86bd795f4d920e06ba6cdfda775073b24f54bb758"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ParticleDynamics.java": {
+      "gitBlob": "401a5d031a25bbe86c09f80340afeef870e105e3",
+      "sha256": "37da901983d034897e02b87bb818cee999e2aa0b316b60c8c1ae14f97cad823f"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PolynomialFeedback.java": {
+      "gitBlob": "845facf0b8f97f4506062f87c180fe20cb91f5dd",
+      "sha256": "49d1cf32013dccff5c0842992186ca8d80f71f31971f293a398875c30a831dee"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PooledRepeatNoise.java": {
+      "gitBlob": "b710f7caf54a0d61326ab0bf8f78952f596cb0fe",
+      "sha256": "7194de34901a1375a8cfadb7f9b338fbf4a43ef490d2f76f424cc3b60f5a1555"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PowerProductSearch.java": {
+      "gitBlob": "cf23694467ec1eedff8c257c03529dd83095d061",
+      "sha256": "5124f6a3fb29afed7e29f9bbfe78896541cc0bbd398ecad77c975d5083e329b3"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ProjectedCoordinateSearch.java": {
+      "gitBlob": "e10338fd06816b9be9db9b2dfd80c5c9469d798f",
+      "sha256": "e23f47d0f3c3b72b104d94d1b42e897a16ceafe01584ee4f1297d0a197a96bc4"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RankedEquation.java": {
+      "gitBlob": "de291125521e5944246d626d820598b814f8f43e",
+      "sha256": "ed2a34c492aeb9f49b33e2456956c546e0f354ae22bd8ea3e3b6e437431ed5c9"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RationalCoordinateFit.java": {
+      "gitBlob": "abfcd2774e464a1a0a44ec80eda20fac46782223",
+      "sha256": "c32351dfb899965ef79a9bb6d0f6b9cb16aa166eda05635ccf0b852070382ea3"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecombinedResponseSearch.java": {
+      "gitBlob": "481da6788310baec6d7de4036622036feb0cbafb",
+      "sha256": "1cc60451d11dc45491cda17d7f6eb019637542f01a0cfe8d4f491e1ebe23e37f"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RefitStability.java": {
+      "gitBlob": "632391d97acc7c428d6e49c32c7936d7ef0acd05",
+      "sha256": "5d8526d288a75852396de372a70aea9e6b474c677c9a7099f513404f75fb8de4"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RegularizedResponseSurfaces.java": {
+      "gitBlob": "51ea4f3469a00b6312bd55c9772eee87f90624bd",
+      "sha256": "569e912f8a935f23bbce4fb541ec2475faed7add45c609f65111caf23f8cfd6b"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RepeatedEquationValidation.java": {
+      "gitBlob": "bf366096366cc9b09d693017fdfd6e0fad81d473",
+      "sha256": "46b5442b62c85f3a8ea9679c70d8fd1917fd29eacfa8fedafa3973cd019e2ac5"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ResidualEquationSearch.java": {
+      "gitBlob": "23e68d4996a3e9b4840c94cd68d7d784ae30c3bf",
+      "sha256": "b4f1a70734977820f24ec024741c3c9ac063ab1a044455e58b132a4c5f02cb26"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ResidualSpectrumSearch.java": {
+      "gitBlob": "468ed6382772053d6b26f53d067acd9865c57a9c",
+      "sha256": "03e41c11c274eb0484d68c9eb53ea708a697f8a62d8027a9dc3ae2c57939e9f6"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RobustCandidates.java": {
+      "gitBlob": "980b465745c176eaad954fc14b58a23f34fc559d",
+      "sha256": "2efa1e31530e09cdbade388ea9e8cb863f82fe142a7b4560be36879cb8b9ea06"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RobustEquationFit.java": {
+      "gitBlob": "89d3b39fc4375462578c53de03f1d1fe36a00322",
+      "sha256": "46cc3da9b21cb07be9acdfbefdf8d528368ac711867d31304e5e750b05354fc7"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RoundedRationalLaws.java": {
+      "gitBlob": "6d4d843df0f25803db0ddde76b843e70cd29b8ad",
+      "sha256": "2f15978b1a5f9d6e8731c0e904a68fa8757647d76d3104663c65400429d1893e"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScalarTemplateRegression.java": {
+      "gitBlob": "c7b1b861878abfe10457c7a80e793d95e5aa5050",
+      "sha256": "f336952e1db2f408785fa921304c03825afa59464bd716e5b24bd6de40ae4c71"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificEquationSearch.java": {
+      "gitBlob": "05b6f97cf73887675ad9fca114a369b81f604eb4",
+      "sha256": "a2146b5206b8428c8de1fc1cd7a31cffa0eb24b11a1ca4d14eeecae043a1d627"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificEvaluationPlan.java": {
+      "gitBlob": "aa747d4f0fb7ab8d658968baa6f5d216684c83f4",
+      "sha256": "36a9459f4e92170211ac5377fd0e2ea94e09c9d10265e698b62472801e12e7ea"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormula.java": {
+      "gitBlob": "4ee12c4de4e687c81f631f97934d3e57b58514fa",
+      "sha256": "f85b6e397118d35a9e29fd6c8d5866b0062cef316f306128792e71f28eec4aee"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificLawArchive.java": {
+      "gitBlob": "13e16c3cb46827c236887ec0d8a47d3a8d0bf305",
+      "sha256": "f09283baa11ba2c929999ad8a49e2cd32f56a354a706136299b73e8695834d71"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SearchControl.java": {
+      "gitBlob": "f770143cd2e66d87f9e34cd6e0f44def50ba18ae",
+      "sha256": "7bea6b231b69e83d3fca3164c0482e3313f627b346592ddaac9f8d14997708a0"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SearchDiagnostics.java": {
+      "gitBlob": "5f68f872fc1f1f194b736b91817007b9f5192714",
+      "sha256": "355b84547134f0cdd28b91330d28d60a9316df074620677bb78849943344b3d0"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SensorLag.java": {
+      "gitBlob": "0462f05f7abf48130732680282a1d8ce10d2a00d",
+      "sha256": "407d4d0f7fcea9fcb06a0df29027a1dbe21ae397910fc3374c83c8c488b9e263"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SeparableCoordinateFit.java": {
+      "gitBlob": "5181ecaa9438548b5cf3d8bbd772ab18c0695e5d",
+      "sha256": "eff708036faf517905b063d0076ac54877a2288328734c6309a9de1cd439781c"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SeparableEquationSearch.java": {
+      "gitBlob": "9a212f1b96633ed174bb79af4779c0615eee3758",
+      "sha256": "d79938884cf5058fc8963ca3a0f542eb1ac20fd856fc4ffa3114018ccd5c45be"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SharedCoordinateSearch.java": {
+      "gitBlob": "d1679cf9d64923fb51274c11e061f44ca632577a",
+      "sha256": "d99ab0c4202ec1d4bd8b4d983ac795e87b1975d682add3ea3a0fd4b201c1138d"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ShiftedPowerSearch.java": {
+      "gitBlob": "e650fc61334178f884e8d7e3cad9cc969236140f",
+      "sha256": "b1a54a5948acf89a5fececa5bf8e3bb4c70309d764434e8548635a9008beb5ab"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ShortDecimalCoefficients.java": {
+      "gitBlob": "da5bdfeed5d47ac77e99ed83cadaa3dc5016d0cf",
+      "sha256": "ed212fb163560ed3339d20fd2999c638256d4f484de7bec5f9e17918eba7b73b"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SignalComponent.java": {
+      "gitBlob": "7b42b8218ac92d45663f595fe2aa28714ae939aa",
+      "sha256": "cefb9c705459db9f27e48a921a5c7a2feb21a545a4579935816435edefd0c2ff"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SimpleConstantSearch.java": {
+      "gitBlob": "4f4d836b9bf7f64915c60cde8892d1f6ac948ba6",
+      "sha256": "690a81fe566d517c52e4f3443af5d017965582cc9eb58599a3b770170663e4bd"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SinusoidalExcitation.java": {
+      "gitBlob": "5966add1e845d2d18caada3d741940e9f46af98f",
+      "sha256": "fc44c8381b6641fcc870095e7bb70100136984decc3a5f4c20b7010b97e6d5a3"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SmallRatio.java": {
+      "gitBlob": "888ff58adbb0fee25a2d8937af84b5f7842d2dc5",
+      "sha256": "835a61c8d660fe2b0c37b27a8ecb89536725d2076760c49602326596c0eb710c"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SourceLawPortfolio.java": {
+      "gitBlob": "52fa2dbd290d7035e1485550c719462c698b1680",
+      "sha256": "50047658c836d3513c6c08b75fa3ee20024580740527472e4bf50008d7d7b63a"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SparseAdditiveSearch.java": {
+      "gitBlob": "f6d28744b2e9d89eadaaedb16529443088f3961e",
+      "sha256": "43a536899b5ddeddbf41204dd259a2a821c910c8eba7ab4b5f27cbf5af21fdd3"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SparseRationalSearch.java": {
+      "gitBlob": "7b5ed4fafe07c42603b4250e91aeb3a2f6f8a777",
+      "sha256": "2c8f047c6a168f8fde88fa348ed8a5e81a6e48f004b432a04ba921fba05f0877"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SpectralNoise.java": {
+      "gitBlob": "bf673541a0c1ba5407f025e1bc544fa8d0bafaee",
+      "sha256": "991dd7927a01b2e977e5e61fd09a76d34fccbfd7de5fdd61c162fcba81d77f22"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/StableFormulaCandidates.java": {
+      "gitBlob": "e86677dee5b318f1f0325577698287f21508b9d6",
+      "sha256": "7ac46fe1e9333c09db278aaed58527904a6eada77e5e35edc0025f0152c02e66"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SymbolicCoefficientRecovery.java": {
+      "gitBlob": "a05e789b23a69bd0205e8a17c6c7ad737d379c5e",
+      "sha256": "9cbd521aac5c66d3c6baccf811aca72c8e7b8c1d522cfd90603e4a8bbe0afd49"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/TermExchangeSearch.java": {
+      "gitBlob": "5f467608fa7ba9c4f298a8b907a127b9337e217e",
+      "sha256": "4cb5185f4e968fffa7bdfc82b5c4bd947e32eed57471c17ecd9836ebdbd3e445"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/TransferredEquation.java": {
+      "gitBlob": "0889c33815cb67c879f4a2dadc15d71a8b1b0cba",
+      "sha256": "c11ccad4870b6e872848b502eb1abcffca46c9dcbcde6dabcba5c380649d8c26"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/TransientEquationFit.java": {
+      "gitBlob": "b3dc16d089ad8051b890c242555fc6b55b27f63d",
+      "sha256": "ba8f75c776408514362c6e163439c7bba4a2b2353c721a700ce82c238c0f3143"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/TransientSearch.java": {
+      "gitBlob": "7a56d9b936fb3d166c12f74dc568fa3c1742e899",
+      "sha256": "2880fa978845b0ef198460349097fd18861193b71d0ade12e7aae82507b2e627"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/TranslatedResponseSearch.java": {
+      "gitBlob": "10e191885e1e1ad06c715049da3d44ccccf6260a",
+      "sha256": "545d25080a71221ec36e124936d82c29ad6b539c1b2ff0bffeae8d67f4066e96"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/TwoPowerProductSearch.java": {
+      "gitBlob": "be6df01d5cb6ea6c4bf224fcacfc839e821f5e6d",
+      "sha256": "746af928b71b697ea999e0ca1fb53710b87be0de8edbe3f74c9a659c02f4994c"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/UnivariateEquationSearch.java": {
+      "gitBlob": "970d53c1770985b2c4840478865c1ed6f8830207",
+      "sha256": "c2845fce999204983cf5ed3da304d8a258bf94b29687d2953df4f8160ac37c83"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ValidationDesign.java": {
+      "gitBlob": "bfd48455a9bfb89f53aaadf60a4ef9e43a33943d",
+      "sha256": "e8265d2451183bcf4984bd2ac511fc1d1950eb3ec9d2bdd2ed636eb34c59d6cd"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/WeakPositionBalance.java": {
+      "gitBlob": "cf44e60b24bf5e4177952f00e2bd65da667361d7",
+      "sha256": "37a67cc077e878e3ddcb26d25568d11617ef34294aa38f20c06487b7c8ba78f6"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/package-info.java": {
+      "gitBlob": "23dc4ebba92bdce7534f386014a276dcb9598fe9",
+      "sha256": "9ddc54fab6ac1bb3699a5e971c8d3a5f54abfa8a8c9bdbfb4ba6ae10c29b50b0"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sensors/SensorCheckDesign.java": {
+      "gitBlob": "3b9b648f0c4924ee8296c6ebf33a879c4a35dea2",
+      "sha256": "7ab7b089e390dfe0f2c004d56911eed07e8137209934ac4f1470b63e61b74b5f"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sensors/SensorCheckVerifier.java": {
+      "gitBlob": "b12cefed4d4ce76fc2e8e89a82920d89830178c2",
+      "sha256": "4404079e5046ae0c4cba70945f65ba17606d03f148f17bdb0437456456a88eda"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/GeneratorBudget.java": {
+      "gitBlob": "1a278373cf2a1436901f379138451159ffdc737e",
+      "sha256": "1854837740028c90795dce9cb1fb58162cd8512829027a05be84b734c055dc30"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/PolynomialSequenceRelations.java": {
+      "gitBlob": "8ce15fbd26d836e49eec20c5271cf67bf0cbee77",
+      "sha256": "f582ebb5da530ba631c1443ed7f61d30f4495239573a6b1893c2e6b64f09bb1b"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/SequenceGenerators.java": {
+      "gitBlob": "d9acdda9b4785197a15b368408a0e6128af9ea5c",
+      "sha256": "696fc92f7c28f67962aba6540236440e58103a82179ee07a5339848e8ee2b8d7"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/signals/BinarySignalSearch.java": {
+      "gitBlob": "595f4a69d37ee608feb8b7272bbc3a3a6f3e58d1",
+      "sha256": "06af1aae0c9f1f6514c81ba2c3b5113e11adc8e25a8b41a393a3b67047bed2cc"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/signals/BinarySignalVerifier.java": {
+      "gitBlob": "3d79a1eb3e9fc53785cc1df0e3585bc46b1fdcb8",
+      "sha256": "4e9ae7e000d93f5cce4c6b80faafc63aa4280c41e4368fb8b50c05cac793ee2f"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/signals/CompactOverlapSearch.java": {
+      "gitBlob": "ae9994d66ed701f96748565f078ca77092964c1d",
+      "sha256": "1eef365f283fa78147021c29512a40b88f130f9446c51bb6103a036367e1733f"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/signals/LongOverlapVerifier.java": {
+      "gitBlob": "dacf34f0f8ccc4e599fc556d28a469018d7ae59d",
+      "sha256": "f7adf4d1626be9b85b71a9b8ef9a586fdfde08b9920ab0d7e16d7b57bb089451"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/signals/MinimumOverlap.java": {
+      "gitBlob": "24b80a4e59717e2a8429799d244174f01dd6c6b3",
+      "sha256": "30be504ee81aa46ad13e577ac89ad29b7e83d89d68d2f4de1c0c2b9f22fe122a"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/signals/OverlapExchange.java": {
+      "gitBlob": "8662975c00001b8d42411aefd34976c282180c0e",
+      "sha256": "dc9b106acd898df9a8fc44346c1ce98a1131dcd02e1f412a913425c4fb17a1c0"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/signals/SignalArithmetic.java": {
+      "gitBlob": "70135323273f60785051f7eb98c4fe0c15c2c65f",
+      "sha256": "0a1964d916ddddf7d4e89147460af3074258a6aeb6902589bf673afda1c485a0"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/transport/FiniteTransport.java": {
+      "gitBlob": "57092c00be87ecc4fd5d479a4c93d4f089c925ff",
+      "sha256": "a57e1a1dfeec74913514538f77a364587c31d17ce3e86d77aff042209b7320c0"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/transport/FiniteTransportVerifier.java": {
+      "gitBlob": "912140370073c3b8ae86f54fa402b8286a1ff6d7",
+      "sha256": "68f52ec8c05c617eec850af6c4b174a8c61a193028ca8ae4ac5198734d55dfe8"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/trees/RecursiveTreeCapacity.java": {
+      "gitBlob": "10edbf174cf78b527a7b7584d857423a4c7e9b31",
+      "sha256": "ac864e5c6dc34df0883f2501cad88e705e4125a5eaba68844c3230d7e837abc2"
+    },
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/trees/RecursiveTreeCapacityVerifier.java": {
+      "gitBlob": "3319026d00d9a55e216c9d1c5c177a50c18bdc0d",
+      "sha256": "9974e6d505611bf6375d4d8c3b206f63614ce6876bafc4cb525796c8bd163bd0"
+    },
+    "regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/BinaryFieldComputationTest.java": {
+      "gitBlob": "a8053f7d501e41aeb7fe7a40311cce537bcf306e",
+      "sha256": "791d9121b1ed950bcae396578c16c5df38263112263b5566b23f1b188b424a64"
+    },
+    "regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/BinaryFieldPackingComputationTest.java": {
+      "gitBlob": "0c009076a8a5675db3dd3c6692ca96544f3e712c",
+      "sha256": "b578379bb4679d14b504780093a5e71bb856d0810487911a9bd89cfb2d988ca4"
+    },
+    "regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/EffectPreservingReuseSdkTest.java": {
+      "gitBlob": "4263b0633e3cff0b4ba82113cf588af5ff55b53b",
+      "sha256": "133abadf344a6d24aff69bd462b7e29a3f2f609d8bbd1f46dc53f0948c50e9cb"
+    },
+    "regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/FixedPowerComputationTest.java": {
+      "gitBlob": "96274bbb1407290167186fe08004f42565809fad",
+      "sha256": "dd6327a8ffafa1aef8ed4593648c5628392ee6e506c4859c93afba69413be28f"
+    },
+    "regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/MeasurementPlanningTest.java": {
+      "gitBlob": "dd52f07fe73e3bd647072cfa07e166ae1251e840",
+      "sha256": "297d42294433a3c6671b4ebe2a1c1ea9904c911bd1aa8b648057e75163fe7467"
+    },
+    "regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/OrderedScalarReductionSdkTest.java": {
+      "gitBlob": "8caece245ae55aa7c3eaccf4dc04d508c5377369",
+      "sha256": "7395b429435b4483a562c50ab6754aedb6095d862da602efdfc4ec08daf33f8c"
+    },
+    "regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/PairedAllocationSdkTest.java": {
+      "gitBlob": "1d14303ed3e09b14733e11b983a0dcfa08eff3a9",
+      "sha256": "ccda4ee285d1728aa6ad2a0d1c9d34dc2125339b377155c3c89756740b7f37aa"
+    },
+    "regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/SourceTraceSharingTest.java": {
+      "gitBlob": "e0c52fff537277fb1b580aa2f602dde0011e460c",
+      "sha256": "c6d2273e52a282cd74513aaec50a3415474c0dbbbd9866da8cbab41e14542c52"
+    },
+    "regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/algebra/BilinearProgramSdkTest.java": {
+      "gitBlob": "4b6bc20a4e5d52c25d22b7b34554b2e497427027",
+      "sha256": "623da15282652278f1bcec9e387bfe12d4d7a89ffa059ab4d89a215aa81c1229"
+    },
+    "regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/algebra/StructuredOperatorSdkTest.java": {
+      "gitBlob": "e23d8ee36dafea8054c65083f624411c662c2dbd",
+      "sha256": "ce804ad1ae01dd91907beab2bf9faa52bb97ee6475c98541dbe3ac3d28055780"
+    },
+    "regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/approximation/PolynomialApproximationSdkTest.java": {
+      "gitBlob": "1f0fe2d7f6a8edf28751df1a211408667a13d01e",
+      "sha256": "4add311126c1f8493621172e572a7661f381512631caf1d0cc0b0fcc9af41249"
+    },
+    "regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/combinatorics/ConflictMatchingSdkTest.java": {
+      "gitBlob": "7d57e9df16c7b0303f131db49deae620e8edf014",
+      "sha256": "775097981ce58b84799c8f86f5bec16af2a907848b36294dc1c9dfffb040423c"
+    },
+    "regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/design/ExactDesignSdkTest.java": {
+      "gitBlob": "ec1397f8ebb86e2822a0c58e3fddd0bbefb21cab",
+      "sha256": "0afdd0dbabee2a2c55ba2dca616a5050b56ae72babc4a34d72ba9e14f1dc32a9"
+    },
+    "regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/design/MeasurementToolsTest.java": {
+      "gitBlob": "5db631e3950551fc718a440a13b8459f198a074f",
+      "sha256": "98e417c87691ce94789f9ab7cfc74c3b0d69d1cb3693aadd37bb99ec75d47f91"
+    },
+    "regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/information/FiniteInformationSdkTest.java": {
+      "gitBlob": "87837f53849c028563bda7d2ec6bbd22e5f6589c",
+      "sha256": "662cc8347dfd3a1819f754529f5c9ab089620058da4eb904098bb2b8808ce3bc"
+    },
+    "regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/information/InformationSynthesisSdkTest.java": {
+      "gitBlob": "8629d38733bcb5e5dbaa035a6cd1b3b9344aa793",
+      "sha256": "88ac87839e4f16e9716ffc72c0813e20375571c1c869c95d3ab15a12231528d5"
+    },
+    "regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/iteration/BinaryFieldSdkTest.java": {
+      "gitBlob": "c3600ea4f58334c90627ff5d54c26394476d325b",
+      "sha256": "38125e455d059573ec312e0228f3dc9aa09eb904478ccd40fccbf93d7734cb8d"
+    },
+    "regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/iteration/TableXorPackingSdkTest.java": {
+      "gitBlob": "a47ba9a24e6429b1366ba192247f5e515af1819d",
+      "sha256": "28ccd3bd4bfcffe8fbd507f5596bac7713570a16fc1d4a233a328e1b6d733301"
+    },
+    "regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/linalg/LinearProgramReconstructionSdkTest.java": {
+      "gitBlob": "1aa519912c6b3b25544d928b792593e8ff74fde7",
+      "sha256": "22d58a4c0968a44f50b46653940afde2eb34f91dd1d770d75cfbebc738344128"
+    },
+    "regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/materials/LatticeEnergySdkTest.java": {
+      "gitBlob": "d2b81cd830555af2b928736c7ef3d43b6adadca6",
+      "sha256": "7702baf63a1ce4e751effebe0c24f1c859244d85bca30884f40a042b5fa598ae"
+    },
+    "regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/modular/BarrettReductionSdkTest.java": {
+      "gitBlob": "6c2872eca17e4eb93ddacaad7676744e43282b90",
+      "sha256": "d32cfe96586e4796fd669a91cff8f3ba77cf6b12b8fa42b92381ab2f5dbec6ed"
+    },
+    "regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/networks/RegularGraphSdkTest.java": {
+      "gitBlob": "420b85c57a226ed4dd5eb705e16565e1494c9c96",
+      "sha256": "efab92a0dd912dde108634294b0d60f1f44d8e16ba667f432d742198d624f1f0"
+    },
+    "regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/planning/ScratchReuseSdkTest.java": {
+      "gitBlob": "b03173ecec4cd33e6e2050d28fc32ecc19762e0f",
+      "sha256": "6bc6161929859ece9c6da65bd57e2108bf47c0653229443cfaab9ff29b7e2e82"
+    },
+    "regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/polynomial/RationalDenominatorSdkTest.java": {
+      "gitBlob": "5d7ecc0b1aa97429fa1dbf0896ac6cd4de7d8b01",
+      "sha256": "f07dd1b6a4e22040c1b7f2b5ca3452e51774585d868a1d12e8fb0d6bbf491d01"
+    },
+    "regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/positivity/FiniteSpectralGapSdkTest.java": {
+      "gitBlob": "57393e0865e5fdb70636a20d5c35ba7852a4c36b",
+      "sha256": "986300bfc2423b8500b819db165c47ac75c5a785aec77b46aeb448e1ca337862"
+    },
+    "regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/power/FixedPowerPlanTest.java": {
+      "gitBlob": "f0742f369a81b27d7e11bd0a7fa51328c68c56de",
+      "sha256": "959e9ff502b6106510f7787ccf69c50b93ddeeb36152e3bdff8e6d1593d52245"
+    },
+    "regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/power/FixedPowerPortfolioSdkTest.java": {
+      "gitBlob": "de2fe3926776bd2bc5784372aa4f2081f2451cfd",
+      "sha256": "786fc9ecc5c91ff8de4f3bce7810e9f6366d101a1b97ff0b2e464a1d25df8b4d"
+    },
+    "regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/power/OrderedPowerSdkTest.java": {
+      "gitBlob": "0697911f2b03c3a9fae893a8d7c4200d04164ec5",
+      "sha256": "8852c5f756e4ab8d379a2adba5e41e10610693c10df082b722374e76a6fad6ec"
+    },
+    "regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/power/PrimeEvidenceJsonTest.java": {
+      "gitBlob": "53d0421a096681eb9567b724e81bc2b0f749034e",
+      "sha256": "0a83236c5f0579bea9f5acb1fe1c0610ad8ca31aca74bad9150cc5fe0ca3ae03"
+    },
+    "regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/power/QuadraticRootNormalizationSdkTest.java": {
+      "gitBlob": "f4b3c610b95b93dd3969dc63adfa92898001813c",
+      "sha256": "109a16943151c5e46b60c659e7515893de1d07efa0cb8d930ae6ec23ae0c0f85"
+    },
+    "regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/power/QuadraticRootSdkTest.java": {
+      "gitBlob": "34cc812dc60378e1f7648632ab7311a19c48b07e",
+      "sha256": "1632fe67c5f5ed8b0cddc8cc41c53c20d034a63511d26ce32722ef5644d7d591"
+    },
+    "regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/power/SharedPowerSdkTest.java": {
+      "gitBlob": "2403e73b9188a61f7b4740279c9bd740f1036044",
+      "sha256": "78dbdb9e12ffcf16050152e7676e4f7c9557000a6c3af8af31851e265b5f1753"
+    },
+    "regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/power/UnitInverseReusePlanTest.java": {
+      "gitBlob": "781f8de64cf2ac8cf5261f3ac249e35d1b7ad117",
+      "sha256": "db5402ceec372957d494e0625a5bd5acffccab88e3160bddf51065b35b58759c"
+    },
+    "regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/power/WindowedPowerTest.java": {
+      "gitBlob": "990cb4bb0948ebeecbce3582487d0066daefc8fe",
+      "sha256": "af3e54b3e0a3d4d82f4936770e8d1e3c9ac8b189aed345dba52e887390d1ae04"
+    },
+    "regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/quantum/CertifiedFamilyConsumerTest.java": {
+      "gitBlob": "6bdfe4bffbc2f181eb01a0a7f4bc529ba9f4dbb6",
+      "sha256": "da127aaedabd69aa186bfe4730c2e0ea5d92705d35934b789be078bd83a50721"
+    },
+    "regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/quantum/QuantumChainSdkTest.java": {
+      "gitBlob": "51bf90373626fff8ec36425935f6d93d7cc28998",
+      "sha256": "aace343402a6ecad0d62c2012ec369d628f69e4cea9e0520d3e2bccacbed95f2"
+    },
+    "regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/reactions/JumpObservationSdkTest.java": {
+      "gitBlob": "04233c6362618f47aeefcabfc191bc016cb996e1",
+      "sha256": "32b7554e556a4218c06779ba5d5252c454e2e3a752b17c5b0dd3ae75d9b925a5"
+    },
+    "regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/reactions/MassActionSdkTest.java": {
+      "gitBlob": "0d93316e50acff7abedc4d0d5f150497d6eeb2bd",
+      "sha256": "5b16e270cb32a84bc2b642e5924844f152f41ce7e721ba6d0759a99e3c3529fb"
+    },
+    "regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/sampling/ConditionalCountSdkTest.java": {
+      "gitBlob": "85d1d7fd415b1e5bfd39390eef1a5120e6f4ed55",
+      "sha256": "129bdba131a420ee1805575cd780a5b316ac01394e7b8df558532dbeeeb31d6f"
+    },
+    "regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/signals/BinarySignalSdkTest.java": {
+      "gitBlob": "abc623c57917db66a96ccfbc1e201d94dee87bde",
+      "sha256": "afcffe87a8cbd1bd185d0410263b33d0ae9142a1b0035384df63512919d58887"
+    },
+    "regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/transport/FiniteTransportSdkTest.java": {
+      "gitBlob": "6a8f882340b4f8717ead4be77ccd3068713315f5",
+      "sha256": "866d7889b8dd7f6dff5526c9d0a9272905a1f64cb359843c6b8831c9f1fdea66"
+    },
+    "regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/trees/RecursiveTreeSdkTest.java": {
+      "gitBlob": "cde89e160c9feb012525c8358f5077305f50140d",
+      "sha256": "fbab6bf69f0fa4c7d7883382343c739503b187ea47c15f3b33e6f13c72d94617"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/BinaryFieldBackend.java": {
+      "gitBlob": "638dfcc4ddd074b76ea6d1da2ff7b55f21e808a9",
+      "sha256": "bffef2464060591b17c2bf85b52ba0eefd868c33bd7bef730ce8d5a26ea91836"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/BinaryFieldCandidates.java": {
+      "gitBlob": "34bbc8348c639b0056b5dbb0a377d4a5eba3a57f",
+      "sha256": "a46988a15d4a7f3cc8353c9dce0d260fc3770b28b58e6a01deb326e767e7267d"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/BinaryFieldExpressions.java": {
+      "gitBlob": "f770999caa293aeae87ec2b8348328b71269db30",
+      "sha256": "f593c86763a6c52c7341c45160bf21ecb84fcdc11eaa3f50dcd8c29c0e25ead6"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/BinaryFieldProof.java": {
+      "gitBlob": "9c11df4eccbd7b6c3e695032693bf8f8367d8802",
+      "sha256": "5cf0df8aa3045c0db5140f9834576ab1866c1f2a89ad4541751364821da63c6e"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/BinaryFieldWork.java": {
+      "gitBlob": "8e09a0b711fee41fb036113320dcb8890b14c940",
+      "sha256": "938dd996a9ce08ccb07e821aa70acbdc4328072eaf2062a92abc990b05122410"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/ByteSequenceSegmentsSdk.java": {
+      "gitBlob": "6a02c1bbcb4299d2f5d23d4f28a81f75ce441f88",
+      "sha256": "9e46ab4698f10add5333376786ebe6e33f5def07d8e926fd088eff74b89a0a0c"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/EffectPreservingReuseSdk.java": {
+      "gitBlob": "5969625c143eeb921d6c8776daf32e120a3e41c5",
+      "sha256": "38f9f240f507fa4526e8a74377bda4f4783c4739de5ac5399c71fc219ace51cc"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/JavaCandidateGenerator.java": {
+      "gitBlob": "c385855a1cb38544c45ad72777d7850f44d0e3eb",
+      "sha256": "3e628742201235045ead11271730fd8c79fd1ea138c12a525e1205e970574e7c"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/JavaExpressions.java": {
+      "gitBlob": "20486b5013410106acae90c33ecd71b82e94453f",
+      "sha256": "e6b90d1d8d42fe6eacad50d3bccd5f45afe87b89f5afe418c8094680dd96b079"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/JavaNumericBackend.java": {
+      "gitBlob": "8d1ba6963f0f0a23d77c278ccf828da42c270b5a",
+      "sha256": "679348787970afe8a905fb050f6188ff014c9c2cf4d70a40a9ba22d3876b58d0"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/MeasurementPlanning.java": {
+      "gitBlob": "8ea66fd6252a33636c9ce1e396dccc2e1b453e8d",
+      "sha256": "e43b66b5653bcd843beb7d37b0629dead39c5cac20f37b42137c4e6c825a0dcf"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/NumericOperation.java": {
+      "gitBlob": "9f27b41160fab109dce66c2f73a1b88fe21badb5",
+      "sha256": "71c5f05aff53811d698e6d1ee1e1f3590903ac38f756c6de874f59ee5f7579ab"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/OrderedScalarReductionSdk.java": {
+      "gitBlob": "dd4bda9aaabe4b9fb07cf9a77c79f1f10b4d1ab1",
+      "sha256": "290285426ce1815f15e344b7a2a1cec3cbfa187474f0ad2e475a8072eda6f81e"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/PairedAllocationSdk.java": {
+      "gitBlob": "ae94992c1e90a1fc38f31258033e6b1efaed599b",
+      "sha256": "3de27c3cac555015ede2b934a7e6ce3c9017277932080f582160167ece45f41e"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/ScratchReuseSdk.java": {
+      "gitBlob": "d04a50fec2aaf8c01b9a8474e3285f134586b0a0",
+      "sha256": "ddbd30505f8c071eb27cb4523944cabd212c116af82f99eeee98788a43e28109"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/SemanticChecker.java": {
+      "gitBlob": "8753f022a1869f6d414d1ae1d0aeb8bd0aeaf0f5",
+      "sha256": "77a493268bb45b9bbc64b4933042ac6ed10913997328af0c84ccca23b8852d59"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/SourceEvaluationTrace.java": {
+      "gitBlob": "f4a519c9ce097f08a34a074e0b8f371bdf265ca9",
+      "sha256": "369284d0405d9c3feae62a6ed5b880d3603e747b84290bb5dfa677c228b8c68b"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/algebra/BilinearProgramSdk.java": {
+      "gitBlob": "9faba9895e949780ec67c53b6b3435ed8080bb60",
+      "sha256": "ef25d98ad45b36cea8ab649121092b7f390ca2fb3d9f38703a930d6b2cb9647d"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/algebra/StructuredOperatorSdk.java": {
+      "gitBlob": "15d48f94e0a7aa6a4cc16e2ddc2d7e7d320613f4",
+      "sha256": "d61e0c2352f17be9a135241d70aaea50a74b7146fabad2ed827b6ed2c3634ed5"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/approximation/PolynomialApproximationSdk.java": {
+      "gitBlob": "e3912a12d37d5fb3d5cf8be0ec8a01dc989ad3c0",
+      "sha256": "414a3b726549817d87ff96fea264016d3a5224a1a5423c108004845c96143d14"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/combinatorics/ConflictMatchingSdk.java": {
+      "gitBlob": "56144ed73c3562ab643a4e06d31bc7ce92603172",
+      "sha256": "53300cb77dcee901c69413d155b530e8ac610656b7c5b4f80afb7512ddcdb6ed"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/design/ExactDesignSdk.java": {
+      "gitBlob": "7a0280ef49a3a1f6ba4b1ff1cb310ec0ba15b48b",
+      "sha256": "a3256e9ddcf5dcacc3c2e85db64623a8a5dacc2a921238ac5ef624f779cb0340"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/design/MeasurementInput.java": {
+      "gitBlob": "f652b10edc71e2b07a37e0ef91bd03228518bace",
+      "sha256": "ead3df92c705cff7476a2022a17005c554ecfaa0eb925161bead1e30e8421856"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/design/MeasurementTools.java": {
+      "gitBlob": "32af81e052ad743638b85cb933a6295df57c15f4",
+      "sha256": "90cae028f4b481be984dcf8efb77e9918c1e65578ff93c47b103b74236b5def2"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/information/FiniteInformationSdk.java": {
+      "gitBlob": "f7c31c75a0559f9dbd4ab6ffa076ffaa92bd5c3d",
+      "sha256": "a2a9767a6297cc1d217eb893da553ba06745fd046968b05ac20e037c861f49c1"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/information/InformationSynthesisSdk.java": {
+      "gitBlob": "e064be3d676fa028a08559bcb27b698477304881",
+      "sha256": "967c82494b203d63b7f848443f854f71b56c20867a70974a414ca86bcc6be821"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/iteration/BinaryFieldSdk.java": {
+      "gitBlob": "15c2e748b303ad9601a147925f8e595747b1fb5b",
+      "sha256": "b167696743b60c0134551ab996b6d15ec3090c580d1569928da446c4f5b5eac4"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/iteration/TableXorReductionSdk.java": {
+      "gitBlob": "26c6c3925166b802c2c31024bb4e06b3348a18a9",
+      "sha256": "234743b35e1e64e5721da38d99c427a59cc52c0e4fe3852cdb8a216b84f69e83"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/linalg/LinearProgramSdk.java": {
+      "gitBlob": "1e8e1f15ccaf1224b2896aa6a8a5887e2b397b1c",
+      "sha256": "c22fd8b77f89bd0a5d05f6696e50a93297cb1947119203b298a8743fd2e76e93"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/materials/LatticeEnergySdk.java": {
+      "gitBlob": "44930eeb49ffcfbb889b0beeac295d0abba9bc11",
+      "sha256": "e10a3a9c9cd517f0eed19ffeec0ee944dc57f2a0f546778bac477065086b502b"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/modular/BarrettReductionSdk.java": {
+      "gitBlob": "14faaa3861ca5eee7dc16cfb87b7822406dbf5b6",
+      "sha256": "f417c2bc8e6a8f4cae51c304d50aeca604caca4986815bd8c12bfe23a1fba038"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/networks/RegularGraphSdk.java": {
+      "gitBlob": "c50a33929fc911894575645210c6c6865039cc06",
+      "sha256": "9519ab8352602e7697c9d637aee788ceda61f3c2a2b2e5a8f4c604770e0087a9"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/polynomial/RationalDenominatorSdk.java": {
+      "gitBlob": "3dc0766ca244ecfef4c9ca60c6a04d19e065c07a",
+      "sha256": "7de16fcd74bace0cbbb58ab7dfb270e740770383e78bd898233a32119fcedc14"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/positivity/FiniteSpectralGapSdk.java": {
+      "gitBlob": "1d91b60aeae5a662857deb0d54f4b96ba0e46728",
+      "sha256": "290f94c873658b5f94ba833af63d5422b95ef3574eba06544656311cbb88bb67"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/power/FixedPowerCostModel.java": {
+      "gitBlob": "bf3656fbc079018ff0c59785fcc8011b487c544d",
+      "sha256": "3a65472fc0fa67fd8c94fcfc7c85a00214656d96a5eec439b560fc0c7e8ce38b"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/power/FixedPowerOptimizer.java": {
+      "gitBlob": "a64df1e01788df979cadbb4b4d25df6914de704a",
+      "sha256": "fa93b97d1d2d5264775f1cc5f51696e9801c4429924db1d3b5b77e3992156dc3"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/power/FixedPowerPlan.java": {
+      "gitBlob": "e2c5958c8885b1dc7af548e8ced0778e0f3ff80a",
+      "sha256": "d966897b74d61664d30ffe50b5ad7af64a66efa6f000342332e859395fa5d5ec"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/power/FixedPowerProfile.java": {
+      "gitBlob": "f5540529fa52dbf8e0aa9163de2853f6352f6d89",
+      "sha256": "1bd4431b68695a8765bc16cf80eff611800de4b38e0582722115c8ba29bd4918"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/power/FixedPowerVerifier.java": {
+      "gitBlob": "62d0374e4cfcae462132e371f3c0bb6fccc59c75",
+      "sha256": "aa3c8a03b8259c2695db6a39ce4fd64fdea1f90d5a406ce6ee85e248f08223b0"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/power/OrderedPowerSdk.java": {
+      "gitBlob": "d13e0a3b54c5d2927eb96abfd69e01078087ec30",
+      "sha256": "2f24652ae2e1633e311ec5b994f3777b3258dc80a514d97cc5f9e0dd30ebdb05"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/power/PrimeEvidenceJson.java": {
+      "gitBlob": "58ddbc7d87b77fbdd0b368cb8321595c22c70ad6",
+      "sha256": "0a9509003464572ff93b2283c3ba4f509b477a6416e6151266995af42fe14321"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/power/QuadraticRootSdk.java": {
+      "gitBlob": "4b6c9bc512aae313f92dfbc2ae6a495584a88d7d",
+      "sha256": "d7f5c8acca0f3ffaa69d9e860bac28fae373ac78a728e8ae3d57d433109b8aed"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/power/SharedPowerSdk.java": {
+      "gitBlob": "e7a448362473eeea71b893029444e1c2ba490ec0",
+      "sha256": "78dcbe57c689dc09c77203a0d810f912f5e535477db0b209f9fd0319fe991524"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/power/UnitInverseReuseOptimizer.java": {
+      "gitBlob": "2c8cd1fd828eea806329b89a2c41df42bdd122b5",
+      "sha256": "b16f658170e58ac86f58324908aea73f7fb69165ad15f8d0acc01f826c718c4a"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/power/UnitInverseReusePlan.java": {
+      "gitBlob": "558dc5c461e36d6ac4493fceb58661f933f199f7",
+      "sha256": "3d91e7695b0edea69494aa3c2c98c38cad7b5753d07aadf02910040aa476a0d1"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/power/UnitInverseReuseVerifier.java": {
+      "gitBlob": "f123a5527b02471614dda6bf1fb78308ccff3f98",
+      "sha256": "234a2ff64ec941b20635e37d99508f0b1d409736d77211dc761daecbbad5e5ab"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/quantum/QuantumChainSdk.java": {
+      "gitBlob": "51fdc87ca25cc23bd72bb762c4e0585d598e2c67",
+      "sha256": "8d883d8b3826b56de41c72a1b4ceca93c7b8515aa79db5c95161c0a04c480ea0"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/reactions/JumpObservationSdk.java": {
+      "gitBlob": "27eb6e2408e6f632ea8bace12a02db034cb01a79",
+      "sha256": "c90b8d348a2def35cc204355b1e049f4530cfc5d4e25c15c8659b99c3babe693"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/reactions/MassActionSdk.java": {
+      "gitBlob": "7a4d778bef14dc65de8e0bdca7001dd15e551200",
+      "sha256": "50c967b70e6fb3a83612ae028cf1c9d24c4d9198d01db6f12dda251f849989ed"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/sampling/ConditionalCountSdk.java": {
+      "gitBlob": "c73ddfdc7c0bfb93029a518b4cad6d55952837ac",
+      "sha256": "1bfd0365a8647179f22075551995dc396aeb6b24efa525f1427599930de0c702"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/sampling/SelectionAwareNullSdk.java": {
+      "gitBlob": "4cb26572d925180bdd6eec5490697dce02582ed9",
+      "sha256": "801a20ff752d7d9f7eabfee3eadafcd4c9ec608815e1a557a02e74dbd2b010a9"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/signals/BinarySignalSdk.java": {
+      "gitBlob": "8fecc86645ebd3e1a0f0e19e4c7297677632a5e1",
+      "sha256": "7a4751a8cdfc46da98193cd42c4455d2510c8259e27cf1f7b03c91485071bdeb"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/signals/MinimumOverlapSdk.java": {
+      "gitBlob": "bcf3e96d68e0b352d7f42da0c57632946a01978a",
+      "sha256": "994f59630452c66bf93ffc0cda7c8db5340e8939cf8186bf79b24314a63f6e47"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/transport/FiniteTransportSdk.java": {
+      "gitBlob": "4a01764755fbd034fce5fd0453bf2f6e8340551a",
+      "sha256": "a0427366c7c03527f1ba2a68555aef0980655cba8b78b53d8cedb57fc58006bf"
+    },
+    "regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/trees/RecursiveTreeSdk.java": {
+      "gitBlob": "85a2934b0e38ce34dba0fdb43e97f5aae0f42d95",
+      "sha256": "6a0d0905a64da3543017f06544955518341ffcd4a1a61edc5f73a95bfeb0bf6d"
+    },
+    "regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/ProgramPlan.java": {
+      "gitBlob": "c392b701d5cf6cdb5b1017045568596620a964d7",
+      "sha256": "cb66ddbe38c11d37cd0f21c382e9bc4e0072bd4e6b803694a0435b60e9397fd9"
+    },
+    "regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/ProgramPlanCosts.java": {
+      "gitBlob": "3b7c26fe24909929be12f6a151e34690da4e9d25",
+      "sha256": "819217c0da41cad63650085a3648ff95b0274921017b0dd9c44e3f9454d4e636"
+    },
+    "regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/ProgramPlanDiscoveryDomain.java": {
+      "gitBlob": "31910e6a16e8159ec1bcca4f4371abf0eb25d2e8",
+      "sha256": "e1f603519b7a0fdc0f32d719efdbc1665ace8dc28cddffd8a41791bf988cc969"
+    },
+    "regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/ProgramPlanJson.java": {
+      "gitBlob": "5acbf95c2c9a79af73d40de766d87e591d71dd41",
+      "sha256": "00ed5c85bad7144a5560a4fe3f65618176fc86c274fa4936275d0160b828465e"
+    },
+    "regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/ProgramPlanPlanner.java": {
+      "gitBlob": "b36227f854f98722a5c0c5beb6bef02d11f245dc",
+      "sha256": "de202f53dc20471fbbe11c777e922286de923689468ced2c594b1cacbe2d3a66"
+    },
+    "regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/ProgramPlanTransport.java": {
+      "gitBlob": "0f5693e74328e1e983121035c996991be55fcb70",
+      "sha256": "1789d36153f5733163e5a29bcf62041d4c82c6b6d2936ef546565397e450b6a8"
+    },
+    "regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/RationalProgramPlans.java": {
+      "gitBlob": "1a233f45e39e53c84d1086773573d68760179698",
+      "sha256": "e301f362632eb195eb22344646921ddf159340d30e3377a32d4dd03d258f30df"
+    },
+    "regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/JavaComputationDomainProvider.java": {
+      "gitBlob": "8483640e5c1e32dc68465b688b6e1ae4190db00b",
+      "sha256": "702fad967cbafc11b41f0a8ff5aee46b93c7913261c95fa27a030fe5f3f572fd"
+    },
+    "regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/computation/JavaComputationDiscoveryDomain.java": {
+      "gitBlob": "0e41142ddc62dd8e3305caea60a8ceff29225619",
+      "sha256": "ce91b4f6e33d7ca1f91c66f47ae07adc9187b89cbffee25b15a615c5187d7546"
+    },
+    "regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/computation/JavaComputationInput.java": {
+      "gitBlob": "41d2422584cb3b2fa4535ab2983b844bbb884e69",
+      "sha256": "f8027c5121cfa4c9d9757076bfe1c1cf4cdb36f7f54c2858322ea1e883c2fcb8"
+    },
+    "regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/computation/JavaComputationJson.java": {
+      "gitBlob": "e8c5eafed4260ba12440bacab08b346a2900c016",
+      "sha256": "ea6795dc9902434360b087aa5df37e09ebab4c06f5f68765d83832ceee39c251"
+    },
+    "regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/computation/JavaComputationSession.java": {
+      "gitBlob": "263604b42985f1cfd5b4b74b1cd991a81a7d459f",
+      "sha256": "8c76155eaebd46778638f945773e4b8fed47ee8f7ec9ee1c539d40b0ccc22da4"
+    },
+    "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/AdaptiveEquationDiscoveryTest.java": {
+      "gitBlob": "50a30b2c692639cf3831ee36bdd19465dabebaf6",
+      "sha256": "d81f1afcb63c1ee0b25e6ae5d81b8fb2f64a87e207429ee1fba000996384ff1d"
+    },
+    "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/AdaptiveErbenchStudy.java": {
+      "gitBlob": "118500722ec9098d3640eb93be798358268e57df",
+      "sha256": "5fdf4257a6dc70b2ee775ec3e087433a9e30f62f48f9b68368ef076e35195b22"
+    },
+    "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/AdaptiveErbenchStudyTest.java": {
+      "gitBlob": "9cdc1b909a8562549d63a3537410e61103f3cfb1",
+      "sha256": "c4c5af12d782521fdaf62f4818ffb2018561df6ede3dee44d07f8e5ee276717c"
+    },
+    "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/PolynomialSequencePortfolioTest.java": {
+      "gitBlob": "e68fa516757315970028e1841eceeb747b54073a",
+      "sha256": "4bef34466bde0a6c469dd573bbe7cd357e8890d2f35eaa2cd2cb85637f72ca78"
+    },
+    "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ProgramPlanCliTest.java": {
+      "gitBlob": "dc0ed619e0eb2e34a2d45adbc135f282a1919487",
+      "sha256": "bfc3a3bbeb380978be91408e4b40e5892530049d42204f5715f631957108b131"
+    },
+    "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ProgramPlanDiscoveryTest.java": {
+      "gitBlob": "90a66663c98dd92cc21a0ea89de08e33cb01fa1a",
+      "sha256": "7a90855de1fd83081a003d6e523f88b6b49bba1597032b75879d52e8f6e8ffeb"
+    },
+    "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/RationalProgramDiscoveryTest.java": {
+      "gitBlob": "f854d5776b0c31b04a6b9d14420dc6d19d7d67cc",
+      "sha256": "f738f45d31e1b6f0cacacf82ea5b298ac366eaec8a29ad09798979f6143030e0"
+    },
+    "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/SequencePortfolioTest.java": {
+      "gitBlob": "585fc9321e685a5e23e8ef24aba95f636c55cab7",
+      "sha256": "6e674993679253bdc760ae60a2f7e3f9f34614342b890a352648843ef56e016a"
+    },
+    "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/StableFormulaDiscoveryTest.java": {
+      "gitBlob": "147e47b7748b839b6f857f17aa209ec243a0c314",
+      "sha256": "c7bbd5d81436a9f6c43e836f4b21c37576ec0660f6746b1f113f42f0e4399dc6"
+    },
+    "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/computation/JavaComputationDiscoveryTest.java": {
+      "gitBlob": "05f78779172e027dd2572cad2b52d7cb6d156217",
+      "sha256": "27c479f01c094197ee14c7698092952bb0cbad15ddddcbff03cdb17ecb705ae9"
+    },
+    "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/computation/JavaComputationTransportTest.java": {
+      "gitBlob": "09032e3b32fa361cd321aa5f21220141d1fa86c3",
+      "sha256": "faa48e7f823c9bb01b415b51e503b25df1a8f9cf5f1c028d890bc13b93f75ad7"
+    },
+    "regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/ProgramPlanDomainProvider.java": {
+      "gitBlob": "a63df62094c218e9710f84e55201e1e9eaee5893",
+      "sha256": "2e027f8c8bd69807525d990f26d2429317448d76d9a558562a29fd920a4f57a7"
+    },
+    "app/src/test/java/de/regelsuche/web/JavaComputationWorkbenchTest.java": {
+      "gitBlob": "4b92e7a21a117ebb96fcb0a14af1361e8bf92d8f",
+      "sha256": "70d0862876c5c15253e21e704f2b9f1404b01019a722792040d926a640bfabf1"
+    },
+    "app/src/test/java/de/regelsuche/web/DiscoveryDomainWorkbenchTest.java": {
+      "gitBlob": "e1f8d6003b9c91a61bf19019aa9c50f4c8a99b96",
+      "sha256": "60ab5d6e929a78412633ec7e8b8afeec780574c8b04b0b87d7f51e8ff07bf000"
+    }
+  }
+}

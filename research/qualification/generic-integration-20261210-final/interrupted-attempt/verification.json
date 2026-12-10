@@ -1,0 +1,51 @@
+{
+  "classification": "incomplete attempt; no completed build or exit status available after process interruption",
+  "observedSourceCommit": "0229954d9186c5f4ab161edb2dd9f5cd8321f4e7",
+  "observedSourceTree": "c2671e06273f3392a068ce7687301bd0572930f4",
+  "reactorStoppedAt": "compiling regelsuche-discovery, module 13 of 21",
+  "freshClassesPresentInLog": [
+    {
+      "class": "de.regelsuche.sdk.optimization.SourceTraceSharingTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "mtimeUtc": "2026-12-10T19:20:34.206197+00:00"
+    },
+    {
+      "class": "de.regelsuche.search.program.JointComputationPlanTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "mtimeUtc": "2026-12-10T19:20:25.417876+00:00"
+    }
+  ],
+  "staleXmlExcluded": "Eight selected Discovery/App XMLs still dated17:59 were not included in this current-attempt evidence.",
+  "artifacts": [
+    {
+      "originalPath": "/workspace/scratch/54920f47b396/complete-0229954-integration-focused.log",
+      "path": "interrupted-attempt/maven-incomplete.log.gz",
+      "bytes": 31987,
+      "sha256": "ddbece66db9b9ed6dfbe39b59d4cae76eb4cb1cd76f35a0792aef6d4bec5b02c",
+      "gzipBytes": 2598,
+      "gzipSha256": "00f6d3cce8fd33618ea495177ade44900b9592193f9777b8e371c25ace787499"
+    },
+    {
+      "originalPath": "/workspace/scratch/54920f47b396/regelsuche-complete/regelsuche-optimization-sdk/target/surefire-reports/TEST-de.regelsuche.sdk.optimization.SourceTraceSharingTest.xml",
+      "path": "interrupted-attempt/surefire/TEST-de.regelsuche.sdk.optimization.SourceTraceSharingTest.xml.gz",
+      "bytes": 10922,
+      "sha256": "1dbd07d78d5d3128f166d4485a61393f0b17db3ea0ca58f9b70fa4053927d1bb",
+      "gzipBytes": 2000,
+      "gzipSha256": "09582b9d0a8f26e1ad1f3b66993fb51c9409ca4759af5beb48fd752e1c0240d9"
+    },
+    {
+      "originalPath": "/workspace/scratch/54920f47b396/regelsuche-complete/regelsuche-search/target/surefire-reports/TEST-de.regelsuche.search.program.JointComputationPlanTest.xml",
+      "path": "interrupted-attempt/surefire/TEST-de.regelsuche.search.program.JointComputationPlanTest.xml.gz",
+      "bytes": 10038,
+      "sha256": "d58f38276ff7c203af6f895a799f85c32132a42c402e708e53e9dc563f304a3f",
+      "gzipBytes": 1925,
+      "gzipSha256": "a266c753e1a8bbd2f5e37e7d17cd214b345771db272fe7536ab8c9e987bddf25"
+    }
+  ]
+}
