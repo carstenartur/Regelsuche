@@ -1,0 +1,174 @@
+{
+  "schema": "regelsuche.noise-aware-dynamics.qualification/v1",
+  "date": "2026-12-10",
+  "sourceCommit": "d86a7cac0",
+  "firstMeasuredImplementation": "7ac11c868",
+  "protocolCommit": "854cf17f8",
+  "toolchain": {
+    "java": "25",
+    "javaHome": "/workspace/scratch/946b115cffd4/runtime/jdk25-qualified",
+    "maven": "3.9.16",
+    "localRepository": "/workspace/scratch/946b115cffd4/runtime/m2-sdk-general-1",
+    "offline": true,
+    "jvmMaximumHeapMiB": 512
+  },
+  "maven": {
+    "status": "BUILD SUCCESS",
+    "tests": 37,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "modules": [
+      "regelsuche-math-algorithms",
+      "regelsuche-discovery-sdk"
+    ],
+    "testClasses": [
+      {
+        "name": "de.regelsuche.math.algorithms.scientific.MultipleShootingTest",
+        "tests": "4",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      {
+        "name": "de.regelsuche.math.algorithms.scientific.NoiseAwareDynamicsStudyTest",
+        "tests": "1",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      {
+        "name": "de.regelsuche.math.algorithms.scientific.NoiseAwareParticleDynamicsTest",
+        "tests": "7",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      {
+        "name": "de.regelsuche.math.algorithms.scientific.ParticleDynamicsTest",
+        "tests": "9",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      {
+        "name": "de.regelsuche.math.algorithms.scientific.WeakErrorsInVariablesTest",
+        "tests": "6",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      {
+        "name": "de.regelsuche.math.algorithms.scientific.WeakPositionBalanceTest",
+        "tests": "5",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      {
+        "name": "de.regelsuche.math.algorithms.scientific.WeakTestFunctionsTest",
+        "tests": "2",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      {
+        "name": "de.regelsuche.sdk.discovery.DynamicsDiscoveryTest",
+        "tests": "2",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      {
+        "name": "de.regelsuche.sdk.discovery.ParticleDynamicsDiscoveryTest",
+        "tests": "1",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      }
+    ],
+    "strictProductionAndTests": "-Xlint:all -Werror; shared-power-strict-main/tests and dynamics-strict-main/tests",
+    "logFile": "maven-qualification.txt",
+    "logSha256": "db321ef6b36c589d8b4777d48ca2f957def2c739ce2c300c1b95c3fe659c99d7"
+  },
+  "replay": {
+    "originalRows": 108,
+    "replayedRows": 108,
+    "comparedFields": [
+      "family",
+      "seed",
+      "position_sigma",
+      "arm",
+      "external_mse",
+      "radial_power",
+      "source_weights",
+      "parameters",
+      "candidates",
+      "selected_gls_iterations",
+      "maximum_row_correlation",
+      "selection_steps",
+      "shooting_steps",
+      "shooting_failures",
+      "status"
+    ],
+    "changedFields": [],
+    "wallTimesExcluded": true,
+    "originalSha256": "d2ba3bbe598144853f6e9a45fb7ef721cf5bfbdc98e2956063038915ac355cfc",
+    "replaySha256": "c59ae0e7d25a504ffd0adf87472b78dd4796052db524b46cd712c3c47cfd4bb5"
+  },
+  "codeQuality": {
+    "extractorVersion": "0.1.10",
+    "methodCount": 34634,
+    "hotspotStatus": "PASSED",
+    "hotspotCount": 17,
+    "violations": [],
+    "policySha256": "67cfc003891fcb8765a0d9999ce68fe4d65f357d189af21d099d6e3dbb3b50d4",
+    "exceptionsChanged": false,
+    "refactors": [
+      {
+        "sourceFile": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/NoiseAwareParticleDynamics.java",
+        "signature": "private static List<ParticleWeakRows.Definition> definitions(List<ParticleDynamics.Trajectory> fitting, Options options, SearchState state)",
+        "cognitiveBefore": 44,
+        "cognitiveAfter": 7,
+        "cyclomaticBefore": 18,
+        "cyclomaticAfter": 5
+      },
+      {
+        "sourceFile": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ParticleShooting.java",
+        "signature": "static MultipleShooting.Result refine(List<ParticleDynamics.Trajectory> fitting, ParticleWeakRows.Definition definition, double[] coefficients, NoiseAwareParticleDynamics.Refinement configuration)",
+        "cognitiveBefore": 39,
+        "cognitiveAfter": 5,
+        "cyclomaticBefore": 20,
+        "cyclomaticAfter": 5
+      },
+      {
+        "sourceFile": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ParticleWeakRows.java",
+        "signature": "static WeakErrorsInVariables.Problem build(List<ParticleDynamics.Trajectory> observations, Definition definition, NoiseAwareParticleDynamics.Options options, boolean sensitivities)",
+        "cognitiveBefore": 34,
+        "cognitiveAfter": 11,
+        "cyclomaticBefore": 17,
+        "cyclomaticAfter": 11
+      },
+      {
+        "sourceFile": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/WeakErrorsInVariables.java",
+        "signature": "public static Covariance covariance(Problem problem, double[] coefficients)",
+        "cognitiveBefore": 35,
+        "cognitiveAfter": 5,
+        "cyclomaticBefore": 18,
+        "cyclomaticAfter": 5
+      }
+    ],
+    "scope": "Unchanged native code-complexity extractor and Java hotspot policy; not a complete claims/context qualification."
+  },
+  "documentation": {
+    "strategyCodeReferences": "PASSED after materializing the one tracked source reference omitted by the sparse checkout",
+    "gitDiffCheck": "PASSED"
+  },
+  "notEvaluated": [
+    "new public competition rerun",
+    "unknown sensor-noise estimation",
+    "multiplicative or temporally correlated sensor errors",
+    "nonlinear likelihood inference",
+    "adaptive multitaper function selection"
+  ]
+}
