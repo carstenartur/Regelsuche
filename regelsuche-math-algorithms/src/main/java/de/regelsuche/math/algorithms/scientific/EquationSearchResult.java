@@ -69,7 +69,9 @@ public record EquationSearchResult(int featureCount, int fitRows, int interiorVa
      * Opt-in heuristic when the physical domain is unknown. Supply only observed training
      * rows. Checks growth on the usual half-span expansion and numerical feasibility up to
      * a full observed span beyond either end, preserving the observed sign of each axis.
-     * Falls back to finite probes when an interval check is inconclusive. The extra range
+     * Falls back to finite probes and a bounded interval-guided search for undefined
+     * predictions when an interval check is inconclusive. Missing a counterexample is
+     * not a domain certificate. The extra range
      * is advisory. Retains the inner choice for near-exact validation or an alternative
      * with over ten times the normalized squared error on either fold. For a known
      * rectangular domain use {@link #selectForBox} instead.

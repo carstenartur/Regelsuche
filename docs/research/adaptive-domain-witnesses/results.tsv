@@ -1,0 +1,257 @@
+case	family	center	expected_invalid	fixed_probe_detected	adaptive_detected	witness	replayed_value	adaptive_ns
+0	sqrt_hole	0.5630581189253058	true	false	true	0.5630581189179793	NaN	10244696
+0	rational_pole	0.5630581189253058	true	false	true	0.5630581189253058	Infinity	2174638
+0	positive_sqrt	0.5630581189253058	false	false	false			98226
+0	absolute_control	0.5630581189253058	false	false	false			56494
+1	sqrt_hole	0.6479499344680019	true	false	true	0.6479499344713986	NaN	1636789
+1	rational_pole	0.6479499344680019	true	false	true	0.6479499344680019	Infinity	2591837
+1	positive_sqrt	0.6479499344680019	false	false	false			76734
+1	absolute_control	0.6479499344680019	false	false	false			55913
+2	sqrt_hole	0.5358027151293143	true	false	true	0.5358027152251452	NaN	1698531
+2	rational_pole	0.5358027151293143	true	false	true	0.5358027151293143	Infinity	1367180
+2	positive_sqrt	0.5358027151293143	false	false	false			171034
+2	absolute_control	0.5358027151293143	false	false	false			36545
+3	sqrt_hole	0.313701655723437	true	false	true	0.31370165571570396	NaN	903932
+3	rational_pole	0.313701655723437	true	false	true	0.313701655723437	Infinity	777584
+3	positive_sqrt	0.313701655723437	false	false	false			26970
+3	absolute_control	0.313701655723437	false	false	false			117995
+4	sqrt_hole	0.21329850360099362	true	false	true	0.21329850354231894	NaN	722663
+4	rational_pole	0.21329850360099362	true	false	true	0.21329850360099362	Infinity	984291
+4	positive_sqrt	0.21329850360099362	false	false	false			77455
+4	absolute_control	0.21329850360099362	false	false	false			60580
+5	sqrt_hole	0.2771842582758317	true	false	true	0.2771842582151294	NaN	654151
+5	rational_pole	0.2771842582758317	true	false	true	0.2771842582758317	Infinity	1222465
+5	positive_sqrt	0.2771842582758317	false	false	false			27831
+5	absolute_control	0.2771842582758317	false	false	false			16514
+6	sqrt_hole	0.686583682325031	true	false	true	0.6865836823126301	NaN	561744
+6	rational_pole	0.686583682325031	true	false	true	0.686583682325031	Infinity	631968
+6	positive_sqrt	0.686583682325031	false	false	false			80159
+6	absolute_control	0.686583682325031	false	false	false			21532
+7	sqrt_hole	0.613044245975721	true	false	true	0.613044245983474	NaN	680199
+7	rational_pole	0.613044245975721	true	false	true	0.613044245975721	Infinity	707721
+7	positive_sqrt	0.613044245975721	false	false	false			19960
+7	absolute_control	0.613044245975721	false	false	false			46940
+8	sqrt_hole	0.33792956600335156	true	false	true	0.3379295659251511	NaN	474935
+8	rational_pole	0.33792956600335156	true	false	true	0.33792956600335156	Infinity	355438
+8	positive_sqrt	0.33792956600335156	false	false	false			59068
+8	absolute_control	0.33792956600335156	false	false	false			22033
+9	sqrt_hole	0.6911784221541	true	false	true	0.6911784221883863	NaN	303931
+9	rational_pole	0.6911784221541	true	false	true	0.6911784221541	Infinity	490818
+9	positive_sqrt	0.6911784221541	false	false	false			15292
+9	absolute_control	0.6911784221541	false	false	false			192666
+10	sqrt_hole	0.8245807711956651	true	false	true	0.8245807711500674	NaN	513182
+10	rational_pole	0.8245807711956651	true	false	true	0.8245807711956651	Infinity	508054
+10	positive_sqrt	0.8245807711956651	false	false	false			13831
+10	absolute_control	0.8245807711956651	false	false	false			80910
+11	sqrt_hole	0.5113142958959337	true	false	true	0.5113142959307879	NaN	318072
+11	rational_pole	0.5113142958959337	true	false	true	0.5113142958959337	Infinity	2014940
+11	positive_sqrt	0.5113142958959337	false	false	false			7661
+11	absolute_control	0.5113142958959337	false	false	false			7141
+12	sqrt_hole	0.5905219856334432	true	false	true	0.5905219856649637	NaN	206617
+12	rational_pole	0.5905219856334432	true	false	true	0.5905219856334432	Infinity	359594
+12	positive_sqrt	0.5905219856334432	false	false	false			13690
+12	absolute_control	0.5905219856334432	false	false	false			96343
+13	sqrt_hole	0.10371444788844492	true	false	true	0.1037144479341805	NaN	1214182
+13	rational_pole	0.10371444788844492	true	false	true	0.10371444788844492	Infinity	1452095
+13	positive_sqrt	0.10371444788844492	false	false	false			45597
+13	absolute_control	0.10371444788844492	false	false	false			4927
+14	sqrt_hole	0.6731280196914164	true	false	true	0.6731280197855085	NaN	225445
+14	rational_pole	0.6731280196914164	true	false	true	0.6731280196914164	Infinity	2042101
+14	positive_sqrt	0.6731280196914164	false	false	false			13300
+14	absolute_control	0.6731280196914164	false	false	false			10456
+15	sqrt_hole	0.2687769969662164	true	false	true	0.26877699699252844	NaN	323140
+15	rational_pole	0.2687769969662164	true	false	true	0.2687769969662164	Infinity	385192
+15	positive_sqrt	0.2687769969662164	false	false	false			35492
+15	absolute_control	0.2687769969662164	false	false	false			28923
+16	sqrt_hole	0.3431631632996881	true	false	true	0.34316316328477114	NaN	230892
+16	rational_pole	0.3431631632996881	true	false	true	0.3431631632996881	Infinity	300977
+16	positive_sqrt	0.3431631632996881	false	false	false			8393
+16	absolute_control	0.3431631632996881	false	false	false			11257
+17	sqrt_hole	0.26761437546487193	true	false	true	0.26761437545064837	NaN	253727
+17	rational_pole	0.26761437546487193	true	false	true	0.26761437546487193	Infinity	602945
+17	positive_sqrt	0.26761437546487193	false	false	false			187018
+17	absolute_control	0.26761437546487193	false	false	false			13580
+18	sqrt_hole	0.37692629556318147	true	false	true	0.3769262955756858	NaN	207719
+18	rational_pole	0.37692629556318147	true	false	true	0.37692629556318147	Infinity	391692
+18	positive_sqrt	0.37692629556318147	false	false	false			12008
+18	absolute_control	0.37692629556318147	false	false	false			9214
+19	sqrt_hole	0.2556760503293448	true	false	true	0.255676050321199	NaN	334576
+19	rational_pole	0.2556760503293448	true	false	true	0.2556760503293448	Infinity	264553
+19	positive_sqrt	0.2556760503293448	false	false	false			9043
+19	absolute_control	0.2556760503293448	false	false	false			7381
+20	sqrt_hole	0.21541983254442904	true	false	true	0.21541983261704445	NaN	143323
+20	rational_pole	0.21541983254442904	true	false	true	0.21541983254442904	Infinity	250392
+20	positive_sqrt	0.21541983254442904	false	false	false			15323
+20	absolute_control	0.21541983254442904	false	false	false			8473
+21	sqrt_hole	0.5104193440312218	true	false	true	0.5104193440638483	NaN	263260
+21	rational_pole	0.5104193440312218	true	false	true	0.5104193440312218	Infinity	348577
+21	positive_sqrt	0.5104193440312218	false	false	false			12238
+21	absolute_control	0.5104193440312218	false	false	false			11417
+22	sqrt_hole	0.5367865835080637	true	false	true	0.5367865834850818	NaN	355798
+22	rational_pole	0.5367865835080637	true	false	true	0.5367865835080637	Infinity	246445
+22	positive_sqrt	0.5367865835080637	false	false	false			26349
+22	absolute_control	0.5367865835080637	false	false	false			6079
+23	sqrt_hole	0.8927074978765742	true	false	true	0.8927074978128076	NaN	99497
+23	rational_pole	0.8927074978765742	true	false	true	0.8927074978765742	Infinity	261117
+23	positive_sqrt	0.8927074978765742	false	false	false			15593
+23	absolute_control	0.8927074978765742	false	false	false			5218
+24	sqrt_hole	0.7869380602685287	true	false	true	0.7869380603078753	NaN	155922
+24	rational_pole	0.7869380602685287	true	false	true	0.7869380602685287	Infinity	216712
+24	positive_sqrt	0.7869380602685287	false	false	false			7992
+24	absolute_control	0.7869380602685287	false	false	false			48451
+25	sqrt_hole	0.5633067542001919	true	false	true	0.5633067542221397	NaN	380615
+25	rational_pole	0.5633067542001919	true	false	true	0.5633067542001919	Infinity	397640
+25	positive_sqrt	0.5633067542001919	false	false	false			7851
+25	absolute_control	0.5633067542001919	false	false	false			14281
+26	sqrt_hole	0.22382322380521905	true	false	true	0.22382322372868657	NaN	544848
+26	rational_pole	0.22382322380521905	true	false	true	0.22382322380521905	Infinity	246265
+26	positive_sqrt	0.22382322380521905	false	false	false			9905
+26	absolute_control	0.22382322380521905	false	false	false			13961
+27	sqrt_hole	0.22634525452092014	true	false	true	0.22634525457397103	NaN	531399
+27	rational_pole	0.22634525452092014	true	false	true	0.22634525452092014	Infinity	709463
+27	positive_sqrt	0.22634525452092014	false	false	false			11357
+27	absolute_control	0.22634525452092014	false	false	false			20240
+28	sqrt_hole	0.5901892908646733	true	false	true	0.5901892909314483	NaN	214358
+28	rational_pole	0.5901892908646733	true	false	true	0.5901892908646733	Infinity	275999
+28	positive_sqrt	0.5901892908646733	false	false	false			9274
+28	absolute_control	0.5901892908646733	false	false	false			7551
+29	sqrt_hole	0.17916830801916117	true	false	true	0.17916830792091787	NaN	183613
+29	rational_pole	0.17916830801916117	true	false	true	0.17916830801916117	Infinity	207718
+29	positive_sqrt	0.17916830801916117	false	false	false			7621
+29	absolute_control	0.17916830801916117	false	false	false			8463
+30	sqrt_hole	0.5074969976188657	true	false	true	0.5074969977140427	NaN	138596
+30	rational_pole	0.5074969976188657	true	false	true	0.5074969976188657	Infinity	400575
+30	positive_sqrt	0.5074969976188657	false	false	false			7181
+30	absolute_control	0.5074969976188657	false	false	false			6860
+31	sqrt_hole	0.3134570946541991	true	false	true	0.3134570945985615	NaN	181139
+31	rational_pole	0.3134570946541991	true	false	true	0.3134570946541991	Infinity	467784
+31	positive_sqrt	0.3134570946541991	false	false	false			35964
+31	absolute_control	0.3134570946541991	false	false	false			5708
+32	sqrt_hole	0.4619023417672874	true	false	true	0.46190234180539846	NaN	582044
+32	rational_pole	0.4619023417672874	true	false	true	0.4619023417672874	Infinity	215940
+32	positive_sqrt	0.4619023417672874	false	false	false			4657
+32	absolute_control	0.4619023417672874	false	false	false			4206
+33	sqrt_hole	0.6490531539462479	true	false	true	0.6490531539311633	NaN	141690
+33	rational_pole	0.6490531539462479	true	false	true	0.6490531539462479	Infinity	156722
+33	positive_sqrt	0.6490531539462479	false	false	false			4948
+33	absolute_control	0.6490531539462479	false	false	false			4657
+34	sqrt_hole	0.7264383920902113	true	false	true	0.7264383921865374	NaN	135221
+34	rational_pole	0.7264383920902113	true	false	true	0.7264383920902113	Infinity	196993
+34	positive_sqrt	0.7264383920902113	false	false	false			4787
+34	absolute_control	0.7264383920902113	false	false	false			4727
+35	sqrt_hole	0.31543056992649743	true	false	true	0.31543056992813945	NaN	122442
+35	rational_pole	0.31543056992649743	true	false	true	0.31543056992649743	Infinity	186016
+35	positive_sqrt	0.31543056992649743	false	false	false			12608
+35	absolute_control	0.31543056992649743	false	false	false			5829
+36	sqrt_hole	0.7387528386321603	true	false	true	0.7387528386898339	NaN	141660
+36	rational_pole	0.7387528386321603	true	false	true	0.7387528386321603	Infinity	2527070
+36	positive_sqrt	0.7387528386321603	false	false	false			7081
+36	absolute_control	0.7387528386321603	false	false	false			3956
+37	sqrt_hole	0.2644612546465984	true	false	true	0.26446125470101833	NaN	141790
+37	rational_pole	0.2644612546465984	true	false	true	0.2644612546465984	Infinity	155982
+37	positive_sqrt	0.2644612546465984	false	false	false			4737
+37	absolute_control	0.2644612546465984	false	false	false			4427
+38	sqrt_hole	0.45051320991607424	true	false	true	0.4505132099147886	NaN	271864
+38	rational_pole	0.45051320991607424	true	false	true	0.45051320991607424	Infinity	210893
+38	positive_sqrt	0.45051320991607424	false	false	false			64275
+38	absolute_control	0.45051320991607424	false	false	false			12499
+39	sqrt_hole	0.7528100270849823	true	false	true	0.7528100271010771	NaN	138055
+39	rational_pole	0.7528100270849823	true	false	true	0.7528100270849823	Infinity	171214
+39	positive_sqrt	0.7528100270849823	false	false	false			5468
+39	absolute_control	0.7528100270849823	false	false	false			5869
+40	sqrt_hole	0.4149125436186498	true	false	true	0.414912543608807	NaN	196171
+40	rational_pole	0.4149125436186498	true	false	true	0.4149125436186498	Infinity	139237
+40	positive_sqrt	0.4149125436186498	false	false	false			5278
+40	absolute_control	0.4149125436186498	false	false	false			3845
+41	sqrt_hole	0.5362538877902412	true	false	true	0.536253887694329	NaN	177884
+41	rational_pole	0.5362538877902412	true	false	true	0.5362538877902412	Infinity	153929
+41	positive_sqrt	0.5362538877902412	false	false	false			4757
+41	absolute_control	0.5362538877902412	false	false	false			66929
+42	sqrt_hole	0.6271233860821579	true	false	true	0.6271233861334622	NaN	183352
+42	rational_pole	0.6271233860821579	true	false	true	0.6271233860821579	Infinity	213798
+42	positive_sqrt	0.6271233860821579	false	false	false			5168
+42	absolute_control	0.6271233860821579	false	false	false			4496
+43	sqrt_hole	0.14722681320946826	true	false	true	0.14722681324929	NaN	114901
+43	rational_pole	0.14722681320946826	true	false	true	0.14722681320946826	Infinity	158896
+43	positive_sqrt	0.14722681320946826	false	false	false			4306
+43	absolute_control	0.14722681320946826	false	false	false			3625
+44	sqrt_hole	0.4360923460569053	true	false	true	0.4360923459753394	NaN	201519
+44	rational_pole	0.4360923460569053	true	false	true	0.4360923460569053	Infinity	294967
+44	positive_sqrt	0.4360923460569053	false	false	false			29364
+44	absolute_control	0.4360923460569053	false	false	false			3515
+45	sqrt_hole	0.16922888157690447	true	false	true	0.16922888159751892	NaN	158104
+45	rational_pole	0.16922888157690447	true	false	true	0.16922888157690447	Infinity	169862
+45	positive_sqrt	0.16922888157690447	false	false	false			11147
+45	absolute_control	0.16922888157690447	false	false	false			6549
+46	sqrt_hole	0.7742677156807195	true	false	true	0.7742677156347781	NaN	168410
+46	rational_pole	0.7742677156807195	true	false	true	0.7742677156807195	Infinity	158645
+46	positive_sqrt	0.7742677156807195	false	false	false			8002
+46	absolute_control	0.7742677156807195	false	false	false			8943
+47	sqrt_hole	0.2781862125871054	true	false	true	0.27818621252663434	NaN	135221
+47	rational_pole	0.2781862125871054	true	false	true	0.2781862125871054	Infinity	9647800
+47	positive_sqrt	0.2781862125871054	false	false	false			92698
+47	absolute_control	0.2781862125871054	false	false	false			69474
+48	sqrt_hole	0.7867439458303723	true	false	true	0.7867439459078014	NaN	298653
+48	rational_pole	0.7867439458303723	true	false	true	0.7867439458303723	Infinity	469106
+48	positive_sqrt	0.7867439458303723	false	false	false			5809
+48	absolute_control	0.7867439458303723	false	false	false			4337
+49	sqrt_hole	0.6046898039918924	true	false	true	0.6046898039057851	NaN	213587
+49	rational_pole	0.6046898039918924	true	false	true	0.6046898039918924	Infinity	260677
+49	positive_sqrt	0.6046898039918924	false	false	false			5959
+49	absolute_control	0.6046898039918924	false	false	false			4266
+50	sqrt_hole	0.877418083212245	true	false	true	0.8774180831387639	NaN	10064619
+50	rational_pole	0.877418083212245	true	false	true	0.877418083212245	Infinity	904693
+50	positive_sqrt	0.877418083212245	false	false	false			1897006
+50	absolute_control	0.877418083212245	false	false	false			667751
+51	sqrt_hole	0.7080558082920012	true	false	true	0.7080558082088828	NaN	345053
+51	rational_pole	0.7080558082920012	true	false	true	0.7080558082920012	Infinity	132266
+51	positive_sqrt	0.7080558082920012	false	false	false			5338
+51	absolute_control	0.7080558082920012	false	false	false			3526
+52	sqrt_hole	0.5341166329828902	true	false	true	0.5341166330035776	NaN	171134
+52	rational_pole	0.5341166329828902	true	false	true	0.5341166329828902	Infinity	354025
+52	positive_sqrt	0.5341166329828902	false	false	false			7952
+52	absolute_control	0.5341166329828902	false	false	false			3495
+53	sqrt_hole	0.38161942537805094	true	false	true	0.3816194253740832	NaN	244693
+53	rational_pole	0.38161942537805094	true	false	true	0.38161942537805094	Infinity	223592
+53	positive_sqrt	0.38161942537805094	false	false	false			5208
+53	absolute_control	0.38161942537805094	false	false	false			4306
+54	sqrt_hole	0.8667979671462577	true	false	true	0.8667979671154171	NaN	155621
+54	rational_pole	0.8667979671462577	true	false	true	0.8667979671462577	Infinity	162682
+54	positive_sqrt	0.8667979671462577	false	false	false			5859417
+54	absolute_control	0.8667979671462577	false	false	false			701661
+55	sqrt_hole	0.2793813744821093	true	false	true	0.27938137447927147	NaN	658207
+55	rational_pole	0.2793813744821093	true	false	true	0.2793813744821093	Infinity	313015
+55	positive_sqrt	0.2793813744821093	false	false	false			7501
+55	absolute_control	0.2793813744821093	false	false	false			4126
+56	sqrt_hole	0.7248964920863212	true	false	true	0.7248964920872822	NaN	183933
+56	rational_pole	0.7248964920863212	true	false	true	0.7248964920863212	Infinity	182531
+56	positive_sqrt	0.7248964920863212	false	false	false			7321
+56	absolute_control	0.7248964920863212	false	false	false			3796
+57	sqrt_hole	0.4303490253640422	true	false	true	0.4303490254096687	NaN	130043
+57	rational_pole	0.4303490253640422	true	false	true	0.4303490253640422	Infinity	266666
+57	positive_sqrt	0.4303490253640422	false	false	false			5578
+57	absolute_control	0.4303490253640422	false	false	false			4417
+58	sqrt_hole	0.7961814737975311	true	false	true	0.7961814738810062	NaN	250502
+58	rational_pole	0.7961814737975311	true	false	true	0.7961814737975311	Infinity	223011
+58	positive_sqrt	0.7961814737975311	false	false	false			6500
+58	absolute_control	0.7961814737975311	false	false	false			3325
+59	sqrt_hole	0.16443724803030568	true	false	true	0.16443724802229553	NaN	127529
+59	rational_pole	0.16443724803030568	true	false	true	0.16443724803030568	Infinity	229160
+59	positive_sqrt	0.16443724803030568	false	false	false			5578
+59	absolute_control	0.16443724803030568	false	false	false			61912
+60	sqrt_hole	0.7871870765554715	true	false	true	0.787187076639384	NaN	209991
+60	rational_pole	0.7871870765554715	true	false	true	0.7871870765554715	Infinity	225585
+60	positive_sqrt	0.7871870765554715	false	false	false			5678
+60	absolute_control	0.7871870765554715	false	false	false			6390
+61	sqrt_hole	0.3008965413604603	true	false	true	0.30089654144831	NaN	121170
+61	rational_pole	0.3008965413604603	true	false	true	0.3008965413604603	Infinity	164444
+61	positive_sqrt	0.3008965413604603	false	false	false			4266
+61	absolute_control	0.3008965413604603	false	false	false			5257
+62	sqrt_hole	0.31386244300267807	true	false	true	0.3138624429702759	NaN	127840
+62	rational_pole	0.31386244300267807	true	false	true	0.31386244300267807	Infinity	126728
+62	positive_sqrt	0.31386244300267807	false	false	false			5348
+62	absolute_control	0.31386244300267807	false	false	false			4076
+63	sqrt_hole	0.5477000216155411	true	false	true	0.5477000216487795	NaN	120289
+63	rational_pole	0.5477000216155411	true	false	true	0.5477000216155411	Infinity	184414
+63	positive_sqrt	0.5477000216155411	false	false	false			45718
+63	absolute_control	0.5477000216155411	false	false	false			5929
