@@ -17,6 +17,17 @@ Bei wiederaufgenommenen Strategien bleiben frühere Befunde über ihre
 Versuchslinks auffindbar. Die [Pflegeanleitung](../documentation-conventions.md#codeverweise-im-strategien-index)
 erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
+## Rekursive Formelentwicklung mit gemeinsamer Parameteranpassung
+
+- **Hypothese.** Wiederholte Änderungen beliebiger Teilbäume können Strukturen erreichen, die bei einmaligen Antwortschablonen fehlen, wenn innere Parameter und äußere affine Koeffizienten gemeinsam aus Anpassungsdaten geschätzt werden.
+- **Umsetzungsstand.** `withRecursiveFormulaSearch` aktiviert begrenzte Mutation, Beschneidung und Rekombination portabler Formelbäume. Eigene Anbieter erhalten über denselben öffentlichen SDK-Pfad ausschließlich unveränderliche Anpassungsdaten und ein explizites Budget. Ein gemeinsamer Anpasser und die bisherigen beiden Holdouts prüfen die Kandidaten. Bestehende Profile und Konstruktoren bleiben erhalten.
+- **Befund.** Die lokale Maven-Qualifikation besteht 35 Tests einschließlich dreier Review-Regressionen, zweier SDK-Tests und des [vorab festgelegten gepaarten Vergleichs](recursive-formula-search/README.md). Bei gleichen Kandidaten- und Auswertungsobergrenzen fällt die vollständige Wiedergewinnung gegenüber einmaligen Wurzelerweiterungen von 6/12 auf 3/12 Signalziehungen; die Kandidatenabdeckung fällt ebenso. Alle drei Ziehungen einer weiteren verschachtelten Familie erhalten kleinere Fehler, erreichen aber den strengen Grenzwert nicht. Affine Kontrollen bleiben bei 3/3, unabhängiges Rauschen bei 0/3. Die rekursive Suche verbraucht 351,96 statt 313,96 Millionen Baumauswertungen. Alle 36 Einzelzeilen bleiben nach der Aufteilung in Hilfsmethoden außerhalb der Wandzeit exakt reproduzierbar.
+- **Folgerung.** Die Erweiterung bleibt ausdrücklich optional. Der negative Primärbefund begründet keinen Standardwechsel. Weitere Suchsteuerung benötigt neue unabhängige Aufgaben; eine externe Wettbewerbsrangfolge wird nicht behauptet.
+
+- [`RecursiveFormulaSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecursiveFormulaSearch.java#L21) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RecursiveFormulaSearch.java | public final class RecursiveFormulaSearch implements EquationCandidateProvider { -->
+- [`ScientificFormulaFit.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormulaFit.java#L19) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormulaFit.java | public final class ScientificFormulaFit { -->
+- [`EquationCandidatePipelineTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/EquationCandidatePipelineTest.java#L18) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/EquationCandidatePipelineTest.java | class EquationCandidatePipelineTest { -->
+
 ## Regularisierte Gleichungen für kleine Stichproben
 
 - **Hypothese.** Eine schwache Dämpfung linearer Terme und eine stärkere Dämpfung von Produkten und Quadraten können bei kleinen Stichproben besser vorhersagen als die bisherige stabile Auswahl.
@@ -2129,7 +2140,7 @@ Der [Replay-Vergleich](franel-binomial-powers.md#aufwand-der-zertifikatsprüfung
 - **Gemessene Auswertung.** Bei Breite 1.024 berechnet der bereits bewiesene Operator den vollständigen Zählwert mit acht Zeilen in 49,813 ms und mit neun Zeilen in 175,365 ms. Die direkte modulare Zählung mit Rekonstruktion derselben Ganzzahlen braucht 2.410,826 bzw. 3.935,344 ms. Bei neun Zeilen und Breite 32 gewinnt die direkte Rechnung. Alle Werte sind Mediane der CPU-Zeit einschließlich der jeweiligen Vorbereitung. [Versuchsaufbau und alle acht Fälle](../forschungsnotizen/verschobene-streifen/README.md)
 
 - [`IntegerPartitions.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/combinatorics/IntegerPartitions.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/combinatorics/IntegerPartitions.java | public static BigInteger countIntoOddParts(int total) { -->
-- [`RegelsucheDiscovery.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java#L66) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java | public static BigInteger minimumShiftedStripWidthRecurrenceOrder(int rows) { -->
+- [`RegelsucheDiscovery.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java#L68) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java | public static BigInteger minimumShiftedStripWidthRecurrenceOrder(int rows) { -->
 
 ## Folgen und Formelfamilien mit OEIS und DLMF vergleichen
 
