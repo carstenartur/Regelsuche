@@ -459,7 +459,7 @@ final class PowerProductSearch {
 <span class="fc bfc" id="L459" title="All 2 branches covered.">        for (PoweredFactor factor : factors) {</span>
 <span class="fc" id="L460">            double base = factor.base.value.applyAsDouble(row);</span>
 <span class="fc" id="L461">            double p = factor.exponent;</span>
-<span class="pc bpc" id="L462" title="1 of 10 branches missed.">            if (!Double.isFinite(base) || base == 0 &amp;&amp; p &lt; 0 || base &lt; 0 &amp;&amp; factor.parity &lt; 0) {</span>
+<span class="fc bfc" id="L462" title="All 10 branches covered.">            if (!Double.isFinite(base) || base == 0 &amp;&amp; p &lt; 0 || base &lt; 0 &amp;&amp; factor.parity &lt; 0) {</span>
 <span class="fc" id="L463">                return Double.NaN;</span>
             }
 <span class="fc bfc" id="L465" title="All 4 branches covered.">            if (base &lt; 0 &amp;&amp; factor.parity == 1) {</span>

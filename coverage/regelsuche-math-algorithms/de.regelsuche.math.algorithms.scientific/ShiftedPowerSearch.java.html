@@ -60,7 +60,7 @@ final class ShiftedPowerSearch {
 <span class="fc" id="L60">                response[count] = Math.log(Math.abs(y[row]));</span>
 <span class="fc" id="L61">                count++;</span>
             }
-<span class="pc bpc" id="L63" title="1 of 2 branches missed.">            if (count &lt; Math.max(8, nuisance.length + 4)) return null;</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">            if (count &lt; Math.max(8, nuisance.length + 4)) return null;</span>
 <span class="fc" id="L64">            response = Arrays.copyOf(response, count);</span>
 <span class="fc" id="L65">            subtractMean(response);</span>
 <span class="fc bfc" id="L66" title="All 2 branches covered.">            for (int j = 0; j &lt; nuisance.length; j++) {</span>

@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>StableFormulaCandidates.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">StableFormulaCandidates.java</span></div><h1>StableFormulaCandidates.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.ast.Expr;
+import de.regelsuche.ast.FunctionExpr;
+import de.regelsuche.ast.VariableExpr;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+
+/** Additional real-domain-equivalent hypotheses that avoid an unnecessary exponential or square.
+ * These are new fits, not binary64 identities: their rounding and finite range can differ from
+ * the original predictor. Only the fitting observations participate here; both validation folds
+ * must still judge the returned models. */
+final class StableFormulaCandidates {
+    private static final int MAX_PROPOSALS = 64;
+    private static final int ROUNDING_ULPS = 64;
+    private static final double MAX_RELATIVE_ROUNDING = 1e-12;
+
+    private StableFormulaCandidates() {}
+
+    /** Returns additional hypotheses, retaining the caller's original models and their order. */
+    static List&lt;EquationModel&gt; fit(List&lt;EquationModel&gt; candidates, double[][] fitX, double[] fitY) {
+<span class="pc bpc" id="L23" title="1 of 2 branches missed.">        if (fitX.length != fitY.length) throw new IllegalArgumentException(&quot;expected paired fitting observations&quot;);</span>
+<span class="pc bpc" id="L24" title="1 of 4 branches missed.">        if (fitX.length == 0 || fitX[0] == null) return List.of();</span>
+<span class="fc" id="L25">        int width = fitX[0].length;</span>
+<span class="fc bfc" id="L26" title="All 2 branches covered.">        for (int i = 0; i &lt; fitX.length; i++) {</span>
+<span class="pc bpc" id="L27" title="2 of 6 branches missed.">            if (fitX[i] == null || fitX[i].length != width || !Double.isFinite(fitY[i])) return List.of();</span>
+<span class="fc bfc" id="L28" title="All 4 branches covered.">            for (double value : fitX[i]) if (!Double.isFinite(value)) return List.of();</span>
+        }
+<span class="fc" id="L30">        var known = new HashSet&lt;Expr&gt;();</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">        for (var candidate : candidates) {</span>
+<span class="fc" id="L32">            var formula = candidate.formula().orElse(null);</span>
+            // FunctionExpr hashing is recursive. Reject oversized sources using their cached
+            // bounds before hashing or traversing a tree that cannot equal an admissible output.
+<span class="fc bfc" id="L35" title="All 2 branches covered.">            if (portable(formula)) known.add(formula.tree());</span>
+<span class="fc" id="L36">        }</span>
+<span class="fc" id="L37">        var proposals = new ArrayList&lt;EquationModel&gt;();</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        for (var raw : candidates) {</span>
+<span class="fc" id="L39">            var revised = variant(raw);</span>
+<span class="fc bfc" id="L40" title="All 4 branches covered.">            if (revised == null || known.contains(revised.formula().orElseThrow().tree())) continue;</span>
+<span class="fc bfc" id="L41" title="All 2 branches covered.">            if (compatible(raw, revised, fitX, fitY)) {</span>
+<span class="fc" id="L42">                known.add(revised.formula().orElseThrow().tree());</span>
+<span class="fc" id="L43">                proposals.add(revised);</span>
+<span class="pc bpc" id="L44" title="1 of 2 branches missed.">                if (proposals.size() == MAX_PROPOSALS) break;</span>
+            }
+<span class="fc" id="L46">        }</span>
+<span class="fc" id="L47">        return List.copyOf(proposals);</span>
+    }
+
+    /** Structural proposal only. No fitted labels, source names or expression strings are inspected. */
+    static EquationModel variant(EquationModel raw) {
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        if (raw.signalComponent().isPresent()) return null;</span>
+<span class="fc" id="L53">        var source = raw.formula().orElse(null);</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        if (!portable(source)) return null;</span>
+<span class="fc" id="L55">        var revised = rebuild(source.tree(), false);</span>
+<span class="fc bfc" id="L56" title="All 6 branches covered.">        if (!portable(revised) || !propagatesInvalidValues(revised.tree()) || source.tree().equals(revised.tree())) return null;</span>
+<span class="fc" id="L57">        return new EquationModel(&quot;stable_&quot; + raw.family(), revised.expression(), revised.operationCount() + 1,</span>
+<span class="fc" id="L58">                raw.fittedParameterCount(), revised);</span>
+    }
+
+    private static boolean portable(ScientificFormula formula) {
+<span class="pc bpc" id="L62" title="1 of 6 branches missed.">        if (formula == null || formula.depth() &gt; 64 || formula.operationCount() &gt;= 1024</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">                || formula.portableTree().isEmpty()) return false;</span>
+        try {
+            // Use the actual archive contract, including all leaves, axis names and literal bits.
+<span class="fc" id="L66">            ScientificFormula.fromPortableTree(formula.tree(), 8);</span>
+<span class="fc" id="L67">            return true;</span>
+<span class="fc" id="L68">        } catch (IllegalArgumentException outsideArchiveContract) {</span>
+<span class="fc" id="L69">            return false;</span>
+        }
+    }
+
+    /** Every undefined partial operation must remain nonfinite through the complete predictor.
+     * This conservative language excludes saturation, reciprocals of composite expressions and
+     * general powers, even outside the rewritten branch. Otherwise a repaired finite numerator
+     * divided by an unrelated infinite 1/y could return zero at the genuine pole y=0. */
+    private static boolean propagatesInvalidValues(Expr node) {
+<span class="fc bfc" id="L78" title="All 2 branches covered.">        if (node instanceof VariableExpr) return true; // input rows are finite</span>
+<span class="fc" id="L79">        var function = (FunctionExpr) node;</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">        if (ScientificFormula.isLiteral(function)) return Double.isFinite(ScientificFormula.literalValue(function));</span>
+<span class="fc" id="L81">        var op = ScientificFormula.operation(function);</span>
+<span class="fc bfc" id="L82" title="All 4 branches covered.">        if (op == ScientificFormula.Op.EXP || op == ScientificFormula.Op.TANH) return false;</span>
+<span class="fc bfc" id="L83" title="All 4 branches covered.">        if (op == ScientificFormula.Op.DIVIDE &amp;&amp; !finiteDivisor(function.arguments().get(1))) return false;</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">        if (op == ScientificFormula.Op.POWER) {</span>
+<span class="fc" id="L85">            var exponent = function.arguments().get(1);</span>
+<span class="pc bpc" id="L86" title="1 of 4 branches missed.">            if (!(exponent instanceof FunctionExpr literal) || !ScientificFormula.isLiteral(literal)</span>
+<span class="pc bpc" id="L87" title="1 of 2 branches missed.">                    || !Double.isFinite(ScientificFormula.literalValue(literal))</span>
+<span class="pc bpc" id="L88" title="1 of 2 branches missed.">                    || ScientificFormula.literalValue(literal) &lt;= 0) return false;</span>
+        }
+<span class="fc bfc" id="L90" title="All 4 branches covered.">        for (var child : function.arguments()) if (!propagatesInvalidValues(child)) return false;</span>
+<span class="fc" id="L91">        return true;</span>
+    }
+
+    private static boolean finiteDivisor(Expr node) {
+<span class="fc bfc" id="L95" title="All 2 branches covered.">        if (node instanceof VariableExpr) return true;</span>
+<span class="fc" id="L96">        var function = (FunctionExpr) node;</span>
+<span class="pc bpc" id="L97" title="1 of 2 branches missed.">        if (ScientificFormula.isLiteral(function)) return Double.isFinite(ScientificFormula.literalValue(function));</span>
+<span class="fc bfc" id="L98" title="All 2 branches covered.">        return switch (ScientificFormula.operation(function)) {</span>
+<span class="fc" id="L99">            case ABS, SIN, COS -&gt; finiteDivisor(function.argument());</span>
+<span class="fc" id="L100">            default -&gt; false;</span>
+        };
+    }
+
+    private static ScientificFormula rebuild(Expr node, boolean preserve) {
+<span class="fc bfc" id="L105" title="All 2 branches covered.">        if (node instanceof VariableExpr variable) {</span>
+<span class="fc" id="L106">            return ScientificFormula.input(Integer.parseInt(variable.name().substring(1)));</span>
+        }
+<span class="fc" id="L108">        var function = (FunctionExpr) node;</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">        if (ScientificFormula.isLiteral(function)) return ScientificFormula.literal(ScientificFormula.literalValue(function));</span>
+<span class="fc" id="L110">        var op = ScientificFormula.operation(function);</span>
+<span class="fc bfc" id="L111" title="All 2 branches covered.">        if (!preserve) {</span>
+            // A rounded reassociation can change the sign of a finite value, before any NaN
+            // is produced. Try only the local proven identity on the original operand. A
+            // generic root or logarithm must not receive a recursively rewritten argument.
+<span class="fc bfc" id="L115" title="All 2 branches covered.">            if (op == ScientificFormula.Op.LOG) return logarithm(unchanged(function.argument()));</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">            if (op == ScientificFormula.Op.SQRT) return squareRoot(unchanged(function.argument()));</span>
+        }
+<span class="fc bfc" id="L118" title="All 2 branches covered.">        if (function.arguments().size() == 2) {</span>
+<span class="fc" id="L119">            var rightTree = function.arguments().get(1);</span>
+            // Denominator zeros and the domains of noninteger powers must use their original
+            // numerical operands. Positive integer powers are defined for every finite base.
+<span class="fc bfc" id="L122" title="All 4 branches covered.">            boolean preserveBase = op == ScientificFormula.Op.POWER &amp;&amp; !positiveInteger(rightTree);</span>
+<span class="fc bfc" id="L123" title="All 4 branches covered.">            var left = rebuild(function.argument(), preserve || preserveBase);</span>
+<span class="fc bfc" id="L124" title="All 6 branches covered.">            var right = rebuild(rightTree, preserve || op == ScientificFormula.Op.POWER || op == ScientificFormula.Op.DIVIDE);</span>
+<span class="fc" id="L125">            return left.binary(op, right);</span>
+        }
+<span class="fc" id="L127">        return rebuild(function.argument(), preserve).unary(op);</span>
+    }
+
+    private static boolean positiveInteger(Expr node) {
+<span class="pc bpc" id="L131" title="1 of 4 branches missed.">        if (!(node instanceof FunctionExpr function) || !ScientificFormula.isLiteral(function)) return false;</span>
+<span class="fc" id="L132">        double value = ScientificFormula.literalValue(function);</span>
+<span class="pc bpc" id="L133" title="2 of 6 branches missed.">        return Double.isFinite(value) &amp;&amp; value &gt; 0 &amp;&amp; value == Math.rint(value);</span>
+    }
+
+    private static ScientificFormula logarithm(ScientificFormula value) {
+<span class="fc" id="L137">        var exponential = argument(value, ScientificFormula.Op.EXP);</span>
+<span class="fc" id="L138">        ScientificFormula reduced = null;</span>
+<span class="fc bfc" id="L139" title="All 2 branches covered.">        if (exponential != null) {</span>
+<span class="fc" id="L140">            reduced = exponential;</span>
+<span class="fc bfc" id="L141" title="All 2 branches covered.">        } else if (isOperation(value, ScientificFormula.Op.MULTIPLY)</span>
+<span class="fc bfc" id="L142" title="All 2 branches covered.">                || isOperation(value, ScientificFormula.Op.DIVIDE)) {</span>
+<span class="fc" id="L143">            var function = (FunctionExpr) value.tree();</span>
+<span class="fc" id="L144">            var left = unchanged(function.argument());</span>
+<span class="fc" id="L145">            var right = unchanged(function.arguments().get(1));</span>
+<span class="fc" id="L146">            var leftExp = argument(left, ScientificFormula.Op.EXP);</span>
+<span class="fc" id="L147">            var rightExp = argument(right, ScientificFormula.Op.EXP);</span>
+<span class="fc bfc" id="L148" title="All 2 branches covered.">            boolean product = ScientificFormula.operation(function) == ScientificFormula.Op.MULTIPLY;</span>
+            // exp(a) is positive on its real domain. Thus the remaining factor must still be positive;
+            // retaining its logarithm retains that condition, unlike splitting an arbitrary product.
+<span class="fc bfc" id="L151" title="All 2 branches covered.">            if (leftExp != null) {</span>
+<span class="fc bfc" id="L152" title="All 2 branches covered.">                var other = rightExp == null ? right.log() : rightExp;</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">                reduced = product ? leftExp.add(other) : leftExp.subtract(other);</span>
+<span class="fc bfc" id="L154" title="All 2 branches covered.">            } else if (rightExp != null) {</span>
+<span class="fc bfc" id="L155" title="All 2 branches covered.">                reduced = product ? left.log().add(rightExp) : left.log().subtract(rightExp);</span>
+            }
+        }
+        // Math.log(1) has positive zero, including when its exponential argument was negative zero.
+<span class="fc bfc" id="L159" title="All 2 branches covered.">        return reduced == null ? value.log() : reduced.add(ScientificFormula.literal(+0.0));</span>
+    }
+
+    private static ScientificFormula squareRoot(ScientificFormula value) {
+<span class="fc" id="L163">        var squared = squareBase(value);</span>
+<span class="fc bfc" id="L164" title="All 2 branches covered.">        if (squared != null) return squared.abs();</span>
+<span class="fc bfc" id="L165" title="All 2 branches covered.">        if (isOperation(value, ScientificFormula.Op.DIVIDE)) {</span>
+<span class="fc" id="L166">            var function = (FunctionExpr) value.tree();</span>
+<span class="fc" id="L167">            var denominator = squareBase(unchanged(function.arguments().get(1)));</span>
+<span class="pc bpc" id="L168" title="1 of 2 branches missed.">            if (denominator != null) {</span>
+                // The denominator remains present and absolute: zero is still a pole and its sign
+                // cannot silently change the nonnegative square root into a signed quotient.
+<span class="fc" id="L171">                return squareRoot(unchanged(function.argument())).divide(denominator.abs());</span>
+            }
+        }
+<span class="fc" id="L174">        return value.sqrt();</span>
+    }
+
+    private static ScientificFormula squareBase(ScientificFormula value) {
+<span class="pc bpc" id="L178" title="2 of 4 branches missed.">        if (!(value.tree() instanceof FunctionExpr function) || ScientificFormula.isLiteral(function)) return null;</span>
+<span class="fc" id="L179">        var op = ScientificFormula.operation(function);</span>
+<span class="fc bfc" id="L180" title="All 4 branches covered.">        if (op == ScientificFormula.Op.MULTIPLY &amp;&amp; function.argument().equals(function.arguments().get(1))) {</span>
+<span class="fc" id="L181">            return unchanged(function.argument());</span>
+        }
+<span class="pc bpc" id="L183" title="1 of 4 branches missed.">        if (op == ScientificFormula.Op.POWER &amp;&amp; function.arguments().get(1) instanceof FunctionExpr power</span>
+<span class="pc bpc" id="L184" title="1 of 4 branches missed.">                &amp;&amp; ScientificFormula.isLiteral(power) &amp;&amp; ScientificFormula.literalValue(power) == 2.0) {</span>
+<span class="fc" id="L185">            return unchanged(function.argument());</span>
+        }
+<span class="fc" id="L187">        return null;</span>
+    }
+
+    private static ScientificFormula argument(ScientificFormula value, ScientificFormula.Op op) {
+<span class="fc bfc" id="L191" title="All 2 branches covered.">        return isOperation(value, op) ? unchanged(((FunctionExpr) value.tree()).argument()) : null;</span>
+    }
+
+    private static boolean isOperation(ScientificFormula value, ScientificFormula.Op op) {
+<span class="fc bfc" id="L195" title="All 4 branches covered.">        return value.tree() instanceof FunctionExpr function &amp;&amp; !ScientificFormula.isLiteral(function)</span>
+<span class="fc bfc" id="L196" title="All 2 branches covered.">                &amp;&amp; ScientificFormula.operation(function) == op;</span>
+    }
+
+<span class="fc" id="L199">    private static ScientificFormula unchanged(Expr tree) { return rebuild(tree, true); }</span>
+
+    private static boolean compatible(EquationModel raw, EquationModel revised, double[][] x, double[] y) {
+<span class="fc bfc" id="L202" title="All 2 branches covered.">        for (int i = 0; i &lt; x.length; i++) {</span>
+            double before;
+            double after;
+            try {
+<span class="fc" id="L206">                before = Math.abs(raw.predict(x[i]) - y[i]);</span>
+<span class="fc" id="L207">                after = Math.abs(revised.predict(x[i]) - y[i]);</span>
+<span class="nc" id="L208">            } catch (ArrayIndexOutOfBoundsException missingAxis) {</span>
+<span class="nc" id="L209">                return false;</span>
+<span class="fc" id="L210">            }</span>
+<span class="fc bfc" id="L211" title="All 2 branches covered.">            if (!Double.isFinite(after)) return false;</span>
+<span class="fc" id="L212">            double allowance = Math.min(ROUNDING_ULPS * Math.ulp(y[i]), MAX_RELATIVE_ROUNDING * Math.abs(y[i]));</span>
+<span class="fc bfc" id="L213" title="All 2 branches covered.">            if (Double.isFinite(before)) {</span>
+                // A large prediction must not conceal cancellation at a small or zero response.
+<span class="pc bpc" id="L215" title="1 of 4 branches missed.">                if (after &gt; before &amp;&amp; after - before &gt; allowance) return false;</span>
+<span class="fc bfc" id="L216" title="All 2 branches covered.">            } else if (after &gt; 1e-9 * Math.abs(y[i]) + allowance) {</span>
+                // Recovering an overflowing fit is allowed only when the observed response agrees.
+<span class="fc" id="L218">                return false;</span>
+            }
+        }
+<span class="fc" id="L221">        return true;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

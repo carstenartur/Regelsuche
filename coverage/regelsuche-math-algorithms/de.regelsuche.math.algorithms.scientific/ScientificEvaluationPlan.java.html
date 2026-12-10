@@ -133,14 +133,14 @@ public final class ScientificEvaluationPlan implements ToDoubleFunction&lt;doubl
 <span class="fc bfc" id="L133" title="All 4 branches covered.">        if (op == ScientificFormula.Op.MULTIPLY &amp;&amp; is(left, 1.0)) return right;</span>
 <span class="pc bpc" id="L134" title="2 of 6 branches missed.">        if ((op == ScientificFormula.Op.MULTIPLY || op == ScientificFormula.Op.DIVIDE) &amp;&amp; is(right, 1.0)) return left;</span>
 <span class="pc bpc" id="L135" title="3 of 4 branches missed.">        if (op == ScientificFormula.Op.SUBTRACT &amp;&amp; is(right, 0.0)) return left;</span>
-<span class="pc bpc" id="L136" title="3 of 4 branches missed.">        if (op == ScientificFormula.Op.ADD &amp;&amp; is(right, -0.0)) return left;</span>
-<span class="pc bpc" id="L137" title="3 of 4 branches missed.">        if (op == ScientificFormula.Op.ADD &amp;&amp; is(left, -0.0)) return right;</span>
+<span class="pc bpc" id="L136" title="1 of 4 branches missed.">        if (op == ScientificFormula.Op.ADD &amp;&amp; is(right, -0.0)) return left;</span>
+<span class="pc bpc" id="L137" title="1 of 4 branches missed.">        if (op == ScientificFormula.Op.ADD &amp;&amp; is(left, -0.0)) return right;</span>
 <span class="fc" id="L138">        return new FunctionExpr(function.name(), args);</span>
     }
 
     private static boolean is(Expr tree, double value) {
 <span class="fc bfc" id="L142" title="All 2 branches covered.">        return tree instanceof FunctionExpr function &amp;&amp; ScientificFormula.isLiteral(function)</span>
-<span class="pc bpc" id="L143" title="2 of 4 branches missed.">                &amp;&amp; Double.doubleToRawLongBits(ScientificFormula.literalValue(function)) == Double.doubleToRawLongBits(value);</span>
+<span class="fc bfc" id="L143" title="All 4 branches covered.">                &amp;&amp; Double.doubleToRawLongBits(ScientificFormula.literalValue(function)) == Double.doubleToRawLongBits(value);</span>
     }
 
     private static final class Backend implements ComputationBackend {

@@ -16,279 +16,311 @@ final class ProjectedCoordinateSearch {
     private static final int MAX_TERMS = 10;
     private static final double DEPENDENCE = 1e-9;
     private final String family;
+    private final SearchDiagnostics.Recorder trace;
+    private final boolean reportModels;
     private final double[][] x;
     private final double[] y;
-<span class="fc" id="L21">    private final List&lt;Term&gt; base = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L22">    private final List&lt;double[]&gt; directions = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L23">    private final Map&lt;String, EquationModel&gt; laws = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L23">    private final List&lt;Term&gt; base = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L24">    private final List&lt;double[]&gt; directions = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L25">    private final Map&lt;String, EquationModel&gt; laws = new LinkedHashMap&lt;&gt;();</span>
 
-<span class="fc" id="L25">    private record Term(ScientificFormula formula, double[] values, boolean denominator) {</span>
+<span class="fc" id="L27">    private record Term(ScientificFormula formula, double[] values, boolean denominator) {</span>
         Term timesResponse(double[] y) {
-<span class="fc" id="L27">            double[] product = new double[y.length];</span>
-<span class="fc bfc" id="L28" title="All 2 branches covered.">            for (int i = 0; i &lt; y.length; i++) product[i] = y[i] * values[i];</span>
-<span class="fc" id="L29">            return new Term(formula, product, true);</span>
+<span class="fc" id="L29">            double[] product = new double[y.length];</span>
+<span class="fc bfc" id="L30" title="All 2 branches covered.">            for (int i = 0; i &lt; y.length; i++) product[i] = y[i] * values[i];</span>
+<span class="fc" id="L31">            return new Term(formula, product, true);</span>
         }
     }
 
-<span class="fc" id="L33">    private record Residual(Term term, double[] direction, double correlation) {}</span>
+<span class="fc" id="L35">    private record Residual(Term term, double[] direction, double correlation) {}</span>
 
-<span class="fc" id="L35">    private ProjectedCoordinateSearch(double[][] x, double[] y, String family) {</span>
-<span class="fc" id="L36">        this.family = family;</span>
-<span class="fc" id="L37">        this.x = x;</span>
-<span class="fc" id="L38">        this.y = y;</span>
-<span class="fc" id="L39">    }</span>
+    private ProjectedCoordinateSearch(double[][] x, double[] y, String family,
+<span class="fc" id="L38">            SearchDiagnostics.Recorder trace, boolean reportModels) {</span>
+<span class="fc" id="L39">        this.family = family;</span>
+<span class="fc" id="L40">        this.trace = trace;</span>
+<span class="fc" id="L41">        this.reportModels = reportModels;</span>
+<span class="fc" id="L42">        this.x = x;</span>
+<span class="fc" id="L43">        this.y = y;</span>
+<span class="fc" id="L44">    }</span>
 
     static List&lt;EquationModel&gt; fit(double[][] x, double[] y) {
-<span class="fc bfc" id="L42" title="All 6 branches covered.">        if (x.length &lt; 36 || x[0].length &gt; 8 || magnitude(y) == 0) return List.of();</span>
-<span class="fc" id="L43">        var search = new ProjectedCoordinateSearch(x, y, &quot;projected_coordinate&quot;);</span>
-<span class="fc" id="L44">        search.search();</span>
-<span class="fc" id="L45">        return List.copyOf(search.laws.values());</span>
+<span class="fc" id="L47">        return fit(x, y, new SearchDiagnostics(false).stage(&quot;projected_coordinate&quot;, 0));</span>
+    }
+
+    static List&lt;EquationModel&gt; fit(double[][] x, double[] y, SearchDiagnostics.Recorder trace) {
+<span class="fc bfc" id="L51" title="All 6 branches covered.">        if (x.length &lt; 36 || x[0].length &gt; 8 || magnitude(y) == 0) return List.of();</span>
+<span class="fc" id="L52">        var search = new ProjectedCoordinateSearch(x, y, &quot;projected_coordinate&quot;, trace, true);</span>
+<span class="fc" id="L53">        search.search();</span>
+<span class="fc" id="L54">        return List.copyOf(search.laws.values());</span>
     }
 
     /** Refit a screened support with unit denominator intercept on the entire fitting fold. */
     static EquationModel fitShared(double[][] x, double[] y, List&lt;ScientificFormula&gt; plain,
                                    List&lt;ScientificFormula&gt; denominator) {
-<span class="fc" id="L51">        var search = new ProjectedCoordinateSearch(x, y, &quot;shared_coordinate&quot;);</span>
-<span class="fc" id="L52">        search.add(literal(1));</span>
+<span class="nc" id="L60">        return fitShared(x, y, plain, denominator, new SearchDiagnostics(false).stage(&quot;shared_coordinate&quot;, 0));</span>
+    }
+
+    static EquationModel fitShared(double[][] x, double[] y, List&lt;ScientificFormula&gt; plain,
+            List&lt;ScientificFormula&gt; denominator, SearchDiagnostics.Recorder trace) {
+<span class="fc" id="L65">        var search = new ProjectedCoordinateSearch(x, y, &quot;shared_coordinate&quot;, trace, false);</span>
+<span class="fc" id="L66">        search.add(literal(1));</span>
         // The probe already established independence. Keep both extras even when
         // the general dictionary's n/3 admission limit would discard the last one.
-<span class="fc bfc" id="L55" title="All 2 branches covered.">        for (var term : plain) {</span>
-<span class="fc" id="L56">            var values = CoordinateDictionary.values(term, x);</span>
-<span class="pc bpc" id="L57" title="1 of 2 branches missed.">            if (values == null) return null;</span>
-<span class="fc" id="L58">            search.base.add(new Term(term, values, false));</span>
-<span class="fc" id="L59">        }</span>
-<span class="fc bfc" id="L60" title="All 2 branches covered.">        for (var term : denominator) {</span>
-<span class="fc" id="L61">            var values = CoordinateDictionary.values(term, x);</span>
-<span class="pc bpc" id="L62" title="1 of 2 branches missed.">            if (values == null) return null;</span>
-<span class="fc" id="L63">            var product = new Term(term, values, false).timesResponse(y);</span>
-<span class="pc bpc" id="L64" title="1 of 2 branches missed.">            if (!Double.isFinite(magnitude(product.values()))) return null;</span>
-<span class="fc" id="L65">            search.base.add(product);</span>
-<span class="fc" id="L66">        }</span>
-<span class="fc" id="L67">        var target = search.base.getFirst().timesResponse(y);</span>
-<span class="fc bfc" id="L68" title="All 2 branches covered.">        if (!search.refit(target, search.base)) return null;</span>
-<span class="fc" id="L69">        return search.laws.values().iterator().next();</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">        for (var term : plain) {</span>
+<span class="fc" id="L70">            var values = CoordinateDictionary.values(term, x);</span>
+<span class="pc bpc" id="L71" title="1 of 2 branches missed.">            if (values == null) { trace.fitRejected(); return null; }</span>
+<span class="fc" id="L72">            search.base.add(new Term(term, values, false));</span>
+<span class="fc" id="L73">        }</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">        for (var term : denominator) {</span>
+<span class="fc" id="L75">            var values = CoordinateDictionary.values(term, x);</span>
+<span class="pc bpc" id="L76" title="1 of 2 branches missed.">            if (values == null) { trace.fitRejected(); return null; }</span>
+<span class="fc" id="L77">            var product = new Term(term, values, false).timesResponse(y);</span>
+<span class="pc bpc" id="L78" title="1 of 2 branches missed.">            if (!Double.isFinite(magnitude(product.values()))) { trace.fitRejected(); return null; }</span>
+<span class="fc" id="L79">            search.base.add(product);</span>
+<span class="fc" id="L80">        }</span>
+<span class="fc" id="L81">        var target = search.base.getFirst().timesResponse(y);</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">        if (!search.refit(target, search.base)) return null;</span>
+<span class="fc" id="L83">        return search.laws.values().iterator().next();</span>
     }
 
     /** Screen a sparse inner sum against one shared factor, reusing the rank-revealing fit. */
     static List&lt;EquationModel&gt; fitInnerFactors(double[][] x, double[] y, List&lt;ScientificFormula&gt; factors) {
-<span class="fc" id="L74">        var search = new ProjectedCoordinateSearch(x, y, &quot;inner_factor&quot;);</span>
-<span class="fc" id="L75">        search.add(literal(1));</span>
+<span class="nc" id="L88">        return fitInnerFactors(x, y, factors, new SearchDiagnostics(false).stage(&quot;inner_factor&quot;, 0));</span>
+    }
+
+    static List&lt;EquationModel&gt; fitInnerFactors(double[][] x, double[] y, List&lt;ScientificFormula&gt; factors,
+            SearchDiagnostics.Recorder trace) {
+<span class="fc" id="L93">        var search = new ProjectedCoordinateSearch(x, y, &quot;inner_factor&quot;, trace, false);</span>
+<span class="fc" id="L94">        search.add(literal(1));</span>
         // Reserve half the independent columns for the products. Interleave transforms across inputs.
-<span class="fc" id="L77">        var axes = new ScientificFormula[x[0].length];</span>
-<span class="fc" id="L78">        Arrays.setAll(axes, ScientificFormula::input);</span>
-<span class="fc bfc" id="L79" title="All 2 branches covered.">        for (var v : axes) search.add(v);</span>
-<span class="fc" id="L80">        var transforms = List.&lt;UnaryOperator&lt;ScientificFormula&gt;&gt;of(ScientificFormula::sqrt,</span>
+<span class="fc" id="L96">        var axes = new ScientificFormula[x[0].length];</span>
+<span class="fc" id="L97">        Arrays.setAll(axes, ScientificFormula::input);</span>
+<span class="fc bfc" id="L98" title="All 2 branches covered.">        for (var v : axes) search.add(v);</span>
+<span class="fc" id="L99">        var transforms = List.&lt;UnaryOperator&lt;ScientificFormula&gt;&gt;of(ScientificFormula::sqrt,</span>
                 ScientificFormula::log, ScientificFormula::sin, ScientificFormula::cos,
-<span class="fc" id="L82">                ScientificFormula::exp, v -&gt; literal(1).divide(v));</span>
-<span class="fc bfc" id="L83" title="All 2 branches covered.">        for (var transform : transforms) {</span>
-<span class="fc bfc" id="L84" title="All 4 branches covered.">            for (var v : axes) if (search.base.size() &lt; x.length / 6) search.add(transform.apply(v));</span>
-<span class="fc" id="L85">        }</span>
-<span class="fc" id="L86">        var target = search.base.getFirst().timesResponse(y);</span>
-<span class="fc bfc" id="L87" title="All 2 branches covered.">        if (!search.explained(target)) search.factorSums(target, factors);</span>
-<span class="fc" id="L88">        return List.copyOf(search.laws.values());</span>
+<span class="fc" id="L101">                ScientificFormula::exp, v -&gt; literal(1).divide(v));</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">        for (var transform : transforms) {</span>
+<span class="fc bfc" id="L103" title="All 4 branches covered.">            for (var v : axes) if (search.base.size() &lt; x.length / 6) search.add(transform.apply(v));</span>
+<span class="fc" id="L104">        }</span>
+<span class="fc" id="L105">        var target = search.base.getFirst().timesResponse(y);</span>
+<span class="fc bfc" id="L106" title="All 2 branches covered.">        if (!search.explained(target)) search.factorSums(target, factors);</span>
+<span class="fc" id="L107">        return List.copyOf(search.laws.values());</span>
     }
 
     private void factorSums(Term target, List&lt;ScientificFormula&gt; factors) {
-<span class="fc" id="L92">        var background = List.copyOf(base);</span>
-<span class="fc bfc" id="L93" title="All 2 branches covered.">        for (var f : factors) {</span>
-<span class="fc" id="L94">            var values = CoordinateDictionary.values(f, x);</span>
-<span class="pc bpc" id="L95" title="1 of 2 branches missed.">            if (values == null) continue;</span>
+<span class="fc" id="L111">        var background = List.copyOf(base);</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">        for (var f : factors) {</span>
+<span class="fc" id="L113">            var values = CoordinateDictionary.values(f, x);</span>
+<span class="pc bpc" id="L114" title="1 of 2 branches missed.">            if (values == null) continue;</span>
             // A quotient y = N/f is linear in all numerator weights, even when N has many terms.
-<span class="fc" id="L97">            var numerator = new Term(f, values, false).timesResponse(y);</span>
-<span class="fc bfc" id="L98" title="All 2 branches covered.">            if (explained(numerator)) refit(numerator, background);</span>
+<span class="fc" id="L116">            var numerator = new Term(f, values, false).timesResponse(y);</span>
+<span class="fc bfc" id="L117" title="All 2 branches covered.">            if (explained(numerator)) refit(numerator, background);</span>
             // A product can coexist with an additive background. No division at f = 0.
-<span class="fc" id="L100">            add(f);</span>
-<span class="fc bfc" id="L101" title="All 2 branches covered.">            for (int i = 1; i &lt; background.size(); i++) add(f.multiply(background.get(i).formula));</span>
-<span class="fc bfc" id="L102" title="All 2 branches covered.">            if (explained(target)) refit(target, base);</span>
-<span class="fc" id="L103">            base.subList(background.size(), base.size()).clear();</span>
-<span class="fc" id="L104">            directions.subList(background.size(), directions.size()).clear();</span>
-<span class="pc bpc" id="L105" title="1 of 2 branches missed.">            if (laws.size() &gt;= 8) break;</span>
-<span class="fc" id="L106">        }</span>
-<span class="fc" id="L107">    }</span>
+<span class="fc" id="L119">            add(f);</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">            for (int i = 1; i &lt; background.size(); i++) add(f.multiply(background.get(i).formula));</span>
+<span class="fc bfc" id="L121" title="All 2 branches covered.">            if (explained(target)) refit(target, base);</span>
+<span class="fc" id="L122">            base.subList(background.size(), base.size()).clear();</span>
+<span class="fc" id="L123">            directions.subList(background.size(), directions.size()).clear();</span>
+<span class="pc bpc" id="L124" title="1 of 2 branches missed.">            if (laws.size() &gt;= 8) break;</span>
+<span class="fc" id="L125">        }</span>
+<span class="fc" id="L126">    }</span>
 
     private boolean explained(Term target) {
-<span class="fc" id="L110">        var direction = scaled(target.values);</span>
-<span class="pc bpc" id="L111" title="1 of 4 branches missed.">        return direction != null &amp;&amp; project(direction) &lt; DEPENDENCE;</span>
+<span class="fc" id="L129">        var direction = scaled(target.values);</span>
+<span class="pc bpc" id="L130" title="1 of 4 branches missed.">        return direction != null &amp;&amp; project(direction) &lt; DEPENDENCE;</span>
     }
 
     private void search() {
-<span class="fc" id="L115">        add(literal(1));</span>
-<span class="fc bfc" id="L116" title="All 2 branches covered.">        for (int i = 0; i &lt; x[0].length; i++) add(ScientificFormula.input(i));</span>
-<span class="fc bfc" id="L117" title="All 2 branches covered.">        for (int i = 0; i &lt; x[0].length; i++) {</span>
-<span class="fc" id="L118">            var v = ScientificFormula.input(i);</span>
-<span class="fc bfc" id="L119" title="All 2 branches covered.">            for (var f : List.of(v.sqrt(), v.log(), v.sin(), v.cos(), v.exp(), literal(1).divide(v),</span>
-<span class="fc" id="L120">                    v.multiply(v), literal(1).divide(v.sqrt()), v.multiply(v.sqrt()))) add(f);</span>
+<span class="fc" id="L134">        add(literal(1));</span>
+<span class="fc bfc" id="L135" title="All 2 branches covered.">        for (int i = 0; i &lt; x[0].length; i++) add(ScientificFormula.input(i));</span>
+<span class="fc bfc" id="L136" title="All 2 branches covered.">        for (int i = 0; i &lt; x[0].length; i++) {</span>
+<span class="fc" id="L137">            var v = ScientificFormula.input(i);</span>
+<span class="fc bfc" id="L138" title="All 2 branches covered.">            for (var f : List.of(v.sqrt(), v.log(), v.sin(), v.cos(), v.exp(), literal(1).divide(v),</span>
+<span class="fc" id="L139">                    v.multiply(v), literal(1).divide(v.sqrt()), v.multiply(v.sqrt()))) add(f);</span>
         }
-<span class="fc" id="L122">        var target = base.getFirst().timesResponse(y);</span>
-<span class="fc" id="L123">        refit(target, base);</span>
-<span class="fc" id="L124">        findInteractions(target);</span>
+<span class="fc" id="L141">        var target = base.getFirst().timesResponse(y);</span>
+<span class="fc" id="L142">        refit(target, base);</span>
+<span class="fc" id="L143">        findInteractions(target);</span>
 
         // A dependence among f and y*g gives N(x) = y D(x). Let each new denominator
         // term fix the scale in turn so that D need not have a nonzero constant.
-<span class="fc bfc" id="L128" title="All 2 branches covered.">        for (var term : List.copyOf(base)) {</span>
-<span class="pc bpc" id="L129" title="1 of 2 branches missed.">            if (base.size() &gt;= x.length / 2) break;</span>
-<span class="fc" id="L130">            var anchor = term.timesResponse(y);</span>
-<span class="fc" id="L131">            double[] values = scaled(anchor.values());</span>
-<span class="pc bpc" id="L132" title="1 of 2 branches missed.">            if (values == null) continue;</span>
-<span class="fc bfc" id="L133" title="All 2 branches covered.">            if (project(values) &lt; DEPENDENCE) {</span>
-<span class="fc" id="L134">                refit(anchor, base);</span>
+<span class="fc bfc" id="L147" title="All 2 branches covered.">        for (var term : List.copyOf(base)) {</span>
+<span class="pc bpc" id="L148" title="1 of 2 branches missed.">            if (base.size() &gt;= x.length / 2) break;</span>
+<span class="fc" id="L149">            var anchor = term.timesResponse(y);</span>
+<span class="fc" id="L150">            double[] values = scaled(anchor.values());</span>
+<span class="pc bpc" id="L151" title="1 of 2 branches missed.">            if (values == null) continue;</span>
+<span class="fc bfc" id="L152" title="All 2 branches covered.">            if (project(values) &lt; DEPENDENCE) {</span>
+<span class="fc" id="L153">                refit(anchor, base);</span>
             } else {
-<span class="fc" id="L136">                base.add(anchor);</span>
-<span class="fc" id="L137">                directions.add(values);</span>
+<span class="fc" id="L155">                base.add(anchor);</span>
+<span class="fc" id="L156">                directions.add(values);</span>
             }
-<span class="fc" id="L139">        }</span>
-<span class="fc" id="L140">    }</span>
+<span class="fc" id="L158">        }</span>
+<span class="fc" id="L159">    }</span>
 
     private void add(ScientificFormula formula) {
-<span class="pc bpc" id="L143" title="1 of 2 branches missed.">        if (base.size() &gt;= x.length / 3) return;</span>
-<span class="fc" id="L144">        var values = CoordinateDictionary.values(formula, x);</span>
-<span class="fc bfc" id="L145" title="All 2 branches covered.">        if (values == null) return;</span>
-<span class="fc" id="L146">        var direction = scaled(values);</span>
-<span class="fc bfc" id="L147" title="All 4 branches covered.">        if (direction == null || project(direction) &lt; DEPENDENCE) return;</span>
-<span class="fc" id="L148">        base.add(new Term(formula, values, false));</span>
-<span class="fc" id="L149">        directions.add(direction);</span>
-<span class="fc" id="L150">    }</span>
+<span class="pc bpc" id="L162" title="1 of 2 branches missed.">        if (base.size() &gt;= x.length / 3) return;</span>
+<span class="fc" id="L163">        trace.proposed();</span>
+<span class="fc" id="L164">        var values = CoordinateDictionary.values(formula, x);</span>
+<span class="fc bfc" id="L165" title="All 2 branches covered.">        if (values == null) { trace.nonfiniteRejected(); return; }</span>
+<span class="fc" id="L166">        var direction = scaled(values);</span>
+<span class="fc bfc" id="L167" title="All 4 branches covered.">        if (direction == null || project(direction) &lt; DEPENDENCE) { trace.screenRejected(); return; }</span>
+<span class="fc" id="L168">        base.add(new Term(formula, values, false));</span>
+<span class="fc" id="L169">        directions.add(direction);</span>
+<span class="fc" id="L170">    }</span>
 
     private void findInteractions(Term target) {
-<span class="fc" id="L153">        double[] remainder = scaled(y);</span>
-<span class="pc bpc" id="L154" title="2 of 4 branches missed.">        if (remainder == null || project(remainder) &lt; DEPENDENCE) return;</span>
-<span class="fc" id="L155">        var pool = new ArrayList&lt;Residual&gt;();</span>
+<span class="fc" id="L173">        double[] remainder = scaled(y);</span>
+<span class="pc bpc" id="L174" title="2 of 4 branches missed.">        if (remainder == null || project(remainder) &lt; DEPENDENCE) return;</span>
+<span class="fc" id="L175">        var pool = new ArrayList&lt;Residual&gt;();</span>
         // Products and ratios of two elementary transforms may involve the same axis.
-<span class="fc bfc" id="L157" title="All 4 branches covered.">        for (int j = 1; j &lt; base.size() &amp;&amp; pool.size() &lt; MAX_INTERACTIONS / 2; j++) {</span>
-<span class="fc" id="L158">            var b = base.get(j).formula();</span>
-<span class="fc bfc" id="L159" title="All 2 branches covered.">            for (int i = 1; i &lt;= j; i++) {</span>
-<span class="fc" id="L160">                var a = base.get(i).formula();</span>
-<span class="fc" id="L161">                offer(a.multiply(b), remainder, pool);</span>
-<span class="fc bfc" id="L162" title="All 2 branches covered.">                if (i != j) {</span>
-<span class="fc" id="L163">                    offer(a.divide(b), remainder, pool);</span>
-<span class="fc" id="L164">                    offer(b.divide(a), remainder, pool);</span>
+<span class="fc bfc" id="L177" title="All 4 branches covered.">        for (int j = 1; j &lt; base.size() &amp;&amp; pool.size() &lt; MAX_INTERACTIONS / 2; j++) {</span>
+<span class="fc" id="L178">            var b = base.get(j).formula();</span>
+<span class="fc bfc" id="L179" title="All 2 branches covered.">            for (int i = 1; i &lt;= j; i++) {</span>
+<span class="fc" id="L180">                var a = base.get(i).formula();</span>
+<span class="fc" id="L181">                offer(a.multiply(b), remainder, pool);</span>
+<span class="fc bfc" id="L182" title="All 2 branches covered.">                if (i != j) {</span>
+<span class="fc" id="L183">                    offer(a.divide(b), remainder, pool);</span>
+<span class="fc" id="L184">                    offer(b.divide(a), remainder, pool);</span>
                 }
             }
         }
-<span class="fc" id="L168">        var dictionary = new CoordinateDictionary(x, CoordinateDictionary.Mode.EXPANDED);</span>
-<span class="fc bfc" id="L169" title="All 2 branches covered.">        for (var column : dictionary.columns()) offer(column.formula(), remainder, pool);</span>
-<span class="fc" id="L170">        int attempts = 0;</span>
-<span class="fc bfc" id="L171" title="All 2 branches covered.">        for (var candidate : pool) {</span>
-<span class="pc bpc" id="L172" title="1 of 2 branches missed.">            if (Math.abs(candidate.correlation()) &lt; 1 - 1e-12) continue;</span>
-<span class="nc bnc" id="L173" title="All 2 branches missed.">            if (refit(target, plus(candidate))) return;</span>
-<span class="nc bnc" id="L174" title="All 2 branches missed.">            if (++attempts == 16) break;</span>
-<span class="nc" id="L175">        }</span>
-<span class="fc" id="L176">        attempts = 0;</span>
-<span class="fc bfc" id="L177" title="All 2 branches covered.">        for (int i = 0; i &lt; pool.size(); i++) {</span>
-<span class="fc" id="L178">            var a = pool.get(i);</span>
-<span class="fc bfc" id="L179" title="All 2 branches covered.">            for (int j = i + 1; j &lt; pool.size(); j++) {</span>
-<span class="fc" id="L180">                var b = pool.get(j);</span>
-<span class="fc" id="L181">                double correlation = dot(a.direction(), b.direction());</span>
-<span class="fc" id="L182">                double independent = 1 - correlation * correlation;</span>
-<span class="fc bfc" id="L183" title="All 2 branches covered.">                if (independent &lt;= 1e-12) continue;</span>
-<span class="fc" id="L184">                double partial = b.correlation() - correlation * a.correlation();</span>
-<span class="fc" id="L185">                double explained = a.correlation() * a.correlation() + partial * partial / independent;</span>
-<span class="pc bpc" id="L186" title="5 of 6 branches missed.">                if (explained &gt;= 1 - 1e-12 &amp;&amp; (refit(target, plus(a, b)) || ++attempts == 16)) return;</span>
+<span class="fc" id="L188">        var dictionary = new CoordinateDictionary(x, CoordinateDictionary.Mode.EXPANDED);</span>
+<span class="fc bfc" id="L189" title="All 2 branches covered.">        for (var column : dictionary.columns()) offer(column.formula(), remainder, pool);</span>
+<span class="fc" id="L190">        int attempts = 0;</span>
+<span class="fc bfc" id="L191" title="All 2 branches covered.">        for (var candidate : pool) {</span>
+<span class="pc bpc" id="L192" title="1 of 2 branches missed.">            if (Math.abs(candidate.correlation()) &lt; 1 - 1e-12) continue;</span>
+<span class="nc bnc" id="L193" title="All 2 branches missed.">            if (refit(target, plus(candidate))) return;</span>
+<span class="nc bnc" id="L194" title="All 2 branches missed.">            if (++attempts == 16) break;</span>
+<span class="nc" id="L195">        }</span>
+<span class="fc" id="L196">        attempts = 0;</span>
+<span class="fc bfc" id="L197" title="All 2 branches covered.">        for (int i = 0; i &lt; pool.size(); i++) {</span>
+<span class="fc" id="L198">            var a = pool.get(i);</span>
+<span class="fc bfc" id="L199" title="All 2 branches covered.">            for (int j = i + 1; j &lt; pool.size(); j++) {</span>
+<span class="fc" id="L200">                var b = pool.get(j);</span>
+<span class="fc" id="L201">                double correlation = dot(a.direction(), b.direction());</span>
+<span class="fc" id="L202">                double independent = 1 - correlation * correlation;</span>
+<span class="fc bfc" id="L203" title="All 2 branches covered.">                if (independent &lt;= 1e-12) continue;</span>
+<span class="fc" id="L204">                double partial = b.correlation() - correlation * a.correlation();</span>
+<span class="fc" id="L205">                double explained = a.correlation() * a.correlation() + partial * partial / independent;</span>
+<span class="pc bpc" id="L206" title="5 of 6 branches missed.">                if (explained &gt;= 1 - 1e-12 &amp;&amp; (refit(target, plus(a, b)) || ++attempts == 16)) return;</span>
             }
         }
-<span class="fc" id="L189">    }</span>
+<span class="fc" id="L209">    }</span>
 
     private List&lt;Term&gt; plus(Residual... extra) {
-<span class="nc" id="L192">        var terms = new ArrayList&lt;&gt;(base);</span>
-<span class="nc bnc" id="L193" title="All 2 branches missed.">        for (var item : extra) terms.add(item.term());</span>
-<span class="nc" id="L194">        return terms;</span>
+<span class="nc" id="L212">        var terms = new ArrayList&lt;&gt;(base);</span>
+<span class="nc bnc" id="L213" title="All 2 branches missed.">        for (var item : extra) terms.add(item.term());</span>
+<span class="nc" id="L214">        return terms;</span>
     }
 
     private void offer(ScientificFormula formula, double[] target, List&lt;Residual&gt; pool) {
-<span class="pc bpc" id="L198" title="1 of 2 branches missed.">        if (pool.size() &gt;= MAX_INTERACTIONS) return;</span>
-<span class="fc" id="L199">        var values = CoordinateDictionary.values(formula, x);</span>
-<span class="pc bpc" id="L200" title="1 of 2 branches missed.">        if (values == null) return;</span>
-<span class="fc" id="L201">        var direction = scaled(values);</span>
-<span class="pc bpc" id="L202" title="1 of 4 branches missed.">        if (direction == null || project(direction) &lt; DEPENDENCE) return;</span>
-<span class="fc" id="L203">        pool.add(new Residual(new Term(formula, values, false), direction, dot(direction, target)));</span>
-<span class="fc" id="L204">    }</span>
+<span class="pc bpc" id="L218" title="1 of 2 branches missed.">        if (pool.size() &gt;= MAX_INTERACTIONS) return;</span>
+<span class="fc" id="L219">        trace.proposed();</span>
+<span class="fc" id="L220">        var values = CoordinateDictionary.values(formula, x);</span>
+<span class="pc bpc" id="L221" title="1 of 2 branches missed.">        if (values == null) { trace.nonfiniteRejected(); return; }</span>
+<span class="fc" id="L222">        var direction = scaled(values);</span>
+<span class="pc bpc" id="L223" title="1 of 4 branches missed.">        if (direction == null || project(direction) &lt; DEPENDENCE) { trace.screenRejected(); return; }</span>
+<span class="fc" id="L224">        pool.add(new Residual(new Term(formula, values, false), direction, dot(direction, target)));</span>
+<span class="fc" id="L225">    }</span>
 
     /** Two passes of modified Gram-Schmidt reduce cancellation on narrow measurement intervals. */
     private double project(double[] column) {
-<span class="fc" id="L208">        return project(column, directions);</span>
+<span class="fc" id="L229">        return project(column, directions);</span>
     }
 
     static double project(double[] column, List&lt;double[]&gt; directions) {
-<span class="fc bfc" id="L212" title="All 2 branches covered.">        for (int pass = 0; pass &lt; 2; pass++) {</span>
-<span class="fc bfc" id="L213" title="All 2 branches covered.">            for (var q : directions) {</span>
-<span class="fc" id="L214">                double coefficient = dot(q, column);</span>
-<span class="fc bfc" id="L215" title="All 2 branches covered.">                for (int i = 0; i &lt; column.length; i++) column[i] -= coefficient * q[i];</span>
-<span class="fc" id="L216">            }</span>
+<span class="fc bfc" id="L233" title="All 2 branches covered.">        for (int pass = 0; pass &lt; 2; pass++) {</span>
+<span class="fc bfc" id="L234" title="All 2 branches covered.">            for (var q : directions) {</span>
+<span class="fc" id="L235">                double coefficient = dot(q, column);</span>
+<span class="fc bfc" id="L236" title="All 2 branches covered.">                for (int i = 0; i &lt; column.length; i++) column[i] -= coefficient * q[i];</span>
+<span class="fc" id="L237">            }</span>
         }
-<span class="fc" id="L218">        double norm = Math.sqrt(dot(column, column));</span>
-<span class="fc bfc" id="L219" title="All 4 branches covered.">        if (norm &gt; 0) for (int i = 0; i &lt; column.length; i++) column[i] /= norm;</span>
-<span class="fc" id="L220">        return norm;</span>
+<span class="fc" id="L239">        double norm = Math.sqrt(dot(column, column));</span>
+<span class="fc bfc" id="L240" title="All 4 branches covered.">        if (norm &gt; 0) for (int i = 0; i &lt; column.length; i++) column[i] /= norm;</span>
+<span class="fc" id="L241">        return norm;</span>
     }
 
     private static double[] scaled(double[] values) {
-<span class="fc" id="L224">        double scale = magnitude(values);</span>
-<span class="pc bpc" id="L225" title="1 of 4 branches missed.">        if (!(scale &gt; 0) || !Double.isFinite(scale)) return null;</span>
-<span class="fc" id="L226">        var result = values.clone();</span>
-<span class="fc bfc" id="L227" title="All 2 branches covered.">        for (int i = 0; i &lt; result.length; i++) result[i] /= scale;</span>
-<span class="fc" id="L228">        double norm = Math.sqrt(dot(result, result));</span>
-<span class="fc bfc" id="L229" title="All 2 branches covered.">        for (int i = 0; i &lt; result.length; i++) result[i] /= norm;</span>
-<span class="fc" id="L230">        return result;</span>
+<span class="fc" id="L245">        double scale = magnitude(values);</span>
+<span class="pc bpc" id="L246" title="1 of 4 branches missed.">        if (!(scale &gt; 0) || !Double.isFinite(scale)) return null;</span>
+<span class="fc" id="L247">        var result = values.clone();</span>
+<span class="fc bfc" id="L248" title="All 2 branches covered.">        for (int i = 0; i &lt; result.length; i++) result[i] /= scale;</span>
+<span class="fc" id="L249">        double norm = Math.sqrt(dot(result, result));</span>
+<span class="fc bfc" id="L250" title="All 2 branches covered.">        for (int i = 0; i &lt; result.length; i++) result[i] /= norm;</span>
+<span class="fc" id="L251">        return result;</span>
     }
 
     private static double magnitude(double[] values) {
-<span class="fc" id="L234">        double largest = 0;</span>
-<span class="fc bfc" id="L235" title="All 2 branches covered.">        for (double value : values) largest = Math.max(largest, Math.abs(value));</span>
-<span class="fc" id="L236">        return largest;</span>
+<span class="fc" id="L255">        double largest = 0;</span>
+<span class="fc bfc" id="L256" title="All 2 branches covered.">        for (double value : values) largest = Math.max(largest, Math.abs(value));</span>
+<span class="fc" id="L257">        return largest;</span>
     }
 
     private boolean refit(Term target, List&lt;Term&gt; terms) {
-<span class="fc" id="L240">        var weights = solve(terms, target);</span>
-<span class="fc bfc" id="L241" title="All 2 branches covered.">        if (weights == null) return false;</span>
-<span class="fc" id="L242">        double scale = magnitude(target.values());</span>
-<span class="fc bfc" id="L243" title="All 2 branches covered.">        for (double cut : new double[]{1e-5, 1e-8, 1e-11, 0}) {</span>
-<span class="fc" id="L244">            var support = new ArrayList&lt;Term&gt;();</span>
-<span class="fc bfc" id="L245" title="All 2 branches covered.">            for (int i = 0; i &lt; terms.size(); i++) {</span>
-<span class="fc bfc" id="L246" title="All 2 branches covered.">                if (Math.abs(weights[i]) * magnitude(terms.get(i).values()) &gt; cut * scale) support.add(terms.get(i));</span>
+<span class="fc" id="L261">        trace.refit();</span>
+<span class="fc" id="L262">        var weights = solve(terms, target);</span>
+<span class="fc bfc" id="L263" title="All 2 branches covered.">        if (weights == null) { trace.fitFailed(); return false; }</span>
+<span class="fc" id="L264">        double scale = magnitude(target.values());</span>
+<span class="fc bfc" id="L265" title="All 2 branches covered.">        for (double cut : new double[]{1e-5, 1e-8, 1e-11, 0}) {</span>
+<span class="fc" id="L266">            var support = new ArrayList&lt;Term&gt;();</span>
+<span class="fc bfc" id="L267" title="All 2 branches covered.">            for (int i = 0; i &lt; terms.size(); i++) {</span>
+<span class="fc bfc" id="L268" title="All 2 branches covered.">                if (Math.abs(weights[i]) * magnitude(terms.get(i).values()) &gt; cut * scale) support.add(terms.get(i));</span>
             }
-<span class="fc bfc" id="L248" title="All 2 branches covered.">            if (support.size() &gt; MAX_TERMS) break;</span>
-<span class="pc bpc" id="L249" title="1 of 2 branches missed.">            if (support.isEmpty()) continue;</span>
-<span class="fc" id="L250">            var slopes = solve(support, target);</span>
-<span class="pc bpc" id="L251" title="2 of 4 branches missed.">            if (slopes == null || !Arrays.stream(slopes).allMatch(Double::isFinite)) continue;</span>
-<span class="pc bpc" id="L252" title="1 of 4 branches missed.">            if (emit(target, support, slopes, true) || emit(target, support, slopes, false)) return true;</span>
+<span class="fc bfc" id="L270" title="All 2 branches covered.">            if (support.size() &gt; MAX_TERMS) break;</span>
+<span class="pc bpc" id="L271" title="1 of 2 branches missed.">            if (support.isEmpty()) continue;</span>
+<span class="fc" id="L272">            var slopes = solve(support, target);</span>
+<span class="pc bpc" id="L273" title="2 of 4 branches missed.">            if (slopes == null || !Arrays.stream(slopes).allMatch(Double::isFinite)) {</span>
+<span class="nc" id="L274">                trace.fitFailed();</span>
+<span class="nc" id="L275">                continue;</span>
+            }
+<span class="pc bpc" id="L277" title="1 of 4 branches missed.">            if (emit(target, support, slopes, true) || emit(target, support, slopes, false)) return true;</span>
         }
-<span class="fc" id="L254">        return false;</span>
+<span class="fc" id="L279">        return false;</span>
     }
 
     private static double[] solve(List&lt;Term&gt; terms, Term target) {
-<span class="fc" id="L258">        var columns = new double[terms.size()][];</span>
-<span class="fc bfc" id="L259" title="All 2 branches covered.">        for (int i = 0; i &lt; columns.length; i++) columns[i] = terms.get(i).values().clone();</span>
-<span class="fc" id="L260">        return CenteredLeastSquares.solveUncenteredFullRank(columns, target.values().clone());</span>
+<span class="fc" id="L283">        var columns = new double[terms.size()][];</span>
+<span class="fc bfc" id="L284" title="All 2 branches covered.">        for (int i = 0; i &lt; columns.length; i++) columns[i] = terms.get(i).values().clone();</span>
+<span class="fc" id="L285">        return CenteredLeastSquares.solveUncenteredFullRank(columns, target.values().clone());</span>
     }
 
     private boolean emit(Term anchor, List&lt;Term&gt; terms, double[] weights, boolean simplify) {
-<span class="fc" id="L264">        ScientificFormula numerator = null;</span>
-<span class="fc" id="L265">        ScientificFormula denominator = anchor.formula();</span>
-<span class="fc" id="L266">        int parameters = 0;</span>
-<span class="fc bfc" id="L267" title="All 2 branches covered.">        for (int i = 0; i &lt; weights.length; i++) {</span>
-<span class="fc" id="L268">            var term = terms.get(i);</span>
-<span class="fc bfc" id="L269" title="All 2 branches covered.">            double slope = term.denominator() ? -weights[i] : weights[i];</span>
-<span class="fc bfc" id="L270" title="All 2 branches covered.">            var ratio = simplify ? SmallRatio.near(slope, 1e-7) : null;</span>
-<span class="fc bfc" id="L271" title="All 2 branches covered.">            if (ratio == null) parameters++;</span>
-<span class="fc bfc" id="L272" title="All 2 branches covered.">            var coefficient = ratio == null ? literal(slope) : RationalCoordinateFit.fraction(ratio);</span>
-<span class="fc" id="L273">            var component = term.formula();</span>
-<span class="fc bfc" id="L274" title="All 2 branches covered.">            if (component == base.getFirst().formula()) component = coefficient;</span>
-<span class="fc bfc" id="L275" title="All 4 branches covered.">            else if (ratio == null || ratio.value() != 1) component = coefficient.multiply(component);</span>
-<span class="fc bfc" id="L276" title="All 2 branches covered.">            if (term.denominator()) denominator = denominator.add(component);</span>
-<span class="fc bfc" id="L277" title="All 2 branches covered.">            else numerator = numerator == null ? component : numerator.add(component);</span>
+<span class="fc" id="L289">        ScientificFormula numerator = null;</span>
+<span class="fc" id="L290">        ScientificFormula denominator = anchor.formula();</span>
+<span class="fc" id="L291">        int parameters = 0;</span>
+<span class="fc bfc" id="L292" title="All 2 branches covered.">        for (int i = 0; i &lt; weights.length; i++) {</span>
+<span class="fc" id="L293">            var term = terms.get(i);</span>
+<span class="fc bfc" id="L294" title="All 2 branches covered.">            double slope = term.denominator() ? -weights[i] : weights[i];</span>
+<span class="fc bfc" id="L295" title="All 2 branches covered.">            var ratio = simplify ? SmallRatio.near(slope, 1e-7) : null;</span>
+<span class="fc bfc" id="L296" title="All 2 branches covered.">            if (ratio == null) parameters++;</span>
+<span class="fc bfc" id="L297" title="All 2 branches covered.">            var coefficient = ratio == null ? literal(slope) : RationalCoordinateFit.fraction(ratio);</span>
+<span class="fc" id="L298">            var component = term.formula();</span>
+<span class="fc bfc" id="L299" title="All 2 branches covered.">            if (component == base.getFirst().formula()) component = coefficient;</span>
+<span class="fc bfc" id="L300" title="All 4 branches covered.">            else if (ratio == null || ratio.value() != 1) component = coefficient.multiply(component);</span>
+<span class="fc bfc" id="L301" title="All 2 branches covered.">            if (term.denominator()) denominator = denominator.add(component);</span>
+<span class="fc bfc" id="L302" title="All 2 branches covered.">            else numerator = numerator == null ? component : numerator.add(component);</span>
         }
-<span class="fc bfc" id="L279" title="All 2 branches covered.">        if (numerator == null) return false;</span>
-<span class="fc bfc" id="L280" title="All 2 branches covered.">        var formula = denominator == base.getFirst().formula() ? numerator : numerator.divide(denominator);</span>
+<span class="fc bfc" id="L304" title="All 2 branches covered.">        if (numerator == null) return false;</span>
+<span class="fc bfc" id="L305" title="All 2 branches covered.">        var formula = denominator == base.getFirst().formula() ? numerator : numerator.divide(denominator);</span>
         // Always check the executable quotient. A vanishing denominator also solves the implicit equation.
-<span class="fc" id="L282">        double scale = magnitude(y);</span>
-<span class="fc bfc" id="L283" title="All 2 branches covered.">        for (int i = 0; i &lt; y.length; i++) {</span>
-<span class="fc" id="L284">            double prediction = formula.applyAsDouble(x[i]);</span>
-<span class="fc bfc" id="L285" title="All 2 branches covered.">            if (!Double.isFinite(prediction) || Math.abs(prediction - y[i]) &gt;</span>
-<span class="fc bfc" id="L286" title="All 2 branches covered.">                    1e-10 * scale + 1e-9 * Math.abs(y[i])) return false;</span>
+<span class="fc" id="L307">        double scale = magnitude(y);</span>
+<span class="fc bfc" id="L308" title="All 2 branches covered.">        for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="fc" id="L309">            double prediction = formula.applyAsDouble(x[i]);</span>
+<span class="fc bfc" id="L310" title="All 2 branches covered.">            if (!Double.isFinite(prediction) || Math.abs(prediction - y[i]) &gt;</span>
+<span class="fc bfc" id="L311" title="All 2 branches covered.">                    1e-10 * scale + 1e-9 * Math.abs(y[i])) {</span>
+<span class="fc" id="L312">                trace.fitRejected();</span>
+<span class="fc" id="L313">                return false;</span>
+            }
         }
-<span class="fc" id="L288">        var model = new EquationModel(family, formula.expression(),</span>
-<span class="fc" id="L289">                formula.operationCount() + 1, parameters, formula);</span>
-<span class="fc" id="L290">        laws.putIfAbsent(model.expression(), model);</span>
-<span class="fc" id="L291">        return true;</span>
+<span class="fc" id="L316">        var model = new EquationModel(family, formula.expression(),</span>
+<span class="fc" id="L317">                formula.operationCount() + 1, parameters, formula);</span>
+<span class="fc" id="L318">        var previous = laws.putIfAbsent(model.expression(), model);</span>
+<span class="fc bfc" id="L319" title="All 2 branches covered.">        if (reportModels) {</span>
+<span class="pc bpc" id="L320" title="1 of 2 branches missed.">            if (previous == null) trace.accepted();</span>
+<span class="nc" id="L321">            else trace.duplicate();</span>
+        }
+<span class="fc" id="L323">        return true;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

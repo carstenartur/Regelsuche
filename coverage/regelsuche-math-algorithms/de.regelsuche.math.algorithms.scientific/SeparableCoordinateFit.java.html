@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>SeparableCoordinateFit.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">SeparableCoordinateFit.java</span></div><h1>SeparableCoordinateFit.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.Arrays;
+
+/**
+ * Jointly refines a small nonlinear parameter vector, profiling outer weights at every trial.
+ * Polynomial weights use linear regression; rational weights additionally minimize the direct
+ * quotient loss. The existing column-pivoted regression also supplies each Gauss--Newton step.
+ * All inputs belong to the fitting fold; this helper does not make model-selection decisions.
+ */
+final class SeparableCoordinateFit {
+    @FunctionalInterface
+    interface Design {
+        /** One array per linear term; null denotes an undefined or nonfinite trial. */
+        double[][] columns(double[] parameters);
+    }
+
+<span class="fc" id="L18">    record Fit(double[] parameters, double[][] columns, ResidualSpectrumSearch.Fit linear, boolean quotient) {}</span>
+
+    private SeparableCoordinateFit() {}
+
+    static Fit profile(Design design, double[] parameters, double[] y) {
+<span class="nc" id="L23">        return profile(design, parameters, y, false);</span>
+    }
+
+    static Fit profile(Design design, double[] parameters, double[] y, boolean quotient) {
+<span class="nc" id="L27">        return profile(design, parameters, y, quotient, null);</span>
+    }
+
+    private static Fit profile(Design design, double[] parameters, double[] y, boolean quotient, SearchControl control) {
+<span class="fc" id="L31">        var columns = design.columns(parameters);</span>
+<span class="fc" id="L32">        var linear = profileColumns(columns, y, quotient);</span>
+<span class="fc bfc" id="L33" title="All 4 branches covered.">        if (linear != null &amp;&amp; quotient) linear = refineOuter(columns, linear, y, control);</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">        return linear == null ? null : new Fit(parameters.clone(), columns, linear, quotient);</span>
+    }
+
+    /** A rational profile fixes the denominator intercept at one and uses the first two columns. */
+    static ResidualSpectrumSearch.Fit profileColumns(double[][] columns, double[] y, boolean quotient) {
+<span class="pc bpc" id="L39" title="1 of 4 branches missed.">        if (columns == null || columns.length == 0) return null;</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">        for (var column : columns) {</span>
+<span class="pc bpc" id="L41" title="2 of 4 branches missed.">            if (column.length != y.length || !Arrays.stream(column).allMatch(Double::isFinite)) return null;</span>
+        }
+<span class="fc" id="L43">        var design = columns;</span>
+<span class="fc bfc" id="L44" title="All 2 branches covered.">        if (quotient) {</span>
+<span class="pc bpc" id="L45" title="1 of 2 branches missed.">            if (columns.length &lt; 2) return null;</span>
+<span class="fc" id="L46">            design = Arrays.copyOf(columns, columns.length + 2);</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">            for (int d = 0; d &lt; 2; d++) {</span>
+<span class="fc" id="L48">                design[columns.length + d] = new double[y.length];</span>
+<span class="fc bfc" id="L49" title="All 2 branches covered.">                for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="fc" id="L50">                    design[columns.length + d][i] = -y[i] * columns[d][i];</span>
+<span class="pc bpc" id="L51" title="1 of 2 branches missed.">                    if (!Double.isFinite(design[columns.length + d][i])) return null;</span>
+                }
+            }
+        }
+<span class="fc" id="L55">        var linear = ResidualSpectrumSearch.profile(design, y, new double[0]);</span>
+<span class="pc bpc" id="L56" title="1 of 4 branches missed.">        if (!quotient) return finite(linear) ? linear : null;</span>
+        // The implicit regression only proposes coefficients. Its residual cannot establish a
+        // quotient fit: N=yD also holds spuriously at N=D=0. Score the actual executable quotient.
+<span class="pc bpc" id="L59" title="1 of 2 branches missed.">        var implicit = finite(linear) ? direct(columns, linear, y) : null;</span>
+        // An implicit least-squares minimum can create a pole on the observed domain. The ordinary
+        // fit with D=1 is a second, finite starting point for the SAME rational production rule.
+<span class="fc" id="L62">        var plain = ResidualSpectrumSearch.profile(columns, y, new double[0]);</span>
+<span class="pc bpc" id="L63" title="1 of 2 branches missed.">        if (!finite(plain)) return implicit;</span>
+<span class="fc" id="L64">        var constantDenominator = new ResidualSpectrumSearch.Fit(new double[0],</span>
+<span class="fc" id="L65">                Arrays.copyOf(plain.slopes(), columns.length + 2), plain.intercept(), plain.residual(), plain.sse());</span>
+<span class="fc bfc" id="L66" title="All 4 branches covered.">        return implicit != null &amp;&amp; implicit.sse() &lt; constantDenominator.sse() ? implicit : constantDenominator;</span>
+    }
+
+    private static boolean finite(ResidualSpectrumSearch.Fit fit) {
+<span class="pc bpc" id="L70" title="2 of 4 branches missed.">        return Double.isFinite(fit.sse()) &amp;&amp; Double.isFinite(fit.intercept())</span>
+<span class="pc bpc" id="L71" title="1 of 2 branches missed.">                &amp;&amp; Arrays.stream(fit.slopes()).allMatch(Double::isFinite);</span>
+    }
+
+    private static ResidualSpectrumSearch.Fit direct(double[][] columns, ResidualSpectrumSearch.Fit linear, double[] y) {
+<span class="fc" id="L75">        var predictions = predictions(columns, linear, true);</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">        if (predictions == null) return null;</span>
+<span class="fc" id="L77">        var residual = new double[y.length];</span>
+<span class="fc" id="L78">        double error = 0;</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">        for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="fc" id="L80">            residual[i] = y[i] - predictions[i];</span>
+<span class="fc" id="L81">            error += residual[i] * residual[i];</span>
+        }
+<span class="pc bpc" id="L83" title="1 of 2 branches missed.">        return Double.isFinite(error)</span>
+<span class="pc" id="L84">                ? new ResidualSpectrumSearch.Fit(new double[0], linear.slopes(), linear.intercept(), residual, error) : null;</span>
+    }
+
+    /** Optimize outer rational weights using the actual quotient loss, not the implicit loss. */
+    private static ResidualSpectrumSearch.Fit refineOuter(double[][] columns, ResidualSpectrumSearch.Fit initial,
+                                                          double[] y, SearchControl control) {
+<span class="fc" id="L90">        var current = initial;</span>
+<span class="pc bpc" id="L91" title="2 of 6 branches missed.">        for (int step = 0; step &lt; 16 &amp;&amp; (control == null || !control.stopped()); step++) {</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">            if (current.sse() &lt;= 1e-28 * y.length) break;</span>
+<span class="fc" id="L93">            var jacobian = linearJacobian(columns, current, true);</span>
+<span class="pc bpc" id="L94" title="1 of 2 branches missed.">            if (jacobian == null) break;</span>
+<span class="fc" id="L95">            var delta = CenteredLeastSquares.solve(jacobian, current.residual().clone(), false);</span>
+<span class="pc bpc" id="L96" title="1 of 2 branches missed.">            if (!Arrays.stream(delta).allMatch(Double::isFinite)) break;</span>
+<span class="fc" id="L97">            ResidualSpectrumSearch.Fit improved = null;</span>
+<span class="pc bpc" id="L98" title="2 of 6 branches missed.">            for (double damping = 1; damping &gt;= 1.0 / 128 &amp;&amp; (control == null || !control.stopped()); damping *= .5) {</span>
+<span class="fc" id="L99">                var slopes = current.slopes().clone();</span>
+<span class="fc bfc" id="L100" title="All 2 branches covered.">                for (int j = 0; j &lt; slopes.length; j++) slopes[j] += damping * delta[j + 1];</span>
+<span class="fc" id="L101">                var trial = new ResidualSpectrumSearch.Fit(new double[0], slopes,</span>
+<span class="fc" id="L102">                        current.intercept() + damping * delta[0], current.residual(), current.sse());</span>
+<span class="fc" id="L103">                trial = direct(columns, trial, y);</span>
+<span class="fc bfc" id="L104" title="All 4 branches covered.">                if (trial != null &amp;&amp; trial.sse() &lt; current.sse()) {</span>
+<span class="fc" id="L105">                    improved = trial;</span>
+<span class="fc" id="L106">                    break;</span>
+                }
+            }
+<span class="fc bfc" id="L109" title="All 2 branches covered.">            if (improved == null) break;</span>
+<span class="fc" id="L110">            current = improved;</span>
+        }
+<span class="fc" id="L112">        return current;</span>
+    }
+
+    static Fit refine(Design design, double[] parameters, double[] y, int steps, SearchControl control) {
+<span class="nc" id="L116">        return refine(design, parameters, y, steps, control, false);</span>
+    }
+
+    static Fit refine(Design design, double[] parameters, double[] y, int steps, SearchControl control, boolean quotient) {
+<span class="pc bpc" id="L120" title="1 of 2 branches missed.">        if (control.stopped()) return null;</span>
+<span class="fc" id="L121">        var current = profile(design, parameters, y, quotient, control);</span>
+<span class="fc bfc" id="L122" title="All 4 branches covered.">        if (current == null || parameters.length == 0) return current;</span>
+<span class="pc bpc" id="L123" title="1 of 4 branches missed.">        for (int iteration = 0; iteration &lt; steps &amp;&amp; !control.stopped(); iteration++) {</span>
+<span class="fc bfc" id="L124" title="All 2 branches covered.">            if (current.linear().sse() &lt;= 1e-28 * y.length) break;</span>
+<span class="fc" id="L125">            double[] delta = step(design, current, control);</span>
+<span class="pc bpc" id="L126" title="1 of 2 branches missed.">            if (delta == null) break;</span>
+            // A large nearly singular step must not skip the local domain or jump many wave periods.
+<span class="fc" id="L128">            double largest = 0;</span>
+<span class="fc bfc" id="L129" title="All 2 branches covered.">            for (int j = 0; j &lt; parameters.length; j++) {</span>
+<span class="pc bpc" id="L130" title="1 of 2 branches missed.">                if (!Double.isFinite(delta[j])) return current;</span>
+<span class="fc" id="L131">                largest = Math.max(largest, Math.abs(delta[j]) / Math.max(1, Math.abs(current.parameters()[j])));</span>
+            }
+<span class="pc bpc" id="L133" title="1 of 2 branches missed.">            if (largest == 0) break;</span>
+<span class="fc" id="L134">            double damping = Math.min(1, 2 / largest);</span>
+<span class="fc" id="L135">            Fit improved = null;</span>
+<span class="pc bpc" id="L136" title="1 of 4 branches missed.">            for (int backtrack = 0; backtrack &lt; 10 &amp;&amp; !control.stopped(); backtrack++, damping *= .5) {</span>
+<span class="fc" id="L137">                var next = current.parameters().clone();</span>
+<span class="fc bfc" id="L138" title="All 2 branches covered.">                for (int j = 0; j &lt; next.length; j++) next[j] += damping * delta[j];</span>
+<span class="fc" id="L139">                var trial = profile(design, next, y, quotient, control);</span>
+<span class="fc bfc" id="L140" title="All 4 branches covered.">                if (trial != null &amp;&amp; trial.linear().sse() &lt; current.linear().sse()) {</span>
+<span class="fc" id="L141">                    improved = trial;</span>
+<span class="fc" id="L142">                    break;</span>
+                }
+            }
+<span class="fc bfc" id="L145" title="All 2 branches covered.">            if (improved == null) break;</span>
+<span class="fc" id="L146">            current = improved;</span>
+        }
+<span class="fc" id="L148">        return current;</span>
+    }
+
+    private static double[] step(Design design, Fit fit, SearchControl control) {
+<span class="fc" id="L152">        int nonlinear = fit.parameters().length;</span>
+<span class="fc" id="L153">        int linear = fit.linear().slopes().length;</span>
+<span class="fc" id="L154">        int rows = fit.linear().residual().length;</span>
+<span class="fc" id="L155">        var jacobian = new double[nonlinear + linear + 1][rows];</span>
+<span class="fc bfc" id="L156" title="All 2 branches covered.">        for (int j = 0; j &lt; nonlinear; j++) {</span>
+<span class="pc bpc" id="L157" title="1 of 2 branches missed.">            if (control.stopped()) return null;</span>
+<span class="fc" id="L158">            double h = Math.cbrt(Math.ulp(1.0)) * Math.max(1, Math.abs(fit.parameters()[j]));</span>
+<span class="fc" id="L159">            var upper = fit.parameters().clone();</span>
+<span class="fc" id="L160">            var lower = fit.parameters().clone();</span>
+<span class="fc" id="L161">            upper[j] += h;</span>
+<span class="fc" id="L162">            lower[j] -= h;</span>
+<span class="fc" id="L163">            var plus = predictions(design.columns(upper), fit.linear(), fit.quotient());</span>
+<span class="fc" id="L164">            var minus = predictions(design.columns(lower), fit.linear(), fit.quotient());</span>
+<span class="pc bpc" id="L165" title="3 of 4 branches missed.">            if (plus == null &amp;&amp; minus == null) return null;</span>
+<span class="pc bpc" id="L166" title="1 of 4 branches missed.">            double distance = plus != null &amp;&amp; minus != null ? 2 * h : h;</span>
+<span class="pc bpc" id="L167" title="1 of 2 branches missed.">            if (plus == null) plus = predictions(fit.columns(), fit.linear(), fit.quotient());</span>
+<span class="fc bfc" id="L168" title="All 2 branches covered.">            if (minus == null) minus = predictions(fit.columns(), fit.linear(), fit.quotient());</span>
+<span class="fc bfc" id="L169" title="All 2 branches covered.">            for (int i = 0; i &lt; rows; i++) jacobian[j][i] = (plus[i] - minus[i]) / distance;</span>
+<span class="pc bpc" id="L170" title="1 of 2 branches missed.">            if (!Arrays.stream(jacobian[j]).allMatch(Double::isFinite)) return null;</span>
+        }
+<span class="fc" id="L172">        var outer = linearJacobian(fit.columns(), fit.linear(), fit.quotient());</span>
+<span class="pc bpc" id="L173" title="1 of 2 branches missed.">        if (outer == null) return null;</span>
+<span class="fc" id="L174">        System.arraycopy(outer, 0, jacobian, nonlinear, outer.length);</span>
+        // Rank-revealing rather than full-rank: zero slopes or redundant outer terms must not make
+        // an otherwise identifiable inner update fail. No coefficient from this solve is emitted.
+<span class="fc" id="L177">        return CenteredLeastSquares.solve(jacobian, fit.linear().residual().clone(), false);</span>
+    }
+
+    private static double[][] linearJacobian(double[][] columns, ResidualSpectrumSearch.Fit fit, boolean quotient) {
+<span class="fc" id="L181">        var prediction = predictions(columns, fit, quotient);</span>
+<span class="pc bpc" id="L182" title="1 of 2 branches missed.">        if (prediction == null) return null;</span>
+<span class="fc" id="L183">        var jacobian = new double[fit.slopes().length + 1][prediction.length];</span>
+<span class="fc bfc" id="L184" title="All 2 branches covered.">        for (int i = 0; i &lt; prediction.length; i++) {</span>
+<span class="fc" id="L185">            double denominator = denominator(columns, fit, quotient, i);</span>
+<span class="fc" id="L186">            jacobian[0][i] = 1 / denominator;</span>
+<span class="fc bfc" id="L187" title="All 2 branches covered.">            for (int j = 0; j &lt; columns.length; j++) jacobian[1 + j][i] = columns[j][i] / denominator;</span>
+<span class="fc bfc" id="L188" title="All 2 branches covered.">            if (quotient) {</span>
+<span class="fc bfc" id="L189" title="All 2 branches covered.">                for (int j = 0; j &lt; 2; j++) jacobian[1 + columns.length + j][i] = -prediction[i] * columns[j][i] / denominator;</span>
+            }
+        }
+<span class="pc bpc" id="L192" title="1 of 4 branches missed.">        for (var column : jacobian) if (!Arrays.stream(column).allMatch(Double::isFinite)) return null;</span>
+<span class="fc" id="L193">        return jacobian;</span>
+    }
+
+    private static double denominator(double[][] columns, ResidualSpectrumSearch.Fit fit, boolean quotient, int row) {
+<span class="fc bfc" id="L197" title="All 2 branches covered.">        if (!quotient) return 1;</span>
+<span class="fc" id="L198">        return 1 + fit.slopes()[columns.length] * columns[0][row]</span>
+<span class="fc" id="L199">                + fit.slopes()[columns.length + 1] * columns[1][row];</span>
+    }
+
+    static double[] predictions(double[][] columns, ResidualSpectrumSearch.Fit fit, boolean quotient) {
+<span class="fc bfc" id="L203" title="All 2 branches covered.">        if (columns == null) return null;</span>
+<span class="fc" id="L204">        var result = new double[columns[0].length];</span>
+<span class="fc bfc" id="L205" title="All 2 branches covered.">        for (int i = 0; i &lt; result.length; i++) {</span>
+<span class="fc" id="L206">            double numerator = fit.intercept();</span>
+<span class="fc bfc" id="L207" title="All 2 branches covered.">            for (int term = 0; term &lt; columns.length; term++) numerator += fit.slopes()[term] * columns[term][i];</span>
+<span class="fc" id="L208">            double denominator = denominator(columns, fit, quotient, i);</span>
+<span class="pc bpc" id="L209" title="1 of 4 branches missed.">            if (denominator == 0 || !Double.isFinite(denominator)) return null;</span>
+<span class="fc bfc" id="L210" title="All 2 branches covered.">            if (quotient) {</span>
+<span class="fc" id="L211">                double magnitude = 1 + Math.abs(fit.slopes()[columns.length] * columns[0][i])</span>
+<span class="fc" id="L212">                        + Math.abs(fit.slopes()[columns.length + 1] * columns[1][i]);</span>
+                // A denominator surviving only through rounding cancellation cannot establish
+                // a law at that observation, even if its 0/0 roundoff ratio happens to match y.
+<span class="pc bpc" id="L215" title="1 of 4 branches missed.">                if (!Double.isFinite(magnitude) || Math.abs(denominator) &lt;= 32 * Math.ulp(magnitude)) return null;</span>
+            }
+<span class="fc" id="L217">            result[i] = numerator / denominator;</span>
+<span class="pc bpc" id="L218" title="1 of 2 branches missed.">            if (!Double.isFinite(result[i])) return null;</span>
+        }
+<span class="fc" id="L220">        return result;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -17,6 +17,48 @@ Bei wiederaufgenommenen Strategien bleiben frühere Befunde über ihre
 Versuchslinks auffindbar. Die [Pflegeanleitung](../documentation-conventions.md#codeverweise-im-strategien-index)
 erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
+## Regularisierte Gleichungen für kleine Stichproben
+
+- **Hypothese.** Eine schwache Dämpfung linearer Terme und eine stärkere Dämpfung von Produkten und Quadraten können bei kleinen Stichproben besser vorhersagen als die bisherige stabile Auswahl.
+- **Umsetzungsstand.** `cv_regularized` passt bis zu drei weitere Modelle in jedem Trainingsfold an. Die konkurrierende lineare Regression, die symbolischen Regeln und die Prüfung des endgültigen Fits bleiben erhalten.
+- **Befund.** Im [gepaarten Versuch](../../research/srbench/REGULARIZED.md) steigt das Test-R² auf 26 weiteren Vineyard-Zeilen von 0,5031 auf 0,7250. Auf 20 Aufteilungen der kleinen Tabelle sinkt der Median von 0,5942 auf 0,3681. Auf vier weiteren Tabellen ergeben sich sechs Verbesserungen, vier Gleichstände und zwei Verschlechterungen gegenüber `cv_stable`.
+- **Folgerung.** Die Erweiterung bleibt optional. Gerade bei geringer Streuung der Testziele können trotz niedriger interner Fehler einzelne Vorhersagefehler das R² stark verschlechtern.
+
+- [`RegularizedResponseSurfaces.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RegularizedResponseSurfaces.java#L25) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RegularizedResponseSurfaces.java | public static Map<String, EquationModel> fit(double[][] x, double[] y) { -->
+- [`RepeatedEquationValidation.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RepeatedEquationValidation.java#L83) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RepeatedEquationValidation.java | public static Result fitRegularized(double[][] x, double[] y, EquationSearchOptions options) { -->
+- [`RegularizedResponseSurfacesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RegularizedResponseSurfacesTest.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RegularizedResponseSurfacesTest.java | class RegularizedResponseSurfacesTest { -->
+
+## Stabilität der neu angepassten Gleichung
+
+- **Hypothese.** Der Vergleich des letzten Fits mit den sechs Teilmodellen erkennt instabile Extrapolationen, die eine gute interne Bewertung der Auswahlregel verdeckt.
+- **Umsetzungsstand.** Die Option `cv_stable` verlangt an allen Trainingszeilen und an vorzeichenerhaltend verschobenen Randpunkten die Unterstützung von mindestens vier Teilmodellen derselben Regel. Der Adapter meldet verworfene Regeln samt ursprünglichen Validierungsfehlern.
+- **Befund.** In der [vollständigen Nachrechnung](../../research/srbench/REFIT_STABILITY.md) steigen zwei von 50 Test-R²-Werten, einer sinkt und 47 bleiben gleich. Bei Vineyard mit Seed 8 steigt das R² von −24,7846 auf −0,1235. Bei Seed 10 fällt es von −0,4022 auf −1,3308. Auf 26 zuvor ungesehenen Vineyard-Eingaben erreichen beide CV-Verfahren 0,5031 und PySR 0,5202.
+- **Folgerung.** Die Prüfung reduziert einen schweren Einzelfehler, bietet aber keine Garantie für die neue Formel. Sie bleibt optional.
+
+- [`RefitStability.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RefitStability.java#L7) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RefitStability.java | final class RefitStability { -->
+- [`repeats.py`](../../research/srbench/repeats.py#L45) <!-- strategy-code: research/srbench/repeats.py | def split_input(name, x, y, columns, seed, cache): -->
+
+## Wiederholte Kreuzvalidierung für die Gleichungssuche
+
+- **Hypothese.** Wiederholte interne Vorhersagen und eine konkurrierende lineare Regression verringern Fehler der Modellauswahl bei kleinen Stichproben.
+- **Umsetzungsstand.** Der Mathematikkern vergleicht vier symbolische Regeln mit optionaler linearer Regression in zwei dreifachen Kreuzvalidierungen. Die CLI und der CAVA-Adapter bieten `cv_symbolic` und `cv` an. Der [Maven-Vergleich](../../research/srbench/README.md#wiederholte-kreuzvalidierung) trennt beide Varianten.
+- **Befund.** Auf 20 zusätzlichen Vineyard-Aufteilungen steigt das mediane Test-R² von −0,3478 auf 0,5942. In 15 Fällen gewinnt intern die lineare Regression. Der schlechteste Wert bleibt −24,7846. Auf Shear Flow bleibt das R² bei 1,0000. Auf zwölf weiteren PMLB-Aufteilungen liegt die neue Auswahl neunmal gleichauf mit OLS und dreimal darunter. [Ergebnisse und Gegenbeispiel](../../research/srbench/CROSS_VALIDATION.md)
+- **Folgerung.** Beide Varianten bleiben optional. Die nach der Auswahl erneut angepasste Formel kann außerhalb des Trainingsbereichs stark abweichen.
+
+- [`RepeatedEquationValidation.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RepeatedEquationValidation.java#L19) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RepeatedEquationValidation.java | public final class RepeatedEquationValidation { -->
+- [`RepeatedEquationValidationTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RepeatedEquationValidationTest.java#L17) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/RepeatedEquationValidationTest.java | class RepeatedEquationValidationTest { -->
+
+## CAVA SRBench mit getrennten Suchprofilen und Auswahlregeln
+
+- **Hypothese.** Zusätzliche Formeln und eine Prüfung aller Trainingsvorhersagen können instabile Modelle bei wenigen Validierungszeilen erkennen, ohne den nichtlinearen Shear-Flow-Fall zu verschlechtern.
+- **Umsetzungsstand.** Die Grundstudie trennt neun kumulative Profile von sechs Auswahlregeln. Der [Maven-Vergleich](../../research/srbench/README.md) prüft 28 Konfigurationen, darunter PySR und sieben scikit-learn-Verfahren.
+- **Befund.** Auf Vineyard mit Seed 42 steigt das Test-R² von −1,7384 auf 0,8084, bei Shear Flow von 0,9667 auf 1,0000. Bei 20 zusätzlichen Vineyard-Splits ist kein Unterschied zum Standard messbar. Auf zwölf PMLB-Splits gewinnt `robust/bounded` einmal gegen den Standard und verliert dreimal. [Messwerte, Gegenbeispiele und Vergleichsbedingungen](../../research/srbench/RESULTS.md)
+- **Folgerung.** Beide Erweiterungen bleiben optional. Die Folgestudie oben untersucht kleine Trainingsmengen mit wiederholter interner Validierung und einer linearen Referenz.
+
+- [`EquationFitCli.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java#L22) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/cli/EquationFitCli.java | enum Profile { -->
+- [`EquationFitCliTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/cli/EquationFitCliTest.java#L22) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/cli/EquationFitCliTest.java | class EquationFitCliTest { -->
+- [`compare.py`](../../research/srbench/compare.py#L154) <!-- strategy-code: research/srbench/compare.py | def execute(output, suite, jobs): -->
+
 ## Zwei nichtlineare Teilformeln kombinieren und gemeinsam anpassen
 
 - **Hypothese.** Eine Summe oder ein Produkt zweier nichtlinearer Eingangsantworten kann ein fehlendes Gesetz beschreiben, wenn beide inneren Raten und die äußeren Koeffizienten gemeinsam aus dem Anpassungsfold geschätzt werden.
@@ -79,6 +121,37 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - [`SharedCoordinateSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SharedCoordinateSearch.java#L28) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SharedCoordinateSearch.java | final class SharedCoordinateSearch { -->
 - [`SharedCoordinateSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SharedCoordinateSearchTest.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/SharedCoordinateSearchTest.java | class SharedCoordinateSearchTest { -->
 
+## Ursachen verworfener Formelkandidaten messen
+
+- **Hypothese.** Eine größere Kandidatenmenge hilft nur, wenn sichtbar wird, ob frühe Filter, Parameteranpassung oder spätere Validierung den Fortschritt begrenzen.
+- **Umsetzungsstand.** `withSearchDiagnostics()` zeichnet die ausgeführten Koordinaten- und Validierungsstufen mit unveränderlichen Zählern und Laufzeiten auf. Budget- und Unterbrechungskontrollen begrenzen die zusätzliche Suche; die bisherigen Suchentscheidungen bleiben gleich.
+- **Befund.** Gezielte Kontrollen bestätigen getrennte Diagnosen je Aufruf, unveränderliche Momentaufnahmen, Budgetgrenzen und Erhalt des Interruptstatus. Zusätzlich reproduzieren `joint` und `shared` auf jeweils 448 Ziehungen die gewählten Formeln und sämtliche geordneten Ausdrucks-/Familienlisten des unabhängig eingefrorenen bisherigen `main`. Das belegt keine getrennte Bitgleichheit seiner nativen Vorhersagen. Die Zähler messen verschiedene Arbeitsschritte und dürfen nicht zu einer einzigen Erfolgsquote addiert werden. [Vergleich und Prüfdaten](adaptive-erbench/README.md)
+- **Folgerung.** Die Diagnose ist eine Voraussetzung für die Bewertung zusätzlicher Suche; sie belegt für sich keinen höheren ERBench-Score.
+
+- [`SearchDiagnostics.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SearchDiagnostics.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SearchDiagnostics.java | final class SearchDiagnostics { -->
+
+
+## Budgetierte Suche nach zwei gemeinsam angepassten Zwischenformen
+
+- **Hypothese.** Zwei einzeln schwache Zwischenformen können gemeinsam eine Antwort erklären. Ein begrenzter zusätzlicher Suchaufwand soll solche Beziehungen entdecken, wenn die bisherigen Kandidaten auf den Anpassungsdaten unzureichend oder widersprüchlich sind.
+- **Umsetzungsstand.** `withAdaptiveSearch` ergänzt schrittweise Koordinatenpaare, einen quadratischen Zähler und optional einen affinen Nenner. Innere Skalierungen und Verschiebungen werden gemeinsam mit den äußeren Gewichten angepasst. Ein gemeinsames Zeit- und Arbeitsbudget begrenzt die Stufen; die bisherige Suche und Auswahl bleiben erhalten. `withSearchDiagnostics` zeichnet tatsächlich ausgeführte Filter, Anpassungen und Validierungsschritte auf. Die zusätzliche Suche verwendet ausschließlich Anpassungsdaten.
+- **Befund.** Gezielte Kontrollen prüfen zusammengesetzte polynomiale und rationale Gesetze, widersprechende Anpassungszeilen, Rauschen, Zieleinheiten, Budgetgrenzen und Unterbrechung. Im [eingefrorenen Vergleich](adaptive-erbench/README.md) bleibt die numerische Erfolgszahl gegenüber `shared` bei 76/96 konstruierten Kontrollen, 179/448 bisherigen und 12/34 frischen öffentlichen Ziehungen. Kandidatenabdeckung, Recovery und bestätigte Identität gewinnen ebenfalls keinen Fall. Auf bisherigen Daten verschwinden zwei nichtendliche Ausfälle derselben Familie, ohne strikten Treffer; auf den frischen Daten kommt ein nichtendlicher Ausfall hinzu. Das primäre Profil benötigt 23,1 %, 57,1 % beziehungsweise 53,6 % mehr Zeit für Anpassung und Export. Alle drei Budgets behalten diese kategorialen Ergebnisse.
+- **Folgerung.** Der Versuch rechtfertigt keinen Wechsel vom bisherigen `shared`-Profil. Die Erweiterung bleibt ein optionales Verfahren. Auf den frischen Daten fehlt in 22/34 Fällen bereits ein passender Kandidat; zusätzliche Zeit allein behebt das nicht. Zwei dieser Fälle besitzen allerdings ausschließlich konstante Eingabespalten in den Anpassungsdaten. Die neue nichtendliche Vorhersage trotz `SUFFICIENT_FIT` zeigt außerdem die Grenze einer Entscheidung ausschließlich aus Anpassungsdaten. Ein kleiner interner Fehler belegt keine Formelidentität und keinen gültigen externen Definitionsbereich.
+
+- [`MultiCoordinateSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/MultiCoordinateSearch.java#L21) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/MultiCoordinateSearch.java | final class MultiCoordinateSearch { -->
+- [`SeparableCoordinateFit.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SeparableCoordinateFit.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/SeparableCoordinateFit.java | final class SeparableCoordinateFit { -->
+- [`AdaptiveCoordinateSearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveCoordinateSearch.java#L8) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveCoordinateSearch.java | final class AdaptiveCoordinateSearch { -->
+- [`AdaptiveSearchDecision.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveSearchDecision.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdaptiveSearchDecision.java | final class AdaptiveSearchDecision { -->
+
+## Stabile mathematische Darstellungen als zusätzliche Kandidaten
+
+- **Hypothese.** Ein mathematisch geeigneter Ausdruck kann wegen unnötiger Exponential- oder Quadrat-Zwischenwerte in `double` überlaufen. Eng begrenzte äquivalente Darstellungen können das vermeiden, ohne Polstellen und Vorzeichenbedingungen zu entfernen.
+- **Umsetzungsstand.** `withStableFormulaCandidates` ergänzt separat geprüfte Umformungen für Exponential-/Logarithmusketten und Quadratwurzeln. Der ursprüngliche Kandidat und der Vertrag vorbereiteter Auswertungspläne bleiben erhalten. Quelle und Ausgabe müssen die Grenzen des portablen Formeldecoders bestehen. Nicht abgesicherte umgebende Operationen werden konservativ übersprungen.
+- **Befund.** Kontrollen reproduzieren den Überlauf, negative Faktoren, Polstellen, Wurzelvorzeichen, unzulässige Zusammensetzungen, übergroße Formelbäume und subnormale Zielwerte. Die [Dokumentation](stable-formula-candidates/README.md) nennt die genaue Zulassung und ihre Grenzen. Der [integrierte ERBench-Vergleich](adaptive-erbench/README.md) gewinnt keinen zusätzlichen numerischen Treffer. Seine geänderten Auswahlen und sowohl die zwei beseitigten als auch der neu eingeführte nichtendliche Ausfall stammen aus `multi_coordinate`; dieser gebündelte Versuch belegt keinen eigenständigen Vorteil der stabilen Umformungen.
+- **Folgerung.** Numerische Stabilität ersetzt weder den Nachweis des Definitionsbereichs noch die externe Prüfung eines entdeckten Gesetzes. Die Alternative konkurriert in der normalen Validierung und bleibt zuschaltbar.
+
+- [`StableFormulaCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/StableFormulaCandidates.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/StableFormulaCandidates.java | final class StableFormulaCandidates { -->
+
 ## Den zulässigen Fehler einfacherer Formeln begrenzen
 
 - **Hypothese.** Eine einzige große Abweichung kann den gepaarten Standardfehler so weit erhöhen, dass eine deutlich schlechtere, einfachere Formel den Erstplatzierten verdrängt.
@@ -108,7 +181,7 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
 - **Hypothese.** Eine automatisch gewählte implizite Spannungsrückkopplung kann gemessene Ausgangswerte über einen ganzen unbekannten Anregungsverlauf vorhersagen. Harmonie und Versuchsplanung lassen sich an separat erzeugten Resonanzdurchläufen kontrollieren.
 - **Umsetzungsstand.** Der mathematische Kern passt zeitdiskrete Feedbackmodelle per QR und Oszillatorgesetze per Fourierprojektion an. Das Discovery-SDK stellt Modellwahl, Simulation und Auswahl einer unterschiedlichen Anregung bereit.
-- **Befund.** Bei der realen Silverbox erreicht die gewählte kubische Rückkopplung im vollständigen Arrow-Test 0,326365 mV, die lineare Kontrolle 14,389203 mV. Bei vier synthetischen Testdurchläufen findet das kubische Gesetz beide ausgeprägten Sprünge. Die zusätzliche dritte Harmonische erhöht den Amplitudenfehler geringfügig. Die ausgewählte zusätzliche Messung unterscheidet beide Hypothesen, eine gleichverteilte Wahl gelingt in vier von acht Menüeinträgen. [Messwerte, Methoden und Maven-Reproduktion](silverbox/README.md) · [Abgleich aller drei Testsegmente mit dem offiziellen Python-Auswerter](silverbox/submission.md)
+- **Befund.** Bei der realen Silverbox erreicht die gewählte kubische Rückkopplung im vollständigen Arrow-Test 0,326365 mV, die lineare Kontrolle 14,389203 mV. Bei vier synthetischen Testdurchläufen findet das kubische Gesetz beide ausgeprägten Sprünge. Die zusätzliche dritte Harmonische erhöht den Amplitudenfehler geringfügig. Die ausgewählte zusätzliche Messung unterscheidet beide Hypothesen, eine gleichverteilte Wahl gelingt in vier von acht Menüeinträgen. [Messwerte, Methoden und Maven-Reproduktion](silverbox/README.md) · [Abgleich aller drei Testsegmente mit dem offiziellen Python-Auswerter](silverbox/submission.md) · [Eigenständiger technischer Bericht, v1.0](https://doi.org/10.5281/zenodo.25021937) · [PDF](silverbox/technical-report-v1.pdf)
 - **Folgerung.** Das Ergebnis rechtfertigt eine unabhängige physische Prüfung an weiteren Schaltungen. Die kubische Modellfamilie enthält physikalisches Vorwissen.
 
 - [`PolynomialFeedback.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PolynomialFeedback.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PolynomialFeedback.java | public final class PolynomialFeedback { -->
@@ -201,7 +274,7 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - **Folgerung.** Wenn ein fachlich zulässiger Bereich bekannt ist, diesen direkt angeben. Die heuristische Wahl und die strenge Intervallprüfung bleiben getrennte Optionen.
 
 - [`FormulaDomain.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaDomain.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaDomain.java | final class FormulaDomain { -->
-- [`EquationSearchResult.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchResult.java#L48) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchResult.java | public Optional<RankedEquation> selectForBox(double[] lower, double[] upper, -->
+- [`EquationSearchResult.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchResult.java#L62) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationSearchResult.java | public Optional<RankedEquation> selectForBox(double[] lower, double[] upper, -->
 - [`GuardedDomainTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/GuardedDomainTest.java#L17) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/GuardedDomainTest.java | class GuardedDomainTest { -->
 
 ## Extreme Extrapolationsfehler vor der Modellwahl erkennen

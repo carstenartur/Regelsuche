@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>SearchControl.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">SearchControl.java</span></div><h1>SearchControl.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.Objects;
+import java.util.function.LongSupplier;
+
+/** Thread-confined controller for additional work; never consumes or clears an interrupt. */
+final class SearchControl {
+    private final EquationSearchBudget budget;
+    private final LongSupplier clock;
+    private final long started;
+    private int refits;
+<span class="fc" id="L12">    private EquationSearchDiagnostics.Termination termination = EquationSearchDiagnostics.Termination.COMPLETED;</span>
+
+    SearchControl(EquationSearchBudget budget) {
+<span class="fc" id="L15">        this(budget, System::nanoTime);</span>
+<span class="fc" id="L16">    }</span>
+
+<span class="fc" id="L18">    SearchControl(EquationSearchBudget budget, LongSupplier clock) {</span>
+<span class="fc" id="L19">        this.budget = Objects.requireNonNull(budget, &quot;budget&quot;);</span>
+<span class="fc" id="L20">        this.clock = Objects.requireNonNull(clock, &quot;clock&quot;);</span>
+<span class="fc" id="L21">        started = clock.getAsLong();</span>
+<span class="fc" id="L22">    }</span>
+
+    boolean stopped() {
+<span class="fc bfc" id="L25" title="All 2 branches covered.">        if (termination != EquationSearchDiagnostics.Termination.COMPLETED) return true;</span>
+<span class="fc bfc" id="L26" title="All 2 branches covered.">        if (Thread.currentThread().isInterrupted()) {</span>
+<span class="fc" id="L27">            termination = EquationSearchDiagnostics.Termination.CANCELLED;</span>
+<span class="fc bfc" id="L28" title="All 2 branches covered.">        } else if (clock.getAsLong() - started &gt;= budget.maxMillis() * 1_000_000L) {</span>
+<span class="fc" id="L29">            termination = EquationSearchDiagnostics.Termination.TIME_LIMIT;</span>
+<span class="pc bpc" id="L30" title="1 of 2 branches missed.">        } else if (budget.maxRefits() == 0) {</span>
+<span class="nc" id="L31">            termination = EquationSearchDiagnostics.Termination.REFIT_LIMIT;</span>
+        }
+<span class="fc bfc" id="L33" title="All 2 branches covered.">        return termination != EquationSearchDiagnostics.Termination.COMPLETED;</span>
+    }
+
+    boolean tryRefit() {
+<span class="fc bfc" id="L37" title="All 2 branches covered.">        if (!canStartRefits(1)) return false;</span>
+<span class="fc" id="L38">        refits++;</span>
+<span class="fc" id="L39">        return true;</span>
+    }
+
+    /** Check a complete pilot without consuming its individual, subsequently counted fits. */
+    boolean canStartRefits(int needed) {
+<span class="fc bfc" id="L44" title="All 2 branches covered.">        if (stopped()) return false;</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">        if (needed &gt; remainingRefits()) {</span>
+<span class="fc" id="L46">            termination = EquationSearchDiagnostics.Termination.REFIT_LIMIT;</span>
+<span class="fc" id="L47">            return false;</span>
+        }
+<span class="fc" id="L49">        return true;</span>
+    }
+
+<span class="fc" id="L52">    int maxCoordinates() { return budget.maxCoordinates(); }</span>
+<span class="fc" id="L53">    int maxLevels() { return budget.maxLevels(); }</span>
+<span class="fc" id="L54">    int refits() { return refits; }</span>
+<span class="fc" id="L55">    int remainingRefits() { return budget.maxRefits() - refits; }</span>
+
+    EquationSearchDiagnostics.Termination termination() {
+<span class="fc" id="L58">        stopped();</span>
+<span class="fc" id="L59">        return termination;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

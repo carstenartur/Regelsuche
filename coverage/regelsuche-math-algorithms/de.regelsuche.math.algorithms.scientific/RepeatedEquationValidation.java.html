@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>RepeatedEquationValidation.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">RepeatedEquationValidation.java</span></div><h1>RepeatedEquationValidation.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.SplittableRandom;
+import java.util.function.BiFunction;
+import java.util.stream.IntStream;
+
+/** Compares complete discovery and selection procedures on repeated, paired training splits. */
+public final class RepeatedEquationValidation {
+    private static final int FOLDS = 3;
+    private static final int REPEATS = 2;
+    private static final long SEED = 41_871L;
+
+    private RepeatedEquationValidation() { }
+
+    /** The count of held-out predictions is per eligible procedure. Direct fits have no SDK rank. */
+    public record Result(EquationModel model, String winner, int rank, int candidates,
+                         Map&lt;String, Double&gt; mse, int predictions, Set&lt;String&gt; rejected,
+                         Map&lt;String, EquationModel&gt; alternatives) {
+        public Result(EquationModel model, String winner, int rank, int candidates,
+                      Map&lt;String, Double&gt; mse, int predictions, Set&lt;String&gt; rejected) {
+<span class="nc" id="L32">            this(model, winner, rank, candidates, mse, predictions, rejected, Map.of());</span>
+<span class="nc" id="L33">        }</span>
+
+        public Result(EquationModel model, String winner, int rank, int candidates,
+                      Map&lt;String, Double&gt; mse, int predictions) {
+<span class="nc" id="L37">            this(model, winner, rank, candidates, mse, predictions, Set.of());</span>
+<span class="nc" id="L38">        }</span>
+
+<span class="fc" id="L40">        public Result {</span>
+<span class="fc" id="L41">            rejected = Set.copyOf(rejected);</span>
+<span class="fc" id="L42">            alternatives = Collections.unmodifiableMap(new LinkedHashMap&lt;&gt;(alternatives));</span>
+<span class="fc" id="L43">            mse = Collections.unmodifiableMap(new LinkedHashMap&lt;&gt;(mse));</span>
+<span class="fc" id="L44">        }</span>
+    }
+
+    // Declaration order breaks ties. Prefer a checked expression when the symbolic scores coincide.
+<span class="fc" id="L48">    private enum Rule {</span>
+<span class="fc" id="L49">        LINEAR, BOUNDED, PARSIMONIOUS, BEST, RELATIVE, RIDGE, INTERACTION, QUADRATIC;</span>
+
+<span class="fc bfc" id="L51" title="All 6 branches covered.">        boolean regularized() { return this == RIDGE || this == INTERACTION || this == QUADRATIC; }</span>
+
+<span class="fc" id="L53">        String label() { return name().toLowerCase(Locale.ROOT); }</span>
+    }
+
+    /**
+     * Supply independent training rows only. Each of two shuffled three-fold partitions
+     * holds out every row once. A fold regenerates its entire candidate list, including its
+     * own internal validation, without those rows. Scores pool squared errors over rows.
+     * The selected procedure is applied afresh to the full training set. Any external
+     * priors or source models in the options must be independent of these observations.
+     */
+    public static Result fit(double[][] x, double[] y, EquationSearchOptions options, boolean includeLinear) {
+<span class="fc" id="L64">        Objects.requireNonNull(options, &quot;options&quot;);</span>
+<span class="fc" id="L65">        return fit(x, y, includeLinear, (a, b) -&gt; ScientificEquationSearch.discoverWithOptions(a, b, options));</span>
+    }
+
+    /**
+     * As in {@link #fit}, with the linear competitor and a training-only refit stability check.
+     * MSE values include rejected rules so their original validation scores remain auditable.
+     * This is a finite stress test for continuous features, not a domain guarantee.
+     */
+    public static Result fitStable(double[][] x, double[] y, EquationSearchOptions options) {
+<span class="nc" id="L74">        Objects.requireNonNull(options, &quot;options&quot;);</span>
+<span class="nc" id="L75">        return fit(x, y, true, true, (a, b) -&gt; ScientificEquationSearch.discoverWithOptions(a, b, options));</span>
+    }
+
+    /**
+     * Adds fold-local regularized response surfaces to {@link #fitStable}. The alternatives
+     * contain all available full-training refits, including any rejected by validation.
+     * Only the winning model is intended for deployment.
+     */
+    public static Result fitRegularized(double[][] x, double[] y, EquationSearchOptions options) {
+<span class="nc" id="L84">        Objects.requireNonNull(options, &quot;options&quot;);</span>
+<span class="nc" id="L85">        return fit(x, y, true, true, true, (a, b) -&gt; ScientificEquationSearch.discoverWithOptions(a, b, options));</span>
+    }
+
+    /** Replays all supplied training rows within one extra target span on either side. */
+    public static Optional&lt;RankedEquation&gt; bounded(EquationSearchResult result, double[][] x, double[] y) {
+<span class="fc" id="L90">        var range = Arrays.stream(y).summaryStatistics();</span>
+<span class="fc" id="L91">        double span = range.getMax() - range.getMin();</span>
+<span class="fc" id="L92">        return result.selectForDomain(x, Math.max(-Double.MAX_VALUE, range.getMin() - span),</span>
+<span class="fc" id="L93">                Math.min(Double.MAX_VALUE, range.getMax() + span));</span>
+    }
+
+    static Result fit(double[][] x, double[] y, boolean includeLinear,
+                      BiFunction&lt;double[][], double[], EquationSearchResult&gt; discover) {
+<span class="fc" id="L98">        return fit(x, y, includeLinear, false, discover);</span>
+    }
+
+    static Result fit(double[][] x, double[] y, boolean includeLinear, boolean checkStability,
+                      BiFunction&lt;double[][], double[], EquationSearchResult&gt; discover) {
+<span class="fc" id="L103">        return fit(x, y, includeLinear, checkStability, false, discover);</span>
+    }
+
+    static Result fit(double[][] x, double[] y, boolean includeLinear, boolean checkStability,
+                      boolean includeRegularized, BiFunction&lt;double[][], double[], EquationSearchResult&gt; discover) {
+<span class="fc" id="L108">        double magnitude = checkedMagnitude(x, y);</span>
+<span class="fc" id="L109">        var validation = new Validation(x, y, includeLinear, checkStability, includeRegularized, discover);</span>
+<span class="fc" id="L110">        return validation.run(magnitude);</span>
+    }
+
+    private static double checkedMagnitude(double[][] x, double[] y) {
+<span class="pc bpc" id="L114" title="3 of 8 branches missed.">        if (x.length &lt; 12 || x.length != y.length || x[0] == null || x[0].length == 0) {</span>
+<span class="fc" id="L115">            throw new IllegalArgumentException(&quot;Expected at least twelve training rows with inputs and targets&quot;);</span>
+        }
+<span class="fc" id="L117">        double magnitude = 0;</span>
+<span class="fc bfc" id="L118" title="All 2 branches covered.">        for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="pc bpc" id="L119" title="2 of 6 branches missed.">            if (x[i] == null || x[i].length != x[0].length || !Double.isFinite(y[i])</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">                    || !Arrays.stream(x[i]).allMatch(Double::isFinite)) {</span>
+<span class="fc" id="L121">                throw new IllegalArgumentException(&quot;Invalid training row &quot; + i);</span>
+            }
+<span class="fc" id="L123">            magnitude = Math.max(magnitude, Math.abs(y[i]));</span>
+        }
+<span class="fc" id="L125">        return magnitude;</span>
+    }
+
+    /** All mutable state belongs to this single training run. */
+    private static final class Validation {
+        private final double[][] x;
+        private final double[] y;
+        private final boolean includeLinear;
+        private final boolean checkStability;
+        private final boolean includeRegularized;
+        private final BiFunction&lt;double[][], double[], EquationSearchResult&gt; discover;
+<span class="fc" id="L136">        private final Map&lt;Rule, Double&gt; errors = new EnumMap&lt;&gt;(Rule.class);</span>
+<span class="fc" id="L137">        private final ArrayList&lt;Map&lt;Rule, EquationModel&gt;&gt; foldModels = new ArrayList&lt;&gt;(FOLDS * REPEATS);</span>
+<span class="fc" id="L138">        private final Map&lt;String, Double&gt; scores = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L139">        private final Set&lt;String&gt; rejected = new LinkedHashSet&lt;&gt;();</span>
+        private final int predictions;
+
+        Validation(double[][] x, double[] y, boolean includeLinear, boolean checkStability,
+                   boolean includeRegularized,
+<span class="fc" id="L144">                   BiFunction&lt;double[][], double[], EquationSearchResult&gt; discover) {</span>
+<span class="fc" id="L145">            this.x = x;</span>
+<span class="fc" id="L146">            this.y = y;</span>
+<span class="fc" id="L147">            this.includeLinear = includeLinear;</span>
+<span class="fc" id="L148">            this.checkStability = checkStability;</span>
+<span class="fc" id="L149">            this.includeRegularized = includeRegularized;</span>
+<span class="fc" id="L150">            this.discover = discover;</span>
+<span class="fc" id="L151">            predictions = Math.multiplyExact(y.length, REPEATS);</span>
+<span class="fc bfc" id="L152" title="All 2 branches covered.">            for (var rule : Rule.values()) {</span>
+<span class="fc bfc" id="L153" title="All 8 branches covered.">                if (!includeLinear &amp;&amp; rule == Rule.LINEAR || !includeRegularized &amp;&amp; rule.regularized()) continue;</span>
+<span class="fc" id="L154">                errors.put(rule, 0.0);</span>
+            }
+<span class="fc" id="L156">        }</span>
+
+        Result run(double magnitude) {
+<span class="fc" id="L159">            var random = new SplittableRandom(SEED);</span>
+<span class="fc bfc" id="L160" title="All 2 branches covered.">            for (int repeat = 0; repeat &lt; REPEATS; repeat++) {</span>
+<span class="fc" id="L161">                int[] folds = partition(y.length, random);</span>
+<span class="fc bfc" id="L162" title="All 2 branches covered.">                for (int fold = 0; fold &lt; FOLDS; fold++) evaluateFold(folds, fold);</span>
+            }
+<span class="fc" id="L164">            var full = discover.apply(x, y);</span>
+<span class="fc" id="L165">            var refit = models(full, x, y, includeLinear, includeRegularized);</span>
+<span class="fc" id="L166">            return result(full, refit, choose(refit, magnitude));</span>
+        }
+
+        private void evaluateFold(int[] folds, int heldOut) {
+<span class="fc bfc" id="L170" title="All 2 branches covered.">            int[] train = IntStream.range(0, y.length).filter(i -&gt; folds[i] != heldOut).toArray();</span>
+<span class="fc" id="L171">            double[][] a = Arrays.stream(train).mapToObj(i -&gt; x[i].clone()).toArray(double[][]::new);</span>
+<span class="fc" id="L172">            double[] b = Arrays.stream(train).mapToDouble(i -&gt; y[i]).toArray();</span>
+<span class="fc" id="L173">            var models = models(discover.apply(a, b), a, b, includeLinear, includeRegularized);</span>
+<span class="fc bfc" id="L174" title="All 2 branches covered.">            if (checkStability) foldModels.add(models);</span>
+            // A missing model or a single nonfinite prediction disqualifies the whole rule.
+<span class="fc" id="L176">            errors.keySet().retainAll(models.keySet());</span>
+<span class="fc bfc" id="L177" title="All 2 branches covered.">            for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="fc bfc" id="L178" title="All 2 branches covered.">                if (folds[i] != heldOut) continue;</span>
+<span class="fc bfc" id="L179" title="All 2 branches covered.">                for (var entry : errors.entrySet()) {</span>
+<span class="fc" id="L180">                    double residual = models.get(entry.getKey()).predict(x[i]) - y[i];</span>
+<span class="fc" id="L181">                    entry.setValue(Math.hypot(entry.getValue(), residual));</span>
+<span class="fc" id="L182">                }</span>
+            }
+<span class="fc" id="L184">        }</span>
+
+        private Rule choose(Map&lt;Rule, EquationModel&gt; refit, double magnitude) {
+<span class="fc" id="L187">            Rule winner = null;</span>
+<span class="fc" id="L188">            double minimum = Double.POSITIVE_INFINITY;</span>
+<span class="fc" id="L189">            double tolerance = 32 * Math.ulp(magnitude);</span>
+<span class="fc bfc" id="L190" title="All 2 branches covered.">            for (var rule : errors.keySet()) {</span>
+<span class="fc" id="L191">                double rmse = errors.get(rule) / Math.sqrt(predictions);</span>
+<span class="fc" id="L192">                double mse = rmse * rmse;</span>
+<span class="pc bpc" id="L193" title="1 of 4 branches missed.">                if (!Double.isFinite(mse) || !refit.containsKey(rule)) continue;</span>
+<span class="fc" id="L194">                scores.put(rule.label(), mse);</span>
+<span class="fc bfc" id="L195" title="All 4 branches covered.">                if (checkStability &amp;&amp; !RefitStability.accepts(x, y, refit.get(rule),</span>
+<span class="fc" id="L196">                        foldModels.stream().map(m -&gt; m.get(rule)).toList())) {</span>
+<span class="fc" id="L197">                    rejected.add(rule.label());</span>
+<span class="fc" id="L198">                    continue;</span>
+                }
+                // Treat errors within roundoff of zero as ties, retaining the actual MSE for reporting.
+<span class="fc" id="L201">                double score = Math.max(tolerance, rmse);</span>
+<span class="fc bfc" id="L202" title="All 2 branches covered.">                if (score &lt; minimum) {</span>
+<span class="fc" id="L203">                    minimum = score;</span>
+<span class="fc" id="L204">                    winner = rule;</span>
+                }
+<span class="fc" id="L206">            }</span>
+<span class="fc bfc" id="L207" title="All 2 branches covered.">            if (winner == null) throw new IllegalStateException(&quot;No validated equation for repeated validation&quot;);</span>
+<span class="fc" id="L208">            return winner;</span>
+        }
+
+        private Result result(EquationSearchResult full, Map&lt;Rule, EquationModel&gt; refit, Rule winner) {
+<span class="fc" id="L212">            var model = refit.get(winner);</span>
+<span class="fc" id="L213">            int rank = 0;</span>
+<span class="fc" id="L214">            int count = 0;</span>
+<span class="fc bfc" id="L215" title="All 4 branches covered.">            if (winner != Rule.LINEAR &amp;&amp; !winner.regularized()) {</span>
+<span class="fc" id="L216">                count = full.ranked().size();</span>
+<span class="fc bfc" id="L217" title="All 2 branches covered.">                rank = 1 + IntStream.range(0, count).filter(i -&gt; full.ranked().get(i).model() == model)</span>
+<span class="fc" id="L218">                        .findFirst().orElseThrow();</span>
+            }
+<span class="fc" id="L220">            var alternatives = new LinkedHashMap&lt;String, EquationModel&gt;();</span>
+<span class="fc" id="L221">            refit.forEach((rule, candidate) -&gt; {</span>
+<span class="fc bfc" id="L222" title="All 2 branches covered.">                if (rule.regularized()) alternatives.put(rule.label(), candidate);</span>
+<span class="fc" id="L223">            });</span>
+<span class="fc" id="L224">            return new Result(model, winner.label(), rank, count, scores, predictions, rejected, alternatives);</span>
+        }
+    }
+
+    private static int[] partition(int rows, SplittableRandom random) {
+<span class="fc" id="L229">        int[] folds = IntStream.range(0, rows).map(i -&gt; i % FOLDS).toArray();</span>
+<span class="fc bfc" id="L230" title="All 2 branches covered.">        for (int i = rows - 1; i &gt; 0; i--) {</span>
+<span class="fc" id="L231">            int j = random.nextInt(i + 1);</span>
+<span class="fc" id="L232">            int swap = folds[i];</span>
+<span class="fc" id="L233">            folds[i] = folds[j];</span>
+<span class="fc" id="L234">            folds[j] = swap;</span>
+        }
+<span class="fc" id="L236">        return folds;</span>
+    }
+
+    private static Map&lt;Rule, EquationModel&gt; models(EquationSearchResult result, double[][] x, double[] y,
+                                                    boolean includeLinear, boolean includeRegularized) {
+<span class="fc" id="L241">        var models = new EnumMap&lt;Rule, EquationModel&gt;(Rule.class);</span>
+<span class="fc bfc" id="L242" title="All 2 branches covered.">        if (includeLinear) linear(x, y).ifPresent(m -&gt; models.put(Rule.LINEAR, m));</span>
+<span class="fc" id="L243">        bounded(result, x, y).ifPresent(r -&gt; models.put(Rule.BOUNDED, r.model()));</span>
+<span class="fc" id="L244">        result.parsimonious().or(result::best).ifPresent(r -&gt; models.put(Rule.PARSIMONIOUS, r.model()));</span>
+<span class="fc" id="L245">        result.best().ifPresent(r -&gt; models.put(Rule.BEST, r.model()));</span>
+<span class="fc" id="L246">        result.relativeErrorSelection().ifPresent(r -&gt; models.put(Rule.RELATIVE, r.model()));</span>
+<span class="fc bfc" id="L247" title="All 2 branches covered.">        if (includeRegularized) {</span>
+<span class="fc" id="L248">            RegularizedResponseSurfaces.fit(x, y).forEach((name, model) -&gt;</span>
+<span class="fc" id="L249">                    models.put(Rule.valueOf(name.toUpperCase(Locale.ROOT)), model));</span>
+        }
+<span class="fc" id="L251">        return models;</span>
+    }
+
+    private static Optional&lt;EquationModel&gt; linear(double[][] x, double[] y) {
+<span class="fc" id="L255">        int width = x[0].length;</span>
+<span class="fc" id="L256">        double[][] columns = new double[width][y.length];</span>
+<span class="fc" id="L257">        double[] means = new double[width];</span>
+<span class="fc bfc" id="L258" title="All 2 branches covered.">        for (int j = 0; j &lt; width; j++) {</span>
+<span class="fc bfc" id="L259" title="All 2 branches covered.">            for (int i = 0; i &lt; y.length; i++) columns[j][i] = x[i][j];</span>
+<span class="fc" id="L260">            means[j] = Arrays.stream(columns[j]).average().orElseThrow();</span>
+        }
+<span class="fc" id="L262">        double[] slopes = CenteredLeastSquares.solve(columns, y.clone());</span>
+<span class="fc" id="L263">        double intercept = Arrays.stream(y).average().orElseThrow();</span>
+<span class="fc bfc" id="L264" title="All 2 branches covered.">        for (int j = 0; j &lt; width; j++) intercept = Math.fma(-slopes[j], means[j], intercept);</span>
+<span class="pc bpc" id="L265" title="1 of 2 branches missed.">        if (!Double.isFinite(intercept)) return Optional.empty();</span>
+<span class="fc" id="L266">        var formula = ScientificFormula.literal(intercept);</span>
+<span class="fc bfc" id="L267" title="All 2 branches covered.">        for (int j = 0; j &lt; width; j++) {</span>
+<span class="fc bfc" id="L268" title="All 2 branches covered.">            if (slopes[j] != 0) {</span>
+<span class="fc" id="L269">                formula = formula.add(ScientificFormula.literal(slopes[j]).multiply(ScientificFormula.input(j)));</span>
+            }
+        }
+<span class="fc" id="L272">        return Optional.of(new EquationModel(&quot;linear&quot;, formula.expression(), formula.operationCount() + 1,</span>
+                width + 1, formula));
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

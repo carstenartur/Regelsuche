@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>EquationSearchBudget.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">EquationSearchBudget.java</span></div><h1>EquationSearchBudget.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+/**
+ * Bounds optional work after the ordinary equation portfolio has been generated.
+ * The deadline counts from search entry, including the time spent generating that portfolio;
+ * the ordinary portfolio still completes when it exceeds a very small allowance.
+ * Time checks are cooperative; a running numerical operation finishes before the next check.
+ * Refits count candidate refinement starts and priority regressions across all progressive levels,
+ * not individual linear solves inside screening or refinement. Zero time or refits disables additional work.
+ */
+public record EquationSearchBudget(long maxMillis, int maxRefits, int maxCoordinates, int maxLevels) {
+<span class="fc" id="L12">    public EquationSearchBudget {</span>
+<span class="pc bpc" id="L13" title="1 of 4 branches missed.">        if (maxMillis &lt; 0 || maxMillis &gt; 3_600_000) {</span>
+<span class="fc" id="L14">            throw new IllegalArgumentException(&quot;maxMillis must be 0 to 3600000&quot;);</span>
+        }
+<span class="pc bpc" id="L16" title="1 of 4 branches missed.">        if (maxRefits &lt; 0 || maxRefits &gt; 100_000) {</span>
+<span class="fc" id="L17">            throw new IllegalArgumentException(&quot;maxRefits must be 0 to 100000&quot;);</span>
+        }
+<span class="pc bpc" id="L19" title="1 of 4 branches missed.">        if (maxCoordinates &lt; 2 || maxCoordinates &gt; 512) {</span>
+<span class="fc" id="L20">            throw new IllegalArgumentException(&quot;maxCoordinates must be 2 to 512&quot;);</span>
+        }
+<span class="pc bpc" id="L22" title="1 of 4 branches missed.">        if (maxLevels &lt; 1 || maxLevels &gt; 3) {</span>
+<span class="fc" id="L23">            throw new IllegalArgumentException(&quot;maxLevels must be 1 to 3&quot;);</span>
+        }
+<span class="fc" id="L25">    }</span>
+
+    /** A bounded starting profile, not a claim that the values are optimal for every dataset. */
+    public static EquationSearchBudget standard() {
+<span class="fc" id="L29">        return new EquationSearchBudget(2_000, 128, 192, 3);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

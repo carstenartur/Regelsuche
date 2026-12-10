@@ -204,7 +204,7 @@ public final class ScalarTemplateRegression {
                 }
 <span class="fc" id="L205">                return supportedWithResidual(</span>
                     samples,
-<span class="pc bpc" id="L207" title="1 of 2 branches missed.">                    sample -&gt; Math.abs(sample.x() + b) &lt;= EPSILON ? Double.NaN : a / (sample.x() + b),</span>
+<span class="fc bfc" id="L207" title="All 2 branches covered.">                    sample -&gt; Math.abs(sample.x() + b) &lt;= EPSILON ? Double.NaN : a / (sample.x() + b),</span>
                     minimumSupport
 <span class="fc" id="L209">                ).map(support -&gt; new Fit(</span>
                     &quot;rational-reciprocal-shift&quot;,
@@ -267,8 +267,8 @@ public final class ScalarTemplateRegression {
 <span class="fc" id="L267">            double maxResidual = 0.0;</span>
 <span class="fc bfc" id="L268" title="All 2 branches covered.">            for (Sample sample : samples) {</span>
 <span class="fc" id="L269">                double predicted = evaluator.applyAsDouble(sample);</span>
-<span class="pc bpc" id="L270" title="1 of 2 branches missed.">                if (!Double.isFinite(predicted)) {</span>
-<span class="nc" id="L271">                    continue;</span>
+<span class="fc bfc" id="L270" title="All 2 branches covered.">                if (!Double.isFinite(predicted)) {</span>
+<span class="fc" id="L271">                    continue;</span>
                 }
 <span class="fc" id="L273">                double residual = Math.abs(sample.y() - predicted);</span>
 <span class="fc bfc" id="L274" title="All 2 branches covered.">                if (residual &lt;= EPSILON) {</span>

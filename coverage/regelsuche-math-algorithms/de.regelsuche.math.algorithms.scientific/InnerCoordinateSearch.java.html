@@ -52,290 +52,302 @@ final class InnerCoordinateSearch {
 <span class="fc" id="L52">    private final double[] second = new double[SCREEN];</span>
 <span class="fc" id="L53">    private final Map&lt;String, EquationModel&gt; found = new LinkedHashMap&lt;&gt;();</span>
 <span class="fc" id="L54">    private final List&lt;Start&gt; starts = new ArrayList&lt;&gt;();</span>
+    private final SearchDiagnostics.Recorder trace;
 
-<span class="fc" id="L56">    private InnerCoordinateSearch(double[][] rows, double[] y) {</span>
-<span class="fc" id="L57">        this.rows = rows;</span>
-<span class="fc" id="L58">        this.y = y;</span>
-<span class="fc bfc" id="L59" title="All 2 branches covered.">        for (int i = 0; i &lt; SCREEN; i++) {</span>
-<span class="fc" id="L60">            probes[i] = i * (y.length - 1) / (SCREEN - 1);</span>
-<span class="fc" id="L61">            target[i] = y[probes[i]];</span>
+<span class="fc" id="L57">    private InnerCoordinateSearch(double[][] rows, double[] y, SearchDiagnostics.Recorder trace) {</span>
+<span class="fc" id="L58">        this.rows = rows;</span>
+<span class="fc" id="L59">        this.y = y;</span>
+<span class="fc" id="L60">        this.trace = trace;</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">        for (int i = 0; i &lt; SCREEN; i++) {</span>
+<span class="fc" id="L62">            probes[i] = i * (y.length - 1) / (SCREEN - 1);</span>
+<span class="fc" id="L63">            target[i] = y[probes[i]];</span>
         }
-<span class="fc" id="L63">    }</span>
+<span class="fc" id="L65">    }</span>
 
     static List&lt;EquationModel&gt; fit(double[][] x, double[] y) {
-<span class="pc bpc" id="L66" title="1 of 6 branches missed.">        if (x.length &lt; 36 || x[0].length &gt; 8 || !Arrays.stream(y).allMatch(Double::isFinite)) return List.of();</span>
-<span class="fc" id="L67">        var result = new ArrayList&lt;&gt;(InnerFactorSearch.fit(x, y));</span>
-<span class="fc" id="L68">        var search = new InnerCoordinateSearch(x, y);</span>
-<span class="fc bfc" id="L69" title="All 2 branches covered.">        if (unitDirection(search.target)) {</span>
-<span class="fc" id="L70">            search.search();</span>
-<span class="fc" id="L71">            result.addAll(search.found.values());</span>
+<span class="fc" id="L68">        return fit(x, y, new SearchDiagnostics(false).stage(&quot;inner_coordinate&quot;, 0));</span>
+    }
+
+    static List&lt;EquationModel&gt; fit(double[][] x, double[] y, SearchDiagnostics.Recorder trace) {
+<span class="pc bpc" id="L72" title="1 of 6 branches missed.">        if (x.length &lt; 36 || x[0].length &gt; 8 || !Arrays.stream(y).allMatch(Double::isFinite)) return List.of();</span>
+<span class="fc" id="L73">        var result = new ArrayList&lt;&gt;(InnerFactorSearch.fit(x, y, trace));</span>
+<span class="fc" id="L74">        var search = new InnerCoordinateSearch(x, y, trace);</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">        if (unitDirection(search.target)) {</span>
+<span class="fc" id="L76">            search.search();</span>
+<span class="fc" id="L77">            result.addAll(search.found.values());</span>
         }
-<span class="fc" id="L73">        return result;</span>
+<span class="fc" id="L79">        return result;</span>
     }
 
     private void search() {
-<span class="fc" id="L77">        var raw = new ArrayList&lt;Axis&gt;();</span>
-<span class="fc bfc" id="L78" title="All 2 branches covered.">        for (int i = 0; i &lt; rows[0].length; i++) add(raw, ScientificFormula.input(i));</span>
-<span class="fc" id="L79">        var leaves = new ArrayList&lt;&gt;(raw);</span>
-<span class="fc bfc" id="L80" title="All 2 branches covered.">        for (var v : raw) {</span>
-<span class="fc" id="L81">            add(leaves, v.term.sqrt());</span>
-<span class="fc" id="L82">            add(leaves, v.term.log());</span>
-<span class="fc" id="L83">            add(leaves, v.term.sin());</span>
-<span class="fc" id="L84">            add(leaves, v.term.cos());</span>
-<span class="fc" id="L85">            add(leaves, literal(1).divide(v.term));</span>
-<span class="fc" id="L86">        }</span>
-<span class="fc" id="L87">        var factors = products(raw, leaves);</span>
-<span class="fc bfc" id="L88" title="All 2 branches covered.">        for (var axis : arguments(raw, leaves)) screenSingle(axis);</span>
-<span class="fc bfc" id="L89" title="All 2 branches covered.">        for (var x : raw) {</span>
-<span class="fc bfc" id="L90" title="All 4 branches covered.">            for (var z : leaves) if (x != z) screenMixed(x, z);</span>
-<span class="fc bfc" id="L91" title="All 2 branches covered.">            for (var f : factors) {</span>
-<span class="fc bfc" id="L92" title="All 2 branches covered.">                for (int sign : new int[]{1, -1}) {</span>
-<span class="fc" id="L93">                    shifted(new Shape(Link.LOG, x, null, sign, f));</span>
-<span class="fc" id="L94">                    shifted(new Shape(Link.ROOT, x, null, sign, f));</span>
+<span class="fc" id="L83">        var raw = new ArrayList&lt;Axis&gt;();</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">        for (int i = 0; i &lt; rows[0].length; i++) add(raw, ScientificFormula.input(i));</span>
+<span class="fc" id="L85">        var leaves = new ArrayList&lt;&gt;(raw);</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">        for (var v : raw) {</span>
+<span class="fc" id="L87">            add(leaves, v.term.sqrt());</span>
+<span class="fc" id="L88">            add(leaves, v.term.log());</span>
+<span class="fc" id="L89">            add(leaves, v.term.sin());</span>
+<span class="fc" id="L90">            add(leaves, v.term.cos());</span>
+<span class="fc" id="L91">            add(leaves, literal(1).divide(v.term));</span>
+<span class="fc" id="L92">        }</span>
+<span class="fc" id="L93">        var factors = products(raw, leaves);</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">        for (var axis : arguments(raw, leaves)) screenSingle(axis);</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">        for (var x : raw) {</span>
+<span class="fc bfc" id="L96" title="All 4 branches covered.">            for (var z : leaves) if (x != z) screenMixed(x, z);</span>
+<span class="fc bfc" id="L97" title="All 2 branches covered.">            for (var f : factors) {</span>
+<span class="fc bfc" id="L98" title="All 2 branches covered.">                for (int sign : new int[]{1, -1}) {</span>
+<span class="fc" id="L99">                    shifted(new Shape(Link.LOG, x, null, sign, f));</span>
+<span class="fc" id="L100">                    shifted(new Shape(Link.ROOT, x, null, sign, f));</span>
                 }
-<span class="fc" id="L96">            }</span>
-<span class="fc" id="L97">        }</span>
-<span class="fc bfc" id="L98" title="All 2 branches covered.">        for (var link : Link.values()) {</span>
-<span class="fc bfc" id="L99" title="All 2 branches covered.">            starts.stream().filter(s -&gt; s.shape.link == link)</span>
-<span class="fc" id="L100">                    .sorted(Comparator.comparingDouble(Start::score).reversed())</span>
-<span class="fc" id="L101">                    .limit(REFITS_PER_LINK).forEach(this::refine);</span>
+<span class="fc" id="L102">            }</span>
+<span class="fc" id="L103">        }</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">        for (var link : Link.values()) {</span>
+<span class="fc bfc" id="L105" title="All 2 branches covered.">            starts.stream().filter(s -&gt; s.shape.link == link)</span>
+<span class="fc" id="L106">                    .sorted(Comparator.comparingDouble(Start::score).reversed())</span>
+<span class="fc" id="L107">                    .limit(REFITS_PER_LINK).forEach(this::refine);</span>
         }
-<span class="fc" id="L103">    }</span>
+<span class="fc" id="L109">    }</span>
 
     private List&lt;Axis&gt; arguments(List&lt;Axis&gt; raw, List&lt;Axis&gt; leaves) {
-<span class="fc" id="L106">        var result = new ArrayList&lt;&gt;(leaves);</span>
-<span class="fc bfc" id="L107" title="All 2 branches covered.">        for (int i = 0; i &lt; raw.size(); i++) {</span>
-<span class="fc" id="L108">            var v = raw.get(i).term;</span>
-<span class="fc" id="L109">            add(result, v.multiply(v));</span>
-<span class="fc bfc" id="L110" title="All 2 branches covered.">            for (int j = 0; j &lt; i; j++) {</span>
-<span class="fc" id="L111">                var w = raw.get(j).term;</span>
-<span class="fc bfc" id="L112" title="All 2 branches covered.">                for (var t : List.of(w.add(v), w.subtract(v), w.multiply(v), w.divide(v), v.divide(w))) add(result, t);</span>
+<span class="fc" id="L112">        var result = new ArrayList&lt;&gt;(leaves);</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">        for (int i = 0; i &lt; raw.size(); i++) {</span>
+<span class="fc" id="L114">            var v = raw.get(i).term;</span>
+<span class="fc" id="L115">            add(result, v.multiply(v));</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">            for (int j = 0; j &lt; i; j++) {</span>
+<span class="fc" id="L117">                var w = raw.get(j).term;</span>
+<span class="fc bfc" id="L118" title="All 2 branches covered.">                for (var t : List.of(w.add(v), w.subtract(v), w.multiply(v), w.divide(v), v.divide(w))) add(result, t);</span>
             }
         }
-<span class="fc" id="L115">        return result;</span>
+<span class="fc" id="L121">        return result;</span>
     }
 
     private List&lt;Axis&gt; products(List&lt;Axis&gt; raw, List&lt;Axis&gt; leaves) {
-<span class="fc" id="L119">        var result = new ArrayList&lt;&gt;(raw);</span>
-<span class="fc bfc" id="L120" title="All 2 branches covered.">        for (int i = 0; i &lt; leaves.size(); i++) {</span>
-<span class="fc bfc" id="L121" title="All 4 branches covered.">            for (int j = 0; j &lt; raw.size() &amp;&amp; j &lt;= i; j++) {</span>
-<span class="pc bpc" id="L122" title="1 of 2 branches missed.">                if (result.size() &gt;= 48) return result;</span>
-<span class="fc" id="L123">                add(result, raw.get(j).term.multiply(leaves.get(i).term));</span>
+<span class="fc" id="L125">        var result = new ArrayList&lt;&gt;(raw);</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">        for (int i = 0; i &lt; leaves.size(); i++) {</span>
+<span class="fc bfc" id="L127" title="All 4 branches covered.">            for (int j = 0; j &lt; raw.size() &amp;&amp; j &lt;= i; j++) {</span>
+<span class="pc bpc" id="L128" title="1 of 2 branches missed.">                if (result.size() &gt;= 48) return result;</span>
+<span class="fc" id="L129">                add(result, raw.get(j).term.multiply(leaves.get(i).term));</span>
             }
         }
-<span class="fc" id="L126">        return result;</span>
+<span class="fc" id="L132">        return result;</span>
     }
 
     private void add(List&lt;Axis&gt; axes, ScientificFormula term) {
-<span class="fc" id="L130">        double[] values = CoordinateDictionary.values(term, rows);</span>
-<span class="fc bfc" id="L131" title="All 2 branches covered.">        if (values == null) return;</span>
-<span class="fc" id="L132">        double low = Double.POSITIVE_INFINITY, high = Double.NEGATIVE_INFINITY;</span>
-<span class="fc bfc" id="L133" title="All 2 branches covered.">        for (double v : values) {</span>
-<span class="fc" id="L134">            low = Math.min(low, v);</span>
-<span class="fc" id="L135">            high = Math.max(high, v);</span>
+<span class="fc" id="L136">        double[] values = CoordinateDictionary.values(term, rows);</span>
+<span class="fc bfc" id="L137" title="All 2 branches covered.">        if (values == null) return;</span>
+<span class="fc" id="L138">        double low = Double.POSITIVE_INFINITY, high = Double.NEGATIVE_INFINITY;</span>
+<span class="fc bfc" id="L139" title="All 2 branches covered.">        for (double v : values) {</span>
+<span class="fc" id="L140">            low = Math.min(low, v);</span>
+<span class="fc" id="L141">            high = Math.max(high, v);</span>
         }
-<span class="pc bpc" id="L137" title="2 of 4 branches missed.">        if (high &gt; low &amp;&amp; Double.isFinite(high - low)) axes.add(new Axis(term, values, low, high));</span>
-<span class="fc" id="L138">    }</span>
+<span class="pc bpc" id="L143" title="2 of 4 branches missed.">        if (high &gt; low &amp;&amp; Double.isFinite(high - low)) axes.add(new Axis(term, values, low, high));</span>
+<span class="fc" id="L144">    }</span>
 
     private void screenSingle(Axis x) {
-<span class="fc bfc" id="L141" title="All 2 branches covered.">        for (var link : List.of(Link.WAVE, Link.EXP)) {</span>
-<span class="fc" id="L142">            var shape = new Shape(link, x, null, 1, null);</span>
-<span class="fc" id="L143">            Start best = null;</span>
-<span class="fc bfc" id="L144" title="All 2 branches covered.">            for (double rate : RATES) {</span>
-<span class="fc" id="L145">                best = offer(best, shape, rate / x.span(), 0);</span>
-<span class="fc bfc" id="L146" title="All 2 branches covered.">                if (link == Link.EXP) best = offer(best, shape, -rate / x.span(), 0);</span>
+<span class="fc bfc" id="L147" title="All 2 branches covered.">        for (var link : List.of(Link.WAVE, Link.EXP)) {</span>
+<span class="fc" id="L148">            var shape = new Shape(link, x, null, 1, null);</span>
+<span class="fc" id="L149">            Start best = null;</span>
+<span class="fc bfc" id="L150" title="All 2 branches covered.">            for (double rate : RATES) {</span>
+<span class="fc" id="L151">                best = offer(best, shape, rate / x.span(), 0);</span>
+<span class="fc bfc" id="L152" title="All 2 branches covered.">                if (link == Link.EXP) best = offer(best, shape, -rate / x.span(), 0);</span>
             }
-<span class="fc bfc" id="L148" title="All 2 branches covered.">            if (best != null) starts.add(best);</span>
-<span class="fc" id="L149">        }</span>
-<span class="fc bfc" id="L150" title="All 2 branches covered.">        for (var link : List.of(Link.LOG, Link.ROOT)) {</span>
-<span class="fc bfc" id="L151" title="All 2 branches covered.">            for (int sign : new int[]{1, -1}) shifted(new Shape(link, x, null, sign, null));</span>
-<span class="fc" id="L152">        }</span>
-<span class="fc" id="L153">    }</span>
+<span class="fc bfc" id="L154" title="All 2 branches covered.">            if (best != null) starts.add(best);</span>
+<span class="fc" id="L155">        }</span>
+<span class="fc bfc" id="L156" title="All 2 branches covered.">        for (var link : List.of(Link.LOG, Link.ROOT)) {</span>
+<span class="fc bfc" id="L157" title="All 2 branches covered.">            for (int sign : new int[]{1, -1}) shifted(new Shape(link, x, null, sign, null));</span>
+<span class="fc" id="L158">        }</span>
+<span class="fc" id="L159">    }</span>
 
     private void shifted(Shape shape) {
-<span class="fc" id="L156">        Start best = null;</span>
-<span class="fc bfc" id="L157" title="All 2 branches covered.">        double boundary = shape.sign &gt; 0 ? -shape.x.low : shape.x.high;</span>
+<span class="fc" id="L162">        Start best = null;</span>
+<span class="fc bfc" id="L163" title="All 2 branches covered.">        double boundary = shape.sign &gt; 0 ? -shape.x.low : shape.x.high;</span>
         // The derivative of a square root at the boundary is singular. Score that endpoint explicitly.
-<span class="fc bfc" id="L159" title="All 2 branches covered.">        if (shape.link == Link.ROOT) {</span>
-<span class="fc" id="L160">            var endpoint = offer(null, shape, boundary, 0);</span>
-<span class="fc bfc" id="L161" title="All 4 branches covered.">            if (endpoint != null &amp;&amp; endpoint.score &gt;= 1 - 1e-12) starts.add(endpoint);</span>
+<span class="fc bfc" id="L165" title="All 2 branches covered.">        if (shape.link == Link.ROOT) {</span>
+<span class="fc" id="L166">            var endpoint = offer(null, shape, boundary, 0);</span>
+<span class="fc bfc" id="L167" title="All 4 branches covered.">            if (endpoint != null &amp;&amp; endpoint.score &gt;= 1 - 1e-12) starts.add(endpoint);</span>
         }
-<span class="fc bfc" id="L163" title="All 2 branches covered.">        for (double distance : DISTANCES) {</span>
-<span class="fc" id="L164">            best = offer(best, shape, boundary + distance * shape.x.span(), 0);</span>
+<span class="fc bfc" id="L169" title="All 2 branches covered.">        for (double distance : DISTANCES) {</span>
+<span class="fc" id="L170">            best = offer(best, shape, boundary + distance * shape.x.span(), 0);</span>
         }
-<span class="fc bfc" id="L166" title="All 2 branches covered.">        if (best == null) return;</span>
+<span class="fc bfc" id="L172" title="All 2 branches covered.">        if (best == null) return;</span>
         // A coarse domain shift can be indistinguishable from choosing the wrong multiplier.
         // Narrow its logarithmic interval on the probes before comparing different structures.
-<span class="fc bfc" id="L169" title="All 2 branches covered.">        for (double ratio = 2; ratio &gt; 1.05; ratio = Math.sqrt(ratio)) {</span>
-<span class="fc" id="L170">            double gap = best.a - boundary;</span>
-<span class="fc" id="L171">            best = offer(best, shape, boundary + gap / ratio, 0);</span>
-<span class="fc" id="L172">            best = offer(best, shape, boundary + gap * ratio, 0);</span>
+<span class="fc bfc" id="L175" title="All 2 branches covered.">        for (double ratio = 2; ratio &gt; 1.05; ratio = Math.sqrt(ratio)) {</span>
+<span class="fc" id="L176">            double gap = best.a - boundary;</span>
+<span class="fc" id="L177">            best = offer(best, shape, boundary + gap / ratio, 0);</span>
+<span class="fc" id="L178">            best = offer(best, shape, boundary + gap * ratio, 0);</span>
         }
-<span class="fc" id="L174">        starts.add(best);</span>
-<span class="fc" id="L175">    }</span>
+<span class="fc" id="L180">        starts.add(best);</span>
+<span class="fc" id="L181">    }</span>
 
     private void screenMixed(Axis x, Axis z) {
-<span class="fc" id="L178">        var shape = new Shape(Link.WAVE, x, z, 1, null);</span>
-<span class="fc" id="L179">        Start best = null;</span>
-<span class="fc bfc" id="L180" title="All 2 branches covered.">        for (double u : MIXED_RATES) {</span>
-<span class="fc bfc" id="L181" title="All 2 branches covered.">            for (double v : MIXED_RATES) {</span>
-<span class="fc" id="L182">                best = offer(best, shape, u / x.span(), v / z.span());</span>
-<span class="fc" id="L183">                best = offer(best, shape, u / x.span(), -v / z.span());</span>
+<span class="fc" id="L184">        var shape = new Shape(Link.WAVE, x, z, 1, null);</span>
+<span class="fc" id="L185">        Start best = null;</span>
+<span class="fc bfc" id="L186" title="All 2 branches covered.">        for (double u : MIXED_RATES) {</span>
+<span class="fc bfc" id="L187" title="All 2 branches covered.">            for (double v : MIXED_RATES) {</span>
+<span class="fc" id="L188">                best = offer(best, shape, u / x.span(), v / z.span());</span>
+<span class="fc" id="L189">                best = offer(best, shape, u / x.span(), -v / z.span());</span>
             }
         }
-<span class="fc bfc" id="L186" title="All 2 branches covered.">        if (best != null) starts.add(best);</span>
-<span class="fc" id="L187">    }</span>
+<span class="fc bfc" id="L192" title="All 2 branches covered.">        if (best != null) starts.add(best);</span>
+<span class="fc" id="L193">    }</span>
 
     /** The squared projection onto sine and cosine eliminates phase and amplitude during screening. */
     private Start offer(Start best, Shape shape, double a, double b) {
-<span class="fc bfc" id="L191" title="All 2 branches covered.">        boolean wave = shape.link == Link.WAVE;</span>
-<span class="fc bfc" id="L192" title="All 2 branches covered.">        for (int j = 0; j &lt; SCREEN; j++) {</span>
-<span class="fc" id="L193">            int i = probes[j];</span>
-<span class="fc" id="L194">            double t = shape.argument(i, a, b);</span>
-<span class="fc" id="L195">            first[j] = shape.value(i, t);</span>
-<span class="fc bfc" id="L196" title="All 2 branches covered.">            if (!Double.isFinite(first[j])) return best;</span>
-<span class="fc bfc" id="L197" title="All 2 branches covered.">            if (wave) second[j] = Math.cos(t);</span>
+<span class="fc" id="L197">        trace.proposed();</span>
+<span class="fc bfc" id="L198" title="All 2 branches covered.">        boolean wave = shape.link == Link.WAVE;</span>
+<span class="fc bfc" id="L199" title="All 2 branches covered.">        for (int j = 0; j &lt; SCREEN; j++) {</span>
+<span class="fc" id="L200">            int i = probes[j];</span>
+<span class="fc" id="L201">            double t = shape.argument(i, a, b);</span>
+<span class="fc" id="L202">            first[j] = shape.value(i, t);</span>
+<span class="fc bfc" id="L203" title="All 2 branches covered.">            if (!Double.isFinite(first[j])) { trace.nonfiniteRejected(); return best; }</span>
+<span class="fc bfc" id="L204" title="All 2 branches covered.">            if (wave) second[j] = Math.cos(t);</span>
         }
-<span class="fc bfc" id="L199" title="All 2 branches covered.">        if (!unitDirection(first)) return best;</span>
-<span class="fc" id="L200">        double u = dot(first, target);</span>
-<span class="fc" id="L201">        double score = u * u;</span>
-<span class="pc bpc" id="L202" title="1 of 4 branches missed.">        if (wave &amp;&amp; unitDirection(second)) {</span>
-<span class="fc" id="L203">            double v = dot(second, target), c = dot(first, second);</span>
-<span class="fc" id="L204">            double scale = 1 - c * c;</span>
-<span class="fc bfc" id="L205" title="All 2 branches covered.">            if (scale &gt; 1e-10) score += (v - c * u) * (v - c * u) / scale;</span>
+<span class="fc bfc" id="L206" title="All 2 branches covered.">        if (!unitDirection(first)) { trace.screenRejected(); return best; }</span>
+<span class="fc" id="L207">        double u = dot(first, target);</span>
+<span class="fc" id="L208">        double score = u * u;</span>
+<span class="pc bpc" id="L209" title="1 of 4 branches missed.">        if (wave &amp;&amp; unitDirection(second)) {</span>
+<span class="fc" id="L210">            double v = dot(second, target), c = dot(first, second);</span>
+<span class="fc" id="L211">            double scale = 1 - c * c;</span>
+<span class="fc bfc" id="L212" title="All 2 branches covered.">            if (scale &gt; 1e-10) score += (v - c * u) * (v - c * u) / scale;</span>
         }
-<span class="pc bpc" id="L207" title="1 of 8 branches missed.">        if (!Double.isFinite(score) || score &lt; 0.85 || best != null &amp;&amp; score &lt;= best.score) return best;</span>
-<span class="fc" id="L208">        return new Start(shape, a, b, score);</span>
+<span class="pc bpc" id="L214" title="1 of 8 branches missed.">        if (!Double.isFinite(score) || score &lt; 0.85 || best != null &amp;&amp; score &lt;= best.score) {</span>
+<span class="fc" id="L215">            trace.screenRejected();</span>
+<span class="fc" id="L216">            return best;</span>
+        }
+<span class="fc" id="L218">        return new Start(shape, a, b, score);</span>
     }
 
     private Trial trial(Shape shape, double a, double b) {
-<span class="pc bpc" id="L212" title="2 of 4 branches missed.">        if (!Double.isFinite(a) || !Double.isFinite(b)) return null;</span>
-<span class="fc bfc" id="L213" title="All 2 branches covered.">        double[][] columns = new double[shape.link == Link.WAVE ? 2 : 1][y.length];</span>
-<span class="fc bfc" id="L214" title="All 2 branches covered.">        for (int i = 0; i &lt; y.length; i++) {</span>
-<span class="fc" id="L215">            double t = shape.argument(i, a, b);</span>
-<span class="fc" id="L216">            columns[0][i] = shape.value(i, t);</span>
-<span class="fc bfc" id="L217" title="All 2 branches covered.">            if (!Double.isFinite(columns[0][i])) return null;</span>
-<span class="fc bfc" id="L218" title="All 2 branches covered.">            if (columns.length == 2) columns[1][i] = Math.cos(t);</span>
+<span class="pc bpc" id="L222" title="2 of 4 branches missed.">        if (!Double.isFinite(a) || !Double.isFinite(b)) return null;</span>
+<span class="fc bfc" id="L223" title="All 2 branches covered.">        double[][] columns = new double[shape.link == Link.WAVE ? 2 : 1][y.length];</span>
+<span class="fc bfc" id="L224" title="All 2 branches covered.">        for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="fc" id="L225">            double t = shape.argument(i, a, b);</span>
+<span class="fc" id="L226">            columns[0][i] = shape.value(i, t);</span>
+<span class="fc bfc" id="L227" title="All 2 branches covered.">            if (!Double.isFinite(columns[0][i])) return null;</span>
+<span class="fc bfc" id="L228" title="All 2 branches covered.">            if (columns.length == 2) columns[1][i] = Math.cos(t);</span>
         }
-<span class="fc" id="L220">        var fit = ResidualSpectrumSearch.profile(columns, y, new double[0]);</span>
-<span class="pc bpc" id="L221" title="1 of 2 branches missed.">        return Double.isFinite(fit.sse()) ? new Trial(a, b, columns, fit) : null;</span>
+<span class="fc" id="L230">        var fit = ResidualSpectrumSearch.profile(columns, y, new double[0]);</span>
+<span class="pc bpc" id="L231" title="1 of 2 branches missed.">        return Double.isFinite(fit.sse()) ? new Trial(a, b, columns, fit) : null;</span>
     }
 
     /** Joint Gauss-Newton step for the inner parameters, with the linear parameters re-estimated at every trial. */
     private void refine(Start start) {
-<span class="fc" id="L226">        var shape = start.shape;</span>
-<span class="fc" id="L227">        var current = trial(shape, start.a, start.b);</span>
-<span class="pc bpc" id="L228" title="1 of 2 branches missed.">        if (current == null) return;</span>
-<span class="fc bfc" id="L229" title="All 4 branches covered.">        for (int step = 0; step &lt; 24 &amp;&amp; current.fit.sse() &gt; 0; step++) {</span>
-<span class="fc" id="L230">            var delta = step(shape, current);</span>
-<span class="fc bfc" id="L231" title="All 2 branches covered.">            if (delta == null) break;</span>
-<span class="fc" id="L232">            var next = descend(shape, current, delta);</span>
-<span class="fc bfc" id="L233" title="All 2 branches covered.">            if (next == null) break;</span>
-<span class="fc" id="L234">            current = next;</span>
+<span class="fc" id="L236">        trace.refit();</span>
+<span class="fc" id="L237">        var shape = start.shape;</span>
+<span class="fc" id="L238">        var current = trial(shape, start.a, start.b);</span>
+<span class="pc bpc" id="L239" title="1 of 2 branches missed.">        if (current == null) { trace.fitFailed(); return; }</span>
+<span class="fc bfc" id="L240" title="All 4 branches covered.">        for (int step = 0; step &lt; 24 &amp;&amp; current.fit.sse() &gt; 0; step++) {</span>
+<span class="fc" id="L241">            var delta = step(shape, current);</span>
+<span class="fc bfc" id="L242" title="All 2 branches covered.">            if (delta == null) break;</span>
+<span class="fc" id="L243">            var next = descend(shape, current, delta);</span>
+<span class="fc bfc" id="L244" title="All 2 branches covered.">            if (next == null) break;</span>
+<span class="fc" id="L245">            current = next;</span>
         }
-<span class="fc bfc" id="L236" title="All 2 branches covered.">        if (!emit(shape, current, true)) emit(shape, current, false);</span>
-<span class="fc" id="L237">    }</span>
+<span class="fc bfc" id="L247" title="All 2 branches covered.">        if (!emit(shape, current, true)) emit(shape, current, false);</span>
+<span class="fc" id="L248">    }</span>
 
     private Trial descend(Shape shape, Trial current, double[] delta) {
-<span class="fc bfc" id="L240" title="All 2 branches covered.">        double da = delta[0], db = shape.z == null ? 0 : delta[1];</span>
-<span class="fc bfc" id="L241" title="All 2 branches covered.">        for (double scale = 1; scale &gt;= 1.0 / 64; scale *= 0.5) {</span>
-<span class="fc" id="L242">            double a = current.a + scale * da, b = current.b + scale * db;</span>
-<span class="pc bpc" id="L243" title="1 of 4 branches missed.">            if (a == current.a &amp;&amp; b == current.b) break;</span>
-<span class="fc" id="L244">            var candidate = trial(shape, a, b);</span>
-<span class="fc bfc" id="L245" title="All 4 branches covered.">            if (candidate != null &amp;&amp; candidate.fit.sse() &lt; current.fit.sse()) return candidate;</span>
+<span class="fc bfc" id="L251" title="All 2 branches covered.">        double da = delta[0], db = shape.z == null ? 0 : delta[1];</span>
+<span class="fc bfc" id="L252" title="All 2 branches covered.">        for (double scale = 1; scale &gt;= 1.0 / 64; scale *= 0.5) {</span>
+<span class="fc" id="L253">            double a = current.a + scale * da, b = current.b + scale * db;</span>
+<span class="pc bpc" id="L254" title="1 of 4 branches missed.">            if (a == current.a &amp;&amp; b == current.b) break;</span>
+<span class="fc" id="L255">            var candidate = trial(shape, a, b);</span>
+<span class="fc bfc" id="L256" title="All 4 branches covered.">            if (candidate != null &amp;&amp; candidate.fit.sse() &lt; current.fit.sse()) return candidate;</span>
         }
-<span class="fc" id="L247">        return null;</span>
+<span class="fc" id="L258">        return null;</span>
     }
 
     private double[] step(Shape shape, Trial trial) {
-<span class="fc bfc" id="L251" title="All 2 branches covered.">        int n = shape.z == null ? 1 : 2;</span>
-<span class="fc" id="L252">        double[][] jacobian = new double[n + 1 + trial.columns.length][y.length];</span>
-<span class="fc" id="L253">        var slopes = trial.fit.slopes();</span>
-<span class="fc" id="L254">        Arrays.fill(jacobian[n], 1);</span>
-<span class="fc bfc" id="L255" title="All 2 branches covered.">        for (int i = 0; i &lt; y.length; i++) {</span>
-<span class="fc" id="L256">            double t = shape.argument(i, trial.a, trial.b);</span>
-<span class="fc bfc" id="L257" title="All 4 branches covered.">            double derivative = switch (shape.link) {</span>
-<span class="fc" id="L258">                case WAVE -&gt; slopes[0] * trial.columns[1][i] - slopes[1] * trial.columns[0][i];</span>
-<span class="fc" id="L259">                case EXP -&gt; slopes[0] * trial.columns[0][i];</span>
-<span class="fc" id="L260">                case LOG -&gt; slopes[0] / t;</span>
-<span class="fc" id="L261">                case ROOT -&gt; slopes[0] / (2 * Math.sqrt(t));</span>
+<span class="fc bfc" id="L262" title="All 2 branches covered.">        int n = shape.z == null ? 1 : 2;</span>
+<span class="fc" id="L263">        double[][] jacobian = new double[n + 1 + trial.columns.length][y.length];</span>
+<span class="fc" id="L264">        var slopes = trial.fit.slopes();</span>
+<span class="fc" id="L265">        Arrays.fill(jacobian[n], 1);</span>
+<span class="fc bfc" id="L266" title="All 2 branches covered.">        for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="fc" id="L267">            double t = shape.argument(i, trial.a, trial.b);</span>
+<span class="fc bfc" id="L268" title="All 4 branches covered.">            double derivative = switch (shape.link) {</span>
+<span class="fc" id="L269">                case WAVE -&gt; slopes[0] * trial.columns[1][i] - slopes[1] * trial.columns[0][i];</span>
+<span class="fc" id="L270">                case EXP -&gt; slopes[0] * trial.columns[0][i];</span>
+<span class="fc" id="L271">                case LOG -&gt; slopes[0] / t;</span>
+<span class="fc" id="L272">                case ROOT -&gt; slopes[0] / (2 * Math.sqrt(t));</span>
             };
-<span class="fc bfc" id="L263" title="All 2 branches covered.">            if (shape.factor != null) derivative *= shape.factor.values[i];</span>
-<span class="pc bpc" id="L264" title="1 of 2 branches missed.">            if (!Double.isFinite(derivative)) return null;</span>
-<span class="fc bfc" id="L265" title="All 4 branches covered.">            boolean rate = shape.link == Link.WAVE || shape.link == Link.EXP;</span>
-<span class="fc bfc" id="L266" title="All 2 branches covered.">            jacobian[0][i] = rate ? derivative * shape.x.values[i] : derivative;</span>
-<span class="fc bfc" id="L267" title="All 2 branches covered.">            if (n == 2) jacobian[1][i] = derivative * shape.z.values[i];</span>
-<span class="pc bpc" id="L268" title="2 of 6 branches missed.">            if (!Double.isFinite(jacobian[0][i]) || n == 2 &amp;&amp; !Double.isFinite(jacobian[1][i])) return null;</span>
+<span class="fc bfc" id="L274" title="All 2 branches covered.">            if (shape.factor != null) derivative *= shape.factor.values[i];</span>
+<span class="pc bpc" id="L275" title="1 of 2 branches missed.">            if (!Double.isFinite(derivative)) return null;</span>
+<span class="fc bfc" id="L276" title="All 4 branches covered.">            boolean rate = shape.link == Link.WAVE || shape.link == Link.EXP;</span>
+<span class="fc bfc" id="L277" title="All 2 branches covered.">            jacobian[0][i] = rate ? derivative * shape.x.values[i] : derivative;</span>
+<span class="fc bfc" id="L278" title="All 2 branches covered.">            if (n == 2) jacobian[1][i] = derivative * shape.z.values[i];</span>
+<span class="pc bpc" id="L279" title="2 of 6 branches missed.">            if (!Double.isFinite(jacobian[0][i]) || n == 2 &amp;&amp; !Double.isFinite(jacobian[1][i])) return null;</span>
         }
-<span class="fc bfc" id="L270" title="All 2 branches covered.">        for (int i = 0; i &lt; trial.columns.length; i++) jacobian[n + 1 + i] = trial.columns[i].clone();</span>
-<span class="fc" id="L271">        return CenteredLeastSquares.solveUncenteredFullRank(jacobian, trial.fit.residual().clone());</span>
+<span class="fc bfc" id="L281" title="All 2 branches covered.">        for (int i = 0; i &lt; trial.columns.length; i++) jacobian[n + 1 + i] = trial.columns[i].clone();</span>
+<span class="fc" id="L282">        return CenteredLeastSquares.solveUncenteredFullRank(jacobian, trial.fit.residual().clone());</span>
     }
 
     private boolean emit(Shape shape, Trial fit, boolean simplify) {
-<span class="fc" id="L275">        var weights = new Weights(simplify);</span>
-<span class="fc bfc" id="L276" title="All 3 branches covered.">        ScientificFormula term = switch (shape.link) {</span>
-<span class="fc" id="L277">            case EXP -&gt; weights.scale(fit.a, shape.x.term).exp();</span>
-<span class="fc" id="L278">            case WAVE -&gt; wave(shape, fit, weights);</span>
+<span class="fc" id="L286">        var weights = new Weights(simplify);</span>
+<span class="fc bfc" id="L287" title="All 3 branches covered.">        ScientificFormula term = switch (shape.link) {</span>
+<span class="fc" id="L288">            case EXP -&gt; weights.scale(fit.a, shape.x.term).exp();</span>
+<span class="fc" id="L289">            case WAVE -&gt; wave(shape, fit, weights);</span>
             case LOG, ROOT -&gt; {
-<span class="fc bfc" id="L280" title="All 2 branches covered.">                var base = shape.sign &gt; 0 ? shape.x.term : literal(-1).multiply(shape.x.term);</span>
+<span class="fc bfc" id="L291" title="All 2 branches covered.">                var base = shape.sign &gt; 0 ? shape.x.term : literal(-1).multiply(shape.x.term);</span>
                 // Even a tiny nonzero shift may determine the real domain.
-<span class="pc bpc" id="L282" title="1 of 2 branches missed.">                var argument = fit.a == 0 ? base : weights.weight(fit.a, 3e-15).add(base);</span>
-<span class="fc bfc" id="L283" title="All 2 branches covered.">                yield shape.link == Link.LOG ? argument.log() : argument.sqrt();</span>
+<span class="pc bpc" id="L293" title="1 of 2 branches missed.">                var argument = fit.a == 0 ? base : weights.weight(fit.a, 3e-15).add(base);</span>
+<span class="fc bfc" id="L294" title="All 2 branches covered.">                yield shape.link == Link.LOG ? argument.log() : argument.sqrt();</span>
             }
         };
-<span class="fc bfc" id="L286" title="All 2 branches covered.">        if (shape.factor != null) term = shape.factor.term.multiply(term);</span>
-<span class="fc bfc" id="L287" title="All 2 branches covered.">        if (shape.link != Link.WAVE) term = weights.scale(fit.fit.slopes()[0], term);</span>
-<span class="fc" id="L288">        var formula = weights.shift(fit.fit.intercept(), term);</span>
-<span class="fc bfc" id="L289" title="All 2 branches covered.">        if (!matches(formula)) return false;</span>
-<span class="fc" id="L290">        var model = new EquationModel(&quot;inner_coordinate&quot;, formula.expression(),</span>
-<span class="fc" id="L291">                formula.operationCount() + 1, weights.parameters, formula);</span>
-<span class="fc" id="L292">        found.putIfAbsent(model.expression(), model);</span>
-<span class="fc" id="L293">        return true;</span>
+<span class="fc bfc" id="L297" title="All 2 branches covered.">        if (shape.factor != null) term = shape.factor.term.multiply(term);</span>
+<span class="fc bfc" id="L298" title="All 2 branches covered.">        if (shape.link != Link.WAVE) term = weights.scale(fit.fit.slopes()[0], term);</span>
+<span class="fc" id="L299">        var formula = weights.shift(fit.fit.intercept(), term);</span>
+<span class="fc bfc" id="L300" title="All 2 branches covered.">        if (!matches(formula)) { trace.fitRejected(); return false; }</span>
+<span class="fc" id="L301">        var model = new EquationModel(&quot;inner_coordinate&quot;, formula.expression(),</span>
+<span class="fc" id="L302">                formula.operationCount() + 1, weights.parameters, formula);</span>
+<span class="fc bfc" id="L303" title="All 2 branches covered.">        if (found.putIfAbsent(model.expression(), model) == null) trace.accepted();</span>
+<span class="fc" id="L304">        else trace.duplicate();</span>
+<span class="fc" id="L305">        return true;</span>
     }
 
     private boolean matches(ScientificFormula formula) {
-<span class="fc" id="L297">        double spread = 0;</span>
-<span class="fc bfc" id="L298" title="All 2 branches covered.">        for (double v : y) spread = Math.max(spread, Math.abs(v - y[0]));</span>
-<span class="fc bfc" id="L299" title="All 2 branches covered.">        for (int i = 0; i &lt; y.length; i++) {</span>
-<span class="fc" id="L300">            double value = formula.applyAsDouble(rows[i]);</span>
-<span class="fc" id="L301">            double tolerance = 1e-9 * Math.min(spread, Math.abs(y[i])) + 64 * Math.ulp(y[i]);</span>
-<span class="pc bpc" id="L302" title="1 of 4 branches missed.">            if (!Double.isFinite(value) || Math.abs(value - y[i]) &gt; tolerance) return false;</span>
+<span class="fc" id="L309">        double spread = 0;</span>
+<span class="fc bfc" id="L310" title="All 2 branches covered.">        for (double v : y) spread = Math.max(spread, Math.abs(v - y[0]));</span>
+<span class="fc bfc" id="L311" title="All 2 branches covered.">        for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="fc" id="L312">            double value = formula.applyAsDouble(rows[i]);</span>
+<span class="fc" id="L313">            double tolerance = 1e-9 * Math.min(spread, Math.abs(y[i])) + 64 * Math.ulp(y[i]);</span>
+<span class="pc bpc" id="L314" title="1 of 4 branches missed.">            if (!Double.isFinite(value) || Math.abs(value - y[i]) &gt; tolerance) return false;</span>
         }
-<span class="fc" id="L304">        return true;</span>
+<span class="fc" id="L316">        return true;</span>
     }
 
     private static ScientificFormula wave(Shape shape, Trial fit, Weights weights) {
-<span class="fc" id="L308">        var t = weights.scale(fit.a, shape.x.term);</span>
-<span class="fc bfc" id="L309" title="All 2 branches covered.">        if (shape.z != null) t = t.add(weights.scale(fit.b, shape.z.term));</span>
-<span class="fc" id="L310">        double s = fit.fit.slopes()[0], c = fit.fit.slopes()[1];</span>
-<span class="fc bfc" id="L311" title="All 2 branches covered.">        if (!weights.simplify) return weights.scale(s, t.sin()).add(weights.scale(c, t.cos()));</span>
-<span class="pc bpc" id="L312" title="1 of 2 branches missed.">        if (Math.abs(s) &lt; 1e-10 * Math.abs(c)) return weights.scale(c, t.cos());</span>
-<span class="pc bpc" id="L313" title="1 of 2 branches missed.">        if (Math.abs(c) &lt; 1e-10 * Math.abs(s)) return weights.scale(s, t.sin());</span>
-<span class="fc" id="L314">        return weights.scale(Math.hypot(s, c), weights.shift(Math.atan2(c, s), t).sin());</span>
+<span class="fc" id="L320">        var t = weights.scale(fit.a, shape.x.term);</span>
+<span class="fc bfc" id="L321" title="All 2 branches covered.">        if (shape.z != null) t = t.add(weights.scale(fit.b, shape.z.term));</span>
+<span class="fc" id="L322">        double s = fit.fit.slopes()[0], c = fit.fit.slopes()[1];</span>
+<span class="fc bfc" id="L323" title="All 2 branches covered.">        if (!weights.simplify) return weights.scale(s, t.sin()).add(weights.scale(c, t.cos()));</span>
+<span class="pc bpc" id="L324" title="1 of 2 branches missed.">        if (Math.abs(s) &lt; 1e-10 * Math.abs(c)) return weights.scale(c, t.cos());</span>
+<span class="pc bpc" id="L325" title="1 of 2 branches missed.">        if (Math.abs(c) &lt; 1e-10 * Math.abs(s)) return weights.scale(s, t.sin());</span>
+<span class="fc" id="L326">        return weights.scale(Math.hypot(s, c), weights.shift(Math.atan2(c, s), t).sin());</span>
     }
 
     private static final class Weights {
         private final boolean simplify;
         private int parameters;
 
-<span class="fc" id="L321">        Weights(boolean simplify) {</span>
-<span class="fc" id="L322">            this.simplify = simplify;</span>
-<span class="fc" id="L323">        }</span>
+<span class="fc" id="L333">        Weights(boolean simplify) {</span>
+<span class="fc" id="L334">            this.simplify = simplify;</span>
+<span class="fc" id="L335">        }</span>
 
         ScientificFormula scale(double value, ScientificFormula term) {
-<span class="fc bfc" id="L326" title="All 6 branches covered.">            if (value == 1 || simplify &amp;&amp; Math.abs(value - 1) &lt; 1e-10) return term;</span>
-<span class="fc" id="L327">            return weight(value, 1e-8).multiply(term);</span>
+<span class="fc bfc" id="L338" title="All 6 branches covered.">            if (value == 1 || simplify &amp;&amp; Math.abs(value - 1) &lt; 1e-10) return term;</span>
+<span class="fc" id="L339">            return weight(value, 1e-8).multiply(term);</span>
         }
 
         ScientificFormula shift(double value, ScientificFormula term) {
-<span class="pc bpc" id="L331" title="1 of 6 branches missed.">            return value == 0 || simplify &amp;&amp; Math.abs(value) &lt; 1e-10 ? term : weight(value, 1e-8).add(term);</span>
+<span class="pc bpc" id="L343" title="1 of 6 branches missed.">            return value == 0 || simplify &amp;&amp; Math.abs(value) &lt; 1e-10 ? term : weight(value, 1e-8).add(term);</span>
         }
 
         private ScientificFormula weight(double value, double tolerance) {
-<span class="fc bfc" id="L335" title="All 2 branches covered.">            var ratio = simplify ? SmallRatio.near(value, tolerance) : null;</span>
-<span class="fc bfc" id="L336" title="All 2 branches covered.">            if (ratio != null) return RationalCoordinateFit.fraction(ratio);</span>
-<span class="fc" id="L337">            parameters++;</span>
-<span class="fc" id="L338">            return literal(value);</span>
+<span class="fc bfc" id="L347" title="All 2 branches covered.">            var ratio = simplify ? SmallRatio.near(value, tolerance) : null;</span>
+<span class="fc bfc" id="L348" title="All 2 branches covered.">            if (ratio != null) return RationalCoordinateFit.fraction(ratio);</span>
+<span class="fc" id="L349">            parameters++;</span>
+<span class="fc" id="L350">            return literal(value);</span>
         }
     }
 }

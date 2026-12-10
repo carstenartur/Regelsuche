@@ -36,15 +36,15 @@ final class CenteredLeastSquares {
 <span class="fc bfc" id="L36" title="All 2 branches covered.">        for (int c = 0; c &lt; count; c++) {</span>
 <span class="fc" id="L37">            magnitude[c] = scale(columns[c], withIntercept);</span>
 <span class="fc" id="L38">            norms[c] = Math.sqrt(dot(columns[c], columns[c]));</span>
-<span class="pc bpc" id="L39" title="1 of 2 branches missed.">            if (norms[c] &gt; 0) {</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">            if (norms[c] &gt; 0) {</span>
 <span class="fc" id="L40">                divide(columns[c], norms[c]);</span>
             }
 <span class="fc" id="L42">            order[c] = c;</span>
         }
 <span class="fc" id="L44">        double targetScale = scale(response, withIntercept);</span>
 <span class="fc" id="L45">        double[] slopes = new double[count];</span>
-<span class="pc bpc" id="L46" title="1 of 4 branches missed.">        if (targetScale == 0 &amp;&amp; !fullRank) {</span>
-<span class="nc" id="L47">            return slopes;</span>
+<span class="fc bfc" id="L46" title="All 4 branches covered.">        if (targetScale == 0 &amp;&amp; !fullRank) {</span>
+<span class="fc" id="L47">            return slopes;</span>
         }
 
 <span class="fc" id="L50">        double[][] upper = new double[count][count];</span>

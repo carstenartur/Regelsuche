@@ -67,7 +67,7 @@ final class ModelValidation {
 
     static List&lt;CoefficientComparison&gt; compareCoefficients(List&lt;RankedEquation&gt; ranked,
             Map&lt;EquationModel, EquationModel&gt; unrestricted, double[][] x, double[] y, int[] interior, int[] edge) {
-<span class="pc bpc" id="L70" title="1 of 2 branches missed.">        if (unrestricted.isEmpty()) return List.of();</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">        if (unrestricted.isEmpty()) return List.of();</span>
 <span class="fc" id="L71">        var byIdentity = new IdentityHashMap&lt;EquationModel, RankedEquation&gt;();</span>
 <span class="fc bfc" id="L72" title="All 2 branches covered.">        for (RankedEquation fit : ranked) byIdentity.put(fit.model(), fit);</span>
 <span class="fc" id="L73">        var comparisons = new ArrayList&lt;CoefficientComparison&gt;();</span>
@@ -126,7 +126,7 @@ final class ModelValidation {
 <span class="fc" id="L126">            lossScale += Math.max(r * r, s * s);</span>
 <span class="fc" id="L127">            referenceLoss += s * s;</span>
         }
-<span class="pc bpc" id="L129" title="1 of 2 branches missed.">        double standardError = rows.length == 1 ? 0</span>
+<span class="fc bfc" id="L129" title="All 2 branches covered.">        double standardError = rows.length == 1 ? 0</span>
 <span class="fc" id="L130">                : Math.sqrt(Math.max(0, sumSquares) / rows.length / (rows.length - 1));</span>
 <span class="fc" id="L131">        double rounding = 8 * Math.ulp(lossScale / rows.length);</span>
 <span class="fc bfc" id="L132" title="All 2 branches covered.">        boolean within = meanDifference &lt;= standardError + rounding;</span>

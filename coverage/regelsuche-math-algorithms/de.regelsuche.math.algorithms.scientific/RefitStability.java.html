@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>RefitStability.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">RefitStability.java</span></div><h1>RefitStability.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.Arrays;
+import java.util.List;
+
+/** Checks the final refit against the same rule fitted in the training folds. */
+final class RefitStability {
+    private RefitStability() { }
+
+    static boolean accepts(double[][] x, double[] y, EquationModel refit, List&lt;EquationModel&gt; folds) {
+<span class="fc" id="L11">        var range = Arrays.stream(y).summaryStatistics();</span>
+<span class="fc" id="L12">        double scale = Math.max(Math.abs(range.getMin()), Math.abs(range.getMax()));</span>
+<span class="fc" id="L13">        double tolerance = Math.max(range.getMax() - range.getMin(), 32 * Math.ulp(scale));</span>
+<span class="pc bpc" id="L14" title="1 of 2 branches missed.">        if (!Double.isFinite(tolerance)) return false;</span>
+<span class="fc bfc" id="L15" title="All 2 branches covered.">        for (double[] row : x) {</span>
+<span class="fc bfc" id="L16" title="All 2 branches covered.">            if (!supported(row, refit, folds, tolerance)) return false;</span>
+        }
+        // Move only an observed extremum along its own axis. Retain all tied boundary
+        // rows so the result does not depend on which of them happens to come first.
+<span class="fc bfc" id="L20" title="All 2 branches covered.">        for (int j = 0; j &lt; x[0].length; j++) {</span>
+<span class="fc" id="L21">            double low = x[0][j];</span>
+<span class="fc" id="L22">            double high = low;</span>
+<span class="fc bfc" id="L23" title="All 2 branches covered.">            for (double[] row : x) {</span>
+<span class="fc" id="L24">                low = Math.min(low, row[j]);</span>
+<span class="fc" id="L25">                high = Math.max(high, row[j]);</span>
+            }
+<span class="fc bfc" id="L27" title="All 2 branches covered.">            if (low == high) continue;</span>
+<span class="fc" id="L28">            double margin = high * 0.5 - low * 0.5;</span>
+<span class="fc bfc" id="L29" title="All 2 branches covered.">            for (double[] row : x) {</span>
+<span class="fc bfc" id="L30" title="All 4 branches covered.">                if (row[j] != low &amp;&amp; row[j] != high) continue;</span>
+<span class="fc" id="L31">                double[] probe = row.clone();</span>
+                // On one-sided data, approach zero by at most half the distance.
+                // A synthetic sign change can invalidate a legitimate logarithm or root.
+<span class="fc bfc" id="L34" title="All 2 branches covered.">                if (row[j] == low) {</span>
+<span class="fc bfc" id="L35" title="All 2 branches covered.">                    probe[j] = low &gt;= 0 ? Math.max(low * 0.5, low - margin) : low - margin;</span>
+                } else {
+<span class="fc bfc" id="L37" title="All 2 branches covered.">                    probe[j] = high &lt;= 0 ? Math.min(high * 0.5, high + margin) : high + margin;</span>
+                }
+<span class="pc bpc" id="L39" title="1 of 4 branches missed.">                if (!Double.isFinite(probe[j]) || !supported(probe, refit, folds, tolerance)) return false;</span>
+            }
+        }
+<span class="fc" id="L42">        return true;</span>
+    }
+
+    private static boolean supported(double[] point, EquationModel refit, List&lt;EquationModel&gt; folds,
+                                     double tolerance) {
+<span class="fc" id="L47">        double prediction = refit.predict(point);</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        if (!Double.isFinite(prediction)) return false;</span>
+<span class="fc" id="L49">        int support = 0;</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        for (EquationModel fold : folds) {</span>
+<span class="fc" id="L51">            double other = fold.predict(point);</span>
+<span class="fc bfc" id="L52" title="All 4 branches covered.">            if (Double.isFinite(other) &amp;&amp; Math.abs(other - prediction) &lt;= tolerance) support++;</span>
+<span class="fc" id="L53">        }</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        return support &gt; folds.size() / 2;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

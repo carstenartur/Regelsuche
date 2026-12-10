@@ -19,7 +19,7 @@ final class SparseAdditiveSearch {
     }
 
     static List&lt;EquationModel&gt; fit(double[][] x, double[] y, BiConsumer&lt;EquationModel, EquationModel&gt; link) {
-<span class="pc bpc" id="L22" title="2 of 4 branches missed.">        if (x[0].length &gt; MAX_FEATURES || y.length &lt; 12) return List.of();</span>
+<span class="pc bpc" id="L22" title="1 of 4 branches missed.">        if (x[0].length &gt; MAX_FEATURES || y.length &lt; 12) return List.of();</span>
 <span class="fc" id="L23">        var models = new ArrayList&lt;EquationModel&gt;();</span>
 <span class="fc" id="L24">        var polynomial = polynomial(x);</span>
 <span class="fc bfc" id="L25" title="All 2 branches covered.">        if (polynomial.size() + 2 &gt;= y.length) {</span>

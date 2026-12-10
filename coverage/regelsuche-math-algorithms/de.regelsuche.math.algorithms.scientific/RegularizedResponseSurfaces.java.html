@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>RegularizedResponseSurfaces.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">RegularizedResponseSurfaces.java</span></div><h1>RegularizedResponseSurfaces.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import static de.regelsuche.math.algorithms.scientific.ScientificFormula.literal;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/** Low-dimensional ridge competitors with fixed penalties and an unpenalized intercept. */
+public final class RegularizedResponseSurfaces {
+    private RegularizedResponseSurfaces() { }
+
+<span class="fc" id="L16">    private record Column(ScientificFormula formula, double[] values) { }</span>
+
+    /**
+     * Fit only on the supplied training fold. Both the inputs and the resulting design
+     * columns use population standard deviations. The objective is the residual sum of
+     * squares plus squared slopes weighted by one for linear terms and the design width
+     * for second-order terms. Skip constant columns and families adding no new terms.
+     * More than eight inputs exceed the portable formula format and yield no models.
+     */
+    public static Map&lt;String, EquationModel&gt; fit(double[][] x, double[] y) {
+<span class="pc bpc" id="L26" title="5 of 12 branches missed.">        if (x == null || y == null || x.length != y.length || x.length == 0 || x[0] == null || x[0].length == 0) {</span>
+<span class="fc" id="L27">            throw new IllegalArgumentException(&quot;Expected training rows with inputs and targets&quot;);</span>
+        }
+<span class="fc" id="L29">        int width = x[0].length;</span>
+<span class="fc bfc" id="L30" title="All 2 branches covered.">        if (width &gt; 8) return Map.of();</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">        for (int i = 0; i &lt; y.length; i++) {</span>
+<span class="fc bfc" id="L32" title="All 6 branches covered.">            if (x[i] == null || x[i].length != width || !Double.isFinite(y[i])</span>
+<span class="fc bfc" id="L33" title="All 2 branches covered.">                    || !Arrays.stream(x[i]).allMatch(Double::isFinite)) {</span>
+<span class="fc" id="L34">                throw new IllegalArgumentException(&quot;Invalid training row &quot; + i);</span>
+            }
+        }
+
+<span class="fc" id="L38">        var inputs = new ArrayList&lt;Column&gt;();</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">        for (int j = 0; j &lt; width; j++) addColumn(inputs, ScientificFormula.input(j), x);</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">        if (inputs.isEmpty()) return Map.of();</span>
+
+<span class="fc" id="L42">        var models = new LinkedHashMap&lt;String, EquationModel&gt;();</span>
+<span class="fc" id="L43">        var design = new ArrayList&lt;Column&gt;();</span>
+<span class="fc bfc" id="L44" title="All 2 branches covered.">        for (var input : inputs) addColumn(design, input.formula(), x);</span>
+<span class="fc" id="L45">        int linear = design.size();</span>
+<span class="fc" id="L46">        fitModel(models, &quot;ridge&quot;, x, y, design, linear);</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">        for (int i = 0; i &lt; inputs.size(); i++) {</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">            for (int j = i + 1; j &lt; inputs.size(); j++) {</span>
+<span class="fc" id="L49">                addColumn(design, inputs.get(i).formula().multiply(inputs.get(j).formula()), x);</span>
+            }
+        }
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        if (design.size() &gt; linear) fitModel(models, &quot;interaction&quot;, x, y, design, linear);</span>
+<span class="fc" id="L53">        int previous = design.size();</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        for (var input : inputs) addColumn(design, input.formula().multiply(input.formula()), x);</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">        if (design.size() &gt; previous) fitModel(models, &quot;quadratic&quot;, x, y, design, linear);</span>
+<span class="fc" id="L56">        return Collections.unmodifiableMap(models);</span>
+    }
+
+    // Exact binary rescaling leaves ample headroom for sums, centering and squared deviations.
+    private static double divisor(double[] values) {
+<span class="fc" id="L61">        double largest = 0;</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">        for (double value : values) largest = Math.max(largest, Math.abs(value));</span>
+<span class="fc" id="L63">        int exponent = Math.getExponent(largest);</span>
+<span class="pc bpc" id="L64" title="1 of 4 branches missed.">        return largest &gt; 0 &amp;&amp; Math.abs(exponent) &gt; 400 ? Math.scalb(1.0, exponent) : 1;</span>
+    }
+
+    private static void addColumn(List&lt;Column&gt; columns, ScientificFormula term, double[][] x) {
+<span class="fc" id="L68">        double[] values = Arrays.stream(x).mapToDouble(term).toArray();</span>
+<span class="fc" id="L69">        double scale = divisor(values);</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">        if (scale != 1) {</span>
+<span class="fc" id="L71">            term = term.divide(literal(scale));</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">            for (int i = 0; i &lt; values.length; i++) values[i] /= scale;</span>
+        }
+<span class="fc" id="L74">        var stats = Arrays.stream(values).summaryStatistics();</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">        if (stats.getMin() == stats.getMax()) return;</span>
+        // For an evenly split binary axis the exact standardized values are -1 and +1.
+        // Rounding its midpoint (e.g. 0.1 and 0.2) could make its square appear variable.
+<span class="fc bfc" id="L78" title="All 4 branches covered.">        if (stats.getMin() != -stats.getMax() &amp;&amp; balancedBinary(values, stats.getMin(), stats.getMax())) {</span>
+<span class="fc" id="L79">            double halfRange = (stats.getMax() - stats.getMin()) / 2;</span>
+<span class="fc" id="L80">            term = term.subtract(literal(stats.getMin())).divide(literal(halfRange)).subtract(literal(1));</span>
+<span class="fc bfc" id="L81" title="All 4 branches covered.">            for (int i = 0; i &lt; values.length; i++) values[i] = values[i] == stats.getMin() ? -1 : 1;</span>
+<span class="fc" id="L82">            columns.add(new Column(term, values));</span>
+<span class="fc" id="L83">            return;</span>
+        }
+<span class="fc" id="L85">        double mean = stats.getAverage();</span>
+<span class="fc" id="L86">        double squares = 0;</span>
+<span class="fc bfc" id="L87" title="All 2 branches covered.">        for (int i = 0; i &lt; values.length; i++) {</span>
+<span class="fc" id="L88">            values[i] -= mean;</span>
+<span class="fc" id="L89">            squares += values[i] * values[i];</span>
+        }
+<span class="fc" id="L91">        double sd = Math.sqrt(squares / values.length);</span>
+<span class="pc bpc" id="L92" title="2 of 4 branches missed.">        if (!(sd &gt; 0) || !Double.isFinite(sd)) return;</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">        for (int i = 0; i &lt; values.length; i++) values[i] /= sd;</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">        if (mean != 0) term = term.subtract(literal(mean));</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">        if (sd != 1) term = term.divide(literal(sd));</span>
+<span class="fc" id="L96">        columns.add(new Column(term, values));</span>
+<span class="fc" id="L97">    }</span>
+
+    private static boolean balancedBinary(double[] values, double low, double high) {
+<span class="fc" id="L100">        int count = 0;</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">        for (double value : values) {</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">            if (value == low) count++;</span>
+<span class="fc bfc" id="L103" title="All 2 branches covered.">            else if (value != high) return false;</span>
+        }
+<span class="fc bfc" id="L105" title="All 2 branches covered.">        return count == values.length - count;</span>
+    }
+
+    private static void fitModel(Map&lt;String, EquationModel&gt; models, String family, double[][] x, double[] y,
+                                 List&lt;Column&gt; design, int linear) {
+<span class="fc" id="L110">        int count = design.size();</span>
+<span class="fc" id="L111">        double scale = divisor(y);</span>
+<span class="fc" id="L112">        double mean = Arrays.stream(y).map(value -&gt; value / scale).average().orElseThrow();</span>
+<span class="fc" id="L113">        double[] response = new double[y.length + count];</span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">        for (int i = 0; i &lt; y.length; i++) response[i] = y[i] / scale - mean;</span>
+
+        // Augment the centered design with sqrt(penalty) * I. QR overwrites its arguments.
+<span class="fc" id="L117">        double[][] columns = new double[count][];</span>
+<span class="fc bfc" id="L118" title="All 2 branches covered.">        for (int j = 0; j &lt; count; j++) {</span>
+<span class="fc" id="L119">            columns[j] = Arrays.copyOf(design.get(j).values(), response.length);</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">            columns[j][y.length + j] = j &lt; linear ? 1 : Math.sqrt(count);</span>
+        }
+<span class="fc" id="L122">        double[] slopes = CenteredLeastSquares.solve(columns, response, false);</span>
+<span class="fc" id="L123">        var formula = literal(mean);</span>
+<span class="fc bfc" id="L124" title="All 2 branches covered.">        for (int j = 0; j &lt; count; j++) {</span>
+<span class="pc bpc" id="L125" title="1 of 2 branches missed.">            if (!Double.isFinite(slopes[j])) return;</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">            if (slopes[j] != 0) formula = formula.add(literal(slopes[j]).multiply(design.get(j).formula()));</span>
+        }
+<span class="fc bfc" id="L128" title="All 2 branches covered.">        if (scale != 1) formula = formula.multiply(literal(scale));</span>
+<span class="pc bpc" id="L129" title="1 of 4 branches missed.">        for (double[] row : x) if (!Double.isFinite(formula.applyAsDouble(row))) return;</span>
+<span class="fc" id="L130">        models.put(family, new EquationModel(family, formula.expression(), formula.operationCount() + 1, count + 1, formula));</span>
+<span class="fc" id="L131">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
