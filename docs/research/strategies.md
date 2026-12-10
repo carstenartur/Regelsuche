@@ -1116,6 +1116,18 @@ Eine optionale Sitzung kann primitive Pfade bei bijektiver Variablenumbenennung 
 - [`CounterStateSynthesis.java`](../../regelsuche-search/src/main/java/de/regelsuche/search/incremental/CounterStateSynthesis.java#L13) <!-- strategy-code: regelsuche-search/src/main/java/de/regelsuche/search/incremental/CounterStateSynthesis.java | public final class CounterStateSynthesis { -->
 - [`CounterStateSynthesisTest.java`](../../regelsuche-search/src/test/java/de/regelsuche/search/incremental/CounterStateSynthesisTest.java#L9) <!-- strategy-code: regelsuche-search/src/test/java/de/regelsuche/search/incremental/CounterStateSynthesisTest.java | class CounterStateSynthesisTest { -->
 
+## Budget und Vorkommensgrenze beim Rechenplantransport
+
+- **Hypothese.** Der vorhandene DAG-Resolver und die Trace-Sammlung können dasselbe Arbeitskonto wie die Suche verwenden, ohne einen zweiten Transport oder eine neue Ressourcenannahme einzuführen.
+- **Umsetzungsstand.** Die öffentlichen Transport- und synthetischen Trace-Einstiege akzeptieren einen gemeinsamen Callback. Die Trace-Grenze wird zusätzlich direkt vor dem Einfügen geprüft. [Vertrag und Reproduktion](computation-transport-budget.md)
+- **Befund.** Die Regressionen halten unveränderte Ergebnisse und Arbeitszahlen fest, stoppen vor dem Aufbau einer unbezahlten Ausgabehülle und trennen genau 10.000 erlaubte Operationen von 10.080 Vorkommen eines gemeinsamen DAG. Callback-Ausnahmen bleiben bei Resolution und Vorkommensbesuchen sichtbar.
+- **Folgerung.** Ein Consumer kann Transport, Suche und Replay aus demselben begrenzten Konto bezahlen. DAG-Memoisierung allein begrenzt keine expandierte Auswertungsspur; Java-Quelladapter liefern weiterhin die tatsächlichen Statement-Vorkommen.
+
+- [`JointComputationPlan.java`](../../regelsuche-search/src/main/java/de/regelsuche/search/program/JointComputationPlan.java#L10) <!-- strategy-code: regelsuche-search/src/main/java/de/regelsuche/search/program/JointComputationPlan.java | public final class JointComputationPlan { -->
+- [`SourceEvaluationTrace.java`](../../regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/SourceEvaluationTrace.java#L9) <!-- strategy-code: regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/SourceEvaluationTrace.java | public record SourceEvaluationTrace(List<Occurrence> occurrences) { -->
+- [`JointComputationPlanTest.java`](../../regelsuche-search/src/test/java/de/regelsuche/search/program/JointComputationPlanTest.java#L10) <!-- strategy-code: regelsuche-search/src/test/java/de/regelsuche/search/program/JointComputationPlanTest.java | class JointComputationPlanTest { -->
+- [`SourceTraceSharingTest.java`](../../regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/SourceTraceSharingTest.java#L18) <!-- strategy-code: regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/SourceTraceSharingTest.java | class SourceTraceSharingTest { -->
+
 ## Berechnete kleine Binärkörper ohne geheime Tabellenindizes
 
 - **Hypothese.** Für eine Polynombasis lassen sich Quadrierungen als lineare Bitabbildung und die feste Inversionspotenz als geprüfte Additionskette ausführen. Derselbe Beleg soll mehrere Reduktionspolynome und Codebasen abdecken.
