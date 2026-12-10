@@ -61,6 +61,23 @@ window.runWorkspaceStateControls = async function (sample) {
     check(await budgetState(10, 9) === 'ERROR', 'positive remainder accepted as exhausted');
     check(await budgetState(0, 0) === 'ERROR', 'zero allowance accepted as exhausted');
 
+    // Matching run/ETag identifiers cannot turn non-scalar JSON into Java long fields.
+    for (const [field, number] of [['deterministicSeed', 42], ['configuredWork', 10], ['consumedWork', 10]]) {
+        for (const malformed of [[number], [String(number)], [[number]], {value: number}, true, null,
+                number + 0.5, '9223372036854775808', '1e1']) {
+            const plan = {...sample.plan, deterministicSeed: 42};
+            const outcome = {...sample.outcome, state: 'BUDGET_EXHAUSTED', terminalReason: 'CAP',
+                configuredWork: 10, consumedWork: 10};
+            (field === 'deterministicSeed' ? plan : outcome)[field] = malformed;
+            const changed = api.createStore(async () => ({raw: JSON.stringify({...sample, plan, outcome}),
+                etag: '"' + first + '"'}), () => {});
+            await changed.open(first);
+            const state = changed.state();
+            check(state.status === 'ERROR' && state.workspace === null,
+                field + ' accepted malformed long: ' + JSON.stringify(malformed));
+        }
+    }
+
     const duplicate = {...sample, artifacts: [...sample.artifacts.slice(1), sample.artifacts[1]]};
     const roles = api.createStore(async () => ({raw: JSON.stringify(duplicate), etag: '"' + first + '"'}), () => {});
     await roles.open(first);

@@ -36,8 +36,9 @@
     }
 
     function integer(value) {
-        if ((typeof value === 'number' && !Number.isSafeInteger(value))
-                || !/^-?\d+$/.test(String(value))) fail('Ungültiger ganzzahliger Arbeitswert');
+        const valid = typeof value === 'number' ? Number.isSafeInteger(value)
+            : typeof value === 'string' && /^-?\d+$/.test(value);
+        if (!valid) fail('Ungültiger ganzzahliger Arbeitswert');
         const parsed = BigInt(value);
         if (parsed < -9223372036854775808n || parsed > 9223372036854775807n) {
             fail('Arbeitswert außerhalb des Java-long-Vertrags');
