@@ -71,7 +71,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Locate the managed Maven submission cache
         id: maven-submission-cache
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'pull_request' }}
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.m2/repository
@@ -86,16 +86,51 @@ jobs:
           mvn --batch-mode --no-transfer-progress -pl maven-build-contract,regelsuche-core -am
           '-Dtest=Maven*ContractTest,StrategyCodeReferencesTest'
           -Dsurefire.failIfNoSpecifiedTests=false test
-      - name: Validate the reactor POMs before sharing downloaded dependencies
+      - name: Qualify the managed Maven cache with Central resolution and offline graph replay
         id: maven-submission-validate
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.maven-submission-cache.outputs.cache-hit != 'true' }}
-        run: mvn --batch-mode --no-transfer-progress validate
-      - name: Publish the managed Maven submission cache from main
+        if: ${{ ((github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'pull_request') && steps.maven-submission-cache.outputs.cache-hit != 'true' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          work=$(mktemp -d "$RUNNER_TEMP/managed-maven-submission.XXXXXXXX")
+          java maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java "$HOME/.m2/repository" "$work/repository"
+          maven_args=(--batch-mode --no-transfer-progress --global-settings .mvn/managed-submission-settings.xml --settings .mvn/managed-submission-settings.xml "-Dmaven.repo.local=$work/repository")
+          graph_args=(com.github.ferstl:depgraph-maven-plugin:4.0.3:graph -DgraphFormat=json -DoutputFileName=maven-dependency-submission-action-depgraph.json)
+          mvn "${maven_args[@]}" validate
+          mvn "${maven_args[@]}" "${graph_args[@]}"
+          mvn "${maven_args[@]}" --offline validate
+          mvn "${maven_args[@]}" --offline "${graph_args[@]}"
+          printf 'root=%s\n' "$work" >> "$GITHUB_OUTPUT"
+      - name: Place only the qualified external repository at the managed cache path
+        id: maven-submission-stage
         if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.maven-submission-validate.outcome == 'success' }}
+        env:
+          SUBMISSION_STAGE_ROOT: ${{ steps.maven-submission-validate.outputs.root }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mv "$HOME/.m2/repository" "$SUBMISSION_STAGE_ROOT/regular-repository"
+          mv "$SUBMISSION_STAGE_ROOT/repository" "$HOME/.m2/repository"
+      - name: Publish the managed Maven submission cache from main
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.maven-submission-stage.outcome == 'success' }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.m2/repository
           key: ${{ steps.maven-submission-cache.outputs.cache-primary-key }}
+      - name: Restore the ordinary preflight repository after the managed cache save
+        id: maven-submission-restore
+        if: ${{ always() && !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.maven-submission-validate.outcome == 'success' }}
+        env:
+          SUBMISSION_STAGE_ROOT: ${{ steps.maven-submission-validate.outputs.root }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -d "$SUBMISSION_STAGE_ROOT/regular-repository" ]]; then
+            if [[ -e "$HOME/.m2/repository" ]]; then
+              mv "$HOME/.m2/repository" "$SUBMISSION_STAGE_ROOT/qualified-repository"
+            fi
+            mv "$SUBMISSION_STAGE_ROOT/regular-repository" "$HOME/.m2/repository"
+          fi
       - name: Retain fast contract reports
         if: ${{ always() && !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
