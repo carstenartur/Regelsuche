@@ -8,7 +8,7 @@ import java.util.*;
 /** Bounded proposals only. SemanticChecker is the authority, not rule labels or this generator. */
 final class JavaCandidateGenerator {
     // Signed-additive proposals now come exclusively from the shared core rule inventory.
-    static final String REVISION = "java-core-algebra-proposals/v15-fixed-power-portfolio";
+    static final String REVISION = "java-core-algebra-proposals/v16-explicit-binary-fields";
     private final OptimizationRequest request;
     private final VerificationWork work;
     private final JavaNumericBackend backend;
@@ -40,7 +40,8 @@ final class JavaCandidateGenerator {
         // prerequisite for independent changes. Only the checker admits a move.
         var nodes = new ArrayList<Expr>();
         Set<Expr> visited = Collections.newSetFromMap(new IdentityHashMap<>());
-        for (Expr output : outputs) collect(output, nodes, visited, 0);
+        boolean explicitField = false;
+        for (Expr output : outputs) explicitField |= collect(output, nodes, visited, 0);
         boolean complete = true;
         for (Expr node : nodes) {
             Expr local = simplifyHere(node);
@@ -52,6 +53,12 @@ final class JavaCandidateGenerator {
             if (seen.contains(changed)) continue;
             if (proposals.size() == maximum) { complete = false; break; }
             addProposal(source, outputs, changed, "typed-local-algebra-at-subexpression", proposals, seen);
+        }
+        if (explicitField && proposals.size() < maximum) {
+            var fields = new BinaryFieldCandidates(request, work).generate(outputs, nodes, maximum - proposals.size());
+            complete &= fields.complete();
+            for (var rewrite : fields.rewrites())
+                addProposal(source, outputs, rewrite.outputs(), rewrite.rule(), proposals, seen);
         }
         if (proposals.size() < maximum) {
             try {
@@ -80,12 +87,14 @@ final class JavaCandidateGenerator {
         if (!changed.equals(original) && seen.add(changed))
             proposals.add(new JointPlanSearch.Proposal(rule, source.withOutputs(changed).expression()));
     }
-    private void collect(Expr expression, List<Expr> nodes, Set<Expr> visited, int depth) {
+    private boolean collect(Expr expression, List<Expr> nodes, Set<Expr> visited, int depth) {
         work.charge(1);
         if (depth > 128) throw new IllegalArgumentException("GENERATION_STRUCTURAL_BOUND");
-        if (!visited.add(expression) || JavaExpressions.isLiteral(expression) || expression instanceof VariableExpr) return;
-        for (Expr child : JavaExpressions.operands(expression)) collect(child, nodes, visited, depth + 1);
+        if (!visited.add(expression) || JavaExpressions.isLiteral(expression) || expression instanceof VariableExpr) return false;
+        boolean explicitField = BinaryFieldExpressions.isField(expression);
+        for (Expr child : JavaExpressions.operands(expression)) explicitField |= collect(child, nodes, visited, depth + 1);
         nodes.add(expression);
+        return explicitField;
     }
     private Expr replace(Expr expression, Expr original, Expr replacement, Map<Expr, Expr> memo, int depth) {
         work.charge(1);
@@ -196,7 +205,11 @@ final class JavaCandidateGenerator {
         if (arguments.stream().allMatch(JavaExpressions::isLiteral)) {
             if (!boundedConstantFold(kind, op, arguments)) { skippedConstantFold = true; return result; }
             work.charge(Math.max(1, arguments.size()));
-            try { return literalValue(kind, backend.apply(backend.operation(result), arguments.stream().map(JavaExpressions::literalValue).toList())); }
+            try {
+                var operation = backend.operation(result);
+                if (BinaryFieldExpressions.accepts(op)) work.charge(operation.work());
+                return literalValue(kind, backend.apply(operation, arguments.stream().map(JavaExpressions::literalValue).toList()));
+            }
             catch (ArithmeticException | IllegalArgumentException unsupported) { return result; }
         }
         return result;
