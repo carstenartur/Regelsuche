@@ -10,6 +10,8 @@ import de.regelsuche.discovery.scientific.ScientificLawArchiveCodec;
 import de.regelsuche.math.algorithms.scientific.EquationModel;
 import de.regelsuche.math.algorithms.scientific.EquationCandidateBudget;
 import de.regelsuche.math.algorithms.scientific.EquationCandidateProvider;
+import de.regelsuche.math.algorithms.scientific.LogIntegralEquationCandidates;
+import de.regelsuche.math.algorithms.scientific.ScientificAntiderivatives;
 import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
 import de.regelsuche.math.algorithms.scientific.ScientificLawArchive;
 import de.regelsuche.math.algorithms.scientific.RobustEquationFit;
@@ -48,6 +50,31 @@ import java.util.Optional;
  */
 public final class RegelsucheDiscovery {
     private RegelsucheDiscovery() {
+    }
+
+    /** Bounded scalar integration with one or two independent integration constants. */
+    public static ScientificAntiderivatives.Result integrateEquation(ScientificFormula formula, int order) {
+        return ScientificAntiderivatives.integrate(formula, order);
+    }
+
+    /** Bounded scalar integration with explicit symbolic resource limits. */
+    public static ScientificAntiderivatives.Result integrateEquation(ScientificFormula formula, int order,
+            ScientificAntiderivatives.Limits limits) {
+        return ScientificAntiderivatives.integrate(formula, order, limits);
+    }
+
+    /**
+     * Opt-in logarithmic-integral proposals for one scalar graph with consistent nonzero sign.
+     * The provider owns separate bounded preprocessing work; the ordinary equation pipeline
+     * refits its proposals and validates them against the original observations.
+     */
+    public static LogIntegralEquationCandidates logIntegralCandidateProvider() {
+        return new LogIntegralEquationCandidates();
+    }
+
+    /** The same single-graph provider with explicit inner-search limits. */
+    public static LogIntegralEquationCandidates logIntegralCandidateProvider(LogIntegralEquationCandidates.Limits limits) {
+        return new LogIntegralEquationCandidates(limits);
     }
 
     /** Discover a bounded mass-aware particle law from whole observed trajectories. */

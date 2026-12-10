@@ -1,0 +1,5 @@
+# Conditional adoption of discussed discovery strategies
+
+Evaluate all documented suggestions within their actual available implementation and resource scope. Add bounded first- and second-order scalar integration, compare derivative reconstruction with direct and weak integral strategies, and test logarithmic reconstruction against the already existing inverse-response family. Test fixed fair provider shares without replacing the sequential default. Preserve experiments that fail to improve, and distinguish candidate coverage from deployed selection. Keep the mathematical implementation reusable and expose its supported production use through the central SDK. New research panels must not feed their external labels into generation or selection.
+
+An observed benefit supports the narrow option tested; it does not prove universal superiority or complete reproduction of competitors. Missing models, unavailable exact source material, runtime failures and lost evidence must be explicitly recorded.
