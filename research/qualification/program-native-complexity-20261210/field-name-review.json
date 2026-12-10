@@ -1,0 +1,112 @@
+{
+  "schema": "regelsuche.qualification-field-name-review/v1",
+  "scope": "Checks only property names in original Surefire XML and key-like field names in original logs. Values are neither emitted nor retained by this review. This is not a general guarantee that arbitrary text contains no secrets.",
+  "inspectedFiles": 26,
+  "candidateFieldCount": 0,
+  "files": [
+    {
+      "path": "bb2bb21/surefire/TEST-de.regelsuche.sdk.discovery.DiscoveryCliTest.xml.gz",
+      "candidateFieldNames": []
+    },
+    {
+      "path": "bb2bb21/surefire/TEST-de.regelsuche.sdk.discovery.DiscoverySdkTest.xml.gz",
+      "candidateFieldNames": []
+    },
+    {
+      "path": "bb2bb21/surefire/TEST-de.regelsuche.sdk.discovery.ProgramPlanCliTest.xml.gz",
+      "candidateFieldNames": []
+    },
+    {
+      "path": "bb2bb21/surefire/TEST-de.regelsuche.sdk.discovery.ProgramPlanDiscoveryTest.xml.gz",
+      "candidateFieldNames": []
+    },
+    {
+      "path": "bb2bb21/surefire/TEST-de.regelsuche.sdk.discovery.ProviderProvenanceTest.xml.gz",
+      "candidateFieldNames": []
+    },
+    {
+      "path": "bb2bb21/surefire/TEST-de.regelsuche.web.DiscoveryDomainWorkbenchTest.xml.gz",
+      "candidateFieldNames": []
+    },
+    {
+      "path": "bb2bb21/program-ci-focus.log.gz",
+      "candidateFieldNames": []
+    },
+    {
+      "path": "bb2bb21/native.log.gz",
+      "candidateFieldNames": []
+    },
+    {
+      "path": "00e74b22/surefire/TEST-de.regelsuche.sdk.discovery.DiscoveryCliTest.xml.gz",
+      "candidateFieldNames": []
+    },
+    {
+      "path": "00e74b22/surefire/TEST-de.regelsuche.sdk.discovery.DiscoverySdkTest.xml.gz",
+      "candidateFieldNames": []
+    },
+    {
+      "path": "00e74b22/surefire/TEST-de.regelsuche.sdk.discovery.ProgramPlanCliTest.xml.gz",
+      "candidateFieldNames": []
+    },
+    {
+      "path": "00e74b22/surefire/TEST-de.regelsuche.sdk.discovery.ProgramPlanDiscoveryTest.xml.gz",
+      "candidateFieldNames": []
+    },
+    {
+      "path": "00e74b22/surefire/TEST-de.regelsuche.sdk.discovery.ProviderProvenanceTest.xml.gz",
+      "candidateFieldNames": []
+    },
+    {
+      "path": "00e74b22/surefire/TEST-de.regelsuche.web.DiscoveryDomainWorkbenchTest.xml.gz",
+      "candidateFieldNames": []
+    },
+    {
+      "path": "00e74b22/program-ci-final-focus.log.gz",
+      "candidateFieldNames": []
+    },
+    {
+      "path": "00e74b22/native.log.gz",
+      "candidateFieldNames": []
+    },
+    {
+      "path": "6fd80e9f/surefire/TEST-de.regelsuche.sdk.discovery.DiscoveryCliTest.xml.gz",
+      "candidateFieldNames": []
+    },
+    {
+      "path": "6fd80e9f/surefire/TEST-de.regelsuche.sdk.discovery.DiscoverySdkTest.xml.gz",
+      "candidateFieldNames": []
+    },
+    {
+      "path": "6fd80e9f/surefire/TEST-de.regelsuche.sdk.discovery.ProgramPlanCliTest.xml.gz",
+      "candidateFieldNames": []
+    },
+    {
+      "path": "6fd80e9f/surefire/TEST-de.regelsuche.sdk.discovery.ProgramPlanDiscoveryTest.xml.gz",
+      "candidateFieldNames": []
+    },
+    {
+      "path": "6fd80e9f/surefire/TEST-de.regelsuche.sdk.discovery.ProviderProvenanceTest.xml.gz",
+      "candidateFieldNames": []
+    },
+    {
+      "path": "6fd80e9f/surefire/TEST-de.regelsuche.web.DiscoveryDomainWorkbenchTest.xml.gz",
+      "candidateFieldNames": []
+    },
+    {
+      "path": "6fd80e9f/program-ci-verified-focus.log.gz",
+      "candidateFieldNames": []
+    },
+    {
+      "path": "6fd80e9f/native.log.gz",
+      "candidateFieldNames": []
+    },
+    {
+      "path": "6fd80e9f/strategy-check.log.gz",
+      "candidateFieldNames": []
+    },
+    {
+      "path": "tooling/native-build.log.gz",
+      "candidateFieldNames": []
+    }
+  ]
+}

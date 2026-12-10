@@ -1,0 +1,87 @@
+{
+  "commit": "6fd80e9f64e872ace66c9c78ab50fb6c5c8833fb",
+  "tree": "8154c33449460b091444082194c9ba01eb3608d4",
+  "includedMain": "7f5020e3aac6a226ad3449cf73ed8ac265d8fe14",
+  "changedFiles": [
+    {
+      "path": "app/pom.xml",
+      "gitBlob": "2459e88d783ab5ce0254ae3047e707097a5364c7",
+      "sha256": "9c9d1193a24d4987407da1bd08c3260207b199ac6a5ddcbbf62d1a7c00701601"
+    },
+    {
+      "path": "app/src/test/java/de/regelsuche/web/DiscoveryDomainWorkbenchTest.java",
+      "gitBlob": "e1f8d6003b9c91a61bf19019aa9c50f4c8a99b96",
+      "sha256": "60ab5d6e929a78412633ec7e8b8afeec780574c8b04b0b87d7f51e8ff07bf000"
+    },
+    {
+      "path": "docs/research/program-plan-discovery.md",
+      "gitBlob": "91436beaaa07d2e0c0820f6ceb8aaf7357911fb3",
+      "sha256": "961eb1499bc8c92dfff0f318c29031425e18a7ee8066bd43247db401c23d638d"
+    },
+    {
+      "path": "docs/research/strategies.md",
+      "gitBlob": "f3455c2c90e45f1a9c29de3f7f97f4092353c5d1",
+      "sha256": "53a2251ba77c9876323cee1e00cee65fa4041480319cba4516074da9b3f33237"
+    },
+    {
+      "path": "regelsuche-discovery-sdk/pom.xml",
+      "gitBlob": "ec3ce375cd40e05ea73ed5151dd8960687db1e45",
+      "sha256": "072f0de69079df96d846a4ce365a0bfd475a904d56736abe31eb7c1e40daf97c"
+    },
+    {
+      "path": "regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/ProgramPlanDomainProvider.java",
+      "gitBlob": "a63df62094c218e9710f84e55201e1e9eaee5893",
+      "sha256": "2e027f8c8bd69807525d990f26d2429317448d76d9a558562a29fd920a4f57a7"
+    },
+    {
+      "path": "regelsuche-discovery-sdk/src/main/resources/META-INF/services/de.regelsuche.sdk.discovery.DiscoveryDomainProvider",
+      "gitBlob": "995cdd6d744bd3e67bc91263ce8485537d7b88c4",
+      "sha256": "fa7dad68c487748f637bba7bebafe91912846c1fd29c49106f04067e52e171f9"
+    },
+    {
+      "path": "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ProgramPlanCliTest.java",
+      "gitBlob": "dc0ed619e0eb2e34a2d45adbc135f282a1919487",
+      "sha256": "bfc3a3bbeb380978be91408e4b40e5892530049d42204f5715f631957108b131"
+    },
+    {
+      "path": "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ProgramPlanDiscoveryTest.java",
+      "gitBlob": "90a66663c98dd92cc21a0ea89de08e33cb01fa1a",
+      "sha256": "7a90855de1fd83081a003d6e523f88b6b49bba1597032b75879d52e8f6e8ffeb"
+    },
+    {
+      "path": "regelsuche-discovery/pom.xml",
+      "gitBlob": "0e30b3587982f9898b655dd38e3a75a7ba077811",
+      "sha256": "73a88d760c446b657124bad0f1f86cf9547709a606c8b7c113b7680406616ff3"
+    },
+    {
+      "path": "regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/ProgramPlan.java",
+      "gitBlob": "c318f4324e9c233649079d4f8eddddff39a6edbe",
+      "sha256": "1981a99834efa48c17a5b57edab7ffd155a652f3ca2134f7de555d089d4753cd"
+    },
+    {
+      "path": "regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/ProgramPlanCosts.java",
+      "gitBlob": "612e65f26cd5db7db7b35e8ad89cd32d15583c22",
+      "sha256": "4c3d4e0c5f28beb16d923d2eafdf95c765b43fa30778983b7127abdf19842833"
+    },
+    {
+      "path": "regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/ProgramPlanDiscoveryDomain.java",
+      "gitBlob": "31910e6a16e8159ec1bcca4f4371abf0eb25d2e8",
+      "sha256": "e1f603519b7a0fdc0f32d719efdbc1665ace8dc28cddffd8a41791bf988cc969"
+    },
+    {
+      "path": "regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/ProgramPlanJson.java",
+      "gitBlob": "796a457043c162399935001fcf706c6db1303745",
+      "sha256": "d4d123383a90292934b8c4c011ca3f31d23c81840f40b8ec761821cf4456acda"
+    },
+    {
+      "path": "regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/ProgramPlanPlanner.java",
+      "gitBlob": "30c7334cc97c5e7e8d8c99b4f92a1599e37305ea",
+      "sha256": "cd120d20e5a3acd0c93befbd908d27870735042d3c56fcbebfd907c8d5639d76"
+    },
+    {
+      "path": "regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/ProgramPlanTransport.java",
+      "gitBlob": "49864ca8da48655075461a98fa0782881323dd75",
+      "sha256": "134d4e904bec5ae271d71ec4e62a7c7ffae86ef770a13e9ea2e4f2ae02a3aeeb"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+if [[ $# != 2 ]]; then
+  echo 'usage: run-native-hotspots <Regelsuche worktree> <fresh output directory>' >&2
+  exit 2
+fi
+runner_root=/workspace/scratch/54920f47b396/program-ci-complexity
+runner_java=/workspace/scratch/946b115cffd4/runtime/jdk25-qualified/bin/java
+runner_javac=/workspace/scratch/946b115cffd4/runtime/jdk25-qualified/bin/javac
+task_repo=$1
+task_output=$2
+if [[ -e "$task_output" ]]; then
+  echo 'output directory must be fresh' >&2
+  exit 2
+fi
+task_dependencies=$(cat "$runner_root/native-extractor/classpath.txt")
+task_classpath="$runner_root/native-extractor/target/classes:$task_dependencies"
+mkdir -p "$task_output/report-classes"
+cp -R "$runner_root/native-extractor/src/main/resources/." "$runner_root/native-extractor/target/classes/"
+"$runner_java" -Xmx768m -Djava.io.tmpdir=/workspace/scratch/946b115cffd4/runtime/generality-tmp \
+  -cp "$task_classpath" NativeComplexityMain "$task_repo" "$task_output/ai-knowledge"
+"$runner_javac" -J-Xmx768m --release 25 -cp "$task_dependencies" -d "$task_output/report-classes" \
+  "$task_repo/regelsuche-quality/src/main/java/de/regelsuche/quality/complexity/ComplexityHotspotReportMain.java"
+"$runner_java" -Xmx768m -Djava.io.tmpdir=/workspace/scratch/946b115cffd4/runtime/generality-tmp \
+  -cp "$task_output/report-classes:$task_dependencies" \
+  de.regelsuche.quality.complexity.ComplexityHotspotReportMain \
+  "$task_output/ai-knowledge/complexity.json" \
+  "$task_repo/config/quality/complexity-hotspots.json" \
+  "$task_output/reports"

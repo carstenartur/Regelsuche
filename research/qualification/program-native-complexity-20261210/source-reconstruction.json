@@ -1,0 +1,39 @@
+{
+  "schema": "regelsuche.program-plan-source-reconstruction/v1",
+  "publicStartCommit": "bb2bb21e1d2d13b236ab17638475481bc8a0b395",
+  "publicStartUrl": "https://github.com/carstenartur/Regelsuche/commit/bb2bb21e1d2d13b236ab17638475481bc8a0b395",
+  "steps": [
+    {
+      "fromCommit": "bb2bb21e1d2d13b236ab17638475481bc8a0b395",
+      "fromTree": "1ae8a7970a9e1bafca5fdf97575fbff9647cd588",
+      "toCommit": "00e74b22ec1eb5a3c8029d3a837674280e770342",
+      "toTree": "36d9e4def13463199cc6016940481bcca5d1bb22",
+      "observedReconstructedTree": "36d9e4def13463199cc6016940481bcca5d1bb22",
+      "patch": "source-reconstruction/bb2bb21e-to-00e74b22.patch.gz",
+      "rawBytes": 45312,
+      "gzipBytes": 12101,
+      "rawSha256": "0cbba29d56338f4876c9f40a6235d8405e8be97253f0dabc5c87f11965dce7be",
+      "gzipSha256": "84c624e4ec62427e8e91b3780919604ce703def566a8409bf957db315b2ce0f8"
+    },
+    {
+      "fromCommit": "00e74b22ec1eb5a3c8029d3a837674280e770342",
+      "fromTree": "36d9e4def13463199cc6016940481bcca5d1bb22",
+      "toCommit": "6fd80e9f64e872ace66c9c78ab50fb6c5c8833fb",
+      "toTree": "8154c33449460b091444082194c9ba01eb3608d4",
+      "observedReconstructedTree": "8154c33449460b091444082194c9ba01eb3608d4",
+      "patch": "source-reconstruction/00e74b22-to-6fd80e9f.patch.gz",
+      "rawBytes": 1654,
+      "gzipBytes": 623,
+      "rawSha256": "cc866c6513dd59f47e75cab458bec50e67108c60a91789798664550e4eae1b6e",
+      "gzipSha256": "086f7ea0a72c0c6248032d654e603f451988457a3c115f3df840b8b8ed8c2ef8"
+    }
+  ],
+  "publicationMapping": {
+    "qualifiedLocalCommit": "6fd80e9f64e872ace66c9c78ab50fb6c5c8833fb",
+    "publishedCommit": "9d247c6ff2410c092ae78c690974f10a71ac75b2",
+    "publishedUrl": "https://github.com/carstenartur/Regelsuche/commit/9d247c6ff2410c092ae78c690974f10a71ac75b2",
+    "identicalTree": "8154c33449460b091444082194c9ba01eb3608d4",
+    "checkedBy": "git diff --exit-code and independent Git index reconstruction"
+  },
+  "scope": "Reconstructs source trees only. Existing test runs keep their original local commit/worktree attribution."
+}
