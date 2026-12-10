@@ -489,6 +489,17 @@ Code und Tests
 - [`ScratchReuse.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/planning/ScratchReuse.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/planning/ScratchReuse.java | public final class ScratchReuse { -->
 - [`ScratchReuseTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/planning/ScratchReuseTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/planning/ScratchReuseTest.java | class ScratchReuseTest { -->
 
+## Private Akkumulatorarrays durch geordnete skalare Reduktion ersetzen
+
+- **Hypothese.** Eine Blockschleife mit lokalen Akkumulatoren kann ein temporäres Array beseitigen, wenn die Reihenfolge sämtlicher Updates je Ausgabezelle erhalten bleibt und Eingaben während des Aufrufs stabil sowie Ausgaben exklusiv sind.
+- **Umsetzungsstand.** `OrderedScalarReduction` beschreibt Skalarbreite, Blockbreite, Schleifenachsen und Speicherform. Der unabhängige Prüfer verlangt exakt die erlaubte Umordnung und sämtliche Caller-Guards; das SDK reicht Budget und Abbruch weiter. Der Beleg bleibt bedingt und beweist keine Java-Ownership. [Vertrag und Gegenproben](ordered-scalar-reduction.md)
+- **Befund.** Beide Ausführungsordnungen werden über 784 kleine Formen mit leeren Achsen, bis zu acht Zellen je Block und nichtkommutativen überlaufenden Updates verglichen. Mutierte Breite, Speicherform, Achsen und fehlende Guards werden abgewiesen. Aktuelle MLKEM-/MLDSA-Koeffizientenarrays sind veränderlich und ihre Getter teilweise virtuell; ein Längen-/Aliastest allein berechtigt nicht zur Anwendung. Eine Laufzeit- oder Allokationsmessung dieser Kandidaten liegt nicht vor.
+- **Folgerung.** Initialisierungswiederverwendung und Eliminierung unabhängiger Akkumulatorzellen benötigen unterschiedliche Beweise. Ein allgemeiner Mathematikschalter darf den zusätzlichen Vertrag über stabile Eingaben und exklusive Ausgabe nicht implizieren.
+
+- [`OrderedScalarReduction.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/planning/OrderedScalarReduction.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/planning/OrderedScalarReduction.java | public final class OrderedScalarReduction { -->
+- [`OrderedScalarReductionTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/planning/OrderedScalarReductionTest.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/planning/OrderedScalarReductionTest.java | class OrderedScalarReductionTest { -->
+- [`OrderedScalarReductionSdk.java`](../../regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/OrderedScalarReductionSdk.java#L7) <!-- strategy-code: regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/OrderedScalarReductionSdk.java | public final class OrderedScalarReductionSdk { -->
+
 ## Fensterketten für öffentliche feste Exponenten
 
 - **Hypothese.** Weniger allgemeine Feldmultiplikationen können die Allokation im vollständigen Wurzelaufruf senken.
