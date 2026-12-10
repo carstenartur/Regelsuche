@@ -111,6 +111,26 @@ class RationalDenominatorReductionTest {
     }
 
     @Test
+    void canonicalizationUsesTheSuppliedCheckpoint() {
+        List<Coefficient> x = real(4, 4, 1);
+        List<Coefficient> y = real(8, 12, 6, 1);
+        PolynomialWorkSink stopped = new PolynomialWorkSink() {
+            @Override
+            public void consume(String stage, long units) { }
+
+            @Override
+            public void checkpoint(String stage) {
+                throw new IllegalStateException("checkpoint stop");
+            }
+        };
+        assertThrows(IllegalStateException.class, () -> RationalDenominatorReduction.discover(x, y, PRIME, stopped));
+        assertThrows(IllegalStateException.class,
+            () -> RationalDenominatorReduction.verify(x, y, PRIME, new Plan(real(2, 1)), stopped));
+        assertThrows(IllegalStateException.class,
+            () -> RationalDenominatorReduction.inferModulus(real(4, 4, 1), real(8, 12, 6, 1), stopped));
+    }
+
+    @Test
     void infersGuardFromIntegerResidualsAndReplaysModularIdentities() {
         // The least nonnegative residues of (t^2 - t + 2)^2 and (t^2 - t + 2)^3 modulo 11.
         List<Coefficient> x = real(4, 7, 5, 9, 1);
