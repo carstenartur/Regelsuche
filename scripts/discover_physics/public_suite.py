@@ -23,7 +23,8 @@ COLUMNS = ("world", "seed", "policy", "budget", "noise_std", "status", "spent", 
 
 
 def trial(name, seed, policy, budget, world_variance, output):
-    from scienceagent.evaluator import DarkMatterEvaluator, Evaluator, ThreeSpeciesEvaluator
+    from scienceagent.evaluator import (CircleEvaluator, DarkMatterEvaluator, EtherEvaluator, Evaluator,
+                                        HubbleEvaluator, ThreeSpeciesEvaluator)
     from scienceagent.worlds import get_world
 
     # Match the two six-decimal conversions in upstream's generated benchmark shell runner.
@@ -45,7 +46,8 @@ def trial(name, seed, policy, budget, world_variance, output):
     prefix.with_suffix(".json").write_text(json.dumps(tape, allow_nan=False) + "\n", encoding="utf-8")
     row["tape_sha256"] = sha256(prefix.with_suffix(".json"))
     # Only the grading side knows the world name. Mirror ScienceAgent/run_discovery.py dispatch.
-    evaluator = {"dark_matter": DarkMatterEvaluator, "three_species": ThreeSpeciesEvaluator}.get(name, Evaluator)
+    evaluator = {"dark_matter": DarkMatterEvaluator, "three_species": ThreeSpeciesEvaluator,
+                 "circle": CircleEvaluator, "ether": EtherEvaluator, "hubble": HubbleEvaluator}.get(name, Evaluator)
     result = evaluator(world["executor"]).evaluate(source, verbose=False)
     error = result["mean_pos_error"]
     row.update(spent=len(tape), held_out_cases=len(result["per_case"]))

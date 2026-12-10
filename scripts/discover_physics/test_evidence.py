@@ -144,9 +144,17 @@ class EvidenceTest(unittest.TestCase):
 
     def test_freeze_binds_actual_files_and_will_not_overwrite(self):
         upstream = self.output / "upstream"
-        learner = self.output / "learner"
+        repository = self.output / "repository"
+        learner = repository / "scripts/discover_physics"
         upstream.mkdir()
-        learner.mkdir()
+        learner.mkdir(parents=True)
+        scientific = repository / "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific"
+        scientific.mkdir(parents=True)
+        for name in ("ParticleDynamics.java", "WeakPositionBalance.java", "CenteredLeastSquares.java"):
+            (scientific / name).write_text("class " + name.removesuffix(".java") + " {}\n")
+        facade = repository / "regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java"
+        facade.parent.mkdir(parents=True)
+        facade.write_text("class RegelsucheDiscovery {}\n")
         (upstream / "evaluator.py").write_text("score = 1\n", encoding="utf-8")
         (learner / "run.py").write_text("fit = 2\n", encoding="utf-8")
         def git(root, *arguments):
@@ -163,6 +171,8 @@ class EvidenceTest(unittest.TestCase):
         self.assertEqual(["active", "uniform"], manifest["protocol"]["policies"])
         self.assertFalse(manifest["protocol"]["explanation_scored"])
         self.assertIn("python", manifest["environment"])
+        self.assertEqual(4, len(manifest["learner"]["java_sources"]))
+        self.assertEqual(sha256(facade), manifest["learner"]["java_sources"][str(facade.relative_to(repository))])
 
     def test_runner_freezes_before_trials_and_writes_complete_audited_summary(self):
         output = self.output / "run"

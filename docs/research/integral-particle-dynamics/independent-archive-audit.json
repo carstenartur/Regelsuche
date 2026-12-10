@@ -1,0 +1,108 @@
+{
+  "scope": "Independent trial-archive reconstruction and audit only; not a new physics algorithm review or measurement",
+  "reviewer": "formula_improvements",
+  "results": [
+    {
+      "panel": "public-v1",
+      "archive_sha256": "5fe2f09abb9383041ff27df6f16dcd1429c970fdd242d38d474b30565b195a3a",
+      "artifact_index_sha256": "fa2f15bb383191d22bdd56ee1eb896074e12affbe2a282719ab38256a2e3b13e",
+      "files_verified": 36,
+      "all_original_bytes_and_modes_equal": true,
+      "expected_rows": 12,
+      "exact_summary_equal": true,
+      "summary": {
+        "metric": "trajectory-only; not official pass@k",
+        "expected_rows": 12,
+        "policies": {
+          "active": {
+            "denominator": 6,
+            "statuses": {
+              "scored": 6
+            },
+            "below_trajectory_threshold": 2
+          },
+          "uniform": {
+            "denominator": 6,
+            "statuses": {
+              "scored": 6
+            },
+            "below_trajectory_threshold": 2
+          }
+        },
+        "paired_errors": {
+          "equal": 2,
+          "active_lower": 2,
+          "uniform_lower": 2
+        }
+      },
+      "metadata_sha256": {
+        "manifest.json": "c91d6aea88b5b19f1a98f12a15ba1f71749e319abc2bb21d5ace8701ce479dbb",
+        "manifest.sha256": "02ec14fdc0f6a4b273f1a58ae14056905d2f5e5bb7e3d6e106513bd3e1340587",
+        "scores.tsv": "0e77120977892b09944734013a2f918126ad09df7d83252b1409df0a72dda461"
+      },
+      "fits_run": 0,
+      "simulator_runs": 0,
+      "java_processes": 0
+    },
+    {
+      "panel": "public-v2",
+      "archive_sha256": "82f2ba60ac4289219d68cfcbf5644658ab3fcab6d375bccf668e590cd51ff38f",
+      "artifact_index_sha256": "16fb5ebd58f1402940d60605ae251e51fd203ac51bb258ae7583e81819d6b9ee",
+      "files_verified": 60,
+      "all_original_bytes_and_modes_equal": true,
+      "expected_rows": 18,
+      "exact_summary_equal": true,
+      "summary": {
+        "expected_rows": 18,
+        "metric": "trajectory-only; not official pass@k",
+        "arms": {
+          "velocity_w2": {
+            "denominator": 6,
+            "statuses": {
+              "scored": 6
+            },
+            "below_trajectory_threshold": 2
+          },
+          "velocity_w8": {
+            "denominator": 6,
+            "statuses": {
+              "scored": 6
+            },
+            "below_trajectory_threshold": 2
+          },
+          "weak_position_w8": {
+            "denominator": 6,
+            "statuses": {
+              "scored": 6
+            },
+            "below_trajectory_threshold": 1
+          }
+        },
+        "paired": {
+          "velocity_w2": {
+            "baseline_lower": 2,
+            "lost_threshold": 1,
+            "weak_lower": 4
+          },
+          "velocity_w8": {
+            "weak_lower": 4,
+            "baseline_lower": 2,
+            "lost_threshold": 1
+          }
+        }
+      },
+      "metadata_sha256": {
+        "manifest.json": "5175b7602bd263c6f08a5f03120b503bb1394faef4761d3eff4cf36945cd4e2f",
+        "manifest.sha256": "467cd70f22089df65e96a1921a8f56f6f53c88c6528cb5cf7ea100f042c59e08",
+        "scores.tsv": "228d14cfbd29a886d9eb7c83b1331958da7a12173553e6fc37fafde33ced93fb"
+      },
+      "fits_run": 0,
+      "simulator_runs": 0,
+      "java_processes": 0
+    }
+  ],
+  "auditor_sources_sha256": {
+    "evidence.py": "4c31086b866ea3d6071fe42c5226176bd9b7baa923c2a7fb45f0c3877a72fc45",
+    "particle_balance_study.py": "f4a1170ea4f6311ff4dde4fa60e3ba4e7658a7beae710b9429139f453eacf4e2"
+  }
+}

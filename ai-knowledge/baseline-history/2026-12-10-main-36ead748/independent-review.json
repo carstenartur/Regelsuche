@@ -1,0 +1,186 @@
+{
+  "reviewed_commit": "36ead748d6874662d1d519a31b1dc8da6eef7586",
+  "reviewed_tree": "52e61b725a2e9a230cb6c5ec713418eea4c0fbff",
+  "live_ci_jobs": 21,
+  "live_ci_success": 16,
+  "live_ci_skipped": 5,
+  "archive_sha256": "1b4169bd3d8f8a9010f72adf1d2741ae8f78ad2a529fa14517092372cebb6d8c",
+  "indexed_files_verified": 303,
+  "tracked_git_blobs_verified": 67,
+  "tracked_paths": [
+    ".github/workflows/gradle.yml",
+    "Dockerfile.visual-regression",
+    "ai-knowledge/complexity-baseline.json",
+    "app/src/e2eTest/java/de/regelsuche/e2e/ScreenshotDiffUtil.java",
+    "app/src/e2eTest/resources/screenshots/baseline/candidate-proof-obligation.png",
+    "app/src/e2eTest/resources/screenshots/baseline/candidate-replay.png",
+    "app/src/e2eTest/resources/screenshots/baseline/candidate-rule-radar.png",
+    "app/src/e2eTest/resources/screenshots/baseline/demo-summary.png",
+    "app/src/e2eTest/resources/screenshots/baseline/inspector.png",
+    "app/src/e2eTest/resources/screenshots/baseline/replay-block.png",
+    "app/src/e2eTest/resources/screenshots/baseline/search-graph-overlay.png",
+    "app/src/e2eTest/resources/screenshots/visual-regression-policy.json",
+    "app/src/main/java/de/regelsuche/web/WebSecurityConfig.java",
+    "app/src/test/java/de/regelsuche/web/WebWorkbenchServerRequestLimitTest.java",
+    "config/quality/complexity-hotspots.json",
+    "config/quality/coverage-policy.json",
+    "config/quality/jmh-baseline-more-warmup-v1.json",
+    "config/quality/jmh-baseline.json",
+    "config/quality/jmh-history-policy.json",
+    "config/quality/jmh-history/2026-08-01-v2-baseline.json",
+    "config/quality/jmh-history/2026-08-10-ci-31403521062.json",
+    "config/quality/jmh-regression-decision-policy-more-warmup-v1.json",
+    "config/quality/jmh-regression-decision-policy-v3.json",
+    "config/quality/jmh-regression-policy-more-warmup-v1.json",
+    "config/quality/jmh-regression-policy-v2.json",
+    "config/quality/supply-chain-policy.json",
+    "config/quality/supply-chain-vulnerability-policy.json",
+    "config/quality/vulnerability-evidence/e4a141009164335369bf5daf6fc14de2f6a4fe58993f7e386a81d85cc974e786/Maven-all.zip",
+    "config/quality/vulnerability-evidence/licenses/github-advisory-database-LICENSE.md",
+    "config/quality/vulnerability-evidence/licenses/ossf-malicious-packages-LICENSE",
+    "config/quality/vulnerability-evidence/licenses/osv-scanner-LICENSE",
+    "config/quality/vulnerability-evidence/osv-bucket-metadata.json",
+    "config/quality/vulnerability-evidence/osv-maven-object-metadata.json",
+    "config/quality/vulnerability-evidence/osv-maven-snapshot.json",
+    "config/quality/vulnerability-evidence/osv-scanner-multiple.intoto.jsonl",
+    "config/quality/vulnerability-evidence/osv-scanner-release.json",
+    "config/quality/vulnerability-evidence/osv-scanner-tag.json",
+    "config/quality/vulnerability-evidence/osv-scanner.json",
+    "config/quality/vulnerability-evidence/osv-scanner_SHA256SUMS",
+    "docs/evidence/release-evidence-integrity-review-v1.json",
+    "docs/evidence/release-evidence-task-reuse-v1.json",
+    "docs/performance-history.md",
+    "docs/quality-acceptance-evidence.md",
+    "docs/release-evidence-task-reuse.md",
+    "docs/supply-chain-evidence.md",
+    "docs/supply-chain-vulnerability-evidence.md",
+    "docs/web-workbench-security.md",
+    "gradle/quality-gates.gradle",
+    "regelsuche-quality/build.gradle",
+    "regelsuche-quality/pom.xml",
+    "regelsuche-quality/src/main/java/de/regelsuche/quality/complexity/ComplexityHotspotReportMain.java",
+    "regelsuche-quality/src/main/java/de/regelsuche/quality/coverage/CoveragePages.java",
+    "regelsuche-quality/src/main/java/de/regelsuche/quality/coverage/CoverageRegression.java",
+    "regelsuche-quality/src/main/java/de/regelsuche/quality/coverage/CoverageRegressionMain.java",
+    "regelsuche-quality/src/main/java/de/regelsuche/quality/coverage/IsolatedCoverageInput.java",
+    "regelsuche-quality/src/main/java/de/regelsuche/quality/coverage/JacocoAggregateReport.java",
+    "regelsuche-quality/src/main/java/de/regelsuche/quality/jmh/JmhAllocationReportMain.java",
+    "regelsuche-quality/src/main/java/de/regelsuche/quality/jmh/JmhPublication.java",
+    "regelsuche-quality/src/main/java/de/regelsuche/quality/jmh/JmhPublicationMain.java",
+    "regelsuche-quality/src/test/java/de/regelsuche/quality/coverage/IsolatedCoverageInputTest.java",
+    "regelsuche-release/src/main/java/de/regelsuche/release/OwnedReleaseEvidenceFiles.java",
+    "regelsuche-release/src/main/java/de/regelsuche/release/QualityAcceptanceCollection.java",
+    "regelsuche-release/src/main/resources/quality-collection/retention-map.json",
+    "regelsuche-release/src/maven-test/java/de/regelsuche/release/QualityAcceptancePublicationTest.java",
+    "regelsuche-release/src/maven-test/java/de/regelsuche/release/QualityArchiveRegistration.java",
+    "regelsuche-release/src/maven-test/java/de/regelsuche/release/QualityCollectionCheckout.java",
+    "scripts/verify-jmh-regression-v3.py"
+  ],
+  "native_source_revision": "b409bed957c31d63ce7b6ef37205890f0f0ebd9a",
+  "freshly_compiled_sources": [
+    {
+      "path": "core/src/main/java/org/aiknowledge/core/TrendAnalyzer.java",
+      "git_blob": "7964f1ecf2ad7fe9ab18c393a39c9112b92d28dd",
+      "sha256": "17450bbe6c00bd16ee9ba45d6eb520b0e9b4403ba8c956cd71011ef0bc2179ae"
+    },
+    {
+      "path": "core/src/main/java/org/aiknowledge/core/StableIo.java",
+      "git_blob": "7247ea8188ed67665419d1ff3263638fd474cf02",
+      "sha256": "f3a56731aff707b4b8f157aef716c5324582875873970ab970ea7914c166bde6"
+    },
+    {
+      "path": "core/src/main/java/org/aiknowledge/core/JsonSupport.java",
+      "git_blob": "efa421c9521d3c209544f86ef4ab1875a1352713",
+      "sha256": "f1c11d0d129ac36d1bea700fbbc3c94730261cce02bc71a145e8258f9f5928ad"
+    },
+    {
+      "path": "core/src/main/java/org/aiknowledge/core/ExtractionOptions.java",
+      "git_blob": "5adbc86925c03d7a11e604ba91e3ec2fd657696f",
+      "sha256": "4e09d4181d5c7b0d5c06e14d13f70c15552175eee65ec39143171e0f25bed0be"
+    }
+  ],
+  "projection_driver_sha256": "cc538f449e04082e795347fac54044e44dab3ad0daafef64c914287ae958fa82",
+  "unchanged_policy_sha256": {
+    "config/quality/complexity-hotspots.json": "67cfc003891fcb8765a0d9999ce68fe4d65f357d189af21d099d6e3dbb3b50d4",
+    "ai-knowledge-verification/build.gradle": "d98aab126212c0a594a46faf9b94fc01b3adcbb98c491d6b2aeb5549792b891b",
+    "gradle.properties": "2d0c622ff20ce78d0432c004df2dba7af170bdb50f5ce68faffdc5bcd1f1b285",
+    "settings.gradle": "4f0aede6b6e36d32fa8fc84f301bed1d98fe0d295d2775d0d1aa32a6a34265af",
+    ".github/workflows/gradle.yml": "3f9d0611ee2de150f79d2589e07eb449bdff5613899a97549068f176a968e853",
+    "ai-knowledge/capabilities.seed.yaml": "16d64630109485ca14a5c1566d64084f3b932d7edf52bf70facd4274de0b8d0b",
+    "ai-knowledge/claims.seed.yaml": "013935ebad67ff3868602be8c68b73dba723610ad5ba728113f87e114f3dc108"
+  },
+  "comparisons": [
+    {
+      "comparison": "accepted-vs-previous",
+      "snapshot_sha256": "643c05270f9bc7ae52c862993acad0c84a478cec44b3930d3ea66e7bdeabb34d",
+      "trend_sha256": "7e90e43e0358b5fd0c2b67cd08df84a8fd0288fad37e8818ab45fa83e4914ef0",
+      "current": 1113510.0,
+      "baseline": 1105055.0,
+      "token_delta": 8455.0,
+      "passed": true,
+      "violations": []
+    },
+    {
+      "comparison": "candidate-vs-previous",
+      "snapshot_sha256": "0959fba9c71e82e151bb55f0c58a6967fa7803192599db9a1b418b471abb48dc",
+      "trend_sha256": "803cb00d43fc46ea0fb0032dc1dd4d431eec4e399e434b53540ed44cbfde6d03",
+      "current": 1121270.0,
+      "baseline": 1105055.0,
+      "token_delta": 16215.0,
+      "passed": false,
+      "violations": [
+        {
+          "metric": "estimatedContextTokens",
+          "increase": 16215.0,
+          "threshold": 15000.0,
+          "message": "Estimated context size increased beyond the configured threshold."
+        }
+      ]
+    },
+    {
+      "comparison": "candidate-vs-accepted",
+      "snapshot_sha256": "0959fba9c71e82e151bb55f0c58a6967fa7803192599db9a1b418b471abb48dc",
+      "trend_sha256": "212c7e1d3e2264d5776aef0004a1c963002c59c11c1c23def5a1aaa462161bb2",
+      "current": 1121270.0,
+      "baseline": 1113510.0,
+      "token_delta": 7760.0,
+      "passed": true,
+      "violations": []
+    }
+  ],
+  "active_baseline_identical_to_fresh_native_snapshot": true,
+  "candidate_report_identical_to_original_rejected_measurement": true,
+  "candidate_is_descendant_of_accepted_main": true,
+  "schema": "regelsuche.independent-accepted-reference-review/v1",
+  "review_result": "no_open_findings",
+  "qualified_reference_source": "Independently accepted merged main 36ead748 and its original successful hosted workflow; no candidate supplies reference values.",
+  "all_retained_report_digests_verified": true,
+  "all_pinned_source_hashes_verified": 37,
+  "pinned_release_tag_verified": true,
+  "projection_parser_dependencies_verified": 3,
+  "current_tracked_java_markdown_maven_gradle_inventory": {
+    "present": 5599,
+    "missing": 0
+  },
+  "local_maintenance_measurement_read_only_crosscheck": {
+    "estimatedContextTokens": 1113870,
+    "increase_against_accepted_main": 360,
+    "extractor_exit": 0,
+    "hotspot_exit": 0,
+    "reviewer_reran_this_full_scan": false,
+    "boundary": "Local maintenance extraction after restoring five tracked evidence Markdown files, before adding the independent review receipt. Final combined head still requires fresh extraction.",
+    "sparse_boundary": "All tracked Java, Markdown, Maven and Gradle source files are present. Large historical adaptive-evidence binary/data files are locally sparse and are not reference inputs. The accepted reference derives exclusively from the complete original hosted artifact."
+  },
+  "reviewed_text_sha256": {
+    "docs/ai-knowledge.md": "c1c7c8e1cb4a10d11d4d8603d9528a91bf25af0cd141ce14a303b3915fb7b606",
+    "README.md": "1fe54b8ce62b100eae01b87dd2831f48b5339543579c3f314cbde7483678a192",
+    "provenance.json": "ff19fbc1c453bce953120b3d45246b8508f9ec5ecc1328ab651d570bec6e269e",
+    "local-verification.json": "5a75805505280ee19d85f87daa514650e3ae0d18372cf0e08c237bedf06aca7a"
+  },
+  "limitations": [
+    "This independently recompiled and reran the native projections, not the complete historical build or its hosted jobs. Live GitHub and the original source-bound artifact establish that historical qualification.",
+    "The local maintenance scan was read and cross-checked, not rerun by this reviewer. It is not the final integrated candidate qualification.",
+    "The original rejected candidate method violations remain in the retained reports; this reference update cannot clear them.",
+    "Final integrated head still requires fresh complete extraction and full hosted CI."
+  ]
+}

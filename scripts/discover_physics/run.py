@@ -10,6 +10,7 @@ from confirmation import ConfirmationSeries
 
 from force_search import discover, intervals, select
 import probe_search
+import particle_adapter
 
 
 def settings(rng, count):
@@ -51,12 +52,19 @@ def acquire(run, seed, budget, active, stop_nmse=None, confirmations=1):
 
 
 def evaluate(executor, source, cases):
-    from scienceagent.evaluator import Evaluator
-    result = Evaluator(executor, test_cases=cases).evaluate(source, verbose=False)
+    from scienceagent.evaluator import CircleEvaluator, EtherEvaluator, Evaluator, HubbleEvaluator
+    from scienceagent.executor import NBodyCircleExecutor, NBodyEtherExecutor, NBodyHubbleExecutor
+    evaluator = next((grade for kind, grade in ((NBodyCircleExecutor, CircleEvaluator),
+                     (NBodyEtherExecutor, EtherEvaluator), (NBodyHubbleExecutor, HubbleEvaluator))
+                      if isinstance(executor, kind)), Evaluator)
+    result = evaluator(executor, test_cases=cases).evaluate(source, verbose=False)
     scores = []
     for trajectory in result["trajectories"]:
         actual = np.asarray(trajectory["gt"])
-        spread = np.sum(np.var(actual, axis=0))
+        if hasattr(evaluator, "PROBE_SLICE"):
+            actual = actual[:, evaluator.PROBE_SLICE, :]
+        # Match the evaluator's squared-distance sum per particle, then its mean over particles.
+        spread = np.mean(np.sum(np.var(actual, axis=0), axis=-1))
         # Normalization uses centered ground-truth motion on this independent trajectory.
         # Preserve failed/degenerate cases explicitly in strict JSON.
         error = trajectory["error"]
@@ -74,6 +82,12 @@ def topology(law_stub, instructions):
     if (parameters == ["positions", "velocities", "duration"]
             and instructions == "PhysicsSchool/prompts/probes_instructions.md"):
         return probe_search.acquire, probe_search.evaluate, probe_search.settings
+    if (parameters == ["positions", "velocities", "duration"]
+            and instructions == "PhysicsSchool/prompts/circle_instructions.md"):
+        return particle_adapter.acquire_ring, evaluate, particle_adapter.ring_settings
+    if (parameters == ["positions", "velocities", "masses", "duration"]
+            and instructions == "PhysicsSchool/prompts/probes_with_masses_instructions.md"):
+        return particle_adapter.acquire_masses, evaluate, particle_adapter.mass_settings
     return None
 
 
@@ -101,7 +115,7 @@ def main():
             world = get_world(args.world, engine="nbody", noise_std=args.noise, noise_seed=seed)
             adapter = topology(world["law_stub"], world["instructions"])
             if adapter is None:
-                parser.error("supported topologies are fixed source / mobile probe and background / neutral probes")
+                parser.error("the public input contract has no supported observation adapter")
             learn, grade, conditions = adapter
             executor = world["executor"]
             model, tape = learn(executor.run, seed, args.budget, policy == "active", args.stop_nmse, args.confirmations)

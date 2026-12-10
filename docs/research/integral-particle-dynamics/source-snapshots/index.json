@@ -1,0 +1,51 @@
+{
+  "schema": "regelsuche-physics-source-snapshots/v1",
+  "snapshots": [
+    {
+      "label": "public-v1-6a0f0cb",
+      "archive": "public-v1-6a0f0cb.tar.xz",
+      "archive_bytes": 154796,
+      "archive_sha256": "bf555a81ea4b63e1c279a372777731e54f36d031641fe9de0db2859c6a6032db",
+      "manifest_sha256": "aec77fe49d19dfdb1428df132919a9800e035e2775624b53deabfac2ab334a1c",
+      "base_commit": "36ead748d6874662d1d519a31b1dc8da6eef7586",
+      "local_freeze_commit": "6a0f0cb09313821fc97f0e3847a47720a0113380",
+      "frozen_tree": "c3f147eb17a0d3f437bdb22f5d7e2682b61cc43e",
+      "complete_changed_paths": 20,
+      "source_files": 33,
+      "mandatory_learner_sources": 20,
+      "source_bytes": 671326
+    },
+    {
+      "label": "synthetic-88db5e2",
+      "archive": "synthetic-88db5e2.tar.xz",
+      "archive_bytes": 124572,
+      "archive_sha256": "8b6b018436ecc135b773633853e99bb550c7a0bc807c9f0bffe77c069e41ebc0",
+      "manifest_sha256": "eee06039c0192e81be5cd9014c067181248fc6171b5c7558d96cde6f63c24b72",
+      "base_commit": "36ead748d6874662d1d519a31b1dc8da6eef7586",
+      "local_freeze_commit": "88db5e2ba511561a3ab12380141cb0cca60184b7",
+      "frozen_tree": "e0024e9d6c9463e7e713ce49e4bda7a78bf5891f",
+      "complete_changed_paths": 12,
+      "source_files": 12,
+      "mandatory_learner_sources": 0,
+      "source_bytes": 562536
+    },
+    {
+      "label": "public-v2-ef084a3",
+      "archive": "public-v2-ef084a3.tar.xz",
+      "archive_bytes": 421696,
+      "archive_sha256": "62669dcb385f0ff5d33a676ad2957b9fd1a20233beab202ae08e6d0b5584bee3",
+      "manifest_sha256": "95fd4c2d4e52913a4385ae487d96a2d0c20100902fb72bd3a61e4f2959b7b227",
+      "base_commit": "36ead748d6874662d1d519a31b1dc8da6eef7586",
+      "local_freeze_commit": "ef084a37960894993bfa9212fd741d14124054c2",
+      "frozen_tree": "9d6b34f6727d94748318fa5a67141b6848157a98",
+      "complete_changed_paths": 69,
+      "source_files": 83,
+      "mandatory_learner_sources": 22,
+      "required_java_sources": 4,
+      "source_bytes": 2004118,
+      "purpose": "Post-measurement publication and reconstruction evidence of the already recorded V2 code freeze; not a new preregistration or earlier timestamp."
+    }
+  ],
+  "verification_report": "verification-results.json",
+  "verification_report_sha256": "4d5490aa5f8274979d67fbf6bdca8da067808a50b4bc9b5882492f72dd1fa076"
+}
