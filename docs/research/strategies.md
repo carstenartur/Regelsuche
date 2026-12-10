@@ -1993,6 +1993,16 @@ Der [Replay-Vergleich](franel-binomial-powers.md#aufwand-der-zertifikatsprüfung
 - [`SequenceMeasurementPlanner.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/SequenceMeasurementPlanner.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/SequenceMeasurementPlanner.java | public final class SequenceMeasurementPlanner { -->
 - [`SequenceMeasurementWorkflow.java`](../../regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/SequenceMeasurementWorkflow.java#L12) <!-- strategy-code: regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/SequenceMeasurementWorkflow.java | public final class SequenceMeasurementWorkflow { -->
 
+## Beschränkte polynomiale Relationsbasen für Folgen
+
+- **Hypothese.** Inkrementelle Elimination von Monomauswertungen kann allgemeinere Relationen entdecken als die Enumeration von Trägern mit höchstens drei Termen.
+- **Umsetzungsstand.** Der optionale mathematische Kern untersucht Grad drei und Ordnung sechs. Zwei Primkörper liefern Vorschläge; rationale Rekonstruktion und exakte Wiederholung prüfen höchstens acht Terme mit Koeffizientenbetrag bis 256. Mindestens fünf reservierte Werte müssen ohne Korrektur vorhergesagt werden. Die neue Familie folgt allen bestehenden SDK-Entscheidungen; ein bestehender Konflikt bleibt erhalten.
+- **Befund.** Im vorab registrierten Vergleich auf 256 TM-Fällen steigt die Zahl richtiger Zehnerprognosen von 65 auf 66 bei vier Fehlern; das originale Diofantos erreicht im gleichen Fünfsekundenlimit 60 Treffer und vier Fehler bei 192 Abbrüchen. Beide SDK-Profile enthalten sich auf 256 Zufallskontrollen. Der unveränderte Sucher liefert im ergänzenden vollständigen TM-Korpus 2.671 statt 2.651 Treffer und 207 statt 204 Fehler. A011795 trifft zusätzlich alle 976 Werte bis Index 1.000 gegen die veröffentlichte Definition. Entwicklungsprüfungen belegen vier Terme, kubische Indexabhängigkeit und Somos-5 aus 30 Beobachtungen. Bei nur 25 Beobachtungen enthält sich der Sucher für Somos-5. [Alle Entscheidungen, Aufwand, Fehlversuch und Reproduktion](tm-oeis/polynomial-relations/README.md)
+- **Folgerung.** Wegen der zusätzlichen Fehler bleibt der Sucher optional. Die 26,71 % auf dem bekannten Korpus übertreffen die veröffentlichten 26,8 % von MoadeeB nicht; ein direkter MoadeeB-Vergleich fehlt. Vollständige Gröbner-Basen und ein Beweis für alle Indizes werden nicht behauptet.
+
+- [`PolynomialSequenceRelations.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/PolynomialSequenceRelations.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/sequence/PolynomialSequenceRelations.java | public final class PolynomialSequenceRelations { -->
+- [`PolynomialSequenceRelationsTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/sequence/PolynomialSequenceRelationsTest.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/sequence/PolynomialSequenceRelationsTest.java | class PolynomialSequenceRelationsTest { -->
+
 ## Dünn besetzte implizite Rekurrenzen
 
 - **Hypothese.** Eine kurze Gleichung zwischen Produkten von Folgengliedern kann eine eindeutige ganzzahlige Fortsetzung bestimmen.
