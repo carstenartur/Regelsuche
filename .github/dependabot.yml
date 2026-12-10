@@ -72,6 +72,11 @@ updates:
     schedule:
       interval: weekly
     ignore:
+      # These three root benchmark images execute the retained Python 3.12.12
+      # comparison contract. The build contract checks their exact inventory,
+      # pins and this dependency-specific ownership rule. Keep their Java
+      # stages eligible; a Python migration needs a new qualified environment.
+      - dependency-name: "python"
       - dependency-name: "eclipse-temurin"
         update-types:
           - "version-update:semver-major"
