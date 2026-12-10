@@ -135,7 +135,7 @@ class MavenFastPreflightWorkflowContractTest {
             "reader_maven=$(command -v mvn)",
             "\"$reader_maven\" -v > \"$work/installed-maven-version.log\"",
             "cat \"$work/installed-maven-version.log\"",
-            "if ! grep -Eq 'Apache Maven 3\\.9\\.15([[:space:]]|$)' \"$work/installed-maven-version.log\"; then",
+            "if ! java maven-build-contract/src/test/java/de/regelsuche/build/ManagedSubmissionCacheEvidence.java version \"$work/installed-maven-version.log\"; then",
             "  archive=\"$work/apache-maven-3.9.15-bin.tar.gz\"",
             "  if [[ -f \"$seed/apache-maven-3.9.15-bin.tar.gz\" ]]; then",
             "    cp \"$seed/apache-maven-3.9.15-bin.tar.gz\" \"$archive\"",
@@ -147,17 +147,14 @@ class MavenFastPreflightWorkflowContractTest {
             "  reader_maven=\"$work/apache-maven-3.9.15/bin/mvn\"",
             "fi",
             "\"$reader_maven\" -v | tee \"$work/reader-version.log\"",
-            "grep -Eq 'Apache Maven 3\\.9\\.15([[:space:]]|$)' \"$work/reader-version.log\"",
+            "java maven-build-contract/src/test/java/de/regelsuche/build/ManagedSubmissionCacheEvidence.java version \"$work/reader-version.log\"",
             "maven_args=(--batch-mode --no-transfer-progress --strict-checksums --global-settings .mvn/managed-submission-settings.xml --settings .mvn/managed-submission-settings.xml \"-Dmaven.repo.local=$work/repository\")",
             "graph_args=(com.github.ferstl:depgraph-maven-plugin:4.0.3:graph -DgraphFormat=json -DoutputFileName=maven-dependency-submission-action-depgraph.json)",
             "\"$reader_maven\" \"${maven_args[@]}\" validate 2>&1 | tee \"$work/online-validate.log\"",
             "\"$reader_maven\" \"${maven_args[@]}\" \"${graph_args[@]}\" 2>&1 | tee \"$work/online-graph.log\"",
             "\"$reader_maven\" \"${maven_args[@]}\" --offline validate 2>&1 | tee \"$work/offline-validate.log\"",
             "\"$reader_maven\" \"${maven_args[@]}\" --offline \"${graph_args[@]}\" 2>&1 | tee \"$work/offline-graph.log\"",
-            "if grep -Fq 'unavailable in current build context' \"$work/online-validate.log\" \"$work/online-graph.log\" \"$work/offline-validate.log\" \"$work/offline-graph.log\"; then",
-            "  echo 'Managed reader cache still contains unavailable repository origins' >&2",
-            "  exit 1",
-            "fi",
+            "java maven-build-contract/src/test/java/de/regelsuche/build/ManagedSubmissionCacheEvidence.java verify \"$work\"",
             "printf 'root=%s\\n' \"$work\" >> \"$GITHUB_OUTPUT\""), validate.path("run").asText().stripTrailing().lines().toList());
         assertFalse(validate.path("continue-on-error").asBoolean());
         assertEquals("${{ " + MAIN_PUSH + " && steps.maven-submission-validate.outcome == 'success' }}",
@@ -242,11 +239,43 @@ class MavenFastPreflightWorkflowContractTest {
         assertThrows(AssertionError.class, () -> verifySubmissionCache(mixed));
         var noOriginGuard = preflight();
         var check = submissionStep(noOriginGuard, "maven-submission-validate");
-        check.put("run", check.path("run").asText().replace("unavailable in current build context", "irrelevant warning"));
+        check.put("run", check.path("run").asText().replace("java maven-build-contract/src/test/java/de/regelsuche/build/ManagedSubmissionCacheEvidence.java verify \"$work\"", "true"));
         assertThrows(AssertionError.class, () -> verifySubmissionCache(noOriginGuard));
         var untrusted = preflight();
         submissionStep(untrusted, "maven-reader-seed-save").put("if", "${{ always() }}");
         assertThrows(AssertionError.class, () -> verifySubmissionCache(untrusted));
+    }
+
+    @Test
+    void exactReaderEvidenceRejectsWrongVersionAndEveryUnavailableOrigin(
+            @org.junit.jupiter.api.io.TempDir java.nio.file.Path directory) throws Exception {
+        var version = directory.resolve("reader-version.log");
+        String correctVersion = "Apache Maven 3.9.15 (example)\nJava version: 25\n";
+        Files.writeString(version, correctVersion);
+        var logs = List.of("online-validate.log", "online-graph.log",
+                "offline-validate.log", "offline-graph.log");
+        for (String name : logs) {
+            Files.writeString(directory.resolve(name), "[INFO] BUILD SUCCESS\n");
+        }
+        ManagedSubmissionCacheEvidence.verify(directory);
+        for (String invalid : List.of("Apache Maven 3.9.16", "Apache Maven 3.9.150",
+                "Apache Maven 3.9.15-SNAPSHOT", correctVersion + "Apache Maven 3.9.16", "")) {
+            Files.writeString(version, invalid);
+            assertThrows(IllegalArgumentException.class, () -> ManagedSubmissionCacheEvidence.verify(directory));
+        }
+        Files.writeString(version, "\u001b[1mApache Maven 3.9.15\u001b[0m\n");
+        ManagedSubmissionCacheEvidence.verify(directory);
+        for (String name : logs) {
+            var log = directory.resolve(name);
+            Files.writeString(log, "[INFO] unavailable in current build context\n");
+            assertThrows(IllegalArgumentException.class, () -> ManagedSubmissionCacheEvidence.verify(directory), name);
+            Files.writeString(log, "");
+            assertThrows(IllegalArgumentException.class, () -> ManagedSubmissionCacheEvidence.verify(directory), name);
+            Files.delete(log);
+            assertThrows(java.io.IOException.class, () -> ManagedSubmissionCacheEvidence.verify(directory), name);
+            Files.writeString(log, "[INFO] BUILD SUCCESS\n");
+        }
+        ManagedSubmissionCacheEvidence.verify(directory);
     }
 
     private static ObjectNode submissionStep(JsonNode job, String identity) {
