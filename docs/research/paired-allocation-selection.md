@@ -7,7 +7,8 @@ Ausführungsreihenfolge; mindestens vier strikt kleinere Bytezahlen wählen
 den Vorschlag, sonst bleibt die Referenz. Identische Programme benötigen
 keine Proben. Der bisherige Einstieg
 `BilinearProgramSdk.chooseByMeasuredAllocation` delegiert an diesen einen
-gemeinsamen Algorithmus.
+gemeinsamen Algorithmus, sobald ein Messvergleich verschiedener Schedules
+nötig ist.
 
 Die gemeinsame Implementierung liegt in `math.algorithms.planning` neben
 `BoundedPlanSelection`. Sie verwendet dessen vorhandene Budgetinfrastruktur
@@ -37,7 +38,8 @@ strikter Siege und keine ungesicherte Mittelwertannahme. Sie ist eine
 endliche empirische Auswahlregel, kein Signifikanztest und kein Beweis
 eines Vorteils auf anderen Eingaben oder Backends. Mit `identicalPlans=true`
 bestätigt der Aufrufer, dass beide Angebote dasselbe Programm ausführen;
-die Referenz wird ohne Callback zurückgegeben.
+nach erfolgreicher Budget- und Abbruchprüfung gibt der generische Einstieg
+die Referenz ohne Callback zurück.
 
 ## Kern und SDK
 
@@ -93,12 +95,20 @@ ausführen.
 ## Bestehender bilinearer Einstieg
 
 Die alte `ToLongFunction`-Signatur, ihr Rückgabetyp `AllocationChoice`, die
-Paarreihenfolge, die Vier-Siege-Regel, die unveränderte Auswahl bei
-identischen Schedules und das leere Ergebnis bei fehlender Messung bleiben
-erhalten. Der Adapter zählt einen Verwaltungsaufruf je Callback. Er kennt
-die innere Arbeit des alten Callbacks nicht und führt dafür keinen neuen
-kooperativen Messvertrag ein. Für einen ausdrücklich budgetierten Consumer
-steht der generische SDK-Einstieg zur Verfügung.
+Paarreihenfolge, die Vier-Siege-Regel und das leere Ergebnis bei fehlender
+Messung bleiben erhalten. Der Identitäts-Fastpath vergleicht wie bisher
+die vollständigen Schritt- und Ausgabelisten. Stimmen beide überein, gibt
+er die direkte Referenz ohne Messcallback zurück, auch wenn der aufrufende
+Thread bereits unterbrochen ist. Das Interruptflag bleibt dabei erhalten.
+
+Bei verschiedenen Schedules beachtet der delegierte Messvergleich
+Thread-Interrupts vor und nach dem Callback und liefert bei Abbruch keinen
+Gewinner. Der frühere Messpfad prüfte dieses Flag nicht; für diesen Fall
+wird keine vollständige Verhaltensparität behauptet. Der Adapter zählt
+einen Verwaltungsaufruf je Callback. Er kennt die innere Arbeit des alten
+Callbacks nicht und führt dafür keinen neuen kooperativen Messvertrag ein.
+Für einen ausdrücklich budgetierten Consumer steht der generische
+SDK-Einstieg zur Verfügung.
 
 ## Prüfung und empirische Grenzen
 
@@ -108,7 +118,11 @@ Messwerte, gemeinsam verbrauchte Restbudgets, verspäteten Abbruch, ungültige
 Arbeitsberichte, Zustandsgrenzen und Kandidatenlimits. Die SDK-Prüfung
 vergleicht Entscheidung, Identität des gewählten Objekts, vollständige
 Messspuren und Arbeit mit dem direkten Kernaufruf. Die bestehende bilineare
-Regression prüft unverändert ihre bisherige öffentliche Signatur.
+Regression prüft ihre bisherige öffentliche Signatur sowie den
+Identitäts-Fastpath bei bereits gesetztem Interrupt: direkte Referenz,
+keine Probe und erhaltenes Flag. Dieselbe Kontrolle verlangt bei
+verschiedenen Schedules eine Enthaltung ohne Probe; ein `finally`-Block
+bereinigt das Interruptflag des Testthreads.
 
 Diese Tests verwenden kontrollierte Messberichte und behaupten keine neue
 Laufzeit- oder Allokationsersparnis. Der frühere
