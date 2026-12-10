@@ -198,9 +198,9 @@ class BestFirstContinuationQuotientTest {
             && s.equivalencePreservingFlags().stream().allMatch(Boolean::booleanValue)));
     }
 
-    @Test void historicalPolicyRemainsTheDefault() {
+    @Test void completeStateIdentityIsTheDefault() {
         var result = new BestFirstSearchStrategy().searchWithExecutionDiagnostics(problem(e -> List.of(), 2, 2));
-        assertEquals(BestFirstSearchStrategy.IdentityPolicy.APPLICATION_HISTORY_V1, result.policy());
+        assertEquals(BestFirstSearchStrategy.IdentityPolicy.EXACT_STATE_V1, result.policy());
         assertEquals(0, result.quotient().semanticNodes());
     }
 

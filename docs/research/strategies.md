@@ -17,6 +17,16 @@ Bei wiederaufgenommenen Strategien bleiben frühere Befunde über ihre
 Versuchslinks auffindbar. Die [Pflegeanleitung](../documentation-conventions.md#codeverweise-im-strategien-index)
 erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
+## Vollständige Zustandsidentität für gewöhnliche BestFirst-Fortsetzungen
+
+- **Hypothese.** Mathematischer Wert und ungeordnete Anwendungsmenge reichen für syntax- oder pfadabhängige Fortsetzungen nicht aus.
+- **Umsetzungsstand.** Der gewöhnliche BestFirst-Einstieg verwendet `EXACT_STATE_V1` mit der Wertgleichheit des unveränderlichen Suchzustands. Identische noch ausstehende Zustände werden ohne weiteren Kandidatenplatz erkannt. Die beiden historischen V1-Richtlinien und ihre drei festgelegten Vergleichskontrollen bleiben ausdrücklich reproduzierbar.
+- **Befund.** Der [endliche Quellen- und Controllervergleich](exact-search-state.md) reproduziert auf dem vorherigen Hauptzweig einen verlorenen Syntaxpfad und erhält ihn mit der neuen Identität. Eine zweite Kontrolle erhält unterschiedliche pfadabhängige Fortsetzungen am gleichen Ausdruck. Bereits eingeplante identische Kandidaten verdrängen den folgenden eindeutigen Kandidaten nicht. Der öffentliche Sophie-Germain-Brückenfall bleibt beim neuen Standard innerhalb von 1.000 Zuständen negativ; der ausdrücklich gewählte zustandslokale Quotient und strukturelle Diversität erreichen die Faktorform. Der laufende Atlas hält diesen Budgetnachteil sichtbar.
+- **Folgerung.** Konservative Zustandsidentität erhält die verfügbaren Fortsetzungsinformationen. Mehr Speicher oder Pfade sind möglich; allgemeiner Geschwindigkeitsgewinn, vollständige mechanische Arbeitsrechnung und kompakte Quotienten für weitere Controller sind damit nicht nachgewiesen.
+
+- [`BestFirstSyntaxContinuationTest.java`](../../regelsuche-search/src/test/java/de/regelsuche/search/strategy/BestFirstSyntaxContinuationTest.java#L19) <!-- strategy-code: regelsuche-search/src/test/java/de/regelsuche/search/strategy/BestFirstSyntaxContinuationTest.java | class BestFirstSyntaxContinuationTest { -->
+- [`BestFirstIdentityTradeoffTest.java`](../../regelsuche-experiments/src/test/java/de/regelsuche/benchmark/BestFirstIdentityTradeoffTest.java#L22) <!-- strategy-code: regelsuche-experiments/src/test/java/de/regelsuche/benchmark/BestFirstIdentityTradeoffTest.java | class BestFirstIdentityTradeoffTest { -->
+
 ## Rekursive Formelentwicklung mit gemeinsamer Parameteranpassung
 
 - **Hypothese.** Wiederholte Änderungen beliebiger Teilbäume können Strukturen erreichen, die bei einmaligen Antwortschablonen fehlen, wenn innere Parameter und äußere affine Koeffizienten gemeinsam aus Anpassungsdaten geschätzt werden.
@@ -1485,7 +1495,7 @@ Aus diesen Einzelfällen lässt sich kein allgemeiner Suchvorteil ableiten.
 ## Suchfortsetzungen bei dauerhaftem Suchgedächtnis
 
 - **Hypothese.** Dauerhafte Wertbeobachtungen dürfen keine Fortsetzung abschneiden, deren Zulässigkeit von der im aktuellen Lauf verwendeten Anwendungshistorie abhängt.
-- **Umsetzungsstand.** BestFirst zeichnet dauerhafte Beobachtungen für alle Zielmodi auf. Über erneute Besuche entscheidet der bestehende typisierte lokale Schlüssel. Beam, strukturelle Diversität und die Suche mit festem Zufalls-Seed prüfen Dubletten im eigenen Lauf anhand exakter Syntax, Annahmen, Regelanwendungen und Pfadeigenschaften. Die dauerhafte Tabelle sammelt Wertbeobachtungen.
+- **Umsetzungsstand.** BestFirst zeichnet dauerhafte Beobachtungen für alle Zielmodi auf. Über erneute Besuche entscheidet im gewöhnlichen Einstieg die lokale `SearchState`-Wertgleichheit einschließlich exakter Syntax und geordnetem Pfad. Ausdrücklich gewählte historische oder Quotientenprofile behalten ihre versionierten Fortsetzungsverträge. Beam, strukturelle Diversität und die Suche mit festem Zufalls-Seed prüfen Dubletten im eigenen Lauf anhand exakter Syntax, Annahmen, Regelanwendungen und Pfadeigenschaften. Die dauerhafte Tabelle sammelt Wertbeobachtungen.
 - **Befund.** BestFirst, Beam und die Suche mit festem Zufalls-Seed erreichen aus `((x^2)^2)^2` über `(x ^ 4) ^ 2` den Ausdruck `x ^ 8`. Die früheren Kürzungen anhand gespeicherter Wertbeobachtungen konnten diese Fortsetzung unterdrücken. Beam, strukturelle Diversität und die Suche mit festem Zufalls-Seed erkunden auf `x + 0` dieselben Zustände mit leerem und vorgewärmtem Gedächtnis. [Vertrag, Vergleich und Grenzen](../search-intelligence.md#continuation-regression-and-limits)
 - **Folgerung.** Dauerhafte Wertstatistik kann spätere Suchen informieren. Ein gültiger Abbruch benötigt Evidenz aus dem aktuellen Lauf. Der Befund betrifft zwei begrenzte Regelinventare. Der allgemeinere Quotient und die Skalierung unter vergleichbaren Budgets bleiben in #661 und #696 offen.
 

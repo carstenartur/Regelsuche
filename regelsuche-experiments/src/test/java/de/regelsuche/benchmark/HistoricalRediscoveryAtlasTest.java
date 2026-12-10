@@ -56,12 +56,14 @@ class HistoricalRediscoveryAtlasTest {
         assertFalse(result.production().diversity().reached(),
             "a depth-zero identity must not count as a representation discovery");
         var classifier = new de.regelsuche.discovery.representation.RepresentationCorrespondenceClassifier();
-        for (var search : List.of(result.genericBridge().scalar(), result.genericBridge().diversity())) {
-            assertTrue(search.reached(), "the generic bridge can generate the factorized representation");
-            assertTrue(search.depth() > 0);
-            assertEquals(de.regelsuche.discovery.representation.RepresentationCorrespondenceClassifier.Correspondence.SAME_REPRESENTATION_CLASS,
-                classifier.classify(search.path().getLast(), result.benchmarkCase().target()));
-        }
+        var scalar = result.genericBridge().scalar();
+        assertFalse(scalar.reached(), "The exact-state default retains this observed finite-budget miss");
+        assertEquals(result.benchmarkCase().searchMaxVisitedStates(), scalar.exploredStates());
+        var diverse = result.genericBridge().diversity();
+        assertTrue(diverse.reached(), "The general bridge still generates the factorized representation");
+        assertTrue(diverse.depth() > 0);
+        assertEquals(de.regelsuche.discovery.representation.RepresentationCorrespondenceClassifier.Correspondence.SAME_REPRESENTATION_CLASS,
+            classifier.classify(diverse.path().getLast(), result.benchmarkCase().target()));
     }
 
     @Test
@@ -117,8 +119,8 @@ class HistoricalRediscoveryAtlasTest {
             directory.resolve("already-represented"), corpus, atlas, report);
         assertEquals(HistoricalEqualWorkSearchComparison.CaseStatus.SOURCE_ALREADY_REPRESENTED,
             execution.equalWorkReport().cases().getFirst().status());
-        assertEquals(HistoricalProductionSearchComparison.ComparisonStatus.SOURCE_ALREADY_REPRESENTED,
-            execution.productionReport().cases().getFirst().status());
+        assertEquals("SOURCE_ALREADY_REPRESENTED",
+            execution.productionReport().cases().getFirst().status().name());
         var negative = HistoricalRediscoveryCorpus.load().cases().stream()
             .filter(item -> item.id().equals("inconsistent-near-miss")).findFirst().orElseThrow();
         var combined = new Corpus(corpus.schema(), corpus.evidenceStatus(), corpus.inventoryRevision(),
@@ -146,8 +148,8 @@ class HistoricalRediscoveryAtlasTest {
         assertFalse(report.assessment().productionPositiveControlWorks());
         var execution = HistoricalRediscoveryReportPipeline.execute(
             directory.resolve("already-exact"), corpus, atlas, report);
-        assertEquals(HistoricalProductionSearchComparison.ComparisonStatus.SOURCE_ALREADY_REPRESENTED,
-            execution.productionReport().cases().getFirst().status());
+        assertEquals("SOURCE_ALREADY_REPRESENTED",
+            execution.productionReport().cases().getFirst().status().name());
         assertEquals(HistoricalEqualWorkSearchComparison.CaseStatus.SOURCE_ALREADY_REPRESENTED,
             execution.equalWorkReport().cases().getFirst().status());
     }

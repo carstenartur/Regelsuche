@@ -41,4 +41,24 @@
       <artifactId>regelsuche-math-algorithms</artifactId>
     </dependency>
   </dependencies>
+  <build><plugins><plugin>
+    <groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId>
+    <executions>
+      <execution><id>best-first-historical-controls-strict-main</id><phase>process-classes</phase><goals><goal>testCompile</goal></goals>
+        <configuration>
+          <compileSourceRoots><compileSourceRoot>${project.build.sourceDirectory}</compileSourceRoot></compileSourceRoots>
+          <outputDirectory>${project.build.directory}/strict-search-history-classes</outputDirectory>
+          <testIncludes><testInclude>**/ContinuationQuotientComparison.java</testInclude><testInclude>**/HistoricalIntrinsicCalibration.java</testInclude></testIncludes>
+          <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
+        </configuration>
+      </execution>
+      <execution><id>best-first-historical-controls-strict-tests</id><phase>process-test-classes</phase><goals><goal>testCompile</goal></goals>
+        <configuration>
+          <outputDirectory>${project.build.directory}/strict-search-history-test-classes</outputDirectory>
+          <testIncludes><testInclude>**/BestFirstIdentityTradeoffTest.java</testInclude><testInclude>**/HistoricalRediscoveryAtlasTest.java</testInclude></testIncludes>
+          <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
+        </configuration>
+      </execution>
+    </executions>
+  </plugin></plugins></build>
 </project>
