@@ -78,6 +78,13 @@ public final class ComparativeBenchmarkMain {
         }
     }
 
+    private static void validateClaimEvidence(CapabilityClaim claim, List<Result> trackResults) {
+        if (!claim.evidenceResultHashes().equals(trackResults.stream()
+                .map(Result::contentHash).sorted().toList())) {
+            throw new IllegalStateException("comparative claim does not bind every track result: " + claim.id());
+        }
+    }
+
     static void verify(Report report) {
         EnumSet<Track> measuredTracks = EnumSet.noneOf(Track.class);
         report.configurations().stream()
@@ -135,6 +142,7 @@ public final class ComparativeBenchmarkMain {
                 throw new IllegalStateException(
                     "comparative claim without track evidence: " + claim.id());
             }
+            validateClaimEvidence(claim, trackResults);
             ClaimStatus derived = trackResults.stream().allMatch(Result::correct)
                 ? ClaimStatus.SUPPORTED
                 : ClaimStatus.NEGATIVE;

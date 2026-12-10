@@ -232,6 +232,7 @@ def validate(root: Path) -> None:
             f"{track} backend set drift: {sorted(actual)}",
         )
 
+    result_pairs = set()
     for result in report["results"]:
         configuration_hash = result.get("configurationHash")
         case_hash = result.get("caseHash")
@@ -248,6 +249,9 @@ def validate(root: Path) -> None:
             == benchmark_case.get("track"),
             "result/configuration/case track mismatch",
         )
+        pair = (configuration_hash, case_hash)
+        require(pair not in result_pairs, "duplicate configuration/case result")
+        result_pairs.add(pair)
         resources = result.get("resources", {})
         require(
             resources.get("configuredWork")
@@ -304,6 +308,13 @@ def validate(root: Path) -> None:
             ),
             "claim references cross-track evidence",
         )
+        require(
+            set(evidence_hashes) == {
+                result["contentHash"] for result in report["results"]
+                if result.get("track") == claim.get("track")
+            },
+            "claim does not bind every track result",
+        )
 
     actual_gaps = {
         gap.get("track") for gap in report.get("coverageGaps", [])
@@ -357,13 +368,10 @@ def validate(root: Path) -> None:
     )
 
     invalid_result = copy.deepcopy(report)
-    correct_index = next(
-        index
-        for index, result in enumerate(invalid_result["results"])
-        if result.get("correct") is True
-    )
-    invalid_result["results"][correct_index]["disposition"] = (
-        "FILTERED_UNSUPPORTED"
+    invalid_result["results"][0].update(
+        correct=True,
+        disposition="FILTERED_UNSUPPORTED",
+        observedVerdict="UNSUPPORTED",
     )
     require(
         bool(list(validator.iter_errors(invalid_result))),
