@@ -17,6 +17,16 @@ Bei wiederaufgenommenen Strategien bleiben frühere Befunde über ihre
 Versuchslinks auffindbar. Die [Pflegeanleitung](../documentation-conventions.md#codeverweise-im-strategien-index)
 erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
+## Feste faire Reservierungen für optionale Formelanbieter
+
+- **Hypothese.** Gleichmäßig reservierte Kandidaten- und Auswertungsanteile verhindern, dass ein früher Anbieter die gesamte gemeinsame Erweiterungszulage verbraucht.
+- **Umsetzungsstand.** `EquationCandidateBudget.withAllocation(FAIR)` reserviert feste Anteile pro Anbieter und optionaler rekursiver Stufe. Reste werden anhand stabiler Kennungen verteilt, ungenutzte Anteile nicht neu vergeben. Alte Konstruktoren und die sequentielle Vorgabe bleiben erhalten; Callbackarbeit ist kein Bestandteil dieser Kernzähler.
+- **Befund.** Im [eingefrorenen Vergleich](validated-strategies/portfolio/README.md) steigt die saubere Wiedergewinnung bei Potenzen zuerst von 0/6 auf 4/6; bei umgekehrter Reihenfolge fällt sie von 6/6 auf 4/6. Alle Arme besitzen gleiche Obergrenzen. Zwei neue Läufe mit jeweils 126 Suchen bestätigen alle fünf historischen Rohdatenprüfsummen und sämtliche deterministischen Replayfelder. Die alternativen Auswahlregeln rechtfertigen keinen neuen Produktionsselektor.
+- **Folgerung.** FAIR ist eine ausdrückliche Option gegen Verdrängung, kein allgemein besserer Standard. Der Leistungsvergleich erhält beide Reihenfolgen, verlorene Treffer, ungenutzte Reserven und sämtliche Arbeitszähler.
+
+- [`EquationCandidateBudget.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationCandidateBudget.java#L52) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationCandidateBudget.java | public EquationCandidateBudget withAllocation(Allocation mode) { -->
+- [`FairProviderBudgetTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/FairProviderBudgetTest.java#L20) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/FairProviderBudgetTest.java | class FairProviderBudgetTest { -->
+
 ## Rekursive Formelentwicklung mit gemeinsamer Parameteranpassung
 
 - **Hypothese.** Wiederholte Änderungen beliebiger Teilbäume können Strukturen erreichen, die bei einmaligen Antwortschablonen fehlen, wenn innere Parameter und äußere affine Koeffizienten gemeinsam aus Anpassungsdaten geschätzt werden.

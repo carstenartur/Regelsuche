@@ -1,16 +1,38 @@
 package de.regelsuche.math.algorithms.scientific;
 
+import java.util.Objects;
+
 /**
  * Deterministic limits for the optional portable-formula pipeline. Evaluations count visited
  * expression nodes over fitting rows, including numerical derivatives and final replay; they
  * are shared by all core fits in an invocation. Linear algebra is separately bounded by rows,
  * parameters and iterations. These counts are not elapsed-time limits. Zero candidates or
  * evaluations disables extra work; zero iterations still permits an affine outer fit.
+ * Callback generation and feedback are cooperative caller-owned work, not metered by these
+ * core-fit counters. Neither allocation mode is a callback, process or elapsed-time sandbox.
  */
 public record EquationCandidateBudget(int maxCandidates, int maxNodes, int maxDepth, int maxParameters,
                                       int maxIterations, long maxEvaluations, int maxPopulation,
-                                      int maxGenerations, long seed) {
+                                      int maxGenerations, long seed, Allocation allocation) {
+    /**
+     * SEQUENTIAL preserves the original shared remaining allowance. FAIR reserves equal
+     * candidate and evaluation shares for every provider and the optional recursive stage.
+     * Integer remainders go to stable identifiers ({@code provider:<id>} and
+     * {@code option:recursive_formula}) in lexical order. A zero share in either resource
+     * skips that stage. Unspent reservations are not reclaimed or used for restarts.
+     */
+    public enum Allocation { SEQUENTIAL, FAIR }
+
+    /** Preserves the original constructor and sequential scheduling. */
+    public EquationCandidateBudget(int maxCandidates, int maxNodes, int maxDepth, int maxParameters,
+                                   int maxIterations, long maxEvaluations, int maxPopulation,
+                                   int maxGenerations, long seed) {
+        this(maxCandidates, maxNodes, maxDepth, maxParameters, maxIterations, maxEvaluations,
+                maxPopulation, maxGenerations, seed, Allocation.SEQUENTIAL);
+    }
+
     public EquationCandidateBudget {
+        Objects.requireNonNull(allocation, "allocation");
         if (maxCandidates < 0 || maxCandidates > 100_000) throw new IllegalArgumentException("maxCandidates must be 0 to 100000");
         if (maxNodes < 5 || maxNodes > 512) throw new IllegalArgumentException("maxNodes must be 5 to 512");
         if (maxDepth < 2 || maxDepth > 32) throw new IllegalArgumentException("maxDepth must be 2 to 32");
@@ -26,8 +48,18 @@ public record EquationCandidateBudget(int maxCandidates, int maxNodes, int maxDe
         return new EquationCandidateBudget(768, 63, 12, 12, 20, 20_000_000, 32, 6, 4721);
     }
 
+    /** Explicitly selects scheduling without changing any work or structural ceiling. */
+    public EquationCandidateBudget withAllocation(Allocation mode) {
+        return new EquationCandidateBudget(maxCandidates, maxNodes, maxDepth, maxParameters,
+                maxIterations, maxEvaluations, maxPopulation, maxGenerations, seed, mode);
+    }
+
     EquationCandidateBudget remaining(int candidates, long evaluations) {
-        return new EquationCandidateBudget(Math.max(0, maxCandidates - candidates), maxNodes, maxDepth,
-                maxParameters, maxIterations, Math.max(0, maxEvaluations - evaluations), maxPopulation, maxGenerations, seed);
+        return allowance(Math.max(0, maxCandidates - candidates), Math.max(0, maxEvaluations - evaluations));
+    }
+
+    EquationCandidateBudget allowance(int candidates, long evaluations) {
+        return new EquationCandidateBudget(candidates, maxNodes, maxDepth, maxParameters,
+                maxIterations, evaluations, maxPopulation, maxGenerations, seed, allocation);
     }
 }

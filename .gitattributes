@@ -64,3 +64,8 @@
 /app/src/main/resources/web/openapi/vendor/* -text
 /app/src/main/resources/web/vendor/licenses/* -text
 /app/src/main/resources/web/vendor-sha256.txt text eol=lf
+
+# Frozen strategy evidence is byte-addressed. Encoded archives remain fully
+# restorable through their checked manifests instead of rendering as text diffs.
+/docs/research/validated-strategies/** text eol=lf
+/docs/research/validated-strategies/**/raw-runs.tar.xz.b64 -diff linguist-generated=true
