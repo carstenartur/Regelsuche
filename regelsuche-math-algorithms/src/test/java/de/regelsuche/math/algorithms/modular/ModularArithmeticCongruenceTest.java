@@ -4,6 +4,7 @@ import static de.regelsuche.ast.BinaryOperator.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import de.regelsuche.ast.*;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 
@@ -135,6 +136,21 @@ class ModularArithmeticCongruenceTest {
             "Additional bounded exploration must preserve the already generated same-modulus reduction");
         assertTrue(generated.rewrites().size() <= 64);
         assertFalse(generated.complete(), "Traversal exhaustion must remain visible to callers");
+    }
+
+    @Test void sourceCollectionWorkAndCancellationRemainBoundedAndAccounted() {
+        Expr source = mod(add(X, FOUR), N);
+        var limited = domain().generate(List.of(source), 64, new IterationLimits(1, 128, 5_000), () -> false);
+        assertEquals(1, limited.work());
+        assertTrue(limited.rewrites().isEmpty());
+        assertFalse(limited.complete());
+
+        var boundaries = new java.util.concurrent.atomic.AtomicInteger();
+        var cancelled = domain().generate(List.of(source), 64, new IterationLimits(100, 128, 5_000),
+            () -> boundaries.incrementAndGet() > 2);
+        assertEquals(2, cancelled.work(), "Completed collection work is retained before interruption");
+        assertTrue(cancelled.rewrites().isEmpty());
+        assertFalse(cancelled.complete());
     }
 
     private static ModularComputationDomain domain() {

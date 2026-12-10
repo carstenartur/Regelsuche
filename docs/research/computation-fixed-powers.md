@@ -34,6 +34,14 @@ gemeinsame Arbeitskonto. Verschachtelte Kernaufrufe übernehmen die verbleibende
 Arbeit und prüfen dieselbe Deadline und Abbruchquelle. Die vorhandenen
 AST-, Exponenten- und Kandidatengrenzen bleiben erhalten.
 
+Die Eingabegrenze bleibt vom Abbruch einer zusätzlichen Suche getrennt:
+Eine bereits beim ersten Sammeln zu tiefe oder zu breite Quelle wird weiterhin
+mit `IllegalArgumentException` abgewiesen. Erst eine spätere erschöpfte
+Kandidatenerkundung darf vorhandene Vorschläge mit `complete=false` zurückgeben.
+Arbeitsbudget und Abbruch während der Quellsammlung liefern ebenfalls einen
+unvollständigen leeren Lauf mit der bereits geleisteten Arbeit. Die bestehende
+Tiefen-/Breitenregression und der Erhalt früher Vorschläge werden dabei unverändert geprüft.
+
 ## Reproduktion
 
 Die Prüfungen verwenden den normalen `optimize`, `verify`, `reverify` und
@@ -45,6 +53,6 @@ gemischte Ausgaben und die gemeinsame Backendkosten-Semantik.
 
 ```bash
 ./mvnw -pl regelsuche-optimization-sdk -am \
-  -Dtest=FixedPowerComputationTest,SmallModularPowerTest,ModularBackendCostTest,ModularComputationDomainTest,ModularCompositionTest,ModularAdapterReductionTest,ModularReductionOptimizationTest,ModularShiftTransportTest,FixedPowerPortfolioTest,FixedPowerCoreTest \
+  -Dtest=FixedPowerComputationTest,SmallModularPowerTest,Modular*Test,FixedPowerPortfolioTest,FixedPowerCoreTest \
   -Dsurefire.failIfNoSpecifiedTests=false test
 ```
