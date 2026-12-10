@@ -38,6 +38,14 @@ class MavenStudentSdkArchiveTest {
             for (String test : List.of("CheckedMathExamplesTest", "CrossDomainExamplesTest", "FamilyCertificatesTest", "ObservationDiscoveryTest", "SignalApproximationExamplesTest", "ConstrainedSamplingAndNetworksTest")) {
                 assertNotNull(zip.getEntry(consumer + "src/test/java/example/" + test + ".java"));
             }
+            String computation = "regelsuche-sdk-0.5.4/examples/external-consumers/java-computation-discovery-java25/";
+            for (String file : List.of("pom.xml", "build.gradle", "settings.gradle", "README.md",
+                    "src/main/java/example/JavaComputationDiscovery.java", "src/test/java/example/JavaComputationDiscoveryTest.java")) {
+                assertNotNull(zip.getEntry(computation + file), "Missing packaged computation consumer: " + file);
+            }
+            for (String document : List.of("computation-discovery", "computation-binary-fields", "computation-fixed-powers")) {
+                assertNotNull(zip.getEntry("regelsuche-sdk-0.5.4/docs/research/" + document + ".md"));
+            }
             try (var input = zip.getInputStream(zip.getEntry(consumer + "README.md"))) {
                 var readme = new String(input.readAllBytes(), StandardCharsets.UTF_8);
                 for (String name : List.of("cross-domain-certificates", "finite-discovery-designs")) {
@@ -78,7 +86,7 @@ class MavenStudentSdkArchiveTest {
             StudentSdkArchive.create(root, repository, version, archive);
             try (var zip = ZipFile.builder().setPath(archive).get()) {
                 for (String consumer : List.of("hello-rule-java25", "extension-runtime-java25",
-                        "geometric-sequence-domain-java25", "checked-math-java25")) {
+                        "geometric-sequence-domain-java25", "checked-math-java25", "java-computation-discovery-java25")) {
                     String name = "regelsuche-sdk-" + version + "/examples/external-consumers/" + consumer + "/pom.xml";
                     Path staged = work.resolve(consumer + ".pom");
                     try (var input = zip.getInputStream(zip.getEntry(name))) {

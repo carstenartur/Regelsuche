@@ -12,7 +12,7 @@ from student_sdk_source import current_sdk_consumer_files
 
 EXAMPLES = ('hello-rule-java25', 'geometric-sequence-domain-java25',
             'finite-difference-domain-java25', 'solver-adapter-java25', 'number-theory-plan-java25',
-            'extension-runtime-java25', 'java-optimization-java25', 'checked-math-java25')
+            'extension-runtime-java25', 'java-optimization-java25', 'java-computation-discovery-java25', 'checked-math-java25')
 
 
 def stage_consumer_pom(source, version):
@@ -126,6 +126,8 @@ def package(root, repository, version, output):
               'regelsuche-optimization-sdk/README.md',
               'docs/java-optimization-sdk-qualification.md', 'docs/research/cross-domain-certificates.md',
               'docs/research/finite-discovery-designs.md',
+              'docs/research/computation-discovery.md', 'docs/research/computation-binary-fields.md',
+              'docs/research/computation-fixed-powers.md',
               'docs/superpowers/specs/2026-09-11-generic-extension-program-discovery-design.md']
     for name in inputs:
         data = (root / name).read_bytes()

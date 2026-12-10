@@ -17,6 +17,17 @@ Bei wiederaufgenommenen Strategien bleiben frühere Befunde über ihre
 Versuchslinks auffindbar. Die [Pflegeanleitung](../documentation-conventions.md#codeverweise-im-strategien-index)
 erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
+## Allgemeine Discovery für geordnete Programmpläne
+
+- **Hypothese.** Geprüfte Potenz-, Scalar-, Scratch-, Effekt- und Bytefolgenkerne können über denselben registrierten Discovery-Zugang allgemeine Originalprogramme verbessern, ohne offene Aufruferpflichten als erfüllt zu behandeln.
+- **Umsetzungsstand.** `program-plan@v1` erzeugt Zielpläne aus typisierten Originalregionen, prüft sie unabhängig und vergleicht ihre Strukturkosten mit dem Original. Der bestehende Katalog, Runner, CLI-Aufruf und die Web-Domain-Workbench mit expliziter Host-Allowlist werden verwendet. `OPEN` bleibt `INCONCLUSIVE`; ausdrückliche Annahmen bleiben `CALLER_CONTRACT`, ohne Java-Apply-Berechtigung.
+- **Befund.** Die [unabhängigen Programmfamilien](program-plan-discovery.md) prüfen geordnete Zustandsmaschinen, Statistik-Folds, Codec-Puffer, Parser-Effekte und Serialisierung. Veränderte Effekte, Alias-Konflikte, Snapshot-Versionen, Reset-Mengen und Chunk-Verträge werden verworfen. Die Kosten sind Strukturmaße, keine Laufzeitmessungen.
+- **Folgerung.** Die bisherigen Kerne sind damit über einen allgemeinen Programmplan-Zugang auffindbar. Java-Quellprojektion, konkrete Ownership-Belege und gemessene Backend-Auswahl bleiben getrennte Aufgaben; die untypisierte algebraische Domain erhält keine impliziten Speicherverträge.
+
+- [`ProgramPlanPlanner.java`](../../regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/ProgramPlanPlanner.java#L17) <!-- strategy-code: regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/ProgramPlanPlanner.java | public final class ProgramPlanPlanner { -->
+- [`ProgramPlanDomainProvider.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/ProgramPlanDomainProvider.java#L11) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/ProgramPlanDomainProvider.java | public final class ProgramPlanDomainProvider implements DiscoveryDomainProvider { -->
+- [`ProgramPlanDiscoveryTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ProgramPlanDiscoveryTest.java#L24) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ProgramPlanDiscoveryTest.java | class ProgramPlanDiscoveryTest { -->
+
 ## Regularisierte Gleichungen für kleine Stichproben
 
 - **Hypothese.** Eine schwache Dämpfung linearer Terme und eine stärkere Dämpfung von Produkten und Quadraten können bei kleinen Stichproben besser vorhersagen als die bisherige stabile Auswahl.
@@ -488,6 +499,17 @@ Code und Tests
 
 - [`ScratchReuse.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/planning/ScratchReuse.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/planning/ScratchReuse.java | public final class ScratchReuse { -->
 - [`ScratchReuseTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/planning/ScratchReuseTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/planning/ScratchReuseTest.java | class ScratchReuseTest { -->
+
+## Private Akkumulatorarrays durch geordnete skalare Reduktion ersetzen
+
+- **Hypothese.** Eine Blockschleife mit lokalen Akkumulatoren kann ein temporäres Array beseitigen, wenn die Reihenfolge sämtlicher Updates je Ausgabezelle erhalten bleibt und Eingaben während des Aufrufs stabil sowie Ausgaben exklusiv sind.
+- **Umsetzungsstand.** `OrderedScalarReduction` beschreibt Skalarbreite, Blockbreite, Schleifenachsen und Speicherform. Der unabhängige Prüfer verlangt exakt die erlaubte Umordnung und sämtliche Caller-Guards; das SDK reicht Budget und Abbruch weiter. Der Beleg bleibt bedingt und beweist keine Java-Ownership. [Vertrag und Gegenproben](ordered-scalar-reduction.md)
+- **Befund.** Beide Ausführungsordnungen werden über 784 kleine Formen mit leeren Achsen, bis zu acht Zellen je Block und nichtkommutativen überlaufenden Updates verglichen. Mutierte Breite, Speicherform, Achsen und fehlende Guards werden abgewiesen. Aktuelle MLKEM-/MLDSA-Koeffizientenarrays sind veränderlich und ihre Getter teilweise virtuell; ein Längen-/Aliastest allein berechtigt nicht zur Anwendung. Eine Laufzeit- oder Allokationsmessung dieser Kandidaten liegt nicht vor.
+- **Folgerung.** Initialisierungswiederverwendung und Eliminierung unabhängiger Akkumulatorzellen benötigen unterschiedliche Beweise. Ein allgemeiner Mathematikschalter darf den zusätzlichen Vertrag über stabile Eingaben und exklusive Ausgabe nicht implizieren.
+
+- [`OrderedScalarReduction.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/planning/OrderedScalarReduction.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/planning/OrderedScalarReduction.java | public final class OrderedScalarReduction { -->
+- [`OrderedScalarReductionTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/planning/OrderedScalarReductionTest.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/planning/OrderedScalarReductionTest.java | class OrderedScalarReductionTest { -->
+- [`OrderedScalarReductionSdk.java`](../../regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/OrderedScalarReductionSdk.java#L7) <!-- strategy-code: regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/OrderedScalarReductionSdk.java | public final class OrderedScalarReductionSdk { -->
 
 ## Fensterketten für öffentliche feste Exponenten
 
@@ -1116,6 +1138,18 @@ Eine optionale Sitzung kann primitive Pfade bei bijektiver Variablenumbenennung 
 - [`CounterStateSynthesis.java`](../../regelsuche-search/src/main/java/de/regelsuche/search/incremental/CounterStateSynthesis.java#L13) <!-- strategy-code: regelsuche-search/src/main/java/de/regelsuche/search/incremental/CounterStateSynthesis.java | public final class CounterStateSynthesis { -->
 - [`CounterStateSynthesisTest.java`](../../regelsuche-search/src/test/java/de/regelsuche/search/incremental/CounterStateSynthesisTest.java#L9) <!-- strategy-code: regelsuche-search/src/test/java/de/regelsuche/search/incremental/CounterStateSynthesisTest.java | class CounterStateSynthesisTest { -->
 
+## Budget und Vorkommensgrenze beim Rechenplantransport
+
+- **Hypothese.** Der vorhandene DAG-Resolver und die Trace-Sammlung können dasselbe Arbeitskonto wie die Suche verwenden, ohne einen zweiten Transport oder eine neue Ressourcenannahme einzuführen.
+- **Umsetzungsstand.** Die öffentlichen Transport- und synthetischen Trace-Einstiege akzeptieren einen gemeinsamen Callback. Die Trace-Grenze wird zusätzlich direkt vor dem Einfügen geprüft. [Vertrag und Reproduktion](computation-transport-budget.md)
+- **Befund.** Die Regressionen halten unveränderte Ergebnisse und Arbeitszahlen fest, stoppen vor dem Aufbau einer unbezahlten Ausgabehülle und trennen genau 10.000 erlaubte Operationen von 10.080 Vorkommen eines gemeinsamen DAG. Callback-Ausnahmen bleiben bei Resolution und Vorkommensbesuchen sichtbar.
+- **Folgerung.** Ein Consumer kann Transport, Suche und Replay aus demselben begrenzten Konto bezahlen. DAG-Memoisierung allein begrenzt keine expandierte Auswertungsspur; Java-Quelladapter liefern weiterhin die tatsächlichen Statement-Vorkommen.
+
+- [`JointComputationPlan.java`](../../regelsuche-search/src/main/java/de/regelsuche/search/program/JointComputationPlan.java#L10) <!-- strategy-code: regelsuche-search/src/main/java/de/regelsuche/search/program/JointComputationPlan.java | public final class JointComputationPlan { -->
+- [`SourceEvaluationTrace.java`](../../regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/SourceEvaluationTrace.java#L9) <!-- strategy-code: regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/SourceEvaluationTrace.java | public record SourceEvaluationTrace(List<Occurrence> occurrences) { -->
+- [`JointComputationPlanTest.java`](../../regelsuche-search/src/test/java/de/regelsuche/search/program/JointComputationPlanTest.java#L10) <!-- strategy-code: regelsuche-search/src/test/java/de/regelsuche/search/program/JointComputationPlanTest.java | class JointComputationPlanTest { -->
+- [`SourceTraceSharingTest.java`](../../regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/SourceTraceSharingTest.java#L18) <!-- strategy-code: regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/SourceTraceSharingTest.java | class SourceTraceSharingTest { -->
+
 ## Berechnete kleine Binärkörper ohne geheime Tabellenindizes
 
 - **Hypothese.** Für eine Polynombasis lassen sich Quadrierungen als lineare Bitabbildung und die feste Inversionspotenz als geprüfte Additionskette ausführen. Derselbe Beleg soll mehrere Reduktionspolynome und Codebasen abdecken.
@@ -1125,6 +1159,27 @@ Eine optionale Sitzung kann primitive Pfade bei bijektiver Variablenumbenennung 
 
 - [`BinaryFieldArithmetic.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/BinaryFieldArithmetic.java#L18) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/iteration/BinaryFieldArithmetic.java | public final class BinaryFieldArithmetic { -->
 - [`BinaryFieldArithmeticTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/iteration/BinaryFieldArithmeticTest.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/iteration/BinaryFieldArithmeticTest.java | class BinaryFieldArithmeticTest { -->
+
+### Typisierte Feldoperationen im gewöhnlichen Computation-Einstieg
+
+- **Hypothese.** Explizite Körperidentität erlaubt, dieselben geprüften Potenz- und Packkerne innerhalb der allgemeinen reinen Plansuche auszuwählen, ohne Java-Ganzzahlen implizit als Feldelemente umzudeuten.
+- **Umsetzungsstand.** Der normale `ComputationOptimizer` gewinnt Alternativen über `JavaCandidateGenerator`, `FixedPowerOptimizer` und `BinaryFieldPacking`. `JointPlanSearch` behält das Original; der unabhängige `SemanticChecker` prüft die tatsächlichen Ausdrücke einschließlich Polynom, Darstellung, Quadratspalten und Laneprojektionen. [Vertrag und Reproduktion](computation-binary-fields.md)
+- **Befund.** Tests über `optimize`, `verify` und `reverify` vergleichen fünf Körper, mehrere Ausgaben, signed und hochbitige Eingaben, null, Exponenten 0/1 und Packung mit Rest gegen separate Polynomorakel. Mutierte Feldmetadaten, Projektionen und Belege sowie veränderliche Zahlenunterklassen werden verworfen. Modellkosten, Originalwahl, gemeinsame Arbeitsgrenzen und Abbruch bleiben überprüft.
+- **Folgerung.** Reine typisierte Feldwerte können ohne Bouncy-Castle-Adapter optimiert werden. Die explizite Darstellung und totale `inverseOrZero`-Semantik sind Teil des Belegs; eine kleinere Backendkostensumme ersetzt weder Quellbedingungen noch Laufzeitmessungen.
+
+- [`BinaryFieldExpressions.java`](../../regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/BinaryFieldExpressions.java#L12) <!-- strategy-code: regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/BinaryFieldExpressions.java | public final class BinaryFieldExpressions { -->
+- [`BinaryFieldComputationTest.java`](../../regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/BinaryFieldComputationTest.java#L18) <!-- strategy-code: regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/BinaryFieldComputationTest.java | class BinaryFieldComputationTest { -->
+- [`BinaryFieldPackingComputationTest.java`](../../regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/BinaryFieldPackingComputationTest.java#L15) <!-- strategy-code: regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/BinaryFieldPackingComputationTest.java | class BinaryFieldPackingComputationTest { -->
+
+### Gewöhnlicher Discovery-/CLI-/Web-Zugang für typisierte Werte
+
+- **Hypothese.** Eine explizit typisierte Katalogdomäne macht die allgemeinen Rechenplanverfahren in bestehenden Frontends erreichbar, ohne untypisierten Ausdrücken zusätzliche Algebra zuzuschreiben.
+- **Umsetzungsstand.** `JavaComputationDomainProvider` registriert `java-computation@v1`. Der vorhandene DomainRunner benutzt den normalen Computation-Optimizer und danach unabhängiges Replay mit demselben Restbudget und absoluten Zeitlimit. Maven und Gradle liefern die reale Optimization-SDK-Abhängigkeit mit. [Vertrag und Reproduktion](computation-discovery.md)
+- **Befund.** Die Kontrollen betreten den normalen typisierten und registrierten Zugang, CLI und Web. Sie prüfen mehrere Körper, mod35-Nichteinheiten, mehrere Ausgaben, Packung mit Rest, Originalbeibehaltung, fehlerhafte Seeds sowie gemeinsam belastete Such-/Replay-Arbeit. Am ausdrücklich gebundenen Quellstand `7fdba48c` bestätigt der native kalte Archiv-Consumer die ServiceLoader-/CLI-Grenze aus elf Regelsuche-JARs; alle drei Maven-Beispiele bestehen zusammen 28 Tests. Java- und Python-Produzent liefern 7.128 byte- und metadatengleiche Archivmitglieder. [Historische Quittung und Prüfgrenzen](computation-discovery.md#qualifizierter-auslieferungsstand-vom-10-dezember-2026). Die isolierte Integration `8e7ddaae` besteht erneut alle 28 kalten Maven-Consumertests und die Parität aller 7.109 Mitglieder ihres eigenen Archivs; 56 Fach-/App-Tests sowie strikte Kompilierung ergänzen diesen getrennten [Nachweis](computation-discovery.md#erneute-qualifikation-der-isolierten-integration).
+- **Folgerung.** Typisierte Wertidentitäten sind ohne Bouncy-Castle-Quelladapter auffindbar und ausführbar. Ein Zertifikat bleibt bedingt durch deklarierte Annahmen und erteilt keine Java-Quelländerungsberechtigung. Der bisherige untypisierte Ausdruckseinstieg behält seinen eigenen Vertrag.
+
+- [`JavaComputationDomainProvider.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/JavaComputationDomainProvider.java#L11) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/JavaComputationDomainProvider.java | public final class JavaComputationDomainProvider implements DiscoveryDomainProvider { -->
+- [`JavaComputationDiscoveryTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/computation/JavaComputationDiscoveryTest.java#L23) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/computation/JavaComputationDiscoveryTest.java | class JavaComputationDiscoveryTest { -->
 
 ### Berechnete Produkte in bis zu acht Byte-Lanes
 
@@ -1254,6 +1309,16 @@ Für affine Eingabe-, Ausgabe- und Reduktionsbereiche erzeugt das SDK auch Maxim
 - [`RationalDenominatorSearchTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/polynomial/RationalDenominatorSearchTest.java#L20) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/polynomial/RationalDenominatorSearchTest.java | class RationalDenominatorSearchTest { -->
 - [`RationalDenominatorBudgetTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/polynomial/RationalDenominatorBudgetTest.java#L21) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/polynomial/RationalDenominatorBudgetTest.java | class RationalDenominatorBudgetTest { -->
 - [`RationalDenominatorScalarSafetyTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/polynomial/RationalDenominatorScalarSafetyTest.java#L18) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/polynomial/RationalDenominatorScalarSafetyTest.java | class RationalDenominatorScalarSafetyTest { -->
+
+### Automatische rationale Mehrfachausgaben im registrierten Discovery-Zugang
+
+- **Hypothese.** Der vorhandene Nennerkern kann aus mehreren ursprünglichen rationalen Ausgaben automatisch ein geeignetes Nennerpaar auswählen, ohne gelieferte Zielpläne oder Bibliotheksnamen.
+- **Umsetzungsstand.** `RationalOutputs` erweitert die bestehende `program-plan@v1`-Domain. Der Provider zählt Originalpaare auf, verwendet `search` beziehungsweise `inferAndSearch`, prüft mit `verify` erneut und vergleicht vollständige Horner-/Inverse-/Produktkosten. Zähler und übrige Ausgaben bleiben erhalten. Einheiten- und gegebenenfalls Laufzeitmodulusbedingungen bleiben explizite Aufruferpflichten.
+- **Befund.** Sieben neue registrierte Tests prüfen umgeordnete Sensorquotienten, mehrere konkurrierende Paare und quadratische rationale Funktionen über Prim- und Kompositmoduli mit unabhängigen Punktorakeln. Veränderte Ausgabezuordnungen, Schritte, Kosten und Moduli, Nicht-Einheiten, offene Bedingungen sowie Budget und Unterbrechung werden zurückgewiesen. Der fokussierte Gate mit den zehn bisherigen Programm-/CLI-Kontrollen besteht mit 17 Tests. [Modell, Kosten und Grenzen](rational-program-discovery.md)
+- **Folgerung.** Die zuvor nur über die Spezial-API erreichbare Nennerfamilie ist nun aus typisierten Originalpolynomen im allgemeinen Discovery auffindbar. Die Auswahl betrifft ein geprüftes Paar pro Region; Java-Quellfreigabe und gemessene Backendvorteile folgen daraus nicht.
+
+- [`RationalProgramPlans.java`](../../regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/RationalProgramPlans.java#L14) <!-- strategy-code: regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/RationalProgramPlans.java | final class RationalProgramPlans { -->
+- [`RationalProgramDiscoveryTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/RationalProgramDiscoveryTest.java#L19) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/RationalProgramDiscoveryTest.java | class RationalProgramDiscoveryTest { -->
 
 ## Vorgegebener Zustand als Kontrolle für eingesparte Suche
 
@@ -1469,6 +1534,18 @@ Beim lokalen Abschluss mit neutralen Elementen erhält Revision 2 die ursprüngl
 - [`FiniteSearchKnowledgeComparison.java`](../../regelsuche-experiments/src/main/java/de/regelsuche/benchmark/FiniteSearchKnowledgeComparison.java#L19) <!-- strategy-code: regelsuche-experiments/src/main/java/de/regelsuche/benchmark/FiniteSearchKnowledgeComparison.java | public final class FiniteSearchKnowledgeComparison { -->
 - [`FiniteFactorKnowledgeTest.java`](../../regelsuche-search/src/test/java/de/regelsuche/search/reachability/FiniteFactorKnowledgeTest.java#L8) <!-- strategy-code: regelsuche-search/src/test/java/de/regelsuche/search/reachability/FiniteFactorKnowledgeTest.java | class FiniteFactorKnowledgeTest { -->
 - [`ReversibleFactorFragment.java`](../../regelsuche-search/src/main/java/de/regelsuche/search/reachability/ReversibleFactorFragment.java#L16) <!-- strategy-code: regelsuche-search/src/main/java/de/regelsuche/search/reachability/ReversibleFactorFragment.java | final class ReversibleFactorFragment { -->
+
+## Barrett-Reduktion mit aus dem Argument hergeleiteten Grenzen
+
+- **Hypothese.** Ein geprüfter Quotientenfehler kann einen quellgebundenen Barrett-Helfer als exakte `mod(p)`-Operation darstellen, ohne freie Eingabebereiche oder eine Primzahleigenschaft anzunehmen.
+- **Umsetzungsstand.** Der Kern prüft tatsächliche Parameter und das vollständige Intervall; das SDK leitet dieses aus einem typisierten Originalargument ab. Freie Symbole bleiben unbeschränkt. Beide Phasen verwenden ein gemeinsames Arbeits- und Zeitkonto.
+- **Befund.** Die [unabhängigen Divisionsfamilien](barrett-source-projection.md) enthalten sämtliche Moduli 2 bis 97, große gerade und zusammengesetzte Moduli, exakte Vielfache, erforderliche zweite Korrekturen und manipulierte Metadaten. Unbekannte, negative und zu große Bereiche sowie Ressourcenstopps bleiben ohne Beleg.
+- **Folgerung.** Ein Java-Quelladapter kann den Satz nach geschlossener Bindungs-, Kontrollfluss- und Effektprüfung verwenden. Der Satz allein qualifiziert keine Bibliothek und enthält keine Laufzeitmessung. Montgomery benötigt weiterhin einen eigenen Quellenbeleg.
+
+- [`BarrettReduction.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/modular/BarrettReduction.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/modular/BarrettReduction.java | public final class BarrettReduction { -->
+- [`BarrettReductionSdk.java`](../../regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/modular/BarrettReductionSdk.java#L23) <!-- strategy-code: regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/modular/BarrettReductionSdk.java | public final class BarrettReductionSdk { -->
+- [`BarrettReductionTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/modular/BarrettReductionTest.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/modular/BarrettReductionTest.java | class BarrettReductionTest { -->
+- [`BarrettReductionSdkTest.java`](../../regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/modular/BarrettReductionSdkTest.java#L21) <!-- strategy-code: regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/modular/BarrettReductionSdkTest.java | class BarrettReductionSdkTest { -->
 
 ## Verschobene Montgomery-Reduktionen mit Wortgrenzen
 

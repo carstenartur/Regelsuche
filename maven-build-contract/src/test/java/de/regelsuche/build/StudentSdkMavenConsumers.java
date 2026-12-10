@@ -27,7 +27,11 @@ final class StudentSdkMavenConsumers {
             "regelsuche-search", "regelsuche-plugin-api"), 2),
         new Consumer("checked-math-java25", "example.CheckedMathExamples", Set.of("regelsuche-core",
             "regelsuche-egraph", "regelsuche-search", "regelsuche-measurement-core", "regelsuche-math-algorithms", "regelsuche-validation",
-            "regelsuche-optimization-sdk"), 25));
+            "regelsuche-optimization-sdk"), 25),
+        new Consumer("java-computation-discovery-java25", "example.JavaComputationDiscovery", Set.of("regelsuche-core",
+            "regelsuche-egraph", "regelsuche-search", "regelsuche-validation", "regelsuche-discovery", "regelsuche-discovery-sdk",
+            "regelsuche-extension-api", "regelsuche-solver-ir", "regelsuche-measurement-core", "regelsuche-math-algorithms",
+            "regelsuche-optimization-sdk"), 1));
 
     private StudentSdkMavenConsumers() {}
 

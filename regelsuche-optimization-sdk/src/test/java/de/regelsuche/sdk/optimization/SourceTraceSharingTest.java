@@ -2,6 +2,8 @@ package de.regelsuche.sdk.optimization;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import de.regelsuche.ast.Expr;
 import de.regelsuche.ast.VariableExpr;
@@ -61,6 +63,42 @@ class SourceTraceSharingTest {
 
         assertInstanceOf(VerificationResult.Unsupported.class,
             optimizer.verify(request(plan, missingSum), plan, CancellationToken.NONE));
+    }
+
+    @Test void pendingParentsCannotGrowAnExpandedTraceBeyondTheOccurrenceLimit() {
+        assertEquals(JointComputationPlan.MAX_NODES, SourceEvaluationTrace.fromPlan(repeatedUnary(100, 100)).occurrences().size());
+        var oversized = repeatedUnary(120, 84);
+        // The resolver memoizes the shared DAG; the trace must still bound all actual occurrences.
+        assertThrows(IllegalArgumentException.class, () -> SourceEvaluationTrace.fromPlan(oversized));
+        assertThrows(IllegalArgumentException.class, () -> SourceEvaluationTrace.fromPlan(oversized, ignored -> { }));
+    }
+
+    @Test void resolutionAndExpandedVisitsShareTheCallerWorkBoundary() {
+        var source = repeatedUnary(2, 3);
+        long resolutionWork = source.resolveOutputs().work();
+        long[] work = {0};
+        var bounded = SourceEvaluationTrace.fromPlan(source, amount -> work[0] += amount);
+        assertEquals(SourceEvaluationTrace.fromPlan(source), bounded);
+        assertEquals(6, bounded.occurrences().size());
+        assertEquals(resolutionWork + 9, work[0], "Each output visits two operations and its input");
+
+        var stop = new IllegalStateException("caller boundary");
+        assertSame(stop, assertThrows(IllegalStateException.class,
+            () -> SourceEvaluationTrace.fromPlan(source, ignored -> { throw stop; })));
+        work[0] = 0;
+        assertSame(stop, assertThrows(IllegalStateException.class, () -> SourceEvaluationTrace.fromPlan(source, amount -> {
+            if (work[0] + amount > resolutionWork + 2) throw stop;
+            work[0] += amount;
+        })));
+        assertEquals(resolutionWork + 2, work[0]);
+    }
+
+    private static JointComputationPlan repeatedUnary(int depth, int outputs) {
+        Expr value = new VariableExpr("x");
+        for (int i = 0; i < depth; i++) value = JavaExpressions.operation(NumericKind.INT, NumericOperation.NEGATE, value);
+        var bindings = new java.util.ArrayList<Output>();
+        for (int i = 0; i < outputs; i++) bindings.add(new Output("out" + i, NumericKind.INT.type(), value));
+        return plan(bindings);
     }
 
     private static JointComputationPlan plan(List<Output> outputs) {

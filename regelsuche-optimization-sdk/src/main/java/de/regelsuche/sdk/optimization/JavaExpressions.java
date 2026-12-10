@@ -48,13 +48,12 @@ public final class JavaExpressions {
     }
     public static Object literalValue(Expr expression) {
         if (expression instanceof NumberExpr number) {
-            if (!number.value().isInteger()) throw new IllegalArgumentException("INTEGER_LITERAL_REQUIRED");
-            return number.value().numerator();
+            return immutableInteger(number);
         }
         if (!(expression instanceof FunctionExpr f) || !decode(f).action().equals("literal")
-                || f.arguments().size() != 1 || !(f.arguments().getFirst() instanceof NumberExpr number)
-                || !number.value().isInteger()) throw new IllegalArgumentException("TYPED_LITERAL_REQUIRED");
-        BigInteger value = number.value().numerator();
+                || f.arguments().size() != 1 || !(f.arguments().getFirst() instanceof NumberExpr number))
+            throw new IllegalArgumentException("TYPED_LITERAL_REQUIRED");
+        BigInteger value = immutableInteger(number);
         return switch (decode(f).kind()) {
             case BIG_INTEGER -> value;
             case BYTE -> { if (value.bitLength() > 7) throw new IllegalArgumentException("BYTE_LITERAL_RANGE"); yield value.byteValue(); }
@@ -65,6 +64,13 @@ public final class JavaExpressions {
             case FLOAT -> Float.intBitsToFloat(value.intValueExact());
             case DOUBLE -> Double.longBitsToDouble(value.longValueExact());
         };
+    }
+    private static BigInteger immutableInteger(NumberExpr number) {
+        var value = number.value();
+        if (value.numerator().getClass() != BigInteger.class || value.denominator().getClass() != BigInteger.class)
+            throw new IllegalArgumentException("IMMUTABLE_INTEGER_LITERAL_REQUIRED");
+        if (!value.isInteger()) throw new IllegalArgumentException("INTEGER_LITERAL_REQUIRED");
+        return value.numerator();
     }
     public static Optional<NumericKind> castSourceKind(Expr expression) {
         if (!(expression instanceof FunctionExpr function)) return Optional.empty();

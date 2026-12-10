@@ -1,0 +1,163 @@
+{
+  "archive": {
+    "identicalMemberDataAndMetadata": true,
+    "javaSha256": "d8439b00925d6c54a9910524202ba1674202bfb27a6c25c2aea9369210170fa1",
+    "members": 7109,
+    "pythonSha256": "ec81ce1d8b6874367dcfb9bc99bad7ce16630a475cc72237e942b1b89aca908b"
+  },
+  "artifactBuild": {
+    "clean": true,
+    "dependencyStageExcludesProjectArtifacts": true,
+    "publicSdkModules": 13,
+    "reactorModules": 16,
+    "status": "PASSED",
+    "testsSkippedDuringArtifactBuild": true
+  },
+  "buildOutputTimestamp": 1796924539,
+  "computationCliStdout": [
+    "outcome=CONFIRMED",
+    "evidenceHash=sha256:0d44bd1e10f6eaf4cd74d8125a5aa2ad2ae123aae262c0d1b4e65c39275eb074",
+    "packaged-provider=VERIFIED",
+    "computation=CONFIRMED"
+  ],
+  "computationRuntimeJarSha256": {
+    "jackson-annotations-2.23.jar": "e5b60c3088e0887b290ff9226394354589a1dad583743944b7f5538661056b4c",
+    "jackson-core-2.23.0.jar": "449798beb4c4ec26de9cc25b39ca2198036883fb905ca968cbef7136d19a25d9",
+    "jackson-databind-2.23.0.jar": "abd1edd2736c764da03fe6cb7a9de70d48dd0a198aed131604c564bff62f9cc1",
+    "jackson-dataformat-yaml-2.23.0.jar": "971bce7e65b63c7f78965c29aa35370143f01e21a420d02bb3cde32069360689",
+    "regelsuche-core-0.5.5-SNAPSHOT.jar": "eaa8d519fe70398adf501a0599d5e8d05603a6e96af63ecbbe6c2926dca90791",
+    "regelsuche-discovery-0.5.5-SNAPSHOT.jar": "96a6c3d532bfb4d4f623aad20df9913ff8d02b53efbd1c20b38bb681f21b6945",
+    "regelsuche-discovery-sdk-0.5.5-SNAPSHOT.jar": "deca4dd6772b212b291c95713857d970c8c08a6cbb8a19d58396cc71d36d8da0",
+    "regelsuche-egraph-0.5.5-SNAPSHOT.jar": "d1aaa6c8c0e8ca4ccfda86f9e4799c814237697e61b99c4df4cc37d44ad4fdbf",
+    "regelsuche-extension-api-0.5.5-SNAPSHOT.jar": "14648018f8962fbeb543aa4675270fc660db33a3afd3259dcb733835731aebd1",
+    "regelsuche-math-algorithms-0.5.5-SNAPSHOT.jar": "e176874b3fda8c416711197b16c00daff2792a60b7126cbfc2c24ebfeb4ca1ac",
+    "regelsuche-measurement-core-0.5.5-SNAPSHOT.jar": "0af900d3759798d533fb9dd8d3a74a084b4f8a6f1f584b1a9931f9eeaf149c6e",
+    "regelsuche-optimization-sdk-0.5.5-SNAPSHOT.jar": "0647e581344546ea479367e2eba311ce4164cbf7e106d73a50451f47c1e1f1f7",
+    "regelsuche-search-0.5.5-SNAPSHOT.jar": "29c52f68839caf14d4a15862a3c89d19dd3677b2f2ec49b72949f650a0ecb2f4",
+    "regelsuche-solver-ir-0.5.5-SNAPSHOT.jar": "a96574d89c98abaf40e3de62db9a11474fd1550a44733df11022601a3cb88881",
+    "regelsuche-validation-0.5.5-SNAPSHOT.jar": "816767a5797a5396b221c3cd5c5d6f30ac5c2e9bbf479da668e8f6cb194ea0f5",
+    "snakeyaml-2.5.jar": "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd"
+  },
+  "gradleEntrypointsExecuted": false,
+  "historicalQualificationSha256": "823e7b7e9c3e646002a31cb9e757a4e6aa56a2e3c08e28281a0e8e4735394c02",
+  "java": "Eclipse Temurin 25.0.5+8",
+  "maven": "3.9.16",
+  "nativeColdConsumerGate": {
+    "consumers": {
+      "checked-math-java25": {
+        "cacheInitiallyEmpty": true,
+        "regelsucheRuntimeModules": [
+          "regelsuche-core",
+          "regelsuche-egraph",
+          "regelsuche-math-algorithms",
+          "regelsuche-measurement-core",
+          "regelsuche-optimization-sdk",
+          "regelsuche-search",
+          "regelsuche-validation"
+        ],
+        "runtimeJars": 12,
+        "status": "PASSED",
+        "tests": [
+          "example.CheckedMathExamplesTest#comparesRationalFormulasAtMatrixCenters",
+          "example.CheckedMathExamplesTest#computesTheConvolutionWithThreeProducts",
+          "example.CheckedMathExamplesTest#countsAllAndConditionalAssignments",
+          "example.CheckedMathExamplesTest#executesSpectralRepairAndKeepsTheCheaperBaseline",
+          "example.CheckedMathExamplesTest#executesTheOptimizedComposedStages",
+          "example.CheckedMathExamplesTest#keepsBothDefinedAndUndefinedQuotientComponents",
+          "example.CheckedMathExamplesTest#preservesTheOriginalMatrixInverseDomain",
+          "example.CheckedMathExamplesTest#retainsTheWinningCreditsAndStrategy",
+          "example.CheckedMathExamplesTest#runsEveryFiniteDiscoveryDesignFromExternalArtifacts",
+          "example.CheckedMathExamplesTest#usesTheNewBoundedApisFromTheResolvedSdk",
+          "example.CheckedMathExamplesTest#verifiesThePotentialOnItsActiveDomain",
+          "example.ConstrainedSamplingAndNetworksTest#packagedSdkReproducesTheDeclaredSamplingNullAndTopologyResults",
+          "example.CrossDomainExamplesTest#correlationsReverseTheStrictInformationOrder",
+          "example.CrossDomainExamplesTest#decimalBoundsRoundAwayFromTheInterior",
+          "example.CrossDomainExamplesTest#evenParityCouplingBeatsEveryDeterministicMap",
+          "example.CrossDomainExamplesTest#fourCycleLaplacianHasThreePositiveEigenvaluesAtLeastTwo",
+          "example.CrossDomainExamplesTest#reactionDiscoveryCombinesTheOpposingDisplacementsAtAb",
+          "example.FamilyCertificatesTest#externalSdkExecutesAndVerifiesAllFourFamilies",
+          "example.MeasurementPlanningConsumerTest#computeAnExactDitherContrast",
+          "example.MeasurementPlanningConsumerTest#distinguishProvenFocusCoverageFromAnIncumbent",
+          "example.MeasurementPlanningConsumerTest#publishedMeasurementSignaturesExposeOnlyJdkAndSdkTypes",
+          "example.MeasurementPlanningConsumerTest#selectMicrophonePairsAndScoreHeldOutMeasurements",
+          "example.MeasurementPlanningConsumerTest#selectSixCalibratedLightsFromEight",
+          "example.ObservationDiscoveryTest#externalConsumerDiscoversAndIndependentlyChecksSixSourceModels",
+          "example.SignalApproximationExamplesTest#externalSdkProgramsExposeBothImprovementsAndControl"
+        ]
+      },
+      "hello-rule-java25": {
+        "cacheInitiallyEmpty": true,
+        "regelsucheRuntimeModules": [
+          "regelsuche-core",
+          "regelsuche-egraph",
+          "regelsuche-plugin-api",
+          "regelsuche-search"
+        ],
+        "runtimeJars": 9,
+        "status": "PASSED",
+        "tests": [
+          "example.HelloRuleTest#loadsAndReplaysExactIdentity",
+          "example.HelloRuleTest#refusesDifferentRightOperand"
+        ]
+      },
+      "java-computation-discovery-java25": {
+        "cacheInitiallyEmpty": true,
+        "regelsucheRuntimeModules": [
+          "regelsuche-core",
+          "regelsuche-discovery",
+          "regelsuche-discovery-sdk",
+          "regelsuche-egraph",
+          "regelsuche-extension-api",
+          "regelsuche-math-algorithms",
+          "regelsuche-measurement-core",
+          "regelsuche-optimization-sdk",
+          "regelsuche-search",
+          "regelsuche-solver-ir",
+          "regelsuche-validation"
+        ],
+        "runtimeJars": 16,
+        "status": "PASSED",
+        "tests": [
+          "example.JavaComputationDiscoveryTest#packagedDiscoveryDependencySuppliesTheRealOptimizerAndProvider"
+        ]
+      }
+    },
+    "externalDependencyArtifacts": 958,
+    "externalDependencySource": "FILTERED_MAVEN_STAGE",
+    "status": "PASSED"
+  },
+  "productVersion": "0.5.5-SNAPSHOT",
+  "qualifiedOn": "2026-12-10",
+  "retainedReportSha256": {
+    "artifact-build.log": "00e4bbe1e3fd584e673c1e6484a0d0f7200c823fb6d1f2231545b5b5637f48ea",
+    "maven-consumers.json": "e7098432877afbfd107fba324122db48ee067a7a6d78b40ddbc713efff63ba4f",
+    "native-consumers.log": "4ed6b809aa9c3d8dd8c6d9dfff6e68144f646549d233b7eecb2e52b600e96f4a",
+    "native-package.log": "edda8a4c75c92c1fd769d0e7b9d3919ca18a34571088d93bf82bc5a50ae75819",
+    "parity.json": "137bed1136af778d8014a2735292262626262d0c189c659a4dc51d1ed6f0a14c",
+    "source-gate.json": "7dcfeaf70bfa67b14d41924dfa0f3b5392bcb1998d836637204e1127323a98ca"
+  },
+  "schema": "regelsuche.computation-discovery-qualification/v1",
+  "scope": "This receipt qualifies source commit 8e7ddaae and its exact archive, not a later integration, future archive, published release or measured speedup. Source tests preceded the artifact-only build. Archive parity and native cold Maven consumers ran separately. The independent computation certificate authorizes pure typed values, not Java source rewriting.",
+  "sourceCommit": "8e7ddaae88115f1a831aaa1967d842030c648d0b",
+  "sourceTests": {
+    "appAndSdk": 56,
+    "nativeArchiveContracts": {
+      "optionalSkipped": 3,
+      "passed": 20
+    },
+    "pythonArchiveContracts": {
+      "optionalSkipped": 1,
+      "passed": 58
+    }
+  },
+  "sourceTree": "c442a34f3b4744068a36eac979be792bf7234342",
+  "strictCompilation": {
+    "allChangedReactorJavaIncludedInCompilerManifests": true,
+    "changedReactorJavaFiles": 12,
+    "compilerArgs": [
+      "-Xlint:all",
+      "-Werror"
+    ],
+    "packagedStandaloneConsumerMainAndTestSources": 2
+  }
+}
