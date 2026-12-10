@@ -30,15 +30,25 @@ public record SourceEvaluationTrace(List<Occurrence> occurrences) {
     }
     /** For synthetic expression plans only. Source adapters must supply the actual statement trace. */
     public static SourceEvaluationTrace fromPlan(JointComputationPlan plan) {
+        return fromPlan(plan, ignored -> { });
+    }
+    /** Synthetic expression trace with the caller's shared work/deadline boundary. */
+    public static SourceEvaluationTrace fromPlan(JointComputationPlan plan, java.util.function.LongConsumer charge) {
+        Objects.requireNonNull(charge);
         var result = new ArrayList<Occurrence>();
-        for (var expression : plan.outputExpressions()) append(expression, result, 0);
+        for (var expression : plan.resolveOutputs(charge).expressions()) append(expression, result, 0, charge);
         return new SourceEvaluationTrace(result);
     }
     static void append(Expr expression, List<Occurrence> target, int depth) {
+        append(expression, target, depth, ignored -> { });
+    }
+    private static void append(Expr expression, List<Occurrence> target, int depth, java.util.function.LongConsumer charge) {
+        charge.accept(1);
         if (depth > JointComputationPlan.MAX_DEPTH || target.size() >= JointComputationPlan.MAX_NODES)
             throw new IllegalArgumentException("TRACE_STRUCTURAL_BOUND");
         if (JavaExpressions.isLiteral(expression) || expression instanceof VariableExpr) return;
-        for (var child : JavaExpressions.operands(expression)) append(child, target, depth + 1);
+        for (var child : JavaExpressions.operands(expression)) append(child, target, depth + 1, charge);
+        if (target.size() >= JointComputationPlan.MAX_NODES) throw new IllegalArgumentException("TRACE_STRUCTURAL_BOUND");
         var kind = JavaExpressions.resultKind(expression);
         target.add(new Occurrence("operation-" + target.size(), expression, kind, kind));
     }

@@ -73,6 +73,21 @@ class JointComputationPlanTest {
             call("jointoutput", variable("renamed"), variable("x")))));
     }
 
+    @Test void frontierEnvelopeSharesResolutionAndTransportWorkBeforeEachStep() {
+        var source = plan(call("square", variable("x")));
+        long[] work = {0};
+        var bounded = source.searchExpression(amount -> work[0] += amount);
+        assertEquals(source.searchExpression(), bounded);
+        assertEquals(bounded.work(), work[0]);
+        long resolutionWork = source.resolveOutputs().work();
+        work[0] = 0;
+        assertThrows(IllegalStateException.class, () -> source.searchExpression(amount -> {
+            if (work[0] + amount > resolutionWork) throw new IllegalStateException("envelope stop");
+            work[0] += amount;
+        }));
+        assertEquals(resolutionWork, work[0]);
+    }
+
     private static JointComputationPlan plan(Expr expression) {
         return new JointComputationPlan(Map.of("x", INTEGER), Map.of(), List.of(new JointComputationPlan.Output("out", INTEGER, expression)));
     }
