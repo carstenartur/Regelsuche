@@ -9,7 +9,8 @@ it cannot change the meaning of existing artifacts or receipts.
 
 | Definitions | Maintenance owner |
 | --- | --- |
-| `Dockerfile`, `Dockerfile.autopilot`, `Dockerfile.comparative-benchmarks`, `Dockerfile.external-polynomial`, `Dockerfile.external-proofs`, `Dockerfile.external-python`, `Dockerfile.native-scalar`, `Dockerfile.proof`, `Dockerfile.release-readiness`, `Dockerfile.walkthrough` | Routine Dependabot Docker updates, with the existing Java-major restriction and exact image-policy review |
+| `Dockerfile`, `Dockerfile.autopilot`, `Dockerfile.comparative-benchmarks`, `Dockerfile.external-proofs`, `Dockerfile.proof`, `Dockerfile.release-readiness`, `Dockerfile.walkthrough` | Routine Dependabot Docker updates, with the existing Java-major restriction and exact image-policy review |
+| `Dockerfile.external-polynomial`, `Dockerfile.external-python`, `Dockerfile.native-scalar` | Routine Temurin-stage updates under the Java-25 contract; the Python stage retains the qualified benchmark runtime and requires an explicit migration |
 | `Dockerfile.visual-regression` | Routine Docker updates, with the existing Playwright dependency/image equality contract |
 | `Dockerfile.target-free-held-out-reproduction`, `reproduction/Dockerfile.reproduction`, `reproduction/environments/v2/Dockerfile.reproduction`, `reproduction/environments/v3/Dockerfile.reproduction`, `reproduction/environments/v4/Dockerfile.reproduction` | Explicit versioned reproduction-environment migration |
 | `Dockerfile.safe-runtime-qualification` | Explicit versioned public runtime reproduction migration; same pinned base image, separate public qualification authority |
@@ -44,6 +45,36 @@ maintenance; the latter would still permit separate update PRs. Dependabot may
 propose ordinary image updates, while maintainers still synchronize the exact
 entries in `config/quality/container-image-policy.json` before qualification.
 
+## Python ownership inside mixed benchmark images
+
+The three mixed Python/Java images above retain
+`python:3.12.12-slim-bookworm@sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c`.
+The Maven polynomial pilot, native study and shared frozen-study runner require
+exactly Python 3.12.12, SymPy 1.14.0 and mpmath 1.3.0 at execution. The offline
+polynomial parity verifier independently pins the same Python image. Updating
+Dockerfiles and the image-policy declarations alone cannot change those retained
+comparison contracts.
+
+The root Docker job therefore has one exact `dependency-name: python` ignore
+rule without version or update-type exceptions. The
+[benchmark Python contract](../maven-build-contract/src/test/java/de/regelsuche/build/MavenFrozenBenchmarkPythonContractTest.java)
+checks that the root Python image inventory consists of exactly these three
+files, their Python references and policy declarations retain the qualified pin,
+and the narrow ownership rule is present. Adding another root Python image
+requires an explicit ownership review; it cannot silently inherit this ignore.
+The mixed Dockerfiles are not added to `exclude-paths`, so ordinary Temurin
+updates remain eligible. The existing frozen-environment and image-policy
+contracts continue to reject broader exclusions and disabled Java maintenance.
+
+Python 3.15.0 is a published stable release, as documented by
+[Python.org](https://www.python.org/downloads/release/python-3150/). Its release
+status does not establish compatibility with the retained comparison runtime.
+A migration must introduce and qualify a new environment while preserving
+historical artifacts, rather than weakening the existing runtime assertions.
+Merely ignoring SemVer-major updates would not protect a 3.12-to-3.15 change:
+Dependabot treats the second version component as minor. See its
+[documented ignore semantics](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference#ignore).
+
 ## Checkout and CI contract
 
 `MavenFrozenReproductionEnvironmentContractTest` verifies the actual parsed
@@ -69,12 +100,15 @@ paired frozen image binding and historical receipt/schema verification remain
 mandatory. The new contract is part of the normal Maven build-contract module;
 Gradle's `verifyContainerImagePolicy` already delegates to the Maven core reactor.
 It adds no test exclusions and weakens no image, schema, byte or receipt check.
+`MavenFrozenBenchmarkPythonContractTest` additionally rejects a synchronized
+Python-plus-policy replacement, missing or major-only Python ownership rules,
+whole-file exclusions of the mixed images and unreviewed new Python images.
 
 Run the focused ownership and image-policy checks with Java 25 and Maven:
 
 ```bash
 mvn -pl maven-build-contract -am \
-  -Dtest=MavenFrozenReproductionEnvironmentContractTest,MavenContainerImagePolicyContractTest,MavenContainerImagePathContractTest \
+  -Dtest=MavenFrozenReproductionEnvironmentContractTest,MavenFrozenBenchmarkPythonContractTest,MavenContainerImagePolicyContractTest,MavenContainerImagePathContractTest \
   test
 ```
 
