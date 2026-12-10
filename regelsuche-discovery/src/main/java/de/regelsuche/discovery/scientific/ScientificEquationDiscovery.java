@@ -1,11 +1,14 @@
 package de.regelsuche.discovery.scientific;
 
 import de.regelsuche.math.algorithms.scientific.EquationModel;
+import de.regelsuche.math.algorithms.scientific.EquationCandidateBudget;
+import de.regelsuche.math.algorithms.scientific.EquationCandidateProvider;
 import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
 import de.regelsuche.math.algorithms.scientific.EquationSearchResult;
 import de.regelsuche.math.algorithms.scientific.FrequencyLawResult;
 import de.regelsuche.math.algorithms.scientific.ScientificEquationSearch;
 import java.util.Optional;
+import java.util.List;
 
 /** Portable entry point for scientific equation discovery. */
 public final class ScientificEquationDiscovery {
@@ -41,6 +44,18 @@ public final class ScientificEquationDiscovery {
     public static EquationSearchResult discoverWithOptions(double[][] measurements, double[] targets,
             long[] seriesIds, EquationSearchOptions options) {
         return ScientificEquationSearch.discoverWithOptions(measurements, targets, seriesIds, options);
+    }
+
+    /** Fits additional typed proposals on fitting rows and uses the ordinary two holdouts. */
+    public static EquationSearchResult discoverWithOptions(double[][] measurements, double[] targets,
+            EquationSearchOptions options, List<EquationCandidateProvider> providers, EquationCandidateBudget budget) {
+        return ScientificEquationSearch.discoverWithOptions(measurements, targets, options, providers, budget);
+    }
+
+    /** Supplies only complete fitting series to candidate providers; both validation groups remain downstream. */
+    public static EquationSearchResult discoverWithOptions(double[][] measurements, double[] targets, long[] seriesIds,
+            EquationSearchOptions options, List<EquationCandidateProvider> providers, EquationCandidateBudget budget) {
+        return ScientificEquationSearch.discoverWithOptions(measurements, targets, seriesIds, options, providers, budget);
     }
 
     /** Competes a frozen model and its data-fitted residual corrections with fresh hypotheses. */

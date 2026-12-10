@@ -8,6 +8,8 @@ import de.regelsuche.discovery.scientific.ExactSequenceSpectrum;
 import de.regelsuche.discovery.scientific.ScientificEquationDiscovery;
 import de.regelsuche.discovery.scientific.ScientificLawArchiveCodec;
 import de.regelsuche.math.algorithms.scientific.EquationModel;
+import de.regelsuche.math.algorithms.scientific.EquationCandidateBudget;
+import de.regelsuche.math.algorithms.scientific.EquationCandidateProvider;
 import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
 import de.regelsuche.math.algorithms.scientific.ScientificLawArchive;
 import de.regelsuche.math.algorithms.scientific.RobustEquationFit;
@@ -354,6 +356,23 @@ public final class RegelsucheDiscovery {
     public static EquationSearchResult discoverEquationsWithOptions(double[][] measurements, double[] targets,
             long[] seriesIds, EquationSearchOptions options) {
         return ScientificEquationDiscovery.discoverWithOptions(measurements, targets, seriesIds, options);
+    }
+
+    /**
+     * Fits optional typed proposals using fitting observations only. All proposals share the supplied
+     * deterministic work allowance and ordinary validation policy. If recursive search is also enabled,
+     * this explicit budget bounds that extension as well. Providers are cooperative caller-owned code.
+     */
+    public static EquationSearchResult discoverEquationsWithOptions(double[][] measurements, double[] targets,
+            EquationSearchOptions options, List<EquationCandidateProvider> providers, EquationCandidateBudget budget) {
+        return ScientificEquationDiscovery.discoverWithOptions(measurements, targets, options, providers, budget);
+    }
+
+    /** Keeps complete measurement series on one side of the provider/validation boundary. */
+    public static EquationSearchResult discoverEquationsWithOptions(double[][] measurements, double[] targets,
+            long[] seriesIds, EquationSearchOptions options, List<EquationCandidateProvider> providers,
+            EquationCandidateBudget budget) {
+        return ScientificEquationDiscovery.discoverWithOptions(measurements, targets, seriesIds, options, providers, budget);
     }
 
     /**

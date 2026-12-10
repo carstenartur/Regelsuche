@@ -36,6 +36,7 @@ final class SearchDiagnostics {
         private long proposed;
         private long refits;
         private long accepted;
+        private long evaluations;
         private long elapsed = -1;
 
         private Recorder(String generator, int level, boolean enabled) {
@@ -54,6 +55,9 @@ final class SearchDiagnostics {
         void fitRejected() { reject(EquationSearchDiagnostics.Rejection.FIT_VALIDATION); }
         void validationRejected() { reject(EquationSearchDiagnostics.Rejection.VALIDATION); }
         void duplicate() { reject(EquationSearchDiagnostics.Rejection.DUPLICATE); }
+        void invalidFormula() { reject(EquationSearchDiagnostics.Rejection.INVALID_FORMULA); }
+        void providerFailed() { reject(EquationSearchDiagnostics.Rejection.PROVIDER_FAILURE); }
+        void evaluations(long count) { if (enabled) evaluations += count; }
 
         private void reject(EquationSearchDiagnostics.Rejection reason) {
             if (enabled) rejections.merge(reason, 1L, Long::sum);
@@ -65,7 +69,7 @@ final class SearchDiagnostics {
 
         private EquationSearchDiagnostics.Stage snapshot() {
             return new EquationSearchDiagnostics.Stage(generator, level, proposed, refits, accepted, rejections,
-                    elapsed < 0 ? Math.max(0, System.nanoTime() - started) : elapsed);
+                    elapsed < 0 ? Math.max(0, System.nanoTime() - started) : elapsed, evaluations);
         }
     }
 }

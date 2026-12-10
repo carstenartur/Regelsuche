@@ -26,9 +26,9 @@ public final class BinaryFieldPacking {
     public record Result(Optional<Verified> verified, String reason, long work) { }
 
     public static final class Verified {
-        private final BinaryFieldArithmetic.Verified field;
+        private final BinaryFieldArithmetic.Domain field;
         private final Plan plan;
-        private Verified(BinaryFieldArithmetic.Verified field, Plan plan) { this.field = field; this.plan = plan; }
+        private Verified(BinaryFieldArithmetic.Domain field, Plan plan) { this.field = field; this.plan = plan; }
         public Plan plan() { return plan; }
         /** The fixed public degree controls the loop; secret operands only participate in bit arithmetic. */
         public long multiply(int scalar, long values) {
@@ -45,10 +45,16 @@ public final class BinaryFieldPacking {
     public static Result prepare(BinaryFieldArithmetic.Verified field, int lanes, IterationLimits limits,
             BooleanSupplier cancellation) {
         Objects.requireNonNull(field);
+        return prepare(field.domain(), lanes, limits, cancellation);
+    }
+
+    public static Result prepare(BinaryFieldArithmetic.Domain field, int lanes, IterationLimits limits,
+            BooleanSupplier cancellation) {
+        Objects.requireNonNull(field);
         if (lanes < 1 || lanes > Long.BYTES) return new Result(Optional.empty(), "BINARY_PACKING_LANE_LIMIT", 0);
         var shifts = new ArrayList<Integer>(); long selector = 0;
         for (int lane = 0; lane < lanes; lane++) { shifts.add(lane * 8); selector |= 1L << (lane * 8); }
-        return verify(field, new Plan(field.plan().modulus(), shifts, selector), limits, cancellation);
+        return verify(field, new Plan(field.modulus(), shifts, selector), limits, cancellation);
     }
 
     /** Independent layout and no-carry check. Integer multiplication of 0/1 byte lanes
@@ -57,12 +63,18 @@ public final class BinaryFieldPacking {
      */
     public static Result verify(BinaryFieldArithmetic.Verified field, Plan plan, IterationLimits limits,
             BooleanSupplier cancellation) {
+        Objects.requireNonNull(field);
+        return verify(field.domain(), plan, limits, cancellation);
+    }
+
+    public static Result verify(BinaryFieldArithmetic.Domain field, Plan plan, IterationLimits limits,
+            BooleanSupplier cancellation) {
         Objects.requireNonNull(field); Objects.requireNonNull(plan);
         var work = new Work(limits, cancellation, 0);
         try {
             int lanes = plan.shifts().size();
             work.charge(lanes + 1L);
-            if (plan.modulus() != field.plan().modulus() || lanes < 1 || lanes > Long.BYTES || lanes > limits.maximumTerms())
+            if (plan.modulus() != field.modulus() || lanes < 1 || lanes > Long.BYTES || lanes > limits.maximumTerms())
                 throw new Unavailable("BINARY_PACKING_SOURCE_OR_LAYOUT");
             long selector = 0;
             for (int lane = 0; lane < lanes; lane++) {

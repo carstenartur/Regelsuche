@@ -83,7 +83,9 @@ Discovery-Rahmen begrenzt zusätzlich Zustände und Kandidatenversuche.
 Der JSON-Import begrenzt Eingabelänge, Schachtelung, Zahlengröße und
 Regionanzahl. Er akzeptiert nur benannte, geschlossene Untertypen und
 verwirft unbekannte Felder, doppelte Schlüssel, fehlende primitive Werte
-und nachgestellte Daten. Transport und Provider-Provenienz verwenden die
+und nachgestellte Daten. Ganzzahlige Zähler und Exponenten akzeptieren keine
+JSON-Fließkommazahlen; der Import kürzt solche Eingaben nicht still ab.
+Transport und Provider-Provenienz verwenden die
 bestehenden begrenzten Import-/Katalogpfade; das mathematische Arbeitskonto
 ist keine Messung sämtlicher JVM- oder Dateisystemarbeit.
 
@@ -171,3 +173,38 @@ kompiliert. Die tatsächlichen Compiler-Eingabelisten bestätigen diese
 Abdeckung. Eine fehlende Host-Freigabe und offene Aufruferbedingungen bleiben
 auch in dieser integrierten Fassung ablehnende beziehungsweise unentschiedene
 Ergebnisse.
+
+## Direkte Kernprüfung und Transportregression
+
+Die Programmfamilien werden zusätzlich direkt im Modul `regelsuche-discovery`
+geprüft. Drei Testklassen führen den normalen Domain-Runner ohne SDK-Adapter
+aus und vergleichen die erzeugten Pläne mit unabhängigen Originalprogrammen.
+Die Prüfung umfasst manipulierte Kosten und Zielpläne, offene und verletzte
+Aufruferpflichten, Budgeterschöpfung und Abbruch sowie begrenzten JSON-Transport.
+Die vorhandenen SDK-, CLI- und Web-Integrationstests bleiben erhalten.
+
+Ein neuer Negativtest deckte auf, dass Jackson trotz deaktivierter skalarer
+Typumwandlungen JSON-Fließkommazahlen in ganzzahligen Feldern abrundete. Der
+Import deaktiviert deshalb zusätzlich `ACCEPT_FLOAT_AS_INT`. Die Regression
+prüft `int`-, `long`- und `BigInteger`-Felder einschließlich des ursprünglichen
+Potenzexponenten. Ungültige Eingaben werden verworfen, bevor ein anderes
+Originalprogramm als das angeforderte untersucht werden kann.
+
+Der gezielte Lauf bestand mit Java 25 und Maven 3.9.16: **25 Tests**, ohne
+Fehler oder ausgelassene Tests. Alle drei neuen Testklassen sind in die
+strikte Kompilierung mit `-Xlint:all -Werror` einbezogen.
+
+Im anschließenden vollständigen Discovery-Modullauf bestanden 348 Tests bei
+349 gemeldeten Fällen. Ein bestehender Test für eine explizit konfigurierte
+reale Lean-Installation blieb ausgelassen; es wurde kein Test deaktiviert.
+Der lokale JaCoCo-Bericht weist **11 243 von 12 516 ausführbaren Zeilen
+(89,8290 %)** und **4 076 von 5 999 Zweigen (67,9447 %)** aus. Damit liegen
+die Werte über den unveränderten Modulgrenzen von 87 % beziehungsweise 59 %.
+Das neue Programmpaket erreicht 476 von 481 Zeilen und 282 von 322 Zweigen.
+Die Voll-CI muss zusätzlich den veröffentlichten Integrationsstand prüfen.
+
+```bash
+mvn -pl regelsuche-discovery -am test \
+  -Dtest=ProgramPlanDomainTest,ProgramPlanDomainSemanticsTest,ProgramPlanTransportTest \
+  -Dsurefire.failIfNoSpecifiedTests=false
+```
