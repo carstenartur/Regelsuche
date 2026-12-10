@@ -78,6 +78,10 @@ Backend darf nicht stillschweigend zusätzliche Semantik in den Kern einführen.
 - `regelsuche-optimization-sdk` und `regelsuche-discovery-sdk` — externe
   Java-Fassaden. Sie adaptieren öffentliche Typen und delegieren fachliche
   Verfahren an Search, Math Algorithms und Discovery.
+  Die registrierte Domäne `java-computation@v1` verbindet das Discovery-SDK
+  mit dem vorhandenen Optimization-SDK. Explizite Typen und Feldbeschreibungen
+  bleiben Teil des Eingangs; Search und Math erhalten keine Rückabhängigkeit.
+  [Aufruf- und Ressourcenvertrag](research/computation-discovery.md).
 - `regelsuche-autopilot` — begrenzte Campaign-Planung, Ausführung und
   Ressourcenbilanz.
 - `regelsuche-release` — Qualification, Release-Profile, Result Cards und

@@ -407,6 +407,7 @@ def main() -> int:
         ("number-theory-plan-java25", ("provider=primachsenraum-number-theory-provider", "bases=[2, 3]", "2047", "falsePrimes=0", "falseCompositeDecisions=0")),
         ("java-optimization-java25",
          ("optimization=VERIFIED", "checked=ORIGINAL_OVERFLOW_DETECTED", "pair=VERIFIED_ONE_PASS_54")),
+        ("java-computation-discovery-java25", ("computation=CONFIRMED", "packaged-provider=VERIFIED", "outcome=CONFIRMED")),
         ("extension-runtime-java25", ("extension=hello", "origin=greeting-plugin", "catalog=sha256:")),
     ):
         project = output / name
