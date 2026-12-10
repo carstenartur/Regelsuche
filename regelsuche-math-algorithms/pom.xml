@@ -44,6 +44,7 @@
           <outputDirectory>${project.build.directory}/strict-classes</outputDirectory>
           <testIncludes>
             <testInclude>**/power/*.java</testInclude>
+            <testInclude>**/ModularComputationDomain.java</testInclude>
             <testInclude>**/RationalDenominator*.java</testInclude>
             <testInclude>**/TableXorPacking.java</testInclude>
             <testInclude>**/BinaryFieldArithmetic.java</testInclude>
@@ -52,6 +53,7 @@
             <testInclude>**/OrderedScalarReduction.java</testInclude>
             <testInclude>**/EffectPreservingReuse.java</testInclude>
             <testInclude>**/ByteSequenceSegments.java</testInclude>
+            <testInclude>**/ScratchReuse.java</testInclude>
             <testInclude>**/PolynomialSequenceRelations.java</testInclude>
             <testInclude>**/SequenceGenerators.java</testInclude>
             <testInclude>**/GeneratorBudget.java</testInclude>
@@ -88,6 +90,8 @@
           <outputDirectory>${project.build.directory}/strict-test-classes</outputDirectory>
           <testIncludes>
             <testInclude>**/power/*Test.java</testInclude>
+            <testInclude>**/ModularComputationDomainTest.java</testInclude>
+            <testInclude>**/ModularArithmeticCongruenceTest.java</testInclude>
             <testInclude>**/RationalDenominator*Test.java</testInclude>
             <testInclude>**/TableXorPackingTest.java</testInclude>
             <testInclude>**/BinaryFieldArithmeticTest.java</testInclude>
@@ -96,6 +100,7 @@
             <testInclude>**/OrderedScalarReductionTest.java</testInclude>
             <testInclude>**/EffectPreservingReuseTest.java</testInclude>
             <testInclude>**/ByteSequenceSegmentsTest.java</testInclude>
+            <testInclude>**/ScratchReuseTest.java</testInclude>
             <testInclude>**/PolynomialSequenceRelationsTest.java</testInclude>
             <testInclude>**/SharedPower*Test.java</testInclude>
             <testInclude>**/LinearProgramReconstructionTest.java</testInclude>

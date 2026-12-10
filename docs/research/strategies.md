@@ -479,6 +479,16 @@ Code und Tests
 - [`ChirpFrequencySeeds.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ChirpFrequencySeeds.java#L7) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ChirpFrequencySeeds.java | final class ChirpFrequencySeeds { -->
 - [`HighFrequencySearch.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/HighFrequencySearch.java#L7) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/HighFrequencySearch.java | final class HighFrequencySearch { -->
 
+## Private Arbeitspuffer über aufeinanderfolgende Aufrufe wiederverwenden
+
+- **Hypothese.** Ein einmal angelegter, ausschließlich lokal verliehener Puffer kann wiederholte Blattallokationen ersetzen, wenn jede möglicherweise gelesene Zelle vor dem Lesen überschrieben wird oder über alle Aufrufe unverändert null bleibt.
+- **Umsetzungsstand.** `ScratchReuse` sucht die nötigen Nullsetzungen aus begrenzten Folgen sicherer Schreibzugriffe und konservativer Lesemengen. Der unabhängige Prüfer spielt den vorgeschlagenen Resetplan gegen sämtliche entliehenen Operationen nach. Das SDK delegiert an denselben Kern. Nichtüberlappende Lebensdauern, fehlende Referenzbeobachtung und Quellaktualität bleiben explizite Pflichten des Java-Consumers. [Vertrag und Gegenproben](scratch-reuse.md).
+- **Befund.** Alle 4.096 sechsstelligen Zugriffsspuren auf zwei Zellen werden unter jeder der vier Resetmengen mit unabhängiger wiederholter Ausführung verglichen. Weitere Kontrollen prüfen verschiedene Entleiher, permanente Nullzellen, eine vor dem Lesen fehlende Initialisierung, ungültige Pläne, Arbeits-/Speichergrenzen und Abbruch. Die HQC-förmige 16-Zellen-Initialisierung benötigt im Modell keine Nullsetzung.
+- **Folgerung.** Speicherinitialisierung lässt sich unabhängig von Algorithmusnamen nachprüfen. Ein Java-Adapter muss zusätzlich jede tatsächliche Referenzverwendung und den privaten synchronen Aufrufgraphen belegen. Vermiedene Arrays oder Modellarbeit sind keine Laufzeitmessung; eine Beschleunigung verlangt Messungen des vollständigen Consumers.
+
+- [`ScratchReuse.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/planning/ScratchReuse.java#L13) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/planning/ScratchReuse.java | public final class ScratchReuse { -->
+- [`ScratchReuseTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/planning/ScratchReuseTest.java#L10) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/planning/ScratchReuseTest.java | class ScratchReuseTest { -->
+
 ## Private Akkumulatorarrays durch geordnete skalare Reduktion ersetzen
 
 - **Hypothese.** Eine Blockschleife mit lokalen Akkumulatoren kann ein temporäres Array beseitigen, wenn die Reihenfolge sämtlicher Updates je Ausgabezelle erhalten bleibt und Eingaben während des Aufrufs stabil sowie Ausgaben exklusiv sind.
@@ -503,6 +513,16 @@ Code und Tests
 - **Umsetzungsstand.** `searchBest` vergleicht den binären Referenzplan und Fensterbreiten bis sechs innerhalb eines gemeinsamen Arbeits-, Zustands- und Zeitbudgets. Jeder Kandidat durchläuft den unabhängigen Exponentenprüfer. Der dünne SDK-Einstieg übernimmt denselben Vertrag. [Kostenmodell und API](fixed-power-portfolio.md)
 - **Befund.** Ausführbare Kontrollen vergleichen Restklassen modulo 35 einschließlich Nicht-Einheiten, nichtkommutative Matrixmultiplikation und String-Konkatenation mit unabhängigen Referenzen. Operations- und Zellzahlen stimmen mit dem separaten Compiler überein. Das Modell kann je nach Gewichten den Fensterplan oder die binäre Referenz bevorzugen; ein Gleichstand behält die Referenz. Budgetabbrüche liefern ausschließlich zuvor vollständig geprüfte Kandidaten.
 - **Folgerung.** Die wiederverwendbare Auswahl benötigt ein nachgewiesenes Monoid und geeignete Backendgewichte. Ein niedrigerer Modellwert ist keine Laufzeitmessung. Die historischen Bouncy-Castle-Werte oben bleiben an den dort geprüften Quellstand gebunden.
+
+Der [gewöhnliche Computation-Einstieg](computation-fixed-powers.md) gewinnt diese
+Ketten jetzt aus vorhandenen reinen modularen Multiplikationsausdrücken. Der
+unabhängige Normalformprüfer bleibt die Aufnahmeprüfung. Kontrollen über den
+regulären Einstieg prüfen mehrere Ausgaben, Nicht-Einheiten modulo 35, 0/1,
+veränderte Ziele und Belege, Originalbeibehaltung, Budget und Abbruch. Größere
+opake `BigInteger.modPow` werden daraus nicht automatisch expandiert; für sie
+ist keine Laufzeitverbesserung belegt.
+
+- [`FixedPowerComputationTest.java`](../../regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/FixedPowerComputationTest.java#L14) <!-- strategy-code: regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/FixedPowerComputationTest.java | class FixedPowerComputationTest { -->
 
 - [`FixedPowerPortfolio.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/power/FixedPowerPortfolio.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/power/FixedPowerPortfolio.java | final class FixedPowerPortfolio { -->
 - [`FixedPowerPortfolioTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/power/FixedPowerPortfolioTest.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/power/FixedPowerPortfolioTest.java | class FixedPowerPortfolioTest { -->
