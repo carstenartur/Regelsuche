@@ -1493,6 +1493,18 @@ Beim lokalen Abschluss mit neutralen Elementen erhält Revision 2 die ursprüngl
 - [`FiniteFactorKnowledgeTest.java`](../../regelsuche-search/src/test/java/de/regelsuche/search/reachability/FiniteFactorKnowledgeTest.java#L8) <!-- strategy-code: regelsuche-search/src/test/java/de/regelsuche/search/reachability/FiniteFactorKnowledgeTest.java | class FiniteFactorKnowledgeTest { -->
 - [`ReversibleFactorFragment.java`](../../regelsuche-search/src/main/java/de/regelsuche/search/reachability/ReversibleFactorFragment.java#L16) <!-- strategy-code: regelsuche-search/src/main/java/de/regelsuche/search/reachability/ReversibleFactorFragment.java | final class ReversibleFactorFragment { -->
 
+## Barrett-Reduktion mit aus dem Argument hergeleiteten Grenzen
+
+- **Hypothese.** Ein geprüfter Quotientenfehler kann einen quellgebundenen Barrett-Helfer als exakte `mod(p)`-Operation darstellen, ohne freie Eingabebereiche oder eine Primzahleigenschaft anzunehmen.
+- **Umsetzungsstand.** Der Kern prüft tatsächliche Parameter und das vollständige Intervall; das SDK leitet dieses aus einem typisierten Originalargument ab. Freie Symbole bleiben unbeschränkt. Beide Phasen verwenden ein gemeinsames Arbeits- und Zeitkonto.
+- **Befund.** Die [unabhängigen Divisionsfamilien](barrett-source-projection.md) enthalten sämtliche Moduli 2 bis 97, große gerade und zusammengesetzte Moduli, exakte Vielfache, erforderliche zweite Korrekturen und manipulierte Metadaten. Unbekannte, negative und zu große Bereiche sowie Ressourcenstopps bleiben ohne Beleg.
+- **Folgerung.** Ein Java-Quelladapter kann den Satz nach geschlossener Bindungs-, Kontrollfluss- und Effektprüfung verwenden. Der Satz allein qualifiziert keine Bibliothek und enthält keine Laufzeitmessung. Montgomery benötigt weiterhin einen eigenen Quellenbeleg.
+
+- [`BarrettReduction.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/modular/BarrettReduction.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/modular/BarrettReduction.java | public final class BarrettReduction { -->
+- [`BarrettReductionSdk.java`](../../regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/modular/BarrettReductionSdk.java#L23) <!-- strategy-code: regelsuche-optimization-sdk/src/main/java/de/regelsuche/sdk/optimization/modular/BarrettReductionSdk.java | public final class BarrettReductionSdk { -->
+- [`BarrettReductionTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/modular/BarrettReductionTest.java#L14) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/modular/BarrettReductionTest.java | class BarrettReductionTest { -->
+- [`BarrettReductionSdkTest.java`](../../regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/modular/BarrettReductionSdkTest.java#L21) <!-- strategy-code: regelsuche-optimization-sdk/src/test/java/de/regelsuche/sdk/optimization/modular/BarrettReductionSdkTest.java | class BarrettReductionSdkTest { -->
+
 ## Verschobene Montgomery-Reduktionen mit Wortgrenzen
 
 - **Hypothese.** Ein typisierter Rechenplan kann Reduktionen in Skalar- und Paarprodukten zusammenfassen, wenn jede Montgomery-Skalierung, jeder Zwischenwert und die abschließende Beobachtung geprüft werden.

@@ -43,6 +43,7 @@
           <compileSourceRoots><compileSourceRoot>${project.build.sourceDirectory}</compileSourceRoot></compileSourceRoots>
           <outputDirectory>${project.build.directory}/strict-classes</outputDirectory>
           <testIncludes>
+            <testInclude>**/BarrettReduction.java</testInclude>
             <testInclude>**/power/*.java</testInclude>
             <testInclude>**/ModularComputationDomain.java</testInclude>
             <testInclude>**/RationalDenominator*.java</testInclude>
@@ -89,6 +90,7 @@
         <configuration>
           <outputDirectory>${project.build.directory}/strict-test-classes</outputDirectory>
           <testIncludes>
+            <testInclude>**/BarrettReductionTest.java</testInclude>
             <testInclude>**/power/*Test.java</testInclude>
             <testInclude>**/ModularComputationDomainTest.java</testInclude>
             <testInclude>**/ModularArithmeticCongruenceTest.java</testInclude>
