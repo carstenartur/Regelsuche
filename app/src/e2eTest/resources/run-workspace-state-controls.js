@@ -78,6 +78,31 @@ window.runWorkspaceStateControls = async function (sample) {
         }
     }
 
+
+    // Inspect the original number tokens, before JSON.parse can round a fractional
+    // value to a safe integer or interpret exponent notation as a Java long.
+    for (const [field, number] of [['deterministicSeed', 42], ['configuredWork', 10], ['consumedWork', 10]]) {
+        for (const literal of [number + '.0', number + 'e0', number + '.0000000000000001']) {
+            const plan = {...sample.plan, deterministicSeed: 42};
+            const outcome = {...sample.outcome, state: 'BUDGET_EXHAUSTED', terminalReason: 'CAP',
+                configuredWork: 10, consumedWork: 10};
+            (field === 'deterministicSeed' ? plan : outcome)[field] = '__raw_long_token__';
+            const raw = JSON.stringify({...sample, plan, outcome}).replace('"__raw_long_token__"', literal);
+            const changed = api.createStore(async () => ({raw, etag: '"' + first + '"'}), () => {});
+            await changed.open(first);
+            check(changed.state().status === 'ERROR' && changed.state().workspace === null,
+                field + ' accepted noncanonical long token: ' + literal);
+        }
+    }
+    for (const invalid of ['{"value":09007199254740993}', '{"value":-09007199254740993}']) {
+        let rejected = false;
+        try { api.parseExactJson(invalid); } catch (error) { rejected = error instanceof SyntaxError; }
+        check(rejected, 'large-number preservation repaired invalid JSON: ' + invalid);
+    }
+    const mixed = api.parseExactJson('{"large":9007199254740993,"decimal":0.25,"exponent":1e-3}');
+    check(mixed.large === '9007199254740993' && mixed.decimal === 0.25 && mixed.exponent === 0.001,
+        'generic parser changed valid decimal or exponent values');
+
     const duplicate = {...sample, artifacts: [...sample.artifacts.slice(1), sample.artifacts[1]]};
     const roles = api.createStore(async () => ({raw: JSON.stringify(duplicate), etag: '"' + first + '"'}), () => {});
     await roles.open(first);
