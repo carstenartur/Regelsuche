@@ -1,0 +1,354 @@
+{
+  "schema": "regelsuche.parent-integration-qualification/v1",
+  "pr": 1643,
+  "qualified_source_tree_before_evidence": "7e8fcffab14b75ab313e20b1d516b218b1c8246f",
+  "parents": [
+    "5f894f3bfcdbd48277fa47acc34d958903942cd3",
+    "712bd8f210d4512b6bba5f29192d0c440d661915"
+  ],
+  "conflict_resolution": {
+    "manual_path": "docs/ai-knowledge.md",
+    "resolution": "Preserve the four-line historical cfce407b section already on main. The full resolved document equals the main parent. No candidate or reference values changed.",
+    "new_automatic_merge_paths": [
+      "docs/maven-migration.md",
+      "gradle/quality-gates.gradle",
+      "regelsuche-quality/build.gradle",
+      "regelsuche-quality/pom.xml"
+    ],
+    "independent_review": "Approved: both parent changes preserved; no new application/search behavior introduced by conflict resolution.",
+    "strategy_anchors": "All 615 anchors checked using the checkout-owned Java generator."
+  },
+  "native": {
+    "source_files_verified": 37,
+    "dependencies_verified": 19,
+    "policy_sha256": {
+      "config/quality/complexity-hotspots.json": "67cfc003891fcb8765a0d9999ce68fe4d65f357d189af21d099d6e3dbb3b50d4",
+      "ai-knowledge-verification/build.gradle": "d98aab126212c0a594a46faf9b94fc01b3adcbb98c491d6b2aeb5549792b891b",
+      "gradle/ai-knowledge-verification.gradle": "dc0d8833e2fbb0cf045326b4a6924abc0717dfa21247b6a026d4ad5915176368",
+      "gradle.properties": "2d0c622ff20ce78d0432c004df2dba7af170bdb50f5ce68faffdc5bcd1f1b285",
+      "settings.gradle": "4f0aede6b6e36d32fa8fc84f301bed1d98fe0d295d2775d0d1aa32a6a34265af",
+      "ai-knowledge/capabilities.seed.yaml": "16d64630109485ca14a5c1566d64084f3b932d7edf52bf70facd4274de0b8d0b",
+      "ai-knowledge/claims.seed.yaml": "013935ebad67ff3868602be8c68b73dba723610ad5ba728113f87e114f3dc108"
+    },
+    "context_units": 1147100.0,
+    "context_delta": 7690.0,
+    "checks": [
+      {
+        "name": "native",
+        "exit": 0,
+        "log": "native-before-receipt.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "hotspot",
+        "exit": 0,
+        "log": "hotspot-before-receipt.log",
+        "log_sha256": "513066c419be2cf1bc353747af7650506325919fee08c43a2f11a38d4223dd62"
+      },
+      {
+        "name": "artifacts",
+        "exit": 0,
+        "log": "artifacts-before-receipt.log",
+        "log_sha256": "de4a6a61117cdb7bf187929389aeb39c9290174e079b38ce0c1ae690441ad05f"
+      }
+    ],
+    "report_sha256": {
+      "metrics-snapshot.json": "e67b8b9298850a54f60ac6edd5856ed1707d6ab6a7fcfeaac92e4780f453551d",
+      "complexity.json": "766c4bf644f089c93d81eef99e7d9e9d95fc244677de11769657c50896cc1664",
+      "check.json": "83430c4f924b5e2d01e4b91a0d6ed52ada8ec088ef7d09db15f0243457c484dd",
+      "trend.json": "50f0a0627b1e62e61ef4792fbd64534d648043ac3c4de310f28408a63c7dc9ba",
+      "complexity-hotspot-report.json": "781fe835d6b3fa3f58ff1377440b24c1abbebb4168f8ff9d39e00b6665ad3648"
+    },
+    "boundary": "The receipt identifies the complete measured source before attaching these files. Final publication requires another complete extraction with all four report files byte-identical; full hosted CI on the published head remains required."
+  },
+  "command": "mvn -B -o -pl regelsuche-quality -am verify (Java 25, Maven 3.9.16, existing cache)",
+  "tests": {
+    "suites": [
+      {
+        "name": "de.regelsuche.quality.sdk.ReleasedSdkContractTest",
+        "type": "surefire",
+        "tests": 13,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "dd7b144550960d0749d187ccc92e2766b73fd261a9caf2b0a398745d8176aeb8",
+        "skips": []
+      },
+      {
+        "name": "de.regelsuche.quality.architecture.MathematicalCapabilitiesArchitectureTest",
+        "type": "surefire",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "e64233cf61522bce3d498ab3de12297c7747b0259a72b38e95f0c35c34cc3d79",
+        "skips": []
+      },
+      {
+        "name": "de.regelsuche.quality.complexity.ComplexityHotspotsTest",
+        "type": "surefire",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 1,
+        "xml_sha256": "c24872e07bdb557b51aab40c283bd819c571278245b586530e4717c107b64590",
+        "skips": [
+          {
+            "name": "evaluatesCheckoutPolicyAgainstExtractorOutput",
+            "reason": "System property [regelsuche.complexityResult] does not exist"
+          }
+        ]
+      },
+      {
+        "name": "de.regelsuche.quality.coverage.CiPagesMainTest",
+        "type": "surefire",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "7d5aa75f60b625239084200955cb3bd5fb00539ce16ff40b7a2d6d1a2b089f19",
+        "skips": []
+      },
+      {
+        "name": "de.regelsuche.quality.coverage.CoveragePagesContractTest",
+        "type": "surefire",
+        "tests": 14,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "93c9a6b1e17a0e05bf601df31657052ce06a351433a66f0ae687401c263d7594",
+        "skips": []
+      },
+      {
+        "name": "de.regelsuche.quality.coverage.CoverageRegressionTest",
+        "type": "surefire",
+        "tests": 19,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "c412810c389e5763574ace6321c7b8ff78f98a1bff2360712263d61ce1a07a3a",
+        "skips": []
+      },
+      {
+        "name": "de.regelsuche.quality.coverage.IsolatedCoverageInputTest",
+        "type": "surefire",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 1,
+        "xml_sha256": "39dcdc82a300412004f2bb18a1ec32f44d4073a770a2099868fc2fc2587a6cea",
+        "skips": [
+          {
+            "name": "verifyRetainedSplitCoverage",
+            "reason": "System property [regelsuche.coverage.isolatedReport] does not exist"
+          }
+        ]
+      },
+      {
+        "name": "de.regelsuche.quality.coverage.JacocoAggregateReportTest",
+        "type": "surefire",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "4a628085ce3759ff9008587442b1ab0b579d7e10f557385773cae43cfc917571",
+        "skips": []
+      },
+      {
+        "name": "de.regelsuche.quality.jmh.JmhAllocationReportMainTest",
+        "type": "surefire",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "055cd4159811685becddf3aceebab0cb2f6ad77bbbc35eba4826b531ace48668",
+        "skips": []
+      },
+      {
+        "name": "de.regelsuche.quality.jmh.JmhHistoryMavenEvidenceTest",
+        "type": "surefire",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "a658cabcff06953f1efc5a523f124a5bf553bcf50292efee2be1b0439bddc95f",
+        "skips": []
+      },
+      {
+        "name": "de.regelsuche.quality.jmh.JmhHistoryRendererTest",
+        "type": "surefire",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "8f402c18dfe35b7cc9ad3651d5668793281ddc31cde86ba90e23fb9bd9687cfd",
+        "skips": []
+      },
+      {
+        "name": "de.regelsuche.quality.jmh.JmhHistoryStrictJsonTest",
+        "type": "surefire",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "7dbcfdb3c0d8983ef0122f207605142b15690428449801628f37539af98b1743",
+        "skips": []
+      },
+      {
+        "name": "de.regelsuche.quality.jmh.JmhPublicationTest",
+        "type": "surefire",
+        "tests": 20,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "d85d5e77ca1d79359b7825d39526c31d5fec504f8eeb57c68522d2a8e2c906c4",
+        "skips": []
+      },
+      {
+        "name": "de.regelsuche.quality.jmh.JmhPublishedFilesTest",
+        "type": "surefire",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "17baef046db41bd6b9675fcf31e12e8bc9640a075a09289903c950fbd62b4fb0",
+        "skips": []
+      },
+      {
+        "name": "de.regelsuche.quality.jmh.JmhRegressionV3CliParityTest",
+        "type": "surefire",
+        "tests": 18,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "5dd5759ddc68a8df00b78d2d291a22112e8335e26ebd6f67fe512789d2357d70",
+        "skips": []
+      },
+      {
+        "name": "de.regelsuche.quality.jmh.JmhRegressionV3VerifierTest",
+        "type": "surefire",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "4250ff59bc410fdf2de1a8c373a199a63ed1b0fca235a36ce382df5468172432",
+        "skips": []
+      },
+      {
+        "name": "de.regelsuche.quality.jmh.JmhWarmupMigrationTest",
+        "type": "surefire",
+        "tests": 14,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "373f41e0c97323e4da46ace3248d0e8b801ebf478a9502abde5160daa48dffda",
+        "skips": []
+      },
+      {
+        "name": "de.regelsuche.quality.jmh.SympyFactorizationReportTest",
+        "type": "surefire",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "16553ed673983ec4813fcd77e768fa7932ed059acb0eb339ea147c26b7793d1d",
+        "skips": []
+      },
+      {
+        "name": "de.regelsuche.quality.release.DistributionArchiveVerifierTest",
+        "type": "surefire",
+        "tests": 21,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "768e75a826a09d73fa041662f76795fd19e3f02157664eaca8f32163ae28b47b",
+        "skips": []
+      },
+      {
+        "name": "de.regelsuche.quality.supplychain.PinnedOsvDownloadTest",
+        "type": "surefire",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "784d2ad49e3593e57f79d86adc46d02401e9e2ce13253f1e67593da349ebb624",
+        "skips": []
+      },
+      {
+        "name": "de.regelsuche.quality.supplychain.PinnedOsvProcessTest",
+        "type": "surefire",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "7926262869d1cd58940cc72ea7960699dfe02a67ae03a7e85f9163734a1934e0",
+        "skips": []
+      },
+      {
+        "name": "de.regelsuche.quality.supplychain.SupplyChainInventoryTest",
+        "type": "surefire",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "5caba15f42f6b48b8b226d9d8a7587d150a29805a32717d191a81438d75c882f",
+        "skips": []
+      },
+      {
+        "name": "de.regelsuche.quality.supplychain.VulnerabilityGateTest",
+        "type": "surefire",
+        "tests": 19,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "37a74e60a18fb605643c992251ddd72ee6daf6357f070a27fe33789f8c33be68",
+        "skips": []
+      },
+      {
+        "name": "de.regelsuche.quality.tests.MavenSlowTestReportGeneratorTest",
+        "type": "surefire",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "be143e6716cce7636b773f33b92244b56fbde5424cad04090ddee8152e572164",
+        "skips": []
+      },
+      {
+        "name": "de.regelsuche.quality.tests.SlowTestReportGeneratorTest",
+        "type": "surefire",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "b68fdc84a2bef617382091a0d470780548ec15ec537c696d0cac63a362e51285",
+        "skips": []
+      },
+      {
+        "name": "de.regelsuche.quality.jmh.JmhRetainedCiReplayIT",
+        "type": "failsafe",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "0debb1a21814996194a9363b7db5a175f147bb06af9e39287facd992259cd641",
+        "skips": []
+      }
+    ],
+    "totals": {
+      "tests": 208,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 2
+    },
+    "build": "SUCCESS",
+    "java": 25,
+    "maven": "3.9.16"
+  },
+  "log": {
+    "path": "maven-integration.log.gz",
+    "uncompressed_sha256": "a0f4eec1793302bd557712148ce4646fab10761ab20b2faff19c4bf5146004f0",
+    "compressed_sha256": "57217ebee3cdc08869fff3618a7e2aba6f5f05bea0f0964e5df1f56f84c3e758"
+  },
+  "scope": "Fresh full quality-module verify including 18 actual Java CLI cases, 14 warmup controls and two historical Failsafe replays. The two property-driven skips have separate native source qualification here or require retained split-CI coverage input."
+}

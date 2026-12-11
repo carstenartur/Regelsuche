@@ -217,6 +217,41 @@ trusted main save succeeds. The qualification is a Java 25 Central-context
 replay, not a claim that the actual external Java 21 reader has already passed.
 Its subsequent real restore and graph logs remain necessary evidence.
 
+### 10 December 2026: exact-key reader counterexample and resolver-specific seed
+
+The [actual managed reader retry](https://github.com/carstenartur/Regelsuche/actions/runs/48647166380/job/149538186086)
+used Java 21 and Maven 3.9.15, restored the exact primary cache key
+`3f57c510…` (35,251,683 bytes), and completed validate and graph generation.
+Nevertheless it emitted 780 occurrences of the repository-origin warning.
+The preceding fallback restore emitted the same count. Cache hit and Maven
+success are therefore not sufficient evidence for provenance compatibility.
+
+Apache Maven Resolver [issue #2251](https://github.com/apache/maven-resolver/issues/2251)
+documents the incompatibility between URL-qualified tracking keys written by
+Resolver 2 and the bare repository IDs read by Maven 3.9.x. The observed
+failure is consistent with that upstream problem; the original producer
+did not record its Maven version or individual tracking entries.
+
+The producer now uses Maven 3.9.15 for the isolated reader cache, while
+the existing Java 25 product/build-contract checks are unchanged. The
+installed Maven is reused only when its version matches exactly. Otherwise
+the Apache distribution is verified against its
+[published SHA-512](https://archive.apache.org/dist/maven/maven-3/3.9.15/binaries/apache-maven-3.9.15-bin.tar.gz.sha512)
+before extraction. Its dedicated reusable seed is not the ordinary
+Maven cache, cannot be written by a pull request, and is created only
+from successfully qualified main bytes. The fixed seed key avoids a
+second copy for each POM revision. No origin metadata is edited or
+synthesized; the first seed resolves dependencies genuinely over HTTPS
+with strict checksums. The existing external HTTP blocker remains in force.
+
+Online and offline validate/graph runs use the same Maven binary; any
+repository-origin warning or failed command prevents publication. This
+qualifies a reader-compatible cache under the unchanged strict Java 25
+producer. It is not a substitute for the actual managed Java 21 job,
+whose exact-key restore and absence of origin warnings must still be
+verified. The root POM comment rotates the previously populated key.
+
+
 The reader contract is explicitly the observed Linux / `JAVA_VERSION=21` /
 `JAVA_DISTRIB=temurin` namespace. These labels describe the managed reader;
 the project build still uses Java 25. There is no verified public Java,
