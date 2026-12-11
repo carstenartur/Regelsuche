@@ -1,0 +1,612 @@
+{
+  "schema": "regelsuche.jmh-v3-cli-parity/v1",
+  "captureSourceRevision": "53abf8ce296edc2b606fa3e92ffa31554d47730b",
+  "legacyVerifierGitBlob": "b67d40a74c3313deb5283d0c0adb34faeedb540d",
+  "legacyCharacterizationGitBlob": "57d7f61c478c97d4c5f52882f8e9c96caed0da9d",
+  "claim": "Synthetic characterization, not benchmark measurements. Captured by the unchanged Python CLI; Java CLI tests require no Python runtime.",
+  "cases": [
+    {
+      "name": "pass",
+      "thresholdInput": "{\n  \"baselineArtifactDigest\": \"sha256:0000000000000000000000000000000000000000000000000000000000000000\",\n  \"baselineRevision\": \"synthetic\",\n  \"benchmarks\": [\n    {\n      \"baselineScore\": 1.0,\n      \"baselineScoreError\": 0.1,\n      \"benchmark\": \"example.Benchmark.work\",\n      \"family\": \"CORE\",\n      \"maximumAllowedScore\": 1.5,\n      \"maximumMultiplier\": 1.5,\n      \"unit\": \"us/op\"\n    }\n  ],\n  \"claimBoundary\": \"synthetic frozen threshold inventory\",\n  \"execution\": {\n    \"forks\": 1,\n    \"jdkMajor\": 21,\n    \"jmhVersion\": \"1.36\",\n    \"measurementIterations\": 3,\n    \"mode\": \"avgt\",\n    \"warmupIterations\": 2\n  },\n  \"schema\": \"regelsuche.quality.jmh-regression-policy/v2\"\n}\n",
+      "decisionInput": "{\n  \"boundaryPolicy\": \"inclusive-pass\",\n  \"claimBoundary\": \"synthetic uncertainty-aware decision authority\",\n  \"decisionStatistic\": \"max(0, currentScore - currentScoreError)\",\n  \"failureCondition\": \"decisionScore > maximumAllowedScore\",\n  \"inconclusiveCondition\": \"currentScore > maximumAllowedScore && decisionScore <= maximumAllowedScore\",\n  \"lowPrecisionDiagnostic\": \"currentScoreError >= currentScore\",\n  \"schema\": \"regelsuche.quality.jmh-regression-decision-policy/v3\",\n  \"thresholdPolicyGitBlobSha1\": \"67463fd336364e2a487a1102e6714c4a5f4044ef\",\n  \"thresholdPolicyPath\": \"threshold-policy.json\",\n  \"thresholdPolicySchema\": \"regelsuche.quality.jmh-regression-policy/v2\"\n}\n",
+      "resultInput": "[\n  {\n    \"benchmark\": \"example.Benchmark.work\",\n    \"forks\": 1,\n    \"jdkVersion\": \"21.0.11\",\n    \"jmhVersion\": \"1.36\",\n    \"measurementIterations\": 3,\n    \"mode\": \"avgt\",\n    \"primaryMetric\": {\n      \"score\": 1.0,\n      \"scoreError\": 0.1,\n      \"scoreUnit\": \"us/op\"\n    },\n    \"secondaryMetrics\": {},\n    \"warmupIterations\": 2\n  }\n]\n",
+      "expectedExit": 0,
+      "expectedReport": {
+        "baselineArtifactDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "baselineRevision": "synthetic",
+        "benchmarkCount": 1,
+        "benchmarks": [
+          {
+            "baselineScore": 1.0,
+            "baselineScoreError": 0.1,
+            "benchmark": "example.Benchmark.work",
+            "currentScore": 1.0,
+            "currentScoreError": 0.1,
+            "decisionRegressionPercent": -10.0,
+            "decisionScore": 0.9,
+            "family": "CORE",
+            "inconclusiveReasons": [],
+            "maximumAllowedScore": 1.5,
+            "precisionStatus": "MEASURED",
+            "rawRegressionPercent": 0.0,
+            "status": "PASSED",
+            "unit": "us/op",
+            "violations": []
+          }
+        ],
+        "boundaryPolicy": "inclusive-pass",
+        "claimBoundary": "synthetic uncertainty-aware decision authority",
+        "decisionPolicy": "decision-policy.json",
+        "decisionPolicySchema": "regelsuche.quality.jmh-regression-decision-policy/v3",
+        "decisionStatistic": "max(0, currentScore - currentScoreError)",
+        "failureCondition": "decisionScore > maximumAllowedScore",
+        "inconclusiveBenchmarks": [],
+        "inconclusiveCondition": "currentScore > maximumAllowedScore && decisionScore <= maximumAllowedScore",
+        "inconclusiveCount": 0,
+        "inconclusiveReasons": [],
+        "lowPrecisionBenchmarks": [],
+        "lowPrecisionCount": 0,
+        "lowPrecisionDiagnostic": "currentScoreError >= currentScore",
+        "missingBenchmarks": [],
+        "schema": "regelsuche.quality.jmh-regression-report/v3",
+        "status": "PASSED",
+        "thresholdPolicy": "threshold-policy.json",
+        "thresholdPolicyGitBlobSha1": "67463fd336364e2a487a1102e6714c4a5f4044ef",
+        "thresholdPolicySchema": "regelsuche.quality.jmh-regression-policy/v2",
+        "unexpectedBenchmarks": [],
+        "violations": []
+      },
+      "expectedMarkdown": "# JMH regression gate v3\n\nStatus: **PASSED**\n\nsynthetic uncertainty-aware decision authority\n\nThe frozen v2 benchmark inventory and finite thresholds remain unchanged and content-bound.\n\nDecision statistic: `max(0, currentScore - currentScoreError)`.\n Failure condition: `decisionScore > maximumAllowedScore`; the exact boundary passes.\n Inconclusive condition: `currentScore > maximumAllowedScore && decisionScore <= maximumAllowedScore`; inconclusive evidence fails closed.\n Low precision diagnostic: `currentScoreError >= currentScore`.\n\nLow-precision measurements: **0**.\nInconclusive measurements: **0**.\n\n| Benchmark | Unit | Baseline | Current ± error | Decision | Maximum | Raw change | Precision | Status |\n| --- | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |\n| `example.Benchmark.work` | `us/op` | 1.000000 | 1.000000 ± 0.100000 | 0.900000 | 1.500000 | +0.00% | MEASURED | PASSED |\n"
+    },
+    {
+      "name": "uncertainty-below-threshold",
+      "thresholdInput": "{\n  \"baselineArtifactDigest\": \"sha256:0000000000000000000000000000000000000000000000000000000000000000\",\n  \"baselineRevision\": \"synthetic\",\n  \"benchmarks\": [\n    {\n      \"baselineScore\": 1.0,\n      \"baselineScoreError\": 0.1,\n      \"benchmark\": \"example.Benchmark.work\",\n      \"family\": \"CORE\",\n      \"maximumAllowedScore\": 1.5,\n      \"maximumMultiplier\": 1.5,\n      \"unit\": \"us/op\"\n    }\n  ],\n  \"claimBoundary\": \"synthetic frozen threshold inventory\",\n  \"execution\": {\n    \"forks\": 1,\n    \"jdkMajor\": 21,\n    \"jmhVersion\": \"1.36\",\n    \"measurementIterations\": 3,\n    \"mode\": \"avgt\",\n    \"warmupIterations\": 2\n  },\n  \"schema\": \"regelsuche.quality.jmh-regression-policy/v2\"\n}\n",
+      "decisionInput": "{\n  \"boundaryPolicy\": \"inclusive-pass\",\n  \"claimBoundary\": \"synthetic uncertainty-aware decision authority\",\n  \"decisionStatistic\": \"max(0, currentScore - currentScoreError)\",\n  \"failureCondition\": \"decisionScore > maximumAllowedScore\",\n  \"inconclusiveCondition\": \"currentScore > maximumAllowedScore && decisionScore <= maximumAllowedScore\",\n  \"lowPrecisionDiagnostic\": \"currentScoreError >= currentScore\",\n  \"schema\": \"regelsuche.quality.jmh-regression-decision-policy/v3\",\n  \"thresholdPolicyGitBlobSha1\": \"67463fd336364e2a487a1102e6714c4a5f4044ef\",\n  \"thresholdPolicyPath\": \"threshold-policy.json\",\n  \"thresholdPolicySchema\": \"regelsuche.quality.jmh-regression-policy/v2\"\n}\n",
+      "resultInput": "[\n  {\n    \"benchmark\": \"example.Benchmark.work\",\n    \"forks\": 1,\n    \"jdkVersion\": \"21.0.11\",\n    \"jmhVersion\": \"1.36\",\n    \"measurementIterations\": 3,\n    \"mode\": \"avgt\",\n    \"primaryMetric\": {\n      \"score\": 1.4,\n      \"scoreError\": 0.2,\n      \"scoreUnit\": \"us/op\"\n    },\n    \"secondaryMetrics\": {},\n    \"warmupIterations\": 2\n  }\n]\n",
+      "expectedExit": 0,
+      "expectedReport": {
+        "baselineArtifactDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "baselineRevision": "synthetic",
+        "benchmarkCount": 1,
+        "benchmarks": [
+          {
+            "baselineScore": 1.0,
+            "baselineScoreError": 0.1,
+            "benchmark": "example.Benchmark.work",
+            "currentScore": 1.4,
+            "currentScoreError": 0.2,
+            "decisionRegressionPercent": 20.0,
+            "decisionScore": 1.2,
+            "family": "CORE",
+            "inconclusiveReasons": [],
+            "maximumAllowedScore": 1.5,
+            "precisionStatus": "MEASURED",
+            "rawRegressionPercent": 40.0,
+            "status": "PASSED",
+            "unit": "us/op",
+            "violations": []
+          }
+        ],
+        "boundaryPolicy": "inclusive-pass",
+        "claimBoundary": "synthetic uncertainty-aware decision authority",
+        "decisionPolicy": "decision-policy.json",
+        "decisionPolicySchema": "regelsuche.quality.jmh-regression-decision-policy/v3",
+        "decisionStatistic": "max(0, currentScore - currentScoreError)",
+        "failureCondition": "decisionScore > maximumAllowedScore",
+        "inconclusiveBenchmarks": [],
+        "inconclusiveCondition": "currentScore > maximumAllowedScore && decisionScore <= maximumAllowedScore",
+        "inconclusiveCount": 0,
+        "inconclusiveReasons": [],
+        "lowPrecisionBenchmarks": [],
+        "lowPrecisionCount": 0,
+        "lowPrecisionDiagnostic": "currentScoreError >= currentScore",
+        "missingBenchmarks": [],
+        "schema": "regelsuche.quality.jmh-regression-report/v3",
+        "status": "PASSED",
+        "thresholdPolicy": "threshold-policy.json",
+        "thresholdPolicyGitBlobSha1": "67463fd336364e2a487a1102e6714c4a5f4044ef",
+        "thresholdPolicySchema": "regelsuche.quality.jmh-regression-policy/v2",
+        "unexpectedBenchmarks": [],
+        "violations": []
+      },
+      "expectedMarkdown": "# JMH regression gate v3\n\nStatus: **PASSED**\n\nsynthetic uncertainty-aware decision authority\n\nThe frozen v2 benchmark inventory and finite thresholds remain unchanged and content-bound.\n\nDecision statistic: `max(0, currentScore - currentScoreError)`.\n Failure condition: `decisionScore > maximumAllowedScore`; the exact boundary passes.\n Inconclusive condition: `currentScore > maximumAllowedScore && decisionScore <= maximumAllowedScore`; inconclusive evidence fails closed.\n Low precision diagnostic: `currentScoreError >= currentScore`.\n\nLow-precision measurements: **0**.\nInconclusive measurements: **0**.\n\n| Benchmark | Unit | Baseline | Current ± error | Decision | Maximum | Raw change | Precision | Status |\n| --- | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |\n| `example.Benchmark.work` | `us/op` | 1.000000 | 1.400000 ± 0.200000 | 1.200000 | 1.500000 | +40.00% | MEASURED | PASSED |\n"
+    },
+    {
+      "name": "boundary-pass",
+      "thresholdInput": "{\n  \"baselineArtifactDigest\": \"sha256:0000000000000000000000000000000000000000000000000000000000000000\",\n  \"baselineRevision\": \"synthetic\",\n  \"benchmarks\": [\n    {\n      \"baselineScore\": 1.0,\n      \"baselineScoreError\": 0.1,\n      \"benchmark\": \"example.Benchmark.work\",\n      \"family\": \"CORE\",\n      \"maximumAllowedScore\": 1.5,\n      \"maximumMultiplier\": 1.5,\n      \"unit\": \"us/op\"\n    }\n  ],\n  \"claimBoundary\": \"synthetic frozen threshold inventory\",\n  \"execution\": {\n    \"forks\": 1,\n    \"jdkMajor\": 21,\n    \"jmhVersion\": \"1.36\",\n    \"measurementIterations\": 3,\n    \"mode\": \"avgt\",\n    \"warmupIterations\": 2\n  },\n  \"schema\": \"regelsuche.quality.jmh-regression-policy/v2\"\n}\n",
+      "decisionInput": "{\n  \"boundaryPolicy\": \"inclusive-pass\",\n  \"claimBoundary\": \"synthetic uncertainty-aware decision authority\",\n  \"decisionStatistic\": \"max(0, currentScore - currentScoreError)\",\n  \"failureCondition\": \"decisionScore > maximumAllowedScore\",\n  \"inconclusiveCondition\": \"currentScore > maximumAllowedScore && decisionScore <= maximumAllowedScore\",\n  \"lowPrecisionDiagnostic\": \"currentScoreError >= currentScore\",\n  \"schema\": \"regelsuche.quality.jmh-regression-decision-policy/v3\",\n  \"thresholdPolicyGitBlobSha1\": \"67463fd336364e2a487a1102e6714c4a5f4044ef\",\n  \"thresholdPolicyPath\": \"threshold-policy.json\",\n  \"thresholdPolicySchema\": \"regelsuche.quality.jmh-regression-policy/v2\"\n}\n",
+      "resultInput": "[\n  {\n    \"benchmark\": \"example.Benchmark.work\",\n    \"forks\": 1,\n    \"jdkVersion\": \"21.0.11\",\n    \"jmhVersion\": \"1.36\",\n    \"measurementIterations\": 3,\n    \"mode\": \"avgt\",\n    \"primaryMetric\": {\n      \"score\": 1.5,\n      \"scoreError\": 0.0,\n      \"scoreUnit\": \"us/op\"\n    },\n    \"secondaryMetrics\": {},\n    \"warmupIterations\": 2\n  }\n]\n",
+      "expectedExit": 0,
+      "expectedReport": {
+        "baselineArtifactDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "baselineRevision": "synthetic",
+        "benchmarkCount": 1,
+        "benchmarks": [
+          {
+            "baselineScore": 1.0,
+            "baselineScoreError": 0.1,
+            "benchmark": "example.Benchmark.work",
+            "currentScore": 1.5,
+            "currentScoreError": 0.0,
+            "decisionRegressionPercent": 50.0,
+            "decisionScore": 1.5,
+            "family": "CORE",
+            "inconclusiveReasons": [],
+            "maximumAllowedScore": 1.5,
+            "precisionStatus": "MEASURED",
+            "rawRegressionPercent": 50.0,
+            "status": "PASSED",
+            "unit": "us/op",
+            "violations": []
+          }
+        ],
+        "boundaryPolicy": "inclusive-pass",
+        "claimBoundary": "synthetic uncertainty-aware decision authority",
+        "decisionPolicy": "decision-policy.json",
+        "decisionPolicySchema": "regelsuche.quality.jmh-regression-decision-policy/v3",
+        "decisionStatistic": "max(0, currentScore - currentScoreError)",
+        "failureCondition": "decisionScore > maximumAllowedScore",
+        "inconclusiveBenchmarks": [],
+        "inconclusiveCondition": "currentScore > maximumAllowedScore && decisionScore <= maximumAllowedScore",
+        "inconclusiveCount": 0,
+        "inconclusiveReasons": [],
+        "lowPrecisionBenchmarks": [],
+        "lowPrecisionCount": 0,
+        "lowPrecisionDiagnostic": "currentScoreError >= currentScore",
+        "missingBenchmarks": [],
+        "schema": "regelsuche.quality.jmh-regression-report/v3",
+        "status": "PASSED",
+        "thresholdPolicy": "threshold-policy.json",
+        "thresholdPolicyGitBlobSha1": "67463fd336364e2a487a1102e6714c4a5f4044ef",
+        "thresholdPolicySchema": "regelsuche.quality.jmh-regression-policy/v2",
+        "unexpectedBenchmarks": [],
+        "violations": []
+      },
+      "expectedMarkdown": "# JMH regression gate v3\n\nStatus: **PASSED**\n\nsynthetic uncertainty-aware decision authority\n\nThe frozen v2 benchmark inventory and finite thresholds remain unchanged and content-bound.\n\nDecision statistic: `max(0, currentScore - currentScoreError)`.\n Failure condition: `decisionScore > maximumAllowedScore`; the exact boundary passes.\n Inconclusive condition: `currentScore > maximumAllowedScore && decisionScore <= maximumAllowedScore`; inconclusive evidence fails closed.\n Low precision diagnostic: `currentScoreError >= currentScore`.\n\nLow-precision measurements: **0**.\nInconclusive measurements: **0**.\n\n| Benchmark | Unit | Baseline | Current ± error | Decision | Maximum | Raw change | Precision | Status |\n| --- | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |\n| `example.Benchmark.work` | `us/op` | 1.000000 | 1.500000 ± 0.000000 | 1.500000 | 1.500000 | +50.00% | MEASURED | PASSED |\n"
+    },
+    {
+      "name": "clamped-pass",
+      "thresholdInput": "{\n  \"baselineArtifactDigest\": \"sha256:0000000000000000000000000000000000000000000000000000000000000000\",\n  \"baselineRevision\": \"synthetic\",\n  \"benchmarks\": [\n    {\n      \"baselineScore\": 1.0,\n      \"baselineScoreError\": 0.1,\n      \"benchmark\": \"example.Benchmark.work\",\n      \"family\": \"CORE\",\n      \"maximumAllowedScore\": 1.5,\n      \"maximumMultiplier\": 1.5,\n      \"unit\": \"us/op\"\n    }\n  ],\n  \"claimBoundary\": \"synthetic frozen threshold inventory\",\n  \"execution\": {\n    \"forks\": 1,\n    \"jdkMajor\": 21,\n    \"jmhVersion\": \"1.36\",\n    \"measurementIterations\": 3,\n    \"mode\": \"avgt\",\n    \"warmupIterations\": 2\n  },\n  \"schema\": \"regelsuche.quality.jmh-regression-policy/v2\"\n}\n",
+      "decisionInput": "{\n  \"boundaryPolicy\": \"inclusive-pass\",\n  \"claimBoundary\": \"synthetic uncertainty-aware decision authority\",\n  \"decisionStatistic\": \"max(0, currentScore - currentScoreError)\",\n  \"failureCondition\": \"decisionScore > maximumAllowedScore\",\n  \"inconclusiveCondition\": \"currentScore > maximumAllowedScore && decisionScore <= maximumAllowedScore\",\n  \"lowPrecisionDiagnostic\": \"currentScoreError >= currentScore\",\n  \"schema\": \"regelsuche.quality.jmh-regression-decision-policy/v3\",\n  \"thresholdPolicyGitBlobSha1\": \"67463fd336364e2a487a1102e6714c4a5f4044ef\",\n  \"thresholdPolicyPath\": \"threshold-policy.json\",\n  \"thresholdPolicySchema\": \"regelsuche.quality.jmh-regression-policy/v2\"\n}\n",
+      "resultInput": "[\n  {\n    \"benchmark\": \"example.Benchmark.work\",\n    \"forks\": 1,\n    \"jdkVersion\": \"21.0.11\",\n    \"jmhVersion\": \"1.36\",\n    \"measurementIterations\": 3,\n    \"mode\": \"avgt\",\n    \"primaryMetric\": {\n      \"score\": 0.1,\n      \"scoreError\": 0.2,\n      \"scoreUnit\": \"us/op\"\n    },\n    \"secondaryMetrics\": {},\n    \"warmupIterations\": 2\n  }\n]\n",
+      "expectedExit": 0,
+      "expectedReport": {
+        "baselineArtifactDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "baselineRevision": "synthetic",
+        "benchmarkCount": 1,
+        "benchmarks": [
+          {
+            "baselineScore": 1.0,
+            "baselineScoreError": 0.1,
+            "benchmark": "example.Benchmark.work",
+            "currentScore": 0.1,
+            "currentScoreError": 0.2,
+            "decisionRegressionPercent": -100.0,
+            "decisionScore": 0.0,
+            "family": "CORE",
+            "inconclusiveReasons": [],
+            "maximumAllowedScore": 1.5,
+            "precisionStatus": "LOW_PRECISION",
+            "rawRegressionPercent": -90.0,
+            "status": "PASSED",
+            "unit": "us/op",
+            "violations": []
+          }
+        ],
+        "boundaryPolicy": "inclusive-pass",
+        "claimBoundary": "synthetic uncertainty-aware decision authority",
+        "decisionPolicy": "decision-policy.json",
+        "decisionPolicySchema": "regelsuche.quality.jmh-regression-decision-policy/v3",
+        "decisionStatistic": "max(0, currentScore - currentScoreError)",
+        "failureCondition": "decisionScore > maximumAllowedScore",
+        "inconclusiveBenchmarks": [],
+        "inconclusiveCondition": "currentScore > maximumAllowedScore && decisionScore <= maximumAllowedScore",
+        "inconclusiveCount": 0,
+        "inconclusiveReasons": [],
+        "lowPrecisionBenchmarks": [
+          "example.Benchmark.work"
+        ],
+        "lowPrecisionCount": 1,
+        "lowPrecisionDiagnostic": "currentScoreError >= currentScore",
+        "missingBenchmarks": [],
+        "schema": "regelsuche.quality.jmh-regression-report/v3",
+        "status": "PASSED",
+        "thresholdPolicy": "threshold-policy.json",
+        "thresholdPolicyGitBlobSha1": "67463fd336364e2a487a1102e6714c4a5f4044ef",
+        "thresholdPolicySchema": "regelsuche.quality.jmh-regression-policy/v2",
+        "unexpectedBenchmarks": [],
+        "violations": []
+      },
+      "expectedMarkdown": "# JMH regression gate v3\n\nStatus: **PASSED**\n\nsynthetic uncertainty-aware decision authority\n\nThe frozen v2 benchmark inventory and finite thresholds remain unchanged and content-bound.\n\nDecision statistic: `max(0, currentScore - currentScoreError)`.\n Failure condition: `decisionScore > maximumAllowedScore`; the exact boundary passes.\n Inconclusive condition: `currentScore > maximumAllowedScore && decisionScore <= maximumAllowedScore`; inconclusive evidence fails closed.\n Low precision diagnostic: `currentScoreError >= currentScore`.\n\nLow-precision measurements: **1**.\nInconclusive measurements: **0**.\n\n| Benchmark | Unit | Baseline | Current ± error | Decision | Maximum | Raw change | Precision | Status |\n| --- | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |\n| `example.Benchmark.work` | `us/op` | 1.000000 | 0.100000 ± 0.200000 | 0.000000 | 1.500000 | -90.00% | LOW_PRECISION | PASSED |\n"
+    },
+    {
+      "name": "overlap-inconclusive",
+      "thresholdInput": "{\n  \"baselineArtifactDigest\": \"sha256:0000000000000000000000000000000000000000000000000000000000000000\",\n  \"baselineRevision\": \"synthetic\",\n  \"benchmarks\": [\n    {\n      \"baselineScore\": 1.0,\n      \"baselineScoreError\": 0.1,\n      \"benchmark\": \"example.Benchmark.work\",\n      \"family\": \"CORE\",\n      \"maximumAllowedScore\": 1.5,\n      \"maximumMultiplier\": 1.5,\n      \"unit\": \"us/op\"\n    }\n  ],\n  \"claimBoundary\": \"synthetic frozen threshold inventory\",\n  \"execution\": {\n    \"forks\": 1,\n    \"jdkMajor\": 21,\n    \"jmhVersion\": \"1.36\",\n    \"measurementIterations\": 3,\n    \"mode\": \"avgt\",\n    \"warmupIterations\": 2\n  },\n  \"schema\": \"regelsuche.quality.jmh-regression-policy/v2\"\n}\n",
+      "decisionInput": "{\n  \"boundaryPolicy\": \"inclusive-pass\",\n  \"claimBoundary\": \"synthetic uncertainty-aware decision authority\",\n  \"decisionStatistic\": \"max(0, currentScore - currentScoreError)\",\n  \"failureCondition\": \"decisionScore > maximumAllowedScore\",\n  \"inconclusiveCondition\": \"currentScore > maximumAllowedScore && decisionScore <= maximumAllowedScore\",\n  \"lowPrecisionDiagnostic\": \"currentScoreError >= currentScore\",\n  \"schema\": \"regelsuche.quality.jmh-regression-decision-policy/v3\",\n  \"thresholdPolicyGitBlobSha1\": \"67463fd336364e2a487a1102e6714c4a5f4044ef\",\n  \"thresholdPolicyPath\": \"threshold-policy.json\",\n  \"thresholdPolicySchema\": \"regelsuche.quality.jmh-regression-policy/v2\"\n}\n",
+      "resultInput": "[\n  {\n    \"benchmark\": \"example.Benchmark.work\",\n    \"forks\": 1,\n    \"jdkVersion\": \"21.0.11\",\n    \"jmhVersion\": \"1.36\",\n    \"measurementIterations\": 3,\n    \"mode\": \"avgt\",\n    \"primaryMetric\": {\n      \"score\": 1.6,\n      \"scoreError\": 0.2,\n      \"scoreUnit\": \"us/op\"\n    },\n    \"secondaryMetrics\": {},\n    \"warmupIterations\": 2\n  }\n]\n",
+      "expectedExit": 1,
+      "expectedReport": {
+        "baselineArtifactDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "baselineRevision": "synthetic",
+        "benchmarkCount": 1,
+        "benchmarks": [
+          {
+            "baselineScore": 1.0,
+            "baselineScoreError": 0.1,
+            "benchmark": "example.Benchmark.work",
+            "currentScore": 1.6,
+            "currentScoreError": 0.2,
+            "decisionRegressionPercent": 40.0,
+            "decisionScore": 1.4000000000000001,
+            "family": "CORE",
+            "inconclusiveReasons": [
+              "point estimate 1.600000000 us/op exceeds 1.500000000 us/op, but decision score 1.400000000 us/op does not; measurement is inconclusive and requires fresh evidence"
+            ],
+            "maximumAllowedScore": 1.5,
+            "precisionStatus": "MEASURED",
+            "rawRegressionPercent": 60.0,
+            "status": "INCONCLUSIVE",
+            "unit": "us/op",
+            "violations": []
+          }
+        ],
+        "boundaryPolicy": "inclusive-pass",
+        "claimBoundary": "synthetic uncertainty-aware decision authority",
+        "decisionPolicy": "decision-policy.json",
+        "decisionPolicySchema": "regelsuche.quality.jmh-regression-decision-policy/v3",
+        "decisionStatistic": "max(0, currentScore - currentScoreError)",
+        "failureCondition": "decisionScore > maximumAllowedScore",
+        "inconclusiveBenchmarks": [
+          "example.Benchmark.work"
+        ],
+        "inconclusiveCondition": "currentScore > maximumAllowedScore && decisionScore <= maximumAllowedScore",
+        "inconclusiveCount": 1,
+        "inconclusiveReasons": [
+          "example.Benchmark.work: point estimate 1.600000000 us/op exceeds 1.500000000 us/op, but decision score 1.400000000 us/op does not; measurement is inconclusive and requires fresh evidence"
+        ],
+        "lowPrecisionBenchmarks": [],
+        "lowPrecisionCount": 0,
+        "lowPrecisionDiagnostic": "currentScoreError >= currentScore",
+        "missingBenchmarks": [],
+        "schema": "regelsuche.quality.jmh-regression-report/v3",
+        "status": "INCONCLUSIVE",
+        "thresholdPolicy": "threshold-policy.json",
+        "thresholdPolicyGitBlobSha1": "67463fd336364e2a487a1102e6714c4a5f4044ef",
+        "thresholdPolicySchema": "regelsuche.quality.jmh-regression-policy/v2",
+        "unexpectedBenchmarks": [],
+        "violations": []
+      },
+      "expectedMarkdown": "# JMH regression gate v3\n\nStatus: **INCONCLUSIVE**\n\nsynthetic uncertainty-aware decision authority\n\nThe frozen v2 benchmark inventory and finite thresholds remain unchanged and content-bound.\n\nDecision statistic: `max(0, currentScore - currentScoreError)`.\n Failure condition: `decisionScore > maximumAllowedScore`; the exact boundary passes.\n Inconclusive condition: `currentScore > maximumAllowedScore && decisionScore <= maximumAllowedScore`; inconclusive evidence fails closed.\n Low precision diagnostic: `currentScoreError >= currentScore`.\n\nLow-precision measurements: **0**.\nInconclusive measurements: **1**.\n\n| Benchmark | Unit | Baseline | Current ± error | Decision | Maximum | Raw change | Precision | Status |\n| --- | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |\n| `example.Benchmark.work` | `us/op` | 1.000000 | 1.600000 ± 0.200000 | 1.400000 | 1.500000 | +60.00% | MEASURED | INCONCLUSIVE |\n\n## Inconclusive measurements\n\n- example.Benchmark.work: point estimate 1.600000000 us/op exceeds 1.500000000 us/op, but decision score 1.400000000 us/op does not; measurement is inconclusive and requires fresh evidence\n"
+    },
+    {
+      "name": "missing",
+      "thresholdInput": "{\n  \"baselineArtifactDigest\": \"sha256:0000000000000000000000000000000000000000000000000000000000000000\",\n  \"baselineRevision\": \"synthetic\",\n  \"benchmarks\": [\n    {\n      \"baselineScore\": 1.0,\n      \"baselineScoreError\": 0.1,\n      \"benchmark\": \"example.Benchmark.work\",\n      \"family\": \"CORE\",\n      \"maximumAllowedScore\": 1.5,\n      \"maximumMultiplier\": 1.5,\n      \"unit\": \"us/op\"\n    }\n  ],\n  \"claimBoundary\": \"synthetic frozen threshold inventory\",\n  \"execution\": {\n    \"forks\": 1,\n    \"jdkMajor\": 21,\n    \"jmhVersion\": \"1.36\",\n    \"measurementIterations\": 3,\n    \"mode\": \"avgt\",\n    \"warmupIterations\": 2\n  },\n  \"schema\": \"regelsuche.quality.jmh-regression-policy/v2\"\n}\n",
+      "decisionInput": "{\n  \"boundaryPolicy\": \"inclusive-pass\",\n  \"claimBoundary\": \"synthetic uncertainty-aware decision authority\",\n  \"decisionStatistic\": \"max(0, currentScore - currentScoreError)\",\n  \"failureCondition\": \"decisionScore > maximumAllowedScore\",\n  \"inconclusiveCondition\": \"currentScore > maximumAllowedScore && decisionScore <= maximumAllowedScore\",\n  \"lowPrecisionDiagnostic\": \"currentScoreError >= currentScore\",\n  \"schema\": \"regelsuche.quality.jmh-regression-decision-policy/v3\",\n  \"thresholdPolicyGitBlobSha1\": \"67463fd336364e2a487a1102e6714c4a5f4044ef\",\n  \"thresholdPolicyPath\": \"threshold-policy.json\",\n  \"thresholdPolicySchema\": \"regelsuche.quality.jmh-regression-policy/v2\"\n}\n",
+      "resultInput": "[]\n",
+      "expectedExit": 1,
+      "expectedReport": {
+        "baselineArtifactDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "baselineRevision": "synthetic",
+        "benchmarkCount": 0,
+        "benchmarks": [],
+        "boundaryPolicy": "inclusive-pass",
+        "claimBoundary": "synthetic uncertainty-aware decision authority",
+        "decisionPolicy": "decision-policy.json",
+        "decisionPolicySchema": "regelsuche.quality.jmh-regression-decision-policy/v3",
+        "decisionStatistic": "max(0, currentScore - currentScoreError)",
+        "failureCondition": "decisionScore > maximumAllowedScore",
+        "inconclusiveBenchmarks": [],
+        "inconclusiveCondition": "currentScore > maximumAllowedScore && decisionScore <= maximumAllowedScore",
+        "inconclusiveCount": 0,
+        "inconclusiveReasons": [],
+        "lowPrecisionBenchmarks": [],
+        "lowPrecisionCount": 0,
+        "lowPrecisionDiagnostic": "currentScoreError >= currentScore",
+        "missingBenchmarks": [
+          "example.Benchmark.work"
+        ],
+        "schema": "regelsuche.quality.jmh-regression-report/v3",
+        "status": "FAILED",
+        "thresholdPolicy": "threshold-policy.json",
+        "thresholdPolicyGitBlobSha1": "67463fd336364e2a487a1102e6714c4a5f4044ef",
+        "thresholdPolicySchema": "regelsuche.quality.jmh-regression-policy/v2",
+        "unexpectedBenchmarks": [],
+        "violations": [
+          "missing benchmarks: example.Benchmark.work"
+        ]
+      },
+      "expectedMarkdown": "# JMH regression gate v3\n\nStatus: **FAILED**\n\nsynthetic uncertainty-aware decision authority\n\nThe frozen v2 benchmark inventory and finite thresholds remain unchanged and content-bound.\n\nDecision statistic: `max(0, currentScore - currentScoreError)`.\n Failure condition: `decisionScore > maximumAllowedScore`; the exact boundary passes.\n Inconclusive condition: `currentScore > maximumAllowedScore && decisionScore <= maximumAllowedScore`; inconclusive evidence fails closed.\n Low precision diagnostic: `currentScoreError >= currentScore`.\n\nLow-precision measurements: **0**.\nInconclusive measurements: **0**.\n\n| Benchmark | Unit | Baseline | Current ± error | Decision | Maximum | Raw change | Precision | Status |\n| --- | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |\n\n## Violations\n\n- missing benchmarks: example.Benchmark.work\n"
+    },
+    {
+      "name": "unexpected",
+      "thresholdInput": "{\n  \"baselineArtifactDigest\": \"sha256:0000000000000000000000000000000000000000000000000000000000000000\",\n  \"baselineRevision\": \"synthetic\",\n  \"benchmarks\": [\n    {\n      \"baselineScore\": 1.0,\n      \"baselineScoreError\": 0.1,\n      \"benchmark\": \"example.Benchmark.work\",\n      \"family\": \"CORE\",\n      \"maximumAllowedScore\": 1.5,\n      \"maximumMultiplier\": 1.5,\n      \"unit\": \"us/op\"\n    }\n  ],\n  \"claimBoundary\": \"synthetic frozen threshold inventory\",\n  \"execution\": {\n    \"forks\": 1,\n    \"jdkMajor\": 21,\n    \"jmhVersion\": \"1.36\",\n    \"measurementIterations\": 3,\n    \"mode\": \"avgt\",\n    \"warmupIterations\": 2\n  },\n  \"schema\": \"regelsuche.quality.jmh-regression-policy/v2\"\n}\n",
+      "decisionInput": "{\n  \"boundaryPolicy\": \"inclusive-pass\",\n  \"claimBoundary\": \"synthetic uncertainty-aware decision authority\",\n  \"decisionStatistic\": \"max(0, currentScore - currentScoreError)\",\n  \"failureCondition\": \"decisionScore > maximumAllowedScore\",\n  \"inconclusiveCondition\": \"currentScore > maximumAllowedScore && decisionScore <= maximumAllowedScore\",\n  \"lowPrecisionDiagnostic\": \"currentScoreError >= currentScore\",\n  \"schema\": \"regelsuche.quality.jmh-regression-decision-policy/v3\",\n  \"thresholdPolicyGitBlobSha1\": \"67463fd336364e2a487a1102e6714c4a5f4044ef\",\n  \"thresholdPolicyPath\": \"threshold-policy.json\",\n  \"thresholdPolicySchema\": \"regelsuche.quality.jmh-regression-policy/v2\"\n}\n",
+      "resultInput": "[\n  {\n    \"benchmark\": \"example.Benchmark.work\",\n    \"forks\": 1,\n    \"jdkVersion\": \"21.0.11\",\n    \"jmhVersion\": \"1.36\",\n    \"measurementIterations\": 3,\n    \"mode\": \"avgt\",\n    \"primaryMetric\": {\n      \"score\": 1.0,\n      \"scoreError\": 0.1,\n      \"scoreUnit\": \"us/op\"\n    },\n    \"secondaryMetrics\": {},\n    \"warmupIterations\": 2\n  },\n  {\n    \"benchmark\": \"example.Benchmark.other\",\n    \"forks\": 1,\n    \"jdkVersion\": \"21.0.11\",\n    \"jmhVersion\": \"1.36\",\n    \"measurementIterations\": 3,\n    \"mode\": \"avgt\",\n    \"primaryMetric\": {\n      \"score\": 1.0,\n      \"scoreError\": 0.1,\n      \"scoreUnit\": \"us/op\"\n    },\n    \"secondaryMetrics\": {},\n    \"warmupIterations\": 2\n  }\n]\n",
+      "expectedExit": 1,
+      "expectedReport": {
+        "baselineArtifactDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "baselineRevision": "synthetic",
+        "benchmarkCount": 1,
+        "benchmarks": [
+          {
+            "baselineScore": 1.0,
+            "baselineScoreError": 0.1,
+            "benchmark": "example.Benchmark.work",
+            "currentScore": 1.0,
+            "currentScoreError": 0.1,
+            "decisionRegressionPercent": -10.0,
+            "decisionScore": 0.9,
+            "family": "CORE",
+            "inconclusiveReasons": [],
+            "maximumAllowedScore": 1.5,
+            "precisionStatus": "MEASURED",
+            "rawRegressionPercent": 0.0,
+            "status": "PASSED",
+            "unit": "us/op",
+            "violations": []
+          }
+        ],
+        "boundaryPolicy": "inclusive-pass",
+        "claimBoundary": "synthetic uncertainty-aware decision authority",
+        "decisionPolicy": "decision-policy.json",
+        "decisionPolicySchema": "regelsuche.quality.jmh-regression-decision-policy/v3",
+        "decisionStatistic": "max(0, currentScore - currentScoreError)",
+        "failureCondition": "decisionScore > maximumAllowedScore",
+        "inconclusiveBenchmarks": [],
+        "inconclusiveCondition": "currentScore > maximumAllowedScore && decisionScore <= maximumAllowedScore",
+        "inconclusiveCount": 0,
+        "inconclusiveReasons": [],
+        "lowPrecisionBenchmarks": [],
+        "lowPrecisionCount": 0,
+        "lowPrecisionDiagnostic": "currentScoreError >= currentScore",
+        "missingBenchmarks": [],
+        "schema": "regelsuche.quality.jmh-regression-report/v3",
+        "status": "FAILED",
+        "thresholdPolicy": "threshold-policy.json",
+        "thresholdPolicyGitBlobSha1": "67463fd336364e2a487a1102e6714c4a5f4044ef",
+        "thresholdPolicySchema": "regelsuche.quality.jmh-regression-policy/v2",
+        "unexpectedBenchmarks": [
+          "example.Benchmark.other"
+        ],
+        "violations": [
+          "undeclared benchmarks: example.Benchmark.other"
+        ]
+      },
+      "expectedMarkdown": "# JMH regression gate v3\n\nStatus: **FAILED**\n\nsynthetic uncertainty-aware decision authority\n\nThe frozen v2 benchmark inventory and finite thresholds remain unchanged and content-bound.\n\nDecision statistic: `max(0, currentScore - currentScoreError)`.\n Failure condition: `decisionScore > maximumAllowedScore`; the exact boundary passes.\n Inconclusive condition: `currentScore > maximumAllowedScore && decisionScore <= maximumAllowedScore`; inconclusive evidence fails closed.\n Low precision diagnostic: `currentScoreError >= currentScore`.\n\nLow-precision measurements: **0**.\nInconclusive measurements: **0**.\n\n| Benchmark | Unit | Baseline | Current ± error | Decision | Maximum | Raw change | Precision | Status |\n| --- | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |\n| `example.Benchmark.work` | `us/op` | 1.000000 | 1.000000 ± 0.100000 | 0.900000 | 1.500000 | +0.00% | MEASURED | PASSED |\n\n## Violations\n\n- undeclared benchmarks: example.Benchmark.other\n"
+    },
+    {
+      "name": "wrong-unit",
+      "thresholdInput": "{\n  \"baselineArtifactDigest\": \"sha256:0000000000000000000000000000000000000000000000000000000000000000\",\n  \"baselineRevision\": \"synthetic\",\n  \"benchmarks\": [\n    {\n      \"baselineScore\": 1.0,\n      \"baselineScoreError\": 0.1,\n      \"benchmark\": \"example.Benchmark.work\",\n      \"family\": \"CORE\",\n      \"maximumAllowedScore\": 1.5,\n      \"maximumMultiplier\": 1.5,\n      \"unit\": \"us/op\"\n    }\n  ],\n  \"claimBoundary\": \"synthetic frozen threshold inventory\",\n  \"execution\": {\n    \"forks\": 1,\n    \"jdkMajor\": 21,\n    \"jmhVersion\": \"1.36\",\n    \"measurementIterations\": 3,\n    \"mode\": \"avgt\",\n    \"warmupIterations\": 2\n  },\n  \"schema\": \"regelsuche.quality.jmh-regression-policy/v2\"\n}\n",
+      "decisionInput": "{\n  \"boundaryPolicy\": \"inclusive-pass\",\n  \"claimBoundary\": \"synthetic uncertainty-aware decision authority\",\n  \"decisionStatistic\": \"max(0, currentScore - currentScoreError)\",\n  \"failureCondition\": \"decisionScore > maximumAllowedScore\",\n  \"inconclusiveCondition\": \"currentScore > maximumAllowedScore && decisionScore <= maximumAllowedScore\",\n  \"lowPrecisionDiagnostic\": \"currentScoreError >= currentScore\",\n  \"schema\": \"regelsuche.quality.jmh-regression-decision-policy/v3\",\n  \"thresholdPolicyGitBlobSha1\": \"67463fd336364e2a487a1102e6714c4a5f4044ef\",\n  \"thresholdPolicyPath\": \"threshold-policy.json\",\n  \"thresholdPolicySchema\": \"regelsuche.quality.jmh-regression-policy/v2\"\n}\n",
+      "resultInput": "[\n  {\n    \"benchmark\": \"example.Benchmark.work\",\n    \"forks\": 1,\n    \"jdkVersion\": \"21.0.11\",\n    \"jmhVersion\": \"1.36\",\n    \"measurementIterations\": 3,\n    \"mode\": \"avgt\",\n    \"primaryMetric\": {\n      \"score\": 1.0,\n      \"scoreError\": 0.1,\n      \"scoreUnit\": \"ms/op\"\n    },\n    \"secondaryMetrics\": {},\n    \"warmupIterations\": 2\n  }\n]\n",
+      "expectedExit": 1,
+      "expectedReport": {
+        "baselineArtifactDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "baselineRevision": "synthetic",
+        "benchmarkCount": 1,
+        "benchmarks": [
+          {
+            "baselineScore": 1.0,
+            "baselineScoreError": 0.1,
+            "benchmark": "example.Benchmark.work",
+            "currentScore": 1.0,
+            "currentScoreError": 0.1,
+            "decisionRegressionPercent": -10.0,
+            "decisionScore": 0.9,
+            "family": "CORE",
+            "inconclusiveReasons": [],
+            "maximumAllowedScore": 1.5,
+            "precisionStatus": "MEASURED",
+            "rawRegressionPercent": 0.0,
+            "status": "FAILED",
+            "unit": "ms/op",
+            "violations": [
+              "unit differs: expected us/op, found ms/op"
+            ]
+          }
+        ],
+        "boundaryPolicy": "inclusive-pass",
+        "claimBoundary": "synthetic uncertainty-aware decision authority",
+        "decisionPolicy": "decision-policy.json",
+        "decisionPolicySchema": "regelsuche.quality.jmh-regression-decision-policy/v3",
+        "decisionStatistic": "max(0, currentScore - currentScoreError)",
+        "failureCondition": "decisionScore > maximumAllowedScore",
+        "inconclusiveBenchmarks": [],
+        "inconclusiveCondition": "currentScore > maximumAllowedScore && decisionScore <= maximumAllowedScore",
+        "inconclusiveCount": 0,
+        "inconclusiveReasons": [],
+        "lowPrecisionBenchmarks": [],
+        "lowPrecisionCount": 0,
+        "lowPrecisionDiagnostic": "currentScoreError >= currentScore",
+        "missingBenchmarks": [],
+        "schema": "regelsuche.quality.jmh-regression-report/v3",
+        "status": "FAILED",
+        "thresholdPolicy": "threshold-policy.json",
+        "thresholdPolicyGitBlobSha1": "67463fd336364e2a487a1102e6714c4a5f4044ef",
+        "thresholdPolicySchema": "regelsuche.quality.jmh-regression-policy/v2",
+        "unexpectedBenchmarks": [],
+        "violations": [
+          "example.Benchmark.work: unit differs: expected us/op, found ms/op"
+        ]
+      },
+      "expectedMarkdown": "# JMH regression gate v3\n\nStatus: **FAILED**\n\nsynthetic uncertainty-aware decision authority\n\nThe frozen v2 benchmark inventory and finite thresholds remain unchanged and content-bound.\n\nDecision statistic: `max(0, currentScore - currentScoreError)`.\n Failure condition: `decisionScore > maximumAllowedScore`; the exact boundary passes.\n Inconclusive condition: `currentScore > maximumAllowedScore && decisionScore <= maximumAllowedScore`; inconclusive evidence fails closed.\n Low precision diagnostic: `currentScoreError >= currentScore`.\n\nLow-precision measurements: **0**.\nInconclusive measurements: **0**.\n\n| Benchmark | Unit | Baseline | Current ± error | Decision | Maximum | Raw change | Precision | Status |\n| --- | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |\n| `example.Benchmark.work` | `ms/op` | 1.000000 | 1.000000 ± 0.100000 | 0.900000 | 1.500000 | +0.00% | MEASURED | FAILED |\n\n## Violations\n\n- example.Benchmark.work: unit differs: expected us/op, found ms/op\n"
+    },
+    {
+      "name": "regression",
+      "thresholdInput": "{\n  \"baselineArtifactDigest\": \"sha256:0000000000000000000000000000000000000000000000000000000000000000\",\n  \"baselineRevision\": \"synthetic\",\n  \"benchmarks\": [\n    {\n      \"baselineScore\": 1.0,\n      \"baselineScoreError\": 0.1,\n      \"benchmark\": \"example.Benchmark.work\",\n      \"family\": \"CORE\",\n      \"maximumAllowedScore\": 1.5,\n      \"maximumMultiplier\": 1.5,\n      \"unit\": \"us/op\"\n    }\n  ],\n  \"claimBoundary\": \"synthetic frozen threshold inventory\",\n  \"execution\": {\n    \"forks\": 1,\n    \"jdkMajor\": 21,\n    \"jmhVersion\": \"1.36\",\n    \"measurementIterations\": 3,\n    \"mode\": \"avgt\",\n    \"warmupIterations\": 2\n  },\n  \"schema\": \"regelsuche.quality.jmh-regression-policy/v2\"\n}\n",
+      "decisionInput": "{\n  \"boundaryPolicy\": \"inclusive-pass\",\n  \"claimBoundary\": \"synthetic uncertainty-aware decision authority\",\n  \"decisionStatistic\": \"max(0, currentScore - currentScoreError)\",\n  \"failureCondition\": \"decisionScore > maximumAllowedScore\",\n  \"inconclusiveCondition\": \"currentScore > maximumAllowedScore && decisionScore <= maximumAllowedScore\",\n  \"lowPrecisionDiagnostic\": \"currentScoreError >= currentScore\",\n  \"schema\": \"regelsuche.quality.jmh-regression-decision-policy/v3\",\n  \"thresholdPolicyGitBlobSha1\": \"67463fd336364e2a487a1102e6714c4a5f4044ef\",\n  \"thresholdPolicyPath\": \"threshold-policy.json\",\n  \"thresholdPolicySchema\": \"regelsuche.quality.jmh-regression-policy/v2\"\n}\n",
+      "resultInput": "[\n  {\n    \"benchmark\": \"example.Benchmark.work\",\n    \"forks\": 1,\n    \"jdkVersion\": \"21.0.11\",\n    \"jmhVersion\": \"1.36\",\n    \"measurementIterations\": 3,\n    \"mode\": \"avgt\",\n    \"primaryMetric\": {\n      \"score\": 1.7,\n      \"scoreError\": 0.1,\n      \"scoreUnit\": \"us/op\"\n    },\n    \"secondaryMetrics\": {},\n    \"warmupIterations\": 2\n  }\n]\n",
+      "expectedExit": 1,
+      "expectedReport": {
+        "baselineArtifactDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "baselineRevision": "synthetic",
+        "benchmarkCount": 1,
+        "benchmarks": [
+          {
+            "baselineScore": 1.0,
+            "baselineScoreError": 0.1,
+            "benchmark": "example.Benchmark.work",
+            "currentScore": 1.7,
+            "currentScoreError": 0.1,
+            "decisionRegressionPercent": 60.0,
+            "decisionScore": 1.5999999999999999,
+            "family": "CORE",
+            "inconclusiveReasons": [],
+            "maximumAllowedScore": 1.5,
+            "precisionStatus": "MEASURED",
+            "rawRegressionPercent": 70.0,
+            "status": "FAILED",
+            "unit": "us/op",
+            "violations": [
+              "decision score 1.600000000 us/op (score 1.700000000 - scoreError 0.100000000) exceeds 1.500000000 us/op"
+            ]
+          }
+        ],
+        "boundaryPolicy": "inclusive-pass",
+        "claimBoundary": "synthetic uncertainty-aware decision authority",
+        "decisionPolicy": "decision-policy.json",
+        "decisionPolicySchema": "regelsuche.quality.jmh-regression-decision-policy/v3",
+        "decisionStatistic": "max(0, currentScore - currentScoreError)",
+        "failureCondition": "decisionScore > maximumAllowedScore",
+        "inconclusiveBenchmarks": [],
+        "inconclusiveCondition": "currentScore > maximumAllowedScore && decisionScore <= maximumAllowedScore",
+        "inconclusiveCount": 0,
+        "inconclusiveReasons": [],
+        "lowPrecisionBenchmarks": [],
+        "lowPrecisionCount": 0,
+        "lowPrecisionDiagnostic": "currentScoreError >= currentScore",
+        "missingBenchmarks": [],
+        "schema": "regelsuche.quality.jmh-regression-report/v3",
+        "status": "FAILED",
+        "thresholdPolicy": "threshold-policy.json",
+        "thresholdPolicyGitBlobSha1": "67463fd336364e2a487a1102e6714c4a5f4044ef",
+        "thresholdPolicySchema": "regelsuche.quality.jmh-regression-policy/v2",
+        "unexpectedBenchmarks": [],
+        "violations": [
+          "example.Benchmark.work: decision score 1.600000000 us/op (score 1.700000000 - scoreError 0.100000000) exceeds 1.500000000 us/op"
+        ]
+      },
+      "expectedMarkdown": "# JMH regression gate v3\n\nStatus: **FAILED**\n\nsynthetic uncertainty-aware decision authority\n\nThe frozen v2 benchmark inventory and finite thresholds remain unchanged and content-bound.\n\nDecision statistic: `max(0, currentScore - currentScoreError)`.\n Failure condition: `decisionScore > maximumAllowedScore`; the exact boundary passes.\n Inconclusive condition: `currentScore > maximumAllowedScore && decisionScore <= maximumAllowedScore`; inconclusive evidence fails closed.\n Low precision diagnostic: `currentScoreError >= currentScore`.\n\nLow-precision measurements: **0**.\nInconclusive measurements: **0**.\n\n| Benchmark | Unit | Baseline | Current ± error | Decision | Maximum | Raw change | Precision | Status |\n| --- | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |\n| `example.Benchmark.work` | `us/op` | 1.000000 | 1.700000 ± 0.100000 | 1.600000 | 1.500000 | +70.00% | MEASURED | FAILED |\n\n## Violations\n\n- example.Benchmark.work: decision score 1.600000000 us/op (score 1.700000000 - scoreError 0.100000000) exceeds 1.500000000 us/op\n"
+    },
+    {
+      "name": "zero-error-regression",
+      "thresholdInput": "{\n  \"baselineArtifactDigest\": \"sha256:0000000000000000000000000000000000000000000000000000000000000000\",\n  \"baselineRevision\": \"synthetic\",\n  \"benchmarks\": [\n    {\n      \"baselineScore\": 1.0,\n      \"baselineScoreError\": 0.1,\n      \"benchmark\": \"example.Benchmark.work\",\n      \"family\": \"CORE\",\n      \"maximumAllowedScore\": 1.5,\n      \"maximumMultiplier\": 1.5,\n      \"unit\": \"us/op\"\n    }\n  ],\n  \"claimBoundary\": \"synthetic frozen threshold inventory\",\n  \"execution\": {\n    \"forks\": 1,\n    \"jdkMajor\": 21,\n    \"jmhVersion\": \"1.36\",\n    \"measurementIterations\": 3,\n    \"mode\": \"avgt\",\n    \"warmupIterations\": 2\n  },\n  \"schema\": \"regelsuche.quality.jmh-regression-policy/v2\"\n}\n",
+      "decisionInput": "{\n  \"boundaryPolicy\": \"inclusive-pass\",\n  \"claimBoundary\": \"synthetic uncertainty-aware decision authority\",\n  \"decisionStatistic\": \"max(0, currentScore - currentScoreError)\",\n  \"failureCondition\": \"decisionScore > maximumAllowedScore\",\n  \"inconclusiveCondition\": \"currentScore > maximumAllowedScore && decisionScore <= maximumAllowedScore\",\n  \"lowPrecisionDiagnostic\": \"currentScoreError >= currentScore\",\n  \"schema\": \"regelsuche.quality.jmh-regression-decision-policy/v3\",\n  \"thresholdPolicyGitBlobSha1\": \"67463fd336364e2a487a1102e6714c4a5f4044ef\",\n  \"thresholdPolicyPath\": \"threshold-policy.json\",\n  \"thresholdPolicySchema\": \"regelsuche.quality.jmh-regression-policy/v2\"\n}\n",
+      "resultInput": "[\n  {\n    \"benchmark\": \"example.Benchmark.work\",\n    \"forks\": 1,\n    \"jdkVersion\": \"21.0.11\",\n    \"jmhVersion\": \"1.36\",\n    \"measurementIterations\": 3,\n    \"mode\": \"avgt\",\n    \"primaryMetric\": {\n      \"score\": 1.6,\n      \"scoreError\": 0.0,\n      \"scoreUnit\": \"us/op\"\n    },\n    \"secondaryMetrics\": {},\n    \"warmupIterations\": 2\n  }\n]\n",
+      "expectedExit": 1,
+      "expectedReport": {
+        "baselineArtifactDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "baselineRevision": "synthetic",
+        "benchmarkCount": 1,
+        "benchmarks": [
+          {
+            "baselineScore": 1.0,
+            "baselineScoreError": 0.1,
+            "benchmark": "example.Benchmark.work",
+            "currentScore": 1.6,
+            "currentScoreError": 0.0,
+            "decisionRegressionPercent": 60.0,
+            "decisionScore": 1.6,
+            "family": "CORE",
+            "inconclusiveReasons": [],
+            "maximumAllowedScore": 1.5,
+            "precisionStatus": "MEASURED",
+            "rawRegressionPercent": 60.0,
+            "status": "FAILED",
+            "unit": "us/op",
+            "violations": [
+              "decision score 1.600000000 us/op (score 1.600000000 - scoreError 0.000000000) exceeds 1.500000000 us/op"
+            ]
+          }
+        ],
+        "boundaryPolicy": "inclusive-pass",
+        "claimBoundary": "synthetic uncertainty-aware decision authority",
+        "decisionPolicy": "decision-policy.json",
+        "decisionPolicySchema": "regelsuche.quality.jmh-regression-decision-policy/v3",
+        "decisionStatistic": "max(0, currentScore - currentScoreError)",
+        "failureCondition": "decisionScore > maximumAllowedScore",
+        "inconclusiveBenchmarks": [],
+        "inconclusiveCondition": "currentScore > maximumAllowedScore && decisionScore <= maximumAllowedScore",
+        "inconclusiveCount": 0,
+        "inconclusiveReasons": [],
+        "lowPrecisionBenchmarks": [],
+        "lowPrecisionCount": 0,
+        "lowPrecisionDiagnostic": "currentScoreError >= currentScore",
+        "missingBenchmarks": [],
+        "schema": "regelsuche.quality.jmh-regression-report/v3",
+        "status": "FAILED",
+        "thresholdPolicy": "threshold-policy.json",
+        "thresholdPolicyGitBlobSha1": "67463fd336364e2a487a1102e6714c4a5f4044ef",
+        "thresholdPolicySchema": "regelsuche.quality.jmh-regression-policy/v2",
+        "unexpectedBenchmarks": [],
+        "violations": [
+          "example.Benchmark.work: decision score 1.600000000 us/op (score 1.600000000 - scoreError 0.000000000) exceeds 1.500000000 us/op"
+        ]
+      },
+      "expectedMarkdown": "# JMH regression gate v3\n\nStatus: **FAILED**\n\nsynthetic uncertainty-aware decision authority\n\nThe frozen v2 benchmark inventory and finite thresholds remain unchanged and content-bound.\n\nDecision statistic: `max(0, currentScore - currentScoreError)`.\n Failure condition: `decisionScore > maximumAllowedScore`; the exact boundary passes.\n Inconclusive condition: `currentScore > maximumAllowedScore && decisionScore <= maximumAllowedScore`; inconclusive evidence fails closed.\n Low precision diagnostic: `currentScoreError >= currentScore`.\n\nLow-precision measurements: **0**.\nInconclusive measurements: **0**.\n\n| Benchmark | Unit | Baseline | Current ± error | Decision | Maximum | Raw change | Precision | Status |\n| --- | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |\n| `example.Benchmark.work` | `us/op` | 1.000000 | 1.600000 ± 0.000000 | 1.600000 | 1.500000 | +60.00% | MEASURED | FAILED |\n\n## Violations\n\n- example.Benchmark.work: decision score 1.600000000 us/op (score 1.600000000 - scoreError 0.000000000) exceeds 1.500000000 us/op\n"
+    },
+    {
+      "name": "missing-family",
+      "thresholdInput": "{\n  \"baselineArtifactDigest\": \"sha256:0000000000000000000000000000000000000000000000000000000000000000\",\n  \"baselineRevision\": \"synthetic\",\n  \"benchmarks\": [\n    {\n      \"baselineScore\": 1.0,\n      \"baselineScoreError\": 0.1,\n      \"benchmark\": \"example.Benchmark.work\",\n      \"maximumAllowedScore\": 1.5,\n      \"maximumMultiplier\": 1.5,\n      \"unit\": \"us/op\"\n    }\n  ],\n  \"claimBoundary\": \"synthetic frozen threshold inventory\",\n  \"execution\": {\n    \"forks\": 1,\n    \"jdkMajor\": 21,\n    \"jmhVersion\": \"1.36\",\n    \"measurementIterations\": 3,\n    \"mode\": \"avgt\",\n    \"warmupIterations\": 2\n  },\n  \"schema\": \"regelsuche.quality.jmh-regression-policy/v2\"\n}\n",
+      "decisionInput": "{\n  \"boundaryPolicy\": \"inclusive-pass\",\n  \"claimBoundary\": \"synthetic uncertainty-aware decision authority\",\n  \"decisionStatistic\": \"max(0, currentScore - currentScoreError)\",\n  \"failureCondition\": \"decisionScore > maximumAllowedScore\",\n  \"inconclusiveCondition\": \"currentScore > maximumAllowedScore && decisionScore <= maximumAllowedScore\",\n  \"lowPrecisionDiagnostic\": \"currentScoreError >= currentScore\",\n  \"schema\": \"regelsuche.quality.jmh-regression-decision-policy/v3\",\n  \"thresholdPolicyGitBlobSha1\": \"4e1c1935ae920c9f983411d54c4906d7b5e7da56\",\n  \"thresholdPolicyPath\": \"threshold-policy.json\",\n  \"thresholdPolicySchema\": \"regelsuche.quality.jmh-regression-policy/v2\"\n}\n",
+      "resultInput": "[\n  {\n    \"benchmark\": \"example.Benchmark.work\",\n    \"forks\": 1,\n    \"jdkVersion\": \"21.0.11\",\n    \"jmhVersion\": \"1.36\",\n    \"measurementIterations\": 3,\n    \"mode\": \"avgt\",\n    \"primaryMetric\": {\n      \"score\": 1.0,\n      \"scoreError\": 0.1,\n      \"scoreUnit\": \"us/op\"\n    },\n    \"secondaryMetrics\": {},\n    \"warmupIterations\": 2\n  }\n]\n",
+      "expectedExit": 1,
+      "expectedNativeDiagnostic": "family must be nonempty text",
+      "legacyDiagnostic": "JMH regression gate failed: example.Benchmark.work: unsupported or missing family None"
+    },
+    {
+      "name": "missing-baseline-error",
+      "thresholdInput": "{\n  \"baselineArtifactDigest\": \"sha256:0000000000000000000000000000000000000000000000000000000000000000\",\n  \"baselineRevision\": \"synthetic\",\n  \"benchmarks\": [\n    {\n      \"baselineScore\": 1.0,\n      \"benchmark\": \"example.Benchmark.work\",\n      \"family\": \"CORE\",\n      \"maximumAllowedScore\": 1.5,\n      \"maximumMultiplier\": 1.5,\n      \"unit\": \"us/op\"\n    }\n  ],\n  \"claimBoundary\": \"synthetic frozen threshold inventory\",\n  \"execution\": {\n    \"forks\": 1,\n    \"jdkMajor\": 21,\n    \"jmhVersion\": \"1.36\",\n    \"measurementIterations\": 3,\n    \"mode\": \"avgt\",\n    \"warmupIterations\": 2\n  },\n  \"schema\": \"regelsuche.quality.jmh-regression-policy/v2\"\n}\n",
+      "decisionInput": "{\n  \"boundaryPolicy\": \"inclusive-pass\",\n  \"claimBoundary\": \"synthetic uncertainty-aware decision authority\",\n  \"decisionStatistic\": \"max(0, currentScore - currentScoreError)\",\n  \"failureCondition\": \"decisionScore > maximumAllowedScore\",\n  \"inconclusiveCondition\": \"currentScore > maximumAllowedScore && decisionScore <= maximumAllowedScore\",\n  \"lowPrecisionDiagnostic\": \"currentScoreError >= currentScore\",\n  \"schema\": \"regelsuche.quality.jmh-regression-decision-policy/v3\",\n  \"thresholdPolicyGitBlobSha1\": \"c73a3c0dd4797245d617fa163f793fe157d14a55\",\n  \"thresholdPolicyPath\": \"threshold-policy.json\",\n  \"thresholdPolicySchema\": \"regelsuche.quality.jmh-regression-policy/v2\"\n}\n",
+      "resultInput": "[\n  {\n    \"benchmark\": \"example.Benchmark.work\",\n    \"forks\": 1,\n    \"jdkVersion\": \"21.0.11\",\n    \"jmhVersion\": \"1.36\",\n    \"measurementIterations\": 3,\n    \"mode\": \"avgt\",\n    \"primaryMetric\": {\n      \"score\": 1.0,\n      \"scoreError\": 0.1,\n      \"scoreUnit\": \"us/op\"\n    },\n    \"secondaryMetrics\": {},\n    \"warmupIterations\": 2\n  }\n]\n",
+      "expectedExit": 1,
+      "expectedNativeDiagnostic": "baselineScoreError must be numeric",
+      "legacyDiagnostic": "JMH regression gate failed: example.Benchmark.work baselineScoreError must be numeric"
+    },
+    {
+      "name": "wrong-decision-statistic",
+      "thresholdInput": "{\n  \"baselineArtifactDigest\": \"sha256:0000000000000000000000000000000000000000000000000000000000000000\",\n  \"baselineRevision\": \"synthetic\",\n  \"benchmarks\": [\n    {\n      \"baselineScore\": 1.0,\n      \"baselineScoreError\": 0.1,\n      \"benchmark\": \"example.Benchmark.work\",\n      \"family\": \"CORE\",\n      \"maximumAllowedScore\": 1.5,\n      \"maximumMultiplier\": 1.5,\n      \"unit\": \"us/op\"\n    }\n  ],\n  \"claimBoundary\": \"synthetic frozen threshold inventory\",\n  \"execution\": {\n    \"forks\": 1,\n    \"jdkMajor\": 21,\n    \"jmhVersion\": \"1.36\",\n    \"measurementIterations\": 3,\n    \"mode\": \"avgt\",\n    \"warmupIterations\": 2\n  },\n  \"schema\": \"regelsuche.quality.jmh-regression-policy/v2\"\n}\n",
+      "decisionInput": "{\n  \"boundaryPolicy\": \"inclusive-pass\",\n  \"claimBoundary\": \"synthetic uncertainty-aware decision authority\",\n  \"decisionStatistic\": \"currentScore\",\n  \"failureCondition\": \"decisionScore > maximumAllowedScore\",\n  \"inconclusiveCondition\": \"currentScore > maximumAllowedScore && decisionScore <= maximumAllowedScore\",\n  \"lowPrecisionDiagnostic\": \"currentScoreError >= currentScore\",\n  \"schema\": \"regelsuche.quality.jmh-regression-decision-policy/v3\",\n  \"thresholdPolicyGitBlobSha1\": \"67463fd336364e2a487a1102e6714c4a5f4044ef\",\n  \"thresholdPolicyPath\": \"threshold-policy.json\",\n  \"thresholdPolicySchema\": \"regelsuche.quality.jmh-regression-policy/v2\"\n}\n",
+      "resultInput": "[\n  {\n    \"benchmark\": \"example.Benchmark.work\",\n    \"forks\": 1,\n    \"jdkVersion\": \"21.0.11\",\n    \"jmhVersion\": \"1.36\",\n    \"measurementIterations\": 3,\n    \"mode\": \"avgt\",\n    \"primaryMetric\": {\n      \"score\": 1.0,\n      \"scoreError\": 0.1,\n      \"scoreUnit\": \"us/op\"\n    },\n    \"secondaryMetrics\": {},\n    \"warmupIterations\": 2\n  }\n]\n",
+      "expectedExit": 1,
+      "expectedNativeDiagnostic": "decision statistic",
+      "legacyDiagnostic": "JMH regression gate failed: unsupported decision statistic"
+    },
+    {
+      "name": "wrong-inconclusive-condition",
+      "thresholdInput": "{\n  \"baselineArtifactDigest\": \"sha256:0000000000000000000000000000000000000000000000000000000000000000\",\n  \"baselineRevision\": \"synthetic\",\n  \"benchmarks\": [\n    {\n      \"baselineScore\": 1.0,\n      \"baselineScoreError\": 0.1,\n      \"benchmark\": \"example.Benchmark.work\",\n      \"family\": \"CORE\",\n      \"maximumAllowedScore\": 1.5,\n      \"maximumMultiplier\": 1.5,\n      \"unit\": \"us/op\"\n    }\n  ],\n  \"claimBoundary\": \"synthetic frozen threshold inventory\",\n  \"execution\": {\n    \"forks\": 1,\n    \"jdkMajor\": 21,\n    \"jmhVersion\": \"1.36\",\n    \"measurementIterations\": 3,\n    \"mode\": \"avgt\",\n    \"warmupIterations\": 2\n  },\n  \"schema\": \"regelsuche.quality.jmh-regression-policy/v2\"\n}\n",
+      "decisionInput": "{\n  \"boundaryPolicy\": \"inclusive-pass\",\n  \"claimBoundary\": \"synthetic uncertainty-aware decision authority\",\n  \"decisionStatistic\": \"max(0, currentScore - currentScoreError)\",\n  \"failureCondition\": \"decisionScore > maximumAllowedScore\",\n  \"inconclusiveCondition\": \"currentScore > maximumAllowedScore\",\n  \"lowPrecisionDiagnostic\": \"currentScoreError >= currentScore\",\n  \"schema\": \"regelsuche.quality.jmh-regression-decision-policy/v3\",\n  \"thresholdPolicyGitBlobSha1\": \"67463fd336364e2a487a1102e6714c4a5f4044ef\",\n  \"thresholdPolicyPath\": \"threshold-policy.json\",\n  \"thresholdPolicySchema\": \"regelsuche.quality.jmh-regression-policy/v2\"\n}\n",
+      "resultInput": "[\n  {\n    \"benchmark\": \"example.Benchmark.work\",\n    \"forks\": 1,\n    \"jdkVersion\": \"21.0.11\",\n    \"jmhVersion\": \"1.36\",\n    \"measurementIterations\": 3,\n    \"mode\": \"avgt\",\n    \"primaryMetric\": {\n      \"score\": 1.0,\n      \"scoreError\": 0.1,\n      \"scoreUnit\": \"us/op\"\n    },\n    \"secondaryMetrics\": {},\n    \"warmupIterations\": 2\n  }\n]\n",
+      "expectedExit": 1,
+      "expectedNativeDiagnostic": "inconclusive condition",
+      "legacyDiagnostic": "JMH regression gate failed: unsupported inconclusive condition"
+    },
+    {
+      "name": "wrong-threshold-schema",
+      "thresholdInput": "{\n  \"baselineArtifactDigest\": \"sha256:0000000000000000000000000000000000000000000000000000000000000000\",\n  \"baselineRevision\": \"synthetic\",\n  \"benchmarks\": [\n    {\n      \"baselineScore\": 1.0,\n      \"baselineScoreError\": 0.1,\n      \"benchmark\": \"example.Benchmark.work\",\n      \"family\": \"CORE\",\n      \"maximumAllowedScore\": 1.5,\n      \"maximumMultiplier\": 1.5,\n      \"unit\": \"us/op\"\n    }\n  ],\n  \"claimBoundary\": \"synthetic frozen threshold inventory\",\n  \"execution\": {\n    \"forks\": 1,\n    \"jdkMajor\": 21,\n    \"jmhVersion\": \"1.36\",\n    \"measurementIterations\": 3,\n    \"mode\": \"avgt\",\n    \"warmupIterations\": 2\n  },\n  \"schema\": \"regelsuche.quality.jmh-regression-policy/v2\"\n}\n",
+      "decisionInput": "{\n  \"boundaryPolicy\": \"inclusive-pass\",\n  \"claimBoundary\": \"synthetic uncertainty-aware decision authority\",\n  \"decisionStatistic\": \"max(0, currentScore - currentScoreError)\",\n  \"failureCondition\": \"decisionScore > maximumAllowedScore\",\n  \"inconclusiveCondition\": \"currentScore > maximumAllowedScore && decisionScore <= maximumAllowedScore\",\n  \"lowPrecisionDiagnostic\": \"currentScoreError >= currentScore\",\n  \"schema\": \"regelsuche.quality.jmh-regression-decision-policy/v3\",\n  \"thresholdPolicyGitBlobSha1\": \"67463fd336364e2a487a1102e6714c4a5f4044ef\",\n  \"thresholdPolicyPath\": \"threshold-policy.json\",\n  \"thresholdPolicySchema\": \"regelsuche.quality.jmh-regression-policy/v1\"\n}\n",
+      "resultInput": "[\n  {\n    \"benchmark\": \"example.Benchmark.work\",\n    \"forks\": 1,\n    \"jdkVersion\": \"21.0.11\",\n    \"jmhVersion\": \"1.36\",\n    \"measurementIterations\": 3,\n    \"mode\": \"avgt\",\n    \"primaryMetric\": {\n      \"score\": 1.0,\n      \"scoreError\": 0.1,\n      \"scoreUnit\": \"us/op\"\n    },\n    \"secondaryMetrics\": {},\n    \"warmupIterations\": 2\n  }\n]\n",
+      "expectedExit": 1,
+      "expectedNativeDiagnostic": "threshold policy schema",
+      "legacyDiagnostic": "JMH regression gate failed: decision policy thresholdPolicySchema differs from frozen v2 threshold schema"
+    },
+    {
+      "name": "wrong-threshold-path",
+      "thresholdInput": "{\n  \"baselineArtifactDigest\": \"sha256:0000000000000000000000000000000000000000000000000000000000000000\",\n  \"baselineRevision\": \"synthetic\",\n  \"benchmarks\": [\n    {\n      \"baselineScore\": 1.0,\n      \"baselineScoreError\": 0.1,\n      \"benchmark\": \"example.Benchmark.work\",\n      \"family\": \"CORE\",\n      \"maximumAllowedScore\": 1.5,\n      \"maximumMultiplier\": 1.5,\n      \"unit\": \"us/op\"\n    }\n  ],\n  \"claimBoundary\": \"synthetic frozen threshold inventory\",\n  \"execution\": {\n    \"forks\": 1,\n    \"jdkMajor\": 21,\n    \"jmhVersion\": \"1.36\",\n    \"measurementIterations\": 3,\n    \"mode\": \"avgt\",\n    \"warmupIterations\": 2\n  },\n  \"schema\": \"regelsuche.quality.jmh-regression-policy/v2\"\n}\n",
+      "decisionInput": "{\n  \"boundaryPolicy\": \"inclusive-pass\",\n  \"claimBoundary\": \"synthetic uncertainty-aware decision authority\",\n  \"decisionStatistic\": \"max(0, currentScore - currentScoreError)\",\n  \"failureCondition\": \"decisionScore > maximumAllowedScore\",\n  \"inconclusiveCondition\": \"currentScore > maximumAllowedScore && decisionScore <= maximumAllowedScore\",\n  \"lowPrecisionDiagnostic\": \"currentScoreError >= currentScore\",\n  \"schema\": \"regelsuche.quality.jmh-regression-decision-policy/v3\",\n  \"thresholdPolicyGitBlobSha1\": \"67463fd336364e2a487a1102e6714c4a5f4044ef\",\n  \"thresholdPolicyPath\": \"other-threshold-policy.json\",\n  \"thresholdPolicySchema\": \"regelsuche.quality.jmh-regression-policy/v2\"\n}\n",
+      "resultInput": "[\n  {\n    \"benchmark\": \"example.Benchmark.work\",\n    \"forks\": 1,\n    \"jdkVersion\": \"21.0.11\",\n    \"jmhVersion\": \"1.36\",\n    \"measurementIterations\": 3,\n    \"mode\": \"avgt\",\n    \"primaryMetric\": {\n      \"score\": 1.0,\n      \"scoreError\": 0.1,\n      \"scoreUnit\": \"us/op\"\n    },\n    \"secondaryMetrics\": {},\n    \"warmupIterations\": 2\n  }\n]\n",
+      "expectedExit": 1,
+      "expectedNativeDiagnostic": "other-threshold-policy.json",
+      "legacyDiagnostic": "JMH regression gate failed: threshold policy path differs: expected /home/agent/primzahlen-prs-20261210/pr749-qualification/legacy-fixtures/wrong-threshold-path/other-threshold-policy.json, found /home/agent/primzahlen-prs-20261210/pr749-qualification/legacy-fixtures/wrong-threshold-path/threshold-policy.json"
+    },
+    {
+      "name": "wrong-threshold-content",
+      "thresholdInput": "{\n  \"baselineArtifactDigest\": \"sha256:0000000000000000000000000000000000000000000000000000000000000000\",\n  \"baselineRevision\": \"synthetic\",\n  \"benchmarks\": [\n    {\n      \"baselineScore\": 1.0,\n      \"baselineScoreError\": 0.1,\n      \"benchmark\": \"example.Benchmark.work\",\n      \"family\": \"CORE\",\n      \"maximumAllowedScore\": 1.5,\n      \"maximumMultiplier\": 1.5,\n      \"unit\": \"us/op\"\n    }\n  ],\n  \"claimBoundary\": \"synthetic frozen threshold inventory\",\n  \"execution\": {\n    \"forks\": 1,\n    \"jdkMajor\": 21,\n    \"jmhVersion\": \"1.36\",\n    \"measurementIterations\": 3,\n    \"mode\": \"avgt\",\n    \"warmupIterations\": 2\n  },\n  \"schema\": \"regelsuche.quality.jmh-regression-policy/v2\"\n}\n",
+      "decisionInput": "{\n  \"boundaryPolicy\": \"inclusive-pass\",\n  \"claimBoundary\": \"synthetic uncertainty-aware decision authority\",\n  \"decisionStatistic\": \"max(0, currentScore - currentScoreError)\",\n  \"failureCondition\": \"decisionScore > maximumAllowedScore\",\n  \"inconclusiveCondition\": \"currentScore > maximumAllowedScore && decisionScore <= maximumAllowedScore\",\n  \"lowPrecisionDiagnostic\": \"currentScoreError >= currentScore\",\n  \"schema\": \"regelsuche.quality.jmh-regression-decision-policy/v3\",\n  \"thresholdPolicyGitBlobSha1\": \"0000000000000000000000000000000000000000\",\n  \"thresholdPolicyPath\": \"threshold-policy.json\",\n  \"thresholdPolicySchema\": \"regelsuche.quality.jmh-regression-policy/v2\"\n}\n",
+      "resultInput": "[\n  {\n    \"benchmark\": \"example.Benchmark.work\",\n    \"forks\": 1,\n    \"jdkVersion\": \"21.0.11\",\n    \"jmhVersion\": \"1.36\",\n    \"measurementIterations\": 3,\n    \"mode\": \"avgt\",\n    \"primaryMetric\": {\n      \"score\": 1.0,\n      \"scoreError\": 0.1,\n      \"scoreUnit\": \"us/op\"\n    },\n    \"secondaryMetrics\": {},\n    \"warmupIterations\": 2\n  }\n]\n",
+      "expectedExit": 1,
+      "expectedNativeDiagnostic": "threshold policy content differs",
+      "legacyDiagnostic": "JMH regression gate failed: threshold policy content differs: expected Git blob 0000000000000000000000000000000000000000, found 67463fd336364e2a487a1102e6714c4a5f4044ef"
+    }
+  ]
+}

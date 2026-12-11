@@ -1,0 +1,65 @@
+{
+  "sets": 126,
+  "candidate_records": 14080,
+  "selection_candidate_visits_upper_bound": 112640,
+  "selector_milliseconds": 121.40979999992396,
+  "selector_summary": {
+    "fold_mean": {
+      "recoveries": 54,
+      "selection_losses": 0,
+      "noise_false_recoveries": 0,
+      "wins": 11,
+      "ties": 104,
+      "losses": 11
+    },
+    "parsimonious": {
+      "recoveries": 54,
+      "selection_losses": 0,
+      "noise_false_recoveries": 0,
+      "wins": 7,
+      "ties": 119,
+      "losses": 0
+    },
+    "production": {
+      "recoveries": 54,
+      "selection_losses": 0,
+      "noise_false_recoveries": 0,
+      "wins": 0,
+      "ties": 126,
+      "losses": 0
+    },
+    "raw_worst": {
+      "recoveries": 54,
+      "selection_losses": 0,
+      "noise_false_recoveries": 0,
+      "wins": 14,
+      "ties": 88,
+      "losses": 24
+    },
+    "simple_10pct": {
+      "recoveries": 54,
+      "selection_losses": 0,
+      "noise_false_recoveries": 0,
+      "wins": 9,
+      "ties": 109,
+      "losses": 8
+    }
+  },
+  "paired_outcomes": {
+    "nested_only": {
+      "win": 0,
+      "tie": 18,
+      "loss": 0
+    },
+    "nested_then_powers": {
+      "win": 1,
+      "tie": 13,
+      "loss": 4
+    },
+    "powers_then_nested": {
+      "win": 5,
+      "tie": 13,
+      "loss": 0
+    }
+  }
+}

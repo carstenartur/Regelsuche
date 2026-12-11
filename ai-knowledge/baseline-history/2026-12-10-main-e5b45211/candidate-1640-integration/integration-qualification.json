@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Integrate the research-only calculus profile with the qualified logarithmic-integral parent and merged main.",
+  "originalHead": "ab79103a61c8bf00aa608d25c4e00194be78e6d5",
+  "parentHead": "b9d4fb77cb135367a2cc2b250ab66eab8b62893d",
+  "mergedMain": "712bd8f210d4512b6bba5f29192d0c440d661915",
+  "qualifiedSourceTreeBeforeRetainedReports": "9c2aa5389caecc326b560800777842f560ba5953",
+  "mergeConflicts": 0,
+  "sourceIdentity": {
+    "parent": "b9d4fb77cb135367a2cc2b250ab66eab8b62893d",
+    "priorHead": "ab79103a61c8bf00aa608d25c4e00194be78e6d5",
+    "tree": "9c2aa5389caecc326b560800777842f560ba5953",
+    "ordinaryJavaCount": 4601,
+    "allOrdinaryJavaFilesExactlyEqualParent": true,
+    "entirePriorResearchAndEvidenceDirectoryUnchanged": true,
+    "profileSourceRoot": "docs/research/validated-strategies/src/test/java/",
+    "profileJavaSources": {
+      "docs/research/validated-strategies/src/test/java/de/regelsuche/math/algorithms/scientific/DerivativeEquationCandidates.java": "100644 blob b6e38492e6ad70a2d2873b7f495029fcf89ffab3",
+      "docs/research/validated-strategies/src/test/java/de/regelsuche/math/algorithms/scientific/DerivativeEquationCandidatesTest.java": "100644 blob 8636c8cb11ddd55d501d170d5356caadb6872374",
+      "docs/research/validated-strategies/src/test/java/de/regelsuche/math/algorithms/scientific/LocalPolynomialDerivatives.java": "100644 blob 1e18a5acc23fe9b8d1743d386bab266f9b5e6134",
+      "docs/research/validated-strategies/src/test/java/de/regelsuche/math/algorithms/scientific/LocalPolynomialDerivativesTest.java": "100644 blob e0e965b205e3e390bb08b82eff87d15d20307b8c",
+      "docs/research/validated-strategies/src/test/java/de/regelsuche/math/algorithms/scientific/ScalarIntegralSearch.java": "100644 blob 5833018ba0ca9611a5ffbd6d19a1be1453c52da0",
+      "docs/research/validated-strategies/src/test/java/de/regelsuche/math/algorithms/scientific/ScalarIntegralSearchTest.java": "100644 blob fd3a2b24311ba75828f0d9e58e2fe148a3044f94",
+      "docs/research/validated-strategies/src/test/java/de/regelsuche/math/algorithms/scientific/ScalarWeakBalance.java": "100644 blob edb84135624643129a48eb4407fbcf61411d0a36",
+      "docs/research/validated-strategies/src/test/java/de/regelsuche/math/algorithms/scientific/ScalarWeakBalanceTest.java": "100644 blob 2d5025c2be7331e337df749177f9fad17797ad39",
+      "docs/research/validated-strategies/src/test/java/de/regelsuche/sdk/discovery/CalculusConfirmationData.java": "100644 blob 1db7d87d78116195aa14dc9fefebcb3544bf281f",
+      "docs/research/validated-strategies/src/test/java/de/regelsuche/sdk/discovery/CalculusStrategyStudyTest.java": "100644 blob 1f358425a527fa52c37a89c3efb0300b415d869d",
+      "docs/research/validated-strategies/src/test/java/de/regelsuche/sdk/discovery/CalculusStudyArms.java": "100644 blob f7249ae506047a2dd145292f0fd77aee81b044cd",
+      "docs/research/validated-strategies/src/test/java/de/regelsuche/sdk/discovery/CalculusStudyData.java": "100644 blob 0ab51eff7aa4b0f5347019b3363efbedf01547ed",
+      "docs/research/validated-strategies/src/test/java/de/regelsuche/sdk/discovery/LogIntegralPrototypeEquivalenceTest.java": "100644 blob 369515755cbd7d9ae67104ed35661c6056fb7a75"
+    },
+    "strategyCodeReferenceCount": 614
+  },
+  "originalResearchAndEvidenceDirectory": {
+    "directory": "docs/research/validated-strategies",
+    "trackedFiles": 63,
+    "unchangedAgainstHead": "ab79103a61c8bf00aa608d25c4e00194be78e6d5"
+  },
+  "mavenReportedCases": 45,
+  "mavenPassedCases": 44,
+  "existingOptInStudySkips": 1,
+  "strictProfileSourceCount": 13,
+  "strictCompilerDiagnostics": 0,
+  "ordinaryProductJars": 11,
+  "ordinaryProductClassEntries": 4574,
+  "allResearchProfileClassesAndNestedClassesAbsentFromEveryProductJar": true,
+  "adoptedPrimitiveAndLogIntegralProviderPresent": true,
+  "productArtifactProof": "product-artifact-verification.json",
+  "native": {
+    "sourceTree": "9c2aa5389caecc326b560800777842f560ba5953",
+    "sourceConstruction": "complete git archive, no source filters",
+    "baselineSha256": "5d13ab7eef3750ead99545845635afb858a7cbc1ae1b7f59751322d6a259adb7",
+    "nativeWrapperSha256": "06cd3f86886477ae39d4563c74efbfb5fdf9463f02afe8fa9c43badd46f00ace",
+    "nativeClasspathManifestSha256": "bb65489b5f924fd23588cbdf7139af481a022b5799ecb688016f8c26a25ef407",
+    "checks": [
+      {
+        "name": "native",
+        "exit": 0,
+        "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "hotspots",
+        "exit": 0,
+        "logSha256": "513066c419be2cf1bc353747af7650506325919fee08c43a2f11a38d4223dd62"
+      },
+      {
+        "name": "artifacts",
+        "exit": 0,
+        "logSha256": "de4a6a61117cdb7bf187929389aeb39c9290174e079b38ce0c1ae690441ad05f"
+      },
+      {
+        "name": "negative-controls",
+        "exit": 0,
+        "logSha256": "fc23540c8545d4075fe2f0420accd022e74e5566176c3bd4c597964ff02c2e14"
+      }
+    ]
+  },
+  "baselineAndQualityThresholdsUnchanged": true,
+  "newResearchOrPortfolioCampaignsExecuted": false,
+  "logs": [
+    {
+      "file": "maven-integration.log.gz",
+      "originalBytes": 37302,
+      "originalSha256": "9137644d4750bd3645c25a9d7503aaeb6dfec16a6755e74d8278b07cf17f3e0c",
+      "compressedSha256": "738b9b9db7927c02fd57d0308f770bb5dda047a330e191b0512a411670c7b104"
+    },
+    {
+      "file": "maven-product-package.log.gz",
+      "originalBytes": 34917,
+      "originalSha256": "70f0337b287b1fdddd47d29cbb0418ec3548d0d875ea5fcf9299f498fb6cc292",
+      "compressedSha256": "8608918e9f49b7c97c26fb52c6d33ee4554607c2b4020445ae88231cbac80842"
+    }
+  ]
+}
