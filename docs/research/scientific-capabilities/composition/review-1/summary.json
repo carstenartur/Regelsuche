@@ -1,0 +1,694 @@
+{
+  "original_files_preserved": 16,
+  "frozen_replays": {
+    "projection-development": {
+      "rows_first": 40,
+      "rows_second": 40,
+      "fields_per_row": 19,
+      "differences": [],
+      "equal": true
+    },
+    "balanced-development": {
+      "rows_first": 54,
+      "rows_second": 54,
+      "fields_per_row": 12,
+      "differences": [],
+      "equal": true
+    },
+    "projection-boundaries": {
+      "rows_first": 12,
+      "rows_second": 12,
+      "fields_per_row": 19,
+      "differences": [],
+      "equal": true
+    },
+    "balanced-historical": {
+      "rows_first": 54,
+      "rows_second": 54,
+      "fields_per_row": 12,
+      "differences": [],
+      "equal": true
+    },
+    "projection-confirmation": {
+      "rows_first": 56,
+      "rows_second": 56,
+      "fields_per_row": 19,
+      "differences": [],
+      "equal": true
+    },
+    "projection-references": {
+      "rows_first": 48,
+      "rows_second": 48,
+      "fields_per_row": 13,
+      "differences": [],
+      "equal": true
+    }
+  },
+  "frozen_original_repeats": {
+    "projection-confirmation": {
+      "rows_first": 56,
+      "rows_second": 56,
+      "fields_per_row": 19,
+      "differences": [],
+      "equal": true
+    },
+    "projection-references": {
+      "rows_first": 48,
+      "rows_second": 48,
+      "fields_per_row": 13,
+      "differences": [],
+      "equal": true
+    }
+  },
+  "selected_model_metrics": {
+    "frozen-projection-development": {
+      "baseline": {
+        "draws": 20,
+        "complexity": {
+          "min": 1,
+          "median": 39.0,
+          "max": 63
+        },
+        "known_fitted_parameters": {
+          "min": 1,
+          "median": 9.5,
+          "max": 11
+        },
+        "unknown_parameter_count": 0
+      },
+      "projection": {
+        "draws": 20,
+        "complexity": {
+          "min": 1,
+          "median": 17.5,
+          "max": 21
+        },
+        "known_fitted_parameters": {
+          "min": 1,
+          "median": 7.0,
+          "max": 8
+        },
+        "unknown_parameter_count": 0
+      }
+    },
+    "frozen-balanced-development": {
+      "balanced": {
+        "draws": 18,
+        "complexity": {
+          "min": 1,
+          "median": 22.5,
+          "max": 61
+        },
+        "known_fitted_parameters": {
+          "min": 1,
+          "median": 7.5,
+          "max": 11
+        },
+        "unknown_parameter_count": 0
+      },
+      "legacy": {
+        "draws": 18,
+        "complexity": {
+          "min": 1,
+          "median": 39.0,
+          "max": 63
+        },
+        "known_fitted_parameters": {
+          "min": 1,
+          "median": 9.5,
+          "max": 11
+        },
+        "unknown_parameter_count": 0
+      },
+      "warm": {
+        "draws": 18,
+        "complexity": {
+          "min": 1,
+          "median": 20.0,
+          "max": 61
+        },
+        "known_fitted_parameters": {
+          "min": 1,
+          "median": 7.0,
+          "max": 11
+        },
+        "unknown_parameter_count": 0
+      }
+    },
+    "frozen-projection-boundaries": {
+      "baseline": {
+        "draws": 6,
+        "complexity": {
+          "min": 32,
+          "median": 40.0,
+          "max": 44
+        },
+        "known_fitted_parameters": {
+          "min": 7,
+          "median": 10.0,
+          "max": 11
+        },
+        "unknown_parameter_count": 0
+      },
+      "projection": {
+        "draws": 6,
+        "complexity": {
+          "min": 15,
+          "median": 18.0,
+          "max": 44
+        },
+        "known_fitted_parameters": {
+          "min": 6,
+          "median": 7.0,
+          "max": 11
+        },
+        "unknown_parameter_count": 0
+      }
+    },
+    "frozen-balanced-historical": {
+      "balanced": {
+        "draws": 18,
+        "complexity": {
+          "min": 1,
+          "median": 13.0,
+          "max": 63
+        },
+        "known_fitted_parameters": {
+          "min": 1,
+          "median": 4.0,
+          "max": 11
+        },
+        "unknown_parameter_count": 0
+      },
+      "legacy": {
+        "draws": 18,
+        "complexity": {
+          "min": 1,
+          "median": 12.0,
+          "max": 63
+        },
+        "known_fitted_parameters": {
+          "min": 1,
+          "median": 4.0,
+          "max": 10
+        },
+        "unknown_parameter_count": 0
+      },
+      "warm": {
+        "draws": 18,
+        "complexity": {
+          "min": 1,
+          "median": 13.0,
+          "max": 63
+        },
+        "known_fitted_parameters": {
+          "min": 1,
+          "median": 4.5,
+          "max": 11
+        },
+        "unknown_parameter_count": 0
+      }
+    },
+    "frozen-projection-confirmation": {
+      "baseline": {
+        "draws": 28,
+        "complexity": {
+          "min": 1,
+          "median": 43.0,
+          "max": 65
+        },
+        "known_fitted_parameters": {
+          "min": 1,
+          "median": 9.5,
+          "max": 11
+        },
+        "unknown_parameter_count": 0
+      },
+      "projection": {
+        "draws": 28,
+        "complexity": {
+          "min": 1,
+          "median": 18.0,
+          "max": 24
+        },
+        "known_fitted_parameters": {
+          "min": 1,
+          "median": 7.0,
+          "max": 9
+        },
+        "unknown_parameter_count": 0
+      }
+    },
+    "frozen-projection-references": {
+      "recursive": {
+        "draws": 16,
+        "complexity": {
+          "min": 12,
+          "median": 55.0,
+          "max": 63
+        },
+        "known_fitted_parameters": {
+          "min": 4,
+          "median": 10.0,
+          "max": 11
+        },
+        "unknown_parameter_count": 0
+      },
+      "shared": {
+        "draws": 16,
+        "complexity": {
+          "min": 48,
+          "median": 65.0,
+          "max": 97
+        },
+        "known_fitted_parameters": {
+          "min": 8,
+          "median": 13.0,
+          "max": 25
+        },
+        "unknown_parameter_count": 0
+      },
+      "shared_projection": {
+        "draws": 16,
+        "complexity": {
+          "min": 15,
+          "median": 18.5,
+          "max": 24
+        },
+        "known_fitted_parameters": {
+          "min": 6,
+          "median": 7.0,
+          "max": 9
+        },
+        "unknown_parameter_count": 0
+      }
+    },
+    "corrected-projection-confirmation-run1": {
+      "baseline": {
+        "draws": 28,
+        "complexity": {
+          "min": 1,
+          "median": 43.0,
+          "max": 65
+        },
+        "known_fitted_parameters": {
+          "min": 1,
+          "median": 9.5,
+          "max": 11
+        },
+        "unknown_parameter_count": 0
+      },
+      "projection": {
+        "draws": 28,
+        "complexity": {
+          "min": 1,
+          "median": 18.0,
+          "max": 24
+        },
+        "known_fitted_parameters": {
+          "min": 1,
+          "median": 7.0,
+          "max": 9
+        },
+        "unknown_parameter_count": 0
+      }
+    },
+    "corrected-projection-confirmation-run2": {
+      "baseline": {
+        "draws": 28,
+        "complexity": {
+          "min": 1,
+          "median": 43.0,
+          "max": 65
+        },
+        "known_fitted_parameters": {
+          "min": 1,
+          "median": 9.5,
+          "max": 11
+        },
+        "unknown_parameter_count": 0
+      },
+      "projection": {
+        "draws": 28,
+        "complexity": {
+          "min": 1,
+          "median": 18.0,
+          "max": 24
+        },
+        "known_fitted_parameters": {
+          "min": 1,
+          "median": 7.0,
+          "max": 9
+        },
+        "unknown_parameter_count": 0
+      }
+    },
+    "corrected-projection-references-run1": {
+      "recursive": {
+        "draws": 16,
+        "complexity": {
+          "min": 12,
+          "median": 55.0,
+          "max": 63
+        },
+        "known_fitted_parameters": {
+          "min": 4,
+          "median": 10.0,
+          "max": 11
+        },
+        "unknown_parameter_count": 0
+      },
+      "shared": {
+        "draws": 16,
+        "complexity": {
+          "min": 48,
+          "median": 65.0,
+          "max": 97
+        },
+        "known_fitted_parameters": {
+          "min": 8,
+          "median": 13.0,
+          "max": 25
+        },
+        "unknown_parameter_count": 0
+      },
+      "shared_projection": {
+        "draws": 16,
+        "complexity": {
+          "min": 15,
+          "median": 18.5,
+          "max": 24
+        },
+        "known_fitted_parameters": {
+          "min": 6,
+          "median": 7.0,
+          "max": 9
+        },
+        "unknown_parameter_count": 0
+      }
+    },
+    "corrected-projection-references-run2": {
+      "recursive": {
+        "draws": 16,
+        "complexity": {
+          "min": 12,
+          "median": 55.0,
+          "max": 63
+        },
+        "known_fitted_parameters": {
+          "min": 4,
+          "median": 10.0,
+          "max": 11
+        },
+        "unknown_parameter_count": 0
+      },
+      "shared": {
+        "draws": 16,
+        "complexity": {
+          "min": 48,
+          "median": 65.0,
+          "max": 97
+        },
+        "known_fitted_parameters": {
+          "min": 8,
+          "median": 13.0,
+          "max": 25
+        },
+        "unknown_parameter_count": 0
+      },
+      "shared_projection": {
+        "draws": 16,
+        "complexity": {
+          "min": 15,
+          "median": 18.5,
+          "max": 24
+        },
+        "known_fitted_parameters": {
+          "min": 6,
+          "median": 7.0,
+          "max": 9
+        },
+        "unknown_parameter_count": 0
+      }
+    }
+  },
+  "corrected": {
+    "confirmation": {
+      "original_comparison": {
+        "rows_first": 56,
+        "rows_second": 56,
+        "fields_per_row": 19,
+        "differences": [],
+        "equal": true
+      },
+      "corrected_replay": {
+        "rows_first": 56,
+        "rows_second": 56,
+        "fields_per_row": 19,
+        "differences": [],
+        "equal": true
+      },
+      "metrics_replay": {
+        "rows_first": 56,
+        "rows_second": 56,
+        "fields_per_row": 8,
+        "differences": [],
+        "equal": true
+      },
+      "clean_signals": {
+        "baseline": {
+          "draws": 8,
+          "selected_1e3": 0,
+          "selected_1e8": 0,
+          "oracle_1e3": 0,
+          "nonfinite": 0,
+          "fit_nodes": 0,
+          "preprocessing_nodes": 0,
+          "local_fits": 0,
+          "distance_pairs": 0,
+          "total_seconds": 0.597197,
+          "median_milliseconds": 32.8705
+        },
+        "projection": {
+          "draws": 8,
+          "selected_1e3": 8,
+          "selected_1e8": 7,
+          "oracle_1e3": 8,
+          "nonfinite": 0,
+          "fit_nodes": 101825872,
+          "preprocessing_nodes": 3792640,
+          "local_fits": 512,
+          "distance_pairs": 32768,
+          "total_seconds": 0.918555,
+          "median_milliseconds": 102.83250000000001
+        }
+      },
+      "noisy_signals": {
+        "baseline": {
+          "draws": 8,
+          "selected_1e3": 0,
+          "selected_1e8": 0,
+          "oracle_1e3": 0,
+          "nonfinite": 0,
+          "fit_nodes": 0,
+          "preprocessing_nodes": 0,
+          "local_fits": 0,
+          "distance_pairs": 0,
+          "total_seconds": 0.261887,
+          "median_milliseconds": 26.0335
+        },
+        "projection": {
+          "draws": 8,
+          "selected_1e3": 7,
+          "selected_1e8": 0,
+          "oracle_1e3": 7,
+          "nonfinite": 0,
+          "fit_nodes": 104423259,
+          "preprocessing_nodes": 3792640,
+          "local_fits": 512,
+          "distance_pairs": 32768,
+          "total_seconds": 0.8803479999999999,
+          "median_milliseconds": 104.174
+        }
+      },
+      "all_rows": {
+        "baseline": {
+          "draws": 28,
+          "selected_1e3": 4,
+          "selected_1e8": 2,
+          "oracle_1e3": 4,
+          "nonfinite": 0,
+          "fit_nodes": 0,
+          "preprocessing_nodes": 0,
+          "local_fits": 0,
+          "distance_pairs": 0,
+          "total_seconds": 1.220105,
+          "median_milliseconds": 26.0335
+        },
+        "projection": {
+          "draws": 28,
+          "selected_1e3": 23,
+          "selected_1e8": 11,
+          "oracle_1e3": 23,
+          "nonfinite": 0,
+          "fit_nodes": 368244413,
+          "preprocessing_nodes": 12974080,
+          "local_fits": 1792,
+          "distance_pairs": 114688,
+          "total_seconds": 3.231183,
+          "median_milliseconds": 103.866
+        }
+      }
+    },
+    "references": {
+      "original_comparison": {
+        "rows_first": 48,
+        "rows_second": 48,
+        "fields_per_row": 13,
+        "differences": [],
+        "equal": true
+      },
+      "corrected_replay": {
+        "rows_first": 48,
+        "rows_second": 48,
+        "fields_per_row": 13,
+        "differences": [],
+        "equal": true
+      },
+      "metrics_replay": {
+        "rows_first": 48,
+        "rows_second": 48,
+        "fields_per_row": 7,
+        "differences": [],
+        "equal": true
+      },
+      "clean_signals": {
+        "recursive": {
+          "draws": 8,
+          "selected_1e3": 0,
+          "selected_1e8": 0,
+          "oracle_1e3": 0,
+          "nonfinite": 0,
+          "preprocessing_nodes": 0,
+          "recorded_nodes": 159999940,
+          "total_seconds": 1.488632,
+          "median_milliseconds": 161.108
+        },
+        "shared": {
+          "draws": 8,
+          "selected_1e3": 2,
+          "selected_1e8": 0,
+          "oracle_1e3": 2,
+          "nonfinite": 0,
+          "preprocessing_nodes": 0,
+          "recorded_nodes": 0,
+          "total_seconds": 3.948695,
+          "median_milliseconds": 433.94
+        },
+        "shared_projection": {
+          "draws": 8,
+          "selected_1e3": 8,
+          "selected_1e8": 7,
+          "oracle_1e3": 8,
+          "nonfinite": 0,
+          "preprocessing_nodes": 3792640,
+          "recorded_nodes": 101825872,
+          "total_seconds": 4.319116,
+          "median_milliseconds": 543.7005
+        }
+      },
+      "noisy_signals": {
+        "recursive": {
+          "draws": 8,
+          "selected_1e3": 1,
+          "selected_1e8": 0,
+          "oracle_1e3": 1,
+          "nonfinite": 0,
+          "preprocessing_nodes": 0,
+          "recorded_nodes": 159999951,
+          "total_seconds": 1.1744539999999999,
+          "median_milliseconds": 142.61149999999998
+        },
+        "shared": {
+          "draws": 8,
+          "selected_1e3": 2,
+          "selected_1e8": 0,
+          "oracle_1e3": 2,
+          "nonfinite": 0,
+          "preprocessing_nodes": 0,
+          "recorded_nodes": 0,
+          "total_seconds": 3.748891,
+          "median_milliseconds": 460.999
+        },
+        "shared_projection": {
+          "draws": 8,
+          "selected_1e3": 7,
+          "selected_1e8": 0,
+          "oracle_1e3": 7,
+          "nonfinite": 0,
+          "preprocessing_nodes": 3792640,
+          "recorded_nodes": 104423259,
+          "total_seconds": 4.296562,
+          "median_milliseconds": 501.1315
+        }
+      },
+      "all_rows": {
+        "recursive": {
+          "draws": 16,
+          "selected_1e3": 1,
+          "selected_1e8": 0,
+          "oracle_1e3": 1,
+          "nonfinite": 0,
+          "preprocessing_nodes": 0,
+          "recorded_nodes": 319999891,
+          "total_seconds": 2.663086,
+          "median_milliseconds": 145.1995
+        },
+        "shared": {
+          "draws": 16,
+          "selected_1e3": 4,
+          "selected_1e8": 0,
+          "oracle_1e3": 4,
+          "nonfinite": 0,
+          "preprocessing_nodes": 0,
+          "recorded_nodes": 0,
+          "total_seconds": 7.697586,
+          "median_milliseconds": 446.99649999999997
+        },
+        "shared_projection": {
+          "draws": 16,
+          "selected_1e3": 15,
+          "selected_1e8": 7,
+          "oracle_1e3": 15,
+          "nonfinite": 0,
+          "preprocessing_nodes": 7585280,
+          "recorded_nodes": 206249131,
+          "total_seconds": 8.615677999999999,
+          "median_milliseconds": 527.4625000000001
+        }
+      }
+    }
+  },
+  "supplement_sha256": {
+    "corrected-projection-confirmation-run1-metrics.tsv": "87bcf18edbd942f56be34a06228622adc03985a4eaa600d13401e0e3844372b2",
+    "corrected-projection-confirmation-run1.tsv": "d557bdf24912379359b3aa68904291cadd440596ad0c385ca62ced9846cc3072",
+    "corrected-projection-confirmation-run2-metrics.tsv": "87bcf18edbd942f56be34a06228622adc03985a4eaa600d13401e0e3844372b2",
+    "corrected-projection-confirmation-run2.tsv": "575f7c3674ac5c893d8be2c590873fe3afcc6a0596fe956109f6982c803a6791",
+    "corrected-projection-references-run1-metrics.tsv": "4bf3815aaa80aceb91184cfd1829594e17c7fe75a90b8d8a11a5ef33ab761cab",
+    "corrected-projection-references-run1.tsv": "d8d8ba6afbbdba6d32a3951531a0b5f9a393343faeea778524c6d3c1af174179",
+    "corrected-projection-references-run2-metrics.tsv": "4bf3815aaa80aceb91184cfd1829594e17c7fe75a90b8d8a11a5ef33ab761cab",
+    "corrected-projection-references-run2.tsv": "6e06234d34f1c84049310135560ce7c52150fa03012ac61729c80c48a5115b84",
+    "frozen-balanced-development-metrics.tsv": "e150611b48875f8d828412210e9f3059b14d533004a2f50d2c3ada2596413d00",
+    "frozen-balanced-development.tsv": "1ce5fa138c7c7548516e9ad06cfd02ef1c8035a741d5f6b98bdb5e9e810f14d5",
+    "frozen-balanced-historical-metrics.tsv": "c75e105b15bfd7146a040ed1300f68d702e389d3ee00091492195cb1a8ba74ca",
+    "frozen-balanced-historical.tsv": "830e9b6bdce2d46dbe893fd4b44830c73e0cbfa605b557397cc0518ca9b90c62",
+    "frozen-projection-boundaries-metrics.tsv": "f4053f780d7ce9d167a1fd5a02251eed9d4ad0e8558baf3e632db9da87147160",
+    "frozen-projection-boundaries.tsv": "20647a8cab25180aa588873a09b758afaffad8fa3ef00f653ff684647c7b2607",
+    "frozen-projection-confirmation-metrics.tsv": "87bcf18edbd942f56be34a06228622adc03985a4eaa600d13401e0e3844372b2",
+    "frozen-projection-confirmation.tsv": "4f28f64f8b4551e41c91a4d9797046d3e685810b85ca856258b26b985fd40308",
+    "frozen-projection-development-metrics.tsv": "ebb2c87ff08821cfd09fcddf498f6c1da42a6f9e00c6d81d73440e59309fbc59",
+    "frozen-projection-development.tsv": "d68f3ebf395a3d4a7c6504f08b9a81a9d979cb90d89b67fbd91026aae514775b",
+    "frozen-projection-references-metrics.tsv": "4bf3815aaa80aceb91184cfd1829594e17c7fe75a90b8d8a11a5ef33ab761cab",
+    "frozen-projection-references.tsv": "5168691ec57fe668829c0e282897d3cb9c82f6b95a3d763ad22398b12b079137"
+  }
+}

@@ -10,6 +10,7 @@ import de.regelsuche.discovery.scientific.ScientificEquationDiscovery;
 import de.regelsuche.discovery.scientific.ScientificLawArchiveCodec;
 import de.regelsuche.discovery.scientific.ScientificLearningCodec;
 import de.regelsuche.math.algorithms.scientific.EquationModel;
+import de.regelsuche.math.algorithms.scientific.ProjectedResponseCandidates;
 import de.regelsuche.math.algorithms.scientific.MultipleShooting;
 import de.regelsuche.math.algorithms.scientific.NoiseAwareParticleDynamics;
 import de.regelsuche.math.algorithms.scientific.ParticleDynamics;
@@ -474,6 +475,16 @@ public final class RegelsucheDiscovery {
     public static ConfiguredFormulaProvider configuredFormulaProvider(URI endpoint, String model,
             Supplier<String> authorization, ConfiguredFormulaProvider.Limits limits) {
         return ConfiguredFormulaProposals.create(endpoint, model, authorization, limits);
+    }
+
+    /** Creates optional elementary responses of a projection learned from fitting rows. */
+    public static ProjectedResponseCandidates projectedResponseCandidateProvider() {
+        return new ProjectedResponseCandidates();
+    }
+
+    /** Bounds projection estimation and screening independently of common parameter fitting. */
+    public static ProjectedResponseCandidates projectedResponseCandidateProvider(ProjectedResponseCandidates.Limits limits) {
+        return new ProjectedResponseCandidates(limits);
     }
 
     /** Uses a distinct caller-supplied ID when combining multiple configured endpoints. */

@@ -33,6 +33,18 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - [`ComparativeHistoricalPublicationTest.java`](../../regelsuche-benchmarks/src/test/java/de/regelsuche/benchmarks/ComparativeHistoricalPublicationTest.java#L31) <!-- strategy-code: regelsuche-benchmarks/src/test/java/de/regelsuche/benchmarks/ComparativeHistoricalPublicationTest.java | class ComparativeHistoricalPublicationTest { -->
 - [`SharedFragmentHistoricalPublicationTest.java`](../../regelsuche-benchmarks/src/test/java/de/regelsuche/benchmarks/SharedFragmentHistoricalPublicationTest.java#L23) <!-- strategy-code: regelsuche-benchmarks/src/test/java/de/regelsuche/benchmarks/SharedFragmentHistoricalPublicationTest.java | class SharedFragmentHistoricalPublicationTest { -->
 
+## Gelernte Projektionen für verschachtelte Antworten
+
+- **Hypothese.** Lokale Gradientenprodukte liefern unbekannte gewichtete Eingangsrichtungen, auf denen kurze elementare Verschachtelungen gezielter als durch viele einzelne Baumänderungen vorgeschlagen werden können.
+- **Umsetzungsstand.** `ProjectedResponseCandidates` liegt im Mathematikkern und erhält ausschließlich Anpassungsdaten. Die zentrale SDK-Fabrik delegiert an ihn; der gemeinsame Fitter und beide bestehenden Holdouts bleiben zuständig. Vorverarbeitung besitzt eigene Grenzen. Die ausprobierten ausgewogeneren rekursiven Mutationen und die Parametervererbung bleiben im Forschungs-/Testbereich.
+- **Befund.** Im [eingefrorenen Vergleich](scientific-capabilities/composition/README.md) verbessert der Provider die Standardstrategie von 0/16 auf 15/16 externe numerische Treffer. Gegen das stärkere bestehende `shared`-Profil auf denselben bereits exponierten Fällen steigt die Auswahl von 4/16 auf 15/16, mit zusätzlichen Treffern in drei Kompositionsfamilien und keinem verlorenen Schwellentreffer. Die rekursiven Varianten verschlechtern den historischen Vergleich von 9/18 auf 7/18 beziehungsweise 6/18. Ein verrauschter Fall und die extreme Skalierung bleiben offene Grenzen.
+- **Folgerung.** Nur die Projektionssuche wird als zusätzliche Option angeboten. Das Ergebnis ist weder eine offizielle Wettbewerbsrangfolge noch eine beliebig tiefe Kompositionsfähigkeit. Die ursprünglichen Daten und separat ergänzten Review-/Komplexitätsbelege bleiben erhalten.
+
+- [`ProjectedResponseCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ProjectedResponseCandidates.java#L15) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ProjectedResponseCandidates.java | public final class ProjectedResponseCandidates implements EquationCandidateProvider { -->
+- [`ProjectionDirections.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ProjectionDirections.java#L9) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ProjectionDirections.java | final class ProjectionDirections { -->
+- [`ProjectedResponseCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ProjectedResponseCandidatesTest.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ProjectedResponseCandidatesTest.java | class ProjectedResponseCandidatesTest { -->
+- [`ProjectedResponseDiscoveryTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ProjectedResponseDiscoveryTest.java#L14) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ProjectedResponseDiscoveryTest.java | class ProjectedResponseDiscoveryTest { -->
+
 ## Native Wörterbuchformeln portabel weiterverwenden
 
 - **Hypothese.** Konstruktiv typisierte native Terme beseitigen eine Wiederverwendungslücke bei Formelseeds, Archiven und den mathematischen Verbrauchern.
@@ -2246,7 +2258,7 @@ Der [Replay-Vergleich](franel-binomial-powers.md#aufwand-der-zertifikatsprüfung
 - **Gemessene Auswertung.** Bei Breite 1.024 berechnet der bereits bewiesene Operator den vollständigen Zählwert mit acht Zeilen in 49,813 ms und mit neun Zeilen in 175,365 ms. Die direkte modulare Zählung mit Rekonstruktion derselben Ganzzahlen braucht 2.410,826 bzw. 3.935,344 ms. Bei neun Zeilen und Breite 32 gewinnt die direkte Rechnung. Alle Werte sind Mediane der CPU-Zeit einschließlich der jeweiligen Vorbereitung. [Versuchsaufbau und alle acht Fälle](../forschungsnotizen/verschobene-streifen/README.md)
 
 - [`IntegerPartitions.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/combinatorics/IntegerPartitions.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/combinatorics/IntegerPartitions.java | public static BigInteger countIntoOddParts(int total) { -->
-- [`RegelsucheDiscovery.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java#L108) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java | public static BigInteger minimumShiftedStripWidthRecurrenceOrder(int rows) { -->
+- [`RegelsucheDiscovery.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java#L109) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java | public static BigInteger minimumShiftedStripWidthRecurrenceOrder(int rows) { -->
 
 ## Folgen und Formelfamilien mit OEIS und DLMF vergleichen
 
