@@ -1,17 +1,39 @@
 package de.regelsuche.math.algorithms.scientific;
 
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CancellationException;
 
-/** Minimum scaled departure from a reference subject to one affine equality and box bounds. */
+/**
+ * Minimum scaled departure from a reference subject to one affine equality and box bounds.
+ * The scaled reference objective is motivated by Paul et al. (2026),
+ * <a href="https://arxiv.org/abs/2612.12898v1">Inverse-designed acoustic scattering
+ * through time-varying oscillator dynamics</a>, Appendix A, equation (14)
+ * (bibliography key {@code paul2026inverse}). The general box projection, bounded
+ * numerical solver and work contract are Regelsuche's implementation choices.
+ */
 public final class BoundedAffineProjection {
     private BoundedAffineProjection() {}
 
-    /** Minimize sum(((control-reference)/scale)^2), subject to coefficients.control = target. */
+    /** Compatibility input; new callers can use the optimizer-independent {@link Request}. */
     public record Problem(double[] coefficients, double target, double[] reference, double[] scales,
                           MultipleShooting.Bounds bounds) {
         public Problem {
+            var checked = new Request(coefficients, target, reference, scales, bounds.toBoxBounds());
+            coefficients = checked.coefficients();
+            reference = checked.reference();
+            scales = checked.scales();
+        }
+        @Override public double[] coefficients() { return coefficients.clone(); }
+        @Override public double[] reference() { return reference.clone(); }
+        @Override public double[] scales() { return scales.clone(); }
+    }
+
+    /** Minimize sum(((control-reference)/scale)^2), subject to coefficients.control = target. */
+    public record Request(double[] coefficients, double target, double[] reference, double[] scales,
+                          BoxBounds bounds) {
+        public Request {
             coefficients = coefficients.clone();
             reference = reference.clone();
             scales = scales.clone();
@@ -56,9 +78,21 @@ public final class BoundedAffineProjection {
     /** Monotone dual search; no forward model is evaluated and no inverse of a state coordinate is required. */
     public static Result project(Problem problem, Options options) {
         Objects.requireNonNull(problem);
+        return project(new Request(problem.coefficients, problem.target, problem.reference,
+                problem.scales, problem.bounds.toBoxBounds()), options);
+    }
+
+    public static Result project(Request problem, Options options) {
+        return project(problem, options, null);
+    }
+
+    /** Charges each attempted projection evaluation to the caller's existing operation ledger. */
+    public static Result project(Request problem, Options options, CertificateWork work) {
+        Objects.requireNonNull(problem);
         Objects.requireNonNull(options);
         cancelled();
-        var solver = new Solver(problem, options);
+        if (work != null) work.charge(0);
+        var solver = new Solver(problem, options, work);
         try {
             return solver.solve();
         } catch (ArithmeticException numerical) {
@@ -67,8 +101,9 @@ public final class BoundedAffineProjection {
     }
 
     private static final class Solver {
-        private final Problem problem;
+        private final Request problem;
         private final Options options;
+        private final CertificateWork work;
         private final double[] lower;
         private final double[] upper;
         private final double[] direction;
@@ -77,9 +112,10 @@ public final class BoundedAffineProjection {
         private double target;
         private int evaluations;
 
-        Solver(Problem problem, Options options) {
+        Solver(Request problem, Options options, CertificateWork work) {
             this.problem = problem;
             this.options = options;
+            this.work = work;
             lower = problem.bounds.lower();
             upper = problem.bounds.upper();
             int n = problem.coefficients.length;
@@ -89,6 +125,7 @@ public final class BoundedAffineProjection {
         }
 
         Result solve() {
+            if (work != null) work.charge(1);
             evaluations++;
             Control reference = checked(problem.reference);
             if (reference != null) return result(Status.FEASIBLE, reference);
@@ -150,6 +187,7 @@ public final class BoundedAffineProjection {
         }
 
         private Trial trial(double multiplier) {
+            if (work != null) work.charge(1);
             evaluations++;
             double[] values = new double[direction.length];
             double value = 0;

@@ -24,10 +24,11 @@ Der Referenzpunkt muss innerhalb der Box liegen. Der allgemeine Baustein
 unterstützt bis zu 64 Kontrollgrößen und ist unabhängig vom Oszillatormodell.
 
 Die Konstruktion überträgt die inverse affine Bedingung und die skalierte
-Referenzabweichung aus Paul et al., *Inverse-designed acoustic scattering
+Referenzabweichung aus Erica Paul, Wai Chun Wong, Gregory J. Chaplain,
+Jensen Li und Simon A. R. Horsley, *Inverse-designed acoustic scattering
 through time-varying oscillator dynamics*, arXiv:2612.12898v1, eingereicht am
 8. Dezember 2026, insbesondere Gleichungen (9), (10) und (14).
-[Originalveröffentlichung](https://arxiv.org/abs/2612.12898)
+[Originalveröffentlichung, festgelegte Version 1](https://arxiv.org/abs/2612.12898v1)
 und [Volltext](https://arxiv.org/html/2612.12898v1).
 Das hier implementierte Modell hat eine ausdrücklich gelieferte Anregung;
 akustische Rückkopplung, räumliche Übertragungsfunktionen und Verzögerungen
@@ -54,6 +55,22 @@ Die Mathematik liegt vollständig in `regelsuche-math-algorithms`:
 - `DynamicsDiscovery.designOscillator` und `evaluateStateSpace` delegieren
   direkt an diese Kernbausteine. Die bestehende Optimierung `fitStateSpace`
   bleibt verfügbar.
+
+Die [portierbare Plattformkomposition](PLATFORM.md) bindet nun Konstruktion
+und unabhängige Vorwärtsprüfung in `InverseControlDiscovery`. Eine akzeptierte
+Trajektorie benötigt zusätzlich den ausdrücklich vorgegebenen RMS-Grenzwert.
+Der unveränderliche Request enthält Ziel, Ableitungen, eine einzige
+Anregungsquelle, Anfangszustand, Kontrollbox, beide Raster und sämtliche
+Arbeitsgrenzen. Discovery-Domain, registrierter Provider, SDK und CLI verwenden
+diesen gemeinsamen Ablauf. Diese Ergänzung ändert weder das eingefrorene
+Versuchsprotokoll noch dessen historische Ergebnisse.
+
+`MultipleShooting.EvaluationOptions` bietet reine Vorwärtsauswertung ohne
+Finite-Differenzen- oder Konvergenzparameter. Ihr Speichercheck reserviert
+keine unbenutzte Jacobi-Matrix. Die bisherigen Options- und Resultsignaturen
+bleiben verfügbar. Der bevorzugte Projektionsrequest verwendet die neutralen
+`BoxBounds`; der ältere `Problem`-Vertrag mit `MultipleShooting.Bounds` bleibt
+als kompatibler Adapter erhalten.
 
 Die Projektion meldet `FEASIBLE`, `INFEASIBLE`, `RESOURCE_LIMIT` oder
 `NUMERICAL_FAILURE`. Insbesondere wird Unterlauf bei der internen Skalierung

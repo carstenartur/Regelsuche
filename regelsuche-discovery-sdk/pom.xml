@@ -111,6 +111,7 @@
         <outputDirectory>${project.build.directory}/dynamics-strict-classes</outputDirectory>
         <testIncludes>
           <testInclude>**/DynamicsDiscovery.java</testInclude>
+          <testInclude>**/InverseControlDomainProvider.java</testInclude>
           <testInclude>**/RegelsucheDiscovery.java</testInclude>
         </testIncludes>
         <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
@@ -123,6 +124,7 @@
         <testIncludes>
           <testInclude>**/DynamicsDiscoveryTest.java</testInclude>
           <testInclude>**/InverseOscillatorDiscoveryTest.java</testInclude>
+          <testInclude>**/InverseControlPlatformTest.java</testInclude>
         </testIncludes>
         <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
       </configuration>

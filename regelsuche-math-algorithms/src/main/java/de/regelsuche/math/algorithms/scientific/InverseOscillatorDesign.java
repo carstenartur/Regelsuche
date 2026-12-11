@@ -1,5 +1,6 @@
 package de.regelsuche.math.algorithms.scientific;
 
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -8,7 +9,14 @@ import java.util.Optional;
 import java.util.concurrent.CancellationException;
 import java.util.function.DoubleUnaryOperator;
 
-/** Bounded inverse design of x'' + damping(t) x' + stiffness(t) x = forcing(t). */
+/**
+ * Bounded inverse design of x'' + damping(t) x' + stiffness(t) x = forcing(t).
+ * Adapted from Paul, Wong, Chaplain, Li and Horsley (2026),
+ * <a href="https://arxiv.org/abs/2612.12898v1">Inverse-designed acoustic scattering
+ * through time-varying oscillator dynamics</a>, equations (9), (10) and (13)
+ * (bibliography key {@code paul2026inverse}). This supplied-forcing model omits
+ * the paper's acoustic feedback, propagation and delays; forward validation is separate.
+ */
 public final class InverseOscillatorDesign {
     private InverseOscillatorDesign() {}
 
@@ -130,9 +138,15 @@ public final class InverseOscillatorDesign {
                          int samplesSolved, int failedSample, int projectionEvaluations, double maximumResidual) {}
 
     public static Result design(Problem problem, Options options) {
+        return design(problem, options, null);
+    }
+
+    /** Shares cancellation and projection work with the caller's subsequent forward evaluation. */
+    public static Result design(Problem problem, Options options, CertificateWork work) {
         Objects.requireNonNull(problem);
         Objects.requireNonNull(options);
         if (Thread.currentThread().isInterrupted()) throw new CancellationException("inverse design interrupted");
+        if (work != null) work.charge(0);
         if (problem.samples.size() > options.maximumSamples)
             return new Result(Optional.empty(), BoundedAffineProjection.Status.RESOURCE_LIMIT, 0, 0, 0, 0);
         List<Control> controls = new ArrayList<>();
@@ -145,13 +159,13 @@ public final class InverseOscillatorDesign {
             if (remaining <= 0) return new Result(Optional.empty(), BoundedAffineProjection.Status.RESOURCE_LIMIT,
                     controls.size(), i, evaluations, maximumResidual);
             Sample sample = problem.samples.get(i);
-            var equation = new BoundedAffineProjection.Problem(new double[] {sample.velocity, sample.displacement},
+            var equation = new BoundedAffineProjection.Request(new double[] {sample.velocity, sample.displacement},
                     sample.forcing - sample.acceleration,
                     new double[] {problem.reference.damping, problem.reference.stiffness},
-                    new double[] {problem.scales.damping, problem.scales.stiffness}, problem.bounds);
+                    new double[] {problem.scales.damping, problem.scales.stiffness}, problem.bounds.toBoxBounds());
             var projectionOptions = new BoundedAffineProjection.Options(Math.min(remaining, options.projection.maximumEvaluations()),
                     options.projection.absoluteTolerance(), options.projection.relativeTolerance());
-            var result = BoundedAffineProjection.project(equation, projectionOptions);
+            var result = BoundedAffineProjection.project(equation, projectionOptions, work);
             evaluations += result.evaluations();
             if (result.control().isEmpty()) return new Result(Optional.empty(), result.status(), controls.size(),
                     i, evaluations, maximumResidual);
