@@ -78,6 +78,20 @@ public final class ScientificEquationSearch {
                 List.copyOf(providers), Objects.requireNonNull(budget, "budget"));
     }
 
+    /** Adds immutable invocation evidence without changing the existing result or diagnostics record shapes. */
+    public static EquationSearchRun discoverWithEvidence(double[][] measurements, double[] targets,
+            EquationSearchOptions options, List<EquationCandidateProvider> providers, EquationCandidateWorkBudget budget) {
+        return discoverRun(measurements, targets, null, options, null, List.copyOf(providers),
+                Objects.requireNonNull(budget, "budget"));
+    }
+
+    /** The same explicit work/evidence contract with complete-series holdouts. */
+    public static EquationSearchRun discoverWithEvidence(double[][] measurements, double[] targets, long[] seriesIds,
+            EquationSearchOptions options, List<EquationCandidateProvider> providers, EquationCandidateWorkBudget budget) {
+        return discoverRun(measurements, targets, Objects.requireNonNull(seriesIds, "seriesIds"), options, null,
+                List.copyOf(providers), Objects.requireNonNull(budget, "budget"));
+    }
+
     /**
      * Learns a nonnegative angular-frequency law for grouped experiments even when their
      * amplitudes and phases differ. The held-out unit is a distinct setting of all controls.
@@ -118,6 +132,13 @@ public final class ScientificEquationSearch {
     private static EquationSearchResult discoverInternal(double[][] measurements, double[] targets, long[] seriesIds,
             EquationSearchOptions options, EquationModel source, List<EquationCandidateProvider> providers,
             EquationCandidateBudget providerBudget) {
+        return discoverRun(measurements, targets, seriesIds, options, source, providers,
+                providerBudget == null ? null : EquationCandidateWorkBudget.from(providerBudget)).result();
+    }
+
+    private static EquationSearchRun discoverRun(double[][] measurements, double[] targets, long[] seriesIds,
+            EquationSearchOptions options, EquationModel source, List<EquationCandidateProvider> providers,
+            EquationCandidateWorkBudget providerBudget) {
         int features = validateMeasurements(measurements, targets, seriesIds, options);
         validateProviders(features, providers, options, seriesIds != null);
         var diagnostics = new SearchDiagnostics(!providers.isEmpty()
@@ -189,7 +210,7 @@ public final class ScientificEquationSearch {
         // whether another generator runs or seed its numerical parameters.
         extra.stream().filter(model -> !unrestricted.containsKey(model)).forEach(generationEvidence::add);
         var termination = addAdaptiveCandidates(extra, generationEvidence, fitX, fitY, options, control, diagnostics);
-        var formulaCandidates = EquationCandidatePipeline.fit(generationEvidence, fitX, fitY,
+        var formulaCandidates = EquationCandidatePipeline.fitWithWork(generationEvidence, fitX, fitY,
                 options.recursiveSearch(), providers, providerBudget, diagnostics);
         extra.addAll(formulaCandidates.models());
         if (formulaCandidates.termination() != EquationSearchDiagnostics.Termination.COMPLETED) {
@@ -206,12 +227,14 @@ public final class ScientificEquationSearch {
         var evidence = collectEvidence(ranked, forward, observed);
         var extrapolation = structures.contains(EquationSearchOptions.Structure.EXTRAPOLATION_SELECTION)
                 ? ExtrapolationSelection.onTrainingBox(ranked, parsimonious, x, y) : Optional.<RankedEquation>empty();
-        return new EquationSearchResult(features, fitX.length, folds[1].length, folds[2].length,
+        var invocationEvidence = diagnostics.evidence(termination);
+        var result = new EquationSearchResult(features, fitX.length, folds[1].length, folds[2].length,
                 ranked, ModelValidation.propose(ranked, x, y, measurements),
                 parsimonious,
                 ModelValidation.compareCoefficients(ranked, unrestricted, x, y, folds[1], folds[2]),
                 evidence.path(), evidence.alternatives(), simple, evidence.observed(), extrapolation,
-                diagnostics.snapshot(termination));
+                invocationEvidence.diagnostics());
+        return new EquationSearchRun(result, invocationEvidence);
     }
 
     private static void validateProviders(int features, List<EquationCandidateProvider> providers,
@@ -323,7 +346,7 @@ public final class ScientificEquationSearch {
             double[][] x, double[] y, int[][] folds, SearchDiagnostics diagnostics, String name) {
         var stage = diagnostics.stage(name, 0);
         for (var ignored : candidates) stage.proposed();
-        var ranked = ModelValidation.rank(candidates, x, y, folds[1], folds[2]);
+        var ranked = ModelValidation.rank(candidates, x, y, folds[1], folds[2], stage::validationPrediction);
         for (var ignored : ranked) stage.accepted();
         for (int i = ranked.size(); i < candidates.size(); i++) stage.validationRejected();
         stage.finish();

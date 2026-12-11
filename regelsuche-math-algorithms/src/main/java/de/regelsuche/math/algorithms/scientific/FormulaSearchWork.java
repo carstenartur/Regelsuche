@@ -3,18 +3,26 @@ package de.regelsuche.math.algorithms.scientific;
 /** Invocation-local shared accounting and reservations; never exposed to provider callbacks. */
 final class FormulaSearchWork {
     private final EquationCandidateBudget budget;
+    private final long generationLimit;
     private final FormulaSearchWork shared;
     private long evaluations;
     private int candidates;
     private long reservedEvaluations;
+    private long generationEvaluations;
+    private long reservedGenerationEvaluations;
     private int reservedCandidates;
     private boolean exhausted;
 
-    FormulaSearchWork(EquationCandidateBudget budget) { this(budget, null); }
+    FormulaSearchWork(EquationCandidateBudget budget) { this(EquationCandidateWorkBudget.from(budget)); }
 
-    private FormulaSearchWork(EquationCandidateBudget budget, FormulaSearchWork shared) {
+    FormulaSearchWork(EquationCandidateWorkBudget budget) {
+        this(budget.fitting(), null, budget.maxGenerationEvaluations());
+    }
+
+    private FormulaSearchWork(EquationCandidateBudget budget, FormulaSearchWork shared, long generationLimit) {
         this.budget = budget;
         this.shared = shared;
+        this.generationLimit = generationLimit;
     }
 
     /**
@@ -22,27 +30,48 @@ final class FormulaSearchWork {
      * the child enforces its reservation. An unused share stays reserved for this invocation.
      */
     FormulaSearchWork reserve(int candidateShare, long evaluationShare) {
-        if (shared != null || candidates != 0 || evaluations != 0) {
+        return reserve(candidateShare, evaluationShare, 0);
+    }
+
+    FormulaSearchWork reserve(int candidateShare, long evaluationShare, long generationShare) {
+        if (shared != null || candidates != 0 || evaluations != 0 || generationEvaluations != 0) {
             throw new IllegalStateException("reserve all shares before executing work");
         }
         if (candidateShare < 0 || evaluationShare < 0
                 || candidateShare > budget.maxCandidates() - reservedCandidates
-                || evaluationShare > budget.maxEvaluations() - reservedEvaluations) {
+                || evaluationShare > budget.maxEvaluations() - reservedEvaluations || generationShare < 0
+                || generationShare > generationLimit - reservedGenerationEvaluations) {
             throw new IllegalArgumentException("reservation exceeds the global allowance");
         }
         reservedCandidates += candidateShare;
         reservedEvaluations += evaluationShare;
-        return new FormulaSearchWork(budget.allowance(candidateShare, evaluationShare), this);
+        reservedGenerationEvaluations += generationShare;
+        return new FormulaSearchWork(budget.allowance(candidateShare, evaluationShare), this, generationShare);
     }
 
     long evaluations() { return evaluations; }
+    long generationEvaluations() { return generationEvaluations; }
     int candidates() { return candidates; }
     boolean exhausted() { return exhausted || evaluations >= budget.maxEvaluations()
             || shared != null && shared.exhausted(); }
     boolean cancelled() { return Thread.currentThread().isInterrupted(); }
     boolean stopped() { return exhausted() || cancelled() || candidates >= budget.maxCandidates()
             || shared != null && shared.stopped(); }
-    EquationCandidateBudget remaining() { return budget.remaining(candidates, evaluations); }
+    EquationCandidateBudget remaining() {
+        return budget.remaining(candidates, evaluations);
+    }
+
+    long generationRemaining() { return generationLimit - generationEvaluations; }
+    long generationLimit() { return generationLimit; }
+
+    /** Charges returned, cooperatively measured generation work; never adds unlike units to fitting work. */
+    void generated(long units) {
+        if (units < 0 || units > generationLimit - generationEvaluations) {
+            throw new IllegalArgumentException("provider generation exceeds its reservation");
+        }
+        if (shared != null) shared.generated(units);
+        generationEvaluations += units;
+    }
 
     boolean candidate() {
         if (stopped()) return false;

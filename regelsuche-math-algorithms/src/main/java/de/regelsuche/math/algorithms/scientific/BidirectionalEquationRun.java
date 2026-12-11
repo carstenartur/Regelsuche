@@ -39,6 +39,7 @@ final class BidirectionalEquationRun {
     private final Set<Expr> seenCandidates = new HashSet<>();
     private final BidirectionalEquationIndex index = new BidirectionalEquationIndex();
     private final Map<Integer, List<Candidate>> archive = new LinkedHashMap<>();
+    private final Set<String> limitReasons = new HashSet<>();
     private double[][] x;
     private double[] y;
     private long evaluations;
@@ -47,16 +48,22 @@ final class BidirectionalEquationRun {
     private boolean frontierLimited;
     private Status status = Status.DEGENERATE;
 
-    BidirectionalEquationRun(EquationCandidateContext context, Limits limits) {
+    BidirectionalEquationRun(EquationCandidateContext context, Limits limits, long assignedGeneration) {
         this.context = context;
         this.limits = limits;
-        evaluationLimit = Math.min(limits.maxEvaluations(), context.budget().maxEvaluations());
+        evaluationLimit = Math.min(limits.maxEvaluations(), assignedGeneration);
     }
 
     List<ScientificFormula> propose() {
-        if (context.budget().maxCandidates() == 0 || limits.maxProposals() == 0 || evaluationLimit == 0
-                || limits.maxMatches() == 0) { status = Status.DISABLED; return List.of(); }
         if (stopped()) return List.of();
+        if (context.budget().maxCandidates() == 0 || limits.maxProposals() == 0 || evaluationLimit == 0
+                || limits.maxMatches() == 0) {
+            if (context.budget().maxCandidates() == 0) limitReasons.add("CANDIDATES");
+            if (limits.maxProposals() == 0) limitReasons.add("PROPOSALS");
+            if (evaluationLimit == 0) limitReasons.add("GENERATION_EVALUATIONS");
+            if (limits.maxMatches() == 0) limitReasons.add("MATCHES");
+            status = Status.DISABLED; return List.of();
+        }
         if (context.observationCount() < 8) { status = Status.INSUFFICIENT_DATA; return List.of(); }
         sample();
         if (BidirectionalEquationIndex.direction(y) == null) return List.of();
@@ -65,6 +72,7 @@ final class BidirectionalEquationRun {
         var result = archive.values().stream().flatMap(List::stream).sorted(ORDER)
                 .limit(Math.min(limits.maxProposals(), context.budget().maxCandidates()))
                 .map(Candidate::formula).toList();
+        if (archive.values().stream().mapToInt(List::size).sum() > result.size()) limitReasons.add("PROPOSALS");
         if (status != Status.CANCELLED && status != Status.WORK_LIMIT) {
             status = frontierLimited ? Status.WORK_LIMIT : result.isEmpty() ? Status.DEGENERATE : Status.PROPOSED;
         }
@@ -75,6 +83,7 @@ final class BidirectionalEquationRun {
         var rows = context.measurements();
         var targets = context.targets();
         int count = Math.min(rows.length, limits.maxRows());
+        if (count < rows.length) limitReasons.add("ROW_SAMPLE");
         x = new double[count][];
         y = new double[count];
         for (int i = 0; i < count; i++) {
@@ -94,6 +103,7 @@ final class BidirectionalEquationRun {
         // Fitting-only native/archived seeds share the same index with newly enumerated terms.
         context.seeds().stream().sorted(Comparator.comparingInt(ScientificFormula::operationCount))
                 .limit(Math.min(24, limits.maxForward() / 4)).forEach(this::addForward);
+        if (context.seeds().size() > Math.min(24, limits.maxForward() / 4)) limitReasons.add("SEED_FRONTIER");
         for (var operation : UNARY) for (var axis : axes) addForward(operation.apply(axis));
         var arithmetic = new ArrayList<ScientificFormula>();
         for (int j = 0; j < axes.size(); j++) {
@@ -109,14 +119,23 @@ final class BidirectionalEquationRun {
         for (var operation : UNARY) for (var term : first) addForward(operation.apply(term.formula()));
         // Trigonometric/rational factors can be inverted without introducing ambiguous asin/acos branches.
         for (var term : first) {
-            if (factors.size() >= 16) break;
+            if (factors.size() >= 16) { limitReasons.add("FACTOR_FRONTIER"); break; }
             if (!factors.contains(term) && term.formula().operationCount() <= 2) factors.add(term);
         }
         forward.forEach(index::add);
+        if (index.bucketDrops() > 0) {
+            frontierLimited = true;
+            limitReasons.add("INDEX_BUCKET");
+        }
     }
 
     private Term addForward(ScientificFormula formula) {
-        if (forward.size() >= limits.maxForward() || stopped() || !seenForward.add(formula.tree())) return null;
+        if (stopped() || !seenForward.add(formula.tree())) return null;
+        if (forward.size() >= limits.maxForward()) {
+            frontierLimited = true;
+            limitReasons.add("FORWARD_FRONTIER");
+            return null;
+        }
         var values = values(formula);
         if (values == null) return null;
         var direction = BidirectionalEquationIndex.direction(values);
@@ -131,7 +150,8 @@ final class BidirectionalEquationRun {
         backwardTerms++;
         meet(first);
         var layer = List.of(first);
-        for (int depth = 0; depth < limits.backwardDepth() && !stopped() && !layer.isEmpty(); depth++) {
+        int depth = 0;
+        for (; depth < limits.backwardDepth() && !stopped() && !layer.isEmpty(); depth++) {
             var next = new ArrayList<BidirectionalResponsePath>();
             // Unary expansions of every current path precede input-dependent expansions.
             for (var path : layer) for (var step : path.unarySteps()) extend(path, step, next);
@@ -142,8 +162,13 @@ final class BidirectionalEquationRun {
                 }
             }
             layer = List.copyOf(next);
-            if (backwardTerms >= limits.maxBackward()) { frontierLimited = true; break; }
+            if (backwardTerms >= limits.maxBackward()) {
+                frontierLimited = true;
+                limitReasons.add("BACKWARD_FRONTIER");
+                break;
+            }
         }
+        if (depth == limits.backwardDepth() && !layer.isEmpty()) limitReasons.add("BACKWARD_DEPTH");
     }
 
     private void extend(BidirectionalResponsePath parent, Step step, List<BidirectionalResponsePath> next) {
@@ -160,7 +185,9 @@ final class BidirectionalEquationRun {
         if (direction == null) return;
         for (var term : index.matches(direction)) {
             if (stopped()) return;
-            if (matches >= limits.maxMatches()) { status = Status.WORK_LIMIT; return; }
+            if (matches >= limits.maxMatches()) {
+                limitReasons.add("MATCHES"); status = Status.WORK_LIMIT; return;
+            }
             matches++;
             double alignment = Math.abs(CoordinateDictionary.dot(direction, term.direction()));
             if (alignment < 1 - 1e-4) continue;
@@ -184,7 +211,7 @@ final class BidirectionalEquationRun {
         bucket.add(candidate);
         bucket.sort(ORDER);
         // Three different expressions per size preserve diversity before the common refit.
-        if (bucket.size() > 3) bucket.removeLast();
+        if (bucket.size() > 3) { bucket.removeLast(); limitReasons.add("ARCHIVE_PER_SIZE"); }
     }
 
     private double[] values(ScientificFormula formula) {
@@ -215,7 +242,9 @@ final class BidirectionalEquationRun {
 
     private boolean spend(int units) {
         if (stopped()) return false;
-        if (units > evaluationLimit - evaluations) { status = Status.WORK_LIMIT; return false; }
+        if (units > evaluationLimit - evaluations) {
+            limitReasons.add("GENERATION_EVALUATIONS"); status = Status.WORK_LIMIT; return false;
+        }
         evaluations += units;
         return true;
     }
@@ -228,5 +257,30 @@ final class BidirectionalEquationRun {
     Diagnostics diagnostics(int proposals) {
         return new Diagnostics(status, x == null ? 0 : x.length, forward.size(), backwardTerms,
                 matches, evaluations, proposals);
+    }
+
+    EquationGenerationEvidence evidence(int proposals) {
+        var bounds = new LinkedHashMap<String, Long>();
+        bounds.put("maxRows", (long) limits.maxRows());
+        bounds.put("maxForward", (long) limits.maxForward());
+        bounds.put("maxBackward", (long) limits.maxBackward());
+        bounds.put("backwardDepth", (long) limits.backwardDepth());
+        bounds.put("maxMatches", (long) limits.maxMatches());
+        bounds.put("maxProposals", (long) limits.maxProposals());
+        bounds.put("maxEvaluations", limits.maxEvaluations());
+        bounds.put("maxSeeds", (long) Math.min(24, limits.maxForward() / 4));
+        bounds.put("maxFactors", 16L);
+        bounds.put("maxArchivePerSize", 3L);
+        bounds.put("maxIndexBucketTerms", (long) BidirectionalEquationIndex.MAX_BUCKET_TERMS);
+        bounds.put("maxNodes", (long) context.budget().maxNodes());
+        bounds.put("maxDepth", (long) context.budget().maxDepth());
+        bounds.put("maxParameters", (long) context.budget().maxParameters());
+        bounds.put("assignedCandidates", (long) context.budget().maxCandidates());
+        var counts = Map.of("sampledRows", (long) (x == null ? 0 : x.length), "forwardTerms", (long) forward.size(),
+                "backwardTerms", (long) backwardTerms, "matches", (long) matches, "proposals", (long) proposals,
+                "indexBucketDrops", index.bucketDrops());
+        return new EquationGenerationEvidence("bidirectional_equation", "bidirectional-equation/v1",
+                status.name(), EquationCandidateWorkBudget.GENERATION_UNIT, evaluationLimit, evaluations,
+                bounds, counts, limitReasons);
     }
 }

@@ -54,6 +54,11 @@ public record EquationCandidateBudget(int maxCandidates, int maxNodes, int maxDe
                 maxIterations, maxEvaluations, maxPopulation, maxGenerations, seed, mode);
     }
 
+    /** Additive generation allowance; preserves this record's original ten-component shape. */
+    public EquationCandidateWorkBudget withGenerationEvaluations(long evaluations) {
+        return new EquationCandidateWorkBudget(this, evaluations);
+    }
+
     EquationCandidateBudget remaining(int candidates, long evaluations) {
         return allowance(Math.max(0, maxCandidates - candidates), Math.max(0, maxEvaluations - evaluations));
     }

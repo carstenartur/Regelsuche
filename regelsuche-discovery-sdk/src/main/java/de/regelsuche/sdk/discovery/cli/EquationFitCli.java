@@ -1,5 +1,7 @@
 package de.regelsuche.sdk.discovery.cli;
 
+import de.regelsuche.discovery.scientific.EquationProviderConfiguration;
+import de.regelsuche.discovery.scientific.ScientificSearchReport;
 import de.regelsuche.math.algorithms.scientific.EquationModel;
 import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
 import de.regelsuche.math.algorithms.scientific.EquationSearchResult;
@@ -79,22 +81,36 @@ public final class EquationFitCli {
         }
     }
 
-    record Settings(Profile profile, Selection selection) {
+    record Settings(Profile profile, Selection selection, EquationProviderConfiguration providers) {
+        Settings(Profile profile, Selection selection) {
+            this(profile, selection, EquationProviderConfiguration.none());
+        }
+        Settings {
+            if (providers.enabled() && selection.crossValidated()) {
+                throw new IllegalArgumentException("--provider is unsupported with cross-validation selections; use a holdout selection");
+            }
+        }
         static Settings parse(String... args) {
             Profile profile = null;
             Selection selection = null;
+            EquationProviderConfiguration providers = null;
             for (int i = 0; i < args.length; i += 2) {
                 if (i + 1 == args.length) throw new IllegalArgumentException("Missing value for " + args[i]);
                 if (args[i].equals("--profile") && profile == null) {
                     profile = named(Profile.values(), args[i + 1]);
                 } else if (args[i].equals("--selection") && selection == null) {
                     selection = named(Selection.values(), args[i + 1]);
+                } else if (args[i].equals("--provider") && providers == null) {
+                    providers = EquationProviderConfiguration.named(args[i + 1]);
+                } else if (args[i].equals("--provider-config") && providers == null) {
+                    providers = EquationProviderConfiguration.parse(args[i + 1]);
                 } else {
                     throw new IllegalArgumentException("Unknown or duplicate argument " + args[i]);
                 }
             }
             return new Settings(profile == null ? Profile.JOINT : profile,
-                    selection == null ? Selection.PARSIMONIOUS : selection);
+                    selection == null ? Selection.PARSIMONIOUS : selection,
+                    providers == null ? EquationProviderConfiguration.none() : providers);
         }
 
         private static <T extends Enum<T>> T named(T[] values, String name) {
@@ -156,7 +172,9 @@ public final class EquationFitCli {
                         out.println("CV_MSE_" + rule + "\t" + score));
             }
         } else {
-            var result = RegelsucheDiscovery.discoverEquationsWithOptions(x, y, settings.profile().options);
+            var run = RegelsucheDiscovery.discoverConfiguredEquations(x, y, settings.profile().options, settings.providers());
+            var result = run.result();
+            if (diagnostics && settings.providers().enabled()) ScientificSearchReport.print(run.evidence(), out);
             var candidate = settings.selection().choose(result, x, y)
                     .orElseThrow(() -> new IllegalStateException("No validated equation for " + settings.selection()));
             model = candidate.model();

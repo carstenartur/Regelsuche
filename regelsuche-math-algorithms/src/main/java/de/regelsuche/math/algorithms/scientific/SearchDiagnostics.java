@@ -3,12 +3,15 @@ package de.regelsuche.math.algorithms.scientific;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
+import java.util.Optional;
 
 /** Mutable instrumentation belongs to one search invocation and never affects candidate decisions. */
 final class SearchDiagnostics {
     private final boolean enabled;
     private final long started;
     private final List<Recorder> stages = new ArrayList<>();
+    private final List<EquationGenerationEvidence> generations = new ArrayList<>();
+    private Optional<EquationSearchEvidence.Work> optionalWork = Optional.empty();
 
     SearchDiagnostics(boolean enabled) {
         this.enabled = enabled;
@@ -22,8 +25,19 @@ final class SearchDiagnostics {
     }
 
     EquationSearchDiagnostics snapshot(EquationSearchDiagnostics.Termination termination) {
-        return enabled ? new EquationSearchDiagnostics(stages.stream().map(Recorder::snapshot).toList(),
-                termination, Math.max(0, System.nanoTime() - started)) : EquationSearchDiagnostics.empty();
+        return evidence(termination).diagnostics();
+    }
+
+    EquationSearchEvidence evidence(EquationSearchDiagnostics.Termination termination) {
+        return enabled ? new EquationSearchEvidence(stages.stream().map(Recorder::snapshot).toList(),
+                termination, Math.max(0, System.nanoTime() - started), generations, optionalWork, Optional.empty())
+                : EquationSearchEvidence.empty();
+    }
+
+    void generation(EquationGenerationEvidence evidence) { if (enabled) generations.add(evidence); }
+    void optionalWork(EquationCandidateWorkBudget budget, FormulaSearchWork work) {
+        if (enabled) optionalWork = Optional.of(new EquationSearchEvidence.Work(budget,
+                work.candidates(), work.evaluations(), work.generationEvaluations()));
     }
 
     static final class Recorder {
@@ -37,6 +51,7 @@ final class SearchDiagnostics {
         private long refits;
         private long accepted;
         private long evaluations;
+        private long validationPredictions;
         private long elapsed = -1;
 
         private Recorder(String generator, int level, boolean enabled) {
@@ -58,6 +73,7 @@ final class SearchDiagnostics {
         void invalidFormula() { reject(EquationSearchDiagnostics.Rejection.INVALID_FORMULA); }
         void providerFailed() { reject(EquationSearchDiagnostics.Rejection.PROVIDER_FAILURE); }
         void evaluations(long count) { if (enabled) evaluations += count; }
+        void validationPrediction() { if (enabled) validationPredictions++; }
 
         private void reject(EquationSearchDiagnostics.Rejection reason) {
             if (enabled) rejections.merge(reason, 1L, Long::sum);
@@ -67,9 +83,10 @@ final class SearchDiagnostics {
             if (enabled && elapsed < 0) elapsed = Math.max(0, System.nanoTime() - started);
         }
 
-        private EquationSearchDiagnostics.Stage snapshot() {
-            return new EquationSearchDiagnostics.Stage(generator, level, proposed, refits, accepted, rejections,
-                    elapsed < 0 ? Math.max(0, System.nanoTime() - started) : elapsed, evaluations);
+        private EquationSearchEvidence.Stage snapshot() {
+            return new EquationSearchEvidence.Stage(new EquationSearchDiagnostics.Stage(generator, level, proposed,
+                    refits, accepted, rejections, elapsed < 0 ? Math.max(0, System.nanoTime() - started) : elapsed,
+                    evaluations), validationPredictions);
         }
     }
 }

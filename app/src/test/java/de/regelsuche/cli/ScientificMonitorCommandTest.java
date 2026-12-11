@@ -18,6 +18,25 @@ import org.junit.jupiter.api.io.TempDir;
 
 class ScientificMonitorCommandTest {
     @Test
+    void monitorRunsSelectedProviderAndRejectsUnsupportedSelection(@TempDir Path directory) throws Exception {
+        Path training = directory.resolve("provider-train.csv");
+        String calibration = IntStream.range(0, 24).mapToObj(i -> (.5 + i / 24.) + "," + (3.5 + i / 8.))
+                .collect(Collectors.joining("\n"));
+        Files.writeString(training, calibration, StandardCharsets.UTF_8);
+        var messages = new ByteArrayOutputStream();
+        try (var out = new PrintStream(messages, true, StandardCharsets.UTF_8)) {
+            var input = new ByteArrayInputStream("2,8\n".getBytes(StandardCharsets.UTF_8));
+            assertEquals(0, ScientificMonitorCommand.run(new String[]{training.toString(), "--provider", "bidirectional",
+                    "--png", directory.resolve("provider.png").toString()}, input, out), messages.toString(StandardCharsets.UTF_8));
+            assertTrue(messages.toString(StandardCharsets.UTF_8).contains("PROVIDER_GENERATION\tbidirectional_equation"));
+            messages.reset();
+            assertEquals(1, ScientificMonitorCommand.run(new String[]{training.toString(), "--provider", "unknown",
+                    "--png", directory.resolve("bad.png").toString()}, new ByteArrayInputStream(new byte[0]), out));
+            assertTrue(messages.toString(StandardCharsets.UTF_8).contains("Unsupported equation provider"));
+        }
+    }
+
+    @Test
     void longFormulaEndsWithAVisibleEllipsisAndShortFormulaStaysComplete() {
         var image = new java.awt.image.BufferedImage(300, 50, java.awt.image.BufferedImage.TYPE_INT_RGB);
         var g = image.createGraphics();

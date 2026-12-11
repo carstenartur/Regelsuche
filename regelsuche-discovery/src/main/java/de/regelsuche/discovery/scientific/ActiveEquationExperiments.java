@@ -2,6 +2,7 @@ package de.regelsuche.discovery.scientific;
 
 import de.regelsuche.math.algorithms.scientific.DiscriminatingMeasurement;
 import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
+import de.regelsuche.math.algorithms.scientific.EquationSearchEvidence;
 import de.regelsuche.math.algorithms.scientific.EquationSearchResult;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -42,6 +43,10 @@ public final class ActiveEquationExperiments {
                 throw new IllegalArgumentException("invalid search or noise parameters");
             }
         }
+        /** Selects providers through an additive envelope; this record keeps its original six components. */
+        public ConfiguredOptions withProviders(EquationProviderConfiguration configuration) {
+            return new ConfiguredOptions(this, configuration);
+        }
     }
 
     /** Prediction intervals are sealed before the reading. Empty means the design could not distinguish models. */
@@ -52,6 +57,22 @@ public final class ActiveEquationExperiments {
         public Result { rounds = List.copyOf(rounds); }
     }
 
+    public record ConfiguredOptions(Options options, EquationProviderConfiguration providers) {
+        public ConfiguredOptions { Objects.requireNonNull(options); Objects.requireNonNull(providers); }
+    }
+
+    /** The original result and the immutable evidence of every fit in one configured experiment. */
+    public record ConfiguredResult(Result result, List<EquationSearchEvidence> searchHistory) {
+        public ConfiguredResult { Objects.requireNonNull(result); searchHistory = List.copyOf(searchHistory); }
+        public List<Round> rounds() { return result.rounds(); }
+        public long spent() { return result.spent(); }
+        public EquationSearchResult equations() { return result.equations(); }
+    }
+
+    public record ConfiguredConfirmationResult(ConfiguredResult result, OptionalDouble confirmedPrediction) {
+        public ConfiguredConfirmationResult { Objects.requireNonNull(result); Objects.requireNonNull(confirmedPrediction); }
+    }
+
     /**
      * Fit all enabled candidate families anew after every reading. Uniform controls use the same oracle, offers,
      * fitter and budget. When no offered setting separates the current hypotheses, draw uniformly to explore.
@@ -60,6 +81,12 @@ public final class ActiveEquationExperiments {
      */
     public static Result run(double[][] initialInputs, double[] initialTargets, List<Offer> menu, long budget,
                              Options options, ToDoubleFunction<Offer> observe) {
+        return runConfigured(initialInputs, initialTargets, menu, budget,
+                options.withProviders(EquationProviderConfiguration.none()), observe).result();
+    }
+
+    public static ConfiguredResult runConfigured(double[][] initialInputs, double[] initialTargets, List<Offer> menu,
+            long budget, ConfiguredOptions options, ToDoubleFunction<Offer> observe) {
         return acquire(initialInputs, initialTargets, menu, budget, options, observe, OptionalDouble.empty()).result();
     }
 
@@ -73,15 +100,23 @@ public final class ActiveEquationExperiments {
      */
     public static ConfirmationResult runUntilConfirmed(double[][] initialInputs, double[] initialTargets,
             List<Offer> menu, long budget, Options options, ToDoubleFunction<Offer> observe, double tolerance) {
+        var confirmed = runUntilConfirmedConfigured(initialInputs, initialTargets, menu, budget,
+                options.withProviders(EquationProviderConfiguration.none()), observe, tolerance);
+        return new ConfirmationResult(confirmed.result().result(), confirmed.confirmedPrediction());
+    }
+
+    public static ConfiguredConfirmationResult runUntilConfirmedConfigured(double[][] initialInputs, double[] initialTargets,
+            List<Offer> menu, long budget, ConfiguredOptions options, ToDoubleFunction<Offer> observe, double tolerance) {
         if (!Double.isFinite(tolerance) || tolerance < 0) {
             throw new IllegalArgumentException("confirmation tolerance must be finite and nonnegative");
         }
         return acquire(initialInputs, initialTargets, menu, budget, options, observe, OptionalDouble.of(tolerance));
     }
 
-    private static ConfirmationResult acquire(double[][] initialInputs, double[] initialTargets,
-            List<Offer> menu, long budget, Options options, ToDoubleFunction<Offer> observe, OptionalDouble tolerance) {
-        Objects.requireNonNull(options);
+    private static ConfiguredConfirmationResult acquire(double[][] initialInputs, double[] initialTargets,
+            List<Offer> menu, long budget, ConfiguredOptions configured, ToDoubleFunction<Offer> observe, OptionalDouble tolerance) {
+        Objects.requireNonNull(configured);
+        var options = configured.options();
         Objects.requireNonNull(observe);
         if (budget < 0 || initialInputs.length != initialTargets.length) {
             throw new IllegalArgumentException("invalid budget or training row count");
@@ -89,7 +124,8 @@ public final class ActiveEquationExperiments {
         var points = new ArrayList<double[]>(initialInputs.length);
         for (var point : initialInputs) points.add(point.clone());
         var targets = new ArrayList<Double>(Arrays.stream(initialTargets).boxed().toList());
-        var equations = fit(points, targets, options);
+        var session = new ConfiguredEquationSearch.Session(configured.providers());
+        var equations = fit(points, targets, options, session);
         var offers = List.copyOf(menu);
         var remaining = menuIndices(offers, equations.featureCount());
         var noise = new PooledRepeatNoise();
@@ -111,14 +147,14 @@ public final class ActiveEquationExperiments {
             remaining.remove(Integer.valueOf(choice.index()));
             spent += offer.cost;
             if (prediction.isPresent() && Math.abs(observed - prediction.getAsDouble()) <= tolerance.orElseThrow()) {
-                return new ConfirmationResult(new Result(rounds, spent, equations), prediction);
+                return new ConfiguredConfirmationResult(new ConfiguredResult(new Result(rounds, spent, equations), session.history()), prediction);
             }
             points.add(offer.inputs());
             targets.add(observed);
             noise.add(offer.inputs, observed);
-            equations = fit(points, targets, options);
+            equations = fit(points, targets, options, session);
         }
-        return new ConfirmationResult(new Result(rounds, spent, equations), OptionalDouble.empty());
+        return new ConfiguredConfirmationResult(new ConfiguredResult(new Result(rounds, spent, equations), session.history()), OptionalDouble.empty());
     }
 
     private static ArrayList<Integer> menuIndices(List<Offer> offers, int featureCount) {
@@ -161,8 +197,9 @@ public final class ActiveEquationExperiments {
                 options.validationNmse, options.maxCandidates);
     }
 
-    private static EquationSearchResult fit(List<double[]> points, List<Double> targets, Options options) {
-        return ScientificEquationDiscovery.discoverWithOptions(points.toArray(double[][]::new),
-                targets.stream().mapToDouble(Double::doubleValue).toArray(), options.search);
+    private static EquationSearchResult fit(List<double[]> points, List<Double> targets, Options options,
+                                           ConfiguredEquationSearch.Session session) {
+        return session.discover(points.toArray(double[][]::new),
+                targets.stream().mapToDouble(Double::doubleValue).toArray(), options.search).result();
     }
 }

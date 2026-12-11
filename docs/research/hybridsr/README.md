@@ -1,21 +1,30 @@
 # Bounded bidirectional equation candidates
 
 `BidirectionalEquationCandidates` is an optional mathematical-core provider.
-It uses the bidirectional-search idea from [HybridSR, section 3.1](https://arxiv.org/html/2612.12051v1):
+It uses the bidirectional-search idea from [HybridSR, section 3.1](https://arxiv.org/abs/2612.12051v1):
 enumerate expressions from inputs and reversible transformations from observed
 targets, match them up to an affine relation, then reconstruct a candidate for
 the original target. The original paper is by Henrik Voigt, Maurice Wenig,
-Michael Habeck and Joachim Giesen, arXiv:2612.12051v1, 7 December 2026.
+Michael Habeck and Joachim Giesen, *HybridSR: Efficiently Guiding Search-based
+Symbolic Regression*, arXiv:2612.12051v1 (2026). Section 3.2 describes the paper's
+shared archive and fitting; the bounded archive and common-fitter integration
+below are Regelsuche adaptations.
 
 ## Integration
 
 ```java
-var provider = RegelsucheDiscovery.bidirectionalEquationCandidateProvider();
-var result = RegelsucheDiscovery.discoverEquationsWithOptions(
-        measurements, targets, options, List.of(provider),
-        EquationCandidateBudget.standard());
-var preprocessing = provider.diagnostics();
+var configuration = EquationProviderConfiguration.bidirectional();
+var run = RegelsucheDiscovery.discoverConfiguredEquations(
+        measurements, targets, options, configuration);
+var result = run.result();
+var preprocessing = run.evidence().generations();
 ```
+
+See [platform configuration, CLI and evidence](PLATFORM.md) for executable
+commands, canonical settings, active-experiment budgets and portable reports.
+The provider factory and `propose()` remain compatible. Its legacy
+`diagnostics()` accessor is only the latest call's convenience summary;
+retained evidence comes from `generate(context)` or the additive `EquationSearchRun.evidence()` result.
 
 The SDK constructs the core provider and owns no search mathematics. Existing
 native formulas enter through the fitting-only `EquationCandidateContext.seeds`
@@ -40,6 +49,11 @@ rejected. Trigonometric terms occur in the forward grammar and as factors;
 the provider introduces no ambiguous inverse-sine branch.
 
 Several quantizations of standardized output vectors shortlist meetings.
+Each semantic hash bucket retains only the first eight terms. Rejected
+term/bucket insertions are counted as `indexBucketDrops` (one term may be
+rejected from several buckets); `maxIndexBucketTerms=8` is retained in the
+limits. Actual drops report `INDEX_BUCKET` and a final `WORK_LIMIT` status
+(cancellation takes precedence), without changing which proposals are generated or fitted.
 Every hash hit undergoes a complete sampled-vector correlation and affine
 fit. The inverse path then reconstructs the original target expression, whose
 sampled original-scale error is checked before retaining it. Up to three
@@ -54,8 +68,9 @@ million evaluation units. Units count evaluated formula nodes and scalar
 backward transformations. QR, standardization and hashing have separate
 finite size bounds. Preprocessing counters are separate from common-fit
 node evaluations and must not be presented as one elapsed-time budget.
-The caller's evaluation ceiling also caps preprocessing; unused work is not
-spent artificially. Interrupted threads retain their interrupt flag.
+`maxGenerationEvaluations` caps aggregate metered preprocessing independently
+from fitting; `EquationCandidateWorkBudget` carries this extra grant around the unchanged fitting budget.
+Unused work is not spent artificially. Interrupted threads retain their interrupt flag.
 
 The finite frontier can fill before its configured depth is reached. Hash
 shortlisting can miss noisy relations. Fixed forward shapes do not constitute

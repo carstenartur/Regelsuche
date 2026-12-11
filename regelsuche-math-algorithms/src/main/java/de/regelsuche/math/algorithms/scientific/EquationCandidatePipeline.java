@@ -28,15 +28,28 @@ final class EquationCandidatePipeline {
     static Result fit(List<EquationModel> generationEvidence, double[][] fitX, double[] fitY,
                       Optional<EquationCandidateBudget> recursiveBudget, List<EquationCandidateProvider> callbacks,
                       EquationCandidateBudget providerBudget, SearchDiagnostics diagnostics) {
+        return fitWithWork(generationEvidence, fitX, fitY, recursiveBudget, callbacks,
+                providerBudget == null ? null : EquationCandidateWorkBudget.from(providerBudget), diagnostics);
+    }
+
+    static Result fitWithWork(List<EquationModel> generationEvidence, double[][] fitX, double[] fitY,
+                      Optional<EquationCandidateBudget> recursiveBudget, List<EquationCandidateProvider> callbacks,
+                      EquationCandidateWorkBudget providerBudget, SearchDiagnostics diagnostics) {
         if (recursiveBudget.isEmpty() && callbacks.isEmpty()) {
             return new Result(List.of(), EquationSearchDiagnostics.Termination.COMPLETED);
         }
         var providers = providers(callbacks);
-        var budget = providerBudget == null ? recursiveBudget.orElseThrow() : providerBudget;
-        var work = new FormulaSearchWork(budget);
-        if (work.stopped()) return new Result(List.of(), work.termination());
-        return new Run(fitX, fitY, budget, work, diagnostics, seeds(generationEvidence, fitX[0].length, budget))
+        var assignment = providerBudget == null ? EquationCandidateWorkBudget.from(recursiveBudget.orElseThrow()) : providerBudget;
+        var budget = assignment.fitting();
+        var work = new FormulaSearchWork(assignment);
+        if (work.stopped()) {
+            diagnostics.optionalWork(assignment, work);
+            return new Result(List.of(), work.termination());
+        }
+        var result = new Run(fitX, fitY, budget, work, diagnostics, seeds(generationEvidence, fitX[0].length, budget))
                 .fit(providers, recursiveBudget.isPresent());
+        diagnostics.optionalWork(assignment, work);
+        return result;
     }
 
     private static List<ScientificFormula> seeds(List<EquationModel> evidence, int columns, EquationCandidateBudget budget) {
@@ -107,7 +120,9 @@ final class EquationCandidatePipeline {
             for (int i = 0; i < ids.size(); i++) {
                 int candidates = budget.maxCandidates() / ids.size() + (i < budget.maxCandidates() % ids.size() ? 1 : 0);
                 long evaluations = budget.maxEvaluations() / ids.size() + (i < budget.maxEvaluations() % ids.size() ? 1 : 0);
-                reservations.put(ids.get(i), work.reserve(candidates, evaluations));
+                long generation = work.generationLimit() / ids.size()
+                        + (i < work.generationLimit() % ids.size() ? 1 : 0);
+                reservations.put(ids.get(i), work.reserve(candidates, evaluations, generation));
             }
             return reservations;
         }
@@ -126,7 +141,17 @@ final class EquationCandidatePipeline {
             var stage = diagnostics.stage("provider_" + provider.id, 0);
             List<ScientificFormula> proposals;
             try {
-                proposals = Objects.requireNonNull(provider.callback.propose(context(share)), "provider proposals");
+                var generation = Objects.requireNonNull(provider.callback.generate(context(share), share.generationRemaining()), "provider generation");
+                generation.evidence().ifPresent(evidence -> {
+                    if (!provider.id.equals(evidence.provider())
+                            || !EquationCandidateWorkBudget.GENERATION_UNIT.equals(evidence.unit())
+                            || evidence.assignedUnits() > share.generationRemaining()) {
+                        throw new IllegalArgumentException("provider generation identity or assignment differs");
+                    }
+                    share.generated(evidence.consumedUnits());
+                    diagnostics.generation(evidence);
+                });
+                proposals = generation.proposals();
             } catch (RuntimeException ex) {
                 // Caller-owned messages may contain secrets. Only retain a diagnostic category.
                 stage.providerFailed();

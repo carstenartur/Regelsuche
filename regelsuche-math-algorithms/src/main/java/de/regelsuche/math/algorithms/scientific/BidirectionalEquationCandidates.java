@@ -2,12 +2,16 @@ package de.regelsuche.math.algorithms.scientific;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * Optional meet-in-the-middle proposals inspired by HybridSR. A bounded forward grammar
  * and fitting-only archive seeds meet invertible paths starting at the observed response.
  * Every meeting is reconstructed on the original response scale before being proposed to
  * the ordinary common fitter. These numerical proposals are not identity certificates.
+ * Source: Voigt, Wenig, Habeck and Giesen, HybridSR (2026), arXiv:2612.12051v1,
+ * https://arxiv.org/abs/2612.12051v1, sections 3.1–3.2. This bounded provider is an
+ * adaptation of bidirectional search, not a reproduction of the complete HybridSR portfolio.
  */
 public final class BidirectionalEquationCandidates implements EquationCandidateProvider {
     /**
@@ -32,7 +36,7 @@ public final class BidirectionalEquationCandidates implements EquationCandidateP
 
     public enum Status { NOT_RUN, DISABLED, INSUFFICIENT_DATA, DEGENERATE, PROPOSED, WORK_LIMIT, CANCELLED }
 
-    /** Last completed call; contains no fitting observations or external evaluation labels. */
+    /** Legacy last-call summary; use {@link #generate(EquationCandidateContext)} for invocation-bound evidence. */
     public record Diagnostics(Status status, int sampledRows, int forwardTerms, int backwardTerms,
                               int matches, long evaluationUnits, int proposals) {
         public Diagnostics {
@@ -50,12 +54,22 @@ public final class BidirectionalEquationCandidates implements EquationCandidateP
     public BidirectionalEquationCandidates() { this(Limits.standard()); }
     public BidirectionalEquationCandidates(Limits limits) { this.limits = Objects.requireNonNull(limits, "limits"); }
     @Override public String id() { return "bidirectional_equation"; }
+    public Limits limits() { return limits; }
     public Diagnostics diagnostics() { return diagnostics; }
 
     @Override public List<ScientificFormula> propose(EquationCandidateContext context) {
-        var run = new BidirectionalEquationRun(Objects.requireNonNull(context, "context"), limits);
+        return generate(context).proposals();
+    }
+
+    @Override public Generation generate(EquationCandidateContext context) {
+        return generate(context, Objects.requireNonNull(context, "context").budget().maxEvaluations());
+    }
+
+    @Override public Generation generate(EquationCandidateContext context, long assignedGeneration) {
+        new EquationCandidateWorkBudget(Objects.requireNonNull(context, "context").budget(), assignedGeneration);
+        var run = new BidirectionalEquationRun(context, limits, assignedGeneration);
         var result = run.propose();
         diagnostics = run.diagnostics(result.size());
-        return result;
+        return new Generation(result, Optional.of(run.evidence(result.size())));
     }
 }
