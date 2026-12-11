@@ -80,6 +80,7 @@ public final class EGraph {
 
     private final boolean arithmeticAc;
     private final boolean observeNativeWork;
+    private final java.util.function.BiConsumer<String, Long> beforeNativeWork;
     private long observedStructureWork;
     private long observedExtractionWork;
 
@@ -87,6 +88,10 @@ public final class EGraph {
     public static EGraph exactScalarAcV1() { return exactScalarAcV1(false); }
 
     static EGraph exactScalarAcV1(boolean observeWork) { return new EGraph(null, true, observeWork); }
+
+    static EGraph exactScalarAcV1(java.util.function.BiConsumer<String, Long> beforeWork) {
+        return new EGraph(null, true, false, Objects.requireNonNull(beforeWork));
+    }
 
     public EGraph() { this(null); }
 
@@ -98,10 +103,17 @@ public final class EGraph {
     }
 
     private EGraph(EGraphProofCapture proofCapture, boolean arithmeticAc, boolean observeNativeWork) {
+        this(proofCapture, arithmeticAc, observeNativeWork, null);
+    }
+
+    private EGraph(EGraphProofCapture proofCapture, boolean arithmeticAc, boolean observeNativeWork,
+                   java.util.function.BiConsumer<String, Long> beforeNativeWork) {
         this.proofCapture = proofCapture;
         this.arithmeticAc = arithmeticAc;
         this.observeNativeWork = observeNativeWork;
-        this.unionFind = new UnionFind(observeNativeWork);
+        this.beforeNativeWork = beforeNativeWork;
+        this.unionFind = new UnionFind(observeNativeWork,
+            beforeNativeWork == null ? null : units -> beforeNativeWork.accept("representativeForest", units));
     }
 
     long observedStructureWork() { return observedStructureWork; }
@@ -109,6 +121,7 @@ public final class EGraph {
     long observedExtractionWork() { return observedExtractionWork; }
 
     private void chargeStructure(long units) {
+        if (beforeNativeWork != null) beforeNativeWork.accept("graphStructure", units);
         if (observeNativeWork) observedStructureWork += units;
     }
 
@@ -161,6 +174,7 @@ public final class EGraph {
     }
 
     static final class NodeBudgetExceeded extends RuntimeException {
+        private static final long serialVersionUID = 1L;
         NodeBudgetExceeded() { super("e-graph node budget exhausted"); }
     }
 
@@ -560,6 +574,11 @@ public final class EGraph {
 
     private void chargeExtraction(long units) {
         if (proofCapture != null) proofCapture.charge(units);
+        chargeNativeExtraction(units);
+    }
+
+    private void chargeNativeExtraction(long units) {
+        if (beforeNativeWork != null) beforeNativeWork.accept("extraction", units);
         if (observeNativeWork) observedExtractionWork += units;
     }
 
@@ -634,7 +653,7 @@ public final class EGraph {
     }
 
     private Expr nodeToExpr(ENode node, Map<EClassId, ENode> bestNode) {
-        if (observeNativeWork) observedExtractionWork += 1L + node.children().size();
+        chargeNativeExtraction(1L + node.children().size());
         String symbol = node.symbol();
         if (symbol.startsWith("num:")) {
             return new NumberExpr(de.regelsuche.scalar.ExactRational.fromCanonicalText(symbol.substring(4)));
@@ -706,9 +725,7 @@ public final class EGraph {
             throw new IllegalStateException("Unknown merge classes: " + survivor + " / " + merged);
         }
         if (survivorClass != mergedClass) {
-            if (observeNativeWork) {
-                observedStructureWork += 1L + mergedClass.nodes().size() + mergedClass.parents().size();
-            }
+            chargeStructure(1L + mergedClass.nodes().size() + mergedClass.parents().size());
             survivorClass.absorb(mergedClass);
         }
         classes.put(merged, survivorClass);

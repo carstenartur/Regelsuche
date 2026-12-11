@@ -124,6 +124,42 @@ non-green. The ordinary affected-module `verify` lifecycle retains its two
 original CI decision replays. This is a bounded step toward Maven ownership;
 it does not establish that `mvn verify` has replaced all CI decision paths.
 
+## AI knowledge artifact verification (issue #749)
+
+The required structural and semantic artifact check now runs
+`AiKnowledgeArtifactsMain` on Java 25. Its compatibility task delegates to
+the same Java/JUnit controls executed by Maven. Twelve required files,
+strict JSON field uniqueness, evidence, schema-v3 measurements and actual
+capability/context-pack membership retain their existing checks. The native
+extractor, its lifecycle, context budget and method-hotspot gate remain in
+place.
+
+The frozen fixture records 97 outcomes from the unchanged historical Python
+verifier. Java preserves 95 decisions and their normalized diagnostics,
+including its exact non-finite number tokens at top level and inside objects.
+Two explicit corrections reject `null` in `evidence.json` and
+`complexity.json`: those values previously bypassed the respective required
+checks. Eleven representative artifact cases run through the real Java CLI
+with no executable discoverable through `PATH`; Maven does not invoke Python
+to generate its expected results. Changed main and test sources compile with
+`-Xlint:all -Werror`.
+
+After a real native extraction, Maven can verify the retained files without
+running or replacing their producer:
+
+```text
+mvn --batch-mode --no-transfer-progress -pl regelsuche-quality \
+  -Pverify-ai-knowledge-artifacts \
+  -Dregelsuche.aiKnowledge.artifactRoot=/absolute/path/to/ai-knowledge verify
+```
+
+This is a read-only replay against the checkout's coverage contract, not a
+new measurement or an accepted complexity baseline. It retires the two
+required Python artifact-verification entry points; the remaining
+Gradle-owned producer and other host tools still keep #749 open.
+The [recorded qualification](maven/ai-knowledge-java/README.md) retains the
+source hashes, original test output and native decision reports.
+
 ## Split CI coverage decision (issue #749)
 
 The required `verification` job uses the `verify-cross-authority-coverage`

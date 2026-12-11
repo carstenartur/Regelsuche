@@ -52,7 +52,8 @@ class AutonomousDiscoveryWalkthroughContainerTest {
 
         ImageFromDockerfile walkthroughImage = new ImageFromDockerfile()
             .withFileFromPath(".", buildContext)
-            .withDockerfilePath("Dockerfile.walkthrough")
+            .withBuildImageCmdModifier(command ->
+                command.withDockerfilePath("Dockerfile.walkthrough"))
             .withTarget("walkthrough")
             .withBuildArg("REGELSUCHE_REPOSITORY_REVISION", REVISION);
 
@@ -73,7 +74,7 @@ class AutonomousDiscoveryWalkthroughContainerTest {
 
             assertTreesEqual(localOutput, containerOutput);
             Path committedFigures = PROJECT_ROOT.resolve(
-                "docs/generated/autonomous-discovery-walkthrough-shared-core-v3");
+                "docs/generated/autonomous-discovery-walkthrough-exact-state-v4");
             assertTrue(Files.isDirectory(committedFigures), committedFigures.toString());
             assertTreesEqual(localOutput.resolve("figures"), committedFigures);
         } finally {

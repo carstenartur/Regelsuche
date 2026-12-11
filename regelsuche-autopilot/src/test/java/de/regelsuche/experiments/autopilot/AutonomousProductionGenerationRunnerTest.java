@@ -5,9 +5,15 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import de.regelsuche.canonical.ExpressionCanonicalizer;
 import de.regelsuche.example.SeedExpression;
 import de.regelsuche.experiments.autopilot.AutonomousResearchBriefV2.ResourceKind;
+import de.regelsuche.scoring.ExpressionScorer;
+import de.regelsuche.search.strategy.BestFirstSearchStrategy;
 import de.regelsuche.search.strategy.BestFirstSearchStrategy.GoalStatus;
+import de.regelsuche.search.strategy.BestFirstSearchStrategy.IdentityPolicy;
+import de.regelsuche.search.strategy.SearchProblem;
+import de.regelsuche.transform.AstRewriteTransformationEngine;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -112,6 +118,34 @@ class AutonomousProductionGenerationRunnerTest {
         assertEquals(
             sequential.observationBranches(),
             parallel.observationBranches());
+    }
+
+    @Test
+    void registeredReplayAndLiveGenerationUseTheirDeclaredSearchIdentities() {
+        var brief = PinnedAutonomousProductionCampaign.brief();
+        var seeds = PinnedAutonomousProductionCampaign.seeds();
+        var historical = runner.runPinned(1);
+        var live = runner.run(brief, seeds, 1);
+        assertEquals(historical.contentHash(), runner.runHistorical(brief, seeds, 1).contentHash());
+        assertSearchIdentity(historical, IdentityPolicy.APPLICATION_HISTORY_V1);
+        assertSearchIdentity(live, IdentityPolicy.EXACT_STATE_V1);
+    }
+
+    private static void assertSearchIdentity(AutonomousProductionGenerationRunner.GenerationRun run,
+            IdentityPolicy identity) {
+        for (var observation : run.observations()) {
+            var problem = new SearchProblem(
+                observation.seed().expression(),
+                new AstRewriteTransformationEngine(),
+                new ExpressionScorer(),
+                new ExpressionCanonicalizer(),
+                PinnedAutonomousProductionCampaign.searchHeuristic());
+            var expected = new BestFirstSearchStrategy(identity).searchWithDiagnostics(problem);
+            var actual = observation.searchResult();
+            assertEquals(expected.metrics(), actual.metrics(), observation.seed().id());
+            assertEquals(expected.states().stream().map(state -> state.expression()).toList(),
+                actual.states().stream().map(state -> state.expression()).toList(), observation.seed().id());
+        }
     }
 
     @Test

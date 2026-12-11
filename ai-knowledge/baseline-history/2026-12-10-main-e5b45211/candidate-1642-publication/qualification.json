@@ -1,0 +1,1623 @@
+{
+  "schema": "regelsuche.search-identity-publication-qualification/v1",
+  "pull_request": 1642,
+  "parent": "d41d53f75c3db72df3e5ae262030286a55387f33",
+  "qualified_source_before_receipt_and_reports": {
+    "tree": "1f8c2e0c6a3a8f90e8e694f6274427f89b8e94a1",
+    "complete_git_archive_sha256": "4b71265fae7153af3c635c54bd3a4a328240d6326b3893be184bbdcfde4a16f4",
+    "archive_bytes": 289146880,
+    "files": 8761,
+    "strategy_anchors": 614,
+    "source_sha256": {
+      "regelsuche-benchmarks/pom.xml": "8141b7fef4acbda8051b66af5ead375b5ca9bf40517422daf0bbee5a7eb7f948",
+      "regelsuche-benchmarks/src/main/java/de/regelsuche/benchmarks/ComparativeBenchmarkMain.java": "39a09a6fcc7276245aa958db0dbc7ec0a0e00789eda03f588cb8cdf526bba2c1",
+      "regelsuche-benchmarks/src/main/java/de/regelsuche/benchmarks/ComparativeBenchmarkRunner.java": "388d378101d40321765a904cb92bdc6c9b92d64bf7bfa77ae52182b2ce01a6ab",
+      "regelsuche-benchmarks/src/main/java/de/regelsuche/benchmarks/SharedFragmentRewriteBenchmark.java": "fab5417537c267fe6134e2821cdeaf1ae4befc3483dd4d5724f5f0f946143542",
+      "regelsuche-search/pom.xml": "dc154d4b10d77ad473d570986a4c5743a3ed2ea7084fdae4ef5252335311d98e",
+      "regelsuche-search/src/main/java/de/regelsuche/search/strategy/AStarSearchStrategy.java": "cbba3584778fea96c4a4f3f54d480a1e9d434046c3bf538ec9a7d0ef0c731f04",
+      "regelsuche-search/src/test/java/de/regelsuche/search/strategy/BestFirstSyntaxContinuationTest.java": "8dd5d86a6ed7e5e82cdb42af2ce4d103c8e6edfc23da04c6796a532bdcae1e55",
+      "regelsuche-benchmarks/src/test/java/de/regelsuche/benchmarks/ComparativeHistoricalPublicationTest.java": "cd2211a57860368a2e1d38caf060b9b03e9892ec14790ff03c09bb0e0cd2e6d8",
+      "regelsuche-benchmarks/src/test/java/de/regelsuche/benchmarks/SharedFragmentHistoricalPublicationTest.java": "c5d5810a68f803b24ae52b9681d0d31d8b7b4f8e075be17f874941a39d39c158"
+    }
+  },
+  "hosted_original_failure": {
+    "head": "84ce7da8bd6143def630242759eb8a4458be7030",
+    "run": 48684050896,
+    "job": 149648151190,
+    "log_sha256": "98eebc786c165cf422ee7adcbc1aba92e3d0e3b79c2cc10266d022c99054c38a"
+  },
+  "original_local_gate_rejection": {
+    "command": {
+      "command": [
+        "/workspace/scratch/743c18c2db2f/math-reach.4xbJwv/jdk25/bin/java",
+        "-Xmx512m",
+        "-cp",
+        "/workspace/scratch/6ae3b35d1a88/qualification-r1642-comparative/original-probe-classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-benchmarks/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/app/target/test-classes:/home/agent/primzahlen-prs-20261210/work-search-identity/app/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-discovery-sdk/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-plugin-api/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-extension-api/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-extension-runtime/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-core/target/classes:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/com/fasterxml/jackson/core/jackson-annotations/2.23/jackson-annotations-2.23.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/com/fasterxml/jackson/core/jackson-databind/2.23.0/jackson-databind-2.23.0.jar:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-egraph/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-search/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-validation/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-math-algorithms/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-measurement-core/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-optimization-sdk/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-persistence/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-persistence-hibernate/target/classes:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/hibernate/orm/hibernate-core/7.4.17.Final/hibernate-core-7.4.17.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/jakarta/transaction/jakarta.transaction-api/2.0.1/jakarta.transaction-api-2.0.1.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/jboss/logging/jboss-logging/3.6.1.Final/jboss-logging-3.6.1.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/hibernate/models/hibernate-models/1.1.2/hibernate-models-1.1.2.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/net/bytebuddy/byte-buddy/1.18.14/byte-buddy-1.18.14.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/jakarta/xml/bind/jakarta.xml.bind-api/4.0.4/jakarta.xml.bind-api-4.0.4.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/jakarta/activation/jakarta.activation-api/2.1.4/jakarta.activation-api-2.1.4.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/glassfish/jaxb/jaxb-runtime/4.0.7/jaxb-runtime-4.0.7.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/glassfish/jaxb/jaxb-core/4.0.7/jaxb-core-4.0.7.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/eclipse/angus/angus-activation/2.0.3/angus-activation-2.0.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/glassfish/jaxb/txw2/4.0.7/txw2-4.0.7.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/com/sun/istack/istack-commons-runtime/4.1.2/istack-commons-runtime-4.1.2.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/jakarta/inject/jakarta.inject-api/2.0.1/jakarta.inject-api-2.0.1.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/antlr/antlr4-runtime/4.13.2/antlr4-runtime-4.13.2.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/hibernate/search/hibernate-search-mapper-orm/8.4.1.Final/hibernate-search-mapper-orm-8.4.1.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/hibernate/search/hibernate-search-engine/8.4.1.Final/hibernate-search-engine-8.4.1.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/hibernate/search/hibernate-search-mapper-pojo-base/8.4.1.Final/hibernate-search-mapper-pojo-base-8.4.1.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/hibernate/search/hibernate-search-util-common/8.4.1.Final/hibernate-search-util-common-8.4.1.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/io/smallrye/jandex/3.3.2/jandex-3.3.2.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/hibernate/search/hibernate-search-backend-lucene/8.4.1.Final/hibernate-search-backend-lucene-8.4.1.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/apache/lucene/lucene-core/9.12.3/lucene-core-9.12.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/apache/lucene/lucene-analysis-common/9.12.3/lucene-analysis-common-9.12.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/apache/lucene/lucene-queryparser/9.12.3/lucene-queryparser-9.12.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/apache/lucene/lucene-queries/9.12.3/lucene-queries-9.12.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/apache/lucene/lucene-sandbox/9.12.3/lucene-sandbox-9.12.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/apache/lucene/lucene-facet/9.12.3/lucene-facet-9.12.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/apache/lucene/lucene-join/9.12.3/lucene-join-9.12.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/com/carrotsearch/hppc/0.10.0/hppc-0.10.0.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/apache/lucene/lucene-highlighter/9.12.3/lucene-highlighter-9.12.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/apache/lucene/lucene-memory/9.12.3/lucene-memory-9.12.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/hibernate/validator/hibernate-validator/9.2.0.Final/hibernate-validator-9.2.0.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/jakarta/validation/jakarta.validation-api/3.1.1/jakarta.validation-api-3.1.1.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/com/fasterxml/classmate/1.8.0/classmate-1.8.0.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/hibernate/accessor/hibernate-accessor/0.1.0/hibernate-accessor-0.1.0.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/glassfish/jakarta.el/5.0.0-M1/jakarta.el-5.0.0-M1.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/jakarta/el/jakarta.el-api/5.0.0/jakarta.el-api-5.0.0.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/eclipse/yasson/yasson/3.0.5/yasson-3.0.5.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/jakarta/json/bind/jakarta.json.bind-api/3.0.1/jakarta.json.bind-api-3.0.1.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/jakarta/json/jakarta.json-api/2.1.3/jakarta.json-api-2.1.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/eclipse/parsson/parsson/1.1.9/parsson-1.1.9.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/postgresql/postgresql/42.7.15/postgresql-42.7.15.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/checkerframework/checker-qual/3.55.1/checker-qual-3.55.1.jar:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-learning/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-solver-ir/target/classes:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/com/fasterxml/jackson/datatype/jackson-datatype-jsr310/2.23.0/jackson-datatype-jsr310-2.23.0.jar:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-experiments/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-cli/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-discovery/target/classes:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/neo4j/driver/neo4j-java-driver/6.4.0/neo4j-java-driver-6.4.0.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/neo4j/bolt/neo4j-bolt-connection/12.2.2/neo4j-bolt-connection-12.2.2.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/neo4j/bolt/neo4j-bolt-connection-codec/12.2.2/neo4j-bolt-connection-codec-12.2.2.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/neo4j/bolt/neo4j-bolt-connection-netty/12.2.2/neo4j-bolt-connection-netty-12.2.2.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/io/netty/netty-handler/4.2.21.Final/netty-handler-4.2.21.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/io/netty/netty-common/4.2.21.Final/netty-common-4.2.21.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/io/netty/netty-resolver/4.2.21.Final/netty-resolver-4.2.21.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/io/netty/netty-buffer/4.2.21.Final/netty-buffer-4.2.21.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/io/netty/netty-transport/4.2.21.Final/netty-transport-4.2.21.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/io/netty/netty-transport-native-unix-common/4.2.21.Final/netty-transport-native-unix-common-4.2.21.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/io/netty/netty-codec-base/4.2.21.Final/netty-codec-base-4.2.21.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/io/netty/netty-tcnative-classes/2.0.85.Final/netty-tcnative-classes-2.0.85.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/neo4j/bolt/neo4j-bolt-connection-pooled/12.2.2/neo4j-bolt-connection-pooled-12.2.2.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/neo4j/bolt/neo4j-bolt-connection-routed/12.2.2/neo4j-bolt-connection-routed-12.2.2.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/reactivestreams/reactive-streams/1.0.4/reactive-streams-1.0.4.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/io/projectreactor/reactor-core/3.7.19/reactor-core-3.7.19.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/jakarta/persistence/jakarta.persistence-api/3.2.0/jakarta.persistence-api-3.2.0.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/graalvm/polyglot/polyglot/25.6.5.1/polyglot-25.6.5.1.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/graalvm/sdk/collections/25.6.5.1/collections-25.6.5.1.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/graalvm/sdk/nativeimage/25.6.5.1/nativeimage-25.6.5.1.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/graalvm/sdk/word/25.6.5.1/word-25.6.5.1.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/com/fasterxml/jackson/dataformat/jackson-dataformat-yaml/2.23.0/jackson-dataformat-yaml-2.23.0.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/yaml/snakeyaml/2.5/snakeyaml-2.5.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/com/fasterxml/jackson/core/jackson-core/2.23.0/jackson-core-2.23.0.jar:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-solver-portfolio/target/classes:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/junit/jupiter/junit-jupiter/6.1.3/junit-jupiter-6.1.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/junit/jupiter/junit-jupiter-api/6.1.3/junit-jupiter-api-6.1.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/junit/platform/junit-platform-commons/6.1.3/junit-platform-commons-6.1.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/junit/jupiter/junit-jupiter-params/6.1.3/junit-jupiter-params-6.1.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/junit/jupiter/junit-jupiter-engine/6.1.3/junit-jupiter-engine-6.1.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/junit/platform/junit-platform-engine/6.1.3/junit-platform-engine-6.1.3.jar:",
+        "de.regelsuche.benchmarks.OriginalComparativeProbe",
+        "/home/agent/primzahlen-prs-20261210/work-search-identity",
+        "/workspace/scratch/6ae3b35d1a88/qualification-r1642-comparative/original-current-report.json"
+      ],
+      "source": "d41d53f75c3db72df3e5ae262030286a55387f33",
+      "sympy_python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "z3": "/workspace/scratch/6ae3b35d1a88/qualification-r1642-comparative/tools/z3-4.8.12/z3_solver-4.8.12.0.data/data/bin/z3"
+    },
+    "exit": 1,
+    "report_sha256": "b274163d28525fbf9e1070ac6db9f318387a778c724e8434d820049783b46b34",
+    "comparison": {
+      "changed_rows": 4,
+      "configuration_equality": true,
+      "changes": [
+        {
+          "row": 52,
+          "before": {
+            "configurationHash": "sha256:ed1b4f66d0bfa4d6c42a63e448b71ed5333f72a59dd9d06398dd266418c0665a",
+            "caseHash": "sha256:3b2d7ec1bef3d4f143592818f7cf0b26d36728829eae9da5322c988bc6a401b8",
+            "track": "SIMPLIFICATION_COMPETITION",
+            "disposition": "EXECUTED",
+            "observedVerdict": "TARGET_REACHED",
+            "correct": true,
+            "resources": {
+              "configuredWork": 1,
+              "executedWork": 1,
+              "skippedWork": 0,
+              "remainingWork": 0,
+              "exploredStates": 15,
+              "generatedSuccessors": 16,
+              "pathLength": 3,
+              "consumedCostUnits": 12,
+              "mandatoryEvaluations": 1,
+              "completedMandatoryEvaluations": 1
+            },
+            "evidence": {
+              "validationStatus": "REFERENCE_FORM_REACHED",
+              "counterexampleStatus": "NOT_REQUESTED",
+              "proofStatus": "NOT_REQUESTED",
+              "certificateHash": "",
+              "unsupportedReasons": []
+            },
+            "trackMetrics": {
+              "appliedRewriteSteps": 3,
+              "declaredAssumptions": 0,
+              "engineInvocations": 12,
+              "producedExpression": 1,
+              "referenceFormReached": 1,
+              "undischargedAssumptions": 0
+            },
+            "lineageHashes": [
+              "sha256:3aa255f285b7eb99cb5c503cf3bac3df414515a997209d44c60d16d6372440b8"
+            ],
+            "contentHash": "sha256:61f5819fed67e266dcff6fb245a367fd8e94a794189ad5c2e20a389b0375db05"
+          },
+          "after": {
+            "configurationHash": "sha256:ed1b4f66d0bfa4d6c42a63e448b71ed5333f72a59dd9d06398dd266418c0665a",
+            "caseHash": "sha256:3b2d7ec1bef3d4f143592818f7cf0b26d36728829eae9da5322c988bc6a401b8",
+            "track": "SIMPLIFICATION_COMPETITION",
+            "disposition": "EXECUTED",
+            "observedVerdict": "TARGET_REACHED",
+            "correct": true,
+            "resources": {
+              "configuredWork": 1,
+              "executedWork": 1,
+              "skippedWork": 0,
+              "remainingWork": 0,
+              "exploredStates": 17,
+              "generatedSuccessors": 16,
+              "pathLength": 3,
+              "consumedCostUnits": 14,
+              "mandatoryEvaluations": 1,
+              "completedMandatoryEvaluations": 1
+            },
+            "evidence": {
+              "validationStatus": "REFERENCE_FORM_REACHED",
+              "counterexampleStatus": "NOT_REQUESTED",
+              "proofStatus": "NOT_REQUESTED",
+              "certificateHash": "",
+              "unsupportedReasons": []
+            },
+            "trackMetrics": {
+              "appliedRewriteSteps": 3,
+              "declaredAssumptions": 0,
+              "engineInvocations": 14,
+              "producedExpression": 1,
+              "referenceFormReached": 1,
+              "undischargedAssumptions": 0
+            },
+            "lineageHashes": [
+              "sha256:69c14526cadb1ad78530a9199b4c45115ca7df9d437644beee1841aaaf45ab8d"
+            ],
+            "contentHash": "sha256:0b89ca3d2993b9afe23de64857e80090416378ae33e7c94eb88d7dbfe850a8e1"
+          }
+        },
+        {
+          "row": 53,
+          "before": {
+            "configurationHash": "sha256:ed1b4f66d0bfa4d6c42a63e448b71ed5333f72a59dd9d06398dd266418c0665a",
+            "caseHash": "sha256:50b9904008a61c38f7505f5f370b73ac06dd5cb22a89bf445d7bb19d5200d0b7",
+            "track": "SIMPLIFICATION_COMPETITION",
+            "disposition": "EXECUTED",
+            "observedVerdict": "TARGET_REACHED",
+            "correct": true,
+            "resources": {
+              "configuredWork": 1,
+              "executedWork": 1,
+              "skippedWork": 0,
+              "remainingWork": 0,
+              "exploredStates": 64,
+              "generatedSuccessors": 87,
+              "pathLength": 1,
+              "consumedCostUnits": 39,
+              "mandatoryEvaluations": 1,
+              "completedMandatoryEvaluations": 1
+            },
+            "evidence": {
+              "validationStatus": "REFERENCE_FORM_REACHED",
+              "counterexampleStatus": "NOT_REQUESTED",
+              "proofStatus": "NOT_REQUESTED",
+              "certificateHash": "",
+              "unsupportedReasons": []
+            },
+            "trackMetrics": {
+              "appliedRewriteSteps": 1,
+              "declaredAssumptions": 0,
+              "engineInvocations": 39,
+              "producedExpression": 1,
+              "referenceFormReached": 1,
+              "undischargedAssumptions": 0
+            },
+            "lineageHashes": [
+              "sha256:f0d4aa263a15a916b6b84bde4775f5749c85a3ac182cb6d7f2b604e8d623d763"
+            ],
+            "contentHash": "sha256:0d740187c6e910687e1d9ce61e70c8b2773e174f63da568513c8905282150431"
+          },
+          "after": {
+            "configurationHash": "sha256:ed1b4f66d0bfa4d6c42a63e448b71ed5333f72a59dd9d06398dd266418c0665a",
+            "caseHash": "sha256:50b9904008a61c38f7505f5f370b73ac06dd5cb22a89bf445d7bb19d5200d0b7",
+            "track": "SIMPLIFICATION_COMPETITION",
+            "disposition": "EXECUTED",
+            "observedVerdict": "TARGET_REACHED",
+            "correct": true,
+            "resources": {
+              "configuredWork": 1,
+              "executedWork": 1,
+              "skippedWork": 0,
+              "remainingWork": 0,
+              "exploredStates": 80,
+              "generatedSuccessors": 91,
+              "pathLength": 1,
+              "consumedCostUnits": 42,
+              "mandatoryEvaluations": 1,
+              "completedMandatoryEvaluations": 1
+            },
+            "evidence": {
+              "validationStatus": "REFERENCE_FORM_REACHED",
+              "counterexampleStatus": "NOT_REQUESTED",
+              "proofStatus": "NOT_REQUESTED",
+              "certificateHash": "",
+              "unsupportedReasons": []
+            },
+            "trackMetrics": {
+              "appliedRewriteSteps": 1,
+              "declaredAssumptions": 0,
+              "engineInvocations": 42,
+              "producedExpression": 1,
+              "referenceFormReached": 1,
+              "undischargedAssumptions": 0
+            },
+            "lineageHashes": [
+              "sha256:c422fbda1e8b51ce43c88bb06255e28999a6cf03d51f7c3579c802a9b58cb475"
+            ],
+            "contentHash": "sha256:d361fb5c9023ddddb442c705691668b4c9e4c07b9554c0bff6ef4119eb5f5df2"
+          }
+        },
+        {
+          "row": 54,
+          "before": {
+            "configurationHash": "sha256:ed1b4f66d0bfa4d6c42a63e448b71ed5333f72a59dd9d06398dd266418c0665a",
+            "caseHash": "sha256:585a54f5e2ea42c288b124cfbc0d82cf9c65e0bf995e4ae7c3bd014dfdb9d90f",
+            "track": "SIMPLIFICATION_COMPETITION",
+            "disposition": "EXECUTED",
+            "observedVerdict": "TARGET_REACHED",
+            "correct": true,
+            "resources": {
+              "configuredWork": 1,
+              "executedWork": 1,
+              "skippedWork": 0,
+              "remainingWork": 0,
+              "exploredStates": 80,
+              "generatedSuccessors": 158,
+              "pathLength": 3,
+              "consumedCostUnits": 43,
+              "mandatoryEvaluations": 1,
+              "completedMandatoryEvaluations": 1
+            },
+            "evidence": {
+              "validationStatus": "REFERENCE_FORM_REACHED",
+              "counterexampleStatus": "NOT_REQUESTED",
+              "proofStatus": "NOT_REQUESTED",
+              "certificateHash": "",
+              "unsupportedReasons": []
+            },
+            "trackMetrics": {
+              "appliedRewriteSteps": 3,
+              "declaredAssumptions": 1,
+              "engineInvocations": 43,
+              "producedExpression": 1,
+              "referenceFormReached": 1,
+              "undischargedAssumptions": 0
+            },
+            "lineageHashes": [
+              "sha256:c205fd06e9ec0025e814a94fd71c65fb41125761d833f6215a16dbd799d5d176"
+            ],
+            "contentHash": "sha256:d77d61cb40be5d7c90bfa07ee5d38ef951d29812cca7f1c9d0937294187141b3"
+          },
+          "after": {
+            "configurationHash": "sha256:ed1b4f66d0bfa4d6c42a63e448b71ed5333f72a59dd9d06398dd266418c0665a",
+            "caseHash": "sha256:585a54f5e2ea42c288b124cfbc0d82cf9c65e0bf995e4ae7c3bd014dfdb9d90f",
+            "track": "SIMPLIFICATION_COMPETITION",
+            "disposition": "EXECUTED",
+            "observedVerdict": "TARGET_REACHED",
+            "correct": true,
+            "resources": {
+              "configuredWork": 1,
+              "executedWork": 1,
+              "skippedWork": 0,
+              "remainingWork": 0,
+              "exploredStates": 80,
+              "generatedSuccessors": 158,
+              "pathLength": 3,
+              "consumedCostUnits": 36,
+              "mandatoryEvaluations": 1,
+              "completedMandatoryEvaluations": 1
+            },
+            "evidence": {
+              "validationStatus": "REFERENCE_FORM_REACHED",
+              "counterexampleStatus": "NOT_REQUESTED",
+              "proofStatus": "NOT_REQUESTED",
+              "certificateHash": "",
+              "unsupportedReasons": []
+            },
+            "trackMetrics": {
+              "appliedRewriteSteps": 3,
+              "declaredAssumptions": 1,
+              "engineInvocations": 36,
+              "producedExpression": 1,
+              "referenceFormReached": 1,
+              "undischargedAssumptions": 0
+            },
+            "lineageHashes": [
+              "sha256:d5bae6dc0b331c81652f9cd97d16016a141940b53ca0602a7c0142d35a7569d1"
+            ],
+            "contentHash": "sha256:58c532719fd5d51274b178f6bc7bcd9be4b2574387b72a94a87aa4b8648f3a06"
+          }
+        },
+        {
+          "row": 57,
+          "before": {
+            "configurationHash": "sha256:ed1b4f66d0bfa4d6c42a63e448b71ed5333f72a59dd9d06398dd266418c0665a",
+            "caseHash": "sha256:e7fe553a36c6e7fc4db9b0f79dff9f2a36213c6e16a608addd1e7187548f2104",
+            "track": "SIMPLIFICATION_COMPETITION",
+            "disposition": "EXECUTED",
+            "observedVerdict": "TARGET_REACHED",
+            "correct": true,
+            "resources": {
+              "configuredWork": 1,
+              "executedWork": 1,
+              "skippedWork": 0,
+              "remainingWork": 0,
+              "exploredStates": 80,
+              "generatedSuccessors": 213,
+              "pathLength": 1,
+              "consumedCostUnits": 52,
+              "mandatoryEvaluations": 1,
+              "completedMandatoryEvaluations": 1
+            },
+            "evidence": {
+              "validationStatus": "REFERENCE_FORM_REACHED",
+              "counterexampleStatus": "NOT_REQUESTED",
+              "proofStatus": "NOT_REQUESTED",
+              "certificateHash": "",
+              "unsupportedReasons": []
+            },
+            "trackMetrics": {
+              "appliedRewriteSteps": 1,
+              "declaredAssumptions": 0,
+              "engineInvocations": 52,
+              "producedExpression": 1,
+              "referenceFormReached": 1,
+              "undischargedAssumptions": 0
+            },
+            "lineageHashes": [
+              "sha256:85ba225aa785e1f4c20010c06511482ba6022c59dfe79790b89b53359e0c7090"
+            ],
+            "contentHash": "sha256:761f816e61734d48b74d0fdc88cc0fbb596489a7d24a71d8c96ec8134b3c562c"
+          },
+          "after": {
+            "configurationHash": "sha256:ed1b4f66d0bfa4d6c42a63e448b71ed5333f72a59dd9d06398dd266418c0665a",
+            "caseHash": "sha256:e7fe553a36c6e7fc4db9b0f79dff9f2a36213c6e16a608addd1e7187548f2104",
+            "track": "SIMPLIFICATION_COMPETITION",
+            "disposition": "EXECUTED",
+            "observedVerdict": "TARGET_REACHED",
+            "correct": true,
+            "resources": {
+              "configuredWork": 1,
+              "executedWork": 1,
+              "skippedWork": 0,
+              "remainingWork": 0,
+              "exploredStates": 80,
+              "generatedSuccessors": 187,
+              "pathLength": 1,
+              "consumedCostUnits": 48,
+              "mandatoryEvaluations": 1,
+              "completedMandatoryEvaluations": 1
+            },
+            "evidence": {
+              "validationStatus": "REFERENCE_FORM_REACHED",
+              "counterexampleStatus": "NOT_REQUESTED",
+              "proofStatus": "NOT_REQUESTED",
+              "certificateHash": "",
+              "unsupportedReasons": []
+            },
+            "trackMetrics": {
+              "appliedRewriteSteps": 1,
+              "declaredAssumptions": 0,
+              "engineInvocations": 48,
+              "producedExpression": 1,
+              "referenceFormReached": 1,
+              "undischargedAssumptions": 0
+            },
+            "lineageHashes": [
+              "sha256:b2cd18b320556e40cc8ff2a52206c2d34e89b64456072da7e5872f458be33263"
+            ],
+            "contentHash": "sha256:c4b97de96c03d321d13fd24f19a820984eab2a2d6fb75691d5349b1052d1fd52"
+          }
+        }
+      ]
+    }
+  },
+  "intermediate_shared_fragment_rejection": {
+    "commands": [
+      {
+        "name": "public-replay-a",
+        "command": [
+          "/workspace/scratch/743c18c2db2f/math-reach.4xbJwv/jdk25/bin/java",
+          "-Xmx512m",
+          "-cp",
+          "/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-benchmarks/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/app/target/test-classes:/home/agent/primzahlen-prs-20261210/work-search-identity/app/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-discovery-sdk/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-plugin-api/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-extension-api/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-extension-runtime/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-core/target/classes:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/com/fasterxml/jackson/core/jackson-annotations/2.23/jackson-annotations-2.23.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/com/fasterxml/jackson/core/jackson-databind/2.23.0/jackson-databind-2.23.0.jar:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-egraph/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-search/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-validation/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-math-algorithms/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-measurement-core/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-optimization-sdk/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-persistence/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-persistence-hibernate/target/classes:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/hibernate/orm/hibernate-core/7.4.17.Final/hibernate-core-7.4.17.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/jakarta/transaction/jakarta.transaction-api/2.0.1/jakarta.transaction-api-2.0.1.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/jboss/logging/jboss-logging/3.6.1.Final/jboss-logging-3.6.1.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/hibernate/models/hibernate-models/1.1.2/hibernate-models-1.1.2.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/net/bytebuddy/byte-buddy/1.18.14/byte-buddy-1.18.14.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/jakarta/xml/bind/jakarta.xml.bind-api/4.0.4/jakarta.xml.bind-api-4.0.4.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/jakarta/activation/jakarta.activation-api/2.1.4/jakarta.activation-api-2.1.4.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/glassfish/jaxb/jaxb-runtime/4.0.7/jaxb-runtime-4.0.7.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/glassfish/jaxb/jaxb-core/4.0.7/jaxb-core-4.0.7.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/eclipse/angus/angus-activation/2.0.3/angus-activation-2.0.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/glassfish/jaxb/txw2/4.0.7/txw2-4.0.7.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/com/sun/istack/istack-commons-runtime/4.1.2/istack-commons-runtime-4.1.2.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/jakarta/inject/jakarta.inject-api/2.0.1/jakarta.inject-api-2.0.1.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/antlr/antlr4-runtime/4.13.2/antlr4-runtime-4.13.2.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/hibernate/search/hibernate-search-mapper-orm/8.4.1.Final/hibernate-search-mapper-orm-8.4.1.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/hibernate/search/hibernate-search-engine/8.4.1.Final/hibernate-search-engine-8.4.1.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/hibernate/search/hibernate-search-mapper-pojo-base/8.4.1.Final/hibernate-search-mapper-pojo-base-8.4.1.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/hibernate/search/hibernate-search-util-common/8.4.1.Final/hibernate-search-util-common-8.4.1.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/io/smallrye/jandex/3.3.2/jandex-3.3.2.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/hibernate/search/hibernate-search-backend-lucene/8.4.1.Final/hibernate-search-backend-lucene-8.4.1.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/apache/lucene/lucene-core/9.12.3/lucene-core-9.12.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/apache/lucene/lucene-analysis-common/9.12.3/lucene-analysis-common-9.12.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/apache/lucene/lucene-queryparser/9.12.3/lucene-queryparser-9.12.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/apache/lucene/lucene-queries/9.12.3/lucene-queries-9.12.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/apache/lucene/lucene-sandbox/9.12.3/lucene-sandbox-9.12.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/apache/lucene/lucene-facet/9.12.3/lucene-facet-9.12.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/apache/lucene/lucene-join/9.12.3/lucene-join-9.12.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/com/carrotsearch/hppc/0.10.0/hppc-0.10.0.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/apache/lucene/lucene-highlighter/9.12.3/lucene-highlighter-9.12.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/apache/lucene/lucene-memory/9.12.3/lucene-memory-9.12.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/hibernate/validator/hibernate-validator/9.2.0.Final/hibernate-validator-9.2.0.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/jakarta/validation/jakarta.validation-api/3.1.1/jakarta.validation-api-3.1.1.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/com/fasterxml/classmate/1.8.0/classmate-1.8.0.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/hibernate/accessor/hibernate-accessor/0.1.0/hibernate-accessor-0.1.0.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/glassfish/jakarta.el/5.0.0-M1/jakarta.el-5.0.0-M1.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/jakarta/el/jakarta.el-api/5.0.0/jakarta.el-api-5.0.0.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/eclipse/yasson/yasson/3.0.5/yasson-3.0.5.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/jakarta/json/bind/jakarta.json.bind-api/3.0.1/jakarta.json.bind-api-3.0.1.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/jakarta/json/jakarta.json-api/2.1.3/jakarta.json-api-2.1.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/eclipse/parsson/parsson/1.1.9/parsson-1.1.9.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/postgresql/postgresql/42.7.15/postgresql-42.7.15.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/checkerframework/checker-qual/3.55.1/checker-qual-3.55.1.jar:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-learning/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-solver-ir/target/classes:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/com/fasterxml/jackson/datatype/jackson-datatype-jsr310/2.23.0/jackson-datatype-jsr310-2.23.0.jar:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-experiments/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-cli/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-discovery/target/classes:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/neo4j/driver/neo4j-java-driver/6.4.0/neo4j-java-driver-6.4.0.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/neo4j/bolt/neo4j-bolt-connection/12.2.2/neo4j-bolt-connection-12.2.2.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/neo4j/bolt/neo4j-bolt-connection-codec/12.2.2/neo4j-bolt-connection-codec-12.2.2.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/neo4j/bolt/neo4j-bolt-connection-netty/12.2.2/neo4j-bolt-connection-netty-12.2.2.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/io/netty/netty-handler/4.2.21.Final/netty-handler-4.2.21.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/io/netty/netty-common/4.2.21.Final/netty-common-4.2.21.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/io/netty/netty-resolver/4.2.21.Final/netty-resolver-4.2.21.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/io/netty/netty-buffer/4.2.21.Final/netty-buffer-4.2.21.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/io/netty/netty-transport/4.2.21.Final/netty-transport-4.2.21.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/io/netty/netty-transport-native-unix-common/4.2.21.Final/netty-transport-native-unix-common-4.2.21.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/io/netty/netty-codec-base/4.2.21.Final/netty-codec-base-4.2.21.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/io/netty/netty-tcnative-classes/2.0.85.Final/netty-tcnative-classes-2.0.85.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/neo4j/bolt/neo4j-bolt-connection-pooled/12.2.2/neo4j-bolt-connection-pooled-12.2.2.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/neo4j/bolt/neo4j-bolt-connection-routed/12.2.2/neo4j-bolt-connection-routed-12.2.2.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/reactivestreams/reactive-streams/1.0.4/reactive-streams-1.0.4.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/io/projectreactor/reactor-core/3.7.19/reactor-core-3.7.19.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/jakarta/persistence/jakarta.persistence-api/3.2.0/jakarta.persistence-api-3.2.0.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/graalvm/polyglot/polyglot/25.6.5.1/polyglot-25.6.5.1.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/graalvm/sdk/collections/25.6.5.1/collections-25.6.5.1.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/graalvm/sdk/nativeimage/25.6.5.1/nativeimage-25.6.5.1.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/graalvm/sdk/word/25.6.5.1/word-25.6.5.1.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/com/fasterxml/jackson/dataformat/jackson-dataformat-yaml/2.23.0/jackson-dataformat-yaml-2.23.0.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/yaml/snakeyaml/2.5/snakeyaml-2.5.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/com/fasterxml/jackson/core/jackson-core/2.23.0/jackson-core-2.23.0.jar:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-solver-portfolio/target/classes:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/junit/jupiter/junit-jupiter/6.1.3/junit-jupiter-6.1.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/junit/jupiter/junit-jupiter-api/6.1.3/junit-jupiter-api-6.1.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/junit/platform/junit-platform-commons/6.1.3/junit-platform-commons-6.1.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/junit/jupiter/junit-jupiter-params/6.1.3/junit-jupiter-params-6.1.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/junit/jupiter/junit-jupiter-engine/6.1.3/junit-jupiter-engine-6.1.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/junit/platform/junit-platform-engine/6.1.3/junit-platform-engine-6.1.3.jar:",
+          "de.regelsuche.benchmarks.ComparativeBenchmarkMain",
+          "--public",
+          "/home/agent/primzahlen-prs-20261210/work-search-identity",
+          "/workspace/scratch/6ae3b35d1a88/qualification-r1642-comparative/public-replay-a"
+        ],
+        "exit": 1
+      }
+    ],
+    "bound_sources": {
+      "regelsuche-benchmarks/pom.xml": "45681574fd9b418f40c6feec8804682051f622e218447ab93ac5ebb49acba6cc",
+      "regelsuche-benchmarks/src/main/java/de/regelsuche/benchmarks/ComparativeBenchmarkMain.java": "19dc432e6838599008df23fcd9d17384d75cce09b887d49f76a637376d0b9e69",
+      "regelsuche-benchmarks/src/main/java/de/regelsuche/benchmarks/ComparativeBenchmarkRunner.java": "388d378101d40321765a904cb92bdc6c9b92d64bf7bfa77ae52182b2ce01a6ab",
+      "regelsuche-search/pom.xml": "dc154d4b10d77ad473d570986a4c5743a3ed2ea7084fdae4ef5252335311d98e",
+      "regelsuche-search/src/main/java/de/regelsuche/search/strategy/AStarSearchStrategy.java": "cbba3584778fea96c4a4f3f54d480a1e9d434046c3bf538ec9a7d0ef0c731f04",
+      "regelsuche-search/src/test/java/de/regelsuche/search/strategy/BestFirstSyntaxContinuationTest.java": "8dd5d86a6ed7e5e82cdb42af2ce4d103c8e6edfc23da04c6796a532bdcae1e55",
+      "regelsuche-benchmarks/src/test/java/de/regelsuche/benchmarks/ComparativeHistoricalPublicationTest.java": "cd2211a57860368a2e1d38caf060b9b03e9892ec14790ff03c09bb0e0cd2e6d8"
+    },
+    "exit": 1,
+    "pre_fix_shared_report_sha256": "f94ba09395b9b105057bfefd8763596325313ebd1747d31b471591ba11d40b1f"
+  },
+  "focused_maven": {
+    "configuration": {
+      "command": [
+        "/home/agent/primzahlen-prs-20261210/runtime/apache-maven-3.9.16/bin/mvn",
+        "-o",
+        "-B",
+        "-ntp",
+        "-Dmaven.repo.local=/workspace/scratch/6ae3b35d1a88/qualification-r669/repository",
+        "-pl",
+        "regelsuche-benchmarks",
+        "-am",
+        "-Dtest=ComparativeBenchmarkArchitectureBoundaryTest,ComparativeBenchmarkBundleWriterTest,ComparativeBenchmarkMainCompletenessTest,ComparativeBenchmarkRunnerTest,PublicComparativeEvidenceTest,ComparativeHistoricalPublicationTest,BestFirstSyntaxContinuationTest,PolicyAwareBestFirstSearchStrategyTest,SearchStrategyTest,SharedFragmentRewriteBenchmarkTest,SharedFragmentHistoricalPublicationTest",
+        "-Dsurefire.failIfNoSpecifiedTests=false",
+        "test"
+      ],
+      "base": "d41d53f75c3db72df3e5ae262030286a55387f33",
+      "source_sha256": {
+        "regelsuche-benchmarks/pom.xml": "8141b7fef4acbda8051b66af5ead375b5ca9bf40517422daf0bbee5a7eb7f948",
+        "regelsuche-benchmarks/src/main/java/de/regelsuche/benchmarks/ComparativeBenchmarkMain.java": "39a09a6fcc7276245aa958db0dbc7ec0a0e00789eda03f588cb8cdf526bba2c1",
+        "regelsuche-benchmarks/src/main/java/de/regelsuche/benchmarks/ComparativeBenchmarkRunner.java": "388d378101d40321765a904cb92bdc6c9b92d64bf7bfa77ae52182b2ce01a6ab",
+        "regelsuche-benchmarks/src/main/java/de/regelsuche/benchmarks/SharedFragmentRewriteBenchmark.java": "fab5417537c267fe6134e2821cdeaf1ae4befc3483dd4d5724f5f0f946143542",
+        "regelsuche-search/pom.xml": "dc154d4b10d77ad473d570986a4c5743a3ed2ea7084fdae4ef5252335311d98e",
+        "regelsuche-search/src/main/java/de/regelsuche/search/strategy/AStarSearchStrategy.java": "cbba3584778fea96c4a4f3f54d480a1e9d434046c3bf538ec9a7d0ef0c731f04",
+        "regelsuche-search/src/test/java/de/regelsuche/search/strategy/BestFirstSyntaxContinuationTest.java": "8dd5d86a6ed7e5e82cdb42af2ce4d103c8e6edfc23da04c6796a532bdcae1e55",
+        "regelsuche-benchmarks/src/test/java/de/regelsuche/benchmarks/ComparativeHistoricalPublicationTest.java": "cd2211a57860368a2e1d38caf060b9b03e9892ec14790ff03c09bb0e0cd2e6d8",
+        "regelsuche-benchmarks/src/test/java/de/regelsuche/benchmarks/SharedFragmentHistoricalPublicationTest.java": "c5d5810a68f803b24ae52b9681d0d31d8b7b4f8e075be17f874941a39d39c158"
+      },
+      "environment": {
+        "JAVA_HOME": "/workspace/scratch/743c18c2db2f/math-reach.4xbJwv/jdk25",
+        "MAVEN_OPTS": "-Xmx512m",
+        "JAVA_TOOL_OPTIONS": "-Xmx512m",
+        "REGELSUCHE_SYMPY_PYTHON": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3"
+      },
+      "z3": "/workspace/scratch/6ae3b35d1a88/qualification-r1642-comparative/tools/z3-4.8.12/z3_solver-4.8.12.0.data/data/bin/z3"
+    },
+    "results": {
+      "exit": 0,
+      "suites": [
+        {
+          "name": "de.regelsuche.search.strategy.BestFirstSyntaxContinuationTest",
+          "tests": "5",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "0.042"
+        },
+        {
+          "name": "de.regelsuche.search.strategy.PolicyAwareBestFirstSearchStrategyTest",
+          "tests": "7",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "0.148"
+        },
+        {
+          "name": "de.regelsuche.search.strategy.SearchStrategyTest",
+          "tests": "5",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "0.434"
+        },
+        {
+          "name": "de.regelsuche.benchmarks.ComparativeBenchmarkArchitectureBoundaryTest",
+          "tests": "1",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "0.002"
+        },
+        {
+          "name": "de.regelsuche.benchmarks.ComparativeBenchmarkBundleWriterTest",
+          "tests": "6",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "0.041"
+        },
+        {
+          "name": "de.regelsuche.benchmarks.ComparativeBenchmarkMainCompletenessTest",
+          "tests": "3",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "0.008"
+        },
+        {
+          "name": "de.regelsuche.benchmarks.ComparativeBenchmarkRunnerTest",
+          "tests": "10",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "35.406"
+        },
+        {
+          "name": "de.regelsuche.benchmarks.ComparativeHistoricalPublicationTest",
+          "tests": "3",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "27.138"
+        },
+        {
+          "name": "de.regelsuche.benchmarks.PublicComparativeEvidenceTest",
+          "tests": "1",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "0.006"
+        },
+        {
+          "name": "de.regelsuche.benchmarks.SharedFragmentHistoricalPublicationTest",
+          "tests": "3",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "0.381"
+        },
+        {
+          "name": "de.regelsuche.benchmarks.SharedFragmentRewriteBenchmarkTest",
+          "tests": "5",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "0.704"
+        }
+      ],
+      "totals": {
+        "tests": 49,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    }
+  },
+  "productive_publication": {
+    "summary": {
+      "commands": [
+        {
+          "name": "public-validated-a",
+          "exit": 0
+        },
+        {
+          "name": "public-validated-b",
+          "exit": 0
+        }
+      ],
+      "files": {
+        "report.json": {
+          "bytes": 100277,
+          "sha256": "8ea2d80744f5e70eb2af7c6e6115de8d194276516329d6ca683ca1d8262ebdcf"
+        },
+        "claims/shared-polynomial-equality-validation.json": {
+          "bytes": 968,
+          "sha256": "fa27a9cc5b4e34c4de8a94dc7f8206570429870ac6e19a84bc4158a8828c32df"
+        },
+        "claims/target-free-simplification-operation-portfolio.json": {
+          "bytes": 5032,
+          "sha256": "56e3c02a1b3ea4574f3dbef79698e2049d033d29c80ca705d2d3ffecb71e0ca9"
+        },
+        "claims/target-directed-shared-budget.json": {
+          "bytes": 1159,
+          "sha256": "5b057daf73fc324b0577cd964378fc625fe040b74b4aed88afafc1ea698b2351"
+        },
+        "results/012-59262c800408-5cb5d2708a06.json": {
+          "bytes": 1016,
+          "sha256": "1efaf79b2982e1ba7664b2e4815f1e115fe41e496a333a5828e74b6dcbb1cda7"
+        },
+        "results/058-ed1b4f66d0bf-f0620edf147d.json": {
+          "bytes": 1032,
+          "sha256": "249cc2b6650ad1a1724bcc7922f3c073458578ddd84f2cff813bbda24aedad03"
+        },
+        "results/063-f87a91ab23b4-a6541a2706e0.json": {
+          "bytes": 927,
+          "sha256": "2bfa48e9d253cd4adc8d2467a9decf67bd9ecd2aa17bd4006fd7e725983aed3b"
+        },
+        "results/049-e8cc0452fe29-8162fdac4992.json": {
+          "bytes": 927,
+          "sha256": "548b4e885d75570046070a4c07bb5253593662e55a000716c5edb627c359a4a3"
+        },
+        "results/039-c054e03b29a8-c2dc9e86ccbe.json": {
+          "bytes": 956,
+          "sha256": "e7456935de8aff1b4e917e64eb2b51591e089d54a7388b2df4814046fe46dde5"
+        },
+        "results/046-dac165b0dffa-c2dc9e86ccbe.json": {
+          "bytes": 1029,
+          "sha256": "2e2f9cab8493d841076fbaf5fd72a74b60ac37d08581f80426c6b7ff02d0dc6a"
+        },
+        "results/003-1b00bb675f6c-5cb5d2708a06.json": {
+          "bytes": 1018,
+          "sha256": "6e7936f55168bbd41beff31e339eb1b27ede652e9102c1aa5b3e725bcceaaa14"
+        },
+        "results/014-59262c800408-e7fe553a36c6.json": {
+          "bytes": 956,
+          "sha256": "105601c50609fdbfc95a7e4760e033a5fe883560c3297eca0d0a2f7aeecd374b"
+        },
+        "results/045-dac165b0dffa-5cb5d2708a06.json": {
+          "bytes": 1027,
+          "sha256": "dce3a0e0a9df38908165193d4e9d9a7235f836b67cea81b57d4a9cfd450232ef"
+        },
+        "results/025-995e905fa8b9-8162fdac4992.json": {
+          "bytes": 931,
+          "sha256": "b87dcc5384028d055d6f84fb87861d3c020f071ada0515c46d7d9811c7d39b37"
+        },
+        "results/064-fb5c6e84602c-3b2d7ec1bef3.json": {
+          "bytes": 956,
+          "sha256": "8407fd8d0b12095fb2dddfb6b5def5f85fdd9bb0ca32e6eb1d059c8ef197a186"
+        },
+        "results/053-ed1b4f66d0bf-50b9904008a6.json": {
+          "bytes": 1033,
+          "sha256": "1eca40687cc1f043bb78d33068c7cddf409dbce5f3a115523f4a21d5437c51d9"
+        },
+        "results/032-b3bbc1899094-c2dc9e86ccbe.json": {
+          "bytes": 956,
+          "sha256": "64a60abe56f411280686547b1bf7d2edaa13eb6ae4f578d738fd819048b751f5"
+        },
+        "results/021-63fa09450d49-e7fe553a36c6.json": {
+          "bytes": 1003,
+          "sha256": "d4c61956b0db53f0603fcb2c883cad6b28c86d42f0febf7f8d2362e1310abb7e"
+        },
+        "results/010-59262c800408-50b9904008a6.json": {
+          "bytes": 956,
+          "sha256": "4717588aec98d5490de77bb816f7f94dd40ed8fe65a44bff0ad976ede759d06f"
+        },
+        "results/044-dac165b0dffa-585a54f5e2ea.json": {
+          "bytes": 1032,
+          "sha256": "ca10b6815fd28890c223016780c3312b8e4d96ca4ec3984655c7e052c63d012e"
+        },
+        "results/000-1b00bb675f6c-3b2d7ec1bef3.json": {
+          "bytes": 956,
+          "sha256": "d8740e0d4d95af8b3c5f4fd219151e2d599412406a3a99acaf0491767da09b7e"
+        },
+        "results/056-ed1b4f66d0bf-c2dc9e86ccbe.json": {
+          "bytes": 1029,
+          "sha256": "4ff857b1f503b1862f33234e08511251bf2e49f07f22cd8b98618f9fa8f7a19d"
+        },
+        "results/028-b3bbc1899094-3b2d7ec1bef3.json": {
+          "bytes": 956,
+          "sha256": "ee7864f7b9e40906a7c8f6507a592b086efeb6a9168e5e9f31de3c88f53ff528"
+        },
+        "results/033-b3bbc1899094-e7fe553a36c6.json": {
+          "bytes": 956,
+          "sha256": "cc22a80291a21e9a5ec2737da126535e9deba3d4dc740ffbbb82df06f7c5039b"
+        },
+        "results/052-ed1b4f66d0bf-3b2d7ec1bef3.json": {
+          "bytes": 1033,
+          "sha256": "b99a10831c54decdf09a44bfea294cb98315e78356148755b3778e23437d3360"
+        },
+        "results/018-63fa09450d49-585a54f5e2ea.json": {
+          "bytes": 1018,
+          "sha256": "e9d473f6f2f1b752bf99789ce5e6a9b626f54d2ce7a34ae45a52c43876ff5092"
+        },
+        "results/035-c054e03b29a8-3b2d7ec1bef3.json": {
+          "bytes": 956,
+          "sha256": "c4e6bc101a10a35915db7df532da5fd201c5c1fedf04b5e9f2966b92830c8382"
+        },
+        "results/019-63fa09450d49-5cb5d2708a06.json": {
+          "bytes": 1018,
+          "sha256": "9049cdb5eeb7b98c2a9e652e804eacefa4c65331cc522287d1af606d0b6d46c6"
+        },
+        "results/047-dac165b0dffa-e7fe553a36c6.json": {
+          "bytes": 1034,
+          "sha256": "05b0b012f91224b0b9b0b6e2d0f299e0a310399b0ef59cf1a6526bf93d97ee89"
+        },
+        "results/062-f87a91ab23b4-8c50d64948e1.json": {
+          "bytes": 927,
+          "sha256": "4a229c957d3aba92f9f538bb0fe5a228cae2f979070deb19a42c48d909ea2f1a"
+        },
+        "results/008-575308ff0fe9-d622b0dc47e1.json": {
+          "bytes": 1283,
+          "sha256": "71a8cb0581a323262f93b9b8d757251f520c98b3669db1c11f63c475c714927f"
+        },
+        "results/017-63fa09450d49-50b9904008a6.json": {
+          "bytes": 956,
+          "sha256": "8fab591e89cb15abeda8fb97d9acaf30dda10c131c01501e09111a5b9bf6eab2"
+        },
+        "results/057-ed1b4f66d0bf-e7fe553a36c6.json": {
+          "bytes": 1034,
+          "sha256": "1af6bddf559204b3ef06b06f3a942c71c3b1b86c89ab87bfd6b175beee2caf53"
+        },
+        "results/034-b3bbc1899094-f0620edf147d.json": {
+          "bytes": 956,
+          "sha256": "f2bd24883a03e3103a319bf76898f0bbe43863aeaac72e0a3fc6f41ba6d5b583"
+        },
+        "results/054-ed1b4f66d0bf-585a54f5e2ea.json": {
+          "bytes": 1034,
+          "sha256": "2338d79fd501fe71f1b4a47b3de3962acb30138b1a0fd8e459e4f0e3c5d753c0"
+        },
+        "results/016-63fa09450d49-3b2d7ec1bef3.json": {
+          "bytes": 956,
+          "sha256": "d133a28a8c3322562ac08fa4ce64bbe88ad1a0d1ce4525f8569803eeb5638478"
+        },
+        "results/007-575308ff0fe9-cb5a404200ca.json": {
+          "bytes": 1264,
+          "sha256": "44975b889092ccd42a3aee19a43532882e1023ed7fc07b854eed9cb1315b1541"
+        },
+        "results/070-fb5c6e84602c-f0620edf147d.json": {
+          "bytes": 956,
+          "sha256": "01aec236e99c157b8784a4b107db150c377ac86b3a590f79ae1ed91dced455eb"
+        },
+        "results/004-1b00bb675f6c-c2dc9e86ccbe.json": {
+          "bytes": 956,
+          "sha256": "54370b04f32b379f16b6cd2796304028b05acc1735a952e98af1e2f44455d9be"
+        },
+        "results/055-ed1b4f66d0bf-5cb5d2708a06.json": {
+          "bytes": 1027,
+          "sha256": "5ae268bc564a946c3f28e41461c28edcfbdafa69ab88272fca293975f2190533"
+        },
+        "results/036-c054e03b29a8-50b9904008a6.json": {
+          "bytes": 956,
+          "sha256": "ed372d1694ee912175214438c3ab8c1996a2bc772f30fc14b6804b159ffae641"
+        },
+        "results/042-dac165b0dffa-3b2d7ec1bef3.json": {
+          "bytes": 1033,
+          "sha256": "a17de1099d35048cab51eabb7ccbdb9d5c9fc86d5a99287b3809df954712af41"
+        },
+        "results/024-6afd7991fdf2-d622b0dc47e1.json": {
+          "bytes": 1194,
+          "sha256": "23d157ae7f624c85d944e02b3be985b7724cf1502ca4125f78409bab390f8d87"
+        },
+        "results/037-c054e03b29a8-585a54f5e2ea.json": {
+          "bytes": 1018,
+          "sha256": "871638615043a33f0b1ea256462b472894cb2e2460c5f6c1ffae52dd286e3de5"
+        },
+        "results/038-c054e03b29a8-5cb5d2708a06.json": {
+          "bytes": 1018,
+          "sha256": "f0f0547fbf7f78e521846fe5384e3d201ab2088a39e92dd1574e44b303925196"
+        },
+        "results/048-dac165b0dffa-f0620edf147d.json": {
+          "bytes": 1032,
+          "sha256": "f5eb3bef786110626b5522e0502f97ac6a7708de3c9e10189dc557d761fa5fec"
+        },
+        "results/065-fb5c6e84602c-50b9904008a6.json": {
+          "bytes": 956,
+          "sha256": "4df03fde40133512e44ed6c3f7002e4da48ba4c616f180b757421cdf7e31b02b"
+        },
+        "results/001-1b00bb675f6c-50b9904008a6.json": {
+          "bytes": 956,
+          "sha256": "684610f9d5af14f36dcb7ce31a1e91fea8af8aca0798f2bc28d95a93311e0593"
+        },
+        "results/023-6afd7991fdf2-cb5a404200ca.json": {
+          "bytes": 1260,
+          "sha256": "a0ceecf7353771d95ab9a918ccd82e0697e68baa7ec358a1f1eabaab09c21aff"
+        },
+        "results/066-fb5c6e84602c-585a54f5e2ea.json": {
+          "bytes": 1018,
+          "sha256": "48bf27761ccc5349764839d4c202cd753b8daf2e08725a4e6dc21ba10843c1a1"
+        },
+        "results/069-fb5c6e84602c-e7fe553a36c6.json": {
+          "bytes": 956,
+          "sha256": "1d635dde75e8cac7a89ace36a026f89613d32013bf6cdd0942dc28a6ce9a49c2"
+        },
+        "results/009-59262c800408-3b2d7ec1bef3.json": {
+          "bytes": 954,
+          "sha256": "d88c3926c8f012cc2cfeaf770bddecc3bc0695573422ec5066bbae8dd70cf3ad"
+        },
+        "results/059-f34ffb50df75-cb5a404200ca.json": {
+          "bytes": 1264,
+          "sha256": "1901f1d2eea08c2a0eaff742e14aa77caf1453a2f01660cee8c4b9ea668eec49"
+        },
+        "results/060-f34ffb50df75-d622b0dc47e1.json": {
+          "bytes": 1283,
+          "sha256": "6136489a26fc80c3704e7ef12eaf8ef3b4911cbc51990743cb7ef547e40b275d"
+        },
+        "results/022-63fa09450d49-f0620edf147d.json": {
+          "bytes": 956,
+          "sha256": "6e154d21ac95d6f00c17e89e71c89a7b072666bc323c597f311538bc97ef9764"
+        },
+        "results/067-fb5c6e84602c-5cb5d2708a06.json": {
+          "bytes": 1018,
+          "sha256": "c3b3b918dce7c0febfc183e73cc587695e4663d4b9a2926adbf7e93d04f01886"
+        },
+        "results/027-995e905fa8b9-a6541a2706e0.json": {
+          "bytes": 927,
+          "sha256": "8b0e0785d9fcebf0ea21f7f749935aa6a649cf9f3597075f88c3781e6c64cf12"
+        },
+        "results/041-c054e03b29a8-f0620edf147d.json": {
+          "bytes": 956,
+          "sha256": "083fde8cbbc986b6ea2c871726be989a9df70027b1d0015656dcdbd76f3caeb2"
+        },
+        "results/050-e8cc0452fe29-8c50d64948e1.json": {
+          "bytes": 927,
+          "sha256": "269a787a71d54204af5d0a011d4144a960976fee112ce9994c5442f91f1ddfe1"
+        },
+        "results/061-f87a91ab23b4-8162fdac4992.json": {
+          "bytes": 927,
+          "sha256": "ca34e95ccb022fa4751522d4f054530b4f11820f08e049a3c1729de7fda13d95"
+        },
+        "results/013-59262c800408-c2dc9e86ccbe.json": {
+          "bytes": 956,
+          "sha256": "b646898ac318be870534da8692b95a32225f6e317649e10e15feddddd67e81dc"
+        },
+        "results/029-b3bbc1899094-50b9904008a6.json": {
+          "bytes": 956,
+          "sha256": "1167d9f0a347ecd12a884537ee0952e6db9240b259b42a198e01cb7c5f4a2515"
+        },
+        "results/030-b3bbc1899094-585a54f5e2ea.json": {
+          "bytes": 1016,
+          "sha256": "962086fea1b1523c6cd2a31d1d632fe3ad7db72b96e3196350d4b92d40447562"
+        },
+        "results/006-1b00bb675f6c-f0620edf147d.json": {
+          "bytes": 956,
+          "sha256": "6171ab44c8a9225d1bbec735d8438198711b283120b2e0683ee2e7f1c7ee1689"
+        },
+        "results/026-995e905fa8b9-8c50d64948e1.json": {
+          "bytes": 927,
+          "sha256": "5b2ebefd4e4eae4c6abf5ce51727b3ed8c864efbe5d1c3893e1a7f30b962e555"
+        },
+        "results/011-59262c800408-585a54f5e2ea.json": {
+          "bytes": 1016,
+          "sha256": "b92fdca2f8d725ef538b94272663ffc366e99ee0003f7d65015c35fb533f4b84"
+        },
+        "results/015-59262c800408-f0620edf147d.json": {
+          "bytes": 956,
+          "sha256": "ba23b3c9f39fc1fabf0d550c33d5f316fdb7f2a279bdfd55c7f9851d21e97046"
+        },
+        "results/031-b3bbc1899094-5cb5d2708a06.json": {
+          "bytes": 1016,
+          "sha256": "15482e74847c6ea16aa41a00569512769e64cf62ccd3edc251e15c51fb8d7e7a"
+        },
+        "results/051-e8cc0452fe29-a6541a2706e0.json": {
+          "bytes": 927,
+          "sha256": "7da8038b7faeef37817fac6cb4011affae074527442e5ce23781a78d4bcc87ca"
+        },
+        "results/002-1b00bb675f6c-585a54f5e2ea.json": {
+          "bytes": 1018,
+          "sha256": "d9d093aaf59710f4f13bd116af9dba27b7214d555a70aa8ca92b9cccd1960d18"
+        },
+        "results/043-dac165b0dffa-50b9904008a6.json": {
+          "bytes": 1034,
+          "sha256": "3c9d6ef087ebd5c6438f991fc7e20463efeed319dcf7f28e9e7f7a602c3d79ff"
+        },
+        "results/068-fb5c6e84602c-c2dc9e86ccbe.json": {
+          "bytes": 956,
+          "sha256": "a646a51f05589e6cf2036e2500989683a38a4b1460c855d22f43433a18ce5253"
+        },
+        "results/005-1b00bb675f6c-e7fe553a36c6.json": {
+          "bytes": 954,
+          "sha256": "dcc863be30b9239539996a37a2d132967354ec4b4bc067280eba578db59b04a9"
+        },
+        "results/020-63fa09450d49-c2dc9e86ccbe.json": {
+          "bytes": 956,
+          "sha256": "c67100058d09955b3cf6f862326609f45f7eb032d25a26b8ef258defda1b47af"
+        },
+        "results/040-c054e03b29a8-e7fe553a36c6.json": {
+          "bytes": 956,
+          "sha256": "2f09337fc995a9921fbbb7a9c92090905de400da811410679b393452db33fc01"
+        },
+        "coverage-gaps/cross_family_transfer.json": {
+          "bytes": 305,
+          "sha256": "830f3c3f4f8bc592a225a859b66aabab2dd043dd3cd4be326d99e3c0ba040ce2"
+        },
+        "coverage-gaps/simplification_competition.json": {
+          "bytes": 630,
+          "sha256": "970678dd919ca8c7a622e8157d32ffd8e6ecbfb7b49215312b918e887c06a104"
+        },
+        "coverage-gaps/open_target_discovery.json": {
+          "bytes": 342,
+          "sha256": "db40bd492620e824ed384c0de3f120159192fe91efc13664a937fce6398ea771"
+        },
+        "coverage-gaps/discovery_component_ablation.json": {
+          "bytes": 329,
+          "sha256": "62fa624147dd995089a6bf7755022e41693becb28ade00b66ec5efa7f9fa1e67"
+        },
+        "coverage-gaps/autonomous_campaign.json": {
+          "bytes": 402,
+          "sha256": "19965306d51d37b3110f927b311ca3d794b0b6d3186e99d77b0735f2fd1e3340"
+        },
+        "coverage-gaps/hidden_rule_rediscovery.json": {
+          "bytes": 312,
+          "sha256": "5ee236d40768d16fcfe43ee7d25e7f4203cc33f2074c8534a1197d7e5c33a0ff"
+        },
+        "coverage-gaps/controller_ablation.json": {
+          "bytes": 383,
+          "sha256": "62f4602a831eff9dd511fd7b20b1d801367ba2ba3cf55499449349768a824569"
+        },
+        "v2/report.json": {
+          "bytes": 171347,
+          "sha256": "ee0cf795ffcf57a0e15a92328fba7db43cbdce0b1bbe0e2782663ba1d8dd5a90"
+        },
+        "configurations/simplify-sympy-cas-apart.json": {
+          "bytes": 1080,
+          "sha256": "1880d3d9809f3d9c8131011ea2fb3ad641054465e74cb3aca79c76aee37b3e04"
+        },
+        "configurations/simplify-sympy-cas-simplifier.json": {
+          "bytes": 1093,
+          "sha256": "cbc8c5520d7e217149c0fbef9b1f63ae42ab35392498fe24ca47fa6d2efa7c5c"
+        },
+        "configurations/simplify-sympy-cas-cancel.json": {
+          "bytes": 1083,
+          "sha256": "f3885698db89ef968ff0eb840365f0387099ecaefe2034e4d7bd5e1930b3f84e"
+        },
+        "configurations/validation-sympy-cas-equality.json": {
+          "bytes": 761,
+          "sha256": "5f18fadf27830cda3f3fc04c19149fcf8a65121962065e3e5dd33e3ce50b6598"
+        },
+        "configurations/simplify-regelsuche-untargeted-best-first.json": {
+          "bytes": 844,
+          "sha256": "6364768c1f45554a3e54ffe20988ea4d286c0d2802f043ad94f2e2f62fd4cde6"
+        },
+        "configurations/simplify-sympy-cas-factor.json": {
+          "bytes": 1083,
+          "sha256": "2e1167396e0dec50bc011fa26dcb102f8cdf864e88992ee3fb03e8d27f045a91"
+        },
+        "configurations/validation-polynomial-normal-form.json": {
+          "bytes": 707,
+          "sha256": "aa59baf2895a1ccf015209216383a4e3a27d672d108d4e7a86109caad5c30814"
+        },
+        "configurations/simplify-sympy-cas-trigsimp.json": {
+          "bytes": 1093,
+          "sha256": "32ce8312703043f2c8bce30a0196a49dcb457b2c524175a971501cbbca197768"
+        },
+        "configurations/simplify-sympy-cas-together.json": {
+          "bytes": 1089,
+          "sha256": "7da04057e9cfbfef947e732c3386c828077d6970e24c78052ce3029c5560463f"
+        },
+        "configurations/validation-z3-smt-proof.json": {
+          "bytes": 778,
+          "sha256": "ba4acc1cf20c240f5ce4ba22cbe4b2c187c43e9e390041ed042652a8c323ddef"
+        },
+        "configurations/search-a-star.json": {
+          "bytes": 685,
+          "sha256": "0b1b33cd60f28fdaa706563089c4fd5d73e4d204103f289ff1c48b5d14ba6237"
+        },
+        "configurations/simplify-randomized-valid-rewrite-control.json": {
+          "bytes": 1020,
+          "sha256": "fa3d216b8225ff1d4ad65cfd1376c0e5ec853c8dd2f9d0ef02a68907d2a8d36b"
+        },
+        "configurations/search-beam.json": {
+          "bytes": 701,
+          "sha256": "132146d20aaae4d8165bd0fd5aa6a2dc239348e10a897070d55f798fc3796069"
+        },
+        "configurations/search-best-first.json": {
+          "bytes": 658,
+          "sha256": "bf3b9c80a5bef0fffb887f07397d77e490367d3c32b0873a9c29556dc1b9d6a7"
+        },
+        "cases/polynomial-square-confirmed.json": {
+          "bytes": 288,
+          "sha256": "75205a6b4f642e1fd87aa7b49e9c17ab8096a29a8c7d2531ef52d5a9c2bc779c"
+        },
+        "cases/simplify-like-terms.json": {
+          "bytes": 288,
+          "sha256": "c29dbb65639eba19d7f826fdb9f9b6225dc52c2a9399124136db7f47ed2db97b"
+        },
+        "cases/simplify-cubic-cancellation.json": {
+          "bytes": 331,
+          "sha256": "9f126fcfe43e88a0bf604db2ecadbd24dd2cfc1f76784edd3a58cc0fa335ab03"
+        },
+        "cases/simplify-annihilator.json": {
+          "bytes": 282,
+          "sha256": "219101df730392f61447bd8597cc8b98d6337cb61b254491b6fdb6ee0c5818a5"
+        },
+        "cases/target-add-zero.json": {
+          "bytes": 266,
+          "sha256": "18fe6fe1f8b30e7b94dcf3630cfead196a1fda275f659aa754f97a417dcf76cd"
+        },
+        "cases/simplify-square-folding.json": {
+          "bytes": 305,
+          "sha256": "4238c2a1905e48c2e2e38ba2a212295cc2d32266e3120d8c14ebc73cca0d60ef"
+        },
+        "cases/target-composed-identities.json": {
+          "bytes": 295,
+          "sha256": "dc57099338dc700ef3c9ca888d22f3a9f2cc91dcab8324101eb8b8e36740714b"
+        },
+        "cases/polynomial-shift-refuted.json": {
+          "bytes": 271,
+          "sha256": "d5478e02c575c6a907f0fe6193c59ecc66744b3534d666c14f9e6db1eaf84f3c"
+        },
+        "cases/simplify-identity-collapse.json": {
+          "bytes": 287,
+          "sha256": "fa5c295e40131e1a48f35ffd5a398abd966613c671e3e33c83f84f94c5aeb021"
+        },
+        "cases/simplify-factor-cancellation.json": {
+          "bytes": 326,
+          "sha256": "cb678ecdfdab5e07e982f1e0e89825d5dcf58b6e90f11523553500995b6d309f"
+        },
+        "cases/simplify-constant-fraction.json": {
+          "bytes": 305,
+          "sha256": "4091137b94a63e27f81e4700ed55ae666c948d322c49ce91cefe7c73b0f0fa1e"
+        },
+        "cases/target-multiply-one.json": {
+          "bytes": 270,
+          "sha256": "ce762287ace2b1801efe7d84875f6de499a4112e6c5c004e92730bfa5998fd0d"
+        },
+        "parity-manifests/target-directed-shared-budget_v1.json": {
+          "bytes": 836,
+          "sha256": "ada0626b3dacffab883391bec49685baa8ab4db85ce92c65602da73ed2dd612d"
+        },
+        "parity-manifests/shared-polynomial-equality_v1.json": {
+          "bytes": 828,
+          "sha256": "0f340c9acb283c046bc961bbf885d92010aad3230ccb751e10872045d82cc125"
+        },
+        "parity-manifests/target-free-simplification_v2.json": {
+          "bytes": 853,
+          "sha256": "afd4494e06cd260bd3984226d6c2629cb59dfbff94f456df0242d375ddc16058"
+        },
+        "v2/evidence/04eaa8a4bb800791b62fed4d1cab4fcd6c3e2e4de46a9c561a24a03272972d19.json": {
+          "bytes": 138180,
+          "sha256": "04eaa8a4bb800791b62fed4d1cab4fcd6c3e2e4de46a9c561a24a03272972d19"
+        },
+        "v2/evidence/a5436121ea5cabba21a685f95e02f82d17a7f820acfae0c37f44a259908da687.json": {
+          "bytes": 244634,
+          "sha256": "a5436121ea5cabba21a685f95e02f82d17a7f820acfae0c37f44a259908da687"
+        },
+        "v2/evidence/d613013350cf0959d6e4e45f7f16d9d31b8f3cb6231fc1fe287443c186d70bef.json": {
+          "bytes": 43593,
+          "sha256": "d613013350cf0959d6e4e45f7f16d9d31b8f3cb6231fc1fe287443c186d70bef"
+        },
+        "v2/evidence/7a79fbc56128f366d7e77db589c4c3359743ecb74354efb3d0897fc174f02144.json": {
+          "bytes": 1387,
+          "sha256": "7a79fbc56128f366d7e77db589c4c3359743ecb74354efb3d0897fc174f02144"
+        },
+        "v2/evidence/1af25ae8e84e3d0e88d7fe1d3a8547b99bf35afb877e0318bfa95f0511801fdc.json": {
+          "bytes": 138533,
+          "sha256": "1af25ae8e84e3d0e88d7fe1d3a8547b99bf35afb877e0318bfa95f0511801fdc"
+        },
+        "v2/evidence/ef33ccd33dc3d2d48609bb0971abc9a0211e5f137d5d9ee7dd78254d2e0e7265.json": {
+          "bytes": 86,
+          "sha256": "ef33ccd33dc3d2d48609bb0971abc9a0211e5f137d5d9ee7dd78254d2e0e7265"
+        },
+        "v2/evidence/9c10cf1e8a36659204183674e0c94e820c18424862dc62e06d647883e1343605.json": {
+          "bytes": 33345,
+          "sha256": "9c10cf1e8a36659204183674e0c94e820c18424862dc62e06d647883e1343605"
+        },
+        "v2/evidence/860bf1a08de7f605ad688569781d4d13c5868f8eef3ed3656932b3efa4b33651.json": {
+          "bytes": 26790,
+          "sha256": "860bf1a08de7f605ad688569781d4d13c5868f8eef3ed3656932b3efa4b33651"
+        },
+        "v2/evidence/33300f2dd7f34a53d36ab36d5d241c453a289ab12d1b325310964618a8d169b7.json": {
+          "bytes": 106716,
+          "sha256": "33300f2dd7f34a53d36ab36d5d241c453a289ab12d1b325310964618a8d169b7"
+        },
+        "v2/evidence/ad45f3b6f84013a0872d7761079e2fae768cbe5178a73cff20667ea7e75c863d.json": {
+          "bytes": 20552,
+          "sha256": "ad45f3b6f84013a0872d7761079e2fae768cbe5178a73cff20667ea7e75c863d"
+        },
+        "v2/evidence/7ddc243adfd1297f1c1c331453872cbea501fe2beddcfd7145a7c1e8be250f8e.md": {
+          "bytes": 2765,
+          "sha256": "7ddc243adfd1297f1c1c331453872cbea501fe2beddcfd7145a7c1e8be250f8e"
+        },
+        "v2/evidence/0f509de1739a0916ba8e6f13b9739214fc02f90d98be64206e83acdf8899986a.json": {
+          "bytes": 89216,
+          "sha256": "0f509de1739a0916ba8e6f13b9739214fc02f90d98be64206e83acdf8899986a"
+        },
+        "v2/evidence/cb4aeb6cc607f7b42da33000a493f1402e6534aee5513c1feec68836146dd124.json": {
+          "bytes": 4747,
+          "sha256": "cb4aeb6cc607f7b42da33000a493f1402e6534aee5513c1feec68836146dd124"
+        },
+        "v2/evidence/e516905f9f8d2355f0e11bf93a30f77765c368b499a44d6be20862eaedd2f1df.md": {
+          "bytes": 3586,
+          "sha256": "e516905f9f8d2355f0e11bf93a30f77765c368b499a44d6be20862eaedd2f1df"
+        },
+        "v2/evidence/1181c0d06daa78dffbc64369104f26c38066323fcacf4ba00d851c179440a5eb.json": {
+          "bytes": 1408,
+          "sha256": "1181c0d06daa78dffbc64369104f26c38066323fcacf4ba00d851c179440a5eb"
+        },
+        "v2/evidence/8ea2d80744f5e70eb2af7c6e6115de8d194276516329d6ca683ca1d8262ebdcf.json": {
+          "bytes": 100277,
+          "sha256": "8ea2d80744f5e70eb2af7c6e6115de8d194276516329d6ca683ca1d8262ebdcf"
+        },
+        "v2/evidence/c6eae1f57bdb3532ebca931f272abb64e1dc99d88fd26cd7d3e2d1013a987e52.json": {
+          "bytes": 3264,
+          "sha256": "c6eae1f57bdb3532ebca931f272abb64e1dc99d88fd26cd7d3e2d1013a987e52"
+        },
+        "v2/evidence/6fd69dc66f4ce982dc3314c3082104cea2543b5cfc30ba68831fe4836a503af7.json": {
+          "bytes": 157528,
+          "sha256": "6fd69dc66f4ce982dc3314c3082104cea2543b5cfc30ba68831fe4836a503af7"
+        },
+        "v2/evidence/780626232947eda702d46da6f9253429a5f1f9995653e56468bd223802c984d0.json": {
+          "bytes": 18960,
+          "sha256": "780626232947eda702d46da6f9253429a5f1f9995653e56468bd223802c984d0"
+        },
+        "v2/evidence/ddce7d56e9976892e5e6e887c48c4660afb76386a6ef15103446667096b035d3.json": {
+          "bytes": 6988,
+          "sha256": "ddce7d56e9976892e5e6e887c48c4660afb76386a6ef15103446667096b035d3"
+        },
+        "v2/evidence/c12c85e3e67829ea467784613a811e3f381024c74738315e174f6e62cffed447.json": {
+          "bytes": 76024,
+          "sha256": "c12c85e3e67829ea467784613a811e3f381024c74738315e174f6e62cffed447"
+        },
+        "v2/evidence/46605224e9851071df8522c9d74ed70bf09ff1911d3d54448888f09a8449ff7e.json": {
+          "bytes": 138583,
+          "sha256": "46605224e9851071df8522c9d74ed70bf09ff1911d3d54448888f09a8449ff7e"
+        },
+        "v2/evidence/cca6ecf994b64aeb273f4d4cc814ac3cffbab4876b0212493a98ca7fa787d095.json": {
+          "bytes": 1349,
+          "sha256": "cca6ecf994b64aeb273f4d4cc814ac3cffbab4876b0212493a98ca7fa787d095"
+        },
+        "v2/evidence/b5780d13f2278b3eb91b94e4166f312f2ecb71acadda96aba49087cb7d0c7694.json": {
+          "bytes": 4503,
+          "sha256": "b5780d13f2278b3eb91b94e4166f312f2ecb71acadda96aba49087cb7d0c7694"
+        },
+        "v2/evidence/5c3a00f1db80ae5632ffe3ce734badbcde93575be1786094eb443c76c7801df0.json": {
+          "bytes": 651684,
+          "sha256": "5c3a00f1db80ae5632ffe3ce734badbcde93575be1786094eb443c76c7801df0"
+        },
+        "v2/evidence/f9cfcacdfa85a326fd758e70aeb74d9ee3972edbde4d8181a0db2d369dcf21e8.json": {
+          "bytes": 756,
+          "sha256": "f9cfcacdfa85a326fd758e70aeb74d9ee3972edbde4d8181a0db2d369dcf21e8"
+        },
+        "v2/evidence/eea493b38abcc45719d694f4ef4c58e29f5e2a4b7732ad24d9cec5b5cd2bdf08.json": {
+          "bytes": 121705,
+          "sha256": "eea493b38abcc45719d694f4ef4c58e29f5e2a4b7732ad24d9cec5b5cd2bdf08"
+        },
+        "v2/evidence/af8c65da2906b0b249bac4d895999b38b633adcad3579fe5b84bf1fb79b8c27c.json": {
+          "bytes": 75916,
+          "sha256": "af8c65da2906b0b249bac4d895999b38b633adcad3579fe5b84bf1fb79b8c27c"
+        },
+        "v2/evidence/0b67a54b17f48304e38226579ff0f013180d4400fc679185a360ff023c981eb9.json": {
+          "bytes": 4686,
+          "sha256": "0b67a54b17f48304e38226579ff0f013180d4400fc679185a360ff023c981eb9"
+        },
+        "v2/evidence/e3b5e58b70f231d6d087b9b1367ada454b147ba673b991ae273661bd98f893b6.json": {
+          "bytes": 1821,
+          "sha256": "e3b5e58b70f231d6d087b9b1367ada454b147ba673b991ae273661bd98f893b6"
+        },
+        "v2/evidence/fbeb2b16f1a61ff4281c22a9d31996e693e3fcbce709b63f91cdcb4dd971176a.json": {
+          "bytes": 106779,
+          "sha256": "fbeb2b16f1a61ff4281c22a9d31996e693e3fcbce709b63f91cdcb4dd971176a"
+        },
+        "v2/evidence/98c0ea8940db1950a14ec81cef83902fa0df663ef481c20f2b8e75d1639e6dca.json": {
+          "bytes": 252441,
+          "sha256": "98c0ea8940db1950a14ec81cef83902fa0df663ef481c20f2b8e75d1639e6dca"
+        },
+        "v2/evidence/dc1cabb4ae91d93c8ed29a5827056e6f2104315e0362653e5d34db521540b14b.md": {
+          "bytes": 1731,
+          "sha256": "dc1cabb4ae91d93c8ed29a5827056e6f2104315e0362653e5d34db521540b14b"
+        },
+        "v2/evidence/88bfb20711f1ef36438bab483c1b68dfeb3342b6da99fc101ceca744809e0dd0.json": {
+          "bytes": 1300,
+          "sha256": "88bfb20711f1ef36438bab483c1b68dfeb3342b6da99fc101ceca744809e0dd0"
+        },
+        "v2/evidence/593c4ff74cc7095af0578f3fca997c868ca50a3036c9455dc908d50969e1696d.json": {
+          "bytes": 1002,
+          "sha256": "593c4ff74cc7095af0578f3fca997c868ca50a3036c9455dc908d50969e1696d"
+        },
+        "v2/evidence/ccbdc84f3958a491b01b1f8fc606b1c7e3989ba178e79f3207e392f3efd617bb.json": {
+          "bytes": 286381,
+          "sha256": "ccbdc84f3958a491b01b1f8fc606b1c7e3989ba178e79f3207e392f3efd617bb"
+        },
+        "v2/evidence/de9d3735d5e986bdf03087e8d5568a1cb30c1df3e8ebc5c7b87ecb84343d493c.json": {
+          "bytes": 3996,
+          "sha256": "de9d3735d5e986bdf03087e8d5568a1cb30c1df3e8ebc5c7b87ecb84343d493c"
+        },
+        "v2/evidence/f7475599a958f1ffe174ee936e00c82f267e59df03588454ab1c0f9957526ad4.json": {
+          "bytes": 3652,
+          "sha256": "f7475599a958f1ffe174ee936e00c82f267e59df03588454ab1c0f9957526ad4"
+        },
+        "v2/evidence/ae120d1c51a53db822496a7bce4ea8ee556c775a85a82132ad0916a36a35f2b2.json": {
+          "bytes": 836,
+          "sha256": "ae120d1c51a53db822496a7bce4ea8ee556c775a85a82132ad0916a36a35f2b2"
+        },
+        "v2/evidence/41216241bad21ed1de69c1a4fc0baeb7eaf00e16de4209dccc2a99b24b656c6e.json": {
+          "bytes": 2905,
+          "sha256": "41216241bad21ed1de69c1a4fc0baeb7eaf00e16de4209dccc2a99b24b656c6e"
+        }
+      },
+      "all_output_bytes_equal": true,
+      "original_sources_unchanged": {
+        "research/benchmarks/comparative-v2/sources.json": {
+          "bytes": 8614,
+          "sha256": "71b5f7c9e312a4f8850a5efac71e715be8574ca904c956713cfe7c824cbeb095"
+        },
+        "research/benchmarks/comparative-v2/report.json": {
+          "bytes": 171347,
+          "sha256": "ee0cf795ffcf57a0e15a92328fba7db43cbdce0b1bbe0e2782663ba1d8dd5a90"
+        },
+        "research/benchmarks/candidate-independent/amortization-profile.json": {
+          "bytes": 1349,
+          "sha256": "cca6ecf994b64aeb273f4d4cc814ac3cffbab4876b0212493a98ca7fa787d095"
+        },
+        "research/benchmarks/candidate-independent/track-c-project-inventory/audit-plan.json": {
+          "bytes": 2905,
+          "sha256": "41216241bad21ed1de69c1a4fc0baeb7eaf00e16de4209dccc2a99b24b656c6e"
+        },
+        "research/benchmarks/candidate-independent/track-c-project-inventory/audit-result.json.gz": {
+          "bytes": 6862,
+          "sha256": "47ea79a7b6860365baa4a11c694e485658d76d073a71d4a0b511be4d9e778f11"
+        },
+        "research/benchmarks/candidate-independent/benchmark-source.json": {
+          "bytes": 6988,
+          "sha256": "ddce7d56e9976892e5e6e887c48c4660afb76386a6ef15103446667096b035d3"
+        },
+        "research/benchmarks/candidate-independent/case-corpus.json": {
+          "bytes": 18960,
+          "sha256": "780626232947eda702d46da6f9253429a5f1f9995653e56468bd223802c984d0"
+        },
+        "docs/evidence/discovery-component-panel-v1.json.gz": {
+          "bytes": 6303,
+          "sha256": "441edb2dfe887b7b0ac364fcf9515c360035d3316760c565bdec7aef06c36e18"
+        },
+        "docs/evidence/discovery-component-panel-exact-v1.json.gz": {
+          "bytes": 6381,
+          "sha256": "0c8b493e149a7f219e6c815fffaae2c5323287b0bf779be18b105817c22ca08f"
+        },
+        "docs/discovery-component-panel-protocol.md": {
+          "bytes": 3586,
+          "sha256": "e516905f9f8d2355f0e11bf93a30f77765c368b499a44d6be20862eaedd2f1df"
+        },
+        "research/benchmarks/candidate-independent/corpus-freeze-receipt.json": {
+          "bytes": 1821,
+          "sha256": "e3b5e58b70f231d6d087b9b1367ada454b147ba673b991ae273661bd98f893b6"
+        },
+        "docs/evidence/open-target-fan-in-v1.json.gz": {
+          "bytes": 14110,
+          "sha256": "561e7d98299b166e2cb297989dacafcc0d191869374130f316ad51bc7a243c60"
+        },
+        "docs/open-target-fan-in-control.md": {
+          "bytes": 1731,
+          "sha256": "dc1cabb4ae91d93c8ed29a5827056e6f2104315e0362653e5d34db521540b14b"
+        },
+        "research/benchmarks/candidate-independent/track-c-finite-differences/comparison-result.json": {
+          "bytes": 76024,
+          "sha256": "c12c85e3e67829ea467784613a811e3f381024c74738315e174f6e62cffed447"
+        },
+        "research/benchmarks/candidate-independent/track-c-finite-differences/comparison-plan.json": {
+          "bytes": 3996,
+          "sha256": "de9d3735d5e986bdf03087e8d5568a1cb30c1df3e8ebc5c7b87ecb84343d493c"
+        },
+        "research/benchmarks/candidate-independent/finite-sequence-candidate-forms.json": {
+          "bytes": 836,
+          "sha256": "ae120d1c51a53db822496a7bce4ea8ee556c775a85a82132ad0916a36a35f2b2"
+        },
+        "research/benchmarks/comparative-v2/hidden-rule-constant-denominators.json.gz": {
+          "bytes": 13682,
+          "sha256": "52467619a0163cecf685412638c5cc2308aba3c4d49fbe1b55458bfd8e9f4302"
+        },
+        "research/benchmarks/comparative-v2/hidden-rule-current.json.gz": {
+          "bytes": 12884,
+          "sha256": "9f7ded227960f009d04c929d47a33852d7cca8367eb24780947711915eec5592"
+        },
+        "research/benchmarks/comparative-v2/hidden-rule-historical.json.gz": {
+          "bytes": 13724,
+          "sha256": "14176e9aa0dd728d745ff23c0dc693446a7a198353ac7faf43e2d032eea9c595"
+        },
+        "research/benchmarks/candidate-independent/track-c-project-inventory/historical-adapter-runs.json.gz": {
+          "bytes": 21291,
+          "sha256": "de721248de5ecef3a502f0feaa63a6aaa4eddc4ae23010f7ef0d9ffed12ae8bf"
+        },
+        "research/benchmarks/comparative-v2/legacy.json.gz": {
+          "bytes": 17844,
+          "sha256": "ae288bc9907630141f248cd447b2e646d5b2fcd7de65f6fe56633a51a6132edc"
+        },
+        "research/benchmarks/candidate-independent/track-c-open-macros/comparison-result.json.gz": {
+          "bytes": 8825,
+          "sha256": "6ac0f3e399f12c8edd9c2f734cf2fb0ceed7b4db5a74613052e63a05f266a6bd"
+        },
+        "research/benchmarks/candidate-independent/track-c-open-macros/comparison-plan.json": {
+          "bytes": 4503,
+          "sha256": "b5780d13f2278b3eb91b94e4166f312f2ecb71acadda96aba49087cb7d0c7694"
+        },
+        "research/benchmarks/candidate-independent/macro-primitives.json": {
+          "bytes": 1408,
+          "sha256": "1181c0d06daa78dffbc64369104f26c38066323fcacf4ba00d851c179440a5eb"
+        },
+        "research/benchmarks/candidate-independent/track-c-rational-grammar/comparison-result.json.gz": {
+          "bytes": 7097,
+          "sha256": "209c90a6bd3c1f3c2a058576d2f02a831d0affc5a1424917079615f7d64bdc8a"
+        },
+        "research/benchmarks/candidate-independent/rational-assumption-primitives.json": {
+          "bytes": 1387,
+          "sha256": "7a79fbc56128f366d7e77db589c4c3359743ecb74354efb3d0897fc174f02144"
+        },
+        "research/benchmarks/candidate-independent/track-c-rational-grammar/comparison-plan.json": {
+          "bytes": 4747,
+          "sha256": "cb4aeb6cc607f7b42da33000a493f1402e6534aee5513c1feec68836146dd124"
+        },
+        "research/benchmarks/candidate-independent/track-c-recurrence/comparison-result.json": {
+          "bytes": 75916,
+          "sha256": "af8c65da2906b0b249bac4d895999b38b633adcad3579fe5b84bf1fb79b8c27c"
+        },
+        "research/benchmarks/candidate-independent/track-c-recurrence/comparison-plan.json": {
+          "bytes": 3652,
+          "sha256": "f7475599a958f1ffe174ee936e00c82f267e59df03588454ab1c0f9957526ad4"
+        },
+        "research/benchmarks/candidate-independent/track-c-project-inventory/reference-catalogue.json": {
+          "bytes": 1300,
+          "sha256": "88bfb20711f1ef36438bab483c1b68dfeb3342b6da99fc101ceca744809e0dd0"
+        },
+        "research/benchmarks/comparative-v2/rewriting.json.gz": {
+          "bytes": 3991,
+          "sha256": "21ab16157cbf4808c1fb8400f9f80f3d50e2e8e2dfc8d33c7549c84e6b9a86ee"
+        },
+        "research/benchmarks/track-f-stage-allocation/measured.json.gz": {
+          "bytes": 86396,
+          "sha256": "733fc83750270e95987b1d1ac173cd928ce634acfbd0913fd0f93b66a221a7ed"
+        },
+        "research/benchmarks/track-f-stage-allocation/plan.json": {
+          "bytes": 4686,
+          "sha256": "0b67a54b17f48304e38226579ff0f013180d4400fc679185a360ff023c981eb9"
+        },
+        "research/benchmarks/track-f-stage-allocation/qualification.json.gz": {
+          "bytes": 3908,
+          "sha256": "efc5cad67f0677ae15321deb3098f597e61bc46bbdf8162e12082b4706642188"
+        },
+        "docs/evidence/autopilot-controller-comparison-v1.json.gz": {
+          "bytes": 19496,
+          "sha256": "d65c3091659091eb4b57098c84eeaea5cadb29b0c78db29d31bbcc4fd12c4bdd"
+        },
+        "docs/autopilot-controller-comparison.md": {
+          "bytes": 2765,
+          "sha256": "7ddc243adfd1297f1c1c331453872cbea501fe2beddcfd7145a7c1e8be250f8e"
+        },
+        "research/benchmarks/track-d-public-transfer/evaluation.json": {
+          "bytes": 1002,
+          "sha256": "593c4ff74cc7095af0578f3fca997c868ca50a3036c9455dc908d50969e1696d"
+        },
+        "research/benchmarks/track-d-public-transfer/formation.json": {
+          "bytes": 756,
+          "sha256": "f9cfcacdfa85a326fd758e70aeb74d9ee3972edbde4d8181a0db2d369dcf21e8"
+        },
+        "research/benchmarks/track-d-public-transfer/formation-result.json": {
+          "bytes": 43593,
+          "sha256": "d613013350cf0959d6e4e45f7f16d9d31b8f3cb6231fc1fe287443c186d70bef"
+        },
+        "research/benchmarks/track-d-public-transfer/plan.json": {
+          "bytes": 3264,
+          "sha256": "c6eae1f57bdb3532ebca931f272abb64e1dc99d88fd26cd7d3e2d1013a987e52"
+        },
+        "research/benchmarks/track-d-public-transfer/posthoc-family-labels.json": {
+          "bytes": 86,
+          "sha256": "ef33ccd33dc3d2d48609bb0971abc9a0211e5f137d5d9ee7dd78254d2e0e7265"
+        },
+        "research/benchmarks/track-d-public-transfer/transfer-result.json": {
+          "bytes": 33345,
+          "sha256": "9c10cf1e8a36659204183674e0c94e820c18424862dc62e06d647883e1343605"
+        }
+      },
+      "result_count": 71,
+      "dispositions": [
+        "EXECUTED"
+      ]
+    },
+    "commands": [
+      {
+        "name": "public-validated-a",
+        "command": [
+          "/workspace/scratch/743c18c2db2f/math-reach.4xbJwv/jdk25/bin/java",
+          "-Xmx512m",
+          "-cp",
+          "/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-benchmarks/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/app/target/test-classes:/home/agent/primzahlen-prs-20261210/work-search-identity/app/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-discovery-sdk/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-plugin-api/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-extension-api/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-extension-runtime/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-core/target/classes:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/com/fasterxml/jackson/core/jackson-annotations/2.23/jackson-annotations-2.23.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/com/fasterxml/jackson/core/jackson-databind/2.23.0/jackson-databind-2.23.0.jar:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-egraph/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-search/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-validation/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-math-algorithms/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-measurement-core/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-optimization-sdk/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-persistence/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-persistence-hibernate/target/classes:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/hibernate/orm/hibernate-core/7.4.17.Final/hibernate-core-7.4.17.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/jakarta/transaction/jakarta.transaction-api/2.0.1/jakarta.transaction-api-2.0.1.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/jboss/logging/jboss-logging/3.6.1.Final/jboss-logging-3.6.1.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/hibernate/models/hibernate-models/1.1.2/hibernate-models-1.1.2.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/net/bytebuddy/byte-buddy/1.18.14/byte-buddy-1.18.14.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/jakarta/xml/bind/jakarta.xml.bind-api/4.0.4/jakarta.xml.bind-api-4.0.4.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/jakarta/activation/jakarta.activation-api/2.1.4/jakarta.activation-api-2.1.4.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/glassfish/jaxb/jaxb-runtime/4.0.7/jaxb-runtime-4.0.7.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/glassfish/jaxb/jaxb-core/4.0.7/jaxb-core-4.0.7.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/eclipse/angus/angus-activation/2.0.3/angus-activation-2.0.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/glassfish/jaxb/txw2/4.0.7/txw2-4.0.7.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/com/sun/istack/istack-commons-runtime/4.1.2/istack-commons-runtime-4.1.2.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/jakarta/inject/jakarta.inject-api/2.0.1/jakarta.inject-api-2.0.1.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/antlr/antlr4-runtime/4.13.2/antlr4-runtime-4.13.2.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/hibernate/search/hibernate-search-mapper-orm/8.4.1.Final/hibernate-search-mapper-orm-8.4.1.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/hibernate/search/hibernate-search-engine/8.4.1.Final/hibernate-search-engine-8.4.1.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/hibernate/search/hibernate-search-mapper-pojo-base/8.4.1.Final/hibernate-search-mapper-pojo-base-8.4.1.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/hibernate/search/hibernate-search-util-common/8.4.1.Final/hibernate-search-util-common-8.4.1.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/io/smallrye/jandex/3.3.2/jandex-3.3.2.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/hibernate/search/hibernate-search-backend-lucene/8.4.1.Final/hibernate-search-backend-lucene-8.4.1.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/apache/lucene/lucene-core/9.12.3/lucene-core-9.12.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/apache/lucene/lucene-analysis-common/9.12.3/lucene-analysis-common-9.12.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/apache/lucene/lucene-queryparser/9.12.3/lucene-queryparser-9.12.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/apache/lucene/lucene-queries/9.12.3/lucene-queries-9.12.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/apache/lucene/lucene-sandbox/9.12.3/lucene-sandbox-9.12.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/apache/lucene/lucene-facet/9.12.3/lucene-facet-9.12.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/apache/lucene/lucene-join/9.12.3/lucene-join-9.12.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/com/carrotsearch/hppc/0.10.0/hppc-0.10.0.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/apache/lucene/lucene-highlighter/9.12.3/lucene-highlighter-9.12.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/apache/lucene/lucene-memory/9.12.3/lucene-memory-9.12.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/hibernate/validator/hibernate-validator/9.2.0.Final/hibernate-validator-9.2.0.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/jakarta/validation/jakarta.validation-api/3.1.1/jakarta.validation-api-3.1.1.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/com/fasterxml/classmate/1.8.0/classmate-1.8.0.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/hibernate/accessor/hibernate-accessor/0.1.0/hibernate-accessor-0.1.0.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/glassfish/jakarta.el/5.0.0-M1/jakarta.el-5.0.0-M1.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/jakarta/el/jakarta.el-api/5.0.0/jakarta.el-api-5.0.0.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/eclipse/yasson/yasson/3.0.5/yasson-3.0.5.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/jakarta/json/bind/jakarta.json.bind-api/3.0.1/jakarta.json.bind-api-3.0.1.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/jakarta/json/jakarta.json-api/2.1.3/jakarta.json-api-2.1.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/eclipse/parsson/parsson/1.1.9/parsson-1.1.9.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/postgresql/postgresql/42.7.15/postgresql-42.7.15.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/checkerframework/checker-qual/3.55.1/checker-qual-3.55.1.jar:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-learning/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-solver-ir/target/classes:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/com/fasterxml/jackson/datatype/jackson-datatype-jsr310/2.23.0/jackson-datatype-jsr310-2.23.0.jar:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-experiments/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-cli/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-discovery/target/classes:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/neo4j/driver/neo4j-java-driver/6.4.0/neo4j-java-driver-6.4.0.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/neo4j/bolt/neo4j-bolt-connection/12.2.2/neo4j-bolt-connection-12.2.2.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/neo4j/bolt/neo4j-bolt-connection-codec/12.2.2/neo4j-bolt-connection-codec-12.2.2.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/neo4j/bolt/neo4j-bolt-connection-netty/12.2.2/neo4j-bolt-connection-netty-12.2.2.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/io/netty/netty-handler/4.2.21.Final/netty-handler-4.2.21.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/io/netty/netty-common/4.2.21.Final/netty-common-4.2.21.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/io/netty/netty-resolver/4.2.21.Final/netty-resolver-4.2.21.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/io/netty/netty-buffer/4.2.21.Final/netty-buffer-4.2.21.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/io/netty/netty-transport/4.2.21.Final/netty-transport-4.2.21.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/io/netty/netty-transport-native-unix-common/4.2.21.Final/netty-transport-native-unix-common-4.2.21.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/io/netty/netty-codec-base/4.2.21.Final/netty-codec-base-4.2.21.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/io/netty/netty-tcnative-classes/2.0.85.Final/netty-tcnative-classes-2.0.85.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/neo4j/bolt/neo4j-bolt-connection-pooled/12.2.2/neo4j-bolt-connection-pooled-12.2.2.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/neo4j/bolt/neo4j-bolt-connection-routed/12.2.2/neo4j-bolt-connection-routed-12.2.2.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/reactivestreams/reactive-streams/1.0.4/reactive-streams-1.0.4.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/io/projectreactor/reactor-core/3.7.19/reactor-core-3.7.19.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/jakarta/persistence/jakarta.persistence-api/3.2.0/jakarta.persistence-api-3.2.0.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/graalvm/polyglot/polyglot/25.6.5.1/polyglot-25.6.5.1.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/graalvm/sdk/collections/25.6.5.1/collections-25.6.5.1.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/graalvm/sdk/nativeimage/25.6.5.1/nativeimage-25.6.5.1.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/graalvm/sdk/word/25.6.5.1/word-25.6.5.1.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/com/fasterxml/jackson/dataformat/jackson-dataformat-yaml/2.23.0/jackson-dataformat-yaml-2.23.0.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/yaml/snakeyaml/2.5/snakeyaml-2.5.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/com/fasterxml/jackson/core/jackson-core/2.23.0/jackson-core-2.23.0.jar:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-solver-portfolio/target/classes:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/junit/jupiter/junit-jupiter/6.1.3/junit-jupiter-6.1.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/junit/jupiter/junit-jupiter-api/6.1.3/junit-jupiter-api-6.1.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/junit/platform/junit-platform-commons/6.1.3/junit-platform-commons-6.1.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/junit/jupiter/junit-jupiter-params/6.1.3/junit-jupiter-params-6.1.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/junit/jupiter/junit-jupiter-engine/6.1.3/junit-jupiter-engine-6.1.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/junit/platform/junit-platform-engine/6.1.3/junit-platform-engine-6.1.3.jar:",
+          "de.regelsuche.benchmarks.ComparativeBenchmarkMain",
+          "--public",
+          "/home/agent/primzahlen-prs-20261210/work-search-identity",
+          "/workspace/scratch/6ae3b35d1a88/qualification-r1642-comparative/public-validated-a"
+        ],
+        "environment": {
+          "JAVA_HOME": "/workspace/scratch/743c18c2db2f/math-reach.4xbJwv/jdk25",
+          "MAVEN_OPTS": "-Xmx512m",
+          "JAVA_TOOL_OPTIONS": "-Xmx512m",
+          "REGELSUCHE_SYMPY_PYTHON": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3"
+        },
+        "source_sha256": {
+          "regelsuche-benchmarks/pom.xml": "8141b7fef4acbda8051b66af5ead375b5ca9bf40517422daf0bbee5a7eb7f948",
+          "regelsuche-benchmarks/src/main/java/de/regelsuche/benchmarks/ComparativeBenchmarkMain.java": "39a09a6fcc7276245aa958db0dbc7ec0a0e00789eda03f588cb8cdf526bba2c1",
+          "regelsuche-benchmarks/src/main/java/de/regelsuche/benchmarks/ComparativeBenchmarkRunner.java": "388d378101d40321765a904cb92bdc6c9b92d64bf7bfa77ae52182b2ce01a6ab",
+          "regelsuche-benchmarks/src/main/java/de/regelsuche/benchmarks/SharedFragmentRewriteBenchmark.java": "fab5417537c267fe6134e2821cdeaf1ae4befc3483dd4d5724f5f0f946143542",
+          "regelsuche-search/pom.xml": "dc154d4b10d77ad473d570986a4c5743a3ed2ea7084fdae4ef5252335311d98e",
+          "regelsuche-search/src/main/java/de/regelsuche/search/strategy/AStarSearchStrategy.java": "cbba3584778fea96c4a4f3f54d480a1e9d434046c3bf538ec9a7d0ef0c731f04",
+          "regelsuche-search/src/test/java/de/regelsuche/search/strategy/BestFirstSyntaxContinuationTest.java": "8dd5d86a6ed7e5e82cdb42af2ce4d103c8e6edfc23da04c6796a532bdcae1e55",
+          "regelsuche-benchmarks/src/test/java/de/regelsuche/benchmarks/ComparativeHistoricalPublicationTest.java": "cd2211a57860368a2e1d38caf060b9b03e9892ec14790ff03c09bb0e0cd2e6d8",
+          "regelsuche-benchmarks/src/test/java/de/regelsuche/benchmarks/SharedFragmentHistoricalPublicationTest.java": "c5d5810a68f803b24ae52b9681d0d31d8b7b4f8e075be17f874941a39d39c158"
+        },
+        "exit": 0
+      },
+      {
+        "name": "public-validated-b",
+        "command": [
+          "/workspace/scratch/743c18c2db2f/math-reach.4xbJwv/jdk25/bin/java",
+          "-Xmx512m",
+          "-cp",
+          "/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-benchmarks/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/app/target/test-classes:/home/agent/primzahlen-prs-20261210/work-search-identity/app/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-discovery-sdk/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-plugin-api/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-extension-api/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-extension-runtime/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-core/target/classes:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/com/fasterxml/jackson/core/jackson-annotations/2.23/jackson-annotations-2.23.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/com/fasterxml/jackson/core/jackson-databind/2.23.0/jackson-databind-2.23.0.jar:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-egraph/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-search/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-validation/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-math-algorithms/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-measurement-core/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-optimization-sdk/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-persistence/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-persistence-hibernate/target/classes:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/hibernate/orm/hibernate-core/7.4.17.Final/hibernate-core-7.4.17.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/jakarta/transaction/jakarta.transaction-api/2.0.1/jakarta.transaction-api-2.0.1.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/jboss/logging/jboss-logging/3.6.1.Final/jboss-logging-3.6.1.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/hibernate/models/hibernate-models/1.1.2/hibernate-models-1.1.2.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/net/bytebuddy/byte-buddy/1.18.14/byte-buddy-1.18.14.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/jakarta/xml/bind/jakarta.xml.bind-api/4.0.4/jakarta.xml.bind-api-4.0.4.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/jakarta/activation/jakarta.activation-api/2.1.4/jakarta.activation-api-2.1.4.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/glassfish/jaxb/jaxb-runtime/4.0.7/jaxb-runtime-4.0.7.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/glassfish/jaxb/jaxb-core/4.0.7/jaxb-core-4.0.7.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/eclipse/angus/angus-activation/2.0.3/angus-activation-2.0.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/glassfish/jaxb/txw2/4.0.7/txw2-4.0.7.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/com/sun/istack/istack-commons-runtime/4.1.2/istack-commons-runtime-4.1.2.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/jakarta/inject/jakarta.inject-api/2.0.1/jakarta.inject-api-2.0.1.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/antlr/antlr4-runtime/4.13.2/antlr4-runtime-4.13.2.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/hibernate/search/hibernate-search-mapper-orm/8.4.1.Final/hibernate-search-mapper-orm-8.4.1.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/hibernate/search/hibernate-search-engine/8.4.1.Final/hibernate-search-engine-8.4.1.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/hibernate/search/hibernate-search-mapper-pojo-base/8.4.1.Final/hibernate-search-mapper-pojo-base-8.4.1.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/hibernate/search/hibernate-search-util-common/8.4.1.Final/hibernate-search-util-common-8.4.1.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/io/smallrye/jandex/3.3.2/jandex-3.3.2.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/hibernate/search/hibernate-search-backend-lucene/8.4.1.Final/hibernate-search-backend-lucene-8.4.1.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/apache/lucene/lucene-core/9.12.3/lucene-core-9.12.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/apache/lucene/lucene-analysis-common/9.12.3/lucene-analysis-common-9.12.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/apache/lucene/lucene-queryparser/9.12.3/lucene-queryparser-9.12.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/apache/lucene/lucene-queries/9.12.3/lucene-queries-9.12.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/apache/lucene/lucene-sandbox/9.12.3/lucene-sandbox-9.12.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/apache/lucene/lucene-facet/9.12.3/lucene-facet-9.12.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/apache/lucene/lucene-join/9.12.3/lucene-join-9.12.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/com/carrotsearch/hppc/0.10.0/hppc-0.10.0.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/apache/lucene/lucene-highlighter/9.12.3/lucene-highlighter-9.12.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/apache/lucene/lucene-memory/9.12.3/lucene-memory-9.12.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/hibernate/validator/hibernate-validator/9.2.0.Final/hibernate-validator-9.2.0.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/jakarta/validation/jakarta.validation-api/3.1.1/jakarta.validation-api-3.1.1.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/com/fasterxml/classmate/1.8.0/classmate-1.8.0.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/hibernate/accessor/hibernate-accessor/0.1.0/hibernate-accessor-0.1.0.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/glassfish/jakarta.el/5.0.0-M1/jakarta.el-5.0.0-M1.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/jakarta/el/jakarta.el-api/5.0.0/jakarta.el-api-5.0.0.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/eclipse/yasson/yasson/3.0.5/yasson-3.0.5.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/jakarta/json/bind/jakarta.json.bind-api/3.0.1/jakarta.json.bind-api-3.0.1.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/jakarta/json/jakarta.json-api/2.1.3/jakarta.json-api-2.1.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/eclipse/parsson/parsson/1.1.9/parsson-1.1.9.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/postgresql/postgresql/42.7.15/postgresql-42.7.15.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/checkerframework/checker-qual/3.55.1/checker-qual-3.55.1.jar:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-learning/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-solver-ir/target/classes:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/com/fasterxml/jackson/datatype/jackson-datatype-jsr310/2.23.0/jackson-datatype-jsr310-2.23.0.jar:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-experiments/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-cli/target/classes:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-discovery/target/classes:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/neo4j/driver/neo4j-java-driver/6.4.0/neo4j-java-driver-6.4.0.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/neo4j/bolt/neo4j-bolt-connection/12.2.2/neo4j-bolt-connection-12.2.2.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/neo4j/bolt/neo4j-bolt-connection-codec/12.2.2/neo4j-bolt-connection-codec-12.2.2.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/neo4j/bolt/neo4j-bolt-connection-netty/12.2.2/neo4j-bolt-connection-netty-12.2.2.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/io/netty/netty-handler/4.2.21.Final/netty-handler-4.2.21.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/io/netty/netty-common/4.2.21.Final/netty-common-4.2.21.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/io/netty/netty-resolver/4.2.21.Final/netty-resolver-4.2.21.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/io/netty/netty-buffer/4.2.21.Final/netty-buffer-4.2.21.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/io/netty/netty-transport/4.2.21.Final/netty-transport-4.2.21.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/io/netty/netty-transport-native-unix-common/4.2.21.Final/netty-transport-native-unix-common-4.2.21.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/io/netty/netty-codec-base/4.2.21.Final/netty-codec-base-4.2.21.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/io/netty/netty-tcnative-classes/2.0.85.Final/netty-tcnative-classes-2.0.85.Final.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/neo4j/bolt/neo4j-bolt-connection-pooled/12.2.2/neo4j-bolt-connection-pooled-12.2.2.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/neo4j/bolt/neo4j-bolt-connection-routed/12.2.2/neo4j-bolt-connection-routed-12.2.2.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/reactivestreams/reactive-streams/1.0.4/reactive-streams-1.0.4.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/io/projectreactor/reactor-core/3.7.19/reactor-core-3.7.19.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/jakarta/persistence/jakarta.persistence-api/3.2.0/jakarta.persistence-api-3.2.0.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/graalvm/polyglot/polyglot/25.6.5.1/polyglot-25.6.5.1.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/graalvm/sdk/collections/25.6.5.1/collections-25.6.5.1.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/graalvm/sdk/nativeimage/25.6.5.1/nativeimage-25.6.5.1.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/graalvm/sdk/word/25.6.5.1/word-25.6.5.1.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/com/fasterxml/jackson/dataformat/jackson-dataformat-yaml/2.23.0/jackson-dataformat-yaml-2.23.0.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/yaml/snakeyaml/2.5/snakeyaml-2.5.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/com/fasterxml/jackson/core/jackson-core/2.23.0/jackson-core-2.23.0.jar:/home/agent/primzahlen-prs-20261210/work-search-identity/regelsuche-solver-portfolio/target/classes:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/junit/jupiter/junit-jupiter/6.1.3/junit-jupiter-6.1.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/junit/jupiter/junit-jupiter-api/6.1.3/junit-jupiter-api-6.1.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/junit/platform/junit-platform-commons/6.1.3/junit-platform-commons-6.1.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/junit/jupiter/junit-jupiter-params/6.1.3/junit-jupiter-params-6.1.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/junit/jupiter/junit-jupiter-engine/6.1.3/junit-jupiter-engine-6.1.3.jar:/workspace/scratch/6ae3b35d1a88/qualification-r669/repository/org/junit/platform/junit-platform-engine/6.1.3/junit-platform-engine-6.1.3.jar:",
+          "de.regelsuche.benchmarks.ComparativeBenchmarkMain",
+          "--public",
+          "/home/agent/primzahlen-prs-20261210/work-search-identity",
+          "/workspace/scratch/6ae3b35d1a88/qualification-r1642-comparative/public-validated-b"
+        ],
+        "environment": {
+          "JAVA_HOME": "/workspace/scratch/743c18c2db2f/math-reach.4xbJwv/jdk25",
+          "MAVEN_OPTS": "-Xmx512m",
+          "JAVA_TOOL_OPTIONS": "-Xmx512m",
+          "REGELSUCHE_SYMPY_PYTHON": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3"
+        },
+        "source_sha256": {
+          "regelsuche-benchmarks/pom.xml": "8141b7fef4acbda8051b66af5ead375b5ca9bf40517422daf0bbee5a7eb7f948",
+          "regelsuche-benchmarks/src/main/java/de/regelsuche/benchmarks/ComparativeBenchmarkMain.java": "39a09a6fcc7276245aa958db0dbc7ec0a0e00789eda03f588cb8cdf526bba2c1",
+          "regelsuche-benchmarks/src/main/java/de/regelsuche/benchmarks/ComparativeBenchmarkRunner.java": "388d378101d40321765a904cb92bdc6c9b92d64bf7bfa77ae52182b2ce01a6ab",
+          "regelsuche-benchmarks/src/main/java/de/regelsuche/benchmarks/SharedFragmentRewriteBenchmark.java": "fab5417537c267fe6134e2821cdeaf1ae4befc3483dd4d5724f5f0f946143542",
+          "regelsuche-search/pom.xml": "dc154d4b10d77ad473d570986a4c5743a3ed2ea7084fdae4ef5252335311d98e",
+          "regelsuche-search/src/main/java/de/regelsuche/search/strategy/AStarSearchStrategy.java": "cbba3584778fea96c4a4f3f54d480a1e9d434046c3bf538ec9a7d0ef0c731f04",
+          "regelsuche-search/src/test/java/de/regelsuche/search/strategy/BestFirstSyntaxContinuationTest.java": "8dd5d86a6ed7e5e82cdb42af2ce4d103c8e6edfc23da04c6796a532bdcae1e55",
+          "regelsuche-benchmarks/src/test/java/de/regelsuche/benchmarks/ComparativeHistoricalPublicationTest.java": "cd2211a57860368a2e1d38caf060b9b03e9892ec14790ff03c09bb0e0cd2e6d8",
+          "regelsuche-benchmarks/src/test/java/de/regelsuche/benchmarks/SharedFragmentHistoricalPublicationTest.java": "c5d5810a68f803b24ae52b9681d0d31d8b7b4f8e075be17f874941a39d39c158"
+        },
+        "exit": 0
+      }
+    ],
+    "toolchain": {
+      "wheel": "z3_solver-4.8.12.0-py2.py3-none-manylinux1_x86_64.whl",
+      "wheel_sha256": "ffdbb89bc30befcef9b5cfb118d690b452320dccd44a6ae2f7b81caa369de042",
+      "binary": "/workspace/scratch/6ae3b35d1a88/qualification-r1642-comparative/tools/z3-4.8.12/z3_solver-4.8.12.0.data/data/bin/z3",
+      "binary_sha256": "5e07d54b632292a7bcc8528a82903323f7d74bd98844dea459ecaaebc4291b3a",
+      "version": "Z3 version 4.8.12 - 64 bit",
+      "scope": "Private extracted solver binary; no environment or global package installation changed. SymPy 1.14.0 comes from the pre-existing primary Python runtime."
+    }
+  },
+  "native": {
+    "execution": {
+      "extractor_repository": "carstenartur/ai-knowledge-extractor",
+      "extractor_ref": "b409bed957c31d63ce7b6ef37205890f0f0ebd9a",
+      "source_files_verified": 37,
+      "dependencies_verified": 19,
+      "wrapper_sha256": "06cd3f86886477ae39d4563c74efbfb5fdf9463f02afe8fa9c43badd46f00ace",
+      "policy_sha256": {
+        "config/quality/complexity-hotspots.json": "67cfc003891fcb8765a0d9999ce68fe4d65f357d189af21d099d6e3dbb3b50d4",
+        "ai-knowledge-verification/build.gradle": "d98aab126212c0a594a46faf9b94fc01b3adcbb98c491d6b2aeb5549792b891b",
+        "gradle/ai-knowledge-verification.gradle": "dc0d8833e2fbb0cf045326b4a6924abc0717dfa21247b6a026d4ad5915176368",
+        "gradle.properties": "2d0c622ff20ce78d0432c004df2dba7af170bdb50f5ce68faffdc5bcd1f1b285",
+        "settings.gradle": "4f0aede6b6e36d32fa8fc84f301bed1d98fe0d295d2775d0d1aa32a6a34265af",
+        "ai-knowledge/capabilities.seed.yaml": "16d64630109485ca14a5c1566d64084f3b932d7edf52bf70facd4274de0b8d0b",
+        "ai-knowledge/claims.seed.yaml": "013935ebad67ff3868602be8c68b73dba723610ad5ba728113f87e114f3dc108"
+      },
+      "complete_source": "/workspace/scratch/6ae3b35d1a88/qualification-r1642-comparative/source-native",
+      "commands": [
+        {
+          "name": "compile",
+          "command": [
+            "/workspace/scratch/743c18c2db2f/math-reach.4xbJwv/jdk25/bin/javac",
+            "-J-Xmx512m",
+            "--release",
+            "25",
+            "-cp",
+            "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.jdt.core-3.41.0.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.core.resources-3.22.100.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.core.expressions-3.9.400.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/jna-5.16.0.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.osgi-3.23.0.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.core.runtime-3.33.0.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.equinox.common-3.20.0.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.core.jobs-3.15.500.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.equinox.registry-3.12.300.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.equinox.preferences-3.11.300.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.osgi.service.prefs-1.1.2.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/osgi.annotation-8.0.1.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.core.contenttype-3.9.600.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.equinox.app-1.7.300.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.core.filesystem-1.11.100.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/jna-platform-5.15.0.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.text-3.14.300.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.core.commands-3.12.300.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/ecj-3.41.0.jar",
+            "-d",
+            "/workspace/scratch/6ae3b35d1a88/qualification-r1642-app/native-classes",
+            "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/AiKnowledgeArtifactVerifier.java",
+            "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/AiKnowledgeRunner.java",
+            "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/BuildMetadata.java",
+            "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/CapabilityEvidence.java",
+            "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/CodeComplexityAnalyzer.java",
+            "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/ContextFootprintMetrics.java",
+            "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/EmpiricalBenchmarkSupport.java",
+            "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/ExtractionOptions.java",
+            "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/JavaSourceMetadata.java",
+            "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/JsonSupport.java",
+            "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/KnowledgeExtractionPipeline.java",
+            "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/KnowledgeQualityGate.java",
+            "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/MarkdownMetadata.java",
+            "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/MavenMetadata.java",
+            "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/ModelProfileSupport.java",
+            "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/ReportAnalyzer.java",
+            "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/RepositoryScanner.java",
+            "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/RepositorySnapshot.java",
+            "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/ReviewContextGenerator.java",
+            "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/SeedSupport.java",
+            "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/StableIo.java",
+            "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/StrictJsonReader.java",
+            "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/TrendAnalyzer.java",
+            "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/context/SeedContextGenerator.java",
+            "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/javabasic/BasicJavaKnowledgeProvider.java",
+            "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/javajdt/JdtJavaKnowledgeProvider.java",
+            "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/javajdt/JdtSearchJavaKnowledgeProvider.java",
+            "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/javaspi/JavaKnowledgeProvider.java",
+            "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/javaspi/JavaKnowledgeRequest.java",
+            "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/javaspi/JavaKnowledgeResult.java",
+            "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/linker/CapabilityLinker.java",
+            "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/linker/ClaimVerifier.java",
+            "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/model/RepositoryFacts.java",
+            "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/repositoryscan/BuildModuleScanner.java",
+            "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/repositoryscan/MarkdownDocumentScanner.java",
+            "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/repositoryscan/RepositoryEvidenceScanner.java",
+            "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/repositoryscan/RepositoryFileInventoryScanner.java",
+            "/workspace/scratch/6ae3b35d1a88/native-checks/NativeKnowledgeMain.java"
+          ],
+          "exit": 0,
+          "log_sha256": "66bcca1c459c184393ca1ea31a078957c7f00ee39c306aba62c0f924af7bc171"
+        },
+        {
+          "name": "native",
+          "command": [
+            "/workspace/scratch/743c18c2db2f/math-reach.4xbJwv/jdk25/bin/java",
+            "-Xmx512m",
+            "-cp",
+            "/workspace/scratch/6ae3b35d1a88/qualification-r1642-app/native-classes:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.jdt.core-3.41.0.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.core.resources-3.22.100.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.core.expressions-3.9.400.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/jna-5.16.0.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.osgi-3.23.0.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.core.runtime-3.33.0.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.equinox.common-3.20.0.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.core.jobs-3.15.500.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.equinox.registry-3.12.300.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.equinox.preferences-3.11.300.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.osgi.service.prefs-1.1.2.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/osgi.annotation-8.0.1.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.core.contenttype-3.9.600.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.equinox.app-1.7.300.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.core.filesystem-1.11.100.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/jna-platform-5.15.0.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.text-3.14.300.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.core.commands-3.12.300.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/ecj-3.41.0.jar",
+            "org.aiknowledge.core.NativeKnowledgeMain",
+            "/workspace/scratch/6ae3b35d1a88/qualification-r1642-comparative/source-native",
+            "/workspace/scratch/6ae3b35d1a88/qualification-r1642-comparative/native-source/reports"
+          ],
+          "exit": 0,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "hotspot",
+          "command": [
+            "/workspace/scratch/743c18c2db2f/math-reach.4xbJwv/jdk25/bin/java",
+            "-Xmx512m",
+            "-cp",
+            "/workspace/scratch/6ae3b35d1a88/native-checks/gate-classes:/workspace/scratch/d2add24f6e2d-recovery/runtime/m2/com/fasterxml/jackson/core/jackson-annotations/2.23/jackson-annotations-2.23.jar:/workspace/scratch/d2add24f6e2d-recovery/runtime/m2/com/fasterxml/jackson/core/jackson-databind/2.23.0/jackson-databind-2.23.0.jar:/workspace/scratch/d2add24f6e2d-recovery/runtime/m2/com/fasterxml/jackson/core/jackson-core/2.23.0/jackson-core-2.23.0.jar",
+            "de.regelsuche.quality.complexity.ComplexityHotspotReportMain",
+            "/workspace/scratch/6ae3b35d1a88/qualification-r1642-comparative/native-source/reports/complexity.json",
+            "/workspace/scratch/6ae3b35d1a88/qualification-r1642-comparative/source-native/config/quality/complexity-hotspots.json",
+            "/workspace/scratch/6ae3b35d1a88/qualification-r1642-comparative/native-source/hotspots"
+          ],
+          "exit": 0,
+          "log_sha256": "513066c419be2cf1bc353747af7650506325919fee08c43a2f11a38d4223dd62"
+        },
+        {
+          "name": "artifacts",
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+            "-B",
+            "/workspace/scratch/6ae3b35d1a88/qualification-r1642-comparative/source-native/scripts/verify-ai-knowledge-artifacts.py",
+            "--root",
+            "/workspace/scratch/6ae3b35d1a88/qualification-r1642-comparative/native-source/reports"
+          ],
+          "exit": 0,
+          "log_sha256": "de4a6a61117cdb7bf187929389aeb39c9290174e079b38ce0c1ae690441ad05f"
+        },
+        {
+          "name": "negative-controls",
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+            "-B",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "scripts",
+            "-p",
+            "test_ai_knowledge_coverage.py"
+          ],
+          "exit": 0,
+          "log_sha256": "35649ccb7621214ac024bd31428022d326fb76b6926043ad7d6527b41cd3c0f8"
+        }
+      ]
+    },
+    "estimated_context": 1149260,
+    "reference_context": 1139410,
+    "increase": 9850,
+    "unchanged_maximum_increase": 15000,
+    "hotspots": 17,
+    "hotspot_violations": 0,
+    "original_negative_controls": 8,
+    "report_sha256": {
+      "claims.json": "b522704dafe348f98c21888d4c4668461ad9ae678f92be3b899cc9813055a8e3",
+      "capabilities.json": "6d1f73b44c201b0992614a9b8a4031735e1304251ac38ee56ac43aa6c77fba99",
+      "docs.json": "da87ca77a8777c36a9e8b46701811de6e2f22672fddea67b4dd1fae4eade4e7b",
+      "complexity.json": "13eb850edc5da317d97f5deee0916bdc7334b17f3fe951872fa6b35574f99b83",
+      "tests.json": "e8409b4c40e378e1141e8d8ba5a1f6f994496f6b9c88ec167a06441e3439c048",
+      "optimization.json": "014d482edc62704006e474534a68b68c34a12d9173e1876ae9c2031328fa8690",
+      "metrics-snapshot.json": "c5b24aeac20c06ca78ec6f60d4fda39e7d67575f1a4ff7d480a07278fff0a66d",
+      "modules.json": "55b5bc39ed2f76b78a9b7b8833b15dfdc6bc9399e5cecc8a4529c9738b611627",
+      "evidence.json": "929e17ec21b13e1aadc30438f97fdcc23f705668cb403911e122e591f18fa52e",
+      "check.json": "9fd3875ccc312842df4577be36fae6d2e21b1209517d0c233404815f9f1fce63",
+      "index.json": "959eb6519c68bddfe43e2cb4e01eb9460903ece0cbe8e4c3be81de9d1cc3fc49",
+      "classes.json": "5fa27606b7df41bb3c2000a6208a0a02e2d1b5e00cc9d697164887beef4065b3",
+      "trend.json": "4b6d051d29abbcd488692b8eaed27403217940e2753a54f951bb44c2ce95adbe",
+      "dependencies.json": "c806ad75f0db346db9c33436a0153dba689e29584d47be70696494f5fcfe48ea",
+      "benchmark.json": "9c6a7d7252ef95a83c2f4f95850f7bdcdeced2467b9242f35f081c7f6ee22bd1"
+    },
+    "final_report_byte_identity_required": true
+  },
+  "strategy_anchors": {
+    "count": 614,
+    "commands": [
+      [
+        "/workspace/scratch/743c18c2db2f/math-reach.4xbJwv/jdk25/bin/java",
+        "regelsuche-core/src/test/java/de/regelsuche/docs/StrategyCodeReferences.java",
+        "--write"
+      ],
+      [
+        "/workspace/scratch/743c18c2db2f/math-reach.4xbJwv/jdk25/bin/java",
+        "regelsuche-core/src/test/java/de/regelsuche/docs/StrategyCodeReferences.java",
+        "--check"
+      ]
+    ],
+    "exits": [
+      0,
+      0
+    ]
+  },
+  "scope": {
+    "frozen_research_and_generated_files_changed": false,
+    "thresholds_changed": false,
+    "budgets_changed": false,
+    "normal_defaults_current": true,
+    "historical_publication_only_explicit": true,
+    "shared_fragment_parity": "complete decompressed original content; original compressed inputs unchanged",
+    "first_app_qualification_preserved": true,
+    "hosted_new_head_qualification_required": true
+  },
+  "retained_compressed_logs": {
+    "public-replay-b.log.gz": {
+      "sha256": "aac3dba10cdecc42258f5241be15744bd416fb4bc757eb3f785d14ababcf5cc2",
+      "bytes": 58
+    },
+    "public-replay-a.log.gz": {
+      "sha256": "aac3dba10cdecc42258f5241be15744bd416fb4bc757eb3f785d14ababcf5cc2",
+      "bytes": 58
+    },
+    "focused-tests.log.gz": {
+      "sha256": "5f36511fff80f3b0d827eceda4f1140ffabcb20dcc7192f8cd4e1963434f4d21",
+      "bytes": 2551
+    },
+    "intermediate-rewriting-rejection.log.gz": {
+      "sha256": "926201d823905097c05e714b45b1a6eda23b947a80e126778bc566187f10d09b",
+      "bytes": 272
+    },
+    "original-legacy-rejection.log.gz": {
+      "sha256": "42e6c14c372373d454878d765405e18f492faa73c99123ab345c6dc2d8092111",
+      "bytes": 208
+    },
+    "original-ci-gradle.log.gz": {
+      "sha256": "420d3adb562f68efad50b79a22c17caf5d396e57ff1114bf90f0ea44f744b7fb",
+      "bytes": 87070
+    }
+  }
+}

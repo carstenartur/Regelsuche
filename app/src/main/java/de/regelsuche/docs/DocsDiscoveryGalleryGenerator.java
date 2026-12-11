@@ -23,14 +23,30 @@ public final class DocsDiscoveryGalleryGenerator {
     private static final List<String> PUBLIC_SCENARIO_IDS = List.of("complete-square-factorization", "sophie-germain");
 
     private final DiscoveryBenchmarkScenarioLoader scenarioLoader = new DiscoveryBenchmarkScenarioLoader();
-    private final DiscoveryBenchmarkExecutor executor = new DiscoveryBenchmarkExecutor();
+    private final DiscoveryBenchmarkExecutor executor;
     private final SearchSpaceGallerySvgWriter svgWriter = new SearchSpaceGallerySvgWriter();
     private final PublicBenchmarkEvidenceGate publicGate = new PublicBenchmarkEvidenceGate();
     private final DiscoveryEvidenceSchemaV1 evidenceSchema = new DiscoveryEvidenceSchemaV1();
 
+    public DocsDiscoveryGalleryGenerator() {
+        this(new DiscoveryBenchmarkExecutor());
+    }
+
+    private DocsDiscoveryGalleryGenerator(DiscoveryBenchmarkExecutor executor) {
+        this.executor = executor;
+    }
+
+    /** Reproduces the retained original gallery; ordinary generation uses exact-state search. */
+    public static DocsDiscoveryGalleryGenerator historicalReplay() {
+        return new DocsDiscoveryGalleryGenerator(DiscoveryBenchmarkExecutor.historicalReplay());
+    }
+
     public static void main(String[] args) {
-        Path repoRoot = args.length == 0 ? Path.of(".").toAbsolutePath().normalize() : Path.of(args[0]).toAbsolutePath().normalize();
-        new DocsDiscoveryGalleryGenerator().generate(repoRoot);
+        boolean historical = args.length > 0 && args[0].equals("--historical-application-history-v1");
+        int rootIndex = historical ? 1 : 0;
+        Path repoRoot = Path.of(args.length > rootIndex ? args[rootIndex] : ".")
+            .toAbsolutePath().normalize();
+        (historical ? historicalReplay() : new DocsDiscoveryGalleryGenerator()).generate(repoRoot);
     }
 
     public void generate(Path repoRoot) {

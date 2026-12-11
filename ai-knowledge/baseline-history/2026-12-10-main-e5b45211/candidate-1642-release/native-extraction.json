@@ -1,0 +1,38 @@
+{
+  "schema": "regelsuche.accepted-context-candidate-qualification/v1",
+  "candidate_pr": 1642,
+  "source_tree_before_attached_reports": "2521a074203bb0f999095c4a69e362617b33e4e6",
+  "native_extractor_release": "v0.1.10",
+  "native_extractor_source_commit": "b409bed957c31d63ce7b6ef37205890f0f0ebd9a",
+  "source_archive": "complete staged Git tree; all paths and executable modes retained",
+  "pinned_source_files_verified": 37,
+  "pinned_dependencies_verified": 19,
+  "native_verify_exit": 0,
+  "repository_hotspot_exit": 0,
+  "policy_sha256": {
+    "config/quality/complexity-hotspots.json": "67cfc003891fcb8765a0d9999ce68fe4d65f357d189af21d099d6e3dbb3b50d4",
+    "ai-knowledge-verification/build.gradle": "d98aab126212c0a594a46faf9b94fc01b3adcbb98c491d6b2aeb5549792b891b",
+    "gradle/ai-knowledge-verification.gradle": "dc0d8833e2fbb0cf045326b4a6924abc0717dfa21247b6a026d4ad5915176368",
+    "gradle.properties": "2d0c622ff20ce78d0432c004df2dba7af170bdb50f5ce68faffdc5bcd1f1b285",
+    "settings.gradle": "4f0aede6b6e36d32fa8fc84f301bed1d98fe0d295d2775d0d1aa32a6a34265af",
+    "ai-knowledge/capabilities.seed.yaml": "16d64630109485ca14a5c1566d64084f3b932d7edf52bf70facd4274de0b8d0b",
+    "ai-knowledge/claims.seed.yaml": "013935ebad67ff3868602be8c68b73dba723610ad5ba728113f87e114f3dc108"
+  },
+  "report_sha256": {
+    "metrics-snapshot.json": "3164f2246a3236c2daa9ba6fc2dee59fe0f3a64e04039e898032bc87f0f378a6",
+    "complexity.json": "4011d8bab0bb7a3f4c52d23aba5b442b81119848c4c421f7a518d039c25c92c2",
+    "check.json": "4f0dce31442df148c71383d9c4afcb12612ad470b8a58cdd99c3bfca481d64d0",
+    "trend.json": "57c2b5ca2277867869c69eb962eb3f2acbbaf0e43ba6680156d3f7df0539f43e"
+  },
+  "context_units": 1143650.0,
+  "accepted_reference_context_delta": 4240.0,
+  "final_source_checked_after_reports": true,
+  "qualification_boundary": "This receipt identifies the exact measured source before report attachment; the complete final source is extracted again and its four report bytes are compared before publication. Full hosted CI is still required.",
+  "earlier_tree_without_generated_hotspot_markdown": {
+    "tree": "8ac4e84cb956ad4182b7e9ab71e98549caaa2b99",
+    "context_units": 1143470.0,
+    "accepted_reference_delta": 4060.0,
+    "generated_markdown_context_cost": 180,
+    "snapshot_unchanged_when_adding_that_document": false
+  }
+}

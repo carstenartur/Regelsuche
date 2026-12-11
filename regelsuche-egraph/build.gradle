@@ -17,6 +17,7 @@ dependencies {
     api project(':regelsuche-core')
 
     testImplementation libs.junit.jupiter
+    testImplementation 'com.fasterxml.jackson.core:jackson-databind:2.23.0'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 

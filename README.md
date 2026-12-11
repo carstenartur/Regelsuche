@@ -325,7 +325,7 @@ die verlangte Zieldarstellung:
 | Verbesserte Basis | ja | 26 | 3 |
 | Mit gelernter Regel | ja | 3 | 1 |
 
-![Konkrete gelernte Regel und dieselbe zurückgehaltene Aufgabe: beide Varianten erreichen die Zieldarstellung; die versionierte Grafik zeigt ihre tatsächlichen Pfade und Zustandszahlen](docs/generated/autonomous-discovery-walkthrough-shared-core-v3/representative-search.svg)
+![Konkrete gelernte Regel und dieselbe zurückgehaltene Aufgabe: beide Varianten erreichen die Zieldarstellung; die versionierte Grafik zeigt ihre tatsächlichen Pfade und Zustandszahlen](docs/generated/autonomous-discovery-walkthrough-exact-state-v4/representative-search.svg)
 
 *Hier wird die gelernte Regel mit `A = 20` und `x = i*j + k` wiederverwendet.
 Gesucht ist eine bestimmte syntaktische Zieldarstellung, nicht irgendein
