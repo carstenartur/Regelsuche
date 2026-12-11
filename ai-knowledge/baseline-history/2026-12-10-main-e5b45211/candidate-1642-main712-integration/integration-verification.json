@@ -1,0 +1,193 @@
+{
+  "schema": "regelsuche.parent-integration-qualification/v1",
+  "pr": 1642,
+  "qualified_source_tree_before_evidence": "cc191adea9575f8623eef3aaded85d24e1dbde36",
+  "parents": [
+    "e260a4f8f8943ae6c44294b6a2fc2ad49b0e144e",
+    "712bd8f210d4512b6bba5f29192d0c440d661915"
+  ],
+  "conflict_resolution": {
+    "manual_path": "docs/ai-knowledge.md",
+    "resolution": "Preserve the four-line historical cfce407b section already on main. The full resolved document equals the main parent. No candidate or reference values changed.",
+    "new_automatic_merge_paths": [
+      "docs/research/strategies.md"
+    ],
+    "independent_review": "Approved: both parent changes preserved; no new application/search behavior introduced by conflict resolution.",
+    "strategy_anchors": "All 615 anchors checked using the checkout-owned Java generator."
+  },
+  "native": {
+    "source_files_verified": 37,
+    "dependencies_verified": 19,
+    "policy_sha256": {
+      "config/quality/complexity-hotspots.json": "67cfc003891fcb8765a0d9999ce68fe4d65f357d189af21d099d6e3dbb3b50d4",
+      "ai-knowledge-verification/build.gradle": "d98aab126212c0a594a46faf9b94fc01b3adcbb98c491d6b2aeb5549792b891b",
+      "gradle/ai-knowledge-verification.gradle": "dc0d8833e2fbb0cf045326b4a6924abc0717dfa21247b6a026d4ad5915176368",
+      "gradle.properties": "2d0c622ff20ce78d0432c004df2dba7af170bdb50f5ce68faffdc5bcd1f1b285",
+      "settings.gradle": "4f0aede6b6e36d32fa8fc84f301bed1d98fe0d295d2775d0d1aa32a6a34265af",
+      "ai-knowledge/capabilities.seed.yaml": "16d64630109485ca14a5c1566d64084f3b932d7edf52bf70facd4274de0b8d0b",
+      "ai-knowledge/claims.seed.yaml": "013935ebad67ff3868602be8c68b73dba723610ad5ba728113f87e114f3dc108"
+    },
+    "context_units": 1147960.0,
+    "context_delta": 8550.0,
+    "checks": [
+      {
+        "name": "native",
+        "exit": 0,
+        "log": "native-before-receipt.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "hotspot",
+        "exit": 0,
+        "log": "hotspot-before-receipt.log",
+        "log_sha256": "513066c419be2cf1bc353747af7650506325919fee08c43a2f11a38d4223dd62"
+      },
+      {
+        "name": "artifacts",
+        "exit": 0,
+        "log": "artifacts-before-receipt.log",
+        "log_sha256": "de4a6a61117cdb7bf187929389aeb39c9290174e079b38ce0c1ae690441ad05f"
+      }
+    ],
+    "report_sha256": {
+      "metrics-snapshot.json": "c1fcc658b9b5aaaf6578f931a1544632edb83605f91e069531ad72481086b5e1",
+      "complexity.json": "e02732dc0725d35c4c5b146cff80f6a5411482fd797ff8b722a44da4621ec7d0",
+      "check.json": "9ea69cf41a9dc110de3ad0b36c5206aba1400030c24ca49f12d9b7642ea0224d",
+      "trend.json": "2bdf541c3c76c4d90a7a6d17758f466fe6efcba192b71e6b7db952e702ff22f8",
+      "complexity-hotspot-report.json": "781fe835d6b3fa3f58ff1377440b24c1abbebb4168f8ff9d39e00b6665ad3648"
+    },
+    "boundary": "The receipt identifies the complete measured source before attaching these files. Final publication requires another complete extraction with all four report files byte-identical; full hosted CI on the published head remains required."
+  },
+  "command": [
+    "/home/agent/primzahlen-prs-20261210/runtime/apache-maven-3.9.16/bin/mvn",
+    "-B",
+    "-o",
+    "-Dmaven.repo.local=/home/agent/primzahlen-prs-20261210/runtime/m2",
+    "-Ppublic-lifecycle-comparisons",
+    "-pl",
+    "regelsuche-release,regelsuche-discovery-sdk",
+    "-am",
+    "-Dtest=AutonomousCandidateQualificationRunnerTest,AutonomousDiscoveryWalkthroughTest,AutonomousProductionGenerationRunnerTest,BestFirstContinuationQuotientTest,BestFirstIdentityTradeoffTest,BestFirstSyntaxContinuationTest,HistoricalRediscoveryAtlasTest,PolicyAwareBestFirstSearchStrategyTest,ScientificLearningCodecTest,ScientificLearningDiscoveryTest",
+    "-Dsurefire.failIfNoSpecifiedTests=false",
+    "test"
+  ],
+  "tests": {
+    "suites": [
+      {
+        "name": "de.regelsuche.experiments.autopilot.AutonomousProductionGenerationRunnerTest",
+        "type": "surefire",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "e6818363210b4f31c68e703ab7b03e5bfac4c867697a5024ee86fcef3bdc68f3",
+        "skips": []
+      },
+      {
+        "name": "de.regelsuche.benchmark.BestFirstIdentityTradeoffTest",
+        "type": "surefire",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "88712db14f9179d1d3dba767ea46517e2ec423fe6db832b528b07d57703dafa3",
+        "skips": []
+      },
+      {
+        "name": "de.regelsuche.benchmark.HistoricalRediscoveryAtlasTest",
+        "type": "surefire",
+        "tests": 16,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "7f103be8dee707b5df8a1c5947c4e476749292151ee6faffb65b0492c5b6d8ff",
+        "skips": []
+      },
+      {
+        "name": "de.regelsuche.release.AutonomousCandidateQualificationRunnerTest",
+        "type": "surefire",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "88c326300668683693d26984f9443ff5a7147916e90b18737c63cdd0bdca8599",
+        "skips": []
+      },
+      {
+        "name": "de.regelsuche.release.AutonomousDiscoveryWalkthroughTest",
+        "type": "surefire",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "5a1b687b194ed4cfa68ba87054efdb1596774afaf149e997bc94fb027c77e765",
+        "skips": []
+      },
+      {
+        "name": "de.regelsuche.search.strategy.BestFirstContinuationQuotientTest",
+        "type": "surefire",
+        "tests": 15,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "db7d5d58fcff45f190a0a9e8291b545222bbf7588d450c27e81f97efae2affa8",
+        "skips": []
+      },
+      {
+        "name": "de.regelsuche.search.strategy.BestFirstSyntaxContinuationTest",
+        "type": "surefire",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "f88d0c6331d4fdd0942880bb518e17234cc9ea40a0a1b58c9fd3c729ab52c04b",
+        "skips": []
+      },
+      {
+        "name": "de.regelsuche.search.strategy.PolicyAwareBestFirstSearchStrategyTest",
+        "type": "surefire",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "914ccebb95f15b8b5247fc19ca4fd98c91ce61680e7834878acb197be9ccbf0e",
+        "skips": []
+      },
+      {
+        "name": "de.regelsuche.sdk.discovery.ScientificLearningDiscoveryTest",
+        "type": "surefire",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "7c0e724dd7851af57460fe0aaa4f87f3e897b9ba147099a0de7fefd471c1ca1d",
+        "skips": []
+      },
+      {
+        "name": "de.regelsuche.discovery.scientific.ScientificLearningCodecTest",
+        "type": "surefire",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "85a408205d7911418aed1e5d0d4b68ed4b5bbf6b6d810404160be9912fbb5829",
+        "skips": []
+      }
+    ],
+    "totals": {
+      "tests": 59,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "build": "SUCCESS",
+    "java": 25,
+    "maven": "3.9.16"
+  },
+  "log": {
+    "path": "maven-integration.log.gz",
+    "uncompressed_sha256": "7eb43a3b581e895e4993af54f57554a846d72c3838a6fd7c7b1c28a02db09c29",
+    "compressed_sha256": "99d2d8a768af58ea364bfe4843be045e4d582f3cba0ad2cc5948c125442397e2"
+  },
+  "scope": "Fresh focused integration across search, historical comparisons, autopilot, release and incoming scientific codec/SDK. Earlier full Search/Learning/Release runs and unchanged frozen gallery/history receipts retain their original scope."
+}
