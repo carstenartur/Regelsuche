@@ -72,7 +72,7 @@ public final class PublicFamilyTransferComparison {
 <span class="fc bfc" id="L72" title="All 2 branches covered.">            for (var observation : batch.required(&quot;observations&quot;)) {</span>
 <span class="fc" id="L73">                String source = observation.required(&quot;expression&quot;).asText();</span>
 <span class="fc" id="L74">                String observationId = observation.required(&quot;id&quot;).asText();</span>
-<span class="fc" id="L75">                var run = new BestFirstSearchStrategy().searchWithDiagnostics(problem(source, new AstRewriteTransformationEngine()));</span>
+<span class="fc" id="L75">                var run = new BestFirstSearchStrategy(BestFirstSearchStrategy.IdentityPolicy.APPLICATION_HISTORY_V1).searchWithDiagnostics(problem(source, new AstRewriteTransformationEngine()));</span>
 <span class="fc" id="L76">                observations.add(OpenTargetObservation.from(observationId, &quot;&quot;, source, run));</span>
 <span class="fc" id="L77">                searches.addObject().put(&quot;id&quot;, observationId).put(&quot;source&quot;, source).put(&quot;outcome&quot;, run.status().name())</span>
 <span class="fc" id="L78">                    .set(&quot;work&quot;, JSON.valueToTree(run.metrics()));</span>
@@ -177,7 +177,7 @@ public final class PublicFamilyTransferComparison {
 <span class="pc bpc" id="L177" title="1 of 2 branches missed.">            for (var step : extra) applications.addObject().put(&quot;source&quot;, expression).put(&quot;output&quot;, step.transformedExpression());</span>
 <span class="fc" id="L178">            return transformations;</span>
         };
-<span class="fc" id="L180">        var run = new BestFirstSearchStrategy().searchWithDiagnostics(problem(source, engine)</span>
+<span class="fc" id="L180">        var run = new BestFirstSearchStrategy(BestFirstSearchStrategy.IdentityPolicy.APPLICATION_HISTORY_V1).searchWithDiagnostics(problem(source, engine)</span>
 <span class="fc" id="L181">            .withTarget(SearchProblem.SearchTarget.syntaxExact(target)));</span>
 <span class="fc bfc" id="L182" title="All 2 branches covered.">        var state = run.reached() ? run.reachedState() : run.bestState();</span>
 <span class="fc" id="L183">        record.put(&quot;status&quot;, run.status().name()).put(&quot;bestDistance&quot;, run.bestDistance());</span>

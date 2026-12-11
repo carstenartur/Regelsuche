@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ProgramPlan.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-discovery</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.discovery.program</a> &gt; <span class="el_source">ProgramPlan.java</span></div><h1>ProgramPlan.java</h1><pre class="source lang-java linenums">package de.regelsuche.discovery.program;
+
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.math.algorithms.planning.ByteSequenceSegments;
+import de.regelsuche.math.algorithms.planning.EffectPreservingReuse;
+import de.regelsuche.math.algorithms.planning.OrderedScalarReduction;
+import de.regelsuche.math.algorithms.planning.ScratchReuse;
+import de.regelsuche.math.algorithms.power.OrderedPowerTrace;
+import java.math.BigInteger;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+
+/** Original program descriptions, not desired rewrites or source-language purity certificates. */
+public record ProgramPlan(List&lt;Region&gt; regions, List&lt;Claim&gt; claims, Weights weights, IterationLimits limits) {
+    public static final int MAX_REGIONS = 32;
+    public static final int MAX_ITEMS = 4096;
+<span class="fc" id="L20">    public ProgramPlan {</span>
+<span class="fc" id="L21">        regions = bounded(regions, MAX_REGIONS); claims = bounded(claims, 512);</span>
+<span class="fc" id="L22">        Objects.requireNonNull(weights); Objects.requireNonNull(limits);</span>
+<span class="pc bpc" id="L23" title="1 of 6 branches missed.">        if (regions.isEmpty() || limits.maximumWork() &gt; 50_000_000L || limits.maximumTerms() &gt; 1_000_000</span>
+<span class="pc bpc" id="L24" title="1 of 2 branches missed.">                || limits.timeoutMillis() &gt; 60_000) throw new IllegalArgumentException(&quot;PROGRAM_LIMIT&quot;);</span>
+<span class="fc" id="L25">        var ids = new HashSet&lt;String&gt;();</span>
+<span class="fc bfc" id="L26" title="All 4 branches covered.">        for (Region region : regions) if (!ids.add(region.id())) throw new IllegalArgumentException(&quot;DUPLICATE_REGION&quot;);</span>
+<span class="fc" id="L27">        var entries = new HashSet&lt;String&gt;();</span>
+<span class="fc bfc" id="L28" title="All 4 branches covered.">        for (Claim claim : claims) if (!ids.contains(claim.region())</span>
+<span class="fc bfc" id="L29" title="All 2 branches covered.">                || !entries.add(claim.region() + &quot;:&quot; + claim.obligation()))</span>
+<span class="fc" id="L30">            throw new IllegalArgumentException(&quot;INVALID_PROGRAM_CLAIM&quot;);</span>
+<span class="fc" id="L31">    }</span>
+
+    /** These premises are never inferred from an arbitrary source name, final reference or hash. */
+<span class="fc" id="L34">    public enum Obligation {</span>
+        /** Every bound, index, input read and finalizer is total on the transformed path. */
+<span class="fc" id="L36">        TOTAL_BOUNDED_ACCESSES,</span>
+        /** Values, row references and bounds remain unchanged throughout the invocation. */
+<span class="fc" id="L38">        STABLE_INPUTS_AND_BOUNDS,</span>
+        /** Output cells are disjoint from inputs and exclusively accessed by this invocation. */
+<span class="fc" id="L40">        EXCLUSIVE_DISJOINT_OUTPUT,</span>
+        /** No callback, volatile access, visible intermediate state or private-array identity escapes. */
+<span class="fc" id="L42">        NO_OTHER_OBSERVABLE_EFFECTS,</span>
+        /** Removed or changed allocation failures cannot be observed. */
+<span class="fc" id="L44">        ALLOCATION_FAILURES_UNOBSERVABLE,</span>
+        /** Every possible read and every definite write on every relevant path is represented. */
+<span class="fc" id="L46">        COMPLETE_ACCESS_TRACE,</span>
+        /** Storage never escapes to a field, retained alias, callback or another invocation. */
+<span class="fc" id="L48">        PRIVATE_NONESCAPING_STORAGE,</span>
+        /** Each borrow has ended before another invocation can access the reused storage. */
+<span class="fc" id="L50">        NONOVERLAPPING_BORROWS,</span>
+        /** Reference identity, locks, reachability and allocation timing are unobserved. */
+<span class="fc" id="L52">        STORAGE_IDENTITY_UNOBSERVED,</span>
+        /** Equal versions mean stable complete contents, including all mutable computation dependencies. */
+<span class="fc" id="L54">        COMPLETE_STATE_SNAPSHOTS,</span>
+        /** Operations are deterministic from their explicit inputs, total after retained checks, and effect-free. */
+<span class="fc" id="L56">        PURE_TOTAL_COMPUTATIONS,</span>
+        /** Copy produces the same complete logical value in fresh detached storage without additional effects. */
+<span class="fc" id="L58">        FRESH_VALUE_COPY,</span>
+        /** Consumer state and observations depend only on ordered bytes, including empty chunks. */
+<span class="fc" id="L60">        CHUNK_INVARIANT_CONSUMER,</span>
+        /** All source null/range/overflow checks and effects retain their occurrence, order and throwing behavior. */
+<span class="fc" id="L62">        RETAINED_CHECKS_AND_EFFECTS</span>
+    }
+<span class="fc" id="L64">    public enum Assertion { ASSUMED, VIOLATED }</span>
+<span class="fc" id="L65">    public enum Status { OPEN, ASSUMED, VIOLATED }</span>
+<span class="fc" id="L66">    public enum Admission { MODEL_IDENTITY, CALLER_CONTRACT, OPEN, REFUTED }</span>
+    public record Claim(String region, Obligation obligation, Assertion assertion, String provenance) {
+<span class="fc" id="L68">        public Claim { name(region); Objects.requireNonNull(obligation); Objects.requireNonNull(assertion); text(provenance); }</span>
+    }
+    public record Requirement(Obligation obligation, Status status, String provenance) {
+<span class="fc" id="L71">        public Requirement { Objects.requireNonNull(obligation); Objects.requireNonNull(status); Objects.requireNonNull(provenance); }</span>
+    }
+
+    @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = &quot;kind&quot;)
+    @JsonSubTypes({@JsonSubTypes.Type(value = BinaryPowerLoop.class, name = &quot;binary-power-loop&quot;),
+        @JsonSubTypes.Type(value = ArrayReduction.class, name = &quot;array-reduction&quot;),
+        @JsonSubTypes.Type(value = FreshScratchCalls.class, name = &quot;fresh-scratch-calls&quot;),
+        @JsonSubTypes.Type(value = EffectSequence.class, name = &quot;effect-sequence&quot;),
+        @JsonSubTypes.Type(value = ConcatConsumption.class, name = &quot;concat-consumption&quot;)})
+    public sealed interface Region permits BinaryPowerLoop, ArrayReduction, FreshScratchCalls,
+            EffectSequence, ConcatConsumption { String id(); }
+
+    /** Exact low-bit-first loop: optional result multiply, then base square, including the final square. */
+    public record BinaryPowerLoop(String id, BigInteger exponent, boolean publicControl) implements Region {
+<span class="fc" id="L85">        public BinaryPowerLoop {</span>
+<span class="fc" id="L86">            name(id); Objects.requireNonNull(exponent);</span>
+<span class="fc bfc" id="L87" title="All 4 branches covered.">            if (exponent.signum() &lt; 0 || exponent.bitLength() &gt; 4096) throw new IllegalArgumentException(&quot;POWER_LIMIT&quot;);</span>
+<span class="fc" id="L88">        }</span>
+    }
+    /** A zero-created private accumulator array with independent lanes and the stated original axis order. */
+    public record ArrayReduction(String id, OrderedScalarReduction.Scalar scalar, int lanes,
+            List&lt;OrderedScalarReduction.Axis&gt; order, int terms, int blocks) implements Region {
+<span class="fc" id="L93">        public ArrayReduction {</span>
+<span class="fc" id="L94">            name(id); Objects.requireNonNull(scalar); order = bounded(order, 2);</span>
+<span class="pc bpc" id="L95" title="6 of 12 branches missed.">            if (lanes &lt; 1 || lanes &gt; 8 || terms &lt; 0 || terms &gt; MAX_ITEMS || blocks &lt; 0 || blocks &gt; MAX_ITEMS)</span>
+<span class="nc" id="L96">                throw new IllegalArgumentException(&quot;REDUCTION_LIMIT&quot;);</span>
+<span class="fc" id="L97">        }</span>
+    }
+    /** Every invocation originally creates a fresh zero-filled array; no reset plan is accepted as input. */
+    public record FreshScratchCalls(String id, int cells, List&lt;ScratchReuse.Borrower&gt; invocations) implements Region {
+<span class="fc" id="L101">        public FreshScratchCalls {</span>
+<span class="fc" id="L102">            name(id); invocations = bounded(invocations, 128);</span>
+<span class="pc bpc" id="L103" title="3 of 6 branches missed.">            if (cells &lt; 1 || cells &gt; MAX_ITEMS || invocations.isEmpty()) throw new IllegalArgumentException(&quot;SCRATCH_LIMIT&quot;);</span>
+<span class="fc" id="L104">        }</span>
+    }
+    /** Original occurrence sequence; copied results have the stated uniform number of cells. */
+    public record EffectSequence(String id, EffectPreservingReuse.Program body, int resultCells) implements Region {
+<span class="fc" id="L108">        public EffectSequence {</span>
+<span class="fc" id="L109">            name(id); Objects.requireNonNull(body);</span>
+<span class="pc bpc" id="L110" title="3 of 6 branches missed.">            if (body.events().size() &gt; MAX_ITEMS || resultCells &lt; 1 || resultCells &gt; MAX_ITEMS)</span>
+<span class="nc" id="L111">                throw new IllegalArgumentException(&quot;EFFECT_LIMIT&quot;);</span>
+<span class="fc" id="L112">        }</span>
+    }
+    /** One materialized concatenation followed by one consumption of its complete byte sequence. */
+    public record ConcatConsumption(String id, ByteSequenceSegments.Input input) implements Region {
+<span class="fc" id="L116">        public ConcatConsumption { name(id); Objects.requireNonNull(input); bounded(input.segments(), MAX_ITEMS); }</span>
+    }
+
+    @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = &quot;kind&quot;)
+    @JsonSubTypes({@JsonSubTypes.Type(value = PowerRuns.class, name = &quot;power-runs&quot;),
+        @JsonSubTypes.Type(value = ScalarLocals.class, name = &quot;scalar-locals&quot;),
+        @JsonSubTypes.Type(value = ScratchBuffer.class, name = &quot;scratch-buffer&quot;),
+        @JsonSubTypes.Type(value = ReusedValues.class, name = &quot;reused-values&quot;),
+        @JsonSubTypes.Type(value = StreamedSegments.class, name = &quot;streamed-segments&quot;)})
+    public sealed interface Target permits PowerRuns, ScalarLocals, ScratchBuffer, ReusedValues, StreamedSegments { }
+    public record PowerRuns(List&lt;OrderedPowerTrace.Run&gt; runs) implements Target {
+<span class="fc" id="L127">        public PowerRuns { runs = bounded(runs, MAX_ITEMS); }</span>
+    }
+    public record ScalarLocals(List&lt;OrderedScalarReduction.Axis&gt; order) implements Target {
+<span class="fc" id="L130">        public ScalarLocals { order = bounded(order, 2); }</span>
+    }
+    public record ScratchBuffer(List&lt;Integer&gt; resetCells) implements Target {
+<span class="fc" id="L133">        public ScratchBuffer { resetCells = bounded(resetCells, MAX_ITEMS); }</span>
+    }
+    public record ReusedValues(EffectPreservingReuse.Program body) implements Target {
+<span class="fc" id="L136">        public ReusedValues { Objects.requireNonNull(body); bounded(body.events(), MAX_ITEMS); }</span>
+    }
+    public record StreamedSegments(ByteSequenceSegments.Input input) implements Target {
+<span class="fc" id="L139">        public StreamedSegments { Objects.requireNonNull(input); bounded(input.segments(), MAX_ITEMS); }</span>
+    }
+
+    /** Structural weights, not a prediction of elapsed time or a measured backend model. */
+    public record Weights(long operation, long control, long access, long allocation, long allocatedCell,
+            long copiedCell, long code) {
+<span class="fc" id="L145">        public Weights {</span>
+<span class="fc bfc" id="L146" title="All 2 branches covered.">            for (long value : new long[]{operation, control, access, allocation, allocatedCell, copiedCell, code})</span>
+<span class="pc bpc" id="L147" title="2 of 4 branches missed.">                if (value &lt; 0 || value &gt; 1_000_000) throw new IllegalArgumentException(&quot;COST_WEIGHT_LIMIT&quot;);</span>
+<span class="fc" id="L148">        }</span>
+<span class="fc" id="L149">        public static Weights structural() { return new Weights(16, 1, 1, 8, 1, 1, 1); }</span>
+    }
+    public record Cost(long operations, long controls, long accesses, long allocations, long allocatedCells,
+            long copiedCells, long codeUnits) {
+<span class="fc" id="L153">        public Cost {</span>
+<span class="fc bfc" id="L154" title="All 2 branches covered.">            for (long value : new long[]{operations, controls, accesses, allocations, allocatedCells, copiedCells, codeUnits})</span>
+<span class="pc bpc" id="L155" title="1 of 2 branches missed.">                if (value &lt; 0) throw new IllegalArgumentException(&quot;NEGATIVE_COST&quot;);</span>
+<span class="fc" id="L156">        }</span>
+        public BigInteger score(Weights weights) {
+<span class="fc" id="L158">            long[] quantities = {operations, controls, accesses, allocations, allocatedCells, copiedCells, codeUnits};</span>
+<span class="fc" id="L159">            long[] factors = {weights.operation(), weights.control(), weights.access(), weights.allocation(),</span>
+<span class="fc" id="L160">                weights.allocatedCell(), weights.copiedCell(), weights.code()};</span>
+<span class="fc" id="L161">            BigInteger total = BigInteger.ZERO;</span>
+<span class="fc bfc" id="L162" title="All 2 branches covered.">            for (int i = 0; i &lt; quantities.length; i++) total = total.add(BigInteger.valueOf(quantities[i]).multiply(BigInteger.valueOf(factors[i])));</span>
+<span class="fc" id="L163">            return total;</span>
+        }
+    }
+    public record Alternative(int region, Target target, Cost originalCost, Cost targetCost,
+            List&lt;Requirement&gt; requirements, String rule) {
+<span class="fc" id="L168">        public Alternative { Objects.requireNonNull(target); Objects.requireNonNull(originalCost);</span>
+<span class="fc" id="L169">            Objects.requireNonNull(targetCost); requirements = List.copyOf(requirements); name(rule); }</span>
+        public Admission admission() {
+<span class="fc bfc" id="L171" title="All 4 branches covered.">            if (requirements.stream().anyMatch(r -&gt; r.status() == Status.VIOLATED)) return Admission.REFUTED;</span>
+<span class="fc bfc" id="L172" title="All 4 branches covered.">            if (requirements.stream().anyMatch(r -&gt; r.status() == Status.OPEN)) return Admission.OPEN;</span>
+<span class="fc bfc" id="L173" title="All 2 branches covered.">            return requirements.isEmpty() ? Admission.MODEL_IDENTITY : Admission.CALLER_CONTRACT;</span>
+        }
+    }
+    static void name(String value) {
+<span class="fc" id="L177">        text(value);</span>
+<span class="fc bfc" id="L178" title="All 2 branches covered.">        if (!value.matches(&quot;[A-Za-z0-9][A-Za-z0-9._/-]*&quot;)) throw new IllegalArgumentException(&quot;PROGRAM_NAME&quot;);</span>
+<span class="fc" id="L179">    }</span>
+    static void text(String value) {
+<span class="pc bpc" id="L181" title="3 of 6 branches missed.">        if (value == null || value.isBlank() || value.length() &gt; 256) throw new IllegalArgumentException(&quot;PROGRAM_TEXT&quot;);</span>
+<span class="fc" id="L182">    }</span>
+    static &lt;T&gt; List&lt;T&gt; bounded(List&lt;T&gt; values, int maximum) {
+<span class="fc" id="L184">        Objects.requireNonNull(values);</span>
+<span class="pc bpc" id="L185" title="1 of 2 branches missed.">        if (values.size() &gt; maximum) throw new IllegalArgumentException(&quot;PROGRAM_ITEMS&quot;);</span>
+<span class="fc" id="L186">        return List.copyOf(values);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

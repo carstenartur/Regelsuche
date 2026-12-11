@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ProgramPlanPlanner.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-discovery</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.discovery.program</a> &gt; <span class="el_source">ProgramPlanPlanner.java</span></div><h1>ProgramPlanPlanner.java</h1><pre class="source lang-java linenums">package de.regelsuche.discovery.program;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.math.algorithms.planning.ByteSequenceSegments;
+import de.regelsuche.math.algorithms.planning.EffectPreservingReuse;
+import de.regelsuche.math.algorithms.planning.OrderedScalarReduction;
+import de.regelsuche.math.algorithms.planning.ScratchReuse;
+import de.regelsuche.math.algorithms.power.OrderedPowerTrace;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Objects;
+import static de.regelsuche.discovery.program.ProgramPlan.*;
+
+/** Adapts original regions to existing checked kernels under one per-run resource account. */
+public final class ProgramPlanPlanner {
+<span class="fc" id="L18">    public record Diagnostic(int region, String reason) { }</span>
+<span class="fc" id="L19">    public record Baseline(int region, Cost cost) { }</span>
+    public record Analysis(List&lt;Baseline&gt; originals, List&lt;Alternative&gt; alternatives, List&lt;Diagnostic&gt; diagnostics, long work) {
+<span class="fc" id="L21">        public Analysis { originals = List.copyOf(originals); alternatives = List.copyOf(alternatives); diagnostics = List.copyOf(diagnostics); }</span>
+    }
+<span class="fc" id="L23">    public record Verification(boolean accepted, String reason, long work) { }</span>
+    private ProgramPlanPlanner() { }
+
+    /** Independent public replay of untrusted transport; does not establish caller premises. */
+    public static Verification verify(ProgramPlan source, Alternative alternative, IterationLimits limits) {
+<span class="fc" id="L28">        var session = new Session(source, limits);</span>
+<span class="fc" id="L29">        return session.verify(alternative);</span>
+    }
+
+    static final class Session {
+        final ProgramPlan source;
+        final CertificateWork work;
+        private long retained;
+        private boolean inspected;
+        private String stopped;
+<span class="fc" id="L38">        Session(ProgramPlan source, IterationLimits limits) {</span>
+<span class="fc" id="L39">            this.source = Objects.requireNonNull(source);</span>
+<span class="fc" id="L40">            work = new CertificateWork(limits, () -&gt; Thread.currentThread().isInterrupted());</span>
+<span class="fc" id="L41">        }</span>
+        private void inspect() {
+<span class="fc bfc" id="L43" title="All 2 branches covered.">            if (!inspected) { retained = ProgramPlanCosts.inspect(source, work); inspected = true; }</span>
+<span class="fc" id="L44">            work.charge(0);</span>
+<span class="fc" id="L45">        }</span>
+<span class="fc" id="L46">        private IterationLimits remaining() { return work.remainingLimits(retained); }</span>
+        // A nested kernel must return its completed debit before the parent observes a stop.
+        // Its remaining limits already carry the parent's deadline and storage allowance.
+<span class="fc" id="L49">        private boolean cancelled() { return Thread.currentThread().isInterrupted(); }</span>
+        private void debit(long used, String reason, boolean accepted) {
+<span class="fc" id="L51">            work.chargeCompleted(used); work.charge(0);</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">            if (!accepted) {</span>
+<span class="pc bpc" id="L53" title="2 of 4 branches missed.">                if (reason.endsWith(&quot;LIMIT&quot;) || reason.equals(&quot;CANCELLED&quot;)) throw new CertificateWork.Stop(reason);</span>
+<span class="fc" id="L54">                throw new Rejected(reason);</span>
+            }
+<span class="fc" id="L56">        }</span>
+
+        Analysis discover() {
+<span class="fc" id="L59">            var alternatives = new ArrayList&lt;Alternative&gt;();</span>
+<span class="fc" id="L60">            var originals = new ArrayList&lt;Baseline&gt;();</span>
+<span class="fc" id="L61">            var diagnostics = new ArrayList&lt;Diagnostic&gt;();</span>
+<span class="fc" id="L62">            int current = -1;</span>
+            try {
+<span class="fc" id="L64">                inspect();</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">                for (int i = 0; i &lt; source.regions().size(); i++) {</span>
+<span class="fc" id="L66">                    current = i; work.charge(1);</span>
+<span class="fc" id="L67">                    Region region = source.regions().get(i);</span>
+<span class="fc" id="L68">                    Cost original = ProgramPlanCosts.cost(region, null, work);</span>
+<span class="fc" id="L69">                    originals.add(new Baseline(i, original)); retained += 8; work.cells(retained);</span>
+                    try {
+<span class="fc" id="L71">                        Target target = propose(region);</span>
+<span class="fc" id="L72">                        retained += ProgramPlanCosts.targetCells(target, work) + 32;</span>
+<span class="fc" id="L73">                        work.cells(retained);</span>
+<span class="fc" id="L74">                        var alternative = new Alternative(i, target, original,</span>
+<span class="fc" id="L75">                            ProgramPlanCosts.cost(region, target, work), ProgramPlanCosts.requirements(source, region, work), rule(region));</span>
+<span class="fc" id="L76">                        alternatives.add(alternative);</span>
+<span class="fc" id="L77">                    } catch (Rejected rejected) { diagnostics.add(new Diagnostic(i, rejected.getMessage())); }</span>
+                }
+                // Rank exact scores before adapting to the runner's bounded int objective.
+<span class="fc" id="L80">                alternatives.sort((left, right) -&gt; {</span>
+<span class="fc" id="L81">                    work.charge(30);</span>
+<span class="fc" id="L82">                    var leftGain = left.originalCost().score(source.weights()).subtract(left.targetCost().score(source.weights()));</span>
+<span class="fc" id="L83">                    var rightGain = right.originalCost().score(source.weights()).subtract(right.targetCost().score(source.weights()));</span>
+<span class="fc" id="L84">                    return rightGain.compareTo(leftGain);</span>
+                });
+<span class="fc" id="L86">            } catch (CertificateWork.Stop stop) { stopped = stop.getMessage(); diagnostics.add(new Diagnostic(current, stopped)); }</span>
+<span class="fc" id="L87">            catch (IllegalArgumentException invalid) { stopped = invalid.getMessage(); diagnostics.add(new Diagnostic(current, stopped)); }</span>
+<span class="fc" id="L88">            return new Analysis(originals, alternatives, diagnostics, work.used());</span>
+        }
+
+        private Target propose(Region region) {
+<span class="fc bfc" id="L92" title="All 2 branches covered.">            if (region instanceof BinaryPowerLoop power) {</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">                if (!power.publicControl()) throw new Rejected(&quot;CONTROL_IS_NOT_PUBLIC&quot;);</span>
+<span class="fc" id="L94">                var result = OrderedPowerTrace.specialize(power.exponent(), remaining(), this::cancelled);</span>
+<span class="fc" id="L95">                debit(result.work(), result.reason(), result.verified().isPresent());</span>
+<span class="fc" id="L96">                return new PowerRuns(result.verified().orElseThrow().plan().runs());</span>
+            }
+<span class="fc bfc" id="L98" title="All 2 branches covered.">            if (region instanceof ArrayReduction reduction) {</span>
+<span class="fc" id="L99">                var result = OrderedScalarReduction.search(reduction(reduction), remaining(), this::cancelled);</span>
+<span class="fc" id="L100">                debit(result.work(), result.reason(), result.verified().isPresent());</span>
+<span class="fc" id="L101">                return new ScalarLocals(result.verified().orElseThrow().plan().target().order());</span>
+            }
+<span class="fc bfc" id="L103" title="All 2 branches covered.">            if (region instanceof FreshScratchCalls scratch) {</span>
+<span class="fc" id="L104">                var result = ScratchReuse.search(scratch.cells(), scratch.invocations(), remaining(), this::cancelled);</span>
+<span class="fc" id="L105">                debit(result.work(), result.reason(), result.verified().isPresent());</span>
+<span class="fc" id="L106">                return new ScratchBuffer(result.verified().orElseThrow().plan().resetCells());</span>
+            }
+<span class="fc bfc" id="L108" title="All 2 branches covered.">            if (region instanceof EffectSequence effects) {</span>
+<span class="fc" id="L109">                var result = EffectPreservingReuse.search(effects.body(), remaining(), this::cancelled);</span>
+<span class="fc" id="L110">                debit(result.work(), result.reason(), result.value().isPresent());</span>
+<span class="fc bfc" id="L111" title="All 2 branches covered.">                if (result.value().orElseThrow().reusedComputations() == 0) throw new Rejected(&quot;NO_REPEATED_VALUE&quot;);</span>
+<span class="fc" id="L112">                return new ReusedValues(result.value().orElseThrow().target());</span>
+            }
+<span class="fc" id="L114">            var concat = (ConcatConsumption) region;</span>
+<span class="fc" id="L115">            var pieces = new ArrayList&lt;ByteSequenceSegments.Segment&gt;();</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">            for (var piece : concat.input().segments()) {</span>
+<span class="fc" id="L117">                work.charge(1L + piece.version().length());</span>
+<span class="fc bfc" id="L118" title="All 2 branches covered.">                if (piece.length() == 0) continue;</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">                if (!pieces.isEmpty()) {</span>
+<span class="fc" id="L120">                    var previous = pieces.getLast();</span>
+<span class="fc" id="L121">                    work.charge(previous.version().length());</span>
+<span class="pc bpc" id="L122" title="1 of 4 branches missed.">                    if (previous.version().equals(piece.version()) &amp;&amp; previous.capacity() == piece.capacity()</span>
+<span class="pc bpc" id="L123" title="1 of 2 branches missed.">                            &amp;&amp; (long) previous.offset() + previous.length() == piece.offset()</span>
+<span class="pc bpc" id="L124" title="1 of 2 branches missed.">                            &amp;&amp; (long) previous.length() + piece.length() &lt;= Integer.MAX_VALUE) {</span>
+<span class="fc" id="L125">                        pieces.set(pieces.size() - 1, new ByteSequenceSegments.Segment(previous.version(), previous.capacity(),</span>
+<span class="fc" id="L126">                            previous.offset(), previous.length() + piece.length()));</span>
+<span class="fc" id="L127">                        continue;</span>
+                    }
+                }
+<span class="fc" id="L130">                pieces.add(piece); work.cells(retained + 5L * pieces.size());</span>
+<span class="fc" id="L131">            }</span>
+<span class="fc" id="L132">            var target = new ByteSequenceSegments.Input(pieces);</span>
+<span class="fc" id="L133">            var result = ByteSequenceSegments.verify(concat.input(), target, remaining(), this::cancelled);</span>
+<span class="fc" id="L134">            debit(result.work(), result.reason(), result.value().isPresent());</span>
+<span class="fc" id="L135">            return new StreamedSegments(target);</span>
+        }
+
+        Verification verify(Alternative alternative) {
+<span class="fc" id="L139">            long start = work.used();</span>
+<span class="fc bfc" id="L140" title="All 2 branches covered.">            if (stopped != null) return new Verification(false, stopped, 0);</span>
+            try {
+<span class="fc" id="L142">                inspect(); Objects.requireNonNull(alternative);</span>
+<span class="pc bpc" id="L143" title="1 of 4 branches missed.">                if (alternative.region() &lt; 0 || alternative.region() &gt;= source.regions().size()) throw new Rejected(&quot;SOURCE_REGION&quot;);</span>
+<span class="fc" id="L144">                Region region = source.regions().get(alternative.region());</span>
+<span class="fc" id="L145">                work.cells(retained + ProgramPlanCosts.targetCells(alternative.target(), work));</span>
+<span class="fc bfc" id="L146" title="All 2 branches covered.">                if (!rule(region).equals(alternative.rule())</span>
+<span class="fc bfc" id="L147" title="All 2 branches covered.">                        || !ProgramPlanCosts.requirements(source, region, work).equals(alternative.requirements()))</span>
+<span class="fc" id="L148">                    throw new Rejected(&quot;PREMISES_OR_RULE_CHANGED&quot;);</span>
+<span class="fc" id="L149">                check(region, alternative.target());</span>
+<span class="fc bfc" id="L150" title="All 2 branches covered.">                if (!ProgramPlanCosts.cost(region, null, work).equals(alternative.originalCost())</span>
+<span class="fc bfc" id="L151" title="All 2 branches covered.">                        || !ProgramPlanCosts.cost(region, alternative.target(), work).equals(alternative.targetCost()))</span>
+<span class="fc" id="L152">                    throw new Rejected(&quot;STRUCTURAL_COST_CHANGED&quot;);</span>
+<span class="fc" id="L153">                work.charge(0);</span>
+<span class="fc" id="L154">                return new Verification(true, &quot;VERIFIED_MODEL_IDENTITY&quot;, work.used() - start);</span>
+<span class="fc" id="L155">            } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L156">                stopped = stop.getMessage();</span>
+<span class="fc" id="L157">                return new Verification(false, stopped, work.used() - start);</span>
+<span class="fc" id="L158">            } catch (Rejected | IllegalArgumentException | ClassCastException invalid) {</span>
+<span class="fc" id="L159">                return new Verification(false, invalid.getMessage(), work.used() - start);</span>
+            }
+        }
+
+        private void check(Region region, Target target) {
+<span class="pc bpc" id="L164" title="1 of 4 branches missed.">            if (region instanceof BinaryPowerLoop power &amp;&amp; target instanceof PowerRuns runs) {</span>
+<span class="pc bpc" id="L165" title="1 of 2 branches missed.">                if (!power.publicControl()) throw new Rejected(&quot;CONTROL_IS_NOT_PUBLIC&quot;);</span>
+<span class="fc" id="L166">                var result = OrderedPowerTrace.verify(power.exponent(), new OrderedPowerTrace.Plan(power.exponent(), runs.runs()),</span>
+<span class="fc" id="L167">                    remaining(), this::cancelled);</span>
+<span class="fc" id="L168">                debit(result.work(), result.reason(), result.verified().isPresent());</span>
+<span class="pc bpc" id="L169" title="1 of 4 branches missed.">            } else if (region instanceof ArrayReduction reduction &amp;&amp; target instanceof ScalarLocals locals) {</span>
+<span class="fc" id="L170">                var original = reduction(reduction);</span>
+<span class="fc" id="L171">                var changed = new OrderedScalarReduction.Reduction(reduction.scalar(), reduction.lanes(), locals.order(),</span>
+                    OrderedScalarReduction.Storage.BLOCK_LOCALS);
+<span class="fc" id="L173">                var plan = new OrderedScalarReduction.Plan(original, changed, EnumSet.allOf(OrderedScalarReduction.Guard.class));</span>
+<span class="fc" id="L174">                var result = OrderedScalarReduction.verify(original, plan, remaining(), this::cancelled);</span>
+<span class="fc" id="L175">                debit(result.work(), result.reason(), result.verified().isPresent());</span>
+<span class="fc bfc" id="L176" title="All 4 branches covered.">            } else if (region instanceof FreshScratchCalls scratch &amp;&amp; target instanceof ScratchBuffer buffer) {</span>
+<span class="fc" id="L177">                var result = ScratchReuse.verify(new ScratchReuse.Plan(scratch.cells(), buffer.resetCells()),</span>
+<span class="fc" id="L178">                    scratch.invocations(), remaining(), this::cancelled);</span>
+<span class="fc" id="L179">                debit(result.work(), result.reason(), result.verified().isPresent());</span>
+<span class="pc bpc" id="L180" title="1 of 4 branches missed.">            } else if (region instanceof EffectSequence effects &amp;&amp; target instanceof ReusedValues reuse) {</span>
+<span class="fc" id="L181">                var result = EffectPreservingReuse.verify(effects.body(), reuse.body(), remaining(), this::cancelled);</span>
+<span class="fc" id="L182">                debit(result.work(), result.reason(), result.value().isPresent());</span>
+<span class="pc bpc" id="L183" title="1 of 4 branches missed.">            } else if (region instanceof ConcatConsumption concat &amp;&amp; target instanceof StreamedSegments segments) {</span>
+<span class="fc" id="L184">                var result = ByteSequenceSegments.verify(concat.input(), segments.input(), remaining(), this::cancelled);</span>
+<span class="fc" id="L185">                debit(result.work(), result.reason(), result.value().isPresent());</span>
+<span class="fc" id="L186">            } else throw new Rejected(&quot;TARGET_FAMILY_DIFFERS&quot;);</span>
+<span class="fc" id="L187">        }</span>
+    }
+    private static OrderedScalarReduction.Reduction reduction(ArrayReduction source) {
+<span class="fc" id="L190">        return new OrderedScalarReduction.Reduction(source.scalar(), source.lanes(), source.order(), OrderedScalarReduction.Storage.PRIVATE_ARRAY);</span>
+    }
+    private static String rule(Region region) {
+<span class="fc bfc" id="L193" title="All 2 branches covered.">        if (region instanceof BinaryPowerLoop) return &quot;ordered-public-power/v1&quot;;</span>
+<span class="fc bfc" id="L194" title="All 2 branches covered.">        if (region instanceof ArrayReduction) return &quot;ordered-scalar-locals/v1&quot;;</span>
+<span class="fc bfc" id="L195" title="All 2 branches covered.">        if (region instanceof FreshScratchCalls) return &quot;private-scratch-reuse/v1&quot;;</span>
+<span class="fc bfc" id="L196" title="All 2 branches covered.">        if (region instanceof EffectSequence) return &quot;effect-preserving-reuse/v1&quot;;</span>
+<span class="fc" id="L197">        return &quot;segmented-byte-consumption/v1&quot;;</span>
+    }
+    private static final class Rejected extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+<span class="fc" id="L201">        Rejected(String reason) { super(reason, null, false, false); }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

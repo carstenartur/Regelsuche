@@ -41,45 +41,51 @@ public final class JavaExpressions {
     public static NumericKind kindOf(Expr expression, Map&lt;String, de.regelsuche.search.program.ComputationBackend.Type&gt; inputs) {
 <span class="fc bfc" id="L42" title="All 2 branches covered.">        if (expression instanceof VariableExpr variable) {</span>
 <span class="fc" id="L43">            var type = inputs.get(variable.name());</span>
-<span class="pc bpc" id="L44" title="1 of 2 branches missed.">            if (type == null) throw new IllegalArgumentException(&quot;UNBOUND_NUMERIC_INPUT&quot;);</span>
+<span class="fc bfc" id="L44" title="All 2 branches covered.">            if (type == null) throw new IllegalArgumentException(&quot;UNBOUND_NUMERIC_INPUT&quot;);</span>
 <span class="fc" id="L45">            return NumericKind.fromType(type);</span>
         }
 <span class="fc" id="L47">        return resultKind(expression);</span>
     }
     public static Object literalValue(Expr expression) {
 <span class="fc bfc" id="L50" title="All 2 branches covered.">        if (expression instanceof NumberExpr number) {</span>
-<span class="pc bpc" id="L51" title="1 of 2 branches missed.">            if (!number.value().isInteger()) throw new IllegalArgumentException(&quot;INTEGER_LITERAL_REQUIRED&quot;);</span>
-<span class="fc" id="L52">            return number.value().numerator();</span>
+<span class="fc" id="L51">            return immutableInteger(number);</span>
         }
-<span class="pc bpc" id="L54" title="2 of 4 branches missed.">        if (!(expression instanceof FunctionExpr f) || !decode(f).action().equals(&quot;literal&quot;)</span>
-<span class="pc bpc" id="L55" title="2 of 4 branches missed.">                || f.arguments().size() != 1 || !(f.arguments().getFirst() instanceof NumberExpr number)</span>
-<span class="pc bpc" id="L56" title="1 of 2 branches missed.">                || !number.value().isInteger()) throw new IllegalArgumentException(&quot;TYPED_LITERAL_REQUIRED&quot;);</span>
-<span class="fc" id="L57">        BigInteger value = number.value().numerator();</span>
-<span class="pc bpc" id="L58" title="1 of 8 branches missed.">        return switch (decode(f).kind()) {</span>
-<span class="nc" id="L59">            case BIG_INTEGER -&gt; value;</span>
-<span class="pc bpc" id="L60" title="1 of 2 branches missed.">            case BYTE -&gt; { if (value.bitLength() &gt; 7) throw new IllegalArgumentException(&quot;BYTE_LITERAL_RANGE&quot;); yield value.byteValue(); }</span>
-<span class="pc bpc" id="L61" title="1 of 2 branches missed.">            case SHORT -&gt; { if (value.bitLength() &gt; 15) throw new IllegalArgumentException(&quot;SHORT_LITERAL_RANGE&quot;); yield value.shortValue(); }</span>
-<span class="pc bpc" id="L62" title="2 of 4 branches missed.">            case CHAR -&gt; { if (value.signum() &lt; 0 || value.bitLength() &gt; 16) throw new IllegalArgumentException(&quot;CHAR_LITERAL_RANGE&quot;); yield (char)value.intValue(); }</span>
-<span class="fc" id="L63">            case INT -&gt; value.intValueExact();</span>
-<span class="fc" id="L64">            case LONG -&gt; value.longValueExact();</span>
-<span class="fc" id="L65">            case FLOAT -&gt; Float.intBitsToFloat(value.intValueExact());</span>
-<span class="fc" id="L66">            case DOUBLE -&gt; Double.longBitsToDouble(value.longValueExact());</span>
+<span class="pc bpc" id="L53" title="2 of 4 branches missed.">        if (!(expression instanceof FunctionExpr f) || !decode(f).action().equals(&quot;literal&quot;)</span>
+<span class="pc bpc" id="L54" title="2 of 4 branches missed.">                || f.arguments().size() != 1 || !(f.arguments().getFirst() instanceof NumberExpr number))</span>
+<span class="nc" id="L55">            throw new IllegalArgumentException(&quot;TYPED_LITERAL_REQUIRED&quot;);</span>
+<span class="fc" id="L56">        BigInteger value = immutableInteger(number);</span>
+<span class="pc bpc" id="L57" title="1 of 8 branches missed.">        return switch (decode(f).kind()) {</span>
+<span class="nc" id="L58">            case BIG_INTEGER -&gt; value;</span>
+<span class="pc bpc" id="L59" title="1 of 2 branches missed.">            case BYTE -&gt; { if (value.bitLength() &gt; 7) throw new IllegalArgumentException(&quot;BYTE_LITERAL_RANGE&quot;); yield value.byteValue(); }</span>
+<span class="pc bpc" id="L60" title="1 of 2 branches missed.">            case SHORT -&gt; { if (value.bitLength() &gt; 15) throw new IllegalArgumentException(&quot;SHORT_LITERAL_RANGE&quot;); yield value.shortValue(); }</span>
+<span class="pc bpc" id="L61" title="2 of 4 branches missed.">            case CHAR -&gt; { if (value.signum() &lt; 0 || value.bitLength() &gt; 16) throw new IllegalArgumentException(&quot;CHAR_LITERAL_RANGE&quot;); yield (char)value.intValue(); }</span>
+<span class="fc" id="L62">            case INT -&gt; value.intValueExact();</span>
+<span class="fc" id="L63">            case LONG -&gt; value.longValueExact();</span>
+<span class="fc" id="L64">            case FLOAT -&gt; Float.intBitsToFloat(value.intValueExact());</span>
+<span class="fc" id="L65">            case DOUBLE -&gt; Double.longBitsToDouble(value.longValueExact());</span>
         };
     }
+    private static BigInteger immutableInteger(NumberExpr number) {
+<span class="fc" id="L69">        var value = number.value();</span>
+<span class="fc bfc" id="L70" title="All 4 branches covered.">        if (value.numerator().getClass() != BigInteger.class || value.denominator().getClass() != BigInteger.class)</span>
+<span class="fc" id="L71">            throw new IllegalArgumentException(&quot;IMMUTABLE_INTEGER_LITERAL_REQUIRED&quot;);</span>
+<span class="pc bpc" id="L72" title="1 of 2 branches missed.">        if (!value.isInteger()) throw new IllegalArgumentException(&quot;INTEGER_LITERAL_REQUIRED&quot;);</span>
+<span class="fc" id="L73">        return value.numerator();</span>
+    }
     public static Optional&lt;NumericKind&gt; castSourceKind(Expr expression) {
-<span class="fc bfc" id="L70" title="All 2 branches covered.">        if (!(expression instanceof FunctionExpr function)) return Optional.empty();</span>
-<span class="fc" id="L71">        String action = decode(function).action();</span>
-<span class="fc bfc" id="L72" title="All 2 branches covered.">        return action.startsWith(&quot;cast_&quot;) ? Optional.of(NumericKind.valueOf(action.substring(5).toUpperCase(Locale.ROOT))) : Optional.empty();</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">        if (!(expression instanceof FunctionExpr function)) return Optional.empty();</span>
+<span class="fc" id="L77">        String action = decode(function).action();</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">        return action.startsWith(&quot;cast_&quot;) ? Optional.of(NumericKind.valueOf(action.substring(5).toUpperCase(Locale.ROOT))) : Optional.empty();</span>
     }
     public static List&lt;Expr&gt; operands(Expr expression) {
-<span class="fc bfc" id="L75" title="All 2 branches covered.">        return expression instanceof FunctionExpr function ? function.arguments() : List.of();</span>
+<span class="fc bfc" id="L81" title="All 2 branches covered.">        return expression instanceof FunctionExpr function ? function.arguments() : List.of();</span>
     }
-<span class="fc" id="L77">    static String prefix(NumericKind kind) { return &quot;j_&quot; + kind.name().toLowerCase(Locale.ROOT) + &quot;_&quot;; }</span>
-<span class="fc" id="L78">    record Decoded(NumericKind kind, String action) {}</span>
+<span class="fc" id="L83">    static String prefix(NumericKind kind) { return &quot;j_&quot; + kind.name().toLowerCase(Locale.ROOT) + &quot;_&quot;; }</span>
+<span class="fc" id="L84">    record Decoded(NumericKind kind, String action) {}</span>
     static Decoded decode(FunctionExpr function) {
-<span class="pc bpc" id="L80" title="1 of 4 branches missed.">        for (var kind : NumericKind.values()) if (function.name().startsWith(prefix(kind)))</span>
-<span class="fc" id="L81">            return new Decoded(kind, function.name().substring(prefix(kind).length()));</span>
-<span class="nc" id="L82">        throw new IllegalArgumentException(&quot;UNKNOWN_JAVA_OPERATION&quot;);</span>
+<span class="pc bpc" id="L86" title="1 of 4 branches missed.">        for (var kind : NumericKind.values()) if (function.name().startsWith(prefix(kind)))</span>
+<span class="fc" id="L87">            return new Decoded(kind, function.name().substring(prefix(kind).length()));</span>
+<span class="nc" id="L88">        throw new IllegalArgumentException(&quot;UNKNOWN_JAVA_OPERATION&quot;);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

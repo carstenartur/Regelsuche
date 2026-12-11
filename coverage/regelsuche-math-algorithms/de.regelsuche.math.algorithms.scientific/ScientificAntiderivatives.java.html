@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ScientificAntiderivatives.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ScientificAntiderivatives.java</span></div><h1>ScientificAntiderivatives.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.ast.Expr;
+import de.regelsuche.ast.FunctionExpr;
+import de.regelsuche.ast.VariableExpr;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+
+/**
+ * Small, bounded scalar antiderivatives in the portable scientific expression language.
+ * Rules implement analytic identities using binary64 coefficients, on connected open intervals
+ * where source and result are finite and differentiable. They do not connect separate branches
+ * across a pole. Scientific log is
+ * the natural logarithm; no core-expression integrator or display parser is involved.
+ */
+public final class ScientificAntiderivatives {
+<span class="fc" id="L18">    public enum Status { SUPPORTED, UNSUPPORTED, INVALID_FORMULA, LIMIT_EXCEEDED, CANCELLED }</span>
+
+    /**
+     * Node visits include validation, rule dispatch and final-output validation.
+     * maxOutputNodes bounds the particular; Primitive.formula adds exactly four nodes
+     * per integration freedom, and the consuming candidate budget checks that full tree.
+     */
+    public record Limits(int maxInputNodes, int maxOutputNodes, int maxDepth, int maxWork) {
+<span class="fc" id="L26">        public Limits {</span>
+<span class="pc bpc" id="L27" title="8 of 16 branches missed.">            if (maxInputNodes &lt; 1 || maxInputNodes &gt; 512 || maxOutputNodes &lt; 1 || maxOutputNodes &gt; 1024</span>
+                    || maxDepth &lt; 1 || maxDepth &gt; 64 || maxWork &lt; 0 || maxWork &gt; 1_000_000) {
+<span class="nc" id="L29">                throw new IllegalArgumentException(&quot;invalid antiderivative limits&quot;);</span>
+            }
+<span class="fc" id="L31">        }</span>
+<span class="fc" id="L32">        public static Limits defaults() { return new Limits(256, 512, 32, 8192); }</span>
+    }
+
+    /**
+     * A particular primitive plus scalar homogeneous freedom on a connected interval:
+     * C, or C + C1*x. Separate intervals may require separate constants; no branch joining
+     * or trajectory interpretation is supplied by this scalar primitive API.
+     * If a power rule would erase a source pole or real-domain restriction, the particular
+     * has a denominator guard 1 + 0*source, retaining those undefined source points.
+     * A later unconstrained ScientificFormulaFit may move its literal coefficients; that fit
+     * is a new proposal and is not certified to retain the original differential identity.
+     */
+    public record Primitive(ScientificFormula particular, List&lt;ScientificFormula&gt; freedoms, int order) {
+<span class="fc" id="L45">        public Primitive {</span>
+<span class="fc" id="L46">            Objects.requireNonNull(particular, &quot;particular&quot;);</span>
+<span class="fc" id="L47">            freedoms = List.copyOf(freedoms);</span>
+<span class="pc bpc" id="L48" title="3 of 6 branches missed.">            if (order &lt; 1 || order &gt; 2 || freedoms.size() != order) {</span>
+<span class="nc" id="L49">                throw new IllegalArgumentException(&quot;expected one or two integration freedoms&quot;);</span>
+            }
+<span class="fc" id="L51">        }</span>
+        public ScientificFormula formula(double... coefficients) {
+<span class="fc" id="L53">            Objects.requireNonNull(coefficients, &quot;coefficients&quot;);</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">            if (coefficients.length != freedoms.size()) throw new IllegalArgumentException(&quot;one coefficient per freedom required&quot;);</span>
+<span class="fc" id="L55">            ScientificFormula result = particular;</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">            for (int i = 0; i &lt; coefficients.length; i++) {</span>
+<span class="pc bpc" id="L57" title="1 of 2 branches missed.">                if (!Double.isFinite(coefficients[i])) throw new IllegalArgumentException(&quot;nonfinite integration constant&quot;);</span>
+<span class="fc" id="L58">                result = result.add(ScientificFormula.literal(coefficients[i]).multiply(freedoms.get(i)));</span>
+            }
+<span class="fc" id="L60">            return result;</span>
+        }
+    }
+
+    public record Result(Optional&lt;Primitive&gt; primitive, Status status, long nodeVisits, String detail) {
+<span class="fc" id="L65">        public Result {</span>
+<span class="fc" id="L66">            Objects.requireNonNull(primitive, &quot;primitive&quot;);</span>
+<span class="fc" id="L67">            Objects.requireNonNull(status, &quot;status&quot;);</span>
+<span class="fc" id="L68">            Objects.requireNonNull(detail, &quot;detail&quot;);</span>
+<span class="pc bpc" id="L69" title="2 of 6 branches missed.">            if (nodeVisits &lt; 0 || primitive.isPresent() != (status == Status.SUPPORTED)) {</span>
+<span class="nc" id="L70">                throw new IllegalArgumentException(&quot;inconsistent antiderivative result&quot;);</span>
+            }
+<span class="fc" id="L72">        }</span>
+    }
+
+    private ScientificAntiderivatives() {}
+
+    public static Result integrate(ScientificFormula formula, int order) {
+<span class="fc" id="L78">        return integrate(formula, order, Limits.defaults());</span>
+    }
+
+    public static Result integrate(ScientificFormula formula, int order, Limits limits) {
+<span class="fc" id="L82">        Objects.requireNonNull(limits, &quot;limits&quot;);</span>
+<span class="fc bfc" id="L83" title="All 4 branches covered.">        if (order != 1 &amp;&amp; order != 2) throw new IllegalArgumentException(&quot;only scalar orders one and two are supported&quot;);</span>
+<span class="fc" id="L84">        var work = new Work(limits);</span>
+        try {
+<span class="pc bpc" id="L86" title="2 of 4 branches missed.">            if (formula == null || formula.portableTree().isEmpty()) throw failure(Status.INVALID_FORMULA, &quot;a portable formula is required&quot;);</span>
+<span class="fc" id="L87">            var source = read(formula.tree(), 0, new int[]{limits.maxInputNodes()}, work);</span>
+<span class="fc" id="L88">            var particular = integrate(source, order, work);</span>
+            // Most rules already carry their source restrictions. Guard only a rule that
+            // broadens the real domain; no needless fitting parameters for exp/sin/etc.
+            // Inside a denominator, a guard cannot become a separate affine basis term.
+<span class="fc bfc" id="L92" title="All 2 branches covered.">            if (needsGuard(source, order, work)) particular = particular.divide(c(1).add(c(0).multiply(source.formula)));</span>
+<span class="fc" id="L93">            read(particular.tree(), 0, new int[]{limits.maxOutputNodes()}, work);</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">            var freedoms = order == 1 ? List.of(c(1)) : List.of(c(1), ScientificFormula.input(0));</span>
+<span class="fc" id="L95">            return new Result(Optional.of(new Primitive(particular, freedoms, order)), Status.SUPPORTED, work.visits, &quot;&quot;);</span>
+<span class="fc" id="L96">        } catch (Stopped stopped) {</span>
+<span class="fc" id="L97">            return new Result(Optional.empty(), stopped.status, work.visits, stopped.getMessage());</span>
+        }
+    }
+
+<span class="fc" id="L101">    private record Affine(double slope, double intercept) {}</span>
+<span class="fc" id="L102">    private record Node(ScientificFormula.Op op, Node left, Node right, ScientificFormula formula,</span>
+                        boolean constant, double value, Affine affine) {}
+
+    private static Node read(Expr tree, int depth, int[] nodes, Work work) {
+<span class="fc" id="L106">        work.visit();</span>
+<span class="pc bpc" id="L107" title="1 of 4 branches missed.">        if (depth &gt; work.limits.maxDepth() || --nodes[0] &lt; 0) throw failure(Status.LIMIT_EXCEEDED, &quot;expression bounds exceeded&quot;);</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">        if (tree instanceof VariableExpr variable) {</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">            if (!variable.name().equals(&quot;x0&quot;)) throw failure(Status.INVALID_FORMULA, &quot;only the single axis x0 is supported&quot;);</span>
+<span class="fc" id="L110">            return new Node(null, null, null, ScientificFormula.input(0), false, 0, new Affine(1, 0));</span>
+        }
+<span class="pc bpc" id="L112" title="1 of 2 branches missed.">        if (!(tree instanceof FunctionExpr function)) throw failure(Status.INVALID_FORMULA, &quot;unsupported portable node&quot;);</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">        if (ScientificFormula.isLiteral(function)) {</span>
+            double value;
+            try {
+<span class="fc" id="L116">                value = ScientificFormula.literalValue(function);</span>
+<span class="pc bpc" id="L117" title="1 of 4 branches missed.">                if (!Double.isFinite(value) || !ScientificFormula.literalTree(value).equals(function)) {</span>
+<span class="fc" id="L118">                    throw failure(Status.INVALID_FORMULA, &quot;invalid finite binary64 literal&quot;);</span>
+                }
+<span class="pc" id="L120">            } catch (IllegalArgumentException ex) { throw failure(Status.INVALID_FORMULA, &quot;invalid binary64 literal&quot;); }</span>
+<span class="fc" id="L121">            return new Node(null, null, null, c(value), true, value, new Affine(0, value));</span>
+        }
+        ScientificFormula.Op op;
+<span class="fc" id="L124">        try { op = ScientificFormula.operation(function); }</span>
+<span class="pc" id="L125">        catch (IllegalArgumentException ex) { throw failure(Status.INVALID_FORMULA, &quot;unsupported portable operator&quot;); }</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">        int arity = switch (op) { case ADD, SUBTRACT, MULTIPLY, DIVIDE, POWER -&gt; 2; default -&gt; 1; };</span>
+<span class="pc bpc" id="L127" title="1 of 2 branches missed.">        if (function.arguments().size() != arity) throw failure(Status.INVALID_FORMULA, &quot;invalid operator arity&quot;);</span>
+<span class="fc" id="L128">        var left = read(function.argument(), depth + 1, nodes, work);</span>
+<span class="fc bfc" id="L129" title="All 2 branches covered.">        var right = arity == 1 ? null : read(function.arguments().get(1), depth + 1, nodes, work);</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">        var formula = right == null ? left.formula.unary(op) : left.formula.binary(op, right.formula);</span>
+<span class="pc bpc" id="L131" title="2 of 6 branches missed.">        boolean constant = left.constant &amp;&amp; (right == null || right.constant);</span>
+<span class="pc bpc" id="L132" title="3 of 4 branches missed.">        double value = constant ? op.evaluate(left.value, right == null ? 0 : right.value) : 0;</span>
+<span class="pc bpc" id="L133" title="3 of 4 branches missed.">        if (constant &amp;&amp; !Double.isFinite(value)) throw failure(Status.INVALID_FORMULA, &quot;nonfinite constant subexpression&quot;);</span>
+<span class="fc" id="L134">        return new Node(op, left, right, formula, constant, value, affine(op, left, right, constant, value));</span>
+    }
+
+    private static Affine affine(ScientificFormula.Op op, Node left, Node right, boolean constant, double value) {
+<span class="pc bpc" id="L138" title="1 of 2 branches missed.">        if (constant) return new Affine(0, value);</span>
+<span class="fc bfc" id="L139" title="All 6 branches covered.">        if (left.affine == null || right == null || right.affine == null) return null;</span>
+<span class="fc" id="L140">        Affine a = left.affine, b = right.affine;</span>
+<span class="pc bpc" id="L141" title="1 of 5 branches missed.">        var result = switch (op) {</span>
+<span class="fc" id="L142">            case ADD -&gt; new Affine(a.slope + b.slope, a.intercept + b.intercept);</span>
+<span class="nc" id="L143">            case SUBTRACT -&gt; new Affine(a.slope - b.slope, a.intercept - b.intercept);</span>
+<span class="fc bfc" id="L144" title="All 2 branches covered.">            case MULTIPLY -&gt; a.slope == 0 ? new Affine(a.intercept * b.slope, a.intercept * b.intercept)</span>
+<span class="pc bpc" id="L145" title="1 of 2 branches missed.">                    : b.slope == 0 ? new Affine(b.intercept * a.slope, b.intercept * a.intercept) : null;</span>
+<span class="pc bpc" id="L146" title="3 of 4 branches missed.">            case DIVIDE -&gt; b.slope == 0 &amp;&amp; b.intercept != 0 ? new Affine(a.slope / b.intercept, a.intercept / b.intercept) : null;</span>
+<span class="fc" id="L147">            default -&gt; null;</span>
+        };
+<span class="pc bpc" id="L149" title="2 of 6 branches missed.">        return result != null &amp;&amp; Double.isFinite(result.slope) &amp;&amp; Double.isFinite(result.intercept) ? result : null;</span>
+    }
+
+    private static ScientificFormula integrate(Node node, int order, Work work) {
+<span class="fc" id="L153">        work.visit();</span>
+<span class="fc bfc" id="L154" title="All 2 branches covered.">        if (node.constant) return monomial(ScientificFormula.input(0), node.value, order);</span>
+<span class="fc bfc" id="L155" title="All 2 branches covered.">        if (node.op == null) return power(node, 1, order);</span>
+<span class="fc" id="L156">        var left = node.left;</span>
+<span class="fc" id="L157">        var right = node.right;</span>
+<span class="fc bfc" id="L158" title="All 8 branches covered.">        return switch (node.op) {</span>
+<span class="fc" id="L159">            case ADD -&gt; integrate(left, order, work).add(integrate(right, order, work));</span>
+<span class="fc" id="L160">            case SUBTRACT -&gt; integrate(left, order, work).subtract(integrate(right, order, work));</span>
+            case MULTIPLY -&gt; {
+<span class="fc bfc" id="L162" title="All 2 branches covered.">                if (left.constant) yield c(left.value).multiply(integrate(right, order, work));</span>
+<span class="pc bpc" id="L163" title="1 of 2 branches missed.">                if (right.constant) yield c(right.value).multiply(integrate(left, order, work));</span>
+<span class="fc" id="L164">                throw failure(Status.UNSUPPORTED, &quot;products of nonconstant expressions are outside the bounded rules&quot;);</span>
+            }
+            case DIVIDE -&gt; {
+<span class="pc bpc" id="L167" title="3 of 4 branches missed.">                if (right.constant &amp;&amp; right.value != 0) yield integrate(left, order, work).divide(c(right.value));</span>
+<span class="pc bpc" id="L168" title="1 of 2 branches missed.">                if (left.constant) yield c(left.value).multiply(power(right, -1, order));</span>
+<span class="nc" id="L169">                throw failure(Status.UNSUPPORTED, &quot;only a constant denominator or affine reciprocal is supported&quot;);</span>
+            }
+            case POWER -&gt; {
+<span class="fc bfc" id="L172" title="All 2 branches covered.">                if (!right.constant) throw failure(Status.UNSUPPORTED, &quot;variable exponents are unsupported&quot;);</span>
+<span class="fc" id="L173">                yield power(left, right.value, order);</span>
+            }
+<span class="fc" id="L175">            case SQRT -&gt; power(left, 0.5, order);</span>
+<span class="fc" id="L176">            case EXP, SIN, COS, LOG, ABS -&gt; elementary(node.op, left, order);</span>
+<span class="fc" id="L177">            default -&gt; throw failure(Status.UNSUPPORTED, &quot;no bounded rule for &quot; + node.op);</span>
+        };
+    }
+
+    private static ScientificFormula monomial(ScientificFormula x, double value, int order) {
+<span class="fc bfc" id="L182" title="All 2 branches covered.">        double coefficient = value / (order == 2 ? 2 : 1);</span>
+<span class="pc bpc" id="L183" title="1 of 4 branches missed.">        if (value != 0 &amp;&amp; coefficient == 0) throw failure(Status.UNSUPPORTED, &quot;primitive coefficient underflows&quot;);</span>
+<span class="fc bfc" id="L184" title="All 2 branches covered.">        return c(coefficient).multiply(order == 1 ? x : x.pow(c(2)));</span>
+    }
+
+    private static boolean needsGuard(Node node, int order, Work work) {
+<span class="fc" id="L188">        work.visit();</span>
+<span class="fc bfc" id="L189" title="All 4 branches covered.">        if (node.constant || node.op == null) return false;</span>
+<span class="fc bfc" id="L190" title="All 5 branches covered.">        return switch (node.op) {</span>
+<span class="fc" id="L191">            case ADD, SUBTRACT -&gt; needsGuard(node.left, order, work) | needsGuard(node.right, order, work);</span>
+<span class="pc bpc" id="L192" title="1 of 2 branches missed.">            case MULTIPLY -&gt; needsGuard(node.left.constant ? node.right : node.left, order, work);</span>
+<span class="pc bpc" id="L193" title="3 of 4 branches missed.">            case DIVIDE -&gt; node.right.constant &amp;&amp; needsGuard(node.left, order, work);</span>
+            case POWER -&gt; {
+<span class="fc" id="L195">                double p = node.right.value;</span>
+<span class="fc" id="L196">                double next = p + order;</span>
+<span class="fc bfc" id="L197" title="All 6 branches covered.">                boolean specialLogRule = p == -1 || order == 2 &amp;&amp; p == -2;</span>
+<span class="pc bpc" id="L198" title="1 of 10 branches missed.">                yield !specialLogRule &amp;&amp; (p &lt; 0 &amp;&amp; next &gt;= 0 || p != Math.rint(p) &amp;&amp; next == Math.rint(next));</span>
+            }
+<span class="fc" id="L200">            default -&gt; false;</span>
+        };
+    }
+
+    private static double slope(Node argument) {
+<span class="pc bpc" id="L205" title="1 of 4 branches missed.">        if (argument.affine == null || argument.affine.slope == 0) {</span>
+<span class="fc" id="L206">            throw failure(Status.UNSUPPORTED, &quot;a nonconstant affine argument is required&quot;);</span>
+        }
+<span class="fc" id="L208">        return argument.affine.slope;</span>
+    }
+
+    private static ScientificFormula power(Node argument, double exponent, int order) {
+<span class="fc" id="L212">        double a = slope(argument);</span>
+<span class="fc" id="L213">        var u = argument.formula;</span>
+<span class="fc bfc" id="L214" title="All 4 branches covered.">        if (order == 1 &amp;&amp; exponent == -1) return u.abs().log().divide(c(a));</span>
+<span class="fc bfc" id="L215" title="All 4 branches covered.">        if (order == 2 &amp;&amp; exponent == -1) return u.multiply(u.abs().log()).subtract(u).divide(c(a)).divide(c(a));</span>
+<span class="fc bfc" id="L216" title="All 4 branches covered.">        if (order == 2 &amp;&amp; exponent == -2) return c(-1).multiply(u.abs().log()).divide(c(a)).divide(c(a));</span>
+<span class="fc" id="L217">        double next = exponent + order;</span>
+<span class="fc" id="L218">        double coefficient = 1 / a / (exponent + 1);</span>
+<span class="fc bfc" id="L219" title="All 2 branches covered.">        if (order == 2) coefficient = coefficient / a / (exponent + 2);</span>
+<span class="pc bpc" id="L220" title="4 of 8 branches missed.">        if (!Double.isFinite(next) || next - exponent != order || !Double.isFinite(coefficient) || coefficient == 0) {</span>
+<span class="nc" id="L221">            throw failure(Status.UNSUPPORTED, &quot;primitive coefficients are not representable&quot;);</span>
+        }
+<span class="fc" id="L223">        return c(coefficient).multiply(u.pow(c(next)));</span>
+    }
+
+    private static ScientificFormula elementary(ScientificFormula.Op op, Node argument, int order) {
+<span class="fc" id="L227">        double a = slope(argument);</span>
+<span class="fc" id="L228">        var u = argument.formula;</span>
+<span class="pc bpc" id="L229" title="1 of 6 branches missed.">        ScientificFormula result = switch (op) {</span>
+<span class="fc" id="L230">            case EXP -&gt; u.exp();</span>
+<span class="fc bfc" id="L231" title="All 2 branches covered.">            case SIN -&gt; order == 1 ? c(-1).multiply(u.cos()) : c(-1).multiply(u.sin());</span>
+<span class="fc bfc" id="L232" title="All 2 branches covered.">            case COS -&gt; order == 1 ? u.sin() : c(-1).multiply(u.cos());</span>
+<span class="fc bfc" id="L233" title="All 2 branches covered.">            case LOG -&gt; order == 1 ? u.multiply(u.log()).subtract(u)</span>
+<span class="fc" id="L234">                    : u.pow(c(2)).multiply(c(0.5).multiply(u.log()).subtract(c(0.75)));</span>
+<span class="fc bfc" id="L235" title="All 2 branches covered.">            case ABS -&gt; order == 1 ? c(0.5).multiply(u).multiply(u.abs()) : c(1.0 / 6).multiply(u.abs().pow(c(3)));</span>
+<span class="nc" id="L236">            default -&gt; throw failure(Status.UNSUPPORTED, &quot;unsupported elementary rule&quot;);</span>
+        };
+<span class="fc" id="L238">        result = result.divide(c(a));</span>
+<span class="fc bfc" id="L239" title="All 2 branches covered.">        return order == 1 ? result : result.divide(c(a));</span>
+    }
+
+<span class="fc" id="L242">    private static ScientificFormula c(double value) { return ScientificFormula.literal(value); }</span>
+<span class="fc" id="L243">    private static Stopped failure(Status status, String message) { return new Stopped(status, message); }</span>
+    private static final class Stopped extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+        private final Status status;
+<span class="fc" id="L247">        private Stopped(Status status, String message) { super(message, null, false, false); this.status = status; }</span>
+    }
+    private static final class Work {
+        private final Limits limits;
+        private long visits;
+<span class="fc" id="L252">        private Work(Limits limits) { this.limits = limits; }</span>
+        private void visit() {
+<span class="pc bpc" id="L254" title="1 of 2 branches missed.">            if (Thread.currentThread().isInterrupted()) throw failure(Status.CANCELLED, &quot;interrupted&quot;);</span>
+<span class="fc bfc" id="L255" title="All 2 branches covered.">            if (visits &gt;= limits.maxWork()) throw failure(Status.LIMIT_EXCEEDED, &quot;node-visit budget exhausted&quot;);</span>
+<span class="fc" id="L256">            visits++;</span>
+<span class="fc" id="L257">        }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

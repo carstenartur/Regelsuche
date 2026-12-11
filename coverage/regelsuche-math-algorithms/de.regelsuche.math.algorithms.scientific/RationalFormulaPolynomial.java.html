@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>RationalFormulaPolynomial.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">RationalFormulaPolynomial.java</span></div><h1>RationalFormulaPolynomial.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.ast.Expr;
+import de.regelsuche.ast.FunctionExpr;
+import de.regelsuche.ast.VariableExpr;
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.positivity.SparsePolynomial;
+import de.regelsuche.math.algorithms.positivity.SparsePolynomial.Exponent;
+import de.regelsuche.scalar.ExactRational;
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+
+/** Bounded conversion retaining every original division condition, including cancelled factors. */
+final class RationalFormulaPolynomial {
+<span class="fc" id="L18">    record Fraction(SparsePolynomial numerator, SparsePolynomial denominator) {}</span>
+<span class="fc" id="L19">    record Conversion(Fraction value, List&lt;SparsePolynomial&gt; nonzero) {}</span>
+<span class="fc" id="L20">    private static final Exponent CONSTANT = new Exponent(0, 0);</span>
+    private final int dimensions;
+    private final CertificateWork work;
+<span class="fc" id="L23">    private final List&lt;SparsePolynomial&gt; nonzero = new ArrayList&lt;&gt;();</span>
+    private long allocatedTerms;
+
+<span class="fc" id="L26">    RationalFormulaPolynomial(int dimensions, CertificateWork work) {</span>
+<span class="fc" id="L27">        this.dimensions = dimensions;</span>
+<span class="fc" id="L28">        this.work = work;</span>
+<span class="fc" id="L29">    }</span>
+
+    Conversion convert(ScientificFormula formula) {
+<span class="pc bpc" id="L32" title="3 of 6 branches missed.">        if (dimensions &lt; 1 || dimensions &gt; 2 || formula.portableTree().isEmpty()) {</span>
+<span class="nc" id="L33">            throw new Unsupported(&quot;RATIONAL_FORMULA_REQUIRES_ONE_OR_TWO_AXES&quot;);</span>
+        }
+<span class="fc" id="L35">        return new Conversion(convert(formula.tree(), 0), List.copyOf(nonzero));</span>
+    }
+
+<span class="fc" id="L38">    long retainedCells() { return allocatedTerms; }</span>
+
+    private Fraction convert(Expr expression, int depth) {
+<span class="fc" id="L41">        work.charge(1);</span>
+<span class="pc bpc" id="L42" title="1 of 2 branches missed.">        if (depth &gt; 64) throw new CertificateWork.Stop(&quot;EXPRESSION_DEPTH&quot;);</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">        if (expression instanceof VariableExpr variable) {</span>
+<span class="fc" id="L44">            int axis = Integer.parseInt(variable.name().substring(1));</span>
+<span class="pc bpc" id="L45" title="2 of 4 branches missed.">            if (axis &lt; 0 || axis &gt;= dimensions) throw new Unsupported(&quot;UNKNOWN_AXIS&quot;);</span>
+<span class="fc bfc" id="L46" title="All 4 branches covered.">            return new Fraction(polynomial(Map.of(new Exponent(axis == 0 ? 1 : 0, axis == 1 ? 1 : 0),</span>
+<span class="fc" id="L47">                    ExactRational.ONE)), constant(ExactRational.ONE));</span>
+        }
+<span class="pc bpc" id="L49" title="1 of 2 branches missed.">        if (!(expression instanceof FunctionExpr function)) throw new Unsupported(&quot;UNSUPPORTED_EXPRESSION&quot;);</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        if (ScientificFormula.isLiteral(function)) {</span>
+<span class="fc" id="L51">            double value = ScientificFormula.literalValue(function);</span>
+<span class="pc bpc" id="L52" title="1 of 2 branches missed.">            if (!Double.isFinite(value)) throw new Unsupported(&quot;NONFINITE_LITERAL&quot;);</span>
+            // BigDecimal(double), unlike valueOf(double), preserves the exact binary64 value.
+<span class="fc" id="L54">            return new Fraction(constant(ExactRational.fromDecimal(new BigDecimal(value))),</span>
+<span class="fc" id="L55">                    constant(ExactRational.ONE));</span>
+        }
+<span class="fc" id="L57">        var op = ScientificFormula.operation(function);</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">        if (function.arguments().size() != 2) throw new Unsupported(&quot;NONRATIONAL_OPERATOR&quot;);</span>
+<span class="fc" id="L59">        var left = convert(function.argument(), depth + 1);</span>
+<span class="pc bpc" id="L60" title="1 of 2 branches missed.">        if (op == ScientificFormula.Op.POWER) {</span>
+<span class="nc" id="L61">            var exponent = function.arguments().get(1);</span>
+<span class="nc bnc" id="L62" title="All 4 branches missed.">            if (!(exponent instanceof FunctionExpr literal) || !ScientificFormula.isLiteral(literal)) {</span>
+<span class="nc" id="L63">                throw new Unsupported(&quot;NONINTEGER_EXPONENT&quot;);</span>
+            }
+<span class="nc" id="L65">            double value = ScientificFormula.literalValue(literal);</span>
+<span class="nc bnc" id="L66" title="All 6 branches missed.">            if (!Double.isFinite(value) || value != Math.rint(value) || Math.abs(value) &gt; 16) {</span>
+<span class="nc" id="L67">                throw new Unsupported(&quot;EXPONENT_OUTSIDE_SUPPORTED_RANGE&quot;);</span>
+            }
+<span class="nc" id="L69">            int power = (int) value;</span>
+<span class="nc bnc" id="L70" title="All 2 branches missed.">            if (power &lt; 0) requireNonzero(left.numerator());</span>
+<span class="nc bnc" id="L71" title="All 2 branches missed.">            return power &lt; 0 ? new Fraction(power(left.denominator(), -power), power(left.numerator(), -power))</span>
+<span class="nc" id="L72">                    : new Fraction(power(left.numerator(), power), power(left.denominator(), power));</span>
+        }
+<span class="fc" id="L74">        var right = convert(function.arguments().get(1), depth + 1);</span>
+<span class="pc bpc" id="L75" title="1 of 5 branches missed.">        return switch (op) {</span>
+<span class="fc" id="L76">            case ADD -&gt; new Fraction(add(multiply(left.numerator(), right.denominator()),</span>
+<span class="fc" id="L77">                    multiply(right.numerator(), left.denominator())), multiply(left.denominator(), right.denominator()));</span>
+<span class="fc" id="L78">            case SUBTRACT -&gt; new Fraction(add(multiply(left.numerator(), right.denominator()),</span>
+<span class="fc" id="L79">                    negate(multiply(right.numerator(), left.denominator()))), multiply(left.denominator(), right.denominator()));</span>
+<span class="fc" id="L80">            case MULTIPLY -&gt; new Fraction(multiply(left.numerator(), right.numerator()),</span>
+<span class="fc" id="L81">                    multiply(left.denominator(), right.denominator()));</span>
+            case DIVIDE -&gt; {
+<span class="fc" id="L83">                requireNonzero(right.numerator());</span>
+<span class="fc" id="L84">                yield new Fraction(multiply(left.numerator(), right.denominator()),</span>
+<span class="fc" id="L85">                        multiply(left.denominator(), right.numerator()));</span>
+            }
+<span class="nc" id="L87">            default -&gt; throw new Unsupported(&quot;NONRATIONAL_OPERATOR&quot;);</span>
+        };
+    }
+
+    private void requireNonzero(SparsePolynomial polynomial) {
+<span class="pc bpc" id="L92" title="1 of 2 branches missed.">        if (nonzero.size() &gt;= 64) throw new CertificateWork.Stop(&quot;DENOMINATOR_LIMIT&quot;);</span>
+<span class="fc" id="L93">        work.cells(nonzero.size() + 1L);</span>
+<span class="fc" id="L94">        nonzero.add(polynomial);</span>
+<span class="fc" id="L95">    }</span>
+
+    SparsePolynomial constant(ExactRational value) {
+<span class="fc bfc" id="L98" title="All 2 branches covered.">        return polynomial(value.isZero() ? Map.of() : Map.of(CONSTANT, work.check(value)));</span>
+    }
+
+    SparsePolynomial negate(SparsePolynomial source) {
+<span class="fc" id="L102">        var terms = new TreeMap&lt;Exponent, ExactRational&gt;();</span>
+<span class="fc bfc" id="L103" title="All 2 branches covered.">        for (var entry : source.terms().entrySet()) {</span>
+<span class="fc" id="L104">            terms.put(entry.getKey(), work.sub(ExactRational.ZERO, entry.getValue()));</span>
+<span class="fc" id="L105">        }</span>
+<span class="fc" id="L106">        return polynomial(terms);</span>
+    }
+
+    SparsePolynomial add(SparsePolynomial left, SparsePolynomial right) {
+<span class="fc" id="L110">        work.cells((long) left.terms().size() + right.terms().size());</span>
+<span class="fc" id="L111">        work.charge(left.terms().size());</span>
+<span class="fc" id="L112">        var terms = new TreeMap&lt;&gt;(left.terms());</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">        for (var entry : right.terms().entrySet()) {</span>
+<span class="fc" id="L114">            var value = work.add(terms.getOrDefault(entry.getKey(), ExactRational.ZERO), entry.getValue());</span>
+<span class="fc bfc" id="L115" title="All 2 branches covered.">            if (value.isZero()) terms.remove(entry.getKey()); else terms.put(entry.getKey(), value);</span>
+<span class="fc" id="L116">        }</span>
+<span class="fc" id="L117">        return polynomial(terms);</span>
+    }
+
+    SparsePolynomial multiply(SparsePolynomial left, SparsePolynomial right) {
+<span class="fc" id="L121">        work.charge(1);</span>
+<span class="fc" id="L122">        var terms = new TreeMap&lt;Exponent, ExactRational&gt;();</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">        for (var a : left.terms().entrySet()) {</span>
+<span class="fc bfc" id="L124" title="All 2 branches covered.">            for (var b : right.terms().entrySet()) {</span>
+<span class="fc" id="L125">                int x = a.getKey().x() + b.getKey().x();</span>
+<span class="fc" id="L126">                int y = a.getKey().y() + b.getKey().y();</span>
+<span class="pc bpc" id="L127" title="2 of 4 branches missed.">                if (x &gt; 32 || y &gt; 32) throw new CertificateWork.Stop(&quot;POLYNOMIAL_DEGREE_LIMIT&quot;);</span>
+<span class="fc" id="L128">                var exponent = new Exponent(x, y);</span>
+<span class="fc" id="L129">                var value = work.add(terms.getOrDefault(exponent, ExactRational.ZERO), work.mul(a.getValue(), b.getValue()));</span>
+<span class="pc bpc" id="L130" title="1 of 2 branches missed.">                if (value.isZero()) terms.remove(exponent); else {</span>
+<span class="fc" id="L131">                    work.cells(terms.size() + 1L);</span>
+<span class="pc bpc" id="L132" title="3 of 4 branches missed.">                    if (terms.size() &gt;= 256 &amp;&amp; !terms.containsKey(exponent)) throw new CertificateWork.Stop(&quot;POLYNOMIAL_TERM_LIMIT&quot;);</span>
+<span class="fc" id="L133">                    terms.put(exponent, value);</span>
+                }
+<span class="fc" id="L135">            }</span>
+<span class="fc" id="L136">        }</span>
+<span class="fc" id="L137">        return polynomial(terms);</span>
+    }
+
+    SparsePolynomial derivative(SparsePolynomial source, int axis) {
+<span class="fc" id="L141">        var terms = new TreeMap&lt;Exponent, ExactRational&gt;();</span>
+<span class="fc bfc" id="L142" title="All 2 branches covered.">        for (var entry : source.terms().entrySet()) {</span>
+<span class="fc" id="L143">            work.charge(1);</span>
+<span class="fc" id="L144">            var exponent = entry.getKey();</span>
+<span class="fc bfc" id="L145" title="All 2 branches covered.">            int degree = axis == 0 ? exponent.x() : exponent.y();</span>
+<span class="fc bfc" id="L146" title="All 4 branches covered.">            if (degree &gt; 0) terms.put(new Exponent(exponent.x() - (axis == 0 ? 1 : 0),</span>
+<span class="fc bfc" id="L147" title="All 2 branches covered.">                    exponent.y() - (axis == 1 ? 1 : 0)), work.mul(entry.getValue(), ExactRational.integer(degree)));</span>
+<span class="fc" id="L148">        }</span>
+<span class="fc" id="L149">        return polynomial(terms);</span>
+    }
+
+    private SparsePolynomial power(SparsePolynomial source, int exponent) {
+<span class="nc" id="L153">        var result = constant(ExactRational.ONE);</span>
+<span class="nc" id="L154">        var factor = source;</span>
+<span class="nc bnc" id="L155" title="All 2 branches missed.">        for (int n = exponent; n &gt; 0; n &gt;&gt;&gt;= 1) {</span>
+<span class="nc bnc" id="L156" title="All 2 branches missed.">            if ((n &amp; 1) != 0) result = multiply(result, factor);</span>
+<span class="nc bnc" id="L157" title="All 2 branches missed.">            if (n &gt; 1) factor = multiply(factor, factor);</span>
+        }
+<span class="nc" id="L159">        return result;</span>
+    }
+
+    private SparsePolynomial polynomial(Map&lt;Exponent, ExactRational&gt; terms) {
+<span class="fc" id="L163">        allocatedTerms += 1L + terms.size();</span>
+<span class="fc" id="L164">        work.cells(allocatedTerms);</span>
+<span class="fc" id="L165">        work.charge(1L + terms.size());</span>
+<span class="fc" id="L166">        int x = 0;</span>
+<span class="fc" id="L167">        int y = 0;</span>
+<span class="fc bfc" id="L168" title="All 2 branches covered.">        for (var term : terms.entrySet()) {</span>
+<span class="fc" id="L169">            work.check(term.getValue());</span>
+<span class="fc" id="L170">            x = Math.max(x, term.getKey().x());</span>
+<span class="fc" id="L171">            y = Math.max(y, term.getKey().y());</span>
+<span class="fc" id="L172">        }</span>
+<span class="fc bfc" id="L173" title="All 2 branches covered.">        return new SparsePolynomial(dimensions == 1 ? List.of(x) : List.of(x, y), terms);</span>
+    }
+
+    static final class Unsupported extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+<span class="fc" id="L178">        Unsupported(String reason) { super(reason, null, false, false); }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

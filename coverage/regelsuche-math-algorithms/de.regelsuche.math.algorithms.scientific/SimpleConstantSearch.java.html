@@ -23,7 +23,7 @@ final class SimpleConstantSearch {
     }
 
     static ToDoubleFunction&lt;double[]&gt; underlyingPredictor(ToDoubleFunction&lt;double[]&gt; model) {
-<span class="nc bnc" id="L26" title="All 2 branches missed.">        return model instanceof Fit fit ? fit.raw() : model;</span>
+<span class="fc bfc" id="L26" title="All 2 branches covered.">        return model instanceof Fit fit ? fit.raw() : model;</span>
     }
 
     static EquationModel withVariant(EquationModel original, Supplier&lt;EquationModel&gt; variant) {

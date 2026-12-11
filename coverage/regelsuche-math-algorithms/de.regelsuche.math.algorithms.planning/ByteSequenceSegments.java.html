@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ByteSequenceSegments.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.planning</a> &gt; <span class="el_source">ByteSequenceSegments.java</span></div><h1>ByteSequenceSegments.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.planning;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
+
+/** Proves byte order for concatenation versus segmented consumption without materializing bytes.
+ * Source versions identify stable complete array contents, not just Java references. Consumers must
+ * separately prove chunk-invariant consumption and retain null/range/overflow checks and effects.
+ */
+public final class ByteSequenceSegments {
+    public record Segment(String version, int capacity, int offset, int length) {
+<span class="fc" id="L16">        public Segment { Objects.requireNonNull(version); }</span>
+    }
+    public record Input(List&lt;Segment&gt; segments) {
+<span class="fc" id="L19">        public Input { segments = List.copyOf(segments); }</span>
+    }
+<span class="fc" id="L21">    public record Result(Optional&lt;Verified&gt; value, String reason, long work) { }</span>
+    public static final class Verified {
+        private final Input source;
+        private final Input target;
+        private final int length;
+<span class="fc" id="L26">        private Verified(Input source, Input target, int length) {</span>
+<span class="fc" id="L27">            this.source = source; this.target = target; this.length = length;</span>
+<span class="fc" id="L28">        }</span>
+<span class="nc" id="L29">        public Input source() { return source; }</span>
+<span class="nc" id="L30">        public Input target() { return target; }</span>
+<span class="fc" id="L31">        public int length() { return length; }</span>
+    }
+    private ByteSequenceSegments() { }
+
+    public static Result verify(Input source, Input target, IterationLimits limits, BooleanSupplier cancelled) {
+<span class="fc" id="L36">        Objects.requireNonNull(source); Objects.requireNonNull(target);</span>
+<span class="fc" id="L37">        var work = new CertificateWork(limits, cancelled);</span>
+        try {
+<span class="fc" id="L39">            work.cells(4L * (source.segments().size() + target.segments().size()));</span>
+<span class="fc" id="L40">            int length = length(source, work);</span>
+<span class="pc bpc" id="L41" title="1 of 2 branches missed.">            require(length == length(target, work), &quot;SEQUENCE_LENGTH&quot;);</span>
+<span class="fc" id="L42">            int left = 0, right = 0, leftOffset = 0, rightOffset = 0;</span>
+<span class="pc bpc" id="L43" title="1 of 4 branches missed.">            while (left &lt; source.segments().size() &amp;&amp; right &lt; target.segments().size()) {</span>
+<span class="fc" id="L44">                work.charge(1);</span>
+<span class="fc" id="L45">                Segment a = source.segments().get(left), b = target.segments().get(right);</span>
+<span class="fc" id="L46">                int remainingA = a.length() - leftOffset, remainingB = b.length() - rightOffset;</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">                if (remainingA == 0) { left++; leftOffset = 0; continue; }</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">                if (remainingB == 0) { right++; rightOffset = 0; continue; }</span>
+<span class="fc" id="L49">                work.charge(1L + a.version().length() + b.version().length());</span>
+<span class="fc bfc" id="L50" title="All 4 branches covered.">                require(a.version().equals(b.version()) &amp;&amp; a.capacity() == b.capacity()</span>
+<span class="pc bpc" id="L51" title="1 of 2 branches missed.">                        &amp;&amp; a.offset() + leftOffset == b.offset() + rightOffset, &quot;SEQUENCE_VALUE_OR_ORDER&quot;);</span>
+<span class="fc" id="L52">                int consumed = Math.min(remainingA, remainingB);</span>
+<span class="fc" id="L53">                leftOffset += consumed; rightOffset += consumed;</span>
+<span class="fc" id="L54">            }</span>
+<span class="fc" id="L55">            work.charge(0);</span>
+<span class="fc" id="L56">            return new Result(Optional.of(new Verified(source, target, length)), &quot;VERIFIED&quot;, work.used());</span>
+<span class="fc" id="L57">        } catch (IllegalArgumentException invalid) {</span>
+<span class="fc" id="L58">            return new Result(Optional.empty(), invalid.getMessage(), work.used());</span>
+<span class="fc" id="L59">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L60">            return new Result(Optional.empty(), stop.getMessage(), work.used());</span>
+        }
+    }
+    private static int length(Input input, CertificateWork work) {
+<span class="fc" id="L64">        long length = 0;</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">        for (Segment segment : input.segments()) {</span>
+<span class="fc" id="L66">            work.charge(1L + segment.version().length());</span>
+<span class="pc bpc" id="L67" title="2 of 6 branches missed.">            require(!segment.version().isEmpty() &amp;&amp; segment.capacity() &gt;= 0 &amp;&amp; segment.offset() &gt;= 0</span>
+<span class="pc bpc" id="L68" title="2 of 4 branches missed.">                    &amp;&amp; segment.length() &gt;= 0 &amp;&amp; segment.offset() &lt;= segment.capacity()</span>
+<span class="pc bpc" id="L69" title="1 of 2 branches missed.">                    &amp;&amp; segment.length() &lt;= segment.capacity() - segment.offset(), &quot;SEQUENCE_RANGE&quot;);</span>
+<span class="fc" id="L70">            length += segment.length();</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">            require(length &lt;= Integer.MAX_VALUE, &quot;CONCATENATION_LENGTH_OVERFLOW&quot;);</span>
+<span class="fc" id="L72">        }</span>
+<span class="fc" id="L73">        return (int) length;</span>
+    }
+    private static void require(boolean valid, String reason) {
+<span class="fc bfc" id="L76" title="All 2 branches covered.">        if (!valid) throw new IllegalArgumentException(reason);</span>
+<span class="fc" id="L77">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

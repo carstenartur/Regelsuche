@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ParticleWeakRows.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ParticleWeakRows.java</span></div><h1>ParticleWeakRows.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.concurrent.CancellationException;
+
+/** Shared assembly of particle weak rows and analytic observation sensitivities. */
+final class ParticleWeakRows {
+    private ParticleWeakRows() {}
+
+    record Definition(ParticleDynamics.Spec spec, int[] columns, int[] activeSources, boolean[] fixed) {
+<span class="fc" id="L13">        Definition { columns = columns.clone(); activeSources = activeSources.clone(); fixed = fixed.clone(); }</span>
+<span class="fc" id="L14">        @Override public int[] columns() { return columns.clone(); }</span>
+<span class="fc" id="L15">        @Override public int[] activeSources() { return activeSources.clone(); }</span>
+<span class="fc" id="L16">        @Override public boolean[] fixed() { return fixed.clone(); }</span>
+    }
+
+    static int[] columns(ParticleDynamics.Spec spec, int[] sources, int n, int d) {
+<span class="fc bfc" id="L20" title="All 2 branches covered.">        int sourceTerms = spec.individual() ? sources.length : 1;</span>
+<span class="pc bpc" id="L21" title="2 of 4 branches missed.">        int[] columns = new int[sourceTerms + (spec.linear() ? 1 : 0) + (spec.drift() ? d : 0)];</span>
+<span class="fc bfc" id="L22" title="All 4 branches covered.">        for (int i = 0; i &lt; sourceTerms; i++) columns[i] = spec.individual() ? sources[i] : 0;</span>
+<span class="fc bfc" id="L23" title="All 2 branches covered.">        int original = spec.individual() ? n : 1, index = sourceTerms;</span>
+<span class="pc bpc" id="L24" title="1 of 2 branches missed.">        if (spec.linear()) columns[index++] = original++;</span>
+<span class="pc bpc" id="L25" title="3 of 4 branches missed.">        if (spec.drift()) for (int a = 0; a &lt; d; a++) columns[index++] = original + a;</span>
+<span class="fc" id="L26">        return columns;</span>
+    }
+
+    static ParticleDynamics.Law law(Definition definition, double[] coefficients, int dimension) {
+<span class="fc" id="L30">        double[] full = new double[definition.spec.terms(definition.fixed.length, dimension)];</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">        for (int i = 0; i &lt; coefficients.length; i++) full[definition.columns[i]] = coefficients[i];</span>
+<span class="fc" id="L32">        return ParticleDynamics.fittedLaw(definition.spec, definition.fixed, full, dimension).law();</span>
+    }
+
+    static WeakErrorsInVariables.Problem build(List&lt;ParticleDynamics.Trajectory&gt; observations, Definition definition,
+                                              NoiseAwareParticleDynamics.Options options, boolean sensitivities) {
+<span class="fc" id="L37">        return build(observations, definition, options, sensitivities, false);</span>
+    }
+
+    /** Every held-out particle is scored, including the zero acceleration claimed for a fixed particle. */
+    static WeakErrorsInVariables.Problem selectionRows(List&lt;ParticleDynamics.Trajectory&gt; observations, Definition definition,
+                                                      NoiseAwareParticleDynamics.Options options) {
+<span class="fc" id="L43">        return build(observations, definition, options, false, true);</span>
+    }
+
+    private static WeakErrorsInVariables.Problem build(List&lt;ParticleDynamics.Trajectory&gt; observations, Definition definition,
+                                                       NoiseAwareParticleDynamics.Options options, boolean sensitivities,
+                                                       boolean includeFixed) {
+<span class="fc" id="L49">        int n = definition.fixed.length, d = observations.get(0).positions()[0][0].length;</span>
+<span class="fc" id="L50">        int window = options.structure().windowIntervals();</span>
+<span class="fc" id="L51">        long rowCount = 0, observationCount = 0;</span>
+<span class="fc" id="L52">        int evaluated = 0;</span>
+<span class="fc bfc" id="L53" title="All 6 branches covered.">        for (boolean fixed : definition.fixed) if (includeFixed || !fixed) evaluated++;</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        for (var trajectory : observations) {</span>
+<span class="fc" id="L55">            int samples = trajectory.times().length;</span>
+<span class="fc" id="L56">            rowCount += (long) ((samples - 1 - window) / options.windowStride() + 1) * evaluated * d * options.testFunctions().size();</span>
+<span class="fc" id="L57">            observationCount += (long) samples * n * d;</span>
+<span class="fc" id="L58">        }</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">        long entries = sensitivities ? rowCount * (window + 1) * n * d * (definition.columns.length + 1) : 0;</span>
+<span class="pc bpc" id="L60" title="1 of 4 branches missed.">        if (rowCount &lt; 1 || rowCount &gt; options.regression().maximumRows()</span>
+<span class="pc bpc" id="L61" title="1 of 2 branches missed.">                || observationCount &gt; options.regression().maximumObservations()</span>
+<span class="pc bpc" id="L62" title="1 of 2 branches missed.">                || entries &gt; options.regression().maximumDerivativeEntries()) throw new Limit();</span>
+<span class="fc" id="L63">        double[] variances = new double[(int) observationCount];</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        if (sensitivities) Arrays.fill(variances, options.positionStandardDeviation() * options.positionStandardDeviation());</span>
+<span class="fc" id="L65">        var rows = new ArrayList&lt;WeakErrorsInVariables.Row&gt;();</span>
+<span class="fc" id="L66">        int offset = 0;</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">        for (var trajectory : observations) {</span>
+<span class="fc" id="L68">            appendTrajectory(trajectory, definition, options, sensitivities, includeFixed, offset, rows);</span>
+<span class="fc" id="L69">            offset += trajectory.times().length * n * d;</span>
+<span class="fc" id="L70">        }</span>
+<span class="fc" id="L71">        return new WeakErrorsInVariables.Problem(rows, variances);</span>
+    }
+
+    private static void appendTrajectory(ParticleDynamics.Trajectory trajectory, Definition definition,
+                                         NoiseAwareParticleDynamics.Options options, boolean sensitivities, boolean includeFixed, int offset,
+                                         List&lt;WeakErrorsInVariables.Row&gt; rows) {
+<span class="fc" id="L77">        double[] times = trajectory.times(), masses = trajectory.masses();</span>
+<span class="fc" id="L78">        double[][][] positions = trajectory.positions();</span>
+<span class="fc" id="L79">        int window = options.structure().windowIntervals(), d = positions[0][0].length;</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">        for (int start = 0; start + window &lt; times.length; start += options.windowStride()) {</span>
+<span class="pc bpc" id="L81" title="1 of 2 branches missed.">            if (Thread.currentThread().isInterrupted()) throw new CancellationException(&quot;particle weak rows interrupted&quot;);</span>
+<span class="fc" id="L82">            double[] localTimes = Arrays.copyOfRange(times, start, start + window + 1);</span>
+<span class="fc bfc" id="L83" title="All 2 branches covered.">            for (var function : options.testFunctions()) {</span>
+<span class="fc" id="L84">                var weights = WeakTestFunctions.weights(localTimes, function);</span>
+<span class="fc" id="L85">                double[] targetWeights = weights.target(), featureWeights = weights.feature();</span>
+<span class="fc bfc" id="L86" title="All 8 branches covered.">                for (int i = 0; i &lt; masses.length; i++) if (includeFixed || !definition.fixed[i]) for (int a = 0; a &lt; d; a++)</span>
+<span class="fc" id="L87">                    rows.add(row(positions, masses, localTimes, start, i, a, definition, targetWeights,</span>
+                            featureWeights, offset, sensitivities));
+<span class="fc" id="L89">            }</span>
+        }
+<span class="fc" id="L91">    }</span>
+
+    private static WeakErrorsInVariables.Row row(double[][][] positions, double[] masses, double[] times, int start,
+                                                 int particle, int axis, Definition definition, double[] targetWeights,
+                                                 double[] featureWeights, int offset, boolean derivatives) {
+<span class="fc" id="L96">        int n = masses.length, d = positions[0][0].length, window = times.length - 1;</span>
+<span class="fc" id="L97">        double[] design = new double[definition.columns.length];</span>
+<span class="fc" id="L98">        double target = target(positions, times, start, particle, axis, targetWeights);</span>
+        // Fixed particles enter selection only: their actual law has no force features.
+<span class="fc bfc" id="L100" title="All 2 branches covered.">        if (definition.fixed[particle]) return new WeakErrorsInVariables.Row(design, target, List.of());</span>
+<span class="fc" id="L101">        var sensitivities = new ArrayList&lt;WeakErrorsInVariables.Sensitivity&gt;();</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">        for (int k = 0; k &lt;= window; k++) {</span>
+<span class="fc" id="L103">            double[] features = ParticleDynamics.features(positions[start + k], masses, particle, axis, definition.spec);</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">            for (int c = 0; c &lt; design.length; c++) design[c] += featureWeights[k] * features[definition.columns[c]];</span>
+<span class="fc bfc" id="L105" title="All 2 branches covered.">            if (!derivatives) continue;</span>
+<span class="fc" id="L106">            double[][] jacobian = ParticleDynamics.featureJacobian(positions[start + k], masses, particle, axis, definition.spec);</span>
+<span class="fc bfc" id="L107" title="All 2 branches covered.">            for (int coordinate = 0; coordinate &lt; n * d; coordinate++) {</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">                double targetDerivative = coordinate == particle * d + axis ? targetWeights[k] : 0;</span>
+<span class="fc" id="L109">                double[] featureDerivative = new double[design.length];</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">                boolean nonzero = targetDerivative != 0;</span>
+<span class="fc bfc" id="L111" title="All 2 branches covered.">                for (int c = 0; c &lt; design.length; c++) {</span>
+<span class="fc" id="L112">                    featureDerivative[c] = featureWeights[k] * jacobian[coordinate][definition.columns[c]];</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">                    nonzero |= featureDerivative[c] != 0;</span>
+                }
+<span class="pc bpc" id="L115" title="1 of 2 branches missed.">                if (!Arrays.stream(featureDerivative).allMatch(Double::isFinite)) throw new ArithmeticException(&quot;nonfinite force sensitivity&quot;);</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">                if (nonzero) sensitivities.add(new WeakErrorsInVariables.Sensitivity(offset + (start + k) * n * d + coordinate,</span>
+                        targetDerivative, featureDerivative));
+            }
+        }
+<span class="pc bpc" id="L120" title="1 of 2 branches missed.">        if (!Arrays.stream(design).allMatch(Double::isFinite)) throw new ArithmeticException(&quot;nonfinite particle weak equation&quot;);</span>
+<span class="fc" id="L121">        return new WeakErrorsInVariables.Row(design, target, sensitivities);</span>
+    }
+
+    private static double target(double[][][] positions, double[] times, int start, int particle, int axis, double[] weights) {
+<span class="fc" id="L125">        int window = times.length - 1;</span>
+<span class="fc" id="L126">        double initial = positions[start][particle][axis];</span>
+<span class="fc" id="L127">        double displacement = positions[start + window][particle][axis] - initial, target = 0;</span>
+<span class="fc bfc" id="L128" title="All 2 branches covered.">        for (int k = 0; k &lt;= window; k++) {</span>
+<span class="fc" id="L129">            double u = (times[k] - times[0]) / (times[window] - times[0]);</span>
+<span class="fc" id="L130">            target += weights[k] * Math.fma(-u, displacement, positions[start + k][particle][axis] - initial);</span>
+        }
+<span class="pc bpc" id="L132" title="1 of 2 branches missed.">        if (!Double.isFinite(target)) throw new ArithmeticException(&quot;nonfinite particle weak target&quot;);</span>
+<span class="fc" id="L133">        return target;</span>
+    }
+
+<span class="fc" id="L136">    static final class Limit extends RuntimeException {</span>
+        private static final long serialVersionUID = 1L;
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

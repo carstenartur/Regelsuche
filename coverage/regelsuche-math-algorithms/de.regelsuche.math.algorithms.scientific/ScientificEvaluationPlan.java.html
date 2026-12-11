@@ -24,7 +24,7 @@ public final class ScientificEvaluationPlan implements ToDoubleFunction&lt;doubl
 
 <span class="fc" id="L25">    private record Slot(ScientificFormula.Op op, int left, int right, int column, double literal) {</span>
         double value(double[] row, double[] scratch) {
-<span class="pc bpc" id="L27" title="1 of 4 branches missed.">            if (op != null) return op.evaluate(scratch[left], right &lt; 0 ? 0.0 : scratch[right]);</span>
+<span class="fc bfc" id="L27" title="All 4 branches covered.">            if (op != null) return op.evaluate(scratch[left], right &lt; 0 ? 0.0 : scratch[right]);</span>
 <span class="fc bfc" id="L28" title="All 2 branches covered.">            return column &lt; 0 ? literal : row[column];</span>
         }
     }
@@ -49,7 +49,7 @@ public final class ScientificEvaluationPlan implements ToDoubleFunction&lt;doubl
                 } else {
 <span class="fc" id="L50">                    var arguments = node.arguments();</span>
 <span class="fc" id="L51">                    schedule[i] = new Slot(ScientificFormula.operation(function), arguments.getFirst(),</span>
-<span class="pc bpc" id="L52" title="1 of 2 branches missed.">                            arguments.size() == 2 ? arguments.get(1) : -1, -1, 0);</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">                            arguments.size() == 2 ? arguments.get(1) : -1, -1, 0);</span>
                 }
             }
         }
@@ -60,7 +60,7 @@ public final class ScientificEvaluationPlan implements ToDoubleFunction&lt;doubl
     public static Optional&lt;ScientificEvaluationPlan&gt; prepare(ScientificFormula formula) {
         // At most 481 expanded expression nodes plus the plan's output envelope.
         // This is below both the planner's structural and preparation-work limits.
-<span class="pc bpc" id="L63" title="2 of 4 branches missed.">        if (formula.operationCount() == 0 || formula.operationCount() &gt; 240</span>
+<span class="pc bpc" id="L63" title="1 of 4 branches missed.">        if (formula.operationCount() == 0 || formula.operationCount() &gt; 240</span>
 <span class="pc bpc" id="L64" title="1 of 2 branches missed.">                || formula.depth() &gt;= JointComputationPlan.MAX_DEPTH - 2) return Optional.empty();</span>
 <span class="fc" id="L65">        var inputs = new HashMap&lt;String, ComputationBackend.Type&gt;();</span>
 <span class="fc" id="L66">        collectInputs(formula.tree(), inputs);</span>
@@ -79,8 +79,8 @@ public final class ScientificEvaluationPlan implements ToDoubleFunction&lt;doubl
 
     /** An independent single-consumer evaluator that reuses its primitive register buffer. */
     public ToDoubleFunction&lt;double[]&gt; newEvaluator() {
-<span class="nc" id="L82">        double[] scratch = new double[schedule.length];</span>
-<span class="nc" id="L83">        return row -&gt; evaluate(row, scratch);</span>
+<span class="fc" id="L82">        double[] scratch = new double[schedule.length];</span>
+<span class="fc" id="L83">        return row -&gt; evaluate(row, scratch);</span>
     }
 
     private double evaluate(double[] inputs, double[] scratch) {
@@ -122,16 +122,16 @@ public final class ScientificEvaluationPlan implements ToDoubleFunction&lt;doubl
 <span class="fc" id="L122">        var op = ScientificFormula.operation(function);</span>
 <span class="fc" id="L123">        var args = function.arguments().stream().map(child -&gt; reduce(child, visits)).toList();</span>
 <span class="fc" id="L124">        var left = args.getFirst();</span>
-<span class="pc bpc" id="L125" title="1 of 2 branches missed.">        var right = args.size() == 2 ? args.get(1) : null;</span>
-<span class="pc bpc" id="L126" title="2 of 8 branches missed.">        if (left instanceof FunctionExpr l &amp;&amp; ScientificFormula.isLiteral(l) &amp;&amp; (right == null</span>
+<span class="fc bfc" id="L125" title="All 2 branches covered.">        var right = args.size() == 2 ? args.get(1) : null;</span>
+<span class="fc bfc" id="L126" title="All 8 branches covered.">        if (left instanceof FunctionExpr l &amp;&amp; ScientificFormula.isLiteral(l) &amp;&amp; (right == null</span>
 <span class="fc bfc" id="L127" title="All 2 branches covered.">                || right instanceof FunctionExpr r &amp;&amp; ScientificFormula.isLiteral(r))) {</span>
 <span class="fc" id="L128">            double value = op.evaluate(ScientificFormula.literalValue(l),</span>
-<span class="pc bpc" id="L129" title="1 of 2 branches missed.">                    right == null ? 0.0 : ScientificFormula.literalValue((FunctionExpr) right));</span>
+<span class="fc bfc" id="L129" title="All 2 branches covered.">                    right == null ? 0.0 : ScientificFormula.literalValue((FunctionExpr) right));</span>
 <span class="fc" id="L130">            return ScientificFormula.literalTree(value);</span>
         }
         // These identities preserve finite values, infinities, signed zeros and the NaN classification.
 <span class="fc bfc" id="L133" title="All 4 branches covered.">        if (op == ScientificFormula.Op.MULTIPLY &amp;&amp; is(left, 1.0)) return right;</span>
-<span class="pc bpc" id="L134" title="2 of 6 branches missed.">        if ((op == ScientificFormula.Op.MULTIPLY || op == ScientificFormula.Op.DIVIDE) &amp;&amp; is(right, 1.0)) return left;</span>
+<span class="pc bpc" id="L134" title="1 of 6 branches missed.">        if ((op == ScientificFormula.Op.MULTIPLY || op == ScientificFormula.Op.DIVIDE) &amp;&amp; is(right, 1.0)) return left;</span>
 <span class="pc bpc" id="L135" title="3 of 4 branches missed.">        if (op == ScientificFormula.Op.SUBTRACT &amp;&amp; is(right, 0.0)) return left;</span>
 <span class="pc bpc" id="L136" title="1 of 4 branches missed.">        if (op == ScientificFormula.Op.ADD &amp;&amp; is(right, -0.0)) return left;</span>
 <span class="pc bpc" id="L137" title="1 of 4 branches missed.">        if (op == ScientificFormula.Op.ADD &amp;&amp; is(left, -0.0)) return right;</span>

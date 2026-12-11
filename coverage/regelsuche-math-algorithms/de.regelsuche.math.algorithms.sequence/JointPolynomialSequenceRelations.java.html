@@ -1,0 +1,402 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>JointPolynomialSequenceRelations.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.sequence</a> &gt; <span class="el_source">JointPolynomialSequenceRelations.java</span></div><h1>JointPolynomialSequenceRelations.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.sequence;
+
+import de.regelsuche.math.algorithms.equivalence.BuchbergerAlgorithm;
+import de.regelsuche.math.algorithms.equivalence.GradedReverseLexOrder;
+import de.regelsuche.math.algorithms.equivalence.Monomial;
+import de.regelsuche.math.algorithms.equivalence.Polynomial;
+import de.regelsuche.math.algorithms.equivalence.Rational;
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.PriorityQueue;
+import java.util.TreeSet;
+
+/**
+ * Opt-in exact relation systems. A finite fitting prefix proposes equations; it never proves
+ * their validity at every index. Specialization and univariate Groebner reduction do establish
+ * whether the supplied equations have zero, one or several integer solutions at the next index.
+ */
+public final class JointPolynomialSequenceRelations {
+<span class="fc" id="L23">    private static final int[] PRIMES = {1_000_000_007, 1_000_000_009};</span>
+<span class="fc" id="L24">    private static final Comparator&lt;PolynomialSequenceRelations.Monomial&gt; MONOMIAL_ORDER =</span>
+<span class="fc" id="L25">            Comparator.comparingInt((PolynomialSequenceRelations.Monomial m) -&gt; m.factors().size())</span>
+<span class="fc" id="L26">                    .thenComparing(m -&gt; m.factors().toString());</span>
+
+    private JointPolynomialSequenceRelations() {}
+
+    /** The coefficient/support box is the existing eight-term, magnitude-256 exact relation contract. */
+    public record Limits(int maximumOrder, int maximumDegree, int maximumMonomials,
+                         int maximumRelations, long maximumWork, int maximumBits) {
+<span class="fc" id="L33">        public Limits {</span>
+<span class="pc bpc" id="L34" title="11 of 22 branches missed.">            if (maximumOrder &lt; 1 || maximumOrder &gt; 6 || maximumDegree &lt; 1 || maximumDegree &gt; 3</span>
+                    || maximumMonomials &lt; 1 || maximumMonomials &gt; 65_536
+                    || maximumRelations &lt; 1 || maximumRelations &gt; 64
+                    || maximumWork &lt; 1 || maximumBits &lt; 8 || maximumBits &gt; 65_536) {
+<span class="nc" id="L38">                throw new IllegalArgumentException(&quot;invalid exact relation search limits&quot;);</span>
+            }
+<span class="fc" id="L40">        }</span>
+
+<span class="fc" id="L42">        public static Limits standard() { return new Limits(6, 3, 4096, 64, 20_000_000, 4096); }</span>
+        public Limits withWork(long work) {
+<span class="fc" id="L44">            return new Limits(maximumOrder, maximumDegree, maximumMonomials, maximumRelations, work, maximumBits);</span>
+        }
+    }
+
+<span class="fc" id="L48">    public enum Status { UNIQUE, AMBIGUOUS, INCONSISTENT, BUDGET_EXHAUSTED }</span>
+<span class="fc" id="L49">    public enum FitStatus { FITTED, NO_RELATIONS, BUDGET_EXHAUSTED }</span>
+
+    /** All equations are simultaneous constraints, including individually ambiguous equations. */
+    public record System(List&lt;PolynomialSequenceRelations.Relation&gt; relations) {
+<span class="fc" id="L53">        public System {</span>
+<span class="fc" id="L54">            relations = List.copyOf(relations);</span>
+<span class="pc bpc" id="L55" title="2 of 4 branches missed.">            if (relations.isEmpty() || relations.size() &gt; 64) {</span>
+<span class="nc" id="L56">                throw new IllegalArgumentException(&quot;one to 64 relations required&quot;);</span>
+            }
+<span class="fc" id="L58">        }</span>
+
+<span class="fc" id="L60">        public int order() { return relations.stream().mapToInt(PolynomialSequenceRelations.Relation::order).max().orElse(0); }</span>
+    }
+
+<span class="fc" id="L63">    public record Fit(FitStatus status, Optional&lt;System&gt; system, long work, int exploredMonomials,</span>
+                      String detail) {}
+
+    /** Values are returned only for a complete unique continuation. No partial forecast on exhaustion. */
+    public record Result(Status status, List&lt;BigInteger&gt; values, long work, String detail) {
+<span class="fc" id="L68">        public Result { values = List.copyOf(values); }</span>
+    }
+
+    /** Separate fitting data and reserved observations make the information boundary explicit. */
+<span class="fc" id="L72">    public record Discovery(Fit fit, Result continuation) {}</span>
+
+    /**
+     * Expand only independent monomials in two prime fields. Dependencies are reconstructed,
+     * normalized and independently evaluated over the integers, without demanding unique roots.
+     * A modularly dependent frontier is a proposal heuristic, not an exhaustive ideal computation.
+     */
+    public static Fit fit(int firstIndex, List&lt;BigInteger&gt; fitting, Limits limits) {
+<span class="fc bfc" id="L80" title="All 2 branches covered.">        if (fitting.size() &lt; 20) throw new IllegalArgumentException(&quot;at least 20 fitting terms required&quot;);</span>
+<span class="fc" id="L81">        var budget = budget(limits);</span>
+<span class="fc" id="L82">        var relations = new ArrayList&lt;PolynomialSequenceRelations.Relation&gt;();</span>
+<span class="fc" id="L83">        var explored = new int[1];</span>
+        try {
+<span class="fc" id="L85">            budget.buffer(fitting.size());</span>
+<span class="fc" id="L86">            fitting = List.copyOf(fitting);</span>
+<span class="fc bfc" id="L87" title="All 2 branches covered.">            for (var value : fitting) budget.check(value);</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">            for (int prime : PRIMES) {</span>
+<span class="fc" id="L89">                var residues = new int[fitting.size()];</span>
+<span class="fc bfc" id="L90" title="All 2 branches covered.">                for (int i = 0; i &lt; residues.length; i++) {</span>
+<span class="fc" id="L91">                    budget.spend(1L + (fitting.get(i).bitLength() &gt;&gt;&gt; 6));</span>
+<span class="fc" id="L92">                    residues[i] = fitting.get(i).mod(BigInteger.valueOf(prime)).intValueExact();</span>
+                }
+<span class="fc bfc" id="L94" title="All 2 branches covered.">                for (int order = 1; order &lt;= limits.maximumOrder(); order++) {</span>
+<span class="fc" id="L95">                    frontier(firstIndex, fitting, residues, order, false, prime, limits, budget, relations, explored);</span>
+<span class="fc" id="L96">                    frontier(firstIndex, fitting, residues, order, true, prime, limits, budget, relations, explored);</span>
+                }
+            }
+<span class="fc bfc" id="L99" title="All 2 branches covered.">            if (relations.isEmpty()) return new Fit(FitStatus.NO_RELATIONS, Optional.empty(), budget.used(),</span>
+                    explored[0], &quot;no exact relation in the bounded proposal frontier&quot;);
+<span class="fc" id="L101">            return new Fit(FitStatus.FITTED, Optional.of(new System(relations)), budget.used(), explored[0],</span>
+                    &quot;finite fitting agreement; no all-index claim&quot;);
+<span class="fc" id="L103">        } catch (GeneratorBudget.LimitReached | RecurrenceWork.LimitReached exhausted) {</span>
+<span class="fc" id="L104">            return new Fit(FitStatus.BUDGET_EXHAUSTED, Optional.empty(), budget.used(), explored[0],</span>
+                    &quot;work, monomial, relation, buffer or coefficient-bit bound reached&quot;);
+        }
+    }
+
+    /** Fit once, then predict every reserved term and the requested continuation with one total work cap. */
+    public static Discovery discover(int firstIndex, List&lt;BigInteger&gt; fitting, List&lt;BigInteger&gt; reserved,
+                                      int count, Limits limits) {
+<span class="pc bpc" id="L112" title="2 of 4 branches missed.">        if (count &lt; 0 || count &gt; 65_536) throw new IllegalArgumentException(&quot;invalid forecast count&quot;);</span>
+<span class="pc bpc" id="L113" title="1 of 2 branches missed.">        if (reserved.size() &lt; 5) throw new IllegalArgumentException(&quot;at least five independent reserved terms required&quot;);</span>
+<span class="pc bpc" id="L114" title="1 of 2 branches missed.">        if ((long) fitting.size() + reserved.size() + count &gt; GeneratorBudget.MAX_BUFFER) {</span>
+<span class="nc" id="L115">            var detail = &quot;combined observation and forecast buffer bound reached&quot;;</span>
+<span class="nc" id="L116">            return new Discovery(new Fit(FitStatus.BUDGET_EXHAUSTED, Optional.empty(), 0, 0, detail),</span>
+<span class="nc" id="L117">                    new Result(Status.BUDGET_EXHAUSTED, List.of(), 0, detail));</span>
+        }
+<span class="fc" id="L119">        fitting = List.copyOf(fitting);</span>
+<span class="fc" id="L120">        reserved = List.copyOf(reserved);</span>
+<span class="fc" id="L121">        var fitted = fit(firstIndex, fitting, limits);</span>
+<span class="fc bfc" id="L122" title="All 2 branches covered.">        if (fitted.system().isEmpty()) {</span>
+<span class="pc bpc" id="L123" title="1 of 2 branches missed.">            var status = fitted.status() == FitStatus.BUDGET_EXHAUSTED ? Status.BUDGET_EXHAUSTED : Status.AMBIGUOUS;</span>
+<span class="fc" id="L124">            return new Discovery(fitted, new Result(status, List.of(), 0, fitted.detail()));</span>
+        }
+<span class="fc" id="L126">        long remaining = limits.maximumWork() - fitted.work();</span>
+<span class="pc bpc" id="L127" title="1 of 2 branches missed.">        if (remaining &lt;= 0) return new Discovery(fitted,</span>
+<span class="nc" id="L128">                new Result(Status.BUDGET_EXHAUSTED, List.of(), 0, &quot;no work remains for independent validation&quot;));</span>
+<span class="fc" id="L129">        return new Discovery(fitted, validateAndForecast(fitted.system().orElseThrow(),</span>
+<span class="fc" id="L130">                (long) firstIndex + fitting.size(), fitting, reserved, count, limits.withWork(remaining)));</span>
+    }
+
+    /** Check all observed constraints before attempting unique reserved-term predictions and continuation. */
+    public static Result validateAndForecast(System system, long nextIndex, List&lt;BigInteger&gt; preceding,
+                                             List&lt;BigInteger&gt; reserved, int count, Limits limits) {
+<span class="pc bpc" id="L136" title="3 of 6 branches missed.">        if (preceding.size() &lt; system.order() || count &lt; 0 || count &gt; 65_536</span>
+<span class="pc bpc" id="L137" title="1 of 2 branches missed.">                || nextIndex &gt; Long.MAX_VALUE - (long) reserved.size() - count) {</span>
+<span class="nc" id="L138">            throw new IllegalArgumentException(&quot;invalid window, index or count&quot;);</span>
+        }
+<span class="fc" id="L140">        var budget = budget(limits);</span>
+        try {
+<span class="pc bpc" id="L142" title="1 of 2 branches missed.">            if (system.relations().size() &gt; limits.maximumRelations()) throw new GeneratorBudget.LimitReached();</span>
+<span class="fc" id="L143">            budget.buffer((long) preceding.size() + reserved.size() + count);</span>
+<span class="fc" id="L144">            preceding = List.copyOf(preceding);</span>
+<span class="fc" id="L145">            reserved = List.copyOf(reserved);</span>
+<span class="fc bfc" id="L146" title="All 2 branches covered.">            for (var value : preceding) budget.check(value);</span>
+<span class="fc bfc" id="L147" title="All 2 branches covered.">            for (var value : reserved) budget.check(value);</span>
+<span class="fc" id="L148">            var observed = new ArrayList&lt;&gt;(preceding);</span>
+<span class="fc" id="L149">            var work = new RecurrenceWork(budget, limits.maximumBits());</span>
+            // This independent exact pass reports contradictions even if an earlier root is ambiguous.
+<span class="fc bfc" id="L151" title="All 2 branches covered.">            for (int i = 0; i &lt; reserved.size(); i++) {</span>
+<span class="fc bfc" id="L152" title="All 2 branches covered.">                for (var relation : system.relations()) {</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">                    if (residual(relation, nextIndex + i, observed, reserved.get(i), work).signum() != 0) {</span>
+<span class="fc" id="L154">                        return new Result(Status.INCONSISTENT, List.of(), budget.used(),</span>
+                                &quot;reserved term contradicts the fitted system at index &quot; + (nextIndex + i));
+                    }
+<span class="fc" id="L157">                }</span>
+<span class="fc" id="L158">                observed.add(reserved.get(i));</span>
+            }
+<span class="fc" id="L160">            var window = new ArrayList&lt;&gt;(preceding);</span>
+<span class="fc" id="L161">            var forecast = new ArrayList&lt;BigInteger&gt;();</span>
+<span class="fc bfc" id="L162" title="All 2 branches covered.">            for (int i = 0; i &lt; reserved.size() + count; i++) {</span>
+<span class="fc" id="L163">                var roots = jointRoots(system, nextIndex + i, window, limits, budget);</span>
+<span class="fc bfc" id="L164" title="All 2 branches covered.">                if (roots.isEmpty()) return new Result(Status.AMBIGUOUS, List.of(), budget.used(),</span>
+                        &quot;all specialized constraints vanish at index &quot; + (nextIndex + i));
+<span class="fc bfc" id="L166" title="All 2 branches covered.">                if (roots.orElseThrow().isEmpty()) return new Result(Status.INCONSISTENT, List.of(), budget.used(),</span>
+                        &quot;no common integer root at index &quot; + (nextIndex + i));
+<span class="fc bfc" id="L168" title="All 2 branches covered.">                if (roots.orElseThrow().size() != 1) return new Result(Status.AMBIGUOUS, List.of(), budget.used(),</span>
+                        &quot;multiple common integer roots at index &quot; + (nextIndex + i));
+<span class="fc" id="L170">                var value = roots.orElseThrow().getFirst();</span>
+<span class="pc bpc" id="L171" title="1 of 4 branches missed.">                if (i &lt; reserved.size() &amp;&amp; !value.equals(reserved.get(i))) {</span>
+<span class="nc" id="L172">                    return new Result(Status.INCONSISTENT, List.of(), budget.used(), &quot;reserved prediction disagrees&quot;);</span>
+                }
+<span class="fc" id="L174">                window.add(value);</span>
+<span class="fc bfc" id="L175" title="All 2 branches covered.">                if (i &gt;= reserved.size()) forecast.add(value);</span>
+            }
+<span class="fc" id="L177">            return new Result(Status.UNIQUE, forecast, budget.used(),</span>
+                    &quot;unique integer continuation conditional on the supplied relations&quot;);
+<span class="fc" id="L179">        } catch (GeneratorBudget.LimitReached | RecurrenceWork.LimitReached exhausted) {</span>
+<span class="fc" id="L180">            return new Result(Status.BUDGET_EXHAUSTED, List.of(), budget.used(),</span>
+                    &quot;work, buffer, Groebner or coefficient-bit bound reached&quot;);
+        }
+    }
+
+    public static Result forecast(System system, long nextIndex, List&lt;BigInteger&gt; preceding,
+                                  int count, Limits limits) {
+<span class="fc" id="L187">        return validateAndForecast(system, nextIndex, preceding, List.of(), count, limits);</span>
+    }
+
+    private static GeneratorBudget budget(Limits limits) {
+<span class="fc" id="L191">        return new GeneratorBudget(new SequenceGenerators.Limits(limits.maximumWork(), limits.maximumBits(), 4));</span>
+    }
+
+    private static void frontier(int first, List&lt;BigInteger&gt; fitting, int[] residues, int order, boolean index,
+                                 int prime, Limits limits, GeneratorBudget budget,
+                                 List&lt;PolynomialSequenceRelations.Relation&gt; relations, int[] explored) {
+<span class="fc" id="L197">        int rows = fitting.size() - order;</span>
+<span class="fc" id="L198">        budget.buffer((long) rows * (2 * rows + 1));</span>
+<span class="fc" id="L199">        var pivots = new long[rows][];</span>
+<span class="fc" id="L200">        var basis = new ArrayList&lt;PolynomialSequenceRelations.Monomial&gt;();</span>
+<span class="fc" id="L201">        var leading = new ArrayList&lt;PolynomialSequenceRelations.Monomial&gt;();</span>
+<span class="fc" id="L202">        var pending = new PriorityQueue&lt;&gt;(MONOMIAL_ORDER);</span>
+<span class="fc" id="L203">        var seen = new HashSet&lt;PolynomialSequenceRelations.Monomial&gt;();</span>
+<span class="fc" id="L204">        var one = new PolynomialSequenceRelations.Monomial(List.of());</span>
+<span class="fc" id="L205">        pending.add(one);</span>
+<span class="fc" id="L206">        seen.add(one);</span>
+<span class="fc bfc" id="L207" title="All 2 branches covered.">        while (!pending.isEmpty()) {</span>
+<span class="pc bpc" id="L208" title="1 of 2 branches missed.">            if (++explored[0] &gt; limits.maximumMonomials()) throw new GeneratorBudget.LimitReached();</span>
+<span class="fc" id="L209">            var term = pending.remove();</span>
+<span class="fc" id="L210">            budget.spend(leading.size() + 1L);</span>
+<span class="fc bfc" id="L211" title="All 2 branches covered.">            if (leading.stream().anyMatch(m -&gt; m.divides(term))) continue;</span>
+<span class="fc" id="L212">            var vector = new long[2 * rows + 1];</span>
+<span class="fc bfc" id="L213" title="All 2 branches covered.">            for (int row = 0; row &lt; rows; row++) {</span>
+<span class="fc" id="L214">                vector[row] = term.value((long) first + order + row, residues, order + row, prime, budget);</span>
+            }
+<span class="fc" id="L216">            vector[rows + basis.size()] = 1;</span>
+<span class="fc" id="L217">            int pivot = PolynomialSequenceRelations.reduce(vector, pivots, rows, prime, budget);</span>
+<span class="fc bfc" id="L218" title="All 2 branches covered.">            if (pivot &lt; 0) {</span>
+<span class="fc" id="L219">                leading.add(term);</span>
+<span class="fc" id="L220">                var support = new ArrayList&lt;&gt;(basis);</span>
+<span class="fc" id="L221">                support.add(term);</span>
+<span class="fc" id="L222">                retainExact(reconstruct(support, vector, rows, prime, budget), first, fitting, limits, budget, relations);</span>
+<span class="fc" id="L223">            } else {</span>
+<span class="fc" id="L224">                pivots[pivot] = vector;</span>
+<span class="fc" id="L225">                basis.add(term);</span>
+<span class="fc" id="L226">                extendFrontier(term, index, order, limits, budget, seen, pending);</span>
+            }
+<span class="fc" id="L228">        }</span>
+<span class="fc" id="L229">    }</span>
+
+    private static void retainExact(Optional&lt;PolynomialSequenceRelations.Relation&gt; reconstructed, int first,
+                                    List&lt;BigInteger&gt; fitting, Limits limits, GeneratorBudget budget,
+                                    List&lt;PolynomialSequenceRelations.Relation&gt; relations) {
+<span class="fc bfc" id="L234" title="All 2 branches covered.">        if (reconstructed.isEmpty()) return;</span>
+<span class="fc" id="L235">        var relation = reconstructed.orElseThrow();</span>
+<span class="fc" id="L236">        var work = new RecurrenceWork(budget, limits.maximumBits());</span>
+<span class="fc bfc" id="L237" title="All 2 branches covered.">        for (int position = relation.order(); position &lt; fitting.size(); position++) {</span>
+<span class="pc bpc" id="L238" title="1 of 2 branches missed.">            if (residual(relation, (long) first + position, fitting.subList(0, position), fitting.get(position), work).signum() != 0) return;</span>
+        }
+<span class="fc bfc" id="L240" title="All 2 branches covered.">        if (!relations.contains(relation)) {</span>
+<span class="pc bpc" id="L241" title="1 of 2 branches missed.">            if (relations.size() == limits.maximumRelations()) throw new GeneratorBudget.LimitReached();</span>
+<span class="fc" id="L242">            relations.add(relation);</span>
+        }
+<span class="fc" id="L244">    }</span>
+
+    private static void extendFrontier(PolynomialSequenceRelations.Monomial term, boolean index, int order,
+                                       Limits limits, GeneratorBudget budget,
+                                       HashSet&lt;PolynomialSequenceRelations.Monomial&gt; seen,
+                                       PriorityQueue&lt;PolynomialSequenceRelations.Monomial&gt; pending) {
+<span class="fc bfc" id="L250" title="All 2 branches covered.">        if (term.factors().size() == limits.maximumDegree()) return;</span>
+<span class="fc bfc" id="L251" title="All 4 branches covered.">        for (int variable = index ? -1 : 0; variable &lt;= order; variable++) {</span>
+<span class="fc bfc" id="L252" title="All 4 branches covered.">            if (variable == 0 &amp;&amp; term.targetDegree() == 2) continue;</span>
+<span class="fc" id="L253">            var factors = new ArrayList&lt;&gt;(term.factors());</span>
+<span class="fc" id="L254">            factors.add(variable);</span>
+<span class="fc" id="L255">            factors.sort(Integer::compareTo);</span>
+<span class="fc" id="L256">            var child = new PolynomialSequenceRelations.Monomial(factors);</span>
+<span class="fc" id="L257">            budget.spend(1);</span>
+<span class="fc bfc" id="L258" title="All 2 branches covered.">            if (seen.add(child)) pending.add(child);</span>
+<span class="fc bfc" id="L259" title="All 2 branches covered.">            if (seen.size() &gt; limits.maximumMonomials()) throw new GeneratorBudget.LimitReached();</span>
+        }
+<span class="fc" id="L261">    }</span>
+
+    private static Optional&lt;PolynomialSequenceRelations.Relation&gt; reconstruct(
+            List&lt;PolynomialSequenceRelations.Monomial&gt; support, long[] vector, int rows, int prime,
+            GeneratorBudget budget) {
+<span class="fc" id="L266">        var terms = new ArrayList&lt;PolynomialSequenceRelations.Monomial&gt;();</span>
+<span class="fc" id="L267">        var fractions = new ArrayList&lt;long[]&gt;();</span>
+<span class="fc" id="L268">        long denominator = 1;</span>
+<span class="fc bfc" id="L269" title="All 2 branches covered.">        for (int i = 0; i &lt; support.size(); i++) {</span>
+<span class="fc" id="L270">            budget.spend(1);</span>
+<span class="fc bfc" id="L271" title="All 2 branches covered.">            if (vector[rows + i] == 0) continue;</span>
+<span class="fc bfc" id="L272" title="All 2 branches covered.">            if (terms.size() == 8) return Optional.empty();</span>
+<span class="fc" id="L273">            var fraction = PolynomialSequenceRelations.reconstruct(vector[rows + i], prime, budget);</span>
+<span class="fc bfc" id="L274" title="All 2 branches covered.">            if (fraction == null) return Optional.empty();</span>
+<span class="fc" id="L275">            terms.add(support.get(i));</span>
+<span class="fc" id="L276">            fractions.add(fraction);</span>
+<span class="fc" id="L277">            denominator = denominator / BigInteger.valueOf(denominator).gcd(BigInteger.valueOf(fraction[1])).longValueExact()</span>
+                    * fraction[1];
+<span class="pc bpc" id="L279" title="1 of 2 branches missed.">            if (denominator &gt; 256) return Optional.empty();</span>
+        }
+<span class="pc bpc" id="L281" title="1 of 6 branches missed.">        if (terms.size() &lt; 2 || terms.stream().noneMatch(m -&gt; m.targetDegree() &gt; 0)) return Optional.empty();</span>
+<span class="fc" id="L282">        var coefficients = new ArrayList&lt;BigInteger&gt;();</span>
+<span class="fc bfc" id="L283" title="All 2 branches covered.">        for (var fraction : fractions) {</span>
+<span class="fc" id="L284">            long coefficient = fraction[0] * (denominator / fraction[1]);</span>
+<span class="fc bfc" id="L285" title="All 2 branches covered.">            if (Math.abs(coefficient) &gt; 256) return Optional.empty();</span>
+<span class="fc" id="L286">            coefficients.add(budget.check(BigInteger.valueOf(coefficient)));</span>
+<span class="fc" id="L287">        }</span>
+<span class="fc" id="L288">        var permutation = new ArrayList&lt;Integer&gt;();</span>
+<span class="fc bfc" id="L289" title="All 2 branches covered.">        for (int i = 0; i &lt; terms.size(); i++) permutation.add(i);</span>
+<span class="fc" id="L290">        permutation.sort(Comparator.comparing(terms::get, MONOMIAL_ORDER));</span>
+<span class="fc" id="L291">        var normalizedTerms = permutation.stream().map(terms::get).toList();</span>
+<span class="fc" id="L292">        var gcd = coefficients.stream().reduce(BigInteger.ZERO, BigInteger::gcd);</span>
+<span class="fc bfc" id="L293" title="All 2 branches covered.">        var divisor = coefficients.get(permutation.getFirst()).signum() &lt; 0 ? gcd.negate() : gcd;</span>
+<span class="fc" id="L294">        var normalizedCoefficients = permutation.stream().map(i -&gt; coefficients.get(i).divide(divisor)).toList();</span>
+<span class="fc" id="L295">        return Optional.of(new PolynomialSequenceRelations.Relation(normalizedTerms, normalizedCoefficients));</span>
+    }
+
+    private static BigInteger[] specialize(PolynomialSequenceRelations.Relation relation, long index,
+                                            List&lt;BigInteger&gt; preceding, RecurrenceWork work) {
+<span class="fc" id="L300">        var coefficients = new BigInteger[]{BigInteger.ZERO, BigInteger.ZERO, BigInteger.ZERO};</span>
+<span class="fc bfc" id="L301" title="All 2 branches covered.">        for (int i = 0; i &lt; relation.monomials().size(); i++) {</span>
+<span class="fc" id="L302">            var monomial = relation.monomials().get(i);</span>
+<span class="fc" id="L303">            var coefficient = relation.coefficients().get(i);</span>
+<span class="fc bfc" id="L304" title="All 2 branches covered.">            for (int variable : monomial.factors()) {</span>
+<span class="fc bfc" id="L305" title="All 2 branches covered.">                if (variable != 0) coefficient = work.multiply(coefficient,</span>
+<span class="fc bfc" id="L306" title="All 2 branches covered.">                        variable &lt; 0 ? BigInteger.valueOf(index) : preceding.get(preceding.size() - variable));</span>
+<span class="fc" id="L307">            }</span>
+<span class="fc" id="L308">            int degree = monomial.targetDegree();</span>
+<span class="fc" id="L309">            coefficients[degree] = work.add(coefficients[degree], coefficient);</span>
+        }
+<span class="fc" id="L311">        return coefficients;</span>
+    }
+
+    private static BigInteger residual(PolynomialSequenceRelations.Relation relation, long index,
+                                        List&lt;BigInteger&gt; preceding, BigInteger target, RecurrenceWork work) {
+<span class="fc" id="L316">        var c = specialize(relation, index, preceding, work);</span>
+<span class="fc" id="L317">        return work.add(work.multiply(work.add(work.multiply(c[2], target), c[1]), target), c[0]);</span>
+    }
+
+    private static Optional&lt;List&lt;BigInteger&gt;&gt; jointRoots(System system, long index, List&lt;BigInteger&gt; preceding,
+                                                         Limits limits, GeneratorBudget budget) {
+<span class="fc" id="L322">        var work = new RecurrenceWork(budget, limits.maximumBits());</span>
+<span class="fc" id="L323">        var polynomials = new ArrayList&lt;Polynomial&gt;();</span>
+<span class="fc" id="L324">        var specialized = new ArrayList&lt;BigInteger[]&gt;();</span>
+<span class="fc" id="L325">        BigInteger[] linear = null;</span>
+<span class="fc" id="L326">        int bits = 1;</span>
+<span class="fc bfc" id="L327" title="All 2 branches covered.">        for (var relation : system.relations()) {</span>
+<span class="fc" id="L328">            var coefficients = specialize(relation, index, preceding, work);</span>
+<span class="fc" id="L329">            specialized.add(coefficients);</span>
+<span class="fc bfc" id="L330" title="All 2 branches covered.">            if (coefficients[2].signum() == 0) {</span>
+<span class="fc bfc" id="L331" title="All 2 branches covered.">                if (coefficients[1].signum() != 0) linear = coefficients;</span>
+<span class="pc bpc" id="L332" title="1 of 2 branches missed.">                else if (coefficients[0].signum() != 0) return Optional.of(List.of());</span>
+            }
+<span class="fc" id="L334">            var polynomial = Polynomial.zero();</span>
+<span class="fc bfc" id="L335" title="All 2 branches covered.">            for (int degree = 0; degree &lt;= 2; degree++) {</span>
+<span class="fc" id="L336">                bits = Math.max(bits, coefficients[degree].abs().bitLength());</span>
+<span class="fc bfc" id="L337" title="All 2 branches covered.">                polynomial = polynomial.add(Polynomial.term(new Monomial(degree == 0 ? java.util.Map.of()</span>
+<span class="fc" id="L338">                        : java.util.Map.of(&quot;a0&quot;, degree)), new Rational(coefficients[degree], BigInteger.ONE)));</span>
+            }
+<span class="fc bfc" id="L340" title="All 2 branches covered.">            if (!polynomial.isZero()) polynomials.add(polynomial);</span>
+<span class="fc" id="L341">        }</span>
+<span class="fc bfc" id="L342" title="All 2 branches covered.">        if (polynomials.isEmpty()) return Optional.empty();</span>
+        // A linear constraint already has at most one integer root. Verify it against every
+        // other equation directly, avoiding generic rational elimination and its conservative cap.
+<span class="fc bfc" id="L345" title="All 2 branches covered.">        if (linear != null) {</span>
+<span class="fc" id="L346">            var roots = integerRoots(linear, work);</span>
+<span class="fc bfc" id="L347" title="All 2 branches covered.">            if (roots.isEmpty()) return Optional.of(roots);</span>
+<span class="fc" id="L348">            var root = roots.getFirst();</span>
+<span class="fc bfc" id="L349" title="All 2 branches covered.">            for (var coefficients : specialized) {</span>
+<span class="fc" id="L350">                if (work.add(work.multiply(work.add(work.multiply(coefficients[2], root), coefficients[1]), root),</span>
+<span class="pc bpc" id="L351" title="1 of 2 branches missed.">                        coefficients[0]).signum() != 0) return Optional.of(List.of());</span>
+<span class="fc" id="L352">            }</span>
+<span class="fc" id="L353">            return Optional.of(roots);</span>
+        }
+        // All polynomials are univariate quadratics. This conservative transient bound and debit
+        // enclose their rational Euclidean reductions; the generic engine also enforces step/pair caps.
+<span class="fc" id="L357">        long transientBits = 32L * bits + 64;</span>
+<span class="pc bpc" id="L358" title="1 of 2 branches missed.">        if (transientBits &gt; limits.maximumBits()) throw new GeneratorBudget.LimitReached();</span>
+<span class="fc" id="L359">        int steps = 8 * polynomials.size() + 8;</span>
+<span class="fc" id="L360">        budget.spend((long) steps * 64 * (1 + (transientBits &gt;&gt;&gt; 6)));</span>
+<span class="fc" id="L361">        var reduction = new BuchbergerAlgorithm().computeBasis(polynomials, new GradedReverseLexOrder(), steps, 64);</span>
+<span class="pc bpc" id="L362" title="1 of 2 branches missed.">        if (reduction.budgetExhausted()) throw new GeneratorBudget.LimitReached();</span>
+<span class="fc" id="L363">        var reduced = reduction.basis().stream().min(Comparator.comparingInt(Polynomial::totalDegree)).orElseThrow();</span>
+<span class="fc" id="L364">        var denominator = BigInteger.ONE;</span>
+<span class="fc bfc" id="L365" title="All 2 branches covered.">        for (var value : reduced.terms().values()) {</span>
+<span class="fc" id="L366">            work.check(value.numerator());</span>
+<span class="fc" id="L367">            work.check(value.denominator());</span>
+<span class="fc" id="L368">            denominator = work.multiply(work.divide(denominator, work.gcd(denominator, value.denominator())), value.denominator());</span>
+<span class="fc" id="L369">        }</span>
+<span class="fc" id="L370">        var coefficients = new BigInteger[]{BigInteger.ZERO, BigInteger.ZERO, BigInteger.ZERO};</span>
+<span class="fc bfc" id="L371" title="All 2 branches covered.">        for (var entry : reduced.terms().entrySet()) {</span>
+<span class="fc" id="L372">            coefficients[entry.getKey().exponentOf(&quot;a0&quot;)] = work.multiply(entry.getValue().numerator(),</span>
+<span class="fc" id="L373">                    work.divide(denominator, entry.getValue().denominator()));</span>
+<span class="fc" id="L374">        }</span>
+<span class="fc" id="L375">        return Optional.of(integerRoots(coefficients, work));</span>
+    }
+
+    private static List&lt;BigInteger&gt; integerRoots(BigInteger[] c, RecurrenceWork work) {
+<span class="fc" id="L379">        var roots = new TreeSet&lt;BigInteger&gt;();</span>
+<span class="fc bfc" id="L380" title="All 2 branches covered.">        if (c[2].signum() == 0) {</span>
+<span class="fc bfc" id="L381" title="All 2 branches covered.">            if (c[1].signum() != 0) addIntegralQuotient(c[0].negate(), c[1], work, roots);</span>
+<span class="fc" id="L382">            return List.copyOf(roots);</span>
+        }
+<span class="fc" id="L384">        var discriminant = work.add(work.multiply(c[1], c[1]), work.multiply(BigInteger.valueOf(-4), work.multiply(c[2], c[0])));</span>
+<span class="fc bfc" id="L385" title="All 2 branches covered.">        if (discriminant.signum() &lt; 0) return List.of();</span>
+<span class="fc" id="L386">        long limbs = 1L + (discriminant.bitLength() &gt;&gt;&gt; 6);</span>
+<span class="fc" id="L387">        work.charge(limbs * limbs);</span>
+<span class="fc" id="L388">        var squareRoot = discriminant.sqrtAndRemainder();</span>
+<span class="pc bpc" id="L389" title="1 of 2 branches missed.">        if (squareRoot[1].signum() != 0) return List.of();</span>
+<span class="fc" id="L390">        var divisor = work.multiply(BigInteger.TWO, c[2]);</span>
+<span class="fc" id="L391">        addIntegralQuotient(work.add(c[1].negate(), squareRoot[0]), divisor, work, roots);</span>
+<span class="fc" id="L392">        addIntegralQuotient(work.add(c[1].negate(), squareRoot[0].negate()), divisor, work, roots);</span>
+<span class="fc" id="L393">        return List.copyOf(roots);</span>
+    }
+
+    private static void addIntegralQuotient(BigInteger numerator, BigInteger denominator, RecurrenceWork work,
+                                             TreeSet&lt;BigInteger&gt; roots) {
+<span class="fc" id="L398">        var parts = work.divideWithRemainder(numerator, denominator);</span>
+<span class="fc bfc" id="L399" title="All 2 branches covered.">        if (parts[1].signum() == 0) roots.add(work.check(parts[0]));</span>
+<span class="fc" id="L400">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

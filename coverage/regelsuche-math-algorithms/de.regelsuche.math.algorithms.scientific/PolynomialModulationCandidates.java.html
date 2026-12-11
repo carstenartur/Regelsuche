@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>PolynomialModulationCandidates.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">PolynomialModulationCandidates.java</span></div><h1>PolynomialModulationCandidates.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+
+/**
+ * Optional polynomial-phase/envelope proposals for one scalar graph. Fits use only the
+ * provider context. Local frequencies and crossing phases are initial guesses; every
+ * modulation is jointly fitted on original responses by variable projection, then
+ * submitted to the ordinary portable-formula fitter and independent holdouts.
+ *
+ * &lt;p&gt;These are empirical candidates, not unique physical decompositions or identities.
+ * Phases have degree at most four, envelopes degree at most two and at most two modes.
+ * The common fitter may independently refine repeated literal occurrences. Provider
+ * work is separately bounded/reported, not included in common AST evaluation counters.
+ * An instance retains the last invocation's report and is for sequential use.
+ */
+public final class PolynomialModulationCandidates implements EquationCandidateProvider {
+<span class="fc" id="L24">    public enum Termination { COMPLETED, DISABLED, ROW_LIMIT, INVALID_GRAPH, WORK_LIMIT, CANCELLED }</span>
+    /** Per invocation, except windows/grid are per seed pass and iterations per refinement.
+     * At most two seed passes occur, for the original residual and a proposed second mode. */
+    public record Limits(int maxRows, int maxPhaseDegree, int maxEnvelopeDegree, int maxModes,
+                         int maxWindows, int maxFrequencyGrid, int maxRefinements, int maxIterations,
+                         int maxProposals, long maxWorkUnits) {
+<span class="fc" id="L30">        public Limits {</span>
+<span class="pc bpc" id="L31" title="20 of 40 branches missed.">            if (maxRows &lt; 48 || maxRows &gt; 1024 || maxPhaseDegree &lt; 1 || maxPhaseDegree &gt; 4</span>
+                    || maxEnvelopeDegree &lt; 0 || maxEnvelopeDegree &gt; 2 || maxModes &lt; 1 || maxModes &gt; 2
+                    || maxWindows &lt; 4 || maxWindows &gt; 17 || maxFrequencyGrid &lt; 16 || maxFrequencyGrid &gt; 512
+                    || maxRefinements &lt; 0 || maxRefinements &gt; 128 || maxIterations &lt; 0 || maxIterations &gt; 64
+                    || maxProposals &lt; 0 || maxProposals &gt; 32 || maxWorkUnits &lt; 0 || maxWorkUnits &gt; 10_000_000_000L) {
+<span class="nc" id="L36">                throw new IllegalArgumentException(&quot;invalid polynomial modulation limits&quot;);</span>
+            }
+<span class="fc" id="L38">        }</span>
+<span class="fc" id="L39">        public static Limits standard() { return new Limits(512, 4, 2, 2, 9, 128, 24, 24, 8, 300_000_000); }</span>
+    }
+
+    public record Diagnostics(int observationCount, int windows, int refinements, int iterations,
+                              int linearSystems, int proposalsRejected, long workUnits, Termination termination) {
+<span class="fc" id="L44">        public Diagnostics {</span>
+<span class="fc" id="L45">            Objects.requireNonNull(termination, &quot;termination&quot;);</span>
+<span class="pc bpc" id="L46" title="7 of 14 branches missed.">            if (observationCount &lt; 0 || windows &lt; 0 || refinements &lt; 0 || iterations &lt; 0 || linearSystems &lt; 0</span>
+<span class="nc" id="L47">                    || proposalsRejected &lt; 0 || workUnits &lt; 0) throw new IllegalArgumentException(&quot;negative diagnostics&quot;);</span>
+<span class="fc" id="L48">        }</span>
+    }
+
+    public record Candidate(ScientificFormula formula, double fittingNmse, int modes, int phaseDegree, int envelopeDegree) {
+<span class="fc" id="L52">        public Candidate {</span>
+<span class="fc" id="L53">            Objects.requireNonNull(formula, &quot;formula&quot;);</span>
+<span class="pc bpc" id="L54" title="8 of 16 branches missed.">            if (!Double.isFinite(fittingNmse) || fittingNmse &lt; 0 || modes &lt; 1 || modes &gt; 2 || phaseDegree &lt; 1</span>
+<span class="nc" id="L55">                    || phaseDegree &gt; 4 || envelopeDegree &lt; 0 || envelopeDegree &gt; 2) throw new IllegalArgumentException(&quot;invalid candidate&quot;);</span>
+<span class="fc" id="L56">        }</span>
+    }
+
+    public record Result(List&lt;Candidate&gt; candidates, Diagnostics diagnostics) {
+<span class="fc" id="L60">        public Result { candidates = List.copyOf(candidates); Objects.requireNonNull(diagnostics, &quot;diagnostics&quot;); }</span>
+<span class="fc" id="L61">        public List&lt;ScientificFormula&gt; proposals() { return candidates.stream().map(Candidate::formula).toList(); }</span>
+    }
+
+    private final Limits limits;
+    private Result lastResult;
+<span class="fc" id="L66">    public PolynomialModulationCandidates() { this(Limits.standard()); }</span>
+<span class="fc" id="L67">    public PolynomialModulationCandidates(Limits limits) { this.limits = Objects.requireNonNull(limits, &quot;limits&quot;); }</span>
+<span class="nc" id="L68">    public Limits limits() { return limits; }</span>
+<span class="nc" id="L69">    public Optional&lt;Result&gt; lastResult() { return Optional.ofNullable(lastResult); }</span>
+<span class="nc" id="L70">    @Override public String id() { return &quot;polynomial_modulation&quot;; }</span>
+<span class="fc" id="L71">    @Override public boolean requiresSingleSeries() { return true; }</span>
+<span class="nc" id="L72">    @Override public List&lt;ScientificFormula&gt; propose(EquationCandidateContext context) { return search(context).proposals(); }</span>
+
+    public Result search(EquationCandidateContext context) {
+<span class="fc" id="L75">        lastResult = new Run(Objects.requireNonNull(context, &quot;context&quot;)).search();</span>
+<span class="fc" id="L76">        return lastResult;</span>
+    }
+
+    private final class Run {
+        private final EquationCandidateContext context;
+<span class="fc" id="L81">        private final ModulationWork work = new ModulationWork(limits.maxWorkUnits());</span>
+<span class="fc" id="L82">        private final List&lt;Candidate&gt; candidates = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L83">        private final List&lt;PolynomialModulationFit.State&gt; states = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L84">        private final HashSet&lt;String&gt; seen = new HashSet&lt;&gt;();</span>
+        private double[] z, y;
+        private double[][] x;
+        private double origin, scale, responseScale, variation, maxOmega;
+        private int proposalLimit;
+
+<span class="fc" id="L90">        Run(EquationCandidateContext context) { this.context = context; }</span>
+
+        Result search() {
+            try {
+<span class="fc" id="L94">                work.reserve(0);</span>
+<span class="fc" id="L95">                proposalLimit = Math.min(limits.maxProposals(), context.budget().maxCandidates());</span>
+<span class="pc bpc" id="L96" title="2 of 4 branches missed.">                if (proposalLimit == 0 || context.budget().maxEvaluations() == 0</span>
+<span class="pc bpc" id="L97" title="1 of 4 branches missed.">                        || limits.maxRefinements() == 0 || limits.maxWorkUnits() == 0) work.halt(ModulationWork.Stop.DISABLED);</span>
+<span class="fc" id="L98">                prepare();</span>
+<span class="fc" id="L99">                var trend = PolynomialModulationFit.profile(z, y, new double[0][], 0, work);</span>
+<span class="pc bpc" id="L100" title="1 of 2 branches missed.">                if (trend.fit().sse() &gt; 1e-24 * variation) {</span>
+<span class="fc" id="L101">                    var seeds = seeds(trend.fit().residual());</span>
+<span class="fc" id="L102">                    fitSingle(seeds);</span>
+<span class="fc" id="L103">                    fitPair();</span>
+                }
+<span class="fc" id="L105">            } catch (ModulationWork.Stopped ignored) {</span>
+                // Completed, replayed proposals survive cooperative limits/cancellation.
+<span class="fc" id="L107">            }</span>
+<span class="fc" id="L108">            return new Result(candidates, new Diagnostics(context.observationCount(), work.windows,</span>
+<span class="fc" id="L109">                    work.refinements, work.iterations, work.systems, work.proposalsRejected, work.used(), Termination.valueOf(work.stop().name())));</span>
+        }
+
+        private void prepare() {
+<span class="fc" id="L113">            int n = context.observationCount();</span>
+<span class="pc bpc" id="L114" title="1 of 4 branches missed.">            if (context.featureCount() != 1 || n &lt; 48) work.halt(ModulationWork.Stop.INVALID_GRAPH);</span>
+<span class="pc bpc" id="L115" title="1 of 2 branches missed.">            if (n &gt; limits.maxRows()) work.halt(ModulationWork.Stop.ROW_LIMIT);</span>
+<span class="fc" id="L116">            work.reserve(16L * n);</span>
+<span class="fc" id="L117">            var inputs = context.measurements();</span>
+<span class="fc" id="L118">            var responses = context.targets();</span>
+<span class="fc" id="L119">            Integer[] order = new Integer[n];</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">            for (int i = 0; i &lt; n; i++) order[i] = i;</span>
+<span class="fc" id="L121">            Arrays.sort(order, (a, b) -&gt; { work.reserve(1); return Double.compare(inputs[a][0], inputs[b][0]); });</span>
+<span class="fc" id="L122">            x = new double[n][1]; y = new double[n]; z = new double[n];</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">            for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L124">                x[i][0] = inputs[order[i]][0]; y[i] = responses[order[i]];</span>
+<span class="pc bpc" id="L125" title="1 of 4 branches missed.">                if (i &gt; 0 &amp;&amp; !(x[i][0] &gt; x[i - 1][0])) work.halt(ModulationWork.Stop.INVALID_GRAPH);</span>
+            }
+<span class="fc" id="L127">            origin = 0.5 * x[0][0] + 0.5 * x[n - 1][0];</span>
+<span class="fc" id="L128">            scale = Math.max(origin - x[0][0], x[n - 1][0] - origin);</span>
+<span class="pc bpc" id="L129" title="2 of 4 branches missed.">            if (!(scale &gt; 0) || !Double.isFinite(scale)) work.halt(ModulationWork.Stop.INVALID_GRAPH);</span>
+<span class="fc" id="L130">            responseScale = Arrays.stream(y).map(Math::abs).max().orElse(0);</span>
+<span class="pc bpc" id="L131" title="1 of 2 branches missed.">            if (responseScale == 0) responseScale = 1;</span>
+<span class="fc bfc" id="L132" title="All 2 branches covered.">            for (int i = 0; i &lt; n; i++) { z[i] = (x[i][0] - origin) / scale; y[i] /= responseScale; }</span>
+<span class="fc" id="L133">            double mean = Arrays.stream(y).average().orElseThrow();</span>
+<span class="fc" id="L134">            variation = Arrays.stream(y).map(v -&gt; (v - mean) * (v - mean)).sum();</span>
+<span class="fc" id="L135">            maxOmega = Math.PI * Math.min(32, n / 6.0);</span>
+<span class="fc" id="L136">        }</span>
+
+        private List&lt;double[]&gt; seeds(double[] residual) {
+<span class="fc" id="L139">            return LocalFrequencyRidges.seeds(z, residual, limits.maxPhaseDegree(), limits.maxWindows(),</span>
+<span class="fc" id="L140">                    limits.maxFrequencyGrid(), maxOmega, work);</span>
+        }
+
+        private void fitSingle(List&lt;double[]&gt; seeds) {
+<span class="fc bfc" id="L144" title="All 2 branches covered.">            int singleLimit = limits.maxModes() == 2 ? Math.max(1, limits.maxRefinements() * 2 / 3) : limits.maxRefinements();</span>
+<span class="fc" id="L145">            int initialCount = Math.min(seeds.size(), Math.max(1, singleLimit / 2));</span>
+<span class="fc bfc" id="L146" title="All 2 branches covered.">            for (int i = 0; i &lt; initialCount; i++) fit(new double[][]{seeds.get(i)}, 0);</span>
+<span class="fc" id="L147">            work.reserve(states.size() * (long) states.size());</span>
+<span class="fc" id="L148">            var anchors = states.stream().sorted(Comparator.comparingDouble(s -&gt; s.fit().sse())).limit(2).toList();</span>
+<span class="fc bfc" id="L149" title="All 2 branches covered.">            for (int envelope = 1; envelope &lt;= limits.maxEnvelopeDegree(); envelope++) {</span>
+<span class="fc bfc" id="L150" title="All 2 branches covered.">                for (var anchor : anchors) {</span>
+<span class="pc bpc" id="L151" title="1 of 2 branches missed.">                    if (work.refinements &gt;= singleLimit) return;</span>
+<span class="fc" id="L152">                    fit(anchor.phases(), envelope);</span>
+<span class="fc" id="L153">                }</span>
+            }
+<span class="fc bfc" id="L155" title="All 4 branches covered.">            for (int i = initialCount; i &lt; seeds.size() &amp;&amp; work.refinements &lt; singleLimit; i++) {</span>
+<span class="fc" id="L156">                fit(new double[][]{seeds.get(i)}, 0);</span>
+            }
+<span class="fc" id="L158">        }</span>
+
+        private void fitPair() {
+<span class="pc bpc" id="L161" title="2 of 6 branches missed.">            if (limits.maxModes() &lt; 2 || states.isEmpty() || work.refinements &gt;= limits.maxRefinements()) return;</span>
+<span class="fc" id="L162">            work.reserve(states.size() * (long) states.size());</span>
+<span class="fc" id="L163">            states.sort(Comparator.comparingDouble(s -&gt; s.fit().sse()));</span>
+<span class="fc" id="L164">            var anchor = states.getFirst();</span>
+<span class="fc bfc" id="L165" title="All 2 branches covered.">            if (anchor.fit().sse() &lt;= 1e-24 * variation) return;</span>
+<span class="fc" id="L166">            var seeds = seeds(anchor.fit().residual());</span>
+<span class="pc bpc" id="L167" title="1 of 2 branches missed.">            for (int envelope = 0; envelope &lt;= limits.maxEnvelopeDegree(); envelope++) {</span>
+<span class="fc bfc" id="L168" title="All 2 branches covered.">                for (double[] phase : seeds) {</span>
+<span class="fc bfc" id="L169" title="All 2 branches covered.">                    if (work.refinements &gt;= limits.maxRefinements()) return;</span>
+<span class="fc" id="L170">                    fit(new double[][]{anchor.phases()[0], phase}, envelope);</span>
+<span class="fc" id="L171">                }</span>
+            }
+<span class="nc" id="L173">        }</span>
+
+        private void fit(double[][] phases, int envelope) {
+<span class="fc" id="L176">            var state = PolynomialModulationFit.refine(z, y, phases, envelope,</span>
+<span class="fc" id="L177">                    limits.maxIterations(), maxOmega, work);</span>
+<span class="pc bpc" id="L178" title="1 of 2 branches missed.">            if (!Double.isFinite(state.fit().sse())) return;</span>
+<span class="fc" id="L179">            states.add(state);</span>
+            ScientificFormula formula;
+<span class="fc" id="L181">            try { formula = ModulationFormula.materialize(state, origin, scale, responseScale, work); }</span>
+<span class="pc" id="L182">            catch (IllegalArgumentException ex) { work.proposalsRejected++; return; }</span>
+<span class="fc" id="L183">            int nodes = FormulaTreeOps.nodes(formula.tree());</span>
+            // Symbolic preparation includes bounded term deduplication/tree comparisons.
+<span class="fc" id="L185">            work.reserve(8L * nodes * nodes + 16L * nodes);</span>
+<span class="fc bfc" id="L186" title="All 2 branches covered.">            if (!ScientificFormulaFit.assessStructure(formula, 1, x.length, context.budget()).eligible()) {</span>
+<span class="fc" id="L187">                work.proposalsRejected++;</span>
+<span class="fc" id="L188">                return;</span>
+            }
+<span class="fc" id="L190">            work.reserve((long) x.length * (nodes + 8));</span>
+<span class="fc" id="L191">            double sse = 0;</span>
+<span class="fc bfc" id="L192" title="All 2 branches covered.">            for (int i = 0; i &lt; x.length; i++) {</span>
+<span class="fc" id="L193">                double delta = y[i] - formula.applyAsDouble(x[i]) / responseScale;</span>
+<span class="pc bpc" id="L194" title="1 of 2 branches missed.">                if (!Double.isFinite(delta)) { work.proposalsRejected++; return; }</span>
+<span class="fc" id="L195">                sse += delta * delta;</span>
+            }
+<span class="pc bpc" id="L197" title="3 of 4 branches missed.">            double score = variation &gt; 0 ? sse / variation : sse == 0 ? 0 : Double.POSITIVE_INFINITY;</span>
+<span class="pc bpc" id="L198" title="2 of 4 branches missed.">            if (!Double.isFinite(score) || !seen.add(formula.expression())) return;</span>
+<span class="fc" id="L199">            int degree = Arrays.stream(phases).mapToInt(p -&gt; p.length).max().orElseThrow();</span>
+            // Reserve before mutating retention: exhaustion or cancellation must leave
+            // a fully ranked list that still obeys both proposal ceilings.
+<span class="fc" id="L202">            work.reserve(128L * (candidates.size() + 1));</span>
+<span class="fc" id="L203">            candidates.add(new Candidate(formula, score, phases.length, degree, envelope));</span>
+<span class="fc" id="L204">            candidates.sort(Comparator.comparingDouble(Candidate::fittingNmse)</span>
+<span class="pc" id="L205">                    .thenComparingInt(c -&gt; c.formula().operationCount()).thenComparing(c -&gt; c.formula().expression()));</span>
+<span class="fc bfc" id="L206" title="All 2 branches covered.">            if (candidates.size() &gt; proposalLimit) candidates.removeLast();</span>
+<span class="fc" id="L207">        }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

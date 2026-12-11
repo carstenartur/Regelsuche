@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>OrderedPowerTrace.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.power</a> &gt; <span class="el_source">OrderedPowerTrace.java</span></div><h1>OrderedPowerTrace.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.power;
+
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
+
+/** Specializes public binary loop control without reassociating any operation.
+ * A run invokes result = multiply(result, base), when selected, followed by
+ * base = square(base), including the final unused square. Operations may throw,
+ * mutate, return aliases, or be nonassociative. A consumer must independently
+ * bind this exact source loop, identity read, operand evaluation and fallback.
+ */
+public final class OrderedPowerTrace {
+    private OrderedPowerTrace() { }
+
+    /** Repeats one original iteration, with its public bit already known. */
+    public record Run(boolean multiply, int repetitions) {
+<span class="fc" id="L22">        public Run {</span>
+<span class="pc bpc" id="L23" title="2 of 4 branches missed.">            if (repetitions &lt; 1 || repetitions &gt; FixedPowerPlan.MAX_EXPONENT_BITS)</span>
+<span class="nc" id="L24">                throw new IllegalArgumentException(&quot;ORDERED_POWER_RUN_LIMIT&quot;);</span>
+<span class="fc" id="L25">        }</span>
+    }
+
+    /** Untrusted proposal. Verification does not infer a field or a monoid. */
+    public record Plan(BigInteger exponent, List&lt;Run&gt; runs) {
+<span class="fc" id="L30">        public Plan {</span>
+<span class="fc" id="L31">            FixedPowerPlan.boundedExponent(exponent);</span>
+<span class="fc" id="L32">            Objects.requireNonNull(runs);</span>
+<span class="fc" id="L33">            var bounded = new ArrayList&lt;Run&gt;();</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">            for (Run run : runs) {</span>
+<span class="pc bpc" id="L35" title="1 of 2 branches missed.">                if (bounded.size() == FixedPowerPlan.MAX_EXPONENT_BITS)</span>
+<span class="nc" id="L36">                    throw new IllegalArgumentException(&quot;ORDERED_POWER_RUN_LIMIT&quot;);</span>
+<span class="fc" id="L37">                bounded.add(Objects.requireNonNull(run));</span>
+<span class="fc" id="L38">            }</span>
+<span class="fc" id="L39">            runs = List.copyOf(bounded);</span>
+<span class="fc" id="L40">        }</span>
+    }
+
+    /** Only the independent replay below can issue this receipt. */
+    public static final class Verified {
+        private final Plan plan;
+<span class="fc" id="L46">        private Verified(Plan plan) { this.plan = plan; }</span>
+<span class="fc" id="L47">        public Plan plan() { return plan; }</span>
+<span class="fc" id="L48">        public int multiplications() { return plan.exponent().bitCount(); }</span>
+<span class="fc" id="L49">        public int squares() { return plan.exponent().bitLength(); }</span>
+    }
+
+<span class="fc" id="L52">    public record Result(Optional&lt;Verified&gt; verified, String reason, long work) { }</span>
+
+    /** Adjacent equal bits share a fixed-count loop; operation order is unchanged. */
+    public static Result specialize(BigInteger exponent, IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L56">        var work = new PowerWork(limits, cancellation);</span>
+        try {
+<span class="fc" id="L58">            work.exponent(exponent);</span>
+<span class="fc" id="L59">            var runs = new ArrayList&lt;Run&gt;();</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">            for (int bit = 0; bit &lt; exponent.bitLength();) {</span>
+<span class="fc" id="L61">                work.charge(1);</span>
+<span class="fc" id="L62">                boolean selected = exponent.testBit(bit);</span>
+<span class="fc" id="L63">                int start = bit++;</span>
+<span class="fc bfc" id="L64" title="All 4 branches covered.">                while (bit &lt; exponent.bitLength() &amp;&amp; exponent.testBit(bit) == selected) {</span>
+<span class="fc" id="L65">                    work.charge(1); bit++;</span>
+                }
+<span class="fc bfc" id="L67" title="All 2 branches covered.">                if (runs.size() &gt;= limits.maximumTerms()) throw new PowerWork.Unavailable(&quot;STATE_LIMIT&quot;);</span>
+<span class="fc" id="L68">                runs.add(new Run(selected, bit - start));</span>
+<span class="fc" id="L69">            }</span>
+<span class="fc" id="L70">            var plan = new Plan(exponent, runs);</span>
+<span class="fc" id="L71">            check(exponent, plan, work);</span>
+<span class="fc" id="L72">            return new Result(Optional.of(new Verified(plan)), &quot;VERIFIED_ORDERED_POWER_TRACE&quot;, work.used);</span>
+<span class="fc" id="L73">        } catch (PowerWork.Unavailable stop) {</span>
+<span class="fc" id="L74">            return new Result(Optional.empty(), stop.getMessage(), work.used);</span>
+        }
+    }
+
+    public static Result verify(BigInteger expected, Plan proposal, IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L79">        var work = new PowerWork(limits, cancellation);</span>
+        try {
+<span class="fc" id="L81">            check(expected, Objects.requireNonNull(proposal), work);</span>
+<span class="fc" id="L82">            return new Result(Optional.of(new Verified(proposal)), &quot;VERIFIED_ORDERED_POWER_TRACE&quot;, work.used);</span>
+<span class="fc" id="L83">        } catch (PowerWork.Unavailable stop) {</span>
+<span class="fc" id="L84">            return new Result(Optional.empty(), stop.getMessage(), work.used);</span>
+        }
+    }
+
+    private static void check(BigInteger expected, Plan plan, PowerWork work) {
+<span class="fc" id="L89">        work.exponent(expected); work.exponent(plan.exponent());</span>
+<span class="fc bfc" id="L90" title="All 2 branches covered.">        if (!expected.equals(plan.exponent())) throw new PowerWork.Unavailable(&quot;ORDERED_POWER_SOURCE_MISMATCH&quot;);</span>
+<span class="pc bpc" id="L91" title="1 of 2 branches missed.">        if (plan.runs().size() &gt; work.budget.maximumTerms()) throw new PowerWork.Unavailable(&quot;STATE_LIMIT&quot;);</span>
+        // Replay by consuming the exact integer, independently of synthesis's bit index.
+<span class="fc" id="L93">        BigInteger remaining = expected;</span>
+<span class="fc" id="L94">        int consumed = 0;</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">        for (Run run : plan.runs()) {</span>
+<span class="fc" id="L96">            work.charge(1);</span>
+<span class="fc bfc" id="L97" title="All 2 branches covered.">            for (int i = 0; i &lt; run.repetitions(); i++) {</span>
+<span class="fc" id="L98">                work.charge(1L + (remaining.bitLength() + 63) / 64);</span>
+<span class="fc bfc" id="L99" title="All 6 branches covered.">                if (remaining.signum() == 0 || remaining.and(BigInteger.ONE).signum() != (run.multiply() ? 1 : 0))</span>
+<span class="fc" id="L100">                    throw new PowerWork.Unavailable(&quot;ORDERED_POWER_TRACE_MISMATCH&quot;);</span>
+<span class="fc" id="L101">                remaining = remaining.shiftRight(1);</span>
+<span class="pc bpc" id="L102" title="1 of 2 branches missed.">                if (++consumed &gt; FixedPowerPlan.MAX_EXPONENT_BITS)</span>
+<span class="nc" id="L103">                    throw new PowerWork.Unavailable(&quot;ORDERED_POWER_RUN_LIMIT&quot;);</span>
+            }
+<span class="fc" id="L105">        }</span>
+<span class="pc bpc" id="L106" title="1 of 4 branches missed.">        if (remaining.signum() != 0 || consumed != expected.bitLength())</span>
+<span class="fc" id="L107">            throw new PowerWork.Unavailable(&quot;ORDERED_POWER_TRACE_MISMATCH&quot;);</span>
+<span class="fc" id="L108">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -16,55 +16,62 @@ public final class UnionFind {
 <span class="fc" id="L16">    private final List&lt;Integer&gt; parent = new ArrayList&lt;&gt;();</span>
 <span class="fc" id="L17">    private final List&lt;Integer&gt; rank = new ArrayList&lt;&gt;();</span>
     private final boolean observeWork;
+    private final java.util.function.LongConsumer beforeWork;
     private long observedWork;
 
-<span class="fc" id="L21">    public UnionFind() { this(false); }</span>
+<span class="fc" id="L22">    public UnionFind() { this(false); }</span>
 
-<span class="fc" id="L23">    UnionFind(boolean observeWork) { this.observeWork = observeWork; }</span>
+<span class="fc" id="L24">    UnionFind(boolean observeWork) { this(observeWork, null); }</span>
 
-<span class="fc" id="L25">    long observedWork() { return observedWork; }</span>
+<span class="fc" id="L26">    UnionFind(boolean observeWork, java.util.function.LongConsumer beforeWork) {</span>
+<span class="fc" id="L27">        this.observeWork = observeWork;</span>
+<span class="fc" id="L28">        this.beforeWork = beforeWork;</span>
+<span class="fc" id="L29">    }</span>
+
+<span class="fc" id="L31">    long observedWork() { return observedWork; }</span>
 
     private void charge() {
-<span class="fc bfc" id="L28" title="All 2 branches covered.">        if (observeWork) observedWork++;</span>
-<span class="fc" id="L29">    }</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">        if (beforeWork != null) beforeWork.accept(1);</span>
+<span class="fc bfc" id="L35" title="All 2 branches covered.">        if (observeWork) observedWork++;</span>
+<span class="fc" id="L36">    }</span>
 
     /**
      * Add a fresh singleton set and return its (initial) representative.
      */
     public EClassId makeSet() {
-<span class="fc" id="L35">        charge();</span>
-<span class="fc" id="L36">        int id = parent.size();</span>
-<span class="fc" id="L37">        parent.add(id);</span>
-<span class="fc" id="L38">        rank.add(0);</span>
-<span class="fc" id="L39">        return new EClassId(id);</span>
+<span class="fc" id="L42">        charge();</span>
+<span class="fc" id="L43">        int id = parent.size();</span>
+<span class="fc" id="L44">        parent.add(id);</span>
+<span class="fc" id="L45">        rank.add(0);</span>
+<span class="fc" id="L46">        return new EClassId(id);</span>
     }
 
     /** Number of underlying singletons ever created. */
     public int size() {
-<span class="nc" id="L44">        return parent.size();</span>
+<span class="nc" id="L51">        return parent.size();</span>
     }
 
     /** Canonical representative of {@code id}'s set. */
     public EClassId find(EClassId id) {
-<span class="fc" id="L49">        charge();</span>
-<span class="fc" id="L50">        int x = id.value();</span>
-<span class="pc bpc" id="L51" title="1 of 2 branches missed.">        if (x &gt;= parent.size()) {</span>
-<span class="nc" id="L52">            throw new IllegalArgumentException(&quot;Unknown EClassId: &quot; + id);</span>
+<span class="fc" id="L56">        charge();</span>
+<span class="fc" id="L57">        int x = id.value();</span>
+<span class="pc bpc" id="L58" title="1 of 2 branches missed.">        if (x &gt;= parent.size()) {</span>
+<span class="nc" id="L59">            throw new IllegalArgumentException(&quot;Unknown EClassId: &quot; + id);</span>
         }
         // iterative path compression — avoid recursion for deep chains.
-<span class="fc" id="L55">        int root = x;</span>
-<span class="fc bfc" id="L56" title="All 2 branches covered.">        while (parent.get(root) != root) {</span>
-<span class="fc" id="L57">            charge();</span>
-<span class="fc" id="L58">            root = parent.get(root);</span>
+<span class="fc" id="L62">        int root = x;</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">        while (parent.get(root) != root) {</span>
+<span class="fc" id="L64">            charge();</span>
+<span class="fc" id="L65">            root = parent.get(root);</span>
         }
-<span class="fc" id="L60">        int cursor = x;</span>
-<span class="fc bfc" id="L61" title="All 2 branches covered.">        while (parent.get(cursor) != root) {</span>
-<span class="fc" id="L62">            charge();</span>
-<span class="fc" id="L63">            int next = parent.get(cursor);</span>
-<span class="fc" id="L64">            parent.set(cursor, root);</span>
-<span class="fc" id="L65">            cursor = next;</span>
-<span class="fc" id="L66">        }</span>
-<span class="fc" id="L67">        return new EClassId(root);</span>
+<span class="fc" id="L67">        int cursor = x;</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        while (parent.get(cursor) != root) {</span>
+<span class="fc" id="L69">            charge();</span>
+<span class="fc" id="L70">            int next = parent.get(cursor);</span>
+<span class="fc" id="L71">            parent.set(cursor, root);</span>
+<span class="fc" id="L72">            cursor = next;</span>
+<span class="fc" id="L73">        }</span>
+<span class="fc" id="L74">        return new EClassId(root);</span>
     }
 
     /**
@@ -72,35 +79,35 @@ public final class UnionFind {
      * that survived the merge; the other root is now an alias for it.
      */
     public EClassId union(EClassId a, EClassId b) {
-<span class="fc" id="L75">        charge();</span>
-<span class="fc" id="L76">        int rootA = find(a).value();</span>
-<span class="fc" id="L77">        int rootB = find(b).value();</span>
-<span class="pc bpc" id="L78" title="1 of 2 branches missed.">        if (rootA == rootB) {</span>
-<span class="nc" id="L79">            return new EClassId(rootA);</span>
+<span class="fc" id="L82">        charge();</span>
+<span class="fc" id="L83">        int rootA = find(a).value();</span>
+<span class="fc" id="L84">        int rootB = find(b).value();</span>
+<span class="pc bpc" id="L85" title="1 of 2 branches missed.">        if (rootA == rootB) {</span>
+<span class="nc" id="L86">            return new EClassId(rootA);</span>
         }
-<span class="fc" id="L81">        int rA = rank.get(rootA);</span>
-<span class="fc" id="L82">        int rB = rank.get(rootB);</span>
+<span class="fc" id="L88">        int rA = rank.get(rootA);</span>
+<span class="fc" id="L89">        int rB = rank.get(rootB);</span>
         int survivor;
         int merged;
-<span class="fc bfc" id="L85" title="All 2 branches covered.">        if (rA &lt; rB) {</span>
-<span class="fc" id="L86">            survivor = rootB;</span>
-<span class="fc" id="L87">            merged = rootA;</span>
-<span class="fc bfc" id="L88" title="All 2 branches covered.">        } else if (rA &gt; rB) {</span>
-<span class="fc" id="L89">            survivor = rootA;</span>
-<span class="fc" id="L90">            merged = rootB;</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">        if (rA &lt; rB) {</span>
+<span class="fc" id="L93">            survivor = rootB;</span>
+<span class="fc" id="L94">            merged = rootA;</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">        } else if (rA &gt; rB) {</span>
+<span class="fc" id="L96">            survivor = rootA;</span>
+<span class="fc" id="L97">            merged = rootB;</span>
         } else {
             // Prefer the smaller id for determinism in tests.
-<span class="fc" id="L93">            survivor = Math.min(rootA, rootB);</span>
-<span class="fc" id="L94">            merged = Math.max(rootA, rootB);</span>
-<span class="fc" id="L95">            rank.set(survivor, rA + 1);</span>
+<span class="fc" id="L100">            survivor = Math.min(rootA, rootB);</span>
+<span class="fc" id="L101">            merged = Math.max(rootA, rootB);</span>
+<span class="fc" id="L102">            rank.set(survivor, rA + 1);</span>
         }
-<span class="fc" id="L97">        parent.set(merged, survivor);</span>
-<span class="fc" id="L98">        return new EClassId(survivor);</span>
+<span class="fc" id="L104">        parent.set(merged, survivor);</span>
+<span class="fc" id="L105">        return new EClassId(survivor);</span>
     }
 
     /** {@code true} iff {@code a} and {@code b} are in the same set. */
     public boolean inSameSet(EClassId a, EClassId b) {
-<span class="fc" id="L103">        return find(a).equals(find(b));</span>
+<span class="fc" id="L110">        return find(a).equals(find(b));</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -77,109 +77,118 @@ public final class JointComputationPlan {
     public SearchExpression searchExpression() {
 <span class="fc" id="L78">        return searchExpression(resolveOutputs());</span>
     }
+    /** Shares caller work/deadline checks across resolution and construction of the frontier envelope. */
+    public SearchExpression searchExpression(java.util.function.LongConsumer charge) {
+<span class="fc" id="L82">        Objects.requireNonNull(charge);</span>
+<span class="fc" id="L83">        return searchExpression(resolveOutputs(charge), charge);</span>
+    }
     /** Internal reuse of this plan's already resolved immutable outputs. */
     SearchExpression searchExpression(Resolution resolved) {
-<span class="pc bpc" id="L82" title="1 of 4 branches missed.">        if ((long) resolved.expandedNodes() + 2L * outputs.size() + 1 &gt; MAX_NODES || resolved.height() + 2 &gt; MAX_DEPTH)</span>
-<span class="fc" id="L83">            throw new IllegalArgumentException(&quot;expanded frontier AST exceeds transport bound&quot;);</span>
-<span class="fc" id="L84">        var expressions = resolved.expressions();</span>
-<span class="fc" id="L85">        var bindings = new ArrayList&lt;Expr&gt;();</span>
-<span class="fc bfc" id="L86" title="All 2 branches covered.">        for (int i = 0; i &lt; outputs.size(); i++) bindings.add(new FunctionExpr(OUTPUT,</span>
-<span class="fc" id="L87">            List.of(new VariableExpr(outputs.get(i).name()), expressions.get(i))));</span>
-<span class="fc" id="L88">        return new SearchExpression(new FunctionExpr(OUTPUTS, bindings), resolved.work() + 2L * outputs.size() + 1);</span>
+<span class="fc" id="L87">        return searchExpression(resolved, ignored -&gt; { });</span>
+    }
+    private SearchExpression searchExpression(Resolution resolved, java.util.function.LongConsumer charge) {
+<span class="pc bpc" id="L90" title="1 of 4 branches missed.">        if ((long) resolved.expandedNodes() + 2L * outputs.size() + 1 &gt; MAX_NODES || resolved.height() + 2 &gt; MAX_DEPTH)</span>
+<span class="fc" id="L91">            throw new IllegalArgumentException(&quot;expanded frontier AST exceeds transport bound&quot;);</span>
+<span class="fc" id="L92">        charge.accept(2L * outputs.size() + 1);</span>
+<span class="fc" id="L93">        var expressions = resolved.expressions();</span>
+<span class="fc" id="L94">        var bindings = new ArrayList&lt;Expr&gt;();</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">        for (int i = 0; i &lt; outputs.size(); i++) bindings.add(new FunctionExpr(OUTPUT,</span>
+<span class="fc" id="L96">            List.of(new VariableExpr(outputs.get(i).name()), expressions.get(i))));</span>
+<span class="fc" id="L97">        return new SearchExpression(new FunctionExpr(OUTPUTS, bindings), resolved.work() + 2L * outputs.size() + 1);</span>
     }
     public JointComputationPlan withExpression(Expr expression) {
-<span class="pc bpc" id="L91" title="2 of 4 branches missed.">        if (!(expression instanceof FunctionExpr all) || !all.name().equals(OUTPUTS)</span>
-<span class="fc bfc" id="L92" title="All 2 branches covered.">                || all.arguments().size() != outputs.size()) throw new IllegalArgumentException(&quot;output envelope differs&quot;);</span>
-<span class="fc" id="L93">        var next = new ArrayList&lt;Output&gt;();</span>
-<span class="fc bfc" id="L94" title="All 2 branches covered.">        for (int i = 0; i &lt; outputs.size(); i++) {</span>
-<span class="pc bpc" id="L95" title="2 of 4 branches missed.">            if (!(all.arguments().get(i) instanceof FunctionExpr binding) || !binding.name().equals(OUTPUT)</span>
-<span class="pc bpc" id="L96" title="2 of 4 branches missed.">                    || binding.arguments().size() != 2 || !(binding.arguments().getFirst() instanceof VariableExpr name)</span>
-<span class="pc bpc" id="L97" title="1 of 2 branches missed.">                    || !name.name().equals(outputs.get(i).name())) throw new IllegalArgumentException(&quot;output binding differs&quot;);</span>
-<span class="fc" id="L98">            next.add(new Output(name.name(), outputs.get(i).type(), binding.arguments().get(1)));</span>
+<span class="pc bpc" id="L100" title="2 of 4 branches missed.">        if (!(expression instanceof FunctionExpr all) || !all.name().equals(OUTPUTS)</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">                || all.arguments().size() != outputs.size()) throw new IllegalArgumentException(&quot;output envelope differs&quot;);</span>
+<span class="fc" id="L102">        var next = new ArrayList&lt;Output&gt;();</span>
+<span class="fc bfc" id="L103" title="All 2 branches covered.">        for (int i = 0; i &lt; outputs.size(); i++) {</span>
+<span class="pc bpc" id="L104" title="2 of 4 branches missed.">            if (!(all.arguments().get(i) instanceof FunctionExpr binding) || !binding.name().equals(OUTPUT)</span>
+<span class="pc bpc" id="L105" title="2 of 4 branches missed.">                    || binding.arguments().size() != 2 || !(binding.arguments().getFirst() instanceof VariableExpr name)</span>
+<span class="pc bpc" id="L106" title="1 of 2 branches missed.">                    || !name.name().equals(outputs.get(i).name())) throw new IllegalArgumentException(&quot;output binding differs&quot;);</span>
+<span class="fc" id="L107">            next.add(new Output(name.name(), outputs.get(i).type(), binding.arguments().get(1)));</span>
         }
-<span class="fc" id="L100">        return new JointComputationPlan(inputs, Map.of(), next);</span>
+<span class="fc" id="L109">        return new JointComputationPlan(inputs, Map.of(), next);</span>
     }
     public JointComputationPlan withOutputs(List&lt;Expr&gt; expressions) {
-<span class="nc bnc" id="L103" title="All 2 branches missed.">        if (expressions.size() != outputs.size()) throw new IllegalArgumentException(&quot;output count differs&quot;);</span>
-<span class="nc" id="L104">        var next = new ArrayList&lt;Output&gt;();</span>
-<span class="nc bnc" id="L105" title="All 2 branches missed.">        for (int i = 0; i &lt; outputs.size(); i++) next.add(new Output(outputs.get(i).name(), outputs.get(i).type(), expressions.get(i)));</span>
-<span class="nc" id="L106">        return new JointComputationPlan(inputs, Map.of(), next);</span>
+<span class="nc bnc" id="L112" title="All 2 branches missed.">        if (expressions.size() != outputs.size()) throw new IllegalArgumentException(&quot;output count differs&quot;);</span>
+<span class="nc" id="L113">        var next = new ArrayList&lt;Output&gt;();</span>
+<span class="nc bnc" id="L114" title="All 2 branches missed.">        for (int i = 0; i &lt; outputs.size(); i++) next.add(new Output(outputs.get(i).name(), outputs.get(i).type(), expressions.get(i)));</span>
+<span class="nc" id="L115">        return new JointComputationPlan(inputs, Map.of(), next);</span>
     }
     static List&lt;Expr&gt; children(Expr expression) {
-<span class="fc bfc" id="L109" title="All 2 branches covered.">        if (expression instanceof BinaryExpr binary) return List.of(binary.left(), binary.right());</span>
-<span class="fc bfc" id="L110" title="All 2 branches covered.">        if (expression instanceof FunctionExpr function) return function.arguments();</span>
-<span class="fc" id="L111">        return List.of();</span>
+<span class="fc bfc" id="L118" title="All 2 branches covered.">        if (expression instanceof BinaryExpr binary) return List.of(binary.left(), binary.right());</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">        if (expression instanceof FunctionExpr function) return function.arguments();</span>
+<span class="fc" id="L120">        return List.of();</span>
     }
     private static void requireName(String name) {
-<span class="pc bpc" id="L114" title="2 of 4 branches missed.">        if (name == null || name.isBlank()) throw new IllegalArgumentException(&quot;binding name required&quot;);</span>
-<span class="fc" id="L115">    }</span>
-<span class="fc" id="L116">    private static int saturatedAdd(int left, int right) { return Math.min(MAX_NODES + 1, left + right); }</span>
-<span class="fc" id="L117">    private record Resolved(Expr expression, int height, int expandedNodes, int id) {}</span>
+<span class="pc bpc" id="L123" title="2 of 4 branches missed.">        if (name == null || name.isBlank()) throw new IllegalArgumentException(&quot;binding name required&quot;);</span>
+<span class="fc" id="L124">    }</span>
+<span class="fc" id="L125">    private static int saturatedAdd(int left, int right) { return Math.min(MAX_NODES + 1, left + right); }</span>
+<span class="fc" id="L126">    private record Resolved(Expr expression, int height, int expandedNodes, int id) {}</span>
     private final class Resolver {
-<span class="fc" id="L119">        private final Map&lt;String, Resolved&gt; resolved = new HashMap&lt;&gt;();</span>
-<span class="fc" id="L120">        private final Map&lt;Expr, Resolved&gt; byIdentity = new IdentityHashMap&lt;&gt;();</span>
-<span class="fc" id="L121">        private final Map&lt;ComputationStructuralKey, Resolved&gt; structural = new HashMap&lt;&gt;();</span>
-<span class="fc" id="L122">        private final Set&lt;String&gt; visiting = new HashSet&lt;&gt;();</span>
+<span class="fc" id="L128">        private final Map&lt;String, Resolved&gt; resolved = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L129">        private final Map&lt;Expr, Resolved&gt; byIdentity = new IdentityHashMap&lt;&gt;();</span>
+<span class="fc" id="L130">        private final Map&lt;ComputationStructuralKey, Resolved&gt; structural = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L131">        private final Set&lt;String&gt; visiting = new HashSet&lt;&gt;();</span>
         private final java.util.function.LongConsumer charge;
         private int visits;
         private long work;
-<span class="fc" id="L126">        Resolver(java.util.function.LongConsumer charge) { this.charge = charge; }</span>
-<span class="fc" id="L127">        private void charge(long amount) { charge.accept(amount); work = Math.addExact(work, amount); }</span>
+<span class="fc" id="L135">        Resolver(java.util.function.LongConsumer charge) { this.charge = charge; }</span>
+<span class="fc" id="L136">        private void charge(long amount) { charge.accept(amount); work = Math.addExact(work, amount); }</span>
         Resolved resolve(Expr expression, int depth) {
-<span class="fc" id="L129">            charge(1);</span>
-<span class="pc bpc" id="L130" title="1 of 4 branches missed.">            if (++visits &gt; MAX_NODES || depth &gt; MAX_DEPTH) throw new IllegalArgumentException(&quot;plan structural limit exceeded&quot;);</span>
-<span class="fc" id="L131">            var cached = byIdentity.get(expression);</span>
-<span class="fc bfc" id="L132" title="All 2 branches covered.">            if (cached != null) return bounded(cached, depth);</span>
+<span class="fc" id="L138">            charge(1);</span>
+<span class="pc bpc" id="L139" title="1 of 4 branches missed.">            if (++visits &gt; MAX_NODES || depth &gt; MAX_DEPTH) throw new IllegalArgumentException(&quot;plan structural limit exceeded&quot;);</span>
+<span class="fc" id="L140">            var cached = byIdentity.get(expression);</span>
+<span class="fc bfc" id="L141" title="All 2 branches covered.">            if (cached != null) return bounded(cached, depth);</span>
             Resolved result;
-<span class="fc bfc" id="L134" title="All 2 branches covered.">            if (expression instanceof VariableExpr variable) {</span>
-<span class="fc" id="L135">                String name = variable.name();</span>
-<span class="fc bfc" id="L136" title="All 2 branches covered.">                if (inputs.containsKey(name)) result = intern(variable, 0, 1, List.of());</span>
-<span class="fc bfc" id="L137" title="All 2 branches covered.">                else if (resolved.containsKey(name)) result = resolved.get(name);</span>
+<span class="fc bfc" id="L143" title="All 2 branches covered.">            if (expression instanceof VariableExpr variable) {</span>
+<span class="fc" id="L144">                String name = variable.name();</span>
+<span class="fc bfc" id="L145" title="All 2 branches covered.">                if (inputs.containsKey(name)) result = intern(variable, 0, 1, List.of());</span>
+<span class="fc bfc" id="L146" title="All 2 branches covered.">                else if (resolved.containsKey(name)) result = resolved.get(name);</span>
                 else {
-<span class="fc bfc" id="L139" title="All 2 branches covered.">                    if (!definitions.containsKey(name)) throw new IllegalArgumentException(&quot;unbound reference: &quot; + name);</span>
-<span class="fc bfc" id="L140" title="All 2 branches covered.">                    if (!visiting.add(name)) throw new IllegalArgumentException(&quot;cyclic definition: &quot; + name);</span>
-<span class="fc" id="L141">                    result = resolve(definitions.get(name), depth + 1);</span>
-<span class="fc" id="L142">                    visiting.remove(name);</span>
-<span class="fc" id="L143">                    resolved.put(name, result);</span>
+<span class="fc bfc" id="L148" title="All 2 branches covered.">                    if (!definitions.containsKey(name)) throw new IllegalArgumentException(&quot;unbound reference: &quot; + name);</span>
+<span class="fc bfc" id="L149" title="All 2 branches covered.">                    if (!visiting.add(name)) throw new IllegalArgumentException(&quot;cyclic definition: &quot; + name);</span>
+<span class="fc" id="L150">                    result = resolve(definitions.get(name), depth + 1);</span>
+<span class="fc" id="L151">                    visiting.remove(name);</span>
+<span class="fc" id="L152">                    resolved.put(name, result);</span>
                 }
-<span class="fc bfc" id="L145" title="All 2 branches covered.">            } else if (expression instanceof BinaryExpr binary) {</span>
-<span class="fc" id="L146">                var left = resolve(binary.left(), depth + 1);</span>
-<span class="fc" id="L147">                var right = resolve(binary.right(), depth + 1);</span>
-<span class="fc" id="L148">                result = intern(new BinaryExpr(left.expression(), binary.operator(), right.expression()),</span>
-<span class="fc" id="L149">                    1 + Math.max(left.height(), right.height()), saturatedAdd(1, saturatedAdd(left.expandedNodes(), right.expandedNodes())),</span>
-<span class="fc" id="L150">                    List.of(left.id(), right.id()));</span>
-<span class="fc bfc" id="L151" title="All 2 branches covered.">            } else if (expression instanceof FunctionExpr function) {</span>
-<span class="fc" id="L152">                var arguments = new ArrayList&lt;Expr&gt;();</span>
-<span class="fc" id="L153">                var ids = new ArrayList&lt;Integer&gt;();</span>
-<span class="fc" id="L154">                int height = 0, expandedNodes = 1;</span>
-<span class="fc bfc" id="L155" title="All 2 branches covered.">                for (Expr argument : function.arguments()) {</span>
-<span class="fc" id="L156">                    var child = resolve(argument, depth + 1);</span>
-<span class="fc" id="L157">                    arguments.add(child.expression());</span>
-<span class="fc" id="L158">                    ids.add(child.id());</span>
-<span class="fc" id="L159">                    height = Math.max(height, child.height() + 1);</span>
-<span class="fc" id="L160">                    expandedNodes = saturatedAdd(expandedNodes, child.expandedNodes());</span>
-<span class="fc" id="L161">                }</span>
-<span class="fc" id="L162">                result = intern(new FunctionExpr(function.name(), arguments), height, expandedNodes, ids);</span>
-<span class="fc" id="L163">            } else {</span>
-<span class="fc" id="L164">                result = intern(expression, 0, 1, List.of());</span>
+<span class="fc bfc" id="L154" title="All 2 branches covered.">            } else if (expression instanceof BinaryExpr binary) {</span>
+<span class="fc" id="L155">                var left = resolve(binary.left(), depth + 1);</span>
+<span class="fc" id="L156">                var right = resolve(binary.right(), depth + 1);</span>
+<span class="fc" id="L157">                result = intern(new BinaryExpr(left.expression(), binary.operator(), right.expression()),</span>
+<span class="fc" id="L158">                    1 + Math.max(left.height(), right.height()), saturatedAdd(1, saturatedAdd(left.expandedNodes(), right.expandedNodes())),</span>
+<span class="fc" id="L159">                    List.of(left.id(), right.id()));</span>
+<span class="fc bfc" id="L160" title="All 2 branches covered.">            } else if (expression instanceof FunctionExpr function) {</span>
+<span class="fc" id="L161">                var arguments = new ArrayList&lt;Expr&gt;();</span>
+<span class="fc" id="L162">                var ids = new ArrayList&lt;Integer&gt;();</span>
+<span class="fc" id="L163">                int height = 0, expandedNodes = 1;</span>
+<span class="fc bfc" id="L164" title="All 2 branches covered.">                for (Expr argument : function.arguments()) {</span>
+<span class="fc" id="L165">                    var child = resolve(argument, depth + 1);</span>
+<span class="fc" id="L166">                    arguments.add(child.expression());</span>
+<span class="fc" id="L167">                    ids.add(child.id());</span>
+<span class="fc" id="L168">                    height = Math.max(height, child.height() + 1);</span>
+<span class="fc" id="L169">                    expandedNodes = saturatedAdd(expandedNodes, child.expandedNodes());</span>
+<span class="fc" id="L170">                }</span>
+<span class="fc" id="L171">                result = intern(new FunctionExpr(function.name(), arguments), height, expandedNodes, ids);</span>
+<span class="fc" id="L172">            } else {</span>
+<span class="fc" id="L173">                result = intern(expression, 0, 1, List.of());</span>
             }
-<span class="fc" id="L166">            bounded(result, depth);</span>
-<span class="fc" id="L167">            byIdentity.put(expression, result);</span>
-<span class="fc" id="L168">            return result;</span>
+<span class="fc" id="L175">            bounded(result, depth);</span>
+<span class="fc" id="L176">            byIdentity.put(expression, result);</span>
+<span class="fc" id="L177">            return result;</span>
         }
         private Resolved intern(Expr expression, int height, int expandedNodes, List&lt;Integer&gt; children) {
             // Every decoded occurrence pays key work, even when its structure already exists.
-<span class="fc" id="L172">            charge(3L * (2 + children.size()));</span>
-<span class="fc" id="L173">            var key = ComputationStructuralKey.of(expression, children);</span>
-<span class="fc" id="L174">            var known = structural.get(key);</span>
-<span class="fc bfc" id="L175" title="All 2 branches covered.">            if (known != null) return known;</span>
-<span class="fc" id="L176">            var result = new Resolved(expression, height, expandedNodes, structural.size());</span>
-<span class="fc" id="L177">            structural.put(key, result);</span>
-<span class="fc" id="L178">            return result;</span>
+<span class="fc" id="L181">            charge(3L * (2 + children.size()));</span>
+<span class="fc" id="L182">            var key = ComputationStructuralKey.of(expression, children);</span>
+<span class="fc" id="L183">            var known = structural.get(key);</span>
+<span class="fc bfc" id="L184" title="All 2 branches covered.">            if (known != null) return known;</span>
+<span class="fc" id="L185">            var result = new Resolved(expression, height, expandedNodes, structural.size());</span>
+<span class="fc" id="L186">            structural.put(key, result);</span>
+<span class="fc" id="L187">            return result;</span>
         }
         private Resolved bounded(Resolved result, int depth) {
-<span class="pc bpc" id="L181" title="1 of 2 branches missed.">            if (depth + result.height() &gt; MAX_DEPTH) throw new IllegalArgumentException(&quot;plan structural depth exceeded&quot;);</span>
-<span class="fc" id="L182">            return result;</span>
+<span class="pc bpc" id="L190" title="1 of 2 branches missed.">            if (depth + result.height() &gt; MAX_DEPTH) throw new IllegalArgumentException(&quot;plan structural depth exceeded&quot;);</span>
+<span class="fc" id="L191">            return result;</span>
         }
     }
 }

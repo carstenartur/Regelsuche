@@ -1,0 +1,372 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>NoiseAwareParticleDynamics.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">NoiseAwareParticleDynamics.java</span></div><h1>NoiseAwareParticleDynamics.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.concurrent.CancellationException;
+import java.util.stream.IntStream;
+
+/** Explicit experimental particle search with shared-noise covariance, sparse sources and untouched selection trajectories. */
+public final class NoiseAwareParticleDynamics {
+    private NoiseAwareParticleDynamics() {}
+
+<span class="fc" id="L17">    public enum Selection {</span>
+        /** All particle balances plus noise-adjusted position stationarity for fixed hypotheses. */
+<span class="fc" id="L19">        WEAK_BALANCE,</span>
+<span class="fc" id="L20">        ROLLOUT</span>
+    }
+<span class="fc" id="L22">    public enum Status { COMPLETE, RESOURCE_LIMIT, NO_IDENTIFIABLE_CANDIDATE }</span>
+
+    /** The step budget covers the whole candidate portfolio, not each rollout separately. */
+    public record RolloutOptions(double maximumStep, long maximumSteps, boolean includeVelocity) {
+<span class="fc" id="L26">        public RolloutOptions {</span>
+<span class="pc bpc" id="L27" title="4 of 8 branches missed.">            if (!(maximumStep &gt; 0) || !Double.isFinite(maximumStep) || maximumSteps &lt; 1 || maximumSteps &gt; 10_000_000)</span>
+<span class="nc" id="L28">                throw new IllegalArgumentException(&quot;positive integration step and bounded total work required&quot;);</span>
+<span class="fc" id="L29">        }</span>
+<span class="fc" id="L30">        public static RolloutOptions defaults() { return new RolloutOptions(.01, 1_000_000, false); }</span>
+    }
+
+    public record Refinement(int segmentIntervals, MultipleShooting.Options options, double parameterBound, double stateBound) {
+<span class="fc" id="L34">        public Refinement {</span>
+<span class="fc" id="L35">            Objects.requireNonNull(options);</span>
+<span class="pc bpc" id="L36" title="5 of 10 branches missed.">            if (segmentIntervals &lt; 1 || segmentIntervals &gt; 1023 || !(parameterBound &gt; 0) || !Double.isFinite(parameterBound)</span>
+<span class="pc bpc" id="L37" title="1 of 2 branches missed.">                    || !(stateBound &gt; 0) || !Double.isFinite(stateBound)) throw new IllegalArgumentException(&quot;bounded shooting configuration required&quot;);</span>
+<span class="fc" id="L38">        }</span>
+    }
+
+    /** All extensions are explicit. Source supports and parameter fits are generated from fitting trajectories alone. */
+    public record Options(ParticleDynamics.Options structure, double positionStandardDeviation,
+                          List&lt;WeakTestFunctions.Function&gt; testFunctions, int windowStride, boolean covarianceAware,
+                          int maximumActiveSources, int maximumSparseSupports, Selection selection,
+                          RolloutOptions rollout, WeakErrorsInVariables.Options regression, Optional&lt;Refinement&gt; refinement) {
+<span class="fc" id="L46">        public Options {</span>
+<span class="fc" id="L47">            Objects.requireNonNull(structure);</span>
+<span class="fc" id="L48">            testFunctions = List.copyOf(testFunctions);</span>
+<span class="fc" id="L49">            Objects.requireNonNull(selection);</span>
+<span class="fc" id="L50">            Objects.requireNonNull(rollout);</span>
+<span class="fc" id="L51">            Objects.requireNonNull(regression);</span>
+<span class="fc" id="L52">            Objects.requireNonNull(refinement);</span>
+<span class="pc bpc" id="L53" title="3 of 6 branches missed.">            if (!Double.isFinite(positionStandardDeviation) || positionStandardDeviation &lt; 0 || positionStandardDeviation &gt; 1e100</span>
+<span class="pc bpc" id="L54" title="3 of 6 branches missed.">                    || structure.windowIntervals() &lt; 2 || windowStride &lt; 1 || windowStride &gt; structure.windowIntervals()</span>
+<span class="pc bpc" id="L55" title="7 of 14 branches missed.">                    || testFunctions.isEmpty() || testFunctions.size() &gt; 33 || testFunctions.stream().distinct().count() != testFunctions.size()</span>
+                    || maximumActiveSources &lt; 0 || maximumActiveSources &gt; 64 || maximumSparseSupports &lt; 0 || maximumSparseSupports &gt; 128)
+<span class="nc" id="L57">                throw new IllegalArgumentException(&quot;invalid bounded noise-aware particle options&quot;);</span>
+<span class="pc bpc" id="L58" title="1 of 4 branches missed.">            for (var function : testFunctions) if (structure.windowIntervals() + 1 &lt; 2 * function.frequency() + 3)</span>
+<span class="nc" id="L59">                throw new IllegalArgumentException(&quot;window cannot resolve test-function frequency&quot;);</span>
+<span class="fc" id="L60">        }</span>
+        public static Options defaults(ParticleDynamics.Options structure, double positionStandardDeviation) {
+<span class="fc" id="L62">            return new Options(structure, positionStandardDeviation, List.of(WeakTestFunctions.Function.polynomial()),</span>
+<span class="fc" id="L63">                    Math.max(1, structure.windowIntervals() / 2), true, 0, 0, Selection.ROLLOUT,</span>
+<span class="fc" id="L64">                    RolloutOptions.defaults(), WeakErrorsInVariables.Options.defaults(), Optional.empty());</span>
+        }
+        public Options withSpectral(int maximumFrequency) {
+<span class="fc" id="L67">            return new Options(structure, positionStandardDeviation, WeakTestFunctions.spectralFamily(maximumFrequency), windowStride,</span>
+                    covarianceAware, maximumActiveSources, maximumSparseSupports, selection, rollout, regression, refinement);
+        }
+        public Options withSparseSources(int active, int supports) {
+<span class="fc" id="L71">            return new Options(structure, positionStandardDeviation, testFunctions, windowStride, covarianceAware, active, supports,</span>
+                    selection, rollout, regression, refinement);
+        }
+        public Options withCovariance(boolean enabled) {
+<span class="fc" id="L75">            return new Options(structure, positionStandardDeviation, testFunctions, windowStride, enabled, maximumActiveSources,</span>
+                    maximumSparseSupports, selection, rollout, regression, refinement);
+        }
+        public Options withSelection(Selection method) {
+<span class="fc" id="L79">            return new Options(structure, positionStandardDeviation, testFunctions, windowStride, covarianceAware, maximumActiveSources,</span>
+                    maximumSparseSupports, method, rollout, regression, refinement);
+        }
+        public Options withRefinement(Refinement configuration) {
+<span class="fc" id="L83">            return new Options(structure, positionStandardDeviation, testFunctions, windowStride, covarianceAware, maximumActiveSources,</span>
+<span class="fc" id="L84">                    maximumSparseSupports, selection, rollout, regression, Optional.of(configuration));</span>
+        }
+    }
+
+    public record Candidate(ParticleDynamics.Law law, double selectionError, int fittedParameters, int[] activeSources,
+                            WeakErrorsInVariables.Result regression, Optional&lt;MultipleShooting.Result&gt; refinement) {
+<span class="fc" id="L90">        public Candidate { activeSources = activeSources.clone(); }</span>
+<span class="fc" id="L91">        @Override public int[] activeSources() { return activeSources.clone(); }</span>
+    }
+
+<span class="fc" id="L94">    public record Diagnostics(int examinedCandidates, int unidentifiableCandidates, int numericalFailures,</span>
+                              boolean candidateLimitReached, boolean sparseSupportLimitReached, boolean rowLimitReached, boolean rolloutLimitReached,
+                              long rolloutSteps, long refinementSteps, int refinementFailures) {}
+
+    /** Candidate order is generation order and independent of selection values. Selection never triggers a refit. */
+    public record Result(Optional&lt;Candidate&gt; selected, List&lt;Candidate&gt; candidates, Status status, Diagnostics diagnostics, Options limits) {
+<span class="fc" id="L100">        public Result { candidates = List.copyOf(candidates); }</span>
+    }
+
+    public record RolloutSelection(OptionalInt selectedIndex, double[] errors, long integrationSteps, boolean resourceLimitReached) {
+<span class="fc" id="L104">        public RolloutSelection { errors = errors.clone(); }</span>
+<span class="fc" id="L105">        @Override public double[] errors() { return errors.clone(); }</span>
+    }
+
+    public static Result fit(List&lt;ParticleDynamics.Trajectory&gt; fitting, List&lt;ParticleDynamics.Trajectory&gt; selection, Options options) {
+<span class="fc" id="L109">        checkCancelled();</span>
+<span class="fc" id="L110">        fitting = List.copyOf(fitting);</span>
+<span class="fc" id="L111">        selection = List.copyOf(selection);</span>
+<span class="fc" id="L112">        validate(fitting, selection, options);</span>
+<span class="fc" id="L113">        var state = new SearchState(options);</span>
+<span class="fc" id="L114">        var definitions = definitions(fitting, options, state);</span>
+<span class="fc bfc" id="L115" title="All 2 branches covered.">        for (var definition : definitions) {</span>
+<span class="fc" id="L116">            checkCancelled();</span>
+<span class="fc" id="L117">            state.examined++;</span>
+            try {
+<span class="fc bfc" id="L119" title="All 4 branches covered.">                var problem = ParticleWeakRows.build(fitting, definition, options,</span>
+                        options.covarianceAware &amp;&amp; options.positionStandardDeviation &gt; 0);
+<span class="fc" id="L121">                var regression = WeakErrorsInVariables.fit(problem, options.regression);</span>
+<span class="fc bfc" id="L122" title="All 2 branches covered.">                if (regression.estimate().isEmpty()) {</span>
+<span class="pc bpc" id="L123" title="1 of 2 branches missed.">                    if (regression.status() == WeakErrorsInVariables.Status.RESOURCE_LIMIT) state.rowLimit = true;</span>
+<span class="pc bpc" id="L124" title="1 of 2 branches missed.">                    else if (regression.status() == WeakErrorsInVariables.Status.UNIDENTIFIABLE) state.unidentifiable++;</span>
+<span class="nc" id="L125">                    else state.failures++;</span>
+<span class="fc" id="L126">                    continue;</span>
+                }
+<span class="fc" id="L128">                double[] coefficients = regression.estimate().orElseThrow().coefficients();</span>
+<span class="fc" id="L129">                int dimension = fitting.get(0).positions()[0][0].length;</span>
+<span class="fc" id="L130">                ParticleDynamics.Law law = ParticleWeakRows.law(definition, coefficients, dimension);</span>
+<span class="fc" id="L131">                Optional&lt;MultipleShooting.Result&gt; refinement = Optional.empty();</span>
+<span class="fc bfc" id="L132" title="All 2 branches covered.">                if (options.refinement.isPresent()) {</span>
+<span class="fc" id="L133">                    var refined = ParticleShooting.refine(fitting, definition, coefficients, options.refinement.orElseThrow());</span>
+<span class="fc" id="L134">                    refinement = Optional.of(refined);</span>
+<span class="fc" id="L135">                    state.refinementSteps += refined.integrationSteps();</span>
+<span class="fc bfc" id="L136" title="All 2 branches covered.">                    if (refined.status() == MultipleShooting.Status.CONVERGED) {</span>
+<span class="fc" id="L137">                        coefficients = refined.estimate().orElseThrow().parameters();</span>
+<span class="fc" id="L138">                        law = ParticleWeakRows.law(definition, coefficients, dimension);</span>
+<span class="fc" id="L139">                    } else state.refinementFailures++;</span>
+                }
+<span class="fc bfc" id="L141" title="All 2 branches covered.">                double error = options.selection == Selection.ROLLOUT ? rolloutError(law, selection, state.rollout)</span>
+<span class="fc" id="L142">                        : balanceError(selection, definition, coefficients, options);</span>
+<span class="fc" id="L143">                int complexity = definition.columns().length;</span>
+<span class="fc bfc" id="L144" title="All 4 branches covered.">                for (boolean fixed : definition.fixed()) if (fixed) complexity++;</span>
+<span class="fc" id="L145">                state.candidates.add(new Candidate(law, error, complexity, definition.activeSources(), regression, refinement));</span>
+<span class="pc bpc" id="L146" title="1 of 2 branches missed.">                if (!Double.isFinite(error)) state.failures++;</span>
+<span class="fc" id="L147">            } catch (ParticleWeakRows.Limit exhausted) {</span>
+<span class="fc" id="L148">                state.rowLimit = true;</span>
+<span class="nc" id="L149">            } catch (RolloutLimit exhausted) {</span>
+<span class="nc" id="L150">                state.rollout.exhausted = true;</span>
+<span class="nc" id="L151">                break;</span>
+<span class="nc" id="L152">            } catch (ArithmeticException numerical) {</span>
+<span class="nc" id="L153">                state.failures++;</span>
+<span class="fc" id="L154">            }</span>
+<span class="fc" id="L155">        }</span>
+<span class="fc" id="L156">        return state.result();</span>
+    }
+
+    /** Evaluate prefit hypotheses on complete, independently supplied selection trajectories with no state resets. */
+    public static RolloutSelection selectRollouts(List&lt;ParticleDynamics.Law&gt; laws, List&lt;ParticleDynamics.Trajectory&gt; selection,
+                                                  RolloutOptions options) {
+<span class="fc" id="L162">        laws = List.copyOf(laws);</span>
+<span class="fc" id="L163">        selection = List.copyOf(selection);</span>
+<span class="pc bpc" id="L164" title="4 of 8 branches missed.">        if (laws.isEmpty() || laws.size() &gt; 4096 || selection.isEmpty() || selection.size() &gt; 32)</span>
+<span class="nc" id="L165">            throw new IllegalArgumentException(&quot;bounded hypotheses and selection trajectories required&quot;);</span>
+<span class="fc" id="L166">        var budget = new RolloutBudget(options);</span>
+<span class="fc" id="L167">        double[] errors = new double[laws.size()];</span>
+<span class="fc" id="L168">        Arrays.fill(errors, Double.POSITIVE_INFINITY);</span>
+<span class="fc" id="L169">        int selected = -1;</span>
+        try {
+<span class="fc bfc" id="L171" title="All 2 branches covered.">            for (int i = 0; i &lt; laws.size(); i++) {</span>
+<span class="fc" id="L172">                errors[i] = rolloutError(laws.get(i), selection, budget);</span>
+<span class="pc bpc" id="L173" title="2 of 6 branches missed.">                if (Double.isFinite(errors[i]) &amp;&amp; (selected &lt; 0 || errors[i] &lt; errors[selected])) selected = i;</span>
+            }
+<span class="fc" id="L175">        } catch (RolloutLimit exhausted) {</span>
+<span class="fc" id="L176">            budget.exhausted = true;</span>
+<span class="fc" id="L177">            selected = -1;</span>
+<span class="fc" id="L178">        }</span>
+<span class="fc bfc" id="L179" title="All 2 branches covered.">        return new RolloutSelection(selected &lt; 0 ? OptionalInt.empty() : OptionalInt.of(selected), errors, budget.steps, budget.exhausted);</span>
+    }
+
+    private static List&lt;ParticleWeakRows.Definition&gt; definitions(List&lt;ParticleDynamics.Trajectory&gt; fitting, Options options, SearchState state) {
+<span class="fc" id="L183">        int n = fitting.get(0).masses().length, d = fitting.get(0).positions()[0][0].length;</span>
+<span class="fc" id="L184">        int[] all = IntStream.range(0, n).toArray();</span>
+<span class="fc" id="L185">        var supports = sparseSupports(n, options.maximumActiveSources, options.maximumSparseSupports);</span>
+<span class="pc bpc" id="L186" title="1 of 4 branches missed.">        state.supportLimit = options.structure.heterogeneousSources() &amp;&amp; supports.exhausted;</span>
+<span class="fc" id="L187">        var result = new ArrayList&lt;ParticleWeakRows.Definition&gt;();</span>
+<span class="fc bfc" id="L188" title="All 4 branches covered.">        for (double power : options.structure.radialPowers()) for (double softening : options.structure.softenings()) {</span>
+<span class="pc bpc" id="L189" title="1 of 2 branches missed.">            if (!appendDefinitions(fitting, power, softening, supports, all, d, result, state)) return result;</span>
+        }
+<span class="fc" id="L191">        return result;</span>
+    }
+
+    private static boolean appendDefinitions(List&lt;ParticleDynamics.Trajectory&gt; fitting, double power, double softening,
+                                              Supports supports, int[] all, int dimension,
+                                              List&lt;ParticleWeakRows.Definition&gt; result, SearchState state) {
+<span class="fc" id="L197">        var options = state.options;</span>
+<span class="fc bfc" id="L198" title="All 2 branches covered.">        for (int flags = 0; flags &lt; 32; flags++) {</span>
+<span class="fc bfc" id="L199" title="All 8 branches covered.">            var spec = new ParticleDynamics.Spec(power, softening, flags / 16, (flags &amp; 8) != 0, (flags &amp; 4) != 0,</span>
+                    (flags &amp; 2) != 0, (flags &amp; 1) != 0);
+<span class="pc bpc" id="L201" title="1 of 4 branches missed.">            if (spec.individual() &amp;&amp; !options.structure.heterogeneousSources()</span>
+<span class="pc bpc" id="L202" title="1 of 6 branches missed.">                    || (spec.linear() || spec.drift()) &amp;&amp; !options.structure.affineField()) continue;</span>
+<span class="fc" id="L203">            boolean[] fixed = ParticleDynamics.fixedParticles(fitting, spec, -1);</span>
+<span class="pc bpc" id="L204" title="1 of 6 branches missed.">            if (spec.fixed() &amp;&amp; (!any(fixed) || all(fixed))) continue;</span>
+<span class="fc" id="L205">            var candidates = new ArrayList&lt;int[]&gt;();</span>
+<span class="fc" id="L206">            candidates.add(all);</span>
+<span class="fc bfc" id="L207" title="All 2 branches covered.">            if (spec.individual()) {</span>
+<span class="pc bpc" id="L208" title="2 of 6 branches missed.">                if (options.maximumSparseSupports &gt; 0 &amp;&amp; (spec.linear() || spec.drift())) candidates.add(new int[0]);</span>
+<span class="fc" id="L209">                candidates.addAll(supports.values);</span>
+            }
+<span class="fc bfc" id="L211" title="All 2 branches covered.">            for (int[] source : candidates) {</span>
+<span class="pc bpc" id="L212" title="1 of 2 branches missed.">                if (result.size() == options.structure.maximumCandidates()) { state.candidateLimit = true; return false; }</span>
+<span class="fc" id="L213">                int[] columns = ParticleWeakRows.columns(spec, source, all.length, dimension);</span>
+<span class="pc bpc" id="L214" title="1 of 2 branches missed.">                if (columns.length != 0) result.add(new ParticleWeakRows.Definition(spec, columns, source, fixed));</span>
+<span class="fc" id="L215">            }</span>
+        }
+<span class="fc" id="L217">        return true;</span>
+    }
+
+<span class="fc" id="L220">    private record Supports(List&lt;int[]&gt; values, boolean exhausted) {}</span>
+
+    private static Supports sparseSupports(int n, int maximumActive, int maximumSupports) {
+<span class="fc" id="L223">        var result = new ArrayList&lt;int[]&gt;();</span>
+<span class="fc bfc" id="L224" title="All 2 branches covered.">        if (maximumSupports == 0) return new Supports(result, false);</span>
+<span class="fc bfc" id="L225" title="All 2 branches covered.">        for (int size = 1; size &lt;= Math.min(n - 1, maximumActive); size++) {</span>
+<span class="fc" id="L226">            int[] indices = IntStream.range(0, size).toArray();</span>
+            while (true) {
+<span class="fc bfc" id="L228" title="All 2 branches covered.">                if (result.size() == maximumSupports) return new Supports(result, true);</span>
+<span class="fc" id="L229">                result.add(indices.clone());</span>
+<span class="fc" id="L230">                int i = size - 1;</span>
+<span class="fc bfc" id="L231" title="All 4 branches covered.">                while (i &gt;= 0 &amp;&amp; indices[i] == n - size + i) i--;</span>
+<span class="fc bfc" id="L232" title="All 2 branches covered.">                if (i &lt; 0) break;</span>
+<span class="fc" id="L233">                indices[i]++;</span>
+<span class="pc bpc" id="L234" title="1 of 2 branches missed.">                for (int j = i + 1; j &lt; size; j++) indices[j] = indices[j - 1] + 1;</span>
+<span class="fc" id="L235">            }</span>
+        }
+<span class="fc" id="L237">        return new Supports(result, false);</span>
+    }
+
+    private static double balanceError(List&lt;ParticleDynamics.Trajectory&gt; selection, ParticleWeakRows.Definition definition,
+                                       double[] coefficients, Options options) {
+<span class="fc" id="L242">        var problem = ParticleWeakRows.selectionRows(selection, definition, options);</span>
+<span class="fc" id="L243">        double residualNorm = 0, targetNorm = 0;</span>
+<span class="fc bfc" id="L244" title="All 2 branches covered.">        for (var row : problem.rows()) {</span>
+<span class="fc" id="L245">            double value = -row.target();</span>
+<span class="fc" id="L246">            double[] features = row.features();</span>
+<span class="fc bfc" id="L247" title="All 2 branches covered.">            for (int c = 0; c &lt; coefficients.length; c++) value += coefficients[c] * features[c];</span>
+<span class="fc" id="L248">            residualNorm = Math.hypot(residualNorm, value);</span>
+<span class="fc" id="L249">            targetNorm = Math.hypot(targetNorm, row.target());</span>
+<span class="fc" id="L250">        }</span>
+<span class="fc" id="L251">        double relative = residualNorm / Math.max(1e-12, targetNorm);</span>
+<span class="fc" id="L252">        return relative * relative + fixedStationarityError(selection, definition.fixed(), options.positionStandardDeviation);</span>
+    }
+
+    private static double fixedStationarityError(List&lt;ParticleDynamics.Trajectory&gt; selection, boolean[] fixed, double sigma) {
+<span class="fc bfc" id="L256" title="All 2 branches covered.">        if (!any(fixed)) return 0;</span>
+<span class="fc" id="L257">        double error = 0;</span>
+<span class="fc bfc" id="L258" title="All 2 branches covered.">        for (var trajectory : selection) error += fixedStationarityError(trajectory.positions(), fixed, sigma) / selection.size();</span>
+<span class="fc" id="L259">        return error;</span>
+    }
+
+    private static double fixedStationarityError(double[][][] positions, boolean[] fixed, double sigma) {
+<span class="fc" id="L263">        double scale = magnitude(positions), norm = 0;</span>
+        // Two independent position observations have difference variance 2*sigma^2. The three-sigma
+        // allowance is a soft scoring heuristic, not a simultaneous stationarity confidence test.
+<span class="fc" id="L266">        double allowance = 3 * Math.sqrt(2) * (sigma / scale);</span>
+<span class="fc bfc" id="L267" title="All 2 branches covered.">        for (int k = 1; k &lt; positions.length; k++) {</span>
+<span class="fc" id="L268">            checkCancelled();</span>
+<span class="fc bfc" id="L269" title="All 6 branches covered.">            for (int p = 0; p &lt; fixed.length; p++) if (fixed[p]) for (int a = 0; a &lt; positions[k][p].length; a++) {</span>
+<span class="fc" id="L270">                double observed = positions[k][p][a] / scale, initial = positions[0][p][a] / scale;</span>
+<span class="fc" id="L271">                double rounding = 8 * Math.ulp(Math.max(Math.abs(observed), Math.abs(initial)));</span>
+<span class="fc" id="L272">                norm = Math.hypot(norm, Math.max(0, Math.abs(observed - initial) - allowance - rounding));</span>
+            }
+        }
+        // Keep the denominator independent of how many particles the candidate declares fixed.
+<span class="fc" id="L276">        long count = (long) (positions.length - 1) * fixed.length * positions[0][0].length;</span>
+<span class="fc" id="L277">        double rms = norm / Math.sqrt(count);</span>
+<span class="fc" id="L278">        return rms * rms;</span>
+    }
+
+    private static double rolloutError(ParticleDynamics.Law law, List&lt;ParticleDynamics.Trajectory&gt; trajectories, RolloutBudget budget) {
+<span class="fc" id="L282">        double error = 0;</span>
+        try {
+<span class="fc bfc" id="L284" title="All 2 branches covered.">            for (var trajectory : trajectories) {</span>
+<span class="fc" id="L285">                double[] times = trajectory.times();</span>
+<span class="fc" id="L286">                double[][][] positions = trajectory.positions(), velocities = trajectory.velocities();</span>
+<span class="fc" id="L287">                double scale = magnitude(positions), velocityScale = magnitude(velocities), norm = 0;</span>
+<span class="fc" id="L288">                long count = 0;</span>
+<span class="fc" id="L289">                var predicted = new ParticleDynamics.State(positions[0], velocities[0], trajectory.masses());</span>
+<span class="fc bfc" id="L290" title="All 2 branches covered.">                for (int k = 1; k &lt; times.length; k++) {</span>
+<span class="fc" id="L291">                    checkCancelled();</span>
+<span class="fc" id="L292">                    double duration = times[k] - times[k - 1];</span>
+<span class="fc" id="L293">                    double steps = Math.max(1, Math.ceil(duration / budget.options.maximumStep));</span>
+<span class="pc bpc" id="L294" title="1 of 4 branches missed.">                    if (steps &gt; 100_000 || steps &gt; budget.options.maximumSteps - budget.steps) throw new RolloutLimit();</span>
+<span class="fc" id="L295">                    budget.steps += (long) steps;</span>
+<span class="fc" id="L296">                    predicted = law.simulate(predicted, duration, budget.options.maximumStep);</span>
+<span class="fc" id="L297">                    double[][] x = predicted.positions(), v = predicted.velocities();</span>
+<span class="fc bfc" id="L298" title="All 4 branches covered.">                    for (int p = 0; p &lt; x.length; p++) for (int a = 0; a &lt; x[p].length; a++) {</span>
+<span class="fc" id="L299">                        norm = Math.hypot(norm, x[p][a] / scale - positions[k][p][a] / scale);</span>
+<span class="fc" id="L300">                        count++;</span>
+<span class="pc bpc" id="L301" title="1 of 2 branches missed.">                        if (budget.options.includeVelocity) {</span>
+<span class="nc" id="L302">                            norm = Math.hypot(norm, v[p][a] / velocityScale - velocities[k][p][a] / velocityScale);</span>
+<span class="nc" id="L303">                            count++;</span>
+                        }
+                    }
+                }
+<span class="fc" id="L307">                error += (norm / Math.sqrt(count)) * (norm / Math.sqrt(count)) / trajectories.size();</span>
+<span class="fc" id="L308">            }</span>
+<span class="nc" id="L309">        } catch (ArithmeticException | IllegalArgumentException incompatible) {</span>
+<span class="nc" id="L310">            return Double.POSITIVE_INFINITY;</span>
+<span class="fc" id="L311">        }</span>
+<span class="pc bpc" id="L312" title="1 of 2 branches missed.">        return Double.isFinite(error) ? error : Double.POSITIVE_INFINITY;</span>
+    }
+
+    private static void validate(List&lt;ParticleDynamics.Trajectory&gt; fitting, List&lt;ParticleDynamics.Trajectory&gt; selection, Options options) {
+<span class="fc" id="L316">        Objects.requireNonNull(options);</span>
+<span class="pc bpc" id="L317" title="4 of 8 branches missed.">        if (fitting.isEmpty() || fitting.size() &gt; 32 || selection.isEmpty() || selection.size() &gt; 32)</span>
+<span class="nc" id="L318">            throw new IllegalArgumentException(&quot;one to 32 fitting and separate selection trajectories required&quot;);</span>
+<span class="fc" id="L319">        int n = fitting.get(0).masses().length, d = fitting.get(0).positions()[0][0].length;</span>
+<span class="fc" id="L320">        var combined = new ArrayList&lt;&gt;(fitting);</span>
+<span class="fc" id="L321">        combined.addAll(selection);</span>
+<span class="pc bpc" id="L322" title="2 of 6 branches missed.">        for (var trajectory : combined) if (trajectory.masses().length != n || trajectory.positions()[0][0].length != d</span>
+<span class="pc bpc" id="L323" title="1 of 2 branches missed.">                || trajectory.times().length &lt;= options.structure.windowIntervals())</span>
+<span class="nc" id="L324">            throw new IllegalArgumentException(&quot;matching particles, dimensions and complete windows required&quot;);</span>
+<span class="fc" id="L325">    }</span>
+
+    private static final class SearchState {
+        private final Options options;
+        private final RolloutBudget rollout;
+<span class="fc" id="L330">        private final List&lt;Candidate&gt; candidates = new ArrayList&lt;&gt;();</span>
+        private int examined;
+        private int unidentifiable;
+        private int failures;
+        private boolean candidateLimit;
+        private boolean supportLimit;
+        private boolean rowLimit;
+        private long refinementSteps;
+        private int refinementFailures;
+
+<span class="fc" id="L340">        SearchState(Options options) { this.options = options; rollout = new RolloutBudget(options.rollout); }</span>
+
+        Result result() {
+<span class="fc" id="L343">            double best = candidates.stream().mapToDouble(Candidate::selectionError).filter(Double::isFinite).min().orElse(Double.NaN);</span>
+<span class="pc bpc" id="L344" title="1 of 2 branches missed.">            Optional&lt;Candidate&gt; selected = rollout.exhausted ? Optional.empty() : candidates.stream()</span>
+<span class="pc bpc" id="L345" title="1 of 4 branches missed.">                    .filter(c -&gt; Double.isFinite(c.selectionError) &amp;&amp; c.selectionError &lt;= best * (1 + options.structure.relativeTolerance()) + 1e-24)</span>
+<span class="fc" id="L346">                    .min(Comparator.comparingInt(Candidate::fittedParameters).thenComparingDouble(Candidate::selectionError));</span>
+<span class="pc bpc" id="L347" title="2 of 8 branches missed.">            boolean exhausted = candidateLimit || supportLimit || rowLimit || rollout.exhausted;</span>
+<span class="pc bpc" id="L348" title="1 of 4 branches missed.">            Status status = exhausted ? Status.RESOURCE_LIMIT : selected.isPresent() ? Status.COMPLETE : Status.NO_IDENTIFIABLE_CANDIDATE;</span>
+<span class="fc" id="L349">            return new Result(selected, candidates, status, new Diagnostics(examined, unidentifiable, failures, candidateLimit, supportLimit,</span>
+                    rowLimit, rollout.exhausted, rollout.steps, refinementSteps, refinementFailures), options);
+        }
+    }
+
+    private static final class RolloutBudget {
+        private final RolloutOptions options;
+        private long steps;
+        private boolean exhausted;
+<span class="fc" id="L358">        RolloutBudget(RolloutOptions options) { this.options = Objects.requireNonNull(options); }</span>
+    }
+    private static final class RolloutLimit extends RuntimeException { private static final long serialVersionUID = 1L; }
+<span class="fc bfc" id="L361" title="All 4 branches covered.">    private static boolean any(boolean[] values) { for (boolean value : values) if (value) return true; return false; }</span>
+<span class="fc bfc" id="L362" title="All 4 branches covered.">    private static boolean all(boolean[] values) { for (boolean value : values) if (!value) return false; return true; }</span>
+    private static double magnitude(double[][][] values) {
+<span class="fc" id="L364">        double maximum = 1;</span>
+<span class="fc bfc" id="L365" title="All 6 branches covered.">        for (var frame : values) for (var particle : frame) for (double value : particle) maximum = Math.max(maximum, Math.abs(value));</span>
+<span class="fc" id="L366">        return maximum;</span>
+    }
+    private static void checkCancelled() {
+<span class="pc bpc" id="L369" title="1 of 2 branches missed.">        if (Thread.currentThread().isInterrupted()) throw new CancellationException(&quot;noise-aware particle search interrupted&quot;);</span>
+<span class="fc" id="L370">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

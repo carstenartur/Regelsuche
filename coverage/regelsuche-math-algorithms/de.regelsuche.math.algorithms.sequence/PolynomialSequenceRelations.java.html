@@ -152,7 +152,7 @@ public final class PolynomialSequenceRelations {
         }
 <span class="fc" id="L153">    }</span>
 
-    private static int reduce(long[] vector, long[][] pivots, int rows, int prime, GeneratorBudget budget) {
+    static int reduce(long[] vector, long[][] pivots, int rows, int prime, GeneratorBudget budget) {
 <span class="fc bfc" id="L156" title="All 2 branches covered.">        for (int row = 0; row &lt; rows; row++) {</span>
 <span class="fc" id="L157">            budget.spend(1);</span>
 <span class="fc bfc" id="L158" title="All 2 branches covered.">            if (vector[row] == 0) continue;</span>
@@ -209,7 +209,7 @@ public final class PolynomialSequenceRelations {
 <span class="fc" id="L209">        }</span>
 <span class="fc" id="L210">        var relation = new Relation(terms, coefficients);</span>
 <span class="fc" id="L211">        int order = relation.order();</span>
-<span class="pc bpc" id="L212" title="1 of 2 branches missed.">        if (order == 0) return;</span>
+<span class="fc bfc" id="L212" title="All 2 branches covered.">        if (order == 0) return;</span>
 <span class="fc bfc" id="L213" title="All 2 branches covered.">        for (int i = order; i &lt; training.size(); i++) {</span>
 <span class="fc" id="L214">            var predicted = relation.predict((long) first + i, training.subList(i - order, i), budget);</span>
 <span class="pc bpc" id="L215" title="1 of 4 branches missed.">            if (predicted.isEmpty() || !predicted.orElseThrow().equals(training.get(i))) return;</span>
@@ -220,7 +220,7 @@ public final class PolynomialSequenceRelations {
 <span class="fc" id="L220">    }</span>
 
     /** Unique rational reconstruction in the box |numerator|, denominator &lt;= 256; p &gt; 2*256^2. */
-    private static long[] reconstruct(long value, int prime, GeneratorBudget budget) {
+    static long[] reconstruct(long value, int prime, GeneratorBudget budget) {
 <span class="fc" id="L224">        long previous = prime;</span>
 <span class="fc" id="L225">        long remainder = value;</span>
 <span class="fc" id="L226">        long oldDenominator = 0;</span>

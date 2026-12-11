@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>BinaryFieldBackend.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-optimization-sdk</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.sdk.optimization</a> &gt; <span class="el_source">BinaryFieldBackend.java</span></div><h1>BinaryFieldBackend.java</h1><pre class="source lang-java linenums">package de.regelsuche.sdk.optimization;
+
+import de.regelsuche.ast.Expr;
+import de.regelsuche.ast.FunctionExpr;
+import de.regelsuche.search.program.ComputationBackend;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/** Fixed public loops and computed masks; no operand selects a table address. */
+final class BinaryFieldBackend {
+    private BinaryFieldBackend() { }
+
+    static ComputationBackend.Operation operation(Expr expression) {
+<span class="fc" id="L15">        var decoded = BinaryFieldExpressions.decode(expression);</span>
+<span class="fc" id="L16">        var arguments = new ArrayList&lt;&gt;(Collections.nCopies(decoded.values().size() + 3, NumericKind.INT.type()));</span>
+<span class="fc bfc" id="L17" title="All 4 branches covered.">        switch (decoded.operation()) {</span>
+<span class="fc" id="L18">            case FIELD_LINEAR_MAP -&gt; arguments.set(1, NumericKind.LONG.type());</span>
+<span class="fc" id="L19">            case FIELD_LANE -&gt; arguments.set(0, NumericKind.LONG.type());</span>
+            case FIELD_PACKED_MULTIPLY -&gt; {
+<span class="fc" id="L21">                arguments.set(1, NumericKind.LONG.type()); arguments.set(3, NumericKind.LONG.type());</span>
+<span class="fc" id="L22">            }</span>
+            default -&gt; { }
+        }
+<span class="fc" id="L25">        int degree = decoded.field().degree();</span>
+<span class="pc bpc" id="L26" title="1 of 9 branches missed.">        long cost = switch (decoded.operation()) {</span>
+<span class="fc" id="L27">            case FIELD_NORMALIZE -&gt; 1;</span>
+<span class="fc" id="L28">            case FIELD_MULTIPLY, FIELD_SQUARE -&gt; multiplyWork(degree);</span>
+<span class="fc" id="L29">            case FIELD_LINEAR_MAP -&gt; squareWork(degree);</span>
+<span class="fc" id="L30">            case FIELD_POWER -&gt; powerWork(degree, decoded.integer(1));</span>
+<span class="fc" id="L31">            case FIELD_INVERSE_OR_ZERO -&gt; powerWork(degree, (1 &lt;&lt; degree) - 2);</span>
+<span class="fc" id="L32">            case FIELD_PACK -&gt; 3L * decoded.values().size();</span>
+<span class="fc" id="L33">            case FIELD_PACKED_MULTIPLY -&gt; 11L * degree + 3;</span>
+<span class="fc" id="L34">            case FIELD_LANE -&gt; 2;</span>
+<span class="nc" id="L35">            default -&gt; throw new IllegalArgumentException(&quot;BINARY_FIELD_OPERATION&quot;);</span>
+        };
+<span class="fc" id="L37">        return new ComputationBackend.Operation(((FunctionExpr) expression).name(), arguments,</span>
+<span class="fc" id="L38">            BinaryFieldExpressions.resultKind(decoded.operation()).type(), cost, 1);</span>
+    }
+
+    // Relative operations in this backend, never a measured machine-speed claim.
+<span class="fc" id="L42">    static long multiplyWork(int degree) { return 8L * degree + 4; }</span>
+<span class="fc" id="L43">    static long squareWork(int degree) { return 4L * degree; }</span>
+    private static long powerWork(int degree, int exponent) {
+<span class="fc" id="L45">        int bits = Integer.SIZE - Integer.numberOfLeadingZeros(exponent);</span>
+<span class="fc" id="L46">        return (bits + Integer.bitCount(exponent)) * multiplyWork(degree) + bits + 1;</span>
+    }
+
+    static Object apply(NumericOperation operation, List&lt;Object&gt; arguments) {
+<span class="fc" id="L50">        int count = arguments.size() - 3;</span>
+<span class="pc bpc" id="L51" title="3 of 6 branches missed.">        if (count &lt; 1 || count &gt; 8 || ((Integer) arguments.get(count + 2)) != 0)</span>
+<span class="nc" id="L52">            throw new IllegalArgumentException(&quot;BINARY_FIELD_RUNTIME_LAYOUT&quot;);</span>
+<span class="fc" id="L53">        var field = new BinaryFieldExpressions.Field((Integer) arguments.get(count),</span>
+<span class="fc" id="L54">            (Integer) arguments.get(count + 1), BinaryFieldExpressions.Representation.POLYNOMIAL_LOW_BITS_INT);</span>
+<span class="pc bpc" id="L55" title="1 of 10 branches missed.">        return switch (operation) {</span>
+<span class="fc" id="L56">            case FIELD_NORMALIZE -&gt; (Integer) arguments.getFirst() &amp; field.mask();</span>
+<span class="fc" id="L57">            case FIELD_MULTIPLY -&gt; multiply(field, (Integer) arguments.getFirst(), (Integer) arguments.get(1));</span>
+<span class="fc" id="L58">            case FIELD_SQUARE -&gt; multiply(field, (Integer) arguments.getFirst(), (Integer) arguments.getFirst());</span>
+<span class="fc" id="L59">            case FIELD_POWER -&gt; power(field, (Integer) arguments.getFirst(), (Integer) arguments.get(1));</span>
+<span class="fc" id="L60">            case FIELD_INVERSE_OR_ZERO -&gt; power(field, (Integer) arguments.getFirst(), (1 &lt;&lt; field.degree()) - 2);</span>
+<span class="fc" id="L61">            case FIELD_LINEAR_MAP -&gt; linear(field, (Integer) arguments.getFirst(), (Long) arguments.get(1));</span>
+<span class="fc" id="L62">            case FIELD_PACK -&gt; pack(field, arguments, count);</span>
+<span class="fc" id="L63">            case FIELD_PACKED_MULTIPLY -&gt; packed(field, (Integer) arguments.getFirst(),</span>
+<span class="fc" id="L64">                (Long) arguments.get(1), (Long) arguments.get(3));</span>
+<span class="fc" id="L65">            case FIELD_LANE -&gt; (int) (((Long) arguments.getFirst() &gt;&gt;&gt; (8 * (Integer) arguments.get(1))) &amp; field.mask());</span>
+<span class="nc" id="L66">            default -&gt; throw new IllegalArgumentException(&quot;BINARY_FIELD_OPERATION&quot;);</span>
+        };
+    }
+
+    private static int multiply(BinaryFieldExpressions.Field field, int left, int right) {
+<span class="fc" id="L71">        int x = left &amp; field.mask(), y = right &amp; field.mask(), result = 0;</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">        for (int bit = 0; bit &lt; field.degree(); bit++) {</span>
+<span class="fc" id="L73">            result ^= x &amp; -(y &amp; 1); y &gt;&gt;&gt;= 1;</span>
+<span class="fc" id="L74">            x = ((x &lt;&lt; 1) ^ (field.polynomial() &amp; -(x &gt;&gt;&gt; (field.degree() - 1)))) &amp; field.mask();</span>
+        }
+<span class="fc" id="L76">        return result;</span>
+    }
+
+    private static int power(BinaryFieldExpressions.Field field, int value, int exponent) {
+<span class="pc bpc" id="L80" title="2 of 4 branches missed.">        if (exponent &lt; 0 || exponent &gt; 4095) throw new IllegalArgumentException(&quot;BINARY_FIELD_EXPONENT_RANGE&quot;);</span>
+<span class="fc" id="L81">        int result = 1, base = value &amp; field.mask();</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">        for (int remaining = exponent; remaining != 0; remaining &gt;&gt;&gt;= 1) {</span>
+<span class="fc bfc" id="L83" title="All 2 branches covered.">            if ((remaining &amp; 1) != 0) result = multiply(field, result, base);</span>
+<span class="fc" id="L84">            base = multiply(field, base, base);</span>
+        }
+<span class="fc" id="L86">        return result;</span>
+    }
+
+    private static int linear(BinaryFieldExpressions.Field field, int value, long columns) {
+<span class="fc" id="L90">        int result = 0;</span>
+<span class="fc bfc" id="L91" title="All 2 branches covered.">        for (int bit = 0; bit &lt; field.degree(); bit++)</span>
+<span class="fc" id="L92">            result ^= (int) ((columns &gt;&gt;&gt; (8 * bit)) &amp; 255) &amp; -((value &gt;&gt;&gt; bit) &amp; 1);</span>
+<span class="fc" id="L93">        return result;</span>
+    }
+
+    private static long pack(BinaryFieldExpressions.Field field, List&lt;Object&gt; arguments, int count) {
+<span class="fc" id="L97">        long result = 0;</span>
+<span class="fc bfc" id="L98" title="All 2 branches covered.">        for (int lane = 0; lane &lt; count; lane++) result |= (long) ((Integer) arguments.get(lane) &amp; field.mask()) &lt;&lt; (8 * lane);</span>
+<span class="fc" id="L99">        return result;</span>
+    }
+
+    private static long packed(BinaryFieldExpressions.Field field, int scalar, long values, long selector) {
+<span class="fc" id="L103">        long result = 0; int multiple = scalar &amp; field.mask();</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">        for (int bit = 0; bit &lt; field.degree(); bit++) {</span>
+<span class="fc" id="L105">            result ^= ((values &gt;&gt;&gt; bit) &amp; selector) * multiple;</span>
+<span class="fc" id="L106">            multiple = ((multiple &lt;&lt; 1) ^ (field.polynomial() &amp; -(multiple &gt;&gt;&gt; (field.degree() - 1)))) &amp; field.mask();</span>
+        }
+<span class="fc" id="L108">        return result;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

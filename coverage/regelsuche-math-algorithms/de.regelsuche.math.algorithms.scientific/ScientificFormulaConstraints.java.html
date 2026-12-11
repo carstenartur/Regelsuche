@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ScientificFormulaConstraints.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ScientificFormulaConstraints.java</span></div><h1>ScientificFormulaConstraints.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.math.algorithms.positivity.BernsteinPositivity;
+import de.regelsuche.math.algorithms.positivity.SparsePolynomial;
+import de.regelsuche.scalar.ExactRational;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+
+/**
+ * Exact real-domain obligations for rational scientific expressions on an explicit closed box.
+ * Binary64 literals are interpreted as their exact rational values. Certificates do not assert
+ * absence of floating-point overflow, correct rounding, or that a fitted expression is a true law.
+ */
+public final class ScientificFormulaConstraints {
+    private ScientificFormulaConstraints() {}
+
+<span class="fc" id="L21">    public enum Status { CERTIFIED, VIOLATED, INCONCLUSIVE, UNSUPPORTED, UNAVAILABLE }</span>
+
+    /** Properties supplied by the caller, never inferred as hard constraints from observed targets. */
+    public record Requirements(boolean nonnegative, List&lt;Integer&gt; nondecreasingAxes) {
+<span class="fc" id="L25">        public Requirements {</span>
+<span class="fc" id="L26">            nondecreasingAxes = List.copyOf(nondecreasingAxes);</span>
+<span class="pc bpc" id="L27" title="3 of 6 branches missed.">            if (nondecreasingAxes.stream().anyMatch(axis -&gt; axis &lt; 0 || axis &gt; 1)</span>
+<span class="pc bpc" id="L28" title="1 of 2 branches missed.">                    || nondecreasingAxes.stream().distinct().count() != nondecreasingAxes.size()) {</span>
+<span class="nc" id="L29">                throw new IllegalArgumentException(&quot;invalid or duplicate monotonicity axis&quot;);</span>
+            }
+<span class="fc" id="L31">        }</span>
+<span class="fc" id="L32">        public static Requirements domainOnly() { return new Requirements(false, List.of()); }</span>
+    }
+
+    public record Obligation(String property, SparsePolynomial polynomial, boolean strict, int sign,
+                             Optional&lt;BernsteinPositivity.Certificate&gt; certificate) {
+<span class="fc" id="L37">        public Obligation {</span>
+<span class="fc" id="L38">            Objects.requireNonNull(property);</span>
+<span class="fc" id="L39">            Objects.requireNonNull(polynomial);</span>
+<span class="fc" id="L40">            Objects.requireNonNull(certificate);</span>
+<span class="pc bpc" id="L41" title="3 of 4 branches missed.">            if (sign != 1 &amp;&amp; sign != -1) throw new IllegalArgumentException(&quot;sign must be one or minus one&quot;);</span>
+<span class="fc" id="L42">        }</span>
+    }
+
+    public record Result(Status status, String reason, List&lt;Obligation&gt; obligations,
+                         Optional&lt;List&lt;ExactRational&gt;&gt; counterexample, long work) {
+<span class="fc" id="L47">        public Result {</span>
+<span class="fc" id="L48">            Objects.requireNonNull(status);</span>
+<span class="fc" id="L49">            Objects.requireNonNull(reason);</span>
+<span class="fc" id="L50">            obligations = List.copyOf(obligations);</span>
+<span class="fc" id="L51">            counterexample = counterexample.map(List::copyOf);</span>
+<span class="pc bpc" id="L52" title="1 of 2 branches missed.">            if (work &lt; 0) throw new IllegalArgumentException(&quot;negative work&quot;);</span>
+<span class="fc" id="L53">        }</span>
+    }
+
+<span class="fc" id="L56">    public record Verification(boolean valid, String reason, long work) {}</span>
+<span class="fc" id="L57">    private record Required(String property, SparsePolynomial polynomial, boolean nonzero) {}</span>
+
+    public static Result check(ScientificFormula formula, List&lt;BernsteinPositivity.Interval&gt; box,
+            Requirements requirements, int maximumDepth, IterationLimits limits) {
+<span class="fc" id="L61">        Objects.requireNonNull(formula);</span>
+<span class="fc" id="L62">        Objects.requireNonNull(requirements);</span>
+<span class="fc" id="L63">        box = List.copyOf(box);</span>
+<span class="pc bpc" id="L64" title="2 of 4 branches missed.">        if (maximumDepth &lt; 0 || maximumDepth &gt; 16) throw new IllegalArgumentException(&quot;subdivision depth outside 0..16&quot;);</span>
+<span class="fc" id="L65">        var work = new CertificateWork(limits, () -&gt; false);</span>
+        try {
+<span class="fc" id="L67">            var converter = new RationalFormulaPolynomial(box.size(), work);</span>
+<span class="fc" id="L68">            var required = requirements(formula, requirements, converter, box.size());</span>
+<span class="fc" id="L69">            var obligations = new ArrayList&lt;Obligation&gt;();</span>
+<span class="fc" id="L70">            long retained = converter.retainedCells();</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">            for (var item : required) {</span>
+<span class="fc" id="L72">                var witness = counterexample(item, box, work);</span>
+<span class="fc bfc" id="L73" title="All 2 branches covered.">                if (witness.isPresent()) return new Result(Status.VIOLATED, item.property(), List.of(), witness, work.used());</span>
+<span class="fc" id="L74">                var proof = prove(item.polynomial(), box, maximumDepth, retained, work);</span>
+<span class="fc" id="L75">                int sign = 1;</span>
+<span class="pc bpc" id="L76" title="2 of 6 branches missed.">                if (item.nonzero() &amp;&amp; (proof.isEmpty() || proof.get().claim() != BernsteinPositivity.Claim.STRICTLY_POSITIVE)) {</span>
+<span class="nc" id="L77">                    sign = -1;</span>
+<span class="nc" id="L78">                    var negative = converter.negate(item.polynomial());</span>
+<span class="nc" id="L79">                    proof = prove(negative, box, maximumDepth, retained + negative.terms().size() + 1L, work);</span>
+                }
+<span class="pc bpc" id="L81" title="2 of 6 branches missed.">                if (proof.isEmpty() || item.nonzero() &amp;&amp; proof.get().claim() != BernsteinPositivity.Claim.STRICTLY_POSITIVE) {</span>
+<span class="nc" id="L82">                    return new Result(Status.INCONCLUSIVE, item.property(), List.of(), Optional.empty(), work.used());</span>
+                }
+<span class="fc" id="L84">                work.cells(obligations.size() + 1L);</span>
+<span class="fc" id="L85">                retained += certificateCells(proof.orElseThrow(), work);</span>
+<span class="fc" id="L86">                work.cells(retained);</span>
+<span class="fc" id="L87">                obligations.add(new Obligation(item.property(), item.polynomial(), item.nonzero(), sign, proof));</span>
+<span class="fc" id="L88">            }</span>
+<span class="fc" id="L89">            return new Result(Status.CERTIFIED, &quot;EXACT_REAL_CONSTRAINTS&quot;, obligations, Optional.empty(), work.used());</span>
+<span class="fc" id="L90">        } catch (RationalFormulaPolynomial.Unsupported unsupported) {</span>
+<span class="fc" id="L91">            return new Result(Status.UNSUPPORTED, unsupported.getMessage(), List.of(), Optional.empty(), work.used());</span>
+<span class="fc" id="L92">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L93">            return new Result(Status.UNAVAILABLE, stop.getMessage(), List.of(), Optional.empty(), work.used());</span>
+        }
+    }
+
+    /** Rebuilds obligations from the independent source and checks all submitted Bernstein witnesses. */
+    public static Verification verify(ScientificFormula formula, List&lt;BernsteinPositivity.Interval&gt; box,
+            Requirements requirements, Result result, IterationLimits limits) {
+<span class="fc" id="L100">        Objects.requireNonNull(result);</span>
+<span class="fc" id="L101">        var work = new CertificateWork(limits, () -&gt; false);</span>
+        try {
+<span class="pc bpc" id="L103" title="2 of 4 branches missed.">            if (result.status() != Status.CERTIFIED || result.counterexample().isPresent()) {</span>
+<span class="nc" id="L104">                return new Verification(false, &quot;NO_COMPLETE_CERTIFICATE&quot;, work.used());</span>
+            }
+<span class="fc" id="L106">            var converter = new RationalFormulaPolynomial(box.size(), work);</span>
+<span class="fc" id="L107">            var expected = requirements(formula, requirements, converter, box.size());</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">            if (expected.size() != result.obligations().size()) return new Verification(false, &quot;OBLIGATION_COUNT&quot;, work.used());</span>
+<span class="fc" id="L109">            long retained = converter.retainedCells();</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">            for (var submitted : result.obligations()) {</span>
+<span class="fc" id="L111">                retained += submitted.certificate().map(certificate -&gt; certificateCells(certificate, work)).orElse(0L);</span>
+<span class="fc" id="L112">                work.cells(retained);</span>
+<span class="fc" id="L113">            }</span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">            for (int i = 0; i &lt; expected.size(); i++) {</span>
+<span class="fc" id="L115">                var item = expected.get(i);</span>
+<span class="fc" id="L116">                var submitted = result.obligations().get(i);</span>
+<span class="pc bpc" id="L117" title="1 of 4 branches missed.">                if (!item.property().equals(submitted.property()) || !item.polynomial().equals(submitted.polynomial())</span>
+<span class="pc bpc" id="L118" title="2 of 6 branches missed.">                        || item.nonzero() != submitted.strict() || !item.nonzero() &amp;&amp; submitted.sign() != 1</span>
+<span class="pc bpc" id="L119" title="1 of 2 branches missed.">                        || submitted.certificate().isEmpty()) {</span>
+<span class="fc" id="L120">                    return new Verification(false, &quot;OBLIGATION_MISMATCH&quot;, work.used());</span>
+                }
+<span class="pc bpc" id="L122" title="1 of 2 branches missed.">                var polynomial = submitted.sign() == 1 ? item.polynomial() : converter.negate(item.polynomial());</span>
+<span class="fc" id="L123">                var proof = submitted.certificate().orElseThrow();</span>
+<span class="pc bpc" id="L124" title="1 of 4 branches missed.">                if (item.nonzero() &amp;&amp; proof.claim() != BernsteinPositivity.Claim.STRICTLY_POSITIVE) {</span>
+<span class="nc" id="L125">                    return new Verification(false, &quot;NONSTRICT_DENOMINATOR&quot;, work.used());</span>
+                }
+<span class="fc" id="L127">                var checked = BernsteinPositivity.verify(new BernsteinPositivity.Request(polynomial, box), proof,</span>
+<span class="fc" id="L128">                        work.remainingLimits(retained), () -&gt; false);</span>
+<span class="fc" id="L129">                work.chargeCompleted(checked.work());</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">                if (!checked.valid()) return new Verification(false, checked.reason(), work.used());</span>
+            }
+<span class="fc" id="L132">            work.charge(0);</span>
+<span class="fc" id="L133">            return new Verification(true, &quot;VERIFIED&quot;, work.used());</span>
+<span class="nc" id="L134">        } catch (RationalFormulaPolynomial.Unsupported | CertificateWork.Stop stop) {</span>
+<span class="nc" id="L135">            return new Verification(false, stop.getMessage(), work.used());</span>
+        }
+    }
+
+    private static List&lt;Required&gt; requirements(ScientificFormula formula, Requirements requirements,
+            RationalFormulaPolynomial converter, int dimensions) {
+<span class="pc bpc" id="L141" title="2 of 4 branches missed.">        if (requirements.nondecreasingAxes().stream().anyMatch(axis -&gt; axis &gt;= dimensions)) {</span>
+<span class="nc" id="L142">            throw new IllegalArgumentException(&quot;monotonicity axis outside box&quot;);</span>
+        }
+<span class="fc" id="L144">        var conversion = converter.convert(formula);</span>
+<span class="fc" id="L145">        var result = new ArrayList&lt;Required&gt;();</span>
+<span class="fc bfc" id="L146" title="All 2 branches covered.">        for (int i = 0; i &lt; conversion.nonzero().size(); i++) {</span>
+<span class="fc" id="L147">            result.add(new Required(&quot;denominator:&quot; + i, conversion.nonzero().get(i), true));</span>
+        }
+<span class="fc" id="L149">        var p = conversion.value().numerator();</span>
+<span class="fc" id="L150">        var q = conversion.value().denominator();</span>
+<span class="fc bfc" id="L151" title="All 2 branches covered.">        if (requirements.nonnegative()) result.add(new Required(&quot;nonnegative&quot;, converter.multiply(p, q), false));</span>
+<span class="fc bfc" id="L152" title="All 2 branches covered.">        for (int axis : requirements.nondecreasingAxes()) {</span>
+<span class="fc" id="L153">            var derivative = converter.add(converter.multiply(converter.derivative(p, axis), q),</span>
+<span class="fc" id="L154">                    converter.negate(converter.multiply(p, converter.derivative(q, axis))));</span>
+<span class="fc" id="L155">            result.add(new Required(&quot;nondecreasing:&quot; + axis, derivative, false));</span>
+<span class="fc" id="L156">        }</span>
+<span class="fc" id="L157">        return result;</span>
+    }
+
+    private static Optional&lt;BernsteinPositivity.Certificate&gt; prove(SparsePolynomial polynomial,
+            List&lt;BernsteinPositivity.Interval&gt; box, int depth, long retained, CertificateWork work) {
+<span class="fc" id="L162">        var request = new BernsteinPositivity.Request(polynomial, box);</span>
+<span class="fc" id="L163">        var result = BernsteinPositivity.prove(request, depth, work.remainingLimits(retained), () -&gt; false);</span>
+<span class="fc" id="L164">        work.chargeCompleted(result.work());</span>
+<span class="pc bpc" id="L165" title="1 of 2 branches missed.">        if (result.status() == BernsteinPositivity.Status.UNAVAILABLE) throw new CertificateWork.Stop(result.reason());</span>
+<span class="pc bpc" id="L166" title="1 of 2 branches missed.">        if (result.certificate().isEmpty()) return Optional.empty();</span>
+<span class="fc" id="L167">        var certificate = result.certificate().orElseThrow();</span>
+<span class="fc" id="L168">        var checked = BernsteinPositivity.verify(request, certificate,</span>
+<span class="fc" id="L169">                work.remainingLimits(retained + certificateCells(certificate, work)), () -&gt; false);</span>
+<span class="fc" id="L170">        work.chargeCompleted(checked.work());</span>
+<span class="pc bpc" id="L171" title="1 of 2 branches missed.">        if (!checked.valid()) throw new CertificateWork.Stop(&quot;OUTPUT_&quot; + checked.reason());</span>
+<span class="fc" id="L172">        return Optional.of(certificate);</span>
+    }
+
+    private static long certificateCells(BernsteinPositivity.Certificate certificate, CertificateWork work) {
+<span class="fc" id="L176">        long cells = 1L + certificate.source().polynomial().terms().size() + certificate.steps().size();</span>
+<span class="fc" id="L177">        work.cells(cells);</span>
+<span class="fc bfc" id="L178" title="All 2 branches covered.">        for (var step : certificate.steps()) {</span>
+<span class="fc" id="L179">            work.charge(1);</span>
+<span class="fc bfc" id="L180" title="All 2 branches covered.">            if (step instanceof BernsteinPositivity.Leaf leaf) cells += leaf.coefficients().size() + 2L * leaf.box().size();</span>
+<span class="fc" id="L181">            work.cells(cells);</span>
+<span class="fc" id="L182">        }</span>
+<span class="fc" id="L183">        return cells;</span>
+    }
+
+    private static Optional&lt;List&lt;ExactRational&gt;&gt; counterexample(Required required,
+            List&lt;BernsteinPositivity.Interval&gt; box, CertificateWork work) {
+<span class="fc bfc" id="L188" title="All 2 branches covered.">        int count = box.size() == 1 ? 3 : 9;</span>
+<span class="fc bfc" id="L189" title="All 2 branches covered.">        for (int i = 0; i &lt; count; i++) {</span>
+<span class="fc" id="L190">            var point = new ArrayList&lt;ExactRational&gt;();</span>
+<span class="fc" id="L191">            int digits = i;</span>
+<span class="fc bfc" id="L192" title="All 2 branches covered.">            for (var interval : box) {</span>
+<span class="fc" id="L193">                int digit = digits % 3;</span>
+<span class="fc" id="L194">                digits /= 3;</span>
+<span class="fc bfc" id="L195" title="All 4 branches covered.">                point.add(digit == 0 ? interval.lower() : digit == 2 ? interval.upper()</span>
+<span class="fc" id="L196">                        : work.div(work.add(interval.lower(), interval.upper()), ExactRational.integer(2)));</span>
+<span class="fc" id="L197">            }</span>
+<span class="fc" id="L198">            var value = ExactRational.ZERO;</span>
+<span class="fc bfc" id="L199" title="All 2 branches covered.">            for (var term : required.polynomial().terms().entrySet()) {</span>
+<span class="fc" id="L200">                var evaluated = term.getValue();</span>
+<span class="fc bfc" id="L201" title="All 2 branches covered.">                for (int n = 0; n &lt; term.getKey().x(); n++) evaluated = work.mul(evaluated, point.getFirst());</span>
+<span class="fc bfc" id="L202" title="All 2 branches covered.">                for (int n = 0; n &lt; term.getKey().y(); n++) evaluated = work.mul(evaluated, point.get(1));</span>
+<span class="fc" id="L203">                value = work.add(value, evaluated);</span>
+<span class="fc" id="L204">            }</span>
+<span class="fc bfc" id="L205" title="All 6 branches covered.">            if (required.nonzero() ? value.isZero() : value.signum() &lt; 0) return Optional.of(List.copyOf(point));</span>
+        }
+<span class="fc" id="L207">        return Optional.empty();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

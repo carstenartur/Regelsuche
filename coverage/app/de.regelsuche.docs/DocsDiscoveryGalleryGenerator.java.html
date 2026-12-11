@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-<span class="fc" id="L18">public final class DocsDiscoveryGalleryGenerator {</span>
+public final class DocsDiscoveryGalleryGenerator {
     public static final String GENERATED_BY = DiscoveryEvidenceSchemaV1.PRODUCER_ID;
 <span class="fc" id="L20">    private static final ObjectMapper JSON = new ObjectMapper()</span>
 <span class="fc" id="L21">            .findAndRegisterModules()</span>
@@ -23,75 +23,91 @@ import java.util.Map;
 <span class="fc" id="L23">    private static final List&lt;String&gt; PUBLIC_SCENARIO_IDS = List.of(&quot;complete-square-factorization&quot;, &quot;sophie-germain&quot;);</span>
 
 <span class="fc" id="L25">    private final DiscoveryBenchmarkScenarioLoader scenarioLoader = new DiscoveryBenchmarkScenarioLoader();</span>
-<span class="fc" id="L26">    private final DiscoveryBenchmarkExecutor executor = new DiscoveryBenchmarkExecutor();</span>
+    private final DiscoveryBenchmarkExecutor executor;
 <span class="fc" id="L27">    private final SearchSpaceGallerySvgWriter svgWriter = new SearchSpaceGallerySvgWriter();</span>
 <span class="fc" id="L28">    private final PublicBenchmarkEvidenceGate publicGate = new PublicBenchmarkEvidenceGate();</span>
 <span class="fc" id="L29">    private final DiscoveryEvidenceSchemaV1 evidenceSchema = new DiscoveryEvidenceSchemaV1();</span>
 
+    public DocsDiscoveryGalleryGenerator() {
+<span class="fc" id="L32">        this(new DiscoveryBenchmarkExecutor());</span>
+<span class="fc" id="L33">    }</span>
+
+<span class="fc" id="L35">    private DocsDiscoveryGalleryGenerator(DiscoveryBenchmarkExecutor executor) {</span>
+<span class="fc" id="L36">        this.executor = executor;</span>
+<span class="fc" id="L37">    }</span>
+
+    /** Reproduces the retained original gallery; ordinary generation uses exact-state search. */
+    public static DocsDiscoveryGalleryGenerator historicalReplay() {
+<span class="fc" id="L41">        return new DocsDiscoveryGalleryGenerator(DiscoveryBenchmarkExecutor.historicalReplay());</span>
+    }
+
     public static void main(String[] args) {
-<span class="nc bnc" id="L32" title="All 2 branches missed.">        Path repoRoot = args.length == 0 ? Path.of(&quot;.&quot;).toAbsolutePath().normalize() : Path.of(args[0]).toAbsolutePath().normalize();</span>
-<span class="nc" id="L33">        new DocsDiscoveryGalleryGenerator().generate(repoRoot);</span>
-<span class="nc" id="L34">    }</span>
+<span class="nc bnc" id="L45" title="All 4 branches missed.">        boolean historical = args.length &gt; 0 &amp;&amp; args[0].equals(&quot;--historical-application-history-v1&quot;);</span>
+<span class="nc bnc" id="L46" title="All 2 branches missed.">        int rootIndex = historical ? 1 : 0;</span>
+<span class="nc bnc" id="L47" title="All 2 branches missed.">        Path repoRoot = Path.of(args.length &gt; rootIndex ? args[rootIndex] : &quot;.&quot;)</span>
+<span class="nc" id="L48">            .toAbsolutePath().normalize();</span>
+<span class="nc bnc" id="L49" title="All 2 branches missed.">        (historical ? historicalReplay() : new DocsDiscoveryGalleryGenerator()).generate(repoRoot);</span>
+<span class="nc" id="L50">    }</span>
 
     public void generate(Path repoRoot) {
         try {
-<span class="fc" id="L38">            Path generatedRoot = repoRoot.resolve(&quot;docs/generated/discovery&quot;);</span>
-<span class="fc" id="L39">            deleteDirectory(generatedRoot);</span>
-<span class="fc" id="L40">            Files.createDirectories(generatedRoot);</span>
+<span class="fc" id="L54">            Path generatedRoot = repoRoot.resolve(&quot;docs/generated/discovery&quot;);</span>
+<span class="fc" id="L55">            deleteDirectory(generatedRoot);</span>
+<span class="fc" id="L56">            Files.createDirectories(generatedRoot);</span>
 
-<span class="fc" id="L42">            List&lt;PublicScenarioArtifact&gt; artifacts = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L43">            List&lt;PublicBenchmarkEvidenceGate.GateDecision&gt; gateDecisions = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L44" title="All 2 branches covered.">            for (DiscoveryBenchmarkScenario scenario : scenarioLoader.loadAll(&quot;discovery-scenarios&quot;)) {</span>
-<span class="fc bfc" id="L45" title="All 2 branches covered.">                if (!PUBLIC_SCENARIO_IDS.contains(scenario.id())) {</span>
-<span class="fc" id="L46">                    continue;</span>
+<span class="fc" id="L58">            List&lt;PublicScenarioArtifact&gt; artifacts = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L59">            List&lt;PublicBenchmarkEvidenceGate.GateDecision&gt; gateDecisions = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">            for (DiscoveryBenchmarkScenario scenario : scenarioLoader.loadAll(&quot;discovery-scenarios&quot;)) {</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">                if (!PUBLIC_SCENARIO_IDS.contains(scenario.id())) {</span>
+<span class="fc" id="L62">                    continue;</span>
                 }
-<span class="fc" id="L48">                DiscoveryBenchmarkEvidence evidence = executor.execute(scenario);</span>
-<span class="fc" id="L49">                PublicBenchmarkEvidenceGate.GateDecision gateDecision = publicGate.evaluate(scenario, evidence);</span>
-<span class="fc" id="L50">                gateDecisions.add(gateDecision);</span>
-<span class="pc bpc" id="L51" title="1 of 2 branches missed.">                if (gateDecision.accepted()) {</span>
-<span class="fc" id="L52">                    artifacts.add(writeScenarioArtifacts(generatedRoot, scenario, evidence, gateDecision));</span>
+<span class="fc" id="L64">                DiscoveryBenchmarkEvidence evidence = executor.execute(scenario);</span>
+<span class="fc" id="L65">                PublicBenchmarkEvidenceGate.GateDecision gateDecision = publicGate.evaluate(scenario, evidence);</span>
+<span class="fc" id="L66">                gateDecisions.add(gateDecision);</span>
+<span class="pc bpc" id="L67" title="1 of 2 branches missed.">                if (gateDecision.accepted()) {</span>
+<span class="fc" id="L68">                    artifacts.add(writeScenarioArtifacts(generatedRoot, scenario, evidence, gateDecision));</span>
                 }
-<span class="fc" id="L54">            }</span>
-<span class="fc" id="L55">            PublicBenchmarkEvidenceGate.GateReport gateReport = publicGate.write(generatedRoot, gateDecisions);</span>
-<span class="pc bpc" id="L56" title="1 of 2 branches missed.">            if (gateReport.rejectedCount() &gt; 0) {</span>
-<span class="nc" id="L57">                throw new IllegalStateException(&quot;Public discovery scenario gate rejected &quot;</span>
-<span class="nc" id="L58">                    + gateReport.rejectedCount() + &quot; scenario(s); see docs/generated/discovery/public-scenario-rejections.md&quot;);</span>
+<span class="fc" id="L70">            }</span>
+<span class="fc" id="L71">            PublicBenchmarkEvidenceGate.GateReport gateReport = publicGate.write(generatedRoot, gateDecisions);</span>
+<span class="pc bpc" id="L72" title="1 of 2 branches missed.">            if (gateReport.rejectedCount() &gt; 0) {</span>
+<span class="nc" id="L73">                throw new IllegalStateException(&quot;Public discovery scenario gate rejected &quot;</span>
+<span class="nc" id="L74">                    + gateReport.rejectedCount() + &quot; scenario(s); see docs/generated/discovery/public-scenario-rejections.md&quot;);</span>
             }
-<span class="fc" id="L60">            ensureAllPublicScenariosGenerated(artifacts);</span>
-<span class="fc" id="L61">            writeIndex(generatedRoot.resolve(&quot;index.json&quot;), artifacts);</span>
-<span class="fc" id="L62">            Files.writeString(generatedRoot.resolve(&quot;README.md&quot;), renderGeneratedReadme(), StandardCharsets.UTF_8);</span>
-<span class="fc" id="L63">            Files.writeString(generatedRoot.resolve(&quot;gallery.md&quot;), renderGallery(artifacts), StandardCharsets.UTF_8);</span>
-<span class="nc" id="L64">        } catch (IOException exception) {</span>
-<span class="nc" id="L65">            throw new UncheckedIOException(exception);</span>
-<span class="fc" id="L66">        }</span>
-<span class="fc" id="L67">    }</span>
+<span class="fc" id="L76">            ensureAllPublicScenariosGenerated(artifacts);</span>
+<span class="fc" id="L77">            writeIndex(generatedRoot.resolve(&quot;index.json&quot;), artifacts);</span>
+<span class="fc" id="L78">            Files.writeString(generatedRoot.resolve(&quot;README.md&quot;), renderGeneratedReadme(), StandardCharsets.UTF_8);</span>
+<span class="fc" id="L79">            Files.writeString(generatedRoot.resolve(&quot;gallery.md&quot;), renderGallery(artifacts), StandardCharsets.UTF_8);</span>
+<span class="nc" id="L80">        } catch (IOException exception) {</span>
+<span class="nc" id="L81">            throw new UncheckedIOException(exception);</span>
+<span class="fc" id="L82">        }</span>
+<span class="fc" id="L83">    }</span>
 
     private PublicScenarioArtifact writeScenarioArtifacts(
             Path generatedRoot,
             DiscoveryBenchmarkScenario scenario,
             DiscoveryBenchmarkEvidence evidence,
             PublicBenchmarkEvidenceGate.GateDecision gateDecision) throws IOException {
-<span class="fc" id="L74">        String slug = slugFor(scenario.id());</span>
-<span class="fc" id="L75">        Path scenarioDir = generatedRoot.resolve(slug);</span>
-<span class="fc" id="L76">        Files.createDirectories(scenarioDir);</span>
-<span class="fc" id="L77">        Path evidencePath = scenarioDir.resolve(&quot;evidence.json&quot;);</span>
-<span class="fc" id="L78">        Path svgPath = scenarioDir.resolve(&quot;search-space.svg&quot;);</span>
-<span class="fc" id="L79">        Path summaryPath = scenarioDir.resolve(&quot;summary.md&quot;);</span>
-<span class="fc" id="L80">        String relativeEvidence = slug + &quot;/evidence.json&quot;;</span>
-<span class="fc" id="L81">        String relativeSvg = slug + &quot;/search-space.svg&quot;;</span>
-<span class="fc" id="L82">        String relativeSummary = slug + &quot;/summary.md&quot;;</span>
+<span class="fc" id="L90">        String slug = slugFor(scenario.id());</span>
+<span class="fc" id="L91">        Path scenarioDir = generatedRoot.resolve(slug);</span>
+<span class="fc" id="L92">        Files.createDirectories(scenarioDir);</span>
+<span class="fc" id="L93">        Path evidencePath = scenarioDir.resolve(&quot;evidence.json&quot;);</span>
+<span class="fc" id="L94">        Path svgPath = scenarioDir.resolve(&quot;search-space.svg&quot;);</span>
+<span class="fc" id="L95">        Path summaryPath = scenarioDir.resolve(&quot;summary.md&quot;);</span>
+<span class="fc" id="L96">        String relativeEvidence = slug + &quot;/evidence.json&quot;;</span>
+<span class="fc" id="L97">        String relativeSvg = slug + &quot;/search-space.svg&quot;;</span>
+<span class="fc" id="L98">        String relativeSummary = slug + &quot;/summary.md&quot;;</span>
 
-<span class="fc" id="L84">        Files.writeString(svgPath, svgWriter.write(evidence, &quot;evidence.json&quot;), StandardCharsets.UTF_8);</span>
-<span class="fc" id="L85">        Files.writeString(summaryPath, renderSummary(scenario, evidence), StandardCharsets.UTF_8);</span>
-<span class="fc" id="L86">        List&lt;DiscoveryEvidenceSchemaV1.ArtifactDescriptor&gt; artifacts = List.of(</span>
-<span class="fc" id="L87">            artifact(&quot;summary&quot;, summaryPath, &quot;summary.md&quot;, &quot;text/markdown&quot;),</span>
-<span class="fc" id="L88">            artifact(&quot;search-space&quot;, svgPath, &quot;search-space.svg&quot;, &quot;image/svg+xml&quot;)</span>
+<span class="fc" id="L100">        Files.writeString(svgPath, svgWriter.write(evidence, &quot;evidence.json&quot;), StandardCharsets.UTF_8);</span>
+<span class="fc" id="L101">        Files.writeString(summaryPath, renderSummary(scenario, evidence), StandardCharsets.UTF_8);</span>
+<span class="fc" id="L102">        List&lt;DiscoveryEvidenceSchemaV1.ArtifactDescriptor&gt; artifacts = List.of(</span>
+<span class="fc" id="L103">            artifact(&quot;summary&quot;, summaryPath, &quot;summary.md&quot;, &quot;text/markdown&quot;),</span>
+<span class="fc" id="L104">            artifact(&quot;search-space&quot;, svgPath, &quot;search-space.svg&quot;, &quot;image/svg+xml&quot;)</span>
         );
-<span class="fc" id="L90">        DiscoveryEvidenceSchemaV1.EvidenceDocument document = evidenceSchema.createDocument(scenario, evidence, gateDecision, artifacts);</span>
-<span class="fc" id="L91">        evidenceSchema.assertValidDocument(document.body(), scenarioDir);</span>
-<span class="fc" id="L92">        AtomicJsonFile.writeUtf8(evidencePath, evidenceSchema.prettyJson(document.body()));</span>
-<span class="fc" id="L93">        return new PublicScenarioArtifact(scenario, evidence, relativeEvidence, relativeSvg, relativeSummary,</span>
-<span class="fc" id="L94">            document.canonicalEvidenceId(), document.canonicalEvidenceHash());</span>
+<span class="fc" id="L106">        DiscoveryEvidenceSchemaV1.EvidenceDocument document = evidenceSchema.createDocument(scenario, evidence, gateDecision, artifacts);</span>
+<span class="fc" id="L107">        evidenceSchema.assertValidDocument(document.body(), scenarioDir);</span>
+<span class="fc" id="L108">        AtomicJsonFile.writeUtf8(evidencePath, evidenceSchema.prettyJson(document.body()));</span>
+<span class="fc" id="L109">        return new PublicScenarioArtifact(scenario, evidence, relativeEvidence, relativeSvg, relativeSummary,</span>
+<span class="fc" id="L110">            document.canonicalEvidenceId(), document.canonicalEvidenceHash());</span>
     }
 
     private DiscoveryEvidenceSchemaV1.ArtifactDescriptor artifact(
@@ -100,38 +116,38 @@ import java.util.Map;
         String relativePath,
         String mediaType
     ) throws IOException {
-<span class="fc" id="L103">        return new DiscoveryEvidenceSchemaV1.ArtifactDescriptor(</span>
+<span class="fc" id="L119">        return new DiscoveryEvidenceSchemaV1.ArtifactDescriptor(</span>
             name,
             relativePath,
             mediaType,
-<span class="fc" id="L107">            &quot;sha256:&quot; + sha256(Files.readAllBytes(path))</span>
+<span class="fc" id="L123">            &quot;sha256:&quot; + sha256(Files.readAllBytes(path))</span>
         );
     }
 
     private void writeIndex(Path path, List&lt;PublicScenarioArtifact&gt; artifacts) throws IOException {
-<span class="fc" id="L112">        Map&lt;String, Object&gt; index = new LinkedHashMap&lt;&gt;();</span>
-<span class="fc" id="L113">        index.put(&quot;generatedBy&quot;, GENERATED_BY);</span>
-<span class="fc" id="L114">        List&lt;Map&lt;String, Object&gt;&gt; scenarios = artifacts.stream().map(artifact -&gt; {</span>
-<span class="fc" id="L115">            Map&lt;String, Object&gt; scenario = new LinkedHashMap&lt;&gt;();</span>
-<span class="fc" id="L116">            scenario.put(&quot;id&quot;, artifact.evidence().scenarioId());</span>
-<span class="fc" id="L117">            scenario.put(&quot;success&quot;, artifact.evidence().success());</span>
-<span class="fc" id="L118">            scenario.put(&quot;oracleStatus&quot;, artifact.evidence().oracleStatus());</span>
-<span class="fc" id="L119">            scenario.put(&quot;promotionEligible&quot;, artifact.evidence().promotionEligible());</span>
-<span class="fc" id="L120">            scenario.put(&quot;evidence&quot;, artifact.evidencePath());</span>
-<span class="fc" id="L121">            scenario.put(&quot;svg&quot;, artifact.svgPath());</span>
-<span class="fc" id="L122">            scenario.put(&quot;summary&quot;, artifact.summaryPath());</span>
-<span class="fc" id="L123">            scenario.put(&quot;canonicalEvidenceId&quot;, artifact.canonicalEvidenceId());</span>
-<span class="fc" id="L124">            scenario.put(&quot;canonicalEvidenceHash&quot;, artifact.canonicalEvidenceHash());</span>
-<span class="fc" id="L125">            return scenario;</span>
-<span class="fc" id="L126">        }).toList();</span>
-<span class="fc" id="L127">        index.put(&quot;scenarios&quot;, scenarios);</span>
-<span class="fc" id="L128">        AtomicJsonFile.writeUtf8(path, JSON.writerWithDefaultPrettyPrinter().writeValueAsString(index));</span>
-<span class="fc" id="L129">    }</span>
+<span class="fc" id="L128">        Map&lt;String, Object&gt; index = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L129">        index.put(&quot;generatedBy&quot;, GENERATED_BY);</span>
+<span class="fc" id="L130">        List&lt;Map&lt;String, Object&gt;&gt; scenarios = artifacts.stream().map(artifact -&gt; {</span>
+<span class="fc" id="L131">            Map&lt;String, Object&gt; scenario = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L132">            scenario.put(&quot;id&quot;, artifact.evidence().scenarioId());</span>
+<span class="fc" id="L133">            scenario.put(&quot;success&quot;, artifact.evidence().success());</span>
+<span class="fc" id="L134">            scenario.put(&quot;oracleStatus&quot;, artifact.evidence().oracleStatus());</span>
+<span class="fc" id="L135">            scenario.put(&quot;promotionEligible&quot;, artifact.evidence().promotionEligible());</span>
+<span class="fc" id="L136">            scenario.put(&quot;evidence&quot;, artifact.evidencePath());</span>
+<span class="fc" id="L137">            scenario.put(&quot;svg&quot;, artifact.svgPath());</span>
+<span class="fc" id="L138">            scenario.put(&quot;summary&quot;, artifact.summaryPath());</span>
+<span class="fc" id="L139">            scenario.put(&quot;canonicalEvidenceId&quot;, artifact.canonicalEvidenceId());</span>
+<span class="fc" id="L140">            scenario.put(&quot;canonicalEvidenceHash&quot;, artifact.canonicalEvidenceHash());</span>
+<span class="fc" id="L141">            return scenario;</span>
+<span class="fc" id="L142">        }).toList();</span>
+<span class="fc" id="L143">        index.put(&quot;scenarios&quot;, scenarios);</span>
+<span class="fc" id="L144">        AtomicJsonFile.writeUtf8(path, JSON.writerWithDefaultPrettyPrinter().writeValueAsString(index));</span>
+<span class="fc" id="L145">    }</span>
 
     private String renderGallery(List&lt;PublicScenarioArtifact&gt; artifacts) {
-<span class="fc" id="L132">        PublicScenarioArtifact completeSquare = artifactById(artifacts, &quot;complete-square-factorization&quot;);</span>
-<span class="fc" id="L133">        PublicScenarioArtifact sophieGermain = artifactById(artifacts, &quot;sophie-germain&quot;);</span>
-<span class="fc" id="L134">        return &quot;&quot;&quot;</span>
+<span class="fc" id="L148">        PublicScenarioArtifact completeSquare = artifactById(artifacts, &quot;complete-square-factorization&quot;);</span>
+<span class="fc" id="L149">        PublicScenarioArtifact sophieGermain = artifactById(artifacts, &quot;sophie-germain&quot;);</span>
+<span class="fc" id="L150">        return &quot;&quot;&quot;</span>
                 # Generated Algebra Discovery Gallery
 
                 Generated by `:app:generateDiscoveryGallery`. See the [Workbench gallery](../../demo-gallery.md) for the browser examples.
@@ -152,14 +168,14 @@ import java.util.Map;
                 |---|---|---|---:|---:|---:|---:|---:|
                 ${rows}
                 &quot;&quot;&quot;
-<span class="fc" id="L155">                .replace(&quot;${completeSquare}&quot;, renderScenarioSection(completeSquare, &quot;Bridge used&quot;))</span>
-<span class="fc" id="L156">                .replace(&quot;${sophieGermain}&quot;, renderScenarioSection(sophieGermain, &quot;Hidden bridge used&quot;))</span>
-<span class="fc" id="L157">                .replace(&quot;${rows}&quot;, renderComparisonRows(artifacts).stripTrailing());</span>
+<span class="fc" id="L171">                .replace(&quot;${completeSquare}&quot;, renderScenarioSection(completeSquare, &quot;Bridge used&quot;))</span>
+<span class="fc" id="L172">                .replace(&quot;${sophieGermain}&quot;, renderScenarioSection(sophieGermain, &quot;Hidden bridge used&quot;))</span>
+<span class="fc" id="L173">                .replace(&quot;${rows}&quot;, renderComparisonRows(artifacts).stripTrailing());</span>
     }
 
     private String renderScenarioSection(PublicScenarioArtifact artifact, String bridgeLabel) {
-<span class="fc" id="L161">        DiscoveryBenchmarkEvidence evidence = artifact.evidence();</span>
-<span class="fc" id="L162">        return &quot;&quot;&quot;</span>
+<span class="fc" id="L177">        DiscoveryBenchmarkEvidence evidence = artifact.evidence();</span>
+<span class="fc" id="L178">        return &quot;&quot;&quot;</span>
                 - Input: `${input}`
                 - Target: `${target}`
                 - Evidence status: success
@@ -173,40 +189,40 @@ import java.util.Map;
 
                 &lt;img src=&quot;${svg}&quot; alt=&quot;Generated evidence search-space for ${scenario}&quot;&gt;
                 &quot;&quot;&quot;
-<span class="fc" id="L176">                .replace(&quot;${input}&quot;, evidence.inputExpression())</span>
-<span class="fc" id="L177">                .replace(&quot;${target}&quot;, evidence.targetExpression())</span>
-<span class="fc" id="L178">                .replace(&quot;${oracleStatus}&quot;, evidence.oracleStatus())</span>
-<span class="fc" id="L179">                .replace(&quot;${bridgeLabel}&quot;, bridgeLabel)</span>
-<span class="fc" id="L180">                .replace(&quot;${bridges}&quot;, inlineList(evidence.bridgeRulesUsed()))</span>
-<span class="fc" id="L181">                .replace(&quot;${learned}&quot;, inlineList(evidence.learnedMacros()))</span>
-<span class="fc" id="L182">                .replace(&quot;${reused}&quot;, inlineList(evidence.reusedMacros()))</span>
-<span class="fc" id="L183">                .replace(&quot;${svg}&quot;, artifact.svgPath())</span>
-<span class="fc" id="L184">                .replace(&quot;${evidence}&quot;, artifact.evidencePath())</span>
-<span class="fc" id="L185">                .replace(&quot;${canonicalEvidenceId}&quot;, artifact.canonicalEvidenceId())</span>
-<span class="fc" id="L186">                .replace(&quot;${scenario}&quot;, escapeMarkdown(evidence.scenarioId()));</span>
+<span class="fc" id="L192">                .replace(&quot;${input}&quot;, evidence.inputExpression())</span>
+<span class="fc" id="L193">                .replace(&quot;${target}&quot;, evidence.targetExpression())</span>
+<span class="fc" id="L194">                .replace(&quot;${oracleStatus}&quot;, evidence.oracleStatus())</span>
+<span class="fc" id="L195">                .replace(&quot;${bridgeLabel}&quot;, bridgeLabel)</span>
+<span class="fc" id="L196">                .replace(&quot;${bridges}&quot;, inlineList(evidence.bridgeRulesUsed()))</span>
+<span class="fc" id="L197">                .replace(&quot;${learned}&quot;, inlineList(evidence.learnedMacros()))</span>
+<span class="fc" id="L198">                .replace(&quot;${reused}&quot;, inlineList(evidence.reusedMacros()))</span>
+<span class="fc" id="L199">                .replace(&quot;${svg}&quot;, artifact.svgPath())</span>
+<span class="fc" id="L200">                .replace(&quot;${evidence}&quot;, artifact.evidencePath())</span>
+<span class="fc" id="L201">                .replace(&quot;${canonicalEvidenceId}&quot;, artifact.canonicalEvidenceId())</span>
+<span class="fc" id="L202">                .replace(&quot;${scenario}&quot;, escapeMarkdown(evidence.scenarioId()));</span>
     }
 
     private String renderComparisonRows(List&lt;PublicScenarioArtifact&gt; artifacts) {
-<span class="fc" id="L190">        StringBuilder rows = new StringBuilder();</span>
-<span class="fc bfc" id="L191" title="All 2 branches covered.">        for (PublicScenarioArtifact artifact : artifacts) {</span>
-<span class="fc" id="L192">            DiscoveryBenchmarkEvidence evidence = artifact.evidence();</span>
-<span class="fc" id="L193">            rows.append(&quot;| &quot;).append(escapeMarkdown(artifact.scenario().displayName())).append(&quot; | &quot;)</span>
-<span class="pc bpc" id="L194" title="1 of 2 branches missed.">                    .append(evidence.success() ? &quot;yes&quot; : &quot;no&quot;).append(&quot; | &quot;)</span>
-<span class="fc" id="L195">                    .append(escapeMarkdown(evidence.oracleStatus().toLowerCase(Locale.ROOT))).append(&quot; | &quot;)</span>
-<span class="fc" id="L196">                    .append(evidence.nodeCount()).append(&quot; | &quot;)</span>
-<span class="fc" id="L197">                    .append(evidence.edgeCount()).append(&quot; | &quot;)</span>
-<span class="fc" id="L198">                    .append(evidence.bridgeRulesUsed().size()).append(&quot; | &quot;)</span>
-<span class="fc" id="L199">                    .append(evidence.learnedMacros().size()).append(&quot; | &quot;)</span>
-<span class="fc" id="L200">                    .append(evidence.reusedMacros().size()).append(&quot; |\n&quot;);</span>
-<span class="fc" id="L201">        }</span>
-<span class="fc" id="L202">        return rows.toString();</span>
+<span class="fc" id="L206">        StringBuilder rows = new StringBuilder();</span>
+<span class="fc bfc" id="L207" title="All 2 branches covered.">        for (PublicScenarioArtifact artifact : artifacts) {</span>
+<span class="fc" id="L208">            DiscoveryBenchmarkEvidence evidence = artifact.evidence();</span>
+<span class="fc" id="L209">            rows.append(&quot;| &quot;).append(escapeMarkdown(artifact.scenario().displayName())).append(&quot; | &quot;)</span>
+<span class="pc bpc" id="L210" title="1 of 2 branches missed.">                    .append(evidence.success() ? &quot;yes&quot; : &quot;no&quot;).append(&quot; | &quot;)</span>
+<span class="fc" id="L211">                    .append(escapeMarkdown(evidence.oracleStatus().toLowerCase(Locale.ROOT))).append(&quot; | &quot;)</span>
+<span class="fc" id="L212">                    .append(evidence.nodeCount()).append(&quot; | &quot;)</span>
+<span class="fc" id="L213">                    .append(evidence.edgeCount()).append(&quot; | &quot;)</span>
+<span class="fc" id="L214">                    .append(evidence.bridgeRulesUsed().size()).append(&quot; | &quot;)</span>
+<span class="fc" id="L215">                    .append(evidence.learnedMacros().size()).append(&quot; | &quot;)</span>
+<span class="fc" id="L216">                    .append(evidence.reusedMacros().size()).append(&quot; |\n&quot;);</span>
+<span class="fc" id="L217">        }</span>
+<span class="fc" id="L218">        return rows.toString();</span>
     }
 
     private String renderSummary(
         DiscoveryBenchmarkScenario scenario,
         DiscoveryBenchmarkEvidence evidence
     ) {
-<span class="fc" id="L209">        return &quot;&quot;&quot;</span>
+<span class="fc" id="L225">        return &quot;&quot;&quot;</span>
                 # ${name}
 
                 - generatedBy: `${generatedBy}`
@@ -222,22 +238,22 @@ import java.util.Map;
                 - reusedMacros: ${reused}
                 - evidence: success
                 &quot;&quot;&quot;
-<span class="fc" id="L225">                .replace(&quot;${name}&quot;, scenario.displayName())</span>
-<span class="fc" id="L226">                .replace(&quot;${generatedBy}&quot;, GENERATED_BY)</span>
-<span class="fc" id="L227">                .replace(&quot;${scenarioId}&quot;, evidence.scenarioId())</span>
-<span class="fc" id="L228">                .replace(&quot;${input}&quot;, evidence.inputExpression())</span>
-<span class="fc" id="L229">                .replace(&quot;${target}&quot;, evidence.targetExpression())</span>
-<span class="fc" id="L230">                .replace(&quot;${oracleStatus}&quot;, evidence.oracleStatus())</span>
-<span class="fc" id="L231">                .replace(&quot;${promotionEligible}&quot;, Boolean.toString(evidence.promotionEligible()))</span>
-<span class="fc" id="L232">                .replace(&quot;${nodes}&quot;, Integer.toString(evidence.nodeCount()))</span>
-<span class="fc" id="L233">                .replace(&quot;${edges}&quot;, Integer.toString(evidence.edgeCount()))</span>
-<span class="fc" id="L234">                .replace(&quot;${bridges}&quot;, inlineList(evidence.bridgeRulesUsed()))</span>
-<span class="fc" id="L235">                .replace(&quot;${learned}&quot;, inlineList(evidence.learnedMacros()))</span>
-<span class="fc" id="L236">                .replace(&quot;${reused}&quot;, inlineList(evidence.reusedMacros()));</span>
+<span class="fc" id="L241">                .replace(&quot;${name}&quot;, scenario.displayName())</span>
+<span class="fc" id="L242">                .replace(&quot;${generatedBy}&quot;, GENERATED_BY)</span>
+<span class="fc" id="L243">                .replace(&quot;${scenarioId}&quot;, evidence.scenarioId())</span>
+<span class="fc" id="L244">                .replace(&quot;${input}&quot;, evidence.inputExpression())</span>
+<span class="fc" id="L245">                .replace(&quot;${target}&quot;, evidence.targetExpression())</span>
+<span class="fc" id="L246">                .replace(&quot;${oracleStatus}&quot;, evidence.oracleStatus())</span>
+<span class="fc" id="L247">                .replace(&quot;${promotionEligible}&quot;, Boolean.toString(evidence.promotionEligible()))</span>
+<span class="fc" id="L248">                .replace(&quot;${nodes}&quot;, Integer.toString(evidence.nodeCount()))</span>
+<span class="fc" id="L249">                .replace(&quot;${edges}&quot;, Integer.toString(evidence.edgeCount()))</span>
+<span class="fc" id="L250">                .replace(&quot;${bridges}&quot;, inlineList(evidence.bridgeRulesUsed()))</span>
+<span class="fc" id="L251">                .replace(&quot;${learned}&quot;, inlineList(evidence.learnedMacros()))</span>
+<span class="fc" id="L252">                .replace(&quot;${reused}&quot;, inlineList(evidence.reusedMacros()));</span>
     }
 
     private String renderGeneratedReadme() {
-<span class="fc" id="L240">        return &quot;&quot;&quot;</span>
+<span class="fc" id="L256">        return &quot;&quot;&quot;</span>
                 # Generated discovery evidence
 
                 These files are generated — do not edit manually.
@@ -250,62 +266,62 @@ import java.util.Map;
 
                 The generated evidence documents implement `${schemaId}`.
                 &quot;&quot;&quot;
-<span class="fc" id="L253">            .replace(&quot;${schemaId}&quot;, DiscoveryEvidenceSchemaV1.SCHEMA_ID);</span>
+<span class="fc" id="L269">            .replace(&quot;${schemaId}&quot;, DiscoveryEvidenceSchemaV1.SCHEMA_ID);</span>
     }
 
     private PublicScenarioArtifact artifactById(List&lt;PublicScenarioArtifact&gt; artifacts, String scenarioId) {
-<span class="fc" id="L257">        return artifacts.stream()</span>
-<span class="fc" id="L258">                .filter(artifact -&gt; artifact.evidence().scenarioId().equals(scenarioId))</span>
-<span class="fc" id="L259">                .findFirst()</span>
-<span class="pc" id="L260">                .orElseThrow(() -&gt; new IllegalStateException(&quot;Missing public scenario: &quot; + scenarioId));</span>
+<span class="fc" id="L273">        return artifacts.stream()</span>
+<span class="fc" id="L274">                .filter(artifact -&gt; artifact.evidence().scenarioId().equals(scenarioId))</span>
+<span class="fc" id="L275">                .findFirst()</span>
+<span class="pc" id="L276">                .orElseThrow(() -&gt; new IllegalStateException(&quot;Missing public scenario: &quot; + scenarioId));</span>
     }
 
     private void ensureAllPublicScenariosGenerated(List&lt;PublicScenarioArtifact&gt; artifacts) {
-<span class="fc" id="L264">        List&lt;String&gt; ids = artifacts.stream().map(artifact -&gt; artifact.evidence().scenarioId()).toList();</span>
-<span class="fc bfc" id="L265" title="All 2 branches covered.">        for (String scenarioId : PUBLIC_SCENARIO_IDS) {</span>
-<span class="pc bpc" id="L266" title="1 of 2 branches missed.">            if (!ids.contains(scenarioId)) {</span>
-<span class="nc" id="L267">                throw new IllegalStateException(&quot;Public scenario was not generated: &quot; + scenarioId);</span>
+<span class="fc" id="L280">        List&lt;String&gt; ids = artifacts.stream().map(artifact -&gt; artifact.evidence().scenarioId()).toList();</span>
+<span class="fc bfc" id="L281" title="All 2 branches covered.">        for (String scenarioId : PUBLIC_SCENARIO_IDS) {</span>
+<span class="pc bpc" id="L282" title="1 of 2 branches missed.">            if (!ids.contains(scenarioId)) {</span>
+<span class="nc" id="L283">                throw new IllegalStateException(&quot;Public scenario was not generated: &quot; + scenarioId);</span>
             }
-<span class="fc" id="L269">        }</span>
-<span class="fc" id="L270">    }</span>
+<span class="fc" id="L285">        }</span>
+<span class="fc" id="L286">    }</span>
 
     private String inlineList(List&lt;String&gt; values) {
-<span class="pc bpc" id="L273" title="1 of 2 branches missed.">        if (values.isEmpty()) {</span>
-<span class="nc" id="L274">            return &quot;none&quot;;</span>
+<span class="pc bpc" id="L289" title="1 of 2 branches missed.">        if (values.isEmpty()) {</span>
+<span class="nc" id="L290">            return &quot;none&quot;;</span>
         }
-<span class="fc" id="L276">        return values.stream().map(value -&gt; &quot;`&quot; + escapeMarkdown(value) + &quot;`&quot;).reduce((left, right) -&gt; left + &quot;, &quot; + right).orElse(&quot;none&quot;);</span>
+<span class="fc" id="L292">        return values.stream().map(value -&gt; &quot;`&quot; + escapeMarkdown(value) + &quot;`&quot;).reduce((left, right) -&gt; left + &quot;, &quot; + right).orElse(&quot;none&quot;);</span>
     }
 
     private String escapeMarkdown(String value) {
-<span class="pc bpc" id="L280" title="1 of 2 branches missed.">        return value == null ? &quot;&quot; : value.replace(&quot;|&quot;, &quot;\\|&quot;);</span>
+<span class="pc bpc" id="L296" title="1 of 2 branches missed.">        return value == null ? &quot;&quot; : value.replace(&quot;|&quot;, &quot;\\|&quot;);</span>
     }
 
     private String slugFor(String scenarioId) {
-<span class="fc" id="L284">        String normalized = scenarioId.toLowerCase(Locale.ROOT);</span>
-<span class="fc bfc" id="L285" title="All 2 branches covered.">        if (normalized.equals(&quot;complete-square-factorization&quot;)) {</span>
-<span class="fc" id="L286">            return &quot;complete-square&quot;;</span>
+<span class="fc" id="L300">        String normalized = scenarioId.toLowerCase(Locale.ROOT);</span>
+<span class="fc bfc" id="L301" title="All 2 branches covered.">        if (normalized.equals(&quot;complete-square-factorization&quot;)) {</span>
+<span class="fc" id="L302">            return &quot;complete-square&quot;;</span>
         }
-<span class="fc" id="L288">        return normalized.replaceAll(&quot;[^a-z0-9-]&quot;, &quot;-&quot;);</span>
+<span class="fc" id="L304">        return normalized.replaceAll(&quot;[^a-z0-9-]&quot;, &quot;-&quot;);</span>
     }
 
     private void deleteDirectory(Path directory) throws IOException {
-<span class="pc bpc" id="L292" title="1 of 2 branches missed.">        if (!Files.exists(directory)) {</span>
-<span class="fc" id="L293">            return;</span>
+<span class="pc bpc" id="L308" title="1 of 2 branches missed.">        if (!Files.exists(directory)) {</span>
+<span class="fc" id="L309">            return;</span>
         }
-<span class="nc" id="L295">        try (var paths = Files.walk(directory)) {</span>
-<span class="nc" id="L296">            paths.sorted(Comparator.reverseOrder()).forEach(path -&gt; {</span>
+<span class="nc" id="L311">        try (var paths = Files.walk(directory)) {</span>
+<span class="nc" id="L312">            paths.sorted(Comparator.reverseOrder()).forEach(path -&gt; {</span>
                 try {
-<span class="nc" id="L298">                    Files.delete(path);</span>
-<span class="nc" id="L299">                } catch (IOException exception) {</span>
-<span class="nc" id="L300">                    throw new UncheckedIOException(exception);</span>
-<span class="nc" id="L301">                }</span>
-<span class="nc" id="L302">            });</span>
-<span class="nc" id="L303">        } catch (UncheckedIOException exception) {</span>
-<span class="nc" id="L304">            throw exception.getCause();</span>
-<span class="nc" id="L305">        }</span>
-<span class="nc" id="L306">    }</span>
+<span class="nc" id="L314">                    Files.delete(path);</span>
+<span class="nc" id="L315">                } catch (IOException exception) {</span>
+<span class="nc" id="L316">                    throw new UncheckedIOException(exception);</span>
+<span class="nc" id="L317">                }</span>
+<span class="nc" id="L318">            });</span>
+<span class="nc" id="L319">        } catch (UncheckedIOException exception) {</span>
+<span class="nc" id="L320">            throw exception.getCause();</span>
+<span class="nc" id="L321">        }</span>
+<span class="nc" id="L322">    }</span>
 
-<span class="fc" id="L308">    private record PublicScenarioArtifact(</span>
+<span class="fc" id="L324">    private record PublicScenarioArtifact(</span>
             DiscoveryBenchmarkScenario scenario,
             DiscoveryBenchmarkEvidence evidence,
             String evidencePath,
@@ -316,15 +332,15 @@ import java.util.Map;
     }
 
     private String sha256(byte[] bytes) {
-<span class="fc" id="L319">        StringBuilder builder = new StringBuilder(bytes.length * 2);</span>
+<span class="fc" id="L335">        StringBuilder builder = new StringBuilder(bytes.length * 2);</span>
         try {
-<span class="fc" id="L321">            java.security.MessageDigest digest = java.security.MessageDigest.getInstance(&quot;SHA-256&quot;);</span>
-<span class="fc bfc" id="L322" title="All 2 branches covered.">            for (byte value : digest.digest(bytes)) {</span>
-<span class="fc" id="L323">                builder.append(String.format(&quot;%02x&quot;, value));</span>
+<span class="fc" id="L337">            java.security.MessageDigest digest = java.security.MessageDigest.getInstance(&quot;SHA-256&quot;);</span>
+<span class="fc bfc" id="L338" title="All 2 branches covered.">            for (byte value : digest.digest(bytes)) {</span>
+<span class="fc" id="L339">                builder.append(String.format(&quot;%02x&quot;, value));</span>
             }
-<span class="fc" id="L325">            return builder.toString();</span>
-<span class="nc" id="L326">        } catch (java.security.NoSuchAlgorithmException exception) {</span>
-<span class="nc" id="L327">            throw new IllegalStateException(&quot;SHA-256 is unavailable&quot;, exception);</span>
+<span class="fc" id="L341">            return builder.toString();</span>
+<span class="nc" id="L342">        } catch (java.security.NoSuchAlgorithmException exception) {</span>
+<span class="nc" id="L343">            throw new IllegalStateException(&quot;SHA-256 is unavailable&quot;, exception);</span>
         }
     }
 }

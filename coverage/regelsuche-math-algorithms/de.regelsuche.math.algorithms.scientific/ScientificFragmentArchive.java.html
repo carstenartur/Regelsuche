@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ScientificFragmentArchive.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ScientificFragmentArchive.java</span></div><h1>ScientificFragmentArchive.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.ast.Expr;
+import de.regelsuche.ast.FunctionExpr;
+import de.regelsuche.ast.VariableExpr;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
+/** Parameterized, unit-aligned subexpressions supported by independent prior experiments. */
+public record ScientificFragmentArchive(List&lt;Fragment&gt; fragments) {
+<span class="fc" id="L16">    public ScientificFragmentArchive {</span>
+<span class="fc" id="L17">        fragments = List.copyOf(fragments);</span>
+<span class="pc bpc" id="L18" title="2 of 4 branches missed.">        if (fragments.size() &gt; 64 || fragments.stream().map(Fragment::key).distinct().count() != fragments.size()) {</span>
+<span class="nc" id="L19">            throw new IllegalArgumentException(&quot;at most 64 distinct fragments&quot;);</span>
+        }
+<span class="fc" id="L21">    }</span>
+
+    public record Limits(int maximumFragments, int maximumNodes, int minimumSources, long maximumWork) {
+<span class="fc" id="L24">        public Limits {</span>
+<span class="pc bpc" id="L25" title="8 of 16 branches missed.">            if (maximumFragments &lt; 1 || maximumFragments &gt; 64 || maximumNodes &lt; 2 || maximumNodes &gt; 128</span>
+                    || minimumSources &lt; 1 || minimumSources &gt; 64 || maximumWork &lt; 1 || maximumWork &gt; 10_000_000) {
+<span class="nc" id="L27">                throw new IllegalArgumentException(&quot;invalid fragment learning limits&quot;);</span>
+            }
+<span class="fc" id="L29">        }</span>
+<span class="fc" id="L30">        public static Limits standard() { return new Limits(32, 32, 2, 200_000); }</span>
+    }
+
+    /** Prototype constants are initialization values; the shared fitter can refine them on a new task. */
+    public record Fragment(String key, ScientificFormula formula, List&lt;ScientificLawArchive.Unit&gt; units,
+                           List&lt;String&gt; sourceIds, int nodes) {
+<span class="fc" id="L36">        public Fragment {</span>
+<span class="fc" id="L37">            Objects.requireNonNull(key);</span>
+<span class="fc" id="L38">            Objects.requireNonNull(formula);</span>
+<span class="fc" id="L39">            units = List.copyOf(units);</span>
+<span class="fc" id="L40">            sourceIds = List.copyOf(sourceIds);</span>
+<span class="pc bpc" id="L41" title="4 of 8 branches missed.">            if (key.isEmpty() || key.length() &gt; 8192 || units.isEmpty() || units.size() &gt; 8</span>
+<span class="pc bpc" id="L42" title="4 of 8 branches missed.">                    || sourceIds.isEmpty() || sourceIds.size() &gt; 64 || nodes &lt; 2 || nodes &gt; 128</span>
+<span class="pc bpc" id="L43" title="3 of 6 branches missed.">                    || sourceIds.stream().anyMatch(id -&gt; id.isBlank() || id.length() &gt; 512)</span>
+<span class="pc bpc" id="L44" title="1 of 2 branches missed.">                    || sourceIds.stream().distinct().count() != sourceIds.size()) {</span>
+<span class="nc" id="L45">                throw new IllegalArgumentException(&quot;invalid fragment metadata&quot;);</span>
+            }
+<span class="pc" id="L47">            var tree = formula.portableTree().orElseThrow(() -&gt; new IllegalArgumentException(&quot;fragment must be portable&quot;));</span>
+<span class="fc" id="L48">            ScientificFormula.fromPortableTree(tree, units.size());</span>
+<span class="fc" id="L49">            validateFragment(tree, units, key, nodes);</span>
+<span class="fc" id="L50">        }</span>
+    }
+
+    private static void validateFragment(Expr tree, List&lt;ScientificLawArchive.Unit&gt; units, String key, int nodes) {
+<span class="fc" id="L54">        var axes = new LinkedHashMap&lt;Integer, Integer&gt;();</span>
+<span class="fc" id="L55">        var count = new int[1];</span>
+<span class="fc" id="L56">        var shape = new StringBuilder();</span>
+<span class="fc" id="L57">        var normalized = normalize(tree, false, axes, shape, count, new Work(100_000));</span>
+<span class="pc bpc" id="L58" title="3 of 6 branches missed.">        if (count[0] != nodes || axes.size() != units.size() || !normalized.equals(tree)</span>
+<span class="pc bpc" id="L59" title="1 of 2 branches missed.">                || !key.equals(shape + &quot;|&quot; + units)) {</span>
+<span class="nc" id="L60">            throw new IllegalArgumentException(&quot;fragment metadata does not match its canonical tree&quot;);</span>
+        }
+<span class="fc" id="L62">    }</span>
+
+<span class="fc" id="L64">    public record Learning(ScientificFragmentArchive archive, int sourcesExamined, long work, boolean exhausted) {}</span>
+    public record Proposal(String key, ScientificFormula formula, List&lt;String&gt; sourceIds) {
+<span class="fc" id="L66">        public Proposal { sourceIds = List.copyOf(sourceIds); }</span>
+    }
+    public record Proposals(List&lt;Proposal&gt; proposals, int visitedMappings, boolean exhausted) {
+<span class="fc" id="L69">        public Proposals { proposals = List.copyOf(proposals); }</span>
+    }
+
+<span class="fc" id="L72">    private record Normalized(Expr tree, String shape, List&lt;ScientificLawArchive.Unit&gt; units, int nodes) {}</span>
+    private static final class Collected {
+        private final Normalized normalized;
+<span class="fc" id="L75">        private final LinkedHashSet&lt;String&gt; sources = new LinkedHashSet&lt;&gt;();</span>
+<span class="fc" id="L76">        private Collected(Normalized normalized) { this.normalized = normalized; }</span>
+    }
+
+    /** Learns only from supplied frozen laws; no current target rows or validation scores are accepted. */
+    public static Learning learn(ScientificLawArchive sources, Limits limits) {
+<span class="fc" id="L81">        Objects.requireNonNull(sources);</span>
+<span class="fc" id="L82">        Objects.requireNonNull(limits);</span>
+<span class="fc" id="L83">        var work = new Work(limits.maximumWork());</span>
+<span class="fc" id="L84">        var collected = new LinkedHashMap&lt;String, Collected&gt;();</span>
+<span class="fc" id="L85">        int examined = 0;</span>
+<span class="fc" id="L86">        boolean exhausted = false;</span>
+        try {
+<span class="fc bfc" id="L88" title="All 2 branches covered.">            for (var entry : sources.entries()) {</span>
+<span class="fc" id="L89">                work.charge();</span>
+<span class="fc" id="L90">                var formula = entry.model().archiveFormula();</span>
+<span class="pc bpc" id="L91" title="1 of 2 branches missed.">                if (entry.id().length() &gt; 512) throw new IllegalArgumentException(&quot;source identifier exceeds 512 characters&quot;);</span>
+<span class="pc bpc" id="L92" title="2 of 4 branches missed.">                if (formula.isPresent() &amp;&amp; formula.get().portableTree().isPresent()) {</span>
+<span class="fc" id="L93">                    ScientificFormula.fromPortableTree(formula.get().tree(), entry.units().size());</span>
+<span class="fc" id="L94">                    collect(formula.get().tree(), entry, limits, work, collected, 0);</span>
+                }
+<span class="fc" id="L96">                examined++;</span>
+<span class="fc" id="L97">            }</span>
+<span class="fc" id="L98">        } catch (Exhausted stop) {</span>
+<span class="fc" id="L99">            exhausted = true;</span>
+<span class="fc" id="L100">        }</span>
+<span class="fc" id="L101">        var fragments = new ArrayList&lt;Fragment&gt;();</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">        for (var item : collected.entrySet()) {</span>
+<span class="fc" id="L103">            var value = item.getValue();</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">            if (value.sources.size() &gt;= limits.minimumSources()) {</span>
+<span class="fc" id="L105">                var normalized = value.normalized;</span>
+<span class="fc" id="L106">                fragments.add(new Fragment(item.getKey(), ScientificFormula.fromPortableTree(normalized.tree(),</span>
+<span class="fc" id="L107">                        normalized.units().size()), normalized.units(), List.copyOf(value.sources), normalized.nodes()));</span>
+            }
+<span class="fc" id="L109">        }</span>
+<span class="fc" id="L110">        fragments.sort(Comparator.&lt;Fragment&gt;comparingInt(fragment -&gt; fragment.sourceIds().size()).reversed()</span>
+<span class="fc" id="L111">                .thenComparing(Comparator.comparingInt(Fragment::nodes).reversed()).thenComparing(Fragment::key));</span>
+<span class="pc bpc" id="L112" title="1 of 2 branches missed.">        if (fragments.size() &gt; limits.maximumFragments()) fragments.subList(limits.maximumFragments(), fragments.size()).clear();</span>
+<span class="fc" id="L113">        return new Learning(new ScientificFragmentArchive(fragments), examined, work.used, exhausted);</span>
+    }
+
+    private static void collect(Expr node, ScientificLawArchive.Entry source, Limits limits, Work work,
+            Map&lt;String, Collected&gt; collected, int depth) {
+<span class="fc" id="L118">        work.charge();</span>
+<span class="pc bpc" id="L119" title="1 of 2 branches missed.">        if (depth &gt; 64) return;</span>
+<span class="fc bfc" id="L120" title="All 4 branches covered.">        if (!(node instanceof FunctionExpr function) || ScientificFormula.isLiteral(function)) return;</span>
+<span class="fc" id="L121">        var axes = new LinkedHashMap&lt;Integer, Integer&gt;();</span>
+<span class="fc" id="L122">        var count = new int[1];</span>
+<span class="fc" id="L123">        var shape = new StringBuilder();</span>
+<span class="fc" id="L124">        var tree = normalize(node, false, axes, shape, count, work);</span>
+<span class="pc bpc" id="L125" title="3 of 6 branches missed.">        if (count[0] &gt;= 2 &amp;&amp; count[0] &lt;= limits.maximumNodes() &amp;&amp; !axes.isEmpty()) {</span>
+<span class="fc" id="L126">            var units = axes.keySet().stream().map(source.units()::get).toList();</span>
+<span class="fc" id="L127">            var key = shape + &quot;|&quot; + units;</span>
+<span class="pc bpc" id="L128" title="1 of 2 branches missed.">            if (key.length() &lt;= 8192) {</span>
+<span class="fc" id="L129">                var normalized = new Normalized(tree, shape.toString(), units, count[0]);</span>
+<span class="fc" id="L130">                var known = collected.get(key);</span>
+                // A fixed admission bound prevents an oversized learned library before final ranking.
+<span class="pc bpc" id="L132" title="1 of 4 branches missed.">                if (known == null &amp;&amp; collected.size() &lt; 4096) {</span>
+<span class="fc" id="L133">                    known = new Collected(normalized);</span>
+<span class="fc" id="L134">                    collected.put(key, known);</span>
+                }
+<span class="pc bpc" id="L136" title="1 of 2 branches missed.">                if (known != null) known.sources.add(source.id());</span>
+            }
+        }
+<span class="fc bfc" id="L139" title="All 2 branches covered.">        for (var child : function.arguments()) collect(child, source, limits, work, collected, depth + 1);</span>
+<span class="fc" id="L140">    }</span>
+
+    private static Expr normalize(Expr node, boolean fixedExponent, Map&lt;Integer, Integer&gt; axes,
+            StringBuilder shape, int[] count, Work work) {
+<span class="fc" id="L144">        work.charge();</span>
+<span class="fc" id="L145">        count[0]++;</span>
+<span class="fc bfc" id="L146" title="All 2 branches covered.">        if (node instanceof VariableExpr variable) {</span>
+<span class="fc" id="L147">            int original = Integer.parseInt(variable.name().substring(1));</span>
+<span class="fc" id="L148">            int mapped = axes.computeIfAbsent(original, ignored -&gt; axes.size());</span>
+<span class="fc" id="L149">            shape.append('x').append(mapped);</span>
+<span class="fc" id="L150">            return new VariableExpr(&quot;x&quot; + mapped);</span>
+        }
+<span class="fc" id="L152">        var function = (FunctionExpr) node;</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">        if (ScientificFormula.isLiteral(function)) {</span>
+<span class="fc" id="L154">            double value = ScientificFormula.literalValue(function);</span>
+<span class="pc bpc" id="L155" title="1 of 2 branches missed.">            if (!Double.isFinite(value)) throw new IllegalArgumentException(&quot;nonfinite fragment constant&quot;);</span>
+<span class="pc bpc" id="L156" title="1 of 2 branches missed.">            shape.append(fixedExponent ? function.name() : &quot;parameter&quot;);</span>
+<span class="fc" id="L157">            return function;</span>
+        }
+<span class="fc" id="L159">        shape.append(function.name()).append('(');</span>
+<span class="fc" id="L160">        var children = new ArrayList&lt;Expr&gt;();</span>
+<span class="fc bfc" id="L161" title="All 2 branches covered.">        for (int i = 0; i &lt; function.arguments().size(); i++) {</span>
+<span class="fc bfc" id="L162" title="All 2 branches covered.">            if (i &gt; 0) shape.append(',');</span>
+<span class="pc bpc" id="L163" title="3 of 4 branches missed.">            children.add(normalize(function.arguments().get(i), function.name().equals(&quot;power&quot;) &amp;&amp; i == 1,</span>
+                    axes, shape, count, work));
+        }
+<span class="fc" id="L166">        shape.append(')');</span>
+<span class="fc" id="L167">        return new FunctionExpr(function.name(), children);</span>
+    }
+
+    public List&lt;Proposal&gt; propose(List&lt;ScientificLawArchive.Unit&gt; targetUnits, int maximumProposals, int maximumMappings) {
+<span class="fc" id="L171">        return proposeWithDiagnostics(targetUnits, maximumProposals, maximumMappings).proposals();</span>
+    }
+
+    /** Binds compatible dimensions and performs declared affine unit conversions, without evaluating target data. */
+    public Proposals proposeWithDiagnostics(List&lt;ScientificLawArchive.Unit&gt; targetUnits,
+            int maximumProposals, int maximumMappings) {
+<span class="fc" id="L177">        targetUnits = List.copyOf(targetUnits);</span>
+<span class="pc bpc" id="L178" title="6 of 12 branches missed.">        if (targetUnits.isEmpty() || targetUnits.size() &gt; 8 || maximumProposals &lt; 0 || maximumProposals &gt; 4096</span>
+<span class="nc" id="L179">                || maximumMappings &lt; 0 || maximumMappings &gt; 100_000) throw new IllegalArgumentException(&quot;invalid proposal limits&quot;);</span>
+<span class="fc" id="L180">        var proposals = new ArrayList&lt;Proposal&gt;();</span>
+<span class="fc" id="L181">        var expressions = new LinkedHashSet&lt;String&gt;();</span>
+<span class="fc" id="L182">        var visited = new int[1];</span>
+<span class="fc bfc" id="L183" title="All 2 branches covered.">        for (var fragment : fragments) {</span>
+<span class="pc bpc" id="L184" title="1 of 4 branches missed.">            if (proposals.size() &gt;= maximumProposals || visited[0] &gt;= maximumMappings) break;</span>
+<span class="pc bpc" id="L185" title="1 of 2 branches missed.">            if (fragment.units().size() &lt;= targetUnits.size()) {</span>
+<span class="fc" id="L186">                bind(fragment, targetUnits, new int[fragment.units().size()], 0, 0,</span>
+                        maximumProposals, maximumMappings, visited, proposals, expressions);
+            }
+<span class="fc" id="L189">        }</span>
+<span class="pc bpc" id="L190" title="2 of 4 branches missed.">        return new Proposals(proposals, visited[0], !fragments.isEmpty()</span>
+<span class="fc bfc" id="L191" title="All 2 branches covered.">                &amp;&amp; (visited[0] &gt;= maximumMappings || proposals.size() &gt;= maximumProposals));</span>
+    }
+
+    private static void bind(Fragment fragment, List&lt;ScientificLawArchive.Unit&gt; targetUnits, int[] axes,
+            int depth, int used, int maximumProposals, int maximumMappings, int[] visited,
+            List&lt;Proposal&gt; proposals, LinkedHashSet&lt;String&gt; expressions) {
+<span class="pc bpc" id="L197" title="2 of 4 branches missed.">        if (visited[0] &gt;= maximumMappings || proposals.size() &gt;= maximumProposals) return;</span>
+<span class="fc" id="L198">        visited[0]++;</span>
+<span class="fc bfc" id="L199" title="All 2 branches covered.">        if (depth == axes.length) {</span>
+<span class="fc" id="L200">            var substitutions = new ScientificFormula[axes.length];</span>
+<span class="fc bfc" id="L201" title="All 2 branches covered.">            for (int i = 0; i &lt; axes.length; i++) {</span>
+<span class="fc" id="L202">                var from = targetUnits.get(axes[i]);</span>
+<span class="fc" id="L203">                var to = fragment.units().get(i);</span>
+<span class="fc" id="L204">                var input = ScientificFormula.input(axes[i]);</span>
+<span class="fc bfc" id="L205" title="All 2 branches covered.">                if (!from.equals(to)) input = input.multiply(ScientificFormula.literal(from.scale()))</span>
+<span class="fc" id="L206">                        .add(ScientificFormula.literal(from.offset())).subtract(ScientificFormula.literal(to.offset()))</span>
+<span class="fc" id="L207">                        .divide(ScientificFormula.literal(to.scale()));</span>
+<span class="fc" id="L208">                substitutions[i] = input;</span>
+            }
+<span class="fc" id="L210">            var formula = fragment.formula().withInputs(substitutions);</span>
+<span class="pc bpc" id="L211" title="1 of 2 branches missed.">            if (expressions.add(formula.expression())) proposals.add(new Proposal(fragment.key(), formula, fragment.sourceIds()));</span>
+<span class="fc" id="L212">            return;</span>
+        }
+<span class="pc bpc" id="L214" title="1 of 4 branches missed.">        for (int column = 0; column &lt; targetUnits.size() &amp;&amp; visited[0] &lt; maximumMappings</span>
+<span class="fc bfc" id="L215" title="All 2 branches covered.">                &amp;&amp; proposals.size() &lt; maximumProposals; column++) {</span>
+<span class="pc bpc" id="L216" title="1 of 2 branches missed.">            if ((used &amp; (1 &lt;&lt; column)) == 0</span>
+<span class="fc bfc" id="L217" title="All 2 branches covered.">                    &amp;&amp; fragment.units().get(depth).dimension().equals(targetUnits.get(column).dimension())) {</span>
+<span class="fc" id="L218">                axes[depth] = column;</span>
+<span class="fc" id="L219">                bind(fragment, targetUnits, axes, depth + 1, used | (1 &lt;&lt; column), maximumProposals,</span>
+                        maximumMappings, visited, proposals, expressions);
+            }
+        }
+<span class="fc" id="L223">    }</span>
+
+    private static final class Work {
+        private final long maximum;
+        private long used;
+<span class="fc" id="L228">        private Work(long maximum) { this.maximum = maximum; }</span>
+<span class="fc bfc" id="L229" title="All 2 branches covered.">        private void charge() { if (used == maximum) throw new Exhausted(); used++; }</span>
+    }
+
+    private static final class Exhausted extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+<span class="fc" id="L234">        private Exhausted() { super(null, null, false, false); }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

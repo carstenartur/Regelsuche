@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>BinaryFieldExpressions.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-optimization-sdk</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.sdk.optimization</a> &gt; <span class="el_source">BinaryFieldExpressions.java</span></div><h1>BinaryFieldExpressions.java</h1><pre class="source lang-java linenums">package de.regelsuche.sdk.optimization;
+
+import de.regelsuche.ast.Expr;
+import de.regelsuche.ast.FunctionExpr;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
+/** Explicit field semantics inside the ordinary typed computation IR. Java int/byte kinds
+ * alone never declare a field. Every operation binds degree, polynomial and representation.
+ */
+public final class BinaryFieldExpressions {
+    private BinaryFieldExpressions() { }
+<span class="fc" id="L14">    public enum Representation { POLYNOMIAL_LOW_BITS_INT }</span>
+    public record Field(int degree, int polynomial, Representation representation) {
+<span class="fc" id="L16">        public Field {</span>
+<span class="fc" id="L17">            Objects.requireNonNull(representation);</span>
+<span class="pc bpc" id="L18" title="4 of 8 branches missed.">            if (degree &lt; 2 || degree &gt; 8 || polynomial &lt; 4 || polynomial &gt; 511</span>
+<span class="fc bfc" id="L19" title="All 2 branches covered.">                    || 31 - Integer.numberOfLeadingZeros(polynomial) != degree)</span>
+<span class="fc" id="L20">                throw new IllegalArgumentException(&quot;BINARY_FIELD_DESCRIPTOR_RANGE&quot;);</span>
+<span class="fc" id="L21">        }</span>
+<span class="fc" id="L22">        public int mask() { return (1 &lt;&lt; degree) - 1; }</span>
+    }
+
+    /** Normalize any signed int by retaining its low degree polynomial coefficients. */
+<span class="fc" id="L26">    public static Expr normalize(Field field, Expr value) { return operation(field, NumericOperation.FIELD_NORMALIZE, value); }</span>
+<span class="fc" id="L27">    public static Expr multiply(Field field, Expr left, Expr right) { return operation(field, NumericOperation.FIELD_MULTIPLY, left, right); }</span>
+<span class="fc" id="L28">    public static Expr square(Field field, Expr value) { return operation(field, NumericOperation.FIELD_SQUARE, value); }</span>
+    /** Public nonnegative exponent; exponent zero returns one, including for the zero operand. */
+    public static Expr power(Field field, Expr value, int exponent) {
+<span class="pc bpc" id="L31" title="2 of 4 branches missed.">        if (exponent &lt; 0 || exponent &gt; 4095) throw new IllegalArgumentException(&quot;BINARY_FIELD_EXPONENT_RANGE&quot;);</span>
+<span class="fc" id="L32">        return operation(field, NumericOperation.FIELD_POWER, value, JavaExpressions.literal(exponent));</span>
+    }
+    /** Total convention: zero maps to zero. A partial inverse is deliberately a different, unsupported operation. */
+<span class="fc" id="L35">    public static Expr inverseOrZero(Field field, Expr value) { return operation(field, NumericOperation.FIELD_INVERSE_OR_ZERO, value); }</span>
+
+    static Expr linearMap(Field field, Expr value, List&lt;Integer&gt; columns) {
+<span class="fc" id="L38">        long packed = 0;</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">        for (int bit = 0; bit &lt; columns.size(); bit++) packed |= (long) columns.get(bit) &lt;&lt; (8 * bit);</span>
+<span class="fc" id="L40">        return operation(field, NumericOperation.FIELD_LINEAR_MAP, value, JavaExpressions.literal(packed));</span>
+    }
+<span class="fc" id="L42">    static Expr pack(Field field, List&lt;Expr&gt; values) { return operation(field, NumericOperation.FIELD_PACK, values.toArray(Expr[]::new)); }</span>
+    static Expr packedMultiply(Field field, Expr scalar, Expr values, int lanes, long selectionMask) {
+<span class="fc" id="L44">        return operation(field, NumericOperation.FIELD_PACKED_MULTIPLY, scalar, values,</span>
+<span class="fc" id="L45">            JavaExpressions.literal(lanes), JavaExpressions.literal(selectionMask));</span>
+    }
+<span class="fc" id="L47">    static Expr lane(Field field, Expr packed, int index) { return operation(field, NumericOperation.FIELD_LANE, packed, JavaExpressions.literal(index)); }</span>
+    private static Expr operation(Field field, NumericOperation operation, Expr... values) {
+<span class="fc" id="L49">        Objects.requireNonNull(field);</span>
+<span class="fc" id="L50">        var arguments = new ArrayList&lt;&gt;(List.of(values));</span>
+<span class="fc" id="L51">        arguments.add(JavaExpressions.literal(field.degree())); arguments.add(JavaExpressions.literal(field.polynomial()));</span>
+<span class="fc" id="L52">        arguments.add(JavaExpressions.literal(field.representation().ordinal()));</span>
+<span class="fc" id="L53">        return JavaExpressions.operation(resultKind(operation), operation, arguments.toArray(Expr[]::new));</span>
+    }
+
+<span class="fc bfc" id="L56" title="All 4 branches covered.">    static boolean accepts(NumericOperation operation) { return operation != null &amp;&amp; operation.name().startsWith(&quot;FIELD_&quot;); }</span>
+<span class="fc" id="L57">    static boolean isField(Expr expression) { return accepts(JavaExpressions.operationOf(expression).orElse(null)); }</span>
+    static NumericKind resultKind(NumericOperation operation) {
+<span class="fc bfc" id="L59" title="All 4 branches covered.">        return operation == NumericOperation.FIELD_PACK || operation == NumericOperation.FIELD_PACKED_MULTIPLY</span>
+<span class="fc" id="L60">            ? NumericKind.LONG : NumericKind.INT;</span>
+    }
+    record Decoded(Field field, NumericOperation operation, List&lt;Expr&gt; values) {
+<span class="fc" id="L63">        Decoded { values = List.copyOf(values); }</span>
+<span class="fc" id="L64">        int integer(int index) { return intLiteral(values.get(index)); }</span>
+<span class="fc" id="L65">        long word(int index) { return longLiteral(values.get(index)); }</span>
+        List&lt;Integer&gt; columns() {
+<span class="fc" id="L67">            var columns = new ArrayList&lt;Integer&gt;();</span>
+<span class="fc" id="L68">            long bits = word(1);</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">            for (int i = 0; i &lt; field.degree(); i++) columns.add((int) ((bits &gt;&gt;&gt; (8 * i)) &amp; 255));</span>
+<span class="fc" id="L70">            return List.copyOf(columns);</span>
+        }
+    }
+
+    /** Decode data, never a proof label. Unsupported representation codes are rejected. */
+    static Decoded decode(Expr expression) {
+<span class="fc" id="L76">        var operation = JavaExpressions.operationOf(expression).orElseThrow();</span>
+<span class="pc bpc" id="L77" title="2 of 4 branches missed.">        if (!accepts(operation) || !(expression instanceof FunctionExpr function)</span>
+<span class="pc bpc" id="L78" title="1 of 2 branches missed.">                || JavaExpressions.resultKind(expression) != resultKind(operation))</span>
+<span class="nc" id="L79">            throw new IllegalArgumentException(&quot;BINARY_FIELD_OPERATION_KIND&quot;);</span>
+<span class="fc" id="L80">        var arguments = function.arguments();</span>
+<span class="pc bpc" id="L81" title="2 of 4 branches missed.">        if (arguments.size() &lt; 4 || arguments.size() &gt; 11) throw new IllegalArgumentException(&quot;BINARY_FIELD_ARITY&quot;);</span>
+<span class="fc" id="L82">        int start = arguments.size() - 3;</span>
+<span class="fc bfc" id="L83" title="All 2 branches covered.">        if (intLiteral(arguments.get(start + 2)) != Representation.POLYNOMIAL_LOW_BITS_INT.ordinal())</span>
+<span class="fc" id="L84">            throw new IllegalArgumentException(&quot;BINARY_FIELD_REPRESENTATION&quot;);</span>
+<span class="fc" id="L85">        var field = new Field(intLiteral(arguments.get(start)), intLiteral(arguments.get(start + 1)), Representation.POLYNOMIAL_LOW_BITS_INT);</span>
+<span class="fc" id="L86">        var decoded = new Decoded(field, operation, arguments.subList(0, start));</span>
+<span class="fc" id="L87">        requireShape(decoded);</span>
+<span class="fc" id="L88">        return decoded;</span>
+    }
+
+    private static void requireShape(Decoded decoded) {
+<span class="fc" id="L92">        int count = decoded.values().size();</span>
+<span class="pc bpc" id="L93" title="1 of 5 branches missed.">        int expected = switch (decoded.operation()) {</span>
+<span class="fc" id="L94">            case FIELD_NORMALIZE, FIELD_SQUARE, FIELD_INVERSE_OR_ZERO -&gt; 1;</span>
+<span class="fc" id="L95">            case FIELD_MULTIPLY, FIELD_POWER, FIELD_LINEAR_MAP, FIELD_LANE -&gt; 2;</span>
+<span class="fc" id="L96">            case FIELD_PACKED_MULTIPLY -&gt; 4;</span>
+<span class="fc" id="L97">            case FIELD_PACK -&gt; count;</span>
+<span class="nc" id="L98">            default -&gt; throw new IllegalArgumentException(&quot;BINARY_FIELD_OPERATION&quot;);</span>
+        };
+<span class="pc bpc" id="L100" title="3 of 6 branches missed.">        if (count != expected || count &lt; 1 || count &gt; 8) throw new IllegalArgumentException(&quot;BINARY_FIELD_ARITY&quot;);</span>
+<span class="fc bfc" id="L101" title="All 5 branches covered.">        switch (decoded.operation()) {</span>
+<span class="pc bpc" id="L102" title="2 of 4 branches missed.">            case FIELD_POWER -&gt; { if (decoded.integer(1) &lt; 0 || decoded.integer(1) &gt; 4095) throw new IllegalArgumentException(&quot;BINARY_FIELD_EXPONENT_RANGE&quot;); }</span>
+            case FIELD_LINEAR_MAP -&gt; {
+<span class="fc" id="L104">                long columns = decoded.word(1);</span>
+<span class="pc bpc" id="L105" title="1 of 4 branches missed.">                if (decoded.field().degree() &lt; 8 &amp;&amp; (columns &gt;&gt;&gt; (8 * decoded.field().degree())) != 0)</span>
+<span class="nc" id="L106">                    throw new IllegalArgumentException(&quot;BINARY_FIELD_COLUMN_LAYOUT&quot;);</span>
+<span class="pc bpc" id="L107" title="1 of 4 branches missed.">                for (int column : decoded.columns()) if (column &gt; decoded.field().mask())</span>
+<span class="nc" id="L108">                    throw new IllegalArgumentException(&quot;BINARY_FIELD_COLUMN_RANGE&quot;);</span>
+<span class="fc" id="L109">            }</span>
+<span class="pc bpc" id="L110" title="2 of 4 branches missed.">            case FIELD_LANE -&gt; { if (decoded.integer(1) &lt; 0 || decoded.integer(1) &gt; 7) throw new IllegalArgumentException(&quot;BINARY_FIELD_LANE_RANGE&quot;); }</span>
+            case FIELD_PACKED_MULTIPLY -&gt; {
+<span class="pc bpc" id="L112" title="2 of 4 branches missed.">                if (decoded.integer(2) &lt; 1 || decoded.integer(2) &gt; 8) throw new IllegalArgumentException(&quot;BINARY_FIELD_LANE_RANGE&quot;);</span>
+<span class="fc" id="L113">                decoded.word(3);</span>
+<span class="fc" id="L114">            }</span>
+            default -&gt; { }
+        }
+<span class="fc" id="L117">    }</span>
+    static int intLiteral(Expr expression) {
+<span class="pc bpc" id="L119" title="2 of 4 branches missed.">        if (!JavaExpressions.isLiteral(expression) || JavaExpressions.resultKind(expression) != NumericKind.INT)</span>
+<span class="nc" id="L120">            throw new IllegalArgumentException(&quot;BINARY_FIELD_INT_METADATA&quot;);</span>
+<span class="fc" id="L121">        return (Integer) JavaExpressions.literalValue(expression);</span>
+    }
+    static long longLiteral(Expr expression) {
+<span class="pc bpc" id="L124" title="2 of 4 branches missed.">        if (!JavaExpressions.isLiteral(expression) || JavaExpressions.resultKind(expression) != NumericKind.LONG)</span>
+<span class="nc" id="L125">            throw new IllegalArgumentException(&quot;BINARY_FIELD_LONG_METADATA&quot;);</span>
+<span class="fc" id="L126">        return (Long) JavaExpressions.literalValue(expression);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

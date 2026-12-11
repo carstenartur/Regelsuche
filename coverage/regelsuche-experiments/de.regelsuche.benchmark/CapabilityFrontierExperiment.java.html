@@ -93,16 +93,16 @@ import java.util.Objects;
 <span class="fc" id="L93">        try (TargetMatcher matcher = new TargetMatcher(target, canonicalizer)) {</span>
 <span class="fc bfc" id="L94" title="All 2 branches covered.">            for (int index = 0; index &lt; states.size(); index++) {</span>
 <span class="fc" id="L95">                SearchState state = states.get(index);</span>
-<span class="fc bfc" id="L96" title="All 2 branches covered.">                if (matcher.matches(state.expression())) {</span>
-<span class="fc" id="L97">                    return new BaselineEvidence(</span>
+<span class="pc bpc" id="L96" title="1 of 2 branches missed.">                if (matcher.matches(state.expression())) {</span>
+<span class="nc" id="L97">                    return new BaselineEvidence(</span>
                         true,
                         index + 1,
-<span class="fc" id="L100">                        state.depth(),</span>
-<span class="fc" id="L101">                        state.path(),</span>
-<span class="fc" id="L102">                        state.appliedRuleIds());</span>
+<span class="nc" id="L100">                        state.depth(),</span>
+<span class="nc" id="L101">                        state.path(),</span>
+<span class="nc" id="L102">                        state.appliedRuleIds());</span>
                 }
             }
-<span class="fc" id="L105">        }</span>
+<span class="nc" id="L105">        }</span>
 <span class="fc" id="L106">        return new BaselineEvidence(false, states.size(), -1, List.of(), List.of());</span>
     }
 
@@ -111,12 +111,12 @@ import java.util.Objects;
         BaselineEvidence baseline,
         GuidedEvidence guided
     ) {
-<span class="fc bfc" id="L114" title="All 4 branches covered.">        if (guided.reached() &amp;&amp; !baseline.reached()) {</span>
+<span class="pc bpc" id="L114" title="1 of 4 branches missed.">        if (guided.reached() &amp;&amp; !baseline.reached()) {</span>
 <span class="fc" id="L115">            return FrontierOutcome.GUIDED_ONLY_REACHED;</span>
         }
-<span class="pc bpc" id="L117" title="1 of 4 branches missed.">        if (guided.reached() &amp;&amp; baseline.reached()</span>
-<span class="pc bpc" id="L118" title="1 of 2 branches missed.">                &amp;&amp; guided.metrics().exploredStates() &lt; baseline.statesUntilTarget()) {</span>
-<span class="fc" id="L119">            return FrontierOutcome.GUIDED_FEWER_STATES;</span>
+<span class="pc bpc" id="L117" title="3 of 4 branches missed.">        if (guided.reached() &amp;&amp; baseline.reached()</span>
+<span class="nc bnc" id="L118" title="All 2 branches missed.">                &amp;&amp; guided.metrics().exploredStates() &lt; baseline.statesUntilTarget()) {</span>
+<span class="nc" id="L119">            return FrontierOutcome.GUIDED_FEWER_STATES;</span>
         }
 <span class="pc bpc" id="L121" title="3 of 4 branches missed.">        if (guided.reached() &amp;&amp; baseline.reached()) {</span>
 <span class="nc" id="L122">            return FrontierOutcome.BOTH_REACHED;</span>
@@ -149,7 +149,7 @@ import java.util.Objects;
         GuidedEvidence guided,
         double reduction
     ) {
-<span class="pc bpc" id="L152" title="1 of 6 branches missed.">        return outcome == FrontierOutcome.GUIDED_ONLY_REACHED</span>
+<span class="pc bpc" id="L152" title="3 of 6 branches missed.">        return outcome == FrontierOutcome.GUIDED_ONLY_REACHED</span>
             || outcome == FrontierOutcome.GUIDED_FEWER_STATES &amp;&amp; reduction &gt;= 0.5
 <span class="pc bpc" id="L154" title="5 of 6 branches missed.">            || baseline.reached() &amp;&amp; guided.reached() &amp;&amp; guided.depth() &lt; baseline.depth();</span>
     }
@@ -330,7 +330,7 @@ import java.util.Objects;
 <span class="fc" id="L330">                return normalize(expression).equals(normalizedTarget);</span>
             }
 <span class="fc" id="L332">            ExprValue candidate = value(expression);</span>
-<span class="pc bpc" id="L333" title="2 of 6 branches missed.">            return candidate != null &amp;&amp; targetValue != null &amp;&amp; candidate.sameValue(targetValue);</span>
+<span class="pc bpc" id="L333" title="3 of 6 branches missed.">            return candidate != null &amp;&amp; targetValue != null &amp;&amp; candidate.sameValue(targetValue);</span>
         }
 
         private ExprValue value(String expression) {

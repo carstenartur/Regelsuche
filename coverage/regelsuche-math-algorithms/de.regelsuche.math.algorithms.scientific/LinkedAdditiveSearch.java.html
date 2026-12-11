@@ -35,7 +35,7 @@ final class LinkedAdditiveSearch {
 <span class="fc" id="L35">            refit(terms, CoefficientBlocks.independent(terms.size()), y, magnitude, limit, frequencies, result);</span>
 <span class="fc" id="L36">            propose(terms, y, magnitude, limit, frequencies, result);</span>
         }
-<span class="fc bfc" id="L38" title="All 2 branches covered.">        if (offset != 0) terms.add(new Term(&quot;1&quot;, offset, 1, row -&gt; 1, null));</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        if (offset != 0) terms.add(new Term(&quot;1&quot;, offset, 1, ScientificFormula.literal(1), null));</span>
 <span class="fc" id="L39">        propose(terms, y, magnitude, limit, frequencies, result);</span>
 <span class="fc" id="L40">        return result;</span>
     }
@@ -108,9 +108,9 @@ final class LinkedAdditiveSearch {
 <span class="fc" id="L108">    private record Component(int weight, ToDoubleFunction&lt;double[]&gt; factor) {}</span>
 <span class="fc" id="L109">    private record Block(String expression, int cost, double amplitude, List&lt;Component&gt; terms) {</span>
         double predict(double[] x) {
-<span class="fc" id="L111">            double sum = 0;</span>
-<span class="fc bfc" id="L112" title="All 2 branches covered.">            for (Component term : terms) sum += term.weight * term.factor.applyAsDouble(x);</span>
-<span class="fc" id="L113">            return amplitude * sum;</span>
+<span class="nc" id="L111">            double sum = 0;</span>
+<span class="nc bnc" id="L112" title="All 2 branches missed.">            for (Component term : terms) sum += term.weight * term.factor.applyAsDouble(x);</span>
+<span class="nc" id="L113">            return amplitude * sum;</span>
         }
     }
 
@@ -156,12 +156,29 @@ final class LinkedAdditiveSearch {
 <span class="fc" id="L156">            complexity += block.cost;</span>
 <span class="fc" id="L157">            blocks.add(block);</span>
         }
-<span class="fc" id="L159">        return new EquationModel(&quot;linked_additive&quot;, expression.toString(), complexity, blocks.size() + frequencies,</span>
+<span class="fc" id="L159">        var portable = portable(blocks);</span>
+<span class="pc bpc" id="L160" title="1 of 2 branches missed.">        if (portable != null) {</span>
+<span class="fc" id="L161">            return new EquationModel(&quot;linked_additive&quot;, expression.toString(), complexity, blocks.size() + frequencies, portable);</span>
+        }
+<span class="nc" id="L163">        return new EquationModel(&quot;linked_additive&quot;, expression.toString(), complexity, blocks.size() + frequencies,</span>
                 x -&gt; {
-<span class="fc" id="L161">                    double sum = 0;</span>
-<span class="fc bfc" id="L162" title="All 2 branches covered.">                    for (Block block : blocks) sum += block.predict(x);</span>
-<span class="fc" id="L163">                    return sum;</span>
+<span class="nc" id="L165">                    double sum = 0;</span>
+<span class="nc bnc" id="L166" title="All 2 branches missed.">                    for (Block block : blocks) sum += block.predict(x);</span>
+<span class="nc" id="L167">                    return sum;</span>
                 });
+    }
+
+    private static ScientificFormula portable(List&lt;Block&gt; blocks) {
+<span class="fc" id="L172">        var result = ScientificFormula.literal(0);</span>
+<span class="fc bfc" id="L173" title="All 2 branches covered.">        for (Block block : blocks) {</span>
+<span class="fc" id="L174">            var sum = ScientificFormula.literal(0);</span>
+<span class="fc bfc" id="L175" title="All 2 branches covered.">            for (Component component : block.terms) {</span>
+<span class="pc bpc" id="L176" title="2 of 4 branches missed.">                if (!(component.factor instanceof ScientificFormula factor) || factor.portableTree().isEmpty()) return null;</span>
+<span class="fc" id="L177">                sum = sum.add(ScientificFormula.literal(component.weight).multiply(factor));</span>
+<span class="fc" id="L178">            }</span>
+<span class="fc" id="L179">            result = result.add(ScientificFormula.literal(block.amplitude).multiply(sum));</span>
+<span class="fc" id="L180">        }</span>
+<span class="fc" id="L181">        return result;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

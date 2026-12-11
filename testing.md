@@ -443,6 +443,13 @@ Die Algebra-Nachweise der Galerie haben einen eigenen Generierungsschritt.
 `./gradlew :app:generateDiscoveryGallery` schreibt die Detailseite und ihre
 Artefakte unter `docs/generated/discovery/`. Der Regressionstest prüft, dass
 der Lauf die redaktionelle [Workbench-Galerie](demo-gallery.md) erhält.
+Die dort erhaltenen ursprünglichen Nachweise werden ausdrücklich mit
+`DocsDiscoveryGalleryGenerator.historicalReplay()` beziehungsweise dem CLI-Flag
+`--historical-application-history-v1` reproduziert. Die gewöhnliche Generierung
+verwendet die aktuelle exakte Suchidentität. Der Maven-Test
+`GeneratedDiscoveryEvidenceReproducibilityTest` prüft sowohl die unveränderten
+historischen Bytes als auch zwei deterministische aktuelle Ausgaben und ihre
+abweichenden Suchbelege.
 
 ## GitHub-Grenze
 

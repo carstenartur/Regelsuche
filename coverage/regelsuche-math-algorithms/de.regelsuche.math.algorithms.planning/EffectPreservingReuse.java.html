@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>EffectPreservingReuse.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.planning</a> &gt; <span class="el_source">EffectPreservingReuse.java</span></div><h1>EffectPreservingReuse.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.planning;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
+
+/** Reuses deterministic value computations while retaining every source event in its original slot.
+ * A consumer must prove purity, totality after the retained checks, stable snapshots, and unobserved
+ * result identity from source. In particular, a final array reference does not prove stable contents.
+ */
+public final class EffectPreservingReuse {
+    public sealed interface Event permits Snapshot, Effect, Compute, Copy { }
+
+    /** A value read at this exact source occurrence. Equal versions mean equal complete values,
+     * including every mutable state dependency of a later computation. The read itself is retained.
+     */
+    public record Snapshot(String output, String version) implements Event {
+<span class="fc" id="L24">        public Snapshot { text(output); text(version); }</span>
+    }
+
+    /** An opaque effect, retained even if it is the constructor of an otherwise redundant helper. */
+    public record Effect(String occurrence, List&lt;String&gt; arguments) implements Event {
+<span class="fc" id="L29">        public Effect { text(occurrence); arguments = names(arguments); }</span>
+    }
+
+    /** A source-qualified deterministic operation; state dependencies are explicit arguments. */
+    public record Compute(String output, String operation, List&lt;String&gt; arguments) implements Event {
+<span class="fc" id="L34">        public Compute { text(output); text(operation); arguments = names(arguments); }</span>
+    }
+
+    /** Produce a fresh detached value, never an identity alias, at the original compute occurrence. */
+    public record Copy(String output, String previous) implements Event {
+<span class="fc" id="L39">        public Copy { text(output); text(previous); }</span>
+    }
+
+    public record Program(List&lt;Event&gt; events) {
+<span class="fc" id="L43">        public Program { events = List.copyOf(events); }</span>
+    }
+
+<span class="fc" id="L46">    public record Result(Optional&lt;Verified&gt; value, String reason, long work) { }</span>
+
+    /** Only independent verification constructs this receipt. It is not a Java purity certificate. */
+    public static final class Verified {
+        private final Program source;
+        private final Program target;
+        private final int copies;
+<span class="fc" id="L53">        private Verified(Program source, Program target, int copies) {</span>
+<span class="fc" id="L54">            this.source = source; this.target = target; this.copies = copies;</span>
+<span class="fc" id="L55">        }</span>
+<span class="nc" id="L56">        public Program source() { return source; }</span>
+<span class="fc" id="L57">        public Program target() { return target; }</span>
+<span class="fc" id="L58">        public int reusedComputations() { return copies; }</span>
+    }
+
+<span class="fc" id="L61">    private record Value(String operation, List&lt;Integer&gt; arguments) { }</span>
+    private EffectPreservingReuse() { }
+
+    /** Deterministic linear discovery followed by a separately reconstructed value/event check. */
+    public static Result search(Program source, IterationLimits limits, BooleanSupplier cancelled) {
+<span class="fc" id="L66">        Objects.requireNonNull(source);</span>
+<span class="fc" id="L67">        var work = new CertificateWork(limits, cancelled);</span>
+        try {
+<span class="fc" id="L69">            long retained = cells(source, work);</span>
+<span class="fc" id="L70">            work.cells(retained);</span>
+<span class="fc" id="L71">            var values = new HashMap&lt;String, Integer&gt;();</span>
+<span class="fc" id="L72">            var interns = new HashMap&lt;Value, Integer&gt;();</span>
+<span class="fc" id="L73">            var previous = new HashMap&lt;Integer, String&gt;();</span>
+<span class="fc" id="L74">            var target = new ArrayList&lt;Event&gt;(source.events().size());</span>
+<span class="fc" id="L75">            var effects = new HashSet&lt;String&gt;();</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">            for (Event event : source.events()) {</span>
+<span class="fc" id="L77">                work.charge(1);</span>
+<span class="fc" id="L78">                int id = evaluate(event, values, interns, effects, work, false);</span>
+<span class="fc" id="L79">                Event replacement = event;</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">                if (event instanceof Compute compute) {</span>
+<span class="fc" id="L81">                    String earlier = previous.putIfAbsent(id, compute.output());</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">                    if (earlier != null) replacement = new Copy(compute.output(), earlier);</span>
+                }
+<span class="fc" id="L84">                target.add(replacement);</span>
+<span class="fc" id="L85">            }</span>
+<span class="fc" id="L86">            var checked = verify(source, new Program(target), work.remainingLimits(retained), cancelled);</span>
+<span class="fc" id="L87">            work.chargeCompleted(checked.work());</span>
+<span class="fc" id="L88">            work.charge(0);</span>
+<span class="fc" id="L89">            return new Result(checked.value(), checked.reason(), work.used());</span>
+<span class="fc" id="L90">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L91">            return new Result(Optional.empty(), stop.getMessage(), work.used());</span>
+<span class="fc" id="L92">        } catch (IllegalArgumentException invalid) {</span>
+<span class="fc" id="L93">            return new Result(Optional.empty(), invalid.getMessage(), work.used());</span>
+        }
+    }
+
+    public static Result verify(Program source, Program target, IterationLimits limits,
+            BooleanSupplier cancelled) {
+<span class="fc" id="L99">        Objects.requireNonNull(source); Objects.requireNonNull(target);</span>
+<span class="fc" id="L100">        var work = new CertificateWork(limits, cancelled);</span>
+        try {
+<span class="fc" id="L102">            work.cells(cells(source, work) + cells(target, work));</span>
+<span class="fc bfc" id="L103" title="All 2 branches covered.">            require(source.events().size() == target.events().size(), &quot;EVENT_COUNT&quot;);</span>
+<span class="fc" id="L104">            var original = new HashMap&lt;String, Integer&gt;();</span>
+<span class="fc" id="L105">            var rewritten = new HashMap&lt;String, Integer&gt;();</span>
+<span class="fc" id="L106">            var interns = new HashMap&lt;Value, Integer&gt;();</span>
+<span class="fc" id="L107">            var oldEffects = new HashSet&lt;String&gt;();</span>
+<span class="fc" id="L108">            var newEffects = new HashSet&lt;String&gt;();</span>
+<span class="fc" id="L109">            int copies = 0;</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">            for (int i = 0; i &lt; source.events().size(); i++) {</span>
+<span class="fc" id="L111">                work.charge(1);</span>
+<span class="fc" id="L112">                Event before = source.events().get(i), after = target.events().get(i);</span>
+<span class="fc bfc" id="L113" title="All 4 branches covered.">                if (before instanceof Compute compute &amp;&amp; after instanceof Copy copy) {</span>
+<span class="fc" id="L114">                    require(compute.output().equals(copy.output()), &quot;RESULT_OCCURRENCE&quot;);</span>
+<span class="fc" id="L115">                    copies++;</span>
+<span class="fc" id="L116">                } else require(before.equals(after), &quot;SOURCE_EVENT_CHANGED&quot;);</span>
+<span class="fc" id="L117">                int expected = evaluate(before, original, interns, oldEffects, work, false);</span>
+<span class="fc" id="L118">                int actual = evaluate(after, rewritten, interns, newEffects, work, true);</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">                require(expected == actual, &quot;VALUE_OR_STATE_DEPENDENCY_CHANGED&quot;);</span>
+            }
+<span class="fc" id="L121">            work.charge(0);</span>
+<span class="fc" id="L122">            return new Result(Optional.of(new Verified(source, target, copies)), &quot;VERIFIED&quot;, work.used());</span>
+<span class="fc" id="L123">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L124">            return new Result(Optional.empty(), stop.getMessage(), work.used());</span>
+<span class="fc" id="L125">        } catch (IllegalArgumentException invalid) {</span>
+<span class="fc" id="L126">            return new Result(Optional.empty(), invalid.getMessage(), work.used());</span>
+        }
+    }
+
+    private static int evaluate(Event event, HashMap&lt;String, Integer&gt; variables,
+            HashMap&lt;Value, Integer&gt; interns, HashSet&lt;String&gt; effects, CertificateWork work, boolean copies) {
+<span class="fc bfc" id="L132" title="All 2 branches covered.">        if (event instanceof Effect effect) {</span>
+<span class="fc" id="L133">            charge(effect.occurrence(), work);</span>
+<span class="fc" id="L134">            require(effects.add(effect.occurrence()), &quot;DUPLICATE_EFFECT_OCCURRENCE&quot;);</span>
+            // Effect arguments can be observed as values. Their identities must remain a consumer obligation.
+<span class="fc" id="L136">            return intern(new Value(&quot;effect:&quot; + effect.occurrence(), inputs(effect.arguments(), variables, work)), interns);</span>
+        }
+        String output;
+        int value;
+<span class="fc bfc" id="L140" title="All 2 branches covered.">        if (event instanceof Snapshot snapshot) {</span>
+<span class="fc" id="L141">            output = snapshot.output(); charge(snapshot.version(), work);</span>
+<span class="fc" id="L142">            value = intern(new Value(&quot;snapshot:&quot; + snapshot.version(), List.of()), interns);</span>
+<span class="fc bfc" id="L143" title="All 2 branches covered.">        } else if (event instanceof Compute compute) {</span>
+<span class="fc" id="L144">            output = compute.output(); charge(compute.operation(), work);</span>
+<span class="fc" id="L145">            value = intern(new Value(&quot;compute:&quot; + compute.operation(), inputs(compute.arguments(), variables, work)), interns);</span>
+<span class="pc bpc" id="L146" title="2 of 4 branches missed.">        } else if (event instanceof Copy copy &amp;&amp; copies) {</span>
+<span class="fc" id="L147">            output = copy.output(); charge(copy.previous(), work);</span>
+<span class="fc" id="L148">            Integer earlier = variables.get(copy.previous());</span>
+<span class="pc bpc" id="L149" title="1 of 2 branches missed.">            require(earlier != null, &quot;COPY_BEFORE_DEFINITION&quot;);</span>
+<span class="fc" id="L150">            value = earlier;</span>
+<span class="pc" id="L151">        } else throw new IllegalArgumentException(&quot;INVALID_SOURCE_EVENT&quot;);</span>
+<span class="fc" id="L152">        charge(output, work);</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">        require(variables.putIfAbsent(output, value) == null, &quot;DUPLICATE_VALUE_OCCURRENCE&quot;);</span>
+<span class="fc" id="L154">        return value;</span>
+    }
+
+    private static List&lt;Integer&gt; inputs(List&lt;String&gt; names, HashMap&lt;String, Integer&gt; values, CertificateWork work) {
+<span class="fc" id="L158">        work.cells(names.size());</span>
+<span class="fc" id="L159">        var result = new ArrayList&lt;Integer&gt;(names.size());</span>
+<span class="fc bfc" id="L160" title="All 2 branches covered.">        for (String name : names) {</span>
+<span class="fc" id="L161">            charge(name, work); Integer id = values.get(name);</span>
+<span class="fc bfc" id="L162" title="All 2 branches covered.">            require(id != null, &quot;INPUT_BEFORE_DEFINITION&quot;); result.add(id);</span>
+<span class="fc" id="L163">        }</span>
+<span class="fc" id="L164">        return List.copyOf(result);</span>
+    }
+    private static int intern(Value value, HashMap&lt;Value, Integer&gt; values) {
+<span class="fc" id="L167">        return values.computeIfAbsent(value, ignored -&gt; values.size());</span>
+    }
+<span class="fc" id="L169">    private static void charge(String name, CertificateWork work) { work.charge(1L + name.length()); }</span>
+    private static long cells(Program program, CertificateWork work) {
+<span class="fc" id="L171">        long result = 10L * program.events().size();</span>
+<span class="fc" id="L172">        work.cells(result);</span>
+<span class="fc bfc" id="L173" title="All 2 branches covered.">        for (Event event : program.events()) {</span>
+<span class="fc" id="L174">            work.charge(1);</span>
+<span class="fc bfc" id="L175" title="All 2 branches covered.">            if (event instanceof Compute compute) result += 2L * compute.arguments().size();</span>
+<span class="fc bfc" id="L176" title="All 2 branches covered.">            if (event instanceof Effect effect) result += 2L * effect.arguments().size();</span>
+<span class="fc" id="L177">            work.cells(result);</span>
+<span class="fc" id="L178">        }</span>
+<span class="fc" id="L179">        return result;</span>
+    }
+    private static void require(boolean value, String reason) {
+<span class="fc bfc" id="L182" title="All 2 branches covered.">        if (!value) throw new IllegalArgumentException(reason);</span>
+<span class="fc" id="L183">    }</span>
+    private static void text(String value) {
+<span class="pc bpc" id="L185" title="2 of 4 branches missed.">        if (value == null || value.isEmpty()) throw new IllegalArgumentException(&quot;EMPTY_SOURCE_NAME&quot;);</span>
+<span class="fc" id="L186">    }</span>
+    private static List&lt;String&gt; names(List&lt;String&gt; values) {
+<span class="fc" id="L188">        var result = List.copyOf(values); result.forEach(EffectPreservingReuse::text); return result;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -99,7 +99,21 @@ retains their reports.
 
 ## Versioned gallery references
 
-The current [shared-core v3 gallery reference](generated/autonomous-discovery-walkthrough-shared-core-v3-reference.json)
+The current [exact-state v4 gallery reference](generated/autonomous-discovery-walkthrough-exact-state-v4-reference.json)
+is bound to published source `eae0ce5be4e4db34a595b3947519c6fabff72ce2`.
+Two fresh JVMs from that clean source produce 54 byte-identical output files;
+the [complete file receipt](generated/autonomous-discovery-walkthrough-exact-state-v4-generation.json)
+records every digest. Ordinary candidate qualification uses `exact-state/v1`.
+The twelve baseline searches now visit 456 states in total; the corresponding
+searches with the retained rule visit 32. Both versions still reach all twelve
+targets, and the representative affine case remains 26 versus 3 visits.
+These changed counters reflect the corrected search identity and retained
+continuations; they are not evidence of a new learning gain or a speedup.
+The sequence, lineage and representative figures retain their v3 bytes;
+only the paired-utility figure changes. All historical v1/v2/v3 figures
+and reference files remain unchanged.
+
+The earlier [shared-core v3 gallery reference](generated/autonomous-discovery-walkthrough-shared-core-v3-reference.json)
 is bound to source revision `9d046a0a113c92a8f77a3e751d1c1007ab012db4`,
 which registers signed-additive normalization in the ordinary core inventory.
 Its four SVGs live in `docs/generated/autonomous-discovery-walkthrough-shared-core-v3/`.
@@ -124,7 +138,7 @@ hash changes. The evidence sequence, paired utility and representative search
 figures are byte-identical. No retained historical qualification is rewritten,
 and these unchanged utility values establish no additional search advantage.
 The container/local byte comparison and full current-gallery comparison remain
-required CI checks against the current shared-core v3 reference. A standard JUnit
+required CI checks against the current exact-state v4 reference. A standard JUnit
 test additionally checks current figures and their declared hashes without Docker;
 it does not replace container/local reproduction.
 

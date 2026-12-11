@@ -136,9 +136,9 @@ public class TransformationSearchService {
 <span class="fc" id="L136">        SearchProblem problem = new SearchProblem(root, engine, scorer, canonicalizer, heuristic)</span>
 <span class="fc" id="L137">            .withObjective(goal);</span>
 <span class="fc bfc" id="L138" title="All 2 branches covered.">        for (SearchState state : searchStrategy.search(problem)) {</span>
-<span class="pc bpc" id="L139" title="1 of 2 branches missed.">            boolean alreadyVisited = !globallyVisited.add(state.canonicalHash() + &quot;:&quot; + state.appliedRuleApplications());</span>
-<span class="pc bpc" id="L140" title="3 of 4 branches missed.">            if (alreadyVisited &amp;&amp; state.improvement() &lt;= 0) {</span>
-<span class="nc" id="L141">                continue;</span>
+<span class="fc bfc" id="L139" title="All 2 branches covered.">            boolean alreadyVisited = !globallyVisited.add(state.canonicalHash() + &quot;:&quot; + state.appliedRuleApplications());</span>
+<span class="fc bfc" id="L140" title="All 4 branches covered.">            if (alreadyVisited &amp;&amp; state.improvement() &lt;= 0) {</span>
+<span class="fc" id="L141">                continue;</span>
             }
 <span class="fc" id="L143">            graphStore.saveNode(state.expression(), state.score().weightedTotal());</span>
 <span class="pc bpc" id="L144" title="1 of 4 branches missed.">            if (state.parentExpression() != null &amp;&amp; state.appliedRuleId() != null) {</span>

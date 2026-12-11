@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>PolynomialModulationFit.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">PolynomialModulationFit.java</span></div><h1>PolynomialModulationFit.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.Arrays;
+
+/** Profiles linear trend/quadratures while jointly refining every mode's phase. */
+final class PolynomialModulationFit {
+<span class="fc" id="L7">    record State(double[][] phases, int envelopeDegree, double[][] columns, ResidualSpectrumSearch.Fit fit) {}</span>
+    private PolynomialModulationFit() {}
+
+    static State refine(double[] z, double[] y, double[][] initial, int envelopeDegree,
+                        int maxIterations, double maxOmega, ModulationWork work) {
+<span class="fc" id="L12">        work.refinements++;</span>
+<span class="fc" id="L13">        State current = profile(z, y, copy(initial), envelopeDegree, work);</span>
+<span class="fc bfc" id="L14" title="All 2 branches covered.">        for (int step = 0; step &lt; maxIterations; step++) {</span>
+<span class="fc" id="L15">            work.iterations++;</span>
+<span class="fc" id="L16">            double[][] delta = step(z, current, work);</span>
+<span class="fc" id="L17">            State better = improve(z, y, current, delta, maxOmega, work);</span>
+<span class="fc bfc" id="L18" title="All 2 branches covered.">            if (better == null) break;</span>
+<span class="fc" id="L19">            double improvement = current.fit().sse() - better.fit().sse();</span>
+<span class="fc" id="L20">            current = better;</span>
+<span class="fc bfc" id="L21" title="All 4 branches covered.">            if (current.fit().sse() &lt;= 1e-27 * y.length || improvement &lt; 1e-14 * current.fit().sse()) break;</span>
+        }
+<span class="fc" id="L23">        return current;</span>
+    }
+
+    static State profile(double[] z, double[] y, double[][] phases, int degree, ModulationWork work) {
+<span class="fc" id="L27">        int count = 2 + phases.length * 2 * (degree + 1);</span>
+<span class="fc" id="L28">        work.reserve((long) z.length * (12 + phases.length * (12 + 8 * degree + 4 * maximumDegree(phases))));</span>
+<span class="fc" id="L29">        var columns = new double[count][z.length];</span>
+<span class="fc bfc" id="L30" title="All 2 branches covered.">        for (int i = 0; i &lt; z.length; i++) {</span>
+<span class="fc" id="L31">            columns[0][i] = z[i];</span>
+<span class="fc" id="L32">            columns[1][i] = z[i] * z[i];</span>
+<span class="fc bfc" id="L33" title="All 2 branches covered.">            for (int mode = 0; mode &lt; phases.length; mode++) {</span>
+<span class="fc" id="L34">                double angle = phase(phases[mode], z[i]);</span>
+<span class="fc" id="L35">                double sine = Math.sin(angle), cosine = Math.cos(angle);</span>
+<span class="fc" id="L36">                double power = 1;</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">                for (int d = 0; d &lt;= degree; d++) {</span>
+<span class="fc" id="L38">                    int at = 2 + 2 * (mode * (degree + 1) + d);</span>
+<span class="fc" id="L39">                    columns[at][i] = power * sine;</span>
+<span class="fc" id="L40">                    columns[at + 1][i] = power * cosine;</span>
+<span class="fc" id="L41">                    power *= z[i];</span>
+                }
+            }
+        }
+<span class="fc" id="L45">        work.system(y.length, count);</span>
+<span class="fc" id="L46">        work.reserve((long) y.length * (4 * count + 12));</span>
+<span class="fc" id="L47">        return new State(phases, degree, columns, ResidualSpectrumSearch.profile(columns, y, new double[0]));</span>
+    }
+
+    private static double[][] step(double[] z, State state, ModulationWork work) {
+<span class="fc" id="L51">        int linear = state.columns().length;</span>
+<span class="fc" id="L52">        int nonlinear = Arrays.stream(state.phases()).mapToInt(p -&gt; p.length).sum();</span>
+<span class="fc" id="L53">        work.reserve((long) z.length * (linear + 12L * nonlinear));</span>
+<span class="fc" id="L54">        var jacobian = Arrays.copyOf(state.columns(), linear + nonlinear);</span>
+<span class="fc" id="L55">        int at = linear;</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">        for (int mode = 0; mode &lt; state.phases().length; mode++) {</span>
+<span class="fc" id="L57">            double[] quadrature = new double[z.length];</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">            for (int i = 0; i &lt; z.length; i++) {</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">                for (int d = 0; d &lt;= state.envelopeDegree(); d++) {</span>
+<span class="fc" id="L60">                    int col = 2 + 2 * (mode * (state.envelopeDegree() + 1) + d);</span>
+<span class="fc" id="L61">                    quadrature[i] += state.fit().slopes()[col] * state.columns()[col + 1][i]</span>
+<span class="fc" id="L62">                            - state.fit().slopes()[col + 1] * state.columns()[col][i];</span>
+                }
+            }
+<span class="fc" id="L65">            double[] power = z.clone();</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">            for (int p = 0; p &lt; state.phases()[mode].length; p++) {</span>
+<span class="fc" id="L67">                var derivative = new double[z.length];</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">                for (int i = 0; i &lt; z.length; i++) {</span>
+<span class="fc" id="L69">                    derivative[i] = power[i] * quadrature[i];</span>
+<span class="fc" id="L70">                    power[i] *= z[i];</span>
+                }
+<span class="fc" id="L72">                jacobian[at++] = derivative;</span>
+            }
+        }
+<span class="fc" id="L75">        work.system(z.length, jacobian.length);</span>
+<span class="fc" id="L76">        var copy = Arrays.stream(jacobian).map(double[]::clone).toArray(double[][]::new);</span>
+<span class="fc" id="L77">        double[] adjustment = CenteredLeastSquares.solve(copy, state.fit().residual().clone());</span>
+<span class="fc" id="L78">        var result = new double[state.phases().length][];</span>
+<span class="fc" id="L79">        at = linear;</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">        for (int mode = 0; mode &lt; result.length; mode++) {</span>
+<span class="fc" id="L81">            result[mode] = Arrays.copyOfRange(adjustment, at, at + state.phases()[mode].length);</span>
+<span class="fc" id="L82">            at += result[mode].length;</span>
+        }
+<span class="fc" id="L84">        return result;</span>
+    }
+
+    private static State improve(double[] z, double[] y, State current, double[][] delta,
+                                 double maxOmega, ModulationWork work) {
+<span class="fc" id="L89">        double largest = 0;</span>
+<span class="fc bfc" id="L90" title="All 4 branches covered.">        for (double[] mode : delta) for (double value : mode) {</span>
+<span class="pc bpc" id="L91" title="1 of 2 branches missed.">            if (!Double.isFinite(value)) return null;</span>
+<span class="fc" id="L92">            largest = Math.max(largest, Math.abs(value));</span>
+        }
+<span class="fc bfc" id="L94" title="All 2 branches covered.">        if (largest &lt; 1e-12) return null;</span>
+<span class="fc" id="L95">        double fraction = Math.min(1, 2 / largest);</span>
+<span class="fc bfc" id="L96" title="All 2 branches covered.">        for (int line = 0; line &lt; 7; line++, fraction *= 0.5) {</span>
+<span class="fc" id="L97">            work.reserve(128L * delta.length * maximumDegree(delta));</span>
+<span class="fc" id="L98">            var next = copy(current.phases());</span>
+<span class="fc bfc" id="L99" title="All 4 branches covered.">            for (int mode = 0; mode &lt; next.length; mode++) for (int p = 0; p &lt; next[mode].length; p++) {</span>
+<span class="fc" id="L100">                next[mode][p] += fraction * delta[mode][p];</span>
+            }
+<span class="fc bfc" id="L102" title="All 2 branches covered.">            if (!resolved(next, maxOmega)) continue;</span>
+<span class="fc" id="L103">            State proposal = profile(z, y, next, current.envelopeDegree(), work);</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">            if (proposal.fit().sse() &lt; current.fit().sse()) return proposal;</span>
+        }
+<span class="fc" id="L106">        return null;</span>
+    }
+
+    static boolean resolved(double[][] phases, double maxOmega) {
+<span class="fc bfc" id="L110" title="All 2 branches covered.">        for (double[] mode : phases) {</span>
+<span class="fc bfc" id="L111" title="All 2 branches covered.">            if (!resolvedMode(mode, maxOmega)) return false;</span>
+        }
+<span class="fc" id="L113">        return true;</span>
+    }
+
+    private static boolean resolvedMode(double[] mode, double maxOmega) {
+<span class="fc bfc" id="L117" title="All 4 branches covered.">        if (!frequencyAllowed(mode, -1, maxOmega) || !frequencyAllowed(mode, 1, maxOmega)) return false;</span>
+<span class="fc bfc" id="L118" title="All 2 branches covered.">        double a = mode.length &gt; 3 ? 12 * mode[3] : 0;</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">        double b = mode.length &gt; 2 ? 6 * mode[2] : 0;</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">        double c = mode.length &gt; 1 ? 2 * mode[1] : 0;</span>
+<span class="fc bfc" id="L121" title="All 2 branches covered.">        if (a == 0) {</span>
+<span class="fc bfc" id="L122" title="All 4 branches covered.">            if (b != 0 &amp;&amp; !criticalAllowed(mode, -c / b, maxOmega)) return false;</span>
+        } else {
+<span class="fc" id="L124">            double discriminant = b * b - 4 * a * c;</span>
+<span class="pc bpc" id="L125" title="1 of 2 branches missed.">            if (!Double.isFinite(discriminant)) return false;</span>
+<span class="pc bpc" id="L126" title="1 of 2 branches missed.">            if (discriminant &gt;= 0) {</span>
+<span class="fc" id="L127">                double q = -.5 * (b + Math.copySign(Math.sqrt(discriminant), b));</span>
+<span class="pc bpc" id="L128" title="1 of 2 branches missed.">                if (q == 0) {</span>
+<span class="nc bnc" id="L129" title="All 2 branches missed.">                    if (!frequencyAllowed(mode, 0, maxOmega)) return false;</span>
+<span class="pc bpc" id="L130" title="1 of 2 branches missed.">                } else if (!criticalAllowed(mode, q / a, maxOmega)</span>
+<span class="pc bpc" id="L131" title="1 of 2 branches missed.">                        || !criticalAllowed(mode, c / q, maxOmega)) return false;</span>
+            }
+        }
+<span class="fc" id="L134">        return true;</span>
+    }
+
+    private static boolean criticalAllowed(double[] mode, double location, double maxOmega) {
+<span class="pc bpc" id="L138" title="1 of 6 branches missed.">        return !Double.isFinite(location) || location &lt;= -1 || location &gt;= 1</span>
+<span class="fc bfc" id="L139" title="All 2 branches covered.">                || frequencyAllowed(mode, location, maxOmega);</span>
+    }
+
+    private static boolean frequencyAllowed(double[] mode, double z, double maxOmega) {
+<span class="fc" id="L143">        double omega = 0;</span>
+<span class="fc bfc" id="L144" title="All 2 branches covered.">        for (int p = mode.length - 1; p &gt;= 0; p--) omega = omega * z + (p + 1) * mode[p];</span>
+<span class="fc bfc" id="L145" title="All 4 branches covered.">        return omega &gt;= Math.PI / 2 &amp;&amp; omega &lt;= maxOmega;</span>
+    }
+
+    static double phase(double[] coefficients, double z) {
+<span class="fc" id="L149">        double result = 0;</span>
+<span class="fc bfc" id="L150" title="All 2 branches covered.">        for (int i = coefficients.length - 1; i &gt;= 0; i--) result = (result + coefficients[i]) * z;</span>
+<span class="fc" id="L151">        return result;</span>
+    }
+
+    private static int maximumDegree(double[][] phases) {
+<span class="fc" id="L155">        return Arrays.stream(phases).mapToInt(p -&gt; p.length).max().orElse(0);</span>
+    }
+
+    private static double[][] copy(double[][] values) {
+<span class="fc" id="L159">        return Arrays.stream(values).map(double[]::clone).toArray(double[][]::new);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -30,17 +30,27 @@ public record SourceEvaluationTrace(List&lt;Occurrence&gt; occurrences) {
     }
     /** For synthetic expression plans only. Source adapters must supply the actual statement trace. */
     public static SourceEvaluationTrace fromPlan(JointComputationPlan plan) {
-<span class="fc" id="L33">        var result = new ArrayList&lt;Occurrence&gt;();</span>
-<span class="fc bfc" id="L34" title="All 2 branches covered.">        for (var expression : plan.outputExpressions()) append(expression, result, 0);</span>
-<span class="fc" id="L35">        return new SourceEvaluationTrace(result);</span>
+<span class="fc" id="L33">        return fromPlan(plan, ignored -&gt; { });</span>
+    }
+    /** Synthetic expression trace with the caller's shared work/deadline boundary. */
+    public static SourceEvaluationTrace fromPlan(JointComputationPlan plan, java.util.function.LongConsumer charge) {
+<span class="fc" id="L37">        Objects.requireNonNull(charge);</span>
+<span class="fc" id="L38">        var result = new ArrayList&lt;Occurrence&gt;();</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">        for (var expression : plan.resolveOutputs(charge).expressions()) append(expression, result, 0, charge);</span>
+<span class="fc" id="L40">        return new SourceEvaluationTrace(result);</span>
     }
     static void append(Expr expression, List&lt;Occurrence&gt; target, int depth) {
-<span class="pc bpc" id="L38" title="2 of 4 branches missed.">        if (depth &gt; JointComputationPlan.MAX_DEPTH || target.size() &gt;= JointComputationPlan.MAX_NODES)</span>
-<span class="nc" id="L39">            throw new IllegalArgumentException(&quot;TRACE_STRUCTURAL_BOUND&quot;);</span>
-<span class="fc bfc" id="L40" title="All 4 branches covered.">        if (JavaExpressions.isLiteral(expression) || expression instanceof VariableExpr) return;</span>
-<span class="fc bfc" id="L41" title="All 2 branches covered.">        for (var child : JavaExpressions.operands(expression)) append(child, target, depth + 1);</span>
-<span class="fc" id="L42">        var kind = JavaExpressions.resultKind(expression);</span>
-<span class="fc" id="L43">        target.add(new Occurrence(&quot;operation-&quot; + target.size(), expression, kind, kind));</span>
-<span class="fc" id="L44">    }</span>
+<span class="nc" id="L43">        append(expression, target, depth, ignored -&gt; { });</span>
+<span class="nc" id="L44">    }</span>
+    private static void append(Expr expression, List&lt;Occurrence&gt; target, int depth, java.util.function.LongConsumer charge) {
+<span class="fc" id="L46">        charge.accept(1);</span>
+<span class="pc bpc" id="L47" title="2 of 4 branches missed.">        if (depth &gt; JointComputationPlan.MAX_DEPTH || target.size() &gt;= JointComputationPlan.MAX_NODES)</span>
+<span class="nc" id="L48">            throw new IllegalArgumentException(&quot;TRACE_STRUCTURAL_BOUND&quot;);</span>
+<span class="fc bfc" id="L49" title="All 4 branches covered.">        if (JavaExpressions.isLiteral(expression) || expression instanceof VariableExpr) return;</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        for (var child : JavaExpressions.operands(expression)) append(child, target, depth + 1, charge);</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        if (target.size() &gt;= JointComputationPlan.MAX_NODES) throw new IllegalArgumentException(&quot;TRACE_STRUCTURAL_BOUND&quot;);</span>
+<span class="fc" id="L52">        var kind = JavaExpressions.resultKind(expression);</span>
+<span class="fc" id="L53">        target.add(new Occurrence(&quot;operation-&quot; + target.size(), expression, kind, kind));</span>
+<span class="fc" id="L54">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

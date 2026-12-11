@@ -1,0 +1,269 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>WeakErrorsInVariables.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">WeakErrorsInVariables.java</span></div><h1>WeakErrorsInVariables.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.concurrent.CancellationException;
+
+/** First-order errors-in-variables covariance and iterated generalized least squares for weak equations. */
+public final class WeakErrorsInVariables {
+    private WeakErrorsInVariables() {}
+
+    /** A scalar measurement may affect both sides of any number of equations. Indices identify shared measurements. */
+    public record Sensitivity(int observation, double targetDerivative, double[] featureDerivatives) {
+<span class="fc" id="L15">        public Sensitivity {</span>
+<span class="fc" id="L16">            featureDerivatives = featureDerivatives.clone();</span>
+<span class="pc bpc" id="L17" title="4 of 8 branches missed.">            if (observation &lt; 0 || !Double.isFinite(targetDerivative) || featureDerivatives.length &lt; 1</span>
+<span class="pc bpc" id="L18" title="1 of 2 branches missed.">                    || featureDerivatives.length &gt; 128 || !finite(featureDerivatives))</span>
+<span class="nc" id="L19">                throw new IllegalArgumentException(&quot;finite measurement sensitivity required&quot;);</span>
+<span class="fc" id="L20">        }</span>
+<span class="nc" id="L21">        @Override public double[] featureDerivatives() { return featureDerivatives.clone(); }</span>
+    }
+
+    public record Row(double[] features, double target, List&lt;Sensitivity&gt; sensitivities) {
+<span class="fc" id="L25">        public Row {</span>
+<span class="fc" id="L26">            features = features.clone();</span>
+<span class="fc" id="L27">            sensitivities = List.copyOf(sensitivities);</span>
+<span class="pc bpc" id="L28" title="4 of 8 branches missed.">            if (features.length &lt; 1 || features.length &gt; 128 || !finite(features) || !Double.isFinite(target)</span>
+<span class="pc bpc" id="L29" title="1 of 2 branches missed.">                    || sensitivities.size() &gt; 131_072) throw new IllegalArgumentException(&quot;invalid weak equation&quot;);</span>
+<span class="fc" id="L30">            int previous = -1;</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">            for (var sensitivity : sensitivities) {</span>
+<span class="pc bpc" id="L32" title="2 of 4 branches missed.">                if (sensitivity.observation &lt;= previous || sensitivity.featureDerivatives.length != features.length)</span>
+<span class="nc" id="L33">                    throw new IllegalArgumentException(&quot;matching sensitivities in strictly increasing observation order required&quot;);</span>
+<span class="fc" id="L34">                previous = sensitivity.observation;</span>
+<span class="fc" id="L35">            }</span>
+<span class="fc" id="L36">        }</span>
+<span class="fc" id="L37">        @Override public double[] features() { return features.clone(); }</span>
+    }
+
+    /** Independent scalar observation errors; cross-row correlations are induced by shared observation indices. */
+    public record Problem(List&lt;Row&gt; rows, double[] observationVariances) {
+<span class="fc" id="L42">        public Problem {</span>
+<span class="fc" id="L43">            rows = List.copyOf(rows);</span>
+<span class="fc" id="L44">            observationVariances = observationVariances.clone();</span>
+<span class="pc bpc" id="L45" title="3 of 6 branches missed.">            if (rows.isEmpty() || rows.size() &gt; 512 || observationVariances.length &gt; 131_072</span>
+<span class="pc bpc" id="L46" title="3 of 6 branches missed.">                    || Arrays.stream(observationVariances).anyMatch(v -&gt; !Double.isFinite(v) || v &lt; 0))</span>
+<span class="nc" id="L47">                throw new IllegalArgumentException(&quot;one to 512 equations and at most 131072 finite nonnegative variances required&quot;);</span>
+<span class="fc" id="L48">            long entries = 0;</span>
+<span class="fc bfc" id="L49" title="All 2 branches covered.">            for (var row : rows) {</span>
+<span class="pc bpc" id="L50" title="1 of 2 branches missed.">                if (row.features.length != rows.get(0).features.length) throw new IllegalArgumentException(&quot;matching equation widths required&quot;);</span>
+<span class="pc bpc" id="L51" title="1 of 4 branches missed.">                for (var sensitivity : row.sensitivities) if (sensitivity.observation &gt;= observationVariances.length)</span>
+<span class="nc" id="L52">                    throw new IllegalArgumentException(&quot;measurement index outside variance vector&quot;);</span>
+<span class="fc" id="L53">                entries += (long) row.sensitivities.size() * (row.features.length + 1);</span>
+<span class="fc" id="L54">            }</span>
+<span class="pc bpc" id="L55" title="1 of 2 branches missed.">            if (entries &gt; 8_000_000) throw new IllegalArgumentException(&quot;weak derivative storage limit exceeded&quot;);</span>
+<span class="fc" id="L56">        }</span>
+<span class="nc" id="L57">        @Override public double[] observationVariances() { return observationVariances.clone(); }</span>
+    }
+
+    /** Relative covariance regularization is explicit; it is not an observation-noise estimate. */
+    public record Options(int maximumIterations, int maximumRows, int maximumObservations,
+                          long maximumDerivativeEntries, double covarianceFloor, double coefficientTolerance) {
+<span class="fc" id="L63">        public Options {</span>
+<span class="pc bpc" id="L64" title="8 of 16 branches missed.">            if (maximumIterations &lt; 1 || maximumIterations &gt; 100 || maximumRows &lt; 1 || maximumRows &gt; 512</span>
+                    || maximumObservations &lt; 1 || maximumObservations &gt; 131_072 || maximumDerivativeEntries &lt; 1
+<span class="pc bpc" id="L66" title="3 of 6 branches missed.">                    || maximumDerivativeEntries &gt; 8_000_000 || !Double.isFinite(covarianceFloor)</span>
+<span class="pc bpc" id="L67" title="3 of 6 branches missed.">                    || covarianceFloor &lt; 1e-14 || covarianceFloor &gt; 1 || !Double.isFinite(coefficientTolerance)</span>
+                    || coefficientTolerance &lt;= 0 || coefficientTolerance &gt; 1)
+<span class="nc" id="L69">                throw new IllegalArgumentException(&quot;invalid bounded covariance fit options&quot;);</span>
+<span class="fc" id="L70">        }</span>
+<span class="fc" id="L71">        public static Options defaults() { return new Options(12, 256, 32_768, 2_000_000, 1e-8, 1e-7); }</span>
+    }
+
+<span class="fc" id="L74">    public enum Status { CONVERGED, ZERO_NOISE, ITERATION_LIMIT, UNIDENTIFIABLE, NUMERICAL_FAILURE, RESOURCE_LIMIT }</span>
+
+    public record Estimate(double[] coefficients, double residualRms) {
+<span class="fc" id="L77">        public Estimate { coefficients = coefficients.clone(); }</span>
+<span class="fc" id="L78">        @Override public double[] coefficients() { return coefficients.clone(); }</span>
+    }
+
+<span class="fc" id="L81">    public record Diagnostics(int rows, int parameters, int iterations, long derivativeEntries,</span>
+                              double diagonalRegularization, double maximumCorrelation, double relativeCoefficientChange) {}
+
+    /** An iterate at an iteration limit is retained with that status; absence means no finite identifiable estimate. */
+<span class="fc" id="L85">    public record Result(Optional&lt;Estimate&gt; estimate, Status status, Diagnostics diagnostics, Options limits) {}</span>
+
+    public record Covariance(double[][] matrix, double maximumCorrelation) {
+<span class="fc" id="L88">        public Covariance { matrix = copy(matrix); }</span>
+<span class="fc" id="L89">        @Override public double[][] matrix() { return copy(matrix); }</span>
+    }
+
+    /** C(beta) = J(beta) diag(variance) J(beta)^T, J = d(target)/dx - sum beta_c d(feature_c)/dx. */
+    public static Covariance covariance(Problem problem, double[] coefficients) {
+<span class="fc" id="L94">        checkCancelled();</span>
+<span class="pc bpc" id="L95" title="2 of 4 branches missed.">        if (coefficients.length != problem.rows.get(0).features.length || !finite(coefficients))</span>
+<span class="nc" id="L96">            throw new IllegalArgumentException(&quot;finite matching coefficients required&quot;);</span>
+<span class="fc" id="L97">        int n = problem.rows.size();</span>
+<span class="fc" id="L98">        double[][] jacobian = residualSensitivities(problem, coefficients);</span>
+<span class="fc" id="L99">        double[][] matrix = new double[n][n];</span>
+<span class="fc bfc" id="L100" title="All 2 branches covered.">        for (int r = 0; r &lt; n; r++) {</span>
+<span class="fc" id="L101">            checkCancelled();</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">            for (int s = 0; s &lt;= r; s++) {</span>
+<span class="fc" id="L103">                double value = sharedCovariance(problem.rows.get(r).sensitivities, problem.rows.get(s).sensitivities,</span>
+                        jacobian[r], jacobian[s]);
+<span class="fc" id="L105">                matrix[r][s] = value;</span>
+<span class="fc" id="L106">                matrix[s][r] = value;</span>
+            }
+        }
+<span class="fc" id="L109">        return new Covariance(matrix, maximumCorrelation(matrix));</span>
+    }
+
+    private static double[][] residualSensitivities(Problem problem, double[] coefficients) {
+<span class="fc" id="L113">        double[][] jacobian = new double[problem.rows.size()][];</span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">        for (int r = 0; r &lt; jacobian.length; r++) {</span>
+<span class="fc" id="L115">            var sensitivities = problem.rows.get(r).sensitivities;</span>
+<span class="fc" id="L116">            jacobian[r] = new double[sensitivities.size()];</span>
+<span class="fc bfc" id="L117" title="All 2 branches covered.">            for (int k = 0; k &lt; sensitivities.size(); k++) {</span>
+<span class="fc" id="L118">                var s = sensitivities.get(k);</span>
+<span class="fc" id="L119">                double derivative = s.targetDerivative;</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">                for (int c = 0; c &lt; coefficients.length; c++) derivative -= coefficients[c] * s.featureDerivatives[c];</span>
+<span class="fc" id="L121">                jacobian[r][k] = derivative * Math.sqrt(problem.observationVariances[s.observation]);</span>
+            }
+<span class="pc bpc" id="L123" title="1 of 2 branches missed.">            if (!finite(jacobian[r])) throw new ArithmeticException(&quot;nonfinite residual sensitivity&quot;);</span>
+        }
+<span class="fc" id="L125">        return jacobian;</span>
+    }
+
+    private static double sharedCovariance(List&lt;Sensitivity&gt; left, List&lt;Sensitivity&gt; right, double[] a, double[] b) {
+<span class="fc" id="L129">        double sum = 0;</span>
+<span class="fc" id="L130">        int i = 0, j = 0;</span>
+<span class="fc bfc" id="L131" title="All 4 branches covered.">        while (i &lt; left.size() &amp;&amp; j &lt; right.size()) {</span>
+<span class="fc" id="L132">            int li = left.get(i).observation, rj = right.get(j).observation;</span>
+<span class="fc bfc" id="L133" title="All 2 branches covered.">            if (li == rj) sum += a[i++] * b[j++];</span>
+<span class="fc bfc" id="L134" title="All 2 branches covered.">            else if (li &lt; rj) i++;</span>
+<span class="fc" id="L135">            else j++;</span>
+<span class="fc" id="L136">        }</span>
+<span class="fc bfc" id="L137" title="All 2 branches covered.">        if (!Double.isFinite(sum)) throw new ArithmeticException(&quot;nonfinite covariance&quot;);</span>
+<span class="fc" id="L138">        return sum;</span>
+    }
+
+    private static double maximumCorrelation(double[][] matrix) {
+<span class="fc" id="L142">        double correlation = 0;</span>
+<span class="pc bpc" id="L143" title="2 of 8 branches missed.">        for (int i = 0; i &lt; matrix.length; i++) for (int j = 0; j &lt; i; j++) if (matrix[i][i] &gt; 0 &amp;&amp; matrix[j][j] &gt; 0)</span>
+<span class="fc" id="L144">            correlation = Math.max(correlation, Math.min(1, Math.abs(matrix[i][j]) / Math.sqrt(matrix[i][i]) / Math.sqrt(matrix[j][j])));</span>
+<span class="fc" id="L145">        return correlation;</span>
+    }
+
+    /** Feasible GLS, not a nonlinear maximum-likelihood solver. It uses triangular whitening followed by the shared QR. */
+    public static Result fit(Problem problem, Options options) {
+<span class="fc" id="L150">        Objects.requireNonNull(problem);</span>
+<span class="fc" id="L151">        Objects.requireNonNull(options);</span>
+<span class="fc" id="L152">        checkCancelled();</span>
+<span class="fc" id="L153">        long entries = problem.rows.stream().mapToLong(r -&gt; (long) r.sensitivities.size() * (r.features.length + 1)).sum();</span>
+<span class="fc" id="L154">        var state = new FitState(problem, options, entries);</span>
+<span class="pc bpc" id="L155" title="2 of 6 branches missed.">        if (problem.rows.size() &gt; options.maximumRows || problem.observationVariances.length &gt; options.maximumObservations</span>
+<span class="fc" id="L156">                || entries &gt; options.maximumDerivativeEntries) return state.result(Status.RESOURCE_LIMIT);</span>
+        try {
+<span class="fc" id="L158">            state.coefficients = solve(problem, null);</span>
+<span class="fc bfc" id="L159" title="All 2 branches covered.">            if (state.coefficients == null) return state.result(Status.UNIDENTIFIABLE);</span>
+<span class="fc bfc" id="L160" title="All 4 branches covered.">            if (Arrays.stream(problem.observationVariances).allMatch(v -&gt; v == 0)) return state.result(Status.ZERO_NOISE);</span>
+<span class="pc bpc" id="L161" title="1 of 2 branches missed.">            for (int iteration = 0; iteration &lt; options.maximumIterations; iteration++) {</span>
+<span class="fc" id="L162">                checkCancelled();</span>
+<span class="fc" id="L163">                var covariance = covariance(problem, state.coefficients);</span>
+<span class="fc" id="L164">                var factor = factor(covariance.matrix, options.covarianceFloor);</span>
+<span class="fc" id="L165">                state.regularization = factor.scale * options.covarianceFloor;</span>
+<span class="fc" id="L166">                state.correlation = covariance.maximumCorrelation;</span>
+<span class="fc" id="L167">                double[] next = solve(problem, factor.lower);</span>
+<span class="pc bpc" id="L168" title="1 of 2 branches missed.">                if (next == null) return state.result(Status.UNIDENTIFIABLE);</span>
+<span class="fc" id="L169">                double change = 0;</span>
+<span class="fc bfc" id="L170" title="All 2 branches covered.">                for (int c = 0; c &lt; next.length; c++)</span>
+<span class="fc" id="L171">                    change = Math.max(change, Math.abs(next[c] - state.coefficients[c]) / Math.max(1, Math.abs(state.coefficients[c])));</span>
+<span class="fc" id="L172">                state.parameterChange = change;</span>
+<span class="fc" id="L173">                state.coefficients = next;</span>
+<span class="fc" id="L174">                state.iterations++;</span>
+<span class="fc bfc" id="L175" title="All 2 branches covered.">                if (change &lt;= options.coefficientTolerance) return state.result(Status.CONVERGED);</span>
+            }
+<span class="nc" id="L177">            return state.result(Status.ITERATION_LIMIT);</span>
+<span class="fc" id="L178">        } catch (ArithmeticException numerical) {</span>
+<span class="fc" id="L179">            state.coefficients = null;</span>
+<span class="fc" id="L180">            return state.result(Status.NUMERICAL_FAILURE);</span>
+        }
+    }
+
+<span class="fc" id="L184">    private record Factor(double[][] lower, double scale) {}</span>
+
+    private static Factor factor(double[][] covariance, double floor) {
+<span class="fc" id="L187">        int n = covariance.length;</span>
+<span class="fc" id="L188">        double scale = 0;</span>
+<span class="fc bfc" id="L189" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) scale = Math.max(scale, covariance[i][i]);</span>
+<span class="pc bpc" id="L190" title="1 of 2 branches missed.">        if (scale == 0) scale = 1;</span>
+<span class="fc" id="L191">        double[][] lower = new double[n][n];</span>
+<span class="fc bfc" id="L192" title="All 2 branches covered.">        for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L193">            checkCancelled();</span>
+<span class="fc bfc" id="L194" title="All 2 branches covered.">            for (int j = 0; j &lt;= i; j++) {</span>
+<span class="fc bfc" id="L195" title="All 2 branches covered.">                double value = covariance[i][j] / scale + (i == j ? floor : 0);</span>
+<span class="fc bfc" id="L196" title="All 2 branches covered.">                for (int k = 0; k &lt; j; k++) value -= lower[i][k] * lower[j][k];</span>
+<span class="fc bfc" id="L197" title="All 2 branches covered.">                if (i == j) {</span>
+<span class="pc bpc" id="L198" title="2 of 4 branches missed.">                    if (!(value &gt; 0) || !Double.isFinite(value)) throw new ArithmeticException(&quot;covariance factorization failed&quot;);</span>
+<span class="fc" id="L199">                    lower[i][j] = Math.sqrt(value);</span>
+<span class="fc" id="L200">                } else lower[i][j] = value / lower[j][j];</span>
+            }
+        }
+<span class="fc" id="L203">        return new Factor(lower, scale);</span>
+    }
+
+    private static double[] solve(Problem problem, double[][] lower) {
+<span class="fc" id="L207">        int n = problem.rows.size(), terms = problem.rows.get(0).features.length;</span>
+<span class="pc bpc" id="L208" title="1 of 2 branches missed.">        if (n &lt; terms) return null;</span>
+<span class="fc" id="L209">        double[][] columns = new double[terms][n];</span>
+<span class="fc" id="L210">        double[] target = new double[n];</span>
+<span class="fc bfc" id="L211" title="All 2 branches covered.">        for (int r = 0; r &lt; n; r++) {</span>
+<span class="fc" id="L212">            var row = problem.rows.get(r);</span>
+<span class="fc" id="L213">            target[r] = row.target;</span>
+<span class="fc bfc" id="L214" title="All 2 branches covered.">            for (int c = 0; c &lt; terms; c++) columns[c][r] = row.features[c];</span>
+        }
+<span class="fc bfc" id="L216" title="All 2 branches covered.">        if (lower != null) {</span>
+<span class="fc" id="L217">            whiten(lower, target);</span>
+<span class="fc bfc" id="L218" title="All 2 branches covered.">            for (var column : columns) whiten(lower, column);</span>
+        }
+<span class="pc bpc" id="L220" title="3 of 6 branches missed.">        if (!finite(target) || Arrays.stream(columns).anyMatch(c -&gt; !finite(c))) throw new ArithmeticException(&quot;nonfinite whitened system&quot;);</span>
+<span class="fc" id="L221">        var result = CenteredLeastSquares.solveUncenteredFullRank(columns, target);</span>
+<span class="pc bpc" id="L222" title="1 of 4 branches missed.">        if (result != null &amp;&amp; !finite(result)) throw new ArithmeticException(&quot;nonfinite coefficients&quot;);</span>
+<span class="fc" id="L223">        return result;</span>
+    }
+
+    private static void whiten(double[][] lower, double[] values) {
+<span class="fc bfc" id="L227" title="All 2 branches covered.">        for (int i = 0; i &lt; values.length; i++) {</span>
+<span class="fc" id="L228">            double remainder = values[i];</span>
+<span class="fc bfc" id="L229" title="All 2 branches covered.">            for (int j = 0; j &lt; i; j++) remainder -= lower[i][j] * values[j];</span>
+<span class="fc" id="L230">            values[i] = remainder / lower[i][i];</span>
+        }
+<span class="fc" id="L232">    }</span>
+
+    private static final class FitState {
+        private final Problem problem;
+        private final Options options;
+        private final long entries;
+        private double[] coefficients;
+        private int iterations;
+        private double regularization;
+        private double correlation;
+        private double parameterChange;
+
+<span class="fc" id="L244">        FitState(Problem problem, Options options, long entries) { this.problem = problem; this.options = options; this.entries = entries; }</span>
+
+        Result result(Status status) {
+<span class="fc" id="L247">            Optional&lt;Estimate&gt; estimate = Optional.empty();</span>
+<span class="fc bfc" id="L248" title="All 2 branches covered.">            if (coefficients != null) {</span>
+<span class="fc" id="L249">                double norm = 0;</span>
+<span class="fc bfc" id="L250" title="All 2 branches covered.">                for (var row : problem.rows) {</span>
+<span class="fc" id="L251">                    double residual = row.target;</span>
+<span class="fc bfc" id="L252" title="All 2 branches covered.">                    for (int c = 0; c &lt; coefficients.length; c++) residual -= coefficients[c] * row.features[c];</span>
+<span class="fc" id="L253">                    norm = Math.hypot(norm, residual);</span>
+<span class="fc" id="L254">                }</span>
+<span class="pc bpc" id="L255" title="1 of 2 branches missed.">                if (Double.isFinite(norm)) estimate = Optional.of(new Estimate(coefficients, norm / Math.sqrt(problem.rows.size())));</span>
+<span class="nc" id="L256">                else status = Status.NUMERICAL_FAILURE;</span>
+            }
+<span class="fc" id="L258">            return new Result(estimate, status, new Diagnostics(problem.rows.size(), problem.rows.get(0).features.length,</span>
+                    iterations, entries, regularization, correlation, parameterChange), options);
+        }
+    }
+
+<span class="fc" id="L263">    private static boolean finite(double[] values) { return Arrays.stream(values).allMatch(Double::isFinite); }</span>
+<span class="fc" id="L264">    private static double[][] copy(double[][] values) { return Arrays.stream(values).map(double[]::clone).toArray(double[][]::new); }</span>
+    private static void checkCancelled() {
+<span class="pc bpc" id="L266" title="1 of 2 branches missed.">        if (Thread.currentThread().isInterrupted()) throw new CancellationException(&quot;weak covariance fit interrupted&quot;);</span>
+<span class="fc" id="L267">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

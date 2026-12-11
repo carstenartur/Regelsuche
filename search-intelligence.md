@@ -34,8 +34,10 @@ when `goal` is omitted, the profile default applies. Usage guidance is in
 
 `QUOTIENT_DISCOVERY` selects a run-owned exact arena and a continuation policy
 that separates values, exact syntax observations and non-dominated depth,
-expansion and proof labels. It retains complete primitive paths. The existing
-profiles and the no-argument BestFirst constructor keep their historical policy.
+expansion and proof labels. It retains complete primitive paths. The no-argument
+BestFirst constructor uses `EXACT_STATE_V1`, retaining the complete immutable
+state by its value equality whenever no stronger continuation contract has been selected. The two
+historical identity policies remain explicitly available for reproduction.
 The [contract and 96-row comparison](research/continuation-quotient.md) describe
 the source bindings, three identity controls, both AST backends, independent
 primitive replay and the observed positive and negative work differences.
@@ -50,8 +52,12 @@ when the current value identity is observed.
 When memory is attached, all BestFirst modes record these observations without
 using them to suppress the current run's continuations. This includes untargeted searches, both target
 relations, and the inherited A* and policy-aware BestFirst implementations. The
-run-local typed visited key includes canonical value, applied rule applications
-and assumptions. Candidate filters and search budgets still limit exploration.
+ordinary run-local visited key uses `SearchState` value equality: exact syntax,
+assumptions, ordered path, primitive lineage and resource metadata. Identical
+pending states are also deduplicated before consuming another candidate slot.
+The [source and controller regressions](research/exact-search-state.md) explain
+why value plus an unordered application set was insufficient. Candidate filters
+and search budgets still limit exploration.
 The durable summary does not contain the application history, rule inventory,
 profile or remaining budget needed to certify that a continuation is reusable.
 Observations from another run therefore cannot justify such a cutoff.
@@ -64,11 +70,39 @@ syntax keeps rule applicability and structural cells distinct for different
 notations of the same canonical value. The typed application set avoids
 ambiguity from delimiters in application identifiers.
 
+The ordinary Beam controller additionally compares complete `SearchState` values
+while constructing the next frontier. An identical pending candidate occupies one
+admission slot and one beam slot. This check runs before incrementing the accepted
+candidate count and before sorting and truncating the beam. Exact syntax, paths,
+assumptions and primitive lineage remain part of this pending identity; no stronger
+semantic quotient is inferred. The set lasts only for that next frontier.
+When memory is present, a rejected exact pending duplicate is recorded as an
+actual `ALREADY_KNOWN_EQUAL` decision. Export controls distinguish that event
+from a later visited-state rejection and from a unique proposal with no rejection.
+They keep the ordinary teaching profile's budgets and compare the HTTP and ZIP
+representations of the same decisions. The ordinary comparative Beam configuration
+binds `syntax-visited+exact-pending/v1`; the frozen historical version stays `1`.
+
+For `(x + 0) * 1`, the two native neutral rules produce `x * 1` and `x + 0`.
+A provider returning the first valid proposal twice previously displaced the second
+at a candidate limit of two, even with beam width eight. The same loss occurred
+independently with candidate limit ten and beam width two. Controls repeat the
+proposal one, two and four times, preserve the complete admitted states, and replay
+every primitive edge through a separately constructed matcher. Distinct paths to
+the same final syntax are retained when their run-local continuation keys differ.
+The bare AST producer already deduplicates its own output; this controller check
+also covers composing providers and the public `TransformationEngine` list contract.
+The [local qualification receipt](research/beam-pending-candidates/qualification.json)
+records the original failures, corrected cases, replay scope and reproduction commands.
+
 The frozen historical intrinsic calibration explicitly selects its original
 canonical-hash identity to reproduce the published candidate set. The frozen
 comparative benchmark selects the original Beam and randomized visited
 identities. The randomized control also retains its case seed and assumption
 fingerprint.
+`BeamSearchStrategy.withHistoricalCanonicalIdentity()` also retains its original
+pending-candidate counting and beam truncation, including the duplicate-proposal
+control above. Frozen measurements keep their original semantics and bytes.
 
 These strategies record durable observations when they visit a state. Beam
 and seeded random search can also report a duplicate removed from their

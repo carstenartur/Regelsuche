@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>OrderedScalarReduction.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.planning</a> &gt; <span class="el_source">OrderedScalarReduction.java</span></div><h1>OrderedScalarReduction.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.planning;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.BooleanSupplier;
+
+/** Conditional elimination of a private zero-initialized array of ordered integer accumulators. */
+public final class OrderedScalarReduction {
+<span class="fc" id="L14">    public enum Scalar { INT32, INT64 }</span>
+<span class="fc" id="L15">    public enum Axis { TERM, BLOCK }</span>
+<span class="fc" id="L16">    public enum Storage { PRIVATE_ARRAY, BLOCK_LOCALS }</span>
+<span class="fc" id="L17">    public enum Guard {</span>
+        /** Every bound, index, input read and finalizer is total on the chosen fast path. */
+<span class="fc" id="L19">        TOTAL_BOUNDED_ACCESSES,</span>
+        /** Input values, row references and bounds stay unchanged throughout this invocation. */
+<span class="fc" id="L21">        STABLE_INPUTS_AND_BOUNDS,</span>
+        /** Output cells are disjoint from all inputs and exclusively accessed by this invocation. */
+<span class="fc" id="L23">        EXCLUSIVE_DISJOINT_OUTPUT,</span>
+        /** No callback, volatile access, visible intermediate state or private-array identity escapes. */
+<span class="fc" id="L25">        NO_OTHER_OBSERVABLE_EFFECTS,</span>
+        /** Removing the private allocation does not change any observation of allocation failure. */
+<span class="fc" id="L27">        ALLOCATION_FAILURES_UNOBSERVABLE</span>
+    }
+<span class="fc" id="L29">    private static final Set&lt;Guard&gt; REQUIRED = Set.copyOf(EnumSet.allOf(Guard.class));</span>
+
+    /** Each block holds independent lanes; each lane starts at zero and folds terms in increasing order. */
+    public record Reduction(Scalar scalar, int lanes, List&lt;Axis&gt; order, Storage storage) {
+<span class="fc" id="L33">        public Reduction {</span>
+<span class="fc" id="L34">            Objects.requireNonNull(scalar);</span>
+<span class="fc" id="L35">            Objects.requireNonNull(storage);</span>
+<span class="fc" id="L36">            order = List.copyOf(order);</span>
+<span class="pc bpc" id="L37" title="4 of 8 branches missed.">            if (lanes &lt; 1 || lanes &gt; 8 || order.size() != 2 || !Set.copyOf(order).equals(Set.of(Axis.values())))</span>
+<span class="nc" id="L38">                throw new IllegalArgumentException(&quot;INVALID_ORDERED_REDUCTION&quot;);</span>
+<span class="fc" id="L39">        }</span>
+    }
+
+    public record Plan(Reduction source, Reduction target, Set&lt;Guard&gt; guards) {
+<span class="fc" id="L43">        public Plan {</span>
+<span class="fc" id="L44">            Objects.requireNonNull(source);</span>
+<span class="fc" id="L45">            Objects.requireNonNull(target);</span>
+<span class="fc" id="L46">            guards = Set.copyOf(guards);</span>
+<span class="fc" id="L47">        }</span>
+    }
+
+<span class="fc" id="L50">    public record Result(Optional&lt;Verified&gt; verified, String reason, long work) { }</span>
+
+    /** A certificate of the conditional schedule identity, never evidence that caller guards hold. */
+    public static final class Verified {
+        private final Plan plan;
+<span class="fc" id="L55">        private Verified(Plan plan) { this.plan = plan; }</span>
+<span class="fc" id="L56">        public Plan plan() { return plan; }</span>
+<span class="fc" id="L57">        public Set&lt;Guard&gt; callerObligations() { return REQUIRED; }</span>
+    }
+
+    private OrderedScalarReduction() { }
+
+    public static Result search(Reduction source, IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L63">        var target = new Reduction(source.scalar(), source.lanes(), List.of(Axis.BLOCK, Axis.TERM), Storage.BLOCK_LOCALS);</span>
+<span class="fc" id="L64">        return verify(source, new Plan(source, target, REQUIRED), limits, cancellation);</span>
+    }
+
+    /**
+     * Replay the schedule independently of the proposer. For each (block,lane), both schedules
+     * start at zero and apply the very same Java-width integer updates for terms 0..n-1.
+     * No reassociation or numeric widening is permitted. Empty term sets keep zero. All finalizers
+     * see the same scalar once, and the guards permit interleaving work on distinct cells.
+     */
+    public static Result verify(Reduction source, Plan plan, IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L74">        var work = new CertificateWork(limits, cancellation);</span>
+        try {
+<span class="fc" id="L76">            work.charge(1);</span>
+<span class="fc" id="L77">            work.cells(16);</span>
+<span class="pc bpc" id="L78" title="2 of 6 branches missed.">            if (plan == null || !source.equals(plan.source()) || !REQUIRED.equals(plan.guards()))</span>
+<span class="fc" id="L79">                return rejected(work);</span>
+<span class="fc" id="L80">            Reduction target = plan.target();</span>
+<span class="fc" id="L81">            work.charge(4L + source.lanes());</span>
+<span class="pc bpc" id="L82" title="2 of 4 branches missed.">            if (source.storage() != Storage.PRIVATE_ARRAY || !source.order().equals(List.of(Axis.TERM, Axis.BLOCK))</span>
+<span class="fc bfc" id="L83" title="All 4 branches covered.">                    || target.storage() != Storage.BLOCK_LOCALS || !target.order().equals(List.of(Axis.BLOCK, Axis.TERM))</span>
+<span class="fc bfc" id="L84" title="All 4 branches covered.">                    || source.scalar() != target.scalar() || source.lanes() != target.lanes()) return rejected(work);</span>
+<span class="fc" id="L85">            return new Result(Optional.of(new Verified(plan)), &quot;CONDITIONAL_ORDERED_SCALAR_REDUCTION&quot;, work.used());</span>
+<span class="fc" id="L86">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L87">            return new Result(Optional.empty(), stop.getMessage(), work.used());</span>
+        }
+    }
+
+    private static Result rejected(CertificateWork work) {
+<span class="fc" id="L92">        return new Result(Optional.empty(), &quot;ORDERED_REDUCTION_PLAN_DIFFERS&quot;, work.used());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -79,104 +79,112 @@ public final class FlatAcMatchPlan {
     }
 
     ContextResult matchRoots(EGraph graph, Collection&lt;EClassId&gt; roots, int limit, boolean allowRemainder) {
-<span class="pc bpc" id="L82" title="3 of 6 branches missed.">        if (!graph.usesArithmeticAc() || limit &lt; 0 || limit &gt; MAX_WORK) throw new IllegalArgumentException(&quot;invalid native AC plan scope&quot;);</span>
-<span class="fc" id="L83">        return new Scan(graph, limit, allowRemainder).run(roots);</span>
+<span class="fc" id="L82">        return matchRoots(graph, roots, limit, allowRemainder, null);</span>
+    }
+
+    ContextResult matchRoots(EGraph graph, Collection&lt;EClassId&gt; roots, int limit, boolean allowRemainder,
+                            java.util.function.LongConsumer beforeWork) {
+<span class="pc bpc" id="L87" title="3 of 6 branches missed.">        if (!graph.usesArithmeticAc() || limit &lt; 0 || limit &gt; MAX_WORK) throw new IllegalArgumentException(&quot;invalid native AC plan scope&quot;);</span>
+<span class="fc" id="L88">        return new Scan(graph, limit, allowRemainder, beforeWork).run(roots);</span>
     }
 
     private final class Scan {
         private final EGraph graph;
         private final int limit;
         private final boolean allowRemainder;
+        private final java.util.function.LongConsumer beforeWork;
         private int work, candidateRoots, nodesScanned, tupleAttempts, duplicateBindings;
-<span class="fc" id="L91">        private boolean complete = true;</span>
-<span class="fc" id="L92">        private final LinkedHashSet&lt;ContextMatch&gt; matches = new LinkedHashSet&lt;&gt;();</span>
+<span class="fc" id="L97">        private boolean complete = true;</span>
+<span class="fc" id="L98">        private final LinkedHashSet&lt;ContextMatch&gt; matches = new LinkedHashSet&lt;&gt;();</span>
 
-<span class="fc" id="L94">        private Scan(EGraph graph, int limit, boolean allowRemainder) {</span>
-<span class="fc" id="L95">            this.graph = graph;</span>
-<span class="fc" id="L96">            this.limit = limit;</span>
-<span class="fc" id="L97">            this.allowRemainder = allowRemainder;</span>
-<span class="fc" id="L98">        }</span>
+<span class="fc" id="L100">        private Scan(EGraph graph, int limit, boolean allowRemainder, java.util.function.LongConsumer beforeWork) {</span>
+<span class="fc" id="L101">            this.graph = graph;</span>
+<span class="fc" id="L102">            this.limit = limit;</span>
+<span class="fc" id="L103">            this.allowRemainder = allowRemainder;</span>
+<span class="fc" id="L104">            this.beforeWork = beforeWork;</span>
+<span class="fc" id="L105">        }</span>
 
         private boolean spend() {
-<span class="fc bfc" id="L101" title="All 2 branches covered.">            if (work == limit) {</span>
-<span class="fc" id="L102">                complete = false;</span>
-<span class="fc" id="L103">                return false;</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">            if (work == limit) {</span>
+<span class="fc" id="L109">                complete = false;</span>
+<span class="fc" id="L110">                return false;</span>
             }
-<span class="fc" id="L105">            work++;</span>
-<span class="fc" id="L106">            return true;</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">            if (beforeWork != null) beforeWork.accept(1);</span>
+<span class="fc" id="L113">            work++;</span>
+<span class="fc" id="L114">            return true;</span>
         }
 
         private ContextResult run(Collection&lt;EClassId&gt; roots) {
-<span class="fc bfc" id="L110" title="All 2 branches covered.">            for (var candidate : roots) {</span>
-<span class="pc bpc" id="L111" title="1 of 2 branches missed.">                if (!spend()) break;</span>
-<span class="fc" id="L112">                candidateRoots++;</span>
-<span class="fc" id="L113">                var root = graph.find(candidate);</span>
-<span class="fc bfc" id="L114" title="All 2 branches covered.">                for (var node : graph.classOrThrow(root).nodes()) {</span>
-<span class="pc bpc" id="L115" title="1 of 2 branches missed.">                    if (!spend()) break;</span>
-<span class="fc" id="L116">                    nodesScanned++;</span>
-<span class="fc" id="L117">                    int remainderSize = node.children().size() - signature.arity();</span>
-<span class="pc bpc" id="L118" title="1 of 8 branches missed.">                    if (!signature.symbol().equals(node.symbol()) || remainderSize &lt; 0</span>
-<span class="pc bpc" id="L119" title="1 of 2 branches missed.">                            || (!allowRemainder &amp;&amp; remainderSize &gt; 0) || node.children().size() &gt; MAX_ARITY) continue;</span>
-<span class="fc" id="L120">                    var counts = new TreeMap&lt;EClassId, Integer&gt;();</span>
-<span class="fc bfc" id="L121" title="All 2 branches covered.">                    for (var child : node.children()) {</span>
-<span class="fc bfc" id="L122" title="All 2 branches covered.">                        if (!spend()) break;</span>
-<span class="fc" id="L123">                        counts.merge(graph.find(child), 1, Integer::sum);</span>
-<span class="fc" id="L124">                    }</span>
-<span class="fc bfc" id="L125" title="All 2 branches covered.">                    if (complete) {</span>
-<span class="fc" id="L126">                        var ids = List.copyOf(counts.keySet());</span>
-<span class="fc" id="L127">                        int[] remaining = counts.values().stream().mapToInt(Integer::intValue).toArray();</span>
-<span class="fc" id="L128">                        bind(root, ids, remaining, 0, new LinkedHashMap&lt;&gt;(), remainderSize);</span>
+<span class="fc bfc" id="L118" title="All 2 branches covered.">            for (var candidate : roots) {</span>
+<span class="pc bpc" id="L119" title="1 of 2 branches missed.">                if (!spend()) break;</span>
+<span class="fc" id="L120">                candidateRoots++;</span>
+<span class="fc" id="L121">                var root = graph.find(candidate);</span>
+<span class="fc bfc" id="L122" title="All 2 branches covered.">                for (var node : graph.classOrThrow(root).nodes()) {</span>
+<span class="pc bpc" id="L123" title="1 of 2 branches missed.">                    if (!spend()) break;</span>
+<span class="fc" id="L124">                    nodesScanned++;</span>
+<span class="fc" id="L125">                    int remainderSize = node.children().size() - signature.arity();</span>
+<span class="pc bpc" id="L126" title="1 of 8 branches missed.">                    if (!signature.symbol().equals(node.symbol()) || remainderSize &lt; 0</span>
+<span class="pc bpc" id="L127" title="1 of 2 branches missed.">                            || (!allowRemainder &amp;&amp; remainderSize &gt; 0) || node.children().size() &gt; MAX_ARITY) continue;</span>
+<span class="fc" id="L128">                    var counts = new TreeMap&lt;EClassId, Integer&gt;();</span>
+<span class="fc bfc" id="L129" title="All 2 branches covered.">                    for (var child : node.children()) {</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">                        if (!spend()) break;</span>
+<span class="fc" id="L131">                        counts.merge(graph.find(child), 1, Integer::sum);</span>
+<span class="fc" id="L132">                    }</span>
+<span class="fc bfc" id="L133" title="All 2 branches covered.">                    if (complete) {</span>
+<span class="fc" id="L134">                        var ids = List.copyOf(counts.keySet());</span>
+<span class="fc" id="L135">                        int[] remaining = counts.values().stream().mapToInt(Integer::intValue).toArray();</span>
+<span class="fc" id="L136">                        bind(root, ids, remaining, 0, new LinkedHashMap&lt;&gt;(), remainderSize);</span>
                     }
-<span class="fc bfc" id="L130" title="All 2 branches covered.">                    if (!complete) break;</span>
-<span class="fc" id="L131">                }</span>
-<span class="fc bfc" id="L132" title="All 2 branches covered.">                if (!complete) break;</span>
-<span class="fc" id="L133">            }</span>
-<span class="fc" id="L134">            return new ContextResult(List.copyOf(matches), work, complete, candidateRoots, nodesScanned, tupleAttempts, duplicateBindings);</span>
+<span class="fc bfc" id="L138" title="All 2 branches covered.">                    if (!complete) break;</span>
+<span class="fc" id="L139">                }</span>
+<span class="fc bfc" id="L140" title="All 2 branches covered.">                if (!complete) break;</span>
+<span class="fc" id="L141">            }</span>
+<span class="fc" id="L142">            return new ContextResult(List.copyOf(matches), work, complete, candidateRoots, nodesScanned, tupleAttempts, duplicateBindings);</span>
         }
 
         private void bind(EClassId root, List&lt;EClassId&gt; ids, int[] remaining,
                           int depth, Map&lt;String, EClassId&gt; bindings, int remainderSize) {
-<span class="fc bfc" id="L139" title="All 2 branches covered.">            if (depth == slots.size()) {</span>
-<span class="fc" id="L140">                retain(root, ids, remaining, bindings, remainderSize);</span>
-<span class="fc" id="L141">                return;</span>
+<span class="fc bfc" id="L147" title="All 2 branches covered.">            if (depth == slots.size()) {</span>
+<span class="fc" id="L148">                retain(root, ids, remaining, bindings, remainderSize);</span>
+<span class="fc" id="L149">                return;</span>
             }
-<span class="fc" id="L143">            var slot = slots.get(depth);</span>
-<span class="fc bfc" id="L144" title="All 2 branches covered.">            for (int i = 0; i &lt; ids.size(); i++) {</span>
-<span class="fc bfc" id="L145" title="All 2 branches covered.">                if (!spend()) return;</span>
-<span class="fc" id="L146">                tupleAttempts++;</span>
-<span class="fc bfc" id="L147" title="All 2 branches covered.">                if (remaining[i] &lt; slot.occurrences()) continue;</span>
-<span class="fc" id="L148">                remaining[i] -= slot.occurrences();</span>
-<span class="fc" id="L149">                bindings.put(slot.name(), ids.get(i));</span>
-<span class="fc" id="L150">                bind(root, ids, remaining, depth + 1, bindings, remainderSize);</span>
-<span class="fc" id="L151">                bindings.remove(slot.name());</span>
-<span class="fc" id="L152">                remaining[i] += slot.occurrences();</span>
-<span class="fc bfc" id="L153" title="All 2 branches covered.">                if (!complete) return;</span>
+<span class="fc" id="L151">            var slot = slots.get(depth);</span>
+<span class="fc bfc" id="L152" title="All 2 branches covered.">            for (int i = 0; i &lt; ids.size(); i++) {</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">                if (!spend()) return;</span>
+<span class="fc" id="L154">                tupleAttempts++;</span>
+<span class="fc bfc" id="L155" title="All 2 branches covered.">                if (remaining[i] &lt; slot.occurrences()) continue;</span>
+<span class="fc" id="L156">                remaining[i] -= slot.occurrences();</span>
+<span class="fc" id="L157">                bindings.put(slot.name(), ids.get(i));</span>
+<span class="fc" id="L158">                bind(root, ids, remaining, depth + 1, bindings, remainderSize);</span>
+<span class="fc" id="L159">                bindings.remove(slot.name());</span>
+<span class="fc" id="L160">                remaining[i] += slot.occurrences();</span>
+<span class="fc bfc" id="L161" title="All 2 branches covered.">                if (!complete) return;</span>
             }
-<span class="fc" id="L155">        }</span>
+<span class="fc" id="L163">        }</span>
 
         private void retain(EClassId root, List&lt;EClassId&gt; ids, int[] remaining,
                             Map&lt;String, EClassId&gt; bindings, int remainderSize) {
-<span class="fc" id="L159">            List&lt;EClassId&gt; remainder = List.of();</span>
-<span class="fc bfc" id="L160" title="All 2 branches covered.">            if (remainderSize &gt; 0) {</span>
-<span class="fc" id="L161">                remainder = new ArrayList&lt;&gt;(remainderSize);</span>
-<span class="fc bfc" id="L162" title="All 2 branches covered.">                for (int i = 0; i &lt; ids.size(); i++) {</span>
-<span class="fc bfc" id="L163" title="All 2 branches covered.">                    if (!spend()) return;</span>
-<span class="fc bfc" id="L164" title="All 2 branches covered.">                    for (int occurrence = 0; occurrence &lt; remaining[i]; occurrence++) {</span>
-<span class="pc bpc" id="L165" title="1 of 2 branches missed.">                        if (!spend()) return;</span>
-<span class="fc" id="L166">                        remainder.add(ids.get(i));</span>
+<span class="fc" id="L167">            List&lt;EClassId&gt; remainder = List.of();</span>
+<span class="fc bfc" id="L168" title="All 2 branches covered.">            if (remainderSize &gt; 0) {</span>
+<span class="fc" id="L169">                remainder = new ArrayList&lt;&gt;(remainderSize);</span>
+<span class="fc bfc" id="L170" title="All 2 branches covered.">                for (int i = 0; i &lt; ids.size(); i++) {</span>
+<span class="fc bfc" id="L171" title="All 2 branches covered.">                    if (!spend()) return;</span>
+<span class="fc bfc" id="L172" title="All 2 branches covered.">                    for (int occurrence = 0; occurrence &lt; remaining[i]; occurrence++) {</span>
+<span class="pc bpc" id="L173" title="1 of 2 branches missed.">                        if (!spend()) return;</span>
+<span class="fc" id="L174">                        remainder.add(ids.get(i));</span>
                     }
                 }
             }
-<span class="pc bpc" id="L170" title="1 of 2 branches missed.">            if (!matches.add(new ContextMatch(new EGraphPatternMatcher.Match(root, bindings), remainder))) {</span>
-<span class="nc" id="L171">                duplicateBindings++;</span>
+<span class="pc bpc" id="L178" title="1 of 2 branches missed.">            if (!matches.add(new ContextMatch(new EGraphPatternMatcher.Match(root, bindings), remainder))) {</span>
+<span class="nc" id="L179">                duplicateBindings++;</span>
             }
-<span class="fc" id="L173">        }</span>
+<span class="fc" id="L181">        }</span>
     }
 
     @Override public boolean equals(Object other) {
-<span class="pc bpc" id="L177" title="2 of 6 branches missed.">        return other instanceof FlatAcMatchPlan plan &amp;&amp; signature.equals(plan.signature) &amp;&amp; slots.equals(plan.slots);</span>
+<span class="pc bpc" id="L185" title="2 of 6 branches missed.">        return other instanceof FlatAcMatchPlan plan &amp;&amp; signature.equals(plan.signature) &amp;&amp; slots.equals(plan.slots);</span>
     }
 
-<span class="nc" id="L180">    @Override public int hashCode() { return Objects.hash(signature, slots); }</span>
+<span class="nc" id="L188">    @Override public int hashCode() { return Objects.hash(signature, slots); }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

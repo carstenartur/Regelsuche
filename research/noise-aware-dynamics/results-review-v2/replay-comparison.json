@@ -1,0 +1,31 @@
+{
+  "schema": "regelsuche.noise-aware-dynamics.review-replay/v1",
+  "sourceCommit": "9daa6de30c0b7f9383ae47062c41d734165fda44",
+  "originalSourceCommit": "7ac11c8682c5dc5a10a23bead46cf3f5d35649bd",
+  "originalRows": 108,
+  "replayedRows": 108,
+  "comparedFields": [
+    "family",
+    "seed",
+    "position_sigma",
+    "arm",
+    "external_mse",
+    "radial_power",
+    "source_weights",
+    "parameters",
+    "candidates",
+    "selected_gls_iterations",
+    "maximum_row_correlation",
+    "selection_steps",
+    "shooting_steps",
+    "shooting_failures",
+    "status"
+  ],
+  "changedFields": [],
+  "changedRows": 0,
+  "wallTimesExcluded": true,
+  "comparisonScope": "Exact equality of the 15 exported non-timing TSV fields, at their declared output precision; not a proof over other inputs.",
+  "originalSha256": "d2ba3bbe598144853f6e9a45fb7ef721cf5bfbdc98e2956063038915ac355cfc",
+  "replaySha256": "d0e02539a2377d20b864d0259266fe3fff943fa15e87aaa9841a7c5e4a46e1c4",
+  "originalV1EvidenceUnchanged": true
+}

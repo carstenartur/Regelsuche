@@ -164,8 +164,8 @@ public final class PolicyAwareBestFirstSearchStrategy implements SearchStrategy 
         ) {
 <span class="fc" id="L165">            Comparator&lt;RankedTransformation&gt; deterministic = Comparator</span>
 <span class="fc" id="L166">                .comparing((RankedTransformation ranked) -&gt; ranked.transformation().rule())</span>
-<span class="pc" id="L167">                .thenComparing(ranked -&gt; ranked.transformation().transformedExpression())</span>
-<span class="pc" id="L168">                .thenComparing(ranked -&gt; ranked.transformation().applicationKey());</span>
+<span class="fc" id="L167">                .thenComparing(ranked -&gt; ranked.transformation().transformedExpression())</span>
+<span class="fc" id="L168">                .thenComparing(ranked -&gt; ranked.transformation().applicationKey());</span>
 <span class="fc" id="L169">            List&lt;RankedTransformation&gt; ranked = new ArrayList&lt;&gt;();</span>
 <span class="fc bfc" id="L170" title="All 2 branches covered.">            for (Transformation transformation : transformations) {</span>
 <span class="fc" id="L171">                int distance = targetDistance.applyAsInt(transformation);</span>
@@ -307,7 +307,7 @@ public final class PolicyAwareBestFirstSearchStrategy implements SearchStrategy 
         private void admitted(SearchEvent event, boolean admitted, String outcome) {
 <span class="fc" id="L308">            MutableRankingEvent ranking = find(</span>
                 event,
-<span class="pc bpc" id="L310" title="2 of 4 branches missed.">                candidate -&gt; candidate.consideredBySearch</span>
+<span class="pc bpc" id="L310" title="1 of 4 branches missed.">                candidate -&gt; candidate.consideredBySearch</span>
                     &amp;&amp; !candidate.admissionResolved
 <span class="fc bfc" id="L312" title="All 2 branches covered.">                    &amp;&amp; &quot;generated&quot;.equals(candidate.admissionOutcome));</span>
 <span class="pc bpc" id="L313" title="1 of 2 branches missed.">            if (ranking == null) {</span>

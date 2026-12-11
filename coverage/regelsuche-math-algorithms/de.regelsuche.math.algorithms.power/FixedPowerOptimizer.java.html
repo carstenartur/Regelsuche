@@ -45,8 +45,8 @@ import java.util.*;
 <span class="fc" id="L45">        var work = new PowerWork(budget, cancellation);</span>
         try {
 <span class="fc" id="L47">            return new SearchResult(Optional.of(windowed(exponent, width, work)), &quot;CANDIDATE&quot;, work.used);</span>
-<span class="nc" id="L48">        } catch (PowerWork.Unavailable stop) {</span>
-<span class="nc" id="L49">            return new SearchResult(Optional.empty(), stop.getMessage(), work.used);</span>
+<span class="fc" id="L48">        } catch (PowerWork.Unavailable stop) {</span>
+<span class="fc" id="L49">            return new SearchResult(Optional.empty(), stop.getMessage(), work.used);</span>
         }
     }
 

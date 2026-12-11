@@ -73,8 +73,8 @@ public final class ParticleDynamics {
                        int maximumCandidates, double relativeTolerance) {
 <span class="fc" id="L74">            this(radialPowers, softenings, windowIntervals, maximumCandidates, relativeTolerance, true, true);</span>
 <span class="fc" id="L75">        }</span>
-<span class="nc" id="L76">        @Override public double[] radialPowers() { return radialPowers.clone(); }</span>
-<span class="nc" id="L77">        @Override public double[] softenings() { return softenings.clone(); }</span>
+<span class="fc" id="L76">        @Override public double[] radialPowers() { return radialPowers.clone(); }</span>
+<span class="fc" id="L77">        @Override public double[] softenings() { return softenings.clone(); }</span>
         public static Options defaults() {
 <span class="nc" id="L79">            return new Options(new double[] {-2, -1.5, -1, -.5, 0, .5, 1}, new double[] {0, .1}, 2, 512, .05);</span>
         }
@@ -111,7 +111,7 @@ public final class ParticleDynamics {
 <span class="fc bfc" id="L111" title="All 2 branches covered.">                if (fixed[i]) continue;</span>
 <span class="fc bfc" id="L112" title="All 2 branches covered.">                for (int a = 0; a &lt; d; a++) result[i][a] = linear * positions[i][a] + drift[a];</span>
 <span class="fc bfc" id="L113" title="All 2 branches covered.">                for (int j = 0; j &lt; n; j++) {</span>
-<span class="pc bpc" id="L114" title="1 of 4 branches missed.">                    if (i == j || sourceWeights[j] == 0) continue;</span>
+<span class="fc bfc" id="L114" title="All 4 branches covered.">                    if (i == j || sourceWeights[j] == 0) continue;</span>
 <span class="fc" id="L115">                    double factor = sourceWeights[j] * kernel(positions[i], positions[j], radialPower, softening)</span>
 <span class="fc bfc" id="L116" title="All 2 branches covered.">                            / (massPower == 0 ? 1 : masses[i]);</span>
 <span class="fc bfc" id="L117" title="All 2 branches covered.">                    for (int a = 0; a &lt; d; a++) result[i][a] += factor * (positions[j][a] - positions[i][a]);</span>
@@ -180,12 +180,12 @@ public final class ParticleDynamics {
 <span class="fc bfc" id="L180" title="All 2 branches covered.">        return selected &lt; 0 ? OptionalInt.empty() : OptionalInt.of(selected);</span>
     }
 
-<span class="fc" id="L183">    private record Spec(double power, double softening, int massPower, boolean individual,</span>
+<span class="fc" id="L183">    record Spec(double power, double softening, int massPower, boolean individual,</span>
                         boolean linear, boolean drift, boolean fixed) {
 <span class="fc bfc" id="L185" title="All 6 branches covered.">        int terms(int n, int d) { return (individual ? n : 1) + (linear ? 1 : 0) + (drift ? d : 0); }</span>
     }
 <span class="fc" id="L187">    private record Block(double[][] design, double[] target, int[] particles, double scale) {}</span>
-<span class="fc" id="L188">    private record Fitted(Law law, double[] coefficients, int complexity) {}</span>
+<span class="fc" id="L188">    record Fitted(Law law, double[] coefficients, int complexity) {}</span>
 <span class="fc" id="L189">    private record Candidate(Fitted fitted, double score) {}</span>
 
     /** Fits at least two independent trajectories; empty means no identifiable finite candidate. */
@@ -209,238 +209,267 @@ public final class ParticleDynamics {
 <span class="fc" id="L209">                specifications.size()));</span>
     }
 
+    /** Explicit covariance-aware search; selection trajectories never enter parameter fitting or source proposals. */
+    public static NoiseAwareParticleDynamics.Result fit(List&lt;Trajectory&gt; fitting, List&lt;Trajectory&gt; selection,
+                                                        NoiseAwareParticleDynamics.Options options) {
+<span class="fc" id="L215">        return NoiseAwareParticleDynamics.fit(fitting, selection, options);</span>
+    }
+
     private static void validateTrajectories(List&lt;Trajectory&gt; trajectories, Options options) {
-<span class="pc bpc" id="L213" title="1 of 4 branches missed.">        if (trajectories.size() &lt; 2 || trajectories.size() &gt; 32)</span>
-<span class="fc" id="L214">            throw new IllegalArgumentException(&quot;two to 32 independent trajectories required&quot;);</span>
-<span class="fc" id="L215">        int n = trajectories.get(0).masses.length, d = trajectories.get(0).positions[0][0].length;</span>
-<span class="fc" id="L216">        long rows = 0;</span>
-<span class="fc bfc" id="L217" title="All 2 branches covered.">        for (var t : trajectories) {</span>
-<span class="pc bpc" id="L218" title="3 of 6 branches missed.">            if (t.masses.length != n || t.positions[0][0].length != d || t.times.length &lt;= options.windowIntervals)</span>
-<span class="nc" id="L219">                throw new IllegalArgumentException(&quot;matching particles, dimension and nonempty integration windows required&quot;);</span>
-<span class="fc" id="L220">            rows += (long) ((t.times.length - 1) / options.windowIntervals) * n * d;</span>
-<span class="fc" id="L221">        }</span>
-<span class="pc bpc" id="L222" title="1 of 2 branches missed.">        if (rows &gt; 100_000) throw new IllegalArgumentException(&quot;particle balance row limit exceeded&quot;);</span>
-<span class="fc" id="L223">    }</span>
+<span class="pc bpc" id="L219" title="1 of 4 branches missed.">        if (trajectories.size() &lt; 2 || trajectories.size() &gt; 32)</span>
+<span class="fc" id="L220">            throw new IllegalArgumentException(&quot;two to 32 independent trajectories required&quot;);</span>
+<span class="fc" id="L221">        int n = trajectories.get(0).masses.length, d = trajectories.get(0).positions[0][0].length;</span>
+<span class="fc" id="L222">        long rows = 0;</span>
+<span class="fc bfc" id="L223" title="All 2 branches covered.">        for (var t : trajectories) {</span>
+<span class="pc bpc" id="L224" title="3 of 6 branches missed.">            if (t.masses.length != n || t.positions[0][0].length != d || t.times.length &lt;= options.windowIntervals)</span>
+<span class="nc" id="L225">                throw new IllegalArgumentException(&quot;matching particles, dimension and nonempty integration windows required&quot;);</span>
+<span class="fc" id="L226">            rows += (long) ((t.times.length - 1) / options.windowIntervals) * n * d;</span>
+<span class="fc" id="L227">        }</span>
+<span class="pc bpc" id="L228" title="1 of 2 branches missed.">        if (rows &gt; 100_000) throw new IllegalArgumentException(&quot;particle balance row limit exceeded&quot;);</span>
+<span class="fc" id="L229">    }</span>
 
     private static List&lt;Spec&gt; specifications(Options options) {
-<span class="fc" id="L226">        var result = new ArrayList&lt;Spec&gt;();</span>
-<span class="fc bfc" id="L227" title="All 4 branches covered.">        for (double p : options.radialPowers) for (double s : options.softenings) {</span>
+<span class="fc" id="L232">        var result = new ArrayList&lt;Spec&gt;();</span>
+<span class="fc bfc" id="L233" title="All 4 branches covered.">        for (double p : options.radialPowers) for (double s : options.softenings) {</span>
             // High to low bits retain the original q, individual, linear, drift, fixed loop order.
-<span class="fc bfc" id="L229" title="All 2 branches covered.">            for (int flags = 0; flags &lt; 32; flags++) {</span>
-<span class="fc" id="L230">                checkCancelled();</span>
-<span class="fc bfc" id="L231" title="All 8 branches covered.">                var spec = new Spec(p, s, flags / 16, (flags &amp; 8) != 0, (flags &amp; 4) != 0,</span>
+<span class="fc bfc" id="L235" title="All 2 branches covered.">            for (int flags = 0; flags &lt; 32; flags++) {</span>
+<span class="fc" id="L236">                checkCancelled();</span>
+<span class="fc bfc" id="L237" title="All 8 branches covered.">                var spec = new Spec(p, s, flags / 16, (flags &amp; 8) != 0, (flags &amp; 4) != 0,</span>
                         (flags &amp; 2) != 0, (flags &amp; 1) != 0);
-<span class="fc bfc" id="L233" title="All 10 branches covered.">                if (spec.individual &amp;&amp; !options.heterogeneousSources</span>
-<span class="fc" id="L234">                        || (spec.linear || spec.drift) &amp;&amp; !options.affineField) continue;</span>
-<span class="fc bfc" id="L235" title="All 2 branches covered.">                if (result.size() == options.maximumCandidates) return result;</span>
-<span class="fc" id="L236">                result.add(spec);</span>
+<span class="fc bfc" id="L239" title="All 10 branches covered.">                if (spec.individual &amp;&amp; !options.heterogeneousSources</span>
+<span class="fc" id="L240">                        || (spec.linear || spec.drift) &amp;&amp; !options.affineField) continue;</span>
+<span class="fc bfc" id="L241" title="All 2 branches covered.">                if (result.size() == options.maximumCandidates) return result;</span>
+<span class="fc" id="L242">                result.add(spec);</span>
             }
         }
-<span class="fc" id="L239">        return result;</span>
+<span class="fc" id="L245">        return result;</span>
     }
 
     private static Candidate assessCandidate(List&lt;Trajectory&gt; trajectories, Spec spec, Options options) {
-<span class="fc" id="L243">        var blocks = new ArrayList&lt;Block&gt;();</span>
-<span class="fc bfc" id="L244" title="All 2 branches covered.">        for (var trajectory : trajectories) {</span>
-<span class="fc bfc" id="L245" title="All 2 branches covered.">            var block = options.weakPosition ? positionBlock(trajectory, spec, options.windowIntervals)</span>
-<span class="fc" id="L246">                    : block(trajectory, spec, options.windowIntervals);</span>
-<span class="fc bfc" id="L247" title="All 2 branches covered.">            if (block == null) return null;</span>
-<span class="fc" id="L248">            blocks.add(block);</span>
-<span class="fc" id="L249">        }</span>
-<span class="fc" id="L250">        double score = validationScore(trajectories, blocks, spec);</span>
-<span class="fc bfc" id="L251" title="All 2 branches covered.">        if (!Double.isFinite(score)) return null;</span>
-<span class="fc" id="L252">        var fitted = fitRows(trajectories, blocks, spec, -1);</span>
-<span class="pc bpc" id="L253" title="1 of 2 branches missed.">        return fitted == null ? null : new Candidate(fitted, score);</span>
+<span class="fc" id="L249">        var blocks = new ArrayList&lt;Block&gt;();</span>
+<span class="fc bfc" id="L250" title="All 2 branches covered.">        for (var trajectory : trajectories) {</span>
+<span class="fc bfc" id="L251" title="All 2 branches covered.">            var block = options.weakPosition ? positionBlock(trajectory, spec, options.windowIntervals)</span>
+<span class="fc" id="L252">                    : block(trajectory, spec, options.windowIntervals);</span>
+<span class="fc bfc" id="L253" title="All 2 branches covered.">            if (block == null) return null;</span>
+<span class="fc" id="L254">            blocks.add(block);</span>
+<span class="fc" id="L255">        }</span>
+<span class="fc" id="L256">        double score = validationScore(trajectories, blocks, spec);</span>
+<span class="fc bfc" id="L257" title="All 2 branches covered.">        if (!Double.isFinite(score)) return null;</span>
+<span class="fc" id="L258">        var fitted = fitRows(trajectories, blocks, spec, -1);</span>
+<span class="pc bpc" id="L259" title="1 of 2 branches missed.">        return fitted == null ? null : new Candidate(fitted, score);</span>
     }
 
     private static double validationScore(List&lt;Trajectory&gt; trajectories, List&lt;Block&gt; blocks, Spec spec) {
-<span class="fc" id="L257">        double score = 0;</span>
-<span class="fc bfc" id="L258" title="All 2 branches covered.">        for (int heldOut = 0; heldOut &lt; trajectories.size(); heldOut++) {</span>
-<span class="fc" id="L259">            checkCancelled();</span>
-<span class="fc" id="L260">            var law = fitRows(trajectories, blocks, spec, heldOut);</span>
-<span class="fc bfc" id="L261" title="All 2 branches covered.">            if (law == null) return Double.NaN;</span>
-<span class="fc" id="L262">            score += error(blocks.get(heldOut), law) / trajectories.size();</span>
+<span class="fc" id="L263">        double score = 0;</span>
+<span class="fc bfc" id="L264" title="All 2 branches covered.">        for (int heldOut = 0; heldOut &lt; trajectories.size(); heldOut++) {</span>
+<span class="fc" id="L265">            checkCancelled();</span>
+<span class="fc" id="L266">            var law = fitRows(trajectories, blocks, spec, heldOut);</span>
+<span class="fc bfc" id="L267" title="All 2 branches covered.">            if (law == null) return Double.NaN;</span>
+<span class="fc" id="L268">            score += error(blocks.get(heldOut), law) / trajectories.size();</span>
         }
-<span class="fc" id="L264">        return score;</span>
+<span class="fc" id="L270">        return score;</span>
     }
 
     private static Block block(Trajectory t, Spec spec, int window) {
-<span class="fc" id="L268">        int n = t.masses.length, d = t.positions[0][0].length, terms = spec.terms(n, d);</span>
-<span class="fc" id="L269">        int count = ((t.times.length - 1) / window) * n * d;</span>
-<span class="fc" id="L270">        double[][] design = new double[count][terms];</span>
-<span class="fc" id="L271">        double[] target = new double[count];</span>
-<span class="fc" id="L272">        int[] particles = new int[count];</span>
-<span class="fc" id="L273">        int row = 0;</span>
-<span class="fc" id="L274">        double scale = 0;</span>
-<span class="fc bfc" id="L275" title="All 2 branches covered.">        for (int start = 0; start + window &lt; t.times.length; start += window) {</span>
-<span class="fc" id="L276">            checkCancelled();</span>
-<span class="fc bfc" id="L277" title="All 4 branches covered.">            for (int i = 0; i &lt; n; i++) for (int a = 0; a &lt; d; a++) {</span>
-<span class="fc" id="L278">                target[row] = t.velocities[start + window][i][a] - t.velocities[start][i][a];</span>
-<span class="pc bpc" id="L279" title="1 of 2 branches missed.">                if (!Double.isFinite(target[row])) return null;</span>
-<span class="fc" id="L280">                scale = Math.max(scale, Math.abs(target[row]));</span>
-<span class="fc" id="L281">                particles[row] = i;</span>
-<span class="fc bfc" id="L282" title="All 2 branches covered.">                for (int k = start; k &lt; start + window; k++) {</span>
-<span class="fc" id="L283">                    double dt = (t.times[k + 1] - t.times[k]) * .5;</span>
-<span class="fc" id="L284">                    double[] left = features(t.positions[k], t.masses, i, a, spec);</span>
-<span class="fc" id="L285">                    double[] right = features(t.positions[k + 1], t.masses, i, a, spec);</span>
-<span class="fc bfc" id="L286" title="All 2 branches covered.">                    for (int c = 0; c &lt; terms; c++) design[row][c] += dt * (left[c] + right[c]);</span>
+<span class="fc" id="L274">        int n = t.masses.length, d = t.positions[0][0].length, terms = spec.terms(n, d);</span>
+<span class="fc" id="L275">        int count = ((t.times.length - 1) / window) * n * d;</span>
+<span class="fc" id="L276">        double[][] design = new double[count][terms];</span>
+<span class="fc" id="L277">        double[] target = new double[count];</span>
+<span class="fc" id="L278">        int[] particles = new int[count];</span>
+<span class="fc" id="L279">        int row = 0;</span>
+<span class="fc" id="L280">        double scale = 0;</span>
+<span class="fc bfc" id="L281" title="All 2 branches covered.">        for (int start = 0; start + window &lt; t.times.length; start += window) {</span>
+<span class="fc" id="L282">            checkCancelled();</span>
+<span class="fc bfc" id="L283" title="All 4 branches covered.">            for (int i = 0; i &lt; n; i++) for (int a = 0; a &lt; d; a++) {</span>
+<span class="fc" id="L284">                target[row] = t.velocities[start + window][i][a] - t.velocities[start][i][a];</span>
+<span class="pc bpc" id="L285" title="1 of 2 branches missed.">                if (!Double.isFinite(target[row])) return null;</span>
+<span class="fc" id="L286">                scale = Math.max(scale, Math.abs(target[row]));</span>
+<span class="fc" id="L287">                particles[row] = i;</span>
+<span class="fc bfc" id="L288" title="All 2 branches covered.">                for (int k = start; k &lt; start + window; k++) {</span>
+<span class="fc" id="L289">                    double dt = (t.times[k + 1] - t.times[k]) * .5;</span>
+<span class="fc" id="L290">                    double[] left = features(t.positions[k], t.masses, i, a, spec);</span>
+<span class="fc" id="L291">                    double[] right = features(t.positions[k + 1], t.masses, i, a, spec);</span>
+<span class="fc bfc" id="L292" title="All 2 branches covered.">                    for (int c = 0; c &lt; terms; c++) design[row][c] += dt * (left[c] + right[c]);</span>
                 }
-<span class="fc bfc" id="L288" title="All 2 branches covered.">                if (!finite(design[row])) return null;</span>
-<span class="fc" id="L289">                row++;</span>
+<span class="fc bfc" id="L294" title="All 2 branches covered.">                if (!finite(design[row])) return null;</span>
+<span class="fc" id="L295">                row++;</span>
             }
         }
-<span class="fc" id="L292">        return new Block(design, target, particles, Math.max(scale, 1e-100));</span>
+<span class="fc" id="L298">        return new Block(design, target, particles, Math.max(scale, 1e-100));</span>
     }
 
     private static Block positionBlock(Trajectory t, Spec spec, int window) {
-<span class="fc" id="L296">        int n = t.masses.length, d = t.positions[0][0].length;</span>
-<span class="fc" id="L297">        int count = ((t.times.length - 1) / window) * n * d;</span>
-<span class="fc" id="L298">        double[][] design = new double[count][];</span>
-<span class="fc" id="L299">        double[] target = new double[count];</span>
-<span class="fc" id="L300">        int[] particles = new int[count];</span>
-<span class="fc" id="L301">        int row = 0;</span>
-<span class="fc" id="L302">        double scale = 0;</span>
-<span class="fc bfc" id="L303" title="All 2 branches covered.">        for (int start = 0; start + window &lt; t.times.length; start += window) {</span>
-<span class="fc" id="L304">            checkCancelled();</span>
-<span class="fc" id="L305">            double[] times = Arrays.copyOfRange(t.times, start, start + window + 1);</span>
-<span class="fc bfc" id="L306" title="All 4 branches covered.">            for (int i = 0; i &lt; n; i++) for (int a = 0; a &lt; d; a++) {</span>
-<span class="fc" id="L307">                double[] observed = new double[window + 1];</span>
-<span class="fc" id="L308">                double[][] features = new double[window + 1][];</span>
-<span class="fc bfc" id="L309" title="All 2 branches covered.">                for (int k = 0; k &lt;= window; k++) {</span>
-<span class="fc" id="L310">                    observed[k] = t.positions[start + k][i][a];</span>
-<span class="fc" id="L311">                    features[k] = features(t.positions[start + k], t.masses, i, a, spec);</span>
-<span class="pc bpc" id="L312" title="1 of 2 branches missed.">                    if (!finite(features[k])) return null;</span>
+<span class="fc" id="L302">        int n = t.masses.length, d = t.positions[0][0].length;</span>
+<span class="fc" id="L303">        int count = ((t.times.length - 1) / window) * n * d;</span>
+<span class="fc" id="L304">        double[][] design = new double[count][];</span>
+<span class="fc" id="L305">        double[] target = new double[count];</span>
+<span class="fc" id="L306">        int[] particles = new int[count];</span>
+<span class="fc" id="L307">        int row = 0;</span>
+<span class="fc" id="L308">        double scale = 0;</span>
+<span class="fc bfc" id="L309" title="All 2 branches covered.">        for (int start = 0; start + window &lt; t.times.length; start += window) {</span>
+<span class="fc" id="L310">            checkCancelled();</span>
+<span class="fc" id="L311">            double[] times = Arrays.copyOfRange(t.times, start, start + window + 1);</span>
+<span class="fc bfc" id="L312" title="All 4 branches covered.">            for (int i = 0; i &lt; n; i++) for (int a = 0; a &lt; d; a++) {</span>
+<span class="fc" id="L313">                double[] observed = new double[window + 1];</span>
+<span class="fc" id="L314">                double[][] features = new double[window + 1][];</span>
+<span class="fc bfc" id="L315" title="All 2 branches covered.">                for (int k = 0; k &lt;= window; k++) {</span>
+<span class="fc" id="L316">                    observed[k] = t.positions[start + k][i][a];</span>
+<span class="fc" id="L317">                    features[k] = features(t.positions[start + k], t.masses, i, a, spec);</span>
+<span class="pc bpc" id="L318" title="1 of 2 branches missed.">                    if (!finite(features[k])) return null;</span>
                 }
                 final WeakPositionBalance.Row balance;
                 try {
-<span class="fc" id="L316">                    balance = WeakPositionBalance.fitRow(times, observed, features);</span>
-<span class="nc" id="L317">                } catch (ArithmeticException unrepresentable) {</span>
-<span class="nc" id="L318">                    return null;</span>
-<span class="fc" id="L319">                }</span>
-<span class="fc" id="L320">                design[row] = balance.averagedFeatures();</span>
-<span class="fc" id="L321">                target[row] = balance.accelerationMoment();</span>
-<span class="fc" id="L322">                particles[row] = i;</span>
-<span class="fc" id="L323">                scale = Math.max(scale, Math.abs(target[row]));</span>
-<span class="fc" id="L324">                row++;</span>
+<span class="fc" id="L322">                    balance = WeakPositionBalance.fitRow(times, observed, features);</span>
+<span class="nc" id="L323">                } catch (ArithmeticException unrepresentable) {</span>
+<span class="nc" id="L324">                    return null;</span>
+<span class="fc" id="L325">                }</span>
+<span class="fc" id="L326">                design[row] = balance.averagedFeatures();</span>
+<span class="fc" id="L327">                target[row] = balance.accelerationMoment();</span>
+<span class="fc" id="L328">                particles[row] = i;</span>
+<span class="fc" id="L329">                scale = Math.max(scale, Math.abs(target[row]));</span>
+<span class="fc" id="L330">                row++;</span>
             }
         }
-<span class="fc" id="L327">        return new Block(design, target, particles, Math.max(scale, 1e-100));</span>
+<span class="fc" id="L333">        return new Block(design, target, particles, Math.max(scale, 1e-100));</span>
     }
 
-    private static double[] features(double[][] x, double[] masses, int i, int axis, Spec spec) {
-<span class="fc" id="L331">        int n = x.length, d = x[0].length;</span>
-<span class="fc" id="L332">        double[] result = new double[spec.terms(n, d)];</span>
-<span class="fc bfc" id="L333" title="All 2 branches covered.">        for (int j = 0; j &lt; n; j++) {</span>
-<span class="fc bfc" id="L334" title="All 2 branches covered.">            if (i == j) continue;</span>
-<span class="fc" id="L335">            double value = kernel(x[i], x[j], spec.power, spec.softening) * (x[j][axis] - x[i][axis])</span>
-<span class="fc bfc" id="L336" title="All 2 branches covered.">                    / (spec.massPower == 0 ? 1 : masses[i]);</span>
-<span class="fc bfc" id="L337" title="All 2 branches covered.">            result[spec.individual ? j : 0] += value;</span>
+    static double[] features(double[][] x, double[] masses, int i, int axis, Spec spec) {
+<span class="fc" id="L337">        int n = x.length, d = x[0].length;</span>
+<span class="fc" id="L338">        double[] result = new double[spec.terms(n, d)];</span>
+<span class="fc bfc" id="L339" title="All 2 branches covered.">        for (int j = 0; j &lt; n; j++) {</span>
+<span class="fc bfc" id="L340" title="All 2 branches covered.">            if (i == j) continue;</span>
+<span class="fc" id="L341">            double value = kernel(x[i], x[j], spec.power, spec.softening) * (x[j][axis] - x[i][axis])</span>
+<span class="fc bfc" id="L342" title="All 2 branches covered.">                    / (spec.massPower == 0 ? 1 : masses[i]);</span>
+<span class="fc bfc" id="L343" title="All 2 branches covered.">            result[spec.individual ? j : 0] += value;</span>
         }
-<span class="fc bfc" id="L339" title="All 2 branches covered.">        int c = spec.individual ? n : 1;</span>
-<span class="fc bfc" id="L340" title="All 2 branches covered.">        if (spec.linear) result[c++] = x[i][axis];</span>
-<span class="fc bfc" id="L341" title="All 2 branches covered.">        if (spec.drift) result[c + axis] = 1;</span>
-<span class="fc" id="L342">        return result;</span>
+<span class="fc bfc" id="L345" title="All 2 branches covered.">        int c = spec.individual ? n : 1;</span>
+<span class="fc bfc" id="L346" title="All 2 branches covered.">        if (spec.linear) result[c++] = x[i][axis];</span>
+<span class="fc bfc" id="L347" title="All 2 branches covered.">        if (spec.drift) result[c + axis] = 1;</span>
+<span class="fc" id="L348">        return result;</span>
+    }
+
+    /** Analytic force-feature sensitivities to every position coordinate; columns match features(). */
+    static double[][] featureJacobian(double[][] x, double[] masses, int i, int axis, Spec spec) {
+<span class="fc" id="L353">        int n = x.length, d = x[0].length;</span>
+<span class="fc" id="L354">        double[][] derivative = new double[n * d][spec.terms(n, d)];</span>
+<span class="fc bfc" id="L355" title="All 4 branches covered.">        for (int j = 0; j &lt; n; j++) if (i != j) {</span>
+<span class="fc" id="L356">            double squared = spec.softening * spec.softening;</span>
+<span class="fc bfc" id="L357" title="All 2 branches covered.">            for (int b = 0; b &lt; d; b++) squared += (x[j][b] - x[i][b]) * (x[j][b] - x[i][b]);</span>
+<span class="fc" id="L358">            double radial = kernel(x[i], x[j], spec.power, spec.softening);</span>
+<span class="fc bfc" id="L359" title="All 2 branches covered.">            int column = spec.individual ? j : 0;</span>
+<span class="fc bfc" id="L360" title="All 2 branches covered.">            for (int b = 0; b &lt; d; b++) {</span>
+<span class="fc bfc" id="L361" title="All 2 branches covered.">                double value = b == axis ? radial : 0;</span>
+<span class="pc bpc" id="L362" title="1 of 4 branches missed.">                if (spec.power != 1 &amp;&amp; squared != 0)</span>
+<span class="fc" id="L363">                    value += (spec.power - 1) * (x[j][axis] - x[i][axis]) * (x[j][b] - x[i][b])</span>
+<span class="fc" id="L364">                            * Math.pow(squared, .5 * (spec.power - 3));</span>
+<span class="fc bfc" id="L365" title="All 2 branches covered.">                value /= spec.massPower == 0 ? 1 : masses[i];</span>
+<span class="fc" id="L366">                derivative[j * d + b][column] += value;</span>
+<span class="fc" id="L367">                derivative[i * d + b][column] -= value;</span>
+            }
+        }
+<span class="pc bpc" id="L370" title="1 of 4 branches missed.">        if (spec.linear) derivative[i * d + axis][spec.individual ? n : 1] = 1;</span>
+<span class="fc" id="L371">        return derivative;</span>
     }
 
     private static Fitted fitRows(List&lt;Trajectory&gt; trajectories, List&lt;Block&gt; blocks, Spec spec, int excluded) {
-<span class="fc" id="L346">        checkCancelled();</span>
-<span class="fc" id="L347">        int n = trajectories.get(0).masses.length, d = trajectories.get(0).positions[0][0].length;</span>
-<span class="fc" id="L348">        boolean[] fixed = fixedParticles(trajectories, spec, excluded);</span>
-<span class="fc" id="L349">        int terms = spec.terms(n, d), count = fittingRowCount(blocks, fixed, excluded);</span>
-<span class="pc bpc" id="L350" title="1 of 2 branches missed.">        if (count &lt; terms) return null;</span>
-<span class="fc" id="L351">        double[][] columns = new double[terms][count];</span>
-<span class="fc" id="L352">        double[] target = new double[count];</span>
-<span class="fc" id="L353">        int row = 0;</span>
-<span class="fc bfc" id="L354" title="All 4 branches covered.">        for (int k = 0; k &lt; blocks.size(); k++) if (k != excluded)</span>
-<span class="fc" id="L355">            row = appendRows(blocks.get(k), fixed, columns, target, row);</span>
-<span class="fc" id="L356">        double[] coefficients = CenteredLeastSquares.solveUncenteredFullRank(columns, target);</span>
-<span class="pc bpc" id="L357" title="1 of 4 branches missed.">        if (coefficients == null || !finite(coefficients)) return null;</span>
-<span class="fc" id="L358">        return fittedLaw(spec, fixed, coefficients, d);</span>
+<span class="fc" id="L375">        checkCancelled();</span>
+<span class="fc" id="L376">        int n = trajectories.get(0).masses.length, d = trajectories.get(0).positions[0][0].length;</span>
+<span class="fc" id="L377">        boolean[] fixed = fixedParticles(trajectories, spec, excluded);</span>
+<span class="fc" id="L378">        int terms = spec.terms(n, d), count = fittingRowCount(blocks, fixed, excluded);</span>
+<span class="pc bpc" id="L379" title="1 of 2 branches missed.">        if (count &lt; terms) return null;</span>
+<span class="fc" id="L380">        double[][] columns = new double[terms][count];</span>
+<span class="fc" id="L381">        double[] target = new double[count];</span>
+<span class="fc" id="L382">        int row = 0;</span>
+<span class="fc bfc" id="L383" title="All 4 branches covered.">        for (int k = 0; k &lt; blocks.size(); k++) if (k != excluded)</span>
+<span class="fc" id="L384">            row = appendRows(blocks.get(k), fixed, columns, target, row);</span>
+<span class="fc" id="L385">        double[] coefficients = CenteredLeastSquares.solveUncenteredFullRank(columns, target);</span>
+<span class="pc bpc" id="L386" title="1 of 4 branches missed.">        if (coefficients == null || !finite(coefficients)) return null;</span>
+<span class="fc" id="L387">        return fittedLaw(spec, fixed, coefficients, d);</span>
     }
 
-    private static boolean[] fixedParticles(List&lt;Trajectory&gt; trajectories, Spec spec, int excluded) {
-<span class="fc" id="L362">        int n = trajectories.get(0).masses.length;</span>
-<span class="fc" id="L363">        boolean[] fixed = new boolean[n];</span>
-<span class="fc bfc" id="L364" title="All 2 branches covered.">        if (!spec.fixed) return fixed;</span>
-<span class="fc" id="L365">        Arrays.fill(fixed, true);</span>
-<span class="fc bfc" id="L366" title="All 4 branches covered.">        for (int k = 0; k &lt; trajectories.size(); k++) if (k != excluded) {</span>
-<span class="fc" id="L367">            var trajectory = trajectories.get(k);</span>
-<span class="fc bfc" id="L368" title="All 2 branches covered.">            for (int i = 0; i &lt; n; i++) fixed[i] &amp;= stationary(trajectory, i);</span>
+    static boolean[] fixedParticles(List&lt;Trajectory&gt; trajectories, Spec spec, int excluded) {
+<span class="fc" id="L391">        int n = trajectories.get(0).masses.length;</span>
+<span class="fc" id="L392">        boolean[] fixed = new boolean[n];</span>
+<span class="fc bfc" id="L393" title="All 2 branches covered.">        if (!spec.fixed) return fixed;</span>
+<span class="fc" id="L394">        Arrays.fill(fixed, true);</span>
+<span class="fc bfc" id="L395" title="All 4 branches covered.">        for (int k = 0; k &lt; trajectories.size(); k++) if (k != excluded) {</span>
+<span class="fc" id="L396">            var trajectory = trajectories.get(k);</span>
+<span class="fc bfc" id="L397" title="All 2 branches covered.">            for (int i = 0; i &lt; n; i++) fixed[i] &amp;= stationary(trajectory, i);</span>
         }
-<span class="fc" id="L370">        return fixed;</span>
+<span class="fc" id="L399">        return fixed;</span>
     }
 
     private static boolean stationary(Trajectory t, int particle) {
-<span class="fc" id="L374">        boolean stationary = true;</span>
-<span class="fc bfc" id="L375" title="All 4 branches covered.">        for (int a = 0; a &lt; t.positions[0][particle].length; a++) for (int j = 0; j &lt; t.times.length; j++) {</span>
-<span class="fc" id="L376">            double tolerance = 1e-12 * Math.max(1, Math.abs(t.positions[0][particle][a]));</span>
-<span class="fc bfc" id="L377" title="All 2 branches covered.">            stationary &amp;= Math.abs(t.positions[j][particle][a] - t.positions[0][particle][a]) &lt;= tolerance</span>
-<span class="fc bfc" id="L378" title="All 2 branches covered.">                    &amp;&amp; Math.abs(t.velocities[j][particle][a]) &lt;= tolerance;</span>
+<span class="fc" id="L403">        boolean stationary = true;</span>
+<span class="fc bfc" id="L404" title="All 4 branches covered.">        for (int a = 0; a &lt; t.positions[0][particle].length; a++) for (int j = 0; j &lt; t.times.length; j++) {</span>
+<span class="fc" id="L405">            double tolerance = 1e-12 * Math.max(1, Math.abs(t.positions[0][particle][a]));</span>
+<span class="fc bfc" id="L406" title="All 2 branches covered.">            stationary &amp;= Math.abs(t.positions[j][particle][a] - t.positions[0][particle][a]) &lt;= tolerance</span>
+<span class="fc bfc" id="L407" title="All 2 branches covered.">                    &amp;&amp; Math.abs(t.velocities[j][particle][a]) &lt;= tolerance;</span>
         }
-<span class="fc" id="L380">        return stationary;</span>
+<span class="fc" id="L409">        return stationary;</span>
     }
 
     private static int fittingRowCount(List&lt;Block&gt; blocks, boolean[] fixed, int excluded) {
-<span class="fc" id="L384">        int count = 0;</span>
-<span class="fc bfc" id="L385" title="All 4 branches covered.">        for (int k = 0; k &lt; blocks.size(); k++) if (k != excluded)</span>
-<span class="fc bfc" id="L386" title="All 4 branches covered.">            for (int particle : blocks.get(k).particles) if (!fixed[particle]) count++;</span>
-<span class="fc" id="L387">        return count;</span>
+<span class="fc" id="L413">        int count = 0;</span>
+<span class="fc bfc" id="L414" title="All 4 branches covered.">        for (int k = 0; k &lt; blocks.size(); k++) if (k != excluded)</span>
+<span class="fc bfc" id="L415" title="All 4 branches covered.">            for (int particle : blocks.get(k).particles) if (!fixed[particle]) count++;</span>
+<span class="fc" id="L416">        return count;</span>
     }
 
     private static int appendRows(Block block, boolean[] fixed, double[][] columns, double[] target, int row) {
-<span class="fc" id="L391">        double weight = 1 / Math.sqrt(block.target.length);</span>
-<span class="fc bfc" id="L392" title="All 4 branches covered.">        for (int j = 0; j &lt; block.target.length; j++) if (!fixed[block.particles[j]]) {</span>
-<span class="fc bfc" id="L393" title="All 2 branches covered.">            for (int c = 0; c &lt; columns.length; c++) columns[c][row] = weight * block.design[j][c];</span>
-<span class="fc" id="L394">            target[row++] = weight * block.target[j];</span>
+<span class="fc" id="L420">        double weight = 1 / Math.sqrt(block.target.length);</span>
+<span class="fc bfc" id="L421" title="All 4 branches covered.">        for (int j = 0; j &lt; block.target.length; j++) if (!fixed[block.particles[j]]) {</span>
+<span class="fc bfc" id="L422" title="All 2 branches covered.">            for (int c = 0; c &lt; columns.length; c++) columns[c][row] = weight * block.design[j][c];</span>
+<span class="fc" id="L423">            target[row++] = weight * block.target[j];</span>
         }
-<span class="fc" id="L396">        return row;</span>
+<span class="fc" id="L425">        return row;</span>
     }
 
-    private static Fitted fittedLaw(Spec spec, boolean[] fixed, double[] coefficients, int d) {
-<span class="fc" id="L400">        int n = fixed.length;</span>
-<span class="fc" id="L401">        double[] sources = new double[n], drift = new double[d];</span>
-<span class="fc bfc" id="L402" title="All 4 branches covered.">        for (int i = 0; i &lt; n; i++) sources[i] = coefficients[spec.individual ? i : 0];</span>
-<span class="fc bfc" id="L403" title="All 2 branches covered.">        int c = spec.individual ? n : 1;</span>
-<span class="fc bfc" id="L404" title="All 2 branches covered.">        double linear = spec.linear ? coefficients[c++] : 0;</span>
-<span class="fc bfc" id="L405" title="All 2 branches covered.">        if (spec.drift) System.arraycopy(coefficients, c, drift, 0, d);</span>
-<span class="fc" id="L406">        int complexity = spec.terms(n, d);</span>
-<span class="fc bfc" id="L407" title="All 4 branches covered.">        for (boolean value : fixed) if (value) complexity++;</span>
-<span class="fc" id="L408">        return new Fitted(new Law(spec.power, spec.softening, spec.massPower, sources, linear, drift, fixed),</span>
+    static Fitted fittedLaw(Spec spec, boolean[] fixed, double[] coefficients, int d) {
+<span class="fc" id="L429">        int n = fixed.length;</span>
+<span class="fc" id="L430">        double[] sources = new double[n], drift = new double[d];</span>
+<span class="fc bfc" id="L431" title="All 4 branches covered.">        for (int i = 0; i &lt; n; i++) sources[i] = coefficients[spec.individual ? i : 0];</span>
+<span class="fc bfc" id="L432" title="All 2 branches covered.">        int c = spec.individual ? n : 1;</span>
+<span class="fc bfc" id="L433" title="All 2 branches covered.">        double linear = spec.linear ? coefficients[c++] : 0;</span>
+<span class="fc bfc" id="L434" title="All 2 branches covered.">        if (spec.drift) System.arraycopy(coefficients, c, drift, 0, d);</span>
+<span class="fc" id="L435">        int complexity = spec.terms(n, d);</span>
+<span class="fc bfc" id="L436" title="All 4 branches covered.">        for (boolean value : fixed) if (value) complexity++;</span>
+<span class="fc" id="L437">        return new Fitted(new Law(spec.power, spec.softening, spec.massPower, sources, linear, drift, fixed),</span>
                 coefficients, complexity);
     }
 
     private static double error(Block block, Fitted fitted) {
-<span class="fc" id="L413">        double sum = 0;</span>
-<span class="fc bfc" id="L414" title="All 2 branches covered.">        for (int row = 0; row &lt; block.target.length; row++) {</span>
-<span class="fc" id="L415">            double prediction = 0;</span>
-<span class="fc bfc" id="L416" title="All 4 branches covered.">            if (!fitted.law.fixed[block.particles[row]]) for (int c = 0; c &lt; fitted.coefficients.length; c++)</span>
-<span class="fc" id="L417">                prediction += fitted.coefficients[c] * block.design[row][c];</span>
-<span class="fc" id="L418">            double residual = prediction / block.scale - block.target[row] / block.scale;</span>
-<span class="fc" id="L419">            sum += residual * residual;</span>
+<span class="fc" id="L442">        double sum = 0;</span>
+<span class="fc bfc" id="L443" title="All 2 branches covered.">        for (int row = 0; row &lt; block.target.length; row++) {</span>
+<span class="fc" id="L444">            double prediction = 0;</span>
+<span class="fc bfc" id="L445" title="All 4 branches covered.">            if (!fitted.law.fixed[block.particles[row]]) for (int c = 0; c &lt; fitted.coefficients.length; c++)</span>
+<span class="fc" id="L446">                prediction += fitted.coefficients[c] * block.design[row][c];</span>
+<span class="fc" id="L447">            double residual = prediction / block.scale - block.target[row] / block.scale;</span>
+<span class="fc" id="L448">            sum += residual * residual;</span>
         }
-<span class="fc" id="L421">        return sum / block.target.length;</span>
+<span class="fc" id="L450">        return sum / block.target.length;</span>
     }
 
     private static double kernel(double[] a, double[] b, double power, double softening) {
-<span class="fc" id="L425">        double squared = softening * softening;</span>
-<span class="fc bfc" id="L426" title="All 2 branches covered.">        for (int i = 0; i &lt; a.length; i++) squared += (b[i] - a[i]) * (b[i] - a[i]);</span>
-<span class="fc" id="L427">        return Math.pow(squared, .5 * (power - 1));</span>
+<span class="fc" id="L454">        double squared = softening * softening;</span>
+<span class="fc bfc" id="L455" title="All 2 branches covered.">        for (int i = 0; i &lt; a.length; i++) squared += (b[i] - a[i]) * (b[i] - a[i]);</span>
+<span class="fc" id="L456">        return Math.pow(squared, .5 * (power - 1));</span>
     }
 
     private static void validate(double[][] x, double[][] v, double[] masses) {
-<span class="fc" id="L431">        int n = masses.length;</span>
-<span class="pc bpc" id="L432" title="6 of 12 branches missed.">        if (n &lt; 1 || n &gt; 64 || x.length != n || v.length != n || x[0].length &lt; 1 || x[0].length &gt; 3)</span>
-<span class="nc" id="L433">            throw new IllegalArgumentException(&quot;one to 64 particles in one to 3 dimensions required&quot;);</span>
-<span class="pc bpc" id="L434" title="2 of 6 branches missed.">        for (int i = 0; i &lt; n; i++) if (x[i].length != x[0].length || v[i].length != x[0].length</span>
-<span class="pc bpc" id="L435" title="3 of 8 branches missed.">                || !finite(x[i]) || !finite(v[i]) || !(masses[i] &gt; 0) || !Double.isFinite(masses[i]))</span>
-<span class="fc" id="L436">            throw new IllegalArgumentException(&quot;finite matching vectors and positive masses required&quot;);</span>
-<span class="fc" id="L437">    }</span>
+<span class="fc" id="L460">        int n = masses.length;</span>
+<span class="pc bpc" id="L461" title="6 of 12 branches missed.">        if (n &lt; 1 || n &gt; 64 || x.length != n || v.length != n || x[0].length &lt; 1 || x[0].length &gt; 3)</span>
+<span class="nc" id="L462">            throw new IllegalArgumentException(&quot;one to 64 particles in one to 3 dimensions required&quot;);</span>
+<span class="pc bpc" id="L463" title="2 of 6 branches missed.">        for (int i = 0; i &lt; n; i++) if (x[i].length != x[0].length || v[i].length != x[0].length</span>
+<span class="pc bpc" id="L464" title="3 of 8 branches missed.">                || !finite(x[i]) || !finite(v[i]) || !(masses[i] &gt; 0) || !Double.isFinite(masses[i]))</span>
+<span class="fc" id="L465">            throw new IllegalArgumentException(&quot;finite matching vectors and positive masses required&quot;);</span>
+<span class="fc" id="L466">    }</span>
 
-<span class="fc" id="L439">    private static boolean finite(double[] values) { return Arrays.stream(values).allMatch(Double::isFinite); }</span>
+<span class="fc" id="L468">    private static boolean finite(double[] values) { return Arrays.stream(values).allMatch(Double::isFinite); }</span>
     private static void checkCancelled() {
-<span class="fc bfc" id="L441" title="All 2 branches covered.">        if (Thread.currentThread().isInterrupted()) throw new CancellationException(&quot;particle dynamics interrupted&quot;);</span>
-<span class="fc" id="L442">    }</span>
-<span class="fc" id="L443">    private static double[][] copy(double[][] values) { return Arrays.stream(values).map(double[]::clone).toArray(double[][]::new); }</span>
-<span class="fc" id="L444">    private static double[][][] copy(double[][][] values) { return Arrays.stream(values).map(ParticleDynamics::copy).toArray(double[][][]::new); }</span>
+<span class="fc bfc" id="L470" title="All 2 branches covered.">        if (Thread.currentThread().isInterrupted()) throw new CancellationException(&quot;particle dynamics interrupted&quot;);</span>
+<span class="fc" id="L471">    }</span>
+<span class="fc" id="L472">    private static double[][] copy(double[][] values) { return Arrays.stream(values).map(double[]::clone).toArray(double[][]::new); }</span>
+<span class="fc" id="L473">    private static double[][][] copy(double[][][] values) { return Arrays.stream(values).map(ParticleDynamics::copy).toArray(double[][][]::new); }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

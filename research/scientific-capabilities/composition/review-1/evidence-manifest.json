@@ -1,0 +1,111 @@
+{
+  "original_evidence_commit": "6a3c3b7",
+  "metric_instrumentation_commit": "7326eba",
+  "frozen_metric_evidence_commit": "2fd941b",
+  "shared_dependency_import_commit": "9919667",
+  "shared_dependency_source_commit": "b7d9fce376f0821e241ee30847292f06f8213cee",
+  "corrected_source_freeze": "c246ae9a5f396cb6ab72ad246b0e2479d0114f74",
+  "archive_file": "qualification-logs.tar.xz.b64",
+  "archive_sha256": "ff271f70a88d10a5f61bfac1eb4eca3fa3481266be1eab4d8cbb34117a268e23",
+  "archive_members": {
+    "corrected-production/ProjectedResponseCandidates.java": {
+      "bytes": 11843,
+      "sha256": "03e663d2568a6b9fddfd3b6b5135f2f0087a1b385314a27868305acfd408a48a"
+    },
+    "corrected-production/ProjectionDirections.java": {
+      "bytes": 6790,
+      "sha256": "894f46c2deee249c09db6b0d74b9de6937e058fdc4259b592cf940063291c039"
+    },
+    "corrected-production/ScientificFormulaFit.java": {
+      "bytes": 19433,
+      "sha256": "b60fc5f189701165fea4d004c737e081a01ed275b12d6767816acd06b2966010"
+    },
+    "logs/composition-review-corrected-run1.log": {
+      "bytes": 96122,
+      "sha256": "c9abc70ac144182d38d7e0009fe488c308d110ccc92a8c6a4c662eb8df5ab895"
+    },
+    "logs/composition-review-corrected-run2.log": {
+      "bytes": 96124,
+      "sha256": "9939cdd2f4598f45b3d6082c3a2e4ff29575296b390e06caccd14d2bd99e9dcf"
+    },
+    "logs/composition-review-frozen-boundaries-historical.log": {
+      "bytes": 56010,
+      "sha256": "8914b1e2185d0ce1d09dbe140fd154a02c8babd556bd55ce653580c68e087a29"
+    },
+    "logs/composition-review-frozen-confirmation-references.log": {
+      "bytes": 96123,
+      "sha256": "15ce30429becdd263a33160d3f09f0bcb87da12366274e94494bf5ed5df3a5da"
+    },
+    "logs/composition-review-frozen-development.log": {
+      "bytes": 77864,
+      "sha256": "648b00191f57189a6d62b681d1e6beb9fefad9d471006ca944e5cd4198ba99d2"
+    },
+    "logs/composition-review-r1-green.log": {
+      "bytes": 19645,
+      "sha256": "64523a96ce88693717ebdf53f400308a1b09de2da1d6253a5af27a6230101913"
+    },
+    "logs/composition-review-r1-red.log": {
+      "bytes": 20378,
+      "sha256": "d761ddad4e189551e0cdc25612ed17ec5d349ad7f99c97d4e8a72d3279551f18"
+    },
+    "original-production/ProjectedResponseCandidates.java": {
+      "bytes": 11670,
+      "sha256": "76604ad0fb4c65fa5de44aa86810cbaadb9868a98c5d35e66893a228d35f975a"
+    },
+    "original-production/ProjectionDirections.java": {
+      "bytes": 6790,
+      "sha256": "894f46c2deee249c09db6b0d74b9de6937e058fdc4259b592cf940063291c039"
+    },
+    "original-production/ScientificFormulaFit.java": {
+      "bytes": 16957,
+      "sha256": "3e1c32ad47068fbb2d0ccd48a4b85bf96708d2e2c007dd1562bcc4c7400a7cc5"
+    },
+    "test-sources/BalancedFormulaStudyTest.java": {
+      "bytes": 5604,
+      "sha256": "d14b661a2b64708846d2e45da9b68f55d6d219eae283623dd7243089680c1351"
+    },
+    "test-sources/ProjectedResponseCandidatesTest.java": {
+      "bytes": 9064,
+      "sha256": "757e8a3f3492f188ccd97b6821df28e477414d4db6103a33a32665c069cbaf09"
+    },
+    "test-sources/ProjectedResponseReferenceTest.java": {
+      "bytes": 3988,
+      "sha256": "3998d6933829adfe5ba1037a9f3d3a6be5a075d5408d82f041c204339aed0c64"
+    },
+    "test-sources/ProjectedResponseStudyTest.java": {
+      "bytes": 7632,
+      "sha256": "f95376147d9ba48e46664f4c2e760fc3371045d3751b7426adcf761249f56f84"
+    }
+  },
+  "files": {
+    "PLAN.md": "9169dd0f2986bb64b09aa5ffdfdefb5d675e25f98a69657766c5d63d1db5cc88",
+    "README.md": "4d7dfab7b48191f52c031a8bf57fb358264d1f983b466fd653bbdc311f783130",
+    "analyse.py": "4677f043ab32f5a3e3f561ff33a9dc8353eb09554a606228d3f9e4eb18a561c6",
+    "collect.py": "16b861c372f54cdb2da9ee43f482a4eb3ac201f71e0c78cbbba7a302d8f7c704",
+    "commands.json": "5ccb0432b5bf931f7f991c77f83db2a5558f669a2b73bb394c8a3ccd65417893",
+    "original-provenance.json": "837d9e4eb0fe270d01dfe1473464ae11ce1ff99e017879a9cb65c731a570f463",
+    "results/corrected-projection-confirmation-run1-metrics.tsv": "87bcf18edbd942f56be34a06228622adc03985a4eaa600d13401e0e3844372b2",
+    "results/corrected-projection-confirmation-run1.tsv": "d557bdf24912379359b3aa68904291cadd440596ad0c385ca62ced9846cc3072",
+    "results/corrected-projection-confirmation-run2-metrics.tsv": "87bcf18edbd942f56be34a06228622adc03985a4eaa600d13401e0e3844372b2",
+    "results/corrected-projection-confirmation-run2.tsv": "575f7c3674ac5c893d8be2c590873fe3afcc6a0596fe956109f6982c803a6791",
+    "results/corrected-projection-references-run1-metrics.tsv": "4bf3815aaa80aceb91184cfd1829594e17c7fe75a90b8d8a11a5ef33ab761cab",
+    "results/corrected-projection-references-run1.tsv": "d8d8ba6afbbdba6d32a3951531a0b5f9a393343faeea778524c6d3c1af174179",
+    "results/corrected-projection-references-run2-metrics.tsv": "4bf3815aaa80aceb91184cfd1829594e17c7fe75a90b8d8a11a5ef33ab761cab",
+    "results/corrected-projection-references-run2.tsv": "6e06234d34f1c84049310135560ce7c52150fa03012ac61729c80c48a5115b84",
+    "results/frozen-balanced-development-metrics.tsv": "e150611b48875f8d828412210e9f3059b14d533004a2f50d2c3ada2596413d00",
+    "results/frozen-balanced-development.tsv": "1ce5fa138c7c7548516e9ad06cfd02ef1c8035a741d5f6b98bdb5e9e810f14d5",
+    "results/frozen-balanced-historical-metrics.tsv": "c75e105b15bfd7146a040ed1300f68d702e389d3ee00091492195cb1a8ba74ca",
+    "results/frozen-balanced-historical.tsv": "830e9b6bdce2d46dbe893fd4b44830c73e0cbfa605b557397cc0518ca9b90c62",
+    "results/frozen-projection-boundaries-metrics.tsv": "f4053f780d7ce9d167a1fd5a02251eed9d4ad0e8558baf3e632db9da87147160",
+    "results/frozen-projection-boundaries.tsv": "20647a8cab25180aa588873a09b758afaffad8fa3ef00f653ff684647c7b2607",
+    "results/frozen-projection-confirmation-metrics.tsv": "87bcf18edbd942f56be34a06228622adc03985a4eaa600d13401e0e3844372b2",
+    "results/frozen-projection-confirmation.tsv": "4f28f64f8b4551e41c91a4d9797046d3e685810b85ca856258b26b985fd40308",
+    "results/frozen-projection-development-metrics.tsv": "ebb2c87ff08821cfd09fcddf498f6c1da42a6f9e00c6d81d73440e59309fbc59",
+    "results/frozen-projection-development.tsv": "d68f3ebf395a3d4a7c6504f08b9a81a9d979cb90d89b67fbd91026aae514775b",
+    "results/frozen-projection-references-metrics.tsv": "4bf3815aaa80aceb91184cfd1829594e17c7fe75a90b8d8a11a5ef33ab761cab",
+    "results/frozen-projection-references.tsv": "5168691ec57fe668829c0e282897d3cb9c82f6b95a3d763ad22398b12b079137",
+    "summary.json": "bd45a0ffa205e5571e47b70a87c8041c89b0c292f9cfc5c07ddf7ebf8ac1ee0a"
+  },
+  "source_note": "Red regression test source matches corrected commit; only production remained original during red and frozen sidecar runs.",
+  "original_evidence_preserved": true
+}

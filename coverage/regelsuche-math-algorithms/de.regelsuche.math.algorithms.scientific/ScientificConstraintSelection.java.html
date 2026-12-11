@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ScientificConstraintSelection.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ScientificConstraintSelection.java</span></div><h1>ScientificConstraintSelection.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.ast.Expr;
+import de.regelsuche.ast.FunctionExpr;
+import de.regelsuche.ast.VariableExpr;
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import de.regelsuche.math.algorithms.positivity.BernsteinPositivity;
+import java.util.ArrayList;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.TreeMap;
+
+/** Exact, caller-specified acceptance requirements applied to final fitted models. */
+public final class ScientificConstraintSelection {
+    private ScientificConstraintSelection() {}
+
+    /** The model allowance counts distinct portable trees; all opaque predictors share one unsupported group. */
+    public record Policy(List&lt;BernsteinPositivity.Interval&gt; box, ScientificFormulaConstraints.Requirements requirements,
+                         int maximumDepth, int maximumModels, IterationLimits limits) {
+<span class="fc" id="L24">        public Policy {</span>
+<span class="fc" id="L25">            box = List.copyOf(box);</span>
+<span class="fc" id="L26">            Objects.requireNonNull(requirements, &quot;requirements&quot;);</span>
+<span class="fc" id="L27">            Objects.requireNonNull(limits, &quot;limits&quot;);</span>
+<span class="fc" id="L28">            int dimensions = box.size();</span>
+<span class="pc bpc" id="L29" title="6 of 12 branches missed.">            if (box.isEmpty() || box.size() &gt; 2 || maximumDepth &lt; 0 || maximumDepth &gt; 16</span>
+                    || maximumModels &lt; 1 || maximumModels &gt; 256
+<span class="pc bpc" id="L31" title="3 of 4 branches missed.">                    || requirements.nondecreasingAxes().stream().anyMatch(axis -&gt; axis &gt;= dimensions)) {</span>
+<span class="nc" id="L32">                throw new IllegalArgumentException(&quot;invalid scientific constraint policy&quot;);</span>
+            }
+<span class="fc" id="L34">        }</span>
+    }
+
+    public record Checked(EquationModel model, ScientificFormulaConstraints.Result constraints) {
+<span class="fc" id="L38">        public Checked { Objects.requireNonNull(model); Objects.requireNonNull(constraints); }</span>
+    }
+
+    /**
+     * Only the ranked subset and prediction satisfy the policy. Checks cover each original ranked model;
+     * models with identical portable trees share the same constraint result and its proof work.
+     * Numerical search diagnostics remain available separately.
+     */
+    public record Result(EquationSearchResult numericalSearch, List&lt;Checked&gt; checks, List&lt;RankedEquation&gt; ranked,
+                         int untestedModels, long work, String termination) {
+<span class="fc" id="L48">        public Result {</span>
+<span class="fc" id="L49">            Objects.requireNonNull(numericalSearch);</span>
+<span class="fc" id="L50">            checks = List.copyOf(checks);</span>
+<span class="fc" id="L51">            ranked = List.copyOf(ranked);</span>
+<span class="fc" id="L52">            Objects.requireNonNull(termination);</span>
+<span class="pc bpc" id="L53" title="2 of 4 branches missed.">            if (untestedModels &lt; 0 || work &lt; 0) throw new IllegalArgumentException(&quot;invalid constraint accounting&quot;);</span>
+<span class="fc" id="L54">        }</span>
+<span class="fc" id="L55">        public Optional&lt;RankedEquation&gt; prediction() { return ranked.stream().findFirst(); }</span>
+    }
+
+    /**
+     * Runs after all fitting and coefficient refinement, before selecting a constrained prediction.
+     * The canonical portable-tree order and a shared budget keep proof effort independent of holdout scores.
+     * Key preparation must finish before any proof, so exhaustion cannot admit a rank-dependent prefix.
+     * Mathematical acceptance is never fed back into generation, fitting or learned memory.
+     */
+    public static Result select(EquationSearchResult search, Policy policy) {
+<span class="fc" id="L65">        Objects.requireNonNull(search, &quot;search&quot;);</span>
+<span class="fc" id="L66">        Objects.requireNonNull(policy, &quot;policy&quot;);</span>
+<span class="pc bpc" id="L67" title="1 of 2 branches missed.">        if (search.featureCount() != policy.box().size()) throw new IllegalArgumentException(&quot;constraint box differs from inputs&quot;);</span>
+<span class="fc" id="L68">        var work = new CertificateWork(policy.limits(), () -&gt; false);</span>
+<span class="fc" id="L69">        var checks = new ArrayList&lt;Checked&gt;();</span>
+<span class="fc" id="L70">        var accepted = new IdentityHashMap&lt;EquationModel, Boolean&gt;();</span>
+<span class="fc" id="L71">        String termination = &quot;COMPLETED&quot;;</span>
+        try {
+<span class="fc" id="L73">            var prepared = prepare(search.ranked(), work);</span>
+<span class="fc" id="L74">            var ordered = prepared.groups().values().stream().limit(policy.maximumModels()).toList();</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">            if (ordered.size() &lt; prepared.groups().size()) termination = &quot;MODEL_LIMIT&quot;;</span>
+<span class="fc" id="L76">            long retained = prepared.cells();</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">            for (var group : ordered) {</span>
+<span class="fc" id="L78">                work.charge(1);</span>
+<span class="fc" id="L79">                var checked = check(group.formula(), policy, work.remainingLimits(retained));</span>
+<span class="fc" id="L80">                work.chargeCompleted(checked.work());</span>
+<span class="fc" id="L81">                retained += retainedCells(checked, work) + 2L * group.models().size();</span>
+<span class="fc" id="L82">                work.cells(retained);</span>
+                // Admit a whole equivalence group atomically, including its per-model accounting.
+<span class="fc" id="L84">                work.charge(group.models().size());</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">                for (var model : group.models()) {</span>
+<span class="fc" id="L86">                    checks.add(new Checked(model, checked));</span>
+<span class="fc bfc" id="L87" title="All 2 branches covered.">                    if (checked.status() == ScientificFormulaConstraints.Status.CERTIFIED) accepted.put(model, Boolean.TRUE);</span>
+<span class="fc" id="L88">                }</span>
+<span class="fc" id="L89">            }</span>
+<span class="fc" id="L90">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L91">            termination = stop.getMessage();</span>
+<span class="fc" id="L92">        }</span>
+<span class="fc" id="L93">        var ranked = search.ranked().stream().filter(entry -&gt; accepted.containsKey(entry.model())).toList();</span>
+<span class="fc" id="L94">        return new Result(search, checks, ranked, search.ranked().size() - checks.size(), work.used(), termination);</span>
+    }
+
+<span class="fc" id="L97">    private record Group(Optional&lt;ScientificFormula&gt; formula, List&lt;EquationModel&gt; models) {}</span>
+<span class="fc" id="L98">    private record Prepared(Map&lt;String, Group&gt; groups, long cells) {}</span>
+
+    private static Prepared prepare(List&lt;RankedEquation&gt; ranked, CertificateWork work) {
+<span class="fc" id="L101">        var groups = new TreeMap&lt;String, Group&gt;();</span>
+<span class="fc" id="L102">        long retained = 0;</span>
+<span class="fc" id="L103">        int maximumKey = 0;</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">        for (var entry : ranked) {</span>
+<span class="fc" id="L105">            work.charge(1);</span>
+<span class="fc" id="L106">            var formula = entry.model().archiveFormula().filter(value -&gt; value.portableTree().isPresent());</span>
+            // Opaque predictors are never evaluated or expanded, and sort after portable trees.
+<span class="fc" id="L108">            String key = &quot;~opaque&quot;;</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">            if (formula.isPresent()) {</span>
+<span class="fc" id="L110">                var builder = new StringBuilder();</span>
+<span class="fc" id="L111">                appendKey(formula.orElseThrow().portableTree().orElseThrow(), builder, retained, 0, work);</span>
+<span class="fc" id="L112">                key = builder.toString();</span>
+            }
+            // Retain the peak scratch reservation so duplicate-key timing cannot change whether preparation fits.
+<span class="fc" id="L115">            maximumKey = Math.max(maximumKey, key.length());</span>
+<span class="fc" id="L116">            var group = groups.get(key);</span>
+<span class="fc bfc" id="L117" title="All 2 branches covered.">            if (group == null) {</span>
+<span class="fc" id="L118">                retained += key.length() + 1L;</span>
+<span class="fc" id="L119">                work.cells(retained + maximumKey);</span>
+<span class="fc" id="L120">                group = new Group(formula, new ArrayList&lt;&gt;());</span>
+<span class="fc" id="L121">                groups.put(key, group);</span>
+            }
+<span class="fc" id="L123">            work.cells(++retained + maximumKey);</span>
+<span class="fc" id="L124">            group.models().add(entry.model());</span>
+<span class="fc" id="L125">        }</span>
+<span class="fc" id="L126">        return new Prepared(groups, retained);</span>
+    }
+
+    private static void appendKey(Expr tree, StringBuilder key, long retained, int depth, CertificateWork work) {
+<span class="fc" id="L130">        work.charge(1);</span>
+<span class="fc bfc" id="L131" title="All 2 branches covered.">        if (depth &gt; 64) throw new CertificateWork.Stop(&quot;EXPRESSION_DEPTH&quot;);</span>
+<span class="fc bfc" id="L132" title="All 2 branches covered.">        if (tree instanceof VariableExpr variable) {</span>
+<span class="fc" id="L133">            work.cells(retained + key.length() + variable.name().length() + 2L);</span>
+<span class="fc" id="L134">            key.append('v').append(variable.name()).append(';');</span>
+<span class="fc" id="L135">            return;</span>
+        }
+<span class="fc" id="L137">        var function = (FunctionExpr) tree;</span>
+        // ScientificFormula encodes every literal's raw binary64 bits in this canonical function name.
+<span class="fc" id="L139">        work.cells(retained + key.length() + function.name().length() + 3L);</span>
+<span class="fc" id="L140">        key.append('f').append(function.name()).append('(');</span>
+<span class="fc bfc" id="L141" title="All 2 branches covered.">        for (var child : function.arguments()) appendKey(child, key, retained, depth + 1, work);</span>
+<span class="fc" id="L142">        work.cells(retained + key.length() + 1L);</span>
+<span class="fc" id="L143">        key.append(')');</span>
+<span class="fc" id="L144">    }</span>
+
+    private static ScientificFormulaConstraints.Result check(Optional&lt;ScientificFormula&gt; formula,
+            Policy policy, IterationLimits limits) {
+<span class="fc bfc" id="L148" title="All 2 branches covered.">        if (formula.isEmpty()) return new ScientificFormulaConstraints.Result(ScientificFormulaConstraints.Status.UNSUPPORTED,</span>
+<span class="fc" id="L149">                &quot;OPAQUE_PREDICTOR&quot;, List.of(), Optional.empty(), 0);</span>
+<span class="fc" id="L150">        return ScientificFormulaConstraints.check(formula.orElseThrow(), policy.box(), policy.requirements(),</span>
+<span class="fc" id="L151">                policy.maximumDepth(), limits);</span>
+    }
+
+    private static long retainedCells(ScientificFormulaConstraints.Result result, CertificateWork work) {
+<span class="fc" id="L155">        long retained = 1;</span>
+<span class="fc bfc" id="L156" title="All 2 branches covered.">        for (var obligation : result.obligations()) {</span>
+<span class="fc" id="L157">            work.charge(1);</span>
+<span class="fc" id="L158">            retained += obligation.polynomial().terms().size() + 1L;</span>
+<span class="pc bpc" id="L159" title="1 of 2 branches missed.">            if (obligation.certificate().isPresent()) {</span>
+<span class="fc" id="L160">                retained += certificateCells(obligation.certificate().orElseThrow(), work);</span>
+            }
+<span class="fc" id="L162">            work.cells(retained);</span>
+<span class="fc" id="L163">        }</span>
+<span class="fc" id="L164">        return retained;</span>
+    }
+
+    private static long certificateCells(BernsteinPositivity.Certificate certificate, CertificateWork work) {
+<span class="fc" id="L168">        long retained = certificate.steps().size() + 1L;</span>
+<span class="fc" id="L169">        work.cells(retained);</span>
+<span class="fc bfc" id="L170" title="All 2 branches covered.">        for (var step : certificate.steps()) {</span>
+<span class="fc" id="L171">            work.charge(1);</span>
+<span class="pc bpc" id="L172" title="1 of 2 branches missed.">            if (step instanceof BernsteinPositivity.Leaf leaf) retained += leaf.coefficients().size() + 2L * leaf.box().size();</span>
+<span class="fc" id="L173">            work.cells(retained);</span>
+<span class="fc" id="L174">        }</span>
+<span class="fc" id="L175">        return retained;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

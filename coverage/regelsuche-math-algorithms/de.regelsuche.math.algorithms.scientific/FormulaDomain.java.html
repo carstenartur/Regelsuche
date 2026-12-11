@@ -41,7 +41,7 @@ final class FormulaDomain {
 <span class="pc bpc" id="L41" title="1 of 4 branches missed.">        if (lower.length != upper.length || !ordered(minResponse, maxResponse)) return false;</span>
 <span class="fc bfc" id="L42" title="All 4 branches covered.">        for (int i = 0; i &lt; lower.length; i++) if (!ordered(lower[i], upper[i])) return false;</span>
 <span class="fc" id="L43">        var range = new FormulaDomain(lower, upper).evaluate(formula.tree());</span>
-<span class="pc bpc" id="L44" title="1 of 6 branches missed.">        return range != null &amp;&amp; range.low &gt;= minResponse &amp;&amp; range.high &lt;= maxResponse;</span>
+<span class="fc bfc" id="L44" title="All 6 branches covered.">        return range != null &amp;&amp; range.low &gt;= minResponse &amp;&amp; range.high &lt;= maxResponse;</span>
     }
 
     private static boolean ordered(double low, double high) {
@@ -149,45 +149,48 @@ final class FormulaDomain {
     }
 
     private static Range unary(Op op, Range a) {
-<span class="pc bpc" id="L152" title="1 of 7 branches missed.">        return switch (op) {</span>
+<span class="pc bpc" id="L152" title="1 of 9 branches missed.">        return switch (op) {</span>
 <span class="fc" id="L153">            case ABS -&gt; a.absolute();</span>
 <span class="fc bfc" id="L154" title="All 2 branches covered.">            case SQRT -&gt; a.low &lt; 0 ? null : new Range(endpoint(op, a.low, 0, false), endpoint(op, a.high, 0, true));</span>
 <span class="fc bfc" id="L155" title="All 2 branches covered.">            case LOG -&gt; a.low &lt;= 0 ? null : expand(Math.log(a.low), Math.log(a.high),</span>
 <span class="fc bfc" id="L156" title="All 4 branches covered.">                    a.low &gt;= 1 ? 0 : -Double.MAX_VALUE, a.high &lt;= 1 ? 0 : Double.MAX_VALUE);</span>
 <span class="fc" id="L157">            case EXP -&gt; expand(Math.exp(a.low), Math.exp(a.high), 0, Double.MAX_VALUE);</span>
 <span class="fc" id="L158">            case TANH -&gt; expand(Math.tanh(a.low), Math.tanh(a.high), -1, 1);</span>
-<span class="fc" id="L159">            case SIN, COS -&gt; periodic(op, a);</span>
-<span class="nc" id="L160">            default -&gt; null;</span>
+<span class="fc" id="L159">            case ATAN -&gt; expand(Math.atan(a.low), Math.atan(a.high),</span>
+<span class="fc" id="L160">                    -Math.nextUp(Math.PI / 2), Math.nextUp(Math.PI / 2));</span>
+<span class="fc" id="L161">            case SIGN -&gt; new Range(Math.signum(a.low), Math.signum(a.high));</span>
+<span class="fc" id="L162">            case SIN, COS -&gt; periodic(op, a);</span>
+<span class="nc" id="L163">            default -&gt; null;</span>
         };
     }
 
     private static Range periodic(Op op, Range a) {
-<span class="fc" id="L165">        double first = op.evaluate(a.low, 0);</span>
-<span class="fc" id="L166">        double last = op.evaluate(a.high, 0);</span>
-<span class="fc bfc" id="L167" title="All 2 branches covered.">        double peak = op == Op.COS ? 0 : 0.5;</span>
-<span class="fc bfc" id="L168" title="All 2 branches covered.">        double low = includesPhase(a, peak - 1) ? -1 : Math.min(first, last);</span>
-<span class="fc bfc" id="L169" title="All 2 branches covered.">        double high = includesPhase(a, peak) ? 1 : Math.max(first, last);</span>
-<span class="fc" id="L170">        return expand(low, high, -1, 1);</span>
+<span class="fc" id="L168">        double first = op.evaluate(a.low, 0);</span>
+<span class="fc" id="L169">        double last = op.evaluate(a.high, 0);</span>
+<span class="fc bfc" id="L170" title="All 2 branches covered.">        double peak = op == Op.COS ? 0 : 0.5;</span>
+<span class="fc bfc" id="L171" title="All 2 branches covered.">        double low = includesPhase(a, peak - 1) ? -1 : Math.min(first, last);</span>
+<span class="fc bfc" id="L172" title="All 2 branches covered.">        double high = includesPhase(a, peak) ? 1 : Math.max(first, last);</span>
+<span class="fc" id="L173">        return expand(low, high, -1, 1);</span>
     }
 
     // Enclose (x / pi - phase) / 2 before checking for an integer. In particular
     // a rounded phase reduction cannot hide a critical point near an endpoint.
     private static boolean includesPhase(Range a, double phase) {
-<span class="fc bfc" id="L176" title="All 2 branches covered.">        double low = Math.nextDown(a.low / (a.low &lt; 0 ? Math.nextDown(Math.PI) : Math.nextUp(Math.PI)));</span>
-<span class="pc bpc" id="L177" title="1 of 2 branches missed.">        double high = Math.nextUp(a.high / (a.high &lt; 0 ? Math.nextUp(Math.PI) : Math.nextDown(Math.PI)));</span>
-<span class="fc bfc" id="L178" title="All 2 branches covered.">        return Math.ceil(Math.nextDown((low - phase) * .5)) &lt;= Math.floor(Math.nextUp((high - phase) * .5));</span>
+<span class="fc bfc" id="L179" title="All 2 branches covered.">        double low = Math.nextDown(a.low / (a.low &lt; 0 ? Math.nextDown(Math.PI) : Math.nextUp(Math.PI)));</span>
+<span class="pc bpc" id="L180" title="1 of 2 branches missed.">        double high = Math.nextUp(a.high / (a.high &lt; 0 ? Math.nextUp(Math.PI) : Math.nextDown(Math.PI)));</span>
+<span class="fc bfc" id="L181" title="All 2 branches covered.">        return Math.ceil(Math.nextDown((low - phase) * .5)) &lt;= Math.floor(Math.nextUp((high - phase) * .5));</span>
     }
 
     // Elementary functions need an outward allowance for library approximation
     // at both endpoints as well as interior evaluations (including tanh).
     private static Range expand(double low, double high, double floor, double ceiling) {
-<span class="fc bfc" id="L184" title="All 2 branches covered.">        if (!ordered(low, high)) return null;</span>
-<span class="fc bfc" id="L185" title="All 2 branches covered.">        for (int i = 0; i &lt; 8; i++) {</span>
-<span class="fc" id="L186">            low = Math.nextDown(low);</span>
-<span class="fc" id="L187">            high = Math.nextUp(high);</span>
+<span class="fc bfc" id="L187" title="All 2 branches covered.">        if (!ordered(low, high)) return null;</span>
+<span class="fc bfc" id="L188" title="All 2 branches covered.">        for (int i = 0; i &lt; 8; i++) {</span>
+<span class="fc" id="L189">            low = Math.nextDown(low);</span>
+<span class="fc" id="L190">            high = Math.nextUp(high);</span>
         }
-<span class="pc bpc" id="L189" title="1 of 2 branches missed.">        if (!ordered(low, high)) return null;</span>
-<span class="fc" id="L190">        return new Range(Math.max(low, floor), Math.min(high, ceiling));</span>
+<span class="pc bpc" id="L192" title="1 of 2 branches missed.">        if (!ordered(low, high)) return null;</span>
+<span class="fc" id="L193">        return new Range(Math.max(low, floor), Math.min(high, ceiling));</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

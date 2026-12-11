@@ -80,88 +80,102 @@ public final class EGraph {
 
     private final boolean arithmeticAc;
     private final boolean observeNativeWork;
+    private final java.util.function.BiConsumer&lt;String, Long&gt; beforeNativeWork;
     private long observedStructureWork;
     private long observedExtractionWork;
 
     /** Exact scalar addition and multiplication, with n-ary AC identity (profile v1). */
-<span class="fc" id="L87">    public static EGraph exactScalarAcV1() { return exactScalarAcV1(false); }</span>
+<span class="fc" id="L88">    public static EGraph exactScalarAcV1() { return exactScalarAcV1(false); }</span>
 
-<span class="fc" id="L89">    static EGraph exactScalarAcV1(boolean observeWork) { return new EGraph(null, true, observeWork); }</span>
+<span class="fc" id="L90">    static EGraph exactScalarAcV1(boolean observeWork) { return new EGraph(null, true, observeWork); }</span>
 
-<span class="fc" id="L91">    public EGraph() { this(null); }</span>
+    static EGraph exactScalarAcV1(java.util.function.BiConsumer&lt;String, Long&gt; beforeWork) {
+<span class="fc" id="L93">        return new EGraph(null, true, false, Objects.requireNonNull(beforeWork));</span>
+    }
+
+<span class="fc" id="L96">    public EGraph() { this(null); }</span>
 
     /** Only a fresh owned runner can request capture; existing graphs cannot acquire proofs. */
-<span class="fc" id="L94">    EGraph(EGraphProofCapture proofCapture) { this(proofCapture, false); }</span>
+<span class="fc" id="L99">    EGraph(EGraphProofCapture proofCapture) { this(proofCapture, false); }</span>
 
     private EGraph(EGraphProofCapture proofCapture, boolean arithmeticAc) {
-<span class="fc" id="L97">        this(proofCapture, arithmeticAc, false);</span>
-<span class="fc" id="L98">    }</span>
+<span class="fc" id="L102">        this(proofCapture, arithmeticAc, false);</span>
+<span class="fc" id="L103">    }</span>
 
-<span class="fc" id="L100">    private EGraph(EGraphProofCapture proofCapture, boolean arithmeticAc, boolean observeNativeWork) {</span>
-<span class="fc" id="L101">        this.proofCapture = proofCapture;</span>
-<span class="fc" id="L102">        this.arithmeticAc = arithmeticAc;</span>
-<span class="fc" id="L103">        this.observeNativeWork = observeNativeWork;</span>
-<span class="fc" id="L104">        this.unionFind = new UnionFind(observeNativeWork);</span>
-<span class="fc" id="L105">    }</span>
+    private EGraph(EGraphProofCapture proofCapture, boolean arithmeticAc, boolean observeNativeWork) {
+<span class="fc" id="L106">        this(proofCapture, arithmeticAc, observeNativeWork, null);</span>
+<span class="fc" id="L107">    }</span>
 
-<span class="fc" id="L107">    long observedStructureWork() { return observedStructureWork; }</span>
-<span class="fc" id="L108">    long observedRepresentativeWork() { return unionFind.observedWork(); }</span>
-<span class="fc" id="L109">    long observedExtractionWork() { return observedExtractionWork; }</span>
+    private EGraph(EGraphProofCapture proofCapture, boolean arithmeticAc, boolean observeNativeWork,
+<span class="fc" id="L110">                   java.util.function.BiConsumer&lt;String, Long&gt; beforeNativeWork) {</span>
+<span class="fc" id="L111">        this.proofCapture = proofCapture;</span>
+<span class="fc" id="L112">        this.arithmeticAc = arithmeticAc;</span>
+<span class="fc" id="L113">        this.observeNativeWork = observeNativeWork;</span>
+<span class="fc" id="L114">        this.beforeNativeWork = beforeNativeWork;</span>
+<span class="fc" id="L115">        this.unionFind = new UnionFind(observeNativeWork,</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">            beforeNativeWork == null ? null : units -&gt; beforeNativeWork.accept(&quot;representativeForest&quot;, units));</span>
+<span class="fc" id="L117">    }</span>
+
+<span class="fc" id="L119">    long observedStructureWork() { return observedStructureWork; }</span>
+<span class="fc" id="L120">    long observedRepresentativeWork() { return unionFind.observedWork(); }</span>
+<span class="fc" id="L121">    long observedExtractionWork() { return observedExtractionWork; }</span>
 
     private void chargeStructure(long units) {
-<span class="fc bfc" id="L112" title="All 2 branches covered.">        if (observeNativeWork) observedStructureWork += units;</span>
-<span class="fc" id="L113">    }</span>
+<span class="fc bfc" id="L124" title="All 2 branches covered.">        if (beforeNativeWork != null) beforeNativeWork.accept(&quot;graphStructure&quot;, units);</span>
+<span class="fc bfc" id="L125" title="All 2 branches covered.">        if (observeNativeWork) observedStructureWork += units;</span>
+<span class="fc" id="L126">    }</span>
 
-<span class="fc" id="L115">    boolean usesArithmeticAc() { return arithmeticAc; }</span>
+<span class="fc" id="L128">    boolean usesArithmeticAc() { return arithmeticAc; }</span>
 
     /** Inserts a reachable compact value DAG directly into the exact scalar graph. */
     public EClassId addArenaValue(ExprValueArena arena, ExprValueArena.ValueId root, int maxOperands) {
-<span class="pc bpc" id="L119" title="1 of 4 branches missed.">        if (!arithmeticAc || maxOperands &lt; 1) throw new IllegalArgumentException(&quot;requires exact scalar AC and a positive operand limit&quot;);</span>
-<span class="fc" id="L120">        record Frame(ExprValueArena.ValueId id, ExprValueArena.NodeView node) { }</span>
-<span class="fc" id="L121">        var pending = new ArrayDeque&lt;Frame&gt;();</span>
-<span class="fc" id="L122">        var resolved = new HashMap&lt;ExprValueArena.ValueId,EClassId&gt;();</span>
-<span class="fc" id="L123">        pending.push(new Frame(root, arena.describe(root)));</span>
-<span class="fc bfc" id="L124" title="All 2 branches covered.">        while (!pending.isEmpty()) {</span>
-<span class="fc" id="L125">            Frame frame = pending.peek();</span>
-<span class="fc" id="L126">            chargeStructure(1);</span>
-<span class="pc bpc" id="L127" title="1 of 2 branches missed.">            if (resolved.containsKey(frame.id())) { pending.pop(); continue; }</span>
-<span class="fc" id="L128">            var operands = frame.node().operands();</span>
-<span class="fc" id="L129">            chargeStructure(operands.size());</span>
-<span class="fc" id="L130">            long arity = operands.stream().mapToLong(ExprValueArena.Operand::multiplicity).sum();</span>
-<span class="fc bfc" id="L131" title="All 2 branches covered.">            if (arity &gt; maxOperands) throw new IllegalArgumentException(&quot;e-node operand limit exceeded&quot;);</span>
-<span class="fc" id="L132">            boolean complete = true;</span>
-<span class="fc bfc" id="L133" title="All 2 branches covered.">            for (var operand : operands) {</span>
-<span class="fc bfc" id="L134" title="All 2 branches covered.">                if (!resolved.containsKey(operand.value())) {</span>
-<span class="fc" id="L135">                    pending.push(new Frame(operand.value(), arena.describe(operand.value())));</span>
-<span class="fc" id="L136">                    complete = false;</span>
+<span class="pc bpc" id="L132" title="1 of 4 branches missed.">        if (!arithmeticAc || maxOperands &lt; 1) throw new IllegalArgumentException(&quot;requires exact scalar AC and a positive operand limit&quot;);</span>
+<span class="fc" id="L133">        record Frame(ExprValueArena.ValueId id, ExprValueArena.NodeView node) { }</span>
+<span class="fc" id="L134">        var pending = new ArrayDeque&lt;Frame&gt;();</span>
+<span class="fc" id="L135">        var resolved = new HashMap&lt;ExprValueArena.ValueId,EClassId&gt;();</span>
+<span class="fc" id="L136">        pending.push(new Frame(root, arena.describe(root)));</span>
+<span class="fc bfc" id="L137" title="All 2 branches covered.">        while (!pending.isEmpty()) {</span>
+<span class="fc" id="L138">            Frame frame = pending.peek();</span>
+<span class="fc" id="L139">            chargeStructure(1);</span>
+<span class="pc bpc" id="L140" title="1 of 2 branches missed.">            if (resolved.containsKey(frame.id())) { pending.pop(); continue; }</span>
+<span class="fc" id="L141">            var operands = frame.node().operands();</span>
+<span class="fc" id="L142">            chargeStructure(operands.size());</span>
+<span class="fc" id="L143">            long arity = operands.stream().mapToLong(ExprValueArena.Operand::multiplicity).sum();</span>
+<span class="fc bfc" id="L144" title="All 2 branches covered.">            if (arity &gt; maxOperands) throw new IllegalArgumentException(&quot;e-node operand limit exceeded&quot;);</span>
+<span class="fc" id="L145">            boolean complete = true;</span>
+<span class="fc bfc" id="L146" title="All 2 branches covered.">            for (var operand : operands) {</span>
+<span class="fc bfc" id="L147" title="All 2 branches covered.">                if (!resolved.containsKey(operand.value())) {</span>
+<span class="fc" id="L148">                    pending.push(new Frame(operand.value(), arena.describe(operand.value())));</span>
+<span class="fc" id="L149">                    complete = false;</span>
                 }
-<span class="fc" id="L138">            }</span>
-<span class="fc bfc" id="L139" title="All 2 branches covered.">            if (!complete) continue;</span>
-<span class="fc" id="L140">            chargeStructure(arity);</span>
-<span class="fc" id="L141">            var children = new ArrayList&lt;EClassId&gt;((int) arity);</span>
-<span class="fc bfc" id="L142" title="All 2 branches covered.">            for (var operand : operands) children.addAll(Collections.nCopies(operand.multiplicity(), resolved.get(operand.value())));</span>
-<span class="fc bfc" id="L143" title="All 5 branches covered.">            String symbol = switch (frame.node().kind()) {</span>
-<span class="fc" id="L144">                case NUMBER -&gt; &quot;num:&quot; + frame.node().atom();</span>
-<span class="fc" id="L145">                case VARIABLE, SCOPED -&gt; &quot;var:&quot; + frame.node().atom();</span>
-<span class="fc" id="L146">                case FUNCTION -&gt; &quot;fn:&quot; + frame.node().atom();</span>
-<span class="fc" id="L147">                case ADD, MUL -&gt; &quot;ac:&quot; + frame.node().kind().name();</span>
-<span class="fc" id="L148">                case SUB, DIV, POW -&gt; &quot;op:&quot; + frame.node().kind().name();</span>
+<span class="fc" id="L151">            }</span>
+<span class="fc bfc" id="L152" title="All 2 branches covered.">            if (!complete) continue;</span>
+<span class="fc" id="L153">            chargeStructure(arity);</span>
+<span class="fc" id="L154">            var children = new ArrayList&lt;EClassId&gt;((int) arity);</span>
+<span class="fc bfc" id="L155" title="All 2 branches covered.">            for (var operand : operands) children.addAll(Collections.nCopies(operand.multiplicity(), resolved.get(operand.value())));</span>
+<span class="fc bfc" id="L156" title="All 5 branches covered.">            String symbol = switch (frame.node().kind()) {</span>
+<span class="fc" id="L157">                case NUMBER -&gt; &quot;num:&quot; + frame.node().atom();</span>
+<span class="fc" id="L158">                case VARIABLE, SCOPED -&gt; &quot;var:&quot; + frame.node().atom();</span>
+<span class="fc" id="L159">                case FUNCTION -&gt; &quot;fn:&quot; + frame.node().atom();</span>
+<span class="fc" id="L160">                case ADD, MUL -&gt; &quot;ac:&quot; + frame.node().kind().name();</span>
+<span class="fc" id="L161">                case SUB, DIV, POW -&gt; &quot;op:&quot; + frame.node().kind().name();</span>
             };
-<span class="fc" id="L150">            resolved.put(frame.id(), add(new ENode(symbol, children)));</span>
-<span class="fc" id="L151">            pending.pop();</span>
-<span class="fc" id="L152">        }</span>
-<span class="fc" id="L153">        return resolved.get(root);</span>
+<span class="fc" id="L163">            resolved.put(frame.id(), add(new ENode(symbol, children)));</span>
+<span class="fc" id="L164">            pending.pop();</span>
+<span class="fc" id="L165">        }</span>
+<span class="fc" id="L166">        return resolved.get(root);</span>
     }
 
     /** Saturation-local insertion cap; restoring the previous limit is the caller's responsibility. */
     int setInsertionLimit(int limit) {
-<span class="fc" id="L158">        int previous = insertionLimit;</span>
-<span class="fc" id="L159">        insertionLimit = limit;</span>
-<span class="fc" id="L160">        return previous;</span>
+<span class="fc" id="L171">        int previous = insertionLimit;</span>
+<span class="fc" id="L172">        insertionLimit = limit;</span>
+<span class="fc" id="L173">        return previous;</span>
     }
 
     static final class NodeBudgetExceeded extends RuntimeException {
-<span class="fc" id="L164">        NodeBudgetExceeded() { super(&quot;e-graph node budget exhausted&quot;); }</span>
+        private static final long serialVersionUID = 1L;
+<span class="fc" id="L178">        NodeBudgetExceeded() { super(&quot;e-graph node budget exhausted&quot;); }</span>
     }
 
 
@@ -171,28 +185,28 @@ public final class EGraph {
      * canonical id of the class that now contains this node.
      */
     public EClassId add(ENode node) {
-<span class="fc" id="L174">        Objects.requireNonNull(node, &quot;node&quot;);</span>
-<span class="fc" id="L175">        chargeStructure(1L + node.children().size());</span>
-<span class="fc bfc" id="L176" title="All 6 branches covered.">        if (arithmeticAc ? isBinaryAcSymbol(node.symbol()) : ENode.isArithmeticAcSymbol(node.symbol())) {</span>
-<span class="fc" id="L177">            throw new IllegalArgumentException(&quot;Node operator is incompatible with this graph profile: &quot; + node.symbol());</span>
+<span class="fc" id="L188">        Objects.requireNonNull(node, &quot;node&quot;);</span>
+<span class="fc" id="L189">        chargeStructure(1L + node.children().size());</span>
+<span class="fc bfc" id="L190" title="All 6 branches covered.">        if (arithmeticAc ? isBinaryAcSymbol(node.symbol()) : ENode.isArithmeticAcSymbol(node.symbol())) {</span>
+<span class="fc" id="L191">            throw new IllegalArgumentException(&quot;Node operator is incompatible with this graph profile: &quot; + node.symbol());</span>
         }
-<span class="fc" id="L179">        ENode canonical = node.canonicalize(unionFind);</span>
-<span class="fc" id="L180">        EClassId existing = hashCons.get(canonical);</span>
-<span class="fc bfc" id="L181" title="All 2 branches covered.">        if (existing != null) {</span>
-<span class="fc" id="L182">            return unionFind.find(existing);</span>
+<span class="fc" id="L193">        ENode canonical = node.canonicalize(unionFind);</span>
+<span class="fc" id="L194">        EClassId existing = hashCons.get(canonical);</span>
+<span class="fc bfc" id="L195" title="All 2 branches covered.">        if (existing != null) {</span>
+<span class="fc" id="L196">            return unionFind.find(existing);</span>
         }
         // Check before mutation. An interrupted RHS may leave valid disconnected
         // subterms, but never an incomplete node or a union with that RHS.
-<span class="fc bfc" id="L186" title="All 2 branches covered.">        if (nodeCount() &gt;= insertionLimit) throw new NodeBudgetExceeded();</span>
-<span class="fc" id="L187">        EClassId id = unionFind.makeSet();</span>
-<span class="fc bfc" id="L188" title="All 2 branches covered.">        if (proofCapture != null) proofCapture.allocated(this, id, canonical);</span>
-<span class="fc" id="L189">        EClass eclass = new EClass(id, canonical);</span>
-<span class="fc" id="L190">        classes.put(id, eclass);</span>
-<span class="fc" id="L191">        canonicalClassCount++;</span>
-<span class="fc" id="L192">        putHashCons(canonical, id);</span>
-<span class="fc" id="L193">        markDirty(id);</span>
-<span class="fc" id="L194">        bumpVersion();</span>
-<span class="fc" id="L195">        return id;</span>
+<span class="fc bfc" id="L200" title="All 2 branches covered.">        if (nodeCount() &gt;= insertionLimit) throw new NodeBudgetExceeded();</span>
+<span class="fc" id="L201">        EClassId id = unionFind.makeSet();</span>
+<span class="fc bfc" id="L202" title="All 2 branches covered.">        if (proofCapture != null) proofCapture.allocated(this, id, canonical);</span>
+<span class="fc" id="L203">        EClass eclass = new EClass(id, canonical);</span>
+<span class="fc" id="L204">        classes.put(id, eclass);</span>
+<span class="fc" id="L205">        canonicalClassCount++;</span>
+<span class="fc" id="L206">        putHashCons(canonical, id);</span>
+<span class="fc" id="L207">        markDirty(id);</span>
+<span class="fc" id="L208">        bumpVersion();</span>
+<span class="fc" id="L209">        return id;</span>
     }
 
     /**
@@ -200,7 +214,7 @@ public final class EGraph {
      * returned id is the e-class for the whole expression.
      */
     public EClassId addExpression(Expr expression) {
-<span class="fc" id="L203">        return addExpression(expression, List.of());</span>
+<span class="fc" id="L217">        return addExpression(expression, List.of());</span>
     }
 
     /**
@@ -212,77 +226,77 @@ public final class EGraph {
      * distinct assumption-gated identities.&lt;/p&gt;
      */
     public EClassId addExpression(Expr expression, List&lt;String&gt; assumptions) {
-<span class="fc" id="L215">        return bindAssumptions(addExpressionInternal(expression), assumptions);</span>
+<span class="fc" id="L229">        return bindAssumptions(addExpressionInternal(expression), assumptions);</span>
     }
 
     EClassId bindAssumptions(EClassId id, List&lt;String&gt; assumptions) {
-<span class="fc" id="L219">        EClassId canonical = unionFind.find(id);</span>
-<span class="fc" id="L220">        AssumptionSignature newSig = AssumptionSignature.ofExpressions(assumptions);</span>
-<span class="fc" id="L221">        AssumptionSignature existing = assumptionsByClass.get(canonical);</span>
-<span class="fc bfc" id="L222" title="All 4 branches covered.">        if (existing != null &amp;&amp; !existing.fingerprint().isEmpty()</span>
-<span class="fc bfc" id="L223" title="All 2 branches covered.">                &amp;&amp; !existing.fingerprint().equals(newSig.fingerprint())) {</span>
-<span class="fc" id="L224">            throw new IllegalArgumentException(</span>
+<span class="fc" id="L233">        EClassId canonical = unionFind.find(id);</span>
+<span class="fc" id="L234">        AssumptionSignature newSig = AssumptionSignature.ofExpressions(assumptions);</span>
+<span class="fc" id="L235">        AssumptionSignature existing = assumptionsByClass.get(canonical);</span>
+<span class="fc bfc" id="L236" title="All 4 branches covered.">        if (existing != null &amp;&amp; !existing.fingerprint().isEmpty()</span>
+<span class="fc bfc" id="L237" title="All 2 branches covered.">                &amp;&amp; !existing.fingerprint().equals(newSig.fingerprint())) {</span>
+<span class="fc" id="L238">            throw new IllegalArgumentException(</span>
                 &quot;Cannot add expression under a different assumption context: &quot;
-<span class="fc" id="L226">                    + existing.fingerprint() + &quot; vs &quot; + newSig.fingerprint());</span>
+<span class="fc" id="L240">                    + existing.fingerprint() + &quot; vs &quot; + newSig.fingerprint());</span>
         }
-<span class="fc" id="L228">        assumptionsByClass.put(canonical, newSig);</span>
-<span class="fc" id="L229">        return id;</span>
+<span class="fc" id="L242">        assumptionsByClass.put(canonical, newSig);</span>
+<span class="fc" id="L243">        return id;</span>
     }
 
     private static boolean isBinaryAcSymbol(String symbol) {
-<span class="pc bpc" id="L233" title="1 of 4 branches missed.">        return symbol.equals(&quot;op:ADD&quot;) || symbol.equals(&quot;op:MUL&quot;);</span>
+<span class="pc bpc" id="L247" title="1 of 4 branches missed.">        return symbol.equals(&quot;op:ADD&quot;) || symbol.equals(&quot;op:MUL&quot;);</span>
     }
 
     private EClassId addExpressionInternal(Expr expression) {
-<span class="fc bfc" id="L237" title="All 2 branches covered.">        if (expression instanceof NumberExpr number) {</span>
-<span class="fc" id="L238">            return add(ENode.leaf(&quot;num:&quot; + format(number.value())));</span>
+<span class="fc bfc" id="L251" title="All 2 branches covered.">        if (expression instanceof NumberExpr number) {</span>
+<span class="fc" id="L252">            return add(ENode.leaf(&quot;num:&quot; + format(number.value())));</span>
         }
-<span class="fc bfc" id="L240" title="All 2 branches covered.">        if (expression instanceof VariableExpr variable) {</span>
-<span class="fc" id="L241">            return add(ENode.leaf(&quot;var:&quot; + variable.name()));</span>
+<span class="fc bfc" id="L254" title="All 2 branches covered.">        if (expression instanceof VariableExpr variable) {</span>
+<span class="fc" id="L255">            return add(ENode.leaf(&quot;var:&quot; + variable.name()));</span>
         }
-<span class="fc bfc" id="L243" title="All 2 branches covered.">        if (expression instanceof BinaryExpr binary) {</span>
-<span class="fc bfc" id="L244" title="All 6 branches covered.">            if (arithmeticAc &amp;&amp; (binary.operator() == BinaryOperator.ADD || binary.operator() == BinaryOperator.MUL)) {</span>
-<span class="fc" id="L245">                return addAcExpression(binary);</span>
+<span class="fc bfc" id="L257" title="All 2 branches covered.">        if (expression instanceof BinaryExpr binary) {</span>
+<span class="fc bfc" id="L258" title="All 6 branches covered.">            if (arithmeticAc &amp;&amp; (binary.operator() == BinaryOperator.ADD || binary.operator() == BinaryOperator.MUL)) {</span>
+<span class="fc" id="L259">                return addAcExpression(binary);</span>
             }
-<span class="fc" id="L247">            EClassId left = addExpressionInternal(binary.left());</span>
-<span class="fc" id="L248">            EClassId right = addExpressionInternal(binary.right());</span>
-<span class="fc" id="L249">            return add(new ENode(&quot;op:&quot; + binary.operator().name(), List.of(left, right)));</span>
+<span class="fc" id="L261">            EClassId left = addExpressionInternal(binary.left());</span>
+<span class="fc" id="L262">            EClassId right = addExpressionInternal(binary.right());</span>
+<span class="fc" id="L263">            return add(new ENode(&quot;op:&quot; + binary.operator().name(), List.of(left, right)));</span>
         }
-<span class="pc bpc" id="L251" title="1 of 2 branches missed.">        if (expression instanceof FunctionExpr function) {</span>
-<span class="fc" id="L252">            List&lt;EClassId&gt; arguments = new ArrayList&lt;&gt;(function.arguments().size());</span>
-<span class="fc bfc" id="L253" title="All 2 branches covered.">            for (Expr argument : function.arguments()) {</span>
-<span class="fc" id="L254">                arguments.add(addExpressionInternal(argument));</span>
-<span class="fc" id="L255">            }</span>
-<span class="fc" id="L256">            return add(new ENode(&quot;fn:&quot; + function.name(), arguments));</span>
+<span class="pc bpc" id="L265" title="1 of 2 branches missed.">        if (expression instanceof FunctionExpr function) {</span>
+<span class="fc" id="L266">            List&lt;EClassId&gt; arguments = new ArrayList&lt;&gt;(function.arguments().size());</span>
+<span class="fc bfc" id="L267" title="All 2 branches covered.">            for (Expr argument : function.arguments()) {</span>
+<span class="fc" id="L268">                arguments.add(addExpressionInternal(argument));</span>
+<span class="fc" id="L269">            }</span>
+<span class="fc" id="L270">            return add(new ENode(&quot;fn:&quot; + function.name(), arguments));</span>
         }
-<span class="nc" id="L258">        throw new IllegalArgumentException(&quot;Unsupported expression: &quot; + expression.getClass());</span>
+<span class="nc" id="L272">        throw new IllegalArgumentException(&quot;Unsupported expression: &quot; + expression.getClass());</span>
     }
 
     /** Flatten the actual syntax only. Following alternative representatives could traverse a cycle. */
     private EClassId addAcExpression(BinaryExpr expression) {
-<span class="fc" id="L263">        Deque&lt;Expr&gt; pending = new ArrayDeque&lt;&gt;();</span>
-<span class="fc" id="L264">        List&lt;EClassId&gt; operands = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L265">        pending.push(expression);</span>
-<span class="fc bfc" id="L266" title="All 2 branches covered.">        while (!pending.isEmpty()) {</span>
-<span class="fc" id="L267">            Expr next = pending.pop();</span>
-<span class="fc bfc" id="L268" title="All 4 branches covered.">            if (next instanceof BinaryExpr binary &amp;&amp; binary.operator() == expression.operator()) {</span>
-<span class="fc" id="L269">                pending.push(binary.right());</span>
-<span class="fc" id="L270">                pending.push(binary.left());</span>
+<span class="fc" id="L277">        Deque&lt;Expr&gt; pending = new ArrayDeque&lt;&gt;();</span>
+<span class="fc" id="L278">        List&lt;EClassId&gt; operands = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L279">        pending.push(expression);</span>
+<span class="fc bfc" id="L280" title="All 2 branches covered.">        while (!pending.isEmpty()) {</span>
+<span class="fc" id="L281">            Expr next = pending.pop();</span>
+<span class="fc bfc" id="L282" title="All 4 branches covered.">            if (next instanceof BinaryExpr binary &amp;&amp; binary.operator() == expression.operator()) {</span>
+<span class="fc" id="L283">                pending.push(binary.right());</span>
+<span class="fc" id="L284">                pending.push(binary.left());</span>
             } else {
-<span class="fc" id="L272">                operands.add(addExpressionInternal(next));</span>
+<span class="fc" id="L286">                operands.add(addExpressionInternal(next));</span>
             }
-<span class="fc" id="L274">        }</span>
-<span class="fc" id="L275">        return add(new ENode(&quot;ac:&quot; + expression.operator().name(), operands));</span>
+<span class="fc" id="L288">        }</span>
+<span class="fc" id="L289">        return add(new ENode(&quot;ac:&quot; + expression.operator().name(), operands));</span>
     }
 
     /** Canonical id for {@code id} (i.e. the surviving root after merges). */
     public EClassId find(EClassId id) {
-<span class="fc" id="L280">        return unionFind.find(id);</span>
+<span class="fc" id="L294">        return unionFind.find(id);</span>
     }
 
     /** {@code true} iff {@code a} and {@code b} are in the same e-class. */
     public boolean areEquivalent(EClassId a, EClassId b) {
-<span class="fc" id="L285">        return unionFind.inSameSet(a, b);</span>
+<span class="fc" id="L299">        return unionFind.inSameSet(a, b);</span>
     }
 
     /**
@@ -291,27 +305,27 @@ public final class EGraph {
      * closure afterward. Returns the surviving canonical id.
      */
     public EClassId union(EClassId a, EClassId b) {
-<span class="fc" id="L294">        chargeStructure(1);</span>
-<span class="fc" id="L295">        EClassId rootA = unionFind.find(a);</span>
-<span class="fc" id="L296">        EClassId rootB = unionFind.find(b);</span>
-<span class="pc bpc" id="L297" title="1 of 2 branches missed.">        if (rootA.equals(rootB)) {</span>
-<span class="nc" id="L298">            return rootA;</span>
+<span class="fc" id="L308">        chargeStructure(1);</span>
+<span class="fc" id="L309">        EClassId rootA = unionFind.find(a);</span>
+<span class="fc" id="L310">        EClassId rootB = unionFind.find(b);</span>
+<span class="pc bpc" id="L311" title="1 of 2 branches missed.">        if (rootA.equals(rootB)) {</span>
+<span class="nc" id="L312">            return rootA;</span>
         }
-<span class="fc" id="L300">        AssumptionSignature assumptionsA = assumptionsFor(rootA);</span>
-<span class="fc" id="L301">        AssumptionSignature assumptionsB = assumptionsFor(rootB);</span>
-<span class="fc bfc" id="L302" title="All 2 branches covered.">        if (!assumptionsA.fingerprint().equals(assumptionsB.fingerprint())) {</span>
-<span class="fc" id="L303">            throw new IllegalArgumentException(&quot;Cannot merge e-classes with incompatible assumptions: &quot;</span>
-<span class="fc" id="L304">                + assumptionsA.fingerprint() + &quot; vs &quot; + assumptionsB.fingerprint());</span>
+<span class="fc" id="L314">        AssumptionSignature assumptionsA = assumptionsFor(rootA);</span>
+<span class="fc" id="L315">        AssumptionSignature assumptionsB = assumptionsFor(rootB);</span>
+<span class="fc bfc" id="L316" title="All 2 branches covered.">        if (!assumptionsA.fingerprint().equals(assumptionsB.fingerprint())) {</span>
+<span class="fc" id="L317">            throw new IllegalArgumentException(&quot;Cannot merge e-classes with incompatible assumptions: &quot;</span>
+<span class="fc" id="L318">                + assumptionsA.fingerprint() + &quot; vs &quot; + assumptionsB.fingerprint());</span>
         }
-<span class="fc" id="L306">        EClassId survivor = mergeClasses(rootA, rootB);</span>
-<span class="fc" id="L307">        assumptionsByClass.put(survivor, assumptionsA);</span>
-<span class="fc" id="L308">        worklist.add(survivor);</span>
-<span class="fc" id="L309">        return survivor;</span>
+<span class="fc" id="L320">        EClassId survivor = mergeClasses(rootA, rootB);</span>
+<span class="fc" id="L321">        assumptionsByClass.put(survivor, assumptionsA);</span>
+<span class="fc" id="L322">        worklist.add(survivor);</span>
+<span class="fc" id="L323">        return survivor;</span>
     }
 
     /** Assumptions attached to the canonical e-class for {@code id}. */
     public AssumptionSignature assumptionsFor(EClassId id) {
-<span class="fc" id="L314">        return assumptionsByClass.getOrDefault(unionFind.find(id), new AssumptionSignature(List.of(), &quot;&quot;));</span>
+<span class="fc" id="L328">        return assumptionsByClass.getOrDefault(unionFind.find(id), new AssumptionSignature(List.of(), &quot;&quot;));</span>
     }
 
     /**
@@ -320,75 +334,75 @@ public final class EGraph {
      * twice in a row is a no-op the second time.
      */
     public void rebuild() {
-<span class="fc" id="L323">        chargeStructure(1);</span>
-<span class="fc bfc" id="L324" title="All 2 branches covered.">        while (!worklist.isEmpty()) {</span>
+<span class="fc" id="L337">        chargeStructure(1);</span>
+<span class="fc bfc" id="L338" title="All 2 branches covered.">        while (!worklist.isEmpty()) {</span>
             // De-duplicate by canonical id — multiple unions may target
             // the same class.
-<span class="fc" id="L327">            LinkedHashSet&lt;EClassId&gt; todo = new LinkedHashSet&lt;&gt;();</span>
-<span class="fc bfc" id="L328" title="All 2 branches covered.">            while (!worklist.isEmpty()) {</span>
-<span class="fc" id="L329">                chargeStructure(1);</span>
-<span class="fc" id="L330">                todo.add(unionFind.find(worklist.pop()));</span>
+<span class="fc" id="L341">            LinkedHashSet&lt;EClassId&gt; todo = new LinkedHashSet&lt;&gt;();</span>
+<span class="fc bfc" id="L342" title="All 2 branches covered.">            while (!worklist.isEmpty()) {</span>
+<span class="fc" id="L343">                chargeStructure(1);</span>
+<span class="fc" id="L344">                todo.add(unionFind.find(worklist.pop()));</span>
             }
-<span class="fc bfc" id="L332" title="All 2 branches covered.">            for (EClassId id : todo) {</span>
-<span class="fc" id="L333">                repair(id);</span>
-<span class="fc" id="L334">            }</span>
-<span class="fc" id="L335">        }</span>
-<span class="fc" id="L336">    }</span>
+<span class="fc bfc" id="L346" title="All 2 branches covered.">            for (EClassId id : todo) {</span>
+<span class="fc" id="L347">                repair(id);</span>
+<span class="fc" id="L348">            }</span>
+<span class="fc" id="L349">        }</span>
+<span class="fc" id="L350">    }</span>
 
     /** Snapshot of every &lt;em&gt;canonical&lt;/em&gt; e-class. */
     public Collection&lt;EClass&gt; classes() {
-<span class="fc" id="L340">        chargeStructure(1L + classes.size());</span>
-<span class="fc" id="L341">        LinkedHashSet&lt;EClassId&gt; seen = new LinkedHashSet&lt;&gt;();</span>
-<span class="fc" id="L342">        List&lt;EClass&gt; result = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L343" title="All 2 branches covered.">        for (EClassId raw : classes.keySet()) {</span>
-<span class="fc" id="L344">            EClassId canonical = unionFind.find(raw);</span>
-<span class="fc bfc" id="L345" title="All 2 branches covered.">            if (seen.add(canonical)) {</span>
-<span class="fc" id="L346">                result.add(classes.get(canonical));</span>
+<span class="fc" id="L354">        chargeStructure(1L + classes.size());</span>
+<span class="fc" id="L355">        LinkedHashSet&lt;EClassId&gt; seen = new LinkedHashSet&lt;&gt;();</span>
+<span class="fc" id="L356">        List&lt;EClass&gt; result = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L357" title="All 2 branches covered.">        for (EClassId raw : classes.keySet()) {</span>
+<span class="fc" id="L358">            EClassId canonical = unionFind.find(raw);</span>
+<span class="fc bfc" id="L359" title="All 2 branches covered.">            if (seen.add(canonical)) {</span>
+<span class="fc" id="L360">                result.add(classes.get(canonical));</span>
             }
-<span class="fc" id="L348">        }</span>
-<span class="fc" id="L349">        return Collections.unmodifiableList(result);</span>
+<span class="fc" id="L362">        }</span>
+<span class="fc" id="L363">        return Collections.unmodifiableList(result);</span>
     }
 
     /** Direct O(1) lookup of the canonical e-class for {@code id}. */
     public EClass classOrThrow(EClassId id) {
-<span class="fc" id="L354">        return classOf(id);</span>
+<span class="fc" id="L368">        return classOf(id);</span>
     }
 
     /** E-graph change counter used to invalidate matcher memoization. */
     public long version() {
-<span class="fc" id="L359">        return version;</span>
+<span class="fc" id="L373">        return version;</span>
     }
 
     /** Signature index lookup for candidate selection in pattern matching. */
     public Collection&lt;EClassId&gt; classesWith(ENodeSignature signature) {
-<span class="fc" id="L364">        chargeStructure(1);</span>
-<span class="fc" id="L365">        Objects.requireNonNull(signature, &quot;signature&quot;);</span>
-<span class="fc" id="L366">        LinkedHashSet&lt;EClassId&gt; indexed = signatureIndex.get(signature);</span>
-<span class="pc bpc" id="L367" title="1 of 4 branches missed.">        if (indexed == null || indexed.isEmpty()) {</span>
-<span class="fc" id="L368">            return List.of();</span>
+<span class="fc" id="L378">        chargeStructure(1);</span>
+<span class="fc" id="L379">        Objects.requireNonNull(signature, &quot;signature&quot;);</span>
+<span class="fc" id="L380">        LinkedHashSet&lt;EClassId&gt; indexed = signatureIndex.get(signature);</span>
+<span class="pc bpc" id="L381" title="1 of 4 branches missed.">        if (indexed == null || indexed.isEmpty()) {</span>
+<span class="fc" id="L382">            return List.of();</span>
         }
-<span class="fc" id="L370">        return dedupeCanonical(indexed);</span>
+<span class="fc" id="L384">        return dedupeCanonical(indexed);</span>
     }
 
     /** Prefix lookup (e.g. {@code num:*}) for pattern candidate selection. */
     public Collection&lt;EClassId&gt; classesWithSymbolPrefix(String symbolPrefix, int arity) {
-<span class="nc" id="L375">        chargeStructure(1L + signatureIndex.size());</span>
-<span class="nc" id="L376">        Objects.requireNonNull(symbolPrefix, &quot;symbolPrefix&quot;);</span>
-<span class="nc" id="L377">        LinkedHashSet&lt;EClassId&gt; hits = new LinkedHashSet&lt;&gt;();</span>
-<span class="nc bnc" id="L378" title="All 2 branches missed.">        for (Map.Entry&lt;ENodeSignature, LinkedHashSet&lt;EClassId&gt;&gt; entry : signatureIndex.entrySet()) {</span>
-<span class="nc" id="L379">            ENodeSignature signature = entry.getKey();</span>
-<span class="nc bnc" id="L380" title="All 4 branches missed.">            if (signature.arity() == arity &amp;&amp; signature.symbol().startsWith(symbolPrefix)) {</span>
-<span class="nc" id="L381">                hits.addAll(entry.getValue());</span>
+<span class="nc" id="L389">        chargeStructure(1L + signatureIndex.size());</span>
+<span class="nc" id="L390">        Objects.requireNonNull(symbolPrefix, &quot;symbolPrefix&quot;);</span>
+<span class="nc" id="L391">        LinkedHashSet&lt;EClassId&gt; hits = new LinkedHashSet&lt;&gt;();</span>
+<span class="nc bnc" id="L392" title="All 2 branches missed.">        for (Map.Entry&lt;ENodeSignature, LinkedHashSet&lt;EClassId&gt;&gt; entry : signatureIndex.entrySet()) {</span>
+<span class="nc" id="L393">            ENodeSignature signature = entry.getKey();</span>
+<span class="nc bnc" id="L394" title="All 4 branches missed.">            if (signature.arity() == arity &amp;&amp; signature.symbol().startsWith(symbolPrefix)) {</span>
+<span class="nc" id="L395">                hits.addAll(entry.getValue());</span>
             }
-<span class="nc" id="L383">        }</span>
-<span class="nc" id="L384">        return dedupeCanonical(hits);</span>
+<span class="nc" id="L397">        }</span>
+<span class="nc" id="L398">        return dedupeCanonical(hits);</span>
     }
 
     /** Consume changes and include ancestors whose patterns may now match. */
     public Collection&lt;EClassId&gt; consumeDirtyClasses() {
-<span class="fc" id="L389">        Collection&lt;EClassId&gt; snapshot = classesWithAncestors(dirtyClasses);</span>
-<span class="fc" id="L390">        dirtyClasses.clear();</span>
-<span class="fc" id="L391">        return snapshot;</span>
+<span class="fc" id="L403">        Collection&lt;EClassId&gt; snapshot = classesWithAncestors(dirtyClasses);</span>
+<span class="fc" id="L404">        dirtyClasses.clear();</span>
+<span class="fc" id="L405">        return snapshot;</span>
     }
 
     /**
@@ -398,43 +412,43 @@ public final class EGraph {
      * fine-grained cache invalidation without stealing the saturation worklist.&lt;/p&gt;
      */
     public Collection&lt;EClassId&gt; affectedClassesChangedAfter(long versionExclusive) {
-<span class="fc" id="L401">        LinkedHashSet&lt;EClassId&gt; changed = new LinkedHashSet&lt;&gt;();</span>
-<span class="fc" id="L402">        chargeStructure(1L + classChangeVersions.size());</span>
-<span class="fc bfc" id="L403" title="All 2 branches covered.">        for (Map.Entry&lt;EClassId, Long&gt; entry : classChangeVersions.entrySet()) {</span>
-<span class="fc bfc" id="L404" title="All 2 branches covered.">            if (entry.getValue() &gt; versionExclusive) {</span>
-<span class="fc" id="L405">                changed.add(unionFind.find(entry.getKey()));</span>
+<span class="fc" id="L415">        LinkedHashSet&lt;EClassId&gt; changed = new LinkedHashSet&lt;&gt;();</span>
+<span class="fc" id="L416">        chargeStructure(1L + classChangeVersions.size());</span>
+<span class="fc bfc" id="L417" title="All 2 branches covered.">        for (Map.Entry&lt;EClassId, Long&gt; entry : classChangeVersions.entrySet()) {</span>
+<span class="fc bfc" id="L418" title="All 2 branches covered.">            if (entry.getValue() &gt; versionExclusive) {</span>
+<span class="fc" id="L419">                changed.add(unionFind.find(entry.getKey()));</span>
             }
-<span class="fc" id="L407">        }</span>
-<span class="fc" id="L408">        return classesWithAncestors(changed);</span>
+<span class="fc" id="L421">        }</span>
+<span class="fc" id="L422">        return classesWithAncestors(changed);</span>
     }
 
     private Collection&lt;EClassId&gt; classesWithAncestors(Collection&lt;EClassId&gt; changed) {
-<span class="fc" id="L412">        LinkedHashSet&lt;EClassId&gt; affected = new LinkedHashSet&lt;&gt;(dedupeCanonical(changed));</span>
-<span class="fc" id="L413">        ArrayDeque&lt;EClassId&gt; queue = new ArrayDeque&lt;&gt;(affected);</span>
-<span class="fc bfc" id="L414" title="All 2 branches covered.">        while (!queue.isEmpty()) {</span>
-<span class="fc" id="L415">            EClassId id = queue.removeFirst();</span>
-<span class="fc" id="L416">            EClass eclass = classOf(id);</span>
-<span class="fc" id="L417">            var parents = eclass.parents();</span>
-<span class="fc" id="L418">            chargeStructure(1L + parents.size());</span>
-<span class="fc bfc" id="L419" title="All 2 branches covered.">            for (ENode parent : parents) {</span>
+<span class="fc" id="L426">        LinkedHashSet&lt;EClassId&gt; affected = new LinkedHashSet&lt;&gt;(dedupeCanonical(changed));</span>
+<span class="fc" id="L427">        ArrayDeque&lt;EClassId&gt; queue = new ArrayDeque&lt;&gt;(affected);</span>
+<span class="fc bfc" id="L428" title="All 2 branches covered.">        while (!queue.isEmpty()) {</span>
+<span class="fc" id="L429">            EClassId id = queue.removeFirst();</span>
+<span class="fc" id="L430">            EClass eclass = classOf(id);</span>
+<span class="fc" id="L431">            var parents = eclass.parents();</span>
+<span class="fc" id="L432">            chargeStructure(1L + parents.size());</span>
+<span class="fc bfc" id="L433" title="All 2 branches covered.">            for (ENode parent : parents) {</span>
                 // Backlinks use the current hash-cons key even before rebuild.
-<span class="fc" id="L421">                EClassId owner = unionFind.find(hashCons.get(parent));</span>
-<span class="fc bfc" id="L422" title="All 2 branches covered.">                if (affected.add(owner)) {</span>
-<span class="fc" id="L423">                    queue.addLast(owner);</span>
+<span class="fc" id="L435">                EClassId owner = unionFind.find(hashCons.get(parent));</span>
+<span class="fc bfc" id="L436" title="All 2 branches covered.">                if (affected.add(owner)) {</span>
+<span class="fc" id="L437">                    queue.addLast(owner);</span>
                 }
-<span class="fc" id="L425">            }</span>
-<span class="fc" id="L426">        }</span>
-<span class="fc" id="L427">        return dedupeCanonical(affected);</span>
+<span class="fc" id="L439">            }</span>
+<span class="fc" id="L440">        }</span>
+<span class="fc" id="L441">        return dedupeCanonical(affected);</span>
     }
 
     /** Number of distinct e-classes (after rebuild). */
     public int classCount() {
-<span class="fc" id="L432">        return canonicalClassCount;</span>
+<span class="fc" id="L446">        return canonicalClassCount;</span>
     }
 
     /** Number of distinct e-nodes currently hash-consed. */
     public int nodeCount() {
-<span class="fc" id="L437">        return hashCons.size();</span>
+<span class="fc" id="L451">        return hashCons.size();</span>
     }
 
     /**
@@ -449,18 +463,18 @@ public final class EGraph {
      * stabilises.&lt;/p&gt;
      */
     public Expr extract(EClassId id, java.util.function.ToIntFunction&lt;ENode&gt; costOfNode) {
-<span class="fc" id="L452">        EClassId canonical = unionFind.find(id);</span>
-<span class="fc" id="L453">        ExtractionChoices choices = extractionChoices(costOfNode);</span>
-<span class="fc bfc" id="L454" title="All 2 branches covered.">        if (!choices.nodes().containsKey(canonical)) {</span>
-<span class="fc" id="L455">            throw new IllegalStateException(&quot;No extractable node in e-class &quot; + canonical</span>
+<span class="fc" id="L466">        EClassId canonical = unionFind.find(id);</span>
+<span class="fc" id="L467">        ExtractionChoices choices = extractionChoices(costOfNode);</span>
+<span class="fc bfc" id="L468" title="All 2 branches covered.">        if (!choices.nodes().containsKey(canonical)) {</span>
+<span class="fc" id="L469">            throw new IllegalStateException(&quot;No extractable node in e-class &quot; + canonical</span>
                 + &quot; — every node has unavailable cost or unresolved children&quot;);
         }
-<span class="fc" id="L458">        return buildExpression(canonical, choices.nodes());</span>
+<span class="fc" id="L472">        return buildExpression(canonical, choices.nodes());</span>
     }
 
     int extractProofTerm(EClassId id, java.util.function.ToIntFunction&lt;ENode&gt; costOfNode) {
-<span class="pc bpc" id="L462" title="1 of 2 branches missed.">        if (proofCapture == null) throw new IllegalStateException(&quot;proof capture was not requested&quot;);</span>
-<span class="fc" id="L463">        return proofCapture.selectedTerm(this, id, extractionChoices(costOfNode).nodes());</span>
+<span class="pc bpc" id="L476" title="1 of 2 branches missed.">        if (proofCapture == null) throw new IllegalStateException(&quot;proof capture was not requested&quot;);</span>
+<span class="fc" id="L477">        return proofCapture.selectedTerm(this, id, extractionChoices(costOfNode).nodes());</span>
     }
 
     /**
@@ -470,108 +484,113 @@ public final class EGraph {
      * unavailable class has an empty representative list.
      */
     public List&lt;Expr&gt; representatives(EClassId id, java.util.function.ToIntFunction&lt;ENode&gt; costOfNode) {
-<span class="fc" id="L473">        EClass eclass = classOf(id);</span>
-<span class="fc" id="L474">        ExtractionChoices choices = extractionChoices(costOfNode);</span>
-<span class="fc" id="L475">        LinkedHashSet&lt;Expr&gt; result = new LinkedHashSet&lt;&gt;();</span>
-<span class="fc bfc" id="L476" title="All 2 branches covered.">        for (ENode node : eclass.nodes()) {</span>
-<span class="fc bfc" id="L477" title="All 2 branches covered.">            if (extractionCost(node, costOfNode, choices.costs()) &lt; Integer.MAX_VALUE) {</span>
-<span class="fc" id="L478">                result.add(nodeToExpr(node, choices.nodes()));</span>
+<span class="fc" id="L487">        EClass eclass = classOf(id);</span>
+<span class="fc" id="L488">        ExtractionChoices choices = extractionChoices(costOfNode);</span>
+<span class="fc" id="L489">        LinkedHashSet&lt;Expr&gt; result = new LinkedHashSet&lt;&gt;();</span>
+<span class="fc bfc" id="L490" title="All 2 branches covered.">        for (ENode node : eclass.nodes()) {</span>
+<span class="fc bfc" id="L491" title="All 2 branches covered.">            if (extractionCost(node, costOfNode, choices.costs()) &lt; Integer.MAX_VALUE) {</span>
+<span class="fc" id="L492">                result.add(nodeToExpr(node, choices.nodes()));</span>
             }
-<span class="fc" id="L480">        }</span>
-<span class="fc" id="L481">        return List.copyOf(result);</span>
+<span class="fc" id="L494">        }</span>
+<span class="fc" id="L495">        return List.copyOf(result);</span>
     }
 
-<span class="fc" id="L484">    private record ExtractionChoices(Map&lt;EClassId, Integer&gt; costs, Map&lt;EClassId, ENode&gt; nodes) {}</span>
+<span class="fc" id="L498">    private record ExtractionChoices(Map&lt;EClassId, Integer&gt; costs, Map&lt;EClassId, ENode&gt; nodes) {}</span>
 
     private ExtractionChoices extractionChoices(java.util.function.ToIntFunction&lt;ENode&gt; costOfNode) {
-<span class="fc" id="L487">        Objects.requireNonNull(costOfNode, &quot;costOfNode&quot;);</span>
-<span class="fc" id="L488">        Map&lt;EClassId, Integer&gt; bestCost = new HashMap&lt;&gt;();</span>
-<span class="fc" id="L489">        Map&lt;EClassId, ENode&gt; bestNode = new HashMap&lt;&gt;();</span>
-<span class="fc bfc" id="L490" title="All 2 branches covered.">        for (EClass eclass : extractionClasses()) {</span>
-<span class="fc" id="L491">            chargeExtraction(1);</span>
-<span class="fc" id="L492">            bestCost.put(eclass.id(), Integer.MAX_VALUE);</span>
-<span class="fc" id="L493">        }</span>
-<span class="fc" id="L494">        boolean changed = true;</span>
-<span class="fc bfc" id="L495" title="All 2 branches covered.">        while (changed) {</span>
-<span class="fc" id="L496">            changed = false;</span>
-<span class="fc bfc" id="L497" title="All 2 branches covered.">            for (EClass eclass : extractionClasses()) {</span>
-<span class="fc" id="L498">                chargeExtraction(1);</span>
-<span class="fc bfc" id="L499" title="All 2 branches covered.">                for (ENode node : eclass.nodes()) {</span>
-<span class="fc" id="L500">                    int totalInt = extractionCost(node, costOfNode, bestCost);</span>
-<span class="fc bfc" id="L501" title="All 2 branches covered.">                    if (totalInt &lt; bestCost.get(eclass.id())) {</span>
-<span class="fc" id="L502">                        bestCost.put(eclass.id(), totalInt);</span>
-<span class="fc" id="L503">                        bestNode.put(eclass.id(), node);</span>
-<span class="fc" id="L504">                        changed = true;</span>
+<span class="fc" id="L501">        Objects.requireNonNull(costOfNode, &quot;costOfNode&quot;);</span>
+<span class="fc" id="L502">        Map&lt;EClassId, Integer&gt; bestCost = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L503">        Map&lt;EClassId, ENode&gt; bestNode = new HashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L504" title="All 2 branches covered.">        for (EClass eclass : extractionClasses()) {</span>
+<span class="fc" id="L505">            chargeExtraction(1);</span>
+<span class="fc" id="L506">            bestCost.put(eclass.id(), Integer.MAX_VALUE);</span>
+<span class="fc" id="L507">        }</span>
+<span class="fc" id="L508">        boolean changed = true;</span>
+<span class="fc bfc" id="L509" title="All 2 branches covered.">        while (changed) {</span>
+<span class="fc" id="L510">            changed = false;</span>
+<span class="fc bfc" id="L511" title="All 2 branches covered.">            for (EClass eclass : extractionClasses()) {</span>
+<span class="fc" id="L512">                chargeExtraction(1);</span>
+<span class="fc bfc" id="L513" title="All 2 branches covered.">                for (ENode node : eclass.nodes()) {</span>
+<span class="fc" id="L514">                    int totalInt = extractionCost(node, costOfNode, bestCost);</span>
+<span class="fc bfc" id="L515" title="All 2 branches covered.">                    if (totalInt &lt; bestCost.get(eclass.id())) {</span>
+<span class="fc" id="L516">                        bestCost.put(eclass.id(), totalInt);</span>
+<span class="fc" id="L517">                        bestNode.put(eclass.id(), node);</span>
+<span class="fc" id="L518">                        changed = true;</span>
                     }
-<span class="fc" id="L506">                }</span>
-<span class="fc" id="L507">            }</span>
+<span class="fc" id="L520">                }</span>
+<span class="fc" id="L521">            }</span>
         }
-<span class="fc" id="L509">        return new ExtractionChoices(bestCost, bestNode);</span>
+<span class="fc" id="L523">        return new ExtractionChoices(bestCost, bestNode);</span>
     }
 
     /** Validate the objective without requiring an initially extractable root. */
     void validateNodeCosts(java.util.function.ToIntFunction&lt;ENode&gt; costOfNode) {
-<span class="fc" id="L514">        Objects.requireNonNull(costOfNode, &quot;costOfNode&quot;);</span>
-<span class="fc bfc" id="L515" title="All 2 branches covered.">        for (EClass eclass : extractionClasses()) {</span>
-<span class="fc bfc" id="L516" title="All 2 branches covered.">            for (ENode node : eclass.nodes()) {</span>
-<span class="fc" id="L517">                chargeExtraction(1);</span>
-<span class="fc" id="L518">                validatedNodeCost(node, costOfNode);</span>
-<span class="fc" id="L519">            }</span>
-<span class="fc" id="L520">        }</span>
-<span class="fc" id="L521">    }</span>
+<span class="fc" id="L528">        Objects.requireNonNull(costOfNode, &quot;costOfNode&quot;);</span>
+<span class="fc bfc" id="L529" title="All 2 branches covered.">        for (EClass eclass : extractionClasses()) {</span>
+<span class="fc bfc" id="L530" title="All 2 branches covered.">            for (ENode node : eclass.nodes()) {</span>
+<span class="fc" id="L531">                chargeExtraction(1);</span>
+<span class="fc" id="L532">                validatedNodeCost(node, costOfNode);</span>
+<span class="fc" id="L533">            }</span>
+<span class="fc" id="L534">        }</span>
+<span class="fc" id="L535">    }</span>
 
     private Collection&lt;EClass&gt; extractionClasses() {
-<span class="fc bfc" id="L524" title="All 2 branches covered.">        if (proofCapture == null) return classes();</span>
-<span class="fc" id="L525">        var seen = new LinkedHashSet&lt;EClassId&gt;();</span>
-<span class="fc" id="L526">        List&lt;EClass&gt; result = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L527" title="All 2 branches covered.">        for (EClassId raw : classes.keySet()) {</span>
-<span class="fc" id="L528">            chargeExtraction(1);</span>
-<span class="fc" id="L529">            EClassId canonical = unionFind.find(raw);</span>
-<span class="fc bfc" id="L530" title="All 2 branches covered.">            if (seen.add(canonical)) result.add(classes.get(canonical));</span>
-<span class="fc" id="L531">        }</span>
-<span class="fc" id="L532">        return result;</span>
+<span class="fc bfc" id="L538" title="All 2 branches covered.">        if (proofCapture == null) return classes();</span>
+<span class="fc" id="L539">        var seen = new LinkedHashSet&lt;EClassId&gt;();</span>
+<span class="fc" id="L540">        List&lt;EClass&gt; result = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L541" title="All 2 branches covered.">        for (EClassId raw : classes.keySet()) {</span>
+<span class="fc" id="L542">            chargeExtraction(1);</span>
+<span class="fc" id="L543">            EClassId canonical = unionFind.find(raw);</span>
+<span class="fc bfc" id="L544" title="All 2 branches covered.">            if (seen.add(canonical)) result.add(classes.get(canonical));</span>
+<span class="fc" id="L545">        }</span>
+<span class="fc" id="L546">        return result;</span>
     }
 
     private static int validatedNodeCost(ENode node, java.util.function.ToIntFunction&lt;ENode&gt; costOfNode) {
-<span class="fc" id="L536">        int cost = costOfNode.applyAsInt(node);</span>
-<span class="fc bfc" id="L537" title="All 2 branches covered.">        if (cost &lt; 0) throw new IllegalArgumentException(&quot;Additive extraction requires non-negative node costs&quot;);</span>
-<span class="fc" id="L538">        return cost;</span>
+<span class="fc" id="L550">        int cost = costOfNode.applyAsInt(node);</span>
+<span class="fc bfc" id="L551" title="All 2 branches covered.">        if (cost &lt; 0) throw new IllegalArgumentException(&quot;Additive extraction requires non-negative node costs&quot;);</span>
+<span class="fc" id="L552">        return cost;</span>
     }
 
     private int extractionCost(ENode node, java.util.function.ToIntFunction&lt;ENode&gt; costOfNode,
             Map&lt;EClassId, Integer&gt; bestCost) {
-<span class="fc" id="L543">        chargeExtraction(1L + node.children().size());</span>
-<span class="fc" id="L544">        long total = validatedNodeCost(node, costOfNode);</span>
-<span class="fc bfc" id="L545" title="All 2 branches covered.">        if (total == Integer.MAX_VALUE) {</span>
-<span class="fc" id="L546">            return Integer.MAX_VALUE;</span>
+<span class="fc" id="L557">        chargeExtraction(1L + node.children().size());</span>
+<span class="fc" id="L558">        long total = validatedNodeCost(node, costOfNode);</span>
+<span class="fc bfc" id="L559" title="All 2 branches covered.">        if (total == Integer.MAX_VALUE) {</span>
+<span class="fc" id="L560">            return Integer.MAX_VALUE;</span>
         }
-<span class="fc bfc" id="L548" title="All 2 branches covered.">        for (EClassId child : node.children()) {</span>
-<span class="fc" id="L549">            Integer cost = bestCost.get(unionFind.find(child));</span>
-<span class="pc bpc" id="L550" title="1 of 4 branches missed.">            if (cost == null || cost == Integer.MAX_VALUE) {</span>
-<span class="fc" id="L551">                return Integer.MAX_VALUE;</span>
+<span class="fc bfc" id="L562" title="All 2 branches covered.">        for (EClassId child : node.children()) {</span>
+<span class="fc" id="L563">            Integer cost = bestCost.get(unionFind.find(child));</span>
+<span class="pc bpc" id="L564" title="1 of 4 branches missed.">            if (cost == null || cost == Integer.MAX_VALUE) {</span>
+<span class="fc" id="L565">                return Integer.MAX_VALUE;</span>
             }
-<span class="fc" id="L553">            total += cost;</span>
-<span class="fc bfc" id="L554" title="All 2 branches covered.">            if (total &gt;= Integer.MAX_VALUE) {</span>
-<span class="fc" id="L555">                return Integer.MAX_VALUE;</span>
+<span class="fc" id="L567">            total += cost;</span>
+<span class="fc bfc" id="L568" title="All 2 branches covered.">            if (total &gt;= Integer.MAX_VALUE) {</span>
+<span class="fc" id="L569">                return Integer.MAX_VALUE;</span>
             }
-<span class="fc" id="L557">        }</span>
-<span class="fc" id="L558">        return (int) Math.min(total, Integer.MAX_VALUE - 1);</span>
+<span class="fc" id="L571">        }</span>
+<span class="fc" id="L572">        return (int) Math.min(total, Integer.MAX_VALUE - 1);</span>
     }
 
     private void chargeExtraction(long units) {
-<span class="fc bfc" id="L562" title="All 2 branches covered.">        if (proofCapture != null) proofCapture.charge(units);</span>
-<span class="fc bfc" id="L563" title="All 2 branches covered.">        if (observeNativeWork) observedExtractionWork += units;</span>
-<span class="fc" id="L564">    }</span>
+<span class="fc bfc" id="L576" title="All 2 branches covered.">        if (proofCapture != null) proofCapture.charge(units);</span>
+<span class="fc" id="L577">        chargeNativeExtraction(units);</span>
+<span class="fc" id="L578">    }</span>
+
+    private void chargeNativeExtraction(long units) {
+<span class="fc bfc" id="L581" title="All 2 branches covered.">        if (beforeNativeWork != null) beforeNativeWork.accept(&quot;extraction&quot;, units);</span>
+<span class="fc bfc" id="L582" title="All 2 branches covered.">        if (observeNativeWork) observedExtractionWork += units;</span>
+<span class="fc" id="L583">    }</span>
 
     // --- internal -----------------------------------------------------------
 
     private EClass classOf(EClassId id) {
-<span class="fc" id="L569">        chargeStructure(1);</span>
-<span class="fc" id="L570">        EClass eclass = classes.get(unionFind.find(id));</span>
-<span class="pc bpc" id="L571" title="1 of 2 branches missed.">        if (eclass == null) {</span>
-<span class="nc" id="L572">            throw new IllegalStateException(&quot;Unknown e-class &quot; + id);</span>
+<span class="fc" id="L588">        chargeStructure(1);</span>
+<span class="fc" id="L589">        EClass eclass = classes.get(unionFind.find(id));</span>
+<span class="pc bpc" id="L590" title="1 of 2 branches missed.">        if (eclass == null) {</span>
+<span class="nc" id="L591">            throw new IllegalStateException(&quot;Unknown e-class &quot; + id);</span>
         }
-<span class="fc" id="L574">        return eclass;</span>
+<span class="fc" id="L593">        return eclass;</span>
     }
 
     /**
@@ -580,204 +599,202 @@ public final class EGraph {
      * uniqueness is restored.
      */
     private void repair(EClassId id) {
-<span class="fc" id="L583">        EClass eclass = classOf(id);</span>
+<span class="fc" id="L602">        EClass eclass = classOf(id);</span>
         // 1. re-canonicalize the parents, looking for new congruences.
-<span class="fc bfc" id="L585" title="All 2 branches covered.">        for (ENode parent : new ArrayList&lt;&gt;(eclass.parents())) {</span>
-<span class="fc" id="L586">            repairParent(parent);</span>
-<span class="fc" id="L587">        }</span>
+<span class="fc bfc" id="L604" title="All 2 branches covered.">        for (ENode parent : new ArrayList&lt;&gt;(eclass.parents())) {</span>
+<span class="fc" id="L605">            repairParent(parent);</span>
+<span class="fc" id="L606">        }</span>
         // 2. re-canonicalize this class' own nodes so each canonical node
         // appears exactly once across the whole graph.
-<span class="fc" id="L590">        eclass = classOf(id);</span>
-<span class="fc" id="L591">        LinkedHashSet&lt;ENode&gt; dedup = new LinkedHashSet&lt;&gt;();</span>
-<span class="fc bfc" id="L592" title="All 2 branches covered.">        for (ENode node : eclass.nodes()) {</span>
-<span class="fc" id="L593">            chargeStructure(1L + node.children().size());</span>
-<span class="fc" id="L594">            ENode canonical = node.canonicalize(unionFind);</span>
-<span class="fc" id="L595">            dedup.add(canonical);</span>
-<span class="fc" id="L596">            EClassId owner = hashCons.get(canonical);</span>
-<span class="fc bfc" id="L597" title="All 2 branches covered.">            if (owner == null) {</span>
-<span class="fc" id="L598">                putHashCons(canonical, eclass.id());</span>
-<span class="fc bfc" id="L599" title="All 2 branches covered.">            } else if (!unionFind.find(owner).equals(eclass.id())) {</span>
+<span class="fc" id="L609">        eclass = classOf(id);</span>
+<span class="fc" id="L610">        LinkedHashSet&lt;ENode&gt; dedup = new LinkedHashSet&lt;&gt;();</span>
+<span class="fc bfc" id="L611" title="All 2 branches covered.">        for (ENode node : eclass.nodes()) {</span>
+<span class="fc" id="L612">            chargeStructure(1L + node.children().size());</span>
+<span class="fc" id="L613">            ENode canonical = node.canonicalize(unionFind);</span>
+<span class="fc" id="L614">            dedup.add(canonical);</span>
+<span class="fc" id="L615">            EClassId owner = hashCons.get(canonical);</span>
+<span class="fc bfc" id="L616" title="All 2 branches covered.">            if (owner == null) {</span>
+<span class="fc" id="L617">                putHashCons(canonical, eclass.id());</span>
+<span class="fc bfc" id="L618" title="All 2 branches covered.">            } else if (!unionFind.find(owner).equals(eclass.id())) {</span>
                 // Merging can change this node set. Repair the survivor
                 // before replacing its nodes so absorbed nodes are retained.
-<span class="fc" id="L602">                worklist.add(mergeClasses(eclass.id(), owner));</span>
-<span class="fc" id="L603">                return;</span>
+<span class="fc" id="L621">                worklist.add(mergeClasses(eclass.id(), owner));</span>
+<span class="fc" id="L622">                return;</span>
             }
-<span class="fc" id="L605">        }</span>
-<span class="fc" id="L606">        eclass.replaceNodes(dedup);</span>
-<span class="fc" id="L607">        markDirty(eclass.id());</span>
-<span class="fc" id="L608">    }</span>
+<span class="fc" id="L624">        }</span>
+<span class="fc" id="L625">        eclass.replaceNodes(dedup);</span>
+<span class="fc" id="L626">        markDirty(eclass.id());</span>
+<span class="fc" id="L627">    }</span>
 
     private void repairParent(ENode parent) {
-<span class="fc" id="L611">        chargeStructure(1L + parent.children().size());</span>
-<span class="fc" id="L612">        ENode canonical = parent.canonicalize(unionFind);</span>
-<span class="fc" id="L613">        EClassId owner = hashCons.get(parent);</span>
-<span class="fc bfc" id="L614" title="All 2 branches covered.">        if (parent.equals(canonical)) {</span>
-<span class="fc" id="L615">            markDirty(owner);</span>
-<span class="fc" id="L616">            return;</span>
+<span class="fc" id="L630">        chargeStructure(1L + parent.children().size());</span>
+<span class="fc" id="L631">        ENode canonical = parent.canonicalize(unionFind);</span>
+<span class="fc" id="L632">        EClassId owner = hashCons.get(parent);</span>
+<span class="fc bfc" id="L633" title="All 2 branches covered.">        if (parent.equals(canonical)) {</span>
+<span class="fc" id="L634">            markDirty(owner);</span>
+<span class="fc" id="L635">            return;</span>
         }
-<span class="fc" id="L618">        EClassId existing = hashCons.get(canonical);</span>
-<span class="fc bfc" id="L619" title="All 4 branches covered.">        if (existing != null &amp;&amp; !unionFind.inSameSet(owner, existing)) {</span>
-<span class="fc" id="L620">            worklist.add(mergeClasses(owner, existing));</span>
+<span class="fc" id="L637">        EClassId existing = hashCons.get(canonical);</span>
+<span class="fc bfc" id="L638" title="All 4 branches covered.">        if (existing != null &amp;&amp; !unionFind.inSameSet(owner, existing)) {</span>
+<span class="fc" id="L639">            worklist.add(mergeClasses(owner, existing));</span>
         }
-<span class="fc" id="L622">        removeHashCons(parent, owner);</span>
-<span class="fc bfc" id="L623" title="All 2 branches covered.">        if (existing == null) {</span>
-<span class="fc" id="L624">            putHashCons(canonical, unionFind.find(owner));</span>
+<span class="fc" id="L641">        removeHashCons(parent, owner);</span>
+<span class="fc bfc" id="L642" title="All 2 branches covered.">        if (existing == null) {</span>
+<span class="fc" id="L643">            putHashCons(canonical, unionFind.find(owner));</span>
         } else {
-<span class="fc" id="L626">            addSignatureMembership(canonical, existing);</span>
+<span class="fc" id="L645">            addSignatureMembership(canonical, existing);</span>
         }
-<span class="fc" id="L628">        markDirty(owner);</span>
-<span class="fc" id="L629">    }</span>
+<span class="fc" id="L647">        markDirty(owner);</span>
+<span class="fc" id="L648">    }</span>
 
     private Expr buildExpression(EClassId canonical, Map&lt;EClassId, ENode&gt; bestNode) {
-<span class="fc" id="L632">        ENode node = bestNode.get(canonical);</span>
-<span class="fc" id="L633">        return nodeToExpr(node, bestNode);</span>
+<span class="fc" id="L651">        ENode node = bestNode.get(canonical);</span>
+<span class="fc" id="L652">        return nodeToExpr(node, bestNode);</span>
     }
 
     private Expr nodeToExpr(ENode node, Map&lt;EClassId, ENode&gt; bestNode) {
-<span class="fc bfc" id="L637" title="All 2 branches covered.">        if (observeNativeWork) observedExtractionWork += 1L + node.children().size();</span>
-<span class="fc" id="L638">        String symbol = node.symbol();</span>
-<span class="fc bfc" id="L639" title="All 2 branches covered.">        if (symbol.startsWith(&quot;num:&quot;)) {</span>
-<span class="fc" id="L640">            return new NumberExpr(de.regelsuche.scalar.ExactRational.fromCanonicalText(symbol.substring(4)));</span>
+<span class="fc" id="L656">        chargeNativeExtraction(1L + node.children().size());</span>
+<span class="fc" id="L657">        String symbol = node.symbol();</span>
+<span class="fc bfc" id="L658" title="All 2 branches covered.">        if (symbol.startsWith(&quot;num:&quot;)) {</span>
+<span class="fc" id="L659">            return new NumberExpr(de.regelsuche.scalar.ExactRational.fromCanonicalText(symbol.substring(4)));</span>
         }
-<span class="fc bfc" id="L642" title="All 2 branches covered.">        if (symbol.startsWith(&quot;var:&quot;)) {</span>
-<span class="fc" id="L643">            return new VariableExpr(symbol.substring(4));</span>
+<span class="fc bfc" id="L661" title="All 2 branches covered.">        if (symbol.startsWith(&quot;var:&quot;)) {</span>
+<span class="fc" id="L662">            return new VariableExpr(symbol.substring(4));</span>
         }
-<span class="fc bfc" id="L645" title="All 2 branches covered.">        if (ENode.isArithmeticAcSymbol(symbol)) {</span>
-<span class="fc" id="L646">            BinaryOperator operator = BinaryOperator.valueOf(symbol.substring(3));</span>
-<span class="fc" id="L647">            Expr result = buildExpression(find(node.children().getFirst()), bestNode);</span>
-<span class="fc bfc" id="L648" title="All 2 branches covered.">            for (int i = 1; i &lt; node.children().size(); i++) {</span>
-<span class="fc" id="L649">                result = new BinaryExpr(result, operator, buildExpression(find(node.children().get(i)), bestNode));</span>
+<span class="fc bfc" id="L664" title="All 2 branches covered.">        if (ENode.isArithmeticAcSymbol(symbol)) {</span>
+<span class="fc" id="L665">            BinaryOperator operator = BinaryOperator.valueOf(symbol.substring(3));</span>
+<span class="fc" id="L666">            Expr result = buildExpression(find(node.children().getFirst()), bestNode);</span>
+<span class="fc bfc" id="L667" title="All 2 branches covered.">            for (int i = 1; i &lt; node.children().size(); i++) {</span>
+<span class="fc" id="L668">                result = new BinaryExpr(result, operator, buildExpression(find(node.children().get(i)), bestNode));</span>
             }
-<span class="fc" id="L651">            return result;</span>
+<span class="fc" id="L670">            return result;</span>
         }
-<span class="fc bfc" id="L653" title="All 2 branches covered.">        if (symbol.startsWith(&quot;op:&quot;)) {</span>
-<span class="fc" id="L654">            de.regelsuche.ast.BinaryOperator operator = de.regelsuche.ast.BinaryOperator.valueOf(symbol.substring(3));</span>
-<span class="fc" id="L655">            Expr left = buildExpression(unionFind.find(node.children().get(0)), bestNode);</span>
-<span class="fc" id="L656">            Expr right = buildExpression(unionFind.find(node.children().get(1)), bestNode);</span>
-<span class="fc" id="L657">            return new BinaryExpr(left, operator, right);</span>
+<span class="fc bfc" id="L672" title="All 2 branches covered.">        if (symbol.startsWith(&quot;op:&quot;)) {</span>
+<span class="fc" id="L673">            de.regelsuche.ast.BinaryOperator operator = de.regelsuche.ast.BinaryOperator.valueOf(symbol.substring(3));</span>
+<span class="fc" id="L674">            Expr left = buildExpression(unionFind.find(node.children().get(0)), bestNode);</span>
+<span class="fc" id="L675">            Expr right = buildExpression(unionFind.find(node.children().get(1)), bestNode);</span>
+<span class="fc" id="L676">            return new BinaryExpr(left, operator, right);</span>
         }
-<span class="pc bpc" id="L659" title="1 of 2 branches missed.">        if (symbol.startsWith(&quot;fn:&quot;)) {</span>
-<span class="fc" id="L660">            String name = symbol.substring(3);</span>
-<span class="fc" id="L661">            List&lt;Expr&gt; arguments = new ArrayList&lt;&gt;(node.children().size());</span>
-<span class="fc bfc" id="L662" title="All 2 branches covered.">            for (EClassId argument : node.children()) {</span>
-<span class="fc" id="L663">                arguments.add(buildExpression(unionFind.find(argument), bestNode));</span>
-<span class="fc" id="L664">            }</span>
-<span class="fc" id="L665">            return new FunctionExpr(name, arguments);</span>
+<span class="pc bpc" id="L678" title="1 of 2 branches missed.">        if (symbol.startsWith(&quot;fn:&quot;)) {</span>
+<span class="fc" id="L679">            String name = symbol.substring(3);</span>
+<span class="fc" id="L680">            List&lt;Expr&gt; arguments = new ArrayList&lt;&gt;(node.children().size());</span>
+<span class="fc bfc" id="L681" title="All 2 branches covered.">            for (EClassId argument : node.children()) {</span>
+<span class="fc" id="L682">                arguments.add(buildExpression(unionFind.find(argument), bestNode));</span>
+<span class="fc" id="L683">            }</span>
+<span class="fc" id="L684">            return new FunctionExpr(name, arguments);</span>
         }
-<span class="nc" id="L667">        throw new IllegalStateException(&quot;Unknown e-node symbol: &quot; + symbol);</span>
+<span class="nc" id="L686">        throw new IllegalStateException(&quot;Unknown e-node symbol: &quot; + symbol);</span>
     }
 
     private static String format(de.regelsuche.scalar.ExactRational value) {
-<span class="fc" id="L671">        return value.canonicalText();</span>
+<span class="fc" id="L690">        return value.canonicalText();</span>
     }
 
     /** Diagnostic dump — useful in tests. */
     @Override
     public String toString() {
-<span class="nc" id="L677">        StringBuilder builder = new StringBuilder(&quot;EGraph{classes=&quot;).append(classCount())</span>
-<span class="nc" id="L678">            .append(&quot;, nodes=&quot;).append(nodeCount()).append('}');</span>
-<span class="nc bnc" id="L679" title="All 2 branches missed.">        for (EClass eclass : classes()) {</span>
-<span class="nc" id="L680">            builder.append(&quot;\n  &quot;).append(eclass);</span>
-<span class="nc" id="L681">        }</span>
-<span class="nc" id="L682">        return builder.toString();</span>
+<span class="nc" id="L696">        StringBuilder builder = new StringBuilder(&quot;EGraph{classes=&quot;).append(classCount())</span>
+<span class="nc" id="L697">            .append(&quot;, nodes=&quot;).append(nodeCount()).append('}');</span>
+<span class="nc bnc" id="L698" title="All 2 branches missed.">        for (EClass eclass : classes()) {</span>
+<span class="nc" id="L699">            builder.append(&quot;\n  &quot;).append(eclass);</span>
+<span class="nc" id="L700">        }</span>
+<span class="nc" id="L701">        return builder.toString();</span>
     }
 
     private EClassId mergeClasses(EClassId left, EClassId right) {
-<span class="fc" id="L686">        EClassId rootLeft = unionFind.find(left);</span>
-<span class="fc" id="L687">        EClassId rootRight = unionFind.find(right);</span>
-<span class="pc bpc" id="L688" title="1 of 2 branches missed.">        if (rootLeft.equals(rootRight)) {</span>
-<span class="nc" id="L689">            return rootLeft;</span>
+<span class="fc" id="L705">        EClassId rootLeft = unionFind.find(left);</span>
+<span class="fc" id="L706">        EClassId rootRight = unionFind.find(right);</span>
+<span class="pc bpc" id="L707" title="1 of 2 branches missed.">        if (rootLeft.equals(rootRight)) {</span>
+<span class="nc" id="L708">            return rootLeft;</span>
         }
         // Read assumptions BEFORE the union-find merge; after unionFind.union() the
         // &quot;merged&quot; id resolves to the survivor via find(), so a post-merge read would
         // always return the survivor's assumptions and the check would be vacuous.
-<span class="fc" id="L694">        AssumptionSignature leftAssumptions = assumptionsFor(rootLeft);</span>
-<span class="fc" id="L695">        AssumptionSignature rightAssumptions = assumptionsFor(rootRight);</span>
-<span class="fc bfc" id="L696" title="All 2 branches covered.">        if (!leftAssumptions.fingerprint().equals(rightAssumptions.fingerprint())) {</span>
-<span class="fc" id="L697">            throw new IllegalStateException(</span>
+<span class="fc" id="L713">        AssumptionSignature leftAssumptions = assumptionsFor(rootLeft);</span>
+<span class="fc" id="L714">        AssumptionSignature rightAssumptions = assumptionsFor(rootRight);</span>
+<span class="fc bfc" id="L715" title="All 2 branches covered.">        if (!leftAssumptions.fingerprint().equals(rightAssumptions.fingerprint())) {</span>
+<span class="fc" id="L716">            throw new IllegalStateException(</span>
                 &quot;Congruence closure attempted to merge e-classes with incompatible assumptions: &quot;
-<span class="fc" id="L699">                    + leftAssumptions.fingerprint() + &quot; vs &quot; + rightAssumptions.fingerprint());</span>
+<span class="fc" id="L718">                    + leftAssumptions.fingerprint() + &quot; vs &quot; + rightAssumptions.fingerprint());</span>
         }
-<span class="fc" id="L701">        EClassId survivor = unionFind.union(rootLeft, rootRight);</span>
-<span class="fc bfc" id="L702" title="All 2 branches covered.">        EClassId merged = survivor.equals(rootLeft) ? rootRight : rootLeft;</span>
-<span class="fc" id="L703">        EClass survivorClass = classes.get(survivor);</span>
-<span class="fc" id="L704">        EClass mergedClass = classes.get(merged);</span>
-<span class="pc bpc" id="L705" title="2 of 4 branches missed.">        if (survivorClass == null || mergedClass == null) {</span>
-<span class="nc" id="L706">            throw new IllegalStateException(&quot;Unknown merge classes: &quot; + survivor + &quot; / &quot; + merged);</span>
+<span class="fc" id="L720">        EClassId survivor = unionFind.union(rootLeft, rootRight);</span>
+<span class="fc bfc" id="L721" title="All 2 branches covered.">        EClassId merged = survivor.equals(rootLeft) ? rootRight : rootLeft;</span>
+<span class="fc" id="L722">        EClass survivorClass = classes.get(survivor);</span>
+<span class="fc" id="L723">        EClass mergedClass = classes.get(merged);</span>
+<span class="pc bpc" id="L724" title="2 of 4 branches missed.">        if (survivorClass == null || mergedClass == null) {</span>
+<span class="nc" id="L725">            throw new IllegalStateException(&quot;Unknown merge classes: &quot; + survivor + &quot; / &quot; + merged);</span>
         }
-<span class="pc bpc" id="L708" title="1 of 2 branches missed.">        if (survivorClass != mergedClass) {</span>
-<span class="pc bpc" id="L709" title="1 of 2 branches missed.">            if (observeNativeWork) {</span>
-<span class="nc" id="L710">                observedStructureWork += 1L + mergedClass.nodes().size() + mergedClass.parents().size();</span>
-            }
-<span class="fc" id="L712">            survivorClass.absorb(mergedClass);</span>
+<span class="pc bpc" id="L727" title="1 of 2 branches missed.">        if (survivorClass != mergedClass) {</span>
+<span class="fc" id="L728">            chargeStructure(1L + mergedClass.nodes().size() + mergedClass.parents().size());</span>
+<span class="fc" id="L729">            survivorClass.absorb(mergedClass);</span>
         }
-<span class="fc" id="L714">        classes.put(merged, survivorClass);</span>
-<span class="fc bfc" id="L715" title="All 2 branches covered.">        AssumptionSignature survivorAssumptions = survivor.equals(rootLeft) ? leftAssumptions : rightAssumptions;</span>
-<span class="fc" id="L716">        assumptionsByClass.put(survivor, survivorAssumptions);</span>
-<span class="fc" id="L717">        assumptionsByClass.put(merged, survivorAssumptions);</span>
-<span class="fc" id="L718">        canonicalClassCount--;</span>
-<span class="fc" id="L719">        markDirty(survivor);</span>
-<span class="fc" id="L720">        markDirty(merged);</span>
-<span class="fc" id="L721">        bumpVersion();</span>
-<span class="fc" id="L722">        return survivor;</span>
+<span class="fc" id="L731">        classes.put(merged, survivorClass);</span>
+<span class="fc bfc" id="L732" title="All 2 branches covered.">        AssumptionSignature survivorAssumptions = survivor.equals(rootLeft) ? leftAssumptions : rightAssumptions;</span>
+<span class="fc" id="L733">        assumptionsByClass.put(survivor, survivorAssumptions);</span>
+<span class="fc" id="L734">        assumptionsByClass.put(merged, survivorAssumptions);</span>
+<span class="fc" id="L735">        canonicalClassCount--;</span>
+<span class="fc" id="L736">        markDirty(survivor);</span>
+<span class="fc" id="L737">        markDirty(merged);</span>
+<span class="fc" id="L738">        bumpVersion();</span>
+<span class="fc" id="L739">        return survivor;</span>
     }
 
     private void removeHashCons(ENode node, EClassId owner) {
-<span class="fc" id="L726">        chargeStructure(1L + node.children().size());</span>
-<span class="fc" id="L727">        hashCons.remove(node);</span>
-<span class="fc" id="L728">        removeSignatureMembership(node, owner);</span>
-<span class="fc bfc" id="L729" title="All 2 branches covered.">        for (EClassId child : node.children()) {</span>
-<span class="fc" id="L730">            classOf(child).removeParent(node);</span>
-<span class="fc" id="L731">        }</span>
-<span class="fc" id="L732">    }</span>
+<span class="fc" id="L743">        chargeStructure(1L + node.children().size());</span>
+<span class="fc" id="L744">        hashCons.remove(node);</span>
+<span class="fc" id="L745">        removeSignatureMembership(node, owner);</span>
+<span class="fc bfc" id="L746" title="All 2 branches covered.">        for (EClassId child : node.children()) {</span>
+<span class="fc" id="L747">            classOf(child).removeParent(node);</span>
+<span class="fc" id="L748">        }</span>
+<span class="fc" id="L749">    }</span>
 
     private void putHashCons(ENode node, EClassId owner) {
-<span class="fc" id="L735">        chargeStructure(1L + node.children().size());</span>
-<span class="fc" id="L736">        hashCons.put(node, owner);</span>
-<span class="fc" id="L737">        addSignatureMembership(node, owner);</span>
-<span class="fc bfc" id="L738" title="All 2 branches covered.">        for (EClassId child : node.children()) {</span>
-<span class="fc" id="L739">            classOf(child).addParent(node);</span>
-<span class="fc" id="L740">        }</span>
-<span class="fc" id="L741">    }</span>
+<span class="fc" id="L752">        chargeStructure(1L + node.children().size());</span>
+<span class="fc" id="L753">        hashCons.put(node, owner);</span>
+<span class="fc" id="L754">        addSignatureMembership(node, owner);</span>
+<span class="fc bfc" id="L755" title="All 2 branches covered.">        for (EClassId child : node.children()) {</span>
+<span class="fc" id="L756">            classOf(child).addParent(node);</span>
+<span class="fc" id="L757">        }</span>
+<span class="fc" id="L758">    }</span>
 
     private void addSignatureMembership(ENode node, EClassId owner) {
-<span class="fc" id="L744">        ENodeSignature signature = ENodeSignature.of(node);</span>
-<span class="fc" id="L745">        signatureIndex.computeIfAbsent(signature, ignored -&gt; new LinkedHashSet&lt;&gt;())</span>
-<span class="fc" id="L746">            .add(unionFind.find(owner));</span>
-<span class="fc" id="L747">    }</span>
+<span class="fc" id="L761">        ENodeSignature signature = ENodeSignature.of(node);</span>
+<span class="fc" id="L762">        signatureIndex.computeIfAbsent(signature, ignored -&gt; new LinkedHashSet&lt;&gt;())</span>
+<span class="fc" id="L763">            .add(unionFind.find(owner));</span>
+<span class="fc" id="L764">    }</span>
 
     private void removeSignatureMembership(ENode node, EClassId owner) {
-<span class="fc" id="L750">        ENodeSignature signature = ENodeSignature.of(node);</span>
-<span class="fc" id="L751">        LinkedHashSet&lt;EClassId&gt; owners = signatureIndex.get(signature);</span>
-<span class="pc bpc" id="L752" title="1 of 2 branches missed.">        if (owners == null) {</span>
-<span class="nc" id="L753">            return;</span>
+<span class="fc" id="L767">        ENodeSignature signature = ENodeSignature.of(node);</span>
+<span class="fc" id="L768">        LinkedHashSet&lt;EClassId&gt; owners = signatureIndex.get(signature);</span>
+<span class="pc bpc" id="L769" title="1 of 2 branches missed.">        if (owners == null) {</span>
+<span class="nc" id="L770">            return;</span>
         }
-<span class="fc" id="L755">        owners.remove(unionFind.find(owner));</span>
-<span class="fc" id="L756">        owners.remove(owner);</span>
-<span class="fc bfc" id="L757" title="All 2 branches covered.">        if (owners.isEmpty()) {</span>
-<span class="fc" id="L758">            signatureIndex.remove(signature);</span>
+<span class="fc" id="L772">        owners.remove(unionFind.find(owner));</span>
+<span class="fc" id="L773">        owners.remove(owner);</span>
+<span class="fc bfc" id="L774" title="All 2 branches covered.">        if (owners.isEmpty()) {</span>
+<span class="fc" id="L775">            signatureIndex.remove(signature);</span>
         }
-<span class="fc" id="L760">    }</span>
+<span class="fc" id="L777">    }</span>
 
     private Collection&lt;EClassId&gt; dedupeCanonical(Collection&lt;EClassId&gt; ids) {
-<span class="fc" id="L763">        chargeStructure(1L + ids.size());</span>
-<span class="fc" id="L764">        LinkedHashSet&lt;EClassId&gt; canonical = new LinkedHashSet&lt;&gt;();</span>
-<span class="fc bfc" id="L765" title="All 2 branches covered.">        for (EClassId id : ids) {</span>
-<span class="fc" id="L766">            canonical.add(unionFind.find(id));</span>
-<span class="fc" id="L767">        }</span>
-<span class="fc" id="L768">        List&lt;EClassId&gt; sorted = new ArrayList&lt;&gt;(canonical);</span>
-<span class="fc" id="L769">        Collections.sort(sorted);</span>
-<span class="fc" id="L770">        return Collections.unmodifiableList(sorted);</span>
+<span class="fc" id="L780">        chargeStructure(1L + ids.size());</span>
+<span class="fc" id="L781">        LinkedHashSet&lt;EClassId&gt; canonical = new LinkedHashSet&lt;&gt;();</span>
+<span class="fc bfc" id="L782" title="All 2 branches covered.">        for (EClassId id : ids) {</span>
+<span class="fc" id="L783">            canonical.add(unionFind.find(id));</span>
+<span class="fc" id="L784">        }</span>
+<span class="fc" id="L785">        List&lt;EClassId&gt; sorted = new ArrayList&lt;&gt;(canonical);</span>
+<span class="fc" id="L786">        Collections.sort(sorted);</span>
+<span class="fc" id="L787">        return Collections.unmodifiableList(sorted);</span>
     }
 
     private void markDirty(EClassId id) {
-<span class="fc" id="L774">        EClassId canonical = unionFind.find(id);</span>
-<span class="fc" id="L775">        dirtyClasses.add(canonical);</span>
-<span class="fc" id="L776">        classChangeVersions.put(canonical, version + 1);</span>
-<span class="fc" id="L777">    }</span>
+<span class="fc" id="L791">        EClassId canonical = unionFind.find(id);</span>
+<span class="fc" id="L792">        dirtyClasses.add(canonical);</span>
+<span class="fc" id="L793">        classChangeVersions.put(canonical, version + 1);</span>
+<span class="fc" id="L794">    }</span>
 
     private void bumpVersion() {
-<span class="fc" id="L780">        version++;</span>
-<span class="fc" id="L781">    }</span>
+<span class="fc" id="L797">        version++;</span>
+<span class="fc" id="L798">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

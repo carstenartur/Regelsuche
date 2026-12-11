@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>BinaryFieldCandidates.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-optimization-sdk</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.sdk.optimization</a> &gt; <span class="el_source">BinaryFieldCandidates.java</span></div><h1>BinaryFieldCandidates.java</h1><pre class="source lang-java linenums">package de.regelsuche.sdk.optimization;
+
+import de.regelsuche.ast.Expr;
+import de.regelsuche.ast.FunctionExpr;
+import de.regelsuche.ast.VariableExpr;
+import de.regelsuche.math.algorithms.iteration.BinaryFieldArithmetic;
+import de.regelsuche.math.algorithms.iteration.BinaryFieldPacking;
+import de.regelsuche.math.algorithms.power.FixedPowerCostModel;
+import de.regelsuche.math.algorithms.power.FixedPowerOptimizer;
+import de.regelsuche.math.algorithms.power.FixedPowerPlan;
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/** Proposals for explicit pure field operations, using the existing checked core kernels. */
+final class BinaryFieldCandidates {
+    // At most 12 exponent bits and three windows need fewer than 512 transient cells.
+    // The request's maximumStates bounds frontier states, not this kernel's temporary storage.
+    private static final int MAX_POWER_CELLS = 512;
+<span class="fc" id="L24">    record Rewrite(List&lt;Expr&gt; outputs, String rule) { Rewrite { outputs = List.copyOf(outputs); } }</span>
+<span class="fc" id="L25">    record Generated(List&lt;Rewrite&gt; rewrites, boolean complete) { Generated { rewrites = List.copyOf(rewrites); } }</span>
+<span class="fc" id="L26">    private record Group(BinaryFieldExpressions.Field field, Expr scalar) { }</span>
+    private final OptimizationRequest request;
+    private final VerificationWork work;
+<span class="fc" id="L29">    private final Map&lt;BinaryFieldExpressions.Field, BinaryFieldArithmetic.Domain&gt; fields = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L30">    private final Map&lt;BinaryFieldExpressions.Field, List&lt;Integer&gt;&gt; squares = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L31">    private boolean complete = true;</span>
+
+<span class="fc" id="L33">    BinaryFieldCandidates(OptimizationRequest request, VerificationWork work) { this.request = request; this.work = work; }</span>
+
+    Generated generate(List&lt;Expr&gt; outputs, List&lt;Expr&gt; nodes, int maximum) {
+<span class="fc" id="L36">        var rewrites = new ArrayList&lt;Rewrite&gt;();</span>
+<span class="fc" id="L37">        var replacements = new IdentityHashMap&lt;Expr, Expr&gt;();</span>
+<span class="fc" id="L38">        boolean hasField = false;</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">        for (var node : nodes) {</span>
+<span class="fc" id="L40">            work.charge(1);</span>
+<span class="pc bpc" id="L41" title="1 of 2 branches missed.">            if (!BinaryFieldExpressions.isField(node)) continue;</span>
+<span class="fc" id="L42">            hasField = true;</span>
+<span class="fc" id="L43">            var decoded = BinaryFieldExpressions.decode(node);</span>
+<span class="fc" id="L44">            Expr changed = replacement(decoded);</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">            if (changed != null) replacements.put(node, changed);</span>
+<span class="fc" id="L46">        }</span>
+<span class="pc bpc" id="L47" title="1 of 2 branches missed.">        if (!hasField) return new Generated(List.of(), true);</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        if (!replacements.isEmpty()) {</span>
+<span class="fc" id="L49">            var memo = new IdentityHashMap&lt;Expr, Expr&gt;();</span>
+<span class="fc" id="L50">            add(outputs, outputs.stream().map(output -&gt; replace(output, replacements, memo)).toList(),</span>
+                &quot;explicit-field-fixed-power-and-linear-square&quot;, maximum, rewrites);
+        }
+<span class="pc bpc" id="L53" title="1 of 4 branches missed.">        if (request.selectedKinds().contains(NumericKind.INT) &amp;&amp; request.selectedKinds().contains(NumericKind.LONG))</span>
+<span class="fc" id="L54">            add(outputs, packed(outputs), &quot;explicit-field-computed-lanes&quot;, maximum, rewrites);</span>
+<span class="fc" id="L55">        return new Generated(rewrites, complete);</span>
+    }
+
+    private BinaryFieldArithmetic.Domain domain(BinaryFieldExpressions.Field field) {
+<span class="fc" id="L59">        work.charge(1);</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        var known = fields.get(field); if (known != null) return known;</span>
+<span class="fc" id="L61">        var result = BinaryFieldArithmetic.verifyDomain(field.polynomial(), field.degree(), work.remaining(8), work::stopped);</span>
+<span class="fc" id="L62">        work.chargeCompleted(result.work());</span>
+<span class="pc" id="L63">        var verified = result.verified().orElseThrow(() -&gt; new IllegalArgumentException(result.reason()));</span>
+<span class="fc" id="L64">        fields.put(field, verified); return verified;</span>
+    }
+
+    private List&lt;Integer&gt; columns(BinaryFieldExpressions.Field field) {
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        var known = squares.get(field); if (known != null) return known;</span>
+<span class="fc" id="L69">        var domain = domain(field); var columns = new ArrayList&lt;Integer&gt;();</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">        for (int bit = 0; bit &lt; field.degree(); bit++) {</span>
+<span class="fc" id="L71">            work.charge(field.degree()); columns.add(domain.multiply(1 &lt;&lt; bit, 1 &lt;&lt; bit));</span>
+        }
+<span class="fc" id="L73">        var result = List.copyOf(columns); squares.put(field, result); return result;</span>
+    }
+
+    private Expr replacement(BinaryFieldExpressions.Decoded decoded) {
+<span class="fc" id="L77">        var field = decoded.field(); var values = decoded.values();</span>
+        int exponent;
+<span class="fc bfc" id="L79" title="All 5 branches covered.">        switch (decoded.operation()) {</span>
+<span class="fc" id="L80">            case FIELD_SQUARE -&gt; exponent = 2;</span>
+            case FIELD_MULTIPLY -&gt; {
+<span class="fc" id="L82">                BinaryFieldWork.inspect(values.getFirst(), work, 1);</span>
+<span class="fc" id="L83">                BinaryFieldWork.inspect(values.get(1), work, 1);</span>
+<span class="pc bpc" id="L84" title="1 of 2 branches missed.">                if (!values.getFirst().equals(values.get(1))) return null;</span>
+<span class="nc" id="L85">                exponent = 2;</span>
+<span class="nc" id="L86">            }</span>
+<span class="fc" id="L87">            case FIELD_POWER -&gt; exponent = decoded.integer(1);</span>
+<span class="fc" id="L88">            case FIELD_INVERSE_OR_ZERO -&gt; exponent = (1 &lt;&lt; field.degree()) - 2;</span>
+<span class="fc" id="L89">            default -&gt; { return null; }</span>
+        }
+        // Irreducibility and the polynomial representation establish a total multiplicative monoid.
+        // The source's ordered trace is not an associativity premise.
+<span class="fc" id="L93">        domain(field);</span>
+<span class="fc" id="L94">        var costs = new FixedPowerCostModel(BinaryFieldBackend.multiplyWork(field.degree()),</span>
+<span class="fc" id="L95">            BinaryFieldBackend.squareWork(field.degree()), 0, 1);</span>
+<span class="fc" id="L96">        var result = new FixedPowerOptimizer().searchBest(BigInteger.valueOf(exponent), 3, costs, true,</span>
+<span class="fc" id="L97">            work.remaining(MAX_POWER_CELLS), work::stopped);</span>
+<span class="fc" id="L98">        work.chargeCompleted(result.work()); complete &amp;= result.complete();</span>
+<span class="pc bpc" id="L99" title="1 of 2 branches missed.">        if (result.plan().isEmpty()) return null;</span>
+<span class="fc" id="L100">        return expression(field, values.getFirst(), result.plan().orElseThrow());</span>
+    }
+
+    private Expr expression(BinaryFieldExpressions.Field field, Expr base, FixedPowerPlan plan) {
+<span class="fc" id="L104">        var nodes = new ArrayList&lt;Expr&gt;(); nodes.add(JavaExpressions.literal(1)); nodes.add(BinaryFieldExpressions.normalize(field, base));</span>
+<span class="fc bfc" id="L105" title="All 2 branches covered.">        for (var operation : plan.multiplications()) {</span>
+<span class="fc" id="L106">            work.charge(1);</span>
+<span class="fc" id="L107">            Expr left = nodes.get(operation.left()), right = nodes.get(operation.right());</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">            nodes.add(operation.left() == operation.right() ? BinaryFieldExpressions.linearMap(field, left, columns(field))</span>
+<span class="fc" id="L109">                : BinaryFieldExpressions.multiply(field, left, right));</span>
+<span class="fc" id="L110">        }</span>
+<span class="fc" id="L111">        return nodes.get(plan.resultIndex());</span>
+    }
+
+    private Expr replace(Expr expression, Map&lt;Expr, Expr&gt; replacements, Map&lt;Expr, Expr&gt; memo) {
+<span class="fc" id="L115">        work.charge(1);</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">        Expr replacement = replacements.get(expression); if (replacement != null) return replacement;</span>
+<span class="pc bpc" id="L117" title="3 of 4 branches missed.">        if (JavaExpressions.isLiteral(expression) || expression instanceof VariableExpr) return expression;</span>
+<span class="nc bnc" id="L118" title="All 2 branches missed.">        Expr known = memo.get(expression); if (known != null) return known;</span>
+<span class="nc" id="L119">        Expr result = new FunctionExpr(((FunctionExpr) expression).name(), JavaExpressions.operands(expression).stream()</span>
+<span class="nc" id="L120">            .map(child -&gt; replace(child, replacements, memo)).toList());</span>
+<span class="nc" id="L121">        memo.put(expression, result); return result;</span>
+    }
+
+    private List&lt;Expr&gt; packed(List&lt;Expr&gt; outputs) {
+<span class="fc" id="L125">        var groups = new LinkedHashMap&lt;Group, List&lt;Integer&gt;&gt;();</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">        for (int output = 0; output &lt; outputs.size(); output++) {</span>
+<span class="fc" id="L127">            work.charge(1); Expr expression = outputs.get(output);</span>
+<span class="fc bfc" id="L128" title="All 2 branches covered.">            if (JavaExpressions.operationOf(expression).orElse(null) != NumericOperation.FIELD_MULTIPLY) continue;</span>
+<span class="fc" id="L129">            var decoded = BinaryFieldExpressions.decode(expression); var scalar = decoded.values().getFirst();</span>
+<span class="fc" id="L130">            BinaryFieldWork.inspect(scalar, work, 2L + groups.size());</span>
+<span class="fc" id="L131">            groups.computeIfAbsent(new Group(decoded.field(), scalar), ignored -&gt; new ArrayList&lt;&gt;()).add(output);</span>
+        }
+<span class="fc bfc" id="L133" title="All 2 branches covered.">        if (groups.isEmpty()) return outputs;</span>
+<span class="fc" id="L134">        var changed = new ArrayList&lt;&gt;(outputs);</span>
+<span class="fc bfc" id="L135" title="All 4 branches covered.">        for (var group : groups.entrySet()) for (int start = 0; start &lt; group.getValue().size(); start += Long.BYTES)</span>
+<span class="fc" id="L136">            packGroup(outputs, changed, group.getKey(), group.getValue(), start);</span>
+<span class="fc" id="L137">        return changed;</span>
+    }
+
+    private void packGroup(List&lt;Expr&gt; original, List&lt;Expr&gt; changed, Group group, List&lt;Integer&gt; positions, int start) {
+<span class="fc bfc" id="L141" title="All 2 branches covered.">        int lanes = Math.min(Long.BYTES, positions.size() - start); if (lanes &lt; 2) return;</span>
+<span class="fc" id="L142">        var checked = BinaryFieldPacking.prepare(domain(group.field()), lanes, work.remaining(8), work::stopped);</span>
+<span class="fc" id="L143">        work.chargeCompleted(checked.work());</span>
+<span class="pc bpc" id="L144" title="1 of 2 branches missed.">        if (checked.verified().isEmpty()) { complete = false; return; }</span>
+<span class="fc" id="L145">        var values = new ArrayList&lt;Expr&gt;();</span>
+<span class="fc bfc" id="L146" title="All 2 branches covered.">        for (int lane = 0; lane &lt; lanes; lane++) {</span>
+<span class="fc" id="L147">            work.charge(1); values.add(BinaryFieldExpressions.decode(original.get(positions.get(start + lane))).values().get(1));</span>
+        }
+<span class="fc" id="L149">        Expr packed = BinaryFieldExpressions.packedMultiply(group.field(), group.scalar(), BinaryFieldExpressions.pack(group.field(), values),</span>
+<span class="fc" id="L150">            lanes, checked.verified().orElseThrow().plan().selectionMask());</span>
+<span class="fc bfc" id="L151" title="All 2 branches covered.">        for (int lane = 0; lane &lt; lanes; lane++) changed.set(positions.get(start + lane), BinaryFieldExpressions.lane(group.field(), packed, lane));</span>
+<span class="fc" id="L152">    }</span>
+
+    private void add(List&lt;Expr&gt; original, List&lt;Expr&gt; changed, String rule, int maximum, List&lt;Rewrite&gt; target) {
+<span class="fc bfc" id="L155" title="All 2 branches covered.">        if (changed == original) return;</span>
+        try {
+<span class="fc bfc" id="L157" title="All 2 branches covered.">            for (Expr output : changed) BinaryFieldWork.inspect(output, work, 3L + target.size());</span>
+<span class="pc" id="L158">        } catch (IllegalArgumentException outsideTransportBound) { complete = false; return; }</span>
+<span class="fc bfc" id="L159" title="All 2 branches covered.">        if (changed.equals(original)) return;</span>
+<span class="pc bpc" id="L160" title="1 of 2 branches missed.">        if (target.size() == maximum) { complete = false; return; }</span>
+<span class="fc" id="L161">        target.add(new Rewrite(changed, rule));</span>
+<span class="fc" id="L162">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

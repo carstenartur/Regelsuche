@@ -57,187 +57,198 @@ public final class ScalarExtractionProof {
     }
     public static Optional&lt;Bundle&gt; build(Expr source, Expr target, Context context, List&lt;Lemma&gt; observations,
             ProofLimits limits, BackendVerifier verifier) {
-<span class="fc" id="L60">        return build(source, target, context, observations, limits, verifier, null);</span>
+<span class="fc" id="L60">        return build(source, target, context, observations, limits, verifier, null, false);</span>
     }
 
     /** Observes native proof production, including failed preflight, construction and detached checks. */
     public static Optional&lt;Bundle&gt; buildObserved(Expr source, Expr target, Context context,
             List&lt;Lemma&gt; observations, ProofLimits limits, LongConsumer work) {
-<span class="fc" id="L66">        return build(source, target, context, observations, limits, null, work);</span>
+<span class="fc" id="L66">        return build(source, target, context, observations, limits, null, work, false);</span>
+    }
+
+    /** Shares one admission meter with construction and the internal detached replay; never debits them twice. */
+    public static Optional&lt;Bundle&gt; buildBudgeted(Expr source, Expr target, Context context,
+            List&lt;Lemma&gt; observations, ProofLimits limits, LongConsumer beforeWork) {
+<span class="fc" id="L72">        return build(source, target, context, observations, limits, null, Objects.requireNonNull(beforeWork), true);</span>
     }
 
     private static Optional&lt;Bundle&gt; build(Expr source, Expr target, Context context, List&lt;Lemma&gt; observations,
-            ProofLimits limits, BackendVerifier verifier, LongConsumer work) {
-<span class="fc" id="L71">        charge(work, 1L + observations.size());</span>
-<span class="fc" id="L72">        List&lt;Lemma&gt; lemmas = List.copyOf(new LinkedHashSet&lt;&gt;(observations));</span>
-<span class="fc" id="L73">        var rules = verified(context, lemmas, limits, verifier, work);</span>
-<span class="pc bpc" id="L74" title="1 of 2 branches missed.">        if (rules == null) return Optional.empty();</span>
-<span class="fc" id="L75">        var builder = proofBuilder(rules, limits, work);</span>
+            ProofLimits limits, BackendVerifier verifier, LongConsumer work, boolean prepaid) {
+<span class="fc" id="L77">        charge(work, 1L + observations.size());</span>
+<span class="fc" id="L78">        List&lt;Lemma&gt; lemmas = List.copyOf(new LinkedHashSet&lt;&gt;(observations));</span>
+<span class="fc" id="L79">        var rules = verified(context, lemmas, limits, verifier, work, prepaid);</span>
+<span class="pc bpc" id="L80" title="1 of 2 branches missed.">        if (rules == null) return Optional.empty();</span>
+<span class="fc" id="L81">        var builder = proofBuilder(rules, limits, work, prepaid);</span>
         try {
-<span class="fc" id="L77">            int input = builder.addExpression(source), output = builder.addExpression(target);</span>
-<span class="fc bfc" id="L78" title="All 2 branches covered.">            for (var rule : rules) builder.recordInstance(builder.prepareInstance(rule.id(),Map.of()));</span>
-<span class="fc" id="L79">            return builder.build(input,output).certificate().map(dag -&gt; new Bundle(context, lemmas, dag))</span>
-<span class="fc" id="L80">                .filter(bundle -&gt; replay(source, target, context, bundle, limits, verifier, work).isPresent());</span>
+<span class="fc" id="L83">            int input = builder.addExpression(source), output = builder.addExpression(target);</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">            for (var rule : rules) builder.recordInstance(builder.prepareInstance(rule.id(),Map.of()));</span>
+<span class="fc" id="L85">            return builder.build(input,output).certificate().map(dag -&gt; new Bundle(context, lemmas, dag))</span>
+<span class="fc" id="L86">                .filter(bundle -&gt; replay(source, target, context, bundle, limits, verifier, work, prepaid).isPresent());</span>
         } finally {
-<span class="fc" id="L82">            charge(work, builder.workUsed());</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">            if (!prepaid) charge(work, builder.workUsed());</span>
         }
     }
 
     public static boolean check(Expr source, Expr target, Context receiver, Bundle bundle, ProofLimits limits) {
-<span class="fc" id="L87">        return check(source,target,receiver,bundle,limits,null);</span>
+<span class="fc" id="L93">        return check(source,target,receiver,bundle,limits,null);</span>
     }
     public static boolean check(Expr source, Expr target, Context receiver, Bundle bundle, ProofLimits limits, BackendVerifier verifier) {
-<span class="fc" id="L90">        return replay(source, target, receiver, bundle, limits, verifier, null).isPresent();</span>
+<span class="fc" id="L96">        return replay(source, target, receiver, bundle, limits, verifier, null, false).isPresent();</span>
     }
 
     private static OptionalLong replay(Expr source, Expr target, Context receiver, Bundle bundle, ProofLimits limits,
-            BackendVerifier verifier, LongConsumer work) {
-<span class="fc" id="L95">        charge(work, 1);</span>
+            BackendVerifier verifier, LongConsumer work, boolean prepaid) {
+<span class="fc" id="L101">        charge(work, 1);</span>
         try {
-<span class="pc bpc" id="L97" title="1 of 2 branches missed.">            if (!receiver.equals(bundle.context())) return OptionalLong.empty();</span>
-<span class="fc" id="L98">            var rules = verified(receiver, bundle.lemmas(), limits, verifier, work);</span>
-<span class="fc bfc" id="L99" title="All 2 branches covered.">            if (rules == null) return OptionalLong.empty();</span>
-<span class="fc" id="L100">            var checked = ExtractionProofChecker.check(source, target, bundle.dag(), rules, limits, true);</span>
-<span class="fc" id="L101">            charge(work, checked.workUsed());</span>
-<span class="fc bfc" id="L102" title="All 2 branches covered.">            return checked.status() == ExtractionProofChecker.Status.ACCEPTED</span>
-<span class="fc" id="L103">                    ? OptionalLong.of(checked.workUsed()) : OptionalLong.empty();</span>
-<span class="nc" id="L104">        } catch (IllegalArgumentException | ExtractionProofBuilder.LimitExceeded rejected) {</span>
-<span class="nc" id="L105">            return OptionalLong.empty();</span>
+<span class="pc bpc" id="L103" title="1 of 2 branches missed.">            if (!receiver.equals(bundle.context())) return OptionalLong.empty();</span>
+<span class="fc" id="L104">            var rules = verified(receiver, bundle.lemmas(), limits, verifier, work, prepaid);</span>
+<span class="fc bfc" id="L105" title="All 2 branches covered.">            if (rules == null) return OptionalLong.empty();</span>
+<span class="fc bfc" id="L106" title="All 2 branches covered.">            var checked = ExtractionProofChecker.check(source, target, bundle.dag(), rules, limits, true, prepaid ? work : null);</span>
+<span class="fc bfc" id="L107" title="All 2 branches covered.">            if (!prepaid) charge(work, checked.workUsed());</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">            return checked.status() == ExtractionProofChecker.Status.ACCEPTED</span>
+<span class="fc" id="L109">                    ? OptionalLong.of(checked.workUsed()) : OptionalLong.empty();</span>
+<span class="nc" id="L110">        } catch (IllegalArgumentException | ExtractionProofBuilder.LimitExceeded rejected) {</span>
+<span class="nc" id="L111">            return OptionalLong.empty();</span>
         }
     }
 
     private static List&lt;PatternRewriteRule&gt; verified(Context context, List&lt;Lemma&gt; lemmas, ProofLimits limits,
-            BackendVerifier verifier, LongConsumer work) {
-<span class="fc" id="L111">        charge(work, 1);</span>
-<span class="pc bpc" id="L112" title="2 of 6 branches missed.">        if (!DOMAIN.equals(context.domain()) || !ANALYSIS.equals(context.analysis()) || !context.sourceRevision().matches(&quot;[0-9a-f]{40}&quot;)</span>
-<span class="pc bpc" id="L113" title="1 of 2 branches missed.">                || lemmas.size() &gt; Math.min(limits.maxProofSteps(),4096)) return null;</span>
-<span class="fc" id="L114">        var bounds = proofBuilder(List.of(), limits, work);</span>
-<span class="fc" id="L115">        var rules = new ArrayList&lt;PatternRewriteRule&gt;();</span>
-<span class="fc" id="L116">        try (var arena = new ExprValueArena(Math.max(1, limits.maxTerms()))) {</span>
-<span class="fc bfc" id="L117" title="All 2 branches covered.">            for (var step : lemmas) {</span>
-<span class="fc" id="L118">                charge(work, 1);</span>
-<span class="fc" id="L119">                bounds.addExpression(step.before()); bounds.addExpression(step.after());</span>
-<span class="pc bpc" id="L120" title="1 of 2 branches missed.">                if (step.ruleId().equals(BACKEND)) {</span>
-<span class="nc bnc" id="L121" title="All 6 branches missed.">                    if (verifier == null || step.backend() == null || !verifier.verify(context,step.before(),step.after(),step.backend())) return null;</span>
-<span class="pc bpc" id="L122" title="1 of 4 branches missed.">                } else if (step.backend() != null || !valid(context, step, arena)) return null;</span>
-<span class="fc" id="L123">                rules.add(new PatternRewriteRule(&quot;scalar-ground/&quot; + rules.size() + &quot;/&quot; + step.ruleId(),</span>
-<span class="fc" id="L124">                    ground(step.before()), ground(step.after())));</span>
-<span class="fc" id="L125">            }</span>
-<span class="pc" id="L126">        } finally {</span>
-<span class="fc" id="L127">            charge(work, bounds.workUsed());</span>
+            BackendVerifier verifier, LongConsumer work, boolean prepaid) {
+<span class="fc" id="L117">        charge(work, 1);</span>
+<span class="pc bpc" id="L118" title="2 of 6 branches missed.">        if (!DOMAIN.equals(context.domain()) || !ANALYSIS.equals(context.analysis()) || !context.sourceRevision().matches(&quot;[0-9a-f]{40}&quot;)</span>
+<span class="pc bpc" id="L119" title="1 of 2 branches missed.">                || lemmas.size() &gt; Math.min(limits.maxProofSteps(),4096)) return null;</span>
+<span class="fc" id="L120">        var bounds = proofBuilder(List.of(), limits, work, prepaid);</span>
+<span class="fc" id="L121">        var rules = new ArrayList&lt;PatternRewriteRule&gt;();</span>
+<span class="fc" id="L122">        try (var arena = new ExprValueArena(Math.max(1, limits.maxTerms()))) {</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">            for (var step : lemmas) {</span>
+<span class="fc" id="L124">                charge(work, 1);</span>
+<span class="fc" id="L125">                bounds.addExpression(step.before()); bounds.addExpression(step.after());</span>
+<span class="pc bpc" id="L126" title="1 of 2 branches missed.">                if (step.ruleId().equals(BACKEND)) {</span>
+<span class="nc bnc" id="L127" title="All 6 branches missed.">                    if (verifier == null || step.backend() == null || !verifier.verify(context,step.before(),step.after(),step.backend())) return null;</span>
+<span class="pc bpc" id="L128" title="1 of 4 branches missed.">                } else if (step.backend() != null || !valid(context, step, arena)) return null;</span>
+<span class="fc" id="L129">                rules.add(new PatternRewriteRule(&quot;scalar-ground/&quot; + rules.size() + &quot;/&quot; + step.ruleId(),</span>
+<span class="fc" id="L130">                    ground(step.before()), ground(step.after())));</span>
+<span class="fc" id="L131">            }</span>
+<span class="pc" id="L132">        } finally {</span>
+<span class="fc bfc" id="L133" title="All 2 branches covered.">            if (!prepaid) charge(work, bounds.workUsed());</span>
         }
-<span class="fc" id="L129">        return rules;</span>
+<span class="fc" id="L135">        return rules;</span>
     }
 
     /** Measures the detached inference checker after the ordinary scalar premise and lemma checks. */
     public static OptionalLong detachedReplayWork(Expr source, Expr target, Context receiver, Bundle bundle,
             ProofLimits limits) {
-<span class="nc" id="L135">        return replay(source, target, receiver, bundle, limits, null, null);</span>
+<span class="nc" id="L141">        return replay(source, target, receiver, bundle, limits, null, null, false);</span>
     }
 
     public static boolean admits(Context receiver, Lemma lemma) {
-<span class="nc" id="L139">        return admitsObserved(receiver, lemma, null);</span>
+<span class="nc" id="L145">        return admitsObserved(receiver, lemma, null);</span>
     }
 
     /** Observes an actual checked scalar union witness, whether admitted or rejected. */
     public static boolean admitsObserved(Context receiver, Lemma lemma, LongConsumer work) {
-<span class="fc bfc" id="L144" title="All 2 branches covered.">        return verified(receiver, List.of(lemma), ProofLimits.defaults(), null, work) != null;</span>
+<span class="fc bfc" id="L150" title="All 2 branches covered.">        return verified(receiver, List.of(lemma), ProofLimits.defaults(), null, work, false) != null;</span>
+    }
+
+    /** Admits a scalar union witness under the same allowance as matching and extraction. */
+    public static boolean admitsBudgeted(Context receiver, Lemma lemma, LongConsumer beforeWork) {
+<span class="fc bfc" id="L155" title="All 2 branches covered.">        return verified(receiver, List.of(lemma), ProofLimits.defaults(), null, Objects.requireNonNull(beforeWork), true) != null;</span>
     }
 
     private static ExtractionProofBuilder proofBuilder(List&lt;PatternRewriteRule&gt; rules, ProofLimits limits,
-            LongConsumer work) {
+            LongConsumer work, boolean prepaid) {
         try {
-<span class="fc" id="L150">            return new ExtractionProofBuilder(rules, limits, true);</span>
-<span class="nc" id="L151">        } catch (ExtractionProofBuilder.LimitExceeded exhausted) {</span>
-<span class="nc" id="L152">            charge(work, exhausted.workUsed());</span>
-<span class="nc" id="L153">            throw exhausted;</span>
-<span class="nc" id="L154">        } catch (ExtractionProofBuilder.UnsupportedRule unsupported) {</span>
-<span class="nc" id="L155">            charge(work, unsupported.workUsed());</span>
-<span class="nc" id="L156">            throw unsupported;</span>
-<span class="nc" id="L157">        } catch (ExtractionProofBuilder.InvalidInput invalid) {</span>
-<span class="nc" id="L158">            charge(work, invalid.workUsed());</span>
-<span class="nc" id="L159">            throw invalid;</span>
+<span class="fc bfc" id="L161" title="All 2 branches covered.">            return new ExtractionProofBuilder(rules, limits, true, prepaid ? work : null);</span>
+<span class="nc" id="L162">        } catch (ExtractionProofBuilder.LimitExceeded exhausted) {</span>
+<span class="nc bnc" id="L163" title="All 2 branches missed.">            if (!prepaid) charge(work, exhausted.workUsed());</span>
+<span class="nc" id="L164">            throw exhausted;</span>
+<span class="nc" id="L165">        } catch (ExtractionProofBuilder.UnsupportedRule unsupported) {</span>
+<span class="nc bnc" id="L166" title="All 2 branches missed.">            if (!prepaid) charge(work, unsupported.workUsed());</span>
+<span class="nc" id="L167">            throw unsupported;</span>
+<span class="nc" id="L168">        } catch (ExtractionProofBuilder.InvalidInput invalid) {</span>
+<span class="nc bnc" id="L169" title="All 2 branches missed.">            if (!prepaid) charge(work, invalid.workUsed());</span>
+<span class="nc" id="L170">            throw invalid;</span>
         }
     }
 
     private static void charge(LongConsumer work, long units) {
-<span class="fc bfc" id="L164" title="All 2 branches covered.">        if (work != null) work.accept(units);</span>
-<span class="fc" id="L165">    }</span>
+<span class="fc bfc" id="L175" title="All 2 branches covered.">        if (work != null) work.accept(units);</span>
+<span class="fc" id="L176">    }</span>
 
     private static boolean valid(Context context, Lemma lemma, ExprValueArena arena) {
-<span class="fc" id="L168">        Expr before = lemma.before(), after = lemma.after();</span>
-<span class="fc bfc" id="L169" title="All 4 branches covered.">        if (lemma.ruleId().equals(AC)) return arena.intern(before) == arena.intern(after);</span>
-<span class="pc bpc" id="L170" title="2 of 4 branches missed.">        if (!context.enables(lemma.ruleId()) || !(before instanceof BinaryExpr binary)) return false;</span>
-<span class="fc" id="L171">        BinaryOperator op = binary.operator();</span>
-<span class="pc bpc" id="L172" title="4 of 8 branches missed.">        return switch (lemma.ruleId()) {</span>
-<span class="pc bpc" id="L173" title="1 of 2 branches missed.">            case &quot;ast_add_zero_left&quot;,&quot;ast_add_zero_right&quot; -&gt; op == BinaryOperator.ADD</span>
-<span class="fc bfc" id="L174" title="All 2 branches covered.">                &amp;&amp; remove(arena, before, new NumberExpr(0), after, op);</span>
-<span class="nc bnc" id="L175" title="All 2 branches missed.">            case &quot;ast_multiply_one_left&quot;,&quot;ast_multiply_one_right&quot; -&gt; op == BinaryOperator.MUL</span>
-<span class="nc bnc" id="L176" title="All 2 branches missed.">                &amp;&amp; remove(arena, before, new NumberExpr(1), after, op);</span>
-<span class="nc bnc" id="L177" title="All 4 branches missed.">            case &quot;ast_subtract_zero&quot; -&gt; op == BinaryOperator.SUB &amp;&amp; binary.right().equals(new NumberExpr(0))</span>
-<span class="nc bnc" id="L178" title="All 2 branches missed.">                &amp;&amp; arena.intern(binary.left()) == arena.intern(after);</span>
-<span class="nc bnc" id="L179" title="All 4 branches missed.">            case &quot;ast_divide_one&quot; -&gt; op == BinaryOperator.DIV &amp;&amp; binary.right().equals(new NumberExpr(1))</span>
-<span class="nc bnc" id="L180" title="All 2 branches missed.">                &amp;&amp; arena.intern(binary.left()) == arena.intern(after);</span>
-<span class="pc bpc" id="L181" title="2 of 4 branches missed.">            case &quot;ast_double_term&quot; -&gt; op == BinaryOperator.ADD &amp;&amp; arena.intern(binary.left()) == arena.intern(binary.right())</span>
-<span class="pc bpc" id="L182" title="1 of 2 branches missed.">                &amp;&amp; arena.intern(after) == arena.intern(new BinaryExpr(new NumberExpr(2),BinaryOperator.MUL,binary.left()));</span>
-<span class="pc bpc" id="L183" title="2 of 4 branches missed.">            case &quot;ast_factor_common_left&quot;,&quot;ast_factor_common_right&quot; -&gt; op == BinaryOperator.ADD &amp;&amp; factorization(arena,before,after);</span>
+<span class="fc" id="L179">        Expr before = lemma.before(), after = lemma.after();</span>
+<span class="fc bfc" id="L180" title="All 4 branches covered.">        if (lemma.ruleId().equals(AC)) return arena.intern(before) == arena.intern(after);</span>
+<span class="pc bpc" id="L181" title="2 of 4 branches missed.">        if (!context.enables(lemma.ruleId()) || !(before instanceof BinaryExpr binary)) return false;</span>
+<span class="fc" id="L182">        BinaryOperator op = binary.operator();</span>
+<span class="pc bpc" id="L183" title="4 of 8 branches missed.">        return switch (lemma.ruleId()) {</span>
+<span class="pc bpc" id="L184" title="1 of 2 branches missed.">            case &quot;ast_add_zero_left&quot;,&quot;ast_add_zero_right&quot; -&gt; op == BinaryOperator.ADD</span>
+<span class="fc bfc" id="L185" title="All 2 branches covered.">                &amp;&amp; remove(arena, before, new NumberExpr(0), after, op);</span>
+<span class="nc bnc" id="L186" title="All 2 branches missed.">            case &quot;ast_multiply_one_left&quot;,&quot;ast_multiply_one_right&quot; -&gt; op == BinaryOperator.MUL</span>
+<span class="nc bnc" id="L187" title="All 2 branches missed.">                &amp;&amp; remove(arena, before, new NumberExpr(1), after, op);</span>
+<span class="nc bnc" id="L188" title="All 4 branches missed.">            case &quot;ast_subtract_zero&quot; -&gt; op == BinaryOperator.SUB &amp;&amp; binary.right().equals(new NumberExpr(0))</span>
+<span class="nc bnc" id="L189" title="All 2 branches missed.">                &amp;&amp; arena.intern(binary.left()) == arena.intern(after);</span>
+<span class="nc bnc" id="L190" title="All 4 branches missed.">            case &quot;ast_divide_one&quot; -&gt; op == BinaryOperator.DIV &amp;&amp; binary.right().equals(new NumberExpr(1))</span>
+<span class="nc bnc" id="L191" title="All 2 branches missed.">                &amp;&amp; arena.intern(binary.left()) == arena.intern(after);</span>
+<span class="pc bpc" id="L192" title="2 of 4 branches missed.">            case &quot;ast_double_term&quot; -&gt; op == BinaryOperator.ADD &amp;&amp; arena.intern(binary.left()) == arena.intern(binary.right())</span>
+<span class="pc bpc" id="L193" title="1 of 2 branches missed.">                &amp;&amp; arena.intern(after) == arena.intern(new BinaryExpr(new NumberExpr(2),BinaryOperator.MUL,binary.left()));</span>
+<span class="pc bpc" id="L194" title="2 of 4 branches missed.">            case &quot;ast_factor_common_left&quot;,&quot;ast_factor_common_right&quot; -&gt; op == BinaryOperator.ADD &amp;&amp; factorization(arena,before,after);</span>
             case &quot;ast_cancel_division_factor&quot; -&gt; op == BinaryOperator.DIV
-<span class="pc bpc" id="L185" title="2 of 4 branches missed.">                &amp;&amp; binary.left() instanceof BinaryExpr product &amp;&amp; product.operator() == BinaryOperator.MUL</span>
-<span class="fc bfc" id="L186" title="All 2 branches covered.">                &amp;&amp; ScalarGuardFacts.of(binary.right(),context.assumptions()).nonzero() == ScalarGuardFacts.Truth.TRUE</span>
-<span class="pc bpc" id="L187" title="2 of 4 branches missed.">                &amp;&amp; remove(arena, binary.left(), binary.right(), after, BinaryOperator.MUL);</span>
-<span class="nc" id="L188">            default -&gt; false;</span>
+<span class="pc bpc" id="L196" title="2 of 4 branches missed.">                &amp;&amp; binary.left() instanceof BinaryExpr product &amp;&amp; product.operator() == BinaryOperator.MUL</span>
+<span class="fc bfc" id="L197" title="All 2 branches covered.">                &amp;&amp; ScalarGuardFacts.of(binary.right(),context.assumptions()).nonzero() == ScalarGuardFacts.Truth.TRUE</span>
+<span class="pc bpc" id="L198" title="2 of 4 branches missed.">                &amp;&amp; remove(arena, binary.left(), binary.right(), after, BinaryOperator.MUL);</span>
+<span class="nc" id="L199">            default -&gt; false;</span>
         };
     }
 
     private static boolean factorization(ExprValueArena arena, Expr before, Expr after) {
-<span class="pc bpc" id="L193" title="2 of 4 branches missed.">        if (!(after instanceof BinaryExpr product) || product.operator() != BinaryOperator.MUL) return false;</span>
-<span class="pc bpc" id="L194" title="1 of 2 branches missed.">        for (boolean swap : List.of(false,true)) {</span>
-<span class="pc bpc" id="L195" title="1 of 2 branches missed.">            Expr factor = swap ? product.right() : product.left();</span>
-<span class="pc bpc" id="L196" title="1 of 2 branches missed.">            Expr other = swap ? product.left() : product.right();</span>
-<span class="pc bpc" id="L197" title="2 of 4 branches missed.">            if (!(other instanceof BinaryExpr sum) || sum.operator() != BinaryOperator.ADD) continue;</span>
-<span class="fc" id="L198">            Expr expanded = new BinaryExpr(new BinaryExpr(factor,BinaryOperator.MUL,sum.left()),BinaryOperator.ADD,</span>
-<span class="fc" id="L199">                new BinaryExpr(factor,BinaryOperator.MUL,sum.right()));</span>
-<span class="pc bpc" id="L200" title="1 of 2 branches missed.">            if (arena.intern(expanded) == arena.intern(before)) return true;</span>
-<span class="nc" id="L201">        }</span>
-<span class="nc" id="L202">        return false;</span>
+<span class="pc bpc" id="L204" title="2 of 4 branches missed.">        if (!(after instanceof BinaryExpr product) || product.operator() != BinaryOperator.MUL) return false;</span>
+<span class="pc bpc" id="L205" title="1 of 2 branches missed.">        for (boolean swap : List.of(false,true)) {</span>
+<span class="pc bpc" id="L206" title="1 of 2 branches missed.">            Expr factor = swap ? product.right() : product.left();</span>
+<span class="pc bpc" id="L207" title="1 of 2 branches missed.">            Expr other = swap ? product.left() : product.right();</span>
+<span class="pc bpc" id="L208" title="2 of 4 branches missed.">            if (!(other instanceof BinaryExpr sum) || sum.operator() != BinaryOperator.ADD) continue;</span>
+<span class="fc" id="L209">            Expr expanded = new BinaryExpr(new BinaryExpr(factor,BinaryOperator.MUL,sum.left()),BinaryOperator.ADD,</span>
+<span class="fc" id="L210">                new BinaryExpr(factor,BinaryOperator.MUL,sum.right()));</span>
+<span class="pc bpc" id="L211" title="1 of 2 branches missed.">            if (arena.intern(expanded) == arena.intern(before)) return true;</span>
+<span class="nc" id="L212">        }</span>
+<span class="nc" id="L213">        return false;</span>
     }
 
     private static boolean remove(ExprValueArena arena, Expr before, Expr factor, Expr after, BinaryOperator op) {
-<span class="fc" id="L206">        var factors = new ArrayList&lt;Expr&gt;();</span>
-<span class="fc" id="L207">        flatten(before, op, factors);</span>
-<span class="fc" id="L208">        var id = arena.intern(factor);</span>
-<span class="fc bfc" id="L209" title="All 2 branches covered.">        for (int i=0;i&lt;factors.size();i++) {</span>
-<span class="fc bfc" id="L210" title="All 2 branches covered.">            if (arena.intern(factors.get(i)) != id) continue;</span>
-<span class="fc" id="L211">            factors.remove(i);</span>
-<span class="pc bpc" id="L212" title="2 of 4 branches missed.">            return !factors.isEmpty() &amp;&amp; arena.intern(join(factors,op)) == arena.intern(after);</span>
+<span class="fc" id="L217">        var factors = new ArrayList&lt;Expr&gt;();</span>
+<span class="fc" id="L218">        flatten(before, op, factors);</span>
+<span class="fc" id="L219">        var id = arena.intern(factor);</span>
+<span class="fc bfc" id="L220" title="All 2 branches covered.">        for (int i=0;i&lt;factors.size();i++) {</span>
+<span class="fc bfc" id="L221" title="All 2 branches covered.">            if (arena.intern(factors.get(i)) != id) continue;</span>
+<span class="fc" id="L222">            factors.remove(i);</span>
+<span class="pc bpc" id="L223" title="2 of 4 branches missed.">            return !factors.isEmpty() &amp;&amp; arena.intern(join(factors,op)) == arena.intern(after);</span>
         }
-<span class="fc" id="L214">        return false;</span>
+<span class="fc" id="L225">        return false;</span>
     }
 
     public static void flatten(Expr value, BinaryOperator operator, List&lt;Expr&gt; out) {
-<span class="pc bpc" id="L218" title="1 of 4 branches missed.">        if (value instanceof BinaryExpr binary &amp;&amp; binary.operator() == operator) {</span>
-<span class="fc" id="L219">            flatten(binary.left(),operator,out); flatten(binary.right(),operator,out);</span>
-<span class="fc" id="L220">        } else out.add(value);</span>
-<span class="fc" id="L221">    }</span>
+<span class="pc bpc" id="L229" title="1 of 4 branches missed.">        if (value instanceof BinaryExpr binary &amp;&amp; binary.operator() == operator) {</span>
+<span class="fc" id="L230">            flatten(binary.left(),operator,out); flatten(binary.right(),operator,out);</span>
+<span class="fc" id="L231">        } else out.add(value);</span>
+<span class="fc" id="L232">    }</span>
     public static Expr join(List&lt;Expr&gt; terms, BinaryOperator op) {
-<span class="fc" id="L223">        Expr value = terms.getFirst();</span>
-<span class="fc bfc" id="L224" title="All 2 branches covered.">        for (int i=1;i&lt;terms.size();i++) value = new BinaryExpr(value, op, terms.get(i));</span>
-<span class="fc" id="L225">        return value;</span>
+<span class="fc" id="L234">        Expr value = terms.getFirst();</span>
+<span class="fc bfc" id="L235" title="All 2 branches covered.">        for (int i=1;i&lt;terms.size();i++) value = new BinaryExpr(value, op, terms.get(i));</span>
+<span class="fc" id="L236">        return value;</span>
     }
     private static PatternExpr ground(Expr expression) {
-<span class="fc bfc" id="L228" title="All 4 branches covered.">        return switch (expression) {</span>
-<span class="fc" id="L229">            case NumberExpr n -&gt; PatternExpr.num(n.value());</span>
-<span class="fc" id="L230">            case VariableExpr v -&gt; PatternExpr.variable(v.name());</span>
-<span class="fc" id="L231">            case BinaryExpr b -&gt; PatternExpr.op(b.operator(),ground(b.left()),ground(b.right()));</span>
-<span class="fc" id="L232">            case FunctionExpr f -&gt; PatternExpr.fn(f.name(),f.arguments().stream().map(ScalarExtractionProof::ground).toArray(PatternExpr[]::new));</span>
+<span class="fc bfc" id="L239" title="All 4 branches covered.">        return switch (expression) {</span>
+<span class="fc" id="L240">            case NumberExpr n -&gt; PatternExpr.num(n.value());</span>
+<span class="fc" id="L241">            case VariableExpr v -&gt; PatternExpr.variable(v.name());</span>
+<span class="fc" id="L242">            case BinaryExpr b -&gt; PatternExpr.op(b.operator(),ground(b.left()),ground(b.right()));</span>
+<span class="fc" id="L243">            case FunctionExpr f -&gt; PatternExpr.fn(f.name(),f.arguments().stream().map(ScalarExtractionProof::ground).toArray(PatternExpr[]::new));</span>
         };
     }
     private static Map&lt;String,String&gt; trusted() {
-<span class="fc" id="L236">        var map = new TreeMap&lt;String,String&gt;();</span>
-<span class="fc bfc" id="L237" title="All 2 branches covered.">        for (var rule : AstRewriteTransformationEngine.allBuiltInRules()) {</span>
-<span class="fc bfc" id="L238" title="All 2 branches covered.">            if (NATIVE.contains(rule.id())) map.put(rule.id(),RuleInventoryFingerprint.ruleContentHash(rule));</span>
-<span class="fc" id="L239">        }</span>
-<span class="fc" id="L240">        return Map.copyOf(map);</span>
+<span class="fc" id="L247">        var map = new TreeMap&lt;String,String&gt;();</span>
+<span class="fc bfc" id="L248" title="All 2 branches covered.">        for (var rule : AstRewriteTransformationEngine.allBuiltInRules()) {</span>
+<span class="fc bfc" id="L249" title="All 2 branches covered.">            if (NATIVE.contains(rule.id())) map.put(rule.id(),RuleInventoryFingerprint.ruleContentHash(rule));</span>
+<span class="fc" id="L250">        }</span>
+<span class="fc" id="L251">        return Map.copyOf(map);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

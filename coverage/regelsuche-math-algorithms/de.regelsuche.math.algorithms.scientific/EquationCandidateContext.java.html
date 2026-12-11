@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>EquationCandidateContext.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">EquationCandidateContext.java</span></div><h1>EquationCandidateContext.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
+
+/** Immutable fitting-only snapshot. No validation labels, scores, series or target identity are present. */
+public record EquationCandidateContext(double[][] measurements, double[] targets,
+                                       List&lt;ScientificFormula&gt; seeds, EquationCandidateBudget budget) {
+<span class="fc" id="L10">    public EquationCandidateContext {</span>
+<span class="fc" id="L11">        Objects.requireNonNull(budget, &quot;budget&quot;);</span>
+<span class="fc" id="L12">        checkObservations(measurements, targets);</span>
+<span class="fc" id="L13">        measurements = copy(measurements);</span>
+<span class="fc" id="L14">        targets = targets.clone();</span>
+<span class="fc" id="L15">        seeds = List.copyOf(seeds);</span>
+<span class="pc bpc" id="L16" title="1 of 2 branches missed.">        if (seeds.size() &gt; 256) throw new IllegalArgumentException(&quot;at most 256 seed formulas&quot;);</span>
+<span class="fc bfc" id="L17" title="All 2 branches covered.">        for (var seed : seeds) {</span>
+<span class="pc bpc" id="L18" title="1 of 2 branches missed.">            if (!FormulaTreeOps.withinBounds(seed, measurements[0].length, budget)) {</span>
+<span class="nc" id="L19">                throw new IllegalArgumentException(&quot;seed is not a bounded portable formula&quot;);</span>
+            }
+<span class="fc" id="L21">        }</span>
+<span class="fc" id="L22">    }</span>
+
+<span class="fc" id="L24">    @Override public double[][] measurements() { return copy(measurements); }</span>
+<span class="fc" id="L25">    @Override public double[] targets() { return targets.clone(); }</span>
+<span class="fc" id="L26">    public int featureCount() { return measurements[0].length; }</span>
+<span class="fc" id="L27">    public int observationCount() { return targets.length; }</span>
+
+    static void checkObservations(double[][] x, double[] y) {
+<span class="fc" id="L30">        Objects.requireNonNull(x, &quot;measurements&quot;);</span>
+<span class="fc" id="L31">        Objects.requireNonNull(y, &quot;targets&quot;);</span>
+<span class="pc bpc" id="L32" title="6 of 12 branches missed.">        if (x.length &lt; 2 || x.length &gt; ScientificEquationSearch.MAX_SAMPLED_ROWS || x.length != y.length</span>
+                || x[0] == null || x[0].length &lt; 1 || x[0].length &gt; 8) {
+<span class="nc" id="L34">            throw new IllegalArgumentException(&quot;expected 2 to 1024 fitting rows with one to eight columns&quot;);</span>
+        }
+<span class="fc" id="L36">        int columns = x[0].length;</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">        for (int i = 0; i &lt; x.length; i++) {</span>
+<span class="pc bpc" id="L38" title="3 of 6 branches missed.">            if (x[i] == null || x[i].length != columns || !Double.isFinite(y[i])</span>
+<span class="pc bpc" id="L39" title="1 of 2 branches missed.">                    || !Arrays.stream(x[i]).allMatch(Double::isFinite)) {</span>
+<span class="nc" id="L40">                throw new IllegalArgumentException(&quot;nonfinite or nonrectangular fitting observations&quot;);</span>
+            }
+        }
+<span class="fc" id="L43">    }</span>
+
+    private static double[][] copy(double[][] values) {
+<span class="fc" id="L46">        return Arrays.stream(values).map(double[]::clone).toArray(double[][]::new);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

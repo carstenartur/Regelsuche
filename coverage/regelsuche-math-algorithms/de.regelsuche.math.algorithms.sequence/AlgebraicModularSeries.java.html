@@ -1,0 +1,448 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>AlgebraicModularSeries.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.sequence</a> &gt; <span class="el_source">AlgebraicModularSeries.java</span></div><h1>AlgebraicModularSeries.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.sequence;
+
+import de.regelsuche.math.algorithms.equivalence.Polynomial;
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.TreeMap;
+
+/**
+ * Exact prime-power Cartier automata for supplied algebraic generating functions.
+ * The integer polynomial P(x,y) and integer initial branch c must satisfy P(0,c)=0
+ * and P_y(0,c) != 0 mod p. Construction computes the modular coefficients of that
+ * branch; agreement of a proposed P with a finite observed prefix is separate evidence.
+ *
+ * &lt;p&gt;Uses the Furstenberg diagonal and the prime-power Cartier identity described in
+ * Rowland--Yassawi, arXiv:2408.00750v4, Section 2. States are expanded polynomials,
+ * not the paper's more compact base-p/Q representations. No minimality is claimed.&lt;/p&gt;
+ */
+public final class AlgebraicModularSeries {
+    private AlgebraicModularSeries() {}
+
+<span class="fc" id="L27">    public enum Status { CONSTRUCTED, INVALID_PREREQUISITE, BUDGET_EXHAUSTED }</span>
+<span class="fc" id="L28">    public enum EvaluationStatus { VALUE, BUDGET_EXHAUSTED }</span>
+<span class="fc" id="L29">    public enum ValidationStatus { AGREES, INCONSISTENT, BUDGET_EXHAUSTED }</span>
+
+    /** All counts bound live structures as well as deterministic modular arithmetic work. */
+    public record Limits(int maximumPrimePower, int maximumStates, int maximumPolynomialTerms,
+                         int maximumStoredEntries, int maximumDegree, long maximumWork, int maximumBits) {
+<span class="fc" id="L34">        public Limits {</span>
+<span class="pc bpc" id="L35" title="12 of 24 branches missed.">            if (maximumPrimePower &lt; 2 || maximumStates &lt; 1 || maximumStates &gt; 1_000_000</span>
+                    || maximumPolynomialTerms &lt; 1 || maximumPolynomialTerms &gt; 1_000_000
+                    || maximumStoredEntries &lt; 1 || maximumStoredEntries &gt; 10_000_000
+                    || maximumDegree &lt; 1 || maximumDegree &gt; 1_000_000
+                    || maximumWork &lt; 1 || maximumBits &lt; 8 || maximumBits &gt; 65_536) {
+<span class="nc" id="L40">                throw new IllegalArgumentException(&quot;invalid algebraic automaton limits&quot;);</span>
+            }
+<span class="fc" id="L42">        }</span>
+
+        public static Limits standard() {
+<span class="fc" id="L45">            return new Limits(65_536, 4096, 16_384, 1_000_000, 2048, 30_000_000, 4096);</span>
+        }
+
+        public Limits withWork(long work) {
+<span class="fc" id="L49">            return new Limits(maximumPrimePower, maximumStates, maximumPolynomialTerms,</span>
+                    maximumStoredEntries, maximumDegree, work, maximumBits);
+        }
+
+        public Limits withStates(int states) {
+<span class="fc" id="L54">            return new Limits(maximumPrimePower, states, maximumPolynomialTerms,</span>
+                    maximumStoredEntries, maximumDegree, maximumWork, maximumBits);
+        }
+    }
+
+    /** Powers of x and y in a canonical bivariate numerator. */
+    public record Power(int x, int y) implements Comparable&lt;Power&gt; {
+<span class="fc" id="L61">        public Power {</span>
+<span class="pc bpc" id="L62" title="2 of 4 branches missed.">            if (x &lt; 0 || y &lt; 0) throw new IllegalArgumentException(&quot;nonnegative polynomial powers required&quot;);</span>
+<span class="fc" id="L63">        }</span>
+
+        @Override public int compareTo(Power other) {
+<span class="fc" id="L66">            int order = Integer.compare(x, other.x);</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">            return order == 0 ? Integer.compare(y, other.y) : order;</span>
+        }
+    }
+
+    /** Transitions read digits from least significant to most significant. */
+    public record State(Map&lt;Power, Integer&gt; numerator, List&lt;Integer&gt; transitions, int output) {
+<span class="fc" id="L73">        public State {</span>
+<span class="fc" id="L74">            numerator = Collections.unmodifiableMap(new TreeMap&lt;&gt;(numerator));</span>
+<span class="fc" id="L75">            transitions = List.copyOf(transitions);</span>
+<span class="fc" id="L76">        }</span>
+    }
+
+<span class="fc" id="L79">    public record Construction(Status status, Optional&lt;Automaton&gt; automaton, long work,</span>
+                                int reachedStates, String detail) {}
+<span class="fc" id="L81">    public record Evaluation(EvaluationStatus status, Optional&lt;BigInteger&gt; residue, long work, String detail) {}</span>
+<span class="fc" id="L82">    public record Validation(ValidationStatus status, int matchedTerms, long work, String detail) {}</span>
+
+    /** Immutable complete automaton. State zero is initial; output is modulo {@link #modulus()}. */
+    public static final class Automaton {
+        private final Polynomial polynomial;
+        private final BigInteger initial;
+        private final int prime;
+        private final int exponent;
+        private final int modulus;
+        private final List&lt;State&gt; states;
+
+        private Automaton(Polynomial polynomial, BigInteger initial, int prime, int exponent,
+<span class="fc" id="L94">                          int modulus, List&lt;State&gt; states) {</span>
+<span class="fc" id="L95">            this.polynomial = polynomial;</span>
+<span class="fc" id="L96">            this.initial = initial;</span>
+<span class="fc" id="L97">            this.prime = prime;</span>
+<span class="fc" id="L98">            this.exponent = exponent;</span>
+<span class="fc" id="L99">            this.modulus = modulus;</span>
+<span class="fc" id="L100">            this.states = List.copyOf(states);</span>
+<span class="fc" id="L101">        }</span>
+
+<span class="nc" id="L103">        public Polynomial polynomial() { return polynomial; }</span>
+<span class="nc" id="L104">        public BigInteger initial() { return initial; }</span>
+<span class="nc" id="L105">        public int prime() { return prime; }</span>
+<span class="nc" id="L106">        public int exponent() { return exponent; }</span>
+<span class="nc" id="L107">        public int modulus() { return modulus; }</span>
+<span class="fc" id="L108">        public List&lt;State&gt; states() { return states; }</span>
+
+        /** Arbitrarily large nonnegative indices; cost is bounded in base-p digit divisions. */
+        public Evaluation evaluate(BigInteger index, long maximumWork) {
+<span class="fc" id="L112">            Objects.requireNonNull(index);</span>
+<span class="pc bpc" id="L113" title="2 of 4 branches missed.">            if (index.signum() &lt; 0 || maximumWork &lt; 1) throw new IllegalArgumentException(&quot;invalid index or work bound&quot;);</span>
+<span class="fc" id="L114">            long work = 0;</span>
+<span class="fc" id="L115">            int state = 0;</span>
+<span class="fc" id="L116">            var radix = BigInteger.valueOf(prime);</span>
+            do {
+<span class="fc" id="L118">                long cost = 1L + (index.bitLength() &gt;&gt;&gt; 6);</span>
+<span class="pc bpc" id="L119" title="1 of 4 branches missed.">                if (Thread.currentThread().isInterrupted() || cost &gt; maximumWork - work) {</span>
+<span class="fc" id="L120">                    return new Evaluation(EvaluationStatus.BUDGET_EXHAUSTED, Optional.empty(), work, &quot;index evaluation work exhausted&quot;);</span>
+                }
+<span class="fc" id="L122">                work += cost;</span>
+<span class="fc" id="L123">                var digit = index.divideAndRemainder(radix);</span>
+<span class="fc" id="L124">                state = states.get(state).transitions().get(digit[1].intValueExact());</span>
+<span class="fc" id="L125">                index = digit[0];</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">            } while (index.signum() &gt; 0);</span>
+<span class="fc" id="L127">            return new Evaluation(EvaluationStatus.VALUE, Optional.of(BigInteger.valueOf(states.get(state).output())), work,</span>
+                    &quot;residue of the supplied algebraic branch&quot;);
+        }
+
+        /** Up to 65,536 independent observations are checked modulo p^alpha; this does not prove P for their source. */
+        public Validation validatePrefix(List&lt;BigInteger&gt; observed, long maximumWork) {
+<span class="pc bpc" id="L133" title="1 of 2 branches missed.">            if (maximumWork &lt; 1) throw new IllegalArgumentException(&quot;positive work bound required&quot;);</span>
+<span class="pc bpc" id="L134" title="1 of 2 branches missed.">            if (observed.size() &gt; GeneratorBudget.MAX_BUFFER) {</span>
+<span class="nc" id="L135">                return new Validation(ValidationStatus.BUDGET_EXHAUSTED, 0, 0, &quot;prefix buffer bound reached&quot;);</span>
+            }
+<span class="fc" id="L137">            observed = List.copyOf(observed);</span>
+<span class="fc" id="L138">            long work = 0;</span>
+<span class="fc" id="L139">            var ring = BigInteger.valueOf(modulus);</span>
+<span class="fc bfc" id="L140" title="All 2 branches covered.">            for (int i = 0; i &lt; observed.size(); i++) {</span>
+<span class="fc" id="L141">                long reductionCost = 1L + (observed.get(i).bitLength() &gt;&gt;&gt; 6);</span>
+<span class="fc bfc" id="L142" title="All 2 branches covered.">                if (reductionCost &gt;= maximumWork - work) {</span>
+<span class="fc" id="L143">                    return new Validation(ValidationStatus.BUDGET_EXHAUSTED, i, work, &quot;prefix validation work exhausted&quot;);</span>
+                }
+<span class="fc" id="L145">                work += reductionCost;</span>
+<span class="fc" id="L146">                var evaluated = evaluate(BigInteger.valueOf(i), maximumWork - work);</span>
+<span class="fc" id="L147">                work += evaluated.work();</span>
+<span class="pc bpc" id="L148" title="1 of 2 branches missed.">                if (evaluated.status() == EvaluationStatus.BUDGET_EXHAUSTED) {</span>
+<span class="nc" id="L149">                    return new Validation(ValidationStatus.BUDGET_EXHAUSTED, i, work, evaluated.detail());</span>
+                }
+<span class="fc bfc" id="L151" title="All 2 branches covered.">                if (!observed.get(i).mod(ring).equals(evaluated.residue().orElseThrow())) {</span>
+<span class="fc" id="L152">                    return new Validation(ValidationStatus.INCONSISTENT, i, work, &quot;modular mismatch at index &quot; + i);</span>
+                }
+            }
+<span class="fc" id="L155">            return new Validation(ValidationStatus.AGREES, observed.size(), work, &quot;finite modular prefix agreement only&quot;);</span>
+        }
+    }
+
+    /**
+     * Construct the entire reachable Cartier closure, or return no automaton. Invalid polynomials,
+     * nonprime bases, nonpositive exponents and singular branches have no supported construction.
+     */
+    public static Construction construct(Polynomial polynomial, BigInteger initial, int prime, int exponent,
+                                          Limits limits) {
+<span class="fc" id="L165">        Objects.requireNonNull(polynomial);</span>
+<span class="fc" id="L166">        Objects.requireNonNull(initial);</span>
+<span class="fc" id="L167">        var budget = new Budget(limits);</span>
+<span class="fc" id="L168">        var numerators = new ArrayList&lt;Sparse&gt;();</span>
+        try {
+<span class="fc" id="L170">            int modulus = primePower(prime, exponent, budget);</span>
+<span class="fc" id="L171">            requireBranch(polynomial, initial, prime, budget);</span>
+<span class="fc" id="L172">            var data = prepareCartier(polynomial, initial, prime, modulus, budget);</span>
+<span class="fc" id="L173">            var automaton = closeStates(polynomial, initial, prime, exponent, modulus, data, numerators, budget);</span>
+<span class="fc" id="L174">            return new Construction(Status.CONSTRUCTED, Optional.of(automaton), budget.used(), numerators.size(),</span>
+                    &quot;complete Cartier closure for the supplied nonsingular branch&quot;);
+<span class="fc" id="L176">        } catch (InvalidPrerequisite invalid) {</span>
+<span class="fc" id="L177">            return invalid(budget, invalid.getMessage());</span>
+<span class="fc" id="L178">        } catch (Exhausted exhausted) {</span>
+<span class="fc" id="L179">            return new Construction(Status.BUDGET_EXHAUSTED, Optional.empty(), budget.used(), numerators.size(), exhausted.getMessage());</span>
+<span class="nc" id="L180">        } catch (GeneratorBudget.LimitReached | RecurrenceWork.LimitReached exhausted) {</span>
+<span class="nc" id="L181">            return new Construction(Status.BUDGET_EXHAUSTED, Optional.empty(), budget.used(), numerators.size(),</span>
+                    &quot;exact prerequisite arithmetic work or bit bound reached&quot;);
+        }
+    }
+
+    private static int primePower(int prime, int exponent, Budget budget) {
+<span class="pc bpc" id="L187" title="1 of 4 branches missed.">        if (prime &lt; 2 || exponent &lt; 1) throw new InvalidPrerequisite(&quot;a prime base and positive exponent are required&quot;);</span>
+<span class="pc bpc" id="L188" title="1 of 2 branches missed.">        if (prime &gt; budget.limits.maximumPrimePower()) throw new Exhausted(&quot;prime-power bound reached&quot;);</span>
+<span class="fc bfc" id="L189" title="All 2 branches covered.">        for (int divisor = 2; (long) divisor * divisor &lt;= prime; divisor++) {</span>
+<span class="fc" id="L190">            budget.spend(1);</span>
+<span class="fc bfc" id="L191" title="All 2 branches covered.">            if (prime % divisor == 0) throw new InvalidPrerequisite(&quot;base is not prime&quot;);</span>
+        }
+<span class="fc" id="L193">        int modulus = 1;</span>
+<span class="fc bfc" id="L194" title="All 2 branches covered.">        for (int power = 0; power &lt; exponent; power++) {</span>
+<span class="fc" id="L195">            budget.spend(1);</span>
+<span class="fc bfc" id="L196" title="All 2 branches covered.">            if ((long) modulus * prime &gt; budget.limits.maximumPrimePower()) throw new Exhausted(&quot;prime-power bound reached&quot;);</span>
+<span class="fc" id="L197">            modulus *= prime;</span>
+        }
+<span class="fc" id="L199">        return modulus;</span>
+    }
+
+    private static void requireBranch(Polynomial polynomial, BigInteger initial, int prime, Budget budget) {
+<span class="pc bpc" id="L203" title="1 of 2 branches missed.">        if (polynomial.isZero()) {</span>
+<span class="nc" id="L204">            throw new InvalidPrerequisite(&quot;a nonzero polynomial in x and y is required&quot;);</span>
+        }
+<span class="fc bfc" id="L206" title="All 2 branches covered.">        if (polynomial.termCount() &gt; budget.limits.maximumPolynomialTerms()) throw new Exhausted(&quot;input polynomial term bound reached&quot;);</span>
+<span class="fc" id="L207">        budget.exact.check(initial);</span>
+<span class="fc" id="L208">        var origin = BigInteger.ZERO;</span>
+<span class="fc" id="L209">        var derivative = BigInteger.ZERO;</span>
+<span class="fc bfc" id="L210" title="All 2 branches covered.">        for (var entry : polynomial.terms().entrySet()) {</span>
+<span class="fc" id="L211">            budget.spend(1);</span>
+<span class="fc" id="L212">            var powers = entry.getKey().powers();</span>
+<span class="fc bfc" id="L213" title="All 2 branches covered.">            if (powers.size() &gt; 2) throw new InvalidPrerequisite(&quot;a nonzero polynomial in x and y is required&quot;);</span>
+<span class="fc bfc" id="L214" title="All 2 branches covered.">            for (var variable : powers.keySet()) {</span>
+<span class="fc bfc" id="L215" title="All 4 branches covered.">                if (!variable.equals(&quot;x&quot;) &amp;&amp; !variable.equals(&quot;y&quot;)) {</span>
+<span class="fc" id="L216">                    throw new InvalidPrerequisite(&quot;a nonzero polynomial in x and y is required&quot;);</span>
+                }
+<span class="fc" id="L218">            }</span>
+<span class="fc bfc" id="L219" title="All 2 branches covered.">            if (!entry.getValue().denominator().equals(BigInteger.ONE)) {</span>
+<span class="fc" id="L220">                throw new InvalidPrerequisite(&quot;integer polynomial coefficients required&quot;);</span>
+            }
+<span class="fc" id="L222">            var coefficient = budget.exact.check(entry.getValue().numerator());</span>
+<span class="fc" id="L223">            int x = entry.getKey().exponentOf(&quot;x&quot;);</span>
+<span class="fc" id="L224">            int y = entry.getKey().exponentOf(&quot;y&quot;);</span>
+<span class="fc" id="L225">            budget.degree(x, y);</span>
+<span class="fc bfc" id="L226" title="All 2 branches covered.">            if (x == 0) {</span>
+<span class="fc" id="L227">                origin = budget.exact.add(origin, budget.exact.multiply(coefficient, exactPower(initial, y, budget)));</span>
+<span class="fc bfc" id="L228" title="All 2 branches covered.">                if (y &gt; 0) derivative = budget.exact.add(derivative,</span>
+<span class="fc" id="L229">                        budget.exact.multiply(budget.exact.multiply(coefficient, BigInteger.valueOf(y)),</span>
+<span class="fc" id="L230">                                exactPower(initial, y - 1, budget)));</span>
+            }
+<span class="fc" id="L232">        }</span>
+<span class="fc bfc" id="L233" title="All 2 branches covered.">        if (origin.signum() != 0) throw new InvalidPrerequisite(&quot;P(0,initial) must vanish exactly&quot;);</span>
+<span class="fc bfc" id="L234" title="All 2 branches covered.">        if (derivative.mod(BigInteger.valueOf(prime)).signum() == 0) {</span>
+<span class="fc" id="L235">            throw new InvalidPrerequisite(&quot;P_y(0,initial) is not a unit modulo the prime&quot;);</span>
+        }
+<span class="fc" id="L237">    }</span>
+
+<span class="fc" id="L239">    private record CartierData(Sparse first, Sparse multiplier, int outputInverse) {}</span>
+
+    private static CartierData prepareCartier(Polynomial polynomial, BigInteger initial, int prime, int modulus, Budget budget) {
+<span class="fc" id="L242">        var shifted = shift(polynomial, initial, modulus, budget);</span>
+<span class="fc" id="L243">        var denominatorTerms = new TreeMap&lt;Power, Integer&gt;();</span>
+<span class="fc" id="L244">        var numeratorTerms = new TreeMap&lt;Power, Integer&gt;();</span>
+<span class="fc bfc" id="L245" title="All 2 branches covered.">        for (var entry : shifted.terms.entrySet()) {</span>
+<span class="fc" id="L246">            var power = entry.getKey();</span>
+            // P(xy,y)/y is a polynomial because the shifted P has zero constant.
+<span class="fc" id="L248">            put(denominatorTerms, new Power(power.x(), power.x() + power.y() - 1), entry.getValue(), modulus, budget);</span>
+<span class="fc bfc" id="L249" title="All 2 branches covered.">            if (power.y() &gt; 0) put(numeratorTerms, new Power(power.x(), power.x() + power.y()),</span>
+<span class="fc" id="L250">                    (long) entry.getValue() * power.y(), modulus, budget);</span>
+<span class="fc" id="L251">        }</span>
+<span class="fc" id="L252">        var denominator = new Sparse(denominatorTerms);</span>
+<span class="fc" id="L253">        int constant = initial.mod(BigInteger.valueOf(modulus)).intValueExact();</span>
+<span class="fc bfc" id="L254" title="All 2 branches covered.">        for (var entry : denominator.terms.entrySet()) {</span>
+<span class="fc" id="L255">            put(numeratorTerms, entry.getKey(), (long) constant * entry.getValue(), modulus, budget);</span>
+<span class="fc" id="L256">        }</span>
+<span class="fc" id="L257">        int k = modulus / prime;</span>
+<span class="fc" id="L258">        var first = multiply(new Sparse(numeratorTerms), power(denominator, k - 1, modulus, budget), modulus, budget);</span>
+<span class="fc" id="L259">        var multiplier = power(denominator, (prime - 1) * k, modulus, budget);</span>
+<span class="fc" id="L260">        int denominatorConstant = modularPower(denominator.terms.getOrDefault(new Power(0, 0), 0), k, modulus, budget);</span>
+<span class="fc" id="L261">        budget.spend(1L + (Integer.SIZE - Integer.numberOfLeadingZeros(modulus)));</span>
+<span class="fc" id="L262">        int inverse = BigInteger.valueOf(denominatorConstant).modInverse(BigInteger.valueOf(modulus)).intValueExact();</span>
+<span class="fc" id="L263">        return new CartierData(first, multiplier, inverse);</span>
+    }
+
+    private static Automaton closeStates(Polynomial polynomial, BigInteger initial, int prime, int exponent,
+                                          int modulus, CartierData data, List&lt;Sparse&gt; numerators, Budget budget) {
+<span class="fc" id="L268">        var known = new HashMap&lt;Sparse, Integer&gt;();</span>
+<span class="fc" id="L269">        var transitions = new ArrayList&lt;List&lt;Integer&gt;&gt;();</span>
+<span class="fc" id="L270">        var outputs = new ArrayList&lt;Integer&gt;();</span>
+<span class="fc" id="L271">        addState(data.first(), prime, known, numerators, budget);</span>
+<span class="fc bfc" id="L272" title="All 2 branches covered.">        for (int state = 0; state &lt; numerators.size(); state++) {</span>
+<span class="fc" id="L273">            var product = multiply(numerators.get(state), data.multiplier(), modulus, budget);</span>
+<span class="fc" id="L274">            var successors = cartierSuccessors(product, prime, modulus, budget);</span>
+<span class="fc" id="L275">            var row = new ArrayList&lt;Integer&gt;(prime);</span>
+<span class="fc bfc" id="L276" title="All 2 branches covered.">            for (var successor : successors) {</span>
+<span class="fc" id="L277">                var identifier = known.get(successor);</span>
+<span class="fc bfc" id="L278" title="All 2 branches covered.">                if (identifier == null) identifier = addState(successor, prime, known, numerators, budget);</span>
+<span class="fc" id="L279">                row.add(identifier);</span>
+<span class="fc" id="L280">            }</span>
+<span class="fc" id="L281">            transitions.add(List.copyOf(row));</span>
+<span class="fc" id="L282">            outputs.add((int) ((long) numerators.get(state).terms.getOrDefault(new Power(0, 0), 0) * data.outputInverse() % modulus));</span>
+        }
+<span class="fc" id="L284">        var states = new ArrayList&lt;State&gt;();</span>
+<span class="fc bfc" id="L285" title="All 2 branches covered.">        for (int i = 0; i &lt; numerators.size(); i++) {</span>
+<span class="fc" id="L286">            states.add(new State(numerators.get(i).terms, transitions.get(i), outputs.get(i)));</span>
+        }
+<span class="fc" id="L288">        return new Automaton(polynomial, initial, prime, exponent, modulus, states);</span>
+    }
+
+    private static List&lt;Sparse&gt; cartierSuccessors(Sparse product, int prime, int modulus, Budget budget) {
+<span class="fc" id="L292">        var successors = new ArrayList&lt;TreeMap&lt;Power, Integer&gt;&gt;();</span>
+<span class="fc" id="L293">        budget.spend(prime);</span>
+<span class="fc bfc" id="L294" title="All 2 branches covered.">        for (int digit = 0; digit &lt; prime; digit++) successors.add(new TreeMap&lt;&gt;());</span>
+<span class="fc bfc" id="L295" title="All 2 branches covered.">        for (var entry : product.terms.entrySet()) {</span>
+<span class="fc" id="L296">            budget.spend(1);</span>
+<span class="fc" id="L297">            int digit = entry.getKey().x() % prime;</span>
+<span class="fc bfc" id="L298" title="All 2 branches covered.">            if (entry.getKey().y() % prime == digit) {</span>
+<span class="fc" id="L299">                put(successors.get(digit), new Power(entry.getKey().x() / prime, entry.getKey().y() / prime),</span>
+<span class="fc" id="L300">                        entry.getValue(), modulus, budget);</span>
+            }
+<span class="fc" id="L302">        }</span>
+<span class="fc" id="L303">        return successors.stream().map(Sparse::new).toList();</span>
+    }
+
+    /**
+     * Reconstruct a signed integer only if the caller supplies an independently justified |a| &lt;= bound
+     * and modulus &gt; 2*bound. The method checks uniqueness in that interval, not validity of the bound.
+     */
+    public static Optional&lt;BigInteger&gt; reconstructBounded(BigInteger residue, BigInteger modulus, BigInteger bound) {
+<span class="pc bpc" id="L311" title="4 of 8 branches missed.">        if (modulus.signum() &lt;= 0 || bound.signum() &lt; 0 || residue.signum() &lt; 0 || residue.compareTo(modulus) &gt;= 0) {</span>
+<span class="nc" id="L312">            throw new IllegalArgumentException(&quot;invalid residue, modulus or absolute bound&quot;);</span>
+        }
+<span class="fc bfc" id="L314" title="All 2 branches covered.">        if (modulus.compareTo(bound.shiftLeft(1)) &lt;= 0) return Optional.empty();</span>
+<span class="pc bpc" id="L315" title="1 of 2 branches missed.">        var candidate = residue.compareTo(bound) &gt; 0 ? residue.subtract(modulus) : residue;</span>
+<span class="fc bfc" id="L316" title="All 2 branches covered.">        return candidate.abs().compareTo(bound) &lt;= 0 ? Optional.of(candidate) : Optional.empty();</span>
+    }
+
+    private static Construction invalid(Budget budget, String detail) {
+<span class="fc" id="L320">        return new Construction(Status.INVALID_PREREQUISITE, Optional.empty(), budget.used(), 0, detail);</span>
+    }
+
+    private static BigInteger exactPower(BigInteger base, int exponent, Budget budget) {
+<span class="fc" id="L324">        var result = BigInteger.ONE;</span>
+<span class="fc bfc" id="L325" title="All 2 branches covered.">        for (int remaining = exponent; remaining &gt; 0; remaining &gt;&gt;&gt;= 1) {</span>
+<span class="fc bfc" id="L326" title="All 2 branches covered.">            if ((remaining &amp; 1) != 0) result = budget.exact.multiply(result, base);</span>
+<span class="fc bfc" id="L327" title="All 2 branches covered.">            if (remaining &gt; 1) base = budget.exact.multiply(base, base);</span>
+        }
+<span class="fc" id="L329">        return result;</span>
+    }
+
+    private static Sparse shift(Polynomial polynomial, BigInteger initial, int modulus, Budget budget) {
+<span class="fc" id="L333">        var result = new TreeMap&lt;Power, Integer&gt;();</span>
+<span class="fc" id="L334">        int constant = initial.mod(BigInteger.valueOf(modulus)).intValueExact();</span>
+<span class="fc" id="L335">        var linear = new TreeMap&lt;Power, Integer&gt;();</span>
+<span class="fc bfc" id="L336" title="All 2 branches covered.">        if (constant != 0) linear.put(new Power(0, 0), constant);</span>
+<span class="fc" id="L337">        linear.put(new Power(0, 1), 1);</span>
+<span class="fc" id="L338">        var shiftedY = new Sparse(linear);</span>
+<span class="fc" id="L339">        var ordered = polynomial.terms().entrySet().stream().sorted(Map.Entry.comparingByKey(</span>
+<span class="fc" id="L340">                java.util.Comparator.comparing(entry -&gt; entry.key()))).toList();</span>
+<span class="fc bfc" id="L341" title="All 2 branches covered.">        for (var entry : ordered) {</span>
+<span class="fc" id="L342">            budget.spend(1L + (entry.getValue().numerator().bitLength() &gt;&gt;&gt; 6));</span>
+<span class="fc" id="L343">            int coefficient = entry.getValue().numerator().mod(BigInteger.valueOf(modulus)).intValueExact();</span>
+<span class="fc" id="L344">            var expansion = power(shiftedY, entry.getKey().exponentOf(&quot;y&quot;), modulus, budget);</span>
+<span class="fc bfc" id="L345" title="All 2 branches covered.">            for (var term : expansion.terms.entrySet()) {</span>
+<span class="fc" id="L346">                put(result, new Power(term.getKey().x() + entry.getKey().exponentOf(&quot;x&quot;), term.getKey().y()),</span>
+<span class="fc" id="L347">                        (long) coefficient * term.getValue(), modulus, budget);</span>
+<span class="fc" id="L348">            }</span>
+<span class="fc" id="L349">        }</span>
+<span class="fc" id="L350">        return new Sparse(result);</span>
+    }
+
+    private static int addState(Sparse state, int prime, Map&lt;Sparse, Integer&gt; known, List&lt;Sparse&gt; states, Budget budget) {
+<span class="fc bfc" id="L354" title="All 2 branches covered.">        if (states.size() == budget.limits.maximumStates()) throw new Exhausted(&quot;state bound reached&quot;);</span>
+<span class="fc" id="L355">        budget.store((long) state.terms.size() + prime + 1);</span>
+<span class="fc" id="L356">        int identifier = states.size();</span>
+<span class="fc" id="L357">        states.add(state);</span>
+<span class="fc" id="L358">        known.put(state, identifier);</span>
+<span class="fc" id="L359">        return identifier;</span>
+    }
+
+    private static Sparse power(Sparse polynomial, int exponent, int modulus, Budget budget) {
+<span class="fc" id="L363">        var result = new Sparse(Map.of(new Power(0, 0), 1));</span>
+<span class="fc bfc" id="L364" title="All 2 branches covered.">        for (int remaining = exponent; remaining &gt; 0; remaining &gt;&gt;&gt;= 1) {</span>
+<span class="fc bfc" id="L365" title="All 2 branches covered.">            if ((remaining &amp; 1) != 0) result = multiply(result, polynomial, modulus, budget);</span>
+<span class="fc bfc" id="L366" title="All 2 branches covered.">            if (remaining &gt; 1) polynomial = multiply(polynomial, polynomial, modulus, budget);</span>
+        }
+<span class="fc" id="L368">        return result;</span>
+    }
+
+    private static int modularPower(int base, int exponent, int modulus, Budget budget) {
+<span class="fc" id="L372">        long result = 1;</span>
+<span class="fc" id="L373">        long factor = base;</span>
+<span class="fc bfc" id="L374" title="All 2 branches covered.">        for (int remaining = exponent; remaining &gt; 0; remaining &gt;&gt;&gt;= 1) {</span>
+<span class="fc" id="L375">            budget.spend(2);</span>
+<span class="fc bfc" id="L376" title="All 2 branches covered.">            if ((remaining &amp; 1) != 0) result = result * factor % modulus;</span>
+<span class="fc" id="L377">            factor = factor * factor % modulus;</span>
+        }
+<span class="fc" id="L379">        return (int) result;</span>
+    }
+
+    private static Sparse multiply(Sparse left, Sparse right, int modulus, Budget budget) {
+<span class="fc" id="L383">        var result = new TreeMap&lt;Power, Integer&gt;();</span>
+<span class="fc bfc" id="L384" title="All 2 branches covered.">        for (var a : left.terms.entrySet()) {</span>
+<span class="fc bfc" id="L385" title="All 2 branches covered.">            for (var b : right.terms.entrySet()) {</span>
+<span class="fc" id="L386">                put(result, new Power(a.getKey().x() + b.getKey().x(), a.getKey().y() + b.getKey().y()),</span>
+<span class="fc" id="L387">                        (long) a.getValue() * b.getValue(), modulus, budget);</span>
+<span class="fc" id="L388">            }</span>
+<span class="fc" id="L389">        }</span>
+<span class="fc" id="L390">        return new Sparse(result);</span>
+    }
+
+    private static void put(TreeMap&lt;Power, Integer&gt; destination, Power power, long coefficient, int modulus, Budget budget) {
+<span class="fc" id="L394">        budget.spend(1);</span>
+<span class="fc" id="L395">        budget.degree(power.x(), power.y());</span>
+<span class="fc" id="L396">        int value = (int) ((destination.getOrDefault(power, 0) + coefficient) % modulus);</span>
+<span class="fc bfc" id="L397" title="All 2 branches covered.">        if (value == 0) destination.remove(power);</span>
+<span class="fc" id="L398">        else destination.put(power, value);</span>
+<span class="pc bpc" id="L399" title="1 of 2 branches missed.">        if (destination.size() &gt; budget.limits.maximumPolynomialTerms()) throw new Exhausted(&quot;polynomial term bound reached&quot;);</span>
+<span class="fc" id="L400">    }</span>
+
+    private record Sparse(Map&lt;Power, Integer&gt; terms) {
+<span class="fc" id="L403">        private Sparse { terms = Collections.unmodifiableMap(new TreeMap&lt;&gt;(terms)); }</span>
+    }
+
+    private static final class Budget {
+        final Limits limits;
+        final RecurrenceWork exact;
+        final GeneratorBudget shared;
+        long stored;
+
+<span class="fc" id="L412">        Budget(Limits limits) {</span>
+<span class="fc" id="L413">            this.limits = limits;</span>
+<span class="fc" id="L414">            shared = new GeneratorBudget(new SequenceGenerators.Limits(limits.maximumWork(), limits.maximumBits(), 4));</span>
+<span class="fc" id="L415">            exact = new RecurrenceWork(shared, limits.maximumBits());</span>
+<span class="fc" id="L416">        }</span>
+
+<span class="fc" id="L418">        long used() { return shared.used(); }</span>
+
+        void spend(long amount) {
+<span class="pc bpc" id="L421" title="2 of 6 branches missed.">            if (Thread.currentThread().isInterrupted() || amount &lt; 0 || amount &gt; limits.maximumWork() - used()) {</span>
+<span class="fc" id="L422">                throw new Exhausted(&quot;arithmetic work bound reached&quot;);</span>
+            }
+<span class="fc" id="L424">            shared.spend(amount);</span>
+<span class="fc" id="L425">        }</span>
+
+        void store(long amount) {
+<span class="fc" id="L428">            spend(amount);</span>
+<span class="fc bfc" id="L429" title="All 2 branches covered.">            if (amount &gt; limits.maximumStoredEntries() - stored) throw new Exhausted(&quot;stored-state entry bound reached&quot;);</span>
+<span class="fc" id="L430">            stored += amount;</span>
+<span class="fc" id="L431">        }</span>
+
+        void degree(int x, int y) {
+<span class="fc bfc" id="L434" title="All 2 branches covered.">            if ((long) x + y &gt; limits.maximumDegree()) throw new Exhausted(&quot;polynomial degree bound reached&quot;);</span>
+<span class="fc" id="L435">        }</span>
+    }
+
+    private static final class InvalidPrerequisite extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+<span class="fc" id="L440">        InvalidPrerequisite(String message) { super(message, null, false, false); }</span>
+    }
+
+    private static final class Exhausted extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+<span class="fc" id="L445">        Exhausted(String message) { super(message, null, false, false); }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

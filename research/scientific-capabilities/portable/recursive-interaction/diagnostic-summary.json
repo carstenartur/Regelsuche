@@ -1,0 +1,189 @@
+{
+  "scope": "post-hoc causal diagnosis, one exposed case, no production changes; not an independent benchmark",
+  "case": {
+    "family": 13,
+    "seed": 19009,
+    "noise": 1
+  },
+  "historical_commit": "21caae2f713a53c6d9869579545f6763aa7a9888",
+  "integrated_commit": "1f1e9b0",
+  "historical_seed_count": 22,
+  "integrated_seed_count": 64,
+  "historical_seeds_retained": 22,
+  "historical_to_integrated_indices": [
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      3,
+      3
+    ],
+    [
+      4,
+      4
+    ],
+    [
+      5,
+      5
+    ],
+    [
+      6,
+      6
+    ],
+    [
+      7,
+      7
+    ],
+    [
+      8,
+      8
+    ],
+    [
+      9,
+      9
+    ],
+    [
+      10,
+      14
+    ],
+    [
+      11,
+      15
+    ],
+    [
+      12,
+      16
+    ],
+    [
+      13,
+      18
+    ],
+    [
+      14,
+      23
+    ],
+    [
+      15,
+      24
+    ],
+    [
+      16,
+      25
+    ],
+    [
+      17,
+      26
+    ],
+    [
+      18,
+      27
+    ],
+    [
+      19,
+      28
+    ],
+    [
+      20,
+      29
+    ],
+    [
+      21,
+      30
+    ]
+  ],
+  "historical_selected": {
+    "family": "13",
+    "seed": "19009",
+    "noise": "1",
+    "arm": "recursive",
+    "interpolation_nmse": "1.51927826643e-05",
+    "extrapolation_nmse": "3.83655267556e-05",
+    "oracle_nmse": "3.83655267556e-05",
+    "recorded_candidates": "619",
+    "recorded_refits": "363",
+    "recorded_nodes": "19999999",
+    "preprocessing_nodes": "0",
+    "termination": "EVALUATION_LIMIT",
+    "milliseconds": "120.459",
+    "expression": "((((1.295419960473161+((-0.19534625009600887)*x2))+((-0.1473452349923459)*x0))+(0.12298681363899361*x1))+((-0.2133780731775043)*exp((((-0.048307086501086643)*x0)+(((-0.26054576595565226)*(x0-x1))+((-0.40944215277921314)*x2))))))"
+  },
+  "integrated_selected": {
+    "family": "13",
+    "seed": "19009",
+    "noise": "1",
+    "arm": "recursive",
+    "interpolation_nmse": "0.000925623146523",
+    "extrapolation_nmse": "0.00396528432930",
+    "oracle_nmse": "0.00351640968056",
+    "recorded_candidates": "371",
+    "recorded_refits": "124",
+    "recorded_nodes": "19999999",
+    "preprocessing_nodes": "0",
+    "termination": "EVALUATION_LIMIT",
+    "milliseconds": "115.143",
+    "expression": "1.0818477846327363+(-0.10473771888488782)*x2+(-0.07845999628320216)*x0+(0.06514803857422356)*x1+(-0.027167478424037654)*x0*x2+(0.023608903694866436)*x1*x2+(-0.01858973225796529)*x2**2+(0.017880765100954772)*x0*x1+(-0.00910770520549026)*x0**2+(-0.007555293155292864)*x1**2"
+  },
+  "probe_results": {
+    "all": {
+      "header": [
+        "seeds\t64",
+        "result\t124\t19999999\t1\tEVALUATION_LIMIT"
+      ],
+      "stages": [
+        "STAGE\tStage[generator=recursive_formula, level=0, proposed=67, refits=67, accepted=64, rejections={PARAMETER_FIT=3}, elapsedNanos=84796891, evaluations=2576988]",
+        "STAGE\tStage[generator=recursive_formula, level=1, proposed=57, refits=57, accepted=52, rejections={PARAMETER_FIT=5}, elapsedNanos=147978171, evaluations=17423011]"
+      ],
+      "matches_historical_selected_expression": 0,
+      "minimum_raw_model_external_max_nmse": 0.006199769313282584
+    },
+    "historical": {
+      "header": [
+        "seeds\t22",
+        "result\t372\t19999999\t3\tEVALUATION_LIMIT"
+      ],
+      "stages": [
+        "STAGE\tStage[generator=recursive_formula, level=0, proposed=25, refits=25, accepted=25, rejections={}, elapsedNanos=27581702, evaluations=568188]",
+        "STAGE\tStage[generator=recursive_formula, level=1, proposed=124, refits=123, accepted=120, rejections={DUPLICATE=1, NONFINITE_SCREEN=3}, elapsedNanos=117403555, evaluations=5982597]",
+        "STAGE\tStage[generator=recursive_formula, level=2, proposed=124, refits=121, accepted=115, rejections={DUPLICATE=3, NONFINITE_SCREEN=6}, elapsedNanos=78631131, evaluations=8112374]",
+        "STAGE\tStage[generator=recursive_formula, level=3, proposed=99, refits=94, accepted=89, rejections={NONFINITE_SCREEN=3, DUPLICATE=5, PARAMETER_FIT=2}, elapsedNanos=44770393, evaluations=5336840]"
+      ],
+      "matches_historical_selected_expression": 1,
+      "minimum_raw_model_external_max_nmse": 3.8365526755598995e-05
+    }
+  },
+  "sha256": {
+    "RecursiveBudgetProbe.java": "bea25e8f26ff01180b0ff66d8f2d79742ce757d467ab3c1406544e8247a6a14e",
+    "RecursiveSeedProbe.java": "df938d5b329f3dbd21bd6e58006404e634c7ff9344a8265aa6dcd8a2667714e6",
+    "all-budget.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "all-budget.tsv": "f6cfb685ea21f4dc1e5543a03f73ee6f6d784a1a4bc45463b7e36cc14e9d0900",
+    "compile-budget.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "historical-budget.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "historical-budget.tsv": "553f673996576c6b24bdd125ac533f7ed704441008994f0c868492aba2e4f1a9",
+    "regelsuche-capabilities.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "regelsuche-capabilities.tsv": "3e0c9016d23f1ea3608409acc9b8dd305047396463345eed7c4d940471e61d4f",
+    "regelsuche-capability-composition.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "regelsuche-capability-composition.tsv": "ef2043ef6db290e38d8841515574bbb368a7abec5dafeec0cb42e41c285cea8f",
+    "regelsuche-capability-composition:EquationCandidatePipeline.class": "e07f08d11e2ba4675ee9deb0bc5ec0cc65c6aec75a254d905d8f0f8b38328368",
+    "regelsuche-capability-composition:RecursiveFormulaSearch.class": "2bd17caed9e0207ad26c33a8786ea60c53950cafe3386c4f1df6462546810623",
+    "regelsuche-capability-composition:ScientificFormulaFit.class": "43731e972acb226994eaf0ca9558544d0bd0341ec1ebc0b3c8fe2daae0c06e51",
+    "regelsuche-capability-composition:SparseAdditiveSearch.class": "b177f9e5d933d72fdd36dc5ef0a3d87ae4c958230fe5aba246c13c5d6019b09c",
+    "regelsuche-capability-composition:LinkedAdditiveSearch.class": "c8944809b0dd4309a52a10d90304569e96bacd4d8b4095e9d369263f80770445",
+    "regelsuche-capability-composition:ScientificFormula.class": "2fcb16bdc785b380ccf4d7e83c5208da4ed53ea88d08b8e26e5d3cbb03e63cf3",
+    "regelsuche-capabilities:EquationCandidatePipeline.class": "e07f08d11e2ba4675ee9deb0bc5ec0cc65c6aec75a254d905d8f0f8b38328368",
+    "regelsuche-capabilities:RecursiveFormulaSearch.class": "2bd17caed9e0207ad26c33a8786ea60c53950cafe3386c4f1df6462546810623",
+    "regelsuche-capabilities:ScientificFormulaFit.class": "43731e972acb226994eaf0ca9558544d0bd0341ec1ebc0b3c8fe2daae0c06e51",
+    "regelsuche-capabilities:SparseAdditiveSearch.class": "ad6a001fb62cc2d944dab2222f48631e3e1881df90d586f3baa742aedf0da922",
+    "regelsuche-capabilities:LinkedAdditiveSearch.class": "2b23e8905fa7c66a60380edd0ef7614338076e50fc17b8d79805da8db5001065",
+    "regelsuche-capabilities:ScientificFormula.class": "fe96928d742737d00870105a10864191e47a38bc5761bf914019f9e23f9da5e3"
+  }
+}

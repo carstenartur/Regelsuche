@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>RecursiveFormulaSearch.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">RecursiveFormulaSearch.java</span></div><h1>RecursiveFormulaSearch.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.ast.Expr;
+import de.regelsuche.ast.FunctionExpr;
+import de.regelsuche.ast.VariableExpr;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Objects;
+import java.util.Random;
+import java.util.Set;
+
+/**
+ * Bounded recursive evolution over the portable expression grammar. Every generation can
+ * replace, wrap, prune or recombine any subtree, including a subtree created by an earlier
+ * generation. A diverse bounded archive preserves both low-error and structurally different
+ * survivors. Only fitting error is consulted; the ordinary discovery holdouts are downstream.
+ */
+public final class RecursiveFormulaSearch implements EquationCandidateProvider {
+<span class="fc" id="L22">    private static final ScientificFormula.Op[] UNARY = {ScientificFormula.Op.SIN, ScientificFormula.Op.COS,</span>
+        ScientificFormula.Op.TANH, ScientificFormula.Op.EXP, ScientificFormula.Op.LOG,
+        ScientificFormula.Op.SQRT, ScientificFormula.Op.ABS};
+<span class="fc" id="L25">    private static final ScientificFormula.Op[] BINARY = {ScientificFormula.Op.MULTIPLY,</span>
+        ScientificFormula.Op.ADD, ScientificFormula.Op.SUBTRACT, ScientificFormula.Op.DIVIDE};
+<span class="fc" id="L27">    private static final Comparator&lt;Entry&gt; ORDER = Comparator</span>
+<span class="fc" id="L28">            .comparingDouble((Entry entry) -&gt; Math.max(1e-24, entry.score))</span>
+<span class="fc" id="L29">            .thenComparingInt(entry -&gt; entry.model.complexity())</span>
+<span class="fc" id="L30">            .thenComparing(entry -&gt; entry.model.expression());</span>
+
+<span class="fc" id="L32">    public RecursiveFormulaSearch() {}</span>
+
+<span class="fc" id="L34">    @Override public String id() { return &quot;recursive_formula&quot;; }</span>
+
+    /** Standalone provider use has its own budget. Discovery recognizes this provider and shares its ledger. */
+    @Override public List&lt;ScientificFormula&gt; propose(EquationCandidateContext context) {
+<span class="nc" id="L38">        return search(context).models().stream().map(model -&gt; model.formula().orElseThrow()).toList();</span>
+    }
+
+    public record Result(List&lt;EquationModel&gt; models, int proposed, int generations, long evaluations,
+                         EquationSearchDiagnostics.Termination termination) {
+<span class="fc" id="L43">        public Result {</span>
+<span class="fc" id="L44">            models = List.copyOf(models);</span>
+<span class="fc" id="L45">            Objects.requireNonNull(termination, &quot;termination&quot;);</span>
+<span class="pc bpc" id="L46" title="3 of 6 branches missed.">            if (proposed &lt; 0 || generations &lt; 0 || evaluations &lt; 0) throw new IllegalArgumentException(&quot;negative search counters&quot;);</span>
+<span class="fc" id="L47">        }</span>
+    }
+
+    public static Result search(EquationCandidateContext context) {
+<span class="fc" id="L51">        Objects.requireNonNull(context, &quot;context&quot;);</span>
+<span class="fc" id="L52">        return search(context, new FormulaSearchWork(context.budget()), new SearchDiagnostics(false));</span>
+    }
+
+    static Result search(EquationCandidateContext context, FormulaSearchWork work, SearchDiagnostics diagnostics) {
+<span class="fc" id="L56">        return new Evolution(context, work, diagnostics).run();</span>
+    }
+
+<span class="fc" id="L59">    private record Entry(ScientificFormula structure, EquationModel model, double score) {}</span>
+
+    private static final class Evolution {
+        private final double[][] x;
+        private final double[] y;
+        private final List&lt;ScientificFormula&gt; seeds;
+        private final EquationCandidateBudget budget;
+        private final FormulaSearchWork work;
+        private final SearchDiagnostics diagnostics;
+        private final Random random;
+<span class="fc" id="L69">        private final Set&lt;Expr&gt; seen = new HashSet&lt;&gt;();</span>
+<span class="fc" id="L70">        private final List&lt;ScientificFormula&gt; terminals = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L71">        private List&lt;Entry&gt; archive = new ArrayList&lt;&gt;();</span>
+
+<span class="fc" id="L73">        private Evolution(EquationCandidateContext context, FormulaSearchWork work, SearchDiagnostics diagnostics) {</span>
+<span class="fc" id="L74">            x = context.measurements();</span>
+<span class="fc" id="L75">            y = context.targets();</span>
+<span class="fc" id="L76">            seeds = context.seeds();</span>
+<span class="fc" id="L77">            budget = context.budget();</span>
+<span class="fc" id="L78">            this.work = work;</span>
+<span class="fc" id="L79">            this.diagnostics = diagnostics;</span>
+<span class="fc" id="L80">            random = new Random(budget.seed());</span>
+<span class="fc bfc" id="L81" title="All 2 branches covered.">            for (int j = 0; j &lt; context.featureCount(); j++) terminals.add(ScientificFormula.input(j));</span>
+<span class="fc" id="L82">        }</span>
+
+        private Result run() {
+<span class="fc" id="L85">            int beforeCandidates = work.candidates();</span>
+<span class="fc" id="L86">            long beforeEvaluations = work.evaluations();</span>
+<span class="fc" id="L87">            var initial = diagnostics.stage(&quot;recursive_formula&quot;, 0);</span>
+<span class="pc bpc" id="L88" title="1 of 4 branches missed.">            for (var seed : seeds) { if (work.stopped()) break; consider(seed, initial); }</span>
+<span class="pc bpc" id="L89" title="1 of 4 branches missed.">            for (var terminal : terminals) { if (work.stopped()) break; consider(terminal, initial); }</span>
+<span class="fc" id="L90">            initial.finish();</span>
+<span class="fc" id="L91">            archive = survivors(archive, budget.maxPopulation());</span>
+<span class="fc" id="L92">            int generations = 0;</span>
+<span class="pc bpc" id="L93" title="1 of 6 branches missed.">            for (int generation = 1; generation &lt;= budget.maxGenerations() &amp;&amp; !work.stopped() &amp;&amp; !archive.isEmpty(); generation++) {</span>
+<span class="fc" id="L94">                var parents = List.copyOf(archive);</span>
+<span class="fc" id="L95">                var stage = diagnostics.stage(&quot;recursive_formula&quot;, generation);</span>
+<span class="fc" id="L96">                int remaining = budget.maxCandidates() - (work.candidates() - beforeCandidates);</span>
+<span class="fc" id="L97">                int quota = Math.max(1, (remaining + budget.maxGenerations() - generation) / (budget.maxGenerations() - generation + 1));</span>
+                // Interleave parents so an early complicated tree cannot consume the whole generation.
+<span class="fc bfc" id="L99" title="All 4 branches covered.">                for (int attempt = 0; attempt &lt; quota &amp;&amp; !work.stopped(); attempt++) {</span>
+<span class="fc" id="L100">                    int parent = attempt % parents.size();</span>
+<span class="fc" id="L101">                    int local = attempt / parents.size() + (generation - 1) * 11;</span>
+<span class="fc" id="L102">                    var proposal = mutate(parents.get(parent).structure, local, parents);</span>
+<span class="fc" id="L103">                    consider(proposal, stage);</span>
+                }
+<span class="fc" id="L105">                archive = survivors(archive, budget.maxPopulation());</span>
+<span class="fc" id="L106">                stage.finish();</span>
+<span class="fc" id="L107">                generations++;</span>
+            }
+<span class="fc" id="L109">            var termination = work.termination();</span>
+<span class="pc bpc" id="L110" title="1 of 2 branches missed.">            if (termination == EquationSearchDiagnostics.Termination.COMPLETED</span>
+<span class="nc bnc" id="L111" title="All 4 branches missed.">                    &amp;&amp; generations == budget.maxGenerations() &amp;&amp; !archive.isEmpty()) {</span>
+<span class="nc" id="L112">                termination = EquationSearchDiagnostics.Termination.GENERATION_LIMIT;</span>
+            }
+<span class="fc" id="L114">            archive.sort(ORDER);</span>
+<span class="fc" id="L115">            return new Result(archive.stream().map(Entry::model).toList(), work.candidates() - beforeCandidates,</span>
+<span class="fc" id="L116">                    generations, work.evaluations() - beforeEvaluations, termination);</span>
+        }
+
+        private void consider(ScientificFormula proposal, SearchDiagnostics.Recorder stage) {
+<span class="pc bpc" id="L120" title="1 of 2 branches missed.">            if (!work.candidate()) return;</span>
+<span class="fc" id="L121">            stage.proposed();</span>
+<span class="fc bfc" id="L122" title="All 2 branches covered.">            if (!FormulaTreeOps.withinBounds(proposal, x[0].length, budget)) { stage.invalidFormula(); return; }</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">            if (!seen.add(proposal.tree())) { stage.duplicate(); return; }</span>
+<span class="fc" id="L124">            stage.refit();</span>
+<span class="fc" id="L125">            var fitted = ScientificFormulaFit.fit(&quot;recursive_formula&quot;, proposal, x, y, budget, work);</span>
+<span class="fc" id="L126">            stage.evaluations(fitted.evaluations());</span>
+<span class="pc bpc" id="L127" title="1 of 4 branches missed.">            if (fitted.model().isEmpty() || !Double.isFinite(fitted.fittingNmse())) {</span>
+<span class="fc bfc" id="L128" title="All 2 branches covered.">                if (fitted.status() == ScientificFormulaFit.Status.NONFINITE_DOMAIN) stage.nonfiniteRejected();</span>
+<span class="fc" id="L129">                else stage.fitFailed();</span>
+<span class="fc" id="L130">                return;</span>
+            }
+<span class="fc" id="L132">            stage.accepted();</span>
+<span class="fc" id="L133">            archive.add(new Entry(proposal, fitted.model().orElseThrow(), fitted.fittingNmse()));</span>
+            // The survivor archive never grows with the total candidate budget.
+<span class="fc bfc" id="L135" title="All 2 branches covered.">            if (archive.size() &gt; 2 * budget.maxPopulation()) archive = survivors(archive, budget.maxPopulation());</span>
+<span class="fc" id="L136">        }</span>
+
+        private ScientificFormula mutate(ScientificFormula parent, int ordinal, List&lt;Entry&gt; parents) {
+<span class="fc" id="L139">            var subtrees = FormulaTreeOps.subtrees(parent.tree());</span>
+<span class="fc" id="L140">            int position = ordinal % subtrees.size();</span>
+<span class="fc" id="L141">            int choice = ordinal / subtrees.size();</span>
+<span class="fc bfc" id="L142" title="All 2 branches covered.">            if (ordinal % 8 == 7) {</span>
+<span class="fc" id="L143">                position = random.nextInt(subtrees.size());</span>
+<span class="fc" id="L144">                choice = BINARY.length * terminals.size() + UNARY.length + 4 + random.nextInt(4);</span>
+            }
+<span class="fc" id="L146">            var subtree = ScientificFormula.fromPortableTree(subtrees.get(position), x[0].length);</span>
+            ScientificFormula replacement;
+<span class="fc" id="L148">            int arithmetic = BINARY.length * terminals.size();</span>
+<span class="fc bfc" id="L149" title="All 2 branches covered.">            if (choice &lt; arithmetic) {</span>
+<span class="fc" id="L150">                var op = BINARY[choice / terminals.size()];</span>
+<span class="fc" id="L151">                var other = terminals.get(choice % terminals.size());</span>
+<span class="fc" id="L152">                replacement = subtree.binary(op, other);</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">            } else if ((choice -= arithmetic) &lt; UNARY.length) {</span>
+<span class="fc" id="L154">                replacement = subtree.unary(UNARY[choice]);</span>
+<span class="fc bfc" id="L155" title="All 2 branches covered.">            } else if ((choice -= UNARY.length) &lt; 4) {</span>
+<span class="fc bfc" id="L156" title="All 4 branches covered.">                replacement = switch (choice) {</span>
+<span class="fc" id="L157">                    case 0 -&gt; ScientificFormula.literal(1).multiply(subtree);</span>
+<span class="fc" id="L158">                    case 1 -&gt; subtree.add(ScientificFormula.literal(0));</span>
+<span class="fc" id="L159">                    case 2 -&gt; subtree.pow(ScientificFormula.literal(2));</span>
+<span class="fc" id="L160">                    default -&gt; subtree.pow(ScientificFormula.literal(3));</span>
+<span class="fc" id="L161">                };</span>
+            } else {
+<span class="fc" id="L163">                int kind = Math.floorMod(choice - 4, 4);</span>
+<span class="fc" id="L164">                var node = subtrees.get(position);</span>
+<span class="fc bfc" id="L165" title="All 6 branches covered.">                if (kind == 0 &amp;&amp; node instanceof FunctionExpr function &amp;&amp; !function.arguments().isEmpty()) {</span>
+<span class="fc" id="L166">                    replacement = ScientificFormula.fromPortableTree(function.arguments().get(random.nextInt(function.arguments().size())), x[0].length);</span>
+<span class="fc bfc" id="L167" title="All 6 branches covered.">                } else if (kind == 1 &amp;&amp; node instanceof FunctionExpr function &amp;&amp; !ScientificFormula.isLiteral(function)) {</span>
+<span class="fc" id="L168">                    var left = ScientificFormula.fromPortableTree(function.argument(), x[0].length);</span>
+<span class="fc bfc" id="L169" title="All 2 branches covered.">                    replacement = function.arguments().size() == 1 ? left.unary(UNARY[random.nextInt(UNARY.length)])</span>
+<span class="fc" id="L170">                            : left.binary(BINARY[random.nextInt(BINARY.length)],</span>
+<span class="fc" id="L171">                                    ScientificFormula.fromPortableTree(function.arguments().get(1), x[0].length));</span>
+<span class="fc" id="L172">                } else {</span>
+                    // Typed crossover can transplant an arbitrary fitted subtree from another survivor.
+<span class="fc" id="L174">                    var donor = parents.get(random.nextInt(parents.size())).model.formula().orElseThrow();</span>
+<span class="fc" id="L175">                    var fragments = FormulaTreeOps.subtrees(donor.tree());</span>
+<span class="fc" id="L176">                    replacement = ScientificFormula.fromPortableTree(fragments.get(random.nextInt(fragments.size())), x[0].length);</span>
+<span class="fc bfc" id="L177" title="All 2 branches covered.">                    if (kind == 3) replacement = subtree.binary(BINARY[random.nextInt(BINARY.length)], replacement);</span>
+                }
+            }
+<span class="fc" id="L180">            var tree = FormulaTreeOps.replace(parent.tree(), position, replacement.tree());</span>
+            // Construction is bounded by the current tree and one bounded donor. Oversized offspring
+            // are rejected before fitting, and still consume a candidate attempt.
+<span class="fc bfc" id="L183" title="All 2 branches covered.">            if (!FormulaTreeOps.withinBounds(tree, x[0].length, budget)) return null;</span>
+<span class="fc" id="L184">            return ScientificFormula.fromPortableTree(tree, x[0].length);</span>
+        }
+    }
+
+    private static List&lt;Entry&gt; survivors(List&lt;Entry&gt; candidates, int limit) {
+<span class="fc" id="L189">        var sorted = new ArrayList&lt;&gt;(candidates);</span>
+<span class="fc" id="L190">        sorted.sort(ORDER);</span>
+<span class="fc" id="L191">        var distinct = new LinkedHashMap&lt;String, Entry&gt;();</span>
+<span class="fc bfc" id="L192" title="All 2 branches covered.">        for (var entry : sorted) distinct.putIfAbsent(FormulaTreeOps.shape(entry.structure.tree()), entry);</span>
+<span class="fc" id="L193">        sorted = new ArrayList&lt;&gt;(distinct.values());</span>
+<span class="fc" id="L194">        var kept = new ArrayList&lt;Entry&gt;();</span>
+<span class="fc" id="L195">        var niches = new HashSet&lt;String&gt;();</span>
+<span class="fc" id="L196">        int elite = Math.max(1, limit / 2);</span>
+<span class="fc bfc" id="L197" title="All 2 branches covered.">        for (int i = 0; i &lt; Math.min(elite, sorted.size()); i++) {</span>
+<span class="fc" id="L198">            kept.add(sorted.get(i));</span>
+<span class="fc" id="L199">            niches.add(niche(sorted.get(i).structure));</span>
+        }
+<span class="fc bfc" id="L201" title="All 2 branches covered.">        for (var entry : sorted) {</span>
+<span class="fc bfc" id="L202" title="All 2 branches covered.">            if (kept.size() &gt;= limit) break;</span>
+<span class="fc bfc" id="L203" title="All 4 branches covered.">            if (!kept.contains(entry) &amp;&amp; niches.add(niche(entry.structure))) kept.add(entry);</span>
+<span class="fc" id="L204">        }</span>
+<span class="fc bfc" id="L205" title="All 2 branches covered.">        for (var entry : sorted) {</span>
+<span class="fc bfc" id="L206" title="All 2 branches covered.">            if (kept.size() &gt;= limit) break;</span>
+<span class="fc bfc" id="L207" title="All 2 branches covered.">            if (!kept.contains(entry)) kept.add(entry);</span>
+<span class="fc" id="L208">        }</span>
+<span class="fc" id="L209">        kept.sort(ORDER);</span>
+<span class="fc" id="L210">        return kept;</span>
+    }
+
+    private static String niche(ScientificFormula formula) {
+<span class="fc" id="L214">        Expr root = formula.tree();</span>
+<span class="fc bfc" id="L215" title="All 2 branches covered.">        String operator = root instanceof FunctionExpr function ? function.name() : &quot;input&quot;;</span>
+<span class="fc" id="L216">        int axes = 0;</span>
+<span class="fc bfc" id="L217" title="All 2 branches covered.">        for (var node : FormulaTreeOps.subtrees(root)) {</span>
+<span class="fc bfc" id="L218" title="All 2 branches covered.">            if (node instanceof VariableExpr variable) axes |= 1 &lt;&lt; (variable.name().charAt(1) - '0');</span>
+<span class="fc" id="L219">        }</span>
+<span class="fc" id="L220">        return operator + &quot;:&quot; + axes + &quot;:&quot; + FormulaTreeOps.nodes(root) / 4;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>BinaryFieldArithmetic.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.iteration</a> &gt; <span class="el_source">BinaryFieldArithmetic.java</span></div><h1>BinaryFieldArithmetic.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.iteration;
+
+import de.regelsuche.math.algorithms.power.FixedPowerOptimizer;
+import de.regelsuche.math.algorithms.power.FixedPowerPlan;
+import de.regelsuche.math.algorithms.power.FixedPowerVerifier;
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
+import static de.regelsuche.math.algorithms.iteration.IterationPolynomial.Unavailable;
+import static de.regelsuche.math.algorithms.iteration.IterationPolynomial.Work;
+
+/** Checked, table-free polynomial-basis arithmetic for fields of degree two through eight.
+ * Source effects, Java bindings and secrecy of any caller-selected control flow remain frontend obligations.
+ */
+public final class BinaryFieldArithmetic {
+    private BinaryFieldArithmetic() { }
+
+    /** A public proposal: neither its columns nor its multiplication schedule are trusted. */
+    public record Plan(int modulus, List&lt;Integer&gt; squareColumns, FixedPowerPlan inverse) {
+<span class="fc" id="L23">        public Plan {</span>
+<span class="fc" id="L24">            Objects.requireNonNull(squareColumns);</span>
+<span class="fc" id="L25">            var bounded = new ArrayList&lt;Integer&gt;();</span>
+<span class="fc bfc" id="L26" title="All 2 branches covered.">            for (Integer column : squareColumns) {</span>
+<span class="pc bpc" id="L27" title="1 of 2 branches missed.">                if (bounded.size() == 8) throw new IllegalArgumentException(&quot;BINARY_FIELD_COLUMN_LIMIT&quot;);</span>
+<span class="fc" id="L28">                bounded.add(Objects.requireNonNull(column));</span>
+<span class="fc" id="L29">            }</span>
+<span class="fc" id="L30">            squareColumns = List.copyOf(bounded);</span>
+<span class="fc" id="L31">            Objects.requireNonNull(inverse);</span>
+<span class="fc" id="L32">        }</span>
+    }
+
+<span class="fc" id="L35">    public record Result(Optional&lt;Verified&gt; verified, String reason, long work) { }</span>
+<span class="fc" id="L36">    public record DomainResult(Optional&lt;Domain&gt; verified, String reason, long work) { }</span>
+<span class="fc" id="L37">    public record MapVerification(boolean verified, String reason, long work) { }</span>
+
+    /** Independently checked polynomial-basis field identity. It makes no source-effect claim. */
+    public static final class Domain {
+        private final int modulus, degree, mask;
+<span class="fc" id="L42">        private Domain(int modulus, int degree) { this.modulus = modulus; this.degree = degree; this.mask = (1 &lt;&lt; degree) - 1; }</span>
+<span class="fc" id="L43">        public int modulus() { return modulus; }</span>
+<span class="fc" id="L44">        public int degree() { return degree; }</span>
+<span class="fc" id="L45">        public int mask() { return mask; }</span>
+        public int multiply(int left, int right) {
+<span class="fc" id="L47">            int x = left &amp; mask, y = right &amp; mask, result = 0;</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">            for (int bit = 0; bit &lt; degree; bit++) {</span>
+<span class="fc" id="L49">                result ^= x &amp; -(y &amp; 1); y &gt;&gt;&gt;= 1;</span>
+<span class="fc" id="L50">                x = ((x &lt;&lt; 1) ^ (modulus &amp; -(x &gt;&gt;&gt; (degree - 1)))) &amp; mask;</span>
+            }
+<span class="fc" id="L52">            return result;</span>
+        }
+    }
+
+    /** Validate a caller-declared degree and polynomial without synthesizing any power chain. */
+    public static DomainResult verifyDomain(int modulus, int expectedDegree, IterationLimits limits,
+            BooleanSupplier cancellation) {
+<span class="fc" id="L59">        var work = new Work(limits, cancellation, 0);</span>
+        try {
+<span class="fc" id="L61">            Domain domain = checkDomain(modulus, work);</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">            if (domain.degree() != expectedDegree) throw new Unavailable(&quot;BINARY_FIELD_DEGREE_DIFFERS&quot;);</span>
+<span class="pc bpc" id="L63" title="1 of 2 branches missed.">            if (domain.degree() &gt; limits.maximumTerms()) throw new Unavailable(&quot;STATE_LIMIT&quot;);</span>
+<span class="fc" id="L64">            return new DomainResult(Optional.of(domain), &quot;VERIFIED_BINARY_FIELD_DOMAIN&quot;, work.used());</span>
+<span class="fc" id="L65">        } catch (Unavailable stop) { return new DomainResult(Optional.empty(), stop.getMessage(), work.used()); }</span>
+    }
+
+    /** Check the proposed linear map against polynomial convolution; no generator is called. */
+    public static MapVerification verifySquareMap(Domain domain, List&lt;Integer&gt; columns, IterationLimits limits,
+            BooleanSupplier cancellation) {
+<span class="fc" id="L71">        Objects.requireNonNull(domain); Objects.requireNonNull(columns);</span>
+<span class="fc" id="L72">        var work = new Work(limits, cancellation, 0);</span>
+        try {
+<span class="fc" id="L74">            var bounded = new ArrayList&lt;Integer&gt;();</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">            for (Integer column : columns) {</span>
+<span class="fc" id="L76">                work.charge(1);</span>
+<span class="pc bpc" id="L77" title="2 of 4 branches missed.">                if (bounded.size() == domain.degree() || bounded.size() == limits.maximumTerms())</span>
+<span class="nc" id="L78">                    throw new Unavailable(&quot;BINARY_FIELD_COLUMN_LIMIT&quot;);</span>
+<span class="fc" id="L79">                bounded.add(column);</span>
+<span class="fc" id="L80">            }</span>
+<span class="fc" id="L81">            checkColumns(domain.modulus(), domain.degree(), bounded, work);</span>
+<span class="fc" id="L82">            return new MapVerification(true, &quot;VERIFIED_BINARY_FIELD_SQUARE_MAP&quot;, work.used());</span>
+<span class="fc" id="L83">        } catch (Unavailable stop) { return new MapVerification(false, stop.getMessage(), work.used()); }</span>
+    }
+
+    /** Created only by the independent checker. The immutable object can be shared by callers. */
+    public static final class Verified {
+        private final Plan plan;
+        private final int degree, mask;
+        private final Domain domain;
+<span class="fc" id="L91">        private Verified(Plan plan, Domain domain) {</span>
+<span class="fc" id="L92">            this.plan = plan; this.domain = domain; this.degree = domain.degree(); this.mask = domain.mask();</span>
+<span class="fc" id="L93">        }</span>
+<span class="fc" id="L94">        public Plan plan() { return plan; }</span>
+<span class="fc" id="L95">        public Domain domain() { return domain; }</span>
+<span class="fc" id="L96">        public int degree() { return degree; }</span>
+<span class="fc" id="L97">        public int mask() { return mask; }</span>
+
+        /** Only the low degree bits are operands. No operand selects a table address or a branch. */
+        public int multiply(int left, int right) {
+<span class="fc" id="L101">            return domain.multiply(left, right);</span>
+        }
+
+        /** The column positions are public; every column is read in the same fixed order. */
+        public int square(int value) {
+<span class="fc" id="L106">            int result = 0;</span>
+<span class="fc bfc" id="L107" title="All 2 branches covered.">            for (int bit = 0; bit &lt; degree; bit++) result ^= plan.squareColumns().get(bit) &amp; -((value &gt;&gt;&gt; bit) &amp; 1);</span>
+<span class="fc" id="L108">            return result;</span>
+        }
+
+        /** Executes the independently replayed exponent 2^degree-2, including 0 -&gt; 0. */
+        public int inverseOrZero(int value) {
+<span class="fc" id="L113">            var chain = plan.inverse();</span>
+<span class="fc" id="L114">            int[] values = new int[chain.multiplications().size() + 2];</span>
+<span class="fc" id="L115">            values[0] = 1; values[1] = value &amp; mask;</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">            for (int step = 0; step &lt; chain.multiplications().size(); step++) {</span>
+<span class="fc" id="L117">                var operation = chain.multiplications().get(step);</span>
+<span class="fc" id="L118">                int left = values[operation.left()], right = values[operation.right()];</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">                values[step + 2] = operation.left() == operation.right() ? square(left) : multiply(left, right);</span>
+            }
+<span class="fc" id="L121">            return values[chain.resultIndex()];</span>
+        }
+    }
+
+    /** Derive square columns and reuse the existing fixed-public-exponent window search. */
+    public static Result prepare(int modulus, IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L127">        var work = new Work(limits, cancellation, 0);</span>
+        try {
+<span class="fc" id="L129">            int degree = degree(modulus, work);</span>
+<span class="fc" id="L130">            var columns = new ArrayList&lt;Integer&gt;();</span>
+<span class="fc bfc" id="L131" title="All 2 branches covered.">            for (int bit = 0; bit &lt; degree; bit++) {</span>
+<span class="fc" id="L132">                work.charge(degree);</span>
+<span class="fc" id="L133">                columns.add(reduce(1 &lt;&lt; (2 * bit), modulus));</span>
+            }
+<span class="fc" id="L135">            var searched = new FixedPowerOptimizer().searchWindowed(exponent(degree), 2, remainder(limits, work),</span>
+<span class="fc" id="L136">                work::stopped);</span>
+<span class="fc" id="L137">            work.chargeCompleted(searched.work());</span>
+<span class="fc bfc" id="L138" title="All 2 branches covered.">            if (searched.plan().isEmpty()) return new Result(Optional.empty(), searched.reason(), work.used());</span>
+<span class="fc" id="L139">            var plan = new Plan(modulus, columns, searched.plan().orElseThrow());</span>
+<span class="fc" id="L140">            return new Result(Optional.of(check(modulus, plan, limits, work)), &quot;VERIFIED_BINARY_FIELD&quot;, work.used());</span>
+<span class="fc" id="L141">        } catch (Unavailable stop) {</span>
+<span class="fc" id="L142">            return new Result(Optional.empty(), stop.getMessage(), work.used());</span>
+        }
+    }
+
+    /** Check without invoking the column generator or chain search. The expected modulus binds the source. */
+    public static Result verify(int expectedModulus, Plan plan, IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L148">        Objects.requireNonNull(plan);</span>
+<span class="fc" id="L149">        var work = new Work(limits, cancellation, 0);</span>
+        try {
+<span class="fc" id="L151">            return new Result(Optional.of(check(expectedModulus, plan, limits, work)), &quot;VERIFIED_BINARY_FIELD&quot;, work.used());</span>
+<span class="fc" id="L152">        } catch (Unavailable stop) {</span>
+<span class="fc" id="L153">            return new Result(Optional.empty(), stop.getMessage(), work.used());</span>
+        }
+    }
+
+    private static Verified check(int expected, Plan plan, IterationLimits limits, Work work) {
+<span class="fc" id="L158">        Domain domain = checkDomain(expected, work);</span>
+<span class="fc" id="L159">        int degree = domain.degree();</span>
+<span class="pc bpc" id="L160" title="2 of 6 branches missed.">        if (expected != plan.modulus() || plan.squareColumns().size() != degree || degree &gt; limits.maximumTerms())</span>
+<span class="fc" id="L161">            throw new Unavailable(&quot;BINARY_FIELD_SOURCE_OR_LAYOUT&quot;);</span>
+<span class="fc" id="L162">        checkColumns(expected, degree, plan.squareColumns(), work);</span>
+<span class="fc" id="L163">        var checked = new FixedPowerVerifier().verify(exponent(degree), plan.inverse(), true, remainder(limits, work),</span>
+<span class="fc" id="L164">            work::stopped);</span>
+<span class="fc" id="L165">        work.chargeCompleted(checked.work());</span>
+<span class="fc bfc" id="L166" title="All 2 branches covered.">        if (!checked.verified()) throw new Unavailable(checked.reason());</span>
+<span class="fc" id="L167">        return new Verified(plan, domain);</span>
+    }
+
+    private static Domain checkDomain(int modulus, Work work) {
+<span class="fc" id="L171">        int degree = degree(modulus, work);</span>
+        // Any reducible degree-d polynomial has a monic factor of degree &lt;= floor(d/2).
+<span class="fc bfc" id="L173" title="All 2 branches covered.">        for (int divisor = 2; divisor &lt; (1 &lt;&lt; (degree / 2 + 1)); divisor++) {</span>
+<span class="fc" id="L174">            work.charge(degree);</span>
+<span class="fc bfc" id="L175" title="All 2 branches covered.">            if (reduce(modulus, divisor) == 0) throw new Unavailable(&quot;BINARY_FIELD_REDUCIBLE&quot;);</span>
+        }
+<span class="fc" id="L177">        return new Domain(modulus, degree);</span>
+    }
+
+    private static void checkColumns(int expected, int degree, List&lt;Integer&gt; columns, Work work) {
+<span class="pc bpc" id="L181" title="1 of 2 branches missed.">        if (columns.size() != degree) throw new Unavailable(&quot;BINARY_FIELD_SOURCE_OR_LAYOUT&quot;);</span>
+<span class="fc" id="L182">        int mask = (1 &lt;&lt; degree) - 1;</span>
+<span class="pc bpc" id="L183" title="3 of 8 branches missed.">        for (Integer column : columns) if (column == null || column &lt; 0 || column &gt; mask) throw new Unavailable(&quot;BINARY_FIELD_COLUMN_RANGE&quot;);</span>
+        // Exhaust the bounded value domain using a separately written polynomial convolution oracle.
+        // This verifies the actual proposed linear map, not a few random values or a field name.
+<span class="fc bfc" id="L186" title="All 2 branches covered.">        for (int value = 0; value &lt;= mask; value++) {</span>
+<span class="fc" id="L187">            work.charge(2L * degree * degree + 2L * degree);</span>
+<span class="fc" id="L188">            int polynomial = 0, proposed = 0;</span>
+<span class="fc bfc" id="L189" title="All 2 branches covered.">            for (int left = 0; left &lt; degree; left++) {</span>
+<span class="fc" id="L190">                proposed ^= columns.get(left) &amp; -((value &gt;&gt;&gt; left) &amp; 1);</span>
+<span class="fc bfc" id="L191" title="All 2 branches covered.">                for (int right = 0; right &lt; degree; right++)</span>
+<span class="fc" id="L192">                    polynomial ^= (((value &gt;&gt;&gt; left) &amp; (value &gt;&gt;&gt; right)) &amp; 1) &lt;&lt; (left + right);</span>
+            }
+<span class="fc bfc" id="L194" title="All 2 branches covered.">            if (proposed != reduce(polynomial, expected)) throw new Unavailable(&quot;BINARY_FIELD_SQUARE_DIFFERS&quot;);</span>
+        }
+<span class="fc" id="L196">    }</span>
+
+    private static int degree(int modulus, Work work) {
+<span class="fc" id="L199">        work.charge(1);</span>
+<span class="fc bfc" id="L200" title="All 4 branches covered.">        if (modulus &lt; 4 || modulus &gt; 511) throw new Unavailable(&quot;BINARY_FIELD_DEGREE_LIMIT&quot;);</span>
+<span class="fc" id="L201">        return 31 - Integer.numberOfLeadingZeros(modulus);</span>
+    }
+<span class="fc" id="L203">    private static BigInteger exponent(int degree) { return BigInteger.valueOf((1L &lt;&lt; degree) - 2); }</span>
+    private static IterationLimits remainder(IterationLimits limits, Work work) {
+<span class="fc" id="L205">        work.charge(0);</span>
+<span class="pc bpc" id="L206" title="1 of 2 branches missed.">        if (work.used() &gt;= limits.maximumWork()) throw new Unavailable(&quot;WORK_LIMIT&quot;);</span>
+<span class="fc" id="L207">        return limits.withMaximumWork(limits.maximumWork() - work.used());</span>
+    }
+    private static int reduce(int value, int modulus) {
+<span class="fc" id="L210">        int leading = Integer.highestOneBit(modulus);</span>
+<span class="fc bfc" id="L211" title="All 2 branches covered.">        for (int bit = Integer.highestOneBit(value); bit &gt;= leading; bit &gt;&gt;&gt;= 1)</span>
+<span class="fc bfc" id="L212" title="All 2 branches covered.">            if ((value &amp; bit) != 0) value ^= modulus * (bit / leading);</span>
+<span class="fc" id="L213">        return value;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

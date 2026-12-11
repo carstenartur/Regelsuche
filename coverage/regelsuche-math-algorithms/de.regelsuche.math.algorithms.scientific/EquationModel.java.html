@@ -68,8 +68,8 @@ public record EquationModel(String family, String expression, int complexity, in
 
     /** The currently executing scalar predictor, including a fitted model wrapped with a separate simple-constant proposal. */
     public Optional&lt;ScientificFormula&gt; archiveFormula() {
-<span class="nc" id="L71">        var raw = SimpleConstantSearch.underlyingPredictor(evaluator);</span>
-<span class="nc bnc" id="L72" title="All 2 branches missed.">        return raw instanceof ScientificFormula formula ? Optional.of(formula) : formula();</span>
+<span class="fc" id="L71">        var raw = SimpleConstantSearch.underlyingPredictor(evaluator);</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">        return raw instanceof ScientificFormula formula ? Optional.of(formula) : formula();</span>
     }
 
     /** Constructs a hypothesis whose continuous parameter count is unknown. */

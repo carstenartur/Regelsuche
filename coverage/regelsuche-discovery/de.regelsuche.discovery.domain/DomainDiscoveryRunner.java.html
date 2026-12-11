@@ -216,9 +216,9 @@ import java.util.Set;
 <span class="nc" id="L216">                return;</span>
             }
 <span class="fc" id="L218">            CounterexampleResult counterexample = searchCounterexamples(candidate);</span>
-<span class="pc bpc" id="L219" title="2 of 4 branches missed.">            CandidateAttemptResult&lt;K&gt; result = switch (counterexample.status()) {</span>
-<span class="nc" id="L220">                case FOUND -&gt; skippedEvaluation(</span>
-<span class="nc" id="L221">                    CandidateAttemptResult.counterexample(candidateHash, counterexample));</span>
+<span class="pc bpc" id="L219" title="1 of 4 branches missed.">            CandidateAttemptResult&lt;K&gt; result = switch (counterexample.status()) {</span>
+<span class="fc" id="L220">                case FOUND -&gt; skippedEvaluation(</span>
+<span class="fc" id="L221">                    CandidateAttemptResult.counterexample(candidateHash, counterexample));</span>
 <span class="fc" id="L222">                case INCONCLUSIVE -&gt; skippedEvaluation(</span>
 <span class="fc" id="L223">                    CandidateAttemptResult.inconclusive(candidateHash, counterexample));</span>
 <span class="nc" id="L224">                case UNSUPPORTED -&gt; skippedEvaluation(</span>
@@ -426,15 +426,15 @@ import java.util.Set;
 <span class="fc bfc" id="L426" title="All 2 branches covered.">            if (candidateAttempts.stream().allMatch(Execution::isRefuted)) {</span>
 <span class="fc" id="L427">                return Outcome.REFUTED;</span>
             }
-<span class="pc bpc" id="L429" title="1 of 2 branches missed.">            if (candidateAttempts.stream().allMatch(attempt -&gt;</span>
-<span class="pc bpc" id="L430" title="1 of 2 branches missed.">                    attempt.disposition() == AttemptDisposition.UNSUPPORTED)) {</span>
-<span class="nc" id="L431">                return Outcome.UNSUPPORTED;</span>
+<span class="fc bfc" id="L429" title="All 2 branches covered.">            if (candidateAttempts.stream().allMatch(attempt -&gt;</span>
+<span class="fc bfc" id="L430" title="All 2 branches covered.">                    attempt.disposition() == AttemptDisposition.UNSUPPORTED)) {</span>
+<span class="fc" id="L431">                return Outcome.UNSUPPORTED;</span>
             }
 <span class="fc" id="L433">            return Outcome.INCONCLUSIVE;</span>
         }
 
         private static boolean isRefuted(CandidateAttempt attempt) {
-<span class="pc bpc" id="L437" title="1 of 2 branches missed.">            return attempt.disposition()</span>
+<span class="fc bfc" id="L437" title="All 2 branches covered.">            return attempt.disposition()</span>
                 == AttemptDisposition.REFUTED_BY_COUNTEREXAMPLE
 <span class="fc bfc" id="L439" title="All 2 branches covered.">                || attempt.disposition()</span>
                 == AttemptDisposition.REFUTED_BY_EVALUATOR;
@@ -632,14 +632,14 @@ import java.util.Set;
             String candidateHash,
             CounterexampleResult counterexample
         ) {
-<span class="nc" id="L635">            return new CandidateAttemptResult&lt;&gt;(</span>
+<span class="fc" id="L635">            return new CandidateAttemptResult&lt;&gt;(</span>
                 candidateHash,
                 AttemptDisposition.REFUTED_BY_COUNTEREXAMPLE,
                 counterexample,
                 EvaluationDisposition.NOT_RUN,
                 &quot;counterexample found before evaluator invocation&quot;,
                 null,
-<span class="nc" id="L642">                prefixedMetrics(&quot;counterexample.&quot;, counterexample.metrics()));</span>
+<span class="fc" id="L642">                prefixedMetrics(&quot;counterexample.&quot;, counterexample.metrics()));</span>
         }
 
         private static &lt;K&gt; CandidateAttemptResult&lt;K&gt; inconclusive(
@@ -702,10 +702,10 @@ import java.util.Set;
         }
 
         private static AttemptDisposition disposition(EvaluationStatus status) {
-<span class="pc bpc" id="L705" title="2 of 4 branches missed.">            return switch (status) {</span>
+<span class="pc bpc" id="L705" title="1 of 4 branches missed.">            return switch (status) {</span>
 <span class="fc" id="L706">                case REFUTED -&gt; AttemptDisposition.REFUTED_BY_EVALUATOR;</span>
 <span class="fc" id="L707">                case INCONCLUSIVE -&gt; AttemptDisposition.INCONCLUSIVE;</span>
-<span class="nc" id="L708">                case UNSUPPORTED -&gt; AttemptDisposition.UNSUPPORTED;</span>
+<span class="fc" id="L708">                case UNSUPPORTED -&gt; AttemptDisposition.UNSUPPORTED;</span>
 <span class="nc" id="L709">                case CONFIRMED -&gt; throw new IllegalArgumentException(</span>
                     &quot;confirmed evaluation must use confirmed factory&quot;);
             };
@@ -714,11 +714,11 @@ import java.util.Set;
         private static EvaluationDisposition evaluationDisposition(
             EvaluationStatus status
         ) {
-<span class="pc bpc" id="L717" title="2 of 4 branches missed.">            return switch (status) {</span>
+<span class="pc bpc" id="L717" title="1 of 4 branches missed.">            return switch (status) {</span>
 <span class="nc" id="L718">                case CONFIRMED -&gt; EvaluationDisposition.CONFIRMED;</span>
 <span class="fc" id="L719">                case REFUTED -&gt; EvaluationDisposition.REFUTED;</span>
 <span class="fc" id="L720">                case INCONCLUSIVE -&gt; EvaluationDisposition.INCONCLUSIVE;</span>
-<span class="nc" id="L721">                case UNSUPPORTED -&gt; EvaluationDisposition.UNSUPPORTED;</span>
+<span class="fc" id="L721">                case UNSUPPORTED -&gt; EvaluationDisposition.UNSUPPORTED;</span>
             };
         }
 

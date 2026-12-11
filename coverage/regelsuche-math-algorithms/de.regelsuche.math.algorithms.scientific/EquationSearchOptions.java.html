@@ -13,7 +13,7 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
                                     boolean outerFunctions, boolean signalDiagnostics, boolean dynamicSignalDiagnostics,
                                     Set&lt;Structure&gt; structures, List&lt;EquationSearchResult&gt; transferSources,
                                     OptionalDouble targetRoundingRadius, Optional&lt;ScientificLawArchive.Query&gt; archiveQuery,
-                                    Optional&lt;EquationSearchBudget&gt; adaptiveSearch) {
+                                    Optional&lt;EquationSearchBudget&gt; adaptiveSearch, Optional&lt;EquationCandidateBudget&gt; recursiveSearch) {
 <span class="fc" id="L17">    private static final EquationSearchOptions STANDARD = new EquationSearchOptions(false, false, Optional.empty(), Optional.empty());</span>
 
     public EquationSearchOptions(boolean outputPowers, boolean separableConstraints,
@@ -72,14 +72,37 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
 <span class="fc" id="L72">                dynamicSignalDiagnostics, structures, transferSources, targetRoundingRadius, archiveQuery, Optional.empty());</span>
 <span class="fc" id="L73">    }</span>
 
+    /** Preserves the constructor preceding optional recursive formula evolution. */
+    public EquationSearchOptions(boolean outputPowers, boolean separableConstraints,
+                                 Optional&lt;EquationSearchResult&gt; prior, Optional&lt;ForwardSearch&gt; forwardSearch,
+                                 boolean outerFunctions, boolean signalDiagnostics, boolean dynamicSignalDiagnostics,
+                                 Set&lt;Structure&gt; structures, List&lt;EquationSearchResult&gt; transferSources,
+                                 OptionalDouble targetRoundingRadius, Optional&lt;ScientificLawArchive.Query&gt; archiveQuery,
+                                 Optional&lt;EquationSearchBudget&gt; adaptiveSearch) {
+<span class="fc" id="L82">        this(outputPowers, separableConstraints, prior, forwardSearch, outerFunctions, signalDiagnostics,</span>
+                dynamicSignalDiagnostics, structures, transferSources, targetRoundingRadius, archiveQuery,
+<span class="fc" id="L84">                adaptiveSearch, Optional.empty());</span>
+<span class="fc" id="L85">    }</span>
+
+    /** Evolves arbitrary bounded portable subtrees using fitting observations only. Diagnostics are included. */
+    public EquationSearchOptions withRecursiveFormulaSearch(EquationCandidateBudget budget) {
+<span class="fc" id="L89">        return new EquationSearchOptions(outputPowers, separableConstraints, prior, forwardSearch, outerFunctions,</span>
+                signalDiagnostics, dynamicSignalDiagnostics, structures, transferSources, targetRoundingRadius,
+<span class="fc" id="L91">                archiveQuery, adaptiveSearch, Optional.of(Objects.requireNonNull(budget, &quot;budget&quot;)));</span>
+    }
+
+    public EquationSearchOptions withRecursiveFormulaSearch() {
+<span class="nc" id="L95">        return withRecursiveFormulaSearch(EquationCandidateBudget.standard());</span>
+    }
+
     /** Records executed candidate stages without changing their decisions or ranking. */
     public EquationSearchOptions withSearchDiagnostics() {
-<span class="fc" id="L77">        return withStructure(Structure.SEARCH_DIAGNOSTICS);</span>
+<span class="fc" id="L100">        return withStructure(Structure.SEARCH_DIAGNOSTICS);</span>
     }
 
     /** Adds bounded search for two coupled intermediate expressions. */
     public EquationSearchOptions withMultiCoordinateLaws() {
-<span class="nc" id="L82">        return withStructure(Structure.MULTI_COORDINATE_LAWS);</span>
+<span class="nc" id="L105">        return withStructure(Structure.MULTI_COORDINATE_LAWS);</span>
     }
 
     /**
@@ -89,102 +112,108 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
      * portfolio completes even if it exceeds the allowance. Diagnostics are included.
      */
     public EquationSearchOptions withAdaptiveSearch(EquationSearchBudget budget) {
-<span class="fc" id="L92">        var enabled = EnumSet.of(Structure.MULTI_COORDINATE_LAWS, Structure.SEARCH_DIAGNOSTICS);</span>
-<span class="fc" id="L93">        enabled.addAll(structures);</span>
-<span class="fc" id="L94">        return new EquationSearchOptions(outputPowers, separableConstraints, prior, forwardSearch, outerFunctions,</span>
+<span class="fc" id="L115">        var enabled = EnumSet.of(Structure.MULTI_COORDINATE_LAWS, Structure.SEARCH_DIAGNOSTICS);</span>
+<span class="fc" id="L116">        enabled.addAll(structures);</span>
+<span class="fc" id="L117">        return new EquationSearchOptions(outputPowers, separableConstraints, prior, forwardSearch, outerFunctions,</span>
                 signalDiagnostics, dynamicSignalDiagnostics, enabled, transferSources, targetRoundingRadius,
-<span class="fc" id="L96">                archiveQuery, Optional.of(Objects.requireNonNull(budget, &quot;budget&quot;)));</span>
+<span class="fc" id="L119">                archiveQuery, Optional.of(Objects.requireNonNull(budget, &quot;budget&quot;)), recursiveSearch);</span>
     }
 
     /** Adds mathematically equivalent, training-validated forms with safer intermediate values. */
     public EquationSearchOptions withStableFormulaCandidates() {
-<span class="fc" id="L101">        return withStructure(Structure.STABLE_FORMULA_CANDIDATES);</span>
+<span class="fc" id="L124">        return withStructure(Structure.STABLE_FORMULA_CANDIDATES);</span>
     }
 
     /** Retrieves and aligns prior laws automatically on the fitting fold of a new experiment. */
     public EquationSearchOptions withTransferArchive(ScientificLawArchive.Query query) {
-<span class="nc" id="L106">        return new EquationSearchOptions(outputPowers, separableConstraints, prior, forwardSearch, outerFunctions,</span>
+<span class="nc" id="L129">        return new EquationSearchOptions(outputPowers, separableConstraints, prior, forwardSearch, outerFunctions,</span>
                 signalDiagnostics, dynamicSignalDiagnostics, structures, transferSources, targetRoundingRadius,
-<span class="nc" id="L108">                Optional.of(query), adaptiveSearch);</span>
+<span class="nc" id="L131">                Optional.of(query), adaptiveSearch, recursiveSearch);</span>
     }
 
     /** Compares the winners from up to sixteen independent source datasets in the same units and column order. */
     public EquationSearchOptions withTransferSources(List&lt;EquationSearchResult&gt; sources) {
-<span class="fc" id="L113">        return new EquationSearchOptions(outputPowers, separableConstraints, prior, forwardSearch, outerFunctions,</span>
-                signalDiagnostics, dynamicSignalDiagnostics, structures, sources, targetRoundingRadius, archiveQuery, adaptiveSearch);
+<span class="fc" id="L136">        return new EquationSearchOptions(outputPowers, separableConstraints, prior, forwardSearch, outerFunctions,</span>
+                signalDiagnostics, dynamicSignalDiagnostics, structures, sources, targetRoundingRadius, archiveQuery, adaptiveSearch, recursiveSearch);
     }
 
     /** Tests small rational laws against measured targets with a known absolute rounding radius (in target units). */
     public EquationSearchOptions withRoundedRationalLaws(double radius) {
-<span class="fc" id="L119">        return new EquationSearchOptions(outputPowers, separableConstraints, prior, forwardSearch, outerFunctions,</span>
-<span class="fc" id="L120">                signalDiagnostics, dynamicSignalDiagnostics, structures, transferSources, OptionalDouble.of(radius), archiveQuery, adaptiveSearch);</span>
+<span class="fc" id="L142">        return new EquationSearchOptions(outputPowers, separableConstraints, prior, forwardSearch, outerFunctions,</span>
+<span class="fc" id="L143">                signalDiagnostics, dynamicSignalDiagnostics, structures, transferSources, OptionalDouble.of(radius), archiveQuery, adaptiveSearch, recursiveSearch);</span>
     }
 
-<span class="fc" id="L123">    public EquationSearchOptions {</span>
-<span class="fc" id="L124">        Objects.requireNonNull(archiveQuery, &quot;archiveQuery&quot;);</span>
-<span class="fc" id="L125">        Objects.requireNonNull(adaptiveSearch, &quot;adaptiveSearch&quot;);</span>
-<span class="fc bfc" id="L126" title="All 2 branches covered.">        if (adaptiveSearch.isPresent()) {</span>
-<span class="fc" id="L127">            var enabled = EnumSet.of(Structure.MULTI_COORDINATE_LAWS, Structure.SEARCH_DIAGNOSTICS);</span>
-<span class="fc" id="L128">            enabled.addAll(structures);</span>
-<span class="fc" id="L129">            structures = enabled;</span>
+<span class="fc" id="L146">    public EquationSearchOptions {</span>
+<span class="fc" id="L147">        Objects.requireNonNull(archiveQuery, &quot;archiveQuery&quot;);</span>
+<span class="fc" id="L148">        Objects.requireNonNull(adaptiveSearch, &quot;adaptiveSearch&quot;);</span>
+<span class="fc" id="L149">        Objects.requireNonNull(recursiveSearch, &quot;recursiveSearch&quot;);</span>
+<span class="fc bfc" id="L150" title="All 2 branches covered.">        if (recursiveSearch.isPresent()) {</span>
+<span class="fc" id="L151">            var enabled = EnumSet.of(Structure.SEARCH_DIAGNOSTICS);</span>
+<span class="fc" id="L152">            enabled.addAll(structures);</span>
+<span class="fc" id="L153">            structures = enabled;</span>
         }
-<span class="pc bpc" id="L131" title="3 of 4 branches missed.">        if (structures.contains(Structure.TRANSIENT_FITTING) &amp;&amp; !structures.contains(Structure.ROBUST_FITTING)) {</span>
-<span class="nc" id="L132">            var enabled = EnumSet.copyOf(structures);</span>
-<span class="nc" id="L133">            enabled.add(Structure.ROBUST_FITTING);</span>
-<span class="nc" id="L134">            structures = enabled;</span>
+<span class="fc bfc" id="L155" title="All 2 branches covered.">        if (adaptiveSearch.isPresent()) {</span>
+<span class="fc" id="L156">            var enabled = EnumSet.of(Structure.MULTI_COORDINATE_LAWS, Structure.SEARCH_DIAGNOSTICS);</span>
+<span class="fc" id="L157">            enabled.addAll(structures);</span>
+<span class="fc" id="L158">            structures = enabled;</span>
         }
-<span class="fc" id="L136">        structures = Set.copyOf(structures);</span>
-<span class="pc bpc" id="L137" title="1 of 2 branches missed.">        if (transferSources.size() &gt; 16) throw new IllegalArgumentException(&quot;at most sixteen transfer sources&quot;);</span>
-<span class="fc" id="L138">        transferSources = List.copyOf(transferSources);</span>
-<span class="fc bfc" id="L139" title="All 2 branches covered.">        if (targetRoundingRadius.isPresent()) {</span>
-<span class="fc" id="L140">            double radius = targetRoundingRadius.getAsDouble();</span>
-<span class="pc bpc" id="L141" title="2 of 4 branches missed.">            if (!Double.isFinite(radius) || radius &lt; 0) throw new IllegalArgumentException(&quot;invalid target rounding radius&quot;);</span>
+<span class="pc bpc" id="L160" title="3 of 4 branches missed.">        if (structures.contains(Structure.TRANSIENT_FITTING) &amp;&amp; !structures.contains(Structure.ROBUST_FITTING)) {</span>
+<span class="nc" id="L161">            var enabled = EnumSet.copyOf(structures);</span>
+<span class="nc" id="L162">            enabled.add(Structure.ROBUST_FITTING);</span>
+<span class="nc" id="L163">            structures = enabled;</span>
         }
-<span class="fc" id="L143">        Objects.requireNonNull(prior, &quot;prior&quot;);</span>
-<span class="fc" id="L144">        Objects.requireNonNull(forwardSearch, &quot;forwardSearch&quot;);</span>
-<span class="pc bpc" id="L145" title="1 of 4 branches missed.">        signalDiagnostics = signalDiagnostics || dynamicSignalDiagnostics;</span>
-<span class="fc" id="L146">    }</span>
+<span class="fc" id="L165">        structures = Set.copyOf(structures);</span>
+<span class="pc bpc" id="L166" title="1 of 2 branches missed.">        if (transferSources.size() &gt; 16) throw new IllegalArgumentException(&quot;at most sixteen transfer sources&quot;);</span>
+<span class="fc" id="L167">        transferSources = List.copyOf(transferSources);</span>
+<span class="fc bfc" id="L168" title="All 2 branches covered.">        if (targetRoundingRadius.isPresent()) {</span>
+<span class="fc" id="L169">            double radius = targetRoundingRadius.getAsDouble();</span>
+<span class="pc bpc" id="L170" title="2 of 4 branches missed.">            if (!Double.isFinite(radius) || radius &lt; 0) throw new IllegalArgumentException(&quot;invalid target rounding radius&quot;);</span>
+        }
+<span class="fc" id="L172">        Objects.requireNonNull(prior, &quot;prior&quot;);</span>
+<span class="fc" id="L173">        Objects.requireNonNull(forwardSearch, &quot;forwardSearch&quot;);</span>
+<span class="pc bpc" id="L174" title="1 of 4 branches missed.">        signalDiagnostics = signalDiagnostics || dynamicSignalDiagnostics;</span>
+<span class="fc" id="L175">    }</span>
 
     public static EquationSearchOptions standard() {
-<span class="fc" id="L149">        return STANDARD;</span>
+<span class="fc" id="L178">        return STANDARD;</span>
     }
 
     /** Broad numerical portfolio with competing forward paths, signal diagnostics and structural candidates. */
     public static EquationSearchOptions broadSearch() {
-<span class="fc" id="L154">        return standard().withForwardSearch(10, 1e-12, 3).withOuterFunctions()</span>
-<span class="fc" id="L155">                .withDynamicSignalDiagnostics().withCoupledTerms().withImplicitPowerRelations()</span>
-<span class="fc" id="L156">                .withFactoredResponses().withSimpleExponentHypotheses().withSimpleConstants().withJointFrequencies()</span>
-<span class="fc" id="L157">                .withConditionFrequencyLaws().withNestedArguments().withResidualRefinement().withModulatedHarmonics();</span>
+<span class="fc" id="L183">        return standard().withForwardSearch(10, 1e-12, 3).withOuterFunctions()</span>
+<span class="fc" id="L184">                .withDynamicSignalDiagnostics().withCoupledTerms().withImplicitPowerRelations()</span>
+<span class="fc" id="L185">                .withFactoredResponses().withSimpleExponentHypotheses().withSimpleConstants().withJointFrequencies()</span>
+<span class="fc" id="L186">                .withConditionFrequencyLaws().withNestedArguments().withResidualRefinement().withModulatedHarmonics();</span>
     }
 
     /** Fits sparse linear combinations of powers and products of a coordinate with a nonlinear factor. */
     public EquationSearchOptions withCoupledTerms() {
-<span class="fc" id="L162">        return withStructure(Structure.COUPLED_TERMS);</span>
+<span class="fc" id="L191">        return withStructure(Structure.COUPLED_TERMS);</span>
     }
 
     /** Tests sparse squared-response laws, sums of two power products and their reciprocals. */
     public EquationSearchOptions withImplicitPowerRelations() {
-<span class="fc" id="L167">        return withStructure(Structure.IMPLICIT_POWER_RELATIONS);</span>
+<span class="fc" id="L196">        return withStructure(Structure.IMPLICIT_POWER_RELATIONS);</span>
     }
 
     /** Tests whether a measured coordinate multiplies a response with an unknown rate or frequency. */
     public EquationSearchOptions withFactoredResponses() {
-<span class="fc" id="L172">        return withStructure(Structure.FACTORED_RESPONSES);</span>
+<span class="fc" id="L201">        return withStructure(Structure.FACTORED_RESPONSES);</span>
     }
 
     /** Also tests simple rational exponents close to free estimates on rounded measurements. */
     public EquationSearchOptions withSimpleExponentHypotheses() {
-<span class="fc" id="L177">        return withStructure(Structure.SIMPLE_EXPONENTS);</span>
+<span class="fc" id="L206">        return withStructure(Structure.SIMPLE_EXPONENTS);</span>
     }
 
     /** Compares a discrete parameter variant of the relative winner with its freely fitted model. */
     public EquationSearchOptions withSimpleConstants() {
-<span class="fc" id="L182">        return withStructure(Structure.SIMPLE_CONSTANTS);</span>
+<span class="fc" id="L211">        return withStructure(Structure.SIMPLE_CONSTANTS);</span>
     }
 
     /** Searches groups of independent oscillations together, including two modes under one spectral peak. */
     public EquationSearchOptions withJointFrequencies() {
-<span class="fc" id="L187">        return withStructure(Structure.JOINT_FREQUENCIES);</span>
+<span class="fc" id="L216">        return withStructure(Structure.JOINT_FREQUENCIES);</span>
     }
 
     /**
@@ -193,67 +222,67 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
      * validated together when one varying coordinate and enough conditions can be identified.
      */
     public EquationSearchOptions withConditionFrequencyLaws() {
-<span class="fc" id="L196">        return withStructure(Structure.CONDITION_FREQUENCY_LAWS);</span>
+<span class="fc" id="L225">        return withStructure(Structure.CONDITION_FREQUENCY_LAWS);</span>
     }
 
     /** Builds arithmetic coordinates from multiple input columns and tests nonlinear responses to them. */
     public EquationSearchOptions withNestedArguments() {
-<span class="fc" id="L201">        return withStructure(Structure.NESTED_ARGUMENTS);</span>
+<span class="fc" id="L230">        return withStructure(Structure.NESTED_ARGUMENTS);</span>
     }
 
     /** Screens bounded compositions of measured coordinates and fits a shared outer response law. */
     public EquationSearchOptions withComposedCoordinateLaws() {
-<span class="fc" id="L206">        return withStructure(Structure.COMPOSED_COORDINATE_LAWS);</span>
+<span class="fc" id="L235">        return withStructure(Structure.COMPOSED_COORDINATE_LAWS);</span>
     }
 
     /** Keeps the greedy portfolio and adds bounded joint pairs, reused coordinates and rational refits. */
     public EquationSearchOptions withJointCoordinatePairs() {
-<span class="fc" id="L211">        return withComposedCoordinateLaws().withStructure(Structure.JOINT_COORDINATE_PAIRS);</span>
+<span class="fc" id="L240">        return withComposedCoordinateLaws().withStructure(Structure.JOINT_COORDINATE_PAIRS);</span>
     }
 
     /** Recombines two nonlinear input responses and jointly estimates their rates and linear coefficients. */
     public EquationSearchOptions withRecombinedResponses() {
-<span class="nc" id="L216">        return withStructure(Structure.RECOMBINED_RESPONSES);</span>
+<span class="nc" id="L245">        return withStructure(Structure.RECOMBINED_RESPONSES);</span>
     }
 
     /** Adds a separate search over nested coordinates, transformed factors and inverse response links. */
     public EquationSearchOptions withExpandedCoordinateLaws() {
-<span class="nc" id="L221">        return withStructure(Structure.EXPANDED_COORDINATE_LAWS);</span>
+<span class="nc" id="L250">        return withStructure(Structure.EXPANDED_COORDINATE_LAWS);</span>
     }
 
     /** Adds sparse sums and quotients by projecting out a common elementary basis on the fitting fold. */
     public EquationSearchOptions withProjectedCoordinateLaws() {
-<span class="nc" id="L226">        return withStructure(Structure.PROJECTED_COORDINATE_LAWS);</span>
+<span class="nc" id="L255">        return withStructure(Structure.PROJECTED_COORDINATE_LAWS);</span>
     }
 
     /** Tests nearby short decimal literals and preserves the original fitted candidate. */
     public EquationSearchOptions withShortDecimalCoefficients() {
-<span class="nc" id="L231">        return withStructure(Structure.SHORT_DECIMAL_COEFFICIENTS);</span>
+<span class="nc" id="L260">        return withStructure(Structure.SHORT_DECIMAL_COEFFICIENTS);</span>
     }
 
     /** Tests nearby short rational coefficients after all generators, retaining every original model. */
     public EquationSearchOptions withSymbolicCoefficientRecovery() {
-<span class="fc" id="L236">        return withStructure(Structure.SYMBOLIC_COEFFICIENT_RECOVERY);</span>
+<span class="fc" id="L265">        return withStructure(Structure.SYMBOLIC_COEFFICIENT_RECOVERY);</span>
     }
 
     /** Learns an output origin around a nonlinear response to an affine combination of all inputs. */
     public EquationSearchOptions withTranslatedResponses() {
-<span class="nc" id="L241">        return withStructure(Structure.TRANSLATED_RESPONSES);</span>
+<span class="nc" id="L270">        return withStructure(Structure.TRANSLATED_RESPONSES);</span>
     }
 
     /** Matches two nested coordinate expressions by their residual directions. */
     public EquationSearchOptions withNestedCoordinateLaws() {
-<span class="fc" id="L246">        return withStructure(Structure.NESTED_COORDINATE_LAWS);</span>
+<span class="fc" id="L275">        return withStructure(Structure.NESTED_COORDINATE_LAWS);</span>
     }
 
     /** Estimates coefficients inside composite arguments using only the fitting fold. */
     public EquationSearchOptions withInnerCoordinateCoefficients() {
-<span class="fc" id="L251">        return withStructure(Structure.INNER_COORDINATE_COEFFICIENTS);</span>
+<span class="fc" id="L280">        return withStructure(Structure.INNER_COORDINATE_COEFFICIENTS);</span>
     }
 
     /** Searches for formulas that reuse a common subexpression across several terms. */
     public EquationSearchOptions withSharedSubexpressions() {
-<span class="fc" id="L256">        return withStructure(Structure.SHARED_SUBEXPRESSIONS);</span>
+<span class="fc" id="L285">        return withStructure(Structure.SHARED_SUBEXPRESSIONS);</span>
     }
 
     /**
@@ -262,7 +291,7 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
      * Both validation folds keep their original, unweighted scoring.
      */
     public EquationSearchOptions withRobustFitting() {
-<span class="fc" id="L265">        return withStructure(Structure.ROBUST_FITTING);</span>
+<span class="fc" id="L294">        return withStructure(Structure.ROBUST_FITTING);</span>
     }
 
     /**
@@ -270,64 +299,64 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
      * an ungrouped single time axis. The original fits remain available for validation.
      */
     public EquationSearchOptions withTransientFitting() {
-<span class="nc" id="L273">        return withStructure(Structure.TRANSIENT_FITTING);</span>
+<span class="nc" id="L302">        return withStructure(Structure.TRANSIENT_FITTING);</span>
     }
 
     /** Interpolates bounded univariate polynomials from exact observations and checks both existing holdouts. */
     public EquationSearchOptions withExactObservedPolynomials() {
-<span class="nc" id="L278">        return withStructure(Structure.EXACT_OBSERVED_POLYNOMIALS);</span>
+<span class="nc" id="L307">        return withStructure(Structure.EXACT_OBSERVED_POLYNOMIALS);</span>
     }
 
     /** Tests affine and bivariate quadratic laws using bounded exact reconstruction and both validation folds. */
     public EquationSearchOptions withExactMultivariatePolynomials() {
-<span class="nc" id="L283">        return withStructure(Structure.EXACT_MULTIVARIATE_POLYNOMIALS);</span>
+<span class="nc" id="L312">        return withStructure(Structure.EXACT_MULTIVARIATE_POLYNOMIALS);</span>
     }
 
     /** Also selects a prediction that survives a bounded stress test outside the observed input box. */
     public EquationSearchOptions withExtrapolationSelection() {
-<span class="nc" id="L288">        return withStructure(Structure.EXTRAPOLATION_SELECTION);</span>
+<span class="nc" id="L317">        return withStructure(Structure.EXTRAPOLATION_SELECTION);</span>
     }
 
     /** Jointly fits a varying background and quadrature amplitudes on arithmetic phase coordinates. */
     public EquationSearchOptions withModulatedHarmonics() {
-<span class="fc" id="L293">        return withStructure(Structure.MODULATED_HARMONICS);</span>
+<span class="fc" id="L322">        return withStructure(Structure.MODULATED_HARMONICS);</span>
     }
 
     /** Fits up to two correction terms to residuals of competing fit-fold predictions. */
     public EquationSearchOptions withResidualRefinement() {
-<span class="fc" id="L298">        return withStructure(Structure.RESIDUAL_REFINEMENT);</span>
+<span class="fc" id="L327">        return withStructure(Structure.RESIDUAL_REFINEMENT);</span>
     }
 
     private EquationSearchOptions withStructure(Structure structure) {
-<span class="fc" id="L302">        var enabled = EnumSet.of(structure);</span>
-<span class="fc" id="L303">        enabled.addAll(structures);</span>
-<span class="fc" id="L304">        return new EquationSearchOptions(outputPowers, separableConstraints, prior, forwardSearch, outerFunctions,</span>
-                signalDiagnostics, dynamicSignalDiagnostics, enabled, transferSources, targetRoundingRadius, archiveQuery, adaptiveSearch);
+<span class="fc" id="L331">        var enabled = EnumSet.of(structure);</span>
+<span class="fc" id="L332">        enabled.addAll(structures);</span>
+<span class="fc" id="L333">        return new EquationSearchOptions(outputPowers, separableConstraints, prior, forwardSearch, outerFunctions,</span>
+                signalDiagnostics, dynamicSignalDiagnostics, enabled, transferSources, targetRoundingRadius, archiveQuery, adaptiveSearch, recursiveSearch);
     }
 
     /** Includes signed square roots and squares of fitted additive functions. */
     public EquationSearchOptions withOutputPowers() {
-<span class="fc" id="L310">        return new EquationSearchOptions(true, separableConstraints, prior, forwardSearch, outerFunctions, signalDiagnostics, dynamicSignalDiagnostics, structures, transferSources, targetRoundingRadius, archiveQuery, adaptiveSearch);</span>
+<span class="fc" id="L339">        return new EquationSearchOptions(true, separableConstraints, prior, forwardSearch, outerFunctions, signalDiagnostics, dynamicSignalDiagnostics, structures, transferSources, targetRoundingRadius, archiveQuery, adaptiveSearch, recursiveSearch);</span>
     }
 
     /** Fits an exponent, logarithm or reciprocal around a sum discovered on the fit rows. */
     public EquationSearchOptions withOuterFunctions() {
-<span class="fc" id="L315">        return new EquationSearchOptions(outputPowers, separableConstraints, prior, forwardSearch, true, signalDiagnostics, dynamicSignalDiagnostics, structures, transferSources, targetRoundingRadius, archiveQuery, adaptiveSearch);</span>
+<span class="fc" id="L344">        return new EquationSearchOptions(outputPowers, separableConstraints, prior, forwardSearch, true, signalDiagnostics, dynamicSignalDiagnostics, structures, transferSources, targetRoundingRadius, archiveQuery, adaptiveSearch, recursiveSearch);</span>
     }
 
     /** Adds finite-range growth and spectral hypotheses with interpretable coordinate and parameter estimates. */
     public EquationSearchOptions withSignalDiagnostics() {
-<span class="fc" id="L320">        return new EquationSearchOptions(outputPowers, separableConstraints, prior, forwardSearch, outerFunctions, true, dynamicSignalDiagnostics, structures, transferSources, targetRoundingRadius, archiveQuery, adaptiveSearch);</span>
+<span class="fc" id="L349">        return new EquationSearchOptions(outputPowers, separableConstraints, prior, forwardSearch, outerFunctions, true, dynamicSignalDiagnostics, structures, transferSources, targetRoundingRadius, archiveQuery, adaptiveSearch, recursiveSearch);</span>
     }
 
     /** Also tests exponential damping and linear frequency drift of an oscillation on the observed coordinate. */
     public EquationSearchOptions withDynamicSignalDiagnostics() {
-<span class="fc" id="L325">        return new EquationSearchOptions(outputPowers, separableConstraints, prior, forwardSearch, outerFunctions, true, true, structures, transferSources, targetRoundingRadius, archiveQuery, adaptiveSearch);</span>
+<span class="fc" id="L354">        return new EquationSearchOptions(outputPowers, separableConstraints, prior, forwardSearch, outerFunctions, true, true, structures, transferSources, targetRoundingRadius, archiveQuery, adaptiveSearch, recursiveSearch);</span>
     }
 
     /** Tests nested hypotheses with an absent intercept or signed unit slopes inside separable formulas. */
     public EquationSearchOptions withSeparableConstraints() {
-<span class="fc" id="L330">        return new EquationSearchOptions(outputPowers, true, prior, forwardSearch, outerFunctions, signalDiagnostics, dynamicSignalDiagnostics, structures, transferSources, targetRoundingRadius, archiveQuery, adaptiveSearch);</span>
+<span class="fc" id="L359">        return new EquationSearchOptions(outputPowers, true, prior, forwardSearch, outerFunctions, signalDiagnostics, dynamicSignalDiagnostics, structures, transferSources, targetRoundingRadius, archiveQuery, adaptiveSearch, recursiveSearch);</span>
     }
 
     /**
@@ -336,38 +365,38 @@ public record EquationSearchOptions(boolean outputPowers, boolean separableConst
      * only the target dataset. An empty source ranking adds no candidate.
      */
     public EquationSearchOptions withPrior(EquationSearchResult source) {
-<span class="nc" id="L339">        return new EquationSearchOptions(outputPowers, separableConstraints, Optional.of(source), forwardSearch, outerFunctions, signalDiagnostics, dynamicSignalDiagnostics, structures, transferSources, targetRoundingRadius, archiveQuery, adaptiveSearch);</span>
+<span class="nc" id="L368">        return new EquationSearchOptions(outputPowers, separableConstraints, Optional.of(source), forwardSearch, outerFunctions, signalDiagnostics, dynamicSignalDiagnostics, structures, transferSources, targetRoundingRadius, archiveQuery, adaptiveSearch, recursiveSearch);</span>
     }
 
     /** Fit-fold NMSE is residual sum of squares divided by the centered sum of squares of the target. */
     public record ForwardSearch(int maxTerms, double targetNmse, int beamWidth) {
         public ForwardSearch(int maxTerms, double targetNmse) {
-<span class="nc" id="L345">            this(maxTerms, targetNmse, 1);</span>
-<span class="nc" id="L346">        }</span>
+<span class="nc" id="L374">            this(maxTerms, targetNmse, 1);</span>
+<span class="nc" id="L375">        }</span>
 
-<span class="fc" id="L348">        public ForwardSearch {</span>
-<span class="fc bfc" id="L349" title="All 4 branches covered.">            if (beamWidth &lt; 1 || beamWidth &gt; 4) throw new IllegalArgumentException(&quot;beamWidth must be 1 to 4&quot;);</span>
-<span class="pc bpc" id="L350" title="2 of 4 branches missed.">            if (maxTerms &lt; 0 || maxTerms &gt; 10) throw new IllegalArgumentException(&quot;maxTerms must be 0 to 10&quot;);</span>
-<span class="pc bpc" id="L351" title="2 of 4 branches missed.">            if (!Double.isFinite(targetNmse) || targetNmse &lt; 0) {</span>
-<span class="nc" id="L352">                throw new IllegalArgumentException(&quot;targetNmse must be finite and nonnegative&quot;);</span>
+<span class="fc" id="L377">        public ForwardSearch {</span>
+<span class="fc bfc" id="L378" title="All 4 branches covered.">            if (beamWidth &lt; 1 || beamWidth &gt; 4) throw new IllegalArgumentException(&quot;beamWidth must be 1 to 4&quot;);</span>
+<span class="pc bpc" id="L379" title="2 of 4 branches missed.">            if (maxTerms &lt; 0 || maxTerms &gt; 10) throw new IllegalArgumentException(&quot;maxTerms must be 0 to 10&quot;);</span>
+<span class="pc bpc" id="L380" title="2 of 4 branches missed.">            if (!Double.isFinite(targetNmse) || targetNmse &lt; 0) {</span>
+<span class="nc" id="L381">                throw new IllegalArgumentException(&quot;targetNmse must be finite and nonnegative&quot;);</span>
             }
-<span class="fc" id="L354">        }</span>
+<span class="fc" id="L383">        }</span>
     }
 
     /** Starts at the mean and adds at most ten terms, aiming for a fitting NMSE of 1e-12. */
     public EquationSearchOptions withForwardSearch() {
-<span class="fc" id="L359">        return withForwardSearch(10, 1e-12);</span>
+<span class="fc" id="L388">        return withForwardSearch(10, 1e-12);</span>
     }
 
     /** Competes successive stages with the existing candidates; zero terms budgets just the intercept. */
     public EquationSearchOptions withForwardSearch(int maxTerms, double targetNmse) {
-<span class="fc" id="L364">        return withForwardSearch(maxTerms, targetNmse, 1);</span>
+<span class="fc" id="L393">        return withForwardSearch(maxTerms, targetNmse, 1);</span>
     }
 
     /** Widths two to four additionally retain competing term sets at each depth using fit rows only. */
     public EquationSearchOptions withForwardSearch(int maxTerms, double targetNmse, int beamWidth) {
-<span class="fc" id="L369">        return new EquationSearchOptions(outputPowers, separableConstraints, prior,</span>
-<span class="fc" id="L370">                Optional.of(new ForwardSearch(maxTerms, targetNmse, beamWidth)), outerFunctions, signalDiagnostics, dynamicSignalDiagnostics, structures, transferSources, targetRoundingRadius, archiveQuery, adaptiveSearch);</span>
+<span class="fc" id="L398">        return new EquationSearchOptions(outputPowers, separableConstraints, prior,</span>
+<span class="fc" id="L399">                Optional.of(new ForwardSearch(maxTerms, targetNmse, beamWidth)), outerFunctions, signalDiagnostics, dynamicSignalDiagnostics, structures, transferSources, targetRoundingRadius, archiveQuery, adaptiveSearch, recursiveSearch);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

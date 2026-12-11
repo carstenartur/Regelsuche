@@ -16,85 +16,99 @@ public final class ExtractionProofBuilder {
 <span class="fc" id="L16">        this(rules, limits, false);</span>
 <span class="fc" id="L17">    }</span>
 
-<span class="fc" id="L19">    ExtractionProofBuilder(Collection&lt;? extends RewriteRule&gt; rules, ProofLimits limits, boolean literalVariables) {</span>
-<span class="fc" id="L20">        syntax = new ProofSupport(limits, literalVariables);</span>
+    /** Admits each declared syntax operation before it runs, sharing a caller-owned work allowance. */
+    public ExtractionProofBuilder(Collection&lt;? extends RewriteRule&gt; rules, ProofLimits limits,
+            java.util.function.LongConsumer beforeWork) {
+<span class="fc" id="L22">        this(rules, limits, false, Objects.requireNonNull(beforeWork));</span>
+<span class="fc" id="L23">    }</span>
+
+    ExtractionProofBuilder(Collection&lt;? extends RewriteRule&gt; rules, ProofLimits limits, boolean literalVariables) {
+<span class="fc" id="L26">        this(rules, limits, literalVariables, null);</span>
+<span class="fc" id="L27">    }</span>
+
+    ExtractionProofBuilder(Collection&lt;? extends RewriteRule&gt; rules, ProofLimits limits, boolean literalVariables,
+<span class="fc" id="L30">            java.util.function.LongConsumer beforeWork) {</span>
+<span class="fc" id="L31">        syntax = new ProofSupport(limits, literalVariables, beforeWork);</span>
         try {
-<span class="fc" id="L22">            syntax.registry(ProofSupport.nonNull(rules));</span>
-<span class="fc" id="L23">        } catch (LimitExceeded exhausted) {</span>
-<span class="fc" id="L24">            throw new LimitExceeded(exhausted.getMessage(), syntax.work, exhausted);</span>
-<span class="fc" id="L25">        } catch (UnsupportedRule unsupported) {</span>
-<span class="fc" id="L26">            throw new UnsupportedRule(unsupported.getMessage(), syntax.work, unsupported);</span>
-<span class="fc" id="L27">        } catch (IllegalArgumentException invalid) {</span>
-<span class="fc" id="L28">            throw new InvalidInput(invalid.getMessage(), syntax.work, invalid);</span>
-<span class="fc" id="L29">        }</span>
-<span class="fc" id="L30">    }</span>
+<span class="fc" id="L33">            syntax.registry(ProofSupport.nonNull(rules));</span>
+<span class="fc" id="L34">        } catch (LimitExceeded exhausted) {</span>
+<span class="fc" id="L35">            throw new LimitExceeded(exhausted.getMessage(), syntax.work, exhausted);</span>
+<span class="fc" id="L36">        } catch (UnsupportedRule unsupported) {</span>
+<span class="fc" id="L37">            throw new UnsupportedRule(unsupported.getMessage(), syntax.work, unsupported);</span>
+<span class="fc" id="L38">        } catch (IllegalArgumentException invalid) {</span>
+<span class="fc" id="L39">            throw new InvalidInput(invalid.getMessage(), syntax.work, invalid);</span>
+<span class="fc" id="L40">        }</span>
+<span class="fc" id="L41">    }</span>
 
     public static final class LimitExceeded extends RuntimeException {
+        private static final long serialVersionUID = 1L;
         private final long workUsed;
 
         public LimitExceeded() {
-<span class="nc" id="L36">            this(&quot;proof limit exceeded&quot;);</span>
-<span class="nc" id="L37">        }</span>
+<span class="nc" id="L48">            this(&quot;proof limit exceeded&quot;);</span>
+<span class="nc" id="L49">        }</span>
 
         public LimitExceeded(String detail) {
-<span class="fc" id="L40">            this(detail, 0, null);</span>
-<span class="fc" id="L41">        }</span>
+<span class="fc" id="L52">            this(detail, 0, null);</span>
+<span class="fc" id="L53">        }</span>
 
         private LimitExceeded(String detail, long workUsed, Throwable cause) {
-<span class="fc" id="L44">            super(detail, cause);</span>
-<span class="fc" id="L45">            this.workUsed = workUsed;</span>
-<span class="fc" id="L46">        }</span>
+<span class="fc" id="L56">            super(detail, cause);</span>
+<span class="fc" id="L57">            this.workUsed = workUsed;</span>
+<span class="fc" id="L58">        }</span>
 
         /**
          * Consumed registry work when construction failed; otherwise use the live builder counter.
          */
         public long workUsed() {
-<span class="fc" id="L52">            return workUsed;</span>
+<span class="fc" id="L64">            return workUsed;</span>
         }
     }
 
     public static final class UnsupportedRule extends IllegalArgumentException {
+        private static final long serialVersionUID = 1L;
         private final long workUsed;
 
         public UnsupportedRule(String detail) {
-<span class="fc" id="L60">            this(detail, 0, null);</span>
-<span class="fc" id="L61">        }</span>
+<span class="fc" id="L73">            this(detail, 0, null);</span>
+<span class="fc" id="L74">        }</span>
 
         private UnsupportedRule(String detail, long workUsed, Throwable cause) {
-<span class="fc" id="L64">            super(detail, cause);</span>
-<span class="fc" id="L65">            this.workUsed = workUsed;</span>
-<span class="fc" id="L66">        }</span>
+<span class="fc" id="L77">            super(detail, cause);</span>
+<span class="fc" id="L78">            this.workUsed = workUsed;</span>
+<span class="fc" id="L79">        }</span>
 
         /** Consumed registry work when construction failed. */
         public long workUsed() {
-<span class="fc" id="L70">            return workUsed;</span>
+<span class="fc" id="L83">            return workUsed;</span>
         }
     }
 
     /** Malformed registry input, retaining work even though no builder was returned. */
     public static final class InvalidInput extends IllegalArgumentException {
+        private static final long serialVersionUID = 1L;
         private final long workUsed;
 
         private InvalidInput(String detail, long workUsed, Throwable cause) {
-<span class="fc" id="L79">            super(detail, cause);</span>
-<span class="fc" id="L80">            this.workUsed = workUsed;</span>
-<span class="fc" id="L81">        }</span>
+<span class="fc" id="L93">            super(detail, cause);</span>
+<span class="fc" id="L94">            this.workUsed = workUsed;</span>
+<span class="fc" id="L95">        }</span>
 
         public long workUsed() {
-<span class="fc" id="L84">            return workUsed;</span>
+<span class="fc" id="L98">            return workUsed;</span>
         }
     }
 
     public record GroundInstance(int rule, Map&lt;String, Integer&gt; bindings, int before, int after) {
-<span class="fc" id="L89">        public GroundInstance {</span>
-<span class="fc" id="L90">            bindings = Map.copyOf(bindings);</span>
-<span class="fc" id="L91">        }</span>
+<span class="fc" id="L103">        public GroundInstance {</span>
+<span class="fc" id="L104">            bindings = Map.copyOf(bindings);</span>
+<span class="fc" id="L105">        }</span>
     }
 
-<span class="fc" id="L94">    public enum BuildStatus {</span>
-<span class="fc" id="L95">        BUILT,</span>
-<span class="fc" id="L96">        LIMIT_EXCEEDED,</span>
-<span class="fc" id="L97">        NO_DERIVATION</span>
+<span class="fc" id="L108">    public enum BuildStatus {</span>
+<span class="fc" id="L109">        BUILT,</span>
+<span class="fc" id="L110">        LIMIT_EXCEEDED,</span>
+<span class="fc" id="L111">        NO_DERIVATION</span>
     }
 
     public record BuildResult(
@@ -102,263 +116,263 @@ public final class ExtractionProofBuilder {
             Optional&lt;ExtractionCertificate&gt; certificate,
             String detail,
             long workUsed) {
-<span class="fc" id="L105">        public BuildResult {</span>
-<span class="fc" id="L106">            Objects.requireNonNull(status);</span>
-<span class="fc" id="L107">            Objects.requireNonNull(certificate);</span>
-<span class="fc" id="L108">            Objects.requireNonNull(detail);</span>
-<span class="pc bpc" id="L109" title="2 of 6 branches missed.">            if ((status == BuildStatus.BUILT) != certificate.isPresent() || workUsed &lt; 0)</span>
-<span class="nc" id="L110">                throw new IllegalArgumentException(&quot;inconsistent build result&quot;);</span>
-<span class="fc" id="L111">        }</span>
+<span class="fc" id="L119">        public BuildResult {</span>
+<span class="fc" id="L120">            Objects.requireNonNull(status);</span>
+<span class="fc" id="L121">            Objects.requireNonNull(certificate);</span>
+<span class="fc" id="L122">            Objects.requireNonNull(detail);</span>
+<span class="pc bpc" id="L123" title="2 of 6 branches missed.">            if ((status == BuildStatus.BUILT) != certificate.isPresent() || workUsed &lt; 0)</span>
+<span class="nc" id="L124">                throw new IllegalArgumentException(&quot;inconsistent build result&quot;);</span>
+<span class="fc" id="L125">        }</span>
     }
 
     public long workUsed() {
-<span class="fc" id="L115">        return syntax.work;</span>
+<span class="fc" id="L129">        return syntax.work;</span>
     }
 
     /** Shares this producer's work envelope with its bounded integration adapter. */
     public void chargeWork(long units) {
-<span class="fc" id="L120">        syntax.work(units);</span>
-<span class="fc" id="L121">    }</span>
+<span class="fc" id="L134">        syntax.work(units);</span>
+<span class="fc" id="L135">    }</span>
 
     public int addTerm(Term term) {
-<span class="fc" id="L124">        return syntax.intern(term);</span>
+<span class="fc" id="L138">        return syntax.intern(term);</span>
     }
 
     public int addExpression(Expr expression) {
-<span class="fc" id="L128">        return syntax.expression(expression);</span>
+<span class="fc" id="L142">        return syntax.expression(expression);</span>
     }
 
     public Term term(int term) {
-<span class="fc" id="L132">        syntax.work(1);</span>
-<span class="fc" id="L133">        return syntax.terms.get(syntax.requireTerm(term));</span>
+<span class="fc" id="L146">        syntax.work(1);</span>
+<span class="fc" id="L147">        return syntax.terms.get(syntax.requireTerm(term));</span>
     }
 
     public Expr materialize(int term) {
-<span class="fc" id="L137">        syntax.requireTerm(term);</span>
-<span class="fc" id="L138">        syntax.work(syntax.expanded.get(term));</span>
-<span class="fc" id="L139">        var values = new HashMap&lt;Integer, Expr&gt;();</span>
-<span class="fc" id="L140">        var stack = new ArrayDeque&lt;Integer&gt;();</span>
-<span class="fc" id="L141">        stack.push(term);</span>
-<span class="fc bfc" id="L142" title="All 2 branches covered.">        while (!stack.isEmpty()) {</span>
-<span class="fc" id="L143">            syntax.work(1);</span>
-<span class="fc" id="L144">            int id = stack.peek();</span>
-<span class="fc bfc" id="L145" title="All 2 branches covered.">            if (values.containsKey(id)) {</span>
-<span class="fc" id="L146">                stack.pop();</span>
-<span class="fc" id="L147">                continue;</span>
+<span class="fc" id="L151">        syntax.requireTerm(term);</span>
+<span class="fc" id="L152">        syntax.work(syntax.expanded.get(term));</span>
+<span class="fc" id="L153">        var values = new HashMap&lt;Integer, Expr&gt;();</span>
+<span class="fc" id="L154">        var stack = new ArrayDeque&lt;Integer&gt;();</span>
+<span class="fc" id="L155">        stack.push(term);</span>
+<span class="fc bfc" id="L156" title="All 2 branches covered.">        while (!stack.isEmpty()) {</span>
+<span class="fc" id="L157">            syntax.work(1);</span>
+<span class="fc" id="L158">            int id = stack.peek();</span>
+<span class="fc bfc" id="L159" title="All 2 branches covered.">            if (values.containsKey(id)) {</span>
+<span class="fc" id="L160">                stack.pop();</span>
+<span class="fc" id="L161">                continue;</span>
             }
-<span class="fc" id="L149">            var t = syntax.terms.get(id);</span>
-<span class="fc" id="L150">            boolean ready = true;</span>
-<span class="fc bfc" id="L151" title="All 2 branches covered.">            for (int c : t.children()) {</span>
-<span class="fc" id="L152">                syntax.work(1);</span>
-<span class="fc bfc" id="L153" title="All 2 branches covered.">                if (!values.containsKey(c)) {</span>
-<span class="fc" id="L154">                    stack.push(c);</span>
-<span class="fc" id="L155">                    ready = false;</span>
+<span class="fc" id="L163">            var t = syntax.terms.get(id);</span>
+<span class="fc" id="L164">            boolean ready = true;</span>
+<span class="fc bfc" id="L165" title="All 2 branches covered.">            for (int c : t.children()) {</span>
+<span class="fc" id="L166">                syntax.work(1);</span>
+<span class="fc bfc" id="L167" title="All 2 branches covered.">                if (!values.containsKey(c)) {</span>
+<span class="fc" id="L168">                    stack.push(c);</span>
+<span class="fc" id="L169">                    ready = false;</span>
                 }
-<span class="fc" id="L157">            }</span>
-<span class="fc bfc" id="L158" title="All 2 branches covered.">            if (!ready) continue;</span>
-<span class="fc" id="L159">            var children = new ArrayList&lt;Expr&gt;();</span>
-<span class="fc bfc" id="L160" title="All 2 branches covered.">            for (int c : t.children()) {</span>
-<span class="fc" id="L161">                syntax.work(1);</span>
-<span class="fc" id="L162">                children.add(values.get(c));</span>
-<span class="fc" id="L163">            }</span>
-<span class="fc" id="L164">            syntax.work(t.payload().length());</span>
-<span class="fc" id="L165">            Expr e =</span>
-<span class="fc bfc" id="L166" title="All 4 branches covered.">                    switch (t.kind()) {</span>
-<span class="fc" id="L167">                        case NUMBER -&gt; new NumberExpr(syntax.number(t.payload()));</span>
-<span class="fc" id="L168">                        case VARIABLE -&gt; new VariableExpr(t.payload());</span>
+<span class="fc" id="L171">            }</span>
+<span class="fc bfc" id="L172" title="All 2 branches covered.">            if (!ready) continue;</span>
+<span class="fc" id="L173">            var children = new ArrayList&lt;Expr&gt;();</span>
+<span class="fc bfc" id="L174" title="All 2 branches covered.">            for (int c : t.children()) {</span>
+<span class="fc" id="L175">                syntax.work(1);</span>
+<span class="fc" id="L176">                children.add(values.get(c));</span>
+<span class="fc" id="L177">            }</span>
+<span class="fc" id="L178">            syntax.work(t.payload().length());</span>
+<span class="fc" id="L179">            Expr e =</span>
+<span class="fc bfc" id="L180" title="All 4 branches covered.">                    switch (t.kind()) {</span>
+<span class="fc" id="L181">                        case NUMBER -&gt; new NumberExpr(syntax.number(t.payload()));</span>
+<span class="fc" id="L182">                        case VARIABLE -&gt; new VariableExpr(t.payload());</span>
                         case BINARY -&gt;
-<span class="fc" id="L170">                                new BinaryExpr(</span>
-<span class="fc" id="L171">                                        children.get(0),</span>
-<span class="fc" id="L172">                                        BinaryOperator.valueOf(t.payload()),</span>
-<span class="fc" id="L173">                                        children.get(1));</span>
-<span class="fc" id="L174">                        case FUNCTION -&gt; new FunctionExpr(t.payload(), children);</span>
+<span class="fc" id="L184">                                new BinaryExpr(</span>
+<span class="fc" id="L185">                                        children.get(0),</span>
+<span class="fc" id="L186">                                        BinaryOperator.valueOf(t.payload()),</span>
+<span class="fc" id="L187">                                        children.get(1));</span>
+<span class="fc" id="L188">                        case FUNCTION -&gt; new FunctionExpr(t.payload(), children);</span>
                     };
-<span class="fc" id="L176">            values.put(id, e);</span>
-<span class="fc" id="L177">            stack.pop();</span>
-<span class="fc" id="L178">        }</span>
-<span class="fc" id="L179">        return values.get(term);</span>
+<span class="fc" id="L190">            values.put(id, e);</span>
+<span class="fc" id="L191">            stack.pop();</span>
+<span class="fc" id="L192">        }</span>
+<span class="fc" id="L193">        return values.get(term);</span>
     }
 
     public GroundInstance prepareInstance(String ruleId, Map&lt;String, Integer&gt; bindings) {
-<span class="fc" id="L183">        syntax.work(1);</span>
-<span class="fc" id="L184">        ProofSupport.nonNull(ruleId);</span>
-<span class="fc" id="L185">        syntax.work(ruleId.length());</span>
-<span class="fc" id="L186">        Integer index = syntax.ruleIds.get(ruleId);</span>
-<span class="pc bpc" id="L187" title="1 of 2 branches missed.">        if (index == null) throw new IllegalArgumentException(&quot;unknown rule&quot;);</span>
-<span class="fc" id="L188">        var r = syntax.rules.get(index);</span>
-<span class="fc" id="L189">        syntax.bindings(r, bindings);</span>
-<span class="fc" id="L190">        syntax.refs(bindings.size());</span>
-<span class="fc bfc" id="L191" title="All 2 branches covered.">        for (String name : bindings.keySet()) syntax.chars(name);</span>
-<span class="fc" id="L192">        return new GroundInstance(</span>
-<span class="fc" id="L193">                index,</span>
+<span class="fc" id="L197">        syntax.work(1);</span>
+<span class="fc" id="L198">        ProofSupport.nonNull(ruleId);</span>
+<span class="fc" id="L199">        syntax.work(ruleId.length());</span>
+<span class="fc" id="L200">        Integer index = syntax.ruleIds.get(ruleId);</span>
+<span class="pc bpc" id="L201" title="1 of 2 branches missed.">        if (index == null) throw new IllegalArgumentException(&quot;unknown rule&quot;);</span>
+<span class="fc" id="L202">        var r = syntax.rules.get(index);</span>
+<span class="fc" id="L203">        syntax.bindings(r, bindings);</span>
+<span class="fc" id="L204">        syntax.refs(bindings.size());</span>
+<span class="fc bfc" id="L205" title="All 2 branches covered.">        for (String name : bindings.keySet()) syntax.chars(name);</span>
+<span class="fc" id="L206">        return new GroundInstance(</span>
+<span class="fc" id="L207">                index,</span>
                 bindings,
-<span class="fc" id="L195">                syntax.instantiate(r.source(), bindings, true),</span>
-<span class="fc" id="L196">                syntax.instantiate(r.target(), bindings, true));</span>
+<span class="fc" id="L209">                syntax.instantiate(r.source(), bindings, true),</span>
+<span class="fc" id="L210">                syntax.instantiate(r.target(), bindings, true));</span>
     }
 
     public void recordInstance(GroundInstance instance) {
-<span class="fc" id="L200">        syntax.work(1);</span>
-<span class="fc" id="L201">        ProofSupport.nonNull(instance);</span>
-<span class="pc bpc" id="L202" title="2 of 4 branches missed.">        if (instance.rule() &lt; 0 || instance.rule() &gt;= syntax.rules.size())</span>
-<span class="nc" id="L203">            throw new IllegalArgumentException(&quot;unknown rule&quot;);</span>
-<span class="fc" id="L204">        var r = syntax.rules.get(instance.rule());</span>
-<span class="fc" id="L205">        syntax.bindings(r, instance.bindings());</span>
-<span class="pc bpc" id="L206" title="1 of 2 branches missed.">        if (syntax.instantiate(r.source(), instance.bindings(), false) != instance.before()</span>
-<span class="pc bpc" id="L207" title="1 of 2 branches missed.">                || syntax.instantiate(r.target(), instance.bindings(), false) != instance.after())</span>
-<span class="nc" id="L208">            throw new IllegalArgumentException(&quot;invalid ground instance&quot;);</span>
-<span class="fc" id="L209">        syntax.size(instances.size() + 1L, syntax.limits.maxProofSteps(), &quot;instances limit&quot;);</span>
-<span class="fc" id="L210">        syntax.refs(instance.bindings().size() + 2L);</span>
+<span class="fc" id="L214">        syntax.work(1);</span>
+<span class="fc" id="L215">        ProofSupport.nonNull(instance);</span>
+<span class="pc bpc" id="L216" title="2 of 4 branches missed.">        if (instance.rule() &lt; 0 || instance.rule() &gt;= syntax.rules.size())</span>
+<span class="nc" id="L217">            throw new IllegalArgumentException(&quot;unknown rule&quot;);</span>
+<span class="fc" id="L218">        var r = syntax.rules.get(instance.rule());</span>
+<span class="fc" id="L219">        syntax.bindings(r, instance.bindings());</span>
+<span class="pc bpc" id="L220" title="1 of 2 branches missed.">        if (syntax.instantiate(r.source(), instance.bindings(), false) != instance.before()</span>
+<span class="pc bpc" id="L221" title="1 of 2 branches missed.">                || syntax.instantiate(r.target(), instance.bindings(), false) != instance.after())</span>
+<span class="nc" id="L222">            throw new IllegalArgumentException(&quot;invalid ground instance&quot;);</span>
+<span class="fc" id="L223">        syntax.size(instances.size() + 1L, syntax.limits.maxProofSteps(), &quot;instances limit&quot;);</span>
+<span class="fc" id="L224">        syntax.refs(instance.bindings().size() + 2L);</span>
         // Public instances need not have passed through prepareInstance. Charge every retained map.
-<span class="fc bfc" id="L212" title="All 2 branches covered.">        for (String name : instance.bindings().keySet()) syntax.chars(name);</span>
-<span class="fc" id="L213">        instances.add(instance);</span>
-<span class="fc" id="L214">    }</span>
+<span class="fc bfc" id="L226" title="All 2 branches covered.">        for (String name : instance.bindings().keySet()) syntax.chars(name);</span>
+<span class="fc" id="L227">        instances.add(instance);</span>
+<span class="fc" id="L228">    }</span>
 
     public BuildResult build(int inputTerm, int outputTerm) {
-<span class="fc" id="L217">        syntax.requireTerm(inputTerm);</span>
-<span class="fc" id="L218">        syntax.requireTerm(outputTerm);</span>
+<span class="fc" id="L231">        syntax.requireTerm(inputTerm);</span>
+<span class="fc" id="L232">        syntax.requireTerm(outputTerm);</span>
         try {
-<span class="fc" id="L220">            return new Closure().build(inputTerm, outputTerm);</span>
-<span class="fc" id="L221">        } catch (LimitExceeded limit) {</span>
-<span class="fc" id="L222">            return new BuildResult(</span>
-<span class="fc" id="L223">                    BuildStatus.LIMIT_EXCEEDED, Optional.empty(), limit.getMessage(), workUsed());</span>
+<span class="fc" id="L234">            return new Closure().build(inputTerm, outputTerm);</span>
+<span class="fc" id="L235">        } catch (LimitExceeded limit) {</span>
+<span class="fc" id="L236">            return new BuildResult(</span>
+<span class="fc" id="L237">                    BuildStatus.LIMIT_EXCEEDED, Optional.empty(), limit.getMessage(), workUsed());</span>
         }
     }
 
     private final class Closure {
-<span class="fc" id="L228">        final List&lt;Step&gt; steps = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L242">        final List&lt;Step&gt; steps = new ArrayList&lt;&gt;();</span>
         final int[] parent;
-<span class="fc" id="L230">        final List&lt;List&lt;Edge&gt;&gt; forest = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L244">        final List&lt;List&lt;Edge&gt;&gt; forest = new ArrayList&lt;&gt;();</span>
 
-<span class="fc" id="L232">        record Edge(int to, int proof, boolean reverse) {}</span>
+<span class="fc" id="L246">        record Edge(int to, int proof, boolean reverse) {}</span>
 
-<span class="fc" id="L234">        Closure() {</span>
-<span class="fc" id="L235">            syntax.work(syntax.terms.size());</span>
-<span class="fc" id="L236">            parent = new int[syntax.terms.size()];</span>
-<span class="fc bfc" id="L237" title="All 2 branches covered.">            for (int i = 0; i &lt; parent.length; i++) {</span>
-<span class="fc" id="L238">                parent[i] = i;</span>
-<span class="fc" id="L239">                forest.add(new ArrayList&lt;&gt;());</span>
+<span class="fc" id="L248">        Closure() {</span>
+<span class="fc" id="L249">            syntax.work(syntax.terms.size());</span>
+<span class="fc" id="L250">            parent = new int[syntax.terms.size()];</span>
+<span class="fc bfc" id="L251" title="All 2 branches covered.">            for (int i = 0; i &lt; parent.length; i++) {</span>
+<span class="fc" id="L252">                parent[i] = i;</span>
+<span class="fc" id="L253">                forest.add(new ArrayList&lt;&gt;());</span>
             }
-<span class="fc" id="L241">        }</span>
+<span class="fc" id="L255">        }</span>
 
         int root(int i) {
-<span class="fc bfc" id="L244" title="All 2 branches covered.">            while (parent[i] != i) {</span>
-<span class="fc" id="L245">                syntax.work(1);</span>
-<span class="fc" id="L246">                i = parent[i];</span>
+<span class="fc bfc" id="L258" title="All 2 branches covered.">            while (parent[i] != i) {</span>
+<span class="fc" id="L259">                syntax.work(1);</span>
+<span class="fc" id="L260">                i = parent[i];</span>
             }
-<span class="fc" id="L248">            syntax.work(1);</span>
-<span class="fc" id="L249">            return i;</span>
+<span class="fc" id="L262">            syntax.work(1);</span>
+<span class="fc" id="L263">            return i;</span>
         }
 
         int emit(Step step, int references) {
-<span class="fc" id="L253">            syntax.work(1);</span>
-<span class="fc" id="L254">            syntax.size(steps.size() + 1L, syntax.limits.maxProofSteps(), &quot;proof steps&quot;);</span>
-<span class="fc" id="L255">            syntax.refs(references);</span>
-<span class="fc" id="L256">            steps.add(step);</span>
-<span class="fc" id="L257">            return steps.size() - 1;</span>
+<span class="fc" id="L267">            syntax.work(1);</span>
+<span class="fc" id="L268">            syntax.size(steps.size() + 1L, syntax.limits.maxProofSteps(), &quot;proof steps&quot;);</span>
+<span class="fc" id="L269">            syntax.refs(references);</span>
+<span class="fc" id="L270">            steps.add(step);</span>
+<span class="fc" id="L271">            return steps.size() - 1;</span>
         }
 
         boolean connect(int a, int b, int proof) {
-<span class="fc" id="L261">            int x = root(a), y = root(b);</span>
-<span class="pc bpc" id="L262" title="1 of 2 branches missed.">            if (x == y) return false;</span>
-<span class="fc" id="L263">            syntax.refs(2);</span>
-<span class="fc" id="L264">            parent[x] = y;</span>
-<span class="fc" id="L265">            forest.get(a).add(new Edge(b, proof, false));</span>
-<span class="fc" id="L266">            forest.get(b).add(new Edge(a, proof, true));</span>
-<span class="fc" id="L267">            return true;</span>
+<span class="fc" id="L275">            int x = root(a), y = root(b);</span>
+<span class="pc bpc" id="L276" title="1 of 2 branches missed.">            if (x == y) return false;</span>
+<span class="fc" id="L277">            syntax.refs(2);</span>
+<span class="fc" id="L278">            parent[x] = y;</span>
+<span class="fc" id="L279">            forest.get(a).add(new Edge(b, proof, false));</span>
+<span class="fc" id="L280">            forest.get(b).add(new Edge(a, proof, true));</span>
+<span class="fc" id="L281">            return true;</span>
         }
 
         int explain(int a, int b) {
-<span class="fc bfc" id="L271" title="All 2 branches covered.">            if (a == b) return emit(new Reflexivity(a), 1);</span>
-<span class="fc" id="L272">            syntax.work(parent.length);</span>
-<span class="fc" id="L273">            var previous = new int[parent.length];</span>
-<span class="fc" id="L274">            Arrays.fill(previous, -1);</span>
-<span class="fc" id="L275">            var via = new Edge[parent.length];</span>
-<span class="fc" id="L276">            var queue = new ArrayDeque&lt;Integer&gt;();</span>
-<span class="fc" id="L277">            queue.add(a);</span>
-<span class="fc" id="L278">            previous[a] = a;</span>
-<span class="pc bpc" id="L279" title="1 of 4 branches missed.">            while (!queue.isEmpty() &amp;&amp; previous[b] &lt; 0) {</span>
-<span class="fc" id="L280">                syntax.work(1);</span>
-<span class="fc" id="L281">                int x = queue.remove();</span>
-<span class="fc bfc" id="L282" title="All 2 branches covered.">                for (Edge e : forest.get(x)) {</span>
-<span class="fc" id="L283">                    syntax.work(1);</span>
-<span class="fc bfc" id="L284" title="All 2 branches covered.">                    if (previous[e.to] &lt; 0) {</span>
-<span class="fc" id="L285">                        previous[e.to] = x;</span>
-<span class="fc" id="L286">                        via[e.to] = e;</span>
-<span class="fc" id="L287">                        queue.add(e.to);</span>
-                    }
-<span class="fc" id="L289">                }</span>
-<span class="fc" id="L290">            }</span>
-<span class="pc bpc" id="L291" title="1 of 2 branches missed.">            if (previous[b] &lt; 0) throw new IllegalArgumentException(&quot;missing congruence premise&quot;);</span>
-<span class="fc" id="L292">            var path = new ArrayList&lt;Edge&gt;();</span>
-<span class="fc bfc" id="L293" title="All 2 branches covered.">            for (int x = b; x != a; x = previous[x]) {</span>
+<span class="fc bfc" id="L285" title="All 2 branches covered.">            if (a == b) return emit(new Reflexivity(a), 1);</span>
+<span class="fc" id="L286">            syntax.work(parent.length);</span>
+<span class="fc" id="L287">            var previous = new int[parent.length];</span>
+<span class="fc" id="L288">            Arrays.fill(previous, -1);</span>
+<span class="fc" id="L289">            var via = new Edge[parent.length];</span>
+<span class="fc" id="L290">            var queue = new ArrayDeque&lt;Integer&gt;();</span>
+<span class="fc" id="L291">            queue.add(a);</span>
+<span class="fc" id="L292">            previous[a] = a;</span>
+<span class="pc bpc" id="L293" title="1 of 4 branches missed.">            while (!queue.isEmpty() &amp;&amp; previous[b] &lt; 0) {</span>
 <span class="fc" id="L294">                syntax.work(1);</span>
-<span class="fc" id="L295">                path.add(via[x]);</span>
+<span class="fc" id="L295">                int x = queue.remove();</span>
+<span class="fc bfc" id="L296" title="All 2 branches covered.">                for (Edge e : forest.get(x)) {</span>
+<span class="fc" id="L297">                    syntax.work(1);</span>
+<span class="fc bfc" id="L298" title="All 2 branches covered.">                    if (previous[e.to] &lt; 0) {</span>
+<span class="fc" id="L299">                        previous[e.to] = x;</span>
+<span class="fc" id="L300">                        via[e.to] = e;</span>
+<span class="fc" id="L301">                        queue.add(e.to);</span>
+                    }
+<span class="fc" id="L303">                }</span>
+<span class="fc" id="L304">            }</span>
+<span class="pc bpc" id="L305" title="1 of 2 branches missed.">            if (previous[b] &lt; 0) throw new IllegalArgumentException(&quot;missing congruence premise&quot;);</span>
+<span class="fc" id="L306">            var path = new ArrayList&lt;Edge&gt;();</span>
+<span class="fc bfc" id="L307" title="All 2 branches covered.">            for (int x = b; x != a; x = previous[x]) {</span>
+<span class="fc" id="L308">                syntax.work(1);</span>
+<span class="fc" id="L309">                path.add(via[x]);</span>
             }
-<span class="fc" id="L297">            int result = -1;</span>
-<span class="fc bfc" id="L298" title="All 2 branches covered.">            for (int i = path.size() - 1; i &gt;= 0; i--) {</span>
-<span class="fc" id="L299">                syntax.work(1);</span>
-<span class="fc" id="L300">                var e = path.get(i);</span>
-<span class="fc bfc" id="L301" title="All 2 branches covered.">                int step = e.reverse ? emit(new Symmetry(e.proof), 1) : e.proof;</span>
-<span class="fc bfc" id="L302" title="All 2 branches covered.">                result = result &lt; 0 ? step : emit(new Transitivity(result, step), 2);</span>
+<span class="fc" id="L311">            int result = -1;</span>
+<span class="fc bfc" id="L312" title="All 2 branches covered.">            for (int i = path.size() - 1; i &gt;= 0; i--) {</span>
+<span class="fc" id="L313">                syntax.work(1);</span>
+<span class="fc" id="L314">                var e = path.get(i);</span>
+<span class="fc bfc" id="L315" title="All 2 branches covered.">                int step = e.reverse ? emit(new Symmetry(e.proof), 1) : e.proof;</span>
+<span class="fc bfc" id="L316" title="All 2 branches covered.">                result = result &lt; 0 ? step : emit(new Transitivity(result, step), 2);</span>
             }
-<span class="fc" id="L304">            return result;</span>
+<span class="fc" id="L318">            return result;</span>
         }
 
         private boolean mergeCongruentTerms() {
-<span class="fc" id="L308">            boolean changed = false;</span>
-<span class="fc" id="L309">            var signatures = new HashMap&lt;Term, Integer&gt;();</span>
-<span class="fc bfc" id="L310" title="All 2 branches covered.">            for (int id = 0; id &lt; syntax.terms.size(); id++) {</span>
-<span class="fc" id="L311">                syntax.work(1);</span>
-<span class="fc" id="L312">                var term = syntax.terms.get(id);</span>
-<span class="fc" id="L313">                var children = new ArrayList&lt;Integer&gt;();</span>
-<span class="fc bfc" id="L314" title="All 2 branches covered.">                for (int c : term.children()) {</span>
-<span class="fc" id="L315">                    syntax.work(1);</span>
-<span class="fc" id="L316">                    children.add(root(c));</span>
-<span class="fc" id="L317">                }</span>
-<span class="fc" id="L318">                syntax.refs(children.size());</span>
-<span class="fc" id="L319">                syntax.work(term.payload().length() + children.size());</span>
-<span class="fc" id="L320">                var signature = new Term(term.kind(), term.payload(), children);</span>
-<span class="fc" id="L321">                Integer other = signatures.putIfAbsent(signature, id);</span>
-<span class="fc bfc" id="L322" title="All 4 branches covered.">                if (other != null &amp;&amp; root(id) != root(other)) {</span>
-<span class="fc" id="L323">                    var proofs = new ArrayList&lt;Integer&gt;();</span>
-<span class="fc" id="L324">                    var rhs = syntax.terms.get(other);</span>
-<span class="fc bfc" id="L325" title="All 2 branches covered.">                    for (int k = 0; k &lt; term.children().size(); k++) {</span>
-<span class="fc" id="L326">                        syntax.work(1);</span>
-<span class="fc" id="L327">                        proofs.add(explain(term.children().get(k), rhs.children().get(k)));</span>
+<span class="fc" id="L322">            boolean changed = false;</span>
+<span class="fc" id="L323">            var signatures = new HashMap&lt;Term, Integer&gt;();</span>
+<span class="fc bfc" id="L324" title="All 2 branches covered.">            for (int id = 0; id &lt; syntax.terms.size(); id++) {</span>
+<span class="fc" id="L325">                syntax.work(1);</span>
+<span class="fc" id="L326">                var term = syntax.terms.get(id);</span>
+<span class="fc" id="L327">                var children = new ArrayList&lt;Integer&gt;();</span>
+<span class="fc bfc" id="L328" title="All 2 branches covered.">                for (int c : term.children()) {</span>
+<span class="fc" id="L329">                    syntax.work(1);</span>
+<span class="fc" id="L330">                    children.add(root(c));</span>
+<span class="fc" id="L331">                }</span>
+<span class="fc" id="L332">                syntax.refs(children.size());</span>
+<span class="fc" id="L333">                syntax.work(term.payload().length() + children.size());</span>
+<span class="fc" id="L334">                var signature = new Term(term.kind(), term.payload(), children);</span>
+<span class="fc" id="L335">                Integer other = signatures.putIfAbsent(signature, id);</span>
+<span class="fc bfc" id="L336" title="All 4 branches covered.">                if (other != null &amp;&amp; root(id) != root(other)) {</span>
+<span class="fc" id="L337">                    var proofs = new ArrayList&lt;Integer&gt;();</span>
+<span class="fc" id="L338">                    var rhs = syntax.terms.get(other);</span>
+<span class="fc bfc" id="L339" title="All 2 branches covered.">                    for (int k = 0; k &lt; term.children().size(); k++) {</span>
+<span class="fc" id="L340">                        syntax.work(1);</span>
+<span class="fc" id="L341">                        proofs.add(explain(term.children().get(k), rhs.children().get(k)));</span>
                     }
-<span class="fc" id="L329">                    int proof = emit(new Congruence(id, other, proofs), proofs.size() + 2);</span>
-<span class="fc" id="L330">                    changed |= connect(id, other, proof);</span>
+<span class="fc" id="L343">                    int proof = emit(new Congruence(id, other, proofs), proofs.size() + 2);</span>
+<span class="fc" id="L344">                    changed |= connect(id, other, proof);</span>
                 }
             }
-<span class="fc" id="L333">            return changed;</span>
+<span class="fc" id="L347">            return changed;</span>
         }
 
         BuildResult build(int input, int output) {
-<span class="fc bfc" id="L337" title="All 2 branches covered.">            for (var instance : instances) {</span>
-<span class="fc" id="L338">                syntax.work(1);</span>
-<span class="fc" id="L339">                int proof =</span>
-<span class="fc" id="L340">                        emit(</span>
+<span class="fc bfc" id="L351" title="All 2 branches covered.">            for (var instance : instances) {</span>
+<span class="fc" id="L352">                syntax.work(1);</span>
+<span class="fc" id="L353">                int proof =</span>
+<span class="fc" id="L354">                        emit(</span>
                                 new PatternInstance(
-<span class="fc" id="L342">                                        instance.rule(),</span>
-<span class="fc" id="L343">                                        instance.bindings(),</span>
-<span class="fc" id="L344">                                        instance.before(),</span>
-<span class="fc" id="L345">                                        instance.after()),</span>
-<span class="fc" id="L346">                                instance.bindings().size() + 2);</span>
-<span class="fc" id="L347">                connect(instance.before(), instance.after(), proof);</span>
-<span class="fc" id="L348">            }</span>
+<span class="fc" id="L356">                                        instance.rule(),</span>
+<span class="fc" id="L357">                                        instance.bindings(),</span>
+<span class="fc" id="L358">                                        instance.before(),</span>
+<span class="fc" id="L359">                                        instance.after()),</span>
+<span class="fc" id="L360">                                instance.bindings().size() + 2);</span>
+<span class="fc" id="L361">                connect(instance.before(), instance.after(), proof);</span>
+<span class="fc" id="L362">            }</span>
             boolean changed;
             do {
-<span class="fc" id="L351">                changed = mergeCongruentTerms();</span>
-<span class="fc bfc" id="L352" title="All 2 branches covered.">            } while (changed);</span>
-<span class="fc bfc" id="L353" title="All 2 branches covered.">            if (root(input) != root(output))</span>
-<span class="fc" id="L354">                return new BuildResult(</span>
+<span class="fc" id="L365">                changed = mergeCongruentTerms();</span>
+<span class="fc bfc" id="L366" title="All 2 branches covered.">            } while (changed);</span>
+<span class="fc bfc" id="L367" title="All 2 branches covered.">            if (root(input) != root(output))</span>
+<span class="fc" id="L368">                return new BuildResult(</span>
                         BuildStatus.NO_DERIVATION,
-<span class="fc" id="L356">                        Optional.empty(),</span>
+<span class="fc" id="L370">                        Optional.empty(),</span>
                         &quot;ground closure does not entail endpoints&quot;,
-<span class="fc" id="L358">                        workUsed());</span>
-<span class="fc" id="L359">            int conclusion = explain(input, output);</span>
-<span class="fc" id="L360">            syntax.work(syntax.terms.size() + syntax.identities.size() + steps.size());</span>
-<span class="fc" id="L361">            var certificate =</span>
+<span class="fc" id="L372">                        workUsed());</span>
+<span class="fc" id="L373">            int conclusion = explain(input, output);</span>
+<span class="fc" id="L374">            syntax.work(syntax.terms.size() + syntax.identities.size() + steps.size());</span>
+<span class="fc" id="L375">            var certificate =</span>
                     new ExtractionCertificate(
                             ExtractionCertificate.SCHEMA_VERSION,
                             syntax.terms,
@@ -367,8 +381,8 @@ public final class ExtractionProofBuilder {
                             input,
                             output,
                             conclusion);
-<span class="fc" id="L370">            return new BuildResult(</span>
-<span class="fc" id="L371">                    BuildStatus.BUILT, Optional.of(certificate), &quot;built&quot;, workUsed());</span>
+<span class="fc" id="L384">            return new BuildResult(</span>
+<span class="fc" id="L385">                    BuildStatus.BUILT, Optional.of(certificate), &quot;built&quot;, workUsed());</span>
         }
     }
 }

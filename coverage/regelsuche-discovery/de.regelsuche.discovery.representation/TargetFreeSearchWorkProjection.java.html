@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>TargetFreeSearchWorkProjection.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-discovery</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.discovery.representation</a> &gt; <span class="el_source">TargetFreeSearchWorkProjection.java</span></div><h1>TargetFreeSearchWorkProjection.java</h1><pre class="source lang-java linenums">package de.regelsuche.discovery.representation;
+
+import static de.regelsuche.discovery.representation.RepresentationDiscoveryRunContractSupport.sha256;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.MapperFeature;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.databind.json.JsonMapper;
+import de.regelsuche.work.DeclaredWorkBudget.Coverage;
+import de.regelsuche.work.DeclaredWorkBudget.Measurement;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
+import java.util.OptionalLong;
+
+/** Derived observations from a bound v1 execution; neither a new search nor a total-work qualification. */
+public final class TargetFreeSearchWorkProjection {
+    public static final String SCHEMA = &quot;regelsuche.target-free-search-work-projection/v1&quot;;
+    public static final String MODEL = &quot;regelsuche.target-free-returned-candidate-observation/v1&quot;;
+    public static final int MAX_BYTES = 16_384;
+    public static final String CLAIM_BOUNDARY = &quot;Derived from the bound native execution observation. Engine calls, returned &quot;
+        + &quot;candidates and mathematical candidate-path work have distinct units and are not added together. Missing producer &quot;
+        + &quot;measurements preclude a total-work, budget-parity, replay, completeness or performance qualification.&quot;;
+
+<span class="fc" id="L26">    private static final JsonMapper JSON = JsonMapper.builder()</span>
+<span class="fc" id="L27">        .enable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY)</span>
+<span class="fc" id="L28">        .enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS).build();</span>
+<span class="fc" id="L29">    private static final List&lt;Measurement&gt; MISSING = List.of(</span>
+<span class="fc" id="L30">        missing(&quot;sourcePreparation&quot;, &quot;Parsing and normalizing the source and initial assumptions are not measured.&quot;),</span>
+<span class="fc" id="L31">        missing(&quot;rewriteEnumeration&quot;, &quot;Rewrite attempts, including unsuccessful and truncated candidates, are not measured.&quot;),</span>
+<span class="fc" id="L32">        missing(&quot;candidateFiltering&quot;, &quot;Formatting, AST growth checks and duplicate filtering are not measured.&quot;),</span>
+<span class="fc" id="L33">        missing(&quot;stateScoring&quot;, &quot;Search-state scoring and comparison work are not measured.&quot;),</span>
+<span class="fc" id="L34">        missing(&quot;frontierManagement&quot;, &quot;Frontier scheduling, pruning and retention work are not measured.&quot;),</span>
+<span class="fc" id="L35">        missing(&quot;assumptionChecking&quot;, &quot;Rule guard checks and original premise-witness construction are not measured.&quot;),</span>
+<span class="fc" id="L36">        missing(&quot;occurrenceRecording&quot;, &quot;Occurrence and telemetry observation are not measured.&quot;),</span>
+<span class="fc" id="L37">        missing(&quot;artifactAssembly&quot;, &quot;Execution, result and workspace assembly are not measured.&quot;),</span>
+<span class="fc" id="L38">        missing(&quot;serialization&quot;, &quot;Execution and projection encoding or decoding are not measured.&quot;),</span>
+<span class="fc" id="L39">        missing(&quot;persistence&quot;, &quot;Artifact storage is not measured or inferred from the supplied bytes.&quot;),</span>
+<span class="fc" id="L40">        missing(&quot;runtimeDiagnostics&quot;, &quot;Elapsed time, allocation, VM instructions and arithmetic bit costs are not measured.&quot;));</span>
+
+    private final Content content;
+    private final String contentHash;
+    private final String canonicalJson;
+
+    private TargetFreeSearchWorkProjection(RepresentationDiscoveryRunWorkspace workspace,
+<span class="fc" id="L47">            TargetFreeSearchExecution.Artifact execution) {</span>
+<span class="fc" id="L48">        var observed = execution.content();</span>
+<span class="fc" id="L49">        content = new Content(SCHEMA, MODEL, workspace.runId(), execution.contentHash(),</span>
+<span class="fc" id="L50">            observed.input().contentHash(), observed.plan().contentHash(), observed.plan().budgetHash(),</span>
+<span class="fc" id="L51">            (long) observed.heuristic().maxVisitedExpressions() * observed.heuristic().maxCandidatesPerState(),</span>
+<span class="fc" id="L52">            observed.work(), MISSING, null, CLAIM_BOUNDARY);</span>
+<span class="fc" id="L53">        contentHash = sha256(canonical(content));</span>
+<span class="fc" id="L54">        canonicalJson = canonical(new Document(content, contentHash));</span>
+<span class="fc" id="L55">    }</span>
+
+    /** Keeps the originating run and its existing execution/workspace encodings unchanged. */
+    public static TargetFreeSearchWorkProjection fromExecution(TargetFreeSearchExecution.RunResult execution) {
+<span class="fc" id="L59">        Objects.requireNonNull(execution, &quot;execution&quot;);</span>
+<span class="fc" id="L60">        return fromExecution(execution.workspace(), execution.artifact().toCanonicalJson().getBytes(StandardCharsets.UTF_8));</span>
+    }
+
+    /** Projects validated retained observations; reading never replays or instruments the original search. */
+    public static TargetFreeSearchWorkProjection fromExecution(RepresentationDiscoveryRunWorkspace workspace,
+            byte[] executionBytes) {
+<span class="fc" id="L66">        Objects.requireNonNull(workspace, &quot;workspace&quot;);</span>
+<span class="fc" id="L67">        var execution = TargetFreeSearchExecution.fromCanonicalBytes(workspace,</span>
+<span class="fc" id="L68">            Objects.requireNonNull(executionBytes, &quot;executionBytes&quot;));</span>
+<span class="fc" id="L69">        return new TargetFreeSearchWorkProjection(workspace, execution);</span>
+    }
+
+    /** Reconstructs every field from the bound original, rejecting even consistently rehashed false projections. */
+    public static TargetFreeSearchWorkProjection fromCanonicalBytes(RepresentationDiscoveryRunWorkspace workspace,
+            byte[] executionBytes, byte[] projectionBytes) {
+<span class="fc" id="L75">        Objects.requireNonNull(projectionBytes, &quot;projectionBytes&quot;);</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">        if (projectionBytes.length &gt; MAX_BYTES) throw new IllegalArgumentException(&quot;work projection exceeds 16 KiB&quot;);</span>
+<span class="fc" id="L77">        var expected = fromExecution(workspace, executionBytes);</span>
+<span class="pc bpc" id="L78" title="1 of 2 branches missed.">        if (!Arrays.equals(projectionBytes, expected.toCanonicalBytes())</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">                &amp;&amp; !Arrays.equals(projectionBytes, (expected.canonicalJson + &quot;\n&quot;).getBytes(StandardCharsets.UTF_8))) {</span>
+<span class="fc" id="L80">            throw new IllegalArgumentException(&quot;work projection differs from its bound native execution or model&quot;);</span>
+        }
+<span class="fc" id="L82">        return expected;</span>
+    }
+
+<span class="fc" id="L85">    public Content content() { return content; }</span>
+<span class="fc" id="L86">    public String contentHash() { return contentHash; }</span>
+<span class="fc" id="L87">    public String toCanonicalJson() { return canonicalJson; }</span>
+<span class="fc" id="L88">    public byte[] toCanonicalBytes() { return canonicalJson.getBytes(StandardCharsets.UTF_8); }</span>
+
+    /** No whole-execution total can be reconstructed from the historical candidate counters. */
+<span class="fc" id="L91">    public OptionalLong totalExecutionWorkUnits() { return OptionalLong.empty(); }</span>
+
+    /**
+     * The existing Work vector retains its own units: engine invocations, returned candidate count and
+     * mathematical candidate-path work. configuredCandidateLimit is a count ceiling, not an execution allowance.
+     * Measurement is reused only for absent phase observations; no budget, receipt or mutable ledger is created.
+     */
+    public record Content(String schema, String modelRevision, String runId, String executionContentHash,
+            String inputContentHash, String planContentHash, String heuristicBudgetHash, long configuredCandidateLimit,
+            TargetFreeSearchExecution.Work measured, List&lt;Measurement&gt; unmeasuredPhases,
+            Long totalExecutionWorkUnits, String claimBoundary) {
+<span class="fc" id="L102">        public Content { unmeasuredPhases = List.copyOf(unmeasuredPhases); }</span>
+    }
+
+<span class="fc" id="L105">    private record Document(Content content, String contentHash) { }</span>
+
+    private static Measurement missing(String phase, String reason) {
+<span class="fc" id="L108">        return new Measurement(phase, Coverage.NOT_MEASURED, null, reason);</span>
+    }
+
+    private static String canonical(Object value) {
+<span class="fc" id="L112">        try { return JSON.writeValueAsString(value); }</span>
+<span class="nc" id="L113">        catch (JsonProcessingException failure) { throw new IllegalArgumentException(&quot;cannot encode work projection&quot;, failure); }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

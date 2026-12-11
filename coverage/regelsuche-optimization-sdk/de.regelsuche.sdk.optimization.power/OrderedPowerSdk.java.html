@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>OrderedPowerSdk.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-optimization-sdk</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.sdk.optimization.power</a> &gt; <span class="el_source">OrderedPowerSdk.java</span></div><h1>OrderedPowerSdk.java</h1><pre class="source lang-java linenums">package de.regelsuche.sdk.optimization.power;
+
+import de.regelsuche.math.algorithms.power.OrderedPowerTrace;
+import de.regelsuche.sdk.optimization.CancellationToken;
+import de.regelsuche.sdk.optimization.OptimizationBudget;
+import java.math.BigInteger;
+
+/** Thin access to exact binary operation traces; supplies no algebraic premise. */
+public final class OrderedPowerSdk {
+    private OrderedPowerSdk() { }
+    public static OrderedPowerTrace.Result specialize(BigInteger exponent, OptimizationBudget budget,
+            CancellationToken cancellation) {
+<span class="fc" id="L13">        return OrderedPowerTrace.specialize(exponent, SharedPowerSdk.limits(budget), cancellation::isCancelled);</span>
+    }
+    public static OrderedPowerTrace.Result verify(BigInteger expected, OrderedPowerTrace.Plan plan,
+            OptimizationBudget budget, CancellationToken cancellation) {
+<span class="fc" id="L17">        return OrderedPowerTrace.verify(expected, plan, SharedPowerSdk.limits(budget), cancellation::isCancelled);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

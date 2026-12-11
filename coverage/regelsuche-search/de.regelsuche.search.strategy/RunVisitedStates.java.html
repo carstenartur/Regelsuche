@@ -28,8 +28,8 @@ final class RunVisitedStates {
 <span class="fc" id="L28">    }</span>
 
     static RunVisitedStates withHistoricalCanonicalIdentity(SearchMemory memory) {
-<span class="nc" id="L31">        return new RunVisitedStates(memory, state -&gt; state.canonicalHash() + &quot;:&quot;</span>
-<span class="nc" id="L32">            + historicalApplicationKey(state));</span>
+<span class="fc" id="L31">        return new RunVisitedStates(memory, state -&gt; state.canonicalHash() + &quot;:&quot;</span>
+<span class="fc" id="L32">            + historicalApplicationKey(state));</span>
     }
 
     static RunVisitedStates withHistoricalAssumptionIdentity(SearchMemory memory) {
@@ -38,7 +38,7 @@ final class RunVisitedStates {
     }
 
     private static String historicalApplicationKey(SearchState state) {
-<span class="nc" id="L41">        return String.join(&quot;,&quot;, state.appliedRuleApplications().stream().sorted().toList());</span>
+<span class="fc" id="L41">        return String.join(&quot;,&quot;, state.appliedRuleApplications().stream().sorted().toList());</span>
     }
 
     boolean contains(SearchState state) {

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>BinaryFieldWork.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-optimization-sdk</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.sdk.optimization</a> &gt; <span class="el_source">BinaryFieldWork.java</span></div><h1>BinaryFieldWork.java</h1><pre class="source lang-java linenums">package de.regelsuche.sdk.optimization;
+
+import de.regelsuche.ast.Expr;
+import de.regelsuche.ast.FunctionExpr;
+import de.regelsuche.ast.NumberExpr;
+import de.regelsuche.ast.VariableExpr;
+import de.regelsuche.search.program.JointComputationPlan;
+import java.util.ArrayDeque;
+
+/** Charge expanded transport before structural equality/hash operations, including labels. */
+final class BinaryFieldWork {
+    private BinaryFieldWork() { }
+<span class="fc" id="L13">    private record Visit(Expr expression, int depth) { }</span>
+    static void inspect(Expr expression, VerificationWork work, long comparisons) {
+<span class="fc" id="L15">        var pending = new ArrayDeque&lt;Visit&gt;(); pending.push(new Visit(expression, 0));</span>
+<span class="fc" id="L16">        int visited = 0;</span>
+<span class="fc bfc" id="L17" title="All 2 branches covered.">        while (!pending.isEmpty()) {</span>
+<span class="fc" id="L18">            var visit = pending.pop(); work.charge(comparisons);</span>
+<span class="pc bpc" id="L19" title="2 of 4 branches missed.">            if (++visited &gt; JointComputationPlan.MAX_NODES || visit.depth() &gt; JointComputationPlan.MAX_DEPTH)</span>
+<span class="nc" id="L20">                throw new IllegalArgumentException(&quot;BINARY_FIELD_AST_BOUND&quot;);</span>
+<span class="fc bfc" id="L21" title="All 2 branches covered.">            if (visit.expression() instanceof FunctionExpr function) {</span>
+<span class="fc" id="L22">                work.charge(comparisons * function.name().length());</span>
+<span class="fc bfc" id="L23" title="All 2 branches covered.">                for (var child : function.arguments()) pending.push(new Visit(child, visit.depth() + 1));</span>
+<span class="fc bfc" id="L24" title="All 2 branches covered.">            } else if (visit.expression() instanceof VariableExpr variable) {</span>
+<span class="fc" id="L25">                work.charge(comparisons * variable.name().length());</span>
+<span class="pc bpc" id="L26" title="1 of 2 branches missed.">            } else if (visit.expression() instanceof NumberExpr number) {</span>
+<span class="fc" id="L27">                work.charge(comparisons * (1L + number.value().numerator().bitLength() / 64L</span>
+<span class="fc" id="L28">                    + number.value().denominator().bitLength() / 64L));</span>
+<span class="nc" id="L29">            } else throw new IllegalArgumentException(&quot;BINARY_FIELD_TYPED_AST_REQUIRED&quot;);</span>
+<span class="fc" id="L30">        }</span>
+<span class="fc" id="L31">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

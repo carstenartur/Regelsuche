@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>WeakTestFunctions.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">WeakTestFunctions.java</span></div><h1>WeakTestFunctions.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
+
+/** Bounded compact polynomial and windowed Fourier test functions for weak acceleration balances. */
+public final class WeakTestFunctions {
+    private WeakTestFunctions() {}
+
+<span class="fc" id="L12">    public enum Family { POLYNOMIAL, COSINE, SINE }</span>
+
+    /** Spectral frequencies count cycles across a window; the compact envelope has zero endpoint value and slope. */
+    public record Function(Family family, int frequency) {
+<span class="fc" id="L16">        public Function {</span>
+<span class="fc" id="L17">            Objects.requireNonNull(family);</span>
+<span class="pc bpc" id="L18" title="3 of 8 branches missed.">            if (family == Family.POLYNOMIAL ? frequency != 0 : frequency &lt; 1 || frequency &gt; 16)</span>
+<span class="nc" id="L19">                throw new IllegalArgumentException(&quot;polynomial frequency zero or spectral frequency one to 16 required&quot;);</span>
+<span class="fc" id="L20">        }</span>
+<span class="fc" id="L21">        public static Function polynomial() { return new Function(Family.POLYNOMIAL, 0); }</span>
+    }
+
+    /** Coefficients of the position moment and signed trapezoidal feature moment. */
+    public record Weights(double[] target, double[] feature, double positionNoiseGain) {
+<span class="fc" id="L26">        public Weights {</span>
+<span class="fc" id="L27">            target = target.clone();</span>
+<span class="fc" id="L28">            feature = feature.clone();</span>
+<span class="pc bpc" id="L29" title="4 of 8 branches missed.">            if (target.length != feature.length || target.length &lt; 3 || !finite(target) || !finite(feature)</span>
+<span class="pc bpc" id="L30" title="2 of 4 branches missed.">                    || !Double.isFinite(positionNoiseGain) || positionNoiseGain &lt; 0)</span>
+<span class="nc" id="L31">                throw new IllegalArgumentException(&quot;invalid weak weights&quot;);</span>
+<span class="fc" id="L32">        }</span>
+<span class="fc" id="L33">        @Override public double[] target() { return target.clone(); }</span>
+<span class="fc" id="L34">        @Override public double[] feature() { return feature.clone(); }</span>
+    }
+
+    /** Fixed fitting-independent family. This is not a multitaper or data-adaptive frequency estimator. */
+    public static List&lt;Function&gt; spectralFamily(int maximumFrequency) {
+<span class="pc bpc" id="L39" title="1 of 4 branches missed.">        if (maximumFrequency &lt; 0 || maximumFrequency &gt; 16) throw new IllegalArgumentException(&quot;frequency limit zero to 16 required&quot;);</span>
+<span class="fc" id="L40">        var result = new ArrayList&lt;Function&gt;();</span>
+<span class="fc" id="L41">        result.add(Function.polynomial());</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        for (int k = 1; k &lt;= maximumFrequency; k++) {</span>
+<span class="fc" id="L43">            result.add(new Function(Family.COSINE, k));</span>
+<span class="fc" id="L44">            result.add(new Function(Family.SINE, k));</span>
+        }
+<span class="fc" id="L46">        return List.copyOf(result);</span>
+    }
+
+    /**
+     * Discrete integration by parts on a nonuniform mesh. Signed functions are normalized by
+     * their discrete absolute area, so a nearly zero signed integral cannot amplify the row.
+     */
+    public static Weights weights(double[] times, Function function) {
+<span class="fc" id="L54">        Objects.requireNonNull(function);</span>
+<span class="pc bpc" id="L55" title="2 of 6 branches missed.">        if (times.length &lt; 3 || times.length &gt; 1024 || times.length &lt; 2 * function.frequency + 3)</span>
+<span class="fc" id="L56">            throw new IllegalArgumentException(&quot;three to 1024 samples resolving the requested frequency required&quot;);</span>
+<span class="pc bpc" id="L57" title="2 of 8 branches missed.">        for (int i = 0; i &lt; times.length; i++) if (!Double.isFinite(times[i]) || i &gt; 0 &amp;&amp; times[i] &lt;= times[i - 1])</span>
+<span class="nc" id="L58">            throw new IllegalArgumentException(&quot;finite increasing times required&quot;);</span>
+<span class="fc" id="L59">        double span = times[times.length - 1] - times[0];</span>
+<span class="pc bpc" id="L60" title="1 of 2 branches missed.">        if (!Double.isFinite(span)) throw new ArithmeticException(&quot;nonfinite window span&quot;);</span>
+<span class="fc" id="L61">        double[] phi = new double[times.length], target = new double[times.length], feature = new double[times.length];</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">        for (int k = 1; k &lt; times.length - 1; k++) {</span>
+<span class="fc" id="L63">            double u = (times[k] - times[0]) / span;</span>
+<span class="fc" id="L64">            double envelope = 16 * u * u * (1 - u) * (1 - u);</span>
+<span class="fc" id="L65">            double phase = 2 * Math.PI * function.frequency * u;</span>
+<span class="fc bfc" id="L66" title="All 3 branches covered.">            phi[k] = envelope * switch (function.family) {</span>
+<span class="fc" id="L67">                case POLYNOMIAL -&gt; 1;</span>
+<span class="fc" id="L68">                case COSINE -&gt; Math.cos(phase);</span>
+<span class="fc" id="L69">                case SINE -&gt; Math.sin(phase);</span>
+            };
+        }
+<span class="fc" id="L72">        double area = 0;</span>
+<span class="fc bfc" id="L73" title="All 2 branches covered.">        for (int k = 0; k &lt; times.length - 1; k++) {</span>
+<span class="fc" id="L74">            double dt = times[k + 1] - times[k];</span>
+<span class="fc" id="L75">            double slope = (phi[k + 1] - phi[k]) / dt;</span>
+<span class="fc" id="L76">            target[k] += slope;</span>
+<span class="fc" id="L77">            target[k + 1] -= slope;</span>
+<span class="fc" id="L78">            feature[k] += .5 * dt * phi[k];</span>
+<span class="fc" id="L79">            feature[k + 1] += .5 * dt * phi[k + 1];</span>
+<span class="fc" id="L80">            area += .5 * dt * (Math.abs(phi[k]) + Math.abs(phi[k + 1]));</span>
+        }
+<span class="pc bpc" id="L82" title="2 of 4 branches missed.">        if (!(area &gt; 0) || !Double.isFinite(area)) throw new ArithmeticException(&quot;unrepresentable weak window area&quot;);</span>
+<span class="fc" id="L83">        double gain = 0;</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">        for (int k = 0; k &lt; times.length; k++) {</span>
+<span class="fc" id="L85">            double original = target[k];</span>
+<span class="fc" id="L86">            target[k] /= area;</span>
+<span class="fc" id="L87">            feature[k] /= area;</span>
+<span class="pc bpc" id="L88" title="2 of 4 branches missed.">            if (original != 0 &amp;&amp; Math.abs(target[k]) &lt; Double.MIN_NORMAL)</span>
+<span class="nc" id="L89">                throw new ArithmeticException(&quot;weak target weight underflow&quot;);</span>
+<span class="fc" id="L90">            gain = Math.hypot(gain, target[k]);</span>
+        }
+<span class="pc bpc" id="L92" title="3 of 6 branches missed.">        if (!finite(target) || !finite(feature) || !Double.isFinite(gain))</span>
+<span class="nc" id="L93">            throw new ArithmeticException(&quot;nonfinite weak weights&quot;);</span>
+<span class="fc" id="L94">        return new Weights(target, feature, gain);</span>
+    }
+
+    public static WeakPositionBalance.Row row(double[] times, double[] positions, double[][] features, Function function) {
+<span class="pc bpc" id="L98" title="5 of 10 branches missed.">        if (positions.length != times.length || features.length != times.length || features.length == 0</span>
+<span class="pc bpc" id="L99" title="1 of 2 branches missed.">                || features[0].length &lt; 1 || features[0].length &gt; 128 || !finite(positions))</span>
+<span class="nc" id="L100">            throw new IllegalArgumentException(&quot;matching finite positions and features required&quot;);</span>
+<span class="fc" id="L101">        var weights = weights(times, function);</span>
+<span class="fc" id="L102">        int terms = features[0].length;</span>
+<span class="fc" id="L103">        double[] averaged = new double[terms];</span>
+<span class="fc" id="L104">        double target = 0, span = times[times.length - 1] - times[0];</span>
+<span class="fc bfc" id="L105" title="All 2 branches covered.">        for (int k = 0; k &lt; times.length; k++) {</span>
+<span class="pc bpc" id="L106" title="2 of 4 branches missed.">            if (features[k].length != terms || !finite(features[k])) throw new IllegalArgumentException(&quot;finite rectangular features required&quot;);</span>
+<span class="fc" id="L107">            double u = (times[k] - times[0]) / span;</span>
+<span class="fc" id="L108">            double residual = Math.fma(-u, positions[positions.length - 1] - positions[0], positions[k] - positions[0]);</span>
+<span class="fc" id="L109">            target += weights.target[k] * residual;</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">            for (int c = 0; c &lt; terms; c++) averaged[c] += weights.feature[k] * features[k][c];</span>
+        }
+<span class="pc bpc" id="L112" title="2 of 4 branches missed.">        if (!Double.isFinite(target) || !finite(averaged)) throw new ArithmeticException(&quot;nonfinite weak row&quot;);</span>
+<span class="fc" id="L113">        return new WeakPositionBalance.Row(averaged, target, weights.positionNoiseGain);</span>
+    }
+
+<span class="fc" id="L116">    private static boolean finite(double[] values) { return Arrays.stream(values).allMatch(Double::isFinite); }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

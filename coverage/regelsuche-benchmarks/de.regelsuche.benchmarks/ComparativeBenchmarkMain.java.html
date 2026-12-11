@@ -67,11 +67,11 @@ public final class ComparativeBenchmarkMain {
 <span class="nc" id="L67">    }</span>
 
     private static void writePublic(Path repository, Path output) {
-<span class="nc" id="L70">        var report = ComparativeBenchmarkRunner.system().run();</span>
+<span class="nc" id="L70">        var report = ComparativeBenchmarkRunner.historicalPublication().run();</span>
 <span class="nc" id="L71">        verify(report);</span>
         try {
 <span class="nc" id="L73">            var attachments = PublicComparativeEvidence.read(repository, report.toCanonicalJson(),</span>
-<span class="nc" id="L74">                SharedFragmentRewriteBenchmark.canonicalReport());</span>
+<span class="nc" id="L74">                SharedFragmentRewriteBenchmark.canonicalHistoricalReport());</span>
 <span class="nc" id="L75">            new ComparativeBenchmarkBundleWriter().write(output, report, attachments);</span>
 <span class="nc" id="L76">        } catch (IOException failure) {</span>
 <span class="nc" id="L77">            throw new UncheckedIOException(&quot;Could not verify public comparative evidence&quot;, failure);</span>

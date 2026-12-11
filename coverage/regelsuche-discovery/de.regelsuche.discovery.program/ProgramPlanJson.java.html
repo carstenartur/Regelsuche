@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ProgramPlanJson.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-discovery</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.discovery.program</a> &gt; <span class="el_source">ProgramPlanJson.java</span></div><h1>ProgramPlanJson.java</h1><pre class="source lang-java linenums">package de.regelsuche.discovery.program;
+
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import com.fasterxml.jackson.core.JsonFactory;
+import com.fasterxml.jackson.core.StreamReadConstraints;
+import com.fasterxml.jackson.core.StreamReadFeature;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.MapperFeature;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.databind.json.JsonMapper;
+import de.regelsuche.math.algorithms.planning.EffectPreservingReuse;
+import java.io.IOException;
+
+/** Closed, bounded seed transport: no class-name type IDs, coercion or unrecognized properties. */
+public final class ProgramPlanJson {
+    public static final int MAX_INPUT_CHARACTERS = 262_144;
+<span class="fc" id="L18">    private static final JsonMapper JSON = JsonMapper.builder(JsonFactory.builder()</span>
+<span class="fc" id="L19">        .streamReadConstraints(StreamReadConstraints.builder().maxNestingDepth(64)</span>
+<span class="fc" id="L20">            .maxNumberLength(1500).maxStringLength(MAX_INPUT_CHARACTERS).build())</span>
+<span class="fc" id="L21">        .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION).build())</span>
+<span class="fc" id="L22">        .enable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY)</span>
+<span class="fc" id="L23">        .disable(MapperFeature.ALLOW_COERCION_OF_SCALARS)</span>
+<span class="fc" id="L24">        .disable(DeserializationFeature.ACCEPT_FLOAT_AS_INT)</span>
+<span class="fc" id="L25">        .enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS)</span>
+<span class="fc" id="L26">        .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)</span>
+<span class="fc" id="L27">        .enable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)</span>
+<span class="fc" id="L28">        .enable(DeserializationFeature.FAIL_ON_MISSING_CREATOR_PROPERTIES)</span>
+<span class="fc" id="L29">        .addMixIn(EffectPreservingReuse.Event.class, EventTypes.class).build();</span>
+    private ProgramPlanJson() { }
+
+    public static String encode(ProgramPlan source) {
+<span class="fc bfc" id="L33" title="All 2 branches covered.">        if (source == null) throw new IllegalArgumentException(&quot;INVALID_PROGRAM_PLAN&quot;);</span>
+<span class="fc" id="L34">        ProgramPlanTransport.check(source);</span>
+<span class="fc" id="L35">        String encoded = canonical(source);</span>
+<span class="fc" id="L36">        requireSize(encoded);</span>
+<span class="fc" id="L37">        return encoded;</span>
+    }
+    public static ProgramPlan decode(String payload) {
+<span class="fc" id="L40">        requireSize(payload);</span>
+        try {
+<span class="fc" id="L42">            var source = JSON.readValue(payload, ProgramPlan.class);</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">            if (source == null) throw new IllegalArgumentException(&quot;INVALID_PROGRAM_PLAN&quot;);</span>
+<span class="fc" id="L44">            ProgramPlanTransport.check(source);</span>
+<span class="fc" id="L45">            return source;</span>
+        }
+<span class="fc" id="L47">        catch (IOException invalid) { throw new IllegalArgumentException(&quot;INVALID_PROGRAM_PLAN&quot;, invalid); }</span>
+    }
+    public static String canonical(Object value) {
+<span class="fc" id="L50">        try { return JSON.writeValueAsString(value); }</span>
+<span class="nc" id="L51">        catch (IOException invalid) { throw new IllegalArgumentException(&quot;INVALID_PROGRAM_TRANSPORT&quot;, invalid); }</span>
+    }
+    private static void requireSize(String payload) {
+<span class="fc bfc" id="L54" title="All 4 branches covered.">        if (payload == null || payload.length() &gt; MAX_INPUT_CHARACTERS) throw new IllegalArgumentException(&quot;PROGRAM_PAYLOAD_LIMIT&quot;);</span>
+<span class="fc" id="L55">    }</span>
+    @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = &quot;kind&quot;)
+    @JsonSubTypes({@JsonSubTypes.Type(value = EffectPreservingReuse.Snapshot.class, name = &quot;snapshot&quot;),
+        @JsonSubTypes.Type(value = EffectPreservingReuse.Effect.class, name = &quot;effect&quot;),
+        @JsonSubTypes.Type(value = EffectPreservingReuse.Compute.class, name = &quot;compute&quot;),
+        @JsonSubTypes.Type(value = EffectPreservingReuse.Copy.class, name = &quot;copy&quot;)})
+    private interface EventTypes { }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

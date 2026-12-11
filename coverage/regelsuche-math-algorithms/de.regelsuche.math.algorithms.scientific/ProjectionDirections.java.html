@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ProjectionDirections.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ProjectionDirections.java</span></div><h1>ProjectionDirections.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+
+/** Bounded local-linear outer-product initialization; all arrays belong to one invocation. */
+final class ProjectionDirections {
+<span class="fc" id="L10">    record Result(List&lt;double[]&gt; directions, int localFits, long distancePairs) {}</span>
+    private ProjectionDirections() {}
+
+    static Result estimate(double[][] x, double[] y, int neighbors, int directionLimit) {
+<span class="fc" id="L14">        int dimensions = x[0].length;</span>
+<span class="fc" id="L15">        double[] scales = scales(x);</span>
+<span class="fc" id="L16">        double[][] z = normalized(x, scales);</span>
+<span class="pc bpc" id="L17" title="1 of 2 branches missed.">        if (z == null) return new Result(List.of(), 0, 0);</span>
+<span class="fc" id="L18">        var gradients = new ArrayList&lt;double[]&gt;();</span>
+<span class="fc" id="L19">        int fits = 0;</span>
+<span class="fc" id="L20">        long pairs = 0;</span>
+<span class="pc bpc" id="L21" title="1 of 4 branches missed.">        for (int anchor = 0; anchor &lt; x.length &amp;&amp; !Thread.currentThread().isInterrupted(); anchor++) {</span>
+<span class="fc" id="L22">            double[] distances = distances(z, anchor);</span>
+<span class="fc" id="L23">            pairs += z.length;</span>
+<span class="fc" id="L24">            Integer[] order = new Integer[z.length];</span>
+<span class="fc bfc" id="L25" title="All 2 branches covered.">            for (int i = 0; i &lt; order.length; i++) order[i] = i;</span>
+<span class="fc" id="L26">            Arrays.sort(order, Comparator.comparingDouble((Integer i) -&gt; distances[i]).thenComparingInt(Integer::intValue));</span>
+<span class="fc" id="L27">            var gradient = gradient(z, y, anchor, order, distances, Math.min(neighbors, z.length));</span>
+<span class="fc" id="L28">            fits++;</span>
+<span class="pc bpc" id="L29" title="1 of 2 branches missed.">            if (gradient != null) gradients.add(gradient);</span>
+        }
+<span class="fc" id="L31">        return new Result(directions(outerProducts(gradients, dimensions), scales, directionLimit), fits, pairs);</span>
+    }
+
+    private static List&lt;double[]&gt; directions(double[][] matrix, double[] scales, int directionLimit) {
+<span class="fc" id="L35">        var directions = new ArrayList&lt;double[]&gt;();</span>
+<span class="pc bpc" id="L36" title="1 of 4 branches missed.">        for (int i = 0; i &lt; directionLimit &amp;&amp; !Thread.currentThread().isInterrupted(); i++) {</span>
+<span class="fc" id="L37">            double[] vector = dominant(matrix);</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">            if (vector == null) break;</span>
+<span class="fc" id="L39">            double eigenvalue = quadraticForm(matrix, vector);</span>
+<span class="pc bpc" id="L40" title="2 of 4 branches missed.">            if (!(eigenvalue &gt; 1e-14) || !Double.isFinite(eigenvalue)) break;</span>
+<span class="fc" id="L41">            deflate(matrix, vector, eigenvalue);</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">            for (int a = 0; a &lt; vector.length; a++) vector[a] /= scales[a];</span>
+<span class="pc bpc" id="L43" title="1 of 2 branches missed.">            if (Arrays.stream(vector).allMatch(Double::isFinite)) directions.add(vector);</span>
+        }
+<span class="fc" id="L45">        return List.copyOf(directions);</span>
+    }
+
+    private static double quadraticForm(double[][] matrix, double[] vector) {
+<span class="fc" id="L49">        double result = 0;</span>
+<span class="fc bfc" id="L50" title="All 4 branches covered.">        for (int a = 0; a &lt; vector.length; a++) for (int b = 0; b &lt; vector.length; b++) {</span>
+<span class="fc" id="L51">            result += vector[a] * matrix[a][b] * vector[b];</span>
+        }
+<span class="fc" id="L53">        return result;</span>
+    }
+
+    private static void deflate(double[][] matrix, double[] vector, double eigenvalue) {
+<span class="fc bfc" id="L57" title="All 4 branches covered.">        for (int a = 0; a &lt; vector.length; a++) for (int b = 0; b &lt; vector.length; b++) {</span>
+<span class="fc" id="L58">            matrix[a][b] -= eigenvalue * vector[a] * vector[b];</span>
+        }
+<span class="fc" id="L60">    }</span>
+
+    private static double[] scales(double[][] x) {
+<span class="fc" id="L63">        var scales = new double[x[0].length];</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        for (int j = 0; j &lt; scales.length; j++) {</span>
+<span class="fc" id="L65">            double low = Double.POSITIVE_INFINITY, high = Double.NEGATIVE_INFINITY;</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">            for (double[] row : x) { low = Math.min(low, row[j]); high = Math.max(high, row[j]); }</span>
+<span class="fc" id="L67">            double center = .5 * low + .5 * high;</span>
+<span class="fc" id="L68">            scales[j] = Math.max(high - center, center - low);</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">            if (!(scales[j] &gt; 0)) scales[j] = 1;</span>
+        }
+<span class="fc" id="L71">        return scales;</span>
+    }
+
+    private static double[][] normalized(double[][] x, double[] scales) {
+<span class="fc" id="L75">        double[][] result = new double[x.length][scales.length];</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">        for (int j = 0; j &lt; scales.length; j++) {</span>
+<span class="fc" id="L77">            double origin = x[0][j] / scales[j];</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">            for (int i = 0; i &lt; x.length; i++) {</span>
+<span class="fc" id="L79">                result[i][j] = x[i][j] / scales[j] - origin;</span>
+<span class="pc bpc" id="L80" title="1 of 2 branches missed.">                if (!Double.isFinite(result[i][j])) return null;</span>
+            }
+        }
+<span class="fc" id="L83">        return result;</span>
+    }
+
+    private static double[] distances(double[][] z, int anchor) {
+<span class="fc" id="L87">        var result = new double[z.length];</span>
+<span class="fc bfc" id="L88" title="All 4 branches covered.">        for (int i = 0; i &lt; z.length; i++) for (int j = 0; j &lt; z[0].length; j++) {</span>
+<span class="fc" id="L89">            double delta = z[i][j] - z[anchor][j];</span>
+<span class="fc" id="L90">            result[i] += delta * delta;</span>
+        }
+<span class="fc" id="L92">        return result;</span>
+    }
+
+    private static double[] gradient(double[][] z, double[] y, int anchor, Integer[] order,
+                                     double[] distances, int neighbors) {
+<span class="fc" id="L97">        double radius = distances[order[neighbors - 1]];</span>
+<span class="pc bpc" id="L98" title="2 of 4 branches missed.">        if (!(radius &gt; 1e-20) || !Double.isFinite(radius)) return null;</span>
+<span class="fc" id="L99">        double[][] columns = new double[z[0].length + 1][neighbors];</span>
+<span class="fc" id="L100">        double[] response = new double[neighbors];</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">        for (int i = 0; i &lt; neighbors; i++) {</span>
+<span class="fc" id="L102">            int row = order[i];</span>
+<span class="fc" id="L103">            double weight = Math.exp(-distances[row] / (2 * radius));</span>
+<span class="fc" id="L104">            columns[0][i] = weight;</span>
+<span class="fc" id="L105">            response[i] = weight * y[row];</span>
+<span class="fc bfc" id="L106" title="All 2 branches covered.">            for (int j = 0; j &lt; z[0].length; j++) columns[j + 1][i] = weight * (z[row][j] - z[anchor][j]);</span>
+        }
+<span class="fc" id="L108">        var fitted = CenteredLeastSquares.solve(columns, response, false);</span>
+<span class="pc bpc" id="L109" title="1 of 2 branches missed.">        if (!Arrays.stream(fitted).allMatch(Double::isFinite)) return null;</span>
+<span class="fc" id="L110">        return Arrays.copyOfRange(fitted, 1, fitted.length);</span>
+    }
+
+    private static double[][] outerProducts(List&lt;double[]&gt; gradients, int dimensions) {
+<span class="fc" id="L114">        double scale = 0;</span>
+<span class="fc bfc" id="L115" title="All 4 branches covered.">        for (double[] gradient : gradients) for (double value : gradient) scale = Math.max(scale, Math.abs(value));</span>
+<span class="fc" id="L116">        var result = new double[dimensions][dimensions];</span>
+<span class="pc bpc" id="L117" title="2 of 4 branches missed.">        if (!(scale &gt; 0) || !Double.isFinite(scale)) return result;</span>
+<span class="fc bfc" id="L118" title="All 6 branches covered.">        for (double[] gradient : gradients) for (int i = 0; i &lt; dimensions; i++) for (int j = 0; j &lt; dimensions; j++) {</span>
+<span class="fc" id="L119">            result[i][j] += (gradient[i] / scale) * (gradient[j] / scale);</span>
+        }
+<span class="fc" id="L121">        return result;</span>
+    }
+
+    private static double[] dominant(double[][] matrix) {
+<span class="fc" id="L125">        int initial = 0;</span>
+<span class="fc bfc" id="L126" title="All 4 branches covered.">        for (int i = 1; i &lt; matrix.length; i++) if (matrix[i][i] &gt; matrix[initial][initial]) initial = i;</span>
+<span class="fc" id="L127">        var vector = new double[matrix.length];</span>
+<span class="fc" id="L128">        vector[initial] = 1;</span>
+<span class="fc bfc" id="L129" title="All 2 branches covered.">        for (int iteration = 0; iteration &lt; 64; iteration++) {</span>
+<span class="fc" id="L130">            var next = new double[vector.length];</span>
+<span class="fc bfc" id="L131" title="All 4 branches covered.">            for (int i = 0; i &lt; next.length; i++) for (int j = 0; j &lt; vector.length; j++) next[i] += matrix[i][j] * vector[j];</span>
+<span class="fc" id="L132">            double magnitude = 0;</span>
+<span class="fc bfc" id="L133" title="All 2 branches covered.">            for (double value : next) magnitude = Math.hypot(magnitude, value);</span>
+<span class="pc bpc" id="L134" title="1 of 4 branches missed.">            if (!(magnitude &gt; 1e-14) || !Double.isFinite(magnitude)) return null;</span>
+<span class="fc bfc" id="L135" title="All 2 branches covered.">            for (int i = 0; i &lt; next.length; i++) next[i] /= magnitude;</span>
+<span class="fc" id="L136">            vector = next;</span>
+        }
+<span class="fc" id="L138">        int largest = 0;</span>
+<span class="fc bfc" id="L139" title="All 4 branches covered.">        for (int i = 1; i &lt; vector.length; i++) if (Math.abs(vector[i]) &gt; Math.abs(vector[largest])) largest = i;</span>
+<span class="pc bpc" id="L140" title="3 of 4 branches missed.">        if (vector[largest] &lt; 0) for (int i = 0; i &lt; vector.length; i++) vector[i] = -vector[i];</span>
+<span class="fc" id="L141">        return vector;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

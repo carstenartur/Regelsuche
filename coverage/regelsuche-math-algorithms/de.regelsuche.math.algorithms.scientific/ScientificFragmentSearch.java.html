@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ScientificFragmentSearch.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ScientificFragmentSearch.java</span></div><h1>ScientificFragmentSearch.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.ast.Expr;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
+/**
+ * Reuses fragments learned from prior experiments, ordered by fitting-only historical utility.
+ * One instance belongs to one sequential experiment stream; use frozen snapshots for parallel runs.
+ * Unit alignment applies to reused inputs; arithmetic composition is not a dimensional proof.
+ */
+public final class ScientificFragmentSearch implements EquationCandidateProvider {
+    private final ScientificFragmentArchive archive;
+    private final List&lt;ScientificLawArchive.Unit&gt; units;
+    private final boolean learning;
+    private ScientificSearchMemory memory;
+<span class="fc" id="L21">    private final Map&lt;Expr, ScientificSearchMemory.Action&gt; pending = new LinkedHashMap&lt;&gt;();</span>
+
+    public ScientificFragmentSearch(ScientificFragmentArchive archive, List&lt;ScientificLawArchive.Unit&gt; units,
+<span class="fc" id="L24">            ScientificSearchMemory memory, boolean learning) {</span>
+<span class="fc" id="L25">        this.archive = Objects.requireNonNull(archive, &quot;archive&quot;);</span>
+<span class="fc" id="L26">        this.units = List.copyOf(units);</span>
+<span class="pc bpc" id="L27" title="2 of 4 branches missed.">        if (units.isEmpty() || units.size() &gt; 8) throw new IllegalArgumentException(&quot;one to eight input units required&quot;);</span>
+<span class="fc" id="L28">        this.memory = Objects.requireNonNull(memory, &quot;memory&quot;);</span>
+<span class="fc" id="L29">        this.learning = learning;</span>
+<span class="fc" id="L30">    }</span>
+
+<span class="fc" id="L32">    @Override public String id() { return &quot;learned_fragments&quot;; }</span>
+<span class="fc" id="L33">    public ScientificSearchMemory memory() { return memory; }</span>
+
+    @Override public List&lt;ScientificFormula&gt; propose(EquationCandidateContext context) {
+<span class="fc" id="L36">        Objects.requireNonNull(context, &quot;context&quot;);</span>
+<span class="fc" id="L37">        pending.clear();</span>
+<span class="pc bpc" id="L38" title="1 of 2 branches missed.">        if (context.featureCount() != units.size()) throw new IllegalArgumentException(&quot;fragment units do not match inputs&quot;);</span>
+<span class="fc" id="L39">        int maximum = Math.min(4096, context.budget().maxCandidates());</span>
+<span class="pc bpc" id="L40" title="2 of 4 branches missed.">        if (maximum == 0 || context.budget().maxEvaluations() == 0) return List.of();</span>
+<span class="fc" id="L41">        var fragments = archive.propose(units, Math.min(128, maximum), 4096);</span>
+<span class="fc" id="L42">        var seeds = seeds(context);</span>
+<span class="fc" id="L43">        var groups = proposals(fragments, seeds, context, maximum);</span>
+<span class="fc" id="L44">        var result = new ArrayList&lt;ScientificFormula&gt;();</span>
+        // Interleave action groups so a large fragment archive cannot monopolize a modest allowance.
+<span class="fc" id="L46">        int rounds = groups.values().stream().mapToInt(List::size).max().orElse(0);</span>
+<span class="fc" id="L47">        var actions = memory.priorities();</span>
+<span class="fc bfc" id="L48" title="All 4 branches covered.">        for (int position = 0; position &lt; rounds &amp;&amp; result.size() &lt; maximum; position++) {</span>
+<span class="fc" id="L49">            addRound(groups, actions, position, maximum, result);</span>
+        }
+<span class="fc" id="L51">        return List.copyOf(result);</span>
+    }
+
+    private void addRound(Map&lt;ScientificSearchMemory.Action, List&lt;ScientificFormula&gt;&gt; groups,
+            List&lt;ScientificSearchMemory.Action&gt; actions, int position, int maximum, List&lt;ScientificFormula&gt; result) {
+<span class="fc bfc" id="L56" title="All 2 branches covered.">        for (var action : actions) {</span>
+<span class="fc" id="L57">            var group = groups.get(action);</span>
+<span class="fc bfc" id="L58" title="All 4 branches covered.">            if (position &gt;= group.size() || result.size() == maximum) continue;</span>
+<span class="fc" id="L59">            var formula = group.get(position);</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">            if (pending.putIfAbsent(formula.tree(), action) == null) { result.add(formula); }</span>
+<span class="fc" id="L61">        }</span>
+<span class="fc" id="L62">    }</span>
+
+    private static List&lt;ScientificFormula&gt; seeds(EquationCandidateContext context) {
+<span class="fc" id="L65">        var result = new ArrayList&lt;ScientificFormula&gt;();</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">        for (int column = 0; column &lt; context.featureCount(); column++) result.add(ScientificFormula.input(column));</span>
+<span class="fc" id="L67">        context.seeds().stream().limit(8).forEach(result::add);</span>
+<span class="fc" id="L68">        return result;</span>
+    }
+
+    private static Map&lt;ScientificSearchMemory.Action, List&lt;ScientificFormula&gt;&gt; proposals(
+            List&lt;ScientificFragmentArchive.Proposal&gt; fragments, List&lt;ScientificFormula&gt; seeds,
+            EquationCandidateContext context, int maximum) {
+<span class="fc" id="L74">        var groups = new EnumMap&lt;ScientificSearchMemory.Action, List&lt;ScientificFormula&gt;&gt;(ScientificSearchMemory.Action.class);</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">        for (var action : ScientificSearchMemory.Action.values()) groups.put(action, new ArrayList&lt;&gt;());</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">        for (var fragment : fragments) {</span>
+<span class="fc" id="L77">            admit(groups.get(ScientificSearchMemory.Action.REUSE), fragment.formula(), context, maximum);</span>
+<span class="fc" id="L78">        }</span>
+        // Cover distinct fragments before spending further combinations on any one fragment.
+<span class="fc bfc" id="L80" title="All 4 branches covered.">        for (var seed : seeds) for (var fragment : fragments) {</span>
+<span class="fc" id="L81">            addCombinations(groups, fragment.formula(), seed, context, maximum);</span>
+<span class="fc" id="L82">        }</span>
+<span class="fc" id="L83">        return groups;</span>
+    }
+
+    private static void addCombinations(Map&lt;ScientificSearchMemory.Action, List&lt;ScientificFormula&gt;&gt; groups,
+            ScientificFormula fragment, ScientificFormula seed, EquationCandidateContext context, int maximum) {
+<span class="fc" id="L88">        admit(groups.get(ScientificSearchMemory.Action.ADD), fragment.add(seed), context, maximum);</span>
+<span class="fc" id="L89">        admit(groups.get(ScientificSearchMemory.Action.MULTIPLY), fragment.multiply(seed), context, maximum);</span>
+        // Replace each measured coordinate in turn; the common fitter refines all free constants jointly.
+<span class="fc bfc" id="L91" title="All 2 branches covered.">        for (int axis = 0; axis &lt; context.featureCount(); axis++) {</span>
+<span class="fc" id="L92">            var inputs = new ScientificFormula[context.featureCount()];</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">            for (int column = 0; column &lt; inputs.length; column++) inputs[column] = ScientificFormula.input(column);</span>
+<span class="fc" id="L94">            inputs[axis] = seed;</span>
+<span class="fc" id="L95">            admit(groups.get(ScientificSearchMemory.Action.COMPOSE), fragment.withInputs(inputs), context, maximum);</span>
+        }
+<span class="fc" id="L97">    }</span>
+
+    private static void admit(List&lt;ScientificFormula&gt; group, ScientificFormula formula,
+            EquationCandidateContext context, int maximum) {
+<span class="pc bpc" id="L101" title="1 of 4 branches missed.">        if (group.size() &lt; maximum &amp;&amp; FormulaTreeOps.withinBounds(formula, context.featureCount(), context.budget())) {</span>
+<span class="fc" id="L102">            group.add(formula);</span>
+        }
+<span class="fc" id="L104">    }</span>
+
+    @Override public void observe(EquationCandidateFeedback feedback) {
+<span class="fc" id="L107">        Objects.requireNonNull(feedback, &quot;feedback&quot;);</span>
+<span class="fc" id="L108">        var action = pending.remove(feedback.proposal().tree());</span>
+<span class="fc bfc" id="L109" title="All 4 branches covered.">        if (learning &amp;&amp; action != null) memory = memory.observe(action, feedback.fit());</span>
+<span class="fc" id="L110">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

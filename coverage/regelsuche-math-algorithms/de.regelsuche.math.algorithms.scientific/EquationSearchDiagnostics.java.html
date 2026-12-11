@@ -10,37 +10,45 @@ import java.util.Objects;
  */
 public record EquationSearchDiagnostics(List&lt;Stage&gt; stages, Termination termination, long elapsedNanos) {
     /** Why optional adaptive work ended; completion does not certify the selected equation. */
-<span class="fc" id="L13">    public enum Termination { COMPLETED, SUFFICIENT_FIT, TIME_LIMIT, REFIT_LIMIT, CANCELLED }</span>
+<span class="fc" id="L13">    public enum Termination { COMPLETED, SUFFICIENT_FIT, TIME_LIMIT, REFIT_LIMIT, CANCELLED,</span>
+<span class="fc" id="L14">        CANDIDATE_LIMIT, EVALUATION_LIMIT, GENERATION_LIMIT }</span>
 
     /** Operational rejection causes, not claims about unknown external accuracy. */
-<span class="fc" id="L16">    public enum Rejection { NONFINITE_SCREEN, SCREEN, PARAMETER_FIT, FIT_VALIDATION, VALIDATION, DUPLICATE }</span>
+<span class="fc" id="L17">    public enum Rejection { NONFINITE_SCREEN, SCREEN, PARAMETER_FIT, FIT_VALIDATION, VALIDATION, DUPLICATE,</span>
+<span class="fc" id="L18">        INVALID_FORMULA, PROVIDER_FAILURE }</span>
 
     /**
      * Work in one generator and progressive level. Proposed structures, refit attempts and
      * accepted models are distinct units; rejection counters need not sum to proposed.
      */
     public record Stage(String generator, int level, long proposed, long refits, long accepted,
-                        Map&lt;Rejection, Long&gt; rejections, long elapsedNanos) {
-<span class="fc" id="L24">        public Stage {</span>
-<span class="fc" id="L25">            Objects.requireNonNull(generator, &quot;generator&quot;);</span>
-<span class="pc bpc" id="L26" title="6 of 12 branches missed.">            if (generator.isBlank() || level &lt; 0 || proposed &lt; 0 || refits &lt; 0 || accepted &lt; 0 || elapsedNanos &lt; 0) {</span>
-<span class="nc" id="L27">                throw new IllegalArgumentException(&quot;stage identifiers and counters must be valid&quot;);</span>
+                        Map&lt;Rejection, Long&gt; rejections, long elapsedNanos, long evaluations) {
+        /** Preserves existing instrumentation constructors; older stages do not count tree evaluations. */
+        public Stage(String generator, int level, long proposed, long refits, long accepted,
+                     Map&lt;Rejection, Long&gt; rejections, long elapsedNanos) {
+<span class="nc" id="L29">            this(generator, level, proposed, refits, accepted, rejections, elapsedNanos, 0);</span>
+<span class="nc" id="L30">        }</span>
+
+<span class="fc" id="L32">        public Stage {</span>
+<span class="fc" id="L33">            Objects.requireNonNull(generator, &quot;generator&quot;);</span>
+<span class="pc bpc" id="L34" title="7 of 14 branches missed.">            if (generator.isBlank() || level &lt; 0 || proposed &lt; 0 || refits &lt; 0 || accepted &lt; 0 || elapsedNanos &lt; 0 || evaluations &lt; 0) {</span>
+<span class="nc" id="L35">                throw new IllegalArgumentException(&quot;stage identifiers and counters must be valid&quot;);</span>
             }
-<span class="fc" id="L29">            rejections = Map.copyOf(rejections);</span>
-<span class="pc bpc" id="L30" title="2 of 4 branches missed.">            if (rejections.values().stream().anyMatch(count -&gt; count &lt; 0)) {</span>
-<span class="nc" id="L31">                throw new IllegalArgumentException(&quot;rejection counters must be nonnegative&quot;);</span>
+<span class="fc" id="L37">            rejections = Map.copyOf(rejections);</span>
+<span class="pc bpc" id="L38" title="2 of 4 branches missed.">            if (rejections.values().stream().anyMatch(count -&gt; count &lt; 0)) {</span>
+<span class="nc" id="L39">                throw new IllegalArgumentException(&quot;rejection counters must be nonnegative&quot;);</span>
             }
-<span class="fc" id="L33">        }</span>
+<span class="fc" id="L41">        }</span>
     }
 
-<span class="fc" id="L36">    public EquationSearchDiagnostics {</span>
-<span class="fc" id="L37">        stages = List.copyOf(stages);</span>
-<span class="fc" id="L38">        Objects.requireNonNull(termination, &quot;termination&quot;);</span>
-<span class="pc bpc" id="L39" title="1 of 2 branches missed.">        if (elapsedNanos &lt; 0) throw new IllegalArgumentException(&quot;elapsedNanos must be nonnegative&quot;);</span>
-<span class="fc" id="L40">    }</span>
+<span class="fc" id="L44">    public EquationSearchDiagnostics {</span>
+<span class="fc" id="L45">        stages = List.copyOf(stages);</span>
+<span class="fc" id="L46">        Objects.requireNonNull(termination, &quot;termination&quot;);</span>
+<span class="pc bpc" id="L47" title="1 of 2 branches missed.">        if (elapsedNanos &lt; 0) throw new IllegalArgumentException(&quot;elapsedNanos must be nonnegative&quot;);</span>
+<span class="fc" id="L48">    }</span>
 
     public static EquationSearchDiagnostics empty() {
-<span class="fc" id="L43">        return new EquationSearchDiagnostics(List.of(), Termination.COMPLETED, 0);</span>
+<span class="fc" id="L51">        return new EquationSearchDiagnostics(List.of(), Termination.COMPLETED, 0);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

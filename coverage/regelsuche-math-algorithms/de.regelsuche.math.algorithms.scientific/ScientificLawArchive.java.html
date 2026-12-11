@@ -12,29 +12,29 @@ import java.util.regex.Pattern;
 
 /** Frozen winners from independent experiments. The archive retains models and column metadata, not training rows. */
 public record ScientificLawArchive(List&lt;Entry&gt; entries) {
-<span class="nc" id="L15">    private static final Pattern COLUMN = Pattern.compile(&quot;\\bx(\\d+)\\b&quot;);</span>
+<span class="fc" id="L15">    private static final Pattern COLUMN = Pattern.compile(&quot;\\bx(\\d+)\\b&quot;);</span>
     private static final int MAX_AXES = 8;
 
-<span class="nc" id="L18">    public ScientificLawArchive {</span>
-<span class="nc" id="L19">        entries = List.copyOf(entries);</span>
-<span class="nc bnc" id="L20" title="All 2 branches missed.">        if (entries.size() &gt; 64) throw new IllegalArgumentException(&quot;at most 64 archived experiments&quot;);</span>
-<span class="nc" id="L21">        var identifiers = new LinkedHashSet&lt;String&gt;();</span>
-<span class="nc bnc" id="L22" title="All 2 branches missed.">        for (var entry : entries) {</span>
-<span class="nc bnc" id="L23" title="All 2 branches missed.">            if (!identifiers.add(entry.id())) throw new IllegalArgumentException(&quot;duplicate experiment id&quot;);</span>
-<span class="nc" id="L24">        }</span>
-<span class="nc" id="L25">    }</span>
+<span class="fc" id="L18">    public ScientificLawArchive {</span>
+<span class="fc" id="L19">        entries = List.copyOf(entries);</span>
+<span class="pc bpc" id="L20" title="1 of 2 branches missed.">        if (entries.size() &gt; 64) throw new IllegalArgumentException(&quot;at most 64 archived experiments&quot;);</span>
+<span class="fc" id="L21">        var identifiers = new LinkedHashSet&lt;String&gt;();</span>
+<span class="fc bfc" id="L22" title="All 2 branches covered.">        for (var entry : entries) {</span>
+<span class="pc bpc" id="L23" title="1 of 2 branches missed.">            if (!identifiers.add(entry.id())) throw new IllegalArgumentException(&quot;duplicate experiment id&quot;);</span>
+<span class="fc" id="L24">        }</span>
+<span class="fc" id="L25">    }</span>
 
     /** Canonical coordinate = measured value * scale + offset. An empty dimension denotes anonymous raw inputs. */
     public record Unit(String dimension, double scale, double offset) {
-<span class="nc" id="L29">        public static final Unit ANONYMOUS = new Unit(&quot;&quot;, 1, 0);</span>
+<span class="fc" id="L29">        public static final Unit ANONYMOUS = new Unit(&quot;&quot;, 1, 0);</span>
 
-<span class="nc" id="L31">        public Unit {</span>
-<span class="nc" id="L32">            Objects.requireNonNull(dimension, &quot;dimension&quot;);</span>
-<span class="nc bnc" id="L33" title="All 6 branches missed.">            if (!Double.isFinite(scale) || scale &lt;= 0 || !Double.isFinite(offset)</span>
-<span class="nc bnc" id="L34" title="All 6 branches missed.">                    || (dimension.isEmpty() &amp;&amp; (scale != 1 || offset != 0))) {</span>
+<span class="fc" id="L31">        public Unit {</span>
+<span class="fc" id="L32">            Objects.requireNonNull(dimension, &quot;dimension&quot;);</span>
+<span class="pc bpc" id="L33" title="3 of 6 branches missed.">            if (!Double.isFinite(scale) || scale &lt;= 0 || !Double.isFinite(offset)</span>
+<span class="pc bpc" id="L34" title="2 of 6 branches missed.">                    || (dimension.isEmpty() &amp;&amp; (scale != 1 || offset != 0))) {</span>
 <span class="nc" id="L35">                throw new IllegalArgumentException(&quot;invalid coordinate units&quot;);</span>
             }
-<span class="nc" id="L37">        }</span>
+<span class="fc" id="L37">        }</span>
 
 <span class="nc bnc" id="L39" title="All 4 branches missed.">        boolean isCanonical() { return scale == 1 &amp;&amp; offset == 0; }</span>
 
@@ -47,11 +47,11 @@ public record ScientificLawArchive(List&lt;Entry&gt; entries) {
     }
 
     public record Entry(String id, List&lt;Unit&gt; units, EquationModel model) {
-<span class="nc" id="L50">        public Entry {</span>
-<span class="nc bnc" id="L51" title="All 2 branches missed.">            if (id.isBlank()) throw new IllegalArgumentException(&quot;an experiment identifier is required&quot;);</span>
-<span class="nc" id="L52">            units = axes(units);</span>
-<span class="nc" id="L53">            Objects.requireNonNull(model, &quot;model&quot;);</span>
-<span class="nc" id="L54">        }</span>
+<span class="fc" id="L50">        public Entry {</span>
+<span class="pc bpc" id="L51" title="1 of 2 branches missed.">            if (id.isBlank()) throw new IllegalArgumentException(&quot;an experiment identifier is required&quot;);</span>
+<span class="fc" id="L52">            units = axes(units);</span>
+<span class="fc" id="L53">            Objects.requireNonNull(model, &quot;model&quot;);</span>
+<span class="fc" id="L54">        }</span>
 
         /** Remembers the actual training-selected winner. An abstaining source adds no law. */
         public static Optional&lt;Entry&gt; from(String id, List&lt;Unit&gt; units, EquationSearchResult result) {
@@ -61,8 +61,8 @@ public record ScientificLawArchive(List&lt;Entry&gt; entries) {
     }
 
     private static List&lt;Unit&gt; axes(List&lt;Unit&gt; units) {
-<span class="nc bnc" id="L64" title="All 4 branches missed.">        if (units.isEmpty() || units.size() &gt; MAX_AXES) throw new IllegalArgumentException(&quot;one to eight axes required&quot;);</span>
-<span class="nc" id="L65">        return List.copyOf(units);</span>
+<span class="pc bpc" id="L64" title="2 of 4 branches missed.">        if (units.isEmpty() || units.size() &gt; MAX_AXES) throw new IllegalArgumentException(&quot;one to eight axes required&quot;);</span>
+<span class="fc" id="L65">        return List.copyOf(units);</span>
     }
 
     /** maxMappingsPerEntry bounds complete injective assignments per source; maxRetained bounds full refits globally. */

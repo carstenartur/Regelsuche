@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>BinaryFieldPacking.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.iteration</a> &gt; <span class="el_source">BinaryFieldPacking.java</span></div><h1>BinaryFieldPacking.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.iteration;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
+import static de.regelsuche.math.algorithms.iteration.IterationPolynomial.Unavailable;
+import static de.regelsuche.math.algorithms.iteration.IterationPolynomial.Work;
+
+/** Checked computed scalar-times-vector products in disjoint byte lanes, without an operand-indexed table. */
+public final class BinaryFieldPacking {
+    private BinaryFieldPacking() { }
+
+    public record Plan(int modulus, List&lt;Integer&gt; shifts, long selectionMask) {
+<span class="fc" id="L16">        public Plan {</span>
+<span class="fc" id="L17">            Objects.requireNonNull(shifts);</span>
+<span class="fc" id="L18">            var bounded = new ArrayList&lt;Integer&gt;();</span>
+<span class="fc bfc" id="L19" title="All 2 branches covered.">            for (Integer shift : shifts) {</span>
+<span class="pc bpc" id="L20" title="1 of 2 branches missed.">                if (bounded.size() == Long.BYTES) throw new IllegalArgumentException(&quot;BINARY_PACKING_LANE_LIMIT&quot;);</span>
+<span class="fc" id="L21">                bounded.add(Objects.requireNonNull(shift));</span>
+<span class="fc" id="L22">            }</span>
+<span class="fc" id="L23">            shifts = List.copyOf(bounded);</span>
+<span class="fc" id="L24">        }</span>
+    }
+<span class="fc" id="L26">    public record Result(Optional&lt;Verified&gt; verified, String reason, long work) { }</span>
+
+    public static final class Verified {
+        private final BinaryFieldArithmetic.Domain field;
+        private final Plan plan;
+<span class="fc" id="L31">        private Verified(BinaryFieldArithmetic.Domain field, Plan plan) { this.field = field; this.plan = plan; }</span>
+<span class="nc" id="L32">        public Plan plan() { return plan; }</span>
+        /** The fixed public degree controls the loop; secret operands only participate in bit arithmetic. */
+        public long multiply(int scalar, long values) {
+<span class="fc" id="L35">            long result = 0;</span>
+<span class="fc" id="L36">            int multiple = scalar &amp; field.mask();</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">            for (int bit = 0; bit &lt; field.degree(); bit++) {</span>
+<span class="fc" id="L38">                result ^= ((values &gt;&gt;&gt; bit) &amp; plan.selectionMask()) * multiple;</span>
+<span class="fc" id="L39">                multiple = ((multiple &lt;&lt; 1) ^ (plan.modulus() &amp; -(multiple &gt;&gt;&gt; (field.degree() - 1)))) &amp; field.mask();</span>
+            }
+<span class="fc" id="L41">            return result;</span>
+        }
+    }
+
+    public static Result prepare(BinaryFieldArithmetic.Verified field, int lanes, IterationLimits limits,
+            BooleanSupplier cancellation) {
+<span class="fc" id="L47">        Objects.requireNonNull(field);</span>
+<span class="fc" id="L48">        return prepare(field.domain(), lanes, limits, cancellation);</span>
+    }
+
+    public static Result prepare(BinaryFieldArithmetic.Domain field, int lanes, IterationLimits limits,
+            BooleanSupplier cancellation) {
+<span class="fc" id="L53">        Objects.requireNonNull(field);</span>
+<span class="pc bpc" id="L54" title="1 of 4 branches missed.">        if (lanes &lt; 1 || lanes &gt; Long.BYTES) return new Result(Optional.empty(), &quot;BINARY_PACKING_LANE_LIMIT&quot;, 0);</span>
+<span class="fc" id="L55">        var shifts = new ArrayList&lt;Integer&gt;(); long selector = 0;</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">        for (int lane = 0; lane &lt; lanes; lane++) { shifts.add(lane * 8); selector |= 1L &lt;&lt; (lane * 8); }</span>
+<span class="fc" id="L57">        return verify(field, new Plan(field.modulus(), shifts, selector), limits, cancellation);</span>
+    }
+
+    /** Independent layout and no-carry check. Integer multiplication of 0/1 byte lanes
+     * by one value below 256 has disjoint eight-bit supports. Its distributivity, followed
+     * by bitwise XOR, establishes the map for every packed word from its bit projections.
+     */
+    public static Result verify(BinaryFieldArithmetic.Verified field, Plan plan, IterationLimits limits,
+            BooleanSupplier cancellation) {
+<span class="fc" id="L66">        Objects.requireNonNull(field);</span>
+<span class="fc" id="L67">        return verify(field.domain(), plan, limits, cancellation);</span>
+    }
+
+    public static Result verify(BinaryFieldArithmetic.Domain field, Plan plan, IterationLimits limits,
+            BooleanSupplier cancellation) {
+<span class="fc" id="L72">        Objects.requireNonNull(field); Objects.requireNonNull(plan);</span>
+<span class="fc" id="L73">        var work = new Work(limits, cancellation, 0);</span>
+        try {
+<span class="fc" id="L75">            int lanes = plan.shifts().size();</span>
+<span class="fc" id="L76">            work.charge(lanes + 1L);</span>
+<span class="pc bpc" id="L77" title="1 of 8 branches missed.">            if (plan.modulus() != field.modulus() || lanes &lt; 1 || lanes &gt; Long.BYTES || lanes &gt; limits.maximumTerms())</span>
+<span class="fc" id="L78">                throw new Unavailable(&quot;BINARY_PACKING_SOURCE_OR_LAYOUT&quot;);</span>
+<span class="fc" id="L79">            long selector = 0;</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">            for (int lane = 0; lane &lt; lanes; lane++) {</span>
+<span class="fc" id="L81">                int shift = plan.shifts().get(lane);</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">                if (shift != lane * 8) throw new Unavailable(&quot;BINARY_PACKING_OVERLAPPING_OR_REORDERED_LANES&quot;);</span>
+<span class="fc" id="L83">                selector |= 1L &lt;&lt; shift;</span>
+            }
+<span class="fc bfc" id="L85" title="All 2 branches covered.">            if (selector != plan.selectionMask()) throw new Unavailable(&quot;BINARY_PACKING_SELECTION_MASK&quot;);</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">            for (int scalar = 0; scalar &lt;= field.mask(); scalar++) {</span>
+<span class="fc" id="L87">                int multiple = scalar;</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">                for (int bit = 0; bit &lt; field.degree(); bit++) {</span>
+<span class="fc" id="L89">                    work.charge(field.degree() + 2L * lanes);</span>
+<span class="pc bpc" id="L90" title="3 of 6 branches missed.">                    if (multiple != field.multiply(scalar, 1 &lt;&lt; bit) || multiple &lt; 0 || multiple &gt; 255)</span>
+<span class="nc" id="L91">                        throw new Unavailable(&quot;BINARY_PACKING_SCALAR_BASIS&quot;);</span>
+<span class="fc" id="L92">                    long allLanes = selector * multiple;</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">                    for (int lane = 0; lane &lt; lanes; lane++) {</span>
+<span class="fc" id="L94">                        int shift = plan.shifts().get(lane);</span>
+<span class="pc bpc" id="L95" title="1 of 2 branches missed.">                        if (((allLanes &gt;&gt;&gt; shift) &amp; 255) != multiple)</span>
+<span class="nc" id="L96">                            throw new Unavailable(&quot;BINARY_PACKING_CARRY&quot;);</span>
+<span class="fc" id="L97">                        long contribution = (1L &lt;&lt; shift) * multiple;</span>
+                        // Highest lane wraps only above bit 63, where neither source nor output has a bit.
+<span class="pc bpc" id="L99" title="2 of 6 branches missed.">                        if ((contribution &gt;&gt;&gt; shift) != multiple || (shift &gt; 0 &amp;&amp; (contribution &amp; ((1L &lt;&lt; shift) - 1)) != 0))</span>
+<span class="nc" id="L100">                            throw new Unavailable(&quot;BINARY_PACKING_PROJECTION&quot;);</span>
+                    }
+<span class="fc" id="L102">                    multiple = ((multiple &lt;&lt; 1) ^ (plan.modulus() &amp; -(multiple &gt;&gt;&gt; (field.degree() - 1)))) &amp; field.mask();</span>
+                }
+            }
+<span class="fc" id="L105">            return new Result(Optional.of(new Verified(field, plan)), &quot;VERIFIED_COMPUTED_BINARY_PACKING&quot;, work.used());</span>
+<span class="fc" id="L106">        } catch (Unavailable stop) {</span>
+<span class="fc" id="L107">            return new Result(Optional.empty(), stop.getMessage(), work.used());</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

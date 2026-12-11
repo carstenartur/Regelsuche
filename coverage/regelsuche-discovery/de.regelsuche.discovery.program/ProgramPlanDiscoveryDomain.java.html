@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ProgramPlanDiscoveryDomain.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-discovery</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.discovery.program</a> &gt; <span class="el_source">ProgramPlanDiscoveryDomain.java</span></div><h1>ProgramPlanDiscoveryDomain.java</h1><pre class="source lang-java linenums">package de.regelsuche.discovery.program;
+
+import de.regelsuche.discovery.domain.DiscoveryDomain;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.TreeMap;
+import java.util.function.Function;
+import static de.regelsuche.discovery.program.ProgramPlan.*;
+
+/** Ordinary bounded discovery over program regions; conditional model evidence is never Java rewrite authority. */
+<span class="fc" id="L13">public final class ProgramPlanDiscoveryDomain implements DiscoveryDomain&lt;ProgramPlanDiscoveryDomain.State,</span>
+        ProgramPlanDiscoveryDomain.Candidate, ProgramPlanDiscoveryDomain.Certificate&gt; {
+    public static final String ID = &quot;program-plan&quot;;
+    public static final String REVISION = &quot;v1&quot;;
+
+    /** Per-run resources deliberately do not participate in persistent state identity. */
+    public static final class State {
+        private final ProgramPlanPlanner.Session session;
+        private final ProgramPlanPlanner.Analysis analysis;
+        private final int selected;
+<span class="fc" id="L23">        private State(ProgramPlanPlanner.Session session, ProgramPlanPlanner.Analysis analysis, int selected) {</span>
+<span class="fc" id="L24">            this.session = session; this.analysis = analysis; this.selected = selected;</span>
+<span class="fc" id="L25">        }</span>
+<span class="fc" id="L26">        public ProgramPlan source() { return session.source; }</span>
+<span class="fc" id="L27">        public ProgramPlanPlanner.Analysis analysis() { return analysis; }</span>
+<span class="nc" id="L28">        public int selected() { return selected; }</span>
+    }
+    public static final class Candidate {
+        private final State state;
+<span class="fc" id="L32">        private Candidate(State state) { this.state = state; }</span>
+<span class="fc" id="L33">        public ProgramPlan source() { return state.source(); }</span>
+<span class="fc" id="L34">        public Alternative alternative() { return state.analysis.alternatives().get(state.selected); }</span>
+    }
+    /** A replayed identity of the typed model, optionally under the listed caller assumptions. */
+<span class="fc" id="L37">    public record Certificate(String sourceHash, Alternative alternative, Admission admission, String scope) {</span>
+<span class="fc" id="L38">        public boolean authorizesJavaRewrite() { return false; }</span>
+    }
+
+<span class="fc" id="L41">    @Override public String domainId() { return ID; }</span>
+<span class="fc" id="L42">    @Override public String revision() { return REVISION; }</span>
+<span class="fc" id="L43">    @Override public String stateType() { return &quot;program-region-state/v1&quot;; }</span>
+<span class="fc" id="L44">    @Override public String candidateType() { return &quot;program-region-alternative/v1&quot;; }</span>
+<span class="fc" id="L45">    @Override public String certificateType() { return &quot;conditional-program-identity/v1&quot;; }</span>
+
+<span class="fc" id="L47">    @Override public StateGenerator&lt;State&gt; generator() { return new StateGenerator&lt;&gt;() {</span>
+<span class="fc" id="L48">        @Override public String id() { return &quot;original-program-regions/v1&quot;; }</span>
+        @Override public List&lt;State&gt; generate(DiscoverySeed seed) {
+<span class="fc" id="L50">            ProgramPlan source = ProgramPlanJson.decode(seed.payload());</span>
+<span class="fc" id="L51">            var session = new ProgramPlanPlanner.Session(source, source.limits());</span>
+<span class="fc" id="L52">            return List.of(new State(session, session.discover(), -1));</span>
+        }
+    }; }
+    @Override public CanonicalCodec&lt;State&gt; stateCodec() {
+<span class="fc" id="L56">        return codec(&quot;program-state-json/v1&quot;, state -&gt; Map.of(&quot;source&quot;, state.source(), &quot;analysis&quot;, state.analysis,</span>
+<span class="fc" id="L57">            &quot;selected&quot;, state.selected));</span>
+    }
+<span class="fc" id="L59">    @Override public List&lt;Invariant&lt;State&gt;&gt; invariants() { return List.of(new Invariant&lt;&gt;() {</span>
+<span class="fc" id="L60">        @Override public String id() { return &quot;closed-program-state/v1&quot;; }</span>
+        @Override public InvariantResult check(State state) {
+<span class="pc bpc" id="L62" title="2 of 4 branches missed.">            return state.selected &gt;= -1 &amp;&amp; state.selected &lt; state.analysis.alternatives().size()</span>
+<span class="pc" id="L63">                ? InvariantResult.pass() : InvariantResult.fail(&quot;INVALID_PROGRAM_SELECTION&quot;);</span>
+        }
+    }); }
+<span class="fc" id="L66">    @Override public List&lt;TransitionOperator&lt;State&gt;&gt; operators() { return List.of(new TransitionOperator&lt;&gt;() {</span>
+<span class="fc" id="L67">        @Override public String id() { return &quot;checked-program-kernel-proposals/v1&quot;; }</span>
+        @Override public List&lt;Successor&lt;State&gt;&gt; apply(State state) {
+<span class="fc bfc" id="L69" title="All 2 branches covered.">            if (state.selected != -1) return List.of();</span>
+<span class="fc" id="L70">            var result = new ArrayList&lt;Successor&lt;State&gt;&gt;();</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">            for (int i = 0; i &lt; state.analysis.alternatives().size(); i++) {</span>
+<span class="fc" id="L72">                Alternative alternative = state.analysis.alternatives().get(i);</span>
+<span class="fc" id="L73">                result.add(new Successor&lt;&gt;(alternative.rule() + &quot;/region-&quot; + alternative.region(),</span>
+                    new State(state.session, state.analysis, i), 1,
+<span class="fc bfc" id="L75" title="All 2 branches covered.">                    alternative.admission() == Admission.MODEL_IDENTITY,</span>
+<span class="fc" id="L76">                    alternative.requirements().stream().map(r -&gt; r.obligation() + &quot;:&quot; + r.status()).toList(),</span>
+<span class="fc" id="L77">                    metrics(state.source(), alternative)));</span>
+            }
+<span class="fc" id="L79">            return List.copyOf(result);</span>
+        }
+    }); }
+<span class="fc" id="L82">    @Override public Objective&lt;State&gt; objective() { return new Objective&lt;&gt;() {</span>
+<span class="fc" id="L83">        @Override public String id() { return &quot;structural-cost-improvement/v1&quot;; }</span>
+        @Override public ObjectiveAssessment assess(State state) {
+<span class="fc bfc" id="L85" title="All 2 branches covered.">            if (state.selected &lt; 0) return new ObjectiveAssessment(0, false, Map.of(&quot;stage&quot;, &quot;original&quot;));</span>
+<span class="fc" id="L86">            Alternative alternative = state.analysis.alternatives().get(state.selected);</span>
+<span class="fc" id="L87">            return new ObjectiveAssessment(state.analysis.alternatives().size() - state.selected,</span>
+<span class="fc" id="L88">                true, metrics(state.source(), alternative));</span>
+        }
+    }; }
+<span class="fc" id="L91">    @Override public CandidateExtractor&lt;State, Candidate&gt; candidateExtractor() { return new CandidateExtractor&lt;&gt;() {</span>
+<span class="fc" id="L92">        @Override public String id() { return &quot;program-alternative-extraction/v1&quot;; }</span>
+<span class="fc" id="L93">        @Override public Candidate extract(CandidateContext&lt;State&gt; context) { return new Candidate(context.currentState()); }</span>
+    }; }
+    @Override public CanonicalCodec&lt;Candidate&gt; candidateCodec() {
+<span class="fc" id="L96">        return codec(&quot;program-alternative-json/v1&quot;, candidate -&gt; Map.of(&quot;source&quot;, candidate.source(), &quot;alternative&quot;, candidate.alternative()));</span>
+    }
+<span class="fc" id="L98">    @Override public CounterexampleGenerator&lt;Candidate&gt; counterexampleGenerator() { return new CounterexampleGenerator&lt;&gt;() {</span>
+<span class="fc" id="L99">        @Override public String id() { return &quot;explicit-contract-conflicts/v1&quot;; }</span>
+        @Override public CounterexampleResult search(Candidate candidate, int attemptBudget) {
+<span class="fc bfc" id="L101" title="All 2 branches covered.">            if (attemptBudget &lt; 1) return CounterexampleResult.inconclusive(0, &quot;COUNTEREXAMPLE_BUDGET&quot;, Map.of());</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">            var violated = candidate.alternative().requirements().stream().filter(r -&gt; r.status() == Status.VIOLATED).findFirst();</span>
+<span class="fc bfc" id="L103" title="All 2 branches covered.">            return violated.isPresent() ? CounterexampleResult.found(1, ProgramPlanJson.canonical(violated.orElseThrow()), Map.of())</span>
+<span class="fc" id="L104">                : CounterexampleResult.noneFound(1, Map.of(&quot;scope&quot;, &quot;no sampling; independent model replay follows&quot;));</span>
+        }
+    }; }
+<span class="fc" id="L107">    @Override public CandidateEvaluator&lt;Candidate, Certificate&gt; evaluator() { return new CandidateEvaluator&lt;&gt;() {</span>
+<span class="fc" id="L108">        @Override public String id() { return &quot;independent-program-kernel-replay/v1&quot;; }</span>
+        @Override public Evaluation&lt;Certificate&gt; evaluate(Candidate candidate) {
+<span class="fc" id="L110">            var alternative = candidate.alternative();</span>
+<span class="fc" id="L111">            var proof = candidate.state.session.verify(alternative);</span>
+<span class="fc" id="L112">            var properties = new TreeMap&lt;&gt;(metrics(candidate.source(), alternative));</span>
+<span class="fc" id="L113">            properties.put(&quot;verificationWork&quot;, Long.toString(proof.work()));</span>
+<span class="fc" id="L114">            properties.put(&quot;verification&quot;, proof.reason());</span>
+<span class="fc bfc" id="L115" title="All 2 branches covered.">            if (!proof.accepted()) return Evaluation.inconclusive(proof.reason(), properties);</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">            if (alternative.admission() == Admission.OPEN) return Evaluation.inconclusive(&quot;OPEN_CALLER_OBLIGATIONS&quot;, properties);</span>
+<span class="pc bpc" id="L117" title="1 of 2 branches missed.">            if (alternative.admission() == Admission.REFUTED) return Evaluation.refuted(&quot;VIOLATED_CALLER_OBLIGATIONS&quot;, properties);</span>
+<span class="fc bfc" id="L118" title="All 2 branches covered.">            if (alternative.targetCost().score(candidate.source().weights()).compareTo(alternative.originalCost().score(candidate.source().weights())) &gt;= 0)</span>
+<span class="fc" id="L119">                return Evaluation.unsupported(&quot;ORIGINAL_STRUCTURAL_COST_IS_NOT_WORSE&quot;, properties);</span>
+<span class="fc" id="L120">            var certificate = new Certificate(codec(&quot;program-source-json/v1&quot;, Function.identity()).contentHash(candidate.source()),</span>
+<span class="fc" id="L121">                alternative, alternative.admission(), &quot;typed-model-only; no Java source authorization&quot;);</span>
+<span class="fc bfc" id="L122" title="All 2 branches covered.">            return Evaluation.confirmed(certificate, alternative.admission() == Admission.MODEL_IDENTITY</span>
+<span class="fc" id="L123">                ? &quot;EXACT_TYPED_MODEL_IDENTITY&quot; : &quot;CONDITIONAL_ON_EXPLICIT_CALLER_CONTRACT&quot;, properties);</span>
+        }
+    }; }
+<span class="fc" id="L126">    @Override public CanonicalCodec&lt;Certificate&gt; certificateCodec() { return codec(&quot;program-certificate-json/v1&quot;, Function.identity()); }</span>
+<span class="fc" id="L127">    @Override public CertificateRenderer&lt;Certificate&gt; certificateRenderer() { return new CertificateRenderer&lt;&gt;() {</span>
+<span class="fc" id="L128">        @Override public String id() { return &quot;conditional-program-certificate-renderer/v1&quot;; }</span>
+        @Override public CertificateRendering render(Certificate certificate) {
+<span class="fc" id="L130">            return new CertificateRendering(&quot;conditional-program-identity&quot;, &quot;json&quot;, ProgramPlanJson.canonical(certificate));</span>
+        }
+    }; }
+<span class="fc" id="L133">    @Override public EvidenceAdapter&lt;State, Candidate, Certificate&gt; evidenceAdapter() { return new EvidenceAdapter&lt;&gt;() {</span>
+<span class="fc" id="L134">        @Override public String id() { return &quot;program-conditions-and-costs/v1&quot;; }</span>
+        @Override public DomainPayload adapt(Optional&lt;State&gt; initial, Optional&lt;Candidate&gt; candidate, Optional&lt;Certificate&gt; certificate) {
+<span class="fc" id="L136">            var properties = new TreeMap&lt;String, String&gt;();</span>
+<span class="fc" id="L137">            initial.ifPresent(state -&gt; {</span>
+<span class="fc" id="L138">                properties.put(&quot;analysis&quot;, ProgramPlanJson.canonical(state.analysis));</span>
+<span class="fc" id="L139">                properties.put(&quot;original&quot;, ProgramPlanJson.encode(state.source()));</span>
+<span class="fc" id="L140">                properties.put(&quot;mathematicalWork&quot;, Long.toString(state.session.work.used()));</span>
+<span class="fc" id="L141">            });</span>
+<span class="fc" id="L142">            properties.put(&quot;costScope&quot;, &quot;structural model; no measured speedup&quot;);</span>
+<span class="fc" id="L143">            properties.put(&quot;javaRewriteAuthorized&quot;, &quot;false&quot;);</span>
+<span class="fc" id="L144">            properties.put(&quot;selectionAdmission&quot;, candidate.map(c -&gt; c.alternative().admission().name()).orElse(&quot;NONE&quot;));</span>
+<span class="fc" id="L145">            return new DomainPayload(&quot;program-plan-evidence/v1&quot;, properties);</span>
+        }
+    }; }
+    private static Map&lt;String, String&gt; metrics(ProgramPlan source, Alternative alternative) {
+<span class="fc" id="L149">        return Map.of(&quot;originalCost&quot;, alternative.originalCost().score(source.weights()).toString(),</span>
+<span class="fc" id="L150">            &quot;targetCost&quot;, alternative.targetCost().score(source.weights()).toString(),</span>
+<span class="fc" id="L151">            &quot;admission&quot;, alternative.admission().name(), &quot;requirements&quot;, ProgramPlanJson.canonical(alternative.requirements()),</span>
+            &quot;costScope&quot;, &quot;structural&quot;);
+    }
+<span class="fc" id="L154">    private static &lt;T&gt; CanonicalCodec&lt;T&gt; codec(String id, Function&lt;T, ?&gt; projection) { return new CanonicalCodec&lt;&gt;() {</span>
+<span class="fc" id="L155">        @Override public String id() { return id; }</span>
+<span class="fc" id="L156">        @Override public String canonicalForm(T value) { return ProgramPlanJson.canonical(projection.apply(value)); }</span>
+    }; }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

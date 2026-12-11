@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>DeclaredWorkBudget.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-core</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.work</a> &gt; <span class="el_source">DeclaredWorkBudget.java</span></div><h1>DeclaredWorkBudget.java</h1><pre class="source lang-java linenums">package de.regelsuche.work;
+
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Objects;
+import java.util.OptionalLong;
+import java.util.function.LongConsumer;
+
+/** A finite allowance for one declared logical work model, never a wall-clock or JVM-cost bound. */
+public record DeclaredWorkBudget(String schema, String modelRevision, List&lt;String&gt; phases, long maximumUnits) {
+    public static final String SCHEMA = &quot;regelsuche.declared-work-budget/v1&quot;;
+    public static final String RECEIPT_SCHEMA = &quot;regelsuche.declared-work-receipt/v1&quot;;
+
+    public DeclaredWorkBudget(String modelRevision, List&lt;String&gt; phases, long maximumUnits) {
+<span class="fc" id="L19">        this(SCHEMA, modelRevision, phases, maximumUnits);</span>
+<span class="fc" id="L20">    }</span>
+
+<span class="fc" id="L22">    public DeclaredWorkBudget {</span>
+<span class="fc bfc" id="L23" title="All 2 branches covered.">        if (!SCHEMA.equals(schema)) throw new IllegalArgumentException(&quot;unsupported work budget schema&quot;);</span>
+<span class="fc" id="L24">        requireIdentifier(modelRevision);</span>
+<span class="fc" id="L25">        phases = List.copyOf(phases);</span>
+<span class="pc bpc" id="L26" title="4 of 8 branches missed.">        if (phases.isEmpty() || phases.size() &gt; 64 || phases.stream().distinct().count() != phases.size()</span>
+<span class="nc" id="L27">                || maximumUnits &lt; 0) throw new IllegalArgumentException(&quot;invalid declared work budget&quot;);</span>
+<span class="fc" id="L28">        phases.forEach(DeclaredWorkBudget::requireIdentifier);</span>
+<span class="fc" id="L29">    }</span>
+
+    /** Includes the model revision, ordered phase inventory and allowance. */
+    public String contentHash() {
+<span class="fc" id="L33">        var material = new StringBuilder();</span>
+<span class="fc" id="L34">        append(material, schema);</span>
+<span class="fc" id="L35">        append(material, modelRevision);</span>
+<span class="fc" id="L36">        append(material, Long.toString(maximumUnits));</span>
+<span class="fc" id="L37">        phases.forEach(phase -&gt; append(material, phase));</span>
+<span class="fc" id="L38">        return hash(material.toString());</span>
+    }
+
+<span class="fc" id="L41">    public Ledger open() { return new Ledger(this); }</span>
+
+<span class="fc" id="L43">    public enum Coverage { MEASURED, NOT_REACHED, NOT_MEASURED }</span>
+<span class="fc" id="L44">    public enum Status { COMPLETED, BUDGET_EXHAUSTED, MEASUREMENT_UNAVAILABLE }</span>
+
+    /** A missing measurement has no numeric value; measured zero and an unreached phase remain distinct. */
+    public record Measurement(String phase, Coverage coverage, Long units, String reason) {
+<span class="fc" id="L48">        public Measurement {</span>
+<span class="fc" id="L49">            requireIdentifier(phase);</span>
+<span class="fc" id="L50">            Objects.requireNonNull(coverage);</span>
+<span class="fc" id="L51">            Objects.requireNonNull(reason);</span>
+<span class="pc bpc" id="L52" title="1 of 6 branches missed.">            if (reason.codePoints().anyMatch(value -&gt; value &gt;= 0xD800 &amp;&amp; value &lt;= 0xDFFF))</span>
+<span class="fc" id="L53">                throw new IllegalArgumentException(&quot;work measurement reason is not valid Unicode&quot;);</span>
+<span class="pc bpc" id="L54" title="4 of 12 branches missed.">            if (coverage == Coverage.MEASURED ? units == null || units &lt; 0 || !reason.isEmpty()</span>
+<span class="pc bpc" id="L55" title="2 of 4 branches missed.">                    : units != null || (coverage == Coverage.NOT_MEASURED ? reason.isBlank() : !reason.isEmpty())) {</span>
+<span class="nc" id="L56">                throw new IllegalArgumentException(&quot;inconsistent work measurement&quot;);</span>
+            }
+<span class="fc" id="L58">        }</span>
+    }
+
+    /** The refused operation did not run. Remaining units are not manufactured into consumed work. */
+    public record DeniedCharge(String phase, long requestedUnits, long remainingUnits) implements java.io.Serializable {
+        private static final long serialVersionUID = 1L;
+<span class="fc" id="L64">        public DeniedCharge {</span>
+<span class="fc" id="L65">            requireIdentifier(phase);</span>
+<span class="pc bpc" id="L66" title="2 of 4 branches missed.">            if (remainingUnits &lt; 0 || requestedUnits &lt;= remainingUnits)</span>
+<span class="nc" id="L67">                throw new IllegalArgumentException(&quot;charge fits the remaining allowance&quot;);</span>
+<span class="fc" id="L68">        }</span>
+    }
+
+    public record Receipt(String schema, DeclaredWorkBudget budget, List&lt;Measurement&gt; measurements,
+                          Status status, DeniedCharge deniedCharge) {
+<span class="fc" id="L73">        public Receipt {</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">            if (!RECEIPT_SCHEMA.equals(schema)) throw new IllegalArgumentException(&quot;unsupported work receipt schema&quot;);</span>
+<span class="fc" id="L75">            Objects.requireNonNull(budget);</span>
+<span class="fc" id="L76">            measurements = List.copyOf(measurements);</span>
+<span class="fc" id="L77">            Objects.requireNonNull(status);</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">            if (!measurements.stream().map(Measurement::phase).toList().equals(budget.phases()))</span>
+<span class="fc" id="L79">                throw new IllegalArgumentException(&quot;work phase inventory differs from budget&quot;);</span>
+<span class="fc" id="L80">            long observed = sum(measurements);</span>
+<span class="fc bfc" id="L81" title="All 2 branches covered.">            boolean missing = measurements.stream().anyMatch(m -&gt; m.coverage() == Coverage.NOT_MEASURED);</span>
+<span class="pc bpc" id="L82" title="3 of 18 branches missed.">            if (observed &gt; budget.maximumUnits()</span>
+                    || (status == Status.BUDGET_EXHAUSTED) != (deniedCharge != null)
+                    || (status == Status.MEASUREMENT_UNAVAILABLE) != (missing &amp;&amp; deniedCharge == null)
+<span class="pc bpc" id="L85" title="1 of 2 branches missed.">                    || deniedCharge != null &amp;&amp; (!budget.phases().contains(deniedCharge.phase())</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">                        || deniedCharge.remainingUnits() != budget.maximumUnits() - observed)) {</span>
+<span class="fc" id="L87">                throw new IllegalArgumentException(&quot;work receipt does not balance&quot;);</span>
+            }
+<span class="fc" id="L89">        }</span>
+
+<span class="fc" id="L91">        public long observedUnits() { return sum(measurements); }</span>
+
+        /** The total of the declared model is unavailable if any executed phase was not measured. */
+        public OptionalLong totalUnits() {
+<span class="fc bfc" id="L95" title="All 4 branches covered.">            return measurements.stream().anyMatch(m -&gt; m.coverage() == Coverage.NOT_MEASURED)</span>
+<span class="fc" id="L96">                ? OptionalLong.empty() : OptionalLong.of(observedUnits());</span>
+        }
+
+        public String contentHash() {
+<span class="fc" id="L100">            var material = new StringBuilder();</span>
+<span class="fc" id="L101">            append(material, schema);</span>
+<span class="fc" id="L102">            append(material, budget.contentHash());</span>
+<span class="fc" id="L103">            append(material, status.name());</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">            for (var m : measurements) {</span>
+<span class="fc" id="L105">                append(material, m.phase()); append(material, m.coverage().name());</span>
+<span class="fc bfc" id="L106" title="All 2 branches covered.">                append(material, m.units() == null ? &quot;&quot; : m.units().toString()); append(material, m.reason());</span>
+<span class="fc" id="L107">            }</span>
+<span class="pc bpc" id="L108" title="1 of 2 branches missed.">            if (deniedCharge != null) {</span>
+<span class="nc" id="L109">                append(material, deniedCharge.phase()); append(material, Long.toString(deniedCharge.requestedUnits()));</span>
+<span class="nc" id="L110">                append(material, Long.toString(deniedCharge.remainingUnits()));</span>
+            }
+<span class="fc" id="L112">            return hash(material.toString());</span>
+        }
+    }
+
+    /** One ledger is shared by all producers. Its phase values are the only source of the total. */
+    public static final class Ledger {
+        private final DeclaredWorkBudget budget;
+<span class="fc" id="L119">        private final LinkedHashMap&lt;String, Measurement&gt; measurements = new LinkedHashMap&lt;&gt;();</span>
+        private DeniedCharge denied;
+        private boolean closed;
+
+<span class="fc" id="L123">        private Ledger(DeclaredWorkBudget budget) {</span>
+<span class="fc" id="L124">            this.budget = budget;</span>
+<span class="fc" id="L125">            budget.phases().forEach(phase -&gt; measurements.put(phase,</span>
+                new Measurement(phase, Coverage.NOT_REACHED, null, &quot;&quot;)));
+<span class="fc" id="L127">        }</span>
+
+        public LongConsumer before(String phase) {
+<span class="fc" id="L130">            requirePhase(phase);</span>
+<span class="fc" id="L131">            return units -&gt; charge(phase, units);</span>
+        }
+
+        /** A caller may catch its own stop without swallowing an enclosing producer's budget exception. */
+        public boolean owns(Exhausted exhaustion) {
+<span class="pc bpc" id="L136" title="1 of 4 branches missed.">            return denied != null &amp;&amp; exhaustion.deniedCharge() == denied;</span>
+        }
+
+        /** Debit before the declared operation, including rejected attempts and unsuccessful proof work. */
+        public void charge(String phase, long units) {
+<span class="fc bfc" id="L141" title="All 2 branches covered.">            if (closed) throw new IllegalStateException(&quot;work receipt already published&quot;);</span>
+<span class="fc bfc" id="L142" title="All 2 branches covered.">            if (denied != null) throw new Exhausted(denied);</span>
+<span class="fc" id="L143">            var previous = requirePhase(phase);</span>
+<span class="pc bpc" id="L144" title="1 of 4 branches missed.">            if (units &lt; 0 || previous.coverage() == Coverage.NOT_MEASURED)</span>
+<span class="fc" id="L145">                throw new IllegalArgumentException(&quot;invalid or unavailable work charge&quot;);</span>
+<span class="pc bpc" id="L146" title="1 of 2 branches missed.">            long spent = previous.units() == null ? 0 : previous.units();</span>
+<span class="fc" id="L147">            long remaining = budget.maximumUnits() - sum(measurements.values());</span>
+<span class="fc bfc" id="L148" title="All 2 branches covered.">            if (units &gt; remaining) {</span>
+<span class="fc" id="L149">                denied = new DeniedCharge(phase, units, remaining);</span>
+<span class="fc" id="L150">                measurements.put(phase, new Measurement(phase, Coverage.MEASURED, spent, &quot;&quot;));</span>
+<span class="fc" id="L151">                throw new Exhausted(denied);</span>
+            }
+<span class="fc" id="L153">            measurements.put(phase, new Measurement(phase, Coverage.MEASURED, Math.addExact(spent, units), &quot;&quot;));</span>
+<span class="fc" id="L154">        }</span>
+
+        /** Records an observation gap; it cannot erase already charged work. */
+        public void notMeasured(String phase, String reason) {
+<span class="pc bpc" id="L158" title="2 of 4 branches missed.">            if (closed || denied != null) throw new IllegalStateException(&quot;work ledger has stopped&quot;);</span>
+<span class="fc bfc" id="L159" title="All 2 branches covered.">            if (requirePhase(phase).coverage() != Coverage.NOT_REACHED)</span>
+<span class="fc" id="L160">                throw new IllegalStateException(&quot;cannot replace an existing measurement&quot;);</span>
+<span class="fc" id="L161">            measurements.put(phase, new Measurement(phase, Coverage.NOT_MEASURED, null, reason));</span>
+<span class="fc" id="L162">        }</span>
+
+        public Receipt finish() {
+<span class="fc bfc" id="L165" title="All 2 branches covered.">            if (closed) throw new IllegalStateException(&quot;work receipt already published&quot;);</span>
+<span class="fc" id="L166">            closed = true;</span>
+<span class="fc" id="L167">            var values = List.copyOf(measurements.values());</span>
+<span class="fc bfc" id="L168" title="All 2 branches covered.">            var status = denied != null ? Status.BUDGET_EXHAUSTED</span>
+<span class="fc bfc" id="L169" title="All 4 branches covered.">                : values.stream().anyMatch(m -&gt; m.coverage() == Coverage.NOT_MEASURED)</span>
+<span class="fc" id="L170">                    ? Status.MEASUREMENT_UNAVAILABLE : Status.COMPLETED;</span>
+<span class="fc" id="L171">            return new Receipt(RECEIPT_SCHEMA, budget, values, status, denied);</span>
+        }
+
+        private Measurement requirePhase(String phase) {
+<span class="fc" id="L175">            var measurement = measurements.get(phase);</span>
+<span class="fc bfc" id="L176" title="All 2 branches covered.">            if (measurement == null) throw new IllegalArgumentException(&quot;undeclared work phase: &quot; + phase);</span>
+<span class="fc" id="L177">            return measurement;</span>
+        }
+    }
+
+    /** Deliberately separate from malformed-input and local proof-limit exceptions. */
+    public static final class Exhausted extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+        private final DeniedCharge deniedCharge;
+        private Exhausted(DeniedCharge deniedCharge) {
+<span class="fc" id="L186">            super(&quot;declared work budget exhausted at &quot; + deniedCharge.phase());</span>
+<span class="fc" id="L187">            this.deniedCharge = deniedCharge;</span>
+<span class="fc" id="L188">        }</span>
+<span class="fc" id="L189">        public DeniedCharge deniedCharge() { return deniedCharge; }</span>
+    }
+
+    private static long sum(Iterable&lt;Measurement&gt; measurements) {
+<span class="fc" id="L193">        long result = 0;</span>
+<span class="fc bfc" id="L194" title="All 4 branches covered.">        for (var measurement : measurements) if (measurement.units() != null)</span>
+<span class="fc" id="L195">            result = Math.addExact(result, measurement.units());</span>
+<span class="fc" id="L196">        return result;</span>
+    }
+    private static void requireIdentifier(String value) {
+<span class="pc bpc" id="L199" title="2 of 4 branches missed.">        if (value == null || !value.matches(&quot;[A-Za-z0-9._/-]{1,160}&quot;))</span>
+<span class="nc" id="L200">            throw new IllegalArgumentException(&quot;invalid work model or phase identifier&quot;);</span>
+<span class="fc" id="L201">    }</span>
+    private static void append(StringBuilder material, String value) {
+<span class="fc" id="L203">        material.append(value.length()).append(':').append(value);</span>
+<span class="fc" id="L204">    }</span>
+    private static String hash(String value) {
+<span class="fc" id="L206">        try { return HexFormat.of().formatHex(MessageDigest.getInstance(&quot;SHA-256&quot;).digest(value.getBytes(StandardCharsets.UTF_8))); }</span>
+<span class="nc" id="L207">        catch (NoSuchAlgorithmException impossible) { throw new IllegalStateException(impossible); }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

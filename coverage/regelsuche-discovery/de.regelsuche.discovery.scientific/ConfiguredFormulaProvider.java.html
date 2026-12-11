@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ConfiguredFormulaProvider.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-discovery</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.discovery.scientific</a> &gt; <span class="el_source">ConfiguredFormulaProvider.java</span></div><h1>ConfiguredFormulaProvider.java</h1><pre class="source lang-java linenums">package de.regelsuche.discovery.scientific;
+
+import de.regelsuche.math.algorithms.scientific.EquationCandidateContext;
+import de.regelsuche.math.algorithms.scientific.EquationCandidateProvider;
+import de.regelsuche.math.algorithms.scientific.ScientificFormula;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.net.http.HttpTimeoutException;
+import java.nio.ByteBuffer;
+import java.time.Duration;
+import java.util.List;
+import java.util.Objects;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Flow;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Supplier;
+
+/**
+ * Explicitly configured Chat-Completions-compatible proposals. Construction performs no request.
+ * Only fitting rows are transmitted, only bounded typed formulas are accepted, and discovery
+ * subsequently fits and validates them. No endpoint or authentication is read from the environment.
+ */
+public final class ConfiguredFormulaProvider implements EquationCandidateProvider, AutoCloseable {
+<span class="fc" id="L34">    public enum Status { NOT_REQUESTED, PROPOSED, EMPTY, DISABLED, CLOSED, REQUEST_LIMIT, INPUT_LIMIT,</span>
+<span class="fc" id="L35">        AUTHENTICATION_ERROR, HTTP_ERROR, TIMEOUT, RESPONSE_LIMIT, INVALID_RESPONSE, TRANSPORT_FAILURE, CANCELLED }</span>
+
+    /** Explicit bounds; the request timeout covers the full response body, not only headers. */
+    public record Limits(int maxRows, int maxProposals, int maxRequestBytes, int maxResponseBytes,
+                         int maxOutputTokens, int maxRequests, Duration connectTimeout, Duration requestTimeout) {
+<span class="fc" id="L40">        public Limits {</span>
+<span class="fc" id="L41">            range(maxRows, 2, 256);</span>
+<span class="fc" id="L42">            range(maxProposals, 1, 64);</span>
+<span class="fc" id="L43">            range(maxRequestBytes, 256, 1_048_576);</span>
+<span class="fc" id="L44">            range(maxResponseBytes, 128, 1_048_576);</span>
+<span class="fc" id="L45">            range(maxOutputTokens, 1, 16_384);</span>
+<span class="fc" id="L46">            range(maxRequests, 0, 32);</span>
+<span class="fc" id="L47">            duration(connectTimeout, Duration.ofSeconds(60));</span>
+<span class="fc" id="L48">            duration(requestTimeout, Duration.ofSeconds(120));</span>
+<span class="fc" id="L49">        }</span>
+
+        public static Limits standard() {
+<span class="fc" id="L52">            return new Limits(64, 8, 65_536, 131_072, 2_048, 1, Duration.ofSeconds(3), Duration.ofSeconds(10));</span>
+        }
+
+        private static void range(int value, int minimum, int maximum) {
+<span class="pc bpc" id="L56" title="2 of 4 branches missed.">            if (value &lt; minimum || value &gt; maximum) throw new IllegalArgumentException(&quot;proposal limit outside supported range&quot;);</span>
+<span class="fc" id="L57">        }</span>
+
+        private static void duration(Duration value, Duration maximum) {
+<span class="fc" id="L60">            Objects.requireNonNull(value, &quot;timeout&quot;);</span>
+<span class="pc bpc" id="L61" title="2 of 4 branches missed.">            if (value.compareTo(Duration.ofMillis(1)) &lt; 0 || value.compareTo(maximum) &gt; 0) {</span>
+<span class="nc" id="L62">                throw new IllegalArgumentException(&quot;proposal timeout outside supported range&quot;);</span>
+            }
+<span class="fc" id="L64">        }</span>
+    }
+
+    /**
+     * Snapshot of the latest completed call. The requests field counts reserved lifetime invocations,
+     * including authentication failures, not network transmissions or transparent HTTP-client retries.
+     * The provider initiates no application-level retries. The responseBytes field is capped at
+     * maxResponseBytes+1 (overflow sentinel).
+     * No endpoint, model response, authentication value or exception message is retained here.
+     */
+    public record Diagnostics(Status status, int requests, int inputRows, int proposed, long responseBytes, int httpStatus) {
+<span class="fc" id="L75">        public Diagnostics { Objects.requireNonNull(status, &quot;status&quot;); }</span>
+    }
+
+    private final String id;
+    private final URI endpoint;
+    private final String model;
+    private final Supplier&lt;String&gt; authorization;
+    private final Limits limits;
+    private final HttpClient client;
+<span class="fc" id="L84">    private final AtomicInteger requests = new AtomicInteger();</span>
+<span class="fc" id="L85">    private final AtomicBoolean closed = new AtomicBoolean();</span>
+<span class="fc" id="L86">    private final AtomicReference&lt;Diagnostics&gt; diagnostics = new AtomicReference&lt;&gt;(</span>
+            new Diagnostics(Status.NOT_REQUESTED, 0, 0, 0, 0, 0));
+
+    /** Authorization supplies the complete header value; an empty value omits the header. */
+    public ConfiguredFormulaProvider(URI endpoint, String model, Supplier&lt;String&gt; authorization, Limits limits) {
+<span class="fc" id="L91">        this(&quot;configured_endpoint&quot;, endpoint, model, authorization, limits);</span>
+<span class="fc" id="L92">    }</span>
+
+<span class="fc" id="L94">    public ConfiguredFormulaProvider(String id, URI endpoint, String model, Supplier&lt;String&gt; authorization, Limits limits) {</span>
+<span class="pc bpc" id="L95" title="2 of 4 branches missed.">        if (id == null || !id.matches(&quot;[A-Za-z0-9][A-Za-z0-9_.-]{0,63}&quot;)) throw new IllegalArgumentException(&quot;invalid provider identifier&quot;);</span>
+<span class="fc" id="L96">        validateEndpoint(endpoint);</span>
+<span class="pc bpc" id="L97" title="3 of 6 branches missed.">        if (model == null || model.isBlank() || model.length() &gt; 256) throw new IllegalArgumentException(&quot;invalid model identifier&quot;);</span>
+<span class="fc" id="L98">        this.id = id;</span>
+<span class="fc" id="L99">        this.endpoint = endpoint;</span>
+<span class="fc" id="L100">        this.model = model;</span>
+<span class="fc" id="L101">        this.authorization = Objects.requireNonNull(authorization, &quot;authorization&quot;);</span>
+<span class="fc" id="L102">        this.limits = Objects.requireNonNull(limits, &quot;limits&quot;);</span>
+<span class="fc" id="L103">        client = HttpClient.newBuilder().connectTimeout(limits.connectTimeout()).followRedirects(HttpClient.Redirect.NEVER).build();</span>
+<span class="fc" id="L104">    }</span>
+
+<span class="nc" id="L106">    @Override public String id() { return id; }</span>
+<span class="fc" id="L107">    public Diagnostics diagnostics() { return diagnostics.get(); }</span>
+
+    @Override public List&lt;ScientificFormula&gt; propose(EquationCandidateContext context) {
+<span class="fc" id="L110">        Objects.requireNonNull(context, &quot;context&quot;);</span>
+<span class="pc bpc" id="L111" title="1 of 2 branches missed.">        if (closed.get()) return fail(Status.CLOSED, 0, null);</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">        if (Thread.currentThread().isInterrupted()) return fail(Status.CANCELLED, 0, null);</span>
+<span class="pc bpc" id="L113" title="1 of 4 branches missed.">        if (context.budget().maxCandidates() == 0 || context.budget().maxEvaluations() == 0) return fail(Status.DISABLED, 0, null);</span>
+        FormulaProposalJson.Request payload;
+<span class="fc" id="L115">        try { payload = FormulaProposalJson.request(context, model, limits); }</span>
+<span class="fc" id="L116">        catch (RuntimeException ex) { return fail(Status.INPUT_LIMIT, 0, null); }</span>
+<span class="fc bfc" id="L117" title="All 2 branches covered.">        if (!reserve()) return fail(Status.REQUEST_LIMIT, payload.rows(), null);</span>
+        HttpRequest request;
+<span class="fc" id="L119">        try { request = request(payload.body()); }</span>
+<span class="fc" id="L120">        catch (RuntimeException ex) { return fail(Status.AUTHENTICATION_ERROR, payload.rows(), null); }</span>
+<span class="fc" id="L121">        return exchange(request, payload.rows(), payload.maxProposals(), context);</span>
+    }
+
+    private boolean reserve() {
+<span class="fc" id="L125">        int current = requests.get();</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">        while (current &lt; limits.maxRequests()) {</span>
+<span class="pc bpc" id="L127" title="1 of 2 branches missed.">            if (requests.compareAndSet(current, current + 1)) return true;</span>
+<span class="nc" id="L128">            current = requests.get();</span>
+        }
+<span class="fc" id="L130">        return false;</span>
+    }
+
+    private HttpRequest request(byte[] body) {
+<span class="fc" id="L134">        var builder = HttpRequest.newBuilder(endpoint).timeout(limits.requestTimeout())</span>
+<span class="fc" id="L135">                .header(&quot;Content-Type&quot;, &quot;application/json&quot;).header(&quot;Accept&quot;, &quot;application/json&quot;)</span>
+<span class="fc" id="L136">                .POST(HttpRequest.BodyPublishers.ofByteArray(body));</span>
+<span class="fc" id="L137">        var value = Objects.requireNonNull(authorization.get(), &quot;authorization value&quot;);</span>
+<span class="pc bpc" id="L138" title="1 of 2 branches missed.">        if (value.length() &gt; 8_192) throw new IllegalArgumentException(&quot;invalid authorization value&quot;);</span>
+<span class="pc bpc" id="L139" title="1 of 2 branches missed.">        if (!value.isEmpty()) builder.header(&quot;Authorization&quot;, value);</span>
+<span class="fc" id="L140">        return builder.build();</span>
+    }
+
+    private List&lt;ScientificFormula&gt; exchange(HttpRequest request, int rows, int maxProposals, EquationCandidateContext context) {
+<span class="fc" id="L144">        var metrics = new Transfer(limits.maxResponseBytes());</span>
+        CompletableFuture&lt;HttpResponse&lt;byte[]&gt;&gt; pending;
+<span class="fc" id="L146">        try { pending = client.sendAsync(request, metrics.handler()); }</span>
+<span class="pc" id="L147">        catch (RuntimeException ex) { return fail(Status.TRANSPORT_FAILURE, rows, metrics); }</span>
+        try {
+            // sendAsync(ofByteArray) completes only after the entire bounded body has arrived.
+<span class="fc" id="L150">            var response = pending.get(limits.requestTimeout().toNanos(), TimeUnit.NANOSECONDS);</span>
+<span class="pc bpc" id="L151" title="1 of 4 branches missed.">            if (response.statusCode() &lt; 200 || response.statusCode() &gt;= 300) return fail(Status.HTTP_ERROR, rows, metrics);</span>
+<span class="fc" id="L152">            return decode(response.body(), rows, maxProposals, context, metrics);</span>
+<span class="fc" id="L153">        } catch (TimeoutException ex) {</span>
+<span class="fc" id="L154">            pending.cancel(true);</span>
+<span class="fc" id="L155">            return fail(Status.TIMEOUT, rows, metrics);</span>
+<span class="nc" id="L156">        } catch (InterruptedException ex) {</span>
+<span class="nc" id="L157">            pending.cancel(true);</span>
+<span class="nc" id="L158">            Thread.currentThread().interrupt();</span>
+<span class="nc" id="L159">            return fail(Status.CANCELLED, rows, metrics);</span>
+<span class="fc" id="L160">        } catch (ExecutionException ex) {</span>
+<span class="fc" id="L161">            pending.cancel(true);</span>
+<span class="fc" id="L162">            return fail(failureStatus(ex, metrics), rows, metrics);</span>
+<span class="nc" id="L163">        } catch (CancellationException ex) {</span>
+<span class="nc" id="L164">            return fail(Status.CANCELLED, rows, metrics);</span>
+        }
+    }
+
+    private List&lt;ScientificFormula&gt; decode(byte[] bytes, int rows, int maxProposals,
+            EquationCandidateContext context, Transfer metrics) {
+        try {
+<span class="fc" id="L171">            var result = FormulaProposalJson.response(bytes, context, maxProposals);</span>
+<span class="pc bpc" id="L172" title="1 of 2 branches missed.">            diagnostics.set(new Diagnostics(result.isEmpty() ? Status.EMPTY : Status.PROPOSED, requests.get(),</span>
+<span class="fc" id="L173">                    rows, result.size(), metrics.bytes.get(), metrics.status.get()));</span>
+<span class="fc" id="L174">            return result;</span>
+<span class="fc" id="L175">        } catch (java.io.IOException | IllegalArgumentException ex) {</span>
+<span class="fc" id="L176">            return fail(Status.INVALID_RESPONSE, rows, metrics);</span>
+        }
+    }
+
+    private List&lt;ScientificFormula&gt; fail(Status status, int rows, Transfer transfer) {
+<span class="fc" id="L181">        diagnostics.set(new Diagnostics(status, requests.get(), rows, 0,</span>
+<span class="fc bfc" id="L182" title="All 4 branches covered.">                transfer == null ? 0 : transfer.bytes.get(), transfer == null ? 0 : transfer.status.get()));</span>
+<span class="fc" id="L183">        return List.of();</span>
+    }
+
+    private static Status failureStatus(ExecutionException exception, Transfer transfer) {
+<span class="pc bpc" id="L187" title="1 of 2 branches missed.">        if (transfer.exceeded.get()) return Status.RESPONSE_LIMIT;</span>
+<span class="nc" id="L188">        Throwable cause = exception.getCause();</span>
+<span class="nc bnc" id="L189" title="All 4 branches missed.">        for (int level = 0; cause != null &amp;&amp; level &lt; 8; level++, cause = cause.getCause()) {</span>
+<span class="nc bnc" id="L190" title="All 2 branches missed.">            if (cause instanceof HttpTimeoutException) return Status.TIMEOUT;</span>
+        }
+<span class="nc" id="L192">        return Status.TRANSPORT_FAILURE;</span>
+    }
+
+    private static void validateEndpoint(URI endpoint) {
+<span class="fc" id="L196">        Objects.requireNonNull(endpoint, &quot;endpoint&quot;);</span>
+<span class="fc bfc" id="L197" title="All 4 branches covered.">        boolean http = &quot;http&quot;.equalsIgnoreCase(endpoint.getScheme()) || &quot;https&quot;.equalsIgnoreCase(endpoint.getScheme());</span>
+<span class="pc bpc" id="L198" title="1 of 8 branches missed.">        if (!http || endpoint.getHost() == null || endpoint.getUserInfo() != null || endpoint.getFragment() != null</span>
+<span class="pc bpc" id="L199" title="3 of 6 branches missed.">                || endpoint.isOpaque() || endpoint.getPort() &gt; 65_535 || endpoint.toASCIIString().length() &gt; 8_192) {</span>
+<span class="fc" id="L200">            throw new IllegalArgumentException(&quot;endpoint must be an absolute HTTP(S) URI without user info or fragment&quot;);</span>
+        }
+<span class="fc" id="L202">    }</span>
+
+    /** Cancels this provider's outstanding transport work without waiting for a slow peer. */
+    @Override public void close() {
+<span class="pc bpc" id="L206" title="1 of 2 branches missed.">        if (closed.compareAndSet(false, true)) client.shutdownNow();</span>
+<span class="fc" id="L207">    }</span>
+
+    private static final class Transfer {
+        private final long limit;
+<span class="fc" id="L211">        private final AtomicLong bytes = new AtomicLong();</span>
+<span class="fc" id="L212">        private final AtomicInteger status = new AtomicInteger();</span>
+<span class="fc" id="L213">        private final AtomicBoolean exceeded = new AtomicBoolean();</span>
+
+<span class="fc" id="L215">        private Transfer(long limit) { this.limit = limit; }</span>
+
+        private HttpResponse.BodyHandler&lt;byte[]&gt; handler() {
+<span class="fc" id="L218">            var bounded = HttpResponse.BodyHandlers.limiting(HttpResponse.BodyHandlers.ofByteArray(), limit);</span>
+<span class="fc" id="L219">            return info -&gt; {</span>
+<span class="fc" id="L220">                status.set(info.statusCode());</span>
+<span class="fc bfc" id="L221" title="All 2 branches covered.">                if (info.headers().firstValueAsLong(&quot;Content-Length&quot;).orElse(0) &gt; limit) exceeded.set(true);</span>
+<span class="fc" id="L222">                return new CountingSubscriber(bounded.apply(info), this);</span>
+            };
+        }
+
+        private void received(List&lt;ByteBuffer&gt; buffers) {
+<span class="fc" id="L227">            long count = 0;</span>
+<span class="fc bfc" id="L228" title="All 2 branches covered.">            for (var buffer : buffers) count += buffer.remaining();</span>
+<span class="fc" id="L229">            long increment = count;</span>
+            // The sentinel limit+1 reports overflow without retaining an unbounded counter/body.
+<span class="fc bfc" id="L231" title="All 2 branches covered.">            if (bytes.updateAndGet(value -&gt; Math.min(limit + 1, value + increment)) &gt; limit) exceeded.set(true);</span>
+<span class="fc" id="L232">        }</span>
+    }
+
+<span class="fc" id="L235">    private record CountingSubscriber(HttpResponse.BodySubscriber&lt;byte[]&gt; delegate, Transfer transfer)</span>
+            implements HttpResponse.BodySubscriber&lt;byte[]&gt; {
+<span class="fc" id="L237">        @Override public CompletionStage&lt;byte[]&gt; getBody() { return delegate.getBody(); }</span>
+<span class="fc" id="L238">        @Override public void onSubscribe(Flow.Subscription subscription) { delegate.onSubscribe(subscription); }</span>
+<span class="fc" id="L239">        @Override public void onNext(List&lt;ByteBuffer&gt; item) { transfer.received(item); delegate.onNext(item); }</span>
+<span class="fc" id="L240">        @Override public void onError(Throwable throwable) { delegate.onError(throwable); }</span>
+<span class="fc" id="L241">        @Override public void onComplete() { delegate.onComplete(); }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

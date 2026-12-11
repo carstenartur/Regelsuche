@@ -17,7 +17,7 @@ import java.util.Objects;
         try {
 <span class="fc" id="L18">            check(expectedExponent,plan,totalAssociativeMultiplicationWithIdentity,work);</span>
 <span class="fc" id="L19">            return new Verification(true,&quot;VERIFIED_CONDITIONAL_FIXED_POWER&quot;,work.used);</span>
-<span class="nc" id="L20">        } catch(PowerWork.Unavailable stop) { return new Verification(false,stop.getMessage(),work.used); }</span>
+<span class="fc" id="L20">        } catch(PowerWork.Unavailable stop) { return new Verification(false,stop.getMessage(),work.used); }</span>
     }
     static void check(BigInteger expected,FixedPowerPlan plan,boolean monoid,PowerWork work) {
 <span class="fc" id="L23">        checkSource(expected,plan,monoid,work);</span>
@@ -46,8 +46,8 @@ import java.util.Objects;
 <span class="fc" id="L46">            exponents[i+2]=result;</span>
         }
 <span class="fc" id="L48">        work.charge(1L+(expected.bitLength()+63)/64);</span>
-<span class="pc bpc" id="L49" title="3 of 6 branches missed.">        if(plan.resultIndex()&lt;0 || plan.resultIndex()&gt;=exponents.length || !expected.equals(exponents[plan.resultIndex()]))</span>
-<span class="nc" id="L50">            throw new PowerWork.Unavailable(&quot;POWER_RESULT_MISMATCH&quot;);</span>
+<span class="pc bpc" id="L49" title="2 of 6 branches missed.">        if(plan.resultIndex()&lt;0 || plan.resultIndex()&gt;=exponents.length || !expected.equals(exponents[plan.resultIndex()]))</span>
+<span class="fc" id="L50">            throw new PowerWork.Unavailable(&quot;POWER_RESULT_MISMATCH&quot;);</span>
 <span class="fc" id="L51">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>BarrettReduction.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.modular</a> &gt; <span class="el_source">BarrettReduction.java</span></div><h1>BarrettReduction.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.modular;
+
+import de.regelsuche.math.algorithms.certificates.CertificateWork;
+import de.regelsuche.math.algorithms.iteration.IterationLimits;
+import java.math.BigInteger;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
+
+/** A conditional exact remainder theorem; source bindings, effects and input bounds need separate evidence. */
+public final class BarrettReduction {
+    public static final int MAX_MODULUS_BITS = 4096;
+    private BarrettReduction() { }
+
+    /** q=(x*reciprocal)&gt;&gt;shiftBits, r=x-q*modulus, followed by two sequential r&gt;=modulus subtractions. */
+    public record Parameters(BigInteger modulus, int shiftBits, BigInteger reciprocal, int corrections) {
+<span class="fc" id="L17">        public Parameters { exact(modulus); exact(reciprocal); }</span>
+    }
+
+    /** Inclusive bounds, not a declaration that the caller has established them. */
+    public record Interval(BigInteger minimum, BigInteger maximum) {
+<span class="fc" id="L22">        public Interval { exact(minimum); exact(maximum); }</span>
+    }
+
+    public record Request(Parameters parameters, Interval input) {
+<span class="fc" id="L26">        public Request { Objects.requireNonNull(parameters); Objects.requireNonNull(input); }</span>
+    }
+
+    /** Only the independent checker can construct this conditional theorem. */
+    public static final class Verified {
+        private final Request request;
+<span class="fc" id="L32">        private Verified(Request request) { this.request = request; }</span>
+<span class="fc" id="L33">        public Request request() { return request; }</span>
+<span class="fc" id="L34">        public int maximumQuotientDeficit() { return 2; }</span>
+    }
+
+<span class="fc" id="L37">    public record Result(Optional&lt;Verified&gt; verified, String reason, long work) { }</span>
+
+    /**
+     * With R=2^(2K), K=bitLength(p), mu=floor(R/p), write delta=R-mu*p in [0,p).
+     * For 0&lt;=x&lt;2p^2, 0&lt;=x/p-x*mu/R=x*delta/(pR)&lt;2p^2/R&lt;2.
+     * Thus floor(x/p)-2 &lt;= q &lt;= floor(x/p), and 0&lt;=r&lt;3p. Two exact &gt;= corrections
+     * leave the unique representative in [0,p). Neither primality nor oddness is required.
+     */
+    public static Result verify(Request request, IterationLimits limits, BooleanSupplier cancellation) {
+<span class="fc" id="L46">        var work = new CertificateWork(limits, cancellation);</span>
+        try {
+<span class="fc" id="L48">            work.charge(1); work.cells(16);</span>
+<span class="fc" id="L49">            var parameters = Objects.requireNonNull(request).parameters();</span>
+<span class="fc" id="L50">            BigInteger p = work.check(parameters.modulus());</span>
+<span class="fc" id="L51">            BigInteger mu = work.check(parameters.reciprocal());</span>
+<span class="fc" id="L52">            BigInteger low = work.check(request.input().minimum()), high = work.check(request.input().maximum());</span>
+<span class="fc" id="L53">            int bits = p.bitLength();</span>
+<span class="fc bfc" id="L54" title="All 4 branches covered.">            if (p.compareTo(BigInteger.ONE) &lt;= 0 || bits &gt; MAX_MODULUS_BITS</span>
+<span class="fc bfc" id="L55" title="All 4 branches covered.">                    || parameters.shiftBits() != 2 * bits || parameters.corrections() != 2)</span>
+<span class="fc" id="L56">                return rejected(work, &quot;BARRETT_PARAMETERS&quot;);</span>
+<span class="pc bpc" id="L57" title="2 of 8 branches missed.">            if (mu.signum() &lt; 0 || mu.bitLength() &gt; 2 * bits + 1 || low.signum() &lt; 0 || low.compareTo(high) &gt; 0)</span>
+<span class="fc" id="L58">                return rejected(work, &quot;BARRETT_INPUT_OR_RECIPROCAL&quot;);</span>
+<span class="fc" id="L59">            work.charge(1L + bits / Long.SIZE);</span>
+<span class="fc" id="L60">            BigInteger range = work.check(p.multiply(p).shiftLeft(1));</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">            if (high.compareTo(range) &gt;= 0) return rejected(work, &quot;BARRETT_INPUT_RANGE&quot;);</span>
+<span class="fc" id="L62">            work.charge(1L + 2L * bits / Long.SIZE);</span>
+<span class="fc" id="L63">            BigInteger radix = work.check(BigInteger.ONE.shiftLeft(parameters.shiftBits()));</span>
+<span class="fc" id="L64">            BigInteger expected = work.check(radix.divide(p));</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">            if (!mu.equals(expected)) return rejected(work, &quot;BARRETT_RECIPROCAL&quot;);</span>
+            // Replay the inequality with exact integer endpoints as well as the parameter equality.
+<span class="fc" id="L67">            work.charge(1L + 3L * bits / Long.SIZE);</span>
+<span class="fc" id="L68">            BigInteger delta = work.check(radix.subtract(mu.multiply(p)));</span>
+<span class="fc" id="L69">            BigInteger errorNumerator = work.check(high.multiply(delta));</span>
+<span class="fc" id="L70">            BigInteger twiceDenominator = work.check(p.multiply(radix).shiftLeft(1));</span>
+<span class="pc bpc" id="L71" title="3 of 6 branches missed.">            if (delta.signum() &lt; 0 || delta.compareTo(p) &gt;= 0 || errorNumerator.compareTo(twiceDenominator) &gt;= 0)</span>
+<span class="nc" id="L72">                return rejected(work, &quot;BARRETT_QUOTIENT_BOUND&quot;);</span>
+<span class="fc" id="L73">            work.charge(1);</span>
+<span class="fc" id="L74">            return new Result(Optional.of(new Verified(request)), &quot;CONDITIONAL_CANONICAL_REMAINDER&quot;, work.used());</span>
+<span class="fc" id="L75">        } catch (CertificateWork.Stop stop) {</span>
+<span class="fc" id="L76">            return rejected(work, stop.getMessage());</span>
+        }
+    }
+
+    private static Result rejected(CertificateWork work, String reason) {
+<span class="fc" id="L81">        return new Result(Optional.empty(), reason, work.used());</span>
+    }
+
+    private static void exact(BigInteger value) {
+<span class="pc bpc" id="L85" title="1 of 4 branches missed.">        if (value == null || value.getClass() != BigInteger.class)</span>
+<span class="fc" id="L86">            throw new IllegalArgumentException(&quot;EXACT_BIG_INTEGER_REQUIRED&quot;);</span>
+<span class="fc" id="L87">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

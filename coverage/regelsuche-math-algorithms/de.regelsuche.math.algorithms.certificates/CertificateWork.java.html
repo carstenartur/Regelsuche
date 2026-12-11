@@ -24,7 +24,7 @@ public final class CertificateWork {
 
     public void charge(long count) {
 <span class="fc bfc" id="L26" title="All 2 branches covered.">        if (count &lt; 0) throw new IllegalArgumentException(&quot;NEGATIVE_WORK&quot;);</span>
-<span class="pc bpc" id="L27" title="1 of 4 branches missed.">        if (cancellation.getAsBoolean() || Thread.currentThread().isInterrupted()) throw new Stop(&quot;CANCELLED&quot;);</span>
+<span class="fc bfc" id="L27" title="All 4 branches covered.">        if (cancellation.getAsBoolean() || Thread.currentThread().isInterrupted()) throw new Stop(&quot;CANCELLED&quot;);</span>
 <span class="fc bfc" id="L28" title="All 2 branches covered.">        if (System.nanoTime() - start &gt;= timeoutNanos) throw new Stop(&quot;TIME_LIMIT&quot;);</span>
 <span class="fc" id="L29">        chargeCompleted(count);</span>
 <span class="fc" id="L30">    }</span>

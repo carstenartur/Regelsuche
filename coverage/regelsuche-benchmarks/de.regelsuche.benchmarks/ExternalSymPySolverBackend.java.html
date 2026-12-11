@@ -84,7 +84,7 @@ public final class ExternalSymPySolverBackend implements SolverBackend {
 
     @Override
     public BackendDescriptor descriptor() {
-<span class="nc" id="L87">        return descriptor;</span>
+<span class="fc" id="L87">        return descriptor;</span>
     }
 
     public String configurationHash() {
@@ -119,43 +119,43 @@ public final class ExternalSymPySolverBackend implements SolverBackend {
         Obligation obligation,
         ExternalCommand.Output output
     ) {
-<span class="pc bpc" id="L122" title="1 of 2 branches missed.">        if (!output.available()) {</span>
+<span class="fc bfc" id="L122" title="All 2 branches covered.">        if (!output.available()) {</span>
 <span class="fc" id="L123">            return result(obligation, ResultStatus.ERROR,</span>
 <span class="fc" id="L124">                &quot;SymPy process unavailable: &quot; + normalize(output.stderr()),</span>
 <span class="fc" id="L125">                &quot;&quot;, List.of(&quot;EXTERNAL_PROCESS_UNAVAILABLE&quot;));</span>
         }
-<span class="nc bnc" id="L127" title="All 2 branches missed.">        if (output.timedOut()) {</span>
+<span class="pc bpc" id="L127" title="1 of 2 branches missed.">        if (output.timedOut()) {</span>
 <span class="nc" id="L128">            return result(obligation, ResultStatus.TIMEOUT,</span>
                 &quot;SymPy equality validation timed out&quot;,
 <span class="nc" id="L130">                &quot;&quot;, List.of(&quot;EXTERNAL_PROCESS_TIMEOUT&quot;));</span>
         }
-<span class="nc bnc" id="L132" title="All 2 branches missed.">        if (output.exitCode() != 0) {</span>
+<span class="pc bpc" id="L132" title="1 of 2 branches missed.">        if (output.exitCode() != 0) {</span>
 <span class="nc" id="L133">            return result(obligation, ResultStatus.ERROR,</span>
                 &quot;SymPy equality validation failed: &quot;
 <span class="nc" id="L135">                    + normalize(output.stdout() + &quot; &quot; + output.stderr()),</span>
 <span class="nc" id="L136">                &quot;&quot;, List.of(&quot;EXTERNAL_PROCESS_FAILED&quot;));</span>
         }
 
-<span class="nc" id="L139">        List&lt;String&gt; lines = output.stdout().lines()</span>
-<span class="nc" id="L140">            .map(String::trim)</span>
-<span class="nc bnc" id="L141" title="All 2 branches missed.">            .filter(line -&gt; !line.isBlank())</span>
-<span class="nc" id="L142">            .toList();</span>
-<span class="nc bnc" id="L143" title="All 2 branches missed.">        String verdict = lines.isEmpty()</span>
+<span class="fc" id="L139">        List&lt;String&gt; lines = output.stdout().lines()</span>
+<span class="fc" id="L140">            .map(String::trim)</span>
+<span class="pc bpc" id="L141" title="1 of 2 branches missed.">            .filter(line -&gt; !line.isBlank())</span>
+<span class="fc" id="L142">            .toList();</span>
+<span class="pc bpc" id="L143" title="1 of 2 branches missed.">        String verdict = lines.isEmpty()</span>
 <span class="nc" id="L144">            ? &quot;&quot;</span>
-<span class="nc" id="L145">            : lines.getFirst().toUpperCase(Locale.ROOT);</span>
-<span class="nc bnc" id="L146" title="All 2 branches missed.">        String normalForm = lines.size() &lt;= 1</span>
+<span class="fc" id="L145">            : lines.getFirst().toUpperCase(Locale.ROOT);</span>
+<span class="pc bpc" id="L146" title="1 of 2 branches missed.">        String normalForm = lines.size() &lt;= 1</span>
 <span class="nc" id="L147">            ? &quot;&quot;</span>
-<span class="nc" id="L148">            : String.join(&quot;\n&quot;, lines.subList(1, lines.size()));</span>
-<span class="nc bnc" id="L149" title="All 4 branches missed.">        return switch (verdict) {</span>
-<span class="nc" id="L150">            case &quot;CONFIRMED&quot; -&gt; result(obligation, ResultStatus.CONFIRMED,</span>
+<span class="fc" id="L148">            : String.join(&quot;\n&quot;, lines.subList(1, lines.size()));</span>
+<span class="pc bpc" id="L149" title="2 of 4 branches missed.">        return switch (verdict) {</span>
+<span class="fc" id="L150">            case &quot;CONFIRMED&quot; -&gt; result(obligation, ResultStatus.CONFIRMED,</span>
                 &quot;SymPy reduced the polynomial difference to zero&quot;,
-<span class="nc" id="L152">                certificate(verdict, normalForm),</span>
-<span class="nc" id="L153">                List.of(&quot;EXTERNAL_SYMPY&quot;,</span>
+<span class="fc" id="L152">                certificate(verdict, normalForm),</span>
+<span class="fc" id="L153">                List.of(&quot;EXTERNAL_SYMPY&quot;,</span>
                     &quot;POLYNOMIAL_DIFFERENCE_NORMAL_FORM&quot;));
-<span class="nc" id="L155">            case &quot;REFUTED&quot; -&gt; result(obligation, ResultStatus.REFUTED,</span>
+<span class="fc" id="L155">            case &quot;REFUTED&quot; -&gt; result(obligation, ResultStatus.REFUTED,</span>
                 &quot;SymPy produced a non-zero polynomial difference normal form&quot;,
-<span class="nc" id="L157">                certificate(verdict, normalForm),</span>
-<span class="nc" id="L158">                List.of(&quot;EXTERNAL_SYMPY&quot;,</span>
+<span class="fc" id="L157">                certificate(verdict, normalForm),</span>
+<span class="fc" id="L158">                List.of(&quot;EXTERNAL_SYMPY&quot;,</span>
                     &quot;POLYNOMIAL_DIFFERENCE_NORMAL_FORM&quot;));
 <span class="nc" id="L160">            case &quot;UNKNOWN&quot; -&gt; result(obligation, ResultStatus.UNKNOWN,</span>
                 &quot;SymPy could not decide the polynomial difference&quot;,
@@ -220,9 +220,9 @@ public final class ExternalSymPySolverBackend implements SolverBackend {
     }
 
     private String certificate(String verdict, String normalForm) {
-<span class="nc" id="L223">        return SolverIr.sha256(</span>
-<span class="nc" id="L224">            &quot;backend=&quot; + descriptor.backendId() + '@'</span>
-<span class="nc" id="L225">                + descriptor.backendVersion()</span>
+<span class="fc" id="L223">        return SolverIr.sha256(</span>
+<span class="fc" id="L224">            &quot;backend=&quot; + descriptor.backendId() + '@'</span>
+<span class="fc" id="L225">                + descriptor.backendVersion()</span>
                 + &quot;\nconfiguration=&quot; + configurationHash
                 + &quot;\nverdict=&quot; + verdict
                 + &quot;\nnormalForm=&quot; + normalForm);
@@ -236,49 +236,49 @@ public final class ExternalSymPySolverBackend implements SolverBackend {
 <span class="nc" id="L236">            return false;</span>
         }
 <span class="fc" id="L238">        Binary binary = (Binary) expression;</span>
-<span class="pc bpc" id="L239" title="1 of 3 branches missed.">        return switch (binary.operator()) {</span>
+<span class="fc bfc" id="L239" title="All 3 branches covered.">        return switch (binary.operator()) {</span>
             case ADD, SUBTRACT, MULTIPLY -&gt;
 <span class="pc bpc" id="L241" title="2 of 4 branches missed.">                polynomial(binary.left()) &amp;&amp; polynomial(binary.right());</span>
 <span class="fc" id="L242">            case DIVIDE -&gt; false;</span>
-<span class="nc bnc" id="L243" title="All 2 branches missed.">            case POWER -&gt; polynomial(binary.left())</span>
-<span class="nc bnc" id="L244" title="All 2 branches missed.">                &amp;&amp; nonNegativeInteger(binary.right());</span>
+<span class="pc bpc" id="L243" title="1 of 2 branches missed.">            case POWER -&gt; polynomial(binary.left())</span>
+<span class="pc bpc" id="L244" title="1 of 2 branches missed.">                &amp;&amp; nonNegativeInteger(binary.right());</span>
         };
     }
 
     private static boolean nonNegativeInteger(Expression expression) {
-<span class="nc bnc" id="L249" title="All 2 branches missed.">        if (!(expression instanceof Literal literal)) {</span>
+<span class="pc bpc" id="L249" title="1 of 2 branches missed.">        if (!(expression instanceof Literal literal)) {</span>
 <span class="nc" id="L250">            return false;</span>
         }
         try {
-<span class="nc" id="L253">            BigDecimal value =</span>
-<span class="nc" id="L254">                new BigDecimal(literal.value()).stripTrailingZeros();</span>
-<span class="nc bnc" id="L255" title="All 4 branches missed.">            return value.signum() &gt;= 0 &amp;&amp; value.scale() &lt;= 0;</span>
+<span class="fc" id="L253">            BigDecimal value =</span>
+<span class="fc" id="L254">                new BigDecimal(literal.value()).stripTrailingZeros();</span>
+<span class="pc bpc" id="L255" title="2 of 4 branches missed.">            return value.signum() &gt;= 0 &amp;&amp; value.scale() &lt;= 0;</span>
 <span class="nc" id="L256">        } catch (NumberFormatException exception) {</span>
 <span class="nc" id="L257">            return false;</span>
         }
     }
 
     public static Detection detectSystemSymPy() {
-<span class="nc" id="L262">        String python = System.getenv().getOrDefault(</span>
+<span class="fc" id="L262">        String python = System.getenv().getOrDefault(</span>
             &quot;REGELSUCHE_SYMPY_PYTHON&quot;, &quot;python3&quot;);
-<span class="nc" id="L264">        ExternalCommand.Output output = ExternalCommand.run(</span>
-<span class="nc" id="L265">            List.of(python, &quot;-c&quot;,</span>
+<span class="fc" id="L264">        ExternalCommand.Output output = ExternalCommand.run(</span>
+<span class="fc" id="L265">            List.of(python, &quot;-c&quot;,</span>
                 &quot;import sympy; print(sympy.__version__)&quot;),
-<span class="nc" id="L267">            Duration.ofSeconds(5));</span>
-<span class="nc bnc" id="L268" title="All 4 branches missed.">        if (!output.available() || output.timedOut()</span>
-<span class="nc bnc" id="L269" title="All 2 branches missed.">                || output.exitCode() != 0) {</span>
+<span class="fc" id="L267">            Duration.ofSeconds(5));</span>
+<span class="pc bpc" id="L268" title="2 of 4 branches missed.">        if (!output.available() || output.timedOut()</span>
+<span class="pc bpc" id="L269" title="1 of 2 branches missed.">                || output.exitCode() != 0) {</span>
 <span class="nc" id="L270">            return new Detection(</span>
                 new ExternalSymPySolverBackend(
 <span class="nc" id="L272">                    &quot;unavailable&quot;, python, Duration.ofSeconds(20)),</span>
                 false,
 <span class="nc" id="L274">                normalize(output.stdout() + &quot; &quot; + output.stderr()));</span>
         }
-<span class="nc" id="L276">        String version = normalize(output.stdout());</span>
-<span class="nc" id="L277">        return new Detection(</span>
+<span class="fc" id="L276">        String version = normalize(output.stdout());</span>
+<span class="fc" id="L277">        return new Detection(</span>
             new ExternalSymPySolverBackend(
-<span class="nc bnc" id="L279" title="All 2 branches missed.">                version.isBlank() ? &quot;system&quot; : version,</span>
+<span class="pc bpc" id="L279" title="1 of 2 branches missed.">                version.isBlank() ? &quot;system&quot; : version,</span>
                 python,
-<span class="nc" id="L281">                Duration.ofSeconds(20)),</span>
+<span class="fc" id="L281">                Duration.ofSeconds(20)),</span>
             true,
             version);
     }
@@ -293,10 +293,10 @@ public final class ExternalSymPySolverBackend implements SolverBackend {
         boolean available,
         String detail
     ) {
-<span class="nc" id="L296">        public Detection {</span>
-<span class="nc" id="L297">            Objects.requireNonNull(backend, &quot;backend&quot;);</span>
-<span class="nc bnc" id="L298" title="All 2 branches missed.">            detail = detail == null ? &quot;&quot; : detail;</span>
-<span class="nc" id="L299">        }</span>
+<span class="fc" id="L296">        public Detection {</span>
+<span class="fc" id="L297">            Objects.requireNonNull(backend, &quot;backend&quot;);</span>
+<span class="pc bpc" id="L298" title="1 of 2 branches missed.">            detail = detail == null ? &quot;&quot; : detail;</span>
+<span class="fc" id="L299">        }</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

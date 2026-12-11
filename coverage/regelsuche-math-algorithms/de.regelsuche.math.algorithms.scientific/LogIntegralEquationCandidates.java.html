@@ -1,0 +1,424 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>LogIntegralEquationCandidates.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">LogIntegralEquationCandidates.java</span></div><h1>LogIntegralEquationCandidates.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import de.regelsuche.ast.Expr;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+
+/**
+ * Opt-in fitting-only proposals obtained by integrating a bounded source grammar
+ * for d(log(abs(y)))/dx and reconstructing signed exponential graphs. Responses
+ * must be nonzero with one common sign on one scalar graph. Natural logarithms
+ * are used; no measured response derivatives are estimated.
+ *
+ * &lt;p&gt;Returned portable graphs enter the ordinary original-observation fitter and
+ * independent holdouts. Its unconstrained refinement need not retain the initial
+ * differential identity. This provider neither proves a differential law nor
+ * solves general state-dependent ODEs or multiple trajectories. One instance
+ * belongs to one sequential discovery invocation stream.
+ */
+public final class LogIntegralEquationCandidates implements EquationCandidateProvider {
+<span class="fc" id="L26">    public enum Termination { COMPLETED, DISABLED, ROW_LIMIT, STRUCTURE_LIMIT, PREPROCESSING_LIMIT,</span>
+<span class="fc" id="L27">        PRIMITIVE_LIMIT, EVALUATION_LIMIT, LINEAR_ALGEBRA_LIMIT, CANCELLED, INVALID_GRAPH,</span>
+<span class="fc" id="L28">        NONFINITE_LOG_DOMAIN }</span>
+
+    /**
+     * Separate finite inner limits; the outer provider allowance does not include
+     * these costs. Evaluations are visited expression nodes. Preprocessing charges
+     * row/element visits, sorting comparisons and bounded helper-loop reservations. Linear algebra reserves
+     * rows*(8*columns^2+8*columns+8) work units per QR, an explicit upper allowance
+     * rather than a measured floating-point operation count.
+     * Limits are per call. Construction of the caller's context is outside this ledger.
+     */
+    public record Limits(int maxRows, int maxStructures, int maxProposals,
+                         long maxPreprocessingWork, int maxPrimitiveWork,
+                         long maxEvaluations, long maxLinearAlgebraWork) {
+<span class="fc" id="L41">        public Limits {</span>
+<span class="pc bpc" id="L42" title="14 of 28 branches missed.">            if (maxRows &lt; 3 || maxRows &gt; 1024 || maxStructures &lt; 0 || maxStructures &gt; 1024</span>
+                    || maxProposals &lt; 0 || maxProposals &gt; 128 || maxPreprocessingWork &lt; 0
+                    || maxPreprocessingWork &gt; 100_000_000L || maxPrimitiveWork &lt; 0 || maxPrimitiveWork &gt; 10_000_000
+                    || maxEvaluations &lt; 0 || maxEvaluations &gt; 1_000_000_000L
+                    || maxLinearAlgebraWork &lt; 0 || maxLinearAlgebraWork &gt; 1_000_000_000L) {
+<span class="nc" id="L47">                throw new IllegalArgumentException(&quot;invalid logarithmic integral limits&quot;);</span>
+            }
+<span class="fc" id="L49">        }</span>
+        public static Limits standard() {
+<span class="fc" id="L51">            return new Limits(512, 64, 8, 300_000, 20_000, 2_000_000, 2_000_000);</span>
+        }
+    }
+
+    /**
+     * The integrand describes d(log(abs(y)))/dx for the reconstructed graph, with
+     * binary64 coefficient rounding, before downstream unconstrained refitting.
+     * Screening uses variance of the natural-log target.
+     * fittingNmse always measures predictions on the original fitting observations.
+     * Exactly equal observation values use mean squared residual divided by the
+     * squared constant magnitude (unit scale for zero), so normal QR rounding does
+     * not turn a constant graph into an infinite score. No near-constant threshold
+     * is applied to varying observations.
+     */
+    public record Candidate(ScientificFormula integrand, ScientificFormula formula,
+                            double screeningNmse, double fittingNmse) {
+<span class="fc" id="L67">        public Candidate {</span>
+<span class="fc" id="L68">            Objects.requireNonNull(integrand, &quot;integrand&quot;);</span>
+<span class="fc" id="L69">            Objects.requireNonNull(formula, &quot;formula&quot;);</span>
+<span class="pc bpc" id="L70" title="2 of 4 branches missed.">            if (!Double.isFinite(screeningNmse) || screeningNmse &lt; 0</span>
+<span class="pc bpc" id="L71" title="2 of 4 branches missed.">                    || !Double.isFinite(fittingNmse) || fittingNmse &lt; 0) {</span>
+<span class="nc" id="L72">                throw new IllegalArgumentException(&quot;finite nonnegative candidate errors required&quot;);</span>
+            }
+<span class="fc" id="L74">        }</span>
+    }
+
+    public record Diagnostics(int observationCount, int structuresAttempted,
+                              int primitiveCalls, int unsupportedPrimitives, int domainRejections,
+                              int fitFailures, int linearSystems, long preprocessingWork,
+                              long primitiveNodeVisits, long evaluations, long linearAlgebraWork,
+                              Termination termination) {
+<span class="fc" id="L82">        public Diagnostics {</span>
+<span class="fc" id="L83">            Objects.requireNonNull(termination, &quot;termination&quot;);</span>
+<span class="pc bpc" id="L84" title="11 of 22 branches missed.">            if (observationCount &lt; 0 || structuresAttempted &lt; 0</span>
+                    || primitiveCalls &lt; 0 || unsupportedPrimitives &lt; 0 || domainRejections &lt; 0
+                    || fitFailures &lt; 0 || linearSystems &lt; 0 || preprocessingWork &lt; 0
+                    || primitiveNodeVisits &lt; 0 || evaluations &lt; 0 || linearAlgebraWork &lt; 0) {
+<span class="nc" id="L88">                throw new IllegalArgumentException(&quot;invalid logarithmic integral diagnostics&quot;);</span>
+            }
+<span class="fc" id="L90">        }</span>
+    }
+
+    public record Result(List&lt;Candidate&gt; candidates, Diagnostics diagnostics) {
+<span class="fc" id="L94">        public Result {</span>
+<span class="fc" id="L95">            candidates = List.copyOf(candidates);</span>
+<span class="fc" id="L96">            Objects.requireNonNull(diagnostics, &quot;diagnostics&quot;);</span>
+<span class="fc" id="L97">        }</span>
+<span class="fc" id="L98">        public List&lt;ScientificFormula&gt; proposals() { return candidates.stream().map(Candidate::formula).toList(); }</span>
+    }
+
+    private final Limits limits;
+    private Result lastResult;
+
+<span class="fc" id="L104">    public LogIntegralEquationCandidates() { this(Limits.standard()); }</span>
+
+<span class="fc" id="L106">    public LogIntegralEquationCandidates(Limits limits) {</span>
+<span class="fc" id="L107">        this.limits = Objects.requireNonNull(limits, &quot;limits&quot;);</span>
+<span class="fc" id="L108">    }</span>
+
+<span class="nc" id="L110">    public Limits limits() { return limits; }</span>
+<span class="fc" id="L111">    public Optional&lt;Result&gt; lastResult() { return Optional.ofNullable(lastResult); }</span>
+
+<span class="fc" id="L113">    @Override public String id() { return &quot;scalar_integral_logarithmic_integral_1&quot;; }</span>
+
+<span class="fc" id="L115">    @Override public List&lt;ScientificFormula&gt; propose(EquationCandidateContext context) { return search(context).proposals(); }</span>
+<span class="fc" id="L116">    @Override public boolean requiresSingleSeries() { return true; }</span>
+
+    public Result search(EquationCandidateContext context) {
+<span class="fc" id="L119">        lastResult = new Run(Objects.requireNonNull(context, &quot;context&quot;)).run();</span>
+<span class="fc" id="L120">        return lastResult;</span>
+    }
+
+<span class="fc" id="L123">    private record Basis(ScientificFormula source, ScientificFormula primitive, double[] values) {}</span>
+<span class="fc" id="L124">    private record Fit(double[] coefficients, double score) {}</span>
+
+    private final class Run {
+        private final EquationCandidateContext context;
+        private final EquationCandidateBudget budget;
+        private final long evaluationLimit;
+        private final int structureLimit;
+        private final int proposalLimit;
+<span class="fc" id="L132">        private final List&lt;Candidate&gt; candidates = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L133">        private final Map&lt;Expr, Optional&lt;Basis&gt;&gt; bases = new HashMap&lt;&gt;();</span>
+        private double[][] x;
+        private double[] y;
+        private double[] target;
+<span class="fc" id="L137">        private double sign = 1;</span>
+        private int structures, primitiveCalls, unsupported, domains, failures, systems;
+        private long preprocessing, primitiveVisits, evaluations, linearWork;
+<span class="fc" id="L140">        private Termination termination = Termination.COMPLETED;</span>
+
+<span class="fc" id="L142">        private Run(EquationCandidateContext context) {</span>
+<span class="fc" id="L143">            this.context = context;</span>
+<span class="fc" id="L144">            budget = context.budget();</span>
+<span class="fc" id="L145">            evaluationLimit = Math.min(limits.maxEvaluations(), budget.maxEvaluations());</span>
+<span class="fc" id="L146">            structureLimit = Math.min(limits.maxStructures(), budget.maxCandidates());</span>
+<span class="fc" id="L147">            proposalLimit = Math.min(limits.maxProposals(), budget.maxCandidates());</span>
+<span class="fc" id="L148">        }</span>
+
+        private Result run() {
+            try {
+<span class="fc" id="L152">                checkCancelled();</span>
+<span class="fc bfc" id="L153" title="All 6 branches covered.">                if (structureLimit == 0 || proposalLimit == 0 || evaluationLimit == 0</span>
+<span class="fc bfc" id="L154" title="All 4 branches covered.">                        || limits.maxPreprocessingWork() == 0 || limits.maxPrimitiveWork() == 0</span>
+<span class="pc bfc" id="L155" title="All 2 branches covered.">                        || limits.maxLinearAlgebraWork() == 0) stop(Termination.DISABLED);</span>
+<span class="fc" id="L156">                prepare();</span>
+<span class="fc" id="L157">                var grammar = grammar();</span>
+<span class="fc bfc" id="L158" title="All 2 branches covered.">                for (var source : grammar) consider(List.of(source));</span>
+                // Linear closure of a bounded grammar prefix supplies mixed laws.
+<span class="fc" id="L160">                int pairTerms = Math.min(12, grammar.size());</span>
+<span class="pc bpc" id="L161" title="1 of 2 branches missed.">                for (int right = 1; right &lt; pairTerms; right++) {</span>
+<span class="fc bfc" id="L162" title="All 2 branches covered.">                    for (int left = 0; left &lt; right; left++) consider(List.of(grammar.get(left), grammar.get(right)));</span>
+                }
+<span class="fc" id="L164">            } catch (Stopped ignored) {</span>
+                // Completed candidates remain available and all reserved work is reported.
+<span class="nc" id="L166">            } catch (ArithmeticException ex) {</span>
+<span class="nc" id="L167">                domains++;</span>
+<span class="nc" id="L168">                termination = Termination.INVALID_GRAPH;</span>
+<span class="pc" id="L169">            }</span>
+<span class="fc" id="L170">            var diagnostics = new Diagnostics(context.observationCount(), structures,</span>
+                    primitiveCalls, unsupported, domains, failures, systems, preprocessing,
+                    primitiveVisits, evaluations, linearWork, termination);
+<span class="fc" id="L173">            return new Result(candidates, diagnostics);</span>
+        }
+
+        private void prepare() {
+<span class="fc bfc" id="L177" title="All 4 branches covered.">            if (context.featureCount() != 1 || context.observationCount() &lt; 6) {</span>
+<span class="nc" id="L178">                stop(Termination.INVALID_GRAPH);</span>
+            }
+<span class="fc" id="L180">            int n = context.observationCount();</span>
+<span class="pc bpc" id="L181" title="1 of 2 branches missed.">            if (n &gt; limits.maxRows()) stop(Termination.ROW_LIMIT);</span>
+<span class="fc" id="L182">            prep(2L * n);</span>
+<span class="fc" id="L183">            var measurements = context.measurements();</span>
+<span class="fc" id="L184">            var observations = context.targets();</span>
+<span class="fc" id="L185">            var indexes = new Integer[n];</span>
+<span class="fc bfc" id="L186" title="All 2 branches covered.">            for (int i = 0; i &lt; n; i++) indexes[i] = i;</span>
+<span class="fc" id="L187">            Arrays.sort(indexes, (a, b) -&gt; { prep(1); return Double.compare(measurements[a][0], measurements[b][0]); });</span>
+<span class="fc" id="L188">            x = new double[n][1];</span>
+<span class="fc" id="L189">            y = new double[n];</span>
+<span class="fc" id="L190">            target = new double[n];</span>
+<span class="fc" id="L191">            sign = Math.signum(observations[0]);</span>
+<span class="fc bfc" id="L192" title="All 2 branches covered.">            for (int i = 0; i &lt; n; i++) {</span>
+<span class="fc" id="L193">                prep(1);</span>
+<span class="fc" id="L194">                x[i][0] = measurements[indexes[i]][0];</span>
+<span class="fc" id="L195">                y[i] = observations[indexes[i]];</span>
+<span class="pc bpc" id="L196" title="1 of 4 branches missed.">                if (i &gt; 0 &amp;&amp; !(x[i][0] &gt; x[i - 1][0])) stop(Termination.INVALID_GRAPH);</span>
+<span class="pc bfc" id="L197" title="All 4 branches covered.">                if (y[i] == 0 || Math.signum(y[i]) != sign) stop(Termination.NONFINITE_LOG_DOMAIN);</span>
+<span class="fc" id="L198">                target[i] = Math.log(Math.abs(y[i]));</span>
+            }
+<span class="fc" id="L200">            double span = x[n - 1][0] - x[0][0];</span>
+<span class="pc bpc" id="L201" title="1 of 4 branches missed.">            if (!(span &gt; 0) || !Double.isFinite(span)) stop(Termination.INVALID_GRAPH);</span>
+<span class="fc" id="L202">        }</span>
+
+        private List&lt;ScientificFormula&gt; grammar() {
+<span class="fc" id="L205">            var result = new ArrayList&lt;ScientificFormula&gt;();</span>
+<span class="fc" id="L206">            var seen = new HashSet&lt;Expr&gt;();</span>
+<span class="fc bfc" id="L207" title="All 2 branches covered.">            for (var seed : context.seeds()) {</span>
+<span class="fc bfc" id="L208" title="All 2 branches covered.">                if (result.size() == Math.min(8, structureLimit)) break;</span>
+<span class="fc" id="L209">                append(result, seen, seed);</span>
+<span class="fc" id="L210">            }</span>
+<span class="fc" id="L211">            var coordinate = ScientificFormula.input(0);</span>
+<span class="fc" id="L212">            append(result, seen, ScientificFormula.literal(1));</span>
+<span class="fc" id="L213">            append(result, seen, coordinate);</span>
+<span class="fc bfc" id="L214" title="All 2 branches covered.">            for (int power : new int[]{2, 3, -1, -2}) append(result, seen, coordinate.pow(ScientificFormula.literal(power)));</span>
+<span class="fc bfc" id="L215" title="All 2 branches covered.">            for (double rate : new double[]{1, .5, 2}) {</span>
+<span class="fc bfc" id="L216" title="All 2 branches covered.">                var argument = rate == 1 ? coordinate : ScientificFormula.literal(rate).multiply(coordinate);</span>
+<span class="fc" id="L217">                append(result, seen, argument.sin());</span>
+<span class="fc" id="L218">                append(result, seen, argument.cos());</span>
+<span class="fc" id="L219">                append(result, seen, argument.exp());</span>
+            }
+<span class="fc" id="L221">            append(result, seen, coordinate.log());</span>
+<span class="fc" id="L222">            append(result, seen, coordinate.sqrt());</span>
+<span class="fc" id="L223">            append(result, seen, coordinate.abs());</span>
+            // These generic grammar branches explicitly exercise unsupported primitives.
+<span class="fc" id="L225">            append(result, seen, coordinate.tanh());</span>
+<span class="fc" id="L226">            append(result, seen, coordinate.multiply(coordinate.exp()));</span>
+<span class="fc" id="L227">            return List.copyOf(result);</span>
+        }
+
+        private void append(List&lt;ScientificFormula&gt; result, HashSet&lt;Expr&gt; seen, ScientificFormula formula) {
+<span class="fc" id="L231">            prep(FormulaTreeOps.nodes(formula.tree()));</span>
+<span class="pc bpc" id="L232" title="1 of 4 branches missed.">            if (FormulaTreeOps.withinBounds(formula, 1, budget) &amp;&amp; seen.add(formula.tree())) result.add(formula);</span>
+<span class="fc" id="L233">        }</span>
+
+        private void consider(List&lt;ScientificFormula&gt; sources) {
+<span class="fc" id="L236">            checkCancelled();</span>
+<span class="pc bpc" id="L237" title="1 of 2 branches missed.">            if (structures == structureLimit) stop(Termination.STRUCTURE_LIMIT);</span>
+<span class="fc" id="L238">            structures++;</span>
+<span class="fc" id="L239">            var selected = new ArrayList&lt;Basis&gt;();</span>
+<span class="fc bfc" id="L240" title="All 2 branches covered.">            for (var source : sources) {</span>
+<span class="fc" id="L241">                var basis = basis(source);</span>
+<span class="fc bfc" id="L242" title="All 2 branches covered.">                if (basis.isEmpty()) return;</span>
+<span class="fc" id="L243">                selected.add(basis.orElseThrow());</span>
+<span class="fc" id="L244">            }</span>
+            try {
+<span class="fc" id="L246">                Candidate candidate = candidate(selected);</span>
+<span class="fc bfc" id="L247" title="All 2 branches covered.">                if (candidate == null) { failures++; return; }</span>
+<span class="pc bpc" id="L248" title="1 of 2 branches missed.">                if (!FormulaTreeOps.withinBounds(candidate.formula(), 1, budget)) { failures++; return; }</span>
+<span class="fc" id="L249">                retain(candidate);</span>
+<span class="pc" id="L250">            } catch (ArithmeticException ex) { domains++; }</span>
+<span class="fc" id="L251">        }</span>
+
+        private void retain(Candidate candidate) {
+<span class="fc" id="L254">            prep(FormulaTreeOps.nodes(candidate.formula().tree()));</span>
+<span class="fc" id="L255">            String shape = FormulaTreeOps.shape(candidate.formula().tree());</span>
+<span class="fc" id="L256">            int position = 0;</span>
+<span class="fc bfc" id="L257" title="All 2 branches covered.">            for (int i = 0; i &lt; candidates.size(); i++) {</span>
+<span class="fc" id="L258">                var previous = candidates.get(i);</span>
+<span class="fc" id="L259">                prep(FormulaTreeOps.nodes(previous.formula().tree()) + 1L);</span>
+<span class="fc" id="L260">                int comparison = compare(previous, candidate);</span>
+<span class="fc bfc" id="L261" title="All 2 branches covered.">                if (FormulaTreeOps.shape(previous.formula().tree()).equals(shape)) {</span>
+<span class="fc bfc" id="L262" title="All 2 branches covered.">                    if (comparison &lt;= 0) return;</span>
+<span class="fc" id="L263">                    candidates.remove(i);</span>
+<span class="fc" id="L264">                    break;</span>
+                }
+<span class="fc bfc" id="L266" title="All 2 branches covered.">                if (comparison &lt;= 0) position++;</span>
+            }
+<span class="fc" id="L268">            candidates.add(position, candidate);</span>
+<span class="fc bfc" id="L269" title="All 2 branches covered.">            if (candidates.size() &gt; proposalLimit) candidates.removeLast();</span>
+<span class="fc" id="L270">        }</span>
+
+        private int compare(Candidate left, Candidate right) {
+<span class="fc" id="L273">            int result = Double.compare(Math.max(1e-24, left.screeningNmse()), Math.max(1e-24, right.screeningNmse()));</span>
+<span class="fc bfc" id="L274" title="All 2 branches covered.">            if (result == 0) result = Double.compare(Math.max(1e-24, left.fittingNmse()), Math.max(1e-24, right.fittingNmse()));</span>
+<span class="fc bfc" id="L275" title="All 2 branches covered.">            if (result == 0) result = Integer.compare(left.formula().operationCount(), right.formula().operationCount());</span>
+<span class="fc bfc" id="L276" title="All 2 branches covered.">            if (result == 0) {</span>
+<span class="fc" id="L277">                prep(FormulaTreeOps.nodes(left.formula().tree()) + FormulaTreeOps.nodes(right.formula().tree()));</span>
+<span class="fc" id="L278">                result = left.formula().expression().compareTo(right.formula().expression());</span>
+            }
+<span class="fc" id="L280">            return result;</span>
+        }
+
+        private Optional&lt;Basis&gt; basis(ScientificFormula source) {
+<span class="fc" id="L284">            var known = bases.get(source.tree());</span>
+<span class="fc bfc" id="L285" title="All 2 branches covered.">            if (known != null) return known;</span>
+<span class="fc" id="L286">            Optional&lt;Basis&gt; result = createBasis(source);</span>
+<span class="fc" id="L287">            bases.put(source.tree(), result);</span>
+<span class="fc" id="L288">            return result;</span>
+        }
+
+        private Optional&lt;Basis&gt; createBasis(ScientificFormula source) {
+<span class="fc" id="L292">            int remaining = (int) (limits.maxPrimitiveWork() - primitiveVisits);</span>
+<span class="pc bpc" id="L293" title="1 of 2 branches missed.">            if (remaining &lt;= 0) stop(Termination.PRIMITIVE_LIMIT);</span>
+<span class="fc" id="L294">            primitiveCalls++;</span>
+<span class="fc" id="L295">            var primitiveLimits = new ScientificAntiderivatives.Limits(budget.maxNodes(), budget.maxNodes(),</span>
+<span class="fc" id="L296">                    budget.maxDepth(), Math.min(1_000_000, remaining));</span>
+<span class="fc" id="L297">            var result = ScientificAntiderivatives.integrate(source, 1, primitiveLimits);</span>
+<span class="fc" id="L298">            primitiveVisits += result.nodeVisits();</span>
+<span class="pc bpc" id="L299" title="1 of 2 branches missed.">            if (result.status() == ScientificAntiderivatives.Status.CANCELLED) stop(Termination.CANCELLED);</span>
+<span class="fc bfc" id="L300" title="All 2 branches covered.">            if (result.primitive().isEmpty()) {</span>
+<span class="fc" id="L301">                unsupported++;</span>
+<span class="pc bpc" id="L302" title="1 of 2 branches missed.">                if (primitiveVisits &gt;= limits.maxPrimitiveWork()) stop(Termination.PRIMITIVE_LIMIT);</span>
+<span class="fc" id="L303">                return Optional.empty();</span>
+            }
+<span class="fc bfc" id="L305" title="All 2 branches covered.">            if (!ScalarIntegralDomain.accepts(source, x[0][0], x[x.length - 1][0], () -&gt; prep(1))) {</span>
+<span class="fc" id="L306">                domains++;</span>
+<span class="fc" id="L307">                return Optional.empty();</span>
+            }
+<span class="fc" id="L309">            var primitive = result.primitive().orElseThrow().particular();</span>
+<span class="fc" id="L310">            double[] values = evaluate(primitive);</span>
+<span class="pc bpc" id="L311" title="1 of 2 branches missed.">            if (values == null) { domains++; return Optional.empty(); }</span>
+<span class="fc" id="L312">            return Optional.of(new Basis(source, primitive, values));</span>
+        }
+
+        private Candidate candidate(List&lt;Basis&gt; selected) {
+<span class="fc" id="L316">            var columns = design(selected);</span>
+<span class="fc" id="L317">            var fitted = fit(columns, target);</span>
+<span class="fc bfc" id="L318" title="All 2 branches covered.">            if (fitted == null) return null;</span>
+<span class="fc" id="L319">            var graph = graph(selected, fitted.coefficients);</span>
+<span class="fc" id="L320">            graph = ScientificFormula.literal(sign).multiply(graph.exp());</span>
+<span class="fc" id="L321">            var predictions = evaluate(graph);</span>
+<span class="pc bpc" id="L322" title="1 of 2 branches missed.">            if (predictions == null) throw new ArithmeticException(&quot;nonfinite integrated predictions&quot;);</span>
+<span class="fc" id="L323">            double originalError = error(y, predictions);</span>
+<span class="pc bpc" id="L324" title="1 of 2 branches missed.">            if (!Double.isFinite(originalError)) return null;</span>
+<span class="fc" id="L325">            return new Candidate(law(selected, fitted.coefficients), graph, fitted.score, originalError);</span>
+        }
+
+        private double[][] design(List&lt;Basis&gt; selected) {
+<span class="fc" id="L329">            prep(y.length);</span>
+<span class="fc" id="L330">            var columns = new double[1 + selected.size()][];</span>
+<span class="fc" id="L331">            columns[0] = new double[y.length];</span>
+<span class="fc" id="L332">            Arrays.fill(columns[0], 1);</span>
+<span class="fc bfc" id="L333" title="All 2 branches covered.">            for (int j = 0; j &lt; selected.size(); j++) columns[1 + j] = selected.get(j).values;</span>
+<span class="fc" id="L334">            return columns;</span>
+        }
+
+        private Fit fit(double[][] columns, double[] response) {
+<span class="pc bpc" id="L338" title="1 of 2 branches missed.">            if (columns.length &gt;= response.length) return null;</span>
+<span class="fc" id="L339">            long units = response.length * (8L * columns.length * columns.length + 8L * columns.length + 8);</span>
+<span class="fc" id="L340">            checkCancelled();</span>
+<span class="pc bpc" id="L341" title="1 of 2 branches missed.">            if (units &gt; limits.maxLinearAlgebraWork() - linearWork) stop(Termination.LINEAR_ALGEBRA_LIMIT);</span>
+<span class="fc" id="L342">            linearWork += units;</span>
+<span class="fc" id="L343">            prep((long) response.length * (columns.length + 1));</span>
+<span class="fc" id="L344">            var copy = Arrays.stream(columns).map(double[]::clone).toArray(double[][]::new);</span>
+<span class="fc" id="L345">            systems++;</span>
+<span class="fc" id="L346">            var coefficients = CenteredLeastSquares.solveUncenteredFullRank(copy, response.clone());</span>
+<span class="pc bpc" id="L347" title="1 of 4 branches missed.">            if (coefficients == null || !finite(coefficients)) return null;</span>
+<span class="fc" id="L348">            var predictions = new double[response.length];</span>
+<span class="fc" id="L349">            prep((long) predictions.length * columns.length);</span>
+<span class="fc bfc" id="L350" title="All 4 branches covered.">            for (int j = 0; j &lt; columns.length; j++) for (int i = 0; i &lt; predictions.length; i++) {</span>
+<span class="fc" id="L351">                predictions[i] += coefficients[j] * columns[j][i];</span>
+            }
+<span class="fc" id="L353">            double score = error(response, predictions);</span>
+<span class="pc bpc" id="L354" title="1 of 2 branches missed.">            return Double.isFinite(score) ? new Fit(coefficients, score) : null;</span>
+        }
+
+        private ScientificFormula graph(List&lt;Basis&gt; selected, double[] coefficients) {
+<span class="fc" id="L358">            var graph = ScientificFormula.literal(coefficients[0]);</span>
+<span class="fc bfc" id="L359" title="All 2 branches covered.">            for (int j = 0; j &lt; selected.size(); j++) {</span>
+<span class="fc" id="L360">                graph = graph.add(ScientificFormula.literal(coefficients[1 + j]).multiply(selected.get(j).primitive));</span>
+            }
+<span class="fc" id="L362">            prep(FormulaTreeOps.nodes(graph.tree()));</span>
+<span class="fc" id="L363">            return graph;</span>
+        }
+
+        private ScientificFormula law(List&lt;Basis&gt; selected, double[] coefficients) {
+<span class="fc" id="L367">            var result = ScientificFormula.literal(coefficients[1]).multiply(selected.getFirst().source);</span>
+<span class="fc bfc" id="L368" title="All 2 branches covered.">            for (int j = 1; j &lt; selected.size(); j++) {</span>
+<span class="fc" id="L369">                result = result.add(ScientificFormula.literal(coefficients[1 + j]).multiply(selected.get(j).source));</span>
+            }
+<span class="fc" id="L371">            prep(FormulaTreeOps.nodes(result.tree()));</span>
+<span class="fc" id="L372">            return result;</span>
+        }
+
+        private double[] evaluate(ScientificFormula formula) {
+<span class="fc" id="L376">            int nodes = FormulaTreeOps.nodes(formula.tree());</span>
+<span class="fc" id="L377">            prep(nodes);</span>
+<span class="fc" id="L378">            var result = new double[x.length];</span>
+<span class="fc bfc" id="L379" title="All 2 branches covered.">            for (int i = 0; i &lt; x.length; i++) {</span>
+<span class="fc" id="L380">                checkCancelled();</span>
+<span class="pc bpc" id="L381" title="1 of 2 branches missed.">                if (nodes &gt; evaluationLimit - evaluations) stop(Termination.EVALUATION_LIMIT);</span>
+<span class="fc" id="L382">                evaluations += nodes;</span>
+<span class="fc" id="L383">                result[i] = formula.applyAsDouble(x[i]);</span>
+<span class="pc bpc" id="L384" title="1 of 2 branches missed.">                if (!Double.isFinite(result[i])) return null;</span>
+            }
+<span class="fc" id="L386">            return result;</span>
+        }
+
+        private double error(double[] observations, double[] predictions) {
+<span class="fc" id="L390">            prep(3L * observations.length);</span>
+<span class="fc" id="L391">            double scale = 0;</span>
+<span class="fc" id="L392">            boolean constant = true;</span>
+<span class="fc bfc" id="L393" title="All 2 branches covered.">            for (double value : observations) {</span>
+<span class="fc" id="L394">                scale = Math.max(scale, Math.abs(value));</span>
+<span class="fc bfc" id="L395" title="All 2 branches covered.">                constant &amp;= value == observations[0];</span>
+            }
+<span class="fc bfc" id="L397" title="All 2 branches covered.">            if (scale == 0) scale = 1;</span>
+<span class="fc" id="L398">            double mean = 0;</span>
+<span class="fc bfc" id="L399" title="All 4 branches covered.">            if (!constant) for (double value : observations) mean += value / scale / observations.length;</span>
+<span class="fc bfc" id="L400" title="All 2 branches covered.">            double numerator = 0, denominator = constant ? observations.length : 0;</span>
+<span class="fc bfc" id="L401" title="All 2 branches covered.">            for (int i = 0; i &lt; observations.length; i++) {</span>
+<span class="fc" id="L402">                double residual = observations[i] / scale - predictions[i] / scale;</span>
+<span class="fc" id="L403">                double centered = observations[i] / scale - mean;</span>
+<span class="fc" id="L404">                numerator += residual * residual;</span>
+<span class="fc bfc" id="L405" title="All 2 branches covered.">                if (!constant) denominator += centered * centered;</span>
+            }
+<span class="pc bpc" id="L407" title="2 of 4 branches missed.">            if (!Double.isFinite(numerator) || !Double.isFinite(denominator)) return Double.POSITIVE_INFINITY;</span>
+<span class="pc bpc" id="L408" title="3 of 4 branches missed.">            return denominator == 0 ? numerator == 0 ? 0 : Double.POSITIVE_INFINITY : numerator / denominator;</span>
+        }
+
+        private void prep(long units) {
+<span class="fc" id="L412">            checkCancelled();</span>
+<span class="pc bpc" id="L413" title="1 of 2 branches missed.">            if (units &gt; limits.maxPreprocessingWork() - preprocessing) stop(Termination.PREPROCESSING_LIMIT);</span>
+<span class="fc" id="L414">            preprocessing += units;</span>
+<span class="fc" id="L415">        }</span>
+
+<span class="pc bpc" id="L417" title="1 of 2 branches missed.">        private void checkCancelled() { if (Thread.currentThread().isInterrupted()) stop(Termination.CANCELLED); }</span>
+<span class="fc" id="L418">        private void stop(Termination reason) { termination = reason; throw new Stopped(); }</span>
+    }
+
+<span class="fc" id="L421">    private static boolean finite(double[] values) { return Arrays.stream(values).allMatch(Double::isFinite); }</span>
+    private static final class Stopped extends RuntimeException { private static final long serialVersionUID = 1L; }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

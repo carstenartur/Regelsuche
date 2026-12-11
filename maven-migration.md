@@ -106,11 +106,59 @@ are therefore still open.
 
 The active Gradle compatibility gate now invokes the Java/JUnit
 `JmhRegressionV3Main` on JDK 25 with the six-warmup v2/v3 policy pair.
-The historical Python verifier remains a synthetic comparison control;
-the JMH producer, several other quality gates and their host-side
-harnesses have **not** migrated. Missing, inconclusive and failed data
-remain non-green. This is a measured step toward Maven ownership,
-not evidence that `mvn verify` has replaced all CI decision paths.
+Its mandatory `testJmhRegressionVerifier` characterization also delegates
+to a native JUnit task. The same Maven test launches the production Java CLI
+for all 17 cases captured from the unchanged historical Python command,
+with the child `PATH` set to an empty directory to check command discovery.
+It verifies
+every exit code, complete JSON and Markdown report, and the absence of
+reports for invalid policies. A wiring guard rejects restoring the retired
+Python `Exec` dependency. The historical scripts and their original input
+metadata remain immutable comparison sources; the Java tests consume frozen
+expectations instead of requiring that interpreter during verification.
+See [CLI parity and reproduction](performance-history.md#required-cli-characterization).
+
+The JMH producer, other quality gates and their host-side harnesses still
+require separate migration. Missing, inconclusive and failed data remain
+non-green. The ordinary affected-module `verify` lifecycle retains its two
+original CI decision replays. This is a bounded step toward Maven ownership;
+it does not establish that `mvn verify` has replaced all CI decision paths.
+
+## AI knowledge artifact verification (issue #749)
+
+The required structural and semantic artifact check now runs
+`AiKnowledgeArtifactsMain` on Java 25. Its compatibility task delegates to
+the same Java/JUnit controls executed by Maven. Twelve required files,
+strict JSON field uniqueness, evidence, schema-v3 measurements and actual
+capability/context-pack membership retain their existing checks. The native
+extractor, its lifecycle, context budget and method-hotspot gate remain in
+place.
+
+The frozen fixture records 97 outcomes from the unchanged historical Python
+verifier. Java preserves 95 decisions and their normalized diagnostics,
+including its exact non-finite number tokens at top level and inside objects.
+Two explicit corrections reject `null` in `evidence.json` and
+`complexity.json`: those values previously bypassed the respective required
+checks. Eleven representative artifact cases run through the real Java CLI
+with no executable discoverable through `PATH`; Maven does not invoke Python
+to generate its expected results. Changed main and test sources compile with
+`-Xlint:all -Werror`.
+
+After a real native extraction, Maven can verify the retained files without
+running or replacing their producer:
+
+```text
+mvn --batch-mode --no-transfer-progress -pl regelsuche-quality \
+  -Pverify-ai-knowledge-artifacts \
+  -Dregelsuche.aiKnowledge.artifactRoot=/absolute/path/to/ai-knowledge verify
+```
+
+This is a read-only replay against the checkout's coverage contract, not a
+new measurement or an accepted complexity baseline. It retires the two
+required Python artifact-verification entry points; the remaining
+Gradle-owned producer and other host tools still keep #749 open.
+The [recorded qualification](maven/ai-knowledge-java/README.md) retains the
+source hashes, original test output and native decision reports.
 
 ## Split CI coverage decision (issue #749)
 
@@ -169,14 +217,76 @@ A cache saved on a sibling branch cannot supply the missing main cache.
 The later [failed submission](https://github.com/carstenartur/Regelsuche/actions/runs/48297340114/job/148280130944)
 therefore downloaded the imported BOMs again and received Maven Central HTTP 429.
 
-The existing fast preflight now maintains the managed cache on successful
+The existing fast preflight maintains the managed cache on successful
 `push` events to `main`. A lookup captures `hashFiles('**/pom.xml')` immediately
 after checkout, before tests can create generated POMs. The regular setup-java
-restore and contract tests run as before. If the managed key is absent, strict
-`mvn validate` resolves and checks the reactor POMs, then the trusted job saves
-the populated `~/.m2/repository` under that original key. No full build is added,
-and PR events cannot publish this cache. The existing dependency-submission
-workflow continues to resolve and submit its own graph.
+restore and contract tests run as before.
+
+On 10 December 2026 the managed reader restored a 29,088,601-byte fallback
+cache, but [its first attempt](https://github.com/carstenartur/Regelsuche/actions/runs/48546040217/job/149150358068)
+failed while revalidating the imported JUnit, Testcontainers and Netty BOMs
+against repository ID `central`. Even the
+[successful retry](https://github.com/carstenartur/Regelsuche/actions/runs/48546040217/job/149199783205)
+reported 528 occurrences of unavailable repository-origin IDs (not 528
+distinct dependencies). The preflight had performed an exact-key lookup,
+not an offline check of those bytes. The retry also revealed the managed
+reader's Ubuntu 26.04 image, whereas the producer uses Ubuntu 22.04; a matching
+cache namespace alone is not proof of matching Maven repository context.
+
+On a cache miss the revised producer stages external dependencies in a fresh
+repository using the existing `StudentSdkStageCache` helper. It preserves
+Maven's origin metadata rather than rewriting repository IDs. Using explicit
+global and user settings with the default external HTTP blocker and the
+unaliased HTTPS Central repository, it runs strict Java 25 Maven validation
+and the observed managed dependency-graph goal
+(`com.github.ferstl:depgraph-maven-plugin:4.0.3:graph`, JSON output), then repeats
+both commands in Maven offline mode. Only a successful sequence authorizes
+placement at the literal managed cache path and publication from main. The
+ordinary preflight repository is restored after the save. Pull requests
+qualify missing keys without publishing the managed cache. No dependency
+submission or release is performed by these new provisioning commands.
+
+The root POM comment intentionally rotates the immutable POM-hash cache once
+for the changed producer contract, without changing dependencies, versions or
+build policy. A new key may initially fall back to an older cache until the
+trusted main save succeeds. The qualification is a Java 25 Central-context
+replay, not a claim that the actual external Java 21 reader has already passed.
+Its subsequent real restore and graph logs remain necessary evidence.
+
+### 10 December 2026: exact-key reader counterexample and resolver-specific seed
+
+The [actual managed reader retry](https://github.com/carstenartur/Regelsuche/actions/runs/48647166380/job/149538186086)
+used Java 21 and Maven 3.9.15, restored the exact primary cache key
+`3f57c510…` (35,251,683 bytes), and completed validate and graph generation.
+Nevertheless it emitted 780 occurrences of the repository-origin warning.
+The preceding fallback restore emitted the same count. Cache hit and Maven
+success are therefore not sufficient evidence for provenance compatibility.
+
+Apache Maven Resolver [issue #2251](https://github.com/apache/maven-resolver/issues/2251)
+documents the incompatibility between URL-qualified tracking keys written by
+Resolver 2 and the bare repository IDs read by Maven 3.9.x. The observed
+failure is consistent with that upstream problem; the original producer
+did not record its Maven version or individual tracking entries.
+
+The producer now uses Maven 3.9.15 for the isolated reader cache, while
+the existing Java 25 product/build-contract checks are unchanged. The
+installed Maven is reused only when its version matches exactly. Otherwise
+the Apache distribution is verified against its
+[published SHA-512](https://archive.apache.org/dist/maven/maven-3/3.9.15/binaries/apache-maven-3.9.15-bin.tar.gz.sha512)
+before extraction. Its dedicated reusable seed is not the ordinary
+Maven cache, cannot be written by a pull request, and is created only
+from successfully qualified main bytes. The fixed seed key avoids a
+second copy for each POM revision. No origin metadata is edited or
+synthesized; the first seed resolves dependencies genuinely over HTTPS
+with strict checksums. The existing external HTTP blocker remains in force.
+
+Online and offline validate/graph runs use the same Maven binary; any
+repository-origin warning or failed command prevents publication. This
+qualifies a reader-compatible cache under the unchanged strict Java 25
+producer. It is not a substitute for the actual managed Java 21 job,
+whose exact-key restore and absence of origin warnings must still be
+verified. The root POM comment rotates the previously populated key.
+
 
 The reader contract is explicitly the observed Linux / `JAVA_VERSION=21` /
 `JAVA_DISTRIB=temurin` namespace. These labels describe the managed reader;

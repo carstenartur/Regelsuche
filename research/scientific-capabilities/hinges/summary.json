@@ -1,0 +1,184 @@
+{
+  "rows": 96,
+  "non_time_cells": 1440,
+  "replay_equal": true,
+  "families": {
+    "one_knot": {
+      "broad": {
+        "draws": 4,
+        "selected": 0,
+        "available": 0
+      },
+      "additive_knots": {
+        "draws": 4,
+        "selected": 4,
+        "available": 4
+      }
+    },
+    "two_knots": {
+      "broad": {
+        "draws": 4,
+        "selected": 0,
+        "available": 0
+      },
+      "additive_knots": {
+        "draws": 4,
+        "selected": 4,
+        "available": 4
+      }
+    },
+    "additive_two_axes": {
+      "broad": {
+        "draws": 4,
+        "selected": 0,
+        "available": 0
+      },
+      "additive_knots": {
+        "draws": 4,
+        "selected": 4,
+        "available": 4
+      }
+    },
+    "hinge_product": {
+      "broad": {
+        "draws": 4,
+        "selected": 0,
+        "available": 0
+      },
+      "additive_knots": {
+        "draws": 4,
+        "selected": 0,
+        "available": 0
+      }
+    },
+    "gaussian_pulse": {
+      "broad": {
+        "draws": 4,
+        "selected": 0,
+        "available": 0
+      },
+      "additive_knots": {
+        "draws": 4,
+        "selected": 0,
+        "available": 0
+      }
+    },
+    "wave_packet": {
+      "broad": {
+        "draws": 4,
+        "selected": 0,
+        "available": 0
+      },
+      "additive_knots": {
+        "draws": 4,
+        "selected": 0,
+        "available": 0
+      }
+    },
+    "jump": {
+      "broad": {
+        "draws": 4,
+        "selected": 0,
+        "available": 0
+      },
+      "additive_knots": {
+        "draws": 4,
+        "selected": 2,
+        "available": 2
+      }
+    },
+    "lazy_root": {
+      "broad": {
+        "draws": 4,
+        "selected": 2,
+        "available": 4
+      },
+      "additive_knots": {
+        "draws": 4,
+        "selected": 2,
+        "available": 4
+      }
+    },
+    "affine": {
+      "broad": {
+        "draws": 4,
+        "selected": 4,
+        "available": 4
+      },
+      "additive_knots": {
+        "draws": 4,
+        "selected": 4,
+        "available": 4
+      }
+    },
+    "quadratic": {
+      "broad": {
+        "draws": 4,
+        "selected": 4,
+        "available": 4
+      },
+      "additive_knots": {
+        "draws": 4,
+        "selected": 4,
+        "available": 4
+      }
+    },
+    "stationary": {
+      "broad": {
+        "draws": 4,
+        "selected": 4,
+        "available": 4
+      },
+      "additive_knots": {
+        "draws": 4,
+        "selected": 4,
+        "available": 4
+      }
+    },
+    "noise": {
+      "broad": {
+        "draws": 4,
+        "selected": 0,
+        "available": 0
+      },
+      "additive_knots": {
+        "draws": 4,
+        "selected": 0,
+        "available": 0
+      }
+    }
+  },
+  "arms": {
+    "broad": {
+      "selected": 14,
+      "available": 16,
+      "wall_seconds": 2.519259719,
+      "replay_wall_seconds": 1.857376409,
+      "common_nodes": 0,
+      "preprocessing_work": 0,
+      "qr_fits": 0,
+      "nonfinite_selected_predictions": 0
+    },
+    "additive_knots": {
+      "selected": 28,
+      "available": 30,
+      "wall_seconds": 2.230825896,
+      "replay_wall_seconds": 2.034889963,
+      "common_nodes": 19548840,
+      "preprocessing_work": 64426560,
+      "qr_fits": 2149,
+      "nonfinite_selected_predictions": 0
+    }
+  },
+  "pairs": {
+    "recovery_wins": 14,
+    "recovery_losses": 0,
+    "material_wins": 20,
+    "material_losses": 0
+  },
+  "sha256": {
+    "development.tsv": "52aa9dc1ee7560f4aae8e2640db90d3f548d3c871998a9a4f5db14b8acef65ce",
+    "confirmation-a.tsv": "eca530049637e8686dbb1443ed00115134cc172ccfd3df925410911581d1c314",
+    "confirmation-b.tsv": "ba2092208dce702dfde8b392f0f925420a710e3965e4cb8b667932170bf74d30"
+  }
+}

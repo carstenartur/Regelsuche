@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>ProjectedResponseCandidates.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-math-algorithms</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.math.algorithms.scientific</a> &gt; <span class="el_source">ProjectedResponseCandidates.java</span></div><h1>ProjectedResponseCandidates.java</h1><pre class="source lang-java linenums">package de.regelsuche.math.algorithms.scientific;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * Fitting-only proposals for short elementary responses of a learned linear projection.
+ * Local linear gradient outer products initialize the projection; the ordinary common
+ * fitter remains responsible for all coefficients and the ordinary holdouts for validation.
+ * Preprocessing has its own bounds and counters, separate from the common fit ledger.
+ */
+public final class ProjectedResponseCandidates implements EquationCandidateProvider {
+    public record Limits(int maxRows, int maxNeighbors, int maxDirections, int maxScreened,
+                         long maxNodeEvaluations, int maxProposals) {
+<span class="fc" id="L18">        public Limits {</span>
+<span class="pc bpc" id="L19" title="11 of 24 branches missed.">            if (maxRows &lt; 12 || maxRows &gt; 256 || maxNeighbors &lt; 4 || maxNeighbors &gt; maxRows</span>
+                    || maxDirections &lt; 1 || maxDirections &gt; 2 || maxScreened &lt; 0 || maxScreened &gt; 4096
+                    || maxNodeEvaluations &lt; 0 || maxNodeEvaluations &gt; 100_000_000L
+                    || maxProposals &lt; 0 || maxProposals &gt; 256) {
+<span class="fc" id="L23">                throw new IllegalArgumentException(&quot;invalid projection limits&quot;);</span>
+            }
+<span class="fc" id="L25">        }</span>
+<span class="fc" id="L26">        public static Limits standard() { return new Limits(64, 32, 2, 512, 2_000_000, 32); }</span>
+    }
+
+<span class="fc" id="L29">    public enum Status { NOT_RUN, DISABLED, INSUFFICIENT_DATA, DEGENERATE, PROPOSED, WORK_LIMIT, CANCELLED }</span>
+
+    /** Last completed preprocessing call; contains no observations or external scores. */
+    public record Diagnostics(Status status, int sampledRows, int localFits, long distancePairs,
+                              int screened, long nodeEvaluations, int proposals) {
+<span class="fc" id="L34">        public Diagnostics {</span>
+<span class="fc" id="L35">            Objects.requireNonNull(status, &quot;status&quot;);</span>
+<span class="pc bpc" id="L36" title="6 of 12 branches missed.">            if (sampledRows &lt; 0 || localFits &lt; 0 || distancePairs &lt; 0 || screened &lt; 0</span>
+<span class="nc" id="L37">                    || nodeEvaluations &lt; 0 || proposals &lt; 0) throw new IllegalArgumentException(&quot;negative projection counter&quot;);</span>
+<span class="fc" id="L38">        }</span>
+    }
+
+<span class="fc" id="L41">    private static final ScientificFormula.Op[] LINKS = {ScientificFormula.Op.SIN, ScientificFormula.Op.COS,</span>
+        ScientificFormula.Op.TANH, ScientificFormula.Op.EXP, ScientificFormula.Op.LOG, ScientificFormula.Op.SQRT};
+<span class="fc" id="L43">    private static final double[] RATES = {1, .5, 2, 4};</span>
+    private final Limits limits;
+<span class="fc" id="L45">    private volatile Diagnostics diagnostics = new Diagnostics(Status.NOT_RUN, 0, 0, 0, 0, 0, 0);</span>
+
+<span class="fc" id="L47">    public ProjectedResponseCandidates() { this(Limits.standard()); }</span>
+<span class="fc" id="L48">    public ProjectedResponseCandidates(Limits limits) { this.limits = Objects.requireNonNull(limits, &quot;limits&quot;); }</span>
+<span class="fc" id="L49">    @Override public String id() { return &quot;projected_response&quot;; }</span>
+<span class="fc" id="L50">    public Diagnostics diagnostics() { return diagnostics; }</span>
+
+    @Override public List&lt;ScientificFormula&gt; propose(EquationCandidateContext context) {
+<span class="fc" id="L53">        Objects.requireNonNull(context, &quot;context&quot;);</span>
+<span class="fc" id="L54">        var run = new Run(context, limits);</span>
+<span class="fc" id="L55">        var result = run.propose();</span>
+<span class="fc" id="L56">        diagnostics = run.diagnostics(result.size());</span>
+<span class="fc" id="L57">        return result;</span>
+    }
+
+<span class="fc" id="L60">    private record Candidate(ScientificFormula formula, double error, String link) {}</span>
+<span class="fc" id="L61">    private static final Comparator&lt;Candidate&gt; ORDER = Comparator.comparingDouble(Candidate::error)</span>
+<span class="fc" id="L62">            .thenComparingInt(candidate -&gt; candidate.formula.operationCount())</span>
+<span class="fc" id="L63">            .thenComparing(candidate -&gt; candidate.formula.expression());</span>
+
+    private static final class Run {
+        private final EquationCandidateContext context;
+        private final Limits limits;
+        private final long nodeLimit;
+<span class="fc" id="L69">        private final List&lt;Candidate&gt; candidates = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L70">        private final HashSet&lt;String&gt; seen = new HashSet&lt;&gt;();</span>
+        private double[][] x;
+        private double[] y;
+        private int localFits;
+        private long distancePairs;
+        private int screened;
+        private long evaluations;
+<span class="fc" id="L77">        private Status status = Status.DEGENERATE;</span>
+
+<span class="fc" id="L79">        private Run(EquationCandidateContext context, Limits limits) {</span>
+<span class="fc" id="L80">            this.context = context;</span>
+<span class="fc" id="L81">            this.limits = limits;</span>
+<span class="fc" id="L82">            nodeLimit = Math.min(limits.maxNodeEvaluations(), context.budget().maxEvaluations());</span>
+<span class="fc" id="L83">        }</span>
+
+        private List&lt;ScientificFormula&gt; propose() {
+<span class="pc bpc" id="L86" title="2 of 6 branches missed.">            if (context.budget().maxCandidates() == 0 || nodeLimit == 0 || limits.maxScreened() == 0</span>
+<span class="pc bpc" id="L87" title="1 of 2 branches missed.">                    || limits.maxProposals() == 0) { status = Status.DISABLED; return List.of(); }</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">            if (cancelled()) return List.of();</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">            if (context.observationCount() &lt; Math.max(12, 2 * context.featureCount() + 4)</span>
+<span class="pc bpc" id="L90" title="1 of 2 branches missed.">                    || limits.maxNeighbors() &lt; context.featureCount() + 2) {</span>
+<span class="fc" id="L91">                status = Status.INSUFFICIENT_DATA;</span>
+<span class="fc" id="L92">                return List.of();</span>
+            }
+<span class="fc" id="L94">            sample();</span>
+<span class="fc" id="L95">            var projection = ProjectionDirections.estimate(x, y, limits.maxNeighbors(), limits.maxDirections());</span>
+<span class="fc" id="L96">            localFits = projection.localFits();</span>
+<span class="fc" id="L97">            distancePairs = projection.distancePairs();</span>
+<span class="pc bpc" id="L98" title="1 of 2 branches missed.">            if (cancelled()) return List.of();</span>
+<span class="fc" id="L99">            generate(projection.directions());</span>
+<span class="fc" id="L100">            return shortlist();</span>
+        }
+
+        private void generate(List&lt;double[]&gt; directions) {
+<span class="fc bfc" id="L104" title="All 2 branches covered.">            for (double[] direction : directions) {</span>
+<span class="fc bfc" id="L105" title="All 2 branches covered.">                for (double rate : RATES) {</span>
+<span class="fc" id="L106">                    screenArgument(argument(direction, rate));</span>
+<span class="fc bfc" id="L107" title="All 2 branches covered.">                    if (stopped()) break;</span>
+                }
+<span class="fc bfc" id="L109" title="All 2 branches covered.">                if (stopped()) break;</span>
+<span class="fc" id="L110">            }</span>
+<span class="fc" id="L111">        }</span>
+
+        private void screenArgument(ScientificFormula argument) {
+<span class="fc" id="L114">            var observed = values(argument);</span>
+<span class="fc bfc" id="L115" title="All 2 branches covered.">            if (observed == null) return;</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">            for (var inner : LINKS) {</span>
+<span class="pc bpc" id="L117" title="1 of 2 branches missed.">                if (stopped()) break;</span>
+<span class="fc" id="L118">                var first = link(argument, observed, inner);</span>
+<span class="pc bpc" id="L119" title="1 of 2 branches missed.">                if (first == null) continue;</span>
+<span class="fc" id="L120">                screen(first, inner.name());</span>
+<span class="fc" id="L121">                screenComposition(first, inner);</span>
+            }
+<span class="fc" id="L123">        }</span>
+
+        private void screenComposition(ScientificFormula first, ScientificFormula.Op inner) {
+<span class="fc" id="L126">            var observed = values(first);</span>
+<span class="pc bpc" id="L127" title="1 of 2 branches missed.">            if (observed == null) return;</span>
+<span class="fc bfc" id="L128" title="All 2 branches covered.">            for (var outer : LINKS) {</span>
+<span class="pc bpc" id="L129" title="1 of 2 branches missed.">                if (stopped()) break;</span>
+<span class="fc" id="L130">                screen(link(first, observed, outer), outer.name() + &quot;:&quot; + inner.name());</span>
+            }
+<span class="fc" id="L132">        }</span>
+
+        private void sample() {
+<span class="fc" id="L135">            var rows = context.measurements();</span>
+<span class="fc" id="L136">            var targets = context.targets();</span>
+<span class="fc" id="L137">            int count = Math.min(rows.length, limits.maxRows());</span>
+<span class="fc" id="L138">            x = new double[count][];</span>
+<span class="fc" id="L139">            y = new double[count];</span>
+<span class="fc" id="L140">            double magnitude = 0;</span>
+<span class="fc bfc" id="L141" title="All 2 branches covered.">            for (int i = 0; i &lt; count; i++) {</span>
+<span class="fc" id="L142">                int source = i * (rows.length - 1) / (count - 1);</span>
+<span class="fc" id="L143">                x[i] = rows[source];</span>
+<span class="fc" id="L144">                y[i] = targets[source];</span>
+<span class="fc" id="L145">                magnitude = Math.max(magnitude, Math.abs(y[i]));</span>
+            }
+<span class="pc bpc" id="L147" title="1 of 4 branches missed.">            if (magnitude &gt; 0) for (int i = 0; i &lt; count; i++) y[i] /= magnitude;</span>
+<span class="fc" id="L148">        }</span>
+
+        private static ScientificFormula argument(double[] direction, double rate) {
+<span class="fc" id="L151">            ScientificFormula result = ScientificFormula.literal(0);</span>
+<span class="fc bfc" id="L152" title="All 2 branches covered.">            for (int j = 0; j &lt; direction.length; j++) {</span>
+<span class="fc" id="L153">                double weight = rate * direction[j];</span>
+<span class="pc bpc" id="L154" title="1 of 2 branches missed.">                if (!Double.isFinite(weight)) return null;</span>
+<span class="fc" id="L155">                result = result.add(ScientificFormula.literal(weight).multiply(ScientificFormula.input(j)));</span>
+            }
+<span class="fc" id="L157">            return result;</span>
+        }
+
+        /** Free offsets give finite fitting starts; this is not an interval-domain proof. */
+        private static ScientificFormula link(ScientificFormula argument, double[] values, ScientificFormula.Op op) {
+<span class="fc" id="L162">            double low = Double.POSITIVE_INFINITY;</span>
+<span class="fc" id="L163">            double high = Double.NEGATIVE_INFINITY;</span>
+<span class="fc bfc" id="L164" title="All 2 branches covered.">            for (double value : values) { low = Math.min(low, value); high = Math.max(high, value); }</span>
+<span class="fc" id="L165">            double span = high - low;</span>
+<span class="pc bpc" id="L166" title="2 of 4 branches missed.">            if (!Double.isFinite(span) || !(span &gt; 0)) return null;</span>
+<span class="fc bfc" id="L167" title="All 4 branches covered.">            if (op == ScientificFormula.Op.LOG || op == ScientificFormula.Op.SQRT) {</span>
+<span class="fc" id="L168">                double shift = Math.max(1, .25 * span) - low;</span>
+<span class="pc bpc" id="L169" title="1 of 2 branches missed.">                if (!Double.isFinite(shift)) return null;</span>
+<span class="fc" id="L170">                return argument.add(ScientificFormula.literal(shift)).unary(op);</span>
+            }
+<span class="pc bpc" id="L172" title="1 of 6 branches missed.">            if (op == ScientificFormula.Op.EXP &amp;&amp; (high &gt; 8 || low &lt; -8)) {</span>
+<span class="fc" id="L173">                double center = .5 * high + .5 * low;</span>
+<span class="fc" id="L174">                argument = argument.subtract(ScientificFormula.literal(center))</span>
+<span class="fc" id="L175">                        .multiply(ScientificFormula.literal(4 / span));</span>
+            }
+<span class="fc" id="L177">            return argument.unary(op);</span>
+        }
+
+        private double[] values(ScientificFormula formula) {
+<span class="pc bpc" id="L181" title="2 of 4 branches missed.">            if (formula == null || !FormulaTreeOps.withinBounds(formula, context.featureCount(), context.budget())) return null;</span>
+<span class="fc" id="L182">            int nodes = FormulaTreeOps.nodes(formula.tree());</span>
+<span class="fc" id="L183">            var result = new double[x.length];</span>
+<span class="fc bfc" id="L184" title="All 2 branches covered.">            for (int i = 0; i &lt; x.length; i++) {</span>
+<span class="pc bpc" id="L185" title="1 of 2 branches missed.">                if (cancelled()) return null;</span>
+<span class="fc bfc" id="L186" title="All 2 branches covered.">                if (nodes &gt; nodeLimit - evaluations) { status = Status.WORK_LIMIT; return null; }</span>
+<span class="fc" id="L187">                evaluations += nodes;</span>
+<span class="fc" id="L188">                result[i] = formula.applyAsDouble(x[i]);</span>
+<span class="pc bpc" id="L189" title="1 of 2 branches missed.">                if (!Double.isFinite(result[i])) return null;</span>
+            }
+<span class="fc" id="L191">            return result;</span>
+        }
+
+        private void screen(ScientificFormula formula, String link) {
+<span class="pc bpc" id="L195" title="3 of 6 branches missed.">            if (formula == null || stopped() || !seen.add(formula.expression())) return;</span>
+<span class="fc" id="L196">            if (!ScientificFormulaFit.assessStructure(formula, context.featureCount(),</span>
+<span class="fc bfc" id="L197" title="All 2 branches covered.">                    context.observationCount(), context.budget()).eligible()) return;</span>
+<span class="fc" id="L198">            screened++;</span>
+<span class="fc" id="L199">            var column = values(formula);</span>
+<span class="pc bpc" id="L200" title="1 of 2 branches missed.">            if (column == null) return;</span>
+<span class="fc" id="L201">            var fitted = ResidualSpectrumSearch.profile(new double[][]{column}, y, new double[0]);</span>
+<span class="pc bpc" id="L202" title="1 of 2 branches missed.">            if (!Double.isFinite(fitted.sse())) return;</span>
+<span class="fc" id="L203">            candidates.add(new Candidate(formula, fitted.sse(), link));</span>
+<span class="fc" id="L204">        }</span>
+
+        private List&lt;ScientificFormula&gt; shortlist() {
+<span class="fc" id="L207">            candidates.sort(ORDER);</span>
+<span class="fc" id="L208">            int count = Math.min(limits.maxProposals(), context.budget().maxCandidates());</span>
+<span class="fc" id="L209">            var result = new ArrayList&lt;Candidate&gt;();</span>
+<span class="fc" id="L210">            var links = new HashSet&lt;String&gt;();</span>
+            // Half the slots preserve accuracy; the rest retain different link structures.
+<span class="fc bfc" id="L212" title="All 2 branches covered.">            for (int i = 0; i &lt; Math.min(candidates.size(), Math.max(1, count / 2)); i++) {</span>
+<span class="fc" id="L213">                result.add(candidates.get(i));</span>
+<span class="fc" id="L214">                links.add(candidates.get(i).link);</span>
+            }
+<span class="fc bfc" id="L216" title="All 2 branches covered.">            for (var candidate : candidates) {</span>
+<span class="fc bfc" id="L217" title="All 2 branches covered.">                if (result.size() &gt;= count) break;</span>
+<span class="fc bfc" id="L218" title="All 2 branches covered.">                if (links.add(candidate.link)) result.add(candidate);</span>
+<span class="fc" id="L219">            }</span>
+<span class="fc bfc" id="L220" title="All 2 branches covered.">            for (var candidate : candidates) {</span>
+<span class="fc bfc" id="L221" title="All 2 branches covered.">                if (result.size() &gt;= count) break;</span>
+<span class="fc bfc" id="L222" title="All 2 branches covered.">                if (!result.contains(candidate)) result.add(candidate);</span>
+<span class="fc" id="L223">            }</span>
+<span class="fc" id="L224">            result.sort(ORDER);</span>
+<span class="pc bpc" id="L225" title="2 of 6 branches missed.">            if (!result.isEmpty() &amp;&amp; status != Status.CANCELLED &amp;&amp; status != Status.WORK_LIMIT) status = Status.PROPOSED;</span>
+<span class="fc" id="L226">            return result.stream().map(Candidate::formula).toList();</span>
+        }
+
+        private boolean cancelled() {
+<span class="fc bfc" id="L230" title="All 2 branches covered.">            if (!Thread.currentThread().isInterrupted()) return false;</span>
+<span class="fc" id="L231">            status = Status.CANCELLED;</span>
+<span class="fc" id="L232">            return true;</span>
+        }
+
+        private boolean stopped() {
+<span class="pc bpc" id="L236" title="1 of 2 branches missed.">            if (cancelled()) return true;</span>
+<span class="pc bpc" id="L237" title="2 of 4 branches missed.">            if (screened &gt;= limits.maxScreened() || evaluations &gt;= nodeLimit) status = Status.WORK_LIMIT;</span>
+<span class="fc bfc" id="L238" title="All 2 branches covered.">            return status == Status.WORK_LIMIT;</span>
+        }
+
+        private Diagnostics diagnostics(int proposals) {
+<span class="fc bfc" id="L242" title="All 2 branches covered.">            return new Diagnostics(status, x == null ? 0 : x.length, localFits, distancePairs,</span>
+                    screened, evaluations, proposals);
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

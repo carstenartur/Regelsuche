@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../jacoco-resources/report.gif" type="image/gif"/><title>FormulaProposalJson.java</title><link rel="stylesheet" href="../../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">Regelsuche Coverage</a> &gt; <a href="../index.html" class="el_bundle">regelsuche-discovery</a> &gt; <a href="index.source.html" class="el_package">de.regelsuche.discovery.scientific</a> &gt; <span class="el_source">FormulaProposalJson.java</span></div><h1>FormulaProposalJson.java</h1><pre class="source lang-java linenums">package de.regelsuche.discovery.scientific;
+
+import com.fasterxml.jackson.core.JsonFactory;
+import com.fasterxml.jackson.core.StreamReadConstraints;
+import com.fasterxml.jackson.core.StreamReadFeature;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import de.regelsuche.math.algorithms.scientific.EquationCandidateContext;
+import de.regelsuche.math.algorithms.scientific.ScientificFormula;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+
+/** Bounded data serialization only; evaluation and parameter fitting stay in the math module. */
+final class FormulaProposalJson {
+<span class="fc" id="L18">    private static final ObjectMapper JSON = new ObjectMapper(JsonFactory.builder()</span>
+<span class="fc" id="L19">            .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)</span>
+<span class="fc" id="L20">            .streamReadConstraints(StreamReadConstraints.builder().maxNestingDepth(96)</span>
+<span class="fc" id="L21">                    .maxNumberLength(128).maxStringLength(1_048_576).build()).build())</span>
+<span class="fc" id="L22">            .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);</span>
+<span class="fc" id="L23">    private static final Set&lt;String&gt; UNARY = Set.of(&quot;sin&quot;, &quot;cos&quot;, &quot;tanh&quot;, &quot;atan&quot;, &quot;sign&quot;, &quot;exp&quot;, &quot;log&quot;, &quot;abs&quot;, &quot;sqrt&quot;);</span>
+<span class="fc" id="L24">    private static final Set&lt;String&gt; BINARY = Set.of(&quot;add&quot;, &quot;subtract&quot;, &quot;multiply&quot;, &quot;divide&quot;, &quot;power&quot;);</span>
+    private static final String INSTRUCTION = &quot;Propose real-valued formulas from fitting observations. Respond only with JSON &quot;
+            + &quot;{\&quot;formulas\&quot;:[TREE,...]}. TREE must be exactly {\&quot;input\&quot;:column_index}, {\&quot;constant\&quot;:finite_number}, &quot;
+            + &quot;or {\&quot;op\&quot;:NAME,\&quot;args\&quot;:[TREE,...]}. Unary operators: sin,cos,tanh,atan,sign,exp,log,abs,sqrt. &quot;
+            + &quot;Binary operators: add,subtract,multiply,divide,power. Respect all supplied limits. &quot;
+            + &quot;Return no code, markdown or proof claims.&quot;;
+
+    private FormulaProposalJson() {}
+<span class="fc" id="L32">    record Request(byte[] body, int rows, int maxProposals) {}</span>
+
+    static Request request(EquationCandidateContext context, String model, ConfiguredFormulaProvider.Limits limits) {
+<span class="fc" id="L35">        var x = context.measurements();</span>
+<span class="fc" id="L36">        var y = context.targets();</span>
+<span class="fc" id="L37">        int count = Math.min(limits.maxRows(), y.length);</span>
+<span class="fc" id="L38">        int proposals = Math.min(limits.maxProposals(), context.budget().maxCandidates());</span>
+<span class="fc" id="L39">        var observations = JSON.createObjectNode();</span>
+<span class="fc" id="L40">        observations.put(&quot;columns&quot;, context.featureCount());</span>
+<span class="fc" id="L41">        var bounds = observations.putObject(&quot;limits&quot;);</span>
+<span class="fc" id="L42">        bounds.put(&quot;formulas&quot;, proposals).put(&quot;nodes_per_formula&quot;, context.budget().maxNodes())</span>
+<span class="fc" id="L43">                .put(&quot;depth&quot;, context.budget().maxDepth()).put(&quot;parameters&quot;, context.budget().maxParameters());</span>
+<span class="fc" id="L44">        var rows = observations.putArray(&quot;rows&quot;);</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">        for (int i = 0; i &lt; count; i++) {</span>
+<span class="fc" id="L46">            int index = i * (y.length - 1) / (count - 1);</span>
+<span class="fc" id="L47">            var row = rows.addObject();</span>
+<span class="fc" id="L48">            var inputs = row.putArray(&quot;x&quot;);</span>
+<span class="fc bfc" id="L49" title="All 2 branches covered.">            for (var value : x[index]) inputs.add(value);</span>
+<span class="fc" id="L50">            row.put(&quot;y&quot;, y[index]);</span>
+        }
+<span class="fc" id="L52">        var request = JSON.createObjectNode();</span>
+<span class="fc" id="L53">        request.put(&quot;model&quot;, model).put(&quot;temperature&quot;, 0).put(&quot;stream&quot;, false).put(&quot;max_tokens&quot;, limits.maxOutputTokens());</span>
+<span class="fc" id="L54">        var messages = request.putArray(&quot;messages&quot;);</span>
+<span class="fc" id="L55">        messages.addObject().put(&quot;role&quot;, &quot;system&quot;).put(&quot;content&quot;, INSTRUCTION);</span>
+<span class="fc" id="L56">        messages.addObject().put(&quot;role&quot;, &quot;user&quot;).put(&quot;content&quot;, observations.toString());</span>
+        try {
+<span class="fc" id="L58">            byte[] bytes = JSON.writeValueAsBytes(request);</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">            if (bytes.length &gt; limits.maxRequestBytes()) throw invalid();</span>
+<span class="fc" id="L60">            return new Request(bytes, count, proposals);</span>
+<span class="nc" id="L61">        } catch (IOException ex) { throw invalid(); }</span>
+    }
+
+    static List&lt;ScientificFormula&gt; response(byte[] body, EquationCandidateContext context, int maxProposals) throws IOException {
+<span class="fc" id="L65">        var envelope = JSON.readTree(body);</span>
+<span class="pc bpc" id="L66" title="1 of 2 branches missed.">        var choices = envelope == null ? null : envelope.get(&quot;choices&quot;);</span>
+<span class="pc bpc" id="L67" title="3 of 6 branches missed.">        if (choices == null || !choices.isArray() || choices.isEmpty()) throw invalid();</span>
+<span class="fc" id="L68">        var content = choices.get(0).path(&quot;message&quot;).path(&quot;content&quot;);</span>
+<span class="pc bpc" id="L69" title="1 of 2 branches missed.">        if (!content.isTextual()) throw invalid();</span>
+<span class="fc" id="L70">        var root = JSON.readTree(content.textValue());</span>
+<span class="pc bpc" id="L71" title="3 of 8 branches missed.">        if (root == null || !root.isObject() || root.size() != 1 || !root.has(&quot;formulas&quot;)) throw invalid();</span>
+<span class="fc" id="L72">        var formulas = root.get(&quot;formulas&quot;);</span>
+<span class="pc bpc" id="L73" title="1 of 4 branches missed.">        if (!formulas.isArray() || formulas.size() &gt; maxProposals) throw invalid();</span>
+<span class="fc" id="L74">        var result = new ArrayList&lt;ScientificFormula&gt;();</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">        for (var node : formulas) {</span>
+<span class="fc" id="L76">            result.add(formula(node, context.featureCount(), 0, context.budget().maxDepth(),</span>
+<span class="fc" id="L77">                    new int[]{context.budget().maxNodes()}));</span>
+<span class="fc" id="L78">        }</span>
+<span class="fc" id="L79">        return List.copyOf(result);</span>
+    }
+
+    private static ScientificFormula formula(JsonNode node, int columns, int depth, int maxDepth, int[] remaining) {
+<span class="fc bfc" id="L83" title="All 6 branches covered.">        if (depth &gt; maxDepth || --remaining[0] &lt; 0 || !node.isObject()) throw invalid();</span>
+<span class="fc bfc" id="L84" title="All 4 branches covered.">        if (node.size() == 1 &amp;&amp; node.has(&quot;input&quot;)) return input(node.get(&quot;input&quot;), columns);</span>
+<span class="pc bpc" id="L85" title="1 of 4 branches missed.">        if (node.size() == 1 &amp;&amp; node.has(&quot;constant&quot;)) return constant(node.get(&quot;constant&quot;));</span>
+<span class="pc bpc" id="L86" title="3 of 8 branches missed.">        if (node.size() != 2 || !node.has(&quot;op&quot;) || !node.get(&quot;op&quot;).isTextual() || !node.has(&quot;args&quot;)) throw invalid();</span>
+<span class="fc" id="L87">        String operation = node.get(&quot;op&quot;).textValue();</span>
+<span class="fc" id="L88">        var arguments = node.get(&quot;args&quot;);</span>
+<span class="fc" id="L89">        int arity = arity(operation);</span>
+<span class="pc bpc" id="L90" title="1 of 4 branches missed.">        if (!arguments.isArray() || arguments.size() != arity) throw invalid();</span>
+<span class="fc" id="L91">        var first = formula(arguments.get(0), columns, depth + 1, maxDepth, remaining);</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">        if (arity == 1) return unary(operation, first);</span>
+<span class="fc" id="L93">        return binary(operation, first, formula(arguments.get(1), columns, depth + 1, maxDepth, remaining));</span>
+    }
+
+    private static ScientificFormula input(JsonNode node, int columns) {
+<span class="pc bpc" id="L97" title="3 of 8 branches missed.">        if (!node.isIntegralNumber() || !node.canConvertToInt() || node.intValue() &lt; 0 || node.intValue() &gt;= columns) throw invalid();</span>
+<span class="fc" id="L98">        return ScientificFormula.input(node.intValue());</span>
+    }
+
+    private static ScientificFormula constant(JsonNode node) {
+<span class="fc bfc" id="L102" title="All 4 branches covered.">        if (!node.isNumber() || !Double.isFinite(node.doubleValue())) throw invalid();</span>
+<span class="fc" id="L103">        return ScientificFormula.literal(node.doubleValue());</span>
+    }
+
+    private static int arity(String operation) {
+<span class="fc bfc" id="L107" title="All 2 branches covered.">        if (UNARY.contains(operation)) return 1;</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">        if (BINARY.contains(operation)) return 2;</span>
+<span class="fc" id="L109">        throw invalid();</span>
+    }
+
+    private static ScientificFormula unary(String operation, ScientificFormula input) {
+<span class="pc bpc" id="L113" title="7 of 10 branches missed.">        return switch (operation) {</span>
+<span class="fc" id="L114">            case &quot;sin&quot; -&gt; input.sin();</span>
+<span class="nc" id="L115">            case &quot;cos&quot; -&gt; input.cos();</span>
+<span class="nc" id="L116">            case &quot;tanh&quot; -&gt; input.tanh();</span>
+<span class="fc" id="L117">            case &quot;atan&quot; -&gt; input.atan();</span>
+<span class="fc" id="L118">            case &quot;sign&quot; -&gt; input.sign();</span>
+<span class="nc" id="L119">            case &quot;exp&quot; -&gt; input.exp();</span>
+<span class="nc" id="L120">            case &quot;log&quot; -&gt; input.log();</span>
+<span class="nc" id="L121">            case &quot;abs&quot; -&gt; input.abs();</span>
+<span class="nc" id="L122">            case &quot;sqrt&quot; -&gt; input.sqrt();</span>
+<span class="nc" id="L123">            default -&gt; throw invalid();</span>
+        };
+    }
+
+    private static ScientificFormula binary(String operation, ScientificFormula left, ScientificFormula right) {
+<span class="pc bpc" id="L128" title="4 of 6 branches missed.">        return switch (operation) {</span>
+<span class="fc" id="L129">            case &quot;add&quot; -&gt; left.add(right);</span>
+<span class="nc" id="L130">            case &quot;subtract&quot; -&gt; left.subtract(right);</span>
+<span class="fc" id="L131">            case &quot;multiply&quot; -&gt; left.multiply(right);</span>
+<span class="nc" id="L132">            case &quot;divide&quot; -&gt; left.divide(right);</span>
+<span class="nc" id="L133">            case &quot;power&quot; -&gt; left.pow(right);</span>
+<span class="nc" id="L134">            default -&gt; throw invalid();</span>
+        };
+    }
+
+<span class="fc" id="L138">    private static IllegalArgumentException invalid() { return new IllegalArgumentException(&quot;invalid bounded formula proposal data&quot;); }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -25,10 +25,10 @@ public final class DiscoveryDomainCatalog {
 
     /** Loads providers with the current thread context class loader. */
     public static DiscoveryDomainCatalog load() {
-<span class="nc" id="L28">        ClassLoader context = Thread.currentThread().getContextClassLoader();</span>
-<span class="nc bnc" id="L29" title="All 2 branches missed.">        return load(context == null</span>
+<span class="fc" id="L28">        ClassLoader context = Thread.currentThread().getContextClassLoader();</span>
+<span class="pc bpc" id="L29" title="1 of 2 branches missed.">        return load(context == null</span>
 <span class="nc" id="L30">            ? DiscoveryDomainCatalog.class.getClassLoader()</span>
-<span class="nc" id="L31">            : context);</span>
+<span class="fc" id="L31">            : context);</span>
     }
 
     /** Loads providers with an explicit class loader. */

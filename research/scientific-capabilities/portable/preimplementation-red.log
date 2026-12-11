@@ -1,0 +1,432 @@
+Picked up JAVA_TOOL_OPTIONS: -Xmx512m -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO]
+[INFO] Regelsuche                                                         [pom]
+[INFO] Regelsuche Core                                                    [jar]
+[INFO] Regelsuche E-Graph                                                 [jar]
+[INFO] Regelsuche Search                                                  [jar]
+[INFO] Regelsuche Validation                                              [jar]
+[INFO] Regelsuche Measurement Core                                        [jar]
+[INFO] Regelsuche Mathematical Algorithms                                 [jar]
+[INFO]
+[INFO] --------------< io.github.carstenartur:regelsuche-parent >--------------
+[INFO] Building Regelsuche 0.5.5-SNAPSHOT                                 [1/7]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO]
+[INFO] --- enforcer:3.6.3:enforce (enforce-minimal-build-toolchain) @ regelsuche-parent ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireMavenVersion passed
+[INFO] Rule 1: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] Rule 2: org.apache.maven.enforcer.rules.RequireNoRepositories passed
+[INFO] Rule 3: org.apache.maven.enforcer.rules.RequirePluginVersions passed
+[INFO] Rule 4: org.apache.maven.enforcer.rules.BannedPlugins passed
+[INFO]
+[INFO] --- clean:3.5.0:clean (delete-stale-coverage-inputs) @ regelsuche-parent ---
+[INFO]
+[INFO] --- clean:3.5.0:clean (delete-stale-test-reports) @ regelsuche-parent ---
+[INFO]
+[INFO] --- jacoco:0.8.16:prepare-agent (prepare-agent) @ regelsuche-parent ---
+[INFO] argLine set to -javaagent:/workspace/scratch/d2add24f6e2d-recovery/runtime/m2/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=/workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/target/jacoco.exec
+[INFO]
+[INFO] ---------------< io.github.carstenartur:regelsuche-core >---------------
+[INFO] Building Regelsuche Core 0.5.5-SNAPSHOT                            [2/7]
+[INFO]   from regelsuche-core/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- enforcer:3.6.3:enforce (enforce-minimal-build-toolchain) @ regelsuche-core ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.RequireNoRepositories passed
+[INFO] Rule 3: org.apache.maven.enforcer.rules.RequirePluginVersions passed
+[INFO] Rule 4: org.apache.maven.enforcer.rules.BannedPlugins passed
+[INFO]
+[INFO] --- clean:3.5.0:clean (delete-stale-coverage-inputs) @ regelsuche-core ---
+[INFO] Deleting /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-core/target (includes = [jacoco.exec, site/jacoco/**], excludes = [])
+[INFO]
+[INFO] --- clean:3.5.0:clean (delete-stale-test-reports) @ regelsuche-core ---
+[INFO]
+[INFO] --- jacoco:0.8.16:prepare-agent (prepare-agent) @ regelsuche-core ---
+[INFO] argLine set to -javaagent:/workspace/scratch/d2add24f6e2d-recovery/runtime/m2/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=/workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-core/target/jacoco.exec
+[INFO]
+[INFO] --- resources:3.5.0:resources (default-resources) @ regelsuche-core ---
+[INFO] Copying 9 resources from src/main/resources to target/classes
+[INFO]
+[INFO] --- compiler:3.15.0:compile (default-compile) @ regelsuche-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ regelsuche-core ---
+[INFO] Copying 1 resource from src/test/resources to target/test-classes
+[INFO]
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ regelsuche-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- surefire:3.5.4:test (default-test) @ regelsuche-core ---
+[INFO]
+[INFO] --------------< io.github.carstenartur:regelsuche-egraph >--------------
+[INFO] Building Regelsuche E-Graph 0.5.5-SNAPSHOT                         [3/7]
+[INFO]   from regelsuche-egraph/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- enforcer:3.6.3:enforce (enforce-minimal-build-toolchain) @ regelsuche-egraph ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.RequireNoRepositories passed
+[INFO] Rule 3: org.apache.maven.enforcer.rules.RequirePluginVersions passed
+[INFO] Rule 4: org.apache.maven.enforcer.rules.BannedPlugins passed
+[INFO]
+[INFO] --- clean:3.5.0:clean (delete-stale-coverage-inputs) @ regelsuche-egraph ---
+[INFO] Deleting /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-egraph/target (includes = [jacoco.exec, site/jacoco/**], excludes = [])
+[INFO]
+[INFO] --- clean:3.5.0:clean (delete-stale-test-reports) @ regelsuche-egraph ---
+[INFO]
+[INFO] --- jacoco:0.8.16:prepare-agent (prepare-agent) @ regelsuche-egraph ---
+[INFO] argLine set to -javaagent:/workspace/scratch/d2add24f6e2d-recovery/runtime/m2/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=/workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-egraph/target/jacoco.exec
+[INFO]
+[INFO] --- resources:3.5.0:resources (default-resources) @ regelsuche-egraph ---
+[INFO] skip non existing resourceDirectory /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-egraph/src/main/resources
+[INFO]
+[INFO] --- compiler:3.15.0:compile (default-compile) @ regelsuche-egraph ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ regelsuche-egraph ---
+[INFO] skip non existing resourceDirectory /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-egraph/src/test/resources
+[INFO]
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ regelsuche-egraph ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- surefire:3.5.4:test (default-test) @ regelsuche-egraph ---
+[INFO]
+[INFO] --------------< io.github.carstenartur:regelsuche-search >--------------
+[INFO] Building Regelsuche Search 0.5.5-SNAPSHOT                          [4/7]
+[INFO]   from regelsuche-search/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- enforcer:3.6.3:enforce (enforce-minimal-build-toolchain) @ regelsuche-search ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.RequireNoRepositories passed
+[INFO] Rule 3: org.apache.maven.enforcer.rules.RequirePluginVersions passed
+[INFO] Rule 4: org.apache.maven.enforcer.rules.BannedPlugins passed
+[INFO]
+[INFO] --- clean:3.5.0:clean (delete-stale-coverage-inputs) @ regelsuche-search ---
+[INFO] Deleting /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-search/target (includes = [jacoco.exec, site/jacoco/**], excludes = [])
+[INFO]
+[INFO] --- clean:3.5.0:clean (delete-stale-test-reports) @ regelsuche-search ---
+[INFO]
+[INFO] --- jacoco:0.8.16:prepare-agent (prepare-agent) @ regelsuche-search ---
+[INFO] argLine set to -javaagent:/workspace/scratch/d2add24f6e2d-recovery/runtime/m2/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=/workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-search/target/jacoco.exec
+[INFO]
+[INFO] --- resources:3.5.0:resources (default-resources) @ regelsuche-search ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO]
+[INFO] --- compiler:3.15.0:compile (default-compile) @ regelsuche-search ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- compiler:3.15.0:testCompile (computation-transport-strict-main) @ regelsuche-search ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ regelsuche-search ---
+[INFO] Copying 1 resource from src/test/resources to target/test-classes
+[INFO]
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ regelsuche-search ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- compiler:3.15.0:testCompile (computation-transport-strict-tests) @ regelsuche-search ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- surefire:3.5.4:test (default-test) @ regelsuche-search ---
+[INFO]
+[INFO] ------------< io.github.carstenartur:regelsuche-validation >------------
+[INFO] Building Regelsuche Validation 0.5.5-SNAPSHOT                      [5/7]
+[INFO]   from regelsuche-validation/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- enforcer:3.6.3:enforce (enforce-minimal-build-toolchain) @ regelsuche-validation ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.RequireNoRepositories passed
+[INFO] Rule 3: org.apache.maven.enforcer.rules.RequirePluginVersions passed
+[INFO] Rule 4: org.apache.maven.enforcer.rules.BannedPlugins passed
+[INFO]
+[INFO] --- clean:3.5.0:clean (delete-stale-coverage-inputs) @ regelsuche-validation ---
+[INFO] Deleting /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-validation/target (includes = [jacoco.exec, site/jacoco/**], excludes = [])
+[INFO]
+[INFO] --- clean:3.5.0:clean (delete-stale-test-reports) @ regelsuche-validation ---
+[INFO]
+[INFO] --- jacoco:0.8.16:prepare-agent (prepare-agent) @ regelsuche-validation ---
+[INFO] argLine set to -javaagent:/workspace/scratch/d2add24f6e2d-recovery/runtime/m2/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=/workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-validation/target/jacoco.exec
+[INFO]
+[INFO] --- resources:3.5.0:resources (default-resources) @ regelsuche-validation ---
+[INFO] skip non existing resourceDirectory /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-validation/src/main/resources
+[INFO]
+[INFO] --- compiler:3.15.0:compile (default-compile) @ regelsuche-validation ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ regelsuche-validation ---
+[INFO] skip non existing resourceDirectory /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-validation/src/test/resources
+[INFO]
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ regelsuche-validation ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- surefire:3.5.4:test (default-test) @ regelsuche-validation ---
+[INFO]
+[INFO] ---------< io.github.carstenartur:regelsuche-measurement-core >---------
+[INFO] Building Regelsuche Measurement Core 0.5.5-SNAPSHOT                [6/7]
+[INFO]   from regelsuche-measurement-core/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- enforcer:3.6.3:enforce (enforce-minimal-build-toolchain) @ regelsuche-measurement-core ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.RequireNoRepositories passed
+[INFO] Rule 3: org.apache.maven.enforcer.rules.RequirePluginVersions passed
+[INFO] Rule 4: org.apache.maven.enforcer.rules.BannedPlugins passed
+[INFO]
+[INFO] --- clean:3.5.0:clean (delete-stale-coverage-inputs) @ regelsuche-measurement-core ---
+[INFO] Deleting /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-measurement-core/target (includes = [jacoco.exec, site/jacoco/**], excludes = [])
+[INFO]
+[INFO] --- clean:3.5.0:clean (delete-stale-test-reports) @ regelsuche-measurement-core ---
+[INFO]
+[INFO] --- jacoco:0.8.16:prepare-agent (prepare-agent) @ regelsuche-measurement-core ---
+[INFO] argLine set to -javaagent:/workspace/scratch/d2add24f6e2d-recovery/runtime/m2/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=/workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-measurement-core/target/jacoco.exec
+[INFO]
+[INFO] --- resources:3.5.0:resources (default-resources) @ regelsuche-measurement-core ---
+[INFO] skip non existing resourceDirectory /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-measurement-core/src/main/resources
+[INFO]
+[INFO] --- compiler:3.15.0:compile (default-compile) @ regelsuche-measurement-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ regelsuche-measurement-core ---
+[INFO] skip non existing resourceDirectory /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-measurement-core/src/test/resources
+[INFO]
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ regelsuche-measurement-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- surefire:3.5.4:test (default-test) @ regelsuche-measurement-core ---
+[INFO]
+[INFO] ---------< io.github.carstenartur:regelsuche-math-algorithms >----------
+[INFO] Building Regelsuche Mathematical Algorithms 0.5.5-SNAPSHOT         [7/7]
+[INFO]   from regelsuche-math-algorithms/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- enforcer:3.6.3:enforce (enforce-minimal-build-toolchain) @ regelsuche-math-algorithms ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.RequireNoRepositories passed
+[INFO] Rule 3: org.apache.maven.enforcer.rules.RequirePluginVersions passed
+[INFO] Rule 4: org.apache.maven.enforcer.rules.BannedPlugins passed
+[INFO]
+[INFO] --- clean:3.5.0:clean (delete-stale-coverage-inputs) @ regelsuche-math-algorithms ---
+[INFO] Deleting /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/target (includes = [jacoco.exec, site/jacoco/**], excludes = [])
+[INFO]
+[INFO] --- clean:3.5.0:clean (delete-stale-test-reports) @ regelsuche-math-algorithms ---
+[INFO] Deleting /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/target/surefire-reports
+[INFO]
+[INFO] --- jacoco:0.8.16:prepare-agent (prepare-agent) @ regelsuche-math-algorithms ---
+[INFO] argLine set to -javaagent:/workspace/scratch/d2add24f6e2d-recovery/runtime/m2/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=/workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/target/jacoco.exec
+[INFO]
+[INFO] --- resources:3.5.0:resources (default-resources) @ regelsuche-math-algorithms ---
+[INFO] skip non existing resourceDirectory /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/main/resources
+[INFO]
+[INFO] --- compiler:3.15.0:compile (default-compile) @ regelsuche-math-algorithms ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- compiler:3.15.0:testCompile (shared-power-strict-main) @ regelsuche-math-algorithms ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ regelsuche-math-algorithms ---
+[INFO] skip non existing resourceDirectory /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/resources
+[INFO]
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ regelsuche-math-algorithms ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 290 source files with javac [debug parameters release 25] to target/test-classes
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR :
+[INFO] -------------------------------------------------------------
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[23,34] cannot find symbol
+  symbol:   method atan()
+  location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[24,34] cannot find symbol
+  symbol:   method sign()
+  location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[28,31] cannot find symbol
+  symbol:   method sign()
+  location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[28,61] cannot find symbol
+  symbol:   method atan()
+  location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[28,82] cannot find symbol
+  symbol:   method atan()
+  location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[30,42] cannot find symbol
+  symbol:   method atan()
+  location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[31,42] cannot find symbol
+  symbol:   method sign()
+  location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[42,35] cannot find symbol
+  symbol:   method atan()
+  location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[43,36] cannot find symbol
+  symbol:   method atan()
+  location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[44,35] cannot find symbol
+  symbol:   method atan()
+  location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[45,36] cannot find symbol
+  symbol:   method atan()
+  location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[46,35] cannot find symbol
+  symbol:   method sign()
+  location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[47,35] cannot find symbol
+  symbol:   method sign()
+  location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[48,35] cannot find symbol
+  symbol:   method sign()
+  location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[49,35] cannot find symbol
+  symbol:   method sign()
+  location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[50,36] cannot find symbol
+  symbol:   method sign()
+  location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[54,54] cannot find symbol
+  symbol:   method sign()
+  location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[55,53] cannot find symbol
+  symbol:   method sign()
+  location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[56,63] cannot find symbol
+  symbol:   method atan()
+  location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[56,99] cannot find symbol
+  symbol:   method sign()
+  location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[57,44] cannot find symbol
+  symbol:   method atan()
+  location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[57,80] cannot find symbol
+  symbol:   method sign()
+  location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[60,58] cannot find symbol
+  symbol:   method atan()
+  location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[61,59] cannot find symbol
+  symbol:   method sign()
+  location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[66,45] cannot find symbol
+  symbol:   method atan()
+  location: variable logarithm of type de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[66,63] cannot find symbol
+  symbol:   method sign()
+  location: variable logarithm of type de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[76,45] cannot find symbol
+  symbol:   method atan()
+  location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[76,62] cannot find symbol
+  symbol:   method sign()
+  location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[INFO] 28 errors
+[INFO] -------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Regelsuche 0.5.5-SNAPSHOT:
+[INFO]
+[INFO] Regelsuche ......................................... SUCCESS [  0.388 s]
+[INFO] Regelsuche Core .................................... SUCCESS [  0.337 s]
+[INFO] Regelsuche E-Graph ................................. SUCCESS [  0.040 s]
+[INFO] Regelsuche Search .................................. SUCCESS [  0.092 s]
+[INFO] Regelsuche Validation .............................. SUCCESS [  0.032 s]
+[INFO] Regelsuche Measurement Core ........................ SUCCESS [  0.020 s]
+[INFO] Regelsuche Mathematical Algorithms ................. FAILURE [  7.388 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  8.491 s
+[INFO] Finished at: 2026-12-11T00:11:42+01:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.15.0:testCompile (default-testCompile) on project regelsuche-math-algorithms: Compilation failure: Compilation failure:
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[23,34] cannot find symbol
+[ERROR]   symbol:   method atan()
+[ERROR]   location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[24,34] cannot find symbol
+[ERROR]   symbol:   method sign()
+[ERROR]   location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[28,31] cannot find symbol
+[ERROR]   symbol:   method sign()
+[ERROR]   location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[28,61] cannot find symbol
+[ERROR]   symbol:   method atan()
+[ERROR]   location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[28,82] cannot find symbol
+[ERROR]   symbol:   method atan()
+[ERROR]   location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[30,42] cannot find symbol
+[ERROR]   symbol:   method atan()
+[ERROR]   location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[31,42] cannot find symbol
+[ERROR]   symbol:   method sign()
+[ERROR]   location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[42,35] cannot find symbol
+[ERROR]   symbol:   method atan()
+[ERROR]   location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[43,36] cannot find symbol
+[ERROR]   symbol:   method atan()
+[ERROR]   location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[44,35] cannot find symbol
+[ERROR]   symbol:   method atan()
+[ERROR]   location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[45,36] cannot find symbol
+[ERROR]   symbol:   method atan()
+[ERROR]   location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[46,35] cannot find symbol
+[ERROR]   symbol:   method sign()
+[ERROR]   location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[47,35] cannot find symbol
+[ERROR]   symbol:   method sign()
+[ERROR]   location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[48,35] cannot find symbol
+[ERROR]   symbol:   method sign()
+[ERROR]   location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[49,35] cannot find symbol
+[ERROR]   symbol:   method sign()
+[ERROR]   location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[50,36] cannot find symbol
+[ERROR]   symbol:   method sign()
+[ERROR]   location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[54,54] cannot find symbol
+[ERROR]   symbol:   method sign()
+[ERROR]   location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[55,53] cannot find symbol
+[ERROR]   symbol:   method sign()
+[ERROR]   location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[56,63] cannot find symbol
+[ERROR]   symbol:   method atan()
+[ERROR]   location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[56,99] cannot find symbol
+[ERROR]   symbol:   method sign()
+[ERROR]   location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[57,44] cannot find symbol
+[ERROR]   symbol:   method atan()
+[ERROR]   location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[57,80] cannot find symbol
+[ERROR]   symbol:   method sign()
+[ERROR]   location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[60,58] cannot find symbol
+[ERROR]   symbol:   method atan()
+[ERROR]   location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[61,59] cannot find symbol
+[ERROR]   symbol:   method sign()
+[ERROR]   location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[66,45] cannot find symbol
+[ERROR]   symbol:   method atan()
+[ERROR]   location: variable logarithm of type de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[66,63] cannot find symbol
+[ERROR]   symbol:   method sign()
+[ERROR]   location: variable logarithm of type de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[76,45] cannot find symbol
+[ERROR]   symbol:   method atan()
+[ERROR]   location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] /workspace/scratch/d2add24f6e2d/regelsuche-capability-portability/regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PortableScientificUnaryTest.java:[76,62] cannot find symbol
+[ERROR]   symbol:   method sign()
+[ERROR]   location: class de.regelsuche.math.algorithms.scientific.ScientificFormula
+[ERROR] -> [Help 1]
+[ERROR]
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR]
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+[ERROR]
+[ERROR] After correcting the problems, you can resume the build with the command
+[ERROR]   mvn <args> -rf :regelsuche-math-algorithms
