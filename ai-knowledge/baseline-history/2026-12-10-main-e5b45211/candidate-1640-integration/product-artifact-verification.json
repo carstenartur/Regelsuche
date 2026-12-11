@@ -1,0 +1,263 @@
+{
+  "sourceTree": "9c2aa5389caecc326b560800777842f560ba5953",
+  "parentHead": "b9d4fb77cb135367a2cc2b250ab66eab8b62893d",
+  "allOrdinaryJavaSourcesExactlyEqualQualifiedParent": true,
+  "ordinaryJavaSourceCount": 4601,
+  "reportedTests": 45,
+  "passedTests": 44,
+  "existingOptInStudySkips": 1,
+  "reports": [
+    {
+      "class": "de.regelsuche.discovery.scientific.ScientificLearningCodecTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    {
+      "class": "de.regelsuche.math.algorithms.scientific.DerivativeEquationCandidatesTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    {
+      "class": "de.regelsuche.math.algorithms.scientific.ScalarWeakBalanceTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    {
+      "class": "de.regelsuche.math.algorithms.scientific.LocalPolynomialDerivativesTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    {
+      "class": "de.regelsuche.math.algorithms.scientific.ScalarIntegralSearchTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    {
+      "class": "de.regelsuche.sdk.discovery.ScientificLearningDiscoveryTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    {
+      "class": "de.regelsuche.sdk.discovery.ExactSequenceDiscoveryTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    {
+      "class": "de.regelsuche.sdk.discovery.ConfiguredFormulaProposalsTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    {
+      "class": "de.regelsuche.sdk.discovery.LogIntegralDiscoveryTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    {
+      "class": "de.regelsuche.sdk.discovery.LogIntegralPrototypeEquivalenceTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    {
+      "class": "de.regelsuche.sdk.discovery.ScientificLearningStudyTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skips": 1
+    }
+  ],
+  "strictResearchSourceCount": 13,
+  "strictJava25WarningsAreErrors": true,
+  "compilerDiagnostics": 0,
+  "researchSources": [
+    {
+      "path": "docs/research/validated-strategies/src/test/java/de/regelsuche/math/algorithms/scientific/DerivativeEquationCandidates.java",
+      "sha256": "fd7b2a04bbc8671a91384436b5038bf82942f59cf433fe89348d6c56a19fe5a4",
+      "strictClassSha256": "80e3266b23735f2754f7b11ee9793142ef431c70dd8d672c3b44dc315d58b94e"
+    },
+    {
+      "path": "docs/research/validated-strategies/src/test/java/de/regelsuche/math/algorithms/scientific/DerivativeEquationCandidatesTest.java",
+      "sha256": "1f5d888368b000ab11d22bcd2b1697bc34af3871127063da0bda5d42121a41dd",
+      "strictClassSha256": "bf7f009d903907bf7199cbd621cefca663af1aef5802fe0c1039ae36f7058cca"
+    },
+    {
+      "path": "docs/research/validated-strategies/src/test/java/de/regelsuche/math/algorithms/scientific/LocalPolynomialDerivatives.java",
+      "sha256": "46d14b85861d4e511929dd995da46f9638008197925b470616de1846081937c4",
+      "strictClassSha256": "fa573ddbe8997680abb4202d9fb65b0de709261fa4a7236b09a5efee93db0ecc"
+    },
+    {
+      "path": "docs/research/validated-strategies/src/test/java/de/regelsuche/math/algorithms/scientific/LocalPolynomialDerivativesTest.java",
+      "sha256": "bb6a9f47f51c3d9c086e97895dcb1ef298d4a8b2e12b0bffa8748f5f13591205",
+      "strictClassSha256": "37d92c43bb0ad54c2ae43a5f3c13dd1097178294642938a9d1fe02dc8c153fb3"
+    },
+    {
+      "path": "docs/research/validated-strategies/src/test/java/de/regelsuche/math/algorithms/scientific/ScalarIntegralSearch.java",
+      "sha256": "3d8d0eff07e7845c4b44a0b7a1b3c23b9202984bfdc14b4eaebf2e8cb1ebd56c",
+      "strictClassSha256": "4bdedcc7d85566a907ac51b351a4f86933de3992b19f66e798a43d1dd71306cb"
+    },
+    {
+      "path": "docs/research/validated-strategies/src/test/java/de/regelsuche/math/algorithms/scientific/ScalarIntegralSearchTest.java",
+      "sha256": "c22944326a90bcd57c4b375da191b4c545b133e0f65d4254ccc7dd6e10efb1ef",
+      "strictClassSha256": "6ee23e0e7376749f66f80e06abc8ab82eb2a8a1e3ad63e44b9b780e76ff9fe32"
+    },
+    {
+      "path": "docs/research/validated-strategies/src/test/java/de/regelsuche/math/algorithms/scientific/ScalarWeakBalance.java",
+      "sha256": "3421d4805ed321d8add9beedc3762c3fef23dd43f45c0cc8753bdb0110a0f8c1",
+      "strictClassSha256": "d0a3985a2052cf41d00030840c5c502bec6f0fea2a1f0d17dd2ca936224b6405"
+    },
+    {
+      "path": "docs/research/validated-strategies/src/test/java/de/regelsuche/math/algorithms/scientific/ScalarWeakBalanceTest.java",
+      "sha256": "87b097e609e79f11c629082b8fa21d06d5a03ecb6433c0fc94eb4a79b2fb0d95",
+      "strictClassSha256": "d4a19530121f3c50a7718934f90a4473f14093850211a7a8b4b47d4b9f8173c7"
+    },
+    {
+      "path": "docs/research/validated-strategies/src/test/java/de/regelsuche/sdk/discovery/CalculusConfirmationData.java",
+      "sha256": "f48068aef8063ad0a6bc87c20aedc999e8b1cfe45c0ec2ce4d818663da0a5de6",
+      "strictClassSha256": "e251ec8add10422c5d5d1f71bbe7f3244a5d8425a312a92f662af1ae1b258525"
+    },
+    {
+      "path": "docs/research/validated-strategies/src/test/java/de/regelsuche/sdk/discovery/CalculusStrategyStudyTest.java",
+      "sha256": "c8621e83b05c70046fc277c76ccc3db6ab4ecce43a4d3ffbfad993f8eae91ca8",
+      "strictClassSha256": "f4eebcc639cc3c345d268f9ec24516b7af5a8f395abebfe0a39e1aec345f9ab8"
+    },
+    {
+      "path": "docs/research/validated-strategies/src/test/java/de/regelsuche/sdk/discovery/CalculusStudyArms.java",
+      "sha256": "fe86f26edd7d253c8a718dfb3907f6bfd1783496ca775a89a1209c28ed0ab7bc",
+      "strictClassSha256": "334c93cc20099bb9c9a7ed81ca35b886f590b7c3c9d942e3545b86194df65aa1"
+    },
+    {
+      "path": "docs/research/validated-strategies/src/test/java/de/regelsuche/sdk/discovery/CalculusStudyData.java",
+      "sha256": "cee6f1442e9966a554894045ffa0190f4e9e26d4a8afcd17506a578dfbc4d5df",
+      "strictClassSha256": "6defa5e5b66e9842cdc8fef3fb6655573fb7c1e937432e5a7c4eba039b2b46b6"
+    },
+    {
+      "path": "docs/research/validated-strategies/src/test/java/de/regelsuche/sdk/discovery/LogIntegralPrototypeEquivalenceTest.java",
+      "sha256": "e600ffdfb4f00300aee875e9b7df32920b0732496178ca0efa75f6327a05bea0",
+      "strictClassSha256": "42ffdac5006287673f565f584bf682aa9769e8c320afaf798aa5874ceaaf0da6"
+    }
+  ],
+  "ordinaryProductJars": 11,
+  "ordinaryProductClassEntries": 4574,
+  "adoptedPrimitiveAndLogIntegralProviderPresent": true,
+  "jars": [
+    {
+      "module": "regelsuche-core",
+      "jar": "regelsuche-core/target/regelsuche-core-0.5.5-SNAPSHOT.jar",
+      "bytes": 1690942,
+      "sha256": "414c1d9e158b7b7045cded2afd6e0966d0487af8ec709805fa5948514905c5c9",
+      "classes": 838,
+      "everyClassByteMatchesOrdinaryTargetOutput": true,
+      "all13ResearchProfileClassesAndTheirNestedClassesAbsent": true
+    },
+    {
+      "module": "regelsuche-discovery",
+      "jar": "regelsuche-discovery/target/regelsuche-discovery-0.5.5-SNAPSHOT.jar",
+      "bytes": 1026420,
+      "sha256": "f73995d6ffabbb56db95191e5b865cc7ef554204e54ec7dc8af2ffb08c073626",
+      "classes": 421,
+      "everyClassByteMatchesOrdinaryTargetOutput": true,
+      "all13ResearchProfileClassesAndTheirNestedClassesAbsent": true
+    },
+    {
+      "module": "regelsuche-discovery-sdk",
+      "jar": "regelsuche-discovery-sdk/target/regelsuche-discovery-sdk-0.5.5-SNAPSHOT.jar",
+      "bytes": 176291,
+      "sha256": "f1744fb4d51e98d8e67e250b647ae64d1a380226e2a54b97eb8d713a7bb46e62",
+      "classes": 95,
+      "everyClassByteMatchesOrdinaryTargetOutput": true,
+      "all13ResearchProfileClassesAndTheirNestedClassesAbsent": true
+    },
+    {
+      "module": "regelsuche-egraph",
+      "jar": "regelsuche-egraph/target/regelsuche-egraph-0.5.5-SNAPSHOT.jar",
+      "bytes": 249755,
+      "sha256": "d40a5247d8bf4c3cca45146c2b31796ce79ddaa2c6eb6cd42a45b52ab10b287b",
+      "classes": 114,
+      "everyClassByteMatchesOrdinaryTargetOutput": true,
+      "all13ResearchProfileClassesAndTheirNestedClassesAbsent": true
+    },
+    {
+      "module": "regelsuche-extension-api",
+      "jar": "regelsuche-extension-api/target/regelsuche-extension-api-0.5.5-SNAPSHOT.jar",
+      "bytes": 23439,
+      "sha256": "86b50604f368953bb8cbd04df10f008b54fa6c610ac44a3061b84f16dc565de2",
+      "classes": 15,
+      "everyClassByteMatchesOrdinaryTargetOutput": true,
+      "all13ResearchProfileClassesAndTheirNestedClassesAbsent": true
+    },
+    {
+      "module": "regelsuche-math-algorithms",
+      "jar": "regelsuche-math-algorithms/target/regelsuche-math-algorithms-0.5.5-SNAPSHOT.jar",
+      "bytes": 4265266,
+      "sha256": "4ffd149cda9406aebf16a289ef82f35e8d14e073ac188dd08745612ed5cfcb55",
+      "classes": 2093,
+      "everyClassByteMatchesOrdinaryTargetOutput": true,
+      "all13ResearchProfileClassesAndTheirNestedClassesAbsent": true
+    },
+    {
+      "module": "regelsuche-measurement-core",
+      "jar": "regelsuche-measurement-core/target/regelsuche-measurement-core-0.5.5-SNAPSHOT.jar",
+      "bytes": 38084,
+      "sha256": "1307acc246d327ac2191ee2007b1bae1e19d90d24763f3ae46b4d9601a656201",
+      "classes": 21,
+      "everyClassByteMatchesOrdinaryTargetOutput": true,
+      "all13ResearchProfileClassesAndTheirNestedClassesAbsent": true
+    },
+    {
+      "module": "regelsuche-search",
+      "jar": "regelsuche-search/target/regelsuche-search-0.5.5-SNAPSHOT.jar",
+      "bytes": 1537472,
+      "sha256": "e8a62641d490cd7a1fae91be340740f420645566c302dc4fa521156eb40ef616",
+      "classes": 744,
+      "everyClassByteMatchesOrdinaryTargetOutput": true,
+      "all13ResearchProfileClassesAndTheirNestedClassesAbsent": true
+    },
+    {
+      "module": "regelsuche-solver-ir",
+      "jar": "regelsuche-solver-ir/target/regelsuche-solver-ir-0.5.5-SNAPSHOT.jar",
+      "bytes": 154341,
+      "sha256": "0678b7e40a0c1fe5827982de13fdc158733034aafcc588617b142c997a3009f0",
+      "classes": 71,
+      "everyClassByteMatchesOrdinaryTargetOutput": true,
+      "all13ResearchProfileClassesAndTheirNestedClassesAbsent": true
+    },
+    {
+      "module": "regelsuche-solver-portfolio",
+      "jar": "regelsuche-solver-portfolio/target/regelsuche-solver-portfolio-0.5.5-SNAPSHOT.jar",
+      "bytes": 224387,
+      "sha256": "9db34a0dd37f627cf019b549bfc8bb966921980c56cb2cbd90d0c4144e5ce01c",
+      "classes": 95,
+      "everyClassByteMatchesOrdinaryTargetOutput": true,
+      "all13ResearchProfileClassesAndTheirNestedClassesAbsent": true
+    },
+    {
+      "module": "regelsuche-validation",
+      "jar": "regelsuche-validation/target/regelsuche-validation-0.5.5-SNAPSHOT.jar",
+      "bytes": 109040,
+      "sha256": "9f2ceb011f53c032daa6af825c174a9e202b269f3d9565f8b8a30a13a9b3d370",
+      "classes": 67,
+      "everyClassByteMatchesOrdinaryTargetOutput": true,
+      "all13ResearchProfileClassesAndTheirNestedClassesAbsent": true
+    }
+  ],
+  "studyAndPortfolioCampaignsExecuted": false
+}
