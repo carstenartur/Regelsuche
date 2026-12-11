@@ -106,11 +106,23 @@ are therefore still open.
 
 The active Gradle compatibility gate now invokes the Java/JUnit
 `JmhRegressionV3Main` on JDK 25 with the six-warmup v2/v3 policy pair.
-The historical Python verifier remains a synthetic comparison control;
-the JMH producer, several other quality gates and their host-side
-harnesses have **not** migrated. Missing, inconclusive and failed data
-remain non-green. This is a measured step toward Maven ownership,
-not evidence that `mvn verify` has replaced all CI decision paths.
+Its mandatory `testJmhRegressionVerifier` characterization also delegates
+to a native JUnit task. The same Maven test launches the production Java CLI
+for all 17 cases captured from the unchanged historical Python command,
+with the child `PATH` set to an empty directory to check command discovery.
+It verifies
+every exit code, complete JSON and Markdown report, and the absence of
+reports for invalid policies. A wiring guard rejects restoring the retired
+Python `Exec` dependency. The historical scripts and their original input
+metadata remain immutable comparison sources; the Java tests consume frozen
+expectations instead of requiring that interpreter during verification.
+See [CLI parity and reproduction](performance-history.md#required-cli-characterization).
+
+The JMH producer, other quality gates and their host-side harnesses still
+require separate migration. Missing, inconclusive and failed data remain
+non-green. The ordinary affected-module `verify` lifecycle retains its two
+original CI decision replays. This is a bounded step toward Maven ownership;
+it does not establish that `mvn verify` has replaced all CI decision paths.
 
 ## Split CI coverage decision (issue #749)
 

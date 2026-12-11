@@ -76,6 +76,12 @@ admission slot and one beam slot. This check runs before incrementing the accept
 candidate count and before sorting and truncating the beam. Exact syntax, paths,
 assumptions and primitive lineage remain part of this pending identity; no stronger
 semantic quotient is inferred. The set lasts only for that next frontier.
+When memory is present, a rejected exact pending duplicate is recorded as an
+actual `ALREADY_KNOWN_EQUAL` decision. Export controls distinguish that event
+from a later visited-state rejection and from a unique proposal with no rejection.
+They keep the ordinary teaching profile's budgets and compare the HTTP and ZIP
+representations of the same decisions. The ordinary comparative Beam configuration
+binds `syntax-visited+exact-pending/v1`; the frozen historical version stays `1`.
 
 For `(x + 0) * 1`, the two native neutral rules produce `x * 1` and `x + 0`.
 A provider returning the first valid proposal twice previously displaced the second

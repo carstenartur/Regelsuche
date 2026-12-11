@@ -145,3 +145,89 @@ Ein weiterer frischer JVM-Lauf nach der API-Trennung reproduziert alle
 Vergleich und alle 14 bisherigen Galerie- und Referenzdateien behalten ihre
 ursprünglichen Bytes. Die vollständige Container-Reproduktion bleibt eine
 zusätzliche erforderliche CI-Prüfung.
+
+## Nachgelagerte App-Verbraucher
+
+Der vollständige Produktlauf auf `84ce7da8` deckte acht weitere Verbraucherklassen
+auf: fünf fehlgeschlagene Assertions und neun fehlende Replay-Ergebnisse. Eine
+lokale Java-25-/Maven-Reproduktion erhält genau diese 14 Fehler. Die Ursache ist
+jeweils explizit getrennt vom ursprünglichen Fehler der Zustandsidentität:
+
+- Die historischen Sophie-Germain-Galerie- und Macro-Replays erwarten einen
+  positiven Pfad innerhalb von 160 Zuständen. Ihre Replay-Einstiege wählen nun
+  `APPLICATION_HISTORY_V1`. Ein eigener aktueller Suchlauf mit demselben Budget
+  erreicht weiterhin keine Folge aus Vorbereitung und Quadratdifferenz-Faktorisierung.
+  Der historische positive Pfad wird mit einem separat aufgebauten Referenzmatcher
+  und exakter Polynomgleichheit erneut geprüft.
+- Der historische binomische Mining-Vergleich erwartet eine bestimmte bekannte
+  Endform. Mit unverändertem Standardbudget von 400 Zuständen entstehen unter
+  dem exakten Controller äquivalente Kandidaten mit `x*x`; die alte Form mit
+  `x^2` wird nicht gefunden. Der positive Replay-Test und eine ausdrückliche
+  aktuelle Negativkontrolle erhalten beide Befunde. Der allgemeine
+  `RuleDiscoveryService` und der syntaxbasierte Known-Rule-Klassifikator bleiben
+  unverändert.
+- Der fest registrierte Track-C-Vergleich wählt seine ursprüngliche Identität
+  ausdrücklich. Der allgemeine `CandidateIndependentReusableMacroAdapter` und
+  sein Utility-Evaluator verwenden weiterhin `EXACT_STATE_V1`. Ein separat
+  aufgebauter Referenzmatcher prüft beide Suchläufe; im rationalen Kontrollfall
+  werden aktuell 24 Zustände und 42 Kandidaten statt historisch 13 und 25 besucht,
+  ohne dass eine der Varianten das Ziel erreicht. Ein wiederverwendetes
+  Baseline-Ergebnis ist auch an seine Suchidentität gebunden. Beide Modi stoppen
+  in einer zusätzlichen Kontrolle bei unverändert fünf Zuständen.
+- `DocsDiscoveryGalleryGenerator.historicalReplay()` reproduziert die bereits
+  veröffentlichte Algebra-Galerie bytegleich. Die gewöhnliche Konstruktion und
+  `DiscoveryBenchmarkExecutor` bleiben aktuell; zwei neue Generierungen sind
+  untereinander bytegleich und unterscheiden sich von den historischen Belegen.
+  Die CLI wählt den alten Modus ausschließlich mit
+  `--historical-application-history-v1`. Der README-Vertrag folgt der bereits
+  veröffentlichten aktuellen Walkthrough-Galerie v4.
+
+Die historischen Artefakte, ihre Assertions und sämtliche Suchbudgets bleiben
+unverändert. Die geänderten App-Quellen und Tests werden zusätzlich mit
+`-Xlint:all -Werror` übersetzt. Dabei wurden die bereits vorhandenen
+package-private Typen `ScenarioRule` und `ScenarioRuleStatus` mit unveränderten
+Deklarationen in gleichnamige Quelldateien verschoben; ihre Zugriffe erzeugen
+damit keine `auxiliaryclass`-Warnungen mehr.
+
+## Eingefrorene Vergleichspublikation
+
+Der unveränderte Publikationsprüfer lehnt mit dem neuen normalen Suchcontroller
+zunächst `comparative-v2/legacy.json.gz` ab. Bei vollständiger Ausführung aller
+71 Ergebniszeilen unterscheiden sich vier interne Simplifikationsmessungen:
+`constant-fraction` besucht 17 statt 15 Zustände, `identity-collapse` 80 statt
+64; die gezählten Kosten ändern sich außerdem bei `factor-cancellation` und
+`square-folding`. Nach ausdrücklicher historischer Reproduktion dieses Teils
+weist derselbe Prüfer auch den geänderten Shared-Fragment-Bericht zurück.
+Hier unterscheiden sich ausschließlich Arbeitszähler in drei BestFirst-Zeilen:
+`neutral-composition` besucht 16 statt 8 Zustände, `ordered-subtraction` und
+`square-folding` jeweils 5 statt 4. Die Ergebnisformen, primitiven Replays und
+sämtliche EqSat-Zertifikate bleiben gleich. Diese Unterschiede sind erwartete
+Folgen verschiedener Suchidentitäten; sie werden nicht durch neue Budgets
+oder geänderte Soll-Dateien verdeckt.
+
+`ComparativeBenchmarkRunner.historicalPublication()` und
+`SharedFragmentRewriteBenchmark.canonicalHistoricalReport()` benennen nun
+die ursprünglichen Verträge. Nur der eingefrorene `--public`-Writer verwendet
+sie. `system()`, der normale Shared-Fragment-Aufruf und der parameterlose
+AStar-Konstruktor behalten ihre aktuellen Standards. Ein ausdrücklicher
+AStar-Konstruktor erlaubt die historische Richtlinie; der Syntaxgegenfall
+bleibt im aktuellen Modus positiv und im historischen Modus negativ.
+
+Die vier betroffenen aktuellen Vergleichskonfigurationen binden ihre
+Suchidentität in die Backendversion und damit in den Konfigurationshash.
+Ihre vollständigen Informations- und Budgetmanifeste stimmen mit den
+historischen Kontrollen überein. Der aktuelle Shared-Fragment-Bericht nennt
+`pathIdentity: exact-state/v1`; der historische Bericht behält die bisherigen
+Bytes ohne neues Feld. Der Regressionstest vergleicht seinen vollständigen
+Inhalt mit den dekomprimierten Originalbytes. Normale BestFirst-, AStar- und
+Beam-Vergleiche werden zusätzlich gegen separat konstruierte Standardcontroller
+geprüft. Historische Messungen sind weiterhin keine Leistungsbehauptung über
+die heutigen Standards.
+
+Die gezielte Java-25-/Maven-Prüfung besteht mit 49 Tests ohne Fehler oder
+Auslassungen. Zwei frische produktive `--public`-Aufrufe mit SymPy 1.14.0 und
+Z3 4.8.12 führen alle 71 Ergebniszeilen aus, prüfen sämtliche eingefrorenen
+Bindungen und erzeugen dieselben 152 Dateien bytegenau. Alle ursprünglichen
+Eingabedateien bleiben unverändert. [Gebundene Quittung und Originalfehler](../../ai-knowledge/baseline-history/2026-12-10-main-e5b45211/candidate-1642-publication/README.md)
+enthalten Quellen, Befehle und Werkzeugversionen; der zusätzliche Hosted-Lauf
+bleibt ein eigener Integrationsnachweis.

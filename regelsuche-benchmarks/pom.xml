@@ -37,6 +37,29 @@
     <plugins>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>comparative-history-strict-main</id><phase>process-classes</phase><goals><goal>testCompile</goal></goals>
+            <configuration>
+              <compileSourceRoots><compileSourceRoot>${project.build.sourceDirectory}</compileSourceRoot></compileSourceRoots>
+              <outputDirectory>${project.build.directory}/strict-history-classes</outputDirectory>
+              <testIncludes><testInclude>**/ComparativeBenchmarkRunner.java</testInclude><testInclude>**/ComparativeBenchmarkMain.java</testInclude><testInclude>**/SharedFragmentRewriteBenchmark.java</testInclude></testIncludes>
+              <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
+            </configuration>
+          </execution>
+          <execution>
+            <id>comparative-history-strict-tests</id><phase>process-test-classes</phase><goals><goal>testCompile</goal></goals>
+            <configuration>
+              <outputDirectory>${project.build.directory}/strict-history-test-classes</outputDirectory>
+              <testIncludes><testInclude>**/ComparativeHistoricalPublicationTest.java</testInclude><testInclude>**/SharedFragmentHistoricalPublicationTest.java</testInclude></testIncludes>
+              <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-jar-plugin</artifactId>
         <configuration>
           <archive>

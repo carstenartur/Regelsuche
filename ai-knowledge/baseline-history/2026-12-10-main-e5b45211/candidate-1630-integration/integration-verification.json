@@ -1,0 +1,219 @@
+{
+  "schema": "regelsuche.parent-integration-qualification/v1",
+  "pr": 1630,
+  "qualified_source_tree_before_evidence": "31d1d86ba5a3a3e76ecea565711d2c4fdac8edb9",
+  "parents": [
+    "d48f1a9842f128c388fe78baaf437ae6ef951a2e",
+    "2e54e95daa16115ee8c6b7a7bde27c548f43b3f4"
+  ],
+  "conflict_resolution": {
+    "path": "regelsuche-discovery/pom.xml",
+    "retained_executions": [
+      "program-discovery-strict-tests",
+      "scientific-learning-strict-tests"
+    ],
+    "flags_preserved": [
+      "-Xlint:all",
+      "-Werror",
+      "failOnWarning=true"
+    ],
+    "independent_review": "Both strict executions and both parents scientific-learning and program-plan changes are preserved. All 615 strategy references checked against staged sources."
+  },
+  "test_selection": [
+    "app/src/test/java/de/regelsuche/web/DiscoveryDomainWorkbenchTest.java",
+    "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ProgramPlanCliTest.java",
+    "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ProgramPlanDiscoveryTest.java",
+    "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ScientificLearningDiscoveryTest.java",
+    "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ScientificLearningStudyTest.java",
+    "regelsuche-discovery/src/test/java/de/regelsuche/discovery/program/ProgramPlanDomainSemanticsTest.java",
+    "regelsuche-discovery/src/test/java/de/regelsuche/discovery/program/ProgramPlanDomainTest.java",
+    "regelsuche-discovery/src/test/java/de/regelsuche/discovery/program/ProgramPlanTransportTest.java",
+    "regelsuche-discovery/src/test/java/de/regelsuche/discovery/scientific/ScientificLearningCodecTest.java",
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScientificConstraintSelectionTest.java",
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScientificFormulaConstraintsTest.java",
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScientificFragmentArchiveTest.java",
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScientificFragmentSearchTest.java"
+  ],
+  "test_results": [
+    {
+      "class": "de.regelsuche.web.DiscoveryDomainWorkbenchTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "88295962fdb8343d095ec79d39a484c1f6fc633364004f68fd3236a1905661ae",
+      "skips": []
+    },
+    {
+      "class": "de.regelsuche.sdk.discovery.ProgramPlanCliTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "d6fc76c2a9c34cb9a6453f57befda9246370d188213015d40d1fbba171a5db7f",
+      "skips": []
+    },
+    {
+      "class": "de.regelsuche.sdk.discovery.ProgramPlanDiscoveryTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "33f9f0b6b723f1de723af10dac67d7c630fd22d948de47eb5df3013594d5a9a0",
+      "skips": []
+    },
+    {
+      "class": "de.regelsuche.sdk.discovery.ScientificLearningDiscoveryTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "d51ccd731bef2ea278d3be2bce1ee2b16832c2432ad54fe5dbc30d5b895a3df4",
+      "skips": []
+    },
+    {
+      "class": "de.regelsuche.sdk.discovery.ScientificLearningStudyTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "xml_sha256": "3c243144eba58b5663c3d331a79d0b02fda837d3ba870175137cf6bdcb4db239",
+      "skips": [
+        {
+          "name": "pairedTransferAndControls",
+          "reason": "System property [fragment.study] does not exist"
+        }
+      ]
+    },
+    {
+      "class": "de.regelsuche.discovery.program.ProgramPlanDomainSemanticsTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "b0ae537e5091a5cfa805bcb4ad5ee38e6d3541d721d9bc77ab2fdc0a5902ddc9",
+      "skips": []
+    },
+    {
+      "class": "de.regelsuche.discovery.program.ProgramPlanDomainTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "1ac2cd21c4d013e3ef4c24467cd8f10ecba0235023cb7a3e4eadee4a5725677c",
+      "skips": []
+    },
+    {
+      "class": "de.regelsuche.discovery.program.ProgramPlanTransportTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "f788551badd3d47aedb817c56d15acad9ca4471a1d98804d3dea661ac6134451",
+      "skips": []
+    },
+    {
+      "class": "de.regelsuche.discovery.scientific.ScientificLearningCodecTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "b85784066e637796c264ac631df6d9263003677a51d6acb0c0f8c7eece35c541",
+      "skips": []
+    },
+    {
+      "class": "de.regelsuche.math.algorithms.scientific.ScientificConstraintSelectionTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "6c65518d8071c328f509ad3d0d662964fd86836cc3636a841955730f178a8e64",
+      "skips": []
+    },
+    {
+      "class": "de.regelsuche.math.algorithms.scientific.ScientificFormulaConstraintsTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "ff737b6ac0432e0b155047bca012c0b8aab4a68c28c5a08198c604eea4905346",
+      "skips": []
+    },
+    {
+      "class": "de.regelsuche.math.algorithms.scientific.ScientificFragmentArchiveTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "65b2a46b208bee2e62faabdd6ca357002d162259e00dd533a913cb370eb93488",
+      "skips": []
+    },
+    {
+      "class": "de.regelsuche.math.algorithms.scientific.ScientificFragmentSearchTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "39e7ed5a4aa1a9e9cefbbe9ddfacfb8ff807a44fbcbd25dfacbba29ea62d5ae0",
+      "skips": []
+    }
+  ],
+  "totals": {
+    "tests": 71,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+  },
+  "maven": {
+    "version": "3.9.16",
+    "java_release": 25,
+    "command": "mvn -B -Pproduct-reactor,public-lifecycle-comparisons -pl app,regelsuche-discovery,regelsuche-discovery-sdk,regelsuche-math-algorithms -am -Dtest=DiscoveryDomainWorkbenchTest,ProgramPlanCliTest,ProgramPlanDiscoveryTest,ProgramPlanDomainSemanticsTest,ProgramPlanDomainTest,ProgramPlanTransportTest,ScientificConstraintSelectionTest,ScientificFormulaConstraintsTest,ScientificFragmentArchiveTest,ScientificFragmentSearchTest,ScientificLearningCodecTest,ScientificLearningDiscoveryTest,ScientificLearningStudyTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "initial_offline_attempt": "Math, discovery and SDK tests passed. Product reactor stopped before app because declared external Hibernate/Search/Validator/EL/Yasson/PostgreSQL artifacts were absent from the local cache.",
+    "completed_attempt": "Same sources, test selection and profiles passed after ordinary online dependency resolution. No forced update, test exclusion or dependency version change.",
+    "build": "SUCCESS",
+    "strict_compilation": "Both parent strict compiler executions ran successfully as configured; no warning-policy change."
+  },
+  "logs": {
+    "cohort-tests": {
+      "path": "cohort-tests.log.gz",
+      "uncompressed_sha256": "1dce7c19849fe0d0d1ca92ea8b09e024f605aa64187c53d629048b8ea8b6f33d",
+      "compressed_sha256": "2547e143afe02c295c8849ec73b2c1e9e237ae36d041b66bc77aaf5d994bd613"
+    },
+    "cohort-tests-online": {
+      "path": "cohort-tests-online.log.gz",
+      "uncompressed_sha256": "eb5c53986e9780ede3781e7923f30b4f5a813ba2698481092d99017a0b77543d",
+      "compressed_sha256": "dd4091f09b34b18c2a7641b1f352a9f348ca046265e7183ec74456c03df08593"
+    }
+  },
+  "native": {
+    "extractor_version": "v0.1.10",
+    "extractor_source_commit": "b409bed957c31d63ce7b6ef37205890f0f0ebd9a",
+    "verified_sources": 37,
+    "verified_dependencies": 19,
+    "policy_sha256": {
+      "config/quality/complexity-hotspots.json": "67cfc003891fcb8765a0d9999ce68fe4d65f357d189af21d099d6e3dbb3b50d4",
+      "ai-knowledge-verification/build.gradle": "d98aab126212c0a594a46faf9b94fc01b3adcbb98c491d6b2aeb5549792b891b",
+      "gradle/ai-knowledge-verification.gradle": "dc0d8833e2fbb0cf045326b4a6924abc0717dfa21247b6a026d4ad5915176368",
+      "gradle.properties": "2d0c622ff20ce78d0432c004df2dba7af170bdb50f5ce68faffdc5bcd1f1b285",
+      "settings.gradle": "4f0aede6b6e36d32fa8fc84f301bed1d98fe0d295d2775d0d1aa32a6a34265af",
+      "ai-knowledge/capabilities.seed.yaml": "16d64630109485ca14a5c1566d64084f3b932d7edf52bf70facd4274de0b8d0b",
+      "ai-knowledge/claims.seed.yaml": "013935ebad67ff3868602be8c68b73dba723610ad5ba728113f87e114f3dc108"
+    },
+    "context_units": 1149770.0,
+    "context_delta": 10360.0,
+    "exit_codes": {
+      "native": 0,
+      "hotspot": 0,
+      "artifact-verifier": 0
+    },
+    "report_sha256": {
+      "metrics-snapshot.json": "89fe33edc41519d0d99cebf646e9345f13a59f5bf3a5590f2d638def11e90139",
+      "complexity.json": "317009d8de98e020adc956692b082e7287f2e7bda682edc132cfe3d03954959b",
+      "check.json": "94bde93b845278b176b9aadc154ff01b6d1fad9690530dbfe359c1b568df72cb",
+      "trend.json": "e55b608eb038c87f3f00d5288db39efa0d4a45d62138d803fa74e8a3177878c0",
+      "complexity-hotspot-report.json": "781fe835d6b3fa3f58ff1377440b24c1abbebb4168f8ff9d39e00b6665ad3648"
+    },
+    "boundary": "Reports identify the complete staged tree before evidence attachment. The complete final staged tree is extracted again and all four native report bytes must match before publication. Hosted CI on the published head remains required."
+  },
+  "historical_evidence": "All existing candidate and accepted-reference receipts remain unchanged."
+}
