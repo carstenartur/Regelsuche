@@ -70,6 +70,16 @@
         <groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId>
         <executions>
           <execution>
+            <id>program-discovery-strict-tests</id><phase>process-test-classes</phase>
+            <goals><goal>testCompile</goal></goals>
+            <configuration>
+              <outputDirectory>${project.build.directory}/strict-test-classes</outputDirectory>
+              <testIncludes><testInclude>**/DiscoveryDomainWorkbenchTest.java</testInclude></testIncludes>
+              <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs>
+              <failOnWarning>true</failOnWarning>
+            </configuration>
+          </execution>
+          <execution>
             <id>app-search-identity-strict-main</id><phase>process-classes</phase><goals><goal>testCompile</goal></goals>
             <configuration>
               <compileSourceRoots><compileSourceRoot>${project.build.sourceDirectory}</compileSourceRoot></compileSourceRoots>
