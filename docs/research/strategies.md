@@ -17,6 +17,21 @@ Bei wiederaufgenommenen Strategien bleiben frühere Befunde über ihre
 Versuchslinks auffindbar. Die [Pflegeanleitung](../documentation-conventions.md#codeverweise-im-strategien-index)
 erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 
+## Allgemeine Discovery für geordnete Programmpläne
+
+- **Hypothese.** Geprüfte Potenz-, Scalar-, Scratch-, Effekt- und Bytefolgenkerne können über denselben registrierten Discovery-Zugang allgemeine Originalprogramme verbessern, ohne offene Aufruferpflichten als erfüllt zu behandeln.
+- **Umsetzungsstand.** `program-plan@v1` erzeugt Zielpläne aus typisierten Originalregionen, prüft sie unabhängig und vergleicht ihre Strukturkosten mit dem Original. Der bestehende Katalog, Runner, CLI-Aufruf und die Web-Domain-Workbench mit expliziter Host-Allowlist werden verwendet. `OPEN` bleibt `INCONCLUSIVE`; ausdrückliche Annahmen bleiben `CALLER_CONTRACT`, ohne Java-Apply-Berechtigung.
+- **Befund.** Die [unabhängigen Programmfamilien](program-plan-discovery.md) prüfen geordnete Zustandsmaschinen, Statistik-Folds, Codec-Puffer, Parser-Effekte und Serialisierung. Veränderte Effekte, Alias-Konflikte, Snapshot-Versionen, Reset-Mengen und Chunk-Verträge werden verworfen. 25 zusätzliche direkte Kerntests prüfen dieselben Familien ohne SDK-Adapter; eine damit gefundene stille Abrundung von JSON-Zählern und Exponenten ist behoben. Die Kosten sind Strukturmaße, keine Laufzeitmessungen.
+- **Folgerung.** Die bisherigen Kerne sind damit über einen allgemeinen Programmplan-Zugang auffindbar. Java-Quellprojektion, konkrete Ownership-Belege und gemessene Backend-Auswahl bleiben getrennte Aufgaben; die untypisierte algebraische Domain erhält keine impliziten Speicherverträge.
+
+- [`ProgramPlanPlanner.java`](../../regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/ProgramPlanPlanner.java#L17) <!-- strategy-code: regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/ProgramPlanPlanner.java | public final class ProgramPlanPlanner { -->
+- [`ProgramPlanTransport.java`](../../regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/ProgramPlanTransport.java#L11) <!-- strategy-code: regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/ProgramPlanTransport.java | static void check(ProgramPlan source) { -->
+- [`ProgramPlanCosts.java`](../../regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/ProgramPlanCosts.java#L75) <!-- strategy-code: regelsuche-discovery/src/main/java/de/regelsuche/discovery/program/ProgramPlanCosts.java | static Cost cost(Region source, Target target, CertificateWork work) { -->
+- [`ProgramPlanDomainProvider.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/ProgramPlanDomainProvider.java#L11) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/ProgramPlanDomainProvider.java | public final class ProgramPlanDomainProvider implements DiscoveryDomainProvider { -->
+- [`ProgramPlanDiscoveryTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ProgramPlanDiscoveryTest.java#L24) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ProgramPlanDiscoveryTest.java | class ProgramPlanDiscoveryTest { -->
+
+- [`ProgramPlanTransportTest.java`](../../regelsuche-discovery/src/test/java/de/regelsuche/discovery/program/ProgramPlanTransportTest.java#L19) <!-- strategy-code: regelsuche-discovery/src/test/java/de/regelsuche/discovery/program/ProgramPlanTransportTest.java | class ProgramPlanTransportTest { -->
+
 ## Explizit konfigurierte externe Formelvorschläge
 
 - **Hypothese.** Ein explizit angebundenes Modell kann aus Anpassungsdaten zusätzliche Formelstrukturen liefern, die anschließend durch denselben Anpasser und dieselben Holdouts wie lokale Kandidaten geprüft werden. Ein Nutzen für die Entdeckung muss gesondert verglichen werden.
