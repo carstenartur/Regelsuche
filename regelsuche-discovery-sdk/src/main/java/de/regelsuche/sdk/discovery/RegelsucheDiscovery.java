@@ -10,6 +10,7 @@ import de.regelsuche.discovery.scientific.ScientificEquationDiscovery;
 import de.regelsuche.discovery.scientific.ScientificLawArchiveCodec;
 import de.regelsuche.discovery.scientific.ScientificLearningCodec;
 import de.regelsuche.math.algorithms.scientific.EquationModel;
+import de.regelsuche.math.algorithms.scientific.AdditiveKnotCandidates;
 import de.regelsuche.math.algorithms.scientific.ProjectedResponseCandidates;
 import de.regelsuche.math.algorithms.scientific.PolynomialModulationCandidates;
 import de.regelsuche.math.algorithms.scientific.MultipleShooting;
@@ -476,6 +477,16 @@ public final class RegelsucheDiscovery {
     public static ConfiguredFormulaProvider configuredFormulaProvider(URI endpoint, String model,
             Supplier<String> authorization, ConfiguredFormulaProvider.Limits limits) {
         return ConfiguredFormulaProposals.create(endpoint, model, authorization, limits);
+    }
+
+    /** Creates optional fitting-only proposals for continuous additive kinks. */
+    public static AdditiveKnotCandidates additiveKnotCandidateProvider() {
+        return new AdditiveKnotCandidates();
+    }
+
+    /** Bounds knot generation separately from the common formula fitting allowance. */
+    public static AdditiveKnotCandidates additiveKnotCandidateProvider(AdditiveKnotCandidates.Limits limits) {
+        return new AdditiveKnotCandidates(limits);
     }
 
     /** Creates optional elementary responses of a projection learned from fitting rows. */

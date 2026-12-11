@@ -57,6 +57,17 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - [`PolynomialModulationCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PolynomialModulationCandidatesTest.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PolynomialModulationCandidatesTest.java | class PolynomialModulationCandidatesTest { -->
 - [`PolynomialModulationDiscoveryTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/PolynomialModulationDiscoveryTest.java#L16) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/PolynomialModulationDiscoveryTest.java | class PolynomialModulationDiscoveryTest { -->
 
+## Additive Knicke aus Anpassungsdaten vorschlagen
+
+- **Hypothese.** Adaptive Quantilknoten und eine kleine additive Vorwärtsauswahl schließen eine Kandidatenlücke für kontinuierliche Knicke mit unbekannter Lage.
+- **Umsetzungsstand.** `AdditiveKnotCandidates` verwendet affine und abs-Spalten, die vorhandene QR-Profilierung und den gemeinsamen Fitter. Die SDK-Fabrik enthält keine Mathematik. Es handelt sich um einen kleinen von MARS motivierten additiven Spezialfall, ohne Interaktionsprodukte oder allgemeinen Lazy-Branch-Operator.
+- **Befund.** Im [eingefrorenen Bestätigungspanel](scientific-capabilities/hinges/README.md) steigen ausgewählte Treffer von 14/48 auf 28/48, verfügbare von 16/48 auf 30/48. Die drei vorgesehenen Knickfamilien steigen von 0/12 auf 12/12. Es gibt 14 Schwellengewinne und keinen Verlust. Knickprodukte, enge Pulse und Wellenpakete bleiben 0/4. Die zwei Sprungtreffer sind Näherungen an endlichen Prüfpunkten. Die [Darstellbarkeitszuordnung](scientific-capabilities/hinges/REPRESENTABILITY.md) trennt Sprache, Diagnose, Kandidaten und Auswahl.
+- **Folgerung.** Als zusätzliche begrenzte Option übernehmen, mit gesonderter Vorverarbeitungsrechnung und offenen Klassen. Die kurze Laufzeitmessung begründet keinen Geschwindigkeitsgewinn.
+
+- [`AdditiveKnotCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdditiveKnotCandidates.java#L16) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/AdditiveKnotCandidates.java | public final class AdditiveKnotCandidates implements EquationCandidateProvider { -->
+- [`AdditiveKnotCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/AdditiveKnotCandidatesTest.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/AdditiveKnotCandidatesTest.java | class AdditiveKnotCandidatesTest { -->
+- [`AdditiveKnotDiscoveryTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/AdditiveKnotDiscoveryTest.java#L15) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/AdditiveKnotDiscoveryTest.java | class AdditiveKnotDiscoveryTest { -->
+
 ## Native Wörterbuchformeln portabel weiterverwenden
 
 - **Hypothese.** Konstruktiv typisierte native Terme beseitigen eine Wiederverwendungslücke bei Formelseeds, Archiven und den mathematischen Verbrauchern.
@@ -2270,7 +2281,7 @@ Der [Replay-Vergleich](franel-binomial-powers.md#aufwand-der-zertifikatsprüfung
 - **Gemessene Auswertung.** Bei Breite 1.024 berechnet der bereits bewiesene Operator den vollständigen Zählwert mit acht Zeilen in 49,813 ms und mit neun Zeilen in 175,365 ms. Die direkte modulare Zählung mit Rekonstruktion derselben Ganzzahlen braucht 2.410,826 bzw. 3.935,344 ms. Bei neun Zeilen und Breite 32 gewinnt die direkte Rechnung. Alle Werte sind Mediane der CPU-Zeit einschließlich der jeweiligen Vorbereitung. [Versuchsaufbau und alle acht Fälle](../forschungsnotizen/verschobene-streifen/README.md)
 
 - [`IntegerPartitions.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/combinatorics/IntegerPartitions.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/combinatorics/IntegerPartitions.java | public static BigInteger countIntoOddParts(int total) { -->
-- [`RegelsucheDiscovery.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java#L110) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java | public static BigInteger minimumShiftedStripWidthRecurrenceOrder(int rows) { -->
+- [`RegelsucheDiscovery.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java#L111) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java | public static BigInteger minimumShiftedStripWidthRecurrenceOrder(int rows) { -->
 
 ## Folgen und Formelfamilien mit OEIS und DLMF vergleichen
 
