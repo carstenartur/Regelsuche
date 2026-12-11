@@ -2596,6 +2596,7 @@ public class WebWorkbenchServer {
                         inner.property("canonicalExpression", e.canonicalExpression());
                         inner.property("bestScore", e.bestScore());
                         inner.property("minDepthSeen", e.minDepthSeen());
+                        inner.property("bestScoreDepth", e.bestScoreDepth());
                         inner.property("bestKnownPathId", e.bestKnownPathId());
                         inner.stringArray("reachedByRuleIds",
                             new java.util.ArrayList<>(e.reachedByRuleIds()));
@@ -2643,6 +2644,7 @@ public class WebWorkbenchServer {
                         inner.property("visitCount", entry.visitCount());
                         inner.property("bestScore", entry.bestScore());
                         inner.property("minDepthSeen", entry.minDepthSeen());
+                        inner.property("bestScoreDepth", entry.bestScoreDepth());
                         inner.property("bestKnownPathId", entry.bestKnownPathId());
                         inner.stringArray("reachedByRuleIds",
                             new java.util.ArrayList<>(entry.reachedByRuleIds()));

@@ -50,12 +50,7 @@ public final class Neo4jTranspositionTable implements TranspositionTable, AutoCl
     public TranspositionEntry record(TranspositionEntry entry) {
         Optional<TranspositionEntry> existing = lookup(entry.canonicalHash());
         TranspositionEntry merged = existing
-            .map(e -> e.merge(
-                entry.bestScore(),
-                entry.minDepthSeen(),
-                entry.bestKnownPathId(),
-                entry.reachedByRuleIds(),
-                entry.lastSeen()))
+            .map(e -> e.merge(entry))
             .orElse(entry);
         try (Session session = driver.session()) {
             session.run(
@@ -63,6 +58,7 @@ public final class Neo4jTranspositionTable implements TranspositionTable, AutoCl
                     + "SET t.canonicalExpression = $expr, "
                     + "    t.bestScore = $bestScore, "
                     + "    t.minDepthSeen = $minDepth, "
+                    + "    t.bestScoreDepth = $bestScoreDepth, "
                     + "    t.bestKnownPathId = $bestPathId, "
                     + "    t.reachedByRuleIds = $ruleIds, "
                     + "    t.visitCount = $visitCount, "
@@ -73,6 +69,7 @@ public final class Neo4jTranspositionTable implements TranspositionTable, AutoCl
                     Map.entry("expr", merged.canonicalExpression()),
                     Map.entry("bestScore", merged.bestScore()),
                     Map.entry("minDepth", merged.minDepthSeen()),
+                    Map.entry("bestScoreDepth", merged.bestScoreDepth()),
                     Map.entry("bestPathId", merged.bestKnownPathId()),
                     Map.entry("ruleIds", new ArrayList<>(merged.reachedByRuleIds())),
                     Map.entry("visitCount", merged.visitCount()),
@@ -118,14 +115,18 @@ public final class Neo4jTranspositionTable implements TranspositionTable, AutoCl
 
     private static TranspositionEntry toEntry(Value node) {
         List<String> ruleIds = node.get("reachedByRuleIds").asList(Value::asString);
+        int minDepth = node.get("minDepthSeen").asInt();
+        int visits = Math.max(1, node.get("visitCount").asInt(1));
+        int legacyDepth = visits == 1 ? minDepth : TranspositionEntry.UNKNOWN_BEST_SCORE_DEPTH;
         return new TranspositionEntry(
             node.get("canonicalHash").asString(),
             node.get("canonicalExpression").asString(""),
             node.get("bestScore").asInt(),
-            node.get("minDepthSeen").asInt(),
+            minDepth,
+            node.get("bestScoreDepth").asInt(legacyDepth),
             node.get("bestKnownPathId").asString(""),
             new LinkedHashSet<>(ruleIds),
-            Math.max(1, node.get("visitCount").asInt(1)),
+            visits,
             Instant.parse(node.get("firstSeen").asString(Instant.EPOCH.toString())),
             Instant.parse(node.get("lastSeen").asString(Instant.EPOCH.toString()))
         );

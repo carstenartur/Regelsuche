@@ -112,6 +112,15 @@ cutoffs through search telemetry, and its `transpositionPrunes` metric remains
 zero. Direct callers of the legacy `TranspositionGate.evaluate` API can still
 request its score-based summary verdict.
 
+The optional `bestScoreDepth` field binds a depth to the best score rather
+than to the shallowest observation of any score. `minDepthSeen` remains the
+global minimum. JSON and Neo4j summaries without the new field have a known
+depth only for a single visit; older aggregates use -1 (unknown). An equal-score
+visit with known depth can establish that missing association without asserting
+that the previous path was deeper (`KEPT_UNKNOWN_BEST_SCORE_DEPTH`). A
+better-score observation without a path ID does not inherit the previous
+score's path ID. Both depth statistics remain distinct in the memory API.
+
 ### Continuation regression and limits
 
 Using only the built-in `ast_power_of_power` rule, `((x^2)^2)^2` has two

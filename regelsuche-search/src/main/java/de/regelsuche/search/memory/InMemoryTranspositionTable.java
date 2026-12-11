@@ -37,13 +37,7 @@ public class InMemoryTranspositionTable implements TranspositionTable {
             entries.put(entry.canonicalHash(), entry);
             return entry;
         }
-        TranspositionEntry merged = existing.merge(
-            entry.bestScore(),
-            entry.minDepthSeen(),
-            entry.bestKnownPathId(),
-            entry.reachedByRuleIds(),
-            entry.lastSeen()
-        );
+        TranspositionEntry merged = existing.merge(entry);
         entries.put(merged.canonicalHash(), merged);
         return merged;
     }

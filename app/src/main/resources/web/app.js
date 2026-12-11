@@ -2180,7 +2180,8 @@
             div.innerHTML =
                 '<div><strong>' + (e.canonicalExpression || '') + '</strong></div>'
                 + '<div class="hint">hash: ' + e.canonicalHash + ' · visits: ' + e.visitCount
-                + ' · bestScore: ' + e.bestScore + ' · depth: ' + e.minDepthSeen + '</div>';
+                + ' · bestScore: ' + e.bestScore + ' · min depth: ' + e.minDepthSeen
+                + ' · best-score depth: ' + (Number.isInteger(e.bestScoreDepth) && e.bestScoreDepth >= 0 ? e.bestScoreDepth : '—') + '</div>';
             out.appendChild(div);
         });
     }
@@ -2248,7 +2249,8 @@
                         + '<div class="hint">universality: <b>' + escapeHtml(String(p.universalityScore ?? '')) + '</b>'
                         + ' · visits: ' + escapeHtml(String(p.visitCount ?? ''))
                         + ' · bestScore: ' + escapeHtml(String(p.bestScore ?? ''))
-                        + ' · depth: ' + escapeHtml(String(p.minDepthSeen ?? '')) + '</div>'
+                        + ' · min depth: ' + escapeHtml(String(p.minDepthSeen ?? ''))
+                        + ' · best-score depth: ' + (Number.isInteger(p.bestScoreDepth) && p.bestScoreDepth >= 0 ? p.bestScoreDepth : '—') + '</div>'
                         + '<div class="hint">rules: ' + rules + pathLink + '</div>';
                     out.appendChild(div);
                 });

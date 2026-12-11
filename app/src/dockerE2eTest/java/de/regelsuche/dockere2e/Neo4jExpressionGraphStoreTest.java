@@ -105,6 +105,40 @@ class Neo4jExpressionGraphStoreTest {
     }
 
     @Test
+    void bestScoreDepthIsPersistedAndLegacyAggregatesRemainUnknown() {
+        var now = java.time.Instant.EPOCH;
+        try (var table = new de.regelsuche.app.persistence.neo4j.Neo4jTranspositionTable(uri(), "neo4j", PASSWORD)) {
+            table.record(new de.regelsuche.search.memory.TranspositionEntry(
+                "h", "x", 10, 1, "shallow-worse", Set.of("r"), 1, now, now));
+            table.record(new de.regelsuche.search.memory.TranspositionEntry(
+                "h", "x", 5, 10, "deep-best", Set.of("r"), 1, now, now));
+        }
+        try (var table = new de.regelsuche.app.persistence.neo4j.Neo4jTranspositionTable(uri(), "neo4j", PASSWORD)) {
+            assertEquals(10, table.lookup("h").orElseThrow().bestScoreDepth());
+            table.record(new de.regelsuche.search.memory.TranspositionEntry(
+                "h", "x", 5, 2, "shorter-best", Set.of("r"), 1, now, now));
+            assertEquals("shorter-best", table.lookup("h").orElseThrow().bestKnownPathId());
+            assertEquals(2, table.lookup("h").orElseThrow().bestScoreDepth());
+        }
+        query("MATCH (t:TranspositionEntry {canonicalHash:'h'}) REMOVE t.bestScoreDepth", Map.of());
+        try (var table = new de.regelsuche.app.persistence.neo4j.Neo4jTranspositionTable(uri(), "neo4j", PASSWORD)) {
+            var legacy = table.lookup("h").orElseThrow();
+            assertEquals("shorter-best", legacy.bestKnownPathId());
+            assertEquals(1, legacy.minDepthSeen());
+            assertEquals(-1, legacy.bestScoreDepth());
+            table.record(new de.regelsuche.search.memory.TranspositionEntry(
+                "h", "x", 5, 3, "known", Set.of("r"), 1, now, now));
+        }
+        try (var table = new de.regelsuche.app.persistence.neo4j.Neo4jTranspositionTable(uri(), "neo4j", PASSWORD)) {
+            var result = table.lookup("h").orElseThrow();
+            assertEquals(1, result.minDepthSeen());
+            assertEquals(3, result.bestScoreDepth());
+            assertEquals("known", result.bestKnownPathId());
+            assertEquals(4, result.visitCount());
+        }
+    }
+
+    @Test
     void createsObservationAlongsideRecordedEdgesAndRetainsThemAfterReconnect() {
         var first = recordedEdge("application-a");
         var second = recordedEdge("application-b");

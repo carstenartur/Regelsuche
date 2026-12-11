@@ -77,6 +77,43 @@ class TranspositionTableIntegrationTest {
     }
 
     @Test
+    void sameScoreShorterPathIsNotComparedWithDepthOfWorseScore() {
+        SearchMemory memory = new SearchMemory();
+        SearchState shallowWorse = state("h", 1, 10, List.of("r"), "root");
+        SearchState deepBest = state("h", 10, 5, List.of("r"), "root");
+        SearchState shorterBest = state("h", 2, 5, List.of("r"), "root");
+
+        assertEquals(TranspositionGate.Verdict.KEEP,
+            TranspositionGate.evaluate(memory, shallowWorse, "shallow-worse"));
+        assertEquals(TranspositionGate.Verdict.KEEP,
+            TranspositionGate.evaluate(memory, deepBest, "deep-best"));
+        assertEquals(TranspositionGate.Verdict.KEEP,
+            TranspositionGate.evaluate(memory, shorterBest, "shorter-best"));
+        assertEquals(PruningReason.KEPT_LOWER_DEPTH,
+            memory.decisions().getLast().reason());
+        TranspositionEntry best = memory.table().lookup("h").orElseThrow();
+        assertEquals(1, best.minDepthSeen());
+        assertEquals(2, best.bestScoreDepth());
+        assertEquals("shorter-best", best.bestKnownPathId());
+    }
+
+    @Test
+    void equalScoreLegacySummaryWithUnknownDepthIsRetainedWithoutInventingAnImprovement() {
+        SearchMemory memory = new SearchMemory();
+        SearchState candidate = state("legacy", 4, 5, List.of("r"), "root");
+        var now = java.time.Instant.EPOCH;
+        memory.table().record(new TranspositionEntry("legacy", "expr",
+            candidate.score().weightedTotal(), 1, "old", Set.of("r"), 7, now, now));
+        assertEquals(TranspositionGate.Verdict.KEEP,
+            TranspositionGate.evaluate(memory, candidate, "known"));
+        assertEquals(PruningReason.KEPT_UNKNOWN_BEST_SCORE_DEPTH,
+            memory.decisions().getLast().reason());
+        assertEquals(4, memory.table().lookup("legacy").orElseThrow().bestScoreDepth());
+        assertEquals(TranspositionGate.Verdict.PRUNE,
+            TranspositionGate.evaluate(memory, state("legacy", 5, 5, List.of("r"), "root"), "deeper"));
+    }
+
+    @Test
     void diverseRulePathCanStillBeKept() {
         SearchMemory memory = new SearchMemory();
         java.time.Instant t0 = java.time.Instant.now();

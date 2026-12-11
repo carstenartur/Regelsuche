@@ -119,12 +119,14 @@ public final class TranspositionGate {
                 PruningReason.REPLACED_WORSE_PATH));
             return Verdict.KEEP;
         }
-        // Same-score, shallower path wins.
-        if (score == existing.bestScore() && state.depth() < existing.minDepthSeen()) {
+        // Compare depth at the same score, not the global minimum from a worse path.
+        boolean unknownDepth = existing.bestScoreDepth() == TranspositionEntry.UNKNOWN_BEST_SCORE_DEPTH;
+        if (score == existing.bestScore()
+                && (unknownDepth || state.depth() < existing.bestScoreDepth())) {
             memory.table().record(candidate);
-            memory.recordDecision(new PruningDecision(
-                state.expression(), identityHash,
-                PruningReason.KEPT_LOWER_DEPTH));
+            PruningReason reason = unknownDepth && state.depth() >= existing.minDepthSeen()
+                ? PruningReason.KEPT_UNKNOWN_BEST_SCORE_DEPTH : PruningReason.KEPT_LOWER_DEPTH;
+            memory.recordDecision(new PruningDecision(state.expression(), identityHash, reason));
             return Verdict.KEEP;
         }
         // New rule combination is interesting for the miner even at equal score.
@@ -176,6 +178,7 @@ public final class TranspositionGate {
                 expression,
                 existing.bestScore(),
                 existing.minDepthSeen(),
+                existing.bestScoreDepth(),
                 existing.bestKnownPathId(),
                 existing.reachedByRuleIds(),
                 existing.visitCount(),
