@@ -1,0 +1,82 @@
+{
+  "schema": "regelsuche.research-profile-integration-qualification/v1",
+  "original_research_head": "e18cad7d02f3a1c44186e370908d456eb3719ed8",
+  "production_parent": "0149abd351a8ad0fcacbdf05bab7b7fa9f53ec8b",
+  "measurement_tree": "031e239aab90b319348684a7f992dedf0789641a",
+  "merge_after_prs": [
+    1638,
+    1639
+  ],
+  "integration_conflicts": 0,
+  "research_sources_and_original_evidence_byte_identical": true,
+  "unchanged_research_java_files": 13,
+  "ordinary_java_blobs_byte_identical_to_parent": 4586,
+  "focused_research_tests": 32,
+  "focused_sdk_integration_tests": 7,
+  "test_failures": 0,
+  "test_errors": 0,
+  "test_skips": 0,
+  "strict_research_sources": 13,
+  "strict_flags": [
+    "-Xlint:all",
+    "-Werror"
+  ],
+  "strict_compiler_diagnostics": 0,
+  "strategy_anchors": 608,
+  "ordinary_sdk_dependency_reactor_jars": 11,
+  "ordinary_product_classes": 4540,
+  "all_jar_class_bytes_equal_target_classes": true,
+  "four_research_implementations_absent_from_all_product_jars": true,
+  "accepted_reference": "e5b452111e1ed0d8057cc34e811ac760b6825235",
+  "reference_inherited_without_further_advance": true,
+  "estimated_context_units": 1149450,
+  "context_increase": 10040,
+  "unchanged_context_allowance": 15000,
+  "native_verify_passed": true,
+  "repository_artifact_verification_passed": true,
+  "capability_negative_controls": 8,
+  "hotspots": 17,
+  "hotspot_violations": 0,
+  "unchanged_policy_sha256": {
+    "config/quality/complexity-hotspots.json": "67cfc003891fcb8765a0d9999ce68fe4d65f357d189af21d099d6e3dbb3b50d4",
+    "ai-knowledge-verification/build.gradle": "d98aab126212c0a594a46faf9b94fc01b3adcbb98c491d6b2aeb5549792b891b",
+    "gradle/ai-knowledge-verification.gradle": "dc0d8833e2fbb0cf045326b4a6924abc0717dfa21247b6a026d4ad5915176368",
+    "gradle.properties": "2d0c622ff20ce78d0432c004df2dba7af170bdb50f5ce68faffdc5bcd1f1b285",
+    "settings.gradle": "4f0aede6b6e36d32fa8fc84f301bed1d98fe0d295d2775d0d1aa32a6a34265af",
+    "ai-knowledge/capabilities.seed.yaml": "16d64630109485ca14a5c1566d64084f3b932d7edf52bf70facd4274de0b8d0b",
+    "ai-knowledge/claims.seed.yaml": "013935ebad67ff3868602be8c68b73dba723610ad5ba728113f87e114f3dc108"
+  },
+  "extractor_pin": "b409bed957c31d63ce7b6ef37205890f0f0ebd9a",
+  "historical_studies_rerun": false,
+  "new_performance_or_recovery_claim": false,
+  "full_hosted_ci_required_for_published_head": true,
+  "report_sha256": {
+    "artifact-verification.log": "8d9fd76c639efe5246d548942ee6f215714a7cf0c9ab160fe7cd81d8ae01a3ec",
+    "check.json": "30d97e45c05587bfb379932dc85522aecfa3b3de5ad264f9d7f6b22b925b7407",
+    "complexity-hotspot-report.json": "781fe835d6b3fa3f58ff1377440b24c1abbebb4168f8ff9d39e00b6665ad3648",
+    "complexity.json": "a58415996aa28a3c96f3388adf0b63df37fce51b3d8a99798340de5b24d47fcd",
+    "hotspot.log": "5af6d33eb5541cae6893f7e42f9e28938426d2452a657f530d47ef249be994a4",
+    "maven-integration.log.gz": "ca2b8015e0dc1c5b37a5f22b4e4f036d3b7a47a3d9fe828a81e2042a24490c8e",
+    "maven-product-package.log.gz": "3a07d01954f57698b7689c8233fa370604b020c29d28dc63df94cdedfe514f6d",
+    "metrics-snapshot.json": "34d4f12286f6c27a5959bee09bbb199694039847df78136cb49353505758fc39",
+    "native-execution.json": "2375d160a23bc5317e99d2200747092dd56b83408d55473f726463cc810deab7",
+    "native.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "product-artifact-verification.json": "2b14bf375463502aaa00d2d81cf1792e666c0b3ddd96e251a37255d6d081d030",
+    "source-identity.json": "a0e31e114a5071222191103141656c1633ea2511e2d1420ff6ce0b346b745208",
+    "trend.json": "c12ff0ca56f5527c5a34d723e0772e413645ac478d8813686ea907e735e25caa"
+  },
+  "raw_maven_logs": {
+    "maven-integration.log.gz": {
+      "encoding": "gzip, losslessly preserving complete original log bytes including trailing spaces",
+      "originalBytes": 37126,
+      "originalSha256": "8ac03a288e68633271f149bc869ee521aaecf1819e4aee4da8936fd5c6852d52",
+      "compressedSha256": "ca2b8015e0dc1c5b37a5f22b4e4f036d3b7a47a3d9fe828a81e2042a24490c8e"
+    },
+    "maven-product-package.log.gz": {
+      "encoding": "gzip, losslessly preserving complete original log bytes including trailing spaces",
+      "originalBytes": 37551,
+      "originalSha256": "ca9587b4ad17797d6834c3c9cc95516ced77562e976f203a1c17982860ad4408",
+      "compressedSha256": "3a07d01954f57698b7689c8233fa370604b020c29d28dc63df94cdedfe514f6d"
+    }
+  }
+}

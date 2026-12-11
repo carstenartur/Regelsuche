@@ -231,3 +231,32 @@ Bindungen und erzeugen dieselben 152 Dateien bytegenau. Alle ursprünglichen
 Eingabedateien bleiben unverändert. [Gebundene Quittung und Originalfehler](../../ai-knowledge/baseline-history/2026-12-10-main-e5b45211/candidate-1642-publication/README.md)
 enthalten Quellen, Befehle und Werkzeugversionen; der zusätzliche Hosted-Lauf
 bleibt ein eigener Integrationsnachweis.
+
+## Aktuelle Capability-Bindungen
+
+Bei der Integration mit Main `b0a98fea417a5e3e7d73899ae745179faea1abea`
+wird die laufende Capability-Matrix erneut aus den tatsächlichen Release- und
+Domain-Erzeugern abgeleitet. Der ursprüngliche `--check` lehnt ihre veralteten
+Release-Bindungen ab. Ein frischer Hidden-Rule-Pilot, die qualifizierte
+Release-Ausführung und drei saubere Domain-Läufe liefern die Eingaben; der
+unabhängige Java-Release-Prüfer und die Prüfung der ursprünglichen
+Domain-Exporte akzeptieren diese Artefakte.
+
+Der neu erzeugte Release-Run hat den Content-Hash
+`sha256:ca0eb8a7493743fd2d4da0afed825f77d180d9844dc47dfdc22b057f4c594cf7`.
+Er stimmt mit der bereits unabhängig protokollierten
+[Hosted-Ausführung von #1645](https://github.com/carstenartur/Regelsuche/actions/runs/48710071288/job/149731535917)
+überein. `scripts/generate-capability-status.py` erneuert ausschließlich die
+beiden Release-Roots, deren abgeleitete Bindungen und den Inhaltshash in den
+aktuellen generierten Dateien. Alle 14 Status-, Claim-, Notiz- und
+Blocker-Angaben, die Domain-Roots und die Implementierungsverträge bleiben
+unverändert. Der anschließende Generatoraufruf mit `--check --check-docs`
+und `scripts/verify-capability-status.py` mit `jsonschema==4.25.1` bestehen.
+
+Die gezielte Java-25-/Maven-Prüfung dieses integrierten Quellstands umfasst
+51 erfolgreiche Tests ohne Auslassungen: 45 Such-, Controller-, Autopilot-,
+Release- und historische Publikationskontrollen sowie sechs App- und
+Hidden-Rule-Kontrollen. Die eingefrorenen Vergleichsdateien werden nicht
+regeneriert. Die Capability-Regeneration begründet keine neue
+Leistungsbehauptung; ein vollständiger Hosted-Lauf bleibt ein eigener
+Integrationsnachweis.
