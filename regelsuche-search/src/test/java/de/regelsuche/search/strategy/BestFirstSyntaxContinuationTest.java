@@ -48,6 +48,22 @@ class BestFirstSyntaxContinuationTest {
         }
     }
 
+    @Test void aStarKeepsItsExactDefaultAndExplicitHistoricalCutoff() {
+        var ordinary = new AStarSearchStrategy().searchWithExecutionDiagnostics(problem());
+        var current = ordinary.search();
+        var explicit = new AStarSearchStrategy(BestFirstSearchStrategy.IdentityPolicy.EXACT_STATE_V1)
+                .searchWithDiagnostics(problem());
+        assertEquals(BestFirstSearchStrategy.IdentityPolicy.EXACT_STATE_V1, ordinary.policy());
+        assertTrue(current.reached());
+        assertEquals(List.of(ROOT, LEFT, SECOND, TARGET), current.reachedState().path());
+        assertEquals(current.states(), explicit.states());
+        assertTrue(current.states().size() <= problem().heuristic().maxVisitedExpressions());
+        var historical = new AStarSearchStrategy(BestFirstSearchStrategy.IdentityPolicy.APPLICATION_HISTORY_V1)
+                .searchWithDiagnostics(problem());
+        assertFalse(historical.reached());
+        assertTrue(historical.states().size() <= problem().heuristic().maxVisitedExpressions());
+    }
+
     @Test void pathAwareOrderingRetainsDistinctArrivalsAtTheSameExactExpression() {
         var problem = new SearchProblem(ROOT, expression -> switch (expression) {
             case ROOT -> List.of(move("associate", LEFT), move("remove-zero", RIGHT));

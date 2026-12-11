@@ -188,3 +188,46 @@ unverändert. Die geänderten App-Quellen und Tests werden zusätzlich mit
 package-private Typen `ScenarioRule` und `ScenarioRuleStatus` mit unveränderten
 Deklarationen in gleichnamige Quelldateien verschoben; ihre Zugriffe erzeugen
 damit keine `auxiliaryclass`-Warnungen mehr.
+
+## Eingefrorene Vergleichspublikation
+
+Der unveränderte Publikationsprüfer lehnt mit dem neuen normalen Suchcontroller
+zunächst `comparative-v2/legacy.json.gz` ab. Bei vollständiger Ausführung aller
+71 Ergebniszeilen unterscheiden sich vier interne Simplifikationsmessungen:
+`constant-fraction` besucht 17 statt 15 Zustände, `identity-collapse` 80 statt
+64; die gezählten Kosten ändern sich außerdem bei `factor-cancellation` und
+`square-folding`. Nach ausdrücklicher historischer Reproduktion dieses Teils
+weist derselbe Prüfer auch den geänderten Shared-Fragment-Bericht zurück.
+Hier unterscheiden sich ausschließlich Arbeitszähler in drei BestFirst-Zeilen:
+`neutral-composition` besucht 16 statt 8 Zustände, `ordered-subtraction` und
+`square-folding` jeweils 5 statt 4. Die Ergebnisformen, primitiven Replays und
+sämtliche EqSat-Zertifikate bleiben gleich. Diese Unterschiede sind erwartete
+Folgen verschiedener Suchidentitäten; sie werden nicht durch neue Budgets
+oder geänderte Soll-Dateien verdeckt.
+
+`ComparativeBenchmarkRunner.historicalPublication()` und
+`SharedFragmentRewriteBenchmark.canonicalHistoricalReport()` benennen nun
+die ursprünglichen Verträge. Nur der eingefrorene `--public`-Writer verwendet
+sie. `system()`, der normale Shared-Fragment-Aufruf und der parameterlose
+AStar-Konstruktor behalten ihre aktuellen Standards. Ein ausdrücklicher
+AStar-Konstruktor erlaubt die historische Richtlinie; der Syntaxgegenfall
+bleibt im aktuellen Modus positiv und im historischen Modus negativ.
+
+Die vier betroffenen aktuellen Vergleichskonfigurationen binden ihre
+Suchidentität in die Backendversion und damit in den Konfigurationshash.
+Ihre vollständigen Informations- und Budgetmanifeste stimmen mit den
+historischen Kontrollen überein. Der aktuelle Shared-Fragment-Bericht nennt
+`pathIdentity: exact-state/v1`; der historische Bericht behält die bisherigen
+Bytes ohne neues Feld. Der Regressionstest vergleicht seinen vollständigen
+Inhalt mit den dekomprimierten Originalbytes. Normale BestFirst-, AStar- und
+Beam-Vergleiche werden zusätzlich gegen separat konstruierte Standardcontroller
+geprüft. Historische Messungen sind weiterhin keine Leistungsbehauptung über
+die heutigen Standards.
+
+Die gezielte Java-25-/Maven-Prüfung besteht mit 49 Tests ohne Fehler oder
+Auslassungen. Zwei frische produktive `--public`-Aufrufe mit SymPy 1.14.0 und
+Z3 4.8.12 führen alle 71 Ergebniszeilen aus, prüfen sämtliche eingefrorenen
+Bindungen und erzeugen dieselben 152 Dateien bytegenau. Alle ursprünglichen
+Eingabedateien bleiben unverändert. [Gebundene Quittung und Originalfehler](../../ai-knowledge/baseline-history/2026-12-10-main-e5b45211/candidate-1642-publication/README.md)
+enthalten Quellen, Befehle und Werkzeugversionen; der zusätzliche Hosted-Lauf
+bleibt ein eigener Integrationsnachweis.

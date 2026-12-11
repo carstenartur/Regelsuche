@@ -35,7 +35,7 @@
         <configuration>
           <compileSourceRoots><compileSourceRoot>${project.build.sourceDirectory}</compileSourceRoot></compileSourceRoots>
           <outputDirectory>${project.build.directory}/strict-identity-classes</outputDirectory>
-          <testIncludes><testInclude>**/BestFirstSearchStrategy.java</testInclude></testIncludes>
+          <testIncludes><testInclude>**/BestFirstSearchStrategy.java</testInclude><testInclude>**/AStarSearchStrategy.java</testInclude></testIncludes>
           <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
         </configuration>
       </execution>
