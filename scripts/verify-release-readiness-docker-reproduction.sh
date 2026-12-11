@@ -61,7 +61,9 @@ docker run --rm \
   --root "$DOCKER_ROOT" --schemas "$ROOT_DIR/docs/schemas" \
   2>&1 | tee build/logs/release-readiness-docker-validation.log
 
-diff -ru "$LOCAL_ROOT" "$DOCKER_ROOT" \
+"$RELEASE_VERIFIER_JAVA" --enable-native-access=ALL-UNNAMED -cp "$RELEASE_VERIFIER_LIB/*" \
+  de.regelsuche.release.ReleaseReadinessEvidenceVerifier \
+  --compare-roots "$LOCAL_ROOT" "$DOCKER_ROOT" \
   2>&1 | tee build/logs/release-readiness-diff.log
 
 echo "OK: Gradle and Docker release-readiness evidence are byte-identical"
