@@ -1,0 +1,598 @@
+{
+  "schema": "regelsuche.fair-provider-main-integration-qualification/v1",
+  "candidatePr": 1638,
+  "orderedParents": [
+    "ccee2db735f63a5994ac9972f734a4f1817496b6",
+    "712bd8f210d4512b6bba5f29192d0c440d661915"
+  ],
+  "measuredSourceTreeBeforeEvidence": "63616329409b3cb1ee9557db6ed9dfe2c39ab2f0",
+  "completeTrackedFiles": 8742,
+  "sourceMaterialization": "Complete git archive of the staged merge tree; exact tracked-path inventory; all extraction output outside source.",
+  "manualConflictResolution": {
+    "path": "docs/ai-knowledge.md",
+    "hunks": 1,
+    "result": "Preserve main historical cfce407b subsection where the PR conflict side is empty. Shared e5b reference text is identical on both sides.",
+    "resolvedFileEqualsMain": true,
+    "resolvedFileSha256": "d3f62bce2bdf4a62f9f9a9b8b0bbbd0fd7c89ba52a1b7af954b9d52a302a84fe"
+  },
+  "qualificationChangesProduction": false,
+  "fairSourceSha256UnchangedFromFirstParent": {
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationCandidateBudget.java": "575e306d7623d32083cf8f3def45183aa316d67e359a6d8bab0f210a29fdf96c",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationCandidatePipeline.java": "16075798fe4f0bfc9f83096c2748abae2bbb111d68c4e73bd09be1cdfab9bc23",
+    "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/FormulaSearchWork.java": "39e369aa23cd0499c3349a5fd692a4bd2315acefcf4dce6a81c1dd7cc1d38eb8",
+    "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/FairProviderBudgetTest.java": "79544bc9d0f366172fe8c54755f181a0122629fa4700242f4d4b65757fbdef0b"
+  },
+  "portfolioExperimentsByteUnchanged": true,
+  "earlierCandidateEvidenceByteUnchanged": true,
+  "combinedMavenCohort": {
+    "sourceTree": "63616329409b3cb1ee9557db6ed9dfe2c39ab2f0",
+    "counts": {
+      "tests": 58,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    "passed": 57,
+    "classes": [
+      {
+        "module": "regelsuche-math-algorithms",
+        "class": "de.regelsuche.math.algorithms.scientific.EquationCandidatePipelineTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "module": "regelsuche-math-algorithms",
+        "class": "de.regelsuche.math.algorithms.scientific.FairProviderBudgetTest",
+        "tests": 11,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "module": "regelsuche-math-algorithms",
+        "class": "de.regelsuche.math.algorithms.scientific.RecursiveFormulaSearchTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "module": "regelsuche-math-algorithms",
+        "class": "de.regelsuche.math.algorithms.scientific.ScientificConstraintSelectionTest",
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "module": "regelsuche-math-algorithms",
+        "class": "de.regelsuche.math.algorithms.scientific.ScientificFormulaConstraintsTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "module": "regelsuche-math-algorithms",
+        "class": "de.regelsuche.math.algorithms.scientific.ScientificFormulaFitTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "module": "regelsuche-math-algorithms",
+        "class": "de.regelsuche.math.algorithms.scientific.ScientificFragmentArchiveTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "module": "regelsuche-math-algorithms",
+        "class": "de.regelsuche.math.algorithms.scientific.ScientificFragmentSearchTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "module": "regelsuche-discovery",
+        "class": "de.regelsuche.discovery.scientific.ScientificLearningCodecTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "module": "regelsuche-discovery-sdk",
+        "class": "de.regelsuche.sdk.discovery.ScientificLearningDiscoveryTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "module": "regelsuche-discovery-sdk",
+        "class": "de.regelsuche.sdk.discovery.ScientificLearningStudyTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 1
+      }
+    ],
+    "optionalSkips": [
+      {
+        "class": "de.regelsuche.sdk.discovery.ScientificLearningStudyTest",
+        "case": "pairedTransferAndControls",
+        "reason": "System property [fragment.study] does not exist"
+      }
+    ],
+    "command": [
+      "mvn",
+      "-o",
+      "-P!product-reactor",
+      "-pl",
+      "regelsuche-discovery-sdk",
+      "-am",
+      "-Dtest=ScientificConstraintSelectionTest,ScientificFormulaConstraintsTest,ScientificFragmentArchiveTest,ScientificFragmentSearchTest,ScientificLearningCodecTest,ScientificLearningDiscoveryTest,ScientificLearningStudyTest,FairProviderBudgetTest,EquationCandidatePipelineTest,ScientificFormulaFitTest,RecursiveFormulaSearchTest",
+      "-Dsurefire.failIfNoSpecifiedTests=false",
+      "test"
+    ],
+    "java": "25.0.5",
+    "maven": "3.9.16",
+    "strictExecutions": {
+      "regelsuche-math-algorithms": {
+        "pomSha256": "ea2fb4806a207ea081400222869fe75ec7e2a1ec9891a3173a94406b0dca185a",
+        "executionsObservedInLog": [
+          {
+            "id": "shared-power-strict-main",
+            "flags": [
+              "-Xlint:all",
+              "-Werror"
+            ]
+          },
+          {
+            "id": "shared-power-strict-tests",
+            "flags": [
+              "-Xlint:all",
+              "-Werror"
+            ]
+          }
+        ]
+      },
+      "regelsuche-discovery": {
+        "pomSha256": "a21a1140c55c073e661b4e3290a7ccb64aa0e3c83dae69c8bd414df62369dd40",
+        "executionsObservedInLog": [
+          {
+            "id": "exact-sequence-strict-main",
+            "flags": [
+              "-Xlint:all",
+              "-Werror"
+            ]
+          },
+          {
+            "id": "scientific-equation-strict-main",
+            "flags": [
+              "-Xlint:all",
+              "-Werror"
+            ]
+          },
+          {
+            "id": "scientific-learning-strict-tests",
+            "flags": [
+              "-Xlint:all",
+              "-Werror"
+            ]
+          },
+          {
+            "id": "configured-formula-strict-main",
+            "flags": [
+              "-Xlint:all",
+              "-Werror"
+            ]
+          },
+          {
+            "id": "configured-formula-strict-tests",
+            "flags": [
+              "-Xlint:all",
+              "-Werror"
+            ]
+          }
+        ]
+      },
+      "regelsuche-discovery-sdk": {
+        "pomSha256": "dda6e9001d59e7905758535dc5fd31107807c6d1c6fa838a3e2977bf0d2d991c",
+        "executionsObservedInLog": [
+          {
+            "id": "exact-sequence-strict-main",
+            "flags": [
+              "-Xlint:all",
+              "-Werror"
+            ]
+          },
+          {
+            "id": "scientific-discovery-strict-main",
+            "flags": [
+              "-Xlint:all",
+              "-Werror"
+            ]
+          },
+          {
+            "id": "equation-discovery-strict-tests",
+            "flags": [
+              "-Xlint:all",
+              "-Werror"
+            ]
+          },
+          {
+            "id": "configured-proposals-strict-main",
+            "flags": [
+              "-Xlint:all",
+              "-Werror"
+            ]
+          },
+          {
+            "id": "configured-proposals-strict-tests",
+            "flags": [
+              "-Xlint:all",
+              "-Werror"
+            ]
+          }
+        ]
+      }
+    },
+    "rawLogAttachment": "maven-cohort-tests.log.gz",
+    "rawLogBytes": 39496,
+    "rawLogSha256": "2c278006888cd24d8ec86687caeb7bacc1f5aed08605545b237cc7f90054db78",
+    "gzipBytes": 3222,
+    "gzipSha256": "2f039385fe2b9d18940bd0efd77610b43b214490414b2bbe10ebb350bb2a152f",
+    "scope": "The 28 FAIR/pipeline/fitter/recursive cases and 30 scientific-learning cases are selected together. The one opt-in fragment study is skipped because fragment.study is absent. No frozen study or full repository Maven run is claimed."
+  },
+  "strategyCodeReferences": {
+    "count": 611,
+    "checkCommand": [
+      "java",
+      "regelsuche-core/src/test/java/de/regelsuche/docs/StrategyCodeReferences.java",
+      "--check"
+    ],
+    "changesRequired": false
+  },
+  "nativeExtractor": {
+    "release": "v0.1.10",
+    "repository": "carstenartur/ai-knowledge-extractor",
+    "commit": "b409bed957c31d63ce7b6ef37205890f0f0ebd9a",
+    "verifiedOriginalSources": 37,
+    "sources": [
+      {
+        "path": "core/src/main/java/org/aiknowledge/core/AiKnowledgeArtifactVerifier.java",
+        "gitBlob": "31a8246b6895746460bc4a763e0dfe0c49b85da3",
+        "sha256": "ea28930e4d3e06b05efe853ac97042e42b309d4e36d76b7afcde681b6926315b"
+      },
+      {
+        "path": "core/src/main/java/org/aiknowledge/core/AiKnowledgeRunner.java",
+        "gitBlob": "f960d34613a5e739f60b4193403b01fc48754e1c",
+        "sha256": "41a040aa14e22493b66716ad7eb05a4a529bddb9363b5debfe2949cd0b0b21bb"
+      },
+      {
+        "path": "core/src/main/java/org/aiknowledge/core/BuildMetadata.java",
+        "gitBlob": "c8b7112542c19e42c380ff61af178eef831e3fb3",
+        "sha256": "2adc08e5cfe459ea70397dffaf1b0e975955446b4fc66a0e8691123421bbaf43"
+      },
+      {
+        "path": "core/src/main/java/org/aiknowledge/core/CapabilityEvidence.java",
+        "gitBlob": "107901d17dadfe3aa9cc9cb387f200756ca21589",
+        "sha256": "4087d4911b0d7ca6055cba56325bf73bb04162c76ea1c133ee70c9d3cb97f2d3"
+      },
+      {
+        "path": "core/src/main/java/org/aiknowledge/core/CodeComplexityAnalyzer.java",
+        "gitBlob": "de9b1d2e1868fb71aa6e9e1908c45c72daa7250b",
+        "sha256": "d88f6747157b6dbe4996cbdd9d8fea07139a591541e208605ce88494db0df0f9"
+      },
+      {
+        "path": "core/src/main/java/org/aiknowledge/core/ContextFootprintMetrics.java",
+        "gitBlob": "e38f2d810f355bb6df7ef07900820e0e1ddd4c2d",
+        "sha256": "2fadc5f4bb621e088735f29d6b41471d905d6489a753b115bab1f0f8c166cb58"
+      },
+      {
+        "path": "core/src/main/java/org/aiknowledge/core/EmpiricalBenchmarkSupport.java",
+        "gitBlob": "90f8ebfc8fb39224d32056828db23f2cafd0e61f",
+        "sha256": "13e36d3ac3b2f0dad6089501bed004ed8cbaf0892b582cf95d09c059cdd9353f"
+      },
+      {
+        "path": "core/src/main/java/org/aiknowledge/core/ExtractionOptions.java",
+        "gitBlob": "5adbc86925c03d7a11e604ba91e3ec2fd657696f",
+        "sha256": "4e09d4181d5c7b0d5c06e14d13f70c15552175eee65ec39143171e0f25bed0be"
+      },
+      {
+        "path": "core/src/main/java/org/aiknowledge/core/JavaSourceMetadata.java",
+        "gitBlob": "9f1f7197fc1b431b44edd2322e7d015e0c0a2635",
+        "sha256": "c8019e3a0f66c6f2e4339486f0e5c0f1f56fcad7d99c142b64bdf5138acbccdc"
+      },
+      {
+        "path": "core/src/main/java/org/aiknowledge/core/JsonSupport.java",
+        "gitBlob": "efa421c9521d3c209544f86ef4ab1875a1352713",
+        "sha256": "f1c11d0d129ac36d1bea700fbbc3c94730261cce02bc71a145e8258f9f5928ad"
+      },
+      {
+        "path": "core/src/main/java/org/aiknowledge/core/KnowledgeExtractionPipeline.java",
+        "gitBlob": "e0d07e4caa5241a1d39ccafffd160419d6a545cc",
+        "sha256": "ac405ba819f41cd9f5deb59682dac10b36be6e7facf1f015a04ec9f85fb6cdf9"
+      },
+      {
+        "path": "core/src/main/java/org/aiknowledge/core/KnowledgeQualityGate.java",
+        "gitBlob": "02ee1a1287dd4d5e761f803f4c8f5ebcbae7cf43",
+        "sha256": "93047fc86c791a69cc6a5354f063d18d3292ab0d4dc055b71ed140e75a5b1b17"
+      },
+      {
+        "path": "core/src/main/java/org/aiknowledge/core/MarkdownMetadata.java",
+        "gitBlob": "07d2215720907b1fe86a641a05667d0da9b84d3c",
+        "sha256": "fcc3292b36aef34a724c6ecf6db9d47d9a55d6a7da8f78e234fb12af3d7c80a3"
+      },
+      {
+        "path": "core/src/main/java/org/aiknowledge/core/MavenMetadata.java",
+        "gitBlob": "e330015cb49fbef085fe74c8cee7264c9a5990a5",
+        "sha256": "6b2d2d091a1be23299e3d50e90c85eac528dfec88076c8bb1613b03f16c97509"
+      },
+      {
+        "path": "core/src/main/java/org/aiknowledge/core/ModelProfileSupport.java",
+        "gitBlob": "1551f024e10b36b393abef6c0dbc0fc7eb4b0048",
+        "sha256": "bef8660d98b698de5fcca5fb092436de2e99ba18b7c9bcbf97cc224f8439b4c0"
+      },
+      {
+        "path": "core/src/main/java/org/aiknowledge/core/ReportAnalyzer.java",
+        "gitBlob": "d569604af16ec8543546080e80f6a69c1b02c3b9",
+        "sha256": "7d7bc7cd0220a5424c287c1c019d3bf488c578b81f3a303633cbd85ee13bd700"
+      },
+      {
+        "path": "core/src/main/java/org/aiknowledge/core/RepositoryScanner.java",
+        "gitBlob": "cbd12dfcf99076aef8ad0bc57cabf7b36adc2826",
+        "sha256": "8d541e9fdfe3e4d33d95e9efe06cab8a6ca90119fbce54a88e2b3985fd71b726"
+      },
+      {
+        "path": "core/src/main/java/org/aiknowledge/core/RepositorySnapshot.java",
+        "gitBlob": "7bbcc995c099a6434593ef11b318452ae3a818f3",
+        "sha256": "d40266fb192ffbb443e7c04c9491d310ee5aa1def01b5c82480f2b0add430ada"
+      },
+      {
+        "path": "core/src/main/java/org/aiknowledge/core/ReviewContextGenerator.java",
+        "gitBlob": "9da9bd69534d42dd3ba2128c59d64dff42f6899d",
+        "sha256": "4991f22467e908f0cb94e708b4f4bb40f74408488443abfad307edd908fc1e11"
+      },
+      {
+        "path": "core/src/main/java/org/aiknowledge/core/SeedSupport.java",
+        "gitBlob": "46a6957df82d3f0d6bc0d359d10c93f87f331994",
+        "sha256": "93c40d1c5a7ba27d03f5dd880d3d7ff2983d4893fa70c32d8559d3de6cc4c9d2"
+      },
+      {
+        "path": "core/src/main/java/org/aiknowledge/core/StableIo.java",
+        "gitBlob": "7247ea8188ed67665419d1ff3263638fd474cf02",
+        "sha256": "f3a56731aff707b4b8f157aef716c5324582875873970ab970ea7914c166bde6"
+      },
+      {
+        "path": "core/src/main/java/org/aiknowledge/core/StrictJsonReader.java",
+        "gitBlob": "dab6ef56606a9ca335036de9c01db00ab3ae51da",
+        "sha256": "03f0b86e39a43f31f987353dd22195deba9acff06442b06953781d04370b758e"
+      },
+      {
+        "path": "core/src/main/java/org/aiknowledge/core/TrendAnalyzer.java",
+        "gitBlob": "7964f1ecf2ad7fe9ab18c393a39c9112b92d28dd",
+        "sha256": "17450bbe6c00bd16ee9ba45d6eb520b0e9b4403ba8c956cd71011ef0bc2179ae"
+      },
+      {
+        "path": "core/src/main/java/org/aiknowledge/core/context/SeedContextGenerator.java",
+        "gitBlob": "80c0c967639c0c2424509a747fbd5ce87a08b393",
+        "sha256": "7b30c6c14235f77552a475a361bc6ce10ff99ba7fae773e34098a94a8c9e6d99"
+      },
+      {
+        "path": "core/src/main/java/org/aiknowledge/core/javabasic/BasicJavaKnowledgeProvider.java",
+        "gitBlob": "c1e56f8b218ad72ce2f916e94a020d3f34a4b114",
+        "sha256": "82ab795881d5ab31462cc9917052748c53a5de3109b93a76cf8511cced5ddbda"
+      },
+      {
+        "path": "core/src/main/java/org/aiknowledge/core/javajdt/JdtJavaKnowledgeProvider.java",
+        "gitBlob": "0aebc5c629b67a58be59f071c75a14bbdb6e9c85",
+        "sha256": "c206a19d5bbc5d8c3f57d74850718f6a3e5e5bf0f9fbc4267d4ebd008467319d"
+      },
+      {
+        "path": "core/src/main/java/org/aiknowledge/core/javajdt/JdtSearchJavaKnowledgeProvider.java",
+        "gitBlob": "2121809e2789febb647238aec30f445eab44f355",
+        "sha256": "aa841eb138cc58dcfc60511a9e713955225baa20233929889a23b0e7900ce05f"
+      },
+      {
+        "path": "core/src/main/java/org/aiknowledge/core/javaspi/JavaKnowledgeProvider.java",
+        "gitBlob": "b30e4ef6cca58702a8192c443830bb5fb34236a0",
+        "sha256": "6f3b1b095ba077ca5a1184138ccae7f4c067a10997432c19d3ee3b514698ef46"
+      },
+      {
+        "path": "core/src/main/java/org/aiknowledge/core/javaspi/JavaKnowledgeRequest.java",
+        "gitBlob": "9cb2fa1c1d186d674f1460046feaaf6d464e8c37",
+        "sha256": "5b4c7551200b058bb0f90c31f4da551ebf32d10aa945e36e0f1259a026370052"
+      },
+      {
+        "path": "core/src/main/java/org/aiknowledge/core/javaspi/JavaKnowledgeResult.java",
+        "gitBlob": "a5a3678eadddbab3622150a3c19eadedf04e66ee",
+        "sha256": "f7d602aa76a78464fcfb1ccc381963099010c5d0bc81345a736501aa25a31368"
+      },
+      {
+        "path": "core/src/main/java/org/aiknowledge/core/linker/CapabilityLinker.java",
+        "gitBlob": "94e4a3dbd7a0fbdb2100e3a49405eef8499c3ecf",
+        "sha256": "cebae3d296f143a69bb3c62bfd371e2ba3d02f2cdc2f75fdf94097d3d08a0975"
+      },
+      {
+        "path": "core/src/main/java/org/aiknowledge/core/linker/ClaimVerifier.java",
+        "gitBlob": "664dd625f977cba0835a965e4b16501c33c4c274",
+        "sha256": "3b84f146693cb8d4d3692b16263c1b25237f7d5a569ae9075df2de5c283503f2"
+      },
+      {
+        "path": "core/src/main/java/org/aiknowledge/core/model/RepositoryFacts.java",
+        "gitBlob": "1993c698073b3da86820abc88864ce78fe7b98c2",
+        "sha256": "39267bbab734aba1a4a5dd7ab3d5f5d38b6d2b04490b51ed85f58898ae7ed89a"
+      },
+      {
+        "path": "core/src/main/java/org/aiknowledge/core/repositoryscan/BuildModuleScanner.java",
+        "gitBlob": "1defd4a001dca88b54e24cd37cd59896fbb147d1",
+        "sha256": "40a1ed66aa88077594609508dc3a7bc349f00855fd8c0c0e70ca349b01a735a0"
+      },
+      {
+        "path": "core/src/main/java/org/aiknowledge/core/repositoryscan/MarkdownDocumentScanner.java",
+        "gitBlob": "39711ee128c70f73656510a7eebb291188d4fbb9",
+        "sha256": "9695c6cd432f68f3b9f74b416eba4a7540307fe73b80213de48b3ebd5eb16ed1"
+      },
+      {
+        "path": "core/src/main/java/org/aiknowledge/core/repositoryscan/RepositoryEvidenceScanner.java",
+        "gitBlob": "dc002e1c9befcb87c90f0ad4b949ae25a9e0ea21",
+        "sha256": "d0b52b11ec28791025d2a622c19e213d77ba2759cabf037c102dcf1aec03f6b5"
+      },
+      {
+        "path": "core/src/main/java/org/aiknowledge/core/repositoryscan/RepositoryFileInventoryScanner.java",
+        "gitBlob": "d832d6dcba703d70557967c3cdab708b54c84269",
+        "sha256": "b89b02132c1f4f4fc753ef3bbe7b4752a8696dc9b3a12d1c37b79052a56756e0"
+      }
+    ],
+    "verifiedRuntimeDependencies": 19,
+    "runtimeDependencies": [
+      {
+        "name": "org.eclipse.jdt.core-3.41.0.jar",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/jdt/org.eclipse.jdt.core/3.41.0/org.eclipse.jdt.core-3.41.0.jar",
+        "sha256": "88aff1ec4f6b52105971bdbbb5e1a0636b9046ee1bafc3b25b467172da9a079e"
+      },
+      {
+        "name": "org.eclipse.core.resources-3.22.100.jar",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/platform/org.eclipse.core.resources/3.22.100/org.eclipse.core.resources-3.22.100.jar",
+        "sha256": "0d534030b9c76d0f7b8affc3b22d1a772506b64888e44d6b06806dd400792318"
+      },
+      {
+        "name": "org.eclipse.core.expressions-3.9.400.jar",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/platform/org.eclipse.core.expressions/3.9.400/org.eclipse.core.expressions-3.9.400.jar",
+        "sha256": "2d8ef98092c1260b6b7743c762a4b1cc4b1679f8fbbb94e1d254d91ca232bd49"
+      },
+      {
+        "name": "jna-5.16.0.jar",
+        "url": "https://repo.maven.apache.org/maven2/net/java/dev/jna/jna/5.16.0/jna-5.16.0.jar",
+        "sha256": "3f5233589a799eb66dc2969afa3433fb56859d3d787c58b9bc7dd9e86f0a250c"
+      },
+      {
+        "name": "org.eclipse.osgi-3.23.0.jar",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/platform/org.eclipse.osgi/3.23.0/org.eclipse.osgi-3.23.0.jar",
+        "sha256": "1ac113541a19f0c72c0421fb24058defca7e3c6f282e5ee73f14d2768a9ae653"
+      },
+      {
+        "name": "org.eclipse.core.runtime-3.33.0.jar",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/platform/org.eclipse.core.runtime/3.33.0/org.eclipse.core.runtime-3.33.0.jar",
+        "sha256": "ff59efb6fb7d610d819d44777bd306860ec7926cd31ac95419e729edfb38cc02"
+      },
+      {
+        "name": "org.eclipse.equinox.common-3.20.0.jar",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/platform/org.eclipse.equinox.common/3.20.0/org.eclipse.equinox.common-3.20.0.jar",
+        "sha256": "617c5d7e759276b7e9ed363c56a6714b7f21d4a812d533fcb90e48723cc4c001"
+      },
+      {
+        "name": "org.eclipse.core.jobs-3.15.500.jar",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/platform/org.eclipse.core.jobs/3.15.500/org.eclipse.core.jobs-3.15.500.jar",
+        "sha256": "189199cd46a284220b7b97fd59218b533fe9fd8e0ad22258f674a3f2df4de7c9"
+      },
+      {
+        "name": "org.eclipse.equinox.registry-3.12.300.jar",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/platform/org.eclipse.equinox.registry/3.12.300/org.eclipse.equinox.registry-3.12.300.jar",
+        "sha256": "e2145418ff639b44ff50e83b66848f40ae38c869db6b8f95044bbb5d0d652722"
+      },
+      {
+        "name": "org.eclipse.equinox.preferences-3.11.300.jar",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/platform/org.eclipse.equinox.preferences/3.11.300/org.eclipse.equinox.preferences-3.11.300.jar",
+        "sha256": "7f8b452ee5f9d836db8534c6bd1a29a2662352d868ff94856b6b54bc8032a999"
+      },
+      {
+        "name": "org.osgi.service.prefs-1.1.2.jar",
+        "url": "https://repo.maven.apache.org/maven2/org/osgi/org.osgi.service.prefs/1.1.2/org.osgi.service.prefs-1.1.2.jar",
+        "sha256": "43c7c870710e363405d422da653cce0d798a4537f76e4930f79bceadd3a55345"
+      },
+      {
+        "name": "osgi.annotation-8.0.1.jar",
+        "url": "https://repo.maven.apache.org/maven2/org/osgi/osgi.annotation/8.0.1/osgi.annotation-8.0.1.jar",
+        "sha256": "a0e8a4c362bd3600812f37b0ea45fba966c7bc049d01fed56a09ecc74082759e"
+      },
+      {
+        "name": "org.eclipse.core.contenttype-3.9.600.jar",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/platform/org.eclipse.core.contenttype/3.9.600/org.eclipse.core.contenttype-3.9.600.jar",
+        "sha256": "d8a2974f5ec3d7cfb8e3e177aa7303babed0a1565dbe5416084a751044255002"
+      },
+      {
+        "name": "org.eclipse.equinox.app-1.7.300.jar",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/platform/org.eclipse.equinox.app/1.7.300/org.eclipse.equinox.app-1.7.300.jar",
+        "sha256": "ca5d75f9228510f19250ef947e340a7a2cdebd1a888efdf13a3f3a4b114d4d2e"
+      },
+      {
+        "name": "org.eclipse.core.filesystem-1.11.100.jar",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/platform/org.eclipse.core.filesystem/1.11.100/org.eclipse.core.filesystem-1.11.100.jar",
+        "sha256": "e97dced18aac77726d8fce40c5a398146a995af7cf8caec1f7fc4a8afbc7a810"
+      },
+      {
+        "name": "jna-platform-5.15.0.jar",
+        "url": "https://repo.maven.apache.org/maven2/net/java/dev/jna/jna-platform/5.15.0/jna-platform-5.15.0.jar",
+        "sha256": "18b7f6e7d34ce89309a6d9052ae1a987e8e64057e2f683e01e50f2f2b59cd153"
+      },
+      {
+        "name": "org.eclipse.text-3.14.300.jar",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/platform/org.eclipse.text/3.14.300/org.eclipse.text-3.14.300.jar",
+        "sha256": "a3e66c15596165de0869da6d18ce0d837eaa0584ff988a27c95618066e55cf04"
+      },
+      {
+        "name": "org.eclipse.core.commands-3.12.300.jar",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/platform/org.eclipse.core.commands/3.12.300/org.eclipse.core.commands-3.12.300.jar",
+        "sha256": "c936d69ac4fee9da0d11dd4420d9d622d0c6b5f19e97a47d1f22cfd44d45282a"
+      },
+      {
+        "name": "ecj-3.41.0.jar",
+        "url": "https://repo.maven.apache.org/maven2/org/eclipse/jdt/ecj/3.41.0/ecj-3.41.0.jar",
+        "sha256": "47bda183cd94a8bdb704f5b35690224f75b7d2fb563c8b8f9bbcfab987c3029b"
+      }
+    ],
+    "compiledFromVerifiedOriginalSources": true,
+    "reusedCompiledClassFilesRecheckedBySha256": true,
+    "javaRelease": 25,
+    "wrapperSha256": "06cd3f86886477ae39d4563c74efbfb5fdf9463f02afe8fa9c43badd46f00ace",
+    "wrapperClass": "org.aiknowledge.core.NativeKnowledgeMain",
+    "exitCode": 0
+  },
+  "unchangedPolicies": {
+    "config/quality/complexity-hotspots.json": "67cfc003891fcb8765a0d9999ce68fe4d65f357d189af21d099d6e3dbb3b50d4",
+    "ai-knowledge-verification/build.gradle": "d98aab126212c0a594a46faf9b94fc01b3adcbb98c491d6b2aeb5549792b891b",
+    "gradle/ai-knowledge-verification.gradle": "dc0d8833e2fbb0cf045326b4a6924abc0717dfa21247b6a026d4ad5915176368",
+    "gradle.properties": "2d0c622ff20ce78d0432c004df2dba7af170bdb50f5ce68faffdc5bcd1f1b285",
+    "settings.gradle": "4f0aede6b6e36d32fa8fc84f301bed1d98fe0d295d2775d0d1aa32a6a34265af",
+    "ai-knowledge/capabilities.seed.yaml": "16d64630109485ca14a5c1566d64084f3b932d7edf52bf70facd4274de0b8d0b",
+    "ai-knowledge/claims.seed.yaml": "013935ebad67ff3868602be8c68b73dba723610ad5ba728113f87e114f3dc108"
+  },
+  "nativeBeforeEvidence": {
+    "passed": true,
+    "warnings": 6,
+    "failOnWarnings": false,
+    "contextTokens": 1147720.0,
+    "acceptedBaselineContextTokens": 1139410.0,
+    "contextTokenDelta": 8310.0,
+    "thresholds": {
+      "maxCognitiveDebtIncrease": 10.0,
+      "maxConceptRadiusIncrease": 3.0,
+      "maxContextTokenIncrease": 15000.0,
+      "failOnWarnings": false
+    },
+    "violations": []
+  },
+  "hotspots": {
+    "status": "PASSED",
+    "count": 17,
+    "violations": [],
+    "activeExceptions": []
+  },
+  "reportSha256": {
+    "integration-metrics-snapshot.json": "2f166178fe5edae2ef8e298a8f0cea0126c5e1f71f61c578d615452015964528",
+    "integration-complexity.json": "b5fbad356c972c1e4ca496d0757b0c99e2f2dd9aad4fb898a3171e9ab43b92df",
+    "integration-check.json": "fc0f87484703a5a022e1a61a250c20decaadc200269fd9345778faa3ad4ad29c",
+    "integration-trend.json": "16bcc55c4b16299060567dc6ea8e5419a340bc93e5b1b6592e0477e1b7c643dd",
+    "complexity-hotspot-report.json": "781fe835d6b3fa3f58ff1377440b24c1abbebb4168f8ff9d39e00b6665ad3648"
+  },
+  "finalVerificationBoundary": "The complete final tree must be extracted again after attaching this directory. Its exact tree and comparison against these four native reports are retained outside this self-containing tree and in the PR update. Complete hosted CI for the published head remains separately required."
+}
