@@ -45,6 +45,18 @@ erklärt, wie sich die Zeilenverweise neu erzeugen lassen.
 - [`ProjectedResponseCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ProjectedResponseCandidatesTest.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ProjectedResponseCandidatesTest.java | class ProjectedResponseCandidatesTest { -->
 - [`ProjectedResponseDiscoveryTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ProjectedResponseDiscoveryTest.java#L14) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ProjectedResponseDiscoveryTest.java | class ProjectedResponseDiscoveryTest { -->
 
+## Polynomialartige Amplituden- und Frequenzmodulation
+
+- **Hypothese.** Lokale Frequenzspuren, integrierte Phasenpolynome und gemeinsam angepasste Hüllen erzeugen Kandidaten für stärker modulierte Signale, die die vorhandene stationäre beziehungsweise begrenzte Chirpsuche verfehlt.
+- **Umsetzungsstand.** `PolynomialModulationCandidates` erzeugt bis zu zwei gemeinsam angepasste Komponenten mit begrenzten Phasen bis Grad vier und Hüllen bis Grad zwei. Vorhandene QR-/VarPro-Bausteine und der gemeinsame Formel-Fitter werden verwendet. Der skalare Provider lehnt gruppierte Serien vor dem Callback ab; SDK und Diagnostik delegieren.
+- **Befund.** Gegen die breite Signalsuche steigen im [festgelegten Panel](scientific-capabilities/modulation/README.md) ausgewählte Treffer von 10/52 auf 23/52, verfügbare von 11/52 auf 26/52. 14 Gewinne stehen einem echten verrauschten Chirp-Auswahlverlust gegenüber. Periodische/exponentielle Phasen und zwei ungleiche modulierte Komponenten bleiben im Panel ungelöst. Mehr Vorverarbeitung und Fits sind erforderlich. Die korrigierten Budgetprüfungen erhalten diese Ergebnisse; die zusätzlich gezählte Vorprüfung wird separat ausgewiesen.
+- **Folgerung.** Optionale Fähigkeit für belegte Klassen, kein Standardwechsel und keine allgemeine Zerlegungsgarantie. Die ursprünglichen und korrigierten Replays samt Komplexitätsbegleitdaten bleiben getrennt erhalten.
+
+- [`PolynomialModulationCandidates.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PolynomialModulationCandidates.java#L23) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/PolynomialModulationCandidates.java | public final class PolynomialModulationCandidates implements EquationCandidateProvider { -->
+- [`ScientificFormulaFit.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormulaFit.java#L53) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormulaFit.java | public static StructuralAssessment assessStructure(ScientificFormula proposal, int featureCount, -->
+- [`PolynomialModulationCandidatesTest.java`](../../regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PolynomialModulationCandidatesTest.java#L12) <!-- strategy-code: regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/PolynomialModulationCandidatesTest.java | class PolynomialModulationCandidatesTest { -->
+- [`PolynomialModulationDiscoveryTest.java`](../../regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/PolynomialModulationDiscoveryTest.java#L16) <!-- strategy-code: regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/PolynomialModulationDiscoveryTest.java | class PolynomialModulationDiscoveryTest { -->
+
 ## Native Wörterbuchformeln portabel weiterverwenden
 
 - **Hypothese.** Konstruktiv typisierte native Terme beseitigen eine Wiederverwendungslücke bei Formelseeds, Archiven und den mathematischen Verbrauchern.
@@ -2258,7 +2270,7 @@ Der [Replay-Vergleich](franel-binomial-powers.md#aufwand-der-zertifikatsprüfung
 - **Gemessene Auswertung.** Bei Breite 1.024 berechnet der bereits bewiesene Operator den vollständigen Zählwert mit acht Zeilen in 49,813 ms und mit neun Zeilen in 175,365 ms. Die direkte modulare Zählung mit Rekonstruktion derselben Ganzzahlen braucht 2.410,826 bzw. 3.935,344 ms. Bei neun Zeilen und Breite 32 gewinnt die direkte Rechnung. Alle Werte sind Mediane der CPU-Zeit einschließlich der jeweiligen Vorbereitung. [Versuchsaufbau und alle acht Fälle](../forschungsnotizen/verschobene-streifen/README.md)
 
 - [`IntegerPartitions.java`](../../regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/combinatorics/IntegerPartitions.java#L11) <!-- strategy-code: regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/combinatorics/IntegerPartitions.java | public static BigInteger countIntoOddParts(int total) { -->
-- [`RegelsucheDiscovery.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java#L109) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java | public static BigInteger minimumShiftedStripWidthRecurrenceOrder(int rows) { -->
+- [`RegelsucheDiscovery.java`](../../regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java#L110) <!-- strategy-code: regelsuche-discovery-sdk/src/main/java/de/regelsuche/sdk/discovery/RegelsucheDiscovery.java | public static BigInteger minimumShiftedStripWidthRecurrenceOrder(int rows) { -->
 
 ## Folgen und Formelfamilien mit OEIS und DLMF vergleichen
 

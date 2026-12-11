@@ -11,6 +11,7 @@ import de.regelsuche.discovery.scientific.ScientificLawArchiveCodec;
 import de.regelsuche.discovery.scientific.ScientificLearningCodec;
 import de.regelsuche.math.algorithms.scientific.EquationModel;
 import de.regelsuche.math.algorithms.scientific.ProjectedResponseCandidates;
+import de.regelsuche.math.algorithms.scientific.PolynomialModulationCandidates;
 import de.regelsuche.math.algorithms.scientific.MultipleShooting;
 import de.regelsuche.math.algorithms.scientific.NoiseAwareParticleDynamics;
 import de.regelsuche.math.algorithms.scientific.ParticleDynamics;
@@ -485,6 +486,19 @@ public final class RegelsucheDiscovery {
     /** Bounds projection estimation and screening independently of common parameter fitting. */
     public static ProjectedResponseCandidates projectedResponseCandidateProvider(ProjectedResponseCandidates.Limits limits) {
         return new ProjectedResponseCandidates(limits);
+    }
+
+    /** Creates optional polynomial phase/envelope proposals for one scalar measurement graph. */
+    public static PolynomialModulationCandidates polynomialModulationCandidateProvider() {
+        return new PolynomialModulationCandidates();
+    }
+
+    /**
+     * Bounds modulation preprocessing separately from common fitting. Grouped series are rejected;
+     * larger formulas require an explicit common node/parameter allowance as well.
+     */
+    public static PolynomialModulationCandidates polynomialModulationCandidateProvider(PolynomialModulationCandidates.Limits limits) {
+        return new PolynomialModulationCandidates(limits);
     }
 
     /** Uses a distinct caller-supplied ID when combining multiple configured endpoints. */
