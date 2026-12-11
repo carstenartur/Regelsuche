@@ -179,17 +179,18 @@
                 }
                 await store.import(async () => reply);
                 if (store.state().status === 'READY' && store.state().workspace.parentRunId === run.runId) {
-                    await comparison.open(run.runId.slice(7)); offset = 0; loadHistory();
+                    await openComparison(run.runId.slice(7), ''); offset = 0; loadHistory();
                 }
             } catch (error) {
                 if (store.state() === requestedSelection) { status.textContent = 'Duplikat fehlgeschlagen: ' + error.message; button.disabled = false; }
             }
         });
     }
-    function openComparison(digest) {
-        comparisonReturnDigest = digest;
-        comparison.open(digest);
+    function openComparison(digest, returnDigest = digest) {
+        comparisonReturnDigest = returnDigest;
+        const pending = comparison.open(digest);
         $('runComparisonTitle').focus();
+        return pending;
     }
 
     comparison = api.createStore(load, (state) => {
