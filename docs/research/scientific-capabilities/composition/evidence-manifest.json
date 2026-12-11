@@ -1,0 +1,64 @@
+{
+  "provider_source_commit": "d380af6",
+  "files": {
+    "logs/composition-boundaries-historical.log": {
+      "bytes": 41905,
+      "sha256": "92f3620cc39432bb4d851db742b262773e747065a4ee14973e39e0d48ae4a2fe"
+    },
+    "logs/composition-confirmation-1.log": {
+      "bytes": 36412,
+      "sha256": "7c248b28566062823a954b18d859cb45dd65abaddbab583a7220ceaf7728e930"
+    },
+    "logs/composition-confirmation-2.log": {
+      "bytes": 36001,
+      "sha256": "ddc2e96418dcd18cbab328bc1fcddf8428c6dd1375de49be378fbaf0ac6b4ecb"
+    },
+    "logs/composition-development-1.log": {
+      "bytes": 52486,
+      "sha256": "498cdcb24debd793d67e7f5e043f1442774fe5f2588295d484c3bbd864a2645c"
+    },
+    "logs/composition-references-1.log": {
+      "bytes": 42762,
+      "sha256": "f1c0e4763786a9b557f1ddd7d09805195cf0711502a1c99af52fa75122c81f89"
+    },
+    "logs/composition-references-2.log": {
+      "bytes": 43573,
+      "sha256": "be2dde7fffa17c36e831cf357e71b797552245d94a17addbbe26b5b04e109e8b"
+    },
+    "logs/composition-unit-1.log": {
+      "bytes": 20180,
+      "sha256": "a4ce11ffa09636dda90967eecf48f66b7dacc888959d5efbd1ff1f85d1c522a0"
+    },
+    "source/ProjectedResponseCandidates.java": {
+      "bytes": 11670,
+      "sha256": "76604ad0fb4c65fa5de44aa86810cbaadb9868a98c5d35e66893a228d35f975a"
+    },
+    "source/ProjectionDirections.java": {
+      "bytes": 6790,
+      "sha256": "894f46c2deee249c09db6b0d74b9de6937e058fdc4259b592cf940063291c039"
+    }
+  },
+  "archive_sha256": "b9f4a7e74cc82de714da8533eb871837d16b81d94f31e37b5cfe466a851509df",
+  "raw_tsv_sha256": {
+    "balanced-development-v1.tsv": "6873f668b76ab62b5d4ef67f216642337996b30393714493c8f6852a7a983dd6",
+    "balanced-historical.tsv": "14836b0e13f24699dd3c7314f6d54812e7e064378f0c659c192c8c9244315aae",
+    "known-structure-diagnostics.tsv": "4a28d9c23237e516b5e5fd6a4af98780bfdcc6d75c9c0257bc3c59032e32ca04",
+    "projection-boundaries.tsv": "a158121fa4437d0c4c4bf6dec76efeb5471944f1a33b4b2da41ae103486d0cd9",
+    "projection-confirmation-run1.tsv": "55a2625260c4638d839c28d00e33bbe5b2e0b212d3f30e168b873ea719a95bf8",
+    "projection-confirmation-run2.tsv": "a930faaa3c73e9ef59e998d4a2abd6f1feb5d3c727340d1b8e084e4fa443518c",
+    "projection-development-v1.tsv": "c64f767ad6fa1e6bea72b529f1044070710fef83c7183d02a83cca31b27f5110",
+    "projection-strong-references-run2.tsv": "a5ca0e581f991ca7190eb91c5d6b0b73c58a5ecb8809dd4a9536a9625e1d23f7",
+    "projection-strong-references.tsv": "b580193f5b87703f1313b286d3ce84ac8348a45dc881976f282bcc277d3c19a3"
+  },
+  "qualification": {
+    "unit_and_regression_tests": 28,
+    "study_drivers_in_combined_run": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "additional_confirmation_runs": 2,
+    "additional_reference_runs": 2,
+    "known_structure_diagnostic_fits": 2,
+    "research_helper_strict_include": "root integration adds **/scientific/BalancedFormulaResearch.java"
+  }
+}
