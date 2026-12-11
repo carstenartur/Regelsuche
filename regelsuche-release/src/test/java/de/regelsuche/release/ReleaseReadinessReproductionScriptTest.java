@@ -54,6 +54,7 @@ class ReleaseReadinessReproductionScriptTest {
         Result result = run(checkout, script, JAVA, false);
         assertEquals(0, result.exit(), result.output());
         assertEquals(2, result.output().lines().filter(VALID::equals).count(), result.output());
+        assertTrue(result.output().contains("release-readiness-tree-comparison=identical"), result.output());
         assertTrue(result.output().contains("OK: Gradle and Docker release-readiness evidence are byte-identical"));
         if (script.startsWith("run-")) {
             assertTrue(result.calls().contains(":regelsuche-release:installDist"), result.calls());
@@ -121,6 +122,42 @@ class ReleaseReadinessReproductionScriptTest {
         assertFalse(result.calls().contains("docker build"), result.calls());
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"run-release-readiness-verification.sh", "verify-release-readiness-docker-reproduction.sh"})
+    void sameBytesViaExtraSymlinkCannotPassReproduction(String script) throws Exception {
+        Path checkout = checkout(script);
+        Path local = checkout.resolve(LOCAL);
+        Files.copy(local.resolve("profiles.json"), local.resolve("comparison-extra.json"));
+        Files.createSymbolicLink(checkout.resolve("container-fixture/comparison-extra.json"), Path.of("profiles.json"));
+        Result result = run(checkout, script, JAVA, false);
+        rejectedByComparison(result, "members regular files or directories");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"run-release-readiness-verification.sh", "verify-release-readiness-docker-reproduction.sh"})
+    void equalLengthButDifferentExtraBytesCannotPassReproduction(String script) throws Exception {
+        Path checkout = checkout(script);
+        Files.writeString(checkout.resolve(LOCAL).resolve("comparison-extra.txt"), "a");
+        Files.writeString(checkout.resolve("container-fixture/comparison-extra.txt"), "b");
+        rejectedByComparison(run(checkout, script, JAVA, false), "Evidence tree bytes differ");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"run-release-readiness-verification.sh", "verify-release-readiness-docker-reproduction.sh"})
+    void extraEmptyDirectoryCannotPassReproduction(String script) throws Exception {
+        Path checkout = checkout(script);
+        Files.createDirectory(checkout.resolve("container-fixture/extra-empty"));
+        rejectedByComparison(run(checkout, script, JAVA, false), "Unexpected evidence tree entry");
+    }
+
+    private static void rejectedByComparison(Result result, String reason) {
+        assertNotEquals(0, result.exit(), result.output());
+        assertEquals(2, result.output().lines().filter(VALID::equals).count(), result.output());
+        assertTrue(result.output().contains(reason), result.output());
+        assertFalse(result.output().contains("release-readiness-tree-comparison=identical"), result.output());
+        assertFalse(result.output().contains("OK: Gradle and Docker"), result.output());
+    }
+
     private Path checkout(String script) throws Exception {
         Path checkout = Files.createDirectory(temporary.resolve("checkout with spaces"));
         Files.createDirectories(checkout.resolve("scripts"));
@@ -146,6 +183,11 @@ class ReleaseReadinessReproductionScriptTest {
             #!/usr/bin/env bash
             echo 'Legacy Python provisioning is forbidden in this script control.' >&2
             exit 95
+            """);
+        executable(checkout.resolve("host-seams/diff"), """
+            #!/usr/bin/env bash
+            echo 'Host diff is forbidden in this script control.' >&2
+            exit 97
             """);
         executable(checkout.resolve("host-seams/docker"), """
             #!/usr/bin/env bash
