@@ -73,13 +73,66 @@ Reports from that optional Maven replay go to
 fail closed. The JUnit controls cover all 29 real captured benchmark scores
 and uncertainty measurements against the corresponding historical Python
 Markdown SHA-256, plus boundary, inventory, drift and policy-substitution
-controls. The preceding Python synthetic characterizations remain available
-during migration, and the producer still runs through Gradle.
+controls. The ordinary Maven `verify` lifecycle also runs
+`JmhRetainedCiReplayIT`: it compares the complete reports of the retained
+six-warmup `PASSED` and two-warmup `INCONCLUSIVE` CI captures under their
+original policies. Those immutable measurements remain separate from the
+synthetic CLI characterization below.
 
-**This is a decision-path migration, not a completed Maven-only lifecycle.**
-A complete raw-result parity replay, isolated Maven/Failsafe execution,
-remaining authority-bearing host-script removal and fresh clean-checkout plus
-pinned-container qualification remain outstanding under #749.
+### Required CLI characterization
+
+The required `testJmhRegressionVerifier` dependency is now a compatibility
+alias to `:regelsuche-quality:testJmhRegressionVerifier`. That native JUnit
+task and Maven run the same `JmhRegressionV3CliParityTest`; the alias no
+longer prepares a host interpreter or executes a Python script. The live
+`verifyJmhRegression` task still requires this characterization before it
+decides a fresh result.
+
+The test starts the production `JmhRegressionV3Main` as a separate Java 25
+process for each of the 17 original synthetic cases. Its child `PATH` is an
+empty directory. This controls command lookup; the process retains ordinary
+filesystem and network access. The fixture retains the exact input bytes and outputs from
+fresh executions of the unchanged historical Python command: four `PASSED`
+cases, one nonpassing `INCONCLUSIVE` case, five `FAILED` reports and seven
+invalid-policy rejections before report creation. Every exit code is checked;
+all ten emitted JSON reports are compared field for field, and their Markdown
+is compared exactly. Only equivalent JSON numeric spellings such as `0` and
+`0.0` are normalized; no numerical tolerance, omitted field or status
+substitution is allowed. Invalid policies must leave both reports absent.
+All three input files must remain unchanged in every case.
+
+The [frozen fixture](../regelsuche-quality/src/test/resources/jmh-regression-v3-cli-parity.json)
+records the capture revision and exact Git blob identities of both historical
+scripts. The test checks those identities without invoking Git. These are
+synthetic characterization inputs, not new benchmark measurements. Their
+original two-warmup/JDK 21 metadata is retained; the verifier process runs on
+the build's Java 25 toolchain. The historical scripts remain available for
+comparison and are not rewritten by this migration.
+
+Run the focused CLI and required-wiring checks with:
+
+```bash
+mvn --batch-mode --no-transfer-progress -P!product-reactor \
+  -pl regelsuche-quality -am \
+  -Dtest=JmhRegressionV3CliParityTest \
+  -Dsurefire.failIfNoSpecifiedTests=false test
+```
+
+The focused suite has 18 tests: 17 actual CLI invocations and one wiring
+guard. The latter rejects restoring the retired Python task. The new test
+source is also compiled with `-Xlint:all -Werror` by the ordinary Maven test
+lifecycle. Full affected-module verification, including the two retained CI
+replays, is `mvn -P!product-reactor -pl regelsuche-quality -am verify`.
+
+### Remaining migration
+
+This tranche removes the mandatory synthetic regression host command.
+The JMH producer and other host-side controls, including the separately
+migrated warmup-policy and precision-study paths, still have their own
+qualification requirements. Removing all remaining host authorities and
+qualifying the complete Maven-only lifecycle from fresh source and pinned
+containers remain outstanding under #749. No benchmark ceiling, execution
+policy, historical measurement or three-way decision rule changes here.
 
 The [finite JMH precision study](jmh-precision-study.md) preregisters a separate,
 bounded comparison of execution protocols for issue #981. It leaves this v3

@@ -1,0 +1,98 @@
+{
+  "original_frozen_commit": "264ede47b4da994cfba9ba53722ff5fa3cf061a7",
+  "rerun_source_commit": "06d2e85387b64d3931f26bfa404f732ba954d0fa",
+  "runner_strict_compile_passed": true,
+  "maven_reused": true,
+  "qualified_production_test_count": 58,
+  "historical_hashes": {
+    "candidates.tsv": {
+      "expected": "755e22c3c0f0571124ea01b217933ce47993b8592bd5910305cde737fb133ac0",
+      "historical_encoding": "LF",
+      "both_match": true,
+      "first_raw_sha256": "755e22c3c0f0571124ea01b217933ce47993b8592bd5910305cde737fb133ac0",
+      "first_historical_encoding_sha256": "755e22c3c0f0571124ea01b217933ce47993b8592bd5910305cde737fb133ac0",
+      "replay_raw_sha256": "755e22c3c0f0571124ea01b217933ce47993b8592bd5910305cde737fb133ac0",
+      "replay_historical_encoding_sha256": "755e22c3c0f0571124ea01b217933ce47993b8592bd5910305cde737fb133ac0"
+    },
+    "external.tsv": {
+      "expected": "6610c110711cc6d465aa44f540b8bd3d3741111b5bf3c1e7b8614dac5a0a1904",
+      "historical_encoding": "LF",
+      "both_match": true,
+      "first_raw_sha256": "6610c110711cc6d465aa44f540b8bd3d3741111b5bf3c1e7b8614dac5a0a1904",
+      "first_historical_encoding_sha256": "6610c110711cc6d465aa44f540b8bd3d3741111b5bf3c1e7b8614dac5a0a1904",
+      "replay_raw_sha256": "6610c110711cc6d465aa44f540b8bd3d3741111b5bf3c1e7b8614dac5a0a1904",
+      "replay_historical_encoding_sha256": "6610c110711cc6d465aa44f540b8bd3d3741111b5bf3c1e7b8614dac5a0a1904"
+    },
+    "choices.tsv": {
+      "expected": "5a775f5bfe1a90b8837e6aad6621c89dbd405ef5a96cd8052f7cef7c34353c0f",
+      "historical_encoding": "CRLF",
+      "both_match": true,
+      "first_raw_sha256": "6cdb399ab1d5b9cef00e5d63b170b23f6b0ea62e680553acb702e00ac61ab570",
+      "first_historical_encoding_sha256": "5a775f5bfe1a90b8837e6aad6621c89dbd405ef5a96cd8052f7cef7c34353c0f",
+      "replay_raw_sha256": "6cdb399ab1d5b9cef00e5d63b170b23f6b0ea62e680553acb702e00ac61ab570",
+      "replay_historical_encoding_sha256": "5a775f5bfe1a90b8837e6aad6621c89dbd405ef5a96cd8052f7cef7c34353c0f"
+    },
+    "selection.tsv": {
+      "expected": "6606f64c71aab08782427cb74c1cb4641054bb4c764c0f2e4b33c0111ba87e37",
+      "historical_encoding": "CRLF",
+      "both_match": true,
+      "first_raw_sha256": "747bb16841f0a0cddc3cdba4adc4fe94287f5bc22b0c2d52a2540d35faf43f72",
+      "first_historical_encoding_sha256": "6606f64c71aab08782427cb74c1cb4641054bb4c764c0f2e4b33c0111ba87e37",
+      "replay_raw_sha256": "747bb16841f0a0cddc3cdba4adc4fe94287f5bc22b0c2d52a2540d35faf43f72",
+      "replay_historical_encoding_sha256": "6606f64c71aab08782427cb74c1cb4641054bb4c764c0f2e4b33c0111ba87e37"
+    },
+    "pairs.tsv": {
+      "expected": "381a08b6c5efdbbcaa81166ad8c71ae139113b96fe14bf37af4324e04d6b39b4",
+      "historical_encoding": "CRLF",
+      "both_match": true,
+      "first_raw_sha256": "96a4fa48fd211b0cb342007562fbe910b9f339451c779f9d3f1b07643f372f67",
+      "first_historical_encoding_sha256": "381a08b6c5efdbbcaa81166ad8c71ae139113b96fe14bf37af4324e04d6b39b4",
+      "replay_raw_sha256": "96a4fa48fd211b0cb342007562fbe910b9f339451c779f9d3f1b07643f372f67",
+      "replay_historical_encoding_sha256": "381a08b6c5efdbbcaa81166ad8c71ae139113b96fe14bf37af4324e04d6b39b4"
+    }
+  },
+  "replay_fields": {
+    "runs.tsv": {
+      "rows": 126,
+      "all_deterministic_fields_equal": true,
+      "excluded_columns": [
+        "milliseconds"
+      ]
+    },
+    "candidates.tsv": {
+      "rows": 14080,
+      "all_deterministic_fields_equal": true,
+      "excluded_columns": []
+    },
+    "external.tsv": {
+      "rows": 14080,
+      "all_deterministic_fields_equal": true,
+      "excluded_columns": []
+    },
+    "stages.tsv": {
+      "rows": 180,
+      "all_deterministic_fields_equal": true,
+      "excluded_columns": [
+        "callback_nanoseconds"
+      ]
+    },
+    "choices.tsv": {
+      "rows": 630,
+      "all_deterministic_fields_equal": true,
+      "excluded_columns": []
+    },
+    "selection.tsv": {
+      "rows": 630,
+      "all_deterministic_fields_equal": true,
+      "excluded_columns": []
+    },
+    "pairs.tsv": {
+      "rows": 54,
+      "all_deterministic_fields_equal": true,
+      "excluded_columns": []
+    }
+  },
+  "summary_equal_except_selector_milliseconds": true,
+  "historical_summary_equal_except_selector_milliseconds": true,
+  "all_checks_passed": true
+}

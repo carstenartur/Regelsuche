@@ -1,0 +1,263 @@
+{
+  "schema": "regelsuche.retained-run-keyboard-qualification/v1",
+  "base_main": "53abf8ce296edc2b606fa3e92ffa31554d47730b",
+  "scope": "Successful one-parameter duplication opening its parent comparison; related manual-comparison, exact-long-seed and stale-response paths",
+  "java": "25.0.5",
+  "maven": "3.9.16",
+  "source_bindings": {
+    "app/src/main/resources/web/run-workspace.js": {
+      "git_blob": "acfd07f64ebc74a3940f2770242ad919195cd063",
+      "sha256": "5a7336010f1a8b00dd71d670762eda3a95703b573ebb771c83520c92196b14c7"
+    },
+    "app/src/e2eTest/java/de/regelsuche/e2e/RetainedRunWorkbenchBrowserTest.java": {
+      "git_blob": "3949ccf5c8f7c8e0ddba3dc266698f7edcf1e7e7",
+      "sha256": "90ea904af48b1c7c0d4195b41bbdc11ff7f30e836f82cbea0b6665ed41327ea1"
+    },
+    "docs/retained-run-workbench.md": {
+      "git_blob": "64e3f44ce5ffe1c854d7c2e250df106d5466b2e0",
+      "sha256": "8b0dc7a21fde76306d94fdbe7a5a5803bc74a47e9fa1d4fcbc265589007826f4"
+    }
+  },
+  "original_controller_blob": "bd87b49a9e911c76d364fa6c65a25b319d364b9c",
+  "browser": {
+    "version": "159.0.8154.6",
+    "playwright": "1.65.2",
+    "revision": 1255,
+    "archiveUrl": "https://storage.googleapis.com/chrome-for-testing-public/159.0.8154.6/linux64/chrome-headless-shell-linux64.zip",
+    "archiveBytes": 131851262,
+    "archiveSha256": "77a6442fd3c8acd3bef9e1067fc26f5ef464277d22f0e8cb58dc3e4077a3e458",
+    "archiveMd5Base64": "BJJDSoRgfLrepeAnvl4bTA==",
+    "versionOutput": "Google Chrome for Testing 159.0.8154.6",
+    "note": "Exact Playwright-requested Chrome-for-Testing version from its permitted official Google origin; CDN unavailable on this host."
+  },
+  "product_staging": {
+    "command": "mvn -Pfull -pl regelsuche-browser-tests -am -DskipTests package",
+    "result": "22-module compilation and real application staging succeeded; this is not a claim that the full test suite ran",
+    "log_sha256": "61a3a1a6511dbf094cf52f466c64aa9dbe60e1b638aab1a687c80c4ce0289cf5"
+  },
+  "patched_resource_staging": {
+    "command": "mvn -pl app resources:resources",
+    "log_sha256": "1c6dc8c8e2fd54ff652231c52257e2e1f673a568b91c149bed889d12ced4e532"
+  },
+  "strict_test_compile": {
+    "release": 25,
+    "flags": [
+      "-Xlint:all",
+      "-Werror"
+    ],
+    "source": "app/src/e2eTest/java/de/regelsuche/e2e/RetainedRunWorkbenchBrowserTest.java",
+    "diagnostics": 0,
+    "exit": 0,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "runtime": "Real Maven-built WebWorkbenchServer and Java immutable repository. Playwright 1.65.2 launches its exact headless Chromium version. Only the subsequent parent comparison GET is delayed or changed to HTTP 404 at the browser boundary; duplication POST and canonical parent fetch execute against the real HTTP repository. App target/classes precedes the staged JAR on the child classpath.",
+  "stages": {
+    "negative-original-controller": {
+      "executed": 3,
+      "failures": 3,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "keyboardDuplicationKeepsComparisonAndNewManifestReachable(String)[3]",
+          "class": "de.regelsuche.e2e.RetainedRunWorkbenchBrowserTest",
+          "failure": "expected: <runComparisonTitle> but was: <>",
+          "error": null,
+          "skipped": false
+        },
+        {
+          "name": "keyboardDuplicationKeepsComparisonAndNewManifestReachable(String)[2]",
+          "class": "de.regelsuche.e2e.RetainedRunWorkbenchBrowserTest",
+          "failure": "expected: <runComparisonTitle> but was: <>",
+          "error": null,
+          "skipped": false
+        },
+        {
+          "name": "keyboardDuplicationKeepsComparisonAndNewManifestReachable(String)[1]",
+          "class": "de.regelsuche.e2e.RetainedRunWorkbenchBrowserTest",
+          "failure": "expected: <runComparisonTitle> but was: <>",
+          "error": null,
+          "skipped": false
+        }
+      ],
+      "junit_xml_sha256": {
+        "TEST-junit-jupiter.xml": "920dcb13e982df8e1782829fb1a78b9da96f6244c41b55ca193e4761e9e528ae"
+      },
+      "command": [
+        "/workspace/scratch/743c18c2db2f/math-reach.4xbJwv/jdk25/bin/java",
+        "-Xmx512m",
+        "-Dregelsuche.repositoryRoot=/workspace/scratch/6ae3b35d1a88/work-r669-cockpit",
+        "-Dregelsuche.recordDocs=false",
+        "-cp",
+        "/workspace/scratch/6ae3b35d1a88/work-r669-cockpit/regelsuche-browser-tests/target/test-classes:/workspace/scratch/6ae3b35d1a88/work-r669-cockpit/app/target/classes:/workspace/scratch/6ae3b35d1a88/work-r669-cockpit/regelsuche-browser-tests/target/browser-lib/*",
+        "org.junit.platform.console.ConsoleLauncher",
+        "execute",
+        "--fail-if-no-tests",
+        "--details=tree",
+        "--disable-ansi-colors",
+        "--reports-dir=/workspace/scratch/6ae3b35d1a88/qualification-r669/negative-original-controller/junit",
+        "--select-method=de.regelsuche.e2e.RetainedRunWorkbenchBrowserTest#keyboardDuplicationKeepsComparisonAndNewManifestReachable(java.lang.String)"
+      ],
+      "retained_original_log": {
+        "file": "negative-original-controller.log.gz",
+        "encoding": "gzip, lossless original bytes",
+        "sha256": "2e566e377bacaf63ad5d2fc0b2bcc5c4e2a92412f66a0f49791c16b9987f40cc",
+        "compressed_sha256": "c98c2ee9b83e71a26c77fe4e2d4d4335ee2446566342e11a2ee8b765538930ab"
+      }
+    },
+    "positive-patched-controller": {
+      "executed": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "keyboardDuplicationKeepsComparisonAndNewManifestReachable(String)[3]",
+          "class": "de.regelsuche.e2e.RetainedRunWorkbenchBrowserTest",
+          "failure": null,
+          "error": null,
+          "skipped": false
+        },
+        {
+          "name": "keyboardDuplicationKeepsComparisonAndNewManifestReachable(String)[2]",
+          "class": "de.regelsuche.e2e.RetainedRunWorkbenchBrowserTest",
+          "failure": null,
+          "error": null,
+          "skipped": false
+        },
+        {
+          "name": "keyboardDuplicationKeepsComparisonAndNewManifestReachable(String)[1]",
+          "class": "de.regelsuche.e2e.RetainedRunWorkbenchBrowserTest",
+          "failure": null,
+          "error": null,
+          "skipped": false
+        }
+      ],
+      "junit_xml_sha256": {
+        "TEST-junit-jupiter.xml": "40caf71c0f7ecfc4c0155f9753509187d9670fdd8d0caf0f6e7757641bded1de"
+      },
+      "command": [
+        "/workspace/scratch/743c18c2db2f/math-reach.4xbJwv/jdk25/bin/java",
+        "-Xmx512m",
+        "-Dregelsuche.repositoryRoot=/workspace/scratch/6ae3b35d1a88/work-r669-cockpit",
+        "-Dregelsuche.recordDocs=false",
+        "-cp",
+        "/workspace/scratch/6ae3b35d1a88/work-r669-cockpit/regelsuche-browser-tests/target/test-classes:/workspace/scratch/6ae3b35d1a88/work-r669-cockpit/app/target/classes:/workspace/scratch/6ae3b35d1a88/work-r669-cockpit/regelsuche-browser-tests/target/browser-lib/*",
+        "org.junit.platform.console.ConsoleLauncher",
+        "execute",
+        "--fail-if-no-tests",
+        "--details=tree",
+        "--disable-ansi-colors",
+        "--reports-dir=/workspace/scratch/6ae3b35d1a88/qualification-r669/positive-patched-controller/junit",
+        "--select-method=de.regelsuche.e2e.RetainedRunWorkbenchBrowserTest#keyboardDuplicationKeepsComparisonAndNewManifestReachable(java.lang.String)"
+      ],
+      "retained_original_log": {
+        "file": "positive-patched-controller.log.gz",
+        "encoding": "gzip, lossless original bytes",
+        "sha256": "e5df53611ed01cb27dee6c8b0cb938eed9d9713638d19b9af0e1aaa65e3cf1f2",
+        "compressed_sha256": "9e75bb810bb23d3ecb655c849919538e76aadf7de7b2735f3837dbf8d9846817"
+      }
+    },
+    "focused-product-regressions": {
+      "executed": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "keyboardComparisonClosesAndReturnsFocusEvenOnHttpFailure(boolean)[2]",
+          "class": "de.regelsuche.e2e.RetainedRunWorkbenchBrowserTest",
+          "failure": null,
+          "error": null,
+          "skipped": false
+        },
+        {
+          "name": "aLateDuplicationResponseCannotReplaceNewerArtifactSelection()",
+          "class": "de.regelsuche.e2e.CandidateDossierBrowserTest",
+          "failure": null,
+          "error": null,
+          "skipped": false
+        },
+        {
+          "name": "comparesExactLongSeedsAndRemainsUsableOnNarrowViewports()",
+          "class": "de.regelsuche.e2e.RetainedRunWorkbenchBrowserTest",
+          "failure": null,
+          "error": null,
+          "skipped": false
+        },
+        {
+          "name": "keyboardComparisonClosesAndReturnsFocusEvenOnHttpFailure(boolean)[1]",
+          "class": "de.regelsuche.e2e.RetainedRunWorkbenchBrowserTest",
+          "failure": null,
+          "error": null,
+          "skipped": false
+        },
+        {
+          "name": "keyboardDuplicationKeepsComparisonAndNewManifestReachable(String)[3]",
+          "class": "de.regelsuche.e2e.RetainedRunWorkbenchBrowserTest",
+          "failure": null,
+          "error": null,
+          "skipped": false
+        },
+        {
+          "name": "keyboardDuplicationKeepsComparisonAndNewManifestReachable(String)[2]",
+          "class": "de.regelsuche.e2e.RetainedRunWorkbenchBrowserTest",
+          "failure": null,
+          "error": null,
+          "skipped": false
+        },
+        {
+          "name": "keyboardDuplicationKeepsComparisonAndNewManifestReachable(String)[1]",
+          "class": "de.regelsuche.e2e.RetainedRunWorkbenchBrowserTest",
+          "failure": null,
+          "error": null,
+          "skipped": false
+        },
+        {
+          "name": "duplicatesAVisibleSeedChangeAndComparesWithImmutableParent()",
+          "class": "de.regelsuche.e2e.CandidateDossierBrowserTest",
+          "failure": null,
+          "error": null,
+          "skipped": false
+        }
+      ],
+      "junit_xml_sha256": {
+        "TEST-junit-jupiter.xml": "e9b1eea433144e8500a4a8e3e9fdca393ab4f8ed9307fe0a03284be6fb0c0dec"
+      },
+      "command": [
+        "/workspace/scratch/743c18c2db2f/math-reach.4xbJwv/jdk25/bin/java",
+        "-Xmx512m",
+        "-Dregelsuche.repositoryRoot=/workspace/scratch/6ae3b35d1a88/work-r669-cockpit",
+        "-Dregelsuche.recordDocs=false",
+        "-cp",
+        "/workspace/scratch/6ae3b35d1a88/work-r669-cockpit/regelsuche-browser-tests/target/test-classes:/workspace/scratch/6ae3b35d1a88/work-r669-cockpit/app/target/classes:/workspace/scratch/6ae3b35d1a88/work-r669-cockpit/regelsuche-browser-tests/target/browser-lib/*",
+        "org.junit.platform.console.ConsoleLauncher",
+        "execute",
+        "--fail-if-no-tests",
+        "--details=tree",
+        "--disable-ansi-colors",
+        "--reports-dir=/workspace/scratch/6ae3b35d1a88/qualification-r669/focused-product-regressions/junit",
+        "--select-method=de.regelsuche.e2e.RetainedRunWorkbenchBrowserTest#keyboardDuplicationKeepsComparisonAndNewManifestReachable(java.lang.String)",
+        "--select-method=de.regelsuche.e2e.RetainedRunWorkbenchBrowserTest#keyboardComparisonClosesAndReturnsFocusEvenOnHttpFailure(boolean)",
+        "--select-method=de.regelsuche.e2e.RetainedRunWorkbenchBrowserTest#comparesExactLongSeedsAndRemainsUsableOnNarrowViewports",
+        "--select-method=de.regelsuche.e2e.CandidateDossierBrowserTest#duplicatesAVisibleSeedChangeAndComparesWithImmutableParent",
+        "--select-method=de.regelsuche.e2e.CandidateDossierBrowserTest#aLateDuplicationResponseCannotReplaceNewerArtifactSelection"
+      ],
+      "retained_original_log": {
+        "file": "focused-product-regressions.log.gz",
+        "encoding": "gzip, lossless original bytes",
+        "sha256": "f3fd20d2dd4e4d707a05c88127a0b85916f913dbadde1db5ca9198b82d680a14",
+        "compressed_sha256": "ca7aa3d685862123156c632c8f534c415132255a28236458ff43e4a8a92f42fd"
+      }
+    }
+  },
+  "visual_review": {
+    "artifacts": [
+      "build/reports/retained-run-ui/comparison-desktop.png",
+      "build/reports/retained-run-ui/comparison-narrow.png"
+    ],
+    "scope": "Existing desktop/narrow comparison captures inspected. The keyboard assertions, not static images, establish focus behavior. No horizontal overflow at 390 pixels in the new cases."
+  },
+  "full_hosted_product_ci_required": true,
+  "epic_669_complete": false
+}

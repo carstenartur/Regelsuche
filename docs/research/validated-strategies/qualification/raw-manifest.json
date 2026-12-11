@@ -1,0 +1,155 @@
+{
+  "archive": {
+    "base64_bytes": 453822,
+    "base64_sha256": "b684ae0acc9ba65aa0cd22304c93abebd1fd67a560385f5fd8ab8f8fc7abb0c1",
+    "compressed_bytes": 335944,
+    "compressed_sha256": "10ddb008a2cc4a4a23d747128ab0ebbc1cc12b9ccc2c3ce532c331a3c979a69c",
+    "file": "raw-runs.tar.xz.b64",
+    "tar_bytes": 1720320,
+    "tar_sha256": "442daa41dc1afc58ede43f5bbfb34dfcf0a2aef3716d1a396755a2f23c4c80a7"
+  },
+  "files": [
+    {
+      "bytes": 2401,
+      "path": "INDEX.json",
+      "sha256": "9305e3a42bbeb0fc128b0d09498d4b495202da5c559648e4aff9bb52ad4a5ea3"
+    },
+    {
+      "bytes": 3403,
+      "path": "NativeComplexityMain.java",
+      "sha256": "22b2f27277c875132e0a3d7c5cc1422447889b02eb5b074c58050b0341e23f58"
+    },
+    {
+      "bytes": 5887,
+      "path": "README.md",
+      "sha256": "7ea4f91134faaa4966db5ee249c0c7c068e1376557892e0f01e83d71388e99c5"
+    },
+    {
+      "bytes": 110,
+      "path": "compile-native.log",
+      "sha256": "66bcca1c459c184393ca1ea31a078957c7f00ee39c306aba62c0f924af7bc171"
+    },
+    {
+      "bytes": 0,
+      "path": "compile-reporter.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 7249,
+      "path": "extractor-dependency-verification.json",
+      "sha256": "8b285a8027b7d6f064e7ccf2a378bc4dd6c3ad0f5ff22c41a48fdc8ec9d6c058"
+    },
+    {
+      "bytes": 15810,
+      "path": "extractor-source-verification.json",
+      "sha256": "12a129e6406112cef0bc8fb8a200e029bfb9e21d0a4b2540b5c267af3983a152"
+    },
+    {
+      "bytes": 1794,
+      "path": "fetch-extractor-dependencies.py",
+      "sha256": "13464314c2f592b53a106e32321658cb096f92e19e563a0f923ea2b68368e327"
+    },
+    {
+      "bytes": 57,
+      "path": "hotspot-check.log",
+      "sha256": "513066c419be2cf1bc353747af7650506325919fee08c43a2f11a38d4223dd62"
+    },
+    {
+      "bytes": 23883,
+      "path": "hotspot-report/complexity-hotspot-report.json",
+      "sha256": "781fe835d6b3fa3f58ff1377440b24c1abbebb4168f8ff9d39e00b6665ad3648"
+    },
+    {
+      "bytes": 4649,
+      "path": "hotspot-report/complexity-hotspot-report.md",
+      "sha256": "ed3d05ed45756e9e4e5513b99b294e91a80f247e4c2028c7db6ca7cc0f1347a1"
+    },
+    {
+      "bytes": 6457,
+      "path": "maven-artifacts/regelsuche-discovery-sdk-0.5.5-SNAPSHOT-entries.txt",
+      "sha256": "5fdce8a36be3d03c9bfb2c524c28f8ee01602a81b54b6d72894c37860a0a9eb3"
+    },
+    {
+      "bytes": 154312,
+      "path": "maven-artifacts/regelsuche-math-algorithms-0.5.5-SNAPSHOT-entries.txt",
+      "sha256": "b9a3e70ef0db69c244760f8cefe78efa4ca3b69a20b7c0a0c1ed3055eae80e0d"
+    },
+    {
+      "bytes": 4882,
+      "path": "maven-package-offline.log",
+      "sha256": "98bb6914079b140abbcb781ab040ad00d07cdfe6b23a5d8705af94bbb597af6d"
+    },
+    {
+      "bytes": 44460,
+      "path": "maven-package.log",
+      "sha256": "0e86459175690cb0c7b398df53f01ac15dfeb5eac95fdf622895bdf7c2b00985"
+    },
+    {
+      "bytes": 10775,
+      "path": "maven-production-artifacts.json",
+      "sha256": "c9a763634e4b1b8ffaa1c1356ed2f019104ac661ea2591237d17de747d165afd"
+    },
+    {
+      "bytes": 12959,
+      "path": "native-commands.json",
+      "sha256": "d318594788765ddfd70a9e27e9fc0465a73b829074abb28c5fcc07e8ff19f0aa"
+    },
+    {
+      "bytes": 1335974,
+      "path": "native-java-source-manifest.json",
+      "sha256": "9118ad48e19509a8b4ac4294700287549c3f62318ab6249f41312373aff1b8a1"
+    },
+    {
+      "bytes": 8424,
+      "path": "native-metrics/native-code-complexity.json",
+      "sha256": "4cd0e7e7ef5632a507001e35721ecaf66829d0363e746f12f64a553a5297b012"
+    },
+    {
+      "bytes": 271,
+      "path": "native-metrics/native-inventory.json",
+      "sha256": "b1a7077d7fda27c03c2e83b92a92ce3a0d57ed2ccad0d2cd477b2f3b361a7fc1"
+    },
+    {
+      "bytes": 92,
+      "path": "native-run.log",
+      "sha256": "68d782fb3b45a2acea3ba03d3ea22269b5c8e37d6a0fbc2c4012589189a11340"
+    },
+    {
+      "bytes": 18088,
+      "path": "production-artifacts.json",
+      "sha256": "501b354ade2c163619f2631ac933264c9063aa733deaf39d9b080d07a576c032"
+    },
+    {
+      "bytes": 3668,
+      "path": "qualification-receipt.json",
+      "sha256": "95179bdd844b8449610e2d8ec898a2a477487f5c09a10222b367685df48d0415"
+    },
+    {
+      "bytes": 1669,
+      "path": "repository-policy-verification.json",
+      "sha256": "d39a6661315711c02d870615bd9aae23057e4660c9d24e6849a755eaa63dffdc"
+    },
+    {
+      "bytes": 3589,
+      "path": "run-native-hotspot-check.py",
+      "sha256": "b4dddc8d77eb97fb708588890f50b2a6b97b62d025f671961d2fedf6ff7966b8"
+    },
+    {
+      "bytes": 7752,
+      "path": "source-coverage.json",
+      "sha256": "e140eec9a0bf5d1f6d9fe7c94f33d47cb8c12339af5ade3529b4069248d24be3"
+    },
+    {
+      "bytes": 3864,
+      "path": "verify-maven-artifacts.py",
+      "sha256": "6bdd5d73f143d23481f3ae8332dd62b122148c30c5fbce6e4317f17a0d3fff94"
+    },
+    {
+      "bytes": 4520,
+      "path": "verify-production-artifacts.py",
+      "sha256": "2a13f7e631c420aaefef6ee4b3a35cc564e7a11375035db65997ff94c519b716"
+    }
+  ],
+  "format": "regelsuche-raw-evidence-v1",
+  "source_commit": "06d2e85387b64d3931f26bfa404f732ba954d0fa"
+}

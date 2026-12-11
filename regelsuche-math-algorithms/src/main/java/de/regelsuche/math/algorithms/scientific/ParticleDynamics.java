@@ -180,12 +180,12 @@ public final class ParticleDynamics {
         return selected < 0 ? OptionalInt.empty() : OptionalInt.of(selected);
     }
 
-    private record Spec(double power, double softening, int massPower, boolean individual,
+    record Spec(double power, double softening, int massPower, boolean individual,
                         boolean linear, boolean drift, boolean fixed) {
         int terms(int n, int d) { return (individual ? n : 1) + (linear ? 1 : 0) + (drift ? d : 0); }
     }
     private record Block(double[][] design, double[] target, int[] particles, double scale) {}
-    private record Fitted(Law law, double[] coefficients, int complexity) {}
+    record Fitted(Law law, double[] coefficients, int complexity) {}
     private record Candidate(Fitted fitted, double score) {}
 
     /** Fits at least two independent trajectories; empty means no identifiable finite candidate. */
@@ -207,6 +207,12 @@ public final class ParticleDynamics {
                         .thenComparingDouble(Candidate::score)).orElseThrow();
         return Optional.of(new Fit(selected.fitted.law, selected.score, selected.fitted.complexity,
                 specifications.size()));
+    }
+
+    /** Explicit covariance-aware search; selection trajectories never enter parameter fitting or source proposals. */
+    public static NoiseAwareParticleDynamics.Result fit(List<Trajectory> fitting, List<Trajectory> selection,
+                                                        NoiseAwareParticleDynamics.Options options) {
+        return NoiseAwareParticleDynamics.fit(fitting, selection, options);
     }
 
     private static void validateTrajectories(List<Trajectory> trajectories, Options options) {
@@ -327,7 +333,7 @@ public final class ParticleDynamics {
         return new Block(design, target, particles, Math.max(scale, 1e-100));
     }
 
-    private static double[] features(double[][] x, double[] masses, int i, int axis, Spec spec) {
+    static double[] features(double[][] x, double[] masses, int i, int axis, Spec spec) {
         int n = x.length, d = x[0].length;
         double[] result = new double[spec.terms(n, d)];
         for (int j = 0; j < n; j++) {
@@ -340,6 +346,29 @@ public final class ParticleDynamics {
         if (spec.linear) result[c++] = x[i][axis];
         if (spec.drift) result[c + axis] = 1;
         return result;
+    }
+
+    /** Analytic force-feature sensitivities to every position coordinate; columns match features(). */
+    static double[][] featureJacobian(double[][] x, double[] masses, int i, int axis, Spec spec) {
+        int n = x.length, d = x[0].length;
+        double[][] derivative = new double[n * d][spec.terms(n, d)];
+        for (int j = 0; j < n; j++) if (i != j) {
+            double squared = spec.softening * spec.softening;
+            for (int b = 0; b < d; b++) squared += (x[j][b] - x[i][b]) * (x[j][b] - x[i][b]);
+            double radial = kernel(x[i], x[j], spec.power, spec.softening);
+            int column = spec.individual ? j : 0;
+            for (int b = 0; b < d; b++) {
+                double value = b == axis ? radial : 0;
+                if (spec.power != 1 && squared != 0)
+                    value += (spec.power - 1) * (x[j][axis] - x[i][axis]) * (x[j][b] - x[i][b])
+                            * Math.pow(squared, .5 * (spec.power - 3));
+                value /= spec.massPower == 0 ? 1 : masses[i];
+                derivative[j * d + b][column] += value;
+                derivative[i * d + b][column] -= value;
+            }
+        }
+        if (spec.linear) derivative[i * d + axis][spec.individual ? n : 1] = 1;
+        return derivative;
     }
 
     private static Fitted fitRows(List<Trajectory> trajectories, List<Block> blocks, Spec spec, int excluded) {
@@ -358,7 +387,7 @@ public final class ParticleDynamics {
         return fittedLaw(spec, fixed, coefficients, d);
     }
 
-    private static boolean[] fixedParticles(List<Trajectory> trajectories, Spec spec, int excluded) {
+    static boolean[] fixedParticles(List<Trajectory> trajectories, Spec spec, int excluded) {
         int n = trajectories.get(0).masses.length;
         boolean[] fixed = new boolean[n];
         if (!spec.fixed) return fixed;
@@ -396,7 +425,7 @@ public final class ParticleDynamics {
         return row;
     }
 
-    private static Fitted fittedLaw(Spec spec, boolean[] fixed, double[] coefficients, int d) {
+    static Fitted fittedLaw(Spec spec, boolean[] fixed, double[] coefficients, int d) {
         int n = fixed.length;
         double[] sources = new double[n], drift = new double[d];
         for (int i = 0; i < n; i++) sources[i] = coefficients[spec.individual ? i : 0];

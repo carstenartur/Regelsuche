@@ -8,6 +8,7 @@ import com.microsoft.playwright.BrowserType;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
+import com.microsoft.playwright.Route;
 import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.FilePayload;
 import de.regelsuche.discovery.representation.*;
@@ -27,6 +28,7 @@ import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -550,6 +552,74 @@ class RetainedRunWorkbenchBrowserTest {
         assertTrue(page.locator("#retainedRunComparison").isHidden());
         assertTrue((Boolean) trigger.evaluate("button => button === document.activeElement"));
         assertEquals(first.runId(), page.locator("#retainedRunId").textContent());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"success", "failed", "closed"})
+    void keyboardDuplicationKeepsComparisonAndNewManifestReachable(String outcome) throws Exception {
+        retain(first);
+        page.setViewportSize(390, 844);
+        page.navigate(url("/static/index.html#run=" + digest(first)));
+        ready(first);
+        var pending = holdParentComparison();
+        page.locator("#duplicateRunSeed").fill(Long.toString(Long.MAX_VALUE));
+        page.locator("#duplicateRetainedRun button").press("Enter");
+        ready(second);
+        page.waitForCondition(() -> pending.get() != null);
+        assertEquals("runComparisonTitle", page.evaluate("document.activeElement.id"));
+        page.keyboard().press("Tab");
+        assertEquals("closeRunComparison", page.evaluate("document.activeElement.id"));
+        if (outcome.equals("closed")) page.keyboard().press("Enter");
+        completeParentComparison(pending.get(), outcome.equals("failed"));
+        page.waitForFunction("window.duplicateComparisonRead === true");
+        if (!outcome.equals("closed")) {
+            page.waitForFunction("text => document.querySelector('#runComparisonDetail').textContent.includes(text)",
+                outcome.equals("failed") ? "RUN_NOT_FOUND" : "plan.deterministicSeed");
+            assertEquals("closeRunComparison", page.evaluate("document.activeElement.id"));
+            page.keyboard().press("Enter");
+        }
+        assertTrue(page.locator("#retainedRunComparison").isHidden());
+        assertEquals("runDetailTitle", page.evaluate("document.activeElement.id"));
+        assertEquals(second.runId(), page.locator("#retainedRunId").textContent());
+        page.keyboard().press("Tab");
+        assertEquals("downloadRetainedRun", page.evaluate("document.activeElement.id"));
+        assertTrue((Boolean) page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"));
+    }
+
+    private AtomicReference<Route> holdParentComparison() {
+        var pending = new AtomicReference<Route>();
+        page.route("**/api/discovery-runs/" + digest(first), pending::set);
+        page.evaluate("""
+            digest => {
+                const original = window.fetch.bind(window);
+                window.fetch = async (...args) => {
+                    const response = await original(...args);
+                    if (String(args[0]) === '/api/discovery-runs/' + digest) {
+                        const read = response.text.bind(response);
+                        response.text = async () => {
+                            const raw = await read();
+                            window.duplicateComparisonRead = true;
+                            return raw;
+                        };
+                    }
+                    return response;
+                };
+            }
+            """, digest(first));
+        return pending;
+    }
+
+    private void completeParentComparison(Route pending, boolean failed) {
+        var original = pending.fetch();
+        try {
+            assertEquals(200, original.status());
+            assertEquals(first.toCanonicalJson(), original.text(), "parent remains immutable after duplication");
+            pending.fulfill(failed ? new Route.FulfillOptions().setStatus(404).setContentType("application/json")
+                .setBody("{\"code\":\"RUN_NOT_FOUND\",\"message\":\"Comparison unavailable\"}")
+                : new Route.FulfillOptions().setResponse(original));
+        } finally {
+            original.dispose();
+        }
     }
 
     @Test void comparesExactLongSeedsAndRemainsUsableOnNarrowViewports() throws Exception {

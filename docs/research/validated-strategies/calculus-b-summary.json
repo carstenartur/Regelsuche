@@ -1,0 +1,266 @@
+{
+  "arms": {
+    "baseline": {
+      "all_case_comparison": {
+        "losses": [
+          {
+            "family": "exponential_cubic",
+            "noise": 0.0,
+            "seed": 4457
+          },
+          {
+            "family": "exponential_cubic",
+            "noise": 0.0,
+            "seed": 10007
+          },
+          {
+            "family": "exponential_root_linear",
+            "noise": 0.0,
+            "seed": 10007
+          }
+        ],
+        "shared_nonfinite": [],
+        "wins": [
+          {
+            "family": "exponential_sine_linear",
+            "noise": 0.02,
+            "seed": 4457
+          },
+          {
+            "family": "exponential_quadratic_sine",
+            "noise": 0.02,
+            "seed": 4457
+          }
+        ]
+      },
+      "clean": {
+        "cases": 12,
+        "oracle": 6,
+        "selected": 4
+      },
+      "finite_predictions": 12060,
+      "inner_evaluations": 0,
+      "linear_algebra_work": 0,
+      "linear_systems": 0,
+      "milliseconds": 185.451,
+      "noise_recoveries": 0,
+      "noisy": {
+        "cases": 12,
+        "oracle": 9,
+        "selected": 2
+      },
+      "outer_evaluations": 0,
+      "primitive_visits": 0,
+      "signal_comparison": {
+        "losses": [
+          {
+            "family": "exponential_cubic",
+            "noise": 0.0,
+            "seed": 4457
+          },
+          {
+            "family": "exponential_cubic",
+            "noise": 0.0,
+            "seed": 10007
+          },
+          {
+            "family": "exponential_root_linear",
+            "noise": 0.0,
+            "seed": 10007
+          }
+        ],
+        "shared_nonfinite": [],
+        "wins": [
+          {
+            "family": "exponential_sine_linear",
+            "noise": 0.02,
+            "seed": 4457
+          },
+          {
+            "family": "exponential_quadratic_sine",
+            "noise": 0.02,
+            "seed": 4457
+          }
+        ]
+      },
+      "total_predictions": 12060
+    },
+    "existing_outer": {
+      "all_case_comparison": {
+        "losses": [],
+        "shared_nonfinite": [],
+        "wins": []
+      },
+      "clean": {
+        "cases": 12,
+        "oracle": 12,
+        "selected": 7
+      },
+      "finite_predictions": 12060,
+      "inner_evaluations": 0,
+      "linear_algebra_work": 0,
+      "linear_systems": 0,
+      "milliseconds": 245.777,
+      "noise_recoveries": 0,
+      "noisy": {
+        "cases": 12,
+        "oracle": 9,
+        "selected": 1
+      },
+      "outer_evaluations": 0,
+      "primitive_visits": 0,
+      "signal_comparison": {
+        "losses": [],
+        "shared_nonfinite": [],
+        "wins": []
+      },
+      "total_predictions": 12060
+    },
+    "existing_plus_log": {
+      "all_case_comparison": {
+        "losses": [],
+        "shared_nonfinite": [],
+        "wins": [
+          {
+            "family": "exponential_cubic",
+            "noise": 0.02,
+            "seed": 4457
+          },
+          {
+            "family": "exponential_cubic",
+            "noise": 0.02,
+            "seed": 10007
+          }
+        ]
+      },
+      "clean": {
+        "cases": 12,
+        "oracle": 12,
+        "selected": 7
+      },
+      "finite_predictions": 12060,
+      "inner_evaluations": 2761488,
+      "linear_algebra_work": 8817408,
+      "linear_systems": 1472,
+      "milliseconds": 565.969,
+      "noise_recoveries": 0,
+      "noisy": {
+        "cases": 12,
+        "oracle": 11,
+        "selected": 1
+      },
+      "outer_evaluations": 44899166,
+      "primitive_visits": 9996,
+      "signal_comparison": {
+        "losses": [],
+        "shared_nonfinite": [],
+        "wins": [
+          {
+            "family": "exponential_cubic",
+            "noise": 0.02,
+            "seed": 4457
+          },
+          {
+            "family": "exponential_cubic",
+            "noise": 0.02,
+            "seed": 10007
+          }
+        ]
+      },
+      "total_predictions": 12060
+    },
+    "log_integral": {
+      "all_case_comparison": {
+        "losses": [
+          {
+            "family": "exponential_root_linear",
+            "noise": 0.0,
+            "seed": 10007
+          }
+        ],
+        "shared_nonfinite": [],
+        "wins": [
+          {
+            "family": "exponential_cubic",
+            "noise": 0.02,
+            "seed": 4457
+          },
+          {
+            "family": "exponential_cubic",
+            "noise": 0.02,
+            "seed": 10007
+          },
+          {
+            "family": "exponential_sine_linear",
+            "noise": 0.02,
+            "seed": 4457
+          },
+          {
+            "family": "exponential_quadratic_sine",
+            "noise": 0.02,
+            "seed": 4457
+          }
+        ]
+      },
+      "clean": {
+        "cases": 12,
+        "oracle": 8,
+        "selected": 6
+      },
+      "finite_predictions": 12060,
+      "inner_evaluations": 2761488,
+      "linear_algebra_work": 8817408,
+      "linear_systems": 1472,
+      "milliseconds": 575.681,
+      "noise_recoveries": 0,
+      "noisy": {
+        "cases": 12,
+        "oracle": 11,
+        "selected": 2
+      },
+      "outer_evaluations": 44899166,
+      "primitive_visits": 9996,
+      "signal_comparison": {
+        "losses": [
+          {
+            "family": "exponential_root_linear",
+            "noise": 0.0,
+            "seed": 10007
+          }
+        ],
+        "shared_nonfinite": [],
+        "wins": [
+          {
+            "family": "exponential_cubic",
+            "noise": 0.02,
+            "seed": 4457
+          },
+          {
+            "family": "exponential_cubic",
+            "noise": 0.02,
+            "seed": 10007
+          },
+          {
+            "family": "exponential_sine_linear",
+            "noise": 0.02,
+            "seed": 4457
+          },
+          {
+            "family": "exponential_quadratic_sine",
+            "noise": 0.02,
+            "seed": 4457
+          }
+        ]
+      },
+      "total_predictions": 12060
+    }
+  },
+  "diagnostic_map_order_differences": 0,
+  "reference": "existing_outer",
+  "replay_equal_after_timing_and_map_order_normalization": true,
+  "rows": 120,
+  "sha256": {
+    "calculus-b-recovered.tsv": "4a5d70015a5f9de6b836dd9e5074ed773c9be958492534e7cc97587d149848e6",
+    "calculus-b-replay.tsv": "2820f37f7887ecfd728fdf0d7c0618e248e099193f3e05919239b4e10c3e691f"
+  }
+}

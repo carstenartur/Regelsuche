@@ -28,6 +28,17 @@
   <build><plugins><plugin>
     <groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId>
     <executions><execution>
+      <id>program-discovery-strict-main</id><phase>process-classes</phase>
+      <goals><goal>testCompile</goal></goals>
+      <configuration>
+        <compileSourceRoots><compileSourceRoot>${project.build.sourceDirectory}</compileSourceRoot></compileSourceRoots>
+        <outputDirectory>${project.build.directory}/strict-classes</outputDirectory>
+        <testIncludes><testInclude>**/ProgramPlanDomainProvider.java</testInclude></testIncludes>
+        <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs>
+        <failOnWarning>true</failOnWarning>
+      </configuration>
+    </execution>
+    <execution>
       <id>exact-sequence-strict-main</id><phase>process-classes</phase>
       <goals><goal>testCompile</goal></goals>
       <configuration>
@@ -57,6 +68,7 @@
       <configuration>
         <outputDirectory>${project.build.directory}/strict-test-classes</outputDirectory>
         <testIncludes>
+          <testInclude>**/ProgramPlan*Test.java</testInclude>
           <testInclude>**/PolynomialSequencePortfolioTest.java</testInclude>
           <testInclude>**/ExactSequenceDiscoveryTest.java</testInclude>
           <testInclude>**/SequencePortfolioTest.java</testInclude>
@@ -67,6 +79,7 @@
           <testInclude>**/RecursiveFormulaStudyTest.java</testInclude>
           <testInclude>**/ScientificLearningDiscoveryTest.java</testInclude>
           <testInclude>**/ScientificLearningStudyTest.java</testInclude>
+          <testInclude>**/LogIntegralDiscoveryTest.java</testInclude>
         </testIncludes>
         <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs>
         <failOnWarning>true</failOnWarning>
@@ -86,9 +99,61 @@
         <testIncludes><testInclude>**/ConfiguredFormulaProposalsTest.java</testInclude></testIncludes>
         <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
       </configuration>
-    </execution></executions>
+    </execution>
+    <execution>
+      <id>dynamics-strict-main</id><phase>process-classes</phase><goals><goal>testCompile</goal></goals>
+      <configuration>
+        <skip>false</skip>
+        <compileSourceRoots><compileSourceRoot>${project.build.sourceDirectory}</compileSourceRoot></compileSourceRoots>
+        <outputDirectory>${project.build.directory}/dynamics-strict-classes</outputDirectory>
+        <testIncludes>
+          <testInclude>**/DynamicsDiscovery.java</testInclude>
+          <testInclude>**/RegelsucheDiscovery.java</testInclude>
+        </testIncludes>
+        <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
+      </configuration>
+    </execution>
+    <execution>
+      <id>dynamics-strict-tests</id><phase>process-test-classes</phase><goals><goal>testCompile</goal></goals>
+      <configuration>
+        <outputDirectory>${project.build.directory}/dynamics-strict-test-classes</outputDirectory>
+        <testIncludes><testInclude>**/DynamicsDiscoveryTest.java</testInclude></testIncludes>
+        <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
+      </configuration>
+    </execution>
+    </executions>
   </plugin></plugins></build>
 <profiles>
+    <profile>
+      <id>calculus-research</id>
+      <build><plugins><plugin>
+        <groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>default-testCompile</id>
+            <configuration>
+              <compileSourceRoots>
+                <compileSourceRoot>${project.build.testSourceDirectory}</compileSourceRoot>
+                <compileSourceRoot>${project.basedir}/../docs/research/validated-strategies/src/test/java</compileSourceRoot>
+              </compileSourceRoots>
+            </configuration>
+          </execution>
+          <execution>
+            <id>calculus-research-strict-tests</id><phase>process-test-classes</phase>
+            <goals><goal>testCompile</goal></goals>
+            <configuration>
+              <compileSourceRoots>
+                <compileSourceRoot>${project.basedir}/../docs/research/validated-strategies/src/test/java</compileSourceRoot>
+              </compileSourceRoots>
+              <outputDirectory>${project.build.directory}/calculus-research-strict-test-classes</outputDirectory>
+              <testIncludes><testInclude>**/*.java</testInclude></testIncludes>
+              <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs>
+              <failOnWarning>true</failOnWarning>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin></plugins></build>
+    </profile>
     <profile>
       <id>srbench</id>
       <build>

@@ -59,19 +59,10 @@ def verifyContainerImagePolicy = tasks.register('verifyContainerImagePolicy') {
     dependsOn ':regelsuche-core:verifyMavenCoreReactor'
 }
 
-def testJmhRegressionVerifier = tasks.register('testJmhRegressionVerifier', Exec) {
+def testJmhRegressionVerifier = tasks.register('testJmhRegressionVerifier') {
     group = 'verification'
-    description = 'Characterizes the versioned JMH v3 decision authority with positive and fail-closed synthetic cases.'
-    dependsOn 'prepareVerificationEnvironment'
-    workingDir qualityRepositoryRoot
-    inputs.file qualityRepositoryRoot.file('scripts/verify-jmh-regression-v3.py')
-    inputs.file qualityRepositoryRoot.file('scripts/test-verify-jmh-regression-v3.py')
-    outputs.upToDateWhen { false }
-    doFirst {
-        commandLine qualityVerificationPython.get().absolutePath,
-            'scripts/test-verify-jmh-regression-v3.py',
-            '--verifier', qualityRepositoryRoot.file('scripts/verify-jmh-regression-v3.py').asFile.absolutePath
-    }
+    description = 'Compatibility alias; Maven/JUnit qualifies the active Java v3 command and its complete decision reports.'
+    dependsOn ':regelsuche-quality:testJmhRegressionVerifier'
 }
 
 def testJmhPrecisionStudyHarness = tasks.register('testJmhPrecisionStudyHarness', Exec) {
