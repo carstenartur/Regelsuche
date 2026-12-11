@@ -1,6 +1,7 @@
 package de.regelsuche.sdk.discovery;
 
 import de.regelsuche.math.algorithms.scientific.MultipleShooting;
+import de.regelsuche.math.algorithms.scientific.InverseOscillatorDesign;
 import de.regelsuche.math.algorithms.scientific.NoiseAwareParticleDynamics;
 import de.regelsuche.math.algorithms.scientific.ParticleDynamics;
 import de.regelsuche.math.algorithms.scientific.WeakErrorsInVariables;
@@ -22,6 +23,18 @@ public final class DynamicsDiscovery {
 
     public static MultipleShooting.Result fitStateSpace(MultipleShooting.Problem problem, MultipleShooting.Options options) {
         return MultipleShooting.fit(problem, options);
+    }
+
+    /** Evaluate the supplied states and parameters once, without fitting or a convergence claim. */
+    public static MultipleShooting.ForwardEvaluation evaluateStateSpace(MultipleShooting.Problem problem,
+                                                                         MultipleShooting.Options options) {
+        return MultipleShooting.evaluate(problem, options);
+    }
+
+    /** Design bounded controls from an explicitly prescribed trajectory and its derivatives. */
+    public static InverseOscillatorDesign.Result designOscillator(InverseOscillatorDesign.Problem problem,
+                                                                  InverseOscillatorDesign.Options options) {
+        return InverseOscillatorDesign.design(problem, options);
     }
 
     public static NoiseAwareParticleDynamics.RolloutSelection selectRollouts(List<ParticleDynamics.Law> hypotheses,
