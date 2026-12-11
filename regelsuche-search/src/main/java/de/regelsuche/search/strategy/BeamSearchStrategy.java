@@ -1,6 +1,9 @@
 package de.regelsuche.search.strategy;
 
 import de.regelsuche.scoring.ExpressionScore;
+import de.regelsuche.search.memory.PruningDecision;
+import de.regelsuche.search.memory.PruningReason;
+import de.regelsuche.search.memory.SearchMemory;
 import de.regelsuche.transform.RewriteKind;
 import de.regelsuche.transform.Transformation;
 import java.util.ArrayList;
@@ -120,7 +123,7 @@ public class BeamSearchStrategy implements SearchStrategy {
                         SearchState.accumulatedAssumptions(current, transformation),
                         SearchState.extendedPath(current, transformation)
                     );
-                    if (visited.contains(nextState) || !admitPending(pending, nextState)) {
+                    if (visited.contains(nextState) || !admitPending(pending, nextState, problem.memory())) {
                         continue;
                     }
                     next.add(nextState);
@@ -140,8 +143,16 @@ public class BeamSearchStrategy implements SearchStrategy {
         return explored;
     }
 
-    private boolean admitPending(Set<SearchState> pending, SearchState state) {
-        return historicalCanonicalIdentity || pending.add(state);
+    private boolean admitPending(Set<SearchState> pending, SearchState state, SearchMemory memory) {
+        if (historicalCanonicalIdentity || pending.add(state)) {
+            return true;
+        }
+        if (memory != null) {
+            memory.recordDecision(new PruningDecision(state.expression(), state.canonicalHash(),
+                PruningReason.ALREADY_KNOWN_EQUAL,
+                "Zustand übersprungen, weil ein identischer Kandidat bereits zur nächsten Suchfront gehört."));
+        }
+        return false;
     }
 
     private int priority(SearchState state, SearchProblem problem) {
