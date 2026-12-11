@@ -16,12 +16,18 @@ dependencies {
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.23.0'
     implementation 'org.jacoco:org.jacoco.report:0.8.16'
     testImplementation libs.junit.jupiter
+    testImplementation 'org.eclipse.jgit:org.eclipse.jgit:7.8.0.202609011348-r'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 tasks.named('test') {
     useJUnitPlatform()
     systemProperty 'regelsuche.repositoryRoot', rootProject.projectDir.absolutePath
+    // The JUnit warmup controls also verify checkout-owned producer wiring.
+    inputs.files(rootProject.files('.gitattributes', '.dockerignore', 'app/build.gradle',
+        'Dockerfile.walkthrough', 'Dockerfile.proof', 'gradle/quality-gates.gradle',
+        'regelsuche-quality/build.gradle'))
+    inputs.files(rootProject.fileTree('config/quality') { include 'jmh-*.json' })
 }
 
 // The existing coverage policy fails closed on every emitted JaCoCo XML and

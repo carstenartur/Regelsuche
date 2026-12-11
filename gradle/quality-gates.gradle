@@ -140,20 +140,10 @@ def testJmhJarIdentityV2 = tasks.register('testJmhJarIdentityV2', Exec) {
     }
 }
 
-def testJmhMoreWarmupPolicy = tasks.register('testJmhMoreWarmupPolicy', Exec) {
+def testJmhMoreWarmupPolicy = tasks.register('testJmhMoreWarmupPolicy') {
     group = 'verification'
-    description = 'Checks the six-warmup migration, unchanged ceilings and historical replay with synthetic data.'
-    dependsOn 'prepareVerificationEnvironment'
-    workingDir qualityRepositoryRoot
-    inputs.files(fileTree(qualityRepositoryRoot.dir('config/quality')) { include 'jmh-*.json' })
-    inputs.files(['scripts/test-jmh-more-warmup-policy.py', 'scripts/verify-jmh-regression-v3.py',
-        '.gitattributes', 'app/build.gradle', 'regelsuche-quality/build.gradle',
-        'gradle/quality-gates.gradle'].collect { path -> qualityRepositoryRoot.file(path) })
-    outputs.upToDateWhen { false }
-    doFirst {
-        commandLine qualityVerificationPython.get().absolutePath,
-            '-B', 'scripts/test-jmh-more-warmup-policy.py'
-    }
+    description = 'Compatibility alias for all fourteen Maven/JUnit six-warmup migration controls.'
+    dependsOn ':regelsuche-quality:test'
 }
 
 // The historical Python v3 verifier remains a comparison harness. The live

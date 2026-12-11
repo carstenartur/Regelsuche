@@ -481,6 +481,8 @@ final class JmhHistoryLoader {
     }
 
     static final class HistoryException extends IllegalArgumentException {
+        private static final long serialVersionUID = 1L;
+
         HistoryException(String message) {
             super(message);
         }
