@@ -1,0 +1,243 @@
+{
+  "schema": "accepted-main-native-reproduction-reference/v1",
+  "accepted_commit": "a8e5c76dda156efc530580a981d3a97019b64188",
+  "accepted_tree": "64c9a1441692dee9ac9ffa570f25a0a2b88adc0a",
+  "original_ci_run": 48755167859,
+  "original_ci_url": "https://github.com/carstenartur/Regelsuche/actions/runs/48755167859",
+  "original_ci_event": "push",
+  "original_ci_conclusion": "success",
+  "original_ci_attempt": 1,
+  "original_ci_completed_at": "2026-12-11T11:50:41Z",
+  "all_fourteen_authorities_and_aggregate_passed": true,
+  "generated_report_publication_passed": true,
+  "measurement_origin": "Fresh complete unfiltered native reproduction of accepted main with its own committed reference",
+  "original_hosted_main_artifact_downloaded": false,
+  "source_blob_count": 9354,
+  "declared_checkout_transforms": [
+    {
+      "path": "app/src/main/scripts/regelsuche.bat",
+      "git_blob": "406add899ac8f51217e2021d7d87762b98159fba",
+      "archive_blob": "5e7e88a8e4e4054d7142f487e5acd6dffbdb183f",
+      "conversion": "complete verified CRLF checkout transform"
+    },
+    {
+      "path": "gradlew.bat",
+      "git_blob": "3185a43f78fabec15ca99b0ca6bf1e666218d5ca",
+      "archive_blob": "03754c4c3d9206f5c9ef69e41990dfe26a05251e",
+      "conversion": "complete verified CRLF checkout transform"
+    }
+  ],
+  "unexplained_source_mismatches": 0,
+  "reference_before_refresh_sha256": "9a9105678ddc8297db1d40f6e47e5eeb2af3eccf213d84d2ccabbf7d72baad83",
+  "new_reference_snapshot_sha256": "135a5337d183cb5cf7e6813fb70ea4bb7c480b82abbd0432bad82dd0911da337",
+  "new_reference_metrics": {
+    "schemaVersion": 1,
+    "estimatedContextTokens": 1176495.0,
+    "conceptRadius": 155.0,
+    "dependencyRadius": 401.0,
+    "knowledgeDensity": 336.88235294117646,
+    "contextLocality": 0.0,
+    "compressionRatio": 0.010199788354391646,
+    "aiCognitiveComplexity": 1376.995,
+    "aiCognitiveDebt": 1311.9773529411764,
+    "aiContextDebt": 12.92,
+    "contextDebtModelVersion": "context-footprint-v3"
+  },
+  "accepted_source_original_reference_increase": 13640.0,
+  "unchanged_allowance": 15000,
+  "native_checks": [
+    {
+      "name": "compile-native",
+      "exit": 0,
+      "started": "2026-12-11T11:46:35.996685+00:00",
+      "seconds": 2.371,
+      "command": [
+        "/workspace/scratch/90458e956b79/runtime/jdk25/bin/javac",
+        "--release",
+        "17",
+        "-cp",
+        "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.jdt.core-3.41.0.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.core.resources-3.22.100.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.core.expressions-3.9.400.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/jna-5.16.0.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.osgi-3.23.0.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.core.runtime-3.33.0.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.equinox.common-3.20.0.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.core.jobs-3.15.500.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.equinox.registry-3.12.300.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.equinox.preferences-3.11.300.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.osgi.service.prefs-1.1.2.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/osgi.annotation-8.0.1.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.core.contenttype-3.9.600.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.equinox.app-1.7.300.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.core.filesystem-1.11.100.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/jna-platform-5.15.0.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.text-3.14.300.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.core.commands-3.12.300.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/ecj-3.41.0.jar",
+        "-d",
+        "/tmp/regelsuche-43771-platform-work/native-main-a8e5c76d-full/extractor-classes",
+        "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/AiKnowledgeArtifactVerifier.java",
+        "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/AiKnowledgeRunner.java",
+        "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/BuildMetadata.java",
+        "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/CapabilityEvidence.java",
+        "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/CodeComplexityAnalyzer.java",
+        "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/ContextFootprintMetrics.java",
+        "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/EmpiricalBenchmarkSupport.java",
+        "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/ExtractionOptions.java",
+        "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/JavaSourceMetadata.java",
+        "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/JsonSupport.java",
+        "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/KnowledgeExtractionPipeline.java",
+        "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/KnowledgeQualityGate.java",
+        "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/MarkdownMetadata.java",
+        "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/MavenMetadata.java",
+        "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/ModelProfileSupport.java",
+        "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/ReportAnalyzer.java",
+        "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/RepositoryScanner.java",
+        "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/RepositorySnapshot.java",
+        "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/ReviewContextGenerator.java",
+        "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/SeedSupport.java",
+        "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/StableIo.java",
+        "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/StrictJsonReader.java",
+        "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/TrendAnalyzer.java",
+        "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/context/SeedContextGenerator.java",
+        "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/javabasic/BasicJavaKnowledgeProvider.java",
+        "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/javajdt/JdtJavaKnowledgeProvider.java",
+        "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/javajdt/JdtSearchJavaKnowledgeProvider.java",
+        "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/javaspi/JavaKnowledgeProvider.java",
+        "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/javaspi/JavaKnowledgeRequest.java",
+        "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/javaspi/JavaKnowledgeResult.java",
+        "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/linker/CapabilityLinker.java",
+        "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/linker/ClaimVerifier.java",
+        "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/model/RepositoryFacts.java",
+        "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/repositoryscan/BuildModuleScanner.java",
+        "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/repositoryscan/MarkdownDocumentScanner.java",
+        "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/repositoryscan/RepositoryEvidenceScanner.java",
+        "/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor/core/src/main/java/org/aiknowledge/core/repositoryscan/RepositoryFileInventoryScanner.java",
+        "/tmp/regelsuche-43771-platform-work/native-main-a8e5c76d-full/NativeKnowledgeMain.java"
+      ],
+      "log_sha256": "66bcca1c459c184393ca1ea31a078957c7f00ee39c306aba62c0f924af7bc171"
+    },
+    {
+      "name": "compile-reporters",
+      "exit": 0,
+      "started": "2026-12-11T11:46:38.370334+00:00",
+      "seconds": 1.045,
+      "command": [
+        "/workspace/scratch/90458e956b79/runtime/jdk25/bin/javac",
+        "--release",
+        "25",
+        "-cp",
+        "/workspace/scratch/d2add24f6e2d-recovery/runtime/m2/com/fasterxml/jackson/core/jackson-annotations/2.23/jackson-annotations-2.23.jar:/workspace/scratch/d2add24f6e2d-recovery/runtime/m2/com/fasterxml/jackson/core/jackson-databind/2.23.0/jackson-databind-2.23.0.jar:/workspace/scratch/d2add24f6e2d-recovery/runtime/m2/com/fasterxml/jackson/core/jackson-core/2.23.0/jackson-core-2.23.0.jar",
+        "-d",
+        "/tmp/regelsuche-43771-platform-work/native-main-a8e5c76d-full/gate-classes",
+        "/tmp/regelsuche-43771-platform-work/native-main-a8e5c76d-full/source/regelsuche-quality/src/main/java/de/regelsuche/quality/complexity/ComplexityHotspotReportMain.java",
+        "/tmp/regelsuche-43771-platform-work/native-main-a8e5c76d-full/source/regelsuche-quality/src/main/java/de/regelsuche/quality/knowledge/AiKnowledgeArtifacts.java",
+        "/tmp/regelsuche-43771-platform-work/native-main-a8e5c76d-full/source/regelsuche-quality/src/main/java/de/regelsuche/quality/knowledge/AiKnowledgeArtifactsMain.java",
+        "/tmp/regelsuche-43771-platform-work/native-main-a8e5c76d-full/source/regelsuche-quality/src/main/java/de/regelsuche/quality/knowledge/CapabilityCoverage.java",
+        "/tmp/regelsuche-43771-platform-work/native-main-a8e5c76d-full/source/regelsuche-quality/src/main/java/de/regelsuche/quality/knowledge/ContextFootprint.java"
+      ],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "native",
+      "exit": 0,
+      "started": "2026-12-11T11:46:39.415312+00:00",
+      "seconds": 10.756,
+      "command": [
+        "/workspace/scratch/90458e956b79/runtime/jdk25/bin/java",
+        "-Xmx1536m",
+        "-cp",
+        "/tmp/regelsuche-43771-platform-work/native-main-a8e5c76d-full/extractor-classes:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.jdt.core-3.41.0.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.core.resources-3.22.100.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.core.expressions-3.9.400.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/jna-5.16.0.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.osgi-3.23.0.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.core.runtime-3.33.0.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.equinox.common-3.20.0.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.core.jobs-3.15.500.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.equinox.registry-3.12.300.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.equinox.preferences-3.11.300.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.osgi.service.prefs-1.1.2.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/osgi.annotation-8.0.1.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.core.contenttype-3.9.600.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.equinox.app-1.7.300.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.core.filesystem-1.11.100.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/jna-platform-5.15.0.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.text-3.14.300.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/org.eclipse.core.commands-3.12.300.jar:/workspace/scratch/d2add24f6e2d-recovery/artifact-qualification/extractor-dependencies/ecj-3.41.0.jar",
+        "org.aiknowledge.core.NativeKnowledgeMain",
+        "/tmp/regelsuche-43771-platform-work/native-main-a8e5c76d-full/source",
+        "/tmp/regelsuche-43771-platform-work/native-main-a8e5c76d-full/report"
+      ],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "hotspot",
+      "exit": 0,
+      "started": "2026-12-11T11:46:50.172890+00:00",
+      "seconds": 0.812,
+      "command": [
+        "/workspace/scratch/90458e956b79/runtime/jdk25/bin/java",
+        "-Xmx512m",
+        "-cp",
+        "/tmp/regelsuche-43771-platform-work/native-main-a8e5c76d-full/gate-classes:/workspace/scratch/d2add24f6e2d-recovery/runtime/m2/com/fasterxml/jackson/core/jackson-annotations/2.23/jackson-annotations-2.23.jar:/workspace/scratch/d2add24f6e2d-recovery/runtime/m2/com/fasterxml/jackson/core/jackson-databind/2.23.0/jackson-databind-2.23.0.jar:/workspace/scratch/d2add24f6e2d-recovery/runtime/m2/com/fasterxml/jackson/core/jackson-core/2.23.0/jackson-core-2.23.0.jar",
+        "de.regelsuche.quality.complexity.ComplexityHotspotReportMain",
+        "/tmp/regelsuche-43771-platform-work/native-main-a8e5c76d-full/report/complexity.json",
+        "/tmp/regelsuche-43771-platform-work/native-main-a8e5c76d-full/source/config/quality/complexity-hotspots.json",
+        "/tmp/regelsuche-43771-platform-work/native-main-a8e5c76d-full/hotspot"
+      ],
+      "log_sha256": "513066c419be2cf1bc353747af7650506325919fee08c43a2f11a38d4223dd62"
+    },
+    {
+      "name": "historical-artifacts",
+      "exit": 0,
+      "started": "2026-12-11T11:46:50.986152+00:00",
+      "seconds": 0.612,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "/tmp/regelsuche-43771-platform-work/native-main-a8e5c76d-full/source/scripts/verify-ai-knowledge-artifacts.py",
+        "--root",
+        "/tmp/regelsuche-43771-platform-work/native-main-a8e5c76d-full/report"
+      ],
+      "log_sha256": "de4a6a61117cdb7bf187929389aeb39c9290174e079b38ce0c1ae690441ad05f"
+    },
+    {
+      "name": "historical-negative-controls",
+      "exit": 0,
+      "started": "2026-12-11T11:46:51.598628+00:00",
+      "seconds": 0.082,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts",
+        "-p",
+        "test_ai_knowledge_coverage.py"
+      ],
+      "log_sha256": "a9c199bb0815a7b52a3d2e9557612f346083a2ce10987206094238eea8e13936"
+    },
+    {
+      "name": "java-artifacts",
+      "exit": 0,
+      "started": "2026-12-11T11:46:51.681315+00:00",
+      "seconds": 0.878,
+      "command": [
+        "/workspace/scratch/90458e956b79/runtime/jdk25/bin/java",
+        "-Xmx512m",
+        "-cp",
+        "/tmp/regelsuche-43771-platform-work/native-main-a8e5c76d-full/gate-classes:/workspace/scratch/d2add24f6e2d-recovery/runtime/m2/com/fasterxml/jackson/core/jackson-annotations/2.23/jackson-annotations-2.23.jar:/workspace/scratch/d2add24f6e2d-recovery/runtime/m2/com/fasterxml/jackson/core/jackson-databind/2.23.0/jackson-databind-2.23.0.jar:/workspace/scratch/d2add24f6e2d-recovery/runtime/m2/com/fasterxml/jackson/core/jackson-core/2.23.0/jackson-core-2.23.0.jar",
+        "de.regelsuche.quality.knowledge.AiKnowledgeArtifactsMain",
+        "--root",
+        "/tmp/regelsuche-43771-platform-work/native-main-a8e5c76d-full/report",
+        "--coverage-contract",
+        "/tmp/regelsuche-43771-platform-work/native-main-a8e5c76d-full/source/config/ai-knowledge-capability-coverage.json"
+      ],
+      "log_sha256": "de4a6a61117cdb7bf187929389aeb39c9290174e079b38ce0c1ae690441ad05f"
+    }
+  ],
+  "extractor": {
+    "version": "0.1.10",
+    "commit": "b409bed957c31d63ce7b6ef37205890f0f0ebd9a",
+    "verified_source_files": 37,
+    "verified_dependency_artifacts": 19,
+    "freshly_compiled": true,
+    "wrapper_sha256": "06cd3f86886477ae39d4563c74efbfb5fdf9463f02afe8fa9c43badd46f00ace"
+  },
+  "accepted_main_policy_sha256": {
+    "config/quality/complexity-hotspots.json": "67cfc003891fcb8765a0d9999ce68fe4d65f357d189af21d099d6e3dbb3b50d4",
+    "ai-knowledge-verification/build.gradle": "d98aab126212c0a594a46faf9b94fc01b3adcbb98c491d6b2aeb5549792b891b",
+    "gradle/ai-knowledge-verification.gradle": "5745c2bfe9d8b2a2584334dbd25c159ee032239cc45a1ec7d847a12d24809782",
+    "gradle.properties": "2d0c622ff20ce78d0432c004df2dba7af170bdb50f5ce68faffdc5bcd1f1b285",
+    "settings.gradle": "4f0aede6b6e36d32fa8fc84f301bed1d98fe0d295d2775d0d1aa32a6a34265af",
+    "ai-knowledge/capabilities.seed.yaml": "16d64630109485ca14a5c1566d64084f3b932d7edf52bf70facd4274de0b8d0b",
+    "ai-knowledge/claims.seed.yaml": "013935ebad67ff3868602be8c68b73dba723610ad5ba728113f87e114f3dc108"
+  },
+  "accepted_adapter_change_since_previous_reference": {
+    "path": "gradle/ai-knowledge-verification.gradle",
+    "previous_sha256": "dc0d8833e2fbb0cf045326b4a6924abc0717dfa21247b6a026d4ad5915176368",
+    "accepted_main_sha256": "5745c2bfe9d8b2a2584334dbd25c159ee032239cc45a1ec7d847a12d24809782",
+    "reason": "Accepted main moves artifact validation from Python to Java; extraction thresholds and selectors are unchanged."
+  },
+  "source_manifest_sha256": "178effe53a392015f9d2011754405e339c59c058dd880cd4ec6d7346ba23ff10",
+  "native_reproduction_archive": {
+    "path": "native-reproduction.tar.gz",
+    "bytes": 3269478,
+    "sha256": "2378b11b9c169da38275a70985cd662a2a56a5ab4384bdafb7a883338761c0da",
+    "file_count": 63
+  },
+  "original_pr_1657_rejection_retained": true,
+  "original_histories_modified": false,
+  "candidate_measurement_used_as_reference": false,
+  "thresholds_selectors_estimator_weights_modified": false,
+  "new_candidate_requires_own_fresh_extraction_and_full_ci": true
+}

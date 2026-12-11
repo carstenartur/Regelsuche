@@ -16,6 +16,10 @@ import java.util.function.BooleanSupplier;
  * Exact, bounded Darboux-polynomial discovery for planar rational vector fields.
  * A prescribed cofactor turns D(p) = q p into a homogeneous linear system.
  * Grid search is a finite SCoPe-inspired restriction, not the complete SCoPe algorithm.
+ * Source: Duarte, Fagundes, Martins and da Mota (2026),
+ * <a href="https://arxiv.org/abs/2612.09890v1">Prescribing the Cofactor</a>,
+ * equation (2), section 5.1; inverse factors use section 5.4, Proposition 5.6.
+ * Algorithm 5.2's face-family branching and closure are not implemented.
  */
 public final class DarbouxPolynomials {
     public static final int MAX_DEGREE = 8;

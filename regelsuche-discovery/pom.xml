@@ -132,6 +132,21 @@
         <testIncludes><testInclude>**/TargetFreeSearchWorkProjectionTest.java</testInclude></testIncludes>
         <proc>none</proc><compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
       </configuration>
+    </execution><execution>
+      <id>darboux-domain-strict-main</id><phase>process-classes</phase><goals><goal>testCompile</goal></goals>
+      <configuration>
+        <compileSourceRoots><compileSourceRoot>${project.build.sourceDirectory}</compileSourceRoot></compileSourceRoots>
+        <outputDirectory>${project.build.directory}/darboux-domain-strict-classes</outputDirectory>
+        <testIncludes><testInclude>**/darboux/*.java</testInclude></testIncludes>
+        <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
+      </configuration>
+    </execution><execution>
+      <id>darboux-domain-strict-tests</id><phase>process-test-classes</phase><goals><goal>testCompile</goal></goals>
+      <configuration>
+        <outputDirectory>${project.build.directory}/darboux-domain-strict-test-classes</outputDirectory>
+        <testIncludes><testInclude>**/darboux/*Test.java</testInclude></testIncludes>
+        <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
+      </configuration>
     </execution></executions>
   </plugin></plugins></build>
 <profiles>

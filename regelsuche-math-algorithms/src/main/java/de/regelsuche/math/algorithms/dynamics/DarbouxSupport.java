@@ -14,6 +14,11 @@ final class DarbouxSupport {
     private record Vertex(int x, int y) {}
     record Spectrum(DarbouxPolynomials.Point point, ExactRational trace, ExactRational discriminant) {}
 
+    /**
+     * Shifted Newton support: Chèze (2014), Darboux theory of integrability in the sparse case,
+     * JDE 257(2), 601–609, DOI 10.1016/j.jde.2014.04.012, Proposition 6, section 2.1
+     * (primary preprint arXiv:1210.7780v1). SCoPe arXiv:2612.09890v1 restates it as Theorem 2.1.
+     */
     static List<Monomial> cofactorSupport(DarbouxPolynomials.Field field, DarbouxPolynomials.Pruning pruning,
                                          CertificateWork work) {
         int degree = Math.max(field.dx().totalDegree(), field.dy().totalDegree()) - 1;
@@ -71,6 +76,7 @@ final class DarbouxSupport {
 
     private static boolean possibleSpectralValue(ExactRational value, int degree, Spectrum spectrum,
                                                   CertificateWork work) {
+        // Duarte et al., Prescribing the Cofactor (2026), arXiv:2612.09890v1, Theorem 4.1.
         // m = ord_s(p), r = k1-k2. Squaring is exact because both signs of r occur.
         // (2 q(s) - m trace(J))^2 = r^2 (trace(J)^2 - 4 det(J)).
         var twice = work.mul(ExactRational.integer(2), value);

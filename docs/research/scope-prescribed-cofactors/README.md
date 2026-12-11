@@ -13,7 +13,12 @@ Vector Fields from Local Data at the Singularities*](https://arxiv.org/abs/2612.
 submitted 6 December 2026. The [full text](https://arxiv.org/html/2612.09890v1)
 states the shifted Newton-polytope bound in Theorem 2.1, the singular-point
 spectral condition in Theorem 4.1 and the inverse-integrating-factor prescription
-in Proposition 5.6. SCoPe also constructs cofactor face families and closes
+in §5.4, Proposition 5.6. Equation (2) fixes `D(p)=q p`; §5.1 describes the
+prescribed-cofactor solve. The original Newton-support source is Guillaume
+Chèze, [*Darboux theory of integrability in the sparse case*](https://doi.org/10.1016/j.jde.2014.04.012),
+*Journal of Differential Equations* 257(2), 601–609 (2014), Proposition 6,
+§2.1 ([primary preprint, pp. 7–8](https://www.math.univ-toulouse.fr/~cheze/cheze_darboux-jouanolou-sparse-web.pdf),
+also arXiv:1210.7780v1). SCoPe also constructs cofactor face families and closes
 remaining unknowns. This implementation uses a caller-declared rational grid
 instead of those full stages; it is a bounded adaptation of these ideas.
 
@@ -32,6 +37,12 @@ The public operations are:
 | `inverseIntegratingFactors(field, degree, limits, cancellation)` | The prescription `q=div(D)`; constant directions are retained when valid. The result is `V`, not its reciprocal integrating factor. |
 | `search(Search, limits, cancellation)` | Enumerate the declared cofactor grid, optionally applying exact support and spectral restrictions. |
 | `DarbouxVerifier.verify(field, certificate, limits, cancellation)` | Independently expand the identity and reject a different source field, ring, zero polynomial or nonzero residual. |
+
+The [typed platform adapter](../../discovery/darboux-planar.md) now exposes
+these operations as the opt-in `darboux-planar@v1` catalog domain, with canonical
+whole-run evidence for complete, empty and partial output. This adapter does
+not alter the measured comparison below. Its request includes the exact field,
+operation, degree/grid, pruning and mathematical limits.
 
 `DarbouxDiscovery` in the discovery SDK delegates to these operations. It
 contains no polynomial arithmetic, search or verification logic. The common
@@ -89,7 +100,9 @@ directions when valid. The API does not claim irreducible factors.
 
 ## Paired qualification
 
-The [retained results](results.csv) use the same degree bound `n=2`, the same
+The [retained results](results.csv), measured in the original implementation
+and bound to [commit ac764857](https://github.com/carstenartur/Regelsuche/blob/ac764857d0144f09f69492a1dbadd8c612c30c1c/docs/research/scope-prescribed-cofactors/results.csv),
+use the same degree bound `n=2`, the same
 coefficient grid `{-2,-1,0,1,2}` and the same exact linear solver. The reference
 enumerates every cofactor coefficient on the usual total-degree basis.
 The structured variant removes impossible support coefficients and uses the
