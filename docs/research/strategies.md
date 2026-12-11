@@ -1504,6 +1504,16 @@ Aus diesen Einzelfällen lässt sich kein allgemeiner Suchvorteil ableiten.
 - [`HybridSearchStrategy.java`](../../regelsuche-search/src/main/java/de/regelsuche/search/strategy/HybridSearchStrategy.java#L17) <!-- strategy-code: regelsuche-search/src/main/java/de/regelsuche/search/strategy/HybridSearchStrategy.java | public class HybridSearchStrategy implements SearchStrategy { -->
 - [`MonteCarloTreeSearchStrategyTest.java`](../../regelsuche-search/src/test/java/de/regelsuche/search/strategy/MonteCarloTreeSearchStrategyTest.java#L18) <!-- strategy-code: regelsuche-search/src/test/java/de/regelsuche/search/strategy/MonteCarloTreeSearchStrategyTest.java | class MonteCarloTreeSearchStrategyTest { -->
 
+## Identische ausstehende Beam-Kandidaten nur einmal aufnehmen
+
+- **Hypothese.** Wiederholte identische Vorschläge dürfen keine weiteren Kandidaten- oder Beam-Plätze verbrauchen und dadurch andere zulässige Nachfolger verdrängen.
+- **Umsetzungsstand.** Die gewöhnliche Beam-Suche vergleicht vollständige unveränderliche `SearchState`-Werte beim Aufbau des nächsten Frontiers, vor Kandidatenzählung und Breitenbegrenzung. Der Index gilt nur für diesen Frontier. Der ausdrücklich historische Beam-Modus behält seine frühere Zählung.
+- **Befund.** Beim echten Regelpaar für `(x + 0) * 1` verdrängt eine zweite Kopie der ersten Transformation den Nachfolger `x + 0`: sowohl bei Kandidatenlimit zwei und Beam-Breite acht als auch bei Kandidatenlimit zehn und Beam-Breite zwei. Auf dem ursprünglichen Controller scheitern genau die vier Kontrollen mit zwei oder vier Kopien. Die Korrektur erhält dieselben vollständigen Zustände wie bei einer Kopie. Der getrennt aufgebaute Referenzmatcher spielt jede ausgegebene Kante nach; eine weitere Kontrolle erhält beide unterschiedlichen primitiven Pfade nach `x`. [Vertrag und Grenzen](../search-intelligence.md#transposition-table), [lokale Nachweisquittung](beam-pending-candidates/qualification.json).
+- **Folgerung.** Die Korrektur schützt begrenzte Plätze bei wiederholten Anbieterantworten. Sie belegt keine Vollständigkeit der Beam-Suche, keine allgemeine Laufzeitbeschleunigung und keinen neuen semantischen Quotienten. Die allgemeinen Forschungsziele aus #661, #662 und #696 bleiben offen.
+
+- [`BeamSearchStrategy.java`](../../regelsuche-search/src/main/java/de/regelsuche/search/strategy/BeamSearchStrategy.java#L12) <!-- strategy-code: regelsuche-search/src/main/java/de/regelsuche/search/strategy/BeamSearchStrategy.java | public class BeamSearchStrategy implements SearchStrategy { -->
+- [`BeamPendingCandidatesTest.java`](../../regelsuche-search/src/test/java/de/regelsuche/search/strategy/BeamPendingCandidatesTest.java#L23) <!-- strategy-code: regelsuche-search/src/test/java/de/regelsuche/search/strategy/BeamPendingCandidatesTest.java | class BeamPendingCandidatesTest { -->
+
 ## Suchfortsetzungen bei dauerhaftem Suchgedächtnis
 
 - **Hypothese.** Dauerhafte Wertbeobachtungen dürfen keine Fortsetzung abschneiden, deren Zulässigkeit von der im aktuellen Lauf verwendeten Anwendungshistorie abhängt.

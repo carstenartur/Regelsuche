@@ -53,6 +53,7 @@ public class BeamSearchStrategy implements SearchStrategy {
 
         for (int depth = 0; depth <= problem.heuristic().maxDepth() && !beam.isEmpty(); depth++) {
             List<SearchState> next = new ArrayList<>();
+            Set<SearchState> pending = new HashSet<>();
             for (SearchState current : beam) {
                 if (explored.size() >= problem.heuristic().maxVisitedExpressions()) {
                     return explored;
@@ -119,7 +120,7 @@ public class BeamSearchStrategy implements SearchStrategy {
                         SearchState.accumulatedAssumptions(current, transformation),
                         SearchState.extendedPath(current, transformation)
                     );
-                    if (visited.contains(nextState)) {
+                    if (visited.contains(nextState) || !admitPending(pending, nextState)) {
                         continue;
                     }
                     next.add(nextState);
@@ -137,6 +138,10 @@ public class BeamSearchStrategy implements SearchStrategy {
             beam = next.stream().limit(problem.heuristic().beamWidth()).toList();
         }
         return explored;
+    }
+
+    private boolean admitPending(Set<SearchState> pending, SearchState state) {
+        return historicalCanonicalIdentity || pending.add(state);
     }
 
     private int priority(SearchState state, SearchProblem problem) {
