@@ -1,0 +1,7 @@
+# Fragment-transfer parent integration and study-method refactor
+
+The original child study and all raw historical result files remain available at the pinned public source described in the study report. The current parent is integrated without changing production learning behavior. The first complete native extraction passed its context comparison but the separate unchanged hotspot policy rejected the expanded study method (cognitive 42, cyclomatic 18). Those original reports and the exact source tree are retained here.
+
+The refactor moves only one family/seed case into a helper. The selected version, rotation, fitting and external data, immutable calibration, online-memory threading, candidate/refit/evaluation budgets, report order and assertions are unchanged. Original and refactored sources are identified in `study-parity.json`. Each of the three study versions was executed before and after; all 240 rows and 2,640 non-time fields match exactly at their original emitted precision. All calibration work/statistics match. Each raw execution is retained separately, including its actual timing; timings are not a portable speed comparison.
+
+The post-refactor complete native extraction and hotspot gate pass with the same seven policies. Before/after source trees and outcomes are bound in `integration.json`; the final tree is extracted once more after attaching these records. Hosted full PR CI remains a separate requirement, and this PR must be merged after #1632.
