@@ -172,6 +172,10 @@ not change which tasks, assertions or artifact contracts are executed.
 
 ## Context-debt trend baseline
 
+### Accepted main d6187057 reference (2026-12-11)
+
+The reference advances only to independently accepted main `d6187057d41058ffcc3994156e245424524ca775`, tree `eb432d3047e4ec948517ab4c9c23439cc3a40857`: **1,191,435** estimated context units, radius **157**, normalized debt **12.86**. Its [actual successful main push](https://github.com/carstenartur/Regelsuche/actions/runs/48815780488) and verified original evidence show +14,940 against the unchanged +15,000 cap, zero trend violations and all 17 hotspot checks passed. The [native projections and archive provenance](../ai-knowledge/baseline-history/2026-12-11-main-d6187057/README.md) preserve #1665's original +15,080 rejection and reproduce its original snapshot and trend byte-for-byte; the unchanged measurement gives +140 against accepted main. No pending candidate supplies baseline values; all policies remain unchanged and fresh candidate CI is still required.
+
 ### Accepted main a8e5c76d reference after completed main qualification (2026-12-11)
 
 The active reference is accepted main `a8e5c76dda156efc530580a981d3a97019b64188`,
