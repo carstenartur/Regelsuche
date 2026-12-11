@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.IntConsumer;
 
 /**
  * Deterministic exact Gauss-Jordan reduction for {@link ExactLinearSystem}.
@@ -42,15 +43,30 @@ public final class ExactRrefSolver {
     }
 
     /** Uses the reduction itself to establish rank for a source that is already an exact coefficient matrix. */
-    Result solveHomogeneous(ExactMatrix coefficients, List<String> variables, List<RowOrigin> origins, Budget budget) {
+    public Result solveHomogeneous(ExactMatrix coefficients, List<String> variables, List<RowOrigin> origins, Budget budget) {
+        return solveHomogeneous(coefficients, variables, origins, budget, ignored -> { });
+    }
+
+    /**
+     * Shares mechanical work with an enclosing bounded algorithm. The observer is called before each charged
+     * operation and may abort with its own cancellation or resource exception, which is deliberately propagated.
+     * Work reported by the result has already been passed to the observer and must not be charged twice.
+     */
+    public Result solveHomogeneous(ExactMatrix coefficients, List<String> variables, List<RowOrigin> origins,
+                                   Budget budget, IntConsumer observedWork) {
         var zero = new ExactVector(Collections.nCopies(coefficients.rowCount(), Rational.ZERO));
-        return solve(coefficients, zero, variables, origins, null, budget);
+        return solve(coefficients, zero, variables, origins, null, budget, Objects.requireNonNull(observedWork));
     }
 
     private Result solve(ExactMatrix coefficients, ExactVector rightHandSide, List<String> variables,
             List<RowOrigin> origins, ExactLinearSystem declared, Budget budget) {
+        return solve(coefficients, rightHandSide, variables, origins, declared, budget, ignored -> { });
+    }
+
+    private Result solve(ExactMatrix coefficients, ExactVector rightHandSide, List<String> variables,
+            List<RowOrigin> origins, ExactLinearSystem declared, Budget budget, IntConsumer observedWork) {
         Objects.requireNonNull(budget, "budget");
-        WorkCounter work = new WorkCounter(budget.maxWorkUnits());
+        WorkCounter work = new WorkCounter(budget.maxWorkUnits(), observedWork);
         try {
             MutableAugmentedMatrix matrix = copy(coefficients, rightHandSide, work);
             List<RowOperation> operations = new ArrayList<>();
@@ -847,10 +863,12 @@ public final class ExactRrefSolver {
 
     private static final class WorkCounter {
         private final int configured;
+        private final IntConsumer observedWork;
         private int consumed;
 
-        private WorkCounter(int configured) {
+        private WorkCounter(int configured, IntConsumer observedWork) {
             this.configured = configured;
+            this.observedWork = observedWork;
         }
 
         private void consume() {
@@ -863,9 +881,11 @@ public final class ExactRrefSolver {
                     "work units must not be negative");
             }
             if (units > configured - consumed) {
+                observedWork.accept(configured - consumed);
                 consumed = configured;
                 throw new BudgetExceeded();
             }
+            observedWork.accept(units);
             consumed += units;
         }
 
