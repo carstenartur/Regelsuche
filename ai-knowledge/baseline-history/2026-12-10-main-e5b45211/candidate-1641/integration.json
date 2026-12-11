@@ -1,0 +1,71 @@
+{
+  "schema": "regelsuche.fragment-transfer-parent-integration/v1",
+  "child_head": "47fefe5df0315f59d4773929bb76bd40e4104de5",
+  "integrated_parent": "2e54e95daa16115ee8c6b7a7bde27c548f43b3f4",
+  "before_tree": "dbcc004469f274f92889aeb2e8fe954daf316831",
+  "after_refactor_tree": "7f84b510b99e88ce7fa2a881e26c84f2846d03d7",
+  "before_native_exit": 0,
+  "before_hotspot_exit": 1,
+  "before_finding": {
+    "method": "ScientificLearningStudyTest.pairedTransferAndControls",
+    "cognitive": 42,
+    "cyclomatic": 18
+  },
+  "after_native_exit": 0,
+  "after_hotspot_exit": 0,
+  "policy_sha256": {
+    "config/quality/complexity-hotspots.json": "67cfc003891fcb8765a0d9999ce68fe4d65f357d189af21d099d6e3dbb3b50d4",
+    "ai-knowledge-verification/build.gradle": "d98aab126212c0a594a46faf9b94fc01b3adcbb98c491d6b2aeb5549792b891b",
+    "gradle/ai-knowledge-verification.gradle": "dc0d8833e2fbb0cf045326b4a6924abc0717dfa21247b6a026d4ad5915176368",
+    "gradle.properties": "2d0c622ff20ce78d0432c004df2dba7af170bdb50f5ce68faffdc5bcd1f1b285",
+    "settings.gradle": "4f0aede6b6e36d32fa8fc84f301bed1d98fe0d295d2775d0d1aa32a6a34265af",
+    "ai-knowledge/capabilities.seed.yaml": "16d64630109485ca14a5c1566d64084f3b932d7edf52bf70facd4274de0b8d0b",
+    "ai-knowledge/claims.seed.yaml": "013935ebad67ff3868602be8c68b73dba723610ad5ba728113f87e114f3dc108"
+  },
+  "original_study_files_before_appending_integration_note": [
+    {
+      "path": "docs/research/competitive-discovery/FRAGMENT_PROTOCOL_V3.md",
+      "sha256": "1477ac999959dd05176283383bc52030a85e13bf9023eb951b39b6f27d9e007d"
+    },
+    {
+      "path": "docs/research/competitive-discovery/FRAGMENT_TRANSFER_V3_RECOVERED.md",
+      "sha256": "1dba5868ec08170fe00faeb193982a6916235446855bcc9d4ba9e5cedeaf5eae"
+    },
+    {
+      "path": "docs/research/competitive-discovery/FRAGMENT_V3_RECONSTRUCTION.md",
+      "sha256": "9130799c6b8f80cb698579135d644941a970249a00810972d8ebf14a980157d8"
+    },
+    {
+      "path": "docs/research/competitive-discovery/fragment-calibration-v3.tsv",
+      "sha256": "05e289f946b473383d5d63ef2aba46fe0856b338e911c214af5ab2fa51da8016"
+    },
+    {
+      "path": "docs/research/competitive-discovery/fragment-replay-check-v3.tsv",
+      "sha256": "498df8adf90e274c3d3c169990b55a29b1d92a468b042f60985775daaab4a268"
+    },
+    {
+      "path": "docs/research/competitive-discovery/fragment-results-v3-reconstructed.tsv",
+      "sha256": "ef1db9ce5b7be5f47dda6d44bb8ef97cc054da272642a27560f8d1dc49d69318"
+    },
+    {
+      "path": "docs/research/competitive-discovery/fragment-results-v3-replay.tsv",
+      "sha256": "98e0fb1ec4b833092ede26b3c3fbfbf4cb337c0d9985f22474bd84f92f36d4eb"
+    },
+    {
+      "path": "docs/research/competitive-discovery/fragments.md",
+      "sha256": "3c6561a342d37ad13a17af7068020be94b933a580f3c79114ba8e41b0a6f6131"
+    }
+  ],
+  "focused_parent_tests": {
+    "reported": 16,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0
+  },
+  "strict_compilation": [
+    "Java 25",
+    "-Xlint:all",
+    "-Werror"
+  ],
+  "refactor_control": "All three versions, 80 rows each, original order and 11 non-time fields per row; calibration statistics equal. The v3 result also matches both original published TSV files. No study inputs, budgets, policies, assertions or historical raw results were changed."
+}

@@ -1,0 +1,180 @@
+{
+  "schema": "regelsuche.noise-aware-dynamics.review-qualification/v1",
+  "date": "2026-12-10",
+  "sourceCommit": "9daa6de30c0b7f9383ae47062c41d734165fda44",
+  "reviewedCommit": "6d09952b354c996507fff427cb4314d007750680",
+  "fixCommits": [
+    "f77c73d24a9a793ac29d4d34b64d8859d0ed88e8",
+    "9daa6de30c0b7f9383ae47062c41d734165fda44"
+  ],
+  "reviewFindings": [
+    "I1 RK4 retained aliased derivative callback buffers",
+    "I2 weak selection omitted fixed-particle equations and constant-position constraints"
+  ],
+  "maven": {
+    "status": "BUILD SUCCESS",
+    "tests": 41,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "testClasses": [
+      {
+        "name": "de.regelsuche.math.algorithms.scientific.WeakErrorsInVariablesTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "de.regelsuche.math.algorithms.scientific.WeakTestFunctionsTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "de.regelsuche.math.algorithms.scientific.MultipleShootingTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "de.regelsuche.math.algorithms.scientific.NoiseAwareParticleDynamicsTest",
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "de.regelsuche.sdk.discovery.DynamicsDiscoveryTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "de.regelsuche.math.algorithms.scientific.ParticleDynamicsTest",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "de.regelsuche.math.algorithms.scientific.WeakPositionBalanceTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "de.regelsuche.sdk.discovery.ParticleDynamicsDiscoveryTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "de.regelsuche.math.algorithms.scientific.NoiseAwareDynamicsStudyTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ],
+    "strictProductionAndTests": "-Xlint:all -Werror; existing shared-power-strict-main/tests and dynamics-strict-main/tests",
+    "command": "JAVA_TOOL_OPTIONS=-Xmx512m JAVA_HOME=/workspace/scratch/946b115cffd4/runtime/jdk25-qualified PATH=/workspace/scratch/946b115cffd4/runtime/jdk25-qualified/bin:$PATH /workspace/scratch/946b115cffd4/runtime/apache-maven-3.9.16/bin/mvn -B -o -Dmaven.repo.local=/workspace/scratch/946b115cffd4/runtime/m2-sdk-general-1 -P!product-reactor -pl regelsuche-discovery-sdk -am -Dtest=WeakErrorsInVariablesTest,WeakTestFunctionsTest,MultipleShootingTest,NoiseAwareParticleDynamicsTest,DynamicsDiscoveryTest,ParticleDynamicsTest,WeakPositionBalanceTest,ParticleDynamicsDiscoveryTest,NoiseAwareDynamicsStudyTest -Ddynamics.study=true -Ddynamics.study.output=/tmp/competitive-dynamics-review-study -Dsurefire.failIfNoSpecifiedTests=false test",
+    "logFile": "maven-qualification.txt",
+    "logSha256": "95b7864e77a56857a298fbbe914012c0ef7da3b5824bb80f2264a65b7f477e76",
+    "time": "01:29 min",
+    "toolchain": {
+      "java": "25",
+      "maven": "3.9.16",
+      "offline": true,
+      "maximumHeapMiB": 512,
+      "projectPinsChanged": false
+    },
+    "captureSha256": "aea9e6f4cae15e51d404bcfbfda8b8e13fd2ea17cd3d7d5ef50089f21ab010d5",
+    "logNormalization": "Trailing whitespace removed from captured log lines; complete original capture remains at the recorded /tmp path."
+  },
+  "focusedQualification": {
+    "tests": 15,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "logFile": "focused-qualification.txt"
+  },
+  "redWitnesses": {
+    "initialReviewRegressions": {
+      "tests": 2,
+      "failures": 2,
+      "errors": 0,
+      "logFile": "red-review.txt"
+    },
+    "fixedParticleControls": {
+      "tests": 3,
+      "failures": 3,
+      "errors": 0,
+      "logFile": "red-fixed-particle-controls.txt"
+    }
+  },
+  "replay": {
+    "schema": "regelsuche.noise-aware-dynamics.review-replay/v1",
+    "sourceCommit": "9daa6de30c0b7f9383ae47062c41d734165fda44",
+    "originalSourceCommit": "7ac11c8682c5dc5a10a23bead46cf3f5d35649bd",
+    "originalRows": 108,
+    "replayedRows": 108,
+    "comparedFields": [
+      "family",
+      "seed",
+      "position_sigma",
+      "arm",
+      "external_mse",
+      "radial_power",
+      "source_weights",
+      "parameters",
+      "candidates",
+      "selected_gls_iterations",
+      "maximum_row_correlation",
+      "selection_steps",
+      "shooting_steps",
+      "shooting_failures",
+      "status"
+    ],
+    "changedFields": [],
+    "changedRows": 0,
+    "wallTimesExcluded": true,
+    "comparisonScope": "Exact equality of the 15 exported non-timing TSV fields, at their declared output precision; not a proof over other inputs.",
+    "originalSha256": "d2ba3bbe598144853f6e9a45fb7ef721cf5bfbdc98e2956063038915ac355cfc",
+    "replaySha256": "d0e02539a2377d20b864d0259266fe3fff943fa15e87aaa9841a7c5e4a46e1c4",
+    "originalV1EvidenceUnchanged": true
+  },
+  "codeQuality": {
+    "extractorVersion": "0.1.10",
+    "methodCount": 34645,
+    "hotspotStatus": "PASSED",
+    "hotspotCount": 17,
+    "violations": [],
+    "policySha256": "67cfc003891fcb8765a0d9999ce68fe4d65f357d189af21d099d6e3dbb3b50d4",
+    "exceptionsChanged": false,
+    "scope": "Unchanged native code-complexity extractor and Java hotspot policy, not repository-wide claims/context qualification."
+  },
+  "stationarityPenalty": {
+    "noiseContract": "Known independent scalar position noise, paired-difference variance 2*sigma^2",
+    "allowance": "3*sqrt(2)*sigma/scale + 8*ulp(max(abs(x_k/scale),abs(x_0/scale)))",
+    "scale": "max(1,max(abs(position))) per trajectory, the existing rollout scale",
+    "normalization": "All future time/particle/coordinate positions, independent of fixed subset, averaged over trajectories",
+    "interpretation": "Soft excess-displacement score, not a hard rejection or simultaneous confidence certificate; motions below the allowance need not be distinguished."
+  },
+  "newRegressions": [
+    "rk4OwnsDerivativeStagesWhenCallbacksReuseOutputBuffers",
+    "weakSelectionScoresTheContradictingMotionOfAFittedFixedParticle",
+    "weakSelectionPenalizesUniformDriftEvenWithZeroAnchorAcceleration",
+    "stationaryNoiseWithinTheDeclaredAllowanceAddsNoPositionConstraintPenalty"
+  ],
+  "documentation": {
+    "strategyCodeReferences": "PASSED (--write and --check)",
+    "gitDiffCheck": "PASSED",
+    "historicalResultsV1": "No changed files against 6d09952b3"
+  }
+}

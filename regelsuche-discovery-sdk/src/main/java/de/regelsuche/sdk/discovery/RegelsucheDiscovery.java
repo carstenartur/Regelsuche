@@ -10,6 +10,10 @@ import de.regelsuche.discovery.scientific.ScientificEquationDiscovery;
 import de.regelsuche.discovery.scientific.ScientificLawArchiveCodec;
 import de.regelsuche.discovery.scientific.ScientificLearningCodec;
 import de.regelsuche.math.algorithms.scientific.EquationModel;
+import de.regelsuche.math.algorithms.scientific.MultipleShooting;
+import de.regelsuche.math.algorithms.scientific.NoiseAwareParticleDynamics;
+import de.regelsuche.math.algorithms.scientific.ParticleDynamics;
+import de.regelsuche.math.algorithms.scientific.WeakErrorsInVariables;
 import de.regelsuche.math.algorithms.scientific.EquationCandidateBudget;
 import de.regelsuche.math.algorithms.scientific.EquationCandidateProvider;
 import de.regelsuche.math.algorithms.scientific.LogIntegralEquationCandidates;
@@ -394,6 +398,27 @@ public final class RegelsucheDiscovery {
     /** Rebuilds the typed predictors from a data-only archive snapshot. */
     public static ScientificLawArchive decodeLawArchive(byte[] bytes) {
         return ScientificLawArchiveCodec.decode(bytes);
+    }
+
+    /** Optional correlated-noise dynamics fitted on one group of trajectories and selected on another. */
+    public static NoiseAwareParticleDynamics.Result fitNoiseAwareParticles(List<ParticleDynamics.Trajectory> fitting,
+            List<ParticleDynamics.Trajectory> selection, NoiseAwareParticleDynamics.Options options) {
+        return DynamicsDiscovery.fitParticles(fitting, selection, options);
+    }
+
+    public static WeakErrorsInVariables.Result fitWeakEquations(WeakErrorsInVariables.Problem problem,
+            WeakErrorsInVariables.Options options) {
+        return DynamicsDiscovery.fitWeakEquations(problem, options);
+    }
+
+    /** Fits caller-defined state-space dynamics through the shared, bounded multiple-shooting implementation. */
+    public static MultipleShooting.Result fitStateSpace(MultipleShooting.Problem problem, MultipleShooting.Options options) {
+        return DynamicsDiscovery.fitStateSpace(problem, options);
+    }
+
+    public static NoiseAwareParticleDynamics.RolloutSelection selectParticleRollouts(List<ParticleDynamics.Law> hypotheses,
+            List<ParticleDynamics.Trajectory> selection, NoiseAwareParticleDynamics.RolloutOptions options) {
+        return DynamicsDiscovery.selectRollouts(hypotheses, selection, options);
     }
 
     /** Extracts reusable, parameterized subexpressions from independently supplied prior laws. */
