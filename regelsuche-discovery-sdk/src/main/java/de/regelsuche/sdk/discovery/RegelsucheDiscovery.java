@@ -11,6 +11,7 @@ import de.regelsuche.discovery.scientific.ScientificLawArchiveCodec;
 import de.regelsuche.discovery.scientific.ScientificLearningCodec;
 import de.regelsuche.math.algorithms.scientific.EquationModel;
 import de.regelsuche.math.algorithms.scientific.AdditiveKnotCandidates;
+import de.regelsuche.math.algorithms.scientific.BidirectionalEquationCandidates;
 import de.regelsuche.math.algorithms.scientific.ProjectedResponseCandidates;
 import de.regelsuche.math.algorithms.scientific.PolynomialModulationCandidates;
 import de.regelsuche.math.algorithms.scientific.MultipleShooting;
@@ -497,6 +498,16 @@ public final class RegelsucheDiscovery {
     /** Bounds projection estimation and screening independently of common parameter fitting. */
     public static ProjectedResponseCandidates projectedResponseCandidateProvider(ProjectedResponseCandidates.Limits limits) {
         return new ProjectedResponseCandidates(limits);
+    }
+
+    /** Optional bounded input/response meet-in-the-middle search in the mathematical core. */
+    public static BidirectionalEquationCandidates bidirectionalEquationCandidateProvider() {
+        return new BidirectionalEquationCandidates();
+    }
+
+    /** The same fitting-only provider with explicit frontier and preprocessing limits. */
+    public static BidirectionalEquationCandidates bidirectionalEquationCandidateProvider(BidirectionalEquationCandidates.Limits limits) {
+        return new BidirectionalEquationCandidates(limits);
     }
 
     /** Creates optional polynomial phase/envelope proposals for one scalar measurement graph. */
