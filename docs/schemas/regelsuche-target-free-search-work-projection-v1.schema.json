@@ -1,0 +1,315 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://regelsuche.invalid/schemas/regelsuche-target-free-search-work-projection-v1.schema.json",
+  "title": "Bound observations of native target-free search work",
+  "description": "A projection of the existing v1 execution counters, with no whole-execution work total. Semantic acceptance additionally requires recomputation from the bound original execution and workspace.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "content",
+    "contentHash"
+  ],
+  "properties": {
+    "contentHash": {
+      "$ref": "#/$defs/hash"
+    },
+    "content": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "modelRevision",
+        "runId",
+        "executionContentHash",
+        "inputContentHash",
+        "planContentHash",
+        "heuristicBudgetHash",
+        "configuredCandidateLimit",
+        "measured",
+        "unmeasuredPhases",
+        "totalExecutionWorkUnits",
+        "claimBoundary"
+      ],
+      "properties": {
+        "schema": {
+          "const": "regelsuche.target-free-search-work-projection/v1"
+        },
+        "modelRevision": {
+          "const": "regelsuche.target-free-returned-candidate-observation/v1"
+        },
+        "runId": {
+          "$ref": "#/$defs/hash"
+        },
+        "executionContentHash": {
+          "$ref": "#/$defs/hash"
+        },
+        "inputContentHash": {
+          "$ref": "#/$defs/hash"
+        },
+        "planContentHash": {
+          "$ref": "#/$defs/hash"
+        },
+        "heuristicBudgetHash": {
+          "$ref": "#/$defs/hash"
+        },
+        "configuredCandidateLimit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2048,
+          "description": "maxVisitedExpressions multiplied by maxCandidatesPerState; a returned-candidate count ceiling, not a total execution-work allowance."
+        },
+        "measured": {
+          "$ref": "#/$defs/observedVector"
+        },
+        "unmeasuredPhases": {
+          "type": "array",
+          "minItems": 11,
+          "maxItems": 11,
+          "items": false,
+          "prefixItems": [
+            {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/missingMeasurement"
+                },
+                {
+                  "properties": {
+                    "phase": {
+                      "const": "sourcePreparation"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/missingMeasurement"
+                },
+                {
+                  "properties": {
+                    "phase": {
+                      "const": "rewriteEnumeration"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/missingMeasurement"
+                },
+                {
+                  "properties": {
+                    "phase": {
+                      "const": "candidateFiltering"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/missingMeasurement"
+                },
+                {
+                  "properties": {
+                    "phase": {
+                      "const": "stateScoring"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/missingMeasurement"
+                },
+                {
+                  "properties": {
+                    "phase": {
+                      "const": "frontierManagement"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/missingMeasurement"
+                },
+                {
+                  "properties": {
+                    "phase": {
+                      "const": "assumptionChecking"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/missingMeasurement"
+                },
+                {
+                  "properties": {
+                    "phase": {
+                      "const": "occurrenceRecording"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/missingMeasurement"
+                },
+                {
+                  "properties": {
+                    "phase": {
+                      "const": "artifactAssembly"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/missingMeasurement"
+                },
+                {
+                  "properties": {
+                    "phase": {
+                      "const": "serialization"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/missingMeasurement"
+                },
+                {
+                  "properties": {
+                    "phase": {
+                      "const": "persistence"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/missingMeasurement"
+                },
+                {
+                  "properties": {
+                    "phase": {
+                      "const": "runtimeDiagnostics"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "totalExecutionWorkUnits": {
+          "type": "null",
+          "description": "The v1 execution does not measure the complete production path. No sum of unlike observation counters may fill this field."
+        },
+        "claimBoundary": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "$defs": {
+    "hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "missingMeasurement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phase",
+        "coverage",
+        "units",
+        "reason"
+      ],
+      "properties": {
+        "phase": {
+          "type": "string"
+        },
+        "coverage": {
+          "const": "NOT_MEASURED"
+        },
+        "units": {
+          "type": "null"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "observedVector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "engineCalls",
+        "generatedTransformations",
+        "returnedCandidateWork"
+      ],
+      "properties": {
+        "engineCalls": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647,
+          "description": "Invocations of the original transformation engine."
+        },
+        "generatedTransformations": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2048,
+          "description": "Returned generations, counted once each."
+        },
+        "returnedCandidateWork": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "primitiveRewrites",
+            "exactTheorySteps",
+            "exactTheoryWorkUnits"
+          ],
+          "properties": {
+            "primitiveRewrites": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "exactTheorySteps": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "exactTheoryWorkUnits": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "description": "Existing mathematical ExecutionWork vector. Its fields retain their units and are never added to engineCalls or generatedTransformations."
+        }
+      }
+    }
+  }
+}

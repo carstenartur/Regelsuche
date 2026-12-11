@@ -33,12 +33,18 @@ final class ProofSupport {
     record Frame(Object node, boolean exit, int depth) {}
 
     private final boolean literalVariablePatterns;
+    private final java.util.function.LongConsumer beforeWork;
 
     ProofSupport(ProofLimits limits) { this(limits, false); }
 
     ProofSupport(ProofLimits limits, boolean literalVariablePatterns) {
+        this(limits, literalVariablePatterns, null);
+    }
+
+    ProofSupport(ProofLimits limits, boolean literalVariablePatterns, java.util.function.LongConsumer beforeWork) {
         this.limits = nonNull(limits);
         this.literalVariablePatterns = literalVariablePatterns;
+        this.beforeWork = beforeWork;
     }
 
     static <T> T nonNull(T value) {
@@ -49,6 +55,7 @@ final class ProofSupport {
     void work(long n) {
         if (n < 0) throw new IllegalArgumentException("negative work");
         if (exhausted || n > limits.maxWork() - work) fail("work limit");
+        if (beforeWork != null) beforeWork.accept(n);
         work += n;
     }
 

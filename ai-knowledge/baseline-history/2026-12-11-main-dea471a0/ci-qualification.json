@@ -1,0 +1,3265 @@
+{
+  "schema": "qualified-pr-source-ci-receipt/v1",
+  "repository": "carstenartur/Regelsuche",
+  "pr": 1653,
+  "recorded_at_utc": "2026-12-11T06:09:29Z",
+  "qualification_scope": "Completed original PR CI, bound to subsequently accepted main by exact tree and ordered-parent equality; not an original main-push run",
+  "artifact_payloads_downloaded": false,
+  "artifact_payloads_independently_hashed": false,
+  "workflow_run": {
+    "id": 48717134727,
+    "name": "CI",
+    "node_id": "WFR_kwLOSiJVMM8AAAALV8R7hw",
+    "head_branch": "fix/accepted-context-main-da6ffdde-20261211",
+    "head_sha": "9a642488864afbb383fc9f35f122ca447e475818",
+    "path": ".github/workflows/gradle.yml",
+    "display_title": "Refresh context reference from independently accepted main da6ffdde",
+    "run_number": 8481,
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "workflow_id": 282724469,
+    "check_suite_id": 131698455910,
+    "check_suite_node_id": "CS_kwDOSiJVMM8AAAAeqdb1Zg",
+    "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/runs/48717134727",
+    "html_url": "https://github.com/carstenartur/Regelsuche/actions/runs/48717134727",
+    "pull_requests": [
+      {
+        "url": "https://api.github.com/repos/carstenartur/Regelsuche/pulls/1653",
+        "id": 5768806136,
+        "number": 1653,
+        "head": {
+          "ref": "fix/accepted-context-main-da6ffdde-20261211",
+          "sha": "9a642488864afbb383fc9f35f122ca447e475818",
+          "repo": {
+            "id": 1243764016,
+            "url": "https://api.github.com/repos/carstenartur/Regelsuche",
+            "name": "Regelsuche"
+          }
+        },
+        "base": {
+          "ref": "main",
+          "sha": "b0a98fea417a5e3e7d73899ae745179faea1abea",
+          "repo": {
+            "id": 1243764016,
+            "url": "https://api.github.com/repos/carstenartur/Regelsuche",
+            "name": "Regelsuche"
+          }
+        }
+      }
+    ],
+    "created_at": "2026-12-11T04:57:59Z",
+    "updated_at": "2026-12-11T06:08:18Z",
+    "actor": {
+      "login": "carstenartur",
+      "id": 3164220,
+      "node_id": "MDQ6VXNlcjMxNjQyMjA=",
+      "avatar_url": "https://avatars.githubusercontent.com/u/3164220?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/carstenartur",
+      "html_url": "https://github.com/carstenartur",
+      "followers_url": "https://api.github.com/users/carstenartur/followers",
+      "following_url": "https://api.github.com/users/carstenartur/following{/other_user}",
+      "gists_url": "https://api.github.com/users/carstenartur/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/carstenartur/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/carstenartur/subscriptions",
+      "organizations_url": "https://api.github.com/users/carstenartur/orgs",
+      "repos_url": "https://api.github.com/users/carstenartur/repos",
+      "events_url": "https://api.github.com/users/carstenartur/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/carstenartur/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "run_attempt": 1,
+    "referenced_workflows": [],
+    "run_started_at": "2026-12-11T04:57:59Z",
+    "triggering_actor": {
+      "login": "carstenartur",
+      "id": 3164220,
+      "node_id": "MDQ6VXNlcjMxNjQyMjA=",
+      "avatar_url": "https://avatars.githubusercontent.com/u/3164220?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/carstenartur",
+      "html_url": "https://github.com/carstenartur",
+      "followers_url": "https://api.github.com/users/carstenartur/followers",
+      "following_url": "https://api.github.com/users/carstenartur/following{/other_user}",
+      "gists_url": "https://api.github.com/users/carstenartur/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/carstenartur/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/carstenartur/subscriptions",
+      "organizations_url": "https://api.github.com/users/carstenartur/orgs",
+      "repos_url": "https://api.github.com/users/carstenartur/repos",
+      "events_url": "https://api.github.com/users/carstenartur/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/carstenartur/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "jobs_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/runs/48717134727/jobs",
+    "logs_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/runs/48717134727/logs",
+    "check_suite_url": "https://api.github.com/repos/carstenartur/Regelsuche/check-suites/131698455910",
+    "artifacts_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/runs/48717134727/artifacts",
+    "cancel_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/runs/48717134727/cancel",
+    "rerun_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/runs/48717134727/rerun",
+    "previous_attempt_url": null,
+    "workflow_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/workflows/282724469",
+    "head_commit": {
+      "id": "9a642488864afbb383fc9f35f122ca447e475818",
+      "tree_id": "a4eb2f50a4e810b87e28e90c4701cd913b43752d",
+      "message": "Refresh context reference from independently accepted main da6ffdde",
+      "timestamp": "2026-12-11T04:57:53Z",
+      "author": {
+        "name": "Carsten Hammer",
+        "email": "carsten.hammer@t-online.de"
+      },
+      "committer": {
+        "name": "Carsten Hammer",
+        "email": "carsten.hammer@t-online.de"
+      }
+    },
+    "repository": {
+      "id": 1243764016,
+      "node_id": "R_kgDOSiJVMA",
+      "name": "Regelsuche",
+      "full_name": "carstenartur/Regelsuche",
+      "private": false,
+      "owner": {
+        "login": "carstenartur",
+        "id": 3164220,
+        "node_id": "MDQ6VXNlcjMxNjQyMjA=",
+        "avatar_url": "https://avatars.githubusercontent.com/u/3164220?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/carstenartur",
+        "html_url": "https://github.com/carstenartur",
+        "followers_url": "https://api.github.com/users/carstenartur/followers",
+        "following_url": "https://api.github.com/users/carstenartur/following{/other_user}",
+        "gists_url": "https://api.github.com/users/carstenartur/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/carstenartur/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/carstenartur/subscriptions",
+        "organizations_url": "https://api.github.com/users/carstenartur/orgs",
+        "repos_url": "https://api.github.com/users/carstenartur/repos",
+        "events_url": "https://api.github.com/users/carstenartur/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/carstenartur/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "html_url": "https://github.com/carstenartur/Regelsuche",
+      "description": "Experimental mathematics and symbolic discovery platform for rewrite search, equality saturation, hypothesis mining, counterexample search, proof workflows, and reproducible mathematical exploration. Regelsuche treats mathematics not as a collection of algorithms, but as a searchable game of transformations.",
+      "fork": false,
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche",
+      "forks_url": "https://api.github.com/repos/carstenartur/Regelsuche/forks",
+      "keys_url": "https://api.github.com/repos/carstenartur/Regelsuche/keys{/key_id}",
+      "collaborators_url": "https://api.github.com/repos/carstenartur/Regelsuche/collaborators{/collaborator}",
+      "teams_url": "https://api.github.com/repos/carstenartur/Regelsuche/teams",
+      "hooks_url": "https://api.github.com/repos/carstenartur/Regelsuche/hooks",
+      "issue_events_url": "https://api.github.com/repos/carstenartur/Regelsuche/issues/events{/number}",
+      "events_url": "https://api.github.com/repos/carstenartur/Regelsuche/events",
+      "assignees_url": "https://api.github.com/repos/carstenartur/Regelsuche/assignees{/user}",
+      "branches_url": "https://api.github.com/repos/carstenartur/Regelsuche/branches{/branch}",
+      "tags_url": "https://api.github.com/repos/carstenartur/Regelsuche/tags",
+      "blobs_url": "https://api.github.com/repos/carstenartur/Regelsuche/git/blobs{/sha}",
+      "git_tags_url": "https://api.github.com/repos/carstenartur/Regelsuche/git/tags{/sha}",
+      "git_refs_url": "https://api.github.com/repos/carstenartur/Regelsuche/git/refs{/sha}",
+      "trees_url": "https://api.github.com/repos/carstenartur/Regelsuche/git/trees{/sha}",
+      "statuses_url": "https://api.github.com/repos/carstenartur/Regelsuche/statuses/{sha}",
+      "languages_url": "https://api.github.com/repos/carstenartur/Regelsuche/languages",
+      "stargazers_url": "https://api.github.com/repos/carstenartur/Regelsuche/stargazers",
+      "contributors_url": "https://api.github.com/repos/carstenartur/Regelsuche/contributors",
+      "subscribers_url": "https://api.github.com/repos/carstenartur/Regelsuche/subscribers",
+      "subscription_url": "https://api.github.com/repos/carstenartur/Regelsuche/subscription",
+      "commits_url": "https://api.github.com/repos/carstenartur/Regelsuche/commits{/sha}",
+      "git_commits_url": "https://api.github.com/repos/carstenartur/Regelsuche/git/commits{/sha}",
+      "comments_url": "https://api.github.com/repos/carstenartur/Regelsuche/comments{/number}",
+      "issue_comment_url": "https://api.github.com/repos/carstenartur/Regelsuche/issues/comments{/number}",
+      "contents_url": "https://api.github.com/repos/carstenartur/Regelsuche/contents/{+path}",
+      "compare_url": "https://api.github.com/repos/carstenartur/Regelsuche/compare/{base}...{head}",
+      "merges_url": "https://api.github.com/repos/carstenartur/Regelsuche/merges",
+      "archive_url": "https://api.github.com/repos/carstenartur/Regelsuche/{archive_format}{/ref}",
+      "downloads_url": "https://api.github.com/repos/carstenartur/Regelsuche/downloads",
+      "issues_url": "https://api.github.com/repos/carstenartur/Regelsuche/issues{/number}",
+      "pulls_url": "https://api.github.com/repos/carstenartur/Regelsuche/pulls{/number}",
+      "milestones_url": "https://api.github.com/repos/carstenartur/Regelsuche/milestones{/number}",
+      "notifications_url": "https://api.github.com/repos/carstenartur/Regelsuche/notifications{?since,all,participating}",
+      "labels_url": "https://api.github.com/repos/carstenartur/Regelsuche/labels{/name}",
+      "releases_url": "https://api.github.com/repos/carstenartur/Regelsuche/releases{/id}",
+      "deployments_url": "https://api.github.com/repos/carstenartur/Regelsuche/deployments"
+    },
+    "head_repository": {
+      "id": 1243764016,
+      "node_id": "R_kgDOSiJVMA",
+      "name": "Regelsuche",
+      "full_name": "carstenartur/Regelsuche",
+      "private": false,
+      "owner": {
+        "login": "carstenartur",
+        "id": 3164220,
+        "node_id": "MDQ6VXNlcjMxNjQyMjA=",
+        "avatar_url": "https://avatars.githubusercontent.com/u/3164220?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/carstenartur",
+        "html_url": "https://github.com/carstenartur",
+        "followers_url": "https://api.github.com/users/carstenartur/followers",
+        "following_url": "https://api.github.com/users/carstenartur/following{/other_user}",
+        "gists_url": "https://api.github.com/users/carstenartur/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/carstenartur/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/carstenartur/subscriptions",
+        "organizations_url": "https://api.github.com/users/carstenartur/orgs",
+        "repos_url": "https://api.github.com/users/carstenartur/repos",
+        "events_url": "https://api.github.com/users/carstenartur/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/carstenartur/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "html_url": "https://github.com/carstenartur/Regelsuche",
+      "description": "Experimental mathematics and symbolic discovery platform for rewrite search, equality saturation, hypothesis mining, counterexample search, proof workflows, and reproducible mathematical exploration. Regelsuche treats mathematics not as a collection of algorithms, but as a searchable game of transformations.",
+      "fork": false,
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche",
+      "forks_url": "https://api.github.com/repos/carstenartur/Regelsuche/forks",
+      "keys_url": "https://api.github.com/repos/carstenartur/Regelsuche/keys{/key_id}",
+      "collaborators_url": "https://api.github.com/repos/carstenartur/Regelsuche/collaborators{/collaborator}",
+      "teams_url": "https://api.github.com/repos/carstenartur/Regelsuche/teams",
+      "hooks_url": "https://api.github.com/repos/carstenartur/Regelsuche/hooks",
+      "issue_events_url": "https://api.github.com/repos/carstenartur/Regelsuche/issues/events{/number}",
+      "events_url": "https://api.github.com/repos/carstenartur/Regelsuche/events",
+      "assignees_url": "https://api.github.com/repos/carstenartur/Regelsuche/assignees{/user}",
+      "branches_url": "https://api.github.com/repos/carstenartur/Regelsuche/branches{/branch}",
+      "tags_url": "https://api.github.com/repos/carstenartur/Regelsuche/tags",
+      "blobs_url": "https://api.github.com/repos/carstenartur/Regelsuche/git/blobs{/sha}",
+      "git_tags_url": "https://api.github.com/repos/carstenartur/Regelsuche/git/tags{/sha}",
+      "git_refs_url": "https://api.github.com/repos/carstenartur/Regelsuche/git/refs{/sha}",
+      "trees_url": "https://api.github.com/repos/carstenartur/Regelsuche/git/trees{/sha}",
+      "statuses_url": "https://api.github.com/repos/carstenartur/Regelsuche/statuses/{sha}",
+      "languages_url": "https://api.github.com/repos/carstenartur/Regelsuche/languages",
+      "stargazers_url": "https://api.github.com/repos/carstenartur/Regelsuche/stargazers",
+      "contributors_url": "https://api.github.com/repos/carstenartur/Regelsuche/contributors",
+      "subscribers_url": "https://api.github.com/repos/carstenartur/Regelsuche/subscribers",
+      "subscription_url": "https://api.github.com/repos/carstenartur/Regelsuche/subscription",
+      "commits_url": "https://api.github.com/repos/carstenartur/Regelsuche/commits{/sha}",
+      "git_commits_url": "https://api.github.com/repos/carstenartur/Regelsuche/git/commits{/sha}",
+      "comments_url": "https://api.github.com/repos/carstenartur/Regelsuche/comments{/number}",
+      "issue_comment_url": "https://api.github.com/repos/carstenartur/Regelsuche/issues/comments{/number}",
+      "contents_url": "https://api.github.com/repos/carstenartur/Regelsuche/contents/{+path}",
+      "compare_url": "https://api.github.com/repos/carstenartur/Regelsuche/compare/{base}...{head}",
+      "merges_url": "https://api.github.com/repos/carstenartur/Regelsuche/merges",
+      "archive_url": "https://api.github.com/repos/carstenartur/Regelsuche/{archive_format}{/ref}",
+      "downloads_url": "https://api.github.com/repos/carstenartur/Regelsuche/downloads",
+      "issues_url": "https://api.github.com/repos/carstenartur/Regelsuche/issues{/number}",
+      "pulls_url": "https://api.github.com/repos/carstenartur/Regelsuche/pulls{/number}",
+      "milestones_url": "https://api.github.com/repos/carstenartur/Regelsuche/milestones{/number}",
+      "notifications_url": "https://api.github.com/repos/carstenartur/Regelsuche/notifications{?since,all,participating}",
+      "labels_url": "https://api.github.com/repos/carstenartur/Regelsuche/labels{/name}",
+      "releases_url": "https://api.github.com/repos/carstenartur/Regelsuche/releases{/id}",
+      "deployments_url": "https://api.github.com/repos/carstenartur/Regelsuche/deployments"
+    }
+  },
+  "jobs": [
+    {
+      "id": 149754325557,
+      "run_id": 48717134727,
+      "workflow_name": "CI",
+      "head_branch": "fix/accepted-context-main-da6ffdde-20261211",
+      "run_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/runs/48717134727",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOSiJVMM8AAAAi3g2qNQ",
+      "head_sha": "9a642488864afbb383fc9f35f122ca447e475818",
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/jobs/149754325557",
+      "html_url": "https://github.com/carstenartur/Regelsuche/actions/runs/48717134727/job/149754325557",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-11T04:58:00Z",
+      "started_at": "2026-12-11T04:58:03Z",
+      "completed_at": "2026-12-11T04:59:04Z",
+      "name": "Fast build and workflow contracts",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-11T04:58:03Z",
+          "completed_at": "2026-12-11T04:58:05Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-11T04:58:05Z",
+          "completed_at": "2026-12-11T04:58:11Z"
+        },
+        {
+          "name": "Locate the managed Maven submission cache",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-11T04:58:11Z",
+          "completed_at": "2026-12-11T04:58:12Z"
+        },
+        {
+          "name": "Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-11T04:58:12Z",
+          "completed_at": "2026-12-11T04:58:13Z"
+        },
+        {
+          "name": "Check build contracts and live strategy references before expensive execution",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-11T04:58:13Z",
+          "completed_at": "2026-12-11T04:58:47Z"
+        },
+        {
+          "name": "Restore only the separately qualified managed reader seed",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-11T04:58:47Z",
+          "completed_at": "2026-12-11T04:58:48Z"
+        },
+        {
+          "name": "Qualify the managed Maven cache with the reader resolver and offline graph replay",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-11T04:58:48Z",
+          "completed_at": "2026-12-11T04:58:59Z"
+        },
+        {
+          "name": "Prepare the reusable reader seed from qualified bytes",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 8,
+          "started_at": "2026-12-11T04:58:59Z",
+          "completed_at": "2026-12-11T04:58:59Z"
+        },
+        {
+          "name": "Place only the qualified external repository at the managed cache path",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-12-11T04:58:59Z",
+          "completed_at": "2026-12-11T04:58:59Z"
+        },
+        {
+          "name": "Publish the managed Maven submission cache from main",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 10,
+          "started_at": "2026-12-11T04:58:59Z",
+          "completed_at": "2026-12-11T04:58:59Z"
+        },
+        {
+          "name": "Restore the ordinary preflight repository after the managed cache save",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 11,
+          "started_at": "2026-12-11T04:58:59Z",
+          "completed_at": "2026-12-11T04:58:59Z"
+        },
+        {
+          "name": "Publish the reusable reader seed only from qualified main",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 12,
+          "started_at": "2026-12-11T04:58:59Z",
+          "completed_at": "2026-12-11T04:58:59Z"
+        },
+        {
+          "name": "Retain fast contract reports",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-11T04:58:59Z",
+          "completed_at": "2026-12-11T04:59:00Z"
+        },
+        {
+          "name": "Post Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25,
+          "started_at": "2026-12-11T04:59:00Z",
+          "completed_at": "2026-12-11T04:59:02Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 26,
+          "started_at": "2026-12-11T04:59:02Z",
+          "completed_at": "2026-12-11T04:59:02Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 27,
+          "started_at": "2026-12-11T04:59:02Z",
+          "completed_at": "2026-12-11T04:59:02Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/carstenartur/Regelsuche/check-runs/149754325557",
+      "labels": [
+        "ubuntu-22.04"
+      ],
+      "runner_id": 1000503874,
+      "runner_name": "GitHub Actions 1000503874",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 149754326881,
+      "run_id": 48717134727,
+      "workflow_name": "CI",
+      "head_branch": "fix/accepted-context-main-da6ffdde-20261211",
+      "run_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/runs/48717134727",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOSiJVMM8AAAAi3g2vYQ",
+      "head_sha": "9a642488864afbb383fc9f35f122ca447e475818",
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/jobs/149754326881",
+      "html_url": "https://github.com/carstenartur/Regelsuche/actions/runs/48717134727/job/149754326881",
+      "status": "completed",
+      "conclusion": "skipped",
+      "created_at": "2026-12-11T04:58:00Z",
+      "started_at": "2026-12-11T04:58:00Z",
+      "completed_at": "2026-12-11T04:58:00Z",
+      "name": "JMH precision study replica ${{ matrix.replicate }}",
+      "steps": [],
+      "check_run_url": "https://api.github.com/repos/carstenartur/Regelsuche/check-runs/149754326881",
+      "labels": [
+        "ubuntu-22.04"
+      ],
+      "runner_id": null,
+      "runner_name": null,
+      "runner_group_id": null,
+      "runner_group_name": null
+    },
+    {
+      "id": 149754327142,
+      "run_id": 48717134727,
+      "workflow_name": "CI",
+      "head_branch": "fix/accepted-context-main-da6ffdde-20261211",
+      "run_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/runs/48717134727",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOSiJVMM8AAAAi3g2wZg",
+      "head_sha": "9a642488864afbb383fc9f35f122ca447e475818",
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/jobs/149754327142",
+      "html_url": "https://github.com/carstenartur/Regelsuche/actions/runs/48717134727/job/149754327142",
+      "status": "completed",
+      "conclusion": "skipped",
+      "created_at": "2026-12-11T04:58:00Z",
+      "started_at": "2026-12-11T04:58:00Z",
+      "completed_at": "2026-12-11T04:58:00Z",
+      "name": "JMH precision study v2 replica ${{ matrix.replicate }}",
+      "steps": [],
+      "check_run_url": "https://api.github.com/repos/carstenartur/Regelsuche/check-runs/149754327142",
+      "labels": [
+        "ubuntu-22.04"
+      ],
+      "runner_id": null,
+      "runner_name": null,
+      "runner_group_id": null,
+      "runner_group_name": null
+    },
+    {
+      "id": 149754327440,
+      "run_id": 48717134727,
+      "workflow_name": "CI",
+      "head_branch": "fix/accepted-context-main-da6ffdde-20261211",
+      "run_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/runs/48717134727",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOSiJVMM8AAAAi3g2xkA",
+      "head_sha": "9a642488864afbb383fc9f35f122ca447e475818",
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/jobs/149754327440",
+      "html_url": "https://github.com/carstenartur/Regelsuche/actions/runs/48717134727/job/149754327440",
+      "status": "completed",
+      "conclusion": "skipped",
+      "created_at": "2026-12-11T04:58:00Z",
+      "started_at": "2026-12-11T04:58:00Z",
+      "completed_at": "2026-12-11T04:58:00Z",
+      "name": "Retained JMH precision study analysis",
+      "steps": [],
+      "check_run_url": "https://api.github.com/repos/carstenartur/Regelsuche/check-runs/149754327440",
+      "labels": [
+        "ubuntu-22.04"
+      ],
+      "runner_id": null,
+      "runner_name": null,
+      "runner_group_id": null,
+      "runner_group_name": null
+    },
+    {
+      "id": 149754328206,
+      "run_id": 48717134727,
+      "workflow_name": "CI",
+      "head_branch": "fix/accepted-context-main-da6ffdde-20261211",
+      "run_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/runs/48717134727",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOSiJVMM8AAAAi3g20jg",
+      "head_sha": "9a642488864afbb383fc9f35f122ca447e475818",
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/jobs/149754328206",
+      "html_url": "https://github.com/carstenartur/Regelsuche/actions/runs/48717134727/job/149754328206",
+      "status": "completed",
+      "conclusion": "skipped",
+      "created_at": "2026-12-11T04:58:00Z",
+      "started_at": "2026-12-11T04:58:00Z",
+      "completed_at": "2026-12-11T04:58:00Z",
+      "name": "Retained JMH precision study v2 analysis",
+      "steps": [],
+      "check_run_url": "https://api.github.com/repos/carstenartur/Regelsuche/check-runs/149754328206",
+      "labels": [
+        "ubuntu-22.04"
+      ],
+      "runner_id": null,
+      "runner_name": null,
+      "runner_group_id": null,
+      "runner_group_name": null
+    },
+    {
+      "id": 149754384977,
+      "run_id": 48717134727,
+      "workflow_name": "CI",
+      "head_branch": "fix/accepted-context-main-da6ffdde-20261211",
+      "run_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/runs/48717134727",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOSiJVMM8AAAAi3g6SUQ",
+      "head_sha": "9a642488864afbb383fc9f35f122ca447e475818",
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/jobs/149754384977",
+      "html_url": "https://github.com/carstenartur/Regelsuche/actions/runs/48717134727/job/149754384977",
+      "status": "completed",
+      "conclusion": "skipped",
+      "created_at": "2026-12-11T04:58:09Z",
+      "started_at": "2026-12-11T04:58:09Z",
+      "completed_at": "2026-12-11T04:58:00Z",
+      "name": "Complete encoders on ${{ matrix.runner }}",
+      "steps": [],
+      "check_run_url": "https://api.github.com/repos/carstenartur/Regelsuche/check-runs/149754384977",
+      "labels": [],
+      "runner_id": null,
+      "runner_name": null,
+      "runner_group_id": null,
+      "runner_group_name": null
+    },
+    {
+      "id": 149754735849,
+      "run_id": 48717134727,
+      "workflow_name": "CI",
+      "head_branch": "fix/accepted-context-main-da6ffdde-20261211",
+      "run_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/runs/48717134727",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOSiJVMM8AAAAi3hPs6Q",
+      "head_sha": "9a642488864afbb383fc9f35f122ca447e475818",
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/jobs/149754735849",
+      "html_url": "https://github.com/carstenartur/Regelsuche/actions/runs/48717134727/job/149754735849",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-11T04:59:04Z",
+      "started_at": "2026-12-11T04:59:07Z",
+      "completed_at": "2026-12-11T05:31:46Z",
+      "name": "Checkout-local Gradle authority",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-11T04:59:07Z",
+          "completed_at": "2026-12-11T04:59:09Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-11T04:59:09Z",
+          "completed_at": "2026-12-11T04:59:33Z"
+        },
+        {
+          "name": "Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-11T04:59:33Z",
+          "completed_at": "2026-12-11T04:59:35Z"
+        },
+        {
+          "name": "Run gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-11T04:59:35Z",
+          "completed_at": "2026-12-11T05:00:00Z"
+        },
+        {
+          "name": "Check local coverage report dependencies without running the tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-11T05:00:00Z",
+          "completed_at": "2026-12-11T05:00:07Z"
+        },
+        {
+          "name": "Install checkout prerequisites",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-11T05:00:07Z",
+          "completed_at": "2026-12-11T05:00:31Z"
+        },
+        {
+          "name": "Run the checkout-owned Gradle authority without duplicate JMH or loaded SymPy runtime work",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-11T05:00:31Z",
+          "completed_at": "2026-12-11T05:30:53Z"
+        },
+        {
+          "name": "Retain Gradle verification evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-11T05:30:53Z",
+          "completed_at": "2026-12-11T05:31:44Z"
+        },
+        {
+          "name": "Post Run gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-11T05:31:44Z",
+          "completed_at": "2026-12-11T05:31:44Z"
+        },
+        {
+          "name": "Post Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-11T05:31:44Z",
+          "completed_at": "2026-12-11T05:31:44Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-11T05:31:44Z",
+          "completed_at": "2026-12-11T05:31:44Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-11T05:31:44Z",
+          "completed_at": "2026-12-11T05:31:44Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/carstenartur/Regelsuche/check-runs/149754735849",
+      "labels": [
+        "ubuntu-22.04"
+      ],
+      "runner_id": 1000503882,
+      "runner_name": "GitHub Actions 1000503882",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 149754735855,
+      "run_id": 48717134727,
+      "workflow_name": "CI",
+      "head_branch": "fix/accepted-context-main-da6ffdde-20261211",
+      "run_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/runs/48717134727",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOSiJVMM8AAAAi3hPs7w",
+      "head_sha": "9a642488864afbb383fc9f35f122ca447e475818",
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/jobs/149754735855",
+      "html_url": "https://github.com/carstenartur/Regelsuche/actions/runs/48717134727/job/149754735855",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-11T04:59:04Z",
+      "started_at": "2026-12-11T04:59:06Z",
+      "completed_at": "2026-12-11T05:01:05Z",
+      "name": "Maven pinned polynomial pilot",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-11T04:59:07Z",
+          "completed_at": "2026-12-11T04:59:09Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-11T04:59:10Z",
+          "completed_at": "2026-12-11T04:59:40Z"
+        },
+        {
+          "name": "Restore scoped external polynomial-pilot dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-11T04:59:40Z",
+          "completed_at": "2026-12-11T04:59:42Z"
+        },
+        {
+          "name": "Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-11T04:59:42Z",
+          "completed_at": "2026-12-11T04:59:42Z"
+        },
+        {
+          "name": "Seed a fresh Maven repository with external dependencies only",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-11T04:59:42Z",
+          "completed_at": "2026-12-11T04:59:43Z"
+        },
+        {
+          "name": "Reproduce the original frozen experiment in pinned Java and SymPy workers",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-11T04:59:43Z",
+          "completed_at": "2026-12-11T05:01:01Z"
+        },
+        {
+          "name": "Snapshot external dependencies after successful verification",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-11T05:01:01Z",
+          "completed_at": "2026-12-11T05:01:01Z"
+        },
+        {
+          "name": "Save qualified external polynomial-pilot dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-11T05:01:01Z",
+          "completed_at": "2026-12-11T05:01:02Z"
+        },
+        {
+          "name": "Retain native Maven rows and independent replay evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-11T05:01:02Z",
+          "completed_at": "2026-12-11T05:01:03Z"
+        },
+        {
+          "name": "Post Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-11T05:01:03Z",
+          "completed_at": "2026-12-11T05:01:03Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-11T05:01:03Z",
+          "completed_at": "2026-12-11T05:01:03Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-11T05:01:03Z",
+          "completed_at": "2026-12-11T05:01:03Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/carstenartur/Regelsuche/check-runs/149754735855",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": 1000503875,
+      "runner_name": "GitHub Actions 1000503875",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 149754735875,
+      "run_id": 48717134727,
+      "workflow_name": "CI",
+      "head_branch": "fix/accepted-context-main-da6ffdde-20261211",
+      "run_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/runs/48717134727",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOSiJVMM8AAAAi3hPtAw",
+      "head_sha": "9a642488864afbb383fc9f35f122ca447e475818",
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/jobs/149754735875",
+      "html_url": "https://github.com/carstenartur/Regelsuche/actions/runs/48717134727/job/149754735875",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-11T04:59:04Z",
+      "started_at": "2026-12-11T04:59:06Z",
+      "completed_at": "2026-12-11T06:03:02Z",
+      "name": "Complete Maven product and Docker authority",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-11T04:59:07Z",
+          "completed_at": "2026-12-11T04:59:09Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-11T04:59:09Z",
+          "completed_at": "2026-12-11T04:59:47Z"
+        },
+        {
+          "name": "Restore scoped external full-reactor dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-11T04:59:47Z",
+          "completed_at": "2026-12-11T04:59:52Z"
+        },
+        {
+          "name": "Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-11T04:59:52Z",
+          "completed_at": "2026-12-11T04:59:52Z"
+        },
+        {
+          "name": "Locate the original Maven cache namespace after an exact miss",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 5,
+          "started_at": "2026-12-11T04:59:52Z",
+          "completed_at": "2026-12-11T04:59:52Z"
+        },
+        {
+          "name": "Bootstrap external dependencies from an accessible prior Maven cache",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6,
+          "started_at": "2026-12-11T04:59:52Z",
+          "completed_at": "2026-12-11T04:59:52Z"
+        },
+        {
+          "name": "Seed a fresh Maven repository with external dependencies only",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-11T04:59:52Z",
+          "completed_at": "2026-12-11T04:59:56Z"
+        },
+        {
+          "name": "Install independent Maven checkout prerequisites",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-11T04:59:56Z",
+          "completed_at": "2026-12-11T05:00:33Z"
+        },
+        {
+          "name": "Verify the complete Maven product and Docker contract",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-11T05:00:33Z",
+          "completed_at": "2026-12-11T06:01:51Z"
+        },
+        {
+          "name": "Retain the original full Maven reactor reports",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-11T06:01:51Z",
+          "completed_at": "2026-12-11T06:02:08Z"
+        },
+        {
+          "name": "Snapshot the original Maven XML for page replay",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-11T06:02:08Z",
+          "completed_at": "2026-12-11T06:02:09Z"
+        },
+        {
+          "name": "Verify executed Web Workbench image tests from the retained Maven XML",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-11T06:02:09Z",
+          "completed_at": "2026-12-11T06:02:13Z"
+        },
+        {
+          "name": "Replay retained Maven Surefire and Failsafe pages without Gradle inputs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-11T06:02:13Z",
+          "completed_at": "2026-12-11T06:02:47Z"
+        },
+        {
+          "name": "Snapshot external dependencies after successful verification",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-11T06:02:47Z",
+          "completed_at": "2026-12-11T06:02:49Z"
+        },
+        {
+          "name": "Save qualified external full-reactor dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-11T06:02:49Z",
+          "completed_at": "2026-12-11T06:02:52Z"
+        },
+        {
+          "name": "Retain Maven product verification evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-11T06:02:52Z",
+          "completed_at": "2026-12-11T06:02:59Z"
+        },
+        {
+          "name": "Post Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 31,
+          "started_at": "2026-12-11T06:02:59Z",
+          "completed_at": "2026-12-11T06:02:59Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 32,
+          "started_at": "2026-12-11T06:02:59Z",
+          "completed_at": "2026-12-11T06:02:59Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 33,
+          "started_at": "2026-12-11T06:02:59Z",
+          "completed_at": "2026-12-11T06:02:59Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/carstenartur/Regelsuche/check-runs/149754735875",
+      "labels": [
+        "ubuntu-22.04"
+      ],
+      "runner_id": 1000503880,
+      "runner_name": "GitHub Actions 1000503880",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 149754735904,
+      "run_id": 48717134727,
+      "workflow_name": "CI",
+      "head_branch": "fix/accepted-context-main-da6ffdde-20261211",
+      "run_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/runs/48717134727",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOSiJVMM8AAAAi3hPtIA",
+      "head_sha": "9a642488864afbb383fc9f35f122ca447e475818",
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/jobs/149754735904",
+      "html_url": "https://github.com/carstenartur/Regelsuche/actions/runs/48717134727/job/149754735904",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-11T04:59:04Z",
+      "started_at": "2026-12-11T04:59:06Z",
+      "completed_at": "2026-12-11T05:03:50Z",
+      "name": "Independent clean and pinned scalar reproduction",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-11T04:59:07Z",
+          "completed_at": "2026-12-11T04:59:08Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-11T04:59:08Z",
+          "completed_at": "2026-12-11T04:59:14Z"
+        },
+        {
+          "name": "Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-11T04:59:14Z",
+          "completed_at": "2026-12-11T04:59:16Z"
+        },
+        {
+          "name": "Check the reference transport and reproduce the scalar panel from clean sources",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-11T04:59:16Z",
+          "completed_at": "2026-12-11T05:03:45Z"
+        },
+        {
+          "name": "Retain the canonical evidence, diagnostics and partial logs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-11T05:03:45Z",
+          "completed_at": "2026-12-11T05:03:46Z"
+        },
+        {
+          "name": "Retain the scalar integration test result",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-11T05:03:46Z",
+          "completed_at": "2026-12-11T05:03:46Z"
+        },
+        {
+          "name": "Retain the transport test results",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-11T05:03:46Z",
+          "completed_at": "2026-12-11T05:03:47Z"
+        },
+        {
+          "name": "Retain the worker byte and digest test results",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-11T05:03:47Z",
+          "completed_at": "2026-12-11T05:03:48Z"
+        },
+        {
+          "name": "Post Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-11T05:03:48Z",
+          "completed_at": "2026-12-11T05:03:48Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-11T05:03:48Z",
+          "completed_at": "2026-12-11T05:03:48Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-11T05:03:48Z",
+          "completed_at": "2026-12-11T05:03:49Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/carstenartur/Regelsuche/check-runs/149754735904",
+      "labels": [
+        "ubuntu-22.04"
+      ],
+      "runner_id": 1000503881,
+      "runner_name": "GitHub Actions 1000503881",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 149754735923,
+      "run_id": 48717134727,
+      "workflow_name": "CI",
+      "head_branch": "fix/accepted-context-main-da6ffdde-20261211",
+      "run_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/runs/48717134727",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOSiJVMM8AAAAi3hPtMw",
+      "head_sha": "9a642488864afbb383fc9f35f122ca447e475818",
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/jobs/149754735923",
+      "html_url": "https://github.com/carstenartur/Regelsuche/actions/runs/48717134727/job/149754735923",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-11T04:59:04Z",
+      "started_at": "2026-12-11T04:59:07Z",
+      "completed_at": "2026-12-11T05:21:30Z",
+      "name": "Isolated JMH authority",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-11T04:59:08Z",
+          "completed_at": "2026-12-11T04:59:09Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-11T04:59:09Z",
+          "completed_at": "2026-12-11T04:59:17Z"
+        },
+        {
+          "name": "Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-11T04:59:17Z",
+          "completed_at": "2026-12-11T04:59:19Z"
+        },
+        {
+          "name": "Verify the unchanged measurement rules and replay both original decisions",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-11T04:59:19Z",
+          "completed_at": "2026-12-11T04:59:37Z"
+        },
+        {
+          "name": "Measure the fresh application and factorization forks and decide every gate",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-11T04:59:37Z",
+          "completed_at": "2026-12-11T05:21:26Z"
+        },
+        {
+          "name": "Retain all successful or rejected native benchmark measurements",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-11T05:21:26Z",
+          "completed_at": "2026-12-11T05:21:27Z"
+        },
+        {
+          "name": "Post Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-11T05:21:27Z",
+          "completed_at": "2026-12-11T05:21:27Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-11T05:21:27Z",
+          "completed_at": "2026-12-11T05:21:28Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-11T05:21:28Z",
+          "completed_at": "2026-12-11T05:21:28Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/carstenartur/Regelsuche/check-runs/149754735923",
+      "labels": [
+        "ubuntu-22.04"
+      ],
+      "runner_id": 1000503883,
+      "runner_name": "GitHub Actions 1000503883",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 149754735937,
+      "run_id": 48717134727,
+      "workflow_name": "CI",
+      "head_branch": "fix/accepted-context-main-da6ffdde-20261211",
+      "run_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/runs/48717134727",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOSiJVMM8AAAAi3hPtQQ",
+      "head_sha": "9a642488864afbb383fc9f35f122ca447e475818",
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/jobs/149754735937",
+      "html_url": "https://github.com/carstenartur/Regelsuche/actions/runs/48717134727/job/149754735937",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-11T04:59:04Z",
+      "started_at": "2026-12-11T04:59:06Z",
+      "completed_at": "2026-12-11T05:10:10Z",
+      "name": "Maven pinned checked-schema polynomial study",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-11T04:59:07Z",
+          "completed_at": "2026-12-11T04:59:08Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-11T04:59:08Z",
+          "completed_at": "2026-12-11T04:59:44Z"
+        },
+        {
+          "name": "Restore scoped external polynomial dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-11T04:59:44Z",
+          "completed_at": "2026-12-11T04:59:46Z"
+        },
+        {
+          "name": "Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-11T04:59:46Z",
+          "completed_at": "2026-12-11T04:59:46Z"
+        },
+        {
+          "name": "Seed a fresh Maven repository with external dependencies only",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-11T04:59:46Z",
+          "completed_at": "2026-12-11T04:59:49Z"
+        },
+        {
+          "name": "Run full affected test suites and verify all 492 schema rows in 36 actual sequences",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-11T04:59:49Z",
+          "completed_at": "2026-12-11T05:10:01Z"
+        },
+        {
+          "name": "Snapshot external dependencies after successful verification",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-11T05:10:01Z",
+          "completed_at": "2026-12-11T05:10:02Z"
+        },
+        {
+          "name": "Save qualified external polynomial dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-11T05:10:02Z",
+          "completed_at": "2026-12-11T05:10:03Z"
+        },
+        {
+          "name": "Retain schema rows, original source proof, worker logs and module receipts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-11T05:10:03Z",
+          "completed_at": "2026-12-11T05:10:08Z"
+        },
+        {
+          "name": "Post Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-11T05:10:08Z",
+          "completed_at": "2026-12-11T05:10:09Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-11T05:10:09Z",
+          "completed_at": "2026-12-11T05:10:09Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-11T05:10:09Z",
+          "completed_at": "2026-12-11T05:10:09Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/carstenartur/Regelsuche/check-runs/149754735937",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": 1000503876,
+      "runner_name": "GitHub Actions 1000503876",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 149754735938,
+      "run_id": 48717134727,
+      "workflow_name": "CI",
+      "head_branch": "fix/accepted-context-main-da6ffdde-20261211",
+      "run_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/runs/48717134727",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOSiJVMM8AAAAi3hPtQg",
+      "head_sha": "9a642488864afbb383fc9f35f122ca447e475818",
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/jobs/149754735938",
+      "html_url": "https://github.com/carstenartur/Regelsuche/actions/runs/48717134727/job/149754735938",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-11T04:59:04Z",
+      "started_at": "2026-12-11T04:59:07Z",
+      "completed_at": "2026-12-11T05:08:05Z",
+      "name": "Fresh Maven Student SDK archive qualification",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-11T04:59:07Z",
+          "completed_at": "2026-12-11T04:59:10Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-11T04:59:10Z",
+          "completed_at": "2026-12-11T04:59:16Z"
+        },
+        {
+          "name": "Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-11T04:59:16Z",
+          "completed_at": "2026-12-11T04:59:18Z"
+        },
+        {
+          "name": "Restore or save qualified external SDK dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-11T04:59:18Z",
+          "completed_at": "2026-12-11T04:59:20Z"
+        },
+        {
+          "name": "Stage fresh Maven SDK artifacts, package and qualify the native archive",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-11T04:59:20Z",
+          "completed_at": "2026-12-11T05:07:59Z"
+        },
+        {
+          "name": "Retain native SDK archive qualification evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-11T05:07:59Z",
+          "completed_at": "2026-12-11T05:07:59Z"
+        },
+        {
+          "name": "Post Restore or save qualified external SDK dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-11T05:07:59Z",
+          "completed_at": "2026-12-11T05:08:03Z"
+        },
+        {
+          "name": "Post Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-11T05:08:03Z",
+          "completed_at": "2026-12-11T05:08:03Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-11T05:08:03Z",
+          "completed_at": "2026-12-11T05:08:04Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-11T05:08:04Z",
+          "completed_at": "2026-12-11T05:08:04Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/carstenartur/Regelsuche/check-runs/149754735938",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": 1000503877,
+      "runner_name": "GitHub Actions 1000503877",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 149754735952,
+      "run_id": 48717134727,
+      "workflow_name": "CI",
+      "head_branch": "fix/accepted-context-main-da6ffdde-20261211",
+      "run_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/runs/48717134727",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOSiJVMM8AAAAi3hPtUA",
+      "head_sha": "9a642488864afbb383fc9f35f122ca447e475818",
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/jobs/149754735952",
+      "html_url": "https://github.com/carstenartur/Regelsuche/actions/runs/48717134727/job/149754735952",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-11T04:59:04Z",
+      "started_at": "2026-12-11T04:59:07Z",
+      "completed_at": "2026-12-11T05:08:23Z",
+      "name": "Checked Lean and SMT proof authority",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-11T04:59:07Z",
+          "completed_at": "2026-12-11T04:59:10Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-11T04:59:10Z",
+          "completed_at": "2026-12-11T04:59:18Z"
+        },
+        {
+          "name": "Retain the exact proof-authority source",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-11T04:59:18Z",
+          "completed_at": "2026-12-11T04:59:25Z"
+        },
+        {
+          "name": "Restore scoped external checked-proof dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-11T04:59:25Z",
+          "completed_at": "2026-12-11T04:59:26Z"
+        },
+        {
+          "name": "Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-11T04:59:26Z",
+          "completed_at": "2026-12-11T04:59:27Z"
+        },
+        {
+          "name": "Seed a fresh Maven repository with external dependencies only",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-11T04:59:27Z",
+          "completed_at": "2026-12-11T04:59:29Z"
+        },
+        {
+          "name": "Execute every checked proof suite and both independent proof projects inside the worker",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-11T04:59:29Z",
+          "completed_at": "2026-12-11T05:08:12Z"
+        },
+        {
+          "name": "Snapshot external dependencies after successful verification",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-11T05:08:12Z",
+          "completed_at": "2026-12-11T05:08:13Z"
+        },
+        {
+          "name": "Save qualified external checked-proof dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-11T05:08:13Z",
+          "completed_at": "2026-12-11T05:08:15Z"
+        },
+        {
+          "name": "Retain all proof inputs, outputs and failed-attempt evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-11T05:08:15Z",
+          "completed_at": "2026-12-11T05:08:22Z"
+        },
+        {
+          "name": "Post Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-11T05:08:22Z",
+          "completed_at": "2026-12-11T05:08:22Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20,
+          "started_at": "2026-12-11T05:08:22Z",
+          "completed_at": "2026-12-11T05:08:22Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-11T05:08:22Z",
+          "completed_at": "2026-12-11T05:08:22Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/carstenartur/Regelsuche/check-runs/149754735952",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": 1000503878,
+      "runner_name": "GitHub Actions 1000503878",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 149754735960,
+      "run_id": 48717134727,
+      "workflow_name": "CI",
+      "head_branch": "fix/accepted-context-main-da6ffdde-20261211",
+      "run_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/runs/48717134727",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOSiJVMM8AAAAi3hPtWA",
+      "head_sha": "9a642488864afbb383fc9f35f122ca447e475818",
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/jobs/149754735960",
+      "html_url": "https://github.com/carstenartur/Regelsuche/actions/runs/48717134727/job/149754735960",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-11T04:59:04Z",
+      "started_at": "2026-12-11T04:59:06Z",
+      "completed_at": "2026-12-11T05:06:25Z",
+      "name": "Maven pinned typed polynomial study",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-11T04:59:07Z",
+          "completed_at": "2026-12-11T04:59:09Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-11T04:59:09Z",
+          "completed_at": "2026-12-11T04:59:36Z"
+        },
+        {
+          "name": "Restore scoped external polynomial dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-11T04:59:36Z",
+          "completed_at": "2026-12-11T04:59:38Z"
+        },
+        {
+          "name": "Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-11T04:59:38Z",
+          "completed_at": "2026-12-11T04:59:38Z"
+        },
+        {
+          "name": "Seed a fresh Maven repository with external dependencies only",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-11T04:59:38Z",
+          "completed_at": "2026-12-11T04:59:46Z"
+        },
+        {
+          "name": "Run full affected test suites and verify and audit all 729 typed study rows",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-11T04:59:46Z",
+          "completed_at": "2026-12-11T05:06:17Z"
+        },
+        {
+          "name": "Snapshot external dependencies after successful verification",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-11T05:06:17Z",
+          "completed_at": "2026-12-11T05:06:18Z"
+        },
+        {
+          "name": "Save qualified external polynomial dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-11T05:06:18Z",
+          "completed_at": "2026-12-11T05:06:20Z"
+        },
+        {
+          "name": "Retain typed study rows, audit, worker logs and module receipts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-11T05:06:20Z",
+          "completed_at": "2026-12-11T05:06:22Z"
+        },
+        {
+          "name": "Post Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-11T05:06:22Z",
+          "completed_at": "2026-12-11T05:06:22Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-11T05:06:22Z",
+          "completed_at": "2026-12-11T05:06:22Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-11T05:06:22Z",
+          "completed_at": "2026-12-11T05:06:22Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/carstenartur/Regelsuche/check-runs/149754735960",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": 1000503879,
+      "runner_name": "GitHub Actions 1000503879",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 149754735965,
+      "run_id": 48717134727,
+      "workflow_name": "CI",
+      "head_branch": "fix/accepted-context-main-da6ffdde-20261211",
+      "run_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/runs/48717134727",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOSiJVMM8AAAAi3hPtXQ",
+      "head_sha": "9a642488864afbb383fc9f35f122ca447e475818",
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/jobs/149754735965",
+      "html_url": "https://github.com/carstenartur/Regelsuche/actions/runs/48717134727/job/149754735965",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-11T04:59:04Z",
+      "started_at": "2026-12-11T04:59:07Z",
+      "completed_at": "2026-12-11T06:04:29Z",
+      "name": "Complete Git-free Maven lifecycle",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-11T04:59:08Z",
+          "completed_at": "2026-12-11T04:59:09Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-11T04:59:09Z",
+          "completed_at": "2026-12-11T04:59:45Z"
+        },
+        {
+          "name": "Restore scoped external full-reactor dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-11T04:59:45Z",
+          "completed_at": "2026-12-11T04:59:51Z"
+        },
+        {
+          "name": "Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-11T04:59:51Z",
+          "completed_at": "2026-12-11T04:59:51Z"
+        },
+        {
+          "name": "Locate the original Maven cache namespace after an exact miss",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 5,
+          "started_at": "2026-12-11T04:59:51Z",
+          "completed_at": "2026-12-11T04:59:51Z"
+        },
+        {
+          "name": "Bootstrap external dependencies from an accessible prior Maven cache",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6,
+          "started_at": "2026-12-11T04:59:51Z",
+          "completed_at": "2026-12-11T04:59:51Z"
+        },
+        {
+          "name": "Seed a fresh Maven repository with external dependencies only",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-11T04:59:51Z",
+          "completed_at": "2026-12-11T04:59:55Z"
+        },
+        {
+          "name": "Install independent Maven checkout prerequisites",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-11T04:59:55Z",
+          "completed_at": "2026-12-11T05:00:34Z"
+        },
+        {
+          "name": "Prepare the exact Git-free source archive",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-11T05:00:34Z",
+          "completed_at": "2026-12-11T05:01:27Z"
+        },
+        {
+          "name": "Reproduce full Maven lifecycle from a Git-free source archive",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-11T05:01:27Z",
+          "completed_at": "2026-12-11T06:04:13Z"
+        },
+        {
+          "name": "Snapshot external dependencies after successful verification",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-11T06:04:13Z",
+          "completed_at": "2026-12-11T06:04:15Z"
+        },
+        {
+          "name": "Save qualified external full-reactor dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-11T06:04:15Z",
+          "completed_at": "2026-12-11T06:04:17Z"
+        },
+        {
+          "name": "Retain evidence produced independently inside the Git-free source archive",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-11T06:04:17Z",
+          "completed_at": "2026-12-11T06:04:25Z"
+        },
+        {
+          "name": "Post Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25,
+          "started_at": "2026-12-11T06:04:25Z",
+          "completed_at": "2026-12-11T06:04:25Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 26,
+          "started_at": "2026-12-11T06:04:25Z",
+          "completed_at": "2026-12-11T06:04:25Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 27,
+          "started_at": "2026-12-11T06:04:25Z",
+          "completed_at": "2026-12-11T06:04:25Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/carstenartur/Regelsuche/check-runs/149754735965",
+      "labels": [
+        "ubuntu-22.04"
+      ],
+      "runner_id": 1000503885,
+      "runner_name": "GitHub Actions 1000503885",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 149754735970,
+      "run_id": 48717134727,
+      "workflow_name": "CI",
+      "head_branch": "fix/accepted-context-main-da6ffdde-20261211",
+      "run_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/runs/48717134727",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOSiJVMM8AAAAi3hPtYg",
+      "head_sha": "9a642488864afbb383fc9f35f122ca447e475818",
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/jobs/149754735970",
+      "html_url": "https://github.com/carstenartur/Regelsuche/actions/runs/48717134727/job/149754735970",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-11T04:59:04Z",
+      "started_at": "2026-12-11T04:59:07Z",
+      "completed_at": "2026-12-11T05:05:01Z",
+      "name": "Isolated SymPy runtime authority",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-11T04:59:08Z",
+          "completed_at": "2026-12-11T04:59:09Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-11T04:59:09Z",
+          "completed_at": "2026-12-11T04:59:44Z"
+        },
+        {
+          "name": "Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-11T04:59:44Z",
+          "completed_at": "2026-12-11T04:59:47Z"
+        },
+        {
+          "name": "Regenerate changed GraalPy lock and require exact parity",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-11T04:59:47Z",
+          "completed_at": "2026-12-11T05:00:08Z"
+        },
+        {
+          "name": "Run the complete SymPy runtime suite with coverage inside the pinned worker",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-11T05:00:08Z",
+          "completed_at": "2026-12-11T05:04:57Z"
+        },
+        {
+          "name": "Reproduce changed historical and knowledge comparisons in the pinned worker",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-11T05:04:57Z",
+          "completed_at": "2026-12-11T05:04:57Z"
+        },
+        {
+          "name": "Retain isolated SymPy runtime evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-11T05:04:57Z",
+          "completed_at": "2026-12-11T05:04:59Z"
+        },
+        {
+          "name": "Retain selected historical and knowledge evidence",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 8,
+          "started_at": "2026-12-11T05:04:59Z",
+          "completed_at": "2026-12-11T05:04:59Z"
+        },
+        {
+          "name": "Post Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-11T05:04:59Z",
+          "completed_at": "2026-12-11T05:04:59Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-11T05:04:59Z",
+          "completed_at": "2026-12-11T05:04:59Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-11T05:04:59Z",
+          "completed_at": "2026-12-11T05:04:59Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/carstenartur/Regelsuche/check-runs/149754735970",
+      "labels": [
+        "ubuntu-22.04"
+      ],
+      "runner_id": 1000503884,
+      "runner_name": "GitHub Actions 1000503884",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 149754736169,
+      "run_id": 48717134727,
+      "workflow_name": "CI",
+      "head_branch": "fix/accepted-context-main-da6ffdde-20261211",
+      "run_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/runs/48717134727",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOSiJVMM8AAAAi3hPuKQ",
+      "head_sha": "9a642488864afbb383fc9f35f122ca447e475818",
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/jobs/149754736169",
+      "html_url": "https://github.com/carstenartur/Regelsuche/actions/runs/48717134727/job/149754736169",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-11T04:59:04Z",
+      "started_at": "2026-12-11T04:59:06Z",
+      "completed_at": "2026-12-11T05:06:23Z",
+      "name": "Maven pinned native polynomial study",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-11T04:59:07Z",
+          "completed_at": "2026-12-11T04:59:08Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-11T04:59:08Z",
+          "completed_at": "2026-12-11T04:59:33Z"
+        },
+        {
+          "name": "Restore scoped external polynomial dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-11T04:59:33Z",
+          "completed_at": "2026-12-11T04:59:34Z"
+        },
+        {
+          "name": "Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-11T04:59:34Z",
+          "completed_at": "2026-12-11T04:59:34Z"
+        },
+        {
+          "name": "Seed a fresh Maven repository with external dependencies only",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-11T04:59:34Z",
+          "completed_at": "2026-12-11T04:59:35Z"
+        },
+        {
+          "name": "Run full affected test suites and verify all 675 native study rows",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-11T04:59:35Z",
+          "completed_at": "2026-12-11T05:06:18Z"
+        },
+        {
+          "name": "Snapshot external dependencies after successful verification",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-11T05:06:18Z",
+          "completed_at": "2026-12-11T05:06:18Z"
+        },
+        {
+          "name": "Save qualified external polynomial dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-11T05:06:18Z",
+          "completed_at": "2026-12-11T05:06:18Z"
+        },
+        {
+          "name": "Retain native study rows, worker logs and module receipts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-11T05:06:18Z",
+          "completed_at": "2026-12-11T05:06:22Z"
+        },
+        {
+          "name": "Post Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-11T05:06:22Z",
+          "completed_at": "2026-12-11T05:06:22Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-11T05:06:22Z",
+          "completed_at": "2026-12-11T05:06:22Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-11T05:06:22Z",
+          "completed_at": "2026-12-11T05:06:22Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/carstenartur/Regelsuche/check-runs/149754736169",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": 1000503886,
+      "runner_name": "GitHub Actions 1000503886",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 149757710754,
+      "run_id": 48717134727,
+      "workflow_name": "CI",
+      "head_branch": "fix/accepted-context-main-da6ffdde-20261211",
+      "run_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/runs/48717134727",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOSiJVMM8AAAAi3kFRog",
+      "head_sha": "9a642488864afbb383fc9f35f122ca447e475818",
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/jobs/149757710754",
+      "html_url": "https://github.com/carstenartur/Regelsuche/actions/runs/48717134727/job/149757710754",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-11T05:06:25Z",
+      "started_at": "2026-12-11T05:10:34Z",
+      "completed_at": "2026-12-11T05:11:54Z",
+      "name": "Typed source-only learning comparison",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-11T05:10:34Z",
+          "completed_at": "2026-12-11T05:10:36Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-11T05:10:36Z",
+          "completed_at": "2026-12-11T05:10:58Z"
+        },
+        {
+          "name": "Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-11T05:10:58Z",
+          "completed_at": "2026-12-11T05:10:59Z"
+        },
+        {
+          "name": "Download typed Maven polynomial archive",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-11T05:10:59Z",
+          "completed_at": "2026-12-11T05:11:01Z"
+        },
+        {
+          "name": "Download native Maven polynomial archive",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-11T05:11:01Z",
+          "completed_at": "2026-12-11T05:11:03Z"
+        },
+        {
+          "name": "Verify both raw archives and reject rehashed corruptions",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-11T05:11:03Z",
+          "completed_at": "2026-12-11T05:11:51Z"
+        },
+        {
+          "name": "Retain current raw archive qualification",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-11T05:11:51Z",
+          "completed_at": "2026-12-11T05:11:52Z"
+        },
+        {
+          "name": "Post Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-11T05:11:52Z",
+          "completed_at": "2026-12-11T05:11:52Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-11T05:11:52Z",
+          "completed_at": "2026-12-11T05:11:53Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-11T05:11:53Z",
+          "completed_at": "2026-12-11T05:11:53Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/carstenartur/Regelsuche/check-runs/149757710754",
+      "labels": [
+        "ubuntu-22.04"
+      ],
+      "runner_id": 1000503951,
+      "runner_name": "GitHub Actions 1000503951",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 149781701796,
+      "run_id": 48717134727,
+      "workflow_name": "CI",
+      "head_branch": "fix/accepted-context-main-da6ffdde-20261211",
+      "run_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/runs/48717134727",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOSiJVMM8AAAAi369kpA",
+      "head_sha": "9a642488864afbb383fc9f35f122ca447e475818",
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/jobs/149781701796",
+      "html_url": "https://github.com/carstenartur/Regelsuche/actions/runs/48717134727/job/149781701796",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-11T06:04:30Z",
+      "started_at": "2026-12-11T06:04:34Z",
+      "completed_at": "2026-12-11T06:08:17Z",
+      "name": "Checkout-local ciCheck",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-11T06:04:35Z",
+          "completed_at": "2026-12-11T06:04:36Z"
+        },
+        {
+          "name": "Reject incomplete verification authority",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 2,
+          "started_at": "2026-12-11T06:04:36Z",
+          "completed_at": "2026-12-11T06:04:36Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-11T06:04:36Z",
+          "completed_at": "2026-12-11T06:04:43Z"
+        },
+        {
+          "name": "Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-11T06:04:43Z",
+          "completed_at": "2026-12-11T06:04:46Z"
+        },
+        {
+          "name": "Download project-parallel Gradle coverage evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-11T06:04:46Z",
+          "completed_at": "2026-12-11T06:06:52Z"
+        },
+        {
+          "name": "Download isolated SymPy coverage evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-11T06:06:52Z",
+          "completed_at": "2026-12-11T06:06:54Z"
+        },
+        {
+          "name": "Download isolated JMH acceptance evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-11T06:06:54Z",
+          "completed_at": "2026-12-11T06:06:55Z"
+        },
+        {
+          "name": "Verify complete cross-authority coverage and render standard JaCoCo pages",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-11T06:06:55Z",
+          "completed_at": "2026-12-11T06:07:16Z"
+        },
+        {
+          "name": "Collect complete checkout-owned quality acceptance evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-11T06:07:16Z",
+          "completed_at": "2026-12-11T06:08:03Z"
+        },
+        {
+          "name": "Retain quality acceptance index and bound source files",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-11T06:08:03Z",
+          "completed_at": "2026-12-11T06:08:06Z"
+        },
+        {
+          "name": "Retain converged coverage evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-11T06:08:06Z",
+          "completed_at": "2026-12-11T06:08:13Z"
+        },
+        {
+          "name": "Record complete verification authority",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-11T06:08:13Z",
+          "completed_at": "2026-12-11T06:08:13Z"
+        },
+        {
+          "name": "Post Run actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23,
+          "started_at": "2026-12-11T06:08:13Z",
+          "completed_at": "2026-12-11T06:08:13Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 24,
+          "started_at": "2026-12-11T06:08:13Z",
+          "completed_at": "2026-12-11T06:08:14Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25,
+          "started_at": "2026-12-11T06:08:14Z",
+          "completed_at": "2026-12-11T06:08:14Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/carstenartur/Regelsuche/check-runs/149781701796",
+      "labels": [
+        "ubuntu-22.04"
+      ],
+      "runner_id": 1000504091,
+      "runner_name": "GitHub Actions 1000504091",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 149783318367,
+      "run_id": 48717134727,
+      "workflow_name": "CI",
+      "head_branch": "fix/accepted-context-main-da6ffdde-20261211",
+      "run_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/runs/48717134727",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOSiJVMM8AAAAi38gPXw",
+      "head_sha": "9a642488864afbb383fc9f35f122ca447e475818",
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/jobs/149783318367",
+      "html_url": "https://github.com/carstenartur/Regelsuche/actions/runs/48717134727/job/149783318367",
+      "status": "completed",
+      "conclusion": "skipped",
+      "created_at": "2026-12-11T06:08:18Z",
+      "started_at": "2026-12-11T06:08:18Z",
+      "completed_at": "2026-12-11T06:08:18Z",
+      "name": "Publish generated reports",
+      "steps": [],
+      "check_run_url": "https://api.github.com/repos/carstenartur/Regelsuche/check-runs/149783318367",
+      "labels": [
+        "ubuntu-22.04"
+      ],
+      "runner_id": null,
+      "runner_name": null,
+      "runner_group_id": null,
+      "runner_group_name": null
+    }
+  ],
+  "artifact_metadata": [
+    {
+      "id": 16492870190,
+      "node_id": "MDg6QXJ0aWZhY3QxNjQ5Mjg3MDE5MA==",
+      "name": "coverage-verification",
+      "size_in_bytes": 24055400,
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/16492870190",
+      "archive_download_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/16492870190/zip",
+      "expired": false,
+      "digest": "sha256:b2c9e9f86fd15506aa045d062894406fb4182c8f9b0b998848d5952a0c55c3fb",
+      "created_at": "2026-12-11T06:08:13Z",
+      "updated_at": "2026-12-11T06:08:13Z",
+      "expires_at": "2027-03-11T04:57:59Z",
+      "workflow_run": {
+        "id": 48717134727,
+        "repository_id": 1243764016,
+        "head_repository_id": 1243764016,
+        "head_branch": "fix/accepted-context-main-da6ffdde-20261211",
+        "head_sha": "9a642488864afbb383fc9f35f122ca447e475818"
+      }
+    },
+    {
+      "id": 16492615528,
+      "node_id": "MDg6QXJ0aWZhY3QxNjQ5MjYxNTUyOA==",
+      "name": "git-free-maven-verification",
+      "size_in_bytes": 10886760,
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/16492615528",
+      "archive_download_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/16492615528/zip",
+      "expired": false,
+      "digest": "sha256:bfcf3d9c7a6cdbc0d5bc07441e37fe5708e080aec10a4d91a12a257bf60ad77f",
+      "created_at": "2026-12-11T06:04:24Z",
+      "updated_at": "2026-12-11T06:04:24Z",
+      "expires_at": "2027-03-11T04:57:59Z",
+      "workflow_run": {
+        "id": 48717134727,
+        "repository_id": 1243764016,
+        "head_repository_id": 1243764016,
+        "head_branch": "fix/accepted-context-main-da6ffdde-20261211",
+        "head_sha": "9a642488864afbb383fc9f35f122ca447e475818"
+      }
+    },
+    {
+      "id": 16492426800,
+      "node_id": "MDg6QXJ0aWZhY3QxNjQ5MjQyNjgwMA==",
+      "name": "quality-acceptance-evidence",
+      "size_in_bytes": 29446278,
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/16492426800",
+      "archive_download_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/16492426800/zip",
+      "expired": false,
+      "digest": "sha256:f66291a068814e3396ab24780ad7afe8e3dac065e680e20c56c97967ef0dff47",
+      "created_at": "2026-12-11T06:08:06Z",
+      "updated_at": "2026-12-11T06:08:06Z",
+      "expires_at": "2027-03-11T04:57:59Z",
+      "workflow_run": {
+        "id": 48717134727,
+        "repository_id": 1243764016,
+        "head_repository_id": 1243764016,
+        "head_branch": "fix/accepted-context-main-da6ffdde-20261211",
+        "head_sha": "9a642488864afbb383fc9f35f122ca447e475818"
+      }
+    },
+    {
+      "id": 16492044089,
+      "node_id": "MDg6QXJ0aWZhY3QxNjQ5MjA0NDA4OQ==",
+      "name": "maven-product-verification",
+      "size_in_bytes": 8408392,
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/16492044089",
+      "archive_download_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/16492044089/zip",
+      "expired": false,
+      "digest": "sha256:09607f822e5fed346392e95f59308b60382845f12f49ad3ebc4c0e8ed51a8639",
+      "created_at": "2026-12-11T06:02:59Z",
+      "updated_at": "2026-12-11T06:02:59Z",
+      "expires_at": "2027-03-11T04:57:59Z",
+      "workflow_run": {
+        "id": 48717134727,
+        "repository_id": 1243764016,
+        "head_repository_id": 1243764016,
+        "head_branch": "fix/accepted-context-main-da6ffdde-20261211",
+        "head_sha": "9a642488864afbb383fc9f35f122ca447e475818"
+      }
+    },
+    {
+      "id": 16491842148,
+      "node_id": "MDg6QXJ0aWZhY3QxNjQ5MTg0MjE0OA==",
+      "name": "maven-full-reactor-verification",
+      "size_in_bytes": 118505393,
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/16491842148",
+      "archive_download_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/16491842148/zip",
+      "expired": false,
+      "digest": "sha256:2e67aeb59bcaab0ca753647fea94127a9d19e265de90e411b9c4354f9617209c",
+      "created_at": "2026-12-11T06:02:08Z",
+      "updated_at": "2026-12-11T06:02:08Z",
+      "expires_at": "2027-03-11T04:57:59Z",
+      "workflow_run": {
+        "id": 48717134727,
+        "repository_id": 1243764016,
+        "head_repository_id": 1243764016,
+        "head_branch": "fix/accepted-context-main-da6ffdde-20261211",
+        "head_sha": "9a642488864afbb383fc9f35f122ca447e475818"
+      }
+    },
+    {
+      "id": 16489606471,
+      "node_id": "MDg6QXJ0aWZhY3QxNjQ4OTYwNjQ3MQ==",
+      "name": "maven-schema-polynomial-9a642488864afbb383fc9f35f122ca447e475818",
+      "size_in_bytes": 46045608,
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/16489606471",
+      "archive_download_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/16489606471/zip",
+      "expired": false,
+      "digest": "sha256:0739abe9587d100934f1d4310b4f81b45e895e58e7e13447049629a52cdaf84a",
+      "created_at": "2026-12-11T05:10:08Z",
+      "updated_at": "2026-12-11T05:10:08Z",
+      "expires_at": "2027-03-11T04:57:59Z",
+      "workflow_run": {
+        "id": 48717134727,
+        "repository_id": 1243764016,
+        "head_repository_id": 1243764016,
+        "head_branch": "fix/accepted-context-main-da6ffdde-20261211",
+        "head_sha": "9a642488864afbb383fc9f35f122ca447e475818"
+      }
+    },
+    {
+      "id": 16489605004,
+      "node_id": "MDg6QXJ0aWZhY3QxNjQ4OTYwNTAwNA==",
+      "name": "native-scalar-worker-transfer",
+      "size_in_bytes": 2542,
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/16489605004",
+      "archive_download_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/16489605004/zip",
+      "expired": false,
+      "digest": "sha256:9d45541e0285b2e14384c22250de18de30ec48fe01d2c642ca2052e11d5bf3bd",
+      "created_at": "2026-12-11T05:03:48Z",
+      "updated_at": "2026-12-11T05:03:48Z",
+      "expires_at": "2027-03-11T04:57:59Z",
+      "workflow_run": {
+        "id": 48717134727,
+        "repository_id": 1243764016,
+        "head_repository_id": 1243764016,
+        "head_branch": "fix/accepted-context-main-da6ffdde-20261211",
+        "head_sha": "9a642488864afbb383fc9f35f122ca447e475818"
+      }
+    },
+    {
+      "id": 16489540143,
+      "node_id": "MDg6QXJ0aWZhY3QxNjQ4OTU0MDE0Mw==",
+      "name": "native-scalar-transport",
+      "size_in_bytes": 2061,
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/16489540143",
+      "archive_download_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/16489540143/zip",
+      "expired": false,
+      "digest": "sha256:3852d3095f9f8426d8779bfb8b5f8977fba7ebfc3ca3f9b24cf0aeb7c06148e8",
+      "created_at": "2026-12-11T05:03:47Z",
+      "updated_at": "2026-12-11T05:03:47Z",
+      "expires_at": "2027-03-11T04:57:59Z",
+      "workflow_run": {
+        "id": 48717134727,
+        "repository_id": 1243764016,
+        "head_repository_id": 1243764016,
+        "head_branch": "fix/accepted-context-main-da6ffdde-20261211",
+        "head_sha": "9a642488864afbb383fc9f35f122ca447e475818"
+      }
+    },
+    {
+      "id": 16489331040,
+      "node_id": "MDg6QXJ0aWZhY3QxNjQ4OTMzMTA0MA==",
+      "name": "maven-student-sdk-archive-qualification-9a642488864afbb383fc9f35f122ca447e475818",
+      "size_in_bytes": 499495,
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/16489331040",
+      "archive_download_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/16489331040/zip",
+      "expired": false,
+      "digest": "sha256:18a26c64e7d2ff0a4e2eac6f24e88ecf7812fbeac40ad37c1410c2985ab86dfc",
+      "created_at": "2026-12-11T05:07:59Z",
+      "updated_at": "2026-12-11T05:07:59Z",
+      "expires_at": "2027-03-11T04:57:59Z",
+      "workflow_run": {
+        "id": 48717134727,
+        "repository_id": 1243764016,
+        "head_repository_id": 1243764016,
+        "head_branch": "fix/accepted-context-main-da6ffdde-20261211",
+        "head_sha": "9a642488864afbb383fc9f35f122ca447e475818"
+      }
+    },
+    {
+      "id": 16489210302,
+      "node_id": "MDg6QXJ0aWZhY3QxNjQ4OTIxMDMwMg==",
+      "name": "native-polynomial-pilot-9a642488864afbb383fc9f35f122ca447e475818",
+      "size_in_bytes": 991816,
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/16489210302",
+      "archive_download_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/16489210302/zip",
+      "expired": false,
+      "digest": "sha256:958fe822fcfa989f47fda49451a2feeea75db0d247bbb041cd607978f774d1c7",
+      "created_at": "2026-12-11T05:01:03Z",
+      "updated_at": "2026-12-11T05:01:03Z",
+      "expires_at": "2027-03-11T04:57:59Z",
+      "workflow_run": {
+        "id": 48717134727,
+        "repository_id": 1243764016,
+        "head_repository_id": 1243764016,
+        "head_branch": "fix/accepted-context-main-da6ffdde-20261211",
+        "head_sha": "9a642488864afbb383fc9f35f122ca447e475818"
+      }
+    },
+    {
+      "id": 16488864543,
+      "node_id": "MDg6QXJ0aWZhY3QxNjQ4ODg2NDU0Mw==",
+      "name": "repository-verification",
+      "size_in_bytes": 1424153755,
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/16488864543",
+      "archive_download_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/16488864543/zip",
+      "expired": false,
+      "digest": "sha256:83cf8e828734ba232b0667f201a68ec6f07781e68ade07390ff99284d24d1207",
+      "created_at": "2026-12-11T05:31:44Z",
+      "updated_at": "2026-12-11T05:31:44Z",
+      "expires_at": "2027-03-11T04:57:59Z",
+      "workflow_run": {
+        "id": 48717134727,
+        "repository_id": 1243764016,
+        "head_repository_id": 1243764016,
+        "head_branch": "fix/accepted-context-main-da6ffdde-20261211",
+        "head_sha": "9a642488864afbb383fc9f35f122ca447e475818"
+      }
+    },
+    {
+      "id": 16488853273,
+      "node_id": "MDg6QXJ0aWZhY3QxNjQ4ODg1MzI3Mw==",
+      "name": "jmh-verification",
+      "size_in_bytes": 101334,
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/16488853273",
+      "archive_download_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/16488853273/zip",
+      "expired": false,
+      "digest": "sha256:8a6abe120638c222f06e808160b6b6faea133cbcdd73f696cbe92f975e0b800c",
+      "created_at": "2026-12-11T05:21:27Z",
+      "updated_at": "2026-12-11T05:21:27Z",
+      "expires_at": "2027-03-11T04:57:59Z",
+      "workflow_run": {
+        "id": 48717134727,
+        "repository_id": 1243764016,
+        "head_repository_id": 1243764016,
+        "head_branch": "fix/accepted-context-main-da6ffdde-20261211",
+        "head_sha": "9a642488864afbb383fc9f35f122ca447e475818"
+      }
+    },
+    {
+      "id": 16488639937,
+      "node_id": "MDg6QXJ0aWZhY3QxNjQ4ODYzOTkzNw==",
+      "name": "native-scalar-failsafe",
+      "size_in_bytes": 2740,
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/16488639937",
+      "archive_download_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/16488639937/zip",
+      "expired": false,
+      "digest": "sha256:fc8e0942b626438baef734298d9e5fcc4a4919685b6d0ae43bbfb82c1db33f39",
+      "created_at": "2026-12-11T05:03:46Z",
+      "updated_at": "2026-12-11T05:03:46Z",
+      "expires_at": "2027-03-11T04:57:59Z",
+      "workflow_run": {
+        "id": 48717134727,
+        "repository_id": 1243764016,
+        "head_repository_id": 1243764016,
+        "head_branch": "fix/accepted-context-main-da6ffdde-20261211",
+        "head_sha": "9a642488864afbb383fc9f35f122ca447e475818"
+      }
+    },
+    {
+      "id": 16488634971,
+      "node_id": "MDg6QXJ0aWZhY3QxNjQ4ODYzNDk3MQ==",
+      "name": "native-scalar-reproduction",
+      "size_in_bytes": 174842,
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/16488634971",
+      "archive_download_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/16488634971/zip",
+      "expired": false,
+      "digest": "sha256:71640fad860b75ab5eab5dd3d8b57994b26033a80dea1edbcb0863d565144dfe",
+      "created_at": "2026-12-11T05:03:45Z",
+      "updated_at": "2026-12-11T05:03:45Z",
+      "expires_at": "2027-03-11T04:57:59Z",
+      "workflow_run": {
+        "id": 48717134727,
+        "repository_id": 1243764016,
+        "head_repository_id": 1243764016,
+        "head_branch": "fix/accepted-context-main-da6ffdde-20261211",
+        "head_sha": "9a642488864afbb383fc9f35f122ca447e475818"
+      }
+    },
+    {
+      "id": 16488599231,
+      "node_id": "MDg6QXJ0aWZhY3QxNjQ4ODU5OTIzMQ==",
+      "name": "preflight-contracts",
+      "size_in_bytes": 134588,
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/16488599231",
+      "archive_download_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/16488599231/zip",
+      "expired": false,
+      "digest": "sha256:d36b7446970a80140482ac9d857c642f80476289680238986562357763a83393",
+      "created_at": "2026-12-11T04:59:00Z",
+      "updated_at": "2026-12-11T04:59:00Z",
+      "expires_at": "2027-03-11T04:57:59Z",
+      "workflow_run": {
+        "id": 48717134727,
+        "repository_id": 1243764016,
+        "head_repository_id": 1243764016,
+        "head_branch": "fix/accepted-context-main-da6ffdde-20261211",
+        "head_sha": "9a642488864afbb383fc9f35f122ca447e475818"
+      }
+    },
+    {
+      "id": 16488523832,
+      "node_id": "MDg6QXJ0aWZhY3QxNjQ4ODUyMzgzMg==",
+      "name": "checked-proof-evidence-48717134727-1",
+      "size_in_bytes": 227299142,
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/16488523832",
+      "archive_download_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/16488523832/zip",
+      "expired": false,
+      "digest": "sha256:dff0b06d51f0e10622c75129764e5a3ff6e3100953dff0a1f221ce02e5db6eeb",
+      "created_at": "2026-12-11T05:08:21Z",
+      "updated_at": "2026-12-11T05:08:21Z",
+      "expires_at": "2027-03-11T04:57:59Z",
+      "workflow_run": {
+        "id": 48717134727,
+        "repository_id": 1243764016,
+        "head_repository_id": 1243764016,
+        "head_branch": "fix/accepted-context-main-da6ffdde-20261211",
+        "head_sha": "9a642488864afbb383fc9f35f122ca447e475818"
+      }
+    },
+    {
+      "id": 16488518566,
+      "node_id": "MDg6QXJ0aWZhY3QxNjQ4ODUxODU2Ng==",
+      "name": "maven-typed-polynomial-9a642488864afbb383fc9f35f122ca447e475818",
+      "size_in_bytes": 5386692,
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/16488518566",
+      "archive_download_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/16488518566/zip",
+      "expired": false,
+      "digest": "sha256:90966060a783eedad8559328a216d1c6e44a409a53ce9a8300dc5251fa40764e",
+      "created_at": "2026-12-11T05:06:22Z",
+      "updated_at": "2026-12-11T05:06:22Z",
+      "expires_at": "2027-03-11T04:57:59Z",
+      "workflow_run": {
+        "id": 48717134727,
+        "repository_id": 1243764016,
+        "head_repository_id": 1243764016,
+        "head_branch": "fix/accepted-context-main-da6ffdde-20261211",
+        "head_sha": "9a642488864afbb383fc9f35f122ca447e475818"
+      }
+    },
+    {
+      "id": 16488388793,
+      "node_id": "MDg6QXJ0aWZhY3QxNjQ4ODM4ODc5Mw==",
+      "name": "maven-native-polynomial-9a642488864afbb383fc9f35f122ca447e475818",
+      "size_in_bytes": 38229920,
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/16488388793",
+      "archive_download_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/16488388793/zip",
+      "expired": false,
+      "digest": "sha256:ed12ffc3ba8c27e1e4ce19d149a7176c273c3bb04a23a56a87c16b084df6e912",
+      "created_at": "2026-12-11T05:06:21Z",
+      "updated_at": "2026-12-11T05:06:21Z",
+      "expires_at": "2027-03-11T04:57:59Z",
+      "workflow_run": {
+        "id": 48717134727,
+        "repository_id": 1243764016,
+        "head_repository_id": 1243764016,
+        "head_branch": "fix/accepted-context-main-da6ffdde-20261211",
+        "head_sha": "9a642488864afbb383fc9f35f122ca447e475818"
+      }
+    },
+    {
+      "id": 16488293887,
+      "node_id": "MDg6QXJ0aWZhY3QxNjQ4ODI5Mzg4Nw==",
+      "name": "sympy-runtime-verification",
+      "size_in_bytes": 2778656,
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/16488293887",
+      "archive_download_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/16488293887/zip",
+      "expired": false,
+      "digest": "sha256:1bdd6090086ee5709afff11e470e8d0da10d6ddefcfc9340d2db605e7d78288a",
+      "created_at": "2026-12-11T05:04:59Z",
+      "updated_at": "2026-12-11T05:04:59Z",
+      "expires_at": "2027-03-11T04:57:59Z",
+      "workflow_run": {
+        "id": 48717134727,
+        "repository_id": 1243764016,
+        "head_repository_id": 1243764016,
+        "head_branch": "fix/accepted-context-main-da6ffdde-20261211",
+        "head_sha": "9a642488864afbb383fc9f35f122ca447e475818"
+      }
+    },
+    {
+      "id": 16487979876,
+      "node_id": "MDg6QXJ0aWZhY3QxNjQ4Nzk3OTg3Ng==",
+      "name": "polynomial-archive-qualification-9a642488864afbb383fc9f35f122ca447e475818",
+      "size_in_bytes": 1068,
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/16487979876",
+      "archive_download_url": "https://api.github.com/repos/carstenartur/Regelsuche/actions/artifacts/16487979876/zip",
+      "expired": false,
+      "digest": "sha256:afee9e79e3b3adfd1ed00cc1b24e67f0876cb2d65816e0891d650fd84c8e484a",
+      "created_at": "2026-12-11T05:11:52Z",
+      "updated_at": "2026-12-11T05:11:52Z",
+      "expires_at": "2027-03-11T04:57:59Z",
+      "workflow_run": {
+        "id": 48717134727,
+        "repository_id": 1243764016,
+        "head_repository_id": 1243764016,
+        "head_branch": "fix/accepted-context-main-da6ffdde-20261211",
+        "head_sha": "9a642488864afbb383fc9f35f122ca447e475818"
+      }
+    }
+  ],
+  "actual_accepted_main": {
+    "schema": "accepted-main-source-identity/v1",
+    "repository": "carstenartur/Regelsuche",
+    "pr": 1653,
+    "merged_at": "2026-12-11T06:10:01Z",
+    "source_commit": "dea471a0e915989100237c3a6f1d1c43d80e8dee",
+    "source_tree": "a4eb2f50a4e810b87e28e90c4701cd913b43752d",
+    "source_parents": [
+      "b0a98fea417a5e3e7d73899ae745179faea1abea",
+      "9a642488864afbb383fc9f35f122ca447e475818"
+    ],
+    "qualified_pr_head": "9a642488864afbb383fc9f35f122ca447e475818",
+    "qualified_test_merge": "362f1bdbdfeb6c919aa1cc0861aaaabadb1915a4",
+    "qualified_test_tree": "a4eb2f50a4e810b87e28e90c4701cd913b43752d",
+    "qualification_run": 48717134727,
+    "ci_event": "pull_request",
+    "ci_publication": "legitimately skipped for PR",
+    "github_pull_request": {
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/pulls/1653",
+      "id": 5768806136,
+      "node_id": "PR_kwDOSiJVMM8AAAABV9j--A",
+      "html_url": "https://github.com/carstenartur/Regelsuche/pull/1653",
+      "diff_url": "https://github.com/carstenartur/Regelsuche/pull/1653.diff",
+      "patch_url": "https://github.com/carstenartur/Regelsuche/pull/1653.patch",
+      "issue_url": "https://api.github.com/repos/carstenartur/Regelsuche/issues/1653",
+      "commits_url": "https://api.github.com/repos/carstenartur/Regelsuche/pulls/1653/commits",
+      "review_comments_url": "https://api.github.com/repos/carstenartur/Regelsuche/pulls/1653/comments",
+      "review_comment_url": "https://api.github.com/repos/carstenartur/Regelsuche/pulls/comments{/number}",
+      "comments_url": "https://api.github.com/repos/carstenartur/Regelsuche/issues/1653/comments",
+      "statuses_url": "https://api.github.com/repos/carstenartur/Regelsuche/statuses/9a642488864afbb383fc9f35f122ca447e475818",
+      "number": 1653,
+      "state": "closed",
+      "locked": false,
+      "title": "Refresh context reference from independently accepted main da6ffdde",
+      "user": {
+        "login": "carstenartur",
+        "id": 3164220,
+        "node_id": "MDQ6VXNlcjMxNjQyMjA=",
+        "avatar_url": "https://avatars.githubusercontent.com/u/3164220?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/carstenartur",
+        "html_url": "https://github.com/carstenartur",
+        "followers_url": "https://api.github.com/users/carstenartur/followers",
+        "following_url": "https://api.github.com/users/carstenartur/following{/other_user}",
+        "gists_url": "https://api.github.com/users/carstenartur/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/carstenartur/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/carstenartur/subscriptions",
+        "organizations_url": "https://api.github.com/users/carstenartur/orgs",
+        "repos_url": "https://api.github.com/users/carstenartur/repos",
+        "events_url": "https://api.github.com/users/carstenartur/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/carstenartur/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "body": "## Why\nThe context-growth reference predates several already accepted changes on main. Integrating the open PRs with the actual current main can therefore exceed the unchanged per-reference growth budget even when their other native checks pass.\n\n## Change\nRefresh the reference exclusively from accepted main `da6ffdde95070b08bf1ada01702783372e0c19ec`, whose original [main push CI](https://github.com/carstenartur/Regelsuche/actions/runs/48700128603) passed all 14 authorities and the required aggregate.\n\nThe checked-in history contains a fresh, complete native reproduction of that exact accepted source, its original baseline, the previous active baseline, original CI metadata, a byte-level source inventory and a compressed reproduction archive. The original 1.4 GB CI archive was not downloaded; the newly generated reports are explicitly identified as a fresh reproduction.\n\nNo Java, POM, workflow, selector, threshold, estimator weight or policy file changes. All seven policy hashes remain unchanged. The accepted reference is 1,154,080 context units and independently passed against its own original reference at +14,670, below the unchanged +15,000 cap.\n\n## Verification\n- Reference source: 8,875 tracked blobs; 8,873 byte-identical and exactly two declared LF-to-CRLF batch-file conversions, independently checked in binary mode.\n- Exact final candidate tree `a4eb2f50a4e810b87e28e90c4701cd913b43752d`: all four complete native gates pass.\n- Candidate context: 1,161,240 (+7,160 against the accepted reference).\n- 17 method hotspots checked, zero violations; all eight negative controls pass.\n- Snapshot bytes are exactly the generated accepted-main snapshot, SHA-256 `807f22b645e5cd80c3c70fbfd9dfdd837aca0c43284014f7dea0a5a69f792bc5`.\n- Independent review completed. Full GitHub CI on this published head remains required before merge.\n\nThis is a narrow dependency for the current PR integrations. Each feature integration must pass its own unchanged quality checks.",
+      "labels": [],
+      "milestone": null,
+      "active_lock_reason": null,
+      "created_at": "2026-12-11T04:57:56Z",
+      "updated_at": "2026-12-11T06:10:01Z",
+      "closed_at": "2026-12-11T06:10:01Z",
+      "merged_at": "2026-12-11T06:10:01Z",
+      "merge_commit_sha": "dea471a0e915989100237c3a6f1d1c43d80e8dee",
+      "assignee": null,
+      "assignees": [],
+      "requested_reviewers": [],
+      "requested_teams": [],
+      "head": {
+        "label": "carstenartur:fix/accepted-context-main-da6ffdde-20261211",
+        "ref": "fix/accepted-context-main-da6ffdde-20261211",
+        "repo": {
+          "id": 1243764016,
+          "node_id": "R_kgDOSiJVMA",
+          "name": "Regelsuche",
+          "full_name": "carstenartur/Regelsuche",
+          "owner": {
+            "login": "carstenartur",
+            "id": 3164220,
+            "node_id": "MDQ6VXNlcjMxNjQyMjA=",
+            "avatar_url": "https://avatars.githubusercontent.com/u/3164220?v=4",
+            "gravatar_id": "",
+            "url": "https://api.github.com/users/carstenartur",
+            "html_url": "https://github.com/carstenartur",
+            "followers_url": "https://api.github.com/users/carstenartur/followers",
+            "following_url": "https://api.github.com/users/carstenartur/following{/other_user}",
+            "gists_url": "https://api.github.com/users/carstenartur/gists{/gist_id}",
+            "starred_url": "https://api.github.com/users/carstenartur/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/carstenartur/subscriptions",
+            "organizations_url": "https://api.github.com/users/carstenartur/orgs",
+            "repos_url": "https://api.github.com/users/carstenartur/repos",
+            "events_url": "https://api.github.com/users/carstenartur/events{/privacy}",
+            "received_events_url": "https://api.github.com/users/carstenartur/received_events",
+            "type": "User",
+            "user_view_type": "public",
+            "site_admin": false
+          },
+          "private": false,
+          "fork": false,
+          "archived": false,
+          "disabled": false,
+          "description": "Experimental mathematics and symbolic discovery platform for rewrite search, equality saturation, hypothesis mining, counterexample search, proof workflows, and reproducible mathematical exploration. Regelsuche treats mathematics not as a collection of algorithms, but as a searchable game of transformations.",
+          "homepage": "https://carstenartur.github.io/Regelsuche/",
+          "language": "Java",
+          "visibility": "public",
+          "is_template": false,
+          "topics": [
+            "computer-algebra",
+            "equality-saturation",
+            "formal-verification",
+            "graph-search",
+            "java",
+            "neo4j",
+            "symbolic-math",
+            "term-rewriting"
+          ],
+          "forks_count": 0,
+          "forks": 0,
+          "stargazers_count": 0,
+          "watchers_count": 0,
+          "watchers": 0,
+          "open_issues_count": 19,
+          "open_issues": 19,
+          "size": 676606,
+          "default_branch": "main",
+          "has_issues": true,
+          "has_projects": true,
+          "has_wiki": true,
+          "has_pages": true,
+          "has_downloads": false,
+          "has_discussions": false,
+          "has_pull_requests": true,
+          "pushed_at": "2026-12-11T06:10:00Z",
+          "created_at": "2026-05-19T16:35:09Z",
+          "updated_at": "2026-11-17T17:31:48Z",
+          "allow_forking": true,
+          "web_commit_signoff_required": false,
+          "pull_request_creation_policy": "all",
+          "license": {
+            "key": "mit",
+            "name": "MIT License",
+            "url": "https://api.github.com/licenses/mit",
+            "spdx_id": "MIT",
+            "node_id": "MDc6TGljZW5zZTEz"
+          },
+          "url": "https://api.github.com/repos/carstenartur/Regelsuche",
+          "html_url": "https://github.com/carstenartur/Regelsuche",
+          "archive_url": "https://api.github.com/repos/carstenartur/Regelsuche/{archive_format}{/ref}",
+          "assignees_url": "https://api.github.com/repos/carstenartur/Regelsuche/assignees{/user}",
+          "blobs_url": "https://api.github.com/repos/carstenartur/Regelsuche/git/blobs{/sha}",
+          "branches_url": "https://api.github.com/repos/carstenartur/Regelsuche/branches{/branch}",
+          "collaborators_url": "https://api.github.com/repos/carstenartur/Regelsuche/collaborators{/collaborator}",
+          "comments_url": "https://api.github.com/repos/carstenartur/Regelsuche/comments{/number}",
+          "commits_url": "https://api.github.com/repos/carstenartur/Regelsuche/commits{/sha}",
+          "compare_url": "https://api.github.com/repos/carstenartur/Regelsuche/compare/{base}...{head}",
+          "contents_url": "https://api.github.com/repos/carstenartur/Regelsuche/contents/{+path}",
+          "contributors_url": "https://api.github.com/repos/carstenartur/Regelsuche/contributors",
+          "deployments_url": "https://api.github.com/repos/carstenartur/Regelsuche/deployments",
+          "downloads_url": "https://api.github.com/repos/carstenartur/Regelsuche/downloads",
+          "events_url": "https://api.github.com/repos/carstenartur/Regelsuche/events",
+          "forks_url": "https://api.github.com/repos/carstenartur/Regelsuche/forks",
+          "git_commits_url": "https://api.github.com/repos/carstenartur/Regelsuche/git/commits{/sha}",
+          "git_refs_url": "https://api.github.com/repos/carstenartur/Regelsuche/git/refs{/sha}",
+          "git_tags_url": "https://api.github.com/repos/carstenartur/Regelsuche/git/tags{/sha}",
+          "git_url": "git://github.com/carstenartur/Regelsuche.git",
+          "issue_comment_url": "https://api.github.com/repos/carstenartur/Regelsuche/issues/comments{/number}",
+          "issue_events_url": "https://api.github.com/repos/carstenartur/Regelsuche/issues/events{/number}",
+          "issues_url": "https://api.github.com/repos/carstenartur/Regelsuche/issues{/number}",
+          "keys_url": "https://api.github.com/repos/carstenartur/Regelsuche/keys{/key_id}",
+          "labels_url": "https://api.github.com/repos/carstenartur/Regelsuche/labels{/name}",
+          "languages_url": "https://api.github.com/repos/carstenartur/Regelsuche/languages",
+          "merges_url": "https://api.github.com/repos/carstenartur/Regelsuche/merges",
+          "milestones_url": "https://api.github.com/repos/carstenartur/Regelsuche/milestones{/number}",
+          "notifications_url": "https://api.github.com/repos/carstenartur/Regelsuche/notifications{?since,all,participating}",
+          "pulls_url": "https://api.github.com/repos/carstenartur/Regelsuche/pulls{/number}",
+          "releases_url": "https://api.github.com/repos/carstenartur/Regelsuche/releases{/id}",
+          "ssh_url": "git@github.com:carstenartur/Regelsuche.git",
+          "stargazers_url": "https://api.github.com/repos/carstenartur/Regelsuche/stargazers",
+          "statuses_url": "https://api.github.com/repos/carstenartur/Regelsuche/statuses/{sha}",
+          "subscribers_url": "https://api.github.com/repos/carstenartur/Regelsuche/subscribers",
+          "subscription_url": "https://api.github.com/repos/carstenartur/Regelsuche/subscription",
+          "tags_url": "https://api.github.com/repos/carstenartur/Regelsuche/tags",
+          "teams_url": "https://api.github.com/repos/carstenartur/Regelsuche/teams",
+          "trees_url": "https://api.github.com/repos/carstenartur/Regelsuche/git/trees{/sha}",
+          "clone_url": "https://github.com/carstenartur/Regelsuche.git",
+          "mirror_url": null,
+          "hooks_url": "https://api.github.com/repos/carstenartur/Regelsuche/hooks",
+          "svn_url": "https://github.com/carstenartur/Regelsuche"
+        },
+        "sha": "9a642488864afbb383fc9f35f122ca447e475818",
+        "user": {
+          "login": "carstenartur",
+          "id": 3164220,
+          "node_id": "MDQ6VXNlcjMxNjQyMjA=",
+          "avatar_url": "https://avatars.githubusercontent.com/u/3164220?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/carstenartur",
+          "html_url": "https://github.com/carstenartur",
+          "followers_url": "https://api.github.com/users/carstenartur/followers",
+          "following_url": "https://api.github.com/users/carstenartur/following{/other_user}",
+          "gists_url": "https://api.github.com/users/carstenartur/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/carstenartur/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/carstenartur/subscriptions",
+          "organizations_url": "https://api.github.com/users/carstenartur/orgs",
+          "repos_url": "https://api.github.com/users/carstenartur/repos",
+          "events_url": "https://api.github.com/users/carstenartur/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/carstenartur/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        }
+      },
+      "base": {
+        "label": "carstenartur:main",
+        "ref": "main",
+        "repo": {
+          "id": 1243764016,
+          "node_id": "R_kgDOSiJVMA",
+          "name": "Regelsuche",
+          "full_name": "carstenartur/Regelsuche",
+          "owner": {
+            "login": "carstenartur",
+            "id": 3164220,
+            "node_id": "MDQ6VXNlcjMxNjQyMjA=",
+            "avatar_url": "https://avatars.githubusercontent.com/u/3164220?v=4",
+            "gravatar_id": "",
+            "url": "https://api.github.com/users/carstenartur",
+            "html_url": "https://github.com/carstenartur",
+            "followers_url": "https://api.github.com/users/carstenartur/followers",
+            "following_url": "https://api.github.com/users/carstenartur/following{/other_user}",
+            "gists_url": "https://api.github.com/users/carstenartur/gists{/gist_id}",
+            "starred_url": "https://api.github.com/users/carstenartur/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/carstenartur/subscriptions",
+            "organizations_url": "https://api.github.com/users/carstenartur/orgs",
+            "repos_url": "https://api.github.com/users/carstenartur/repos",
+            "events_url": "https://api.github.com/users/carstenartur/events{/privacy}",
+            "received_events_url": "https://api.github.com/users/carstenartur/received_events",
+            "type": "User",
+            "user_view_type": "public",
+            "site_admin": false
+          },
+          "private": false,
+          "fork": false,
+          "archived": false,
+          "disabled": false,
+          "description": "Experimental mathematics and symbolic discovery platform for rewrite search, equality saturation, hypothesis mining, counterexample search, proof workflows, and reproducible mathematical exploration. Regelsuche treats mathematics not as a collection of algorithms, but as a searchable game of transformations.",
+          "homepage": "https://carstenartur.github.io/Regelsuche/",
+          "language": "Java",
+          "visibility": "public",
+          "is_template": false,
+          "topics": [
+            "computer-algebra",
+            "equality-saturation",
+            "formal-verification",
+            "graph-search",
+            "java",
+            "neo4j",
+            "symbolic-math",
+            "term-rewriting"
+          ],
+          "forks_count": 0,
+          "forks": 0,
+          "stargazers_count": 0,
+          "watchers_count": 0,
+          "watchers": 0,
+          "open_issues_count": 19,
+          "open_issues": 19,
+          "size": 676606,
+          "default_branch": "main",
+          "has_issues": true,
+          "has_projects": true,
+          "has_wiki": true,
+          "has_pages": true,
+          "has_downloads": false,
+          "has_discussions": false,
+          "has_pull_requests": true,
+          "pushed_at": "2026-12-11T06:10:00Z",
+          "created_at": "2026-05-19T16:35:09Z",
+          "updated_at": "2026-11-17T17:31:48Z",
+          "allow_forking": true,
+          "web_commit_signoff_required": false,
+          "pull_request_creation_policy": "all",
+          "license": {
+            "key": "mit",
+            "name": "MIT License",
+            "url": "https://api.github.com/licenses/mit",
+            "spdx_id": "MIT",
+            "node_id": "MDc6TGljZW5zZTEz"
+          },
+          "url": "https://api.github.com/repos/carstenartur/Regelsuche",
+          "html_url": "https://github.com/carstenartur/Regelsuche",
+          "archive_url": "https://api.github.com/repos/carstenartur/Regelsuche/{archive_format}{/ref}",
+          "assignees_url": "https://api.github.com/repos/carstenartur/Regelsuche/assignees{/user}",
+          "blobs_url": "https://api.github.com/repos/carstenartur/Regelsuche/git/blobs{/sha}",
+          "branches_url": "https://api.github.com/repos/carstenartur/Regelsuche/branches{/branch}",
+          "collaborators_url": "https://api.github.com/repos/carstenartur/Regelsuche/collaborators{/collaborator}",
+          "comments_url": "https://api.github.com/repos/carstenartur/Regelsuche/comments{/number}",
+          "commits_url": "https://api.github.com/repos/carstenartur/Regelsuche/commits{/sha}",
+          "compare_url": "https://api.github.com/repos/carstenartur/Regelsuche/compare/{base}...{head}",
+          "contents_url": "https://api.github.com/repos/carstenartur/Regelsuche/contents/{+path}",
+          "contributors_url": "https://api.github.com/repos/carstenartur/Regelsuche/contributors",
+          "deployments_url": "https://api.github.com/repos/carstenartur/Regelsuche/deployments",
+          "downloads_url": "https://api.github.com/repos/carstenartur/Regelsuche/downloads",
+          "events_url": "https://api.github.com/repos/carstenartur/Regelsuche/events",
+          "forks_url": "https://api.github.com/repos/carstenartur/Regelsuche/forks",
+          "git_commits_url": "https://api.github.com/repos/carstenartur/Regelsuche/git/commits{/sha}",
+          "git_refs_url": "https://api.github.com/repos/carstenartur/Regelsuche/git/refs{/sha}",
+          "git_tags_url": "https://api.github.com/repos/carstenartur/Regelsuche/git/tags{/sha}",
+          "git_url": "git://github.com/carstenartur/Regelsuche.git",
+          "issue_comment_url": "https://api.github.com/repos/carstenartur/Regelsuche/issues/comments{/number}",
+          "issue_events_url": "https://api.github.com/repos/carstenartur/Regelsuche/issues/events{/number}",
+          "issues_url": "https://api.github.com/repos/carstenartur/Regelsuche/issues{/number}",
+          "keys_url": "https://api.github.com/repos/carstenartur/Regelsuche/keys{/key_id}",
+          "labels_url": "https://api.github.com/repos/carstenartur/Regelsuche/labels{/name}",
+          "languages_url": "https://api.github.com/repos/carstenartur/Regelsuche/languages",
+          "merges_url": "https://api.github.com/repos/carstenartur/Regelsuche/merges",
+          "milestones_url": "https://api.github.com/repos/carstenartur/Regelsuche/milestones{/number}",
+          "notifications_url": "https://api.github.com/repos/carstenartur/Regelsuche/notifications{?since,all,participating}",
+          "pulls_url": "https://api.github.com/repos/carstenartur/Regelsuche/pulls{/number}",
+          "releases_url": "https://api.github.com/repos/carstenartur/Regelsuche/releases{/id}",
+          "ssh_url": "git@github.com:carstenartur/Regelsuche.git",
+          "stargazers_url": "https://api.github.com/repos/carstenartur/Regelsuche/stargazers",
+          "statuses_url": "https://api.github.com/repos/carstenartur/Regelsuche/statuses/{sha}",
+          "subscribers_url": "https://api.github.com/repos/carstenartur/Regelsuche/subscribers",
+          "subscription_url": "https://api.github.com/repos/carstenartur/Regelsuche/subscription",
+          "tags_url": "https://api.github.com/repos/carstenartur/Regelsuche/tags",
+          "teams_url": "https://api.github.com/repos/carstenartur/Regelsuche/teams",
+          "trees_url": "https://api.github.com/repos/carstenartur/Regelsuche/git/trees{/sha}",
+          "clone_url": "https://github.com/carstenartur/Regelsuche.git",
+          "mirror_url": null,
+          "hooks_url": "https://api.github.com/repos/carstenartur/Regelsuche/hooks",
+          "svn_url": "https://github.com/carstenartur/Regelsuche"
+        },
+        "sha": "b0a98fea417a5e3e7d73899ae745179faea1abea",
+        "user": {
+          "login": "carstenartur",
+          "id": 3164220,
+          "node_id": "MDQ6VXNlcjMxNjQyMjA=",
+          "avatar_url": "https://avatars.githubusercontent.com/u/3164220?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/carstenartur",
+          "html_url": "https://github.com/carstenartur",
+          "followers_url": "https://api.github.com/users/carstenartur/followers",
+          "following_url": "https://api.github.com/users/carstenartur/following{/other_user}",
+          "gists_url": "https://api.github.com/users/carstenartur/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/carstenartur/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/carstenartur/subscriptions",
+          "organizations_url": "https://api.github.com/users/carstenartur/orgs",
+          "repos_url": "https://api.github.com/users/carstenartur/repos",
+          "events_url": "https://api.github.com/users/carstenartur/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/carstenartur/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        }
+      },
+      "_links": {
+        "comments": {
+          "href": "https://api.github.com/repos/carstenartur/Regelsuche/issues/1653/comments"
+        },
+        "commits": {
+          "href": "https://api.github.com/repos/carstenartur/Regelsuche/pulls/1653/commits"
+        },
+        "statuses": {
+          "href": "https://api.github.com/repos/carstenartur/Regelsuche/statuses/9a642488864afbb383fc9f35f122ca447e475818"
+        },
+        "html": {
+          "href": "https://github.com/carstenartur/Regelsuche/pull/1653"
+        },
+        "issue": {
+          "href": "https://api.github.com/repos/carstenartur/Regelsuche/issues/1653"
+        },
+        "review_comments": {
+          "href": "https://api.github.com/repos/carstenartur/Regelsuche/pulls/1653/comments"
+        },
+        "review_comment": {
+          "href": "https://api.github.com/repos/carstenartur/Regelsuche/pulls/comments{/number}"
+        },
+        "self": {
+          "href": "https://api.github.com/repos/carstenartur/Regelsuche/pulls/1653"
+        }
+      },
+      "author_association": "OWNER",
+      "auto_merge": null,
+      "draft": false,
+      "merged": true,
+      "mergeable": null,
+      "rebaseable": null,
+      "mergeable_state": "unknown",
+      "merged_by": {
+        "login": "carstenartur",
+        "id": 3164220,
+        "node_id": "MDQ6VXNlcjMxNjQyMjA=",
+        "avatar_url": "https://avatars.githubusercontent.com/u/3164220?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/carstenartur",
+        "html_url": "https://github.com/carstenartur",
+        "followers_url": "https://api.github.com/users/carstenartur/followers",
+        "following_url": "https://api.github.com/users/carstenartur/following{/other_user}",
+        "gists_url": "https://api.github.com/users/carstenartur/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/carstenartur/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/carstenartur/subscriptions",
+        "organizations_url": "https://api.github.com/users/carstenartur/orgs",
+        "repos_url": "https://api.github.com/users/carstenartur/repos",
+        "events_url": "https://api.github.com/users/carstenartur/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/carstenartur/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "comments": 0,
+      "review_comments": 0,
+      "maintainer_can_modify": false,
+      "commits": 1,
+      "additions": 2200,
+      "deletions": 3,
+      "changed_files": 14
+    },
+    "github_git_commit": {
+      "sha": "dea471a0e915989100237c3a6f1d1c43d80e8dee",
+      "node_id": "C_kwDOSiJVMNoAKGRlYTQ3MWEwZTkxNTk4OTEwMDIzN2MzYTZmMWQxYzQzZDgwZThkZWU",
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/git/commits/dea471a0e915989100237c3a6f1d1c43d80e8dee",
+      "html_url": "https://github.com/carstenartur/Regelsuche/commit/dea471a0e915989100237c3a6f1d1c43d80e8dee",
+      "author": {
+        "name": "Carsten Hammer",
+        "email": "carsten.hammer@t-online.de",
+        "date": "2026-12-11T06:09:59Z"
+      },
+      "committer": {
+        "name": "GitHub",
+        "email": "noreply@github.com",
+        "date": "2026-12-11T06:09:59Z"
+      },
+      "tree": {
+        "sha": "a4eb2f50a4e810b87e28e90c4701cd913b43752d",
+        "url": "https://api.github.com/repos/carstenartur/Regelsuche/git/trees/a4eb2f50a4e810b87e28e90c4701cd913b43752d"
+      },
+      "message": "Merge pull request #1653 from carstenartur/fix/accepted-context-main-da6ffdde-20261211\n\nRefresh context reference from independently accepted main da6ffdde",
+      "parents": [
+        {
+          "sha": "b0a98fea417a5e3e7d73899ae745179faea1abea",
+          "url": "https://api.github.com/repos/carstenartur/Regelsuche/git/commits/b0a98fea417a5e3e7d73899ae745179faea1abea",
+          "html_url": "https://github.com/carstenartur/Regelsuche/commit/b0a98fea417a5e3e7d73899ae745179faea1abea"
+        },
+        {
+          "sha": "9a642488864afbb383fc9f35f122ca447e475818",
+          "url": "https://api.github.com/repos/carstenartur/Regelsuche/git/commits/9a642488864afbb383fc9f35f122ca447e475818",
+          "html_url": "https://github.com/carstenartur/Regelsuche/commit/9a642488864afbb383fc9f35f122ca447e475818"
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "reason": "valid",
+        "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrG5O3CRC1aQ7uu5UhlAAATAUQAFBgvvAXaVTMaJeHdac0N0pa\nVwaVGWTBTVtaQxVUi4k+O8wy0aIpy6FfWXiyymeJC1PDPAYKzCnv3psu9uFb8V5r\nr/lQxgNul/KuLrxpiWBT3xHWPgvIppsJ7xHhN24Z6IdXutK7lTu65GA3u0/gaWxG\n0i/5I4BzmfvVYDKlwpzD3e1109XPnX7cjw8AQVVoOR3C3buk4fhmGn+n4HKeMykU\ns7bJVHeH4A4Ue3kJCuQGDc7RQpap/TPWX59xAz4gEYqP8heogCBi58cnRZbIGN8d\n8Zwk5QONrSERthzk+Mlx0aEduzS9TqEQ6wd6D18JZMinAQ68DRIS6HE7xt2gRtu+\nBybWcYPCgkD8ZvgA/n6K8kCBNRBNkgeFGTJO3hYXC8CGvRygiYDt2QdKXsFMwwB0\nlmIE9wa5l7VmZY5kIBgZPlqCOY4SPKW+sCvq9hDr7wq/3tXOiqWvd4z4UoPKzJ7F\n6GDr2zNmnG9+ee247yOuYr4GnuMQBMRF1M1qEPwF4xVQ6R60xaIbrZTmxr96g8K0\nmPi9T55eaPS/cRAVOqnbetssCfDS9dOmzO13CzkYh3AlJB+nbD70uz+9Odfh06k2\nI8juy+3gKzOkBn/FzASd6glPv/vHoPnYCS2jkN/5FTzAO0zuwZCWkjSu7fC5jY6u\nirz1I6ha+IFkiQ/83AeY\n=QCYD\n-----END PGP SIGNATURE-----\n",
+        "payload": "tree a4eb2f50a4e810b87e28e90c4701cd913b43752d\nparent b0a98fea417a5e3e7d73899ae745179faea1abea\nparent 9a642488864afbb383fc9f35f122ca447e475818\nauthor Carsten Hammer <carsten.hammer@t-online.de> 1796969399 +0100\ncommitter GitHub <noreply@github.com> 1796969399 +0100\n\nMerge pull request #1653 from carstenartur/fix/accepted-context-main-da6ffdde-20261211\n\nRefresh context reference from independently accepted main da6ffdde",
+        "verified_at": "2026-12-11T06:10:00Z"
+      }
+    }
+  },
+  "qualified_test_merge": {
+    "schema": 1,
+    "recorded_at": "2026-12-11T06:22:27.341Z",
+    "source_url": "https://api.github.com/repos/carstenartur/Regelsuche/git/commits/362f1bdbdfeb6c919aa1cc0861aaaabadb1915a4",
+    "github_git_commit": {
+      "sha": "362f1bdbdfeb6c919aa1cc0861aaaabadb1915a4",
+      "node_id": "C_kwDOSiJVMNoAKDM2MmYxYmRiZGZlYjZjOTE5YWExY2MwODYxYWFhYWJhZGIxOTE1YTQ",
+      "url": "https://api.github.com/repos/carstenartur/Regelsuche/git/commits/362f1bdbdfeb6c919aa1cc0861aaaabadb1915a4",
+      "html_url": "https://github.com/carstenartur/Regelsuche/commit/362f1bdbdfeb6c919aa1cc0861aaaabadb1915a4",
+      "author": {
+        "name": "Carsten Hammer",
+        "email": "carsten.hammer@t-online.de",
+        "date": "2026-12-11T04:57:56Z"
+      },
+      "committer": {
+        "name": "GitHub",
+        "email": "noreply@github.com",
+        "date": "2026-12-11T04:57:56Z"
+      },
+      "tree": {
+        "sha": "a4eb2f50a4e810b87e28e90c4701cd913b43752d",
+        "url": "https://api.github.com/repos/carstenartur/Regelsuche/git/trees/a4eb2f50a4e810b87e28e90c4701cd913b43752d"
+      },
+      "message": "Merge 9a642488864afbb383fc9f35f122ca447e475818 into b0a98fea417a5e3e7d73899ae745179faea1abea",
+      "parents": [
+        {
+          "sha": "b0a98fea417a5e3e7d73899ae745179faea1abea",
+          "url": "https://api.github.com/repos/carstenartur/Regelsuche/git/commits/b0a98fea417a5e3e7d73899ae745179faea1abea",
+          "html_url": "https://github.com/carstenartur/Regelsuche/commit/b0a98fea417a5e3e7d73899ae745179faea1abea"
+        },
+        {
+          "sha": "9a642488864afbb383fc9f35f122ca447e475818",
+          "url": "https://api.github.com/repos/carstenartur/Regelsuche/git/commits/9a642488864afbb383fc9f35f122ca447e475818",
+          "html_url": "https://github.com/carstenartur/Regelsuche/commit/9a642488864afbb383fc9f35f122ca447e475818"
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "reason": "valid",
+        "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrG4LUCRC1aQ7uu5UhlAAA+iYQAEk/noNHyr7Yi4VANQOhW2jO\nf6Oo13qYnx3QvH8IonftWXHuAzMWxnWOI1VRZtqk8fWDmrjmYCTStm06MLP8ZDw/\nRXC54WCJzMLQKoSZJsWMO2nOJELNyR4+UENTAvWmZezguHyJtjBuv198Dbmcx7zo\nQYp9CaNML1hOURrbX3h+RN0J7PzwuS2iGJVeLaG67u1aOsz0eZl2xuhB4t0XytSc\nZBBNmrjRbAHXKBzXk3yAFEnHuAB5/sz19eBHVBFh4oAIZQzLhJg2XAAOSdGDLQhz\nuGd42hpkMQGeP/FHRFv5oRCCqbPqy56+hsI1IHhBZDmAVREsYTSWDMCJqExhBSgV\nZewdsnm+wqIUQLowAeE9cpEFrWL09i7QW/SJVZ8clEx4chQG5cZIEHf9+qZx/Yj6\n+/QakuD0g/0ifsjyH9gTMYpMYszed6DCDQn4qLvZQWBv+xJ5+B/4QZDT7OBw7YqZ\nC6GUoAyz2ppGi9qwY5jVXSf0z+jf/V0g6MGri532URZrgDR9k28wiAinubl2MlAG\nu4Gjmj4s6zjCEajK8Irz8TFiD8kd0kA5ELM2Ujn8ZeA7uDHHXMDhWYzHAm2ZYS2K\nfL0ngbP3IQtm91D02MmbOUnFzLM8OXGQ8dCliXUWfF9T/QDyalr2tgID6qPkOD2j\nHAbIqJsSOuO41QtwnfZo\n=h06Q\n-----END PGP SIGNATURE-----\n",
+        "payload": "tree a4eb2f50a4e810b87e28e90c4701cd913b43752d\nparent b0a98fea417a5e3e7d73899ae745179faea1abea\nparent 9a642488864afbb383fc9f35f122ca447e475818\nauthor Carsten Hammer <carsten.hammer@t-online.de> 1796965076 +0100\ncommitter GitHub <noreply@github.com> 1796965076 +0100\n\nMerge 9a642488864afbb383fc9f35f122ca447e475818 into b0a98fea417a5e3e7d73899ae745179faea1abea\n",
+        "verified_at": "2026-12-11T04:57:57Z"
+      }
+    }
+  }
+}
