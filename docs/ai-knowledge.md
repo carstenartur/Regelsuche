@@ -172,9 +172,26 @@ not change which tasks, assertions or artifact contracts are executed.
 
 ## Context-debt trend baseline
 
+### Accepted main a8e5c76d reference after completed main qualification (2026-12-11)
+
+The active reference is accepted main `a8e5c76dda156efc530580a981d3a97019b64188`,
+tree `64c9a1441692dee9ac9ffa570f25a0a2b88adc0a`: **1,176,495** context units,
+concept radius **155**, normalized context debt **12.92**. Its original
+[push CI 48755167859](https://github.com/carstenartur/Regelsuche/actions/runs/48755167859)
+passed all fourteen source authorities, aggregate `ciCheck` and report publication.
+A fresh complete native reproduction of its 9,354 tracked blobs passes against its
+own preceding reference at **+13,640** under the unchanged **+15,000** allowance,
+including hotspot, historical and current Java artifact checks and eight historical
+negative controls. The [full source, tool, CI and rejection provenance](../ai-knowledge/baseline-history/2026-12-11-main-a8e5c76d/README.md)
+records fresh compilation, two verified CRLF checkout conversions, and the already
+accepted migration of the artifact adapter to Java. This refresh changes no policy,
+threshold, selector, weight or previous history. The complete generated snapshot is
+copied byte-for-byte; pending feature measurements supply no reference values.
+Every resulting candidate still needs fresh native extraction and full CI.
+
 ### Accepted main 7587702a reference after target-free work projection (2026-12-11)
 
-The active reference is actual accepted main `7587702abe7fa8e01d00ec693194eb24a299da57`, tree `3d4ec6a9d21fa799b1535f8c1647db58c87b8c1c`: **1,162,855** estimated context units, concept radius **153**, normalized context debt **13.01**. Original [PR CI 48721985688](https://github.com/carstenartur/Regelsuche/actions/runs/48721985688) passed all fourteen authorities and aggregate `ciCheck` before the regular merge of #1655. The original tested merge and actual main have **different parent identities but the identical complete source tree**. The qualified-PR-tree acceptance precedent remains unchanged; no completed main-push run is claimed. A **fresh complete native reproduction of actual accepted main**, before either new history folder was appended, passes its own committed da6 reference at **+8,775** under the unchanged **+15,000** allowance, plus artifact validation, eight negative controls and all hotspot checks. The [full source, CI, tool, policy and retained-history provenance](../ai-knowledge/baseline-history/2026-12-11-main-7587702a/README.md) records 9,075 tracked blobs with two verified `.bat` CRLF conversions and no unexplained difference. The active baseline is the complete byte-identical generated snapshot; original hosted artifact bytes are not claimed. The reviewed dea history and original combined rejection remain unchanged. No pending candidate supplies reference values. All seven policies, thresholds, selectors and weights remain unchanged; each final candidate requires fresh extraction and full CI.
+The reference at this checkpoint was actual accepted main `7587702abe7fa8e01d00ec693194eb24a299da57`, tree `3d4ec6a9d21fa799b1535f8c1647db58c87b8c1c`: **1,162,855** estimated context units, concept radius **153**, normalized context debt **13.01**. Original [PR CI 48721985688](https://github.com/carstenartur/Regelsuche/actions/runs/48721985688) passed all fourteen authorities and aggregate `ciCheck` before the regular merge of #1655. The original tested merge and actual main have **different parent identities but the identical complete source tree**. The qualified-PR-tree acceptance precedent remains unchanged; no completed main-push run is claimed. A **fresh complete native reproduction of actual accepted main**, before either new history folder was appended, passes its own committed da6 reference at **+8,775** under the unchanged **+15,000** allowance, plus artifact validation, eight negative controls and all hotspot checks. The [full source, CI, tool, policy and retained-history provenance](../ai-knowledge/baseline-history/2026-12-11-main-7587702a/README.md) records 9,075 tracked blobs with two verified `.bat` CRLF conversions and no unexplained difference. That baseline is the complete byte-identical generated snapshot; original hosted artifact bytes are not claimed. The reviewed dea history and original combined rejection remain unchanged. No pending candidate supplies reference values. All seven policies, thresholds, selectors and weights remain unchanged; each final candidate requires fresh extraction and full CI.
 
 ### Earlier accepted references and retained comparisons
 
