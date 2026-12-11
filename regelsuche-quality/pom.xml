@@ -38,7 +38,18 @@
             <compileSourceRoot>${project.basedir}/src/test/java</compileSourceRoot>
             <compileSourceRoot>${project.basedir}/src/maven-test/java</compileSourceRoot>
           </compileSourceRoots></configuration>
-        </execution></executions>
+        </execution>
+          <execution><id>jmh-v3-cli-strict-tests</id><phase>process-test-classes</phase>
+            <goals><goal>testCompile</goal></goals>
+            <configuration>
+              <compileSourceRoots><compileSourceRoot>${project.basedir}/src/test/java</compileSourceRoot></compileSourceRoots>
+              <outputDirectory>${project.build.directory}/jmh-v3-cli-strict-test-classes</outputDirectory>
+              <testIncludes><testInclude>**/JmhRegressionV3CliParityTest.java</testInclude></testIncludes>
+              <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs>
+              <failOnWarning>true</failOnWarning>
+            </configuration>
+          </execution>
+        </executions>
       </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
