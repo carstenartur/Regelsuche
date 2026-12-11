@@ -1,0 +1,119 @@
+{
+  "protocolCommit": "854cf17f8",
+  "implementationCommit": "7ac11c868",
+  "cases": 12,
+  "arms": 9,
+  "finitePredictions": 108,
+  "comparison": "weak_ols",
+  "tieRule": "abs(a-b) <= max(1e-14,1e-6*max(a,b))",
+  "results": [
+    {
+      "arm": "velocity_legacy",
+      "wins": 4,
+      "ties": 2,
+      "losses": 6,
+      "medianExternalMse": 1.2077847352985001e-08,
+      "summedMilliseconds": 45.254,
+      "candidateCount": 192,
+      "selectionSteps": 0,
+      "shootingSteps": 0,
+      "failedRefinements": 0
+    },
+    {
+      "arm": "weak_ols",
+      "wins": 0,
+      "ties": 12,
+      "losses": 0,
+      "medianExternalMse": 1.6864696932634196e-05,
+      "summedMilliseconds": 56.903,
+      "candidateCount": 112,
+      "selectionSteps": 0,
+      "shootingSteps": 0,
+      "failedRefinements": 0
+    },
+    {
+      "arm": "covariance",
+      "wins": 4,
+      "ties": 6,
+      "losses": 2,
+      "medianExternalMse": 1.020545939499195e-06,
+      "summedMilliseconds": 234.776,
+      "candidateCount": 112,
+      "selectionSteps": 0,
+      "shootingSteps": 0,
+      "failedRefinements": 0
+    },
+    {
+      "arm": "spectral",
+      "wins": 1,
+      "ties": 6,
+      "losses": 5,
+      "medianExternalMse": 2.6591359724134235e-05,
+      "summedMilliseconds": 99.196,
+      "candidateCount": 112,
+      "selectionSteps": 0,
+      "shootingSteps": 0,
+      "failedRefinements": 0
+    },
+    {
+      "arm": "sparse",
+      "wins": 2,
+      "ties": 9,
+      "losses": 1,
+      "medianExternalMse": 3.1932561222841997e-06,
+      "summedMilliseconds": 113.327,
+      "candidateCount": 312,
+      "selectionSteps": 0,
+      "shootingSteps": 0,
+      "failedRefinements": 0
+    },
+    {
+      "arm": "rollout",
+      "wins": 1,
+      "ties": 10,
+      "losses": 1,
+      "medianExternalMse": 1.6864696932634196e-05,
+      "summedMilliseconds": 85.846,
+      "candidateCount": 112,
+      "selectionSteps": 27200,
+      "shootingSteps": 0,
+      "failedRefinements": 0
+    },
+    {
+      "arm": "shooting",
+      "wins": 10,
+      "ties": 2,
+      "losses": 0,
+      "medianExternalMse": 4.967004904161175e-07,
+      "summedMilliseconds": 17852.48,
+      "candidateCount": 112,
+      "selectionSteps": 0,
+      "shootingSteps": 2745856,
+      "failedRefinements": 62
+    },
+    {
+      "arm": "combined_weak",
+      "wins": 4,
+      "ties": 6,
+      "losses": 2,
+      "medianExternalMse": 9.4240138178423e-07,
+      "summedMilliseconds": 4136.016,
+      "candidateCount": 312,
+      "selectionSteps": 75168,
+      "shootingSteps": 0,
+      "failedRefinements": 0
+    },
+    {
+      "arm": "combined",
+      "wins": 9,
+      "ties": 2,
+      "losses": 1,
+      "medianExternalMse": 4.96668170651679e-07,
+      "summedMilliseconds": 50623.92,
+      "candidateCount": 312,
+      "selectionSteps": 75168,
+      "shootingSteps": 7323744,
+      "failedRefinements": 184
+    }
+  ]
+}

@@ -98,7 +98,29 @@
         <testIncludes><testInclude>**/ConfiguredFormulaProposalsTest.java</testInclude></testIncludes>
         <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
       </configuration>
-    </execution></executions>
+    </execution>
+    <execution>
+      <id>dynamics-strict-main</id><phase>process-classes</phase><goals><goal>testCompile</goal></goals>
+      <configuration>
+        <skip>false</skip>
+        <compileSourceRoots><compileSourceRoot>${project.build.sourceDirectory}</compileSourceRoot></compileSourceRoots>
+        <outputDirectory>${project.build.directory}/dynamics-strict-classes</outputDirectory>
+        <testIncludes>
+          <testInclude>**/DynamicsDiscovery.java</testInclude>
+          <testInclude>**/RegelsucheDiscovery.java</testInclude>
+        </testIncludes>
+        <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
+      </configuration>
+    </execution>
+    <execution>
+      <id>dynamics-strict-tests</id><phase>process-test-classes</phase><goals><goal>testCompile</goal></goals>
+      <configuration>
+        <outputDirectory>${project.build.directory}/dynamics-strict-test-classes</outputDirectory>
+        <testIncludes><testInclude>**/DynamicsDiscoveryTest.java</testInclude></testIncludes>
+        <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
+      </configuration>
+    </execution>
+    </executions>
   </plugin></plugins></build>
 <profiles>
     <profile>
