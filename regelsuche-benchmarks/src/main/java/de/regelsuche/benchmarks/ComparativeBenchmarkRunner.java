@@ -81,7 +81,7 @@ public final class ComparativeBenchmarkRunner {
             new SearchSystem(
                 "beam",
                 identityPolicy == BestFirstSearchStrategy.IdentityPolicy.APPLICATION_HISTORY_V1
-                    ? "1" : "syntax-visited/v1",
+                    ? "1" : "syntax-visited+exact-pending/v1",
                 identityPolicy == BestFirstSearchStrategy.IdentityPolicy.APPLICATION_HISTORY_V1
                     ? BeamSearchStrategy.withHistoricalCanonicalIdentity() : new BeamSearchStrategy(),
                 List.of(

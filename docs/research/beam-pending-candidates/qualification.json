@@ -1,0 +1,200 @@
+{
+  "schema": "regelsuche.beam-pending-candidates-local-qualification/v1",
+  "scope": "Exact SearchState duplicates while constructing one ordinary Beam next frontier. This receipt is a local regression and replay result, not a completeness, speedup, formal-proof or hosted-CI claim.",
+  "parent": {
+    "pullRequest": 1642,
+    "commit": "e260a4f8f8943ae6c44294b6a2fc2ad49b0e144e",
+    "requiredBeforeMerge": true
+  },
+  "sourceBeforeReceipt": {
+    "tree": "bcd52efe501e157fb40533027d38bccafc16d62a",
+    "trackedFiles": 8669,
+    "note": "Measured before adding this receipt and its documentation links. The final complete tree must be measured again; its result is bound in the PR description, outside this self-containing tree."
+  },
+  "sourceSha256": {
+    "regelsuche-search/src/main/java/de/regelsuche/search/strategy/BeamSearchStrategy.java": "daee32b389616479fcc2c6f13899f8d0b58661ab33456818904c1130888208a6",
+    "regelsuche-search/src/test/java/de/regelsuche/search/strategy/BeamPendingCandidatesTest.java": "c6eb453c9c60ed5edf010ea1b66c383629b040de8d2898a5def60b1841fdf45f",
+    "regelsuche-search/pom.xml": "22a1fc0be6c8863592b2866a55ca3539c5c215fc51b716cba2e71d7e74fe6236"
+  },
+  "toolchain": {
+    "java": "25.0.5",
+    "maven": "3.9.16",
+    "strictMainAndTestCompilation": "-Xlint:all -Werror"
+  },
+  "commands": {
+    "originalNegativeControl": "mvn -o -P!product-reactor -pl regelsuche-search -am -Dtest=BeamPendingCandidatesTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "patchedFocused": "mvn -o -P!product-reactor -pl regelsuche-search -am -Dtest=BeamPendingCandidatesTest,HeuristicMemoryContinuationTest,BestFirstSyntaxContinuationTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "completeAffectedReactor": "mvn -o -P!product-reactor -pl regelsuche-search -am verify"
+  },
+  "input": {
+    "expression": "(x + 0) * 1",
+    "rules": [
+      "ast_add_zero_right",
+      "ast_multiply_one_right"
+    ],
+    "provider": "Actual AstRewriteTransformationEngine output sorted by rule identifier; only its first root proposal is repeated. The provider invents no transformations.",
+    "copyCounts": [
+      1,
+      2,
+      4
+    ],
+    "budgetControl": {
+      "beamWidth": 8,
+      "maxCandidatesPerState": 2
+    },
+    "widthControl": {
+      "beamWidth": 2,
+      "maxCandidatesPerState": 10
+    },
+    "common": {
+      "maxDepth": 1,
+      "maxVisitedExpressions": 20,
+      "significantImprovementThreshold": 1,
+      "maxExpandingSteps": 0
+    },
+    "targetPassedToSearch": false,
+    "assertedPatchedExpressions": [
+      "(x + 0) * 1",
+      "x * 1",
+      "x + 0"
+    ]
+  },
+  "originalNegativeControl": {
+    "productionSourceCommit": "e260a4f8f8943ae6c44294b6a2fc2ad49b0e144e",
+    "productionSourceGitBlob": "f2aa0937d38484895b247d94978a18457ed2a48f",
+    "tests": 13,
+    "failures": 4,
+    "errors": 0,
+    "skipped": 0,
+    "failedAssertions": [
+      {
+        "case": "identicalPendingCandidatesDoNotSpendAnotherAdmissionSlot(int)[2]",
+        "message": "expected: <[(x + 0) * 1, x * 1, x + 0]> but was: <[(x + 0) * 1, x * 1]>"
+      },
+      {
+        "case": "identicalPendingCandidatesDoNotSpendAnotherAdmissionSlot(int)[3]",
+        "message": "expected: <[(x + 0) * 1, x * 1, x + 0]> but was: <[(x + 0) * 1, x * 1]>"
+      },
+      {
+        "case": "identicalPendingCandidatesDoNotOccupyAnotherBeamSlot(int)[2]",
+        "message": "expected: <[(x + 0) * 1, x * 1, x + 0]> but was: <[(x + 0) * 1, x * 1]>"
+      },
+      {
+        "case": "identicalPendingCandidatesDoNotOccupyAnotherBeamSlot(int)[3]",
+        "message": "expected: <[(x + 0) * 1, x * 1, x + 0]> but was: <[(x + 0) * 1, x * 1]>"
+      }
+    ]
+  },
+  "patchedMatrix": {
+    "tests": 13,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "differentPrimitivePathsToTheSameSyntaxRemainSeparate",
+      "historicalControlRetainsItsOriginalAdmissionAndWidthBehavior(int, int, int)[1]",
+      "historicalControlRetainsItsOriginalAdmissionAndWidthBehavior(int, int, int)[2]",
+      "historicalControlRetainsItsOriginalAdmissionAndWidthBehavior(int, int, int)[3]",
+      "historicalControlRetainsItsOriginalAdmissionAndWidthBehavior(int, int, int)[4]",
+      "historicalControlRetainsItsOriginalAdmissionAndWidthBehavior(int, int, int)[5]",
+      "historicalControlRetainsItsOriginalAdmissionAndWidthBehavior(int, int, int)[6]",
+      "identicalPendingCandidatesDoNotSpendAnotherAdmissionSlot(int)[1]",
+      "identicalPendingCandidatesDoNotSpendAnotherAdmissionSlot(int)[2]",
+      "identicalPendingCandidatesDoNotSpendAnotherAdmissionSlot(int)[3]",
+      "identicalPendingCandidatesDoNotOccupyAnotherBeamSlot(int)[1]",
+      "identicalPendingCandidatesDoNotOccupyAnotherBeamSlot(int)[2]",
+      "identicalPendingCandidatesDoNotOccupyAnotherBeamSlot(int)[3]"
+    ]
+  },
+  "preservedHistory": "Six historicalCanonicalIdentity controls retain the original one/two/four-copy admission and width behavior. The historical branch short-circuits the new pending filter.",
+  "pathControl": {
+    "matcher": "OccurrenceAwareAstRewriteTransformationEngine",
+    "retainedPaths": [
+      [
+        "(x + 0) * 1",
+        "x * 1",
+        "x"
+      ],
+      [
+        "(x + 0) * 1",
+        "x + 0",
+        "x"
+      ]
+    ],
+    "meaning": "Both arrivals have the same final syntax but remain different full states and different existing run-local continuation keys."
+  },
+  "replay": "A separately constructed real native matcher reproduces every retained primitive transformation; RecordedExecution.requireReplay checks full recorded lineage. This is an independent matcher instance, not a separate implementation of algebra.",
+  "completeAffectedReactor": {
+    "regelsuche-core": {
+      "counts": {
+        "tests": 1237,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "skips": []
+    },
+    "regelsuche-egraph": {
+      "counts": {
+        "tests": 181,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "skips": []
+    },
+    "regelsuche-search": {
+      "counts": {
+        "tests": 835,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 1
+      },
+      "skips": [
+        {
+          "class": "de.regelsuche.search.strategy.DepthSchedulingStudyTest",
+          "test": "comparesPairedSchedulesAndIndependentlyReplaysSolutions",
+          "message": "System property [depthSchedulingOutput] does not exist",
+          "text": ""
+        }
+      ]
+    }
+  },
+  "nativeBeforeReceipt": {
+    "passed": true,
+    "trendPassed": true,
+    "estimatedContextTokens": 1143790.0,
+    "baselineEstimatedContextTokens": 1139410.0,
+    "contextTokenDelta": 4380.0,
+    "violations": [],
+    "warningCount": 6,
+    "warningsAreNotErrors": true,
+    "hotspotCount": 17,
+    "hotspotViolations": 0,
+    "beamSearchCognitive": 42,
+    "beamSearchCyclomatic": 16,
+    "unchangedBeamHotspotLimits": {
+      "cognitive": 44,
+      "cyclomatic": 16
+    }
+  },
+  "localRawLogSha256": {
+    "full-search/maven.log": "8182516fa58af2ddc1b7dee3fb09bc9de6314cfa1629eff3384b18e8ffc7c508",
+    "negative-original-beam/maven.log": "a9fc436e43ea51365fe4dd7bd3f8fa54b45938b3028c50c2cb0325ba5c64dc07",
+    "focused-patched-beam/maven.log": "43203a256eb0a31534ea73a0256eb2fcc7dd78931a9eda8a3f457eee0b40bc87",
+    "native.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "rawLogAvailability": "Hashes identify the original retained local Maven logs; those large logs are not embedded here. The test source and commands are the reproducible authority, and hosted CI remains a separate gate.",
+  "unchanged": [
+    "Search budgets and beam widths",
+    "RunVisitedStates identity",
+    "Historical measurements and data",
+    "Learning/scoring weights",
+    "Quality-gate thresholds and accepted baseline"
+  ],
+  "openResearchIssues": [
+    661,
+    662,
+    696
+  ]
+}

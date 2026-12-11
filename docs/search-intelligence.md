@@ -70,11 +70,39 @@ syntax keeps rule applicability and structural cells distinct for different
 notations of the same canonical value. The typed application set avoids
 ambiguity from delimiters in application identifiers.
 
+The ordinary Beam controller additionally compares complete `SearchState` values
+while constructing the next frontier. An identical pending candidate occupies one
+admission slot and one beam slot. This check runs before incrementing the accepted
+candidate count and before sorting and truncating the beam. Exact syntax, paths,
+assumptions and primitive lineage remain part of this pending identity; no stronger
+semantic quotient is inferred. The set lasts only for that next frontier.
+When memory is present, a rejected exact pending duplicate is recorded as an
+actual `ALREADY_KNOWN_EQUAL` decision. Export controls distinguish that event
+from a later visited-state rejection and from a unique proposal with no rejection.
+They keep the ordinary teaching profile's budgets and compare the HTTP and ZIP
+representations of the same decisions. The ordinary comparative Beam configuration
+binds `syntax-visited+exact-pending/v1`; the frozen historical version stays `1`.
+
+For `(x + 0) * 1`, the two native neutral rules produce `x * 1` and `x + 0`.
+A provider returning the first valid proposal twice previously displaced the second
+at a candidate limit of two, even with beam width eight. The same loss occurred
+independently with candidate limit ten and beam width two. Controls repeat the
+proposal one, two and four times, preserve the complete admitted states, and replay
+every primitive edge through a separately constructed matcher. Distinct paths to
+the same final syntax are retained when their run-local continuation keys differ.
+The bare AST producer already deduplicates its own output; this controller check
+also covers composing providers and the public `TransformationEngine` list contract.
+The [local qualification receipt](research/beam-pending-candidates/qualification.json)
+records the original failures, corrected cases, replay scope and reproduction commands.
+
 The frozen historical intrinsic calibration explicitly selects its original
 canonical-hash identity to reproduce the published candidate set. The frozen
 comparative benchmark selects the original Beam and randomized visited
 identities. The randomized control also retains its case seed and assumption
 fingerprint.
+`BeamSearchStrategy.withHistoricalCanonicalIdentity()` also retains its original
+pending-candidate counting and beam truncation, including the duplicate-proposal
+control above. Frozen measurements keep their original semantics and bytes.
 
 These strategies record durable observations when they visit a state. Beam
 and seeded random search can also report a duplicate removed from their

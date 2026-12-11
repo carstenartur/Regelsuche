@@ -110,6 +110,7 @@
                 <testInclude>**/MacroLearningPipelineReplayIntegrationTest.java</testInclude>
                 <testInclude>**/RuleCandidateMinerTest.java</testInclude>
                 <testInclude>**/MacroSearchIdentityCompatibilityTest.java</testInclude>
+                <testInclude>**/PruningDecisionsExportTest.java</testInclude>
               </testIncludes>
               <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
             </configuration>

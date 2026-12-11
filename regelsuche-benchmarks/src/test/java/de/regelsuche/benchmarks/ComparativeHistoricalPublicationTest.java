@@ -66,6 +66,7 @@ class ComparativeHistoricalPublicationTest {
     @Test
     void currentAndHistoricalPoliciesHaveDistinctConfigurationHashesAtTheSameBudgets() {
         assertEquals(historicalReport.parityManifests(), currentReport.parityManifests());
+        assertEquals("syntax-visited+exact-pending/v1", configuration(currentReport, "beam").backendVersion());
         for (String backend : List.of("best-first", "a-star", "beam", "regelsuche-untargeted-best-first")) {
             var old = configuration(historicalReport, backend);
             var now = configuration(currentReport, backend);
