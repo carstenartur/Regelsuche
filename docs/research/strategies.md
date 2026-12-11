@@ -812,9 +812,20 @@ Der abgelöste Prüfer kann in derselben Ableitung AC-Vertauschung, eine Kürzun
 
 - **Folgerung.** Die zusätzliche Erreichbarkeit betrifft die geprüften Faktorisierungs- und Summenfälle. Für einen Effizienzvergleich sind vollständig vergleichbare Arbeitsmaße und tiefere Quellfälle nötig.
 
+Der additive Budgetpfad teilt einen versionierten Vorrat zwischen
+Quellenprüfung, Matching, Graph-/Klassenarbeit, Guards und geprüfter Extraktion.
+Er verweigert den nächsten deklarierten Vorgang vor dessen Ausführung und
+veröffentlicht bei einem Gesamtbudgetabbruch keinen Kandidaten. Historische
+Diagnose- und Zertifikatspfade bleiben erhalten. Die Kohorte besteht mit
+200/200 Fällen einschließlich 19 neuer Kontrollen; separat kompilierte
+Originalquellen liefern bytegleiche Zähler und Zertifikate für vier Beobachtungen.
+[Vertrag, Abbruchpunkte und Messgrenzen](native-scalar-work-budget.md).
+
 [Protokoll und Befunde](native-scalar-saturation.md)
 
-- [`NativeScalarSaturation.java`](../../regelsuche-egraph/src/main/java/de/regelsuche/egraph/NativeScalarSaturation.java#L13) <!-- strategy-code: regelsuche-egraph/src/main/java/de/regelsuche/egraph/NativeScalarSaturation.java | public final class NativeScalarSaturation { -->
+- [`NativeScalarSaturation.java`](../../regelsuche-egraph/src/main/java/de/regelsuche/egraph/NativeScalarSaturation.java#L14) <!-- strategy-code: regelsuche-egraph/src/main/java/de/regelsuche/egraph/NativeScalarSaturation.java | public final class NativeScalarSaturation { -->
+- [`DeclaredWorkBudget.java`](../../regelsuche-core/src/main/java/de/regelsuche/work/DeclaredWorkBudget.java#L14) <!-- strategy-code: regelsuche-core/src/main/java/de/regelsuche/work/DeclaredWorkBudget.java | public record DeclaredWorkBudget(String schema, String modelRevision, List<String> phases, long maximumUnits) { -->
+- [`NativeScalarWorkBudgetTest.java`](../../regelsuche-egraph/src/test/java/de/regelsuche/egraph/NativeScalarWorkBudgetTest.java#L19) <!-- strategy-code: regelsuche-egraph/src/test/java/de/regelsuche/egraph/NativeScalarWorkBudgetTest.java | class NativeScalarWorkBudgetTest { -->
 - [`NativeScalarComparison.java`](../../regelsuche-benchmarks/src/main/java/de/regelsuche/benchmarks/NativeScalarComparison.java#L25) <!-- strategy-code: regelsuche-benchmarks/src/main/java/de/regelsuche/benchmarks/NativeScalarComparison.java | final class NativeScalarComparison { -->
 - [`NativeScalarDiagnostics.java`](../../regelsuche-benchmarks/src/main/java/de/regelsuche/benchmarks/NativeScalarDiagnostics.java#L37) <!-- strategy-code: regelsuche-benchmarks/src/main/java/de/regelsuche/benchmarks/NativeScalarDiagnostics.java | final class NativeScalarDiagnostics { -->
 - [`ScalarGuardFactsTest.java`](../../regelsuche-egraph/src/test/java/de/regelsuche/egraph/proof/ScalarGuardFactsTest.java#L11) <!-- strategy-code: regelsuche-egraph/src/test/java/de/regelsuche/egraph/proof/ScalarGuardFactsTest.java | class ScalarGuardFactsTest { -->

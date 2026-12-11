@@ -1,0 +1,17 @@
+{
+  "schema": "regelsuche.native-scalar-historical-provenance/v1",
+  "sourceRevision": "da6ffdde95070b08bf1ada01702783372e0c19ec",
+  "sourceTree": "518e248fda2e691956cba7001e71f0d99f84e875",
+  "fixture": "native-scalar-da6ffdde.json.gz",
+  "fixtureSha256": "7a0f97e79e00eb68f2513e0307d75256fa28ceb31e43b2acf82fa6373256b963",
+  "uncompressedBytes": 73291,
+  "uncompressedSha256": "abbb6c0a37f50fb9278d6ee7ef81ec4d9c8199327ebe9680301e8417cbaeb9f9",
+  "cases": 4,
+  "originalProducerClassesLoaded": 11,
+  "probe": "regelsuche-egraph/src/test/java/de/regelsuche/egraph/NativeScalarHistoricalSnapshot.java",
+  "probeSha256": "ef2af91ccc4a5c22f5f9f5d34c95e55576069c19fd0ff4c4e519b09628f5102c",
+  "evidence": "docs/research/native-scalar-work-budget/2026-12-11/qualification-evidence.tar.gz",
+  "evidenceSha256": "8d9eb432a7bc9f320267dab0c94c61b6f25b4b2769e4e889d17306ae6e54ec96",
+  "evidenceEntries": 102,
+  "scope": "Source-bound original/current observation and certificate-byte parity for two inputs under both schedulers; not general runtime equivalence."
+}
