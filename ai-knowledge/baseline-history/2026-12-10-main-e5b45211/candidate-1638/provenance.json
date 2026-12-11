@@ -1,0 +1,108 @@
+{
+  "schema": "regelsuche.candidate-context-reference-comparison/v1",
+  "candidate_parent": "a4adbe581f0a63e6a1661d4d76520025c81ea9f7",
+  "candidate_parent_tree": "fc64ea07245da4f67948c95e97245b1cfc9990c9",
+  "original_ci": {
+    "workflow": 48668056130,
+    "job": 149587846536,
+    "artifact": 16465723220,
+    "artifactSha256": "bacd413b4a8fdc577768c25d9f98e793fdc8e3d3c9832054184ffad83f190ee8",
+    "artifactBytes": 2683541,
+    "status": "Checkout-local Gradle authority rejected the old reference: trendViolations=1",
+    "reports": {
+      "check.json": "aacd331e7e5c215edc7461f0b0d6cbd35a0b83c0e6579c168deff99e0be4673c",
+      "complexity.json": "377e58a9682da97db29d8850e2dd3aeda944617abba0d5d38595029c80217fcf",
+      "trend.json": "48109ae6bdf42461c656da6e61edc9c93043cbd1db9510b23e6775e3c85c7071",
+      "metrics-snapshot.json": "d5ad977f55ec8883f6331cc0d2df04b02a5ef50ba88ba82a7b25d9b95c849453"
+    }
+  },
+  "native_original": {
+    "exit": 1,
+    "reportByteEqualityToCi": {
+      "check.json": true,
+      "complexity.json": true,
+      "trend.json": true,
+      "metrics-snapshot.json": true
+    },
+    "estimatedContextUnits": 1143230,
+    "referenceUnits": 1126810,
+    "increase": 16420
+  },
+  "accepted_reference": "e5b452111e1ed0d8057cc34e811ac760b6825235",
+  "accepted_reference_units": 1139410,
+  "accepted_reference_provenance": "../provenance.json",
+  "neutral_reference_files_sha256": {
+    "README.md": "0b9d050f11cdd0d9027b6132cd62e96cb075964bff9dec18a9380ac712656c0b",
+    "accepted-check.json": "3e6544659f2b2fdbad5c390530b56df36436cbfb6343c6dab833960ab3816597",
+    "accepted-complexity.json": "76d72e089213054be44db34228b49c2ecdf6be6a9ffffc25775d1e5fb092615a",
+    "accepted-index.json.gz": "f9ea008bea7f94c25c6b4010fbbcbd09fd895302a015e041b7c16efa70e9ea15",
+    "accepted-trend-projected.json": "9d4c89e728856f238e4913758aa008d4548d1e72c111821d551edaa3b3299d86",
+    "artifact-verification.json": "42f44a10c8f8860b24ec24e7b0be22559a3fe5de321401bff7ab080aa6f55fed",
+    "ci-qualification.json": "ff39803bfce6a3b8f2cec8e3bd874b6208a3233b964c4b303ec954cb1a2c966f",
+    "metrics-snapshot.json": "5d13ab7eef3750ead99545845635afb858a7cbc1ae1b7f59751322d6a259adb7",
+    "previous-baseline.json": "d705463d45e8a8da84b6cc725fc2d7d66d447b78a31295646d0981b61b7029ca",
+    "projection-verification.json": "379a6b709c49b149522cfbf74ea51e5bece408eda48d5af44e788640644737a3",
+    "provenance.json": "76d19f204d5666cdf226408d11b55d51031fabff58d6f06b6a2438a4da9954c5",
+    "unchanged-policies.json": "3bae2282f7ea1280f2b94af2f951e0b241bff97815c2dfc3dbb7669e1854aa85"
+  },
+  "native_accepted": {
+    "tree": "4bf9f9df07a0eebc340bc77a961dc060fccc5871",
+    "exit": 0,
+    "estimatedContextUnits": 1143410,
+    "increase": 4000,
+    "newNeutralDocumentationUnits": 180,
+    "completeLifecycleArtifactVerifierPassed": true,
+    "semanticArtifactVerifierPassed": true,
+    "coverageNegativeControls": 8,
+    "hotspots": 17,
+    "hotspotViolations": 0
+  },
+  "final_old_reference_counter": {
+    "tree": "0d4cfbc66006922d0256f63e9febf92f97527b77",
+    "onlyChangedPath": "ai-knowledge/complexity-baseline.json",
+    "exit": 1,
+    "increase": 16600,
+    "fullSnapshotByteIdenticalToAcceptedReference": true
+  },
+  "contextIncreaseLimitUnchanged": 15000,
+  "unchangedPolicySha256": {
+    "config/quality/complexity-hotspots.json": "67cfc003891fcb8765a0d9999ce68fe4d65f357d189af21d099d6e3dbb3b50d4",
+    "ai-knowledge-verification/build.gradle": "d98aab126212c0a594a46faf9b94fc01b3adcbb98c491d6b2aeb5549792b891b",
+    "gradle/ai-knowledge-verification.gradle": "dc0d8833e2fbb0cf045326b4a6924abc0717dfa21247b6a026d4ad5915176368",
+    "gradle.properties": "2d0c622ff20ce78d0432c004df2dba7af170bdb50f5ce68faffdc5bcd1f1b285",
+    "settings.gradle": "4f0aede6b6e36d32fa8fc84f301bed1d98fe0d295d2775d0d1aa32a6a34265af",
+    "ai-knowledge/capabilities.seed.yaml": "16d64630109485ca14a5c1566d64084f3b932d7edf52bf70facd4274de0b8d0b",
+    "ai-knowledge/claims.seed.yaml": "013935ebad67ff3868602be8c68b73dba723610ad5ba728113f87e114f3dc108"
+  },
+  "sourceMaterialization": "Complete git archive of each recorded tree, without filters; all native reports are generated outside the archive.",
+  "nativeWrapperSourceSha256": "06cd3f86886477ae39d4563c74efbfb5fdf9463f02afe8fa9c43badd46f00ace",
+  "pinnedNativeExtractor": "carstenartur/ai-knowledge-extractor@b409bed957c31d63ce7b6ef37205890f0f0ebd9a (v0.1.10)",
+  "freshHostedCiRequired": true,
+  "javaSourcesUnchanged": true,
+  "reportSha256": {
+    "accepted-reference-check.json": "e86302e9e023fd146e33fc91ea1e83d17a3d030d96e9caac300796dc35093e9a",
+    "accepted-reference-complexity.json": "a36645e99df2a503d39b0d337cfeb058890b8835cf2a85766fb1469741d597a4",
+    "accepted-reference-metrics-snapshot.json": "243fbb2e688bc786bb140b64ddffbd355160fb4cd7ec86bd428da6dbad5b42f6",
+    "accepted-reference-trend.json": "e4feff480f118ebabbcf4718500e5c5310b15b137bf45078e54b6cf48f0aa1d8",
+    "artifact-verifier.log": "de4a6a61117cdb7bf187929389aeb39c9290174e079b38ce0c1ae690441ad05f",
+    "complexity-hotspot-report.json": "781fe835d6b3fa3f58ff1377440b24c1abbebb4168f8ff9d39e00b6665ad3648",
+    "coverage-controls.log": "35649ccb7621214ac024bd31428022d326fb76b6926043ad7d6527b41cd3c0f8",
+    "final-old-reference-counter-check.json": "e09a81bbd22ccb868bdb8b1ef4e664b25d33c50f87ba984c6fafdf9c8ed08b23",
+    "final-old-reference-counter-complexity.json": "a36645e99df2a503d39b0d337cfeb058890b8835cf2a85766fb1469741d597a4",
+    "final-old-reference-counter-metrics-snapshot.json": "243fbb2e688bc786bb140b64ddffbd355160fb4cd7ec86bd428da6dbad5b42f6",
+    "final-old-reference-counter-trend.json": "8408647ccff537383ac4805d68f08dede7df79a0cf1e095b2c32c9100e6b550e",
+    "hotspots.log": "513066c419be2cf1bc353747af7650506325919fee08c43a2f11a38d4223dd62",
+    "native-accepted-execution.json": "75174ebf72145a991acfa5eb5359df3ac6ededb3acdfec4d62f2398b6d1cd2b8",
+    "native-accepted.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-artifact-verifier.log": "8f564b5ee3088c8e9bdac732d298dc21b90496c349c63f4522dc21acbe3d29dd",
+    "native-gates.json": "cf5fb54f216a936ca6ed53ed990312d7daf9ebf334b10fc8f27d25eb65b2731e",
+    "native-old-reference-counter-execution.json": "ef18f9b7a20d67c8cdbd196ed7325227a3a61e794ce71afca59a56add097bbc5",
+    "native-old-reference-counter.log": "bb9aeb111f9d5950f444da7b9ef466403a16166134a63b40c36a1935724fefb3",
+    "native-original-execution.json": "828d4a5d066321f3b5ade077046b6be34ca3b726474c9c7a8481bfb0b4d1d081",
+    "native-original.log": "bb9aeb111f9d5950f444da7b9ef466403a16166134a63b40c36a1935724fefb3",
+    "original-ci-check.json": "aacd331e7e5c215edc7461f0b0d6cbd35a0b83c0e6579c168deff99e0be4673c",
+    "original-ci-complexity.json": "377e58a9682da97db29d8850e2dd3aeda944617abba0d5d38595029c80217fcf",
+    "original-ci-metrics-snapshot.json": "d5ad977f55ec8883f6331cc0d2df04b02a5ef50ba88ba82a7b25d9b95c849453",
+    "original-ci-trend.json": "48109ae6bdf42461c656da6e61edc9c93043cbd1db9510b23e6775e3c85c7071"
+  }
+}
