@@ -1,0 +1,66 @@
+{
+  "schema": "regelsuche.parent-integration-qualification/v1",
+  "pr": 1644,
+  "qualified_source_tree_before_evidence": "71a8862f00a53043352c4e4cb8ebe72481ff104d",
+  "parents": [
+    "30f93c291c9566058c8e923c154336561bf7832a",
+    "712bd8f210d4512b6bba5f29192d0c440d661915"
+  ],
+  "conflict_resolution": {
+    "manual_path": "docs/ai-knowledge.md",
+    "resolution": "Preserve the four-line historical cfce407b section already on main. The full resolved document equals the main parent. No candidate or reference values changed.",
+    "new_automatic_merge_paths": [],
+    "independent_review": "Approved: both parent changes preserved; no new application/search behavior introduced by conflict resolution.",
+    "strategy_anchors": "All 615 anchors checked using the checkout-owned Java generator."
+  },
+  "native": {
+    "source_files_verified": 37,
+    "dependencies_verified": 19,
+    "policy_sha256": {
+      "config/quality/complexity-hotspots.json": "67cfc003891fcb8765a0d9999ce68fe4d65f357d189af21d099d6e3dbb3b50d4",
+      "ai-knowledge-verification/build.gradle": "d98aab126212c0a594a46faf9b94fc01b3adcbb98c491d6b2aeb5549792b891b",
+      "gradle/ai-knowledge-verification.gradle": "dc0d8833e2fbb0cf045326b4a6924abc0717dfa21247b6a026d4ad5915176368",
+      "gradle.properties": "2d0c622ff20ce78d0432c004df2dba7af170bdb50f5ce68faffdc5bcd1f1b285",
+      "settings.gradle": "4f0aede6b6e36d32fa8fc84f301bed1d98fe0d295d2775d0d1aa32a6a34265af",
+      "ai-knowledge/capabilities.seed.yaml": "16d64630109485ca14a5c1566d64084f3b932d7edf52bf70facd4274de0b8d0b",
+      "ai-knowledge/claims.seed.yaml": "013935ebad67ff3868602be8c68b73dba723610ad5ba728113f87e114f3dc108"
+    },
+    "context_units": 1146960.0,
+    "context_delta": 7550.0,
+    "checks": [
+      {
+        "name": "native",
+        "exit": 0,
+        "log": "native-before-receipt.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "hotspot",
+        "exit": 0,
+        "log": "hotspot-before-receipt.log",
+        "log_sha256": "513066c419be2cf1bc353747af7650506325919fee08c43a2f11a38d4223dd62"
+      },
+      {
+        "name": "artifacts",
+        "exit": 0,
+        "log": "artifacts-before-receipt.log",
+        "log_sha256": "de4a6a61117cdb7bf187929389aeb39c9290174e079b38ce0c1ae690441ad05f"
+      }
+    ],
+    "report_sha256": {
+      "metrics-snapshot.json": "332173b4981f17070d330a66d660ce42458bd9e4c311b95e7939cf176ee90c3e",
+      "complexity.json": "22d0cf7eca630f5b7e6bc07626c01cdc2ac842383db056182eb0346d49936e73",
+      "check.json": "2683e8ce3f45cfa167069bdfb8646517c57dd753ca38e9d25fd87d8e2f793457",
+      "trend.json": "defcafb953c2ff6f56c2390021a3b816680d3c2d64c7279d6df7eb0b8c93d463",
+      "complexity-hotspot-report.json": "781fe835d6b3fa3f58ff1377440b24c1abbebb4168f8ff9d39e00b6665ad3648"
+    },
+    "boundary": "The receipt identifies the complete measured source before attaching these files. Final publication requires another complete extraction with all four report files byte-identical; full hosted CI on the published head remains required."
+  },
+  "unchanged_application": {
+    "parent": "30f93c291c9566058c8e923c154336561bf7832a",
+    "app_tree": "179a022b1041a795576ea36c4810a864fcd16621",
+    "entire_application_tree_byte_identical": true,
+    "fresh_browser_run_claimed": false,
+    "original_browser_qualification": "The previously recorded eight actual browser cases and three original-source negative controls apply to the same complete app tree. This merge adds main history and scientific/Maven changes outside the application."
+  }
+}

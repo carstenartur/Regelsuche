@@ -178,6 +178,10 @@ The active reference is independently accepted main `e5b452111e1ed0d8057cc34e811
 
 ### Earlier accepted references and retained comparisons
 
+### Accepted main before scientific learning (2026-12-10)
+
+The reference is independently accepted main `cfce407b`, tree `91089008a6d149cabdb098d9cdf101d8745625b7`: **1,131,130** estimated context units, radius **150**, normalized debt **13.23**. Its original push CI passed all fourteen source authorities, aggregate `ciCheck` and report publication against the preceding reference at **+4,320**, below the unchanged **+15,000** allowance. The [complete source binding, original reports and native replays](../ai-knowledge/baseline-history/2026-12-10-main-cfce407b/README.md) retain all 303 artifact-file checks and 67 tracked Git-blob matches. The original scientific-learning test merge's rejection at **+16,480** remains preserved; replaying the identical measurement against accepted main gives **+12,160**. Pending candidates supply no reference values. Thresholds, selectors and estimator weights stay unchanged; every final candidate still requires fresh extraction and full CI.
+
 ### Accepted main before the checked computation plans (2026-12-10)
 
 The reference is the independently accepted main `f2546b98`, tree `825efa2bd433f4bde9bc9ce5d386a6da28a3b05e`: **1,126,810** estimated context units, concept radius **150**, normalized context debt **13.26**. Its original push CI passed all fourteen source authorities, aggregate `ciCheck` and report publication against the preceding checkpoint at **+13,300**, below the unchanged **+15,000** allowance. The [original reports, complete source binding and native projections](../ai-knowledge/baseline-history/2026-12-10-main-f2546b98/README.md) retain all 303 artifact-file checks and 67 tracked Git-blob matches. The original Scratch test merge's rejection at **+18,100** is retained separately; native replay of that unchanged report against accepted main gives **+4,800**. Pending candidates supply no reference values. Thresholds, selectors and estimator weights stay unchanged; each new candidate head still requires fresh extraction and full CI.
