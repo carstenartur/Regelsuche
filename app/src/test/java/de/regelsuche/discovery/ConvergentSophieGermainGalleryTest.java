@@ -348,7 +348,9 @@ class ConvergentSophieGermainGalleryTest {
             canonicalizer,
             new SearchHeuristic(4, 160, 1, 10, 200, 200)
         );
-        SearchState factoredState = new BestFirstSearchStrategy().search(problem).stream()
+        // The retained gallery/macro fixture replays the original bounded discovery policy.
+        SearchState factoredState = new BestFirstSearchStrategy(
+            BestFirstSearchStrategy.IdentityPolicy.APPLICATION_HISTORY_V1).search(problem).stream()
             .filter(state -> state.appliedRuleIds().contains(DifferenceOfSquaresPreparationOperator.RULE_ID))
             .filter(state -> state.appliedRuleIds().contains("ast_square_difference_factor"))
             .findFirst()

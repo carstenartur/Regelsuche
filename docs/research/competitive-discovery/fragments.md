@@ -68,3 +68,32 @@ mvn -B -P'!product-reactor' -pl regelsuche-discovery-sdk -am \
   -Dtest=ScientificLearningStudyTest -Dfragment.study=true \
   -Dfragment.study.version=2 test
 ```
+
+## Frozen new-outer-structure confirmation (v3, reconstructed)
+
+The recovered [v3 protocol](FRAGMENT_PROTOCOL_V3.md) replaces the development
+parents with rational and exponential outer structures and replaces online
+updates with a direct `RecursiveFormulaSearch` comparator. Archives,
+calibration families, ordinary portfolio and optional work ceilings remain
+fixed. Source/protocol commit `85627a13e3378e721143e763b5157950e2e8f56b` was
+made before either reconstruction measurement; no production implementation
+changed.
+
+Two complete runs each retain all 80 rows. Every arm reaches **0/12 selected
+signal recoveries and 0/12 oracle signal coverage**, **2/2 affine controls**
+and **0/2 Gaussian-noise controls**. Every arm has median selected signal NMSE
+`0.0002202422598855`. Relevant frozen and calibrated fragments each use
+31,999,911 optional node evaluations; direct recursive proposals use
+31,999,897. Calibration adds another 11,999,977 evaluations per repetition.
+Only the already recovered affine controls have smaller floating-point
+errors; signal predictions are unchanged. All 80 rows and 880 emitted fields
+outside observed call time replay exactly.
+
+The [full report, raw results, replay and costs](FRAGMENT_TRANSFER_V3_RECOVERED.md)
+retain the negative result and its limitations. The original v3 source edits
+and raw rows were lost; this reconstructs the recovered frozen protocol from
+the available v1/v2 source. The historical aggregate was already known, and
+agreement with it cannot prove source identity or reproduce the lost rows.
+The repeat validates this committed reconstruction, not a new independent
+confirmation sample. The opt-in mechanism remains; broad unseen-structure
+transfer is unsupported by this panel.

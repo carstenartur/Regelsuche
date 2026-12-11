@@ -113,6 +113,14 @@ revisions are retained as configuration; the new run has not been executed.
 The full manifest comparison opens against the immutable parent and keeps
 large seeds exact. Original manifest bytes are unchanged.
 
+After keyboard duplication, focus moves to the comparison heading while the
+parent is loading. Tab reaches **Vergleich schließen**. The same control keeps
+focus when the comparison succeeds or reports an HTTP error. Closing it returns
+to the new manifest heading, where Tab reaches its original-byte download. A
+parent response arriving after the comparison was closed leaves it closed and
+keeps the new run selected. Manually opened comparisons continue to return to
+their history control.
+
 While a retained run is active, its ID is visible and unrelated mutable
 Workbench tabs are disabled. **Zur aktuellen Sitzung** explicitly restores
 those existing views. Existing URLs, ordinary searches and their tab controller

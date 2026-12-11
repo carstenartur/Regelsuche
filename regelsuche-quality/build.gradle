@@ -22,12 +22,49 @@ dependencies {
 
 tasks.named('test') {
     useJUnitPlatform()
+    dependsOn 'compileAiKnowledgeTestsStrict'
     systemProperty 'regelsuche.repositoryRoot', rootProject.projectDir.absolutePath
     // The JUnit warmup controls also verify checkout-owned producer wiring.
     inputs.files(rootProject.files('.gitattributes', '.dockerignore', 'app/build.gradle',
         'Dockerfile.walkthrough', 'Dockerfile.proof', 'gradle/quality-gates.gradle',
         'regelsuche-quality/build.gradle'))
     inputs.files(rootProject.fileTree('config/quality') { include 'jmh-*.json' })
+    inputs.files(rootProject.files('gradle/ai-knowledge-verification.gradle',
+        'config/ai-knowledge-capability-coverage.json', 'scripts/verify-ai-knowledge-artifacts.py'))
+}
+
+tasks.register('compileAiKnowledgeStrict', JavaCompile) {
+    source fileTree('src/main/java') { include 'de/regelsuche/quality/knowledge/*.java' }
+    classpath = sourceSets.main.compileClasspath
+    destinationDirectory = layout.buildDirectory.dir('ai-knowledge-strict-main-classes')
+    javaCompiler = javaToolchains.compilerFor(java.toolchain)
+    options.release = 25
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xlint:all', '-Werror']
+}
+
+tasks.register('compileAiKnowledgeTestsStrict', JavaCompile) {
+    dependsOn tasks.named('classes'), tasks.named('compileAiKnowledgeStrict')
+    source fileTree('src/test/java') { include 'de/regelsuche/quality/knowledge/*.java' }
+    classpath = sourceSets.test.compileClasspath
+    destinationDirectory = layout.buildDirectory.dir('ai-knowledge-strict-test-classes')
+    javaCompiler = javaToolchains.compilerFor(java.toolchain)
+    options.release = 25
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xlint:all', '-Werror']
+}
+
+tasks.register('testJmhRegressionVerifier', Test) {
+    group = 'verification'
+    description = 'Runs all frozen legacy outcomes through the Maven-tested Java v3 CLI.'
+    dependsOn tasks.named('testClasses')
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    javaLauncher = javaToolchains.launcherFor(java.toolchain)
+    useJUnitPlatform()
+    include '**/JmhRegressionV3CliParityTest.class'
+    systemProperty 'regelsuche.repositoryRoot', rootProject.projectDir.absolutePath
+    outputs.upToDateWhen { false }
 }
 
 // The existing coverage policy fails closed on every emitted JaCoCo XML and

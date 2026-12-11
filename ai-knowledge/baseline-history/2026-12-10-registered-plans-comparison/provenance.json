@@ -1,0 +1,54 @@
+{
+  "schema": "regelsuche.candidate-context-comparison/v1",
+  "pr": 1630,
+  "head": "64f834f21c3a31e8ce3668ea0e336f9ffbb6c734",
+  "head_tree": "77733ffe6bd1be1e2204e5feefa80e0f5659ddca",
+  "test_merge": {
+    "sha": "f06f2987943e7d5b05bd8883643544a0b5ad7ff8",
+    "tree": "77733ffe6bd1be1e2204e5feefa80e0f5659ddca",
+    "parents": [
+      "e5b452111e1ed0d8057cc34e811ac760b6825235",
+      "64f834f21c3a31e8ce3668ea0e336f9ffbb6c734"
+    ]
+  },
+  "ci": 48651822521,
+  "gradle_job": 149529901971,
+  "original_conclusion": "failure",
+  "artifact": 16457329128,
+  "archive_bytes": 2680730,
+  "archive_sha256": "57fb96cfc6d167b856da446208bd962ccb6d71a5f04e869c899665520c695133",
+  "accepted_reference": {
+    "commit": "cfce407b9eb243cc2ad2b103f47891331a675372",
+    "directory": "../2026-12-10-main-cfce407b",
+    "ci": 48604938960
+  },
+  "candidate_supplies_reference_values": false,
+  "original_report_bytes_unchanged": true,
+  "native_original_snapshot_byte_identical": true,
+  "native_original_rejected_trend_byte_identical": true,
+  "native_new_snapshot_byte_identical": true,
+  "native_reference_trend_passed": true,
+  "original_context_increase": 15300,
+  "accepted_reference_context_increase": 10980,
+  "thresholds_unchanged": true,
+  "unchanged_policy_sha256": {
+    "config/quality/complexity-hotspots.json": "67cfc003891fcb8765a0d9999ce68fe4d65f357d189af21d099d6e3dbb3b50d4",
+    "ai-knowledge-verification/build.gradle": "d98aab126212c0a594a46faf9b94fc01b3adcbb98c491d6b2aeb5549792b891b",
+    "gradle/ai-knowledge-verification.gradle": "dc0d8833e2fbb0cf045326b4a6924abc0717dfa21247b6a026d4ad5915176368",
+    "gradle.properties": "2d0c622ff20ce78d0432c004df2dba7af170bdb50f5ce68faffdc5bcd1f1b285",
+    "settings.gradle": "4f0aede6b6e36d32fa8fc84f301bed1d98fe0d295d2775d0d1aa32a6a34265af",
+    "ai-knowledge/capabilities.seed.yaml": "16d64630109485ca14a5c1566d64084f3b932d7edf52bf70facd4274de0b8d0b",
+    "ai-knowledge/claims.seed.yaml": "013935ebad67ff3868602be8c68b73dba723610ad5ba728113f87e114f3dc108"
+  },
+  "report_sha256": {
+    "accepted-main-metrics-snapshot.json": "15e95d87bfc75f23a1e7ec2a65ba047011c9d464e670406ea25449c25835a1d2",
+    "accepted-main-trend.json": "7fb404c93b991933ca245463700f89cac1f362c365586e30426d904c0fd66654",
+    "original-check.json": "2fa4db81305ed37e3ff50f9b96afc93e248302b70ae397206b281b2bcb30978d",
+    "original-complexity.json": "cfc553beabe98fe96b62aadea6662e6a99edd6c7528d85a4e893728cbe56126d",
+    "original-metrics-snapshot.json": "15e95d87bfc75f23a1e7ec2a65ba047011c9d464e670406ea25449c25835a1d2",
+    "original-trend.json": "80c2148d828efd4226c7c934052ba0473ee75c590f7fc527cf405e03e0114c36",
+    "previous-metrics-snapshot.json": "15e95d87bfc75f23a1e7ec2a65ba047011c9d464e670406ea25449c25835a1d2",
+    "previous-trend.json": "80c2148d828efd4226c7c934052ba0473ee75c590f7fc527cf405e03e0114c36"
+  },
+  "projection_is_complete_candidate_qualification": false
+}

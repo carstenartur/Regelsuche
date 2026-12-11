@@ -1,0 +1,272 @@
+{
+  "schema": "regelsuche.app-search-identity-consumer-qualification/v1",
+  "pr": 1642,
+  "parent": "84ce7da8bd6143def630242759eb8a4458be7030",
+  "qualified_source_tree_before_evidence": "24492a85dc892cf12325f25c503d1f9ee350d6b7",
+  "source_sha256": {
+    "app/pom.xml": "20bb659f591cc49d7455ddf123a9eeaf8756cfb92c2c4a234bea1adafebde754",
+    "app/src/main/java/de/regelsuche/benchmark/CandidateIndependentMacroUtilityEvaluator.java": "9e6dc164d7b89357eeb795eaf1c02e2d92243df03b62359ab78cb052676b74ac",
+    "app/src/main/java/de/regelsuche/benchmark/CandidateIndependentReusableMacroAdapter.java": "45e4ad88a87cd3168a4aadf2970ee1af3f763226cfaf1851a2f5effccbee7083",
+    "app/src/main/java/de/regelsuche/benchmark/TrackCOpenMacroComparison.java": "7fa6cc2a56fe1bc4a7bf6e960f86ef0a5958ddc786213fb3e24280b44483e7a3",
+    "app/src/main/java/de/regelsuche/docs/DiscoveryBenchmarkExecutor.java": "698cd18f0e6c29e21b560fcb91d0cf9142413218aef308b9836261d6bb3a4de5",
+    "app/src/main/java/de/regelsuche/docs/DocsDiscoveryGalleryGenerator.java": "935c7d260ba7ac7a00ef440ced5835f9ba4f012c2eee1829fcec88c5e9da708b",
+    "app/src/main/java/de/regelsuche/docs/ScenarioRule.java": "2b79431c581791d2753e4bafa889cb41c108582050cc826fdec38149546169bb",
+    "app/src/main/java/de/regelsuche/docs/ScenarioRulePack.java": "f17229f655fa2fabc2d5bfc7cc615455dd4c72046a16565cc619b43b64d7643b",
+    "app/src/main/java/de/regelsuche/docs/ScenarioRuleStatus.java": "5bea8d5ab8f6b598309f9ec0c3d9bfd083d1970f9e693b468549bda9f85bda25",
+    "app/src/test/java/de/regelsuche/benchmark/HiddenStructureDiscoveryCorpusTest.java": "dc6e35c8d5bce1f6bbc88edbd4330e78ea3867176422f1d07f0e2d9a15726cc0",
+    "app/src/test/java/de/regelsuche/benchmark/MacroSearchIdentityCompatibilityTest.java": "ad659dfa40aebee9ce6ebc90a707be7a5b69a529e208bd2597ad85fd8f62f532",
+    "app/src/test/java/de/regelsuche/demo/ReadmeShowcaseDocumentationTest.java": "286557547cb46f72ba17f3e48b6bb541884919f583f9fc30bf6af476ce05cb71",
+    "app/src/test/java/de/regelsuche/discovery/ConvergentSophieGermainGalleryTest.java": "b66dddc7d430023f139c6ebf222458a69d3d74979ecf40bf418d1efa1e94962a",
+    "app/src/test/java/de/regelsuche/discovery/ParametricSophieGermainGalleryTest.java": "2fbcc67fcaf68440ac098d9271664eacf032ab5f423ac52db04fb66e8b421d83",
+    "app/src/test/java/de/regelsuche/docs/GeneratedDiscoveryEvidenceReproducibilityTest.java": "d22bfb7a3165b1c3b0d386ba0a547185cd80268912e647f297ef1a197713fc9e",
+    "app/src/test/java/de/regelsuche/learning/MacroLearningPipelineReplayIntegrationTest.java": "252fc950706855f3d7a3b57623879a174bc85e655d50da493efe50e02c70879e",
+    "app/src/test/java/de/regelsuche/mining/RuleCandidateMinerTest.java": "2b4ebc775c4409425c67f1c37d4062ab1eb9e4146bb27a541e336cf62b52043a"
+  },
+  "source_archive": {
+    "method": "Complete unfiltered git archive of the staged source tree, without target/build or worktree additions",
+    "files": 8739,
+    "regular_file_bytes": 281389351
+  },
+  "behavior": {
+    "current_default": "EXACT_STATE_V1",
+    "historical_mode": "APPLICATION_HISTORY_V1 only at explicit frozen replay entries",
+    "budgets": "Unchanged. Symbolic Sophie-Germain remains negative at 160 states; known binomial end-form remains absent at 400 states.",
+    "baseline_identity": "Reject cached macro baselines crossing search identity in either direction.",
+    "historical_artifacts": "No change to research/ or docs/generated/; original byte assertions remain.",
+    "type_extraction": "ScenarioRule and ScenarioRuleStatus retain their original declaration bodies in separate matching files."
+  },
+  "negative_reproduction": {
+    "source": "84ce7da8bd6143def630242759eb8a4458be7030",
+    "ci_job": "https://github.com/carstenartur/Regelsuche/actions/runs/48684050896/job/149648151168",
+    "local_maven_exit": 1,
+    "counts": {
+      "tests": 35,
+      "failures": 5,
+      "errors": 9,
+      "skipped": 0
+    },
+    "suites": [
+      {
+        "suite": "de.regelsuche.benchmark.HiddenStructureDiscoveryCorpusTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 1,
+        "skipped": 0
+      },
+      {
+        "suite": "de.regelsuche.benchmark.TrackCOpenMacroComparisonTest",
+        "tests": 2,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "de.regelsuche.demo.ReadmeShowcaseDocumentationTest",
+        "tests": 1,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "de.regelsuche.discovery.ConvergentSophieGermainGalleryTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 6,
+        "skipped": 0
+      },
+      {
+        "suite": "de.regelsuche.discovery.ParametricSophieGermainGalleryTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 1,
+        "skipped": 0
+      },
+      {
+        "suite": "de.regelsuche.docs.GeneratedDiscoveryEvidenceReproducibilityTest",
+        "tests": 3,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "de.regelsuche.learning.MacroLearningPipelineReplayIntegrationTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 1,
+        "skipped": 0
+      },
+      {
+        "suite": "de.regelsuche.mining.RuleCandidateMinerTest",
+        "tests": 14,
+        "failures": 2,
+        "errors": 0,
+        "skipped": 0
+      }
+    ],
+    "log": "original-app-reproduction.log.gz"
+  },
+  "app_qualification": {
+    "java": "25.0.5",
+    "maven": "3.9.16",
+    "maven_opts": "-Xmx512m",
+    "java_tool_options": "-Xmx512m",
+    "fork_timeout_seconds": 600,
+    "runs": [
+      {
+        "directory": "all-app-retry",
+        "exit": 0,
+        "suites": 351,
+        "tests": 1782
+      },
+      {
+        "directory": "remaining-top-level-api",
+        "exit": 0,
+        "suites": 1,
+        "tests": 2
+      }
+    ],
+    "counts": {
+      "tests": 1784,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 6
+    },
+    "original_ci_classes": 351,
+    "current_classes": 352,
+    "missing_original_classes": [],
+    "scope": "All original CI App test classes plus the newly added identity class; 351 suites in a single 5:30 Maven retry and the additional package-private API class in a separate Maven invocation. This is not a single unfiltered default-lifecycle run. Hosted product/Docker/browser CI remains separate.",
+    "commands": {
+      "all-app-retry": [
+        "/home/agent/primzahlen-prs-20261210/runtime/apache-maven-3.9.16/bin/mvn",
+        "-o",
+        "-B",
+        "-ntp",
+        "-Dmaven.repo.local=/workspace/scratch/6ae3b35d1a88/qualification-r669/repository",
+        "-pl",
+        "app",
+        "-am",
+        "-Dtest=de.regelsuche.AppTest,de.regelsuche.analyze.MoveAnalysisServiceTest,de.regelsuche.api.AllMathDtosCarryLatexTest,de.regelsuche.api.AllMathDtosCarryLayoutTest,de.regelsuche.api.PathReplayDtoTest,de.regelsuche.api.searchgraph.ClusteringServicesTest,de.regelsuche.api.searchgraph.SearchGraphAssemblerTest,de.regelsuche.api.searchgraph.SearchGraphFilterTest,de.regelsuche.api.searchgraph.SearchGraphNodeDtoTest,de.regelsuche.api.searchgraph.SearchGraphRepositoryTest,de.regelsuche.api.searchgraph.semantic.CanonicalGraphClustererTest,de.regelsuche.api.searchgraph.semantic.MainPathSelectorTest,de.regelsuche.api.searchgraph.semantic.RewriteSignalClassifierTest,de.regelsuche.api.searchgraph.semantic.SemanticLayoutServiceTest,de.regelsuche.api.searchgraph.semantic.SemanticSearchGraphAssemblerTest,de.regelsuche.architecture.AiKnowledgeClaimsSeedTest,de.regelsuche.architecture.ArchitectureBoundariesTest,de.regelsuche.architecture.AutopilotArchitectureBoundariesTest,de.regelsuche.architecture.ProofDockerfileBuildContextTest,de.regelsuche.benchmark.CandidateIndependentMacroReplayAdapterTest,de.regelsuche.benchmark.CandidateIndependentReusableMacroAdapterTest,de.regelsuche.benchmark.CompleteSquareDiscoveryCorpusTest,de.regelsuche.benchmark.DiscoveryOperatorCorpusTest,de.regelsuche.benchmark.HiddenStructureDiscoveryCorpusTest,de.regelsuche.benchmark.MacroSearchIdentityCompatibilityTest,de.regelsuche.benchmark.ModPowAcTransferTest,de.regelsuche.benchmark.ModPowBudgetStudyTest,de.regelsuche.benchmark.ModPowDispatchStudyTest,de.regelsuche.benchmark.ModPowFrozenCorpusContractTest,de.regelsuche.benchmark.ModPowFrozenTransferTest,de.regelsuche.benchmark.NoFalsePositiveDiscoveryTest,de.regelsuche.benchmark.PreparedAstSearchParityTest,de.regelsuche.benchmark.TrackCOpenMacroComparisonTest,de.regelsuche.benchmark.TypedModPowAcTransferIntegrationTest,de.regelsuche.benchmark.TypedModPowTransferIntegrationTest,de.regelsuche.canonical.ExpressionCanonicalizerTest,de.regelsuche.cli.ActiveExperimentCommandTest,de.regelsuche.cli.InstalledDiscoveryRoutingTest,de.regelsuche.cli.MatrixRepresentationCliTest,de.regelsuche.cli.PluginCliRouterTest,de.regelsuche.cli.PluginPackageCliTest,de.regelsuche.cli.RulePackCliRouterTest,de.regelsuche.cli.ScientificMonitorCommandTest,de.regelsuche.demo.DemoDocumentationTest,de.regelsuche.demo.DemoEndToEndTest,de.regelsuche.demo.DemoGalleryLatexTest,de.regelsuche.demo.DidacticDemosTest,de.regelsuche.demo.HistoricalConstructionDemoTest,de.regelsuche.demo.MathDomainDemosTest,de.regelsuche.demo.MathDomainProductIntegrationTest,de.regelsuche.demo.PruningDecisionsExportTest,de.regelsuche.demo.ReadmeShowcaseDocumentationTest,de.regelsuche.demo.UnifiedMathDomainWorkbenchTest,de.regelsuche.didactic.DifficultyLevelTest,de.regelsuche.didactic.HintGeneratorTest,de.regelsuche.didactic.LlmHintPhraserTest,de.regelsuche.didactic.MisconceptionDetectorTest,de.regelsuche.didactic.StudentStepValidatorTest,de.regelsuche.didactic.SymbolDiffTest,de.regelsuche.didactic.analytics.DidacticAnalyticsServiceTest,de.regelsuche.didactic.analytics.InMemoryDidacticEventStoreTest,de.regelsuche.didactic.export.EducationalExporterTest,de.regelsuche.discovery.ConvergentCompleteSquareGalleryTest,de.regelsuche.discovery.ConvergentSophieGermainGalleryTest,de.regelsuche.discovery.DiscoveryEngineFactoryTest,de.regelsuche.discovery.DiscoveryIntegrationTest,de.regelsuche.discovery.DiscoveryPersistenceExportTest,de.regelsuche.discovery.DiscoveryTestSupportPackagingTest,de.regelsuche.discovery.DiscoveryWorkflowConfigurationTest,de.regelsuche.discovery.GalleryHiddenStructureWorkflowTest,de.regelsuche.discovery.HiddenStructureMacroGeneralizationTest,de.regelsuche.discovery.ParametricSophieGermainGalleryTest,de.regelsuche.discovery.ScientificDiscoveryReproductionTest,de.regelsuche.docs.AblationEvidenceTest,de.regelsuche.docs.BrahmaguptaAdditivePairPrecursorIntegrationTest,de.regelsuche.docs.BrahmaguptaFibonacciSingleLearnedRuleIntegrationTest,de.regelsuche.docs.BrahmaguptaResidualCompositionIntegrationTest,de.regelsuche.docs.BrahmaguptaSquareSignSymmetryIntegrationTest,de.regelsuche.docs.BrahmaguptaSubtreePrecursorIntegrationTest,de.regelsuche.docs.CompleteSquareFamilyDiscoveryTest,de.regelsuche.docs.CompleteSquareScenarioDiscoveryTest,de.regelsuche.docs.DiscoveryBenchmarkScenarioLoaderTest,de.regelsuche.docs.DiscoveryCampaignEightRunnerTest,de.regelsuche.docs.DiscoveryCampaignFiveRunnerTest,de.regelsuche.docs.DiscoveryCampaignFourRunnerTest,de.regelsuche.docs.DiscoveryCampaignNineRunnerTest,de.regelsuche.docs.DiscoveryCampaignOneRunnerTest,de.regelsuche.docs.DiscoveryCampaignSevenRunnerTest,de.regelsuche.docs.DiscoveryCampaignSixRunnerTest,de.regelsuche.docs.DiscoveryCampaignThreeRunnerTest,de.regelsuche.docs.DiscoveryCampaignTwoRunnerTest,de.regelsuche.docs.DiscoveryCandidateReportWriterTest,de.regelsuche.docs.DiscoveryCandidateStoreTest,de.regelsuche.docs.DiscoveryComponentPanelTest,de.regelsuche.docs.DiscoveryCorpusTest,de.regelsuche.docs.DiscoveryEvidenceSchemaV1Test,de.regelsuche.docs.DiscoveryExplanationFactoryTest,de.regelsuche.docs.DiscoveryObservatoryWriterTest,de.regelsuche.docs.DiscoveryOperatorRegistryTest,de.regelsuche.docs.DiscoveryPromotionPipelineRunnerTest,de.regelsuche.docs.DiscoveryStoryTimelineWriterTest,de.regelsuche.docs.DocsAssetGeneratorTest,de.regelsuche.docs.EvidenceProvenanceTest,de.regelsuche.docs.GalleryConsistencyTest,de.regelsuche.docs.GeneralizedHypothesisValidationRunnerTest,de.regelsuche.docs.GeneratedDiscoveryCampaignRunnerTest,de.regelsuche.docs.GeneratedDiscoveryEvidenceReproducibilityTest,de.regelsuche.docs.GenerationalRuleMiningCampaignTest,de.regelsuche.docs.HiddenRuleComparisonTest,de.regelsuche.docs.HiddenRuleDescriptorPolicyEvaluationTest,de.regelsuche.docs.HiddenRulePilotCampaignTest,de.regelsuche.docs.HiddenRulePilotRunnerTest,de.regelsuche.docs.HiddenRulePolicyEvaluationTest,de.regelsuche.docs.HistoricalAbstractionDiagnosticTest,de.regelsuche.docs.MacroImpactReportGeneratorTest,de.regelsuche.docs.NoExactScenarioPathRegressionTest,de.regelsuche.docs.NoExactScenarioPathRulesTest,de.regelsuche.docs.NoHardcodedDemoPathTest,de.regelsuche.docs.NoMacroFallbackTest,de.regelsuche.docs.NoveltyCheckerTest,de.regelsuche.docs.OpenTargetPromotionGateTest,de.regelsuche.docs.OperatorDisablementTest,de.regelsuche.docs.PatternHypothesisMinerTest,de.regelsuche.docs.PolynomialDecompositionDiscoveryIntegrationTest,de.regelsuche.docs.PromotionDeciderTest,de.regelsuche.docs.PromotionRegistryTest,de.regelsuche.docs.ProofPolicyGateTest,de.regelsuche.docs.PublicBenchmarkEvidenceGateTest,de.regelsuche.docs.PublicEvidenceGateTest,de.regelsuche.docs.PublicEvidenceScenarioTest,de.regelsuche.docs.ReferenceCampaignRunnerTest,de.regelsuche.docs.RulePackActivationPolicyTest,de.regelsuche.docs.ScenarioDrivenReportTest,de.regelsuche.docs.SearchSpaceGallerySvgWriterTest,de.regelsuche.docs.SearchSpacePowerReportWriterTest,de.regelsuche.docs.SearchTelemetryRunnerTest,de.regelsuche.docs.SearchTraceCollectorTest,de.regelsuche.docs.SophieGermainFamilyDiscoveryTest,de.regelsuche.docs.SophieGermainGenerationalHoldoutIntegrationTest,de.regelsuche.docs.SophieGermainPrecursorRediscoveryIntegrationTest,de.regelsuche.docs.SophieGermainScenarioDiscoveryTest,de.regelsuche.docs.SophieGermainTargetFreeRediscoveryIntegrationTest,de.regelsuche.docs.StaticReferencePageContractTest,de.regelsuche.docs.StaticReferencePageGeneratorTest,de.regelsuche.docs.TelescopingScenarioDiscoveryTest,de.regelsuche.equation.EquationRewriteEngineTest,de.regelsuche.equation.LinearEquationSolverTest,de.regelsuche.evolution.FlagshipHeldOutDraftSealCommandTest,de.regelsuche.evolution.FlagshipRewriteProgramFreezeAssemblerTest,de.regelsuche.evolution.FlagshipRewriteProgramSplitManifestTest,de.regelsuche.evolution.FlagshipRewriteProgramTrainCorpusTest,de.regelsuche.evolution.ProofCarryingShowcaseTrainAndFreezeCommandTest,de.regelsuche.evolution.ProofCarryingShowcaseTrainFreezeAuthorityCommandTest,de.regelsuche.evolution.ProofCarryingShowcaseTrainPreflightCommandTest,de.regelsuche.explain.ExplanationServiceTest,de.regelsuche.explain.LocalizedExplanationTest,de.regelsuche.explanation.TransformationExplanationTest,de.regelsuche.export.AstLatexRendererTest,de.regelsuche.export.DerivativeDomainProvenanceTest,de.regelsuche.export.MathPresentationLayoutTest,de.regelsuche.export.MathPresentationTest,de.regelsuche.export.NoAdHocOperatorReplacementsTest,de.regelsuche.export.ScoringExportProvenanceTest,de.regelsuche.export.StoredExecutionReplayTest,de.regelsuche.export.StoredPathRoundTripRegressionTest,de.regelsuche.export.StreamingJsonExportTest,de.regelsuche.export.layout.AstDiffTest,de.regelsuche.export.layout.MathLayoutTest,de.regelsuche.graph.GraphEdgePersistenceTest,de.regelsuche.ide.DefaultLogicalMoveGrouperTest,de.regelsuche.ide.LocalRewriteApplierTest,de.regelsuche.ide.RuleInspectionServiceTest,de.regelsuche.inequality.LinearInequalitySolverTest,de.regelsuche.inventory.InMemoryRuleInventoryRepositoryEnableTest,de.regelsuche.inventory.InMemoryRuleInventoryRepositoryPersistenceTest,de.regelsuche.inventory.InventoryRuleRevalidationTest,de.regelsuche.inventory.ReusableRuleLegacyMigrationTest,de.regelsuche.inventory.RuleInventoryRepositoryTest,de.regelsuche.inventory.RuleUtilityPersistenceTest,de.regelsuche.jobs.SearchJobManagerTest,de.regelsuche.learning.HypothesisPromotionPipelineTest,de.regelsuche.learning.LearnedMacroRuleReuseTest,de.regelsuche.learning.MacroLearningPipelineReplayIntegrationTest,de.regelsuche.learning.MacroRuleLearningServiceTest,de.regelsuche.learning.PlaceholderSubstitutionGeneratorTest,de.regelsuche.literature.CandidateLiteratureAssessmentsTest,de.regelsuche.literature.ExternalNoveltyReviewTest,de.regelsuche.literature.LiteratureReviewRepositoryTest,de.regelsuche.literature.RuleLiteratureCatalogTest,de.regelsuche.literature.TheoremSearchClientTest,de.regelsuche.math.MathematicalAlgorithmWiringTest,de.regelsuche.mining.GoalAwareMacroMoveSelectorTest,de.regelsuche.mining.MacroMoveTransformationEngineTest,de.regelsuche.mining.MacroRuleMinerTest,de.regelsuche.mining.PolynomialTheoryMiningIntegrationTest,de.regelsuche.mining.ReciprocalMacroExecutionTest,de.regelsuche.mining.ReciprocalPatternViewTest,de.regelsuche.mining.RuleCandidateMinerTest,de.regelsuche.moves.MoveCandidateTransformationEngineTest,de.regelsuche.moves.MoveOrdinalTest,de.regelsuche.moves.RewriteMoveDeriverTest,de.regelsuche.moves.apply.LocalRewriteApplierTest,de.regelsuche.moves.enumerate.ParameterEnumeratorTest,de.regelsuche.moves.enumerate.TreeLocalMoveEnumeratorTest,de.regelsuche.moves.hypothesis.MathematicalParameterIntelligenceTest,de.regelsuche.moves.hypothesis.TermOccurrenceIndexTest,de.regelsuche.moves.macro.MacroMoveEnumeratorTest,de.regelsuche.moves.report.MoveTreeReportDeterminismTest,de.regelsuche.moves.report.MoveTreeReportWriterTest,de.regelsuche.moves.search.BoundedSearchExplorerTest,de.regelsuche.moves.search.CountableMoveSearchEngineTest,de.regelsuche.moves.search.RuleImpactAnalyzerTest,de.regelsuche.moves.search.SearchDiagnosticsAnalyzerTest,de.regelsuche.moves.search.SearchSpaceAnalyzerTest,de.regelsuche.moves.search.SearchSpaceIntelligenceTest,de.regelsuche.moves.search.SearchSuccessorGeneratorTest,de.regelsuche.overhaul.Pr2OverhaulTest,de.regelsuche.paths.PathComparisonServiceTest,de.regelsuche.paths.PathSortersTest,de.regelsuche.persistence.PersistenceContextTest,de.regelsuche.plugin.InstalledDiscoveryCommandTest,de.regelsuche.plugin.InstalledExtensionRuntimeTest,de.regelsuche.plugin.PluginArtifactIndexEvidenceTest,de.regelsuche.plugin.PluginArtifactIndexSignatureTest,de.regelsuche.plugin.PluginArtifactIndexTest,de.regelsuche.plugin.PluginArtifactProvenanceTest,de.regelsuche.plugin.PluginArtifactResolverTest,de.regelsuche.plugin.PluginArtifactTrustEvidenceTest,de.regelsuche.plugin.PluginArtifactTrustManifestFailureTest,de.regelsuche.plugin.PluginArtifactTrustSizeLimitTest,de.regelsuche.plugin.PluginArtifactTrustSymlinkTest,de.regelsuche.plugin.PluginArtifactTrustTest,de.regelsuche.plugin.PluginAwareDerivativeDomainTest,de.regelsuche.plugin.PluginCacheQuotaIntegrationTest,de.regelsuche.plugin.PluginCacheQuotaTest,de.regelsuche.plugin.PluginCacheRetentionCharacterizationTest,de.regelsuche.plugin.PluginCheckpointRecoveryReviewTest,de.regelsuche.plugin.PluginCompatibilityCheckerTest,de.regelsuche.plugin.PluginDirectoryWatcherTest,de.regelsuche.plugin.PluginDistributionCanonicalJsonTest,de.regelsuche.plugin.PluginDistributionClientTest,de.regelsuche.plugin.PluginDistributionIntentUnicodeTest,de.regelsuche.plugin.PluginDistributionPreparationOnlyTest,de.regelsuche.plugin.PluginDistributionTransactionsTest,de.regelsuche.plugin.PluginDistributionTransportTest,de.regelsuche.plugin.PluginPackageCommandTest,de.regelsuche.plugin.PluginReloadResultTest,de.regelsuche.plugin.PluginRuntimeDebugTest,de.regelsuche.plugin.PluginRuntimeReloadDiffTest,de.regelsuche.plugin.PluginRuntimeRuleInventoryTest,de.regelsuche.plugin.PluginRuntimeTest,de.regelsuche.plugin.PluginSnapshotTest,de.regelsuche.plugin.PluginSourceToBinaryAttestationTest,de.regelsuche.plugin.PluginTestCatalogTest,de.regelsuche.plugin.PluginTrustStoreRevisionStrictJsonTest,de.regelsuche.plugin.PluginTrustStoreRevisionTest,de.regelsuche.plugin.PluginTrustStoreRotationTest,de.regelsuche.plugin.RuleConflictDetectorTest,de.regelsuche.plugin.RuleFileLoaderTest,de.regelsuche.plugin.RuleRegistryTypedSelectionTest,de.regelsuche.plugin.TrustedPluginRuntimeReloadTest,de.regelsuche.polynomial.ExactNestedFactorizationReserveAccountingTest,de.regelsuche.polynomial.ExactNestedFactorizationTransformationPipelineTest,de.regelsuche.polynomial.ExactPolynomialReplayIntegrationTest,de.regelsuche.polynomial.ExactPolynomialTransformationSourceTest,de.regelsuche.polynomial.PolynomialSearchIntegrationTest,de.regelsuche.polynomial.PolynomialStudyAdmissionCompatibilityTest,de.regelsuche.polynomial.VerifiedPolynomialLookupRequestTest,de.regelsuche.polynomial.VerifiedPolynomialTransitionCacheStoreTest,de.regelsuche.proof.CheckedProofBridgeRealTest,de.regelsuche.proof.CheckedProofBridgeTest,de.regelsuche.proof.JsonFileProofArtifactRepositoryBundleTest,de.regelsuche.proof.JsonFileProofArtifactRepositoryTest,de.regelsuche.proof.JsonFileProofCacheTest,de.regelsuche.proof.LeanProofBridgeTest,de.regelsuche.proof.OpenTargetProofPortfolioIntegrationTest,de.regelsuche.proof.ProofBridgeFormallyProvedTest,de.regelsuche.proof.ProofBridgeServiceTest,de.regelsuche.proof.ProofCacheAdmissionTest,de.regelsuche.proof.ProofCacheTest,de.regelsuche.proof.ProofConfigTest,de.regelsuche.proof.ProofConfirmationTest,de.regelsuche.proof.ProofJobCancellationAuditTest,de.regelsuche.proof.ProofJobSchedulerLifecycleTest,de.regelsuche.proof.ProofJobSchedulerTest,de.regelsuche.proof.ProofPolicyTest,de.regelsuche.proof.ProofScriptValidatorTest,de.regelsuche.proof.ProofStatusDescriptionTest,de.regelsuche.proof.ProofWorkerTest,de.regelsuche.proof.ProverExecutorAndBridgeTest,de.regelsuche.proof.SmtProofBridgeTest,de.regelsuche.provenance.ProvenanceGraphAssemblerTest,de.regelsuche.radar.AstRuleRadarPerformanceTest,de.regelsuche.radar.AstRuleRadarServiceTest,de.regelsuche.radar.RuleRadarHttpHandlerRequestLimitTest,de.regelsuche.radar.RuleRadarRequestBodyTest,de.regelsuche.radar.RuleRadarSearchServiceTest,de.regelsuche.runtime.LearnedRuntimeAuthorityTest,de.regelsuche.runtime.PreparedQuotientProductComparisonTest,de.regelsuche.runtime.RuntimeArtifactLimitsTest,de.regelsuche.runtime.RuntimeCodeIdentityTest,de.regelsuche.runtime.RuntimeVisitorCodeIdentityTest,de.regelsuche.runtime.SafeRuntimeAdapterTest,de.regelsuche.runtime.SafeRuntimePluginContextTest,de.regelsuche.search.TeachingPathScorerTest,de.regelsuche.search.TransformationSearchServiceTest,de.regelsuche.search.memory.GlobalMemoryServiceTest,de.regelsuche.search.memory.JsonFileTranspositionTableTest,de.regelsuche.showcase.ProofCarryingShowcaseMathematicsTest,de.regelsuche.story.VisualWorkbenchStoryTest,de.regelsuche.sympyqa.SymPyQaHarnessTest,de.regelsuche.system.EquationSystemRepresentationServiceTest,de.regelsuche.system.EquationSystemRrefCancelledVariableTest,de.regelsuche.transform.AstRewriteTransformationEngineTest,de.regelsuche.web.BenchmarkApiQualityMetricsTest,de.regelsuche.web.BoundedRequestBodyTest,de.regelsuche.web.CnfCountingRouteTest,de.regelsuche.web.CytoscapeWebAssetContractTest,de.regelsuche.web.DidacticApiTest,de.regelsuche.web.DiscoveryDomainWorkbenchTest,de.regelsuche.web.DomainExportWorkspaceHttpTest,de.regelsuche.web.DomainModelProofHttpTest,de.regelsuche.web.MatrixRepresentationHttpContractTest,de.regelsuche.web.MemoryUniversalApiTest,de.regelsuche.web.NativeSearchOperationsTest,de.regelsuche.web.OpenApiBadRequestMediaContractTest,de.regelsuche.web.OpenApiRouteRegistryTest,de.regelsuche.web.OpenApiSearchRequestEnumContractTest,de.regelsuche.web.OpenApiStaticReferenceTest,de.regelsuche.web.PreparedQuotientSearchApiTest,de.regelsuche.web.ProofJobsApiTest,de.regelsuche.web.RepresentationDiscoveryRunHttpContractTest,de.regelsuche.web.RepresentationStrategyHttpTest,de.regelsuche.web.RetainedCandidateDossierHttpTest,de.regelsuche.web.RetainedCandidateEvidenceTest,de.regelsuche.web.RuleInspectApiTest,de.regelsuche.web.RuleInspectUiResourceTest,de.regelsuche.web.RuleRadarApiTest,de.regelsuche.web.SafeRuntimeSurfaceContractTest,de.regelsuche.web.ScopedCandidateLeanHttpTest,de.regelsuche.web.ScopedProofManifestArchiveTest,de.regelsuche.web.SearchGoalApiTest,de.regelsuche.web.SearchGraphEndpointsTest,de.regelsuche.web.StreamingJsonRequestBodyTest,de.regelsuche.web.TargetFreeSearchWorkspaceHttpTest,de.regelsuche.web.WebUiMathPipelineTest,de.regelsuche.web.WebVendorIntegrityTest,de.regelsuche.web.WebWorkbenchAssetsTest,de.regelsuche.web.WebWorkbenchServerRequestLimitTest,de.regelsuche.web.WebWorkbenchServerSecurityTest,de.regelsuche.web.WebWorkbenchServerTest",
+        "-Dsurefire.failIfNoSpecifiedTests=false",
+        "test"
+      ],
+      "remaining-top-level-api": [
+        "/home/agent/primzahlen-prs-20261210/runtime/apache-maven-3.9.16/bin/mvn",
+        "-o",
+        "-B",
+        "-ntp",
+        "-Dmaven.repo.local=/workspace/scratch/6ae3b35d1a88/qualification-r669/repository",
+        "-pl",
+        "app",
+        "-am",
+        "-Dtest=de.regelsuche.web.RepresentationDiscoveryRunApiTest",
+        "-Dsurefire.failIfNoSpecifiedTests=false",
+        "test"
+      ]
+    },
+    "selection_correction": "RepresentationDiscoveryRunApiTest is an additional package-private top-level class in OpenApiRouteRegistryTest.java. The two unchanged API cases were run separately after the filename-selected 351-suite run.",
+    "strict_compilation": {
+      "production_sources": 8,
+      "test_sources": 8,
+      "flags": [
+        "-Xlint:all",
+        "-Werror"
+      ],
+      "fresh_compilation": "Both dedicated compiler executions recompiled all eight sources during the successful 351-suite Maven run.",
+      "initial_warning": "Initial strict run failed on 15 auxiliaryclass warnings; mechanical matching-file type extraction removes the cause without suppression. The original failure remains attached."
+    }
+  },
+  "failed_full_attempt": {
+    "maven_exit": 1,
+    "reason": "The unchanged 600-second fork timeout expired. Completed test reports had no assertion failure, but the Maven attempt did not pass.",
+    "log": "app-first-timeout.log.gz",
+    "retry": "Same 351 selectors, Java/POM bytes, timeout and heap settings; a freshly emptied report directory. The other team agents held their local qualification runs during the successful App test phase.",
+    "observed_timing": "ReferenceCampaignRunnerTest: 339.880 s in timed-out attempt, 11.671 s in successful retry; no performance claim or definitive root-cause inference from this observation."
+  },
+  "native": {
+    "extractor_repository": "carstenartur/ai-knowledge-extractor",
+    "extractor_ref": "b409bed957c31d63ce7b6ef37205890f0f0ebd9a",
+    "source_files_verified": 37,
+    "dependencies_verified": 19,
+    "wrapper_sha256": "06cd3f86886477ae39d4563c74efbfb5fdf9463f02afe8fa9c43badd46f00ace",
+    "policy_sha256": {
+      "config/quality/complexity-hotspots.json": "67cfc003891fcb8765a0d9999ce68fe4d65f357d189af21d099d6e3dbb3b50d4",
+      "ai-knowledge-verification/build.gradle": "d98aab126212c0a594a46faf9b94fc01b3adcbb98c491d6b2aeb5549792b891b",
+      "gradle/ai-knowledge-verification.gradle": "dc0d8833e2fbb0cf045326b4a6924abc0717dfa21247b6a026d4ad5915176368",
+      "gradle.properties": "2d0c622ff20ce78d0432c004df2dba7af170bdb50f5ce68faffdc5bcd1f1b285",
+      "settings.gradle": "4f0aede6b6e36d32fa8fc84f301bed1d98fe0d295d2775d0d1aa32a6a34265af",
+      "ai-knowledge/capabilities.seed.yaml": "16d64630109485ca14a5c1566d64084f3b932d7edf52bf70facd4274de0b8d0b",
+      "ai-knowledge/claims.seed.yaml": "013935ebad67ff3868602be8c68b73dba723610ad5ba728113f87e114f3dc108"
+    },
+    "context_units": 1148800,
+    "context_delta": 9390,
+    "max_context_increase": 15000,
+    "method_hotspots": 17,
+    "hotspot_violations": 0,
+    "negative_controls": 8,
+    "commands": [
+      {
+        "name": "compile",
+        "exit": 0,
+        "log_sha256": "66bcca1c459c184393ca1ea31a078957c7f00ee39c306aba62c0f924af7bc171"
+      },
+      {
+        "name": "native",
+        "exit": 0,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "hotspot",
+        "exit": 0,
+        "log_sha256": "513066c419be2cf1bc353747af7650506325919fee08c43a2f11a38d4223dd62"
+      },
+      {
+        "name": "artifacts",
+        "exit": 0,
+        "log_sha256": "de4a6a61117cdb7bf187929389aeb39c9290174e079b38ce0c1ae690441ad05f"
+      },
+      {
+        "name": "negative-controls",
+        "exit": 0,
+        "log_sha256": "fc23540c8545d4075fe2f0420accd022e74e5566176c3bd4c597964ff02c2e14"
+      }
+    ],
+    "report_sha256": {
+      "metrics-snapshot.json": "796d8b573fd5aaa6d46ce388b97dd09bdfaa6c8de1e808b0affa9d72c6e8da89",
+      "complexity.json": "79ceb7d58c4e7face75914ce38e436bf4ad44a9c350fe7737c5fea165756e018",
+      "check.json": "b75e202b9c50c9b0f72f2240b49886080002b9a982a49e26bf9205967e50627a",
+      "trend.json": "636ddb18bb9f1411bf3b563956e0881200de59f6e9753056fdfa05fe9f7a3bdf",
+      "complexity-hotspot-report.json": "781fe835d6b3fa3f58ff1377440b24c1abbebb4168f8ff9d39e00b6665ad3648"
+    },
+    "measured_tree_with_documentation": "5f8581f58265081623399a1d1f9c5afd0d0ccb82",
+    "initial_source_context_units": 1148620,
+    "added_documentation_context_units": 180
+  },
+  "strategy_anchors": {
+    "count": 612,
+    "check_exit": 0
+  },
+  "independent_review": "A second agent reviewed the complete stable source/test diff, both identity-boundary directions, unchanged type bodies and historical artifact preservation; no blocking finding remained.",
+  "logs": {
+    "original-app-reproduction.log.gz": {
+      "uncompressed_sha256": "28ce06ddab019670f332f50fe2097bc5e23eb601dfa83322c8d2ed6b97e62c54",
+      "compressed_sha256": "14a93fb1b38dbf34792fe3dd75984a6a7b16da98336381db0ca0a805b703e505"
+    },
+    "strict-original-warning.log.gz": {
+      "uncompressed_sha256": "1d01550a334a47c01d8e3d57fed221b43d65a679792c63f4169622ba79fa4a0f",
+      "compressed_sha256": "79b6baafa4edcf230742c50411c9fa4602e14fc511fe21aa11213ec6e664aa43"
+    },
+    "app-first-timeout.log.gz": {
+      "uncompressed_sha256": "76cd26b00c0e592452c7438375322dd2f137accd9404a569e6d8b90e41992944",
+      "compressed_sha256": "9f32af0283fd98d7f2fb963bae480d64cad5dd8e50fd6ff7667042e0484a7054"
+    },
+    "app-suite-retry.log.gz": {
+      "uncompressed_sha256": "36b619b09f69491e1669f9cbee9788d14555fdc116852d45b927a1674a5a1330",
+      "compressed_sha256": "a15bab50e8972ba1f4894c848d6b97c276bdd0c0a8a8c8ca859a457187cf5ae2"
+    },
+    "app-top-level-api-complement.log.gz": {
+      "uncompressed_sha256": "9572d3d311dc8171a05b5066e48ee27a2cc4c1b080db73066767f8ec52eca50f",
+      "compressed_sha256": "320f3247d9fa5b117c86a99d7e8d9d0aa3533f29f8da2e926a3d80a2799a52aa"
+    }
+  },
+  "publication_boundary": "The initial source tree and the complete tree with the evidence README were measured separately. The README adds 180 documentation context units; those two reports are not claimed identical. Final report/JSON attachment requires another complete extraction with all four report files byte-identical to the measured tree with documentation. Hosted product/Docker/browser CI remains required."
+}

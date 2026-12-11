@@ -14,6 +14,7 @@ import de.regelsuche.search.strategy.BestFirstSearchStrategy;
 import de.regelsuche.search.strategy.BestFirstSearchStrategy.GoalMetrics;
 import de.regelsuche.search.strategy.BestFirstSearchStrategy.GoalSearchResult;
 import de.regelsuche.search.strategy.BestFirstSearchStrategy.GoalStatus;
+import de.regelsuche.search.strategy.BestFirstSearchStrategy.IdentityPolicy;
 import de.regelsuche.search.strategy.SearchProblem;
 import de.regelsuche.search.strategy.SearchState;
 import de.regelsuche.transform.AstRewriteTransformationEngine;
@@ -49,17 +50,36 @@ public final class AutonomousProductionGenerationRunner {
     public static final String GENERATION_RUN_SCHEMA =
         "regelsuche.autonomous-production-generation/v2";
 
+    /** Replays the registered v2 campaign with its original search identity. */
     public GenerationRun runPinned(int parallelism) {
-        return run(
+        return runHistorical(
             PinnedAutonomousProductionCampaign.brief(),
             PinnedAutonomousProductionCampaign.seeds(),
             parallelism);
+    }
+
+    /** Keeps registered controller comparisons on their original search identity. */
+    GenerationRun runHistorical(
+        AutonomousResearchBriefV2 brief,
+        List<SeedExpression> suppliedSeeds,
+        int parallelism
+    ) {
+        return runWithIdentity(brief, suppliedSeeds, parallelism, IdentityPolicy.APPLICATION_HISTORY_V1);
     }
 
     public GenerationRun run(
         AutonomousResearchBriefV2 brief,
         List<SeedExpression> suppliedSeeds,
         int parallelism
+    ) {
+        return runWithIdentity(brief, suppliedSeeds, parallelism, IdentityPolicy.EXACT_STATE_V1);
+    }
+
+    private GenerationRun runWithIdentity(
+        AutonomousResearchBriefV2 brief,
+        List<SeedExpression> suppliedSeeds,
+        int parallelism,
+        IdentityPolicy identity
     ) {
         Objects.requireNonNull(brief, "brief");
         List<SeedExpression> seeds = validateAndOrderSeeds(brief, suppliedSeeds);
@@ -71,7 +91,7 @@ public final class AutonomousProductionGenerationRunner {
             new DeterministicDiscoveryExperimentRunner(
                 seeds.size(),
                 Math.max(1, parallelism),
-                seed -> evaluate(seed, searchResults));
+                seed -> evaluate(seed, searchResults, identity));
         DiscoveryReport report = runner.runDetailed(seeds);
 
         List<GeneratedObservation> observations = report.rows().stream()
@@ -145,9 +165,10 @@ public final class AutonomousProductionGenerationRunner {
 
     private static SeedRunOutcome evaluate(
         SeedExpression seed,
-        ConcurrentMap<String, GoalSearchResult> searchResults
+        ConcurrentMap<String, GoalSearchResult> searchResults,
+        IdentityPolicy identity
     ) {
-        GoalSearchResult result = search(seed);
+        GoalSearchResult result = search(seed, identity);
         if (result.status() != GoalStatus.UNTARGETED) {
             throw new IllegalStateException(
                 "production generation unexpectedly used a search target");
@@ -169,7 +190,7 @@ public final class AutonomousProductionGenerationRunner {
             0L);
     }
 
-    private static GoalSearchResult search(SeedExpression seed) {
+    private static GoalSearchResult search(SeedExpression seed, IdentityPolicy identity) {
         SearchProblem problem = new SearchProblem(
             seed.expression(),
             new AstRewriteTransformationEngine(),
@@ -180,7 +201,7 @@ public final class AutonomousProductionGenerationRunner {
             throw new IllegalStateException(
                 "production generation problem must not have a target");
         }
-        return new BestFirstSearchStrategy().searchWithDiagnostics(problem);
+        return new BestFirstSearchStrategy(identity).searchWithDiagnostics(problem);
     }
 
     private static GoalSearchResult requireSearchResult(

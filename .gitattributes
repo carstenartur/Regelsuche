@@ -73,3 +73,8 @@
 /docs/research/scientific-capabilities/**/summary.json linguist-generated=true
 /docs/research/scientific-capabilities/**/qualification.json linguist-generated=true
 /docs/research/scientific-capabilities/*.bundle binary linguist-generated=true
+
+# Frozen strategy evidence is byte-addressed. Encoded archives remain fully
+# restorable through their checked manifests instead of rendering as text diffs.
+/docs/research/validated-strategies/** text eol=lf
+/docs/research/validated-strategies/**/raw-runs.tar.xz.b64 -diff linguist-generated=true

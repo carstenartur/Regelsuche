@@ -1,0 +1,654 @@
+{
+  "arms": {
+    "baseline": {
+      "all_case_comparison": {
+        "losses": [],
+        "shared_nonfinite": [
+          {
+            "family": "absolute_control",
+            "noise": 0.0,
+            "seed": 2657
+          },
+          {
+            "family": "absolute_control",
+            "noise": 0.02,
+            "seed": 2657
+          },
+          {
+            "family": "absolute_control",
+            "noise": 0.0,
+            "seed": 7919
+          },
+          {
+            "family": "absolute_control",
+            "noise": 0.02,
+            "seed": 7919
+          }
+        ],
+        "wins": []
+      },
+      "clean": {
+        "cases": 16,
+        "oracle": 12,
+        "selected": 12
+      },
+      "finite_predictions": 16875,
+      "inner_evaluations": 0,
+      "linear_algebra_work": 0,
+      "linear_systems": 0,
+      "milliseconds": 228.0,
+      "noise_recoveries": 0,
+      "noisy": {
+        "cases": 16,
+        "oracle": 12,
+        "selected": 7
+      },
+      "outer_evaluations": 0,
+      "primitive_visits": 0,
+      "signal_comparison": {
+        "losses": [],
+        "shared_nonfinite": [],
+        "wins": []
+      },
+      "total_predictions": 16884
+    },
+    "derivative_1": {
+      "all_case_comparison": {
+        "losses": [],
+        "shared_nonfinite": [
+          {
+            "family": "absolute_control",
+            "noise": 0.0,
+            "seed": 2657
+          },
+          {
+            "family": "absolute_control",
+            "noise": 0.02,
+            "seed": 2657
+          },
+          {
+            "family": "absolute_control",
+            "noise": 0.0,
+            "seed": 7919
+          },
+          {
+            "family": "absolute_control",
+            "noise": 0.02,
+            "seed": 7919
+          }
+        ],
+        "wins": []
+      },
+      "clean": {
+        "cases": 16,
+        "oracle": 12,
+        "selected": 12
+      },
+      "finite_predictions": 16875,
+      "inner_evaluations": 74136506,
+      "linear_algebra_work": 0,
+      "linear_systems": 3024,
+      "milliseconds": 871.656,
+      "noise_recoveries": 0,
+      "noisy": {
+        "cases": 16,
+        "oracle": 14,
+        "selected": 7
+      },
+      "outer_evaluations": 9822938,
+      "primitive_visits": 24946,
+      "signal_comparison": {
+        "losses": [],
+        "shared_nonfinite": [],
+        "wins": []
+      },
+      "total_predictions": 16884
+    },
+    "derivative_2": {
+      "all_case_comparison": {
+        "losses": [
+          {
+            "family": "exp_trend",
+            "noise": 0.02,
+            "seed": 7919
+          },
+          {
+            "family": "power_exp",
+            "noise": 0.02,
+            "seed": 7919
+          }
+        ],
+        "shared_nonfinite": [
+          {
+            "family": "absolute_control",
+            "noise": 0.0,
+            "seed": 2657
+          },
+          {
+            "family": "absolute_control",
+            "noise": 0.02,
+            "seed": 2657
+          },
+          {
+            "family": "absolute_control",
+            "noise": 0.0,
+            "seed": 7919
+          },
+          {
+            "family": "absolute_control",
+            "noise": 0.02,
+            "seed": 7919
+          }
+        ],
+        "wins": []
+      },
+      "clean": {
+        "cases": 16,
+        "oracle": 12,
+        "selected": 12
+      },
+      "finite_predictions": 16875,
+      "inner_evaluations": 77711594,
+      "linear_algebra_work": 0,
+      "linear_systems": 3024,
+      "milliseconds": 959.958,
+      "noise_recoveries": 0,
+      "noisy": {
+        "cases": 16,
+        "oracle": 12,
+        "selected": 5
+      },
+      "outer_evaluations": 29674631,
+      "primitive_visits": 25859,
+      "signal_comparison": {
+        "losses": [
+          {
+            "family": "exp_trend",
+            "noise": 0.02,
+            "seed": 7919
+          },
+          {
+            "family": "power_exp",
+            "noise": 0.02,
+            "seed": 7919
+          }
+        ],
+        "shared_nonfinite": [],
+        "wins": []
+      },
+      "total_predictions": 16884
+    },
+    "direct": {
+      "all_case_comparison": {
+        "losses": [
+          {
+            "family": "log_trend",
+            "noise": 0.02,
+            "seed": 2657
+          },
+          {
+            "family": "xlog_trend",
+            "noise": 0.02,
+            "seed": 2657
+          }
+        ],
+        "shared_nonfinite": [
+          {
+            "family": "absolute_control",
+            "noise": 0.0,
+            "seed": 2657
+          },
+          {
+            "family": "absolute_control",
+            "noise": 0.02,
+            "seed": 2657
+          },
+          {
+            "family": "absolute_control",
+            "noise": 0.0,
+            "seed": 7919
+          },
+          {
+            "family": "absolute_control",
+            "noise": 0.02,
+            "seed": 7919
+          }
+        ],
+        "wins": [
+          {
+            "family": "log_trend",
+            "noise": 0.02,
+            "seed": 7919
+          },
+          {
+            "family": "exp_trend",
+            "noise": 0.02,
+            "seed": 7919
+          }
+        ]
+      },
+      "clean": {
+        "cases": 16,
+        "oracle": 12,
+        "selected": 12
+      },
+      "finite_predictions": 16875,
+      "inner_evaluations": 0,
+      "linear_algebra_work": 0,
+      "linear_systems": 0,
+      "milliseconds": 1471.9850000000001,
+      "noise_recoveries": 0,
+      "noisy": {
+        "cases": 16,
+        "oracle": 13,
+        "selected": 6
+      },
+      "outer_evaluations": 163567729,
+      "primitive_visits": 0,
+      "signal_comparison": {
+        "losses": [
+          {
+            "family": "log_trend",
+            "noise": 0.02,
+            "seed": 2657
+          },
+          {
+            "family": "xlog_trend",
+            "noise": 0.02,
+            "seed": 2657
+          }
+        ],
+        "shared_nonfinite": [],
+        "wins": [
+          {
+            "family": "log_trend",
+            "noise": 0.02,
+            "seed": 7919
+          },
+          {
+            "family": "exp_trend",
+            "noise": 0.02,
+            "seed": 7919
+          }
+        ]
+      },
+      "total_predictions": 16884
+    },
+    "integral_1": {
+      "all_case_comparison": {
+        "losses": [],
+        "shared_nonfinite": [
+          {
+            "family": "absolute_control",
+            "noise": 0.0,
+            "seed": 2657
+          },
+          {
+            "family": "absolute_control",
+            "noise": 0.02,
+            "seed": 2657
+          },
+          {
+            "family": "absolute_control",
+            "noise": 0.0,
+            "seed": 7919
+          },
+          {
+            "family": "absolute_control",
+            "noise": 0.02,
+            "seed": 7919
+          }
+        ],
+        "wins": []
+      },
+      "clean": {
+        "cases": 16,
+        "oracle": 12,
+        "selected": 12
+      },
+      "finite_predictions": 16875,
+      "inner_evaluations": 3539232,
+      "linear_algebra_work": 13104576,
+      "linear_systems": 2117,
+      "milliseconds": 446.312,
+      "noise_recoveries": 0,
+      "noisy": {
+        "cases": 16,
+        "oracle": 13,
+        "selected": 7
+      },
+      "outer_evaluations": 30503372,
+      "primitive_visits": 14698,
+      "signal_comparison": {
+        "losses": [],
+        "shared_nonfinite": [],
+        "wins": []
+      },
+      "total_predictions": 16884
+    },
+    "integral_2": {
+      "all_case_comparison": {
+        "losses": [],
+        "shared_nonfinite": [
+          {
+            "family": "absolute_control",
+            "noise": 0.0,
+            "seed": 2657
+          },
+          {
+            "family": "absolute_control",
+            "noise": 0.02,
+            "seed": 2657
+          },
+          {
+            "family": "absolute_control",
+            "noise": 0.0,
+            "seed": 7919
+          },
+          {
+            "family": "absolute_control",
+            "noise": 0.02,
+            "seed": 7919
+          }
+        ],
+        "wins": []
+      },
+      "clean": {
+        "cases": 16,
+        "oracle": 12,
+        "selected": 12
+      },
+      "finite_predictions": 16875,
+      "inner_evaluations": 4825296,
+      "linear_algebra_work": 21943872,
+      "linear_systems": 2117,
+      "milliseconds": 556.38,
+      "noise_recoveries": 0,
+      "noisy": {
+        "cases": 16,
+        "oracle": 12,
+        "selected": 7
+      },
+      "outer_evaluations": 44173708,
+      "primitive_visits": 17302,
+      "signal_comparison": {
+        "losses": [],
+        "shared_nonfinite": [],
+        "wins": []
+      },
+      "total_predictions": 16884
+    },
+    "log_derivative": {
+      "all_case_comparison": {
+        "losses": [
+          {
+            "family": "log_trend",
+            "noise": 0.02,
+            "seed": 2657
+          }
+        ],
+        "shared_nonfinite": [
+          {
+            "family": "absolute_control",
+            "noise": 0.0,
+            "seed": 2657
+          },
+          {
+            "family": "absolute_control",
+            "noise": 0.02,
+            "seed": 2657
+          },
+          {
+            "family": "absolute_control",
+            "noise": 0.0,
+            "seed": 7919
+          },
+          {
+            "family": "absolute_control",
+            "noise": 0.02,
+            "seed": 7919
+          }
+        ],
+        "wins": [
+          {
+            "family": "exp_quadratic",
+            "noise": 0.0,
+            "seed": 2657
+          },
+          {
+            "family": "exp_quadratic",
+            "noise": 0.0,
+            "seed": 7919
+          }
+        ]
+      },
+      "clean": {
+        "cases": 16,
+        "oracle": 14,
+        "selected": 14
+      },
+      "finite_predictions": 16875,
+      "inner_evaluations": 51678471,
+      "linear_algebra_work": 0,
+      "linear_systems": 2016,
+      "milliseconds": 747.603,
+      "noise_recoveries": 0,
+      "noisy": {
+        "cases": 16,
+        "oracle": 12,
+        "selected": 7
+      },
+      "outer_evaluations": 22779179,
+      "primitive_visits": 17004,
+      "signal_comparison": {
+        "losses": [
+          {
+            "family": "log_trend",
+            "noise": 0.02,
+            "seed": 2657
+          }
+        ],
+        "shared_nonfinite": [],
+        "wins": [
+          {
+            "family": "exp_quadratic",
+            "noise": 0.0,
+            "seed": 2657
+          },
+          {
+            "family": "exp_quadratic",
+            "noise": 0.0,
+            "seed": 7919
+          }
+        ]
+      },
+      "total_predictions": 16884
+    },
+    "log_integral": {
+      "all_case_comparison": {
+        "losses": [],
+        "shared_nonfinite": [
+          {
+            "family": "absolute_control",
+            "noise": 0.0,
+            "seed": 2657
+          },
+          {
+            "family": "absolute_control",
+            "noise": 0.02,
+            "seed": 2657
+          },
+          {
+            "family": "absolute_control",
+            "noise": 0.0,
+            "seed": 7919
+          },
+          {
+            "family": "absolute_control",
+            "noise": 0.02,
+            "seed": 7919
+          }
+        ],
+        "wins": [
+          {
+            "family": "exp_quadratic",
+            "noise": 0.0,
+            "seed": 2657
+          },
+          {
+            "family": "exp_quadratic",
+            "noise": 0.0,
+            "seed": 7919
+          }
+        ]
+      },
+      "clean": {
+        "cases": 16,
+        "oracle": 14,
+        "selected": 14
+      },
+      "finite_predictions": 16875,
+      "inner_evaluations": 2568816,
+      "linear_algebra_work": 8322048,
+      "linear_systems": 1356,
+      "milliseconds": 439.272,
+      "noise_recoveries": 0,
+      "noisy": {
+        "cases": 16,
+        "oracle": 12,
+        "selected": 7
+      },
+      "outer_evaluations": 31861236,
+      "primitive_visits": 9904,
+      "signal_comparison": {
+        "losses": [],
+        "shared_nonfinite": [],
+        "wins": [
+          {
+            "family": "exp_quadratic",
+            "noise": 0.0,
+            "seed": 2657
+          },
+          {
+            "family": "exp_quadratic",
+            "noise": 0.0,
+            "seed": 7919
+          }
+        ]
+      },
+      "total_predictions": 16884
+    },
+    "weak_1": {
+      "all_case_comparison": {
+        "losses": [],
+        "shared_nonfinite": [
+          {
+            "family": "absolute_control",
+            "noise": 0.0,
+            "seed": 2657
+          },
+          {
+            "family": "absolute_control",
+            "noise": 0.02,
+            "seed": 2657
+          },
+          {
+            "family": "absolute_control",
+            "noise": 0.0,
+            "seed": 7919
+          },
+          {
+            "family": "absolute_control",
+            "noise": 0.02,
+            "seed": 7919
+          }
+        ],
+        "wins": []
+      },
+      "clean": {
+        "cases": 16,
+        "oracle": 12,
+        "selected": 12
+      },
+      "finite_predictions": 16875,
+      "inner_evaluations": 3771864,
+      "linear_algebra_work": 5799552,
+      "linear_systems": 4180,
+      "milliseconds": 551.401,
+      "noise_recoveries": 0,
+      "noisy": {
+        "cases": 16,
+        "oracle": 13,
+        "selected": 7
+      },
+      "outer_evaluations": 30280786,
+      "primitive_visits": 14698,
+      "signal_comparison": {
+        "losses": [],
+        "shared_nonfinite": [],
+        "wins": []
+      },
+      "total_predictions": 16884
+    },
+    "weak_2": {
+      "all_case_comparison": {
+        "losses": [],
+        "shared_nonfinite": [
+          {
+            "family": "absolute_control",
+            "noise": 0.0,
+            "seed": 2657
+          },
+          {
+            "family": "absolute_control",
+            "noise": 0.02,
+            "seed": 2657
+          },
+          {
+            "family": "absolute_control",
+            "noise": 0.0,
+            "seed": 7919
+          },
+          {
+            "family": "absolute_control",
+            "noise": 0.02,
+            "seed": 7919
+          }
+        ],
+        "wins": []
+      },
+      "clean": {
+        "cases": 16,
+        "oracle": 12,
+        "selected": 12
+      },
+      "finite_predictions": 16875,
+      "inner_evaluations": 5057928,
+      "linear_algebra_work": 10552704,
+      "linear_systems": 4180,
+      "milliseconds": 610.22,
+      "noise_recoveries": 0,
+      "noisy": {
+        "cases": 16,
+        "oracle": 12,
+        "selected": 7
+      },
+      "outer_evaluations": 43001417,
+      "primitive_visits": 17302,
+      "signal_comparison": {
+        "losses": [],
+        "shared_nonfinite": [],
+        "wins": []
+      },
+      "total_predictions": 16884
+    }
+  },
+  "diagnostic_map_order_differences": 46,
+  "reference": "baseline",
+  "replay_equal_after_timing_and_map_order_normalization": true,
+  "rows": 420,
+  "sha256": {
+    "calculus-a-recovered.tsv": "1f708afff2abb79eb1728435ee6cf35531ee7f4983d5d106b7edf410c558fe54",
+    "calculus-a-replay.tsv": "b05d912e790d0bf75887e4c5438ae343d4b5006a53d27ef1bccd6d2473cadd01"
+  }
+}

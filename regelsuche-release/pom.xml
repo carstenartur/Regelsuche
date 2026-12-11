@@ -35,7 +35,22 @@
         <executions><execution><id>default-testCompile</id><configuration><compileSourceRoots>
           <compileSourceRoot>${project.basedir}/src/test/java</compileSourceRoot>
           <compileSourceRoot>${project.basedir}/src/maven-test/java</compileSourceRoot>
-        </compileSourceRoots></configuration></execution></executions>
+        </compileSourceRoots></configuration></execution>
+          <execution><id>search-policy-strict-main</id><phase>process-classes</phase><goals><goal>testCompile</goal></goals>
+            <configuration><skip>false</skip><compileSourceRoots><compileSourceRoot>${project.build.sourceDirectory}</compileSourceRoot></compileSourceRoots>
+              <outputDirectory>${project.build.directory}/search-policy-strict-main</outputDirectory>
+              <testIncludes><testInclude>**/ProductionCandidateUtilityEvaluator.java</testInclude><testInclude>**/AutonomousCandidateQualificationRunner.java</testInclude><testInclude>**/TrackFQualificationComparison.java</testInclude></testIncludes>
+              <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
+            </configuration>
+          </execution>
+          <execution><id>search-policy-strict-tests</id><phase>process-test-classes</phase><goals><goal>testCompile</goal></goals>
+            <configuration><outputDirectory>${project.build.directory}/search-policy-strict-tests</outputDirectory>
+              <compileSourceRoots><compileSourceRoot>${project.basedir}/src/test/java</compileSourceRoot><compileSourceRoot>${project.basedir}/src/dockerIntegrationTest/java</compileSourceRoot></compileSourceRoots>
+              <testIncludes><testInclude>**/AutonomousCandidateQualificationRunnerTest.java</testInclude><testInclude>**/AutonomousDiscoveryWalkthroughTest.java</testInclude><testInclude>**/AutonomousDiscoveryWalkthroughContainerTest.java</testInclude></testIncludes>
+              <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
+            </configuration>
+          </execution>
+        </executions>
       </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>

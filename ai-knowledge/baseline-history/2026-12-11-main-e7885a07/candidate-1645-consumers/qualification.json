@@ -1,0 +1,269 @@
+{
+  "schema": "regelsuche.beam-consumer-integration/v1",
+  "pull_request": 1645,
+  "parents": [
+    "b0b4956b0f9c56b2a6fcb9ba8fc73a669284387d",
+    "ff61c93a7c92de4374cdcb76c8f79f1f3e4a1fad"
+  ],
+  "merge_dependency": "PR #1642 must merge first; PR #1651 already merged on main c9b3762a",
+  "preserved_parallel_production_commit": "b0b4956b0f9c56b2a6fcb9ba8fc73a669284387d",
+  "preserved_beam_blob": "e28d0aa8803b1d320b80216eaf48989cee078c68",
+  "qualified_source_before_machine_receipt": {
+    "tree": "41dd0812c5c0bff4e41d10de2ffabed70b04361c",
+    "parents": [
+      "b0b4956b0f9c56b2a6fcb9ba8fc73a669284387d",
+      "ff61c93a7c92de4374cdcb76c8f79f1f3e4a1fad"
+    ],
+    "complete_git_archive_sha256": "81921e4c6d5c355da5c4047956e9f5343e6fa53872d92a8352d5836f01c2b2c4",
+    "archive_bytes": 291747840,
+    "files": 8971,
+    "maven_qualified_source_tree_identical": true
+  },
+  "combined_maven": {
+    "exit": 0,
+    "suites": [
+      {
+        "name": "de.regelsuche.search.strategy.SearchStrategyTest",
+        "tests": "5",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "0.512"
+      },
+      {
+        "name": "de.regelsuche.search.strategy.PolicyAwareBestFirstSearchStrategyTest",
+        "tests": "7",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "0.148"
+      },
+      {
+        "name": "de.regelsuche.search.strategy.BeamPendingCandidatesTest",
+        "tests": "13",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "0.167"
+      },
+      {
+        "name": "de.regelsuche.search.strategy.BestFirstSyntaxContinuationTest",
+        "tests": "5",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "0.051"
+      },
+      {
+        "name": "de.regelsuche.web.DiscoveryDomainWorkbenchTest",
+        "tests": "6",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "1.733"
+      },
+      {
+        "name": "de.regelsuche.demo.PruningDecisionsExportTest",
+        "tests": "4",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "3.767"
+      },
+      {
+        "name": "de.regelsuche.benchmark.MacroSearchIdentityCompatibilityTest",
+        "tests": "3",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "0.667"
+      },
+      {
+        "name": "de.regelsuche.benchmarks.SharedFragmentHistoricalPublicationTest",
+        "tests": "3",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "0.159"
+      },
+      {
+        "name": "de.regelsuche.benchmarks.ComparativeHistoricalPublicationTest",
+        "tests": "3",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "29.398"
+      }
+    ],
+    "totals": {
+      "tests": 49,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "missing_required_classes": [],
+    "maven_log_sha256": "bc09af582cb1d278a3e7ec26718e532498e4c46d15ca2c837ad0223491cb49be"
+  },
+  "original_reproduction_scope": "negative-pruning and initial pruning-fixed logs concern the earlier 901a+d41 source before b0 recorded actual pending-duplicate decisions. They remain unchanged historical evidence. The final four export cases preserve b0 and distinguish pending, visited, unique and BestFirst events.",
+  "production_followup_to_preserved_b0": "Only comparative current backend identity changes to syntax-visited+exact-pending/v1. Historical version 1, search budgets, frozen data and all Beam function bytes stay unchanged.",
+  "source_review": "Independent root review completed before targeted tests; all historical/default/hash distinctions retained.",
+  "current_reference_measurement": {
+    "context": 1157060.0,
+    "baseline": 1146710.0,
+    "increase": 10350.0,
+    "maximum_increase": 15000,
+    "all_four_gates_exit": 0,
+    "hotspots": 17,
+    "hotspot_violations": 0,
+    "negative_controls": 8,
+    "report_sha256": {
+      "claims.json": "b522704dafe348f98c21888d4c4668461ad9ae678f92be3b899cc9813055a8e3",
+      "capabilities.json": "ab7be7e8f6fda359f7c6eacd13caeaf8df094ce2c26b62919ef0d39d295c02e1",
+      "docs.json": "c387f6ca9d01ae0596ff6db63efa76f2a0746c9d5faeda7640940e9c77353d95",
+      "complexity.json": "4164dce3cfac4a3d9c58d5d08d3da85de2f3f524ef3b1e6c8f865c77c1051214",
+      "tests.json": "fde7b1861e5f3ad611d251c7101bb51f5d2fa0c92b0436d005fb04fe2a95ad79",
+      "optimization.json": "bd8f8c2a7f485dabdc6981e1f80e5249d9d983b41ea16cf7b9ece11ff3fb6a14",
+      "metrics-snapshot.json": "65cc1ec15364b057eb111f3ecbc63513e2542d51631b87a565b9d36f447e505b",
+      "modules.json": "24cb9039a1b47ee311ca614d217613c974ca7d73044dbf17fb0a2570f1d20b78",
+      "evidence.json": "929e17ec21b13e1aadc30438f97fdcc23f705668cb403911e122e591f18fa52e",
+      "check.json": "abf47695c8b8695337d185bc359eb5bf5f6b399be273fa4dad71b38fe70fd00f",
+      "index.json": "791fe1209a9a816da393a8b564f6eba5e13f0aac094d4d18c7178d89ce519388",
+      "classes.json": "84b3bbaa2a73d8703c527f1da6da6ef6c060368a61f7aee656896282397daa10",
+      "trend.json": "d23da253e15cf10011a43f026971db6ab278d1dfad580fe18661ed582c8870d2",
+      "dependencies.json": "c806ad75f0db346db9c33436a0153dba689e29584d47be70696494f5fcfe48ea",
+      "benchmark.json": "eae270a71cf4ded3cd9c6c35bdd3203b89752b77f8a998d4749a3b88ad844176"
+    },
+    "final_full_tree_report_byte_identity_required": true
+  },
+  "strategy_anchors": 629,
+  "seven_policies_unchanged": {
+    "config/quality/complexity-hotspots.json": "67cfc003891fcb8765a0d9999ce68fe4d65f357d189af21d099d6e3dbb3b50d4",
+    "ai-knowledge-verification/build.gradle": "d98aab126212c0a594a46faf9b94fc01b3adcbb98c491d6b2aeb5549792b891b",
+    "gradle/ai-knowledge-verification.gradle": "dc0d8833e2fbb0cf045326b4a6924abc0717dfa21247b6a026d4ad5915176368",
+    "gradle.properties": "2d0c622ff20ce78d0432c004df2dba7af170bdb50f5ce68faffdc5bcd1f1b285",
+    "settings.gradle": "4f0aede6b6e36d32fa8fc84f301bed1d98fe0d295d2775d0d1aa32a6a34265af",
+    "ai-knowledge/capabilities.seed.yaml": "16d64630109485ca14a5c1566d64084f3b932d7edf52bf70facd4274de0b8d0b",
+    "ai-knowledge/claims.seed.yaml": "013935ebad67ff3868602be8c68b73dba723610ad5ba728113f87e114f3dc108"
+  },
+  "archive": {
+    "file": "qualification.zip",
+    "sha256": "fb5e7d753b47f3cca9677e89818fadf72aed3dc55f576ef08de350bccc137e9c",
+    "bytes": 324344,
+    "entries": {
+      "combined-cohort/command.json": {
+        "sha256": "00eb4ca5526d1ea38049022e33a13b201adbe8f935bd45fd9500580e078491b4",
+        "bytes": 1223
+      },
+      "combined-cohort/exit.txt": {
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "bytes": 2
+      },
+      "combined-cohort/maven.log": {
+        "sha256": "bc09af582cb1d278a3e7ec26718e532498e4c46d15ca2c837ad0223491cb49be",
+        "bytes": 73441
+      },
+      "combined-cohort/summary.json": {
+        "sha256": "2a8ad6e8a554e0137ab700171c8d0a132619436a8e5639a20599026468759eca",
+        "bytes": 2008
+      },
+      "native-source/artifacts.log": {
+        "sha256": "de4a6a61117cdb7bf187929389aeb39c9290174e079b38ce0c1ae690441ad05f",
+        "bytes": 109
+      },
+      "native-source/compile.log": {
+        "sha256": "66bcca1c459c184393ca1ea31a078957c7f00ee39c306aba62c0f924af7bc171",
+        "bytes": 110
+      },
+      "native-source/execution.json": {
+        "sha256": "7ce52d723972e6bcb66b8eac6ca249106b41c7f62785507008b88aa70eec06b5",
+        "bytes": 14664
+      },
+      "native-source/hotspot.log": {
+        "sha256": "513066c419be2cf1bc353747af7650506325919fee08c43a2f11a38d4223dd62",
+        "bytes": 57
+      },
+      "native-source/hotspots/complexity-hotspot-report.json": {
+        "sha256": "1cd20a019fb92f3490df5f12301250cee5c4331befe1853cb8e781af5496af26",
+        "bytes": 23882
+      },
+      "native-source/native.log": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "native-source/negative-controls.log": {
+        "sha256": "fc23540c8545d4075fe2f0420accd022e74e5566176c3bd4c597964ff02c2e14",
+        "bytes": 106
+      },
+      "native-source/reports/check.json": {
+        "sha256": "abf47695c8b8695337d185bc359eb5bf5f6b399be273fa4dad71b38fe70fd00f",
+        "bytes": 10189
+      },
+      "native-source/reports/complexity.json": {
+        "sha256": "4164dce3cfac4a3d9c58d5d08d3da85de2f3f524ef3b1e6c8f865c77c1051214",
+        "bytes": 20835
+      },
+      "native-source/reports/metrics-snapshot.json": {
+        "sha256": "65cc1ec15364b057eb111f3ecbc63513e2542d51631b87a565b9d36f447e505b",
+        "bytes": 342
+      },
+      "native-source/reports/trend.json": {
+        "sha256": "d23da253e15cf10011a43f026971db6ab278d1dfad580fe18661ed582c8870d2",
+        "bytes": 2032
+      },
+      "negative-pruning/command.json": {
+        "sha256": "1fe25222e704238cfa92e2de9362cf2c9e377a2960baf1d4c65bf3f24518c46b",
+        "bytes": 662
+      },
+      "negative-pruning/exit.txt": {
+        "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+        "bytes": 2
+      },
+      "negative-pruning/maven.log": {
+        "sha256": "696c5e6c4fef9fce412efebd2ce09e5a7ac99f600ef62137b2f6c1f4e0d0644e",
+        "bytes": 65489
+      },
+      "pruning-fixed/command.json": {
+        "sha256": "7c89a1752e6f776ab2a243db53658c7a2bbb8dc10270a51c024adc28fef1d413",
+        "bytes": 918
+      },
+      "pruning-fixed/exit.txt": {
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "bytes": 2
+      },
+      "pruning-fixed/maven.log": {
+        "sha256": "61e50e65d182f0e499dd3c6f62c7ef12f48b4661c815dead559ed9931302dfae",
+        "bytes": 60094
+      },
+      "source/b0-preserved-preparation.json": {
+        "sha256": "5ea78431f6788cd52d31e690f09d796b81b30b54f0f4d7342a9fba2a8d707754",
+        "bytes": 1139
+      },
+      "source/ci-git-free-149661691842.log": {
+        "sha256": "d776c24fdf766d7b0b04eaec3db6f3cce1b7e329584dd1fc793ae03767d61de4",
+        "bytes": 1622986
+      },
+      "source/ci-gradle-149661691774.log": {
+        "sha256": "dc4e098f91f411b8d0ee7f8e704322019e358db8f3c423ae0060a59a4e7a4719",
+        "bytes": 512690
+      },
+      "source/ci-log-manifest.json": {
+        "sha256": "ab61879079a082153b93e87e79e72e23d3788b8ebea5649f37f47234f2c67bd8",
+        "bytes": 288
+      },
+      "source/final-anchors.json": {
+        "sha256": "43abb36e65c67f3b32e232bd6136c8242fad3cf48d38dad9680aaf19bdbec3c7",
+        "bytes": 448
+      },
+      "source/qualified-parent-source.json": {
+        "sha256": "ab344098aa369475ce7233299d799986255c821d036515ac78c94bb8469fdb2f",
+        "bytes": 666
+      },
+      "source/source-native.json": {
+        "sha256": "652c7da8ff681429385a431c62df08a19e8d81eee61c81730e8564f257c687f8",
+        "bytes": 369
+      }
+    }
+  },
+  "scope": "Exact pending admission and its consumers; no general beam completeness, speedup or new semantic quotient claim.",
+  "hosted_ci_required": true
+}

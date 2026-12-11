@@ -1,0 +1,323 @@
+{
+  "schema": "regelsuche.java-ai-verifier-main-integration/v1",
+  "source_tree_before_receipt": "aa1245aab4032c893f4bfe8f9d7a937cec8966a5",
+  "previous_pr_head": "cf250f49e9f1682b1111aa75cb5b6066825909e6",
+  "incorporated_main": "f77e2390218e2d9946096e923ad35687097c04cf",
+  "merge_dependencies": [
+    1643,
+    1651
+  ],
+  "accepted_reference_head": "a4e63aa5d29a8c3f4525e630aa69b837f946ac79",
+  "accepted_reference_source": "e7885a07a316d70e30fca5507857c84dc760540a",
+  "reference_snapshot_sha256": "e3a80bcfda5e60c8295b2e0619571ee8f8cfff87c9584ef47163ca9ec75ce515",
+  "maven": {
+    "tree": "aa1245aab4032c893f4bfe8f9d7a937cec8966a5",
+    "exit": 0,
+    "elapsed_seconds": 41.54170894622803,
+    "suites": [
+      {
+        "kind": "surefire",
+        "file": "TEST-de.regelsuche.quality.supplychain.PinnedOsvDownloadTest.xml",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "kind": "surefire",
+        "file": "TEST-de.regelsuche.quality.jmh.JmhWarmupMigrationTest.xml",
+        "tests": 14,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "kind": "surefire",
+        "file": "TEST-de.regelsuche.quality.jmh.JmhHistoryRendererTest.xml",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "kind": "surefire",
+        "file": "TEST-de.regelsuche.quality.coverage.CiPagesMainTest.xml",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "kind": "surefire",
+        "file": "TEST-de.regelsuche.quality.complexity.ComplexityHotspotsTest.xml",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 1
+      },
+      {
+        "kind": "surefire",
+        "file": "TEST-de.regelsuche.quality.release.DistributionArchiveVerifierTest.xml",
+        "tests": 21,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "kind": "surefire",
+        "file": "TEST-de.regelsuche.quality.jmh.JmhPublishedFilesTest.xml",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "kind": "surefire",
+        "file": "TEST-de.regelsuche.quality.supplychain.VulnerabilityGateTest.xml",
+        "tests": 19,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "kind": "surefire",
+        "file": "TEST-de.regelsuche.quality.jmh.JmhAllocationReportMainTest.xml",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "kind": "surefire",
+        "file": "TEST-de.regelsuche.quality.jmh.JmhRegressionV3CliParityTest.xml",
+        "tests": 18,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "kind": "surefire",
+        "file": "TEST-de.regelsuche.quality.architecture.MathematicalCapabilitiesArchitectureTest.xml",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "kind": "surefire",
+        "file": "TEST-de.regelsuche.quality.sdk.ReleasedSdkContractTest.xml",
+        "tests": 13,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "kind": "surefire",
+        "file": "TEST-de.regelsuche.quality.tests.SlowTestReportGeneratorTest.xml",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "kind": "surefire",
+        "file": "TEST-de.regelsuche.quality.jmh.JmhHistoryMavenEvidenceTest.xml",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "kind": "surefire",
+        "file": "TEST-de.regelsuche.quality.coverage.JacocoAggregateReportTest.xml",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "kind": "surefire",
+        "file": "TEST-de.regelsuche.quality.knowledge.AiKnowledgeArtifactsTest.xml",
+        "tests": 99,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "kind": "surefire",
+        "file": "TEST-de.regelsuche.quality.tests.MavenSlowTestReportGeneratorTest.xml",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "kind": "surefire",
+        "file": "TEST-de.regelsuche.quality.supplychain.SupplyChainInventoryTest.xml",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "kind": "surefire",
+        "file": "TEST-de.regelsuche.quality.jmh.JmhRegressionV3VerifierTest.xml",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "kind": "surefire",
+        "file": "TEST-de.regelsuche.quality.coverage.IsolatedCoverageInputTest.xml",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 1
+      },
+      {
+        "kind": "surefire",
+        "file": "TEST-de.regelsuche.quality.knowledge.AiKnowledgeArtifactsCliTest.xml",
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "kind": "surefire",
+        "file": "TEST-de.regelsuche.quality.jmh.JmhPublicationTest.xml",
+        "tests": 20,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "kind": "surefire",
+        "file": "TEST-de.regelsuche.quality.supplychain.PinnedOsvProcessTest.xml",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "kind": "surefire",
+        "file": "TEST-de.regelsuche.quality.coverage.CoverageRegressionTest.xml",
+        "tests": 19,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "kind": "surefire",
+        "file": "TEST-de.regelsuche.quality.jmh.SympyFactorizationReportTest.xml",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "kind": "surefire",
+        "file": "TEST-de.regelsuche.quality.jmh.JmhHistoryStrictJsonTest.xml",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "kind": "surefire",
+        "file": "TEST-de.regelsuche.quality.coverage.CoveragePagesContractTest.xml",
+        "tests": 14,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "kind": "failsafe",
+        "file": "TEST-de.regelsuche.quality.knowledge.AiKnowledgeArtifactsMavenEvidenceIT.xml",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "kind": "failsafe",
+        "file": "TEST-de.regelsuche.quality.jmh.JmhRetainedCiReplayIT.xml",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ],
+    "totals": {
+      "surefire": {
+        "tests": 317,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 2
+      },
+      "failsafe": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    }
+  },
+  "unchanged_implementation": "All verifier main/test sources, Maven-only replay and frozen legacy fixture remain byte-identical to cf250f49e9f1682b1111aa75cb5b6066825909e6.",
+  "native_source_only": {
+    "estimated_context_tokens": 1156040,
+    "delta": 9330,
+    "unchanged_limit": 15000,
+    "hotspots": 17,
+    "violations": 0,
+    "all_five_gates_passed": true,
+    "scope": "Before this neutral receipt and its README link; publication-tree measurement is separately retained."
+  },
+  "qualified_inputs": {
+    "maven-invocation.json": "ceff8ca4d4a674d0bec4e8a5a87a38f6674f45a645ec564b3856e348a25c659c",
+    "maven-results.json": "d91cb700b4e9361f3b13b2b40c1b9aa06fbbbeffe5538f1edfd0b487ad33d67e",
+    "maven-quality.log": "6f9aacc853cdf0d8e1df74cf6a3e6ab31ab15dc14c11ead531179da1f8f57575",
+    "surefire/TEST-de.regelsuche.quality.architecture.MathematicalCapabilitiesArchitectureTest.xml": "42fe590f53259644bab143a96265729e352fa3205d542196402b1985d14236b5",
+    "surefire/TEST-de.regelsuche.quality.complexity.ComplexityHotspotsTest.xml": "6842b57e29db132929d377ad31f455cb3e99590ba3462a97222a66743c7de86e",
+    "surefire/TEST-de.regelsuche.quality.coverage.CiPagesMainTest.xml": "c44215743076a68f08e5668aa618f3e5848439fd0557b46df5fd3a17496872c5",
+    "surefire/TEST-de.regelsuche.quality.coverage.CoveragePagesContractTest.xml": "ae93e12f9107f5d040a93425b77bcdbe117a58cab708f7a951275594a6dc20a3",
+    "surefire/TEST-de.regelsuche.quality.coverage.CoverageRegressionTest.xml": "38fb80946a3fa93c1d8c76a1992a4fbf5b530b27c91b05549f76272857bac5d5",
+    "surefire/TEST-de.regelsuche.quality.coverage.IsolatedCoverageInputTest.xml": "0baae3546a520526d543aadc02cf4c00cf96f1fb48b2bb6536ab2eed52ed5659",
+    "surefire/TEST-de.regelsuche.quality.coverage.JacocoAggregateReportTest.xml": "6b65ab6b3f2a68f7d6f680ec348da69226268e71b8041cd00255f6b65a5c769b",
+    "surefire/TEST-de.regelsuche.quality.jmh.JmhAllocationReportMainTest.xml": "9745dfc8cdcc3b11845c29d95dc1e4a772628cf4ce811c5cd323d74acada305e",
+    "surefire/TEST-de.regelsuche.quality.jmh.JmhHistoryMavenEvidenceTest.xml": "97468a18355d4bba6d8a2254e9d75c01dbf73b6db6c80e144af87921f0df25b9",
+    "surefire/TEST-de.regelsuche.quality.jmh.JmhHistoryRendererTest.xml": "9ec258e8e00ee8ff2e2dfd6e0b901b891133a468b521ad95de69b5b0db6e5a10",
+    "surefire/TEST-de.regelsuche.quality.jmh.JmhHistoryStrictJsonTest.xml": "487e5503d23cf6187043b2dcd6b3b30b56bc3ea2aac374ea28cf5cebb5dc1e51",
+    "surefire/TEST-de.regelsuche.quality.jmh.JmhPublicationTest.xml": "51ed9c030ee56f39e8708851a9744ec1872f862ae4687404ea15f27778441be9",
+    "surefire/TEST-de.regelsuche.quality.jmh.JmhPublishedFilesTest.xml": "795d6c249cda1b8f4022e835ddc331c5bff7680941a0d0b5548f1969a51cda06",
+    "surefire/TEST-de.regelsuche.quality.jmh.JmhRegressionV3CliParityTest.xml": "dd67e2f32cbc843f3e91b253ad14818c44bcb36411ff213252930407db761f20",
+    "surefire/TEST-de.regelsuche.quality.jmh.JmhRegressionV3VerifierTest.xml": "d2956001acea5750c24b4fda7d64338e4600b8f815591365c9e0c486e4ff324b",
+    "surefire/TEST-de.regelsuche.quality.jmh.JmhWarmupMigrationTest.xml": "5a2338d2435e119c8e2aa3428c919f893078070bbb184bcced5a339a03c2bb58",
+    "surefire/TEST-de.regelsuche.quality.jmh.SympyFactorizationReportTest.xml": "9ef322b3b95ec290d1eca8a1253c5698bad152ce3fbc0f4a8382e6dbf4916c54",
+    "surefire/TEST-de.regelsuche.quality.knowledge.AiKnowledgeArtifactsCliTest.xml": "a6942080555779a8d0e0714aa85649a6846fe061ca618e83d84a4aa99182eaa8",
+    "surefire/TEST-de.regelsuche.quality.knowledge.AiKnowledgeArtifactsTest.xml": "eaece4c347486dca90a4e07e2ee01ff1ed254afb5052bd05d89e949952ba5d75",
+    "surefire/TEST-de.regelsuche.quality.release.DistributionArchiveVerifierTest.xml": "1c9ceec32f0ede65975688020e859196e82fb83b341bc94895077a296e74c925",
+    "surefire/TEST-de.regelsuche.quality.sdk.ReleasedSdkContractTest.xml": "43401029cdbfe1523a8678dfab8c1e84a8916dc076a67253d361fa13ba6f33d2",
+    "surefire/TEST-de.regelsuche.quality.supplychain.PinnedOsvDownloadTest.xml": "c9ec73b0f466189c5f79c2ab47a667ae747be82a79939dfd28bc09dfe2ff36d9",
+    "surefire/TEST-de.regelsuche.quality.supplychain.PinnedOsvProcessTest.xml": "9ede9c22b898bb24ad8a1135cdc9a954012992f0ecb648db5a4a480bf3088a62",
+    "surefire/TEST-de.regelsuche.quality.supplychain.SupplyChainInventoryTest.xml": "3a24a289adbdb23385f57164b396c48a575a60d945060d336906794bdbbcd91a",
+    "surefire/TEST-de.regelsuche.quality.supplychain.VulnerabilityGateTest.xml": "4ef2009f0da435d08b40a63b1d99f22a1e07f5d3f878396a44b45c1fee4aad28",
+    "surefire/TEST-de.regelsuche.quality.tests.MavenSlowTestReportGeneratorTest.xml": "e2ff4d60b7767866efb3f014d06ea26abd41de47343125ff64376cdb3e08e148",
+    "surefire/TEST-de.regelsuche.quality.tests.SlowTestReportGeneratorTest.xml": "87db70cf94bd80a3441e3bcd69aa0e4c9e10b6f40120de41441dc8bb19f4a394",
+    "failsafe/TEST-de.regelsuche.quality.jmh.JmhRetainedCiReplayIT.xml": "8a2f043236687f96b5fe40426a3238e8d285f7991ea17851767e47440437d640",
+    "failsafe/TEST-de.regelsuche.quality.knowledge.AiKnowledgeArtifactsMavenEvidenceIT.xml": "c57a7854e3fd126e8afc5456417940f9523ff58d8945b5753e25e4a757457638",
+    "native-source/qualification.json": "662734e348885fbfee5e323d82ba180c8a795c21eee9ebd55d5370c6b18c781e",
+    "native-source/report/check.json": "b3c12b5ae3c2b9030778ac33d0564355b11d4d690e33c8f1870c1bfc07c1318d",
+    "native-source/report/metrics-snapshot.json": "b3cabc733b2b90de0db57022818500dd16685916af722d2dbb8f0e5085475278",
+    "native-source/report/trend.json": "4e277b0de864cc4acd2231b08bd4a36577fed52c677eef1dfe986a0b6e810151",
+    "native-source/report/complexity.json": "e5e2c85a03eee6039593461f486f2e1ac85ca5cd74bd2c3ff8d318e3bd47bb05",
+    "native-source/hotspot/complexity-hotspot-report.json": "781fe835d6b3fa3f58ff1377440b24c1abbebb4168f8ff9d39e00b6665ad3648",
+    "native-source/historical-artifacts.log": "de4a6a61117cdb7bf187929389aeb39c9290174e079b38ce0c1ae690441ad05f",
+    "native-source/historical-negative-controls.log": "322e9bec5d6bbde47d6476008f309469c1e42048ed96320a3bae52af8811e27a",
+    "native-source/hotspot.log": "513066c419be2cf1bc353747af7650506325919fee08c43a2f11a38d4223dd62",
+    "native-source/java-artifacts.log": "de4a6a61117cdb7bf187929389aeb39c9290174e079b38ce0c1ae690441ad05f",
+    "native-source/native.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "archive_sha256": "6905ef5d67f9ab4453f1de427405267c2d861c3d95e1e0502b150ccb05ab5ec4",
+  "authority_boundary": "Java25/Maven local authority; normal hosted full CI remains required for publication head and Gradle compatibility."
+}
