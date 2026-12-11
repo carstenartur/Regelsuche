@@ -1,0 +1,100 @@
+{
+  "acceptedMain": "e7b3b35727fc72bff3e248c7cb7d5d49002e187e",
+  "acceptedTree": "14318f791dc64c0b31e3d6fdb2ecb76d21e22d2b",
+  "pushRun": 48742504017,
+  "artifact": 16506320555,
+  "zipBytes": 29446184,
+  "zipSha256": "af4fff61ef3cdf9226d3dd606ea616abf55e4dcadf25e18691d62f4a690efbe7",
+  "indexBytes": 476000,
+  "indexSha256": "0b7271be7fc53ba866ed0531712f236da9e1344ebf497f3a37f8e29751d14460",
+  "indexedFilesVerified": 307,
+  "trackedSourceBlobsMatched": 67,
+  "generatedUntrackedPaths": [
+    "public/dev/bench/allocation.json",
+    "public/dev/bench/sympy-factorization.json"
+  ],
+  "originalHotspotsPassed": 17,
+  "baselineTokensBefore": 1162855,
+  "baselineTokensProposed": 1165695,
+  "acceptedDelta": 2840,
+  "maxIncrease": 15000,
+  "baseOfChange": "a8e5c76dda156efc530580a981d3a97019b64188",
+  "extractor": {
+    "repo": "carstenartur/ai-knowledge-extractor",
+    "version": "0.1.10",
+    "commit": "b409bed957c31d63ce7b6ef37205890f0f0ebd9a",
+    "tagObject": "ef0956a5743197a2aa62f425591282396ad46825",
+    "sourceSha256": {
+      "ExtractionOptions.java": "4e09d4181d5c7b0d5c06e14d13f70c15552175eee65ec39143171e0f25bed0be",
+      "JsonSupport.java": "f1c11d0d129ac36d1bea700fbbc3c94730261cce02bc71a145e8258f9f5928ad",
+      "StableIo.java": "f3a56731aff707b4b8f157aef716c5324582875873970ab970ea7914c166bde6",
+      "TrendAnalyzer.java": "17450bbe6c00bd16ee9ba45d6eb520b0e9b4403ba8c956cd71011ef0bc2179ae"
+    },
+    "transport": "Strict Python JSON parsing and typed binary transport to Java Map; original native snapshot, trend and output functions unchanged; Java 21 projection only",
+    "exactOriginalReportReplayMatches": 6
+  },
+  "policyBlobIdentities": {
+    "ai-knowledge-verification/build.gradle": "adcdd3e98470fee319924204c8c35957c376fa01",
+    "ai-knowledge/capabilities.seed.yaml": "fac75eafa652636cae6fb87ee8ca0d7ab68f3c15",
+    "ai-knowledge/claims.seed.yaml": "a71bda7d6a2cf2f28a5f14f2d2d0662e25d81036",
+    "config/quality/complexity-hotspots.json": "5670714ca96ec70342f7228c647687120b5757a1",
+    "gradle.properties": "7838b3d7efecc913e5dd91296583718ec37ff3cc",
+    "settings.gradle": "6ffa7c42ae2b05bc49fb3f57a2477b9b21122d6e"
+  },
+  "verificationTaskMigration": {
+    "path": "gradle/ai-knowledge-verification.gradle",
+    "accepted": "9fd073d3546712fae06facd4d5f36b58d0142cfa",
+    "base": "4d65edde1a1b6d0406fe923ef0ab1ee6bb37eaa6",
+    "description": "Already merged Java artifact-verifier migration; not a change to native extraction/trend configuration"
+  },
+  "evidenceArchive": {
+    "blob": "d6d6582926c1697e789a54aa8606d63c4b924fda",
+    "bytes": 8169,
+    "sha256": "856c805c2bf77ba9d508960cf9509ce16c92f1f2859965b02bbdab63da57610f"
+  },
+  "candidateReplays": [
+    {
+      "pr": 1657,
+      "head": "26d2c0981029ad7937bca4acefd2e2a76ee8f318",
+      "run": 48770745780,
+      "job": 149934575587,
+      "artifact": 16517466351,
+      "zipSha256": "0ac85cabc39255b40c3010433d001f46247c0149f257ec9ec9516e9a616f66c0",
+      "tokens": 1178495,
+      "oldDelta": 15640,
+      "newDelta": 12800,
+      "oldTrendSha256": "add6e052b1df0b06d8b61588a79b8e55cf864092a1889fe2c7b30f388d405df5",
+      "newTrendSha256": "6bf45bb34d730cd113a0e55038057ae6b345a20843f90f7b0ba930e9d7d9817e"
+    },
+    {
+      "pr": 1658,
+      "head": "ac764857d0144f09f69492a1dbadd8c612c30c1c",
+      "run": 48770773431,
+      "job": 149934623119,
+      "artifact": 16515967501,
+      "zipSha256": "f131c26ff246d73eba413c54cbc5cb66755eb2e38678f74ef610f488b0076e86",
+      "tokens": 1178655,
+      "oldDelta": 15800,
+      "newDelta": 12960,
+      "oldTrendSha256": "2c7225260c5df9e2a41bc74eebe992a040569dc397065375ce085f60c5fcc4ab",
+      "newTrendSha256": "d9dc757ae266cf8a2b8a4a41d9a6656ca91f4200bcd1aab124534819b235127c"
+    },
+    {
+      "pr": 1659,
+      "head": "d1e5e2e16d970c7c9626752e4383aae63972724f",
+      "run": 48770798451,
+      "job": 149934856280,
+      "artifact": 16515527940,
+      "zipSha256": "d773e4411f13218a68b06dcbde58924609fe007598849a92ca86e66524feab8d",
+      "tokens": 1178255,
+      "oldDelta": 15400,
+      "newDelta": 12560,
+      "oldTrendSha256": "d65cb8a826a6db5c3f8df335c0e56907659cb1a14cac72dd6a64ea5fd84900aa",
+      "newTrendSha256": "d22ec3f1599284e608c5a42aa92e7934e70bf73891ada9b9a20b9c17dc2bddfe"
+    }
+  ],
+  "limitations": [
+    "Accepted original artifact lacks trend and metrics-snapshot JSON: these two are projections, not original bytes.",
+    "No fresh native extraction, full Java 25 product or Docker qualification performed locally; all candidates require fresh normal CI."
+  ]
+}
