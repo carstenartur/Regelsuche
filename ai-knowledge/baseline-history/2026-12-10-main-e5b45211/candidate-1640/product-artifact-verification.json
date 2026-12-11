@@ -1,0 +1,112 @@
+{
+  "schema": "regelsuche.research-product-artifact-boundary/v1",
+  "sourceTree": "031e239aab90b319348684a7f992dedf0789641a",
+  "command": "mvn --batch-mode --no-transfer-progress -P!product-reactor -pl regelsuche-discovery-sdk -am -DskipTests package",
+  "ordinaryProductJars": 11,
+  "ordinaryProductClasses": 4540,
+  "researchSourcesStrictlyCompiled": 13,
+  "researchImplementationsPresentInOptInStrictTestOutput": true,
+  "ordinaryPackageRemovedResearchClassesFromDefaultTestOutput": true,
+  "acceptedPrimitiveAndLogProviderPresent": true,
+  "jars": [
+    {
+      "module": "regelsuche-core",
+      "jar": "regelsuche-core/target/regelsuche-core-0.5.5-SNAPSHOT.jar",
+      "bytes": 1690942,
+      "sha256": "414c1d9e158b7b7045cded2afd6e0966d0487af8ec709805fa5948514905c5c9",
+      "classes": 838,
+      "classBytesEqualOrdinaryTargetClasses": true,
+      "researchImplementationsAbsent": true
+    },
+    {
+      "module": "regelsuche-discovery",
+      "jar": "regelsuche-discovery/target/regelsuche-discovery-0.5.5-SNAPSHOT.jar",
+      "bytes": 1021036,
+      "sha256": "fc565d2812bc1cf72665d7d17b071517ae5884116f73807274e096ae92ebc48f",
+      "classes": 419,
+      "classBytesEqualOrdinaryTargetClasses": true,
+      "researchImplementationsAbsent": true
+    },
+    {
+      "module": "regelsuche-discovery-sdk",
+      "jar": "regelsuche-discovery-sdk/target/regelsuche-discovery-sdk-0.5.5-SNAPSHOT.jar",
+      "bytes": 175173,
+      "sha256": "411f922c1106a4b9638f92451259599ee65f5c5a2a2c49209f94fbcfbca06178",
+      "classes": 95,
+      "classBytesEqualOrdinaryTargetClasses": true,
+      "researchImplementationsAbsent": true
+    },
+    {
+      "module": "regelsuche-egraph",
+      "jar": "regelsuche-egraph/target/regelsuche-egraph-0.5.5-SNAPSHOT.jar",
+      "bytes": 249755,
+      "sha256": "d40a5247d8bf4c3cca45146c2b31796ce79ddaa2c6eb6cd42a45b52ab10b287b",
+      "classes": 114,
+      "classBytesEqualOrdinaryTargetClasses": true,
+      "researchImplementationsAbsent": true
+    },
+    {
+      "module": "regelsuche-extension-api",
+      "jar": "regelsuche-extension-api/target/regelsuche-extension-api-0.5.5-SNAPSHOT.jar",
+      "bytes": 23439,
+      "sha256": "86b50604f368953bb8cbd04df10f008b54fa6c610ac44a3061b84f16dc565de2",
+      "classes": 15,
+      "classBytesEqualOrdinaryTargetClasses": true,
+      "researchImplementationsAbsent": true
+    },
+    {
+      "module": "regelsuche-math-algorithms",
+      "jar": "regelsuche-math-algorithms/target/regelsuche-math-algorithms-0.5.5-SNAPSHOT.jar",
+      "bytes": 4201068,
+      "sha256": "900925206b7a57eedca79228cd90bbff6fa73b3fc72edefc3b1418f855decdc1",
+      "classes": 2061,
+      "classBytesEqualOrdinaryTargetClasses": true,
+      "researchImplementationsAbsent": true
+    },
+    {
+      "module": "regelsuche-measurement-core",
+      "jar": "regelsuche-measurement-core/target/regelsuche-measurement-core-0.5.5-SNAPSHOT.jar",
+      "bytes": 38084,
+      "sha256": "1307acc246d327ac2191ee2007b1bae1e19d90d24763f3ae46b4d9601a656201",
+      "classes": 21,
+      "classBytesEqualOrdinaryTargetClasses": true,
+      "researchImplementationsAbsent": true
+    },
+    {
+      "module": "regelsuche-search",
+      "jar": "regelsuche-search/target/regelsuche-search-0.5.5-SNAPSHOT.jar",
+      "bytes": 1537472,
+      "sha256": "e8a62641d490cd7a1fae91be340740f420645566c302dc4fa521156eb40ef616",
+      "classes": 744,
+      "classBytesEqualOrdinaryTargetClasses": true,
+      "researchImplementationsAbsent": true
+    },
+    {
+      "module": "regelsuche-solver-ir",
+      "jar": "regelsuche-solver-ir/target/regelsuche-solver-ir-0.5.5-SNAPSHOT.jar",
+      "bytes": 154341,
+      "sha256": "bd9cb8e6569f11f34b4a804d6952acaa83cbc2af3cec106589c534138a0bc9e1",
+      "classes": 71,
+      "classBytesEqualOrdinaryTargetClasses": true,
+      "researchImplementationsAbsent": true
+    },
+    {
+      "module": "regelsuche-solver-portfolio",
+      "jar": "regelsuche-solver-portfolio/target/regelsuche-solver-portfolio-0.5.5-SNAPSHOT.jar",
+      "bytes": 224387,
+      "sha256": "529afcaca8424db123670b269bdcbfde861a459773dae7c448f8b5c2f15e5a54",
+      "classes": 95,
+      "classBytesEqualOrdinaryTargetClasses": true,
+      "researchImplementationsAbsent": true
+    },
+    {
+      "module": "regelsuche-validation",
+      "jar": "regelsuche-validation/target/regelsuche-validation-0.5.5-SNAPSHOT.jar",
+      "bytes": 109040,
+      "sha256": "9f2ceb011f53c032daa6af825c174a9e202b269f3d9565f8b8a30a13a9b3d370",
+      "classes": 67,
+      "classBytesEqualOrdinaryTargetClasses": true,
+      "researchImplementationsAbsent": true
+    }
+  ]
+}

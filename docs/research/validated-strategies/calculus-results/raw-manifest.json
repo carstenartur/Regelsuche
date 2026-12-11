@@ -1,0 +1,70 @@
+{
+  "archive": {
+    "base64_bytes": 58099,
+    "base64_sha256": "d86c99d063b205530ec45331a675dd6339510a458fe0626da55aae9beb7c0541",
+    "compressed_bytes": 43008,
+    "compressed_sha256": "1a2d2a0ae9b0bde5d1f9cfb1b10d30ad6f469b5364f44af6a4faef707b5a1bec",
+    "file": "raw-runs.tar.xz.b64",
+    "tar_bytes": 2058240,
+    "tar_sha256": "fe6b496314d75bca9a15d8cee52968b2dea09232c490622be23b68fffa4bf877"
+  },
+  "files": [
+    {
+      "bytes": 383180,
+      "path": "calculus-a-recovered.tsv",
+      "sha256": "1f708afff2abb79eb1728435ee6cf35531ee7f4983d5d106b7edf410c558fe54"
+    },
+    {
+      "bytes": 383169,
+      "path": "calculus-a-replay.tsv",
+      "sha256": "b05d912e790d0bf75887e4c5438ae343d4b5006a53d27ef1bccd6d2473cadd01"
+    },
+    {
+      "bytes": 73468,
+      "path": "calculus-b-recovered.tsv",
+      "sha256": "4a5d70015a5f9de6b836dd9e5074ed773c9be958492534e7cc97587d149848e6"
+    },
+    {
+      "bytes": 73464,
+      "path": "calculus-b-replay.tsv",
+      "sha256": "2820f37f7887ecfd728fdf0d7c0618e248e099193f3e05919239b4e10c3e691f"
+    },
+    {
+      "bytes": 413638,
+      "path": "logs/calculus-a-replay.log",
+      "sha256": "286b72254b59381688a6be36db43b5cf3897615d57f556701b2b254ef2432678"
+    },
+    {
+      "bytes": 413649,
+      "path": "logs/calculus-a-rerun.log",
+      "sha256": "0c047e733868869930fdf2d40dcfa5497bac4d28a3c17b7c20d754255e4da1ba"
+    },
+    {
+      "bytes": 103933,
+      "path": "logs/calculus-b-replay.log",
+      "sha256": "ef1cd214be44d4bb22443d9970b70b02efe57078767f298b27006c9104b004a8"
+    },
+    {
+      "bytes": 103937,
+      "path": "logs/calculus-b-rerun.log",
+      "sha256": "8a95956f6b75ec1f8bbfea1b20cbf9e46fcc8314b71a8b51e04d290eb72d891c"
+    },
+    {
+      "bytes": 34960,
+      "path": "logs/production-qualification.log",
+      "sha256": "241518231090a090998297d4bde364e2fad365b3fbe6bccdbf94251cd3c47328"
+    },
+    {
+      "bytes": 31560,
+      "path": "logs/research-qualification.log",
+      "sha256": "d652b63a736c209341904f83513c1203e307d4ba10aef617f68a5fee9247e8d6"
+    },
+    {
+      "bytes": 24547,
+      "path": "provenance.json",
+      "sha256": "7c41e179360b08eacae5f9ad0785cdcbf0811ce2e220e2ec2022c6f4f5b9ceba"
+    }
+  ],
+  "format": "regelsuche-raw-evidence-v1",
+  "source_commit": "06d2e85387b64d3931f26bfa404f732ba954d0fa"
+}

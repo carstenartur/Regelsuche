@@ -1,0 +1,398 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Integrate the already reviewed logarithmic-integral provider with merged main and the qualified FAIR parent.",
+  "originalHead": "0149abd351a8ad0fcacbdf05bab7b7fa9f53ec8b",
+  "parentHead": "47b902866634b2b053ad2c086501e5ba46929461",
+  "mergedMain": "712bd8f210d4512b6bba5f29192d0c440d661915",
+  "qualifiedSourceTreeBeforeRetainedReports": "da5a3444ccebcfb559e05618f2e1e0d97d41c8ee",
+  "testCodeBinding": {
+    "publishedParent": "47b902866634b2b053ad2c086501e5ba46929461",
+    "publishedParentTree": "8be7e5b5371b8279b56188cd82bb2294dc50f6bc",
+    "priorTestCodeTree": "3906a9a5b938d46202115eda19708ad75c21ea1c",
+    "integratedTree": "da5a3444ccebcfb559e05618f2e1e0d97d41c8ee",
+    "onlyAdditionalPaths": [
+      "ai-knowledge/baseline-history/2026-12-10-main-e5b45211/candidate-1638-integration/complexity-hotspot-report.json",
+      "ai-knowledge/baseline-history/2026-12-10-main-e5b45211/candidate-1638-integration/integration-check.json",
+      "ai-knowledge/baseline-history/2026-12-10-main-e5b45211/candidate-1638-integration/integration-complexity.json",
+      "ai-knowledge/baseline-history/2026-12-10-main-e5b45211/candidate-1638-integration/integration-metrics-snapshot.json",
+      "ai-knowledge/baseline-history/2026-12-10-main-e5b45211/candidate-1638-integration/integration-qualification.json",
+      "ai-knowledge/baseline-history/2026-12-10-main-e5b45211/candidate-1638-integration/integration-trend.json",
+      "ai-knowledge/baseline-history/2026-12-10-main-e5b45211/candidate-1638-integration/maven-cohort-tests.log.gz"
+    ],
+    "allOtherTrackedBytesAndModesIdentical": true
+  },
+  "maven": {
+    "testCodeTree": "3906a9a5b938d46202115eda19708ad75c21ea1c",
+    "selectedClasses": [
+      "FairProviderBudgetTest",
+      "EquationCandidatePipelineTest",
+      "ScientificFormulaFitTest",
+      "RecursiveFormulaSearchTest",
+      "ScientificAntiderivativesTest",
+      "EquationCandidateSeriesContractTest",
+      "LogIntegralEquationCandidatesTest",
+      "LogIntegralDiscoveryTest",
+      "AlgebraicModularSeriesTest",
+      "JointPolynomialSequenceRelationsTest",
+      "ExactSequenceDiscoveryTest",
+      "ConfiguredFormulaProviderTest",
+      "ConfiguredFormulaProposalsTest",
+      "ScientificConstraintSelectionTest",
+      "ScientificFormulaConstraintsTest",
+      "ScientificFragmentArchiveTest",
+      "ScientificFragmentSearchTest",
+      "ScientificLearningCodecTest",
+      "ScientificLearningDiscoveryTest",
+      "ScientificLearningStudyTest"
+    ],
+    "reports": [
+      {
+        "class": "de.regelsuche.math.algorithms.sequence.AlgebraicModularSeriesTest",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0
+      },
+      {
+        "class": "de.regelsuche.math.algorithms.sequence.JointPolynomialSequenceRelationsTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0
+      },
+      {
+        "class": "de.regelsuche.math.algorithms.scientific.ScientificFormulaFitTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0
+      },
+      {
+        "class": "de.regelsuche.math.algorithms.scientific.ScientificFragmentArchiveTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0
+      },
+      {
+        "class": "de.regelsuche.math.algorithms.scientific.EquationCandidateSeriesContractTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0
+      },
+      {
+        "class": "de.regelsuche.math.algorithms.scientific.ScientificFragmentSearchTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0
+      },
+      {
+        "class": "de.regelsuche.math.algorithms.scientific.RecursiveFormulaSearchTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0
+      },
+      {
+        "class": "de.regelsuche.math.algorithms.scientific.ScientificAntiderivativesTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0
+      },
+      {
+        "class": "de.regelsuche.math.algorithms.scientific.EquationCandidatePipelineTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0
+      },
+      {
+        "class": "de.regelsuche.math.algorithms.scientific.ScientificFormulaConstraintsTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0
+      },
+      {
+        "class": "de.regelsuche.math.algorithms.scientific.FairProviderBudgetTest",
+        "tests": 11,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0
+      },
+      {
+        "class": "de.regelsuche.math.algorithms.scientific.LogIntegralEquationCandidatesTest",
+        "tests": 15,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0
+      },
+      {
+        "class": "de.regelsuche.math.algorithms.scientific.ScientificConstraintSelectionTest",
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0
+      },
+      {
+        "class": "de.regelsuche.discovery.scientific.ConfiguredFormulaProviderTest",
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0
+      },
+      {
+        "class": "de.regelsuche.discovery.scientific.ScientificLearningCodecTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0
+      },
+      {
+        "class": "de.regelsuche.sdk.discovery.ScientificLearningDiscoveryTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0
+      },
+      {
+        "class": "de.regelsuche.sdk.discovery.ExactSequenceDiscoveryTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0
+      },
+      {
+        "class": "de.regelsuche.sdk.discovery.ConfiguredFormulaProposalsTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0
+      },
+      {
+        "class": "de.regelsuche.sdk.discovery.LogIntegralDiscoveryTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0
+      },
+      {
+        "class": "de.regelsuche.sdk.discovery.ScientificLearningStudyTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skips": 1
+      }
+    ],
+    "reportedTests": 114,
+    "passedTests": 113,
+    "skippedTests": 1,
+    "logSha256": "1709709ab326689b1d0189ad0591ba825c4ca6056062b283f4b2021e50bfcb49"
+  },
+  "strictJava25": {
+    "productionSourceCount": 24,
+    "testSourceCount": 17,
+    "warningsAreErrors": true,
+    "diagnosticBytes": 0,
+    "report": "strict-verification.json"
+  },
+  "native": {
+    "sourceTree": "da5a3444ccebcfb559e05618f2e1e0d97d41c8ee",
+    "sourceConstruction": "complete git archive, no source filters",
+    "baselineSha256": "5d13ab7eef3750ead99545845635afb858a7cbc1ae1b7f59751322d6a259adb7",
+    "nativeWrapperSha256": "06cd3f86886477ae39d4563c74efbfb5fdf9463f02afe8fa9c43badd46f00ace",
+    "nativeClasspathManifestSha256": "bb65489b5f924fd23588cbdf7139af481a022b5799ecb688016f8c26a25ef407",
+    "checks": [
+      {
+        "name": "native",
+        "exit": 0,
+        "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "hotspots",
+        "exit": 0,
+        "logSha256": "513066c419be2cf1bc353747af7650506325919fee08c43a2f11a38d4223dd62"
+      },
+      {
+        "name": "artifacts",
+        "exit": 0,
+        "logSha256": "de4a6a61117cdb7bf187929389aeb39c9290174e079b38ce0c1ae690441ad05f"
+      },
+      {
+        "name": "negative-controls",
+        "exit": 0,
+        "logSha256": "322e9bec5d6bbde47d6476008f309469c1e42048ed96320a3bae52af8811e27a"
+      }
+    ]
+  },
+  "strategyAnchorCount": 614,
+  "sdkPublicMethods": {
+    "currentCount": 73,
+    "parents": [
+      {
+        "parent": "0149abd351a8ad0fcacbdf05bab7b7fa9f53ec8b",
+        "preservedMethodCount": 65
+      },
+      {
+        "parent": "47b902866634b2b053ad2c086501e5ba46929461",
+        "preservedMethodCount": 69
+      }
+    ],
+    "allMethodBodiesAndImportsRetained": true
+  },
+  "strictSdkCompilerConfigurationsRetainBothParentScopes": true,
+  "unchangedJavaBindingsOutsideCombinedSdkFacade": [
+    {
+      "parent": "0149abd351a8ad0fcacbdf05bab7b7fa9f53ec8b",
+      "path": "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/LogIntegralDiscoveryTest.java",
+      "sha256": "42159adf7666128f08d5f9d056809fb354eaf0124ba34a9cc283ef67fb951262"
+    },
+    {
+      "parent": "0149abd351a8ad0fcacbdf05bab7b7fa9f53ec8b",
+      "path": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/EquationCandidateProvider.java",
+      "sha256": "cb61b104b4fdcc34f6d6d18c087a70f7d2a67f6585ff38cc893dcea8aaef79ba"
+    },
+    {
+      "parent": "0149abd351a8ad0fcacbdf05bab7b7fa9f53ec8b",
+      "path": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/LogIntegralEquationCandidates.java",
+      "sha256": "e253a72d9ddbd050447dc6533da4e395b072884df72dbef6e30af80608a23298"
+    },
+    {
+      "parent": "0149abd351a8ad0fcacbdf05bab7b7fa9f53ec8b",
+      "path": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScalarIntegralDomain.java",
+      "sha256": "2236047f884f2d16f015f8814c6a099bbadb111c12694fbb0f2ec323437602d2"
+    },
+    {
+      "parent": "0149abd351a8ad0fcacbdf05bab7b7fa9f53ec8b",
+      "path": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificAntiderivatives.java",
+      "sha256": "66be1ef76c97ab3dad158066dd2421754555114f564f09170af5957e6c1a63bb"
+    },
+    {
+      "parent": "0149abd351a8ad0fcacbdf05bab7b7fa9f53ec8b",
+      "path": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificEquationSearch.java",
+      "sha256": "defa66275fec57f8c32840d82e49bcebd67f67d11dfdcd040ff077e3ccc953e5"
+    },
+    {
+      "parent": "0149abd351a8ad0fcacbdf05bab7b7fa9f53ec8b",
+      "path": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/EquationCandidateSeriesContractTest.java",
+      "sha256": "cdedea84bbb95e0b92e99e5e316d75cbb60441b6f494f0c851085b1b5618ca3f"
+    },
+    {
+      "parent": "0149abd351a8ad0fcacbdf05bab7b7fa9f53ec8b",
+      "path": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/LogIntegralEquationCandidatesTest.java",
+      "sha256": "68f4d896bf43d3d060789fd76a87db9287cb90ad821548e5b2a85959e3af7fe9"
+    },
+    {
+      "parent": "0149abd351a8ad0fcacbdf05bab7b7fa9f53ec8b",
+      "path": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScientificAntiderivativesTest.java",
+      "sha256": "f570c41a9ad2cd0b47f061e63bf31e1ac1ce25675086913cc453e55a1f5b0889"
+    },
+    {
+      "parent": "47b902866634b2b053ad2c086501e5ba46929461",
+      "path": "maven-build-contract/src/test/java/de/regelsuche/build/ManagedSubmissionCacheEvidence.java",
+      "sha256": "f63169e4d5dc9d16cdf873899d6928d72045042ad90c75f9864d5af36defc347"
+    },
+    {
+      "parent": "47b902866634b2b053ad2c086501e5ba46929461",
+      "path": "maven-build-contract/src/test/java/de/regelsuche/build/MavenFastPreflightWorkflowContractTest.java",
+      "sha256": "b6e6bafe11651f00b67543247caac4a180fe00a2086c08163b2c981e5d239f9b"
+    },
+    {
+      "parent": "47b902866634b2b053ad2c086501e5ba46929461",
+      "path": "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ScientificLearningDiscoveryTest.java",
+      "sha256": "fc530b51af0c5fb51e59ceb87091386e47dbe28d223ff569cfa59821a3ea87a0"
+    },
+    {
+      "parent": "47b902866634b2b053ad2c086501e5ba46929461",
+      "path": "regelsuche-discovery-sdk/src/test/java/de/regelsuche/sdk/discovery/ScientificLearningStudyTest.java",
+      "sha256": "499c68464f41ad1a71113736d64e282bff24d278ff4a2716d5c687710e03b326"
+    },
+    {
+      "parent": "47b902866634b2b053ad2c086501e5ba46929461",
+      "path": "regelsuche-discovery/src/main/java/de/regelsuche/discovery/scientific/ScientificLearningCodec.java",
+      "sha256": "1f57ee3f1705853d3e3868f661429ea86fc2dc52d6b83eb38053d0508960920b"
+    },
+    {
+      "parent": "47b902866634b2b053ad2c086501e5ba46929461",
+      "path": "regelsuche-discovery/src/test/java/de/regelsuche/discovery/scientific/ScientificLearningCodecTest.java",
+      "sha256": "94239569f2440c8bf827e6f192c9c1eceab2edf0051110098c17950f6fb39cc7"
+    },
+    {
+      "parent": "47b902866634b2b053ad2c086501e5ba46929461",
+      "path": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/RationalFormulaPolynomial.java",
+      "sha256": "83c89f73df15c3125d3b4dd9aa4d3cafd77273b890205ad67698b7d44ee1434a"
+    },
+    {
+      "parent": "47b902866634b2b053ad2c086501e5ba46929461",
+      "path": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificConstraintSelection.java",
+      "sha256": "9ff49155d11abd0f4629a59c0504627b787da9140142dd00d8f713c189922a5a"
+    },
+    {
+      "parent": "47b902866634b2b053ad2c086501e5ba46929461",
+      "path": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFormulaConstraints.java",
+      "sha256": "0e2fa2e48a6f88d21fc911a359c64be1f03011dbbe5039fa622ea51b767427cf"
+    },
+    {
+      "parent": "47b902866634b2b053ad2c086501e5ba46929461",
+      "path": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFragmentArchive.java",
+      "sha256": "6bea39a2506a456786a32bd0208912dc62d532341573dd0de1d8ef8ebc1bd046"
+    },
+    {
+      "parent": "47b902866634b2b053ad2c086501e5ba46929461",
+      "path": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificFragmentSearch.java",
+      "sha256": "2b27e96563f44ba37c2122013fbce5de9e2afdb5c9d1e091c579e81ef314cd40"
+    },
+    {
+      "parent": "47b902866634b2b053ad2c086501e5ba46929461",
+      "path": "regelsuche-math-algorithms/src/main/java/de/regelsuche/math/algorithms/scientific/ScientificSearchMemory.java",
+      "sha256": "8811123e5a314e620b8013ec578d67b6734c6178aedd7ccaa9ef1a63d39712d8"
+    },
+    {
+      "parent": "47b902866634b2b053ad2c086501e5ba46929461",
+      "path": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScientificConstraintSelectionTest.java",
+      "sha256": "34b1062606a4a366cc140f57b9b3a62753c519ee22c5ce99fb789e684a970e96"
+    },
+    {
+      "parent": "47b902866634b2b053ad2c086501e5ba46929461",
+      "path": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScientificFormulaConstraintsTest.java",
+      "sha256": "634bb3bd7ed7b94a1f21d8c0dd79fa227795b0e5bf4aab21f02cad190084dceb"
+    },
+    {
+      "parent": "47b902866634b2b053ad2c086501e5ba46929461",
+      "path": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScientificFragmentArchiveTest.java",
+      "sha256": "028b88cab2fcecf60406cbace990ad511bef5b31fc657631d8f60daf30dcdc75"
+    },
+    {
+      "parent": "47b902866634b2b053ad2c086501e5ba46929461",
+      "path": "regelsuche-math-algorithms/src/test/java/de/regelsuche/math/algorithms/scientific/ScientificFragmentSearchTest.java",
+      "sha256": "a6f0157db2692571b27e11aeac439a2fadd43b31330c73d77f382f82e5b9ade7"
+    },
+    {
+      "parent": "47b902866634b2b053ad2c086501e5ba46929461",
+      "path": "regelsuche-quality/src/main/java/de/regelsuche/quality/jmh/JmhHistoryLoader.java",
+      "sha256": "49458bc83befea6d9ba7ad7859f39cf8dd481f4bd41489ffbd5093ed07abc511"
+    },
+    {
+      "parent": "47b902866634b2b053ad2c086501e5ba46929461",
+      "path": "regelsuche-quality/src/main/java/de/regelsuche/quality/jmh/JmhHistoryReportWriter.java",
+      "sha256": "4351d57a766656823e70219a5ad328066634a744d94b82a9dfabc6094f7f6e8b"
+    },
+    {
+      "parent": "47b902866634b2b053ad2c086501e5ba46929461",
+      "path": "regelsuche-quality/src/test/java/de/regelsuche/quality/jmh/JmhWarmupMigrationTest.java",
+      "sha256": "1e024bedaeb164f8f3b4eb4c079270364cec7234d585b7544ee752c80d1a8485"
+    }
+  ],
+  "allHistoricalAndCurrentContextDocumentationEqualsMergedMain": true,
+  "baselineAndQualityThresholdsUnchanged": true,
+  "boundedResearchCampaignsRerun": false,
+  "mavenLog": {
+    "file": "maven-cohort-tests.log.gz",
+    "originalBytes": 40780,
+    "originalSha256": "1709709ab326689b1d0189ad0591ba825c4ca6056062b283f4b2021e50bfcb49",
+    "compressedSha256": "0363a44d36732ea0f228f967d4041eadaefc11f691859a8fd1db2576de214125"
+  }
+}
