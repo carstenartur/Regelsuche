@@ -13,6 +13,8 @@ import de.regelsuche.graph.GraphEdge;
 import de.regelsuche.graph.InMemoryExpressionGraphStore;
 import de.regelsuche.scoring.ExpressionScore;
 import de.regelsuche.scoring.ExpressionScorer;
+import de.regelsuche.search.strategy.BestFirstSearchStrategy;
+import de.regelsuche.search.strategy.SearchStrategy;
 import de.regelsuche.transform.AstRewriteTransformationEngine;
 import java.util.ArrayList;
 import java.util.List;
@@ -70,7 +72,7 @@ class RuleCandidateMinerTest {
     }
 
     @Test
-    void knownBinomialRuleEmergesFromAtomicStepsOnly() {
+    void historicalKnownBinomialRuleEmergesFromAtomicStepsOnly() {
         AtomicDiscoveryResult result = discoverKnownBinomialFromAtomicSteps();
 
         RuleCandidate candidate = requireCandidate(
@@ -105,7 +107,7 @@ class RuleCandidateMinerTest {
     }
 
     @Test
-    void discoversKnownBinomialRuleFromSearchPaths() {
+    void historicalReplayDiscoversKnownBinomialRuleFromSearchPaths() {
         AtomicDiscoveryResult result = discoverKnownBinomialFromAtomicSteps();
 
         assertTrue(result.candidates().stream().anyMatch(candidate ->
@@ -117,6 +119,24 @@ class RuleCandidateMinerTest {
     }
 
     private AtomicDiscoveryResult discoverKnownBinomialFromAtomicSteps() {
+        return discoverBinomialFromAtomicSteps(new BestFirstSearchStrategy(
+            BestFirstSearchStrategy.IdentityPolicy.APPLICATION_HISTORY_V1));
+    }
+
+    @Test
+    void currentDiscoveryRetainsTheBoundedLossOfTheHistoricalKnownRuleShape() {
+        AtomicDiscoveryResult result = discoverBinomialFromAtomicSteps(new BestFirstSearchStrategy());
+        assertTrue(result.candidates().stream().noneMatch(candidate ->
+            candidate.leftPattern().equals("(x + A)^2")
+                && candidate.rightPattern().equals("x^2 + 2*A*x + A^2")));
+        RuleCandidate partial = requireCandidate(result.candidates(), "(x + A)^2", "2*A*x + x*x + A^2");
+        assertTrue(partial.equivalenceVerified());
+        assertTrue(partial.examplesCount() >= 3);
+        assertEquals(RuleStatus.NEW, partial.status(),
+            "The syntax-based known-rule classifier is not strengthened by this search change");
+    }
+
+    private AtomicDiscoveryResult discoverBinomialFromAtomicSteps(SearchStrategy strategy) {
         InMemoryExpressionGraphStore store = new InMemoryExpressionGraphStore();
         RuleDiscoveryService service = new RuleDiscoveryService(
             new AlgebraicExampleGenerator() {
@@ -130,7 +150,8 @@ class RuleCandidateMinerTest {
             new ExpansionRewardingScorer(),
             store,
             new RuleCandidateMiner(new KnownRuleRepository()),
-            event -> {}
+            event -> {},
+            strategy
         );
 
         try {

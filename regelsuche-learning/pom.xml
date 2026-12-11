@@ -71,6 +71,11 @@
           <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
         </configuration>
       </execution>
+      <execution><id>historical-search-policy-strict-main</id><phase>process-classes</phase><goals><goal>testCompile</goal></goals>
+        <configuration><skip>false</skip><compileSourceRoots><compileSourceRoot>${project.build.sourceDirectory}</compileSourceRoot></compileSourceRoots><outputDirectory>${project.build.directory}/historical-search-policy-strict-main</outputDirectory>
+          <testIncludes><testInclude>**/PublicFamilyTransferComparison.java</testInclude></testIncludes>
+          <compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
+        </configuration></execution>
     </executions>
   </plugin></plugins></build>
   <profiles>

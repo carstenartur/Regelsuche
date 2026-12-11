@@ -87,7 +87,9 @@ public final class ContinuationQuotientComparison {
             SearchProblem.SearchTarget target, SearchHeuristic heuristic, List<RewriteRule> rules, int growth, int candidates) {
         for (var backend : Backend.values()) {
             List<List<String>> legacyPaths = null;
-            for (var policy : IdentityPolicy.values()) {
+            // This retained comparison predates the exact-state default; preserve its three controls.
+            for (var policy : List.of(IdentityPolicy.APPLICATION_HISTORY_V1,
+                    IdentityPolicy.ARENA_APPLICATION_HISTORY_V1, IdentityPolicy.CONTINUATION_QUOTIENT_V1)) {
                 var engine = new CountedEngine(AstRewriteTransformationEngines.create(backend, rules, growth, candidates));
                 var problem = new SearchProblem(format(source), engine, new ExpressionScorer(), new ExpressionCanonicalizer(), heuristic)
                     .withTarget(target.continueAfterReached());

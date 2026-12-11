@@ -2,10 +2,20 @@ package de.regelsuche.release;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import de.regelsuche.canonical.ExpressionCanonicalizer;
 import de.regelsuche.experiments.autopilot.AutonomousProductionCampaignRunner;
+import de.regelsuche.experiments.autopilot.PinnedAutonomousProductionCampaign;
+import de.regelsuche.parse.ExpressionFormatter;
+import de.regelsuche.parse.ExpressionParser;
 import de.regelsuche.release.ReleaseReadinessMatrix.ProfileStatus;
+import de.regelsuche.scoring.ExpressionScorer;
+import de.regelsuche.search.strategy.BestFirstSearchStrategy;
+import de.regelsuche.search.strategy.BestFirstSearchStrategy.IdentityPolicy;
+import de.regelsuche.search.strategy.SearchProblem;
+import de.regelsuche.transform.AstRewriteTransformationEngine;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -66,6 +76,25 @@ class AutonomousCandidateQualificationRunnerTest {
                 "candidate-qualification-run.json")) {
             assertTrue(Files.isRegularFile(output.resolve(file)), file);
             assertTrue(Files.size(output.resolve(file)) > 0L, file);
+        }
+    }
+
+    @Test
+    void historicalQualificationDoesNotReplaceTheCurrentSearch() {
+        var historical = runner.run(run.campaign(), IdentityPolicy.APPLICATION_HISTORY_V1);
+        assertNotEquals(historical.utility().contentHash(), run.utility().contentHash());
+        assertEquals(run.utility(), new ProductionCandidateUtilityEvaluator()
+            .evaluate(run.campaign().lifecycle().conjecture()));
+        assertEquals(12, run.utility().cases().size());
+        for (var item : ProductionCandidateQualificationCatalog.positives()) {
+            String target = ExpressionFormatter.format(new ExpressionParser().parseTerm(item.targetExpression()));
+            var problem = new SearchProblem(item.inputExpression(), new AstRewriteTransformationEngine(),
+                new ExpressionScorer(), new ExpressionCanonicalizer(), PinnedAutonomousProductionCampaign.searchHeuristic())
+                .withTarget(SearchProblem.SearchTarget.syntaxExact(target));
+            var direct = new BestFirstSearchStrategy().searchWithDiagnostics(problem);
+            var actual = run.utility().cases().stream().filter(row -> row.id().equals(item.id())).findFirst().orElseThrow();
+            assertEquals(direct.metrics().exploredStates(), actual.baselineExploredStates(), item.id());
+            assertEquals(direct.reached(), actual.baselineReached(), item.id());
         }
     }
 

@@ -1,0 +1,327 @@
+{
+  "schema": "regelsuche.search-main-integration/v1",
+  "pull_request": 1642,
+  "parents": [
+    "82df07232e841b187b8377747fb51c45c5f37444",
+    "c9b3762abbfcf9527cf456d7b602c87d216aa72f"
+  ],
+  "independent_reference_dependency": "PR #1651 merged on main c9b3762a; accepted fully green main e7885a07, not candidate-derived values",
+  "source_before_machine_receipt": {
+    "tree": "e827bd2bed2f973667b67ab786eb30bccc026957",
+    "complete_git_archive_sha256": "ed87e5b775142ac06c560ee2d46dfe53ae2513cb63d1ba7dfed5e94bfdbb1e3b",
+    "archive_bytes": 291573760,
+    "files": 8959,
+    "maven_source_tree_identical": true
+  },
+  "source_equivalence": {
+    "candidate": "902525772461aeb8bc4d326ae64da82a23d4cca3",
+    "search_head": "82df07232e841b187b8377747fb51c45c5f37444",
+    "current_main": "da6ffdde95070b08bf1ada01702783372e0c19ec",
+    "newly_synthesized_java_files": [],
+    "all_java_blobs_from_one_of_the_two_parents": true,
+    "complete_modules_byte_identical_to_qualified_82df": {
+      "regelsuche-core": 420,
+      "regelsuche-egraph": 49,
+      "regelsuche-search": 373,
+      "regelsuche-solver-ir": 39,
+      "regelsuche-solver-portfolio": 65,
+      "regelsuche-benchmarks": 38
+    },
+    "newly_synthesized_poms": [
+      "app/pom.xml"
+    ],
+    "proposed_combined_maven_test_classes": [
+      "MacroSearchIdentityCompatibilityTest",
+      "DiscoveryDomainWorkbenchTest"
+    ],
+    "retained_82df_scope": "49 focused tests and two productive public replay JVMs remain bound to byte-identical core/egraph/search/solver/benchmark modules."
+  },
+  "conflicts": "Preserve all three strict executions; full union of two new strategy sections. All other POM bytes identical in both parents.",
+  "current_reference_blobs_exact_from_existing_1651": true,
+  "focused_maven": {
+    "exit": 0,
+    "suites": [
+      {
+        "name": "de.regelsuche.benchmark.MacroSearchIdentityCompatibilityTest",
+        "tests": "3",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "0.486"
+      },
+      {
+        "name": "de.regelsuche.web.DiscoveryDomainWorkbenchTest",
+        "tests": "6",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "1.573"
+      }
+    ],
+    "totals": {
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "missing_required_classes": [],
+    "maven_log_sha256": "1ccc597a91533930fe3a67038023b68236f9bd5c705e9d8890a0df5c9d7ebe77"
+  },
+  "first_checkout_attempt": {
+    "summary": {
+      "exit": 1,
+      "suites": [
+        {
+          "name": "de.regelsuche.benchmark.MacroSearchIdentityCompatibilityTest",
+          "tests": "3",
+          "failures": "0",
+          "errors": "3",
+          "skipped": "0",
+          "time": "0.015"
+        },
+        {
+          "name": "de.regelsuche.web.DiscoveryDomainWorkbenchTest",
+          "tests": "6",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "1.627"
+        }
+      ],
+      "totals": {
+        "tests": 9,
+        "failures": 0,
+        "errors": 3,
+        "skipped": 0
+      },
+      "missing_required_classes": [],
+      "maven_log_sha256": "7f9215f58271a7b1dac1ceec98c82cb7e6bdb2803896ac2eeaeae7e3ab5467dd"
+    },
+    "cause": "Sparse working copy omitted the original macro-primitives.json; unchanged tree rerun after exact Git-blob hydration. Full source archive never omits this file."
+  },
+  "old_reference_measurement": {
+    "tree": "6f0c3a655ae8f7641935ab9ada3001326b44d049",
+    "context": 1156380.0,
+    "baseline": 1139410.0,
+    "increase": 16970.0,
+    "violations": [
+      {
+        "metric": "estimatedContextTokens",
+        "increase": 16970.0,
+        "threshold": 15000.0,
+        "message": "Estimated context size increased beyond the configured threshold."
+      }
+    ],
+    "native_exit": 1,
+    "all_other_gates_exit": 0
+  },
+  "current_reference_measurement": {
+    "context": 1156740.0,
+    "baseline": 1146710.0,
+    "increase": 10030.0,
+    "maximum_increase": 15000,
+    "all_four_gates_exit": 0,
+    "hotspots": 17,
+    "hotspot_violations": 0,
+    "negative_controls": 8,
+    "report_sha256": {
+      "claims.json": "b522704dafe348f98c21888d4c4668461ad9ae678f92be3b899cc9813055a8e3",
+      "capabilities.json": "0af19d8c2e87596578dae3778c6723bbe7b05db0179414ee5015245af82498ef",
+      "docs.json": "fac21f5b36e20205421d1976e61c746b332b655f0cd867d047ed90765630539b",
+      "complexity.json": "7b1306a45809e3bb57bf8b1ebbf9c99c98b31d4300cffb193cab4ab99cce5ba8",
+      "tests.json": "58dc7ce02c4b9e11ede0db09f9ddd7a0b6a14f4a6034472db1fcb09a796411e9",
+      "optimization.json": "ce9257782950f10eb4f1ad927d116c40097bcdcedfc25fa7c620e1f2f563b78c",
+      "metrics-snapshot.json": "1ae57e6a9315e2828a9fff8b772f82c460951903bd28216b01346c188156e2d1",
+      "modules.json": "7618b638494c13665e329457fef61028183dbf2995620cd9e79a340cbae3d827",
+      "evidence.json": "929e17ec21b13e1aadc30438f97fdcc23f705668cb403911e122e591f18fa52e",
+      "check.json": "ccbb4a2b227cedd69395f09d7f029034313ccad82a5e10275aa71a1e4ddf18a8",
+      "index.json": "65d34e6d87c9a42bd63733dfaa2cfbdcc7b9df569006e793870b2564a98ccc52",
+      "classes.json": "afbca0dd594f026c395900d915077895ba8fc5654ec35998775c06e34c7b187d",
+      "trend.json": "2b4ba1da001e4a1acaec5878c8261de2a31865708c2c2a544a1b981436d90d55",
+      "dependencies.json": "c806ad75f0db346db9c33436a0153dba689e29584d47be70696494f5fcfe48ea",
+      "benchmark.json": "9cb4a447dcb1a5ec01d89f930f9379f75c319f89d0d3d33ca7a524fd1d97c988"
+    },
+    "final_full_tree_report_byte_identity_required": true
+  },
+  "strategy_anchors": 627,
+  "seven_policies_unchanged": {
+    "config/quality/complexity-hotspots.json": "67cfc003891fcb8765a0d9999ce68fe4d65f357d189af21d099d6e3dbb3b50d4",
+    "ai-knowledge-verification/build.gradle": "d98aab126212c0a594a46faf9b94fc01b3adcbb98c491d6b2aeb5549792b891b",
+    "gradle/ai-knowledge-verification.gradle": "dc0d8833e2fbb0cf045326b4a6924abc0717dfa21247b6a026d4ad5915176368",
+    "gradle.properties": "2d0c622ff20ce78d0432c004df2dba7af170bdb50f5ce68faffdc5bcd1f1b285",
+    "settings.gradle": "4f0aede6b6e36d32fa8fc84f301bed1d98fe0d295d2775d0d1aa32a6a34265af",
+    "ai-knowledge/capabilities.seed.yaml": "16d64630109485ca14a5c1566d64084f3b932d7edf52bf70facd4274de0b8d0b",
+    "ai-knowledge/claims.seed.yaml": "013935ebad67ff3868602be8c68b73dba723610ad5ba728113f87e114f3dc108"
+  },
+  "historical_research_and_previous_receipts_preserved": true,
+  "archive": {
+    "file": "qualification.zip",
+    "sha256": "2d35d5543c2d6b3bfefd489007d9afbeb6fe1ba81cba9021cdf8e419fec519e8",
+    "bytes": 46069,
+    "entries": {
+      "cohort-hydrated/command.json": {
+        "sha256": "82074fba75368d3be6a70ddf51c1eb7df6173ffac7dbc76867ef180464e629ee",
+        "bytes": 988
+      },
+      "cohort-hydrated/exit.txt": {
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "bytes": 2
+      },
+      "cohort-hydrated/maven.log": {
+        "sha256": "1ccc597a91533930fe3a67038023b68236f9bd5c705e9d8890a0df5c9d7ebe77",
+        "bytes": 62174
+      },
+      "cohort-hydrated/summary.json": {
+        "sha256": "e1b7d98941ba2750c51be42eef93de487dc5f1a95256ecd80544cd8ea443ab32",
+        "bytes": 630
+      },
+      "cohort/command.json": {
+        "sha256": "82074fba75368d3be6a70ddf51c1eb7df6173ffac7dbc76867ef180464e629ee",
+        "bytes": 988
+      },
+      "cohort/exit.txt": {
+        "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+        "bytes": 2
+      },
+      "cohort/maven.log": {
+        "sha256": "7f9215f58271a7b1dac1ceec98c82cb7e6bdb2803896ac2eeaeae7e3ab5467dd",
+        "bytes": 70226
+      },
+      "cohort/summary.json": {
+        "sha256": "6ac8fc38cbedb73da7311319f6fe1a2d558252ee309327c81a02ed1a61dedaea",
+        "bytes": 630
+      },
+      "native-old-reference/artifacts.log": {
+        "sha256": "de4a6a61117cdb7bf187929389aeb39c9290174e079b38ce0c1ae690441ad05f",
+        "bytes": 109
+      },
+      "native-old-reference/compile.log": {
+        "sha256": "66bcca1c459c184393ca1ea31a078957c7f00ee39c306aba62c0f924af7bc171",
+        "bytes": 110
+      },
+      "native-old-reference/execution.json": {
+        "sha256": "2a835b4565f917c0b306bf8fa90e1dd65833e7ca16838547ec605c8a17711096",
+        "bytes": 14728
+      },
+      "native-old-reference/hotspot.log": {
+        "sha256": "513066c419be2cf1bc353747af7650506325919fee08c43a2f11a38d4223dd62",
+        "bytes": 57
+      },
+      "native-old-reference/hotspots/complexity-hotspot-report.json": {
+        "sha256": "781fe835d6b3fa3f58ff1377440b24c1abbebb4168f8ff9d39e00b6665ad3648",
+        "bytes": 23883
+      },
+      "native-old-reference/native.log": {
+        "sha256": "bb9aeb111f9d5950f444da7b9ef466403a16166134a63b40c36a1935724fefb3",
+        "bytes": 359
+      },
+      "native-old-reference/negative-controls.log": {
+        "sha256": "fc23540c8545d4075fe2f0420accd022e74e5566176c3bd4c597964ff02c2e14",
+        "bytes": 106
+      },
+      "native-old-reference/reports/check.json": {
+        "sha256": "3283b703a62df49672487674a4c95581bec9bb5c98cdbe758ad672d57f958f62",
+        "bytes": 10207
+      },
+      "native-old-reference/reports/complexity.json": {
+        "sha256": "189e4f646c67a55ff5eb51e0fd46a8811e85479adb25f99c096ef01cf35f1e62",
+        "bytes": 20832
+      },
+      "native-old-reference/reports/metrics-snapshot.json": {
+        "sha256": "159f38857443bb219c3588697463026b11dd82dc83b13f2ac54691de0509d92c",
+        "bytes": 341
+      },
+      "native-old-reference/reports/trend.json": {
+        "sha256": "4c8f00f9b4b7f79c69c062ffe75852bd430f786439c69000f707832a8c7a32a9",
+        "bytes": 2188
+      },
+      "native-reference/artifacts.log": {
+        "sha256": "de4a6a61117cdb7bf187929389aeb39c9290174e079b38ce0c1ae690441ad05f",
+        "bytes": 109
+      },
+      "native-reference/compile.log": {
+        "sha256": "66bcca1c459c184393ca1ea31a078957c7f00ee39c306aba62c0f924af7bc171",
+        "bytes": 110
+      },
+      "native-reference/execution.json": {
+        "sha256": "1eee43a18a1806d07a28ddc317c511ec9f023e6c68b2ba8085b0c4bdd19f5bbb",
+        "bytes": 14696
+      },
+      "native-reference/hotspot.log": {
+        "sha256": "513066c419be2cf1bc353747af7650506325919fee08c43a2f11a38d4223dd62",
+        "bytes": 57
+      },
+      "native-reference/hotspots/complexity-hotspot-report.json": {
+        "sha256": "781fe835d6b3fa3f58ff1377440b24c1abbebb4168f8ff9d39e00b6665ad3648",
+        "bytes": 23883
+      },
+      "native-reference/native.log": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "native-reference/negative-controls.log": {
+        "sha256": "322e9bec5d6bbde47d6476008f309469c1e42048ed96320a3bae52af8811e27a",
+        "bytes": 106
+      },
+      "native-reference/reports/check.json": {
+        "sha256": "ccbb4a2b227cedd69395f09d7f029034313ccad82a5e10275aa71a1e4ddf18a8",
+        "bytes": 10189
+      },
+      "native-reference/reports/complexity.json": {
+        "sha256": "7b1306a45809e3bb57bf8b1ebbf9c99c98b31d4300cffb193cab4ab99cce5ba8",
+        "bytes": 20834
+      },
+      "native-reference/reports/metrics-snapshot.json": {
+        "sha256": "1ae57e6a9315e2828a9fff8b772f82c460951903bd28216b01346c188156e2d1",
+        "bytes": 341
+      },
+      "native-reference/reports/trend.json": {
+        "sha256": "2b4ba1da001e4a1acaec5878c8261de2a31865708c2c2a544a1b981436d90d55",
+        "bytes": 2033
+      },
+      "source/final-anchors.json": {
+        "sha256": "d24f11ca00770a0cec1b4c4df2e2268f6a670a7c7a65641cc0dae9eab8db50c4",
+        "bytes": 448
+      },
+      "source/main-source-union.json": {
+        "sha256": "3d63e7386ddb02ad1e8dd75e40a68783252f8c06d264436d4b64fc7f5ceaedbc",
+        "bytes": 586
+      },
+      "source/original-main-merge-tree.txt": {
+        "sha256": "23b856a0bf3e38f2b29ca5cd262331ce7bb0344f4fb847dbc122c5a8677adf0a",
+        "bytes": 644
+      },
+      "source/reference-source-union.json": {
+        "sha256": "6a99ab9ff2cbb8bd4e9f38c539594da07b7bba78a270ca90126981d90f6faa42",
+        "bytes": 1973
+      },
+      "source/source-equivalence.json": {
+        "sha256": "2ac5cd7f76d6917140b3ea4ffe456aeeb93b3f831e0178260fda65aad03a0b40",
+        "bytes": 869
+      },
+      "source/source-old-reference.json": {
+        "sha256": "dc9de6d216ced7205eef574070bb646a1603ac43c7a5ada1c29cf5f9fb2089a8",
+        "bytes": 205
+      },
+      "source/source-reference.json": {
+        "sha256": "6c89b427df15fd012121d7d7d2f3b530e1b7cf71d42bf793570e4a502cc9b809",
+        "bytes": 244
+      },
+      "source/sparse-fixture-hydration.json": {
+        "sha256": "30f5ce66a493fbb9f4a1936c163ac2c3e771e02503b3493128d25988d8953558",
+        "bytes": 1249
+      }
+    }
+  },
+  "hosted_ci_required": true,
+  "prepared_source_components": [
+    "82df07232e841b187b8377747fb51c45c5f37444",
+    "da6ffdde95070b08bf1ada01702783372e0c19ec",
+    "a4e63aa5d29a8c3f4525e630aa69b837f946ac79"
+  ],
+  "merged_reference_main": {
+    "commit": "c9b3762abbfcf9527cf456d7b602c87d216aa72f",
+    "tree": "b8f90c076a1cc6073fbc010e88f2294103483c76",
+    "exact_combination_of_da6_and_a4": true
+  }
+}

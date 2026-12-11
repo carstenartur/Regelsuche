@@ -70,7 +70,9 @@ public final class HistoricalIntrinsicCalibration {
             AstRewriteTransformationEngine.defaultRules(), 128, Math.max(200, limits.maxCandidatesPerState() * 2));
         var problem = new SearchProblem(source, primitives, new ExpressionScorer(), new ExpressionCanonicalizer(), limits);
         List<SearchState> states = switch (policy) {
-            case SCALAR -> new BestFirstSearchStrategy().searchWithDiagnostics(problem).states();
+            // Preserve the explicitly frozen calibration controller across production defaults.
+            case SCALAR -> new BestFirstSearchStrategy(BestFirstSearchStrategy.IdentityPolicy.APPLICATION_HISTORY_V1)
+                .searchWithDiagnostics(problem).states();
             case STRUCTURAL_DIVERSITY -> StructuralDiversitySearchStrategy.withHistoricalCanonicalIdentity().search(problem);
         };
         return states.stream().map(Occurrence::from).toList();

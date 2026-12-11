@@ -84,7 +84,7 @@ class PolicyAwareBestFirstSearchStrategyTest {
     }
 
     @Test
-    void duplicateCandidateDoesNotHideLaterEnqueueableCandidates() {
+    void anotherPathToTheSameExpressionConsumesItsOwnEnqueueBudget() {
         TransformationEngine engine = expression -> switch (expression) {
             case "r" -> List.of(
                 step("root-a", "x", "k1"),
@@ -113,15 +113,31 @@ class PolicyAwareBestFirstSearchStrategyTest {
         assertTrue(result.reached(), result.search().toString());
         RankingEvent duplicate = event(result, "z", "b-duplicate-common");
         assertTrue(duplicate.consideredBySearch());
-        assertFalse(duplicate.admittedToFrontier());
-        assertEquals("duplicate-pruned", duplicate.admissionOutcome());
-        for (String rule : List.of("b-unique-u", "b-unique-v")) {
-            RankingEvent unique = event(result, "z", rule);
-            assertTrue(unique.consideredBySearch(), rule);
-            assertTrue(unique.admittedToFrontier(), rule);
-            assertEquals("enqueued", unique.admissionOutcome(), rule);
-        }
-        assertTrue(result.search().metrics().duplicatePrunes() >= 1);
+        assertTrue(duplicate.admittedToFrontier());
+        assertEquals("enqueued", duplicate.admissionOutcome());
+        RankingEvent firstUnique = event(result, "z", "b-unique-u");
+        assertTrue(firstUnique.consideredBySearch());
+        assertTrue(firstUnique.admittedToFrontier());
+        RankingEvent lastUnique = event(result, "z", "b-unique-v");
+        assertFalse(lastUnique.consideredBySearch());
+        assertFalse(lastUnique.admittedToFrontier());
+        assertEquals("candidate-budget-not-considered", lastUnique.admissionOutcome());
+    }
+
+    @Test
+    void identicalPendingCandidateDoesNotHideALaterEnqueueableCandidate() {
+        Transformation duplicate = step("a-duplicate", "x + y", "same-application");
+        TransformationEngine engine = expression -> expression.equals("r")
+                ? List.of(duplicate, duplicate, step("b-unique", "u", "unique-application")) : List.of();
+        SearchProblem problem = problem("r", SearchTarget.syntaxExact("u").withDistanceWeight(0).continueAfterReached(), engine, 2);
+        PolicySearchResult result = run(policy(Map.of("a-duplicate", 0, "b-unique", 1), false), problem);
+        assertTrue(result.reached());
+        assertEquals(1, result.search().metrics().duplicatePrunes());
+        assertEquals(1, result.search().states().stream().filter(state -> state.expression().equals("x + y")).count());
+        RankingEvent unique = event(result, "r", "b-unique");
+        assertTrue(unique.consideredBySearch());
+        assertTrue(unique.admittedToFrontier());
+        assertEquals("enqueued", unique.admissionOutcome());
     }
 
     @Test

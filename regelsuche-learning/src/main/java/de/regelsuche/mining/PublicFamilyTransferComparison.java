@@ -72,7 +72,7 @@ public final class PublicFamilyTransferComparison {
             for (var observation : batch.required("observations")) {
                 String source = observation.required("expression").asText();
                 String observationId = observation.required("id").asText();
-                var run = new BestFirstSearchStrategy().searchWithDiagnostics(problem(source, new AstRewriteTransformationEngine()));
+                var run = new BestFirstSearchStrategy(BestFirstSearchStrategy.IdentityPolicy.APPLICATION_HISTORY_V1).searchWithDiagnostics(problem(source, new AstRewriteTransformationEngine()));
                 observations.add(OpenTargetObservation.from(observationId, "", source, run));
                 searches.addObject().put("id", observationId).put("source", source).put("outcome", run.status().name())
                     .set("work", JSON.valueToTree(run.metrics()));
@@ -177,7 +177,7 @@ public final class PublicFamilyTransferComparison {
             for (var step : extra) applications.addObject().put("source", expression).put("output", step.transformedExpression());
             return transformations;
         };
-        var run = new BestFirstSearchStrategy().searchWithDiagnostics(problem(source, engine)
+        var run = new BestFirstSearchStrategy(BestFirstSearchStrategy.IdentityPolicy.APPLICATION_HISTORY_V1).searchWithDiagnostics(problem(source, engine)
             .withTarget(SearchProblem.SearchTarget.syntaxExact(target)));
         var state = run.reached() ? run.reachedState() : run.bestState();
         record.put("status", run.status().name()).put("bestDistance", run.bestDistance());

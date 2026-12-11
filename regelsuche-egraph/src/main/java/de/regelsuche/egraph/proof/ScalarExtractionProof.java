@@ -57,29 +57,35 @@ public final class ScalarExtractionProof {
     }
     public static Optional<Bundle> build(Expr source, Expr target, Context context, List<Lemma> observations,
             ProofLimits limits, BackendVerifier verifier) {
-        return build(source, target, context, observations, limits, verifier, null);
+        return build(source, target, context, observations, limits, verifier, null, false);
     }
 
     /** Observes native proof production, including failed preflight, construction and detached checks. */
     public static Optional<Bundle> buildObserved(Expr source, Expr target, Context context,
             List<Lemma> observations, ProofLimits limits, LongConsumer work) {
-        return build(source, target, context, observations, limits, null, work);
+        return build(source, target, context, observations, limits, null, work, false);
+    }
+
+    /** Shares one admission meter with construction and the internal detached replay; never debits them twice. */
+    public static Optional<Bundle> buildBudgeted(Expr source, Expr target, Context context,
+            List<Lemma> observations, ProofLimits limits, LongConsumer beforeWork) {
+        return build(source, target, context, observations, limits, null, Objects.requireNonNull(beforeWork), true);
     }
 
     private static Optional<Bundle> build(Expr source, Expr target, Context context, List<Lemma> observations,
-            ProofLimits limits, BackendVerifier verifier, LongConsumer work) {
+            ProofLimits limits, BackendVerifier verifier, LongConsumer work, boolean prepaid) {
         charge(work, 1L + observations.size());
         List<Lemma> lemmas = List.copyOf(new LinkedHashSet<>(observations));
-        var rules = verified(context, lemmas, limits, verifier, work);
+        var rules = verified(context, lemmas, limits, verifier, work, prepaid);
         if (rules == null) return Optional.empty();
-        var builder = proofBuilder(rules, limits, work);
+        var builder = proofBuilder(rules, limits, work, prepaid);
         try {
             int input = builder.addExpression(source), output = builder.addExpression(target);
             for (var rule : rules) builder.recordInstance(builder.prepareInstance(rule.id(),Map.of()));
             return builder.build(input,output).certificate().map(dag -> new Bundle(context, lemmas, dag))
-                .filter(bundle -> replay(source, target, context, bundle, limits, verifier, work).isPresent());
+                .filter(bundle -> replay(source, target, context, bundle, limits, verifier, work, prepaid).isPresent());
         } finally {
-            charge(work, builder.workUsed());
+            if (!prepaid) charge(work, builder.workUsed());
         }
     }
 
@@ -87,18 +93,18 @@ public final class ScalarExtractionProof {
         return check(source,target,receiver,bundle,limits,null);
     }
     public static boolean check(Expr source, Expr target, Context receiver, Bundle bundle, ProofLimits limits, BackendVerifier verifier) {
-        return replay(source, target, receiver, bundle, limits, verifier, null).isPresent();
+        return replay(source, target, receiver, bundle, limits, verifier, null, false).isPresent();
     }
 
     private static OptionalLong replay(Expr source, Expr target, Context receiver, Bundle bundle, ProofLimits limits,
-            BackendVerifier verifier, LongConsumer work) {
+            BackendVerifier verifier, LongConsumer work, boolean prepaid) {
         charge(work, 1);
         try {
             if (!receiver.equals(bundle.context())) return OptionalLong.empty();
-            var rules = verified(receiver, bundle.lemmas(), limits, verifier, work);
+            var rules = verified(receiver, bundle.lemmas(), limits, verifier, work, prepaid);
             if (rules == null) return OptionalLong.empty();
-            var checked = ExtractionProofChecker.check(source, target, bundle.dag(), rules, limits, true);
-            charge(work, checked.workUsed());
+            var checked = ExtractionProofChecker.check(source, target, bundle.dag(), rules, limits, true, prepaid ? work : null);
+            if (!prepaid) charge(work, checked.workUsed());
             return checked.status() == ExtractionProofChecker.Status.ACCEPTED
                     ? OptionalLong.of(checked.workUsed()) : OptionalLong.empty();
         } catch (IllegalArgumentException | ExtractionProofBuilder.LimitExceeded rejected) {
@@ -107,11 +113,11 @@ public final class ScalarExtractionProof {
     }
 
     private static List<PatternRewriteRule> verified(Context context, List<Lemma> lemmas, ProofLimits limits,
-            BackendVerifier verifier, LongConsumer work) {
+            BackendVerifier verifier, LongConsumer work, boolean prepaid) {
         charge(work, 1);
         if (!DOMAIN.equals(context.domain()) || !ANALYSIS.equals(context.analysis()) || !context.sourceRevision().matches("[0-9a-f]{40}")
                 || lemmas.size() > Math.min(limits.maxProofSteps(),4096)) return null;
-        var bounds = proofBuilder(List.of(), limits, work);
+        var bounds = proofBuilder(List.of(), limits, work, prepaid);
         var rules = new ArrayList<PatternRewriteRule>();
         try (var arena = new ExprValueArena(Math.max(1, limits.maxTerms()))) {
             for (var step : lemmas) {
@@ -124,7 +130,7 @@ public final class ScalarExtractionProof {
                     ground(step.before()), ground(step.after())));
             }
         } finally {
-            charge(work, bounds.workUsed());
+            if (!prepaid) charge(work, bounds.workUsed());
         }
         return rules;
     }
@@ -132,7 +138,7 @@ public final class ScalarExtractionProof {
     /** Measures the detached inference checker after the ordinary scalar premise and lemma checks. */
     public static OptionalLong detachedReplayWork(Expr source, Expr target, Context receiver, Bundle bundle,
             ProofLimits limits) {
-        return replay(source, target, receiver, bundle, limits, null, null);
+        return replay(source, target, receiver, bundle, limits, null, null, false);
     }
 
     public static boolean admits(Context receiver, Lemma lemma) {
@@ -141,21 +147,26 @@ public final class ScalarExtractionProof {
 
     /** Observes an actual checked scalar union witness, whether admitted or rejected. */
     public static boolean admitsObserved(Context receiver, Lemma lemma, LongConsumer work) {
-        return verified(receiver, List.of(lemma), ProofLimits.defaults(), null, work) != null;
+        return verified(receiver, List.of(lemma), ProofLimits.defaults(), null, work, false) != null;
+    }
+
+    /** Admits a scalar union witness under the same allowance as matching and extraction. */
+    public static boolean admitsBudgeted(Context receiver, Lemma lemma, LongConsumer beforeWork) {
+        return verified(receiver, List.of(lemma), ProofLimits.defaults(), null, Objects.requireNonNull(beforeWork), true) != null;
     }
 
     private static ExtractionProofBuilder proofBuilder(List<PatternRewriteRule> rules, ProofLimits limits,
-            LongConsumer work) {
+            LongConsumer work, boolean prepaid) {
         try {
-            return new ExtractionProofBuilder(rules, limits, true);
+            return new ExtractionProofBuilder(rules, limits, true, prepaid ? work : null);
         } catch (ExtractionProofBuilder.LimitExceeded exhausted) {
-            charge(work, exhausted.workUsed());
+            if (!prepaid) charge(work, exhausted.workUsed());
             throw exhausted;
         } catch (ExtractionProofBuilder.UnsupportedRule unsupported) {
-            charge(work, unsupported.workUsed());
+            if (!prepaid) charge(work, unsupported.workUsed());
             throw unsupported;
         } catch (ExtractionProofBuilder.InvalidInput invalid) {
-            charge(work, invalid.workUsed());
+            if (!prepaid) charge(work, invalid.workUsed());
             throw invalid;
         }
     }
