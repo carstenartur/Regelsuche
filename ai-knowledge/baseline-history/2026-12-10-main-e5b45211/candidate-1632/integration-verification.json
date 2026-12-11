@@ -1,0 +1,50 @@
+{
+  "schema": "regelsuche.scientific-learning-integration-qualification/v1",
+  "parent": "b4a3545ed7e1ce134ed8cbed00f3a3b6cc35d7ae",
+  "merged_main": "53abf8ce296edc2b606fa3e92ffa31554d47730b",
+  "targeted_tests": {
+    "executed": 57,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classes": [
+      "ScientificConstraintSelectionTest",
+      "ScientificFormulaConstraintsTest",
+      "ScientificFragmentArchiveTest",
+      "ScientificFragmentSearchTest",
+      "ScientificLearningCodecTest",
+      "ScientificLearningDiscoveryTest",
+      "ConfiguredFormulaProviderTest",
+      "ConfiguredFormulaProposalsTest",
+      "AlgebraicModularSeriesTest",
+      "JointPolynomialSequenceRelationsTest",
+      "ExactSequenceDiscoveryTest"
+    ]
+  },
+  "strict_compile": {
+    "java": 25,
+    "flags": [
+      "-Xlint:all",
+      "-Werror"
+    ],
+    "production_sources": 16,
+    "test_sources": 12,
+    "diagnostics": 0
+  },
+  "strategy_references": 609,
+  "native_artifact_verifier_passed": true,
+  "native_capability_coverage_negative_controls": 8,
+  "native_hotspots": 17,
+  "native_hotspot_violations": 0,
+  "configured_provider_tests": "loopback only; no external model calls",
+  "prior_ci_browser_diagnostic": {
+    "workflow": 48651219597,
+    "job": 149528082589,
+    "class": "NativeReplaySelectionBrowserTest",
+    "test": "zeroGenerationDeepLinksRoundTripWithoutChangingTheCandidate(/index.html)",
+    "observed": "Playwright timeout waiting for selected candidate dossier; two sibling URLs passed. No semantic assertion failure observed.",
+    "retry_old_head": false,
+    "replacement": "Fresh full CI on this main integration; no timeout or assertion changed."
+  },
+  "hosted_full_ci": "required for final published head"
+}

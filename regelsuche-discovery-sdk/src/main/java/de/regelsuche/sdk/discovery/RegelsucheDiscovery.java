@@ -8,11 +8,17 @@ import de.regelsuche.discovery.scientific.ConfiguredFormulaProvider;
 import de.regelsuche.discovery.scientific.ExactSequenceSpectrum;
 import de.regelsuche.discovery.scientific.ScientificEquationDiscovery;
 import de.regelsuche.discovery.scientific.ScientificLawArchiveCodec;
+import de.regelsuche.discovery.scientific.ScientificLearningCodec;
 import de.regelsuche.math.algorithms.scientific.EquationModel;
 import de.regelsuche.math.algorithms.scientific.EquationCandidateBudget;
 import de.regelsuche.math.algorithms.scientific.EquationCandidateProvider;
 import de.regelsuche.math.algorithms.scientific.EquationSearchOptions;
 import de.regelsuche.math.algorithms.scientific.ScientificLawArchive;
+import de.regelsuche.math.algorithms.scientific.ScientificFragmentArchive;
+import de.regelsuche.math.algorithms.scientific.ScientificFragmentSearch;
+import de.regelsuche.math.algorithms.scientific.ScientificSearchMemory;
+import de.regelsuche.math.algorithms.scientific.ScientificConstraintSelection;
+import de.regelsuche.math.algorithms.scientific.ScientificFormulaConstraints;
 import de.regelsuche.math.algorithms.scientific.RobustEquationFit;
 import de.regelsuche.math.algorithms.scientific.TransientEquationFit;
 import de.regelsuche.math.algorithms.scientific.SensorLag;
@@ -361,6 +367,55 @@ public final class RegelsucheDiscovery {
     /** Rebuilds the typed predictors from a data-only archive snapshot. */
     public static ScientificLawArchive decodeLawArchive(byte[] bytes) {
         return ScientificLawArchiveCodec.decode(bytes);
+    }
+
+    /** Extracts reusable, parameterized subexpressions from independently supplied prior laws. */
+    public static ScientificFragmentArchive.Learning learnEquationFragments(ScientificLawArchive sources,
+            ScientificFragmentArchive.Limits limits) {
+        return ScientificFragmentArchive.learn(sources, limits);
+    }
+
+    /** Creates a sequential fitting-only fragment learner, or a frozen provider for evaluation. */
+    public static ScientificFragmentSearch fragmentCandidateProvider(ScientificFragmentArchive fragments,
+            List<ScientificLawArchive.Unit> units, ScientificSearchMemory memory, boolean learning) {
+        return new ScientificFragmentSearch(fragments, units, memory, learning);
+    }
+
+    /** Stores only formula structure, source provenance and aggregate fitting-action statistics. */
+    public static byte[] encodeScientificLearning(ScientificLearningCodec.Snapshot snapshot) {
+        return ScientificLearningCodec.encode(snapshot);
+    }
+
+    public static ScientificLearningCodec.Snapshot decodeScientificLearning(byte[] document) {
+        return ScientificLearningCodec.decode(document);
+    }
+
+    /** Checks exact real-domain properties, with binary64 literals interpreted as exact rationals. */
+    public static ScientificFormulaConstraints.Result certifyEquation(ScientificFormula formula,
+            ScientificConstraintSelection.Policy policy) {
+        return ScientificFormulaConstraints.check(formula, policy.box(), policy.requirements(),
+                policy.maximumDepth(), policy.limits());
+    }
+
+    /** Applies requirements to final fitted models and exposes only certified candidates as constrained predictions. */
+    public static ScientificConstraintSelection.Result selectConstrainedEquations(EquationSearchResult search,
+            ScientificConstraintSelection.Policy policy) {
+        return ScientificConstraintSelection.select(search, policy);
+    }
+
+    /** Runs the ordinary fitting/validation pipeline and then applies an independent exact acceptance policy. */
+    public static ScientificConstraintSelection.Result discoverConstrainedEquations(double[][] measurements,
+            double[] targets, EquationSearchOptions options, List<EquationCandidateProvider> providers,
+            EquationCandidateBudget budget, ScientificConstraintSelection.Policy policy) {
+        return selectConstrainedEquations(discoverEquationsWithOptions(measurements, targets, options, providers, budget), policy);
+    }
+
+    /** As above, keeping complete experimental series together during fitting and validation. */
+    public static ScientificConstraintSelection.Result discoverConstrainedEquations(double[][] measurements,
+            double[] targets, long[] seriesIds, EquationSearchOptions options, List<EquationCandidateProvider> providers,
+            EquationCandidateBudget budget, ScientificConstraintSelection.Policy policy) {
+        return selectConstrainedEquations(discoverEquationsWithOptions(measurements, targets, seriesIds,
+                options, providers, budget), policy);
     }
 
     /** Creates an explicit OpenAI-compatible endpoint provider; construction performs no request. */
