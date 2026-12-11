@@ -72,6 +72,8 @@
             <testInclude>**/FiniteSpectralGap*.java</testInclude>
             <testInclude>**/signals/*.java</testInclude>
             <testInclude>**/scientific/*.java</testInclude>
+            <testInclude>**/dynamics/*.java</testInclude>
+            <testInclude>**/ExactRrefSolver.java</testInclude>
             <testInclude>**/design/*.java</testInclude>
             <testInclude>**/deletion/*.java</testInclude>
             <testInclude>**/editmetric/*.java</testInclude>
@@ -120,6 +122,8 @@
             <testInclude>**/FiniteSpectralGap*Test.java</testInclude>
             <testInclude>**/signals/*Test.java</testInclude>
             <testInclude>**/scientific/*Test.java</testInclude>
+            <testInclude>**/dynamics/*Test.java</testInclude>
+            <testInclude>**/ExactRrefObserverTest.java</testInclude>
             <testInclude>**/scientific/SymbolicCoefficientRecoveryStudy.java</testInclude>
             <testInclude>**/scientific/TranslatedResponseStudy.java</testInclude>
             <testInclude>**/scientific/SymbolicCoefficientNativeReplay.java</testInclude>
