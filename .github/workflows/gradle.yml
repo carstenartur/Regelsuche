@@ -86,21 +86,60 @@ jobs:
           mvn --batch-mode --no-transfer-progress -pl maven-build-contract,regelsuche-core -am
           '-Dtest=Maven*ContractTest,StrategyCodeReferencesTest'
           -Dsurefire.failIfNoSpecifiedTests=false test
-      - name: Qualify the managed Maven cache with Central resolution and offline graph replay
+      - name: Restore only the separately qualified managed reader seed
+        id: maven-reader-seed
+        if: ${{ ((github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'pull_request') && steps.maven-submission-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/managed-reader-seed-3.9.15-v1
+          key: ${{ runner.os }}-jdk21-temurin-managed-reader-seed-maven-3.9.15-v1
+      - name: Qualify the managed Maven cache with the reader resolver and offline graph replay
         id: maven-submission-validate
         if: ${{ ((github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'pull_request') && steps.maven-submission-cache.outputs.cache-hit != 'true' }}
         shell: bash
         run: |
           set -euo pipefail
           work=$(mktemp -d "$RUNNER_TEMP/managed-maven-submission.XXXXXXXX")
-          java maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java "$HOME/.m2/repository" "$work/repository"
-          maven_args=(--batch-mode --no-transfer-progress --global-settings .mvn/managed-submission-settings.xml --settings .mvn/managed-submission-settings.xml "-Dmaven.repo.local=$work/repository")
+          seed="$HOME/.m2/managed-reader-seed-3.9.15-v1"
+          java maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java "$seed/repository" "$work/repository"
+          reader_maven=$(command -v mvn)
+          "$reader_maven" -v > "$work/installed-maven-version.log"
+          cat "$work/installed-maven-version.log"
+          if ! java maven-build-contract/src/test/java/de/regelsuche/build/ManagedSubmissionCacheEvidence.java version "$work/installed-maven-version.log"; then
+            archive="$work/apache-maven-3.9.15-bin.tar.gz"
+            if [[ -f "$seed/apache-maven-3.9.15-bin.tar.gz" ]]; then
+              cp "$seed/apache-maven-3.9.15-bin.tar.gz" "$archive"
+            else
+              curl --fail --silent --show-error --location --proto =https --proto-redir =https --retry 3 --retry-max-time 90 --max-time 60 --output "$archive" https://archive.apache.org/dist/maven/maven-3/3.9.15/binaries/apache-maven-3.9.15-bin.tar.gz
+            fi
+            printf '%s  %s\n' '33d81e0ec785f0207e3e5e3ffb61863e1dca5784c15ac3fb5ff105f69cffbea484eb8d473ea60467a63f7b0570eef8622f2fed8eee96acbe668aa313391cddb3' "$archive" | sha512sum --check --strict
+            tar -xzf "$archive" -C "$work"
+            reader_maven="$work/apache-maven-3.9.15/bin/mvn"
+          fi
+          "$reader_maven" -v | tee "$work/reader-version.log"
+          java maven-build-contract/src/test/java/de/regelsuche/build/ManagedSubmissionCacheEvidence.java version "$work/reader-version.log"
+          maven_args=(--batch-mode --no-transfer-progress --strict-checksums --global-settings .mvn/managed-submission-settings.xml --settings .mvn/managed-submission-settings.xml "-Dmaven.repo.local=$work/repository")
           graph_args=(com.github.ferstl:depgraph-maven-plugin:4.0.3:graph -DgraphFormat=json -DoutputFileName=maven-dependency-submission-action-depgraph.json)
-          mvn "${maven_args[@]}" validate
-          mvn "${maven_args[@]}" "${graph_args[@]}"
-          mvn "${maven_args[@]}" --offline validate
-          mvn "${maven_args[@]}" --offline "${graph_args[@]}"
+          "$reader_maven" "${maven_args[@]}" validate 2>&1 | tee "$work/online-validate.log"
+          "$reader_maven" "${maven_args[@]}" "${graph_args[@]}" 2>&1 | tee "$work/online-graph.log"
+          "$reader_maven" "${maven_args[@]}" --offline validate 2>&1 | tee "$work/offline-validate.log"
+          "$reader_maven" "${maven_args[@]}" --offline "${graph_args[@]}" 2>&1 | tee "$work/offline-graph.log"
+          java maven-build-contract/src/test/java/de/regelsuche/build/ManagedSubmissionCacheEvidence.java verify "$work"
           printf 'root=%s\n' "$work" >> "$GITHUB_OUTPUT"
+      - name: Prepare the reusable reader seed from qualified bytes
+        id: maven-reader-seed-prepare
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.maven-submission-validate.outcome == 'success' && steps.maven-reader-seed.outputs.cache-hit != 'true' }}
+        env:
+          SUBMISSION_STAGE_ROOT: ${{ steps.maven-submission-validate.outputs.root }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          seed="$HOME/.m2/managed-reader-seed-3.9.15-v1"
+          mkdir "$seed"
+          java maven-build-contract/src/test/java/de/regelsuche/build/StudentSdkStageCache.java "$SUBMISSION_STAGE_ROOT/repository" "$seed/repository"
+          if [[ -f "$SUBMISSION_STAGE_ROOT/apache-maven-3.9.15-bin.tar.gz" ]]; then
+            cp "$SUBMISSION_STAGE_ROOT/apache-maven-3.9.15-bin.tar.gz" "$seed/"
+          fi
       - name: Place only the qualified external repository at the managed cache path
         id: maven-submission-stage
         if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.maven-submission-validate.outcome == 'success' }}
@@ -112,6 +151,7 @@ jobs:
           mv "$HOME/.m2/repository" "$SUBMISSION_STAGE_ROOT/regular-repository"
           mv "$SUBMISSION_STAGE_ROOT/repository" "$HOME/.m2/repository"
       - name: Publish the managed Maven submission cache from main
+        id: maven-submission-save
         if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.maven-submission-stage.outcome == 'success' }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -131,6 +171,13 @@ jobs:
             fi
             mv "$SUBMISSION_STAGE_ROOT/regular-repository" "$HOME/.m2/repository"
           fi
+      - name: Publish the reusable reader seed only from qualified main
+        id: maven-reader-seed-save
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.maven-reader-seed-prepare.outcome == 'success' && steps.maven-submission-save.outcome == 'success' && steps.maven-submission-restore.outcome == 'success' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/managed-reader-seed-3.9.15-v1
+          key: ${{ runner.os }}-jdk21-temurin-managed-reader-seed-maven-3.9.15-v1
       - name: Retain fast contract reports
         if: ${{ always() && !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
