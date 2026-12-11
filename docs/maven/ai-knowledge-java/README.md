@@ -56,6 +56,16 @@ Input artifacts and the coverage contract remain byte-for-byte unchanged.
 
 The Gradle compatibility task graph was reviewed, but no local Gradle
 execution is claimed. The normal CI still qualifies that adapter and the
-remaining producer lifecycle. This tranche does not complete
-[the broader Maven migration](../../maven-migration.md#ai-knowledge-artifact-verification-issue-749)
-or update the accepted native baseline.
+remaining producer lifecycle. [The broader Maven migration](../../maven-migration.md#ai-knowledge-artifact-verification-issue-749)
+remains open. Accepted reference updates are qualified separately; this
+verifier does not derive or relax them.
+
+## Integration with the current main branch
+
+[The separate integration receipt](main-integration/qualification.json) and
+[original reports](main-integration/qualification.zip) record the repeated
+complete Maven quality suite after incorporating main `f77e2390` and the
+independently accepted main reference in PR #1651. The verifier sources,
+tests and frozen observations remain byte-identical. PR #1643 and #1651
+are explicit merge dependencies. The earlier measurements above retain
+their original source and reference bindings.
