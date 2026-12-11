@@ -26,6 +26,27 @@
       <artifactId>jackson-dataformat-yaml</artifactId>
     </dependency>
   </dependencies>
+  <build><plugins><plugin>
+    <groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId>
+    <executions>
+      <execution><id>declared-work-budget-strict-main</id><phase>process-classes</phase><goals><goal>testCompile</goal></goals>
+        <configuration>
+          <skip>false</skip>
+          <compileSourceRoots><compileSourceRoot>${project.build.sourceDirectory}</compileSourceRoot></compileSourceRoots>
+          <outputDirectory>${project.build.directory}/strict-work-budget-classes</outputDirectory>
+          <testIncludes><testInclude>de/regelsuche/work/DeclaredWorkBudget.java</testInclude></testIncludes>
+          <proc>none</proc><compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
+        </configuration>
+      </execution>
+      <execution><id>declared-work-budget-strict-tests</id><phase>process-test-classes</phase><goals><goal>testCompile</goal></goals>
+        <configuration>
+          <outputDirectory>${project.build.directory}/strict-work-budget-test-classes</outputDirectory>
+          <testIncludes><testInclude>de/regelsuche/work/DeclaredWorkBudgetTest.java</testInclude></testIncludes>
+          <proc>none</proc><compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs><failOnWarning>true</failOnWarning>
+        </configuration>
+      </execution>
+    </executions>
+  </plugin></plugins></build>
 <profiles>
     <profile><id>sdk-release</id><build><plugins>
       <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-source-plugin</artifactId>

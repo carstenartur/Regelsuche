@@ -101,7 +101,13 @@ public final class ExtractionProofChecker {
 
     static CheckResult check(Expr expectedInput, Expr expectedOutput, ExtractionCertificate certificate,
             Collection<? extends RewriteRule> trustedRules, ProofLimits limits, boolean literalVariables) {
-        var s = new ProofSupport(limits, literalVariables);
+        return check(expectedInput, expectedOutput, certificate, trustedRules, limits, literalVariables, null);
+    }
+
+    static CheckResult check(Expr expectedInput, Expr expectedOutput, ExtractionCertificate certificate,
+            Collection<? extends RewriteRule> trustedRules, ProofLimits limits, boolean literalVariables,
+            java.util.function.LongConsumer beforeWork) {
+        var s = new ProofSupport(limits, literalVariables, beforeWork);
         try {
             Objects.requireNonNull(certificate);
             s.work(1);

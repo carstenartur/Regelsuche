@@ -16,8 +16,19 @@ public final class ExtractionProofBuilder {
         this(rules, limits, false);
     }
 
+    /** Admits each declared syntax operation before it runs, sharing a caller-owned work allowance. */
+    public ExtractionProofBuilder(Collection<? extends RewriteRule> rules, ProofLimits limits,
+            java.util.function.LongConsumer beforeWork) {
+        this(rules, limits, false, Objects.requireNonNull(beforeWork));
+    }
+
     ExtractionProofBuilder(Collection<? extends RewriteRule> rules, ProofLimits limits, boolean literalVariables) {
-        syntax = new ProofSupport(limits, literalVariables);
+        this(rules, limits, literalVariables, null);
+    }
+
+    ExtractionProofBuilder(Collection<? extends RewriteRule> rules, ProofLimits limits, boolean literalVariables,
+            java.util.function.LongConsumer beforeWork) {
+        syntax = new ProofSupport(limits, literalVariables, beforeWork);
         try {
             syntax.registry(ProofSupport.nonNull(rules));
         } catch (LimitExceeded exhausted) {
@@ -30,6 +41,7 @@ public final class ExtractionProofBuilder {
     }
 
     public static final class LimitExceeded extends RuntimeException {
+        private static final long serialVersionUID = 1L;
         private final long workUsed;
 
         public LimitExceeded() {
@@ -54,6 +66,7 @@ public final class ExtractionProofBuilder {
     }
 
     public static final class UnsupportedRule extends IllegalArgumentException {
+        private static final long serialVersionUID = 1L;
         private final long workUsed;
 
         public UnsupportedRule(String detail) {
@@ -73,6 +86,7 @@ public final class ExtractionProofBuilder {
 
     /** Malformed registry input, retaining work even though no builder was returned. */
     public static final class InvalidInput extends IllegalArgumentException {
+        private static final long serialVersionUID = 1L;
         private final long workUsed;
 
         private InvalidInput(String detail, long workUsed, Throwable cause) {
